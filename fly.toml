@@ -1,9 +1,4 @@
-# fly.toml app configuration file generated for remix-express-template on 2023-11-16T16:57:05Z
-#
-# See https://fly.io/docs/reference/configuration/ for information about how to use this file.
-#
-
-app = "remix-express-template"
+app = "localista-ad1e"
 primary_region = "lhr"
 kill_signal = "SIGINT"
 kill_timeout = 5
