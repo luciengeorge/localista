@@ -1,6 +1,6 @@
 import {remember} from '@epic-web/remember'
 import {PrismaClient} from '@prisma/client'
-// import {withAccelerate} from '@prisma/extension-accelerate'
+import {withAccelerate} from '@prisma/extension-accelerate'
 import chalk from 'chalk'
 
 const prisma = remember('prisma', () => {
@@ -29,8 +29,7 @@ const prisma = remember('prisma', () => {
 		const dur = chalk[color](`${e.duration}ms`)
 		console.info(`prisma:query - ${dur} - ${e.query}`)
 	})
-	// client.$extends(withAccelerate()).$connect()
-	client.$connect()
+	client.$extends(withAccelerate()).$connect()
 	return client
 })
 
