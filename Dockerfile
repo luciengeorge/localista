@@ -6,65 +6,52 @@ FROM node:${NODE_VERSION}-slim as base
 
 LABEL fly_launch_runtime="Remix/Prisma"
 
-# Remix/Prisma app lives here
-WORKDIR /app
+# set for base and all layer that inherit from it
+ENV NODE_ENV production
 
-# Set production environment
-ENV NODE_ENV="production"
+# Install openssl for Prisma
+RUN apt-get update && apt-get install -y openssl
 
+# Install all node_modules, including dev dependencies
+FROM base as deps
 
-# Throw-away build stage to reduce size of final image
-FROM base as build
+WORKDIR /myapp
 
-# Install packages needed to build node modules
-RUN apt-get update -qq && \
-    apt-get install --no-install-recommends -y build-essential node-gyp openssl pkg-config python-is-python3
+ADD package.json package-lock.json .npmrc ./
+RUN npm install --include=dev
 
-# Install node modules
-COPY --link package-lock.json package.json ./
-RUN npm ci --include=dev
+# Setup production node_modules
+FROM base as production-deps
 
-# Generate Prisma Client
-COPY --link prisma .
-RUN npx prisma generate
+WORKDIR /myapp
 
-# Copy application code
-COPY --link . .
-
-# Build application
-RUN npm run build
-
-# Remove development dependencies
+COPY --from=deps /myapp/node_modules /myapp/node_modules
+ADD package.json package-lock.json .npmrc ./
 RUN npm prune --omit=dev
 
+# Build the app
+FROM base as build
 
-# Final stage for app image
+WORKDIR /myapp
+
+COPY --from=deps /myapp/node_modules /myapp/node_modules
+
+ADD prisma .
+RUN npx prisma generate
+
+ADD . .
+RUN npm run build
+
+# Finally, build the production image with minimal footprint
 FROM base
 
-# Install, configure litefs
-COPY --from=flyio/litefs:0.4.0 /usr/local/bin/litefs /usr/local/bin/litefs
-COPY --link litefs.yml /etc/litefs.yml
+WORKDIR /myapp
 
-# Install packages needed for deployment
-RUN apt-get update -qq && \
-    apt-get install --no-install-recommends -y ca-certificates fuse3 openssl sqlite3 && \
-    rm -rf /var/lib/apt/lists /var/cache/apt/archives
+COPY --from=production-deps /myapp/node_modules /myapp/node_modules
+COPY --from=build /myapp/node_modules/.prisma /myapp/node_modules/.prisma
 
-# Copy built application
-COPY --from=build /app /app
+COPY --from=build /myapp/build /myapp/build
+COPY --from=build /myapp/public /myapp/public
+ADD . .
 
-# Setup sqlite3 on a separate volume
-RUN mkdir -p /data /litefs 
-VOLUME /data
-
-# add shortcut for connecting to database CLI
-RUN echo "#!/bin/sh\nset -x\nsqlite3 \$DATABASE_URL" > /usr/local/bin/database-cli && chmod +x /usr/local/bin/database-cli
-
-# Entrypoint prepares the database.
-ENTRYPOINT [ "litefs", "mount", "--", "/app/docker-entrypoint.js" ]
-
-# Start the server by default, this can be overwritten at runtime
-EXPOSE 3000
-ENV DATABASE_URL="file:///litefs/sqlite.db" \
-    PORT=3001
-CMD [ "npm", "run", "start" ]
+CMD ["npm", "start"]
