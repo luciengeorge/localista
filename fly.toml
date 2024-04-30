@@ -1,4 +1,4 @@
-# fly.toml app configuration file generated for localista on 2024-04-30T17:05:18+01:00
+# fly.toml app configuration file generated for localista on 2024-04-30T18:23:03+01:00
 #
 # See https://fly.io/docs/reference/configuration/ for information about how to use this file.
 #
@@ -8,8 +8,9 @@ primary_region = 'lhr'
 
 [build]
 
-[deploy]
-  release_command = 'npx prisma migrate deploy'
+[[mounts]]
+  source = 'data'
+  destination = '/data'
 
 [http_service]
   internal_port = 3000
