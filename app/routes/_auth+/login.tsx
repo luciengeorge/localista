@@ -145,6 +145,7 @@ export default function Login() {
 							...getInputProps(fields.email, {type: 'email'}),
 							autoFocus: true,
 							placeholder: 'hello@example.com',
+							autoComplete: 'email',
 						}}
 						labelProps={{
 							htmlFor: fields.email.id,
@@ -157,6 +158,7 @@ export default function Login() {
 							...getInputProps(fields.password, {type: 'password'}),
 							placeholder: 'Enter your assword',
 							type: 'password',
+							autoComplete: 'current-password',
 						}}
 						labelProps={{
 							htmlFor: fields.password.id,
@@ -165,7 +167,7 @@ export default function Login() {
 									Password
 									<Link
 										to="/forgot_password"
-										className="text-primary underline-offset-4 hover:text-primary-700 text-sm font-medium"
+										className="underline-offset-4 text-sm font-medium"
 									>
 										Forgot your password?
 									</Link>
@@ -204,7 +206,7 @@ export default function Login() {
 						Don't have an account?{' '}
 						<Link
 							to="/signup"
-							className="text-primary underline-offset-4 hover:text-primary-700 text-sm font-medium"
+							className="underline-offset-4 text-sm font-medium"
 						>
 							Sign up
 						</Link>

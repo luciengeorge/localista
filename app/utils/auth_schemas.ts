@@ -47,7 +47,7 @@ export const OnboardingFormSchema = z
 	})
 
 export const LoginSchema = z.object({
-	email: z.string({required_error: 'Email is required'}),
+	email: z.string({required_error: 'Please enter an email address'}),
 	password: PasswordSchema,
 	remember: z.boolean().optional(),
 })
@@ -65,7 +65,7 @@ export const VerifySchema = z.object({
 })
 
 export const ForgotPasswordSchema = z.object({
-	email: z.string({required_error: 'Email is required'}),
+	email: EmailSchema,
 })
 
 export const ResetPasswordSchema = z
