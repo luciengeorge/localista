@@ -10,6 +10,7 @@ import type {AppLoadContext, EntryContext} from '@remix-run/node'
 import {createReadableStreamFromReadable} from '@remix-run/node'
 import {RemixServer} from '@remix-run/react'
 import {isbot} from 'isbot'
+import {getInstanceInfo} from 'litefs-js'
 import {renderToPipeableStream} from 'react-dom/server'
 import {createSitemapGenerator} from 'remix-sitemap'
 import {NonceProvider} from './providers/nonce_provider'
@@ -17,7 +18,7 @@ import {NonceProvider} from './providers/nonce_provider'
 const ABORT_DELAY = 5_000
 
 const {isSitemapUrl, sitemap} = createSitemapGenerator({
-	siteUrl: '<YOUR_SITE_URL>',
+	siteUrl: 'https://localista.fly.dev/',
 	generateRobotsTxt: true,
 })
 
@@ -53,13 +54,18 @@ export default async function handleRequest(
 			)
 }
 
-function handleBotRequest(
+async function handleBotRequest(
 	request: Request,
 	responseStatusCode: number,
 	responseHeaders: Headers,
 	remixContext: EntryContext,
 	loadContext: AppLoadContext,
 ) {
+	const {currentInstance, primaryInstance} = await getInstanceInfo()
+	responseHeaders.set('fly-region', process.env.FLY_REGION ?? 'unknown')
+	responseHeaders.set('fly-app', process.env.FLY_APP_NAME ?? 'unknown')
+	responseHeaders.set('fly-primary-instance', primaryInstance)
+	responseHeaders.set('fly-instance', currentInstance)
 	const nonce = loadContext.cspNonce ? String(loadContext.cspNonce) : ''
 
 	return new Promise((resolve, reject) => {
@@ -108,13 +114,18 @@ function handleBotRequest(
 	})
 }
 
-function handleBrowserRequest(
+async function handleBrowserRequest(
 	request: Request,
 	responseStatusCode: number,
 	responseHeaders: Headers,
 	remixContext: EntryContext,
 	loadContext: AppLoadContext,
 ) {
+	const {currentInstance, primaryInstance} = await getInstanceInfo()
+	responseHeaders.set('fly-region', process.env.FLY_REGION ?? 'unknown')
+	responseHeaders.set('fly-app', process.env.FLY_APP_NAME ?? 'unknown')
+	responseHeaders.set('fly-primary-instance', primaryInstance)
+	responseHeaders.set('fly-instance', currentInstance)
 	const nonce = loadContext.cspNonce ? String(loadContext.cspNonce) : ''
 
 	return new Promise((resolve, reject) => {

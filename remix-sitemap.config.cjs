@@ -1,6 +1,6 @@
 /** @type {import('remix-sitemap').Config} */
 module.exports = {
-	siteUrl: '<YOUR_DOMAIN_URL>',
+	siteUrl: 'https://localista.fly.dev/',
 	generateRobotsTxt: true,
 	// configure other things here
 }

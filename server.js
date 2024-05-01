@@ -5,6 +5,11 @@ import crypto from 'crypto'
 import express from 'express'
 import rateLimit from 'express-rate-limit'
 import helmet from 'helmet'
+import {
+	getEnsurePrimaryMiddleware,
+	getSetTxNumberMiddleware,
+	getTransactionalConsistencyMiddleware,
+} from 'litefs-js/express.js'
 
 installGlobals()
 
@@ -19,6 +24,12 @@ const viteDevServer =
 
 const app = express()
 const MODE = process.env.NODE_ENV
+
+if (MODE === 'production') {
+	app.use(getEnsurePrimaryMiddleware())
+	app.use(getTransactionalConsistencyMiddleware())
+	app.use(getSetTxNumberMiddleware())
+}
 
 if (MODE === 'development') {
 	await import('./tests/mocks/index.js')
@@ -118,7 +129,7 @@ app.use(
 					"'self'",
 					'data:',
 					process.env.NODE_ENV === 'production'
-						? '<YOUR_DOMAIN_URL>'
+						? 'https://localista.fly.dev/'
 						: 'http://localhost:3000',
 				],
 				'font-src': ["'self'", "'unsafe-inline'", 'https://fonts.gstatic.com'],

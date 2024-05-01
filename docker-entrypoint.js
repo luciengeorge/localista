@@ -1,28 +1,37 @@
-#!/usr/bin/env node
+// #!/usr/bin/env node
 
-import { spawn } from 'node:child_process'
+import {spawn} from 'child_process'
+import {getInstanceInfo} from 'litefs-js'
 
-const env = { ...process.env }
+async function go() {
+	const {currentInstance, currentIsPrimary, primaryInstance} =
+		await getInstanceInfo()
 
-;(async() => {
-  // If running the web server then migrate existing database
-  if (process.argv.slice(2).join(' ') === 'npm run start' && process.env.FLY_REGION === process.env.PRIMARY_REGION) {
-    await exec('npx prisma migrate deploy')
-  }
+	if (currentIsPrimary) {
+		console.log(
+			`Instance (${currentInstance}) in ${process.env.FLY_REGION} is primary. Deploying migrations.`,
+		)
+		await exec('npx prisma migrate deploy')
+	} else {
+		console.log(
+			`Instance (${currentInstance}) in ${process.env.FLY_REGION} is not primary (the primary instance is ${primaryInstance}). Skipping migrations.`,
+		)
+	}
 
-  // launch application
-  await exec(process.argv.slice(2).join(' '))
-})()
+	console.log('Starting app...')
+	await exec('npm run start')
+}
+go()
 
-function exec(command) {
-  const child = spawn(command, { shell: true, stdio: 'inherit', env })
-  return new Promise((resolve, reject) => {
-    child.on('exit', code => {
-      if (code === 0) {
-        resolve()
-      } else {
-        reject(new Error(`${command} failed rc=${code}`))
-      }
-    })
-  })
+async function exec(command) {
+	const child = spawn(command, {shell: true, stdio: 'inherit'})
+	await new Promise((res, rej) => {
+		child.on('exit', code => {
+			if (code === 0) {
+				res()
+			} else {
+				rej()
+			}
+		})
+	})
 }
