@@ -29,8 +29,6 @@ lease:
     key: 'localista-litefs/${FLY_APP_NAME}'
 
 exec:
-  - cmd: node ./setup-swap.js
-
   - cmd: node ./docker-entrypoint.js
     if-candidate: true
 
