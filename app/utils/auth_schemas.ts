@@ -10,6 +10,11 @@ export const EmailSchema = z
 	.email({message: 'Please enter a valid email address'})
 	.transform(value => value.toLowerCase().trim())
 
+export const NameSchema = z
+	.string({required_error: 'Name is required'})
+	.min(3, {message: 'Name is too short'})
+	.max(40, {message: 'Name is too long'})
+
 export const UserSchema = z.object({
 	email: EmailSchema,
 	redirectTo: z.string().optional(),
@@ -27,6 +32,7 @@ const PasswordSchema = z
 export const OnboardingFormSchema = z
 	.object({
 		email: EmailSchema,
+		name: NameSchema,
 		password: PasswordSchema,
 		confirmPassword: PasswordSchema,
 		agreeToTermsOfServiceAndPrivacyPolicy: z.boolean({

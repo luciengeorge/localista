@@ -2,7 +2,7 @@ import {createCookieSessionStorage} from '@remix-run/node'
 
 export const sessionStorage = createCookieSessionStorage({
 	cookie: {
-		name: 'sc_session',
+		name: 'lo_session',
 		sameSite: 'lax',
 		path: '/',
 		httpOnly: true,

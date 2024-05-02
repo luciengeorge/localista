@@ -109,7 +109,7 @@ export async function action({request}: ActionFunctionArgs) {
 	checkHoneypot(formData)
 
 	const submission = await parseWithZod(formData, {
-		schema: intent =>
+		schema: _intent =>
 			OnboardingFormSchema.superRefine(async (data, ctx) => {
 				const existingUser = await prisma.user.findUnique({
 					where: {email: data.email},
@@ -211,6 +211,18 @@ export default function Onboarding() {
 							htmlFor: fields.email.id,
 						}}
 						errors={fields.email.errors}
+					/>
+					<Field
+						inputProps={{
+							...getInputProps(fields.name, {type: 'text'}),
+							placeholder: 'Enter your name',
+							autoComplete: 'name',
+						}}
+						labelProps={{
+							htmlFor: fields.name.id,
+							children: 'Name',
+						}}
+						errors={fields.name.errors}
 					/>
 					<Field
 						inputProps={{

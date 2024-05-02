@@ -1,15 +1,27 @@
-import {type Password, type User} from '@prisma/client'
+import {type Connection, type Password, type User} from '@prisma/client'
 import bcrypt from 'bcryptjs'
+import {Authenticator} from 'remix-auth'
 import {safeRedirect} from 'remix-utils/safe-redirect'
+import {getClient} from './client.server'
+import {connectionSessionStorage, providers} from './connections.server'
 import {prisma} from './db.server'
 import {combineResponseInits} from './misc'
+import {type ProviderUser} from './providers/provider'
 import {sessionStorage} from './session.server'
 import {redirectWithToast, type ToastInput} from './toast.server'
 
 const SESSION_EXPIRATION_TIME = 1000 * 60 * 60 * 24 * 30
 export const getSessionExpirationDate = () =>
 	new Date(Date.now() + SESSION_EXPIRATION_TIME)
+
 export const sessionKey = 'sessionId'
+export const authenticator = new Authenticator<ProviderUser>(
+	connectionSessionStorage,
+)
+
+for (const [providerName, provider] of Object.entries(providers)) {
+	authenticator.use(provider.getAuthStrategy(), providerName)
+}
 
 export async function login({
 	email,
@@ -67,18 +79,30 @@ export async function logout(
 
 export async function signup({
 	email,
+	name,
 	password,
 }: {
 	email: User['email']
+	name: User['name']
 	password: string
 }) {
 	const hashedPassword = await getPasswordHash(password)
+	const client = await prisma.client.findUnique({
+		where: {host: 'dior'},
+		select: {id: true},
+	})
 	const session = await prisma.session.create({
 		data: {
 			expirationDate: getSessionExpirationDate(),
 			user: {
 				create: {
 					email,
+					name,
+					client: {
+						connect: {
+							id: client?.id,
+						},
+					},
 					password: {
 						create: {
 							hash: hashedPassword,
@@ -94,6 +118,7 @@ export async function signup({
 				select: {
 					id: true,
 					email: true,
+					name: true,
 				},
 			},
 		},
@@ -133,7 +158,7 @@ export async function getUser(request: Request) {
 	}
 	return await prisma.user.findUnique({
 		where: {id: userId},
-		select: {id: true},
+		select: {id: true, client: {select: {id: true}}},
 	})
 }
 
@@ -174,7 +199,7 @@ export async function requireAnonymous(request: Request) {
 export async function requireUser(request: Request) {
 	const userId = await requireUserId(request)
 	const user = await prisma.user.findUnique({
-		select: {id: true, email: true},
+		select: {id: true, email: true, client: {select: {id: true}}},
 		where: {id: userId},
 	})
 	if (!user) {
@@ -223,4 +248,37 @@ export async function verifyUserPassword(
 	}
 
 	return {id: userWithPassword.id}
+}
+
+export async function signupWithConnection({
+	email,
+	name,
+	providerId,
+	providerName,
+}: {
+	email: User['email']
+	name: User['name']
+	providerId: Connection['providerId']
+	providerName: Connection['providerName']
+}) {
+	const client = await getClient()
+	const session = await prisma.session.create({
+		data: {
+			expirationDate: getSessionExpirationDate(),
+			user: {
+				create: {
+					email,
+					name,
+					client: {
+						connect: {
+							id: client?.id,
+						},
+					},
+				},
+			},
+		},
+		select: {id: true, expirationDate: true},
+	})
+
+	return session
 }

@@ -10,7 +10,7 @@ export const meta: MetaFunction = () => {
 export default function Index() {
 	return (
 		<div className="flex flex-col min-h-screen items-center justify-center">
-			<h1>Welcome to your Remix app!</h1>
+			<h1>Localista</h1>
 		</div>
 	)
 }

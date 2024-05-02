@@ -1,0 +1,53 @@
+import {Form} from '@remix-run/react'
+import {z} from 'zod'
+import {Spinner} from '~/components/spinner.tsx'
+import {SubmitButton} from '~/components/submit_button.tsx'
+import {useIsPending} from '../utils/misc'
+
+const SALESFORCE_PROVIDER_NAME = 'salesforce'
+// to add another provider, set their name here and add it to the providerNames below
+
+export const providerNames = [SALESFORCE_PROVIDER_NAME] as const
+export const ProviderNameSchema = z.enum(providerNames)
+export type ProviderName = z.infer<typeof ProviderNameSchema>
+
+export const providerLabels: Record<ProviderName, string> = {
+	[SALESFORCE_PROVIDER_NAME]: 'Salesforce',
+} as const
+
+export function ProviderConnectionForm({
+	redirectTo,
+	type,
+	providerName,
+}: {
+	redirectTo?: string | null
+	type: 'Connect' | 'Login' | 'Signup'
+	providerName: ProviderName
+}) {
+	const label = providerLabels[providerName]
+	const formAction = `/auth/${providerName}`
+	const isPending = useIsPending({formAction})
+	return (
+		<Form
+			className="flex items-center justify-center gap-2"
+			action={formAction}
+			method="POST"
+		>
+			{redirectTo ? (
+				<input type="hidden" name="redirectTo" value={redirectTo} />
+			) : null}
+			<SubmitButton
+				type="submit"
+				className="w-full flex gap-3 mb-2"
+				disabled={isPending}
+			>
+				<span className="inline-flex items-center gap-1.5">
+					<span>
+						{type} with {label}
+					</span>
+				</span>
+				<Spinner active={isPending} />
+			</SubmitButton>
+		</Form>
+	)
+}
