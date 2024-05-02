@@ -1,12 +1,14 @@
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
+import {PaperAirplaneIcon} from '@heroicons/react/24/solid'
 import {
 	json,
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
 	type MetaFunction,
 } from '@remix-run/node'
-import {Form, Link, useActionData} from '@remix-run/react'
+import {Form, useActionData} from '@remix-run/react'
+import clsx from 'clsx'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {z} from 'zod'
@@ -14,15 +16,15 @@ import {VerificationEmail} from '~/components/emails/verification_email'
 import {ErrorList, Field} from '~/components/forms'
 import {Spinner} from '~/components/spinner'
 import {SubmitButton} from '~/components/submit_button'
-import {requireAnonymous} from '~/utils/auth.server'
+import {requireUser} from '~/utils/auth.server'
 import {UserSchema, redirectToQueryParam} from '~/utils/auth_schemas'
 import {validateCSRF} from '~/utils/csrf.server'
 import {prisma} from '~/utils/db.server'
 import {sendEmail} from '~/utils/email.server'
 import {checkHoneypot} from '~/utils/honeypot.server'
 import {useIsPending} from '~/utils/misc'
-import {redirectWithToast} from '~/utils/toast.server'
-import {prepareVerification} from './verify'
+import {createToastHeaders} from '~/utils/toast.server'
+import {prepareVerification} from '../_auth+/verify'
 
 export const tenMinutes = 10 * 60 // 10 minutes in seconds
 
@@ -47,13 +49,13 @@ export const meta: MetaFunction = ({matches}) => {
 }
 
 export async function loader({request}: LoaderFunctionArgs) {
-	await requireAnonymous(request)
+	await requireUser(request)
 
 	return json({})
 }
 
 export async function action({request}: ActionFunctionArgs) {
-	await requireAnonymous(request)
+	await requireUser(request)
 
 	const formData = await request.formData()
 	await validateCSRF(formData, request.headers)
@@ -89,7 +91,7 @@ export async function action({request}: ActionFunctionArgs) {
 	}
 
 	const {email, redirectTo: postVerificationRedirectTo} = submission.value
-	const {verifyUrl, redirectTo, otp} = await prepareVerification!({
+	const {verifyUrl, otp} = await prepareVerification!({
 		period: tenMinutes,
 		request,
 		type: 'onboarding',
@@ -109,10 +111,17 @@ export async function action({request}: ActionFunctionArgs) {
 	})
 
 	if (response.status === 'success') {
-		return await redirectWithToast(redirectTo.toString(), {
-			description: 'Please check your email for a verification link.',
-			status: 'success',
-		})
+		return json(
+			{
+				result: {},
+			},
+			{
+				headers: await createToastHeaders({
+					status: 'success',
+					description: 'Verification email sent',
+				}),
+			},
+		)
 	} else {
 		return json(
 			{
@@ -141,57 +150,64 @@ export default function SignUp() {
 	const isPending = useIsPending()
 
 	return (
-		<div className="w-full p-5">
-			<div className="flex w-full flex-col items-center gap-6">
-				<h2 className="text-center leading-9 tracking-tight text-gray-900">
-					Sign up now
-				</h2>
-			</div>
+		<div className="full-screen-h flex w-screen items-center justify-center">
+			<div className="flex min-h-full w-full min-w-full flex-col items-center justify-center px-6 py-12 lg:px-8">
+				<main
+					className={clsx(
+						'flex min-w-full flex-col items-center rounded-md border p-5 md:min-w-96 gap-6',
+					)}
+				>
+					<div className="w-full p-5">
+						<div className="flex w-full flex-col items-center">
+							<h2 className="text-center leading-9 tracking-tight text-gray-900">
+								Onboard someone
+							</h2>
+							<h2 className="text-center leading-9 tracking-tight text-gray-900">
+								from your team
+							</h2>
+						</div>
 
-			<div className="w-full">
-				<Form method="POST" {...getFormProps(form)}>
-					<AuthenticityTokenInput />
-					<HoneypotInputs />
-					<Field
-						inputProps={{
-							...getInputProps(fields.email, {type: 'email'}),
-							autoFocus: true,
-							placeholder: 'Enter your email',
-						}}
-						labelProps={{htmlFor: fields.email.id, children: 'Email'}}
-						errors={fields.email.errors}
-					/>
-					<input
-						{...getInputProps(fields[redirectToQueryParam], {type: 'hidden'})}
-					/>
+						<div className="w-full">
+							<Form method="POST" {...getFormProps(form)}>
+								<AuthenticityTokenInput />
+								<HoneypotInputs />
+								<Field
+									inputProps={{
+										...getInputProps(fields.email, {type: 'email'}),
+										autoFocus: true,
+										placeholder: 'Enter your email',
+									}}
+									labelProps={{htmlFor: fields.email.id, children: 'Email'}}
+									errors={fields.email.errors}
+								/>
+								<input
+									{...getInputProps(fields[redirectToQueryParam], {
+										type: 'hidden',
+									})}
+								/>
 
-					<ErrorList errors={form.errors} />
-					<SubmitButton
-						className={`w-full gap-3 mb-2`}
-						type="submit"
-						disabled={isPending}
-						variant={
-							Boolean(form.errors?.length) ||
-							Boolean(fields.email.errors?.length)
-								? 'destructive'
-								: 'default'
-						}
-					>
-						<span className="flex gap-2 items-center justify-center">
-							Register Now
-						</span>
-						<Spinner active={isPending} />
-					</SubmitButton>
-					<p>
-						Already have an account?{' '}
-						<Link
-							to="/login"
-							className="text-primary underline-offset-4 hover:underline text-sm font-medium"
-						>
-							Login
-						</Link>
-					</p>
-				</Form>
+								<ErrorList errors={form.errors} />
+								<SubmitButton
+									className={`w-full gap-3 mb-2`}
+									type="submit"
+									disabled={isPending}
+									variant={
+										Boolean(form.errors?.length) ||
+										Boolean(fields.email.errors?.length)
+											? 'destructive'
+											: 'default'
+									}
+								>
+									<span className="flex gap-2 items-center justify-center">
+										Send onboarding instructions
+									</span>
+									{isPending ? null : <PaperAirplaneIcon className="size-4" />}
+									<Spinner active={isPending} />
+								</SubmitButton>
+							</Form>
+						</div>
+					</div>
+				</main>
 			</div>
 		</div>
 	)

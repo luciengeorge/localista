@@ -8,6 +8,8 @@ const schema = z.object({
 	VERIFY_SECRET: z.string(),
 	HONEYPOT_SECRET: z.string(),
 	RESEND_API_KEY: z.string(),
+	SALESFORCE_CLIENT_ID: z.string(),
+	SALESFORCE_CLIENT_SECRET: z.string(),
 })
 
 declare global {

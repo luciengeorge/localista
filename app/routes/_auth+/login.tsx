@@ -9,20 +9,17 @@ import {
 import {Form, Link, useActionData} from '@remix-run/react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
+import {safeRedirect} from 'remix-utils/safe-redirect'
+import {serverOnly$} from 'vite-env-only'
 import {z} from 'zod'
 import {CheckboxField, ErrorList, Field} from '~/components/forms'
 import {Spinner} from '~/components/spinner'
 import {SubmitButton} from '~/components/submit_button'
-import {
-	getSessionExpirationDate,
-	login,
-	requireAnonymous,
-	sessionKey,
-} from '~/utils/auth.server'
+import {login, requireAnonymous, sessionKey} from '~/utils/auth.server'
 import {LoginSchema} from '~/utils/auth_schemas'
 import {validateCSRF} from '~/utils/csrf.server'
 import {checkHoneypot} from '~/utils/honeypot.server'
-import {useIsPending} from '~/utils/misc'
+import {combineResponseInits, useIsPending} from '~/utils/misc'
 import {sessionStorage} from '~/utils/session.server'
 import {redirectWithToast} from '~/utils/toast.server'
 
@@ -45,6 +42,46 @@ export const meta: MetaFunction = ({matches}) => {
 		},
 	]
 }
+export const handleNewSession = serverOnly$(
+	async (
+		{
+			request,
+			session,
+			redirectTo,
+			remember = false,
+		}: {
+			request: Request
+			session: {userId: string; id: string; expirationDate: Date}
+			redirectTo?: string
+			remember?: boolean
+		},
+		responseInit?: ResponseInit,
+	) => {
+		const cookieSession = await sessionStorage.getSession(
+			request.headers.get('cookie'),
+		)
+		cookieSession.set(sessionKey, session.id)
+
+		return await redirectWithToast(
+			safeRedirect(redirectTo),
+			{
+				title: 'Welcome back!',
+				description: 'You have successfully logged in.',
+				status: 'success',
+			},
+			combineResponseInits(
+				{
+					headers: {
+						'set-cookie': await sessionStorage.commitSession(cookieSession, {
+							expires: remember ? session.expirationDate : undefined,
+						}),
+					},
+				},
+				responseInit,
+			),
+		)
+	},
+)
 
 export async function loader({request}: LoaderFunctionArgs) {
 	await requireAnonymous(request)
@@ -95,26 +132,7 @@ export async function action({request}: ActionFunctionArgs) {
 	}
 
 	const {session, remember} = submission.value
-	const cookieSession = await sessionStorage.getSession(
-		request.headers.get('cookie'),
-	)
-	cookieSession.set(sessionKey, session.id)
-
-	return await redirectWithToast(
-		'/',
-		{
-			title: 'Welcome back!',
-			description: 'You have successfully logged in.',
-			status: 'success',
-		},
-		{
-			headers: {
-				'set-cookie': await sessionStorage.commitSession(cookieSession, {
-					expires: remember ? getSessionExpirationDate() : undefined,
-				}),
-			},
-		},
-	)
+	return await handleNewSession!({session, remember, request})
 }
 
 export default function Login() {

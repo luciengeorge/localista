@@ -93,3 +93,16 @@ export function useIsPending({
 		navigation.formMethod === formMethod
 	)
 }
+
+export function getReferrerRoute(request: Request) {
+	const referrer =
+		request.headers.get('referer') ??
+		request.headers.get('referrer') ??
+		request.referrer
+	const domain = getDomainUrl(request)
+	if (referrer?.startsWith(domain)) {
+		return referrer.slice(domain.length)
+	} else {
+		return '/'
+	}
+}

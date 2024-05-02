@@ -18,7 +18,7 @@ import {sendEmail} from '~/utils/email.server'
 import {checkHoneypot} from '~/utils/honeypot.server'
 import {useIsPending} from '~/utils/misc'
 import {redirectWithToast} from '~/utils/toast.server'
-import {tenMinutes} from './signup'
+import {tenMinutes} from '../users+/new'
 import {prepareVerification} from './verify'
 
 export const meta: MetaFunction = ({matches}) => {

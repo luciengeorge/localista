@@ -11,27 +11,30 @@ export function Navbar({user}: {user: Pick<User, 'id'> | null}) {
 					<Link to="/">Home</Link>
 				</li>
 				{user ? (
-					<li>
-						<Form method="POST" action="/logout" className="w-full">
-							<AuthenticityTokenInput />
-							<HoneypotInputs />
-							<button
-								type="submit"
-								className="group flex w-full gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold text-gray-700 hover:text-primary-600 hover:bg-primary-50"
-							>
-								Logout
-							</button>
-						</Form>
-					</li>
-				) : (
 					<>
 						<li>
-							<Link to="/login">Login</Link>
+							<Link to="/users/new">Add user</Link>
 						</li>
 						<li>
-							<Link to="/signup">Signup</Link>
+							<Link to="/integrations">Integrations</Link>
+						</li>
+						<li>
+							<Form method="POST" action="/logout" className="w-full">
+								<AuthenticityTokenInput />
+								<HoneypotInputs />
+								<button
+									type="submit"
+									className="group text-sm font-semibold text-secondary-700 hover:text-primary-600"
+								>
+									Logout
+								</button>
+							</Form>
 						</li>
 					</>
+				) : (
+					<li>
+						<Link to="/login">Login</Link>
+					</li>
 				)}
 			</ul>
 		</nav>
