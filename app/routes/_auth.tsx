@@ -6,7 +6,7 @@ export const meta: MetaFunction = () => []
 
 export default function Auth() {
 	return (
-		<div className="full-screen-h flex w-screen items-center justify-center">
+		<div className="full-screen-h flex w-screen items-center justify-center h-screen">
 			<div className="flex min-h-full w-full min-w-full flex-col items-center justify-center px-6 py-12 lg:px-8">
 				<main
 					className={clsx(

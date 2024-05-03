@@ -112,8 +112,12 @@ function App() {
 	return (
 		<Document env={env}>
 			{toast ? <ShowToast toast={toast} /> : null}
-			<Navbar user={user} />
-			<Outlet />
+			<div className="flex">
+				<Navbar user={user} />
+				<div className="grow h-screen py-8">
+					<Outlet />
+				</div>
+			</div>
 		</Document>
 	)
 }
