@@ -95,7 +95,7 @@ export const requireResetPasswordEmail = serverOnly$(
 			resetPasswordUsernameSessionKey,
 		)
 		if (typeof resetPasswordEmail !== 'string' || !resetPasswordEmail) {
-			throw redirect('/forgot_password')
+			throw redirect('/forgot-password')
 		}
 		return resetPasswordEmail
 	},

@@ -184,7 +184,7 @@ export default function Login() {
 								<div className="flex items-center justify-between">
 									Password
 									<Link
-										to="/forgot_password"
+										to="/forgot-password"
 										className="underline-offset-4 text-sm font-medium"
 									>
 										Forgot your password?
