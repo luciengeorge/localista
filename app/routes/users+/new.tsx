@@ -8,7 +8,6 @@ import {
 	type MetaFunction,
 } from '@remix-run/node'
 import {Form, useActionData} from '@remix-run/react'
-import clsx from 'clsx'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {z} from 'zod'
@@ -150,64 +149,51 @@ export default function SignUp() {
 	const isPending = useIsPending()
 
 	return (
-		<div className="full-screen-h flex w-screen items-center justify-center">
-			<div className="flex min-h-full w-full min-w-full flex-col items-center justify-center px-6 py-12 lg:px-8">
-				<main
-					className={clsx(
-						'flex min-w-full flex-col items-center rounded-md border p-5 md:min-w-96 gap-6',
-					)}
-				>
-					<div className="w-full p-5">
-						<div className="flex w-full flex-col items-center">
-							<h2 className="text-center leading-9 tracking-tight text-gray-900">
-								Onboard someone
-							</h2>
-							<h2 className="text-center leading-9 tracking-tight text-gray-900">
-								from your team
-							</h2>
-						</div>
+		<div className="container">
+			<div className="flex w-full flex-col items-center">
+				<h1 className="text-center leading-9 tracking-tight text-gray-900">
+					Onboard someone <br /> from your team
+				</h1>
+			</div>
 
-						<div className="w-full">
-							<Form method="POST" {...getFormProps(form)}>
-								<AuthenticityTokenInput />
-								<HoneypotInputs />
-								<Field
-									inputProps={{
-										...getInputProps(fields.email, {type: 'email'}),
-										autoFocus: true,
-										placeholder: 'Enter your email',
-									}}
-									labelProps={{htmlFor: fields.email.id, children: 'Email'}}
-									errors={fields.email.errors}
-								/>
-								<input
-									{...getInputProps(fields[redirectToQueryParam], {
-										type: 'hidden',
-									})}
-								/>
+			<div className="w-full">
+				<Form method="POST" {...getFormProps(form)}>
+					<AuthenticityTokenInput />
+					<HoneypotInputs />
+					<Field
+						inputProps={{
+							...getInputProps(fields.email, {type: 'email'}),
+							autoFocus: true,
+							placeholder: 'Enter your email',
+						}}
+						labelProps={{htmlFor: fields.email.id, children: 'Email'}}
+						errors={fields.email.errors}
+					/>
+					<input
+						{...getInputProps(fields[redirectToQueryParam], {
+							type: 'hidden',
+						})}
+					/>
 
-								<ErrorList errors={form.errors} />
-								<SubmitButton
-									className={`w-full gap-3 mb-2`}
-									type="submit"
-									disabled={isPending}
-									variant={
-										Boolean(form.errors?.length) ||
-										Boolean(fields.email.errors?.length)
-											? 'destructive'
-											: 'default'
-									}
-								>
-									<span className="flex gap-2 items-center justify-center">
-										Send onboarding instructions
-									</span>
-									{isPending ? null : <PaperAirplaneIcon className="size-4" />}
-									<Spinner active={isPending} />
-								</SubmitButton>
-							</Form>
-						</div>
-					</div>
-				</main>
+					<ErrorList errors={form.errors} />
+					<SubmitButton
+						className={`w-full gap-3 mb-2`}
+						type="submit"
+						disabled={isPending}
+						variant={
+							Boolean(form.errors?.length) ||
+							Boolean(fields.email.errors?.length)
+								? 'destructive'
+								: 'default'
+						}
+					>
+						<span className="flex gap-2 items-center justify-center">
+							Send onboarding instructions
+						</span>
+						{isPending ? null : <PaperAirplaneIcon className="size-4" />}
+						<Spinner active={isPending} />
+					</SubmitButton>
+				</Form>
 			</div>
 		</div>
 	)

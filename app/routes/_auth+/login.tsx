@@ -220,15 +220,6 @@ export default function Login() {
 						</span>
 						<Spinner active={isPending} />
 					</SubmitButton>
-					<p>
-						Don't have an account?{' '}
-						<Link
-							to="/signup"
-							className="underline-offset-4 text-sm font-medium"
-						>
-							Sign up
-						</Link>
-					</p>
 				</Form>
 			</div>
 		</div>

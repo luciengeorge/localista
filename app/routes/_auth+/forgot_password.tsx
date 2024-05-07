@@ -1,7 +1,7 @@
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {json, type ActionFunctionArgs, type MetaFunction} from '@remix-run/node'
-import {Form, useActionData} from '@remix-run/react'
+import {Form, Link, useActionData} from '@remix-run/react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {safeRedirect} from 'remix-utils/safe-redirect'
@@ -168,6 +168,15 @@ export default function ForgotPassword() {
 						</span>
 						<Spinner active={isPending} />
 					</SubmitButton>
+					<p>
+						Have an account?{' '}
+						<Link
+							to="/login"
+							className="underline-offset-4 text-sm font-medium"
+						>
+							Login
+						</Link>
+					</p>
 				</Form>
 			</div>
 		</>
