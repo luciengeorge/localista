@@ -13,16 +13,16 @@ export function DoubleArrowsRight({className}: {className?: string}) {
 			<path
 				d="M1.5 18.0252L8.5 9.13605L1.5 2"
 				className="stroke-secondary-300 group-hover:stroke-primary-600"
-				stroke-width="2.91367"
-				stroke-linecap="round"
-				stroke-linejoin="round"
+				strokeWidth="2.91367"
+				strokeLinecap="round"
+				strokeLinejoin="round"
 			/>
 			<path
 				d="M12.5 18.0252L19.5 9.13605L12.5 2"
 				className="stroke-secondary-300 group-hover:stroke-primary-600"
-				stroke-width="2.91367"
-				stroke-linecap="round"
-				stroke-linejoin="round"
+				strokeWidth="2.91367"
+				strokeLinecap="round"
+				strokeLinejoin="round"
 			/>
 		</svg>
 	)
