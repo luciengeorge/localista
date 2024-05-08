@@ -1,4 +1,4 @@
-import {Url} from '@prisma/client'
+import {type Url} from '@prisma/client'
 import {type LoaderFunctionArgs} from '@remix-run/node'
 import {
 	ProviderNameSchema,
