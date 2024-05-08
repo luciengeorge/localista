@@ -1,3 +1,4 @@
+import {Url} from '@prisma/client'
 import {type LoaderFunctionArgs} from '@remix-run/node'
 import {
 	ProviderNameSchema,
@@ -69,7 +70,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	await prisma.connection.create({
 		data: {
 			providerName,
-			providerId: profile.id,
+			providerId: profile.organizationId,
 			clientId: user.client.id,
 			accessToken: profile.accessToken,
 			refreshToken: profile.refreshToken,
@@ -79,8 +80,25 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		},
 	})
 
+	const data = Object.entries(profile.urls)
+		.map(([name, value]) => {
+			if (!name || !value) {
+				return null
+			}
+			return {
+				name,
+				value,
+				clientId: user.client.id,
+			}
+		})
+		.filter(Boolean) as Pick<Url, 'name' | 'value' | 'clientId'>[]
+
+	await prisma.url.createMany({
+		data,
+	})
+
 	throw await redirectWithToast(
-		'/',
+		'/integrations',
 		{
 			title: 'Connected',
 			status: 'success',
