@@ -136,7 +136,6 @@ export class SalesforceStrategy<User> extends OAuth2Strategy<
 		accessToken: string,
 		params: SalesforceExtraParams,
 	): Promise<SalesforceProfile> {
-		console.log({params})
 		const response = await fetch(
 			`${params.instance_url}/services/oauth2/userinfo`,
 			{
