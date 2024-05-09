@@ -18,6 +18,7 @@ model Client {
   updatedAt   DateTime     @updatedAt
   urls        Url[]
   connections Connection[]
+  customers   Customer[]
   users       User[]
 }
 
@@ -86,6 +87,7 @@ model Connection {
   clientId String
 
   @@unique([providerName, providerId])
+  @@unique([clientId, providerName])
   // non-unique foreign key
   @@index([clientId])
 }
@@ -101,5 +103,18 @@ model Url {
   updatedAt DateTime @updatedAt
 
   @@unique([clientId, value])
-  @@index([name, value])
+  @@unique([clientId, name])
+}
+
+model Customer {
+  id           String   @id @default(cuid())
+  name         String
+  email        String?
+  phone        String?
+  salesforceId String
+  type         String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  client       Client   @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  clientId     String
 }
