@@ -74,7 +74,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			clientId: user.client.id,
 			accessToken: profile.accessToken,
 			refreshToken: profile.refreshToken,
-			idToken: profile.idToken,
 			instanceUrl: profile.instanceUrl,
 			tokenType: profile.tokenType,
 		},

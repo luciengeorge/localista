@@ -77,7 +77,6 @@ model Connection {
   providerId   String
   accessToken  String
   refreshToken String?
-  idToken      String
   instanceUrl  String
   tokenType    String
   createdAt    DateTime @default(now())

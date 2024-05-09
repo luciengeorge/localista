@@ -1,9 +1,9 @@
 import {
 	ArrowLeftStartOnRectangleIcon,
-	CodeBracketIcon,
+	Cog8ToothIcon,
 } from '@heroicons/react/24/outline'
 import {type User} from '@prisma/client'
-import {Form, Link} from '@remix-run/react'
+import {Form, Link, NavLink} from '@remix-run/react'
 import clsx from 'clsx'
 import {useState} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
@@ -47,29 +47,52 @@ export function Navbar({user}: {user: Pick<User, 'id'> | null}) {
 					</button>
 				</li>
 				<li className="p-0">
-					<Link
-						to="/users/new"
-						className="flex items-end justify-center gap-8 group"
+					<NavLink
+						to="/users"
+						className={({isActive}) =>
+							clsx('flex items-end justify-center gap-8 group', {
+								'text-primary-600': isActive,
+							})
+						}
 					>
-						<div className="w-28 flex items-center justify-center">
-							<CustomersLogo />
-						</div>
-						<span>Customers</span>
-					</Link>
-				</li>
-				<li className="p-0">
-					<Link
-						to="/integrations"
-						className="flex items-end justify-center gap-8 group"
-					>
-						<div className="w-28 flex items-center justify-center">
-							<CodeBracketIcon className="w-6 text-secondary-300 group-hover:text-primary-600" />
-						</div>
-						<span>Integrations</span>
-					</Link>
+						{({isActive}) => (
+							<>
+								<div className="w-28 flex items-center justify-center">
+									<CustomersLogo active={isActive} />
+								</div>
+								<span>Customers</span>
+							</>
+						)}
+					</NavLink>
 				</li>
 			</ul>
 			<ul className="flex flex-col transform-gpu transition-all items-start justify-start gap-8">
+				<li className="p-0">
+					<NavLink
+						to="/settings"
+						className={({isActive}) =>
+							clsx('flex items-end justify-center gap-8 group', {
+								'!text-primary-600': isActive,
+							})
+						}
+					>
+						{({isActive}) => (
+							<>
+								<div className="w-28 flex items-center justify-center">
+									<Cog8ToothIcon
+										className={clsx(
+											'w-6 text-secondary-300 group-hover:text-primary-600',
+											{
+												'!text-primary-600': isActive,
+											},
+										)}
+									/>
+								</div>
+								<span>Settings</span>
+							</>
+						)}
+					</NavLink>
+				</li>
 				<li className="p-0">
 					<Form
 						method="POST"

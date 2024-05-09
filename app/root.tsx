@@ -114,8 +114,12 @@ function App() {
 			{toast ? <ShowToast toast={toast} /> : null}
 			<div className="flex">
 				<Navbar user={user} />
-				<div className="grow h-screen py-8">
-					<Outlet />
+				<div className="grow h-screen">
+					<main className="py-10">
+						<div className="px-4 sm:px-6 lg:px-8">
+							<Outlet />
+						</div>
+					</main>
 				</div>
 			</div>
 		</Document>
