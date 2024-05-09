@@ -64,7 +64,10 @@
     "tailwind-merge": "^2.2.2",
     "tiny-invariant": "^1.3.3",
     "vite-env-only": "^2.2.1",
-    "zod": "^3.22.4"
+    "zod": "^3.22.4",
+    "@trigger.dev/sdk": "^2.3.18",
+    "@trigger.dev/remix": "^2.3.18",
+    "@trigger.dev/react": "^2.3.18"
   },
   "devDependencies": {
     "@faker-js/faker": "^8.4.1",
@@ -117,5 +120,8 @@
   "dockerfile": {
     "litefs": true,
     "swap": "512MB"
+  },
+  "trigger.dev": {
+    "endpointId": "localista-2a30"
   }
 }
