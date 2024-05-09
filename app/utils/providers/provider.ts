@@ -1,11 +1,11 @@
-import {type SalesforceStrategy} from '../strategies/salesforce_strategy'
+import {type SalesforceStrategy} from 'remix-auth-salesforce'
 
 export type ProviderUser = {
 	accessToken: string
 	refreshToken: string | undefined
 	idToken: string
 	id: string
-	organizationId: string
+	organization_id: string
 	tokenType: string
 	instanceUrl: string
 	urls: {
@@ -17,10 +17,10 @@ export type ProviderUser = {
 		search: string
 		query: string
 		recent: string
-		toolingSoap: string
-		toolingRest: string
+		tooling_soap: string
+		tooling_rest: string
 		profile: string
-		customDomain: string | undefined
+		custom_domain: string | undefined
 	}
 }
 

@@ -70,7 +70,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	await prisma.connection.create({
 		data: {
 			providerName,
-			providerId: profile.organizationId,
+			providerId: profile.organization_id,
 			clientId: user.client.id,
 			accessToken: profile.accessToken,
 			refreshToken: profile.refreshToken,

@@ -25,6 +25,11 @@ export async function action({request, params}: ActionFunctionArgs) {
 			},
 		},
 	})
+	await prisma.url.deleteMany({
+		where: {
+			clientId: client.id,
+		},
+	})
 
 	return await redirectWithToast('/integrations', {
 		status: 'success',
