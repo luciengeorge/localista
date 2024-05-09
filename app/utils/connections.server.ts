@@ -18,9 +18,9 @@ export const providers: Record<ProviderName, AuthProvider> = {
 	salesforce: new SalesforceProvider(),
 }
 
-export function resolveConnectionData(
-	providerName: ProviderName,
-	providerId: string,
-) {
-	return providers[providerName].resolveConnectionData(providerId)
-}
+// export function resolveConnectionData(
+// 	providerName: ProviderName,
+// 	providerId: string,
+// ) {
+// 	return providers[providerName].resolveConnectionData(providerId)
+// }

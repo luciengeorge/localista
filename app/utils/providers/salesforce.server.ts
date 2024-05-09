@@ -1,57 +1,42 @@
-import {OAuth2Strategy} from 'remix-auth-oauth2'
-import {z} from 'zod'
-import {type AuthProvider} from './provider.ts'
-
-const GitHubUserSchema = z.object({login: z.string()})
+import {SalesforceStrategy} from 'remix-auth-salesforce'
+import {type AuthProvider, type ProviderUser} from './provider.ts'
 
 export class SalesforceProvider implements AuthProvider {
 	getAuthStrategy() {
-		return new OAuth2Strategy(
+		return new SalesforceStrategy<ProviderUser>(
 			{
-				authorizationURL:
-					'https://login.salesforce.com/services/oauth2/authorize',
-				tokenURL: 'https://login.salesforce.com/services/oauth2/token',
 				clientID: process.env.SALESFORCE_CLIENT_ID,
 				clientSecret: process.env.SALESFORCE_CLIENT_SECRET,
 				callbackURL: '/auth/salesforce/callback',
+				scope: ['full', 'refresh_token'],
 			},
-			async ({
-				accessToken,
-				refreshToken,
-				extraParams,
-				profile,
-				context,
-				request,
-			}) => {
-				console.log({
-					accessToken,
-					refreshToken,
-					extraParams,
-					profile,
-					context,
-					request,
-				})
+			async ({profile, extraParams, accessToken, refreshToken}) => {
+				const organizationId = profile.organization_id
+				const id = profile.id
+				const urls = profile._json?.urls
+
+				if (!organizationId) {
+					throw new Error('Organization ID not found')
+				}
+
+				if (!id) {
+					throw new Error('ID not found')
+				}
+
+				if (!urls) {
+					throw new Error('URLs not found')
+				}
+
 				return {
 					accessToken,
 					refreshToken,
-					idToken: extraParams.id_token,
-					id: extraParams.id,
+					id,
+					urls,
 					tokenType: extraParams.token_type,
 					instanceUrl: extraParams.instance_url,
+					organization_id: organizationId,
 				}
 			},
 		)
-	}
-
-	async resolveConnectionData(providerId: string) {
-		const response = await fetch(`https://api.github.com/user/${providerId}`, {
-			headers: {Authorization: `token ${process.env.GITHUB_TOKEN}`},
-		})
-		const rawJson = await response.json()
-		const result = GitHubUserSchema.safeParse(rawJson)
-		return {
-			displayName: result.success ? result.data.login : 'Unknown',
-			link: result.success ? `https://github.com/${result.data.login}` : null,
-		} as const
 	}
 }

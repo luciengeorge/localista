@@ -16,6 +16,7 @@ model Client {
   host        String       @unique
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
+  urls        Url[]
   connections Connection[]
   users       User[]
 }
@@ -76,7 +77,6 @@ model Connection {
   providerId   String
   accessToken  String
   refreshToken String?
-  idToken      String
   instanceUrl  String
   tokenType    String
   createdAt    DateTime @default(now())
@@ -88,4 +88,18 @@ model Connection {
   @@unique([providerName, providerId])
   // non-unique foreign key
   @@index([clientId])
+}
+
+model Url {
+  id       String @id @default(cuid())
+  value    String
+  name     String
+  client   Client @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  clientId String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([clientId, value])
+  @@index([name, value])
 }
