@@ -7,7 +7,7 @@ import {
 	type LoaderFunctionArgs,
 	type MetaFunction,
 } from '@remix-run/node'
-import {Form, useActionData} from '@remix-run/react'
+import {Form, useActionData, useLoaderData} from '@remix-run/react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {z} from 'zod'
@@ -15,8 +15,10 @@ import {VerificationEmail} from '~/components/emails/verification_email'
 import {ErrorList, Field} from '~/components/forms'
 import {Spinner} from '~/components/spinner'
 import {SubmitButton} from '~/components/submit_button'
+import {User} from '~/components/user'
 import {requireUser} from '~/utils/auth.server'
 import {UserSchema, redirectToQueryParam} from '~/utils/auth_schemas'
+import {requireClient} from '~/utils/client.server'
 import {validateCSRF} from '~/utils/csrf.server'
 import {prisma} from '~/utils/db.server'
 import {sendEmail} from '~/utils/email.server'
@@ -38,19 +40,24 @@ export const meta: MetaFunction = ({matches}) => {
 	return [
 		...parentMeta,
 		{
-			title: 'Signup',
+			title: 'Users',
 		},
 		{
 			name: 'og:title',
-			content: 'Signup',
+			content: 'Users',
 		},
 	]
 }
 
 export async function loader({request}: LoaderFunctionArgs) {
 	await requireUser(request)
+	const client = await requireClient(request)
+	const users = await prisma.user.findMany({
+		where: {client: client},
+		select: {id: true, email: true, name: true},
+	})
 
-	return json({})
+	return json({users})
 }
 
 export async function action({request}: ActionFunctionArgs) {
@@ -136,6 +143,7 @@ export async function action({request}: ActionFunctionArgs) {
 }
 
 export default function SignUp() {
+	const {users} = useLoaderData<typeof loader>()
 	const actionData = useActionData<typeof action>()
 	const [form, fields] = useForm({
 		constraint: getZodConstraint(UserSchema),
@@ -149,14 +157,9 @@ export default function SignUp() {
 	const isPending = useIsPending()
 
 	return (
-		<div className="container">
-			<div className="flex w-full flex-col items-center">
-				<h1 className="text-center leading-9 tracking-tight text-gray-900">
-					Onboard someone <br /> from your team
-				</h1>
-			</div>
-
-			<div className="w-full">
+		<div>
+			<h1 className="heading">Onboard someone from your team</h1>
+			<div>
 				<Form method="POST" {...getFormProps(form)}>
 					<AuthenticityTokenInput />
 					<HoneypotInputs />
@@ -177,7 +180,7 @@ export default function SignUp() {
 
 					<ErrorList errors={form.errors} />
 					<SubmitButton
-						className={`w-full gap-3 mb-2`}
+						className="gap-3 mb-2"
 						type="submit"
 						disabled={isPending}
 						variant={
@@ -194,6 +197,46 @@ export default function SignUp() {
 						<Spinner active={isPending} />
 					</SubmitButton>
 				</Form>
+			</div>
+			<div className="mt-8 flow-root px-4 sm:px-6 lg:px-8">
+				<div className="-mx-4 -my-2 sm:-mx-6 lg:-mx-8">
+					<div className="inline-block min-w-full py-2 align-middle">
+						<table className="min-w-full border-separate border-spacing-0">
+							<thead>
+								<tr>
+									<th
+										scope="col"
+										className="sticky top-0 z-10 border-b border-secondary-100 bg-secondary-100 bg-opacity-75 pl-4 pr-3 backdrop-blur backdrop-filter sm:pl-6 lg:pl-8 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
+									>
+										Name
+									</th>
+									<th
+										scope="col"
+										className="sticky top-0 z-10 hidden border-b border-secondary-100 bg-secondary-100 bg-opacity-75 backdrop-blur backdrop-filter lg:table-cell px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
+									>
+										EMAIL
+									</th>
+									<th
+										scope="col"
+										className="sticky top-0 z-10 border-b border-secondary-100 bg-secondary-100 bg-opacity-75 pl-3 pr-4 backdrop-blur backdrop-filter sm:pr-6 lg:pr-8 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-gray-500"
+									>
+										<span className="sr-only">Revoke</span>
+									</th>
+								</tr>
+							</thead>
+							<tbody>
+								{users.map((user, index) => (
+									<User
+										key={user.id}
+										user={user}
+										total={users.length}
+										index={index}
+									/>
+								))}
+							</tbody>
+						</table>
+					</div>
+				</div>
 			</div>
 		</div>
 	)

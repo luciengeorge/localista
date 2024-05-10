@@ -20,7 +20,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 export default function Index() {
 	const {client} = useLoaderData<typeof loader>()
 	return (
-		<div className="flex flex-col min-h-screen items-center justify-center">
+		<div className="flex flex-col h-full items-center justify-center">
 			<h1>{client.name}</h1>
 		</div>
 	)

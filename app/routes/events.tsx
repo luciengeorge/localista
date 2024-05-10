@@ -15,5 +15,21 @@ export async function loader({request}: LoaderFunctionArgs) {
 }
 
 export default function Events() {
-	return <h1>Events</h1>
+	return (
+		<div>
+			<div className="sm:flex sm:items-center">
+				<div className="sm:flex-auto">
+					<h2 className="heading">Events</h2>
+				</div>
+				<div className="mt-4 sm:ml-16 sm:mt-0 sm:flex-none">
+					<button
+						type="button"
+						className="block rounded-md bg-primary-600 px-3 py-2 text-center text-sm font-semibold text-white shadow-sm hover:bg-primary-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
+					>
+						Add Event
+					</button>
+				</div>
+			</div>
+		</div>
+	)
 }

@@ -1,6 +1,6 @@
 import clsx from 'clsx'
 
-export function CustomersLogo({
+export function CustomersIcon({
 	className,
 	active = false,
 }: {
@@ -9,8 +9,6 @@ export function CustomersLogo({
 }) {
 	return (
 		<svg
-			width="27"
-			height="25"
 			viewBox="0 0 27 25"
 			fill="none"
 			xmlns="http://www.w3.org/2000/svg"

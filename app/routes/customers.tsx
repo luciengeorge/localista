@@ -23,9 +23,7 @@ export default function Customers() {
 		<div>
 			<div className="sm:flex sm:items-center">
 				<div className="sm:flex-auto">
-					<h1 className="text-base font-semibold leading-6 text-secondary-900">
-						Customers
-					</h1>
+					<h2 className="heading">Customers</h2>
 				</div>
 				<div className="mt-4 sm:ml-16 sm:mt-0 sm:flex-none">
 					<button
