@@ -50,13 +50,20 @@ export function Navbar({user}: {user: Pick<User, 'id'> | null}) {
 					</div>
 				</li>
 				<li className="p-0">
-					<button type="button" onClick={() => setExpanded(prev => !prev)}>
+					<button
+						type="button"
+						onClick={() => setExpanded(prev => !prev)}
+						className="group"
+					>
 						<span className="sr-only">Expand navbar</span>
 						<div className="w-[95px] flex items-center justify-center">
 							<ChevronDoubleRightIcon
-								className={clsx('size-6', {
-									'scale-x-[-1]': expanded,
-								})}
+								className={clsx(
+									'size-6 text-secondary-300 group-hover:text-primary-600',
+									{
+										'scale-x-[-1]': expanded,
+									},
+								)}
 							/>
 						</div>
 					</button>
