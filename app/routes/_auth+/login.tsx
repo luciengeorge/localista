@@ -10,6 +10,7 @@ import {Form, Link, useActionData} from '@remix-run/react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {safeRedirect} from 'remix-utils/safe-redirect'
+import {parse} from 'tldts'
 import {serverOnly$} from 'vite-env-only'
 import {z} from 'zod'
 import {CheckboxField, ErrorList, Field} from '~/components/forms'
@@ -17,6 +18,7 @@ import {Spinner} from '~/components/spinner'
 import {SubmitButton} from '~/components/submit_button'
 import {login, requireAnonymous, sessionKey} from '~/utils/auth.server'
 import {LoginSchema} from '~/utils/auth_schemas'
+import {requireClient} from '~/utils/client.server'
 import {validateCSRF} from '~/utils/csrf.server'
 import {checkHoneypot} from '~/utils/honeypot.server'
 import {combineResponseInits, useIsPending} from '~/utils/misc'
@@ -91,7 +93,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 
 export async function action({request}: ActionFunctionArgs) {
 	await requireAnonymous(request)
-
+	const client = await requireClient(request)
 	const formData = await request.formData()
 	await validateCSRF(formData, request.headers)
 	checkHoneypot(formData)
@@ -102,11 +104,26 @@ export async function action({request}: ActionFunctionArgs) {
 				if (intent !== null) {
 					return {...data, session: null}
 				}
+				const {email} = data
+				const parsedEmail = parse(email)
+				const url = parse(request.url)
+				if (
+					parsedEmail.domainWithoutSuffix !== client.slug &&
+					url.hostname !== 'localhost'
+				) {
+					ctx.addIssue({
+						path: ['email'],
+						code: z.ZodIssueCode.custom,
+						message: 'Invalid email or password',
+					})
+
+					return z.NEVER
+				}
 
 				const session = await login(data)
 				if (!session) {
 					ctx.addIssue({
-						path: ['emailOrUsername'],
+						path: ['email'],
 						code: z.ZodIssueCode.custom,
 						message: 'Invalid email or password',
 					})

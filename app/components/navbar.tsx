@@ -48,7 +48,7 @@ export function Navbar({user}: {user: Pick<User, 'id'> | null}) {
 				</li>
 				<li className="p-0">
 					<NavLink
-						to="/users"
+						to="/customers"
 						className={({isActive}) =>
 							clsx('flex items-end justify-center gap-8 group', {
 								'text-primary-600': isActive,

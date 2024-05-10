@@ -10,13 +10,13 @@ import {
 import {Spinner} from '~/components/spinner'
 import {SubmitButton} from '~/components/submit_button'
 import {requireUser} from '~/utils/auth.server'
-import {getClient} from '~/utils/client.server'
+import {requireClient} from '~/utils/client.server'
 import {prisma} from '~/utils/db.server'
 import {useIsPending} from '~/utils/misc'
 
 export async function loader({request}: LoaderFunctionArgs) {
 	await requireUser(request)
-	const client = await getClient()
+	const client = await requireClient(request)
 	invariant(client, 'Client not found')
 
 	const connections = await prisma.connection.findMany({

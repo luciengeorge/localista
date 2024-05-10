@@ -1,11 +1,12 @@
 import bcrypt from 'bcryptjs'
-import {getClient} from '~/utils/client.server'
 import {prisma} from '~/utils/db.server'
 
 async function seed() {
-	const email = 'hello@remix.run'
+	const email = 'hello@localista.com'
 	const name = 'Lucien George'
-	const client = await getClient()
+	const client =
+		(await prisma.client.findFirst()) ||
+		(await prisma.client.create({data: {name: 'Localista', slug: 'localista'}}))
 
 	const hashedPassword = await bcrypt.hash('Lucien95', 10)
 	await prisma.user.deleteMany().catch(e => console.warn(e))

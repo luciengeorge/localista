@@ -1,4 +1,3 @@
-import {type Url} from '@prisma/client'
 import {type LoaderFunctionArgs} from '@remix-run/node'
 import {
 	ProviderNameSchema,
@@ -10,6 +9,7 @@ import {
 	destroyRedirectToHeader,
 	getRedirectCookieValue,
 } from '~/utils/redirect-cookie.server'
+import {handleSalesforceCallback} from '~/utils/salesforce/utils.server'
 import {redirectWithToast} from '~/utils/toast.server'
 
 const destroyRedirectTo = {
@@ -32,7 +32,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 				? new URLSearchParams({redirectTo}).toString()
 				: ''
 			throw await redirectWithToast(
-				['/integrations', redirectToParam].filter(Boolean).join('?'),
+				['/settings', redirectToParam].filter(Boolean).join('?'),
 				{
 					status: 'error',
 					title: 'Auth Failed',
@@ -53,7 +53,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 
 	if (existingConnection) {
 		throw await redirectWithToast(
-			'/integrations',
+			'/settings',
 			{
 				title: 'Already Connected',
 				description:
@@ -79,25 +79,16 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		},
 	})
 
-	const data = Object.entries(profile.urls)
-		.map(([name, value]) => {
-			if (!name || !value) {
-				return null
-			}
-			return {
-				name,
-				value,
-				clientId: user.client.id,
-			}
-		})
-		.filter(Boolean) as Pick<Url, 'name' | 'value' | 'clientId'>[]
-
-	await prisma.url.createMany({
-		data,
-	})
+	switch (providerName) {
+		case 'salesforce':
+			await handleSalesforceCallback(request, profile)
+			break
+		default:
+			break
+	}
 
 	throw await redirectWithToast(
-		'/integrations',
+		'/settings',
 		{
 			title: 'Connected',
 			status: 'success',
