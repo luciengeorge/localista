@@ -14,6 +14,7 @@ import {
 import {AuthenticityTokenProvider} from 'remix-utils/csrf/react'
 import {HoneypotProvider} from 'remix-utils/honeypot/react'
 import {Toaster} from 'sonner'
+import {parse} from 'tldts'
 import globalStylesheetUrl from './assets/stylesheets/global.css?url'
 import tailwindStylesheetUrl from './assets/stylesheets/tailwind.css?url'
 import {Error} from './components/error'
@@ -48,6 +49,8 @@ export async function loader({request}: LoaderFunctionArgs) {
 	const {toast, headers: toastHeaders} = await getToast(request)
 	const [csrfToken, csrfCookieHeader] = await csrf.commitToken(request)
 	const honeyProps = honeypot.getInputProps()
+	const url = parse(request.url)
+	console.log(url)
 
 	return json(
 		{
@@ -114,7 +117,7 @@ function App() {
 			{toast ? <ShowToast toast={toast} /> : null}
 			<div className="flex">
 				<Navbar user={user} />
-				<div className="grow h-screen">
+				<div className="grow h-screen overflow-scroll">
 					<main className="py-10">
 						<div className="px-4 sm:px-6 lg:px-8">
 							<Outlet />

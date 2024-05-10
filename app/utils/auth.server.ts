@@ -1,8 +1,7 @@
-import {type Connection, type Password, type User} from '@prisma/client'
+import {type Password, type User} from '@prisma/client'
 import bcrypt from 'bcryptjs'
 import {Authenticator} from 'remix-auth'
 import {safeRedirect} from 'remix-utils/safe-redirect'
-import {getClient} from './client.server'
 import {connectionSessionStorage, providers} from './connections.server'
 import {prisma} from './db.server'
 import {combineResponseInits} from './misc'
@@ -51,7 +50,7 @@ export async function logout(
 			description: 'You have been logged out.',
 			status: 'info',
 		},
-		redirectTo = '/',
+		redirectTo = '/login',
 	}: {
 		request: Request
 		toast?: ToastInput
@@ -88,7 +87,7 @@ export async function signup({
 }) {
 	const hashedPassword = await getPasswordHash(password)
 	const client = await prisma.client.findUnique({
-		where: {host: 'dior'},
+		where: {slug: 'localista'},
 		select: {id: true},
 	})
 	const session = await prisma.session.create({
@@ -248,37 +247,4 @@ export async function verifyUserPassword(
 	}
 
 	return {id: userWithPassword.id}
-}
-
-export async function signupWithConnection({
-	email,
-	name,
-	providerId,
-	providerName,
-}: {
-	email: User['email']
-	name: User['name']
-	providerId: Connection['providerId']
-	providerName: Connection['providerName']
-}) {
-	const client = await getClient()
-	const session = await prisma.session.create({
-		data: {
-			expirationDate: getSessionExpirationDate(),
-			user: {
-				create: {
-					email,
-					name,
-					client: {
-						connect: {
-							id: client?.id,
-						},
-					},
-				},
-			},
-		},
-		select: {id: true, expirationDate: true},
-	})
-
-	return session
 }
