@@ -14,7 +14,6 @@ import {
 import {AuthenticityTokenProvider} from 'remix-utils/csrf/react'
 import {HoneypotProvider} from 'remix-utils/honeypot/react'
 import {Toaster} from 'sonner'
-import {parse} from 'tldts'
 import globalStylesheetUrl from './assets/stylesheets/global.css?url'
 import tailwindStylesheetUrl from './assets/stylesheets/tailwind.css?url'
 import {Error} from './components/error'
@@ -24,6 +23,7 @@ import {Navbar} from './components/navbar'
 import {ShowToast} from './components/show_toast'
 import {useNonce} from './providers/nonce_provider'
 import {getUser} from './utils/auth.server'
+import {getClient} from './utils/client.server'
 import {csrf} from './utils/csrf.server'
 import {getEnv} from './utils/env.server'
 import {honeypot} from './utils/honeypot.server'
@@ -49,8 +49,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 	const {toast, headers: toastHeaders} = await getToast(request)
 	const [csrfToken, csrfCookieHeader] = await csrf.commitToken(request)
 	const honeyProps = honeypot.getInputProps()
-	const url = parse(request.url)
-	console.log(url)
+	const client = await getClient(request)
 
 	return json(
 		{
@@ -59,6 +58,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 			honeyProps,
 			csrfToken,
 			user,
+			client,
 		},
 		{
 			headers: combineHeaders(
@@ -110,7 +110,7 @@ function Document({
 }
 
 function App() {
-	const {env, toast, user} = useLoaderData<typeof loader>()
+	const {env, toast, user, client} = useLoaderData<typeof loader>()
 
 	return (
 		<Document env={env}>
@@ -118,8 +118,13 @@ function App() {
 			<div className="flex">
 				<Navbar user={user} />
 				<div className="grow h-screen overflow-scroll">
-					<main className="py-10">
-						<div className="px-4 sm:px-6 lg:px-8">
+					<main className="flex flex-col w-full h-full">
+						{client ? (
+							<div className="h-[107px] shrink-0 w-full px-4 sm:px-6 lg:px-8  flex items-center border-b">
+								<h1 className="text-secondary-900">{client.name}</h1>
+							</div>
+						) : null}
+						<div className="px-4 sm:px-6 lg:px-8 py-10 grow">
 							<Outlet />
 						</div>
 					</main>

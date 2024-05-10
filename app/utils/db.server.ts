@@ -1,6 +1,7 @@
 import {remember} from '@epic-web/remember'
 import {PrismaClient} from '@prisma/client'
 import chalk from 'chalk'
+import {customerExtensions} from './extensions/customer.server'
 
 const prisma = remember('prisma', () => {
 	const logThreshold = 20
@@ -13,34 +14,7 @@ const prisma = remember('prisma', () => {
 		],
 	})
 
-	client.$extends({
-		result: {
-			customer: {
-				shippingAddress: {
-					needs: {id: true},
-					compute(customer) {
-						return client.address.findUnique({
-							where: {
-								id: customer.id,
-								type: 'shipping',
-							},
-						})
-					},
-				},
-				billingAddress: {
-					needs: {id: true},
-					compute(customer) {
-						return client.address.findUnique({
-							where: {
-								id: customer.id,
-								type: 'billing',
-							},
-						})
-					},
-				},
-			},
-		},
-	})
+	client.$extends(customerExtensions)
 
 	client.$on('query', async e => {
 		if (e.duration < logThreshold) return

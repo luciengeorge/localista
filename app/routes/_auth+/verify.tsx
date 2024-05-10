@@ -35,7 +35,7 @@ import {checkHoneypot} from '~/utils/honeypot.server'
 import {getDomainUrl, useIsPending} from '~/utils/misc'
 import {redirectWithToast} from '~/utils/toast.server.ts'
 import {handleVerification as handleOnboardingVerification} from './onboarding.tsx'
-import {handleVerification as handleResetPasswordVerification} from './reset_password.tsx'
+import {handleVerification as handleResetPasswordVerification} from './reset-password.tsx'
 
 export const meta: MetaFunction = ({matches}) => {
 	const parentMeta = matches

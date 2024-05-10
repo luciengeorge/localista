@@ -76,7 +76,7 @@ export const handleVerification = serverOnly$(
 			request.headers.get('cookie'),
 		)
 		verifySession.set(resetPasswordUsernameSessionKey, user.email)
-		return redirect('/reset_password', {
+		return redirect('/reset-password', {
 			headers: {
 				'set-cookie': await verifySessionStorage.commitSession(verifySession),
 			},

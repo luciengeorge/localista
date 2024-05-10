@@ -18,7 +18,7 @@ import {Spinner} from '~/components/spinner'
 import {SubmitButton} from '~/components/submit_button'
 import {login, requireAnonymous, sessionKey} from '~/utils/auth.server'
 import {LoginSchema} from '~/utils/auth_schemas'
-import {requireClient} from '~/utils/client.server'
+import {getClient} from '~/utils/client.server'
 import {validateCSRF} from '~/utils/csrf.server'
 import {checkHoneypot} from '~/utils/honeypot.server'
 import {combineResponseInits, useIsPending} from '~/utils/misc'
@@ -93,7 +93,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 
 export async function action({request}: ActionFunctionArgs) {
 	await requireAnonymous(request)
-	const client = await requireClient(request)
+	const client = await getClient(request)
 	const formData = await request.formData()
 	await validateCSRF(formData, request.headers)
 	checkHoneypot(formData)
@@ -104,6 +104,17 @@ export async function action({request}: ActionFunctionArgs) {
 				if (intent !== null) {
 					return {...data, session: null}
 				}
+
+				if (!client) {
+					ctx.addIssue({
+						path: [''],
+						code: z.ZodIssueCode.custom,
+						message: 'This client does not exist',
+					})
+
+					return z.NEVER
+				}
+
 				const {email} = data
 				const parsedEmail = parse(email)
 				const url = parse(request.url)
