@@ -18,7 +18,7 @@ import {Spinner} from '~/components/spinner'
 import {SubmitButton} from '~/components/submit_button'
 import {login, requireAnonymous, sessionKey} from '~/utils/auth.server'
 import {LoginSchema} from '~/utils/auth_schemas'
-import {getClient} from '~/utils/client.server'
+import {requireClient} from '~/utils/client.server'
 import {validateCSRF} from '~/utils/csrf.server'
 import {checkHoneypot} from '~/utils/honeypot.server'
 import {combineResponseInits, useIsPending} from '~/utils/misc'
@@ -87,13 +87,14 @@ export const handleNewSession = serverOnly$(
 
 export async function loader({request}: LoaderFunctionArgs) {
 	await requireAnonymous(request)
+	await requireClient(request)
 
 	return json({})
 }
 
 export async function action({request}: ActionFunctionArgs) {
 	await requireAnonymous(request)
-	const client = await getClient(request)
+	const client = await requireClient(request)
 	const formData = await request.formData()
 	await validateCSRF(formData, request.headers)
 	checkHoneypot(formData)

@@ -9,11 +9,14 @@ import {
 	Outlet,
 	Scripts,
 	ScrollRestoration,
+	isRouteErrorResponse,
 	useLoaderData,
+	useRouteError,
 } from '@remix-run/react'
 import {AuthenticityTokenProvider} from 'remix-utils/csrf/react'
 import {HoneypotProvider} from 'remix-utils/honeypot/react'
 import {Toaster} from 'sonner'
+import fontAssetUrl from './assets/stylesheets/font.css?url'
 import globalStylesheetUrl from './assets/stylesheets/global.css?url'
 import tailwindStylesheetUrl from './assets/stylesheets/tailwind.css?url'
 import {Error} from './components/error'
@@ -23,7 +26,7 @@ import {Navbar} from './components/navbar'
 import {ShowToast} from './components/show_toast'
 import {useNonce} from './providers/nonce_provider'
 import {getUser} from './utils/auth.server'
-import {getClient} from './utils/client.server'
+import {requireClient} from './utils/client.server'
 import {csrf} from './utils/csrf.server'
 import {getEnv} from './utils/env.server'
 import {honeypot} from './utils/honeypot.server'
@@ -40,6 +43,10 @@ export const links: LinksFunction = () => {
 			rel: 'stylesheet',
 			href: globalStylesheetUrl,
 		},
+		{
+			rel: 'stylesheet',
+			href: fontAssetUrl,
+		},
 	].filter(Boolean)
 }
 
@@ -49,7 +56,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 	const {toast, headers: toastHeaders} = await getToast(request)
 	const [csrfToken, csrfCookieHeader] = await csrf.commitToken(request)
 	const honeyProps = honeypot.getInputProps()
-	const client = await getClient(request)
+	const client = await requireClient(request)
 
 	return json(
 		{
@@ -119,16 +126,11 @@ function App() {
 				<Navbar user={user} />
 				<div className="grow h-screen overflow-scroll">
 					<main className="flex flex-col w-full h-full">
-						{client ? (
-							<>
-								<div className="h-[92px] fixed top-0 z-10 bg-background shrink-0 w-full px-4 sm:px-6 lg:px-8  flex items-center border-b">
-									<h1 className="text-secondary-950 font-bold">
-										{client.name}
-									</h1>
-								</div>
-								<div className="h-[92px]"></div>
-							</>
-						) : null}
+						<div className="h-[92px] fixed top-0 z-10 bg-background shrink-0 w-full px-4 sm:px-6 lg:px-8  flex items-center border-b">
+							<h1 className="text-secondary-950 font-bold">{client.name}</h1>
+						</div>
+						<div className="h-[92px]"></div>
+
 						<div className="px-4 sm:px-6 lg:px-8 py-10 grow">
 							<Outlet />
 						</div>
@@ -151,6 +153,11 @@ export default function AppWithProviders() {
 }
 
 export function ErrorBoundary() {
+	const error = useRouteError()
+	const message404 =
+		isRouteErrorResponse(error) && error.data === 'client_not_found'
+			? "Sorry, it looks like this account doesn't exist."
+			: "Sorry, we couldn't find the page you're looking for."
 	return (
 		<GeneralErrorBoundary
 			statusHandlers={{
@@ -159,7 +166,9 @@ export function ErrorBoundary() {
 						<Error
 							statusCode={404}
 							title="Page not found"
-							message="Sorry, we couldn't find the page you're looking for."
+							message={message404}
+							ctaText="Contact us"
+							ctaPath="mailto:hello@localista.club"
 						/>
 					</Document>
 				),

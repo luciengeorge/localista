@@ -154,6 +154,7 @@ export default function NewEvent() {
 							<TextareaField
 								textareaProps={{
 									...getTextareaProps(fields.description),
+									className: 'resize-none',
 								}}
 								labelProps={{
 									htmlFor: fields.description.id,

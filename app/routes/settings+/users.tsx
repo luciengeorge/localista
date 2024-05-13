@@ -1,5 +1,6 @@
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
+import {Dialog, Transition} from '@headlessui/react'
 import {PaperAirplaneIcon} from '@heroicons/react/24/solid'
 import {
 	json,
@@ -8,11 +9,13 @@ import {
 	type MetaFunction,
 } from '@remix-run/node'
 import {Form, useActionData, useLoaderData} from '@remix-run/react'
+import {Fragment, useRef, useState} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {z} from 'zod'
 import {VerificationEmail} from '~/components/emails/verification_email'
 import {ErrorList, Field} from '~/components/forms'
+import {AddTeamIcon} from '~/components/icons/add_team_icon'
 import {Spinner} from '~/components/spinner'
 import {SubmitButton} from '~/components/submit_button'
 import {User} from '~/components/user'
@@ -155,48 +158,133 @@ export default function SignUp() {
 		shouldRevalidate: 'onBlur',
 	})
 	const isPending = useIsPending()
+	const [open, setOpen] = useState(false)
+
+	const cancelButtonRef = useRef(null)
 
 	return (
 		<div>
-			<h1 className="heading">Onboard someone from your team</h1>
-			<div>
-				<Form method="POST" {...getFormProps(form)}>
-					<AuthenticityTokenInput />
-					<HoneypotInputs />
-					<Field
-						inputProps={{
-							...getInputProps(fields.email, {type: 'email'}),
-							autoFocus: true,
-							placeholder: 'Enter your email',
-						}}
-						labelProps={{htmlFor: fields.email.id, children: 'Email'}}
-						errors={fields.email.errors}
-					/>
-					<input
-						{...getInputProps(fields[redirectToQueryParam], {
-							type: 'hidden',
-						})}
-					/>
-
-					<ErrorList errors={form.errors} />
-					<SubmitButton
-						className="gap-3 mb-2"
-						type="submit"
-						disabled={isPending}
-						variant={
-							Boolean(form.errors?.length) ||
-							Boolean(fields.email.errors?.length)
-								? 'destructive'
-								: 'default'
-						}
+			<div className="sm:flex sm:items-center">
+				<div className="sm:flex-auto">
+					<h2 className="heading">Events</h2>
+				</div>
+				<div className="mt-4 sm:ml-16 sm:mt-0 sm:flex-none">
+					<button
+						type="button"
+						className="block rounded-md bg-primary-600 px-3 py-2 text-center text-sm font-semibold text-white shadow-sm hover:bg-primary-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
+						onClick={() => setOpen(true)}
 					>
-						<span className="flex gap-2 items-center justify-center">
-							Send onboarding instructions
-						</span>
-						{isPending ? null : <PaperAirplaneIcon className="size-4" />}
-						<Spinner active={isPending} />
-					</SubmitButton>
-				</Form>
+						Onboard someone
+					</button>
+					<Transition.Root show={open} as={Fragment}>
+						<Dialog
+							className="relative z-10"
+							initialFocus={cancelButtonRef}
+							onClose={setOpen}
+						>
+							<Transition.Child
+								as={Fragment}
+								enter="ease-out duration-300"
+								enterFrom="opacity-0"
+								enterTo="opacity-100"
+								leave="ease-in duration-200"
+								leaveFrom="opacity-100"
+								leaveTo="opacity-0"
+							>
+								<div className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
+							</Transition.Child>
+
+							<div className="fixed inset-0 z-10 w-screen overflow-y-auto">
+								<div className="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
+									<Transition.Child
+										as={Fragment}
+										enter="ease-out duration-300"
+										enterFrom="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+										enterTo="opacity-100 translate-y-0 sm:scale-100"
+										leave="ease-in duration-200"
+										leaveFrom="opacity-100 translate-y-0 sm:scale-100"
+										leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+									>
+										<Dialog.Panel className="relative transform overflow-hidden rounded-lg bg-white px-4 pb-4 pt-5 text-left shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-lg sm:p-6">
+											<div>
+												<div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary-100">
+													<AddTeamIcon />
+												</div>
+												<div className="mt-3 text-center sm:mt-5">
+													<Dialog.Title
+														as="h3"
+														className="text-base font-semibold leading-6 text-gray-900"
+													>
+														Onboard someone to your organization
+													</Dialog.Title>
+													<Form method="POST" {...getFormProps(form)}>
+														<div className="mt-2 text-left">
+															<AuthenticityTokenInput />
+															<HoneypotInputs />
+															<Field
+																inputProps={{
+																	...getInputProps(fields.email, {
+																		type: 'email',
+																	}),
+																	autoFocus: true,
+																	placeholder: 'Enter your email',
+																}}
+																labelProps={{
+																	htmlFor: fields.email.id,
+																	children: 'Email',
+																}}
+																errors={fields.email.errors}
+															/>
+															<input
+																{...getInputProps(
+																	fields[redirectToQueryParam],
+																	{
+																		type: 'hidden',
+																	},
+																)}
+															/>
+
+															<ErrorList errors={form.errors} />
+														</div>
+														<div className="mt-5 sm:mt-6 sm:grid sm:grid-flow-row-dense sm:grid-cols-2 sm:gap-3">
+															<SubmitButton
+																className="gap-3 inline-flex w-full justify-center rounded-md px-3 py-2 text-sm font-semibold text-white shadow-sm sm:col-start-2 sm:mt-0"
+																type="submit"
+																disabled={isPending}
+																variant={
+																	Boolean(form.errors?.length) ||
+																	Boolean(fields.email.errors?.length)
+																		? 'destructive'
+																		: 'default'
+																}
+															>
+																<span className="flex gap-2 items-center justify-center">
+																	Onboard
+																</span>
+																{isPending ? null : (
+																	<PaperAirplaneIcon className="size-4" />
+																)}
+																<Spinner active={isPending} />
+															</SubmitButton>
+															<button
+																type="button"
+																className="mt-3 inline-flex w-full justify-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:col-start-1 sm:mt-0"
+																onClick={() => setOpen(false)}
+																ref={cancelButtonRef}
+															>
+																Cancel
+															</button>
+														</div>
+													</Form>
+												</div>
+											</div>
+										</Dialog.Panel>
+									</Transition.Child>
+								</div>
+							</div>
+						</Dialog>
+					</Transition.Root>
+				</div>
 			</div>
 			<div className="mt-8 flow-root px-4 sm:px-6 lg:px-8">
 				<div className="-mx-4 -my-2 sm:-mx-6 lg:-mx-8">

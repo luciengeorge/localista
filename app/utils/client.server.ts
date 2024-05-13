@@ -1,6 +1,7 @@
 import {parse} from 'tldts'
-import {logout} from './auth.server'
 import {prisma} from './db.server'
+
+const NOT_FOUND_STATUS = 'client_not_found'
 
 export async function getClient(request: Request) {
 	const url = parse(request.url)
@@ -24,7 +25,7 @@ export async function getClient(request: Request) {
 export async function requireClient(request: Request) {
 	const client = await getClient(request)
 	if (!client) {
-		throw await logout({request})
+		throw new Response(NOT_FOUND_STATUS, {status: 404})
 	}
 
 	return client
