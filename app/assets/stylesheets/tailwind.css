@@ -106,4 +106,12 @@
 	input:-internal-autofill-selected {
 		background-color: var(--input) !important;
 	}
+
+	input::-webkit-datetime-edit-day-field:focus,
+	input::-webkit-datetime-edit-month-field:focus,
+	input::-webkit-datetime-edit-year-field:focus {
+		background-color: var(--primary-500);
+		color: white;
+		outline: none;
+	}
 }
