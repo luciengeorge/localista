@@ -10,7 +10,6 @@ import type {AppLoadContext, EntryContext} from '@remix-run/node'
 import {createReadableStreamFromReadable} from '@remix-run/node'
 import {RemixServer} from '@remix-run/react'
 import {isbot} from 'isbot'
-import {getInstanceInfo} from 'litefs-js'
 import {renderToPipeableStream} from 'react-dom/server'
 import {createSitemapGenerator} from 'remix-sitemap'
 import {NonceProvider} from './providers/nonce_provider'
@@ -61,11 +60,6 @@ async function handleBotRequest(
 	remixContext: EntryContext,
 	loadContext: AppLoadContext,
 ) {
-	const {currentInstance, primaryInstance} = await getInstanceInfo()
-	responseHeaders.set('fly-region', process.env.FLY_REGION ?? 'unknown')
-	responseHeaders.set('fly-app', process.env.FLY_APP_NAME ?? 'unknown')
-	responseHeaders.set('fly-primary-instance', primaryInstance)
-	responseHeaders.set('fly-instance', currentInstance)
 	const nonce = loadContext.cspNonce ? String(loadContext.cspNonce) : ''
 
 	return new Promise((resolve, reject) => {
@@ -121,11 +115,6 @@ async function handleBrowserRequest(
 	remixContext: EntryContext,
 	loadContext: AppLoadContext,
 ) {
-	const {currentInstance, primaryInstance} = await getInstanceInfo()
-	responseHeaders.set('fly-region', process.env.FLY_REGION ?? 'unknown')
-	responseHeaders.set('fly-app', process.env.FLY_APP_NAME ?? 'unknown')
-	responseHeaders.set('fly-primary-instance', primaryInstance)
-	responseHeaders.set('fly-instance', currentInstance)
 	const nonce = loadContext.cspNonce ? String(loadContext.cspNonce) : ''
 
 	return new Promise((resolve, reject) => {
