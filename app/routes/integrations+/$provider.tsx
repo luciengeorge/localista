@@ -1,5 +1,4 @@
 import {type ActionFunctionArgs} from '@remix-run/node'
-import invariant from 'tiny-invariant'
 import {ProviderNameSchema} from '~/components/provider_connection_form'
 import {requireUser} from '~/utils/auth.server'
 import {requireClient} from '~/utils/client.server'
@@ -14,7 +13,6 @@ export async function action({request, params}: ActionFunctionArgs) {
 	await validateCSRF(formData, request.headers)
 	checkHoneypot(formData)
 	const client = await requireClient(request)
-	invariant(client, 'Client not found')
 
 	const providerName = ProviderNameSchema.parse(params.provider)
 	await prisma.connection.deleteMany({
@@ -31,7 +29,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 		},
 	})
 
-	return await redirectWithToast('/integrations', {
+	return await redirectWithToast('/settings', {
 		status: 'success',
 		title: 'Disconnected',
 		description: `You have disconnected from ${providerName}.`,

@@ -1,7 +1,7 @@
 import {prisma} from '../db.server'
 import {AccountsPayloadSchema} from './schema.server'
 
-const API_VERSION = '60.0'
+export const API_VERSION = '60.0'
 const PROVIDER_NAME = 'salesforce'
 const MAX_RETRY_COUNT = 3
 

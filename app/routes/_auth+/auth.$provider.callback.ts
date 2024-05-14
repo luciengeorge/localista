@@ -67,7 +67,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		)
 	}
 
-	await prisma.connection.create({
+	const connection = await prisma.connection.create({
 		data: {
 			providerName,
 			providerId: profile.organization_id,
@@ -77,11 +77,16 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			instanceUrl: profile.instanceUrl,
 			tokenType: profile.tokenType,
 		},
+		select: {id: true, accessToken: true},
 	})
 
 	switch (providerName) {
 		case 'salesforce':
-			await handleSalesforceCallback(request, profile)
+			await handleSalesforceCallback({
+				request,
+				profile,
+				accessToken: connection.accessToken,
+			})
 			break
 		default:
 			break

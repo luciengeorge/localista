@@ -60,7 +60,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 		select: {id: true, email: true, name: true},
 	})
 
-	return json({users})
+	return json({users, client})
 }
 
 export async function action({request}: ActionFunctionArgs) {
@@ -145,8 +145,8 @@ export async function action({request}: ActionFunctionArgs) {
 	}
 }
 
-export default function SignUp() {
-	const {users} = useLoaderData<typeof loader>()
+export default function UserSettings() {
+	const {users, client} = useLoaderData<typeof loader>()
 	const actionData = useActionData<typeof action>()
 	const [form, fields] = useForm({
 		constraint: getZodConstraint(UserSchema),
@@ -227,7 +227,7 @@ export default function SignUp() {
 																		type: 'email',
 																	}),
 																	autoFocus: true,
-																	placeholder: 'Enter your email',
+																	placeholder: `john@${client.slug}.com`,
 																}}
 																labelProps={{
 																	htmlFor: fields.email.id,
