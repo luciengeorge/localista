@@ -19,6 +19,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 
 export default function Customers() {
 	const {customers} = useLoaderData<typeof loader>()
+	const customer = customers[0]
 
 	return (
 		<div>
@@ -59,6 +60,15 @@ export default function Customers() {
 									>
 										Type
 									</th>
+									{customer?.customFields.map(customField => (
+										<th
+											key={customField.id}
+											scope="col"
+											className="sticky top-0 z-10 border-b border-secondary-100 bg-secondary-100 bg-opacity-75 backdrop-blur backdrop-filter px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
+										>
+											{customField.key}
+										</th>
+									))}
 									<th
 										scope="col"
 										className="sticky top-0 z-10 border-b border-secondary-100 bg-secondary-100 bg-opacity-75 pl-3 pr-4 backdrop-blur backdrop-filter sm:pr-6 lg:pr-8 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-gray-500"

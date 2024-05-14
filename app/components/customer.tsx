@@ -1,4 +1,4 @@
-import {type Customer as CustomerType} from '@prisma/client'
+import {type CustomFields, type Customer as CustomerType} from '@prisma/client'
 import {Link} from '@remix-run/react'
 import clsx from 'clsx'
 
@@ -7,7 +7,9 @@ export function Customer({
 	index,
 	total,
 }: {
-	customer: Omit<CustomerType, 'createdAt' | 'updatedAt'>
+	customer: Omit<CustomerType, 'createdAt' | 'updatedAt'> & {
+		customFields: CustomFields[]
+	}
 	index: number
 	total: number
 }) {
@@ -37,6 +39,17 @@ export function Customer({
 			>
 				{customer.type}
 			</td>
+			{customer.customFields.map(customField => (
+				<td
+					key={customField.id}
+					className={clsx(
+						index !== total - 1 ? 'border-b border-gray-200' : '',
+						'whitespace-nowrap px-3 py-4 text-sm text-gray-500',
+					)}
+				>
+					{customField.value}
+				</td>
+			))}
 			<td
 				className={clsx(
 					index !== total - 1 ? 'border-b border-gray-200' : '',
