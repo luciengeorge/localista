@@ -10,7 +10,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 	const client = await requireClient(request)
 	const customers = await prisma.customer.findMany({
 		where: {clientId: client.id},
-		omit: {createdAt: true, updatedAt: true},
+		omit: {createdAt: true, updatedAt: true, clientId: true},
 		include: {customFields: true},
 	})
 

@@ -1,4 +1,5 @@
 import {type CustomFields, type Customer as CustomerType} from '@prisma/client'
+import {type SerializeFrom} from '@remix-run/node'
 import {Link} from '@remix-run/react'
 import clsx from 'clsx'
 
@@ -7,9 +8,11 @@ export function Customer({
 	index,
 	total,
 }: {
-	customer: Omit<CustomerType, 'createdAt' | 'updatedAt'> & {
-		customFields: CustomFields[]
-	}
+	customer: SerializeFrom<
+		Omit<CustomerType, 'createdAt' | 'updatedAt' | 'clientId'> & {
+			customFields: Array<CustomFields>
+		}
+	>
 	index: number
 	total: number
 }) {
