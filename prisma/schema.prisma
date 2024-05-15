@@ -164,6 +164,7 @@ model Event {
   address           String
   capacity          Int?
   description       String?
+  draft             Boolean  @default(false)
   publicGuestList   Boolean  @default(false)
   guestListApproval Boolean  @default(true)
   additionalLink    String?

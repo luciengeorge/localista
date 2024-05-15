@@ -1,5 +1,6 @@
 import {json, type LoaderFunctionArgs} from '@remix-run/node'
-import {Link} from '@remix-run/react'
+import {Link, useLoaderData} from '@remix-run/react'
+import {AddEvent} from '~/components/icons/add_event'
 import {requireUser} from '~/utils/auth.server'
 import {requireClient} from '~/utils/client.server'
 import {prisma} from '~/utils/db.server'
@@ -16,8 +17,10 @@ export async function loader({request}: LoaderFunctionArgs) {
 }
 
 export default function Events() {
+	const {events} = useLoaderData<typeof loader>()
+
 	return (
-		<div>
+		<div className="flex flex-col h-full">
 			<div className="sm:flex sm:items-center">
 				<div className="sm:flex-auto">
 					<h2 className="heading">Events</h2>
@@ -31,6 +34,24 @@ export default function Events() {
 					</Link>
 				</div>
 			</div>
+			{events.length === 0 ? (
+				<div className="grow flex flex-col items-center justify-center gap-10">
+					<h3>You don't have any events yet</h3>
+					<Link
+						to="./new"
+						className="group flex flex-col items-center justify-center gap-4"
+					>
+						<AddEvent className="mx-auto w-24 h-24" />
+						<span className="text-center">Create your first event now</span>
+					</Link>
+				</div>
+			) : (
+				<ul>
+					{events.map(event => (
+						<li key={event.id}>{event.title}</li>
+					))}
+				</ul>
+			)}
 		</div>
 	)
 }

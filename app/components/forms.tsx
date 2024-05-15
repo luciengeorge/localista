@@ -1,4 +1,5 @@
 import {useInputControl} from '@conform-to/react'
+import clsx from 'clsx'
 import React, {useId} from 'react'
 import {Checkbox, type CheckboxProps} from './checkbox.tsx'
 import {Input} from './input.tsx'
@@ -28,7 +29,8 @@ export function Field({
 	className,
 }: {
 	labelProps: React.LabelHTMLAttributes<HTMLLabelElement>
-	inputProps: React.InputHTMLAttributes<HTMLInputElement>
+	inputProps: React.InputHTMLAttributes<HTMLInputElement> &
+		React.RefAttributes<HTMLInputElement>
 	errors?: ListOfErrors
 	className?: string
 }) {
@@ -43,6 +45,7 @@ export function Field({
 					id={id}
 					aria-invalid={errorId ? true : undefined}
 					aria-describedby={errorId}
+					ref={inputProps.ref}
 					{...inputProps}
 				/>
 			</div>
@@ -70,12 +73,14 @@ export function TextareaField({
 	return (
 		<div className={className}>
 			<Label htmlFor={id} {...labelProps} />
-			<Textarea
-				id={id}
-				aria-invalid={errorId ? true : undefined}
-				aria-describedby={errorId}
-				{...textareaProps}
-			/>
+			<div className="mt-2">
+				<Textarea
+					id={id}
+					aria-invalid={errorId ? true : undefined}
+					aria-describedby={errorId}
+					{...textareaProps}
+				/>
+			</div>
 			<div className="min-h-[32px] px-4 pb-3 pt-1">
 				{errorId ? <ErrorList id={errorId} errors={errors} /> : null}
 			</div>
@@ -88,6 +93,8 @@ export function CheckboxField({
 	buttonProps,
 	errors,
 	className,
+	wrapper,
+	errorsClassName,
 }: {
 	labelProps: JSX.IntrinsicElements['label']
 	buttonProps: CheckboxProps & {
@@ -97,6 +104,10 @@ export function CheckboxField({
 	}
 	errors?: ListOfErrors
 	className?: string
+	wrapper?: {
+		className?: string
+	}
+	errorsClassName?: string
 }) {
 	const fallbackId = useId()
 	const {key, defaultChecked, ...checkboxProps} = buttonProps
@@ -112,7 +123,7 @@ export function CheckboxField({
 
 	return (
 		<div className={className}>
-			<div className="flex gap-2">
+			<div className={clsx('flex gap-2', wrapper?.className)}>
 				<Checkbox
 					id={id}
 					{...checkboxProps}
@@ -140,7 +151,7 @@ export function CheckboxField({
 					className="self-center text-body-xs text-muted-foreground"
 				/>
 			</div>
-			<div className="px-4 pb-3 pt-1">
+			<div className={clsx('px-4 pb-3 pt-1', errorsClassName)}>
 				{errorId ? <ErrorList id={errorId} errors={errors} /> : null}
 			</div>
 		</div>

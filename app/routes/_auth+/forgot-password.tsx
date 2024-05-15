@@ -60,7 +60,7 @@ export async function action({request}: ActionFunctionArgs) {
 			if (!user) {
 				ctx.addIssue({
 					path: ['email'],
-					code: 'custom',
+					code: z.ZodIssueCode.custom,
 					message: 'No user found with that email',
 				})
 				return z.NEVER
