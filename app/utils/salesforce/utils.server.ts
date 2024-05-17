@@ -1,6 +1,5 @@
-import {type Url} from '@prisma/client'
+import {AddressType, AddressableType, type Url} from '@prisma/client'
 import soapRequest from 'easy-soap-request'
-import {requireUser} from '../auth.server'
 import {requireClient} from '../client.server'
 import {prisma} from '../db.server'
 import {type ProviderUser} from '../providers/provider'
@@ -15,7 +14,6 @@ export async function handleSalesforceCallback({
 	profile: ProviderUser
 	accessToken: string
 }) {
-	const user = await requireUser(request)
 	const client = await requireClient(request)
 	const data = Object.entries(profile.urls)
 		.map(([name, value]) => {
@@ -25,7 +23,7 @@ export async function handleSalesforceCallback({
 			return {
 				name,
 				value,
-				clientId: user.client.id,
+				clientId: client.id,
 			}
 		})
 		.filter(Boolean) as Pick<Url, 'name' | 'value' | 'clientId'>[]
@@ -34,9 +32,9 @@ export async function handleSalesforceCallback({
 		data,
 	})
 
-	await whitelistWebhookUrl(client.id, accessToken)
-	await createApexWebhookClass(client.id, accessToken)
-	await createApexTrigger(client.id, accessToken)
+	// await whitelistWebhookUrl(client.id, accessToken)
+	// await createApexWebhookClass(client.id, accessToken)
+	// await createApexTrigger(client.id, accessToken)
 	await createCustomers(client.id)
 }
 
@@ -59,7 +57,8 @@ async function createCustomers(clientId: string) {
 							state: account.BillingState,
 							postalCode: account.BillingPostalCode,
 							country: account.BillingCountry,
-							type: 'billing',
+							type: AddressType.BILLING,
+							addressableType: AddressableType.CUSTOMER,
 						},
 						{
 							street: account.ShippingStreet,
@@ -67,7 +66,8 @@ async function createCustomers(clientId: string) {
 							state: account.ShippingState,
 							postalCode: account.ShippingPostalCode,
 							country: account.ShippingCountry,
-							type: 'shipping',
+							type: AddressType.SHIPPING,
+							addressableType: AddressableType.CUSTOMER,
 						},
 					],
 				},

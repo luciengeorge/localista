@@ -14,4 +14,5 @@ export const config: TriggerConfig = {
 		},
 	},
 	triggerDirectories: ['app/tasks'],
+	dependenciesToBundle: ['@epic-web/remember'],
 }

@@ -118,7 +118,7 @@ model Customer {
   updatedAt    DateTime       @updatedAt
   client       Client         @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   clientId     String
-  addresses    Address[]
+  addresses    Address[]      @relation("CustomerAddress")
   customFields CustomFields[]
 
   @@unique([salesforceId])
@@ -139,42 +139,55 @@ model CustomFields {
 }
 
 model Address {
-  id         String   @id @default(cuid())
-  street     String?
-  city       String?
-  state      String?
-  postalCode String?
-  country    String?
-  latitude   Float?
-  longitude  Float?
-  type       String
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
-  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  customerId String
+  id              String          @id @default(cuid())
+  street          String?
+  city            String?
+  state           String?
+  postalCode      String?
+  country         String?
+  latitude        Float?
+  longitude       Float?
+  type            AddressType
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  addressableId   String
+  addressableType AddressableType
+  customer        Customer?       @relation("CustomerAddress", fields: [addressableId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "customer_addressableId")
+  event           Event?          @relation("EventAddress", fields: [addressableId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "event_addressableId")
 
-  @@index([customerId])
+  @@index([addressableId, addressableType])
 }
 
 model Event {
-  id                String   @id @default(cuid())
+  id                String    @id @default(cuid())
   title             String
   startDate         DateTime
   endDate           DateTime
   timezone          String
-  address           String
   capacity          Int?
   description       String?
-  draft             Boolean  @default(false)
-  publicGuestList   Boolean  @default(false)
-  guestListApproval Boolean  @default(true)
+  draft             Boolean   @default(false)
+  publicGuestList   Boolean   @default(false)
+  guestListApproval Boolean   @default(true)
   additionalLink    String?
-  client            Client   @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  client            Client    @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   clientId          String
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  address           Address[] @relation("EventAddress")
 
   @@index([clientId])
+}
+
+enum AddressableType {
+  CUSTOMER
+  EVENT
+}
+
+enum AddressType {
+  BILLING
+  SHIPPING
+  EVENT
 }
 
 // model Question {

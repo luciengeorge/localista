@@ -141,7 +141,7 @@ export async function action({request}: ActionFunctionArgs) {
 		)
 	}
 
-	const {submit, ...eventData} = submission.value
+	const {submit, address, ...eventData} = submission.value
 
 	const event = await prisma.event.create({
 		data: {...eventData},

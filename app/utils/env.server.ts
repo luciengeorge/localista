@@ -10,9 +10,9 @@ const schema = z.object({
 	RESEND_API_KEY: z.string(),
 	SALESFORCE_CLIENT_ID: z.string(),
 	SALESFORCE_CLIENT_SECRET: z.string(),
-	TRIGGER_API_KEY: z.string(),
+	TRIGGER_SECRET_KEY: z.string(),
 	TRIGGER_API_URL: z.string(),
-	TRIGGER_PUBLIC_API_KEY: z.string(),
+	TRIGGER_PUBLIC_KEY: z.string(),
 	TRIGGER_PROJECT_ID: z.string(),
 	PLACEKIT_API_KEY: z.string(),
 })

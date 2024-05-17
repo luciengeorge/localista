@@ -3,6 +3,7 @@ import {
 	ProviderNameSchema,
 	providerLabels,
 } from '~/components/provider_connection_form'
+// import {postSalesforceConnection} from '~/tasks/postSalesforceConnection'
 import {authenticator, requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {
@@ -82,6 +83,12 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 
 	switch (providerName) {
 		case 'salesforce':
+			// const handle = await postSalesforceConnection.trigger({
+			// 	request,
+			// 	profile,
+			// 	accessToken: connection.accessToken,
+			// })
+			// console.log({handle})
 			await handleSalesforceCallback({
 				request,
 				profile,
