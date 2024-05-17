@@ -16,6 +16,7 @@ import {
 import {AuthenticityTokenProvider} from 'remix-utils/csrf/react'
 import {HoneypotProvider} from 'remix-utils/honeypot/react'
 import {Toaster} from 'sonner'
+import faviconAssetUrl from '~/assets/images/favicon.png?url'
 import fontAssetUrl from './assets/stylesheets/font.css?url'
 import globalStylesheetUrl from './assets/stylesheets/global.css?url'
 import tailwindStylesheetUrl from './assets/stylesheets/tailwind.css?url'
@@ -46,6 +47,11 @@ export const links: LinksFunction = () => {
 		{
 			rel: 'stylesheet',
 			href: fontAssetUrl,
+		},
+		{
+			rel: 'icon',
+			type: 'image/png',
+			href: faviconAssetUrl,
 		},
 	].filter(Boolean)
 }

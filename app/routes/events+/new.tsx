@@ -5,89 +5,129 @@ import {
 	useForm,
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
+import {getLocalTimeZone} from '@internationalized/date'
+import '@placekit/autocomplete-js/dist/placekit-autocomplete.css'
+import {usePlaceKit} from '@placekit/autocomplete-react'
 import {
 	json,
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
 } from '@remix-run/node'
-import {Form, useActionData} from '@remix-run/react'
-import flatpickr from 'flatpickr'
-import 'flatpickr/dist/flatpickr.min.css'
-import rangePlugin from 'flatpickr/dist/plugins/rangePlugin'
-import 'flatpickr/dist/themes/confetti.css'
-import {useEffect, useMemo, useRef} from 'react'
+import {Form, useActionData, useLoaderData} from '@remix-run/react'
+import {add, isAfter, startOfHour, sub} from 'date-fns'
+import {fromZonedTime, toZonedTime} from 'date-fns-tz'
+import moment from 'moment-timezone'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {z} from 'zod'
-import {CheckboxField, Field, TextareaField} from '~/components/forms'
+import {
+	CheckboxField,
+	ComboboxField,
+	Field,
+	TextareaField,
+} from '~/components/forms'
 import {Spinner} from '~/components/spinner'
 import {SubmitButton} from '~/components/submit_button'
 import {requireUser} from '~/utils/auth.server'
 import {requireClient} from '~/utils/client.server'
 import {validateCSRF} from '~/utils/csrf.server'
+import {prisma} from '~/utils/db.server'
 import {checkHoneypot} from '~/utils/honeypot.server'
 import {useIsPending} from '~/utils/misc'
 import {redirectWithToast} from '~/utils/toast.server'
 
-const NewEventSchema = z
-	.object({
-		title: z.string({message: 'Please enter a title'}),
-		description: z.string({message: 'An event without description? No way!'}),
-		startDate: z
-			.date({message: 'Start date must be a valid date'})
-			.refine(date => new Date() < date, {
-				message: 'Start date must be in the future',
-			}),
-		endDate: z
-			.date({message: 'End date must be a valid date'})
-			.refine(date => new Date() < date, {
-				message: 'End date must be in the future',
-			}),
-		address: z.string({message: 'Please enter an address'}),
-		capacity: z
-			.number()
-			.gt(0, {message: 'Capacity must be greater than 0'})
-			.int({message: 'Capacity must be a whole number'})
-			.optional(),
-		publicGuestList: z.boolean().optional(),
-		guestListApproval: z.boolean().optional(),
-		additionalLink: z.string().url().optional(),
-		intent: z.string(),
-	})
-	.superRefine((data, ctx) => {
-		console.log('super refine')
-		if (data.startDate >= data.endDate) {
-			ctx.addIssue({
-				path: ['endDate'],
-				fatal: true,
-				code: z.ZodIssueCode.custom,
-				message: 'End date must be after start date',
-			})
-			return z.NEVER
-		}
-	})
+const NewEventSchema = z.object({
+	title: z.string({message: 'Please enter a title'}),
+	description: z.string({message: 'An event without description? No way!'}),
+	startDate: z
+		.date({message: 'Start date must be a valid date'})
+		.refine(date => new Date() < date, {
+			message: 'Start date must be in the future',
+		}),
+	endDate: z
+		.date({message: 'End date must be a valid date'})
+		.refine(date => new Date() < date, {
+			message: 'End date must be in the future',
+		}),
+	timezone: z.string({message: 'Please select a timezone'}),
+	address: z.string({message: 'Please enter an address'}),
+	capacity: z
+		.number()
+		.gt(0, {message: 'Capacity must be greater than 0'})
+		.int({message: 'Capacity must be a whole number'})
+		.optional(),
+	publicGuestList: z.boolean().optional(),
+	guestListApproval: z.boolean().optional(),
+	additionalLink: z.string().url().optional(),
+	submit: z.enum(['submit', 'draft']),
+})
 
 export async function loader({request}: LoaderFunctionArgs) {
 	await requireUser(request)
 	await requireClient(request)
 
-	return json({})
+	const localTimezone = getLocalTimeZone()
+	const now = new Date()
+	const currentDate = startOfHour(
+		add(
+			sub(now, {
+				minutes: now.getTimezoneOffset(),
+			}),
+			{
+				hours: 1,
+			},
+		),
+	)
+	const dateInOneHour = add(currentDate, {hours: 1})
+	const timezones = moment.tz.names()
+
+	return json({
+		localTimezone,
+		currentDate,
+		dateInOneHour,
+		timezones,
+		placeKitApiKey: process.env.PLACEKIT_API_KEY,
+	})
 }
 export async function action({request}: ActionFunctionArgs) {
 	await requireUser(request)
 	const client = await requireClient(request)
 
 	const formData = await request.formData()
+
 	await validateCSRF(formData, request.headers)
 	checkHoneypot(formData)
 
 	const submission = parseWithZod(formData, {
-		schema: intent => {
-			console.log({intent})
-			return NewEventSchema.superRefine((data, ctx) => {
-				console.log({intent, data})
-			})
-		},
+		schema: NewEventSchema.transform((data, ctx) => {
+			const timezones = moment.tz.names()
+			if (!timezones.includes(data.timezone)) {
+				ctx.addIssue({
+					path: ['timezone'],
+					code: z.ZodIssueCode.custom,
+					message: 'Invalid timezone',
+				})
+				return z.NEVER
+			}
+			if (isAfter(data.startDate, data.endDate)) {
+				ctx.addIssue({
+					path: ['endDate'],
+					code: z.ZodIssueCode.custom,
+					message: 'End time must be after start time',
+				})
+				return z.NEVER
+			}
+
+			const startDateUtc = fromZonedTime(data.startDate, data.timezone)
+			const endDateUtc = fromZonedTime(data.endDate, data.timezone)
+			return {
+				...data,
+				startDate: toZonedTime(startDateUtc, 'UTC'),
+				endDate: toZonedTime(endDateUtc, 'UTC'),
+				clientId: client.id,
+				draft: data.submit === NewEventSchema.shape.submit.Values.draft,
+			}
+		}),
 	})
 
 	if (submission.status !== 'success') {
@@ -101,60 +141,56 @@ export async function action({request}: ActionFunctionArgs) {
 		)
 	}
 
-	// const event = await prisma.event.create({
-	// 	data: {...submission.value, clientId: client.id},
-	// 	select: {title: true, startDate: true},
-	// })
+	const {submit, ...eventData} = submission.value
 
-	// const startDate = event.startDate.toLocaleString('en-US', {
-	// 	month: 'long',
-	// 	day: '2-digit',
-	// 	year: 'numeric',
-	// 	hour: 'numeric',
-	// 	minute: 'numeric',
-	// })
+	const event = await prisma.event.create({
+		data: {...eventData},
+		select: {title: true, startDate: true, timezone: true, draft: true},
+	})
 
-	return await redirectWithToast('/events/new', {
-		description: 'Your event was successfully created',
-		// description: `${event.title} will happen on ${startDate}`,
+	const startDate = toZonedTime(event.startDate, event.timezone).toLocaleString(
+		'en-US',
+		{
+			month: 'long',
+			day: '2-digit',
+			year: 'numeric',
+			hour: 'numeric',
+			minute: 'numeric',
+			timeZone: event.timezone,
+		},
+	)
+
+	return await redirectWithToast('/events', {
+		title: `Your event was successfully ${event.draft ? 'saved for later' : 'created'}!`,
+		description: `${event.title} will happen on ${startDate}`,
 	})
 }
 
 export default function NewEvent() {
+	const {localTimezone, currentDate, dateInOneHour, timezones, placeKitApiKey} =
+		useLoaderData<typeof loader>()
 	const actionData = useActionData<typeof action>()
 	const [form, fields] = useForm({
 		constraint: getZodConstraint(NewEventSchema),
 		lastResult: actionData?.result,
+		defaultValue: {
+			startDate: currentDate.slice(0, 16),
+			endDate: dateInOneHour.slice(0, 16),
+			timezone: localTimezone,
+		},
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: NewEventSchema})
 		},
 	})
 	const isPending = useIsPending()
-	const startDateRef = useRef<HTMLInputElement>(null)
-	const endDateRef = useRef<HTMLInputElement>(null)
-	const currentDate = useMemo(() => new Date(), [])
-	const dateInOneHour = useMemo(
-		() => new Date(currentDate.getTime() + 60 * 60 * 1000),
-		[currentDate],
-	)
-
-	useEffect(() => {
-		if (!startDateRef.current || !endDateRef.current) return
-
-		flatpickr(startDateRef.current, {
-			mode: 'range',
-			// @ts-ignore
-			plugins: [new rangePlugin({input: endDateRef.current})],
-			altInput: true,
-			minDate: 'today',
-			enableTime: true,
-			defaultDate: [currentDate, dateInOneHour],
-		})
-	}, [currentDate, dateInOneHour])
+	const {target, client} = usePlaceKit(placeKitApiKey, {})
+	client?.on('pick', (value, item, index) => {
+		console.log('picked', value, item, index)
+	})
 
 	return (
 		<>
-			<h2 className="heading mb-4">New Event</h2>
+			<h2 className="heading mb-4">Enter your event details</h2>
 			<Form method="POST" {...getFormProps(form)}>
 				<div>
 					<AuthenticityTokenInput />
@@ -174,13 +210,15 @@ export default function NewEvent() {
 								<Field
 									inputProps={{
 										...getInputProps(fields.startDate, {
-											type: 'text',
+											type: 'datetime-local',
+											timezones: localTimezone,
 										}),
-										ref: startDateRef,
+										step: 300,
+										min: currentDate.slice(0, 16),
 									}}
 									labelProps={{
 										htmlFor: fields.startDate.id,
-										children: 'Start Date',
+										children: 'Starts At',
 										className: 'text-secondary-700',
 									}}
 									errors={fields.startDate.errors}
@@ -189,29 +227,35 @@ export default function NewEvent() {
 								<Field
 									inputProps={{
 										...getInputProps(fields.endDate, {
-											type: 'text',
+											type: 'datetime-local',
 										}),
-										ref: endDateRef,
+										step: 300,
+										min: currentDate.slice(0, 16),
 									}}
 									labelProps={{
 										htmlFor: fields.endDate.id,
-										children: 'End Date',
+										children: 'Ends At',
 										className: 'text-secondary-700',
 									}}
 									errors={fields.endDate.errors}
 								/>
 							</div>
+							<ComboboxField
+								inputProps={{
+									...getInputProps(fields.timezone, {type: 'text'}),
+								}}
+								labelProps={{htmlFor: fields.timezone.id, children: 'Timezone'}}
+								errors={fields.timezone.errors}
+								records={timezones}
+							/>
 
 							<Field
 								inputProps={{
 									...getInputProps(fields.address, {type: 'text'}),
-									placeholder: 'Location',
+									autoComplete: 'street-address',
 								}}
-								labelProps={{
-									htmlFor: fields.address.id,
-									children: 'Address',
-									className: 'text-secondary-700',
-								}}
+								ref={target}
+								labelProps={{htmlFor: fields.address.id, children: 'Address'}}
 								errors={fields.address.errors}
 							/>
 
@@ -281,6 +325,7 @@ export default function NewEvent() {
 							<Field
 								inputProps={{
 									...getInputProps(fields.additionalLink, {type: 'text'}),
+									placeholder: 'https://example.com',
 								}}
 								labelProps={{
 									htmlFor: fields.additionalLink.id,
@@ -297,7 +342,7 @@ export default function NewEvent() {
 						type="submit"
 						className="flex gap-3"
 						value="submit"
-						name="intent"
+						name="submit"
 						disabled={isPending}
 						variant={
 							Boolean(form.errors?.length) ||
@@ -320,7 +365,7 @@ export default function NewEvent() {
 						className="bg-background text-primary border-2 border-primary hover:bg-background hover:text-primary-700 hover:border-primary-700"
 						type="submit"
 						value="draft"
-						name="intent"
+						name="submit"
 						disabled={isPending}
 					>
 						<span className="flex gap-2 items-center justify-center">

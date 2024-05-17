@@ -161,6 +161,7 @@ model Event {
   title             String
   startDate         DateTime
   endDate           DateTime
+  timezone          String
   address           String
   capacity          Int?
   description       String?

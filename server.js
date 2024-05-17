@@ -97,6 +97,7 @@ app.use(
 				'connect-src': [
 					...(MODE === 'development' ? ['ws:'] : []),
 					"'self'",
+					'https://api.placekit.co',
 				].filter(Boolean),
 				'default-src': ["'self'"],
 				'script-src': [
@@ -120,6 +121,7 @@ app.use(
 					process.env.NODE_ENV === 'production'
 						? 'https://localista.fly.dev/'
 						: 'http://localhost:3000',
+					'https://flagcdn.com',
 				],
 				'font-src': ["'self'", "'unsafe-inline'", 'https://fonts.gstatic.com'],
 				'frame-src': ["'self'"],
