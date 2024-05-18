@@ -79,3 +79,7 @@ export const AccountsPayloadSchema = z.object({
 	records: z.array(AccountSchema),
 	totalSize: z.number(),
 })
+
+export const ErrorSchema = z.array(
+	z.object({message: z.string(), errorCode: z.string()}),
+)

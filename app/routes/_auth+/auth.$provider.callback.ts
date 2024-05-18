@@ -3,14 +3,14 @@ import {
 	ProviderNameSchema,
 	providerLabels,
 } from '~/components/provider_connection_form'
-// import {postSalesforceConnection} from '~/tasks/postSalesforceConnection'
+import {postSalesforceConnection} from '~/tasks/postSalesforceConnection'
 import {authenticator, requireUser} from '~/utils/auth.server'
+import {requireClient} from '~/utils/client.server'
 import {prisma} from '~/utils/db.server'
 import {
 	destroyRedirectToHeader,
 	getRedirectCookieValue,
 } from '~/utils/redirect-cookie.server'
-import {handleSalesforceCallback} from '~/utils/salesforce/utils.server'
 import {redirectWithToast} from '~/utils/toast.server'
 
 const destroyRedirectTo = {
@@ -18,7 +18,8 @@ const destroyRedirectTo = {
 }
 
 export async function loader({request, params}: LoaderFunctionArgs) {
-	const user = await requireUser(request)
+	await requireUser(request)
+	const client = await requireClient(request)
 
 	const providerName = ProviderNameSchema.parse(params.provider)
 	const redirectTo = getRedirectCookieValue(request)
@@ -58,7 +59,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			{
 				title: 'Already Connected',
 				description:
-					existingConnection.clientId === user.client.id
+					existingConnection.clientId === client.id
 						? `Your ${label} account is already connected.`
 						: `The ${label} account is already connected to another account.`,
 			},
@@ -72,7 +73,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		data: {
 			providerName,
 			providerId: profile.organization_id,
-			clientId: user.client.id,
+			clientId: client.id,
 			accessToken: profile.accessToken,
 			refreshToken: profile.refreshToken,
 			instanceUrl: profile.instanceUrl,
@@ -83,17 +84,36 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 
 	switch (providerName) {
 		case 'salesforce':
-			// const handle = await postSalesforceConnection.trigger({
+			const handle = await postSalesforceConnection
+				.trigger({
+					request,
+					profile,
+					accessToken: connection.accessToken,
+					connectionId: connection.id,
+					clientId: client.id,
+				})
+				.catch(async (error: Error) => {
+					throw await redirectWithToast('/settings', {
+						title: 'Something went wrong',
+						description: error.message,
+						status: 'error',
+					})
+				})
+			console.log({handle})
+			// await handleSalesforceCallback({
 			// 	request,
 			// 	profile,
 			// 	accessToken: connection.accessToken,
+			// }).catch(async (error: Error) => {
+			// 	await prisma.connection.delete({where: {id: connection.id}})
+			// 	await prisma.customer.deleteMany({where: {clientId: client.id}})
+			// 	await prisma.url.deleteMany({where: {clientId: client.id}})
+			// 	throw await redirectWithToast('/settings', {
+			// 		title: 'Something went wrong',
+			// 		description: error.message,
+			// 		status: 'error',
+			// 	})
 			// })
-			// console.log({handle})
-			await handleSalesforceCallback({
-				request,
-				profile,
-				accessToken: connection.accessToken,
-			})
 			break
 		default:
 			break
