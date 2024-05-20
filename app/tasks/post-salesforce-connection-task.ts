@@ -1,9 +1,9 @@
 import {task} from '@trigger.dev/sdk/v3'
-import {prisma} from '~/utils/db.server'
-import {type ProviderUser} from '~/utils/providers/provider'
-import {handleSalesforceCallback} from '~/utils/salesforce/utils.server'
+import {prisma} from '~/utils/db.server.ts'
+import {type ProviderUser} from '~/utils/providers/provider.ts'
+import {handleSalesforceCallback} from '~/utils/salesforce/utils.server.ts'
 
-export const postSalesforceConnection = task({
+export const postSalesforceConnectionTask = task({
 	id: 'post-salesforce-connection',
 	run: async ({
 		request,

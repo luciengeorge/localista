@@ -13,22 +13,22 @@ import {Fragment, useRef, useState} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {z} from 'zod'
-import {VerificationEmail} from '~/components/emails/verification_email'
-import {ErrorList, Field} from '~/components/forms'
-import {AddTeamIcon} from '~/components/icons/add_team_icon'
-import {Spinner} from '~/components/spinner'
-import {SubmitButton} from '~/components/submit_button'
-import {User} from '~/components/user'
-import {requireUser} from '~/utils/auth.server'
-import {UserSchema, redirectToQueryParam} from '~/utils/auth_schemas'
-import {requireClient} from '~/utils/client.server'
-import {validateCSRF} from '~/utils/csrf.server'
-import {prisma} from '~/utils/db.server'
-import {sendEmail} from '~/utils/email.server'
-import {checkHoneypot} from '~/utils/honeypot.server'
-import {useIsPending} from '~/utils/misc'
-import {createToastHeaders} from '~/utils/toast.server'
-import {prepareVerification} from '../_auth+/verify'
+import {VerificationEmail} from '~/components/emails/verification_email.tsx'
+import {ErrorList, Field} from '~/components/forms.tsx'
+import {TeamAddIcon} from '~/components/icons/team_add_icon.tsx'
+import {Spinner} from '~/components/spinner.tsx'
+import {SubmitButton} from '~/components/submit_button.tsx'
+import {User} from '~/components/user.tsx'
+import {requireUser} from '~/utils/auth.server.ts'
+import {UserSchema, redirectToQueryParam} from '~/utils/auth_schemas.ts'
+import {requireClient} from '~/utils/client.server.ts'
+import {validateCSRF} from '~/utils/csrf.server.ts'
+import {prisma} from '~/utils/db.server.ts'
+import {sendEmail} from '~/utils/email.server.ts'
+import {checkHoneypot} from '~/utils/honeypot.server.ts'
+import {useIsPending} from '~/utils/misc.ts'
+import {createToastHeaders} from '~/utils/toast.server.ts'
+import {prepareVerification} from '../_auth+/verify.tsx'
 
 export const tenMinutes = 10 * 60 // 10 minutes in seconds
 
@@ -208,7 +208,7 @@ export default function UserSettings() {
 										<Dialog.Panel className="relative transform overflow-hidden rounded-lg bg-white px-4 pb-4 pt-5 text-left shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-lg sm:p-6">
 											<div>
 												<div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary-100">
-													<AddTeamIcon />
+													<TeamAddIcon />
 												</div>
 												<div className="mt-3 text-center sm:mt-5">
 													<Dialog.Title

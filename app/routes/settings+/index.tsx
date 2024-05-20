@@ -1,23 +1,23 @@
+import {invariantResponse} from '@epic-web/invariant'
 import {json, type LoaderFunctionArgs} from '@remix-run/node'
 import {Form, useLoaderData} from '@remix-run/react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
-import invariant from 'tiny-invariant'
 import {
 	ProviderConnectionForm,
 	providerNames,
-} from '~/components/provider_connection_form'
-import {Spinner} from '~/components/spinner'
-import {SubmitButton} from '~/components/submit_button'
-import {requireUser} from '~/utils/auth.server'
-import {requireClient} from '~/utils/client.server'
-import {prisma} from '~/utils/db.server'
-import {useIsPending} from '~/utils/misc'
+} from '~/components/provider_connection_form.tsx'
+import {Spinner} from '~/components/spinner.tsx'
+import {SubmitButton} from '~/components/submit_button.tsx'
+import {requireUser} from '~/utils/auth.server.ts'
+import {requireClient} from '~/utils/client.server.ts'
+import {prisma} from '~/utils/db.server.ts'
+import {useIsPending} from '~/utils/misc.ts'
 
 export async function loader({request}: LoaderFunctionArgs) {
 	await requireUser(request)
 	const client = await requireClient(request)
-	invariant(client, 'Client not found')
+	invariantResponse(client, 'Client not found', {status: 404})
 
 	const connections = await prisma.connection.findMany({
 		where: {clientId: client.id},

@@ -3,10 +3,10 @@ import {
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
 } from '@remix-run/node'
-import {ProviderNameSchema} from '~/components/provider_connection_form'
-import {authenticator, requireUser} from '~/utils/auth.server'
-import {getReferrerRoute} from '~/utils/misc'
-import {getRedirectCookieHeader} from '~/utils/redirect-cookie.server'
+import {ProviderNameSchema} from '~/components/provider_connection_form.tsx'
+import {authenticator, requireUser} from '~/utils/auth.server.ts'
+import {getReferrerRoute} from '~/utils/misc.ts'
+import {getRedirectCookieHeader} from '~/utils/redirect-cookie.server.ts'
 
 export async function loader({request}: LoaderFunctionArgs) {
 	await requireUser(request)

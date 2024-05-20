@@ -2,7 +2,7 @@ import {remember} from '@epic-web/remember'
 import {PrismaClient} from '@prisma/client'
 import {withAccelerate} from '@prisma/extension-accelerate'
 // import chalk from 'chalk'
-import {customerExtensions} from './extensions/customer.server'
+import {customerExtensions} from './extensions/customer.server.ts'
 
 const prisma = remember('prisma', () => {
 	// const logThreshold = 20

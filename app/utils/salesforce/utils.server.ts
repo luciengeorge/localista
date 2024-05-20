@@ -1,9 +1,9 @@
 import {AddressType, AddressableType, type Url} from '@prisma/client'
 // import soapRequest from 'easy-soap-request'
-import {NOT_FOUND_STATUS} from '../client.server'
-import {prisma} from '../db.server'
-import {type ProviderUser} from '../providers/provider'
-import {SalesforceApi} from './api.server'
+import {NOT_FOUND_STATUS} from '../client.server.ts'
+import {prisma} from '../db.server.ts'
+import {type ProviderUser} from '../providers/provider.ts'
+import {SalesforceApi} from './api.server.ts'
 
 export async function handleSalesforceCallback({
 	request,

@@ -1,7 +1,12 @@
 import {useInputControl} from '@conform-to/react'
-import {Combobox} from '@headlessui/react'
+import {
+	Combobox,
+	ComboboxButton,
+	ComboboxInput,
+	ComboboxOption,
+	ComboboxOptions,
+} from '@headlessui/react'
 import {CheckIcon, ChevronUpDownIcon} from '@heroicons/react/24/outline'
-import {useVirtualizer} from '@tanstack/react-virtual'
 import clsx from 'clsx'
 import React, {useId, useMemo, useState} from 'react'
 import {Checkbox, type CheckboxProps} from './checkbox.tsx'
@@ -30,6 +35,12 @@ interface FieldProps {
 	inputProps: React.InputHTMLAttributes<HTMLInputElement>
 	errors?: ListOfErrors
 	className?: string
+}
+
+export interface ComboboxRecord {
+	id: string
+	value: string
+	name: string
 }
 
 export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
@@ -171,139 +182,118 @@ export function ComboboxField({
 	labelProps: React.LabelHTMLAttributes<HTMLLabelElement>
 	inputProps: React.InputHTMLAttributes<HTMLInputElement>
 	errors?: ListOfErrors
-	records: string[]
+	records: Array<ComboboxRecord>
 }) {
 	const fallbackId = useId()
 	const id = inputProps.id ?? fallbackId
 	const errorId = errors?.length ? `${id}-error` : undefined
-	const [selected, setSelected] = useState(inputProps.defaultValue ?? '')
+	const [selected, setSelected] = useState<ComboboxRecord | null>(
+		records.find(record => record.value === inputProps.defaultValue) ?? null,
+	)
 	const [query, setQuery] = useState('')
 	const parentRef = React.useRef<HTMLDivElement>(null)
 	const fitleredRecords = useMemo(() => {
 		return query === ''
 			? records
 			: records.filter(record => {
-					return record.toLowerCase().includes(query.toLowerCase())
+					return record.name.toLowerCase().includes(query.toLowerCase())
 				})
 	}, [query, records])
 
-	const rowVirtualizer = useVirtualizer({
-		count: fitleredRecords.length,
-		estimateSize: () => 32,
-		overscan: 10,
-		getScrollElement: () => parentRef.current,
-	})
-	const virtualItems = rowVirtualizer.getVirtualItems()
+	const {className: inputClassName, ...props} = inputProps
 
 	return (
 		<div className={className}>
 			<Combobox
+				immediate
 				as="div"
+				className="relative"
 				value={selected}
+				virtual={{options: fitleredRecords}}
 				onChange={record => {
 					setQuery('')
 					setSelected(record)
 				}}
 			>
-				<Label htmlFor={id} {...labelProps} />
-				<div className="relative mt-2">
-					<Combobox.Input
-						id={id}
-						className="aria-[invalid]:ring-input-invalid flex h-10 w-full rounded-md border border-input focus-visible:border-input focus-visible:ring-primary !bg-white px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid]:border-input-invalid"
-						aria-invalid={errorId ? true : undefined}
-						aria-describedby={errorId}
-						onChange={event => setQuery(event.target.value)}
-						onFocus={event => event.target.select()}
-						onBlur={() => setQuery('')}
-						defaultValue={selected}
-						{...inputProps}
-					/>
+				{({activeOption}) => (
+					<>
+						<Label htmlFor={id} {...labelProps} />
+						<div className="relative mt-2">
+							<ComboboxInput
+								id={id}
+								className={clsx(
+									'aria-[invalid]:ring-input-invalid flex h-10 w-full rounded-md border border-input focus-visible:border-input focus-visible:ring-primary !bg-white px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid]:border-input-invalid',
+									inputClassName,
+								)}
+								aria-invalid={errorId ? true : undefined}
+								aria-describedby={errorId}
+								onChange={event => setQuery(event.target.value)}
+								onFocus={event => event.target.select()}
+								onBlur={() => setQuery('')}
+								defaultValue={props.defaultValue}
+								displayValue={record =>
+									// @ts-ignore
+									typeof record === 'string' ? record : record?.name
+								}
+								{...props}
+							/>
 
-					<Combobox.Button className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none">
-						<ChevronUpDownIcon
-							className="h-5 w-5 text-gray-400"
-							aria-hidden="true"
-						/>
-					</Combobox.Button>
+							<ComboboxButton className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none">
+								<ChevronUpDownIcon
+									className="h-5 w-5 text-gray-400"
+									aria-hidden="true"
+								/>
+							</ComboboxButton>
+						</div>
+						<div
+							className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md"
+							ref={parentRef}
+						>
+							<ComboboxOptions className="w-full rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
+								{({option}) => (
+									<ComboboxOption
+										// @ts-ignore
+										key={option.id}
+										value={option}
+										className={clsx(
+											'relative cursor-default select-none py-2 pl-3 pr-9 w-full',
+											activeOption === option
+												? 'bg-primary-600 text-white'
+												: 'text-gray-900',
+										)}
+									>
+										{prop => (
+											<>
+												<span
+													className={clsx(
+														'block truncate',
+														prop.selected && 'font-semibold',
+													)}
+												>
+													{/* @ts-ignore */}
+													{option.name}
+												</span>
 
-					<div
-						className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md"
-						ref={parentRef}
-					>
-						<Combobox.Options className="w-full rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
-							{fitleredRecords.length > 0 ? (
-								<div
-									style={{
-										height: `${rowVirtualizer.getTotalSize()}px`,
-										width: '100%',
-										position: 'relative',
-									}}
-								>
-									{virtualItems.map(item => {
-										const record = fitleredRecords[item.index]
-										return (
-											<Combobox.Option
-												key={item.key}
-												value={record}
-												className={({active}) =>
-													clsx(
-														'relative cursor-default select-none py-2 pl-3 pr-9',
-														active
-															? 'bg-primary-600 text-white'
-															: 'text-gray-900',
-													)
-												}
-												style={{
-													position: 'absolute',
-													top: 0,
-													left: 0,
-													width: '100%',
-													height: `${item.size}px`,
-													transform: `translateY(${item.start}px)`,
-												}}
-											>
-												{({active, selected}) => (
-													<>
-														<span
-															className={clsx(
-																'block truncate',
-																selected && 'font-semibold',
-															)}
-														>
-															{record}
-														</span>
-
-														{selected && (
-															<span
-																className={clsx(
-																	'absolute inset-y-0 right-0 flex items-center pr-4',
-																	active ? 'text-white' : 'text-primary-600',
-																)}
-															>
-																<CheckIcon
-																	className="h-5 w-5"
-																	aria-hidden="true"
-																/>
-															</span>
+												{selected === option && (
+													<span
+														className={clsx(
+															'absolute inset-y-0 right-0 flex items-center pr-4',
+															activeOption === option
+																? 'text-white'
+																: 'text-primary-600',
 														)}
-													</>
+													>
+														<CheckIcon className="h-5 w-5" aria-hidden="true" />
+													</span>
 												)}
-											</Combobox.Option>
-										)
-									})}
-								</div>
-							) : (
-								<Combobox.Option
-									value="No results"
-									className="relative cursor-default select-none py-2 pl-3 pr-9 text-gray-500"
-									disabled
-								>
-									No results
-								</Combobox.Option>
-							)}
-						</Combobox.Options>
-					</div>
-				</div>
+											</>
+										)}
+									</ComboboxOption>
+								)}
+							</ComboboxOptions>
+						</div>
+					</>
+				)}
 			</Combobox>
 			<div className={clsx('px-4 pb-3 pt-1 min-h-[32px]')}>
 				{errorId ? <ErrorList id={errorId} errors={errors} /> : null}

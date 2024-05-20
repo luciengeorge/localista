@@ -1,10 +1,10 @@
 import {json, type LoaderFunctionArgs} from '@remix-run/node'
 import {Link, useLoaderData} from '@remix-run/react'
-import {EventRow} from '~/components/event_row'
-import {AddEvent} from '~/components/icons/add_event'
-import {requireUser} from '~/utils/auth.server'
-import {requireClient} from '~/utils/client.server'
-import {prisma} from '~/utils/db.server'
+import {EventRow} from '~/components/event_row.tsx'
+import {CalendarAddIcon} from '~/components/icons/calendar_add_icon'
+import {requireUser} from '~/utils/auth.server.ts'
+import {requireClient} from '~/utils/client.server.ts'
+import {prisma} from '~/utils/db.server.ts'
 
 export async function loader({request}: LoaderFunctionArgs) {
 	await requireUser(request)
@@ -48,7 +48,7 @@ export default function Events() {
 						to="./new"
 						className="group flex flex-col items-center justify-center gap-4"
 					>
-						<AddEvent className="mx-auto w-24 h-24" />
+						<CalendarAddIcon className="mx-auto w-24 h-24" />
 						<span className="text-center">Create your first event now</span>
 					</Link>
 				</div>

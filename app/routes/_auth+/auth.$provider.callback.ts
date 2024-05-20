@@ -2,16 +2,16 @@ import {type LoaderFunctionArgs} from '@remix-run/node'
 import {
 	ProviderNameSchema,
 	providerLabels,
-} from '~/components/provider_connection_form'
-import {postSalesforceConnection} from '~/tasks/postSalesforceConnection'
-import {authenticator, requireUser} from '~/utils/auth.server'
-import {requireClient} from '~/utils/client.server'
-import {prisma} from '~/utils/db.server'
+} from '~/components/provider_connection_form.tsx'
+import {postSalesforceConnectionTask} from '~/tasks/post-salesforce-connection-task.ts'
+import {authenticator, requireUser} from '~/utils/auth.server.ts'
+import {requireClient} from '~/utils/client.server.ts'
+import {prisma} from '~/utils/db.server.ts'
 import {
 	destroyRedirectToHeader,
 	getRedirectCookieValue,
-} from '~/utils/redirect-cookie.server'
-import {redirectWithToast} from '~/utils/toast.server'
+} from '~/utils/redirect-cookie.server.ts'
+import {redirectWithToast} from '~/utils/toast.server.ts'
 
 const destroyRedirectTo = {
 	'set-cookie': destroyRedirectToHeader,
@@ -84,7 +84,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 
 	switch (providerName) {
 		case 'salesforce':
-			const handle = await postSalesforceConnection
+			const handle = await postSalesforceConnectionTask
 				.trigger({
 					request,
 					profile,

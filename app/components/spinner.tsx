@@ -1,4 +1,4 @@
-import {cn} from '~/utils/misc'
+import clsx from 'clsx'
 
 interface SpinnerProps {
 	active?: boolean
@@ -10,7 +10,7 @@ export function Spinner({active = false, className}: SpinnerProps) {
 
 	return (
 		<svg
-			className={cn('size-5 animate-spin text-white', className)}
+			className={clsx('size-5 animate-spin text-white', className)}
 			xmlns="http://www.w3.org/2000/svg"
 			fill="none"
 			viewBox="0 0 24 24"

@@ -1,6 +1,6 @@
 import {createCookieSessionStorage} from '@remix-run/node'
-import {requireAnonymous} from './auth.server'
-import {redirectWithToast} from './toast.server'
+import {requireAnonymous} from './auth.server.ts'
+import {redirectWithToast} from './toast.server.ts'
 
 export const onboardingEmailSessionKey = 'onboardingEmail'
 export const verifySessionStorage = createCookieSessionStorage({

@@ -1,11 +1,11 @@
 import {type ActionFunctionArgs} from '@remix-run/node'
-import {ProviderNameSchema} from '~/components/provider_connection_form'
-import {requireUser} from '~/utils/auth.server'
-import {requireClient} from '~/utils/client.server'
-import {validateCSRF} from '~/utils/csrf.server'
-import {prisma} from '~/utils/db.server'
-import {checkHoneypot} from '~/utils/honeypot.server'
-import {redirectWithToast} from '~/utils/toast.server'
+import {ProviderNameSchema} from '~/components/provider_connection_form.tsx'
+import {requireUser} from '~/utils/auth.server.ts'
+import {requireClient} from '~/utils/client.server.ts'
+import {validateCSRF} from '~/utils/csrf.server.ts'
+import {prisma} from '~/utils/db.server.ts'
+import {checkHoneypot} from '~/utils/honeypot.server.ts'
+import {redirectWithToast} from '~/utils/toast.server.ts'
 
 export async function action({request, params}: ActionFunctionArgs) {
 	await requireUser(request)

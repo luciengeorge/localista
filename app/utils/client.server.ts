@@ -1,5 +1,5 @@
 import {parse} from 'tldts'
-import {prisma} from './db.server'
+import {prisma} from './db.server.ts'
 
 export const NOT_FOUND_STATUS = 'client_not_found'
 

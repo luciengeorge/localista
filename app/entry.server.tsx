@@ -12,7 +12,7 @@ import {RemixServer} from '@remix-run/react'
 import {isbot} from 'isbot'
 import {renderToPipeableStream} from 'react-dom/server'
 import {createSitemapGenerator} from 'remix-sitemap'
-import {NonceProvider} from './providers/nonce_provider'
+import {NonceProvider} from './providers/nonce_provider.ts'
 
 const ABORT_DELAY = 5_000
 

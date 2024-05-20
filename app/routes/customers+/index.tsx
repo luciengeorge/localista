@@ -1,10 +1,10 @@
 import {json, type LoaderFunctionArgs} from '@remix-run/node'
 import {Link, useLoaderData} from '@remix-run/react'
-import {CustomerRow} from '~/components/customer_row'
-import {AddCustomerIcon} from '~/components/icons/add_customer_icon'
-import {requireUser} from '~/utils/auth.server'
-import {requireClient} from '~/utils/client.server'
-import {prisma} from '~/utils/db.server'
+import {CustomerRow} from '~/components/customer_row.tsx'
+import {CustomerAddIcon} from '~/components/icons/customer_add_icon'
+import {requireUser} from '~/utils/auth.server.ts'
+import {requireClient} from '~/utils/client.server.ts'
+import {prisma} from '~/utils/db.server.ts'
 
 export async function loader({request}: LoaderFunctionArgs) {
 	await requireUser(request)
@@ -45,7 +45,7 @@ export default function Customers() {
 							to="./new"
 							className="group flex flex-col items-center justify-center gap-4"
 						>
-							<AddCustomerIcon className="mx-auto w-24 h-24" />
+							<CustomerAddIcon className="mx-auto w-24 h-24" />
 							<span className="text-center">Add your first customer now</span>
 						</Link>
 						<span>

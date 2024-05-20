@@ -20,19 +20,19 @@ import faviconAssetUrl from '~/assets/images/favicon.png?url'
 import fontAssetUrl from './assets/stylesheets/font.css?url'
 import globalStylesheetUrl from './assets/stylesheets/global.css?url'
 import tailwindStylesheetUrl from './assets/stylesheets/tailwind.css?url'
-import {Error} from './components/error'
-import {GeneralErrorBoundary} from './components/general_error_boundary'
-import {GlobalLoading} from './components/global_loading'
-import {Navbar} from './components/navbar'
-import {ShowToast} from './components/show_toast'
-import {useNonce} from './providers/nonce_provider'
-import {getUser} from './utils/auth.server'
-import {requireClient} from './utils/client.server'
-import {csrf} from './utils/csrf.server'
-import {getEnv} from './utils/env.server'
-import {honeypot} from './utils/honeypot.server'
-import {cn, combineHeaders} from './utils/misc'
-import {getToast} from './utils/toast.server'
+import {Error} from './components/error.tsx'
+import {GeneralErrorBoundary} from './components/general_error_boundary.tsx'
+import {GlobalLoading} from './components/global_loading.tsx'
+import {Navbar} from './components/navbar.tsx'
+import {ShowToast} from './components/show_toast.tsx'
+import {useNonce} from './providers/nonce_provider.ts'
+import {getUser} from './utils/auth.server.ts'
+import {requireClient} from './utils/client.server.ts'
+import {csrf} from './utils/csrf.server.ts'
+import {getEnv} from './utils/env.server.ts'
+import {honeypot} from './utils/honeypot.server.ts'
+import {cn, combineHeaders} from './utils/misc.ts'
+import {getToast} from './utils/toast.server.ts'
 
 export const links: LinksFunction = () => {
 	return [
@@ -137,7 +137,7 @@ function App() {
 						</div>
 						<div className="h-[92px]"></div>
 
-						<div className="px-4 sm:px-6 lg:px-8 py-10 grow">
+						<div className="px-4 sm:px-6 lg:px-8 py-10 grow overflow-scroll">
 							<Outlet />
 						</div>
 					</main>

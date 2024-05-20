@@ -1,5 +1,5 @@
-import {prisma} from '../db.server'
-import {AccountsPayloadSchema, ErrorSchema} from './schema.server'
+import {prisma} from '../db.server.ts'
+import {AccountsPayloadSchema, ErrorSchema} from './schema.server.ts'
 
 export const API_VERSION = '60.0'
 const PROVIDER_NAME = 'salesforce'

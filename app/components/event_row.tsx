@@ -3,7 +3,7 @@ import {type SerializeFrom} from '@remix-run/node'
 import {Link} from '@remix-run/react'
 import clsx from 'clsx'
 import {toZonedTime} from 'date-fns-tz'
-import {Badge} from './badge'
+import {Badge} from './badge.tsx'
 
 export function EventRow({
 	event,
@@ -24,7 +24,6 @@ export function EventRow({
 			year: 'numeric',
 			hour: 'numeric',
 			minute: 'numeric',
-			timeZone: event.timezone,
 		},
 	)
 	const endDate = toZonedTime(event.endDate, event.timezone).toLocaleString(
@@ -35,7 +34,6 @@ export function EventRow({
 			year: 'numeric',
 			hour: 'numeric',
 			minute: 'numeric',
-			timeZone: event.timezone,
 		},
 	)
 
@@ -117,7 +115,7 @@ export function EventRow({
 					'relative whitespace-nowrap py-4 pr-4 pl-3 text-right text-sm font-medium sm:pr-8 lg:pr-8',
 				)}
 			>
-				<Link to="#">
+				<Link to={`./${event.id}/edit`}>
 					Edit<span className="sr-only">, {event.title}</span>
 				</Link>
 			</td>
