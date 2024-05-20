@@ -1,5 +1,6 @@
 import {json, type LoaderFunctionArgs} from '@remix-run/node'
 import {Link, useLoaderData} from '@remix-run/react'
+import {EventRow} from '~/components/event_row'
 import {AddEvent} from '~/components/icons/add_event'
 import {requireUser} from '~/utils/auth.server'
 import {requireClient} from '~/utils/client.server'
@@ -11,6 +12,12 @@ export async function loader({request}: LoaderFunctionArgs) {
 
 	const events = await prisma.event.findMany({
 		where: {clientId: client.id},
+		omit: {
+			createdAt: true,
+			updatedAt: true,
+			clientId: true,
+			additionalLink: true,
+		},
 	})
 
 	return json({events})
@@ -46,11 +53,82 @@ export default function Events() {
 					</Link>
 				</div>
 			) : (
-				<ul>
-					{events.map(event => (
-						<li key={event.id}>{event.title}</li>
-					))}
-				</ul>
+				<div className="mt-8 flow-root px-4 sm:px-6 lg:px-8">
+					<div className="-mx-4 -my-2 sm:-mx-6 lg:-mx-8">
+						<div className="inline-block min-w-full py-2 align-middle">
+							<table className="min-w-full border-separate border-spacing-0">
+								<thead>
+									<tr>
+										<th
+											scope="col"
+											className="sticky top-0 z-10 border-b border-secondary-100 bg-secondary-100 bg-opacity-75 pl-4 pr-3 backdrop-blur backdrop-filter sm:pl-6 lg:pl-8 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
+										>
+											Title
+										</th>
+										<th
+											scope="col"
+											className="sticky top-0 z-10 border-b border-secondary-100 bg-secondary-100 bg-opacity-75 backdrop-blur backdrop-filter px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
+										>
+											Live
+										</th>
+										<th
+											scope="col"
+											className="sticky top-0 z-10 hidden border-b border-secondary-100 bg-secondary-100 bg-opacity-75 backdrop-blur backdrop-filter lg:table-cell px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
+										>
+											Start Time
+										</th>
+										<th
+											scope="col"
+											className="sticky top-0 z-10 border-b border-secondary-100 bg-secondary-100 bg-opacity-75 backdrop-blur backdrop-filter px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
+										>
+											End Time
+										</th>
+										<th
+											scope="col"
+											className="sticky top-0 z-10 border-b border-secondary-100 bg-secondary-100 bg-opacity-75 backdrop-blur backdrop-filter px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
+										>
+											Timezone
+										</th>
+										<th
+											scope="col"
+											className="sticky top-0 z-10 border-b border-secondary-100 bg-secondary-100 bg-opacity-75 backdrop-blur backdrop-filter px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
+										>
+											Max Capacity
+										</th>
+										<th
+											scope="col"
+											className="sticky top-0 z-10 border-b border-secondary-100 bg-secondary-100 bg-opacity-75 backdrop-blur backdrop-filter px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
+										>
+											Public Guest List
+										</th>
+										<th
+											scope="col"
+											className="sticky top-0 z-10 border-b border-secondary-100 bg-secondary-100 bg-opacity-75 backdrop-blur backdrop-filter px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
+										>
+											Guest List Approval
+										</th>
+										<th
+											scope="col"
+											className="sticky top-0 z-10 border-b border-secondary-100 bg-secondary-100 bg-opacity-75 pl-3 pr-4 backdrop-blur backdrop-filter sm:pr-6 lg:pr-8 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-gray-500"
+										>
+											<span className="sr-only">Edit</span>
+										</th>
+									</tr>
+								</thead>
+								<tbody>
+									{events.map((event, index) => (
+										<EventRow
+											key={event.id}
+											event={event}
+											index={index}
+											total={events.length}
+										/>
+									))}
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
 			)}
 		</div>
 	)

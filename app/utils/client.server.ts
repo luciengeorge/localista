@@ -1,7 +1,7 @@
 import {parse} from 'tldts'
 import {prisma} from './db.server'
 
-const NOT_FOUND_STATUS = 'client_not_found'
+export const NOT_FOUND_STATUS = 'client_not_found'
 
 export async function getClient(request: Request) {
 	const url = parse(request.url)

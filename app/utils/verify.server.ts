@@ -22,7 +22,7 @@ export async function requireOnboardingEmail(request: Request) {
 	const onboardingEmail = verifySession.get(onboardingEmailSessionKey)
 	if (typeof onboardingEmail !== 'string' || !onboardingEmail) {
 		throw await redirectWithToast('/signup', {
-			description: 'Please signup to continue.',
+			description: 'Please signup to continue',
 			status: 'error',
 		})
 	}

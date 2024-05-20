@@ -38,7 +38,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 				{
 					status: 'error',
 					title: 'Auth Failed',
-					description: `There was an error authenticating with ${label}.`,
+					description: `There was an error authenticating with ${label}`,
 				},
 				{
 					headers: destroyRedirectTo,
@@ -60,8 +60,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 				title: 'Already Connected',
 				description:
 					existingConnection.clientId === client.id
-						? `Your ${label} account is already connected.`
-						: `The ${label} account is already connected to another account.`,
+						? `Your ${label} account is already connected`
+						: `The ${label} account is already connected to another account`,
 			},
 			{
 				headers: destroyRedirectTo,
@@ -69,7 +69,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		)
 	}
 
-	const connection = await prisma.connection.create({
+	await prisma.connection.create({
 		data: {
 			providerName,
 			providerId: profile.organization_id,
@@ -88,8 +88,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 				.trigger({
 					request,
 					profile,
-					accessToken: connection.accessToken,
-					connectionId: connection.id,
 					clientId: client.id,
 				})
 				.catch(async (error: Error) => {
@@ -122,9 +120,9 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	throw await redirectWithToast(
 		'/settings',
 		{
-			title: 'Connected',
+			title: `Your ${label} account has been connected`,
 			status: 'success',
-			description: `Your ${label} account has been connected.`,
+			description: 'We are now syncing your data',
 		},
 		{
 			headers: destroyRedirectTo,

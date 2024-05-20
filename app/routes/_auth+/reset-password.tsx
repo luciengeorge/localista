@@ -135,7 +135,7 @@ export async function action({request}: ActionFunctionArgs) {
 		'/login',
 		{
 			title: 'Password reset successful!',
-			description: 'Your password has been reset. Please log in.',
+			description: 'Your password has been reset, please log in',
 			status: 'success',
 		},
 		{

@@ -32,6 +32,6 @@ export async function action({request, params}: ActionFunctionArgs) {
 	return await redirectWithToast('/settings', {
 		status: 'success',
 		title: 'Disconnected',
-		description: `You have disconnected from ${providerName}.`,
+		description: `You have disconnected from ${providerName}`,
 	})
 }

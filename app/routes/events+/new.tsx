@@ -11,6 +11,7 @@ import {usePlaceKit} from '@placekit/autocomplete-react'
 import {
 	json,
 	type ActionFunctionArgs,
+	type LinksFunction,
 	type LoaderFunctionArgs,
 } from '@remix-run/node'
 import {Form, useActionData, useLoaderData} from '@remix-run/react'
@@ -20,6 +21,7 @@ import moment from 'moment-timezone'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {z} from 'zod'
+import newEventAssetUrlStylesheet from '~/assets/stylesheets/events/new.css?url'
 import {
 	CheckboxField,
 	ComboboxField,
@@ -61,6 +63,10 @@ const NewEventSchema = z.object({
 	additionalLink: z.string().url().optional(),
 	submit: z.enum(['submit', 'draft']),
 })
+
+export const links: LinksFunction = () => [
+	{rel: 'stylesheet', href: newEventAssetUrlStylesheet},
+]
 
 export async function loader({request}: LoaderFunctionArgs) {
 	await requireUser(request)
@@ -183,7 +189,11 @@ export default function NewEvent() {
 		},
 	})
 	const isPending = useIsPending()
-	const {target, client} = usePlaceKit(placeKitApiKey, {})
+	const {target, client} = usePlaceKit(placeKitApiKey, {
+		panel: {
+			className: '',
+		},
+	})
 	client?.on('pick', (value, item, index) => {
 		console.log('picked', value, item, index)
 	})
@@ -253,6 +263,7 @@ export default function NewEvent() {
 								inputProps={{
 									...getInputProps(fields.address, {type: 'text'}),
 									autoComplete: 'street-address',
+									placeholder: '123 Main st, New York, NY',
 								}}
 								ref={target}
 								labelProps={{htmlFor: fields.address.id, children: 'Address'}}
@@ -276,6 +287,7 @@ export default function NewEvent() {
 								textareaProps={{
 									...getTextareaProps(fields.description),
 									className: 'resize-none',
+									placeholder: 'Tell us more about your event...',
 								}}
 								labelProps={{
 									htmlFor: fields.description.id,

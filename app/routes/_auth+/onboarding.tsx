@@ -89,7 +89,7 @@ const requireOnboardingEmail = serverOnly$(async (request: Request) => {
 	const email = verifySession.get(onboardingEmailSessionKey)
 	if (typeof email !== 'string' || !email) {
 		throw await redirectWithToast('/signup', {
-			description: 'Please signup to continue.',
+			description: 'Please signup to continue',
 			status: 'error',
 		})
 	}

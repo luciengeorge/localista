@@ -3,7 +3,7 @@ import {type SerializeFrom} from '@remix-run/node'
 import {Link} from '@remix-run/react'
 import clsx from 'clsx'
 
-export function Customer({
+export function CustomerRow({
 	customer,
 	index,
 	total,

@@ -1,6 +1,6 @@
 import {AddressType, AddressableType, type Url} from '@prisma/client'
 // import soapRequest from 'easy-soap-request'
-import {requireClient} from '../client.server'
+import {NOT_FOUND_STATUS} from '../client.server'
 import {prisma} from '../db.server'
 import {type ProviderUser} from '../providers/provider'
 import {SalesforceApi} from './api.server'
@@ -8,14 +8,28 @@ import {SalesforceApi} from './api.server'
 export async function handleSalesforceCallback({
 	request,
 	profile,
-	accessToken,
+	clientId,
 }: {
 	request: Request
 	profile: ProviderUser
-	accessToken: string
+	clientId: string
 }) {
-	const client = await requireClient(request)
-	const data = Object.entries(profile.urls)
+	const client = await prisma.client.findUnique({
+		where: {id: clientId},
+	})
+	if (!client) {
+		throw new Error(NOT_FOUND_STATUS)
+	}
+
+	// await whitelistWebhookUrl(client.id, accessToken)
+	// await createApexWebhookClass(client.id, accessToken)
+	// await createApexTrigger(client.id, accessToken)
+	await createUrls(client.id, profile.urls)
+	await createCustomers(client.id)
+}
+
+async function createUrls(clientId: string, urls: Record<string, string>) {
+	const data = Object.entries(urls)
 		.map(([name, value]) => {
 			if (!name || !value) {
 				return null
@@ -23,7 +37,7 @@ export async function handleSalesforceCallback({
 			return {
 				name,
 				value,
-				clientId: client.id,
+				clientId,
 			}
 		})
 		.filter(Boolean) as Pick<Url, 'name' | 'value' | 'clientId'>[]
@@ -31,11 +45,6 @@ export async function handleSalesforceCallback({
 	await prisma.url.createMany({
 		data,
 	})
-
-	// await whitelistWebhookUrl(client.id, accessToken)
-	// await createApexWebhookClass(client.id, accessToken)
-	// await createApexTrigger(client.id, accessToken)
-	await createCustomers(client.id)
 }
 
 async function createCustomers(clientId: string) {

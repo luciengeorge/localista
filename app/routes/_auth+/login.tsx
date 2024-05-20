@@ -68,7 +68,7 @@ export const handleNewSession = serverOnly$(
 			safeRedirect(redirectTo),
 			{
 				title: 'Welcome back!',
-				description: 'You have successfully logged in.',
+				description: 'You have successfully logged in',
 				status: 'success',
 			},
 			combineResponseInits(

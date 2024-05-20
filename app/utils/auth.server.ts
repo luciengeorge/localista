@@ -47,7 +47,7 @@ export async function logout(
 		request,
 		toast = {
 			title: 'Goodbye!',
-			description: 'You have been logged out.',
+			description: 'You have been logged out',
 			status: 'info',
 		},
 		redirectTo = '/login',
@@ -189,7 +189,7 @@ export async function requireAnonymous(request: Request) {
 	const userId = await getUserId(request)
 	if (userId) {
 		throw await redirectWithToast('/', {
-			description: 'You are already logged in.',
+			description: 'You are already logged in',
 			status: 'info',
 		})
 	}

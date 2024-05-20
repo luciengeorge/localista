@@ -105,7 +105,7 @@ export async function action({request}: ActionFunctionArgs) {
 	if (response.status === 'success') {
 		return await redirectWithToast(safeRedirect(redirectTo.toString()), {
 			title: 'Check your email',
-			description: `We've sent you an email with a link to reset your password.`,
+			description: `We've sent you an email with a link to reset your password`,
 			status: 'success',
 		})
 	} else {
