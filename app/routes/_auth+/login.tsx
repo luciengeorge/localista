@@ -13,17 +13,17 @@ import {safeRedirect} from 'remix-utils/safe-redirect'
 import {parse} from 'tldts'
 import {serverOnly$} from 'vite-env-only'
 import {z} from 'zod'
-import {CheckboxField, ErrorList, Field} from '~/components/forms'
-import {Spinner} from '~/components/spinner'
-import {SubmitButton} from '~/components/submit_button'
-import {login, requireAnonymous, sessionKey} from '~/utils/auth.server'
-import {LoginSchema} from '~/utils/auth_schemas'
-import {requireClient} from '~/utils/client.server'
-import {validateCSRF} from '~/utils/csrf.server'
-import {checkHoneypot} from '~/utils/honeypot.server'
-import {combineResponseInits, useIsPending} from '~/utils/misc'
-import {sessionStorage} from '~/utils/session.server'
-import {redirectWithToast} from '~/utils/toast.server'
+import {CheckboxField, ErrorList, Field} from '~/components/forms.tsx'
+import {Spinner} from '~/components/spinner.tsx'
+import {SubmitButton} from '~/components/submit_button.tsx'
+import {login, requireAnonymous, sessionKey} from '~/utils/auth.server.ts'
+import {LoginSchema} from '~/utils/auth_schemas.ts'
+import {requireClient} from '~/utils/client.server.ts'
+import {validateCSRF} from '~/utils/csrf.server.ts'
+import {checkHoneypot} from '~/utils/honeypot.server.ts'
+import {combineResponseInits, useIsPending} from '~/utils/misc.ts'
+import {sessionStorage} from '~/utils/session.server.ts'
+import {redirectWithToast} from '~/utils/toast.server.ts'
 
 export const meta: MetaFunction = ({matches}) => {
 	const parentMeta = matches
@@ -68,7 +68,7 @@ export const handleNewSession = serverOnly$(
 			safeRedirect(redirectTo),
 			{
 				title: 'Welcome back!',
-				description: 'You have successfully logged in.',
+				description: 'You have successfully logged in',
 				status: 'success',
 			},
 			combineResponseInits(
@@ -87,6 +87,7 @@ export const handleNewSession = serverOnly$(
 
 export async function loader({request}: LoaderFunctionArgs) {
 	await requireAnonymous(request)
+	await requireClient(request)
 
 	return json({})
 }
@@ -104,13 +105,21 @@ export async function action({request}: ActionFunctionArgs) {
 				if (intent !== null) {
 					return {...data, session: null}
 				}
+
+				if (!client) {
+					ctx.addIssue({
+						path: [''],
+						code: z.ZodIssueCode.custom,
+						message: 'This client does not exist',
+					})
+
+					return z.NEVER
+				}
+
 				const {email} = data
 				const parsedEmail = parse(email)
-				const url = parse(request.url)
-				if (
-					parsedEmail.domainWithoutSuffix !== client.slug &&
-					url.hostname !== 'localhost'
-				) {
+				const domains = client.domains.map(domain => domain.domain)
+				if (!parsedEmail.hostname || !domains.includes(parsedEmail.hostname)) {
 					ctx.addIssue({
 						path: ['email'],
 						code: z.ZodIssueCode.custom,

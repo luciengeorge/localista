@@ -5,11 +5,6 @@ import crypto from 'crypto'
 import express from 'express'
 import rateLimit from 'express-rate-limit'
 import helmet from 'helmet'
-import {
-	getEnsurePrimaryMiddleware,
-	getSetTxNumberMiddleware,
-	getTransactionalConsistencyMiddleware,
-} from 'litefs-js/express.js'
 
 installGlobals()
 
@@ -24,12 +19,6 @@ const viteDevServer =
 
 const app = express()
 const MODE = process.env.NODE_ENV
-
-if (MODE === 'production') {
-	app.use(getEnsurePrimaryMiddleware())
-	app.use(getTransactionalConsistencyMiddleware())
-	app.use(getSetTxNumberMiddleware())
-}
 
 if (MODE === 'development') {
 	await import('./tests/mocks/index.js')
@@ -108,6 +97,7 @@ app.use(
 				'connect-src': [
 					...(MODE === 'development' ? ['ws:'] : []),
 					"'self'",
+					'https://api.placekit.co',
 				].filter(Boolean),
 				'default-src': ["'self'"],
 				'script-src': [
@@ -131,6 +121,7 @@ app.use(
 					process.env.NODE_ENV === 'production'
 						? 'https://localista.fly.dev/'
 						: 'http://localhost:3000',
+					'https://flagcdn.com',
 				],
 				'font-src': ["'self'", "'unsafe-inline'", 'https://fonts.gstatic.com'],
 				'frame-src': ["'self'"],

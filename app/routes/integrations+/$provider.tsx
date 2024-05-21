@@ -1,12 +1,11 @@
 import {type ActionFunctionArgs} from '@remix-run/node'
-import invariant from 'tiny-invariant'
-import {ProviderNameSchema} from '~/components/provider_connection_form'
-import {requireUser} from '~/utils/auth.server'
-import {requireClient} from '~/utils/client.server'
-import {validateCSRF} from '~/utils/csrf.server'
-import {prisma} from '~/utils/db.server'
-import {checkHoneypot} from '~/utils/honeypot.server'
-import {redirectWithToast} from '~/utils/toast.server'
+import {ProviderNameSchema} from '~/components/provider_connection_form.tsx'
+import {requireUser} from '~/utils/auth.server.ts'
+import {requireClient} from '~/utils/client.server.ts'
+import {validateCSRF} from '~/utils/csrf.server.ts'
+import {prisma} from '~/utils/db.server.ts'
+import {checkHoneypot} from '~/utils/honeypot.server.ts'
+import {redirectWithToast} from '~/utils/toast.server.ts'
 
 export async function action({request, params}: ActionFunctionArgs) {
 	await requireUser(request)
@@ -14,7 +13,6 @@ export async function action({request, params}: ActionFunctionArgs) {
 	await validateCSRF(formData, request.headers)
 	checkHoneypot(formData)
 	const client = await requireClient(request)
-	invariant(client, 'Client not found')
 
 	const providerName = ProviderNameSchema.parse(params.provider)
 	await prisma.connection.deleteMany({
@@ -31,9 +29,9 @@ export async function action({request, params}: ActionFunctionArgs) {
 		},
 	})
 
-	return await redirectWithToast('/integrations', {
+	return await redirectWithToast('/settings', {
 		status: 'success',
 		title: 'Disconnected',
-		description: `You have disconnected from ${providerName}.`,
+		description: `You have disconnected from ${providerName}`,
 	})
 }

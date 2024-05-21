@@ -1,6 +1,6 @@
 import {createCookieSessionStorage} from '@remix-run/node'
-import {requireAnonymous} from './auth.server'
-import {redirectWithToast} from './toast.server'
+import {requireAnonymous} from './auth.server.ts'
+import {redirectWithToast} from './toast.server.ts'
 
 export const onboardingEmailSessionKey = 'onboardingEmail'
 export const verifySessionStorage = createCookieSessionStorage({
@@ -22,7 +22,7 @@ export async function requireOnboardingEmail(request: Request) {
 	const onboardingEmail = verifySession.get(onboardingEmailSessionKey)
 	if (typeof onboardingEmail !== 'string' || !onboardingEmail) {
 		throw await redirectWithToast('/signup', {
-			description: 'Please signup to continue.',
+			description: 'Please signup to continue',
 			status: 'error',
 		})
 	}

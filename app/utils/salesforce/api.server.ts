@@ -1,7 +1,7 @@
-import {prisma} from '../db.server'
-import {AccountsPayloadSchema} from './schema.server'
+import {prisma} from '../db.server.ts'
+import {AccountsPayloadSchema, ErrorSchema} from './schema.server.ts'
 
-const API_VERSION = '60.0'
+export const API_VERSION = '60.0'
 const PROVIDER_NAME = 'salesforce'
 const MAX_RETRY_COUNT = 3
 
@@ -47,7 +47,13 @@ export class SalesforceApi {
 		const data = await response.json()
 		const result = await AccountsPayloadSchema.safeParseAsync(data)
 		if (!result.success) {
-			throw new Error('Failed to parse response')
+			const error = await ErrorSchema.safeParseAsync(data)
+			if (error.success) {
+				throw new Error(error.data.map(e => e.message).join(', '))
+			}
+			throw new Error(
+				"We're sorry but something went wrong while fetching your accounts. Please try again later.",
+			)
 		}
 
 		return result.data.records

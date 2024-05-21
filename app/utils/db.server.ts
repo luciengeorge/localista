@@ -1,9 +1,11 @@
 import {remember} from '@epic-web/remember'
 import {PrismaClient} from '@prisma/client'
-import chalk from 'chalk'
+import {withAccelerate} from '@prisma/extension-accelerate'
+// import chalk from 'chalk'
+import {customerExtensions} from './extensions/customer.server.ts'
 
 const prisma = remember('prisma', () => {
-	const logThreshold = 20
+	// const logThreshold = 20
 
 	const client = new PrismaClient({
 		log: [
@@ -13,50 +15,24 @@ const prisma = remember('prisma', () => {
 		],
 	})
 
-	client.$extends({
-		result: {
-			customer: {
-				shippingAddress: {
-					needs: {id: true},
-					compute(customer) {
-						return client.address.findUnique({
-							where: {
-								id: customer.id,
-								type: 'shipping',
-							},
-						})
-					},
-				},
-				billingAddress: {
-					needs: {id: true},
-					compute(customer) {
-						return client.address.findUnique({
-							where: {
-								id: customer.id,
-								type: 'billing',
-							},
-						})
-					},
-				},
-			},
-		},
-	})
+	client.$extends(customerExtensions)
+	client.$extends(withAccelerate())
 
-	client.$on('query', async e => {
-		if (e.duration < logThreshold) return
-		const color =
-			e.duration < logThreshold * 1.1
-				? 'green'
-				: e.duration < logThreshold * 1.2
-					? 'blue'
-					: e.duration < logThreshold * 1.3
-						? 'yellow'
-						: e.duration < logThreshold * 1.4
-							? 'redBright'
-							: 'red'
-		const dur = chalk[color](`${e.duration}ms`)
-		console.info(`prisma:query - ${dur} - ${e.query}`)
-	})
+	// client.$on('query', async e => {
+	// 	if (e.duration < logThreshold) return
+	// 	const color =
+	// 		e.duration < logThreshold * 1.1
+	// 			? 'green'
+	// 			: e.duration < logThreshold * 1.2
+	// 				? 'blue'
+	// 				: e.duration < logThreshold * 1.3
+	// 					? 'yellow'
+	// 					: e.duration < logThreshold * 1.4
+	// 						? 'redBright'
+	// 						: 'red'
+	// 	const dur = chalk[color](`${e.duration}ms`)
+	// 	console.info(`prisma:query - ${dur} - ${e.query}`)
+	// })
 
 	client.$connect()
 	return client

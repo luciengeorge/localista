@@ -1,7 +1,7 @@
 import {json, type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {useLoaderData} from '@remix-run/react'
-import {requireUser} from '~/utils/auth.server'
-import {requireClient} from '~/utils/client.server'
+import {requireUser} from '~/utils/auth.server.ts'
+import {requireClient} from '~/utils/client.server.ts'
 
 export const meta: MetaFunction = () => {
 	return [
@@ -20,7 +20,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 export default function Index() {
 	const {client} = useLoaderData<typeof loader>()
 	return (
-		<div className="flex flex-col min-h-screen items-center justify-center">
+		<div className="flex flex-col h-full items-center justify-center">
 			<h1>{client.name}</h1>
 		</div>
 	)

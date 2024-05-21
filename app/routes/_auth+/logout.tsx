@@ -1,7 +1,7 @@
 import {redirect, type ActionFunctionArgs} from '@remix-run/node'
 import {logout} from '~/utils/auth.server.ts'
-import {validateCSRF} from '~/utils/csrf.server'
-import {checkHoneypot} from '~/utils/honeypot.server'
+import {validateCSRF} from '~/utils/csrf.server.ts'
+import {checkHoneypot} from '~/utils/honeypot.server.ts'
 
 export async function loader() {
 	return redirect('/login')

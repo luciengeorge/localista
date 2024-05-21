@@ -2,12 +2,12 @@ import {type Password, type User} from '@prisma/client'
 import bcrypt from 'bcryptjs'
 import {Authenticator} from 'remix-auth'
 import {safeRedirect} from 'remix-utils/safe-redirect'
-import {connectionSessionStorage, providers} from './connections.server'
-import {prisma} from './db.server'
-import {combineResponseInits} from './misc'
-import {type ProviderUser} from './providers/provider'
-import {sessionStorage} from './session.server'
-import {redirectWithToast, type ToastInput} from './toast.server'
+import {connectionSessionStorage, providers} from './connections.server.ts'
+import {prisma} from './db.server.ts'
+import {combineResponseInits} from './misc.ts'
+import {type ProviderUser} from './providers/provider.ts'
+import {sessionStorage} from './session.server.ts'
+import {redirectWithToast, type ToastInput} from './toast.server.ts'
 
 const SESSION_EXPIRATION_TIME = 1000 * 60 * 60 * 24 * 30
 export const getSessionExpirationDate = () =>
@@ -47,7 +47,7 @@ export async function logout(
 		request,
 		toast = {
 			title: 'Goodbye!',
-			description: 'You have been logged out.',
+			description: 'You have been logged out',
 			status: 'info',
 		},
 		redirectTo = '/login',
@@ -189,7 +189,7 @@ export async function requireAnonymous(request: Request) {
 	const userId = await getUserId(request)
 	if (userId) {
 		throw await redirectWithToast('/', {
-			description: 'You are already logged in.',
+			description: 'You are already logged in',
 			status: 'info',
 		})
 	}

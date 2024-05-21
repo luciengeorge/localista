@@ -9,7 +9,7 @@
 		--foreground-destructive: 345 82.7% 40.8%;
 
 		--background: 33.1 100% 94.3%;
-		--foreground: 23.1 100% 41.2%;
+		--foreground: 27.5 14.3% 32.9%;
 
 		--muted: 210 40% 93%;
 		--muted-foreground: 215.4 16.3% 30%;
@@ -92,6 +92,15 @@
 		@apply text-base;
 	}
 
+	h1,
+	h2,
+	h3,
+	h4,
+	h5,
+	h6 {
+		@apply text-secondary-900;
+	}
+
 	p,
 	a,
 	span,
@@ -105,5 +114,18 @@
 
 	input:-internal-autofill-selected {
 		background-color: var(--input) !important;
+	}
+
+	input::-webkit-datetime-edit-day-field:focus,
+	input::-webkit-datetime-edit-month-field:focus,
+	input::-webkit-datetime-edit-year-field:focus,
+	input::-webkit-datetime-edit-hour-field:focus,
+	input::-webkit-datetime-edit-minute-field:focus,
+	input::-webkit-datetime-edit-second-field:focus,
+	input::-webkit-datetime-edit-millisecond-field:focus,
+	input::-webkit-datetime-edit-ampm-field:focus {
+		background-color: var(--primary-500);
+		color: white;
+		outline: none;
 	}
 }

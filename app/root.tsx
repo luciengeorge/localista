@@ -9,26 +9,30 @@ import {
 	Outlet,
 	Scripts,
 	ScrollRestoration,
+	isRouteErrorResponse,
 	useLoaderData,
+	useRouteError,
 } from '@remix-run/react'
 import {AuthenticityTokenProvider} from 'remix-utils/csrf/react'
 import {HoneypotProvider} from 'remix-utils/honeypot/react'
 import {Toaster} from 'sonner'
-import {parse} from 'tldts'
+import faviconAssetUrl from '~/assets/images/favicon.png?url'
+import fontAssetUrl from './assets/stylesheets/font.css?url'
 import globalStylesheetUrl from './assets/stylesheets/global.css?url'
 import tailwindStylesheetUrl from './assets/stylesheets/tailwind.css?url'
-import {Error} from './components/error'
-import {GeneralErrorBoundary} from './components/general_error_boundary'
-import {GlobalLoading} from './components/global_loading'
-import {Navbar} from './components/navbar'
-import {ShowToast} from './components/show_toast'
-import {useNonce} from './providers/nonce_provider'
-import {getUser} from './utils/auth.server'
-import {csrf} from './utils/csrf.server'
-import {getEnv} from './utils/env.server'
-import {honeypot} from './utils/honeypot.server'
-import {cn, combineHeaders} from './utils/misc'
-import {getToast} from './utils/toast.server'
+import {Error} from './components/error.tsx'
+import {GeneralErrorBoundary} from './components/general_error_boundary.tsx'
+import {GlobalLoading} from './components/global_loading.tsx'
+import {Navbar} from './components/navbar.tsx'
+import {ShowToast} from './components/show_toast.tsx'
+import {useNonce} from './providers/nonce_provider.ts'
+import {getUser} from './utils/auth.server.ts'
+import {requireClient} from './utils/client.server.ts'
+import {csrf} from './utils/csrf.server.ts'
+import {getEnv} from './utils/env.server.ts'
+import {honeypot} from './utils/honeypot.server.ts'
+import {cn, combineHeaders} from './utils/misc.ts'
+import {getToast} from './utils/toast.server.ts'
 
 export const links: LinksFunction = () => {
 	return [
@@ -40,6 +44,15 @@ export const links: LinksFunction = () => {
 			rel: 'stylesheet',
 			href: globalStylesheetUrl,
 		},
+		{
+			rel: 'stylesheet',
+			href: fontAssetUrl,
+		},
+		{
+			rel: 'icon',
+			type: 'image/png',
+			href: faviconAssetUrl,
+		},
 	].filter(Boolean)
 }
 
@@ -49,8 +62,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 	const {toast, headers: toastHeaders} = await getToast(request)
 	const [csrfToken, csrfCookieHeader] = await csrf.commitToken(request)
 	const honeyProps = honeypot.getInputProps()
-	const url = parse(request.url)
-	console.log(url)
+	const client = await requireClient(request)
 
 	return json(
 		{
@@ -59,6 +71,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 			honeyProps,
 			csrfToken,
 			user,
+			client,
 		},
 		{
 			headers: combineHeaders(
@@ -110,7 +123,7 @@ function Document({
 }
 
 function App() {
-	const {env, toast, user} = useLoaderData<typeof loader>()
+	const {env, toast, user, client} = useLoaderData<typeof loader>()
 
 	return (
 		<Document env={env}>
@@ -118,8 +131,13 @@ function App() {
 			<div className="flex">
 				<Navbar user={user} />
 				<div className="grow h-screen overflow-scroll">
-					<main className="py-10">
-						<div className="px-4 sm:px-6 lg:px-8">
+					<main className="flex flex-col w-full h-full">
+						<div className="h-[92px] fixed top-0 z-10 bg-background shrink-0 w-full px-4 sm:px-6 lg:px-8  flex items-center border-b">
+							<h1 className="text-secondary-950 font-bold">{client.name}</h1>
+						</div>
+						<div className="h-[92px]"></div>
+
+						<div className="px-4 sm:px-6 lg:px-8 py-10 grow overflow-scroll">
 							<Outlet />
 						</div>
 					</main>
@@ -141,6 +159,11 @@ export default function AppWithProviders() {
 }
 
 export function ErrorBoundary() {
+	const error = useRouteError()
+	const message404 =
+		isRouteErrorResponse(error) && error.data === 'client_not_found'
+			? "Sorry, it looks like this account doesn't exist."
+			: "Sorry, we couldn't find the page you're looking for."
 	return (
 		<GeneralErrorBoundary
 			statusHandlers={{
@@ -149,7 +172,9 @@ export function ErrorBoundary() {
 						<Error
 							statusCode={404}
 							title="Page not found"
-							message="Sorry, we couldn't find the page you're looking for."
+							message={message404}
+							ctaText="Contact us"
+							ctaPath="mailto:hello@localista.club"
 						/>
 					</Document>
 				),

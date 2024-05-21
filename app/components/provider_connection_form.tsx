@@ -2,7 +2,7 @@ import {Form} from '@remix-run/react'
 import {z} from 'zod'
 import {Spinner} from '~/components/spinner.tsx'
 import {SubmitButton} from '~/components/submit_button.tsx'
-import {useIsPending} from '../utils/misc'
+import {useIsPending} from '../utils/misc.ts'
 
 const SALESFORCE_PROVIDER_NAME = 'salesforce'
 // to add another provider, set their name here and add it to the providerNames below

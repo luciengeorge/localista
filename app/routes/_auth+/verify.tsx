@@ -17,10 +17,10 @@ import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {serverOnly$} from 'vite-env-only'
 import {z} from 'zod'
-import {ErrorList, Field} from '~/components/forms'
-import {Spinner} from '~/components/spinner'
-import {SubmitButton} from '~/components/submit_button'
-import {requireAnonymous} from '~/utils/auth.server'
+import {ErrorList, Field} from '~/components/forms.tsx'
+import {Spinner} from '~/components/spinner.tsx'
+import {SubmitButton} from '~/components/submit_button.tsx'
+import {requireAnonymous} from '~/utils/auth.server.ts'
 import {
 	VerifySchema,
 	codeQueryParam,
@@ -29,13 +29,13 @@ import {
 	typeQueryParam,
 	type VerificationTypes,
 } from '~/utils/auth_schemas.ts'
-import {validateCSRF} from '~/utils/csrf.server'
-import {prisma} from '~/utils/db.server'
-import {checkHoneypot} from '~/utils/honeypot.server'
-import {getDomainUrl, useIsPending} from '~/utils/misc'
+import {validateCSRF} from '~/utils/csrf.server.ts'
+import {prisma} from '~/utils/db.server.ts'
+import {checkHoneypot} from '~/utils/honeypot.server.ts'
+import {getDomainUrl, useIsPending} from '~/utils/misc.ts'
 import {redirectWithToast} from '~/utils/toast.server.ts'
 import {handleVerification as handleOnboardingVerification} from './onboarding.tsx'
-import {handleVerification as handleResetPasswordVerification} from './reset_password.tsx'
+import {handleVerification as handleResetPasswordVerification} from './reset-password.tsx'
 
 export const meta: MetaFunction = ({matches}) => {
 	const parentMeta = matches

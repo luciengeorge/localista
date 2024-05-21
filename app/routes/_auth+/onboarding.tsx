@@ -1,5 +1,6 @@
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
+import {invariantResponse} from '@epic-web/invariant'
 import {
 	json,
 	redirect,
@@ -17,30 +18,29 @@ import {
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {safeRedirect} from 'remix-utils/safe-redirect'
-import invariant from 'tiny-invariant'
 import {serverOnly$} from 'vite-env-only'
 import {z} from 'zod'
-import {CheckboxField, ErrorList, Field} from '~/components/forms'
-import {Spinner} from '~/components/spinner'
-import {SubmitButton} from '~/components/submit_button'
+import {CheckboxField, ErrorList, Field} from '~/components/forms.tsx'
+import {Spinner} from '~/components/spinner.tsx'
+import {SubmitButton} from '~/components/submit_button.tsx'
 import {
 	getSessionExpirationDate,
 	requireAnonymous,
 	sessionKey,
 	signup,
-} from '~/utils/auth.server'
-import {OnboardingFormSchema} from '~/utils/auth_schemas'
-import {validateCSRF} from '~/utils/csrf.server'
-import {prisma} from '~/utils/db.server'
-import {checkHoneypot} from '~/utils/honeypot.server'
-import {useIsPending} from '~/utils/misc'
-import {sessionStorage} from '~/utils/session.server'
-import {redirectWithToast} from '~/utils/toast.server'
+} from '~/utils/auth.server.ts'
+import {OnboardingFormSchema} from '~/utils/auth_schemas.ts'
+import {validateCSRF} from '~/utils/csrf.server.ts'
+import {prisma} from '~/utils/db.server.ts'
+import {checkHoneypot} from '~/utils/honeypot.server.ts'
+import {useIsPending} from '~/utils/misc.ts'
+import {sessionStorage} from '~/utils/session.server.ts'
+import {redirectWithToast} from '~/utils/toast.server.ts'
 import {
 	onboardingEmailSessionKey,
 	verifySessionStorage,
-} from '~/utils/verify.server'
-import {type VerifyFunctionArgs} from './verify'
+} from '~/utils/verify.server.ts'
+import {type VerifyFunctionArgs} from './verify.tsx'
 
 export const meta: MetaFunction = ({matches}) => {
 	const parentMeta = matches
@@ -64,9 +64,10 @@ export const meta: MetaFunction = ({matches}) => {
 
 export const handleVerification = serverOnly$(
 	async ({request, submission}: VerifyFunctionArgs) => {
-		invariant(
+		invariantResponse(
 			submission.status === 'success',
 			'submission should be successful by now',
+			{status: 400},
 		)
 		const verifySession = await verifySessionStorage.getSession(
 			request.headers.get('cookie'),
@@ -89,7 +90,7 @@ const requireOnboardingEmail = serverOnly$(async (request: Request) => {
 	const email = verifySession.get(onboardingEmailSessionKey)
 	if (typeof email !== 'string' || !email) {
 		throw await redirectWithToast('/signup', {
-			description: 'Please signup to continue.',
+			description: 'Please signup to continue',
 			status: 'error',
 		})
 	}

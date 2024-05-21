@@ -6,19 +6,19 @@ import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {safeRedirect} from 'remix-utils/safe-redirect'
 import {z} from 'zod'
-import {ForgotPasswordEmail} from '~/components/emails/forgot_password_email'
-import {ErrorList, Field} from '~/components/forms'
-import {Spinner} from '~/components/spinner'
-import {SubmitButton} from '~/components/submit_button'
-import {requireAnonymous} from '~/utils/auth.server'
-import {ForgotPasswordSchema} from '~/utils/auth_schemas'
-import {validateCSRF} from '~/utils/csrf.server'
-import {prisma} from '~/utils/db.server'
-import {sendEmail} from '~/utils/email.server'
-import {checkHoneypot} from '~/utils/honeypot.server'
-import {useIsPending} from '~/utils/misc'
-import {redirectWithToast} from '~/utils/toast.server'
-import {prepareVerification} from './verify'
+import {ForgotPasswordEmail} from '~/components/emails/forgot_password_email.tsx'
+import {ErrorList, Field} from '~/components/forms.tsx'
+import {Spinner} from '~/components/spinner.tsx'
+import {SubmitButton} from '~/components/submit_button.tsx'
+import {requireAnonymous} from '~/utils/auth.server.ts'
+import {ForgotPasswordSchema} from '~/utils/auth_schemas.ts'
+import {validateCSRF} from '~/utils/csrf.server.ts'
+import {prisma} from '~/utils/db.server.ts'
+import {sendEmail} from '~/utils/email.server.ts'
+import {checkHoneypot} from '~/utils/honeypot.server.ts'
+import {useIsPending} from '~/utils/misc.ts'
+import {redirectWithToast} from '~/utils/toast.server.ts'
+import {prepareVerification} from './verify.tsx'
 
 export const tenMinutes = 10 * 60 // 10 minutes in seconds
 
@@ -60,7 +60,7 @@ export async function action({request}: ActionFunctionArgs) {
 			if (!user) {
 				ctx.addIssue({
 					path: ['email'],
-					code: 'custom',
+					code: z.ZodIssueCode.custom,
 					message: 'No user found with that email',
 				})
 				return z.NEVER
@@ -105,7 +105,7 @@ export async function action({request}: ActionFunctionArgs) {
 	if (response.status === 'success') {
 		return await redirectWithToast(safeRedirect(redirectTo.toString()), {
 			title: 'Check your email',
-			description: `We've sent you an email with a link to reset your password.`,
+			description: `We've sent you an email with a link to reset your password`,
 			status: 'success',
 		})
 	} else {

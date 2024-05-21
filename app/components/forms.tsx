@@ -1,5 +1,14 @@
 import {useInputControl} from '@conform-to/react'
-import React, {useId} from 'react'
+import {
+	Combobox,
+	ComboboxButton,
+	ComboboxInput,
+	ComboboxOption,
+	ComboboxOptions,
+} from '@headlessui/react'
+import {CheckIcon, ChevronUpDownIcon} from '@heroicons/react/24/outline'
+import clsx from 'clsx'
+import React, {useId, useMemo, useState} from 'react'
 import {Checkbox, type CheckboxProps} from './checkbox.tsx'
 import {Input} from './input.tsx'
 import {Label} from './label.tsx'
@@ -21,37 +30,45 @@ export function ErrorList({id, errors}: {errors?: ListOfErrors; id?: string}) {
 	)
 }
 
-export function Field({
-	labelProps,
-	inputProps,
-	errors,
-	className,
-}: {
+interface FieldProps {
 	labelProps: React.LabelHTMLAttributes<HTMLLabelElement>
 	inputProps: React.InputHTMLAttributes<HTMLInputElement>
 	errors?: ListOfErrors
 	className?: string
-}) {
-	const fallbackId = useId()
-	const id = inputProps.id ?? fallbackId
-	const errorId = errors?.length ? `${id}-error` : undefined
-	return (
-		<div className={className}>
-			<Label htmlFor={id} {...labelProps} />
-			<div className="mt-2">
-				<Input
-					id={id}
-					aria-invalid={errorId ? true : undefined}
-					aria-describedby={errorId}
-					{...inputProps}
-				/>
-			</div>
-			<div className="min-h-[32px] px-4 pb-3 pt-1">
-				{errorId ? <ErrorList id={errorId} errors={errors} /> : null}
-			</div>
-		</div>
-	)
 }
+
+export interface ComboboxRecord {
+	id: string
+	value: string
+	name: string
+}
+
+export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
+	({labelProps, inputProps, errors, className}, ref) => {
+		const fallbackId = useId()
+		const id = inputProps.id ?? fallbackId
+		const errorId = errors?.length ? `${id}-error` : undefined
+
+		return (
+			<div className={className}>
+				<Label htmlFor={id} {...labelProps} />
+				<div className="mt-2">
+					<Input
+						id={id}
+						aria-invalid={errorId ? true : undefined}
+						aria-describedby={errorId}
+						ref={ref}
+						{...inputProps}
+					/>
+				</div>
+				<div className="min-h-[32px] px-4 pb-3 pt-1">
+					{errorId ? <ErrorList id={errorId} errors={errors} /> : null}
+				</div>
+			</div>
+		)
+	},
+)
+Field.displayName = 'Field'
 
 export function TextareaField({
 	labelProps,
@@ -70,12 +87,14 @@ export function TextareaField({
 	return (
 		<div className={className}>
 			<Label htmlFor={id} {...labelProps} />
-			<Textarea
-				id={id}
-				aria-invalid={errorId ? true : undefined}
-				aria-describedby={errorId}
-				{...textareaProps}
-			/>
+			<div className="mt-2">
+				<Textarea
+					id={id}
+					aria-invalid={errorId ? true : undefined}
+					aria-describedby={errorId}
+					{...textareaProps}
+				/>
+			</div>
 			<div className="min-h-[32px] px-4 pb-3 pt-1">
 				{errorId ? <ErrorList id={errorId} errors={errors} /> : null}
 			</div>
@@ -88,6 +107,8 @@ export function CheckboxField({
 	buttonProps,
 	errors,
 	className,
+	wrapper,
+	errorsClassName,
 }: {
 	labelProps: JSX.IntrinsicElements['label']
 	buttonProps: CheckboxProps & {
@@ -97,6 +118,10 @@ export function CheckboxField({
 	}
 	errors?: ListOfErrors
 	className?: string
+	wrapper?: {
+		className?: string
+	}
+	errorsClassName?: string
 }) {
 	const fallbackId = useId()
 	const {key, defaultChecked, ...checkboxProps} = buttonProps
@@ -112,7 +137,7 @@ export function CheckboxField({
 
 	return (
 		<div className={className}>
-			<div className="flex gap-2">
+			<div className={clsx('flex gap-2', wrapper?.className)}>
 				<Checkbox
 					id={id}
 					{...checkboxProps}
@@ -140,7 +165,138 @@ export function CheckboxField({
 					className="self-center text-body-xs text-muted-foreground"
 				/>
 			</div>
-			<div className="px-4 pb-3 pt-1">
+			<div className={clsx('px-4 pb-3 pt-1', errorsClassName)}>
+				{errorId ? <ErrorList id={errorId} errors={errors} /> : null}
+			</div>
+		</div>
+	)
+}
+
+export function ComboboxField({
+	className,
+	labelProps,
+	inputProps,
+	errors,
+	records,
+}: {
+	className?: string
+	labelProps: React.LabelHTMLAttributes<HTMLLabelElement>
+	inputProps: React.InputHTMLAttributes<HTMLInputElement>
+	errors?: ListOfErrors
+	records: Array<ComboboxRecord>
+}) {
+	const fallbackId = useId()
+	const id = inputProps.id ?? fallbackId
+	const errorId = errors?.length ? `${id}-error` : undefined
+	const [selected, setSelected] = useState<ComboboxRecord | null>(
+		records.find(record => record.value === inputProps.defaultValue) ?? null,
+	)
+	const [query, setQuery] = useState('')
+	const parentRef = React.useRef<HTMLDivElement>(null)
+	const fitleredRecords = useMemo(() => {
+		return query === ''
+			? records
+			: records.filter(record => {
+					return record.name.toLowerCase().includes(query.toLowerCase())
+				})
+	}, [query, records])
+
+	const {className: inputClassName, ...props} = inputProps
+
+	return (
+		<div className={className}>
+			<Combobox
+				immediate
+				as="div"
+				className="relative"
+				value={selected}
+				virtual={{options: fitleredRecords}}
+				onChange={record => {
+					setQuery('')
+					setSelected(record)
+				}}
+			>
+				{({activeOption}) => (
+					<>
+						<Label htmlFor={id} {...labelProps} />
+						<div className="relative mt-2">
+							<ComboboxInput
+								id={id}
+								className={clsx(
+									'aria-[invalid]:ring-input-invalid flex h-10 w-full rounded-md border border-input focus-visible:border-input focus-visible:ring-primary !bg-white px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid]:border-input-invalid',
+									inputClassName,
+								)}
+								aria-invalid={errorId ? true : undefined}
+								aria-describedby={errorId}
+								onChange={event => setQuery(event.target.value)}
+								onFocus={event => event.target.select()}
+								onBlur={() => setQuery('')}
+								defaultValue={props.defaultValue}
+								displayValue={record =>
+									// @ts-ignore
+									typeof record === 'string' ? record : record?.name
+								}
+								{...props}
+							/>
+
+							<ComboboxButton className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none">
+								<ChevronUpDownIcon
+									className="h-5 w-5 text-gray-400"
+									aria-hidden="true"
+								/>
+							</ComboboxButton>
+						</div>
+						<div
+							className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md"
+							ref={parentRef}
+						>
+							<ComboboxOptions className="w-full rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
+								{({option}) => (
+									<ComboboxOption
+										// @ts-ignore
+										key={option.id}
+										value={option}
+										className={clsx(
+											'relative cursor-default select-none py-2 pl-3 pr-9 w-full',
+											activeOption === option
+												? 'bg-primary-600 text-white'
+												: 'text-gray-900',
+										)}
+									>
+										{prop => (
+											<>
+												<span
+													className={clsx(
+														'block truncate',
+														prop.selected && 'font-semibold',
+													)}
+												>
+													{/* @ts-ignore */}
+													{option.name}
+												</span>
+
+												{selected === option && (
+													<span
+														className={clsx(
+															'absolute inset-y-0 right-0 flex items-center pr-4',
+															activeOption === option
+																? 'text-white'
+																: 'text-primary-600',
+														)}
+													>
+														<CheckIcon className="h-5 w-5" aria-hidden="true" />
+													</span>
+												)}
+											</>
+										)}
+									</ComboboxOption>
+								)}
+							</ComboboxOptions>
+						</div>
+					</>
+				)}
+			</Combobox>
+			<div className={clsx('px-4 pb-3 pt-1 min-h-[32px]')}>
 				{errorId ? <ErrorList id={errorId} errors={errors} /> : null}
 			</div>
 		</div>
