@@ -25,7 +25,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			clientId: true,
 		},
 		include: {
-			address: {
+			eventAddress: {
 				select: {
 					street: true,
 					street2: true,
@@ -64,10 +64,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	}))
 
 	return json({
-		event: {
-			...event,
-			address: event.address[0],
-		},
+		event,
 		localTimezone,
 		currentDate,
 		dateInOneHour,
