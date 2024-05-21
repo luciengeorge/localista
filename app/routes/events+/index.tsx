@@ -1,5 +1,7 @@
 import {json, type LoaderFunctionArgs} from '@remix-run/node'
 import {Link, useLoaderData} from '@remix-run/react'
+import {useState} from 'react'
+import {EventPanel} from '~/components/event_panel'
 import {EventRow} from '~/components/event_row.tsx'
 import {CalendarAddIcon} from '~/components/icons/calendar_add_icon'
 import {requireUser} from '~/utils/auth.server.ts'
@@ -25,6 +27,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 
 export default function Events() {
 	const {events} = useLoaderData<typeof loader>()
+	const [eventId, setEventId] = useState<string | null>(null)
 
 	return (
 		<div className="flex flex-col h-full">
@@ -122,6 +125,7 @@ export default function Events() {
 											event={event}
 											index={index}
 											total={events.length}
+											setEventId={setEventId}
 										/>
 									))}
 								</tbody>
@@ -130,6 +134,7 @@ export default function Events() {
 					</div>
 				</div>
 			)}
+			<EventPanel eventId={eventId} setEventId={setEventId} />
 		</div>
 	)
 }

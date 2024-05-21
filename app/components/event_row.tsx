@@ -6,6 +6,7 @@ import {toZonedTime} from 'date-fns-tz'
 import {useState} from 'react'
 import {Badge} from './badge.tsx'
 import {ConfirmDeleteDialog} from './confirm_delete_dialog.tsx'
+import {ArrowExpandIcon} from './icons/arrow_expand_icon.tsx'
 import {EditIcon} from './icons/edit_icon.tsx'
 import {TrashIcon} from './icons/trash_icon.tsx'
 
@@ -13,12 +14,14 @@ export function EventRow({
 	event,
 	index,
 	total,
+	setEventId,
 }: {
 	event: SerializeFrom<
 		Omit<Event, 'createdAt' | 'updatedAt' | 'clientId' | 'additionalLink'>
 	>
 	index: number
 	total: number
+	setEventId: React.Dispatch<React.SetStateAction<string | null>>
 }) {
 	const startDate = toZonedTime(event.startDate, event.timezone).toLocaleString(
 		'en-US',
@@ -120,6 +123,10 @@ export function EventRow({
 					'relative whitespace-nowrap py-4 pr-4 pl-3 text-right text-sm font-medium sm:pr-8 lg:pr-8 flex items-center justify-start gap-3',
 				)}
 			>
+				<button type="button" onClick={() => setEventId(event.id)}>
+					<span className="sr-only">View</span>
+					<ArrowExpandIcon className="size-5" />
+				</button>
 				<Link to={`./${event.id}/edit`}>
 					<EditIcon className="size-5" />
 					<span className="sr-only">Edit {event.title}</span>
