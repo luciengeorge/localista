@@ -15,6 +15,7 @@ export {action}
 export async function loader({request, params}: LoaderFunctionArgs) {
 	const id = params.id
 	invariantResponse(id, 'Event ID is required', {status: 400})
+
 	await requireUser(request)
 	await requireClient(request)
 	const event = await prisma.event.findUnique({

@@ -3,7 +3,11 @@ import {type SerializeFrom} from '@remix-run/node'
 import {Link} from '@remix-run/react'
 import clsx from 'clsx'
 import {toZonedTime} from 'date-fns-tz'
+import {useState} from 'react'
 import {Badge} from './badge.tsx'
+import {ConfirmDeleteDialog} from './confirm_delete_dialog.tsx'
+import {EditIcon} from './icons/edit_icon.tsx'
+import {TrashIcon} from './icons/trash_icon.tsx'
 
 export function EventRow({
 	event,
@@ -36,6 +40,7 @@ export function EventRow({
 			minute: 'numeric',
 		},
 	)
+	const [open, setOpen] = useState(false)
 
 	return (
 		<tr key={event.id}>
@@ -112,12 +117,22 @@ export function EventRow({
 			<td
 				className={clsx(
 					index !== total - 1 ? 'border-b border-gray-200' : '',
-					'relative whitespace-nowrap py-4 pr-4 pl-3 text-right text-sm font-medium sm:pr-8 lg:pr-8',
+					'relative whitespace-nowrap py-4 pr-4 pl-3 text-right text-sm font-medium sm:pr-8 lg:pr-8 flex items-center justify-start gap-3',
 				)}
 			>
 				<Link to={`./${event.id}/edit`}>
-					Edit<span className="sr-only">, {event.title}</span>
+					<EditIcon className="size-5" />
+					<span className="sr-only">Edit {event.title}</span>
 				</Link>
+				<button
+					type="button"
+					onClick={() => setOpen(true)}
+					className="p-0 flex items-center justify-center text-destructive group"
+				>
+					<TrashIcon className="size-5 group-hover:text-red-700" />
+					<span className="sr-only">Delete</span>
+				</button>
+				<ConfirmDeleteDialog id={event.id} open={open} setOpen={setOpen} />
 			</td>
 		</tr>
 	)

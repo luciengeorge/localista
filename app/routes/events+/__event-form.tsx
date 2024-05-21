@@ -3,6 +3,7 @@ import {
 	getInputProps,
 	getTextareaProps,
 	useForm,
+	useInputControl,
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import '@placekit/autocomplete-js/dist/placekit-autocomplete.css'
@@ -18,7 +19,6 @@ import clsx from 'clsx'
 import {format, isAfter} from 'date-fns'
 import {fromZonedTime, toZonedTime} from 'date-fns-tz'
 import moment from 'moment-timezone'
-import {useCallback, useState} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {serverOnly$} from 'vite-env-only'
@@ -198,16 +198,7 @@ export function EventForm({
 	const defaultEndDate = event
 		? format(toZonedTime(event.endDate, event.timezone), "yyyy-MM-dd'T'HH:mm")
 		: dateInOneHour.slice(0, 16)
-	const [address, setAddress] = useState<z.infer<typeof EventAddressSchema>>({
-		street: event?.eventAddress?.street ?? '',
-		street2: event?.eventAddress?.street2 ?? '',
-		city: event?.eventAddress?.city ?? '',
-		state: event?.eventAddress?.state ?? '',
-		postalCode: event?.eventAddress?.postalCode ?? '',
-		country: event?.eventAddress?.country ?? '',
-		latitude: undefined,
-		longitude: undefined,
-	})
+
 	const [form, fields] = useForm({
 		constraint: getZodConstraint(EventSchema),
 		lastResult: actionData?.result,
@@ -224,25 +215,22 @@ export function EventForm({
 	const eventAddress = fields.eventAddress.getFieldset()
 	const isPending = useIsPending()
 	const {target, client} = usePlaceKit(placeKitApiKey)
+	const street = useInputControl(eventAddress.street)
+	const city = useInputControl(eventAddress.city)
+	const state = useInputControl(eventAddress.state)
+	const postalCode = useInputControl(eventAddress.postalCode)
+	const country = useInputControl(eventAddress.country)
+	const latitude = useInputControl(eventAddress.latitude)
+	const longitude = useInputControl(eventAddress.longitude)
 	client?.on('pick', (_value, item, _index) => {
-		setAddress({
-			street: item.name,
-			street2: '',
-			city: item.county || item.city,
-			state: item.county || item.city,
-			postalCode: item.zipcode[0],
-			country: item.country,
-			latitude: item.lat,
-			longitude: item.lng,
-		})
+		street.change(item.name)
+		city.change(item.county || item.city)
+		state.change(item.county || item.city)
+		postalCode.change(item.zipcode[0])
+		country.change(item.country)
+		latitude.change(item.lat?.toString())
+		longitude.change(item.lng?.toString())
 	})
-
-	const updateValue = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-		setAddress(prev => ({
-			...prev,
-			[e.target.name.split('.')[1]]: e.target.value,
-		}))
-	}, [])
 
 	return (
 		<Form method="POST" {...getFormProps(form)}>
@@ -326,7 +314,10 @@ export function EventForm({
 						<div
 							className={clsx({
 								hidden:
-									!address.street &&
+									!eventAddress.city.value &&
+									!eventAddress.state.value &&
+									!eventAddress.postalCode.value &&
+									!eventAddress.country.value &&
 									!eventAddress.street.errors?.length &&
 									!eventAddress.street2.errors?.length &&
 									!eventAddress.city.errors?.length &&
@@ -339,8 +330,6 @@ export function EventForm({
 								inputProps={{
 									...getInputProps(eventAddress.street2, {type: 'text'}),
 									placeholder: 'Apt 123',
-									value: address.street2,
-									onChange: updateValue,
 								}}
 								labelProps={{
 									htmlFor: eventAddress.street2.id,
@@ -355,8 +344,6 @@ export function EventForm({
 									inputProps={{
 										...getInputProps(eventAddress.city, {type: 'text'}),
 										placeholder: 'City',
-										value: address.city,
-										onChange: updateValue,
 									}}
 									labelProps={{
 										htmlFor: eventAddress.city.id,
@@ -370,8 +357,6 @@ export function EventForm({
 									inputProps={{
 										...getInputProps(eventAddress.state, {type: 'text'}),
 										placeholder: 'State',
-										value: address.state,
-										onChange: updateValue,
 									}}
 									labelProps={{
 										htmlFor: eventAddress.state.id,
@@ -387,8 +372,6 @@ export function EventForm({
 									inputProps={{
 										...getInputProps(eventAddress.postalCode, {type: 'text'}),
 										placeholder: 'Postal Code',
-										value: address.postalCode,
-										onChange: updateValue,
 									}}
 									labelProps={{
 										htmlFor: eventAddress.postalCode.id,
@@ -401,8 +384,6 @@ export function EventForm({
 								<ComboboxField
 									inputProps={{
 										...getInputProps(eventAddress.country, {type: 'text'}),
-										value: address.country,
-										onChange: updateValue,
 									}}
 									labelProps={{
 										htmlFor: eventAddress.country.id,
@@ -416,15 +397,11 @@ export function EventForm({
 								{...getInputProps(eventAddress.latitude, {
 									type: 'hidden',
 								})}
-								value={address.latitude}
-								onChange={updateValue}
 							/>
 							<input
 								{...getInputProps(eventAddress.longitude, {
 									type: 'hidden',
 								})}
-								value={address.longitude}
-								onChange={updateValue}
 							/>
 						</div>
 
