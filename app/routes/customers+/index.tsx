@@ -31,7 +31,7 @@ export default function Customers() {
 				<div className="mt-4 sm:ml-16 sm:mt-0 sm:flex-none">
 					<button
 						type="button"
-						className="block rounded-md bg-primary-600 px-3 py-2 text-center text-sm font-semibold text-white shadow-sm hover:bg-primary-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
+						className="block rounded-md bg-primary-600 px-3 py-2 text-center text-sm font-semibold text-white shadow-sm hover:bg-primary-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
 					>
 						Add customer
 					</button>
@@ -57,27 +57,21 @@ export default function Customers() {
 					</div>
 				</div>
 			) : (
-				<div className="mt-8 flow-root px-4 sm:px-6 lg:px-8">
-					<div className="-mx-4 -my-2 sm:-mx-6 lg:-mx-8">
-						<div className="inline-block min-w-full py-2 align-middle">
-							<table className="min-w-full border-separate border-spacing-0">
+				<div className="mt-8 flow-root">
+					<div className="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
+						<div className="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
+							<table className="min-w-full divide-y divide-gray-300">
 								<thead>
 									<tr>
 										<th
 											scope="col"
-											className="sticky top-0 z-10 border-b border-secondary-100 bg-secondary-100 bg-opacity-75 pl-4 pr-3 backdrop-blur backdrop-filter sm:pl-6 lg:pl-8 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
+											className="border-b border-secondary-100 bg-secondary-100 pl lg:pl-8 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950 sm:pl-0"
 										>
 											Name
 										</th>
 										<th
 											scope="col"
-											className="sticky top-0 z-10 hidden border-b border-secondary-100 bg-secondary-100 bg-opacity-75 backdrop-blur backdrop-filter lg:table-cell px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
-										>
-											CRM ID
-										</th>
-										<th
-											scope="col"
-											className="sticky top-0 z-10 border-b border-secondary-100 bg-secondary-100 bg-opacity-75 backdrop-blur backdrop-filter px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
+											className="border-b border-secondary-100 bg-secondary-100 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
 										>
 											Type
 										</th>
@@ -85,14 +79,14 @@ export default function Customers() {
 											<th
 												key={customField.id}
 												scope="col"
-												className="sticky top-0 z-10 border-b border-secondary-100 bg-secondary-100 bg-opacity-75 backdrop-blur backdrop-filter px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
+												className="border-b border-secondary-100 bg-secondary-100 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
 											>
-												{customField.key}
+												{customField.key.slice(0, -3)}
 											</th>
 										))}
 										<th
 											scope="col"
-											className="sticky top-0 z-10 border-b border-secondary-100 bg-secondary-100 bg-opacity-75 pl-3 pr-4 backdrop-blur backdrop-filter sm:pr-6 lg:pr-8 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-gray-500"
+											className="border-b border-secondary-100 bg-secondary-100 pl sm:pr-6 lg:pr-8 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
 										>
 											<span className="sr-only">Edit</span>
 										</th>

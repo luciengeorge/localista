@@ -23,6 +23,18 @@ model Client {
   customers   Customer[]
   users       User[]
   events      Event[]
+  domains     Domain[]
+}
+
+model Domain {
+  id        String   @id @default(cuid())
+  domain    String
+  client    Client   @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  clientId  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([clientId, domain])
 }
 
 model User {
@@ -118,7 +130,7 @@ model Customer {
   updatedAt    DateTime       @updatedAt
   client       Client         @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   clientId     String
-  addresses    Address[]      @relation("CustomerAddress")
+  addresses    Address[]
   customFields CustomFields[]
 
   @@unique([salesforceId])
@@ -128,7 +140,7 @@ model Customer {
 model CustomFields {
   id         String   @id @default(cuid())
   key        String
-  value      String
+  value      String?
   customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   customerId String
 
@@ -139,56 +151,66 @@ model CustomFields {
 }
 
 model Address {
-  id              String          @id @default(cuid())
-  street          String?
-  street2         String?
-  city            String?
-  state           String?
-  postalCode      String?
-  country         String?
-  latitude        Float?
-  longitude       Float?
-  type            AddressType
-  createdAt       DateTime        @default(now())
-  updatedAt       DateTime        @updatedAt
-  addressableId   String
-  addressableType AddressableType
-  customer        Customer?       @relation("CustomerAddress", fields: [addressableId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "customer_addressableId")
-  event           Event?          @relation("EventAddress", fields: [addressableId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "event_addressableId")
+  id         String      @id @default(cuid())
+  street     String?
+  city       String?
+  state      String?
+  postalCode String?
+  country    String?
+  latitude   Float?
+  longitude  Float?
+  type       AddressType
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+  customerId String
+  customer   Customer    @relation(fields: [customerId], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
-  @@index([addressableId, addressableType])
+  @@unique([customerId, type])
+  @@index([customerId, type])
+}
+
+model EventAddress {
+  id         String  @id @default(cuid())
+  street     String?
+  street2    String?
+  city       String?
+  state      String?
+  postalCode String?
+  country    String?
+  latitude   Float?
+  longitude  Float?
+  eventId    String  @unique
+  event      Event   @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model Event {
-  id                String    @id @default(cuid())
+  id                String        @id @default(cuid())
   title             String
   startDate         DateTime
   endDate           DateTime
   timezone          String
   capacity          Int?
   description       String?
-  draft             Boolean   @default(false)
-  publicGuestList   Boolean   @default(false)
-  guestListApproval Boolean   @default(true)
+  draft             Boolean       @default(false)
+  publicGuestList   Boolean       @default(false)
+  guestListApproval Boolean       @default(true)
   additionalLink    String?
-  client            Client    @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  client            Client        @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   clientId          String
-  createdAt         DateTime  @default(now())
-  updatedAt         DateTime  @updatedAt
-  addresses         Address[] @relation("EventAddress")
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+  eventAddress      EventAddress?
+  addressId         String?
 
   @@index([clientId])
-}
-
-enum AddressableType {
-  CUSTOMER
-  EVENT
 }
 
 enum AddressType {
   BILLING
   SHIPPING
-  EVENT
 }
 
 // model Question {

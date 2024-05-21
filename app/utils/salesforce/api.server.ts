@@ -45,7 +45,6 @@ export class SalesforceApi {
 			await this.accounts()
 		}
 		const data = await response.json()
-		console.log(data)
 		const result = await AccountsPayloadSchema.safeParseAsync(data)
 		if (!result.success) {
 			const error = await ErrorSchema.safeParseAsync(data)

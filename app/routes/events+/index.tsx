@@ -53,21 +53,21 @@ export default function Events() {
 					</Link>
 				</div>
 			) : (
-				<div className="mt-8 flow-root px-4 sm:px-6 lg:px-8">
-					<div className="-mx-4 -my-2 sm:-mx-6 lg:-mx-8">
-						<div className="inline-block min-w-full py-2 align-middle">
-							<table className="min-w-full border-separate border-spacing-0">
+				<div className="mt-8 flow-root">
+					<div className="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
+						<div className="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
+							<table className="min-w-full divide-y divide-gray-300">
 								<thead>
 									<tr>
 										<th
 											scope="col"
-											className="sticky top-0 z-10 border-b border-secondary-100 bg-secondary-100 bg-opacity-75 pl-4 pr-3 backdrop-blur backdrop-filter sm:pl-6 lg:pl-8 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
+											className="border-b border-secondary-100 bg-secondary-100 pl lg:pl-8 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950 sm:pl-0"
 										>
 											Title
 										</th>
 										<th
 											scope="col"
-											className="sticky top-0 z-10 border-b border-secondary-100 bg-secondary-100 bg-opacity-75 backdrop-blur backdrop-filter px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
+											className="border-b border-secondary-100 bg-secondary-100 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
 										>
 											Live
 										</th>
@@ -79,37 +79,37 @@ export default function Events() {
 										</th>
 										<th
 											scope="col"
-											className="sticky top-0 z-10 border-b border-secondary-100 bg-secondary-100 bg-opacity-75 backdrop-blur backdrop-filter px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
+											className="border-b border-secondary-100 bg-secondary-100 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
 										>
 											End Time
 										</th>
 										<th
 											scope="col"
-											className="sticky top-0 z-10 border-b border-secondary-100 bg-secondary-100 bg-opacity-75 backdrop-blur backdrop-filter px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
+											className="border-b border-secondary-100 bg-secondary-100 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
 										>
 											Timezone
 										</th>
 										<th
 											scope="col"
-											className="sticky top-0 z-10 border-b border-secondary-100 bg-secondary-100 bg-opacity-75 backdrop-blur backdrop-filter px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
+											className="border-b border-secondary-100 bg-secondary-100 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
 										>
 											Max Capacity
 										</th>
 										<th
 											scope="col"
-											className="sticky top-0 z-10 border-b border-secondary-100 bg-secondary-100 bg-opacity-75 backdrop-blur backdrop-filter px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
+											className="border-b border-secondary-100 bg-secondary-100 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
 										>
 											Public Guest List
 										</th>
 										<th
 											scope="col"
-											className="sticky top-0 z-10 border-b border-secondary-100 bg-secondary-100 bg-opacity-75 backdrop-blur backdrop-filter px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
+											className="border-b border-secondary-100 bg-secondary-100 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
 										>
 											Guest List Approval
 										</th>
 										<th
 											scope="col"
-											className="sticky top-0 z-10 border-b border-secondary-100 bg-secondary-100 bg-opacity-75 pl-3 pr-4 backdrop-blur backdrop-filter sm:pr-6 lg:pr-8 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-gray-500"
+											className="border-b border-secondary-100 bg-secondary-100 pl sm:pr-6 lg:pr-8 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
 										>
 											<span className="sr-only">Edit</span>
 										</th>

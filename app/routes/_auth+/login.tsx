@@ -118,11 +118,8 @@ export async function action({request}: ActionFunctionArgs) {
 
 				const {email} = data
 				const parsedEmail = parse(email)
-				const url = parse(request.url)
-				if (
-					parsedEmail.domainWithoutSuffix !== client.slug &&
-					url.hostname !== 'localhost'
-				) {
+				const domains = client.domains.map(domain => domain.domain)
+				if (!parsedEmail.hostname || !domains.includes(parsedEmail.hostname)) {
 					ctx.addIssue({
 						path: ['email'],
 						code: z.ZodIssueCode.custom,

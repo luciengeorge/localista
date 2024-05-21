@@ -84,20 +84,11 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 
 	switch (providerName) {
 		case 'salesforce':
-			const handle = await postSalesforceConnectionTask
-				.trigger({
-					request,
-					profile,
-					clientId: client.id,
-				})
-				.catch(async (error: Error) => {
-					throw await redirectWithToast('/settings', {
-						title: 'Something went wrong',
-						description: error.message,
-						status: 'error',
-					})
-				})
-			console.log({handle})
+			await postSalesforceConnectionTask.trigger({
+				request,
+				profile,
+				clientId: client.id,
+			})
 			// await handleSalesforceCallback({
 			// 	request,
 			// 	profile,

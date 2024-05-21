@@ -7,12 +7,7 @@ import {
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import '@placekit/autocomplete-js/dist/placekit-autocomplete.css'
 import {usePlaceKit} from '@placekit/autocomplete-react'
-import {
-	AddressType,
-	AddressableType,
-	type Address,
-	type Event,
-} from '@prisma/client'
+import {type Address, type Event} from '@prisma/client'
 import {
 	json,
 	type ActionFunctionArgs,
@@ -94,7 +89,6 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 
 	const submission = parseWithZod(formData, {
 		schema: EventSchema.transform((data, ctx) => {
-			console.log(data)
 			const timezones = moment.tz.names()
 			if (!timezones.includes(data.timezone)) {
 				ctx.addIssue({
@@ -140,26 +134,26 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 
 	const event = await prisma.event.upsert({
 		where: {id: eventData?.id ?? '__new_event__'},
-		create: eventData,
-		update: eventData,
+		create: {
+			...eventData,
+			eventAddress: {
+				create: address,
+			},
+		},
+		update: {
+			...eventData,
+			eventAddress: {
+				update: address,
+			},
+		},
 		select: {
 			id: true,
 			title: true,
 			startDate: true,
 			timezone: true,
 			draft: true,
-			addresses: {select: {id: true}},
+			eventAddress: {select: {id: true}},
 		},
-	})
-	await prisma.address.upsert({
-		where: {id: event.addresses[0]?.id ?? '__new_address__'},
-		create: {
-			...address,
-			addressableId: event.id,
-			addressableType: AddressableType.EVENT,
-			type: AddressType.EVENT,
-		},
-		update: address,
 	})
 
 	const startDate = format(

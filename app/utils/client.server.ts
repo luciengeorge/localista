@@ -7,7 +7,12 @@ export async function getClient(request: Request) {
 	const url = parse(request.url)
 	if (url.hostname === 'localhost') {
 		return await prisma.client.findFirst({
-			select: {id: true, slug: true, name: true},
+			select: {
+				id: true,
+				slug: true,
+				name: true,
+				domains: {select: {domain: true}},
+			},
 		})
 	}
 
@@ -18,7 +23,12 @@ export async function getClient(request: Request) {
 
 	return await prisma.client.findUnique({
 		where: {slug: subdomain},
-		select: {id: true, slug: true, name: true},
+		select: {
+			id: true,
+			slug: true,
+			name: true,
+			domains: {select: {domain: true}},
+		},
 	})
 }
 

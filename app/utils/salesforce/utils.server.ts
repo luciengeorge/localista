@@ -1,4 +1,4 @@
-import {AddressType, AddressableType, type Url} from '@prisma/client'
+import {AddressType, type Url} from '@prisma/client'
 // import soapRequest from 'easy-soap-request'
 import {NOT_FOUND_STATUS} from '../client.server.ts'
 import {prisma} from '../db.server.ts'
@@ -67,7 +67,6 @@ async function createCustomers(clientId: string) {
 							postalCode: account.BillingPostalCode,
 							country: account.BillingCountry,
 							type: AddressType.BILLING,
-							addressableType: AddressableType.CUSTOMER,
 						},
 						{
 							street: account.ShippingStreet,
@@ -76,7 +75,6 @@ async function createCustomers(clientId: string) {
 							postalCode: account.ShippingPostalCode,
 							country: account.ShippingCountry,
 							type: AddressType.SHIPPING,
-							addressableType: AddressableType.CUSTOMER,
 						},
 					],
 				},
@@ -91,7 +89,7 @@ async function createCustomers(clientId: string) {
 		customFields.forEach(async ({key, value}) => {
 			const data = {
 				key,
-				value,
+				value: value?.toString(),
 				customerId: customer.id,
 			}
 			await prisma.customFields.upsert({
