@@ -8,7 +8,7 @@ import {
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import '@placekit/autocomplete-js/dist/placekit-autocomplete.css'
 import {usePlaceKit} from '@placekit/autocomplete-react'
-import {type Event, type EventAddress} from '@prisma/client'
+import {type Event, type EventAddress, type Question} from '@prisma/client'
 import {
 	json,
 	type ActionFunctionArgs,
@@ -30,6 +30,8 @@ import {
 	TextareaField,
 	type ComboboxRecord,
 } from '~/components/forms.tsx'
+import {Label} from '~/components/label'
+import {QuestionFieldset} from '~/components/question_fieldset'
 import {Spinner} from '~/components/spinner.tsx'
 import {SubmitButton} from '~/components/submit_button.tsx'
 import {requireUser} from '~/utils/auth.server.ts'
@@ -41,7 +43,7 @@ import {useIsPending} from '~/utils/misc.ts'
 import {redirectWithToast} from '~/utils/toast.server.ts'
 
 const EventAddressSchema = z.object({
-	street: z.string({message: 'Please enter an address'}),
+	street: z.string({message: 'Please enter a street address'}),
 	street2: z.string().optional(),
 	city: z.string(),
 	state: z.string(),
@@ -51,13 +53,13 @@ const EventAddressSchema = z.object({
 	longitude: z.number().optional(),
 })
 
-const QuestionSchema = z.object({
+export const QuestionFieldsetSchema = z.object({
 	id: z.string().optional(),
 	question: z.string({message: 'Please enter a question'}),
-	required: z.boolean(),
+	required: z.boolean().optional(),
 })
 
-const EventFormSchema = z.object({
+export const EventFormSchema = z.object({
 	id: z.string().optional(),
 	title: z.string({message: 'Please enter a title'}),
 	description: z.string({message: 'An event without description? No way!'}),
@@ -81,17 +83,17 @@ const EventFormSchema = z.object({
 	publicGuestList: z.boolean().optional(),
 	guestListApproval: z.boolean().optional(),
 	additionalLink: z.string().url().optional(),
-	questions: z.array(QuestionSchema).optional(),
+	questions: z.array(QuestionFieldsetSchema).optional(),
 	submit: z.enum(['submit', 'draft']),
 })
 
-type QuestionFieldset = z.infer<typeof QuestionSchema>
+type QuestionFieldset = z.infer<typeof QuestionFieldsetSchema>
 
-function questionHasId(
-	question: QuestionFieldset,
-): question is QuestionFieldset & {id: NonNullable<QuestionFieldset['id']>} {
-	return question.id != null
-}
+// function questionHasId(
+// 	question: QuestionFieldset,
+// ): question is QuestionFieldset & {id: NonNullable<QuestionFieldset['id']>} {
+// 	return question.id != null
+// }
 
 export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 	await requireUser(request)
@@ -197,6 +199,7 @@ export function EventForm({
 				EventAddress,
 				'street' | 'street2' | 'city' | 'state' | 'postalCode' | 'country'
 			> | null
+			questions: Array<Pick<Question, 'id' | 'question' | 'required'>>
 		}
 	>
 	localTimezone: string
@@ -222,11 +225,13 @@ export function EventForm({
 			endDate: defaultEndDate,
 			timezone: event?.timezone ?? localTimezone,
 			...(event ? event : {}),
+			questions: event?.questions ?? [{}],
 		},
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: EventFormSchema})
 		},
 	})
+
 	const eventAddress = fields.eventAddress.getFieldset()
 	const questions = fields.questions.getFieldList()
 
@@ -330,10 +335,10 @@ export function EventForm({
 							}}
 							ref={target}
 							labelProps={{
-								htmlFor: fields.eventAddress.id,
+								htmlFor: eventAddress.street.id,
 								children: 'Address',
 							}}
-							errors={fields.eventAddress.errors}
+							errors={eventAddress.street.errors}
 						/>
 
 						<div
@@ -505,6 +510,27 @@ export function EventForm({
 								className: 'text-secondary-700',
 							}}
 						/>
+						<div className="mb-10">
+							<h4 className="text-secondary-900 mb-3">Questionnaire</h4>
+							<Label>Ask guests questions when they RSVP</Label>
+						</div>
+						<ul>
+							{questions.map((question, index) => (
+								<li key={question.key}>
+									<QuestionFieldset
+										config={question}
+										form={form}
+										fields={fields}
+										index={index}
+									/>
+								</li>
+							))}
+						</ul>
+						<button
+							{...form.insert.getButtonProps({name: fields.questions.name})}
+						>
+							add
+						</button>
 					</div>
 				</div>
 			</div>
@@ -530,7 +556,8 @@ export function EventForm({
 						Boolean(eventAddress.country.errors?.length) ||
 						Boolean(fields.capacity.errors?.length) ||
 						Boolean(fields.guestListApproval.errors?.length) ||
-						Boolean(fields.publicGuestList.errors?.length)
+						Boolean(fields.publicGuestList.errors?.length) ||
+						Boolean(fields.questions.errors?.length)
 							? 'destructive'
 							: 'default'
 					}
