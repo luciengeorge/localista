@@ -5,7 +5,9 @@ import crypto from 'crypto'
 import express from 'express'
 import rateLimit from 'express-rate-limit'
 import helmet from 'helmet'
+import {sourceMapSupport} from 'source-map-support'
 
+sourceMapSupport.install()
 installGlobals()
 
 const viteDevServer =
