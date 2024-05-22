@@ -51,7 +51,13 @@ const EventAddressSchema = z.object({
 	longitude: z.number().optional(),
 })
 
-const EventSchema = z.object({
+const QuestionSchema = z.object({
+	id: z.string().optional(),
+	question: z.string({message: 'Please enter a question'}),
+	required: z.boolean(),
+})
+
+const EventFormSchema = z.object({
 	id: z.string().optional(),
 	title: z.string({message: 'Please enter a title'}),
 	description: z.string({message: 'An event without description? No way!'}),
@@ -75,8 +81,17 @@ const EventSchema = z.object({
 	publicGuestList: z.boolean().optional(),
 	guestListApproval: z.boolean().optional(),
 	additionalLink: z.string().url().optional(),
+	questions: z.array(QuestionSchema).optional(),
 	submit: z.enum(['submit', 'draft']),
 })
+
+type QuestionFieldset = z.infer<typeof QuestionSchema>
+
+function questionHasId(
+	question: QuestionFieldset,
+): question is QuestionFieldset & {id: NonNullable<QuestionFieldset['id']>} {
+	return question.id != null
+}
 
 export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 	await requireUser(request)
@@ -88,7 +103,7 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 	checkHoneypot(formData)
 
 	const submission = parseWithZod(formData, {
-		schema: EventSchema.transform((data, ctx) => {
+		schema: EventFormSchema.transform((data, ctx) => {
 			const timezones = moment.tz.names()
 			if (!timezones.includes(data.timezone)) {
 				ctx.addIssue({
@@ -114,7 +129,7 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 				startDate: startDateUtc,
 				endDate: endDateUtc,
 				clientId: client.id,
-				draft: data.submit === EventSchema.shape.submit.Values.draft,
+				draft: data.submit === EventFormSchema.shape.submit.Values.draft,
 			}
 		}),
 	})
@@ -200,7 +215,7 @@ export function EventForm({
 		: dateInOneHour.slice(0, 16)
 
 	const [form, fields] = useForm({
-		constraint: getZodConstraint(EventSchema),
+		constraint: getZodConstraint(EventFormSchema),
 		lastResult: actionData?.result,
 		defaultValue: {
 			startDate: defaultStartDate,
@@ -209,10 +224,12 @@ export function EventForm({
 			...(event ? event : {}),
 		},
 		onValidate({formData}) {
-			return parseWithZod(formData, {schema: EventSchema})
+			return parseWithZod(formData, {schema: EventFormSchema})
 		},
 	})
 	const eventAddress = fields.eventAddress.getFieldset()
+	const questions = fields.questions.getFieldList()
+
 	const isPending = useIsPending()
 	const {target, client} = usePlaceKit(placeKitApiKey)
 	const street = useInputControl(eventAddress.street)
@@ -237,6 +254,14 @@ export function EventForm({
 			<div>
 				<AuthenticityTokenInput />
 				<HoneypotInputs />
+				<button
+					type="submit"
+					className="hidden sr-only"
+					value="submit"
+					name="submit"
+				>
+					submit
+				</button>
 				{event?.id ? <input type="hidden" name="id" value={event.id} /> : null}
 				<div className="grid grid-cols-2 gap-x-3">
 					<div>
