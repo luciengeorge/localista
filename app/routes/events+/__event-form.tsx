@@ -89,11 +89,11 @@ export const EventFormSchema = z.object({
 
 type QuestionFieldset = z.infer<typeof QuestionFieldsetSchema>
 
-// function questionHasId(
-// 	question: QuestionFieldset,
-// ): question is QuestionFieldset & {id: NonNullable<QuestionFieldset['id']>} {
-// 	return question.id != null
-// }
+function questionHasId(
+	question: QuestionFieldset,
+): question is QuestionFieldset & {id: NonNullable<QuestionFieldset['id']>} {
+	return question.id != null
+}
 
 export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 	await requireUser(request)
@@ -105,7 +105,7 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 	checkHoneypot(formData)
 
 	const submission = parseWithZod(formData, {
-		schema: EventFormSchema.transform((data, ctx) => {
+		schema: EventFormSchema.transform(({questions = [], ...data}, ctx) => {
 			const timezones = moment.tz.names()
 			if (!timezones.includes(data.timezone)) {
 				ctx.addIssue({
@@ -132,6 +132,18 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 				endDate: endDateUtc,
 				clientId: client.id,
 				draft: data.submit === EventFormSchema.shape.submit.Values.draft,
+				newQuestions: questions
+					.filter(question => !question.id)
+					.map(({id, required, ...question}) => ({
+						...question,
+						required: required ?? false,
+					})),
+				updateQuestions: questions
+					.filter(questionHasId)
+					.map(({required, ...question}) => ({
+						...question,
+						required: required ?? false,
+					})),
 			}
 		}),
 	})
@@ -147,7 +159,8 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 		)
 	}
 
-	const {submit, eventAddress, ...eventData} = submission.value
+	const {submit, eventAddress, newQuestions, updateQuestions, ...eventData} =
+		submission.value
 
 	const event = await prisma.event.upsert({
 		where: {id: eventData?.id ?? '__new_event__'},
@@ -156,11 +169,19 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 			eventAddress: {
 				create: eventAddress,
 			},
+			questions: {
+				create: newQuestions,
+			},
 		},
 		update: {
 			...eventData,
 			eventAddress: {
 				update: eventAddress,
+			},
+			questions: {
+				deleteMany: {id: {notIn: updateQuestions.map(i => i.id)}},
+				updateMany: updateQuestions.map(i => ({where: {id: i.id}, data: i})),
+				create: newQuestions,
 			},
 		},
 		select: {

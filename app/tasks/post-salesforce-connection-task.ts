@@ -5,15 +5,11 @@ import {handleSalesforceCallback} from '~/utils/salesforce/utils.server.ts'
 
 export const postSalesforceConnectionTask = task({
 	id: 'post-salesforce-connection',
-	run: async ({
-		request,
-		profile,
-		clientId,
-	}: {
-		request: Request
-		profile: ProviderUser
-		clientId: string
-	}) => await handleSalesforceCallback({request, profile, clientId}),
+	run: async ({profile, clientId}: {profile: ProviderUser; clientId: string}) =>
+		await handleSalesforceCallback({
+			profile,
+			clientId,
+		}),
 	handleError: async ({clientId}, error) => {
 		console.error(error)
 		await prisma.customer.deleteMany({where: {clientId: clientId}})

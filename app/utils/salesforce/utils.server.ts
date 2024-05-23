@@ -6,11 +6,9 @@ import {type ProviderUser} from '../providers/provider.ts'
 import {SalesforceApi} from './api.server.ts'
 
 export async function handleSalesforceCallback({
-	request,
 	profile,
 	clientId,
 }: {
-	request: Request
 	profile: ProviderUser
 	clientId: string
 }) {
@@ -25,7 +23,7 @@ export async function handleSalesforceCallback({
 	// await createApexWebhookClass(client.id, accessToken)
 	// await createApexTrigger(client.id, accessToken)
 	await createUrls(client.id, profile.urls)
-	await createCustomers(client.id)
+	await createCustomers(client.id, profile)
 }
 
 async function createUrls(clientId: string, urls: Record<string, string>) {
@@ -47,8 +45,8 @@ async function createUrls(clientId: string, urls: Record<string, string>) {
 	})
 }
 
-async function createCustomers(clientId: string) {
-	const salesforces = new SalesforceApi(clientId)
+async function createCustomers(clientId: string, profile: ProviderUser) {
+	const salesforces = new SalesforceApi(clientId, profile)
 	const accounts = await salesforces.accounts()
 	accounts.forEach(async account => {
 		const data = {
@@ -92,7 +90,7 @@ async function createCustomers(clientId: string) {
 				value: value?.toString(),
 				customerId: customer.id,
 			}
-			await prisma.customFields.upsert({
+			await prisma.customField.upsert({
 				create: data,
 				update: data,
 				where: {customerId_key: {key, customerId: customer.id}},

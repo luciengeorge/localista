@@ -32,7 +32,10 @@ export function QuestionFieldset({
 	return (
 		<fieldset {...getFieldsetProps(config)} className="bg-white p-3 rounded-md">
 			{existingQuestion ? (
-				<input {...getInputProps(questionFields.id, {type: 'hidden'})} />
+				<input
+					{...getInputProps(questionFields.id, {type: 'hidden'})}
+					key={questionFields.id.key}
+				/>
 			) : null}
 			<Field
 				inputProps={{...getInputProps(questionFields.question, {type: 'text'})}}

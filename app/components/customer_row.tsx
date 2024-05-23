@@ -1,5 +1,5 @@
 import {MinusIcon} from '@heroicons/react/24/outline'
-import {type CustomFields, type Customer as CustomerType} from '@prisma/client'
+import {type CustomField, type Customer as CustomerType} from '@prisma/client'
 import {type SerializeFrom} from '@remix-run/node'
 import {Link} from '@remix-run/react'
 import clsx from 'clsx'
@@ -11,7 +11,7 @@ export function CustomerRow({
 }: {
 	customer: SerializeFrom<
 		Omit<CustomerType, 'createdAt' | 'updatedAt' | 'clientId'> & {
-			customFields: Array<CustomFields>
+			customFields: Array<CustomField>
 		}
 	>
 	index: number
