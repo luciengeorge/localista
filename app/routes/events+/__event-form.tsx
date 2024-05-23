@@ -8,7 +8,7 @@ import {
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import '@placekit/autocomplete-js/dist/placekit-autocomplete.css'
 import {usePlaceKit} from '@placekit/autocomplete-react'
-import {type Event, type EventAddress} from '@prisma/client'
+import {type Event, type EventAddress, type Question} from '@prisma/client'
 import {
 	json,
 	type ActionFunctionArgs,
@@ -30,6 +30,8 @@ import {
 	TextareaField,
 	type ComboboxRecord,
 } from '~/components/forms.tsx'
+import {Label} from '~/components/label'
+import {QuestionFieldset} from '~/components/question_fieldset'
 import {Spinner} from '~/components/spinner.tsx'
 import {SubmitButton} from '~/components/submit_button.tsx'
 import {requireUser} from '~/utils/auth.server.ts'
@@ -41,7 +43,7 @@ import {useIsPending} from '~/utils/misc.ts'
 import {redirectWithToast} from '~/utils/toast.server.ts'
 
 const EventAddressSchema = z.object({
-	street: z.string({message: 'Please enter an address'}),
+	street: z.string({message: 'Please enter a street address'}),
 	street2: z.string().optional(),
 	city: z.string(),
 	state: z.string(),
@@ -51,7 +53,13 @@ const EventAddressSchema = z.object({
 	longitude: z.number().optional(),
 })
 
-const EventSchema = z.object({
+export const QuestionFieldsetSchema = z.object({
+	id: z.string().optional(),
+	question: z.string({message: 'Please enter a question'}),
+	required: z.boolean().optional(),
+})
+
+export const EventFormSchema = z.object({
 	id: z.string().optional(),
 	title: z.string({message: 'Please enter a title'}),
 	description: z.string({message: 'An event without description? No way!'}),
@@ -75,8 +83,17 @@ const EventSchema = z.object({
 	publicGuestList: z.boolean().optional(),
 	guestListApproval: z.boolean().optional(),
 	additionalLink: z.string().url().optional(),
+	questions: z.array(QuestionFieldsetSchema).optional(),
 	submit: z.enum(['submit', 'draft']),
 })
+
+type QuestionFieldset = z.infer<typeof QuestionFieldsetSchema>
+
+function questionHasId(
+	question: QuestionFieldset,
+): question is QuestionFieldset & {id: NonNullable<QuestionFieldset['id']>} {
+	return question.id != null
+}
 
 export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 	await requireUser(request)
@@ -88,7 +105,7 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 	checkHoneypot(formData)
 
 	const submission = parseWithZod(formData, {
-		schema: EventSchema.transform((data, ctx) => {
+		schema: EventFormSchema.transform(({questions = [], ...data}, ctx) => {
 			const timezones = moment.tz.names()
 			if (!timezones.includes(data.timezone)) {
 				ctx.addIssue({
@@ -114,7 +131,19 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 				startDate: startDateUtc,
 				endDate: endDateUtc,
 				clientId: client.id,
-				draft: data.submit === EventSchema.shape.submit.Values.draft,
+				draft: data.submit === EventFormSchema.shape.submit.Values.draft,
+				newQuestions: questions
+					.filter(question => !question.id)
+					.map(({id, required, ...question}) => ({
+						...question,
+						required: required ?? false,
+					})),
+				updateQuestions: questions
+					.filter(questionHasId)
+					.map(({required, ...question}) => ({
+						...question,
+						required: required ?? false,
+					})),
 			}
 		}),
 	})
@@ -130,7 +159,8 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 		)
 	}
 
-	const {submit, eventAddress, ...eventData} = submission.value
+	const {submit, eventAddress, newQuestions, updateQuestions, ...eventData} =
+		submission.value
 
 	const event = await prisma.event.upsert({
 		where: {id: eventData?.id ?? '__new_event__'},
@@ -139,11 +169,19 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 			eventAddress: {
 				create: eventAddress,
 			},
+			questions: {
+				create: newQuestions,
+			},
 		},
 		update: {
 			...eventData,
 			eventAddress: {
 				update: eventAddress,
+			},
+			questions: {
+				deleteMany: {id: {notIn: updateQuestions.map(i => i.id)}},
+				updateMany: updateQuestions.map(i => ({where: {id: i.id}, data: i})),
+				create: newQuestions,
 			},
 		},
 		select: {
@@ -182,6 +220,7 @@ export function EventForm({
 				EventAddress,
 				'street' | 'street2' | 'city' | 'state' | 'postalCode' | 'country'
 			> | null
+			questions: Array<Pick<Question, 'id' | 'question' | 'required'>>
 		}
 	>
 	localTimezone: string
@@ -200,19 +239,23 @@ export function EventForm({
 		: dateInOneHour.slice(0, 16)
 
 	const [form, fields] = useForm({
-		constraint: getZodConstraint(EventSchema),
+		constraint: getZodConstraint(EventFormSchema),
 		lastResult: actionData?.result,
 		defaultValue: {
 			startDate: defaultStartDate,
 			endDate: defaultEndDate,
 			timezone: event?.timezone ?? localTimezone,
 			...(event ? event : {}),
+			questions: event?.questions ?? [{}],
 		},
 		onValidate({formData}) {
-			return parseWithZod(formData, {schema: EventSchema})
+			return parseWithZod(formData, {schema: EventFormSchema})
 		},
 	})
+
 	const eventAddress = fields.eventAddress.getFieldset()
+	const questions = fields.questions.getFieldList()
+
 	const isPending = useIsPending()
 	const {target, client} = usePlaceKit(placeKitApiKey)
 	const street = useInputControl(eventAddress.street)
@@ -237,6 +280,14 @@ export function EventForm({
 			<div>
 				<AuthenticityTokenInput />
 				<HoneypotInputs />
+				<button
+					type="submit"
+					className="hidden sr-only"
+					value="submit"
+					name="submit"
+				>
+					submit
+				</button>
 				{event?.id ? <input type="hidden" name="id" value={event.id} /> : null}
 				<div className="grid grid-cols-2 gap-x-3">
 					<div>
@@ -305,10 +356,10 @@ export function EventForm({
 							}}
 							ref={target}
 							labelProps={{
-								htmlFor: fields.eventAddress.id,
+								htmlFor: eventAddress.street.id,
 								children: 'Address',
 							}}
-							errors={fields.eventAddress.errors}
+							errors={eventAddress.street.errors}
 						/>
 
 						<div
@@ -480,6 +531,31 @@ export function EventForm({
 								className: 'text-secondary-700',
 							}}
 						/>
+						<div className="mb-10">
+							<h4 className="text-secondary-900 mb-3">Questionnaire</h4>
+							<Label>Ask guests questions when they RSVP</Label>
+						</div>
+						<ul className="flex flex-col gap-3">
+							{questions.map((question, index) => (
+								<li key={question.key}>
+									<QuestionFieldset
+										config={question}
+										form={form}
+										fields={fields}
+										index={index}
+									/>
+								</li>
+							))}
+						</ul>
+						<div className="flex justify-end">
+							<SubmitButton
+								{...form.insert.getButtonProps({name: fields.questions.name})}
+								variant="link"
+								className="group flex gap-3 items-centern !outline-none !border-0 !ring-0"
+							>
+								<span>add a question</span>
+							</SubmitButton>
+						</div>
 					</div>
 				</div>
 			</div>
@@ -505,7 +581,8 @@ export function EventForm({
 						Boolean(eventAddress.country.errors?.length) ||
 						Boolean(fields.capacity.errors?.length) ||
 						Boolean(fields.guestListApproval.errors?.length) ||
-						Boolean(fields.publicGuestList.errors?.length)
+						Boolean(fields.publicGuestList.errors?.length) ||
+						Boolean(fields.questions.errors?.length)
 							? 'destructive'
 							: 'default'
 					}
@@ -514,7 +591,7 @@ export function EventForm({
 					<Spinner active={isPending} />
 				</SubmitButton>
 				<SubmitButton
-					className="bg-background text-primary border-2 border-primary hover:bg-background hover:text-primary-700 hover:border-primary-700"
+					variant="outline"
 					type="submit"
 					value="draft"
 					name="submit"

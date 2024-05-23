@@ -91,7 +91,7 @@ model Connection {
   id           String   @id @default(cuid())
   providerName String
   providerId   String
-  accessToken  String
+  accessToken  String   @unique
   refreshToken String?
   instanceUrl  String
   tokenType    String
@@ -121,23 +121,23 @@ model Url {
 }
 
 model Customer {
-  id           String         @id @default(cuid())
+  id           String        @id @default(cuid())
   name         String
   phone        String?
   salesforceId String
   type         String?
-  createdAt    DateTime       @default(now())
-  updatedAt    DateTime       @updatedAt
-  client       Client         @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  client       Client        @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   clientId     String
   addresses    Address[]
-  customFields CustomFields[]
+  customFields CustomField[]
 
   @@unique([salesforceId])
   @@index([clientId])
 }
 
-model CustomFields {
+model CustomField {
   id         String   @id @default(cuid())
   key        String
   value      String?
@@ -203,21 +203,24 @@ model Event {
   createdAt         DateTime      @default(now())
   updatedAt         DateTime      @updatedAt
   eventAddress      EventAddress?
+  questions         Question[]
 
   @@index([clientId])
+}
+
+model Question {
+  id        String   @id @default(cuid())
+  question  String
+  required  Boolean
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  eventId   String
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([eventId])
 }
 
 enum AddressType {
   BILLING
   SHIPPING
 }
-
-// model Question {
-//   id        String   @id @default(cuid())
-//   question  String
-//   type      String
-//   options   String[]
-//   required  Boolean
-//   createdAt DateTime @default(now())
-//   updatedAt DateTime @updatedAt
-// }

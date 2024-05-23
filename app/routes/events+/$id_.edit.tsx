@@ -36,6 +36,13 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 					country: true,
 				},
 			},
+			questions: {
+				select: {
+					id: true,
+					question: true,
+					required: true,
+				},
+			},
 		},
 	})
 	invariantResponse(event, 'Event not found', {status: 404})

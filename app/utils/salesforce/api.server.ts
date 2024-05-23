@@ -1,35 +1,28 @@
 import {prisma} from '../db.server.ts'
+import {type ProviderUser} from '../providers/provider.ts'
 import {AccountsPayloadSchema, ErrorSchema} from './schema.server.ts'
 
 export const API_VERSION = '60.0'
-const PROVIDER_NAME = 'salesforce'
 const MAX_RETRY_COUNT = 3
 
 export class SalesforceApi {
 	private clientId: string
+	private profile: ProviderUser
 
-	constructor(clientId: string) {
+	constructor(clientId: string, profile: ProviderUser) {
 		this.clientId = clientId
+		this.profile = profile
 	}
 
 	async accounts() {
 		let retry = 0
-		const connection = await prisma.connection.findUnique({
-			where: {
-				clientId_providerName: {
-					clientId: this.clientId,
-					providerName: PROVIDER_NAME,
-				},
-			},
-			select: {accessToken: true},
-		})
 		const url = await prisma.url.findUnique({
 			where: {
 				clientId_name: {clientId: this.clientId, name: 'query'},
 			},
 			select: {value: true},
 		})
-		if (!connection?.accessToken || !url?.value) {
+		if (!url?.value) {
 			throw new Error('Connection not found')
 		}
 
@@ -37,11 +30,11 @@ export class SalesforceApi {
 
 		const response = await fetch(sobjectsUrl, {
 			headers: {
-				Authorization: `Bearer ${connection.accessToken}`,
+				Authorization: `Bearer ${this.profile.accessToken}`,
 			},
 		})
 		if (response.status === 401 && ++retry <= MAX_RETRY_COUNT) {
-			await this.refreshToken()
+			await this.refreshAccessToken()
 			await this.accounts()
 		}
 		const data = await response.json()
@@ -59,21 +52,12 @@ export class SalesforceApi {
 		return result.data.records
 	}
 
-	async refreshToken() {
-		const connection = await prisma.connection.findUnique({
-			where: {
-				clientId_providerName: {
-					clientId: this.clientId,
-					providerName: PROVIDER_NAME,
-				},
-			},
-			select: {refreshToken: true, id: true},
-		})
-		if (!connection?.refreshToken) {
+	async refreshAccessToken() {
+		if (this.profile.refreshToken) {
 			throw new Error('Refresh token not found')
 		}
 		const response = await fetch(
-			`https://login.salesforce.com/services/oauth2/token?grant_type=refresh_token&client_id=${process.env.SALESFORCE_CLIENT_ID}&client_secret=${process.env.SALESFORCE_CLIENT_SECRET}&refresh_token=${connection.refreshToken}`,
+			`https://login.salesforce.com/services/oauth2/token?grant_type=refresh_token&client_id=${process.env.SALESFORCE_CLIENT_ID}&client_secret=${process.env.SALESFORCE_CLIENT_SECRET}&refresh_token=${this.profile.refreshToken}`,
 			{
 				method: 'POST',
 			},
@@ -82,7 +66,7 @@ export class SalesforceApi {
 		const data = await response.json()
 		await prisma.connection.update({
 			where: {
-				id: connection.id,
+				accessToken: this.profile.accessToken,
 			},
 			data: {
 				accessToken: data.access_token,

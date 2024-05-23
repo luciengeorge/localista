@@ -79,13 +79,12 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			instanceUrl: profile.instanceUrl,
 			tokenType: profile.tokenType,
 		},
-		select: {id: true, accessToken: true},
+		select: {id: true},
 	})
 
 	switch (providerName) {
 		case 'salesforce':
 			await postSalesforceConnectionTask.trigger({
-				request,
 				profile,
 				clientId: client.id,
 			})

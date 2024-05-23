@@ -141,6 +141,7 @@ export function CheckboxField({
 				<Checkbox
 					id={id}
 					{...checkboxProps}
+					key={key}
 					checked={input.value === checkedValue}
 					aria-invalid={errorId ? true : undefined}
 					aria-describedby={errorId}
