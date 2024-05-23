@@ -6,6 +6,8 @@ import {
 	type LoaderFunctionArgs,
 } from '@remix-run/node'
 import {Form} from '@remix-run/react'
+import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
+import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {z} from 'zod'
 import {Field} from '~/components/forms'
 import {Spinner} from '~/components/spinner'
@@ -46,6 +48,8 @@ export default function NewCustomer() {
 			<h2 className="heading mb-4">Enter your customer details</h2>
 			<div className="grid sm:grid-cols-3">
 				<Form method="POST" {...getFormProps(form)} className="sm:col-start-2">
+					<AuthenticityTokenInput />
+					<HoneypotInputs />
 					<Field
 						inputProps={{
 							...getInputProps(fields.name, {type: 'text'}),
