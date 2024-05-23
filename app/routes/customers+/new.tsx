@@ -14,6 +14,8 @@ import {Spinner} from '~/components/spinner'
 import {SubmitButton} from '~/components/submit_button'
 import {requireUser} from '~/utils/auth.server'
 import {requireClient} from '~/utils/client.server'
+import {validateCSRF} from '~/utils/csrf.server'
+import {checkHoneypot} from '~/utils/honeypot.server'
 import {useIsPending} from '~/utils/misc'
 
 const CustomerFormSchema = z.object({
@@ -30,6 +32,9 @@ export async function loader({request}: LoaderFunctionArgs) {
 export async function action({request}: ActionFunctionArgs) {
 	await requireClient(request)
 	await requireUser(request)
+	const formData = await request.formData()
+	await validateCSRF(formData, request.headers)
+	checkHoneypot(formData)
 
 	return json({}, {status: 201})
 }
