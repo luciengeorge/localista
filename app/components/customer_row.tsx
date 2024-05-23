@@ -35,7 +35,7 @@ export function CustomerRow({
 				)}
 				data-label="Type"
 			>
-				{customer.type}
+				{customer.type ?? <MinusIcon className="size-4 text-gray-500" />}
 			</td>
 			{customer.customFields.map(customField => (
 				<td
@@ -46,7 +46,7 @@ export function CustomerRow({
 					)}
 					data-label={customField.key.slice(0, -3)}
 				>
-					{customField.value ?? <MinusIcon className="size-4 text-gray-400" />}
+					{customField.value ?? <MinusIcon className="size-4 text-gray-500" />}
 				</td>
 			))}
 			<td
