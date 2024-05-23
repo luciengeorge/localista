@@ -514,7 +514,7 @@ export function EventForm({
 							<h4 className="text-secondary-900 mb-3">Questionnaire</h4>
 							<Label>Ask guests questions when they RSVP</Label>
 						</div>
-						<ul>
+						<ul className="flex flex-col gap-3">
 							{questions.map((question, index) => (
 								<li key={question.key}>
 									<QuestionFieldset
@@ -526,11 +526,15 @@ export function EventForm({
 								</li>
 							))}
 						</ul>
-						<button
-							{...form.insert.getButtonProps({name: fields.questions.name})}
-						>
-							add
-						</button>
+						<div className="flex justify-end">
+							<SubmitButton
+								{...form.insert.getButtonProps({name: fields.questions.name})}
+								variant="link"
+								className="group flex gap-3 items-centern !outline-none !border-0 !ring-0"
+							>
+								<span>add a question</span>
+							</SubmitButton>
+						</div>
 					</div>
 				</div>
 			</div>
@@ -566,7 +570,7 @@ export function EventForm({
 					<Spinner active={isPending} />
 				</SubmitButton>
 				<SubmitButton
-					className="bg-background text-primary border-2 border-primary hover:bg-background hover:text-primary-700 hover:border-primary-700"
+					variant="outline"
 					type="submit"
 					value="draft"
 					name="submit"
