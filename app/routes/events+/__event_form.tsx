@@ -45,10 +45,10 @@ import {redirectWithToast} from '~/utils/toast.server.ts'
 const EventAddressSchema = z.object({
 	street: z.string({message: 'Please enter a street address'}),
 	street2: z.string().optional(),
-	city: z.string(),
-	state: z.string(),
-	postalCode: z.string(),
-	country: z.string(),
+	city: z.string({message: 'Please enter a city'}),
+	state: z.string({message: 'Please enter a state'}),
+	postalCode: z.string({message: 'Please enter a postal code'}),
+	country: z.string({message: 'Please select a country'}),
 	latitude: z.number().optional(),
 	longitude: z.number().optional(),
 })
@@ -599,8 +599,8 @@ export function EventForm({
 					className="flex gap-3 items-center justify-center"
 				>
 					<span>Save for later</span>
-					<Spinner active={isPending} />
 				</SubmitButton>
+				<Spinner active={isPending} />
 			</div>
 		</Form>
 	)

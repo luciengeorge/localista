@@ -69,7 +69,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		)
 	}
 
-	await prisma.connection.create({
+	const connection = await prisma.connection.create({
 		data: {
 			providerName,
 			providerId: profile.organization_id,
@@ -79,7 +79,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			instanceUrl: profile.instanceUrl,
 			tokenType: profile.tokenType,
 		},
-		select: {id: true},
 	})
 
 	switch (providerName) {
@@ -87,6 +86,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			await postSalesforceConnectionTask.trigger({
 				profile,
 				clientId: client.id,
+				connection,
 			})
 			// await handleSalesforceCallback({
 			// 	request,
@@ -94,7 +94,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			// 	accessToken: connection.accessToken,
 			// }).catch(async (error: Error) => {
 			// 	await prisma.connection.delete({where: {id: connection.id}})
-			// 	await prisma.customer.deleteMany({where: {clientId: client.id}})
+			// 	await prisma.contact.deleteMany({where: {clientId: client.id}})
 			// 	await prisma.url.deleteMany({where: {clientId: client.id}})
 			// 	throw await redirectWithToast('/settings', {
 			// 		title: 'Something went wrong',

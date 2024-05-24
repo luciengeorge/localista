@@ -164,6 +164,14 @@ export function ErrorBoundary() {
 		isRouteErrorResponse(error) && error.data === 'client_not_found'
 			? "Sorry, it looks like this account doesn't exist."
 			: "Sorry, we couldn't find the page you're looking for."
+	const linkText404 =
+		isRouteErrorResponse(error) && error.data === 'client_not_found'
+			? 'Contact us'
+			: 'Go back home'
+	const linkPath404 =
+		isRouteErrorResponse(error) && error.data === 'client_not_found'
+			? 'mailto:hello@localista.club'
+			: '/'
 	return (
 		<GeneralErrorBoundary
 			statusHandlers={{
@@ -173,8 +181,8 @@ export function ErrorBoundary() {
 							statusCode={404}
 							title="Page not found"
 							message={message404}
-							ctaText="Contact us"
-							ctaPath="mailto:hello@localista.club"
+							ctaText={linkText404}
+							ctaPath={linkPath404}
 						/>
 					</Document>
 				),

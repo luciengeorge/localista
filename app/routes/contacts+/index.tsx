@@ -1,7 +1,7 @@
 import {json, type LoaderFunctionArgs} from '@remix-run/node'
 import {Link, useLoaderData} from '@remix-run/react'
-import {CustomerRow} from '~/components/customer_row.tsx'
-import {CustomerAddIcon} from '~/components/icons/customer_add_icon'
+import {ContactRow} from '~/components/contact_row'
+import {ContactAddIcon} from '~/components/icons/contact_add_icon'
 import {requireUser} from '~/utils/auth.server.ts'
 import {requireClient} from '~/utils/client.server.ts'
 import {prisma} from '~/utils/db.server.ts'
@@ -9,44 +9,44 @@ import {prisma} from '~/utils/db.server.ts'
 export async function loader({request}: LoaderFunctionArgs) {
 	await requireUser(request)
 	const client = await requireClient(request)
-	const customers = await prisma.customer.findMany({
+	const contacts = await prisma.account.findMany({
 		where: {clientId: client.id},
 		omit: {createdAt: true, updatedAt: true, clientId: true},
 		include: {customFields: true},
 	})
 
-	return json({customers})
+	return json({contacts})
 }
 
-export default function Customers() {
-	const {customers} = useLoaderData<typeof loader>()
-	const customer = customers[0]
+export default function Contacts() {
+	const {contacts} = useLoaderData<typeof loader>()
+	const contact = contacts[0]
 
 	return (
 		<div className="flex flex-col h-full">
 			<div className="sm:flex sm:items-center">
 				<div className="sm:flex-auto">
-					<h2 className="heading">Customers</h2>
+					<h2 className="heading">Contacts</h2>
 				</div>
 				<div className="mt-4 sm:ml-16 sm:mt-0 sm:flex-none">
 					<Link
 						to="./new"
 						className="block rounded-md bg-primary-600 px-3 py-2 text-center text-sm font-semibold !text-white shadow-sm hover:bg-primary-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
 					>
-						Add customer
+						Add contact
 					</Link>
 				</div>
 			</div>
-			{customers.length === 0 ? (
+			{contacts.length === 0 ? (
 				<div className="grow flex flex-col items-center justify-center gap-10">
-					<h3>You don't have any customers yet</h3>
+					<h3>You don't have any contacts yet</h3>
 					<div>
 						<Link
 							to="./new"
 							className="group flex flex-col items-center justify-center gap-4"
 						>
-							<CustomerAddIcon className="mx-auto w-24 h-24" />
-							<span className="text-center">Add your first customer now</span>
+							<ContactAddIcon className="mx-auto w-24 h-24" />
+							<span className="text-center">Add your first contact now</span>
 						</Link>
 						<span>
 							or connect to your CRM{' '}
@@ -75,7 +75,7 @@ export default function Customers() {
 										>
 											Type
 										</th>
-										{customer?.customFields.map(customField => (
+										{contact?.customFields.map(customField => (
 											<th
 												key={customField.id}
 												scope="col"
@@ -93,11 +93,11 @@ export default function Customers() {
 									</tr>
 								</thead>
 								<tbody>
-									{customers.map((customer, index) => (
-										<CustomerRow
-											key={customer.id}
-											customer={customer}
-											total={customers.length}
+									{contacts.map((contact, index) => (
+										<ContactRow
+											key={contact.id}
+											contact={contact}
+											total={contacts.length}
 											index={index}
 										/>
 									))}

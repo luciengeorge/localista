@@ -1,4 +1,4 @@
-import {AddressType, type Url} from '@prisma/client'
+import {AddressType, type Connection, type Url} from '@prisma/client'
 // import soapRequest from 'easy-soap-request'
 import {NOT_FOUND_STATUS} from '../client.server.ts'
 import {prisma} from '../db.server.ts'
@@ -6,9 +6,11 @@ import {type ProviderUser} from '../providers/provider.ts'
 import {SalesforceApi} from './api.server.ts'
 
 export async function handleSalesforceCallback({
+	connection,
 	profile,
 	clientId,
 }: {
+	connection: Connection
 	profile: ProviderUser
 	clientId: string
 }) {
@@ -23,7 +25,7 @@ export async function handleSalesforceCallback({
 	// await createApexWebhookClass(client.id, accessToken)
 	// await createApexTrigger(client.id, accessToken)
 	await createUrls(client.id, profile.urls)
-	await createCustomers(client.id, profile)
+	await createAccounts(client.id, connection)
 }
 
 async function createUrls(clientId: string, urls: Record<string, string>) {
@@ -45,55 +47,58 @@ async function createUrls(clientId: string, urls: Record<string, string>) {
 	})
 }
 
-async function createCustomers(clientId: string, profile: ProviderUser) {
-	const salesforces = new SalesforceApi(clientId, profile)
+async function createAccounts(clientId: string, connection: Connection) {
+	const salesforces = new SalesforceApi({
+		clientId,
+		connection: connection,
+	})
 	const accounts = await salesforces.accounts()
-	accounts.forEach(async account => {
+	accounts.forEach(async salesforceAccount => {
 		const data = {
-			name: account.Name,
-			salesforceId: account.Id,
-			phone: account.Phone,
-			type: account.Type,
+			name: salesforceAccount.Name,
+			salesforceId: salesforceAccount.Id,
+			phone: salesforceAccount.Phone,
+			type: salesforceAccount.Type,
 			clientId: clientId,
 			addresses: {
 				createMany: {
 					data: [
 						{
-							street: account.BillingStreet,
-							city: account.BillingCity,
-							state: account.BillingState,
-							postalCode: account.BillingPostalCode,
-							country: account.BillingCountry,
+							street: salesforceAccount.BillingStreet,
+							city: salesforceAccount.BillingCity,
+							state: salesforceAccount.BillingState,
+							postalCode: salesforceAccount.BillingPostalCode,
+							country: salesforceAccount.BillingCountry,
 							type: AddressType.BILLING,
 						},
 						{
-							street: account.ShippingStreet,
-							city: account.ShippingCity,
-							state: account.ShippingState,
-							postalCode: account.ShippingPostalCode,
-							country: account.ShippingCountry,
+							street: salesforceAccount.ShippingStreet,
+							city: salesforceAccount.ShippingCity,
+							state: salesforceAccount.ShippingState,
+							postalCode: salesforceAccount.ShippingPostalCode,
+							country: salesforceAccount.ShippingCountry,
 							type: AddressType.SHIPPING,
 						},
 					],
 				},
 			},
 		}
-		const customer = await prisma.customer.upsert({
+		const account = await prisma.account.upsert({
 			create: data,
 			update: data,
-			where: {salesforceId: account.Id},
+			where: {salesforceId: salesforceAccount.Id},
 		})
-		const customFields = extractCustomFields(account)
+		const customFields = extractCustomFields(salesforceAccount)
 		customFields.forEach(async ({key, value}) => {
 			const data = {
 				key,
 				value: value?.toString(),
-				customerId: customer.id,
+				accountId: account.id,
 			}
 			await prisma.customField.upsert({
 				create: data,
 				update: data,
-				where: {customerId_key: {key, customerId: customer.id}},
+				where: {accountId_key: {key, accountId: account.id}},
 			})
 		})
 	})

@@ -1,16 +1,16 @@
 import {MinusIcon} from '@heroicons/react/24/outline'
-import {type CustomField, type Customer as CustomerType} from '@prisma/client'
+import {type Account, type CustomField} from '@prisma/client'
 import {type SerializeFrom} from '@remix-run/node'
 import {Link} from '@remix-run/react'
 import clsx from 'clsx'
 
-export function CustomerRow({
-	customer,
+export function ContactRow({
+	contact,
 	index,
 	total,
 }: {
-	customer: SerializeFrom<
-		Omit<CustomerType, 'createdAt' | 'updatedAt' | 'clientId'> & {
+	contact: SerializeFrom<
+		Omit<Account, 'createdAt' | 'updatedAt' | 'clientId'> & {
 			customFields: Array<CustomField>
 		}
 	>
@@ -18,7 +18,7 @@ export function CustomerRow({
 	total: number
 }) {
 	return (
-		<tr key={customer.id}>
+		<tr key={contact.id}>
 			<td
 				className={clsx(
 					index !== total - 1 ? 'border-b border-gray-200' : '',
@@ -26,7 +26,7 @@ export function CustomerRow({
 				)}
 				data-label="Name"
 			>
-				{customer.name}
+				{contact.name}
 			</td>
 			<td
 				className={clsx(
@@ -35,9 +35,9 @@ export function CustomerRow({
 				)}
 				data-label="Type"
 			>
-				{customer.type ?? <MinusIcon className="size-4 text-gray-500" />}
+				{contact.type ?? <MinusIcon className="size-4 text-gray-500" />}
 			</td>
-			{customer.customFields.map(customField => (
+			{contact.customFields.map(customField => (
 				<td
 					key={customField.id}
 					className={clsx(
@@ -57,7 +57,7 @@ export function CustomerRow({
 				data-label="Actions"
 			>
 				<Link to="#">
-					Edit<span className="sr-only">, {customer.name}</span>
+					Edit<span className="sr-only">, {contact.name}</span>
 				</Link>
 			</td>
 		</tr>

@@ -10,16 +10,16 @@ import {useState} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {CalendarIcon} from './icons/calendar_icon'
-import {CustomersIcon} from './icons/customers_icon'
+import {ContactsIcon} from './icons/contacts_icon'
 import {Logo} from './icons/logo'
 
 export function Navbar({user}: {user: Pick<User, 'id'> | null}) {
 	const [expanded, setExpanded] = useState(false)
 	const links = [
 		{
-			text: 'Customers',
-			to: '/customers',
-			Icon: CustomersIcon,
+			text: 'Contacts',
+			to: '/contacts',
+			Icon: ContactsIcon,
 		},
 		{
 			text: 'Events',

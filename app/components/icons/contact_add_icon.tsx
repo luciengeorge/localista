@@ -1,4 +1,4 @@
-export function CustomerAddIcon(props: React.SVGProps<SVGSVGElement>) {
+export function ContactAddIcon(props: React.SVGProps<SVGSVGElement>) {
 	return (
 		<svg
 			xmlns="http://www.w3.org/2000/svg"

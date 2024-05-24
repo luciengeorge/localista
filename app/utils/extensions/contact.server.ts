@@ -1,15 +1,15 @@
-import {AddressType, type Customer} from '@prisma/client'
+import {AddressType, type Contact} from '@prisma/client'
 import {prisma} from '../db.server.ts'
 
-export const customerExtensions = {
+export const contactExtensions = {
 	result: {
-		customer: {
+		contact: {
 			shippingAddress: {
 				needs: {id: true},
-				compute(customer: Customer) {
+				compute(contact: Contact) {
 					return prisma.address.findUnique({
 						where: {
-							id: customer.id,
+							id: contact.id,
 							type: AddressType.SHIPPING,
 						},
 					})
@@ -17,10 +17,10 @@ export const customerExtensions = {
 			},
 			billingAddress: {
 				needs: {id: true},
-				compute(customer: Customer) {
+				compute(contact: Contact) {
 					return prisma.address.findUnique({
 						where: {
-							id: customer.id,
+							id: contact.id,
 							type: AddressType.BILLING,
 						},
 					})

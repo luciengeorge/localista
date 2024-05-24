@@ -1,6 +1,6 @@
 import clsx from 'clsx'
 
-export function CustomersIcon({
+export function ContactsIcon({
 	className,
 	active = false,
 }: {

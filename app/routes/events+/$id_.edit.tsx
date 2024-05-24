@@ -8,7 +8,7 @@ import moment from 'moment-timezone'
 import {requireUser} from '~/utils/auth.server.ts'
 import {requireClient} from '~/utils/client.server.ts'
 import {prisma} from '~/utils/db.server.ts'
-import {EventForm, action} from './__event-form.tsx'
+import {EventForm, action} from './__event_form.tsx'
 
 export {action}
 

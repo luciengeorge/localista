@@ -20,7 +20,7 @@ model Client {
   updatedAt   DateTime     @updatedAt
   urls        Url[]
   connections Connection[]
-  customers   Customer[]
+  accounts    Account[]
   users       User[]
   events      Event[]
   domains     Domain[]
@@ -120,16 +120,17 @@ model Url {
   @@unique([clientId, name])
 }
 
-model Customer {
+model Account {
   id           String        @id @default(cuid())
   name         String
-  phone        String?
   salesforceId String
+  phone        String?
   type         String?
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
   client       Client        @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   clientId     String
+  contacts     Contact[]
   addresses    Address[]
   customFields CustomField[]
 
@@ -137,17 +138,32 @@ model Customer {
   @@index([clientId])
 }
 
+model Contact {
+  id           String   @id @default(cuid())
+  name         String
+  phone        String?
+  salesforceId String
+  type         String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  account      Account  @relation(fields: [accountId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  accountId    String
+
+  @@unique([salesforceId])
+  @@index([accountId])
+}
+
 model CustomField {
-  id         String   @id @default(cuid())
-  key        String
-  value      String?
-  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  customerId String
+  id        String  @id @default(cuid())
+  key       String
+  value     String?
+  account   Account @relation(fields: [accountId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  accountId String
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  @@unique([customerId, key])
+  @@unique([accountId, key])
 }
 
 model Address {
@@ -162,11 +178,11 @@ model Address {
   type       AddressType
   createdAt  DateTime    @default(now())
   updatedAt  DateTime    @updatedAt
-  customerId String
-  customer   Customer    @relation(fields: [customerId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  accountId  String
+  account    Account     @relation(fields: [accountId], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
-  @@unique([customerId, type])
-  @@index([customerId, type])
+  @@unique([accountId, type])
+  @@index([accountId, type])
 }
 
 model EventAddress {
