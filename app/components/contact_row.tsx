@@ -1,5 +1,5 @@
 import {MinusIcon} from '@heroicons/react/24/outline'
-import {type Account, type CustomField} from '@prisma/client'
+import {type Account} from '@prisma/client'
 import {type SerializeFrom} from '@remix-run/node'
 import {Link} from '@remix-run/react'
 import clsx from 'clsx'
@@ -10,9 +10,9 @@ export function ContactRow({
 	total,
 }: {
 	contact: SerializeFrom<
-		Omit<Account, 'createdAt' | 'updatedAt' | 'clientId'> & {
+		Omit<Account, 'createdAt' | 'updatedAt' | 'clientId'> /*& {
 			customFields: Array<CustomField>
-		}
+		}*/
 	>
 	index: number
 	total: number
@@ -37,18 +37,18 @@ export function ContactRow({
 			>
 				{contact.type ?? <MinusIcon className="size-4 text-gray-500" />}
 			</td>
-			{contact.customFields.map(customField => (
+			{/* {contact.customFields.map(customField => (
 				<td
 					key={customField.id}
 					className={clsx(
 						index !== total - 1 ? 'border-b border-gray-200' : '',
 						'whitespace-nowrap px-3 py-4 text-sm text-gray-500',
 					)}
-					data-label={customField.key.slice(0, -3)}
+					data-label={customField.name.slice(0, -3)}
 				>
-					{customField.value ?? <MinusIcon className="size-4 text-gray-500" />}
+					{customField.type ?? <MinusIcon className="size-4 text-gray-500" />}
 				</td>
-			))}
+			))} */}
 			<td
 				className={clsx(
 					index !== total - 1 ? 'border-b border-gray-200' : '',

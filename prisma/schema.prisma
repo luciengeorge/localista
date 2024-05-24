@@ -13,17 +13,18 @@ datasource db {
 }
 
 model Client {
-  id          String       @id @default(cuid())
-  name        String
-  slug        String       @unique
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
-  urls        Url[]
-  connections Connection[]
-  accounts    Account[]
-  users       User[]
-  events      Event[]
-  domains     Domain[]
+  id           String        @id @default(cuid())
+  name         String
+  slug         String        @unique
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  urls         Url[]
+  connections  Connection[]
+  accounts     Account[]
+  users        User[]
+  events       Event[]
+  domains      Domain[]
+  customFields CustomField[]
 }
 
 model Domain {
@@ -121,49 +122,82 @@ model Url {
 }
 
 model Account {
-  id           String        @id @default(cuid())
-  name         String
-  salesforceId String
-  phone        String?
-  type         String?
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
-  client       Client        @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  clientId     String
-  contacts     Contact[]
-  addresses    Address[]
-  customFields CustomField[]
+  id                  String               @id @default(cuid())
+  name                String
+  salesforceId        String
+  phone               String?
+  type                String?
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+  client              Client               @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  clientId            String
+  contacts            Contact[]
+  addresses           Address[]
+  accountCustomFields AccountCustomField[]
 
   @@unique([salesforceId])
   @@index([clientId])
 }
 
+model AccountCustomField {
+  id            String      @id @default(cuid())
+  value         String
+  customField   CustomField @relation(fields: [customFieldId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  customFieldId String
+  account       Account     @relation(fields: [accountId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  accountId     String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([customFieldId, accountId])
+}
+
+model ContactCustomField {
+  id            String      @id @default(cuid())
+  value         String
+  customField   CustomField @relation(fields: [customFieldId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  customFieldId String
+  contact       Contact     @relation(fields: [contactId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  contactId     String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([customFieldId, contactId])
+}
+
 model Contact {
-  id           String   @id @default(cuid())
-  name         String
-  phone        String?
-  salesforceId String
-  type         String?
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
-  account      Account  @relation(fields: [accountId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  accountId    String
+  id                  String               @id @default(cuid())
+  name                String
+  phone               String?
+  salesforceId        String
+  type                String?
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+  account             Account              @relation(fields: [accountId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  accountId           String
+  contactCustomFields ContactCustomField[]
 
   @@unique([salesforceId])
   @@index([accountId])
 }
 
 model CustomField {
-  id        String  @id @default(cuid())
-  key       String
-  value     String?
-  account   Account @relation(fields: [accountId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  accountId String
+  id                  String               @id @default(cuid())
+  name                String
+  label               String
+  datatype            String
+  type                String
+  client              Client               @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  clientId            String
+  accountCustomFields AccountCustomField[]
+  contactCustomFields ContactCustomField[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  @@unique([accountId, key])
+  @@unique([clientId, name])
 }
 
 model Address {

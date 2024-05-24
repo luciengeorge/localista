@@ -1,6 +1,6 @@
 import {AddressType, type Connection, type Url} from '@prisma/client'
 // import soapRequest from 'easy-soap-request'
-import {NOT_FOUND_STATUS} from '../client.server.ts'
+import {CLIENT_NOT_FOUND} from '../client.server.ts'
 import {prisma} from '../db.server.ts'
 import {type ProviderUser} from '../providers/provider.ts'
 import {SalesforceApi} from './api.server.ts'
@@ -18,13 +18,14 @@ export async function handleSalesforceCallback({
 		where: {id: clientId},
 	})
 	if (!client) {
-		throw new Error(NOT_FOUND_STATUS)
+		throw new Error(CLIENT_NOT_FOUND)
 	}
 
 	// await whitelistWebhookUrl(client.id, accessToken)
 	// await createApexWebhookClass(client.id, accessToken)
 	// await createApexTrigger(client.id, accessToken)
 	await createUrls(client.id, profile.urls)
+	await createCustomFields(client.id, connection)
 	await createAccounts(client.id, connection)
 }
 
@@ -45,6 +46,27 @@ async function createUrls(clientId: string, urls: Record<string, string>) {
 	await prisma.url.createMany({
 		data,
 	})
+}
+
+async function createCustomFields(clientId: string, connection: Connection) {
+	const salesforces = new SalesforceApi({
+		clientId,
+		connection: connection,
+	})
+	const accountDescription = await salesforces.describeObject('Account')
+	const contactDescription = await salesforces.describeObject('Contact')
+
+	// customFields.forEach(async salesforceCustomField => {
+	//   const data = {
+	//     name: salesforceCustomField.Name,
+	//     clientId: clientId,
+	//   }
+	//   await prisma.customField.upsert({
+	//     create: data,
+	//     update: data,
+	//     where: {clientId_name: {name: salesforceCustomField.Name, clientId}},
+	//   })
+	// })
 }
 
 async function createAccounts(clientId: string, connection: Connection) {
@@ -89,16 +111,16 @@ async function createAccounts(clientId: string, connection: Connection) {
 			where: {salesforceId: salesforceAccount.Id},
 		})
 		const customFields = extractCustomFields(salesforceAccount)
-		customFields.forEach(async ({key, value}) => {
+		customFields.forEach(async ({key: name, value}) => {
 			const data = {
-				key,
+				name,
 				value: value?.toString(),
-				accountId: account.id,
+				clientId: clientId,
 			}
 			await prisma.customField.upsert({
 				create: data,
 				update: data,
-				where: {accountId_key: {key, accountId: account.id}},
+				where: {clientId_name: {name, clientId}},
 			})
 		})
 	})

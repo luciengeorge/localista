@@ -1,7 +1,7 @@
 import {parse} from 'tldts'
 import {prisma} from './db.server.ts'
 
-export const NOT_FOUND_STATUS = 'client_not_found'
+export const CLIENT_NOT_FOUND = 'client_not_found'
 
 export async function getClient(request: Request) {
 	const url = parse(request.url)
@@ -35,7 +35,7 @@ export async function getClient(request: Request) {
 export async function requireClient(request: Request) {
 	const client = await getClient(request)
 	if (!client) {
-		throw new Response(NOT_FOUND_STATUS, {status: 404})
+		throw new Response(CLIENT_NOT_FOUND, {status: 404})
 	}
 
 	return client

@@ -28,7 +28,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 		connection: connection,
 	})
 
-	salesforce.describeObject('Contact')
+	console.log(salesforce.describeObject('Account'))
 
 	return json({})
 }

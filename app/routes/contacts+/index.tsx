@@ -9,10 +9,9 @@ import {prisma} from '~/utils/db.server.ts'
 export async function loader({request}: LoaderFunctionArgs) {
 	await requireUser(request)
 	const client = await requireClient(request)
-	const contacts = await prisma.account.findMany({
-		where: {clientId: client.id},
-		omit: {createdAt: true, updatedAt: true, clientId: true},
-		include: {customFields: true},
+	const contacts = await prisma.contact.findMany({
+		where: {account: {clientId: client.id}},
+		omit: {createdAt: true, updatedAt: true, accountId: true},
 	})
 
 	return json({contacts})
@@ -20,7 +19,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 
 export default function Contacts() {
 	const {contacts} = useLoaderData<typeof loader>()
-	const contact = contacts[0]
+	// const contact = contacts[0]
 
 	return (
 		<div className="flex flex-col h-full">
@@ -75,7 +74,7 @@ export default function Contacts() {
 										>
 											Type
 										</th>
-										{contact?.customFields.map(customField => (
+										{/* {contact?.customFields.map(customField => (
 											<th
 												key={customField.id}
 												scope="col"
@@ -83,7 +82,7 @@ export default function Contacts() {
 											>
 												{customField.key.slice(0, -3)}
 											</th>
-										))}
+										))} */}
 										<th
 											scope="col"
 											className="border-b border-secondary-100 bg-secondary-100 pl sm:pr-6 lg:pr-8 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"

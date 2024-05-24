@@ -67,7 +67,7 @@ export class SalesforceApi {
 
 	async describeObject(object: string) {
 		const meta = await this.jsforceConnection.sobject(object).describe()
-		console.log(meta)
+		return meta
 	}
 
 	async refreshAccessToken() {
