@@ -124,7 +124,7 @@
 	input::-webkit-datetime-edit-second-field:focus,
 	input::-webkit-datetime-edit-millisecond-field:focus,
 	input::-webkit-datetime-edit-ampm-field:focus {
-		background-color: var(--primary-500);
+		background-color: hsl(var(--primary-500));
 		color: #ffffff;
 		outline: none;
 	}

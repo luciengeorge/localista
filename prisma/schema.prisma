@@ -141,7 +141,7 @@ model Account {
 
 model AccountCustomField {
   id            String      @id @default(cuid())
-  value         String
+  value         String?
   customField   CustomField @relation(fields: [customFieldId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   customFieldId String
   account       Account     @relation(fields: [accountId], references: [id], onDelete: Cascade, onUpdate: Cascade)
@@ -155,7 +155,7 @@ model AccountCustomField {
 
 model ContactCustomField {
   id            String      @id @default(cuid())
-  value         String
+  value         String?
   customField   CustomField @relation(fields: [customFieldId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   customFieldId String
   contact       Contact     @relation(fields: [contactId], references: [id], onDelete: Cascade, onUpdate: Cascade)
@@ -188,7 +188,7 @@ model CustomField {
   name                String
   label               String
   datatype            String
-  type                String
+  type                CustomFieldType
   client              Client               @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   clientId            String
   accountCustomFields AccountCustomField[]
@@ -273,4 +273,9 @@ model Question {
 enum AddressType {
   BILLING
   SHIPPING
+}
+
+enum CustomFieldType {
+  CONTACT
+  ACCOUNT
 }

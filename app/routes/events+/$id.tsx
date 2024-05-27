@@ -36,6 +36,12 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 					country: true,
 				},
 			},
+			questions: {
+				select: {
+					id: true,
+					question: true,
+				},
+			},
 		},
 	})
 

@@ -1,4 +1,10 @@
-import {AddressType, type Connection, type Url} from '@prisma/client'
+import {
+	AddressType,
+	CustomFieldType,
+	type Connection,
+	type ContactCustomField,
+	type Url,
+} from '@prisma/client'
 // import soapRequest from 'easy-soap-request'
 import {CLIENT_NOT_FOUND} from '../client.server.ts'
 import {prisma} from '../db.server.ts'
@@ -55,18 +61,30 @@ async function createCustomFields(clientId: string, connection: Connection) {
 	})
 	const accountDescription = await salesforces.describeObject('Account')
 	const contactDescription = await salesforces.describeObject('Contact')
+	const accountCustomFields = [...accountDescription.fields]
+		.filter(field => field.custom)
+		.map(field => ({
+			name: field.name,
+			clientId,
+			type: CustomFieldType.ACCOUNT,
+			label: field.label,
+			datatype: field.type,
+		}))
+	const contactCustomFields = [...contactDescription.fields]
+		.filter(field => field.custom)
+		.map(field => ({
+			name: field.name,
+			clientId,
+			type: CustomFieldType.CONTACT,
+			label: field.label,
+			datatype: field.type,
+		}))
 
-	// customFields.forEach(async salesforceCustomField => {
-	//   const data = {
-	//     name: salesforceCustomField.Name,
-	//     clientId: clientId,
-	//   }
-	//   await prisma.customField.upsert({
-	//     create: data,
-	//     update: data,
-	//     where: {clientId_name: {name: salesforceCustomField.Name, clientId}},
-	//   })
-	// })
+	const customField = [...accountCustomFields, ...contactCustomFields]
+
+	await prisma.customField.createMany({
+		data: customField,
+	})
 }
 
 async function createAccounts(clientId: string, connection: Connection) {
@@ -75,7 +93,11 @@ async function createAccounts(clientId: string, connection: Connection) {
 		connection: connection,
 	})
 	const accounts = await salesforces.accounts()
+	const clientCustomFields = await prisma.customField.findMany({
+		where: {clientId},
+	})
 	accounts.forEach(async salesforceAccount => {
+		const customFields = extractCustomFields(salesforceAccount)
 		const data = {
 			name: salesforceAccount.Name,
 			salesforceId: salesforceAccount.Id,
@@ -102,26 +124,36 @@ async function createAccounts(clientId: string, connection: Connection) {
 							type: AddressType.SHIPPING,
 						},
 					],
+					skipDuplicates: true,
+				},
+			},
+			accountCustomFields: {
+				createMany: {
+					data: customFields
+						.map(customField => {
+							const clientCustomField = clientCustomFields.find(
+								cf => cf.name === customField.key,
+							)
+							if (!clientCustomField) {
+								return null
+							}
+
+							return {
+								value: customField.value?.toStirng(),
+								customFieldId: clientCustomField.id,
+							}
+						})
+						.filter(Boolean) as Array<
+						Pick<ContactCustomField, 'value' | 'customFieldId'>
+					>,
+					skipDuplicates: true,
 				},
 			},
 		}
-		const account = await prisma.account.upsert({
+		await prisma.account.upsert({
 			create: data,
 			update: data,
 			where: {salesforceId: salesforceAccount.Id},
-		})
-		const customFields = extractCustomFields(salesforceAccount)
-		customFields.forEach(async ({key: name, value}) => {
-			const data = {
-				name,
-				value: value?.toString(),
-				clientId: clientId,
-			}
-			await prisma.customField.upsert({
-				create: data,
-				update: data,
-				where: {clientId_name: {name, clientId}},
-			})
 		})
 	})
 }

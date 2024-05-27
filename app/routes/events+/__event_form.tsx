@@ -55,7 +55,7 @@ const EventAddressSchema = z.object({
 
 export const QuestionFieldsetSchema = z.object({
 	id: z.string().optional(),
-	question: z.string({message: 'Please enter a question'}),
+	question: z.string().optional(),
 	required: z.boolean().optional(),
 })
 
@@ -133,17 +133,19 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 				clientId: client.id,
 				draft: data.submit === EventFormSchema.shape.submit.Values.draft,
 				newQuestions: questions
-					.filter(question => !question.id)
+					.filter(question => Boolean(question.question) && !question.id)
 					.map(({id, required, ...question}) => ({
 						...question,
 						required: required ?? false,
-					})),
+					})) as Array<Required<QuestionFieldset>>,
 				updateQuestions: questions
-					.filter(questionHasId)
+					.filter(
+						question => Boolean(question.question) && questionHasId(question),
+					)
 					.map(({required, ...question}) => ({
 						...question,
 						required: required ?? false,
-					})),
+					})) as Array<Required<QuestionFieldset>>,
 			}
 		}),
 	})
