@@ -39,9 +39,7 @@ export function EventPanel({
 		fetcher.state === 'loading' ||
 		!event ||
 		(fetcher.data?.event.id !== eventId && eventId !== null)
-	const formattedAddress = event?.eventAddress
-		? formatAddress(event.eventAddress)
-		: null
+	const formattedAddress = event?.address ? formatAddress(event.address) : null
 
 	const startDate = event ? toZonedTime(event.startDate, event.timezone) : null
 	const endDate = event ? toZonedTime(event.endDate, event.timezone) : null
@@ -51,10 +49,10 @@ export function EventPanel({
 			<Dialog className="relative z-10" onClose={() => setEventId(null)}>
 				<TransitionChild
 					as={Fragment}
-					enter="ease-in-out duration-500"
+					enter="ease-in-out duration-300"
 					enterFrom="opacity-0"
 					enterTo="opacity-100"
-					leave="ease-in-out duration-500"
+					leave="ease-in-out duration-300"
 					leaveFrom="opacity-100"
 					leaveTo="opacity-0"
 				>
@@ -66,10 +64,10 @@ export function EventPanel({
 						<div className="pointer-events-none fixed inset-y-0 right-0 flex max-w-full pl-10 sm:pl-16">
 							<TransitionChild
 								as={Fragment}
-								enter="transform transition ease-in-out duration-500 sm:duration-700"
+								enter="transform transition ease-in-out duration-300"
 								enterFrom="translate-x-full"
 								enterTo="translate-x-0"
-								leave="transform transition ease-in-out duration-500 sm:duration-700"
+								leave="transform transition ease-in-out duration-300"
 								leaveFrom="translate-x-0"
 								leaveTo="translate-x-full"
 							>
@@ -268,6 +266,26 @@ export function EventPanel({
 																>
 																	{event.guestListApproval ? 'Yes' : 'No'}
 																</Badge>
+															)}
+														</dd>
+													</div>
+													<div>
+														<dt className="text-sm font-medium text-secondary-500 sm:w-40 sm:flex-shrink-0">
+															Questions
+														</dt>
+														<dd className="mt-1 text-sm text-secondary-950 sm:col-span-2">
+															{loading ? (
+																<div className="h-3 grow bg-secondary-300 rounded-full animate-pulse"></div>
+															) : event.questions.length > 0 ? (
+																<ul className="list-disc pl-6">
+																	{event.questions.map(question => (
+																		<li key={question.id}>
+																			{question.question}
+																		</li>
+																	))}
+																</ul>
+															) : (
+																<p className="text-gray-500">No questions</p>
 															)}
 														</dd>
 													</div>

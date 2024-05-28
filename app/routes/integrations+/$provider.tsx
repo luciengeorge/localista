@@ -15,19 +15,31 @@ export async function action({request, params}: ActionFunctionArgs) {
 	const client = await requireClient(request)
 
 	const providerName = ProviderNameSchema.parse(params.provider)
-	await prisma.connection.deleteMany({
-		where: {
-			providerName,
-			AND: {
+	prisma.$transaction([
+		prisma.connection.deleteMany({
+			where: {
+				providerName,
+				AND: {
+					clientId: client.id,
+				},
+			},
+		}),
+		prisma.url.deleteMany({
+			where: {
 				clientId: client.id,
 			},
-		},
-	})
-	await prisma.url.deleteMany({
-		where: {
-			clientId: client.id,
-		},
-	})
+		}),
+		prisma.customField.deleteMany({
+			where: {
+				clientId: client.id,
+			},
+		}),
+		prisma.account.deleteMany({
+			where: {
+				clientId: client.id,
+			},
+		}),
+	])
 
 	return await redirectWithToast('/settings', {
 		status: 'success',

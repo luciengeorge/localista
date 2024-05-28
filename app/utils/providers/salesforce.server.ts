@@ -1,13 +1,15 @@
 import {SalesforceStrategy} from 'remix-auth-salesforce'
 import {type AuthProvider, type ProviderUser} from './provider.ts'
 
+export const CALLBACK_URL = '/auth/salesforce/callback'
+
 export class SalesforceProvider implements AuthProvider {
 	getAuthStrategy() {
 		return new SalesforceStrategy<ProviderUser>(
 			{
 				clientID: process.env.SALESFORCE_CLIENT_ID,
 				clientSecret: process.env.SALESFORCE_CLIENT_SECRET,
-				callbackURL: '/auth/salesforce/callback',
+				callbackURL: CALLBACK_URL,
 				scope: ['full', 'refresh_token'],
 			},
 			async ({profile, extraParams, accessToken, refreshToken}) => {

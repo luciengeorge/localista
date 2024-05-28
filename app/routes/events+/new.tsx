@@ -11,7 +11,7 @@ import moment from 'moment-timezone'
 import eventFormAssetUrl from '~/assets/stylesheets/events/form.css?url'
 import {requireUser} from '~/utils/auth.server.ts'
 import {requireClient} from '~/utils/client.server.ts'
-import {EventForm, action} from './__event-form.tsx'
+import {EventForm, action} from './__event_form.tsx'
 
 export {action}
 

@@ -26,22 +26,29 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			clientId: true,
 		},
 		include: {
-			eventAddress: {
+			questions: {
 				select: {
-					street: true,
-					street2: true,
-					city: true,
-					state: true,
-					postalCode: true,
-					country: true,
+					id: true,
+					question: true,
 				},
 			},
 		},
 	})
-
 	invariantResponse(event, 'Event not found', {status: 404})
 
-	return json({event})
+	const address = await prisma.address.findUnique({
+		where: {addressableId: event.id, addressableType: 'Event'},
+		select: {
+			street: true,
+			street2: true,
+			city: true,
+			state: true,
+			postalCode: true,
+			country: true,
+		},
+	})
+
+	return json({event: {...event, address}})
 }
 
 export async function action({request, params}: ActionFunctionArgs) {

@@ -9,7 +9,7 @@ import {type z} from 'zod'
 import {
 	type EventFormSchema,
 	type QuestionFieldsetSchema,
-} from '~/routes/events+/__event-form'
+} from '~/routes/events+/__event_form'
 import {CheckboxField, ErrorList, Field} from './forms'
 import {CancelIcon} from './icons/cancel_icon'
 

@@ -13,17 +13,19 @@ datasource db {
 }
 
 model Client {
-  id          String       @id @default(cuid())
-  name        String
-  slug        String       @unique
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
-  urls        Url[]
-  connections Connection[]
-  customers   Customer[]
-  users       User[]
-  events      Event[]
-  domains     Domain[]
+  id           String        @id @default(cuid())
+  name         String
+  slug         String        @unique
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  urls         Url[]
+  connections  Connection[]
+  accounts     Account[]
+  users        User[]
+  events       Event[]
+  domains      Domain[]
+  customFields CustomField[]
+  contacts     Contact[]
 }
 
 model Domain {
@@ -120,89 +122,137 @@ model Url {
   @@unique([clientId, name])
 }
 
-model Customer {
-  id           String        @id @default(cuid())
-  name         String
-  phone        String?
-  salesforceId String
-  type         String?
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
-  client       Client        @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  clientId     String
-  addresses    Address[]
-  customFields CustomField[]
+model Account {
+  id                  String               @id @default(cuid())
+  name                String
+  salesforceId        String
+  phone               String?
+  type                String?
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+  client              Client               @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  clientId            String
+  contacts            Contact[]
+  addresses           Address[]
+  accountCustomFields AccountCustomField[]
 
   @@unique([salesforceId])
   @@index([clientId])
 }
 
-model CustomField {
-  id         String   @id @default(cuid())
-  key        String
-  value      String?
-  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  customerId String
+model AccountCustomField {
+  id            String      @id @default(cuid())
+  value         String?
+  customField   CustomField @relation(fields: [customFieldId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  customFieldId String
+  account       Account     @relation(fields: [accountId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  accountId     String
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  @@unique([customerId, key])
+  @@unique([customFieldId, accountId])
+}
+
+model ContactCustomField {
+  id            String      @id @default(cuid())
+  value         String?
+  customField   CustomField @relation(fields: [customFieldId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  customFieldId String
+  contact       Contact     @relation(fields: [contactId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  contactId     String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([customFieldId, contactId])
+}
+
+model Contact {
+  id                  String               @id @default(cuid())
+  name                String
+  email               String?
+  firstName           String?
+  lastName            String
+  salutation          String?
+  birthdate           String?
+  description         String?
+  photoUrl            String?
+  phone               String?
+  mobilePhone         String?
+  title               String?
+  salesforceId        String
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+  account             Account?             @relation(fields: [accountId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  accountId           String?
+  client              Client               @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  clientId            String
+  contactCustomFields ContactCustomField[]
+  // address             Address?             @relation("ContactAddress")
+
+  @@unique([salesforceId])
+  @@index([accountId])
+}
+
+model CustomField {
+  id                  String               @id @default(cuid())
+  name                String
+  label               String
+  datatype            String
+  type                CustomFieldType
+  client              Client               @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  clientId            String
+  accountCustomFields AccountCustomField[]
+  contactCustomFields ContactCustomField[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([clientId, type, name])
 }
 
 model Address {
-  id         String      @id @default(cuid())
-  street     String?
-  city       String?
-  state      String?
-  postalCode String?
-  country    String?
-  latitude   Float?
-  longitude  Float?
-  type       AddressType
-  createdAt  DateTime    @default(now())
-  updatedAt  DateTime    @updatedAt
-  customerId String
-  customer   Customer    @relation(fields: [customerId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  id              String      @id @default(cuid())
+  street          String?
+  street2         String?
+  city            String?
+  state           String?
+  postalCode      String?
+  country         String?
+  latitude        Float?
+  longitude       Float?
+  addressableType String?
+  addressableId   String?     @unique
+  // event           Event?      @relation("EventAddress", fields: [addressableId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "event_addressableId")
+  // contact         Contact?    @relation("ContactAddress", fields: [addressableId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "contact_addressableId")
+  account         Account?    @relation(fields: [accountId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  accountId       String?
+  type            AddressType
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
 
-  @@unique([customerId, type])
-  @@index([customerId, type])
-}
-
-model EventAddress {
-  id         String  @id @default(cuid())
-  street     String?
-  street2    String?
-  city       String?
-  state      String?
-  postalCode String?
-  country    String?
-  latitude   Float?
-  longitude  Float?
-  eventId    String  @unique
-  event      Event   @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  @@index([accountId])
+  @@index([addressableId, addressableType])
 }
 
 model Event {
-  id                String        @id @default(cuid())
+  id                String     @id @default(cuid())
   title             String
   startDate         DateTime
   endDate           DateTime
   timezone          String
   capacity          Int?
   description       String?
-  draft             Boolean       @default(false)
-  publicGuestList   Boolean       @default(false)
-  guestListApproval Boolean       @default(true)
+  draft             Boolean    @default(false)
+  publicGuestList   Boolean    @default(false)
+  guestListApproval Boolean    @default(true)
   additionalLink    String?
-  client            Client        @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  client            Client     @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   clientId          String
-  createdAt         DateTime      @default(now())
-  updatedAt         DateTime      @updatedAt
-  eventAddress      EventAddress?
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+  // address           Address?   @relation("EventAddress")
   questions         Question[]
 
   @@index([clientId])
@@ -223,4 +273,11 @@ model Question {
 enum AddressType {
   BILLING
   SHIPPING
+  EVENT
+  MAILING
+}
+
+enum CustomFieldType {
+  CONTACT
+  ACCOUNT
 }

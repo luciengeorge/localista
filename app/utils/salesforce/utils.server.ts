@@ -1,14 +1,28 @@
-import {AddressType, type Url} from '@prisma/client'
+import {
+	AddressType,
+	CustomFieldType,
+	type AccountCustomField,
+	type Connection,
+	type ContactCustomField,
+	type Url,
+} from '@prisma/client'
 // import soapRequest from 'easy-soap-request'
-import {NOT_FOUND_STATUS} from '../client.server.ts'
+import {CLIENT_NOT_FOUND} from '../client.server.ts'
 import {prisma} from '../db.server.ts'
 import {type ProviderUser} from '../providers/provider.ts'
 import {SalesforceApi} from './api.server.ts'
 
+export type SalesforcePartialConnection = Pick<
+	Connection,
+	'id' | 'refreshToken' | 'accessToken' | 'instanceUrl'
+>
+
 export async function handleSalesforceCallback({
+	connection,
 	profile,
 	clientId,
 }: {
+	connection: SalesforcePartialConnection
 	profile: ProviderUser
 	clientId: string
 }) {
@@ -16,14 +30,18 @@ export async function handleSalesforceCallback({
 		where: {id: clientId},
 	})
 	if (!client) {
-		throw new Error(NOT_FOUND_STATUS)
+		throw new Error(CLIENT_NOT_FOUND)
 	}
+
+	const salesforceApi = new SalesforceApi({connection})
 
 	// await whitelistWebhookUrl(client.id, accessToken)
 	// await createApexWebhookClass(client.id, accessToken)
 	// await createApexTrigger(client.id, accessToken)
 	await createUrls(client.id, profile.urls)
-	await createCustomers(client.id, profile)
+	await createCustomFields(client.id, salesforceApi)
+	await createAccounts(client.id, salesforceApi)
+	await createContacts(client.id, salesforceApi)
 }
 
 async function createUrls(clientId: string, urls: Record<string, string>) {
@@ -38,65 +56,197 @@ async function createUrls(clientId: string, urls: Record<string, string>) {
 				clientId,
 			}
 		})
-		.filter(Boolean) as Pick<Url, 'name' | 'value' | 'clientId'>[]
+		.filter(Boolean) as Array<Pick<Url, 'name' | 'value' | 'clientId'>>
 
 	await prisma.url.createMany({
 		data,
 	})
 }
 
-async function createCustomers(clientId: string, profile: ProviderUser) {
-	const salesforces = new SalesforceApi(clientId, profile)
-	const accounts = await salesforces.accounts()
-	accounts.forEach(async account => {
-		const data = {
-			name: account.Name,
-			salesforceId: account.Id,
-			phone: account.Phone,
-			type: account.Type,
-			clientId: clientId,
-			addresses: {
-				createMany: {
-					data: [
-						{
-							street: account.BillingStreet,
-							city: account.BillingCity,
-							state: account.BillingState,
-							postalCode: account.BillingPostalCode,
-							country: account.BillingCountry,
-							type: AddressType.BILLING,
-						},
-						{
-							street: account.ShippingStreet,
-							city: account.ShippingCity,
-							state: account.ShippingState,
-							postalCode: account.ShippingPostalCode,
-							country: account.ShippingCountry,
-							type: AddressType.SHIPPING,
-						},
-					],
-				},
-			},
-		}
-		const customer = await prisma.customer.upsert({
-			create: data,
-			update: data,
-			where: {salesforceId: account.Id},
-		})
-		const customFields = extractCustomFields(account)
-		customFields.forEach(async ({key, value}) => {
+async function createCustomFields(
+	clientId: string,
+	salesforceApi: SalesforceApi,
+) {
+	const accountDescription = await salesforceApi.describeObject('Account')
+	const contactDescription = await salesforceApi.describeObject('Contact')
+	const accountCustomFields = [...accountDescription.fields]
+		.filter(field => field.custom)
+		.map(field => ({
+			name: field.name,
+			clientId,
+			type: CustomFieldType.ACCOUNT,
+			label: field.label,
+			datatype: field.type,
+		}))
+	const contactCustomFields = [...contactDescription.fields]
+		.filter(field => field.custom)
+		.map(field => ({
+			name: field.name,
+			clientId,
+			type: CustomFieldType.CONTACT,
+			label: field.label,
+			datatype: field.type,
+		}))
+
+	const customField = [...accountCustomFields, ...contactCustomFields]
+
+	await prisma.customField.createMany({
+		data: customField,
+	})
+}
+
+async function createAccounts(clientId: string, salesforceApi: SalesforceApi) {
+	const accounts = await salesforceApi.getAccounts()
+	const clientCustomFields = await prisma.customField.findMany({
+		where: {clientId, type: CustomFieldType.ACCOUNT},
+	})
+	await Promise.all(
+		accounts.map(async salesforceAccount => {
+			const customFields = extractCustomFields(salesforceAccount)
 			const data = {
-				key,
-				value: value?.toString(),
-				customerId: customer.id,
+				name: salesforceAccount.Name,
+				salesforceId: salesforceAccount.Id,
+				phone: salesforceAccount.Phone,
+				type: salesforceAccount.Type,
+				clientId: clientId,
+				addresses: {
+					createMany: {
+						data: [
+							{
+								street: salesforceAccount.BillingStreet,
+								city: salesforceAccount.BillingCity,
+								state: salesforceAccount.BillingState,
+								postalCode: salesforceAccount.BillingPostalCode,
+								country: salesforceAccount.BillingCountry,
+								type: AddressType.BILLING,
+							},
+							{
+								street: salesforceAccount.ShippingStreet,
+								city: salesforceAccount.ShippingCity,
+								state: salesforceAccount.ShippingState,
+								postalCode: salesforceAccount.ShippingPostalCode,
+								country: salesforceAccount.ShippingCountry,
+								type: AddressType.SHIPPING,
+							},
+						],
+						skipDuplicates: true,
+					},
+				},
+				accountCustomFields: {
+					createMany: {
+						data: customFields
+							.map(customField => {
+								const clientCustomField = clientCustomFields.find(
+									cf => cf.name === customField.key,
+								)
+								if (!clientCustomField) {
+									return null
+								}
+
+								return {
+									value: customField.value?.toString(),
+									customFieldId: clientCustomField.id,
+								}
+							})
+							.filter(Boolean) as Array<
+							Pick<AccountCustomField, 'value' | 'customFieldId'>
+						>,
+						skipDuplicates: true,
+					},
+				},
 			}
-			await prisma.customField.upsert({
+			return prisma.account.upsert({
 				create: data,
 				update: data,
-				where: {customerId_key: {key, customerId: customer.id}},
+				where: {salesforceId: salesforceAccount.Id},
 			})
-		})
+		}),
+	)
+}
+
+async function createContacts(clientId: string, salesforceApi: SalesforceApi) {
+	const contacts = await salesforceApi.getContacts()
+	const clientCustomFields = await prisma.customField.findMany({
+		where: {clientId, type: CustomFieldType.CONTACT},
 	})
+	const accounts = await prisma.account.findMany({
+		where: {clientId},
+		select: {salesforceId: true, id: true},
+	})
+	await Promise.all(
+		contacts.map(async salesforceContact => {
+			const customFields = extractCustomFields(salesforceContact)
+			const account = accounts.find(
+				a => a.salesforceId === salesforceContact.AccountId,
+			)
+			const data = {
+				name: salesforceContact.Name,
+				firstName: salesforceContact.FirstName,
+				lastName: salesforceContact.LastName,
+				salutation: salesforceContact.Salutation,
+				email: salesforceContact.Email,
+				phone: salesforceContact.Phone,
+				photoUrl: salesforceContact.PhotoUrl,
+				title: salesforceContact.Title,
+				description: salesforceContact.Description,
+				salesforceId: salesforceContact.Id,
+				mobilePhone: salesforceContact.MobilePhone,
+				birthdate: salesforceContact.Birthdate,
+				...(account && {account: {connect: {id: account.id}}}),
+				client: {connect: {id: clientId}},
+				contactCustomFields: {
+					createMany: {
+						data: customFields
+							.map(customField => {
+								const clientCustomField = clientCustomFields.find(
+									cf => cf.name === customField.key,
+								)
+								if (!clientCustomField) {
+									return null
+								}
+								return {
+									value: customField.value?.toString(),
+									customFieldId: clientCustomField.id,
+								}
+							})
+							.filter(Boolean) as Array<
+							Pick<ContactCustomField, 'value' | 'customFieldId'>
+						>,
+					},
+				},
+			}
+			const contact = await prisma.contact.upsert({
+				create: data,
+				update: data,
+				where: {salesforceId: salesforceContact.Id},
+			})
+			return prisma.address.upsert({
+				where: {
+					addressableId: contact.id,
+					addressableType: 'Contact',
+				},
+				create: {
+					street: salesforceContact.MailingStreet,
+					city: salesforceContact.MailingCity,
+					state: salesforceContact.MailingState,
+					postalCode: salesforceContact.MailingPostalCode,
+					country: salesforceContact.MailingCountry,
+					latitude: salesforceContact.MailingLatitude,
+					longitude: salesforceContact.MailingLongitude,
+					addressableId: contact.id,
+					addressableType: 'Contact',
+					type: AddressType.MAILING,
+				},
+				update: {
+					street: salesforceContact.MailingStreet,
+					city: salesforceContact.MailingCity,
+					state: salesforceContact.MailingState,
+					postalCode: salesforceContact.MailingPostalCode,
+					country: salesforceContact.MailingCountry,
+				},
+			})
+		}),
+	)
 }
 
 function extractCustomFields(

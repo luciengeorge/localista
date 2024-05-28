@@ -8,7 +8,7 @@ import moment from 'moment-timezone'
 import {requireUser} from '~/utils/auth.server.ts'
 import {requireClient} from '~/utils/client.server.ts'
 import {prisma} from '~/utils/db.server.ts'
-import {EventForm, action} from './__event-form.tsx'
+import {EventForm, action} from './__event_form.tsx'
 
 export {action}
 
@@ -26,16 +26,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			clientId: true,
 		},
 		include: {
-			eventAddress: {
-				select: {
-					street: true,
-					street2: true,
-					city: true,
-					state: true,
-					postalCode: true,
-					country: true,
-				},
-			},
 			questions: {
 				select: {
 					id: true,
@@ -46,6 +36,18 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		},
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
+
+	const address = await prisma.address.findUnique({
+		where: {addressableId: event.id, addressableType: Event.name},
+		select: {
+			street: true,
+			street2: true,
+			city: true,
+			state: true,
+			postalCode: true,
+			country: true,
+		},
+	})
 
 	const localTimezone = getLocalTimeZone()
 	const now = new Date()
@@ -72,7 +74,10 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	}))
 
 	return json({
-		event,
+		event: {
+			...event,
+			address,
+		},
 		localTimezone,
 		currentDate,
 		dateInOneHour,

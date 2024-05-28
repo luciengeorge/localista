@@ -59,6 +59,7 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 						aria-describedby={errorId}
 						ref={ref}
 						{...inputProps}
+						key={id}
 					/>
 				</div>
 				<div className="min-h-[32px] px-4 pb-3 pt-1">

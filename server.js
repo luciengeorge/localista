@@ -5,7 +5,7 @@ import crypto from 'crypto'
 import express from 'express'
 import rateLimit from 'express-rate-limit'
 import helmet from 'helmet'
-import {sourceMapSupport} from 'source-map-support'
+import sourceMapSupport from 'source-map-support'
 
 sourceMapSupport.install()
 installGlobals()
@@ -124,6 +124,7 @@ app.use(
 						? 'https://localista.fly.dev/'
 						: 'http://localhost:3000',
 					'https://flagcdn.com',
+					'*',
 				],
 				'font-src': ["'self'", "'unsafe-inline'", 'https://fonts.gstatic.com'],
 				'frame-src': ["'self'"],
