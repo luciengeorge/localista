@@ -2,7 +2,6 @@ import {remember} from '@epic-web/remember'
 import {PrismaClient} from '@prisma/client'
 import {withAccelerate} from '@prisma/extension-accelerate'
 // import chalk from 'chalk'
-import {contactExtensions} from './extensions/contact.server.ts'
 
 const prisma = remember('prisma', () => {
 	// const logThreshold = 20
@@ -15,7 +14,6 @@ const prisma = remember('prisma', () => {
 		],
 	})
 
-	client.$extends(contactExtensions)
 	client.$extends(withAccelerate())
 
 	// client.$on('query', async e => {

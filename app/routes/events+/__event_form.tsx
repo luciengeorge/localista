@@ -177,18 +177,12 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 		where: {id: eventData?.id ?? '__new_event__'},
 		create: {
 			...eventData,
-			address: {
-				create: address,
-			},
 			questions: {
 				create: newQuestions,
 			},
 		},
 		update: {
 			...eventData,
-			address: {
-				update: address,
-			},
 			questions: {
 				deleteMany: {id: {notIn: updateQuestions.map(i => i.id)}},
 				updateMany: updateQuestions.map(i => ({where: {id: i.id}, data: i})),
@@ -201,7 +195,18 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 			startDate: true,
 			timezone: true,
 			draft: true,
-			address: {select: {id: true}},
+		},
+	})
+
+	await prisma.address.upsert({
+		where: {addressableType: 'Event', addressableId: event.id},
+		create: {
+			...address,
+			addressableType: Event.name,
+			addressableId: event.id,
+		},
+		update: {
+			...address,
 		},
 	})
 
@@ -358,7 +363,6 @@ export function EventForm({
 							errors={fields.timezone.errors}
 							records={timezones}
 						/>
-
 						<Field
 							inputProps={{
 								...getInputProps(address.street, {type: 'text'}),

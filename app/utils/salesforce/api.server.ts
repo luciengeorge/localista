@@ -1,4 +1,3 @@
-import {type Connection} from '@prisma/client'
 import jsforce, {
 	type Connection as JsforceConnection,
 	type TokenResponse,
@@ -6,31 +5,34 @@ import jsforce, {
 import {type z} from 'zod'
 import {prisma} from '../db.server.ts'
 import {CALLBACK_URL} from '../providers/salesforce.server.ts'
-import {type AccountSchema} from './schema.server.ts'
+import {type AccountSchema, type ContactSchema} from './schema.server.ts'
+import {type SalesforcePartialConnection} from './utils.server.ts'
 
 const API_VERSION = '60.0'
 
 export class SalesforceApi {
-	private clientId: string
-	private connection: Connection
+	private connection: SalesforcePartialConnection
 	private jsforceConnection: JsforceConnection
 
-	constructor({
-		clientId,
-		connection,
-	}: {
-		clientId: string
-		connection: Connection
-	}) {
-		this.clientId = clientId
+	constructor({connection}: {connection: SalesforcePartialConnection}) {
 		this.connection = connection
 		this.jsforceConnection = this.setupJsforceConnection()
 	}
 
 	async getAccounts() {
-		const response = await this.jsforceConnection.query<
-			z.infer<typeof AccountSchema>
-		>('SELECT FIELDS(ALL) FROM Account LIMIT 200')
+		const records = []
+		let page = 0
+		const limit = 10
+		let response
+
+		do {
+			response = await this.jsforceConnection.query<
+				z.infer<typeof AccountSchema>
+			>(`SELECT FIELDS(ALL) FROM Account LIMIT ${limit} OFFSET ${page * limit}`)
+			records.push(...response.records)
+			page++
+		} while (response.records.length > 0)
+
 		return response.records
 	}
 
@@ -40,10 +42,20 @@ export class SalesforceApi {
 	}
 
 	async getContacts() {
-		const response = await this.jsforceConnection.query(
-			'SELECT FIELDS(ALL) FROM Contact LIMIT 200',
-		)
-		console.log(response)
+		const records = []
+		let page = 0
+		const limit = 10
+		let response
+
+		do {
+			response = await this.jsforceConnection.query<
+				z.infer<typeof ContactSchema>
+			>(`SELECT FIELDS(ALL) FROM Contact LIMIT ${limit} OFFSET ${page * limit}`)
+			records.push(...response.records)
+			page++
+		} while (response.records.length > 0)
+
+		return records
 	}
 
 	async refreshAccessToken() {

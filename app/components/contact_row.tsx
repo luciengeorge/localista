@@ -1,5 +1,9 @@
 import {MinusIcon} from '@heroicons/react/24/outline'
-import {type Account} from '@prisma/client'
+import {
+	type Contact,
+	type ContactCustomField,
+	type CustomField,
+} from '@prisma/client'
 import {type SerializeFrom} from '@remix-run/node'
 import {Link} from '@remix-run/react'
 import clsx from 'clsx'
@@ -8,14 +12,20 @@ export function ContactRow({
 	contact,
 	index,
 	total,
+	instanceUrl,
+	customFields,
 }: {
 	contact: SerializeFrom<
-		Omit<Account, 'createdAt' | 'updatedAt' | 'clientId'> /*& {
-			customFields: Array<CustomField>
-		}*/
+		Omit<Contact, 'createdAt' | 'updatedAt' | 'clientId' | 'accountId'> & {
+			contactCustomFields: Array<
+				Pick<ContactCustomField, 'id' | 'customFieldId' | 'value'>
+			>
+		}
 	>
 	index: number
 	total: number
+	instanceUrl?: string
+	customFields: Array<Pick<CustomField, 'id' | 'name' | 'label'>>
 }) {
 	return (
 		<tr key={contact.id}>
@@ -26,29 +36,93 @@ export function ContactRow({
 				)}
 				data-label="Name"
 			>
-				{contact.name}
+				{contact.photoUrl && instanceUrl ? (
+					<img
+						src={`${instanceUrl}${contact.photoUrl}`}
+						alt={contact.name}
+						className="size-5 rounded-full"
+					/>
+				) : (
+					<div className="size-5 rounded-full bg-secondary-300" />
+				)}
 			</td>
 			<td
 				className={clsx(
 					index !== total - 1 ? 'border-b border-gray-200' : '',
 					'whitespace-nowrap px-3 py-4 text-sm text-gray-500',
 				)}
-				data-label="Type"
+				data-label="Salutation"
 			>
-				{contact.type ?? <MinusIcon className="size-4 text-gray-500" />}
+				{contact.salutation ?? <MinusIcon className="size-4 text-gray-500" />}
 			</td>
-			{/* {contact.customFields.map(customField => (
+			<td
+				className={clsx(
+					index !== total - 1 ? 'border-b border-gray-200' : '',
+					'whitespace-nowrap px-3 py-4 text-sm text-gray-500',
+				)}
+				data-label="Name"
+			>
+				{contact.name ?? <MinusIcon className="size-4 text-gray-500" />}
+			</td>
+			<td
+				className={clsx(
+					index !== total - 1 ? 'border-b border-gray-200' : '',
+					'whitespace-nowrap px-3 py-4 text-sm text-gray-500',
+				)}
+				data-label="Email"
+			>
+				{contact.email ?? <MinusIcon className="size-4 text-gray-500" />}
+			</td>
+			<td
+				className={clsx(
+					index !== total - 1 ? 'border-b border-gray-200' : '',
+					'whitespace-nowrap px-3 py-4 text-sm text-gray-500',
+				)}
+				data-label="Phone"
+			>
+				{contact.phone ?? <MinusIcon className="size-4 text-gray-500" />}
+			</td>
+			<td
+				className={clsx(
+					index !== total - 1 ? 'border-b border-gray-200' : '',
+					'whitespace-nowrap px-3 py-4 text-sm text-gray-500',
+				)}
+				data-label="Mobile Phone"
+			>
+				{contact.mobilePhone ?? <MinusIcon className="size-4 text-gray-500" />}
+			</td>
+			<td
+				className={clsx(
+					index !== total - 1 ? 'border-b border-gray-200' : '',
+					'whitespace-nowrap px-3 py-4 text-sm text-gray-500',
+				)}
+				data-label="Birthdate"
+			>
+				{contact.birthdate ?? <MinusIcon className="size-4 text-gray-500" />}
+			</td>
+			<td
+				className={clsx(
+					index !== total - 1 ? 'border-b border-gray-200' : '',
+					'whitespace-nowrap px-3 py-4 text-sm text-gray-500',
+				)}
+				data-label="Title"
+			>
+				{contact.title ?? <MinusIcon className="size-4 text-gray-500" />}
+			</td>
+			{customFields.map(customField => (
 				<td
 					key={customField.id}
 					className={clsx(
 						index !== total - 1 ? 'border-b border-gray-200' : '',
 						'whitespace-nowrap px-3 py-4 text-sm text-gray-500',
 					)}
-					data-label={customField.name.slice(0, -3)}
+					data-label={customField.label}
 				>
-					{customField.type ?? <MinusIcon className="size-4 text-gray-500" />}
+					{contact.contactCustomFields.find(
+						field => field.customFieldId === customField.id,
+					)?.value ?? <MinusIcon className="size-4 text-gray-500" />}
 				</td>
-			))} */}
+			))}
 			<td
 				className={clsx(
 					index !== total - 1 ? 'border-b border-gray-200' : '',

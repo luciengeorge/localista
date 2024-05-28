@@ -124,6 +124,7 @@ app.use(
 						? 'https://localista.fly.dev/'
 						: 'http://localhost:3000',
 					'https://flagcdn.com',
+					'*',
 				],
 				'font-src': ["'self'", "'unsafe-inline'", 'https://fonts.gstatic.com'],
 				'frame-src': ["'self'"],

@@ -1,8 +1,10 @@
-import {type Connection} from '@prisma/client'
 import {task} from '@trigger.dev/sdk/v3'
 import {prisma} from '~/utils/db.server.ts'
 import {type ProviderUser} from '~/utils/providers/provider.ts'
-import {handleSalesforceCallback} from '~/utils/salesforce/utils.server.ts'
+import {
+	handleSalesforceCallback,
+	type SalesforcePartialConnection,
+} from '~/utils/salesforce/utils.server.ts'
 
 export const postSalesforceConnectionTask = task({
 	id: 'post-salesforce-connection',
@@ -13,7 +15,7 @@ export const postSalesforceConnectionTask = task({
 	}: {
 		profile: ProviderUser
 		clientId: string
-		connection: Connection
+		connection: SalesforcePartialConnection
 	}) =>
 		await handleSalesforceCallback({
 			profile,

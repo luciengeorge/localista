@@ -1,4 +1,4 @@
-import {invariantResponse} from '@epic-web/invariant'
+import {CustomFieldType} from '@prisma/client'
 import {json, type LoaderFunctionArgs} from '@remix-run/node'
 import {Link, useLoaderData} from '@remix-run/react'
 import {ContactRow} from '~/components/contact_row'
@@ -6,7 +6,6 @@ import {ContactAddIcon} from '~/components/icons/contact_add_icon'
 import {requireUser} from '~/utils/auth.server.ts'
 import {requireClient} from '~/utils/client.server.ts'
 import {prisma} from '~/utils/db.server.ts'
-import {SalesforceApi} from '~/utils/salesforce/api.server'
 
 export async function loader({request}: LoaderFunctionArgs) {
 	await requireUser(request)
@@ -18,30 +17,38 @@ export async function loader({request}: LoaderFunctionArgs) {
 				providerName: 'salesforce',
 			},
 		},
+		select: {
+			id: true,
+			accessToken: true,
+			refreshToken: true,
+			instanceUrl: true,
+		},
 	})
 
-	invariantResponse(connection, 'Salesforce connection not found', {
-		status: 404,
+	const customFields = await prisma.customField.findMany({
+		where: {clientId: client.id, type: CustomFieldType.CONTACT},
+		select: {id: true, name: true, label: true},
 	})
 
 	const contacts = await prisma.contact.findMany({
-		where: {account: {clientId: client.id}},
-		omit: {createdAt: true, updatedAt: true, accountId: true},
-	})
-	const salesforce = new SalesforceApi({
-		clientId: client.id,
-		connection: connection,
+		where: {clientId: client.id},
+		omit: {createdAt: true, updatedAt: true, accountId: true, clientId: true},
+		include: {
+			contactCustomFields: {
+				select: {
+					id: true,
+					customFieldId: true,
+					value: true,
+				},
+			},
+		},
 	})
 
-	const salesforceContacts = await salesforce.getContacts()
-	console.log(salesforceContacts)
-
-	return json({contacts})
+	return json({contacts, connection, customFields})
 }
 
 export default function Contacts() {
-	const {contacts} = useLoaderData<typeof loader>()
-	// const contact = contacts[0]
+	const {contacts, connection, customFields} = useLoaderData<typeof loader>()
 
 	return (
 		<div className="flex flex-col h-full">
@@ -69,12 +76,14 @@ export default function Contacts() {
 							<ContactAddIcon className="mx-auto w-24 h-24" />
 							<span className="text-center">Add your first contact now</span>
 						</Link>
-						<span>
-							or connect to your CRM{' '}
-							<Link to="/settings" className="underline">
-								here
-							</Link>
-						</span>
+						{connection ? null : (
+							<span>
+								or connect to your CRM{' '}
+								<Link to="/settings" className="underline">
+									here
+								</Link>
+							</span>
+						)}
 					</div>
 				</div>
 			) : (
@@ -88,23 +97,59 @@ export default function Contacts() {
 											scope="col"
 											className="border-b border-secondary-100 bg-secondary-100 pl lg:pl-8 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950 sm:pl-0"
 										>
+											<span className="sr-only">Photo</span>
+										</th>
+										<th
+											scope="col"
+											className="border-b border-secondary-100 bg-secondary-100 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
+										>
+											Salutation
+										</th>
+										<th
+											scope="col"
+											className="border-b border-secondary-100 bg-secondary-100 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
+										>
 											Name
 										</th>
 										<th
 											scope="col"
 											className="border-b border-secondary-100 bg-secondary-100 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
 										>
-											Type
+											Email
 										</th>
-										{/* {contact?.customFields.map(customField => (
+										<th
+											scope="col"
+											className="border-b border-secondary-100 bg-secondary-100 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
+										>
+											Phone
+										</th>
+										<th
+											scope="col"
+											className="border-b border-secondary-100 bg-secondary-100 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
+										>
+											Mobile Phone
+										</th>
+										<th
+											scope="col"
+											className="border-b border-secondary-100 bg-secondary-100 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
+										>
+											Birthdate
+										</th>
+										<th
+											scope="col"
+											className="border-b border-secondary-100 bg-secondary-100 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
+										>
+											Title
+										</th>
+										{customFields.map(customField => (
 											<th
 												key={customField.id}
 												scope="col"
 												className="border-b border-secondary-100 bg-secondary-100 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
 											>
-												{customField.key.slice(0, -3)}
+												{customField.label}
 											</th>
-										))} */}
+										))}
 										<th
 											scope="col"
 											className="border-b border-secondary-100 bg-secondary-100 pl sm:pr-6 lg:pr-8 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
@@ -120,6 +165,8 @@ export default function Contacts() {
 											contact={contact}
 											total={contacts.length}
 											index={index}
+											instanceUrl={connection?.instanceUrl}
+											customFields={customFields}
 										/>
 									))}
 								</tbody>

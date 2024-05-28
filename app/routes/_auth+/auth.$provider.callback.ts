@@ -79,6 +79,12 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			instanceUrl: profile.instanceUrl,
 			tokenType: profile.tokenType,
 		},
+		select: {
+			id: true,
+			accessToken: true,
+			refreshToken: true,
+			instanceUrl: true,
+		},
 	})
 
 	switch (providerName) {
@@ -88,20 +94,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 				clientId: client.id,
 				connection,
 			})
-			// await handleSalesforceCallback({
-			// 	request,
-			// 	profile,
-			// 	accessToken: connection.accessToken,
-			// }).catch(async (error: Error) => {
-			// 	await prisma.connection.delete({where: {id: connection.id}})
-			// 	await prisma.contact.deleteMany({where: {clientId: client.id}})
-			// 	await prisma.url.deleteMany({where: {clientId: client.id}})
-			// 	throw await redirectWithToast('/settings', {
-			// 		title: 'Something went wrong',
-			// 		description: error.message,
-			// 		status: 'error',
-			// 	})
-			// })
 			break
 		default:
 			break
