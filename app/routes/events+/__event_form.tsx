@@ -8,7 +8,12 @@ import {
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import '@placekit/autocomplete-js/dist/placekit-autocomplete.css'
 import {usePlaceKit} from '@placekit/autocomplete-react'
-import {type Event, type EventAddress, type Question} from '@prisma/client'
+import {
+	AddressType,
+	type Address,
+	type Event,
+	type Question,
+} from '@prisma/client'
 import {
 	json,
 	type ActionFunctionArgs,
@@ -42,7 +47,7 @@ import {checkHoneypot} from '~/utils/honeypot.server.ts'
 import {useIsPending} from '~/utils/misc.ts'
 import {redirectWithToast} from '~/utils/toast.server.ts'
 
-const EventAddressSchema = z.object({
+const AddressSchema = z.object({
 	street: z.string({message: 'Please enter a street address'}),
 	street2: z.string().optional(),
 	city: z.string({message: 'Please enter a city'}),
@@ -74,7 +79,7 @@ export const EventFormSchema = z.object({
 			message: 'End date must be in the future',
 		}),
 	timezone: z.string({message: 'Please select a timezone'}),
-	eventAddress: EventAddressSchema,
+	address: AddressSchema,
 	capacity: z
 		.number()
 		.gt(0, {message: 'Capacity must be greater than 0'})
@@ -132,6 +137,10 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 				endDate: endDateUtc,
 				clientId: client.id,
 				draft: data.submit === EventFormSchema.shape.submit.Values.draft,
+				address: {
+					...data.address,
+					type: AddressType.EVENT,
+				},
 				newQuestions: questions
 					.filter(question => Boolean(question.question) && !question.id)
 					.map(({id, required, ...question}) => ({
@@ -161,15 +170,15 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 		)
 	}
 
-	const {submit, eventAddress, newQuestions, updateQuestions, ...eventData} =
+	const {submit, address, newQuestions, updateQuestions, ...eventData} =
 		submission.value
 
 	const event = await prisma.event.upsert({
 		where: {id: eventData?.id ?? '__new_event__'},
 		create: {
 			...eventData,
-			eventAddress: {
-				create: eventAddress,
+			address: {
+				create: address,
 			},
 			questions: {
 				create: newQuestions,
@@ -177,8 +186,8 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 		},
 		update: {
 			...eventData,
-			eventAddress: {
-				update: eventAddress,
+			address: {
+				update: address,
 			},
 			questions: {
 				deleteMany: {id: {notIn: updateQuestions.map(i => i.id)}},
@@ -192,7 +201,7 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 			startDate: true,
 			timezone: true,
 			draft: true,
-			eventAddress: {select: {id: true}},
+			address: {select: {id: true}},
 		},
 	})
 
@@ -218,8 +227,8 @@ export function EventForm({
 }: {
 	event?: SerializeFrom<
 		Omit<Event, 'createdAt' | 'updatedAt' | 'clientId'> & {
-			eventAddress: Pick<
-				EventAddress,
+			address: Pick<
+				Address,
 				'street' | 'street2' | 'city' | 'state' | 'postalCode' | 'country'
 			> | null
 			questions: Array<Pick<Question, 'id' | 'question' | 'required'>>
@@ -255,18 +264,18 @@ export function EventForm({
 		},
 	})
 
-	const eventAddress = fields.eventAddress.getFieldset()
+	const address = fields.address.getFieldset()
 	const questions = fields.questions.getFieldList()
 
 	const isPending = useIsPending()
 	const {target, client} = usePlaceKit(placeKitApiKey)
-	const street = useInputControl(eventAddress.street)
-	const city = useInputControl(eventAddress.city)
-	const state = useInputControl(eventAddress.state)
-	const postalCode = useInputControl(eventAddress.postalCode)
-	const country = useInputControl(eventAddress.country)
-	const latitude = useInputControl(eventAddress.latitude)
-	const longitude = useInputControl(eventAddress.longitude)
+	const street = useInputControl(address.street)
+	const city = useInputControl(address.city)
+	const state = useInputControl(address.state)
+	const postalCode = useInputControl(address.postalCode)
+	const country = useInputControl(address.country)
+	const latitude = useInputControl(address.latitude)
+	const longitude = useInputControl(address.longitude)
 	client?.on('pick', (_value, item, _index) => {
 		street.change(item.name)
 		city.change(item.county || item.city)
@@ -352,107 +361,107 @@ export function EventForm({
 
 						<Field
 							inputProps={{
-								...getInputProps(eventAddress.street, {type: 'text'}),
+								...getInputProps(address.street, {type: 'text'}),
 								autoComplete: 'street-address',
 								placeholder: '123 Main st, New York, NY',
 							}}
 							ref={target}
 							labelProps={{
-								htmlFor: eventAddress.street.id,
+								htmlFor: address.street.id,
 								children: 'Address',
 							}}
-							errors={eventAddress.street.errors}
+							errors={address.street.errors}
 						/>
 
 						<div
 							className={clsx({
 								hidden:
-									!eventAddress.city.value &&
-									!eventAddress.state.value &&
-									!eventAddress.postalCode.value &&
-									!eventAddress.country.value &&
-									!eventAddress.street.errors?.length &&
-									!eventAddress.street2.errors?.length &&
-									!eventAddress.city.errors?.length &&
-									!eventAddress.state.errors?.length &&
-									!eventAddress.postalCode.errors?.length &&
-									!eventAddress.country.errors?.length,
+									!address.city.value &&
+									!address.state.value &&
+									!address.postalCode.value &&
+									!address.country.value &&
+									!address.street.errors?.length &&
+									!address.street2.errors?.length &&
+									!address.city.errors?.length &&
+									!address.state.errors?.length &&
+									!address.postalCode.errors?.length &&
+									!address.country.errors?.length,
 							})}
 						>
 							<Field
 								inputProps={{
-									...getInputProps(eventAddress.street2, {type: 'text'}),
+									...getInputProps(address.street2, {type: 'text'}),
 									placeholder: 'Apt 123',
 								}}
 								labelProps={{
-									htmlFor: eventAddress.street2.id,
+									htmlFor: address.street2.id,
 									children: 'Address 2',
 									className: 'text-secondary-700',
 								}}
-								errors={eventAddress.street2.errors}
+								errors={address.street2.errors}
 							/>
 
 							<div className="grid grid-cols-2 gap-x-3">
 								<Field
 									inputProps={{
-										...getInputProps(eventAddress.city, {type: 'text'}),
+										...getInputProps(address.city, {type: 'text'}),
 										placeholder: 'City',
 									}}
 									labelProps={{
-										htmlFor: eventAddress.city.id,
+										htmlFor: address.city.id,
 										children: 'City',
 										className: 'text-secondary-700',
 									}}
-									errors={eventAddress.city.errors}
+									errors={address.city.errors}
 								/>
 
 								<Field
 									inputProps={{
-										...getInputProps(eventAddress.state, {type: 'text'}),
+										...getInputProps(address.state, {type: 'text'}),
 										placeholder: 'State',
 									}}
 									labelProps={{
-										htmlFor: eventAddress.state.id,
+										htmlFor: address.state.id,
 										children: 'State',
 										className: 'text-secondary-700',
 									}}
-									errors={eventAddress.state.errors}
+									errors={address.state.errors}
 								/>
 							</div>
 
 							<div className="grid grid-cols-2 gap-x-3">
 								<Field
 									inputProps={{
-										...getInputProps(eventAddress.postalCode, {type: 'text'}),
+										...getInputProps(address.postalCode, {type: 'text'}),
 										placeholder: 'Postal Code',
 									}}
 									labelProps={{
-										htmlFor: eventAddress.postalCode.id,
+										htmlFor: address.postalCode.id,
 										children: 'Postal Code',
 										className: 'text-secondary-700',
 									}}
-									errors={eventAddress.postalCode.errors}
+									errors={address.postalCode.errors}
 								/>
 
 								<ComboboxField
 									inputProps={{
-										...getInputProps(eventAddress.country, {type: 'text'}),
+										...getInputProps(address.country, {type: 'text'}),
 									}}
 									labelProps={{
-										htmlFor: eventAddress.country.id,
+										htmlFor: address.country.id,
 										children: 'Country',
 									}}
-									errors={eventAddress.country.errors}
+									errors={address.country.errors}
 									records={countries}
 								/>
 							</div>
 							<input
-								{...getInputProps(eventAddress.latitude, {
+								{...getInputProps(address.latitude, {
 									type: 'hidden',
 								})}
 							/>
 							<input
-								{...getInputProps(eventAddress.longitude, {
+								{...getInputProps(address.longitude, {
 									type: 'hidden',
 								})}
 							/>
@@ -575,12 +584,12 @@ export function EventForm({
 						Boolean(fields.startDate.errors?.length) ||
 						Boolean(fields.endDate.errors?.length) ||
 						Boolean(fields.description.errors?.length) ||
-						Boolean(eventAddress.street.errors?.length) ||
-						Boolean(eventAddress.street2.errors?.length) ||
-						Boolean(eventAddress.city.errors?.length) ||
-						Boolean(eventAddress.state.errors?.length) ||
-						Boolean(eventAddress.postalCode.errors?.length) ||
-						Boolean(eventAddress.country.errors?.length) ||
+						Boolean(address.street.errors?.length) ||
+						Boolean(address.street2.errors?.length) ||
+						Boolean(address.city.errors?.length) ||
+						Boolean(address.state.errors?.length) ||
+						Boolean(address.postalCode.errors?.length) ||
+						Boolean(address.country.errors?.length) ||
 						Boolean(fields.capacity.errors?.length) ||
 						Boolean(fields.guestListApproval.errors?.length) ||
 						Boolean(fields.publicGuestList.errors?.length) ||

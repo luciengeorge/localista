@@ -3,12 +3,12 @@ import jsforce, {
 	type Connection as JsforceConnection,
 	type TokenResponse,
 } from 'jsforce'
+import {type z} from 'zod'
 import {prisma} from '../db.server.ts'
 import {CALLBACK_URL} from '../providers/salesforce.server.ts'
-import {AccountsPayloadSchema, ErrorSchema} from './schema.server.ts'
+import {type AccountSchema} from './schema.server.ts'
 
-export const API_VERSION = '60.0'
-const MAX_RETRY_COUNT = 3
+const API_VERSION = '60.0'
 
 export class SalesforceApi {
 	private clientId: string
@@ -27,47 +27,23 @@ export class SalesforceApi {
 		this.jsforceConnection = this.setupJsforceConnection()
 	}
 
-	async accounts() {
-		let retry = 0
-		const url = await prisma.url.findUnique({
-			where: {
-				clientId_name: {clientId: this.clientId, name: 'query'},
-			},
-			select: {value: true},
-		})
-		if (!url?.value) {
-			throw new Error('Connection not found')
-		}
-
-		const sobjectsUrl = `${url.value.replace('{version}', API_VERSION)}?q=SELECT+FIELDS(ALL)+FROM+Account+LIMIT+200`
-
-		const response = await fetch(sobjectsUrl, {
-			headers: {
-				Authorization: `Bearer ${this.connection.accessToken}`,
-			},
-		})
-		if (response.status === 401 && ++retry <= MAX_RETRY_COUNT) {
-			await this.refreshAccessToken()
-			await this.accounts()
-		}
-		const data = await response.json()
-		const result = await AccountsPayloadSchema.safeParseAsync(data)
-		if (!result.success) {
-			const error = await ErrorSchema.safeParseAsync(data)
-			if (error.success) {
-				throw new Error(error.data.map(e => e.message).join(', '))
-			}
-			throw new Error(
-				"We're sorry but something went wrong while fetching your accounts. Please try again later.",
-			)
-		}
-
-		return result.data.records
+	async getAccounts() {
+		const response = await this.jsforceConnection.query<
+			z.infer<typeof AccountSchema>
+		>('SELECT FIELDS(ALL) FROM Account LIMIT 200')
+		return response.records
 	}
 
 	async describeObject(object: string) {
 		const meta = await this.jsforceConnection.sobject(object).describe()
 		return meta
+	}
+
+	async getContacts() {
+		const response = await this.jsforceConnection.query(
+			'SELECT FIELDS(ALL) FROM Contact LIMIT 200',
+		)
+		console.log(response)
 	}
 
 	async refreshAccessToken() {
@@ -99,6 +75,7 @@ export class SalesforceApi {
 			instanceUrl: this.connection.instanceUrl,
 			accessToken: this.connection.accessToken,
 			refreshToken: this.connection.refreshToken || undefined,
+			version: API_VERSION,
 		})
 
 		conn.on('refresh', async (accessToken: string, _res: TokenResponse) => {

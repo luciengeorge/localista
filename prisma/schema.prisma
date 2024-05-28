@@ -170,7 +170,16 @@ model ContactCustomField {
 model Contact {
   id                  String               @id @default(cuid())
   name                String
+  firstName           String?
+  lastName            String
+  salutation          String?
+  mailingStreet       String?
+  birthdate           String?
+  description         String?
+  photoUrl            String?
   phone               String?
+  mobilePhone         String?
+  title               String?
   salesforceId        String
   type                String?
   createdAt           DateTime             @default(now())
@@ -178,6 +187,7 @@ model Contact {
   account             Account              @relation(fields: [accountId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   accountId           String
   contactCustomFields ContactCustomField[]
+  address             Address?             @relation("ContactAddress")
 
   @@unique([salesforceId])
   @@index([accountId])
@@ -201,58 +211,44 @@ model CustomField {
 }
 
 model Address {
-  id         String      @id @default(cuid())
-  street     String?
-  city       String?
-  state      String?
-  postalCode String?
-  country    String?
-  latitude   Float?
-  longitude  Float?
-  type       AddressType
-  createdAt  DateTime    @default(now())
-  updatedAt  DateTime    @updatedAt
-  accountId  String
-  account    Account     @relation(fields: [accountId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-
-  @@unique([accountId, type])
-  @@index([accountId, type])
-}
-
-model EventAddress {
-  id         String  @id @default(cuid())
-  street     String?
-  street2    String?
-  city       String?
-  state      String?
-  postalCode String?
-  country    String?
-  latitude   Float?
-  longitude  Float?
-  eventId    String  @unique
-  event      Event   @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  id              String      @id @default(cuid())
+  street          String?
+  street2         String?
+  city            String?
+  state           String?
+  postalCode      String?
+  country         String?
+  latitude        Float?
+  longitude       Float?
+  addressableType String?
+  addressableId   String?     @unique
+  event           Event?      @relation("EventAddress", fields: [addressableId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "event_addressableId")
+  contact         Contact?    @relation("ContactAddress", fields: [addressableId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "contact_addressableId")
+  account         Account?    @relation(fields: [accountId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  accountId       String?
+  type            AddressType
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
 
 model Event {
-  id                String        @id @default(cuid())
+  id                String     @id @default(cuid())
   title             String
   startDate         DateTime
   endDate           DateTime
   timezone          String
   capacity          Int?
   description       String?
-  draft             Boolean       @default(false)
-  publicGuestList   Boolean       @default(false)
-  guestListApproval Boolean       @default(true)
+  draft             Boolean    @default(false)
+  publicGuestList   Boolean    @default(false)
+  guestListApproval Boolean    @default(true)
   additionalLink    String?
-  client            Client        @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  client            Client     @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   clientId          String
-  createdAt         DateTime      @default(now())
-  updatedAt         DateTime      @updatedAt
-  eventAddress      EventAddress?
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+  address           Address?   @relation("EventAddress")
   questions         Question[]
 
   @@index([clientId])
@@ -273,6 +269,8 @@ model Question {
 enum AddressType {
   BILLING
   SHIPPING
+  EVENT
+  MAILING
 }
 
 enum CustomFieldType {

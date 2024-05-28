@@ -3,7 +3,6 @@ import {json, type LoaderFunctionArgs} from '@remix-run/node'
 import {requireUser} from '~/utils/auth.server'
 import {requireClient} from '~/utils/client.server'
 import {prisma} from '~/utils/db.server'
-import {SalesforceApi} from '~/utils/salesforce/api.server'
 import {ContactForm} from './__contact_form'
 
 export async function loader({request}: LoaderFunctionArgs) {
@@ -22,13 +21,6 @@ export async function loader({request}: LoaderFunctionArgs) {
 	invariantResponse(connection, 'Salesforce connection not found', {
 		status: 404,
 	})
-
-	const salesforce = new SalesforceApi({
-		clientId: client.id,
-		connection: connection,
-	})
-
-	console.log(salesforce.describeObject('Account'))
 
 	return json({})
 }

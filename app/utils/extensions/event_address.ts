@@ -1,8 +1,8 @@
-import {type EventAddress} from '@prisma/client'
+import {type Address} from '@prisma/client'
 
 export function formatAddress(
 	address: Pick<
-		EventAddress,
+		Address,
 		'street' | 'street2' | 'city' | 'state' | 'postalCode' | 'country'
 	>,
 ) {

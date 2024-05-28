@@ -1,3 +1,4 @@
+import {invariantResponse} from '@epic-web/invariant'
 import {json, type LoaderFunctionArgs} from '@remix-run/node'
 import {Link, useLoaderData} from '@remix-run/react'
 import {ContactRow} from '~/components/contact_row'
@@ -5,14 +6,35 @@ import {ContactAddIcon} from '~/components/icons/contact_add_icon'
 import {requireUser} from '~/utils/auth.server.ts'
 import {requireClient} from '~/utils/client.server.ts'
 import {prisma} from '~/utils/db.server.ts'
+import {SalesforceApi} from '~/utils/salesforce/api.server'
 
 export async function loader({request}: LoaderFunctionArgs) {
 	await requireUser(request)
 	const client = await requireClient(request)
+	const connection = await prisma.connection.findUnique({
+		where: {
+			clientId_providerName: {
+				clientId: client.id,
+				providerName: 'salesforce',
+			},
+		},
+	})
+
+	invariantResponse(connection, 'Salesforce connection not found', {
+		status: 404,
+	})
+
 	const contacts = await prisma.contact.findMany({
 		where: {account: {clientId: client.id}},
 		omit: {createdAt: true, updatedAt: true, accountId: true},
 	})
+	const salesforce = new SalesforceApi({
+		clientId: client.id,
+		connection: connection,
+	})
+
+	const salesforceContacts = await salesforce.getContacts()
+	console.log(salesforceContacts)
 
 	return json({contacts})
 }

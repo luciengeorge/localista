@@ -16,7 +16,7 @@ const AttributesSchema = z.object({
 	url: z.string().optional().nullable(),
 })
 
-const AccountSchema = z
+export const AccountSchema = z
 	.object({
 		AccountSource: z.unknown().optional().nullable(),
 		ActivityMetricId: z.string().optional().nullable(),

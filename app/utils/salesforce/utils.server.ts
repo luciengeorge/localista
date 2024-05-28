@@ -47,7 +47,7 @@ async function createUrls(clientId: string, urls: Record<string, string>) {
 				clientId,
 			}
 		})
-		.filter(Boolean) as Pick<Url, 'name' | 'value' | 'clientId'>[]
+		.filter(Boolean) as Array<Pick<Url, 'name' | 'value' | 'clientId'>>
 
 	await prisma.url.createMany({
 		data,
@@ -92,70 +92,74 @@ async function createAccounts(clientId: string, connection: Connection) {
 		clientId,
 		connection: connection,
 	})
-	const accounts = await salesforces.accounts()
+	const accounts = await salesforces.getAccounts()
 	const clientCustomFields = await prisma.customField.findMany({
 		where: {clientId},
 	})
-	accounts.forEach(async salesforceAccount => {
-		const customFields = extractCustomFields(salesforceAccount)
-		const data = {
-			name: salesforceAccount.Name,
-			salesforceId: salesforceAccount.Id,
-			phone: salesforceAccount.Phone,
-			type: salesforceAccount.Type,
-			clientId: clientId,
-			addresses: {
-				createMany: {
-					data: [
-						{
-							street: salesforceAccount.BillingStreet,
-							city: salesforceAccount.BillingCity,
-							state: salesforceAccount.BillingState,
-							postalCode: salesforceAccount.BillingPostalCode,
-							country: salesforceAccount.BillingCountry,
-							type: AddressType.BILLING,
-						},
-						{
-							street: salesforceAccount.ShippingStreet,
-							city: salesforceAccount.ShippingCity,
-							state: salesforceAccount.ShippingState,
-							postalCode: salesforceAccount.ShippingPostalCode,
-							country: salesforceAccount.ShippingCountry,
-							type: AddressType.SHIPPING,
-						},
-					],
-					skipDuplicates: true,
+	await Promise.all(
+		accounts.map(async salesforceAccount => {
+			const customFields = extractCustomFields(salesforceAccount)
+			const data = {
+				name: salesforceAccount.Name,
+				salesforceId: salesforceAccount.Id,
+				phone: salesforceAccount.Phone,
+				type: salesforceAccount.Type,
+				clientId: clientId,
+				addresses: {
+					deleteMany: {},
+					createMany: {
+						data: [
+							{
+								street: salesforceAccount.BillingStreet,
+								city: salesforceAccount.BillingCity,
+								state: salesforceAccount.BillingState,
+								postalCode: salesforceAccount.BillingPostalCode,
+								country: salesforceAccount.BillingCountry,
+								type: AddressType.BILLING,
+							},
+							{
+								street: salesforceAccount.ShippingStreet,
+								city: salesforceAccount.ShippingCity,
+								state: salesforceAccount.ShippingState,
+								postalCode: salesforceAccount.ShippingPostalCode,
+								country: salesforceAccount.ShippingCountry,
+								type: AddressType.SHIPPING,
+							},
+						],
+						skipDuplicates: true,
+					},
 				},
-			},
-			accountCustomFields: {
-				createMany: {
-					data: customFields
-						.map(customField => {
-							const clientCustomField = clientCustomFields.find(
-								cf => cf.name === customField.key,
-							)
-							if (!clientCustomField) {
-								return null
-							}
+				accountCustomFields: {
+					deleteMany: {},
+					createMany: {
+						data: customFields
+							.map(customField => {
+								const clientCustomField = clientCustomFields.find(
+									cf => cf.name === customField.key,
+								)
+								if (!clientCustomField) {
+									return null
+								}
 
-							return {
-								value: customField.value?.toStirng(),
-								customFieldId: clientCustomField.id,
-							}
-						})
-						.filter(Boolean) as Array<
-						Pick<ContactCustomField, 'value' | 'customFieldId'>
-					>,
-					skipDuplicates: true,
+								return {
+									value: customField.value?.toStirng(),
+									customFieldId: clientCustomField.id,
+								}
+							})
+							.filter(Boolean) as Array<
+							Pick<ContactCustomField, 'value' | 'customFieldId'>
+						>,
+						skipDuplicates: true,
+					},
 				},
-			},
-		}
-		await prisma.account.upsert({
-			create: data,
-			update: data,
-			where: {salesforceId: salesforceAccount.Id},
-		})
-	})
+			}
+			return prisma.account.upsert({
+				create: data,
+				update: data,
+				where: {salesforceId: salesforceAccount.Id},
+			})
+		}),
+	)
 }
 
 function extractCustomFields(

@@ -26,7 +26,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			clientId: true,
 		},
 		include: {
-			eventAddress: {
+			address: {
 				select: {
 					street: true,
 					street2: true,

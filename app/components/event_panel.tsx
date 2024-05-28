@@ -39,9 +39,7 @@ export function EventPanel({
 		fetcher.state === 'loading' ||
 		!event ||
 		(fetcher.data?.event.id !== eventId && eventId !== null)
-	const formattedAddress = event?.eventAddress
-		? formatAddress(event.eventAddress)
-		: null
+	const formattedAddress = event?.address ? formatAddress(event.address) : null
 
 	const startDate = event ? toZonedTime(event.startDate, event.timezone) : null
 	const endDate = event ? toZonedTime(event.endDate, event.timezone) : null
