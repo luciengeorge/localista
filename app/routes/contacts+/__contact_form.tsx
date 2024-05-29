@@ -1,5 +1,6 @@
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
+import {type Contact} from '@prisma/client'
 import {json, type ActionFunctionArgs} from '@remix-run/node'
 import {Form} from '@remix-run/react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
@@ -17,7 +18,9 @@ import {useIsPending} from '~/utils/misc'
 import {redirectWithToast} from '~/utils/toast.server'
 
 const ContactFormSchema = z.object({
-	name: z.string(),
+	firstName: z.string(),
+	lastName: z.string(),
+	birthdate: z.string(),
 })
 
 export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
@@ -46,32 +49,43 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 	})
 })
 
-export function ContactForm() {
+export function ContactForm({
+	contact,
+}: {
+	contact?: Omit<Contact, 'createdAt' | 'updatedAt'>
+}) {
 	const [form, fields] = useForm({
 		constraint: getZodConstraint(ContactFormSchema),
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: ContactFormSchema})
 		},
+		defaultValue: {
+			firstName: contact?.firstName,
+			lastName: contact?.lastName,
+			birthdate: contact?.birthdate,
+		},
 	})
 	const isPending = useIsPending()
+
 	return (
 		<Form method="POST" {...getFormProps(form)} className="sm:col-start-2">
 			<AuthenticityTokenInput />
 			<HoneypotInputs />
 			<Field
 				inputProps={{
-					...getInputProps(fields.name, {type: 'text'}),
+					...getInputProps(fields.firstName, {type: 'text'}),
 					placeholder: 'John Doe',
 				}}
-				labelProps={{htmlFor: fields.name.id, children: 'Name'}}
-				errors={fields.name.errors}
+				labelProps={{htmlFor: fields.firstName.id, children: 'First name'}}
+				errors={fields.firstName.errors}
 			/>
 			<div className="flex justify-end">
 				<SubmitButton
 					disabled={isPending}
 					className="flex items-center gap-3"
 					variant={
-						Boolean(form.errors?.length) || Boolean(fields.name.errors?.length)
+						Boolean(form.errors?.length) ||
+						Boolean(fields.firstName.errors?.length)
 							? 'destructive'
 							: 'default'
 					}
