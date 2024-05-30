@@ -97,6 +97,7 @@ export default function EditEvent() {
 		event,
 		countries,
 	} = useLoaderData<typeof loader>()
+
 	return (
 		<>
 			<h2 className="heading mb-4">Edit your event details</h2>

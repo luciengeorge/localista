@@ -12,8 +12,8 @@ export const AddressSchema = z.object({
 })
 
 const AttributesSchema = z.object({
-	type: z.string().nullable(),
-	url: z.string().nullable(),
+	type: z.string(),
+	url: z.string(),
 })
 
 export const AccountSchema = z
@@ -70,13 +70,13 @@ export const AccountSchema = z
 		SystemModstamp: z.string().nullable(),
 		Type: z.string().nullable(),
 		Website: z.string().nullable(),
-		attributes: AttributesSchema.nullable(),
+		attributes: AttributesSchema,
 	})
 	.passthrough()
 
 export const ContactSchema = z
 	.object({
-		attributes: AttributesSchema.nullable(),
+		attributes: AttributesSchema,
 		Id: z.string(),
 		IsDeleted: z.boolean(),
 		MasterRecordId: z.string().nullable(),

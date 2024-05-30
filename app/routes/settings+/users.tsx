@@ -60,7 +60,7 @@ export const meta: MetaFunction = ({matches}) => {
 }
 
 export async function loader({request}: LoaderFunctionArgs) {
-	await requireUser(request)
+	const currentUser = await requireUser(request)
 	const client = await requireClient(request)
 	const users = await prisma.user.findMany({
 		where: {client: {id: client.id}},
@@ -68,11 +68,10 @@ export async function loader({request}: LoaderFunctionArgs) {
 	})
 	const domain = client.domains.map(domain => domain.domain)[0]
 
-	return json({users, domain})
+	return json({users, domain, currentUser})
 }
 
 export async function action({request}: ActionFunctionArgs) {
-	await requireUser(request)
 	const client = await requireClient(request)
 	const formData = await request.formData()
 	await validateCSRF(formData, request.headers)
@@ -164,7 +163,7 @@ export async function action({request}: ActionFunctionArgs) {
 }
 
 export default function UserSettings() {
-	const {users, domain} = useLoaderData<typeof loader>()
+	const {users, domain, currentUser} = useLoaderData<typeof loader>()
 	const actionData = useActionData<typeof action>()
 	const [form, fields] = useForm({
 		constraint: getZodConstraint(UserSchema),
@@ -336,6 +335,7 @@ export default function UserSettings() {
 										user={user}
 										total={users.length}
 										index={index}
+										currentUser={currentUser}
 									/>
 								))}
 							</tbody>

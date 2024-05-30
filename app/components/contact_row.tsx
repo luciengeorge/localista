@@ -130,7 +130,7 @@ export function ContactRow({
 				)}
 				data-label="Actions"
 			>
-				<Link to="#">
+				<Link to={`./${contact.id}/edit`}>
 					Edit<span className="sr-only">, {contact.name}</span>
 				</Link>
 			</td>
