@@ -44,7 +44,11 @@ export function Navbar({user}: {user: Pick<User, 'id'> | null}) {
 			<ul className="grow flex flex-col transform-gpu transition-all items-start justify-start gap-8">
 				<li className="p-0 border-b w-full">
 					<div className="w-[95px] flex items-center justify-center pb-4">
-						<Link to="/" className="w-12 flex items-center justify-center">
+						<Link
+							to="/"
+							className="w-12 flex items-center justify-center"
+							prefetch="intent"
+						>
 							<Logo />
 						</Link>
 					</div>
@@ -72,6 +76,7 @@ export function Navbar({user}: {user: Pick<User, 'id'> | null}) {
 					<li className="p-0" key={link.to}>
 						<NavLink
 							to={link.to}
+							prefetch="intent"
 							className={({isActive}) =>
 								clsx('flex items-end justify-center gap-8 group', {
 									'text-primary-600': isActive,
@@ -97,6 +102,7 @@ export function Navbar({user}: {user: Pick<User, 'id'> | null}) {
 				<li className="p-0">
 					<NavLink
 						to="/settings"
+						prefetch="intent"
 						className={({isActive}) =>
 							clsx('flex items-end justify-center gap-8 group', {
 								'!text-primary-600': isActive,

@@ -220,6 +220,7 @@ async function createContacts(clientId: string, salesforceApi: SalesforceApi) {
 				update: data,
 				where: {salesforceId: salesforceContact.Id},
 			})
+
 			return prisma.address.upsert({
 				where: {
 					addressableId: contact.id,

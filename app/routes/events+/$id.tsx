@@ -77,7 +77,3 @@ export async function action({request, params}: ActionFunctionArgs) {
 		description: 'The event has been successfully deleted.',
 	})
 }
-
-export default function Event() {
-	return null
-}

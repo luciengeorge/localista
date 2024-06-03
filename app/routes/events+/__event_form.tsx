@@ -296,12 +296,7 @@ export function EventForm({
 			<div>
 				<AuthenticityTokenInput />
 				<HoneypotInputs />
-				<button
-					type="submit"
-					className="hidden sr-only"
-					value="submit"
-					name="submit"
-				>
+				<button type="submit" className="sr-only" value="submit" name="submit">
 					submit
 				</button>
 				{event?.id ? <input type="hidden" name="id" value={event.id} /> : null}

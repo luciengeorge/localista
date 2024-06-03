@@ -120,7 +120,7 @@ export function EventRow({
 			<td
 				className={clsx(
 					index !== total - 1 ? 'border-b border-gray-200' : '',
-					'relative whitespace-nowrap py-4 pr-4 pl-3 text-right text-sm font-medium sm:pr-8 lg:pr-8 flex items-center justify-start gap-3',
+					'relative whitespace-nowrap py-4 pr-4 pl-3 text-right text-sm font-medium sm:pr-8 lg:pr-8 flex items-center justify-end gap-3',
 				)}
 			>
 				<button type="button" onClick={() => setEventId(event.id)}>
@@ -134,12 +134,17 @@ export function EventRow({
 				<button
 					type="button"
 					onClick={() => setOpen(true)}
-					className="p-0 flex items-center justify-center text-destructive group"
+					className="p-0 flex items-center justify-center text-destructive group focus:outline-none"
 				>
 					<TrashIcon className="size-5 group-hover:text-red-700" />
 					<span className="sr-only">Delete</span>
 				</button>
-				<ConfirmDeleteDialog id={event.id} open={open} setOpen={setOpen} />
+				<ConfirmDeleteDialog
+					id={event.id}
+					open={open}
+					setOpen={setOpen}
+					resource="event"
+				/>
 			</td>
 		</tr>
 	)

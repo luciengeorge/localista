@@ -1,4 +1,4 @@
-import {type User as UserType} from '@prisma/client'
+import {type Client, type User as UserType} from '@prisma/client'
 import {Link} from '@remix-run/react'
 import clsx from 'clsx'
 
@@ -6,8 +6,12 @@ export function User({
 	user,
 	index,
 	total,
+	currentUser,
 }: {
 	user: Pick<UserType, 'id' | 'email' | 'name'>
+	currentUser: Pick<UserType, 'id' | 'email'> & {
+		client: Pick<Client, 'id'>
+	}
 	index: number
 	total: number
 }) {
@@ -35,9 +39,11 @@ export function User({
 					'relative whitespace-nowrap py-4 pr-4 pl-3 text-right text-sm font-medium sm:pr-8 lg:pr-8',
 				)}
 			>
-				<Link to="#">
-					Revoke access<span className="sr-only">to {user.name}</span>
-				</Link>
+				{user.id === currentUser.id ? null : (
+					<Link to="#">
+						Revoke access<span className="sr-only">to {user.name}</span>
+					</Link>
+				)}
 			</td>
 		</tr>
 	)

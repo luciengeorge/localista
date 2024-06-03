@@ -1,6 +1,6 @@
 import {CustomFieldType} from '@prisma/client'
 import {json, type LoaderFunctionArgs} from '@remix-run/node'
-import {Link, useLoaderData} from '@remix-run/react'
+import {Link, Outlet, useLoaderData} from '@remix-run/react'
 import {ContactRow} from '~/components/contact_row'
 import {ContactAddIcon} from '~/components/icons/contact_add_icon'
 import {requireUser} from '~/utils/auth.server.ts'
@@ -42,6 +42,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 				},
 			},
 		},
+		orderBy: {createdAt: 'asc'},
 	})
 
 	return json({contacts, connection, customFields})
@@ -175,6 +176,7 @@ export default function Contacts() {
 					</div>
 				</div>
 			)}
+			<Outlet />
 		</div>
 	)
 }

@@ -1,12 +1,13 @@
 import {MinusIcon} from '@heroicons/react/24/outline'
-import {
-	type Contact,
-	type ContactCustomField,
-	type CustomField,
-} from '@prisma/client'
+import {type CustomField} from '@prisma/client'
 import {type SerializeFrom} from '@remix-run/node'
 import {Link} from '@remix-run/react'
 import clsx from 'clsx'
+import {useState} from 'react'
+import {type EditableContact} from '~/routes/contacts+/__contact_form'
+import {ConfirmDeleteDialog} from './confirm_delete_dialog'
+import {EditIcon} from './icons/edit_icon'
+import {TrashIcon} from './icons/trash_icon'
 
 export function ContactRow({
 	contact,
@@ -15,18 +16,14 @@ export function ContactRow({
 	instanceUrl,
 	customFields,
 }: {
-	contact: SerializeFrom<
-		Omit<Contact, 'createdAt' | 'updatedAt' | 'clientId' | 'accountId'> & {
-			contactCustomFields: Array<
-				Pick<ContactCustomField, 'id' | 'customFieldId' | 'value'>
-			>
-		}
-	>
+	contact: SerializeFrom<EditableContact>
 	index: number
 	total: number
 	instanceUrl?: string
 	customFields: Array<Pick<CustomField, 'id' | 'name' | 'label'>>
 }) {
+	const [open, setOpen] = useState(false)
+
 	return (
 		<tr key={contact.id}>
 			<td
@@ -43,7 +40,10 @@ export function ContactRow({
 						className="size-5 rounded-full"
 					/>
 				) : (
-					<div className="size-5 rounded-full bg-secondary-300" />
+					<div className="size-6 rounded-full bg-secondary-300 flex items-center justify-center text-xs">
+						{contact.firstName?.[0]?.toUpperCase()}
+						{contact.lastName?.[0]?.toUpperCase()}
+					</div>
 				)}
 			</td>
 			<td
@@ -126,13 +126,28 @@ export function ContactRow({
 			<td
 				className={clsx(
 					index !== total - 1 ? 'border-b border-gray-200' : '',
-					'relative whitespace-nowrap py-4 pr-4 pl-3 text-right text-sm font-medium sm:pr-8 lg:pr-8',
+					'relative whitespace-nowrap py-4 pr-4 pl-3 text-right text-sm font-medium sm:pr-8 lg:pr-8 flex items-center justify-end gap-3',
 				)}
 				data-label="Actions"
 			>
-				<Link to="#">
-					Edit<span className="sr-only">, {contact.name}</span>
+				<Link to={`/contacts/${contact.id}/edit`} prefetch="intent">
+					<EditIcon className="size-5" />
+					<span className="sr-only">Edit {contact.name}</span>
 				</Link>
+				<button
+					type="button"
+					onClick={() => setOpen(true)}
+					className="p-0 flex items-center justify-center text-destructive group focus:outline-none"
+				>
+					<TrashIcon className="size-5 group-hover:text-red-700" />
+					<span className="sr-only">Delete</span>
+				</button>
+				<ConfirmDeleteDialog
+					id={contact.id}
+					open={open}
+					setOpen={setOpen}
+					resource="contact"
+				/>
 			</td>
 		</tr>
 	)
