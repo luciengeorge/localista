@@ -68,12 +68,12 @@ export async function action({request, params}: ActionFunctionArgs) {
 		.catch(async () => {
 			throw await redirectWithToast('/events', {
 				status: 'error',
-				description: 'Failed to delete the event.',
+				description: 'Failed to delete the event',
 			})
 		})
 
 	return await redirectWithToast('/events', {
 		status: 'success',
-		description: 'The event has been successfully deleted.',
+		description: 'The event has been successfully deleted',
 	})
 }
