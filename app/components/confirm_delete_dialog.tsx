@@ -16,10 +16,12 @@ export function ConfirmDeleteDialog({
 	id,
 	open,
 	setOpen,
+	resource,
 }: {
 	id: string
 	open: boolean
 	setOpen: React.Dispatch<React.SetStateAction<boolean>>
+	resource: 'contact' | 'event'
 }) {
 	const cancelButtonRef = useRef(null)
 
@@ -66,12 +68,12 @@ export function ConfirmDeleteDialog({
 											as="h3"
 											className="text-base font-semibold leading-6 text-gray-900"
 										>
-											Delete this event?
+											Delete this {resource}?
 										</DialogTitle>
 										<div className="mt-2">
 											<p className="text-sm text-gray-500">
-												Are you sure you want to delete this event? This action
-												is permanent and cannot be undone.
+												Are you sure you want to delete this {resource}? This
+												action is permanent and cannot be undone.
 											</p>
 										</div>
 									</div>

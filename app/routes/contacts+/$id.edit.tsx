@@ -17,7 +17,16 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 
 	const contact = await prisma.contact.findUnique({
 		where: {id},
-		omit: {createdAt: true, updatedAt: true},
+		omit: {createdAt: true, updatedAt: true, clientId: true, accountId: true},
+		include: {
+			contactCustomFields: {
+				select: {
+					id: true,
+					customFieldId: true,
+					value: true,
+				},
+			},
+		},
 	})
 	invariantResponse(contact, 'Not Found', {status: 404})
 
@@ -27,12 +36,5 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 export default function EditContact() {
 	const {contact} = useLoaderData<typeof loader>()
 
-	return (
-		<>
-			<h2 className="heading mb-4">Edit your contact details</h2>
-			<div className="grid sm:grid-cols-3">
-				<ContactForm contact={contact} />
-			</div>
-		</>
-	)
+	return <ContactForm contact={contact} />
 }

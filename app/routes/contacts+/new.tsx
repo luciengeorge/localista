@@ -13,12 +13,5 @@ export async function loader({request}: LoaderFunctionArgs) {
 }
 
 export default function NewContact() {
-	return (
-		<>
-			<h2 className="heading mb-4">Enter your contact details</h2>
-			<div className="grid sm:grid-cols-3">
-				<ContactForm />
-			</div>
-		</>
-	)
+	return <ContactForm />
 }

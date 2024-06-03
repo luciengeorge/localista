@@ -5,14 +5,24 @@ import {
 	useForm,
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {type Contact} from '@prisma/client'
+import {
+	Dialog,
+	DialogPanel,
+	DialogTitle,
+	Transition,
+	TransitionChild,
+} from '@headlessui/react'
+import {XMarkIcon} from '@heroicons/react/24/outline'
+import {type Contact, type ContactCustomField} from '@prisma/client'
 import {json, type ActionFunctionArgs} from '@remix-run/node'
-import {Form} from '@remix-run/react'
+import {Form, Link, useActionData, useNavigate} from '@remix-run/react'
+import {useCallback, useEffect, useState} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {serverOnly$} from 'vite-env-only'
 import {z} from 'zod'
 import {Field, TextareaField} from '~/components/forms'
+import {ContactAddIcon} from '~/components/icons/contact_add_icon'
 import {Spinner} from '~/components/spinner'
 import {SubmitButton} from '~/components/submit_button'
 import {requireUser} from '~/utils/auth.server'
@@ -24,6 +34,7 @@ import {useIsPending} from '~/utils/misc'
 import {redirectWithToast} from '~/utils/toast.server'
 
 const ContactFormSchema = z.object({
+	id: z.string().optional(),
 	email: z.string().email(),
 	salutation: z.string().optional(),
 	firstName: z.string(),
@@ -35,6 +46,15 @@ const ContactFormSchema = z.object({
 	description: z.string().optional(),
 })
 
+export type EditableContact = Omit<
+	Contact,
+	'createdAt' | 'updatedAt' | 'clientId' | 'accountId'
+> & {
+	contactCustomFields: Array<
+		Pick<ContactCustomField, 'id' | 'customFieldId' | 'value'>
+	>
+}
+
 export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 	const client = await requireClient(request)
 	await requireUser(request)
@@ -42,7 +62,15 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 	await validateCSRF(formData, request.headers)
 	checkHoneypot(formData)
 
-	const submission = parseWithZod(formData, {schema: ContactFormSchema})
+	const submission = parseWithZod(formData, {
+		schema: ContactFormSchema.transform((data, ctx) => {
+			const name = `${data.firstName} ${data.lastName}`
+			return {
+				name,
+				...data,
+			}
+		}),
+	})
 
 	if (submission.status !== 'success') {
 		return json(
@@ -55,31 +83,33 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 		)
 	}
 
-	await prisma.contact.create({
-		data: {
-			...submission.value,
-			name: `${submission.value.firstName} ${submission.value.lastName}`,
+	const {id, ...data} = submission.value
+
+	await prisma.contact.upsert({
+		where: {id},
+		create: {
+			...data,
 			client: {connect: {id: client.id}},
 		},
+		update: data,
 	})
 
-	return await redirectWithToast('/contacts/new', {
+	return await redirectWithToast('/contacts', {
+		description: `Contact ${id ? 'updated' : 'created'}  successfully`,
 		status: 'success',
-		description: 'The contact was successfully created.',
 	})
 })
 
-export function ContactForm({
-	contact,
-}: {
-	contact?: Omit<Contact, 'createdAt' | 'updatedAt'>
-}) {
+export function ContactForm({contact}: {contact?: EditableContact}) {
+	const actionData = useActionData<typeof action>()
 	const [form, fields] = useForm({
 		constraint: getZodConstraint(ContactFormSchema),
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: ContactFormSchema})
 		},
+		lastResult: actionData?.result,
 		defaultValue: {
+			id: contact?.id,
 			email: contact?.email,
 			firstName: contact?.firstName,
 			lastName: contact?.lastName,
@@ -87,83 +117,196 @@ export function ContactForm({
 		},
 	})
 	const isPending = useIsPending()
+	const [open, setOpen] = useState(true)
+	const navigate = useNavigate()
+	const closeDialog = useCallback(() => {
+		navigate('/contacts')
+	}, [navigate])
+
+	useEffect(() => {
+		if (contact) setOpen(true)
+	}, [contact])
 
 	return (
-		<Form method="POST" {...getFormProps(form)} className="sm:col-start-2">
-			<AuthenticityTokenInput />
-			<HoneypotInputs />
-			<Field
-				inputProps={{
-					...getInputProps(fields.email, {type: 'text'}),
-					placeholder: 'John',
-				}}
-				labelProps={{htmlFor: fields.email.id, children: 'Email'}}
-				errors={fields.email.errors}
-			/>
-			<Field
-				inputProps={{
-					...getInputProps(fields.firstName, {type: 'text'}),
-					placeholder: 'John',
-				}}
-				labelProps={{htmlFor: fields.firstName.id, children: 'First name'}}
-				errors={fields.firstName.errors}
-			/>
-			<Field
-				inputProps={{
-					...getInputProps(fields.lastName, {type: 'text'}),
-					placeholder: 'Smith',
-				}}
-				labelProps={{htmlFor: fields.lastName.id, children: 'Last name'}}
-				errors={fields.lastName.errors}
-			/>
-			<Field
-				inputProps={{
-					...getInputProps(fields.birthdate, {type: 'text'}),
-					placeholder: '1999-01-01',
-				}}
-				labelProps={{htmlFor: fields.birthdate.id, children: 'Birthdate'}}
-				errors={fields.birthdate.errors}
-			/>
-			<Field
-				inputProps={{
-					...getInputProps(fields.phone, {type: 'text'}),
-					placeholder: '(123) 456 789',
-				}}
-				labelProps={{htmlFor: fields.phone.id, children: 'Phone'}}
-				errors={fields.phone.errors}
-			/>
-			<Field
-				inputProps={{
-					...getInputProps(fields.mobilePhone, {type: 'text'}),
-					placeholder: '(123) 456 789',
-				}}
-				labelProps={{htmlFor: fields.mobilePhone.id, children: 'Mobile Phone'}}
-				errors={fields.mobilePhone.errors}
-			/>
-			<TextareaField
-				textareaProps={{
-					...getTextareaProps(fields.description),
-					className: 'resize-none',
-				}}
-				labelProps={{htmlFor: fields.description.id, children: 'Description'}}
-				errors={fields.description.errors}
-			/>
-			<div className="flex justify-end">
-				<SubmitButton
-					disabled={isPending}
-					className="flex items-center gap-3"
-					variant={
-						Boolean(form.errors?.length) ||
-						Boolean(fields.firstName.errors?.length) ||
-						Boolean(fields.lastName.errors?.length) ||
-						Boolean(fields.birthdate.errors?.length)
-							? 'destructive'
-							: 'default'
-					}
+		<Transition show={open}>
+			<Dialog className="relative z-10" onClose={closeDialog}>
+				<TransitionChild
+					enter="ease-out duration-300"
+					enterFrom="opacity-0"
+					enterTo="opacity-100"
+					leave="ease-in duration-200"
+					leaveFrom="opacity-100"
+					leaveTo="opacity-0"
 				>
-					Create <Spinner active={isPending} />
-				</SubmitButton>
-			</div>
-		</Form>
+					<div className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
+				</TransitionChild>
+
+				<div className="fixed inset-0 z-10 w-screen overflow-y-auto">
+					<div className="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
+						<TransitionChild
+							enter="ease-out duration-300"
+							enterFrom="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+							enterTo="opacity-100 translate-y-0 sm:scale-100"
+							leave="ease-in duration-200"
+							leaveFrom="opacity-100 translate-y-0 sm:scale-100"
+							leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+						>
+							<DialogPanel className="relative transform overflow-hidden rounded-lg bg-white px-4 pb-4 pt-5 text-left shadow-xl transition-all sm:my-8 w-full sm:max-w-3xl sm:p-6">
+								<div className="absolute right-0 top-0 pr-4 pt-4 sm:block">
+									<Link
+										to="/contacts"
+										className="rounded-md inline-block bg-white text-gray-400 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2"
+									>
+										<span className="sr-only">Close</span>
+										<XMarkIcon className="h-6 w-6" aria-hidden="true" />
+									</Link>
+								</div>
+								<div className="flex items-start w-full">
+									<div className="mt-3 sm:mt-0 text-left w-full">
+										<DialogTitle
+											as="h3"
+											className="text-base font-semibold leading-6 text-gray-900 flex items-center gap-3"
+										>
+											<div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-primary-100 sm:mx-0 sm:h-10 sm:w-10">
+												<ContactAddIcon
+													className="h-6 w-6 text-primary-600"
+													aria-hidden="true"
+												/>
+											</div>
+											{contact ? 'Edit your contact info' : 'Add a contact'}
+										</DialogTitle>
+										<div className="mt-2">
+											<Form
+												method="POST"
+												{...getFormProps(form)}
+												action={
+													contact
+														? `/contacts/${contact.id}/edit`
+														: '/contacts/new'
+												}
+											>
+												<AuthenticityTokenInput />
+												<HoneypotInputs />
+												{contact?.id ? (
+													<input
+														{...getInputProps(fields.id, {type: 'hidden'})}
+													/>
+												) : null}
+												<Field
+													inputProps={{
+														...getInputProps(fields.email, {type: 'text'}),
+														placeholder: 'John',
+													}}
+													labelProps={{
+														htmlFor: fields.email.id,
+														children: 'Email',
+													}}
+													errors={fields.email.errors}
+												/>
+												<Field
+													inputProps={{
+														...getInputProps(fields.firstName, {
+															type: 'text',
+														}),
+														placeholder: 'John',
+													}}
+													labelProps={{
+														htmlFor: fields.firstName.id,
+														children: 'First name',
+													}}
+													errors={fields.firstName.errors}
+												/>
+												<Field
+													inputProps={{
+														...getInputProps(fields.lastName, {type: 'text'}),
+														placeholder: 'Smith',
+													}}
+													labelProps={{
+														htmlFor: fields.lastName.id,
+														children: 'Last name',
+													}}
+													errors={fields.lastName.errors}
+												/>
+												<Field
+													inputProps={{
+														...getInputProps(fields.birthdate, {
+															type: 'text',
+														}),
+														placeholder: '1999-01-01',
+													}}
+													labelProps={{
+														htmlFor: fields.birthdate.id,
+														children: 'Birthdate',
+													}}
+													errors={fields.birthdate.errors}
+												/>
+												<Field
+													inputProps={{
+														...getInputProps(fields.phone, {type: 'text'}),
+														placeholder: '(123) 456 789',
+													}}
+													labelProps={{
+														htmlFor: fields.phone.id,
+														children: 'Phone',
+													}}
+													errors={fields.phone.errors}
+												/>
+												<Field
+													inputProps={{
+														...getInputProps(fields.mobilePhone, {
+															type: 'text',
+														}),
+														placeholder: '(123) 456 789',
+													}}
+													labelProps={{
+														htmlFor: fields.mobilePhone.id,
+														children: 'Mobile Phone',
+													}}
+													errors={fields.mobilePhone.errors}
+												/>
+												<TextareaField
+													textareaProps={{
+														...getTextareaProps(fields.description),
+														className: 'resize-none',
+													}}
+													labelProps={{
+														htmlFor: fields.description.id,
+														children: 'Description',
+													}}
+													errors={fields.description.errors}
+												/>
+												<div className="flex justify-end gap-3">
+													<Link
+														className="mt-3 inline-flex justify-center items-center rounded-md bg-white px-3 py-2 text-sm font-semibold !text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:col-start-1 sm:mt-0"
+														to="/contacts"
+													>
+														Cancel
+													</Link>
+													<SubmitButton
+														disabled={isPending}
+														className="flex items-center gap-3"
+														variant={
+															Boolean(form.errors?.length) ||
+															Boolean(fields.firstName.errors?.length) ||
+															Boolean(fields.lastName.errors?.length) ||
+															Boolean(fields.birthdate.errors?.length)
+																? 'destructive'
+																: 'default'
+														}
+													>
+														{contact ? 'Edit' : 'Add'}{' '}
+														<Spinner active={isPending} />
+													</SubmitButton>
+												</div>
+											</Form>
+										</div>
+									</div>
+								</div>
+							</DialogPanel>
+						</TransitionChild>
+					</div>
+				</div>
+			</Dialog>
+		</Transition>
 	)
 }
