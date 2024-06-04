@@ -13,8 +13,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	await requireUser(request)
 
 	const {id} = params
+	console.log(id)
 	invariantResponse(id, 'Contact ID is required', {status: 400})
-
 	const contact = await prisma.contact.findUnique({
 		where: {id},
 		omit: {createdAt: true, updatedAt: true, clientId: true, accountId: true},

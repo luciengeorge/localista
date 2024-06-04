@@ -2,6 +2,7 @@ import {type Password, type User} from '@prisma/client'
 import bcrypt from 'bcryptjs'
 import {Authenticator} from 'remix-auth'
 import {safeRedirect} from 'remix-utils/safe-redirect'
+import {requireClient} from './client.server.ts'
 import {connectionSessionStorage, providers} from './connections.server.ts'
 import {prisma} from './db.server.ts'
 import {combineResponseInits} from './misc.ts'
@@ -196,10 +197,11 @@ export async function requireAnonymous(request: Request) {
 }
 
 export async function requireUser(request: Request) {
+	const client = await requireClient(request)
 	const userId = await requireUserId(request)
 	const user = await prisma.user.findUnique({
 		select: {id: true, email: true, client: {select: {id: true}}},
-		where: {id: userId},
+		where: {id: userId, client: {id: client.id}},
 	})
 	if (!user) {
 		throw await logout({request})
