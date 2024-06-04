@@ -133,6 +133,7 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 			const endDateUtc = fromZonedTime(data.endDate, data.timezone)
 			return {
 				...data,
+				id: data.id || '__new_event__',
 				startDate: startDateUtc,
 				endDate: endDateUtc,
 				clientId: client.id,
@@ -170,11 +171,11 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 		)
 	}
 
-	const {submit, address, newQuestions, updateQuestions, ...eventData} =
+	const {id, submit, address, newQuestions, updateQuestions, ...eventData} =
 		submission.value
 
 	const event = await prisma.event.upsert({
-		where: {id: eventData?.id ?? '__new_event__'},
+		where: {id},
 		create: {
 			...eventData,
 			questions: {
@@ -216,7 +217,7 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 	)
 
 	return await redirectWithToast('/events', {
-		title: `Your event was successfully ${event.draft ? 'saved for later' : eventData.id ? 'updated' : 'created'}!`,
+		title: `Your event was successfully ${event.draft ? 'saved for later' : id == '__new_event__' ? 'created' : 'updated'}!`,
 		description: `${event.title} will happen on ${startDate}`,
 	})
 })

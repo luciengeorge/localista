@@ -66,8 +66,9 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 		schema: ContactFormSchema.transform((data, ctx) => {
 			const name = `${data.firstName} ${data.lastName}`
 			return {
-				name,
 				...data,
+				name,
+				id: data.id || '__new_contact__',
 			}
 		}),
 	})
@@ -117,14 +118,15 @@ export function ContactForm({contact}: {contact?: EditableContact}) {
 		},
 	})
 	const isPending = useIsPending()
-	const [open, setOpen] = useState(true)
+	const [open, setOpen] = useState(false)
 	const navigate = useNavigate()
 	const closeDialog = useCallback(() => {
-		navigate('/contacts')
+		setOpen(false)
+		setTimeout(() => navigate('/contacts'), 200)
 	}, [navigate])
 
 	useEffect(() => {
-		if (contact) setOpen(true)
+		setOpen(true)
 	}, [contact])
 
 	return (

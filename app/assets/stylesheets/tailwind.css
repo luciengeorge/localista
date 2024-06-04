@@ -128,4 +128,8 @@
 		color: #ffffff;
 		outline: none;
 	}
+
+	*:focus {
+		outline: hsl(var(--primary-500)) auto 1px;
+	}
 }
