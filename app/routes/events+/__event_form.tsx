@@ -1,4 +1,5 @@
 import {
+	getFieldsetProps,
 	getFormProps,
 	getInputProps,
 	getTextareaProps,
@@ -12,10 +13,14 @@ import {
 	AddressType,
 	type Address,
 	type Event,
+	type Image,
 	type Question,
 } from '@prisma/client'
 import {
+	unstable_composeUploadHandlers as composeUploadHandlers,
+	unstable_createMemoryUploadHandler as createMemoryUploadHandler,
 	json,
+	unstable_parseMultipartFormData as parseMultipartFormData,
 	type ActionFunctionArgs,
 	type SerializeFrom,
 } from '@remix-run/node'
@@ -24,6 +29,7 @@ import clsx from 'clsx'
 import {format, isAfter} from 'date-fns'
 import {fromZonedTime, toZonedTime} from 'date-fns-tz'
 import moment from 'moment-timezone'
+import {useState} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {serverOnly$} from 'vite-env-only'
@@ -31,21 +37,36 @@ import {z} from 'zod'
 import {
 	CheckboxField,
 	ComboboxField,
+	ErrorList,
 	Field,
 	TextareaField,
 	type ComboboxRecord,
 } from '~/components/forms.tsx'
+import {CameraAddIcon} from '~/components/icons/camera_add_icon'
 import {Label} from '~/components/label'
 import {QuestionFieldset} from '~/components/question_fieldset'
 import {Spinner} from '~/components/spinner.tsx'
 import {SubmitButton} from '~/components/submit_button.tsx'
 import {requireUser} from '~/utils/auth.server.ts'
 import {requireClient} from '~/utils/client.server.ts'
+import {uploadImage} from '~/utils/cloudinary.server'
 import {validateCSRF} from '~/utils/csrf.server.ts'
 import {prisma} from '~/utils/db.server.ts'
 import {checkHoneypot} from '~/utils/honeypot.server.ts'
 import {useIsPending} from '~/utils/misc.ts'
 import {redirectWithToast} from '~/utils/toast.server.ts'
+
+const MAX_FILE_SIZE = 1024 * 1024 * 5 // 5MB
+
+export const ImageFieldsetSchema = z.object({
+	id: z.string().optional(),
+	file: z
+		.instanceof(File)
+		.optional()
+		.refine(file => {
+			return !file || file.size <= MAX_FILE_SIZE
+		}, 'File size must be less than 5MB'),
+})
 
 const AddressSchema = z.object({
 	street: z.string({message: 'Please enter a street address'}),
@@ -89,6 +110,7 @@ export const EventFormSchema = z.object({
 	guestListApproval: z.boolean().optional(),
 	additionalLink: z.string().url().optional(),
 	questions: z.array(QuestionFieldsetSchema).optional(),
+	image: ImageFieldsetSchema,
 	submit: z.enum(['submit', 'draft']),
 })
 
@@ -103,13 +125,27 @@ function questionHasId(
 export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 	await requireUser(request)
 	const client = await requireClient(request)
+	const uploadHandler = composeUploadHandlers(async ({name, data}) => {
+		console.log({name})
+		if (name !== 'img') {
+			return undefined
+		}
+		const folderName = client.slug
+		const uploadedImage = await uploadImage({data, folderName})
+		console.log({uploadedImage})
+		// @ts-ignore
+		return uploadedImage.secure_url
+	}, createMemoryUploadHandler())
 
-	const formData = await request.formData()
+	const formData = await parseMultipartFormData(request, uploadHandler)
+	console.log(formData)
+	// const imgSource = formData.get('img')
+	// const imgDescription = formData.get('description')
 
 	await validateCSRF(formData, request.headers)
 	checkHoneypot(formData)
 
-	const submission = parseWithZod(formData, {
+	const submission = await parseWithZod(formData, {
 		schema: EventFormSchema.transform(({questions = [], ...data}, ctx) => {
 			const timezones = moment.tz.names()
 			if (!timezones.includes(data.timezone)) {
@@ -158,6 +194,7 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 					})) as Array<Required<QuestionFieldset>>,
 			}
 		}),
+		async: true,
 	})
 
 	if (submission.status !== 'success') {
@@ -171,8 +208,15 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 		)
 	}
 
-	const {id, submit, address, newQuestions, updateQuestions, ...eventData} =
-		submission.value
+	const {
+		id,
+		submit,
+		address,
+		image,
+		newQuestions,
+		updateQuestions,
+		...eventData
+	} = submission.value
 
 	const event = await prisma.event.upsert({
 		where: {id},
@@ -238,6 +282,7 @@ export function EventForm({
 				'street' | 'street2' | 'city' | 'state' | 'postalCode' | 'country'
 			> | null
 			questions: Array<Pick<Question, 'id' | 'question' | 'required'>>
+			image: Pick<Image, 'id' | 'url'> | null
 		}
 	>
 	localTimezone: string
@@ -264,6 +309,7 @@ export function EventForm({
 			timezone: event?.timezone ?? localTimezone,
 			...(event ? event : {}),
 			questions: event?.questions ?? [{}],
+			image: event?.image,
 		},
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: EventFormSchema})
@@ -291,9 +337,14 @@ export function EventForm({
 		latitude.change(item.lat?.toString())
 		longitude.change(item.lng?.toString())
 	})
+	const imageField = fields.image.getFieldset()
+	const existingImage = Boolean(imageField.id.initialValue)
+	const [previewImage, setPreviewImage] = useState<string | null>(
+		event?.image?.url || null,
+	)
 
 	return (
-		<Form method="POST" {...getFormProps(form)}>
+		<Form method="POST" {...getFormProps(form)} encType="multipart/form-data">
 			<div>
 				<AuthenticityTokenInput />
 				<HoneypotInputs />
@@ -301,7 +352,7 @@ export function EventForm({
 					submit
 				</button>
 				{event?.id ? <input type="hidden" name="id" value={event.id} /> : null}
-				<div className="grid grid-cols-2 gap-x-3">
+				<div className="grid grid-cols-2 gap-x-10">
 					<div>
 						<Field
 							inputProps={{
@@ -495,6 +546,76 @@ export function EventForm({
 						/>
 					</div>
 					<div>
+						<fieldset {...getFieldsetProps(fields.image)}>
+							<div className="flex flex-col">
+								<div className="w-full">
+									<div className="relative h-[500px] w-full sm:mx-auto">
+										<label
+											htmlFor={fields.image.id}
+											className={clsx(
+												'group absolute h-[500px] w-full md:mx-auto rounded-lg',
+												{
+													'bg-accent opacity-80 focus-within:opacity-100 hover:opacity-100':
+														!previewImage,
+													'cursor-pointer focus-within:ring-4': !existingImage,
+												},
+											)}
+										>
+											{previewImage ? (
+												<div className="relative">
+													<img
+														src={previewImage}
+														alt={event?.title ?? 'Event Image'}
+														className="h-[500px] w-full md:w-full md:mx-auto rounded-lg object-cover objec-center"
+													/>
+													{existingImage ? null : (
+														<div className="pointer-events-none absolute -right-0.5 -top-0.5 rotate-12 rounded-sm bg-secondary-100 px-2 py-1 text-xs text-secondary-foreground shadow-md">
+															new
+														</div>
+													)}
+												</div>
+											) : (
+												<div
+													className={`flex h-[500px] w-full md:w-full md:mx-auto items-center justify-center rounded-lg border ${fields.image.errors?.length ? 'border-foreground-destructive' : 'border-foreground-muted'} text-4xl text-muted-foreground`}
+												>
+													<CameraAddIcon name="plus" className="size-1/2" />
+												</div>
+											)}
+											{existingImage ? (
+												<input
+													{...getInputProps(imageField.id, {type: 'hidden'})}
+												/>
+											) : null}
+											<input
+												aria-label="Image"
+												className="absolute left-0 top-0 z-0 h-[500px] cursor-pointer opacity-0 w-full"
+												onChange={event => {
+													const file = event.target.files?.[0]
+
+													if (file) {
+														const reader = new FileReader()
+														reader.onloadend = () => {
+															setPreviewImage(reader.result as string)
+														}
+														reader.readAsDataURL(file)
+													} else {
+														setPreviewImage(null)
+													}
+												}}
+												accept="image/*"
+												{...getInputProps(imageField.file, {type: 'file'})}
+											/>
+										</label>
+									</div>
+									<div className="min-h-[32px] px-4 pb-3 pt-1">
+										<ErrorList
+											id={imageField.file.errorId}
+											errors={imageField.file.errors}
+										/>
+									</div>
+								</div>
+							</div>
+						</fieldset>
 						<div className="min-h-[104px]">
 							<h4 className="text-secondary-900 mb-4">Guest List Approval</h4>
 							<CheckboxField

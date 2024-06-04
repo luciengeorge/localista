@@ -254,8 +254,18 @@ model Event {
   updatedAt         DateTime   @updatedAt
   // address           Address?   @relation("EventAddress")
   questions         Question[]
+  image             Image?
 
   @@index([clientId])
+}
+
+model Image {
+  id        String   @id @default(cuid())
+  url       String
+  eventId   String   @unique
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model Question {
