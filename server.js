@@ -22,6 +22,18 @@ const viteDevServer =
 const app = express()
 const MODE = process.env.NODE_ENV
 
+app.use((req, res, next) => {
+	res.set('Strict-Transport-Security', `max-age=${60 * 60 * 24 * 365 * 100}`)
+
+	if (req.path.endsWith('/') && req.path.length > 1) {
+		const query = req.url.slice(req.path.length)
+		const safepath = req.path.slice(0, -1).replace(/\/+/g, '/')
+		res.redirect(301, safepath + query)
+		return
+	}
+	next()
+})
+
 if (MODE === 'development') {
 	await import('./tests/mocks/index.js')
 }
