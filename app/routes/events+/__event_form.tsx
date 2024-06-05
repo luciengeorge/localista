@@ -15,9 +15,9 @@ import {
 	type Event,
 	type Image,
 	type Question,
+	type Variant,
 } from '@prisma/client'
 import {
-	unstable_composeUploadHandlers as composeUploadHandlers,
 	unstable_createMemoryUploadHandler as createMemoryUploadHandler,
 	json,
 	unstable_parseMultipartFormData as parseMultipartFormData,
@@ -47,9 +47,10 @@ import {Label} from '~/components/label'
 import {QuestionFieldset} from '~/components/question_fieldset'
 import {Spinner} from '~/components/spinner.tsx'
 import {SubmitButton} from '~/components/submit_button.tsx'
+import {deleteCloudflareImageTask} from '~/tasks/delete_cloudflare_image_task'
 import {requireUser} from '~/utils/auth.server.ts'
 import {requireClient} from '~/utils/client.server.ts'
-import {uploadImage} from '~/utils/cloudinary.server'
+import {uploadToCloudflare} from '~/utils/cloudflare.server'
 import {validateCSRF} from '~/utils/csrf.server.ts'
 import {prisma} from '~/utils/db.server.ts'
 import {checkHoneypot} from '~/utils/honeypot.server.ts'
@@ -57,6 +58,7 @@ import {useIsPending} from '~/utils/misc.ts'
 import {redirectWithToast} from '~/utils/toast.server.ts'
 
 const MAX_FILE_SIZE = 1024 * 1024 * 5 // 5MB
+const DATE_FORMAT = "yyyy-MM-dd'T'HH:mm"
 
 export const ImageFieldsetSchema = z.object({
 	id: z.string().optional(),
@@ -125,75 +127,124 @@ function questionHasId(
 export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 	await requireUser(request)
 	const client = await requireClient(request)
-	const uploadHandler = composeUploadHandlers(async ({name, data}) => {
-		console.log({name})
-		if (name !== 'img') {
-			return undefined
-		}
-		const folderName = client.slug
-		const uploadedImage = await uploadImage({data, folderName})
-		console.log({uploadedImage})
-		// @ts-ignore
-		return uploadedImage.secure_url
-	}, createMemoryUploadHandler())
+	const uploadHandler = createMemoryUploadHandler({maxPartSize: MAX_FILE_SIZE})
 
 	const formData = await parseMultipartFormData(request, uploadHandler)
-	console.log(formData)
-	// const imgSource = formData.get('img')
-	// const imgDescription = formData.get('description')
-
 	await validateCSRF(formData, request.headers)
 	checkHoneypot(formData)
 
 	const submission = await parseWithZod(formData, {
-		schema: EventFormSchema.transform(({questions = [], ...data}, ctx) => {
-			const timezones = moment.tz.names()
-			if (!timezones.includes(data.timezone)) {
-				ctx.addIssue({
-					path: ['timezone'],
-					code: z.ZodIssueCode.custom,
-					message: 'Invalid timezone',
-				})
-				return z.NEVER
-			}
-			if (isAfter(data.startDate, data.endDate)) {
-				ctx.addIssue({
-					path: ['endDate'],
-					code: z.ZodIssueCode.custom,
-					message: 'End time must be after start time',
-				})
-				return z.NEVER
-			}
+		schema: EventFormSchema.transform(
+			async ({questions = [], ...data}, ctx) => {
+				const timezones = moment.tz.names()
+				if (!timezones.includes(data.timezone)) {
+					ctx.addIssue({
+						path: ['timezone'],
+						code: z.ZodIssueCode.custom,
+						message: 'Invalid timezone',
+					})
+					return z.NEVER
+				}
+				if (isAfter(data.startDate, data.endDate)) {
+					ctx.addIssue({
+						path: ['endDate'],
+						code: z.ZodIssueCode.custom,
+						message: 'End time must be after start time',
+					})
+					return z.NEVER
+				}
 
-			const startDateUtc = fromZonedTime(data.startDate, data.timezone)
-			const endDateUtc = fromZonedTime(data.endDate, data.timezone)
-			return {
-				...data,
-				id: data.id || '__new_event__',
-				startDate: startDateUtc,
-				endDate: endDateUtc,
-				clientId: client.id,
-				draft: data.submit === EventFormSchema.shape.submit.Values.draft,
-				address: {
-					...data.address,
-					type: AddressType.EVENT,
-				},
-				newQuestions: questions
-					.filter(question => Boolean(question.question) && !question.id)
-					.map(({id, required, ...question}) => ({
-						...question,
-						required: required ?? false,
-					})) as Array<Required<QuestionFieldset>>,
-				updateQuestions: questions
-					.filter(
-						question => Boolean(question.question) && questionHasId(question),
-					)
-					.map(({required, ...question}) => ({
-						...question,
-						required: required ?? false,
-					})) as Array<Required<QuestionFieldset>>,
-			}
-		}),
+				const startDateUtc = fromZonedTime(data.startDate, data.timezone)
+				const endDateUtc = fromZonedTime(data.endDate, data.timezone)
+
+				const file = data.image.file
+				let imageData
+				if (file && file.size > 0) {
+					const body = new FormData()
+					body.append('file', file)
+					try {
+						const result = await uploadToCloudflare(body)
+						if (!result.success) {
+							ctx.addIssue({
+								path: ['image', 'file'],
+								code: z.ZodIssueCode.custom,
+								message: 'Failed to upload image',
+							})
+							return z.NEVER
+						}
+						if (!result.data.success) {
+							ctx.addIssue({
+								path: ['image', 'file'],
+								code: z.ZodIssueCode.custom,
+								message:
+									result.data.errors[0]?.message ?? 'Failed to upload image',
+							})
+							return z.NEVER
+						}
+						imageData = result.data.result
+						if (data.image.id) {
+							const imageToDelete = await prisma.image.findUnique({
+								where: {id: data.image.id},
+								select: {cloudflareId: true},
+							})
+							await deleteCloudflareImageTask.trigger({
+								cloudflareImageId: imageToDelete?.cloudflareId,
+								accountId: process.env.CLOUDFLARE_ACCOUNT_ID,
+								apiToken: process.env.CLOUDFLARE_API_TOKEN,
+							})
+						}
+					} catch (error) {
+						ctx.addIssue({
+							path: ['image', 'file'],
+							code: z.ZodIssueCode.custom,
+							message: 'Failed to upload image',
+						})
+						return z.NEVER
+					}
+				}
+
+				return {
+					...data,
+					id: data.id || '__new_event__',
+					startDate: startDateUtc,
+					endDate: endDateUtc,
+					clientId: client.id,
+					draft: data.submit === EventFormSchema.shape.submit.Values.draft,
+					address: {
+						...data.address,
+						type: AddressType.EVENT,
+					},
+					newQuestions: questions
+						.filter(question => Boolean(question.question) && !question.id)
+						.map(({id, required, ...question}) => ({
+							...question,
+							required: required ?? false,
+						})) as Array<Required<QuestionFieldset>>,
+					updateQuestions: questions
+						.filter(
+							question => Boolean(question.question) && questionHasId(question),
+						)
+						.map(({required, ...question}) => ({
+							...question,
+							required: required ?? false,
+						})) as Array<Required<QuestionFieldset>>,
+					image: imageData
+						? {
+								...imageData,
+								id: data.image.id,
+								cloudflareId: imageData.id,
+								uploadedAt: imageData?.uploaded
+									? new Date(imageData?.uploaded)
+									: new Date(),
+								variants:
+									imageData?.variants.map(variant => ({
+										url: variant,
+									})) ?? [],
+							}
+						: undefined,
+				}
+			},
+		),
 		async: true,
 	})
 
@@ -218,12 +269,27 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 		...eventData
 	} = submission.value
 
+	const imageData = image
+		? {
+				filename: image.filename,
+				cloudflareId: image.cloudflareId,
+				uploadedAt: image.uploadedAt,
+				requiredSignedURLs: image.requireSignedURLs ?? false,
+				variants: {
+					create: image.variants,
+				},
+			}
+		: undefined
+
 	const event = await prisma.event.upsert({
 		where: {id},
 		create: {
 			...eventData,
 			questions: {
 				create: newQuestions,
+			},
+			image: {
+				create: imageData,
 			},
 		},
 		update: {
@@ -232,6 +298,10 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 				deleteMany: {id: {notIn: updateQuestions.map(i => i.id)}},
 				updateMany: updateQuestions.map(i => ({where: {id: i.id}, data: i})),
 				create: newQuestions,
+			},
+			image: {
+				...(image?.id ? {delete: {id: image?.id}} : {}),
+				create: imageData,
 			},
 		},
 		select: {
@@ -282,7 +352,11 @@ export function EventForm({
 				'street' | 'street2' | 'city' | 'state' | 'postalCode' | 'country'
 			> | null
 			questions: Array<Pick<Question, 'id' | 'question' | 'required'>>
-			image: Pick<Image, 'id' | 'url'> | null
+			image:
+				| (Pick<Image, 'id'> & {
+						variants: Array<Pick<Variant, 'url'>>
+				  })
+				| null
 		}
 	>
 	localTimezone: string
@@ -294,10 +368,10 @@ export function EventForm({
 }) {
 	const actionData = useActionData<typeof action>()
 	const defaultStartDate = event
-		? format(toZonedTime(event.startDate, event.timezone), "yyyy-MM-dd'T'HH:mm")
+		? format(toZonedTime(event.startDate, event.timezone), DATE_FORMAT)
 		: currentDate.slice(0, 16)
 	const defaultEndDate = event
-		? format(toZonedTime(event.endDate, event.timezone), "yyyy-MM-dd'T'HH:mm")
+		? format(toZonedTime(event.endDate, event.timezone), DATE_FORMAT)
 		: dateInOneHour.slice(0, 16)
 
 	const [form, fields] = useForm({
@@ -340,8 +414,9 @@ export function EventForm({
 	const imageField = fields.image.getFieldset()
 	const existingImage = Boolean(imageField.id.initialValue)
 	const [previewImage, setPreviewImage] = useState<string | null>(
-		event?.image?.url || null,
+		event?.image?.variants?.[0].url || null,
 	)
+	const [imageLoaded, setImageLoaded] = useState(false)
 
 	return (
 		<Form method="POST" {...getFormProps(form)} encType="multipart/form-data">
@@ -566,10 +641,21 @@ export function EventForm({
 													<img
 														src={previewImage}
 														alt={event?.title ?? 'Event Image'}
-														className="h-[500px] w-full md:w-full md:mx-auto rounded-lg object-cover objec-center"
+														loading="lazy"
+														onLoad={() => setImageLoaded(true)}
+														className={clsx(
+															'h-[500px] w-full md:w-full md:mx-auto rounded-lg object-cover objec-center',
+															{
+																'animate-bg-pulse': !imageLoaded,
+															},
+														)}
 													/>
-													{existingImage ? null : (
-														<div className="pointer-events-none absolute -right-0.5 -top-0.5 rotate-12 rounded-sm bg-secondary-100 px-2 py-1 text-xs text-secondary-foreground shadow-md">
+													{existingImage ? (
+														<div className="pointer-events-none absolute -right-0.5 -top-0.5 rotate-12 rounded-sm bg-secondary-100 px-2 py-1 text-sm text-secondary-foreground shadow-md">
+															edit
+														</div>
+													) : (
+														<div className="pointer-events-none absolute -right-0.5 -top-0.5 rotate-12 rounded-sm bg-secondary-100 px-2 py-1 text-sm text-secondary-foreground shadow-md">
 															new
 														</div>
 													)}
@@ -602,7 +688,7 @@ export function EventForm({
 														setPreviewImage(null)
 													}
 												}}
-												accept="image/*"
+												accept=".png,.gif,.jpeg,.jpg,.webp,.svg"
 												{...getInputProps(imageField.file, {type: 'file'})}
 											/>
 										</label>

@@ -32,6 +32,14 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 					question: true,
 				},
 			},
+			image: {
+				select: {
+					id: true,
+					variants: {
+						select: {url: true},
+					},
+				},
+			},
 		},
 	})
 	invariantResponse(event, 'Event not found', {status: 404})

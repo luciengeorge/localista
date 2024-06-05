@@ -18,6 +18,8 @@ const schema = z.object({
 	CLOUDINARY_API_KEY: z.string(),
 	CLOUDINARY_API_SECRET: z.string(),
 	CLOUDINARY_CLOUD_NAME: z.string(),
+	CLOUDFLARE_API_TOKEN: z.string(),
+	CLOUDFLARE_ACCOUNT_ID: z.string(),
 })
 
 declare global {

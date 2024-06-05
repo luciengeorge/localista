@@ -1,5 +1,8 @@
 import {writeAsyncIterableToWritable} from '@remix-run/node'
-import cloudinary from 'cloudinary'
+import cloudinary, {
+	type UploadApiErrorResponse,
+	type UploadApiResponse,
+} from 'cloudinary'
 
 cloudinary.v2.config({
 	cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -14,18 +17,23 @@ export async function uploadImage({
 	data: AsyncIterable<Uint8Array>
 	folderName: string
 }) {
-	const uploadPromise = new Promise(async (resolve, reject) => {
-		const uploadStream = cloudinary.v2.uploader.upload_stream(
-			{folder: folderName},
-			(error, result) => {
-				if (error) {
-					reject(error)
-					return
-				}
-				resolve(result)
-			},
-		)
-		await writeAsyncIterableToWritable(data, uploadStream)
-	})
+	const uploadPromise = new Promise<UploadApiResponse>(
+		async (resolve, reject) => {
+			const uploadStream = cloudinary.v2.uploader.upload_stream(
+				{folder: folderName},
+				(
+					error: UploadApiErrorResponse | undefined,
+					result: UploadApiResponse | undefined,
+				) => {
+					if (error || !result) {
+						reject(error)
+						return
+					}
+					resolve(result)
+				},
+			)
+			await writeAsyncIterableToWritable(data, uploadStream)
+		},
+	)
 	return uploadPromise
 }

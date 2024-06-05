@@ -12,6 +12,7 @@ import {
 	isRouteErrorResponse,
 	useLoaderData,
 	useRouteError,
+	useRouteLoaderData,
 } from '@remix-run/react'
 import {AuthenticityTokenProvider} from 'remix-utils/csrf/react'
 import {HoneypotProvider} from 'remix-utils/honeypot/react'
@@ -160,6 +161,8 @@ export default function AppWithProviders() {
 
 export function ErrorBoundary() {
 	const error = useRouteError()
+	const data = useRouteLoaderData<typeof loader>('root')
+	console.log(data)
 	const message404 =
 		isRouteErrorResponse(error) && error.data === 'client_not_found'
 			? "Sorry, it looks like this account doesn't exist."
@@ -173,29 +176,44 @@ export function ErrorBoundary() {
 			? 'mailto:hello@localista.club'
 			: '/'
 	return (
-		<GeneralErrorBoundary
-			statusHandlers={{
-				404: () => (
-					<Document>
-						<Error
-							statusCode={404}
-							title="Page not found"
-							message={message404}
-							ctaText={linkText404}
-							ctaPath={linkPath404}
-						/>
-					</Document>
-				),
-				500: () => (
-					<Document>
-						<Error
-							statusCode={500}
-							title="Sorry, something went wrong"
-							message="We're working on getting this fixed as soon as we can"
-						/>
-					</Document>
-				),
-			}}
-		/>
+		<HoneypotProvider {...data?.honeyProps}>
+			<AuthenticityTokenProvider token={data?.csrfToken || ''}>
+				<GeneralErrorBoundary
+					statusHandlers={{
+						404: () => (
+							<Document>
+								<Error statusCode={404}>
+									<Error.Title>Page not found</Error.Title>
+									<Error.Message>{message404}</Error.Message>
+									<Error.CTA to={linkPath404}>{linkText404}</Error.CTA>
+								</Error>
+							</Document>
+						),
+						403: () => (
+							<Document>
+								<Error statusCode={403}>
+									<Error.Title>Forbidden</Error.Title>
+									<Error.Message>
+										You don't have permission to access this page
+									</Error.Message>
+									<Error.CTA to="/">Go back home</Error.CTA>
+								</Error>
+							</Document>
+						),
+						500: () => (
+							<Document>
+								<Error statusCode={500}>
+									<Error.Title>Sorry, something went wrong</Error.Title>
+									<Error.Message>
+										We're working on getting this fixed as soon as we can
+									</Error.Message>
+									<Error.CTA to="/">Go back home</Error.CTA>
+								</Error>
+							</Document>
+						),
+					}}
+				/>
+			</AuthenticityTokenProvider>
+		</HoneypotProvider>
 	)
 }

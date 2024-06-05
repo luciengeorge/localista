@@ -36,7 +36,9 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			image: {
 				select: {
 					id: true,
-					url: true,
+					variants: {
+						select: {url: true},
+					},
 				},
 			},
 		},

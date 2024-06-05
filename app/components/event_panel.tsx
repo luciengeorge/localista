@@ -98,33 +98,38 @@ export function EventPanel({
 												</div>
 											</div>
 										</div>
-										<div>
-											<div className="pb-1 sm:pb-6">
-												<div>
-													<div className="mt-6 px-4 sm:mt-8 sm:flex sm:items-end sm:px-6">
-														<div className="sm:flex-1">
-															<div>
-																<div className="flex items-center justify-between">
-																	{loading ? (
-																		<div className="h-5 w-5 bg-secondary-300 rounded-full animate-pulse"></div>
-																	) : (
-																		<>
-																			<h3 className="text-xl font-bold text-secondary-950 sm:text-2xl">
-																				{event.title}
-																			</h3>
-																			<Badge
-																				variant={
-																					event.draft ? 'default' : 'success'
-																				}
-																			>
-																				{event.draft ? 'Draft' : 'Live'}
-																			</Badge>
-																		</>
-																	)}
-																</div>
-															</div>
-														</div>
+										<div className="pb-1 sm:pb-6">
+											<div className="mt-6 px-4 sm:mt-8 sm:flex sm:items-end sm:px-6">
+												<div className="sm:flex-1">
+													<div className="flex items-center justify-between">
+														{loading ? (
+															<>
+																<div className="h-5 w-48 bg-secondary-300 rounded-full animate-pulse" />
+																<div className="h-5 w-10 bg-secondary-300 rounded-full animate-pulse" />
+															</>
+														) : (
+															<>
+																<h3 className="text-xl font-bold text-secondary-950 sm:text-2xl">
+																	{event.title}
+																</h3>
+																<Badge
+																	variant={event.draft ? 'default' : 'success'}
+																>
+																	{event.draft ? 'Draft' : 'Live'}
+																</Badge>
+															</>
+														)}
 													</div>
+
+													{!loading && event.image?.variants[0]?.url ? (
+														<img
+															src={event.image.variants[0].url}
+															alt={event.title}
+															className="w-full h-96 object-cover object-center my-4 rounded-lg"
+														/>
+													) : (
+														<div className="h-96 w-full bg-secondary-300 rounded-lg my-4 animate-pulse"></div>
+													)}
 												</div>
 											</div>
 											<div className="px-4 pb-5 pt-5 sm:px-0 sm:pt-0">
