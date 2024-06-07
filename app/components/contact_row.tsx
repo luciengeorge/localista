@@ -15,12 +15,14 @@ export function ContactRow({
 	total,
 	instanceUrl,
 	customFields,
+	page,
 }: {
 	contact: SerializeFrom<EditableContact>
 	index: number
 	total: number
 	instanceUrl?: string
 	customFields: Array<Pick<CustomField, 'id' | 'name' | 'label'>>
+	page: number
 }) {
 	const [open, setOpen] = useState(false)
 	const birthdate = contact.birthdate
@@ -137,7 +139,10 @@ export function ContactRow({
 				)}
 				data-label="Actions"
 			>
-				<Link to={`/contacts/${contact.id}/edit`} prefetch="intent">
+				<Link
+					to={`/contacts/${contact.id}/edit?page=${page}`}
+					prefetch="intent"
+				>
 					<EditIcon className="size-5" />
 					<span className="sr-only">Edit {contact.name}</span>
 				</Link>

@@ -13,8 +13,11 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	await requireUser(request)
 
 	const {id} = params
-	console.log(id)
 	invariantResponse(id, 'Contact ID is required', {status: 400})
+
+	const url = new URL(request.url)
+	const searchParams = url.searchParams
+	const page = searchParams.get('page') || '1'
 	const contact = await prisma.contact.findUnique({
 		where: {id},
 		omit: {createdAt: true, updatedAt: true, clientId: true, accountId: true},
@@ -30,11 +33,11 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	})
 	invariantResponse(contact, 'Not Found', {status: 404})
 
-	return json({contact})
+	return json({contact, page})
 }
 
 export default function EditContact() {
-	const {contact} = useLoaderData<typeof loader>()
+	const {contact, page} = useLoaderData<typeof loader>()
 
-	return <ContactForm contact={contact} />
+	return <ContactForm contact={contact} page={page} />
 }

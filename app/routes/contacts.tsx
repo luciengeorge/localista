@@ -3,13 +3,22 @@ import {json, type LoaderFunctionArgs} from '@remix-run/node'
 import {Link, Outlet, useLoaderData} from '@remix-run/react'
 import {ContactRow} from '~/components/contact_row'
 import {ContactAddIcon} from '~/components/icons/contact_add_icon'
+import {Pagination} from '~/components/pagination'
 import {requireUser} from '~/utils/auth.server.ts'
 import {requireClient} from '~/utils/client.server.ts'
 import {prisma} from '~/utils/db.server.ts'
 
+const PAGE_SIZE = 10
+const BASE = 10
+
 export async function loader({request}: LoaderFunctionArgs) {
 	await requireUser(request)
 	const client = await requireClient(request)
+	const url = new URL(request.url)
+	const searchParams = url.searchParams
+	const page = searchParams.get('page') || '1'
+	const pageNumber = parseInt(page, BASE)
+	const pageSize = PAGE_SIZE
 	const connection = await prisma.connection.findUnique({
 		where: {
 			clientId_providerName: {
@@ -30,7 +39,13 @@ export async function loader({request}: LoaderFunctionArgs) {
 		select: {id: true, name: true, label: true},
 	})
 
+	const totalContactCount = await prisma.contact.count({
+		where: {clientId: client.id},
+	})
+	const totalPages = Math.ceil(totalContactCount / pageSize)
 	const contacts = await prisma.contact.findMany({
+		take: pageSize,
+		skip: (pageNumber - 1) * pageSize,
 		where: {clientId: client.id},
 		omit: {createdAt: true, updatedAt: true, accountId: true, clientId: true},
 		include: {
@@ -45,11 +60,22 @@ export async function loader({request}: LoaderFunctionArgs) {
 		orderBy: {createdAt: 'asc'},
 	})
 
-	return json({contacts, connection, customFields})
+	return json({
+		contacts,
+		pagination: {
+			currentPage: pageNumber,
+			totalPages,
+			hasPreviousPage: pageNumber > 1,
+			hasNextPage: pageNumber < totalPages,
+		},
+		connection,
+		customFields,
+	})
 }
 
 export default function Contacts() {
-	const {contacts, connection, customFields} = useLoaderData<typeof loader>()
+	const {contacts, connection, customFields, pagination} =
+		useLoaderData<typeof loader>()
 
 	return (
 		<div className="flex flex-col h-full">
@@ -168,12 +194,14 @@ export default function Contacts() {
 											index={index}
 											instanceUrl={connection?.instanceUrl}
 											customFields={customFields}
+											page={pagination.currentPage}
 										/>
 									))}
 								</tbody>
 							</table>
 						</div>
 					</div>
+					<Pagination pages={pagination?.totalPages || 0} />
 				</div>
 			)}
 			<Outlet />
