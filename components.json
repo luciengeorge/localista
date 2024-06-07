@@ -5,7 +5,7 @@
   "tsx": true,
   "tailwind": {
     "config": "tailwind.config.ts",
-    "css": "~/assets/stylesheets/tailwind.css",
+    "css": "app/assets/stylesheets/tailwind.css",
     "baseColor": "slate",
     "cssVariables": true,
     "prefix": ""
