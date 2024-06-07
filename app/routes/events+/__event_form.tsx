@@ -42,7 +42,7 @@ import {
 	TextareaField,
 	type ComboboxRecord,
 } from '~/components/forms.tsx'
-import {CameraAddIcon} from '~/components/icons/camera_add_icon'
+import {LocalistaEnvelope} from '~/components/icons/localista_envelope'
 import {Label} from '~/components/label'
 import {QuestionFieldset} from '~/components/question_fieldset'
 import {Spinner} from '~/components/spinner.tsx'
@@ -428,7 +428,7 @@ export function EventForm({
 				</button>
 				{event?.id ? <input type="hidden" name="id" value={event.id} /> : null}
 				<div className="grid grid-cols-2 gap-x-10">
-					<div>
+					<div className="order-2 md:order-1">
 						<Field
 							inputProps={{
 								...getInputProps(fields.title, {type: 'text'}),
@@ -620,7 +620,7 @@ export function EventForm({
 							errors={fields.description.errors}
 						/>
 					</div>
-					<div>
+					<div className="order-1 md:order-2">
 						<fieldset {...getFieldsetProps(fields.image)}>
 							<div className="flex flex-col">
 								<div className="w-full">
@@ -664,7 +664,7 @@ export function EventForm({
 												<div
 													className={`flex h-[500px] w-full md:w-full md:mx-auto items-center justify-center rounded-lg border ${fields.image.errors?.length ? 'border-foreground-destructive' : 'border-foreground-muted'} text-4xl text-muted-foreground`}
 												>
-													<CameraAddIcon name="plus" className="size-1/2" />
+													<LocalistaEnvelope className="size-1/4" />
 												</div>
 											)}
 											{existingImage ? (
