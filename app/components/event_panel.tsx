@@ -6,13 +6,15 @@ import {
 } from '@headlessui/react'
 import {XMarkIcon} from '@heroicons/react/24/outline'
 import {useFetcher} from '@remix-run/react'
+import clsx from 'clsx'
 import {format} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
-import {useEffect} from 'react'
+import {useEffect, useState} from 'react'
 import {Fragment} from 'react/jsx-runtime'
 import {type loader} from '~/routes/events+/$id'
 import {formatAddress} from '~/utils/extensions/event_address'
 import {Badge} from './badge'
+import {LocalistaEnvelope} from './icons/localista_envelope'
 
 export function EventPanel({
 	eventId,
@@ -43,6 +45,7 @@ export function EventPanel({
 
 	const startDate = event ? toZonedTime(event.startDate, event.timezone) : null
 	const endDate = event ? toZonedTime(event.endDate, event.timezone) : null
+	const [imageLoaded, setImageLoaded] = useState(false)
 
 	return (
 		<Transition show={!!eventId} as={Fragment}>
@@ -121,14 +124,24 @@ export function EventPanel({
 														)}
 													</div>
 
-													{!loading && event.image?.variants[0]?.url ? (
+													{loading ? (
+														<div className="h-96 w-full bg-secondary-300 rounded-lg my-4 animate-pulse" />
+													) : event.image?.variants[0]?.url ? (
 														<img
 															src={event.image.variants[0].url}
 															alt={event.title}
-															className="w-full h-96 object-cover object-center my-4 rounded-lg"
+															onLoad={() => setImageLoaded(true)}
+															className={clsx(
+																'w-full h-96 object-cover object-center my-4 rounded-lg',
+																{
+																	'animate-bg-pulse': !imageLoaded,
+																},
+															)}
 														/>
 													) : (
-														<div className="h-96 w-full bg-secondary-300 rounded-lg my-4 animate-pulse"></div>
+														<div className="h-96 w-full bg-primary-300 rounded-lg my-4  flex items-center justify-center">
+															<LocalistaEnvelope className="size-1/4" />
+														</div>
 													)}
 												</div>
 											</div>

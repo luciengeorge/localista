@@ -323,6 +323,7 @@ export function ContactForm({
 													textareaProps={{
 														...getTextareaProps(fields.description),
 														className: 'resize-none',
+														placeholder: 'Jot something down here...',
 													}}
 													labelProps={{
 														htmlFor: fields.description.id,
