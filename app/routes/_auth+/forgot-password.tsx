@@ -6,10 +6,10 @@ import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {safeRedirect} from 'remix-utils/safe-redirect'
 import {z} from 'zod'
+import {Button} from '~/components/button.tsx'
 import {ForgotPasswordEmail} from '~/components/emails/forgot_password_email.tsx'
 import {ErrorList, Field} from '~/components/forms.tsx'
 import {Spinner} from '~/components/spinner.tsx'
-import {SubmitButton} from '~/components/submit_button.tsx'
 import {requireAnonymous} from '~/utils/auth.server.ts'
 import {ForgotPasswordSchema} from '~/utils/auth_schemas.ts'
 import {validateCSRF} from '~/utils/csrf.server.ts'
@@ -154,7 +154,7 @@ export default function ForgotPassword() {
 						errors={fields.email.errors}
 					/>
 					<ErrorList errors={form.errors} id={form.errorId} />
-					<SubmitButton
+					<Button
 						className="w-full flex gap-3"
 						disabled={isPending}
 						variant={
@@ -168,7 +168,7 @@ export default function ForgotPassword() {
 							Get reset link
 						</span>
 						<Spinner active={isPending} />
-					</SubmitButton>
+					</Button>
 					<p>
 						Have an account?{' '}
 						<Link

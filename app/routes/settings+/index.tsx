@@ -3,12 +3,12 @@ import {json, type LoaderFunctionArgs} from '@remix-run/node'
 import {Form, useLoaderData} from '@remix-run/react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
+import {Button} from '~/components/button.tsx'
 import {
 	ProviderConnectionForm,
 	providerNames,
 } from '~/components/provider_connection_form.tsx'
 import {Spinner} from '~/components/spinner.tsx'
-import {SubmitButton} from '~/components/submit_button.tsx'
 import {requireUser} from '~/utils/auth.server.ts'
 import {requireClient} from '~/utils/client.server.ts'
 import {prisma} from '~/utils/db.server.ts'
@@ -46,12 +46,9 @@ export default function SettingsIndex() {
 						>
 							<AuthenticityTokenInput />
 							<HoneypotInputs />
-							<SubmitButton
-								type="submit"
-								className="button flex gap-3 items-center"
-							>
+							<Button type="submit" className="button flex gap-3 items-center">
 								Disconnect <Spinner active={isPending} />
-							</SubmitButton>
+							</Button>
 						</Form>
 					</li>
 				))}

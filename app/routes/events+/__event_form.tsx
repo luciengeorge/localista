@@ -34,8 +34,9 @@ import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {serverOnly$} from 'vite-env-only'
 import {z} from 'zod'
+import {Button} from '~/components/button.tsx'
 import {
-	CheckboxField,
+	// CheckboxField,
 	ComboboxField,
 	ErrorList,
 	Field,
@@ -43,10 +44,8 @@ import {
 	type ComboboxRecord,
 } from '~/components/forms.tsx'
 import {LocalistaEnvelope} from '~/components/icons/localista_envelope'
-import {Label} from '~/components/label'
-import {QuestionFieldset} from '~/components/question_fieldset'
+// import {QuestionFieldset} from '~/components/question_fieldset'
 import {Spinner} from '~/components/spinner.tsx'
-import {SubmitButton} from '~/components/submit_button.tsx'
 import {deleteCloudflareImageTask} from '~/tasks/delete_cloudflare_image_task'
 import {requireUser} from '~/utils/auth.server.ts'
 import {requireClient} from '~/utils/client.server.ts'
@@ -108,21 +107,21 @@ export const EventFormSchema = z.object({
 		.gt(0, {message: 'Capacity must be greater than 0'})
 		.int({message: 'Capacity must be a whole number'})
 		.optional(),
-	publicGuestList: z.boolean().optional(),
-	guestListApproval: z.boolean().optional(),
-	additionalLink: z.string().url().optional(),
-	questions: z.array(QuestionFieldsetSchema).optional(),
+	// publicGuestList: z.boolean().optional(),
+	// guestListApproval: z.boolean().optional(),
+	// additionalLink: z.string().url().optional(),
+	// questions: z.array(QuestionFieldsetSchema).optional(),
 	image: ImageFieldsetSchema,
 	submit: z.enum(['submit', 'draft']),
 })
 
-type QuestionFieldset = z.infer<typeof QuestionFieldsetSchema>
+// type QuestionFieldset = z.infer<typeof QuestionFieldsetSchema>
 
-function questionHasId(
-	question: QuestionFieldset,
-): question is QuestionFieldset & {id: NonNullable<QuestionFieldset['id']>} {
-	return question.id != null
-}
+// function questionHasId(
+// 	question: QuestionFieldset,
+// ): question is QuestionFieldset & {id: NonNullable<QuestionFieldset['id']>} {
+// 	return question.id != null
+// }
 
 export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 	await requireUser(request)
@@ -135,7 +134,8 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 
 	const submission = await parseWithZod(formData, {
 		schema: EventFormSchema.transform(
-			async ({questions = [], ...data}, ctx) => {
+			// async ({questions = [], ...data}, ctx) => {
+			async (data, ctx) => {
 				const timezones = moment.tz.names()
 				if (!timezones.includes(data.timezone)) {
 					ctx.addIssue({
@@ -214,20 +214,20 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 						...data.address,
 						type: AddressType.EVENT,
 					},
-					newQuestions: questions
-						.filter(question => Boolean(question.question) && !question.id)
-						.map(({id, required, ...question}) => ({
-							...question,
-							required: required ?? false,
-						})) as Array<Required<QuestionFieldset>>,
-					updateQuestions: questions
-						.filter(
-							question => Boolean(question.question) && questionHasId(question),
-						)
-						.map(({required, ...question}) => ({
-							...question,
-							required: required ?? false,
-						})) as Array<Required<QuestionFieldset>>,
+					// newQuestions: questions
+					// 	.filter(question => Boolean(question.question) && !question.id)
+					// 	.map(({id, required, ...question}) => ({
+					// 		...question,
+					// 		required: required ?? false,
+					// 	})) as Array<Required<QuestionFieldset>>,
+					// updateQuestions: questions
+					// 	.filter(
+					// 		question => Boolean(question.question) && questionHasId(question),
+					// 	)
+					// 	.map(({required, ...question}) => ({
+					// 		...question,
+					// 		required: required ?? false,
+					// 	})) as Array<Required<QuestionFieldset>>,
 					image: imageData
 						? {
 								...imageData,
@@ -264,8 +264,8 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 		submit,
 		address,
 		image,
-		newQuestions,
-		updateQuestions,
+		// newQuestions,
+		// updateQuestions,
 		...eventData
 	} = submission.value
 
@@ -285,20 +285,20 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 		where: {id},
 		create: {
 			...eventData,
-			questions: {
-				create: newQuestions,
-			},
+			// questions: {
+			// 	create: newQuestions,
+			// },
 			image: {
 				create: imageData,
 			},
 		},
 		update: {
 			...eventData,
-			questions: {
-				deleteMany: {id: {notIn: updateQuestions.map(i => i.id)}},
-				updateMany: updateQuestions.map(i => ({where: {id: i.id}, data: i})),
-				create: newQuestions,
-			},
+			// questions: {
+			// 	deleteMany: {id: {notIn: updateQuestions.map(i => i.id)}},
+			// 	updateMany: updateQuestions.map(i => ({where: {id: i.id}, data: i})),
+			// 	create: newQuestions,
+			// },
 			image: {
 				...(image?.id ? {delete: {id: image?.id}} : {}),
 				create: imageData,
@@ -382,7 +382,7 @@ export function EventForm({
 			endDate: defaultEndDate,
 			timezone: event?.timezone ?? localTimezone,
 			...(event ? event : {}),
-			questions: event?.questions ?? [{}],
+			// questions: event?.questions ?? [{}],
 			image: event?.image,
 		},
 		onValidate({formData}) {
@@ -391,7 +391,7 @@ export function EventForm({
 	})
 
 	const address = fields.address.getFieldset()
-	const questions = fields.questions.getFieldList()
+	// const questions = fields.questions.getFieldList()
 
 	const isPending = useIsPending()
 	const {target, client} = usePlaceKit(placeKitApiKey)
@@ -702,7 +702,7 @@ export function EventForm({
 								</div>
 							</div>
 						</fieldset>
-						<div className="min-h-[104px]">
+						{/* <div className="min-h-[104px]">
 							<h4 className="text-secondary-900 mb-4">Guest List Approval</h4>
 							<CheckboxField
 								buttonProps={{
@@ -736,9 +736,9 @@ export function EventForm({
 								wrapper={{className: 'flex-row-reverse justify-between'}}
 								errorsClassName="min-h-[32px]"
 							/>
-						</div>
+						</div> */}
 
-						<Field
+						{/* <Field
 							inputProps={{
 								...getInputProps(fields.additionalLink, {type: 'text'}),
 								placeholder: 'https://example.com',
@@ -748,8 +748,8 @@ export function EventForm({
 								children: 'Additional Link',
 								className: 'text-secondary-700',
 							}}
-						/>
-						<div className="mb-10">
+						/> */}
+						{/* <div className="mb-10">
 							<h4 className="text-secondary-900 mb-3">Questionnaire</h4>
 							<Label>Ask guests questions when they RSVP</Label>
 						</div>
@@ -766,20 +766,20 @@ export function EventForm({
 							))}
 						</ul>
 						<div className="flex justify-end">
-							<SubmitButton
+							<Button
 								{...form.insert.getButtonProps({name: fields.questions.name})}
 								variant="link"
 								className="group flex gap-3 items-centern !outline-none !border-0 !ring-0"
 							>
 								<span>add a question</span>
-							</SubmitButton>
-						</div>
+							</Button>
+						</div> */}
 					</div>
 				</div>
 			</div>
 
 			<div className="flex flex-row-reverse justify-start gap-3">
-				<SubmitButton
+				<Button
 					type="submit"
 					className="flex gap-3 items-center justify-center"
 					value="submit"
@@ -797,18 +797,18 @@ export function EventForm({
 						Boolean(address.state.errors?.length) ||
 						Boolean(address.postalCode.errors?.length) ||
 						Boolean(address.country.errors?.length) ||
-						Boolean(fields.capacity.errors?.length) ||
-						Boolean(fields.guestListApproval.errors?.length) ||
-						Boolean(fields.publicGuestList.errors?.length) ||
-						Boolean(fields.questions.errors?.length)
-							? 'destructive'
+						Boolean(fields.capacity.errors?.length) // ||
+							? // Boolean(fields.guestListApproval.errors?.length) ||
+								// Boolean(fields.publicGuestList.errors?.length) ||
+								// Boolean(fields.questions.errors?.length)
+								'destructive'
 							: 'default'
 					}
 				>
 					<span>Next</span>
 					<Spinner active={isPending} />
-				</SubmitButton>
-				<SubmitButton
+				</Button>
+				<Button
 					variant="outline"
 					type="submit"
 					value="draft"
@@ -817,7 +817,7 @@ export function EventForm({
 					className="flex gap-3 items-center justify-center"
 				>
 					<span>Save for later</span>
-				</SubmitButton>
+				</Button>
 				<Spinner active={isPending} />
 			</div>
 		</Form>

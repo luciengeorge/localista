@@ -23,6 +23,13 @@ export function ContactRow({
 	customFields: Array<Pick<CustomField, 'id' | 'name' | 'label'>>
 }) {
 	const [open, setOpen] = useState(false)
+	const birthdate = contact.birthdate
+		? new Date(contact.birthdate).toLocaleDateString('en-US', {
+				month: 'long',
+				day: 'numeric',
+				year: 'numeric',
+			})
+		: null
 
 	return (
 		<tr key={contact.id}>
@@ -98,7 +105,7 @@ export function ContactRow({
 				)}
 				data-label="Birthdate"
 			>
-				{contact.birthdate ?? <MinusIcon className="size-4 text-gray-500" />}
+				{birthdate ?? <MinusIcon className="size-4 text-gray-500" />}
 			</td>
 			<td
 				className={clsx(

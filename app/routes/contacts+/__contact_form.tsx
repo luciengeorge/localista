@@ -3,6 +3,7 @@ import {
 	getInputProps,
 	getTextareaProps,
 	useForm,
+	useInputControl,
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {
@@ -17,14 +18,17 @@ import {type Contact, type ContactCustomField} from '@prisma/client'
 import {json, type ActionFunctionArgs} from '@remix-run/node'
 import {Form, Link, useActionData, useNavigate} from '@remix-run/react'
 import {useCallback, useEffect, useState} from 'react'
+import 'react-phone-number-input/style.css'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {serverOnly$} from 'vite-env-only'
 import {z} from 'zod'
-import {Field, TextareaField} from '~/components/forms'
+import {Button} from '~/components/button'
+import {ErrorList, Field, TextareaField} from '~/components/forms'
 import {ContactAddIcon} from '~/components/icons/contact_add_icon'
+import {Label} from '~/components/label'
+import {PhoneInput} from '~/components/phone_input'
 import {Spinner} from '~/components/spinner'
-import {SubmitButton} from '~/components/submit_button'
 import {requireUser} from '~/utils/auth.server'
 import {requireClient} from '~/utils/client.server'
 import {validateCSRF} from '~/utils/csrf.server'
@@ -124,6 +128,8 @@ export function ContactForm({contact}: {contact?: EditableContact}) {
 		setOpen(false)
 		setTimeout(() => navigate('/contacts'), 200)
 	}, [navigate])
+	const phoneField = useInputControl(fields.phone)
+	const mobilePhoneField = useInputControl(fields.mobilePhone)
 
 	useEffect(() => {
 		setOpen(true)
@@ -232,7 +238,7 @@ export function ContactForm({contact}: {contact?: EditableContact}) {
 												<Field
 													inputProps={{
 														...getInputProps(fields.birthdate, {
-															type: 'text',
+															type: 'date',
 														}),
 														placeholder: '1999-01-01',
 													}}
@@ -242,30 +248,26 @@ export function ContactForm({contact}: {contact?: EditableContact}) {
 													}}
 													errors={fields.birthdate.errors}
 												/>
-												<Field
-													inputProps={{
-														...getInputProps(fields.phone, {type: 'text'}),
-														placeholder: '(123) 456 789',
-													}}
-													labelProps={{
-														htmlFor: fields.phone.id,
-														children: 'Phone',
-													}}
-													errors={fields.phone.errors}
+												<Label htmlFor={fields.phone.id}>Phone</Label>
+												<PhoneInput
+													{...getInputProps(fields.phone, {type: 'text'})}
+													onChange={phoneField.change}
+													placeholder="+1 (702) 123-4567"
 												/>
-												<Field
-													inputProps={{
-														...getInputProps(fields.mobilePhone, {
-															type: 'text',
-														}),
-														placeholder: '(123) 456 789',
-													}}
-													labelProps={{
-														htmlFor: fields.mobilePhone.id,
-														children: 'Mobile Phone',
-													}}
-													errors={fields.mobilePhone.errors}
+												<div className="min-h-[32px]">
+													<ErrorList errors={fields.phone.errors} />
+												</div>
+												<Label htmlFor={fields.mobilePhone.id}>
+													Mobile Phone
+												</Label>
+												<PhoneInput
+													{...getInputProps(fields.mobilePhone, {type: 'text'})}
+													onChange={mobilePhoneField.change}
+													placeholder="+1 (702) 123-4567"
 												/>
+												<div className="min-h-[32px]">
+													<ErrorList errors={fields.mobilePhone.errors} />
+												</div>
 												<TextareaField
 													textareaProps={{
 														...getTextareaProps(fields.description),
@@ -284,7 +286,7 @@ export function ContactForm({contact}: {contact?: EditableContact}) {
 													>
 														Cancel
 													</Link>
-													<SubmitButton
+													<Button
 														disabled={isPending}
 														className="flex items-center gap-3"
 														variant={
@@ -298,7 +300,7 @@ export function ContactForm({contact}: {contact?: EditableContact}) {
 													>
 														{contact ? 'Edit' : 'Add'}{' '}
 														<Spinner active={isPending} />
-													</SubmitButton>
+													</Button>
 												</div>
 											</Form>
 										</div>
