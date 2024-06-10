@@ -12,9 +12,9 @@ import {Form, useActionData} from '@remix-run/react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {serverOnly$} from 'vite-env-only'
+import {Button} from '~/components/button.tsx'
 import {ErrorList, Field} from '~/components/forms.tsx'
 import {Spinner} from '~/components/spinner.tsx'
-import {SubmitButton} from '~/components/submit_button.tsx'
 import {requireAnonymous, resetUserPassword} from '~/utils/auth.server.ts'
 import {ResetPasswordSchema} from '~/utils/auth_schemas.ts'
 import {validateCSRF} from '~/utils/csrf.server.ts'
@@ -192,7 +192,7 @@ export default function ResetPassword() {
 						errors={fields.confirmPassword.errors}
 					/>
 					<ErrorList errors={form.errors} />
-					<SubmitButton
+					<Button
 						className="w-full flex gap-3"
 						disabled={isPending}
 						variant={
@@ -207,7 +207,7 @@ export default function ResetPassword() {
 							Login
 						</span>
 						<Spinner active={isPending} />
-					</SubmitButton>
+					</Button>
 				</Form>
 			</div>
 		</>

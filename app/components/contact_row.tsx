@@ -15,14 +15,23 @@ export function ContactRow({
 	total,
 	instanceUrl,
 	customFields,
+	page,
 }: {
 	contact: SerializeFrom<EditableContact>
 	index: number
 	total: number
 	instanceUrl?: string
 	customFields: Array<Pick<CustomField, 'id' | 'name' | 'label'>>
+	page: number
 }) {
 	const [open, setOpen] = useState(false)
+	const birthdate = contact.birthdate
+		? new Date(contact.birthdate).toLocaleDateString('en-US', {
+				month: 'long',
+				day: 'numeric',
+				year: 'numeric',
+			})
+		: null
 
 	return (
 		<tr key={contact.id}>
@@ -40,7 +49,7 @@ export function ContactRow({
 						className="size-5 rounded-full"
 					/>
 				) : (
-					<div className="size-6 rounded-full bg-secondary-300 flex items-center justify-center text-xs">
+					<div className="size-6 rounded-full bg-secondary-100 flex items-center justify-center text-xs">
 						{contact.firstName?.[0]?.toUpperCase()}
 						{contact.lastName?.[0]?.toUpperCase()}
 					</div>
@@ -98,7 +107,7 @@ export function ContactRow({
 				)}
 				data-label="Birthdate"
 			>
-				{contact.birthdate ?? <MinusIcon className="size-4 text-gray-500" />}
+				{birthdate ?? <MinusIcon className="size-4 text-gray-500" />}
 			</td>
 			<td
 				className={clsx(
@@ -130,7 +139,10 @@ export function ContactRow({
 				)}
 				data-label="Actions"
 			>
-				<Link to={`/contacts/${contact.id}/edit`} prefetch="intent">
+				<Link
+					to={`/contacts/${contact.id}/edit?page=${page}`}
+					prefetch="intent"
+				>
 					<EditIcon className="size-5" />
 					<span className="sr-only">Edit {contact.name}</span>
 				</Link>

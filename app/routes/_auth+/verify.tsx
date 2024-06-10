@@ -17,9 +17,9 @@ import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {serverOnly$} from 'vite-env-only'
 import {z} from 'zod'
+import {Button} from '~/components/button.tsx'
 import {ErrorList, Field} from '~/components/forms.tsx'
 import {Spinner} from '~/components/spinner.tsx'
-import {SubmitButton} from '~/components/submit_button.tsx'
 import {requireAnonymous} from '~/utils/auth.server.ts'
 import {
 	VerifySchema,
@@ -309,7 +309,7 @@ export default function Verify() {
 						{...getInputProps(fields[redirectToQueryParam], {type: 'hidden'})}
 					/>
 					<div className="flex items-center justify-between gap-6 pt-3">
-						<SubmitButton
+						<Button
 							className={`w-full gap-3`}
 							type="submit"
 							disabled={isPending}
@@ -324,7 +324,7 @@ export default function Verify() {
 								Verify
 							</span>{' '}
 							<Spinner active={isPending} />
-						</SubmitButton>
+						</Button>
 					</div>
 				</Form>
 			</div>

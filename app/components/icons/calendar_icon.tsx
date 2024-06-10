@@ -1,30 +1,47 @@
-import clsx from 'clsx'
-
-export function CalendarIcon({
-	className,
-	active = false,
-}: {
-	className?: string
-	active?: boolean
-}) {
+export function CalendarIcon(props: React.SVGProps<SVGSVGElement>) {
 	return (
 		<svg
-			width="27"
-			height="30"
-			viewBox="0 0 27 30"
-			fill="none"
 			xmlns="http://www.w3.org/2000/svg"
-			className={clsx('group', className)}
+			viewBox="0 0 24 24"
+			width={24}
+			height={24}
+			fill={'none'}
+			{...props}
 		>
 			<path
-				d="M26 12.1363H1M26 14.2196V10.4696C26 8.13604 26 6.96926 25.5459 6.07796C25.1464 5.29396 24.509 4.65654 23.725 4.25706C22.8337 3.80292 21.6669 3.80292 19.3333 3.80292H7.66667C5.33311 3.80292 4.16634 3.80292 3.27504 4.25706C2.49103 4.65654 1.85361 5.29396 1.45414 6.07796C1 6.96926 1 8.13604 1 10.4696V22.1363C1 24.4698 1 25.6366 1.45414 26.5279C1.85361 27.3119 2.49103 27.9493 3.27504 28.3488C4.16634 28.8029 5.33311 28.8029 7.66667 28.8029H14.1944M19.0556 1.02515V6.5807M7.94444 1.02515V6.5807M21.1356 20.0695C20.1637 18.9874 18.5429 18.6963 17.3252 19.6872C16.1075 20.6781 15.936 22.3349 16.8923 23.5068C17.8486 24.6788 21.1356 27.414 21.1356 27.414C21.1356 27.414 24.4225 24.6788 25.3788 23.5068C26.3351 22.3349 26.1846 20.6677 24.9459 19.6872C23.7073 18.7067 22.1075 18.9874 21.1356 20.0695Z"
-				stroke="#B7AA9A"
-				strokeWidth="1.55556"
+				d="M18 2V4M6 2V4"
+				stroke="currentColor"
+				strokeWidth="1.5"
 				strokeLinecap="round"
 				strokeLinejoin="round"
-				className={clsx('stroke-secondary-300 group-hover:stroke-primary-600', {
-					'!stroke-primary-600': active,
-				})}
+			/>
+			<path
+				d="M11.9955 13H12.0045M11.9955 17H12.0045M15.991 13H16M8 13H8.00897M8 17H8.00897"
+				stroke="currentColor"
+				strokeWidth="2"
+				strokeLinecap="round"
+				strokeLinejoin="round"
+			/>
+			<path
+				d="M3.5 8H20.5"
+				stroke="currentColor"
+				strokeWidth="1.5"
+				strokeLinecap="round"
+				strokeLinejoin="round"
+			/>
+			<path
+				d="M2.5 12.2432C2.5 7.88594 2.5 5.70728 3.75212 4.35364C5.00424 3 7.01949 3 11.05 3H12.95C16.9805 3 18.9958 3 20.2479 4.35364C21.5 5.70728 21.5 7.88594 21.5 12.2432V12.7568C21.5 17.1141 21.5 19.2927 20.2479 20.6464C18.9958 22 16.9805 22 12.95 22H11.05C7.01949 22 5.00424 22 3.75212 20.6464C2.5 19.2927 2.5 17.1141 2.5 12.7568V12.2432Z"
+				stroke="currentColor"
+				strokeWidth="1.5"
+				strokeLinecap="round"
+				strokeLinejoin="round"
+			/>
+			<path
+				d="M3 8H21"
+				stroke="currentColor"
+				strokeWidth="1.5"
+				strokeLinecap="round"
+				strokeLinejoin="round"
 			/>
 		</svg>
 	)

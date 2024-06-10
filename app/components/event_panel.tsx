@@ -5,14 +5,18 @@ import {
 	TransitionChild,
 } from '@headlessui/react'
 import {XMarkIcon} from '@heroicons/react/24/outline'
-import {useFetcher} from '@remix-run/react'
+import {Link, useFetcher} from '@remix-run/react'
+import clsx from 'clsx'
 import {format} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
-import {useEffect} from 'react'
+import {useEffect, useState} from 'react'
 import {Fragment} from 'react/jsx-runtime'
 import {type loader} from '~/routes/events+/$id'
-import {formatAddress} from '~/utils/extensions/event_address'
+import {formatAddress} from '~/utils/event_address'
+import {formatDateTime} from '~/utils/misc'
 import {Badge} from './badge'
+import {buttonVariants} from './button'
+import {LocalistaEnvelope} from './icons/localista_envelope'
 
 export function EventPanel({
 	eventId,
@@ -43,6 +47,7 @@ export function EventPanel({
 
 	const startDate = event ? toZonedTime(event.startDate, event.timezone) : null
 	const endDate = event ? toZonedTime(event.endDate, event.timezone) : null
+	const [imageLoaded, setImageLoaded] = useState(false)
 
 	return (
 		<Transition show={!!eventId} as={Fragment}>
@@ -98,33 +103,48 @@ export function EventPanel({
 												</div>
 											</div>
 										</div>
-										<div>
-											<div className="pb-1 sm:pb-6">
-												<div>
-													<div className="mt-6 px-4 sm:mt-8 sm:flex sm:items-end sm:px-6">
-														<div className="sm:flex-1">
-															<div>
-																<div className="flex items-center justify-between">
-																	{loading ? (
-																		<div className="h-5 w-5 bg-secondary-300 rounded-full animate-pulse"></div>
-																	) : (
-																		<>
-																			<h3 className="text-xl font-bold text-secondary-950 sm:text-2xl">
-																				{event.title}
-																			</h3>
-																			<Badge
-																				variant={
-																					event.draft ? 'default' : 'success'
-																				}
-																			>
-																				{event.draft ? 'Draft' : 'Live'}
-																			</Badge>
-																		</>
-																	)}
-																</div>
-															</div>
-														</div>
+										<div className="pb-1 sm:pb-6">
+											<div className="mt-6 px-4 sm:mt-8 sm:flex sm:items-end sm:px-6">
+												<div className="sm:flex-1">
+													<div className="flex items-center justify-between">
+														{loading ? (
+															<>
+																<div className="h-5 w-48 bg-secondary-300 rounded-full animate-pulse" />
+																<div className="h-5 w-10 bg-secondary-300 rounded-full animate-pulse" />
+															</>
+														) : (
+															<>
+																<h3 className="text-xl font-bold text-secondary-950 sm:text-2xl">
+																	{event.title}
+																</h3>
+																<Badge
+																	variant={event.draft ? 'default' : 'success'}
+																>
+																	{event.draft ? 'Draft' : 'Live'}
+																</Badge>
+															</>
+														)}
 													</div>
+
+													{loading ? (
+														<div className="h-96 w-full bg-secondary-300 rounded-lg my-4 animate-pulse" />
+													) : event.image?.variants[0]?.url ? (
+														<img
+															src={event.image.variants[0].url}
+															alt={event.title}
+															onLoad={() => setImageLoaded(true)}
+															className={clsx(
+																'w-full h-96 object-cover object-center my-4 rounded-lg',
+																{
+																	'animate-bg-pulse': !imageLoaded,
+																},
+															)}
+														/>
+													) : (
+														<div className="h-96 w-full bg-primary-300 rounded-lg my-4  flex items-center justify-center">
+															<LocalistaEnvelope className="size-1/4" />
+														</div>
+													)}
 												</div>
 											</div>
 											<div className="px-4 pb-5 pt-5 sm:px-0 sm:pt-0">
@@ -176,13 +196,7 @@ export function EventPanel({
 																		'yyyy-MM-dd HH:mm',
 																	)}
 																>
-																	{startDate.toLocaleString('en-US', {
-																		month: 'long',
-																		day: '2-digit',
-																		year: 'numeric',
-																		hour: 'numeric',
-																		minute: 'numeric',
-																	})}
+																	{formatDateTime(startDate)}
 																</time>
 															</dd>
 														) : (
@@ -202,13 +216,7 @@ export function EventPanel({
 																<time
 																	dateTime={format(endDate, 'yyyy-MM-dd HH:mm')}
 																>
-																	{endDate.toLocaleString('en-US', {
-																		month: 'long',
-																		day: '2-digit',
-																		year: 'numeric',
-																		hour: 'numeric',
-																		minute: 'numeric',
-																	})}
+																	{formatDateTime(endDate)}
 																</time>
 															</dd>
 														) : (
@@ -269,7 +277,7 @@ export function EventPanel({
 															)}
 														</dd>
 													</div>
-													<div>
+													{/* <div>
 														<dt className="text-sm font-medium text-secondary-500 sm:w-40 sm:flex-shrink-0">
 															Questions
 														</dt>
@@ -288,7 +296,24 @@ export function EventPanel({
 																<p className="text-gray-500">No questions</p>
 															)}
 														</dd>
-													</div>
+													</div> */}
+													{event ? (
+														<div>
+															<dt className="text-sm font-medium text-secondary-500 sm:w-40 sm:flex-shrink-0">
+																<p className="sr-only">View event details</p>
+															</dt>
+															<dd className="mt-1 text-sm text-secondary-950 sm:col-span-2 flex justify-end">
+																<Link
+																	to={`/events/${event.id}`}
+																	className={buttonVariants({
+																		variant: 'default',
+																	})}
+																>
+																	View event details
+																</Link>
+															</dd>
+														</div>
+													) : null}
 												</dl>
 											</div>
 										</div>

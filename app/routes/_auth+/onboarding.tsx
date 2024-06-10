@@ -20,9 +20,9 @@ import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {safeRedirect} from 'remix-utils/safe-redirect'
 import {serverOnly$} from 'vite-env-only'
 import {z} from 'zod'
+import {Button} from '~/components/button.tsx'
 import {CheckboxField, ErrorList, Field} from '~/components/forms.tsx'
 import {Spinner} from '~/components/spinner.tsx'
-import {SubmitButton} from '~/components/submit_button.tsx'
 import {
 	getSessionExpirationDate,
 	requireAnonymous,
@@ -274,7 +274,7 @@ export default function Onboarding() {
 					/>
 					<input {...getInputProps(fields.redirectTo, {type: 'hidden'})} />
 					<ErrorList errors={form.errors} id={form.errorId} />
-					<SubmitButton
+					<Button
 						className={`w-full gap-3`}
 						type="submit"
 						disabled={isPending}
@@ -295,7 +295,7 @@ export default function Onboarding() {
 							Register Now
 						</span>
 						<Spinner active={isPending} />
-					</SubmitButton>
+					</Button>
 				</Form>
 			</div>
 		</>

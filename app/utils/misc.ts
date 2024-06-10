@@ -106,3 +106,28 @@ export function getReferrerRoute(request: Request) {
 		return '/'
 	}
 }
+
+export function formatDate(date: string | Date, locale = 'en-US') {
+	return new Date(date).toLocaleString(locale, {
+		year: 'numeric',
+		month: 'long',
+		day: 'numeric',
+	})
+}
+
+export function formatTime(date: string | Date, locale = 'en-US') {
+	return new Date(date).toLocaleString(locale, {
+		hour: 'numeric',
+		minute: 'numeric',
+	})
+}
+
+export function formatDateTime(date: string | Date, locale = 'en-US') {
+	return new Date(date).toLocaleString(locale, {
+		month: 'long',
+		day: '2-digit',
+		year: 'numeric',
+		hour: 'numeric',
+		minute: 'numeric',
+	})
+}

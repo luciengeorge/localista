@@ -3,6 +3,7 @@ import {
 	getInputProps,
 	getTextareaProps,
 	useForm,
+	useInputControl,
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {
@@ -16,15 +17,20 @@ import {XMarkIcon} from '@heroicons/react/24/outline'
 import {type Contact, type ContactCustomField} from '@prisma/client'
 import {json, type ActionFunctionArgs} from '@remix-run/node'
 import {Form, Link, useActionData, useNavigate} from '@remix-run/react'
+import {ParseError, parsePhoneNumber} from 'libphonenumber-js/min'
 import {useCallback, useEffect, useState} from 'react'
+import {isValidPhoneNumber} from 'react-phone-number-input'
+import 'react-phone-number-input/style.css'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {serverOnly$} from 'vite-env-only'
 import {z} from 'zod'
-import {Field, TextareaField} from '~/components/forms'
+import {Button} from '~/components/button'
+import {ErrorList, Field, TextareaField} from '~/components/forms'
 import {ContactAddIcon} from '~/components/icons/contact_add_icon'
+import {Label} from '~/components/label'
+import {PhoneInput} from '~/components/phone_input'
 import {Spinner} from '~/components/spinner'
-import {SubmitButton} from '~/components/submit_button'
 import {requireUser} from '~/utils/auth.server'
 import {requireClient} from '~/utils/client.server'
 import {validateCSRF} from '~/utils/csrf.server'
@@ -36,14 +42,14 @@ import {redirectWithToast} from '~/utils/toast.server'
 const ContactFormSchema = z.object({
 	id: z.string().optional(),
 	email: z.string().email(),
-	salutation: z.string().optional(),
 	firstName: z.string(),
 	lastName: z.string(),
 	birthdate: z.string().optional(),
 	phone: z.string().optional(),
 	mobilePhone: z.string().optional(),
-	title: z.string().optional(),
+	instagramHandle: z.string().optional(),
 	description: z.string().optional(),
+	page: z.string(),
 })
 
 export type EditableContact = Omit<
@@ -53,6 +59,19 @@ export type EditableContact = Omit<
 	contactCustomFields: Array<
 		Pick<ContactCustomField, 'id' | 'customFieldId' | 'value'>
 	>
+}
+
+function getParsedPhoneNumber(phone?: string | null) {
+	if (!phone) return null
+
+	try {
+		return parsePhoneNumber(phone)
+	} catch (error) {
+		if (error instanceof ParseError) {
+			return null
+		}
+		throw error
+	}
 }
 
 export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
@@ -65,6 +84,20 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 	const submission = parseWithZod(formData, {
 		schema: ContactFormSchema.transform((data, ctx) => {
 			const name = `${data.firstName} ${data.lastName}`
+			if (data.phone && !isValidPhoneNumber(data.phone)) {
+				ctx.addIssue({
+					path: ['phone'],
+					message: 'Invalid phone number',
+					code: z.ZodIssueCode.custom,
+				})
+			}
+			if (data.mobilePhone && !isValidPhoneNumber(data.mobilePhone)) {
+				ctx.addIssue({
+					path: ['mobilePhone'],
+					message: 'Invalid mobile phone number',
+					code: z.ZodIssueCode.custom,
+				})
+			}
 			return {
 				...data,
 				name,
@@ -84,7 +117,7 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 		)
 	}
 
-	const {id, ...data} = submission.value
+	const {id, page, ...data} = submission.value
 
 	await prisma.contact.upsert({
 		where: {id},
@@ -95,14 +128,22 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 		update: data,
 	})
 
-	return await redirectWithToast('/contacts', {
+	return await redirectWithToast(`/contacts?page=${page}`, {
 		description: `Contact ${id ? 'updated' : 'created'}  successfully`,
 		status: 'success',
 	})
 })
 
-export function ContactForm({contact}: {contact?: EditableContact}) {
+export function ContactForm({
+	contact,
+	page = '1',
+}: {
+	contact?: EditableContact
+	page: string
+}) {
 	const actionData = useActionData<typeof action>()
+	const phone = getParsedPhoneNumber(contact?.phone)
+	const mobilePhone = getParsedPhoneNumber(contact?.mobilePhone)
 	const [form, fields] = useForm({
 		constraint: getZodConstraint(ContactFormSchema),
 		onValidate({formData}) {
@@ -115,6 +156,7 @@ export function ContactForm({contact}: {contact?: EditableContact}) {
 			firstName: contact?.firstName,
 			lastName: contact?.lastName,
 			birthdate: contact?.birthdate,
+			description: contact?.description,
 		},
 	})
 	const isPending = useIsPending()
@@ -122,8 +164,10 @@ export function ContactForm({contact}: {contact?: EditableContact}) {
 	const navigate = useNavigate()
 	const closeDialog = useCallback(() => {
 		setOpen(false)
-		setTimeout(() => navigate('/contacts'), 200)
-	}, [navigate])
+		setTimeout(() => navigate(`/contacts?page=${page}`), 200)
+	}, [navigate, page])
+	const phoneField = useInputControl(fields.phone)
+	const mobilePhoneField = useInputControl(fields.mobilePhone)
 
 	useEffect(() => {
 		setOpen(true)
@@ -156,7 +200,7 @@ export function ContactForm({contact}: {contact?: EditableContact}) {
 							<DialogPanel className="relative transform overflow-hidden rounded-lg bg-white px-4 pb-4 pt-5 text-left shadow-xl transition-all sm:my-8 w-full sm:max-w-3xl sm:p-6">
 								<div className="absolute right-0 top-0 pr-4 pt-4 sm:block">
 									<Link
-										to="/contacts"
+										to={`/contacts?page=${page}`}
 										className="rounded-md inline-block bg-white text-gray-400 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2"
 									>
 										<span className="sr-only">Close</span>
@@ -187,6 +231,7 @@ export function ContactForm({contact}: {contact?: EditableContact}) {
 														: '/contacts/new'
 												}
 											>
+												<input type="hidden" name="page" value={page} />
 												<AuthenticityTokenInput />
 												<HoneypotInputs />
 												{contact?.id ? (
@@ -205,34 +250,36 @@ export function ContactForm({contact}: {contact?: EditableContact}) {
 													}}
 													errors={fields.email.errors}
 												/>
-												<Field
-													inputProps={{
-														...getInputProps(fields.firstName, {
-															type: 'text',
-														}),
-														placeholder: 'John',
-													}}
-													labelProps={{
-														htmlFor: fields.firstName.id,
-														children: 'First name',
-													}}
-													errors={fields.firstName.errors}
-												/>
-												<Field
-													inputProps={{
-														...getInputProps(fields.lastName, {type: 'text'}),
-														placeholder: 'Smith',
-													}}
-													labelProps={{
-														htmlFor: fields.lastName.id,
-														children: 'Last name',
-													}}
-													errors={fields.lastName.errors}
-												/>
+												<div className="grid grid-cols-2 gap-10">
+													<Field
+														inputProps={{
+															...getInputProps(fields.firstName, {
+																type: 'text',
+															}),
+															placeholder: 'John',
+														}}
+														labelProps={{
+															htmlFor: fields.firstName.id,
+															children: 'First name',
+														}}
+														errors={fields.firstName.errors}
+													/>
+													<Field
+														inputProps={{
+															...getInputProps(fields.lastName, {type: 'text'}),
+															placeholder: 'Smith',
+														}}
+														labelProps={{
+															htmlFor: fields.lastName.id,
+															children: 'Last name',
+														}}
+														errors={fields.lastName.errors}
+													/>
+												</div>
 												<Field
 													inputProps={{
 														...getInputProps(fields.birthdate, {
-															type: 'text',
+															type: 'date',
 														}),
 														placeholder: '1999-01-01',
 													}}
@@ -242,34 +289,41 @@ export function ContactForm({contact}: {contact?: EditableContact}) {
 													}}
 													errors={fields.birthdate.errors}
 												/>
-												<Field
-													inputProps={{
-														...getInputProps(fields.phone, {type: 'text'}),
-														placeholder: '(123) 456 789',
-													}}
-													labelProps={{
-														htmlFor: fields.phone.id,
-														children: 'Phone',
-													}}
-													errors={fields.phone.errors}
-												/>
-												<Field
-													inputProps={{
-														...getInputProps(fields.mobilePhone, {
-															type: 'text',
-														}),
-														placeholder: '(123) 456 789',
-													}}
-													labelProps={{
-														htmlFor: fields.mobilePhone.id,
-														children: 'Mobile Phone',
-													}}
-													errors={fields.mobilePhone.errors}
-												/>
+												<div className="grid grid-cols-2 gap-10">
+													<div>
+														<Label htmlFor={fields.phone.id}>Phone</Label>
+														<PhoneInput
+															{...getInputProps(fields.phone, {type: 'text'})}
+															onChange={phoneField.change}
+															value={phone?.number}
+															placeholder="+1 (702) 123-4567"
+														/>
+														<div className="min-h-[32px]">
+															<ErrorList errors={fields.phone.errors} />
+														</div>
+													</div>
+													<div>
+														<Label htmlFor={fields.mobilePhone.id}>
+															Mobile Phone
+														</Label>
+														<PhoneInput
+															{...getInputProps(fields.mobilePhone, {
+																type: 'text',
+															})}
+															onChange={mobilePhoneField.change}
+															value={mobilePhone?.number}
+															placeholder="+1 (702) 123-4567"
+														/>
+														<div className="min-h-[32px]">
+															<ErrorList errors={fields.mobilePhone.errors} />
+														</div>
+													</div>
+												</div>
 												<TextareaField
 													textareaProps={{
 														...getTextareaProps(fields.description),
 														className: 'resize-none',
+														placeholder: 'Jot something down here...',
 													}}
 													labelProps={{
 														htmlFor: fields.description.id,
@@ -280,11 +334,11 @@ export function ContactForm({contact}: {contact?: EditableContact}) {
 												<div className="flex justify-end gap-3">
 													<Link
 														className="mt-3 inline-flex justify-center items-center rounded-md bg-white px-3 py-2 text-sm font-semibold !text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:col-start-1 sm:mt-0"
-														to="/contacts"
+														to={`/contacts?page=${page}`}
 													>
 														Cancel
 													</Link>
-													<SubmitButton
+													<Button
 														disabled={isPending}
 														className="flex items-center gap-3"
 														variant={
@@ -296,9 +350,9 @@ export function ContactForm({contact}: {contact?: EditableContact}) {
 																: 'default'
 														}
 													>
-														{contact ? 'Edit' : 'Add'}{' '}
+														{contact ? 'Save' : 'Add'}{' '}
 														<Spinner active={isPending} />
-													</SubmitButton>
+													</Button>
 												</div>
 											</Form>
 										</div>

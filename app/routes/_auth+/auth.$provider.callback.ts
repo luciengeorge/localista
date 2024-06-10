@@ -3,7 +3,7 @@ import {
 	ProviderNameSchema,
 	providerLabels,
 } from '~/components/provider_connection_form.tsx'
-import {postSalesforceConnectionTask} from '~/tasks/post-salesforce-connection-task.ts'
+import {postSalesforceConnectionTask} from '~/tasks/post_salesforce_connection_task'
 import {authenticator, requireUser} from '~/utils/auth.server.ts'
 import {requireClient} from '~/utils/client.server.ts'
 import {prisma} from '~/utils/db.server.ts'

@@ -1,7 +1,7 @@
 import {Form} from '@remix-run/react'
 import {z} from 'zod'
+import {Button} from '~/components/button.tsx'
 import {Spinner} from '~/components/spinner.tsx'
-import {SubmitButton} from '~/components/submit_button.tsx'
 import {useIsPending} from '../utils/misc.ts'
 
 const SALESFORCE_PROVIDER_NAME = 'salesforce'
@@ -36,7 +36,7 @@ export function ProviderConnectionForm({
 			{redirectTo ? (
 				<input type="hidden" name="redirectTo" value={redirectTo} />
 			) : null}
-			<SubmitButton
+			<Button
 				type="submit"
 				className="w-full flex gap-3 mb-2"
 				disabled={isPending}
@@ -47,7 +47,7 @@ export function ProviderConnectionForm({
 					</span>
 				</span>
 				<Spinner active={isPending} />
-			</SubmitButton>
+			</Button>
 		</Form>
 	)
 }

@@ -8,7 +8,7 @@ const buttonVariants = cva(
 	{
 		variants: {
 			variant: {
-				default: 'bg-primary text-white hover:bg-primary-700',
+				default: 'bg-primary !text-white hover:bg-primary-700',
 				destructive:
 					'bg-destructive text-destructive-foreground hover:bg-destructive-700',
 				outline:
@@ -40,7 +40,7 @@ export interface ButtonProps
 	asChild?: boolean
 }
 
-const SubmitButton = React.forwardRef<HTMLButtonElement, ButtonProps>(
+const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 	({className, variant, size, asChild = false, ...props}, ref) => {
 		const Comp = asChild ? Slot : 'button'
 		return (
@@ -52,6 +52,6 @@ const SubmitButton = React.forwardRef<HTMLButtonElement, ButtonProps>(
 		)
 	},
 )
-SubmitButton.displayName = 'SubmitButton'
+Button.displayName = 'Button'
 
-export {SubmitButton, buttonVariants}
+export {Button, buttonVariants}

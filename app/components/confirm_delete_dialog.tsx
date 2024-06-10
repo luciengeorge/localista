@@ -79,7 +79,7 @@ export function ConfirmDeleteDialog({
 									</div>
 								</div>
 								<div className="mt-5 sm:mt-4 sm:flex sm:flex-row-reverse">
-									<Form method="POST" action={`./${id}`}>
+									<Form method="POST" action={`/${resource}s/${id}`}>
 										<AuthenticityTokenInput />
 										<HoneypotInputs />
 										<button

@@ -69,7 +69,7 @@ export class SalesforceApi {
 
 		await prisma.connection.update({
 			where: {
-				accessToken: this.connection.accessToken,
+				id: this.connection.id,
 			},
 			data: {
 				accessToken: response.access_token,

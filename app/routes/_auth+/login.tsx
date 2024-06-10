@@ -13,9 +13,9 @@ import {safeRedirect} from 'remix-utils/safe-redirect'
 import {parse} from 'tldts'
 import {serverOnly$} from 'vite-env-only'
 import {z} from 'zod'
+import {Button} from '~/components/button.tsx'
 import {CheckboxField, ErrorList, Field} from '~/components/forms.tsx'
 import {Spinner} from '~/components/spinner.tsx'
-import {SubmitButton} from '~/components/submit_button.tsx'
 import {login, requireAnonymous, sessionKey} from '~/utils/auth.server.ts'
 import {LoginSchema} from '~/utils/auth_schemas.ts'
 import {requireClient} from '~/utils/client.server.ts'
@@ -229,7 +229,7 @@ export default function Login() {
 						errors={fields.remember.errors}
 					/>
 					<ErrorList errors={form.errors} />
-					<SubmitButton
+					<Button
 						type="submit"
 						className="w-full flex gap-3 mb-2"
 						disabled={isPending}
@@ -245,7 +245,7 @@ export default function Login() {
 							Login
 						</span>
 						<Spinner active={isPending} />
-					</SubmitButton>
+					</Button>
 				</Form>
 			</div>
 		</div>

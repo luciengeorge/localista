@@ -160,11 +160,20 @@ export default {
 							from: {transform: 'translateY(20px)', opacity: '0'},
 							to: {transform: 'translateY(0px)', opacity: '1'},
 						},
+						'bg-pulse': {
+							'0%': {
+								backgroundColor: 'hsl(var(--secondary-200))',
+							},
+							'100%': {
+								backgroundColor: 'hsl(var(--secondary-400))',
+							},
+						},
 					},
 					animation: {
 						'roll-reveal': 'roll-reveal 0.4s cubic-bezier(.22,1.28,.54,.99)',
 						'slide-left': 'slide-left 0.3s ease-out',
 						'slide-top': 'slide-top 0.3s ease-out',
+						'bg-pulse': 'bg-pulse 1.5s infinite alternate',
 					},
 				},
 			},

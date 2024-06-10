@@ -20,11 +20,11 @@ import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {parse} from 'tldts'
 import {z} from 'zod'
+import {Button} from '~/components/button.tsx'
 import {VerificationEmail} from '~/components/emails/verification_email.tsx'
 import {ErrorList, Field} from '~/components/forms.tsx'
 import {TeamAddIcon} from '~/components/icons/team_add_icon.tsx'
 import {Spinner} from '~/components/spinner.tsx'
-import {SubmitButton} from '~/components/submit_button.tsx'
 import {User} from '~/components/user.tsx'
 import {requireUser} from '~/utils/auth.server.ts'
 import {UserSchema, redirectToQueryParam} from '~/utils/auth_schemas.ts'
@@ -264,7 +264,7 @@ export default function UserSettings() {
 															<ErrorList errors={form.errors} />
 														</div>
 														<div className="mt-5 sm:mt-6 sm:grid sm:grid-flow-row-dense sm:grid-cols-2 sm:gap-3">
-															<SubmitButton
+															<Button
 																className="gap-3 inline-flex w-full justify-center rounded-md px-3 py-2 text-sm font-semibold text-white shadow-sm sm:col-start-2 sm:mt-0"
 																type="submit"
 																disabled={isPending}
@@ -282,7 +282,7 @@ export default function UserSettings() {
 																	<PaperAirplaneIcon className="size-4" />
 																)}
 																<Spinner active={isPending} />
-															</SubmitButton>
+															</Button>
 															<button
 																type="button"
 																className="mt-3 inline-flex w-full justify-center items-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:col-start-1 sm:mt-0"
