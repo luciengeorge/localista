@@ -1,6 +1,9 @@
 import {CustomFieldType} from '@prisma/client'
 import {json, type LoaderFunctionArgs} from '@remix-run/node'
 import {Link, Outlet, useLoaderData} from '@remix-run/react'
+import {useState} from 'react'
+import {buttonVariants} from '~/components/button'
+import {ContactPanel} from '~/components/contact_panel'
 import {ContactRow} from '~/components/contact_row'
 import {ContactAddIcon} from '~/components/icons/contact_add_icon'
 import {Pagination} from '~/components/pagination'
@@ -74,6 +77,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 export default function Contacts() {
 	const {contacts, connection, customFields, pagination} =
 		useLoaderData<typeof loader>()
+	const [contactId, setContactId] = useState<string | null>(null)
 
 	return (
 		<div className="flex flex-col h-full">
@@ -82,10 +86,7 @@ export default function Contacts() {
 					<h2 className="heading">Contacts</h2>
 				</div>
 				<div className="mt-4 sm:ml-16 sm:mt-0 sm:flex-none">
-					<Link
-						to="./new"
-						className="block rounded-md bg-primary-600 px-3 py-2 text-center text-sm font-semibold !text-white shadow-sm hover:bg-primary-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
-					>
+					<Link to="./new" className={buttonVariants({variant: 'primary'})}>
 						Add contact
 					</Link>
 				</div>
@@ -193,6 +194,7 @@ export default function Contacts() {
 											instanceUrl={connection?.instanceUrl}
 											customFields={customFields}
 											page={pagination.currentPage}
+											setContactId={setContactId}
 										/>
 									))}
 								</tbody>
@@ -202,6 +204,7 @@ export default function Contacts() {
 					<Pagination pages={pagination?.totalPages || 0} />
 				</div>
 			)}
+			<ContactPanel contactId={contactId} setContactId={setContactId} />
 			<Outlet />
 		</div>
 	)

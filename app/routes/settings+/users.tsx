@@ -272,7 +272,7 @@ export default function UserSettings() {
 																	Boolean(form.errors?.length) ||
 																	Boolean(fields.email.errors?.length)
 																		? 'destructive'
-																		: 'default'
+																		: 'primary'
 																}
 															>
 																<span className="flex gap-2 items-center justify-center">

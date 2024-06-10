@@ -6,6 +6,7 @@ import clsx from 'clsx'
 import {useState} from 'react'
 import {type EditableContact} from '~/routes/contacts+/__contact_form'
 import {ConfirmDeleteDialog} from './confirm_delete_dialog'
+import {ArrowExpandIcon} from './icons/arrow_expand_icon'
 import {EditIcon} from './icons/edit_icon'
 import {TrashIcon} from './icons/trash_icon'
 
@@ -16,6 +17,7 @@ export function ContactRow({
 	instanceUrl,
 	customFields,
 	page,
+	setContactId,
 }: {
 	contact: SerializeFrom<EditableContact>
 	index: number
@@ -23,6 +25,7 @@ export function ContactRow({
 	instanceUrl?: string
 	customFields: Array<Pick<CustomField, 'id' | 'name' | 'label'>>
 	page: number
+	setContactId: React.Dispatch<React.SetStateAction<string | null>>
 }) {
 	const [open, setOpen] = useState(false)
 	const birthdate = contact.birthdate
@@ -42,7 +45,7 @@ export function ContactRow({
 				)}
 				data-label="Name"
 			>
-				{contact.photoUrl && instanceUrl ? (
+				{contact.photoUrl && instanceUrl && contact.salesforceId ? (
 					<img
 						src={`${instanceUrl}${contact.photoUrl}`}
 						alt={contact.name}
@@ -139,6 +142,10 @@ export function ContactRow({
 				)}
 				data-label="Actions"
 			>
+				<button type="button" onClick={() => setContactId(contact.id)}>
+					<span className="sr-only">View</span>
+					<ArrowExpandIcon className="size-5" />
+				</button>
 				<Link
 					to={`/contacts/${contact.id}/edit?page=${page}`}
 					prefetch="intent"

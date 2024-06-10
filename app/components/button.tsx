@@ -2,13 +2,15 @@ import {Slot} from '@radix-ui/react-slot'
 import {cva, type VariantProps} from 'class-variance-authority'
 import * as React from 'react'
 import {cn} from '~/utils/misc.ts'
-
+// className="inline-flex w-full flex-1 items-center justify-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50"
 const buttonVariants = cva(
-	'inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors outline-none focus-visible:ring-2 focus-within:ring-2 ring-primary-700 ring-offset-2 disabled:pointer-events-none disabled:opacity-50',
+	'inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-within:ring-2 ring-primary-700 ring-offset-2 disabled:pointer-events-none disabled:opacity-50',
 	{
 		variants: {
 			variant: {
-				default: 'bg-primary !text-white hover:bg-primary-700',
+				primary: 'bg-primary !text-white hover:bg-primary-700',
+				default:
+					'bg-white text-gray-900 !ring-gray-300 hover:bg-gray-50 border border-gray-300',
 				destructive:
 					'bg-destructive text-destructive-foreground hover:bg-destructive-700',
 				outline:
@@ -19,16 +21,16 @@ const buttonVariants = cva(
 				link: 'text-primary underline-offset-4 hover:underline',
 			},
 			size: {
-				default: 'h-10 px-4 py-2',
+				default: 'px-4 py-2',
 				wide: 'px-24 py-5',
-				sm: 'h-9 rounded-md px-3',
-				lg: 'h-11 rounded-md px-8',
+				sm: 'rounded-md px-3 py-1',
+				lg: 'rounded-md px-8 py-4',
 				pill: 'px-12 py-3 leading-3',
 				icon: 'h-10 w-10',
 			},
 		},
 		defaultVariants: {
-			variant: 'default',
+			variant: 'primary',
 			size: 'default',
 		},
 	},

@@ -803,7 +803,7 @@ export function EventForm({
 								// Boolean(fields.publicGuestList.errors?.length) ||
 								// Boolean(fields.questions.errors?.length)
 								'destructive'
-							: 'default'
+							: 'primary'
 					}
 				>
 					<span>Save</span>

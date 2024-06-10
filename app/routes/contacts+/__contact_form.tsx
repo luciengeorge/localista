@@ -327,7 +327,7 @@ export function ContactForm({
 													}}
 													labelProps={{
 														htmlFor: fields.description.id,
-														children: 'Description',
+														children: 'Bio',
 													}}
 													errors={fields.description.errors}
 												/>
@@ -347,7 +347,7 @@ export function ContactForm({
 															Boolean(fields.lastName.errors?.length) ||
 															Boolean(fields.birthdate.errors?.length)
 																? 'destructive'
-																: 'default'
+																: 'primary'
 														}
 													>
 														{contact ? 'Save' : 'Add'}{' '}

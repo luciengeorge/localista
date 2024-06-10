@@ -317,7 +317,7 @@ export default function Verify() {
 								Boolean(form.errors?.length) ||
 								Boolean(fields.code.errors?.length)
 									? 'destructive'
-									: 'default'
+									: 'primary'
 							}
 						>
 							<span className="flex gap-2 items-center justify-center">

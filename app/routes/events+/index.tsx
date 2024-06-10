@@ -1,6 +1,7 @@
 import {json, type LoaderFunctionArgs} from '@remix-run/node'
 import {Link, useLoaderData} from '@remix-run/react'
 import {useState} from 'react'
+import {buttonVariants} from '~/components/button'
 import {EventPanel} from '~/components/event_panel'
 import {EventRow} from '~/components/event_row.tsx'
 import {CalendarAddIcon} from '~/components/icons/calendar_add_icon'
@@ -36,10 +37,7 @@ export default function Events() {
 					<h2 className="heading">Events</h2>
 				</div>
 				<div className="mt-4 sm:ml-16 sm:mt-0 sm:flex-none">
-					<Link
-						to="./new"
-						className="block rounded-md bg-primary-600 px-3 py-2 text-center text-sm font-semibold !text-white shadow-sm hover:bg-primary-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
-					>
+					<Link to="./new" className={buttonVariants({variant: 'primary'})}>
 						Add Event
 					</Link>
 				</div>

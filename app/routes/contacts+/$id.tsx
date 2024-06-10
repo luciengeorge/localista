@@ -1,6 +1,6 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {
-	redirect,
+	json,
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
 } from '@remix-run/node'
@@ -20,11 +20,11 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 
 	const contact = await prisma.contact.findUnique({
 		where: {id},
-		select: {id: true},
+		omit: {createdAt: true, updatedAt: true, clientId: true, accountId: true},
 	})
 	invariantResponse(contact, 'Contact not found', {status: 404})
 
-	return redirect('/contacts')
+	return json({contact})
 }
 
 export async function action({request, params}: ActionFunctionArgs) {
