@@ -44,6 +44,7 @@ import {
 	type ComboboxRecord,
 } from '~/components/forms.tsx'
 import {LocalistaEnvelope} from '~/components/icons/localista_envelope'
+import {PencilEditIcon} from '~/components/icons/pencil_edit_icon'
 // import {QuestionFieldset} from '~/components/question_fieldset'
 import {Spinner} from '~/components/spinner.tsx'
 import {deleteCloudflareImageTask} from '~/tasks/delete_cloudflare_image_task'
@@ -330,7 +331,7 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 		"EEEE, MMMM do, yyyy 'at' h:mm a",
 	)
 
-	return await redirectWithToast('/events', {
+	return await redirectWithToast(`/events/${event.id}`, {
 		title: `Your event was successfully ${event.draft ? 'saved for later' : id == '__new_event__' ? 'created' : 'updated'}!`,
 		description: `${event.title} will happen on ${startDate}`,
 	})
@@ -651,8 +652,8 @@ export function EventForm({
 														)}
 													/>
 													{existingImage ? (
-														<div className="pointer-events-none absolute -right-0.5 -top-0.5 rotate-12 rounded-sm bg-secondary-100 px-2 py-1 text-sm text-secondary-foreground shadow-md">
-															edit
+														<div className="pointer-events-none absolute right-3 top-3 rounded-sm bg-background px-2 py-1 text-sm text-secondary-foreground shadow-md">
+															<PencilEditIcon />
 														</div>
 													) : (
 														<div className="pointer-events-none absolute -right-0.5 -top-0.5 rotate-12 rounded-sm bg-secondary-100 px-2 py-1 text-sm text-secondary-foreground shadow-md">
@@ -805,7 +806,7 @@ export function EventForm({
 							: 'default'
 					}
 				>
-					<span>Next</span>
+					<span>Save</span>
 					<Spinner active={isPending} />
 				</Button>
 				<Button

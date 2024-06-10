@@ -49,7 +49,7 @@ export function ContactRow({
 						className="size-5 rounded-full"
 					/>
 				) : (
-					<div className="size-6 rounded-full bg-secondary-300 flex items-center justify-center text-xs">
+					<div className="size-6 rounded-full bg-secondary-100 flex items-center justify-center text-xs">
 						{contact.firstName?.[0]?.toUpperCase()}
 						{contact.lastName?.[0]?.toUpperCase()}
 					</div>

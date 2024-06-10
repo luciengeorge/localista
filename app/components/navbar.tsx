@@ -9,7 +9,7 @@ import clsx from 'clsx'
 import {useState} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
-import {CalendarIcon} from './icons/calendar_icon'
+import {CalendarHeartIcon} from './icons/calendar_heart_icon'
 import {ContactsIcon} from './icons/contacts_icon'
 import {Logo} from './icons/logo'
 
@@ -24,7 +24,7 @@ export function Navbar({user}: {user: Pick<User, 'id'> | null}) {
 		{
 			text: 'Events',
 			to: '/events',
-			Icon: CalendarIcon,
+			Icon: CalendarHeartIcon,
 		},
 	]
 	if (!user) {
@@ -34,7 +34,7 @@ export function Navbar({user}: {user: Pick<User, 'id'> | null}) {
 	return (
 		<nav
 			className={clsx(
-				'py-4 px-0 border-r transform-gpu transition-all overflow-hidden flex flex-col justify-between h-screen',
+				'py-4 px-0 border-r transform-gpu transition-all overflow-hidden flex flex-col justify-between h-screen shrink-0',
 				{
 					'w-24': !expanded,
 					'w-72': expanded,

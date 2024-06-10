@@ -5,15 +5,17 @@ import {
 	TransitionChild,
 } from '@headlessui/react'
 import {XMarkIcon} from '@heroicons/react/24/outline'
-import {useFetcher} from '@remix-run/react'
+import {Link, useFetcher} from '@remix-run/react'
 import clsx from 'clsx'
 import {format} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import {useEffect, useState} from 'react'
 import {Fragment} from 'react/jsx-runtime'
 import {type loader} from '~/routes/events+/$id'
-import {formatAddress} from '~/utils/extensions/event_address'
+import {formatAddress} from '~/utils/event_address'
+import {formatDateTime} from '~/utils/misc'
 import {Badge} from './badge'
+import {buttonVariants} from './button'
 import {LocalistaEnvelope} from './icons/localista_envelope'
 
 export function EventPanel({
@@ -194,13 +196,7 @@ export function EventPanel({
 																		'yyyy-MM-dd HH:mm',
 																	)}
 																>
-																	{startDate.toLocaleString('en-US', {
-																		month: 'long',
-																		day: '2-digit',
-																		year: 'numeric',
-																		hour: 'numeric',
-																		minute: 'numeric',
-																	})}
+																	{formatDateTime(startDate)}
 																</time>
 															</dd>
 														) : (
@@ -220,13 +216,7 @@ export function EventPanel({
 																<time
 																	dateTime={format(endDate, 'yyyy-MM-dd HH:mm')}
 																>
-																	{endDate.toLocaleString('en-US', {
-																		month: 'long',
-																		day: '2-digit',
-																		year: 'numeric',
-																		hour: 'numeric',
-																		minute: 'numeric',
-																	})}
+																	{formatDateTime(endDate)}
 																</time>
 															</dd>
 														) : (
@@ -287,7 +277,7 @@ export function EventPanel({
 															)}
 														</dd>
 													</div>
-													<div>
+													{/* <div>
 														<dt className="text-sm font-medium text-secondary-500 sm:w-40 sm:flex-shrink-0">
 															Questions
 														</dt>
@@ -306,7 +296,24 @@ export function EventPanel({
 																<p className="text-gray-500">No questions</p>
 															)}
 														</dd>
-													</div>
+													</div> */}
+													{event ? (
+														<div>
+															<dt className="text-sm font-medium text-secondary-500 sm:w-40 sm:flex-shrink-0">
+																<p className="sr-only">View event details</p>
+															</dt>
+															<dd className="mt-1 text-sm text-secondary-950 sm:col-span-2 flex justify-end">
+																<Link
+																	to={`/events/${event.id}`}
+																	className={buttonVariants({
+																		variant: 'default',
+																	})}
+																>
+																	View event details
+																</Link>
+															</dd>
+														</div>
+													) : null}
 												</dl>
 											</div>
 										</div>

@@ -65,8 +65,6 @@ export async function loader({request}: LoaderFunctionArgs) {
 		pagination: {
 			currentPage: pageNumber,
 			totalPages,
-			hasPreviousPage: pageNumber > 1,
-			hasNextPage: pageNumber < totalPages,
 		},
 		connection,
 		customFields,

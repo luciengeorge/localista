@@ -180,6 +180,17 @@ export function ErrorBoundary() {
 			<AuthenticityTokenProvider token={data?.csrfToken || ''}>
 				<GeneralErrorBoundary
 					statusHandlers={{
+						403: () => (
+							<Document>
+								<Error statusCode={403}>
+									<Error.Title>Forbidden</Error.Title>
+									<Error.Message>
+										You don't have permission to access this page
+									</Error.Message>
+									<Error.CTA to="/">Go back home</Error.CTA>
+								</Error>
+							</Document>
+						),
 						404: () => (
 							<Document>
 								<Error statusCode={404}>
@@ -189,12 +200,12 @@ export function ErrorBoundary() {
 								</Error>
 							</Document>
 						),
-						403: () => (
+						429: () => (
 							<Document>
-								<Error statusCode={403}>
-									<Error.Title>Forbidden</Error.Title>
+								<Error statusCode={429}>
+									<Error.Title>Too many requests</Error.Title>
 									<Error.Message>
-										You don't have permission to access this page
+										You've made too many requests, please try again later
 									</Error.Message>
 									<Error.CTA to="/">Go back home</Error.CTA>
 								</Error>
