@@ -20,6 +20,7 @@ const schema = z.object({
 	CLOUDINARY_CLOUD_NAME: z.string(),
 	CLOUDFLARE_API_TOKEN: z.string(),
 	CLOUDFLARE_ACCOUNT_ID: z.string(),
+	USE_CSV_IMPORTER_KEY: z.string(),
 })
 
 declare global {
@@ -53,7 +54,7 @@ export function init() {
 export function getEnv() {
 	return {
 		MODE: process.env.NODE_ENV,
-		PLACEKIT_API_KEY: process.env.PLACEKIT_API_KEY,
+		USE_CSV_IMPORTER_KEY: process.env.USE_CSV_IMPORTER_KEY,
 	}
 }
 

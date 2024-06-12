@@ -5,6 +5,7 @@ import {useState} from 'react'
 import {buttonVariants} from '~/components/button'
 import {ContactPanel} from '~/components/contact_panel'
 import {ContactRow} from '~/components/contact_row'
+import {Dropzone} from '~/components/dropzone'
 import {ContactAddIcon} from '~/components/icons/contact_add_icon'
 import {Pagination} from '~/components/pagination'
 import {requireUser} from '~/utils/auth.server.ts'
@@ -64,6 +65,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 	})
 
 	return json({
+		client,
 		contacts,
 		pagination: {
 			currentPage: pageNumber,
@@ -78,6 +80,10 @@ export default function Contacts() {
 	const {contacts, connection, customFields, pagination} =
 		useLoaderData<typeof loader>()
 	const [contactId, setContactId] = useState<string | null>(null)
+	// const [useCsvKey, setUseCsvKey] = useState<string | null>(null)
+	// useEffect(() => {
+	// 	setUseCsvKey(ENV.USE_CSV_IMPORTER_KEY)
+	// }, [])
 
 	return (
 		<div className="flex flex-col h-full">
@@ -85,10 +91,24 @@ export default function Contacts() {
 				<div className="sm:flex-auto">
 					<h2 className="heading">Contacts</h2>
 				</div>
-				<div className="mt-4 sm:ml-16 sm:mt-0 sm:flex-none">
+				<div className="mt-4 sm:mt-0 flex gap-3">
 					<Link to="./new" className={buttonVariants({variant: 'primary'})}>
 						Add contact
 					</Link>
+					{/* {useCsvKey ? (
+						<UseCSV
+							user={{id: client.id}}
+							importerKey={useCsvKey}
+							render={openModal => (
+								<Button onClick={openModal} variant="outline">
+									Import Data
+								</Button>
+							)}
+						>
+							Import Data
+						</UseCSV>
+					) : null} */}
+					<Dropzone />
 				</div>
 			</div>
 			{contacts.length === 0 ? (

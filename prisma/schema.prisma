@@ -174,13 +174,11 @@ model Contact {
   email               String?
   firstName           String?
   lastName            String
-  salutation          String?
   birthdate           String?
   description         String?
   photoUrl            String?
   phone               String?
   mobilePhone         String?
-  title               String?
   salesforceId        String?
   instagramHandle     String?
   createdAt           DateTime             @default(now())

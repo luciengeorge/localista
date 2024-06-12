@@ -63,6 +63,7 @@ export default {
 				},
 				destructive: {
 					DEFAULT: 'hsl(var(--destructive))',
+					600: 'hsl(var(--destructive-600))',
 					foreground: 'hsl(var(--destructive-foreground))',
 				},
 				muted: {
