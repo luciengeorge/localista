@@ -16,6 +16,7 @@ import {CancelIcon} from './icons/cancel_icon'
 import {FileAddIcon} from './icons/file_add_icon'
 import {FileIcon} from './icons/file_icon'
 import {MinusSignIcon} from './icons/minus_icon'
+import {Spinner} from './spinner'
 
 const ContactSchema = z
 	.object({
@@ -83,28 +84,17 @@ export function Dropzone() {
 				header: true,
 				skipEmptyLines: true,
 				dynamicTyping: true,
-				step(results, _parser) {
+				chunk(results, _parser) {
 					if (results.errors.length > 0) {
 						setErrors(results.errors)
 						return
 					}
 
 					const {data, meta} = results
-					setRows(prev => {
-						if (prev.some(row => row.email === data.email)) {
-							return prev
-						}
-						prev.push(data)
-						return prev
-					})
+					setRows(prev => [...prev, ...data])
 					setMeta(meta)
 				},
-				complete({errors}, _file) {
-					if (errors.length > 0) {
-						setErrors(errors)
-						return
-					}
-					console.log(rows.length)
+				complete() {
 					setComplete(true)
 				},
 				error(error, _file) {
@@ -167,6 +157,7 @@ export function Dropzone() {
 		},
 		[resetState],
 	)
+	const showRows = rows.length > 0 && complete && errors.length === 0 && !error
 
 	return (
 		<>
@@ -287,10 +278,11 @@ export function Dropzone() {
 											) : null}
 										</div>
 
-										{rows.length > 0 &&
-										complete &&
-										errors.length === 0 &&
-										!error ? (
+										{files.length > 0 && !complete ? (
+											<div className="flex items-center justify-center w-full">
+												<Spinner active />
+											</div>
+										) : showRows ? (
 											<div className="mt-8 flow-root relative max-h-[500px] overflow-scroll">
 												<div className="inline-block min-w-full align-middle">
 													<table className="min-w-full border-separate border-spacing-0 overflow-x-auto w-full">
