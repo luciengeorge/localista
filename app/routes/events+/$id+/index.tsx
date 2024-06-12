@@ -1,4 +1,4 @@
-import {Link} from '@remix-run/react'
+import {Link, json, useLoaderData} from '@remix-run/react'
 import clsx from 'clsx'
 import {isEqual, startOfDay} from 'date-fns'
 import {useState} from 'react'
@@ -7,17 +7,24 @@ import {ClockIcon} from '~/components/icons/clock_icon'
 import {LocalistaEnvelope} from '~/components/icons/localista_envelope'
 import {PinIcon} from '~/components/icons/pin_icon'
 import {useRouteData} from '~/hooks/use_route_data'
-import {type loader} from '~/routes/events+/$id'
+import {type loader as eventLoader} from '~/routes/events+/$id'
 import {formatAddress} from '~/utils/event_address'
 import {formatDate, formatTime} from '~/utils/misc'
 
-type LoaderReturnType = ReturnType<typeof loader>
+type LoaderReturnType = ReturnType<typeof eventLoader>
 type AwaitedLoaderReturnType = Awaited<
 	ReturnType<Awaited<LoaderReturnType>['json']>
 >
 
+export async function loader() {
+	return json({
+		apiKey: process.env.GOOGLE_MAPS_API_KEY,
+	})
+}
+
 export default function EventDetails() {
 	const data = useRouteData<AwaitedLoaderReturnType>('routes/events+/$id')
+	const {apiKey} = useLoaderData<typeof loader>()
 	const event = data?.event
 	const locale = data?.locale
 	const [imageLoaded, setImageLoaded] = useState(false)
@@ -67,6 +74,19 @@ export default function EventDetails() {
 							<h4>No address provided</h4>
 						)}
 					</div>
+					{address ? (
+						<iframe
+							name="google-map"
+							title="google-map"
+							className="w-full rounded-md"
+							height="450"
+							style={{border: 0}}
+							loading="lazy"
+							allowFullScreen
+							referrerPolicy="no-referrer-when-downgrade"
+							src={`https://www.google.com/maps/embed/v1/place?key=${apiKey}&q=${encodeURIComponent(address)}`}
+						/>
+					) : null}
 				</div>
 				<div className="border border-secondary-900 rounded-md py-2 px-3 bg-secondary-50">
 					<h3>Description</h3>

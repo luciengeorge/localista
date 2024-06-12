@@ -75,11 +75,13 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		value: timezone,
 		name: timezone,
 	}))
-	const countries = Object.entries(countriesList).map(([key, value]) => ({
-		id: key,
-		value: value.name,
-		name: value.name,
-	}))
+	const countries = Object.entries(countriesList)
+		.map(([key, value]) => ({
+			id: key,
+			value: value.name,
+			name: value.name,
+		}))
+		.sort((a, b) => (a.name > b.name ? 1 : -1))
 
 	return json({
 		event: {

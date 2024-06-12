@@ -45,6 +45,7 @@ import {
 } from '~/components/forms.tsx'
 import {LocalistaEnvelope} from '~/components/icons/localista_envelope'
 import {PencilEditIcon} from '~/components/icons/pencil_edit_icon'
+import {PinIcon} from '~/components/icons/pin_icon'
 // import {QuestionFieldset} from '~/components/question_fieldset'
 import {Spinner} from '~/components/spinner.tsx'
 import {deleteCloudflareImageTask} from '~/tasks/delete_cloudflare_image_task'
@@ -492,6 +493,7 @@ export function EventForm({
 								autoComplete: 'street-address',
 								placeholder: '123 Main st, New York, NY',
 							}}
+							suffix={<PinIcon className="size-5 text-primary-500" />}
 							ref={target}
 							labelProps={{
 								htmlFor: address.street.id,
