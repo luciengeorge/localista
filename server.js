@@ -146,11 +146,7 @@ app.use(
 					'*',
 				],
 				'font-src': ["'self'", "'unsafe-inline'", 'https://fonts.gstatic.com'],
-				'frame-src': [
-					"'self'",
-					'https://app.usecsv.com/',
-					'https://www.google.com/',
-				],
+				'frame-src': ["'self'", 'https://www.google.com/'],
 				'media-src': ["'self'"],
 			},
 		},
