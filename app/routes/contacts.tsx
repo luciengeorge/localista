@@ -80,10 +80,6 @@ export default function Contacts() {
 	const {contacts, connection, customFields, pagination} =
 		useLoaderData<typeof loader>()
 	const [contactId, setContactId] = useState<string | null>(null)
-	// const [useCsvKey, setUseCsvKey] = useState<string | null>(null)
-	// useEffect(() => {
-	// 	setUseCsvKey(ENV.USE_CSV_IMPORTER_KEY)
-	// }, [])
 
 	return (
 		<div className="flex flex-col h-full">
@@ -95,19 +91,6 @@ export default function Contacts() {
 					<Link to="./new" className={buttonVariants({variant: 'primary'})}>
 						Add contact
 					</Link>
-					{/* {useCsvKey ? (
-						<UseCSV
-							user={{id: client.id}}
-							importerKey={useCsvKey}
-							render={openModal => (
-								<Button onClick={openModal} variant="outline">
-									Import Data
-								</Button>
-							)}
-						>
-							Import Data
-						</UseCSV>
-					) : null} */}
 					<Dropzone />
 				</div>
 			</div>

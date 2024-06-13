@@ -74,7 +74,7 @@ const rejectStyle = {
 
 export function Dropzone() {
 	const [files, setFiles] = useState<Array<File>>([])
-	const [open, setOpen] = useState(true)
+	const [open, setOpen] = useState(false)
 	const {state, dispatch} = useCsvImporter()
 
 	function handleDrop(acceptedFiles: Array<File>) {
@@ -313,7 +313,15 @@ export function Dropzone() {
 													name="matches"
 													value={JSON.stringify(state.matches)}
 												/>
-												<Button type="submit">Import</Button>
+												<Button type="submit">
+													Import{' '}
+													<Spinner
+														active={
+															fetcher.state === 'submitting' ||
+															fetcher.state === 'loading'
+														}
+													/>
+												</Button>
 											</fetcher.Form>
 										</div>
 									</div>
