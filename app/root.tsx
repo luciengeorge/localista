@@ -162,7 +162,6 @@ export default function AppWithProviders() {
 export function ErrorBoundary() {
 	const error = useRouteError()
 	const data = useRouteLoaderData<typeof loader>('root')
-	console.log(data)
 	const message404 =
 		isRouteErrorResponse(error) && error.data === 'client_not_found'
 			? "Sorry, it looks like this account doesn't exist."

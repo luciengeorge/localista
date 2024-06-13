@@ -12,6 +12,7 @@ import {RemixServer} from '@remix-run/react'
 import {isbot} from 'isbot'
 import {renderToPipeableStream} from 'react-dom/server'
 import {createSitemapGenerator} from 'remix-sitemap'
+import {CsvImporterProvider} from './providers/csv_importer_provider.tsx'
 import {NonceProvider} from './providers/nonce_provider.ts'
 
 const ABORT_DELAY = 5_000
@@ -66,11 +67,13 @@ async function handleBotRequest(
 		let shellRendered = false
 		const {pipe, abort} = renderToPipeableStream(
 			<NonceProvider value={nonce}>
-				<RemixServer
-					context={remixContext}
-					url={request.url}
-					abortDelay={ABORT_DELAY}
-				/>
+				<CsvImporterProvider>
+					<RemixServer
+						context={remixContext}
+						url={request.url}
+						abortDelay={ABORT_DELAY}
+					/>
+				</CsvImporterProvider>
 			</NonceProvider>,
 			{
 				onAllReady() {
@@ -121,11 +124,13 @@ async function handleBrowserRequest(
 		let shellRendered = false
 		const {pipe, abort} = renderToPipeableStream(
 			<NonceProvider value={nonce}>
-				<RemixServer
-					context={remixContext}
-					url={request.url}
-					abortDelay={ABORT_DELAY}
-				/>
+				<CsvImporterProvider>
+					<RemixServer
+						context={remixContext}
+						url={request.url}
+						abortDelay={ABORT_DELAY}
+					/>
+				</CsvImporterProvider>
 			</NonceProvider>,
 			{
 				onShellReady() {

@@ -6,19 +6,24 @@ import {
 	TransitionChild,
 } from '@headlessui/react'
 import {XMarkIcon} from '@heroicons/react/24/outline'
+import {useFetcher} from '@remix-run/react'
 import clsx from 'clsx'
 import Papa from 'papaparse'
 import {useCallback, useMemo, useState, type CSSProperties} from 'react'
 import {useDropzone} from 'react-dropzone-esm'
+import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
+import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {z} from 'zod'
+import {useCsvImporter} from '~/providers/csv_importer_provider'
+import {type action} from '~/routes/contacts+/import'
 import {Button} from './button'
 import {CancelIcon} from './icons/cancel_icon'
 import {FileAddIcon} from './icons/file_add_icon'
 import {FileIcon} from './icons/file_icon'
-import {MinusSignIcon} from './icons/minus_icon'
+import {ImportContactTable} from './import_contact_table'
 import {Spinner} from './spinner'
 
-const ContactSchema = z
+export const ContactSchema = z
 	.object({
 		firstName: z.string(),
 		lastName: z.string(),
@@ -32,7 +37,7 @@ const ContactSchema = z
 	})
 	.passthrough()
 
-const RowSchema = z.array(ContactSchema)
+export const ContactsSchema = z.array(ContactSchema)
 
 const baseStyle = {
 	position: 'relative',
@@ -70,11 +75,8 @@ const rejectStyle = {
 export function Dropzone() {
 	const [files, setFiles] = useState<Array<File>>([])
 	const [open, setOpen] = useState(true)
-	const [rows, setRows] = useState<z.infer<typeof RowSchema>>([])
-	const [errors, setErrors] = useState<Array<Papa.ParseError>>([])
-	const [error, setError] = useState<Error | null>(null)
-	const [meta, setMeta] = useState<Papa.ParseMeta | null>(null)
-	const [complete, setComplete] = useState(false)
+	const {state, dispatch} = useCsvImporter()
+
 	function handleDrop(acceptedFiles: Array<File>) {
 		setFiles(acceptedFiles)
 
@@ -86,19 +88,19 @@ export function Dropzone() {
 				dynamicTyping: true,
 				chunk(results, _parser) {
 					if (results.errors.length > 0) {
-						setErrors(results.errors)
+						dispatch({type: 'SET_ERRORS', payload: results.errors})
 						return
 					}
 
 					const {data, meta} = results
-					setRows(prev => [...prev, ...data])
-					setMeta(meta)
+					dispatch({type: 'SET_ROWS', payload: data})
+					dispatch({type: 'SET_META', payload: meta})
 				},
 				complete() {
-					setComplete(true)
+					dispatch({type: 'SET_COMPLETE', payload: true})
 				},
 				error(error, _file) {
-					setError(error)
+					dispatch({type: 'SET_ERROR', payload: error})
 				},
 			})
 		}
@@ -106,12 +108,8 @@ export function Dropzone() {
 
 	const resetState = useCallback(() => {
 		setFiles([])
-		setRows([])
-		setErrors([])
-		setError(null)
-		setMeta(null)
-		setComplete(false)
-	}, [])
+		dispatch({type: 'RESET'})
+	}, [dispatch])
 
 	const {
 		getRootProps,
@@ -157,7 +155,13 @@ export function Dropzone() {
 		},
 		[resetState],
 	)
-	const showRows = rows.length > 0 && complete && errors.length === 0 && !error
+
+	const showRows =
+		state.rows.length > 0 &&
+		state.complete &&
+		state.errors.length === 0 &&
+		!state.error
+	const fetcher = useFetcher<typeof action>()
 
 	return (
 		<>
@@ -190,7 +194,7 @@ export function Dropzone() {
 								<DialogPanel
 									className={clsx(
 										'relative transform overflow-hidden rounded-lg bg-white px-4 pb-4 pt-5 text-left shadow-xl transition-all sm:my-8 w-full  sm:p-6',
-										rows.length > 0 ? 'sm:max-w-7xl' : 'sm:max-w-3xl',
+										state.rows.length > 0 ? 'sm:max-w-7xl' : 'sm:max-w-3xl',
 									)}
 								>
 									<div className="absolute right-0 top-0 pr-4 pt-4 sm:block">
@@ -231,10 +235,10 @@ export function Dropzone() {
 														</Button>
 														{files.map(file => (
 															<div
-																className="flex items-center gap-3"
+																className="flex flex-col justify-center items-center gap-3 text-secondary-900"
 																key={file.name}
 															>
-																<FileIcon className="size-6" />
+																<FileIcon className="size-16" />
 																<p>{file.name}</p>
 															</div>
 														))}
@@ -254,14 +258,14 @@ export function Dropzone() {
 													</>
 												)}
 											</div>
-											{errors.length > 0 ? (
+											{state.errors.length > 0 ? (
 												<ul
 													className={clsx(
 														'flex flex-col gap-1',
-														rows.length > 0 ? 'w-3/4 mx-auto' : 'w-full',
+														state.rows.length > 0 ? 'w-3/4 mx-auto' : 'w-full',
 													)}
 												>
-													{errors.map(error => (
+													{state.errors.map(error => (
 														<li
 															key={`${error.code}-${error.type}`}
 															className="text-xs text-foreground-destructive"
@@ -271,67 +275,46 @@ export function Dropzone() {
 													))}
 												</ul>
 											) : null}
-											{error ? (
+											{state.error ? (
 												<p className="text-xs text-foreground-destructive">
-													{error.message}
+													{state.error.message}
 												</p>
 											) : null}
 										</div>
 
-										{files.length > 0 && !complete ? (
+										{files.length > 0 && !state.complete ? (
 											<div className="flex items-center justify-center w-full">
 												<Spinner active />
 											</div>
 										) : showRows ? (
-											<div className="mt-8 flow-root relative max-h-[500px] overflow-scroll">
-												<div className="inline-block min-w-full align-middle">
-													<table className="min-w-full border-separate border-spacing-0 overflow-x-auto w-full">
-														<thead>
-															<tr>
-																{meta?.fields?.map((field, index) => (
-																	<th
-																		scope="col"
-																		className={clsx(
-																			'sticky top-0 z-10 border-b border-gray-300 bg-white bg-opacity-75 py-3.5 text-left text-sm font-semibold text-gray-900 backdrop-blur backdrop-filter whitespace-nowrap',
-																			index === 0
-																				? 'pl-4 pr-3 sm:pl-6 lg:pl-8'
-																				: 'px-3',
-																		)}
-																		key={field}
-																	>
-																		{field}
-																	</th>
-																))}
-															</tr>
-														</thead>
-														<tbody>
-															{rows.map((row, rowIndex) => (
-																<tr key={row.email}>
-																	{meta?.fields?.map((field, fieldIndex) => (
-																		<td
-																			className={clsx(
-																				rowIndex !== rows.length - 1
-																					? 'border-b border-gray-200'
-																					: '',
-																				'whitespace-nowrap px-3 py-4 text-sm text-gray-500',
-																			)}
-																			key={field}
-																		>
-																			{/* @ts-ignore */}
-																			{row[field] ?? <MinusSignIcon />}
-																		</td>
-																	))}
-																</tr>
-															))}
-														</tbody>
-													</table>
-												</div>
-											</div>
+											<>
+												<ImportContactTable />
+												{fetcher.data?.result.status === 'error' ? (
+													<p className="text-xs text-foreground-destructive">
+														Something went wrong. Please try again.
+													</p>
+												) : null}
+											</>
 										) : null}
-										<div className="flex justify-end">
+										<div className="flex justify-end gap-3">
 											<Button onClick={closeDialog} variant="default">
 												Cancel
 											</Button>
+											<fetcher.Form method="POST" action="/contacts/import">
+												<AuthenticityTokenInput />
+												<HoneypotInputs />
+												<input
+													type="hidden"
+													name="rows"
+													value={JSON.stringify(state.rows)}
+												/>
+												<input
+													type="hidden"
+													name="matches"
+													value={JSON.stringify(state.matches)}
+												/>
+												<Button type="submit">Import</Button>
+											</fetcher.Form>
 										</div>
 									</div>
 								</DialogPanel>

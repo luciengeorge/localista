@@ -191,6 +191,7 @@ model Contact {
   // address             Address?             @relation("ContactAddress")
 
   @@unique([salesforceId])
+  @@unique([clientId, email])
   @@index([accountId])
 }
 

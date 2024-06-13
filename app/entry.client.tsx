@@ -7,12 +7,15 @@
 import {RemixBrowser} from '@remix-run/react'
 import {startTransition, StrictMode} from 'react'
 import {hydrateRoot} from 'react-dom/client'
+import {CsvImporterProvider} from './providers/csv_importer_provider'
 
 startTransition(() => {
 	hydrateRoot(
 		document,
 		<StrictMode>
-			<RemixBrowser />
+			<CsvImporterProvider>
+				<RemixBrowser />
+			</CsvImporterProvider>
 		</StrictMode>,
 	)
 })
