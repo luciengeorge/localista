@@ -35,7 +35,6 @@ import {serverOnly$} from 'vite-env-only'
 import {z} from 'zod'
 import {Button} from '~/components/button.tsx'
 import {
-	// CheckboxField,
 	ComboboxField,
 	ErrorList,
 	Field,
@@ -45,7 +44,6 @@ import {
 import {LocalistaEnvelope} from '~/components/icons/localista_envelope'
 import {PencilEditIcon} from '~/components/icons/pencil_edit_icon'
 import {PinSolidIcon} from '~/components/icons/pin_solid_icon'
-// import {QuestionFieldset} from '~/components/question_fieldset'
 import {Spinner} from '~/components/spinner.tsx'
 import {deleteCloudflareImageTask} from '~/tasks/delete_cloudflare_image_task'
 import {requireUser} from '~/utils/auth.server.ts'
@@ -57,7 +55,7 @@ import {checkHoneypot} from '~/utils/honeypot.server.ts'
 import {useIsPending} from '~/utils/misc.ts'
 import {redirectWithToast} from '~/utils/toast.server.ts'
 
-const MAX_FILE_SIZE = 1024 * 1024 * 5 // 5MB
+export const MAX_FILE_SIZE = 1024 * 1024 * 5 // 5MB
 const DATE_FORMAT = "yyyy-MM-dd'T'HH:mm"
 
 export const ImageFieldsetSchema = z.object({
@@ -108,21 +106,9 @@ export const EventFormSchema = z.object({
 		.gt(0, {message: 'Capacity must be greater than 0'})
 		.int({message: 'Capacity must be a whole number'})
 		.optional(),
-	// publicGuestList: z.boolean().optional(),
-	// guestListApproval: z.boolean().optional(),
-	// additionalLink: z.string().url().optional(),
-	// questions: z.array(QuestionFieldsetSchema).optional(),
 	image: ImageFieldsetSchema,
 	submit: z.enum(['submit', 'draft']),
 })
-
-// type QuestionFieldset = z.infer<typeof QuestionFieldsetSchema>
-
-// function questionHasId(
-// 	question: QuestionFieldset,
-// ): question is QuestionFieldset & {id: NonNullable<QuestionFieldset['id']>} {
-// 	return question.id != null
-// }
 
 export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 	await requireUser(request)
@@ -134,67 +120,36 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 	checkHoneypot(formData)
 
 	const submission = await parseWithZod(formData, {
-		schema: EventFormSchema.transform(
-			// async ({questions = [], ...data}, ctx) => {
-			async (data, ctx) => {
-				const timezones = moment.tz.names()
-				if (!timezones.includes(data.timezone)) {
-					ctx.addIssue({
-						path: ['timezone'],
-						code: z.ZodIssueCode.custom,
-						message: 'Invalid timezone',
-					})
-					return z.NEVER
-				}
-				if (isAfter(data.startDate, data.endDate)) {
-					ctx.addIssue({
-						path: ['endDate'],
-						code: z.ZodIssueCode.custom,
-						message: 'End time must be after start time',
-					})
-					return z.NEVER
-				}
+		schema: EventFormSchema.transform(async (data, ctx) => {
+			const timezones = moment.tz.names()
+			if (!timezones.includes(data.timezone)) {
+				ctx.addIssue({
+					path: ['timezone'],
+					code: z.ZodIssueCode.custom,
+					message: 'Invalid timezone',
+				})
+				return z.NEVER
+			}
+			if (isAfter(data.startDate, data.endDate)) {
+				ctx.addIssue({
+					path: ['endDate'],
+					code: z.ZodIssueCode.custom,
+					message: 'End time must be after start time',
+				})
+				return z.NEVER
+			}
 
-				const startDateUtc = fromZonedTime(data.startDate, data.timezone)
-				const endDateUtc = fromZonedTime(data.endDate, data.timezone)
+			const startDateUtc = fromZonedTime(data.startDate, data.timezone)
+			const endDateUtc = fromZonedTime(data.endDate, data.timezone)
 
-				const file = data.image.file
-				let imageData
-				if (file && file.size > 0) {
-					const body = new FormData()
-					body.append('file', file)
-					try {
-						const result = await uploadToCloudflare(body)
-						if (!result.success) {
-							ctx.addIssue({
-								path: ['image', 'file'],
-								code: z.ZodIssueCode.custom,
-								message: 'Failed to upload image',
-							})
-							return z.NEVER
-						}
-						if (!result.data.success) {
-							ctx.addIssue({
-								path: ['image', 'file'],
-								code: z.ZodIssueCode.custom,
-								message:
-									result.data.errors[0]?.message ?? 'Failed to upload image',
-							})
-							return z.NEVER
-						}
-						imageData = result.data.result
-						if (data.image.id) {
-							const imageToDelete = await prisma.image.findUnique({
-								where: {id: data.image.id},
-								select: {cloudflareId: true},
-							})
-							await deleteCloudflareImageTask.trigger({
-								cloudflareImageId: imageToDelete?.cloudflareId,
-								accountId: process.env.CLOUDFLARE_ACCOUNT_ID,
-								apiToken: process.env.CLOUDFLARE_API_TOKEN,
-							})
-						}
-					} catch (error) {
+			const file = data.image.file
+			let imageData
+			if (file && file.size > 0) {
+				const body = new FormData()
+				body.append('file', file)
+				try {
+					const result = await uploadToCloudflare(body)
+					if (!result.success) {
 						ctx.addIssue({
 							path: ['image', 'file'],
 							code: z.ZodIssueCode.custom,
@@ -202,49 +157,63 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 						})
 						return z.NEVER
 					}
+					if (!result.data.success) {
+						ctx.addIssue({
+							path: ['image', 'file'],
+							code: z.ZodIssueCode.custom,
+							message:
+								result.data.errors[0]?.message ?? 'Failed to upload image',
+						})
+						return z.NEVER
+					}
+					imageData = result.data.result
+					if (data.image.id) {
+						const imageToDelete = await prisma.image.findUnique({
+							where: {id: data.image.id},
+							select: {cloudflareId: true},
+						})
+						await deleteCloudflareImageTask.trigger({
+							cloudflareImageId: imageToDelete?.cloudflareId,
+							accountId: process.env.CLOUDFLARE_ACCOUNT_ID,
+							apiToken: process.env.CLOUDFLARE_API_TOKEN,
+						})
+					}
+				} catch (error) {
+					ctx.addIssue({
+						path: ['image', 'file'],
+						code: z.ZodIssueCode.custom,
+						message: 'Failed to upload image',
+					})
+					return z.NEVER
 				}
+			}
 
-				return {
-					...data,
-					id: data.id || '__new_event__',
-					startDate: startDateUtc,
-					endDate: endDateUtc,
-					clientId: client.id,
-					draft: data.submit === EventFormSchema.shape.submit.Values.draft,
-					address: {
-						...data.address,
-					},
-					// newQuestions: questions
-					// 	.filter(question => Boolean(question.question) && !question.id)
-					// 	.map(({id, required, ...question}) => ({
-					// 		...question,
-					// 		required: required ?? false,
-					// 	})) as Array<Required<QuestionFieldset>>,
-					// updateQuestions: questions
-					// 	.filter(
-					// 		question => Boolean(question.question) && questionHasId(question),
-					// 	)
-					// 	.map(({required, ...question}) => ({
-					// 		...question,
-					// 		required: required ?? false,
-					// 	})) as Array<Required<QuestionFieldset>>,
-					image: imageData
-						? {
-								...imageData,
-								id: data.image.id,
-								cloudflareId: imageData.id,
-								uploadedAt: imageData?.uploaded
-									? new Date(imageData?.uploaded)
-									: new Date(),
-								variants:
-									imageData?.variants.map(variant => ({
-										url: variant,
-									})) ?? [],
-							}
-						: undefined,
-				}
-			},
-		),
+			return {
+				...data,
+				id: data.id || '__new_event__',
+				startDate: startDateUtc,
+				endDate: endDateUtc,
+				clientId: client.id,
+				draft: data.submit === EventFormSchema.shape.submit.Values.draft,
+				address: {
+					...data.address,
+				},
+				image: imageData
+					? {
+							...imageData,
+							id: data.image.id,
+							cloudflareId: imageData.id,
+							uploadedAt: imageData?.uploaded
+								? new Date(imageData?.uploaded)
+								: new Date(),
+							variants:
+								imageData?.variants.map(variant => ({
+									url: variant,
+								})) ?? [],
+						}
+					: undefined,
+			}
+		}),
 		async: true,
 	})
 
@@ -259,15 +228,7 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 		)
 	}
 
-	const {
-		id,
-		submit,
-		address,
-		image,
-		// newQuestions,
-		// updateQuestions,
-		...eventData
-	} = submission.value
+	const {id, submit, address, image, ...eventData} = submission.value
 
 	const imageData = image
 		? {
@@ -285,9 +246,6 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 		where: {id},
 		create: {
 			...eventData,
-			// questions: {
-			// 	create: newQuestions,
-			// },
 			image: {
 				create: imageData,
 			},
@@ -297,11 +255,6 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 		},
 		update: {
 			...eventData,
-			// questions: {
-			// 	deleteMany: {id: {notIn: updateQuestions.map(i => i.id)}},
-			// 	updateMany: updateQuestions.map(i => ({where: {id: i.id}, data: i})),
-			// 	create: newQuestions,
-			// },
 			image: {
 				...(image?.id ? {delete: {id: image?.id}} : {}),
 				create: imageData,
@@ -376,7 +329,6 @@ export function EventForm({
 			endDate: defaultEndDate,
 			timezone: event?.timezone ?? localTimezone,
 			...(event ? event : {}),
-			// questions: event?.questions ?? [{}],
 			image: event?.image,
 		},
 		onValidate({formData}) {
@@ -385,7 +337,6 @@ export function EventForm({
 	})
 
 	const address = fields.address.getFieldset()
-	// const questions = fields.questions.getFieldList()
 
 	const isPending = useIsPending()
 	const {target, client} = usePlaceKit(placeKitApiKey)
@@ -697,78 +648,6 @@ export function EventForm({
 								</div>
 							</div>
 						</fieldset>
-						{/* <div className="min-h-[104px]">
-							<h4 className="text-secondary-900 mb-4">Guest List Approval</h4>
-							<CheckboxField
-								buttonProps={{
-									...getInputProps(fields.guestListApproval, {
-										type: 'checkbox',
-									}),
-								}}
-								labelProps={{
-									htmlFor: fields.guestListApproval.id,
-									children:
-										'Guests will have to be accepted by you before getting added to the guest list.',
-								}}
-								errors={fields.guestListApproval.errors}
-								wrapper={{className: 'flex-row-reverse justify-between'}}
-								errorsClassName="min-h-[32px]"
-							/>
-						</div>
-						<div className="min-h-[104px]">
-							<h4 className="text-secondary-900 mb-4">Guest List Display</h4>
-							<CheckboxField
-								buttonProps={{
-									...getInputProps(fields.publicGuestList, {
-										type: 'checkbox',
-									}),
-								}}
-								labelProps={{
-									htmlFor: fields.publicGuestList.id,
-									children: "Allow users to see who's attending the event.",
-								}}
-								errors={fields.publicGuestList.errors}
-								wrapper={{className: 'flex-row-reverse justify-between'}}
-								errorsClassName="min-h-[32px]"
-							/>
-						</div> */}
-
-						{/* <Field
-							inputProps={{
-								...getInputProps(fields.additionalLink, {type: 'text'}),
-								placeholder: 'https://example.com',
-							}}
-							labelProps={{
-								htmlFor: fields.additionalLink.id,
-								children: 'Additional Link',
-								className: 'text-secondary-700',
-							}}
-						/> */}
-						{/* <div className="mb-10">
-							<h4 className="text-secondary-900 mb-3">Questionnaire</h4>
-							<Label>Ask guests questions when they RSVP</Label>
-						</div>
-						<ul className="flex flex-col gap-3">
-							{questions.map((question, index) => (
-								<li key={question.key}>
-									<QuestionFieldset
-										config={question}
-										form={form}
-										fields={fields}
-										index={index}
-									/>
-								</li>
-							))}
-						</ul>
-						<div className="flex justify-end">
-							<Button
-								{...form.insert.getButtonProps({name: fields.questions.name})}
-								variant="link"
-								className="group flex gap-3 items-centern !outline-none !border-0 !ring-0"
-							>
-								<span>add a question</span>
-							</Button>
-						</div> */}
 					</div>
 				</div>
 			</div>
@@ -792,11 +671,8 @@ export function EventForm({
 						Boolean(address.state.errors?.length) ||
 						Boolean(address.postalCode.errors?.length) ||
 						Boolean(address.country.errors?.length) ||
-						Boolean(fields.capacity.errors?.length) // ||
-							? // Boolean(fields.guestListApproval.errors?.length) ||
-								// Boolean(fields.publicGuestList.errors?.length) ||
-								// Boolean(fields.questions.errors?.length)
-								'destructive'
+						Boolean(fields.capacity.errors?.length)
+							? 'destructive'
 							: 'primary'
 					}
 				>
