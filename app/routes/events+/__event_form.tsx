@@ -10,7 +10,6 @@ import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import '@placekit/autocomplete-js/dist/placekit-autocomplete.css'
 import {usePlaceKit} from '@placekit/autocomplete-react'
 import {
-	AddressType,
 	type Address,
 	type Event,
 	type Image,
@@ -214,7 +213,6 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 					draft: data.submit === EventFormSchema.shape.submit.Values.draft,
 					address: {
 						...data.address,
-						type: AddressType.EVENT,
 					},
 					// newQuestions: questions
 					// 	.filter(question => Boolean(question.question) && !question.id)
@@ -293,6 +291,9 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 			image: {
 				create: imageData,
 			},
+			address: {
+				create: address,
+			},
 		},
 		update: {
 			...eventData,
@@ -305,6 +306,9 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 				...(image?.id ? {delete: {id: image?.id}} : {}),
 				create: imageData,
 			},
+			address: {
+				update: address,
+			},
 		},
 		select: {
 			id: true,
@@ -312,18 +316,6 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 			startDate: true,
 			timezone: true,
 			draft: true,
-		},
-	})
-
-	await prisma.address.upsert({
-		where: {addressableType: 'Event', addressableId: event.id},
-		create: {
-			...address,
-			addressableType: Event.name,
-			addressableId: event.id,
-		},
-		update: {
-			...address,
 		},
 	})
 

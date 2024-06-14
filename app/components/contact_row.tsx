@@ -1,5 +1,5 @@
 import {MinusIcon} from '@heroicons/react/24/outline'
-import {type CustomField} from '@prisma/client'
+import {type CustomField as CustomFieldType} from '@prisma/client'
 import {type SerializeFrom} from '@remix-run/node'
 import {Link} from '@remix-run/react'
 import {capitalCase} from 'change-case'
@@ -7,6 +7,7 @@ import clsx from 'clsx'
 import {useState} from 'react'
 import {type EditableContact} from '~/routes/contacts+/__contact_form'
 import {ConfirmDeleteDialog} from './confirm_delete_dialog'
+import {CustomField} from './custom_field'
 import {ArrowExpandIcon} from './icons/arrow_expand_icon'
 import {EditIcon} from './icons/edit_icon'
 import {TrashIcon} from './icons/trash_icon'
@@ -24,7 +25,9 @@ export function ContactRow({
 	index: number
 	total: number
 	instanceUrl?: string
-	customFields: Array<Pick<CustomField, 'id' | 'name' | 'label'>>
+	customFields: Array<
+		Pick<CustomFieldType, 'id' | 'name' | 'label' | 'datatype'>
+	>
 	page: number
 	setContactId: React.Dispatch<React.SetStateAction<string | null>>
 }) {
@@ -114,9 +117,10 @@ export function ContactRow({
 					)}
 					data-label={customField.label}
 				>
-					{contact.contactCustomFields.find(
-						field => field.customFieldId === customField.id,
-					)?.value ?? <MinusIcon className="size-4 text-gray-500" />}
+					<CustomField
+						customField={customField}
+						contactCustomFields={contact.contactCustomFields}
+					/>
 				</td>
 			))}
 			<td

@@ -4,7 +4,7 @@ import {json, type ActionFunctionArgs} from '@remix-run/node'
 import {camelCase, capitalCase} from 'change-case'
 import {serverOnly$} from 'vite-env-only'
 import {z} from 'zod'
-import {ContactsSchema} from '~/components/dropzone'
+import {ContactsSchema} from '~/components/contact_importer'
 import {requireUser} from '~/utils/auth.server'
 import {requireClient} from '~/utils/client.server'
 import {validateCSRF} from '~/utils/csrf.server'
@@ -95,92 +95,93 @@ export async function action({request}: ActionFunctionArgs) {
 
 	const {contacts} = submission.value
 
-	await Promise.all(
-		contacts.map(async contact => {
-			const {
-				firstName,
-				lastName,
-				email,
-				phone,
-				mobilePhone,
-				description,
-				instagramHandle,
-				birthdate,
-				photoUrl,
-				...customFields
-			} = contact
-			const data = {
-				firstName,
-				lastName,
-				name: capitalCase(`${firstName} ${lastName}`),
-				email,
-				phone,
-				mobilePhone,
-				description,
-				instagramHandle,
-				birthdate,
-				photoUrl,
-				clientId: client.id,
-			}
+	prisma.$transaction(async _tx => {
+		await Promise.all(
+			contacts.map(async contact => {
+				const {
+					firstName,
+					lastName,
+					email,
+					phone,
+					mobilePhone,
+					description,
+					instagramHandle,
+					birthdate,
+					photoUrl,
+					...customFields
+				} = contact
+				const data = {
+					firstName,
+					lastName,
+					email,
+					phone,
+					mobilePhone,
+					description,
+					instagramHandle,
+					birthdate,
+					photoUrl,
+					clientId: client.id,
+				}
 
-			const dbContact = await prisma.contact.upsert({
-				where: {
-					clientId_email: {
-						clientId: client.id,
-						email,
+				const dbContact = await prisma.contact.upsert({
+					where: {
+						clientId_email: {
+							clientId: client.id,
+							email,
+						},
 					},
-				},
-				create: data,
-				update: data,
-				select: {id: true},
-			})
+					create: data,
+					update: data,
+					select: {id: true},
+				})
 
-			await Promise.all(
-				Object.entries(customFields).map(async ([key, value]) => {
-					const customField = await prisma.customField.upsert({
-						where: {
-							clientId_type_name: {
-								clientId: client.id,
-								name: key,
-								type: CustomFieldType.CONTACT,
-							},
-						},
-						create: {
-							clientId: client.id,
-							name: key,
-							type: CustomFieldType.CONTACT,
-							datatype: typeof value,
-							label: capitalCase(key),
-						},
-						update: {
-							clientId: client.id,
-							name: key,
-							type: CustomFieldType.CONTACT,
-							datatype: typeof value,
-							label: capitalCase(key),
-						},
-						select: {id: true},
-					})
-					if (customField) {
-						await prisma.contactCustomField.upsert({
+				await Promise.all(
+					Object.entries(customFields).map(async ([key, value]) => {
+						const customField = await prisma.customField.upsert({
 							where: {
-								customFieldId_contactId: {
-									contactId: dbContact.id,
-									customFieldId: customField.id,
+								clientId_type_name: {
+									clientId: client.id,
+									name: key,
+									type: CustomFieldType.CONTACT,
 								},
 							},
 							create: {
-								contactId: dbContact.id,
-								customFieldId: customField.id,
-								value: (value as any).toString(),
+								clientId: client.id,
+								name: key,
+								type: CustomFieldType.CONTACT,
+								datatype: typeof value,
+								label: capitalCase(key),
 							},
-							update: {value: (value as any).toString()},
+							update: {
+								clientId: client.id,
+								name: key,
+								type: CustomFieldType.CONTACT,
+								datatype: typeof value,
+								label: capitalCase(key),
+							},
+							select: {id: true},
 						})
-					}
-				}),
-			)
-		}),
-	)
+						if (customField) {
+							await prisma.contactCustomField.upsert({
+								where: {
+									customFieldId_contactId: {
+										contactId: dbContact.id,
+										customFieldId: customField.id,
+									},
+								},
+								create: {
+									contactId: dbContact.id,
+									customFieldId: customField.id,
+									value: (value as any).toString(),
+								},
+								update: {value: (value as any).toString()},
+							})
+						}
+					}),
+				)
+			}),
+		)
+	})
 
 	return await redirectWithToast('/contacts', {
 		status: 'success',

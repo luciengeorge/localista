@@ -1,5 +1,4 @@
 import {
-	AddressType,
 	CustomFieldType,
 	type AccountCustomField,
 	type Connection,
@@ -109,29 +108,6 @@ async function createAccounts(clientId: string, salesforceApi: SalesforceApi) {
 				phone: salesforceAccount.Phone,
 				type: salesforceAccount.Type,
 				clientId: clientId,
-				addresses: {
-					createMany: {
-						data: [
-							{
-								street: salesforceAccount.BillingStreet,
-								city: salesforceAccount.BillingCity,
-								state: salesforceAccount.BillingState,
-								postalCode: salesforceAccount.BillingPostalCode,
-								country: salesforceAccount.BillingCountry,
-								type: AddressType.BILLING,
-							},
-							{
-								street: salesforceAccount.ShippingStreet,
-								city: salesforceAccount.ShippingCity,
-								state: salesforceAccount.ShippingState,
-								postalCode: salesforceAccount.ShippingPostalCode,
-								country: salesforceAccount.ShippingCountry,
-								type: AddressType.SHIPPING,
-							},
-						],
-						skipDuplicates: true,
-					},
-				},
 				accountCustomFields: {
 					createMany: {
 						data: customFields
@@ -180,17 +156,13 @@ async function createContacts(clientId: string, salesforceApi: SalesforceApi) {
 				a => a.salesforceId === salesforceContact.AccountId,
 			)
 			const data = {
-				name: salesforceContact.Name,
 				firstName: salesforceContact.FirstName,
 				lastName: salesforceContact.LastName,
-				salutation: salesforceContact.Salutation,
 				email: salesforceContact.Email,
 				phone: salesforceContact.Phone,
 				photoUrl: salesforceContact.PhotoUrl,
-				title: salesforceContact.Title,
 				description: salesforceContact.Description,
 				salesforceId: salesforceContact.Id,
-				mobilePhone: salesforceContact.MobilePhone,
 				birthdate: salesforceContact.Birthdate,
 				...(account && {account: {connect: {id: account.id}}}),
 				client: {connect: {id: clientId}},
@@ -215,36 +187,10 @@ async function createContacts(clientId: string, salesforceApi: SalesforceApi) {
 					},
 				},
 			}
-			const contact = await prisma.contact.upsert({
+			return prisma.contact.upsert({
 				create: data,
 				update: data,
 				where: {salesforceId: salesforceContact.Id},
-			})
-
-			return prisma.address.upsert({
-				where: {
-					addressableId: contact.id,
-					addressableType: 'Contact',
-				},
-				create: {
-					street: salesforceContact.MailingStreet,
-					city: salesforceContact.MailingCity,
-					state: salesforceContact.MailingState,
-					postalCode: salesforceContact.MailingPostalCode,
-					country: salesforceContact.MailingCountry,
-					latitude: salesforceContact.MailingLatitude,
-					longitude: salesforceContact.MailingLongitude,
-					addressableId: contact.id,
-					addressableType: 'Contact',
-					type: AddressType.MAILING,
-				},
-				update: {
-					street: salesforceContact.MailingStreet,
-					city: salesforceContact.MailingCity,
-					state: salesforceContact.MailingState,
-					postalCode: salesforceContact.MailingPostalCode,
-					country: salesforceContact.MailingCountry,
-				},
 			})
 		}),
 	)

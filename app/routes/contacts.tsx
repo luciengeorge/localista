@@ -3,9 +3,9 @@ import {json, type LoaderFunctionArgs} from '@remix-run/node'
 import {Link, Outlet, useLoaderData} from '@remix-run/react'
 import {useState} from 'react'
 import {buttonVariants} from '~/components/button'
+import {ContactImporter} from '~/components/contact_importer'
 import {ContactPanel} from '~/components/contact_panel'
 import {ContactRow} from '~/components/contact_row'
-import {Dropzone} from '~/components/dropzone'
 import {ContactAddIcon} from '~/components/icons/contact_add_icon'
 import {Pagination} from '~/components/pagination'
 import {requireUser} from '~/utils/auth.server.ts'
@@ -40,7 +40,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 
 	const customFields = await prisma.customField.findMany({
 		where: {clientId: client.id, type: CustomFieldType.CONTACT},
-		select: {id: true, name: true, label: true},
+		select: {id: true, name: true, label: true, datatype: true},
 	})
 
 	const totalContactCount = await prisma.contact.count({
@@ -83,7 +83,7 @@ export default function Contacts() {
 
 	return (
 		<div className="flex flex-col h-[calc(100dvh-172px)] overflow-scroll">
-			<div className="sm:flex sm:items-center">
+			<div className="sm:flex sm:items-center m-2">
 				<div className="sm:flex-auto">
 					<h2 className="heading">Contacts</h2>
 				</div>
@@ -91,7 +91,7 @@ export default function Contacts() {
 					<Link to="./new" className={buttonVariants({variant: 'primary'})}>
 						Add contact
 					</Link>
-					<Dropzone />
+					<ContactImporter />
 				</div>
 			</div>
 			{contacts.length === 0 ? (

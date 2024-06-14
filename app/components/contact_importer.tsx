@@ -29,7 +29,6 @@ export const ContactSchema = z
 		lastName: z.string(),
 		email: z.string().email(),
 		phone: z.string().optional(),
-		mobilePhone: z.string().optional(),
 		birthdate: z.string().optional(),
 		photoUrl: z.string().optional(),
 		instagramHandle: z.string().optional(),
@@ -72,7 +71,7 @@ const rejectStyle = {
 	borderColor: 'hsl(var(--destructive))',
 }
 
-export function Dropzone() {
+export function ContactImporter() {
 	const [files, setFiles] = useState<Array<File>>([])
 	const [open, setOpen] = useState(false)
 	const {state, dispatch} = useCsvImporter()
@@ -287,14 +286,21 @@ export function Dropzone() {
 												<Spinner active />
 											</div>
 										) : showRows ? (
-											<>
+											<div>
+												<div className="bg-primary-100 text-primary p-4 rounded-lg">
+													<p>
+														You can now match your columns by clicking on each
+														dropdown. Leave blank if it's an additional column
+														you'd like to add
+													</p>
+												</div>
 												<ImportContactTable />
 												{fetcher.data?.result.status === 'error' ? (
 													<p className="text-xs text-foreground-destructive">
 														Something went wrong. Please try again.
 													</p>
 												) : null}
-											</>
+											</div>
 										) : null}
 										<div className="flex justify-end gap-3">
 											<Button onClick={closeDialog} variant="default">
@@ -313,7 +319,10 @@ export function Dropzone() {
 													name="matches"
 													value={JSON.stringify(state.matches)}
 												/>
-												<Button type="submit">
+												<Button
+													type="submit"
+													className="flex items-center gap-3"
+												>
 													Import{' '}
 													<Spinner
 														active={

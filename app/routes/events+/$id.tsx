@@ -42,6 +42,18 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			// 		question: true,
 			// 	},
 			// },
+			address: {
+				select: {
+					street: true,
+					street2: true,
+					city: true,
+					state: true,
+					postalCode: true,
+					country: true,
+					latitude: true,
+					longitude: true,
+				},
+			},
 			image: {
 				select: {
 					id: true,
@@ -54,21 +66,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
 
-	const address = await prisma.address.findUnique({
-		where: {addressableId: event.id, addressableType: 'Event'},
-		select: {
-			street: true,
-			street2: true,
-			city: true,
-			state: true,
-			postalCode: true,
-			country: true,
-			latitude: true,
-			longitude: true,
-		},
-	})
-
-	return json({event: {...event, address}, locale})
+	return json({event, locale})
 }
 
 export async function action({request, params}: ActionFunctionArgs) {

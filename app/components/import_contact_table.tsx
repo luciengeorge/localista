@@ -34,7 +34,7 @@ import stringSimilarity from 'string-similarity'
 import {type z} from 'zod'
 import {useCsvImporter} from '~/providers/csv_importer_provider'
 import {Button} from './button'
-import {ContactSchema} from './dropzone'
+import {ContactSchema} from './contact_importer'
 import {MinusSignIcon} from './icons/minus_icon'
 
 function adjustTableHeight(
