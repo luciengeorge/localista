@@ -46,7 +46,7 @@ export function ContactPanel({
 
 	return (
 		<Transition show={!!contactId} as={Fragment}>
-			<Dialog className="relative z-10" onClose={() => setContactId(null)}>
+			<Dialog className="relative z-50" onClose={() => setContactId(null)}>
 				<TransitionChild
 					as={Fragment}
 					enter="ease-in-out duration-300"

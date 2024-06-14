@@ -194,7 +194,7 @@ export default function UserSettings() {
 					</button>
 					<Transition show={open} as={Fragment}>
 						<Dialog
-							className="relative z-10"
+							className="relative z-50"
 							initialFocus={ref}
 							onClose={setOpen}
 						>

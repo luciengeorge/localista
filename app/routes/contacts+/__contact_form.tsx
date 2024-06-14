@@ -143,7 +143,6 @@ export function ContactForm({
 }) {
 	const actionData = useActionData<typeof action>()
 	const phone = getParsedPhoneNumber(contact?.phone)
-	const mobilePhone = getParsedPhoneNumber(contact?.mobilePhone)
 	const [form, fields] = useForm({
 		constraint: getZodConstraint(ContactFormSchema),
 		onValidate({formData}) {
@@ -167,7 +166,6 @@ export function ContactForm({
 		setTimeout(() => navigate(`/contacts?page=${page}`), 200)
 	}, [navigate, page])
 	const phoneField = useInputControl(fields.phone)
-	const mobilePhoneField = useInputControl(fields.mobilePhone)
 
 	useEffect(() => {
 		setOpen(true)
@@ -175,7 +173,7 @@ export function ContactForm({
 
 	return (
 		<Transition show={open}>
-			<Dialog className="relative z-10" onClose={closeDialog}>
+			<Dialog className="relative z-50" onClose={closeDialog}>
 				<TransitionChild
 					enter="ease-out duration-300"
 					enterFrom="opacity-0"
@@ -276,20 +274,20 @@ export function ContactForm({
 														errors={fields.lastName.errors}
 													/>
 												</div>
-												<Field
-													inputProps={{
-														...getInputProps(fields.birthdate, {
-															type: 'date',
-														}),
-														placeholder: '1999-01-01',
-													}}
-													labelProps={{
-														htmlFor: fields.birthdate.id,
-														children: 'Birthdate',
-													}}
-													errors={fields.birthdate.errors}
-												/>
 												<div className="grid grid-cols-2 gap-10">
+													<Field
+														inputProps={{
+															...getInputProps(fields.birthdate, {
+																type: 'date',
+															}),
+															placeholder: '1999-01-01',
+														}}
+														labelProps={{
+															htmlFor: fields.birthdate.id,
+															children: 'Birthdate',
+														}}
+														errors={fields.birthdate.errors}
+													/>
 													<div>
 														<Label htmlFor={fields.phone.id}>Phone</Label>
 														<PhoneInput
@@ -297,25 +295,10 @@ export function ContactForm({
 															onChange={phoneField.change}
 															value={phone?.number}
 															placeholder="+1 (702) 123-4567"
+															className="mt-2"
 														/>
 														<div className="min-h-[32px]">
 															<ErrorList errors={fields.phone.errors} />
-														</div>
-													</div>
-													<div>
-														<Label htmlFor={fields.mobilePhone.id}>
-															Mobile Phone
-														</Label>
-														<PhoneInput
-															{...getInputProps(fields.mobilePhone, {
-																type: 'text',
-															})}
-															onChange={mobilePhoneField.change}
-															value={mobilePhone?.number}
-															placeholder="+1 (702) 123-4567"
-														/>
-														<div className="min-h-[32px]">
-															<ErrorList errors={fields.mobilePhone.errors} />
 														</div>
 													</div>
 												</div>

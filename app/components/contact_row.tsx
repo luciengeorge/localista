@@ -2,6 +2,7 @@ import {MinusIcon} from '@heroicons/react/24/outline'
 import {type CustomField} from '@prisma/client'
 import {type SerializeFrom} from '@remix-run/node'
 import {Link} from '@remix-run/react'
+import {capitalCase} from 'change-case'
 import clsx from 'clsx'
 import {useState} from 'react'
 import {type EditableContact} from '~/routes/contacts+/__contact_form'
@@ -35,6 +36,7 @@ export function ContactRow({
 				year: 'numeric',
 			})
 		: null
+	const fullName = capitalCase(`${contact.firstName} ${contact.lastName}`)
 
 	return (
 		<tr key={contact.id}>
@@ -48,7 +50,7 @@ export function ContactRow({
 				{contact.photoUrl && instanceUrl && contact.salesforceId ? (
 					<img
 						src={`${instanceUrl}${contact.photoUrl}`}
-						alt={contact.name}
+						alt={fullName}
 						className="size-5 rounded-full"
 					/>
 				) : (
@@ -63,18 +65,18 @@ export function ContactRow({
 					index !== total - 1 ? 'border-b border-gray-200' : '',
 					'whitespace-nowrap px-3 py-4 text-sm text-gray-500',
 				)}
-				data-label="Salutation"
+				data-label="First Name"
 			>
-				{contact.salutation ?? <MinusIcon className="size-4 text-gray-500" />}
+				{contact.firstName ?? <MinusIcon className="size-4 text-gray-500" />}
 			</td>
 			<td
 				className={clsx(
 					index !== total - 1 ? 'border-b border-gray-200' : '',
 					'whitespace-nowrap px-3 py-4 text-sm text-gray-500',
 				)}
-				data-label="Name"
+				data-label="Last Name"
 			>
-				{contact.name ?? <MinusIcon className="size-4 text-gray-500" />}
+				{contact.lastName ?? <MinusIcon className="size-4 text-gray-500" />}
 			</td>
 			<td
 				className={clsx(
@@ -99,27 +101,9 @@ export function ContactRow({
 					index !== total - 1 ? 'border-b border-gray-200' : '',
 					'whitespace-nowrap px-3 py-4 text-sm text-gray-500',
 				)}
-				data-label="Mobile Phone"
-			>
-				{contact.mobilePhone ?? <MinusIcon className="size-4 text-gray-500" />}
-			</td>
-			<td
-				className={clsx(
-					index !== total - 1 ? 'border-b border-gray-200' : '',
-					'whitespace-nowrap px-3 py-4 text-sm text-gray-500',
-				)}
 				data-label="Birthdate"
 			>
 				{birthdate ?? <MinusIcon className="size-4 text-gray-500" />}
-			</td>
-			<td
-				className={clsx(
-					index !== total - 1 ? 'border-b border-gray-200' : '',
-					'whitespace-nowrap px-3 py-4 text-sm text-gray-500',
-				)}
-				data-label="Title"
-			>
-				{contact.title ?? <MinusIcon className="size-4 text-gray-500" />}
 			</td>
 			{customFields.map(customField => (
 				<td
@@ -137,36 +121,38 @@ export function ContactRow({
 			))}
 			<td
 				className={clsx(
+					'py-4 px-3 text-right text-sm font-medium sm:pr-8 lg:pr-8',
 					index !== total - 1 ? 'border-b border-gray-200' : '',
-					'relative whitespace-nowrap py-4 pr-4 pl-3 text-right text-sm font-medium sm:pr-8 lg:pr-8 flex items-center justify-end gap-3',
 				)}
 				data-label="Actions"
 			>
-				<button type="button" onClick={() => setContactId(contact.id)}>
-					<span className="sr-only">View</span>
-					<ArrowExpandIcon className="size-5" />
-				</button>
-				<Link
-					to={`/contacts/${contact.id}/edit?page=${page}`}
-					prefetch="intent"
-				>
-					<EditIcon className="size-5" />
-					<span className="sr-only">Edit {contact.name}</span>
-				</Link>
-				<button
-					type="button"
-					onClick={() => setOpen(true)}
-					className="p-0 flex items-center justify-center text-destructive group focus:outline-none"
-				>
-					<TrashIcon className="size-5 group-hover:text-red-700" />
-					<span className="sr-only">Delete</span>
-				</button>
-				<ConfirmDeleteDialog
-					id={contact.id}
-					open={open}
-					setOpen={setOpen}
-					resource="contact"
-				/>
+				<div className="flex items-center justify-end gap-3">
+					<button type="button" onClick={() => setContactId(contact.id)}>
+						<span className="sr-only">View</span>
+						<ArrowExpandIcon className="size-5" />
+					</button>
+					<Link
+						to={`/contacts/${contact.id}/edit?page=${page}`}
+						prefetch="intent"
+					>
+						<EditIcon className="size-5" />
+						<span className="sr-only">Edit {fullName}</span>
+					</Link>
+					<button
+						type="button"
+						onClick={() => setOpen(true)}
+						className="p-0 flex items-center justify-center text-destructive group focus:outline-none"
+					>
+						<TrashIcon className="size-5 group-hover:text-red-700" />
+						<span className="sr-only">Delete</span>
+					</button>
+					<ConfirmDeleteDialog
+						id={contact.id}
+						open={open}
+						setOpen={setOpen}
+						resource="contact"
+					/>
+				</div>
 			</td>
 		</tr>
 	)

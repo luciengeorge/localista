@@ -133,12 +133,12 @@ function App() {
 				<Navbar user={user} />
 				<div className="grow h-screen overflow-scroll">
 					<main className="flex flex-col w-full h-full">
-						<div className="h-[92px] fixed top-0 z-10 bg-background shrink-0 w-full px-4 sm:px-6 lg:px-8  flex items-center border-b">
+						<div className="h-[92px] fixed top-0 z-30 bg-background shrink-0 w-full px-4 sm:px-6 lg:px-8 flex items-center border-b">
 							<h1 className="text-secondary-950 font-bold">{client.name}</h1>
 						</div>
 						<div className="h-[92px]"></div>
 
-						<div className="px-4 sm:px-6 lg:px-8 py-10 grow overflow-scroll">
+						<div className="px-4 sm:px-6 lg:px-8 py-10 grow overflow-scroll h-[calc(100dvh - 92px)]">
 							<Outlet />
 						</div>
 					</main>

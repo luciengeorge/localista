@@ -51,7 +51,7 @@ export function EventPanel({
 
 	return (
 		<Transition show={!!eventId} as={Fragment}>
-			<Dialog className="relative z-10" onClose={() => setEventId(null)}>
+			<Dialog className="relative z-50" onClose={() => setEventId(null)}>
 				<TransitionChild
 					as={Fragment}
 					enter="ease-in-out duration-300"

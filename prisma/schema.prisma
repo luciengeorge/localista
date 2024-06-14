@@ -170,7 +170,6 @@ model ContactCustomField {
 
 model Contact {
   id                  String               @id @default(cuid())
-  name                String
   email               String?
   firstName           String?
   lastName            String
@@ -178,7 +177,6 @@ model Contact {
   description         String?
   photoUrl            String?
   phone               String?
-  mobilePhone         String?
   salesforceId        String?
   instagramHandle     String?
   createdAt           DateTime             @default(now())

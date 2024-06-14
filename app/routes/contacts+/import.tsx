@@ -137,13 +137,27 @@ export async function action({request}: ActionFunctionArgs) {
 
 			await Promise.all(
 				Object.entries(customFields).map(async ([key, value]) => {
-					const customField = await prisma.customField.findUnique({
+					const customField = await prisma.customField.upsert({
 						where: {
 							clientId_type_name: {
 								clientId: client.id,
 								name: key,
 								type: CustomFieldType.CONTACT,
 							},
+						},
+						create: {
+							clientId: client.id,
+							name: key,
+							type: CustomFieldType.CONTACT,
+							datatype: typeof value,
+							label: capitalCase(key),
+						},
+						update: {
+							clientId: client.id,
+							name: key,
+							type: CustomFieldType.CONTACT,
+							datatype: typeof value,
+							label: capitalCase(key),
 						},
 						select: {id: true},
 					})

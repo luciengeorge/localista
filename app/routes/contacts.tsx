@@ -12,7 +12,7 @@ import {requireUser} from '~/utils/auth.server.ts'
 import {requireClient} from '~/utils/client.server.ts'
 import {prisma} from '~/utils/db.server.ts'
 
-const PAGE_SIZE = 10
+const PAGE_SIZE = 30
 const BASE = 10
 
 export async function loader({request}: LoaderFunctionArgs) {
@@ -82,7 +82,7 @@ export default function Contacts() {
 	const [contactId, setContactId] = useState<string | null>(null)
 
 	return (
-		<div className="flex flex-col h-full">
+		<div className="flex flex-col h-[calc(100dvh-172px)] overflow-scroll">
 			<div className="sm:flex sm:items-center">
 				<div className="sm:flex-auto">
 					<h2 className="heading">Contacts</h2>
@@ -116,10 +116,10 @@ export default function Contacts() {
 					</div>
 				</div>
 			) : (
-				<div className="mt-8 relative flow-root">
-					<div className="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
-						<div className="inline-block w-full py-2 align-middle sm:px-6 lg:px-8">
-							<table className="divide-y divide-gray-300">
+				<div className="mt-8 relative flex flex-col">
+					<div className="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8 overflow-y-auto">
+						<div className="inline-block w-full align-middle sm:px-6 lg:px-8">
+							<table className="divide-y divide-gray-300 w-full">
 								<thead>
 									<tr>
 										<th
@@ -132,13 +132,13 @@ export default function Contacts() {
 											scope="col"
 											className="border-b border-secondary-100 bg-secondary-100 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
 										>
-											Salutation
+											First Name
 										</th>
 										<th
 											scope="col"
 											className="border-b border-secondary-100 bg-secondary-100 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
 										>
-											Name
+											Last Name
 										</th>
 										<th
 											scope="col"
@@ -156,19 +156,7 @@ export default function Contacts() {
 											scope="col"
 											className="border-b border-secondary-100 bg-secondary-100 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
 										>
-											Mobile Phone
-										</th>
-										<th
-											scope="col"
-											className="border-b border-secondary-100 bg-secondary-100 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
-										>
 											Birthdate
-										</th>
-										<th
-											scope="col"
-											className="border-b border-secondary-100 bg-secondary-100 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
-										>
-											Title
 										</th>
 										{customFields.map(customField => (
 											<th
@@ -183,7 +171,7 @@ export default function Contacts() {
 											scope="col"
 											className="border-b border-secondary-100 bg-secondary-100 px-3 py-3 text-xs"
 										>
-											<span className="hidden">Edit</span>
+											<span className="sr-only">Edit</span>
 										</th>
 									</tr>
 								</thead>

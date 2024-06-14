@@ -28,7 +28,7 @@ export function ConfirmDeleteDialog({
 	return (
 		<Transition show={open} as={Fragment}>
 			<Dialog
-				className="relative z-10"
+				className="relative z-50"
 				initialFocus={cancelButtonRef}
 				onClose={setOpen}
 			>
