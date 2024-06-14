@@ -151,10 +151,7 @@ export function ImportContactTable() {
 	}, [columns, dispatch, fields])
 
 	return (
-		<div
-			className="mt-8 flow-root max-h-[600px] overflow-scroll"
-			ref={parentRef}
-		>
+		<div className="flow-root max-h-[600px] overflow-scroll" ref={parentRef}>
 			<div
 				className="inline-block w-full align-middle relative"
 				ref={scrollableRef}

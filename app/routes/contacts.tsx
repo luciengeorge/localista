@@ -3,7 +3,6 @@ import {json, type LoaderFunctionArgs} from '@remix-run/node'
 import {Link, Outlet, useLoaderData} from '@remix-run/react'
 import {useState} from 'react'
 import {buttonVariants} from '~/components/button'
-import {ContactImporter} from '~/components/contact_importer'
 import {ContactPanel} from '~/components/contact_panel'
 import {ContactRow} from '~/components/contact_row'
 import {ContactAddIcon} from '~/components/icons/contact_add_icon'
@@ -91,7 +90,9 @@ export default function Contacts() {
 					<Link to="./new" className={buttonVariants({variant: 'primary'})}>
 						Add contact
 					</Link>
-					<ContactImporter />
+					<Link to="./import" className={buttonVariants({variant: 'outline'})}>
+						Import contacts
+					</Link>
 				</div>
 			</div>
 			{contacts.length === 0 ? (
