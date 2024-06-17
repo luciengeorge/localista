@@ -10,3 +10,7 @@ section:has(ol.toasts-wrapper) {
 .heading {
 	@apply text-base font-semibold leading-6 text-secondary-900;
 }
+
+:root {
+	--pseudo-height: 0px;
+}

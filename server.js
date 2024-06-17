@@ -146,7 +146,7 @@ app.use(
 					'*',
 				],
 				'font-src': ["'self'", "'unsafe-inline'", 'https://fonts.gstatic.com'],
-				'frame-src': ["'self'"],
+				'frame-src': ["'self'", 'https://www.google.com/'],
 				'media-src': ["'self'"],
 			},
 		},

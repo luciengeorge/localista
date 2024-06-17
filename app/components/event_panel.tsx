@@ -42,7 +42,7 @@ export function EventPanel({
 	const loading =
 		fetcher.state === 'loading' ||
 		!event ||
-		(fetcher.data?.event.id !== eventId && eventId !== null)
+		(event.id !== eventId && eventId !== null)
 	const formattedAddress = event?.address ? formatAddress(event.address) : null
 
 	const startDate = event ? toZonedTime(event.startDate, event.timezone) : null
@@ -51,7 +51,7 @@ export function EventPanel({
 
 	return (
 		<Transition show={!!eventId} as={Fragment}>
-			<Dialog className="relative z-10" onClose={() => setEventId(null)}>
+			<Dialog className="relative z-50" onClose={() => setEventId(null)}>
 				<TransitionChild
 					as={Fragment}
 					enter="ease-in-out duration-300"
@@ -81,7 +81,7 @@ export function EventPanel({
 										<div className="px-4 py-6 sm:px-6 border-b">
 											<div className="flex items-center justify-between">
 												{loading ? (
-													<div className="h-5 grow bg-secondary-300 rounded-full animate-pulse"></div>
+													<div className="h-5 grow bg-secondary-300 rounded-full animate-pulse" />
 												) : (
 													<h2
 														id="slide-over-heading"
@@ -156,10 +156,10 @@ export function EventPanel({
 														<dd className="mt-1 text-sm text-secondary-950 sm:col-span-2">
 															{loading ? (
 																<div className="flex flex-col gap-2">
-																	<div className="h-3 grow bg-secondary-300 rounded-full animate-pulse"></div>
-																	<div className="h-3 grow bg-secondary-300 rounded-full animate-pulse"></div>
-																	<div className="h-3 grow bg-secondary-300 rounded-full animate-pulse"></div>
-																	<div className="h-3 w-3/4 bg-secondary-300 rounded-full animate-pulse"></div>
+																	<div className="h-3 grow bg-secondary-300 rounded-full animate-pulse" />
+																	<div className="h-3 grow bg-secondary-300 rounded-full animate-pulse" />
+																	<div className="h-3 grow bg-secondary-300 rounded-full animate-pulse" />
+																	<div className="h-3 w-3/4 bg-secondary-300 rounded-full animate-pulse" />
 																</div>
 															) : (
 																<p>{event.description}</p>
@@ -171,7 +171,7 @@ export function EventPanel({
 															Location
 														</dt>
 														{loading ? (
-															<div className="h-3 grow bg-secondary-300 rounded-full animate-pulse"></div>
+															<div className="h-3 grow bg-secondary-300 rounded-full animate-pulse" />
 														) : formattedAddress ? (
 															<dd className="mt-1 text-sm text-secondary-950 sm:col-span-2">
 																{formattedAddress}
@@ -187,7 +187,7 @@ export function EventPanel({
 															Starts at
 														</dt>
 														{loading ? (
-															<div className="h-3 grow bg-secondary-300 rounded-full animate-pulse"></div>
+															<div className="h-3 grow bg-secondary-300 rounded-full animate-pulse" />
 														) : startDate ? (
 															<dd className="mt-1 text-sm text-secondary-950 sm:col-span-2">
 																<time
@@ -210,7 +210,7 @@ export function EventPanel({
 															Ends at
 														</dt>
 														{loading ? (
-															<div className="h-3 grow bg-secondary-300 rounded-full animate-pulse"></div>
+															<div className="h-3 grow bg-secondary-300 rounded-full animate-pulse" />
 														) : endDate ? (
 															<dd className="mt-1 text-sm text-secondary-950 sm:col-span-2">
 																<time
@@ -231,7 +231,7 @@ export function EventPanel({
 														</dt>
 														<dd className="mt-1 text-sm text-secondary-950 sm:col-span-2">
 															{loading ? (
-																<div className="h-3 grow bg-secondary-300 rounded-full animate-pulse"></div>
+																<div className="h-3 grow bg-secondary-300 rounded-full animate-pulse" />
 															) : (
 																<p>{event.capacity}</p>
 															)}
@@ -243,7 +243,7 @@ export function EventPanel({
 														</dt>
 														<dd className="mt-1 text-sm text-secondary-950 sm:col-span-2">
 															{loading ? (
-																<div className="h-3 grow bg-secondary-300 rounded-full animate-pulse"></div>
+																<div className="h-3 grow bg-secondary-300 rounded-full animate-pulse" />
 															) : (
 																<Badge
 																	variant={
@@ -263,7 +263,7 @@ export function EventPanel({
 														</dt>
 														<dd className="mt-1 text-sm text-secondary-950 sm:col-span-2">
 															{loading ? (
-																<div className="h-3 grow bg-secondary-300 rounded-full animate-pulse"></div>
+																<div className="h-3 grow bg-secondary-300 rounded-full animate-pulse" />
 															) : (
 																<Badge
 																	variant={
@@ -283,7 +283,7 @@ export function EventPanel({
 														</dt>
 														<dd className="mt-1 text-sm text-secondary-950 sm:col-span-2">
 															{loading ? (
-																<div className="h-3 grow bg-secondary-300 rounded-full animate-pulse"></div>
+																<div className="h-3 grow bg-secondary-300 rounded-full animate-pulse"/ >
 															) : event.questions.length > 0 ? (
 																<ul className="list-disc pl-6">
 																	{event.questions.map(question => (
@@ -306,7 +306,7 @@ export function EventPanel({
 																<Link
 																	to={`/events/${event.id}`}
 																	className={buttonVariants({
-																		variant: 'default',
+																		variant: 'primary',
 																	})}
 																>
 																	View event details

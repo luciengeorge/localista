@@ -288,7 +288,7 @@ export default function Onboarding() {
 								fields.agreeToTermsOfServiceAndPrivacyPolicy.errors?.length,
 							)
 								? 'destructive'
-								: 'default'
+								: 'primary'
 						}
 					>
 						<span className="flex gap-2 items-center justify-center">

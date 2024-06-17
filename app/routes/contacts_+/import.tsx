@@ -1,0 +1,452 @@
+import {
+	getInputProps as getConformInputProps,
+	getFormProps,
+	useForm,
+} from '@conform-to/react'
+import {getZodConstraint, parseWithZod} from '@conform-to/zod'
+import {CustomFieldType} from '@prisma/client'
+import {json, type ActionFunctionArgs} from '@remix-run/node'
+import {useFetcher} from '@remix-run/react'
+import {camelCase, capitalCase} from 'change-case'
+import clsx from 'clsx'
+
+import {useCallback, useMemo, useRef, useState} from 'react'
+import {useDropzone} from 'react-dropzone-esm'
+import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
+import {HoneypotInputs} from 'remix-utils/honeypot/react'
+import stringSimilarity from 'string-similarity'
+import {serverOnly$} from 'vite-env-only'
+import {z} from 'zod'
+import {Button} from '~/components/button'
+import {
+	ContactImportForm,
+	ImportContactSchema,
+} from '~/components/contact_import_form'
+import {ErrorList} from '~/components/forms'
+import {CancelIcon} from '~/components/icons/cancel_icon'
+import {CloudUploadIcon} from '~/components/icons/cloud_upload_icon'
+import {ContactAddIcon} from '~/components/icons/contact_add_icon'
+import {FileIcon} from '~/components/icons/file_icon'
+import {Spinner} from '~/components/spinner'
+import {
+	UPLOAD_FILE_INTENT,
+	UploadFileSchema,
+	type action as parseAction,
+} from '~/routes/contacts_+/parse'
+import {requireUser} from '~/utils/auth.server'
+import {requireClient} from '~/utils/client.server'
+import {validateCSRF} from '~/utils/csrf.server'
+import {prisma} from '~/utils/db.server'
+import {checkHoneypot} from '~/utils/honeypot.server'
+import {redirectWithToast} from '~/utils/toast.server'
+
+export const MatchesSchema = z.record(z.string(), z.string().optional())
+export const RowSchema = z.record(z.string(), z.any().optional())
+export const RowsSchema = z.array(RowSchema)
+export const ContactSchema = z
+	.object({
+		firstName: z.string(),
+		lastName: z.string(),
+		email: z.string().email(),
+		phone: z.string().optional(),
+		birthdate: z.string().optional(),
+		photoUrl: z.string().optional(),
+		instagramHandle: z.string().optional(),
+		description: z.string().optional(),
+	})
+	.passthrough()
+
+export const ContactsSchema = z.array(ContactSchema)
+
+const convertRowKeys = serverOnly$(
+	(
+		rows: z.infer<typeof RowsSchema>,
+		matches: z.infer<typeof MatchesSchema>,
+	) => {
+		return rows.map(row => {
+			const newRow: {[key: string]: any} = {}
+			for (const [header, value] of Object.entries(row)) {
+				const field = matches[header]
+				if (field) {
+					newRow[field] = value
+				} else {
+					newRow[camelCase(header)] = value
+				}
+			}
+			return newRow
+		})
+	},
+)
+
+export function matchFields(
+	fields: string[],
+	columns: string[],
+): {[key: string]: string | undefined} {
+	const matches: {[key: string]: string | undefined} = {}
+	fields.forEach(field => {
+		const bestMatch = stringSimilarity.findBestMatch(field, columns).bestMatch
+		if (bestMatch.rating < 0.25) {
+			matches[field] = undefined
+		} else {
+			matches[field] = bestMatch.target
+		}
+	})
+	return matches
+}
+
+export async function loader() {
+	return json({})
+}
+
+export async function action({request}: ActionFunctionArgs) {
+	const client = await requireClient(request)
+	await requireUser(request)
+	const formData = await request.formData()
+	await validateCSRF(formData, request.headers)
+	checkHoneypot(formData)
+	const submission = parseWithZod(formData, {
+		schema: ImportContactSchema.transform((data, ctx) => {
+			const matches = JSON.parse(data.matches || '{}')
+			const rows = JSON.parse(data.rows || '[]')
+			const parsedMatches = MatchesSchema.safeParse(matches)
+			const parsedRows = RowsSchema.safeParse(rows)
+			if (!parsedMatches.success) {
+				ctx.addIssue({
+					code: z.ZodIssueCode.custom,
+					message: parsedMatches.error.message,
+					path: ['matches'],
+				})
+				return z.NEVER
+			}
+			if (!parsedRows.success) {
+				ctx.addIssue({
+					code: z.ZodIssueCode.custom,
+					message: parsedRows.error.message,
+					path: ['rows'],
+				})
+				return z.NEVER
+			}
+			const contacts = convertRowKeys!(rows, matches)
+			const parsedContacts = ContactsSchema.safeParse(contacts)
+			if (!parsedContacts.success) {
+				ctx.addIssue({
+					code: z.ZodIssueCode.custom,
+					message: parsedContacts.error.message,
+					path: ['rows'],
+				})
+				return z.NEVER
+			}
+			return {contacts: parsedContacts.data}
+		}),
+	})
+
+	if (submission.status !== 'success') {
+		return json(
+			{
+				result: submission.reply(),
+			},
+			{
+				status: submission.status === 'error' ? 400 : 200,
+			},
+		)
+	}
+
+	const {contacts} = submission.value
+
+	const uniqueIds = new Set()
+
+	prisma.$transaction(async _tx => {
+		await Promise.all(
+			contacts.map(async contact => {
+				const {
+					firstName,
+					lastName,
+					email,
+					phone,
+					mobilePhone,
+					description,
+					instagramHandle,
+					birthdate,
+					photoUrl,
+					...customFields
+				} = contact
+				const data = {
+					firstName,
+					lastName,
+					email,
+					phone,
+					mobilePhone,
+					description,
+					instagramHandle,
+					birthdate,
+					photoUrl,
+					clientId: client.id,
+				}
+
+				const dbContact = await prisma.contact.upsert({
+					where: {
+						clientId_email: {
+							clientId: client.id,
+							email,
+						},
+					},
+					create: data,
+					update: data,
+					select: {id: true},
+				})
+
+				await Promise.all(
+					Object.entries(customFields).map(async ([key, value]) => {
+						const customField = await prisma.customField.upsert({
+							where: {
+								clientId_type_name: {
+									clientId: client.id,
+									name: key,
+									type: CustomFieldType.CONTACT,
+								},
+							},
+							create: {
+								clientId: client.id,
+								name: key,
+								type: CustomFieldType.CONTACT,
+								datatype: typeof value,
+								label: capitalCase(key),
+							},
+							update: {
+								clientId: client.id,
+								name: key,
+								type: CustomFieldType.CONTACT,
+								datatype: typeof value,
+								label: capitalCase(key),
+							},
+							select: {id: true},
+						})
+						if (customField) {
+							await prisma.contactCustomField.upsert({
+								where: {
+									customFieldId_contactId: {
+										contactId: dbContact.id,
+										customFieldId: customField.id,
+									},
+								},
+								create: {
+									contactId: dbContact.id,
+									customFieldId: customField.id,
+									value: (value as any).toString(),
+								},
+								update: {value: (value as any).toString()},
+							})
+						}
+					}),
+				)
+				uniqueIds.add(dbContact.id)
+			}),
+		)
+	})
+
+	return await redirectWithToast('/contacts', {
+		status: 'success',
+		title: 'Contacts imported successfully',
+		description: `You have successfully imported ${uniqueIds.size} contacts`,
+	})
+}
+
+export default function ContactImport() {
+	const [files, setFiles] = useState<Array<File>>([])
+	const fetcher = useFetcher<typeof parseAction>()
+	const ref = useRef<HTMLFormElement>(null)
+	const [form, fields] = useForm({
+		id: 'upload-csv-file',
+		lastResult:
+			fetcher.data?.status === 'error' ? fetcher.data.result : undefined,
+		constraint: getZodConstraint(UploadFileSchema),
+		onValidate({formData}) {
+			return parseWithZod(formData, {schema: UploadFileSchema})
+		},
+		defaultValue: {
+			intent: UPLOAD_FILE_INTENT,
+		},
+	})
+	const columns = useMemo(() => {
+		if (fetcher.data?.status === 'error') {
+			return []
+		}
+
+		if (fetcher.data?.result.info.columns instanceof Array) {
+			return fetcher.data.result.info.columns
+				.map(column => ('name' in column ? column.name : undefined))
+				.filter(Boolean) as Array<string>
+		}
+		return []
+	}, [fetcher.data?.result, fetcher.data?.status])
+	const columnFields = useMemo(() => Object.keys(ContactSchema.shape), [])
+	const matches = useMemo(() => {
+		if (fetcher.data?.status === 'success') {
+			return matchFields(columns, columnFields)
+		}
+		return {}
+	}, [columnFields, columns, fetcher.data?.status])
+
+	const showRows =
+		fetcher.data?.status === 'success' && fetcher.data.result.records.length > 0
+	const rows =
+		fetcher.data?.status === 'success' ? fetcher.data?.result.records : []
+
+	const fileInputRef = useRef<HTMLInputElement>(null)
+
+	function handleDrop(acceptedFiles: Array<File>) {
+		setFiles(acceptedFiles)
+
+		const contactFile = acceptedFiles[0]
+		if (contactFile && ref.current && fileInputRef.current) {
+			const dataTransfer = new DataTransfer()
+			dataTransfer.items.add(contactFile)
+			fileInputRef.current.files = dataTransfer.files
+			fetcher.submit(ref.current, {
+				method: 'POST',
+				encType: 'multipart/form-data',
+				action: '/contacts/parse',
+			})
+		}
+	}
+	const resetState = useCallback(() => {
+		setFiles([])
+		form?.reset()
+	}, [form])
+
+	const {
+		getRootProps,
+		getInputProps,
+		isDragActive,
+		isFocused,
+		isDragAccept,
+		isDragReject,
+	} = useDropzone({
+		accept: {
+			'text/csv': ['.csv'],
+			'application/vnd.ms-excel': ['.xls'],
+			'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': [
+				'.xlsx',
+			],
+		},
+		maxFiles: 1,
+		multiple: false,
+		onDrop: (acceptedFiles: Array<File>) => {
+			resetState()
+			handleDrop(acceptedFiles)
+		},
+	})
+
+	const clearFileUpload = useCallback(
+		(e: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
+			e.stopPropagation()
+			resetState()
+		},
+		[resetState],
+	)
+
+	return (
+		<div className="mt-3 sm:mt-0 text-left w-full gap-10">
+			<div className="flex w-full items-center justify-center">
+				<h3 className="text-center font-semibold leading-6 text-gray-900 flex items-center gap-3 mb-5 shrink-0">
+					Import Your Contacts{' '}
+					<ContactAddIcon className="size-10 !text-secondary-900" />
+				</h3>
+			</div>
+			<div className="flex flex-col gap-1">
+				<fetcher.Form
+					method="POST"
+					encType="multipart/form-data"
+					ref={ref}
+					action="/contacts/parse"
+					{...getFormProps(form)}
+				>
+					<AuthenticityTokenInput />
+					<HoneypotInputs />
+					<input
+						{...getConformInputProps(fields.intent, {type: 'hidden'})}
+						key={getConformInputProps(fields.intent, {type: 'hidden'}).key}
+					/>
+					<div
+						{...getRootProps()}
+						className={clsx(
+							'border-2 border-dashed border-secondary rounded-lg p-5 outline-none cursor-pointer w-3/4 mx-auto flex flex-col relative items-center justify-center h-52 has-[input[aria-invalid="true"]]:!border-destructive group',
+							{
+								'!border-primary': isFocused || isDragAccept,
+								'!border-destructive': isDragReject,
+							},
+						)}
+					>
+						<input
+							{...getInputProps()}
+							{...getConformInputProps(fields.file, {type: 'file'})}
+							key={getConformInputProps(fields.file, {type: 'file'}).key}
+							ref={fileInputRef}
+						/>
+						{files.length > 0 ? (
+							<>
+								<Button
+									variant="link"
+									type="reset"
+									className='absolute top-3 right-3 hover:text-primary-700 hover:no-underline items-center group-has-[input[aria-invalid="true"]]:!text-destructive'
+									onClick={clearFileUpload}
+								>
+									Clear <CancelIcon className="size-4" />
+								</Button>
+								{files.map(file => (
+									<div
+										className="flex flex-col justify-center items-center gap-3 text-secondary-900"
+										key={file.name}
+									>
+										<FileIcon className='size-16 group-has-[input[aria-invalid="true"]]:!text-destructive' />
+										<p className='group-has-[input[aria-invalid="true"]]:!text-destructive'>
+											{file.name}
+										</p>
+									</div>
+								))}
+							</>
+						) : isDragActive ? (
+							<>
+								<CloudUploadIcon className="size-20" />
+								<p className="text-3xl">Drop File Here</p>
+								<p>Drop file here or click to browse thorough your machine</p>
+							</>
+						) : (
+							<>
+								<CloudUploadIcon className="size-20" />
+								<p className="text-3xl">Drag & Drop or Select File</p>
+								<p>Drop file here or click to browse thorough your machine</p>
+							</>
+						)}
+					</div>
+					<div className="w-3/4 mx-auto">
+						<ErrorList errors={fields.file.errors} />
+					</div>
+				</fetcher.Form>
+			</div>
+
+			{files.length > 0 &&
+			(fetcher.state === 'loading' || fetcher.state === 'submitting') ? (
+				<div className="flex items-center justify-center w-full mt-8">
+					<Spinner active className="!size-16 !text-primary" />
+				</div>
+			) : showRows ? (
+				<>
+					<div>
+						<div className="italic mt-8 mb-4 rounded-lg">
+							<p>
+								You can now match your columns by clicking on each dropdown.
+								Leave blank if it's an additional column you'd like to add
+							</p>
+						</div>
+						<ContactImportForm
+							records={rows}
+							matches={matches}
+							columns={columns}
+						/>
+					</div>
+				</>
+			) : null}
+		</div>
+	)
+}

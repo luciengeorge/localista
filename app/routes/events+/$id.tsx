@@ -12,10 +12,6 @@ import {
 	useNavigate,
 } from '@remix-run/react'
 import clsx from 'clsx'
-import {useState} from 'react'
-import {ConfirmDeleteDialog} from '~/components/confirm_delete_dialog'
-import {EditIcon} from '~/components/icons/edit_icon'
-import {TrashIcon} from '~/components/icons/trash_icon'
 import {requireUser} from '~/utils/auth.server'
 import {requireClient} from '~/utils/client.server'
 import {validateCSRF} from '~/utils/csrf.server'
@@ -46,6 +42,18 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			// 		question: true,
 			// 	},
 			// },
+			address: {
+				select: {
+					street: true,
+					street2: true,
+					city: true,
+					state: true,
+					postalCode: true,
+					country: true,
+					latitude: true,
+					longitude: true,
+				},
+			},
 			image: {
 				select: {
 					id: true,
@@ -58,21 +66,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
 
-	const address = await prisma.address.findUnique({
-		where: {addressableId: event.id, addressableType: 'Event'},
-		select: {
-			street: true,
-			street2: true,
-			city: true,
-			state: true,
-			postalCode: true,
-			country: true,
-			latitude: true,
-			longitude: true,
-		},
-	})
-
-	return json({event: {...event, address}, locale})
+	return json({event, locale})
 }
 
 export async function action({request, params}: ActionFunctionArgs) {
@@ -107,7 +101,6 @@ export default function EventAddress() {
 	const location = useLocation()
 	const navigate = useNavigate()
 	const pathname = location.pathname
-	const [open, setOpen] = useState(false)
 
 	const tabs = [
 		{name: 'Event Details', to: `/events/${event.id}`, current: true},
@@ -124,29 +117,6 @@ export default function EventAddress() {
 
 	return (
 		<div>
-			<div className="flex items-center justify-between">
-				<h2 className="heading">{event.title}</h2>
-				<div className="flex items-center justify-end gap-3">
-					<Link to={`/events/${event.id}/edit`}>
-						<EditIcon className="size-5" />
-						<span className="sr-only">Edit {event.title}</span>
-					</Link>
-					<button
-						type="button"
-						onClick={() => setOpen(true)}
-						className="p-0 flex items-center justify-center text-destructive group focus:outline-none"
-					>
-						<TrashIcon className="size-5 group-hover:text-red-700" />
-						<span className="sr-only">Delete</span>
-					</button>
-					<ConfirmDeleteDialog
-						id={event.id}
-						open={open}
-						setOpen={setOpen}
-						resource="event"
-					/>
-				</div>
-			</div>
 			<div className="sm:hidden">
 				<label htmlFor="tabs" className="sr-only">
 					Select a tab

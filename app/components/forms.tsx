@@ -35,6 +35,8 @@ interface FieldProps {
 	inputProps: React.InputHTMLAttributes<HTMLInputElement>
 	errors?: ListOfErrors
 	className?: string
+	suffix?: string | React.ReactNode
+	errorWrapperClassName?: string
 }
 
 export interface ComboboxRecord {
@@ -44,7 +46,10 @@ export interface ComboboxRecord {
 }
 
 export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
-	({labelProps, inputProps, errors, className}, ref) => {
+	(
+		{labelProps, inputProps, errors, className, suffix, errorWrapperClassName},
+		ref,
+	) => {
 		const fallbackId = useId()
 		const id = inputProps.id ?? fallbackId
 		const errorId = errors?.length ? `${id}-error` : undefined
@@ -52,7 +57,7 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 		return (
 			<div className={className}>
 				<Label htmlFor={id} {...labelProps} />
-				<div className="mt-2">
+				<div className="mt-2 relative">
 					<Input
 						id={id}
 						aria-invalid={errorId ? true : undefined}
@@ -61,8 +66,17 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 						{...inputProps}
 						key={id}
 					/>
+					{suffix ? (
+						<div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
+							<span className="text-gray-500 sm:text-sm" id="price-currency">
+								{suffix}
+							</span>
+						</div>
+					) : null}
 				</div>
-				<div className="min-h-[32px] px-4 pb-3 pt-1">
+				<div
+					className={clsx('min-h-[32px] px-4 pb-3 pt-1', errorWrapperClassName)}
+				>
 					{errorId ? <ErrorList id={errorId} errors={errors} /> : null}
 				</div>
 			</div>
@@ -194,7 +208,6 @@ export function ComboboxField({
 		records.find(record => record.value === inputProps.defaultValue) ?? null,
 	)
 	const [query, setQuery] = useState('')
-	const parentRef = React.useRef<HTMLDivElement>(null)
 	const fitleredRecords = useMemo(() => {
 		return query === ''
 			? records
@@ -248,10 +261,7 @@ export function ComboboxField({
 								/>
 							</ComboboxButton>
 						</div>
-						<div
-							className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md"
-							ref={parentRef}
-						>
+						<div className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md">
 							<ComboboxOptions className="w-full rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
 								{({option}) => (
 									<ComboboxOption
@@ -259,9 +269,9 @@ export function ComboboxField({
 										key={option.id}
 										value={option}
 										className={clsx(
-											'relative cursor-default select-none py-2 pl-3 pr-9 w-full',
-											activeOption === option
-												? 'bg-primary-600 text-white'
+											'relative cursor-default select-none py-2 px-3 pr-9 w-full',
+											activeOption === option || selected === option
+												? '!bg-primary-600 !text-white'
 												: 'text-gray-900',
 										)}
 									>
@@ -281,7 +291,7 @@ export function ComboboxField({
 													<span
 														className={clsx(
 															'absolute inset-y-0 right-0 flex items-center pr-4',
-															activeOption === option
+															activeOption === option || selected === option
 																? 'text-white'
 																: 'text-primary-600',
 														)}

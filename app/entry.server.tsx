@@ -11,6 +11,7 @@ import {createReadableStreamFromReadable} from '@remix-run/node'
 import {RemixServer} from '@remix-run/react'
 import {isbot} from 'isbot'
 import {renderToPipeableStream} from 'react-dom/server'
+import {IntlProvider} from 'react-intl'
 import {createSitemapGenerator} from 'remix-sitemap'
 import {NonceProvider} from './providers/nonce_provider.ts'
 
@@ -66,11 +67,13 @@ async function handleBotRequest(
 		let shellRendered = false
 		const {pipe, abort} = renderToPipeableStream(
 			<NonceProvider value={nonce}>
-				<RemixServer
-					context={remixContext}
-					url={request.url}
-					abortDelay={ABORT_DELAY}
-				/>
+				<IntlProvider locale="en">
+					<RemixServer
+						context={remixContext}
+						url={request.url}
+						abortDelay={ABORT_DELAY}
+					/>
+				</IntlProvider>
 			</NonceProvider>,
 			{
 				onAllReady() {
@@ -121,11 +124,13 @@ async function handleBrowserRequest(
 		let shellRendered = false
 		const {pipe, abort} = renderToPipeableStream(
 			<NonceProvider value={nonce}>
-				<RemixServer
-					context={remixContext}
-					url={request.url}
-					abortDelay={ABORT_DELAY}
-				/>
+				<IntlProvider locale="en">
+					<RemixServer
+						context={remixContext}
+						url={request.url}
+						abortDelay={ABORT_DELAY}
+					/>
+				</IntlProvider>
 			</NonceProvider>,
 			{
 				onShellReady() {

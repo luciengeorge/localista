@@ -1,6 +1,9 @@
 import {CustomFieldType} from '@prisma/client'
 import {json, type LoaderFunctionArgs} from '@remix-run/node'
 import {Link, Outlet, useLoaderData} from '@remix-run/react'
+import {useState} from 'react'
+import {buttonVariants} from '~/components/button'
+import {ContactPanel} from '~/components/contact_panel'
 import {ContactRow} from '~/components/contact_row'
 import {ContactAddIcon} from '~/components/icons/contact_add_icon'
 import {Pagination} from '~/components/pagination'
@@ -8,7 +11,7 @@ import {requireUser} from '~/utils/auth.server.ts'
 import {requireClient} from '~/utils/client.server.ts'
 import {prisma} from '~/utils/db.server.ts'
 
-const PAGE_SIZE = 10
+const PAGE_SIZE = 30
 const BASE = 10
 
 export async function loader({request}: LoaderFunctionArgs) {
@@ -36,7 +39,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 
 	const customFields = await prisma.customField.findMany({
 		where: {clientId: client.id, type: CustomFieldType.CONTACT},
-		select: {id: true, name: true, label: true},
+		select: {id: true, name: true, label: true, datatype: true},
 	})
 
 	const totalContactCount = await prisma.contact.count({
@@ -61,6 +64,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 	})
 
 	return json({
+		client,
 		contacts,
 		pagination: {
 			currentPage: pageNumber,
@@ -74,19 +78,20 @@ export async function loader({request}: LoaderFunctionArgs) {
 export default function Contacts() {
 	const {contacts, connection, customFields, pagination} =
 		useLoaderData<typeof loader>()
+	const [contactId, setContactId] = useState<string | null>(null)
 
 	return (
-		<div className="flex flex-col h-full">
-			<div className="sm:flex sm:items-center">
+		<div className="flex flex-col h-[calc(100dvh-172px)]">
+			<div className="sm:flex sm:items-center m-2">
 				<div className="sm:flex-auto">
 					<h2 className="heading">Contacts</h2>
 				</div>
-				<div className="mt-4 sm:ml-16 sm:mt-0 sm:flex-none">
-					<Link
-						to="./new"
-						className="block rounded-md bg-primary-600 px-3 py-2 text-center text-sm font-semibold !text-white shadow-sm hover:bg-primary-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
-					>
+				<div className="mt-4 sm:mt-0 flex gap-3">
+					<Link to="./new" className={buttonVariants({variant: 'primary'})}>
 						Add contact
+					</Link>
+					<Link to="./import" className={buttonVariants({variant: 'outline'})}>
+						Import contacts
 					</Link>
 				</div>
 			</div>
@@ -112,10 +117,10 @@ export default function Contacts() {
 					</div>
 				</div>
 			) : (
-				<div className="mt-8 flow-root">
-					<div className="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
-						<div className="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
-							<table className="min-w-full divide-y divide-gray-300">
+				<div className="mt-8 relative flex flex-col">
+					<div className="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8 overflow-y-scroll">
+						<div className="inline-block w-full align-middle sm:px-6 lg:px-8">
+							<table className="divide-y divide-gray-300 w-full">
 								<thead>
 									<tr>
 										<th
@@ -128,13 +133,13 @@ export default function Contacts() {
 											scope="col"
 											className="border-b border-secondary-100 bg-secondary-100 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
 										>
-											Salutation
+											First Name
 										</th>
 										<th
 											scope="col"
 											className="border-b border-secondary-100 bg-secondary-100 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
 										>
-											Name
+											Last Name
 										</th>
 										<th
 											scope="col"
@@ -152,19 +157,7 @@ export default function Contacts() {
 											scope="col"
 											className="border-b border-secondary-100 bg-secondary-100 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
 										>
-											Mobile Phone
-										</th>
-										<th
-											scope="col"
-											className="border-b border-secondary-100 bg-secondary-100 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
-										>
 											Birthdate
-										</th>
-										<th
-											scope="col"
-											className="border-b border-secondary-100 bg-secondary-100 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
-										>
-											Title
 										</th>
 										{customFields.map(customField => (
 											<th
@@ -177,7 +170,7 @@ export default function Contacts() {
 										))}
 										<th
 											scope="col"
-											className="border-b border-secondary-100 bg-secondary-100 pl sm:pr-6 lg:pr-8 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
+											className="border-b border-secondary-100 bg-secondary-100 px-3 py-3 text-xs"
 										>
 											<span className="sr-only">Edit</span>
 										</th>
@@ -193,6 +186,7 @@ export default function Contacts() {
 											instanceUrl={connection?.instanceUrl}
 											customFields={customFields}
 											page={pagination.currentPage}
+											setContactId={setContactId}
 										/>
 									))}
 								</tbody>
@@ -202,6 +196,7 @@ export default function Contacts() {
 					<Pagination pages={pagination?.totalPages || 0} />
 				</div>
 			)}
+			<ContactPanel contactId={contactId} setContactId={setContactId} />
 			<Outlet />
 		</div>
 	)

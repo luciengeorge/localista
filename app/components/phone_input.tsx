@@ -1,4 +1,4 @@
-import {CheckIcon, ChevronsUpDown} from 'lucide-react'
+import {CheckIcon, ChevronUpDownIcon} from '@heroicons/react/24/outline'
 
 import * as React from 'react'
 
@@ -100,7 +100,7 @@ const CountrySelect = ({
 					disabled={disabled}
 				>
 					<FlagComponent country={value} countryName={value} />
-					<ChevronsUpDown
+					<ChevronUpDownIcon
 						className={clsx(
 							'-mr-2 h-4 w-4 opacity-50',
 							disabled ? 'hidden' : 'opacity-100',

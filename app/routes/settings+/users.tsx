@@ -194,7 +194,7 @@ export default function UserSettings() {
 					</button>
 					<Transition show={open} as={Fragment}>
 						<Dialog
-							className="relative z-10"
+							className="relative z-50"
 							initialFocus={ref}
 							onClose={setOpen}
 						>
@@ -272,7 +272,7 @@ export default function UserSettings() {
 																	Boolean(form.errors?.length) ||
 																	Boolean(fields.email.errors?.length)
 																		? 'destructive'
-																		: 'default'
+																		: 'primary'
 																}
 															>
 																<span className="flex gap-2 items-center justify-center">

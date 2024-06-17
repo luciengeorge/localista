@@ -238,7 +238,7 @@ export default function Login() {
 							Boolean(fields.email.errors?.length) ||
 							Boolean(fields.password.errors?.length)
 								? 'destructive'
-								: 'default'
+								: 'primary'
 						}
 					>
 						<span className="flex gap-2 items-center justify-center">
