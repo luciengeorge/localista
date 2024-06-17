@@ -31,10 +31,13 @@ import {
 	type RefObject,
 } from 'react'
 import {type z} from 'zod'
-import {type RowSchema, type RowsSchema} from '~/routes/contacts_+/import'
+import {
+	ContactSchema,
+	type RowSchema,
+	type RowsSchema,
+} from '~/routes/contacts_+/import'
 import {Button} from './button'
 import {type MatchesControl} from './contact_import_form'
-import {ContactSchema} from './contact_importer'
 import {MinusSignIcon} from './icons/minus_icon'
 
 function adjustTableHeight(
