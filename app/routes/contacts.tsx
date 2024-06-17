@@ -81,7 +81,7 @@ export default function Contacts() {
 	const [contactId, setContactId] = useState<string | null>(null)
 
 	return (
-		<div className="flex flex-col h-[calc(100dvh-172px)] overflow-scroll">
+		<div className="flex flex-col h-[calc(100dvh-172px)]">
 			<div className="sm:flex sm:items-center m-2">
 				<div className="sm:flex-auto">
 					<h2 className="heading">Contacts</h2>
@@ -118,7 +118,7 @@ export default function Contacts() {
 				</div>
 			) : (
 				<div className="mt-8 relative flex flex-col">
-					<div className="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8 overflow-y-auto">
+					<div className="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8 overflow-y-scroll">
 						<div className="inline-block w-full align-middle sm:px-6 lg:px-8">
 							<table className="divide-y divide-gray-300 w-full">
 								<thead>

@@ -1,0 +1,105 @@
+import {
+	getFormProps,
+	getInputProps,
+	useForm,
+	useInputControl,
+} from '@conform-to/react'
+import {getZodConstraint, parseWithZod} from '@conform-to/zod'
+import {Form} from '@remix-run/react'
+import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
+import {HoneypotInputs} from 'remix-utils/honeypot/react'
+import {z} from 'zod'
+import {MatchesSchema, RowsSchema} from '~/routes/contacts_+/import'
+import {type CsvParserResult} from '~/routes/contacts_+/parse'
+import {useIsPending} from '~/utils/misc'
+import {Button} from './button'
+import {Field} from './forms'
+import {ImportContactTable} from './import_contact_table'
+import {Spinner} from './spinner'
+
+export const ImportContactSchema = z.object({
+	rows: z.string().refine(value => {
+		try {
+			const rows = JSON.parse(value)
+			const parsedRows = RowsSchema.safeParse(rows)
+			return parsedRows.success
+		} catch {
+			return false
+		}
+	}, 'Invalid rows'),
+	matches: z.string().refine(value => {
+		try {
+			const matches = JSON.parse(value)
+			const parsedMatches = MatchesSchema.safeParse(matches)
+			return parsedMatches.success
+		} catch {
+			return false
+		}
+	}, 'Invalid match between rows and fields'),
+})
+
+export type MatchesControl = {
+	value: string | undefined
+	change: React.Dispatch<React.SetStateAction<string | undefined>>
+	focus: () => void
+	blur: () => void
+}
+
+export function ContactImportForm({
+	records,
+	matches,
+	columns,
+}: {
+	records: CsvParserResult['records']
+	matches: z.infer<typeof MatchesSchema>
+	columns: string[]
+}) {
+	const [form, fields] = useForm({
+		id: 'import-contacts',
+		constraint: getZodConstraint(ImportContactSchema),
+		defaultValue: {
+			rows: JSON.stringify(records),
+			matches: JSON.stringify(matches),
+		},
+		onValidate({formData}) {
+			return parseWithZod(formData, {schema: ImportContactSchema})
+		},
+	})
+	const matchesControl = useInputControl(fields.matches)
+	const isPending = useIsPending()
+
+	return (
+		<>
+			<ImportContactTable
+				rows={records}
+				matches={matchesControl}
+				columns={columns}
+			/>
+			<Form {...getFormProps(form)} method="POST">
+				<AuthenticityTokenInput />
+				<HoneypotInputs />
+				<Field
+					inputProps={{...getInputProps(fields.rows, {type: 'hidden'})}}
+					labelProps={{htmlFor: fields.rows.id}}
+					errors={fields.rows.errors}
+					errorWrapperClassName="min-h-0 !p-0"
+				/>
+				<Field
+					inputProps={{...getInputProps(fields.matches, {type: 'hidden'})}}
+					labelProps={{htmlFor: fields.matches.id}}
+					errors={fields.matches.errors}
+					errorWrapperClassName="min-h-0 !p-0"
+				/>
+				<div className="flex justify-end w-full">
+					<Button
+						type="submit"
+						disabled={isPending}
+						className="flex gap-3 items-center"
+					>
+						Import <Spinner active={isPending} />
+					</Button>
+				</div>
+			</Form>
+		</>
+	)
+}

@@ -36,6 +36,7 @@ interface FieldProps {
 	errors?: ListOfErrors
 	className?: string
 	suffix?: string | React.ReactNode
+	errorWrapperClassName?: string
 }
 
 export interface ComboboxRecord {
@@ -45,7 +46,10 @@ export interface ComboboxRecord {
 }
 
 export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
-	({labelProps, inputProps, errors, className, suffix}, ref) => {
+	(
+		{labelProps, inputProps, errors, className, suffix, errorWrapperClassName},
+		ref,
+	) => {
 		const fallbackId = useId()
 		const id = inputProps.id ?? fallbackId
 		const errorId = errors?.length ? `${id}-error` : undefined
@@ -70,7 +74,9 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 						</div>
 					) : null}
 				</div>
-				<div className="min-h-[32px] px-4 pb-3 pt-1">
+				<div
+					className={clsx('min-h-[32px] px-4 pb-3 pt-1', errorWrapperClassName)}
+				>
 					{errorId ? <ErrorList id={errorId} errors={errors} /> : null}
 				</div>
 			</div>

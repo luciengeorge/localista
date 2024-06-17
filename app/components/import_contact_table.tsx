@@ -30,10 +30,10 @@ import {
 	useState,
 	type RefObject,
 } from 'react'
-import stringSimilarity from 'string-similarity'
 import {type z} from 'zod'
-import {useCsvImporter} from '~/providers/csv_importer_provider'
+import {type RowSchema, type RowsSchema} from '~/routes/contacts_+/import'
 import {Button} from './button'
+import {type MatchesControl} from './contact_import_form'
 import {ContactSchema} from './contact_importer'
 import {MinusSignIcon} from './icons/minus_icon'
 
@@ -57,31 +57,17 @@ function adjustTableHeight(
 	return pseudoHeight
 }
 
-function matchFields(
-	fields: string[],
-	columns: string[],
-): {[key: string]: string | undefined} {
-	const matches: {[key: string]: string | undefined} = {}
-	fields.forEach(field => {
-		const bestMatch = stringSimilarity.findBestMatch(field, columns).bestMatch
-		if (bestMatch.rating < 0.5) {
-			matches[field] = undefined
-		} else {
-			matches[field] = bestMatch.target
-		}
-	})
-	return matches
-}
-
-export function ImportContactTable() {
-	const {
-		state: {rows, meta},
-		dispatch,
-	} = useCsvImporter()
-	const columns = useMemo(() => meta?.fields || [], [meta])
+export function ImportContactTable({
+	rows,
+	matches,
+	columns,
+}: {
+	rows: z.infer<typeof RowsSchema>
+	matches: MatchesControl
+	columns: string[]
+}) {
 	const fields = useMemo(() => Object.keys(ContactSchema.shape), [])
-
-	const tableColumns = useMemo<ColumnDef<z.infer<typeof ContactSchema>>[]>(
+	const tableColumns = useMemo<ColumnDef<z.infer<typeof RowSchema>>[]>(
 		() =>
 			columns.map(column => ({
 				id: column,
@@ -146,10 +132,6 @@ export function ImportContactTable() {
 		if (isScrollNearBottom) handlePseudoResize()
 	}, [isScrollNearBottom, virtualItems.length, handlePseudoResize])
 
-	useEffect(() => {
-		dispatch({type: 'SET_MATCHES', payload: matchFields(columns, fields)})
-	}, [columns, dispatch, fields])
-
 	return (
 		<div className="flow-root max-h-[600px] overflow-scroll" ref={parentRef}>
 			<div
@@ -165,7 +147,12 @@ export function ImportContactTable() {
 						{headerGroups.map(headerGroup => (
 							<tr key={headerGroup.id}>
 								{headerGroup.headers.map((header, index) => (
-									<Header header={header} fields={fields} key={header.id} />
+									<Header
+										header={header}
+										fields={fields}
+										key={header.id}
+										matchesControl={matches}
+									/>
 								))}
 							</tr>
 						))}
@@ -217,13 +204,14 @@ export function ImportContactTable() {
 function Header({
 	header,
 	fields,
+	matchesControl,
 }: {
-	header: TanstaskHeader<z.infer<typeof ContactSchema>, unknown>
+	header: TanstaskHeader<z.infer<typeof RowSchema>, any>
 	fields: string[]
+	matchesControl: MatchesControl
 }) {
+	const matches = matchesControl.value ? JSON.parse(matchesControl.value) : {}
 	const headerId = header.column.columnDef.id || undefined
-	const {state, dispatch} = useCsvImporter()
-	const {matches} = state
 	const matched = headerId && matches[headerId]
 	const headerValue = matched ? matches[headerId] : 'Select Field'
 
@@ -231,7 +219,7 @@ function Header({
 		<th
 			scope="col"
 			className={clsx(
-				'sticky top-0 z-10 border-b border-gray-300 bg-white bg-opacity-75 py-3.5 text-left text-sm font-semibold text-gray-900 backdrop-blur backdrop-filter whitespace-nowrap px-3',
+				'sticky top-0 z-10 border-b border-secondary-50 bg-secondary-50 bg-opacity-75 py-3.5 text-left text-sm font-semibold text-secondary-900 backdrop-blur backdrop-filter whitespace-nowrap px-3',
 			)}
 			key={header.id}
 			colSpan={header.colSpan}
@@ -245,15 +233,15 @@ function Header({
 						<div>
 							<MenuButton
 								className={clsx(
-									'inline-flex w-full justify-center items-center gap-3 rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50',
+									'inline-flex w-full justify-center items-center gap-3 rounded-md bg-secondary-50 px-3 py-2 text-sm font-semibold text-secondary-900 shadow-sm ring-1 ring-inset ring-secondary-400 hover:bg-secondary-100',
 									{
-										'!text-gray-500': !matched,
+										'!text-gray-400': !matched,
 									},
 								)}
 							>
 								{headerValue}
 								<ChevronDownIcon
-									className="-mr-1 size-3 text-gray-400"
+									className="-mr-1 size-3 text-secondary-400"
 									aria-hidden="true"
 								/>
 							</MenuButton>
@@ -275,13 +263,12 @@ function Header({
 												<Button
 													variant="link"
 													onClick={() => {
-														dispatch({
-															type: 'SET_MATCHES',
-															payload: {
+														matchesControl.change(
+															JSON.stringify({
 																...matches,
 																...(headerId ? {[headerId]: field} : {}),
-															},
-														})
+															}),
+														)
 													}}
 													className={clsx(
 														'w-full hover:no-underline text-left flex items-center justify-between gap-3',
