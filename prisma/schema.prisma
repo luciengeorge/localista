@@ -186,6 +186,7 @@ model Contact {
   client              Client               @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   clientId            String
   contactCustomFields ContactCustomField[]
+  image               ContactImage?
 
   @@unique([salesforceId])
   @@unique([clientId, email])
@@ -230,29 +231,29 @@ model Address {
 }
 
 model Event {
-  id                String     @id @default(cuid())
+  id                String      @id @default(cuid())
   title             String
   startDate         DateTime
   endDate           DateTime
   timezone          String
   capacity          Int?
   description       String?
-  draft             Boolean    @default(false)
-  publicGuestList   Boolean    @default(false)
-  guestListApproval Boolean    @default(true)
+  draft             Boolean     @default(false)
+  publicGuestList   Boolean     @default(false)
+  guestListApproval Boolean     @default(true)
   additionalLink    String?
-  client            Client     @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  client            Client      @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   clientId          String
-  createdAt         DateTime   @default(now())
-  updatedAt         DateTime   @updatedAt
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
   address           Address?
   questions         Question[]
-  image             Image?
+  image             EventImage?
 
   @@index([clientId])
 }
 
-model Image {
+model EventImage {
   id                 String   @id @default(cuid())
   cloudflareId       String
   filename           String
@@ -263,16 +264,39 @@ model Image {
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
 
-  variants Variant[]
+  variants EventImageVariant[]
 }
 
-model Variant {
-  id        String   @id @default(cuid())
+model ContactImage {
+  id                 String   @id @default(cuid())
+  cloudflareId       String
+  filename           String
+  uploadedAt         DateTime
+  requiredSignedURLs Boolean
+  contactId          String   @unique
+  contact            Contact  @relation(fields: [contactId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  variants ContactImageVariant[]
+}
+
+model EventImageVariant {
+  id        String     @id @default(cuid())
   url       String
   imageId   String
-  image     Image    @relation(fields: [imageId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  image     EventImage @relation(fields: [imageId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+model ContactImageVariant {
+  id        String       @id @default(cuid())
+  url       String
+  imageId   String
+  image     ContactImage @relation(fields: [imageId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
 }
 
 model Question {

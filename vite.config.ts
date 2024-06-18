@@ -1,5 +1,6 @@
 import {vitePlugin as remix} from '@remix-run/dev'
 import {installGlobals} from '@remix-run/node'
+import dsv from '@rollup/plugin-dsv'
 import morgan from 'morgan'
 import {flatRoutes} from 'remix-flat-routes'
 import {defineConfig, type ViteDevServer} from 'vite'
@@ -30,6 +31,7 @@ export default defineConfig({
 		}),
 		tsconfigPaths(),
 		envOnly(),
+		dsv(),
 	],
 	build: {
 		cssMinify: process.env.NODE_ENV === 'production' ? 'lightningcss' : false,

@@ -14,7 +14,12 @@ import {
 	TransitionChild,
 } from '@headlessui/react'
 import {XMarkIcon} from '@heroicons/react/24/outline'
-import {type Contact, type ContactCustomField} from '@prisma/client'
+import {
+	type Contact,
+	type ContactCustomField,
+	type ContactImage,
+	type ContactImageVariant,
+} from '@prisma/client'
 import {json, type ActionFunctionArgs} from '@remix-run/node'
 import {Form, Link, useActionData, useNavigate} from '@remix-run/react'
 import {ParseError, parsePhoneNumber} from 'libphonenumber-js/min'
@@ -59,6 +64,12 @@ export type EditableContact = Omit<
 	contactCustomFields: Array<
 		Pick<ContactCustomField, 'id' | 'customFieldId' | 'value'>
 	>
+} & {
+	image:
+		| (Pick<ContactImage, 'id'> & {
+				variants: Array<Pick<ContactImageVariant, 'url'>>
+		  })
+		| null
 }
 
 function getParsedPhoneNumber(phone?: string | null) {

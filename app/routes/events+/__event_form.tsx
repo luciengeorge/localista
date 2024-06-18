@@ -12,9 +12,9 @@ import {usePlaceKit} from '@placekit/autocomplete-react'
 import {
 	type Address,
 	type Event,
-	type Image,
+	type EventImage,
+	type EventImageVariant,
 	type Question,
-	type Variant,
 } from '@prisma/client'
 import {
 	unstable_createMemoryUploadHandler as createMemoryUploadHandler,
@@ -157,7 +157,7 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 						})
 						return z.NEVER
 					}
-					if (!result.data.success) {
+					if (!result.data.success && result.data.errors) {
 						ctx.addIssue({
 							path: ['image', 'file'],
 							code: z.ZodIssueCode.custom,
@@ -168,14 +168,12 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 					}
 					imageData = result.data.result
 					if (data.image.id) {
-						const imageToDelete = await prisma.image.findUnique({
+						const imageToDelete = await prisma.eventImage.findUnique({
 							where: {id: data.image.id},
 							select: {cloudflareId: true},
 						})
 						await deleteCloudflareImageTask.trigger({
 							cloudflareImageId: imageToDelete?.cloudflareId,
-							accountId: process.env.CLOUDFLARE_ACCOUNT_ID,
-							apiToken: process.env.CLOUDFLARE_API_TOKEN,
 						})
 					}
 				} catch (error) {
@@ -256,7 +254,7 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 		update: {
 			...eventData,
 			image: {
-				...(image?.id ? {delete: {id: image?.id}} : {}),
+				...(image?.id ? {delete: {id: image.id}} : {}),
 				create: imageData,
 			},
 			address: {
@@ -300,8 +298,8 @@ export function EventForm({
 			> | null
 			questions: Array<Pick<Question, 'id' | 'question' | 'required'>>
 			image:
-				| (Pick<Image, 'id'> & {
-						variants: Array<Pick<Variant, 'url'>>
+				| (Pick<EventImage, 'id'> & {
+						variants: Array<Pick<EventImageVariant, 'url'>>
 				  })
 				| null
 		}

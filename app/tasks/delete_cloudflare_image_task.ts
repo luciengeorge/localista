@@ -1,24 +1,14 @@
-import {task} from '@trigger.dev/sdk/v3'
+import {logger, task} from '@trigger.dev/sdk/v3'
+import {deleteFromCloudflare} from '~/utils/cloudflare.server'
 
 export const deleteCloudflareImageTask = task({
 	id: 'delete-cloudflare-image',
-	run: async ({
-		accountId,
-		cloudflareImageId,
-		apiToken,
-	}: {
-		accountId: string
-		cloudflareImageId?: string
-		apiToken: string
-	}) => {
-		await fetch(
-			`https://api.cloudflare.com/client/v4/accounts/${accountId}/images/v1/${cloudflareImageId}`,
-			{
-				method: 'DELETE',
-				headers: {
-					Authorization: `Bearer ${apiToken}`,
-				},
-			},
-		)
+	run: async ({cloudflareImageId}: {cloudflareImageId?: string}) => {
+		if (!cloudflareImageId) {
+			logger.warn('No cloudflareImageId provided to deleteCloudflareImageTask')
+			return
+		}
+
+		await deleteFromCloudflare(cloudflareImageId)
 	},
 })

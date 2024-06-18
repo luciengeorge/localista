@@ -5,8 +5,12 @@ import {
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {CustomFieldType} from '@prisma/client'
-import {json, type ActionFunctionArgs} from '@remix-run/node'
-import {useFetcher} from '@remix-run/react'
+import {
+	json,
+	type ActionFunctionArgs,
+	type LoaderFunctionArgs,
+} from '@remix-run/node'
+import {Link, useFetcher} from '@remix-run/react'
 import {camelCase, capitalCase} from 'change-case'
 import clsx from 'clsx'
 
@@ -17,13 +21,14 @@ import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import stringSimilarity from 'string-similarity'
 import {serverOnly$} from 'vite-env-only'
 import {z} from 'zod'
-import {Button} from '~/components/button'
+import {Button, buttonVariants} from '~/components/button'
 import {
 	ContactImportForm,
 	ImportContactSchema,
 } from '~/components/contact_import_form'
 import {ErrorList} from '~/components/forms'
 import {CancelIcon} from '~/components/icons/cancel_icon'
+import {CloudDownloadIcon} from '~/components/icons/cloud_download_icon'
 import {CloudUploadIcon} from '~/components/icons/cloud_upload_icon'
 import {ContactAddIcon} from '~/components/icons/contact_add_icon'
 import {FileIcon} from '~/components/icons/file_icon'
@@ -33,6 +38,7 @@ import {
 	UploadFileSchema,
 	type action as parseAction,
 } from '~/routes/contacts_+/parse'
+import {uploadCloudflareImageTask} from '~/tasks/upload_cloudflare_image_task'
 import {requireUser} from '~/utils/auth.server'
 import {requireClient} from '~/utils/client.server'
 import {validateCSRF} from '~/utils/csrf.server'
@@ -94,7 +100,9 @@ export function matchFields(
 	return matches
 }
 
-export async function loader() {
+export async function loader({request}: LoaderFunctionArgs) {
+	await requireUser(request)
+
 	return json({})
 }
 
@@ -193,6 +201,11 @@ export async function action({request}: ActionFunctionArgs) {
 					create: data,
 					update: data,
 					select: {id: true},
+				})
+
+				void uploadCloudflareImageTask.trigger({
+					photoUrl,
+					contactId: dbContact.id,
 				})
 
 				await Promise.all(
@@ -312,7 +325,8 @@ export default function ContactImport() {
 	const resetState = useCallback(() => {
 		setFiles([])
 		form?.reset()
-	}, [form])
+		fetcher.data = undefined
+	}, [fetcher, form])
 
 	const {
 		getRootProps,
@@ -405,16 +419,14 @@ export default function ContactImport() {
 									</div>
 								))}
 							</>
-						) : isDragActive ? (
-							<>
-								<CloudUploadIcon className="size-20" />
-								<p className="text-3xl">Drop File Here</p>
-								<p>Drop file here or click to browse thorough your machine</p>
-							</>
 						) : (
 							<>
 								<CloudUploadIcon className="size-20" />
-								<p className="text-3xl">Drag & Drop or Select File</p>
+								<p className="text-3xl">
+									{isDragActive
+										? 'Drop File Here'
+										: 'Drag & Drop or Select File'}
+								</p>
 								<p>Drop file here or click to browse thorough your machine</p>
 							</>
 						)}
@@ -422,6 +434,23 @@ export default function ContactImport() {
 					<div className="w-3/4 mx-auto">
 						<ErrorList errors={fields.file.errors} />
 					</div>
+					{files.length === 0 ? (
+						<div className="flex items-center justify-center gap-10 flex-col mt-3">
+							<p className="text-primary">
+								All .CSV, .XLSX, .XLS file types are supported
+							</p>
+							<Link
+								to="/csv/download.csv"
+								reloadDocument
+								className={clsx(
+									buttonVariants({variant: 'primary'}),
+									'flex gap-3 items-center',
+								)}
+							>
+								<span>Download our template</span> <CloudDownloadIcon />
+							</Link>
+						</div>
+					) : null}
 				</fetcher.Form>
 			</div>
 

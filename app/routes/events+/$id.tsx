@@ -36,12 +36,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			clientId: true,
 		},
 		include: {
-			// questions: {
-			// 	select: {
-			// 		id: true,
-			// 		question: true,
-			// 	},
-			// },
 			address: {
 				select: {
 					street: true,
