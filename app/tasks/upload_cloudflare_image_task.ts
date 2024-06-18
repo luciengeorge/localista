@@ -1,6 +1,7 @@
 import {logger, task} from '@trigger.dev/sdk/v3'
 import {uploadFromUrlToCloudflare} from '~/utils/cloudflare.server'
 import {prisma} from '~/utils/db.server'
+import {imageValid} from '~/utils/image.server'
 import {deleteCloudflareImageTask} from './delete_cloudflare_image_task'
 
 export const uploadCloudflareImageTask = task({
@@ -14,6 +15,12 @@ export const uploadCloudflareImageTask = task({
 	}) => {
 		if (!photoUrl) {
 			logger.warn('No photoUrl provided to uploadCloudflareImageTask')
+			return
+		}
+
+		const isImageValid = await imageValid(photoUrl)
+		if (!isImageValid) {
+			logger.error('Image is not valid', {photoUrl})
 			return
 		}
 
