@@ -59,6 +59,14 @@ export async function loader({request}: LoaderFunctionArgs) {
 					value: true,
 				},
 			},
+			image: {
+				select: {
+					id: true,
+					variants: {
+						select: {url: true},
+					},
+				},
+			},
 		},
 		orderBy: {createdAt: 'asc'},
 	})

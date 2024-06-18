@@ -5,7 +5,11 @@ import {
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {CustomFieldType} from '@prisma/client'
-import {json, type ActionFunctionArgs} from '@remix-run/node'
+import {
+	json,
+	type ActionFunctionArgs,
+	type LoaderFunctionArgs,
+} from '@remix-run/node'
 import {Link, useFetcher} from '@remix-run/react'
 import {camelCase, capitalCase} from 'change-case'
 import clsx from 'clsx'
@@ -96,7 +100,9 @@ export function matchFields(
 	return matches
 }
 
-export async function loader() {
+export async function loader({request}: LoaderFunctionArgs) {
+	await requireUser(request)
+
 	return json({})
 }
 
@@ -319,7 +325,8 @@ export default function ContactImport() {
 	const resetState = useCallback(() => {
 		setFiles([])
 		form?.reset()
-	}, [form])
+		fetcher.data = undefined
+	}, [fetcher, form])
 
 	const {
 		getRootProps,

@@ -140,7 +140,7 @@ export function ImportContactTable({
 			<div
 				className="inline-block w-full align-middle relative"
 				ref={scrollableRef}
-				style={{height: `${virtualizer.getTotalSize()}px`}}
+				style={{height: `${virtualizer.getTotalSize() + 65}px`}}
 			>
 				<table
 					className="border-separate border-spacing-0 w-full after:contents[''] after:block after:h-[var(--pseudo-height)]"
@@ -222,7 +222,7 @@ function Header({
 		<th
 			scope="col"
 			className={clsx(
-				'sticky top-0 z-10 border-b border-secondary-50 bg-secondary-50 bg-opacity-75 py-3.5 text-left text-sm font-semibold text-secondary-900 backdrop-blur backdrop-filter whitespace-nowrap px-3',
+				'border-b border-secondary-50 bg-secondary-50 bg-opacity-75 py-3.5 text-left text-sm font-semibold text-secondary-900 backdrop-blur backdrop-filter whitespace-nowrap px-3',
 			)}
 			key={header.id}
 			colSpan={header.colSpan}

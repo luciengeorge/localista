@@ -7,7 +7,7 @@ import {
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
 } from '@remix-run/node'
-import {CsvError, parse, type Info} from 'csv-parse'
+import {CsvError, parse, type Info, type Options} from 'csv-parse'
 import {z} from 'zod'
 import {requireUser} from '~/utils/auth.server'
 import {requireClient} from '~/utils/client.server'
@@ -34,9 +34,9 @@ async function parseCSV(content: string): Promise<CsvParserResult> {
 		columns: true,
 		skipEmptyLines: true,
 		trim: true,
-		cast: true,
+		cast: false,
 		encoding: 'utf-8' as BufferEncoding,
-	}
+	} as Options
 	return new Promise((resolve, reject) => {
 		parse(content, config, (err, records, info) => {
 			if (err) {
@@ -114,7 +114,7 @@ export async function action({request}: ActionFunctionArgs) {
 			},
 		)
 	}
-
+	console.log(submission.value)
 	return json({status: 'success', result: submission.value} as const, {
 		status: 200,
 	})

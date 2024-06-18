@@ -1,10 +1,11 @@
 import {MinusIcon} from '@heroicons/react/24/outline'
 import {type CustomField as CustomFieldType} from '@prisma/client'
 import {type SerializeFrom} from '@remix-run/node'
-import {Link} from '@remix-run/react'
+import {Link, useFetcher} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import clsx from 'clsx'
-import {useState} from 'react'
+import {useEffect, useState} from 'react'
+import {type loader} from '~/routes/contacts+/$id.image'
 import {type EditableContact} from '~/routes/contacts+/__contact_form'
 import {ConfirmDeleteDialog} from './confirm_delete_dialog'
 import {CustomField} from './custom_field'
@@ -40,6 +41,20 @@ export function ContactRow({
 			})
 		: null
 	const fullName = capitalCase(`${contact.firstName} ${contact.lastName}`)
+	const fetcher = useFetcher<typeof loader>()
+	const [imageUrl, setImageUrl] = useState<string | null | undefined>(undefined)
+
+	useEffect(() => {
+		if (fetcher.state === 'idle' && !fetcher.data) {
+			fetcher.load(`/contacts/${contact.id}/image`)
+		}
+
+		if (fetcher.data && imageUrl === undefined) {
+			setImageUrl(fetcher.data.url)
+		}
+
+		setImageUrl(fetcher.data?.url)
+	}, [contact.id, fetcher, imageUrl])
 
 	return (
 		<tr key={contact.id}>
@@ -50,12 +65,8 @@ export function ContactRow({
 				)}
 				data-label="Name"
 			>
-				{contact.photoUrl && instanceUrl && contact.salesforceId ? (
-					<img
-						src={`${instanceUrl}${contact.photoUrl}`}
-						alt={fullName}
-						className="size-5 rounded-full"
-					/>
+				{imageUrl ? (
+					<img src={imageUrl} alt={fullName} className="size-5 rounded-full" />
 				) : (
 					<div className="size-6 rounded-full bg-secondary-100 flex items-center justify-center text-xs">
 						{contact.firstName?.[0]?.toUpperCase()}

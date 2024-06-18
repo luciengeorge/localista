@@ -5,11 +5,15 @@ import {
 	useInputControl,
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {Form} from '@remix-run/react'
+import {Form, useActionData} from '@remix-run/react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {z} from 'zod'
-import {MatchesSchema, RowsSchema} from '~/routes/contacts_+/import'
+import {
+	MatchesSchema,
+	RowsSchema,
+	type action,
+} from '~/routes/contacts_+/import'
 import {type CsvParserResult} from '~/routes/contacts_+/parse'
 import {useIsPending} from '~/utils/misc'
 import {Button} from './button'
@@ -54,9 +58,11 @@ export function ContactImportForm({
 	matches: z.infer<typeof MatchesSchema>
 	columns: string[]
 }) {
+	const actionData = useActionData<typeof action>()
 	const [form, fields] = useForm({
 		id: 'import-contacts',
 		constraint: getZodConstraint(ImportContactSchema),
+		lastResult: actionData?.result,
 		defaultValue: {
 			rows: JSON.stringify(records),
 			matches: JSON.stringify(matches),
