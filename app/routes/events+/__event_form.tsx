@@ -157,7 +157,7 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 						})
 						return z.NEVER
 					}
-					if (!result.data.success) {
+					if (!result.data.success && result.data.errors) {
 						ctx.addIssue({
 							path: ['image', 'file'],
 							code: z.ZodIssueCode.custom,
@@ -174,8 +174,6 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 						})
 						await deleteCloudflareImageTask.trigger({
 							cloudflareImageId: imageToDelete?.cloudflareId,
-							accountId: process.env.CLOUDFLARE_ACCOUNT_ID,
-							apiToken: process.env.CLOUDFLARE_API_TOKEN,
 						})
 					}
 				} catch (error) {
