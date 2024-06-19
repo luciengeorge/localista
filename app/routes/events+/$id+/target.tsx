@@ -1,8 +1,11 @@
 import {json, type LoaderFunctionArgs} from '@remix-run/node'
 import {useRouteData} from '~/hooks/use_route_data'
+import {requireUser} from '~/utils/auth.server'
 import {type AwaitedLoaderReturnType} from '.'
 
 export async function loader({request}: LoaderFunctionArgs) {
+	await requireUser(request)
+
 	return json({})
 }
 
