@@ -6,4 +6,13 @@ module.exports = {
 		'prettier',
 		'plugin:react-hooks/recommended',
 	],
+	rules: {
+		'@typescript-eslint/consistent-type-imports': [
+			'warn',
+			{
+				prefer: 'type-imports',
+				fixStyle: 'inline-type-imports',
+			},
+		],
+	},
 }

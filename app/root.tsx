@@ -64,6 +64,10 @@ export async function loader({request}: LoaderFunctionArgs) {
 	const [csrfToken, csrfCookieHeader] = await csrf.commitToken(request)
 	const honeyProps = honeypot.getInputProps()
 	const client = await requireClient(request)
+	const url = new URL(request.url)
+	const path = url.pathname
+	const eventPublicPath = new RegExp(/^\/events\/p\/\w+\/?$/)
+	const isPublicEventPage = eventPublicPath.test(path)
 
 	return json(
 		{
@@ -73,6 +77,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 			csrfToken,
 			user,
 			client,
+			isPublicEventPage,
 		},
 		{
 			headers: combineHeaders(
@@ -124,7 +129,8 @@ function Document({
 }
 
 function App() {
-	const {env, toast, user, client} = useLoaderData<typeof loader>()
+	const {env, toast, user, client, isPublicEventPage} =
+		useLoaderData<typeof loader>()
 
 	return (
 		<Document env={env}>
@@ -133,10 +139,16 @@ function App() {
 				<Navbar user={user} />
 				<div className="grow h-screen overflow-scroll">
 					<main className="flex flex-col w-full h-full">
-						<div className="h-[92px] fixed top-0 z-30 bg-background shrink-0 w-full px-4 sm:px-6 lg:px-8 flex items-center border-b">
-							<h1 className="text-secondary-950 font-bold">{client.name}</h1>
-						</div>
-						<div className="h-[92px]"></div>
+						{user || !isPublicEventPage ? (
+							<>
+								<div className="h-[92px] fixed top-0 z-30 bg-background shrink-0 w-full px-4 sm:px-6 lg:px-8 flex items-center border-b">
+									<h1 className="text-secondary-950 font-bold">
+										{client.name}
+									</h1>
+								</div>
+								<div className="h-[92px]"></div>
+							</>
+						) : null}
 
 						<div className="px-4 sm:px-6 lg:px-8 py-10 grow overflow-scroll h-[calc(100dvh - 92px)]">
 							<Outlet />

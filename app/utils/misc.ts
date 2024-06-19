@@ -139,3 +139,30 @@ export function isEmpty(array: Array<any>) {
 export function isNotEmpty(array: Array<any>) {
 	return array.length > 0
 }
+
+export function castValue(value: string) {
+	const lowerCaseValue = value.toLowerCase()
+	if (lowerCaseValue === 'true' || lowerCaseValue === 'false') {
+		return lowerCaseValue === 'true'
+	}
+
+	if (
+		value.match(/null/i) ||
+		value.match(/undefined/i) ||
+		value.match(/nil/i) ||
+		value === ''
+	) {
+		return null
+	}
+
+	if (!isNaN(Number(value)) && value.trim() !== '') {
+		return Number(value)
+	}
+
+	const date = new Date(value)
+	if (!isNaN(date.getTime())) {
+		return date
+	}
+
+	return value
+}
