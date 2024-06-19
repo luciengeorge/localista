@@ -8,6 +8,7 @@ import {CalendarAddIcon} from '~/components/icons/calendar_add_icon'
 import {requireUser} from '~/utils/auth.server.ts'
 import {requireClient} from '~/utils/client.server.ts'
 import {prisma} from '~/utils/db.server.ts'
+import {isEmpty} from '~/utils/misc'
 
 export async function loader({request}: LoaderFunctionArgs) {
 	await requireUser(request)
@@ -42,7 +43,7 @@ export default function Events() {
 					</Link>
 				</div>
 			</div>
-			{events.length === 0 ? (
+			{isEmpty(events) ? (
 				<div className="grow flex flex-col items-center justify-center gap-10">
 					<h3>You don't have any events yet</h3>
 					<Link

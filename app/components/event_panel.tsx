@@ -277,26 +277,6 @@ export function EventPanel({
 															)}
 														</dd>
 													</div>
-													{/* <div>
-														<dt className="text-sm font-medium text-secondary-500 sm:w-40 sm:flex-shrink-0">
-															Questions
-														</dt>
-														<dd className="mt-1 text-sm text-secondary-950 sm:col-span-2">
-															{loading ? (
-																<div className="h-3 grow bg-secondary-300 rounded-full animate-pulse"/ >
-															) : event.questions.length > 0 ? (
-																<ul className="list-disc pl-6">
-																	{event.questions.map(question => (
-																		<li key={question.id}>
-																			{question.question}
-																		</li>
-																	))}
-																</ul>
-															) : (
-																<p className="text-gray-500">No questions</p>
-															)}
-														</dd>
-													</div> */}
 													{event ? (
 														<div>
 															<dt className="text-sm font-medium text-secondary-500 sm:w-40 sm:flex-shrink-0">

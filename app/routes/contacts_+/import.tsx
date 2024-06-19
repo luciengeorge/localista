@@ -44,6 +44,7 @@ import {requireClient} from '~/utils/client.server'
 import {validateCSRF} from '~/utils/csrf.server'
 import {prisma} from '~/utils/db.server'
 import {checkHoneypot} from '~/utils/honeypot.server'
+import {isEmpty, isNotEmpty} from '~/utils/misc'
 import {redirectWithToast} from '~/utils/toast.server'
 
 export const MatchesSchema = z.record(z.string(), z.string().optional())
@@ -397,7 +398,7 @@ export default function ContactImport() {
 							key={getConformInputProps(fields.file, {type: 'file'}).key}
 							ref={fileInputRef}
 						/>
-						{files.length > 0 ? (
+						{isNotEmpty(files) ? (
 							<>
 								<Button
 									variant="link"
@@ -434,7 +435,7 @@ export default function ContactImport() {
 					<div className="w-3/4 mx-auto">
 						<ErrorList errors={fields.file.errors} />
 					</div>
-					{files.length === 0 ? (
+					{isEmpty(files) ? (
 						<div className="flex items-center justify-center gap-10 flex-col mt-3">
 							<p className="text-primary">
 								All .CSV, .XLSX, .XLS file types are supported
@@ -454,7 +455,7 @@ export default function ContactImport() {
 				</fetcher.Form>
 			</div>
 
-			{files.length > 0 &&
+			{isNotEmpty(files) &&
 			(fetcher.state === 'loading' || fetcher.state === 'submitting') ? (
 				<div className="flex items-center justify-center w-full mt-8">
 					<Spinner active className="!size-16 !text-primary" />

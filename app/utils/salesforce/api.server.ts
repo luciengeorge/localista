@@ -4,6 +4,7 @@ import jsforce, {
 } from 'jsforce'
 import {type z} from 'zod'
 import {prisma} from '../db.server.ts'
+import {isNotEmpty} from '../misc.ts'
 import {CALLBACK_URL} from '../providers/salesforce.server.ts'
 import {type AccountSchema, type ContactSchema} from './schema.server.ts'
 import {type SalesforcePartialConnection} from './utils.server.ts'
@@ -31,7 +32,7 @@ export class SalesforceApi {
 			>(`SELECT FIELDS(ALL) FROM Account LIMIT ${limit} OFFSET ${page * limit}`)
 			records.push(...response.records)
 			page++
-		} while (response.records.length > 0)
+		} while (isNotEmpty(response.records))
 
 		return response.records
 	}
@@ -53,7 +54,7 @@ export class SalesforceApi {
 			>(`SELECT FIELDS(ALL) FROM Contact LIMIT ${limit} OFFSET ${page * limit}`)
 			records.push(...response.records)
 			page++
-		} while (response.records.length > 0)
+		} while (isNotEmpty(response.records))
 
 		return records
 	}

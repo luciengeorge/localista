@@ -131,3 +131,11 @@ export function formatDateTime(date: string | Date, locale = 'en-US') {
 		minute: 'numeric',
 	})
 }
+
+export function isEmpty(array: Array<any>) {
+	return array.length === 0
+}
+
+export function isNotEmpty(array: Array<any>) {
+	return array.length > 0
+}

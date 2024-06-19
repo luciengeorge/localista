@@ -10,6 +10,7 @@ import {Pagination} from '~/components/pagination'
 import {requireUser} from '~/utils/auth.server.ts'
 import {requireClient} from '~/utils/client.server.ts'
 import {prisma} from '~/utils/db.server.ts'
+import {isEmpty} from '~/utils/misc'
 
 const PAGE_SIZE = 30
 const BASE = 10
@@ -103,7 +104,7 @@ export default function Contacts() {
 					</Link>
 				</div>
 			</div>
-			{contacts.length === 0 ? (
+			{isEmpty(contacts) ? (
 				<div className="grow flex flex-col items-center justify-center gap-10">
 					<h3>You don't have any contacts yet</h3>
 					<div>
