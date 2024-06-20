@@ -21,6 +21,7 @@ export function ContactRow({
 	customFields,
 	page,
 	setContactId,
+	visibleColumns,
 }: {
 	contact: SerializeFrom<EditableContact>
 	index: number
@@ -31,6 +32,7 @@ export function ContactRow({
 	>
 	page: number
 	setContactId: React.Dispatch<React.SetStateAction<string | null>>
+	visibleColumns: Array<string>
 }) {
 	const [open, setOpen] = useState(false)
 	const birthdate = contact.birthdate
@@ -61,7 +63,7 @@ export function ContactRow({
 			<td
 				className={clsx(
 					index !== total - 1 ? 'border-b border-gray-200' : '',
-					'whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6 lg:pl-8',
+					'py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6 lg:pl-8',
 				)}
 				data-label="Name"
 			>
@@ -74,51 +76,21 @@ export function ContactRow({
 					</div>
 				)}
 			</td>
-			<td
-				className={clsx(
-					index !== total - 1 ? 'border-b border-gray-200' : '',
-					'whitespace-nowrap px-3 py-4 text-sm text-gray-500',
-				)}
-				data-label="First Name"
-			>
-				{contact.firstName ?? <MinusIcon className="size-4 text-gray-500" />}
-			</td>
-			<td
-				className={clsx(
-					index !== total - 1 ? 'border-b border-gray-200' : '',
-					'whitespace-nowrap px-3 py-4 text-sm text-gray-500',
-				)}
-				data-label="Last Name"
-			>
-				{contact.lastName ?? <MinusIcon className="size-4 text-gray-500" />}
-			</td>
-			<td
-				className={clsx(
-					index !== total - 1 ? 'border-b border-gray-200' : '',
-					'whitespace-nowrap px-3 py-4 text-sm text-gray-500',
-				)}
-				data-label="Email"
-			>
-				{contact.email ?? <MinusIcon className="size-4 text-gray-500" />}
-			</td>
-			<td
-				className={clsx(
-					index !== total - 1 ? 'border-b border-gray-200' : '',
-					'whitespace-nowrap px-3 py-4 text-sm text-gray-500',
-				)}
-				data-label="Phone"
-			>
-				{contact.phone ?? <MinusIcon className="size-4 text-gray-500" />}
-			</td>
-			<td
-				className={clsx(
-					index !== total - 1 ? 'border-b border-gray-200' : '',
-					'whitespace-nowrap px-3 py-4 text-sm text-gray-500',
-				)}
-				data-label="Birthdate"
-			>
-				{birthdate ?? <MinusIcon className="size-4 text-gray-500" />}
-			</td>
+			{visibleColumns.map(column => (
+				<td
+					key={column}
+					className={clsx(
+						index !== total - 1 ? 'border-b border-gray-200' : '',
+						'px-3 py-4 text-sm text-gray-500',
+					)}
+					data-label={capitalCase(column)}
+				>
+					{column === 'birthdate'
+						? birthdate
+						: // @ts-ignore
+							contact[column] ?? <MinusIcon className="size-4 text-gray-500" />}
+				</td>
+			))}
 			{customFields.map(customField => (
 				<td
 					key={customField.id}

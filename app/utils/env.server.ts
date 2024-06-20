@@ -5,6 +5,7 @@ const schema = z.object({
 	TOAST_SECRET: z.string(),
 	SESSION_SECRET: z.string(),
 	CSRF_SECRET: z.string(),
+	CRM_SECRET: z.string(),
 	VERIFY_SECRET: z.string(),
 	HONEYPOT_SECRET: z.string(),
 	RESEND_API_KEY: z.string(),

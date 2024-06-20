@@ -1,16 +1,38 @@
+import {
+	Menu,
+	MenuButton,
+	MenuItem,
+	MenuItems,
+	Transition,
+} from '@headlessui/react'
+import {ChevronDownIcon} from '@heroicons/react/24/outline'
 import {CustomFieldType} from '@prisma/client'
-import {json, type LoaderFunctionArgs} from '@remix-run/node'
-import {Link, Outlet, useLoaderData} from '@remix-run/react'
-import {useState} from 'react'
-import {buttonVariants} from '~/components/button'
+import {
+	json,
+	type ActionFunctionArgs,
+	type LoaderFunctionArgs,
+} from '@remix-run/node'
+import {Link, Outlet, useFetcher, useLoaderData} from '@remix-run/react'
+import {capitalCase} from 'change-case'
+import clsx from 'clsx'
+import {useCallback, useState} from 'react'
+import {Button, buttonVariants} from '~/components/button'
 import {ContactPanel} from '~/components/contact_panel'
 import {ContactRow} from '~/components/contact_row'
+import {CancelIcon} from '~/components/icons/cancel_icon'
 import {ContactAddIcon} from '~/components/icons/contact_add_icon'
 import {Pagination} from '~/components/pagination'
+import {SearchForm} from '~/components/search_form'
 import {requireUser} from '~/utils/auth.server.ts'
 import {requireClient} from '~/utils/client.server.ts'
+import {
+	crmCookieKey,
+	crmStorage,
+	getCrmExpirationDate,
+} from '~/utils/crm.server'
 import {prisma} from '~/utils/db.server.ts'
 import {isEmpty} from '~/utils/misc'
+import {ContactSchema} from './contacts_+/import'
 
 const PAGE_SIZE = 30
 const BASE = 10
@@ -20,9 +42,15 @@ export async function loader({request}: LoaderFunctionArgs) {
 	const client = await requireClient(request)
 	const url = new URL(request.url)
 	const searchParams = url.searchParams
+	const searchQuery = searchParams.get('q')
 	const page = searchParams.get('page') || '1'
 	const pageNumber = parseInt(page, BASE)
 	const pageSize = PAGE_SIZE
+	const crmSession = await crmStorage.getSession(request.headers.get('cookie'))
+	const hiddenColumns = (
+		crmSession.get(crmCookieKey) ? JSON.parse(crmSession.get(crmCookieKey)) : []
+	) as Array<string>
+
 	const connection = await prisma.connection.findUnique({
 		where: {
 			clientId_providerName: {
@@ -42,15 +70,47 @@ export async function loader({request}: LoaderFunctionArgs) {
 		where: {clientId: client.id, type: CustomFieldType.CONTACT},
 		select: {id: true, name: true, label: true, datatype: true},
 	})
+	const columns = [
+		...Object.keys(ContactSchema.shape),
+		...customFields.map(cf => cf.name),
+	]
+	const visibleCustomFields = customFields.filter(
+		cf => !hiddenColumns.includes(cf.name),
+	)
+	const visibleColumns = columns.filter(
+		col =>
+			!hiddenColumns.includes(col) && !customFields.some(cf => cf.name === col),
+	)
+
+	const filter = searchQuery
+		? {
+				OR: [
+					{firstName: {search: searchQuery}},
+					{lastName: {search: searchQuery}},
+					{email: {search: searchQuery}},
+					{instagramHandle: {search: searchQuery}},
+					{
+						contactCustomFields: {
+							some: {
+								value: {search: searchQuery},
+							},
+						},
+					},
+				],
+			}
+		: {}
 
 	const totalContactCount = await prisma.contact.count({
-		where: {clientId: client.id},
+		where: {
+			clientId: client.id,
+			...filter,
+		},
 	})
 	const totalPages = Math.ceil(totalContactCount / pageSize)
 	const contacts = await prisma.contact.findMany({
 		take: pageSize,
 		skip: (pageNumber - 1) * pageSize,
-		where: {clientId: client.id},
+		where: {clientId: client.id, ...filter},
 		omit: {createdAt: true, updatedAt: true, accountId: true, clientId: true},
 		include: {
 			contactCustomFields: {
@@ -80,28 +140,135 @@ export async function loader({request}: LoaderFunctionArgs) {
 			totalPages,
 		},
 		connection,
-		customFields,
+		visibleCustomFields,
+		columns,
+		visibleColumns,
+		hiddenColumns,
 	})
 }
 
+export async function action({request}: ActionFunctionArgs) {
+	await requireUser(request)
+
+	const body = await request.json()
+	const columns = body
+
+	const crmSession = await crmStorage.getSession(request.headers.get('cookie'))
+	crmSession.set(crmCookieKey, JSON.stringify(columns))
+
+	return json(
+		{columns},
+		{
+			headers: {
+				'set-cookie': await crmStorage.commitSession(crmSession, {
+					expires: getCrmExpirationDate(),
+				}),
+			},
+		},
+	)
+}
+
 export default function Contacts() {
-	const {contacts, connection, customFields, pagination} =
-		useLoaderData<typeof loader>()
+	const {
+		contacts,
+		connection,
+		visibleCustomFields,
+		pagination,
+		columns,
+		visibleColumns,
+		hiddenColumns,
+	} = useLoaderData<typeof loader>()
 	const [contactId, setContactId] = useState<string | null>(null)
+	const [selectedColumns, setSelectedColumns] = useState(hiddenColumns)
+	const fetcher = useFetcher<typeof action>()
+
+	const handleOnClick = useCallback(
+		(event: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
+			const value = event.currentTarget.innerText
+			setSelectedColumns(prev => {
+				if (selectedColumns.includes(value)) {
+					const index = prev.indexOf(value)
+					prev.splice(index, 1)
+				} else {
+					prev.push(value)
+				}
+				return prev
+			})
+
+			fetcher.submit(selectedColumns, {
+				method: 'POST',
+				encType: 'application/json',
+			})
+		},
+		[fetcher, selectedColumns],
+	)
 
 	return (
 		<div className="flex flex-col h-[calc(100dvh-172px)]">
-			<div className="sm:flex sm:items-center m-2">
-				<div className="sm:flex-auto">
-					<h2 className="heading">Contacts</h2>
+			<h2 className="heading">Contacts</h2>
+			<div className="sm:flex sm:items-center justify-between my-2 gap-10">
+				<div className="sm:w-3/4 md:w-1/2 lg:w-2/5">
+					<SearchForm />
 				</div>
-				<div className="mt-4 sm:mt-0 flex gap-3">
+				<div className="mt-4 sm:mt-0 flex gap-3 shrink-0 justify-end">
 					<Link to="./new" className={buttonVariants({variant: 'primary'})}>
 						Add contact
 					</Link>
 					<Link to="./import" className={buttonVariants({variant: 'outline'})}>
 						Import contacts
 					</Link>
+					<Menu
+						as="div"
+						className="relative inline-block text-left shrink-0 h-full"
+					>
+						<div>
+							<MenuButton
+								className={clsx(buttonVariants({variant: 'default'}), 'gap-3')}
+							>
+								hide columns
+								<ChevronDownIcon
+									className="-mr-1 size-3 text-secondary-400"
+									aria-hidden="true"
+								/>
+							</MenuButton>
+						</div>
+
+						<Transition
+							enter="transition ease-out duration-100"
+							enterFrom="transform opacity-0 scale-95"
+							enterTo="transform opacity-100 scale-100"
+							leave="transition ease-in duration-75"
+							leaveFrom="transform opacity-100 scale-100"
+							leaveTo="transform opacity-0 scale-95"
+						>
+							<MenuItems className="absolute right-0 z-10 mt-2 w-56 origin-top-right rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
+								<div className="py-1">
+									{columns.map(column => (
+										<MenuItem key={column}>
+											{({focus}) => (
+												<Button
+													variant="link"
+													onClick={handleOnClick}
+													className={clsx(
+														'w-full hover:no-underline text-left flex items-center justify-between gap-3',
+														focus
+															? 'bg-gray-100 text-gray-900'
+															: 'text-gray-700',
+														{'!line-through': hiddenColumns.includes(column)},
+													)}
+												>
+													{column}
+													{hiddenColumns.includes(column) ? (
+														<CancelIcon className="size-4" />
+													) : null}
+												</Button>
+											)}
+										</MenuItem>
+									))}
+								</div>
+							</MenuItems>
+						</Transition>
+					</Menu>
 				</div>
 			</div>
 			{isEmpty(contacts) ? (
@@ -127,9 +294,9 @@ export default function Contacts() {
 				</div>
 			) : (
 				<div className="mt-8 relative flex flex-col">
-					<div className="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8 overflow-y-scroll">
-						<div className="inline-block w-full align-middle sm:px-6 lg:px-8">
-							<table className="divide-y divide-gray-300 w-full">
+					<div className="-mx-4 -my-2 sm:-mx-6 lg:-mx-8 overflow-y-scroll overflow-x-scroll">
+						<div className="inline-block w-full align-middle sm:px-6 lg:px-8 overflow-x-scroll">
+							<table className="divide-y divide-gray-300 w-full table-auto overflow-x-scroll">
 								<thead>
 									<tr>
 										<th
@@ -138,37 +305,16 @@ export default function Contacts() {
 										>
 											<span className="sr-only">Photo</span>
 										</th>
-										<th
-											scope="col"
-											className="border-b border-secondary-100 bg-secondary-100 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
-										>
-											First Name
-										</th>
-										<th
-											scope="col"
-											className="border-b border-secondary-100 bg-secondary-100 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
-										>
-											Last Name
-										</th>
-										<th
-											scope="col"
-											className="border-b border-secondary-100 bg-secondary-100 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
-										>
-											Email
-										</th>
-										<th
-											scope="col"
-											className="border-b border-secondary-100 bg-secondary-100 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
-										>
-											Phone
-										</th>
-										<th
-											scope="col"
-											className="border-b border-secondary-100 bg-secondary-100 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
-										>
-											Birthdate
-										</th>
-										{customFields.map(customField => (
+										{visibleColumns.map(column => (
+											<th
+												key={column}
+												scope="col"
+												className="border-b border-secondary-100 bg-secondary-100 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
+											>
+												{capitalCase(column)}
+											</th>
+										))}
+										{visibleCustomFields.map(customField => (
 											<th
 												key={customField.id}
 												scope="col"
@@ -181,7 +327,7 @@ export default function Contacts() {
 											scope="col"
 											className="border-b border-secondary-100 bg-secondary-100 px-3 py-3 text-xs"
 										>
-											<span className="sr-only">Edit</span>
+											<span className="sr-only">actions</span>
 										</th>
 									</tr>
 								</thead>
@@ -193,9 +339,10 @@ export default function Contacts() {
 											total={contacts.length}
 											index={index}
 											instanceUrl={connection?.instanceUrl}
-											customFields={customFields}
+											customFields={visibleCustomFields}
 											page={pagination.currentPage}
 											setContactId={setContactId}
+											visibleColumns={visibleColumns}
 										/>
 									))}
 								</tbody>

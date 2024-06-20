@@ -150,7 +150,7 @@ function App() {
 							</>
 						) : null}
 
-						<div className="px-4 sm:px-6 lg:px-8 py-10 grow overflow-scroll h-[calc(100dvh - 92px)]">
+						<div className="px-4 sm:px-6 lg:px-8 py-10 grow overflow-y-scroll h-[calc(100dvh - 92px)]">
 							<Outlet />
 						</div>
 					</main>

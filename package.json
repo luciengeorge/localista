@@ -5,13 +5,14 @@
   "type": "module",
   "scripts": {
     "build": "remix vite:build",
+    "c": "npx @prismatools/console@latest",
+    "console": "npx @prismatools/console@latest",
     "dev": "run-p dev:*",
     "dev:server": "node ./server.js",
-    "console": "npx @prismatools/console@latest",
+    "dev:worker": "npx trigger.dev@beta dev",
     "lint": "eslint --ignore-path .gitignore --cache --cache-location ./node_modules/.cache/eslint .",
     "setup": "prisma generate && prisma migrate dev -n 'Create User, Password and Verification tables' && prisma db seed",
     "start": "cross-env NODE_ENV=production node ./server.js",
-    "dev:worker": "npx trigger.dev@beta dev",
     "typecheck": "tsc"
   },
   "eslintConfig": {
@@ -55,9 +56,9 @@
     "@remix-run/react": "^2.9.2",
     "@tanstack/react-table": "^8.17.3",
     "@tanstack/react-virtual": "^3.5.0",
-    "@trigger.dev/react": "3.0.0-beta.37",
-    "@trigger.dev/remix": "3.0.0-beta.37",
-    "@trigger.dev/sdk": "3.0.0-beta.37",
+    "@trigger.dev/react": "3.0.0-beta.39",
+    "@trigger.dev/remix": "3.0.0-beta.39",
+    "@trigger.dev/sdk": "3.0.0-beta.39",
     "@types/jsforce": "^1.11.5",
     "bcryptjs": "^2.4.3",
     "chalk": "^5.3.0",
@@ -108,6 +109,7 @@
   "devDependencies": {
     "@faker-js/faker": "^8.4.1",
     "@flydotio/dockerfile": "^0.5.7",
+    "@prisma/extension-optimize": "^0.8.0",
     "@remix-run/dev": "^2.9.2",
     "@remix-run/eslint-config": "^2.9.2",
     "@rollup/plugin-dsv": "^3.0.4",

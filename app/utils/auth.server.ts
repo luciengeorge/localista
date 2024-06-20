@@ -10,7 +10,7 @@ import {type ProviderUser} from './providers/provider.ts'
 import {sessionStorage} from './session.server.ts'
 import {redirectWithToast, type ToastInput} from './toast.server.ts'
 
-const SESSION_EXPIRATION_TIME = 1000 * 60 * 60 * 24 * 30
+const SESSION_EXPIRATION_TIME = 1000 * 60 * 60 * 24 * 30 // 30 days
 export const getSessionExpirationDate = () =>
 	new Date(Date.now() + SESSION_EXPIRATION_TIME)
 

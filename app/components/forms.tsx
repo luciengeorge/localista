@@ -37,6 +37,7 @@ interface FieldProps {
 	className?: string
 	suffix?: string | React.ReactNode
 	errorWrapperClassName?: string
+	labelWrapperClassName?: string
 }
 
 export interface ComboboxRecord {
@@ -47,7 +48,15 @@ export interface ComboboxRecord {
 
 export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 	(
-		{labelProps, inputProps, errors, className, suffix, errorWrapperClassName},
+		{
+			labelProps,
+			inputProps,
+			errors,
+			className,
+			suffix,
+			errorWrapperClassName,
+			labelWrapperClassName,
+		},
 		ref,
 	) => {
 		const fallbackId = useId()
@@ -57,7 +66,7 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 		return (
 			<div className={className}>
 				<Label htmlFor={id} {...labelProps} />
-				<div className="mt-2 relative">
+				<div className={clsx('mt-2 relative', labelWrapperClassName)}>
 					<Input
 						id={id}
 						aria-invalid={errorId ? true : undefined}
