@@ -82,6 +82,7 @@ export function ContactRow({
 					className={clsx(
 						index !== total - 1 ? 'border-b border-gray-200' : '',
 						'px-3 py-4 text-sm text-gray-500',
+						{'whitespace-nowrap': column !== 'description'},
 					)}
 					data-label={capitalCase(column)}
 				>

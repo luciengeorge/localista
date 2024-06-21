@@ -13,7 +13,13 @@ import {
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
 } from '@remix-run/node'
-import {Link, Outlet, useFetcher, useLoaderData} from '@remix-run/react'
+import {
+	Link,
+	Outlet,
+	useFetcher,
+	useLoaderData,
+	useSearchParams,
+} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import clsx from 'clsx'
 import {useCallback, useState} from 'react'
@@ -74,7 +80,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 	const columns = [
 		...Object.keys(ContactSchema.shape),
 		...customFields.map(cf => cf.name),
-	]
+	].filter(col => col !== 'photoUrl')
 	const visibleCustomFields = customFields.filter(
 		cf => !hiddenColumns.includes(cf.name),
 	)
@@ -182,6 +188,8 @@ export default function Contacts() {
 	const [contactId, setContactId] = useState<string | null>(null)
 	const [selectedColumns, setSelectedColumns] = useState(hiddenColumns)
 	const fetcher = useFetcher<typeof action>()
+	const [searchParams] = useSearchParams()
+	const searchQuery = searchParams.get('q')
 
 	const handleOnClick = useCallback(
 		(event: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
@@ -241,7 +249,7 @@ export default function Contacts() {
 							leaveTo="transform opacity-0 scale-95"
 						>
 							<MenuItems className="absolute right-0 z-10 mt-2 w-56 origin-top-right divide-y divide-gray-100 rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
-								<div className="px-4 py-3">
+								<div className="px-4 py-3 bg-gray-100 rounded-t-lg">
 									<p className="text-sm">Hide columns</p>
 								</div>
 								<div className="py-1">
@@ -257,7 +265,10 @@ export default function Contacts() {
 														focus
 															? 'bg-gray-100 text-gray-900'
 															: 'text-gray-700',
-														{'!line-through': hiddenColumns.includes(column)},
+														{
+															'!line-through !text-gray-500':
+																hiddenColumns.includes(column),
+														},
 													)}
 												>
 													{capitalCase(column)}
@@ -278,14 +289,22 @@ export default function Contacts() {
 			</div>
 			{isEmpty(contacts) ? (
 				<div className="grow flex flex-col items-center justify-center gap-10">
-					<h3>You don't have any contacts yet</h3>
+					<h3>
+						{searchQuery
+							? 'No results found'
+							: "You don't have any contacts yet"}
+					</h3>
 					<div>
 						<Link
 							to="./new"
 							className="group flex flex-col items-center justify-center gap-4"
 						>
 							<ContactAddIcon className="mx-auto w-24 h-24" />
-							<span className="text-center">Add your first contact now</span>
+							<span className="text-center">
+								{searchQuery
+									? 'Add more contacts now'
+									: 'Add your first contact now'}
+							</span>
 						</Link>
 						{connection ? null : (
 							<span>
