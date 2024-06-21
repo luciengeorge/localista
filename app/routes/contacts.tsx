@@ -5,7 +5,8 @@ import {
 	MenuItems,
 	Transition,
 } from '@headlessui/react'
-import {ChevronDownIcon} from '@heroicons/react/24/outline'
+import {EllipsisVerticalIcon} from '@heroicons/react/24/outline'
+import {CheckIcon} from '@heroicons/react/24/solid'
 import {CustomFieldType} from '@prisma/client'
 import {
 	json,
@@ -184,7 +185,8 @@ export default function Contacts() {
 
 	const handleOnClick = useCallback(
 		(event: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
-			const value = event.currentTarget.innerText
+			event.preventDefault()
+			const value = event.currentTarget.dataset.value as string
 			setSelectedColumns(prev => {
 				if (selectedColumns.includes(value)) {
 					const index = prev.indexOf(value)
@@ -223,13 +225,10 @@ export default function Contacts() {
 					>
 						<div>
 							<MenuButton
-								className={clsx(buttonVariants({variant: 'default'}), 'gap-3')}
+								className={clsx(buttonVariants({variant: 'link'}), 'gap-3')}
 							>
-								hide columns
-								<ChevronDownIcon
-									className="-mr-1 size-3 text-secondary-400"
-									aria-hidden="true"
-								/>
+								<span className="sr-only">hide columns</span>
+								<EllipsisVerticalIcon className="size-6" aria-hidden="true" />
 							</MenuButton>
 						</div>
 
@@ -241,7 +240,10 @@ export default function Contacts() {
 							leaveFrom="transform opacity-100 scale-100"
 							leaveTo="transform opacity-0 scale-95"
 						>
-							<MenuItems className="absolute right-0 z-10 mt-2 w-56 origin-top-right rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
+							<MenuItems className="absolute right-0 z-10 mt-2 w-56 origin-top-right divide-y divide-gray-100 rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
+								<div className="px-4 py-3">
+									<p className="text-sm">Hide columns</p>
+								</div>
 								<div className="py-1">
 									{columns.map(column => (
 										<MenuItem key={column}>
@@ -249,6 +251,7 @@ export default function Contacts() {
 												<Button
 													variant="link"
 													onClick={handleOnClick}
+													data-value={column}
 													className={clsx(
 														'w-full hover:no-underline text-left flex items-center justify-between gap-3',
 														focus
@@ -257,10 +260,12 @@ export default function Contacts() {
 														{'!line-through': hiddenColumns.includes(column)},
 													)}
 												>
-													{column}
+													{capitalCase(column)}
 													{hiddenColumns.includes(column) ? (
 														<CancelIcon className="size-4" />
-													) : null}
+													) : (
+														<CheckIcon className="size-4 text-primary" />
+													)}
 												</Button>
 											)}
 										</MenuItem>

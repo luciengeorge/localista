@@ -4,7 +4,7 @@ import * as React from 'react'
 import {cn} from '~/utils/misc.ts'
 // className="inline-flex w-full flex-1 items-center justify-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50"
 const buttonVariants = cva(
-	'inline-flex items-center justify-center text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-within:ring-2 ring-primary-600 ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border-2',
+	'inline-flex items-center justify-center text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-within:ring-2 !ring-primary-600 ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border-2',
 	{
 		variants: {
 			variant: {
@@ -19,7 +19,7 @@ const buttonVariants = cva(
 				secondary:
 					'bg-secondary-100 !text-secondary-foreground hover:bg-secondary-200 border-secondary-100 hover:border-secondary-200',
 				ghost: 'hover:bg-accent hover:text-accent-foreground',
-				link: 'text-primary underline-offset-4 hover:underline border-0 hover:primary-600',
+				link: 'text-primary underline-offset-4 hover:underline !border-0 hover:primary-600',
 			},
 			size: {
 				default: 'h-10 px-4 py-2',
