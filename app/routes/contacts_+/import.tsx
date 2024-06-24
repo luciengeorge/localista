@@ -204,10 +204,12 @@ export async function action({request}: ActionFunctionArgs) {
 					select: {id: true},
 				})
 
-				void uploadCloudflareImageTask.trigger({
-					photoUrl,
-					contactId: dbContact.id,
-				})
+				if (process.env.NODE_ENV === 'production') {
+					void uploadCloudflareImageTask.trigger({
+						photoUrl,
+						contactId: dbContact.id,
+					})
+				}
 
 				await Promise.all(
 					Object.entries(customFields).map(async ([key, value]) => {
