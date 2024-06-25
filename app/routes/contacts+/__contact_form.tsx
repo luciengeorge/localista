@@ -28,6 +28,7 @@ import {isValidPhoneNumber} from 'react-phone-number-input'
 import 'react-phone-number-input/style.css'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
+import {useSpinDelay} from 'spin-delay'
 import {serverOnly$} from 'vite-env-only'
 import {z} from 'zod'
 import {Button} from '~/components/button'
@@ -112,6 +113,9 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 			return {
 				...data,
 				name,
+				instagramHandle: data.instagramHandle?.startsWith('@')
+					? data.instagramHandle
+					: `@${data.instagramHandle}`,
 				id: data.id || '__new_contact__',
 			}
 		}),
@@ -167,9 +171,13 @@ export function ContactForm({
 			lastName: contact?.lastName,
 			birthdate: contact?.birthdate,
 			description: contact?.description,
+			instagramHandle: contact?.instagramHandle?.startsWith('@')
+				? contact.instagramHandle.substring(1)
+				: contact?.instagramHandle,
 		},
 	})
 	const isPending = useIsPending()
+	const isLoading = useSpinDelay(isPending)
 	const [open, setOpen] = useState(false)
 	const navigate = useNavigate()
 	const closeDialog = useCallback(() => {
@@ -235,7 +243,7 @@ export function ContactForm({
 												method="POST"
 												{...getFormProps(form)}
 												action={
-													contact
+													contact?.id
 														? `/contacts/${contact.id}/edit`
 														: '/contacts/new'
 												}
@@ -248,17 +256,32 @@ export function ContactForm({
 														{...getInputProps(fields.id, {type: 'hidden'})}
 													/>
 												) : null}
-												<Field
-													inputProps={{
-														...getInputProps(fields.email, {type: 'text'}),
-														placeholder: 'John',
-													}}
-													labelProps={{
-														htmlFor: fields.email.id,
-														children: 'Email',
-													}}
-													errors={fields.email.errors}
-												/>
+												<div className="grid grid-cols-2 gap-10">
+													<Field
+														inputProps={{
+															...getInputProps(fields.email, {type: 'text'}),
+															placeholder: 'John@gmail.com',
+														}}
+														labelProps={{
+															htmlFor: fields.email.id,
+															children: 'Email',
+														}}
+														errors={fields.email.errors}
+													/>
+													<Field
+														inputProps={{
+															...getInputProps(fields.instagramHandle, {
+																type: 'text',
+															}),
+														}}
+														labelProps={{
+															htmlFor: fields.instagramHandle.id,
+															children: 'Instagram Handle',
+														}}
+														errors={fields.instagramHandle.errors}
+														prefix="@"
+													/>
+												</div>
 												<div className="grid grid-cols-2 gap-10">
 													<Field
 														inputProps={{
@@ -345,7 +368,7 @@ export function ContactForm({
 														}
 													>
 														{contact ? 'Save' : 'Add'}{' '}
-														<Spinner active={isPending} />
+														<Spinner active={isLoading} />
 													</Button>
 												</div>
 											</Form>

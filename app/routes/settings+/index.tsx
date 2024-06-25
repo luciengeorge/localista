@@ -3,6 +3,7 @@ import {json, type LoaderFunctionArgs} from '@remix-run/node'
 import {Form, useLoaderData} from '@remix-run/react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
+import {useSpinDelay} from 'spin-delay'
 import {Button} from '~/components/button.tsx'
 import {
 	ProviderConnectionForm,
@@ -33,6 +34,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 export default function SettingsIndex() {
 	const {connections, missingProviders} = useLoaderData<typeof loader>()
 	const isPending = useIsPending()
+	const isLoading = useSpinDelay(isPending)
 	return (
 		<>
 			<h1 className="mb-3">Integrations</h1>
@@ -46,8 +48,12 @@ export default function SettingsIndex() {
 						>
 							<AuthenticityTokenInput />
 							<HoneypotInputs />
-							<Button type="submit" className="button flex gap-3 items-center">
-								Disconnect <Spinner active={isPending} />
+							<Button
+								type="submit"
+								className="button flex gap-3 items-center"
+								disabled={isPending}
+							>
+								Disconnect <Spinner active={isLoading} />
 							</Button>
 						</Form>
 					</li>

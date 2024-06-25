@@ -1,4 +1,5 @@
 import {Form} from '@remix-run/react'
+import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
 import {Button} from '~/components/button.tsx'
 import {Spinner} from '~/components/spinner.tsx'
@@ -27,6 +28,7 @@ export function ProviderConnectionForm({
 	const label = providerLabels[providerName]
 	const formAction = `/auth/${providerName}`
 	const isPending = useIsPending({formAction})
+	const isLoading = useSpinDelay(isPending)
 	return (
 		<Form
 			className="flex items-center justify-center gap-2"
@@ -46,7 +48,7 @@ export function ProviderConnectionForm({
 						{type} with {label}
 					</span>
 				</span>
-				<Spinner active={isPending} />
+				<Spinner active={isLoading} />
 			</Button>
 		</Form>
 	)

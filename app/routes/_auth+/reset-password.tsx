@@ -11,6 +11,7 @@ import {
 import {Form, useActionData} from '@remix-run/react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
+import {useSpinDelay} from 'spin-delay'
 import {serverOnly$} from 'vite-env-only'
 import {Button} from '~/components/button.tsx'
 import {ErrorList, Field} from '~/components/forms.tsx'
@@ -159,6 +160,7 @@ export default function ResetPassword() {
 	})
 
 	const isPending = useIsPending()
+	const isLoading = useSpinDelay(isPending)
 
 	return (
 		<>
@@ -206,7 +208,7 @@ export default function ResetPassword() {
 						<span className="flex gap-2 items-center justify-center">
 							Login
 						</span>
-						<Spinner active={isPending} />
+						<Spinner active={isLoading} />
 					</Button>
 				</Form>
 			</div>

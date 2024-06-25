@@ -14,7 +14,6 @@ import {
 	type Event,
 	type EventImage,
 	type EventImageVariant,
-	type Question,
 } from '@prisma/client'
 import {
 	unstable_createMemoryUploadHandler as createMemoryUploadHandler,
@@ -24,13 +23,15 @@ import {
 	type SerializeFrom,
 } from '@remix-run/node'
 import {Form, useActionData} from '@remix-run/react'
+import autosize from 'autosize'
 import clsx from 'clsx'
 import {format, isAfter} from 'date-fns'
 import {fromZonedTime, toZonedTime} from 'date-fns-tz'
 import moment from 'moment-timezone'
-import {useState} from 'react'
+import {useEffect, useRef, useState} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
+import {useSpinDelay} from 'spin-delay'
 import {serverOnly$} from 'vite-env-only'
 import {z} from 'zod'
 import {Button} from '~/components/button.tsx'
@@ -45,6 +46,7 @@ import {LocalistaEnvelope} from '~/components/icons/localista_envelope'
 import {PencilEditIcon} from '~/components/icons/pencil_edit_icon'
 import {PinSolidIcon} from '~/components/icons/pin_solid_icon'
 import {Spinner} from '~/components/spinner.tsx'
+import {useSupportedCss} from '~/hooks/use_supported_css'
 import {deleteCloudflareImageTask} from '~/tasks/delete_cloudflare_image_task'
 import {requireUser} from '~/utils/auth.server.ts'
 import {requireClient} from '~/utils/client.server.ts'
@@ -296,7 +298,6 @@ export function EventForm({
 				Address,
 				'street' | 'street2' | 'city' | 'state' | 'postalCode' | 'country'
 			> | null
-			questions: Array<Pick<Question, 'id' | 'question' | 'required'>>
 			image:
 				| (Pick<EventImage, 'id'> & {
 						variants: Array<Pick<EventImageVariant, 'url'>>
@@ -337,6 +338,7 @@ export function EventForm({
 	const address = fields.address.getFieldset()
 
 	const isPending = useIsPending()
+	const isLoading = useSpinDelay(isPending)
 	const {target, client} = usePlaceKit(placeKitApiKey)
 	const street = useInputControl(address.street)
 	const city = useInputControl(address.city)
@@ -345,6 +347,7 @@ export function EventForm({
 	const country = useInputControl(address.country)
 	const latitude = useInputControl(address.latitude)
 	const longitude = useInputControl(address.longitude)
+	const isFieldSizingSupported = useSupportedCss('field-sizing:content')
 	client?.on('pick', (_value, item, _index) => {
 		street.change(item.name)
 		city.change(item.county || item.city)
@@ -360,6 +363,13 @@ export function EventForm({
 		event?.image?.variants?.[0].url || null,
 	)
 	const [imageLoaded, setImageLoaded] = useState(false)
+	const textAreaRef = useRef<HTMLTextAreaElement>(null)
+
+	useEffect(() => {
+		if (isFieldSizingSupported || !textAreaRef.current) return
+
+		autosize(textAreaRef.current)
+	}, [isFieldSizingSupported])
 
 	return (
 		<Form method="POST" {...getFormProps(form)} encType="multipart/form-data">
@@ -562,6 +572,8 @@ export function EventForm({
 								className: 'text-secondary-700',
 							}}
 							errors={fields.description.errors}
+							wrapperClassName="wrapper"
+							ref={textAreaRef}
 						/>
 					</div>
 					<div className="order-1 md:order-2">
@@ -675,7 +687,7 @@ export function EventForm({
 					}
 				>
 					<span>Save</span>
-					<Spinner active={isPending} />
+					<Spinner active={isLoading} />
 				</Button>
 				<Button
 					variant="outline"
@@ -687,7 +699,7 @@ export function EventForm({
 				>
 					<span>Save for later</span>
 				</Button>
-				<Spinner active={isPending} />
+				<Spinner active={isLoading} />
 			</div>
 		</Form>
 	)

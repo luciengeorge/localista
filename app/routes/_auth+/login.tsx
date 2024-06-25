@@ -10,6 +10,7 @@ import {Form, Link, useActionData} from '@remix-run/react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {safeRedirect} from 'remix-utils/safe-redirect'
+import {useSpinDelay} from 'spin-delay'
 import {parse} from 'tldts'
 import {serverOnly$} from 'vite-env-only'
 import {z} from 'zod'
@@ -172,6 +173,7 @@ export default function Login() {
 		},
 	})
 	const isPending = useIsPending()
+	const isLoading = useSpinDelay(isPending)
 
 	return (
 		<div className="w-full p-5">
@@ -244,7 +246,7 @@ export default function Login() {
 						<span className="flex gap-2 items-center justify-center">
 							Login
 						</span>
-						<Spinner active={isPending} />
+						<Spinner active={isLoading} />
 					</Button>
 				</Form>
 			</div>

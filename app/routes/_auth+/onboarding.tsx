@@ -18,6 +18,7 @@ import {
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {safeRedirect} from 'remix-utils/safe-redirect'
+import {useSpinDelay} from 'spin-delay'
 import {serverOnly$} from 'vite-env-only'
 import {z} from 'zod'
 import {Button} from '~/components/button.tsx'
@@ -191,6 +192,7 @@ export default function Onboarding() {
 		},
 	})
 	const isPending = useIsPending()
+	const isLoading = useSpinDelay(isPending)
 
 	return (
 		<>
@@ -294,7 +296,7 @@ export default function Onboarding() {
 						<span className="flex gap-2 items-center justify-center">
 							Register Now
 						</span>
-						<Spinner active={isPending} />
+						<Spinner active={isLoading} />
 					</Button>
 				</Form>
 			</div>

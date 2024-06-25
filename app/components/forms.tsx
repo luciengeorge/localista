@@ -36,6 +36,7 @@ interface FieldProps {
 	errors?: ListOfErrors
 	className?: string
 	suffix?: string | React.ReactNode
+	prefix?: string | React.ReactNode
 	errorWrapperClassName?: string
 	labelWrapperClassName?: string
 }
@@ -54,6 +55,7 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 			errors,
 			className,
 			suffix,
+			prefix,
 			errorWrapperClassName,
 			labelWrapperClassName,
 		},
@@ -62,11 +64,17 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 		const fallbackId = useId()
 		const id = inputProps.id ?? fallbackId
 		const errorId = errors?.length ? `${id}-error` : undefined
+		const {className: inputClassName} = inputProps
 
 		return (
 			<div className={className}>
 				<Label htmlFor={id} {...labelProps} />
 				<div className={clsx('mt-2 relative', labelWrapperClassName)}>
+					{prefix ? (
+						<div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+							<span className="text-gray-500 sm:text-sm">{prefix}</span>
+						</div>
+					) : null}
 					<Input
 						id={id}
 						aria-invalid={errorId ? true : undefined}
@@ -74,12 +82,16 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 						ref={ref}
 						{...inputProps}
 						key={id}
+						className={clsx(
+							{
+								'pl-6': prefix,
+							},
+							inputClassName,
+						)}
 					/>
 					{suffix ? (
 						<div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
-							<span className="text-gray-500 sm:text-sm" id="price-currency">
-								{suffix}
-							</span>
+							<span className="text-gray-500 sm:text-sm">{suffix}</span>
 						</div>
 					) : null}
 				</div>
@@ -94,29 +106,31 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 )
 Field.displayName = 'Field'
 
-export function TextareaField({
-	labelProps,
-	textareaProps,
-	errors,
-	className,
-}: {
+type TextAreaFieldProps = {
 	labelProps: React.LabelHTMLAttributes<HTMLLabelElement>
 	textareaProps: React.TextareaHTMLAttributes<HTMLTextAreaElement>
 	errors?: ListOfErrors
 	className?: string
-}) {
+	wrapperClassName?: string
+}
+
+export const TextareaField = React.forwardRef<
+	HTMLTextAreaElement,
+	TextAreaFieldProps
+>(({labelProps, textareaProps, errors, className, wrapperClassName}, ref) => {
 	const fallbackId = useId()
 	const id = textareaProps.id ?? textareaProps.name ?? fallbackId
 	const errorId = errors?.length ? `${id}-error` : undefined
 	return (
 		<div className={className}>
 			<Label htmlFor={id} {...labelProps} />
-			<div className="mt-2">
+			<div className={clsx('mt-2', wrapperClassName)}>
 				<Textarea
 					id={id}
 					aria-invalid={errorId ? true : undefined}
 					aria-describedby={errorId}
 					{...textareaProps}
+					ref={ref}
 				/>
 			</div>
 			<div className="min-h-[32px] px-4 pb-3 pt-1">
@@ -124,7 +138,8 @@ export function TextareaField({
 			</div>
 		</div>
 	)
-}
+})
+TextareaField.displayName = 'TextareaField'
 
 export function CheckboxField({
 	labelProps,

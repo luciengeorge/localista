@@ -18,6 +18,7 @@ import {Form, useActionData, useLoaderData} from '@remix-run/react'
 import {Fragment, useRef, useState} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
+import {useSpinDelay} from 'spin-delay'
 import {parse} from 'tldts'
 import {z} from 'zod'
 import {Button} from '~/components/button.tsx'
@@ -175,6 +176,7 @@ export default function UserSettings() {
 		shouldRevalidate: 'onBlur',
 	})
 	const isPending = useIsPending()
+	const isLoading = useSpinDelay(isPending)
 	const [open, setOpen] = useState(false)
 	const ref = useRef<HTMLInputElement>(null)
 
@@ -278,10 +280,10 @@ export default function UserSettings() {
 																<span className="flex gap-2 items-center justify-center">
 																	Onboard
 																</span>
-																{isPending ? null : (
+																{isLoading ? null : (
 																	<PaperAirplaneIcon className="size-4" />
 																)}
-																<Spinner active={isPending} />
+																<Spinner active={isLoading} />
 															</Button>
 															<button
 																type="button"

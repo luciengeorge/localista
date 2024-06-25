@@ -11,6 +11,7 @@ import {
 } from '@headlessui/react'
 import {EllipsisVerticalIcon, XMarkIcon} from '@heroicons/react/24/outline'
 import {Link, useFetcher} from '@remix-run/react'
+import {capitalCase} from 'change-case'
 import clsx from 'clsx'
 import {Fragment, useEffect} from 'react'
 import {type loader} from '~/routes/contacts+/$id'
@@ -114,7 +115,9 @@ export function ContactPanel({
 																		id="slide-over-heading"
 																		className="text-xl font-bold text-gray-900 sm:text-2xl"
 																	>
-																		{contact.name}
+																		{capitalCase(
+																			`${contact.firstName} ${contact.lastName}`,
+																		)}
 																	</h3>
 																)}
 															</div>
@@ -233,20 +236,6 @@ export function ContactPanel({
 															) : (
 																<span>
 																	{contact.phone || <MinusSignIcon />}
-																</span>
-															)}
-														</dd>
-													</div>
-													<div className="sm:flex sm:px-6 sm:py-5">
-														<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
-															Mobile Phone
-														</dt>
-														<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0">
-															{loading ? (
-																<div className="h-3 grow bg-secondary-300 rounded-full animate-pulse" />
-															) : (
-																<span>
-																	{contact.mobilePhone || <MinusSignIcon />}
 																</span>
 															)}
 														</dd>

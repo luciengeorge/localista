@@ -2,6 +2,7 @@ import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint} from '@conform-to/zod'
 import {MagnifyingGlassIcon} from '@heroicons/react/24/solid'
 import {Form, useSearchParams} from '@remix-run/react'
+import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
 import {useIsPending} from '~/utils/misc.ts'
 import {Button} from './button.tsx'
@@ -21,6 +22,7 @@ export function SearchForm() {
 		defaultValue: {q},
 	})
 	const isPending = useIsPending({formMethod: 'GET'})
+	const isLoading = useSpinDelay(isPending)
 
 	return (
 		<Form
@@ -45,8 +47,8 @@ export function SearchForm() {
 					size="icon"
 					disabled={isPending}
 				>
-					<Spinner active={isPending} />
-					{!isPending && (
+					<Spinner active={isLoading} />
+					{!isLoading && (
 						<MagnifyingGlassIcon title="search" width={20} height={20} />
 					)}
 					<span className="sr-only">Search</span>

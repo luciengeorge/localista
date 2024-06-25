@@ -14,3 +14,7 @@ section:has(ol.toasts-wrapper) {
 :root {
 	--pseudo-height: 0px;
 }
+
+textarea {
+	field-sizing: content;
+}

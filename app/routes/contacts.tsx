@@ -80,7 +80,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 	const columns = [
 		...Object.keys(ContactSchema.shape),
 		...customFields.map(cf => cf.name),
-	].filter(col => col !== 'photoUrl')
+	]
 	const visibleCustomFields = customFields.filter(
 		cf => !hiddenColumns.includes(cf.name),
 	)
@@ -157,8 +157,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 export async function action({request}: ActionFunctionArgs) {
 	await requireUser(request)
 
-	const body = await request.json()
-	const columns = body
+	const columns = (await request.json()) as string[]
 
 	const crmSession = await crmStorage.getSession(request.headers.get('cookie'))
 	crmSession.set(crmCookieKey, JSON.stringify(columns))
@@ -224,6 +223,7 @@ export default function Contacts() {
 					<Link to="./new" className={buttonVariants({variant: 'primary'})}>
 						Add contact
 					</Link>
+					<Button>New Group</Button>
 					<Link to="./import" className={buttonVariants({variant: 'outline'})}>
 						Import contacts
 					</Link>

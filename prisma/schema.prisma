@@ -170,25 +170,25 @@ model ContactCustomField {
 }
 
 model Contact {
-  id                  String               @id @default(cuid())
-  email               String?
-  firstName           String?
-  lastName            String
-  birthdate           String?
-  description         String?
-  photoUrl            String?
-  phone               String?
-  salesforceId        String?
-  instagramHandle     String?
-  createdAt           DateTime             @default(now())
-  updatedAt           DateTime             @updatedAt
-  account             Account?             @relation(fields: [accountId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  accountId           String?
-  client              Client               @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  clientId            String
-  contactCustomFields ContactCustomField[]
-  image               ContactImage?
-  guests              Guest[]
+  id                            String               @id @default(cuid())
+  email                         String?
+  firstName                     String?
+  lastName                      String
+  birthdate                     String?
+  description                   String?
+  phone                         String?
+  salesforceId                  String?
+  instagramHandle               String?
+  createdAt                     DateTime             @default(now())
+  updatedAt                     DateTime             @updatedAt
+  account                       Account?             @relation(fields: [accountId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  accountId                     String?
+  client                        Client               @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  clientId                      String
+  contactCustomFields           ContactCustomField[]
+  image                         ContactImage?
+  guests                        Guest[]
+  preferredCommunicationChannel Channel              @default(EMAIL)
 
   @@unique([salesforceId])
   @@unique([clientId, email])
@@ -334,4 +334,11 @@ model GroupMember {
 enum CustomFieldType {
   CONTACT
   ACCOUNT
+}
+
+enum Channel {
+  WHATSAPP
+  EMAIL
+  SMS
+  INSTAGRAM
 }
