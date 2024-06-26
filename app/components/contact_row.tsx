@@ -23,6 +23,8 @@ export function ContactRow({
 	page,
 	setContactId,
 	visibleColumns,
+	selectedContacts,
+	setSelectedContacts,
 }: {
 	contact: SerializeFrom<EditableContact>
 	index: number
@@ -33,6 +35,8 @@ export function ContactRow({
 	page: number
 	setContactId: React.Dispatch<React.SetStateAction<string | null>>
 	visibleColumns: Array<string>
+	selectedContacts: EditableContact[]
+	setSelectedContacts: React.Dispatch<React.SetStateAction<EditableContact[]>>
 }) {
 	const [open, setOpen] = useState(false)
 	const birthdate = contact.birthdate ? (
@@ -67,6 +71,28 @@ export function ContactRow({
 
 	return (
 		<tr key={contact.id}>
+			<td className="relative px-7 sm:w-12 sm:px-6">
+				{selectedContacts.includes(contact) && (
+					<div className="absolute inset-y-0 left-0 w-0.5 bg-primary-600" />
+				)}
+				<label htmlFor="select" className="sr-only">
+					select {capitalCase(`${contact.firstName} ${contact.lastName}`)}
+				</label>
+				<input
+					id="select"
+					type="checkbox"
+					className="absolute left-4 top-1/2 -mt-2 h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-600"
+					value={contact.id}
+					checked={selectedContacts.includes(contact)}
+					onChange={e =>
+						setSelectedContacts(
+							e.target.checked
+								? [...selectedContacts, contact]
+								: selectedContacts.filter(p => p !== contact),
+						)
+					}
+				/>
+			</td>
 			<td
 				className={clsx(
 					index !== total - 1 ? 'border-b border-gray-200' : '',

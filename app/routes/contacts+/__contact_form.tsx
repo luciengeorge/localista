@@ -95,7 +95,6 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 
 	const submission = parseWithZod(formData, {
 		schema: ContactFormSchema.transform((data, ctx) => {
-			const name = `${data.firstName} ${data.lastName}`
 			if (data.phone && !isValidPhoneNumber(data.phone)) {
 				ctx.addIssue({
 					path: ['phone'],
@@ -112,7 +111,6 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 			}
 			return {
 				...data,
-				name,
 				instagramHandle: data.instagramHandle?.startsWith('@')
 					? data.instagramHandle
 					: `@${data.instagramHandle}`,
@@ -154,7 +152,7 @@ export function ContactForm({
 	page = '1',
 }: {
 	contact?: EditableContact
-	page: string
+	page?: string
 }) {
 	const actionData = useActionData<typeof action>()
 	const phone = getParsedPhoneNumber(contact?.phone)

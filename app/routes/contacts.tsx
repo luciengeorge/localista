@@ -25,11 +25,12 @@ import {
 } from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import clsx from 'clsx'
-import {useCallback, useState} from 'react'
+import {useCallback, useLayoutEffect, useRef, useState} from 'react'
 import {match} from 'ts-pattern'
 import {buttonVariants} from '~/components/button'
 import {ContactPanel} from '~/components/contact_panel'
 import {ContactRow} from '~/components/contact_row'
+import {GroupForm} from '~/components/group_form'
 import {CancelIcon} from '~/components/icons/cancel_icon'
 import {ContactAddIcon} from '~/components/icons/contact_add_icon'
 import {Pagination} from '~/components/pagination'
@@ -43,6 +44,7 @@ import {
 } from '~/utils/crm.server'
 import {prisma} from '~/utils/db.server.ts'
 import {isEmpty} from '~/utils/misc'
+import {type EditableContact} from './contacts+/__contact_form'
 import {ContactSchema} from './contacts_+/import'
 
 const PAGE_SIZE = 30
@@ -198,6 +200,13 @@ export default function Contacts() {
 	} = useLoaderData<typeof loader>()
 	const [contactId, setContactId] = useState<string | null>(null)
 	const [selectedColumns, setSelectedColumns] = useState(hiddenColumns)
+	const checkbox = useRef<HTMLInputElement>(null)
+	const [checked, setChecked] = useState(false)
+	const [indeterminate, setIndeterminate] = useState(false)
+	const [selectedContacts, setSelectedContacts] = useState<
+		Array<EditableContact>
+	>([])
+	const [open, setOpen] = useState(true)
 	const fetcher = useFetcher<typeof action>()
 	const [searchParams] = useSearchParams()
 	const searchQuery = searchParams.get('q')
@@ -218,9 +227,25 @@ export default function Contacts() {
 			type: 'button',
 			text: 'New Group',
 			id: 'new-group',
-			onClick: () => {},
+			onClick: () => setOpen(true),
 		},
 	] as Array<Action>
+
+	useLayoutEffect(() => {
+		if (!checkbox.current) return
+
+		const isIndeterminate =
+			selectedContacts.length > 0 && selectedContacts.length < contacts.length
+		setChecked(selectedContacts.length === contacts.length)
+		setIndeterminate(isIndeterminate)
+		checkbox.current.indeterminate = isIndeterminate
+	}, [contacts.length, selectedContacts])
+
+	function toggleAll() {
+		setSelectedContacts(checked || indeterminate ? [] : contacts)
+		setChecked(!checked && !indeterminate)
+		setIndeterminate(false)
+	}
 
 	const handleOnClick = useCallback(
 		(event: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
@@ -252,6 +277,7 @@ export default function Contacts() {
 					<SearchForm />
 				</div>
 				<div className="mt-4 sm:mt-0 flex gap-3 shrink-0 justify-end">
+					<GroupForm open={open} setOpen={setOpen} />
 					<Menu as="div">
 						<MenuButton
 							className={clsx(buttonVariants({variant: 'default'}), 'gap-3')}
@@ -403,6 +429,22 @@ export default function Contacts() {
 									<tr>
 										<th
 											scope="col"
+											className="relative px-7 sm:w-12 sm:px-6 border-b border-secondary-100 bg-secondary-100 pl lg:pl-8 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950 sm:pl-0"
+										>
+											<label htmlFor="bulk-select" className="sr-only">
+												Select all
+											</label>
+											<input
+												id="bulk-select"
+												type="checkbox"
+												className="absolute left-4 top-1/2 -mt-2 h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-600"
+												ref={checkbox}
+												checked={checked}
+												onChange={toggleAll}
+											/>
+										</th>
+										<th
+											scope="col"
 											className="border-b border-secondary-100 bg-secondary-100 pl lg:pl-8 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950 sm:pl-0"
 										>
 											<span className="sr-only">Photo</span>
@@ -444,6 +486,8 @@ export default function Contacts() {
 											page={pagination.currentPage}
 											setContactId={setContactId}
 											visibleColumns={visibleColumns}
+											selectedContacts={selectedContacts}
+											setSelectedContacts={setSelectedContacts}
 										/>
 									))}
 								</tbody>

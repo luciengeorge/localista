@@ -29,6 +29,16 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 					value: true,
 				},
 			},
+			image: {
+				select: {
+					id: true,
+					variants: {
+						select: {
+							url: true,
+						},
+					},
+				},
+			},
 		},
 	})
 	invariantResponse(contact, 'Not Found', {status: 404})

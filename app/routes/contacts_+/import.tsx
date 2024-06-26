@@ -58,11 +58,11 @@ export const ContactSchema = z
 		firstName: z.string(),
 		lastName: z.string(),
 		email: z.string().email(),
-		phone: z.string().optional(),
-		birthdate: z.string().optional(),
-		photoUrl: z.string().optional(),
-		instagramHandle: z.string().optional(),
-		description: z.string().optional(),
+		phone: z.string().optional().nullable(),
+		birthdate: z.string().optional().nullable(),
+		photoUrl: z.string().optional().nullable(),
+		instagramHandle: z.string().optional().nullable(),
+		description: z.string().optional().nullable(),
 	})
 	.passthrough()
 
@@ -130,6 +130,7 @@ export async function action({request}: ActionFunctionArgs) {
 				return z.NEVER
 			}
 			if (!parsedRows.success) {
+				console.log(parsedRows.error.errors)
 				ctx.addIssue({
 					code: z.ZodIssueCode.custom,
 					message: 'Invalid rows',
@@ -140,6 +141,7 @@ export async function action({request}: ActionFunctionArgs) {
 			const contacts = convertRowKeys!(rows, matches)
 			const parsedContacts = ContactsSchema.safeParse(contacts)
 			if (!parsedContacts.success) {
+				console.log(parsedContacts.error.errors)
 				ctx.addIssue({
 					code: z.ZodIssueCode.custom,
 					message: 'Invalid rows',
@@ -152,7 +154,7 @@ export async function action({request}: ActionFunctionArgs) {
 	})
 
 	if (submission.status !== 'success') {
-		console.log('here')
+		console.log(submission.reply())
 		return json(
 			{
 				result: submission.reply(),
@@ -208,7 +210,10 @@ export async function action({request}: ActionFunctionArgs) {
 					})
 
 					if (dbContact.id) {
-						imagesToUpload.push({contactId: dbContact.id, photoUrl})
+						imagesToUpload.push({
+							contactId: dbContact.id,
+							photoUrl: photoUrl || undefined,
+						})
 					}
 
 					await Promise.all(

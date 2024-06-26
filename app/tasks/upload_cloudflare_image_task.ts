@@ -15,8 +15,7 @@ export const uploadCloudflareImageTask = task({
 		photoUrl?: string
 		batchToken?: string
 	}) => {
-		// if (process.env.NODE_ENV !== 'production') return
-		console.log('LAUNCHED')
+		if (process.env.NODE_ENV !== 'production') return
 
 		if (!photoUrl) {
 			logger.warn('No photoUrl provided to uploadCloudflareImageTask')

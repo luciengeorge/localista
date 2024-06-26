@@ -30,6 +30,7 @@ import {
 	useState,
 	type RefObject,
 } from 'react'
+import {parsePhoneNumber} from 'react-phone-number-input'
 import {type z} from 'zod'
 import {
 	ContactSchema,
@@ -79,9 +80,28 @@ export function ImportContactTable({
 				size: 53,
 				accessorFn: row => {
 					const value = row[column]
-					return typeof value === 'string' && value.length > 50
-						? value.slice(0, 47).padEnd(50, '.')
-						: value || <MinusSignIcon />
+					switch (column) {
+						case 'Phone Number':
+							return value ? (
+								parsePhoneNumber(value)?.formatInternational()
+							) : (
+								<MinusSignIcon />
+							)
+						case 'Birthdate':
+							return value ? (
+								new Date(value).toLocaleDateString('en-US', {
+									month: 'long',
+									day: 'numeric',
+									year: 'numeric',
+								})
+							) : (
+								<MinusSignIcon />
+							)
+						default:
+							return typeof value === 'string' && value.length > 50
+								? value.slice(0, 47).padEnd(50, '.')
+								: value || <MinusSignIcon />
+					}
 				},
 			})),
 		[columns],
