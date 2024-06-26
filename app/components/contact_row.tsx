@@ -5,6 +5,8 @@ import {Link, useFetcher} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import clsx from 'clsx'
 import {useEffect, useState} from 'react'
+import {parsePhoneNumber} from 'react-phone-number-input'
+import {match} from 'ts-pattern'
 import {type loader} from '~/routes/contacts+/$id.image'
 import {type EditableContact} from '~/routes/contacts+/__contact_form'
 import {ConfirmDeleteDialog} from './confirm_delete_dialog'
@@ -17,7 +19,6 @@ export function ContactRow({
 	contact,
 	index,
 	total,
-	instanceUrl,
 	customFields,
 	page,
 	setContactId,
@@ -26,7 +27,6 @@ export function ContactRow({
 	contact: SerializeFrom<EditableContact>
 	index: number
 	total: number
-	instanceUrl?: string
 	customFields: Array<
 		Pick<CustomFieldType, 'id' | 'name' | 'label' | 'datatype'>
 	>
@@ -35,13 +35,20 @@ export function ContactRow({
 	visibleColumns: Array<string>
 }) {
 	const [open, setOpen] = useState(false)
-	const birthdate = contact.birthdate
-		? new Date(contact.birthdate).toLocaleDateString('en-US', {
-				month: 'long',
-				day: 'numeric',
-				year: 'numeric',
-			})
-		: null
+	const birthdate = contact.birthdate ? (
+		new Date(contact.birthdate).toLocaleDateString('en-US', {
+			month: 'long',
+			day: 'numeric',
+			year: 'numeric',
+		})
+	) : (
+		<MinusIcon className="size-4 text-gray-500" />
+	)
+	const phoneNumber = contact.phone ? (
+		parsePhoneNumber(contact.phone)?.formatInternational()
+	) : (
+		<MinusIcon className="size-4 text-gray-500" />
+	)
 	const fullName = capitalCase(`${contact.firstName} ${contact.lastName}`)
 	const fetcher = useFetcher<typeof loader>()
 	const [imageUrl, setImageUrl] = useState<string | null | undefined>(undefined)
@@ -86,10 +93,16 @@ export function ContactRow({
 					)}
 					data-label={capitalCase(column)}
 				>
-					{column === 'birthdate'
-						? birthdate
-						: // @ts-ignore
-							contact[column] ?? <MinusIcon className="size-4 text-gray-500" />}
+					{match(column)
+						.with('birthdate', () => birthdate)
+						.with('phone', () => phoneNumber)
+						.otherwise(
+							() =>
+								// @ts-ignore
+								contact[column] ?? (
+									<MinusIcon className="size-4 text-gray-500" />
+								),
+						)}
 				</td>
 			))}
 			{customFields.map(customField => (

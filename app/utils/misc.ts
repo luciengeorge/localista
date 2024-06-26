@@ -172,3 +172,18 @@ export function chunk<T>(arr: Array<T>, size: number = 50) {
 		arr.slice(i * size, i * size + size),
 	)
 }
+
+export function getLocaleFromRequest(req: Request) {
+	const acceptLanguage = req.headers.get('accept-language')
+	if (!acceptLanguage) {
+		return 'en' // Default locale if not specified
+	}
+
+	// Extract the first language preference
+	const locales = acceptLanguage.split(',')
+	if (locales.length > 0) {
+		return locales[0].split(';')[0] // Get locale and remove quality value (q-factor)
+	}
+
+	return 'en' // Fallback to default locale
+}

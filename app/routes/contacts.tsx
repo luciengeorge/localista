@@ -5,7 +5,10 @@ import {
 	MenuItems,
 	Transition,
 } from '@headlessui/react'
-import {EllipsisVerticalIcon} from '@heroicons/react/24/outline'
+import {
+	ChevronDownIcon,
+	EllipsisVerticalIcon,
+} from '@heroicons/react/24/outline'
 import {CheckIcon} from '@heroicons/react/24/solid'
 import {CustomFieldType} from '@prisma/client'
 import {
@@ -23,7 +26,8 @@ import {
 import {capitalCase} from 'change-case'
 import clsx from 'clsx'
 import {useCallback, useState} from 'react'
-import {Button, buttonVariants} from '~/components/button'
+import {match} from 'ts-pattern'
+import {buttonVariants} from '~/components/button'
 import {ContactPanel} from '~/components/contact_panel'
 import {ContactRow} from '~/components/contact_row'
 import {CancelIcon} from '~/components/icons/cancel_icon'
@@ -43,6 +47,14 @@ import {ContactSchema} from './contacts_+/import'
 
 const PAGE_SIZE = 30
 const BASE = 10
+type Action =
+	| {type: 'link'; to: string; text: string; id: string}
+	| {
+			type: 'button'
+			text: string
+			id: string
+			onClick?: React.MouseEventHandler<HTMLButtonElement>
+	  }
 
 export async function loader({request}: LoaderFunctionArgs) {
 	await requireUser(request)
@@ -80,7 +92,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 	const columns = [
 		...Object.keys(ContactSchema.shape),
 		...customFields.map(cf => cf.name),
-	]
+	].filter(col => col !== 'photoUrl')
 	const visibleCustomFields = customFields.filter(
 		cf => !hiddenColumns.includes(cf.name),
 	)
@@ -189,6 +201,26 @@ export default function Contacts() {
 	const fetcher = useFetcher<typeof action>()
 	const [searchParams] = useSearchParams()
 	const searchQuery = searchParams.get('q')
+	const actions = [
+		{
+			type: 'link',
+			to: './new',
+			text: 'Add contact',
+			id: 'add-contact',
+		},
+		{
+			type: 'link',
+			to: './import',
+			text: 'Import contacts',
+			id: 'import-contacts',
+		},
+		{
+			type: 'button',
+			text: 'New Group',
+			id: 'new-group',
+			onClick: () => {},
+		},
+	] as Array<Action>
 
 	const handleOnClick = useCallback(
 		(event: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
@@ -220,13 +252,59 @@ export default function Contacts() {
 					<SearchForm />
 				</div>
 				<div className="mt-4 sm:mt-0 flex gap-3 shrink-0 justify-end">
-					<Link to="./new" className={buttonVariants({variant: 'primary'})}>
-						Add contact
-					</Link>
-					<Button>New Group</Button>
-					<Link to="./import" className={buttonVariants({variant: 'outline'})}>
-						Import contacts
-					</Link>
+					<Menu as="div">
+						<MenuButton
+							className={clsx(buttonVariants({variant: 'default'}), 'gap-3')}
+						>
+							<span>Actions</span> <ChevronDownIcon className="size-3" />
+						</MenuButton>
+						<Transition
+							enter="transition ease-out duration-100"
+							enterFrom="transform opacity-0 scale-95"
+							enterTo="transform opacity-100 scale-100"
+							leave="transition ease-in duration-75"
+							leaveFrom="transform opacity-100 scale-100"
+							leaveTo="transform opacity-0 scale-95"
+						>
+							<MenuItems className="absolute right-0 z-10 mt-2 w-56 origin-top-right divide-y divide-gray-100 rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
+								{actions.map(action => (
+									<MenuItem key={action.id}>
+										{({focus}) =>
+											match(action)
+												.with({type: 'link'}, ({to, text}) => (
+													<Link
+														to={to}
+														className={clsx(
+															focus
+																? 'bg-gray-100 !text-gray-900'
+																: 'text-gray-700',
+															'block px-4 py-2 text-sm',
+														)}
+													>
+														{text}
+													</Link>
+												))
+												.with({type: 'button'}, ({text, onClick}) => (
+													<button
+														type="button"
+														onClick={onClick}
+														className={clsx(
+															focus
+																? 'bg-gray-100 !text-gray-900'
+																: 'text-gray-700',
+															'block w-full px-4 py-2 text-sm text-left',
+														)}
+													>
+														{text}
+													</button>
+												))
+												.run()
+										}
+									</MenuItem>
+								))}
+							</MenuItems>
+						</Transition>
+					</Menu>
 					<Menu
 						as="div"
 						className="relative inline-block text-left shrink-0 h-full"
@@ -256,15 +334,15 @@ export default function Contacts() {
 									{columns.map(column => (
 										<MenuItem key={column}>
 											{({focus}) => (
-												<Button
-													variant="link"
+												<button
+													type="button"
 													onClick={handleOnClick}
 													data-value={column}
 													className={clsx(
-														'w-full hover:no-underline text-left flex items-center justify-between gap-3',
 														focus
-															? 'bg-gray-100 text-gray-900'
+															? 'bg-gray-100 !text-gray-900'
 															: 'text-gray-700',
+														'flex justify-between w-full px-4 py-2 text-sm text-left',
 														{
 															'!line-through !text-gray-500':
 																hiddenColumns.includes(column),
@@ -277,7 +355,7 @@ export default function Contacts() {
 													) : (
 														<CheckIcon className="size-4 text-primary" />
 													)}
-												</Button>
+												</button>
 											)}
 										</MenuItem>
 									))}
@@ -362,7 +440,6 @@ export default function Contacts() {
 											contact={contact}
 											total={contacts.length}
 											index={index}
-											instanceUrl={connection?.instanceUrl}
 											customFields={visibleCustomFields}
 											page={pagination.currentPage}
 											setContactId={setContactId}

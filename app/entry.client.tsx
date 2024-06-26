@@ -7,15 +7,12 @@
 import {RemixBrowser} from '@remix-run/react'
 import {startTransition, StrictMode} from 'react'
 import {hydrateRoot} from 'react-dom/client'
-import {IntlProvider} from 'react-intl'
 
 startTransition(() => {
 	hydrateRoot(
 		document,
 		<StrictMode>
-			<IntlProvider locale="en">
-				<RemixBrowser />
-			</IntlProvider>
+			<RemixBrowser />
 		</StrictMode>,
 	)
 })
