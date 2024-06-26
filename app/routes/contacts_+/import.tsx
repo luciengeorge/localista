@@ -4,7 +4,7 @@ import {
 	useForm,
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {CustomFieldType} from '@prisma/client'
+import {Channel, CustomFieldType} from '@prisma/client'
 import {
 	json,
 	type ActionFunctionArgs,
@@ -55,6 +55,7 @@ export const RowSchema = z.record(z.string(), z.any().optional())
 export const RowsSchema = z.array(RowSchema)
 export const ContactSchema = z
 	.object({
+		channel: z.nativeEnum(Channel).optional(),
 		firstName: z.string(),
 		lastName: z.string(),
 		email: z.string().email(),

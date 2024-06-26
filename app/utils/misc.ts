@@ -187,3 +187,7 @@ export function getLocaleFromRequest(req: Request) {
 
 	return 'en' // Fallback to default locale
 }
+
+export function getEnumValues(enumObj: Object) {
+	return Object.values(enumObj)
+}

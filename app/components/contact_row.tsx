@@ -8,6 +8,7 @@ import {useState} from 'react'
 import {parsePhoneNumber} from 'react-phone-number-input'
 import {match} from 'ts-pattern'
 import {type EditableContact} from '~/routes/contacts+/__contact_form'
+import {ChannelForm} from './channel_form'
 import {ConfirmDeleteDialog} from './confirm_delete_dialog'
 import {ContactAvatar} from './contact_avatar'
 import {CustomField} from './custom_field'
@@ -103,10 +104,11 @@ export function ContactRow({
 					{match(column)
 						.with('birthdate', () => birthdate)
 						.with('phone', () => phoneNumber)
+						.with('channel', () => <ChannelForm contact={contact} />)
 						.otherwise(
 							() =>
 								// @ts-ignore
-								contact[column] ?? (
+								contact[column] || (
 									<MinusIcon className="size-4 text-gray-500" />
 								),
 						)}

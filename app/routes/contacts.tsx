@@ -452,7 +452,7 @@ export default function Contacts() {
 											<th
 												key={column}
 												scope="col"
-												className="border-b border-secondary-100 bg-secondary-100 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
+												className="border-b border-secondary-100 bg-secondary-100 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950 whitespace-nowrap"
 											>
 												{capitalCase(column)}
 											</th>
