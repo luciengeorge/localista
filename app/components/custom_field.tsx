@@ -10,11 +10,11 @@ export function CustomField({
 	contactCustomFields,
 }: {
 	customField: Pick<CustomFieldType, 'id' | 'name' | 'label' | 'datatype'>
-	contactCustomFields: Array<
+	contactCustomFields?: Array<
 		Pick<ContactCustomField, 'id' | 'value' | 'customFieldId'>
 	>
 }) {
-	const contactCustomFieldValue = contactCustomFields.find(
+	const contactCustomFieldValue = contactCustomFields?.find(
 		field => field.customFieldId === customField.id,
 	)?.value
 

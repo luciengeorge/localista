@@ -7,26 +7,23 @@ import {
 	Transition,
 	TransitionChild,
 } from '@headlessui/react'
-import {CheckIcon, XMarkIcon} from '@heroicons/react/24/outline'
+import {CheckIcon} from '@heroicons/react/24/outline'
 import {type Contact} from '@prisma/client'
 import {CaretSortIcon} from '@radix-ui/react-icons'
-import {useFetcher} from '@remix-run/react'
+import {Form, useActionData, useFetcher} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import clsx from 'clsx'
 import {useEffect, useMemo, useRef, useState} from 'react'
 import {Fragment} from 'react/jsx-runtime'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
-import {
-	NewGroupFormSchema,
-	type action,
-	type loader,
-} from '~/routes/groups+/new'
+import {type loader} from '~/routes/api+/contacts+/index'
+import {NewGroupFormSchema, type action} from '~/routes/groups+/new'
 import {Button} from './button'
+import {ContactFieldset} from './contact_fieldset'
 import {ErrorList, Field} from './forms'
 import {GroupIcon} from './icons/group_icon'
 import {Label} from './label'
-import {Badge} from './ui/badge'
 import {
 	Command,
 	CommandEmpty,
@@ -45,34 +42,31 @@ export function GroupForm({
 	setOpen: React.Dispatch<React.SetStateAction<boolean>>
 }) {
 	const cancelButtonRef = useRef(null)
-	const fetcher = useFetcher<typeof action>()
-	const contactFetcher = useFetcher<typeof loader>()
-	const [selectedContacts, setSelectedContacts] = useState<
-		Array<Pick<Contact, 'id' | 'firstName' | 'lastName'>>
-	>([])
+	const fetcher = useFetcher<typeof loader>()
 	const [popoverOpen, setPopoverOpen] = useState(false)
+	const actionData = useActionData<typeof action>()
 	const [form, fields] = useForm({
 		id: 'new-group',
 		constraint: getZodConstraint(NewGroupFormSchema),
-		lastResult: fetcher.data,
+		lastResult: actionData?.status === 'error' ? actionData?.result : undefined,
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: NewGroupFormSchema})
 		},
 	})
 	const contacts = useMemo(
-		() => contactFetcher.data?.contacts ?? [],
-		[contactFetcher.data?.contacts],
+		() => fetcher.data?.contacts ?? [],
+		[fetcher.data?.contacts],
 	) as Array<Pick<Contact, 'id' | 'firstName' | 'lastName'>>
-
-	const handleUnselect = (item: string) => {
-		setSelectedContacts(selectedContacts.filter(i => i.id !== item))
-	}
+	const contactFieldList = fields.members.getFieldList()
+	const contactFieldListIds = contactFieldList.map(
+		config => config.getFieldset().id.initialValue,
+	)
 
 	useEffect(() => {
-		if (contactFetcher.state === 'idle' && !contactFetcher.data) {
-			contactFetcher.load('/groups/new')
+		if (fetcher.state === 'idle' && !fetcher.data) {
+			fetcher.load('/api/contacts')
 		}
-	}, [contactFetcher])
+	}, [fetcher])
 
 	return (
 		<Transition show={open} as={Fragment}>
@@ -120,14 +114,17 @@ export function GroupForm({
 											Create a new group
 										</DialogTitle>
 										<div className="mt-2 w-full">
-											<fetcher.Form
+											<Form
 												{...getFormProps(form)}
 												method="POST"
+												action="/groups/new"
 												className="w-full"
 											>
 												<AuthenticityTokenInput />
 												<HoneypotInputs />
-
+												<button type="submit" className="sr-only">
+													submit
+												</button>
 												<Field
 													inputProps={{
 														...getInputProps(fields.name, {type: 'text'}),
@@ -139,7 +136,7 @@ export function GroupForm({
 													}}
 													errors={fields.name.errors}
 												/>
-												<Label htmlFor={fields.contactIds.id}>Contacts</Label>
+												<Label htmlFor={fields.members.id}>Contacts</Label>
 												<Popover
 													open={popoverOpen}
 													onOpenChange={setPopoverOpen}
@@ -149,47 +146,25 @@ export function GroupForm({
 															variant="outline"
 															role="combobox"
 															className={clsx(
-																'w-full justify-between items-center text-muted-foreground mt-2 !h-auto',
+																'w-full justify-between items-center text-muted-foreground mt-2 !min-h-[42px] !h-auto border border-input focus-visible:border-input',
 															)}
 														>
 															<div className="flex gap-1 items-center flex-wrap">
-																{selectedContacts.length > 0
-																	? selectedContacts.map(contact => (
-																			<Badge
-																				variant="outline"
-																				key={contact.id}
-																				className="mr-1"
-																				onClick={() =>
-																					handleUnselect(contact.id)
-																				}
-																			>
-																				{capitalCase(
-																					`${contact.firstName} ${contact.lastName}`,
-																				)}
-																				<button
-																					type="button"
-																					className="ml-1 ring-offset-background rounded-full outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
-																					onKeyDown={e => {
-																						if (e.key === 'Enter') {
-																							handleUnselect(contact.id)
-																						}
-																					}}
-																					onMouseDown={e => {
-																						e.preventDefault()
-																						e.stopPropagation()
-																					}}
-																					onClick={() =>
-																						handleUnselect(contact.id)
-																					}
-																				>
-																					<span className="sr-only">
-																						Remove contact
-																					</span>
-																					<XMarkIcon className="h-3 w-3 text-muted-foreground hover:text-foreground" />
-																				</button>
-																			</Badge>
-																		))
-																	: 'Select contacts'}
+																{contactFieldList.length > 0 ? (
+																	contactFieldList.map((config, index) => (
+																		<ContactFieldset
+																			key={config.key}
+																			config={config}
+																			form={form}
+																			fields={fields}
+																			index={index}
+																		/>
+																	))
+																) : (
+																	<span className="text-gray-400">
+																		Select contacts
+																	</span>
+																)}
 															</div>
 															<CaretSortIcon className="ml-2 h-4 w-4 shrink-0 opacity-50" />
 														</Button>
@@ -201,29 +176,16 @@ export function GroupForm({
 														<Command className="p-2 bg-white w-full">
 															<CommandInput
 																placeholder="Search contact..."
-																className="aria-[invalid]:ring-input-invalid flex h-10 w-full rounded-md border border-input focus-visible:border-input focus-visible:ring-primary !bg-white px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-gray-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid]:border-input-invalid"
+																className="aria-[invalid]:ring-input-invalid flex h-10.5 w-full rounded-md border border-input focus-visible:border-input focus-visible:ring-primary !bg-white px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-gray-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid]:border-input-invalid"
 															/>
 															<CommandEmpty>No contacts found.</CommandEmpty>
 															<CommandList>
 																<CommandGroup>
 																	{contacts.map(contact => (
 																		<CommandItem
-																			value={capitalCase(
-																				`${contact.firstName} ${contact.lastName}`,
-																			)}
 																			key={contact.id}
-																			onSelect={() => {
-																				setSelectedContacts(
-																					selectedContacts.includes(contact)
-																						? selectedContacts.filter(
-																								item => item.id !== contact.id,
-																							)
-																						: [...selectedContacts, contact],
-																				)
-																				setOpen(true)
-																			}}
 																			className={clsx(
-																				'!bg-transparent cursor-pointer',
+																				'!p-0',
 																				contacts[0] === contact
 																					? undefined
 																					: '!mt-1',
@@ -231,19 +193,43 @@ export function GroupForm({
 																					contact
 																					? undefined
 																					: 'mb-1',
-																				selectedContacts.includes(contact)
+																				contactFieldListIds.includes(contact.id)
 																					? '!bg-primary-200'
 																					: undefined,
 																			)}
 																		>
-																			{capitalCase(
-																				`${contact.firstName} ${contact.lastName}`,
-																			)}
-																			{selectedContacts.includes(contact) ? (
-																				<CheckIcon
-																					className={clsx('ml-auto h-4 w-4')}
-																				/>
-																			) : null}
+																			<button
+																				className="h-full w-full flex items-center justify-between text-left px-2 py-1.5 !ring-0 !outline-none"
+																				{...(contactFieldListIds.includes(
+																					contact.id,
+																				)
+																					? form.remove.getButtonProps({
+																							name: fields.members.name,
+																							index:
+																								contactFieldListIds.indexOf(
+																									contact.id,
+																								),
+																						})
+																					: form.insert.getButtonProps({
+																							name: fields.members.name,
+																							defaultValue: {
+																								id: contact.id,
+																								firstName: contact.firstName,
+																								lastName: contact.lastName,
+																							},
+																						}))}
+																			>
+																				{capitalCase(
+																					`${contact.firstName} ${contact.lastName}`,
+																				)}
+																				{contactFieldListIds.includes(
+																					contact.id,
+																				) ? (
+																					<CheckIcon
+																						className={clsx('ml-auto h-4 w-4')}
+																					/>
+																				) : null}
+																			</button>
 																		</CommandItem>
 																	))}
 																</CommandGroup>
@@ -252,9 +238,9 @@ export function GroupForm({
 													</PopoverContent>
 												</Popover>
 												<div className="min-h-[32px] px-4 pb-3 pt-1">
-													<ErrorList errors={fields.contactIds.errors} />
+													<ErrorList errors={fields.members.errors} />
 												</div>
-											</fetcher.Form>
+											</Form>
 										</div>
 									</div>
 								</div>

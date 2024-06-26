@@ -21,7 +21,7 @@ export function ConfirmDeleteDialog({
 	id: string
 	open: boolean
 	setOpen: React.Dispatch<React.SetStateAction<boolean>>
-	resource: 'contact' | 'event'
+	resource: 'contact' | 'event' | 'group'
 }) {
 	const cancelButtonRef = useRef(null)
 

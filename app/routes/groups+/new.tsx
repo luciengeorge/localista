@@ -1,6 +1,7 @@
 import {parseWithZod} from '@conform-to/zod'
 import {
 	json,
+	redirect,
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
 } from '@remix-run/node'
@@ -10,40 +11,40 @@ import {requireClient} from '~/utils/client.server'
 import {validateCSRF} from '~/utils/csrf.server'
 import {prisma} from '~/utils/db.server'
 import {checkHoneypot} from '~/utils/honeypot.server'
+import {redirectWithToast} from '~/utils/toast.server'
+
+export const GroupMemberSchema = z.object({
+	id: z.string(),
+	firstName: z.string(),
+	lastName: z.string(),
+})
 
 export const NewGroupFormSchema = z.object({
 	name: z.string({message: 'Please enter a name for the group.'}),
-	contactIds: z.array(z.string()),
+	members: z.array(GroupMemberSchema),
 })
 
 export async function loader({request}: LoaderFunctionArgs) {
-	const client = await requireClient(request)
+	await requireClient(request)
 	await requireUser(request)
 
-	const contacts = await prisma.contact.findMany({
-		where: {
-			client: {
-				id: client.id,
-			},
-		},
-		select: {
-			id: true,
-			firstName: true,
-			lastName: true,
-		},
-	})
-
-	return json({contacts})
+	return redirect('/contacts')
 }
 
 export async function action({request}: ActionFunctionArgs) {
-	await requireUser(request)
+	const client = await requireClient(request)
+	const user = await requireUser(request)
 	const formData = await request.formData()
 	await validateCSRF(formData, request.headers)
 	checkHoneypot(formData)
 
 	const submission = parseWithZod(formData, {
-		schema: NewGroupFormSchema,
+		schema: NewGroupFormSchema.superRefine((data, _ctx) => {
+			return {
+				...data,
+				members: data.members || [],
+			}
+		}),
 	})
 
 	if (submission.status !== 'success') {
@@ -56,5 +57,34 @@ export async function action({request}: ActionFunctionArgs) {
 		)
 	}
 
-	return json({status: 'success', result: submission.value} as const)
+	const {name, members} = submission.value
+
+	const group = await prisma.group.create({
+		data: {
+			name,
+			clientId: client.id,
+			userId: user.id,
+			members: {
+				createMany: {
+					data: members.map(member => ({
+						contactId: member.id,
+					})),
+				},
+			},
+		},
+		select: {
+			name: true,
+			_count: {
+				select: {
+					members: true,
+				},
+			},
+		},
+	})
+
+	return await redirectWithToast('/groups', {
+		status: 'success',
+		title: 'Group created.',
+		description: `The group ${group.name} has been created successfully with ${group._count.members === 0 ? 'no' : group._count.members} member${group._count.members === 1 ? '' : 's'}.`,
+	})
 }

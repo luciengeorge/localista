@@ -11,6 +11,7 @@ import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {CalendarHeartIcon} from './icons/calendar_heart_icon'
 import {ContactsIcon} from './icons/contacts_icon'
+import {GroupIcon} from './icons/group_icon'
 import {Logo} from './icons/logo'
 
 export function Navbar({user}: {user: Pick<User, 'id'> | null}) {
@@ -20,6 +21,11 @@ export function Navbar({user}: {user: Pick<User, 'id'> | null}) {
 			text: 'Contacts',
 			to: '/contacts',
 			Icon: ContactsIcon,
+		},
+		{
+			text: 'Groups',
+			to: '/groups',
+			Icon: GroupIcon,
 		},
 		{
 			text: 'Events',

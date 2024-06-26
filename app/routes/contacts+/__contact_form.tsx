@@ -62,7 +62,7 @@ export type EditableContact = Omit<
 	Contact,
 	'createdAt' | 'updatedAt' | 'clientId' | 'accountId'
 > & {
-	contactCustomFields: Array<
+	contactCustomFields?: Array<
 		Pick<ContactCustomField, 'id' | 'customFieldId' | 'value'>
 	>
 } & {
@@ -111,6 +111,7 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 			}
 			return {
 				...data,
+				description: data.description || '',
 				instagramHandle: data.instagramHandle?.startsWith('@')
 					? data.instagramHandle
 					: `@${data.instagramHandle}`,
@@ -142,7 +143,7 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 	})
 
 	return await redirectWithToast(`/contacts?page=${page}`, {
-		description: `Contact ${id ? 'updated' : 'created'}  successfully`,
+		description: `Contact ${id === '__new_contact__' ? 'created' : 'updated'}  successfully`,
 		status: 'success',
 	})
 })

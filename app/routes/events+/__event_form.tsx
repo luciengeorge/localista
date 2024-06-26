@@ -81,12 +81,6 @@ const AddressSchema = z.object({
 	longitude: z.number().optional(),
 })
 
-export const QuestionFieldsetSchema = z.object({
-	id: z.string().optional(),
-	question: z.string().optional(),
-	required: z.boolean().optional(),
-})
-
 export const EventFormSchema = z.object({
 	id: z.string().optional(),
 	title: z.string({message: 'Please enter a title'}),

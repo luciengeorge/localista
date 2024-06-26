@@ -66,7 +66,6 @@ export async function loader({request}: LoaderFunctionArgs) {
 	const searchQuery = searchParams.get('q')
 	const page = searchParams.get('page') || '1'
 	const pageNumber = parseInt(page, BASE)
-	const pageSize = PAGE_SIZE
 	const crmSession = await crmStorage.getSession(request.headers.get('cookie'))
 	const hiddenColumns = (
 		crmSession.get(crmCookieKey) ? JSON.parse(crmSession.get(crmCookieKey)) : []
@@ -127,10 +126,10 @@ export async function loader({request}: LoaderFunctionArgs) {
 			...filter,
 		},
 	})
-	const totalPages = Math.ceil(totalContactCount / pageSize)
+	const totalPages = Math.ceil(totalContactCount / PAGE_SIZE)
 	const contacts = await prisma.contact.findMany({
-		take: pageSize,
-		skip: (pageNumber - 1) * pageSize,
+		take: PAGE_SIZE,
+		skip: (pageNumber - 1) * PAGE_SIZE,
 		where: {clientId: client.id, ...filter},
 		omit: {createdAt: true, updatedAt: true, accountId: true, clientId: true},
 		include: {
@@ -206,7 +205,7 @@ export default function Contacts() {
 	const [selectedContacts, setSelectedContacts] = useState<
 		Array<EditableContact>
 	>([])
-	const [open, setOpen] = useState(true)
+	const [open, setOpen] = useState(false)
 	const fetcher = useFetcher<typeof action>()
 	const [searchParams] = useSearchParams()
 	const searchQuery = searchParams.get('q')

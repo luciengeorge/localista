@@ -1,15 +1,15 @@
 import {MinusIcon} from '@heroicons/react/24/outline'
 import {type CustomField as CustomFieldType} from '@prisma/client'
 import {type SerializeFrom} from '@remix-run/node'
-import {Link, useFetcher} from '@remix-run/react'
+import {Link} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import clsx from 'clsx'
-import {useEffect, useState} from 'react'
+import {useState} from 'react'
 import {parsePhoneNumber} from 'react-phone-number-input'
 import {match} from 'ts-pattern'
-import {type loader} from '~/routes/contacts+/$id.image'
 import {type EditableContact} from '~/routes/contacts+/__contact_form'
 import {ConfirmDeleteDialog} from './confirm_delete_dialog'
+import {ContactAvatar} from './contact_avatar'
 import {CustomField} from './custom_field'
 import {ArrowExpandIcon} from './icons/arrow_expand_icon'
 import {EditIcon} from './icons/edit_icon'
@@ -32,11 +32,11 @@ export function ContactRow({
 	customFields: Array<
 		Pick<CustomFieldType, 'id' | 'name' | 'label' | 'datatype'>
 	>
-	page: number
+	page?: number
 	setContactId: React.Dispatch<React.SetStateAction<string | null>>
 	visibleColumns: Array<string>
-	selectedContacts: EditableContact[]
-	setSelectedContacts: React.Dispatch<React.SetStateAction<EditableContact[]>>
+	selectedContacts?: EditableContact[]
+	setSelectedContacts?: React.Dispatch<React.SetStateAction<EditableContact[]>>
 }) {
 	const [open, setOpen] = useState(false)
 	const birthdate = contact.birthdate ? (
@@ -54,60 +54,41 @@ export function ContactRow({
 		<MinusIcon className="size-4 text-gray-500" />
 	)
 	const fullName = capitalCase(`${contact.firstName} ${contact.lastName}`)
-	const fetcher = useFetcher<typeof loader>()
-	const [imageUrl, setImageUrl] = useState<string | null | undefined>(undefined)
-
-	useEffect(() => {
-		if (fetcher.state === 'idle' && !fetcher.data) {
-			fetcher.load(`/contacts/${contact.id}/image`)
-		}
-
-		if (fetcher.data && imageUrl === undefined) {
-			setImageUrl(fetcher.data.url)
-		}
-
-		setImageUrl(fetcher.data?.url)
-	}, [contact.id, fetcher, imageUrl])
 
 	return (
 		<tr key={contact.id}>
-			<td className="relative px-7 sm:w-12 sm:px-6">
-				{selectedContacts.includes(contact) && (
-					<div className="absolute inset-y-0 left-0 w-0.5 bg-primary-600" />
-				)}
-				<label htmlFor="select" className="sr-only">
-					select {capitalCase(`${contact.firstName} ${contact.lastName}`)}
-				</label>
-				<input
-					id="select"
-					type="checkbox"
-					className="absolute left-4 top-1/2 -mt-2 h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-600"
-					value={contact.id}
-					checked={selectedContacts.includes(contact)}
-					onChange={e =>
-						setSelectedContacts(
-							e.target.checked
-								? [...selectedContacts, contact]
-								: selectedContacts.filter(p => p !== contact),
-						)
-					}
-				/>
-			</td>
+			{selectedContacts && setSelectedContacts ? (
+				<td className="relative px-7 sm:w-12 sm:px-6">
+					{selectedContacts.includes(contact) && (
+						<div className="absolute inset-y-0 left-0 w-0.5 bg-primary-600" />
+					)}
+					<label htmlFor="select" className="sr-only">
+						select {capitalCase(`${contact.firstName} ${contact.lastName}`)}
+					</label>
+					<input
+						id="select"
+						type="checkbox"
+						className="absolute left-4 top-1/2 -mt-2 h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-600"
+						value={contact.id}
+						checked={selectedContacts.includes(contact)}
+						onChange={e =>
+							setSelectedContacts(
+								e.target.checked
+									? [...selectedContacts, contact]
+									: selectedContacts.filter(p => p !== contact),
+							)
+						}
+					/>
+				</td>
+			) : null}
 			<td
 				className={clsx(
 					index !== total - 1 ? 'border-b border-gray-200' : '',
 					'py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6 lg:pl-8',
 				)}
-				data-label="Name"
+				data-label="Avatar"
 			>
-				{imageUrl ? (
-					<img src={imageUrl} alt={fullName} className="size-5 rounded-full" />
-				) : (
-					<div className="size-6 rounded-full bg-secondary-100 flex items-center justify-center text-xs">
-						{contact.firstName?.[0]?.toUpperCase()}
-						{contact.lastName?.[0]?.toUpperCase()}
-					</div>
-				)}
+				<ContactAvatar contact={contact} />
 			</td>
 			{visibleColumns.map(column => (
 				<td
@@ -159,7 +140,11 @@ export function ContactRow({
 						<ArrowExpandIcon className="size-5" />
 					</button>
 					<Link
-						to={`/contacts/${contact.id}/edit?page=${page}`}
+						to={
+							page
+								? `/contacts/${contact.id}/edit?page=${page}`
+								: `/contacts/${contact.id}/edit`
+						}
 						prefetch="intent"
 					>
 						<EditIcon className="size-5" />

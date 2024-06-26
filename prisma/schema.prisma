@@ -50,6 +50,7 @@ model User {
   sessions  Session[]
   client    Client    @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   clientId  String
+  groups    Group[]
 
   @@unique([clientId, email])
 }
@@ -189,6 +190,7 @@ model Contact {
   image                         ContactImage?
   guests                        Guest[]
   preferredCommunicationChannel Channel              @default(EMAIL)
+  members                       GroupMember[]
 
   @@unique([salesforceId])
   @@unique([clientId, email])
@@ -320,15 +322,30 @@ model ContactImageVariant {
 }
 
 model Group {
-  id          String  @id @default(cuid())
+  id          String        @id @default(cuid())
   name        String
   description String?
   clientId    String
-  client      Client  @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  client      Client        @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  userId      String
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  members     GroupMember[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([clientId])
 }
 
 model GroupMember {
-  id String @id @default(cuid())
+  id        String  @id @default(cuid())
+  groupId   String
+  group     Group   @relation(fields: [groupId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  contactId String
+  contact   Contact @relation(fields: [contactId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 enum CustomFieldType {
