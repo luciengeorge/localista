@@ -48,8 +48,8 @@ export default function Groups() {
 	const [open, setOpen] = useState(false)
 
 	return (
-		<div className="flex flex-col">
-			<div className="sm:flex sm:items-center justify-between my-2 gap-10">
+		<div className="flex flex-col h-full">
+			<div className="sm:flex sm:items-center sm:justify-between">
 				<h2 className="heading">Groups</h2>
 				<Button onClick={() => setOpen(true)}>New Group</Button>
 			</div>
