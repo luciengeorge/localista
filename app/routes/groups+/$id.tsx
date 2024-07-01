@@ -4,11 +4,13 @@ import {
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
 } from '@remix-run/node'
-import {Link, useLoaderData} from '@remix-run/react'
+import {useLoaderData} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {useState} from 'react'
+import {Button} from '~/components/button'
 import {ContactPanel} from '~/components/contact_panel'
 import {ContactRow} from '~/components/contact_row'
+import {GroupForm} from '~/components/group_form'
 import {ContactAddIcon} from '~/components/icons/contact_add_icon'
 import {requireUser} from '~/utils/auth.server'
 import {requireClient} from '~/utils/client.server'
@@ -28,6 +30,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const group = await prisma.group.findUnique({
 		where: {id, clientId: client.id},
 		select: {
+			id: true,
 			name: true,
 			_count: {
 				select: {members: true},
@@ -58,7 +61,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			},
 		},
 	})
-
 	invariantResponse(group, 'Not Found', {status: 404})
 
 	const visibleColumns = ['email', 'firstName', 'lastName']
@@ -93,22 +95,25 @@ export async function action({request, params}: ActionFunctionArgs) {
 export default function Group() {
 	const {group, visibleColumns} = useLoaderData<typeof loader>()
 	const [contactId, setContactId] = useState<string | null>(null)
+	const [open, setOpen] = useState(false)
 	const contacts = group.members.map(member => member.contact)
 
 	return (
 		<div className="flex flex-col h-[calc(100dvh-172px)]">
 			<h2 className="heading">{group.name}</h2>
 			{isEmpty(contacts) ? (
-				<div className="grow flex flex-col items-center justify-center gap-10">
-					<h3>There are no contacts in this group.</h3>
+				<div className="grow flex flex-col items-center justify-center gap2">
+					<h3>There are no contacts in this group yet.</h3>
 					<div>
-						<Link
-							to="./new"
-							className="group flex flex-col items-center justify-center gap-4"
+						<Button
+							onClick={() => setOpen(true)}
+							variant="link"
+							className="group flex flex-col items-center justify-center gap-4 h-auto"
 						>
 							<ContactAddIcon className="mx-auto w-24 h-24" />
-							<span className="text-center">Add a contact to this group</span>
-						</Link>
+							<span className="text-center">Add a contact now</span>
+						</Button>
+						<GroupForm open={open} setOpen={setOpen} group={group} />
 					</div>
 				</div>
 			) : (

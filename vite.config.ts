@@ -11,7 +11,7 @@ installGlobals()
 
 export default defineConfig({
 	server: {
-		port: 8080,
+		port: 3000,
 	},
 	clearScreen: false,
 	plugins: [
@@ -34,9 +34,7 @@ export default defineConfig({
 		dsv(),
 	],
 	build: {
-		cssMinify: process.env.NODE_ENV === 'production' ? 'lightningcss' : false,
-		minify: process.env.NODE_ENV === 'production' ? 'esbuild' : false,
-		sourcemap: process.env.NODE_ENV === 'production' ? false : 'inline',
+		cssMinify: process.env.NODE_ENV === 'production',
 	},
 })
 

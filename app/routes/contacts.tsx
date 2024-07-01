@@ -25,7 +25,7 @@ import {
 } from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import clsx from 'clsx'
-import {useCallback, useLayoutEffect, useRef, useState} from 'react'
+import {useCallback, useEffect, useRef, useState} from 'react'
 import {match} from 'ts-pattern'
 import {buttonVariants} from '~/components/button'
 import {ContactPanel} from '~/components/contact_panel'
@@ -230,7 +230,7 @@ export default function Contacts() {
 		},
 	] as Array<Action>
 
-	useLayoutEffect(() => {
+	useEffect(() => {
 		if (!checkbox.current) return
 
 		const isIndeterminate =

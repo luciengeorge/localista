@@ -2,6 +2,7 @@ import {
 	json,
 	type LinksFunction,
 	type LoaderFunctionArgs,
+	type MetaFunction,
 } from '@remix-run/node'
 import {
 	Links,
@@ -9,52 +10,121 @@ import {
 	Outlet,
 	Scripts,
 	ScrollRestoration,
-	isRouteErrorResponse,
 	useLoaderData,
-	useRouteError,
-	useRouteLoaderData,
 } from '@remix-run/react'
 import {AuthenticityTokenProvider} from 'remix-utils/csrf/react'
 import {HoneypotProvider} from 'remix-utils/honeypot/react'
 import {Toaster} from 'sonner'
-import faviconAssetUrl from '~/assets/images/favicon.png?url'
-import fontAssetUrl from './assets/stylesheets/font.css?url'
-import globalStylesheetUrl from './assets/stylesheets/global.css?url'
-import tailwindStylesheetUrl from './assets/stylesheets/tailwind.css?url'
-import {Error} from './components/error.tsx'
-import {GeneralErrorBoundary} from './components/general_error_boundary.tsx'
-import {GlobalLoading} from './components/global_loading.tsx'
-import {Navbar} from './components/navbar.tsx'
-import {ShowToast} from './components/show_toast.tsx'
-import {useNonce} from './providers/nonce_provider.ts'
-import {getUser} from './utils/auth.server.ts'
-import {requireClient} from './utils/client.server.ts'
-import {csrf} from './utils/csrf.server.ts'
-import {getEnv} from './utils/env.server.ts'
-import {honeypot} from './utils/honeypot.server.ts'
-import {cn, combineHeaders} from './utils/misc.ts'
-import {getToast} from './utils/toast.server.ts'
+import coverAssetUrl from '~/assets/images/cover.png?url'
+import fontAssetUrl from '~/assets/stylesheets/font.css?url'
+import globalStylesheetUrl from '~/assets/stylesheets/global.css?url'
+import tailwindStylesheetUrl from '~/assets/stylesheets/tailwind.css?url'
+import {Error} from '~/components/error.tsx'
+import {GeneralErrorBoundary} from '~/components/general_error_boundary.tsx'
+import {GlobalLoading} from '~/components/global_loading.tsx'
+import {Navbar} from '~/components/navbar.tsx'
+import {ShowToast} from '~/components/show_toast.tsx'
+import {useNonce} from '~/providers/nonce_provider.ts'
+import {getUser} from '~/utils/auth.server.ts'
+import {requireClient} from '~/utils/client.server.ts'
+import {csrf} from '~/utils/csrf.server.ts'
+import {getEnv} from '~/utils/env.server.ts'
+import {honeypot} from '~/utils/honeypot.server.ts'
+import {cn, combineHeaders} from '~/utils/misc.ts'
+import {getToast} from '~/utils/toast.server.ts'
 
 export const links: LinksFunction = () => {
 	return [
 		{
-			rel: 'stylesheet',
-			href: tailwindStylesheetUrl,
+			rel: 'alternate icon',
+			type: 'image/png',
+			href: '/favicons/favicon-32x32.png',
 		},
+		{rel: 'apple-touch-icon', href: '/favicons/apple-touch-icon.png'},
 		{
-			rel: 'stylesheet',
-			href: globalStylesheetUrl,
-		},
+			rel: 'manifest',
+			href: '/site.webmanifest',
+			crossOrigin: 'use-credentials',
+		} as const,
+		{rel: 'icon', type: 'image/svg+xml', href: '/favicons/favicon.svg'},
+		{rel: 'stylesheet', href: tailwindStylesheetUrl},
 		{
 			rel: 'stylesheet',
 			href: fontAssetUrl,
 		},
 		{
-			rel: 'icon',
-			type: 'image/png',
-			href: faviconAssetUrl,
+			rel: 'stylesheet',
+			href: globalStylesheetUrl,
 		},
 	].filter(Boolean)
+}
+
+export const meta: MetaFunction<typeof loader> = ({data}) => {
+	return [
+		{title: data ? 'Localista' : 'Error | Localista'},
+		{
+			name: 'description',
+			content:
+				'Localista is a CDP that combines AI, intelligent automation and proprietary access to data to generate immediate business value and significant ROI improvements for our customers.',
+		},
+		{
+			name: 'keywords',
+			property: 'keywords',
+			content:
+				'Localista, CDP, AI, intelligent automation, proprietary access, data, business value, ROI, customers, events, event marketing',
+		},
+		{
+			name: 'og:title',
+			property: 'og:title',
+			content: data ? 'Localista' : 'Error | Localista',
+		},
+		{
+			name: 'og:description',
+			property: 'og:description',
+			content:
+				'Localista is a CDP that combines AI, intelligent automation and proprietary access to data to generate immediate business value and significant ROI improvements for our customers.',
+		},
+		{
+			name: 'og:image',
+			property: 'og:image',
+			content: coverAssetUrl,
+		},
+		{
+			name: 'og:url',
+			property: 'og:url',
+			content: 'https://www.localista.club',
+		},
+		{
+			name: 'twitter:card',
+			property: 'twitter:card',
+			content: 'summary_large_image',
+		},
+		{
+			name: 'twitter:image:alt',
+			property: 'twitter:image:alt',
+			content: 'Localista',
+		},
+		{
+			name: 'og:site_name',
+			property: 'og:site_name',
+			content: 'Localista',
+		},
+		{
+			name: 'twitter:site',
+			property: 'twitter:site',
+			content: '@localista_club',
+		},
+		{
+			name: 'twitter:creator',
+			property: 'twitter:creator',
+			content: '@localista_club',
+		},
+		{
+			name: 'og:type',
+			property: 'og:type',
+			content: 'website',
+		},
+	]
 }
 
 export async function loader({request}: LoaderFunctionArgs) {
@@ -172,70 +242,48 @@ export default function AppWithProviders() {
 }
 
 export function ErrorBoundary() {
-	const error = useRouteError()
-	const data = useRouteLoaderData<typeof loader>('root')
-	const message404 =
-		isRouteErrorResponse(error) && error.data === 'client_not_found'
-			? "Sorry, it looks like this account doesn't exist."
-			: "Sorry, we couldn't find the page you're looking for."
-	const linkText404 =
-		isRouteErrorResponse(error) && error.data === 'client_not_found'
-			? 'Contact us'
-			: 'Go back home'
-	const linkPath404 =
-		isRouteErrorResponse(error) && error.data === 'client_not_found'
-			? 'mailto:hello@localista.club'
-			: '/'
 	return (
-		<HoneypotProvider {...data?.honeyProps}>
-			<AuthenticityTokenProvider token={data?.csrfToken || ''}>
-				<GeneralErrorBoundary
-					statusHandlers={{
-						403: () => (
-							<Document>
-								<Error statusCode={403}>
-									<Error.Title>Forbidden</Error.Title>
-									<Error.Message>
-										You don't have permission to access this page
-									</Error.Message>
-									<Error.CTA to="/">Go back home</Error.CTA>
-								</Error>
-							</Document>
-						),
-						404: () => (
-							<Document>
-								<Error statusCode={404}>
-									<Error.Title>Page not found</Error.Title>
-									<Error.Message>{message404}</Error.Message>
-									<Error.CTA to={linkPath404}>{linkText404}</Error.CTA>
-								</Error>
-							</Document>
-						),
-						429: () => (
-							<Document>
-								<Error statusCode={429}>
-									<Error.Title>Too many requests</Error.Title>
-									<Error.Message>
-										You've made too many requests, please try again later
-									</Error.Message>
-									<Error.CTA to="/">Go back home</Error.CTA>
-								</Error>
-							</Document>
-						),
-						500: () => (
-							<Document>
-								<Error statusCode={500}>
-									<Error.Title>Sorry, something went wrong</Error.Title>
-									<Error.Message>
-										We're working on getting this fixed as soon as we can
-									</Error.Message>
-									<Error.CTA to="/">Go back home</Error.CTA>
-								</Error>
-							</Document>
-						),
-					}}
-				/>
-			</AuthenticityTokenProvider>
-		</HoneypotProvider>
+		<Document>
+			<GeneralErrorBoundary
+				statusHandlers={{
+					403: () => (
+						<Error statusCode={403}>
+							<Error.Title>Forbidden</Error.Title>
+							<Error.Message>
+								You don't have permission to access this page
+							</Error.Message>
+							<Error.CTA to="/">Go back home</Error.CTA>
+						</Error>
+					),
+					404: () => (
+						<Error statusCode={404}>
+							<Error.Title>Page not found</Error.Title>
+							<Error.Message>
+								The page you're looking for doesn't exist
+							</Error.Message>
+							<Error.CTA to="/">Go back home</Error.CTA>
+						</Error>
+					),
+					429: () => (
+						<Error statusCode={429}>
+							<Error.Title>Too many requests</Error.Title>
+							<Error.Message>
+								You've made too many requests, please try again later
+							</Error.Message>
+							<Error.CTA to="/">Go back home</Error.CTA>
+						</Error>
+					),
+					500: () => (
+						<Error statusCode={500}>
+							<Error.Title>Sorry, something went wrong</Error.Title>
+							<Error.Message>
+								We're working on getting this fixed as soon as we can
+							</Error.Message>
+							<Error.CTA to="/">Go back home</Error.CTA>
+						</Error>
+					),
+				}}
+			/>
+		</Document>
 	)
 }

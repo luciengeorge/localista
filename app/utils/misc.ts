@@ -1,5 +1,6 @@
 import {useFormAction, useNavigation} from '@remix-run/react'
 import clsx, {type ClassValue} from 'clsx'
+import {parseAcceptLanguage} from 'intl-parse-accept-language'
 import {twMerge} from 'tailwind-merge'
 
 export function cn(...inputs: ClassValue[]) {
@@ -175,17 +176,10 @@ export function chunk<T>(arr: Array<T>, size: number = 50) {
 
 export function getLocaleFromRequest(req: Request) {
 	const acceptLanguage = req.headers.get('accept-language')
-	if (!acceptLanguage) {
-		return 'en' // Default locale if not specified
-	}
+	const locales = parseAcceptLanguage(acceptLanguage)
+	const locale = locales[0] || 'en-US'
 
-	// Extract the first language preference
-	const locales = acceptLanguage.split(',')
-	if (locales.length > 0) {
-		return locales[0].split(';')[0] // Get locale and remove quality value (q-factor)
-	}
-
-	return 'en' // Fallback to default locale
+	return locale
 }
 
 export function getEnumValues(enumObj: Object) {

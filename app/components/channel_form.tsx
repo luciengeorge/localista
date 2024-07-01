@@ -68,7 +68,6 @@ export function ChannelForm({
 				{...getInputProps(fields.preferredCommunicationChannel, {
 					type: 'hidden',
 				})}
-				value={preferredCommunicationChannelField.value}
 			/>
 			<Select
 				onValueChange={preferredCommunicationChannelField.change}

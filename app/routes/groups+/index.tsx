@@ -49,7 +49,7 @@ export default function Groups() {
 
 	return (
 		<div className="flex flex-col h-full">
-			<div className="sm:flex sm:items-center sm:justify-between">
+			<div className="sm:flex sm:items-center sm:justify-between mb-3">
 				<h2 className="heading">Groups</h2>
 				<Button onClick={() => setOpen(true)}>New Group</Button>
 			</div>

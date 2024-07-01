@@ -8,8 +8,14 @@ import {
 	TransitionChild,
 } from '@headlessui/react'
 import {CheckIcon} from '@heroicons/react/24/outline'
-import {type Contact} from '@prisma/client'
+import {
+	type Contact,
+	type ContactImage,
+	type ContactImageVariant,
+	type Group,
+} from '@prisma/client'
 import {CaretSortIcon} from '@radix-ui/react-icons'
+import {type SerializeFrom} from '@remix-run/node'
 import {Form, useActionData, useFetcher} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import clsx from 'clsx'
@@ -18,7 +24,8 @@ import {Fragment} from 'react/jsx-runtime'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {type loader} from '~/routes/api+/contacts+/index'
-import {NewGroupFormSchema, type action} from '~/routes/groups+/new'
+import {NewGroupFormSchema} from '~/routes/groups+/__group_form'
+import {type action} from '~/routes/groups+/new'
 import {Button} from './button'
 import {ContactFieldset} from './contact_fieldset'
 import {ErrorList, Field} from './forms'
@@ -37,9 +44,27 @@ import {Popover, PopoverContent, PopoverTrigger} from './ui/popover'
 export function GroupForm({
 	open,
 	setOpen,
+	group,
 }: {
 	open: boolean
 	setOpen: React.Dispatch<React.SetStateAction<boolean>>
+	group?: SerializeFrom<
+		Pick<Group, 'id' | 'name'> & {
+			_count: {members: number}
+			members: Array<{
+				contact: Omit<
+					Contact,
+					'createdAt' | 'updatedAt' | 'clientId' | 'accountId'
+				> & {
+					image:
+						| (Pick<ContactImage, 'id'> & {
+								variants: Array<Pick<ContactImageVariant, 'url'>>
+						  })
+						| null
+				}
+			}>
+		}
+	>
 }) {
 	const cancelButtonRef = useRef(null)
 	const fetcher = useFetcher<typeof loader>()
@@ -51,6 +76,15 @@ export function GroupForm({
 		lastResult: actionData?.status === 'error' ? actionData?.result : undefined,
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: NewGroupFormSchema})
+		},
+		defaultValue: {
+			name: group?.name ?? '',
+			members:
+				group?.members.map(member => ({
+					id: member.contact.id,
+					firstName: member.contact.firstName ?? '',
+					lastName: member.contact.lastName ?? '',
+				})) || [],
 		},
 	})
 	const contacts = useMemo(
@@ -117,11 +151,18 @@ export function GroupForm({
 											<Form
 												{...getFormProps(form)}
 												method="POST"
-												action="/groups/new"
+												action={
+													group ? `/groups/${group.id}/edit` : '/groups/new'
+												}
 												className="w-full"
 											>
 												<AuthenticityTokenInput />
 												<HoneypotInputs />
+												{group?.id ? (
+													<input
+														{...getInputProps(fields.id, {type: 'hidden'})}
+													/>
+												) : null}
 												<button type="submit" className="sr-only">
 													submit
 												</button>
@@ -142,11 +183,16 @@ export function GroupForm({
 													onOpenChange={setPopoverOpen}
 												>
 													<PopoverTrigger asChild>
-														<Button
-															variant="outline"
-															role="combobox"
+														<div
+															id={fields.members.id}
+															aria-expanded={popoverOpen}
+															role="button"
 															className={clsx(
-																'w-full justify-between items-center text-muted-foreground mt-2 !min-h-[42px] !h-auto border border-input focus-visible:border-input',
+																'w-full inline-flex justify-between items-center text-muted-foreground mt-2 !min-h-[42px] !h-auto border border-input focus-visible:border-input rounded-md px-4 py-2 cursor-pointer',
+																{
+																	'ring-2 ring-primary ring-offset-2':
+																		popoverOpen,
+																},
 															)}
 														>
 															<div className="flex gap-1 items-center flex-wrap">
@@ -167,12 +213,9 @@ export function GroupForm({
 																)}
 															</div>
 															<CaretSortIcon className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-														</Button>
+														</div>
 													</PopoverTrigger>
-													<PopoverContent
-														className="w-full bg-white"
-														align="start"
-													>
+													<PopoverContent className="bg-white" align="start">
 														<Command className="p-2 bg-white w-full">
 															<CommandInput
 																placeholder="Search contact..."

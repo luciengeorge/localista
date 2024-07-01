@@ -13,7 +13,8 @@
     "lint": "eslint --ignore-path .gitignore --cache --cache-location ./node_modules/.cache/eslint .",
     "setup": "prisma generate && prisma migrate dev -n 'Create User, Password and Verification tables' && prisma db seed",
     "start": "cross-env NODE_ENV=production node ./server.js",
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "postinstall": "prisma generate"
   },
   "eslintConfig": {
     "extends": [
@@ -56,9 +57,9 @@
     "@remix-run/react": "^2.10.0",
     "@tanstack/react-table": "^8.17.3",
     "@tanstack/react-virtual": "^3.5.0",
-    "@trigger.dev/react": "3.0.0-beta.42",
-    "@trigger.dev/remix": "3.0.0-beta.42",
-    "@trigger.dev/sdk": "3.0.0-beta.42",
+    "@trigger.dev/react": "3.0.0-beta.44",
+    "@trigger.dev/remix": "3.0.0-beta.44",
+    "@trigger.dev/sdk": "3.0.0-beta.44",
     "@types/jsforce": "^1.11.5",
     "autosize": "^6.0.1",
     "bcryptjs": "^2.4.3",
@@ -80,6 +81,7 @@
     "express": "^4.19.2",
     "express-rate-limit": "^7.2.0",
     "helmet": "^7.1.0",
+    "intl-parse-accept-language": "^1.0.0",
     "isbot": "^5.1.3",
     "jsforce": "^1.11.1",
     "moment-timezone": "^0.5.45",
