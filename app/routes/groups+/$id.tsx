@@ -1,5 +1,11 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {
+	type Contact,
+	type ContactImage,
+	type ContactImageVariant,
+	type GroupMember,
+} from '@prisma/client'
+import {
 	json,
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
@@ -9,9 +15,10 @@ import {capitalCase} from 'change-case'
 import {useState} from 'react'
 import {Button} from '~/components/button'
 import {ContactPanel} from '~/components/contact_panel'
-import {ContactRow} from '~/components/contact_row'
 import {GroupForm} from '~/components/group_form'
 import {ContactAddIcon} from '~/components/icons/contact_add_icon'
+import {EditIcon} from '~/components/icons/edit_icon'
+import {MemberRow} from '~/components/member_row'
 import {requireUser} from '~/utils/auth.server'
 import {requireClient} from '~/utils/client.server'
 import {validateCSRF} from '~/utils/csrf.server'
@@ -19,6 +26,16 @@ import {prisma} from '~/utils/db.server'
 import {checkHoneypot} from '~/utils/honeypot.server'
 import {isEmpty} from '~/utils/misc'
 import {redirectWithToast} from '~/utils/toast.server'
+
+export type Member = Pick<GroupMember, 'id'> & {
+	contact: Pick<Contact, 'id' | 'firstName' | 'lastName' | 'email'> & {
+		image:
+			| (Pick<ContactImage, 'id'> & {
+					variants: Array<Pick<ContactImageVariant, 'url'>>
+			  })
+			| null
+	}
+}
 
 export async function loader({request, params}: LoaderFunctionArgs) {
 	const client = await requireClient(request)
@@ -37,14 +54,13 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			},
 			members: {
 				select: {
+					id: true,
 					contact: {
-						omit: {
-							createdAt: true,
-							updatedAt: true,
-							clientId: true,
-							accountId: true,
-						},
-						include: {
+						select: {
+							id: true,
+							firstName: true,
+							lastName: true,
+							email: true,
 							image: {
 								select: {
 									id: true,
@@ -96,12 +112,22 @@ export default function Group() {
 	const {group, visibleColumns} = useLoaderData<typeof loader>()
 	const [contactId, setContactId] = useState<string | null>(null)
 	const [open, setOpen] = useState(false)
-	const contacts = group.members.map(member => member.contact)
+	const members = group.members
 
 	return (
 		<div className="flex flex-col h-[calc(100dvh-172px)]">
-			<h2 className="heading">{group.name}</h2>
-			{isEmpty(contacts) ? (
+			<GroupForm open={open} setOpen={setOpen} group={group} />
+			<div className="flex items-center justify-between mb-3">
+				<h2 className="heading">{group.name}</h2>
+				<Button
+					onClick={() => setOpen(true)}
+					variant="link"
+					className="group flex flex-col items-center justify-center gap-4 h-auto"
+				>
+					<EditIcon className="mx-auto size-6" />
+				</Button>
+			</div>
+			{isEmpty(members) ? (
 				<div className="grow flex flex-col items-center justify-center gap2">
 					<h3>There are no contacts in this group yet.</h3>
 					<div>
@@ -113,7 +139,6 @@ export default function Group() {
 							<ContactAddIcon className="mx-auto w-24 h-24" />
 							<span className="text-center">Add a contact now</span>
 						</Button>
-						<GroupForm open={open} setOpen={setOpen} group={group} />
 					</div>
 				</div>
 			) : (
@@ -147,15 +172,13 @@ export default function Group() {
 									</tr>
 								</thead>
 								<tbody>
-									{contacts.map((contact, index) => (
-										<ContactRow
-											key={contact.id}
-											contact={contact}
-											total={contacts.length}
+									{members.map((member, index) => (
+										<MemberRow
+											key={member.id}
+											member={member}
+											total={members.length}
 											index={index}
-											customFields={[]}
 											setContactId={setContactId}
-											visibleColumns={visibleColumns}
 										/>
 									))}
 								</tbody>

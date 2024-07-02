@@ -33,7 +33,22 @@ export async function loader({request}: LoaderFunctionArgs) {
 				select: {
 					id: true,
 					contact: {
-						select: {firstName: true, lastName: true},
+						select: {
+							id: true,
+							firstName: true,
+							lastName: true,
+							email: true,
+							image: {
+								select: {
+									id: true,
+									variants: {
+										select: {
+											url: true,
+										},
+									},
+								},
+							},
+						},
 					},
 				},
 			},

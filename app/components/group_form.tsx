@@ -52,10 +52,7 @@ export function GroupForm({
 		Pick<Group, 'id' | 'name'> & {
 			_count: {members: number}
 			members: Array<{
-				contact: Omit<
-					Contact,
-					'createdAt' | 'updatedAt' | 'clientId' | 'accountId'
-				> & {
+				contact: Pick<Contact, 'id' | 'firstName' | 'lastName' | 'email'> & {
 					image:
 						| (Pick<ContactImage, 'id'> & {
 								variants: Array<Pick<ContactImageVariant, 'url'>>

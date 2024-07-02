@@ -4,11 +4,12 @@ import {capitalCase} from 'change-case'
 import {useEffect, useState} from 'react'
 import {type loader} from '~/routes/contacts+/$id.image'
 import {type EditableContact} from '~/routes/contacts+/__contact_form'
+import {type Member} from '~/routes/groups+/$id'
 
 export function ContactAvatar({
 	contact,
 }: {
-	contact: SerializeFrom<EditableContact>
+	contact: SerializeFrom<EditableContact> | SerializeFrom<Member>['contact']
 }) {
 	const [imageUrl, setImageUrl] = useState<string | null | undefined>(undefined)
 	const fetcher = useFetcher<typeof loader>()
