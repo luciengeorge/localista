@@ -63,7 +63,7 @@ export type EditableContact = Omit<
 	'createdAt' | 'updatedAt' | 'clientId' | 'accountId'
 > & {
 	contactCustomFields?: Array<
-		Pick<ContactCustomField, 'id' | 'customFieldId' | 'value'>
+		Pick<ContactCustomField, 'id' | 'customFieldId' | 'data'>
 	>
 } & {
 	image:

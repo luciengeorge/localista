@@ -14,11 +14,11 @@
 		--muted: 210 40% 93%;
 		--muted-foreground: 215.4 16.3% 30%;
 
-		--popover: 33.1 100% 94.3%;
-		--popover-foreground: 23.1 100% 41.2%;
+		--popover: 0 0% 100%;
+		--popover-foreground: 18 13.9% 14.1%;
 
-		--card: 33.1 100% 94.3%;
-		--card-foreground: 23.1 100% 41.2%;
+		--card: 0 0% 100%;
+		--card-foreground: 18 13.9% 14.1%;
 
 		--border: 32 38.5% 84.7%;
 		--input: 30.2 97.2% 72.4%;

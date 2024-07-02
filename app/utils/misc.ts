@@ -156,7 +156,7 @@ export function castValue(value: string) {
 		return null
 	}
 
-	if (!isNaN(Number(value)) && value.trim() !== '') {
+	if (!isNaN(Number(value)) && value.trim() !== '' && !value.startsWith('+')) {
 		return Number(value)
 	}
 

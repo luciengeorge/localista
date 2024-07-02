@@ -29,10 +29,12 @@ const buttonVariants = cva(
 				xl: 'h-14 px-12 !text-xl',
 				pill: 'px-12 py-3 leading-3',
 				icon: 'h-10 w-10',
+				none: 'h-auto w-auto p-0',
 			},
 			shape: {
 				rounded: 'rounded-md',
 				pill: 'rounded-full',
+				sharp: 'rounded-none',
 			},
 		},
 		defaultVariants: {
@@ -50,11 +52,11 @@ export interface ButtonProps
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-	({className, variant, size, asChild = false, ...props}, ref) => {
+	({className, variant, size, shape, asChild = false, ...props}, ref) => {
 		const Comp = asChild ? Slot : 'button'
 		return (
 			<Comp
-				className={clsx(buttonVariants({variant, size, className}))}
+				className={clsx(buttonVariants({variant, size, shape, className}))}
 				ref={ref}
 				{...props}
 			/>

@@ -26,7 +26,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 				select: {
 					id: true,
 					customFieldId: true,
-					value: true,
+					data: true,
 				},
 			},
 			image: {

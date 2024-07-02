@@ -3,11 +3,11 @@ import {type CustomField as CustomFieldType} from '@prisma/client'
 import {type SerializeFrom} from '@remix-run/node'
 import {Link} from '@remix-run/react'
 import {capitalCase} from 'change-case'
-import clsx from 'clsx'
 import {useState} from 'react'
 import {parsePhoneNumber} from 'react-phone-number-input'
 import {match} from 'ts-pattern'
 import {type EditableContact} from '~/routes/contacts+/__contact_form'
+import {buttonVariants} from './button'
 import {ChannelForm} from './channel_form'
 import {ConfirmDeleteDialog} from './confirm_delete_dialog'
 import {ContactAvatar} from './contact_avatar'
@@ -59,7 +59,7 @@ export function ContactRow({
 	return (
 		<tr key={contact.id}>
 			{selectedContacts && setSelectedContacts ? (
-				<td className="relative px-7 sm:w-12 sm:px-6">
+				<td className="td relative px-7 sm:w-12 sm:px-6" scope="row">
 					{selectedContacts.includes(contact) && (
 						<div className="absolute inset-y-0 left-0 w-0.5 bg-primary-600" />
 					)}
@@ -82,29 +82,29 @@ export function ContactRow({
 					/>
 				</td>
 			) : null}
-			<td
-				className={clsx(
-					index !== total - 1 ? 'border-b border-gray-200' : '',
-					'py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6 lg:pl-8',
-				)}
-				data-label="Avatar"
-			>
+			<td className="td" data-label="Avatar" scope="row">
 				<ContactAvatar contact={contact} />
 			</td>
 			{visibleColumns.map(column => (
 				<td
 					key={column}
-					className={clsx(
-						index !== total - 1 ? 'border-b border-gray-200' : '',
-						'px-3 py-4 text-sm text-gray-500',
-						{'whitespace-nowrap': column !== 'description'},
-					)}
+					className="td"
+					scope="row"
 					data-label={capitalCase(column)}
 				>
 					{match(column)
 						.with('birthdate', () => birthdate)
 						.with('phone', () => phoneNumber)
 						.with('channel', () => <ChannelForm contact={contact} />)
+						.with('instagramHandle', () => (
+							<Link
+								to={`https://instagram.com/${contact.instagramHandle?.startsWith('@') ? contact.instagramHandle.substring(1) : contact.instagramHandle}`}
+								className={buttonVariants({variant: 'link', shape: 'sharp'})}
+								target="_blank"
+							>
+								{contact.instagramHandle}
+							</Link>
+						))
 						.otherwise(
 							() =>
 								// @ts-ignore
@@ -117,10 +117,8 @@ export function ContactRow({
 			{customFields.map(customField => (
 				<td
 					key={customField.id}
-					className={clsx(
-						index !== total - 1 ? 'border-b border-gray-200' : '',
-						'whitespace-nowrap px-3 py-4 text-sm text-gray-500',
-					)}
+					className="td"
+					scope="row"
 					data-label={customField.label}
 				>
 					<CustomField
@@ -129,13 +127,7 @@ export function ContactRow({
 					/>
 				</td>
 			))}
-			<td
-				className={clsx(
-					'py-4 px-3 text-right text-sm font-medium sm:pr-8 lg:pr-8',
-					index !== total - 1 ? 'border-b border-gray-200' : '',
-				)}
-				data-label="Actions"
-			>
+			<td className="td" scope="row" data-label="Actions">
 				<div className="flex items-center justify-end gap-3">
 					<button type="button" onClick={() => setContactId(contact.id)}>
 						<span className="sr-only">View</span>

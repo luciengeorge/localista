@@ -1,15 +1,9 @@
 import {
-	Menu,
-	MenuButton,
-	MenuItem,
-	MenuItems,
-	Transition,
-} from '@headlessui/react'
-import {
 	ArrowRightIcon,
 	CheckIcon,
 	ChevronDownIcon,
 } from '@heroicons/react/24/outline'
+import {CustomFieldDataType} from '@prisma/client'
 import {
 	flexRender,
 	getCoreRowModel,
@@ -40,6 +34,7 @@ import {
 import {Button} from './button'
 import {type MatchesControl} from './contact_import_form'
 import {MinusSignIcon} from './icons/minus_icon'
+import {Popover, PopoverContent, PopoverTrigger} from './ui/popover'
 
 function adjustTableHeight(
 	tableRef: RefObject<HTMLTableElement>,
@@ -70,7 +65,6 @@ export function ImportContactTable({
 	matches: MatchesControl
 	columns: string[]
 }) {
-	const fields = useMemo(() => Object.keys(ContactSchema.shape), [])
 	const tableColumns = useMemo<ColumnDef<z.infer<typeof RowSchema>>[]>(
 		() =>
 			columns.map(column => ({
@@ -169,10 +163,9 @@ export function ImportContactTable({
 					<thead>
 						{headerGroups.map(headerGroup => (
 							<tr key={headerGroup.id}>
-								{headerGroup.headers.map((header, index) => (
+								{headerGroup.headers.map(header => (
 									<Header
 										header={header}
-										fields={fields}
 										key={header.id}
 										matchesControl={matches}
 									/>
@@ -226,17 +219,18 @@ export function ImportContactTable({
 
 function Header({
 	header,
-	fields,
 	matchesControl,
 }: {
 	header: TanstaskHeader<z.infer<typeof RowSchema>, any>
-	fields: string[]
 	matchesControl: MatchesControl
 }) {
+	const fields = useMemo(() => Object.keys(ContactSchema.shape), [])
+	const customDataTypes = Object.keys(CustomFieldDataType)
 	const matches = matchesControl.value ? JSON.parse(matchesControl.value) : {}
 	const headerId = header.column.columnDef.id || undefined
-	const matched = headerId && matches[headerId]
-	const headerValue = matched ? matches[headerId] : 'Select Field'
+	const matched = headerId ? Boolean(matches[headerId]) : false
+	const headerValue = matched && headerId ? matches[headerId] : 'Select Field'
+	const [open, setOpen] = useState(false)
 
 	return (
 		<th
@@ -252,66 +246,79 @@ function Header({
 				<div className="flex items-center justify-center gap-3">
 					{flexRender(header.column.columnDef.header, header.getContext())}
 					<ArrowRightIcon className="size-3" />
-					<Menu as="div" className="relative inline-block text-left">
-						<div>
-							<MenuButton
-								className={clsx(
-									'inline-flex w-full justify-center items-center gap-3 rounded-md bg-secondary-50 px-3 py-2 text-sm font-semibold text-secondary-900 shadow-sm ring-1 ring-inset ring-secondary-400 hover:bg-secondary-100',
-									{
-										'!text-gray-400': !matched,
-									},
-								)}
-							>
-								{headerValue}
-								<ChevronDownIcon
-									className="-mr-1 size-3 text-secondary-400"
-									aria-hidden="true"
-								/>
-							</MenuButton>
-						</div>
-
-						<Transition
-							enter="transition ease-out duration-100"
-							enterFrom="transform opacity-0 scale-95"
-							enterTo="transform opacity-100 scale-100"
-							leave="transition ease-in duration-75"
-							leaveFrom="transform opacity-100 scale-100"
-							leaveTo="transform opacity-0 scale-95"
+					<Popover open={open}>
+						<PopoverTrigger
+							className={clsx(
+								'inline-flex w-full justify-between items-center gap-3 rounded-md bg-secondary-50 px-3 py-2 text-sm font-semibold text-secondary-900 shadow-sm ring-1 ring-inset ring-secondary-400 hover:bg-secondary-100',
+								{
+									'!text-gray-400': !matched,
+								},
+							)}
+							onClick={() => setOpen(prev => !prev)}
 						>
-							<MenuItems className="absolute right-0 z-10 mt-2 w-56 origin-top-right rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
-								<div className="py-1">
-									{fields.map(field => (
-										<MenuItem key={field}>
-											{({focus}) => (
-												<Button
-													variant="link"
-													onClick={() => {
-														matchesControl.change(
-															JSON.stringify({
-																...matches,
-																...(headerId ? {[headerId]: field} : {}),
-															}),
-														)
-													}}
-													className={clsx(
-														'w-full hover:no-underline text-left flex items-center justify-between gap-3',
-														focus
-															? 'bg-gray-100 text-gray-900'
-															: 'text-gray-700',
-													)}
-												>
-													{field}
-													{headerId && matches[headerId] === field ? (
-														<CheckIcon className="size-4" />
-													) : null}
-												</Button>
-											)}
-										</MenuItem>
-									))}
-								</div>
-							</MenuItems>
-						</Transition>
-					</Menu>
+							{headerValue}
+							<ChevronDownIcon
+								className="-mr-1 size-3 text-secondary-400"
+								aria-hidden="true"
+							/>
+						</PopoverTrigger>
+
+						<PopoverContent align="end">
+							{fields.map(field => (
+								<Button
+									key={field}
+									variant="link"
+									shape="sharp"
+									onClick={() => {
+										matchesControl.change(
+											JSON.stringify({
+												...matches,
+												...(headerId ? {[headerId]: field} : {}),
+											}),
+										)
+										setOpen(false)
+									}}
+									className={clsx(
+										'w-full hover:no-underline hover:bg-gray-100 hover:text-gray-900 text-gray-700 text-left flex items-center justify-between gap-3 focus:!ring-0 !px-4 !py-2',
+									)}
+								>
+									{field}
+									{headerId && matches[headerId] === field ? (
+										<CheckIcon className="size-4 text-primary" />
+									) : null}
+								</Button>
+							))}
+							<div className="px-4 py-3 bg-gray-100">
+								<p className="text-sm">
+									If this is a custom field, choose the approriate data type
+								</p>
+							</div>
+							{customDataTypes.map(customDataType => (
+								<Button
+									key={customDataType}
+									variant="link"
+									shape="sharp"
+									onClick={() => {
+										matchesControl.change(
+											JSON.stringify({
+												...matches,
+												...(headerId ? {[headerId]: customDataType} : {}),
+											}),
+										)
+										setOpen(false)
+									}}
+									className={clsx(
+										'w-full hover:no-underline text-left flex items-center justify-between gap-3 hover:bg-gray-100 hover:text-gray-900 text-gray-700',
+									)}
+								>
+									{capitalCase(customDataType)}
+									{headerId && matches[headerId] === customDataType ? (
+										<CheckIcon className="size-4 text-primary" />
+									) : null}
+								</Button>
+							))}
+						</PopoverContent>
+					</Popover>
 				</div>
 			)}
 		</th>

@@ -158,7 +158,7 @@ model AccountCustomField {
 
 model ContactCustomField {
   id            String      @id @default(cuid())
-  value         String?
+  data          Json?       @default("{}")
   customField   CustomField @relation(fields: [customFieldId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   customFieldId String
   contact       Contact     @relation(fields: [contactId], references: [id], onDelete: Cascade, onUpdate: Cascade)
@@ -201,9 +201,10 @@ model CustomField {
   id                  String               @id @default(cuid())
   name                String
   label               String
-  datatype            String
+  datatype            CustomFieldDataType
   type                CustomFieldType
   client              Client               @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  defaultValue        String?
   clientId            String
   accountCustomFields AccountCustomField[]
   contactCustomFields ContactCustomField[]
@@ -358,4 +359,15 @@ enum Channel {
   EMAIL
   SMS
   INSTAGRAM
+}
+
+enum CustomFieldDataType {
+  TEXT
+  NUMBER
+  BOOLEAN
+  DATETIME
+  URL
+  EMAIL
+  PHONE
+  MONEY
 }

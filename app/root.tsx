@@ -18,6 +18,7 @@ import {Toaster} from 'sonner'
 import coverAssetUrl from '~/assets/images/cover.png?url'
 import fontAssetUrl from '~/assets/stylesheets/font.css?url'
 import globalStylesheetUrl from '~/assets/stylesheets/global.css?url'
+import tableAssetUrl from '~/assets/stylesheets/table.css?url'
 import tailwindStylesheetUrl from '~/assets/stylesheets/tailwind.css?url'
 import {Error} from '~/components/error.tsx'
 import {GeneralErrorBoundary} from '~/components/general_error_boundary.tsx'
@@ -55,6 +56,10 @@ export const links: LinksFunction = () => {
 		{
 			rel: 'stylesheet',
 			href: globalStylesheetUrl,
+		},
+		{
+			rel: 'stylesheet',
+			href: tableAssetUrl,
 		},
 	].filter(Boolean)
 }

@@ -1,0 +1,80 @@
+.table-wrapper {
+	@apply rounded-xl;
+	container-type: inline-size;
+	container-name: table;
+	overflow-x: auto;
+
+	& th {
+		@apply bg-secondary-100;
+	}
+
+	& tr {
+		& td {
+			@apply border-b;
+		}
+
+		&:last-child {
+			& td {
+				@apply border-b-0;
+			}
+		}
+	}
+}
+
+@container table (min-width: 400px) {
+	.sticky-col {
+		position: sticky;
+		left: 0;
+	}
+
+	.sticky-col-right {
+		right: 0;
+	}
+}
+
+@container table (max-width: 400px) {
+	td::before {
+		content: attr(data-label);
+	}
+
+	td {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		border-bottom: none;
+	}
+
+	td:first-child {
+		background: #f9fafb;
+	}
+
+	th {
+		display: none;
+	}
+}
+
+.td {
+	&:first-child {
+		@apply whitespace-nowrap border-gray-200 py-4 pl-4 pr-3 text-sm font-medium text-secondary-950 sm:pl-6 lg:pl-8;
+	}
+	&:not(:first-child) {
+		@apply whitespace-nowrap border-gray-200 px-3 py-4 text-center text-sm text-secondary-700;
+	}
+
+	&:last-child {
+		@apply sticky-col sticky-col-right relative whitespace-nowrap border-gray-200 bg-background py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-8 lg:pr-8;
+	}
+}
+
+.th {
+	@apply sticky top-0 z-10 whitespace-nowrap border-b border-gray-300 bg-background bg-opacity-75 px-5 py-3.5 text-sm font-semibold text-secondary-950 backdrop-blur backdrop-filter sm:px-6 lg:px-8;
+	&:first-child {
+		@apply text-left;
+	}
+	&:not(:first-child) {
+		@apply text-center;
+	}
+	&:last-child {
+		@apply sticky-col sticky-col-right;
+	}
+}

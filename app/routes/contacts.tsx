@@ -1,11 +1,4 @@
 import {
-	Menu,
-	MenuButton,
-	MenuItem,
-	MenuItems,
-	Transition,
-} from '@headlessui/react'
-import {
 	ChevronDownIcon,
 	EllipsisVerticalIcon,
 } from '@heroicons/react/24/outline'
@@ -25,6 +18,7 @@ import {
 } from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import clsx from 'clsx'
+import {AnimatePresence, motion} from 'framer-motion'
 import {useCallback, useEffect, useRef, useState} from 'react'
 import {match} from 'ts-pattern'
 import {buttonVariants} from '~/components/button'
@@ -35,6 +29,14 @@ import {CancelIcon} from '~/components/icons/cancel_icon'
 import {ContactAddIcon} from '~/components/icons/contact_add_icon'
 import {Pagination} from '~/components/pagination'
 import {SearchForm} from '~/components/search_form'
+import {
+	NavigationMenu,
+	NavigationMenuItem,
+	NavigationMenuLink,
+	NavigationMenuList,
+	navigationMenuTriggerStyle,
+} from '~/components/ui/navigation-menu'
+import {Popover, PopoverContent, PopoverTrigger} from '~/components/ui/popover'
 import {requireUser} from '~/utils/auth.server.ts'
 import {requireClient} from '~/utils/client.server.ts'
 import {
@@ -109,13 +111,13 @@ export async function loader({request}: LoaderFunctionArgs) {
 					{lastName: {search: searchQuery}},
 					{email: {search: searchQuery}},
 					{instagramHandle: {search: searchQuery}},
-					{
-						contactCustomFields: {
-							some: {
-								value: {search: searchQuery},
-							},
-						},
-					},
+					// {
+					// 	contactCustomFields: {
+					// 		some: {
+					// 			value: {search: searchQuery},
+					// 		},
+					// 	},
+					// },
 				],
 			}
 		: {}
@@ -137,7 +139,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 				select: {
 					id: true,
 					customFieldId: true,
-					value: true,
+					data: true,
 				},
 			},
 			image: {
@@ -277,117 +279,76 @@ export default function Contacts() {
 				</div>
 				<div className="mt-4 sm:mt-0 flex gap-3 shrink-0 justify-end">
 					<GroupForm open={open} setOpen={setOpen} />
-					<Menu as="div">
-						<MenuButton
+					<Popover>
+						<PopoverTrigger
 							className={clsx(buttonVariants({variant: 'default'}), 'gap-3')}
 						>
 							<span>Actions</span> <ChevronDownIcon className="size-3" />
-						</MenuButton>
-						<Transition
-							enter="transition ease-out duration-100"
-							enterFrom="transform opacity-0 scale-95"
-							enterTo="transform opacity-100 scale-100"
-							leave="transition ease-in duration-75"
-							leaveFrom="transform opacity-100 scale-100"
-							leaveTo="transform opacity-0 scale-95"
+						</PopoverTrigger>
+						<PopoverContent>
+							{actions.map(action =>
+								match(action)
+									.with({type: 'link'}, ({to, text, id}) => (
+										<Link
+											to={to}
+											key={id}
+											className="block px-4 py-2 text-sm hover:bg-gray-100 hover:text-gray-900 text-gray-700"
+										>
+											{text}
+										</Link>
+									))
+									.with({type: 'button'}, ({text, onClick, id}) => (
+										<button
+											type="button"
+											onClick={onClick}
+											key={id}
+											className="block w-full px-4 py-2 text-sm text-left hover:bg-gray-100 hover:text-gray-900 text-gray-700"
+										>
+											{text}
+										</button>
+									))
+									.run(),
+							)}
+						</PopoverContent>
+					</Popover>
+					<Popover>
+						<PopoverTrigger
+							className={clsx(buttonVariants({variant: 'link'}), 'gap-3')}
 						>
-							<MenuItems className="absolute right-0 z-10 mt-2 w-56 origin-top-right divide-y divide-gray-100 rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
-								{actions.map(action => (
-									<MenuItem key={action.id}>
-										{({focus}) =>
-											match(action)
-												.with({type: 'link'}, ({to, text}) => (
-													<Link
-														to={to}
-														className={clsx(
-															focus
-																? 'bg-gray-100 !text-gray-900'
-																: 'text-gray-700',
-															'block px-4 py-2 text-sm',
-														)}
-													>
-														{text}
-													</Link>
-												))
-												.with({type: 'button'}, ({text, onClick}) => (
-													<button
-														type="button"
-														onClick={onClick}
-														className={clsx(
-															focus
-																? 'bg-gray-100 !text-gray-900'
-																: 'text-gray-700',
-															'block w-full px-4 py-2 text-sm text-left',
-														)}
-													>
-														{text}
-													</button>
-												))
-												.run()
-										}
-									</MenuItem>
-								))}
-							</MenuItems>
-						</Transition>
-					</Menu>
-					<Menu
-						as="div"
-						className="relative inline-block text-left shrink-0 h-full"
-					>
-						<div>
-							<MenuButton
-								className={clsx(buttonVariants({variant: 'link'}), 'gap-3')}
-							>
-								<span className="sr-only">hide columns</span>
-								<EllipsisVerticalIcon className="size-6" aria-hidden="true" />
-							</MenuButton>
-						</div>
+							<span className="sr-only">hide columns</span>
+							<EllipsisVerticalIcon className="size-6" aria-hidden="true" />
+						</PopoverTrigger>
 
-						<Transition
-							enter="transition ease-out duration-100"
-							enterFrom="transform opacity-0 scale-95"
-							enterTo="transform opacity-100 scale-100"
-							leave="transition ease-in duration-75"
-							leaveFrom="transform opacity-100 scale-100"
-							leaveTo="transform opacity-0 scale-95"
-						>
-							<MenuItems className="absolute right-0 z-10 mt-2 w-56 origin-top-right divide-y divide-gray-100 rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
-								<div className="px-4 py-3 bg-gray-100 rounded-t-lg">
-									<p className="text-sm">Hide columns</p>
-								</div>
-								<div className="py-1">
-									{columns.map(column => (
-										<MenuItem key={column}>
-											{({focus}) => (
-												<button
-													type="button"
-													onClick={handleOnClick}
-													data-value={column}
-													className={clsx(
-														focus
-															? 'bg-gray-100 !text-gray-900'
-															: 'text-gray-700',
-														'flex justify-between w-full px-4 py-2 text-sm text-left',
-														{
-															'!line-through !text-gray-500':
-																hiddenColumns.includes(column),
-														},
-													)}
-												>
-													{capitalCase(column)}
-													{hiddenColumns.includes(column) ? (
-														<CancelIcon className="size-4" />
-													) : (
-														<CheckIcon className="size-4 text-primary" />
-													)}
-												</button>
-											)}
-										</MenuItem>
-									))}
-								</div>
-							</MenuItems>
-						</Transition>
-					</Menu>
+						<PopoverContent align="end">
+							<div className="px-4 py-3 bg-gray-100 rounded-t-lg">
+								<p className="text-sm">Hide columns</p>
+							</div>
+							<div className="py-1">
+								{columns.map(column => (
+									<button
+										key={column}
+										type="button"
+										onClick={handleOnClick}
+										data-value={column}
+										className={clsx(
+											'flex justify-between w-full px-4 py-2 text-sm text-left hover:bg-gray-100 hover:text-gray-900 text-gray-700',
+											{
+												'!line-through !text-gray-500':
+													hiddenColumns.includes(column),
+											},
+										)}
+									>
+										{capitalCase(column)}
+										{hiddenColumns.includes(column) ? (
+											<CancelIcon className="size-4" />
+										) : (
+											<CheckIcon className="size-4 text-primary" />
+										)}
+									</button>
+								))}
+							</div>
+						</PopoverContent>
+					</Popover>
 				</div>
 			</div>
 			{isEmpty(contacts) ? (
@@ -421,15 +382,12 @@ export default function Contacts() {
 				</div>
 			) : (
 				<div className="mt-8 relative flex flex-col">
-					<div className="-mx-4 -my-2 sm:-mx-6 lg:-mx-8 overflow-y-scroll overflow-x-scroll">
-						<div className="inline-block w-full align-middle sm:px-6 lg:px-8 overflow-x-scroll">
-							<table className="divide-y divide-gray-300 w-full table-auto overflow-x-scroll">
+					<div className="flow-root">
+						<div className="inline-block min-w-full align-middle table-wrapper">
+							<table className="table-spacing w-full border-collapse">
 								<thead>
 									<tr>
-										<th
-											scope="col"
-											className="relative px-7 sm:w-12 sm:px-6 border-b border-secondary-100 bg-secondary-100 pl lg:pl-8 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950 sm:pl-0"
-										>
+										<th scope="col" className="th">
 											<label htmlFor="bulk-select" className="sr-only">
 												Select all
 											</label>
@@ -442,27 +400,16 @@ export default function Contacts() {
 												onChange={toggleAll}
 											/>
 										</th>
-										<th
-											scope="col"
-											className="border-b border-secondary-100 bg-secondary-100 pl lg:pl-8 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950 sm:pl-0"
-										>
+										<th scope="col" className="th">
 											<span className="sr-only">Photo</span>
 										</th>
 										{visibleColumns.map(column => (
-											<th
-												key={column}
-												scope="col"
-												className="border-b border-secondary-100 bg-secondary-100 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950 whitespace-nowrap"
-											>
+											<th key={column} scope="col" className="th">
 												{capitalCase(column)}
 											</th>
 										))}
 										{visibleCustomFields.map(customField => (
-											<th
-												key={customField.id}
-												scope="col"
-												className="border-b border-secondary-100 bg-secondary-100 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
-											>
+											<th key={customField.id} scope="col" className="th">
 												{customField.label}
 											</th>
 										))}
@@ -497,6 +444,53 @@ export default function Contacts() {
 				</div>
 			)}
 			<ContactPanel contactId={contactId} setContactId={setContactId} />
+			<AnimatePresence>
+				{selectedContacts.length > 0 ? (
+					<motion.div
+						key="nav-menu"
+						className="fixed left-1/2"
+						initial={{bottom: '-100%', opacity: 0}}
+						animate={{bottom: '2%', opacity: 1}}
+						exit={{bottom: '-100%', opacity: 0}}
+						layout
+					>
+						<NavigationMenu className="bg-white border rounded-full p-1">
+							<NavigationMenuList className="bg-white rounded-full">
+								<NavigationMenuItem className="bg-white rounded-l-full">
+									<NavigationMenuLink
+										className={clsx(
+											navigationMenuTriggerStyle(),
+											'bg-white !rounded-l-full cursor-pointer hover:!bg-accent hover:!text-accent-foreground',
+										)}
+									>
+										Delete
+									</NavigationMenuLink>
+								</NavigationMenuItem>
+								<NavigationMenuItem className="bg-white rounded-md">
+									<NavigationMenuLink
+										className={clsx(
+											navigationMenuTriggerStyle(),
+											'bg-white !rounded-md cursor-pointer hover:!bg-accent hover:!text-accent-foreground',
+										)}
+									>
+										Update
+									</NavigationMenuLink>
+								</NavigationMenuItem>
+								<NavigationMenuItem className="bg-white rounded-r-full">
+									<NavigationMenuLink
+										className={clsx(
+											navigationMenuTriggerStyle(),
+											'bg-white !rounded-r-full cursor-pointer hover:!bg-accent hover:!text-accent-foreground',
+										)}
+									>
+										Create
+									</NavigationMenuLink>
+								</NavigationMenuItem>
+							</NavigationMenuList>
+						</NavigationMenu>
+					</motion.div>
+				) : null}
+			</AnimatePresence>
 			<Outlet />
 		</div>
 	)

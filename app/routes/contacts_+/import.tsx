@@ -4,15 +4,16 @@ import {
 	useForm,
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {Channel, CustomFieldType} from '@prisma/client'
+import {Channel, CustomFieldDataType, CustomFieldType} from '@prisma/client'
 import {
 	json,
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
 } from '@remix-run/node'
 import {Link, useFetcher} from '@remix-run/react'
-import {camelCase, capitalCase} from 'change-case'
+import {capitalCase} from 'change-case'
 import clsx from 'clsx'
+import parsecurrency from 'parsecurrency'
 
 import {useCallback, useMemo, useRef, useState} from 'react'
 import {useDropzone} from 'react-dropzone-esm'
@@ -45,6 +46,7 @@ import {
 import {requireUser} from '~/utils/auth.server'
 import {requireClient} from '~/utils/client.server'
 import {validateCSRF} from '~/utils/csrf.server'
+import {getCode} from '~/utils/currencies'
 import {prisma} from '~/utils/db.server'
 import {checkHoneypot} from '~/utils/honeypot.server'
 import {isEmpty, isNotEmpty} from '~/utils/misc'
@@ -66,6 +68,10 @@ export const ContactSchema = z
 		description: z.string().optional().nullable(),
 	})
 	.passthrough()
+const CustomFieldSchema = z.record(
+	z.string(),
+	z.object({type: z.nativeEnum(CustomFieldDataType), value: z.string()}),
+)
 
 export const ContactsSchema = z.array(ContactSchema)
 const convertRowKeys = serverOnly$(
@@ -77,10 +83,10 @@ const convertRowKeys = serverOnly$(
 			const newRow: {[key: string]: any} = {}
 			for (const [header, value] of Object.entries(row)) {
 				const field = matches[header]
-				if (field) {
+				if (field && field in ContactSchema.shape) {
 					newRow[field] = value
 				} else {
-					newRow[camelCase(header)] = value
+					newRow[header] = {type: field, value}
 				}
 			}
 			return newRow
@@ -122,6 +128,7 @@ export async function action({request}: ActionFunctionArgs) {
 			const rows = JSON.parse(data.rows || '[]')
 			const parsedMatches = MatchesSchema.safeParse(matches)
 			const parsedRows = RowsSchema.safeParse(rows)
+			console.log({matches, parsedMatches})
 			if (!parsedMatches.success) {
 				ctx.addIssue({
 					code: z.ZodIssueCode.custom,
@@ -167,6 +174,7 @@ export async function action({request}: ActionFunctionArgs) {
 	}
 
 	const {contacts} = submission.value
+	console.log(contacts)
 
 	const imagesToUpload = new Array<z.infer<typeof ImageToUploadSchema>>()
 
@@ -175,11 +183,11 @@ export async function action({request}: ActionFunctionArgs) {
 			await Promise.all(
 				contacts.map(async contact => {
 					const {
+						channel,
 						firstName,
 						lastName,
 						email,
 						phone,
-						mobilePhone,
 						description,
 						instagramHandle,
 						birthdate,
@@ -187,16 +195,17 @@ export async function action({request}: ActionFunctionArgs) {
 						...customFields
 					} = contact
 					const data = {
+						preferredCommunicationChannel: channel,
 						firstName,
 						lastName,
 						email,
 						phone,
-						mobilePhone,
 						description,
 						instagramHandle,
 						birthdate,
 						clientId: client.id,
 					}
+					console.log('customFields', customFields)
 
 					const dbContact = await prisma.contact.upsert({
 						where: {
@@ -217,54 +226,76 @@ export async function action({request}: ActionFunctionArgs) {
 						})
 					}
 
+					const parsedCustomFields = CustomFieldSchema.parse(customFields)
+
 					await Promise.all(
-						Object.entries(customFields).map(async ([key, value]) => {
-							const customField = await prisma.customField.upsert({
-								where: {
-									clientId_type_name: {
-										clientId: client.id,
-										name: key,
-										type: CustomFieldType.CONTACT,
-									},
-								},
-								create: {
-									clientId: client.id,
-									name: key,
-									type: CustomFieldType.CONTACT,
-									datatype: typeof value,
-									label: capitalCase(key),
-								},
-								update: {
-									clientId: client.id,
-									name: key,
-									type: CustomFieldType.CONTACT,
-									datatype: typeof value,
-									label: capitalCase(key),
-								},
-								select: {id: true},
-							})
-							if (customField) {
-								await prisma.contactCustomField.upsert({
+						Object.entries(parsedCustomFields).map(
+							async ([customFieldName, properties]) => {
+								const customField = await prisma.customField.upsert({
 									where: {
-										customFieldId_contactId: {
-											contactId: dbContact.id,
-											customFieldId: customField.id,
+										clientId_type_name: {
+											clientId: client.id,
+											name: customFieldName,
+											type: CustomFieldType.CONTACT,
 										},
 									},
 									create: {
-										contactId: dbContact.id,
-										customFieldId: customField.id,
-										value: (value as any).toString(),
+										clientId: client.id,
+										name: customFieldName,
+										type: CustomFieldType.CONTACT,
+										datatype: properties.type,
+										label: capitalCase(customFieldName),
 									},
-									update: {value: (value as any).toString()},
+									update: {
+										clientId: client.id,
+										name: customFieldName,
+										type: CustomFieldType.CONTACT,
+										datatype: properties.type,
+										label: capitalCase(customFieldName),
+									},
+									select: {id: true, datatype: true},
 								})
-							}
-						}),
+								if (customField) {
+									const money =
+										customField.datatype === CustomFieldDataType.MONEY
+											? parsecurrency(properties.value)
+											: undefined
+
+									const currency =
+										money && Boolean(money.symbol)
+											? getCode(money.symbol)
+											: money && Boolean(money.currency)
+												? money.currency
+												: null
+									const data = money
+										? {
+												value: money.value,
+												currency: currency,
+											}
+										: {value: properties.value}
+									await prisma.contactCustomField.upsert({
+										where: {
+											customFieldId_contactId: {
+												contactId: dbContact.id,
+												customFieldId: customField.id,
+											},
+										},
+										create: {
+											contactId: dbContact.id,
+											customFieldId: customField.id,
+											data,
+										},
+										update: {data},
+									})
+								}
+							},
+						),
 					)
 				}),
 			)
 		})
-	} catch {
+	} catch (e) {
+		console.log(e)
 		throw await redirectWithToast('.', {
 			status: 'error',
 			title: 'Failed to import contacts',
