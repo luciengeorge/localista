@@ -452,7 +452,6 @@ export default function Contacts() {
 						initial={{bottom: '-100%', opacity: 0}}
 						animate={{bottom: '2%', opacity: 1}}
 						exit={{bottom: '-100%', opacity: 0}}
-						layout
 					>
 						<NavigationMenu className="bg-white border rounded-full p-1">
 							<NavigationMenuList className="bg-white rounded-full">
