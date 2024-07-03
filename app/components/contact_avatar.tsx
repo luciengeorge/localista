@@ -1,15 +1,16 @@
-import {type SerializeFrom} from '@remix-run/node'
+import {type Contact} from '@prisma/client'
 import {useFetcher} from '@remix-run/react'
 import {capitalCase} from 'change-case'
+import clsx from 'clsx'
 import {useEffect, useState} from 'react'
 import {type loader} from '~/routes/contacts+/$id.image'
-import {type EditableContact} from '~/routes/contacts+/__contact_form'
-import {type Member} from '~/routes/groups+/$id'
 
 export function ContactAvatar({
 	contact,
+	className,
 }: {
-	contact: SerializeFrom<EditableContact> | SerializeFrom<Member>['contact']
+	contact: Pick<Contact, 'id' | 'firstName' | 'lastName'>
+	className?: string
 }) {
 	const [imageUrl, setImageUrl] = useState<string | null | undefined>(undefined)
 	const fetcher = useFetcher<typeof loader>()
@@ -28,9 +29,18 @@ export function ContactAvatar({
 	}, [contact.id, fetcher, imageUrl])
 
 	return imageUrl ? (
-		<img src={imageUrl} alt={fullName} className="size-5 rounded-full" />
+		<img
+			src={imageUrl}
+			alt={fullName}
+			className={clsx('size-6 rounded-full', className)}
+		/>
 	) : (
-		<div className="size-6 rounded-full bg-secondary-100 flex items-center justify-center text-xs">
+		<div
+			className={clsx(
+				'size-6 rounded-full bg-secondary-100 flex items-center justify-center text-xs',
+				className,
+			)}
+		>
 			{contact.firstName?.[0]?.toUpperCase()}
 			{contact.lastName?.[0]?.toUpperCase()}
 		</div>

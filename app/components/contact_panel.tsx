@@ -17,6 +17,7 @@ import {Fragment, useEffect} from 'react'
 import {type loader} from '~/routes/contacts+/$id'
 import {formatDate} from '~/utils/misc'
 import {Button, buttonVariants} from './button'
+import {ContactAvatar} from './contact_avatar'
 import {MinusSignIcon} from './icons/minus_icon'
 
 export function ContactPanel({
@@ -93,15 +94,17 @@ export function ContactPanel({
 										</div>
 										<div className="divide-y divide-gray-200">
 											<div className="pb-6">
-												<div className="h-24 bg-primary-700 sm:h-20 lg:h-28" />
+												<div className="h-24 bg-background sm:h-20 lg:h-28" />
 												<div className="-mt-12 flow-root px-4 sm:-mt-8 sm:flex sm:items-end sm:px-6 lg:-mt-16">
 													<div>
 														<div className="-m-1 flex">
-															<div className="inline-flex overflow-hidden rounded-lg border-4 border-primary-700 h-24 w-24 flex-shrink-0 sm:h-40 sm:w-40 lg:h-48 lg:w-48 bg-white items-center justify-center">
-																<span className="font-bold text-[100px] text-primary-700">
-																	{contact?.firstName?.[0]?.toUpperCase()}
-																	{contact?.lastName[0].toUpperCase()}
-																</span>
+															<div className="inline-flex overflow-hidden rounded-lg border-4 border-background h-24 w-24 flex-shrink-0 sm:h-40 sm:w-40 lg:h-48 lg:w-48 bg-white items-center justify-center">
+																{loading ? null : (
+																	<ContactAvatar
+																		contact={contact}
+																		className="bg-transparent !size-auto h-full w-full !text-mega text-secondary"
+																	/>
+																)}
 															</div>
 														</div>
 													</div>
