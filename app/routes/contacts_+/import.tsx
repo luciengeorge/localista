@@ -174,8 +174,6 @@ export async function action({request}: ActionFunctionArgs) {
 	}
 
 	const {contacts} = submission.value
-	console.log(contacts)
-
 	const imagesToUpload = new Array<z.infer<typeof ImageToUploadSchema>>()
 
 	try {

@@ -1,6 +1,8 @@
+import {CustomFieldDataType} from '@prisma/client'
 import {useFormAction, useNavigation} from '@remix-run/react'
 import clsx, {type ClassValue} from 'clsx'
 import {parseAcceptLanguage} from 'intl-parse-accept-language'
+import {type FieldType} from 'jsforce'
 import {twMerge} from 'tailwind-merge'
 
 export function cn(...inputs: ClassValue[]) {
@@ -184,4 +186,33 @@ export function getLocaleFromRequest(req: Request) {
 
 export function getEnumValues(enumObj: Object) {
 	return Object.values(enumObj)
+}
+
+export function convertSalesforceFieldTypeToCustomFieldDataType(
+	type: FieldType,
+) {
+	switch (type) {
+		case 'string':
+			return CustomFieldDataType.TEXT
+		case 'boolean':
+			return CustomFieldDataType.BOOLEAN
+		case 'int':
+			return CustomFieldDataType.NUMBER
+		case 'double':
+			return CustomFieldDataType.NUMBER
+		case 'date':
+			return CustomFieldDataType.DATETIME
+		case 'time':
+			return CustomFieldDataType.DATETIME
+		case 'datetime':
+			return CustomFieldDataType.DATETIME
+		case 'phone':
+			return CustomFieldDataType.PHONE
+		case 'url':
+			return CustomFieldDataType.URL
+		case 'email':
+			return CustomFieldDataType.EMAIL
+		default:
+			return CustomFieldDataType.TEXT
+	}
 }

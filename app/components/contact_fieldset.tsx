@@ -10,7 +10,7 @@ import {type z} from 'zod'
 import {
 	type GroupMemberSchema,
 	type NewGroupFormSchema,
-} from '~/routes/groups+/new'
+} from '~/routes/groups+/__group_form'
 import {Badge} from './ui/badge'
 
 export function ContactFieldset({
