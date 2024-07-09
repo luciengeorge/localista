@@ -15,7 +15,7 @@ import {IntlProvider} from 'react-intl'
 import {createSitemapGenerator} from 'remix-sitemap'
 import {NonceProvider} from './providers/nonce_provider.ts'
 import {getEnv, init} from './utils/env.server.ts'
-import {getLocaleFromRequest} from './utils/misc.ts'
+import {getLocaleFromRequest} from './utils/misc'
 
 const ABORT_DELAY = 5_000
 

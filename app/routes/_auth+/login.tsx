@@ -22,7 +22,7 @@ import {LoginSchema} from '~/utils/auth_schemas.ts'
 import {requireClient} from '~/utils/client.server.ts'
 import {validateCSRF} from '~/utils/csrf.server.ts'
 import {checkHoneypot} from '~/utils/honeypot.server.ts'
-import {combineResponseInits, useIsPending} from '~/utils/misc.ts'
+import {combineResponseInits, useIsPending} from '~/utils/misc'
 import {sessionStorage} from '~/utils/session.server.ts'
 import {redirectWithToast} from '~/utils/toast.server.ts'
 

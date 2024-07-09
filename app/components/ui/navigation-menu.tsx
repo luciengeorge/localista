@@ -1,8 +1,8 @@
 import {ChevronDownIcon} from '@radix-ui/react-icons'
 import * as NavigationMenuPrimitive from '@radix-ui/react-navigation-menu'
 import {cva} from 'class-variance-authority'
-import clsx from 'clsx'
 import * as React from 'react'
+import {cn} from '~/utils/misc'
 
 const NavigationMenu = React.forwardRef<
 	React.ElementRef<typeof NavigationMenuPrimitive.Root>,
@@ -10,7 +10,7 @@ const NavigationMenu = React.forwardRef<
 >(({className, children, ...props}, ref) => (
 	<NavigationMenuPrimitive.Root
 		ref={ref}
-		className={clsx(
+		className={cn(
 			'relative z-10 flex max-w-max flex-1 items-center justify-center',
 			className,
 		)}
@@ -28,7 +28,7 @@ const NavigationMenuList = React.forwardRef<
 >(({className, ...props}, ref) => (
 	<NavigationMenuPrimitive.List
 		ref={ref}
-		className={clsx(
+		className={cn(
 			'group flex flex-1 list-none items-center justify-center space-x-1',
 			className,
 		)}
@@ -49,7 +49,7 @@ const NavigationMenuTrigger = React.forwardRef<
 >(({className, children, ...props}, ref) => (
 	<NavigationMenuPrimitive.Trigger
 		ref={ref}
-		className={clsx(navigationMenuTriggerStyle(), 'group', className)}
+		className={cn(navigationMenuTriggerStyle(), 'group', className)}
 		{...props}
 	>
 		{children}{' '}
@@ -67,7 +67,7 @@ const NavigationMenuContent = React.forwardRef<
 >(({className, ...props}, ref) => (
 	<NavigationMenuPrimitive.Content
 		ref={ref}
-		className={clsx(
+		className={cn(
 			'left-0 top-0 w-full data-[motion^=from-]:animate-in data-[motion^=to-]:animate-out data-[motion^=from-]:fade-in data-[motion^=to-]:fade-out data-[motion=from-end]:slide-in-from-right-52 data-[motion=from-start]:slide-in-from-left-52 data-[motion=to-end]:slide-out-to-right-52 data-[motion=to-start]:slide-out-to-left-52 md:absolute md:w-auto ',
 			className,
 		)}
@@ -82,9 +82,9 @@ const NavigationMenuViewport = React.forwardRef<
 	React.ElementRef<typeof NavigationMenuPrimitive.Viewport>,
 	React.ComponentPropsWithoutRef<typeof NavigationMenuPrimitive.Viewport>
 >(({className, ...props}, ref) => (
-	<div className={clsx('absolute left-0 top-full flex justify-center')}>
+	<div className={cn('absolute left-0 top-full flex justify-center')}>
 		<NavigationMenuPrimitive.Viewport
-			className={clsx(
+			className={cn(
 				'origin-top-center relative mt-1.5 h-[var(--radix-navigation-menu-viewport-height)] w-full overflow-hidden rounded-md border bg-popover text-popover-foreground shadow data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-90 md:w-[var(--radix-navigation-menu-viewport-width)]',
 				className,
 			)}
@@ -102,7 +102,7 @@ const NavigationMenuIndicator = React.forwardRef<
 >(({className, ...props}, ref) => (
 	<NavigationMenuPrimitive.Indicator
 		ref={ref}
-		className={clsx(
+		className={cn(
 			'top-full z-[1] flex h-1.5 items-end justify-center overflow-hidden data-[state=visible]:animate-in data-[state=hidden]:animate-out data-[state=hidden]:fade-out data-[state=visible]:fade-in',
 			className,
 		)}

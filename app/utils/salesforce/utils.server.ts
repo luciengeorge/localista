@@ -13,7 +13,7 @@ import {
 } from '~/tasks/batch_upload_cloudflare_images_task.ts'
 import {CLIENT_NOT_FOUND} from '../client.server.ts'
 import {prisma} from '../db.server.ts'
-import {convertSalesforceFieldTypeToCustomFieldDataType} from '../misc.ts'
+import {convertSalesforceFieldTypeToCustomFieldDataType} from '../misc'
 import {type ProviderUser} from '../providers/provider.ts'
 import {SalesforceApi} from './api.server.ts'
 

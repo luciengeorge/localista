@@ -31,7 +31,7 @@ import {requireClient} from '~/utils/client.server.ts'
 import {csrf} from '~/utils/csrf.server.ts'
 import {getEnv} from '~/utils/env.server.ts'
 import {honeypot} from '~/utils/honeypot.server.ts'
-import {cn, combineHeaders} from '~/utils/misc.ts'
+import {cn, combineHeaders} from '~/utils/misc'
 import {getToast} from '~/utils/toast.server.ts'
 
 export const links: LinksFunction = () => {

@@ -34,7 +34,7 @@ import {OnboardingFormSchema} from '~/utils/auth_schemas.ts'
 import {validateCSRF} from '~/utils/csrf.server.ts'
 import {prisma} from '~/utils/db.server.ts'
 import {checkHoneypot} from '~/utils/honeypot.server.ts'
-import {useIsPending} from '~/utils/misc.ts'
+import {useIsPending} from '~/utils/misc'
 import {sessionStorage} from '~/utils/session.server.ts'
 import {redirectWithToast} from '~/utils/toast.server.ts'
 import {

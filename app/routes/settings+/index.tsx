@@ -13,7 +13,7 @@ import {Spinner} from '~/components/spinner.tsx'
 import {requireUser} from '~/utils/auth.server.ts'
 import {requireClient} from '~/utils/client.server.ts'
 import {prisma} from '~/utils/db.server.ts'
-import {useIsPending} from '~/utils/misc.ts'
+import {useIsPending} from '~/utils/misc'
 
 export async function loader({request}: LoaderFunctionArgs) {
 	await requireUser(request)

@@ -3,7 +3,7 @@ import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
 import {Button} from '~/components/button.tsx'
 import {Spinner} from '~/components/spinner.tsx'
-import {useIsPending} from '../utils/misc.ts'
+import {useIsPending} from '../utils/misc'
 
 const SALESFORCE_PROVIDER_NAME = 'salesforce'
 // to add another provider, set their name here and add it to the providerNames below

@@ -32,7 +32,7 @@ export default {
 					destructive: 'hsl(var(--foreground-destructive))',
 				},
 				primary: {
-					DEFAULT: 'hsl(var(--primary-500))',
+					DEFAULT: 'hsl(var(--primary-600))',
 					foreground: 'hsl(var(--foreground))',
 					50: 'hsl(var(--primary-50))',
 					100: 'hsl(var(--primary-100))',
@@ -47,7 +47,7 @@ export default {
 					950: 'hsl(var(--primary-950))',
 				},
 				secondary: {
-					DEFAULT: 'hsl(var(--secondary-500))',
+					DEFAULT: 'hsl(var(--secondary-600))',
 					foreground: 'hsl(var(--foreground))',
 					50: 'hsl(var(--secondary-50))',
 					100: 'hsl(var(--secondary-100))',

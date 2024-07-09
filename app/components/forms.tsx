@@ -10,9 +10,9 @@ import {CheckIcon, ChevronUpDownIcon} from '@heroicons/react/24/outline'
 import clsx from 'clsx'
 import React, {useId, useMemo, useState} from 'react'
 import {Checkbox, type CheckboxProps} from './checkbox.tsx'
-import {Input} from './input.tsx'
 import {Label} from './label.tsx'
 import {Textarea} from './textarea.tsx'
+import {Input} from './ui/input.tsx'
 
 export type ListOfErrors = Array<string | null | undefined> | null | undefined
 
