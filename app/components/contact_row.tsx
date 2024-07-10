@@ -7,7 +7,6 @@ import {useState} from 'react'
 import {parsePhoneNumber} from 'react-phone-number-input'
 import {match} from 'ts-pattern'
 import {type EditableContact} from '~/routes/contacts+/__contact_form'
-import {buttonVariants} from './button'
 import {ChannelForm} from './channel_form'
 import {ConfirmDeleteDialog} from './confirm_delete_dialog'
 import {ContactAvatar} from './contact_avatar'
@@ -15,6 +14,7 @@ import {CustomField} from './custom_field'
 import {ArrowExpandIcon} from './icons/arrow_expand_icon'
 import {EditIcon} from './icons/edit_icon'
 import {TrashIcon} from './icons/trash_icon'
+import {buttonVariants} from './ui/button'
 
 export function ContactRow({
 	contact,
@@ -31,7 +31,7 @@ export function ContactRow({
 	index: number
 	total: number
 	customFields: Array<
-		Pick<CustomFieldType, 'id' | 'name' | 'label' | 'datatype'>
+		Pick<CustomFieldType, 'id' | 'name' | 'label' | 'datatype' | 'defaultValue'>
 	>
 	page?: number
 	setContactId: React.Dispatch<React.SetStateAction<string | null>>

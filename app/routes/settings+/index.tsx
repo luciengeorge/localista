@@ -4,12 +4,12 @@ import {Form, useLoaderData} from '@remix-run/react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
-import {Button} from '~/components/button.tsx'
 import {
 	ProviderConnectionForm,
 	providerNames,
 } from '~/components/provider_connection_form.tsx'
 import {Spinner} from '~/components/spinner.tsx'
+import {Button} from '~/components/ui/button.tsx'
 import {requireUser} from '~/utils/auth.server.ts'
 import {requireClient} from '~/utils/client.server.ts'
 import {prisma} from '~/utils/db.server.ts'

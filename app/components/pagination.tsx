@@ -1,6 +1,6 @@
 import {ChevronLeftIcon, ChevronRightIcon} from '@heroicons/react/24/solid'
 import {Form, useSearchParams} from '@remix-run/react'
-import {Button} from './button.tsx'
+import {Button} from './ui/button'
 
 interface PaginationProps {
 	pages: number

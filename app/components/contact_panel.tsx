@@ -16,9 +16,9 @@ import clsx from 'clsx'
 import {Fragment, useEffect} from 'react'
 import {type loader} from '~/routes/contacts+/$id'
 import {formatDate} from '~/utils/misc'
-import {Button, buttonVariants} from './button'
 import {ContactAvatar} from './contact_avatar'
 import {MinusSignIcon} from './icons/minus_icon'
+import {Button, buttonVariants} from './ui/button'
 
 export function ContactPanel({
 	contactId,

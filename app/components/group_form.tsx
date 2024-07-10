@@ -26,11 +26,11 @@ import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {type loader} from '~/routes/api+/contacts+/index'
 import {NewGroupFormSchema} from '~/routes/groups+/__group_form'
 import {type action} from '~/routes/groups+/new'
-import {Button} from './button'
 import {ContactFieldset} from './contact_fieldset'
 import {ErrorList, Field} from './forms'
 import {GroupIcon} from './icons/group_icon'
 import {Label} from './label'
+import {Button} from './ui/button'
 import {
 	Command,
 	CommandEmpty,

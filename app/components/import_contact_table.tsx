@@ -31,9 +31,9 @@ import {
 	type RowSchema,
 	type RowsSchema,
 } from '~/routes/contacts_+/import'
-import {Button} from './button'
 import {type MatchesControl} from './contact_import_form'
 import {MinusSignIcon} from './icons/minus_icon'
+import {Button} from './ui/button'
 import {Popover, PopoverContent, PopoverTrigger} from './ui/popover'
 
 function adjustTableHeight(

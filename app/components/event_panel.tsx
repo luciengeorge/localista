@@ -15,8 +15,8 @@ import {type loader} from '~/routes/events+/$id'
 import {formatAddress} from '~/utils/event_address'
 import {formatDateTime} from '~/utils/misc'
 import {Badge} from './badge'
-import {buttonVariants} from './button'
 import {LocalistaEnvelope} from './icons/localista_envelope'
+import {buttonVariants} from './ui/button'
 
 export function EventPanel({
 	eventId,

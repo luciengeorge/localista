@@ -2,7 +2,7 @@ import {
 	ChevronDownIcon,
 	EllipsisVerticalIcon,
 } from '@heroicons/react/24/outline'
-import {CheckIcon} from '@heroicons/react/24/solid'
+import {CheckIcon, PlusCircleIcon} from '@heroicons/react/24/solid'
 import {CustomFieldType} from '@prisma/client'
 import {
 	json,
@@ -21,14 +21,15 @@ import clsx from 'clsx'
 import {AnimatePresence, motion} from 'framer-motion'
 import {useCallback, useEffect, useRef, useState} from 'react'
 import {match} from 'ts-pattern'
-import {buttonVariants} from '~/components/button'
 import {ContactPanel} from '~/components/contact_panel'
 import {ContactRow} from '~/components/contact_row'
+import {CustomFieldFormDialog} from '~/components/custom_field_form_dialog'
 import {GroupForm} from '~/components/group_form'
 import {CancelIcon} from '~/components/icons/cancel_icon'
 import {ContactAddIcon} from '~/components/icons/contact_add_icon'
 import {Pagination} from '~/components/pagination'
 import {SearchForm} from '~/components/search_form'
+import {Button, buttonVariants} from '~/components/ui/button'
 import {
 	NavigationMenu,
 	NavigationMenuItem,
@@ -90,7 +91,13 @@ export async function loader({request}: LoaderFunctionArgs) {
 
 	const customFields = await prisma.customField.findMany({
 		where: {clientId: client.id, type: CustomFieldType.CONTACT},
-		select: {id: true, name: true, label: true, datatype: true},
+		select: {
+			id: true,
+			name: true,
+			label: true,
+			datatype: true,
+			defaultValue: true,
+		},
 	})
 	const columns = [
 		...Object.keys(ContactSchema.shape),
@@ -208,6 +215,7 @@ export default function Contacts() {
 		Array<EditableContact>
 	>([])
 	const [open, setOpen] = useState(false)
+	const [customFieldDialogOpen, setCustomFieldDialogOpen] = useState(false)
 	const fetcher = useFetcher<typeof action>()
 	const [searchParams] = useSearchParams()
 	const searchQuery = searchParams.get('q')
@@ -302,7 +310,7 @@ export default function Contacts() {
 											type="button"
 											onClick={onClick}
 											key={id}
-											className="block w-full px-4 py-2 text-sm text-left hover:bg-gray-100 hover:text-gray-900 text-gray-700"
+											className="block w-full px-4 py-2 text-sm text-left hover:bg-gray-100 hover:text-gray-900 text-gray-700 ring-0 outline-0"
 										>
 											{text}
 										</button>
@@ -417,7 +425,14 @@ export default function Contacts() {
 											scope="col"
 											className="border-b border-secondary-100 bg-secondary-100 px-3 py-3 text-xs"
 										>
-											<span className="sr-only">actions</span>
+											<Button
+												variant="link"
+												className="gap-2"
+												onClick={() => setCustomFieldDialogOpen(true)}
+											>
+												<span className="">Add column</span>{' '}
+												<PlusCircleIcon className="size-5" />
+											</Button>
 										</th>
 									</tr>
 								</thead>
@@ -443,6 +458,10 @@ export default function Contacts() {
 					<Pagination pages={pagination?.totalPages || 0} />
 				</div>
 			)}
+			<CustomFieldFormDialog
+				open={customFieldDialogOpen}
+				setOpen={setCustomFieldDialogOpen}
+			/>
 			<ContactPanel contactId={contactId} setContactId={setContactId} />
 			<AnimatePresence>
 				{selectedContacts.length > 0 ? (

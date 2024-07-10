@@ -11,12 +11,12 @@ import {match} from 'ts-pattern'
 import {z} from 'zod'
 import {getSymbol} from '~/utils/currencies'
 import {formatDateTime} from '~/utils/misc'
-import {buttonVariants} from './button'
 import {MinusSignIcon} from './icons/minus_icon'
+import {buttonVariants} from './ui/button'
 
 const CustomFieldSchema = z
 	.object({
-		value: z.any(),
+		value: z.any().optional(),
 	})
 	.passthrough()
 
@@ -24,7 +24,10 @@ export function CustomField({
 	customField,
 	contactCustomFields,
 }: {
-	customField: Pick<CustomFieldType, 'id' | 'name' | 'label' | 'datatype'>
+	customField: Pick<
+		CustomFieldType,
+		'id' | 'name' | 'label' | 'datatype' | 'defaultValue'
+	>
 	contactCustomFields?: Array<
 		Pick<ContactCustomField, 'id' | 'data' | 'customFieldId'>
 	>
@@ -32,44 +35,48 @@ export function CustomField({
 	const contactCustomFieldData = contactCustomFields?.find(
 		field => field.customFieldId === customField.id,
 	)?.data
-	const parsedData = CustomFieldSchema.parse(contactCustomFieldData)
 
-	if (!contactCustomFieldData) {
+	if (!contactCustomFieldData && !customField.defaultValue) {
 		return <MinusSignIcon className="text-gray-400" />
 	}
 
+	const parsedData = contactCustomFieldData
+		? CustomFieldSchema.parse(contactCustomFieldData)
+		: {value: undefined}
+	const value = parsedData.value || customField.defaultValue
+
 	return match(customField.datatype)
 		.with(CustomFieldDataType.NUMBER, () => {
-			return <FormattedNumber value={parseInt(parsedData.value, 10)} />
+			return <FormattedNumber value={parseInt(value, 10)} />
 		})
 		.with(CustomFieldDataType.TEXT, () => {
-			return parsedData.value
+			return value
 		})
 		.with(CustomFieldDataType.DATETIME, () => {
-			return formatDateTime(parsedData.value)
+			return formatDateTime(value)
 		})
 		.with(CustomFieldDataType.MONEY, () => {
-			return currency(parsedData.value, {
+			return currency(value, {
 				symbol: getSymbol(parsedData.currency as string),
 			})?.format()
 		})
 		.with(CustomFieldDataType.URL, () => {
 			return (
 				<Link
-					to={parsedData.value}
+					to={value}
 					target="_blank"
 					className={buttonVariants({variant: 'link', shape: 'sharp'})}
 				>
-					{parsedData.value}
+					{value}
 				</Link>
 			)
 		})
 		.with(CustomFieldDataType.PHONE, () => {
-			return typeof parsedData.value === 'string'
-				? parsePhoneNumber(parsedData.value)?.formatInternational()
-				: parsedData.value
+			return typeof value === 'string'
+				? parsePhoneNumber(value)?.formatInternational()
+				: value
 		})
 		.otherwise(() => {
-			return parsedData.value
+			return value
 		})
 }

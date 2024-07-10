@@ -5,9 +5,9 @@ import {Form, useSearchParams} from '@remix-run/react'
 import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
 import {useIsPending} from '~/utils/misc'
-import {Button} from './button.tsx'
-import {Field} from './forms.tsx'
-import {Spinner} from './spinner.tsx'
+import {Field} from './forms'
+import {Spinner} from './spinner'
+import {Button} from './ui/button'
 
 const SearchFormSchema = z.object({
 	q: z.string().optional(),

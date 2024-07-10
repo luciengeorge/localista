@@ -89,7 +89,11 @@ export function ChannelForm({
 				</SelectTrigger>
 				<SelectContent>
 					{channelValues.map(channel => (
-						<SelectItem className="text-black" value={channel} key={channel}>
+						<SelectItem
+							className="text-secondary-950 hover:!text-white group"
+							value={channel}
+							key={channel}
+						>
 							<div className="flex items-center gap-4">
 								<div
 									className={clsx('size-4 rounded-full', {
@@ -99,7 +103,9 @@ export function ChannelForm({
 										'bg-[#9792c2]': channel === Channel.SMS,
 									})}
 								/>{' '}
-								<span className="text-black">{channel}</span>
+								<span className="text-secondary-950 group-hover:!text-white">
+									{channel}
+								</span>
 							</div>
 						</SelectItem>
 					))}

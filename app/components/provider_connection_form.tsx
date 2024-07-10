@@ -1,8 +1,8 @@
 import {Form} from '@remix-run/react'
 import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
-import {Button} from '~/components/button.tsx'
 import {Spinner} from '~/components/spinner.tsx'
+import {Button} from '~/components/ui/button.tsx'
 import {useIsPending} from '../utils/misc'
 
 const SALESFORCE_PROVIDER_NAME = 'salesforce'

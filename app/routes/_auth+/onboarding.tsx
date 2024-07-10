@@ -21,9 +21,9 @@ import {safeRedirect} from 'remix-utils/safe-redirect'
 import {useSpinDelay} from 'spin-delay'
 import {serverOnly$} from 'vite-env-only'
 import {z} from 'zod'
-import {Button} from '~/components/button.tsx'
 import {CheckboxField, ErrorList, Field} from '~/components/forms.tsx'
 import {Spinner} from '~/components/spinner.tsx'
+import {Button} from '~/components/ui/button.tsx'
 import {
 	getSessionExpirationDate,
 	requireAnonymous,

@@ -17,10 +17,10 @@ import {
 } from '~/routes/contacts_+/import'
 import {type CsvParserResult} from '~/routes/contacts_+/parse'
 import {useIsPending} from '~/utils/misc'
-import {Button} from './button'
 import {Field} from './forms'
 import {ImportContactTable} from './import_contact_table'
 import {Spinner} from './spinner'
+import {Button} from './ui/button'
 
 export const ImportContactSchema = z.object({
 	rows: z.string().refine(value => {

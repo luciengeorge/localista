@@ -22,7 +22,6 @@ import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import stringSimilarity from 'string-similarity'
 import {serverOnly$} from 'vite-env-only'
 import {z} from 'zod'
-import {Button, buttonVariants} from '~/components/button'
 import {
 	ContactImportForm,
 	ImportContactSchema,
@@ -34,6 +33,7 @@ import {CloudUploadIcon} from '~/components/icons/cloud_upload_icon'
 import {ContactAddIcon} from '~/components/icons/contact_add_icon'
 import {FileIcon} from '~/components/icons/file_icon'
 import {Spinner} from '~/components/spinner'
+import {Button, buttonVariants} from '~/components/ui/button'
 import {
 	UPLOAD_FILE_INTENT,
 	UploadFileSchema,

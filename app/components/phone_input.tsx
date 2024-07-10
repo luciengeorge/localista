@@ -24,7 +24,7 @@ import {Popover, PopoverContent, PopoverTrigger} from '~/components/ui/popover'
 
 import clsx from 'clsx'
 import {ScrollArea} from '~/components/ui/scroll-area'
-import {Button} from './button'
+import {Button} from './ui/button'
 import {Input, type InputProps} from './ui/input'
 
 type PhoneInputProps = Omit<
