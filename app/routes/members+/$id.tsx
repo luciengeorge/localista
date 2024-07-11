@@ -2,17 +2,13 @@ import {invariantResponse} from '@epic-web/invariant'
 import {type ActionFunctionArgs} from '@remix-run/node'
 import {capitalCase} from 'change-case'
 import {requireUser} from '~/utils/auth.server'
-import {validateCSRF} from '~/utils/csrf.server'
 import {prisma} from '~/utils/db.server'
-import {checkHoneypot} from '~/utils/honeypot.server'
+import {validatePostRequest} from '~/utils/forms.server'
 import {redirectWithToast} from '~/utils/toast.server'
 
 export async function action({request, params}: ActionFunctionArgs) {
 	await requireUser(request)
-
-	const formData = await request.formData()
-	await validateCSRF(formData, request.headers)
-	checkHoneypot(formData)
+	await validatePostRequest(request)
 
 	const id = params.id
 	invariantResponse(id, 'ID is required', {status: 400})

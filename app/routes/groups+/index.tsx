@@ -5,12 +5,10 @@ import {GroupForm} from '~/components/group_form'
 import {GroupRow} from '~/components/group_row'
 import {Button} from '~/components/ui/button'
 import {requireUser} from '~/utils/auth.server'
-import {requireClient} from '~/utils/client.server'
 import {prisma} from '~/utils/db.server'
 
 export async function loader({request}: LoaderFunctionArgs) {
-	const client = await requireClient(request)
-	await requireUser(request)
+	const {client} = await requireUser(request)
 
 	const groups = await prisma.group.findMany({
 		where: {

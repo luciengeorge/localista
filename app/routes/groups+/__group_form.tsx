@@ -3,10 +3,8 @@ import {json, type ActionFunctionArgs} from '@remix-run/node'
 import {serverOnly$} from 'vite-env-only'
 import {z} from 'zod'
 import {requireUser} from '~/utils/auth.server'
-import {requireClient} from '~/utils/client.server'
-import {validateCSRF} from '~/utils/csrf.server'
 import {prisma} from '~/utils/db.server'
-import {checkHoneypot} from '~/utils/honeypot.server'
+import {validatePostRequest} from '~/utils/forms.server'
 import {redirectWithToast} from '~/utils/toast.server'
 
 export const GroupMemberSchema = z.object({
@@ -22,11 +20,8 @@ export const NewGroupFormSchema = z.object({
 })
 
 export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
-	const client = await requireClient(request)
-	const user = await requireUser(request)
-	const formData = await request.formData()
-	await validateCSRF(formData, request.headers)
-	checkHoneypot(formData)
+	const {user, client} = await requireUser(request)
+	const formData = await validatePostRequest(request)
 
 	const submission = parseWithZod(formData, {
 		schema: NewGroupFormSchema.transform((data, _ctx) => {

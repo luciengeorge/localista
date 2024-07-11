@@ -10,7 +10,6 @@ import {
 import {CsvError, parse, type Info, type Options} from 'csv-parse'
 import {z} from 'zod'
 import {requireUser} from '~/utils/auth.server'
-import {requireClient} from '~/utils/client.server'
 import {validateCSRF} from '~/utils/csrf.server'
 import {checkHoneypot} from '~/utils/honeypot.server'
 import {castValue} from '~/utils/misc'
@@ -74,7 +73,6 @@ export async function loader({request}: LoaderFunctionArgs) {
 }
 
 export async function action({request}: ActionFunctionArgs) {
-	await requireClient(request)
 	await requireUser(request)
 	const uploadHandler = createMemoryUploadHandler({
 		maxPartSize: MAX_FILE_SIZE,

@@ -11,13 +11,11 @@ import {
 import {Spinner} from '~/components/spinner.tsx'
 import {Button} from '~/components/ui/button.tsx'
 import {requireUser} from '~/utils/auth.server.ts'
-import {requireClient} from '~/utils/client.server.ts'
 import {prisma} from '~/utils/db.server.ts'
 import {useIsPending} from '~/utils/misc'
 
 export async function loader({request}: LoaderFunctionArgs) {
-	await requireUser(request)
-	const client = await requireClient(request)
+	const {client} = await requireUser(request)
 	invariantResponse(client, 'Client not found', {status: 404})
 
 	const connections = await prisma.connection.findMany({

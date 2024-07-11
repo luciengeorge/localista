@@ -204,7 +204,7 @@ model CustomField {
   datatype            CustomFieldDataType
   type                CustomFieldType
   client              Client               @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  defaultValue        String?
+  defaultData         Json?                @default("{}")
   clientId            String
   accountCustomFields AccountCustomField[]
   contactCustomFields ContactCustomField[]

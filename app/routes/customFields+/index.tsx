@@ -9,15 +9,15 @@ import {
 import {camelCase, capitalCase} from 'change-case'
 import {z} from 'zod'
 import {requireUser} from '~/utils/auth.server'
-import {requireClient} from '~/utils/client.server'
-import {validateCSRF} from '~/utils/csrf.server'
 import {prisma} from '~/utils/db.server'
-import {checkHoneypot} from '~/utils/honeypot.server'
+import {validatePostRequest} from '~/utils/forms.server'
+import {createToastHeaders} from '~/utils/toast.server'
 
 export const CustomFieldFormSchema = z.object({
 	label: z.string(),
-	defaultValue: z.string().optional(),
+	defaultData: z.string().or(z.number()).optional(),
 	datatype: z.nativeEnum(CustomFieldDataType),
+	currency: z.string().optional(),
 })
 
 export async function loader({request}: LoaderFunctionArgs) {
@@ -26,12 +26,8 @@ export async function loader({request}: LoaderFunctionArgs) {
 }
 
 export async function action({request}: ActionFunctionArgs) {
-	const client = await requireClient(request)
-	await requireUser(request)
-
-	const formData = await request.formData()
-	await validateCSRF(formData, request.headers)
-	checkHoneypot(formData)
+	const {client} = await requireUser(request)
+	const formData = await validatePostRequest(request)
 
 	const submission = await parseWithZod(formData, {
 		schema: CustomFieldFormSchema.transform(async (data, ctx) => {
@@ -45,7 +41,7 @@ export async function action({request}: ActionFunctionArgs) {
 
 			if (existingCustomField) {
 				ctx.addIssue({
-					path: ['name'],
+					path: ['label'],
 					message: 'A column with this name already exists.',
 					code: z.ZodIssueCode.custom,
 				})
@@ -53,7 +49,11 @@ export async function action({request}: ActionFunctionArgs) {
 			}
 
 			return {
-				...data,
+				datatype: data.datatype,
+				defaultData: {
+					value: data.defaultData,
+					...(data.currency ? {currency: data.currency} : {}),
+				},
 				label: capitalCase(data.label),
 				name: camelCase(data.label),
 				type: CustomFieldType.CONTACT,
@@ -62,6 +62,8 @@ export async function action({request}: ActionFunctionArgs) {
 		}),
 		async: true,
 	})
+
+	console.log(submission)
 
 	if (submission.status !== 'success') {
 		return json(
@@ -77,7 +79,20 @@ export async function action({request}: ActionFunctionArgs) {
 		data: submission.value,
 	})
 
-	return json({status: 'success', result: submission.value} as const, {
-		status: 201,
-	})
+	return json(
+		{
+			status: 'success',
+			result: submission.reply({
+				resetForm: true,
+			}),
+		} as const,
+		{
+			status: 201,
+			headers: await createToastHeaders({
+				status: 'success',
+				title: 'New column created',
+				description: 'The new column has been added to your contacts.',
+			}),
+		},
+	)
 }

@@ -38,7 +38,6 @@ import {PhoneInput} from '~/components/phone_input'
 import {Spinner} from '~/components/spinner'
 import {Button} from '~/components/ui/button'
 import {requireUser} from '~/utils/auth.server'
-import {requireClient} from '~/utils/client.server'
 import {validateCSRF} from '~/utils/csrf.server'
 import {prisma} from '~/utils/db.server'
 import {checkHoneypot} from '~/utils/honeypot.server'
@@ -87,8 +86,7 @@ function getParsedPhoneNumber(phone?: string | null) {
 }
 
 export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
-	const client = await requireClient(request)
-	await requireUser(request)
+	const {client} = await requireUser(request)
 	const formData = await request.formData()
 	await validateCSRF(formData, request.headers)
 	checkHoneypot(formData)

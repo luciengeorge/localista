@@ -20,10 +20,8 @@ import {EditIcon} from '~/components/icons/edit_icon'
 import {MemberRow} from '~/components/member_row'
 import {Button} from '~/components/ui/button'
 import {requireUser} from '~/utils/auth.server'
-import {requireClient} from '~/utils/client.server'
-import {validateCSRF} from '~/utils/csrf.server'
 import {prisma} from '~/utils/db.server'
-import {checkHoneypot} from '~/utils/honeypot.server'
+import {validatePostRequest} from '~/utils/forms.server'
 import {isEmpty} from '~/utils/misc'
 import {redirectWithToast} from '~/utils/toast.server'
 
@@ -38,8 +36,7 @@ export type Member = Pick<GroupMember, 'id'> & {
 }
 
 export async function loader({request, params}: LoaderFunctionArgs) {
-	const client = await requireClient(request)
-	await requireUser(request)
+	const {client} = await requireUser(request)
 
 	const id = params.id
 	invariantResponse(id, 'Group ID is required', {status: 400})
@@ -85,12 +82,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 }
 
 export async function action({request, params}: ActionFunctionArgs) {
-	const client = await requireClient(request)
-	await requireUser(request)
-
-	const formData = await request.formData()
-	await validateCSRF(formData, request.headers)
-	checkHoneypot(formData)
+	const {client} = await requireUser(request)
+	await validatePostRequest(request)
 
 	const id = params.id
 	invariantResponse(id, 'Group ID is required', {status: 400})

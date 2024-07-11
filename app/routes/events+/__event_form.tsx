@@ -49,7 +49,6 @@ import {Button} from '~/components/ui/button.tsx'
 import {useSupportedCss} from '~/hooks/use_supported_css'
 import {deleteCloudflareImageTask} from '~/tasks/delete_cloudflare_image_task'
 import {requireUser} from '~/utils/auth.server.ts'
-import {requireClient} from '~/utils/client.server.ts'
 import {uploadToCloudflare} from '~/utils/cloudflare.server'
 import {validateCSRF} from '~/utils/csrf.server.ts'
 import {prisma} from '~/utils/db.server.ts'
@@ -107,8 +106,7 @@ export const EventFormSchema = z.object({
 })
 
 export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
-	await requireUser(request)
-	const client = await requireClient(request)
+	const {client} = await requireUser(request)
 	const uploadHandler = createMemoryUploadHandler({maxPartSize: MAX_FILE_SIZE})
 
 	const formData = await parseMultipartFormData(request, uploadHandler)

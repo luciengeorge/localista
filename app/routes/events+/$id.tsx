@@ -13,18 +13,15 @@ import {
 } from '@remix-run/react'
 import clsx from 'clsx'
 import {requireUser} from '~/utils/auth.server'
-import {requireClient} from '~/utils/client.server'
-import {validateCSRF} from '~/utils/csrf.server'
 import {prisma} from '~/utils/db.server'
-import {checkHoneypot} from '~/utils/honeypot.server'
+import {validatePostRequest} from '~/utils/forms.server'
 import {redirectWithToast} from '~/utils/toast.server'
 
 export async function loader({request, params}: LoaderFunctionArgs) {
 	const id = params.id
 	invariantResponse(id, 'Event ID is required', {status: 400})
 
-	await requireUser(request)
-	const client = await requireClient(request)
+	const {client} = await requireUser(request)
 	const acceptLanguage = request.headers.get('accept-language')
 	const locale = acceptLanguage ? acceptLanguage.split(',')[0] : 'en-US'
 
@@ -67,11 +64,8 @@ export async function action({request, params}: ActionFunctionArgs) {
 	const id = params.id
 	invariantResponse(id, 'Event ID is required', {status: 400})
 
-	await requireUser(request)
-	const client = await requireClient(request)
-	const formData = await request.formData()
-	await validateCSRF(formData, request.headers)
-	checkHoneypot(formData)
+	const {client} = await requireUser(request)
+	await validatePostRequest(request)
 
 	await prisma.event
 		.delete({

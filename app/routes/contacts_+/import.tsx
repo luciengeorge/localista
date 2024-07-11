@@ -44,11 +44,9 @@ import {
 	type ImageToUploadSchema,
 } from '~/tasks/batch_upload_cloudflare_images_task'
 import {requireUser} from '~/utils/auth.server'
-import {requireClient} from '~/utils/client.server'
-import {validateCSRF} from '~/utils/csrf.server'
 import {getCode} from '~/utils/currencies'
 import {prisma} from '~/utils/db.server'
-import {checkHoneypot} from '~/utils/honeypot.server'
+import {validatePostRequest} from '~/utils/forms.server'
 import {isEmpty, isNotEmpty} from '~/utils/misc'
 import {redirectWithToast} from '~/utils/toast.server'
 
@@ -117,11 +115,8 @@ export async function loader({request}: LoaderFunctionArgs) {
 }
 
 export async function action({request}: ActionFunctionArgs) {
-	const client = await requireClient(request)
-	await requireUser(request)
-	const formData = await request.formData()
-	await validateCSRF(formData, request.headers)
-	checkHoneypot(formData)
+	const {client} = await requireUser(request)
+	const formData = await validatePostRequest(request)
 	const submission = parseWithZod(formData, {
 		schema: ImportContactSchema.transform((data, ctx) => {
 			const matches = JSON.parse(data.matches || '{}')

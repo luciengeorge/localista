@@ -6,13 +6,11 @@ import {EventRow} from '~/components/event_row.tsx'
 import {CalendarAddIcon} from '~/components/icons/calendar_add_icon'
 import {buttonVariants} from '~/components/ui/button'
 import {requireUser} from '~/utils/auth.server.ts'
-import {requireClient} from '~/utils/client.server.ts'
 import {prisma} from '~/utils/db.server.ts'
 import {isEmpty} from '~/utils/misc'
 
 export async function loader({request}: LoaderFunctionArgs) {
-	await requireUser(request)
-	const client = await requireClient(request)
+	const {client} = await requireUser(request)
 
 	const events = await prisma.event.findMany({
 		where: {clientId: client.id},

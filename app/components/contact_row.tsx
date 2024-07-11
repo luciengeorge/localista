@@ -31,7 +31,7 @@ export function ContactRow({
 	index: number
 	total: number
 	customFields: Array<
-		Pick<CustomFieldType, 'id' | 'name' | 'label' | 'datatype' | 'defaultValue'>
+		Pick<CustomFieldType, 'id' | 'name' | 'label' | 'datatype' | 'defaultData'>
 	>
 	page?: number
 	setContactId: React.Dispatch<React.SetStateAction<string | null>>

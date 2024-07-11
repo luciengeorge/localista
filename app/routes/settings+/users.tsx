@@ -30,10 +30,9 @@ import {User} from '~/components/user.tsx'
 import {requireUser} from '~/utils/auth.server.ts'
 import {UserSchema, redirectToQueryParam} from '~/utils/auth_schemas.ts'
 import {requireClient} from '~/utils/client.server.ts'
-import {validateCSRF} from '~/utils/csrf.server.ts'
 import {prisma} from '~/utils/db.server.ts'
 import {sendEmail} from '~/utils/email.server.ts'
-import {checkHoneypot} from '~/utils/honeypot.server.ts'
+import {validatePostRequest} from '~/utils/forms.server.ts'
 import {useIsPending} from '~/utils/misc'
 import {createToastHeaders} from '~/utils/toast.server.ts'
 import {prepareVerification} from '../_auth+/verify.tsx'
@@ -61,8 +60,7 @@ export const meta: MetaFunction = ({matches}) => {
 }
 
 export async function loader({request}: LoaderFunctionArgs) {
-	const currentUser = await requireUser(request)
-	const client = await requireClient(request)
+	const {user: currentUser, client} = await requireUser(request)
 	const users = await prisma.user.findMany({
 		where: {client: {id: client.id}},
 		select: {id: true, email: true, name: true},
@@ -74,9 +72,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 
 export async function action({request}: ActionFunctionArgs) {
 	const client = await requireClient(request)
-	const formData = await request.formData()
-	await validateCSRF(formData, request.headers)
-	checkHoneypot(formData)
+	const formData = await validatePostRequest(request)
 
 	const submission = await parseWithZod(formData, {
 		schema: UserSchema.superRefine(async (data, ctx) => {

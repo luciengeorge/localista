@@ -1,11 +1,9 @@
 import {json, type LoaderFunctionArgs} from '@remix-run/node'
 import {requireUser} from '~/utils/auth.server'
-import {requireClient} from '~/utils/client.server'
 import {prisma} from '~/utils/db.server'
 
 export async function loader({request}: LoaderFunctionArgs) {
-	const client = await requireClient(request)
-	await requireUser(request)
+	const {client} = await requireUser(request)
 
 	const contacts = await prisma.contact.findMany({
 		where: {

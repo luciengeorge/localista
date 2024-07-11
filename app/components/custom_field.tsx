@@ -26,7 +26,7 @@ export function CustomField({
 }: {
 	customField: Pick<
 		CustomFieldType,
-		'id' | 'name' | 'label' | 'datatype' | 'defaultValue'
+		'id' | 'name' | 'label' | 'datatype' | 'defaultData'
 	>
 	contactCustomFields?: Array<
 		Pick<ContactCustomField, 'id' | 'data' | 'customFieldId'>
@@ -35,15 +35,16 @@ export function CustomField({
 	const contactCustomFieldData = contactCustomFields?.find(
 		field => field.customFieldId === customField.id,
 	)?.data
+	const parsedCustomFieldData = CustomFieldSchema.parse(customField.defaultData)
 
-	if (!contactCustomFieldData && !customField.defaultValue) {
-		return <MinusSignIcon className="text-gray-400" />
+	if (!contactCustomFieldData && !parsedCustomFieldData?.value) {
+		return <MinusSignIcon className="text-gray-400 mx-auto" />
 	}
 
 	const parsedData = contactCustomFieldData
 		? CustomFieldSchema.parse(contactCustomFieldData)
 		: {value: undefined}
-	const value = parsedData.value || customField.defaultValue
+	const value = parsedData.value || parsedCustomFieldData.value
 
 	return match(customField.datatype)
 		.with(CustomFieldDataType.NUMBER, () => {
@@ -57,8 +58,10 @@ export function CustomField({
 		})
 		.with(CustomFieldDataType.MONEY, () => {
 			return currency(value, {
-				symbol: getSymbol(parsedData.currency as string),
-			})?.format()
+				symbol: getSymbol(
+					(parsedData.currency || parsedCustomFieldData.currency) as string,
+				),
+			})?.format({useVedic: true})
 		})
 		.with(CustomFieldDataType.URL, () => {
 			return (

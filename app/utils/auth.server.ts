@@ -206,7 +206,7 @@ export async function requireUser(request: Request) {
 	if (!user) {
 		throw await logout({request})
 	}
-	return user
+	return {user, client}
 }
 
 export async function resetUserPassword({
