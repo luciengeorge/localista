@@ -24,6 +24,7 @@ import {match} from 'ts-pattern'
 import {ContactPanel} from '~/components/contact_panel'
 import {ContactRow} from '~/components/contact_row'
 import {CustomFieldFormDialog} from '~/components/custom_field_form_dialog'
+import {CustomFieldHeader} from '~/components/custom_field_header'
 import {GroupForm} from '~/components/group_form'
 import {CancelIcon} from '~/components/icons/cancel_icon'
 import {ContactAddIcon} from '~/components/icons/contact_add_icon'
@@ -417,9 +418,10 @@ export default function Contacts() {
 											</th>
 										))}
 										{visibleCustomFields.map(customField => (
-											<th key={customField.id} scope="col" className="th">
-												{customField.label}
-											</th>
+											<CustomFieldHeader
+												customField={customField}
+												key={customField.id}
+											/>
 										))}
 										<th
 											scope="col"
