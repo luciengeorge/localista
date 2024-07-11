@@ -15,10 +15,12 @@ import {
 } from '@headlessui/react'
 import {XMarkIcon} from '@heroicons/react/24/outline'
 import {
+	CustomFieldDataType,
 	type Contact,
 	type ContactCustomField,
 	type ContactImage,
 	type ContactImageVariant,
+	type CustomField,
 } from '@prisma/client'
 import {json, type ActionFunctionArgs} from '@remix-run/node'
 import {Form, Link, useActionData, useNavigate} from '@remix-run/react'
@@ -31,6 +33,8 @@ import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
 import {serverOnly$} from 'vite-env-only'
 import {z} from 'zod'
+import {ContactCustomFieldFieldset} from '~/components/contact_custom_field_fieldset'
+import {CustomFieldDataSchema} from '~/components/custom_field'
 import {ErrorList, Field, TextareaField} from '~/components/forms'
 import {ContactAddIcon} from '~/components/icons/contact_add_icon'
 import {Label} from '~/components/label'
@@ -44,7 +48,21 @@ import {checkHoneypot} from '~/utils/honeypot.server'
 import {useIsPending} from '~/utils/misc'
 import {redirectWithToast} from '~/utils/toast.server'
 
-const ContactFormSchema = z.object({
+export const CustomFieldSchema = z.object({
+	id: z.string(),
+	data: z.string().or(z.number()).nullable(),
+	contactCustomFieldId: z.string().optional(),
+	currency: z.string().optional(),
+	datatype: z.nativeEnum(CustomFieldDataType),
+	label: z.string(),
+})
+export const ContactCustomFieldSchema = z.object({
+	id: z.string().optional(),
+	value: z.string().optional(),
+	customField: CustomFieldSchema,
+})
+
+export const ContactFormSchema = z.object({
 	id: z.string().optional(),
 	email: z.string().email(),
 	firstName: z.string(),
@@ -55,11 +73,13 @@ const ContactFormSchema = z.object({
 	instagramHandle: z.string().optional(),
 	description: z.string().optional(),
 	page: z.string(),
+	contactCustomFields: z.array(ContactCustomFieldSchema),
+	customFields: z.array(CustomFieldSchema),
 })
 
 export type EditableContact = Omit<
 	Contact,
-	'createdAt' | 'updatedAt' | 'clientId' | 'accountId'
+	'createdAt' | 'updatedAt' | 'accountId'
 > & {
 	contactCustomFields?: Array<
 		Pick<ContactCustomField, 'id' | 'customFieldId' | 'data'>
@@ -70,6 +90,12 @@ export type EditableContact = Omit<
 				variants: Array<Pick<ContactImageVariant, 'url'>>
 		  })
 		| null
+} & {
+	client: {
+		customFields: Array<
+			Pick<CustomField, 'id' | 'defaultData' | 'datatype' | 'label'>
+		>
+	}
 }
 
 function getParsedPhoneNumber(phone?: string | null) {
@@ -171,8 +197,35 @@ export function ContactForm({
 			instagramHandle: contact?.instagramHandle?.startsWith('@')
 				? contact.instagramHandle.substring(1)
 				: contact?.instagramHandle,
+			customFields:
+				contact?.client?.customFields?.map(customField => {
+					const parsedData = customField.defaultData
+						? CustomFieldDataSchema.parse(customField.defaultData)
+						: {value: null}
+					const contactCustomField = contact?.contactCustomFields?.find(
+						contactCustomField =>
+							contactCustomField.customFieldId === customField.id,
+					)
+					const contactCustomFieldData = contactCustomField?.data
+						? CustomFieldDataSchema.parse(contactCustomField.data)
+						: {value: null}
+					return {
+						id: customField.id,
+						data: contactCustomFieldData.value || parsedData.value,
+						...(contactCustomFieldData.currency || parsedData.currency
+							? {
+									currency: (contactCustomFieldData.currency ||
+										parsedData.currency) as string,
+								}
+							: {}),
+						contactCustomFieldId: contactCustomField?.id,
+						datatype: customField.datatype,
+						label: customField.label,
+					}
+				}) || [],
 		},
 	})
+
 	const isPending = useIsPending()
 	const isLoading = useSpinDelay(isPending)
 	const [open, setOpen] = useState(false)
@@ -182,6 +235,7 @@ export function ContactForm({
 		setTimeout(() => navigate(`/contacts?page=${page}`), 200)
 	}, [navigate, page])
 	const phoneField = useInputControl(fields.phone)
+	const customFields = fields.customFields.getFieldList()
 
 	useEffect(() => {
 		setOpen(true)
@@ -345,6 +399,12 @@ export function ContactForm({
 													}}
 													errors={fields.description.errors}
 												/>
+												{customFields.map((customField, index) => (
+													<ContactCustomFieldFieldset
+														key={customField.key}
+														config={customField}
+													/>
+												))}
 												<div className="flex justify-end gap-3">
 													<Link
 														className="mt-3 inline-flex justify-center items-center rounded-md bg-white px-3 py-2 text-sm font-semibold !text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:col-start-1 sm:mt-0"

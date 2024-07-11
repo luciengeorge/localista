@@ -16,7 +16,7 @@ import {
 	CustomFieldFormSchema,
 	type action as customFieldAction,
 } from '~/routes/customFields+/index'
-import {useIsPending} from '~/utils/misc'
+import {currencies, useIsPending} from '~/utils/misc'
 import {ComboboxField, ErrorList, Field} from './forms'
 import {Label} from './label'
 import {PhoneInput} from './phone_input'
@@ -32,7 +32,7 @@ import {
 	SelectValue,
 } from './ui/select'
 
-function getDefaultInputType(datatype?: CustomFieldDataType) {
+export function getDefaultInputType(datatype?: CustomFieldDataType) {
 	switch (datatype) {
 		case CustomFieldDataType.NUMBER:
 			return 'number'
@@ -70,11 +70,6 @@ export function CustomFieldFormDialog({
 	const defaultDataInputType = getDefaultInputType(
 		datatypeField.value as CustomFieldDataType,
 	)
-	const currencies = Intl.supportedValuesOf('currency').map(currency => ({
-		id: currency,
-		name: currency,
-		value: currency,
-	}))
 
 	useEffect(() => {
 		if (fetcher.data?.status === 'success') {
@@ -177,6 +172,7 @@ export function CustomFieldFormDialog({
 											children: 'Currency',
 										}}
 										errors={fields.currency.errors}
+										errorsClassNameWrapper="!min-h-0 !p-0"
 									/>
 								</div>
 								<div className="min-h-[32px]">

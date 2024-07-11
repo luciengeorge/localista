@@ -5,6 +5,12 @@ import {parseAcceptLanguage} from 'intl-parse-accept-language'
 import {type FieldType} from 'jsforce'
 import {twMerge} from 'tailwind-merge'
 
+export const currencies = Intl.supportedValuesOf('currency').map(currency => ({
+	id: currency,
+	name: currency,
+	value: currency,
+}))
+
 export function cn(...inputs: ClassValue[]) {
 	return twMerge(clsx(inputs))
 }

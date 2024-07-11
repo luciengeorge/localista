@@ -218,12 +218,14 @@ export function ComboboxField({
 	inputProps,
 	errors,
 	records,
+	errorsClassNameWrapper,
 }: {
 	className?: string
 	labelProps: React.LabelHTMLAttributes<HTMLLabelElement>
 	inputProps: React.InputHTMLAttributes<HTMLInputElement>
 	errors?: ListOfErrors
 	records: Array<ComboboxRecord>
+	errorsClassNameWrapper?: string
 }) {
 	const fallbackId = useId()
 	const id = inputProps.id ?? fallbackId
@@ -332,7 +334,9 @@ export function ComboboxField({
 					</>
 				)}
 			</Combobox>
-			<div className={clsx('px-4 pb-3 pt-1 min-h-[32px]')}>
+			<div
+				className={clsx('px-4 pb-3 pt-1 min-h-[32px]', errorsClassNameWrapper)}
+			>
 				{errorId ? <ErrorList id={errorId} errors={errors} /> : null}
 			</div>
 		</div>

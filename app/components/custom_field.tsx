@@ -14,7 +14,7 @@ import {formatDateTime} from '~/utils/misc'
 import {MinusSignIcon} from './icons/minus_icon'
 import {buttonVariants} from './ui/button'
 
-const CustomFieldSchema = z
+export const CustomFieldDataSchema = z
 	.object({
 		value: z.any().optional(),
 	})
@@ -35,15 +35,17 @@ export function CustomField({
 	const contactCustomFieldData = contactCustomFields?.find(
 		field => field.customFieldId === customField.id,
 	)?.data
-	const parsedCustomFieldData = CustomFieldSchema.parse(customField.defaultData)
+	const parsedCustomFieldData = CustomFieldDataSchema.parse(
+		customField.defaultData,
+	)
 
 	if (!contactCustomFieldData && !parsedCustomFieldData?.value) {
 		return <MinusSignIcon className="text-gray-400 mx-auto" />
 	}
 
 	const parsedData = contactCustomFieldData
-		? CustomFieldSchema.parse(contactCustomFieldData)
-		: {value: undefined}
+		? CustomFieldDataSchema.parse(contactCustomFieldData)
+		: {value: null}
 	const value = parsedData.value || parsedCustomFieldData.value
 
 	return match(customField.datatype)

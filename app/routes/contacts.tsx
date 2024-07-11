@@ -141,13 +141,25 @@ export async function loader({request}: LoaderFunctionArgs) {
 		take: PAGE_SIZE,
 		skip: (pageNumber - 1) * PAGE_SIZE,
 		where: {clientId: client.id, ...filter},
-		omit: {createdAt: true, updatedAt: true, accountId: true, clientId: true},
+		omit: {createdAt: true, updatedAt: true, accountId: true},
 		include: {
 			contactCustomFields: {
 				select: {
 					id: true,
 					customFieldId: true,
 					data: true,
+				},
+			},
+			client: {
+				select: {
+					customFields: {
+						select: {
+							id: true,
+							label: true,
+							datatype: true,
+							defaultData: true,
+						},
+					},
 				},
 			},
 			image: {
