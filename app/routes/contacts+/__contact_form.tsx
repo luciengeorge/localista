@@ -73,7 +73,6 @@ export const ContactFormSchema = z.object({
 	instagramHandle: z.string().optional(),
 	description: z.string().optional(),
 	page: z.string(),
-	contactCustomFields: z.array(ContactCustomFieldSchema),
 	customFields: z.array(CustomFieldSchema),
 })
 
