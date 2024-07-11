@@ -45,6 +45,7 @@ import {LocalistaEnvelope} from '~/components/icons/localista_envelope'
 import {PencilEditIcon} from '~/components/icons/pencil_edit_icon'
 import {PinSolidIcon} from '~/components/icons/pin_solid_icon'
 import {Spinner} from '~/components/spinner.tsx'
+import {AspectRatio} from '~/components/ui/aspect-ratio'
 import {Button} from '~/components/ui/button.tsx'
 import {useSupportedCss} from '~/hooks/use_supported_css'
 import {deleteCloudflareImageTask} from '~/tasks/delete_cloudflare_image_task'
@@ -572,11 +573,11 @@ export function EventForm({
 						<fieldset {...getFieldsetProps(fields.image)}>
 							<div className="flex flex-col">
 								<div className="w-full">
-									<div className="relative h-[500px] w-full sm:mx-auto">
+									<div className="relative w-full sm:mx-auto">
 										<label
 											htmlFor={fields.image.id}
 											className={clsx(
-												'group absolute h-[500px] w-full md:mx-auto rounded-lg',
+												'group absolute w-full md:mx-auto rounded-lg',
 												{
 													'bg-accent opacity-80 focus-within:opacity-100 hover:opacity-100':
 														!previewImage,
@@ -585,19 +586,21 @@ export function EventForm({
 											)}
 										>
 											{previewImage ? (
-												<div className="relative">
-													<img
-														src={previewImage}
-														alt={event?.title ?? 'Event Image'}
-														loading="lazy"
-														onLoad={() => setImageLoaded(true)}
-														className={clsx(
-															'h-[500px] w-full md:w-full md:mx-auto rounded-lg object-cover objec-center',
-															{
-																'animate-bg-pulse': !imageLoaded,
-															},
-														)}
-													/>
+												<div className="relative w-full">
+													<AspectRatio ratio={16 / 9}>
+														<img
+															src={previewImage}
+															alt={event?.title ?? 'Event Image'}
+															loading="lazy"
+															onLoad={() => setImageLoaded(true)}
+															className={clsx(
+																'w-full h-full md:mx-auto rounded-lg object-cover object-center',
+																{
+																	'animate-bg-pulse': !imageLoaded,
+																},
+															)}
+														/>
+													</AspectRatio>
 													{existingImage ? (
 														<div className="pointer-events-none absolute right-3 top-3 rounded-sm bg-background px-2 py-1 text-sm text-secondary-foreground shadow-md">
 															<PencilEditIcon />
@@ -609,10 +612,14 @@ export function EventForm({
 													)}
 												</div>
 											) : (
-												<div
-													className={`flex h-[500px] w-full md:w-full md:mx-auto items-center justify-center rounded-lg border ${fields.image.errors?.length ? 'border-foreground-destructive' : 'border-foreground-muted'} text-4xl text-muted-foreground`}
-												>
-													<LocalistaEnvelope className="size-1/4" />
+												<div className="w-full">
+													<AspectRatio ratio={16 / 9}>
+														<div
+															className={`flex h-full w-full md:w-full md:mx-auto items-center justify-center rounded-lg border ${fields.image.errors?.length ? 'border-foreground-destructive' : 'border-foreground-muted'} text-4xl text-muted-foreground`}
+														>
+															<LocalistaEnvelope className="size-1/4" />
+														</div>
+													</AspectRatio>
 												</div>
 											)}
 											{existingImage ? (
