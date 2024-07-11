@@ -11,8 +11,8 @@ import clsx from 'clsx'
 import React, {useId, useMemo, useState} from 'react'
 import {Checkbox, type CheckboxProps} from './checkbox.tsx'
 import {Label} from './label.tsx'
-import {Textarea} from './textarea.tsx'
 import {Input} from './ui/input.tsx'
+import {Textarea} from './ui/textarea.tsx'
 
 export type ListOfErrors = Array<string | null | undefined> | null | undefined
 

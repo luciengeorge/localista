@@ -93,7 +93,7 @@ const CountrySelect = ({
 			<PopoverTrigger asChild>
 				<Button
 					type="button"
-					variant={'outline'}
+					variant={'default'}
 					className={clsx(
 						'flex gap-1 rounded-e-none rounded-s-lg !px-3 !py-2 border border-input hover:!ring-primary hover:!border-input',
 					)}

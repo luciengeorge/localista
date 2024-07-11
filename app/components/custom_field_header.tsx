@@ -13,9 +13,14 @@ export function CustomFieldHeader({
 
 	return (
 		<th key={customField.id} scope="col" className="th">
-			<div className="flex items-center">
+			<div className="flex items-center group">
 				<span>{customField.label}</span>
-				<Button type="submit" variant="link" onClick={() => setOpen(true)}>
+				<Button
+					type="submit"
+					variant="link"
+					onClick={() => setOpen(true)}
+					className="opacity-0 group-hover:opacity-100"
+				>
 					<XMarkIcon className="size-5" />
 				</Button>
 				<ConfirmDeleteDialog
