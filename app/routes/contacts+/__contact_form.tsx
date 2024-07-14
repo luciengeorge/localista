@@ -50,16 +50,11 @@ import {redirectWithToast} from '~/utils/toast.server'
 
 export const CustomFieldSchema = z.object({
 	id: z.string(),
-	data: z.string().or(z.number()).nullable(),
+	data: z.string().or(z.number()).optional(),
 	contactCustomFieldId: z.string().optional(),
 	currency: z.string().optional(),
 	datatype: z.nativeEnum(CustomFieldDataType),
 	label: z.string(),
-})
-export const ContactCustomFieldSchema = z.object({
-	id: z.string().optional(),
-	value: z.string().optional(),
-	customField: CustomFieldSchema,
 })
 
 export const ContactFormSchema = z.object({
@@ -118,6 +113,7 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 
 	const submission = parseWithZod(formData, {
 		schema: ContactFormSchema.transform((data, ctx) => {
+			console.log(data)
 			if (data.phone && !isValidPhoneNumber(data.phone)) {
 				ctx.addIssue({
 					path: ['phone'],
@@ -139,6 +135,17 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 					? data.instagramHandle
 					: `@${data.instagramHandle}`,
 				id: data.id || '__new_contact__',
+				customFields: data.customFields.map(customField => ({
+					id: customField.id,
+					contactCustomFieldId: customField.contactCustomFieldId,
+					data: {
+						value: customField.data,
+						...(customField.currency &&
+						customField.datatype === CustomFieldDataType.MONEY
+							? {currency: customField.currency}
+							: {}),
+					},
+				})),
 			}
 		}),
 	})
@@ -154,15 +161,39 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 		)
 	}
 
-	const {id, page, ...data} = submission.value
+	const {id, page, customFields, ...data} = submission.value
+	console.log(customFields)
 
-	await prisma.contact.upsert({
-		where: {id},
-		create: {
-			...data,
-			client: {connect: {id: client.id}},
-		},
-		update: data,
+	await prisma.$transaction(async () => {
+		await prisma.contact.upsert({
+			where: {id},
+			create: {
+				...data,
+				client: {connect: {id: client.id}},
+			},
+			update: data,
+		})
+
+		await Promise.all(
+			customFields.map(customField => {
+				return prisma.contactCustomField.upsert({
+					where: {
+						id:
+							customField.contactCustomFieldId ||
+							'__new_contact_custom_field__',
+					},
+					create: {
+						customFieldId: customField.id,
+						data: customField.data,
+						contactId: id,
+					},
+					update: {
+						customFieldId: customField.id,
+						data: customField.data,
+					},
+				})
+			}),
+		)
 	})
 
 	return await redirectWithToast(`/contacts?page=${page}`, {
@@ -398,7 +429,7 @@ export function ContactForm({
 													}}
 													errors={fields.description.errors}
 												/>
-												{customFields.map((customField, index) => (
+												{customFields.map(customField => (
 													<ContactCustomFieldFieldset
 														key={customField.key}
 														config={customField}

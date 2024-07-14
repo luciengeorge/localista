@@ -198,7 +198,11 @@ export function CustomFieldFormDialog({
 					<ErrorList errors={form.errors} />
 
 					<div className="flex items-center justify-end gap-3">
-						<Button type="button" variant="default">
+						<Button
+							type="button"
+							variant="default"
+							onClick={() => setOpen(false)}
+						>
 							Cancel
 						</Button>
 						<Button disabled={isPending} className="gap-3 items-center">

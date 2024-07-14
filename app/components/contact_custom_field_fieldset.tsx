@@ -25,6 +25,7 @@ export function ContactCustomFieldFieldset({
 	const existingContactCustomField = Boolean(
 		customField.contactCustomFieldId.initialValue,
 	)
+	const existingLabel = Boolean(customField.label.initialValue)
 	const defaultDataInputType = getDefaultInputType(
 		customField.datatype.initialValue as CustomFieldDataType,
 	)
@@ -40,6 +41,9 @@ export function ContactCustomFieldFieldset({
 				<input
 					{...getInputProps(customField.contactCustomFieldId, {type: 'hidden'})}
 				/>
+			) : null}
+			{existingLabel ? (
+				<input {...getInputProps(customField.label, {type: 'hidden'})} />
 			) : null}
 			{match(datatypeField.value)
 				.with(CustomFieldDataType.BOOLEAN, () => (
@@ -58,7 +62,7 @@ export function ContactCustomFieldFieldset({
 							</RadioGroup>
 						</div>
 						<div className="min-h-[32px] px-4 pb-3 pt-1">
-							<ErrorList errors={customField.datatype.errors} />
+							<ErrorList errors={customField.data.errors} />
 						</div>
 					</>
 				))
@@ -68,7 +72,7 @@ export function ContactCustomFieldFieldset({
 						<PhoneInput
 							{...getInputProps(customField.data, {type: 'text'})}
 							onChange={dataField.change}
-							value={dataField.value}
+							// value={dataField.value}
 							placeholder="+1 (702) 123-4567"
 							className="mt-2"
 						/>
