@@ -5,18 +5,19 @@ import {Form, Link, useActionData} from '@remix-run/react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {safeRedirect} from 'remix-utils/safe-redirect'
+import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
-import {Button} from '~/components/button.tsx'
 import {ForgotPasswordEmail} from '~/components/emails/forgot_password_email.tsx'
 import {ErrorList, Field} from '~/components/forms.tsx'
 import {Spinner} from '~/components/spinner.tsx'
+import {Button} from '~/components/ui/button.tsx'
 import {requireAnonymous} from '~/utils/auth.server.ts'
 import {ForgotPasswordSchema} from '~/utils/auth_schemas.ts'
 import {validateCSRF} from '~/utils/csrf.server.ts'
 import {prisma} from '~/utils/db.server.ts'
 import {sendEmail} from '~/utils/email.server.ts'
 import {checkHoneypot} from '~/utils/honeypot.server.ts'
-import {useIsPending} from '~/utils/misc.ts'
+import {useIsPending} from '~/utils/misc'
 import {redirectWithToast} from '~/utils/toast.server.ts'
 import {prepareVerification} from './verify.tsx'
 
@@ -129,6 +130,7 @@ export default function ForgotPassword() {
 		},
 	})
 	const isPending = useIsPending()
+	const isLoading = useSpinDelay(isPending)
 
 	return (
 		<>
@@ -167,7 +169,7 @@ export default function ForgotPassword() {
 						<span className="flex gap-2 items-center justify-center">
 							Get reset link
 						</span>
-						<Spinner active={isPending} />
+						<Spinner active={isLoading} />
 					</Button>
 					<p>
 						Have an account?{' '}

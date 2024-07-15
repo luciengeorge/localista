@@ -10,9 +10,9 @@ import {CheckIcon, ChevronUpDownIcon} from '@heroicons/react/24/outline'
 import clsx from 'clsx'
 import React, {useId, useMemo, useState} from 'react'
 import {Checkbox, type CheckboxProps} from './checkbox.tsx'
-import {Input} from './input.tsx'
 import {Label} from './label.tsx'
-import {Textarea} from './textarea.tsx'
+import {Input} from './ui/input.tsx'
+import {Textarea} from './ui/textarea.tsx'
 
 export type ListOfErrors = Array<string | null | undefined> | null | undefined
 
@@ -36,7 +36,9 @@ interface FieldProps {
 	errors?: ListOfErrors
 	className?: string
 	suffix?: string | React.ReactNode
+	prefix?: string | React.ReactNode
 	errorWrapperClassName?: string
+	labelWrapperClassName?: string
 }
 
 export interface ComboboxRecord {
@@ -47,17 +49,32 @@ export interface ComboboxRecord {
 
 export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 	(
-		{labelProps, inputProps, errors, className, suffix, errorWrapperClassName},
+		{
+			labelProps,
+			inputProps,
+			errors,
+			className,
+			suffix,
+			prefix,
+			errorWrapperClassName,
+			labelWrapperClassName,
+		},
 		ref,
 	) => {
 		const fallbackId = useId()
 		const id = inputProps.id ?? fallbackId
 		const errorId = errors?.length ? `${id}-error` : undefined
+		const {className: inputClassName} = inputProps
 
 		return (
 			<div className={className}>
 				<Label htmlFor={id} {...labelProps} />
-				<div className="mt-2 relative">
+				<div className={clsx('mt-2 relative', labelWrapperClassName)}>
+					{prefix ? (
+						<div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+							<span className="text-gray-500 sm:text-sm">{prefix}</span>
+						</div>
+					) : null}
 					<Input
 						id={id}
 						aria-invalid={errorId ? true : undefined}
@@ -65,12 +82,16 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 						ref={ref}
 						{...inputProps}
 						key={id}
+						className={clsx(
+							{
+								'pl-6': prefix,
+							},
+							inputClassName,
+						)}
 					/>
 					{suffix ? (
 						<div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
-							<span className="text-gray-500 sm:text-sm" id="price-currency">
-								{suffix}
-							</span>
+							<span className="text-gray-500 sm:text-sm">{suffix}</span>
 						</div>
 					) : null}
 				</div>
@@ -85,29 +106,31 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 )
 Field.displayName = 'Field'
 
-export function TextareaField({
-	labelProps,
-	textareaProps,
-	errors,
-	className,
-}: {
+type TextAreaFieldProps = {
 	labelProps: React.LabelHTMLAttributes<HTMLLabelElement>
 	textareaProps: React.TextareaHTMLAttributes<HTMLTextAreaElement>
 	errors?: ListOfErrors
 	className?: string
-}) {
+	wrapperClassName?: string
+}
+
+export const TextareaField = React.forwardRef<
+	HTMLTextAreaElement,
+	TextAreaFieldProps
+>(({labelProps, textareaProps, errors, className, wrapperClassName}, ref) => {
 	const fallbackId = useId()
 	const id = textareaProps.id ?? textareaProps.name ?? fallbackId
 	const errorId = errors?.length ? `${id}-error` : undefined
 	return (
 		<div className={className}>
 			<Label htmlFor={id} {...labelProps} />
-			<div className="mt-2">
+			<div className={clsx('mt-2', wrapperClassName)}>
 				<Textarea
 					id={id}
 					aria-invalid={errorId ? true : undefined}
 					aria-describedby={errorId}
 					{...textareaProps}
+					ref={ref}
 				/>
 			</div>
 			<div className="min-h-[32px] px-4 pb-3 pt-1">
@@ -115,7 +138,8 @@ export function TextareaField({
 			</div>
 		</div>
 	)
-}
+})
+TextareaField.displayName = 'TextareaField'
 
 export function CheckboxField({
 	labelProps,
@@ -194,12 +218,14 @@ export function ComboboxField({
 	inputProps,
 	errors,
 	records,
+	errorsClassNameWrapper,
 }: {
 	className?: string
 	labelProps: React.LabelHTMLAttributes<HTMLLabelElement>
 	inputProps: React.InputHTMLAttributes<HTMLInputElement>
 	errors?: ListOfErrors
 	records: Array<ComboboxRecord>
+	errorsClassNameWrapper?: string
 }) {
 	const fallbackId = useId()
 	const id = inputProps.id ?? fallbackId
@@ -238,7 +264,7 @@ export function ComboboxField({
 							<ComboboxInput
 								id={id}
 								className={clsx(
-									'aria-[invalid]:ring-input-invalid flex h-10 w-full rounded-md border border-input focus-visible:border-input focus-visible:ring-primary !bg-white px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid]:border-input-invalid',
+									'flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus:!border-input focus:!outline-none focus:!ring-1 focus:!ring-ring focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50',
 									inputClassName,
 								)}
 								aria-invalid={errorId ? true : undefined}
@@ -308,7 +334,9 @@ export function ComboboxField({
 					</>
 				)}
 			</Combobox>
-			<div className={clsx('px-4 pb-3 pt-1 min-h-[32px]')}>
+			<div
+				className={clsx('px-4 pb-3 pt-1 min-h-[32px]', errorsClassNameWrapper)}
+			>
 				{errorId ? <ErrorList id={errorId} errors={errors} /> : null}
 			</div>
 		</div>

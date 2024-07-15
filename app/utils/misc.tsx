@@ -1,0 +1,323 @@
+import {
+	CustomFieldDataType,
+	type CustomField,
+	type Prisma,
+} from '@prisma/client'
+import {useFormAction, useNavigation} from '@remix-run/react'
+import clsx, {type ClassValue} from 'clsx'
+import {parseAcceptLanguage} from 'intl-parse-accept-language'
+import {type FieldType} from 'jsforce'
+import {twMerge} from 'tailwind-merge'
+import {type z} from 'zod'
+import {
+	CustomFieldDateTimeSchema,
+	CustomFieldDefaultSchema,
+	CustomFieldEmailSchema,
+	CustomFieldMoneySchema,
+	CustomFieldNumberSchema,
+	CustomFieldSelectSchema,
+	CustomFieldUrlSchema,
+} from '~/components/custom_field'
+import {type CustomFieldFormSchema} from '~/routes/customFields+'
+
+export const currencies = Intl.supportedValuesOf('currency').map(currency => ({
+	id: currency,
+	name: currency,
+	value: currency,
+}))
+
+export function cn(...inputs: ClassValue[]) {
+	return twMerge(clsx(inputs))
+}
+
+export function getErrorMessage(error: unknown) {
+	if (typeof error === 'string') return error
+	if (
+		error &&
+		typeof error === 'object' &&
+		'message' in error &&
+		typeof error.message === 'string'
+	) {
+		return error.message
+	}
+	console.error('Unable to get error message for error', error)
+	return 'Unknown Error'
+}
+
+export function combineHeaders(
+	...headers: Array<ResponseInit['headers'] | null>
+) {
+	const combined = new Headers()
+	for (const header of headers) {
+		if (!header) continue
+		for (const [key, value] of new Headers(header).entries()) {
+			combined.append(key, value)
+		}
+	}
+	return combined
+}
+
+export function combineResponseInits(
+	...responseInits: Array<ResponseInit | undefined>
+) {
+	let combined: ResponseInit = {}
+	for (const responseInit of responseInits) {
+		combined = {
+			...responseInit,
+			headers: combineHeaders(combined.headers, responseInit?.headers),
+		}
+	}
+	return combined
+}
+
+export function getDomainUrl(request: Request) {
+	const host =
+		request.headers.get('X-Forwarded-Host') ?? request.headers.get('host')
+	if (!host) {
+		throw new Error('Could not determine domain URL.')
+	}
+	const protocol = host.includes('localhost') ? 'http' : 'https'
+	return `${protocol}://${host}`
+}
+
+export function useIsSubmitting({
+	formAction,
+	formMethod = 'POST',
+}: {
+	formAction?: string
+	formMethod?: 'POST' | 'GET' | 'PUT' | 'PATCH' | 'DELETE'
+} = {}) {
+	const contextualFormAction = useFormAction()
+	const navigation = useNavigation()
+	return (
+		navigation.state === 'submitting' &&
+		navigation.formAction === (formAction ?? contextualFormAction) &&
+		navigation.formMethod === formMethod
+	)
+}
+
+export function useIsPending({
+	formAction,
+	formMethod = 'POST',
+	state = 'non-idle',
+}: {
+	formAction?: string
+	formMethod?: 'POST' | 'GET' | 'PUT' | 'PATCH' | 'DELETE'
+	state?: 'submitting' | 'loading' | 'non-idle'
+} = {}) {
+	const contextualFormAction = useFormAction()
+	const navigation = useNavigation()
+	const isPendingState =
+		state === 'non-idle'
+			? navigation.state !== 'idle'
+			: navigation.state === state
+	return (
+		isPendingState &&
+		navigation.formAction === (formAction ?? contextualFormAction) &&
+		navigation.formMethod === formMethod
+	)
+}
+
+export function getReferrerRoute(request: Request) {
+	const referrer =
+		request.headers.get('referer') ??
+		request.headers.get('referrer') ??
+		request.referrer
+	const domain = getDomainUrl(request)
+	if (referrer?.startsWith(domain)) {
+		return referrer.slice(domain.length)
+	} else {
+		return '/'
+	}
+}
+
+export function formatDate(date: string | Date, locale = 'en-US') {
+	return new Date(date).toLocaleString(locale, {
+		year: 'numeric',
+		month: 'long',
+		day: 'numeric',
+	})
+}
+
+export function formatTime(date: string | Date, locale = 'en-US') {
+	return new Date(date).toLocaleString(locale, {
+		hour: 'numeric',
+		minute: 'numeric',
+	})
+}
+
+export function formatDateTime(date: string | Date, locale = 'en-US') {
+	return new Date(date).toLocaleString(locale, {
+		month: 'long',
+		day: '2-digit',
+		year: 'numeric',
+		hour: 'numeric',
+		minute: 'numeric',
+	})
+}
+
+export function isEmpty(array: Array<any>) {
+	return array.length === 0
+}
+
+export function isNotEmpty(array: Array<any>) {
+	return array.length > 0
+}
+
+export function castValue(value: string) {
+	const lowerCaseValue = value.toLowerCase()
+	if (lowerCaseValue === 'true' || lowerCaseValue === 'false') {
+		return lowerCaseValue === 'true'
+	}
+
+	if (
+		value.match(/null/i) ||
+		value.match(/undefined/i) ||
+		value.match(/nil/i) ||
+		value === ''
+	) {
+		return null
+	}
+
+	if (!isNaN(Number(value)) && value.trim() !== '' && !value.startsWith('+')) {
+		return Number(value)
+	}
+
+	const date = new Date(value)
+	if (!isNaN(date.getTime())) {
+		return date
+	}
+
+	return value
+}
+
+export function chunk<T>(arr: Array<T>, size: number = 50) {
+	return Array.from({length: Math.ceil(arr.length / size)}, (_v, i) =>
+		arr.slice(i * size, i * size + size),
+	)
+}
+
+export function getLocaleFromRequest(req: Request) {
+	const acceptLanguage = req.headers.get('accept-language')
+	const locales = parseAcceptLanguage(acceptLanguage)
+	const locale = locales[0] || 'en-US'
+
+	return locale
+}
+
+export function getEnumValues(enumObj: Object) {
+	return Object.values(enumObj)
+}
+
+export function convertSalesforceFieldTypeToCustomFieldDataType(
+	type: FieldType,
+) {
+	switch (type) {
+		case 'string':
+			return CustomFieldDataType.TEXT
+		case 'boolean':
+			return CustomFieldDataType.SELECT
+		case 'int':
+			return CustomFieldDataType.NUMBER
+		case 'double':
+			return CustomFieldDataType.NUMBER
+		case 'date':
+			return CustomFieldDataType.DATETIME
+		case 'time':
+			return CustomFieldDataType.DATETIME
+		case 'datetime':
+			return CustomFieldDataType.DATETIME
+		case 'phone':
+			return CustomFieldDataType.PHONE
+		case 'url':
+			return CustomFieldDataType.URL
+		case 'email':
+			return CustomFieldDataType.EMAIL
+		default:
+			return CustomFieldDataType.TEXT
+	}
+}
+
+export function mapCustomFieldData(
+	data: z.infer<typeof CustomFieldFormSchema>['customField'],
+) {
+	switch (data.datatype) {
+		case CustomFieldDataType.MONEY:
+			return {
+				value: data.value,
+				currency: data.currency,
+			}
+		case CustomFieldDataType.SELECT:
+			return {
+				value: data.value,
+				possibleValues: data.possibleValues,
+			}
+		case CustomFieldDataType.DATETIME:
+		case CustomFieldDataType.EMAIL:
+		case CustomFieldDataType.URL:
+		case CustomFieldDataType.NUMBER:
+		case CustomFieldDataType.TEXT:
+		case CustomFieldDataType.PHONE:
+			return {
+				value: data.value,
+			}
+	}
+}
+
+export function parseCustomFieldData(
+	customField: Pick<CustomField, 'datatype' | 'defaultData'>,
+) {
+	if (!customField.defaultData) {
+		return {value: undefined, datatype: undefined}
+	}
+
+	switch (customField.datatype) {
+		case CustomFieldDataType.MONEY:
+			return {
+				datatype: CustomFieldDataType.MONEY,
+				...CustomFieldMoneySchema.parse(customField.defaultData),
+			}
+		case CustomFieldDataType.SELECT:
+			return {
+				datatype: CustomFieldDataType.SELECT,
+				...CustomFieldSelectSchema.parse(customField.defaultData),
+			}
+		case CustomFieldDataType.DATETIME:
+			return {
+				datatype: CustomFieldDataType.DATETIME,
+				...CustomFieldDateTimeSchema.parse(customField.defaultData),
+			}
+		case CustomFieldDataType.NUMBER:
+			return {
+				datatype: CustomFieldDataType.NUMBER,
+				...CustomFieldNumberSchema.parse(customField.defaultData),
+			}
+		case CustomFieldDataType.EMAIL:
+			return {
+				datatype: CustomFieldDataType.EMAIL,
+				...CustomFieldEmailSchema.parse(customField.defaultData),
+			}
+		case CustomFieldDataType.URL:
+			return {
+				datatype: CustomFieldDataType.URL,
+				...CustomFieldUrlSchema.parse(customField.defaultData),
+			}
+		case CustomFieldDataType.TEXT:
+			return {
+				datatype: CustomFieldDataType.TEXT,
+				...CustomFieldDefaultSchema.parse(customField.defaultData),
+			}
+		case CustomFieldDataType.PHONE:
+			return {
+				datatype: CustomFieldDataType.PHONE,
+				...CustomFieldDefaultSchema.parse(customField.defaultData),
+			}
+	}
+}
+
+export function isObjectEmpty(
+	obj?: Record<string, any> | Prisma.JsonValue,
+): boolean {
+	if (!obj) return true
+	return Object.keys(obj).length === 0
+}

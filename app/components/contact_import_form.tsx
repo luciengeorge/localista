@@ -8,6 +8,7 @@ import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {Form, useActionData} from '@remix-run/react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
+import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
 import {
 	MatchesSchema,
@@ -16,10 +17,10 @@ import {
 } from '~/routes/contacts_+/import'
 import {type CsvParserResult} from '~/routes/contacts_+/parse'
 import {useIsPending} from '~/utils/misc'
-import {Button} from './button'
 import {Field} from './forms'
 import {ImportContactTable} from './import_contact_table'
 import {Spinner} from './spinner'
+import {Button} from './ui/button'
 
 export const ImportContactSchema = z.object({
 	rows: z.string().refine(value => {
@@ -73,6 +74,7 @@ export function ContactImportForm({
 	})
 	const matchesControl = useInputControl(fields.matches)
 	const isPending = useIsPending()
+	const isLoading = useSpinDelay(isPending)
 
 	return (
 		<>
@@ -102,7 +104,7 @@ export function ContactImportForm({
 						disabled={isPending}
 						className="flex gap-3 items-center"
 					>
-						Import <Spinner active={isPending} />
+						Import <Spinner active={isLoading} />
 					</Button>
 				</div>
 			</Form>

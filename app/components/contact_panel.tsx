@@ -11,12 +11,14 @@ import {
 } from '@headlessui/react'
 import {EllipsisVerticalIcon, XMarkIcon} from '@heroicons/react/24/outline'
 import {Link, useFetcher} from '@remix-run/react'
+import {capitalCase} from 'change-case'
 import clsx from 'clsx'
 import {Fragment, useEffect} from 'react'
 import {type loader} from '~/routes/contacts+/$id'
 import {formatDate} from '~/utils/misc'
-import {Button, buttonVariants} from './button'
+import {ContactAvatar} from './contact_avatar'
 import {MinusSignIcon} from './icons/minus_icon'
+import {Button, buttonVariants} from './ui/button'
 
 export function ContactPanel({
 	contactId,
@@ -92,15 +94,17 @@ export function ContactPanel({
 										</div>
 										<div className="divide-y divide-gray-200">
 											<div className="pb-6">
-												<div className="h-24 bg-primary-700 sm:h-20 lg:h-28" />
+												<div className="h-24 bg-background sm:h-20 lg:h-28" />
 												<div className="-mt-12 flow-root px-4 sm:-mt-8 sm:flex sm:items-end sm:px-6 lg:-mt-16">
 													<div>
 														<div className="-m-1 flex">
-															<div className="inline-flex overflow-hidden rounded-lg border-4 border-primary-700 h-24 w-24 flex-shrink-0 sm:h-40 sm:w-40 lg:h-48 lg:w-48 bg-white items-center justify-center">
-																<span className="font-bold text-[100px] text-primary-700">
-																	{contact?.firstName?.[0]?.toUpperCase()}
-																	{contact?.lastName[0].toUpperCase()}
-																</span>
+															<div className="inline-flex overflow-hidden rounded-lg border-4 border-background h-24 w-24 flex-shrink-0 sm:h-40 sm:w-40 lg:h-48 lg:w-48 bg-white items-center justify-center">
+																{loading ? null : (
+																	<ContactAvatar
+																		contact={contact}
+																		className="bg-transparent !size-auto h-full w-full !text-mega text-secondary"
+																	/>
+																)}
 															</div>
 														</div>
 													</div>
@@ -114,7 +118,9 @@ export function ContactPanel({
 																		id="slide-over-heading"
 																		className="text-xl font-bold text-gray-900 sm:text-2xl"
 																	>
-																		{contact.name}
+																		{capitalCase(
+																			`${contact.firstName} ${contact.lastName}`,
+																		)}
 																	</h3>
 																)}
 															</div>
@@ -233,20 +239,6 @@ export function ContactPanel({
 															) : (
 																<span>
 																	{contact.phone || <MinusSignIcon />}
-																</span>
-															)}
-														</dd>
-													</div>
-													<div className="sm:flex sm:px-6 sm:py-5">
-														<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
-															Mobile Phone
-														</dt>
-														<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0">
-															{loading ? (
-																<div className="h-3 grow bg-secondary-300 rounded-full animate-pulse" />
-															) : (
-																<span>
-																	{contact.mobilePhone || <MinusSignIcon />}
 																</span>
 															)}
 														</dd>

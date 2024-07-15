@@ -1,8 +1,9 @@
 import {Form} from '@remix-run/react'
+import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
-import {Button} from '~/components/button.tsx'
 import {Spinner} from '~/components/spinner.tsx'
-import {useIsPending} from '../utils/misc.ts'
+import {Button} from '~/components/ui/button.tsx'
+import {useIsPending} from '../utils/misc'
 
 const SALESFORCE_PROVIDER_NAME = 'salesforce'
 // to add another provider, set their name here and add it to the providerNames below
@@ -27,6 +28,7 @@ export function ProviderConnectionForm({
 	const label = providerLabels[providerName]
 	const formAction = `/auth/${providerName}`
 	const isPending = useIsPending({formAction})
+	const isLoading = useSpinDelay(isPending)
 	return (
 		<Form
 			className="flex items-center justify-center gap-2"
@@ -46,7 +48,7 @@ export function ProviderConnectionForm({
 						{type} with {label}
 					</span>
 				</span>
-				<Spinner active={isPending} />
+				<Spinner active={isLoading} />
 			</Button>
 		</Form>
 	)

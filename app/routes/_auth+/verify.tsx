@@ -15,11 +15,12 @@ import {
 import {Form, useActionData, useSearchParams} from '@remix-run/react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
+import {useSpinDelay} from 'spin-delay'
 import {serverOnly$} from 'vite-env-only'
 import {z} from 'zod'
-import {Button} from '~/components/button.tsx'
 import {ErrorList, Field} from '~/components/forms.tsx'
 import {Spinner} from '~/components/spinner.tsx'
+import {Button} from '~/components/ui/button.tsx'
 import {requireAnonymous} from '~/utils/auth.server.ts'
 import {
 	VerifySchema,
@@ -32,7 +33,7 @@ import {
 import {validateCSRF} from '~/utils/csrf.server.ts'
 import {prisma} from '~/utils/db.server.ts'
 import {checkHoneypot} from '~/utils/honeypot.server.ts'
-import {getDomainUrl, useIsPending} from '~/utils/misc.ts'
+import {getDomainUrl, useIsPending} from '~/utils/misc'
 import {redirectWithToast} from '~/utils/toast.server.ts'
 import {handleVerification as handleOnboardingVerification} from './onboarding.tsx'
 import {handleVerification as handleResetPasswordVerification} from './reset-password.tsx'
@@ -261,6 +262,7 @@ export async function action({request}: ActionFunctionArgs) {
 export default function Verify() {
 	const [searchParams] = useSearchParams()
 	const isPending = useIsPending()
+	const isLoading = useSpinDelay(isPending)
 	const actionData = useActionData<typeof action>()
 	const [form, fields] = useForm({
 		id: 'verify-form',
@@ -323,7 +325,7 @@ export default function Verify() {
 							<span className="flex gap-2 items-center justify-center">
 								Verify
 							</span>{' '}
-							<Spinner active={isPending} />
+							<Spinner active={isLoading} />
 						</Button>
 					</div>
 				</Form>

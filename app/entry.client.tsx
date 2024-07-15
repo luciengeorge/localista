@@ -13,7 +13,7 @@ startTransition(() => {
 	hydrateRoot(
 		document,
 		<StrictMode>
-			<IntlProvider locale="en">
+			<IntlProvider locale="en-US">
 				<RemixBrowser />
 			</IntlProvider>
 		</StrictMode>,

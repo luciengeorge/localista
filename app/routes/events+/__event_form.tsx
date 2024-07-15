@@ -14,7 +14,6 @@ import {
 	type Event,
 	type EventImage,
 	type EventImageVariant,
-	type Question,
 } from '@prisma/client'
 import {
 	unstable_createMemoryUploadHandler as createMemoryUploadHandler,
@@ -24,16 +23,17 @@ import {
 	type SerializeFrom,
 } from '@remix-run/node'
 import {Form, useActionData} from '@remix-run/react'
+import autosize from 'autosize'
 import clsx from 'clsx'
 import {format, isAfter} from 'date-fns'
 import {fromZonedTime, toZonedTime} from 'date-fns-tz'
 import moment from 'moment-timezone'
-import {useState} from 'react'
+import {useEffect, useRef, useState} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
+import {useSpinDelay} from 'spin-delay'
 import {serverOnly$} from 'vite-env-only'
 import {z} from 'zod'
-import {Button} from '~/components/button.tsx'
 import {
 	ComboboxField,
 	ErrorList,
@@ -45,14 +45,16 @@ import {LocalistaEnvelope} from '~/components/icons/localista_envelope'
 import {PencilEditIcon} from '~/components/icons/pencil_edit_icon'
 import {PinSolidIcon} from '~/components/icons/pin_solid_icon'
 import {Spinner} from '~/components/spinner.tsx'
+import {AspectRatio} from '~/components/ui/aspect-ratio'
+import {Button} from '~/components/ui/button.tsx'
+import {useSupportedCss} from '~/hooks/use_supported_css'
 import {deleteCloudflareImageTask} from '~/tasks/delete_cloudflare_image_task'
 import {requireUser} from '~/utils/auth.server.ts'
-import {requireClient} from '~/utils/client.server.ts'
 import {uploadToCloudflare} from '~/utils/cloudflare.server'
 import {validateCSRF} from '~/utils/csrf.server.ts'
 import {prisma} from '~/utils/db.server.ts'
 import {checkHoneypot} from '~/utils/honeypot.server.ts'
-import {useIsPending} from '~/utils/misc.ts'
+import {useIsPending} from '~/utils/misc'
 import {redirectWithToast} from '~/utils/toast.server.ts'
 
 export const MAX_FILE_SIZE = 1024 * 1024 * 5 // 5MB
@@ -77,12 +79,6 @@ const AddressSchema = z.object({
 	country: z.string({message: 'Please select a country'}),
 	latitude: z.number().optional(),
 	longitude: z.number().optional(),
-})
-
-export const QuestionFieldsetSchema = z.object({
-	id: z.string().optional(),
-	question: z.string().optional(),
-	required: z.boolean().optional(),
 })
 
 export const EventFormSchema = z.object({
@@ -111,8 +107,7 @@ export const EventFormSchema = z.object({
 })
 
 export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
-	await requireUser(request)
-	const client = await requireClient(request)
+	const {client} = await requireUser(request)
 	const uploadHandler = createMemoryUploadHandler({maxPartSize: MAX_FILE_SIZE})
 
 	const formData = await parseMultipartFormData(request, uploadHandler)
@@ -296,7 +291,6 @@ export function EventForm({
 				Address,
 				'street' | 'street2' | 'city' | 'state' | 'postalCode' | 'country'
 			> | null
-			questions: Array<Pick<Question, 'id' | 'question' | 'required'>>
 			image:
 				| (Pick<EventImage, 'id'> & {
 						variants: Array<Pick<EventImageVariant, 'url'>>
@@ -337,6 +331,7 @@ export function EventForm({
 	const address = fields.address.getFieldset()
 
 	const isPending = useIsPending()
+	const isLoading = useSpinDelay(isPending)
 	const {target, client} = usePlaceKit(placeKitApiKey)
 	const street = useInputControl(address.street)
 	const city = useInputControl(address.city)
@@ -345,6 +340,7 @@ export function EventForm({
 	const country = useInputControl(address.country)
 	const latitude = useInputControl(address.latitude)
 	const longitude = useInputControl(address.longitude)
+	const isFieldSizingSupported = useSupportedCss('field-sizing:content')
 	client?.on('pick', (_value, item, _index) => {
 		street.change(item.name)
 		city.change(item.county || item.city)
@@ -360,6 +356,13 @@ export function EventForm({
 		event?.image?.variants?.[0].url || null,
 	)
 	const [imageLoaded, setImageLoaded] = useState(false)
+	const textAreaRef = useRef<HTMLTextAreaElement>(null)
+
+	useEffect(() => {
+		if (isFieldSizingSupported || !textAreaRef.current) return
+
+		autosize(textAreaRef.current)
+	}, [isFieldSizingSupported])
 
 	return (
 		<Form method="POST" {...getFormProps(form)} encType="multipart/form-data">
@@ -562,17 +565,19 @@ export function EventForm({
 								className: 'text-secondary-700',
 							}}
 							errors={fields.description.errors}
+							wrapperClassName="wrapper"
+							ref={textAreaRef}
 						/>
 					</div>
 					<div className="order-1 md:order-2">
 						<fieldset {...getFieldsetProps(fields.image)}>
 							<div className="flex flex-col">
 								<div className="w-full">
-									<div className="relative h-[500px] w-full sm:mx-auto">
+									<div className="relative w-full sm:mx-auto">
 										<label
 											htmlFor={fields.image.id}
 											className={clsx(
-												'group absolute h-[500px] w-full md:mx-auto rounded-lg',
+												'group absolute w-full md:mx-auto rounded-lg',
 												{
 													'bg-accent opacity-80 focus-within:opacity-100 hover:opacity-100':
 														!previewImage,
@@ -581,19 +586,21 @@ export function EventForm({
 											)}
 										>
 											{previewImage ? (
-												<div className="relative">
-													<img
-														src={previewImage}
-														alt={event?.title ?? 'Event Image'}
-														loading="lazy"
-														onLoad={() => setImageLoaded(true)}
-														className={clsx(
-															'h-[500px] w-full md:w-full md:mx-auto rounded-lg object-cover objec-center',
-															{
-																'animate-bg-pulse': !imageLoaded,
-															},
-														)}
-													/>
+												<div className="relative w-full">
+													<AspectRatio ratio={16 / 9}>
+														<img
+															src={previewImage}
+															alt={event?.title ?? 'Event Image'}
+															loading="lazy"
+															onLoad={() => setImageLoaded(true)}
+															className={clsx(
+																'w-full h-full md:mx-auto rounded-lg object-cover object-center',
+																{
+																	'animate-bg-pulse': !imageLoaded,
+																},
+															)}
+														/>
+													</AspectRatio>
 													{existingImage ? (
 														<div className="pointer-events-none absolute right-3 top-3 rounded-sm bg-background px-2 py-1 text-sm text-secondary-foreground shadow-md">
 															<PencilEditIcon />
@@ -605,10 +612,14 @@ export function EventForm({
 													)}
 												</div>
 											) : (
-												<div
-													className={`flex h-[500px] w-full md:w-full md:mx-auto items-center justify-center rounded-lg border ${fields.image.errors?.length ? 'border-foreground-destructive' : 'border-foreground-muted'} text-4xl text-muted-foreground`}
-												>
-													<LocalistaEnvelope className="size-1/4" />
+												<div className="w-full">
+													<AspectRatio ratio={16 / 9}>
+														<div
+															className={`flex h-full w-full md:w-full md:mx-auto items-center justify-center rounded-lg border ${fields.image.errors?.length ? 'border-foreground-destructive' : 'border-foreground-muted'} text-4xl text-muted-foreground`}
+														>
+															<LocalistaEnvelope className="size-1/4" />
+														</div>
+													</AspectRatio>
 												</div>
 											)}
 											{existingImage ? (
@@ -675,7 +686,7 @@ export function EventForm({
 					}
 				>
 					<span>Save</span>
-					<Spinner active={isPending} />
+					<Spinner active={isLoading} />
 				</Button>
 				<Button
 					variant="outline"
@@ -687,7 +698,7 @@ export function EventForm({
 				>
 					<span>Save for later</span>
 				</Button>
-				<Spinner active={isPending} />
+				<Spinner active={isLoading} />
 			</div>
 		</Form>
 	)

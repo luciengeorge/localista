@@ -10,14 +10,12 @@ import {add, startOfHour, sub} from 'date-fns'
 import moment from 'moment-timezone'
 import eventFormAssetUrl from '~/assets/stylesheets/events/form.css?url'
 import {requireUser} from '~/utils/auth.server.ts'
-import {requireClient} from '~/utils/client.server.ts'
 import {EventForm, action} from './__event_form.tsx'
 
 export {action}
 
 export async function loader({request}: LoaderFunctionArgs) {
 	await requireUser(request)
-	await requireClient(request)
 
 	const localTimezone = getLocalTimeZone()
 	const now = new Date()

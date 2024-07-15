@@ -24,8 +24,8 @@ import {Popover, PopoverContent, PopoverTrigger} from '~/components/ui/popover'
 
 import clsx from 'clsx'
 import {ScrollArea} from '~/components/ui/scroll-area'
-import {Button} from './button'
-import {Input, type InputProps} from './input'
+import {Button} from './ui/button'
+import {Input, type InputProps} from './ui/input'
 
 type PhoneInputProps = Omit<
 	React.InputHTMLAttributes<HTMLInputElement>,
@@ -93,7 +93,7 @@ const CountrySelect = ({
 			<PopoverTrigger asChild>
 				<Button
 					type="button"
-					variant={'outline'}
+					variant={'default'}
 					className={clsx(
 						'flex gap-1 rounded-e-none rounded-s-lg !px-3 !py-2 border border-input hover:!ring-primary hover:!border-input',
 					)}
@@ -108,13 +108,13 @@ const CountrySelect = ({
 					/>
 				</Button>
 			</PopoverTrigger>
-			<PopoverContent className="w-[300px] p-0">
+			<PopoverContent className="w-[300px]">
 				<Command>
 					<CommandList>
 						<ScrollArea className="h-72">
 							<CommandInput
 								placeholder="Search country..."
-								className="border-input focus:!border-input my-2 focus:!ring-primary"
+								className="border-input focus:!border-input m-2 focus:!ring-primary"
 							/>
 							<CommandEmpty>No country found.</CommandEmpty>
 							<CommandGroup>

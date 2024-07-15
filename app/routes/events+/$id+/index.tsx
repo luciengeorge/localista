@@ -15,7 +15,7 @@ import {formatAddress} from '~/utils/event_address'
 import {formatDate, formatTime} from '~/utils/misc'
 
 type LoaderReturnType = ReturnType<typeof eventLoader>
-type AwaitedLoaderReturnType = Awaited<
+export type AwaitedLoaderReturnType = Awaited<
 	ReturnType<Awaited<LoaderReturnType>['json']>
 >
 

@@ -10,9 +10,9 @@ import {
 import {CsvError, parse, type Info, type Options} from 'csv-parse'
 import {z} from 'zod'
 import {requireUser} from '~/utils/auth.server'
-import {requireClient} from '~/utils/client.server'
 import {validateCSRF} from '~/utils/csrf.server'
 import {checkHoneypot} from '~/utils/honeypot.server'
+import {castValue} from '~/utils/misc'
 import {MAX_FILE_SIZE} from '../events+/__event_form'
 
 export const UPLOAD_FILE_INTENT = 'UPLOAD_FILE'
@@ -34,7 +34,20 @@ async function parseCSV(content: string): Promise<CsvParserResult> {
 		columns: true,
 		skipEmptyLines: true,
 		trim: true,
-		cast: false,
+		cast: (value, context) => {
+			if (context.header) {
+				return value
+			}
+
+			if (
+				typeof context.column === 'string' &&
+				context.column.match(/phone/i)
+			) {
+				return value
+			}
+
+			return castValue(value)
+		},
 		encoding: 'utf-8' as BufferEncoding,
 	} as Options
 	return new Promise((resolve, reject) => {
@@ -60,7 +73,6 @@ export async function loader({request}: LoaderFunctionArgs) {
 }
 
 export async function action({request}: ActionFunctionArgs) {
-	await requireClient(request)
 	await requireUser(request)
 	const uploadHandler = createMemoryUploadHandler({
 		maxPartSize: MAX_FILE_SIZE,
@@ -114,7 +126,7 @@ export async function action({request}: ActionFunctionArgs) {
 			},
 		)
 	}
-	console.log(submission.value)
+
 	return json({status: 'success', result: submission.value} as const, {
 		status: 200,
 	})

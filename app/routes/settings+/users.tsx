@@ -18,22 +18,22 @@ import {Form, useActionData, useLoaderData} from '@remix-run/react'
 import {Fragment, useRef, useState} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
+import {useSpinDelay} from 'spin-delay'
 import {parse} from 'tldts'
 import {z} from 'zod'
-import {Button} from '~/components/button.tsx'
 import {VerificationEmail} from '~/components/emails/verification_email.tsx'
 import {ErrorList, Field} from '~/components/forms.tsx'
 import {TeamAddIcon} from '~/components/icons/team_add_icon.tsx'
 import {Spinner} from '~/components/spinner.tsx'
+import {Button} from '~/components/ui/button.tsx'
 import {User} from '~/components/user.tsx'
 import {requireUser} from '~/utils/auth.server.ts'
 import {UserSchema, redirectToQueryParam} from '~/utils/auth_schemas.ts'
 import {requireClient} from '~/utils/client.server.ts'
-import {validateCSRF} from '~/utils/csrf.server.ts'
 import {prisma} from '~/utils/db.server.ts'
 import {sendEmail} from '~/utils/email.server.ts'
-import {checkHoneypot} from '~/utils/honeypot.server.ts'
-import {useIsPending} from '~/utils/misc.ts'
+import {validatePostRequest} from '~/utils/forms.server.ts'
+import {useIsPending} from '~/utils/misc'
 import {createToastHeaders} from '~/utils/toast.server.ts'
 import {prepareVerification} from '../_auth+/verify.tsx'
 
@@ -60,8 +60,7 @@ export const meta: MetaFunction = ({matches}) => {
 }
 
 export async function loader({request}: LoaderFunctionArgs) {
-	const currentUser = await requireUser(request)
-	const client = await requireClient(request)
+	const {user: currentUser, client} = await requireUser(request)
 	const users = await prisma.user.findMany({
 		where: {client: {id: client.id}},
 		select: {id: true, email: true, name: true},
@@ -73,9 +72,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 
 export async function action({request}: ActionFunctionArgs) {
 	const client = await requireClient(request)
-	const formData = await request.formData()
-	await validateCSRF(formData, request.headers)
-	checkHoneypot(formData)
+	const formData = await validatePostRequest(request)
 
 	const submission = await parseWithZod(formData, {
 		schema: UserSchema.superRefine(async (data, ctx) => {
@@ -175,6 +172,7 @@ export default function UserSettings() {
 		shouldRevalidate: 'onBlur',
 	})
 	const isPending = useIsPending()
+	const isLoading = useSpinDelay(isPending)
 	const [open, setOpen] = useState(false)
 	const ref = useRef<HTMLInputElement>(null)
 
@@ -278,10 +276,10 @@ export default function UserSettings() {
 																<span className="flex gap-2 items-center justify-center">
 																	Onboard
 																</span>
-																{isPending ? null : (
+																{isLoading ? null : (
 																	<PaperAirplaneIcon className="size-4" />
 																)}
-																<Spinner active={isPending} />
+																<Spinner active={isLoading} />
 															</Button>
 															<button
 																type="button"

@@ -4,15 +4,16 @@ import {
 	useForm,
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {CustomFieldType} from '@prisma/client'
+import {Channel, CustomFieldDataType, CustomFieldType} from '@prisma/client'
 import {
 	json,
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
 } from '@remix-run/node'
 import {Link, useFetcher} from '@remix-run/react'
-import {camelCase, capitalCase} from 'change-case'
+import {capitalCase} from 'change-case'
 import clsx from 'clsx'
+import parsecurrency from 'parsecurrency'
 
 import {useCallback, useMemo, useRef, useState} from 'react'
 import {useDropzone} from 'react-dropzone-esm'
@@ -21,7 +22,6 @@ import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import stringSimilarity from 'string-similarity'
 import {serverOnly$} from 'vite-env-only'
 import {z} from 'zod'
-import {Button, buttonVariants} from '~/components/button'
 import {
 	ContactImportForm,
 	ImportContactSchema,
@@ -33,17 +33,20 @@ import {CloudUploadIcon} from '~/components/icons/cloud_upload_icon'
 import {ContactAddIcon} from '~/components/icons/contact_add_icon'
 import {FileIcon} from '~/components/icons/file_icon'
 import {Spinner} from '~/components/spinner'
+import {Button, buttonVariants} from '~/components/ui/button'
 import {
 	UPLOAD_FILE_INTENT,
 	UploadFileSchema,
 	type action as parseAction,
 } from '~/routes/contacts_+/parse'
-import {uploadCloudflareImageTask} from '~/tasks/upload_cloudflare_image_task'
+import {
+	batchUploadCloudflareImagesTask,
+	type ImageToUploadSchema,
+} from '~/tasks/batch_upload_cloudflare_images_task'
 import {requireUser} from '~/utils/auth.server'
-import {requireClient} from '~/utils/client.server'
-import {validateCSRF} from '~/utils/csrf.server'
+import {getCode} from '~/utils/currencies'
 import {prisma} from '~/utils/db.server'
-import {checkHoneypot} from '~/utils/honeypot.server'
+import {validatePostRequest} from '~/utils/forms.server'
 import {isEmpty, isNotEmpty} from '~/utils/misc'
 import {redirectWithToast} from '~/utils/toast.server'
 
@@ -52,19 +55,23 @@ export const RowSchema = z.record(z.string(), z.any().optional())
 export const RowsSchema = z.array(RowSchema)
 export const ContactSchema = z
 	.object({
+		channel: z.nativeEnum(Channel).optional(),
 		firstName: z.string(),
 		lastName: z.string(),
 		email: z.string().email(),
-		phone: z.string().optional(),
-		birthdate: z.string().optional(),
-		photoUrl: z.string().optional(),
-		instagramHandle: z.string().optional(),
-		description: z.string().optional(),
+		phone: z.string().optional().nullable(),
+		birthdate: z.string().optional().nullable(),
+		photoUrl: z.string().optional().nullable(),
+		instagramHandle: z.string().optional().nullable(),
+		description: z.string().optional().nullable(),
 	})
 	.passthrough()
+const CustomFieldSchema = z.record(
+	z.string(),
+	z.object({type: z.nativeEnum(CustomFieldDataType), value: z.string()}),
+)
 
 export const ContactsSchema = z.array(ContactSchema)
-
 const convertRowKeys = serverOnly$(
 	(
 		rows: z.infer<typeof RowsSchema>,
@@ -74,10 +81,10 @@ const convertRowKeys = serverOnly$(
 			const newRow: {[key: string]: any} = {}
 			for (const [header, value] of Object.entries(row)) {
 				const field = matches[header]
-				if (field) {
+				if (field && field in ContactSchema.shape) {
 					newRow[field] = value
 				} else {
-					newRow[camelCase(header)] = value
+					newRow[header] = {type: field, value}
 				}
 			}
 			return newRow
@@ -108,11 +115,8 @@ export async function loader({request}: LoaderFunctionArgs) {
 }
 
 export async function action({request}: ActionFunctionArgs) {
-	const client = await requireClient(request)
-	await requireUser(request)
-	const formData = await request.formData()
-	await validateCSRF(formData, request.headers)
-	checkHoneypot(formData)
+	const {client} = await requireUser(request)
+	const formData = await validatePostRequest(request)
 	const submission = parseWithZod(formData, {
 		schema: ImportContactSchema.transform((data, ctx) => {
 			const matches = JSON.parse(data.matches || '{}')
@@ -122,7 +126,7 @@ export async function action({request}: ActionFunctionArgs) {
 			if (!parsedMatches.success) {
 				ctx.addIssue({
 					code: z.ZodIssueCode.custom,
-					message: parsedMatches.error.message,
+					message: 'Invalid match between rows and fields',
 					path: ['matches'],
 				})
 				return z.NEVER
@@ -130,7 +134,7 @@ export async function action({request}: ActionFunctionArgs) {
 			if (!parsedRows.success) {
 				ctx.addIssue({
 					code: z.ZodIssueCode.custom,
-					message: parsedRows.error.message,
+					message: 'Invalid rows',
 					path: ['rows'],
 				})
 				return z.NEVER
@@ -140,7 +144,7 @@ export async function action({request}: ActionFunctionArgs) {
 			if (!parsedContacts.success) {
 				ctx.addIssue({
 					code: z.ZodIssueCode.custom,
-					message: parsedContacts.error.message,
+					message: 'Invalid rows',
 					path: ['rows'],
 				})
 				return z.NEVER
@@ -161,107 +165,139 @@ export async function action({request}: ActionFunctionArgs) {
 	}
 
 	const {contacts} = submission.value
+	const imagesToUpload = new Array<z.infer<typeof ImageToUploadSchema>>()
 
-	const uniqueIds = new Set()
+	try {
+		await prisma.$transaction(async _tx => {
+			await Promise.all(
+				contacts.map(async contact => {
+					const {
+						channel,
+						firstName,
+						lastName,
+						email,
+						phone,
+						description,
+						instagramHandle,
+						birthdate,
+						photoUrl,
+						...customFields
+					} = contact
+					const data = {
+						preferredCommunicationChannel: channel,
+						firstName,
+						lastName,
+						email,
+						phone,
+						description,
+						instagramHandle,
+						birthdate,
+						clientId: client.id,
+					}
 
-	prisma.$transaction(async _tx => {
-		await Promise.all(
-			contacts.map(async contact => {
-				const {
-					firstName,
-					lastName,
-					email,
-					phone,
-					mobilePhone,
-					description,
-					instagramHandle,
-					birthdate,
-					photoUrl,
-					...customFields
-				} = contact
-				const data = {
-					firstName,
-					lastName,
-					email,
-					phone,
-					mobilePhone,
-					description,
-					instagramHandle,
-					birthdate,
-					photoUrl,
-					clientId: client.id,
-				}
-
-				const dbContact = await prisma.contact.upsert({
-					where: {
-						clientId_email: {
-							clientId: client.id,
-							email,
+					const dbContact = await prisma.contact.upsert({
+						where: {
+							clientId_email: {
+								clientId: client.id,
+								email,
+							},
 						},
-					},
-					create: data,
-					update: data,
-					select: {id: true},
-				})
+						create: data,
+						update: data,
+						select: {id: true},
+					})
 
-				void uploadCloudflareImageTask.trigger({
-					photoUrl,
-					contactId: dbContact.id,
-				})
-
-				await Promise.all(
-					Object.entries(customFields).map(async ([key, value]) => {
-						const customField = await prisma.customField.upsert({
-							where: {
-								clientId_type_name: {
-									clientId: client.id,
-									name: key,
-									type: CustomFieldType.CONTACT,
-								},
-							},
-							create: {
-								clientId: client.id,
-								name: key,
-								type: CustomFieldType.CONTACT,
-								datatype: typeof value,
-								label: capitalCase(key),
-							},
-							update: {
-								clientId: client.id,
-								name: key,
-								type: CustomFieldType.CONTACT,
-								datatype: typeof value,
-								label: capitalCase(key),
-							},
-							select: {id: true},
+					if (dbContact.id) {
+						imagesToUpload.push({
+							contactId: dbContact.id,
+							photoUrl: photoUrl || undefined,
 						})
-						if (customField) {
-							await prisma.contactCustomField.upsert({
-								where: {
-									customFieldId_contactId: {
-										contactId: dbContact.id,
-										customFieldId: customField.id,
+					}
+
+					const parsedCustomFields = CustomFieldSchema.parse(customFields)
+
+					await Promise.all(
+						Object.entries(parsedCustomFields).map(
+							async ([customFieldName, properties]) => {
+								const customField = await prisma.customField.upsert({
+									where: {
+										clientId_type_name: {
+											clientId: client.id,
+											name: customFieldName,
+											type: CustomFieldType.CONTACT,
+										},
 									},
-								},
-								create: {
-									contactId: dbContact.id,
-									customFieldId: customField.id,
-									value: (value as any).toString(),
-								},
-								update: {value: (value as any).toString()},
-							})
-						}
-					}),
-				)
-				uniqueIds.add(dbContact.id)
-			}),
-		)
+									create: {
+										clientId: client.id,
+										name: customFieldName,
+										type: CustomFieldType.CONTACT,
+										datatype: properties.type,
+										label: capitalCase(customFieldName),
+									},
+									update: {
+										clientId: client.id,
+										name: customFieldName,
+										type: CustomFieldType.CONTACT,
+										datatype: properties.type,
+										label: capitalCase(customFieldName),
+									},
+									select: {id: true, datatype: true},
+								})
+								if (customField) {
+									const money =
+										customField.datatype === CustomFieldDataType.MONEY
+											? parsecurrency(properties.value)
+											: undefined
+
+									const currency =
+										money && Boolean(money.symbol)
+											? getCode(money.symbol)
+											: money && Boolean(money.currency)
+												? money.currency
+												: null
+									const data = money
+										? {
+												value: money.value,
+												currency: currency,
+											}
+										: {value: properties.value}
+									await prisma.contactCustomField.upsert({
+										where: {
+											customFieldId_contactId: {
+												contactId: dbContact.id,
+												customFieldId: customField.id,
+											},
+										},
+										create: {
+											contactId: dbContact.id,
+											customFieldId: customField.id,
+											data,
+										},
+										update: {data},
+									})
+								}
+							},
+						),
+					)
+				}),
+			)
+		})
+	} catch (e) {
+		throw await redirectWithToast('.', {
+			status: 'error',
+			title: 'Failed to import contacts',
+			description: 'An error occurred while importing your contacts',
+		})
+	}
+
+	void batchUploadCloudflareImagesTask.trigger({
+		imagesToUpload: imagesToUpload,
 	})
 
 	return await redirectWithToast('/contacts', {
 		status: 'success',
-		title: 'Contacts imported successfully',
-		description: `You have successfully imported ${uniqueIds.size} contacts`,
+		title: 'Your contacts are being imported',
+		description: `We're importing your contacts. This may take a few minutes.`,
 	})
 }
 
@@ -434,6 +470,9 @@ export default function ContactImport() {
 					</div>
 					<div className="w-3/4 mx-auto">
 						<ErrorList errors={fields.file.errors} />
+					</div>
+					<div className="w-3/4 mx-auto">
+						<ErrorList errors={form.errors} id={form.errorId} />
 					</div>
 					{isEmpty(files) ? (
 						<div className="flex items-center justify-center gap-10 flex-col mt-3">

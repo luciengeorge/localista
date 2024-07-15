@@ -6,7 +6,6 @@ import {countries as countriesList} from 'countries-list'
 import {add, startOfHour, sub} from 'date-fns'
 import moment from 'moment-timezone'
 import {requireUser} from '~/utils/auth.server.ts'
-import {requireClient} from '~/utils/client.server.ts'
 import {prisma} from '~/utils/db.server.ts'
 import {EventForm, action} from './__event_form.tsx'
 
@@ -17,7 +16,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	invariantResponse(id, 'Event ID is required', {status: 400})
 
 	await requireUser(request)
-	await requireClient(request)
 	const event = await prisma.event.findUnique({
 		where: {id: id},
 		omit: {
@@ -26,13 +24,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			clientId: true,
 		},
 		include: {
-			questions: {
-				select: {
-					id: true,
-					question: true,
-					required: true,
-				},
-			},
 			image: {
 				select: {
 					id: true,

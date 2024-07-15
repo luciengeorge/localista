@@ -4,7 +4,7 @@ import jsforce, {
 } from 'jsforce'
 import {type z} from 'zod'
 import {prisma} from '../db.server.ts'
-import {isNotEmpty} from '../misc.ts'
+import {isNotEmpty} from '../misc'
 import {CALLBACK_URL} from '../providers/salesforce.server.ts'
 import {type AccountSchema, type ContactSchema} from './schema.server.ts'
 import {type SalesforcePartialConnection} from './utils.server.ts'

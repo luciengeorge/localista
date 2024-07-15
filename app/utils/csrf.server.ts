@@ -16,7 +16,6 @@ export async function validateCSRF(formData: FormData, headers: Headers) {
 		await csrf.validate(formData, headers)
 	} catch (error) {
 		if (error instanceof CSRFError) {
-			console.log({error})
 			throw new Response('Invalid CSRF token', {status: 403})
 		}
 		throw error

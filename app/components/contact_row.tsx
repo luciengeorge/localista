@@ -1,131 +1,124 @@
 import {MinusIcon} from '@heroicons/react/24/outline'
 import {type CustomField as CustomFieldType} from '@prisma/client'
 import {type SerializeFrom} from '@remix-run/node'
-import {Link, useFetcher} from '@remix-run/react'
+import {Link} from '@remix-run/react'
 import {capitalCase} from 'change-case'
-import clsx from 'clsx'
-import {useEffect, useState} from 'react'
-import {type loader} from '~/routes/contacts+/$id.image'
+import {useState} from 'react'
+import {parsePhoneNumber} from 'react-phone-number-input'
+import {match} from 'ts-pattern'
 import {type EditableContact} from '~/routes/contacts+/__contact_form'
+import {ChannelForm} from './channel_form'
 import {ConfirmDeleteDialog} from './confirm_delete_dialog'
+import {ContactAvatar} from './contact_avatar'
 import {CustomField} from './custom_field'
 import {ArrowExpandIcon} from './icons/arrow_expand_icon'
 import {EditIcon} from './icons/edit_icon'
 import {TrashIcon} from './icons/trash_icon'
+import {buttonVariants} from './ui/button'
 
 export function ContactRow({
 	contact,
 	index,
 	total,
-	instanceUrl,
 	customFields,
 	page,
 	setContactId,
+	visibleColumns,
+	selectedContacts,
+	setSelectedContacts,
 }: {
 	contact: SerializeFrom<EditableContact>
 	index: number
 	total: number
-	instanceUrl?: string
 	customFields: Array<
-		Pick<CustomFieldType, 'id' | 'name' | 'label' | 'datatype'>
+		Pick<CustomFieldType, 'id' | 'name' | 'label' | 'datatype' | 'defaultData'>
 	>
-	page: number
+	page?: number
 	setContactId: React.Dispatch<React.SetStateAction<string | null>>
+	visibleColumns: Array<string>
+	selectedContacts?: EditableContact[]
+	setSelectedContacts?: React.Dispatch<React.SetStateAction<EditableContact[]>>
 }) {
 	const [open, setOpen] = useState(false)
-	const birthdate = contact.birthdate
-		? new Date(contact.birthdate).toLocaleDateString('en-US', {
-				month: 'long',
-				day: 'numeric',
-				year: 'numeric',
-			})
-		: null
+	const birthdate = contact.birthdate ? (
+		new Date(contact.birthdate).toLocaleDateString('en-US', {
+			month: 'long',
+			day: 'numeric',
+			year: 'numeric',
+		})
+	) : (
+		<MinusIcon className="size-4 text-gray-500" />
+	)
+	const phoneNumber = contact.phone ? (
+		parsePhoneNumber(contact.phone)?.formatInternational()
+	) : (
+		<MinusIcon className="size-4 text-gray-500" />
+	)
 	const fullName = capitalCase(`${contact.firstName} ${contact.lastName}`)
-	const fetcher = useFetcher<typeof loader>()
-	const [imageUrl, setImageUrl] = useState<string | null | undefined>(undefined)
-
-	useEffect(() => {
-		if (fetcher.state === 'idle' && !fetcher.data) {
-			fetcher.load(`/contacts/${contact.id}/image`)
-		}
-
-		if (fetcher.data && imageUrl === undefined) {
-			setImageUrl(fetcher.data.url)
-		}
-
-		setImageUrl(fetcher.data?.url)
-	}, [contact.id, fetcher, imageUrl])
 
 	return (
 		<tr key={contact.id}>
-			<td
-				className={clsx(
-					index !== total - 1 ? 'border-b border-gray-200' : '',
-					'whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6 lg:pl-8',
-				)}
-				data-label="Name"
-			>
-				{imageUrl ? (
-					<img src={imageUrl} alt={fullName} className="size-5 rounded-full" />
-				) : (
-					<div className="size-6 rounded-full bg-secondary-100 flex items-center justify-center text-xs">
-						{contact.firstName?.[0]?.toUpperCase()}
-						{contact.lastName?.[0]?.toUpperCase()}
-					</div>
-				)}
+			{selectedContacts && setSelectedContacts ? (
+				<td className="td relative px-7 sm:w-12 sm:px-6" scope="row">
+					{selectedContacts.includes(contact) && (
+						<div className="absolute inset-y-0 left-0 w-0.5 bg-primary-600" />
+					)}
+					<label htmlFor="select" className="sr-only">
+						select {capitalCase(`${contact.firstName} ${contact.lastName}`)}
+					</label>
+					<input
+						id="select"
+						type="checkbox"
+						className="absolute left-4 top-1/2 -mt-2 h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-600"
+						value={contact.id}
+						checked={selectedContacts.includes(contact)}
+						onChange={e =>
+							setSelectedContacts(
+								e.target.checked
+									? [...selectedContacts, contact]
+									: selectedContacts.filter(p => p !== contact),
+							)
+						}
+					/>
+				</td>
+			) : null}
+			<td className="td" data-label="Avatar" scope="row">
+				<ContactAvatar contact={contact} />
 			</td>
-			<td
-				className={clsx(
-					index !== total - 1 ? 'border-b border-gray-200' : '',
-					'whitespace-nowrap px-3 py-4 text-sm text-gray-500',
-				)}
-				data-label="First Name"
-			>
-				{contact.firstName ?? <MinusIcon className="size-4 text-gray-500" />}
-			</td>
-			<td
-				className={clsx(
-					index !== total - 1 ? 'border-b border-gray-200' : '',
-					'whitespace-nowrap px-3 py-4 text-sm text-gray-500',
-				)}
-				data-label="Last Name"
-			>
-				{contact.lastName ?? <MinusIcon className="size-4 text-gray-500" />}
-			</td>
-			<td
-				className={clsx(
-					index !== total - 1 ? 'border-b border-gray-200' : '',
-					'whitespace-nowrap px-3 py-4 text-sm text-gray-500',
-				)}
-				data-label="Email"
-			>
-				{contact.email ?? <MinusIcon className="size-4 text-gray-500" />}
-			</td>
-			<td
-				className={clsx(
-					index !== total - 1 ? 'border-b border-gray-200' : '',
-					'whitespace-nowrap px-3 py-4 text-sm text-gray-500',
-				)}
-				data-label="Phone"
-			>
-				{contact.phone ?? <MinusIcon className="size-4 text-gray-500" />}
-			</td>
-			<td
-				className={clsx(
-					index !== total - 1 ? 'border-b border-gray-200' : '',
-					'whitespace-nowrap px-3 py-4 text-sm text-gray-500',
-				)}
-				data-label="Birthdate"
-			>
-				{birthdate ?? <MinusIcon className="size-4 text-gray-500" />}
-			</td>
+			{visibleColumns.map(column => (
+				<td
+					key={column}
+					className="td"
+					scope="row"
+					data-label={capitalCase(column)}
+				>
+					{match(column)
+						.with('birthdate', () => birthdate)
+						.with('phone', () => phoneNumber)
+						.with('channel', () => <ChannelForm contact={contact} />)
+						.with('instagramHandle', () => (
+							<Link
+								to={`https://instagram.com/${contact.instagramHandle?.startsWith('@') ? contact.instagramHandle.substring(1) : contact.instagramHandle}`}
+								className={buttonVariants({variant: 'link', shape: 'sharp'})}
+								target="_blank"
+							>
+								{contact.instagramHandle}
+							</Link>
+						))
+						.otherwise(
+							() =>
+								// @ts-ignore
+								contact[column] || (
+									<MinusIcon className="size-4 text-gray-500" />
+								),
+						)}
+				</td>
+			))}
 			{customFields.map(customField => (
 				<td
 					key={customField.id}
-					className={clsx(
-						index !== total - 1 ? 'border-b border-gray-200' : '',
-						'whitespace-nowrap px-3 py-4 text-sm text-gray-500',
-					)}
+					className="td"
+					scope="row"
 					data-label={customField.label}
 				>
 					<CustomField
@@ -134,20 +127,18 @@ export function ContactRow({
 					/>
 				</td>
 			))}
-			<td
-				className={clsx(
-					'py-4 px-3 text-right text-sm font-medium sm:pr-8 lg:pr-8',
-					index !== total - 1 ? 'border-b border-gray-200' : '',
-				)}
-				data-label="Actions"
-			>
+			<td className="td" scope="row" data-label="Actions">
 				<div className="flex items-center justify-end gap-3">
 					<button type="button" onClick={() => setContactId(contact.id)}>
 						<span className="sr-only">View</span>
 						<ArrowExpandIcon className="size-5" />
 					</button>
 					<Link
-						to={`/contacts/${contact.id}/edit?page=${page}`}
+						to={
+							page
+								? `/contacts/${contact.id}/edit?page=${page}`
+								: `/contacts/${contact.id}/edit`
+						}
 						prefetch="intent"
 					>
 						<EditIcon className="size-5" />

@@ -1,18 +1,16 @@
 import {json, type LoaderFunctionArgs} from '@remix-run/node'
 import {Link, useLoaderData} from '@remix-run/react'
 import {useState} from 'react'
-import {buttonVariants} from '~/components/button'
 import {EventPanel} from '~/components/event_panel'
 import {EventRow} from '~/components/event_row.tsx'
 import {CalendarAddIcon} from '~/components/icons/calendar_add_icon'
+import {buttonVariants} from '~/components/ui/button'
 import {requireUser} from '~/utils/auth.server.ts'
-import {requireClient} from '~/utils/client.server.ts'
 import {prisma} from '~/utils/db.server.ts'
 import {isEmpty} from '~/utils/misc'
 
 export async function loader({request}: LoaderFunctionArgs) {
-	await requireUser(request)
-	const client = await requireClient(request)
+	const {client} = await requireUser(request)
 
 	const events = await prisma.event.findMany({
 		where: {clientId: client.id},
@@ -33,11 +31,11 @@ export default function Events() {
 
 	return (
 		<div className="flex flex-col h-full">
-			<div className="sm:flex sm:items-center">
+			<div className="sm:flex sm:items-center sm:justify-between">
 				<div className="sm:flex-auto">
 					<h2 className="heading">Events</h2>
 				</div>
-				<div className="mt-4 sm:ml-16 sm:mt-0 sm:flex-none">
+				<div className="mt-4 sm:mt-0 sm:flex-none">
 					<Link to="./new" className={buttonVariants({variant: 'primary'})}>
 						Add Event
 					</Link>

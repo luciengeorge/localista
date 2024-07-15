@@ -1,6 +1,6 @@
 import {isRouteErrorResponse, useParams, useRouteError} from '@remix-run/react'
 import {type ErrorResponse} from '@remix-run/router'
-import {getErrorMessage} from '~/utils/misc.ts'
+import {getErrorMessage} from '~/utils/misc'
 
 type StatusHandler = (info: {
 	error: ErrorResponse
@@ -23,7 +23,10 @@ export function GeneralErrorBoundary({
 	const error = useRouteError()
 	const params = useParams()
 
-	if (typeof document !== 'undefined') {
+	if (
+		typeof document !== 'undefined' &&
+		process.env.NODE_ENV === 'development'
+	) {
 		console.error(error)
 	}
 

@@ -3,20 +3,19 @@ import {json, type LoaderFunctionArgs} from '@remix-run/node'
 import {Form, useLoaderData} from '@remix-run/react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
-import {Button} from '~/components/button.tsx'
+import {useSpinDelay} from 'spin-delay'
 import {
 	ProviderConnectionForm,
 	providerNames,
 } from '~/components/provider_connection_form.tsx'
 import {Spinner} from '~/components/spinner.tsx'
+import {Button} from '~/components/ui/button.tsx'
 import {requireUser} from '~/utils/auth.server.ts'
-import {requireClient} from '~/utils/client.server.ts'
 import {prisma} from '~/utils/db.server.ts'
-import {useIsPending} from '~/utils/misc.ts'
+import {useIsPending} from '~/utils/misc'
 
 export async function loader({request}: LoaderFunctionArgs) {
-	await requireUser(request)
-	const client = await requireClient(request)
+	const {client} = await requireUser(request)
 	invariantResponse(client, 'Client not found', {status: 404})
 
 	const connections = await prisma.connection.findMany({
@@ -33,6 +32,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 export default function SettingsIndex() {
 	const {connections, missingProviders} = useLoaderData<typeof loader>()
 	const isPending = useIsPending()
+	const isLoading = useSpinDelay(isPending)
 	return (
 		<>
 			<h1 className="mb-3">Integrations</h1>
@@ -46,8 +46,12 @@ export default function SettingsIndex() {
 						>
 							<AuthenticityTokenInput />
 							<HoneypotInputs />
-							<Button type="submit" className="button flex gap-3 items-center">
-								Disconnect <Spinner active={isPending} />
+							<Button
+								type="submit"
+								className="button flex gap-3 items-center"
+								disabled={isPending}
+							>
+								Disconnect <Spinner active={isLoading} />
 							</Button>
 						</Form>
 					</li>

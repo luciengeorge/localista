@@ -2,12 +2,18 @@ import {
 	CustomFieldType,
 	type AccountCustomField,
 	type Connection,
-	type ContactCustomField,
+	type Prisma,
 	type Url,
 } from '@prisma/client'
 // import soapRequest from 'easy-soap-request'
+import {type z} from 'zod'
+import {
+	batchUploadCloudflareImagesTask,
+	type ImageToUploadSchema,
+} from '~/tasks/batch_upload_cloudflare_images_task.ts'
 import {CLIENT_NOT_FOUND} from '../client.server.ts'
 import {prisma} from '../db.server.ts'
+import {convertSalesforceFieldTypeToCustomFieldDataType} from '../misc'
 import {type ProviderUser} from '../providers/provider.ts'
 import {SalesforceApi} from './api.server.ts'
 
@@ -75,7 +81,7 @@ async function createCustomFields(
 			clientId,
 			type: CustomFieldType.ACCOUNT,
 			label: field.label,
-			datatype: field.type,
+			datatype: convertSalesforceFieldTypeToCustomFieldDataType(field.type),
 		}))
 	const contactCustomFields = [...contactDescription.fields]
 		.filter(field => field.custom)
@@ -84,7 +90,7 @@ async function createCustomFields(
 			clientId,
 			type: CustomFieldType.CONTACT,
 			label: field.label,
-			datatype: field.type,
+			datatype: convertSalesforceFieldTypeToCustomFieldDataType(field.type),
 		}))
 
 	const customField = [...accountCustomFields, ...contactCustomFields]
@@ -149,18 +155,36 @@ async function createContacts(clientId: string, salesforceApi: SalesforceApi) {
 		where: {clientId},
 		select: {salesforceId: true, id: true},
 	})
+	const imagesToUpload = new Array<z.infer<typeof ImageToUploadSchema>>()
 	await Promise.all(
 		contacts.map(async salesforceContact => {
 			const customFields = extractCustomFields(salesforceContact)
 			const account = accounts.find(
 				a => a.salesforceId === salesforceContact.AccountId,
 			)
+			const contactCustomFieldsData = customFields
+				.map(customField => {
+					const clientCustomField = clientCustomFields.find(
+						cf => cf.name === customField.key,
+					)
+					if (!clientCustomField) {
+						return null
+					}
+					return {
+						data: {value: customField.value},
+						customFieldId: clientCustomField.id,
+					}
+				})
+				.filter(Boolean) as Array<{
+				data: Prisma.JsonObject
+				customFieldId: string
+			}>
 			const data = {
 				firstName: salesforceContact.FirstName,
 				lastName: salesforceContact.LastName,
 				email: salesforceContact.Email,
 				phone: salesforceContact.Phone,
-				photoUrl: salesforceContact.PhotoUrl,
+				// photoUrl: salesforceContact.PhotoUrl,
 				description: salesforceContact.Description,
 				salesforceId: salesforceContact.Id,
 				birthdate: salesforceContact.Birthdate,
@@ -168,32 +192,28 @@ async function createContacts(clientId: string, salesforceApi: SalesforceApi) {
 				client: {connect: {id: clientId}},
 				contactCustomFields: {
 					createMany: {
-						data: customFields
-							.map(customField => {
-								const clientCustomField = clientCustomFields.find(
-									cf => cf.name === customField.key,
-								)
-								if (!clientCustomField) {
-									return null
-								}
-								return {
-									value: customField.value?.toString(),
-									customFieldId: clientCustomField.id,
-								}
-							})
-							.filter(Boolean) as Array<
-							Pick<ContactCustomField, 'value' | 'customFieldId'>
-						>,
+						data: contactCustomFieldsData,
 					},
 				},
 			}
-			return prisma.contact.upsert({
+			const contact = await prisma.contact.upsert({
 				create: data,
 				update: data,
 				where: {salesforceId: salesforceContact.Id},
+				select: {id: true},
 			})
+
+			if (contact?.id) {
+				imagesToUpload.push({
+					contactId: contact.id,
+					photoUrl: salesforceContact.PhotoUrl,
+				})
+			}
 		}),
 	)
+	void batchUploadCloudflareImagesTask.trigger({
+		imagesToUpload: imagesToUpload,
+	})
 }
 
 function extractCustomFields(

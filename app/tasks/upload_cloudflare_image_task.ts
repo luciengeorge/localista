@@ -7,12 +7,16 @@ import {deleteCloudflareImageTask} from './delete_cloudflare_image_task'
 export const uploadCloudflareImageTask = task({
 	id: 'upload-cloudflare-image',
 	run: async ({
-		photoUrl,
 		contactId,
+		photoUrl,
+		batchToken,
 	}: {
-		photoUrl?: string
 		contactId: string
+		photoUrl?: string
+		batchToken?: string
 	}) => {
+		if (process.env.NODE_ENV !== 'production') return
+
 		if (!photoUrl) {
 			logger.warn('No photoUrl provided to uploadCloudflareImageTask')
 			return
@@ -24,8 +28,7 @@ export const uploadCloudflareImageTask = task({
 			return
 		}
 
-		const {data} = await uploadFromUrlToCloudflare(photoUrl)
-
+		const {data} = await uploadFromUrlToCloudflare(photoUrl, batchToken)
 		if (data && (!data.success || !data?.result)) {
 			const errors = data.errors
 			logger.error('Failed to upload image to Cloudflare', {errors})

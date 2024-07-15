@@ -1,0 +1,172 @@
+import {
+	getFieldsetProps,
+	getInputProps,
+	useInputControl,
+	type FieldMetadata,
+} from '@conform-to/react'
+import {CustomFieldDataType} from '@prisma/client'
+import {match} from 'ts-pattern'
+import {type z} from 'zod'
+import {type CustomFieldSchema} from '~/routes/contacts+/__contact_form'
+import {currencies} from '~/utils/misc'
+import {getDefaultInputType} from './custom_field_form_dialog'
+import {ComboboxField, ErrorList, Field} from './forms'
+import {Label} from './label'
+import {PhoneInput} from './phone_input'
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from './ui/select'
+
+export function ContactCustomFieldFieldset({
+	config,
+}: {
+	config: FieldMetadata<z.infer<typeof CustomFieldSchema>>
+}) {
+	const customField = config.getFieldset()
+	const existingCustomField = Boolean(customField.id.initialValue)
+	const existingContactCustomField = Boolean(
+		customField.contactCustomFieldId.initialValue,
+	)
+	const existingLabel = Boolean(customField.label.initialValue)
+	const contactCustomField = customField.customField.getFieldset()
+	const defaultDataInputType = getDefaultInputType(
+		contactCustomField.datatype.initialValue as CustomFieldDataType,
+	)
+	const datatypeField = useInputControl(contactCustomField.datatype)
+	const defaultDataField = useInputControl(contactCustomField.value)
+	const possibleValues = contactCustomField.possibleValues.getFieldList()
+
+	return (
+		<fieldset {...getFieldsetProps(config)}>
+			{existingCustomField ? (
+				<input {...getInputProps(customField.id, {type: 'hidden'})} />
+			) : null}
+			{existingContactCustomField ? (
+				<input
+					{...getInputProps(customField.contactCustomFieldId, {type: 'hidden'})}
+				/>
+			) : null}
+			{existingLabel ? (
+				<input {...getInputProps(customField.label, {type: 'hidden'})} />
+			) : null}
+			{match(datatypeField.value)
+				.with(CustomFieldDataType.SELECT, () => (
+					<>
+						<input
+							{...getInputProps(contactCustomField.value, {type: 'hidden'})}
+						/>
+						{possibleValues.map(possibleValue => {
+							const possibleValueField = possibleValue.getFieldset()
+							return (
+								<fieldset
+									{...getFieldsetProps(possibleValue)}
+									key={possibleValue.key}
+								>
+									<input
+										{...getInputProps(possibleValueField.value, {
+											type: 'hidden',
+										})}
+									/>
+								</fieldset>
+							)
+						})}
+						<Label>{customField.label.initialValue}</Label>
+						<div className="mt-2">
+							<Select
+								onValueChange={defaultDataField.change}
+								defaultValue={contactCustomField.value.initialValue}
+							>
+								<SelectTrigger>
+									<SelectValue
+										placeholder={`Select the ${customField.label.initialValue}`}
+									/>
+								</SelectTrigger>
+								<SelectContent>
+									{possibleValues?.map(possibleValue =>
+										possibleValue.initialValue?.value ? (
+											<SelectItem
+												key={possibleValue.key}
+												value={possibleValue.initialValue?.value}
+											>
+												{possibleValue.initialValue?.value}
+											</SelectItem>
+										) : null,
+									)}
+								</SelectContent>
+							</Select>
+						</div>
+						<div className="min-h-[32px]">
+							<ErrorList errors={contactCustomField.value.errors} />
+						</div>
+					</>
+				))
+				.with(CustomFieldDataType.PHONE, () => (
+					<div>
+						<Label htmlFor={contactCustomField.value.id}>
+							{customField.label.initialValue}
+						</Label>
+						<PhoneInput
+							{...getInputProps(contactCustomField.value, {type: 'text'})}
+							onChange={defaultDataField.change}
+							placeholder="+1 (702) 123-4567"
+							className="mt-2"
+						/>
+						<div className="min-h-[32px]">
+							<ErrorList errors={contactCustomField.value.errors} />
+						</div>
+					</div>
+				))
+				.with(CustomFieldDataType.MONEY, () => (
+					<>
+						<div className="grid grid-cols-2 gap-3">
+							<Field
+								inputProps={{
+									...getInputProps(contactCustomField.value, {
+										type: 'number',
+									}),
+								}}
+								labelProps={{
+									htmlFor: contactCustomField.value.id,
+									children: customField.label.initialValue,
+								}}
+								errorWrapperClassName="!min-h-0 !p-0"
+							/>
+							<ComboboxField
+								records={currencies}
+								inputProps={{
+									...getInputProps(contactCustomField.currency, {type: 'text'}),
+								}}
+								labelProps={{
+									htmlFor: contactCustomField.currency.id,
+									children: 'Currency',
+								}}
+								errors={contactCustomField.currency.errors}
+								errorsClassNameWrapper="!min-h-0 !p-0"
+							/>
+						</div>
+						<div className="min-h-[32px]">
+							<ErrorList errors={contactCustomField.value.errors} />
+						</div>
+					</>
+				))
+				.otherwise(() => (
+					<Field
+						inputProps={{
+							...getInputProps(contactCustomField.value, {
+								type: defaultDataInputType,
+							}),
+						}}
+						labelProps={{
+							children: customField.label.initialValue,
+							htmlFor: contactCustomField.value.id,
+						}}
+						errors={contactCustomField.value.errors}
+					/>
+				))}
+		</fieldset>
+	)
+}

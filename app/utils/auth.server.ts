@@ -5,12 +5,12 @@ import {safeRedirect} from 'remix-utils/safe-redirect'
 import {requireClient} from './client.server.ts'
 import {connectionSessionStorage, providers} from './connections.server.ts'
 import {prisma} from './db.server.ts'
-import {combineResponseInits} from './misc.ts'
+import {combineResponseInits} from './misc'
 import {type ProviderUser} from './providers/provider.ts'
 import {sessionStorage} from './session.server.ts'
 import {redirectWithToast, type ToastInput} from './toast.server.ts'
 
-const SESSION_EXPIRATION_TIME = 1000 * 60 * 60 * 24 * 30
+const SESSION_EXPIRATION_TIME = 1000 * 60 * 60 * 24 * 30 // 30 days
 export const getSessionExpirationDate = () =>
 	new Date(Date.now() + SESSION_EXPIRATION_TIME)
 
@@ -206,7 +206,7 @@ export async function requireUser(request: Request) {
 	if (!user) {
 		throw await logout({request})
 	}
-	return user
+	return {user, client}
 }
 
 export async function resetUserPassword({

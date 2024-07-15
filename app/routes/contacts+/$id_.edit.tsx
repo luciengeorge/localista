@@ -2,14 +2,12 @@ import {invariantResponse} from '@epic-web/invariant'
 import {json, type LoaderFunctionArgs} from '@remix-run/node'
 import {useLoaderData} from '@remix-run/react'
 import {requireUser} from '~/utils/auth.server'
-import {requireClient} from '~/utils/client.server'
 import {prisma} from '~/utils/db.server'
 import {ContactForm, action} from './__contact_form'
 
 export {action}
 
 export async function loader({request, params}: LoaderFunctionArgs) {
-	await requireClient(request)
 	await requireUser(request)
 
 	const {id} = params
@@ -20,13 +18,35 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const page = searchParams.get('page') || '1'
 	const contact = await prisma.contact.findUnique({
 		where: {id},
-		omit: {createdAt: true, updatedAt: true, clientId: true, accountId: true},
+		omit: {createdAt: true, updatedAt: true, accountId: true},
 		include: {
 			contactCustomFields: {
 				select: {
 					id: true,
 					customFieldId: true,
-					value: true,
+					data: true,
+				},
+			},
+			client: {
+				select: {
+					customFields: {
+						select: {
+							id: true,
+							label: true,
+							datatype: true,
+							defaultData: true,
+						},
+					},
+				},
+			},
+			image: {
+				select: {
+					id: true,
+					variants: {
+						select: {
+							url: true,
+						},
+					},
 				},
 			},
 		},
