@@ -94,7 +94,7 @@ export default function PublicEvent() {
 						to="#"
 						className={buttonVariants({
 							variant: 'primary',
-							size: 'xl',
+							size: 'lg',
 							shape: 'pill',
 						})}
 					>
