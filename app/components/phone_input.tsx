@@ -108,13 +108,13 @@ const CountrySelect = ({
 					/>
 				</Button>
 			</PopoverTrigger>
-			<PopoverContent className="w-[300px] p-0">
+			<PopoverContent className="w-[300px]">
 				<Command>
 					<CommandList>
 						<ScrollArea className="h-72">
 							<CommandInput
 								placeholder="Search country..."
-								className="border-input focus:!border-input my-2 focus:!ring-primary"
+								className="border-input focus:!border-input m-2 focus:!ring-primary"
 							/>
 							<CommandEmpty>No country found.</CommandEmpty>
 							<CommandGroup>

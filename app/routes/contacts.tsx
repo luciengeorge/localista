@@ -435,13 +435,10 @@ export default function Contacts() {
 												key={customField.id}
 											/>
 										))}
-										<th
-											scope="col"
-											className="border-b border-secondary-100 bg-secondary-100 px-3 py-3 text-xs"
-										>
+										<th scope="col" className="th">
 											<Button
 												variant="link"
-												className="gap-2"
+												className="gap-2 px-0"
 												onClick={() => setCustomFieldDialogOpen(true)}
 											>
 												<span className="">Add column</span>{' '}

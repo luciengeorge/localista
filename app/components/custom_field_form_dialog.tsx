@@ -1,4 +1,5 @@
 import {
+	getFieldsetProps,
 	getFormProps,
 	getInputProps,
 	useForm,
@@ -7,7 +8,7 @@ import {
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {CustomFieldDataType} from '@prisma/client'
 import {useFetcher} from '@remix-run/react'
-import {useEffect} from 'react'
+import {useCallback, useEffect} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
@@ -20,10 +21,10 @@ import {currencies, useIsPending} from '~/utils/misc'
 import {ComboboxField, ErrorList, Field} from './forms'
 import {Label} from './label'
 import {PhoneInput} from './phone_input'
+import {PossibleValuesFieldset} from './possible_values_fieldset'
 import {Spinner} from './spinner'
 import {Button} from './ui/button'
 import {Dialog, DialogContent, DialogHeader} from './ui/dialog'
-import {RadioGroup, RadioGroupItem} from './ui/radio-group'
 import {
 	Select,
 	SelectContent,
@@ -61,14 +62,30 @@ export function CustomFieldFormDialog({
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: CustomFieldFormSchema})
 		},
+		defaultValue: {
+			customField: {
+				possibleValues: [{value: ''}],
+			},
+		},
 	})
+
+	const customFieldFieldset = fields.customField.getFieldset()
+	const possibleValuesField = customFieldFieldset.possibleValues.getFieldList()
 	const datatypeField = useInputControl(fields.datatype)
-	const defaultDataField = useInputControl(fields.defaultData)
+	const defaultDataField = useInputControl(customFieldFieldset.value)
+	const fieldsetDatatype = useInputControl(customFieldFieldset.datatype)
 	const selectableItems = Object.keys(CustomFieldDataType)
 	const isPending = useIsPending()
 	const isLoading = useSpinDelay(isPending)
 	const defaultDataInputType = getDefaultInputType(
 		datatypeField.value as CustomFieldDataType,
+	)
+	const onValueChange = useCallback(
+		(value: string) => {
+			fieldsetDatatype.change(value)
+			datatypeField.change(value)
+		},
+		[datatypeField, fieldsetDatatype],
 	)
 
 	useEffect(() => {
@@ -96,7 +113,7 @@ export function CustomFieldFormDialog({
 
 					<Label>Type</Label>
 					<div className="mt-2">
-						<Select onValueChange={datatypeField.change}>
+						<Select onValueChange={onValueChange}>
 							<SelectTrigger>
 								<SelectValue placeholder="Select a type" />
 							</SelectTrigger>
@@ -112,88 +129,117 @@ export function CustomFieldFormDialog({
 					<div className="min-h-[32px] px-4 pb-3 pt-1">
 						<ErrorList errors={fields.datatype.errors} />
 					</div>
-
-					{match(datatypeField.value)
-						.with(CustomFieldDataType.BOOLEAN, () => (
-							<>
-								<Label>Default Value (optional)</Label>
-								<div className="mt-2">
-									<RadioGroup defaultValue="true">
-										<div className="flex items-center space-x-2">
-											<RadioGroupItem value="true" id="option-one" />
-											<Label htmlFor="option-one">Yes</Label>
-										</div>
-										<div className="flex items-center space-x-2">
-											<RadioGroupItem value="false" id="option-two" />
-											<Label htmlFor="option-two">No</Label>
-										</div>
-									</RadioGroup>
-								</div>
-								<div className="min-h-[32px] px-4 pb-3 pt-1">
-									<ErrorList errors={fields.datatype.errors} />
-								</div>
-							</>
-						))
-						.with(CustomFieldDataType.PHONE, () => (
-							<div>
-								<Label htmlFor={fields.defaultData.id}>Phone</Label>
-								<PhoneInput
-									{...getInputProps(fields.defaultData, {type: 'text'})}
-									onChange={defaultDataField.change}
-									value={defaultDataField.value}
-									placeholder="+1 (702) 123-4567"
-									className="mt-2"
-								/>
-								<div className="min-h-[32px]">
-									<ErrorList errors={fields.defaultData.errors} />
-								</div>
-							</div>
-						))
-						.with(CustomFieldDataType.MONEY, () => (
-							<>
-								<div className="grid grid-cols-2 gap-3">
+					<fieldset {...getFieldsetProps(fields.customField)}>
+						{match(datatypeField.value)
+							.with(CustomFieldDataType.SELECT, () => (
+								<>
+									<span className="text-secondary-500 italic">
+										Enter all possible selectable values
+									</span>
+									{possibleValuesField.map((config, index) => (
+										<PossibleValuesFieldset
+											config={config}
+											form={form}
+											fields={fields}
+											index={index}
+											key={config.key}
+										/>
+									))}
+									<div className="flex justify-end">
+										<Button
+											variant="link"
+											className="mb-3"
+											{...form.insert.getButtonProps({
+												name: customFieldFieldset.possibleValues.name,
+											})}
+										>
+											Add another value
+										</Button>
+									</div>
 									<Field
 										inputProps={{
-											...getInputProps(fields.defaultData, {type: 'number'}),
+											...getInputProps(customFieldFieldset.value, {
+												type: defaultDataInputType,
+											}),
 										}}
 										labelProps={{
-											htmlFor: fields.defaultData.id,
 											children: 'Default Value (optional)',
+											htmlFor: customFieldFieldset.value.id,
 										}}
-										errorWrapperClassName="!min-h-0 !p-0"
+										errors={customFieldFieldset.value.errors}
 									/>
-									<ComboboxField
-										records={currencies}
+								</>
+							))
+							.with(CustomFieldDataType.PHONE, () => (
+								<div>
+									<Label htmlFor={customFieldFieldset.value.id}>Phone</Label>
+									<PhoneInput
+										{...getInputProps(customFieldFieldset.value, {
+											type: 'text',
+										})}
+										onChange={defaultDataField.change}
+										value={defaultDataField.value}
+										placeholder="+1 (702) 123-4567"
+										className="mt-2"
+									/>
+									<div className="min-h-[32px]">
+										<ErrorList errors={customFieldFieldset.value.errors} />
+									</div>
+								</div>
+							))
+							.with(CustomFieldDataType.MONEY, () => (
+								<>
+									<div className="grid grid-cols-2 gap-3">
+										<Field
+											inputProps={{
+												...getInputProps(customFieldFieldset.value, {
+													type: 'number',
+												}),
+											}}
+											labelProps={{
+												htmlFor: customFieldFieldset.value.id,
+												children: 'Default Value (optional)',
+											}}
+											errorWrapperClassName="!min-h-0 !p-0"
+										/>
+										<ComboboxField
+											records={currencies}
+											inputProps={{
+												...getInputProps(customFieldFieldset.currency, {
+													type: 'text',
+												}),
+											}}
+											labelProps={{
+												htmlFor: customFieldFieldset.currency.id,
+												children: 'Currency',
+											}}
+											errors={customFieldFieldset.currency.errors}
+											errorsClassNameWrapper="!min-h-0 !p-0"
+										/>
+									</div>
+									<div className="min-h-[32px]">
+										<ErrorList errors={customFieldFieldset.value.errors} />
+									</div>
+								</>
+							))
+							.otherwise(() => {
+								return (
+									<Field
 										inputProps={{
-											...getInputProps(fields.currency, {type: 'text'}),
+											...getInputProps(customFieldFieldset.value, {
+												type: defaultDataInputType,
+											}),
 										}}
 										labelProps={{
-											htmlFor: fields.currency.id,
-											children: 'Currency',
+											children: 'Default Value (optional)',
+											htmlFor: customFieldFieldset.value.id,
 										}}
-										errors={fields.currency.errors}
-										errorsClassNameWrapper="!min-h-0 !p-0"
+										errors={customFieldFieldset.value.errors}
 									/>
-								</div>
-								<div className="min-h-[32px]">
-									<ErrorList errors={fields.defaultData.errors} />
-								</div>
-							</>
-						))
-						.otherwise(() => (
-							<Field
-								inputProps={{
-									...getInputProps(fields.defaultData, {
-										type: defaultDataInputType,
-									}),
-								}}
-								labelProps={{
-									children: 'Default Value (optional)',
-									htmlFor: fields.defaultData.id,
-								}}
-								errors={fields.defaultData.errors}
-							/>
-						))}
+								)
+							})}
+						<ErrorList errors={fields.customField.errors} />
+					</fieldset>
 
 					<ErrorList errors={form.errors} />
 

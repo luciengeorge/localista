@@ -37,7 +37,6 @@ export const batchUploadCloudflareImagesTask = task({
 				return
 			}
 
-			console.log(images)
 			await uploadCloudflareImageTask.batchTriggerAndWait(
 				images.map(image => ({
 					payload: {

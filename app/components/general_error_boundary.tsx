@@ -23,7 +23,10 @@ export function GeneralErrorBoundary({
 	const error = useRouteError()
 	const params = useParams()
 
-	if (typeof document !== 'undefined') {
+	if (
+		typeof document !== 'undefined' &&
+		process.env.NODE_ENV === 'development'
+	) {
 		console.error(error)
 	}
 

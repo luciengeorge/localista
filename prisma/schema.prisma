@@ -364,7 +364,7 @@ enum Channel {
 enum CustomFieldDataType {
   TEXT
   NUMBER
-  BOOLEAN
+  SELECT
   DATETIME
   URL
   EMAIL

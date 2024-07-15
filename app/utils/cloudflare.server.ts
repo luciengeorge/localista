@@ -54,7 +54,6 @@ export async function uploadToCloudflare(body: FormData, token?: string) {
 		},
 	)
 	const data = await response.json()
-	console.log('uploadToCloudflare', data)
 	return CloudflareResponseSchema.safeParse(data)
 }
 

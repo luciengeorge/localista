@@ -9,16 +9,41 @@ import {FormattedNumber} from 'react-intl'
 import {parsePhoneNumber} from 'react-phone-number-input'
 import {match} from 'ts-pattern'
 import {z} from 'zod'
+import {PossibleValueSchema} from '~/routes/customFields+'
 import {getSymbol} from '~/utils/currencies'
-import {formatDateTime} from '~/utils/misc'
+import {formatDateTime, isObjectEmpty, parseCustomFieldData} from '~/utils/misc'
 import {MinusSignIcon} from './icons/minus_icon'
 import {buttonVariants} from './ui/button'
 
-export const CustomFieldDataSchema = z
-	.object({
-		value: z.any().optional(),
-	})
-	.passthrough()
+export const CustomFieldDefaultSchema = z.object({
+	value: z.string().optional(),
+})
+
+export const CustomFieldMoneySchema = z.object({
+	value: z.number().optional(),
+	currency: z.string().optional(),
+})
+
+export const CustomFieldSelectSchema = z.object({
+	value: z.string().optional(),
+	possibleValues: z.array(PossibleValueSchema),
+})
+
+export const CustomFieldDateTimeSchema = z.object({
+	value: z.string().optional(),
+})
+
+export const CustomFieldNumberSchema = z.object({
+	value: z.number().optional(),
+})
+
+export const CustomFieldEmailSchema = z.object({
+	value: z.string().email().optional(),
+})
+
+export const CustomFieldUrlSchema = z.object({
+	value: z.string().url().optional(),
+})
 
 export function CustomField({
 	customField,
@@ -32,41 +57,54 @@ export function CustomField({
 		Pick<ContactCustomField, 'id' | 'data' | 'customFieldId'>
 	>
 }) {
-	const contactCustomFieldData = contactCustomFields?.find(
+	const contactCustomField = contactCustomFields?.find(
 		field => field.customFieldId === customField.id,
-	)?.data
-	const parsedCustomFieldData = CustomFieldDataSchema.parse(
-		customField.defaultData,
 	)
 
-	if (!contactCustomFieldData && !parsedCustomFieldData?.value) {
+	const data = isObjectEmpty(contactCustomField?.data)
+		? customField.defaultData
+		: contactCustomField!.data
+	const parsedContactData = parseCustomFieldData({
+		datatype: customField.datatype,
+		defaultData: data,
+	})
+
+	if (!parsedContactData?.value) {
 		return <MinusSignIcon className="text-gray-400 mx-auto" />
 	}
 
-	const parsedData = contactCustomFieldData
-		? CustomFieldDataSchema.parse(contactCustomFieldData)
-		: {value: null}
-	const value = parsedData.value || parsedCustomFieldData.value
-
-	return match(customField.datatype)
-		.with(CustomFieldDataType.NUMBER, () => {
-			return <FormattedNumber value={parseInt(value, 10)} />
+	return match(parsedContactData)
+		.with({datatype: CustomFieldDataType.NUMBER}, ({value}) => {
+			return value ? (
+				<FormattedNumber value={value} />
+			) : (
+				<MinusSignIcon className="text-gray-400 mx-auto" />
+			)
 		})
-		.with(CustomFieldDataType.TEXT, () => {
-			return value
+		.with({datatype: CustomFieldDataType.TEXT}, ({value}) => {
+			return value || <MinusSignIcon className="text-gray-400 mx-auto" />
 		})
-		.with(CustomFieldDataType.DATETIME, () => {
-			return formatDateTime(value)
+		.with({datatype: CustomFieldDataType.DATETIME}, ({value}) => {
+			return value ? (
+				formatDateTime(value)
+			) : (
+				<MinusSignIcon className="text-gray-400 mx-auto" />
+			)
 		})
-		.with(CustomFieldDataType.MONEY, () => {
-			return currency(value, {
-				symbol: getSymbol(
-					(parsedData.currency || parsedCustomFieldData.currency) as string,
-				),
-			})?.format({useVedic: true})
-		})
-		.with(CustomFieldDataType.URL, () => {
-			return (
+		.with(
+			{datatype: CustomFieldDataType.MONEY},
+			({value, currency: dataCurrency}) => {
+				return value && dataCurrency ? (
+					currency(value, {
+						symbol: getSymbol(dataCurrency),
+					})?.format({useVedic: true})
+				) : (
+					<MinusSignIcon className="text-gray-400 mx-auto" />
+				)
+			},
+		)
+		.with({datatype: CustomFieldDataType.URL}, ({value}) => {
+			return value ? (
 				<Link
 					to={value}
 					target="_blank"
@@ -74,14 +112,18 @@ export function CustomField({
 				>
 					{value}
 				</Link>
+			) : (
+				<MinusSignIcon className="text-gray-400 mx-auto" />
 			)
 		})
-		.with(CustomFieldDataType.PHONE, () => {
-			return typeof value === 'string'
-				? parsePhoneNumber(value)?.formatInternational()
-				: value
+		.with({datatype: CustomFieldDataType.PHONE}, ({value}) => {
+			return typeof value === 'string' ? (
+				parsePhoneNumber(value)?.formatInternational()
+			) : (
+				<MinusSignIcon className="text-gray-400 mx-auto" />
+			)
 		})
-		.otherwise(() => {
-			return value
+		.otherwise(({value}) => {
+			return value || <MinusSignIcon className="text-gray-400 mx-auto" />
 		})
 }

@@ -123,7 +123,6 @@ export async function action({request}: ActionFunctionArgs) {
 			const rows = JSON.parse(data.rows || '[]')
 			const parsedMatches = MatchesSchema.safeParse(matches)
 			const parsedRows = RowsSchema.safeParse(rows)
-			console.log({matches, parsedMatches})
 			if (!parsedMatches.success) {
 				ctx.addIssue({
 					code: z.ZodIssueCode.custom,
@@ -133,7 +132,6 @@ export async function action({request}: ActionFunctionArgs) {
 				return z.NEVER
 			}
 			if (!parsedRows.success) {
-				console.log(parsedRows.error.errors)
 				ctx.addIssue({
 					code: z.ZodIssueCode.custom,
 					message: 'Invalid rows',
@@ -144,7 +142,6 @@ export async function action({request}: ActionFunctionArgs) {
 			const contacts = convertRowKeys!(rows, matches)
 			const parsedContacts = ContactsSchema.safeParse(contacts)
 			if (!parsedContacts.success) {
-				console.log(parsedContacts.error.errors)
 				ctx.addIssue({
 					code: z.ZodIssueCode.custom,
 					message: 'Invalid rows',
@@ -157,7 +154,6 @@ export async function action({request}: ActionFunctionArgs) {
 	})
 
 	if (submission.status !== 'success') {
-		console.log(submission.reply())
 		return json(
 			{
 				result: submission.reply(),
@@ -198,7 +194,6 @@ export async function action({request}: ActionFunctionArgs) {
 						birthdate,
 						clientId: client.id,
 					}
-					console.log('customFields', customFields)
 
 					const dbContact = await prisma.contact.upsert({
 						where: {
@@ -288,7 +283,6 @@ export async function action({request}: ActionFunctionArgs) {
 			)
 		})
 	} catch (e) {
-		console.log(e)
 		throw await redirectWithToast('.', {
 			status: 'error',
 			title: 'Failed to import contacts',

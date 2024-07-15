@@ -1,0 +1,60 @@
+import {
+	getFieldsetProps,
+	getInputProps,
+	type FieldMetadata,
+	type FormMetadata,
+} from '@conform-to/react'
+import converter from 'number-to-words'
+import {type z} from 'zod'
+import {
+	type CustomFieldFormSchema,
+	type PossibleValueSchema,
+} from '~/routes/customFields+'
+import {Field} from './forms'
+import {CancelIcon} from './icons/cancel_icon'
+
+export function PossibleValuesFieldset({
+	config,
+	form,
+	fields,
+	index,
+}: {
+	config: FieldMetadata<z.infer<typeof PossibleValueSchema>>
+	form: FormMetadata<z.infer<typeof CustomFieldFormSchema>>
+	fields: ReturnType<
+		FormMetadata<z.infer<typeof CustomFieldFormSchema>, string[]>['getFieldset']
+	>
+	index: number
+}) {
+	const possibleValueFields = config.getFieldset()
+	const customFieldFieldset = fields.customField.getFieldset()
+
+	return (
+		<fieldset {...getFieldsetProps(config)}>
+			<Field
+				inputProps={{
+					...getInputProps(possibleValueFields.value, {type: 'text'}),
+				}}
+				labelProps={{
+					htmlFor: possibleValueFields.value.id,
+					children: (
+						<div className="flex items-center justify-between">
+							<span>{converter.toOrdinal(index + 1)} value</span>
+							<button
+								{...form.remove.getButtonProps({
+									name: customFieldFieldset.possibleValues.name,
+									index,
+								})}
+								className="group"
+							>
+								<div className="sr-only">Delete question number {index}</div>
+								<CancelIcon className="text-secondary-950 group-hover:text-primary-600 size-4" />
+							</button>
+						</div>
+					),
+				}}
+				errors={possibleValueFields.value.errors}
+			/>
+		</fieldset>
+	)
+}

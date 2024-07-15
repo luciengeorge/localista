@@ -13,7 +13,13 @@ import {getDefaultInputType} from './custom_field_form_dialog'
 import {ComboboxField, ErrorList, Field} from './forms'
 import {Label} from './label'
 import {PhoneInput} from './phone_input'
-import {RadioGroup, RadioGroupItem} from './ui/radio-group'
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from './ui/select'
 
 export function ContactCustomFieldFieldset({
 	config,
@@ -26,11 +32,13 @@ export function ContactCustomFieldFieldset({
 		customField.contactCustomFieldId.initialValue,
 	)
 	const existingLabel = Boolean(customField.label.initialValue)
+	const contactCustomField = customField.customField.getFieldset()
 	const defaultDataInputType = getDefaultInputType(
-		customField.datatype.initialValue as CustomFieldDataType,
+		contactCustomField.datatype.initialValue as CustomFieldDataType,
 	)
-	const datatypeField = useInputControl(customField.datatype)
-	const dataField = useInputControl(customField.data)
+	const datatypeField = useInputControl(contactCustomField.datatype)
+	const defaultDataField = useInputControl(contactCustomField.value)
+	const possibleValues = contactCustomField.possibleValues.getFieldList()
 
 	return (
 		<fieldset {...getFieldsetProps(config)}>
@@ -46,38 +54,69 @@ export function ContactCustomFieldFieldset({
 				<input {...getInputProps(customField.label, {type: 'hidden'})} />
 			) : null}
 			{match(datatypeField.value)
-				.with(CustomFieldDataType.BOOLEAN, () => (
+				.with(CustomFieldDataType.SELECT, () => (
 					<>
-						<Label>Default Value (optional)</Label>
+						<input
+							{...getInputProps(contactCustomField.value, {type: 'hidden'})}
+						/>
+						{possibleValues.map(possibleValue => {
+							const possibleValueField = possibleValue.getFieldset()
+							return (
+								<fieldset
+									{...getFieldsetProps(possibleValue)}
+									key={possibleValue.key}
+								>
+									<input
+										{...getInputProps(possibleValueField.value, {
+											type: 'hidden',
+										})}
+									/>
+								</fieldset>
+							)
+						})}
+						<Label>{customField.label.initialValue}</Label>
 						<div className="mt-2">
-							<RadioGroup defaultValue="true">
-								<div className="flex items-center space-x-2">
-									<RadioGroupItem value="true" id="option-one" />
-									<Label htmlFor="option-one">Yes</Label>
-								</div>
-								<div className="flex items-center space-x-2">
-									<RadioGroupItem value="false" id="option-two" />
-									<Label htmlFor="option-two">No</Label>
-								</div>
-							</RadioGroup>
+							<Select
+								onValueChange={defaultDataField.change}
+								defaultValue={contactCustomField.value.initialValue}
+							>
+								<SelectTrigger>
+									<SelectValue
+										placeholder={`Select the ${customField.label.initialValue}`}
+									/>
+								</SelectTrigger>
+								<SelectContent>
+									{possibleValues?.map(possibleValue =>
+										possibleValue.initialValue?.value ? (
+											<SelectItem
+												key={possibleValue.key}
+												value={possibleValue.initialValue?.value}
+											>
+												{possibleValue.initialValue?.value}
+											</SelectItem>
+										) : null,
+									)}
+								</SelectContent>
+							</Select>
 						</div>
-						<div className="min-h-[32px] px-4 pb-3 pt-1">
-							<ErrorList errors={customField.data.errors} />
+						<div className="min-h-[32px]">
+							<ErrorList errors={contactCustomField.value.errors} />
 						</div>
 					</>
 				))
 				.with(CustomFieldDataType.PHONE, () => (
 					<div>
-						<Label htmlFor={customField.data.id}>Phone</Label>
+						<Label htmlFor={contactCustomField.value.id}>
+							{customField.label.initialValue}
+						</Label>
 						<PhoneInput
-							{...getInputProps(customField.data, {type: 'text'})}
-							onChange={dataField.change}
-							// value={dataField.value}
+							{...getInputProps(contactCustomField.value, {type: 'text'})}
+							onChange={defaultDataField.change}
 							placeholder="+1 (702) 123-4567"
 							className="mt-2"
 						/>
 						<div className="min-h-[32px]">
-							<ErrorList errors={customField.data.errors} />
+							<ErrorList errors={contactCustomField.value.errors} />
 						</div>
 					</div>
 				))
@@ -86,10 +125,12 @@ export function ContactCustomFieldFieldset({
 						<div className="grid grid-cols-2 gap-3">
 							<Field
 								inputProps={{
-									...getInputProps(customField.data, {type: 'number'}),
+									...getInputProps(contactCustomField.value, {
+										type: 'number',
+									}),
 								}}
 								labelProps={{
-									htmlFor: customField.data.id,
+									htmlFor: contactCustomField.value.id,
 									children: customField.label.initialValue,
 								}}
 								errorWrapperClassName="!min-h-0 !p-0"
@@ -97,33 +138,33 @@ export function ContactCustomFieldFieldset({
 							<ComboboxField
 								records={currencies}
 								inputProps={{
-									...getInputProps(customField.currency, {type: 'text'}),
+									...getInputProps(contactCustomField.currency, {type: 'text'}),
 								}}
 								labelProps={{
-									htmlFor: customField.currency.id,
+									htmlFor: contactCustomField.currency.id,
 									children: 'Currency',
 								}}
-								errors={customField.currency.errors}
+								errors={contactCustomField.currency.errors}
 								errorsClassNameWrapper="!min-h-0 !p-0"
 							/>
 						</div>
 						<div className="min-h-[32px]">
-							<ErrorList errors={customField.data.errors} />
+							<ErrorList errors={contactCustomField.value.errors} />
 						</div>
 					</>
 				))
 				.otherwise(() => (
 					<Field
 						inputProps={{
-							...getInputProps(customField.data, {
+							...getInputProps(contactCustomField.value, {
 								type: defaultDataInputType,
 							}),
 						}}
 						labelProps={{
 							children: customField.label.initialValue,
-							htmlFor: customField.data.id,
+							htmlFor: contactCustomField.value.id,
 						}}
-						errors={customField.data.errors}
+						errors={contactCustomField.value.errors}
 					/>
 				))}
 		</fieldset>

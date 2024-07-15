@@ -23,14 +23,12 @@ export const uploadCloudflareImageTask = task({
 		}
 
 		const isImageValid = await imageValid(photoUrl)
-		console.log({isImageValid})
 		if (!isImageValid) {
 			logger.error('Image is not valid', {photoUrl})
 			return
 		}
 
 		const {data} = await uploadFromUrlToCloudflare(photoUrl, batchToken)
-		console.log('uploadCloudflareImageTask', data)
 		if (data && (!data.success || !data?.result)) {
 			const errors = data.errors
 			logger.error('Failed to upload image to Cloudflare', {errors})

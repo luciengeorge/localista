@@ -1,9 +1,24 @@
-import {CustomFieldDataType} from '@prisma/client'
+import {
+	CustomFieldDataType,
+	type CustomField,
+	type Prisma,
+} from '@prisma/client'
 import {useFormAction, useNavigation} from '@remix-run/react'
 import clsx, {type ClassValue} from 'clsx'
 import {parseAcceptLanguage} from 'intl-parse-accept-language'
 import {type FieldType} from 'jsforce'
 import {twMerge} from 'tailwind-merge'
+import {type z} from 'zod'
+import {
+	CustomFieldDateTimeSchema,
+	CustomFieldDefaultSchema,
+	CustomFieldEmailSchema,
+	CustomFieldMoneySchema,
+	CustomFieldNumberSchema,
+	CustomFieldSelectSchema,
+	CustomFieldUrlSchema,
+} from '~/components/custom_field'
+import {type CustomFieldFormSchema} from '~/routes/customFields+'
 
 export const currencies = Intl.supportedValuesOf('currency').map(currency => ({
 	id: currency,
@@ -201,7 +216,7 @@ export function convertSalesforceFieldTypeToCustomFieldDataType(
 		case 'string':
 			return CustomFieldDataType.TEXT
 		case 'boolean':
-			return CustomFieldDataType.BOOLEAN
+			return CustomFieldDataType.SELECT
 		case 'int':
 			return CustomFieldDataType.NUMBER
 		case 'double':
@@ -221,4 +236,88 @@ export function convertSalesforceFieldTypeToCustomFieldDataType(
 		default:
 			return CustomFieldDataType.TEXT
 	}
+}
+
+export function mapCustomFieldData(
+	data: z.infer<typeof CustomFieldFormSchema>['customField'],
+) {
+	switch (data.datatype) {
+		case CustomFieldDataType.MONEY:
+			return {
+				value: data.value,
+				currency: data.currency,
+			}
+		case CustomFieldDataType.SELECT:
+			return {
+				value: data.value,
+				possibleValues: data.possibleValues,
+			}
+		case CustomFieldDataType.DATETIME:
+		case CustomFieldDataType.EMAIL:
+		case CustomFieldDataType.URL:
+		case CustomFieldDataType.NUMBER:
+		case CustomFieldDataType.TEXT:
+		case CustomFieldDataType.PHONE:
+			return {
+				value: data.value,
+			}
+	}
+}
+
+export function parseCustomFieldData(
+	customField: Pick<CustomField, 'datatype' | 'defaultData'>,
+) {
+	if (!customField.defaultData) {
+		return {value: undefined, datatype: undefined}
+	}
+
+	switch (customField.datatype) {
+		case CustomFieldDataType.MONEY:
+			return {
+				datatype: CustomFieldDataType.MONEY,
+				...CustomFieldMoneySchema.parse(customField.defaultData),
+			}
+		case CustomFieldDataType.SELECT:
+			return {
+				datatype: CustomFieldDataType.SELECT,
+				...CustomFieldSelectSchema.parse(customField.defaultData),
+			}
+		case CustomFieldDataType.DATETIME:
+			return {
+				datatype: CustomFieldDataType.DATETIME,
+				...CustomFieldDateTimeSchema.parse(customField.defaultData),
+			}
+		case CustomFieldDataType.NUMBER:
+			return {
+				datatype: CustomFieldDataType.NUMBER,
+				...CustomFieldNumberSchema.parse(customField.defaultData),
+			}
+		case CustomFieldDataType.EMAIL:
+			return {
+				datatype: CustomFieldDataType.EMAIL,
+				...CustomFieldEmailSchema.parse(customField.defaultData),
+			}
+		case CustomFieldDataType.URL:
+			return {
+				datatype: CustomFieldDataType.URL,
+				...CustomFieldUrlSchema.parse(customField.defaultData),
+			}
+		case CustomFieldDataType.TEXT:
+			return {
+				datatype: CustomFieldDataType.TEXT,
+				...CustomFieldDefaultSchema.parse(customField.defaultData),
+			}
+		case CustomFieldDataType.PHONE:
+			return {
+				datatype: CustomFieldDataType.PHONE,
+				...CustomFieldDefaultSchema.parse(customField.defaultData),
+			}
+	}
+}
+
+export function isObjectEmpty(
+	obj?: Record<string, any> | Prisma.JsonValue,
+): boolean {
+	if (!obj) return true
+	return Object.keys(obj).length === 0
 }

@@ -288,6 +288,15 @@ export function ErrorBoundary() {
 						</Error>
 					),
 				}}
+				unexpectedErrorHandler={() => (
+					<Error statusCode={500}>
+						<Error.Title>Sorry, something went wrong</Error.Title>
+						<Error.Message>
+							We're working on getting this fixed as soon as we can
+						</Error.Message>
+						<Error.CTA to="/">Go back home</Error.CTA>
+					</Error>
+				)}
 			/>
 		</Document>
 	)
