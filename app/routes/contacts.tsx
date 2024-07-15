@@ -478,45 +478,47 @@ export default function Contacts() {
 				{selectedContacts.length > 0 ? (
 					<motion.div
 						key="nav-menu"
-						className="fixed left-1/2"
-						initial={{bottom: '-100%', opacity: 0}}
-						animate={{bottom: '2%', opacity: 1}}
-						exit={{bottom: '-100%', opacity: 0}}
+						className="fixed bottom-10 inset-x-0"
+						initial={{y: -80, opacity: 0}}
+						animate={{y: 0, opacity: 1}}
+						exit={{y: 80, opacity: 0}}
 					>
-						<NavigationMenu className="bg-white border rounded-full p-1">
-							<NavigationMenuList className="bg-white rounded-full">
-								<NavigationMenuItem className="bg-white rounded-l-full">
-									<NavigationMenuLink
-										className={clsx(
-											navigationMenuTriggerStyle(),
-											'bg-white !rounded-l-full cursor-pointer hover:!bg-accent hover:!text-accent-foreground',
-										)}
-									>
-										Delete
-									</NavigationMenuLink>
-								</NavigationMenuItem>
-								<NavigationMenuItem className="bg-white rounded-md">
-									<NavigationMenuLink
-										className={clsx(
-											navigationMenuTriggerStyle(),
-											'bg-white !rounded-md cursor-pointer hover:!bg-accent hover:!text-accent-foreground',
-										)}
-									>
-										Update
-									</NavigationMenuLink>
-								</NavigationMenuItem>
-								<NavigationMenuItem className="bg-white rounded-r-full">
-									<NavigationMenuLink
-										className={clsx(
-											navigationMenuTriggerStyle(),
-											'bg-white !rounded-r-full cursor-pointer hover:!bg-accent hover:!text-accent-foreground',
-										)}
-									>
-										Create
-									</NavigationMenuLink>
-								</NavigationMenuItem>
-							</NavigationMenuList>
-						</NavigationMenu>
+						<div className="flex items-center justify-center">
+							<NavigationMenu className="bg-white border rounded-full p-1">
+								<NavigationMenuList className="bg-white rounded-full">
+									<NavigationMenuItem className="bg-white rounded-l-full">
+										<NavigationMenuLink
+											className={clsx(
+												navigationMenuTriggerStyle(),
+												'bg-white !rounded-l-full cursor-pointer hover:!bg-background hover:!text-accent-foreground',
+											)}
+										>
+											Delete
+										</NavigationMenuLink>
+									</NavigationMenuItem>
+									<NavigationMenuItem className="bg-white rounded-md">
+										<NavigationMenuLink
+											className={clsx(
+												navigationMenuTriggerStyle(),
+												'bg-white !rounded-md cursor-pointer hover:!bg-background hover:!text-accent-foreground',
+											)}
+										>
+											Update
+										</NavigationMenuLink>
+									</NavigationMenuItem>
+									<NavigationMenuItem className="bg-white rounded-r-full">
+										<NavigationMenuLink
+											className={clsx(
+												navigationMenuTriggerStyle(),
+												'bg-white !rounded-r-full cursor-pointer hover:!bg-background hover:!text-accent-foreground',
+											)}
+										>
+											Create
+										</NavigationMenuLink>
+									</NavigationMenuItem>
+								</NavigationMenuList>
+							</NavigationMenu>
+						</div>
 					</motion.div>
 				) : null}
 			</AnimatePresence>
