@@ -15,8 +15,10 @@ import {capitalCase} from 'change-case'
 import clsx from 'clsx'
 import {Fragment, useEffect} from 'react'
 import {type loader} from '~/routes/contacts+/$id'
+import {type EditableContact} from '~/routes/contacts+/__contact_form'
 import {formatDate} from '~/utils/misc'
 import {ContactAvatar} from './contact_avatar'
+import {CustomField} from './custom_field'
 import {MinusSignIcon} from './icons/minus_icon'
 import {Button, buttonVariants} from './ui/button'
 
@@ -277,6 +279,14 @@ export function ContactPanel({
 															)}
 														</dd>
 													</div>
+													{contact?.client.customFields.map(customField => (
+														<CustomContactPanelData
+															customField={customField}
+															loading={loading}
+															contactId={contact?.id}
+															key={customField.id}
+														/>
+													))}
 												</dl>
 											</div>
 										</div>
@@ -288,5 +298,32 @@ export function ContactPanel({
 				</div>
 			</Dialog>
 		</Transition>
+	)
+}
+
+function CustomContactPanelData({
+	customField,
+	contactId,
+	loading,
+}: {
+	customField: EditableContact['client']['customFields'][0]
+	contactId: string
+	loading: boolean
+}) {
+	return (
+		<div className="sm:flex sm:px-6 sm:py-5" key={customField.id}>
+			<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
+				{customField.label}
+			</dt>
+			<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0">
+				{loading ? (
+					<div className="h-3 grow bg-secondary-300 rounded-full animate-pulse" />
+				) : (
+					<span>
+						<CustomField customField={customField} contactId={contactId} />
+					</span>
+				)}
+			</dd>
+		</div>
 	)
 }

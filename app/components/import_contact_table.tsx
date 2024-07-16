@@ -163,6 +163,9 @@ export function ImportContactTable({
 					<thead>
 						{headerGroups.map(headerGroup => (
 							<tr key={headerGroup.id}>
+								<th className="border-b border-secondary-50 bg-secondary-50 bg-opacity-75 py-3.5 text-left text-sm font-semibold text-secondary-900 backdrop-blur backdrop-filter whitespace-nowrap px-3">
+									<span className="sr-only">row</span>
+								</th>
 								{headerGroup.headers.map(header => (
 									<Header
 										header={header}
@@ -189,6 +192,16 @@ export function ImportContactTable({
 									}}
 									className="transform-gpu"
 								>
+									<td
+										className={clsx(
+											index !== tableRows.length - 1
+												? 'border-b border-gray-200'
+												: '',
+											'whitespace-nowrap px-3 py-4 text-sm text-gray-500 font-semibold',
+										)}
+									>
+										{virtualRow.index + 1}
+									</td>
 									{row.getVisibleCells().map(cell => {
 										return (
 											<td

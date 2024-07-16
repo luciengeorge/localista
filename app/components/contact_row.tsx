@@ -1,5 +1,4 @@
 import {MinusIcon} from '@heroicons/react/24/outline'
-import {type CustomField as CustomFieldType} from '@prisma/client'
 import {type SerializeFrom} from '@remix-run/node'
 import {Link} from '@remix-run/react'
 import {capitalCase} from 'change-case'
@@ -18,9 +17,6 @@ import {buttonVariants} from './ui/button'
 
 export function ContactRow({
 	contact,
-	index,
-	total,
-	customFields,
 	page,
 	setContactId,
 	visibleColumns,
@@ -28,17 +24,13 @@ export function ContactRow({
 	setSelectedContacts,
 }: {
 	contact: SerializeFrom<EditableContact>
-	index: number
-	total: number
-	customFields: Array<
-		Pick<CustomFieldType, 'id' | 'name' | 'label' | 'datatype' | 'defaultData'>
-	>
 	page?: number
 	setContactId: React.Dispatch<React.SetStateAction<string | null>>
 	visibleColumns: Array<string>
 	selectedContacts?: EditableContact[]
 	setSelectedContacts?: React.Dispatch<React.SetStateAction<EditableContact[]>>
 }) {
+	const customFields = contact.client.customFields
 	const [open, setOpen] = useState(false)
 	const birthdate = contact.birthdate ? (
 		new Date(contact.birthdate).toLocaleDateString('en-US', {
@@ -121,10 +113,7 @@ export function ContactRow({
 					scope="row"
 					data-label={customField.label}
 				>
-					<CustomField
-						customField={customField}
-						contactCustomFields={contact.contactCustomFields}
-					/>
+					<CustomField customField={customField} contactId={contact.id} />
 				</td>
 			))}
 			<td className="td" scope="row" data-label="Actions">

@@ -43,6 +43,7 @@ import {validateCSRF} from '~/utils/csrf.server'
 import {prisma} from '~/utils/db.server'
 import {checkHoneypot} from '~/utils/honeypot.server'
 import {
+	formatDateString,
 	isObjectEmpty,
 	mapCustomFieldData,
 	parseCustomFieldData,
@@ -76,10 +77,6 @@ export type EditableContact = Omit<
 	Contact,
 	'createdAt' | 'updatedAt' | 'accountId'
 > & {
-	contactCustomFields?: Array<
-		Pick<ContactCustomField, 'id' | 'customFieldId' | 'data'>
-	>
-} & {
 	image:
 		| (Pick<ContactImage, 'id'> & {
 				variants: Array<Pick<ContactImageVariant, 'url'>>
@@ -88,7 +85,17 @@ export type EditableContact = Omit<
 } & {
 	client: {
 		customFields: Array<
-			Pick<CustomField, 'id' | 'defaultData' | 'datatype' | 'label'>
+			Pick<
+				CustomField,
+				'id' | 'name' | 'defaultData' | 'datatype' | 'label'
+			> & {
+				contactCustomFields?: Array<
+					Pick<
+						ContactCustomField,
+						'id' | 'customFieldId' | 'data' | 'contactId'
+					>
+				>
+			}
 		>
 	}
 }
@@ -128,8 +135,55 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 					code: z.ZodIssueCode.custom,
 				})
 			}
-			// console.log(data)
-			// console.log(data.customFields.map(field => field.customField))
+			data.customFields.forEach((field, index) => {
+				const customField = field.customField
+				switch (customField.datatype) {
+					case CustomFieldDataType.MONEY: {
+						if (customField.value && !customField.currency) {
+							ctx.addIssue({
+								path: ['customFields', index, 'customField', 'currency'],
+								message: 'Currency is required for money fields.',
+								code: z.ZodIssueCode.custom,
+							})
+							return z.NEVER
+						}
+						if (!customField.value && customField.currency) {
+							ctx.addIssue({
+								path: ['customFields', index, 'customField', 'value'],
+								message: 'Default value is required for money fields.',
+								code: z.ZodIssueCode.custom,
+							})
+							return z.NEVER
+						}
+						break
+					}
+					case CustomFieldDataType.SELECT: {
+						if (customField.possibleValues.length < 2) {
+							ctx.addIssue({
+								path: ['customFields', index, 'customField', 'possibleValues'],
+								message: 'Select fields require at least two possible values.',
+								code: z.ZodIssueCode.custom,
+							})
+							return z.NEVER
+						}
+						if (
+							customField.value &&
+							!customField.possibleValues.find(
+								pv => pv.value === customField.value,
+							)
+						) {
+							ctx.addIssue({
+								path: ['customFields', index, 'customField', 'value'],
+								message:
+									'The default value must be one of the possible values.',
+								code: z.ZodIssueCode.custom,
+							})
+							return z.NEVER
+						}
+						break
+					}
+				}
+			})
 
 			return {
 				...data,
@@ -138,14 +192,19 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 					? data.instagramHandle
 					: `@${data.instagramHandle}`,
 				id: data.id || '__new_contact__',
-				customFields: data.customFields.map(customField => {
-					const customFieldData = mapCustomFieldData(customField.customField)
-					return {
-						id: customField.id,
-						contactCustomFieldId: customField.contactCustomFieldId,
-						data: customFieldData,
-					}
-				}),
+				customFields: data.customFields
+					.map(customField => {
+						const customFieldData = mapCustomFieldData(customField.customField)
+						return {
+							id: customField.id,
+							contactCustomFieldId: customField.contactCustomFieldId,
+							data: customFieldData,
+						}
+					})
+					.filter(
+						customField =>
+							!isObjectEmpty(customField.data) && customField.data.value,
+					),
 			}
 		}),
 	})
@@ -162,7 +221,6 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 	}
 
 	const {id, page, customFields, ...data} = submission.value
-	console.log(customFields)
 
 	await prisma.$transaction(async () => {
 		await prisma.contact.upsert({
@@ -222,17 +280,14 @@ export function ContactForm({
 			email: contact?.email,
 			firstName: contact?.firstName,
 			lastName: contact?.lastName,
-			birthdate: contact?.birthdate,
+			birthdate: contact?.birthdate ? formatDateString(contact.birthdate) : '',
 			description: contact?.description,
 			instagramHandle: contact?.instagramHandle?.startsWith('@')
 				? contact.instagramHandle.substring(1)
 				: contact?.instagramHandle,
 			customFields:
 				contact?.client?.customFields?.map(customField => {
-					const contactCustomField = contact?.contactCustomFields?.find(
-						contactCustomField =>
-							contactCustomField.customFieldId === customField.id,
-					)
+					const contactCustomField = customField.contactCustomFields?.[0]
 					const contactCustomFieldData = parseCustomFieldData({
 						datatype: customField.datatype,
 						defaultData: isObjectEmpty(contactCustomField?.data)
@@ -385,7 +440,7 @@ export function ContactForm({
 											placeholder="+1 (702) 123-4567"
 											className="mt-2"
 										/>
-										<div className="min-h-[32px]">
+										<div className="min-h-[32px] px-4 pb-3 pt-1">
 											<ErrorList errors={fields.phone.errors} />
 										</div>
 									</div>

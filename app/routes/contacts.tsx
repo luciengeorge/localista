@@ -96,8 +96,6 @@ export async function loader({request}: LoaderFunctionArgs) {
 			id: true,
 			name: true,
 			label: true,
-			datatype: true,
-			defaultData: true,
 		},
 	})
 	const columns = [
@@ -143,21 +141,24 @@ export async function loader({request}: LoaderFunctionArgs) {
 		where: {clientId: client.id, ...filter},
 		omit: {createdAt: true, updatedAt: true, accountId: true},
 		include: {
-			contactCustomFields: {
-				select: {
-					id: true,
-					customFieldId: true,
-					data: true,
-				},
-			},
 			client: {
 				select: {
 					customFields: {
+						where: {id: {in: visibleCustomFields.map(cf => cf.id)}},
 						select: {
 							id: true,
+							name: true,
 							label: true,
 							datatype: true,
 							defaultData: true,
+							contactCustomFields: {
+								select: {
+									id: true,
+									customFieldId: true,
+									data: true,
+									contactId: true,
+								},
+							},
 						},
 					},
 				},
@@ -171,7 +172,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 				},
 			},
 		},
-		orderBy: {createdAt: 'asc'},
+		orderBy: {firstName: 'asc'},
 	})
 
 	return json({
@@ -448,13 +449,10 @@ export default function Contacts() {
 									</tr>
 								</thead>
 								<tbody>
-									{contacts.map((contact, index) => (
+									{contacts.map(contact => (
 										<ContactRow
 											key={contact.id}
 											contact={contact}
-											total={contacts.length}
-											index={index}
-											customFields={visibleCustomFields}
 											page={pagination.currentPage}
 											setContactId={setContactId}
 											visibleColumns={visibleColumns}

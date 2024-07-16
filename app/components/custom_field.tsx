@@ -1,14 +1,11 @@
-import {
-	CustomFieldDataType,
-	type ContactCustomField,
-	type CustomField as CustomFieldType,
-} from '@prisma/client'
+import {CustomFieldDataType} from '@prisma/client'
 import {Link} from '@remix-run/react'
 import currency from 'currency.js'
 import {FormattedNumber} from 'react-intl'
 import {parsePhoneNumber} from 'react-phone-number-input'
 import {match} from 'ts-pattern'
 import {z} from 'zod'
+import {type EditableContact} from '~/routes/contacts+/__contact_form'
 import {PossibleValueSchema} from '~/routes/customFields+'
 import {getSymbol} from '~/utils/currencies'
 import {formatDateTime, isObjectEmpty, parseCustomFieldData} from '~/utils/misc'
@@ -47,18 +44,14 @@ export const CustomFieldUrlSchema = z.object({
 
 export function CustomField({
 	customField,
-	contactCustomFields,
+	contactId,
 }: {
-	customField: Pick<
-		CustomFieldType,
-		'id' | 'name' | 'label' | 'datatype' | 'defaultData'
-	>
-	contactCustomFields?: Array<
-		Pick<ContactCustomField, 'id' | 'data' | 'customFieldId'>
-	>
+	customField: EditableContact['client']['customFields'][0]
+	contactId: string
 }) {
-	const contactCustomField = contactCustomFields?.find(
-		field => field.customFieldId === customField.id,
+	console.log(customField)
+	const contactCustomField = customField.contactCustomFields?.find(
+		({contactId: id}) => id === contactId,
 	)
 
 	const data = isObjectEmpty(contactCustomField?.data)

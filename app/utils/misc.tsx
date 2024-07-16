@@ -171,12 +171,12 @@ export function castValue(value: string) {
 	}
 
 	if (
-		value.match(/null/i) ||
-		value.match(/undefined/i) ||
-		value.match(/nil/i) ||
+		value.match(/^null$/i) ||
+		value.match(/^undefined$/i) ||
+		value.match(/^nil$/i) ||
 		value === ''
 	) {
-		return null
+		return ''
 	}
 
 	if (!isNaN(Number(value)) && value.trim() !== '' && !value.startsWith('+')) {
@@ -320,4 +320,12 @@ export function isObjectEmpty(
 ): boolean {
 	if (!obj) return true
 	return Object.keys(obj).length === 0
+}
+
+export function formatDateString(dateString: string) {
+	const date = new Date(dateString)
+	const year = date.getFullYear()
+	const month = String(date.getMonth() + 1).padStart(2, '0')
+	const day = String(date.getDate()).padStart(2, '0')
+	return `${year}-${month}-${day}`
 }

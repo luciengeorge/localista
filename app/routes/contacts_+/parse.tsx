@@ -74,6 +74,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 
 export async function action({request}: ActionFunctionArgs) {
 	await requireUser(request)
+
 	const uploadHandler = createMemoryUploadHandler({
 		maxPartSize: MAX_FILE_SIZE,
 	})

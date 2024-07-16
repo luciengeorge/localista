@@ -2,6 +2,7 @@ import {vitePlugin as remix} from '@remix-run/dev'
 import {installGlobals} from '@remix-run/node'
 import dsv from '@rollup/plugin-dsv'
 import morgan from 'morgan'
+import {remixDevTools} from 'remix-development-tools'
 import {flatRoutes} from 'remix-flat-routes'
 import {defineConfig, type ViteDevServer} from 'vite'
 import envOnly from 'vite-env-only'
@@ -15,6 +16,7 @@ export default defineConfig({
 	},
 	clearScreen: false,
 	plugins: [
+		remixDevTools(),
 		morganPlugin(),
 		remix({
 			ignoredRouteFiles: ['**/*.css'],

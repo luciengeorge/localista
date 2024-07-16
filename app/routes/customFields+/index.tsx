@@ -109,7 +109,7 @@ export async function action({request}: ActionFunctionArgs) {
 					}
 					if (!customFieldData.value && customFieldData.currency) {
 						ctx.addIssue({
-							path: ['customField', 'defaultData'],
+							path: ['customField', 'value'],
 							message: 'Default value is required for money fields.',
 							code: z.ZodIssueCode.custom,
 						})
@@ -137,6 +137,7 @@ export async function action({request}: ActionFunctionArgs) {
 							message: 'The default value must be one of the possible values.',
 							code: z.ZodIssueCode.custom,
 						})
+						return z.NEVER
 					}
 					break
 				}

@@ -20,21 +20,23 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		where: {id},
 		omit: {createdAt: true, updatedAt: true, accountId: true},
 		include: {
-			contactCustomFields: {
-				select: {
-					id: true,
-					customFieldId: true,
-					data: true,
-				},
-			},
 			client: {
 				select: {
 					customFields: {
 						select: {
 							id: true,
 							label: true,
+							name: true,
 							datatype: true,
 							defaultData: true,
+							contactCustomFields: {
+								select: {
+									id: true,
+									customFieldId: true,
+									data: true,
+									contactId: true,
+								},
+							},
 						},
 					},
 				},

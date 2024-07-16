@@ -61,7 +61,7 @@ export const ContactSchema = z
 		email: z.string().email(),
 		phone: z.string().optional().nullable(),
 		birthdate: z.string().optional().nullable(),
-		photoUrl: z.string().optional().nullable(),
+		photoUrl: z.string().url().optional().nullable(),
 		instagramHandle: z.string().optional().nullable(),
 		description: z.string().optional().nullable(),
 	})
@@ -83,7 +83,7 @@ const convertRowKeys = serverOnly$(
 				const field = matches[header]
 				if (field && field in ContactSchema.shape) {
 					newRow[field] = value
-				} else {
+				} else if (field && value) {
 					newRow[header] = {type: field, value}
 				}
 			}
@@ -142,9 +142,20 @@ export async function action({request}: ActionFunctionArgs) {
 			const contacts = convertRowKeys!(rows, matches)
 			const parsedContacts = ContactsSchema.safeParse(contacts)
 			if (!parsedContacts.success) {
+				const errors = parsedContacts.error.errors.map(error => {
+					const row =
+						typeof error.path[0] === 'string'
+							? parseInt(error.path[0], 10) + 1
+							: error.path[0] + 1
+					return `${error.message} at row ${row} for field ${error.path[1]}`
+				})
+				const message =
+					errors.length > 3
+						? `${errors.slice(0, 3).join(', ')} (4 of ${errors.length} errors)`
+						: errors.join(', ')
 				ctx.addIssue({
 					code: z.ZodIssueCode.custom,
-					message: 'Invalid rows',
+					message: message,
 					path: ['rows'],
 				})
 				return z.NEVER
@@ -313,6 +324,7 @@ export default function ContactImport() {
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: UploadFileSchema})
 		},
+
 		defaultValue: {
 			intent: UPLOAD_FILE_INTENT,
 		},
@@ -352,6 +364,9 @@ export default function ContactImport() {
 			const dataTransfer = new DataTransfer()
 			dataTransfer.items.add(contactFile)
 			fileInputRef.current.files = dataTransfer.files
+			form.validate({name: 'file'})
+			if (fields.file.errors?.length) return
+
 			fetcher.submit(ref.current, {
 				method: 'POST',
 				encType: 'multipart/form-data',
