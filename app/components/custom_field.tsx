@@ -49,7 +49,6 @@ export function CustomField({
 	customField: EditableContact['client']['customFields'][0]
 	contactId: string
 }) {
-	console.log(customField)
 	const contactCustomField = customField.contactCustomFields?.find(
 		({contactId: id}) => id === contactId,
 	)
