@@ -1,10 +1,8 @@
 import {vitePlugin as remix} from '@remix-run/dev'
 import {installGlobals} from '@remix-run/node'
 import dsv from '@rollup/plugin-dsv'
-import morgan from 'morgan'
-import {remixDevTools} from 'remix-development-tools'
 import {flatRoutes} from 'remix-flat-routes'
-import {defineConfig, type ViteDevServer} from 'vite'
+import {defineConfig} from 'vite'
 import envOnly from 'vite-env-only'
 import tsconfigPaths from 'vite-tsconfig-paths'
 
@@ -16,8 +14,7 @@ export default defineConfig({
 	},
 	clearScreen: false,
 	plugins: [
-		remixDevTools(),
-		morganPlugin(),
+		// morganPlugin(),
 		remix({
 			ignoredRouteFiles: ['**/*.css'],
 			routes: async defineRoutes => {
@@ -40,13 +37,13 @@ export default defineConfig({
 	},
 })
 
-function morganPlugin() {
-	return {
-		name: 'morgan-plugin',
-		configureServer(server: ViteDevServer) {
-			return () => {
-				server.middlewares.use(morgan('dev'))
-			}
-		},
-	}
-}
+// function morganPlugin() {
+// 	return {
+// 		name: 'morgan-plugin',
+// 		configureServer(server: ViteDevServer) {
+// 			return () => {
+// 				server.middlewares.use(morgan('dev'))
+// 			}
+// 		},
+// 	}
+// }
