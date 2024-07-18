@@ -1,6 +1,6 @@
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {CheckIcon} from '@heroicons/react/24/outline'
+import {CheckIcon} from '@heroicons/react/24/solid'
 import {
 	type Contact,
 	type ContactImage,
@@ -9,15 +9,15 @@ import {
 } from '@prisma/client'
 import {CaretSortIcon} from '@radix-ui/react-icons'
 import {type SerializeFrom} from '@remix-run/node'
-import {Form, useActionData, useFetcher} from '@remix-run/react'
+import {Form, useActionData} from '@remix-run/react'
+import {useVirtualizer} from '@tanstack/react-virtual'
 import {capitalCase} from 'change-case'
-import clsx from 'clsx'
-import {useEffect, useMemo, useRef, useState} from 'react'
+import {useRef, useState} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
-import {type loader} from '~/routes/api+/contacts+/index'
 import {NewGroupFormSchema} from '~/routes/groups+/__group_form'
 import {type action} from '~/routes/groups+/new'
+import {cn} from '~/utils/misc'
 import {ContactFieldset} from './contact_fieldset'
 import {ErrorList, Field} from './forms'
 import {GroupIcon} from './icons/group_icon'
@@ -26,7 +26,6 @@ import {Button} from './ui/button'
 import {
 	Command,
 	CommandEmpty,
-	CommandGroup,
 	CommandInput,
 	CommandItem,
 	CommandList,
@@ -38,6 +37,7 @@ export function GroupForm({
 	open,
 	setOpen,
 	group,
+	contacts,
 }: {
 	open: boolean
 	setOpen: React.Dispatch<React.SetStateAction<boolean>>
@@ -55,9 +55,9 @@ export function GroupForm({
 			}>
 		}
 	>
+	contacts: Array<Pick<Contact, 'id' | 'firstName' | 'lastName'>>
 }) {
 	const cancelButtonRef = useRef(null)
-	const fetcher = useFetcher<typeof loader>()
 	const [popoverOpen, setPopoverOpen] = useState(false)
 	const actionData = useActionData<typeof action>()
 	const [form, fields] = useForm({
@@ -77,20 +77,37 @@ export function GroupForm({
 				})) || [],
 		},
 	})
-	const contacts = useMemo(
-		() => fetcher.data?.contacts ?? [],
-		[fetcher.data?.contacts],
-	) as Array<Pick<Contact, 'id' | 'firstName' | 'lastName'>>
+
 	const contactFieldList = fields.members.getFieldList()
 	const contactFieldListIds = contactFieldList.map(
 		config => config.getFieldset().id.initialValue,
 	)
+	const parentRef = useRef(null)
+	const [filteredOptions, setFilteredOptions] =
+		useState<Pick<Contact, 'id' | 'firstName' | 'lastName'>[]>(contacts)
+	const virtualizer = useVirtualizer({
+		count: filteredOptions.length,
+		getScrollElement: () => parentRef.current,
+		estimateSize: () => 35,
+		overscan: 5,
+	})
+	const virtualOptions = virtualizer.getVirtualItems()
 
-	useEffect(() => {
-		if (fetcher.state === 'idle' && !fetcher.data) {
-			fetcher.load('/api/contacts')
+	const handleSearch = (search: string) => {
+		setFilteredOptions(
+			contacts.filter(contact =>
+				`${contact.firstName} ${contact.lastName}`
+					.toLowerCase()
+					.includes(search.toLowerCase() ?? []),
+			),
+		)
+	}
+
+	const handleKeyDown = (event: React.KeyboardEvent) => {
+		if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+			event.preventDefault()
 		}
-	}, [fetcher])
+	}
 
 	return (
 		<Dialog open={open} onOpenChange={setOpen}>
@@ -137,10 +154,10 @@ export function GroupForm({
 											id={fields.members.id}
 											aria-expanded={popoverOpen}
 											role="button"
-											className={clsx(
-												'w-full inline-flex justify-between items-center text-muted-foreground mt-2 !min-h-[42px] !h-auto border border-input focus-visible:border-input rounded-md px-4 py-2 cursor-pointer',
+											className={cn(
+												'flex items-center justify-between h-9 w-full rounded-md border border-input bg-white/50 px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-slate-400 focus:!border-input focus:!outline-none focus:!ring-1 focus:!ring-ring disabled:cursor-not-allowed disabled:opacity-50',
 												{
-													'ring-2 ring-primary ring-offset-2': popoverOpen,
+													'outline-none ring-1 ring-ring': popoverOpen,
 												},
 											)}
 										>
@@ -162,59 +179,96 @@ export function GroupForm({
 											<CaretSortIcon className="ml-2 h-4 w-4 shrink-0 opacity-50" />
 										</div>
 									</PopoverTrigger>
-									<PopoverContent className="bg-white" align="start">
-										<Command className="p-2 bg-white w-full">
+									<PopoverContent
+										className="bg-white max-h-[400px]"
+										align="start"
+									>
+										<Command
+											shouldFilter={false}
+											onKeyDown={handleKeyDown}
+											className="p-2 bg-white w-full max-h-[400px]"
+										>
 											<CommandInput
+												onValueChange={handleSearch}
 												placeholder="Search contact..."
-												className="aria-[invalid]:ring-input-invalid flex h-10.5 w-full rounded-md border border-input focus-visible:border-input focus-visible:ring-primary !bg-white px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-gray-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid]:border-input-invalid"
+												className="flex h-9 w-full rounded-md border border-input bg-white/50 px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-slate-400 focus:!border-input focus:!outline-none focus:!ring-1 focus:!ring-ring focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
 											/>
 											<CommandEmpty>No contacts found.</CommandEmpty>
-											<CommandList>
-												<CommandGroup>
-													{contacts.map(contact => (
-														<CommandItem
-															key={contact.id}
-															className={clsx(
-																'!p-0',
-																contacts[0] === contact ? undefined : '!mt-1',
-																contacts[contacts.length - 1] === contact
-																	? undefined
-																	: 'mb-1',
-																contactFieldListIds.includes(contact.id)
-																	? '!bg-primary-200'
-																	: undefined,
-															)}
-														>
-															<button
-																className="h-full w-full flex items-center justify-between text-left px-2 py-1.5 !ring-0 !outline-none"
-																{...(contactFieldListIds.includes(contact.id)
-																	? form.remove.getButtonProps({
-																			name: fields.members.name,
-																			index: contactFieldListIds.indexOf(
-																				contact.id,
-																			),
-																		})
-																	: form.insert.getButtonProps({
-																			name: fields.members.name,
-																			defaultValue: {
-																				id: contact.id,
-																				firstName: contact.firstName,
-																				lastName: contact.lastName,
-																			},
-																		}))}
-															>
-																{capitalCase(
-																	`${contact.firstName} ${contact.lastName}`,
+											<CommandList
+												ref={parentRef}
+												style={{
+													height: '400px',
+													width: '100%',
+													overflow: 'auto',
+												}}
+											>
+												<div
+													style={{
+														height: `${virtualizer.getTotalSize()}px`,
+														width: '100%',
+														position: 'relative',
+													}}
+												>
+													{virtualOptions.map(virtualOption => {
+														const contact = filteredOptions[virtualOption.index]
+														return (
+															<CommandItem
+																style={{
+																	position: 'absolute',
+																	top: 0,
+																	left: 0,
+																	width: '100%',
+																	height: `${virtualOption.size}px`,
+																	transform: `translateY(${virtualOption.start}px)`,
+																}}
+																key={virtualOption.index}
+																value={contact.id}
+																className={cn(
+																	'!p-0 transform-gpu',
+																	filteredOptions[0] === contact
+																		? undefined
+																		: '!mt-1',
+																	filteredOptions[
+																		filteredOptions.length - 1
+																	] === contact
+																		? undefined
+																		: 'mb-1',
+																	contactFieldListIds.includes(contact.id)
+																		? '!bg-primary-200'
+																		: undefined,
 																)}
-																{contactFieldListIds.includes(contact.id) ? (
-																	<CheckIcon
-																		className={clsx('ml-auto h-4 w-4')}
-																	/>
-																) : null}
-															</button>
-														</CommandItem>
-													))}
-												</CommandGroup>
+															>
+																<button
+																	className="h-full w-full flex items-center justify-between text-left px-2 py-1.5 !ring-0 !outline-none"
+																	{...(contactFieldListIds.includes(contact.id)
+																		? form.remove.getButtonProps({
+																				name: fields.members.name,
+																				index: contactFieldListIds.indexOf(
+																					contact.id,
+																				),
+																			})
+																		: form.insert.getButtonProps({
+																				name: fields.members.name,
+																				defaultValue: {
+																					id: contact.id,
+																					firstName: contact.firstName,
+																					lastName: contact.lastName,
+																				},
+																			}))}
+																>
+																	{capitalCase(
+																		`${contact.firstName} ${contact.lastName}`,
+																	)}
+																	{contactFieldListIds.includes(contact.id) ? (
+																		<CheckIcon
+																			className={cn('ml-auto h-4 w-4')}
+																		/>
+																	) : null}
+																</button>
+															</CommandItem>
+														)
+													})}
+												</div>
 											</CommandList>
 										</Command>
 									</PopoverContent>

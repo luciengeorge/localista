@@ -81,30 +81,53 @@ const AddressSchema = z.object({
 	longitude: z.number().optional(),
 })
 
-export const EventFormSchema = z.object({
-	id: z.string().optional(),
-	title: z.string({message: 'Please enter a title'}),
-	description: z.string({message: 'An event without description? No way!'}),
-	startDate: z
-		.date({message: 'Start date must be a valid date'})
-		.refine(date => new Date() < date, {
-			message: 'Start date must be in the future',
-		}),
-	endDate: z
-		.date({message: 'End date must be a valid date'})
-		.refine(date => new Date() < date, {
-			message: 'End date must be in the future',
-		}),
-	timezone: z.string({message: 'Please select a timezone'}),
-	address: AddressSchema,
-	capacity: z
-		.number()
-		.gt(0, {message: 'Capacity must be greater than 0'})
-		.int({message: 'Capacity must be a whole number'})
-		.optional(),
-	image: ImageFieldsetSchema,
-	submit: z.enum(['submit', 'draft']),
-})
+export const SubmitSchema = z.enum(['submit', 'draft'])
+
+export const EventFormSchema = z
+	.object({
+		id: z.string().optional(),
+		title: z.string({message: 'Please enter a title'}),
+		description: z.string({message: 'An event without description? No way!'}),
+		startDate: z.date({message: 'Start date must be a valid date'}),
+		endDate: z.date({message: 'End date must be a valid date'}),
+		timezone: z.string({message: 'Please select a timezone'}),
+		address: AddressSchema,
+		capacity: z
+			.number()
+			.gt(0, {message: 'Capacity must be greater than 0'})
+			.int({message: 'Capacity must be a whole number'})
+			.optional(),
+		image: ImageFieldsetSchema,
+		submit: SubmitSchema,
+	})
+	.superRefine((data, ctx) => {
+		if (isAfter(data.startDate, data.endDate)) {
+			ctx.addIssue({
+				path: ['endDate'],
+				code: z.ZodIssueCode.custom,
+				message: 'End time must be after start time',
+			})
+			return z.NEVER
+		}
+
+		if (!data.id && isAfter(new Date(), data.startDate)) {
+			ctx.addIssue({
+				path: ['startDate'],
+				code: z.ZodIssueCode.custom,
+				message: 'Start date must be in the future',
+			})
+			return z.NEVER
+		}
+
+		if (!data.id && isAfter(new Date(), data.endDate)) {
+			ctx.addIssue({
+				path: ['endDate'],
+				code: z.ZodIssueCode.custom,
+				message: 'End date must be in the future',
+			})
+			return z.NEVER
+		}
+	})
 
 export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 	const {client} = await requireUser(request)
@@ -122,14 +145,6 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 					path: ['timezone'],
 					code: z.ZodIssueCode.custom,
 					message: 'Invalid timezone',
-				})
-				return z.NEVER
-			}
-			if (isAfter(data.startDate, data.endDate)) {
-				ctx.addIssue({
-					path: ['endDate'],
-					code: z.ZodIssueCode.custom,
-					message: 'End time must be after start time',
 				})
 				return z.NEVER
 			}
@@ -187,7 +202,7 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 				startDate: startDateUtc,
 				endDate: endDateUtc,
 				clientId: client.id,
-				draft: data.submit === EventFormSchema.shape.submit.Values.draft,
+				draft: data.submit === SubmitSchema.Values.draft,
 				address: {
 					...data.address,
 				},
@@ -426,10 +441,12 @@ export function EventForm({
 						<ComboboxField
 							inputProps={{
 								...getInputProps(fields.timezone, {type: 'text'}),
+								placeholder: 'Select a timezone',
 							}}
 							labelProps={{htmlFor: fields.timezone.id, children: 'Timezone'}}
 							errors={fields.timezone.errors}
 							records={timezones}
+							comboBoxProps={{immediate: true}}
 						/>
 						<Field
 							inputProps={{
@@ -519,6 +536,7 @@ export function EventForm({
 								<ComboboxField
 									inputProps={{
 										...getInputProps(address.country, {type: 'text'}),
+										placeholder: 'Country',
 									}}
 									labelProps={{
 										htmlFor: address.country.id,
@@ -526,6 +544,7 @@ export function EventForm({
 									}}
 									errors={address.country.errors}
 									records={countries}
+									comboBoxProps={{immediate: true}}
 								/>
 							</div>
 							<input

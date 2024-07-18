@@ -127,17 +127,18 @@ export default function EventDetails() {
 							referrerPolicy="no-referrer-when-downgrade"
 							src={`https://www.google.com/maps/embed/v1/place?key=${apiKey}&q=${encodeURIComponent(address)}`}
 						/>
-						<div className="flex items-center justify-start gap-3 group">
-							<PinIcon className="size-5 text-secondary-900 group-hover:text-primary" />
+						<div className="group">
 							{address ? (
 								<Link
 									target="_blank"
+									className="group-hover:text-primary flex items-center gap-3"
 									to={
 										geocoded
 											? `https://maps.google.com/?ll=${event.address?.latitude},${event.address?.longitude}`
 											: `https://maps.google.com/?q${address}`
 									}
 								>
+									<PinIcon className="size-5 text-secondary-900 group-hover:text-primary" />
 									{address}
 								</Link>
 							) : (
