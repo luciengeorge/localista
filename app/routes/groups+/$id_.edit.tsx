@@ -4,7 +4,9 @@ import {useLoaderData} from '@remix-run/react'
 import {GroupIcon} from '~/components/icons/group_icon'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
-import {GroupForm} from './__group_form'
+import {GroupForm, action} from './__group_form'
+
+export {action}
 
 export async function loader({request, params}: LoaderFunctionArgs) {
 	const {client} = await requireUser(request)
