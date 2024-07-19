@@ -5,6 +5,7 @@ import {type Member} from '~/routes/groups+/$id'
 import {formatDateTime} from '~/utils/misc'
 import {ConfirmDeleteDialog} from './confirm_delete_dialog'
 import {GroupMember} from './group_member'
+import {EditIcon} from './icons/edit_icon'
 import {TrashIcon} from './icons/trash_icon'
 
 export function GroupRow({
@@ -49,13 +50,16 @@ export function GroupRow({
 					</div>
 				</div>
 			</Link>
-			<dl className="flex w-full flex-none justify-between gap-x-4 sm:w-auto">
+			<dl className="flex w-full flex-none justify-between items-center gap-x-4 sm:w-auto">
 				<div className="flex -space-x-0.5">
 					<dt className="sr-only">Commenters</dt>
 					{group.members.map(member => (
 						<GroupMember key={member.id} member={member} />
 					))}
 				</div>
+				<Link to={`/groups/${group.id}/edit`} className="!cursor-pointer">
+					<EditIcon className="size-5" />
+				</Link>
 				<button
 					type="button"
 					onClick={handleOnClick}

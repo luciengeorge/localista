@@ -210,7 +210,7 @@ function App() {
 	return (
 		<Document env={env}>
 			{toast ? <ShowToast toast={toast} /> : null}
-			<div className="flex">
+			<div className="flex w-dvw">
 				<Navbar user={user} />
 				<div className="grow h-screen overflow-scroll">
 					<main className="flex flex-col w-full h-full">

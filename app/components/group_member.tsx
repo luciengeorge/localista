@@ -20,7 +20,10 @@ export function GroupMember({member}: {member: Member}) {
 					onMouseLeave={() => setOpen(false)}
 				>
 					<dd>
-						<ContactAvatar contact={member.contact} />
+						<ContactAvatar
+							contact={member.contact}
+							className="ring-2 ring-white"
+						/>
 					</dd>
 				</TooltipTrigger>
 				<TooltipContent>
