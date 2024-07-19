@@ -23,7 +23,7 @@ init()
 global.ENV = getEnv()
 
 const {isSitemapUrl, sitemap} = createSitemapGenerator({
-	siteUrl: 'https://localista.fly.dev/',
+	siteUrl: 'https://localista.ai',
 	generateRobotsTxt: true,
 })
 
@@ -81,6 +81,7 @@ async function handleBotRequest(
 				</IntlProvider>
 			</NonceProvider>,
 			{
+				nonce: nonce,
 				onAllReady() {
 					shellRendered = true
 					const body = new PassThrough()
@@ -138,6 +139,7 @@ async function handleBrowserRequest(
 				</IntlProvider>
 			</NonceProvider>,
 			{
+				nonce: nonce,
 				onShellReady() {
 					shellRendered = true
 					const body = new PassThrough()

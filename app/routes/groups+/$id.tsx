@@ -10,19 +10,18 @@ import {
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
 } from '@remix-run/node'
-import {useLoaderData} from '@remix-run/react'
+import {Link, useLoaderData} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {useState} from 'react'
 import {ContactPanel} from '~/components/contact_panel'
-import {GroupForm} from '~/components/group_form'
 import {ContactAddIcon} from '~/components/icons/contact_add_icon'
 import {EditIcon} from '~/components/icons/edit_icon'
 import {MemberRow} from '~/components/member_row'
-import {Button} from '~/components/ui/button'
+import {buttonVariants} from '~/components/ui/button'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
-import {isEmpty} from '~/utils/misc'
+import {cn, isEmpty} from '~/utils/misc'
 import {redirectWithToast} from '~/utils/toast.server'
 
 export type Member = Pick<GroupMember, 'id'> & {
@@ -104,34 +103,36 @@ export async function action({request, params}: ActionFunctionArgs) {
 export default function Group() {
 	const {group, visibleColumns} = useLoaderData<typeof loader>()
 	const [contactId, setContactId] = useState<string | null>(null)
-	const [open, setOpen] = useState(false)
 	const members = group.members
 
 	return (
 		<div className="flex flex-col h-[calc(100dvh-172px)]">
-			<GroupForm open={open} setOpen={setOpen} group={group} />
 			<div className="flex items-center justify-between mb-3">
 				<h2 className="heading">{group.name}</h2>
-				<Button
-					onClick={() => setOpen(true)}
-					variant="link"
-					className="group flex flex-col items-center justify-center gap-4 h-auto"
+				<Link
+					to="./edit"
+					className={cn(
+						buttonVariants({variant: 'link'}),
+						'group flex flex-col items-center justify-center gap-4 h-auto',
+					)}
 				>
 					<EditIcon className="mx-auto size-6" />
-				</Button>
+				</Link>
 			</div>
 			{isEmpty(members) ? (
 				<div className="grow flex flex-col items-center justify-center gap2">
 					<h3>There are no contacts in this group yet.</h3>
 					<div>
-						<Button
-							onClick={() => setOpen(true)}
-							variant="link"
-							className="group flex flex-col items-center justify-center gap-4 h-auto"
+						<Link
+							to="./edit"
+							className={cn(
+								buttonVariants({variant: 'link'}),
+								'group flex flex-col items-center justify-center gap-4 h-auto',
+							)}
 						>
 							<ContactAddIcon className="mx-auto w-24 h-24" />
 							<span className="text-center">Add a contact now</span>
-						</Button>
+						</Link>
 					</div>
 				</div>
 			) : (

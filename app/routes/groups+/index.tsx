@@ -1,11 +1,10 @@
 import {json, type LoaderFunctionArgs} from '@remix-run/node'
-import {useLoaderData} from '@remix-run/react'
-import {useState} from 'react'
-import {GroupForm} from '~/components/group_form'
+import {Link, useLoaderData} from '@remix-run/react'
 import {GroupRow} from '~/components/group_row'
-import {Button} from '~/components/ui/button'
+import {buttonVariants} from '~/components/ui/button'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
+import {cn} from '~/utils/misc'
 
 export async function loader({request}: LoaderFunctionArgs) {
 	const {client} = await requireUser(request)
@@ -58,20 +57,20 @@ export async function loader({request}: LoaderFunctionArgs) {
 
 export default function Groups() {
 	const {groups} = useLoaderData<typeof loader>()
-	const [open, setOpen] = useState(false)
 
 	return (
 		<div className="flex flex-col h-full">
 			<div className="sm:flex sm:items-center sm:justify-between mb-3">
 				<h2 className="heading">Groups</h2>
-				<Button onClick={() => setOpen(true)}>New Group</Button>
+				<Link to="./new" className={cn(buttonVariants({variant: 'primary'}))}>
+					New Group
+				</Link>
 			</div>
 			<ul className="divide-y divide-gray-100">
 				{groups.map(group => (
 					<GroupRow group={group} key={group.id} />
 				))}
 			</ul>
-			<GroupForm open={open} setOpen={setOpen} />
 		</div>
 	)
 }

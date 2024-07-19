@@ -1,6 +1,6 @@
 import {type DialogProps} from '@radix-ui/react-dialog'
 import {MagnifyingGlassIcon} from '@radix-ui/react-icons'
-import {Command as CommandPrimitive} from 'cmdk'
+import {Command as CommandPrimitive, useCommandState} from 'cmdk'
 import * as React from 'react'
 import {Dialog, DialogContent} from '~/components/ui/dialog'
 import {cn} from '~/utils/misc'
@@ -59,7 +59,7 @@ const CommandList = React.forwardRef<
 >(({className, ...props}, ref) => (
 	<CommandPrimitive.List
 		ref={ref}
-		className={cn('max-h-[300px] overflow-y-auto overflow-x-hidden', className)}
+		className={cn('grow overflow-y-auto overflow-x-hidden', className)}
 		{...props}
 	/>
 ))
@@ -69,13 +69,18 @@ CommandList.displayName = CommandPrimitive.List.displayName
 const CommandEmpty = React.forwardRef<
 	React.ElementRef<typeof CommandPrimitive.Empty>,
 	React.ComponentPropsWithoutRef<typeof CommandPrimitive.Empty>
->((props, ref) => (
-	<CommandPrimitive.Empty
-		ref={ref}
-		className="py-6 text-center text-sm"
-		{...props}
-	/>
-))
+>((props, ref) => {
+	const render = useCommandState(state => state.filtered.count === 0)
+	if (!render) return null
+
+	return (
+		<CommandPrimitive.Empty
+			ref={ref}
+			className="py-6 text-center text-sm"
+			{...props}
+		/>
+	)
+})
 
 CommandEmpty.displayName = CommandPrimitive.Empty.displayName
 

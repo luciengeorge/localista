@@ -21,7 +21,7 @@ import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import stringSimilarity from 'string-similarity'
 import {serverOnly$} from 'vite-env-only'
-import {z} from 'zod'
+import {ZodError, z} from 'zod'
 import {
 	ContactImportForm,
 	ImportContactSchema,
@@ -68,7 +68,7 @@ export const ContactSchema = z
 	.passthrough()
 const CustomFieldSchema = z.record(
 	z.string(),
-	z.object({type: z.nativeEnum(CustomFieldDataType), value: z.string()}),
+	z.object({type: z.nativeEnum(CustomFieldDataType), value: z.any()}),
 )
 
 export const ContactsSchema = z.array(ContactSchema)
@@ -294,6 +294,11 @@ export async function action({request}: ActionFunctionArgs) {
 			)
 		})
 	} catch (e) {
+		console.error(e)
+		if (e instanceof ZodError) {
+			console.error(e.errors)
+			console.error(e.errors.map(err => err.path))
+		}
 		throw await redirectWithToast('.', {
 			status: 'error',
 			title: 'Failed to import contacts',

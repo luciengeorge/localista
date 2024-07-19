@@ -5,10 +5,11 @@ import {
 	ComboboxInput,
 	ComboboxOption,
 	ComboboxOptions,
+	type ComboboxProps,
 } from '@headlessui/react'
 import {CheckIcon, ChevronUpDownIcon} from '@heroicons/react/24/outline'
-import clsx from 'clsx'
 import React, {useId, useMemo, useState} from 'react'
+import {cn} from '~/utils/misc'
 import {Checkbox, type CheckboxProps} from './checkbox.tsx'
 import {Label} from './label.tsx'
 import {Input} from './ui/input.tsx'
@@ -69,7 +70,7 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 		return (
 			<div className={className}>
 				<Label htmlFor={id} {...labelProps} />
-				<div className={clsx('mt-2 relative', labelWrapperClassName)}>
+				<div className={cn('mt-2 relative', labelWrapperClassName)}>
 					{prefix ? (
 						<div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
 							<span className="text-gray-500 sm:text-sm">{prefix}</span>
@@ -82,7 +83,7 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 						ref={ref}
 						{...inputProps}
 						key={id}
-						className={clsx(
+						className={cn(
 							{
 								'pl-6': prefix,
 							},
@@ -96,7 +97,7 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 					) : null}
 				</div>
 				<div
-					className={clsx('min-h-[32px] px-4 pb-3 pt-1', errorWrapperClassName)}
+					className={cn('min-h-[32px] px-4 pb-3 pt-1', errorWrapperClassName)}
 				>
 					{errorId ? <ErrorList id={errorId} errors={errors} /> : null}
 				</div>
@@ -124,7 +125,7 @@ export const TextareaField = React.forwardRef<
 	return (
 		<div className={className}>
 			<Label htmlFor={id} {...labelProps} />
-			<div className={clsx('mt-2', wrapperClassName)}>
+			<div className={cn('mt-2', wrapperClassName)}>
 				<Textarea
 					id={id}
 					aria-invalid={errorId ? true : undefined}
@@ -176,7 +177,7 @@ export function CheckboxField({
 
 	return (
 		<div className={className}>
-			<div className={clsx('flex gap-2', wrapper?.className)}>
+			<div className={cn('flex gap-2', wrapper?.className)}>
 				<Checkbox
 					id={id}
 					{...checkboxProps}
@@ -205,7 +206,7 @@ export function CheckboxField({
 					className="self-center text-body-xs text-muted-foreground"
 				/>
 			</div>
-			<div className={clsx('px-4 pb-3 pt-1', errorsClassName)}>
+			<div className={cn('px-4 pb-3 pt-1', errorsClassName)}>
 				{errorId ? <ErrorList id={errorId} errors={errors} /> : null}
 			</div>
 		</div>
@@ -219,6 +220,7 @@ export function ComboboxField({
 	errors,
 	records,
 	errorsClassNameWrapper,
+	comboBoxProps,
 }: {
 	className?: string
 	labelProps: React.LabelHTMLAttributes<HTMLLabelElement>
@@ -226,12 +228,16 @@ export function ComboboxField({
 	errors?: ListOfErrors
 	records: Array<ComboboxRecord>
 	errorsClassNameWrapper?: string
+	comboBoxProps: ComboboxProps<ComboboxRecord, boolean>
 }) {
 	const fallbackId = useId()
 	const id = inputProps.id ?? fallbackId
 	const errorId = errors?.length ? `${id}-error` : undefined
-	const [selected, setSelected] = useState<ComboboxRecord | null>(
-		records.find(record => record.value === inputProps.defaultValue) ?? null,
+	const defautlSelected = records.find(
+		record => record.value === inputProps.defaultValue,
+	)
+	const [selected, setSelected] = useState<Array<ComboboxRecord>>(
+		(defautlSelected ? [defautlSelected] : []).filter(Boolean),
 	)
 	const [query, setQuery] = useState('')
 	const fitleredRecords = useMemo(() => {
@@ -242,29 +248,48 @@ export function ComboboxField({
 				})
 	}, [query, records])
 
-	const {className: inputClassName, ...props} = inputProps
+	const {className: inputClassName, children, ...props} = inputProps
+	const propsDefaultValue = props.defaultValue
+	const defaultValue: ComboboxRecord[] | undefined = React.useMemo(() => {
+		if (
+			typeof propsDefaultValue === 'string' ||
+			typeof propsDefaultValue === 'number'
+		) {
+			const filteredRecords = records.filter(
+				record => record.value === String(propsDefaultValue),
+			)
+			return filteredRecords.length > 0 ? filteredRecords : undefined
+		} else if (Array.isArray(propsDefaultValue)) {
+			const filteredRecords = records.filter(record =>
+				propsDefaultValue.includes(record.value),
+			)
+			return filteredRecords.length > 0 ? filteredRecords : undefined
+		}
+		return undefined
+	}, [propsDefaultValue, records])
 
 	return (
 		<div className={className}>
 			<Combobox
-				immediate
 				as="div"
 				className="relative"
 				value={selected}
 				virtual={{options: fitleredRecords}}
-				onChange={record => {
-					setQuery('')
-					setSelected(record)
-				}}
+				onChange={records =>
+					records
+						? setSelected(Array.isArray(records) ? records : [records])
+						: setSelected([])
+				}
+				{...comboBoxProps}
 			>
 				{({activeOption}) => (
 					<>
 						<Label htmlFor={id} {...labelProps} />
 						<div className="relative mt-2">
-							<ComboboxInput
+							<ComboboxInput<ComboboxRecord[]>
 								id={id}
-								className={clsx(
-									'flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus:!border-input focus:!outline-none focus:!ring-1 focus:!ring-ring focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50',
+								className={cn(
+									'flex min-h-9 w-full rounded-md border border-input bg-white/50 px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-slate-400 focus:!border-input focus:!outline-none focus:!ring-1 focus:!ring-ring focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50',
 									inputClassName,
 								)}
 								aria-invalid={errorId ? true : undefined}
@@ -272,11 +297,9 @@ export function ComboboxField({
 								onChange={event => setQuery(event.target.value)}
 								onFocus={event => event.target.select()}
 								onBlur={() => setQuery('')}
-								defaultValue={props.defaultValue}
-								displayValue={record =>
-									// @ts-ignore
-									typeof record === 'string' ? record : record?.name
-								}
+								// @ts-ignore
+								defaultValue={defaultValue}
+								displayValue={records => records.map(r => r?.name).join(', ')}
 								{...props}
 							/>
 
@@ -289,35 +312,36 @@ export function ComboboxField({
 						</div>
 						<div className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md">
 							<ComboboxOptions className="w-full rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
-								{({option}) => (
+								{({option}: {option: ComboboxRecord}) => (
 									<ComboboxOption
 										// @ts-ignore
 										key={option.id}
 										value={option}
-										className={clsx(
-											'relative cursor-default select-none py-2 px-3 pr-9 w-full',
-											activeOption === option || selected === option
+										className={cn(
+											'relative cursor-pointer select-none py-2 px-3 pr-9 w-full',
+											selected.includes(option)
 												? '!bg-primary-600 !text-white'
 												: 'text-gray-900',
+											activeOption === option && 'bg-primary-100',
 										)}
 									>
 										{prop => (
 											<>
 												<span
-													className={clsx(
+													className={cn(
 														'block truncate',
 														prop.selected && 'font-semibold',
 													)}
 												>
-													{/* @ts-ignore */}
 													{option.name}
 												</span>
 
-												{selected === option && (
+												{selected.includes(option) && (
 													<span
-														className={clsx(
+														className={cn(
 															'absolute inset-y-0 right-0 flex items-center pr-4',
-															activeOption === option || selected === option
+
+															selected.includes(option)
 																? 'text-white'
 																: 'text-primary-600',
 														)}
@@ -335,7 +359,7 @@ export function ComboboxField({
 				)}
 			</Combobox>
 			<div
-				className={clsx('px-4 pb-3 pt-1 min-h-[32px]', errorsClassNameWrapper)}
+				className={cn('px-4 pb-3 pt-1 min-h-[32px]', errorsClassNameWrapper)}
 			>
 				{errorId ? <ErrorList id={errorId} errors={errors} /> : null}
 			</div>

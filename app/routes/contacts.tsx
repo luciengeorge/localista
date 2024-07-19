@@ -25,7 +25,6 @@ import {ContactPanel} from '~/components/contact_panel'
 import {ContactRow} from '~/components/contact_row'
 import {CustomFieldFormDialog} from '~/components/custom_field_form_dialog'
 import {CustomFieldHeader} from '~/components/custom_field_header'
-import {GroupForm} from '~/components/group_form'
 import {CancelIcon} from '~/components/icons/cancel_icon'
 import {ContactAddIcon} from '~/components/icons/contact_add_icon'
 import {Pagination} from '~/components/pagination'
@@ -228,7 +227,6 @@ export default function Contacts() {
 	const [selectedContacts, setSelectedContacts] = useState<
 		Array<EditableContact>
 	>([])
-	const [open, setOpen] = useState(false)
 	const [customFieldDialogOpen, setCustomFieldDialogOpen] = useState(false)
 	const fetcher = useFetcher<typeof action>()
 	const [searchParams] = useSearchParams()
@@ -247,10 +245,10 @@ export default function Contacts() {
 			id: 'import-contacts',
 		},
 		{
-			type: 'button',
+			type: 'link',
+			to: '/groups/new',
 			text: 'New Group',
 			id: 'new-group',
-			onClick: () => setOpen(true),
 		},
 	] as Array<Action>
 
@@ -300,7 +298,6 @@ export default function Contacts() {
 					<SearchForm />
 				</div>
 				<div className="mt-4 sm:mt-0 flex gap-3 shrink-0 justify-end">
-					<GroupForm open={open} setOpen={setOpen} />
 					<Popover>
 						<PopoverTrigger
 							className={clsx(buttonVariants({variant: 'default'}), 'gap-3')}
@@ -329,7 +326,7 @@ export default function Contacts() {
 											{text}
 										</button>
 									))
-									.run(),
+									.exhaustive(),
 							)}
 						</PopoverContent>
 					</Popover>
