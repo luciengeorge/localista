@@ -215,6 +215,7 @@ export function CustomFieldFormDialog({
 											}}
 											errors={customFieldFieldset.currency.errors}
 											errorsClassNameWrapper="!min-h-0 !p-0"
+											comboBoxProps={{immediate: true}}
 										/>
 									</div>
 									<div className="min-h-[32px]">

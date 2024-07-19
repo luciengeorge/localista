@@ -23,7 +23,7 @@ init()
 global.ENV = getEnv()
 
 const {isSitemapUrl, sitemap} = createSitemapGenerator({
-	siteUrl: 'https://localista.fly.dev/',
+	siteUrl: 'https://localista.ai',
 	generateRobotsTxt: true,
 })
 

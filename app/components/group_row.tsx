@@ -29,7 +29,7 @@ export function GroupRow({
 	return (
 		<li
 			key={group.id}
-			className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 py-2 sm:flex-nowrap bg-primary-200 rounded-lg px-3 mb-3 hover:bg-primary-300"
+			className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 py-2 sm:flex-nowrap bg-white/50 rounded-lg px-3 mb-3 hover:bg-white"
 		>
 			<Link to={`/groups/${group.id}`} className="grow">
 				<div>
