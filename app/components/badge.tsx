@@ -3,7 +3,7 @@ import clsx from 'clsx'
 import * as React from 'react'
 
 const badgeVariants = cva(
-	'inline-flex items-center gap-x-1.5 rounded-full px-2 py-1 text-xs font-medium',
+	'inline-flex items-center gap-x-1.5 rounded-full px-2 py-1 text-xs font-semibold',
 	{
 		variants: {
 			variant: {

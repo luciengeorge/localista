@@ -3,6 +3,7 @@ import {type CustomField} from '@prisma/client'
 import {useState} from 'react'
 import {ConfirmDeleteDialog} from './confirm_delete_dialog'
 import {Button} from './ui/button'
+import {TableHead} from './ui/table'
 
 export function CustomFieldHeader({
 	customField,
@@ -12,7 +13,7 @@ export function CustomFieldHeader({
 	const [open, setOpen] = useState(false)
 
 	return (
-		<th key={customField.id} scope="col" className="th">
+		<TableHead key={customField.id} scope="col" className="th">
 			<div className="flex items-center group">
 				<span>{customField.label}</span>
 				<Button
@@ -30,6 +31,6 @@ export function CustomFieldHeader({
 					id={customField.id}
 				/>
 			</div>
-		</th>
+		</TableHead>
 	)
 }

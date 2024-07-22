@@ -5,6 +5,13 @@ import {EventPanel} from '~/components/event_panel'
 import {EventRow} from '~/components/event_row.tsx'
 import {CalendarAddIcon} from '~/components/icons/calendar_add_icon'
 import {buttonVariants} from '~/components/ui/button'
+import {
+	Table,
+	TableBody,
+	TableHead,
+	TableHeader,
+	TableRow,
+} from '~/components/ui/table'
 import {requireUser} from '~/utils/auth.server.ts'
 import {prisma} from '~/utils/db.server.ts'
 import {isEmpty} from '~/utils/misc'
@@ -54,68 +61,44 @@ export default function Events() {
 				</div>
 			) : (
 				<div className="mt-8 flow-root">
-					<div className="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
-						<div className="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
-							<table className="min-w-full divide-y divide-gray-300">
-								<thead>
-									<tr>
-										<th
-											scope="col"
-											className="border-b border-secondary-100 bg-secondary-100 pl lg:pl-8 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950 sm:pl-0"
-										>
+					<div className="flow-root">
+						<div className="inline-block min-w-full align-middle table-wrapper">
+							<Table className="table-spacing w-full border-collapse">
+								<TableHeader>
+									<TableRow>
+										<TableHead scope="col" className="th">
 											Title
-										</th>
-										<th
-											scope="col"
-											className="border-b border-secondary-100 bg-secondary-100 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
-										>
+										</TableHead>
+										<TableHead scope="col" className="th">
 											Live
-										</th>
-										<th
-											scope="col"
-											className="border-b border-secondary-100 bg-secondary-100 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
-										>
+										</TableHead>
+										<TableHead scope="col" className="th">
 											Start Time
-										</th>
-										<th
-											scope="col"
-											className="border-b border-secondary-100 bg-secondary-100 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
-										>
+										</TableHead>
+										<TableHead scope="col" className="th">
 											End Time
-										</th>
-										<th
-											scope="col"
-											className="border-b border-secondary-100 bg-secondary-100 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
-										>
+										</TableHead>
+										<TableHead scope="col" className="th">
 											Timezone
-										</th>
-										<th
-											scope="col"
-											className="border-b border-secondary-100 bg-secondary-100 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
-										>
+										</TableHead>
+										<TableHead scope="col" className="th">
 											Max Capacity
-										</th>
-										<th
-											scope="col"
-											className="border-b border-secondary-100 bg-secondary-100 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
-										>
+										</TableHead>
+										<TableHead scope="col" className="th">
 											Public Guest List
-										</th>
-										<th
-											scope="col"
-											className="border-b border-secondary-100 bg-secondary-100 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
-										>
+										</TableHead>
+										<TableHead scope="col" className="th">
 											Guest List Approval
-										</th>
-										<th
+										</TableHead>
+										<TableHead
 											scope="col"
 											className="border-b border-secondary-100 bg-secondary-100 pl sm:pr-6 lg:pr-8 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
 										>
 											<span className="sr-only">Edit</span>
-										</th>
-									</tr>
-								</thead>
-								<tbody>
+										</TableHead>
+									</TableRow>
+								</TableHeader>
+								<TableBody>
 									{events.map((event, index) => (
 										<EventRow
 											key={event.id}
@@ -125,8 +108,8 @@ export default function Events() {
 											setEventId={setEventId}
 										/>
 									))}
-								</tbody>
-							</table>
+								</TableBody>
+							</Table>
 						</div>
 					</div>
 				</div>

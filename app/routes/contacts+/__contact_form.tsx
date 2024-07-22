@@ -12,12 +12,13 @@ import {
 	type ContactCustomField,
 	type ContactImage,
 	type ContactImageVariant,
+	type ContactTag,
 	type CustomField,
+	type Tag,
 } from '@prisma/client'
 import {json, type ActionFunctionArgs} from '@remix-run/node'
-import {Form, Link, useActionData, useNavigate} from '@remix-run/react'
+import {Form, Link, useActionData} from '@remix-run/react'
 import {ParseError, parsePhoneNumber} from 'libphonenumber-js/min'
-import {useCallback, useEffect, useState} from 'react'
 import {isValidPhoneNumber} from 'react-phone-number-input'
 import 'react-phone-number-input/style.css'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
@@ -27,17 +28,13 @@ import {serverOnly$} from 'vite-env-only'
 import {z} from 'zod'
 import {ContactCustomFieldFieldset} from '~/components/contact_custom_field_fieldset'
 import {ErrorList, Field, TextareaField} from '~/components/forms'
+import {AtIcon} from '~/components/icons/at_icon'
 import {ContactAddIcon} from '~/components/icons/contact_add_icon'
 import {Label} from '~/components/label'
 import {PhoneInput} from '~/components/phone_input'
 import {Spinner} from '~/components/spinner'
 import {Button} from '~/components/ui/button'
-import {
-	Dialog,
-	DialogContent,
-	DialogFooter,
-	DialogTitle,
-} from '~/components/ui/dialog'
+import {DialogFooter, DialogTitle} from '~/components/ui/dialog'
 import {requireUser} from '~/utils/auth.server'
 import {validateCSRF} from '~/utils/csrf.server'
 import {prisma} from '~/utils/db.server'
@@ -98,6 +95,12 @@ export type EditableContact = Omit<
 			}
 		>
 	}
+} & {
+	contactTags: Array<
+		Pick<ContactTag, 'id'> & {
+			tag: Pick<Tag, 'name'>
+		}
+	>
 }
 
 function getParsedPhoneNumber(phone?: string | null) {
@@ -319,179 +322,161 @@ export function ContactForm({
 
 	const isPending = useIsPending()
 	const isLoading = useSpinDelay(isPending)
-	const [open, setOpen] = useState(false)
-	const navigate = useNavigate()
-	const onOpenChange = useCallback(
-		(value: boolean) => {
-			setOpen(value)
-			if (!value) {
-				setTimeout(() => navigate(`/contacts?page=${page}`), 200)
-			}
-		},
-		[navigate, page],
-	)
+
 	const phoneField = useInputControl(fields.phone)
 	const customFields = fields.customFields.getFieldList()
 
-	useEffect(() => {
-		setOpen(true)
-	}, [contact])
-
 	return (
-		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogContent className="max-h-[90%] overflow-scroll max-w-4xl">
-				<div className="flex items-start w-full">
-					<div className="mt-3 sm:mt-0 text-left w-full">
-						<DialogTitle>
-							<div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-primary-100 sm:mx-0 sm:h-10 sm:w-10 mb-3">
-								<ContactAddIcon
-									className="h-6 w-6 text-primary-600"
-									aria-hidden="true"
-								/>
-							</div>
-							{contact ? 'Edit your contact info' : 'Add a contact'}
-						</DialogTitle>
-						<div className="mt-2">
-							<Form
-								method="POST"
-								{...getFormProps(form)}
-								action={
-									contact?.id ? `/contacts/${contact.id}/edit` : '/contacts/new'
-								}
-							>
-								<input type="hidden" name="page" value={page} />
-								<AuthenticityTokenInput />
-								<HoneypotInputs />
-								{contact?.id ? (
-									<input {...getInputProps(fields.id, {type: 'hidden'})} />
-								) : null}
-								<div className="grid grid-cols-2 gap-10">
-									<Field
-										inputProps={{
-											...getInputProps(fields.email, {type: 'text'}),
-											placeholder: 'John@gmail.com',
-										}}
-										labelProps={{
-											htmlFor: fields.email.id,
-											children: 'Email',
-										}}
-										errors={fields.email.errors}
-									/>
-									<Field
-										inputProps={{
-											...getInputProps(fields.instagramHandle, {
-												type: 'text',
-											}),
-										}}
-										labelProps={{
-											htmlFor: fields.instagramHandle.id,
-											children: 'Instagram Handle',
-										}}
-										errors={fields.instagramHandle.errors}
-										prefix="@"
-									/>
-								</div>
-								<div className="grid grid-cols-2 gap-10">
-									<Field
-										inputProps={{
-											...getInputProps(fields.firstName, {
-												type: 'text',
-											}),
-											placeholder: 'John',
-										}}
-										labelProps={{
-											htmlFor: fields.firstName.id,
-											children: 'First name',
-										}}
-										errors={fields.firstName.errors}
-									/>
-									<Field
-										inputProps={{
-											...getInputProps(fields.lastName, {type: 'text'}),
-											placeholder: 'Smith',
-										}}
-										labelProps={{
-											htmlFor: fields.lastName.id,
-											children: 'Last name',
-										}}
-										errors={fields.lastName.errors}
-									/>
-								</div>
-								<div className="grid grid-cols-2 gap-10">
-									<Field
-										inputProps={{
-											...getInputProps(fields.birthdate, {
-												type: 'date',
-											}),
-											placeholder: '1999-01-01',
-										}}
-										labelProps={{
-											htmlFor: fields.birthdate.id,
-											children: 'Birthdate',
-										}}
-										errors={fields.birthdate.errors}
-									/>
-									<div>
-										<Label htmlFor={fields.phone.id}>Phone</Label>
-										<PhoneInput
-											{...getInputProps(fields.phone, {type: 'text'})}
-											onChange={phoneField.change}
-											value={phone?.number}
-											placeholder="+1 (702) 123-4567"
-											className="mt-2"
-										/>
-										<div className="min-h-[32px] px-4 pb-3 pt-1">
-											<ErrorList errors={fields.phone.errors} />
-										</div>
-									</div>
-								</div>
-								<TextareaField
-									textareaProps={{
-										...getTextareaProps(fields.description),
-										className: 'resize-none',
-										placeholder: 'Jot something down here...',
-									}}
-									labelProps={{
-										htmlFor: fields.description.id,
-										children: 'Bio',
-									}}
-									errors={fields.description.errors}
-								/>
-								{customFields.map(customField => (
-									<ContactCustomFieldFieldset
-										key={customField.key}
-										config={customField}
-									/>
-								))}
-								<DialogFooter className="mt-3">
-									<div className="flex justify-end gap-3">
-										<Link
-											className="mt-3 inline-flex justify-center items-center rounded-md bg-white px-3 py-2 text-sm font-semibold !text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:col-start-1 sm:mt-0"
-											to={`/contacts?page=${page}`}
-										>
-											Cancel
-										</Link>
-										<Button
-											disabled={isPending}
-											className="flex items-center gap-3"
-											variant={
-												Boolean(form.errors?.length) ||
-												Boolean(fields.firstName.errors?.length) ||
-												Boolean(fields.lastName.errors?.length) ||
-												Boolean(fields.birthdate.errors?.length)
-													? 'destructive'
-													: 'primary'
-											}
-										>
-											{contact ? 'Save' : 'Add'} <Spinner active={isLoading} />
-										</Button>
-									</div>
-								</DialogFooter>
-							</Form>
-						</div>
+		<div className="flex items-start w-full">
+			<div className="mt-3 sm:mt-0 text-left w-full">
+				<DialogTitle>
+					<div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-primary-100 sm:mx-0 sm:h-10 sm:w-10 mb-3">
+						<ContactAddIcon
+							className="h-6 w-6 text-primary-600"
+							aria-hidden="true"
+						/>
 					</div>
+					{contact ? 'Edit your contact info' : 'Add a contact'}
+				</DialogTitle>
+				<div className="mt-2">
+					<Form
+						method="POST"
+						{...getFormProps(form)}
+						action={
+							contact?.id ? `/contacts/${contact.id}/edit` : '/contacts/new'
+						}
+					>
+						<input type="hidden" name="page" value={page} />
+						<AuthenticityTokenInput />
+						<HoneypotInputs />
+						{contact?.id ? (
+							<input {...getInputProps(fields.id, {type: 'hidden'})} />
+						) : null}
+						<div className="grid grid-cols-2 gap-10">
+							<Field
+								inputProps={{
+									...getInputProps(fields.email, {type: 'text'}),
+									placeholder: 'John@gmail.com',
+								}}
+								labelProps={{
+									htmlFor: fields.email.id,
+									children: 'Email',
+								}}
+								errors={fields.email.errors}
+							/>
+							<Field
+								inputProps={{
+									...getInputProps(fields.instagramHandle, {
+										type: 'text',
+									}),
+								}}
+								labelProps={{
+									htmlFor: fields.instagramHandle.id,
+									children: 'Instagram Handle',
+								}}
+								errors={fields.instagramHandle.errors}
+								prefix={<AtIcon className="size-5 text-slate-400" />}
+							/>
+						</div>
+						<div className="grid grid-cols-2 gap-10">
+							<Field
+								inputProps={{
+									...getInputProps(fields.firstName, {
+										type: 'text',
+									}),
+									placeholder: 'John',
+								}}
+								labelProps={{
+									htmlFor: fields.firstName.id,
+									children: 'First name',
+								}}
+								errors={fields.firstName.errors}
+							/>
+							<Field
+								inputProps={{
+									...getInputProps(fields.lastName, {type: 'text'}),
+									placeholder: 'Smith',
+								}}
+								labelProps={{
+									htmlFor: fields.lastName.id,
+									children: 'Last name',
+								}}
+								errors={fields.lastName.errors}
+							/>
+						</div>
+						<div className="grid grid-cols-2 gap-10">
+							<Field
+								inputProps={{
+									...getInputProps(fields.birthdate, {
+										type: 'date',
+									}),
+									placeholder: '1999-01-01',
+								}}
+								labelProps={{
+									htmlFor: fields.birthdate.id,
+									children: 'Birthdate',
+								}}
+								errors={fields.birthdate.errors}
+							/>
+							<div>
+								<Label htmlFor={fields.phone.id}>Phone</Label>
+								<PhoneInput
+									{...getInputProps(fields.phone, {type: 'text'})}
+									onChange={phoneField.change}
+									value={phone?.number}
+									placeholder="+1 (702) 123-4567"
+									className="mt-2"
+								/>
+								<div className="min-h-[32px] px-4 pb-3 pt-1">
+									<ErrorList errors={fields.phone.errors} />
+								</div>
+							</div>
+						</div>
+						<TextareaField
+							textareaProps={{
+								...getTextareaProps(fields.description),
+								className: 'resize-none',
+								placeholder: 'Jot something down here...',
+							}}
+							labelProps={{
+								htmlFor: fields.description.id,
+								children: 'Bio',
+							}}
+							errors={fields.description.errors}
+						/>
+						{customFields.map(customField => (
+							<ContactCustomFieldFieldset
+								key={customField.key}
+								config={customField}
+							/>
+						))}
+						<DialogFooter className="mt-3">
+							<div className="flex justify-end gap-3">
+								<Link
+									className="mt-3 inline-flex justify-center items-center rounded-md bg-white px-3 py-2 text-sm font-semibold !text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:col-start-1 sm:mt-0"
+									to={`/contacts?page=${page}`}
+								>
+									Cancel
+								</Link>
+								<Button
+									disabled={isPending}
+									className="flex items-center gap-3"
+									variant={
+										Boolean(form.errors?.length) ||
+										Boolean(fields.firstName.errors?.length) ||
+										Boolean(fields.lastName.errors?.length) ||
+										Boolean(fields.birthdate.errors?.length)
+											? 'destructive'
+											: 'primary'
+									}
+								>
+									{contact ? 'Save' : 'Add'} <Spinner active={isLoading} />
+								</Button>
+							</div>
+						</DialogFooter>
+					</Form>
 				</div>
-			</DialogContent>
-		</Dialog>
+			</div>
+		</div>
 	)
 }
