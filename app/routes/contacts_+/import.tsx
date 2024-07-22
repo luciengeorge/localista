@@ -64,6 +64,7 @@ export const ContactSchema = z
 		photoUrl: z.string().url().optional().nullable(),
 		instagramHandle: z.string().optional().nullable(),
 		description: z.string().optional().nullable(),
+		tags: z.string().optional().nullable(),
 	})
 	.passthrough()
 const CustomFieldSchema = z.record(

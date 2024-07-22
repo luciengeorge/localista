@@ -90,7 +90,7 @@ export function ChannelForm({
 				<SelectContent>
 					{channelValues.map(channel => (
 						<SelectItem
-							className="text-secondary-950 hover:!text-white group"
+							className="text-secondary-950 group"
 							value={channel}
 							key={channel}
 						>
@@ -103,9 +103,7 @@ export function ChannelForm({
 										'bg-[#9792c2]': channel === Channel.SMS,
 									})}
 								/>{' '}
-								<span className="text-secondary-950 group-hover:!text-white">
-									{channel}
-								</span>
+								<span className="text-secondary-950">{channel}</span>
 							</div>
 						</SelectItem>
 					))}

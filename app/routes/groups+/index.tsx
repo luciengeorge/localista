@@ -59,7 +59,7 @@ export default function Groups() {
 	const {groups} = useLoaderData<typeof loader>()
 
 	return (
-		<div className="flex flex-col h-full !w-full">
+		<div className="flex flex-col h-full max-w-4xl mx-auto">
 			<div className="sm:flex sm:items-center sm:justify-between mb-3">
 				<h2 className="heading">Groups</h2>
 				<Link to="./new" className={cn(buttonVariants({variant: 'primary'}))}>

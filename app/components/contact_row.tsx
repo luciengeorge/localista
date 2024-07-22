@@ -9,11 +9,14 @@ import {type EditableContact} from '~/routes/contacts+/__contact_form'
 import {ChannelForm} from './channel_form'
 import {ConfirmDeleteDialog} from './confirm_delete_dialog'
 import {ContactAvatar} from './contact_avatar'
+import {ContactTagForm} from './contact_tag_form'
+import {CreateContactTagForm} from './create_contact_tag_form'
 import {CustomField} from './custom_field'
 import {ArrowExpandIcon} from './icons/arrow_expand_icon'
 import {EditIcon} from './icons/edit_icon'
 import {TrashIcon} from './icons/trash_icon'
 import {buttonVariants} from './ui/button'
+import {TableCell, TableRow} from './ui/table'
 
 export function ContactRow({
 	contact,
@@ -39,19 +42,19 @@ export function ContactRow({
 			year: 'numeric',
 		})
 	) : (
-		<MinusIcon className="size-4 text-gray-500" />
+		<MinusIcon className="w-4 h-auto text-gray-500" />
 	)
 	const phoneNumber = contact.phone ? (
 		parsePhoneNumber(contact.phone)?.formatInternational()
 	) : (
-		<MinusIcon className="size-4 text-gray-500" />
+		<MinusIcon className="w-4 h-auto text-gray-500" />
 	)
 	const fullName = capitalCase(`${contact.firstName} ${contact.lastName}`)
 
 	return (
-		<tr key={contact.id}>
+		<TableRow key={contact.id}>
 			{selectedContacts && setSelectedContacts ? (
-				<td className="td relative px-7 sm:w-12 sm:px-6" scope="row">
+				<TableCell className="td relative px-7 sm:w-12 sm:px-6" scope="row">
 					{selectedContacts.includes(contact) && (
 						<div className="absolute inset-y-0 left-0 w-0.5 bg-primary-600" />
 					)}
@@ -72,15 +75,15 @@ export function ContactRow({
 							)
 						}
 					/>
-				</td>
+				</TableCell>
 			) : null}
-			<td className="td" data-label="Avatar" scope="row">
+			<TableCell className="td" data-label="Avatar" scope="row">
 				<ContactAvatar contact={contact} />
-			</td>
+			</TableCell>
 			{visibleColumns.map(column => (
-				<td
+				<TableCell
 					key={column}
-					className="td"
+					className="td group"
 					scope="row"
 					data-label={capitalCase(column)}
 				>
@@ -97,26 +100,44 @@ export function ContactRow({
 								{contact.instagramHandle}
 							</Link>
 						))
+						.with('tags', () =>
+							contact.contactTags.length > 0 ? (
+								<div className="flex flex-wrap gap-2">
+									{contact.contactTags.map(contactTag => (
+										<ContactTagForm
+											contactTag={contactTag}
+											key={contactTag.id}
+										/>
+									))}
+									<CreateContactTagForm contactId={contact.id} />
+								</div>
+							) : (
+								<div className="flex w-full h-full items-center gap-1">
+									<MinusIcon className="w-4 h-auto text-gray-500" />
+									<CreateContactTagForm contactId={contact.id} />
+								</div>
+							),
+						)
 						.otherwise(
 							() =>
 								// @ts-ignore
 								contact[column] || (
-									<MinusIcon className="size-4 text-gray-500" />
+									<MinusIcon className="w-4 h-auto text-gray-500" />
 								),
 						)}
-				</td>
+				</TableCell>
 			))}
 			{customFields.map(customField => (
-				<td
+				<TableCell
 					key={customField.id}
 					className="td"
 					scope="row"
 					data-label={customField.label}
 				>
 					<CustomField customField={customField} contactId={contact.id} />
-				</td>
+				</TableCell>
 			))}
-			<td className="td" scope="row" data-label="Actions">
+			<TableCell className="td" scope="row" data-label="Actions">
 				<div className="flex items-center justify-end gap-3">
 					<button type="button" onClick={() => setContactId(contact.id)}>
 						<span className="sr-only">View</span>
@@ -148,7 +169,7 @@ export function ContactRow({
 						resource="contact"
 					/>
 				</div>
-			</td>
-		</tr>
+			</TableCell>
+		</TableRow>
 	)
 }

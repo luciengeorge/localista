@@ -1,5 +1,6 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {
+	CustomFieldType,
 	type Contact,
 	type ContactImage,
 	type ContactImageVariant,
@@ -11,18 +12,18 @@ import {
 	type LoaderFunctionArgs,
 } from '@remix-run/node'
 import {Link, useLoaderData} from '@remix-run/react'
-import {capitalCase} from 'change-case'
-import {useState} from 'react'
-import {ContactPanel} from '~/components/contact_panel'
+import {ContactsTable, EmptyState} from '~/components/contacts_table'
 import {ContactAddIcon} from '~/components/icons/contact_add_icon'
 import {EditIcon} from '~/components/icons/edit_icon'
-import {MemberRow} from '~/components/member_row'
 import {buttonVariants} from '~/components/ui/button'
 import {requireUser} from '~/utils/auth.server'
+import {crmCookieKey, crmStorage} from '~/utils/crm.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
-import {cn, isEmpty} from '~/utils/misc'
+import {cn} from '~/utils/misc'
 import {redirectWithToast} from '~/utils/toast.server'
+import {BASE, PAGE_SIZE} from '../contacts'
+import {ContactSchema} from '../contacts_+/import'
 
 export type Member = Pick<GroupMember, 'id'> & {
 	contact: Pick<Contact, 'id' | 'firstName' | 'lastName' | 'email'> & {
@@ -45,39 +46,147 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		select: {
 			id: true,
 			name: true,
-			_count: {
-				select: {members: true},
-			},
+		},
+	})
+	invariantResponse(group, 'Not Found', {status: 404})
+
+	const url = new URL(request.url)
+	const searchParams = url.searchParams
+	const searchQuery = searchParams.get('q') || undefined
+	const page = searchParams.get('page') || '1'
+	const pageNumber = parseInt(page, BASE)
+	const crmSession = await crmStorage.getSession(request.headers.get('cookie'))
+	const hiddenColumns = (
+		crmSession.get(crmCookieKey) ? JSON.parse(crmSession.get(crmCookieKey)) : []
+	) as Array<string>
+
+	const customFields = await prisma.customField.findMany({
+		where: {
+			clientId: client.id,
+			type: CustomFieldType.CONTACT,
+		},
+		select: {
+			id: true,
+			name: true,
+			label: true,
+		},
+	})
+	const columns = [
+		...Object.keys(ContactSchema.shape),
+		...customFields.map(cf => cf.name),
+	].filter(col => col !== 'photoUrl')
+	const visibleCustomFields = customFields.filter(
+		cf => !hiddenColumns.includes(cf.name),
+	)
+	const visibleColumns = columns.filter(
+		col =>
+			!hiddenColumns.includes(col) && !customFields.some(cf => cf.name === col),
+	)
+
+	const filter = searchQuery
+		? {
+				OR: [
+					{firstName: {search: searchQuery}},
+					{lastName: {search: searchQuery}},
+					{email: {search: searchQuery}},
+					{instagramHandle: {search: searchQuery}},
+					{description: {search: searchQuery}},
+					{
+						contactCustomFields: {
+							some: {
+								data: {
+									path: ['value'],
+									string_contains: searchQuery,
+								},
+							},
+						},
+					},
+				],
+			}
+		: {}
+
+	const totalContactCount = await prisma.contact.count({
+		where: {
+			clientId: client.id,
 			members: {
+				some: {
+					groupId: id,
+				},
+			},
+			...filter,
+		},
+	})
+	const totalPages = Math.ceil(totalContactCount / PAGE_SIZE)
+	const contacts = await prisma.contact.findMany({
+		take: PAGE_SIZE,
+		skip: (pageNumber - 1) * PAGE_SIZE,
+		where: {
+			clientId: client.id,
+			members: {
+				some: {
+					groupId: id,
+				},
+			},
+			...filter,
+		},
+		omit: {createdAt: true, updatedAt: true, accountId: true},
+		include: {
+			client: {
 				select: {
-					id: true,
-					contact: {
+					customFields: {
+						where: {id: {in: visibleCustomFields.map(cf => cf.id)}},
 						select: {
 							id: true,
-							firstName: true,
-							lastName: true,
-							email: true,
-							image: {
+							name: true,
+							label: true,
+							datatype: true,
+							defaultData: true,
+							contactCustomFields: {
 								select: {
 									id: true,
-									variants: {
-										select: {
-											url: true,
-										},
-									},
+									customFieldId: true,
+									data: true,
+									contactId: true,
 								},
 							},
 						},
 					},
 				},
 			},
+			image: {
+				select: {
+					id: true,
+					variants: {
+						select: {url: true},
+					},
+				},
+			},
+			contactTags: {
+				select: {
+					id: true,
+					tag: {
+						select: {
+							name: true,
+						},
+					},
+				},
+			},
 		},
+		orderBy: {firstName: 'asc'},
 	})
-	invariantResponse(group, 'Not Found', {status: 404})
 
-	const visibleColumns = ['email', 'firstName', 'lastName']
-
-	return json({group, visibleColumns})
+	return json({
+		group,
+		contacts,
+		pagination: {
+			currentPage: pageNumber,
+			totalPages,
+		},
+		visibleCustomFields,
+		columns,
+		visibleColumns,
+		hiddenColumns,
+	})
 }
 
 export async function action({request, params}: ActionFunctionArgs) {
@@ -101,9 +210,15 @@ export async function action({request, params}: ActionFunctionArgs) {
 }
 
 export default function Group() {
-	const {group, visibleColumns} = useLoaderData<typeof loader>()
-	const [contactId, setContactId] = useState<string | null>(null)
-	const members = group.members
+	const {
+		group,
+		contacts,
+		hiddenColumns,
+		visibleColumns,
+		columns,
+		pagination,
+		visibleCustomFields,
+	} = useLoaderData<typeof loader>()
 
 	return (
 		<div className="flex flex-col h-[calc(100dvh-172px)]">
@@ -119,8 +234,15 @@ export default function Group() {
 					<EditIcon className="mx-auto size-6" />
 				</Link>
 			</div>
-			{isEmpty(members) ? (
-				<div className="grow flex flex-col items-center justify-center gap2">
+			<ContactsTable
+				contacts={contacts}
+				visibleColumns={visibleColumns}
+				hiddenColumns={hiddenColumns}
+				visibleCustomFields={visibleCustomFields}
+				columns={columns}
+				pagination={pagination}
+			>
+				<EmptyState>
 					<h3>There are no contacts in this group yet.</h3>
 					<div>
 						<Link
@@ -134,54 +256,8 @@ export default function Group() {
 							<span className="text-center">Add a contact now</span>
 						</Link>
 					</div>
-				</div>
-			) : (
-				<div className="mt-8 relative flex flex-col">
-					<div className="-mx-4 -my-2 sm:-mx-6 lg:-mx-8 overflow-y-scroll overflow-x-scroll">
-						<div className="inline-block w-full align-middle sm:px-6 lg:px-8 overflow-x-scroll">
-							<table className="divide-y divide-gray-300 w-full table-auto overflow-x-scroll">
-								<thead>
-									<tr>
-										<th
-											scope="col"
-											className="border-b border-secondary-100 bg-secondary-100 pl lg:pl-8 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950 sm:pl-0"
-										>
-											<span className="sr-only">Photo</span>
-										</th>
-										{visibleColumns.map(column => (
-											<th
-												key={column}
-												scope="col"
-												className="border-b border-secondary-100 bg-secondary-100 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
-											>
-												{capitalCase(column)}
-											</th>
-										))}
-										<th
-											scope="col"
-											className="border-b border-secondary-100 bg-secondary-100 px-3 py-3 text-xs"
-										>
-											<span className="sr-only">actions</span>
-										</th>
-									</tr>
-								</thead>
-								<tbody>
-									{members.map((member, index) => (
-										<MemberRow
-											key={member.id}
-											member={member}
-											total={members.length}
-											index={index}
-											setContactId={setContactId}
-										/>
-									))}
-								</tbody>
-							</table>
-						</div>
-					</div>
-				</div>
-			)}
-			<ContactPanel contactId={contactId} setContactId={setContactId} />
+				</EmptyState>
+			</ContactsTable>
 		</div>
 	)
 }
