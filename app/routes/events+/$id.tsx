@@ -12,9 +12,12 @@ import {
 	useNavigate,
 } from '@remix-run/react'
 import clsx from 'clsx'
+import {SquareArrowUpRightIcon} from '~/components/icons/square_arrow_up_right_icon'
+import {buttonVariants} from '~/components/ui/button'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
+import {cn} from '~/utils/misc'
 import {redirectWithToast} from '~/utils/toast.server'
 
 export async function loader({request, params}: LoaderFunctionArgs) {
@@ -127,7 +130,7 @@ export default function EventAddress() {
 				</select>
 			</div>
 			<div className="hidden sm:block">
-				<div className="border-b border-gray-200">
+				<div className="border-b border-gray-200 flex items-center justify-between">
 					<nav className="-mb-px flex space-x-8" aria-label="Tabs">
 						{tabs.map(tab => (
 							<Link
@@ -145,6 +148,16 @@ export default function EventAddress() {
 							</Link>
 						))}
 					</nav>
+					<Link
+						to={`/events/p/${event.id}`}
+						className={cn(
+							buttonVariants({variant: 'link'}),
+							'flex items-center gap-1',
+						)}
+						target="_blank"
+					>
+						preview <SquareArrowUpRightIcon className="size-5" />
+					</Link>
 				</div>
 			</div>
 			<div className="my-10">
