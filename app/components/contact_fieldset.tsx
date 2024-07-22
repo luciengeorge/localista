@@ -48,7 +48,7 @@ export function ContactFieldset({
 				</>
 			) : null}
 			<Badge
-				variant="outline"
+				variant="default"
 				className="mr-1"
 				onClick={e => e.stopPropagation()}
 			>
