@@ -109,6 +109,8 @@ app.use(
 			includeSubDomains: true,
 			preload: true,
 		},
+		xContentTypeOptions: true,
+		xXssProtection: true,
 		contentSecurityPolicy: {
 			directives: {
 				'connect-src': [
