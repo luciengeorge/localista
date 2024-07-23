@@ -7,6 +7,7 @@ import {useFormAction, useNavigation} from '@remix-run/react'
 import clsx, {type ClassValue} from 'clsx'
 import {parseAcceptLanguage} from 'intl-parse-accept-language'
 import {type FieldType} from 'jsforce'
+import moment from 'moment-timezone'
 import {twMerge} from 'tailwind-merge'
 import {type z} from 'zod'
 import {
@@ -328,4 +329,8 @@ export function formatDateString(dateString: string) {
 	const month = String(date.getMonth() + 1).padStart(2, '0')
 	const day = String(date.getDate()).padStart(2, '0')
 	return `${year}-${month}-${day}`
+}
+
+export function getAbbreviation(timezone: string) {
+	return moment.tz(timezone).format('z')
 }
