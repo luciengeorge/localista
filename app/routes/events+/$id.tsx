@@ -12,6 +12,7 @@ import {
 	useNavigate,
 } from '@remix-run/react'
 import clsx from 'clsx'
+import {EditIcon} from '~/components/icons/edit_icon'
 import {SquareArrowUpRightIcon} from '~/components/icons/square_arrow_up_right_icon'
 import {buttonVariants} from '~/components/ui/button'
 import {requireUser} from '~/utils/auth.server'
@@ -148,16 +149,27 @@ export default function EventAddress() {
 							</Link>
 						))}
 					</nav>
-					<Link
-						to={`/events/p/${event.id}`}
-						className={cn(
-							buttonVariants({variant: 'link'}),
-							'flex items-center gap-1',
-						)}
-						target="_blank"
-					>
-						preview <SquareArrowUpRightIcon className="size-5" />
-					</Link>
+					<div className="flex items-center gap-3">
+						<Link
+							to="./edit"
+							className={cn(
+								buttonVariants({variant: 'primary'}),
+								'flex items-center gap-2',
+							)}
+						>
+							Edit <EditIcon className="size-4" />
+						</Link>
+						<Link
+							to={`/events/p/${event.id}`}
+							className={cn(
+								buttonVariants({variant: 'link'}),
+								'flex items-center gap-2',
+							)}
+							target="_blank"
+						>
+							preview <SquareArrowUpRightIcon className="size-4" />
+						</Link>
+					</div>
 				</div>
 			</div>
 			<div className="my-10">

@@ -10,6 +10,7 @@ import {add, startOfHour, sub} from 'date-fns'
 import moment from 'moment-timezone'
 import eventFormAssetUrl from '~/assets/stylesheets/events/form.css?url'
 import {requireUser} from '~/utils/auth.server.ts'
+import {getReferrerRoute} from '~/utils/misc.tsx'
 import {EventForm, action} from './__event_form.tsx'
 
 export {action}
@@ -43,12 +44,15 @@ export async function loader({request}: LoaderFunctionArgs) {
 		}))
 		.sort((a, b) => (a.name > b.name ? 1 : -1))
 
+	const referrerRoute = getReferrerRoute(request)
+
 	return json({
 		localTimezone,
 		countries,
 		currentDate,
 		dateInOneHour,
 		timezones,
+		referrerRoute,
 		placeKitApiKey: process.env.PLACEKIT_API_KEY,
 	})
 }
@@ -65,6 +69,7 @@ export default function NewEvent() {
 		timezones,
 		placeKitApiKey,
 		countries,
+		referrerRoute,
 	} = useLoaderData<typeof loader>()
 	return (
 		<>
@@ -76,6 +81,7 @@ export default function NewEvent() {
 				timezones={timezones}
 				placeKitApiKey={placeKitApiKey}
 				countries={countries}
+				referrerRoute={referrerRoute}
 			/>
 		</>
 	)
