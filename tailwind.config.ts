@@ -166,7 +166,7 @@ export default {
 								backgroundColor: 'hsl(var(--secondary-200))',
 							},
 							'100%': {
-								backgroundColor: 'hsl(var(--secondary-400))',
+								backgroundColor: 'hsl(var(--white/50))',
 							},
 						},
 					},

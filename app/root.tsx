@@ -141,8 +141,9 @@ export async function loader({request}: LoaderFunctionArgs) {
 	const client = await requireClient(request)
 	const url = new URL(request.url)
 	const path = url.pathname
-	const eventPublicPath = new RegExp(/^\/events\/p\/\w+\/?$/)
-	const isPublicEventPage = eventPublicPath.test(path)
+	const eventPublicPath = new RegExp(/^\/events\/p\/(?<eventId>\w+)\/?$/)
+	const match = path.match(eventPublicPath)
+	const isPublicEventPage = Boolean(match)
 
 	return json(
 		{
@@ -211,10 +212,10 @@ function App() {
 		<Document env={env}>
 			{toast ? <ShowToast toast={toast} /> : null}
 			<div className="flex w-dvw">
-				<Navbar user={user} />
+				{!isPublicEventPage ? <Navbar user={user} /> : null}
 				<div className="grow h-screen overflow-scroll">
 					<main className="flex flex-col w-full h-full">
-						{user || !isPublicEventPage ? (
+						{!isPublicEventPage ? (
 							<>
 								<div className="h-[92px] fixed top-0 z-30 bg-background shrink-0 w-full px-4 sm:px-6 lg:px-8 flex items-center border-b">
 									<h1 className="text-secondary-950 font-bold">
