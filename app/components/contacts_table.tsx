@@ -55,7 +55,7 @@ export function ContactsTable({
 		currentPage: number
 	}
 	visibleCustomFields: Array<Pick<CustomField, 'id' | 'name' | 'label'>>
-	children: React.ReactNode
+	children?: React.ReactNode
 }) {
 	const [contactId, setContactId] = useState<string | null>(null)
 	const [indeterminate, setIndeterminate] = useState(false)
@@ -206,7 +206,7 @@ export function ContactsTable({
 				</div>
 			</div>
 			{isEmpty(contacts) ? (
-				{children}
+				children
 			) : (
 				<div className="mt-8 relative flex flex-col">
 					<div className="flow-root">
