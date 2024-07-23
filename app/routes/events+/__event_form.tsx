@@ -22,7 +22,7 @@ import {
 	type ActionFunctionArgs,
 	type SerializeFrom,
 } from '@remix-run/node'
-import {Form, useActionData} from '@remix-run/react'
+import {Form, Link, useActionData} from '@remix-run/react'
 import autosize from 'autosize'
 import clsx from 'clsx'
 import {format, isAfter} from 'date-fns'
@@ -41,12 +41,13 @@ import {
 	TextareaField,
 	type ComboboxRecord,
 } from '~/components/forms.tsx'
+import {CancelIcon} from '~/components/icons/cancel_icon'
 import {LocalistaEnvelope} from '~/components/icons/localista_envelope'
 import {PencilEditIcon} from '~/components/icons/pencil_edit_icon'
 import {PinSolidIcon} from '~/components/icons/pin_solid_icon'
 import {Spinner} from '~/components/spinner.tsx'
 import {AspectRatio} from '~/components/ui/aspect-ratio'
-import {Button} from '~/components/ui/button.tsx'
+import {Button, buttonVariants} from '~/components/ui/button.tsx'
 import {useSupportedCss} from '~/hooks/use_supported_css'
 import {deleteCloudflareImageTask} from '~/tasks/delete_cloudflare_image_task'
 import {requireUser} from '~/utils/auth.server.ts'
@@ -54,7 +55,7 @@ import {uploadToCloudflare} from '~/utils/cloudflare.server'
 import {validateCSRF} from '~/utils/csrf.server.ts'
 import {prisma} from '~/utils/db.server.ts'
 import {checkHoneypot} from '~/utils/honeypot.server.ts'
-import {useIsPending} from '~/utils/misc'
+import {cn, useIsPending} from '~/utils/misc'
 import {redirectWithToast} from '~/utils/toast.server.ts'
 
 export const MAX_FILE_SIZE = 1024 * 1024 * 5 // 5MB
@@ -286,7 +287,7 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 	)
 
 	return await redirectWithToast(`/events/${event.id}`, {
-		title: `Your event was successfully ${event.draft ? 'saved for later' : id == '__new_event__' ? 'created' : 'updated'}!`,
+		title: `Your event was successfully ${event.draft ? 'saved as draft' : id == '__new_event__' ? 'created' : 'updated'}!`,
 		description: `${event.title} will happen on ${startDate}`,
 	})
 })
@@ -299,6 +300,7 @@ export function EventForm({
 	timezones,
 	countries,
 	placeKitApiKey,
+	referrerRoute,
 }: {
 	event?: SerializeFrom<
 		Omit<Event, 'createdAt' | 'updatedAt' | 'clientId'> & {
@@ -319,6 +321,7 @@ export function EventForm({
 	timezones: Array<ComboboxRecord>
 	countries: Array<ComboboxRecord>
 	placeKitApiKey: string
+	referrerRoute: string
 }) {
 	const actionData = useActionData<typeof action>()
 	const defaultStartDate = event
@@ -680,7 +683,7 @@ export function EventForm({
 				</div>
 			</div>
 
-			<div className="flex flex-row-reverse justify-start gap-3">
+			<div className="flex flex-row-reverse justify-start items-center gap-3">
 				<Button
 					type="submit"
 					className="flex gap-3 items-center justify-center"
@@ -715,9 +718,18 @@ export function EventForm({
 					disabled={isPending}
 					className="flex gap-3 items-center justify-center"
 				>
-					<span>Save for later</span>
+					<span>Save as draft</span>
+					<Spinner active={isLoading} />
 				</Button>
-				<Spinner active={isLoading} />
+				<Link
+					to={referrerRoute}
+					className={cn(
+						buttonVariants({variant: 'link'}),
+						'gap-1 pr-0 text-gray-500 hover:text-gray-700',
+					)}
+				>
+					Cancel <CancelIcon className="size-4" />
+				</Link>
 			</div>
 		</Form>
 	)

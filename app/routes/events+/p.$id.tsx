@@ -1,27 +1,36 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {json, type LoaderFunctionArgs} from '@remix-run/node'
 import {Link, useLoaderData} from '@remix-run/react'
+import {google, ics, office365, outlook, yahoo} from 'calendar-link'
 import clsx from 'clsx'
 import {createMapLink} from 'create-map-link'
-import {format, isEqual, startOfDay} from 'date-fns'
+import {format, formatISO, isEqual, startOfDay} from 'date-fns'
+import {toZonedTime} from 'date-fns-tz'
 import {useState} from 'react'
+import {AppleIcon} from '~/components/icons/apple_icon'
+import {GoogleCalendarIcon} from '~/components/icons/google_calendar_icon'
 import {LocalistaEnvelope} from '~/components/icons/localista_envelope'
+import {MicrosoftIcon} from '~/components/icons/microsoft_icon'
+import {OutlookIcon} from '~/components/icons/outlook_icon'
 import {PinLocationIcon} from '~/components/icons/pin_location_icon'
 import {SquareArrowUpRightIcon} from '~/components/icons/square_arrow_up_right_icon'
+import {YahooIcon} from '~/components/icons/yahoo_icon'
 import {AspectRatio} from '~/components/ui/aspect-ratio'
 import {buttonVariants} from '~/components/ui/button'
+import {getUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {formatAddress} from '~/utils/event_address'
 import {cn, formatTime, getAbbreviation} from '~/utils/misc'
 
 export async function loader({request, params}: LoaderFunctionArgs) {
 	const id = params.id
+	const user = await getUser(request)
 	const acceptLanguage = request.headers.get('accept-language')
 	const locale = acceptLanguage ? acceptLanguage.split(',')[0] : 'en-US'
 	invariantResponse(id, 'Invalid event ID', {status: 400})
 
 	const event = await prisma.event.findUnique({
-		where: {id},
+		where: {id, ...(user ? {} : {draft: false})},
 		select: {
 			id: true,
 			title: true,
@@ -59,13 +68,17 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
 
-	return json({event, locale, apiKey: process.env.GOOGLE_MAPS_API_KEY})
+	return json({
+		event,
+		locale,
+		apiKey: process.env.GOOGLE_MAPS_API_KEY,
+	})
 }
 
 export default function PublicEvent() {
 	const {event, locale, apiKey} = useLoaderData<typeof loader>()
-	const startDate = new Date(event.startDate)
-	const endDate = new Date(event.endDate)
+	const startDate = toZonedTime(event.startDate, event.timezone)
+	const endDate = toZonedTime(event.endDate, event.timezone)
 	const beginningStartDate = startOfDay(startDate)
 	const beginningEndDate = startOfDay(endDate)
 	const sameDay = isEqual(beginningStartDate, beginningEndDate)
@@ -105,9 +118,50 @@ export default function PublicEvent() {
 				: address,
 	})
 
+	const calendarAddress = event.address ? formatAddress(event.address) : null
+	const calendarEvent = {
+		title: event.title,
+		description: event.description || '',
+		start: formatISO(event.startDate),
+		end: formatISO(event.endDate),
+		location: calendarAddress || '',
+	}
+	const googleCalendarLink = google(calendarEvent)
+	const appleCalendarLink = ics(calendarEvent)
+	const outlookCalendarLink = outlook(calendarEvent)
+	const office365CalendarLink = office365(calendarEvent)
+	const yahooCalendarLink = yahoo(calendarEvent)
+	const calendarLinks = [
+		{
+			name: 'Google',
+			to: googleCalendarLink,
+			Icon: GoogleCalendarIcon,
+		},
+		{
+			name: 'Apple',
+			to: appleCalendarLink,
+			Icon: AppleIcon,
+		},
+		{
+			name: 'Outlook',
+			to: outlookCalendarLink,
+			Icon: OutlookIcon,
+		},
+		{
+			name: 'Microsoft',
+			to: office365CalendarLink,
+			Icon: MicrosoftIcon,
+		},
+		{
+			name: 'Yahoo',
+			to: yahooCalendarLink,
+			Icon: YahooIcon,
+		},
+	]
+
 	return (
 		<div className="max-w-5xl mx-auto">
-			<div className="grid md:grid-cols-2 place-content-center gap-10">
+			<div className="grid grid-cols-1 md:grid-cols-2 place-content-center gap-10">
 				<div className="flex flex-col gap-6">
 					<div
 						className={cn('w-full rounded-lg', {
@@ -148,8 +202,8 @@ export default function PublicEvent() {
 						</h2>
 					</div>
 				</div>
-				<div>
-					<h1 className="mb-3">{event.title}</h1>
+				<div className="flex flex-col gap-6">
+					<h1>{event.title}</h1>
 					<div className="flex flex-col gap-6">
 						<div className="flex items-center gap-3">
 							<div className="size-11 rounded-lg border border-primary flex flex-col">
@@ -171,8 +225,8 @@ export default function PublicEvent() {
 										: `From ${formattedStartDate} to ${formattedEndDate}`}
 								</p>
 								<p className="text-base font-semibold">
-									{formatTime(event.startDate, locale)} -{' '}
-									{formatTime(event.endDate, locale)}{' '}
+									{formatTime(startDate, locale)} -{' '}
+									{formatTime(endDate, locale)}{' '}
 									{getAbbreviation(event.timezone)}
 								</p>
 							</div>
@@ -234,18 +288,38 @@ export default function PublicEvent() {
 							</div>
 						) : null}
 					</div>
-					<div className="bg-background p-4 rounded-3xl">
-						<Link
-							to="#"
-							className={buttonVariants({
-								variant: 'primary',
-								size: 'lg',
-								shape: 'pill',
-							})}
-						>
-							RSVP
-						</Link>
+					<div>
+						<h2 className="text-base font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3">
+							Add to calendar
+						</h2>
+						<ul className="flex gap-3">
+							{calendarLinks.map(calendarLink => (
+								<li key={calendarLink.name}>
+									<Link
+										to={calendarLink.to}
+										className={cn(
+											buttonVariants({variant: 'link'}),
+											'size-6 p-0 m-0 group',
+										)}
+										target="_blank"
+										download={calendarLink.name === 'Apple'}
+									>
+										<calendarLink.Icon className="w-full h-full fill-secondary-700 group-hover:fill-primary" />
+									</Link>
+								</li>
+							))}
+						</ul>
 					</div>
+					<Link
+						to="#"
+						className={buttonVariants({
+							variant: 'primary',
+							size: 'lg',
+							shape: 'pill',
+						})}
+					>
+						RSVP
+					</Link>
 				</div>
 			</div>
 		</div>

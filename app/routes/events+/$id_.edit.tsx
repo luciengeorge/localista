@@ -7,6 +7,7 @@ import {add, startOfHour, sub} from 'date-fns'
 import moment from 'moment-timezone'
 import {requireUser} from '~/utils/auth.server.ts'
 import {prisma} from '~/utils/db.server.ts'
+import {getReferrerRoute} from '~/utils/misc.tsx'
 import {EventForm, action} from './__event_form.tsx'
 
 export {action}
@@ -72,6 +73,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		}))
 		.sort((a, b) => (a.name > b.name ? 1 : -1))
 
+	const referrerRoute = getReferrerRoute(request)
+
 	return json({
 		event,
 		localTimezone,
@@ -80,6 +83,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		timezones,
 		placeKitApiKey: process.env.PLACEKIT_API_KEY,
 		countries,
+		referrerRoute,
 	})
 }
 
@@ -92,6 +96,7 @@ export default function EditEvent() {
 		placeKitApiKey,
 		event,
 		countries,
+		referrerRoute,
 	} = useLoaderData<typeof loader>()
 
 	return (
@@ -105,6 +110,7 @@ export default function EditEvent() {
 				timezones={timezones}
 				placeKitApiKey={placeKitApiKey}
 				countries={countries}
+				referrerRoute={referrerRoute}
 			/>
 		</>
 	)
