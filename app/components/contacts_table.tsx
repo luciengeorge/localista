@@ -9,10 +9,10 @@ import {match} from 'ts-pattern'
 import {type action} from '~/routes/contacts'
 import {type EditableContact} from '~/routes/contacts+/__contact_form'
 import {cn, isEmpty} from '~/utils/misc'
+import {ContactHeader} from './contact_header'
 import {ContactPanel} from './contact_panel'
 import {ContactRow} from './contact_row'
 import {CustomFieldFormDialog} from './custom_field_form_dialog'
-import {CustomFieldHeader} from './custom_field_header'
 import {CancelIcon} from './icons/cancel_icon'
 import {FilterHorizontalIcon} from './icons/filter_horizontal_icon'
 import {Pagination} from './pagination'
@@ -54,7 +54,9 @@ export function ContactsTable({
 		totalPages: number
 		currentPage: number
 	}
-	visibleCustomFields: Array<Pick<CustomField, 'id' | 'name' | 'label'>>
+	visibleCustomFields: Array<
+		Pick<CustomField, 'id' | 'name' | 'label' | 'datatype'>
+	>
 	children?: React.ReactNode
 }) {
 	const [contactId, setContactId] = useState<string | null>(null)
@@ -66,6 +68,7 @@ export function ContactsTable({
 	const [customFieldDialogOpen, setCustomFieldDialogOpen] = useState(false)
 	const [selectedColumns, setSelectedColumns] = useState(hiddenColumns)
 	const fetcher = useFetcher<typeof action>()
+	const checkbox = useRef<HTMLInputElement>(null)
 	const actions = [
 		{
 			type: 'link',
@@ -92,7 +95,7 @@ export function ContactsTable({
 			event.preventDefault()
 			const value = event.currentTarget.dataset.value as string
 			setSelectedColumns(prev => {
-				if (selectedColumns.includes(value)) {
+				if (prev.includes(value)) {
 					const index = prev.indexOf(value)
 					prev.splice(index, 1)
 				} else {
@@ -125,7 +128,6 @@ export function ContactsTable({
 		checkbox.current.indeterminate = isIndeterminate
 	}, [contacts.length, selectedContacts])
 
-	const checkbox = useRef<HTMLInputElement>(null)
 	return (
 		<>
 			<div className="sm:flex sm:items-center justify-between my-2 gap-10">
@@ -137,7 +139,7 @@ export function ContactsTable({
 						<PopoverTrigger
 							className={cn(buttonVariants({variant: 'default'}), 'gap-3')}
 						>
-							<span>Actions</span> <ChevronDownIcon className="size-3" />
+							<span>More</span> <ChevronDownIcon className="size-3" />
 						</PopoverTrigger>
 						<PopoverContent>
 							{actions.map(action =>
@@ -238,14 +240,28 @@ export function ContactsTable({
 												key={column}
 												scope="col"
 											>
-												{capitalCase(column)}
+												<ContactHeader
+													column={column}
+													selectedColumns={selectedColumns}
+													setSelectedColumns={setSelectedColumns}
+												/>
 											</TableHead>
 										))}
 										{visibleCustomFields.map(customField => (
-											<CustomFieldHeader
-												customField={customField}
+											<TableHead
 												key={customField.id}
-											/>
+												scope="col"
+												className="th"
+											>
+												<ContactHeader
+													column={customField.name}
+													customFieldDataType={customField.datatype}
+													selectedColumns={selectedColumns}
+													setSelectedColumns={setSelectedColumns}
+													customFieldId={customField.id}
+													key={customField.id}
+												/>
+											</TableHead>
 										))}
 										<TableHead className="th" scope="col">
 											<Button
@@ -275,7 +291,9 @@ export function ContactsTable({
 							</Table>
 						</div>
 					</div>
-					<Pagination pages={pagination?.totalPages || 0} />
+					<div className="flex items-center justify-end w-full py-8">
+						<Pagination pagination={pagination} base="/contacts" />
+					</div>
 				</div>
 			)}
 			<AnimatePresence>

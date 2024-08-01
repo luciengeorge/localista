@@ -124,7 +124,7 @@
 	}
 
 	a {
-		@apply font-medium text-secondary-700 hover:text-primary-600;
+		@apply font-medium text-secondary-700 hover:text-primary;
 	}
 
 	input:-internal-autofill-selected {

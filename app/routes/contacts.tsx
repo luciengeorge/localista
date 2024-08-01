@@ -25,6 +25,14 @@ export async function loader({request}: LoaderFunctionArgs) {
 	const searchParams = url.searchParams
 	const searchQuery = searchParams.get('q') || undefined
 	const page = searchParams.get('page') || '1'
+	const sortBy = searchParams.get('sortBy') || 'firstName'
+	const parsedSortBy = Object.keys(ContactSchema).includes(sortBy)
+		? sortBy
+		: 'firstName'
+	const direction = searchParams.get('direction') || 'asc'
+	const parsedDirection = ['asc', 'desc'].includes(direction)
+		? direction
+		: 'asc'
 	const pageNumber = parseInt(page, BASE)
 	const crmSession = await crmStorage.getSession(request.headers.get('cookie'))
 	const hiddenColumns = (
@@ -40,6 +48,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 			id: true,
 			name: true,
 			label: true,
+			datatype: true,
 		},
 	})
 	const columns = [
@@ -130,7 +139,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 				},
 			},
 		},
-		orderBy: {firstName: 'asc'},
+		orderBy: {[parsedSortBy]: parsedDirection},
 	})
 
 	return json({

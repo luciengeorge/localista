@@ -1,13 +1,11 @@
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint} from '@conform-to/zod'
-import {MagnifyingGlassIcon} from '@heroicons/react/24/solid'
 import {Form, useSearchParams} from '@remix-run/react'
 import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
 import {useIsPending} from '~/utils/misc'
 import {Field} from './forms'
 import {Spinner} from './spinner'
-import {Button} from './ui/button'
 
 const SearchFormSchema = z.object({
 	q: z.string().optional(),
@@ -39,21 +37,16 @@ export function SearchForm() {
 				className="flex-1"
 				errorWrapperClassName="!min-h-0 !pb-0 !pt-0"
 				labelWrapperClassName="!mt-0"
+				suffix={
+					<Spinner
+						active={isLoading}
+						className="text-primary [&>path]:fill-primary"
+					/>
+				}
 			/>
-			<div>
-				<Button
-					type="submit"
-					className="flex items-center justify-center"
-					size="icon"
-					disabled={isPending}
-				>
-					<Spinner active={isLoading} />
-					{!isLoading && (
-						<MagnifyingGlassIcon title="search" width={20} height={20} />
-					)}
-					<span className="sr-only">Search</span>
-				</Button>
-			</div>
+			<button type="submit" className="sr-only">
+				search
+			</button>
 		</Form>
 	)
 }

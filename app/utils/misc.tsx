@@ -334,3 +334,84 @@ export function formatDateString(dateString: string) {
 export function getAbbreviation(timezone: string) {
 	return moment.tz(timezone).format('z')
 }
+
+export function getPages(totalPages: number, currentPage: number) {
+	const pages = []
+
+	pages.push({page: 1, id: 1})
+
+	if (totalPages <= 6) {
+		for (let i = 2; i <= totalPages; i++) {
+			pages.push({page: i, id: i})
+		}
+	} else {
+		pages.push({page: 2, id: 2}, {page: 3, id: 3})
+
+		if (currentPage >= 4 && currentPage <= totalPages - 3) {
+			if (currentPage !== 4) {
+				pages.push({page: '...', id: 'ellipsis'})
+			}
+			pages.push({page: currentPage, id: currentPage})
+			if (currentPage !== totalPages - 3) {
+				pages.push({page: '...', id: 'ellipsis2'})
+			}
+			pages.push(
+				{page: totalPages - 2, id: totalPages - 2},
+				{
+					page: totalPages - 1,
+					id: totalPages - 1,
+				},
+				{
+					page: totalPages,
+					id: totalPages,
+				},
+			)
+		} else if (currentPage >= totalPages - 3) {
+			pages.push(
+				{
+					page: '...',
+					id: 'ellipsis',
+				},
+				{page: totalPages - 2, id: totalPages - 2},
+				{
+					page: totalPages - 1,
+					id: totalPages - 1,
+				},
+				{
+					page: totalPages,
+					id: totalPages,
+				},
+			)
+		} else {
+			pages.push(
+				{
+					page: '...',
+					id: 'ellipsis',
+					to: currentPage >= totalPages - 2 ? -10 : +10,
+				},
+				{page: totalPages - 2, id: totalPages - 2},
+				{
+					page: totalPages - 1,
+					id: totalPages - 1,
+				},
+				{
+					page: totalPages,
+					id: totalPages,
+				},
+			)
+		}
+	}
+
+	return pages
+}
+
+export function createPageLink(
+	searchParams: URLSearchParams,
+	options: Record<string, string>,
+) {
+	const params = new URLSearchParams(searchParams)
+	Object.entries(options).forEach(([key, value]) => {
+		params.set(key, value)
+	})
+	return `?${params.toString()}`
+}
