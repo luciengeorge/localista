@@ -13,7 +13,6 @@ import {ContactHeader} from './contact_header'
 import {ContactPanel} from './contact_panel'
 import {ContactRow} from './contact_row'
 import {CustomFieldFormDialog} from './custom_field_form_dialog'
-import {CustomFieldHeader} from './custom_field_header'
 import {CancelIcon} from './icons/cancel_icon'
 import {FilterHorizontalIcon} from './icons/filter_horizontal_icon'
 import {Pagination} from './pagination'
@@ -55,7 +54,9 @@ export function ContactsTable({
 		totalPages: number
 		currentPage: number
 	}
-	visibleCustomFields: Array<Pick<CustomField, 'id' | 'name' | 'label'>>
+	visibleCustomFields: Array<
+		Pick<CustomField, 'id' | 'name' | 'label' | 'datatype'>
+	>
 	children?: React.ReactNode
 }) {
 	const [contactId, setContactId] = useState<string | null>(null)
@@ -247,10 +248,20 @@ export function ContactsTable({
 											</TableHead>
 										))}
 										{visibleCustomFields.map(customField => (
-											<CustomFieldHeader
-												customField={customField}
+											<TableHead
 												key={customField.id}
-											/>
+												scope="col"
+												className="th"
+											>
+												<ContactHeader
+													column={customField.name}
+													customFieldDataType={customField.datatype}
+													selectedColumns={selectedColumns}
+													setSelectedColumns={setSelectedColumns}
+													customFieldId={customField.id}
+													key={customField.id}
+												/>
+											</TableHead>
 										))}
 										<TableHead className="th" scope="col">
 											<Button

@@ -48,6 +48,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 			id: true,
 			name: true,
 			label: true,
+			datatype: true,
 		},
 	})
 	const columns = [
