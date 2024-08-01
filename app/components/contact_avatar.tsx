@@ -6,7 +6,7 @@ export function ContactAvatar({
 	contact,
 	className,
 }: {
-	contact: EditableContact
+	contact: Pick<EditableContact, 'firstName' | 'lastName' | 'image'>
 	className?: string
 }) {
 	const fullName = capitalCase(`${contact.firstName} ${contact.lastName}`)
