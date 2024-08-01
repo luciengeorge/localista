@@ -6,6 +6,7 @@ import {useState} from 'react'
 import {parsePhoneNumber} from 'react-phone-number-input'
 import {match} from 'ts-pattern'
 import {type EditableContact} from '~/routes/contacts+/__contact_form'
+import {cn} from '~/utils/misc'
 import {ChannelForm} from './channel_form'
 import {ConfirmDeleteDialog} from './confirm_delete_dialog'
 import {ContactAvatar} from './contact_avatar'
@@ -83,7 +84,7 @@ export function ContactRow({
 			{visibleColumns.map(column => (
 				<TableCell
 					key={column}
-					className="td group"
+					className={cn('td group', {'!text-left': column === 'description'})}
 					scope="row"
 					data-label={capitalCase(column)}
 				>
