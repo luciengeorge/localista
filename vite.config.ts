@@ -14,7 +14,6 @@ export default defineConfig({
 	},
 	clearScreen: false,
 	plugins: [
-		// morganPlugin(),
 		remix({
 			ignoredRouteFiles: ['**/*.css'],
 			routes: async defineRoutes => {
@@ -42,14 +41,3 @@ export default defineConfig({
 		},
 	},
 })
-
-// function morganPlugin() {
-// 	return {
-// 		name: 'morgan-plugin',
-// 		configureServer(server: ViteDevServer) {
-// 			return () => {
-// 				server.middlewares.use(morgan('dev'))
-// 			}
-// 		},
-// 	}
-// }
