@@ -8,7 +8,7 @@
     "**/.client/**/*.tsx",
     "remix.env.d.ts",
     "trigger.config.ts",
-    "trigger.config.ts"
+    "vite.config.ts"
   ],
   "compilerOptions": {
     "lib": ["DOM", "DOM.Iterable", "ES2022"],
@@ -19,7 +19,7 @@
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "resolveJsonModule": true,
-    "target": "ES2022",
+    "target": "ESNext",
     "strict": true,
     "allowJs": true,
     "skipLibCheck": true,
