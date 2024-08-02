@@ -1,47 +1,57 @@
 import {useNavigation} from '@remix-run/react'
-import clsx from 'clsx'
 import {useEffect, useRef, useState} from 'react'
+import {useSpinDelay} from 'spin-delay'
+import {cn} from '~/utils/misc'
+import {Spinner} from './spinner'
 
-export function GlobalLoading() {
-	let transition = useNavigation()
-	let active = transition.state !== 'idle'
-
-	let ref = useRef<HTMLDivElement>(null)
-	let [animating, setAnimating] = useState(false)
+export function GloablLoading() {
+	const transition = useNavigation()
+	const busy = transition.state !== 'idle'
+	const delayedPending = useSpinDelay(busy, {
+		delay: 600,
+		minDuration: 400,
+	})
+	const ref = useRef<HTMLDivElement>(null)
+	const [animationComplete, setAnimationComplete] = useState(true)
 
 	useEffect(() => {
 		if (!ref.current) return
+		if (delayedPending) setAnimationComplete(false)
 
-		Promise.allSettled(
-			ref.current.getAnimations().map(({finished}) => finished),
-		).then(() => {
-			if (!active) setAnimating(false)
+		const animationPromises = ref.current
+			.getAnimations()
+			.map(({finished}) => finished)
+
+		Promise.allSettled(animationPromises).then(() => {
+			if (!delayedPending) setAnimationComplete(true)
 		})
-
-		if (active) {
-			let id = setTimeout(() => setAnimating(true), 100)
-			return () => clearTimeout(id)
-		}
-	}, [active])
+	}, [delayedPending])
 
 	return (
 		<div
 			role="progressbar"
+			aria-hidden={delayedPending ? undefined : true}
+			aria-valuetext={delayedPending ? 'Loading' : undefined}
 			aria-label="Loading"
-			aria-hidden={!active}
-			aria-valuetext={active ? 'Loading' : undefined}
-			className="fixed inset-x-0 left-0 top-0 z-50 h-1 animate-pulse"
+			className="fixed inset-x-0 left-0 top-0 z-50 h-[0.20rem] animate-pulse"
 		>
 			<div
 				ref={ref}
-				className={clsx(
-					'h-full bg-gradient-to-r from-secondary-500 to-primary-500 transition-all duration-500 ease-in-out',
+				className={cn(
+					'h-full w-0 bg-foreground duration-500 ease-in-out',
 					transition.state === 'idle' &&
-						(animating ? 'w-full' : 'w-0 opacity-0 transition-none'),
-					transition.state === 'submitting' && 'w-4/12',
-					transition.state === 'loading' && 'w-10/12',
+						(animationComplete
+							? 'transition-none'
+							: 'w-full opacity-0 transition-all'),
+					delayedPending && transition.state === 'submitting' && 'w-5/12',
+					delayedPending && transition.state === 'loading' && 'w-8/12',
 				)}
 			/>
+			{delayedPending && (
+				<div className="absolute top-3 left-3 flex items-center justify-center">
+					<Spinner active className="[&>path]:fill-primary" />
+				</div>
+			)}
 		</div>
 	)
 }
