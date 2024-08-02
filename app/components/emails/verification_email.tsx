@@ -28,7 +28,12 @@ export function VerificationEmail({
 			<Body style={main}>
 				<Container style={container}>
 					<Section style={logoContainer}>
-						<Img src="logo.png" width="120" height="36" alt="company logo" />
+						<Img
+							src="https://res.cloudinary.com/dkslekzyh/image/upload/v1722619915/localista_hmri6z.jpg"
+							width="120"
+							height="36"
+							alt="Localista"
+						/>
 					</Section>
 					<Heading style={h1}>Confirm your email address</Heading>
 					<Text style={heroText}>
@@ -54,13 +59,13 @@ export function VerificationEmail({
 						<Row style={footerLogos}>
 							<Column style={{width: '66%'}}>
 								<Img
-									src="logo.png"
+									src="https://res.cloudinary.com/dkslekzyh/image/upload/v1722619915/localista_hmri6z.jpg"
 									width="120"
 									height="36"
-									alt="Company logo"
+									alt="Localista"
 								/>
 							</Column>
-							<Column>
+							{/* <Column>
 								<Section>
 									<Row>
 										<Column>
@@ -98,39 +103,30 @@ export function VerificationEmail({
 										</Column>
 									</Row>
 								</Section>
-							</Column>
+							</Column> */}
 						</Row>
 					</Section>
 
 					<Section>
 						<Link
 							style={footerLink}
-							href="#"
+							href="https://www.localista.ai"
 							target="_blank"
 							rel="noopener noreferrer"
 						>
-							Our blog
+							Our website
 						</Link>
 						&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
 						<Link
 							style={footerLink}
-							href="#"
-							target="_blank"
-							rel="noopener noreferrer"
-						>
-							Policies
-						</Link>
-						&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
-						<Link
-							style={footerLink}
-							href="mailto:email@example.com"
+							href="mailto:lucien@localista.club"
 							target="_blank"
 							rel="noopener noreferrer"
 						>
 							Contact Us
 						</Link>
 						<Text style={footerText}>
-							©{year} Your Company, All rights reserved.
+							©{year} Localista, All rights reserved.
 						</Text>
 					</Section>
 				</Container>
@@ -159,10 +155,10 @@ const footerLogos = {
 	width: '100%',
 }
 
-const socialMediaIcon = {
-	display: 'inline',
-	marginLeft: '32px',
-}
+// const socialMediaIcon = {
+// 	display: 'inline',
+// 	marginLeft: '32px',
+// }
 
 const codeContainer = {
 	background: 'rgba(0,0,0,.05)',
