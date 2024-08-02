@@ -35,6 +35,12 @@ export default defineConfig({
 	build: {
 		cssMinify: process.env.NODE_ENV === 'production',
 	},
+	resolve: {
+		alias: {
+			'.prisma/client/index-browser':
+				'./node_modules/.prisma/client/index-browser.js',
+		},
+	},
 })
 
 // function morganPlugin() {
