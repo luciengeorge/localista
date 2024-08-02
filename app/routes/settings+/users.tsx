@@ -50,7 +50,7 @@ export const meta: MetaFunction = ({matches}) => {
 	return [
 		...parentMeta,
 		{
-			title: 'Users',
+			title: 'Localista | Users',
 		},
 		{
 			name: 'og:title',
@@ -94,7 +94,7 @@ export async function action({request}: ActionFunctionArgs) {
 				ctx.addIssue({
 					path: ['email'],
 					code: z.ZodIssueCode.custom,
-					message: 'The email address must be from your organization',
+					message: 'The email address must belong to your organization',
 				})
 				return z.NEVER
 			}

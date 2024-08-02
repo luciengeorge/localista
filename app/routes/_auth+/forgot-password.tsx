@@ -34,11 +34,11 @@ export const meta: MetaFunction = ({matches}) => {
 	return [
 		...parentMeta,
 		{
-			title: 'Forgot your Password',
+			title: 'Localista | Forgot your Password',
 		},
 		{
 			name: 'og:title',
-			content: 'Forgot your Password',
+			content: 'Localista | Forgot your Password',
 		},
 	]
 }

@@ -54,11 +54,11 @@ export const meta: MetaFunction = ({matches}) => {
 	return [
 		...parentMeta,
 		{
-			title: 'Onboarding',
+			title: 'Localista | Onboarding',
 		},
 		{
 			name: 'og:title',
-			content: 'Onboarding',
+			content: 'Localista | Onboarding',
 		},
 	]
 }
