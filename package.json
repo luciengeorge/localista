@@ -184,8 +184,5 @@
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
-  },
-  "trigger.dev": {
-    "endpointId": "localista-POzH"
   }
 }
