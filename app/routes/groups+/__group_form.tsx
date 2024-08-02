@@ -58,6 +58,7 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 
 	const submission = parseWithZod(formData, {
 		schema: NewGroupFormSchema.transform((data, _ctx) => {
+			console.log(data)
 			return {
 				...data,
 				id: data.id || '__new_group__',
@@ -155,6 +156,7 @@ export function GroupForm({
 			return parseWithZod(formData, {schema: NewGroupFormSchema})
 		},
 		defaultValue: {
+			id: group?.id ?? '__new_group__',
 			name: group?.name ?? '',
 			members:
 				group?.members.map(member => ({

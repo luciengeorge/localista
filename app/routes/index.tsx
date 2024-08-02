@@ -15,8 +15,8 @@ export async function loader({request}: LoaderFunctionArgs) {
 	const client = await requireClient(request)
 	const url = new URL(request.url)
 	const path = url.pathname
-	if (path !== '/contacts') {
-		throw redirect('/contacts')
+	if (path !== '/events') {
+		throw redirect('/events')
 	}
 
 	return json({client})

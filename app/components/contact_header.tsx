@@ -57,6 +57,7 @@ export function ContactHeader({
 		fetcher.submit(selectedColumns, {
 			method: 'POST',
 			encType: 'application/json',
+			action: '/contacts',
 		})
 	}, [column, fetcher, selectedColumns, setSelectedColumns])
 

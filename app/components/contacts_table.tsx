@@ -72,13 +72,13 @@ export function ContactsTable({
 	const actions = [
 		{
 			type: 'link',
-			to: './new',
+			to: '/contacts/new',
 			text: 'Add contact',
 			id: 'add-contact',
 		},
 		{
 			type: 'link',
-			to: './import',
+			to: '/contacts/import',
 			text: 'Import contacts',
 			id: 'import-contacts',
 		},
@@ -107,6 +107,7 @@ export function ContactsTable({
 			fetcher.submit(selectedColumns, {
 				method: 'POST',
 				encType: 'application/json',
+				action: '/contacts',
 			})
 		},
 		[fetcher, selectedColumns],

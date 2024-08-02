@@ -18,7 +18,12 @@ export function Navbar({user}: {user: Pick<User, 'id'> | null}) {
 	const [expanded, setExpanded] = useState(false)
 	const links = [
 		{
-			text: 'Contacts',
+			text: 'Events',
+			to: '/events',
+			Icon: CalendarHeartIcon,
+		},
+		{
+			text: 'CRM',
 			to: '/contacts',
 			Icon: ContactsIcon,
 		},
@@ -26,11 +31,6 @@ export function Navbar({user}: {user: Pick<User, 'id'> | null}) {
 			text: 'Groups',
 			to: '/groups',
 			Icon: GroupIcon,
-		},
-		{
-			text: 'Events',
-			to: '/events',
-			Icon: CalendarHeartIcon,
 		},
 	]
 	if (!user) {
