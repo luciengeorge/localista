@@ -13,12 +13,10 @@ const schema = z.object({
 	SALESFORCE_CLIENT_SECRET: z.string(),
 	TRIGGER_SECRET_KEY: z.string(),
 	TRIGGER_API_URL: z.string(),
-	TRIGGER_PUBLIC_KEY: z.string(),
 	TRIGGER_PROJECT_ID: z.string(),
 	PLACEKIT_API_KEY: z.string(),
 	CLOUDFLARE_API_TOKEN: z.string(),
 	CLOUDFLARE_ACCOUNT_ID: z.string(),
-	USE_CSV_IMPORTER_KEY: z.string(),
 	GOOGLE_MAPS_API_KEY: z.string(),
 })
 
@@ -53,7 +51,6 @@ export function init() {
 export function getEnv() {
 	return {
 		MODE: process.env.NODE_ENV,
-		USE_CSV_IMPORTER_KEY: process.env.USE_CSV_IMPORTER_KEY,
 	}
 }
 
