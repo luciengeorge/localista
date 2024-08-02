@@ -4,7 +4,7 @@ import {useSpinDelay} from 'spin-delay'
 import {cn} from '~/utils/misc'
 import {Spinner} from './spinner'
 
-export function GloablLoading() {
+export function GlobalLoading() {
 	const transition = useNavigation()
 	const busy = transition.state !== 'idle'
 	const delayedPending = useSpinDelay(busy, {
