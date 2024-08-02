@@ -155,10 +155,10 @@ const footerLogos = {
 	width: '100%',
 }
 
-const socialMediaIcon = {
-	display: 'inline',
-	marginLeft: '32px',
-}
+// const socialMediaIcon = {
+// 	display: 'inline',
+// 	marginLeft: '32px',
+// }
 
 const codeContainer = {
 	background: 'rgba(0,0,0,.05)',
