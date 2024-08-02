@@ -276,7 +276,7 @@ function Header({
 							/>
 						</PopoverTrigger>
 
-						<PopoverContent align="end">
+						<PopoverContent align="end" className="max-h-96 overflow-scroll">
 							{fields.map(field => (
 								<Button
 									key={field}

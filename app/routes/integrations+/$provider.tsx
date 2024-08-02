@@ -29,11 +29,11 @@ export async function action({request, params}: ActionFunctionArgs) {
 				clientId: client.id,
 			},
 		}),
-		prisma.account.deleteMany({
-			where: {
-				clientId: client.id,
-			},
-		}),
+		// prisma.account.deleteMany({
+		// 	where: {
+		// 		clientId: client.id,
+		// 	},
+		// }),
 	])
 
 	return await redirectWithToast('/settings', {

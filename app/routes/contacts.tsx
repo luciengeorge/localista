@@ -96,7 +96,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 		take: PAGE_SIZE,
 		skip: (pageNumber - 1) * PAGE_SIZE,
 		where: {clientId: client.id, ...filter},
-		omit: {createdAt: true, updatedAt: true, accountId: true},
+		omit: {createdAt: true, updatedAt: true},
 		include: {
 			client: {
 				select: {

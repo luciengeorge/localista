@@ -18,7 +18,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 
 	const contact = await prisma.contact.findUnique({
 		where: {id},
-		omit: {createdAt: true, updatedAt: true, clientId: true, accountId: true},
+		omit: {createdAt: true, updatedAt: true, clientId: true},
 		include: {
 			client: {
 				select: {

@@ -1,6 +1,6 @@
 import {
 	CustomFieldType,
-	type AccountCustomField,
+	// type AccountCustomField,
 	type Connection,
 	type Prisma,
 	type Url,
@@ -45,7 +45,7 @@ export async function handleSalesforceCallback({
 	// await createApexTrigger(client.id, accessToken)
 	await createUrls(client.id, profile.urls)
 	await createCustomFields(client.id, salesforceApi)
-	await createAccounts(client.id, salesforceApi)
+	// await createAccounts(client.id, salesforceApi)
 	await createContacts(client.id, salesforceApi)
 }
 
@@ -100,68 +100,68 @@ async function createCustomFields(
 	})
 }
 
-async function createAccounts(clientId: string, salesforceApi: SalesforceApi) {
-	const accounts = await salesforceApi.getAccounts()
-	const clientCustomFields = await prisma.customField.findMany({
-		where: {clientId, type: CustomFieldType.ACCOUNT},
-	})
-	await Promise.all(
-		accounts.map(async salesforceAccount => {
-			const customFields = extractCustomFields(salesforceAccount)
-			const data = {
-				name: salesforceAccount.Name,
-				salesforceId: salesforceAccount.Id,
-				phone: salesforceAccount.Phone,
-				type: salesforceAccount.Type,
-				clientId: clientId,
-				accountCustomFields: {
-					createMany: {
-						data: customFields
-							.map(customField => {
-								const clientCustomField = clientCustomFields.find(
-									cf => cf.name === customField.key,
-								)
-								if (!clientCustomField) {
-									return null
-								}
+// async function createAccounts(clientId: string, salesforceApi: SalesforceApi) {
+// 	const accounts = await salesforceApi.getAccounts()
+// 	const clientCustomFields = await prisma.customField.findMany({
+// 		where: {clientId, type: CustomFieldType.ACCOUNT},
+// 	})
+// 	await Promise.all(
+// 		accounts.map(async salesforceAccount => {
+// 			const customFields = extractCustomFields(salesforceAccount)
+// 			const data = {
+// 				name: salesforceAccount.Name,
+// 				salesforceId: salesforceAccount.Id,
+// 				phone: salesforceAccount.Phone,
+// 				type: salesforceAccount.Type,
+// 				clientId: clientId,
+// 				accountCustomFields: {
+// 					createMany: {
+// 						data: customFields
+// 							.map(customField => {
+// 								const clientCustomField = clientCustomFields.find(
+// 									cf => cf.name === customField.key,
+// 								)
+// 								if (!clientCustomField) {
+// 									return null
+// 								}
 
-								return {
-									value: customField.value?.toString(),
-									customFieldId: clientCustomField.id,
-								}
-							})
-							.filter(Boolean) as Array<
-							Pick<AccountCustomField, 'value' | 'customFieldId'>
-						>,
-						skipDuplicates: true,
-					},
-				},
-			}
-			return prisma.account.upsert({
-				create: data,
-				update: data,
-				where: {salesforceId: salesforceAccount.Id},
-			})
-		}),
-	)
-}
+// 								return {
+// 									value: customField.value?.toString(),
+// 									customFieldId: clientCustomField.id,
+// 								}
+// 							})
+// 							.filter(Boolean) as Array<
+// 							Pick<AccountCustomField, 'value' | 'customFieldId'>
+// 						>,
+// 						skipDuplicates: true,
+// 					},
+// 				},
+// 			}
+// 			return prisma.account.upsert({
+// 				create: data,
+// 				update: data,
+// 				where: {salesforceId: salesforceAccount.Id},
+// 			})
+// 		}),
+// 	)
+// }
 
 async function createContacts(clientId: string, salesforceApi: SalesforceApi) {
 	const contacts = await salesforceApi.getContacts()
 	const clientCustomFields = await prisma.customField.findMany({
 		where: {clientId, type: CustomFieldType.CONTACT},
 	})
-	const accounts = await prisma.account.findMany({
-		where: {clientId},
-		select: {salesforceId: true, id: true},
-	})
+	// const accounts = await prisma.account.findMany({
+	// 	where: {clientId},
+	// 	select: {salesforceId: true, id: true},
+	// })
 	const imagesToUpload = new Array<z.infer<typeof ImageToUploadSchema>>()
 	await Promise.all(
 		contacts.map(async salesforceContact => {
 			const customFields = extractCustomFields(salesforceContact)
-			const account = accounts.find(
-				a => a.salesforceId === salesforceContact.AccountId,
-			)
+			// const account = accounts.find(
+			// 	a => a.salesforceId === salesforceContact.AccountId,
+			// )
 			const contactCustomFieldsData = customFields
 				.map(customField => {
 					const clientCustomField = clientCustomFields.find(
@@ -188,7 +188,7 @@ async function createContacts(clientId: string, salesforceApi: SalesforceApi) {
 				description: salesforceContact.Description,
 				salesforceId: salesforceContact.Id,
 				birthdate: salesforceContact.Birthdate,
-				...(account && {account: {connect: {id: account.id}}}),
+				// ...(account && {account: {connect: {id: account.id}}}),
 				client: {connect: {id: clientId}},
 				contactCustomFields: {
 					createMany: {

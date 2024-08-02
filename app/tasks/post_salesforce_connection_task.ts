@@ -24,7 +24,7 @@ export const postSalesforceConnectionTask = task({
 		}),
 	handleError: async ({clientId}, error) => {
 		console.error(error)
-		await prisma.account.deleteMany({where: {clientId: clientId}})
+		// await prisma.account.deleteMany({where: {clientId: clientId}})
 		await prisma.url.deleteMany({where: {clientId: clientId}})
 	},
 })

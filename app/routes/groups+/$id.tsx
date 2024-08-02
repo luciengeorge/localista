@@ -130,7 +130,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			},
 			...filter,
 		},
-		omit: {createdAt: true, updatedAt: true, accountId: true},
+		omit: {createdAt: true, updatedAt: true},
 		include: {
 			client: {
 				select: {

@@ -20,7 +20,7 @@ model Client {
   updatedAt    DateTime      @updatedAt
   urls         Url[]
   connections  Connection[]
-  accounts     Account[]
+  // accounts     Account[]
   users        User[]
   events       Event[]
   domains      Domain[]
@@ -125,37 +125,37 @@ model Url {
   @@unique([clientId, name])
 }
 
-model Account {
-  id                  String               @id @default(cuid())
-  name                String
-  salesforceId        String
-  phone               String?
-  type                String?
-  createdAt           DateTime             @default(now())
-  updatedAt           DateTime             @updatedAt
-  client              Client               @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  clientId            String
-  contacts            Contact[]
-  addresses           Address[]
-  accountCustomFields AccountCustomField[]
+// model Account {
+//   id                  String               @id @default(cuid())
+//   name                String
+//   salesforceId        String
+//   phone               String?
+//   type                String?
+//   createdAt           DateTime             @default(now())
+//   updatedAt           DateTime             @updatedAt
+//   client              Client               @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+//   clientId            String
+//   contacts            Contact[]
+//   addresses           Address[]
+//   accountCustomFields AccountCustomField[]
 
-  @@unique([salesforceId])
-  @@index([clientId])
-}
+//   @@unique([salesforceId])
+//   @@index([clientId])
+// }
 
-model AccountCustomField {
-  id            String      @id @default(cuid())
-  value         String?
-  customField   CustomField @relation(fields: [customFieldId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  customFieldId String
-  account       Account     @relation(fields: [accountId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  accountId     String
+// model AccountCustomField {
+//   id            String      @id @default(cuid())
+//   value         String?
+//   customField   CustomField @relation(fields: [customFieldId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+//   customFieldId String
+//   account       Account     @relation(fields: [accountId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+//   accountId     String
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+//   createdAt DateTime @default(now())
+//   updatedAt DateTime @updatedAt
 
-  @@unique([customFieldId, accountId])
-}
+//   @@unique([customFieldId, accountId])
+// }
 
 model ContactCustomField {
   id            String      @id @default(cuid())
@@ -183,8 +183,8 @@ model Contact {
   instagramHandle               String?
   createdAt                     DateTime             @default(now())
   updatedAt                     DateTime             @updatedAt
-  account                       Account?             @relation(fields: [accountId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  accountId                     String?
+  // account                       Account?             @relation(fields: [accountId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  // accountId                     String?
   client                        Client               @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   clientId                      String
   contactCustomFields           ContactCustomField[]
@@ -193,10 +193,10 @@ model Contact {
   preferredCommunicationChannel Channel              @default(EMAIL)
   members                       GroupMember[]
   contactTags                   ContactTag[]
+  // @@index([accountId])
 
   @@unique([salesforceId])
   @@unique([clientId, email])
-  @@index([accountId])
 }
 
 model CustomField {
@@ -208,7 +208,7 @@ model CustomField {
   client              Client               @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   defaultData         Json?                @default("{}")
   clientId            String
-  accountCustomFields AccountCustomField[]
+  // accountCustomFields AccountCustomField[]
   contactCustomFields ContactCustomField[]
 
   createdAt DateTime @default(now())
@@ -231,7 +231,7 @@ model Address {
   event      Event    @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
-  Account    Account? @relation(fields: [accountId], references: [id])
+  // Account    Account? @relation(fields: [accountId], references: [id])
   accountId  String?
 
   @@unique([eventId])
