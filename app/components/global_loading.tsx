@@ -38,7 +38,7 @@ export function GlobalLoading() {
 			<div
 				ref={ref}
 				className={cn(
-					'h-full w-0 bg-foreground duration-500 ease-in-out',
+					'h-full w-0 bg-primary duration-500 ease-in-out',
 					transition.state === 'idle' &&
 						(animationComplete
 							? 'transition-none'
@@ -48,8 +48,8 @@ export function GlobalLoading() {
 				)}
 			/>
 			{delayedPending && (
-				<div className="absolute top-3 left-3 flex items-center justify-center">
-					<Spinner active className="[&>path]:fill-primary" />
+				<div className="absolute top-3 right-3 flex items-center justify-center">
+					<Spinner active className="[&>path]:fill-primary size-6" />
 				</div>
 			)}
 		</div>
