@@ -8,7 +8,12 @@ import {z} from 'zod'
 import {type EditableContact} from '~/routes/contacts+/__contact_form'
 import {PossibleValueSchema} from '~/routes/customFields+'
 import {getSymbol} from '~/utils/currencies'
-import {formatDateTime, isObjectEmpty, parseCustomFieldData} from '~/utils/misc'
+import {
+	cn,
+	formatDateTime,
+	isObjectEmpty,
+	parseCustomFieldData,
+} from '~/utils/misc'
 import {MinusSignIcon} from './icons/minus_icon'
 import {buttonVariants} from './ui/button'
 
@@ -45,9 +50,11 @@ export const CustomFieldUrlSchema = z.object({
 export function CustomField({
 	customField,
 	contactId,
+	center,
 }: {
 	customField: EditableContact['client']['customFields'][0]
 	contactId: string
+	center?: boolean
 }) {
 	const contactCustomField = customField.contactCustomFields?.find(
 		({contactId: id}) => id === contactId,
@@ -62,7 +69,9 @@ export function CustomField({
 	})
 
 	if (!parsedContactData?.value) {
-		return <MinusSignIcon className="text-gray-400 mx-auto" />
+		return (
+			<MinusSignIcon className={cn('text-gray-400', {'mx-auto': center})} />
+		)
 	}
 
 	return match(parsedContactData)
@@ -70,17 +79,21 @@ export function CustomField({
 			return value ? (
 				<FormattedNumber value={value} />
 			) : (
-				<MinusSignIcon className="text-gray-400 mx-auto" />
+				<MinusSignIcon className={cn('text-gray-400', {'mx-auto': center})} />
 			)
 		})
 		.with({datatype: CustomFieldDataType.TEXT}, ({value}) => {
-			return value || <MinusSignIcon className="text-gray-400 mx-auto" />
+			return (
+				value || (
+					<MinusSignIcon className={cn('text-gray-400', {'mx-auto': center})} />
+				)
+			)
 		})
 		.with({datatype: CustomFieldDataType.DATETIME}, ({value}) => {
 			return value ? (
 				formatDateTime(value)
 			) : (
-				<MinusSignIcon className="text-gray-400 mx-auto" />
+				<MinusSignIcon className={cn('text-gray-400', {'mx-auto': center})} />
 			)
 		})
 		.with(
@@ -91,7 +104,7 @@ export function CustomField({
 						symbol: getSymbol(dataCurrency),
 					})?.format({useVedic: true})
 				) : (
-					<MinusSignIcon className="text-gray-400 mx-auto" />
+					<MinusSignIcon className={cn('text-gray-400', {'mx-auto': center})} />
 				)
 			},
 		)
@@ -105,17 +118,21 @@ export function CustomField({
 					{value}
 				</Link>
 			) : (
-				<MinusSignIcon className="text-gray-400 mx-auto" />
+				<MinusSignIcon className={cn('text-gray-400', {'mx-auto': center})} />
 			)
 		})
 		.with({datatype: CustomFieldDataType.PHONE}, ({value}) => {
 			return typeof value === 'string' ? (
 				parsePhoneNumber(value)?.formatInternational()
 			) : (
-				<MinusSignIcon className="text-gray-400 mx-auto" />
+				<MinusSignIcon className={cn('text-gray-400', {'mx-auto': center})} />
 			)
 		})
 		.otherwise(({value}) => {
-			return value || <MinusSignIcon className="text-gray-400 mx-auto" />
+			return (
+				value || (
+					<MinusSignIcon className={cn('text-gray-400', {'mx-auto': center})} />
+				)
+			)
 		})
 }

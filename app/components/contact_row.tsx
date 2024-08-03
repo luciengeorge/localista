@@ -114,7 +114,7 @@ export function ContactRow({
 								</div>
 							) : (
 								<div className="flex w-full h-full items-center gap-1">
-									<MinusIcon className="w-4 h-auto text-gray-500" />
+									<MinusIcon className="w-6 h-auto text-gray-400 mx-auto" />
 									<CreateContactTagForm contactId={contact.id} />
 								</div>
 							),
@@ -123,7 +123,7 @@ export function ContactRow({
 							() =>
 								// @ts-ignore
 								contact[column] || (
-									<MinusIcon className="w-4 h-auto text-gray-500" />
+									<MinusIcon className="w-6 h-auto text-gray-400 mx-auto" />
 								),
 						)}
 				</TableCell>
@@ -135,7 +135,11 @@ export function ContactRow({
 					scope="row"
 					data-label={customField.label}
 				>
-					<CustomField customField={customField} contactId={contact.id} />
+					<CustomField
+						customField={customField}
+						contactId={contact.id}
+						center
+					/>
 				</TableCell>
 			))}
 			<TableCell className="td" scope="row" data-label="Actions">

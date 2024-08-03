@@ -114,7 +114,7 @@ export function ContactPanel({
 														<div>
 															<div className="flex items-center">
 																{loading ? (
-																	<div className="h-5 grow bg-secondary-300 rounded-full animate-pulse"></div>
+																	<div className="h-5 grow bg-secondary-300 rounded-full animate-pulse mb-3" />
 																) : (
 																	<h3
 																		id="slide-over-heading"
@@ -127,7 +127,7 @@ export function ContactPanel({
 																)}
 															</div>
 															{loading ? (
-																<div className="h-3 grow bg-secondary-300 rounded-full animate-pulse"></div>
+																<div className="h-3 grow bg-secondary-300 rounded-full animate-pulse" />
 															) : (
 																<Link
 																	to={`mailto:${contact.email}`}
@@ -215,41 +215,45 @@ export function ContactPanel({
 											</div>
 											<div className="px-4 py-5 sm:px-0 sm:py-0">
 												<dl className="space-y-8 sm:space-y-0 sm:divide-y sm:divide-gray-200">
-													<div className="sm:flex sm:px-6 sm:py-5">
+													<div className="sm:flex sm:px-6 sm:py-5 items-center">
 														<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
 															Bio
 														</dt>
-														<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0">
+														<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full">
 															{loading ? (
 																<div className="flex flex-col gap-2">
 																	<div className="h-3 grow bg-secondary-300 rounded-full animate-pulse" />
 																</div>
 															) : (
 																<p>
-																	{contact.description || <MinusSignIcon />}
+																	{contact.description || (
+																		<MinusSignIcon className="text-gray-400" />
+																	)}
 																</p>
 															)}
 														</dd>
 													</div>
-													<div className="sm:flex sm:px-6 sm:py-5">
+													<div className="sm:flex sm:px-6 sm:py-5 items-center">
 														<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
 															Phone
 														</dt>
-														<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0">
+														<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full">
 															{loading ? (
 																<div className="h-3 grow bg-secondary-300 rounded-full animate-pulse" />
 															) : (
 																<span>
-																	{contact.phone || <MinusSignIcon />}
+																	{contact.phone || (
+																		<MinusSignIcon className="text-gray-400" />
+																	)}
 																</span>
 															)}
 														</dd>
 													</div>
-													<div className="sm:flex sm:px-6 sm:py-5">
+													<div className="sm:flex sm:px-6 sm:py-5 items-center">
 														<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
 															Birthday
 														</dt>
-														<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0">
+														<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full">
 															{loading ? (
 																<div className="h-3 grow bg-secondary-300 rounded-full animate-pulse" />
 															) : (
@@ -259,22 +263,24 @@ export function ContactPanel({
 																			{formatDate(contact.birthdate)}
 																		</time>
 																	) : (
-																		<MinusSignIcon />
+																		<MinusSignIcon className="text-gray-400" />
 																	)}
 																</span>
 															)}
 														</dd>
 													</div>
-													<div className="sm:flex sm:px-6 sm:py-5">
+													<div className="sm:flex sm:px-6 sm:py-5 items-center">
 														<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
 															Instagram Handle
 														</dt>
-														<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0">
+														<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full">
 															{loading ? (
 																<div className="h-3 grow bg-secondary-300 rounded-full animate-pulse" />
 															) : (
 																<span>
-																	{contact.instagramHandle || <MinusSignIcon />}
+																	{contact.instagramHandle || (
+																		<MinusSignIcon className="text-gray-400" />
+																	)}
 																</span>
 															)}
 														</dd>
@@ -311,11 +317,11 @@ function CustomContactPanelData({
 	loading: boolean
 }) {
 	return (
-		<div className="sm:flex sm:px-6 sm:py-5" key={customField.id}>
+		<div className="sm:flex sm:px-6 sm:py-5 items-center" key={customField.id}>
 			<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
 				{customField.label}
 			</dt>
-			<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0">
+			<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full">
 				{loading ? (
 					<div className="h-3 grow bg-secondary-300 rounded-full animate-pulse" />
 				) : (
