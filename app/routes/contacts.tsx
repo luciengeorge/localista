@@ -34,6 +34,20 @@ function useHiddenColumns() {
 	return data.hiddenColumns
 }
 
+function useVisibleColumns() {
+	const data = useLoaderData<typeof loader>()
+	const hiddenColumns = useHiddenColumns()
+	const columns = [
+		...Object.keys(ContactSchema.shape),
+		...data.customFields.map(cf => cf.name),
+	].filter(col => col !== 'photoUrl')
+	return columns.filter(
+		col =>
+			!hiddenColumns.includes(col) &&
+			!data.customFields.some(cf => cf.name === col),
+	)
+}
+
 export async function loader({request}: LoaderFunctionArgs) {
 	const {client} = await requireUser(request)
 	const url = new URL(request.url)
@@ -173,6 +187,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 			totalPages,
 		},
 		visibleCustomFields,
+		customFields,
 		columns,
 		visibleColumns,
 		hiddenColumns,
@@ -200,9 +215,10 @@ export async function action({request}: ActionFunctionArgs) {
 }
 
 export default function Contacts() {
-	const {contacts, visibleCustomFields, pagination, columns, visibleColumns} =
+	const {contacts, visibleCustomFields, pagination, columns} =
 		useLoaderData<typeof loader>()
 	const hiddenColumns = useHiddenColumns()
+	const visibleColumns = useVisibleColumns()
 
 	const [searchParams] = useSearchParams()
 	const searchQuery = searchParams.get('q')
