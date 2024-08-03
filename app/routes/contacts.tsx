@@ -29,7 +29,6 @@ export const FETCHER_KEY = 'toggle-columns'
 function useHiddenColumns() {
 	const data = useLoaderData<typeof loader>()
 	const fetcher = useFetcher<typeof action>({key: FETCHER_KEY})
-	console.log(fetcher.data?.columns)
 	if (fetcher.data?.columns) return fetcher.data.columns
 
 	return data.hiddenColumns
