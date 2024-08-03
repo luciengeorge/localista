@@ -11,7 +11,7 @@ import {CustomFieldDataType} from '@prisma/client'
 import {Link, useFetcher, useSearchParams} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {useCallback, useState} from 'react'
-import {type action as contactsAction} from '~/routes/contacts'
+import {FETCHER_KEY, type action as contactsAction} from '~/routes/contacts'
 import {createPageLink} from '~/utils/misc'
 import {ConfirmDeleteDialog} from './confirm_delete_dialog'
 import {Button} from './ui/button'
@@ -40,7 +40,7 @@ export function ContactHeader({
 	const [searchParams] = useSearchParams()
 	const sortBy = searchParams.get('sortBy') || 'firstName'
 	const direction = searchParams.get('direction') || 'asc'
-	const fetcher = useFetcher<typeof contactsAction>()
+	const fetcher = useFetcher<typeof contactsAction>({key: FETCHER_KEY})
 	const [open, setOpen] = useState(false)
 
 	const handleOnClick = useCallback(() => {

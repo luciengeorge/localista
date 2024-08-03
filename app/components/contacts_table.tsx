@@ -6,7 +6,7 @@ import {capitalCase} from 'change-case'
 import {AnimatePresence, motion} from 'framer-motion'
 import {useCallback, useEffect, useRef, useState} from 'react'
 import {match} from 'ts-pattern'
-import {type action} from '~/routes/contacts'
+import {FETCHER_KEY, type action} from '~/routes/contacts'
 import {type EditableContact} from '~/routes/contacts+/__contact_form'
 import {cn, isEmpty} from '~/utils/misc'
 import {ContactHeader} from './contact_header'
@@ -67,7 +67,9 @@ export function ContactsTable({
 	>([])
 	const [customFieldDialogOpen, setCustomFieldDialogOpen] = useState(false)
 	const [selectedColumns, setSelectedColumns] = useState(hiddenColumns)
-	const fetcher = useFetcher<typeof action>()
+	const fetcher = useFetcher<typeof action>({
+		key: FETCHER_KEY,
+	})
 	const checkbox = useRef<HTMLInputElement>(null)
 	const actions = [
 		{

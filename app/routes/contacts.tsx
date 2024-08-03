@@ -4,7 +4,13 @@ import {
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
 } from '@remix-run/node'
-import {Link, Outlet, useLoaderData, useSearchParams} from '@remix-run/react'
+import {
+	Link,
+	Outlet,
+	useFetcher,
+	useLoaderData,
+	useSearchParams,
+} from '@remix-run/react'
 import {ContactsTable, EmptyState} from '~/components/contacts_table'
 import {ContactAddIcon} from '~/components/icons/contact_add_icon'
 import {requireUser} from '~/utils/auth.server.ts'
@@ -18,6 +24,16 @@ import {ContactSchema} from './contacts_+/import'
 
 export const PAGE_SIZE = 30
 export const BASE = 10
+export const FETCHER_KEY = 'toggle-columns'
+
+function useHiddenColumns() {
+	const data = useLoaderData<typeof loader>()
+	const fetcher = useFetcher<typeof action>({key: FETCHER_KEY})
+	console.log(fetcher.data?.columns)
+	if (fetcher.data?.columns) return fetcher.data.columns
+
+	return data.hiddenColumns
+}
 
 export async function loader({request}: LoaderFunctionArgs) {
 	const {client} = await requireUser(request)
@@ -90,6 +106,10 @@ export async function loader({request}: LoaderFunctionArgs) {
 			clientId: client.id,
 			...filter,
 		},
+		cacheStrategy: {
+			ttl: 60,
+			swr: 60,
+		},
 	})
 	const totalPages = Math.ceil(totalContactCount / PAGE_SIZE)
 	const contacts = await prisma.contact.findMany({
@@ -140,6 +160,10 @@ export async function loader({request}: LoaderFunctionArgs) {
 			},
 		},
 		orderBy: {[parsedSortBy]: parsedDirection},
+		cacheStrategy: {
+			ttl: 60,
+			swr: 60,
+		},
 	})
 
 	return json({
@@ -177,14 +201,9 @@ export async function action({request}: ActionFunctionArgs) {
 }
 
 export default function Contacts() {
-	const {
-		contacts,
-		visibleCustomFields,
-		pagination,
-		columns,
-		visibleColumns,
-		hiddenColumns,
-	} = useLoaderData<typeof loader>()
+	const {contacts, visibleCustomFields, pagination, columns, visibleColumns} =
+		useLoaderData<typeof loader>()
+	const hiddenColumns = useHiddenColumns()
 
 	const [searchParams] = useSearchParams()
 	const searchQuery = searchParams.get('q')

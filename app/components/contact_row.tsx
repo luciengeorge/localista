@@ -16,7 +16,7 @@ import {CustomField} from './custom_field'
 import {ArrowExpandIcon} from './icons/arrow_expand_icon'
 import {EditIcon} from './icons/edit_icon'
 import {TrashIcon} from './icons/trash_icon'
-import {buttonVariants} from './ui/button'
+import {Button, buttonVariants} from './ui/button'
 import {TableCell, TableRow} from './ui/table'
 
 export function ContactRow({
@@ -140,10 +140,15 @@ export function ContactRow({
 			))}
 			<TableCell className="td" scope="row" data-label="Actions">
 				<div className="flex items-center justify-end gap-3">
-					<button type="button" onClick={() => setContactId(contact.id)}>
+					<Button
+						type="button"
+						variant="link"
+						className="size-5 !p-0 text-secondary-700 hover:text-primary items-center justify-center"
+						onClick={() => setContactId(contact.id)}
+					>
 						<span className="sr-only">View</span>
-						<ArrowExpandIcon className="size-5" />
-					</button>
+						<ArrowExpandIcon className="w-full h-full" />
+					</Button>
 					<Link
 						to={
 							page
@@ -155,14 +160,15 @@ export function ContactRow({
 						<EditIcon className="size-5" />
 						<span className="sr-only">Edit {fullName}</span>
 					</Link>
-					<button
+					<Button
 						type="button"
+						variant="link"
 						onClick={() => setOpen(true)}
-						className="p-0 flex items-center justify-center text-destructive group focus:outline-none"
+						className="size-5 !p-0 items-center justify-center text-destructive group focus:outline-none"
 					>
-						<TrashIcon className="size-5 group-hover:text-red-700" />
+						<TrashIcon className="w-full h-full group-hover:text-red-700" />
 						<span className="sr-only">Delete</span>
-					</button>
+					</Button>
 					<ConfirmDeleteDialog
 						id={contact.id}
 						open={open}

@@ -116,6 +116,10 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			},
 			...filter,
 		},
+		cacheStrategy: {
+			ttl: 60,
+			swr: 60,
+		},
 	})
 	const totalPages = Math.ceil(totalContactCount / PAGE_SIZE)
 	const contacts = await prisma.contact.findMany({
@@ -174,6 +178,10 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			},
 		},
 		orderBy: {firstName: 'asc'},
+		cacheStrategy: {
+			ttl: 60,
+			swr: 60,
+		},
 	})
 
 	return json({

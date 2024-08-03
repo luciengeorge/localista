@@ -12,9 +12,7 @@ const prisma = remember('prisma', () => {
 			{level: 'error', emit: 'stdout'},
 			{level: 'warn', emit: 'stdout'},
 		],
-	})
-
-	client.$extends(withAccelerate())
+	}).$extends(withAccelerate())
 
 	// client.$on('query', async e => {
 	// 	if (e.duration < logThreshold) return
