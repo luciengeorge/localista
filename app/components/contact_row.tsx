@@ -1,23 +1,35 @@
 import {MinusIcon} from '@heroicons/react/24/outline'
 import {type SerializeFrom} from '@remix-run/node'
-import {Link} from '@remix-run/react'
+import {Link, useFetcher} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {useState} from 'react'
 import {parsePhoneNumber} from 'react-phone-number-input'
 import {match} from 'ts-pattern'
+import {type action as createCustomTagAction} from '~/routes/contacts+/$contactId+/contactTags'
 import {type EditableContact} from '~/routes/contacts+/__contact_form'
 import {cn} from '~/utils/misc'
 import {ChannelForm} from './channel_form'
 import {ConfirmDeleteDialog} from './confirm_delete_dialog'
 import {ContactAvatar} from './contact_avatar'
 import {ContactTagForm} from './contact_tag_form'
-import {CreateContactTagForm} from './create_contact_tag_form'
+import {CreateContactTagForm, FETCHER_KEY} from './create_contact_tag_form'
 import {CustomField} from './custom_field'
 import {ArrowExpandIcon} from './icons/arrow_expand_icon'
 import {EditIcon} from './icons/edit_icon'
 import {TrashIcon} from './icons/trash_icon'
 import {Button, buttonVariants} from './ui/button'
 import {TableCell, TableRow} from './ui/table'
+
+function useOptimisticTags({contact}: {contact: EditableContact}) {
+	const contactTags = contact.contactTags
+	const fetcher = useFetcher<typeof createCustomTagAction>({key: FETCHER_KEY})
+	const tagName = fetcher.formData?.get('name') as string
+	console.log(tagName)
+	if (tagName) {
+		return [...contactTags, {id: 'new', tag: {name: tagName}}]
+	}
+	return contactTags
+}
 
 export function ContactRow({
 	contact,
@@ -51,6 +63,7 @@ export function ContactRow({
 		<MinusIcon className="w-4 h-auto text-gray-500" />
 	)
 	const fullName = capitalCase(`${contact.firstName} ${contact.lastName}`)
+	const contactTags = useOptimisticTags({contact})
 
 	return (
 		<TableRow key={contact.id}>
@@ -102,9 +115,9 @@ export function ContactRow({
 							</Link>
 						))
 						.with('tags', () =>
-							contact.contactTags.length > 0 ? (
+							contactTags.length > 0 ? (
 								<div className="flex flex-wrap gap-2">
-									{contact.contactTags.map(contactTag => (
+									{contactTags.map(contactTag => (
 										<ContactTagForm
 											contactTag={contactTag}
 											key={contactTag.id}

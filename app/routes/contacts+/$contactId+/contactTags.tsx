@@ -107,11 +107,14 @@ export async function action({request, params}: ActionFunctionArgs) {
 			contactId,
 			tagId: tag.id,
 		},
-		select: {id: true},
+		select: {id: true, tag: {select: {name: true}}},
 	})
 
 	return json(
-		{status: 'success', result: submission.reply({resetForm: true})} as const,
+		{
+			status: 'success',
+			result: submission.reply({resetForm: true}),
+		} as const,
 		{
 			status: 200,
 			headers: await createToastHeaders({
