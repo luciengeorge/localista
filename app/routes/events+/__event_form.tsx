@@ -203,7 +203,9 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 				endDate: endDateUtc,
 				clientId: client.id,
 				draft: data.submit === SubmitSchema.Values.draft,
-				description: DomPurify.sanitize(data.description),
+				description: DomPurify.sanitize(data.description, {
+					ADD_ATTR: ['target'],
+				}),
 				address: {
 					...data.address,
 				},

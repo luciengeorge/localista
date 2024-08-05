@@ -4,7 +4,9 @@ import TextStyle from '@tiptap/extension-text-style'
 import Underline from '@tiptap/extension-underline'
 import {type Editor, EditorContent, useEditor} from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
-import React, {useCallback} from 'react'
+import * as linkify from 'linkifyjs'
+import React, {useCallback, useState} from 'react'
+import {toast} from 'sonner'
 import {useHydrated} from '~/hooks/use_hydrated'
 import {useNonce} from '~/providers/nonce_provider'
 import {cn} from '~/utils/misc'
@@ -20,7 +22,16 @@ import {TextClearIcon} from './icons/text_clear_icon'
 import {TextItalicIcon} from './icons/text_italic_icon'
 import {TextStrikethroughIcon} from './icons/text_strikethrough_icon'
 import {UndoIcon} from './icons/undo_icon'
+import {Label} from './label'
 import {Button, buttonVariants} from './ui/button'
+import {
+	Dialog,
+	DialogContent,
+	DialogFooter,
+	DialogHeader,
+	DialogTitle,
+} from './ui/dialog'
+import {Input} from './ui/input'
 
 export interface EditorProps extends React.ComponentProps<'div'> {
 	textareaProps: React.TextareaHTMLAttributes<HTMLTextAreaElement>
@@ -43,17 +54,41 @@ const extensions = [
 	Link.configure({
 		protocols: ['mailto', 'http', 'https', 'tel'],
 		autolink: true,
-		openOnClick: false,
+		openOnClick: true,
 		linkOnPaste: true,
 		defaultProtocol: 'http',
 		HTMLAttributes: {
 			class: cn(buttonVariants({variant: 'link'}), 'p-0 !h-auto'),
 			target: '_blank',
 		},
+		validate(url) {
+			return linkify.test(url)
+		},
 	}),
 ]
 
 function TipTapMenuBar({editor}: {editor: Editor}) {
+	const [open, setOpen] = useState(false)
+	const [href, setHref] = useState('')
+
+	const handleRemoveLink = useCallback(() => {
+		if (!editor) return
+
+		editor.chain().focus().unsetLink().run()
+		setOpen(false)
+	}, [editor])
+
+	const onOpenChange = useCallback(
+		(open: boolean) => {
+			setOpen(open)
+			setHref(editor?.getAttributes('link')?.href)
+		},
+		[editor],
+	)
+	const onChange = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
+		setHref(event.target.value)
+	}, [])
+
 	const handleLink = useCallback(() => {
 		const content = editor.state.selection.content().content
 		const selection = editor.state.selection
@@ -62,212 +97,273 @@ function TipTapMenuBar({editor}: {editor: Editor}) {
 				0,
 				Math.min(content.size, selection.to),
 			)
-			const href = selectedText.includes('http')
-				? selectedText
-				: `http://${selectedText}`
-			editor.chain().focus().setLink({href}).run()
+			if (linkify.test(selectedText)) {
+				const href = selectedText.includes('http')
+					? selectedText
+					: `http://${selectedText}`
+				editor.chain().focus().setLink({href}).run()
+			} else {
+				toast.error('Please select a valid URL to create a link')
+			}
 		} else {
-			editor.chain().focus().unsetLink().run()
+			setHref(editor?.getAttributes('link')?.href)
+			setOpen(true)
 		}
-	}, [editor])
+	}, [editor, setHref, setOpen])
+
+	const onSubmit = useCallback(
+		(event: React.FormEvent<HTMLFormElement>) => {
+			event.preventDefault()
+			const selection = editor.state.selection
+			if (editor.isActive('link') && !selection.empty) {
+				if (linkify.test(href)) {
+					editor.chain().focus().setLink({href}).run()
+					setOpen(false)
+				} else {
+					toast.error('Please enter a valid URL')
+				}
+			}
+		},
+		[editor, href],
+	)
 
 	if (!editor) {
 		return null
 	}
 
 	return (
-		<div className="flex flex-wrap items-center gap-1">
-			<Button
-				size="xs"
-				variant="secondary"
-				onClick={() => editor.chain().focus().toggleBold().run()}
-				disabled={!editor.can().chain().focus().toggleBold().run()}
-				className={cn({
-					'bg-primary text-white': editor.isActive('bold'),
-				})}
-			>
-				<TextBoldIcon className="size-4" />
-			</Button>
-			<Button
-				size="xs"
-				variant="secondary"
-				onClick={e => {
-					e.preventDefault()
-					editor.chain().focus().toggleItalic().run()
-				}}
-				disabled={!editor.can().chain().focus().toggleItalic().run()}
-				className={cn({
-					'bg-primary text-white': editor.isActive('italic'),
-				})}
-			>
-				<TextItalicIcon className="size-4" />
-			</Button>
-			<Button
-				size="xs"
-				variant="secondary"
-				onClick={() => editor.chain().focus().toggleStrike().run()}
-				disabled={!editor.can().chain().focus().toggleStrike().run()}
-				className={cn({
-					'bg-primary text-white': editor.isActive('strike'),
-				})}
-			>
-				<TextStrikethroughIcon className="size-4" />
-			</Button>
-			<Button
-				size="xs"
-				variant="secondary"
-				onClick={() => editor.chain().focus().toggleCode().run()}
-				disabled={!editor.can().chain().focus().toggleCode().run()}
-				className={cn({
-					'bg-primary text-white': editor.isActive('code'),
-				})}
-			>
-				<SourceCodeIcon className="size-4" />
-			</Button>
-			<Button
-				size="xs"
-				variant="secondary"
-				onClick={() => editor.chain().focus().unsetAllMarks().run()}
-			>
-				<TextClearIcon className="size-4" />
-			</Button>
-			<Button
-				size="xs"
-				variant="secondary"
-				onClick={() => editor.chain().focus().setParagraph().run()}
-				className={cn({
-					'bg-primary text-white': editor.isActive('paragraph'),
-				})}
-			>
-				P
-			</Button>
-			<Button
-				size="xs"
-				variant="secondary"
-				onClick={() => editor.chain().focus().toggleHeading({level: 1}).run()}
-				className={cn({
-					'bg-primary text-white': editor.isActive('heading', {level: 1}),
-				})}
-			>
-				H1
-			</Button>
-			<Button
-				size="xs"
-				variant="secondary"
-				onClick={() => editor.chain().focus().toggleHeading({level: 2}).run()}
-				className={cn({
-					'bg-primary text-white': editor.isActive('heading', {level: 2}),
-				})}
-			>
-				H2
-			</Button>
-			<Button
-				size="xs"
-				variant="secondary"
-				onClick={() => editor.chain().focus().toggleHeading({level: 3}).run()}
-				className={cn({
-					'bg-primary text-white': editor.isActive('heading', {level: 3}),
-				})}
-			>
-				H3
-			</Button>
-			<Button
-				size="xs"
-				variant="secondary"
-				onClick={() => editor.chain().focus().toggleHeading({level: 4}).run()}
-				className={cn({
-					'bg-primary text-white': editor.isActive('heading', {level: 4}),
-				})}
-			>
-				H4
-			</Button>
-			<Button
-				size="xs"
-				variant="secondary"
-				onClick={() => editor.chain().focus().toggleHeading({level: 5}).run()}
-				className={cn({
-					'bg-primary text-white': editor.isActive('heading', {level: 5}),
-				})}
-			>
-				H5
-			</Button>
-			<Button
-				size="xs"
-				variant="secondary"
-				onClick={() => editor.chain().focus().toggleHeading({level: 6}).run()}
-				className={cn({
-					'bg-primary text-white': editor.isActive('heading', {level: 6}),
-				})}
-			>
-				H6
-			</Button>
-			<Button
-				size="xs"
-				variant="secondary"
-				onClick={handleLink}
-				className={cn({
-					'bg-primary text-white': editor.isActive('link'),
-				})}
-			>
-				<LinkIcon className="size-4" />
-			</Button>
-			<Button
-				size="xs"
-				variant="secondary"
-				onClick={() => editor.chain().focus().toggleBulletList().run()}
-				className={cn({
-					'bg-primary text-white': editor.isActive('bulletList'),
-				})}
-			>
-				<BulletListIcon className="size-4" />
-			</Button>
-			<Button
-				size="xs"
-				variant="secondary"
-				onClick={() => editor.chain().focus().toggleOrderedList().run()}
-				className={cn({
-					'bg-primary text-white': editor.isActive('orderedList'),
-				})}
-			>
-				<NumberedListIcon className="size-4" />
-			</Button>
-			<Button
-				size="xs"
-				variant="secondary"
-				onClick={() => editor.chain().focus().toggleCodeBlock().run()}
-				className={cn({
-					'bg-primary text-white': editor.isActive('codeBlock'),
-				})}
-			>
-				<CodeBlockIcon className="size-4" />
-			</Button>
-			<Button
-				size="xs"
-				variant="secondary"
-				onClick={() => editor.chain().focus().toggleBlockquote().run()}
-				className={cn({
-					'bg-primary text-white': editor.isActive('blockquote'),
-				})}
-			>
-				<QuoteDownIcon className="size-4" />
-			</Button>
-			<Button
-				size="xs"
-				variant="secondary"
-				onClick={() => editor.chain().focus().undo().run()}
-				disabled={!editor.can().chain().focus().undo().run()}
-			>
-				<UndoIcon className="size-4" />
-			</Button>
-			<Button
-				size="xs"
-				variant="secondary"
-				onClick={() => editor.chain().focus().redo().run()}
-				disabled={!editor.can().chain().focus().redo().run()}
-			>
-				<RedoIcon className="size-4" />
-			</Button>
-		</div>
+		<>
+			<Dialog open={open} onOpenChange={onOpenChange}>
+				<DialogContent className="sm:max-w-[425px]">
+					<DialogHeader>
+						<DialogTitle>Edit link</DialogTitle>
+					</DialogHeader>
+					<form onSubmit={onSubmit}>
+						<div className="flex flex-col gap-4 py-4">
+							<div className="flex flex-col gap-3">
+								<Label htmlFor="link">Link</Label>
+								<Input
+									id="link"
+									value={href}
+									className="col-span-3"
+									onChange={onChange}
+								/>
+							</div>
+						</div>
+						<DialogFooter>
+							<Button
+								type="button"
+								variant="link"
+								className="px-0 text-secondary-700 hover:text-primary"
+								onClick={handleRemoveLink}
+							>
+								Remove link
+							</Button>
+							<Button
+								type="button"
+								variant="default"
+								onClick={() => setOpen(false)}
+							>
+								Cancel
+							</Button>
+							<Button type="submit">Save</Button>
+						</DialogFooter>
+					</form>
+				</DialogContent>
+			</Dialog>
+			<div className="flex flex-wrap items-center gap-1">
+				<Button
+					size="xs"
+					variant="secondary"
+					onClick={() => editor.chain().focus().toggleBold().run()}
+					disabled={!editor.can().chain().focus().toggleBold().run()}
+					className={cn({
+						'bg-primary text-white': editor.isActive('bold'),
+					})}
+				>
+					<TextBoldIcon className="size-4" />
+				</Button>
+				<Button
+					size="xs"
+					variant="secondary"
+					onClick={e => {
+						e.preventDefault()
+						editor.chain().focus().toggleItalic().run()
+					}}
+					disabled={!editor.can().chain().focus().toggleItalic().run()}
+					className={cn({
+						'bg-primary text-white': editor.isActive('italic'),
+					})}
+				>
+					<TextItalicIcon className="size-4" />
+				</Button>
+				<Button
+					size="xs"
+					variant="secondary"
+					onClick={() => editor.chain().focus().toggleStrike().run()}
+					disabled={!editor.can().chain().focus().toggleStrike().run()}
+					className={cn({
+						'bg-primary text-white': editor.isActive('strike'),
+					})}
+				>
+					<TextStrikethroughIcon className="size-4" />
+				</Button>
+				<Button
+					size="xs"
+					variant="secondary"
+					onClick={() => editor.chain().focus().toggleCode().run()}
+					disabled={!editor.can().chain().focus().toggleCode().run()}
+					className={cn({
+						'bg-primary text-white': editor.isActive('code'),
+					})}
+				>
+					<SourceCodeIcon className="size-4" />
+				</Button>
+				<Button
+					size="xs"
+					variant="secondary"
+					onClick={() => editor.chain().focus().unsetAllMarks().run()}
+				>
+					<TextClearIcon className="size-4" />
+				</Button>
+				<Button
+					size="xs"
+					variant="secondary"
+					onClick={() => editor.chain().focus().setParagraph().run()}
+					className={cn({
+						'bg-primary text-white': editor.isActive('paragraph'),
+					})}
+				>
+					P
+				</Button>
+				<Button
+					size="xs"
+					variant="secondary"
+					onClick={() => editor.chain().focus().toggleHeading({level: 1}).run()}
+					className={cn({
+						'bg-primary text-white': editor.isActive('heading', {level: 1}),
+					})}
+				>
+					H1
+				</Button>
+				<Button
+					size="xs"
+					variant="secondary"
+					onClick={() => editor.chain().focus().toggleHeading({level: 2}).run()}
+					className={cn({
+						'bg-primary text-white': editor.isActive('heading', {level: 2}),
+					})}
+				>
+					H2
+				</Button>
+				<Button
+					size="xs"
+					variant="secondary"
+					onClick={() => editor.chain().focus().toggleHeading({level: 3}).run()}
+					className={cn({
+						'bg-primary text-white': editor.isActive('heading', {level: 3}),
+					})}
+				>
+					H3
+				</Button>
+				<Button
+					size="xs"
+					variant="secondary"
+					onClick={() => editor.chain().focus().toggleHeading({level: 4}).run()}
+					className={cn({
+						'bg-primary text-white': editor.isActive('heading', {level: 4}),
+					})}
+				>
+					H4
+				</Button>
+				<Button
+					size="xs"
+					variant="secondary"
+					onClick={() => editor.chain().focus().toggleHeading({level: 5}).run()}
+					className={cn({
+						'bg-primary text-white': editor.isActive('heading', {level: 5}),
+					})}
+				>
+					H5
+				</Button>
+				<Button
+					size="xs"
+					variant="secondary"
+					onClick={() => editor.chain().focus().toggleHeading({level: 6}).run()}
+					className={cn({
+						'bg-primary text-white': editor.isActive('heading', {level: 6}),
+					})}
+				>
+					H6
+				</Button>
+				<Button
+					size="xs"
+					variant="secondary"
+					onClick={handleLink}
+					className={cn({
+						'bg-primary text-white': editor.isActive('link'),
+					})}
+				>
+					<LinkIcon className="size-4" />
+				</Button>
+				<Button
+					size="xs"
+					variant="secondary"
+					onClick={() => editor.chain().focus().toggleBulletList().run()}
+					className={cn({
+						'bg-primary text-white': editor.isActive('bulletList'),
+					})}
+				>
+					<BulletListIcon className="size-4" />
+				</Button>
+				<Button
+					size="xs"
+					variant="secondary"
+					onClick={() => editor.chain().focus().toggleOrderedList().run()}
+					className={cn({
+						'bg-primary text-white': editor.isActive('orderedList'),
+					})}
+				>
+					<NumberedListIcon className="size-4" />
+				</Button>
+				<Button
+					size="xs"
+					variant="secondary"
+					onClick={() => editor.chain().focus().toggleCodeBlock().run()}
+					className={cn({
+						'bg-primary text-white': editor.isActive('codeBlock'),
+					})}
+				>
+					<CodeBlockIcon className="size-4" />
+				</Button>
+				<Button
+					size="xs"
+					variant="secondary"
+					onClick={() => editor.chain().focus().toggleBlockquote().run()}
+					className={cn({
+						'bg-primary text-white': editor.isActive('blockquote'),
+					})}
+				>
+					<QuoteDownIcon className="size-4" />
+				</Button>
+				<Button
+					size="xs"
+					variant="secondary"
+					onClick={() => editor.chain().focus().undo().run()}
+					disabled={!editor.can().chain().focus().undo().run()}
+				>
+					<UndoIcon className="size-4" />
+				</Button>
+				<Button
+					size="xs"
+					variant="secondary"
+					onClick={() => editor.chain().focus().redo().run()}
+					disabled={!editor.can().chain().focus().redo().run()}
+				>
+					<RedoIcon className="size-4" />
+				</Button>
+			</div>
+		</>
 	)
 }
 

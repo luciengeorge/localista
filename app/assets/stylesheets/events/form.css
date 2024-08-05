@@ -41,3 +41,7 @@
 .tiptap code {
 	@apply inline-block rounded-md bg-background p-1 text-sm text-secondary-900;
 }
+
+.ProseMirror {
+	white-space: pre-wrap;
+}
