@@ -106,9 +106,12 @@ export default function EventDetails() {
 				)}
 				<div className="border border-secondary-900 rounded-md py-2 px-3 bg-secondary-50 flex flex-col gap-5">
 					<h3>Description</h3>
-					<p className="text-base">
-						{event.description || 'No description provided'}
-					</p>
+					<div
+						className="prose prose-body lg:prose-xl [&>p]:leading-6 [&>p]:text-justify"
+						dangerouslySetInnerHTML={{
+							__html: event.description || 'No description provided',
+						}}
+					/>
 				</div>
 			</div>
 			<div>

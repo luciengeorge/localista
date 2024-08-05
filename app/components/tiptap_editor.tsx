@@ -1,14 +1,16 @@
-import ListItem from '@tiptap/extension-list-item'
+import Link from '@tiptap/extension-link'
+import Placeholder from '@tiptap/extension-placeholder'
 import TextStyle from '@tiptap/extension-text-style'
 import Underline from '@tiptap/extension-underline'
 import {type Editor, EditorContent, useEditor} from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
-import {useEffect, useState} from 'react'
+import React, {useCallback} from 'react'
 import {useHydrated} from '~/hooks/use_hydrated'
 import {useNonce} from '~/providers/nonce_provider'
 import {cn} from '~/utils/misc'
 import {BulletListIcon} from './icons/bullet_list_icon'
 import {CodeBlockIcon} from './icons/code_block_icon'
+import {LinkIcon} from './icons/link_icon'
 import {NumberedListIcon} from './icons/numbered_list_icon'
 import {QuoteDownIcon} from './icons/quote_down_icon'
 import {RedoIcon} from './icons/redo_icon'
@@ -18,10 +20,57 @@ import {TextClearIcon} from './icons/text_clear_icon'
 import {TextItalicIcon} from './icons/text_italic_icon'
 import {TextStrikethroughIcon} from './icons/text_strikethrough_icon'
 import {UndoIcon} from './icons/undo_icon'
-import {Label} from './label'
-import {Button} from './ui/button'
+import {Button, buttonVariants} from './ui/button'
+
+export interface EditorProps extends React.ComponentProps<'div'> {
+	textareaProps: React.TextareaHTMLAttributes<HTMLTextAreaElement>
+	field: {
+		value: string | undefined
+		change: React.Dispatch<React.SetStateAction<string | undefined>>
+		focus: () => void
+		blur: () => void
+	}
+}
+
+const extensions = [
+	TextStyle,
+	Underline,
+	StarterKit,
+	Placeholder.configure({
+		placeholder: 'Write something...',
+		emptyEditorClass: 'text-slate-400',
+	}),
+	Link.configure({
+		protocols: ['mailto', 'http', 'https', 'tel'],
+		autolink: true,
+		openOnClick: false,
+		linkOnPaste: true,
+		defaultProtocol: 'http',
+		HTMLAttributes: {
+			class: cn(buttonVariants({variant: 'link'}), 'p-0 !h-auto'),
+			target: '_blank',
+		},
+	}),
+]
 
 function TipTapMenuBar({editor}: {editor: Editor}) {
+	const handleLink = useCallback(() => {
+		const content = editor.state.selection.content().content
+		const selection = editor.state.selection
+		if (!editor.isActive('link') && !selection.empty) {
+			const selectedText = content.textBetween(
+				0,
+				Math.min(content.size, selection.to),
+			)
+			const href = selectedText.includes('http')
+				? selectedText
+				: `http://${selectedText}`
+			editor.chain().focus().setLink({href}).run()
+		} else {
+			editor.chain().focus().unsetLink().run()
+		}
+	}, [editor])
+
 	if (!editor) {
 		return null
 	}
@@ -155,6 +204,16 @@ function TipTapMenuBar({editor}: {editor: Editor}) {
 			<Button
 				size="xs"
 				variant="secondary"
+				onClick={handleLink}
+				className={cn({
+					'bg-primary text-white': editor.isActive('link'),
+				})}
+			>
+				<LinkIcon className="size-4" />
+			</Button>
+			<Button
+				size="xs"
+				variant="secondary"
 				onClick={() => editor.chain().focus().toggleBulletList().run()}
 				className={cn({
 					'bg-primary text-white': editor.isActive('bulletList'),
@@ -212,71 +271,54 @@ function TipTapMenuBar({editor}: {editor: Editor}) {
 	)
 }
 
-const extensions = [
-	TextStyle.configure({
-		HTMLAttributes: {
-			types: [ListItem.name],
-		},
-	}),
-	Underline,
-	StarterKit.configure({
-		bulletList: {
-			keepMarks: true,
-			keepAttributes: false,
-		},
-		orderedList: {
-			keepMarks: true,
-			keepAttributes: false,
-		},
-		bold: {
-			HTMLAttributes: {
-				class: 'font-bold',
+export const TipTapEditor = React.forwardRef<HTMLDivElement, EditorProps>(
+	({className, textareaProps, field, ...props}, ref) => {
+		const hydrated = useHydrated()
+		const nonce = useNonce()
+		const editor = useEditor({
+			extensions,
+			immediatelyRender: false,
+			content: field?.value ?? '',
+			injectCSS: false,
+			injectNonce: nonce,
+			parseOptions: {
+				preserveWhitespace: 'full',
 			},
-		},
-	}),
-]
-
-export function TipTapEditor() {
-	const [content, setContent] = useState<string>('')
-	const hydrated = useHydrated()
-	const nonce = useNonce()
-	const editor = useEditor({
-		extensions,
-		content,
-		injectCSS: false,
-		injectNonce: nonce,
-		parseOptions: {
-			preserveWhitespace: 'full',
-		},
-		onUpdate(props) {
-			setContent(props.editor.getHTML())
-		},
-	})
-
-	useEffect(() => {
-		if (!editor) return
-		let {from, to} = editor.state.selection
-		editor.commands.setContent(content, false, {
-			preserveWhitespace: 'full',
+			onUpdate({editor}) {
+				field?.change(editor.getHTML())
+			},
+			onBlur() {
+				field?.blur()
+			},
+			onFocus() {
+				field?.focus()
+			},
 		})
-		editor.commands.setTextSelection({from, to})
-	}, [editor, content])
 
-	if (!hydrated || !editor) {
-		return null
-	}
+		if (!hydrated || !editor) {
+			return null
+		}
 
-	return (
-		<div className="flex flex-col gap-4">
-			<Label>Description</Label>
-			<TipTapMenuBar editor={editor} />
-			<EditorContent
-				contentEditable
-				editor={editor}
-				className={cn(
-					'flex min-h-[60px] w-full rounded-md border border-input bg-white/50 text-sm shadow-sm placeholder:text-slate-400 focus:!border-input focus:!outline-none focus:!ring-1 focus:!ring-ring focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 px-3 py-2',
-				)}
-			/>
-		</div>
-	)
-}
+		return (
+			<>
+				<div className={cn('flex flex-col gap-4', className)} {...props}>
+					<TipTapMenuBar editor={editor} />
+					<EditorContent
+						label="description"
+						editor={editor}
+						required={textareaProps.required}
+						defaultValue={textareaProps.defaultValue}
+						form={textareaProps.form}
+						id={textareaProps.id}
+						name={textareaProps.name}
+						ref={ref}
+						className={cn(
+							'flex min-h-[60px] w-full rounded-md border border-input bg-white/50 text-sm shadow-sm placeholder:text-slate-400 has-[.ProseMirror-focused]:!border-input has-[.ProseMirror-focused]:!outline-none has-[.ProseMirror-focused]:!ring-1 has-[.ProseMirror-focused]:!ring-ring disabled:cursor-not-allowed disabled:opacity-50 px-3 py-2',
+						)}
+					/>
+				</div>
+			</>
+		)
+	},
+)
+TipTapEditor.displayName = 'TipTapEditor'

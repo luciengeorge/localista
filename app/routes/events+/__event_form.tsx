@@ -23,10 +23,10 @@ import {
 	type SerializeFrom,
 } from '@remix-run/node'
 import {Form, Link, useActionData} from '@remix-run/react'
-import autosize from 'autosize'
 import clsx from 'clsx'
 import {format, isAfter} from 'date-fns'
 import {fromZonedTime, toZonedTime} from 'date-fns-tz'
+import DomPurify from 'isomorphic-dompurify'
 import moment from 'moment-timezone'
 import {useEffect, useRef, useState} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
@@ -38,7 +38,7 @@ import {
 	ComboboxField,
 	ErrorList,
 	Field,
-	TextareaField,
+	TipTapEditorField,
 	type ComboboxRecord,
 } from '~/components/forms.tsx'
 import {CancelIcon} from '~/components/icons/cancel_icon'
@@ -46,10 +46,8 @@ import {LocalistaEnvelope} from '~/components/icons/localista_envelope'
 import {PencilEditIcon} from '~/components/icons/pencil_edit_icon'
 import {PinSolidIcon} from '~/components/icons/pin_solid_icon'
 import {Spinner} from '~/components/spinner.tsx'
-import {TipTapEditor} from '~/components/tiptap_editor'
 import {AspectRatio} from '~/components/ui/aspect-ratio'
 import {Button, buttonVariants} from '~/components/ui/button.tsx'
-import {useSupportedCss} from '~/hooks/use_supported_css'
 import {deleteCloudflareImageTask} from '~/tasks/delete_cloudflare_image_task'
 import {requireUser} from '~/utils/auth.server.ts'
 import {uploadToCloudflare} from '~/utils/cloudflare.server'
@@ -205,6 +203,7 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 				endDate: endDateUtc,
 				clientId: client.id,
 				draft: data.submit === SubmitSchema.Values.draft,
+				description: DomPurify.sanitize(data.description),
 				address: {
 					...data.address,
 				},
@@ -347,8 +346,8 @@ export function EventForm({
 		},
 	})
 
+	const description = useInputControl(fields.description)
 	const address = fields.address.getFieldset()
-
 	const isPending = useIsPending()
 	const isLoading = useSpinDelay(isPending)
 	const {target, client} = usePlaceKit(placeKitApiKey)
@@ -359,7 +358,7 @@ export function EventForm({
 	const country = useInputControl(address.country)
 	const latitude = useInputControl(address.latitude)
 	const longitude = useInputControl(address.longitude)
-	const isFieldSizingSupported = useSupportedCss('field-sizing:content')
+	// const isFieldSizingSupported = useSupportedCss('field-sizing:content')
 	client?.on('pick', (_value, item, _index) => {
 		street.change(item.name)
 		city.change(item.county || item.city)
@@ -375,15 +374,8 @@ export function EventForm({
 		event?.image?.variants?.[0].url || null,
 	)
 	const [imageLoaded, setImageLoaded] = useState(false)
-	const textAreaRef = useRef<HTMLTextAreaElement>(null)
 	const aspectRatio = useRef<HTMLDivElement>(null)
-	const [height, setHeight] = useState(0)
-
-	useEffect(() => {
-		if (isFieldSizingSupported || !textAreaRef.current) return
-
-		autosize(textAreaRef.current)
-	}, [isFieldSizingSupported])
+	const [height, setHeight] = useState(400)
 
 	useEffect(() => {
 		function handleResize() {
@@ -592,12 +584,8 @@ export function EventForm({
 							errors={fields.capacity.errors}
 						/>
 
-						<TextareaField
-							textareaProps={{
-								...getTextareaProps(fields.description),
-								className: 'resize-none',
-								placeholder: 'Tell us more about your event...',
-							}}
+						<TipTapEditorField
+							textareaProps={{...getTextareaProps(fields.description)}}
 							labelProps={{
 								htmlFor: fields.description.id,
 								children: 'Description',
@@ -605,9 +593,8 @@ export function EventForm({
 							}}
 							errors={fields.description.errors}
 							wrapperClassName="wrapper"
-							ref={textAreaRef}
+							field={description}
 						/>
-						<TipTapEditor />
 					</div>
 					<div className="order-1 md:order-2">
 						<fieldset {...getFieldsetProps(fields.image)}>
@@ -615,7 +602,7 @@ export function EventForm({
 								<div className="w-full">
 									<div
 										className="relative w-full sm:mx-auto"
-										style={{height: `${height}px`}}
+										style={{minHeight: `${height}px`}}
 									>
 										<label
 											htmlFor={fields.image.id}
@@ -631,7 +618,7 @@ export function EventForm({
 											{previewImage ? (
 												<div
 													className="relative w-full"
-													style={{height: `${height}px`}}
+													style={{minHeight: `${height}px`}}
 												>
 													<AspectRatio ratio={16 / 9} ref={aspectRatio}>
 														<img

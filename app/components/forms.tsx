@@ -12,6 +12,7 @@ import React, {useId, useMemo, useState} from 'react'
 import {cn} from '~/utils/misc'
 import {Checkbox, type CheckboxProps} from './checkbox.tsx'
 import {Label} from './label.tsx'
+import {TipTapEditor} from './tiptap_editor.tsx'
 import {Input} from './ui/input.tsx'
 import {Textarea} from './ui/textarea.tsx'
 
@@ -141,6 +142,45 @@ export const TextareaField = React.forwardRef<
 	)
 })
 TextareaField.displayName = 'TextareaField'
+
+export const TipTapEditorField = React.forwardRef<
+	HTMLDivElement,
+	TextAreaFieldProps & {
+		field: {
+			value: string | undefined
+			change: React.Dispatch<React.SetStateAction<string | undefined>>
+			focus: () => void
+			blur: () => void
+		}
+	}
+>(
+	(
+		{labelProps, textareaProps, errors, className, wrapperClassName, field},
+		ref,
+	) => {
+		const fallbackId = useId()
+		const id = textareaProps.id ?? textareaProps.name ?? fallbackId
+		const errorId = errors?.length ? `${id}-error` : undefined
+		return (
+			<div className={className}>
+				<Label htmlFor={id} {...labelProps} />
+				<div className={cn('mt-2', wrapperClassName)}>
+					<TipTapEditor
+						aria-invalid={errorId ? true : undefined}
+						aria-describedby={errorId}
+						textareaProps={{...textareaProps, id}}
+						ref={ref}
+						field={field}
+					/>
+				</div>
+				<div className="min-h-[32px] px-4 pb-3 pt-1">
+					{errorId ? <ErrorList id={errorId} errors={errors} /> : null}
+				</div>
+			</div>
+		)
+	},
+)
+TipTapEditorField.displayName = 'TipTapEditorField'
 
 export function CheckboxField({
 	labelProps,
