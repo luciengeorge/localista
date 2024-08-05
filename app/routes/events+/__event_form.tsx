@@ -23,10 +23,10 @@ import {
 	type SerializeFrom,
 } from '@remix-run/node'
 import {Form, Link, useActionData} from '@remix-run/react'
-import autosize from 'autosize'
 import clsx from 'clsx'
 import {format, isAfter} from 'date-fns'
 import {fromZonedTime, toZonedTime} from 'date-fns-tz'
+import DomPurify from 'isomorphic-dompurify'
 import moment from 'moment-timezone'
 import {useEffect, useRef, useState} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
@@ -38,7 +38,7 @@ import {
 	ComboboxField,
 	ErrorList,
 	Field,
-	TextareaField,
+	TipTapEditorField,
 	type ComboboxRecord,
 } from '~/components/forms.tsx'
 import {CancelIcon} from '~/components/icons/cancel_icon'
@@ -48,7 +48,6 @@ import {PinSolidIcon} from '~/components/icons/pin_solid_icon'
 import {Spinner} from '~/components/spinner.tsx'
 import {AspectRatio} from '~/components/ui/aspect-ratio'
 import {Button, buttonVariants} from '~/components/ui/button.tsx'
-import {useSupportedCss} from '~/hooks/use_supported_css'
 import {deleteCloudflareImageTask} from '~/tasks/delete_cloudflare_image_task'
 import {requireUser} from '~/utils/auth.server.ts'
 import {uploadToCloudflare} from '~/utils/cloudflare.server'
@@ -204,6 +203,9 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 				endDate: endDateUtc,
 				clientId: client.id,
 				draft: data.submit === SubmitSchema.Values.draft,
+				description: DomPurify.sanitize(data.description, {
+					ADD_ATTR: ['target'],
+				}),
 				address: {
 					...data.address,
 				},
@@ -346,8 +348,8 @@ export function EventForm({
 		},
 	})
 
+	const description = useInputControl(fields.description)
 	const address = fields.address.getFieldset()
-
 	const isPending = useIsPending()
 	const isLoading = useSpinDelay(isPending)
 	const {target, client} = usePlaceKit(placeKitApiKey)
@@ -358,7 +360,7 @@ export function EventForm({
 	const country = useInputControl(address.country)
 	const latitude = useInputControl(address.latitude)
 	const longitude = useInputControl(address.longitude)
-	const isFieldSizingSupported = useSupportedCss('field-sizing:content')
+	// const isFieldSizingSupported = useSupportedCss('field-sizing:content')
 	client?.on('pick', (_value, item, _index) => {
 		street.change(item.name)
 		city.change(item.county || item.city)
@@ -374,13 +376,22 @@ export function EventForm({
 		event?.image?.variants?.[0].url || null,
 	)
 	const [imageLoaded, setImageLoaded] = useState(false)
-	const textAreaRef = useRef<HTMLTextAreaElement>(null)
+	const aspectRatio = useRef<HTMLDivElement>(null)
+	const [height, setHeight] = useState(400)
 
 	useEffect(() => {
-		if (isFieldSizingSupported || !textAreaRef.current) return
+		function handleResize() {
+			if (!aspectRatio.current) return
+			setHeight(aspectRatio.current.clientHeight)
+		}
 
-		autosize(textAreaRef.current)
-	}, [isFieldSizingSupported])
+		handleResize()
+		window.addEventListener('resize', handleResize)
+
+		return () => {
+			window.removeEventListener('resize', handleResize)
+		}
+	}, [])
 
 	return (
 		<Form method="POST" {...getFormProps(form)} encType="multipart/form-data">
@@ -391,7 +402,7 @@ export function EventForm({
 					submit
 				</button>
 				{event?.id ? <input type="hidden" name="id" value={event.id} /> : null}
-				<div className="grid grid-cols-2 gap-x-10">
+				<div className="grid md:grid-cols-2 gap-x-10">
 					<div className="order-2 md:order-1">
 						<Field
 							inputProps={{
@@ -575,12 +586,8 @@ export function EventForm({
 							errors={fields.capacity.errors}
 						/>
 
-						<TextareaField
-							textareaProps={{
-								...getTextareaProps(fields.description),
-								className: 'resize-none',
-								placeholder: 'Tell us more about your event...',
-							}}
+						<TipTapEditorField
+							textareaProps={{...getTextareaProps(fields.description)}}
 							labelProps={{
 								htmlFor: fields.description.id,
 								children: 'Description',
@@ -588,14 +595,17 @@ export function EventForm({
 							}}
 							errors={fields.description.errors}
 							wrapperClassName="wrapper"
-							ref={textAreaRef}
+							field={description}
 						/>
 					</div>
 					<div className="order-1 md:order-2">
 						<fieldset {...getFieldsetProps(fields.image)}>
 							<div className="flex flex-col">
 								<div className="w-full">
-									<div className="relative w-full sm:mx-auto">
+									<div
+										className="relative w-full sm:mx-auto"
+										style={{minHeight: `${height}px`}}
+									>
 										<label
 											htmlFor={fields.image.id}
 											className={clsx(
@@ -608,8 +618,11 @@ export function EventForm({
 											)}
 										>
 											{previewImage ? (
-												<div className="relative w-full">
-													<AspectRatio ratio={16 / 9}>
+												<div
+													className="relative w-full"
+													style={{minHeight: `${height}px`}}
+												>
+													<AspectRatio ratio={16 / 9} ref={aspectRatio}>
 														<img
 															src={previewImage}
 															alt={event?.title ?? 'Event Image'}
@@ -635,7 +648,7 @@ export function EventForm({
 												</div>
 											) : (
 												<div className="w-full">
-													<AspectRatio ratio={16 / 9}>
+													<AspectRatio ratio={16 / 9} ref={aspectRatio}>
 														<div
 															className={`flex h-full w-full md:w-full md:mx-auto items-center justify-center rounded-lg border ${fields.image.errors?.length ? 'border-foreground-destructive' : 'border-foreground-muted'} text-4xl text-muted-foreground`}
 														>
@@ -651,7 +664,7 @@ export function EventForm({
 											) : null}
 											<input
 												aria-label="Image"
-												className="absolute left-0 top-0 z-0 h-[500px] cursor-pointer opacity-0 w-full"
+												className="absolute inset-0 z-0 cursor-pointer opacity-0 w-full"
 												onChange={event => {
 													const file = event.target.files?.[0]
 

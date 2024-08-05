@@ -1,12 +1,5 @@
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {
-	Dialog,
-	DialogPanel,
-	DialogTitle,
-	Transition,
-	TransitionChild,
-} from '@headlessui/react'
 import {PaperAirplaneIcon} from '@heroicons/react/24/solid'
 import {
 	json,
@@ -15,7 +8,7 @@ import {
 	type MetaFunction,
 } from '@remix-run/node'
 import {Form, useActionData, useLoaderData} from '@remix-run/react'
-import {Fragment, useRef, useState} from 'react'
+import {useRef, useState} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
@@ -26,6 +19,7 @@ import {ErrorList, Field} from '~/components/forms.tsx'
 import {TeamAddIcon} from '~/components/icons/team_add_icon.tsx'
 import {Spinner} from '~/components/spinner.tsx'
 import {Button} from '~/components/ui/button.tsx'
+import {Dialog, DialogContent, DialogHeader} from '~/components/ui/dialog.tsx'
 import {User} from '~/components/user.tsx'
 import {requireUser} from '~/utils/auth.server.ts'
 import {UserSchema, redirectToQueryParam} from '~/utils/auth_schemas.ts'
@@ -41,6 +35,7 @@ export const tenMinutes = 10 * 60 // 10 minutes in seconds
 
 export const meta: MetaFunction = ({matches}) => {
 	const parentMeta = matches
+		.filter(match => match.id === 'root')
 		.flatMap(match => match.meta ?? [])
 		.filter(meta => !('title' in meta))
 		.filter(
@@ -54,7 +49,7 @@ export const meta: MetaFunction = ({matches}) => {
 		},
 		{
 			name: 'og:title',
-			content: 'Users',
+			content: 'Localista | Users',
 		},
 	]
 }
@@ -136,8 +131,9 @@ export async function action({request}: ActionFunctionArgs) {
 	if (response.status === 'success') {
 		return json(
 			{
-				result: {},
-			},
+				status: 'success',
+				result: submission.reply({resetForm: true}),
+			} as const,
 			{
 				headers: await createToastHeaders({
 					status: 'success',
@@ -148,12 +144,13 @@ export async function action({request}: ActionFunctionArgs) {
 	} else {
 		return json(
 			{
+				status: 'error',
 				result: submission.reply({
 					formErrors: [response.error.message],
 				}),
-			},
+			} as const,
 			{
-				status: 500,
+				status: 400,
 			},
 		)
 	}
@@ -190,114 +187,76 @@ export default function UserSettings() {
 					>
 						Onboard someone
 					</button>
-					<Transition show={open} as={Fragment}>
-						<Dialog
-							className="relative z-50"
-							initialFocus={ref}
-							onClose={setOpen}
-						>
-							<TransitionChild
-								as={Fragment}
-								enter="ease-out duration-300"
-								enterFrom="opacity-0"
-								enterTo="opacity-100"
-								leave="ease-in duration-200"
-								leaveFrom="opacity-100"
-								leaveTo="opacity-0"
-							>
-								<div className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
-							</TransitionChild>
+					<Dialog open={open} onOpenChange={setOpen}>
+						<DialogContent>
+							<div>
+								<div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary-100">
+									<TeamAddIcon />
+								</div>
+								<div className="mt-3 text-center sm:mt-5">
+									<DialogHeader className="text-base font-semibold leading-6 text-gray-900">
+										Onboard someone to your organization
+									</DialogHeader>
+									<Form method="POST" {...getFormProps(form)}>
+										<div className="mt-2 text-left">
+											<AuthenticityTokenInput />
+											<HoneypotInputs />
+											<Field
+												inputProps={{
+													...getInputProps(fields.email, {
+														type: 'email',
+													}),
+													autoFocus: true,
+													placeholder: `john@${domain}`,
+												}}
+												labelProps={{
+													htmlFor: fields.email.id,
+													children: 'Email',
+												}}
+												errors={fields.email.errors}
+												ref={ref}
+											/>
+											<input
+												{...getInputProps(fields[redirectToQueryParam], {
+													type: 'hidden',
+												})}
+											/>
 
-							<div className="fixed inset-0 z-10 w-screen overflow-y-auto">
-								<div className="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
-									<TransitionChild
-										as={Fragment}
-										enter="ease-out duration-300"
-										enterFrom="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-										enterTo="opacity-100 translate-y-0 sm:scale-100"
-										leave="ease-in duration-200"
-										leaveFrom="opacity-100 translate-y-0 sm:scale-100"
-										leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-									>
-										<DialogPanel className="relative transform overflow-hidden rounded-lg bg-white px-4 pb-4 pt-5 text-left shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-lg sm:p-6">
-											<div>
-												<div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary-100">
-													<TeamAddIcon />
-												</div>
-												<div className="mt-3 text-center sm:mt-5">
-													<DialogTitle
-														as="h3"
-														className="text-base font-semibold leading-6 text-gray-900"
-													>
-														Onboard someone to your organization
-													</DialogTitle>
-													<Form method="POST" {...getFormProps(form)}>
-														<div className="mt-2 text-left">
-															<AuthenticityTokenInput />
-															<HoneypotInputs />
-															<Field
-																inputProps={{
-																	...getInputProps(fields.email, {
-																		type: 'email',
-																	}),
-																	autoFocus: true,
-																	placeholder: `john@${domain}`,
-																}}
-																labelProps={{
-																	htmlFor: fields.email.id,
-																	children: 'Email',
-																}}
-																errors={fields.email.errors}
-																ref={ref}
-															/>
-															<input
-																{...getInputProps(
-																	fields[redirectToQueryParam],
-																	{
-																		type: 'hidden',
-																	},
-																)}
-															/>
-
-															<ErrorList errors={form.errors} />
-														</div>
-														<div className="mt-5 sm:mt-6 sm:grid sm:grid-flow-row-dense sm:grid-cols-2 sm:gap-3">
-															<Button
-																className="gap-3 inline-flex w-full justify-center rounded-md px-3 py-2 text-sm font-semibold text-white shadow-sm sm:col-start-2 sm:mt-0"
-																type="submit"
-																disabled={isPending}
-																variant={
-																	Boolean(form.errors?.length) ||
-																	Boolean(fields.email.errors?.length)
-																		? 'destructive'
-																		: 'primary'
-																}
-															>
-																<span className="flex gap-2 items-center justify-center">
-																	Onboard
-																</span>
-																{isLoading ? null : (
-																	<PaperAirplaneIcon className="size-4" />
-																)}
-																<Spinner active={isLoading} />
-															</Button>
-															<button
-																type="button"
-																className="mt-3 inline-flex w-full justify-center items-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:col-start-1 sm:mt-0"
-																onClick={() => setOpen(false)}
-															>
-																Cancel
-															</button>
-														</div>
-													</Form>
-												</div>
-											</div>
-										</DialogPanel>
-									</TransitionChild>
+											<ErrorList errors={form.errors} />
+										</div>
+										<div className="mt-5 sm:mt-6 sm:grid sm:grid-flow-row-dense sm:grid-cols-2 sm:gap-3">
+											<Button
+												className="gap-3 inline-flex w-full justify-center rounded-md px-3 py-2 text-sm font-semibold text-white shadow-sm sm:col-start-2 sm:mt-0"
+												type="submit"
+												disabled={isPending}
+												variant={
+													Boolean(form.errors?.length) ||
+													Boolean(fields.email.errors?.length)
+														? 'destructive'
+														: 'primary'
+												}
+											>
+												<span className="flex gap-2 items-center justify-center">
+													Onboard
+												</span>
+												{isLoading ? null : (
+													<PaperAirplaneIcon className="size-4" />
+												)}
+												<Spinner active={isLoading} />
+											</Button>
+											<button
+												type="button"
+												className="mt-3 inline-flex w-full justify-center items-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:col-start-1 sm:mt-0"
+												onClick={() => setOpen(false)}
+											>
+												Cancel
+											</button>
+										</div>
+									</Form>
 								</div>
 							</div>
-						</Dialog>
-					</Transition>
+						</DialogContent>
+					</Dialog>
 				</div>
 			</div>
 			<div className="mt-8 flow-root px-4 sm:px-6 lg:px-8">

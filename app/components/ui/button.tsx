@@ -17,12 +17,13 @@ const buttonVariants = cva(
 				outline:
 					'border border-input bg-background !text-primary shadow-sm hover:bg-white/50',
 				secondary:
-					'bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80',
+					'bg-white/50 text-secondary-700 shadow-sm hover:bg-primary hover:text-white',
 				ghost: 'hover:bg-white/50 hover:text-accent-foreground',
 				link: 'text-primary underline-offset-4 hover:text-primary-700',
 			},
 			size: {
 				default: 'h-9 px-4 py-2',
+				xs: 'h-6 px-2.5',
 				sm: 'h-8 px-3 text-xs',
 				lg: 'h-10 px-8 text-base',
 				xl: 'h-12 px-10 text-lg',

@@ -24,7 +24,6 @@ function useOptimisticTags({contact}: {contact: EditableContact}) {
 	const contactTags = contact.contactTags
 	const fetcher = useFetcher<typeof createCustomTagAction>({key: FETCHER_KEY})
 	const tagName = fetcher.formData?.get('name') as string
-	console.log(tagName)
 	if (tagName) {
 		return [...contactTags, {id: 'new', tag: {name: tagName}}]
 	}

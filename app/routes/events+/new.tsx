@@ -8,12 +8,16 @@ import {useLoaderData} from '@remix-run/react'
 import {countries as countriesList} from 'countries-list'
 import {add, startOfHour, sub} from 'date-fns'
 import moment from 'moment-timezone'
-import eventFormAssetUrl from '~/assets/stylesheets/events/form.css?url'
+import eventFormStylesheetUrl from '~/assets/stylesheets/events/form.css?url'
 import {requireUser} from '~/utils/auth.server.ts'
 import {getReferrerRoute} from '~/utils/misc.tsx'
 import {EventForm, action} from './__event_form.tsx'
 
 export {action}
+
+export const links: LinksFunction = () => {
+	return [{rel: 'stylesheet', href: eventFormStylesheetUrl}]
+}
 
 export async function loader({request}: LoaderFunctionArgs) {
 	await requireUser(request)
@@ -56,10 +60,6 @@ export async function loader({request}: LoaderFunctionArgs) {
 		placeKitApiKey: process.env.PLACEKIT_API_KEY,
 	})
 }
-
-export const links: LinksFunction = () => [
-	{rel: 'stylesheet', href: eventFormAssetUrl},
-]
 
 export default function NewEvent() {
 	const {
