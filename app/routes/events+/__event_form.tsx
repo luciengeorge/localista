@@ -46,6 +46,7 @@ import {LocalistaEnvelope} from '~/components/icons/localista_envelope'
 import {PencilEditIcon} from '~/components/icons/pencil_edit_icon'
 import {PinSolidIcon} from '~/components/icons/pin_solid_icon'
 import {Spinner} from '~/components/spinner.tsx'
+import {TipTapEditor} from '~/components/tiptap_editor'
 import {AspectRatio} from '~/components/ui/aspect-ratio'
 import {Button, buttonVariants} from '~/components/ui/button.tsx'
 import {useSupportedCss} from '~/hooks/use_supported_css'
@@ -375,12 +376,28 @@ export function EventForm({
 	)
 	const [imageLoaded, setImageLoaded] = useState(false)
 	const textAreaRef = useRef<HTMLTextAreaElement>(null)
+	const aspectRatio = useRef<HTMLDivElement>(null)
+	const [height, setHeight] = useState(0)
 
 	useEffect(() => {
 		if (isFieldSizingSupported || !textAreaRef.current) return
 
 		autosize(textAreaRef.current)
 	}, [isFieldSizingSupported])
+
+	useEffect(() => {
+		function handleResize() {
+			if (!aspectRatio.current) return
+			setHeight(aspectRatio.current.clientHeight)
+		}
+
+		handleResize()
+		window.addEventListener('resize', handleResize)
+
+		return () => {
+			window.removeEventListener('resize', handleResize)
+		}
+	}, [])
 
 	return (
 		<Form method="POST" {...getFormProps(form)} encType="multipart/form-data">
@@ -391,7 +408,7 @@ export function EventForm({
 					submit
 				</button>
 				{event?.id ? <input type="hidden" name="id" value={event.id} /> : null}
-				<div className="grid grid-cols-2 gap-x-10">
+				<div className="grid md:grid-cols-2 gap-x-10">
 					<div className="order-2 md:order-1">
 						<Field
 							inputProps={{
@@ -590,12 +607,16 @@ export function EventForm({
 							wrapperClassName="wrapper"
 							ref={textAreaRef}
 						/>
+						<TipTapEditor />
 					</div>
 					<div className="order-1 md:order-2">
 						<fieldset {...getFieldsetProps(fields.image)}>
 							<div className="flex flex-col">
 								<div className="w-full">
-									<div className="relative w-full sm:mx-auto">
+									<div
+										className="relative w-full sm:mx-auto"
+										style={{height: `${height}px`}}
+									>
 										<label
 											htmlFor={fields.image.id}
 											className={clsx(
@@ -608,8 +629,11 @@ export function EventForm({
 											)}
 										>
 											{previewImage ? (
-												<div className="relative w-full">
-													<AspectRatio ratio={16 / 9}>
+												<div
+													className="relative w-full"
+													style={{height: `${height}px`}}
+												>
+													<AspectRatio ratio={16 / 9} ref={aspectRatio}>
 														<img
 															src={previewImage}
 															alt={event?.title ?? 'Event Image'}
@@ -635,7 +659,7 @@ export function EventForm({
 												</div>
 											) : (
 												<div className="w-full">
-													<AspectRatio ratio={16 / 9}>
+													<AspectRatio ratio={16 / 9} ref={aspectRatio}>
 														<div
 															className={`flex h-full w-full md:w-full md:mx-auto items-center justify-center rounded-lg border ${fields.image.errors?.length ? 'border-foreground-destructive' : 'border-foreground-muted'} text-4xl text-muted-foreground`}
 														>
@@ -651,7 +675,7 @@ export function EventForm({
 											) : null}
 											<input
 												aria-label="Image"
-												className="absolute left-0 top-0 z-0 h-[500px] cursor-pointer opacity-0 w-full"
+												className="absolute inset-0 z-0 cursor-pointer opacity-0 w-full"
 												onChange={event => {
 													const file = event.target.files?.[0]
 

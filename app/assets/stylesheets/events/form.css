@@ -1,3 +1,43 @@
-.pka-active {
-	@apply !bg-primary-500 !text-white;
+/* Style for direct child div.tiptap */
+.tiptap {
+	@apply w-full rounded-md !border-0 !outline-0 !ring-0;
+}
+
+/* Style for direct child ordered list in div.tiptap */
+.tiptap > ol {
+	@apply list-inside list-decimal;
+}
+
+/* Style for direct child unordered list in div.tiptap */
+.tiptap > ul {
+	@apply list-inside list-disc;
+}
+
+/* Style for direct child paragraph in ordered list item */
+.tiptap > ol > li > p {
+	@apply inline-block;
+}
+
+/* Style for direct child paragraph in unordered list item */
+.tiptap > ul > li > p {
+	@apply inline-block;
+}
+
+/* Style for direct child blockquote in div.tiptap */
+/* .tiptap > blockquote {
+	@apply block w-full rounded-md border-l-4 border-l-slate-500 p-1 px-2 text-slate-500;
+} */
+
+/* Style for direct child preformatted text in div.tiptap */
+.tiptap > pre {
+	@apply overflow-auto rounded-md bg-background p-2 text-sm text-secondary-900;
+}
+
+.tiptap > pre code {
+	@apply inline-block bg-transparent p-0;
+}
+
+/* Style for direct child code block in div.tiptap */
+.tiptap code {
+	@apply inline-block rounded-md bg-background p-1 text-sm text-secondary-900;
 }
