@@ -9,7 +9,7 @@
 		--foreground-destructive: 345 82.7% 40.8%;
 
 		--background: 30 44.4% 92.9%;
-		--foreground: 27.5 14.3% 32.9%;
+		--foreground: 18 13.9% 14.1%;
 
 		--muted: 210 40% 93%;
 		--muted-foreground: 215.4 16.3% 30%;
@@ -105,15 +105,6 @@
 
 	h6 {
 		@apply text-base;
-	}
-
-	h1,
-	h2,
-	h3,
-	h4,
-	h5,
-	h6 {
-		@apply text-secondary-900;
 	}
 
 	p,

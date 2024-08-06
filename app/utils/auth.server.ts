@@ -200,7 +200,7 @@ export async function requireUser(request: Request) {
 	const client = await requireClient(request)
 	const userId = await requireUserId(request)
 	const user = await prisma.user.findUnique({
-		select: {id: true, email: true, client: {select: {id: true}}},
+		select: {id: true, email: true, name: true, client: {select: {id: true}}},
 		where: {id: userId, client: {id: client.id}},
 	})
 	if (!user) {
