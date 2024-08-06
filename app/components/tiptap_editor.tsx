@@ -21,6 +21,7 @@ import {TextBoldIcon} from './icons/text_bold_icon'
 import {TextClearIcon} from './icons/text_clear_icon'
 import {TextItalicIcon} from './icons/text_italic_icon'
 import {TextStrikethroughIcon} from './icons/text_strikethrough_icon'
+import {TextUnderlineIcon} from './icons/text_underline_icon'
 import {UndoIcon} from './icons/undo_icon'
 import {Label} from './label'
 import {Button, buttonVariants} from './ui/button'
@@ -171,19 +172,21 @@ function TipTapMenuBar({editor}: {editor: Editor}) {
 					</form>
 				</DialogContent>
 			</Dialog>
-			<div className="flex flex-wrap items-center gap-1">
+			<div className="flex overflow-scroll items-center gap-1 bg-white rounded-md shadow-sm w-max max-w-full mx-auto p-1">
 				<Button
+					type="button"
 					size="xs"
 					variant="secondary"
 					onClick={() => editor.chain().focus().toggleBold().run()}
 					disabled={!editor.can().chain().focus().toggleBold().run()}
-					className={cn({
+					className={cn('shadow-none', {
 						'bg-primary text-white': editor.isActive('bold'),
 					})}
 				>
 					<TextBoldIcon className="size-4" />
 				</Button>
 				<Button
+					type="button"
 					size="xs"
 					variant="secondary"
 					onClick={e => {
@@ -191,174 +194,206 @@ function TipTapMenuBar({editor}: {editor: Editor}) {
 						editor.chain().focus().toggleItalic().run()
 					}}
 					disabled={!editor.can().chain().focus().toggleItalic().run()}
-					className={cn({
+					className={cn('shadow-none', {
 						'bg-primary text-white': editor.isActive('italic'),
 					})}
 				>
 					<TextItalicIcon className="size-4" />
 				</Button>
 				<Button
+					type="button"
+					size="xs"
+					variant="secondary"
+					onClick={() => editor.chain().focus().toggleUnderline().run()}
+					disabled={!editor.can().chain().focus().toggleUnderline().run()}
+					className={cn({
+						'bg-primary text-white': editor.isActive('underline'),
+					})}
+				>
+					<TextUnderlineIcon className="size-4" />
+				</Button>
+				<Button
+					type="button"
 					size="xs"
 					variant="secondary"
 					onClick={() => editor.chain().focus().toggleStrike().run()}
 					disabled={!editor.can().chain().focus().toggleStrike().run()}
-					className={cn({
+					className={cn('shadow-none', {
 						'bg-primary text-white': editor.isActive('strike'),
 					})}
 				>
 					<TextStrikethroughIcon className="size-4" />
 				</Button>
 				<Button
+					type="button"
 					size="xs"
 					variant="secondary"
 					onClick={() => editor.chain().focus().toggleCode().run()}
 					disabled={!editor.can().chain().focus().toggleCode().run()}
-					className={cn({
+					className={cn('shadow-none', {
 						'bg-primary text-white': editor.isActive('code'),
 					})}
 				>
 					<SourceCodeIcon className="size-4" />
 				</Button>
 				<Button
+					type="button"
 					size="xs"
 					variant="secondary"
 					onClick={() => editor.chain().focus().unsetAllMarks().run()}
+					className="shadow-none"
 				>
 					<TextClearIcon className="size-4" />
 				</Button>
 				<Button
+					type="button"
 					size="xs"
 					variant="secondary"
 					onClick={() => editor.chain().focus().setParagraph().run()}
-					className={cn({
+					className={cn('shadow-none', {
 						'bg-primary text-white': editor.isActive('paragraph'),
 					})}
 				>
 					P
 				</Button>
 				<Button
+					type="button"
 					size="xs"
 					variant="secondary"
 					onClick={() => editor.chain().focus().toggleHeading({level: 1}).run()}
-					className={cn({
+					className={cn('shadow-none', {
 						'bg-primary text-white': editor.isActive('heading', {level: 1}),
 					})}
 				>
 					H1
 				</Button>
 				<Button
+					type="button"
 					size="xs"
 					variant="secondary"
 					onClick={() => editor.chain().focus().toggleHeading({level: 2}).run()}
-					className={cn({
+					className={cn('shadow-none', {
 						'bg-primary text-white': editor.isActive('heading', {level: 2}),
 					})}
 				>
 					H2
 				</Button>
 				<Button
+					type="button"
 					size="xs"
 					variant="secondary"
 					onClick={() => editor.chain().focus().toggleHeading({level: 3}).run()}
-					className={cn({
+					className={cn('shadow-none', {
 						'bg-primary text-white': editor.isActive('heading', {level: 3}),
 					})}
 				>
 					H3
 				</Button>
 				<Button
+					type="button"
 					size="xs"
 					variant="secondary"
 					onClick={() => editor.chain().focus().toggleHeading({level: 4}).run()}
-					className={cn({
+					className={cn('shadow-none', {
 						'bg-primary text-white': editor.isActive('heading', {level: 4}),
 					})}
 				>
 					H4
 				</Button>
 				<Button
+					type="button"
 					size="xs"
 					variant="secondary"
 					onClick={() => editor.chain().focus().toggleHeading({level: 5}).run()}
-					className={cn({
+					className={cn('shadow-none', {
 						'bg-primary text-white': editor.isActive('heading', {level: 5}),
 					})}
 				>
 					H5
 				</Button>
 				<Button
+					type="button"
 					size="xs"
 					variant="secondary"
 					onClick={() => editor.chain().focus().toggleHeading({level: 6}).run()}
-					className={cn({
+					className={cn('shadow-none', {
 						'bg-primary text-white': editor.isActive('heading', {level: 6}),
 					})}
 				>
 					H6
 				</Button>
 				<Button
+					type="button"
 					size="xs"
 					variant="secondary"
 					onClick={handleLink}
-					className={cn({
+					className={cn('shadow-none', {
 						'bg-primary text-white': editor.isActive('link'),
 					})}
 				>
 					<LinkIcon className="size-4" />
 				</Button>
 				<Button
+					type="button"
 					size="xs"
 					variant="secondary"
 					onClick={() => editor.chain().focus().toggleBulletList().run()}
-					className={cn({
+					className={cn('shadow-none', {
 						'bg-primary text-white': editor.isActive('bulletList'),
 					})}
 				>
 					<BulletListIcon className="size-4" />
 				</Button>
 				<Button
+					type="button"
 					size="xs"
 					variant="secondary"
 					onClick={() => editor.chain().focus().toggleOrderedList().run()}
-					className={cn({
+					className={cn('shadow-none', {
 						'bg-primary text-white': editor.isActive('orderedList'),
 					})}
 				>
 					<NumberedListIcon className="size-4" />
 				</Button>
 				<Button
+					type="button"
 					size="xs"
 					variant="secondary"
 					onClick={() => editor.chain().focus().toggleCodeBlock().run()}
-					className={cn({
+					className={cn('shadow-none', {
 						'bg-primary text-white': editor.isActive('codeBlock'),
 					})}
 				>
 					<CodeBlockIcon className="size-4" />
 				</Button>
 				<Button
+					type="button"
 					size="xs"
 					variant="secondary"
 					onClick={() => editor.chain().focus().toggleBlockquote().run()}
-					className={cn({
+					className={cn('shadow-none', {
 						'bg-primary text-white': editor.isActive('blockquote'),
 					})}
 				>
 					<QuoteDownIcon className="size-4" />
 				</Button>
 				<Button
+					type="button"
 					size="xs"
 					variant="secondary"
 					onClick={() => editor.chain().focus().undo().run()}
 					disabled={!editor.can().chain().focus().undo().run()}
+					className="shadow-none"
 				>
 					<UndoIcon className="size-4" />
 				</Button>
 				<Button
+					type="button"
 					size="xs"
 					variant="secondary"
 					onClick={() => editor.chain().focus().redo().run()}
 					disabled={!editor.can().chain().focus().redo().run()}
+					className="shadow-none"
 				>
 					<RedoIcon className="size-4" />
 				</Button>
@@ -397,7 +432,14 @@ export const TipTapEditor = React.forwardRef<HTMLDivElement, EditorProps>(
 
 		return (
 			<>
-				<div className={cn('flex flex-col gap-4', className)} {...props}>
+				<div
+					className={cn(
+						'flex flex-col gap-4 min-h-[120px] w-full rounded-md border border-input bg-white/50 text-sm shadow-sm placeholder:text-slate-400 has-[.ProseMirror-focused]:!border-input has-[.ProseMirror-focused]:!outline-none has-[.ProseMirror-focused]:!ring-1 has-[.ProseMirror-focused]:!ring-ring disabled:cursor-not-allowed disabled:opacity-50 px-3 py-2',
+						className,
+					)}
+					{...props}
+					onClick={() => editor?.chain().focus()}
+				>
 					<TipTapMenuBar editor={editor} />
 					<EditorContent
 						label="description"
@@ -408,9 +450,7 @@ export const TipTapEditor = React.forwardRef<HTMLDivElement, EditorProps>(
 						id={textareaProps.id}
 						name={textareaProps.name}
 						ref={ref}
-						className={cn(
-							'flex min-h-[60px] w-full rounded-md border border-input bg-white/50 text-sm shadow-sm placeholder:text-slate-400 has-[.ProseMirror-focused]:!border-input has-[.ProseMirror-focused]:!outline-none has-[.ProseMirror-focused]:!ring-1 has-[.ProseMirror-focused]:!ring-ring disabled:cursor-not-allowed disabled:opacity-50 px-3 py-2',
-						)}
+						className={cn('')}
 					/>
 				</div>
 			</>

@@ -7,6 +7,7 @@ import {createMapLink} from 'create-map-link'
 import {format, formatISO, isEqual, startOfDay} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import {useState} from 'react'
+import {Calendar} from '~/components/calendar'
 import {AppleIcon} from '~/components/icons/apple_icon'
 import {GoogleCalendarIcon} from '~/components/icons/google_calendar_icon'
 import {LocalistaEnvelope} from '~/components/icons/localista_envelope'
@@ -20,13 +21,17 @@ import {buttonVariants} from '~/components/ui/button'
 import {getUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {formatAddress} from '~/utils/event_address'
-import {cn, formatTime, getAbbreviation} from '~/utils/misc'
+import {
+	cn,
+	formatTime,
+	getAbbreviation,
+	getLocaleFromRequest,
+} from '~/utils/misc'
 
 export async function loader({request, params}: LoaderFunctionArgs) {
 	const id = params.id
 	const user = await getUser(request)
-	const acceptLanguage = request.headers.get('accept-language')
-	const locale = acceptLanguage ? acceptLanguage.split(',')[0] : 'en-US'
+	const locale = getLocaleFromRequest(request)
 	invariantResponse(id, 'Invalid event ID', {status: 400})
 
 	const event = await prisma.event.findUnique({
@@ -206,18 +211,7 @@ export default function PublicEvent() {
 					<h1>{event.title}</h1>
 					<div className="flex flex-col gap-6">
 						<div className="flex items-center gap-3">
-							<div className="size-11 rounded-lg border border-primary flex flex-col">
-								<div className="w-full bg-primary rounded-t-md flex items-center justify-center">
-									<span className="font-semibold text-white !text-xs">
-										{format(event.startDate, 'MMM').toUpperCase()}
-									</span>
-								</div>
-								<div className="flex items-center justify-center grow bg-white/50 rounded-b-lg">
-									<span className="text-base text-primary font-semibold">
-										{startDate.getDate()}
-									</span>
-								</div>
-							</div>
+							<Calendar date={event.startDate} tz={event.timezone} />
 							<div className="flex flex-col justify-center">
 								<p className="text-base font-semibold">
 									{sameDay
@@ -257,7 +251,12 @@ export default function PublicEvent() {
 							<h2 className="text-base font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3">
 								Description
 							</h2>
-							<p className="text-base leading-7">{event.description}</p>
+							<div
+								className="prose prose-body lg:prose-xl [&>p]:leading-6 [&>p]:text-justify"
+								dangerouslySetInnerHTML={{
+									__html: event.description || 'No description provided',
+								}}
+							/>
 						</div>
 						{address ? (
 							<div className="flex flex-col gap-3">
