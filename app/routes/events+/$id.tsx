@@ -12,9 +12,12 @@ import {
 	useNavigate,
 } from '@remix-run/react'
 import clsx from 'clsx'
+import {useState} from 'react'
+import {ConfirmDeleteDialog} from '~/components/confirm_delete_dialog'
 import {EditIcon} from '~/components/icons/edit_icon'
 import {SquareArrowUpRightIcon} from '~/components/icons/square_arrow_up_right_icon'
-import {buttonVariants} from '~/components/ui/button'
+import {TrashIcon} from '~/components/icons/trash_icon'
+import {Button, buttonVariants} from '~/components/ui/button'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
@@ -93,6 +96,7 @@ export default function EventAddress() {
 	const location = useLocation()
 	const navigate = useNavigate()
 	const pathname = location.pathname
+	const [open, setOpen] = useState(false)
 
 	const tabs = [
 		{name: 'Event Details', to: `/events/${event.id}`, current: true},
@@ -159,6 +163,21 @@ export default function EventAddress() {
 						>
 							Edit <EditIcon className="size-4" />
 						</Link>
+						<Button
+							type="button"
+							variant="destructive"
+							className="gap-2"
+							onClick={() => setOpen(true)}
+						>
+							Delete
+							<TrashIcon className="size-5" />
+						</Button>
+						<ConfirmDeleteDialog
+							id={event.id}
+							open={open}
+							setOpen={setOpen}
+							resource="event"
+						/>
 						<Link
 							to={`/events/p/${event.id}`}
 							className={cn(

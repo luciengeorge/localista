@@ -1,11 +1,10 @@
 import {Link, useFetcher} from '@remix-run/react'
-import clsx from 'clsx'
 import {format} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import {useCallback, useEffect, useState} from 'react'
 import {type loader} from '~/routes/events+/$id'
 import {formatAddress} from '~/utils/event_address'
-import {formatDateTime} from '~/utils/misc'
+import {cn, formatDateTime} from '~/utils/misc'
 import {Badge} from './badge'
 import {LocalistaEnvelope} from './icons/localista_envelope'
 import {buttonVariants} from './ui/button'
@@ -65,7 +64,7 @@ export function EventPanel({
 			<SheetContent className="overflow-scroll">
 				<div className="pb-1 sm:pb-6">
 					<SheetHeader className="mt-6 px-4 sm:mt-8 sm:flex sm:items-end sm:px-6">
-						<div className="sm:flex-1">
+						<div className="sm:flex-1 w-full">
 							<div className="flex items-center justify-between">
 								{loading ? (
 									<>
@@ -91,7 +90,7 @@ export function EventPanel({
 									src={event.image.variants[0].url}
 									alt={event.title}
 									onLoad={() => setImageLoaded(true)}
-									className={clsx(
+									className={cn(
 										'w-full h-96 object-cover object-center my-4 rounded-lg',
 										{
 											'animate-bg-pulse': !imageLoaded,

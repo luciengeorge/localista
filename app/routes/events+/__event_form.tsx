@@ -609,7 +609,7 @@ export function EventForm({
 										<label
 											htmlFor={fields.image.id}
 											className={clsx(
-												'group absolute w-full md:mx-auto rounded-lg',
+												'group absolute w-full md:mx-auto rounded-lg focus-within:!ring-primary',
 												{
 													'bg-accent opacity-80 focus-within:opacity-100 hover:opacity-100':
 														!previewImage,
@@ -619,7 +619,7 @@ export function EventForm({
 										>
 											{previewImage ? (
 												<div
-													className="relative w-full"
+													className="relative w-full focus:ring-primary"
 													style={{minHeight: `${height}px`}}
 												>
 													<AspectRatio ratio={16 / 9} ref={aspectRatio}>
@@ -647,7 +647,7 @@ export function EventForm({
 													)}
 												</div>
 											) : (
-												<div className="w-full">
+												<div className="w-full focus:ring-primary">
 													<AspectRatio ratio={16 / 9} ref={aspectRatio}>
 														<div
 															className={`flex h-full w-full md:w-full md:mx-auto items-center justify-center rounded-lg border ${fields.image.errors?.length ? 'border-foreground-destructive' : 'border-foreground-muted'} text-4xl text-muted-foreground`}

@@ -1,18 +1,11 @@
 import {Link, json, useLoaderData} from '@remix-run/react'
-import clsx from 'clsx'
-import {isEqual, startOfDay} from 'date-fns'
 import {useState} from 'react'
-import {ConfirmDeleteDialog} from '~/components/confirm_delete_dialog'
-import {CalendarIcon} from '~/components/icons/calendar_icon'
-import {ClockIcon} from '~/components/icons/clock_icon'
-import {EditIcon} from '~/components/icons/edit_icon'
 import {LocalistaEnvelope} from '~/components/icons/localista_envelope'
 import {PinIcon} from '~/components/icons/pin_icon'
-import {TrashIcon} from '~/components/icons/trash_icon'
 import {useRouteData} from '~/hooks/use_route_data'
 import {type loader as eventLoader} from '~/routes/events+/$id'
 import {formatAddress} from '~/utils/event_address'
-import {formatDate, formatTime} from '~/utils/misc'
+import {cn} from '~/utils/misc'
 
 type LoaderReturnType = ReturnType<typeof eventLoader>
 export type AwaitedLoaderReturnType = Awaited<
@@ -29,15 +22,11 @@ export default function EventDetails() {
 	const data = useRouteData<AwaitedLoaderReturnType>('routes/events+/$id')
 	const {apiKey} = useLoaderData<typeof loader>()
 	const event = data?.event
-	const locale = data?.locale
 	const [imageLoaded, setImageLoaded] = useState(false)
 	const [mapLoaded, setMapLoaded] = useState(false)
-	const [open, setOpen] = useState(false)
 
 	if (!event) return null
-	const startDate = startOfDay(new Date(event.startDate))
-	const endDate = startOfDay(new Date(event.endDate))
-	const sameDay = isEqual(startDate, endDate)
+
 	const geocoded = event.address?.latitude && event.address?.longitude
 	const address = event.address ? formatAddress(event.address) : null
 
@@ -51,53 +40,13 @@ export default function EventDetails() {
 							alt={event.title}
 							onLoad={() => setImageLoaded(true)}
 							loading="lazy"
-							className={clsx(
+							className={cn(
 								'w-full h-full object-cover object-center rounded-lg',
 								{
 									'animate-bg-pulse': !imageLoaded,
 								},
 							)}
 						/>
-						<h2 className="text-4xl absolute text-white top-1/2 left-1/2 transform-gpu -translate-x-1/2 -translate-y-1/2 z-20">
-							{event.title}
-						</h2>
-						<div className="absolute top-5 left-5 z-20 flex flex-col">
-							<div className="flex items-center justify-start gap-3">
-								<CalendarIcon className="size-5 text-white" />
-								<p className="text-base text-white font-semibold">
-									{sameDay
-										? formatDate(event.startDate, locale)
-										: `${formatDate(event.startDate, locale)} - ${formatDate(event.endDate, locale)}`}
-								</p>
-							</div>
-							<div className="flex items-center justify-start gap-3">
-								<ClockIcon className="size-5 text-white" />
-								<p className="text-base text-white font-semibold">
-									{formatTime(event.startDate, locale)} -{' '}
-									{formatTime(event.endDate, locale)}
-								</p>
-							</div>
-						</div>
-						<div className="flex items-center justify-end gap-3 absolute top-5 right-5 z-20">
-							<Link to={`/events/${event.id}/edit`} className="text-white">
-								<EditIcon className="size-5 text-white" />
-								<span className="sr-only">Edit {event.title}</span>
-							</Link>
-							<button
-								type="button"
-								onClick={() => setOpen(true)}
-								className="p-0 flex items-center justify-center text-destructive group focus:outline-none"
-							>
-								<TrashIcon className="size-5 group-hover:text-destructive-600" />
-								<span className="sr-only">Delete</span>
-							</button>
-							<ConfirmDeleteDialog
-								id={event.id}
-								open={open}
-								setOpen={setOpen}
-								resource="event"
-							/>
-						</div>
 					</div>
 				) : (
 					<div className="h-[500px] w-full bg-primary-300 rounded-lg  flex items-center justify-center">
@@ -120,7 +69,7 @@ export default function EventDetails() {
 						<iframe
 							name="google-map"
 							title="google-map"
-							className={clsx('w-full h-[500px] sticky rounded-md', {
+							className={cn('w-full h-[500px] sticky rounded-md', {
 								'animate-bg-pulse': !mapLoaded,
 							})}
 							style={{border: 0}}
