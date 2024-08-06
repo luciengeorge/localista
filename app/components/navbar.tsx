@@ -5,10 +5,10 @@ import {
 } from '@heroicons/react/24/outline'
 import {type User} from '@prisma/client'
 import {Form, Link, NavLink} from '@remix-run/react'
-import clsx from 'clsx'
 import {useState} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
+import {cn} from '~/utils/misc'
 import {CalendarHeartIcon} from './icons/calendar_heart_icon'
 import {ContactsIcon} from './icons/contacts_icon'
 import {GroupIcon} from './icons/group_icon'
@@ -39,7 +39,7 @@ export function Navbar({user}: {user: Pick<User, 'id'> | null}) {
 
 	return (
 		<nav
-			className={clsx(
+			className={cn(
 				'py-4 px-0 border-r transform-gpu transition-all overflow-hidden flex flex-col justify-between h-screen shrink-0',
 				{
 					'w-24': !expanded,
@@ -68,7 +68,7 @@ export function Navbar({user}: {user: Pick<User, 'id'> | null}) {
 						<span className="sr-only">Expand navbar</span>
 						<div className="w-[95px] flex items-center justify-center">
 							<ChevronDoubleRightIcon
-								className={clsx(
+								className={cn(
 									'size-6 text-secondary-300 group-hover:text-primary-600',
 									{
 										'scale-x-[-1]': expanded,
@@ -84,7 +84,7 @@ export function Navbar({user}: {user: Pick<User, 'id'> | null}) {
 							to={link.to}
 							prefetch="intent"
 							className={({isActive}) =>
-								clsx('flex items-end justify-center gap-8 group', {
+								cn('flex items-end justify-center gap-8 group', {
 									'text-primary-600': isActive,
 								})
 							}
@@ -110,7 +110,7 @@ export function Navbar({user}: {user: Pick<User, 'id'> | null}) {
 						to="/settings"
 						prefetch="intent"
 						className={({isActive}) =>
-							clsx('flex items-end justify-center gap-8 group', {
+							cn('flex items-end justify-center gap-8 group', {
 								'!text-primary-600': isActive,
 							})
 						}
@@ -119,7 +119,7 @@ export function Navbar({user}: {user: Pick<User, 'id'> | null}) {
 							<>
 								<div className="w-[95px] flex items-center justify-center">
 									<Cog8ToothIcon
-										className={clsx(
+										className={cn(
 											'size-6 text-secondary-300 group-hover:text-primary-600',
 											{
 												'!text-primary-600': isActive,

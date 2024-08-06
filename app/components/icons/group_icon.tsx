@@ -1,4 +1,4 @@
-import clsx from 'clsx'
+import {cn} from '~/utils/misc'
 
 export function GroupIcon({
 	active = false,
@@ -18,7 +18,7 @@ export function GroupIcon({
 				stroke="currentColor"
 				strokeWidth="1.5"
 				strokeLinecap="round"
-				className={clsx('stroke-secondary-300 group-hover:stroke-primary-600', {
+				className={cn('stroke-secondary-300 group-hover:stroke-primary-600', {
 					'!stroke-primary-600': active,
 				})}
 			/>
@@ -27,7 +27,7 @@ export function GroupIcon({
 				stroke="currentColor"
 				strokeWidth="1.5"
 				strokeLinecap="round"
-				className={clsx('stroke-secondary-300 group-hover:stroke-primary-600', {
+				className={cn('stroke-secondary-300 group-hover:stroke-primary-600', {
 					'!stroke-primary-600': active,
 				})}
 			/>
@@ -37,7 +37,7 @@ export function GroupIcon({
 				strokeWidth="1.5"
 				strokeLinecap="round"
 				strokeLinejoin="round"
-				className={clsx('stroke-secondary-300 group-hover:stroke-primary-600', {
+				className={cn('stroke-secondary-300 group-hover:stroke-primary-600', {
 					'!stroke-primary-600': active,
 				})}
 			/>
@@ -45,7 +45,7 @@ export function GroupIcon({
 				d="M15.5 7.5C15.5 9.433 13.933 11 12 11C10.067 11 8.5 9.433 8.5 7.5C8.5 5.567 10.067 4 12 4C13.933 4 15.5 5.567 15.5 7.5Z"
 				stroke="currentColor"
 				strokeWidth="1.5"
-				className={clsx('stroke-secondary-300 group-hover:stroke-primary-600', {
+				className={cn('stroke-secondary-300 group-hover:stroke-primary-600', {
 					'!stroke-primary-600': active,
 				})}
 			/>

@@ -2,7 +2,6 @@ import {invariantResponse} from '@epic-web/invariant'
 import {json, type LoaderFunctionArgs} from '@remix-run/node'
 import {Link, useLoaderData} from '@remix-run/react'
 import {google, ics, office365, outlook, yahoo} from 'calendar-link'
-import clsx from 'clsx'
 import {createMapLink} from 'create-map-link'
 import {format, formatISO, isEqual, startOfDay} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
@@ -183,7 +182,7 @@ export default function PublicEvent() {
 									alt={event.title}
 									onLoad={() => setImageLoaded(true)}
 									loading="lazy"
-									className={clsx(
+									className={cn(
 										'w-full h-full object-cover object-center rounded-lg',
 										{
 											'animate-bg-pulse': !imageLoaded,
@@ -272,7 +271,7 @@ export default function PublicEvent() {
 										<iframe
 											name="google-map"
 											title="google-map"
-											className={clsx('w-full h-full rounded-md', {
+											className={cn('w-full h-full rounded-md', {
 												'animate-bg-pulse': !mapLoaded,
 											})}
 											style={{border: 0}}

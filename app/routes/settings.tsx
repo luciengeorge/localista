@@ -1,6 +1,6 @@
 import {CodeBracketIcon, UsersIcon} from '@heroicons/react/24/outline'
 import {NavLink, Outlet, useLocation} from '@remix-run/react'
-import clsx from 'clsx'
+import {cn} from '~/utils/misc'
 
 export default function Settings() {
 	const location = useLocation()
@@ -26,7 +26,7 @@ export default function Settings() {
 						<NavLink
 							key={tab.name}
 							to={tab.href}
-							className={clsx(
+							className={cn(
 								'group inline-flex items-center border-b-2 py-4 px-1 text-sm font-medium shrink-0',
 								{
 									'border-primary-600 text-primary-600': pathName === tab.href,
@@ -34,7 +34,7 @@ export default function Settings() {
 							)}
 						>
 							<tab.icon
-								className={clsx('-ml-0.5 mr-2 shrink-0 size-5')}
+								className={cn('-ml-0.5 mr-2 shrink-0 size-5')}
 								aria-hidden="true"
 							/>
 							<span className="shrink-0">{tab.name}</span>

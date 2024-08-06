@@ -1,4 +1,4 @@
-import clsx from 'clsx'
+import {cn} from '~/utils/misc'
 
 export function DoubleArrowsRight({className}: {className?: string}) {
 	return (
@@ -8,7 +8,7 @@ export function DoubleArrowsRight({className}: {className?: string}) {
 			viewBox="0 0 21 20"
 			fill="none"
 			xmlns="http://www.w3.org/2000/svg"
-			className={clsx('group', className)}
+			className={cn('group', className)}
 		>
 			<path
 				d="M1.5 18.0252L8.5 9.13605L1.5 2"
