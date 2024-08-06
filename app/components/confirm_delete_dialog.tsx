@@ -3,7 +3,7 @@ import {Form} from '@remix-run/react'
 import {capitalCase, sentenceCase} from 'change-case'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
-import {Dialog, DialogContent, DialogHeader} from './ui/dialog'
+import {Dialog, DialogContent, DialogHeader, DialogTitle} from './ui/dialog'
 
 export function ConfirmDeleteDialog({
 	id,
@@ -30,7 +30,9 @@ export function ConfirmDeleteDialog({
 					</div>
 					<div className="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left">
 						<DialogHeader>
-							{capitalCase(action)} this {sentenceCase(resource)}?
+							<DialogTitle>
+								{capitalCase(action)} this {sentenceCase(resource)}?
+							</DialogTitle>
 						</DialogHeader>
 						<div className="mt-2">
 							<p className="text-sm text-gray-500">
