@@ -19,7 +19,12 @@ import {ErrorList, Field} from '~/components/forms.tsx'
 import {TeamAddIcon} from '~/components/icons/team_add_icon.tsx'
 import {Spinner} from '~/components/spinner.tsx'
 import {Button} from '~/components/ui/button.tsx'
-import {Dialog, DialogContent, DialogHeader} from '~/components/ui/dialog.tsx'
+import {
+	Dialog,
+	DialogContent,
+	DialogHeader,
+	DialogTitle,
+} from '~/components/ui/dialog.tsx'
 import {User} from '~/components/user.tsx'
 import {requireUser} from '~/utils/auth.server.ts'
 import {UserSchema, redirectToQueryParam} from '~/utils/auth_schemas.ts'
@@ -194,8 +199,10 @@ export default function UserSettings() {
 									<TeamAddIcon />
 								</div>
 								<div className="mt-3 text-center sm:mt-5">
-									<DialogHeader className="text-base font-semibold leading-6 text-gray-900">
-										Onboard someone to your organization
+									<DialogHeader>
+										<DialogTitle className="text-center">
+											Onboard someone to your organization
+										</DialogTitle>
 									</DialogHeader>
 									<Form method="POST" {...getFormProps(form)}>
 										<div className="mt-2 text-left">

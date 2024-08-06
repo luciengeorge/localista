@@ -30,11 +30,12 @@ import {ContactCustomFieldFieldset} from '~/components/contact_custom_field_fiel
 import {ErrorList, Field, TextareaField} from '~/components/forms'
 import {AtIcon} from '~/components/icons/at_icon'
 import {ContactAddIcon} from '~/components/icons/contact_add_icon'
+import {ContactEditIcon} from '~/components/icons/contact_edit_icon'
 import {Label} from '~/components/label'
 import {PhoneInput} from '~/components/phone_input'
 import {Spinner} from '~/components/spinner'
 import {Button} from '~/components/ui/button'
-import {DialogFooter, DialogTitle} from '~/components/ui/dialog'
+import {DialogFooter, DialogHeader, DialogTitle} from '~/components/ui/dialog'
 import {requireUser} from '~/utils/auth.server'
 import {validateCSRF} from '~/utils/csrf.server'
 import {prisma} from '~/utils/db.server'
@@ -326,19 +327,19 @@ export function ContactForm({
 
 	const phoneField = useInputControl(fields.phone)
 	const customFields = fields.customFields.getFieldList()
+	const Icon = contact ? ContactEditIcon : ContactAddIcon
 
 	return (
 		<div className="flex items-start w-full">
 			<div className="mt-3 sm:mt-0 text-left w-full">
-				<DialogTitle>
-					<div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-primary-100 sm:mx-0 sm:h-10 sm:w-10 mb-3">
-						<ContactAddIcon
-							className="h-6 w-6 text-primary-600"
-							aria-hidden="true"
-						/>
+				<DialogHeader className="flex-row items-center gap-3 mb-3">
+					<div className="flex size-12 flex-shrink-0 items-center justify-center rounded-full bg-primary-100 sm:mx-0 sm:h-10 sm:w-10">
+						<Icon className="size-6 text-primary-600" aria-hidden="true" />
 					</div>
-					{contact ? 'Edit your contact info' : 'Add a contact'}
-				</DialogTitle>
+					<DialogTitle className="!m-0">
+						{contact ? 'Edit your contact info' : 'Add a contact'}
+					</DialogTitle>
+				</DialogHeader>
 				<div className="mt-2">
 					<Form
 						method="POST"
@@ -353,7 +354,7 @@ export function ContactForm({
 						{contact?.id ? (
 							<input {...getInputProps(fields.id, {type: 'hidden'})} />
 						) : null}
-						<div className="grid grid-cols-2 gap-10">
+						<div className="grid md:grid-cols-2 gap-x-10">
 							<Field
 								inputProps={{
 									...getInputProps(fields.email, {type: 'text'}),
@@ -379,7 +380,7 @@ export function ContactForm({
 								prefix={<AtIcon className="size-5 text-slate-400" />}
 							/>
 						</div>
-						<div className="grid grid-cols-2 gap-10">
+						<div className="grid md:grid-cols-2 gap-x-10">
 							<Field
 								inputProps={{
 									...getInputProps(fields.firstName, {
@@ -405,7 +406,7 @@ export function ContactForm({
 								errors={fields.lastName.errors}
 							/>
 						</div>
-						<div className="grid grid-cols-2 gap-10">
+						<div className="grid md:grid-cols-2 gap-x-10">
 							<Field
 								inputProps={{
 									...getInputProps(fields.birthdate, {

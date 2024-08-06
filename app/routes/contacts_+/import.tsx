@@ -11,7 +11,7 @@ import {
 	type LoaderFunctionArgs,
 } from '@remix-run/node'
 import {Link, useFetcher} from '@remix-run/react'
-import {capitalCase} from 'change-case'
+import {camelCase, capitalCase} from 'change-case'
 import clsx from 'clsx'
 import parsecurrency from 'parsecurrency'
 
@@ -227,31 +227,32 @@ export async function action({request}: ActionFunctionArgs) {
 					}
 
 					const parsedCustomFields = CustomFieldSchema.parse(customFields)
-
 					await Promise.all(
 						Object.entries(parsedCustomFields).map(
 							async ([customFieldName, properties]) => {
+								const name = camelCase(customFieldName)
+								const label = capitalCase(customFieldName)
 								const customField = await prisma.customField.upsert({
 									where: {
 										clientId_type_name: {
+											name,
 											clientId: client.id,
-											name: customFieldName,
 											type: CustomFieldType.CONTACT,
 										},
 									},
 									create: {
+										name,
+										label,
 										clientId: client.id,
-										name: customFieldName,
 										type: CustomFieldType.CONTACT,
 										datatype: properties.type,
-										label: capitalCase(customFieldName),
 									},
 									update: {
+										name,
+										label,
 										clientId: client.id,
-										name: customFieldName,
 										type: CustomFieldType.CONTACT,
 										datatype: properties.type,
-										label: capitalCase(customFieldName),
 									},
 									select: {id: true, datatype: true},
 								})

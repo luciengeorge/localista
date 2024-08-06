@@ -19,12 +19,13 @@ import {
 } from '~/routes/customFields+/index'
 import {currencies, useIsPending} from '~/utils/misc'
 import {ComboboxField, ErrorList, Field} from './forms'
+import {ColumnInsertIcon} from './icons/column_insert_icon'
 import {Label} from './label'
 import {PhoneInput} from './phone_input'
 import {PossibleValuesFieldset} from './possible_values_fieldset'
 import {Spinner} from './spinner'
 import {Button} from './ui/button'
-import {Dialog, DialogContent, DialogHeader} from './ui/dialog'
+import {Dialog, DialogContent, DialogHeader, DialogTitle} from './ui/dialog'
 import {
 	Select,
 	SelectContent,
@@ -97,7 +98,19 @@ export function CustomFieldFormDialog({
 	return (
 		<Dialog open={open} onOpenChange={setOpen}>
 			<DialogContent>
-				<DialogHeader>Add a new column</DialogHeader>
+				<div className="sm:flex sm:items-center">
+					<div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-background sm:mx-0 sm:h-10 sm:w-10">
+						<ColumnInsertIcon
+							className="h-6 w-6 text-primary"
+							aria-hidden="true"
+						/>
+					</div>
+					<div className="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left">
+						<DialogHeader>
+							<DialogTitle>Create a custom field</DialogTitle>
+						</DialogHeader>
+					</div>
+				</div>
 				<fetcher.Form
 					{...getFormProps(form)}
 					method="POST"

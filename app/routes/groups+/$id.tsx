@@ -71,6 +71,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			label: true,
 			datatype: true,
 		},
+		orderBy: {createdAt: 'asc'},
 	})
 	const columns = [
 		...Object.keys(ContactSchema.shape),
@@ -155,6 +156,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 								},
 							},
 						},
+						orderBy: {createdAt: 'asc'},
 					},
 				},
 			},
