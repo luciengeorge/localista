@@ -8,11 +8,10 @@ import {
 import {EllipsisVerticalIcon} from '@heroicons/react/24/outline'
 import {Link, useFetcher} from '@remix-run/react'
 import {capitalCase} from 'change-case'
-import clsx from 'clsx'
 import {useCallback, useEffect} from 'react'
 import {type loader} from '~/routes/contacts+/$id'
 import {type EditableContact} from '~/routes/contacts+/__contact_form'
-import {formatDate} from '~/utils/misc'
+import {cn, formatDate} from '~/utils/misc'
 import {ContactAvatar} from './contact_avatar'
 import {CustomField} from './custom_field'
 import {MinusSignIcon} from './icons/minus_icon'
@@ -113,7 +112,7 @@ export function ContactPanel({
 													className="relative inline-block text-left"
 												>
 													<MenuButton
-														className={clsx(
+														className={cn(
 															buttonVariants({
 																variant: 'default',
 															}),
@@ -141,7 +140,7 @@ export function ContactPanel({
 																	{({focus}) => (
 																		<Link
 																			to="#"
-																			className={clsx(
+																			className={cn(
 																				focus
 																					? 'bg-gray-100 text-gray-900'
 																					: 'text-gray-700',
@@ -156,7 +155,7 @@ export function ContactPanel({
 																	{({focus}) => (
 																		<Link
 																			to="#"
-																			className={clsx(
+																			className={cn(
 																				focus
 																					? 'bg-gray-100 text-gray-900'
 																					: 'text-gray-700',

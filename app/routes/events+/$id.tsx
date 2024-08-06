@@ -11,7 +11,6 @@ import {
 	useLocation,
 	useNavigate,
 } from '@remix-run/react'
-import clsx from 'clsx'
 import {useState} from 'react'
 import {ConfirmDeleteDialog} from '~/components/confirm_delete_dialog'
 import {EditIcon} from '~/components/icons/edit_icon'
@@ -141,7 +140,7 @@ export default function EventAddress() {
 							<Link
 								key={tab.name}
 								to={tab.to}
-								className={clsx(
+								className={cn(
 									tab.current
 										? 'border-primary-500 text-primary-600'
 										: 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700',

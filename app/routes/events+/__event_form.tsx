@@ -23,7 +23,6 @@ import {
 	type SerializeFrom,
 } from '@remix-run/node'
 import {Form, Link, useActionData} from '@remix-run/react'
-import clsx from 'clsx'
 import {format, isAfter} from 'date-fns'
 import {fromZonedTime, toZonedTime} from 'date-fns-tz'
 import DomPurify from 'isomorphic-dompurify'
@@ -478,7 +477,7 @@ export function EventForm({
 						/>
 
 						<div
-							className={clsx({
+							className={cn({
 								hidden:
 									!address.city.value &&
 									!address.state.value &&
@@ -608,7 +607,7 @@ export function EventForm({
 									>
 										<label
 											htmlFor={fields.image.id}
-											className={clsx(
+											className={cn(
 												'group absolute w-full md:mx-auto rounded-lg focus-within:!ring-primary',
 												{
 													'bg-accent opacity-80 focus-within:opacity-100 hover:opacity-100':
@@ -628,7 +627,7 @@ export function EventForm({
 															alt={event?.title ?? 'Event Image'}
 															loading="lazy"
 															onLoad={() => setImageLoaded(true)}
-															className={clsx(
+															className={cn(
 																'w-full h-full md:mx-auto rounded-lg object-cover object-center',
 																{
 																	'animate-bg-pulse': !imageLoaded,

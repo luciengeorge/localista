@@ -1,6 +1,6 @@
 import {cva, type VariantProps} from 'class-variance-authority'
-import clsx from 'clsx'
 import * as React from 'react'
+import {cn} from '~/utils/misc'
 
 const badgeVariants = cva(
 	'inline-flex items-center gap-x-1.5 rounded-full px-2 py-1 text-xs font-semibold',
@@ -31,7 +31,7 @@ export const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(
 	({className, variant, children, ...props}, ref) => {
 		return (
 			<span
-				className={clsx(badgeVariants({variant, className}))}
+				className={cn(badgeVariants({variant, className}))}
 				ref={ref}
 				{...props}
 			>

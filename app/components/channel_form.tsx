@@ -8,13 +8,12 @@ import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {Channel} from '@prisma/client'
 import {type SerializeFrom} from '@remix-run/node'
 import {useFetcher} from '@remix-run/react'
-import clsx from 'clsx'
 import {useEffect, useRef} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {ChannelFormSchema} from '~/routes/contacts+/$id.channel'
 import {type EditableContact} from '~/routes/contacts+/__contact_form'
-import {getEnumValues} from '~/utils/misc'
+import {cn, getEnumValues} from '~/utils/misc'
 import {
 	Select,
 	SelectContent,
@@ -74,7 +73,7 @@ export function ChannelForm({
 				defaultValue={preferredCommunicationChannelField.value}
 			>
 				<SelectTrigger
-					className={clsx({
+					className={cn({
 						'!bg-[#b1d599] !border-[#62b02f] !outline-none !ring-0':
 							preferredCommunicationChannelField.value === Channel.WHATSAPP,
 						'!bg-[#f1ad93] !border-[#d25000] !outline-none !ring-0':
@@ -96,7 +95,7 @@ export function ChannelForm({
 						>
 							<div className="flex items-center gap-4">
 								<div
-									className={clsx('size-4 rounded-full', {
+									className={cn('size-4 rounded-full', {
 										'bg-[#62b02f]': channel === Channel.WHATSAPP,
 										'bg-[#d25000]': channel === Channel.EMAIL,
 										'bg-[#ca87b4]': channel === Channel.INSTAGRAM,

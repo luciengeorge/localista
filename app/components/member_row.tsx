@@ -1,7 +1,7 @@
 import {type SerializeFrom} from '@remix-run/node'
-import clsx from 'clsx'
 import {useState} from 'react'
 import {type Member} from '~/routes/groups+/$id'
+import {cn} from '~/utils/misc'
 import {ConfirmDeleteDialog} from './confirm_delete_dialog'
 import {ContactAvatar} from './contact_avatar'
 import {ArrowExpandIcon} from './icons/arrow_expand_icon'
@@ -24,7 +24,7 @@ export function MemberRow({
 	return (
 		<tr key={member.id}>
 			<td
-				className={clsx(
+				className={cn(
 					index !== total - 1 ? 'border-b border-gray-200' : '',
 					'py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6 lg:pl-8',
 				)}
@@ -34,7 +34,7 @@ export function MemberRow({
 			</td>
 
 			<td
-				className={clsx(
+				className={cn(
 					index !== total - 1 ? 'border-b border-gray-200' : '',
 					'px-3 py-4 text-sm text-gray-500',
 				)}
@@ -43,7 +43,7 @@ export function MemberRow({
 				{contact.firstName}
 			</td>
 			<td
-				className={clsx(
+				className={cn(
 					index !== total - 1 ? 'border-b border-gray-200' : '',
 					'px-3 py-4 text-sm text-gray-500',
 				)}
@@ -52,7 +52,7 @@ export function MemberRow({
 				{contact.lastName}
 			</td>
 			<td
-				className={clsx(
+				className={cn(
 					index !== total - 1 ? 'border-b border-gray-200' : '',
 					'px-3 py-4 text-sm text-gray-500',
 				)}
@@ -61,7 +61,7 @@ export function MemberRow({
 				{contact.email}
 			</td>
 			<td
-				className={clsx(
+				className={cn(
 					'py-4 px-3 text-right text-sm font-medium sm:pr-8 lg:pr-8',
 					index !== total - 1 ? 'border-b border-gray-200' : '',
 				)}

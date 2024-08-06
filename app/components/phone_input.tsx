@@ -22,8 +22,8 @@ import {
 } from '~/components/ui/command'
 import {Popover, PopoverContent, PopoverTrigger} from '~/components/ui/popover'
 
-import clsx from 'clsx'
 import {ScrollArea} from '~/components/ui/scroll-area'
+import {cn} from '~/utils/misc'
 import {Button} from './ui/button'
 import {Input, type InputProps} from './ui/input'
 
@@ -41,7 +41,7 @@ const PhoneInput: React.ForwardRefExoticComponent<PhoneInputProps> =
 			return (
 				<RpnInput
 					ref={ref}
-					className={clsx('flex', className)}
+					className={cn('flex', className)}
 					flagComponent={FlagComponent}
 					countrySelectComponent={CountrySelect}
 					inputComponent={InputComponent}
@@ -58,7 +58,7 @@ PhoneInput.displayName = 'PhoneInput'
 const InputComponent = React.forwardRef<HTMLInputElement, InputProps>(
 	({className, ...props}, ref) => (
 		<Input
-			className={clsx('rounded-e-lg rounded-s-none', className)}
+			className={cn('rounded-e-lg rounded-s-none', className)}
 			{...props}
 			ref={ref}
 		/>
@@ -94,14 +94,14 @@ const CountrySelect = ({
 				<Button
 					type="button"
 					variant={'default'}
-					className={clsx(
+					className={cn(
 						'flex gap-1 rounded-e-none rounded-s-lg !px-3 !py-2 border border-input hover:!ring-primary hover:!border-input',
 					)}
 					disabled={disabled}
 				>
 					<FlagComponent country={value} countryName={value} />
 					<ChevronUpDownIcon
-						className={clsx(
+						className={cn(
 							'-mr-2 h-4 w-4 opacity-50',
 							disabled ? 'hidden' : 'opacity-100',
 						)}
@@ -137,7 +137,7 @@ const CountrySelect = ({
 												</span>
 											)}
 											<CheckIcon
-												className={clsx(
+												className={cn(
 													'ml-auto h-4 w-4',
 													option.value === value ? 'opacity-100' : 'opacity-0',
 												)}

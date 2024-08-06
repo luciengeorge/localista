@@ -1,6 +1,6 @@
 import {capitalCase} from 'change-case'
-import clsx from 'clsx'
 import {type EditableContact} from '~/routes/contacts+/__contact_form'
+import {cn} from '~/utils/misc'
 
 export function ContactAvatar({
 	contact,
@@ -15,11 +15,11 @@ export function ContactAvatar({
 		<img
 			src={contact.image?.variants[0].url}
 			alt={fullName}
-			className={clsx('size-6 rounded-full', className)}
+			className={cn('size-6 rounded-full', className)}
 		/>
 	) : (
 		<div
-			className={clsx(
+			className={cn(
 				'size-6 rounded-full bg-secondary-100 flex items-center justify-center text-xs',
 				className,
 			)}

@@ -15,7 +15,6 @@ import {
 } from '@tanstack/react-table'
 import {useVirtualizer} from '@tanstack/react-virtual'
 import {capitalCase} from 'change-case'
-import clsx from 'clsx'
 import {
 	useCallback,
 	useEffect,
@@ -31,6 +30,7 @@ import {
 	type RowSchema,
 	type RowsSchema,
 } from '~/routes/contacts_+/import'
+import {cn} from '~/utils/misc'
 import {type MatchesControl} from './contact_import_form'
 import {MinusSignIcon} from './icons/minus_icon'
 import {Button} from './ui/button'
@@ -193,7 +193,7 @@ export function ImportContactTable({
 									className="transform-gpu"
 								>
 									<td
-										className={clsx(
+										className={cn(
 											index !== tableRows.length - 1
 												? 'border-b border-gray-200'
 												: '',
@@ -206,7 +206,7 @@ export function ImportContactTable({
 										return (
 											<td
 												key={cell.id}
-												className={clsx(
+												className={cn(
 													index !== tableRows.length - 1
 														? 'border-b border-gray-200'
 														: '',
@@ -248,7 +248,7 @@ function Header({
 	return (
 		<th
 			scope="col"
-			className={clsx(
+			className={cn(
 				'border-b border-secondary-50 bg-secondary-50 bg-opacity-75 py-3.5 text-left text-sm font-semibold text-secondary-900 backdrop-blur backdrop-filter whitespace-nowrap px-3',
 			)}
 			key={header.id}
@@ -261,7 +261,7 @@ function Header({
 					<ArrowRightIcon className="size-3" />
 					<Popover open={open}>
 						<PopoverTrigger
-							className={clsx(
+							className={cn(
 								'inline-flex w-full justify-between items-center gap-3 rounded-md bg-secondary-50 px-3 py-2 text-sm font-semibold text-secondary-900 shadow-sm ring-1 ring-inset ring-secondary-400 hover:bg-secondary-100',
 								{
 									'!text-gray-400': !matched,
@@ -291,7 +291,7 @@ function Header({
 										)
 										setOpen(false)
 									}}
-									className={clsx(
+									className={cn(
 										'w-full hover:no-underline hover:bg-gray-100 hover:text-gray-900 text-gray-700 text-left flex items-center justify-between gap-3 focus:!ring-0 !px-4 !py-2',
 									)}
 								>
@@ -320,7 +320,7 @@ function Header({
 										)
 										setOpen(false)
 									}}
-									className={clsx(
+									className={cn(
 										'w-full hover:no-underline text-left flex items-center justify-between gap-3 hover:bg-gray-100 hover:text-gray-900 text-gray-700',
 									)}
 								>

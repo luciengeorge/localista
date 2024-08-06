@@ -12,7 +12,6 @@ import {
 } from '@remix-run/node'
 import {Link, useFetcher} from '@remix-run/react'
 import {camelCase, capitalCase} from 'change-case'
-import clsx from 'clsx'
 import parsecurrency from 'parsecurrency'
 
 import {useCallback, useMemo, useRef, useState} from 'react'
@@ -47,7 +46,7 @@ import {requireUser} from '~/utils/auth.server'
 import {getCode} from '~/utils/currencies'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
-import {isEmpty, isNotEmpty} from '~/utils/misc'
+import {cn, isEmpty, isNotEmpty} from '~/utils/misc'
 import {redirectWithToast} from '~/utils/toast.server'
 
 export const MatchesSchema = z.record(z.string(), z.string().optional())
@@ -442,7 +441,7 @@ export default function ContactImport() {
 					/>
 					<div
 						{...getRootProps()}
-						className={clsx(
+						className={cn(
 							'border-2 border-dashed border-secondary rounded-lg p-5 outline-none cursor-pointer w-3/4 mx-auto flex flex-col relative items-center justify-center h-52 has-[input[aria-invalid="true"]]:!border-destructive group',
 							{
 								'!border-primary': isFocused || isDragAccept,
@@ -504,7 +503,7 @@ export default function ContactImport() {
 							<Link
 								to="/csv/download.csv"
 								reloadDocument
-								className={clsx(
+								className={cn(
 									buttonVariants({variant: 'primary'}),
 									'flex gap-3 items-center',
 								)}
