@@ -1,7 +1,7 @@
-import 'dotenv/config'
-import * as fs from 'fs'
 import chalk from 'chalk'
 import closeWithGrace from 'close-with-grace'
+import 'dotenv/config'
+import * as fs from 'fs'
 import sourceMapSupport from 'source-map-support'
 
 sourceMapSupport.install({
@@ -18,7 +18,7 @@ sourceMapSupport.install({
 	},
 })
 
-closeWithGrace(async ({ err }) => {
+closeWithGrace(async ({err}) => {
 	if (err) {
 		console.error(chalk.red(err))
 		console.error(chalk.red(err.stack))
