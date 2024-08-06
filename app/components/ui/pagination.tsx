@@ -51,6 +51,7 @@ const PaginationLink = ({
 	size = 'icon',
 	...props
 }: PaginationLinkProps) => (
+	// eslint-disable-next-line jsx-a11y/anchor-has-content
 	<Link
 		aria-current={isActive ? 'page' : undefined}
 		className={cn(
