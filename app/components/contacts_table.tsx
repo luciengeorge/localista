@@ -1,6 +1,6 @@
-import {CheckIcon, ChevronDownIcon} from '@heroicons/react/24/outline'
+import {ChevronDownIcon} from '@heroicons/react/24/outline'
 import {PlusCircleIcon} from '@heroicons/react/24/solid'
-import {type CustomField} from '@prisma/client'
+import {CustomFieldDataType, type CustomField} from '@prisma/client'
 import {Link, useFetcher} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {AnimatePresence, motion} from 'framer-motion'
@@ -13,7 +13,8 @@ import {ContactHeader} from './contact_header'
 import {ContactPanel} from './contact_panel'
 import {ContactRow} from './contact_row'
 import {CustomFieldFormDialog} from './custom_field_form_dialog'
-import {CancelIcon} from './icons/cancel_icon'
+import {EyeIcon} from './icons/eye_icon'
+import {EyeSlashIcon} from './icons/eye_slash_icon'
 import {FilterHorizontalIcon} from './icons/filter_horizontal_icon'
 import {Pagination} from './pagination'
 import {SearchForm} from './search_form'
@@ -199,9 +200,9 @@ export function ContactsTable({
 									>
 										{capitalCase(column)}
 										{hiddenColumns.includes(column) ? (
-											<CancelIcon className="size-4" />
+											<EyeSlashIcon className="size-4" />
 										) : (
-											<CheckIcon className="size-4 text-primary" />
+											<EyeIcon className="size-4 text-primary" />
 										)}
 									</button>
 								))}
@@ -247,6 +248,11 @@ export function ContactsTable({
 													column={column}
 													selectedColumns={selectedColumns}
 													setSelectedColumns={setSelectedColumns}
+													sortingEnabled={
+														!['tags', 'phoneNumber', 'description'].includes(
+															column,
+														)
+													}
 												/>
 											</TableHead>
 										))}
@@ -263,6 +269,13 @@ export function ContactsTable({
 													setSelectedColumns={setSelectedColumns}
 													customFieldId={customField.id}
 													key={customField.id}
+													sortingEnabled={
+														customField.datatype !==
+															CustomFieldDataType.SELECT &&
+														customField.datatype !==
+															CustomFieldDataType.MONEY &&
+														customField.datatype !== CustomFieldDataType.PHONE
+													}
 												/>
 											</TableHead>
 										))}

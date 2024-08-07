@@ -7,7 +7,7 @@ import {
 	EyeSlashIcon,
 	XMarkIcon,
 } from '@heroicons/react/24/outline'
-import {CustomFieldDataType} from '@prisma/client'
+import {type CustomFieldDataType} from '@prisma/client'
 import {Link, useFetcher, useSearchParams} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {useCallback, useState} from 'react'
@@ -29,13 +29,16 @@ export function ContactHeader({
 	customFieldDataType,
 	selectedColumns,
 	setSelectedColumns,
+	sortingEnabled = true,
+	hidingEnabled = true,
 }: {
 	column: string
 	customFieldDataType?: CustomFieldDataType
 	customFieldId?: string
-
 	selectedColumns: string[]
 	setSelectedColumns: React.Dispatch<React.SetStateAction<string[]>>
+	sortingEnabled?: boolean
+	hidingEnabled?: boolean
 }) {
 	const [searchParams] = useSearchParams()
 	const sortBy = searchParams.get('sortBy') || 'firstName'
@@ -61,15 +64,6 @@ export function ContactHeader({
 		})
 	}, [column, fetcher, selectedColumns, setSelectedColumns])
 
-	if (
-		['tags', 'phoneNumber', 'description'].includes(column) ||
-		customFieldDataType === CustomFieldDataType.SELECT ||
-		customFieldDataType === CustomFieldDataType.MONEY ||
-		customFieldDataType === CustomFieldDataType.PHONE
-	) {
-		return capitalCase(column)
-	}
-
 	return (
 		<>
 			<DropdownMenu>
@@ -84,7 +78,7 @@ export function ContactHeader({
 					)}
 				</DropdownMenuTrigger>
 				<DropdownMenuContent>
-					{!customFieldId ? (
+					{sortingEnabled ? (
 						<>
 							<DropdownMenuItem className="group" asChild>
 								<Link
@@ -105,9 +99,11 @@ export function ContactHeader({
 							<DropdownMenuSeparator />
 						</>
 					) : null}
-					<DropdownMenuItem className="gap-3" onClick={handleOnClick}>
-						<EyeSlashIcon className="size-4" /> Hide
-					</DropdownMenuItem>
+					{hidingEnabled ? (
+						<DropdownMenuItem className="gap-3" onClick={handleOnClick}>
+							<EyeSlashIcon className="size-4" /> Hide
+						</DropdownMenuItem>
+					) : null}
 					{customFieldId ? (
 						<DropdownMenuItem className="gap-3" asChild>
 							<Button

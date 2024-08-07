@@ -218,7 +218,7 @@ function App() {
 						{!isPublicEventPage ? (
 							<>
 								<div className="h-[92px] fixed top-0 z-30 bg-background shrink-0 w-full px-4 sm:px-6 lg:px-8 flex items-center border-b">
-									<h1 className="text-secondary-950 font-bold">
+									<h1 className="text-secondary-950 font-bold text-4xl">
 										{client.name}
 									</h1>
 								</div>

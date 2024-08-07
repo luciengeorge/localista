@@ -157,7 +157,7 @@ export default function ForgotPassword() {
 					/>
 					<ErrorList errors={form.errors} id={form.errorId} />
 					<Button
-						className="w-full flex gap-3"
+						className="w-full flex gap-3 mb-1 relative"
 						disabled={isPending}
 						variant={
 							Boolean(form.errors?.length) ||
@@ -169,7 +169,10 @@ export default function ForgotPassword() {
 						<span className="flex gap-2 items-center justify-center">
 							Get reset link
 						</span>
-						<Spinner active={isLoading} />
+						<Spinner
+							active={isLoading}
+							className="absolute right-3 inset-y-0 h-full"
+						/>
 					</Button>
 					<p>
 						Have an account?{' '}

@@ -215,7 +215,7 @@ export default function PublicEvent() {
 								<p className="text-base font-semibold">
 									{sameDay
 										? formattedStartDate
-										: `From ${formattedStartDate} to ${formattedEndDate}`}
+										: `${formattedStartDate} - ${formattedEndDate}`}
 								</p>
 								<p className="text-base font-semibold">
 									{formatTime(startDate, locale)} -{' '}

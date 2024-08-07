@@ -68,7 +68,7 @@ export function EventCard({
 				</AspectRatio>
 				<CardHeader>
 					<div className="flex justify-between items-center gap-1">
-						<CardTitle>{event.title}</CardTitle>
+						<CardTitle className="text-2xl">{event.title}</CardTitle>
 						<Calendar
 							date={event.startDate}
 							tz={event.timezone}
