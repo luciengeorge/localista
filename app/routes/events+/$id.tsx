@@ -1,10 +1,3 @@
-import {
-	getFormProps,
-	getInputProps,
-	useForm,
-	useInputControl,
-} from '@conform-to/react'
-import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
 import {ChevronDownIcon} from '@heroicons/react/24/outline'
 import {
@@ -13,12 +6,11 @@ import {
 	type LinksFunction,
 	type LoaderFunctionArgs,
 } from '@remix-run/node'
-import {Form, Link, useLoaderData} from '@remix-run/react'
+import {Link, useLoaderData} from '@remix-run/react'
 import {google, ics, office365, outlook, yahoo} from 'calendar-link'
 import confetti from 'canvas-confetti'
 import {createMapLink} from 'create-map-link'
 import {
-	add,
 	format,
 	formatISO,
 	isAfter,
@@ -28,12 +20,9 @@ import {
 } from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import {useEffect, useRef, useState} from 'react'
-import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
-import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import calendarStylesheetUrl from '~/assets/stylesheets/calendar.css?url'
 import {Calendar} from '~/components/calendar'
 import {ConfirmDeleteDialog} from '~/components/confirm_delete_dialog'
-import {ErrorList, Field} from '~/components/forms'
 import {AlarmClockIcon} from '~/components/icons/alarm_clock_icon'
 import {AppleIcon} from '~/components/icons/apple_icon'
 import {ContactsIcon} from '~/components/icons/contacts_icon'
@@ -50,17 +39,15 @@ import {SendIcon} from '~/components/icons/send_icon'
 import {SquareArrowUpRightIcon} from '~/components/icons/square_arrow_up_right_icon'
 import {TrashIcon} from '~/components/icons/trash_icon'
 import {YahooIcon} from '~/components/icons/yahoo_icon'
-import {Label} from '~/components/label'
+import {Task} from '~/components/task'
 import {AspectRatio} from '~/components/ui/aspect-ratio'
 import {Button, buttonVariants} from '~/components/ui/button'
-import {Calendar as ShadcnCalendar} from '~/components/ui/calendar'
 import {Card, CardContent, CardFooter, CardHeader} from '~/components/ui/card'
 import {
 	Dialog,
 	DialogContent,
 	DialogHeader,
 	DialogTitle,
-	DialogTrigger,
 } from '~/components/ui/dialog'
 import {Popover, PopoverContent, PopoverTrigger} from '~/components/ui/popover'
 import {
@@ -73,7 +60,6 @@ import {
 import {
 	Table,
 	TableBody,
-	TableCell,
 	TableHead,
 	TableHeader,
 	TableRow,
@@ -84,7 +70,7 @@ import {formatAddress} from '~/utils/event_address'
 import {validatePostRequest} from '~/utils/forms.server'
 import {cn, formatTime, getAbbreviation} from '~/utils/misc'
 import {redirectWithToast} from '~/utils/toast.server'
-import {TaskFormSchema} from '../tasks+/new'
+import {TaskForm} from '../tasks+/__task_form'
 
 export const links: LinksFunction = () => {
 	return [{rel: 'stylesheet', href: calendarStylesheetUrl}]
@@ -130,6 +116,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 							name: true,
 						},
 					},
+					eventId: true,
 					status: true,
 				},
 			},
@@ -173,8 +160,9 @@ export async function action({request, params}: ActionFunctionArgs) {
 }
 
 export default function EventDetails() {
-	const {event, apiKey, locale} = useLoaderData<typeof loader>()
+	const {event, apiKey, locale, user} = useLoaderData<typeof loader>()
 	const [open, setOpen] = useState(false)
+	const [dialogOpen, setDialogOpen] = useState(false)
 	const [imageLoaded, setImageLoaded] = useState(false)
 	const [mapLoaded, setMapLoaded] = useState(false)
 	const address = event.address ? formatAddress(event.address) : null
@@ -249,14 +237,6 @@ export default function EventDetails() {
 			Icon: YahooIcon,
 		},
 	]
-	const [form, fields] = useForm({
-		constraint: getZodConstraint(TaskFormSchema),
-		lastResult: undefined,
-		onValidate({formData}) {
-			return parseWithZod(formData, {schema: TaskFormSchema})
-		},
-	})
-	const dueDateField = useInputControl(fields.dueDate)
 
 	useEffect(() => {
 		if (running && ref.current) {
@@ -599,7 +579,12 @@ export default function EventDetails() {
 				</div>
 			</div>
 			<div className="border p-6 rounded-lg flex flex-col gap-10">
-				<h3 className="shrink-0">My Tasks</h3>
+				<div className="flex items-center justify-between">
+					<h3 className="shrink-0">My Tasks</h3>
+					{event.tasks.length > 0 ? (
+						<Button onClick={() => setDialogOpen(true)}>New task</Button>
+					) : null}
+				</div>
 				{event.tasks.length > 0 ? (
 					<Table>
 						<TableHeader>
@@ -608,16 +593,19 @@ export default function EventDetails() {
 								<TableHead>Due Date</TableHead>
 								<TableHead>Owner</TableHead>
 								<TableHead>Status</TableHead>
+								<TableHead>
+									<div className="sr-only">actions</div>
+								</TableHead>
 							</TableRow>
 						</TableHeader>
 						<TableBody>
 							{event.tasks.map(task => (
-								<TableRow key={task.id}>
-									<TableCell>{task.name}</TableCell>
-									<TableCell>{format(task.dueDate, 'MMM do, yyyy')}</TableCell>
-									<TableCell>{task.user.name}</TableCell>
-									<TableCell>{task.status}</TableCell>
-								</TableRow>
+								<Task
+									key={task.id}
+									task={task}
+									eventId={event.id}
+									userId={user.id}
+								/>
 							))}
 						</TableBody>
 					</Table>
@@ -630,53 +618,26 @@ export default function EventDetails() {
 									aria-hidden="true"
 								/>
 							</div>
-							<Dialog>
-								<DialogTrigger asChild>
-									<Button>Add a new task now</Button>
-								</DialogTrigger>
-								<DialogContent>
-									<DialogHeader className="flex-row items-center gap-3">
-										<div className="mx-auto flex size-12 flex-shrink-0 items-center justify-center rounded-full bg-background sm:mx-0">
-											<DashboardSquareAddIcon
-												className="size-6 text-primary"
-												aria-hidden="true"
-											/>
-										</div>
-										<DialogTitle>Create a new task</DialogTitle>
-									</DialogHeader>
-									<Form
-										{...getFormProps(form)}
-										method="POST"
-										action="/tasks/new"
-									>
-										<AuthenticityTokenInput />
-										<HoneypotInputs />
-										<Field
-											inputProps={getInputProps(fields.name, {type: 'text'})}
-											labelProps={{children: 'Name', htmlFor: fields.name.id}}
-											errors={fields.name.errors}
-										/>
-										<Label htmlFor={fields.dueDate.id}>Due Date</Label>
-										<ShadcnCalendar
-											mode="single"
-											className="rounded-md border shadow w-full [&>.flex]:w-full mt-2"
-											selected={
-												dueDateField.value
-													? new Date(dueDateField.value)
-													: add(new Date(), {days: 1})
-											}
-											onSelect={value => dueDateField.change(value?.toString())}
-											disabled={date => date < new Date()}
-										/>
-										<div className="min-h-[32px] px-4 pb-3 pt-1">
-											<ErrorList errors={fields.dueDate.errors} />
-										</div>
-									</Form>
-								</DialogContent>
-							</Dialog>
+							<Button onClick={() => setDialogOpen(true)}>
+								Add a new task now
+							</Button>
 						</div>
 					</div>
 				)}
+				<Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+					<DialogContent>
+						<DialogHeader className="flex-row items-center gap-3">
+							<div className="mx-auto flex size-12 flex-shrink-0 items-center justify-center rounded-full bg-background sm:mx-0">
+								<DashboardSquareAddIcon
+									className="size-6 text-primary"
+									aria-hidden="true"
+								/>
+							</div>
+							<DialogTitle>Create a new task</DialogTitle>
+						</DialogHeader>
+						<TaskForm eventId={event.id} setOpen={setDialogOpen} />
+					</DialogContent>
+				</Dialog>
 			</div>
 		</div>
 	)
