@@ -98,7 +98,7 @@ export function EventPanel({
 									)}
 								/>
 							) : (
-								<div className="h-96 w-full bg-primary-300 rounded-lg my-4  flex items-center justify-center">
+								<div className="h-96 w-full bg-secondary-100 rounded-lg my-4  flex items-center justify-center">
 									<LocalistaEnvelope className="size-1/4" />
 								</div>
 							)}

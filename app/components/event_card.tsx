@@ -61,7 +61,7 @@ export function EventCard({
 							)}
 						/>
 					) : (
-						<div className="w-full h-full bg-primary-300 rounded-t-xl flex items-center justify-center">
+						<div className="w-full h-full bg-secondary-100 rounded-t-xl flex items-center justify-center">
 							<LocalistaEnvelope className="size-1/4" />
 						</div>
 					)}

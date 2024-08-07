@@ -52,6 +52,7 @@ model User {
   client    Client    @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   clientId  String
   groups    Group[]
+  tasks     Task[]
 
   @@unique([clientId, email])
 }
@@ -256,6 +257,7 @@ model Event {
   address           Address?
   image             EventImage?
   guestList         GuestList?
+  tasks             Task[]
 
   @@index([clientId])
 }
@@ -376,6 +378,22 @@ model ContactTag {
   @@unique([tagId, contactId])
 }
 
+model Task {
+  id      String   @id @default(cuid())
+  name    String
+  eventId String
+  event   Event    @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  dueDate DateTime
+  userId  String
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  status  Status   @default(NOT_STARTED)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([eventId, userId])
+}
+
 enum CustomFieldType {
   CONTACT
   ACCOUNT
@@ -397,4 +415,10 @@ enum CustomFieldDataType {
   EMAIL
   PHONE
   MONEY
+}
+
+enum Status {
+  NOT_STARTED
+  IN_PROGRESS
+  COMPLETED
 }

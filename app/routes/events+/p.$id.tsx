@@ -169,7 +169,7 @@ export default function PublicEvent() {
 				<div className="flex flex-col gap-6">
 					<div
 						className={cn('w-full rounded-lg', {
-							'bg-primary-300': !event.image?.variants[0]?.url,
+							'bg-secondary-100': !event.image?.variants[0]?.url,
 						})}
 					>
 						<AspectRatio
