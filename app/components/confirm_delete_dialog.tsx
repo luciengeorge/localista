@@ -11,12 +11,14 @@ export function ConfirmDeleteDialog({
 	setOpen,
 	resource,
 	action = 'delete',
+	path,
 }: {
 	id: string
 	open: boolean
 	setOpen: React.Dispatch<React.SetStateAction<boolean>>
-	resource: 'contact' | 'event' | 'group' | 'member' | 'customField'
+	resource: 'contact' | 'event' | 'group' | 'member' | 'customField' | 'task'
 	action?: string
+	path?: string
 }) {
 	return (
 		<Dialog open={open} onOpenChange={setOpen}>
@@ -24,7 +26,7 @@ export function ConfirmDeleteDialog({
 				<div className="sm:flex sm:items-start">
 					<div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-red-100 sm:mx-0 sm:h-10 sm:w-10">
 						<ExclamationTriangleIcon
-							className="h-6 w-6 text-red-600"
+							className="size-6 text-red-600"
 							aria-hidden="true"
 						/>
 					</div>
@@ -43,7 +45,7 @@ export function ConfirmDeleteDialog({
 					</div>
 				</div>
 				<div className="mt-5 sm:mt-4 sm:flex sm:flex-row-reverse">
-					<Form method="POST" action={`/${resource}s/${id}`}>
+					<Form method="POST" action={path || `/${resource}s/${id}`}>
 						<AuthenticityTokenInput />
 						<HoneypotInputs />
 						<button

@@ -61,14 +61,14 @@ export function EventCard({
 							)}
 						/>
 					) : (
-						<div className="w-full h-full bg-primary-300 rounded-t-xl flex items-center justify-center">
+						<div className="w-full h-full bg-secondary-100 rounded-t-xl flex items-center justify-center">
 							<LocalistaEnvelope className="size-1/4" />
 						</div>
 					)}
 				</AspectRatio>
 				<CardHeader>
 					<div className="flex justify-between items-center gap-1">
-						<CardTitle>{event.title}</CardTitle>
+						<CardTitle className="text-2xl">{event.title}</CardTitle>
 						<Calendar
 							date={event.startDate}
 							tz={event.timezone}

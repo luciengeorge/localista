@@ -218,15 +218,15 @@ function App() {
 						{!isPublicEventPage ? (
 							<>
 								<div className="h-[92px] fixed top-0 z-30 bg-background shrink-0 w-full px-4 sm:px-6 lg:px-8 flex items-center border-b">
-									<h1 className="text-secondary-950 font-bold">
+									<h1 className="text-secondary-950 font-bold text-4xl">
 										{client.name}
 									</h1>
 								</div>
-								<div className="h-[92px]"></div>
+								<div className="h-[92px] shrink-0"></div>
 							</>
 						) : null}
 
-						<div className="px-4 sm:px-6 lg:px-8 py-10 grow overflow-y-scroll h-[calc(100dvh - 92px)] relative">
+						<div className="p-4 sm:p-6 lg:p-8 grow overflow-y-scroll h-[calc(100dvh - 92px)] relative">
 							<Outlet />
 						</div>
 					</main>

@@ -1,0 +1,10 @@
+.rdp-head,
+.rdp-tbody,
+.rdp-caption_start {
+	@apply w-full;
+}
+
+.rdp-head .flex,
+.rdp-tbody .flex {
+	@apply justify-between;
+}

@@ -233,7 +233,7 @@ export default function Login() {
 					<ErrorList errors={form.errors} />
 					<Button
 						type="submit"
-						className="w-full flex gap-3 mb-2"
+						className="w-full flex gap-3 relative"
 						disabled={isPending}
 						variant={
 							Boolean(form.errors?.length) ||
@@ -246,7 +246,10 @@ export default function Login() {
 						<span className="flex gap-2 items-center justify-center">
 							Login
 						</span>
-						<Spinner active={isLoading} />
+						<Spinner
+							active={isLoading}
+							className="absolute right-3 inset-y-0 h-full"
+						/>
 					</Button>
 				</Form>
 			</div>

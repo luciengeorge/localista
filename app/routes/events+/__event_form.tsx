@@ -44,6 +44,7 @@ import {CancelIcon} from '~/components/icons/cancel_icon'
 import {LocalistaEnvelope} from '~/components/icons/localista_envelope'
 import {PencilEditIcon} from '~/components/icons/pencil_edit_icon'
 import {PinSolidIcon} from '~/components/icons/pin_solid_icon'
+import {UploadIcon} from '~/components/icons/upload_icon'
 import {Spinner} from '~/components/spinner.tsx'
 import {AspectRatio} from '~/components/ui/aspect-ratio'
 import {Button, buttonVariants} from '~/components/ui/button.tsx'
@@ -610,7 +611,7 @@ export function EventForm({
 											className={cn(
 												'group absolute w-full md:mx-auto rounded-lg focus-within:!ring-primary',
 												{
-													'bg-accent opacity-80 focus-within:opacity-100 hover:opacity-100':
+													'bg-secondary-100 hover:bg-secondary-200 opacity-80 focus-within:opacity-100 hover:opacity-100':
 														!previewImage,
 													'cursor-pointer focus-within:ring-4': !existingImage,
 												},
@@ -649,9 +650,18 @@ export function EventForm({
 												<div className="w-full focus:ring-primary">
 													<AspectRatio ratio={16 / 9} ref={aspectRatio}>
 														<div
-															className={`flex h-full w-full md:w-full md:mx-auto items-center justify-center rounded-lg border ${fields.image.errors?.length ? 'border-foreground-destructive' : 'border-foreground-muted'} text-4xl text-muted-foreground`}
+															className={cn(
+																'flex flex-col gap-10 h-full w-full md:w-full md:mx-auto items-center justify-center rounded-lg border text-4xl text-muted-foreground',
+																fields.image.errors?.length
+																	? 'border-foreground-destructive'
+																	: 'border-foreground-muted',
+															)}
 														>
 															<LocalistaEnvelope className="size-1/4" />
+															<span className="font-bold text-xl">
+																<UploadIcon className="size-8 inline-block" />{' '}
+																Upload your image
+															</span>
 														</div>
 													</AspectRatio>
 												</div>

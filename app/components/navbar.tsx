@@ -93,8 +93,12 @@ export function Navbar({user}: {user: Pick<User, 'id'> | null}) {
 								<>
 									<div className="w-[95px] flex items-center justify-center">
 										<link.Icon
-											active={isActive}
-											className="size-6 text-secondary-300 group-hover:text-primary-600"
+											className={cn(
+												'size-6 text-secondary-300 group-hover:text-primary-600',
+												{
+													'text-primary-600': isActive,
+												},
+											)}
 										/>
 									</div>
 									<span>{link.text}</span>

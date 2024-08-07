@@ -1,6 +1,5 @@
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {PaperAirplaneIcon} from '@heroicons/react/24/solid'
 import {
 	json,
 	type ActionFunctionArgs,
@@ -16,6 +15,7 @@ import {parse} from 'tldts'
 import {z} from 'zod'
 import {VerificationEmail} from '~/components/emails/verification_email.tsx'
 import {ErrorList, Field} from '~/components/forms.tsx'
+import {SendIcon} from '~/components/icons/send_icon.tsx'
 import {TeamAddIcon} from '~/components/icons/team_add_icon.tsx'
 import {Spinner} from '~/components/spinner.tsx'
 import {Button} from '~/components/ui/button.tsx'
@@ -246,9 +246,7 @@ export default function UserSettings() {
 												<span className="flex gap-2 items-center justify-center">
 													Onboard
 												</span>
-												{isLoading ? null : (
-													<PaperAirplaneIcon className="size-4" />
-												)}
+												{isLoading ? null : <SendIcon className="size-4" />}
 												<Spinner active={isLoading} />
 											</Button>
 											<button

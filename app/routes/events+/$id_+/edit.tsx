@@ -10,10 +10,10 @@ import {countries as countriesList} from 'countries-list'
 import {add, startOfHour, sub} from 'date-fns'
 import moment from 'moment-timezone'
 import eventFormStylesheetUrl from '~/assets/stylesheets/events/form.css?url'
+import {EventForm, action} from '~/routes/events+/__event_form.tsx'
 import {requireUser} from '~/utils/auth.server.ts'
 import {prisma} from '~/utils/db.server.ts'
 import {getReferrerRoute} from '~/utils/misc.tsx'
-import {EventForm, action} from './__event_form.tsx'
 
 export {action}
 
