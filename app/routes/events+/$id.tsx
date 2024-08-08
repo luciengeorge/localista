@@ -492,34 +492,36 @@ export default function EventDetails() {
 			<div className="border p-6 rounded-lg flex flex-col gap-10">
 				<h3 className="shrink-0">Actions</h3>
 				<div className="grid md:grid-cols-2 lg:grid-cols-3 gap-10">
-					<Card className="flex flex-col justify-between">
-						<CardHeader className="items-end">
-							<Select defaultValue="not-started">
-								<SelectTrigger className="max-w-[180px]">
-									<SelectValue placeholder="Status" />
-								</SelectTrigger>
-								<SelectContent>
-									<SelectItem value="not-started">Not Started</SelectItem>
-									<SelectItem value="in-progress">In Progress</SelectItem>
-									<SelectItem value="completed">Completed</SelectItem>
-								</SelectContent>
-							</Select>
-						</CardHeader>
-						<CardContent className="flex flex-col items-center justify-center gap-10">
-							<div className="flex w-full flex-col items-center justify-center gap-6">
-								<div className="mx-auto flex size-20 flex-shrink-0 items-center justify-center rounded-full bg-background sm:mx-0">
-									<ContactsIcon
-										className="size-10 text-primary"
-										aria-hidden="true"
-									/>
+					<Link to="./guests">
+						<Card className="flex flex-col justify-between">
+							<CardHeader className="items-end">
+								<Select defaultValue="not-started">
+									<SelectTrigger className="max-w-[180px]">
+										<SelectValue placeholder="Status" />
+									</SelectTrigger>
+									<SelectContent>
+										<SelectItem value="not-started">Not Started</SelectItem>
+										<SelectItem value="in-progress">In Progress</SelectItem>
+										<SelectItem value="completed">Completed</SelectItem>
+									</SelectContent>
+								</Select>
+							</CardHeader>
+							<CardContent className="flex flex-col items-center justify-center gap-10">
+								<div className="flex w-full flex-col items-center justify-center gap-6">
+									<div className="mx-auto flex size-20 flex-shrink-0 items-center justify-center rounded-full bg-background sm:mx-0">
+										<ContactsIcon
+											className="size-10 text-primary"
+											aria-hidden="true"
+										/>
+									</div>
+									<h4 className="text-center">Guest List</h4>
 								</div>
-								<h4 className="text-center">Guest List</h4>
-							</div>
-						</CardContent>
-						<CardFooter className="bg-secondary-50 rounded-b-xl items-center justify-center pt-6 text-center">
-							Start building your guest list now
-						</CardFooter>
-					</Card>
+							</CardContent>
+							<CardFooter className="bg-secondary-50 rounded-b-xl items-center justify-center pt-6 text-center">
+								Start building your guest list now
+							</CardFooter>
+						</Card>
+					</Link>
 					<Card className="flex flex-col justify-between">
 						<CardHeader className="items-end">
 							<Select defaultValue="not-started">

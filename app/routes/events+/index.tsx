@@ -20,7 +20,6 @@ export async function loader({request}: LoaderFunctionArgs) {
 			createdAt: true,
 			updatedAt: true,
 			clientId: true,
-			additionalLink: true,
 		},
 		include: {
 			address: {

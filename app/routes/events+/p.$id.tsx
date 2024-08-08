@@ -1,4 +1,5 @@
 import {invariantResponse} from '@epic-web/invariant'
+import {ChevronDownIcon} from '@heroicons/react/24/outline'
 import {json, type LoaderFunctionArgs} from '@remix-run/node'
 import {Link, useLoaderData} from '@remix-run/react'
 import {google, ics, office365, outlook, yahoo} from 'calendar-link'
@@ -17,6 +18,7 @@ import {SquareArrowUpRightIcon} from '~/components/icons/square_arrow_up_right_i
 import {YahooIcon} from '~/components/icons/yahoo_icon'
 import {AspectRatio} from '~/components/ui/aspect-ratio'
 import {buttonVariants} from '~/components/ui/button'
+import {Popover, PopoverContent, PopoverTrigger} from '~/components/ui/popover'
 import {getUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {formatAddress} from '~/utils/event_address'
@@ -224,7 +226,7 @@ export default function PublicEvent() {
 								</p>
 							</div>
 						</div>
-						<div className="group">
+						<div className="group flex flex-col gap-6">
 							{address ? (
 								<Link
 									target="_blank"
@@ -245,6 +247,33 @@ export default function PublicEvent() {
 							) : (
 								<p className="italic">No address provided</p>
 							)}
+							<Popover>
+								<PopoverTrigger
+									className={cn(
+										buttonVariants({variant: 'default'}),
+										'w-max gap-3',
+									)}
+								>
+									Add to Calendar <ChevronDownIcon className="size-4" />
+								</PopoverTrigger>
+								<PopoverContent className="min-w-[180px]">
+									{calendarLinks.map(({name, to, Icon}) => (
+										<Link
+											key={to}
+											to={to}
+											target="_blank"
+											className={cn(
+												buttonVariants({variant: 'link'}),
+												'flex items-center gap-3 w-full text-left justify-start text-secondary-950 group hover:bg-background',
+											)}
+											download={name === 'Apple'}
+										>
+											<Icon className="size-4 group-hover:fill-primary" />
+											<span className="group-hover:text-primary">{name}</span>
+										</Link>
+									))}
+								</PopoverContent>
+							</Popover>
 						</div>
 						<div>
 							<h2 className="text-base font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3">
@@ -285,28 +314,6 @@ export default function PublicEvent() {
 								</div>
 							</div>
 						) : null}
-					</div>
-					<div>
-						<h2 className="text-base font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3">
-							Add to calendar
-						</h2>
-						<ul className="flex gap-3">
-							{calendarLinks.map(calendarLink => (
-								<li key={calendarLink.name}>
-									<Link
-										to={calendarLink.to}
-										className={cn(
-											buttonVariants({variant: 'link'}),
-											'size-6 p-0 m-0 group',
-										)}
-										target="_blank"
-										download={calendarLink.name === 'Apple'}
-									>
-										<calendarLink.Icon className="w-full h-full fill-secondary-700 group-hover:fill-primary" />
-									</Link>
-								</li>
-							))}
-						</ul>
 					</div>
 					<Link
 						to="#"

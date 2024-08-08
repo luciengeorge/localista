@@ -69,9 +69,9 @@ export function Navbar({user}: {user: Pick<User, 'id'> | null}) {
 						<div className="w-[95px] flex items-center justify-center">
 							<ChevronDoubleRightIcon
 								className={cn(
-									'size-6 text-secondary-300 group-hover:text-primary-600',
+									'size-6 text-secondary-300 group-hover:text-primary',
 									{
-										'scale-x-[-1]': expanded,
+										'scale-x-[-1] text-primary': expanded,
 									},
 								)}
 							/>

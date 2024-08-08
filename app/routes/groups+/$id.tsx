@@ -17,12 +17,13 @@ import {ContactAddIcon} from '~/components/icons/contact_add_icon'
 import {EditIcon} from '~/components/icons/edit_icon'
 import {buttonVariants} from '~/components/ui/button'
 import {requireUser} from '~/utils/auth.server'
+import {fetchContacts} from '~/utils/contacts.server'
 import {crmCookieKey, crmStorage} from '~/utils/crm.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {cn} from '~/utils/misc'
 import {redirectWithToast} from '~/utils/toast.server'
-import {BASE, PAGE_SIZE} from '../contacts'
+import {BASE} from '../contacts'
 import {ContactSchema} from '../contacts_+/import'
 
 export type Member = Pick<GroupMember, 'id'> & {
@@ -52,7 +53,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 
 	const url = new URL(request.url)
 	const searchParams = url.searchParams
-	const searchQuery = searchParams.get('q') || undefined
 	const page = searchParams.get('page') || '1'
 	const pageNumber = parseInt(page, BASE)
 	const crmSession = await crmStorage.getSession(request.headers.get('cookie'))
@@ -85,106 +85,10 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			!hiddenColumns.includes(col) && !customFields.some(cf => cf.name === col),
 	)
 
-	const filter = searchQuery
-		? {
-				OR: [
-					{firstName: {search: searchQuery}},
-					{lastName: {search: searchQuery}},
-					{email: {search: searchQuery}},
-					{instagramHandle: {search: searchQuery}},
-					{description: {search: searchQuery}},
-					{
-						contactCustomFields: {
-							some: {
-								data: {
-									path: ['value'],
-									string_contains: searchQuery,
-								},
-							},
-						},
-					},
-				],
-			}
-		: {}
-
-	const totalContactCount = await prisma.contact.count({
-		where: {
-			clientId: client.id,
-			members: {
-				some: {
-					groupId: id,
-				},
-			},
-			...filter,
-		},
-		cacheStrategy: {
-			ttl: 60,
-			swr: 60,
-		},
-	})
-	const totalPages = Math.ceil(totalContactCount / PAGE_SIZE)
-	const contacts = await prisma.contact.findMany({
-		take: PAGE_SIZE,
-		skip: (pageNumber - 1) * PAGE_SIZE,
-		where: {
-			clientId: client.id,
-			members: {
-				some: {
-					groupId: id,
-				},
-			},
-			...filter,
-		},
-		omit: {createdAt: true, updatedAt: true},
-		include: {
-			client: {
-				select: {
-					customFields: {
-						where: {id: {in: visibleCustomFields.map(cf => cf.id)}},
-						select: {
-							id: true,
-							name: true,
-							label: true,
-							datatype: true,
-							defaultData: true,
-							contactCustomFields: {
-								select: {
-									id: true,
-									customFieldId: true,
-									data: true,
-									contactId: true,
-								},
-							},
-						},
-						orderBy: {createdAt: 'asc'},
-					},
-				},
-			},
-			image: {
-				select: {
-					id: true,
-					variants: {
-						select: {url: true},
-					},
-				},
-			},
-			contactTags: {
-				select: {
-					id: true,
-					tag: {
-						select: {
-							name: true,
-						},
-					},
-				},
-			},
-		},
-		orderBy: {firstName: 'asc'},
-		cacheStrategy: {
-			ttl: 60,
-			swr: 60,
-		},
-	})
+	const {contacts, totalPages} = await fetchContacts(
+		request,
+		visibleCustomFields,
+	)
 
 	return json({
 		group,
@@ -260,11 +164,18 @@ export default function Group() {
 							to="./edit"
 							className={cn(
 								buttonVariants({variant: 'link'}),
-								'group flex flex-col items-center justify-center gap-4 h-auto',
+								'group flex flex-col items-center justify-center gap-4 h-auto text-secondary-700 hover:text-primary',
 							)}
 						>
 							<ContactAddIcon className="mx-auto w-24 h-24" />
-							<span className="text-center">Add a contact now</span>
+							<span
+								className={cn(
+									buttonVariants({variant: 'primary'}),
+									'text-center',
+								)}
+							>
+								Add contacts now
+							</span>
 						</Link>
 					</div>
 				</EmptyState>

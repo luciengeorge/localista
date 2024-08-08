@@ -192,38 +192,6 @@ export function EventPanel({
 									)}
 								</dd>
 							</div>
-							<div>
-								<dt className="text-sm font-medium text-secondary-500 sm:w-40 sm:flex-shrink-0">
-									Public Guest List
-								</dt>
-								<dd className="mt-1 text-sm text-secondary-950 sm:col-span-2">
-									{loading ? (
-										<div className="h-3 grow bg-secondary-300 rounded-full animate-pulse" />
-									) : (
-										<Badge
-											variant={event.publicGuestList ? 'success' : 'default'}
-										>
-											{event.publicGuestList ? 'Yes' : 'No'}
-										</Badge>
-									)}
-								</dd>
-							</div>
-							<div>
-								<dt className="text-sm font-medium text-secondary-500 sm:w-40 sm:flex-shrink-0">
-									Guest List Approval
-								</dt>
-								<dd className="mt-1 text-sm text-secondary-950 sm:col-span-2">
-									{loading ? (
-										<div className="h-3 grow bg-secondary-300 rounded-full animate-pulse" />
-									) : (
-										<Badge
-											variant={event.guestListApproval ? 'success' : 'default'}
-										>
-											{event.guestListApproval ? 'Yes' : 'No'}
-										</Badge>
-									)}
-								</dd>
-							</div>
 							{event ? (
 								<SheetFooter>
 									<dt className="text-sm font-medium text-secondary-500 sm:w-40 sm:flex-shrink-0">
