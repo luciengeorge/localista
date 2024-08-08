@@ -341,7 +341,7 @@ export default function EventDetails() {
 			)}
 			<div className="border p-6 rounded-lg flex flex-col gap-10">
 				<div className="flex items-center justify-between">
-					<h3 className="shrink-0">Event Details</h3>
+					<h1 className="shrink-0">Event Details</h1>
 					<div className="flex items-center w-full justify-end gap-3">
 						<Link
 							to="./edit"
@@ -491,7 +491,7 @@ export default function EventDetails() {
 			</div>
 			<div className="border p-6 rounded-lg flex flex-col gap-10">
 				<h3 className="shrink-0">Actions</h3>
-				<div className="grid md:grid-cols-3 gap-10">
+				<div className="grid md:grid-cols-2 lg:grid-cols-3 gap-10">
 					<Card className="flex flex-col justify-between">
 						<CardHeader className="items-end">
 							<Select defaultValue="not-started">
@@ -513,10 +513,10 @@ export default function EventDetails() {
 										aria-hidden="true"
 									/>
 								</div>
-								<h4>Guest List</h4>
+								<h4 className="text-center">Guest List</h4>
 							</div>
 						</CardContent>
-						<CardFooter className="bg-secondary-50 rounded-b-xl items-center justify-center pt-6">
+						<CardFooter className="bg-secondary-50 rounded-b-xl items-center justify-center pt-6 text-center">
 							Start building your guest list now
 						</CardFooter>
 					</Card>
@@ -541,11 +541,11 @@ export default function EventDetails() {
 										aria-hidden="true"
 									/>
 								</div>
-								<h4>Copy Templates</h4>
+								<h4 className="text-center">Templates</h4>
 							</div>
 						</CardContent>
-						<CardFooter className="bg-secondary-50 rounded-b-xl items-center justify-center pt-6">
-							Share copy templates with your team
+						<CardFooter className="bg-secondary-50 rounded-b-xl items-center justify-center pt-6 text-center">
+							Share templates with your team
 						</CardFooter>
 					</Card>
 					<Card className="flex flex-col justify-between">
@@ -569,10 +569,10 @@ export default function EventDetails() {
 										aria-hidden="true"
 									/>
 								</div>
-								<h4>Campaign Builder</h4>
+								<h4 className="text-center">Campaign Builder</h4>
 							</div>
 						</CardContent>
-						<CardFooter className="bg-secondary-50 rounded-b-xl items-center justify-center pt-6">
+						<CardFooter className="bg-secondary-50 rounded-b-xl items-center justify-center pt-6 text-center">
 							Invite your guests seamlessly
 						</CardFooter>
 					</Card>

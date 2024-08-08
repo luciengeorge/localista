@@ -89,9 +89,9 @@ export default function Events() {
 
 	return (
 		<div className="flex flex-col h-full">
-			<div className="sm:flex sm:items-center sm:justify-between">
+			<div className="sm:flex sm:items-center sm:justify-between mb-10">
 				<div className="sm:flex-auto">
-					<h2 className="heading">Events</h2>
+					<h1>Events</h1>
 				</div>
 				<div className="mt-4 sm:mt-0 sm:flex-none">
 					<Link to="./new" className={buttonVariants({variant: 'primary'})}>

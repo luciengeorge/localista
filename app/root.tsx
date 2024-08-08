@@ -27,7 +27,6 @@ import {Navbar} from '~/components/navbar.tsx'
 import {ShowToast} from '~/components/show_toast.tsx'
 import {useNonce} from '~/providers/nonce_provider.ts'
 import {getUser} from '~/utils/auth.server.ts'
-import {requireClient} from '~/utils/client.server.ts'
 import {csrf} from '~/utils/csrf.server.ts'
 import {getEnv} from '~/utils/env.server.ts'
 import {honeypot} from '~/utils/honeypot.server.ts'
@@ -138,7 +137,6 @@ export async function loader({request}: LoaderFunctionArgs) {
 	const {toast, headers: toastHeaders} = await getToast(request)
 	const [csrfToken, csrfCookieHeader] = await csrf.commitToken(request)
 	const honeyProps = honeypot.getInputProps()
-	const client = await requireClient(request)
 	const url = new URL(request.url)
 	const path = url.pathname
 	const eventPublicPath = new RegExp(/^\/events\/p\/(?<eventId>\w+)\/?$/)
@@ -152,7 +150,6 @@ export async function loader({request}: LoaderFunctionArgs) {
 			honeyProps,
 			csrfToken,
 			user,
-			client,
 			isPublicEventPage,
 		},
 		{
@@ -205,8 +202,7 @@ function Document({
 }
 
 function App() {
-	const {env, toast, user, client, isPublicEventPage} =
-		useLoaderData<typeof loader>()
+	const {env, toast, user, isPublicEventPage} = useLoaderData<typeof loader>()
 
 	return (
 		<Document env={env}>
@@ -215,18 +211,7 @@ function App() {
 				{!isPublicEventPage ? <Navbar user={user} /> : null}
 				<div className="grow h-screen overflow-scroll">
 					<main className="flex flex-col w-full h-full">
-						{!isPublicEventPage ? (
-							<>
-								<div className="h-[92px] fixed top-0 z-30 bg-background shrink-0 w-full px-4 sm:px-6 lg:px-8 flex items-center border-b">
-									<h1 className="text-secondary-950 font-bold text-4xl">
-										{client.name}
-									</h1>
-								</div>
-								<div className="h-[92px] shrink-0"></div>
-							</>
-						) : null}
-
-						<div className="p-4 sm:p-6 lg:p-8 grow overflow-y-scroll h-[calc(100dvh - 92px)] relative">
+						<div className="p-4 sm:p-6 lg:p-8 grow overflow-y-scroll min-h-dvh relative">
 							<Outlet />
 						</div>
 					</main>
