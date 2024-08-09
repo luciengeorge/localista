@@ -182,7 +182,7 @@ export default function UserSettings() {
 		<div>
 			<div className="sm:flex sm:items-center">
 				<div className="sm:flex-auto">
-					<h1>Your team</h1>
+					<h1 className="mb-10">Your team</h1>
 				</div>
 				<div className="mt-4 sm:ml-16 sm:mt-0 sm:flex-none">
 					<button

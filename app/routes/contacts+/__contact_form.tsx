@@ -68,7 +68,6 @@ export const ContactFormSchema = z.object({
 	mobilePhone: z.string().optional(),
 	instagramHandle: z.string().optional(),
 	description: z.string().optional(),
-	page: z.string(),
 	customFields: z.array(CustomFieldSchema),
 })
 
@@ -261,17 +260,22 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 		)
 	})
 
-	return await redirectWithToast(referrer, {
-		description: `Contact ${id === '__new_contact__' ? 'created' : 'updated'}  successfully`,
-		status: 'success',
-	})
+	return await redirectWithToast(
+		referrer === '/contacts/new' ? '/contacts' : referrer,
+		{
+			description: `Contact ${id === '__new_contact__' ? 'created' : 'updated'}  successfully`,
+			status: 'success',
+		},
+	)
 })
 
 export function ContactForm({
 	contact,
+	clientCustomFields,
 	referrer,
 }: {
 	contact?: EditableContact
+	clientCustomFields?: EditableContact['client']['customFields']
 	referrer: string
 }) {
 	const actionData = useActionData<typeof action>()
@@ -294,34 +298,38 @@ export function ContactForm({
 				? contact.instagramHandle.substring(1)
 				: contact?.instagramHandle,
 			customFields:
-				contact?.client?.customFields?.map(customField => {
-					const contactCustomField = customField.contactCustomFields?.[0]
-					const contactCustomFieldData = parseCustomFieldData({
-						datatype: customField.datatype,
-						defaultData: isObjectEmpty(contactCustomField?.data)
-							? customField.defaultData
-							: contactCustomField!.data,
-					})
-					const customFieldData = parseCustomFieldData(customField)
-					return {
-						id: customField.id,
-						contactCustomFieldId: contactCustomField?.id,
-						label: customField.label,
-						customField: {
-							value:
-								contactCustomFieldData.datatype === CustomFieldDataType.DATETIME
-									? contactCustomFieldData.value?.slice(0, 16)
-									: contactCustomFieldData.value,
+				(contact?.client?.customFields || clientCustomFields)?.map(
+					customField => {
+						const contactCustomField = customField.contactCustomFields?.[0]
+						const contactCustomFieldData = parseCustomFieldData({
 							datatype: customField.datatype,
-							...(contactCustomFieldData.datatype === CustomFieldDataType.MONEY
-								? {currency: contactCustomFieldData.currency}
-								: {}),
-							...(customFieldData.datatype === CustomFieldDataType.SELECT
-								? {possibleValues: customFieldData.possibleValues}
-								: {}),
-						},
-					}
-				}) || [],
+							defaultData: isObjectEmpty(contactCustomField?.data)
+								? customField.defaultData
+								: contactCustomField!.data,
+						})
+						const customFieldData = parseCustomFieldData(customField)
+						return {
+							id: customField.id,
+							contactCustomFieldId: contactCustomField?.id,
+							label: customField.label,
+							customField: {
+								value:
+									contactCustomFieldData.datatype ===
+									CustomFieldDataType.DATETIME
+										? contactCustomFieldData.value?.slice(0, 16)
+										: contactCustomFieldData.value,
+								datatype: customField.datatype,
+								...(contactCustomFieldData.datatype ===
+								CustomFieldDataType.MONEY
+									? {currency: contactCustomFieldData.currency}
+									: {}),
+								...(customFieldData.datatype === CustomFieldDataType.SELECT
+									? {possibleValues: customFieldData.possibleValues}
+									: {}),
+							},
+						}
+					},
+				) || [],
 		},
 	})
 

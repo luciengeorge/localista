@@ -35,7 +35,7 @@ export default function SettingsIndex() {
 	const isLoading = useSpinDelay(isPending)
 	return (
 		<>
-			<h1 className="mb-3">Integrations</h1>
+			<h1 className="mb-10">Integrations</h1>
 			<ul>
 				{connections.map(connection => (
 					<li key={connection.providerName}>

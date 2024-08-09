@@ -11,11 +11,16 @@ import {
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
 } from '@remix-run/node'
-import {Link, useLoaderData} from '@remix-run/react'
+import {Link, useFetcher, useLoaderData} from '@remix-run/react'
 import {ContactsTable, EmptyState} from '~/components/contacts_table'
 import {EditIcon} from '~/components/icons/edit_icon'
 import {UserRemoveIcon} from '~/components/icons/user_remove_icon'
 import {buttonVariants} from '~/components/ui/button'
+import {
+	BASE,
+	FETCHER_KEY,
+	type action as contactsAction,
+} from '~/routes/contacts'
 import {requireUser} from '~/utils/auth.server'
 import {fetchContacts} from '~/utils/contacts.server'
 import {crmCookieKey, crmStorage} from '~/utils/crm.server'
@@ -23,7 +28,6 @@ import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {cn} from '~/utils/misc'
 import {redirectWithToast} from '~/utils/toast.server'
-import {BASE} from '../contacts'
 import {ContactSchema} from '../contacts_+/import'
 
 export type Member = Pick<GroupMember, 'id'> & {
@@ -34,6 +38,28 @@ export type Member = Pick<GroupMember, 'id'> & {
 			  })
 			| null
 	}
+}
+
+function useHiddenColumns() {
+	const data = useLoaderData<typeof loader>()
+	const fetcher = useFetcher<typeof contactsAction>({key: FETCHER_KEY})
+	if (fetcher.data?.columns) return fetcher.data.columns
+
+	return data.hiddenColumns
+}
+
+function useVisibleColumns() {
+	const data = useLoaderData<typeof loader>()
+	const hiddenColumns = useHiddenColumns()
+	const columns = [
+		...Object.keys(ContactSchema.shape),
+		...data.customFields.map(cf => cf.name),
+	].filter(col => col !== 'photoUrl')
+	return columns.filter(
+		col =>
+			!hiddenColumns.includes(col) &&
+			!data.customFields.some(cf => cf.name === col),
+	)
 }
 
 export async function loader({request, params}: LoaderFunctionArgs) {
@@ -101,6 +127,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		columns,
 		visibleColumns,
 		hiddenColumns,
+		customFields,
 	})
 }
 
@@ -125,20 +152,16 @@ export async function action({request, params}: ActionFunctionArgs) {
 }
 
 export default function Group() {
-	const {
-		group,
-		contacts,
-		hiddenColumns,
-		visibleColumns,
-		columns,
-		pagination,
-		visibleCustomFields,
-	} = useLoaderData<typeof loader>()
+	const {group, contacts, columns, pagination, visibleCustomFields} =
+		useLoaderData<typeof loader>()
+
+	const hiddenColumns = useHiddenColumns()
+	const visibleColumns = useVisibleColumns()
 
 	return (
 		<div className="flex flex-col h-[calc(100dvh-172px)]">
 			<div className="flex items-center justify-between mb-3">
-				<h2>{group.name}</h2>
+				<h1>{group.name}</h1>
 				<Link
 					to="./edit"
 					className={cn(

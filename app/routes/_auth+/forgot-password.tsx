@@ -136,7 +136,7 @@ export default function ForgotPassword() {
 		<>
 			<div className="flex w-full flex-col items-center gap-6">
 				<h2 className="text-center leading-9 tracking-tight text-gray-900">
-					Forgot your passowrd?
+					Forgot your password?
 				</h2>
 			</div>
 			<div className="w-full">

@@ -341,7 +341,7 @@ export default function EventDetails() {
 			)}
 			<div className="border p-6 rounded-lg flex flex-col gap-10">
 				<div className="flex items-center justify-between">
-					<h1 className="shrink-0">Event Details</h1>
+					<h1 className="shrink-0 mb-10">Event Details</h1>
 					<div className="flex items-center w-full justify-end gap-3">
 						<Link
 							to="./edit"

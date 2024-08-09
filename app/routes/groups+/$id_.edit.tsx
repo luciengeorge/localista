@@ -76,7 +76,7 @@ export default function EditGroup() {
 								aria-hidden="true"
 							/>
 						</div>
-						<h2 className="heading">Edit group</h2>
+						<h1 className="heading">Edit group</h1>
 					</div>
 					<GroupForm contacts={contacts} group={group} />
 				</div>

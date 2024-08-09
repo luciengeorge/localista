@@ -3,6 +3,7 @@ import {useLoaderData, useNavigate} from '@remix-run/react'
 import {useCallback, useEffect, useState} from 'react'
 import {Dialog, DialogContent} from '~/components/ui/dialog'
 import {requireUser} from '~/utils/auth.server'
+import {prisma} from '~/utils/db.server'
 import {getReferrerRoute} from '~/utils/misc'
 import {ContactForm, action} from './__contact_form'
 
@@ -12,11 +13,28 @@ export async function loader({request}: LoaderFunctionArgs) {
 	await requireUser(request)
 
 	const referrer = getReferrerRoute(request)
-	return json({referrer})
+	const customFields = await prisma.customField.findMany({
+		select: {
+			id: true,
+			label: true,
+			name: true,
+			datatype: true,
+			defaultData: true,
+			contactCustomFields: {
+				select: {
+					id: true,
+					customFieldId: true,
+					data: true,
+					contactId: true,
+				},
+			},
+		},
+	})
+	return json({referrer, customFields})
 }
 
 export default function NewContact() {
-	const {referrer} = useLoaderData<typeof loader>()
+	const {referrer, customFields} = useLoaderData<typeof loader>()
 	const [open, setOpen] = useState(false)
 	const navigate = useNavigate()
 	const onOpenChange = useCallback(
@@ -36,7 +54,7 @@ export default function NewContact() {
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
 			<DialogContent className="max-h-[90%] overflow-scroll max-w-4xl">
-				<ContactForm referrer={referrer} />
+				<ContactForm referrer={referrer} clientCustomFields={customFields} />
 			</DialogContent>
 		</Dialog>
 	)

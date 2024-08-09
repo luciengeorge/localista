@@ -246,7 +246,6 @@ export async function action({request}: ActionFunctionArgs) {
 					}
 
 					const parsedCustomFields = CustomFieldSchema.parse(customFields)
-					console.log(parsedCustomFields)
 					await Promise.all(
 						Object.entries(parsedCustomFields).map(
 							async ([customFieldName, properties]) => {

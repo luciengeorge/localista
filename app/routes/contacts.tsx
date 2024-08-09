@@ -11,7 +11,11 @@ import {
 	useLoaderData,
 	useSearchParams,
 } from '@remix-run/react'
-import {ContactsTable, EmptyState} from '~/components/contacts_table'
+import {
+	ContactsTable,
+	EmptyState,
+	type Action,
+} from '~/components/contacts_table'
 import {UserRemoveIcon} from '~/components/icons/user_remove_icon'
 import {buttonVariants} from '~/components/ui/button'
 import {requireUser} from '~/utils/auth.server.ts'
@@ -134,6 +138,26 @@ export default function Contacts() {
 
 	const [searchParams] = useSearchParams()
 	const searchQuery = searchParams.get('q')
+	const actions = [
+		{
+			type: 'link',
+			to: '/contacts/new',
+			text: 'Add contact',
+			id: 'add-contact',
+		},
+		{
+			type: 'link',
+			to: '/contacts/import',
+			text: 'Import contacts',
+			id: 'import-contacts',
+		},
+		{
+			type: 'link',
+			to: '/groups/new',
+			text: 'New Group',
+			id: 'new-group',
+		},
+	] as Array<Action>
 
 	return (
 		<div className="flex flex-col h-[calc(100dvh-172px)]">
@@ -145,6 +169,7 @@ export default function Contacts() {
 				columns={columns}
 				pagination={pagination}
 				visibleCustomFields={visibleCustomFields}
+				actions={actions}
 			>
 				<EmptyState>
 					<div className="flex flex-col items-center justify-center gap-3">

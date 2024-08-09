@@ -184,7 +184,6 @@ export function TaskForm({
 						: add(new Date(), {days: 1})
 				}
 				onSelect={value => {
-					console.log(value)
 					dueDateField.change(value?.toISOString())
 				}}
 				disabled={date => date < startOfDay(new Date())}

@@ -59,7 +59,7 @@ const PaginationLink = ({
 				variant: 'link',
 				size,
 			}),
-			isActive ? 'text-primary' : 'text-secondary',
+			isActive ? 'text-primary' : 'text-secondary-900',
 			className,
 		)}
 		{...props}

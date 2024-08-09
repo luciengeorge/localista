@@ -1,9 +1,9 @@
 import {ChevronDownIcon} from '@heroicons/react/24/outline'
 import {PlusCircleIcon} from '@heroicons/react/24/solid'
 import {CustomFieldDataType, type CustomField} from '@prisma/client'
-import {Link, useFetcher} from '@remix-run/react'
+import {Link, useFetcher, useSearchParams} from '@remix-run/react'
+import diff from 'arr-diff'
 import {capitalCase} from 'change-case'
-import {AnimatePresence, motion} from 'framer-motion'
 import {useCallback, useEffect, useRef, useState} from 'react'
 import {match} from 'ts-pattern'
 import {FETCHER_KEY, type action} from '~/routes/contacts'
@@ -29,7 +29,9 @@ import {
 import {Popover, PopoverContent, PopoverTrigger} from './ui/popover'
 import {Table, TableBody, TableHead, TableHeader, TableRow} from './ui/table'
 
-type Action =
+export const CONTACT_IDS_KEY = 'ids[]'
+
+export type Action =
 	| {type: 'link'; to: string; text: string; id: string}
 	| {
 			type: 'button'
@@ -46,6 +48,7 @@ export function ContactsTable({
 	pagination,
 	visibleCustomFields,
 	children,
+	actions = [],
 }: {
 	visibleColumns: Array<string>
 	hiddenColumns: Array<string>
@@ -59,39 +62,22 @@ export function ContactsTable({
 		Pick<CustomField, 'id' | 'name' | 'label' | 'datatype'>
 	>
 	children?: React.ReactNode
+	actions?: Array<Action>
 }) {
 	const [contactId, setContactId] = useState<string | null>(null)
 	const [indeterminate, setIndeterminate] = useState(false)
 	const [checked, setChecked] = useState(false)
-	const [selectedContacts, setSelectedContacts] = useState<
-		Array<EditableContact>
-	>([])
+	const [searchParams, setSearchParams] = useSearchParams()
+	const selectedContactIds = searchParams.getAll(CONTACT_IDS_KEY) || []
+	const [selectedContacts, setSelectedContacts] =
+		useState<Array<string>>(selectedContactIds)
 	const [customFieldDialogOpen, setCustomFieldDialogOpen] = useState(false)
 	const [selectedColumns, setSelectedColumns] = useState(hiddenColumns)
 	const fetcher = useFetcher<typeof action>({
 		key: FETCHER_KEY,
 	})
 	const checkbox = useRef<HTMLInputElement>(null)
-	const actions = [
-		{
-			type: 'link',
-			to: '/contacts/new',
-			text: 'Add contact',
-			id: 'add-contact',
-		},
-		{
-			type: 'link',
-			to: '/contacts/import',
-			text: 'Import contacts',
-			id: 'import-contacts',
-		},
-		{
-			type: 'link',
-			to: '/groups/new',
-			text: 'New Group',
-			id: 'new-group',
-		},
-	] as Array<Action>
+	const contactIds = contacts.map(contact => contact.id)
 
 	const handleOnClick = useCallback(
 		(event: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
@@ -117,7 +103,13 @@ export function ContactsTable({
 	)
 
 	function toggleAll() {
-		setSelectedContacts(checked || indeterminate ? [] : contacts)
+		setSelectedContacts(prev => {
+			if (checked || indeterminate) {
+				return diff(prev, contactIds)
+			} else {
+				return [...prev, ...contactIds]
+			}
+		})
 		setChecked(!checked && !indeterminate)
 		setIndeterminate(false)
 	}
@@ -127,50 +119,104 @@ export function ContactsTable({
 
 		const isIndeterminate =
 			selectedContacts.length > 0 && selectedContacts.length < contacts.length
-		setChecked(selectedContacts.length === contacts.length)
+		setChecked(diff(contactIds, selectedContacts)?.length === 0)
 		setIndeterminate(isIndeterminate)
 		checkbox.current.indeterminate = isIndeterminate
-	}, [contacts.length, selectedContacts])
+	}, [contactIds, contacts, contacts.length, selectedContacts])
+
+	useEffect(() => {
+		setSearchParams(prev => {
+			prev.delete(CONTACT_IDS_KEY)
+			selectedContacts.forEach(contactId => {
+				prev.append(CONTACT_IDS_KEY, contactId)
+			})
+
+			return prev
+		})
+	}, [selectedContacts, setSearchParams])
 
 	return (
 		<>
 			<div className="sm:flex sm:items-center justify-between my-2 gap-10">
-				<div className="sm:w-3/4 md:w-1/2 lg:w-2/5">
-					<SearchForm />
+				<div className="flex items-center grow gap-3">
+					<div className="max-w-lg grow">
+						<SearchForm />
+					</div>
+
+					{selectedContacts.length > 0 ? (
+						<div className="flex items-center justify-center h-9">
+							<NavigationMenu className="bg-white border rounded-xl shadow">
+								<NavigationMenuList className="bg-white rounded-xl">
+									<NavigationMenuItem className="bg-white rounded-l-xl">
+										<NavigationMenuLink
+											className={cn(
+												navigationMenuTriggerStyle(),
+												'bg-white !rounded-l-xl cursor-pointer hover:!bg-secondary-50 hover:!text-accent-foreground',
+											)}
+										>
+											Delete
+										</NavigationMenuLink>
+									</NavigationMenuItem>
+									<NavigationMenuItem className="bg-white rounded-md">
+										<NavigationMenuLink
+											className={cn(
+												navigationMenuTriggerStyle(),
+												'bg-white !rounded-md cursor-pointer hover:!bg-secondary-50 hover:!text-accent-foreground',
+											)}
+										>
+											Update
+										</NavigationMenuLink>
+									</NavigationMenuItem>
+									<NavigationMenuItem className="bg-white rounded-r-xl">
+										<NavigationMenuLink
+											className={cn(
+												navigationMenuTriggerStyle(),
+												'bg-white !rounded-r-xl cursor-pointer hover:!bg-secondary-50 hover:!text-accent-foreground',
+											)}
+										>
+											Create
+										</NavigationMenuLink>
+									</NavigationMenuItem>
+								</NavigationMenuList>
+							</NavigationMenu>
+						</div>
+					) : null}
 				</div>
 				<div className="mt-4 sm:mt-0 flex gap-3 shrink-0 justify-end">
-					<Popover>
-						<PopoverTrigger
-							className={cn(buttonVariants({variant: 'default'}), 'gap-3')}
-						>
-							<span>More</span> <ChevronDownIcon className="size-3" />
-						</PopoverTrigger>
-						<PopoverContent>
-							{actions.map(action =>
-								match(action)
-									.with({type: 'link'}, ({to, text, id}) => (
-										<Link
-											to={to}
-											key={id}
-											className="block px-4 py-2 text-sm hover:bg-gray-100 hover:text-gray-900 text-gray-700"
-										>
-											{text}
-										</Link>
-									))
-									.with({type: 'button'}, ({text, onClick, id}) => (
-										<button
-											type="button"
-											onClick={onClick}
-											key={id}
-											className="block w-full px-4 py-2 text-sm text-left hover:bg-gray-100 hover:text-gray-900 text-gray-700 ring-0 outline-0"
-										>
-											{text}
-										</button>
-									))
-									.exhaustive(),
-							)}
-						</PopoverContent>
-					</Popover>
+					{actions.length > 0 ? (
+						<Popover>
+							<PopoverTrigger
+								className={cn(buttonVariants({variant: 'default'}), 'gap-3')}
+							>
+								<span>More</span> <ChevronDownIcon className="size-3" />
+							</PopoverTrigger>
+							<PopoverContent>
+								{actions.map(action =>
+									match(action)
+										.with({type: 'link'}, ({to, text, id}) => (
+											<Link
+												to={to}
+												key={id}
+												className="block px-4 py-2 text-sm hover:bg-gray-100 hover:text-gray-900 text-gray-700"
+											>
+												{text}
+											</Link>
+										))
+										.with({type: 'button'}, ({text, onClick, id}) => (
+											<button
+												type="button"
+												onClick={onClick}
+												key={id}
+												className="block w-full px-4 py-2 text-sm text-left hover:bg-gray-100 hover:text-gray-900 text-gray-700 ring-0 outline-0"
+											>
+												{text}
+											</button>
+										))
+										.exhaustive(),
+								)}
+							</PopoverContent>
+						</Popover>
+					) : null}
 					<Popover>
 						<PopoverTrigger
 							className={cn(buttonVariants({variant: 'outline'}), 'gap-3')}
@@ -307,59 +353,16 @@ export function ContactsTable({
 							</Table>
 						</div>
 					</div>
-					<div className="flex items-center justify-end w-full py-8">
+					<div className="flex items-center justify-between w-full py-8">
+						<span className="shrink-0">
+							{selectedContacts.length > 0
+								? `${selectedContacts.length} contact${selectedContacts.length === 1 ? '' : 's'} selected`
+								: null}
+						</span>
 						<Pagination pagination={pagination} base="/contacts" />
 					</div>
 				</div>
 			)}
-			<AnimatePresence>
-				{selectedContacts.length > 0 ? (
-					<motion.div
-						key="nav-menu"
-						className="fixed bottom-10 inset-x-0"
-						initial={{y: -80, opacity: 0}}
-						animate={{y: 0, opacity: 1}}
-						exit={{y: 80, opacity: 0}}
-					>
-						<div className="flex items-center justify-center">
-							<NavigationMenu className="bg-white border rounded-full p-1">
-								<NavigationMenuList className="bg-white rounded-full">
-									<NavigationMenuItem className="bg-white rounded-l-full">
-										<NavigationMenuLink
-											className={cn(
-												navigationMenuTriggerStyle(),
-												'bg-white !rounded-l-full cursor-pointer hover:!bg-background hover:!text-accent-foreground',
-											)}
-										>
-											Delete
-										</NavigationMenuLink>
-									</NavigationMenuItem>
-									<NavigationMenuItem className="bg-white rounded-md">
-										<NavigationMenuLink
-											className={cn(
-												navigationMenuTriggerStyle(),
-												'bg-white !rounded-md cursor-pointer hover:!bg-background hover:!text-accent-foreground',
-											)}
-										>
-											Update
-										</NavigationMenuLink>
-									</NavigationMenuItem>
-									<NavigationMenuItem className="bg-white rounded-r-full">
-										<NavigationMenuLink
-											className={cn(
-												navigationMenuTriggerStyle(),
-												'bg-white !rounded-r-full cursor-pointer hover:!bg-background hover:!text-accent-foreground',
-											)}
-										>
-											Create
-										</NavigationMenuLink>
-									</NavigationMenuItem>
-								</NavigationMenuList>
-							</NavigationMenu>
-						</div>
-					</motion.div>
-				) : null}
-			</AnimatePresence>
 			<ContactPanel contactId={contactId} setContactId={setContactId} />
 			<CustomFieldFormDialog
 				open={customFieldDialogOpen}

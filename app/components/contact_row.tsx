@@ -42,8 +42,8 @@ export function ContactRow({
 	page?: number
 	setContactId: React.Dispatch<React.SetStateAction<string | null>>
 	visibleColumns: Array<string>
-	selectedContacts?: EditableContact[]
-	setSelectedContacts?: React.Dispatch<React.SetStateAction<EditableContact[]>>
+	selectedContacts?: Array<string>
+	setSelectedContacts?: React.Dispatch<React.SetStateAction<Array<string>>>
 }) {
 	const customFields = contact.client.customFields
 	const [open, setOpen] = useState(false)
@@ -68,7 +68,7 @@ export function ContactRow({
 		<TableRow key={contact.id}>
 			{selectedContacts && setSelectedContacts ? (
 				<TableCell className="td relative px-7 sm:w-12 sm:px-6" scope="row">
-					{selectedContacts.includes(contact) && (
+					{selectedContacts.includes(contact.id) && (
 						<div className="absolute inset-y-0 left-0 w-0.5 bg-primary-600" />
 					)}
 					<label htmlFor="select" className="sr-only">
@@ -79,12 +79,12 @@ export function ContactRow({
 						type="checkbox"
 						className="absolute left-4 top-1/2 -mt-2 h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-600"
 						value={contact.id}
-						checked={selectedContacts.includes(contact)}
+						checked={selectedContacts.includes(contact.id)}
 						onChange={e =>
 							setSelectedContacts(
 								e.target.checked
-									? [...selectedContacts, contact]
-									: selectedContacts.filter(p => p !== contact),
+									? [...selectedContacts, contact.id]
+									: selectedContacts.filter(p => p !== contact.id),
 							)
 						}
 					/>

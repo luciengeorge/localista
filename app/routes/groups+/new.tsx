@@ -37,7 +37,7 @@ export default function GroupNew() {
 								aria-hidden="true"
 							/>
 						</div>
-						<h2>Create a new group</h2>
+						<h1 className="heading">Create a new group</h1>
 					</div>
 					<GroupForm contacts={contacts} />
 				</div>

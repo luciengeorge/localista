@@ -28,8 +28,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const profile = await authenticator
 		.authenticate(providerName, request, {throwOnError: true})
 		.catch(async error => {
-			console.error('Error authenticating', error)
-			console.error(error)
 			const redirectToParam = redirectTo
 				? new URLSearchParams({redirectTo}).toString()
 				: ''

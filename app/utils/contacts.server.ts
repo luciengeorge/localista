@@ -57,7 +57,7 @@ export async function fetchContacts(
 	const totalPages = Math.ceil(totalContactCount / PAGE_SIZE)
 	const contacts = await prisma.contact.findMany({
 		take: PAGE_SIZE,
-		skip: (pageNumber - 1) * PAGE_SIZE,
+		skip: (pageNumber - 1) * PAGE_SIZE + 1,
 		where: {clientId: client.id, ...filter},
 		omit: {createdAt: true, updatedAt: true},
 		include: {

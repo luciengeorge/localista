@@ -110,7 +110,7 @@ export default function EditEvent() {
 
 	return (
 		<>
-			<h2 className="mb-10">Edit your event details</h2>
+			<h1 className="mb-10">Edit your event details</h1>
 			<EventForm
 				event={event}
 				localTimezone={localTimezone}

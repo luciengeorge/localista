@@ -92,7 +92,7 @@ export default function Events() {
 				<div className="sm:flex-auto">
 					<h1>Events</h1>
 				</div>
-				<div className="mt-4 sm:mt-0 sm:flex-none">
+				<div className="sm:flex-none">
 					<Link to="./new" className={buttonVariants({variant: 'primary'})}>
 						Add Event
 					</Link>
