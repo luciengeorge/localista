@@ -42,6 +42,7 @@ import {prisma} from '~/utils/db.server'
 import {checkHoneypot} from '~/utils/honeypot.server'
 import {
 	formatDateString,
+	getReferrerRoute,
 	isObjectEmpty,
 	mapCustomFieldData,
 	parseCustomFieldData,
@@ -122,6 +123,8 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 	const formData = await request.formData()
 	await validateCSRF(formData, request.headers)
 	checkHoneypot(formData)
+
+	const referrer = getReferrerRoute(request)
 
 	const submission = parseWithZod(formData, {
 		schema: ContactFormSchema.transform((data, ctx) => {
@@ -224,7 +227,7 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 		)
 	}
 
-	const {id, page, customFields, ...data} = submission.value
+	const {id, customFields, ...data} = submission.value
 
 	await prisma.$transaction(async () => {
 		await prisma.contact.upsert({
@@ -258,7 +261,7 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 		)
 	})
 
-	return await redirectWithToast(`/contacts?page=${page}`, {
+	return await redirectWithToast(referrer, {
 		description: `Contact ${id === '__new_contact__' ? 'created' : 'updated'}  successfully`,
 		status: 'success',
 	})
@@ -266,10 +269,10 @@ export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
 
 export function ContactForm({
 	contact,
-	page = '1',
+	referrer,
 }: {
 	contact?: EditableContact
-	page?: string
+	referrer: string
 }) {
 	const actionData = useActionData<typeof action>()
 	const phone = getParsedPhoneNumber(contact?.phone)
@@ -348,7 +351,6 @@ export function ContactForm({
 							contact?.id ? `/contacts/${contact.id}/edit` : '/contacts/new'
 						}
 					>
-						<input type="hidden" name="page" value={page} />
 						<AuthenticityTokenInput />
 						<HoneypotInputs />
 						{contact?.id ? (
@@ -456,7 +458,7 @@ export function ContactForm({
 							<div className="flex justify-end gap-3">
 								<Link
 									className="mt-3 inline-flex justify-center items-center rounded-md bg-white px-3 py-2 text-sm font-semibold !text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:col-start-1 sm:mt-0"
-									to={`/contacts?page=${page}`}
+									to={referrer}
 								>
 									Cancel
 								</Link>

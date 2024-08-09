@@ -5,6 +5,7 @@ import {useCallback, useEffect, useState} from 'react'
 import {Dialog, DialogContent} from '~/components/ui/dialog'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
+import {getReferrerRoute} from '~/utils/misc'
 import {ContactForm, action} from './__contact_form'
 
 export {action}
@@ -15,9 +16,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const {id} = params
 	invariantResponse(id, 'Contact ID is required', {status: 400})
 
-	const url = new URL(request.url)
-	const searchParams = url.searchParams
-	const page = searchParams.get('page') || '1'
 	const contact = await prisma.contact.findUnique({
 		where: {id},
 		omit: {createdAt: true, updatedAt: true},
@@ -67,21 +65,22 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	})
 	invariantResponse(contact, 'Not Found', {status: 404})
 
-	return json({contact, page})
+	const referrer = getReferrerRoute(request)
+	return json({contact, referrer})
 }
 
 export default function EditContact() {
-	const {contact, page} = useLoaderData<typeof loader>()
+	const {contact, referrer} = useLoaderData<typeof loader>()
 	const [open, setOpen] = useState(false)
 	const navigate = useNavigate()
 	const onOpenChange = useCallback(
 		(value: boolean) => {
 			setOpen(value)
 			if (!value) {
-				setTimeout(() => navigate(`/contacts?page=${page}`), 200)
+				setTimeout(() => navigate(referrer), 200)
 			}
 		},
-		[navigate, page],
+		[navigate, referrer],
 	)
 
 	useEffect(() => {
@@ -91,7 +90,7 @@ export default function EditContact() {
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
 			<DialogContent className="max-h-[90%] overflow-scroll max-w-4xl">
-				<ContactForm contact={contact} page={page} />
+				<ContactForm contact={contact} referrer={referrer} />
 			</DialogContent>
 		</Dialog>
 	)

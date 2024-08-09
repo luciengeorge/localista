@@ -361,8 +361,8 @@ export function ComboboxField({
 											'relative cursor-pointer select-none py-2 px-3 pr-9 w-full',
 											selected.includes(option)
 												? '!bg-primary-600 !text-white'
-												: 'text-gray-900',
-											activeOption === option && 'bg-primary-100',
+												: 'text-secondary-950',
+											activeOption === option && 'bg-background',
 										)}
 									>
 										{prop => (

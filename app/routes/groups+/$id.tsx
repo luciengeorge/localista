@@ -13,8 +13,8 @@ import {
 } from '@remix-run/node'
 import {Link, useLoaderData} from '@remix-run/react'
 import {ContactsTable, EmptyState} from '~/components/contacts_table'
-import {ContactAddIcon} from '~/components/icons/contact_add_icon'
 import {EditIcon} from '~/components/icons/edit_icon'
+import {UserRemoveIcon} from '~/components/icons/user_remove_icon'
 import {buttonVariants} from '~/components/ui/button'
 import {requireUser} from '~/utils/auth.server'
 import {fetchContacts} from '~/utils/contacts.server'
@@ -138,7 +138,7 @@ export default function Group() {
 	return (
 		<div className="flex flex-col h-[calc(100dvh-172px)]">
 			<div className="flex items-center justify-between mb-3">
-				<h2 className="heading">{group.name}</h2>
+				<h2>{group.name}</h2>
 				<Link
 					to="./edit"
 					className={cn(
@@ -158,25 +158,29 @@ export default function Group() {
 				pagination={pagination}
 			>
 				<EmptyState>
-					<h3>There are no contacts in this group yet.</h3>
-					<div>
+					<div className="flex flex-col items-center justify-center gap-3">
+						<UserRemoveIcon className="size-24" />
+						<h3>You have no contacts</h3>
+						<span className="text-center">
+							But you're in the right place! Start by building your CRM
+						</span>
 						<Link
-							to="./edit"
-							className={cn(
-								buttonVariants({variant: 'link'}),
-								'group flex flex-col items-center justify-center gap-4 h-auto text-secondary-700 hover:text-primary',
-							)}
+							to="/contacts/import"
+							className={buttonVariants({variant: 'primary', size: 'xl'})}
 						>
-							<ContactAddIcon className="mx-auto w-24 h-24" />
-							<span
-								className={cn(
-									buttonVariants({variant: 'primary'}),
-									'text-center',
-								)}
-							>
-								Add contacts now
-							</span>
+							Let's do it!
 						</Link>
+						<div className="flex flex-col gap-1">
+							<span className="text-center">
+								Or add a single contact{' '}
+								<Link
+									to="/contacts/new"
+									className="text-primary hover:text-primary-700"
+								>
+									here
+								</Link>
+							</span>
+						</div>
 					</div>
 				</EmptyState>
 			</ContactsTable>

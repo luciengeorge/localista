@@ -466,18 +466,15 @@ export default function EventDetails() {
 					<div className="order-1 sm:order-2">
 						<AspectRatio ratio={1 / 1}>
 							{event.image?.variants[0]?.url ? (
-								<div className="w-full h-full rounded-lg relative before:contents[''] before:absolute before:inset-0 before:z-10 before:w-full before:h-full before:bg-gradient-to-t before:from-black/40 before:to-black/40 before:rounded-lg">
+								<div className="w-full h-full rounded-lg relative">
 									<img
 										src={event.image.variants[0].url}
 										alt={event.title}
 										onLoad={() => setImageLoaded(true)}
 										loading="lazy"
-										className={cn(
-											'w-full h-full object-cover object-center rounded-lg',
-											{
-												'animate-bg-pulse': !imageLoaded,
-											},
-										)}
+										className={cn('w-full object-contain rounded-lg', {
+											'animate-bg-pulse': !imageLoaded,
+										})}
 									/>
 								</div>
 							) : (

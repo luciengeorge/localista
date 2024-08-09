@@ -1,6 +1,7 @@
 import {json, type LoaderFunctionArgs} from '@remix-run/node'
 import {Link, useLoaderData} from '@remix-run/react'
 import {GroupRow} from '~/components/group_row'
+import {UserGroupIcon} from '~/components/icons/user_group_icon'
 import {buttonVariants} from '~/components/ui/button'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
@@ -66,11 +67,25 @@ export default function Groups() {
 					New Group
 				</Link>
 			</div>
-			<ul className="divide-y divide-gray-100">
-				{groups.map(group => (
-					<GroupRow group={group} key={group.id} />
-				))}
-			</ul>
+			{groups.length > 0 ? (
+				<ul className="divide-y divide-gray-100">
+					{groups.map(group => (
+						<GroupRow group={group} key={group.id} />
+					))}
+				</ul>
+			) : (
+				<div className="w-full h-full flex flex-col items-center justify-center gap-3">
+					<UserGroupIcon className="size-24" />
+					<h3>You don't have any groups yet</h3>
+					<Link
+						to="./new"
+						className={buttonVariants({variant: 'primary', size: 'xl'})}
+					>
+						<span className="text-center">Create your first group now</span>
+					</Link>
+					.
+				</div>
+			)}
 		</div>
 	)
 }

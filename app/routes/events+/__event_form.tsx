@@ -87,7 +87,7 @@ export const EventFormSchema = z
 	.object({
 		id: z.string().optional(),
 		title: z.string({message: 'Please enter a title'}),
-		description: z.string({message: 'An event without description? No way!'}),
+		description: z.string({message: 'Please enter a description'}),
 		startDate: z.date({message: 'Start date must be a valid date'}),
 		endDate: z.date({message: 'End date must be a valid date'}),
 		timezone: z.string({message: 'Please select a timezone'}),

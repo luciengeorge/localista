@@ -118,8 +118,11 @@
 		@apply font-medium text-secondary-700 hover:text-primary;
 	}
 
-	input:-internal-autofill-selected {
-		background-color: var(--input) !important;
+	input:-webkit-autofill,
+	input:-webkit-autofill:hover,
+	input:-webkit-autofill:focus {
+		-webkit-text-fill-color: var(--foreground) !important;
+		-webkit-box-shadow: 0 0 0px 40rem var(--background) inset !important;
 	}
 
 	input::-webkit-datetime-edit-day-field:focus,

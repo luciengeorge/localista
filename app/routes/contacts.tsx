@@ -12,7 +12,8 @@ import {
 	useSearchParams,
 } from '@remix-run/react'
 import {ContactsTable, EmptyState} from '~/components/contacts_table'
-import {ContactAddIcon} from '~/components/icons/contact_add_icon'
+import {UserRemoveIcon} from '~/components/icons/user_remove_icon'
+import {buttonVariants} from '~/components/ui/button'
 import {requireUser} from '~/utils/auth.server.ts'
 import {fetchContacts} from '~/utils/contacts.server'
 import {
@@ -146,23 +147,31 @@ export default function Contacts() {
 				visibleCustomFields={visibleCustomFields}
 			>
 				<EmptyState>
-					<h3>
-						{searchQuery
-							? 'No results found'
-							: "You don't have any contacts yet"}
-					</h3>
-					<div>
+					<div className="flex flex-col items-center justify-center gap-3">
+						<UserRemoveIcon className="size-24" />
+						<h3>{searchQuery ? 'No results found' : 'You have no contacts'}</h3>
+						<span className="text-center">
+							{searchQuery
+								? 'Add more contacts now'
+								: "But you're in the right place! Start by building your CRM"}
+						</span>
 						<Link
-							to="./new"
-							className="group flex flex-col items-center justify-center gap-4"
+							to="/contacts/import"
+							className={buttonVariants({variant: 'primary', size: 'xl'})}
 						>
-							<ContactAddIcon className="mx-auto w-24 h-24" />
-							<span className="text-center">
-								{searchQuery
-									? 'Add more contacts now'
-									: 'Add your first contact now'}
-							</span>
+							Let's do it!
 						</Link>
+						<div className="flex flex-col gap-1">
+							<span className="text-center">
+								Or add a single contact{' '}
+								<Link
+									to="/contacts/new"
+									className="text-primary hover:text-primary-700"
+								>
+									here
+								</Link>
+							</span>
+						</div>
 					</div>
 				</EmptyState>
 			</ContactsTable>
