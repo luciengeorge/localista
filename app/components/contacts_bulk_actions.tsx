@@ -3,6 +3,7 @@ import {useCallback, useEffect} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {type loader as eventsLoader} from '~/routes/api+/events+/index'
+import {type loader as groupsLoader} from '~/routes/api+/groups+/index'
 import {type action as guestsAction} from '~/routes/events+/$eventId_+/guests'
 import {
 	Menubar,
@@ -19,28 +20,34 @@ interface ContactsBulkActionsProps {
 export function ContactsBulkActions({
 	selectedContactIds,
 }: ContactsBulkActionsProps) {
-	const fetcher = useFetcher<typeof eventsLoader>()
-	const submitFetcher = useFetcher<typeof guestsAction>()
+	const eventsFetcher = useFetcher<typeof eventsLoader>()
+	const submitGuestsFetcher = useFetcher<typeof guestsAction>()
 	const handleOnClick = useCallback(
 		(e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
 			const form = e.currentTarget.querySelector('form')
 			if (form) {
-				submitFetcher.submit(form)
+				submitGuestsFetcher.submit(form)
 			}
 		},
-		[submitFetcher],
+		[submitGuestsFetcher],
 	)
+	const groupsFetcher = useFetcher<typeof groupsLoader>()
 
 	useEffect(() => {
-		if (fetcher.state === 'idle' && !fetcher.data) {
-			fetcher.load('/api/events')
+		if (eventsFetcher.state === 'idle' && !eventsFetcher.data) {
+			eventsFetcher.load('/api/events')
 		}
-	}, [fetcher])
+	}, [eventsFetcher])
+
+	useEffect(() => {
+		if (groupsFetcher.state === 'idle' && !groupsFetcher.data) {
+			groupsFetcher.load('/api/groups')
+		}
+	}, [groupsFetcher])
 
 	if (selectedContactIds.size === 0) {
 		return null
 	}
-
 	return (
 		<div className="flex items-center justify-center h-9">
 			<Menubar>
@@ -49,23 +56,25 @@ export function ContactsBulkActions({
 						Add to event
 					</MenubarTrigger>
 					<MenubarContent>
-						{!fetcher.data ? (
-							<span className="text-gray-500 italic">Loading events...</span>
+						{!eventsFetcher.data ? (
+							<span className="text-gray-500 italic px-3">
+								Loading events...
+							</span>
 						) : (
-							fetcher.data.events.map(event => (
+							eventsFetcher.data.events.map(event => (
 								<MenubarItem
 									className="cursor-pointer"
 									key={event.id}
 									onClick={handleOnClick}
 								>
-									<fetcher.Form
+									<eventsFetcher.Form
 										action={`/events/${event.id}/guests`}
 										method="POST"
 									>
 										<AuthenticityTokenInput />
 										<HoneypotInputs />
 										<button type="submit">{event.title}</button>
-									</fetcher.Form>
+									</eventsFetcher.Form>
 								</MenubarItem>
 							))
 						)}
@@ -76,23 +85,25 @@ export function ContactsBulkActions({
 						Add to group
 					</MenubarTrigger>
 					<MenubarContent>
-						{!fetcher.data ? (
-							<span className="text-gray-500 italic">Loading events...</span>
+						{!groupsFetcher.data ? (
+							<span className="text-gray-500 italic px-3">
+								Loading groups...
+							</span>
 						) : (
-							fetcher.data.events.map(event => (
+							groupsFetcher.data.groups.map(group => (
 								<MenubarItem
 									className="cursor-pointer"
-									key={event.id}
+									key={group.id}
 									onClick={handleOnClick}
 								>
-									<fetcher.Form
-										action={`/events/${event.id}/guests`}
+									<eventsFetcher.Form
+										action={`/api/groups/${group.id}/members`}
 										method="POST"
 									>
 										<AuthenticityTokenInput />
 										<HoneypotInputs />
-										<button type="submit">{event.title}</button>
-									</fetcher.Form>
+										<button type="submit">{group.name}</button>
+									</eventsFetcher.Form>
 								</MenubarItem>
 							))
 						)}

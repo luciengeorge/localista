@@ -124,7 +124,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	)
 
 	const {contacts, totalPages, selectedContactIds, contactsSession} =
-		await fetchContacts(request, visibleCustomFields)
+		await fetchContacts(request, params, visibleCustomFields)
 
 	return json(
 		{

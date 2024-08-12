@@ -82,7 +82,7 @@ function useSelectedContactIds() {
 	return data.selectedContactIds
 }
 
-export async function loader({request}: LoaderFunctionArgs) {
+export async function loader({request, params}: LoaderFunctionArgs) {
 	const {client} = await requireUser(request)
 	const url = new URL(request.url)
 	const searchParams = url.searchParams
@@ -119,7 +119,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 	)
 
 	const {contacts, totalPages, selectedContactIds, contactsSession} =
-		await fetchContacts(request, visibleCustomFields)
+		await fetchContacts(request, params, visibleCustomFields)
 
 	return json(
 		{

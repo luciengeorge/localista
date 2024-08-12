@@ -1,0 +1,65 @@
+import {
+	type ActionFunctionArgs,
+	type LoaderFunctionArgs,
+	redirect,
+} from '@remix-run/node'
+import {requireUser} from '~/utils/auth.server'
+import {getReferrerRoute} from '~/utils/misc'
+
+import {invariantResponse} from '@epic-web/invariant'
+import {contactsCookieKey, contactsStorage} from '~/utils/crm.server'
+import {prisma} from '~/utils/db.server'
+import {validatePostRequest} from '~/utils/forms.server'
+import {redirectWithToast} from '~/utils/toast.server'
+
+export async function loader({request}: LoaderFunctionArgs) {
+	await requireUser(request)
+	const referrer = getReferrerRoute(request)
+	return redirect(referrer)
+}
+
+export async function action({request, params}: ActionFunctionArgs) {
+	const {client} = await requireUser(request)
+	const id = params.id
+	invariantResponse(id, 'Group ID is required', {status: 400})
+
+	await validatePostRequest(request)
+
+	const group = await prisma.group.findUnique({
+		where: {id, clientId: client.id},
+		select: {id: true, name: true},
+	})
+	invariantResponse(group, 'Group not found', {status: 404})
+
+	const contactsSession = await contactsStorage.getSession(
+		request.headers.get('cookie'),
+	)
+	const contactIds = (
+		contactsSession.get(contactsCookieKey)
+			? JSON.parse(contactsSession.get(contactsCookieKey))
+			: []
+	) as Array<string>
+
+	const referrer = getReferrerRoute(request)
+	const result = await prisma.groupMember
+		.createMany({
+			data: contactIds.map(contactId => ({
+				groupId: group.id,
+				contactId: contactId,
+			})),
+		})
+		.catch(async () => {
+			throw await redirectWithToast(referrer, {
+				status: 'error',
+				title: 'Error',
+				description:
+					'Something went wrong while adding your contacts to your group',
+			})
+		})
+
+	return await redirectWithToast(referrer, {
+		status: 'success',
+		title: 'Contacts added to group',
+		description: `${result.count} contact${result.count === 1 ? '' : 's'} added to your ${group.name} group`,
+	})
+}

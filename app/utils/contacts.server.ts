@@ -1,4 +1,5 @@
 import {type CustomField} from '@prisma/client'
+import {type Params} from '@remix-run/react'
 import {BASE, PAGE_SIZE} from '~/routes/contacts'
 import {requireUser} from './auth.server'
 import {contactsCookieKey, contactsStorage, pathKey} from './crm.server'
@@ -7,10 +8,12 @@ import {ContactSchema} from './salesforce/schema.server'
 
 export async function fetchContacts(
 	request: Request,
+	params: Params,
 	visibleCustomFields: Array<Pick<CustomField, 'id'>>,
 ) {
 	const {client} = await requireUser(request)
 	const url = new URL(request.url)
+	const pathname = url.pathname
 	const searchParams = url.searchParams
 	const searchQuery = searchParams.get('q') || undefined
 	const page = searchParams.get('page') || '1'
@@ -49,6 +52,15 @@ export async function fetchContacts(
 		where: {
 			clientId: client.id,
 			...filter,
+			...(pathname.includes('/groups') && params.id
+				? {
+						members: {
+							some: {
+								groupId: params.id,
+							},
+						},
+					}
+				: {}),
 		},
 		cacheStrategy: {
 			ttl: 60,
@@ -59,7 +71,19 @@ export async function fetchContacts(
 	const contacts = await prisma.contact.findMany({
 		take: PAGE_SIZE,
 		skip: (pageNumber - 1) * PAGE_SIZE + 1,
-		where: {clientId: client.id, ...filter},
+		where: {
+			clientId: client.id,
+			...filter,
+			...(pathname.includes('/groups') && params.id
+				? {
+						members: {
+							some: {
+								groupId: params.id,
+							},
+						},
+					}
+				: {}),
+		},
 		omit: {createdAt: true, updatedAt: true},
 		include: {
 			client: {
@@ -114,7 +138,6 @@ export async function fetchContacts(
 	const contactsSession = await contactsStorage.getSession(
 		request.headers.get('cookie'),
 	)
-	const pathname = url.pathname
 	const cookiePath = contactsSession.get(pathKey)
 	if (cookiePath !== pathname) {
 		contactsSession.unset(pathKey)

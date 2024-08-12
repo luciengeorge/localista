@@ -126,7 +126,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			!hiddenColumns.includes(col) && !customFields.some(cf => cf.name === col),
 	)
 	const {contacts, totalPages, selectedContactIds, contactsSession} =
-		await fetchContacts(request, visibleCustomFields)
+		await fetchContacts(request, params, visibleCustomFields)
 
 	return json(
 		{
