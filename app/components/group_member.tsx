@@ -22,7 +22,7 @@ export function GroupMember({member}: {member: Member}) {
 					<dd>
 						<ContactAvatar
 							contact={member.contact}
-							className="ring-2 ring-white"
+							className="ring-2 ring-white size-7 !text-secondary-950 text-xs"
 						/>
 					</dd>
 				</TooltipTrigger>

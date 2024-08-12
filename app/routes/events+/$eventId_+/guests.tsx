@@ -1,6 +1,10 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {CustomFieldType} from '@prisma/client'
-import {type LoaderFunctionArgs, json} from '@remix-run/node'
+import {
+	json,
+	type ActionFunctionArgs,
+	type LoaderFunctionArgs,
+} from '@remix-run/node'
 import {Link, useFetcher, useLoaderData} from '@remix-run/react'
 import {ContactsTable, EmptyState} from '~/components/contacts_table'
 import {UserRemoveIcon} from '~/components/icons/user_remove_icon'
@@ -14,8 +18,16 @@ import {
 import {ContactSchema} from '~/routes/contacts_+/import'
 import {requireUser} from '~/utils/auth.server'
 import {fetchContacts} from '~/utils/contacts.server'
-import {contactsStorage, crmCookieKey, crmStorage} from '~/utils/crm.server'
+import {
+	contactsCookieKey,
+	contactsStorage,
+	crmCookieKey,
+	crmStorage,
+} from '~/utils/crm.server'
 import {prisma} from '~/utils/db.server'
+import {validatePostRequest} from '~/utils/forms.server'
+import {combineHeaders, getReferrerRoute} from '~/utils/misc'
+import {createToastHeaders, redirectWithToast} from '~/utils/toast.server'
 
 function useHiddenColumns() {
 	const data = useLoaderData<typeof loader>()
@@ -52,11 +64,11 @@ function useVisibleColumns() {
 
 export async function loader({request, params}: LoaderFunctionArgs) {
 	const {client} = await requireUser(request)
-	const id = params.id
-	invariantResponse(id, 'No event id provided', {status: 400})
+	const eventId = params.eventId
+	invariantResponse(eventId, 'No event id provided', {status: 400})
 
 	const event = await prisma.event.findUnique({
-		where: {id},
+		where: {id: eventId},
 		select: {
 			id: true,
 			guests: {
@@ -79,7 +91,9 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const searchParams = url.searchParams
 	const page = searchParams.get('page') || '1'
 	const pageNumber = parseInt(page, BASE)
-	const redirectTo = new URLSearchParams({redirectTo: `/events/${id}/guests`})
+	const redirectTo = new URLSearchParams({
+		redirectTo: `/events/${eventId}/guests`,
+	})
 	const importContactLink = ['/contacts/import', redirectTo].join('?')
 	const newContactLink = ['/contacts/new', redirectTo].join('?')
 	const crmSession = await crmStorage.getSession(request.headers.get('cookie'))
@@ -132,6 +146,60 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			headers: {
 				'set-cookie': await contactsStorage.commitSession(contactsSession),
 			},
+		},
+	)
+}
+
+export async function action({request, params}: ActionFunctionArgs) {
+	const {client} = await requireUser(request)
+	await validatePostRequest(request)
+
+	const eventId = params.eventId
+	invariantResponse(eventId, 'No event id provided', {status: 400})
+	const referrer = getReferrerRoute(request)
+
+	const event = await prisma.event.findUnique({
+		where: {id: eventId, clientId: client.id},
+		select: {id: true, title: true},
+	})
+	invariantResponse(event, 'Event not found', {status: 404})
+
+	const contactsSession = await contactsStorage.getSession(
+		request.headers.get('cookie'),
+	)
+	const selectedContactIds = (
+		contactsSession.get(contactsCookieKey)
+			? JSON.parse(contactsSession.get(contactsCookieKey))
+			: []
+	) as Array<string>
+
+	const result = await prisma.guest
+		.createMany({
+			data: selectedContactIds.map(contactId => ({
+				contactId,
+				eventId,
+			})),
+			skipDuplicates: true,
+		})
+		.catch(async () => {
+			throw await redirectWithToast(referrer, {
+				status: 'error',
+				title: 'Error',
+				description: 'Something went wrong',
+			})
+		})
+
+	return json(
+		{},
+		{
+			headers: combineHeaders(
+				await createToastHeaders({
+					status: 'success',
+					title: 'Guests added',
+					description: `${result.count} guest${result.count === 1 ? '' : 's'} added to your ${event.title} event`,
+				}),
+				{'set-cookie': await contactsStorage.destroySession(contactsSession)},
+			),
 		},
 	)
 }

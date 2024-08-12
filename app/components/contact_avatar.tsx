@@ -13,13 +13,9 @@ export function ContactAvatar({
 	const fullName = capitalCase(`${contact.firstName} ${contact.lastName}`)
 
 	return (
-		<Avatar>
-			<AvatarImage
-				src={contact.image?.variants[0].url}
-				alt={fullName}
-				className={className}
-			/>
-			<AvatarFallback className={cn('bg-secondary-100', className)}>
+		<Avatar className={className}>
+			<AvatarImage src={contact.image?.variants[0].url} alt={fullName} />
+			<AvatarFallback className={cn('bg-secondary-100')}>
 				{contact.firstName?.[0]?.toUpperCase()}
 				{contact.lastName?.[0]?.toUpperCase()}
 			</AvatarFallback>

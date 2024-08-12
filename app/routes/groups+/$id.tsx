@@ -18,12 +18,13 @@ import {UserRemoveIcon} from '~/components/icons/user_remove_icon'
 import {buttonVariants} from '~/components/ui/button'
 import {
 	BASE,
+	SELECT_CONTACTS_INTENT,
 	TOGGLE_COLUMN_INTENT,
 	type action as contactsAction,
 } from '~/routes/contacts'
 import {requireUser} from '~/utils/auth.server'
 import {fetchContacts} from '~/utils/contacts.server'
-import {crmCookieKey, crmStorage} from '~/utils/crm.server'
+import {contactsStorage, crmCookieKey, crmStorage} from '~/utils/crm.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {cn} from '~/utils/misc'
@@ -43,7 +44,7 @@ export type Member = Pick<GroupMember, 'id'> & {
 function useHiddenColumns() {
 	const data = useLoaderData<typeof loader>()
 	const fetcher = useFetcher<typeof contactsAction>({key: TOGGLE_COLUMN_INTENT})
-	if (fetcher.data?.columns) return fetcher.data.columns
+	if (fetcher.data?.intent === TOGGLE_COLUMN_INTENT) return fetcher.data.columns
 
 	return data.hiddenColumns
 }
@@ -60,6 +61,17 @@ function useVisibleColumns() {
 			!hiddenColumns.includes(col) &&
 			!data.customFields.some(cf => cf.name === col),
 	)
+}
+
+function useSelectedContactIds() {
+	const data = useLoaderData<typeof loader>()
+	const fetcher = useFetcher<typeof contactsAction>({
+		key: SELECT_CONTACTS_INTENT,
+	})
+	if (fetcher.data?.intent === SELECT_CONTACTS_INTENT)
+		return fetcher.data.contactIds
+
+	return data.selectedContactIds
 }
 
 export async function loader({request, params}: LoaderFunctionArgs) {
@@ -111,24 +123,30 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			!hiddenColumns.includes(col) && !customFields.some(cf => cf.name === col),
 	)
 
-	const {contacts, totalPages} = await fetchContacts(
-		request,
-		visibleCustomFields,
-	)
+	const {contacts, totalPages, selectedContactIds, contactsSession} =
+		await fetchContacts(request, visibleCustomFields)
 
-	return json({
-		group,
-		contacts,
-		pagination: {
-			currentPage: pageNumber,
-			totalPages,
+	return json(
+		{
+			group,
+			contacts,
+			pagination: {
+				currentPage: pageNumber,
+				totalPages,
+			},
+			visibleCustomFields,
+			columns,
+			visibleColumns,
+			hiddenColumns,
+			customFields,
+			selectedContactIds,
 		},
-		visibleCustomFields,
-		columns,
-		visibleColumns,
-		hiddenColumns,
-		customFields,
-	})
+		{
+			headers: {
+				'set-cookie': await contactsStorage.commitSession(contactsSession),
+			},
+		},
+	)
 }
 
 export async function action({request, params}: ActionFunctionArgs) {
@@ -157,6 +175,7 @@ export default function Group() {
 
 	const hiddenColumns = useHiddenColumns()
 	const visibleColumns = useVisibleColumns()
+	const selectedContactIds = useSelectedContactIds()
 
 	return (
 		<div className="flex flex-col h-[calc(100dvh-172px)]">
@@ -179,6 +198,7 @@ export default function Group() {
 				visibleCustomFields={visibleCustomFields}
 				columns={columns}
 				pagination={pagination}
+				ids={selectedContactIds}
 			>
 				<EmptyState>
 					<div className="flex flex-col items-center justify-center gap-3">

@@ -1,6 +1,6 @@
 import {json, type LoaderFunctionArgs} from '@remix-run/node'
 import {Link, useLoaderData} from '@remix-run/react'
-import {GroupRow} from '~/components/group_row'
+import {Group} from '~/components/group'
 import {UserGroupIcon} from '~/components/icons/user_group_icon'
 import {buttonVariants} from '~/components/ui/button'
 import {requireUser} from '~/utils/auth.server'
@@ -60,7 +60,7 @@ export default function Groups() {
 	const {groups} = useLoaderData<typeof loader>()
 
 	return (
-		<div className="flex flex-col h-full max-w-4xl mx-auto">
+		<div className="flex flex-col h-full">
 			<div className="sm:flex sm:items-center sm:justify-between mb-10">
 				<h1>Groups</h1>
 				<Link to="./new" className={cn(buttonVariants({variant: 'primary'}))}>
@@ -68,11 +68,11 @@ export default function Groups() {
 				</Link>
 			</div>
 			{groups.length > 0 ? (
-				<ul className="divide-y divide-gray-100">
+				<div className="grid sm:grid-cols-2 lg:grid-cols-3 ">
 					{groups.map(group => (
-						<GroupRow group={group} key={group.id} />
+						<Group group={group} key={group.id} />
 					))}
-				</ul>
+				</div>
 			) : (
 				<div className="w-full h-full flex flex-col items-center justify-center gap-3">
 					<UserGroupIcon className="size-24" />
