@@ -367,7 +367,7 @@ export default function EventDetails() {
 						/>
 					</div>
 				</div>
-				<div className="grid md:grid-cols-2 gap-10 relative">
+				<div className="grid md:grid-cols-2 gap-10">
 					<div className="flex flex-col gap-4 justify-between order-2 sm:order-1">
 						<div className="flex flex-col sm:flex-row sm:items-center gap-3">
 							<Calendar date={event.startDate} tz={event.timezone} />
@@ -425,19 +425,21 @@ export default function EventDetails() {
 										target="_blank"
 										className={cn(
 											buttonVariants({variant: 'link'}),
-											'flex items-center gap-3 w-full text-left justify-start text-secondary-950 group hover:bg-background',
+											'flex items-center gap-3 w-full text-left justify-start text-secondary-950 group hover:bg-background transition-all',
 										)}
 										download={name === 'Apple'}
 									>
-										<Icon className="size-4 group-hover:fill-primary" />
-										<span className="group-hover:text-primary">{name}</span>
+										<Icon className="size-4 group-hover:fill-primary group-hover:scale-110 transition-all" />
+										<span className="group-hover:text-primary transition-all">
+											{name}
+										</span>
 									</Link>
 								))}
 							</PopoverContent>
 						</Popover>
 						<div className="border-b w-full h-0" />
 						<div
-							className="prose prose-body lg:prose-xl [&>p]:leading-6 [&>p]:text-justify"
+							className="prose prose-body lg:prose-xl [&>p]:leading-6"
 							dangerouslySetInnerHTML={{
 								__html: event.description || 'No description provided',
 							}}
@@ -449,7 +451,7 @@ export default function EventDetails() {
 									<iframe
 										name="google-map"
 										title="google-map"
-										className={cn('w-full h-full sticky rounded-lg', {
+										className={cn('w-full h-full rounded-lg', {
 											'animate-bg-pulse': !mapLoaded,
 										})}
 										style={{border: 0}}
@@ -464,25 +466,30 @@ export default function EventDetails() {
 						) : null}
 					</div>
 					<div className="order-1 sm:order-2">
-						<AspectRatio ratio={1 / 1}>
-							{event.image?.variants[0]?.url ? (
-								<div className="w-full h-full rounded-lg relative">
-									<img
-										src={event.image.variants[0].url}
-										alt={event.title}
-										onLoad={() => setImageLoaded(true)}
-										loading="lazy"
-										className={cn('w-full object-contain rounded-lg', {
-											'animate-bg-pulse': !imageLoaded,
-										})}
-									/>
-								</div>
-							) : (
-								<div className="w-full h-full bg-secondary-100 rounded-lg flex items-center justify-center">
-									<LocalistaEnvelope className="size-1/4" />
-								</div>
-							)}
-						</AspectRatio>
+						<div className="sticky top-0">
+							<AspectRatio ratio={1 / 1}>
+								{event.image?.variants[0]?.url ? (
+									<div className="w-full h-full rounded-lg">
+										<img
+											src={event.image.variants[0].url}
+											alt={event.title}
+											onLoad={() => setImageLoaded(true)}
+											loading="lazy"
+											className={cn(
+												'w-full h-full object-cover object-center rounded-lg',
+												{
+													'animate-bg-pulse': !imageLoaded,
+												},
+											)}
+										/>
+									</div>
+								) : (
+									<div className="w-full h-full bg-secondary-100 rounded-lg flex items-center justify-center">
+										<LocalistaEnvelope className="size-1/4" />
+									</div>
+								)}
+							</AspectRatio>
+						</div>
 					</div>
 				</div>
 			</div>

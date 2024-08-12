@@ -37,7 +37,7 @@ export const batchUploadCloudflareImagesTask = task({
 				return
 			}
 
-			await uploadCloudflareImageTask.batchTriggerAndWait(
+			await uploadCloudflareImageTask.batchTrigger(
 				images.map(image => ({
 					payload: {
 						contactId: image.contactId,

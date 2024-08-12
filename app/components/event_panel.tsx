@@ -107,7 +107,7 @@ export function EventPanel({
 					<div className="px-4 pb-5 pt-5 sm:px-0 sm:pt-0">
 						<dl className="space-y-8 px-4 sm:space-y-6 sm:px-6">
 							<div>
-								<dt className="text-sm font-medium text-secondary-500 sm:w-40 sm:flex-shrink-0">
+								<dt className="text-sm font-medium text-secondary-700 sm:w-40 sm:flex-shrink-0">
 									Description
 								</dt>
 								<dd className="mt-1 text-sm text-secondary-950 sm:col-span-2">
@@ -120,7 +120,7 @@ export function EventPanel({
 										</div>
 									) : (
 										<SheetDescription
-											className="prose prose-body lg:prose-xl [&>p]:leading-6 [&>p]:text-justify"
+											className="prose prose-body lg:prose-xl [&>p]:leading-6"
 											dangerouslySetInnerHTML={{
 												__html: event.description || '',
 											}}
@@ -129,7 +129,7 @@ export function EventPanel({
 								</dd>
 							</div>
 							<div>
-								<dt className="text-sm font-medium text-secondary-500 sm:w-40 sm:flex-shrink-0">
+								<dt className="text-sm font-medium text-secondary-700 sm:w-40 sm:flex-shrink-0">
 									Location
 								</dt>
 								{loading ? (
@@ -145,7 +145,7 @@ export function EventPanel({
 								)}
 							</div>
 							<div>
-								<dt className="text-sm font-medium text-secondary-500 sm:w-40 sm:flex-shrink-0">
+								<dt className="text-sm font-medium text-secondary-700 sm:w-40 sm:flex-shrink-0">
 									Starts at
 								</dt>
 								{loading ? (
@@ -163,7 +163,7 @@ export function EventPanel({
 								)}
 							</div>
 							<div>
-								<dt className="text-sm font-medium text-secondary-500 sm:w-40 sm:flex-shrink-0">
+								<dt className="text-sm font-medium text-secondary-700 sm:w-40 sm:flex-shrink-0">
 									Ends at
 								</dt>
 								{loading ? (
@@ -181,7 +181,7 @@ export function EventPanel({
 								)}
 							</div>
 							<div>
-								<dt className="text-sm font-medium text-secondary-500 sm:w-40 sm:flex-shrink-0">
+								<dt className="text-sm font-medium text-secondary-700 sm:w-40 sm:flex-shrink-0">
 									Max Capacity
 								</dt>
 								<dd className="mt-1 text-sm text-secondary-950 sm:col-span-2">
@@ -194,7 +194,7 @@ export function EventPanel({
 							</div>
 							{event ? (
 								<SheetFooter>
-									<dt className="text-sm font-medium text-secondary-500 sm:w-40 sm:flex-shrink-0">
+									<dt className="text-sm font-medium text-secondary-700 sm:w-40 sm:flex-shrink-0">
 										<p className="sr-only">View event details</p>
 									</dt>
 									<dd className="mt-1 text-sm text-secondary-950 sm:col-span-2 flex justify-end">

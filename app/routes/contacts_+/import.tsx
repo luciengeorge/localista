@@ -38,7 +38,10 @@ import {
 	UploadFileSchema,
 	type action as parseAction,
 } from '~/routes/contacts_+/parse'
-import {type ImageToUploadSchema} from '~/tasks/batch_upload_cloudflare_images_task'
+import {
+	batchUploadCloudflareImagesTask,
+	type ImageToUploadSchema,
+} from '~/tasks/batch_upload_cloudflare_images_task'
 import {requireUser} from '~/utils/auth.server'
 import {getCode} from '~/utils/currencies'
 import {prisma} from '~/utils/db.server'
@@ -276,9 +279,13 @@ export async function action({request}: ActionFunctionArgs) {
 									select: {id: true, datatype: true},
 								})
 								if (customField) {
+									console.log({
+										value: properties.value,
+										parsedCurrency: parsecurrency(properties.value?.toString()),
+									})
 									const money =
 										customField.datatype === CustomFieldDataType.MONEY
-											? parsecurrency(properties.value)
+											? parsecurrency(properties.value?.toString())
 											: undefined
 
 									const currency =
@@ -286,7 +293,9 @@ export async function action({request}: ActionFunctionArgs) {
 											? getCode(money.symbol)
 											: money && Boolean(money.currency)
 												? money.currency
-												: null
+												: 'USD'
+
+									console.log({money, currency})
 									const data = money
 										? {
 												value: money.value,
@@ -322,9 +331,9 @@ export async function action({request}: ActionFunctionArgs) {
 		})
 	}
 
-	// void batchUploadCloudflareImagesTask.trigger({
-	// 	imagesToUpload: imagesToUpload,
-	// })
+	void batchUploadCloudflareImagesTask.trigger({
+		imagesToUpload: imagesToUpload,
+	})
 
 	return await redirectWithToast(redirectTo || '/contacts', {
 		status: 'success',

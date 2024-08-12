@@ -157,7 +157,7 @@ export default function Guests() {
 								to={importContactLink}
 								className={buttonVariants({variant: 'primary', size: 'xl'})}
 							>
-								Let's do it!
+								Let's do it
 							</Link>
 							<div className="flex flex-col gap-1">
 								<span className="text-center">

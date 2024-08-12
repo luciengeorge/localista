@@ -280,7 +280,7 @@ export default function PublicEvent() {
 								Description
 							</h2>
 							<div
-								className="prose prose-body lg:prose-xl [&>p]:leading-6 [&>p]:text-justify"
+								className="prose prose-body lg:prose-xl [&>p]:leading-6"
 								dangerouslySetInnerHTML={{
 									__html: event.description || 'No description provided',
 								}}
