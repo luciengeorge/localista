@@ -210,7 +210,7 @@ function App() {
 			<div className="flex w-dvw">
 				{!isPublicEventPage ? <Navbar user={user} /> : null}
 				<div className="grow h-screen overflow-scroll">
-					<main className="flex flex-col w-full h-full">
+					<main className="flex flex-col w-full h-full max-w-screen-4xl mx-auto">
 						<div className="p-4 sm:p-6 lg:p-8 grow overflow-y-scroll min-h-dvh relative">
 							<Outlet />
 						</div>

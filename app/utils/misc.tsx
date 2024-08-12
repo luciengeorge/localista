@@ -4,6 +4,7 @@ import {
 	type Prisma,
 } from '@prisma/client'
 import {useFormAction, useNavigation} from '@remix-run/react'
+import diff from 'arr-diff'
 import clsx, {type ClassValue} from 'clsx'
 import {parseAcceptLanguage} from 'intl-parse-accept-language'
 import {type FieldType} from 'jsforce'
@@ -414,4 +415,24 @@ export function createPageLink(
 		params.set(key, value)
 	})
 	return `?${params.toString()}`
+}
+
+export function computeNewIds({
+	checked,
+	indeterminate,
+	selectedContactIds,
+	contactIds,
+}: {
+	checked: boolean
+	indeterminate: boolean
+	selectedContactIds: Set<string>
+	contactIds: Array<string>
+}) {
+	if (checked || indeterminate) {
+		const newIds = diff([...selectedContactIds], contactIds)
+		return new Set(newIds)
+	} else {
+		const newIds = [...selectedContactIds, ...contactIds]
+		return new Set(newIds)
+	}
 }

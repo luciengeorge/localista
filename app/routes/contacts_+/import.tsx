@@ -279,10 +279,6 @@ export async function action({request}: ActionFunctionArgs) {
 									select: {id: true, datatype: true},
 								})
 								if (customField) {
-									console.log({
-										value: properties.value,
-										parsedCurrency: parsecurrency(properties.value?.toString()),
-									})
 									const money =
 										customField.datatype === CustomFieldDataType.MONEY
 											? parsecurrency(properties.value?.toString())
@@ -295,7 +291,6 @@ export async function action({request}: ActionFunctionArgs) {
 												? money.currency
 												: 'USD'
 
-									console.log({money, currency})
 									const data = money
 										? {
 												value: money.value,

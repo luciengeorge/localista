@@ -7,21 +7,33 @@ import {UserRemoveIcon} from '~/components/icons/user_remove_icon'
 import {buttonVariants} from '~/components/ui/button'
 import {
 	BASE,
-	FETCHER_KEY,
+	SELECT_CONTACTS_INTENT,
+	TOGGLE_COLUMN_INTENT,
 	type action as contactsAction,
 } from '~/routes/contacts'
 import {ContactSchema} from '~/routes/contacts_+/import'
 import {requireUser} from '~/utils/auth.server'
 import {fetchContacts} from '~/utils/contacts.server'
-import {crmCookieKey, crmStorage} from '~/utils/crm.server'
+import {contactsStorage, crmCookieKey, crmStorage} from '~/utils/crm.server'
 import {prisma} from '~/utils/db.server'
 
 function useHiddenColumns() {
 	const data = useLoaderData<typeof loader>()
-	const fetcher = useFetcher<typeof contactsAction>({key: FETCHER_KEY})
-	if (fetcher.data?.columns) return fetcher.data.columns
+	const fetcher = useFetcher<typeof contactsAction>({key: TOGGLE_COLUMN_INTENT})
+	if (fetcher.data?.intent === TOGGLE_COLUMN_INTENT) return fetcher.data.columns
 
 	return data.hiddenColumns
+}
+
+function useSelectedContactIds() {
+	const data = useLoaderData<typeof loader>()
+	const fetcher = useFetcher<typeof contactsAction>({
+		key: SELECT_CONTACTS_INTENT,
+	})
+	if (fetcher.data?.intent === SELECT_CONTACTS_INTENT)
+		return fetcher.data.contactIds
+
+	return data.selectedContactIds
 }
 
 function useVisibleColumns() {
@@ -99,23 +111,29 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		col =>
 			!hiddenColumns.includes(col) && !customFields.some(cf => cf.name === col),
 	)
-	const {contacts, totalPages} = await fetchContacts(
-		request,
-		visibleCustomFields,
-	)
+	const {contacts, totalPages, selectedContactIds, contactsSession} =
+		await fetchContacts(request, visibleCustomFields)
 
-	return json({
-		event,
-		importContactLink,
-		newContactLink,
-		contacts,
-		pagination: {currentPage: pageNumber, totalPages},
-		visibleCustomFields,
-		customFields,
-		columns,
-		visibleColumns,
-		hiddenColumns,
-	})
+	return json(
+		{
+			event,
+			importContactLink,
+			newContactLink,
+			contacts,
+			pagination: {currentPage: pageNumber, totalPages},
+			visibleCustomFields,
+			customFields,
+			columns,
+			visibleColumns,
+			hiddenColumns,
+			selectedContactIds,
+		},
+		{
+			headers: {
+				'set-cookie': await contactsStorage.commitSession(contactsSession),
+			},
+		},
+	)
 }
 
 export default function Guests() {
@@ -131,6 +149,7 @@ export default function Guests() {
 	const guests = event.guests
 	const hiddenColumns = useHiddenColumns()
 	const visibleColumns = useVisibleColumns()
+	const selectedContactIds = useSelectedContactIds()
 
 	return (
 		<div className="flex flex-col h-full">
@@ -145,6 +164,7 @@ export default function Guests() {
 					hiddenColumns={hiddenColumns}
 					visibleCustomFields={visibleCustomFields}
 					pagination={pagination}
+					ids={selectedContactIds}
 				>
 					<EmptyState>
 						<div className="flex flex-col items-center justify-center gap-3 h-full">

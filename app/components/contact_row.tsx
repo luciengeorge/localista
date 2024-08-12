@@ -2,9 +2,10 @@ import {MinusIcon} from '@heroicons/react/24/outline'
 import {type SerializeFrom} from '@remix-run/node'
 import {Link, useFetcher} from '@remix-run/react'
 import {capitalCase} from 'change-case'
-import {useState} from 'react'
+import {useCallback, useState} from 'react'
 import {parsePhoneNumber} from 'react-phone-number-input'
 import {match} from 'ts-pattern'
+import {SELECT_CONTACTS_INTENT, type action} from '~/routes/contacts'
 import {type action as createCustomTagAction} from '~/routes/contacts+/$contactId+/contactTags'
 import {type EditableContact} from '~/routes/contacts+/__contact_form'
 import {cn} from '~/utils/misc'
@@ -12,7 +13,10 @@ import {ChannelForm} from './channel_form'
 import {ConfirmDeleteDialog} from './confirm_delete_dialog'
 import {ContactAvatar} from './contact_avatar'
 import {ContactTagForm} from './contact_tag_form'
-import {CreateContactTagForm, FETCHER_KEY} from './create_contact_tag_form'
+import {
+	CreateContactTagForm,
+	TOGGLE_COLUMN_INTENT,
+} from './create_contact_tag_form'
 import {CustomField} from './custom_field'
 import {ArrowExpandIcon} from './icons/arrow_expand_icon'
 import {EditIcon} from './icons/edit_icon'
@@ -22,7 +26,9 @@ import {TableCell, TableRow} from './ui/table'
 
 function useOptimisticTags({contact}: {contact: EditableContact}) {
 	const contactTags = contact.contactTags
-	const fetcher = useFetcher<typeof createCustomTagAction>({key: FETCHER_KEY})
+	const fetcher = useFetcher<typeof createCustomTagAction>({
+		key: TOGGLE_COLUMN_INTENT,
+	})
 	const tagName = fetcher.formData?.get('name') as string
 	if (tagName) {
 		return [...contactTags, {id: 'new', tag: {name: tagName}}]
@@ -35,17 +41,20 @@ export function ContactRow({
 	page,
 	setContactId,
 	visibleColumns,
-	selectedContacts,
-	setSelectedContacts,
+	selectedContactIds,
+	setSelectedContactIds,
 }: {
 	contact: SerializeFrom<EditableContact>
 	page?: number
 	setContactId: React.Dispatch<React.SetStateAction<string | null>>
 	visibleColumns: Array<string>
-	selectedContacts?: Array<string>
-	setSelectedContacts?: React.Dispatch<React.SetStateAction<Array<string>>>
+	selectedContactIds: Set<string>
+	setSelectedContactIds: React.Dispatch<React.SetStateAction<Set<string>>>
 }) {
 	const customFields = contact.client.customFields
+	const contactsFetcher = useFetcher<typeof action>({
+		key: SELECT_CONTACTS_INTENT,
+	})
 	const [open, setOpen] = useState(false)
 	const birthdate = contact.birthdate ? (
 		new Date(contact.birthdate).toLocaleDateString('en-US', {
@@ -63,14 +72,36 @@ export function ContactRow({
 	)
 	const fullName = capitalCase(`${contact.firstName} ${contact.lastName}`)
 	const contactTags = useOptimisticTags({contact})
+	const onChange = useCallback(
+		(e: React.ChangeEvent<HTMLInputElement>) => {
+			setSelectedContactIds(() => {
+				e.target.checked
+					? selectedContactIds.add(contact.id)
+					: selectedContactIds.delete(contact.id)
+				return selectedContactIds
+			})
+			contactsFetcher.submit(
+				{
+					contactIds: [...selectedContactIds],
+					intent: SELECT_CONTACTS_INTENT,
+				},
+				{
+					method: 'POST',
+					encType: 'application/json',
+					action: '/contacts',
+				},
+			)
+		},
+		[contact.id, contactsFetcher, selectedContactIds, setSelectedContactIds],
+	)
 
 	return (
 		<TableRow key={contact.id}>
-			{selectedContacts && setSelectedContacts ? (
+			{selectedContactIds ? (
 				<TableCell className="td relative px-7 sm:w-12 sm:px-6" scope="row">
-					{selectedContacts.includes(contact.id) && (
+					{selectedContactIds.has(contact.id) ? (
 						<div className="absolute inset-y-0 left-0 w-0.5 bg-primary-600" />
-					)}
+					) : null}
 					<label htmlFor="select" className="sr-only">
 						select {capitalCase(`${contact.firstName} ${contact.lastName}`)}
 					</label>
@@ -79,14 +110,8 @@ export function ContactRow({
 						type="checkbox"
 						className="absolute left-4 top-1/2 -mt-2 h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-600"
 						value={contact.id}
-						checked={selectedContacts.includes(contact.id)}
-						onChange={e =>
-							setSelectedContacts(
-								e.target.checked
-									? [...selectedContacts, contact.id]
-									: selectedContacts.filter(p => p !== contact.id),
-							)
-						}
+						checked={selectedContactIds.has(contact.id)}
+						onChange={onChange}
 					/>
 				</TableCell>
 			) : null}

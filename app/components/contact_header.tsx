@@ -11,7 +11,10 @@ import {type CustomFieldDataType} from '@prisma/client'
 import {Link, useFetcher, useSearchParams} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {useCallback, useState} from 'react'
-import {FETCHER_KEY, type action as contactsAction} from '~/routes/contacts'
+import {
+	TOGGLE_COLUMN_INTENT,
+	type action as contactsAction,
+} from '~/routes/contacts'
 import {createPageLink} from '~/utils/misc'
 import {ConfirmDeleteDialog} from './confirm_delete_dialog'
 import {Button} from './ui/button'
@@ -43,7 +46,7 @@ export function ContactHeader({
 	const [searchParams] = useSearchParams()
 	const sortBy = searchParams.get('sortBy') || 'firstName'
 	const direction = searchParams.get('direction') || 'asc'
-	const fetcher = useFetcher<typeof contactsAction>({key: FETCHER_KEY})
+	const fetcher = useFetcher<typeof contactsAction>({key: TOGGLE_COLUMN_INTENT})
 	const [open, setOpen] = useState(false)
 
 	const handleOnClick = useCallback(() => {
@@ -57,11 +60,14 @@ export function ContactHeader({
 			return prev
 		})
 
-		fetcher.submit(selectedColumns, {
-			method: 'POST',
-			encType: 'application/json',
-			action: '/contacts',
-		})
+		fetcher.submit(
+			{columns: selectedColumns, intent: TOGGLE_COLUMN_INTENT},
+			{
+				method: 'POST',
+				encType: 'application/json',
+				action: '/contacts',
+			},
+		)
 	}, [column, fetcher, selectedColumns, setSelectedColumns])
 
 	return (

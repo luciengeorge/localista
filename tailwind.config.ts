@@ -11,9 +11,6 @@ export default {
 		container: {
 			center: true,
 			padding: '2rem',
-			screens: {
-				'2xl': '1400px',
-			},
 		},
 		extend: {
 			colors: {
@@ -127,6 +124,10 @@ export default {
 				caption: ['1.125rem', {lineHeight: '1.5rem', fontWeight: '600'}],
 				/** 12px size / 16px high / bold */
 				button: ['0.75rem', {lineHeight: '1rem', fontWeight: '700'}],
+			},
+			screens: {
+				'3xl': '1920px',
+				'4xl': '2560px',
 			},
 			keyframes: {
 				'accordion-down': {

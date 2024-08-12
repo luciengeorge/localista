@@ -1,17 +1,22 @@
 import {ChevronDownIcon} from '@heroicons/react/24/outline'
 import {PlusCircleIcon} from '@heroicons/react/24/solid'
 import {CustomFieldDataType, type CustomField} from '@prisma/client'
-import {Link, useFetcher, useSearchParams} from '@remix-run/react'
+import {Link, useFetcher} from '@remix-run/react'
 import diff from 'arr-diff'
 import {capitalCase} from 'change-case'
 import {useCallback, useEffect, useRef, useState} from 'react'
 import {match} from 'ts-pattern'
-import {FETCHER_KEY, type action} from '~/routes/contacts'
+import {
+	SELECT_CONTACTS_INTENT,
+	TOGGLE_COLUMN_INTENT,
+	type action,
+} from '~/routes/contacts'
 import {type EditableContact} from '~/routes/contacts+/__contact_form'
-import {cn, isEmpty} from '~/utils/misc'
+import {cn, computeNewIds, isEmpty} from '~/utils/misc'
 import {ContactHeader} from './contact_header'
 import {ContactPanel} from './contact_panel'
 import {ContactRow} from './contact_row'
+import {ContactsBulkActions} from './contacts_bulk_actions'
 import {CustomFieldFormDialog} from './custom_field_form_dialog'
 import {EyeIcon} from './icons/eye_icon'
 import {EyeSlashIcon} from './icons/eye_slash_icon'
@@ -19,13 +24,6 @@ import {FilterHorizontalIcon} from './icons/filter_horizontal_icon'
 import {Pagination} from './pagination'
 import {SearchForm} from './search_form'
 import {Button, buttonVariants} from './ui/button'
-import {
-	NavigationMenu,
-	NavigationMenuItem,
-	NavigationMenuLink,
-	NavigationMenuList,
-	navigationMenuTriggerStyle,
-} from './ui/navigation-menu'
 import {Popover, PopoverContent, PopoverTrigger} from './ui/popover'
 import {Table, TableBody, TableHead, TableHeader, TableRow} from './ui/table'
 
@@ -49,6 +47,7 @@ export function ContactsTable({
 	visibleCustomFields,
 	children,
 	actions = [],
+	ids,
 }: {
 	visibleColumns: Array<string>
 	hiddenColumns: Array<string>
@@ -63,21 +62,22 @@ export function ContactsTable({
 	>
 	children?: React.ReactNode
 	actions?: Array<Action>
+	ids: Set<string>
 }) {
 	const [contactId, setContactId] = useState<string | null>(null)
 	const [indeterminate, setIndeterminate] = useState(false)
 	const [checked, setChecked] = useState(false)
-	const [searchParams, setSearchParams] = useSearchParams()
-	const selectedContactIds = searchParams.getAll(CONTACT_IDS_KEY) || []
-	const [selectedContacts, setSelectedContacts] =
-		useState<Array<string>>(selectedContactIds)
+	const [selectedContactIds, setSelectedContactIds] = useState<Set<string>>(
+		new Set(ids),
+	)
 	const [customFieldDialogOpen, setCustomFieldDialogOpen] = useState(false)
 	const [selectedColumns, setSelectedColumns] = useState(hiddenColumns)
 	const fetcher = useFetcher<typeof action>({
-		key: FETCHER_KEY,
+		key: TOGGLE_COLUMN_INTENT,
 	})
 	const checkbox = useRef<HTMLInputElement>(null)
 	const contactIds = contacts.map(contact => contact.id)
+	const contactsFetcher = useFetcher<typeof action>({key: TOGGLE_COLUMN_INTENT})
 
 	const handleOnClick = useCallback(
 		(event: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
@@ -93,23 +93,42 @@ export function ContactsTable({
 				return prev
 			})
 
-			fetcher.submit(selectedColumns, {
-				method: 'POST',
-				encType: 'application/json',
-				action: '/contacts',
-			})
+			fetcher.submit(
+				{
+					columns: selectedColumns,
+					intent: TOGGLE_COLUMN_INTENT,
+				},
+				{
+					method: 'POST',
+					encType: 'application/json',
+					action: '/contacts',
+				},
+			)
 		},
 		[fetcher, selectedColumns],
 	)
 
 	function toggleAll() {
-		setSelectedContacts(prev => {
-			if (checked || indeterminate) {
-				return diff(prev, contactIds)
-			} else {
-				return [...prev, ...contactIds]
-			}
+		const newIds = computeNewIds({
+			checked,
+			indeterminate,
+			selectedContactIds,
+			contactIds,
 		})
+		setSelectedContactIds(newIds)
+
+		contactsFetcher.submit(
+			{
+				contactIds: [...newIds],
+				intent: SELECT_CONTACTS_INTENT,
+			},
+			{
+				method: 'POST',
+				encType: 'application/json',
+				action: '/contacts',
+			},
+		)
+
 		setChecked(!checked && !indeterminate)
 		setIndeterminate(false)
 	}
@@ -118,22 +137,11 @@ export function ContactsTable({
 		if (!checkbox.current) return
 
 		const isIndeterminate =
-			selectedContacts.length > 0 && selectedContacts.length < contacts.length
-		setChecked(diff(contactIds, selectedContacts)?.length === 0)
+			selectedContactIds.size > 0 && selectedContactIds.size < contacts.length
+		setChecked(diff(contactIds, [...selectedContactIds])?.length === 0)
 		setIndeterminate(isIndeterminate)
 		checkbox.current.indeterminate = isIndeterminate
-	}, [contactIds, contacts, contacts.length, selectedContacts])
-
-	useEffect(() => {
-		setSearchParams(prev => {
-			prev.delete(CONTACT_IDS_KEY)
-			selectedContacts.forEach(contactId => {
-				prev.append(CONTACT_IDS_KEY, contactId)
-			})
-
-			return prev
-		})
-	}, [selectedContacts, setSearchParams])
+	}, [contactIds, contacts, contacts.length, selectedContactIds])
 
 	return (
 		<>
@@ -143,44 +151,7 @@ export function ContactsTable({
 						<SearchForm />
 					</div>
 
-					{selectedContacts.length > 0 ? (
-						<div className="flex items-center justify-center h-9">
-							<NavigationMenu className="bg-white border rounded-xl shadow">
-								<NavigationMenuList className="bg-white rounded-xl">
-									<NavigationMenuItem className="bg-white rounded-l-xl">
-										<NavigationMenuLink
-											className={cn(
-												navigationMenuTriggerStyle(),
-												'bg-white !rounded-l-xl cursor-pointer hover:!bg-secondary-50 hover:!text-accent-foreground',
-											)}
-										>
-											Delete
-										</NavigationMenuLink>
-									</NavigationMenuItem>
-									<NavigationMenuItem className="bg-white rounded-md">
-										<NavigationMenuLink
-											className={cn(
-												navigationMenuTriggerStyle(),
-												'bg-white !rounded-md cursor-pointer hover:!bg-secondary-50 hover:!text-accent-foreground',
-											)}
-										>
-											Update
-										</NavigationMenuLink>
-									</NavigationMenuItem>
-									<NavigationMenuItem className="bg-white rounded-r-xl">
-										<NavigationMenuLink
-											className={cn(
-												navigationMenuTriggerStyle(),
-												'bg-white !rounded-r-xl cursor-pointer hover:!bg-secondary-50 hover:!text-accent-foreground',
-											)}
-										>
-											Create
-										</NavigationMenuLink>
-									</NavigationMenuItem>
-								</NavigationMenuList>
-							</NavigationMenu>
-						</div>
-					) : null}
+					<ContactsBulkActions selectedContactIds={selectedContactIds} />
 				</div>
 				<div className="mt-4 sm:mt-0 flex gap-3 shrink-0 justify-end">
 					{actions.length > 0 ? (
@@ -345,8 +316,8 @@ export function ContactsTable({
 											page={pagination.currentPage}
 											setContactId={setContactId}
 											visibleColumns={visibleColumns}
-											selectedContacts={selectedContacts}
-											setSelectedContacts={setSelectedContacts}
+											selectedContactIds={selectedContactIds}
+											setSelectedContactIds={setSelectedContactIds}
 										/>
 									))}
 								</TableBody>
@@ -355,8 +326,8 @@ export function ContactsTable({
 					</div>
 					<div className="flex items-center justify-between w-full py-8">
 						<span className="shrink-0">
-							{selectedContacts.length > 0
-								? `${selectedContacts.length} contact${selectedContacts.length === 1 ? '' : 's'} selected`
+							{selectedContactIds.size > 0
+								? `${selectedContactIds.size} contact${selectedContactIds.size === 1 ? '' : 's'} selected`
 								: null}
 						</span>
 						<Pagination pagination={pagination} base="/contacts" />

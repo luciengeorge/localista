@@ -18,7 +18,7 @@ import {UserRemoveIcon} from '~/components/icons/user_remove_icon'
 import {buttonVariants} from '~/components/ui/button'
 import {
 	BASE,
-	FETCHER_KEY,
+	TOGGLE_COLUMN_INTENT,
 	type action as contactsAction,
 } from '~/routes/contacts'
 import {requireUser} from '~/utils/auth.server'
@@ -42,7 +42,7 @@ export type Member = Pick<GroupMember, 'id'> & {
 
 function useHiddenColumns() {
 	const data = useLoaderData<typeof loader>()
-	const fetcher = useFetcher<typeof contactsAction>({key: FETCHER_KEY})
+	const fetcher = useFetcher<typeof contactsAction>({key: TOGGLE_COLUMN_INTENT})
 	if (fetcher.data?.columns) return fetcher.data.columns
 
 	return data.hiddenColumns
@@ -160,7 +160,7 @@ export default function Group() {
 
 	return (
 		<div className="flex flex-col h-[calc(100dvh-172px)]">
-			<div className="flex items-center justify-between mb-3">
+			<div className="flex items-center justify-between mb-10">
 				<h1>{group.name}</h1>
 				<Link
 					to="./edit"

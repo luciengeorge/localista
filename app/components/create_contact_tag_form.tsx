@@ -12,11 +12,13 @@ import {
 import {Field} from './forms'
 import {Button} from './ui/button'
 
-export const FETCHER_KEY = 'createCustomTagAction'
+export const TOGGLE_COLUMN_INTENT = 'createCustomTagAction'
 
 export function CreateContactTagForm({contactId}: {contactId: string}) {
 	const [showForm, setShowForm] = useState(false)
-	const fetcher = useFetcher<typeof createCustomTagAction>({key: FETCHER_KEY})
+	const fetcher = useFetcher<typeof createCustomTagAction>({
+		key: TOGGLE_COLUMN_INTENT,
+	})
 	const [form, fields] = useForm({
 		constraint: getZodConstraint(TagSchema),
 		lastResult: fetcher?.data?.result,

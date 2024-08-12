@@ -11,6 +11,7 @@ import {
 	useLoaderData,
 	useSearchParams,
 } from '@remix-run/react'
+import {z} from 'zod'
 import {
 	ContactsTable,
 	EmptyState,
@@ -21,21 +22,39 @@ import {buttonVariants} from '~/components/ui/button'
 import {requireUser} from '~/utils/auth.server.ts'
 import {fetchContacts} from '~/utils/contacts.server'
 import {
+	contactsCookieKey,
+	contactsStorage,
 	crmCookieKey,
 	crmStorage,
 	getCrmExpirationDate,
+	pathKey,
 } from '~/utils/crm.server'
 import {prisma} from '~/utils/db.server.ts'
+import {getDomainUrl, getReferrerRoute} from '~/utils/misc'
+import {createToastHeaders} from '~/utils/toast.server'
 import {ContactSchema} from './contacts_+/import'
 
 export const PAGE_SIZE = 30
 export const BASE = 10
-export const FETCHER_KEY = 'toggle-columns'
+export const TOGGLE_COLUMN_INTENT = 'toggle-columns'
+export const SELECT_CONTACTS_INTENT = 'select-contacts'
+
+export const ContactsActionSchema = z
+	.object({
+		intent: z.literal(TOGGLE_COLUMN_INTENT),
+		columns: z.array(z.string()),
+	})
+	.or(
+		z.object({
+			intent: z.literal(SELECT_CONTACTS_INTENT),
+			contactIds: z.array(z.string()),
+		}),
+	)
 
 function useHiddenColumns() {
 	const data = useLoaderData<typeof loader>()
-	const fetcher = useFetcher<typeof action>({key: FETCHER_KEY})
-	if (fetcher.data?.columns) return fetcher.data.columns
+	const fetcher = useFetcher<typeof action>({key: TOGGLE_COLUMN_INTENT})
+	if (fetcher.data?.intent === TOGGLE_COLUMN_INTENT) return fetcher.data.columns
 
 	return data.hiddenColumns
 }
@@ -52,6 +71,15 @@ function useVisibleColumns() {
 			!hiddenColumns.includes(col) &&
 			!data.customFields.some(cf => cf.name === col),
 	)
+}
+
+function useSelectedContactIds() {
+	const data = useLoaderData<typeof loader>()
+	const fetcher = useFetcher<typeof action>({key: SELECT_CONTACTS_INTENT})
+	if (fetcher.data?.intent === SELECT_CONTACTS_INTENT)
+		return fetcher.data.contactIds
+
+	return data.selectedContactIds
 }
 
 export async function loader({request}: LoaderFunctionArgs) {
@@ -90,44 +118,91 @@ export async function loader({request}: LoaderFunctionArgs) {
 			!hiddenColumns.includes(col) && !customFields.some(cf => cf.name === col),
 	)
 
-	const {contacts, totalPages} = await fetchContacts(
-		request,
-		visibleCustomFields,
-	)
+	const {contacts, totalPages, selectedContactIds, contactsSession} =
+		await fetchContacts(request, visibleCustomFields)
 
-	return json({
-		client,
-		contacts,
-		pagination: {
-			currentPage: pageNumber,
-			totalPages,
+	return json(
+		{
+			client,
+			contacts,
+			pagination: {
+				currentPage: pageNumber,
+				totalPages,
+			},
+			visibleCustomFields,
+			customFields,
+			columns,
+			visibleColumns,
+			hiddenColumns,
+			selectedContactIds,
 		},
-		visibleCustomFields,
-		customFields,
-		columns,
-		visibleColumns,
-		hiddenColumns,
-	})
+		{
+			headers: {
+				'set-cookie': await contactsStorage.commitSession(contactsSession),
+			},
+		},
+	)
 }
 
 export async function action({request}: ActionFunctionArgs) {
 	await requireUser(request)
 
-	const columns = (await request.json()) as string[]
+	const body = await request.json()
+	const referrer = getReferrerRoute(request)
+	const parsedBody = ContactsActionSchema.safeParse(body)
+	if (!parsedBody.success) {
+		throw json({status: 'error', error: parsedBody.error} as const, {
+			headers: await createToastHeaders({
+				status: 'error',
+				title: 'Error',
+				description: 'Something went wrong',
+			}),
+		})
+	}
 
-	const crmSession = await crmStorage.getSession(request.headers.get('cookie'))
-	crmSession.set(crmCookieKey, JSON.stringify(columns))
+	switch (parsedBody.data.intent) {
+		case TOGGLE_COLUMN_INTENT:
+			const columns = parsedBody.data.columns
+			const crmSession = await crmStorage.getSession(
+				request.headers.get('cookie'),
+			)
+			crmSession.set(crmCookieKey, JSON.stringify(columns))
 
-	return json(
-		{columns},
-		{
-			headers: {
-				'set-cookie': await crmStorage.commitSession(crmSession, {
-					expires: getCrmExpirationDate(),
+			return json({intent: TOGGLE_COLUMN_INTENT, columns} as const, {
+				headers: {
+					'set-cookie': await crmStorage.commitSession(crmSession, {
+						expires: getCrmExpirationDate(),
+					}),
+				},
+			})
+		case SELECT_CONTACTS_INTENT:
+			const contactIds = parsedBody.data.contactIds
+			const contactsSession = await contactsStorage.getSession(
+				request.headers.get('cookie'),
+			)
+			const url = new URL(referrer, getDomainUrl(request))
+			const pathname = url.pathname
+			contactsSession.set(contactsCookieKey, JSON.stringify(contactIds))
+			contactsSession.set(pathKey, pathname)
+			return json(
+				{intent: SELECT_CONTACTS_INTENT, contactIds, path: pathname} as const,
+				{
+					headers: {
+						'set-cookie': await contactsStorage.commitSession(contactsSession, {
+							expires: getCrmExpirationDate(),
+						}),
+					},
+				},
+			)
+		default:
+			throw json({status: 'error', error: null} as const, {
+				headers: await createToastHeaders({
+					status: 'error',
+					title: 'Error',
+					description: 'Action not supported',
 				}),
-			},
-		},
-	)
+			})
+	}
 }
 
 export default function Contacts() {
@@ -135,6 +210,7 @@ export default function Contacts() {
 		useLoaderData<typeof loader>()
 	const hiddenColumns = useHiddenColumns()
 	const visibleColumns = useVisibleColumns()
+	const selectedContactIds = useSelectedContactIds()
 
 	const [searchParams] = useSearchParams()
 	const searchQuery = searchParams.get('q')
@@ -169,6 +245,7 @@ export default function Contacts() {
 				columns={columns}
 				pagination={pagination}
 				visibleCustomFields={visibleCustomFields}
+				ids={selectedContactIds}
 				actions={actions}
 			>
 				<EmptyState>

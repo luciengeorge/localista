@@ -118,6 +118,7 @@ export function CustomFieldFormDialog({
 				>
 					<AuthenticityTokenInput />
 					<HoneypotInputs />
+
 					<Field
 						inputProps={{...getInputProps(fields.label, {type: 'text'})}}
 						labelProps={{children: 'Name', htmlFor: fields.label.id}}

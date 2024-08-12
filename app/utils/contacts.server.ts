@@ -1,6 +1,7 @@
 import {type CustomField} from '@prisma/client'
 import {BASE, PAGE_SIZE} from '~/routes/contacts'
 import {requireUser} from './auth.server'
+import {contactsCookieKey, contactsStorage, pathKey} from './crm.server'
 import {prisma} from './db.server'
 import {ContactSchema} from './salesforce/schema.server'
 
@@ -110,5 +111,18 @@ export async function fetchContacts(
 		},
 	})
 
-	return {contacts, totalPages}
+	const contactsSession = await contactsStorage.getSession(
+		request.headers.get('cookie'),
+	)
+	const pathname = url.pathname
+	const cookiePath = contactsSession.get(pathKey)
+	if (cookiePath !== pathname) {
+		contactsSession.unset(pathKey)
+		contactsSession.unset(contactsCookieKey)
+	}
+	const selectedContactIds = contactsSession.get(contactsCookieKey)
+		? JSON.parse(contactsSession.get(contactsCookieKey))
+		: []
+
+	return {contacts, totalPages, selectedContactIds, contactsSession}
 }
