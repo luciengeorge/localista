@@ -1,5 +1,10 @@
-import {useState} from 'react'
+import {MinusIcon} from '@heroicons/react/24/outline'
+import {Link} from '@remix-run/react'
+import {capitalCase} from 'change-case'
+import {useCallback, useState} from 'react'
+import {parsePhoneNumber} from 'react-phone-number-input'
 import {type loader as guestsLoader} from '~/routes/events+/$eventId_+/guests'
+import {ChannelForm} from './channel_form'
 import {ConfirmDeleteDialog} from './confirm_delete_dialog'
 import {ContactAvatar} from './contact_avatar'
 import {AlertCircleIcon} from './icons/alert_circle_icon'
@@ -8,17 +13,22 @@ import {CheckmarkCircleIcon} from './icons/checkmark_circle_icon'
 import {ClockIcon} from './icons/clock_icon'
 import {TrashIcon} from './icons/trash_icon'
 import {Badge} from './ui/badge'
-import {Button} from './ui/button'
+import {Button, buttonVariants} from './ui/button'
 import {TableCell, TableRow} from './ui/table'
 
 type LoaderReturnType = ReturnType<typeof guestsLoader>
 
 export function GuestRow({
 	guest,
+	selectedGuestIds,
+	setSelectedGuestIds,
 }: {
 	guest: Awaited<ReturnType<Awaited<LoaderReturnType>['json']>>['guests'][0]
+	selectedGuestIds: Set<string>
+	setSelectedGuestIds: React.Dispatch<React.SetStateAction<Set<string>>>
 }) {
 	const [open, setOpen] = useState(false)
+	const contact = guest.contact
 	const badgeVariant =
 		guest.rsvp === 'PENDING'
 			? 'default'
@@ -35,19 +45,71 @@ export function GuestRow({
 				: guest.rsvp === 'MAYBE'
 					? AlertCircleIcon
 					: CancelCircleIcon
+	const phoneNumber = contact.phone ? (
+		parsePhoneNumber(contact.phone)?.formatInternational()
+	) : (
+		<MinusIcon className="w-4 h-auto text-gray-500" />
+	)
+
+	const onChange = useCallback(
+		(e: React.ChangeEvent<HTMLInputElement>) => {
+			setSelectedGuestIds(prev => {
+				const newIds = new Set(prev)
+				e.target.checked ? newIds.add(guest.id) : newIds.delete(guest.id)
+				return newIds
+			})
+		},
+		[guest.id, setSelectedGuestIds],
+	)
 
 	return (
 		<TableRow key={guest.id}>
+			<TableCell className="td relative px-7 sm:w-12 sm:px-6" scope="row">
+				{selectedGuestIds.has(guest.id) ? (
+					<div className="absolute inset-y-0 left-0 w-0.5 bg-primary-600" />
+				) : null}
+				<label htmlFor="select" className="sr-only">
+					select {capitalCase(`${contact.firstName} ${contact.lastName}`)}
+				</label>
+				<input
+					id={`select-${guest.id}`}
+					type="checkbox"
+					className="absolute left-4 top-1/2 -mt-2 h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-600"
+					value={guest.id}
+					checked={selectedGuestIds.has(guest.id)}
+					onChange={onChange}
+					placeholder={`select guest`}
+				/>
+			</TableCell>
 			<TableCell className="td" data-label="Avatar" scope="row">
-				<ContactAvatar contact={guest.contact} />
+				<ContactAvatar contact={contact} />
+			</TableCell>
+			<TableCell className="td" data-label="Channel">
+				<ChannelForm contact={contact} />
 			</TableCell>
 			<TableCell className="td !text-center" data-label="Name" scope="row">
 				<span>
-					{guest.contact.firstName} {guest.contact.lastName}
+					{contact.firstName} {contact.lastName}
 				</span>
 			</TableCell>
 			<TableCell className="td !text-center">
-				<span>{guest.contact.email}</span>
+				<span>{contact.email}</span>
+			</TableCell>
+			<TableCell className="td !text-center">
+				{contact.instagramHandle ? (
+					<Link
+						to={`https://instagram.com/${contact.instagramHandle?.startsWith('@') ? contact.instagramHandle.substring(1) : contact.instagramHandle}`}
+						className={buttonVariants({variant: 'link', shape: 'sharp'})}
+						target="_blank"
+					>
+						{contact.instagramHandle}
+					</Link>
+				) : (
+					<MinusIcon className="w-4 h-auto text-gray-500" />
+				)}
+			</TableCell>
+			<TableCell className="td !text-center">
+				<span>{phoneNumber}</span>
 			</TableCell>
 			<TableCell className="td !text-center" data-label="RSVP" scope="row">
 				<Badge variant={badgeVariant} className="gap-2">

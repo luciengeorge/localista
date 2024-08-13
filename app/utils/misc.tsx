@@ -420,19 +420,19 @@ export function createPageLink(
 export function computeNewIds({
 	checked,
 	indeterminate,
-	selectedContactIds,
-	contactIds,
+	selectedIds,
+	ids,
 }: {
 	checked: boolean
 	indeterminate: boolean
-	selectedContactIds: Set<string>
-	contactIds: Array<string>
+	selectedIds: Set<string>
+	ids: Array<string>
 }) {
 	if (checked || indeterminate) {
-		const newIds = diff([...selectedContactIds], contactIds)
+		const newIds = diff([...selectedIds], ids)
 		return new Set(newIds)
 	} else {
-		const newIds = [...selectedContactIds, ...contactIds]
+		const newIds = [...selectedIds, ...ids]
 		return new Set(newIds)
 	}
 }

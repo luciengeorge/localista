@@ -5,14 +5,12 @@ import {
 	useInputControl,
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {Channel} from '@prisma/client'
-import {type SerializeFrom} from '@remix-run/node'
+import {Channel, type Contact} from '@prisma/client'
 import {useFetcher} from '@remix-run/react'
 import {useEffect, useRef} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {ChannelFormSchema} from '~/routes/contacts+/$id.channel'
-import {type EditableContact} from '~/routes/contacts+/__contact_form'
 import {cn, getEnumValues} from '~/utils/misc'
 import {
 	Select,
@@ -25,11 +23,12 @@ import {
 export function ChannelForm({
 	contact,
 }: {
-	contact: SerializeFrom<EditableContact>
+	contact: Pick<Contact, 'id' | 'preferredCommunicationChannel'>
 }) {
 	const fetcher = useFetcher()
 	const ref = useRef<HTMLFormElement>(null)
 	const [form, fields] = useForm({
+		id: `channel-form-contact-${contact.id}`,
 		constraint: getZodConstraint(ChannelFormSchema),
 		defaultValue: {
 			preferredCommunicationChannel: contact.preferredCommunicationChannel,

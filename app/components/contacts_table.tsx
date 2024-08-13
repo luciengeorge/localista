@@ -112,8 +112,8 @@ export function ContactsTable({
 		const newIds = computeNewIds({
 			checked,
 			indeterminate,
-			selectedContactIds,
-			contactIds,
+			selectedIds: selectedContactIds,
+			ids: contactIds,
 		})
 		setSelectedContactIds(newIds)
 

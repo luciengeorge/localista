@@ -27,10 +27,8 @@ import {
 	crmCookieKey,
 	crmStorage,
 	getCrmExpirationDate,
-	pathKey,
 } from '~/utils/crm.server'
 import {prisma} from '~/utils/db.server.ts'
-import {getDomainUrl, getReferrerRoute} from '~/utils/misc'
 import {createToastHeaders} from '~/utils/toast.server'
 import {ContactSchema} from './contacts_+/import'
 
@@ -118,37 +116,32 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			!hiddenColumns.includes(col) && !customFields.some(cf => cf.name === col),
 	)
 
-	const {contacts, totalPages, selectedContactIds, contactsSession} =
-		await fetchContacts(request, params, visibleCustomFields)
-
-	return json(
-		{
-			client,
-			contacts,
-			pagination: {
-				currentPage: pageNumber,
-				totalPages,
-			},
-			visibleCustomFields,
-			customFields,
-			columns,
-			visibleColumns,
-			hiddenColumns,
-			selectedContactIds,
-		},
-		{
-			headers: {
-				'set-cookie': await contactsStorage.commitSession(contactsSession),
-			},
-		},
+	const {contacts, totalPages, selectedContactIds} = await fetchContacts(
+		request,
+		params,
+		visibleCustomFields,
 	)
+
+	return json({
+		client,
+		contacts,
+		pagination: {
+			currentPage: pageNumber,
+			totalPages,
+		},
+		visibleCustomFields,
+		customFields,
+		columns,
+		visibleColumns,
+		hiddenColumns,
+		selectedContactIds,
+	})
 }
 
 export async function action({request}: ActionFunctionArgs) {
 	await requireUser(request)
 
 	const body = await request.json()
-	const referrer = getReferrerRoute(request)
 	const parsedBody = ContactsActionSchema.safeParse(body)
 	if (!parsedBody.success) {
 		throw json({status: 'error', error: parsedBody.error} as const, {
@@ -180,20 +173,14 @@ export async function action({request}: ActionFunctionArgs) {
 			const contactsSession = await contactsStorage.getSession(
 				request.headers.get('cookie'),
 			)
-			const url = new URL(referrer, getDomainUrl(request))
-			const pathname = url.pathname
 			contactsSession.set(contactsCookieKey, JSON.stringify(contactIds))
-			contactsSession.set(pathKey, pathname)
-			return json(
-				{intent: SELECT_CONTACTS_INTENT, contactIds, path: pathname} as const,
-				{
-					headers: {
-						'set-cookie': await contactsStorage.commitSession(contactsSession, {
-							expires: getCrmExpirationDate(),
-						}),
-					},
+			return json({intent: SELECT_CONTACTS_INTENT, contactIds} as const, {
+				headers: {
+					'set-cookie': await contactsStorage.commitSession(contactsSession, {
+						expires: getCrmExpirationDate(),
+					}),
 				},
-			)
+			})
 		default:
 			throw json({status: 'error', error: null} as const, {
 				headers: await createToastHeaders({

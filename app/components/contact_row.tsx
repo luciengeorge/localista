@@ -129,15 +129,19 @@ export function ContactRow({
 						.with('birthdate', () => birthdate)
 						.with('phone', () => phoneNumber)
 						.with('channel', () => <ChannelForm contact={contact} />)
-						.with('instagramHandle', () => (
-							<Link
-								to={`https://instagram.com/${contact.instagramHandle?.startsWith('@') ? contact.instagramHandle.substring(1) : contact.instagramHandle}`}
-								className={buttonVariants({variant: 'link', shape: 'sharp'})}
-								target="_blank"
-							>
-								{contact.instagramHandle}
-							</Link>
-						))
+						.with('instagramHandle', () =>
+							contact.instagramHandle ? (
+								<Link
+									to={`https://instagram.com/${contact.instagramHandle?.startsWith('@') ? contact.instagramHandle.substring(1) : contact.instagramHandle}`}
+									className={buttonVariants({variant: 'link', shape: 'sharp'})}
+									target="_blank"
+								>
+									{contact.instagramHandle}
+								</Link>
+							) : (
+								<MinusIcon className="w-4 h-auto text-gray-500" />
+							),
+						)
 						.with('tags', () =>
 							contactTags.length > 0 ? (
 								<div className="flex flex-wrap gap-2">
