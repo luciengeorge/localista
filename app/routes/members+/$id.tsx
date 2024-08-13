@@ -1,6 +1,7 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {type ActionFunctionArgs} from '@remix-run/node'
 import {capitalCase} from 'change-case'
+import {safeRedirect} from 'remix-utils/safe-redirect'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
@@ -46,7 +47,8 @@ export async function action({request, params}: ActionFunctionArgs) {
 		const redirectTo = refererUrl?.pathname?.match(/^\/groups\/\w+$/)
 			? refererUrl.pathname
 			: '/groups'
-		throw await redirectWithToast(redirectTo, {
+		const safeRedirectTo = safeRedirect(redirectTo, '/groups')
+		throw await redirectWithToast(safeRedirectTo, {
 			status: 'error',
 			description: 'Failed to remove group member',
 		})

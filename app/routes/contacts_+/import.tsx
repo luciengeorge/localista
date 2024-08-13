@@ -18,6 +18,7 @@ import {useCallback, useMemo, useRef, useState} from 'react'
 import {useDropzone} from 'react-dropzone-esm'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
+import {safeRedirect} from 'remix-utils/safe-redirect'
 import stringSimilarity from 'string-similarity'
 import {serverOnly$} from 'vite-env-only'
 import {z} from 'zod'
@@ -330,7 +331,8 @@ export async function action({request}: ActionFunctionArgs) {
 		imagesToUpload: imagesToUpload,
 	})
 
-	return await redirectWithToast(redirectTo || '/contacts', {
+	const safeRedirectTo = safeRedirect(redirectTo, '/contacts')
+	return await redirectWithToast(safeRedirectTo, {
 		status: 'success',
 		title: 'Your contacts are being imported',
 		description: `We're importing your contacts. This may take a few minutes.`,

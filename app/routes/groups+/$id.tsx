@@ -12,8 +12,11 @@ import {
 	type LoaderFunctionArgs,
 } from '@remix-run/node'
 import {Link, useFetcher, useLoaderData} from '@remix-run/react'
+import {useState} from 'react'
+import {ConfirmDeleteDialog} from '~/components/confirm_delete_dialog'
 import {ContactsTable, EmptyState} from '~/components/contacts_table'
 import {EditIcon} from '~/components/icons/edit_icon'
+import {TrashIcon} from '~/components/icons/trash_icon'
 import {UserRemoveIcon} from '~/components/icons/user_remove_icon'
 import {buttonVariants} from '~/components/ui/button'
 import {
@@ -176,20 +179,37 @@ export default function Group() {
 	const hiddenColumns = useHiddenColumns()
 	const visibleColumns = useVisibleColumns()
 	const selectedContactIds = useSelectedContactIds()
+	const [open, setOpen] = useState(false)
 
 	return (
 		<div className="flex flex-col h-[calc(100dvh-172px)]">
 			<div className="flex items-center justify-between mb-10">
 				<h1>{group.name}</h1>
-				<Link
-					to="./edit"
-					className={cn(
-						buttonVariants({variant: 'link'}),
-						'group flex flex-col items-center justify-center gap-4 h-auto',
-					)}
-				>
-					<EditIcon className="mx-auto size-6" />
-				</Link>
+				<div className="flex items-center justify-end">
+					<Link
+						to="./edit"
+						className={cn(
+							buttonVariants({variant: 'link'}),
+							'group flex flex-col items-center justify-center h-auto',
+						)}
+					>
+						<EditIcon className="size-6" />
+					</Link>
+					<button
+						type="button"
+						onClick={() => setOpen(true)}
+						className="p-0 flex items-center justify-center text-destructive group focus:outline-none text-xs"
+					>
+						<span className="sr-only">delete group</span>
+						<TrashIcon className="size-6" />
+					</button>
+					<ConfirmDeleteDialog
+						id={group.id}
+						open={open}
+						setOpen={setOpen}
+						resource="group"
+					/>
+				</div>
 			</div>
 			<ContactsTable
 				contacts={contacts}

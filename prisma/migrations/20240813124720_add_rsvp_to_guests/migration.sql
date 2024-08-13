@@ -1,0 +1,5 @@
+-- CreateEnum
+CREATE TYPE "RSVP" AS ENUM ('YES', 'NO', 'MAYBE', 'PENDING');
+
+-- AlterTable
+ALTER TABLE "Guest" ADD COLUMN     "rsvp" "RSVP" NOT NULL DEFAULT 'PENDING';

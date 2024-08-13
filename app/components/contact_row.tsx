@@ -96,7 +96,7 @@ export function ContactRow({
 	)
 
 	return (
-		<TableRow key={contact.id}>
+		<TableRow>
 			{selectedContactIds ? (
 				<TableCell className="td relative px-7 sm:w-12 sm:px-6" scope="row">
 					{selectedContactIds.has(contact.id) ? (

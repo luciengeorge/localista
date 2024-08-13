@@ -213,6 +213,7 @@ export default function Contacts() {
 	const selectedContactIds = useSelectedContactIds()
 
 	const [searchParams] = useSearchParams()
+	const eventIdParam = searchParams.get('eventId')
 	const searchQuery = searchParams.get('q')
 	const actions = [
 		{
@@ -237,7 +238,9 @@ export default function Contacts() {
 
 	return (
 		<div className="flex flex-col h-[calc(100dvh-172px)]">
-			<h1 className="mb-10">Contacts</h1>
+			<h1 className="mb-10">
+				{eventIdParam ? 'Pick your guest list' : 'Contacts'}
+			</h1>
 			<ContactsTable
 				contacts={contacts}
 				hiddenColumns={hiddenColumns}

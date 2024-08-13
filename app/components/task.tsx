@@ -32,12 +32,23 @@ export function Task({
 }) {
 	const [open, setOpen] = useState(false)
 	const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
+	const initials = task.user.name
+		.split(' ')
+		.map(name => name[0].toUpperCase())
+		.join('')
 
 	return (
 		<TableRow key={task.id}>
 			<TableCell>{task.name}</TableCell>
 			<TableCell>{format(task.dueDate, 'MMM do, yyyy')}</TableCell>
-			<TableCell>{task.user.name}</TableCell>
+			<TableCell>
+				<div className="flex items-center gap-3">
+					<div className="size-8 bg-secondary-100 rounded-full flex items-center justify-center shrink-0">
+						{initials}
+					</div>
+					<span>{task.user.name}</span>
+				</div>
+			</TableCell>
 			<TableCell>
 				<Badge
 					variant={
@@ -53,11 +64,12 @@ export function Task({
 			</TableCell>
 			<TableCell align="right">
 				{task.user.id === userId ? (
-					<>
+					<div className="flex items-center justify-end gap-3">
 						<Dialog open={open} onOpenChange={setOpen}>
 							<DialogTrigger asChild>
-								<Button variant="link">
-									<EditIcon />
+								<Button variant="link" className="px-0">
+									<span className="sr-only">edit task</span>
+									<EditIcon className="size-5" />
 								</Button>
 							</DialogTrigger>
 							<DialogContent>
@@ -79,7 +91,8 @@ export function Task({
 							onClick={() => setDeleteDialogOpen(true)}
 							className="px-0"
 						>
-							<TrashIcon />
+							<span className="sr-only">delete task</span>
+							<TrashIcon className="size-5" />
 						</Button>
 						<ConfirmDeleteDialog
 							open={deleteDialogOpen}
@@ -88,7 +101,7 @@ export function Task({
 							id={task.id}
 							path={`/tasks/${task.id}/delete`}
 						/>
-					</>
+					</div>
 				) : null}
 			</TableCell>
 		</TableRow>

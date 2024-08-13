@@ -68,7 +68,7 @@ export default function Groups() {
 				</Link>
 			</div>
 			{groups.length > 0 ? (
-				<div className="grid sm:grid-cols-2 lg:grid-cols-3 ">
+				<div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
 					{groups.map(group => (
 						<Group group={group} key={group.id} />
 					))}
@@ -83,7 +83,6 @@ export default function Groups() {
 					>
 						<span className="text-center">Create your first group now</span>
 					</Link>
-					.
 				</div>
 			)}
 		</div>

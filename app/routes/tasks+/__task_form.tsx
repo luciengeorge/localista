@@ -10,7 +10,7 @@ import {Status} from '@prisma/client'
 import {type ActionFunctionArgs, json} from '@remix-run/node'
 import {useFetcher} from '@remix-run/react'
 import {capitalCase} from 'change-case'
-import {add, isAfter, startOfDay} from 'date-fns'
+import {add, isEqual, isFuture, startOfDay} from 'date-fns'
 import {useEffect} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
@@ -38,9 +38,15 @@ import {createToastHeaders} from '~/utils/toast.server'
 export const TaskFormSchema = z.object({
 	id: z.string().optional(),
 	name: z.string(),
-	dueDate: z.date().refine(date => isAfter(date, new Date()), {
-		message: 'Due date must be in the future',
-	}),
+	dueDate: z
+		.date()
+		.refine(
+			date =>
+				isFuture(date) || isEqual(startOfDay(date), startOfDay(Date.now())),
+			{
+				message: 'Due date must be in the future',
+			},
+		),
 	status: z.nativeEnum(Status),
 	eventId: z.string(),
 })

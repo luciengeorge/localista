@@ -1,9 +1,7 @@
 import {type Group, type User} from '@prisma/client'
 import {Link} from '@remix-run/react'
-import {useCallback, useState} from 'react'
 import {type Member} from '~/routes/groups+/$id'
 import {cn, formatDateTime} from '~/utils/misc'
-import {ConfirmDeleteDialog} from './confirm_delete_dialog'
 import {GroupMember} from './group_member'
 
 export function Group({
@@ -16,15 +14,6 @@ export function Group({
 		user: Pick<User, 'id' | 'name'>
 	}
 }) {
-	const [open, setOpen] = useState(false)
-
-	const handleOnClick = useCallback(
-		(event: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
-			event.stopPropagation()
-			setOpen(true)
-		},
-		[],
-	)
 	return (
 		<Link
 			to={`/groups/${group.id}`}
@@ -35,27 +24,6 @@ export function Group({
 					<p className="text-sm font-semibold leading-6 text-gray-900">
 						{group.name}
 					</p>
-					<div className="flex items-center justify-end gap-3">
-						<Link
-							to={`/groups/${group.id}/edit`}
-							className="!cursor-pointer text-xs"
-						>
-							edit
-						</Link>
-						<button
-							type="button"
-							onClick={handleOnClick}
-							className="p-0 flex items-center justify-center text-destructive group focus:outline-none text-xs"
-						>
-							delete
-						</button>
-						<ConfirmDeleteDialog
-							id={group.id}
-							open={open}
-							setOpen={setOpen}
-							resource="group"
-						/>
-					</div>
 				</div>
 				<dl
 					className={cn(

@@ -265,6 +265,7 @@ model Guest {
   contact   Contact @relation(fields: [contactId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   eventId   String
   event     Event   @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  rsvp      Rsvp    @default(PENDING)
 }
 
 model EventImage {
@@ -408,4 +409,11 @@ enum Status {
   NOT_STARTED
   IN_PROGRESS
   COMPLETED
+}
+
+enum Rsvp {
+  YES
+  NO
+  MAYBE
+  PENDING
 }

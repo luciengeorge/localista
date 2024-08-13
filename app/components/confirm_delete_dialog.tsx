@@ -16,7 +16,14 @@ export function ConfirmDeleteDialog({
 	id: string
 	open: boolean
 	setOpen: React.Dispatch<React.SetStateAction<boolean>>
-	resource: 'contact' | 'event' | 'group' | 'member' | 'customField' | 'task'
+	resource:
+		| 'contact'
+		| 'event'
+		| 'group'
+		| 'member'
+		| 'customField'
+		| 'task'
+		| 'guest'
 	action?: string
 	path?: string
 }) {

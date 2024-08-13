@@ -1,4 +1,4 @@
-import {useFetcher} from '@remix-run/react'
+import {Link, useFetcher, useSearchParams} from '@remix-run/react'
 import {useCallback, useEffect} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
@@ -32,6 +32,8 @@ export function ContactsBulkActions({
 		[submitGuestsFetcher],
 	)
 	const groupsFetcher = useFetcher<typeof groupsLoader>()
+	const [searchParams] = useSearchParams()
+	const redirectTo = searchParams.get('redirectTo')
 
 	useEffect(() => {
 		if (eventsFetcher.state === 'idle' && !eventsFetcher.data) {
@@ -60,7 +62,7 @@ export function ContactsBulkActions({
 							<span className="text-gray-500 italic px-3">
 								Loading events...
 							</span>
-						) : (
+						) : eventsFetcher.data.events.length > 0 ? (
 							eventsFetcher.data.events.map(event => (
 								<MenubarItem
 									className="cursor-pointer"
@@ -73,10 +75,21 @@ export function ContactsBulkActions({
 									>
 										<AuthenticityTokenInput />
 										<HoneypotInputs />
+										{redirectTo ? (
+											<input
+												type="hidden"
+												value={redirectTo}
+												name="redirectTo"
+											/>
+										) : null}
 										<button type="submit">{event.title}</button>
 									</eventsFetcher.Form>
 								</MenubarItem>
 							))
+						) : (
+							<MenubarItem className="cursor-pointer" asChild>
+								<Link to="/events/new">Create new event</Link>
+							</MenubarItem>
 						)}
 					</MenubarContent>
 				</MenubarMenu>
@@ -89,7 +102,7 @@ export function ContactsBulkActions({
 							<span className="text-gray-500 italic px-3">
 								Loading groups...
 							</span>
-						) : (
+						) : groupsFetcher.data.groups.length > 0 ? (
 							groupsFetcher.data.groups.map(group => (
 								<MenubarItem
 									className="cursor-pointer"
@@ -106,6 +119,10 @@ export function ContactsBulkActions({
 									</eventsFetcher.Form>
 								</MenubarItem>
 							))
+						) : (
+							<MenubarItem className="cursor-pointer" asChild>
+								<Link to="/groups/new">Create new group</Link>
+							</MenubarItem>
 						)}
 					</MenubarContent>
 				</MenubarMenu>
