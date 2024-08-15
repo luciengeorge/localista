@@ -10,7 +10,10 @@ import {useFetcher} from '@remix-run/react'
 import {useEffect, useRef} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
-import {ChannelFormSchema} from '~/routes/contacts+/$id.channel'
+import {
+	ChannelFormSchema,
+	type action as channelAction,
+} from '~/routes/contacts+/$id.channel'
 import {cn, getEnumValues} from '~/utils/misc'
 import {
 	Select,
@@ -25,13 +28,19 @@ export function ChannelForm({
 }: {
 	contact: Pick<Contact, 'id' | 'preferredCommunicationChannel'>
 }) {
-	const fetcher = useFetcher()
+	const fetcher = useFetcher<typeof channelAction>({
+		key: `fetcher-channel-form-contact-${contact.id}`,
+	})
 	const ref = useRef<HTMLFormElement>(null)
+	const currentChannel =
+		fetcher.data?.status === 'success' && fetcher.data.result
+			? fetcher.data.result.preferredCommunicationChannel
+			: contact.preferredCommunicationChannel
 	const [form, fields] = useForm({
 		id: `channel-form-contact-${contact.id}`,
 		constraint: getZodConstraint(ChannelFormSchema),
 		defaultValue: {
-			preferredCommunicationChannel: contact.preferredCommunicationChannel,
+			preferredCommunicationChannel: currentChannel,
 		},
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: ChannelFormSchema})
@@ -41,17 +50,22 @@ export function ChannelForm({
 		fields.preferredCommunicationChannel,
 	)
 	const channelValues = getEnumValues(Channel)
-	const currentChannel = contact.preferredCommunicationChannel
 
 	useEffect(() => {
 		if (
 			ref.current &&
-			preferredCommunicationChannelField.value !== currentChannel &&
-			fetcher.state === 'idle'
+			fetcher.state === 'idle' &&
+			preferredCommunicationChannelField.value !== currentChannel
 		) {
 			fetcher.submit(ref.current)
 		}
 	}, [currentChannel, fetcher, preferredCommunicationChannelField.value])
+
+	useEffect(() => {
+		if (fetcher.state === 'idle' && fetcher.data?.status === 'error') {
+			preferredCommunicationChannelField.change(currentChannel)
+		}
+	}, [currentChannel, fetcher, preferredCommunicationChannelField])
 
 	return (
 		<fetcher.Form
@@ -69,7 +83,7 @@ export function ChannelForm({
 			/>
 			<Select
 				onValueChange={preferredCommunicationChannelField.change}
-				defaultValue={preferredCommunicationChannelField.value}
+				value={preferredCommunicationChannelField.value}
 			>
 				<SelectTrigger
 					className={cn({

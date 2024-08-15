@@ -1,15 +1,16 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {
-	json,
+	unstable_data as data,
+	unstable_defineAction as defineAction,
+	unstable_defineLoader as defineLoader,
 	redirect,
-	type ActionFunctionArgs,
-	type LoaderFunctionArgs,
 } from '@remix-run/node'
 import {useLoaderData} from '@remix-run/react'
 import diff from 'arr-diff'
 import {useEffect, useRef, useState} from 'react'
 import {safeRedirect} from 'remix-utils/safe-redirect'
 import {GuestRow} from '~/components/guest_row'
+import {SearchForm} from '~/components/search_form'
 import {
 	Table,
 	TableBody,
@@ -24,7 +25,7 @@ import {validatePostRequest} from '~/utils/forms.server'
 import {combineHeaders, computeNewIds, getReferrerRoute} from '~/utils/misc'
 import {createToastHeaders, redirectWithToast} from '~/utils/toast.server'
 
-export async function loader({request, params}: LoaderFunctionArgs) {
+export const loader = defineLoader(async ({request, params}) => {
 	await requireUser(request)
 	const eventId = params.eventId
 	invariantResponse(eventId, 'No event id provided', {status: 400})
@@ -78,12 +79,12 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		throw redirect(contactsLink)
 	}
 
-	return json({
+	return {
 		guests,
-	})
-}
+	}
+})
 
-export async function action({request, params}: ActionFunctionArgs) {
+export const action = defineAction(async ({request, params}) => {
 	const {client} = await requireUser(request)
 	const formData = await validatePostRequest(request)
 
@@ -137,12 +138,12 @@ export async function action({request, params}: ActionFunctionArgs) {
 		})
 	}
 
-	return json({status: 'success', result} as const, {
+	return data({status: 'success', result} as const, {
 		headers: combineHeaders(await createToastHeaders(toast), {
 			'set-cookie': await contactsStorage.destroySession(contactsSession),
 		}),
 	})
-}
+})
 
 export default function Guests() {
 	const {guests} = useLoaderData<typeof loader>()
@@ -179,7 +180,10 @@ export default function Guests() {
 	return (
 		<div className="flex flex-col h-full">
 			<h1 className="mb-10">Your guests</h1>
-			<div className="myt-8 relative flex flex-col">
+			<div className="max-w-lg grow">
+				<SearchForm />
+			</div>
+			<div className="my-8 relative flex flex-col">
 				<div className="flow-root">
 					<div className="inline-block min-w-full align-middle table-wrapper">
 						<Table className="table-spacing w-full border-collapse">
@@ -205,7 +209,10 @@ export default function Guests() {
 										Channel
 									</TableHead>
 									<TableHead className="th" scope="col">
-										Name
+										First Name
+									</TableHead>
+									<TableHead className="th" scope="col">
+										Last Name
 									</TableHead>
 									<TableHead className="th" scope="col">
 										Email

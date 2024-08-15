@@ -1,7 +1,6 @@
 import {
-	json,
+	unstable_data as data,
 	type LinksFunction,
-	type LoaderFunctionArgs,
 	type MetaFunction,
 } from '@remix-run/node'
 import {
@@ -32,6 +31,8 @@ import {getEnv} from '~/utils/env.server.ts'
 import {honeypot} from '~/utils/honeypot.server.ts'
 import {cn, combineHeaders} from '~/utils/misc'
 import {getToast} from '~/utils/toast.server.ts'
+
+import {unstable_defineLoader as defineLoader} from '@remix-run/node'
 
 export const links: LinksFunction = () => {
 	return [
@@ -131,7 +132,7 @@ export const meta: MetaFunction<typeof loader> = ({data}) => {
 	]
 }
 
-export async function loader({request}: LoaderFunctionArgs) {
+export const loader = defineLoader(async ({request}) => {
 	const ENV = getEnv()
 	const user = await getUser(request)
 	const {toast, headers: toastHeaders} = await getToast(request)
@@ -143,11 +144,13 @@ export async function loader({request}: LoaderFunctionArgs) {
 	const match = path.match(eventPublicPath)
 	const isPublicEventPage = Boolean(match)
 
-	return json(
+	return data(
 		{
 			env: ENV,
 			toast,
-			honeyProps,
+			honeyProps: {
+				...honeyProps,
+			},
 			csrfToken,
 			user,
 			isPublicEventPage,
@@ -159,7 +162,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 			),
 		},
 	)
-}
+})
 
 function Document({
 	children,

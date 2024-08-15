@@ -7,7 +7,7 @@ import {
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
 import {Status} from '@prisma/client'
-import {type ActionFunctionArgs, json} from '@remix-run/node'
+import {unstable_defineAction as defineAction, json} from '@remix-run/node'
 import {useFetcher} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {add, isEqual, isFuture, startOfDay} from 'date-fns'
@@ -52,7 +52,7 @@ export const TaskFormSchema = z.object({
 })
 
 export const action = serverOnly$(
-	async ({request, params}: ActionFunctionArgs) => {
+	defineAction(async ({request, params}) => {
 		const {user, client} = await requireUser(request)
 		const formData = await validatePostRequest(request)
 		const eventId = params.eventId
@@ -125,7 +125,7 @@ export const action = serverOnly$(
 				}),
 			},
 		)
-	},
+	}),
 )
 
 export function TaskForm({
@@ -133,7 +133,7 @@ export function TaskForm({
 	eventId,
 	setOpen,
 }: {
-	task?: Omit<z.infer<typeof TaskFormSchema>, 'dueDate'> & {dueDate: string}
+	task?: z.infer<typeof TaskFormSchema>
 	eventId: string
 	setOpen: React.Dispatch<React.SetStateAction<boolean>>
 }) {

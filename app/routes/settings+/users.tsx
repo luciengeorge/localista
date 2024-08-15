@@ -1,11 +1,6 @@
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {
-	json,
-	type ActionFunctionArgs,
-	type LoaderFunctionArgs,
-	type MetaFunction,
-} from '@remix-run/node'
+import {json, type MetaFunction} from '@remix-run/node'
 import {Form, useActionData, useLoaderData} from '@remix-run/react'
 import {useRef, useState} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
@@ -36,6 +31,11 @@ import {useIsPending} from '~/utils/misc'
 import {createToastHeaders} from '~/utils/toast.server.ts'
 import {prepareVerification} from '../_auth+/verify.tsx'
 
+import {
+	unstable_defineAction as defineAction,
+	unstable_defineLoader as defineLoader,
+} from '@remix-run/node'
+
 export const tenMinutes = 10 * 60 // 10 minutes in seconds
 
 export const meta: MetaFunction = ({matches}) => {
@@ -59,7 +59,7 @@ export const meta: MetaFunction = ({matches}) => {
 	]
 }
 
-export async function loader({request}: LoaderFunctionArgs) {
+export const loader = defineLoader(async ({request}) => {
 	const {user: currentUser, client} = await requireUser(request)
 	const users = await prisma.user.findMany({
 		where: {client: {id: client.id}},
@@ -67,10 +67,10 @@ export async function loader({request}: LoaderFunctionArgs) {
 	})
 	const domain = client.domains.map(domain => domain.domain)[0]
 
-	return json({users, domain, currentUser})
-}
+	return {users, domain, currentUser}
+})
 
-export async function action({request}: ActionFunctionArgs) {
+export const action = defineAction(async ({request}) => {
 	const client = await requireClient(request)
 	const formData = await validatePostRequest(request)
 
@@ -159,7 +159,7 @@ export async function action({request}: ActionFunctionArgs) {
 			},
 		)
 	}
-}
+})
 
 export default function UserSettings() {
 	const {users, domain, currentUser} = useLoaderData<typeof loader>()

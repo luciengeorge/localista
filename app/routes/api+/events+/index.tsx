@@ -1,8 +1,11 @@
-import {type LoaderFunctionArgs, json} from '@remix-run/node'
+import {
+	unstable_data as data,
+	unstable_defineLoader as defineLoader,
+} from '@remix-run/node'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 
-export async function loader({request}: LoaderFunctionArgs) {
+export const loader = defineLoader(async ({request}) => {
 	const {client} = await requireUser(request)
 	const events = await prisma.event.findMany({
 		where: {clientId: client.id},
@@ -12,5 +15,5 @@ export async function loader({request}: LoaderFunctionArgs) {
 		},
 		orderBy: {startDate: 'desc'},
 	})
-	return json({events})
-}
+	return data({events})
+})

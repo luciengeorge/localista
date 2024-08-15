@@ -2,10 +2,9 @@ import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
 import {
+	unstable_data as data,
 	json,
 	redirect,
-	type ActionFunctionArgs,
-	type LoaderFunctionArgs,
 	type MetaFunction,
 } from '@remix-run/node'
 import {
@@ -42,6 +41,11 @@ import {
 	verifySessionStorage,
 } from '~/utils/verify.server.ts'
 import {type VerifyFunctionArgs} from './verify.tsx'
+
+import {
+	unstable_defineAction as defineAction,
+	unstable_defineLoader as defineLoader,
+} from '@remix-run/node'
 
 export const meta: MetaFunction = ({matches}) => {
 	const parentMeta = matches
@@ -98,13 +102,13 @@ const requireOnboardingEmail = serverOnly$(async (request: Request) => {
 	return email
 })
 
-export async function loader({request}: LoaderFunctionArgs) {
+export const loader = defineLoader(async ({request}) => {
 	const email = await requireOnboardingEmail!(request)
 
-	return json({email})
-}
+	return data({email})
+})
 
-export async function action({request}: ActionFunctionArgs) {
+export const action = defineAction(async ({request}) => {
 	const email = await requireOnboardingEmail!(request)
 	const formData = await request.formData()
 	await validateCSRF(formData, request.headers)
@@ -175,7 +179,7 @@ export async function action({request}: ActionFunctionArgs) {
 		},
 		{headers},
 	)
-}
+})
 
 export default function Onboarding() {
 	const actionData = useActionData<typeof action>()

@@ -7,9 +7,9 @@ import {
 	type GroupMember,
 } from '@prisma/client'
 import {
-	json,
-	type ActionFunctionArgs,
-	type LoaderFunctionArgs,
+	unstable_data as data,
+	unstable_defineAction as defineAction,
+	unstable_defineLoader as defineLoader,
 } from '@remix-run/node'
 import {Link, useFetcher, useLoaderData} from '@remix-run/react'
 import {useState} from 'react'
@@ -77,7 +77,7 @@ function useSelectedContactIds() {
 	return data.selectedContactIds
 }
 
-export async function loader({request, params}: LoaderFunctionArgs) {
+export const loader = defineLoader(async ({request, params}) => {
 	const {client} = await requireUser(request)
 
 	const id = params.id
@@ -129,7 +129,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const {contacts, totalPages, selectedContactIds, contactsSession} =
 		await fetchContacts(request, params, visibleCustomFields)
 
-	return json(
+	return data(
 		{
 			group,
 			contacts,
@@ -150,9 +150,9 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			},
 		},
 	)
-}
+})
 
-export async function action({request, params}: ActionFunctionArgs) {
+export const action = defineAction(async ({request, params}) => {
 	const {client} = await requireUser(request)
 	await validatePostRequest(request)
 
@@ -170,7 +170,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 		status: 'success',
 		description: 'Group deleted successfully.',
 	})
-}
+})
 
 export default function Group() {
 	const {group, contacts, columns, pagination, visibleCustomFields} =

@@ -1,6 +1,6 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {ChevronDownIcon} from '@heroicons/react/24/outline'
-import {json, type LoaderFunctionArgs} from '@remix-run/node'
+import {unstable_defineLoader as defineLoader} from '@remix-run/node'
 import {Link, useLoaderData} from '@remix-run/react'
 import {google, ics, office365, outlook, yahoo} from 'calendar-link'
 import {createMapLink} from 'create-map-link'
@@ -29,7 +29,7 @@ import {
 	getLocaleFromRequest,
 } from '~/utils/misc'
 
-export async function loader({request, params}: LoaderFunctionArgs) {
+export const loader = defineLoader(async ({request, params}) => {
 	const id = params.id
 	const user = await getUser(request)
 	const locale = getLocaleFromRequest(request)
@@ -74,12 +74,12 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
 
-	return json({
+	return {
 		event,
 		locale,
 		apiKey: process.env.GOOGLE_MAPS_API_KEY,
-	})
-}
+	}
+})
 
 export default function PublicEvent() {
 	const {event, locale, apiKey} = useLoaderData<typeof loader>()

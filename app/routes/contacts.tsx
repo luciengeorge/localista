@@ -1,8 +1,8 @@
 import {CustomFieldType} from '@prisma/client'
 import {
-	json,
-	type ActionFunctionArgs,
-	type LoaderFunctionArgs,
+	unstable_data as data,
+	unstable_defineAction as defineAction,
+	unstable_defineLoader as defineLoader,
 } from '@remix-run/node'
 import {
 	Link,
@@ -80,7 +80,7 @@ function useSelectedContactIds() {
 	return data.selectedContactIds
 }
 
-export async function loader({request, params}: LoaderFunctionArgs) {
+export const loader = defineLoader(async ({request, params}) => {
 	const {client} = await requireUser(request)
 	const url = new URL(request.url)
 	const searchParams = url.searchParams
@@ -122,7 +122,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		visibleCustomFields,
 	)
 
-	return json({
+	return {
 		client,
 		contacts,
 		pagination: {
@@ -135,16 +135,16 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		visibleColumns,
 		hiddenColumns,
 		selectedContactIds,
-	})
-}
+	}
+})
 
-export async function action({request}: ActionFunctionArgs) {
+export const action = defineAction(async ({request}) => {
 	await requireUser(request)
 
 	const body = await request.json()
 	const parsedBody = ContactsActionSchema.safeParse(body)
 	if (!parsedBody.success) {
-		throw json({status: 'error', error: parsedBody.error} as const, {
+		throw data({status: 'error', error: parsedBody.error} as const, {
 			headers: await createToastHeaders({
 				status: 'error',
 				title: 'Error',
@@ -161,7 +161,7 @@ export async function action({request}: ActionFunctionArgs) {
 			)
 			crmSession.set(crmCookieKey, JSON.stringify(columns))
 
-			return json({intent: TOGGLE_COLUMN_INTENT, columns} as const, {
+			return data({intent: TOGGLE_COLUMN_INTENT, columns} as const, {
 				headers: {
 					'set-cookie': await crmStorage.commitSession(crmSession, {
 						expires: getCrmExpirationDate(),
@@ -174,7 +174,7 @@ export async function action({request}: ActionFunctionArgs) {
 				request.headers.get('cookie'),
 			)
 			contactsSession.set(contactsCookieKey, JSON.stringify(contactIds))
-			return json({intent: SELECT_CONTACTS_INTENT, contactIds} as const, {
+			return data({intent: SELECT_CONTACTS_INTENT, contactIds} as const, {
 				headers: {
 					'set-cookie': await contactsStorage.commitSession(contactsSession, {
 						expires: getCrmExpirationDate(),
@@ -182,7 +182,7 @@ export async function action({request}: ActionFunctionArgs) {
 				},
 			})
 		default:
-			throw json({status: 'error', error: null} as const, {
+			throw data({status: 'error', error: null} as const, {
 				headers: await createToastHeaders({
 					status: 'error',
 					title: 'Error',
@@ -190,7 +190,7 @@ export async function action({request}: ActionFunctionArgs) {
 				}),
 			})
 	}
-}
+})
 
 export default function Contacts() {
 	const {contacts, visibleCustomFields, pagination, columns} =

@@ -1,6 +1,6 @@
 import {
-	type ActionFunctionArgs,
-	type LoaderFunctionArgs,
+	unstable_defineAction as defineAction,
+	unstable_defineLoader as defineLoader,
 	redirect,
 } from '@remix-run/node'
 import {requireUser} from '~/utils/auth.server'
@@ -12,13 +12,13 @@ import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {redirectWithToast} from '~/utils/toast.server'
 
-export async function loader({request}: LoaderFunctionArgs) {
+export const loader = defineLoader(async ({request}) => {
 	await requireUser(request)
 	const referrer = getReferrerRoute(request)
 	return redirect(referrer)
-}
+})
 
-export async function action({request, params}: ActionFunctionArgs) {
+export const action = defineAction(async ({request, params}) => {
 	const {client} = await requireUser(request)
 	const id = params.id
 	invariantResponse(id, 'Group ID is required', {status: 400})
@@ -62,4 +62,4 @@ export async function action({request, params}: ActionFunctionArgs) {
 		title: 'Contacts added to group',
 		description: `${result.count} contact${result.count === 1 ? '' : 's'} added to your ${group.name} group`,
 	})
-}
+})

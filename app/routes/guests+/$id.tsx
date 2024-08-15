@@ -1,7 +1,7 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {
-	type ActionFunctionArgs,
-	type LoaderFunctionArgs,
+	unstable_defineAction as defineAction,
+	unstable_defineLoader as defineLoader,
 	redirect,
 } from '@remix-run/node'
 import {requireUser} from '~/utils/auth.server'
@@ -9,7 +9,7 @@ import {prisma} from '~/utils/db.server'
 import {getReferrerRoute} from '~/utils/misc'
 import {redirectWithToast} from '~/utils/toast.server'
 
-export async function loader({request, params}: LoaderFunctionArgs) {
+export const loader = defineLoader(async ({request, params}) => {
 	await requireUser(request)
 	const guestId = params.id
 	invariantResponse(guestId, 'No guest id provided', {status: 400})
@@ -21,9 +21,9 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	invariantResponse(guest, 'Guest not found', {status: 404})
 
 	return redirect(`/events+/${guest.eventId}/guests`)
-}
+})
 
-export async function action({request, params}: ActionFunctionArgs) {
+export const action = defineAction(async ({request, params}) => {
 	await requireUser(request)
 	const guestId = params.id
 	invariantResponse(guestId, 'No guest id provided', {status: 400})
@@ -48,4 +48,4 @@ export async function action({request, params}: ActionFunctionArgs) {
 		title: 'Guest deleted',
 		description: 'Guest deleted successfully.',
 	})
-}
+})

@@ -1,20 +1,20 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {
+	unstable_defineAction as defineAction,
+	unstable_defineLoader as defineLoader,
 	redirect,
-	type ActionFunctionArgs,
-	type LoaderFunctionArgs,
 } from '@remix-run/node'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {redirectWithToast} from '~/utils/toast.server'
 
-export async function loader({request}: LoaderFunctionArgs) {
+export const loader = defineLoader(async ({request}) => {
 	await requireUser(request)
 	return redirect('/contacts')
-}
+})
 
-export async function action({request, params}: ActionFunctionArgs) {
+export const action = defineAction(async ({request, params}) => {
 	const id = params.id
 	invariantResponse(id, 'No id provided', {status: 400})
 
@@ -36,4 +36,4 @@ export async function action({request, params}: ActionFunctionArgs) {
 		status: 'success',
 		description: 'Custom field deleted successfully',
 	})
-}
+})

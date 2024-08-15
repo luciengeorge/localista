@@ -7,8 +7,7 @@ import {GroupMember} from './group_member'
 export function Group({
 	group,
 }: {
-	group: Pick<Group, 'id' | 'name'> & {
-		updatedAt: string
+	group: Pick<Group, 'id' | 'name' | 'updatedAt'> & {
 		_count: {members: number}
 		members: Array<Member>
 		user: Pick<User, 'id' | 'name'>

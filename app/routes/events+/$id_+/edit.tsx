@@ -1,10 +1,6 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {getLocalTimeZone} from '@internationalized/date'
-import {
-	json,
-	type LinksFunction,
-	type LoaderFunctionArgs,
-} from '@remix-run/node'
+import {unstable_data as data, type LinksFunction} from '@remix-run/node'
 import {useLoaderData} from '@remix-run/react'
 import {countries as countriesList} from 'countries-list'
 import {add, startOfHour, sub} from 'date-fns'
@@ -15,13 +11,15 @@ import {requireUser} from '~/utils/auth.server.ts'
 import {prisma} from '~/utils/db.server.ts'
 import {getReferrerRoute} from '~/utils/misc.tsx'
 
+import {unstable_defineLoader as defineLoader} from '@remix-run/node'
+
 export {action}
 
 export const links: LinksFunction = () => {
 	return [{rel: 'stylesheet', href: eventFormStylesheetUrl}]
 }
 
-export async function loader({request, params}: LoaderFunctionArgs) {
+export const loader = defineLoader(async ({request, params}) => {
 	const id = params.id
 	invariantResponse(id, 'Event ID is required', {status: 400})
 
@@ -84,7 +82,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 
 	const referrerRoute = getReferrerRoute(request)
 
-	return json({
+	return data({
 		event,
 		localTimezone,
 		currentDate,
@@ -94,7 +92,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		countries,
 		referrerRoute,
 	})
-}
+})
 
 export default function EditEvent() {
 	const {

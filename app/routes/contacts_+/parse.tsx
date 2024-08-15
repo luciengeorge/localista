@@ -1,11 +1,11 @@
 import {parseWithZod} from '@conform-to/zod'
 import {
 	unstable_createMemoryUploadHandler as createMemoryUploadHandler,
+	unstable_defineAction as defineAction,
+	unstable_defineLoader as defineLoader,
 	json,
 	unstable_parseMultipartFormData as parseMultipartFormData,
 	redirect,
-	type ActionFunctionArgs,
-	type LoaderFunctionArgs,
 } from '@remix-run/node'
 import {CsvError, parse, type Info, type Options} from 'csv-parse'
 import {z} from 'zod'
@@ -66,13 +66,13 @@ async function parseCSV(content: string): Promise<CsvParserResult> {
 	})
 }
 
-export async function loader({request}: LoaderFunctionArgs) {
+export const loader = defineLoader(async ({request}) => {
 	await requireUser(request)
 
 	return redirect('/contacts/import')
-}
+})
 
-export async function action({request}: ActionFunctionArgs) {
+export const action = defineAction(async ({request}) => {
 	await requireUser(request)
 
 	const uploadHandler = createMemoryUploadHandler({
@@ -131,4 +131,4 @@ export async function action({request}: ActionFunctionArgs) {
 	return json({status: 'success', result: submission.value} as const, {
 		status: 200,
 	})
-}
+})

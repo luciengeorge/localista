@@ -1,21 +1,21 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {
-	json,
+	unstable_data as data,
+	unstable_defineAction as defineAction,
+	unstable_defineLoader as defineLoader,
 	redirect,
-	type ActionFunctionArgs,
-	type LoaderFunctionArgs,
 } from '@remix-run/node'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {createToastHeaders} from '~/utils/toast.server'
 
-export async function loader({request}: LoaderFunctionArgs) {
+export const loader = defineLoader(async ({request}) => {
 	await requireUser(request)
 	return redirect('/contacts')
-}
+})
 
-export async function action({request, params}: ActionFunctionArgs) {
+export const action = defineAction(async ({request, params}) => {
 	await requireUser(request)
 	const contactTagId = params.id
 	invariantResponse(contactTagId, 'Contact Tag ID is required', {status: 400})
@@ -26,7 +26,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 			where: {id: contactTagId},
 		})
 	} catch {
-		throw json(
+		throw data(
 			{
 				status: 'error',
 				message: 'Failed to delete contact tag',
@@ -40,7 +40,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 			},
 		)
 	}
-	return json(
+	return data(
 		{
 			status: 'success',
 			description: 'Contact tag deleted successfully.',
@@ -53,4 +53,4 @@ export async function action({request, params}: ActionFunctionArgs) {
 			}),
 		},
 	)
-}
+})

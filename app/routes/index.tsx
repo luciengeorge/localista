@@ -1,9 +1,10 @@
-import {type LoaderFunctionArgs} from '@remix-run/node'
 import {redirect} from '@remix-run/react'
 import {requireUser} from '~/utils/auth.server.ts'
 
-export async function loader({request}: LoaderFunctionArgs) {
+import {unstable_defineLoader as defineLoader} from '@remix-run/node'
+
+export const loader = defineLoader(async ({request}) => {
 	await requireUser(request)
 
 	throw redirect('/events')
-}
+})

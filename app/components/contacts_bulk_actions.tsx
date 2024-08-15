@@ -4,7 +4,7 @@ import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {type loader as eventsLoader} from '~/routes/api+/events+/index'
 import {type loader as groupsLoader} from '~/routes/api+/groups+/index'
-import {type action as guestsAction} from '~/routes/events+/$eventId_+/guests'
+import {type action as guestsAction} from '~/routes/events+/$eventId+/guests'
 import {
 	Menubar,
 	MenubarContent,

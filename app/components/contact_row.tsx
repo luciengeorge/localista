@@ -75,10 +75,9 @@ export function ContactRow({
 	const onChange = useCallback(
 		(e: React.ChangeEvent<HTMLInputElement>) => {
 			setSelectedContactIds(() => {
-				e.target.checked
-					? selectedContactIds.add(contact.id)
-					: selectedContactIds.delete(contact.id)
-				return selectedContactIds
+				const newIds = new Set(selectedContactIds)
+				e.target.checked ? newIds.add(contact.id) : newIds.delete(contact.id)
+				return newIds
 			})
 			contactsFetcher.submit(
 				{

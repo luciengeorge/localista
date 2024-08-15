@@ -1,10 +1,8 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {ChevronDownIcon} from '@heroicons/react/24/outline'
 import {
-	json,
-	type ActionFunctionArgs,
+	unstable_defineLoader as defineLoader,
 	type LinksFunction,
-	type LoaderFunctionArgs,
 } from '@remix-run/node'
 import {Link, useLoaderData} from '@remix-run/react'
 import {google, ics, office365, outlook, yahoo} from 'calendar-link'
@@ -26,7 +24,6 @@ import {ConfirmDeleteDialog} from '~/components/confirm_delete_dialog'
 import {AlarmClockIcon} from '~/components/icons/alarm_clock_icon'
 import {AppleIcon} from '~/components/icons/apple_icon'
 import {ContactsIcon} from '~/components/icons/contacts_icon'
-import {DashboardSquareAddIcon} from '~/components/icons/dashboard_square_add_icon'
 import {EditIcon} from '~/components/icons/edit_icon'
 import {EyeIcon} from '~/components/icons/eye_icon'
 import {GoogleCalendarIcon} from '~/components/icons/google_calendar_icon'
@@ -39,16 +36,10 @@ import {SendIcon} from '~/components/icons/send_icon'
 import {SquareArrowUpRightIcon} from '~/components/icons/square_arrow_up_right_icon'
 import {TrashIcon} from '~/components/icons/trash_icon'
 import {YahooIcon} from '~/components/icons/yahoo_icon'
-import {Task} from '~/components/task'
+import {Tasks} from '~/components/tasks'
 import {AspectRatio} from '~/components/ui/aspect-ratio'
 import {Button, buttonVariants} from '~/components/ui/button'
 import {Card, CardContent, CardFooter, CardHeader} from '~/components/ui/card'
-import {
-	Dialog,
-	DialogContent,
-	DialogHeader,
-	DialogTitle,
-} from '~/components/ui/dialog'
 import {Popover, PopoverContent, PopoverTrigger} from '~/components/ui/popover'
 import {
 	Select,
@@ -57,26 +48,22 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from '~/components/ui/select'
-import {
-	Table,
-	TableBody,
-	TableHead,
-	TableHeader,
-	TableRow,
-} from '~/components/ui/table'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {formatAddress} from '~/utils/event_address'
 import {validatePostRequest} from '~/utils/forms.server'
 import {cn, formatTime, getAbbreviation} from '~/utils/misc'
 import {redirectWithToast} from '~/utils/toast.server'
-import {TaskForm} from '../tasks+/__task_form'
+
+import {unstable_defineAction as defineAction} from '@remix-run/node'
+
+export type LoaderReturnType = ReturnType<typeof loader>
 
 export const links: LinksFunction = () => {
 	return [{rel: 'stylesheet', href: calendarStylesheetUrl}]
 }
 
-export async function loader({request, params}: LoaderFunctionArgs) {
+export const loader = defineLoader(async ({request, params}) => {
 	const id = params.id
 	invariantResponse(id, 'Event ID is required', {status: 400})
 
@@ -119,6 +106,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 					eventId: true,
 					status: true,
 				},
+				orderBy: {dueDate: 'asc'},
 			},
 			image: {
 				select: {
@@ -132,10 +120,10 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
 
-	return json({event, user, locale, apiKey: process.env.GOOGLE_MAPS_API_KEY})
-}
+	return {event, locale, apiKey: process.env.GOOGLE_MAPS_API_KEY}
+})
 
-export async function action({request, params}: ActionFunctionArgs) {
+export const action = defineAction(async ({request, params}) => {
 	const id = params.id
 	invariantResponse(id, 'Event ID is required', {status: 400})
 
@@ -157,12 +145,11 @@ export async function action({request, params}: ActionFunctionArgs) {
 		status: 'success',
 		description: 'The event has been successfully deleted',
 	})
-}
+})
 
 export default function EventDetails() {
-	const {event, apiKey, locale, user} = useLoaderData<typeof loader>()
+	const {event, apiKey, locale} = useLoaderData<typeof loader>()
 	const [open, setOpen] = useState(false)
-	const [dialogOpen, setDialogOpen] = useState(false)
 	const [imageLoaded, setImageLoaded] = useState(false)
 	const [mapLoaded, setMapLoaded] = useState(false)
 	const address = event.address ? formatAddress(event.address) : null
@@ -585,65 +572,7 @@ export default function EventDetails() {
 				</div>
 			</div>
 			<div className="border p-6 rounded-lg flex flex-col gap-10">
-				<div className="flex items-center justify-between">
-					<h3 className="shrink-0">My Tasks</h3>
-					{event.tasks.length > 0 ? (
-						<Button onClick={() => setDialogOpen(true)}>New task</Button>
-					) : null}
-				</div>
-				{event.tasks.length > 0 ? (
-					<Table>
-						<TableHeader>
-							<TableRow>
-								<TableHead>Name</TableHead>
-								<TableHead>Due Date</TableHead>
-								<TableHead>Owner</TableHead>
-								<TableHead>Status</TableHead>
-								<TableHead>
-									<div className="sr-only">actions</div>
-								</TableHead>
-							</TableRow>
-						</TableHeader>
-						<TableBody>
-							{event.tasks.map(task => (
-								<Task
-									key={task.id}
-									task={task}
-									eventId={event.id}
-									userId={user.id}
-								/>
-							))}
-						</TableBody>
-					</Table>
-				) : (
-					<div className="flex flex-col items-center justify-center">
-						<div className="flex flex-col items-center justify-center bg-white/50 gap-6 p-20 rounded-xl shadow-sm border w-full md:w-1/2 lg:w-1/3">
-							<div className="mx-auto flex size-20 flex-shrink-0 items-center justify-center rounded-full bg-background sm:mx-0">
-								<DashboardSquareAddIcon
-									className="size-10 text-primary"
-									aria-hidden="true"
-								/>
-							</div>
-							<Button onClick={() => setDialogOpen(true)}>
-								Add a new task now
-							</Button>
-						</div>
-					</div>
-				)}
-				<Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-					<DialogContent>
-						<DialogHeader className="flex-row items-center gap-3">
-							<div className="mx-auto flex size-12 flex-shrink-0 items-center justify-center rounded-full bg-background sm:mx-0">
-								<DashboardSquareAddIcon
-									className="size-6 text-primary"
-									aria-hidden="true"
-								/>
-							</div>
-							<DialogTitle>Create a new task</DialogTitle>
-						</DialogHeader>
-						<TaskForm eventId={event.id} setOpen={setDialogOpen} />
-					</DialogContent>
-				</Dialog>
+				<Tasks event={event} />
 			</div>
 		</div>
 	)

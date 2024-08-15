@@ -1,4 +1,4 @@
-import {Link, useFetcher} from '@remix-run/react'
+import {Link, useFetcher, useSearchParams} from '@remix-run/react'
 import {format} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import {useCallback, useEffect, useState} from 'react'
@@ -16,14 +16,10 @@ import {
 	SheetHeader,
 } from './ui/sheet'
 
-export function EventPanel({
-	eventId,
-	setEventId,
-}: {
-	eventId: string | null
-	setEventId: React.Dispatch<React.SetStateAction<string | null>>
-}) {
+export function EventPanel() {
 	const fetcher = useFetcher<typeof loader>()
+	const [searchParams, setSearchParams] = useSearchParams()
+	const eventId = searchParams.get('eventId')
 
 	useEffect(() => {
 		if (!eventId) {
@@ -53,10 +49,11 @@ export function EventPanel({
 	const onOpenChange = useCallback(
 		(open: boolean) => {
 			if (!open) {
-				setEventId(null)
+				searchParams.delete('eventId')
+				setSearchParams(searchParams)
 			}
 		},
-		[setEventId],
+		[searchParams, setSearchParams],
 	)
 
 	return (

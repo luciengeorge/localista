@@ -3,7 +3,7 @@ import {Link} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {useCallback, useState} from 'react'
 import {parsePhoneNumber} from 'react-phone-number-input'
-import {type loader as guestsLoader} from '~/routes/events+/$eventId_+/guests'
+import {type loader as guestsLoader} from '~/routes/events+/$eventId+/guests'
 import {ChannelForm} from './channel_form'
 import {ConfirmDeleteDialog} from './confirm_delete_dialog'
 import {ContactAvatar} from './contact_avatar'
@@ -29,22 +29,26 @@ export function GuestRow({
 }) {
 	const [open, setOpen] = useState(false)
 	const contact = guest.contact
-	const badgeVariant =
-		guest.rsvp === 'PENDING'
-			? 'default'
-			: guest.rsvp === 'YES'
-				? 'success'
-				: guest.rsvp === 'MAYBE'
-					? 'warning'
-					: 'destructive'
-	const Icon =
-		guest.rsvp === 'PENDING'
-			? ClockIcon
-			: guest.rsvp === 'YES'
-				? CheckmarkCircleIcon
-				: guest.rsvp === 'MAYBE'
-					? AlertCircleIcon
-					: CancelCircleIcon
+
+	const rsvpMapping = {
+		PENDING: {
+			Icon: ClockIcon,
+			badgeVariant: 'default',
+		},
+		YES: {
+			Icon: CheckmarkCircleIcon,
+			badgeVariant: 'success',
+		},
+		MAYBE: {
+			Icon: AlertCircleIcon,
+			badgeVariant: 'warning',
+		},
+		NO: {
+			Icon: CancelCircleIcon,
+			badgeVariant: 'destructive',
+		},
+	} as const
+	const {Icon, badgeVariant} = rsvpMapping[guest.rsvp]
 	const phoneNumber = contact.phone ? (
 		parsePhoneNumber(contact.phone)?.formatInternational()
 	) : (
@@ -87,10 +91,15 @@ export function GuestRow({
 			<TableCell className="td" data-label="Channel">
 				<ChannelForm contact={contact} />
 			</TableCell>
-			<TableCell className="td !text-center" data-label="Name" scope="row">
-				<span>
-					{contact.firstName} {contact.lastName}
-				</span>
+			<TableCell
+				className="td !text-center"
+				data-label="First Name"
+				scope="row"
+			>
+				<span>{contact.firstName}</span>
+			</TableCell>
+			<TableCell className="td !text-center" data-label="Last Name" scope="row">
+				{contact.lastName}
 			</TableCell>
 			<TableCell className="td !text-center">
 				<span>{contact.email}</span>

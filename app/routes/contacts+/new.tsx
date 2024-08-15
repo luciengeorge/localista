@@ -1,4 +1,7 @@
-import {json, type LoaderFunctionArgs} from '@remix-run/node'
+import {
+	unstable_data as data,
+	unstable_defineLoader as defineLoader,
+} from '@remix-run/node'
 import {useLoaderData, useNavigate} from '@remix-run/react'
 import {useCallback, useEffect, useState} from 'react'
 import {Dialog, DialogContent} from '~/components/ui/dialog'
@@ -9,7 +12,7 @@ import {ContactForm, action} from './__contact_form'
 
 export {action}
 
-export async function loader({request}: LoaderFunctionArgs) {
+export const loader = defineLoader(async ({request}) => {
 	await requireUser(request)
 
 	const referrer = getReferrerRoute(request)
@@ -30,8 +33,8 @@ export async function loader({request}: LoaderFunctionArgs) {
 			},
 		},
 	})
-	return json({referrer, customFields})
-}
+	return data({referrer, customFields})
+})
 
 export default function NewContact() {
 	const {referrer, customFields} = useLoaderData<typeof loader>()

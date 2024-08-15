@@ -1,4 +1,3 @@
-import {type LoaderFunctionArgs} from '@remix-run/node'
 import {
 	ProviderNameSchema,
 	providerLabels,
@@ -13,11 +12,13 @@ import {
 } from '~/utils/redirect-cookie.server.ts'
 import {redirectWithToast} from '~/utils/toast.server.ts'
 
+import {unstable_defineLoader as defineLoader} from '@remix-run/node'
+
 const destroyRedirectTo = {
 	'set-cookie': destroyRedirectToHeader,
 }
 
-export async function loader({request, params}: LoaderFunctionArgs) {
+export const loader = defineLoader(async ({request, params}) => {
 	await requireUser(request)
 	const client = await requireClient(request)
 
@@ -27,7 +28,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 
 	const profile = await authenticator
 		.authenticate(providerName, request, {throwOnError: true})
-		.catch(async error => {
+		.catch(async () => {
 			const redirectToParam = redirectTo
 				? new URLSearchParams({redirectTo}).toString()
 				: ''
@@ -108,4 +109,4 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			headers: destroyRedirectTo,
 		},
 	)
-}
+})

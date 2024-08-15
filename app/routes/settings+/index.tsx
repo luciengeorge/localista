@@ -1,5 +1,4 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {json, type LoaderFunctionArgs} from '@remix-run/node'
 import {Form, useLoaderData} from '@remix-run/react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
@@ -14,7 +13,9 @@ import {requireUser} from '~/utils/auth.server.ts'
 import {prisma} from '~/utils/db.server.ts'
 import {useIsPending} from '~/utils/misc'
 
-export async function loader({request}: LoaderFunctionArgs) {
+import {unstable_defineLoader as defineLoader} from '@remix-run/node'
+
+export const loader = defineLoader(async ({request}) => {
 	const {client} = await requireUser(request)
 	invariantResponse(client, 'Client not found', {status: 404})
 
@@ -26,8 +27,8 @@ export async function loader({request}: LoaderFunctionArgs) {
 		providerName => !connections.some(c => c.providerName === providerName),
 	)
 
-	return json({connections, missingProviders})
-}
+	return {connections, missingProviders}
+})
 
 export default function SettingsIndex() {
 	const {connections, missingProviders} = useLoaderData<typeof loader>()

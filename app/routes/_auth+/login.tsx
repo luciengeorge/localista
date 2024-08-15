@@ -1,11 +1,6 @@
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {
-	json,
-	type ActionFunctionArgs,
-	type LoaderFunctionArgs,
-	type MetaFunction,
-} from '@remix-run/node'
+import {json, type MetaFunction} from '@remix-run/node'
 import {Form, Link, useActionData} from '@remix-run/react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
@@ -25,6 +20,11 @@ import {checkHoneypot} from '~/utils/honeypot.server.ts'
 import {combineResponseInits, useIsPending} from '~/utils/misc'
 import {sessionStorage} from '~/utils/session.server.ts'
 import {redirectWithToast} from '~/utils/toast.server.ts'
+
+import {
+	unstable_defineAction as defineAction,
+	unstable_defineLoader as defineLoader,
+} from '@remix-run/node'
 
 export const meta: MetaFunction = ({matches}) => {
 	const parentMeta = matches
@@ -86,14 +86,14 @@ export const handleNewSession = serverOnly$(
 	},
 )
 
-export async function loader({request}: LoaderFunctionArgs) {
+export const loader = defineLoader(async ({request}) => {
 	await requireAnonymous(request)
 	await requireClient(request)
 
-	return json({})
-}
+	return {}
+})
 
-export async function action({request}: ActionFunctionArgs) {
+export const action = defineAction(async ({request}) => {
 	await requireAnonymous(request)
 	const client = await requireClient(request)
 	const formData = await request.formData()
@@ -160,7 +160,7 @@ export async function action({request}: ActionFunctionArgs) {
 
 	const {session, remember} = submission.value
 	return await handleNewSession!({session, remember, request})
-}
+})
 
 export default function Login() {
 	const actionData = useActionData<typeof action>()

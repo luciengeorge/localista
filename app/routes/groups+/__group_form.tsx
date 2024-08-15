@@ -8,11 +8,7 @@ import {
 	type Group,
 } from '@prisma/client'
 import {CaretSortIcon} from '@radix-ui/react-icons'
-import {
-	json,
-	type ActionFunctionArgs,
-	type SerializeFrom,
-} from '@remix-run/node'
+import {json, unstable_defineAction, type SerializeFrom} from '@remix-run/node'
 import {Form, useActionData} from '@remix-run/react'
 import {useVirtualizer} from '@tanstack/react-virtual'
 import {capitalCase} from 'change-case'
@@ -52,78 +48,80 @@ export const NewGroupFormSchema = z.object({
 	members: z.array(GroupMemberSchema),
 })
 
-export const action = serverOnly$(async ({request}: ActionFunctionArgs) => {
-	const {user, client} = await requireUser(request)
-	const formData = await validatePostRequest(request)
+export const action = serverOnly$(
+	unstable_defineAction(async ({request}) => {
+		const {user, client} = await requireUser(request)
+		const formData = await validatePostRequest(request)
 
-	const submission = parseWithZod(formData, {
-		schema: NewGroupFormSchema.transform((data, _ctx) => {
-			return {
-				...data,
-				id: data.id || '__new_group__',
-				members: data.members || [],
-			}
-		}),
-	})
+		const submission = parseWithZod(formData, {
+			schema: NewGroupFormSchema.transform((data, _ctx) => {
+				return {
+					...data,
+					id: data.id || '__new_group__',
+					members: data.members || [],
+				}
+			}),
+		})
 
-	if (submission.status !== 'success') {
-		return json(
-			{
-				status: 'error',
-				result: submission.reply(),
-			} as const,
-			{status: submission.status === 'error' ? 400 : 200},
-		)
-	}
+		if (submission.status !== 'success') {
+			return json(
+				{
+					status: 'error',
+					result: submission.reply(),
+				} as const,
+				{status: submission.status === 'error' ? 400 : 200},
+			)
+		}
 
-	const {id, name, members} = submission.value
+		const {id, name, members} = submission.value
 
-	const group = await prisma.group.upsert({
-		where: {id},
-		create: {
-			name,
-			clientId: client.id,
-			userId: user.id,
-			members: {
-				createMany: {
-					data: members.map(member => ({
-						contactId: member.id,
-					})),
-				},
-			},
-		},
-		select: {
-			name: true,
-			id: true,
-			_count: {
-				select: {
-					members: true,
-				},
-			},
-		},
-		update: {
-			name,
-			members: {
-				deleteMany: {
-					contactId: {
-						notIn: members.map(member => member.id),
+		const group = await prisma.group.upsert({
+			where: {id},
+			create: {
+				name,
+				clientId: client.id,
+				userId: user.id,
+				members: {
+					createMany: {
+						data: members.map(member => ({
+							contactId: member.id,
+						})),
 					},
 				},
-				createMany: {
-					data: members.map(member => ({
-						contactId: member.id,
-					})),
+			},
+			select: {
+				name: true,
+				id: true,
+				_count: {
+					select: {
+						members: true,
+					},
 				},
 			},
-		},
-	})
+			update: {
+				name,
+				members: {
+					deleteMany: {
+						contactId: {
+							notIn: members.map(member => member.id),
+						},
+					},
+					createMany: {
+						data: members.map(member => ({
+							contactId: member.id,
+						})),
+					},
+				},
+			},
+		})
 
-	return await redirectWithToast(`/groups/${group.id}`, {
-		status: 'success',
-		title: `Group ${id === '__new_group__' ? 'created' : 'updated'}.`,
-		description: `The group ${group.name} has been ${id === '__new_group__' ? 'created' : 'updated'} successfully with ${group._count.members === 0 ? 'no' : group._count.members} member${group._count.members === 1 ? '' : 's'}.`,
-	})
-})
+		return await redirectWithToast(`/groups/${group.id}`, {
+			status: 'success',
+			title: `Group ${id === '__new_group__' ? 'created' : 'updated'}.`,
+			description: `The group ${group.name} has been ${id === '__new_group__' ? 'created' : 'updated'} successfully with ${group._count.members === 0 ? 'no' : group._count.members} member${group._count.members === 1 ? '' : 's'}.`,
+		})
+	}),
+)
 
 export function GroupForm({
 	group,

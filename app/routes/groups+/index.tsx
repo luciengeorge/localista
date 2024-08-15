@@ -1,4 +1,3 @@
-import {json, type LoaderFunctionArgs} from '@remix-run/node'
 import {Link, useLoaderData} from '@remix-run/react'
 import {Group} from '~/components/group'
 import {UserGroupIcon} from '~/components/icons/user_group_icon'
@@ -7,7 +6,9 @@ import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {cn} from '~/utils/misc'
 
-export async function loader({request}: LoaderFunctionArgs) {
+import {unstable_defineLoader as defineLoader} from '@remix-run/node'
+
+export const loader = defineLoader(async ({request}) => {
 	const {client} = await requireUser(request)
 
 	const groups = await prisma.group.findMany({
@@ -53,8 +54,8 @@ export async function loader({request}: LoaderFunctionArgs) {
 		},
 	})
 
-	return json({groups})
-}
+	return {groups}
+})
 
 export default function Groups() {
 	const {groups} = useLoaderData<typeof loader>()

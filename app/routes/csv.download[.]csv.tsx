@@ -1,13 +1,14 @@
-import {
-	createReadableStreamFromReadable,
-	type LoaderFunctionArgs,
-} from '@remix-run/node'
 import fs from 'fs/promises'
 import path from 'path'
 import {Readable} from 'stream'
 import {requireUser} from '~/utils/auth.server'
 
-export async function loader({request}: LoaderFunctionArgs) {
+import {
+	createReadableStreamFromReadable,
+	unstable_defineLoader as defineLoader,
+} from '@remix-run/node'
+
+export const loader = defineLoader(async ({request}) => {
 	await requireUser(request)
 
 	const dirname = import.meta.dirname
@@ -21,7 +22,6 @@ export async function loader({request}: LoaderFunctionArgs) {
 
 	const csvContent = await fs.readFile(csvFilePath, 'utf-8')
 	const fileStream = createReadableStreamFromReadable(Readable.from(csvContent))
-
 	return new Response(fileStream, {
 		headers: {
 			'Content-Type': 'text/csv',
@@ -29,4 +29,4 @@ export async function loader({request}: LoaderFunctionArgs) {
 			'Cache-Control': 'public, max-age=31536000, immutable',
 		},
 	})
-}
+})

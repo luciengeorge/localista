@@ -23,8 +23,7 @@ export function Task({
 	eventId,
 	userId,
 }: {
-	task: Pick<TaskType, 'id' | 'name' | 'status' | 'eventId'> & {
-		dueDate: string
+	task: Pick<TaskType, 'id' | 'name' | 'status' | 'eventId' | 'dueDate'> & {
 		user: Pick<User, 'name' | 'id'>
 	}
 	eventId: string
