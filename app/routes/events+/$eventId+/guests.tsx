@@ -39,9 +39,25 @@ export const loader = defineLoader(async ({request, params}) => {
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
 
+	const url = new URL(request.url)
+	const searchParams = url.searchParams
+	const searchQuery = searchParams.get('q')
+	const filter = searchQuery
+		? {
+				contact: {
+					OR: [
+						{firstName: {search: searchQuery}},
+						{lastName: {search: searchQuery}},
+						{email: {search: searchQuery}},
+						{instagramHandle: {search: searchQuery}},
+					],
+				},
+			}
+		: {}
 	const guests = await prisma.guest.findMany({
 		where: {
 			eventId: eventId,
+			...filter,
 		},
 		select: {
 			id: true,
@@ -181,7 +197,7 @@ export default function Guests() {
 	return (
 		<div className="flex flex-col h-full">
 			<h1 className="mb-10">Your guests</h1>
-			<div className="flex items-center grow gap-3">
+			<div className="flex items-center gap-3">
 				<div className="max-w-lg grow">
 					<SearchForm />
 				</div>
