@@ -34,6 +34,8 @@ import {getToast} from '~/utils/toast.server.ts'
 
 import {unstable_defineLoader as defineLoader} from '@remix-run/node'
 
+import type {ShouldRevalidateFunction} from '@remix-run/react'
+
 export const links: LinksFunction = () => {
 	return [
 		{
@@ -131,6 +133,8 @@ export const meta: MetaFunction<typeof loader> = ({data}) => {
 		},
 	]
 }
+
+export const shouldRevalidate: ShouldRevalidateFunction = () => true
 
 export const loader = defineLoader(async ({request}) => {
 	const ENV = getEnv()

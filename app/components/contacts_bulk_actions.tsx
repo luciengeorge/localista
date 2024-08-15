@@ -3,6 +3,7 @@ import {useCallback, useEffect} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {type loader as eventsLoader} from '~/routes/api+/events+/index'
+import {type action as membersAction} from '~/routes/api+/groups+/$id.members'
 import {type loader as groupsLoader} from '~/routes/api+/groups+/index'
 import {type action as guestsAction} from '~/routes/events+/$eventId+/guests'
 import {
@@ -22,6 +23,7 @@ export function ContactsBulkActions({
 }: ContactsBulkActionsProps) {
 	const eventsFetcher = useFetcher<typeof eventsLoader>()
 	const submitGuestsFetcher = useFetcher<typeof guestsAction>()
+	const submitGroupsFetcher = useFetcher<typeof membersAction>()
 	const handleOnClick = useCallback(
 		(e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
 			const form = e.currentTarget.querySelector('form')
@@ -30,6 +32,16 @@ export function ContactsBulkActions({
 			}
 		},
 		[submitGuestsFetcher],
+	)
+
+	const handleGroupOnClick = useCallback(
+		(e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
+			const form = e.currentTarget.querySelector('form')
+			if (form) {
+				submitGroupsFetcher.submit(form)
+			}
+		},
+		[submitGroupsFetcher],
 	)
 	const groupsFetcher = useFetcher<typeof groupsLoader>()
 	const [searchParams] = useSearchParams()
@@ -69,7 +81,7 @@ export function ContactsBulkActions({
 									key={event.id}
 									onClick={handleOnClick}
 								>
-									<eventsFetcher.Form
+									<submitGuestsFetcher.Form
 										action={`/events/${event.id}/guests`}
 										method="POST"
 									>
@@ -83,7 +95,7 @@ export function ContactsBulkActions({
 											/>
 										) : null}
 										<button type="submit">{event.title}</button>
-									</eventsFetcher.Form>
+									</submitGuestsFetcher.Form>
 								</MenubarItem>
 							))
 						) : (
@@ -107,16 +119,16 @@ export function ContactsBulkActions({
 								<MenubarItem
 									className="cursor-pointer"
 									key={group.id}
-									onClick={handleOnClick}
+									onClick={handleGroupOnClick}
 								>
-									<eventsFetcher.Form
+									<submitGroupsFetcher.Form
 										action={`/api/groups/${group.id}/members`}
 										method="POST"
 									>
 										<AuthenticityTokenInput />
 										<HoneypotInputs />
 										<button type="submit">{group.name}</button>
-									</eventsFetcher.Form>
+									</submitGroupsFetcher.Form>
 								</MenubarItem>
 							))
 						) : (

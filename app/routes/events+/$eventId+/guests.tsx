@@ -10,6 +10,7 @@ import diff from 'arr-diff'
 import {useEffect, useRef, useState} from 'react'
 import {safeRedirect} from 'remix-utils/safe-redirect'
 import {GuestRow} from '~/components/guest_row'
+import {GuestsBulkActions} from '~/components/guests_bulk_actions'
 import {SearchForm} from '~/components/search_form'
 import {
 	Table,
@@ -180,8 +181,15 @@ export default function Guests() {
 	return (
 		<div className="flex flex-col h-full">
 			<h1 className="mb-10">Your guests</h1>
-			<div className="max-w-lg grow">
-				<SearchForm />
+			<div className="flex items-center grow gap-3">
+				<div className="max-w-lg grow">
+					<SearchForm />
+				</div>
+
+				<GuestsBulkActions
+					selectedGuestIds={selectedGuestIds}
+					setSelectedGuestIds={setSelectedGuestIds}
+				/>
 			</div>
 			<div className="my-8 relative flex flex-col">
 				<div className="flow-root">
