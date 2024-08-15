@@ -23,7 +23,7 @@ export function GuestRow({
 	selectedGuestIds,
 	setSelectedGuestIds,
 }: {
-	guest: Awaited<ReturnType<Awaited<LoaderReturnType>['json']>>['guests'][0]
+	guest: Awaited<LoaderReturnType>['guests'][0]
 	selectedGuestIds: Set<string>
 	setSelectedGuestIds: React.Dispatch<React.SetStateAction<Set<string>>>
 }) {

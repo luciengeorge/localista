@@ -2,7 +2,6 @@ import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
 import {Channel} from '@prisma/client'
 import {
-	unstable_data as data,
 	unstable_defineAction as defineAction,
 	unstable_defineLoader as defineLoader,
 	json,
@@ -59,7 +58,7 @@ export const action = defineAction(async ({request, params}) => {
 		},
 	})
 
-	return data({status: 'success', result: submission.value} as const, {
+	return json({status: 'success', result: submission.value} as const, {
 		status: 200,
 	})
 })

@@ -11,7 +11,7 @@ import {Table, TableBody, TableHead, TableHeader, TableRow} from './ui/table'
 export function Tasks({
 	event,
 }: {
-	event: Awaited<ReturnType<Awaited<EventLoaderReturnType>['json']>>['event']
+	event: Awaited<EventLoaderReturnType>['event']
 }) {
 	const [open, setOpen] = useState(false)
 	return (
