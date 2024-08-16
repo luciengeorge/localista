@@ -5,12 +5,14 @@ import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {type loader as eventsLoader} from '~/routes/api+/events+/index'
 import {type action as membersAction} from '~/routes/api+/groups+/$id.members'
 import {type loader as groupsLoader} from '~/routes/api+/groups+/index'
-import {type action as guestsAction} from '~/routes/events+/$eventId+/guests'
+import {type action as guestsAction} from '~/routes/events+/$id_+/guests'
+import {AddIcon} from './icons/add_icon'
 import {
 	Menubar,
 	MenubarContent,
 	MenubarItem,
 	MenubarMenu,
+	MenubarSeparator,
 	MenubarTrigger,
 } from './ui/menubar'
 
@@ -75,32 +77,42 @@ export function ContactsBulkActions({
 								Loading events...
 							</span>
 						) : eventsFetcher.data.events.length > 0 ? (
-							eventsFetcher.data.events.map(event => (
-								<MenubarItem
-									className="cursor-pointer"
-									key={event.id}
-									onClick={handleOnClick}
-								>
-									<submitGuestsFetcher.Form
-										action={`/events/${event.id}/guests`}
-										method="POST"
+							<>
+								{eventsFetcher.data.events.map(event => (
+									<MenubarItem
+										className="cursor-pointer"
+										key={event.id}
+										onClick={handleOnClick}
 									>
-										<AuthenticityTokenInput />
-										<HoneypotInputs />
-										{redirectTo ? (
-											<input
-												type="hidden"
-												value={redirectTo}
-												name="redirectTo"
-											/>
-										) : null}
-										<button type="submit">{event.title}</button>
-									</submitGuestsFetcher.Form>
+										<submitGuestsFetcher.Form
+											action={`/events/${event.id}/guests`}
+											method="POST"
+										>
+											<AuthenticityTokenInput />
+											<HoneypotInputs />
+											{redirectTo ? (
+												<input
+													type="hidden"
+													value={redirectTo}
+													name="redirectTo"
+												/>
+											) : null}
+											<button type="submit">{event.title}</button>
+										</submitGuestsFetcher.Form>
+									</MenubarItem>
+								))}
+								<MenubarSeparator />
+								<MenubarItem className="cursor-pointer" asChild>
+									<Link to="/events/new" className="flex items-center gap-3">
+										<AddIcon className="size-4" /> Create new event
+									</Link>
 								</MenubarItem>
-							))
+							</>
 						) : (
 							<MenubarItem className="cursor-pointer" asChild>
-								<Link to="/events/new">Create new event</Link>
+								<Link to="/events/new" className="flex items-center gap-3">
+									<AddIcon className="size-4" /> Create new event
+								</Link>
 							</MenubarItem>
 						)}
 					</MenubarContent>
@@ -115,25 +127,42 @@ export function ContactsBulkActions({
 								Loading groups...
 							</span>
 						) : groupsFetcher.data.groups.length > 0 ? (
-							groupsFetcher.data.groups.map(group => (
-								<MenubarItem
-									className="cursor-pointer"
-									key={group.id}
-									onClick={handleGroupOnClick}
-								>
-									<submitGroupsFetcher.Form
-										action={`/api/groups/${group.id}/members`}
-										method="POST"
+							<>
+								{groupsFetcher.data.groups.map(group => (
+									<MenubarItem
+										className="cursor-pointer"
+										key={group.id}
+										onClick={handleGroupOnClick}
 									>
-										<AuthenticityTokenInput />
-										<HoneypotInputs />
-										<button type="submit">{group.name}</button>
-									</submitGroupsFetcher.Form>
+										<submitGroupsFetcher.Form
+											action={`/api/groups/${group.id}/members`}
+											method="POST"
+										>
+											<AuthenticityTokenInput />
+											<HoneypotInputs />
+											{redirectTo ? (
+												<input
+													type="hidden"
+													value={redirectTo}
+													name="redirectTo"
+												/>
+											) : null}
+											<button type="submit">{group.name}</button>
+										</submitGroupsFetcher.Form>
+									</MenubarItem>
+								))}
+								<MenubarSeparator />
+								<MenubarItem className="cursor-pointer" asChild>
+									<Link to="/groups/new" className="flex items-center gap-3">
+										<AddIcon className="size-4" /> Create new group
+									</Link>
 								</MenubarItem>
-							))
+							</>
 						) : (
 							<MenubarItem className="cursor-pointer" asChild>
-								<Link to="/groups/new">Create new group</Link>
+								<Link to="/groups/new" className="flex items-center gap-3">
+									<AddIcon className="size-4" /> Create new group
+								</Link>
 							</MenubarItem>
 						)}
 					</MenubarContent>

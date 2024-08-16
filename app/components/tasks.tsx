@@ -1,11 +1,8 @@
-import {DialogTitle} from '@headlessui/react'
-import {useState} from 'react'
+import {Link} from '@remix-run/react'
 import {type LoaderReturnType as EventLoaderReturnType} from '~/routes/events+/$id'
-import {TaskForm} from '~/routes/tasks+/__task_form'
 import {DashboardSquareAddIcon} from './icons/dashboard_square_add_icon'
 import {Task} from './task'
-import {Button} from './ui/button'
-import {Dialog, DialogContent, DialogHeader} from './ui/dialog'
+import {buttonVariants} from './ui/button'
 import {Table, TableBody, TableHead, TableHeader, TableRow} from './ui/table'
 
 export function Tasks({
@@ -13,13 +10,17 @@ export function Tasks({
 }: {
 	event: Awaited<EventLoaderReturnType>['event']
 }) {
-	const [open, setOpen] = useState(false)
 	return (
 		<>
 			<div className="flex items-center justify-between">
 				<h3 className="shrink-0">My Tasks</h3>
 				{event.tasks.length > 0 ? (
-					<Button onClick={() => setOpen(true)}>New task</Button>
+					<Link
+						to="./tasks/new"
+						className={buttonVariants({variant: 'primary'})}
+					>
+						New task
+					</Link>
 				) : null}
 			</div>
 			{event.tasks.length > 0 ? (
@@ -55,24 +56,10 @@ export function Tasks({
 								aria-hidden="true"
 							/>
 						</div>
-						<Button onClick={() => setOpen(true)}>Add a new task now</Button>
+						<Link to="./tasks/new">Add a new task now</Link>
 					</div>
 				</div>
 			)}
-			<Dialog open={open} onOpenChange={setOpen}>
-				<DialogContent>
-					<DialogHeader className="flex-row items-center gap-3">
-						<div className="mx-auto flex size-12 flex-shrink-0 items-center justify-center rounded-full bg-background sm:mx-0">
-							<DashboardSquareAddIcon
-								className="size-6 text-primary"
-								aria-hidden="true"
-							/>
-						</div>
-						<DialogTitle>Create a new task</DialogTitle>
-					</DialogHeader>
-					<TaskForm eventId={event.id} setOpen={setOpen} />
-				</DialogContent>
-			</Dialog>
 		</>
 	)
 }

@@ -64,7 +64,7 @@ export async function fetchContacts(
 		},
 		cacheStrategy: {
 			ttl: 60,
-			swr: 60,
+			swr: 0,
 		},
 	})
 	const totalPages = Math.ceil(totalContactCount / PAGE_SIZE)

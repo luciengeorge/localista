@@ -7,7 +7,7 @@ import {
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {Channel, type Contact} from '@prisma/client'
 import {useFetcher} from '@remix-run/react'
-import {useEffect, useRef} from 'react'
+import {useCallback, useEffect, useRef, useState} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {
@@ -32,10 +32,9 @@ export function ChannelForm({
 		key: `fetcher-channel-form-contact-${contact.id}`,
 	})
 	const ref = useRef<HTMLFormElement>(null)
-	const currentChannel =
-		fetcher.data?.status === 'success' && fetcher.data.result
-			? fetcher.data.result.preferredCommunicationChannel
-			: contact.preferredCommunicationChannel
+	const [shouldUpdate, setShouldUpdate] = useState(false)
+	const [currentChannel] = useState(contact.preferredCommunicationChannel)
+
 	const [form, fields] = useForm({
 		id: `channel-form-contact-${contact.id}`,
 		constraint: getZodConstraint(ChannelFormSchema),
@@ -50,16 +49,21 @@ export function ChannelForm({
 		fields.preferredCommunicationChannel,
 	)
 	const channelValues = getEnumValues(Channel)
+	const onValueChange = useCallback(
+		(value: string) => {
+			if (preferredCommunicationChannelField.value === value) return
+			preferredCommunicationChannelField.change(value)
+			setShouldUpdate(true)
+		},
+		[preferredCommunicationChannelField],
+	)
 
 	useEffect(() => {
-		if (
-			ref.current &&
-			fetcher.state === 'idle' &&
-			preferredCommunicationChannelField.value !== currentChannel
-		) {
+		if (ref.current && shouldUpdate) {
 			fetcher.submit(ref.current)
+			setShouldUpdate(false)
 		}
-	}, [currentChannel, fetcher, preferredCommunicationChannelField.value])
+	}, [fetcher, shouldUpdate])
 
 	useEffect(() => {
 		if (fetcher.state === 'idle' && fetcher.data?.status === 'error') {
@@ -82,7 +86,7 @@ export function ChannelForm({
 				})}
 			/>
 			<Select
-				onValueChange={preferredCommunicationChannelField.change}
+				onValueChange={onValueChange}
 				value={preferredCommunicationChannelField.value}
 			>
 				<SelectTrigger

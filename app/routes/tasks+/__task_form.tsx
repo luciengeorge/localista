@@ -11,7 +11,6 @@ import {unstable_defineAction as defineAction, json} from '@remix-run/node'
 import {useFetcher} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {add, isEqual, isFuture, startOfDay} from 'date-fns'
-import {useEffect} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
@@ -33,7 +32,7 @@ import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {useIsPending} from '~/utils/misc'
-import {createToastHeaders} from '~/utils/toast.server'
+import {redirectWithToast} from '~/utils/toast.server'
 
 export const TaskFormSchema = z.object({
 	id: z.string().optional(),
@@ -55,7 +54,7 @@ export const action = serverOnly$(
 	defineAction(async ({request, params}) => {
 		const {user, client} = await requireUser(request)
 		const formData = await validatePostRequest(request)
-		const eventId = params.eventId
+		const eventId = params.id
 
 		const event = eventId
 			? await prisma.event.findUnique({
@@ -112,17 +111,12 @@ export const action = serverOnly$(
 			update: data,
 		})
 
-		return json(
+		return await redirectWithToast(
+			`/events/${eventId}`,
+
 			{
 				status: 'success',
-				result: submission.reply({resetForm: true}),
-			} as const,
-			{
-				status: 200,
-				headers: await createToastHeaders({
-					status: 'success',
-					description: `Task ${id === '__new_task__' ? 'created' : 'updated'} successfully`,
-				}),
+				description: `Task ${id === '__new_task__' ? 'created' : 'updated'} successfully`,
 			},
 		)
 	}),
@@ -131,11 +125,9 @@ export const action = serverOnly$(
 export function TaskForm({
 	task,
 	eventId,
-	setOpen,
 }: {
 	task?: z.infer<typeof TaskFormSchema>
 	eventId: string
-	setOpen: React.Dispatch<React.SetStateAction<boolean>>
 }) {
 	const fetcher = useFetcher<typeof action>()
 	const [form, fields] = useForm({
@@ -156,18 +148,8 @@ export function TaskForm({
 	const isPending = useIsPending()
 	const isLoading = useSpinDelay(isPending)
 
-	useEffect(() => {
-		if (fetcher.state === 'idle' && fetcher.data?.status === 'success') {
-			setOpen(false)
-		}
-	}, [fetcher.data?.status, fetcher.state, setOpen])
-
 	return (
-		<fetcher.Form
-			{...getFormProps(form)}
-			method="POST"
-			action={task?.id ? `/tasks/${task.id}` : `/events/${eventId}/tasks/new`}
-		>
+		<fetcher.Form {...getFormProps(form)} method="POST">
 			<AuthenticityTokenInput />
 			<HoneypotInputs />
 			<Field
