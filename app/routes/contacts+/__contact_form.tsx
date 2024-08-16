@@ -7,6 +7,7 @@ import {
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {
+	Channel,
 	CustomFieldDataType,
 	type Contact,
 	type ContactCustomField,
@@ -18,6 +19,7 @@ import {
 } from '@prisma/client'
 import {unstable_defineAction as defineAction, json} from '@remix-run/node'
 import {Form, Link, useActionData} from '@remix-run/react'
+import {AnimatePresence, motion} from 'framer-motion'
 import {ParseError, parsePhoneNumber} from 'libphonenumber-js/min'
 import {isValidPhoneNumber} from 'react-phone-number-input'
 import 'react-phone-number-input/style.css'
@@ -36,12 +38,21 @@ import {PhoneInput} from '~/components/phone_input'
 import {Spinner} from '~/components/spinner'
 import {Button} from '~/components/ui/button'
 import {DialogFooter, DialogHeader, DialogTitle} from '~/components/ui/dialog'
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from '~/components/ui/select'
 import {requireUser} from '~/utils/auth.server'
 import {validateCSRF} from '~/utils/csrf.server'
 import {prisma} from '~/utils/db.server'
 import {checkHoneypot} from '~/utils/honeypot.server'
 import {
+	cn,
 	formatDateString,
+	getEnumValues,
 	getReferrerRoute,
 	isObjectEmpty,
 	mapCustomFieldData,
@@ -60,6 +71,7 @@ export const CustomFieldSchema = z.object({
 
 export const ContactFormSchema = z.object({
 	id: z.string().optional(),
+	preferredCommunicationChannel: z.nativeEnum(Channel),
 	email: z.string().email(),
 	firstName: z.string(),
 	lastName: z.string(),
@@ -234,43 +246,52 @@ export const action = serverOnly$(
 				},
 			)
 		}
-
 		const {id, customFields, ...data} = submission.value
+		console.log(data)
 
-		await prisma.$transaction(async () => {
-			await prisma.contact.upsert({
-				where: {id},
-				create: {
-					...data,
-					client: {connect: {id: client.id}},
-				},
-				update: data,
+		await prisma
+			.$transaction(async () => {
+				const contact = await prisma.contact.upsert({
+					where: {id},
+					create: {
+						...data,
+						client: {connect: {id: client.id}},
+					},
+					update: data,
+					select: {
+						id: true,
+						preferredCommunicationChannel: true,
+					},
+				})
+				console.log({contact})
+
+				await Promise.all(
+					customFields.map(customField => {
+						return prisma.contactCustomField.upsert({
+							where: {
+								id:
+									customField.contactCustomFieldId ||
+									'__new_contact_custom_field__',
+							},
+							create: {
+								customFieldId: customField.id,
+								data: customField.data,
+								contactId: id,
+							},
+							update: {
+								customFieldId: customField.id,
+								data: customField.data,
+							},
+						})
+					}),
+				)
+			})
+			.catch(async e => {
+				console.error(e)
 			})
 
-			await Promise.all(
-				customFields.map(customField => {
-					return prisma.contactCustomField.upsert({
-						where: {
-							id:
-								customField.contactCustomFieldId ||
-								'__new_contact_custom_field__',
-						},
-						create: {
-							customFieldId: customField.id,
-							data: customField.data,
-							contactId: id,
-						},
-						update: {
-							customFieldId: customField.id,
-							data: customField.data,
-						},
-					})
-				}),
-			)
-		})
-
 		return await redirectWithToast(
-			referrer === '/contacts/new' ? '/contacts' : referrer,
+			referrer.includes('groups') ? '/groups' : '/contacts',
 			{
 				description: `Contact ${id === '__new_contact__' ? 'created' : 'updated'}  successfully`,
 				status: 'success',
@@ -298,6 +319,8 @@ export function ContactForm({
 		lastResult: actionData?.result,
 		defaultValue: {
 			id: contact?.id,
+			preferredCommunicationChannel:
+				contact?.preferredCommunicationChannel || Channel.EMAIL,
 			email: contact?.email,
 			firstName: contact?.firstName,
 			lastName: contact?.lastName,
@@ -345,8 +368,11 @@ export function ContactForm({
 
 	const isPending = useIsPending()
 	const isLoading = useSpinDelay(isPending)
-
+	const channelValues = getEnumValues(Channel)
 	const phoneField = useInputControl(fields.phone)
+	const preferredCommunicationChannelField = useInputControl(
+		fields.preferredCommunicationChannel,
+	)
 	const customFields = fields.customFields.getFieldList()
 	const Icon = contact ? ContactEditIcon : ContactAddIcon
 
@@ -371,9 +397,75 @@ export function ContactForm({
 					>
 						<AuthenticityTokenInput />
 						<HoneypotInputs />
+						<input
+							{...getInputProps(fields.preferredCommunicationChannel, {
+								type: 'hidden',
+							})}
+						/>
 						{contact?.id ? (
 							<input {...getInputProps(fields.id, {type: 'hidden'})} />
 						) : null}
+
+						<div className="grid md:grid-cols-2 gap-x-10">
+							<div>
+								<Label htmlFor={fields.preferredCommunicationChannel.id}>
+									Preferred Communication Channel
+								</Label>
+								<div className="mt-2">
+									<Select
+										onValueChange={preferredCommunicationChannelField.change}
+										value={preferredCommunicationChannelField.value}
+									>
+										<SelectTrigger
+											className={cn({
+												'!bg-[#b1d599] !border-[#62b02f] !outline-none !ring-0':
+													preferredCommunicationChannelField.value ===
+													Channel.WHATSAPP,
+												'!bg-[#f1ad93] !border-[#d25000] !outline-none !ring-0':
+													preferredCommunicationChannelField.value ===
+													Channel.EMAIL,
+												'!bg-[#eaaccd] !border-[#ca87b4] !outline-none !ring-0':
+													preferredCommunicationChannelField.value ===
+													Channel.INSTAGRAM,
+												'!bg-[#ccc6de] !border-[#9792c2] !outline-none !ring-0':
+													preferredCommunicationChannelField.value ===
+													Channel.SMS,
+											})}
+										>
+											<SelectValue placeholder="Select a verified email to display" />
+										</SelectTrigger>
+										<SelectContent>
+											{channelValues.map(channel => (
+												<SelectItem
+													className="text-secondary-950 group"
+													value={channel}
+													key={channel}
+												>
+													<div className="flex items-center gap-4">
+														<div
+															className={cn('size-4 rounded-full', {
+																'bg-[#62b02f]': channel === Channel.WHATSAPP,
+																'bg-[#d25000]': channel === Channel.EMAIL,
+																'bg-[#ca87b4]': channel === Channel.INSTAGRAM,
+																'bg-[#9792c2]': channel === Channel.SMS,
+															})}
+														/>{' '}
+														<span className="text-secondary-950">
+															{channel}
+														</span>
+													</div>
+												</SelectItem>
+											))}
+										</SelectContent>
+									</Select>
+								</div>
+								<div className="min-h-[32px] px-4 pb-3 pt-1">
+									<ErrorList
+										errors={fields.preferredCommunicationChannel.errors}
+									/>
+								</div>
+							</div>
+						</div>
 						<div className="grid md:grid-cols-2 gap-x-10">
 							<Field
 								inputProps={{
@@ -482,7 +574,7 @@ export function ContactForm({
 								</Link>
 								<Button
 									disabled={isPending}
-									className="flex items-center gap-3"
+									className="flex items-center gap-3 transition-all"
 									variant={
 										Boolean(form.errors?.length) ||
 										Boolean(fields.firstName.errors?.length) ||
@@ -492,7 +584,18 @@ export function ContactForm({
 											: 'primary'
 									}
 								>
-									{contact ? 'Save' : 'Add'} <Spinner active={isLoading} />
+									{contact ? 'Save' : 'Add'}{' '}
+									<AnimatePresence>
+										{isLoading ? (
+											<motion.div
+												initial={{scale: 0}}
+												animate={{scale: 1}}
+												exit={{scale: 0}}
+											>
+												<Spinner active={isLoading} />
+											</motion.div>
+										) : null}
+									</AnimatePresence>
 								</Button>
 							</div>
 						</DialogFooter>

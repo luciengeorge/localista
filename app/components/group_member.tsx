@@ -1,6 +1,6 @@
 import {capitalCase} from 'change-case'
 import {useState} from 'react'
-import {type Member} from '~/routes/groups+/$id'
+import {type Member} from '~/routes/groups_+/$id'
 import {ContactAvatar} from './contact_avatar'
 import {
 	Tooltip,

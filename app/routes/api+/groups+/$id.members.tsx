@@ -1,16 +1,18 @@
 import {
+	unstable_data as data,
 	unstable_defineAction as defineAction,
 	unstable_defineLoader as defineLoader,
 	redirect,
 } from '@remix-run/node'
 import {requireUser} from '~/utils/auth.server'
-import {getReferrerRoute} from '~/utils/misc'
+import {combineHeaders, getReferrerRoute} from '~/utils/misc'
 
 import {invariantResponse} from '@epic-web/invariant'
+import {safeRedirect} from 'remix-utils/safe-redirect'
 import {contactsCookieKey, contactsStorage} from '~/utils/crm.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
-import {redirectWithToast} from '~/utils/toast.server'
+import {createToastHeaders, redirectWithToast} from '~/utils/toast.server'
 
 export const loader = defineLoader(async ({request}) => {
 	await requireUser(request)
@@ -23,7 +25,7 @@ export const action = defineAction(async ({request, params}) => {
 	const id = params.id
 	invariantResponse(id, 'Group ID is required', {status: 400})
 
-	await validatePostRequest(request)
+	const formData = await validatePostRequest(request)
 
 	const group = await prisma.group.findUnique({
 		where: {id, clientId: client.id},
@@ -49,17 +51,34 @@ export const action = defineAction(async ({request, params}) => {
 			})),
 		})
 		.catch(async () => {
-			throw await redirectWithToast(referrer, {
-				status: 'error',
-				title: 'Error',
-				description:
-					'Something went wrong while adding your contacts to your group',
-			})
+			throw await redirectWithToast(
+				safeRedirect(referrer, `/groups/${group.id}`),
+				{
+					status: 'error',
+					title: 'Error',
+					description:
+						'Something went wrong while adding your contacts to your group',
+				},
+			)
 		})
-
-	return await redirectWithToast(referrer, {
+	const redirectTo = formData.get('redirectTo')
+	const toast = {
 		status: 'success',
 		title: 'Contacts added to group',
 		description: `${result.count} contact${result.count === 1 ? '' : 's'} added to your ${group.name} group`,
+	} as const
+
+	if (redirectTo && safeRedirect(redirectTo)) {
+		return await redirectWithToast(safeRedirect(redirectTo), toast, {
+			headers: {
+				'set-cookie': await contactsStorage.destroySession(contactsSession),
+			},
+		})
+	}
+
+	return data(safeRedirect(referrer, `/groups/${group.id}`), {
+		headers: combineHeaders(await createToastHeaders(toast), {
+			'set-cookie': await contactsStorage.destroySession(contactsSession),
+		}),
 	})
 })

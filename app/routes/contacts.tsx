@@ -201,6 +201,7 @@ export default function Contacts() {
 
 	const [searchParams] = useSearchParams()
 	const eventIdParam = searchParams.get('eventId')
+	const groupIdParam = searchParams.get('groupId')
 	const searchQuery = searchParams.get('q')
 	const actions = [
 		{
@@ -226,7 +227,11 @@ export default function Contacts() {
 	return (
 		<div className="flex flex-col h-[calc(100dvh-172px)]">
 			<h1 className="mb-10">
-				{eventIdParam ? 'Pick your guest list' : 'Contacts'}
+				{eventIdParam
+					? 'Pick your guest list'
+					: groupIdParam
+						? 'Add contacts to your group'
+						: 'Contacts'}
 			</h1>
 			<ContactsTable
 				contacts={contacts}

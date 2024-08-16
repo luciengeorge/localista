@@ -10,8 +10,9 @@ import {
 	unstable_data as data,
 	unstable_defineAction as defineAction,
 	unstable_defineLoader as defineLoader,
+	redirect,
 } from '@remix-run/node'
-import {Link, useFetcher, useLoaderData} from '@remix-run/react'
+import {Link, Outlet, useFetcher, useLoaderData} from '@remix-run/react'
 import {useState} from 'react'
 import {ConfirmDeleteDialog} from '~/components/confirm_delete_dialog'
 import {ContactsTable, EmptyState} from '~/components/contacts_table'
@@ -129,6 +130,15 @@ export const loader = defineLoader(async ({request, params}) => {
 	const {contacts, totalPages, selectedContactIds, contactsSession} =
 		await fetchContacts(request, params, visibleCustomFields)
 
+	if (contacts.length === 0) {
+		const redirectTo = new URLSearchParams({
+			redirectTo: `/groups/${id}`,
+			groupId: id,
+		})
+		const contactsLink = ['/contacts', redirectTo].join('?')
+		throw redirect(contactsLink)
+	}
+
 	return data(
 		{
 			group,
@@ -182,71 +192,74 @@ export default function Group() {
 	const [open, setOpen] = useState(false)
 
 	return (
-		<div className="flex flex-col h-[calc(100dvh-172px)]">
-			<div className="flex items-center justify-between mb-10">
-				<h1>{group.name}</h1>
-				<div className="flex items-center justify-end">
-					<Link
-						to="./edit"
-						className={cn(
-							buttonVariants({variant: 'link'}),
-							'group flex flex-col items-center justify-center h-auto',
-						)}
-					>
-						<EditIcon className="size-6" />
-					</Link>
-					<button
-						type="button"
-						onClick={() => setOpen(true)}
-						className="p-0 flex items-center justify-center text-destructive group focus:outline-none text-xs"
-					>
-						<span className="sr-only">delete group</span>
-						<TrashIcon className="size-6" />
-					</button>
-					<ConfirmDeleteDialog
-						id={group.id}
-						open={open}
-						setOpen={setOpen}
-						resource="group"
-					/>
-				</div>
-			</div>
-			<ContactsTable
-				contacts={contacts}
-				visibleColumns={visibleColumns}
-				hiddenColumns={hiddenColumns}
-				visibleCustomFields={visibleCustomFields}
-				columns={columns}
-				pagination={pagination}
-				ids={selectedContactIds}
-			>
-				<EmptyState>
-					<div className="flex flex-col items-center justify-center gap-3">
-						<UserRemoveIcon className="size-24" />
-						<h3>You have no contacts</h3>
-						<span className="text-center">
-							But you're in the right place! Start by building your CRM
-						</span>
+		<>
+			<div className="flex flex-col h-[calc(100dvh-172px)]">
+				<div className="flex items-center justify-between mb-10">
+					<h1>{group.name}</h1>
+					<div className="flex items-center justify-end">
 						<Link
-							to="/contacts/import"
-							className={buttonVariants({variant: 'primary', size: 'xl'})}
+							to="./edit"
+							className={cn(
+								buttonVariants({variant: 'link'}),
+								'group flex flex-col items-center justify-center h-auto',
+							)}
 						>
-							Let's do it
+							<EditIcon className="size-6" />
 						</Link>
-						<div className="flex flex-col gap-1">
-							<span className="text-center">
-								Or add a single contact{' '}
-								<Link
-									to="/contacts/new"
-									className="text-primary hover:text-primary-700"
-								>
-									here
-								</Link>
-							</span>
-						</div>
+						<button
+							type="button"
+							onClick={() => setOpen(true)}
+							className="p-0 flex items-center justify-center text-destructive group focus:outline-none text-xs"
+						>
+							<span className="sr-only">delete group</span>
+							<TrashIcon className="size-6" />
+						</button>
+						<ConfirmDeleteDialog
+							id={group.id}
+							open={open}
+							setOpen={setOpen}
+							resource="group"
+						/>
 					</div>
-				</EmptyState>
-			</ContactsTable>
-		</div>
+				</div>
+				<ContactsTable
+					contacts={contacts}
+					visibleColumns={visibleColumns}
+					hiddenColumns={hiddenColumns}
+					visibleCustomFields={visibleCustomFields}
+					columns={columns}
+					pagination={pagination}
+					ids={selectedContactIds}
+				>
+					<EmptyState>
+						<div className="flex flex-col items-center justify-center gap-3">
+							<UserRemoveIcon className="size-24" />
+							<h3>You have no contacts</h3>
+							<span className="text-center">
+								But you're in the right place! Start by building your CRM
+							</span>
+							<Link
+								to="/contacts/import"
+								className={buttonVariants({variant: 'primary', size: 'xl'})}
+							>
+								Let's do it
+							</Link>
+							<div className="flex flex-col gap-1">
+								<span className="text-center">
+									Or add a single contact{' '}
+									<Link
+										to="/contacts/new"
+										className="text-primary hover:text-primary-700"
+									>
+										here
+									</Link>
+								</span>
+							</div>
+						</div>
+					</EmptyState>
+				</ContactsTable>
+			</div>
+			<Outlet />
+		</>
 	)
 }

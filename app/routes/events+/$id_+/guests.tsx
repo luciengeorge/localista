@@ -28,7 +28,7 @@ import {createToastHeaders, redirectWithToast} from '~/utils/toast.server'
 
 export const loader = defineLoader(async ({request, params}) => {
 	await requireUser(request)
-	const eventId = params.eventId
+	const eventId = params.id
 	invariantResponse(eventId, 'No event id provided', {status: 400})
 
 	const event = await prisma.event.findUnique({
@@ -105,7 +105,7 @@ export const action = defineAction(async ({request, params}) => {
 	const {client} = await requireUser(request)
 	const formData = await validatePostRequest(request)
 
-	const eventId = params.eventId
+	const eventId = params.id
 	invariantResponse(eventId, 'No event id provided', {status: 400})
 	const referrer = getReferrerRoute(request)
 

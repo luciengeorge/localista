@@ -1,6 +1,6 @@
 import {type SerializeFrom} from '@remix-run/node'
 import {useState} from 'react'
-import {type Member} from '~/routes/groups+/$id'
+import {type Member} from '~/routes/groups_+/$id'
 import {cn} from '~/utils/misc'
 import {ConfirmDeleteDialog} from './confirm_delete_dialog'
 import {ContactAvatar} from './contact_avatar'
