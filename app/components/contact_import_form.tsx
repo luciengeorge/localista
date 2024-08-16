@@ -17,7 +17,7 @@ import {
 } from '~/routes/contacts_+/import'
 import {type CsvParserResult} from '~/routes/contacts_+/parse'
 import {useIsPending} from '~/utils/misc'
-import {Field} from './forms'
+import {ErrorList, Field} from './forms'
 import {ImportContactTable} from './import_contact_table'
 import {Spinner} from './spinner'
 import {Button} from './ui/button'
@@ -41,6 +41,7 @@ export const ImportContactSchema = z.object({
 			return false
 		}
 	}, 'Invalid match between rows and fields'),
+	redirectTo: z.string().optional().nullable(),
 })
 
 export type MatchesControl = {
@@ -54,10 +55,12 @@ export function ContactImportForm({
 	records,
 	matches,
 	columns,
+	redirectTo,
 }: {
 	records: CsvParserResult['records']
 	matches: z.infer<typeof MatchesSchema>
 	columns: string[]
+	redirectTo: string | null
 }) {
 	const actionData = useActionData<typeof action>()
 	const [form, fields] = useForm({
@@ -65,6 +68,7 @@ export function ContactImportForm({
 		constraint: getZodConstraint(ImportContactSchema),
 		lastResult: actionData?.result,
 		defaultValue: {
+			redirectTo,
 			rows: JSON.stringify(records),
 			matches: JSON.stringify(matches),
 		},
@@ -84,6 +88,7 @@ export function ContactImportForm({
 				columns={columns}
 			/>
 			<Form {...getFormProps(form)} method="POST">
+				<input {...getInputProps(fields.redirectTo, {type: 'hidden'})} />
 				<AuthenticityTokenInput />
 				<HoneypotInputs />
 				<Field
@@ -98,6 +103,9 @@ export function ContactImportForm({
 					errors={fields.matches.errors}
 					errorWrapperClassName="min-h-0 !p-0"
 				/>
+				<div className="min-h-[32px] px-4 pb-3 pt-1">
+					<ErrorList errors={form.errors} />
+				</div>
 				<div className="flex justify-end w-full">
 					<Button
 						type="submit"

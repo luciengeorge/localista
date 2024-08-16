@@ -1,20 +1,21 @@
-import {
-	redirect,
-	type ActionFunctionArgs,
-	type LoaderFunctionArgs,
-} from '@remix-run/node'
 import {ProviderNameSchema} from '~/components/provider_connection_form.tsx'
 import {authenticator, requireUser} from '~/utils/auth.server.ts'
 import {getReferrerRoute} from '~/utils/misc'
 import {getRedirectCookieHeader} from '~/utils/redirect-cookie.server.ts'
 
-export async function loader({request}: LoaderFunctionArgs) {
+import {
+	unstable_defineAction as defineAction,
+	unstable_defineLoader as defineLoader,
+	redirect,
+} from '@remix-run/node'
+
+export const loader = defineLoader(async ({request}) => {
 	await requireUser(request)
 
 	return redirect('/')
-}
+})
 
-export async function action({request, params}: ActionFunctionArgs) {
+export const action = defineAction(async ({request, params}) => {
 	await requireUser(request)
 	const providerName = ProviderNameSchema.parse(params.provider)
 
@@ -35,4 +36,4 @@ export async function action({request, params}: ActionFunctionArgs) {
 		}
 		throw error
 	}
-}
+})

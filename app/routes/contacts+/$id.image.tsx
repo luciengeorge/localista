@@ -1,9 +1,12 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {json, type LoaderFunctionArgs} from '@remix-run/node'
+import {
+	unstable_data as data,
+	unstable_defineLoader as defineLoader,
+} from '@remix-run/node'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 
-export async function loader({request, params}: LoaderFunctionArgs) {
+export const loader = defineLoader(async ({request, params}) => {
 	await requireUser(request)
 
 	const id = params.id
@@ -25,8 +28,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	})
 
 	if (contact?.image?.variants[0]?.url) {
-		return json({url: contact.image.variants[0].url})
+		return data({url: contact.image.variants[0].url})
 	}
 
-	return json({url: null})
-}
+	return data({url: null})
+})

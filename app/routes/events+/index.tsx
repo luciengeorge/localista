@@ -1,6 +1,8 @@
-import {json, type LoaderFunctionArgs} from '@remix-run/node'
+import {
+	unstable_data as data,
+	unstable_defineLoader as defineLoader,
+} from '@remix-run/node'
 import {Link, useLoaderData} from '@remix-run/react'
-import {useState} from 'react'
 import homebgAssetUrl from '~/assets/images/home_bg.svg'
 import {EventCard} from '~/components/event_card'
 import {EventPanel} from '~/components/event_panel'
@@ -11,7 +13,7 @@ import {requireUser} from '~/utils/auth.server.ts'
 import {prisma} from '~/utils/db.server.ts'
 import {cn, getLocaleFromRequest, isEmpty} from '~/utils/misc'
 
-export async function loader({request}: LoaderFunctionArgs) {
+export const loader = defineLoader(async ({request}) => {
 	const {client} = await requireUser(request)
 	const locale = getLocaleFromRequest(request)
 	const events = await prisma.event.findMany({
@@ -20,7 +22,6 @@ export async function loader({request}: LoaderFunctionArgs) {
 			createdAt: true,
 			updatedAt: true,
 			clientId: true,
-			additionalLink: true,
 		},
 		include: {
 			address: {
@@ -46,12 +47,11 @@ export async function loader({request}: LoaderFunctionArgs) {
 		},
 	})
 
-	return json({events, locale})
-}
+	return data({events, locale})
+})
 
 export default function Events() {
 	const {events, locale} = useLoaderData<typeof loader>()
-	const [eventId, setEventId] = useState<string | null>(null)
 
 	if (isEmpty(events)) {
 		return (
@@ -93,7 +93,7 @@ export default function Events() {
 				<div className="sm:flex-auto">
 					<h1>Events</h1>
 				</div>
-				<div className="mt-4 sm:mt-0 sm:flex-none">
+				<div className="sm:flex-none">
 					<Link to="./new" className={buttonVariants({variant: 'primary'})}>
 						Add Event
 					</Link>
@@ -101,16 +101,11 @@ export default function Events() {
 			</div>
 			<div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-10">
 				{events.map(event => (
-					<EventCard
-						key={event.id}
-						event={event}
-						locale={locale}
-						setEventId={setEventId}
-					/>
+					<EventCard key={event.id} event={event} locale={locale} />
 				))}
 			</div>
 
-			<EventPanel eventId={eventId} setEventId={setEventId} />
+			<EventPanel />
 		</div>
 	)
 }

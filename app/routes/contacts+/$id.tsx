@@ -1,8 +1,8 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {
-	json,
-	type ActionFunctionArgs,
-	type LoaderFunctionArgs,
+	unstable_data as data,
+	unstable_defineAction as defineAction,
+	unstable_defineLoader as defineLoader,
 } from '@remix-run/node'
 import {requireUser} from '~/utils/auth.server'
 import {validateCSRF} from '~/utils/csrf.server'
@@ -10,7 +10,7 @@ import {prisma} from '~/utils/db.server'
 import {checkHoneypot} from '~/utils/honeypot.server'
 import {redirectWithToast} from '~/utils/toast.server'
 
-export async function loader({request, params}: LoaderFunctionArgs) {
+export const loader = defineLoader(async ({request, params}) => {
 	const id = params.id
 	invariantResponse(id, 'Contact ID is required', {status: 400})
 
@@ -54,10 +54,10 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	})
 	invariantResponse(contact, 'Contact not found', {status: 404})
 
-	return json({contact})
-}
+	return data({contact})
+})
 
-export async function action({request, params}: ActionFunctionArgs) {
+export const action = defineAction(async ({request, params}) => {
 	const id = params.id
 	invariantResponse(id, 'Contact ID is required', {status: 400})
 
@@ -80,4 +80,4 @@ export async function action({request, params}: ActionFunctionArgs) {
 		status: 'success',
 		description: 'The contact has been successfully deleted',
 	})
-}
+})

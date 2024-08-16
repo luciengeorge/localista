@@ -6,11 +6,11 @@ import {
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {Channel, CustomFieldDataType, CustomFieldType} from '@prisma/client'
 import {
+	unstable_defineAction as defineAction,
+	unstable_defineLoader as defineLoader,
 	json,
-	type ActionFunctionArgs,
-	type LoaderFunctionArgs,
 } from '@remix-run/node'
-import {Link, useFetcher} from '@remix-run/react'
+import {Link, useFetcher, useLoaderData} from '@remix-run/react'
 import {camelCase, capitalCase} from 'change-case'
 import parsecurrency from 'parsecurrency'
 
@@ -18,9 +18,10 @@ import {useCallback, useMemo, useRef, useState} from 'react'
 import {useDropzone} from 'react-dropzone-esm'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
+import {safeRedirect} from 'remix-utils/safe-redirect'
 import stringSimilarity from 'string-similarity'
 import {serverOnly$} from 'vite-env-only'
-import {ZodError, z} from 'zod'
+import {z} from 'zod'
 import {
 	ContactImportForm,
 	ImportContactSchema,
@@ -108,17 +109,20 @@ export function matchFields(
 	return matches
 }
 
-export async function loader({request}: LoaderFunctionArgs) {
+export const loader = defineLoader(async ({request}) => {
 	await requireUser(request)
 
-	return json({})
-}
+	const url = new URL(request.url)
+	const searchParams = url.searchParams
+	const redirectTo = searchParams.get('redirectTo')
+	return {redirectTo}
+})
 
-export async function action({request}: ActionFunctionArgs) {
+export const action = defineAction(async ({request}) => {
 	const {client} = await requireUser(request)
 	const formData = await validatePostRequest(request)
-	const submission = parseWithZod(formData, {
-		schema: ImportContactSchema.transform((data, ctx) => {
+	const submission = await parseWithZod(formData, {
+		schema: ImportContactSchema.transform(async (data, ctx) => {
 			const matches = JSON.parse(data.matches || '{}')
 			const rows = JSON.parse(data.rows || '[]')
 			const parsedMatches = MatchesSchema.safeParse(matches)
@@ -136,6 +140,25 @@ export async function action({request}: ActionFunctionArgs) {
 					code: z.ZodIssueCode.custom,
 					message: 'Invalid rows',
 					path: ['rows'],
+				})
+				return z.NEVER
+			}
+			if (parsedRows.data.length === 0) {
+				throw await redirectWithToast('/contacts/import', {
+					status: 'error',
+					description: 'Nothing to import',
+				})
+			}
+			const parsedMatchesKeys = Object.keys(parsedMatches.data)
+			const parsedRowsKeys = Object.keys(parsedRows.data[0])
+			const diff = parsedRowsKeys.filter(
+				key => !parsedMatchesKeys.includes(key),
+			)
+			if (diff.length > 0) {
+				ctx.addIssue({
+					path: [''],
+					code: z.ZodIssueCode.custom,
+					message: 'Please match all columns',
 				})
 				return z.NEVER
 			}
@@ -160,8 +183,9 @@ export async function action({request}: ActionFunctionArgs) {
 				})
 				return z.NEVER
 			}
-			return {contacts: parsedContacts.data}
+			return {contacts: parsedContacts.data, redirectTo: data.redirectTo}
 		}),
+		async: true,
 	})
 
 	if (submission.status !== 'success') {
@@ -175,7 +199,7 @@ export async function action({request}: ActionFunctionArgs) {
 		)
 	}
 
-	const {contacts} = submission.value
+	const {contacts, redirectTo} = submission.value
 	const imagesToUpload = new Array<z.infer<typeof ImageToUploadSchema>>()
 
 	try {
@@ -258,7 +282,7 @@ export async function action({request}: ActionFunctionArgs) {
 								if (customField) {
 									const money =
 										customField.datatype === CustomFieldDataType.MONEY
-											? parsecurrency(properties.value)
+											? parsecurrency(properties.value?.toString())
 											: undefined
 
 									const currency =
@@ -266,7 +290,8 @@ export async function action({request}: ActionFunctionArgs) {
 											? getCode(money.symbol)
 											: money && Boolean(money.currency)
 												? money.currency
-												: null
+												: 'USD'
+
 									const data = money
 										? {
 												value: money.value,
@@ -294,12 +319,7 @@ export async function action({request}: ActionFunctionArgs) {
 				}),
 			)
 		})
-	} catch (e) {
-		console.error(e)
-		if (e instanceof ZodError) {
-			console.error(e.errors)
-			console.error(e.errors.map(err => err.path))
-		}
+	} catch {
 		throw await redirectWithToast('.', {
 			status: 'error',
 			title: 'Failed to import contacts',
@@ -311,14 +331,15 @@ export async function action({request}: ActionFunctionArgs) {
 		imagesToUpload: imagesToUpload,
 	})
 
-	return await redirectWithToast('/contacts', {
+	const safeRedirectTo = safeRedirect(redirectTo, '/contacts')
+	return await redirectWithToast(safeRedirectTo, {
 		status: 'success',
 		title: 'Your contacts are being imported',
 		description: `We're importing your contacts. This may take a few minutes.`,
 	})
-}
-
+})
 export default function ContactImport() {
+	const {redirectTo} = useLoaderData<typeof loader>()
 	const [files, setFiles] = useState<Array<File>>([])
 	const fetcher = useFetcher<typeof parseAction>()
 	const ref = useRef<HTMLFormElement>(null)
@@ -355,8 +376,7 @@ export default function ContactImport() {
 		return {}
 	}, [columnFields, columns, fetcher.data?.status])
 
-	const showRows =
-		fetcher.data?.status === 'success' && fetcher.data.result.records.length > 0
+	const showRows = fetcher.data?.status === 'success' && files.length > 0
 	const rows =
 		fetcher.data?.status === 'success' ? fetcher.data?.result.records : []
 
@@ -533,6 +553,7 @@ export default function ContactImport() {
 							records={rows}
 							matches={matches}
 							columns={columns}
+							redirectTo={redirectTo}
 						/>
 					</div>
 				</>

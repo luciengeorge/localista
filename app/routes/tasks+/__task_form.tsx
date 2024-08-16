@@ -7,10 +7,10 @@ import {
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
 import {Status} from '@prisma/client'
-import {type ActionFunctionArgs, json} from '@remix-run/node'
+import {unstable_defineAction as defineAction, json} from '@remix-run/node'
 import {useFetcher} from '@remix-run/react'
 import {capitalCase} from 'change-case'
-import {add, isAfter, startOfDay} from 'date-fns'
+import {add, isEqual, isFuture, startOfDay} from 'date-fns'
 import {useEffect} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
@@ -38,15 +38,21 @@ import {createToastHeaders} from '~/utils/toast.server'
 export const TaskFormSchema = z.object({
 	id: z.string().optional(),
 	name: z.string(),
-	dueDate: z.date().refine(date => isAfter(date, new Date()), {
-		message: 'Due date must be in the future',
-	}),
+	dueDate: z
+		.date()
+		.refine(
+			date =>
+				isFuture(date) || isEqual(startOfDay(date), startOfDay(Date.now())),
+			{
+				message: 'Due date must be in the future',
+			},
+		),
 	status: z.nativeEnum(Status),
 	eventId: z.string(),
 })
 
 export const action = serverOnly$(
-	async ({request, params}: ActionFunctionArgs) => {
+	defineAction(async ({request, params}) => {
 		const {user, client} = await requireUser(request)
 		const formData = await validatePostRequest(request)
 		const eventId = params.eventId
@@ -119,7 +125,7 @@ export const action = serverOnly$(
 				}),
 			},
 		)
-	},
+	}),
 )
 
 export function TaskForm({
@@ -127,7 +133,7 @@ export function TaskForm({
 	eventId,
 	setOpen,
 }: {
-	task?: Omit<z.infer<typeof TaskFormSchema>, 'dueDate'> & {dueDate: string}
+	task?: z.infer<typeof TaskFormSchema>
 	eventId: string
 	setOpen: React.Dispatch<React.SetStateAction<boolean>>
 }) {
@@ -184,7 +190,6 @@ export function TaskForm({
 						: add(new Date(), {days: 1})
 				}
 				onSelect={value => {
-					console.log(value)
 					dueDateField.change(value?.toISOString())
 				}}
 				disabled={date => date < startOfDay(new Date())}

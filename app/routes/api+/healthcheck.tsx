@@ -1,6 +1,6 @@
-import {type LoaderFunctionArgs} from '@remix-run/node'
+import {unstable_defineLoader as defineLoader} from '@remix-run/node'
 
-export async function loader({request}: LoaderFunctionArgs) {
+export const loader = defineLoader(async ({request}) => {
 	const host =
 		request.headers.get('X-Forwarded-Host') ?? request.headers.get('host')
 
@@ -20,4 +20,4 @@ export async function loader({request}: LoaderFunctionArgs) {
 		console.log('healthcheck ❌', {error})
 		return new Response('ERROR', {status: 500})
 	}
-}
+})

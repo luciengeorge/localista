@@ -77,6 +77,7 @@ async function handleBotRequest(
 						context={remixContext}
 						url={request.url}
 						abortDelay={ABORT_DELAY}
+						nonce={nonce}
 					/>
 				</IntlProvider>
 			</NonceProvider>,
@@ -135,6 +136,7 @@ async function handleBrowserRequest(
 						context={remixContext}
 						url={request.url}
 						abortDelay={ABORT_DELAY}
+						nonce={nonce}
 					/>
 				</IntlProvider>
 			</NonceProvider>,

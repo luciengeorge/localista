@@ -7,22 +7,31 @@ import {
 	type GroupMember,
 } from '@prisma/client'
 import {
-	json,
-	type ActionFunctionArgs,
-	type LoaderFunctionArgs,
+	unstable_data as data,
+	unstable_defineAction as defineAction,
+	unstable_defineLoader as defineLoader,
 } from '@remix-run/node'
-import {Link, useLoaderData} from '@remix-run/react'
+import {Link, useFetcher, useLoaderData} from '@remix-run/react'
+import {useState} from 'react'
+import {ConfirmDeleteDialog} from '~/components/confirm_delete_dialog'
 import {ContactsTable, EmptyState} from '~/components/contacts_table'
-import {ContactAddIcon} from '~/components/icons/contact_add_icon'
 import {EditIcon} from '~/components/icons/edit_icon'
+import {TrashIcon} from '~/components/icons/trash_icon'
+import {UserRemoveIcon} from '~/components/icons/user_remove_icon'
 import {buttonVariants} from '~/components/ui/button'
+import {
+	BASE,
+	SELECT_CONTACTS_INTENT,
+	TOGGLE_COLUMN_INTENT,
+	type action as contactsAction,
+} from '~/routes/contacts'
 import {requireUser} from '~/utils/auth.server'
-import {crmCookieKey, crmStorage} from '~/utils/crm.server'
+import {fetchContacts} from '~/utils/contacts.server'
+import {contactsStorage, crmCookieKey, crmStorage} from '~/utils/crm.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {cn} from '~/utils/misc'
 import {redirectWithToast} from '~/utils/toast.server'
-import {BASE, PAGE_SIZE} from '../contacts'
 import {ContactSchema} from '../contacts_+/import'
 
 export type Member = Pick<GroupMember, 'id'> & {
@@ -35,7 +44,40 @@ export type Member = Pick<GroupMember, 'id'> & {
 	}
 }
 
-export async function loader({request, params}: LoaderFunctionArgs) {
+function useHiddenColumns() {
+	const data = useLoaderData<typeof loader>()
+	const fetcher = useFetcher<typeof contactsAction>({key: TOGGLE_COLUMN_INTENT})
+	if (fetcher.data?.intent === TOGGLE_COLUMN_INTENT) return fetcher.data.columns
+
+	return data.hiddenColumns
+}
+
+function useVisibleColumns() {
+	const data = useLoaderData<typeof loader>()
+	const hiddenColumns = useHiddenColumns()
+	const columns = [
+		...Object.keys(ContactSchema.shape),
+		...data.customFields.map(cf => cf.name),
+	].filter(col => col !== 'photoUrl')
+	return columns.filter(
+		col =>
+			!hiddenColumns.includes(col) &&
+			!data.customFields.some(cf => cf.name === col),
+	)
+}
+
+function useSelectedContactIds() {
+	const data = useLoaderData<typeof loader>()
+	const fetcher = useFetcher<typeof contactsAction>({
+		key: SELECT_CONTACTS_INTENT,
+	})
+	if (fetcher.data?.intent === SELECT_CONTACTS_INTENT)
+		return fetcher.data.contactIds
+
+	return data.selectedContactIds
+}
+
+export const loader = defineLoader(async ({request, params}) => {
 	const {client} = await requireUser(request)
 
 	const id = params.id
@@ -52,7 +94,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 
 	const url = new URL(request.url)
 	const searchParams = url.searchParams
-	const searchQuery = searchParams.get('q') || undefined
 	const page = searchParams.get('page') || '1'
 	const pageNumber = parseInt(page, BASE)
 	const crmSession = await crmStorage.getSession(request.headers.get('cookie'))
@@ -85,122 +126,33 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			!hiddenColumns.includes(col) && !customFields.some(cf => cf.name === col),
 	)
 
-	const filter = searchQuery
-		? {
-				OR: [
-					{firstName: {search: searchQuery}},
-					{lastName: {search: searchQuery}},
-					{email: {search: searchQuery}},
-					{instagramHandle: {search: searchQuery}},
-					{description: {search: searchQuery}},
-					{
-						contactCustomFields: {
-							some: {
-								data: {
-									path: ['value'],
-									string_contains: searchQuery,
-								},
-							},
-						},
-					},
-				],
-			}
-		: {}
+	const {contacts, totalPages, selectedContactIds, contactsSession} =
+		await fetchContacts(request, params, visibleCustomFields)
 
-	const totalContactCount = await prisma.contact.count({
-		where: {
-			clientId: client.id,
-			members: {
-				some: {
-					groupId: id,
-				},
+	return data(
+		{
+			group,
+			contacts,
+			pagination: {
+				currentPage: pageNumber,
+				totalPages,
 			},
-			...filter,
+			visibleCustomFields,
+			columns,
+			visibleColumns,
+			hiddenColumns,
+			customFields,
+			selectedContactIds,
 		},
-		cacheStrategy: {
-			ttl: 60,
-			swr: 60,
-		},
-	})
-	const totalPages = Math.ceil(totalContactCount / PAGE_SIZE)
-	const contacts = await prisma.contact.findMany({
-		take: PAGE_SIZE,
-		skip: (pageNumber - 1) * PAGE_SIZE,
-		where: {
-			clientId: client.id,
-			members: {
-				some: {
-					groupId: id,
-				},
-			},
-			...filter,
-		},
-		omit: {createdAt: true, updatedAt: true},
-		include: {
-			client: {
-				select: {
-					customFields: {
-						where: {id: {in: visibleCustomFields.map(cf => cf.id)}},
-						select: {
-							id: true,
-							name: true,
-							label: true,
-							datatype: true,
-							defaultData: true,
-							contactCustomFields: {
-								select: {
-									id: true,
-									customFieldId: true,
-									data: true,
-									contactId: true,
-								},
-							},
-						},
-						orderBy: {createdAt: 'asc'},
-					},
-				},
-			},
-			image: {
-				select: {
-					id: true,
-					variants: {
-						select: {url: true},
-					},
-				},
-			},
-			contactTags: {
-				select: {
-					id: true,
-					tag: {
-						select: {
-							name: true,
-						},
-					},
-				},
+		{
+			headers: {
+				'set-cookie': await contactsStorage.commitSession(contactsSession),
 			},
 		},
-		orderBy: {firstName: 'asc'},
-		cacheStrategy: {
-			ttl: 60,
-			swr: 60,
-		},
-	})
+	)
+})
 
-	return json({
-		group,
-		contacts,
-		pagination: {
-			currentPage: pageNumber,
-			totalPages,
-		},
-		visibleCustomFields,
-		columns,
-		visibleColumns,
-		hiddenColumns,
-	})
-}
-
-export async function action({request, params}: ActionFunctionArgs) {
+export const action = defineAction(async ({request, params}) => {
 	const {client} = await requireUser(request)
 	await validatePostRequest(request)
 
@@ -218,32 +170,46 @@ export async function action({request, params}: ActionFunctionArgs) {
 		status: 'success',
 		description: 'Group deleted successfully.',
 	})
-}
+})
 
 export default function Group() {
-	const {
-		group,
-		contacts,
-		hiddenColumns,
-		visibleColumns,
-		columns,
-		pagination,
-		visibleCustomFields,
-	} = useLoaderData<typeof loader>()
+	const {group, contacts, columns, pagination, visibleCustomFields} =
+		useLoaderData<typeof loader>()
+
+	const hiddenColumns = useHiddenColumns()
+	const visibleColumns = useVisibleColumns()
+	const selectedContactIds = useSelectedContactIds()
+	const [open, setOpen] = useState(false)
 
 	return (
 		<div className="flex flex-col h-[calc(100dvh-172px)]">
-			<div className="flex items-center justify-between mb-3">
-				<h2 className="heading">{group.name}</h2>
-				<Link
-					to="./edit"
-					className={cn(
-						buttonVariants({variant: 'link'}),
-						'group flex flex-col items-center justify-center gap-4 h-auto',
-					)}
-				>
-					<EditIcon className="mx-auto size-6" />
-				</Link>
+			<div className="flex items-center justify-between mb-10">
+				<h1>{group.name}</h1>
+				<div className="flex items-center justify-end">
+					<Link
+						to="./edit"
+						className={cn(
+							buttonVariants({variant: 'link'}),
+							'group flex flex-col items-center justify-center h-auto',
+						)}
+					>
+						<EditIcon className="size-6" />
+					</Link>
+					<button
+						type="button"
+						onClick={() => setOpen(true)}
+						className="p-0 flex items-center justify-center text-destructive group focus:outline-none text-xs"
+					>
+						<span className="sr-only">delete group</span>
+						<TrashIcon className="size-6" />
+					</button>
+					<ConfirmDeleteDialog
+						id={group.id}
+						open={open}
+						setOpen={setOpen}
+						resource="group"
+					/>
+				</div>
 			</div>
 			<ContactsTable
 				contacts={contacts}
@@ -252,20 +218,32 @@ export default function Group() {
 				visibleCustomFields={visibleCustomFields}
 				columns={columns}
 				pagination={pagination}
+				ids={selectedContactIds}
 			>
 				<EmptyState>
-					<h3>There are no contacts in this group yet.</h3>
-					<div>
+					<div className="flex flex-col items-center justify-center gap-3">
+						<UserRemoveIcon className="size-24" />
+						<h3>You have no contacts</h3>
+						<span className="text-center">
+							But you're in the right place! Start by building your CRM
+						</span>
 						<Link
-							to="./edit"
-							className={cn(
-								buttonVariants({variant: 'link'}),
-								'group flex flex-col items-center justify-center gap-4 h-auto',
-							)}
+							to="/contacts/import"
+							className={buttonVariants({variant: 'primary', size: 'xl'})}
 						>
-							<ContactAddIcon className="mx-auto w-24 h-24" />
-							<span className="text-center">Add a contact now</span>
+							Let's do it
 						</Link>
+						<div className="flex flex-col gap-1">
+							<span className="text-center">
+								Or add a single contact{' '}
+								<Link
+									to="/contacts/new"
+									className="text-primary hover:text-primary-700"
+								>
+									here
+								</Link>
+							</span>
+						</div>
 					</div>
 				</EmptyState>
 			</ContactsTable>

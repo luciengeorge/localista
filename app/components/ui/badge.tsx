@@ -2,8 +2,17 @@ import {cva, type VariantProps} from 'class-variance-authority'
 import * as React from 'react'
 import {cn} from '~/utils/misc'
 
+export type BadgeVariant =
+	| 'default'
+	| 'primary'
+	| 'secondary'
+	| 'warning'
+	| 'success'
+	| 'info'
+	| 'destructive'
+
 const badgeVariants = cva(
-	'inline-flex items-center rounded-md px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2',
+	'inline-flex items-center rounded-md font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2',
 	{
 		variants: {
 			variant: {
@@ -16,9 +25,14 @@ const badgeVariants = cva(
 				info: 'bg-blue-100 text-blue-700 [&>svg]:fill-blue-500',
 				destructive: 'bg-red-100 text-red-700 [&>svg]:fill-red-500',
 			},
+			size: {
+				default: 'text-xs px-2.5 py-0.5',
+				large: 'text-sm px-3 py-1',
+			},
 		},
 		defaultVariants: {
 			variant: 'default',
+			size: 'default',
 		},
 	},
 )
@@ -27,8 +41,10 @@ export interface BadgeProps
 	extends React.HTMLAttributes<HTMLDivElement>,
 		VariantProps<typeof badgeVariants> {}
 
-function Badge({className, variant, ...props}: BadgeProps) {
-	return <div className={cn(badgeVariants({variant}), className)} {...props} />
+function Badge({className, variant, size, ...props}: BadgeProps) {
+	return (
+		<div className={cn(badgeVariants({variant, size}), className)} {...props} />
+	)
 }
 
 export {Badge, badgeVariants}

@@ -1,8 +1,8 @@
 import {CustomFieldType} from '@prisma/client'
 import {
-	json,
-	type ActionFunctionArgs,
-	type LoaderFunctionArgs,
+	unstable_data as data,
+	unstable_defineAction as defineAction,
+	unstable_defineLoader as defineLoader,
 } from '@remix-run/node'
 import {
 	Link,
@@ -11,25 +11,48 @@ import {
 	useLoaderData,
 	useSearchParams,
 } from '@remix-run/react'
-import {ContactsTable, EmptyState} from '~/components/contacts_table'
-import {ContactAddIcon} from '~/components/icons/contact_add_icon'
-import {requireUser} from '~/utils/auth.server.ts'
+import {z} from 'zod'
 import {
+	ContactsTable,
+	EmptyState,
+	type Action,
+} from '~/components/contacts_table'
+import {UserRemoveIcon} from '~/components/icons/user_remove_icon'
+import {buttonVariants} from '~/components/ui/button'
+import {requireUser} from '~/utils/auth.server.ts'
+import {fetchContacts} from '~/utils/contacts.server'
+import {
+	contactsCookieKey,
+	contactsStorage,
 	crmCookieKey,
 	crmStorage,
 	getCrmExpirationDate,
 } from '~/utils/crm.server'
 import {prisma} from '~/utils/db.server.ts'
+import {createToastHeaders} from '~/utils/toast.server'
 import {ContactSchema} from './contacts_+/import'
 
 export const PAGE_SIZE = 30
 export const BASE = 10
-export const FETCHER_KEY = 'toggle-columns'
+export const TOGGLE_COLUMN_INTENT = 'toggle-columns'
+export const SELECT_CONTACTS_INTENT = 'select-contacts'
+
+export const ContactsActionSchema = z
+	.object({
+		intent: z.literal(TOGGLE_COLUMN_INTENT),
+		columns: z.array(z.string()),
+	})
+	.or(
+		z.object({
+			intent: z.literal(SELECT_CONTACTS_INTENT),
+			contactIds: z.array(z.string()),
+		}),
+	)
 
 function useHiddenColumns() {
 	const data = useLoaderData<typeof loader>()
-	const fetcher = useFetcher<typeof action>({key: FETCHER_KEY})
-	if (fetcher.data?.columns) return fetcher.data.columns
+	const fetcher = useFetcher<typeof action>({key: TOGGLE_COLUMN_INTENT})
+	if (fetcher.data?.intent === TOGGLE_COLUMN_INTENT) return fetcher.data.columns
 
 	return data.hiddenColumns
 }
@@ -48,20 +71,20 @@ function useVisibleColumns() {
 	)
 }
 
-export async function loader({request}: LoaderFunctionArgs) {
+function useSelectedContactIds() {
+	const data = useLoaderData<typeof loader>()
+	const fetcher = useFetcher<typeof action>({key: SELECT_CONTACTS_INTENT})
+	if (fetcher.data?.intent === SELECT_CONTACTS_INTENT)
+		return fetcher.data.contactIds
+
+	return data.selectedContactIds
+}
+
+export const loader = defineLoader(async ({request, params}) => {
 	const {client} = await requireUser(request)
 	const url = new URL(request.url)
 	const searchParams = url.searchParams
-	const searchQuery = searchParams.get('q') || undefined
 	const page = searchParams.get('page') || '1'
-	const sortBy = searchParams.get('sortBy') || 'firstName'
-	const parsedSortBy = Object.keys(ContactSchema).includes(sortBy)
-		? sortBy
-		: 'firstName'
-	const direction = searchParams.get('direction') || 'asc'
-	const parsedDirection = ['asc', 'desc'].includes(direction)
-		? direction
-		: 'asc'
 	const pageNumber = parseInt(page, BASE)
 	const crmSession = await crmStorage.getSession(request.headers.get('cookie'))
 	const hiddenColumns = (
@@ -93,95 +116,13 @@ export async function loader({request}: LoaderFunctionArgs) {
 			!hiddenColumns.includes(col) && !customFields.some(cf => cf.name === col),
 	)
 
-	const filter = searchQuery
-		? {
-				OR: [
-					{firstName: {search: searchQuery}},
-					{lastName: {search: searchQuery}},
-					{email: {search: searchQuery}},
-					{instagramHandle: {search: searchQuery}},
-					{description: {search: searchQuery}},
-					{
-						contactCustomFields: {
-							some: {
-								data: {
-									path: ['value'],
-									string_contains: searchQuery,
-								},
-							},
-						},
-					},
-				],
-			}
-		: {}
+	const {contacts, totalPages, selectedContactIds} = await fetchContacts(
+		request,
+		params,
+		visibleCustomFields,
+	)
 
-	const totalContactCount = await prisma.contact.count({
-		where: {
-			clientId: client.id,
-			...filter,
-		},
-		cacheStrategy: {
-			ttl: 60,
-			swr: 60,
-		},
-	})
-	const totalPages = Math.ceil(totalContactCount / PAGE_SIZE)
-	const contacts = await prisma.contact.findMany({
-		take: PAGE_SIZE,
-		skip: (pageNumber - 1) * PAGE_SIZE,
-		where: {clientId: client.id, ...filter},
-		omit: {createdAt: true, updatedAt: true},
-		include: {
-			client: {
-				select: {
-					customFields: {
-						where: {id: {in: visibleCustomFields.map(cf => cf.id)}},
-						select: {
-							id: true,
-							name: true,
-							label: true,
-							datatype: true,
-							defaultData: true,
-							contactCustomFields: {
-								select: {
-									id: true,
-									customFieldId: true,
-									data: true,
-									contactId: true,
-								},
-							},
-						},
-						orderBy: {createdAt: 'asc'},
-					},
-				},
-			},
-			image: {
-				select: {
-					id: true,
-					variants: {
-						select: {url: true},
-					},
-				},
-			},
-			contactTags: {
-				select: {
-					id: true,
-					tag: {
-						select: {
-							name: true,
-						},
-					},
-				},
-			},
-		},
-		orderBy: {[parsedSortBy]: parsedDirection},
-		cacheStrategy: {
-			ttl: 60,
-			swr: 60,
-		},
-	})
-
-	return json({
+	return {
 		client,
 		contacts,
 		pagination: {
@@ -193,41 +134,100 @@ export async function loader({request}: LoaderFunctionArgs) {
 		columns,
 		visibleColumns,
 		hiddenColumns,
-	})
-}
+		selectedContactIds,
+	}
+})
 
-export async function action({request}: ActionFunctionArgs) {
+export const action = defineAction(async ({request}) => {
 	await requireUser(request)
 
-	const columns = (await request.json()) as string[]
+	const body = await request.json()
+	const parsedBody = ContactsActionSchema.safeParse(body)
+	if (!parsedBody.success) {
+		throw data({status: 'error', error: parsedBody.error} as const, {
+			headers: await createToastHeaders({
+				status: 'error',
+				title: 'Error',
+				description: 'Something went wrong',
+			}),
+		})
+	}
 
-	const crmSession = await crmStorage.getSession(request.headers.get('cookie'))
-	crmSession.set(crmCookieKey, JSON.stringify(columns))
+	switch (parsedBody.data.intent) {
+		case TOGGLE_COLUMN_INTENT:
+			const columns = parsedBody.data.columns
+			const crmSession = await crmStorage.getSession(
+				request.headers.get('cookie'),
+			)
+			crmSession.set(crmCookieKey, JSON.stringify(columns))
 
-	return json(
-		{columns},
-		{
-			headers: {
-				'set-cookie': await crmStorage.commitSession(crmSession, {
-					expires: getCrmExpirationDate(),
+			return data({intent: TOGGLE_COLUMN_INTENT, columns} as const, {
+				headers: {
+					'set-cookie': await crmStorage.commitSession(crmSession, {
+						expires: getCrmExpirationDate(),
+					}),
+				},
+			})
+		case SELECT_CONTACTS_INTENT:
+			const contactIds = parsedBody.data.contactIds
+			const contactsSession = await contactsStorage.getSession(
+				request.headers.get('cookie'),
+			)
+			contactsSession.set(contactsCookieKey, JSON.stringify(contactIds))
+			return data({intent: SELECT_CONTACTS_INTENT, contactIds} as const, {
+				headers: {
+					'set-cookie': await contactsStorage.commitSession(contactsSession, {
+						expires: getCrmExpirationDate(),
+					}),
+				},
+			})
+		default:
+			throw data({status: 'error', error: null} as const, {
+				headers: await createToastHeaders({
+					status: 'error',
+					title: 'Error',
+					description: 'Action not supported',
 				}),
-			},
-		},
-	)
-}
+			})
+	}
+})
 
 export default function Contacts() {
 	const {contacts, visibleCustomFields, pagination, columns} =
 		useLoaderData<typeof loader>()
 	const hiddenColumns = useHiddenColumns()
 	const visibleColumns = useVisibleColumns()
+	const selectedContactIds = useSelectedContactIds()
 
 	const [searchParams] = useSearchParams()
+	const eventIdParam = searchParams.get('eventId')
 	const searchQuery = searchParams.get('q')
+	const actions = [
+		{
+			type: 'link',
+			to: '/contacts/new',
+			text: 'Add contact',
+			id: 'add-contact',
+		},
+		{
+			type: 'link',
+			to: '/contacts/import',
+			text: 'Import contacts',
+			id: 'import-contacts',
+		},
+		{
+			type: 'link',
+			to: '/groups/new',
+			text: 'New Group',
+			id: 'new-group',
+		},
+	] as Array<Action>
 
 	return (
 		<div className="flex flex-col h-[calc(100dvh-172px)]">
-			<h1 className="mb-10">Contacts</h1>
+			<h1 className="mb-10">
+				{eventIdParam ? 'Pick your guest list' : 'Contacts'}
+			</h1>
 			<ContactsTable
 				contacts={contacts}
 				hiddenColumns={hiddenColumns}
@@ -235,25 +235,35 @@ export default function Contacts() {
 				columns={columns}
 				pagination={pagination}
 				visibleCustomFields={visibleCustomFields}
+				ids={selectedContactIds}
+				actions={actions}
 			>
 				<EmptyState>
-					<h3>
-						{searchQuery
-							? 'No results found'
-							: "You don't have any contacts yet"}
-					</h3>
-					<div>
+					<div className="flex flex-col items-center justify-center gap-3">
+						<UserRemoveIcon className="size-24" />
+						<h3>{searchQuery ? 'No results found' : 'You have no contacts'}</h3>
+						<span className="text-center">
+							{searchQuery
+								? 'Add more contacts now'
+								: "But you're in the right place! Start by building your CRM"}
+						</span>
 						<Link
-							to="./new"
-							className="group flex flex-col items-center justify-center gap-4"
+							to="/contacts/import"
+							className={buttonVariants({variant: 'primary', size: 'xl'})}
 						>
-							<ContactAddIcon className="mx-auto w-24 h-24" />
-							<span className="text-center">
-								{searchQuery
-									? 'Add more contacts now'
-									: 'Add your first contact now'}
-							</span>
+							Let's do it
 						</Link>
+						<div className="flex flex-col gap-1">
+							<span className="text-center">
+								Or add a single contact{' '}
+								<Link
+									to="/contacts/new"
+									className="text-primary hover:text-primary-700"
+								>
+									here
+								</Link>
+							</span>
+						</div>
 					</div>
 				</EmptyState>
 			</ContactsTable>

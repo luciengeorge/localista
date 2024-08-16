@@ -1,9 +1,5 @@
 import {getLocalTimeZone} from '@internationalized/date'
-import {
-	json,
-	type LinksFunction,
-	type LoaderFunctionArgs,
-} from '@remix-run/node'
+import {unstable_data as data, type LinksFunction} from '@remix-run/node'
 import {useLoaderData} from '@remix-run/react'
 import {countries as countriesList} from 'countries-list'
 import {add, startOfHour, sub} from 'date-fns'
@@ -13,13 +9,15 @@ import {requireUser} from '~/utils/auth.server.ts'
 import {getReferrerRoute} from '~/utils/misc.tsx'
 import {EventForm, action} from './__event_form.tsx'
 
+import {unstable_defineLoader as defineLoader} from '@remix-run/node'
+
 export {action}
 
 export const links: LinksFunction = () => {
 	return [{rel: 'stylesheet', href: eventFormStylesheetUrl}]
 }
 
-export async function loader({request}: LoaderFunctionArgs) {
+export const loader = defineLoader(async ({request}) => {
 	await requireUser(request)
 
 	const localTimezone = getLocalTimeZone()
@@ -50,7 +48,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 
 	const referrerRoute = getReferrerRoute(request)
 
-	return json({
+	return data({
 		localTimezone,
 		countries,
 		currentDate,
@@ -59,7 +57,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 		referrerRoute,
 		placeKitApiKey: process.env.PLACEKIT_API_KEY,
 	})
-}
+})
 
 export default function NewEvent() {
 	const {
@@ -73,7 +71,7 @@ export default function NewEvent() {
 	} = useLoaderData<typeof loader>()
 	return (
 		<>
-			<h2 className="heading mb-4">Enter your event details</h2>
+			<h1 className="mb-10">Enter your event details</h1>
 			<EventForm
 				localTimezone={localTimezone}
 				currentDate={currentDate}

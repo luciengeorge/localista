@@ -1,8 +1,7 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {
-	type ActionFunctionArgs,
-	json,
-	type LoaderFunctionArgs,
+	unstable_defineAction as defineAction,
+	unstable_defineLoader as defineLoader,
 	redirect,
 } from '@remix-run/node'
 import {requireUser} from '~/utils/auth.server'
@@ -10,13 +9,13 @@ import {prisma} from '~/utils/db.server'
 import {getReferrerRoute} from '~/utils/misc'
 import {redirectWithToast} from '~/utils/toast.server'
 
-export async function loader({request}: LoaderFunctionArgs) {
+export const loader = defineLoader(async ({request}) => {
 	await requireUser(request)
 	const referrer = getReferrerRoute(request)
 	return redirect(referrer)
-}
+})
 
-export async function action({request, params}: ActionFunctionArgs) {
+export const action = defineAction(async ({request, params}) => {
 	const {user} = await requireUser(request)
 	const taskId = params.id
 	const referrer = getReferrerRoute(request)
@@ -37,5 +36,5 @@ export async function action({request, params}: ActionFunctionArgs) {
 				description: 'Failed to delete task',
 			})
 		})
-	return json({})
-}
+	return {}
+})

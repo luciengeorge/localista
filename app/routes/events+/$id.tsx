@@ -1,10 +1,8 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {ChevronDownIcon} from '@heroicons/react/24/outline'
 import {
-	json,
-	type ActionFunctionArgs,
+	unstable_defineLoader as defineLoader,
 	type LinksFunction,
-	type LoaderFunctionArgs,
 } from '@remix-run/node'
 import {Link, useLoaderData} from '@remix-run/react'
 import {google, ics, office365, outlook, yahoo} from 'calendar-link'
@@ -26,7 +24,6 @@ import {ConfirmDeleteDialog} from '~/components/confirm_delete_dialog'
 import {AlarmClockIcon} from '~/components/icons/alarm_clock_icon'
 import {AppleIcon} from '~/components/icons/apple_icon'
 import {ContactsIcon} from '~/components/icons/contacts_icon'
-import {DashboardSquareAddIcon} from '~/components/icons/dashboard_square_add_icon'
 import {EditIcon} from '~/components/icons/edit_icon'
 import {EyeIcon} from '~/components/icons/eye_icon'
 import {GoogleCalendarIcon} from '~/components/icons/google_calendar_icon'
@@ -39,16 +36,10 @@ import {SendIcon} from '~/components/icons/send_icon'
 import {SquareArrowUpRightIcon} from '~/components/icons/square_arrow_up_right_icon'
 import {TrashIcon} from '~/components/icons/trash_icon'
 import {YahooIcon} from '~/components/icons/yahoo_icon'
-import {Task} from '~/components/task'
+import {Tasks} from '~/components/tasks'
 import {AspectRatio} from '~/components/ui/aspect-ratio'
 import {Button, buttonVariants} from '~/components/ui/button'
 import {Card, CardContent, CardFooter, CardHeader} from '~/components/ui/card'
-import {
-	Dialog,
-	DialogContent,
-	DialogHeader,
-	DialogTitle,
-} from '~/components/ui/dialog'
 import {Popover, PopoverContent, PopoverTrigger} from '~/components/ui/popover'
 import {
 	Select,
@@ -57,26 +48,22 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from '~/components/ui/select'
-import {
-	Table,
-	TableBody,
-	TableHead,
-	TableHeader,
-	TableRow,
-} from '~/components/ui/table'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {formatAddress} from '~/utils/event_address'
 import {validatePostRequest} from '~/utils/forms.server'
 import {cn, formatTime, getAbbreviation} from '~/utils/misc'
 import {redirectWithToast} from '~/utils/toast.server'
-import {TaskForm} from '../tasks+/__task_form'
+
+import {unstable_defineAction as defineAction} from '@remix-run/node'
+
+export type LoaderReturnType = ReturnType<typeof loader>
 
 export const links: LinksFunction = () => {
 	return [{rel: 'stylesheet', href: calendarStylesheetUrl}]
 }
 
-export async function loader({request, params}: LoaderFunctionArgs) {
+export const loader = defineLoader(async ({request, params}) => {
 	const id = params.id
 	invariantResponse(id, 'Event ID is required', {status: 400})
 
@@ -119,6 +106,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 					eventId: true,
 					status: true,
 				},
+				orderBy: {dueDate: 'asc'},
 			},
 			image: {
 				select: {
@@ -132,10 +120,10 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
 
-	return json({event, user, locale, apiKey: process.env.GOOGLE_MAPS_API_KEY})
-}
+	return {event, locale, apiKey: process.env.GOOGLE_MAPS_API_KEY}
+})
 
-export async function action({request, params}: ActionFunctionArgs) {
+export const action = defineAction(async ({request, params}) => {
 	const id = params.id
 	invariantResponse(id, 'Event ID is required', {status: 400})
 
@@ -157,12 +145,11 @@ export async function action({request, params}: ActionFunctionArgs) {
 		status: 'success',
 		description: 'The event has been successfully deleted',
 	})
-}
+})
 
 export default function EventDetails() {
-	const {event, apiKey, locale, user} = useLoaderData<typeof loader>()
+	const {event, apiKey, locale} = useLoaderData<typeof loader>()
 	const [open, setOpen] = useState(false)
-	const [dialogOpen, setDialogOpen] = useState(false)
 	const [imageLoaded, setImageLoaded] = useState(false)
 	const [mapLoaded, setMapLoaded] = useState(false)
 	const address = event.address ? formatAddress(event.address) : null
@@ -341,7 +328,7 @@ export default function EventDetails() {
 			)}
 			<div className="border p-6 rounded-lg flex flex-col gap-10">
 				<div className="flex items-center justify-between">
-					<h1 className="shrink-0">Event Details</h1>
+					<h1 className="shrink-0 mb-10">Event Details</h1>
 					<div className="flex items-center w-full justify-end gap-3">
 						<Link
 							to="./edit"
@@ -367,7 +354,7 @@ export default function EventDetails() {
 						/>
 					</div>
 				</div>
-				<div className="grid md:grid-cols-2 gap-10 relative">
+				<div className="grid md:grid-cols-2 gap-10">
 					<div className="flex flex-col gap-4 justify-between order-2 sm:order-1">
 						<div className="flex flex-col sm:flex-row sm:items-center gap-3">
 							<Calendar date={event.startDate} tz={event.timezone} />
@@ -425,19 +412,21 @@ export default function EventDetails() {
 										target="_blank"
 										className={cn(
 											buttonVariants({variant: 'link'}),
-											'flex items-center gap-3 w-full text-left justify-start text-secondary-950 group hover:bg-background',
+											'flex items-center gap-3 w-full text-left justify-start text-secondary-950 group hover:bg-background transition-all',
 										)}
 										download={name === 'Apple'}
 									>
-										<Icon className="size-4 group-hover:fill-primary" />
-										<span className="group-hover:text-primary">{name}</span>
+										<Icon className="size-4 group-hover:fill-primary group-hover:scale-110 transition-all" />
+										<span className="group-hover:text-primary transition-all">
+											{name}
+										</span>
 									</Link>
 								))}
 							</PopoverContent>
 						</Popover>
 						<div className="border-b w-full h-0" />
 						<div
-							className="prose prose-body lg:prose-xl [&>p]:leading-6 [&>p]:text-justify"
+							className="prose prose-body lg:prose-xl [&>p]:leading-6"
 							dangerouslySetInnerHTML={{
 								__html: event.description || 'No description provided',
 							}}
@@ -449,7 +438,7 @@ export default function EventDetails() {
 									<iframe
 										name="google-map"
 										title="google-map"
-										className={cn('w-full h-full sticky rounded-lg', {
+										className={cn('w-full h-full rounded-lg', {
 											'animate-bg-pulse': !mapLoaded,
 										})}
 										style={{border: 0}}
@@ -464,62 +453,66 @@ export default function EventDetails() {
 						) : null}
 					</div>
 					<div className="order-1 sm:order-2">
-						<AspectRatio ratio={1 / 1}>
-							{event.image?.variants[0]?.url ? (
-								<div className="w-full h-full rounded-lg relative before:contents[''] before:absolute before:inset-0 before:z-10 before:w-full before:h-full before:bg-gradient-to-t before:from-black/40 before:to-black/40 before:rounded-lg">
-									<img
-										src={event.image.variants[0].url}
-										alt={event.title}
-										onLoad={() => setImageLoaded(true)}
-										loading="lazy"
-										className={cn(
-											'w-full h-full object-cover object-center rounded-lg',
-											{
-												'animate-bg-pulse': !imageLoaded,
-											},
-										)}
-									/>
-								</div>
-							) : (
-								<div className="w-full h-full bg-secondary-100 rounded-lg flex items-center justify-center">
-									<LocalistaEnvelope className="size-1/4" />
-								</div>
-							)}
-						</AspectRatio>
+						<div className="sticky top-0">
+							<AspectRatio ratio={1 / 1}>
+								{event.image?.variants[0]?.url ? (
+									<div className="w-full h-full rounded-lg">
+										<img
+											src={event.image.variants[0].url}
+											alt={event.title}
+											onLoad={() => setImageLoaded(true)}
+											loading="lazy"
+											className={cn(
+												'w-full h-full object-cover object-center rounded-lg',
+												{
+													'animate-bg-pulse': !imageLoaded,
+												},
+											)}
+										/>
+									</div>
+								) : (
+									<div className="w-full h-full bg-secondary-100 rounded-lg flex items-center justify-center">
+										<LocalistaEnvelope className="size-1/4" />
+									</div>
+								)}
+							</AspectRatio>
+						</div>
 					</div>
 				</div>
 			</div>
 			<div className="border p-6 rounded-lg flex flex-col gap-10">
 				<h3 className="shrink-0">Actions</h3>
 				<div className="grid md:grid-cols-2 lg:grid-cols-3 gap-10">
-					<Card className="flex flex-col justify-between">
-						<CardHeader className="items-end">
-							<Select defaultValue="not-started">
-								<SelectTrigger className="max-w-[180px]">
-									<SelectValue placeholder="Status" />
-								</SelectTrigger>
-								<SelectContent>
-									<SelectItem value="not-started">Not Started</SelectItem>
-									<SelectItem value="in-progress">In Progress</SelectItem>
-									<SelectItem value="completed">Completed</SelectItem>
-								</SelectContent>
-							</Select>
-						</CardHeader>
-						<CardContent className="flex flex-col items-center justify-center gap-10">
-							<div className="flex w-full flex-col items-center justify-center gap-6">
-								<div className="mx-auto flex size-20 flex-shrink-0 items-center justify-center rounded-full bg-background sm:mx-0">
-									<ContactsIcon
-										className="size-10 text-primary"
-										aria-hidden="true"
-									/>
+					<Link to="./guests" prefetch="intent">
+						<Card className="flex flex-col justify-between">
+							<CardHeader className="items-end">
+								<Select defaultValue="not-started">
+									<SelectTrigger className="max-w-[180px]">
+										<SelectValue placeholder="Status" />
+									</SelectTrigger>
+									<SelectContent>
+										<SelectItem value="not-started">Not Started</SelectItem>
+										<SelectItem value="in-progress">In Progress</SelectItem>
+										<SelectItem value="completed">Completed</SelectItem>
+									</SelectContent>
+								</Select>
+							</CardHeader>
+							<CardContent className="flex flex-col items-center justify-center gap-10">
+								<div className="flex w-full flex-col items-center justify-center gap-6">
+									<div className="mx-auto flex size-20 flex-shrink-0 items-center justify-center rounded-full bg-background sm:mx-0">
+										<ContactsIcon
+											className="size-10 text-primary"
+											aria-hidden="true"
+										/>
+									</div>
+									<h4 className="text-center">Guest List</h4>
 								</div>
-								<h4 className="text-center">Guest List</h4>
-							</div>
-						</CardContent>
-						<CardFooter className="bg-secondary-50 rounded-b-xl items-center justify-center pt-6 text-center">
-							Start building your guest list now
-						</CardFooter>
-					</Card>
+							</CardContent>
+							<CardFooter className="bg-secondary-50 rounded-b-xl items-center justify-center pt-6 text-center">
+								Start building your guest list now
+							</CardFooter>
+						</Card>
+					</Link>
 					<Card className="flex flex-col justify-between">
 						<CardHeader className="items-end">
 							<Select defaultValue="not-started">
@@ -579,65 +572,7 @@ export default function EventDetails() {
 				</div>
 			</div>
 			<div className="border p-6 rounded-lg flex flex-col gap-10">
-				<div className="flex items-center justify-between">
-					<h3 className="shrink-0">My Tasks</h3>
-					{event.tasks.length > 0 ? (
-						<Button onClick={() => setDialogOpen(true)}>New task</Button>
-					) : null}
-				</div>
-				{event.tasks.length > 0 ? (
-					<Table>
-						<TableHeader>
-							<TableRow>
-								<TableHead>Name</TableHead>
-								<TableHead>Due Date</TableHead>
-								<TableHead>Owner</TableHead>
-								<TableHead>Status</TableHead>
-								<TableHead>
-									<div className="sr-only">actions</div>
-								</TableHead>
-							</TableRow>
-						</TableHeader>
-						<TableBody>
-							{event.tasks.map(task => (
-								<Task
-									key={task.id}
-									task={task}
-									eventId={event.id}
-									userId={user.id}
-								/>
-							))}
-						</TableBody>
-					</Table>
-				) : (
-					<div className="flex flex-col items-center justify-center">
-						<div className="flex flex-col items-center justify-center bg-white/50 gap-6 p-20 rounded-xl shadow-sm border w-full md:w-1/2 lg:w-1/3">
-							<div className="mx-auto flex size-20 flex-shrink-0 items-center justify-center rounded-full bg-background sm:mx-0">
-								<DashboardSquareAddIcon
-									className="size-10 text-primary"
-									aria-hidden="true"
-								/>
-							</div>
-							<Button onClick={() => setDialogOpen(true)}>
-								Add a new task now
-							</Button>
-						</div>
-					</div>
-				)}
-				<Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-					<DialogContent>
-						<DialogHeader className="flex-row items-center gap-3">
-							<div className="mx-auto flex size-12 flex-shrink-0 items-center justify-center rounded-full bg-background sm:mx-0">
-								<DashboardSquareAddIcon
-									className="size-6 text-primary"
-									aria-hidden="true"
-								/>
-							</div>
-							<DialogTitle>Create a new task</DialogTitle>
-						</DialogHeader>
-						<TaskForm eventId={event.id} setOpen={setDialogOpen} />
-					</DialogContent>
-				</Dialog>
+				<Tasks event={event} />
 			</div>
 		</div>
 	)

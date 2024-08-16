@@ -239,45 +239,33 @@ model Address {
 }
 
 model Event {
-  id                String      @id @default(cuid())
-  title             String
-  startDate         DateTime
-  endDate           DateTime
-  timezone          String
-  capacity          Int?
-  description       String?
-  draft             Boolean     @default(false)
-  publicGuestList   Boolean     @default(false)
-  guestListApproval Boolean     @default(true)
-  additionalLink    String?
-  client            Client      @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  clientId          String
-  createdAt         DateTime    @default(now())
-  updatedAt         DateTime    @updatedAt
-  address           Address?
-  image             EventImage?
-  guestList         GuestList?
-  tasks             Task[]
+  id          String      @id @default(cuid())
+  title       String
+  startDate   DateTime
+  endDate     DateTime
+  timezone    String
+  capacity    Int?
+  description String?
+  draft       Boolean     @default(false)
+  client      Client      @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  clientId    String
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  address     Address?
+  image       EventImage?
+  guests      Guest[]
+  tasks       Task[]
 
   @@index([clientId])
 }
 
-model GuestList {
-  id        String   @id @default(cuid())
-  eventId   String   @unique
-  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  guests Guest[]
-}
-
 model Guest {
-  id          String    @id @default(cuid())
-  contactId   String
-  contact     Contact   @relation(fields: [contactId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  guestListId String
-  guestList   GuestList @relation(fields: [guestListId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  id        String  @id @default(cuid())
+  contactId String
+  contact   Contact @relation(fields: [contactId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  eventId   String
+  event     Event   @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  rsvp      Rsvp    @default(PENDING)
 }
 
 model EventImage {
@@ -421,4 +409,11 @@ enum Status {
   NOT_STARTED
   IN_PROGRESS
   COMPLETED
+}
+
+enum Rsvp {
+  YES
+  NO
+  MAYBE
+  PENDING
 }

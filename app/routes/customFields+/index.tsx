@@ -1,10 +1,10 @@
 import {parseWithZod} from '@conform-to/zod'
 import {CustomFieldDataType, CustomFieldType} from '@prisma/client'
 import {
+	unstable_defineAction as defineAction,
+	unstable_defineLoader as defineLoader,
 	json,
 	redirect,
-	type ActionFunctionArgs,
-	type LoaderFunctionArgs,
 } from '@remix-run/node'
 import {camelCase, capitalCase} from 'change-case'
 import {z} from 'zod'
@@ -68,12 +68,12 @@ export const CustomFieldFormSchema = z.object({
 	customField: CustomFieldFormDataSchema,
 })
 
-export async function loader({request}: LoaderFunctionArgs) {
+export const loader = defineLoader(async ({request}) => {
 	await requireUser(request)
 	throw redirect('/contacts')
-}
+})
 
-export async function action({request}: ActionFunctionArgs) {
+export const action = defineAction(async ({request}) => {
 	const {client} = await requireUser(request)
 	const formData = await validatePostRequest(request)
 
@@ -187,4 +187,4 @@ export async function action({request}: ActionFunctionArgs) {
 			}),
 		},
 	)
-}
+})

@@ -1,3 +1,4 @@
+import {useSearchParams} from '@remix-run/react'
 import {toZonedTime} from 'date-fns-tz'
 import {useState} from 'react'
 import {type loader as eventsLoader} from '~/routes/events+/index.tsx'
@@ -9,22 +10,15 @@ import {PinLocationIcon} from './icons/pin_location_icon.tsx'
 import {AspectRatio} from './ui/aspect-ratio.tsx'
 import {Card, CardContent, CardHeader, CardTitle} from './ui/card.tsx'
 
-type LoaderReturnType = ReturnType<typeof eventsLoader>
+type LoaderReturnType = Awaited<ReturnType<typeof eventsLoader>>
 
 export function EventCard({
 	event,
 	locale,
-	setEventId,
 }: {
-	event: Omit<
-		Awaited<ReturnType<Awaited<LoaderReturnType>['json']>>['events'][0],
-		'startDate' | 'endDate'
-	> & {
-		startDate: string
-		endDate: string
-	}
+	event: LoaderReturnType['data']['events'][0]
+
 	locale: string
-	setEventId: React.Dispatch<React.SetStateAction<string | null>>
 }) {
 	const [imageLoaded, setImageLoaded] = useState(false)
 	const startDate = toZonedTime(event.startDate, event.timezone)
@@ -38,12 +32,13 @@ export function EventCard({
 				postalCode: true,
 			})
 		: null
+	const [, setSearchParams] = useSearchParams()
 
 	return (
 		<button
 			type="button"
 			className="text-left"
-			onClick={() => setEventId(event.id)}
+			onClick={() => setSearchParams({eventId: event.id})}
 		>
 			<Card>
 				<AspectRatio ratio={1 / 1}>

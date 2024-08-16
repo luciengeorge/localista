@@ -6,12 +6,7 @@ import {
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {generateTOTP, verifyTOTP} from '@epic-web/totp'
-import {
-	json,
-	type ActionFunctionArgs,
-	type LoaderFunctionArgs,
-	type MetaFunction,
-} from '@remix-run/node'
+import {unstable_data as data, json, type MetaFunction} from '@remix-run/node'
 import {Form, useActionData, useSearchParams} from '@remix-run/react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
@@ -37,6 +32,11 @@ import {getDomainUrl, useIsPending} from '~/utils/misc'
 import {redirectWithToast} from '~/utils/toast.server.ts'
 import {handleVerification as handleOnboardingVerification} from './onboarding.tsx'
 import {handleVerification as handleResetPasswordVerification} from './reset-password.tsx'
+
+import {
+	unstable_defineAction as defineAction,
+	unstable_defineLoader as defineLoader,
+} from '@remix-run/node'
 
 export const meta: MetaFunction = ({matches}) => {
 	const parentMeta = matches
@@ -217,7 +217,7 @@ const validateRequest = serverOnly$(
 	},
 )
 
-export async function loader({request}: LoaderFunctionArgs) {
+export const loader = defineLoader(async ({request}) => {
 	await requireAnonymous(request)
 
 	const params = new URL(request.url).searchParams
@@ -237,7 +237,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 	}
 
 	if (!params.has(codeQueryParam)) {
-		return json({
+		return data({
 			status: 'idle',
 			submission: {
 				intent: '',
@@ -247,9 +247,9 @@ export async function loader({request}: LoaderFunctionArgs) {
 		})
 	}
 	return validateRequest!(request, params)
-}
+})
 
-export async function action({request}: ActionFunctionArgs) {
+export const action = defineAction(async ({request}) => {
 	await requireAnonymous(request)
 
 	const formData = await request.formData()
@@ -257,7 +257,7 @@ export async function action({request}: ActionFunctionArgs) {
 	checkHoneypot(formData)
 
 	return validateRequest!(request, formData)
-}
+})
 
 export default function Verify() {
 	const [searchParams] = useSearchParams()

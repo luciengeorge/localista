@@ -1,0 +1,274 @@
+import {invariantResponse} from '@epic-web/invariant'
+import {
+	unstable_data as data,
+	unstable_defineAction as defineAction,
+	unstable_defineLoader as defineLoader,
+	redirect,
+} from '@remix-run/node'
+import {useLoaderData} from '@remix-run/react'
+import diff from 'arr-diff'
+import {useEffect, useRef, useState} from 'react'
+import {safeRedirect} from 'remix-utils/safe-redirect'
+import {GuestRow} from '~/components/guest_row'
+import {GuestsBulkActions} from '~/components/guests_bulk_actions'
+import {SearchForm} from '~/components/search_form'
+import {
+	Table,
+	TableBody,
+	TableHead,
+	TableHeader,
+	TableRow,
+} from '~/components/ui/table'
+import {requireUser} from '~/utils/auth.server'
+import {contactsCookieKey, contactsStorage} from '~/utils/crm.server'
+import {prisma} from '~/utils/db.server'
+import {validatePostRequest} from '~/utils/forms.server'
+import {combineHeaders, computeNewIds, getReferrerRoute} from '~/utils/misc'
+import {createToastHeaders, redirectWithToast} from '~/utils/toast.server'
+
+export const loader = defineLoader(async ({request, params}) => {
+	await requireUser(request)
+	const eventId = params.eventId
+	invariantResponse(eventId, 'No event id provided', {status: 400})
+
+	const event = await prisma.event.findUnique({
+		where: {id: eventId},
+		select: {
+			id: true,
+		},
+	})
+	invariantResponse(event, 'Event not found', {status: 404})
+
+	const url = new URL(request.url)
+	const searchParams = url.searchParams
+	const searchQuery = searchParams.get('q')
+	const filter = searchQuery
+		? {
+				contact: {
+					OR: [
+						{firstName: {search: searchQuery}},
+						{lastName: {search: searchQuery}},
+						{email: {search: searchQuery}},
+						{instagramHandle: {search: searchQuery}},
+					],
+				},
+			}
+		: {}
+	const guests = await prisma.guest.findMany({
+		where: {
+			eventId: eventId,
+			...filter,
+		},
+		select: {
+			id: true,
+			rsvp: true,
+			contact: {
+				select: {
+					id: true,
+					firstName: true,
+					lastName: true,
+					email: true,
+					instagramHandle: true,
+					phone: true,
+					preferredCommunicationChannel: true,
+					image: {
+						select: {
+							id: true,
+							variants: {
+								select: {
+									url: true,
+								},
+							},
+						},
+					},
+				},
+			},
+		},
+	})
+
+	const redirectTo = new URLSearchParams({
+		redirectTo: `/events/${eventId}/guests`,
+	})
+
+	if (guests.length === 0) {
+		redirectTo.set('eventId', eventId)
+		const contactsLink = ['/contacts', redirectTo].join('?')
+		throw redirect(contactsLink)
+	}
+
+	return {
+		guests,
+	}
+})
+
+export const action = defineAction(async ({request, params}) => {
+	const {client} = await requireUser(request)
+	const formData = await validatePostRequest(request)
+
+	const eventId = params.eventId
+	invariantResponse(eventId, 'No event id provided', {status: 400})
+	const referrer = getReferrerRoute(request)
+
+	const event = await prisma.event.findUnique({
+		where: {id: eventId, clientId: client.id},
+		select: {id: true, title: true},
+	})
+	invariantResponse(event, 'Event not found', {status: 404})
+
+	const contactsSession = await contactsStorage.getSession(
+		request.headers.get('cookie'),
+	)
+	const selectedContactIds = (
+		contactsSession.get(contactsCookieKey)
+			? JSON.parse(contactsSession.get(contactsCookieKey))
+			: []
+	) as Array<string>
+
+	const result = await prisma.guest
+		.createMany({
+			data: selectedContactIds.map(contactId => ({
+				contactId,
+				eventId,
+			})),
+			skipDuplicates: true,
+		})
+		.catch(async () => {
+			throw await redirectWithToast(referrer, {
+				status: 'error',
+				title: 'Error',
+				description: 'Something went wrong',
+			})
+		})
+
+	const redirectTo = formData.get('redirectTo')
+	const toast = {
+		status: 'success',
+		title: 'Guests added',
+		description: `${result.count} guest${result.count === 1 ? '' : 's'} added to your ${event.title} event`,
+	} as const
+
+	if (redirectTo && safeRedirect(redirectTo)) {
+		return await redirectWithToast(safeRedirect(redirectTo), toast, {
+			headers: {
+				'set-cookie': await contactsStorage.destroySession(contactsSession),
+			},
+		})
+	}
+
+	return data({status: 'success', result} as const, {
+		headers: combineHeaders(await createToastHeaders(toast), {
+			'set-cookie': await contactsStorage.destroySession(contactsSession),
+		}),
+	})
+})
+
+export default function Guests() {
+	const {guests} = useLoaderData<typeof loader>()
+	const [indeterminate, setIndeterminate] = useState(false)
+	const [checked, setChecked] = useState(false)
+	const [selectedGuestIds, setSelectedGuestIds] = useState<Set<string>>(
+		new Set(),
+	)
+	const checkbox = useRef<HTMLInputElement>(null)
+	const guestIds = guests.map(guest => guest.id)
+
+	function toggleAll() {
+		const newIds = computeNewIds({
+			checked,
+			indeterminate,
+			selectedIds: selectedGuestIds,
+			ids: guestIds,
+		})
+		setSelectedGuestIds(newIds)
+		setChecked(!checked && !indeterminate)
+		setIndeterminate(false)
+	}
+
+	useEffect(() => {
+		if (!checkbox.current) return
+
+		const isIndeterminate =
+			selectedGuestIds.size > 0 && selectedGuestIds.size < guests.length
+		setChecked(diff(guestIds, [...selectedGuestIds])?.length === 0)
+		setIndeterminate(isIndeterminate)
+		checkbox.current.indeterminate = isIndeterminate
+	}, [guestIds, guests.length, selectedGuestIds])
+
+	return (
+		<div className="flex flex-col h-full">
+			<h1 className="mb-10">Your guests</h1>
+			<div className="flex items-center gap-3">
+				<div className="max-w-lg grow">
+					<SearchForm />
+				</div>
+
+				<GuestsBulkActions
+					selectedGuestIds={selectedGuestIds}
+					setSelectedGuestIds={setSelectedGuestIds}
+				/>
+			</div>
+			<div className="my-8 relative flex flex-col">
+				<div className="flow-root">
+					<div className="inline-block min-w-full align-middle table-wrapper">
+						<Table className="table-spacing w-full border-collapse">
+							<TableHeader>
+								<TableRow>
+									<TableHead className="th" scope="col">
+										<label htmlFor="bulk-select" className="sr-only">
+											Select all
+										</label>
+										<input
+											id="bulk-select"
+											type="checkbox"
+											className="absolute left-4 top-1/2 -mt-2 h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-600"
+											ref={checkbox}
+											checked={checked}
+											onChange={toggleAll}
+										/>
+									</TableHead>
+									<TableHead className="th" scope="col">
+										<span className="sr-only">Photo</span>
+									</TableHead>
+									<TableHead className="th" scope="col">
+										Channel
+									</TableHead>
+									<TableHead className="th" scope="col">
+										First Name
+									</TableHead>
+									<TableHead className="th" scope="col">
+										Last Name
+									</TableHead>
+									<TableHead className="th" scope="col">
+										Email
+									</TableHead>
+									<TableHead className="th" scope="col">
+										Instagram
+									</TableHead>
+									<TableHead className="th" scope="col">
+										Phone
+									</TableHead>
+									<TableHead className="th" scope="col">
+										RSVP
+									</TableHead>
+									<TableHead className="th" scope="col">
+										<span className="sr-only">actions</span>
+									</TableHead>
+								</TableRow>
+							</TableHeader>
+							<TableBody>
+								{guests.map(guest => (
+									<GuestRow
+										key={guest.id}
+										guest={guest}
+										selectedGuestIds={selectedGuestIds}
+										setSelectedGuestIds={setSelectedGuestIds}
+									/>
+								))}
+							</TableBody>
+						</Table>
+					</div>
+				</div>
+			</div>
+		</div>
+	)
+}

@@ -1,4 +1,4 @@
-import {Link, useFetcher} from '@remix-run/react'
+import {Link, useFetcher, useSearchParams} from '@remix-run/react'
 import {format} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import {useCallback, useEffect, useState} from 'react'
@@ -16,14 +16,10 @@ import {
 	SheetHeader,
 } from './ui/sheet'
 
-export function EventPanel({
-	eventId,
-	setEventId,
-}: {
-	eventId: string | null
-	setEventId: React.Dispatch<React.SetStateAction<string | null>>
-}) {
+export function EventPanel() {
 	const fetcher = useFetcher<typeof loader>()
+	const [searchParams, setSearchParams] = useSearchParams()
+	const eventId = searchParams.get('eventId')
 
 	useEffect(() => {
 		if (!eventId) {
@@ -53,16 +49,17 @@ export function EventPanel({
 	const onOpenChange = useCallback(
 		(open: boolean) => {
 			if (!open) {
-				setEventId(null)
+				searchParams.delete('eventId')
+				setSearchParams(searchParams)
 			}
 		},
-		[setEventId],
+		[searchParams, setSearchParams],
 	)
 
 	return (
 		<Sheet open={Boolean(eventId)} onOpenChange={onOpenChange}>
 			<SheetContent className="overflow-scroll">
-				<div className="pb-1 sm:pb-6">
+				<div className="pb-1 sm:pb-6 h-full flex flex-col">
 					<SheetHeader className="mt-6 px-4 sm:mt-8 sm:flex sm:items-end sm:px-6">
 						<div className="sm:flex-1 w-full">
 							<div className="flex items-center justify-between">
@@ -104,129 +101,99 @@ export function EventPanel({
 							)}
 						</div>
 					</SheetHeader>
-					<div className="px-4 pb-5 pt-5 sm:px-0 sm:pt-0">
-						<dl className="space-y-8 px-4 sm:space-y-6 sm:px-6">
-							<div>
-								<dt className="text-sm font-medium text-secondary-500 sm:w-40 sm:flex-shrink-0">
-									Description
-								</dt>
-								<dd className="mt-1 text-sm text-secondary-950 sm:col-span-2">
-									{loading ? (
-										<div className="flex flex-col gap-2">
-											<div className="h-3 grow bg-secondary-300 rounded-full animate-pulse" />
-											<div className="h-3 grow bg-secondary-300 rounded-full animate-pulse" />
-											<div className="h-3 grow bg-secondary-300 rounded-full animate-pulse" />
-											<div className="h-3 w-3/4 bg-secondary-300 rounded-full animate-pulse" />
-										</div>
-									) : (
-										<SheetDescription
-											className="prose prose-body lg:prose-xl [&>p]:leading-6 [&>p]:text-justify"
-											dangerouslySetInnerHTML={{
-												__html: event.description || '',
-											}}
-										/>
-									)}
-								</dd>
-							</div>
-							<div>
-								<dt className="text-sm font-medium text-secondary-500 sm:w-40 sm:flex-shrink-0">
-									Location
-								</dt>
-								{loading ? (
-									<div className="h-3 grow bg-secondary-300 rounded-full animate-pulse" />
-								) : formattedAddress ? (
+					<div className="px-4 pb-5 pt-5 sm:px-0 sm:pt-0 grow">
+						<dl className="h-full flex flex-col justify-between">
+							<div className="space-y-8 px-4 sm:space-y-6 sm:px-6">
+								<div>
+									<dt className="text-sm font-medium text-secondary-700 sm:w-40 sm:flex-shrink-0">
+										Description
+									</dt>
 									<dd className="mt-1 text-sm text-secondary-950 sm:col-span-2">
-										{formattedAddress}
+										{loading ? (
+											<div className="flex flex-col gap-2">
+												<div className="h-3 grow bg-secondary-300 rounded-full animate-pulse" />
+												<div className="h-3 grow bg-secondary-300 rounded-full animate-pulse" />
+												<div className="h-3 grow bg-secondary-300 rounded-full animate-pulse" />
+												<div className="h-3 w-3/4 bg-secondary-300 rounded-full animate-pulse" />
+											</div>
+										) : (
+											<SheetDescription
+												className="prose prose-body lg:prose-xl [&>p]:leading-6"
+												dangerouslySetInnerHTML={{
+													__html: event.description || '',
+												}}
+											/>
+										)}
 									</dd>
-								) : (
-									<dd className="mt-1 text-sm text-secondary-950 sm:col-span-2">
-										Not Provided
-									</dd>
-								)}
-							</div>
-							<div>
-								<dt className="text-sm font-medium text-secondary-500 sm:w-40 sm:flex-shrink-0">
-									Starts at
-								</dt>
-								{loading ? (
-									<div className="h-3 grow bg-secondary-300 rounded-full animate-pulse" />
-								) : startDate ? (
-									<dd className="mt-1 text-sm text-secondary-950 sm:col-span-2">
-										<time dateTime={format(startDate, 'yyyy-MM-dd HH:mm')}>
-											{formatDateTime(startDate)}
-										</time>
-									</dd>
-								) : (
-									<dd className="mt-1 text-sm text-secondary-950 sm:col-span-2">
-										Not Provided
-									</dd>
-								)}
-							</div>
-							<div>
-								<dt className="text-sm font-medium text-secondary-500 sm:w-40 sm:flex-shrink-0">
-									Ends at
-								</dt>
-								{loading ? (
-									<div className="h-3 grow bg-secondary-300 rounded-full animate-pulse" />
-								) : endDate ? (
-									<dd className="mt-1 text-sm text-secondary-950 sm:col-span-2">
-										<time dateTime={format(endDate, 'yyyy-MM-dd HH:mm')}>
-											{formatDateTime(endDate)}
-										</time>
-									</dd>
-								) : (
-									<dd className="mt-1 text-sm text-secondary-950 sm:col-span-2">
-										Not Provided
-									</dd>
-								)}
-							</div>
-							<div>
-								<dt className="text-sm font-medium text-secondary-500 sm:w-40 sm:flex-shrink-0">
-									Max Capacity
-								</dt>
-								<dd className="mt-1 text-sm text-secondary-950 sm:col-span-2">
+								</div>
+								<div>
+									<dt className="text-sm font-medium text-secondary-700 sm:w-40 sm:flex-shrink-0">
+										Location
+									</dt>
 									{loading ? (
 										<div className="h-3 grow bg-secondary-300 rounded-full animate-pulse" />
+									) : formattedAddress ? (
+										<dd className="mt-1 text-sm text-secondary-950 sm:col-span-2">
+											{formattedAddress}
+										</dd>
 									) : (
-										<p>{event.capacity}</p>
+										<dd className="mt-1 text-sm text-secondary-950 sm:col-span-2">
+											Not Provided
+										</dd>
 									)}
-								</dd>
-							</div>
-							<div>
-								<dt className="text-sm font-medium text-secondary-500 sm:w-40 sm:flex-shrink-0">
-									Public Guest List
-								</dt>
-								<dd className="mt-1 text-sm text-secondary-950 sm:col-span-2">
+								</div>
+								<div>
+									<dt className="text-sm font-medium text-secondary-700 sm:w-40 sm:flex-shrink-0">
+										Starts at
+									</dt>
 									{loading ? (
 										<div className="h-3 grow bg-secondary-300 rounded-full animate-pulse" />
+									) : startDate ? (
+										<dd className="mt-1 text-sm text-secondary-950 sm:col-span-2">
+											<time dateTime={format(startDate, 'yyyy-MM-dd HH:mm')}>
+												{formatDateTime(startDate)}
+											</time>
+										</dd>
 									) : (
-										<Badge
-											variant={event.publicGuestList ? 'success' : 'default'}
-										>
-											{event.publicGuestList ? 'Yes' : 'No'}
-										</Badge>
+										<dd className="mt-1 text-sm text-secondary-950 sm:col-span-2">
+											Not Provided
+										</dd>
 									)}
-								</dd>
-							</div>
-							<div>
-								<dt className="text-sm font-medium text-secondary-500 sm:w-40 sm:flex-shrink-0">
-									Guest List Approval
-								</dt>
-								<dd className="mt-1 text-sm text-secondary-950 sm:col-span-2">
+								</div>
+								<div>
+									<dt className="text-sm font-medium text-secondary-700 sm:w-40 sm:flex-shrink-0">
+										Ends at
+									</dt>
 									{loading ? (
 										<div className="h-3 grow bg-secondary-300 rounded-full animate-pulse" />
+									) : endDate ? (
+										<dd className="mt-1 text-sm text-secondary-950 sm:col-span-2">
+											<time dateTime={format(endDate, 'yyyy-MM-dd HH:mm')}>
+												{formatDateTime(endDate)}
+											</time>
+										</dd>
 									) : (
-										<Badge
-											variant={event.guestListApproval ? 'success' : 'default'}
-										>
-											{event.guestListApproval ? 'Yes' : 'No'}
-										</Badge>
+										<dd className="mt-1 text-sm text-secondary-950 sm:col-span-2">
+											Not Provided
+										</dd>
 									)}
-								</dd>
+								</div>
+								<div>
+									<dt className="text-sm font-medium text-secondary-700 sm:w-40 sm:flex-shrink-0">
+										Max Capacity
+									</dt>
+									<dd className="mt-1 text-sm text-secondary-950 sm:col-span-2">
+										{loading ? (
+											<div className="h-3 grow bg-secondary-300 rounded-full animate-pulse" />
+										) : (
+											<p>{event.capacity}</p>
+										)}
+									</dd>
+								</div>
 							</div>
 							{event ? (
-								<SheetFooter>
-									<dt className="text-sm font-medium text-secondary-500 sm:w-40 sm:flex-shrink-0">
+								<SheetFooter className="mt-auto">
+									<dt className="text-sm font-medium text-secondary-700 sm:w-40 sm:flex-shrink-0">
 										<p className="sr-only">View event details</p>
 									</dt>
 									<dd className="mt-1 text-sm text-secondary-950 sm:col-span-2 flex justify-end">

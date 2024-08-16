@@ -1,5 +1,5 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {json, type LoaderFunctionArgs} from '@remix-run/node'
+import {unstable_defineLoader as defineLoader} from '@remix-run/node'
 import {useLoaderData} from '@remix-run/react'
 import {GroupIcon} from '~/components/icons/group_icon'
 import {requireUser} from '~/utils/auth.server'
@@ -8,7 +8,7 @@ import {GroupForm, action} from './__group_form'
 
 export {action}
 
-export async function loader({request, params}: LoaderFunctionArgs) {
+export const loader = defineLoader(async ({request, params}) => {
 	const {client} = await requireUser(request)
 
 	const groupId = params.id
@@ -60,9 +60,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		},
 	})
 
-	return json({group, contacts})
-}
-
+	return {group, contacts}
+})
 export default function EditGroup() {
 	const {contacts, group} = useLoaderData<typeof loader>()
 	return (
@@ -76,7 +75,7 @@ export default function EditGroup() {
 								aria-hidden="true"
 							/>
 						</div>
-						<h2 className="heading">Edit group</h2>
+						<h1 className="heading">Edit group</h1>
 					</div>
 					<GroupForm contacts={contacts} group={group} />
 				</div>

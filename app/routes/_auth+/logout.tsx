@@ -1,16 +1,20 @@
-import {redirect, type ActionFunctionArgs} from '@remix-run/node'
+import {
+	unstable_defineAction as defineAction,
+	unstable_defineLoader as defineLoader,
+	redirect,
+} from '@remix-run/node'
 import {logout} from '~/utils/auth.server.ts'
 import {validateCSRF} from '~/utils/csrf.server.ts'
 import {checkHoneypot} from '~/utils/honeypot.server.ts'
 
-export async function loader() {
+export const loader = defineLoader(async () => {
 	return redirect('/login')
-}
+})
 
-export async function action({request}: ActionFunctionArgs) {
+export const action = defineAction(async ({request}) => {
 	const formData = await request.formData()
 	await validateCSRF(formData, request.headers)
 	checkHoneypot(formData)
 
 	throw await logout({request})
-}
+})

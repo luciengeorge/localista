@@ -1,10 +1,10 @@
 import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
 import {
+	unstable_defineAction as defineAction,
+	unstable_defineLoader as defineLoader,
 	json,
 	redirect,
-	type ActionFunctionArgs,
-	type LoaderFunctionArgs,
 } from '@remix-run/node'
 import {z} from 'zod'
 import {requireUser} from '~/utils/auth.server'
@@ -16,12 +16,12 @@ export const TagSchema = z.object({
 	name: z.string(),
 })
 
-export async function loader({request}: LoaderFunctionArgs) {
+export const loader = defineLoader(async ({request}) => {
 	await requireUser(request)
 	return redirect('/contacts')
-}
+})
 
-export async function action({request, params}: ActionFunctionArgs) {
+export const action = defineAction(async ({request, params}) => {
 	const {client} = await requireUser(request)
 
 	const contactId = params.contactId
@@ -124,4 +124,4 @@ export async function action({request, params}: ActionFunctionArgs) {
 			}),
 		},
 	)
-}
+})

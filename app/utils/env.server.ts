@@ -18,6 +18,7 @@ const schema = z.object({
 	CLOUDFLARE_API_TOKEN: z.string(),
 	CLOUDFLARE_ACCOUNT_ID: z.string(),
 	GOOGLE_MAPS_API_KEY: z.string(),
+	CONTACTS_SECRET: z.string(),
 })
 
 declare global {
