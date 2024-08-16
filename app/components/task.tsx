@@ -37,7 +37,7 @@ export function Task({
 				{format(task.dueDate, 'MMM do, yyyy')}
 			</TableCell>
 			<TableCell className="td" data-label="Owner" scope="row">
-				<div className="flex items-center gap-3">
+				<div className="flex items-center justify-center gap-3">
 					<div className="size-8 bg-secondary-100 rounded-full flex items-center justify-center shrink-0">
 						{initials}
 					</div>
