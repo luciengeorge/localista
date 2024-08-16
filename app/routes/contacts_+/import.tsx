@@ -500,12 +500,14 @@ export default function ContactImport() {
 						) : (
 							<>
 								<CloudUploadIcon className="size-20" />
-								<p className="text-3xl">
+								<p className="text-3xl text-center">
 									{isDragActive
 										? 'Drop File Here'
 										: 'Drag & Drop or Select File'}
 								</p>
-								<p>Drop file here or click to browse thorough your machine</p>
+								<p className="text-center">
+									Drop file here or click to browse thorough your machine
+								</p>
 							</>
 						)}
 					</div>
@@ -517,7 +519,7 @@ export default function ContactImport() {
 					</div>
 					{isEmpty(files) ? (
 						<div className="flex items-center justify-center gap-10 flex-col mt-3">
-							<p className="text-primary">
+							<p className="text-primary text-center">
 								All .CSV, .XLSX, .XLS file types are supported
 							</p>
 							<Link

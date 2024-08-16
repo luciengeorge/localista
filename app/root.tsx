@@ -5,6 +5,7 @@ import {
 	json,
 	type LinksFunction,
 	type MetaFunction,
+	type ServerBuild,
 } from '@remix-run/node'
 import {
 	Links,
@@ -144,7 +145,7 @@ export const meta: MetaFunction<typeof loader> = ({data}) => {
 
 export const shouldRevalidate: ShouldRevalidateFunction = () => true
 
-export const loader = defineLoader(async ({request}) => {
+export const loader = defineLoader(async ({request, context}) => {
 	const ENV = getEnv()
 	const user = await getUser(request)
 	const {toast, headers: toastHeaders} = await getToast(request)
@@ -159,6 +160,9 @@ export const loader = defineLoader(async ({request}) => {
 		request.headers.get('cookie'),
 	)
 	const navbarExpanded = navbarSession.get(navCookieKey) as boolean
+	const serverBuild = (await context.serverBuild) as ServerBuild
+	const routes = serverBuild.routes
+	console.log(routes)
 
 	return data(
 		{
@@ -186,7 +190,6 @@ export const action = defineAction(async ({request}) => {
 	const formData = await validatePostRequest(request)
 	const submission = parseWithZod(formData, {schema: NavbarSchema})
 	if (submission.status !== 'success') {
-		console.log(submission.reply())
 		return json(
 			{
 				status: 'error',

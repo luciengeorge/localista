@@ -6,14 +6,18 @@ import {
 	Cog8ToothIcon,
 } from '@heroicons/react/24/outline'
 import {Form, NavLink, useFetcher, useLoaderData} from '@remix-run/react'
+import {useState} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
+import {match} from 'ts-pattern'
 import {z} from 'zod'
 import {type action as rootAction, type loader as rootLoader} from '~/root'
 import {cn} from '~/utils/misc'
+import {CommandMenu} from './command_menu'
 import {CalendarHeartIcon} from './icons/calendar_heart_icon'
 import {ContactsIcon} from './icons/contacts_icon'
 import {GroupIcon} from './icons/group_icon'
+import {SearchIcon} from './icons/search_icon'
 
 const fetcherKey = 'navbarExpanded'
 
@@ -34,6 +38,7 @@ export function Navbar() {
 	const {user} = useLoaderData<typeof rootLoader>()
 	const fetcher = useFetcher<typeof rootAction>({key: fetcherKey})
 	const navbarExpanded = useNavbarExpanded()
+	const [open, setOpen] = useState(false)
 	const [form, fields] = useForm({
 		constraint: getZodConstraint(NavbarSchema),
 		defaultValue: {
@@ -41,24 +46,37 @@ export function Navbar() {
 		},
 		lastResult: fetcher.data?.result ?? null,
 	})
-	console.log(form.initialValue)
 	const links = [
+		{
+			text: 'Search',
+			Icon: SearchIcon,
+			type: 'button',
+		},
+		{
+			text: 'Settings',
+			to: '/settings',
+			Icon: Cog8ToothIcon,
+			type: 'link',
+		},
 		{
 			text: 'Events',
 			to: '/events',
 			Icon: CalendarHeartIcon,
+			type: 'link',
 		},
 		{
 			text: 'CRM',
 			to: '/contacts',
 			Icon: ContactsIcon,
+			type: 'link',
 		},
 		{
 			text: 'Groups',
 			to: '/groups',
 			Icon: GroupIcon,
+			type: 'link',
 		},
-	]
+	] as const
 
 	if (!user) {
 		return null
@@ -110,7 +128,6 @@ export function Navbar() {
 							{...getInputProps(fields.expanded, {
 								type: 'hidden',
 							})}
-							value={`${!navbarExpanded}`}
 						/>
 						<button type="submit" className="group">
 							<span className="sr-only">Expand navbar</span>
@@ -118,7 +135,7 @@ export function Navbar() {
 								<div className="flex items-center justify-center size-8">
 									<ChevronDoubleRightIcon
 										className={cn(
-											'size-6 text-secondary-300 group-hover:text-primary',
+											'size-6 text-secondary-950 group-hover:text-primary',
 											{
 												'scale-x-[-1] text-primary': navbarExpanded,
 											},
@@ -129,99 +146,107 @@ export function Navbar() {
 						</button>
 					</fetcher.Form>
 				</li>
-				{links.map(link => (
-					<li key={link.to}>
-						<NavLink
-							to={link.to}
-							prefetch="intent"
-							className={({isActive}) =>
-								cn('flex items-center justify-center gap-3 group', {
-									'text-primary': isActive,
-								})
-							}
-						>
-							{({isActive}) => (
-								<>
-									<div className="ml-8 flex items-center justify-center">
-										<div
+				{links.map(link =>
+					match(link)
+						.with({type: 'link'}, link => (
+							<li key={link.to}>
+								<NavLink
+									to={link.to}
+									prefetch="intent"
+									className={({isActive}) =>
+										cn('flex items-center justify-center gap-3 group px-8', {
+											'text-primary': isActive,
+										})
+									}
+								>
+									{({isActive}) => (
+										<>
+											<div className="flex items-center justify-center">
+												<div
+													className={cn(
+														'rounded-full size-8 flex items-center justify-center',
+														{
+															'bg-secondary-100': !navbarExpanded,
+														},
+													)}
+												>
+													<link.Icon
+														className={cn(
+															'size-5 text-secondary-950 group-hover:text-primary',
+															{
+																'text-primary': isActive,
+															},
+														)}
+													/>
+												</div>
+											</div>
+											<span
+												className={cn({
+													'opacity-0': !navbarExpanded,
+												})}
+											>
+												{link.text}
+											</span>
+										</>
+									)}
+								</NavLink>
+							</li>
+						))
+						.with({type: 'button'}, btn => (
+							<li key={btn.text}>
+								<CommandMenu open={open} setOpen={setOpen}>
+									<button
+										type="button"
+										className="flex items-center justify-center gap-3 group px-8"
+										onClick={() => setOpen(prev => !prev)}
+									>
+										<div className="flex items-center justify-center">
+											<div
+												className={cn(
+													'rounded-full text-secondary-950 size-8 flex items-center justify-center',
+													{
+														'bg-secondary-100': !navbarExpanded,
+													},
+												)}
+											>
+												<link.Icon
+													className={cn(
+														'size-5 text-secondary-950 group-hover:text-primary',
+													)}
+												/>
+											</div>
+										</div>
+										<span
 											className={cn(
-												'rounded-full size-8 flex items-center justify-center',
+												'text-secondary-700 group-hover:!text-primary',
 												{
-													'bg-secondary-100': !navbarExpanded,
+													'opacity-0': !navbarExpanded,
 												},
 											)}
 										>
-											<link.Icon
-												className={cn(
-													'size-5 text-secondary-950 group-hover:text-primary',
-													{
-														'text-primary': isActive,
-													},
-												)}
-											/>
-										</div>
-									</div>
-									<span className={cn({'opacity-0': !navbarExpanded})}>
-										{link.text}
-									</span>
-								</>
-							)}
-						</NavLink>
-					</li>
-				))}
+											{btn.text}
+										</span>
+									</button>
+								</CommandMenu>
+							</li>
+						))
+						.exhaustive(),
+				)}
 			</ul>
-			<ul className="flex flex-col transform-gpu transition-all items-start justify-start gap-4">
-				<li>
-					<NavLink
-						to="/settings"
-						prefetch="intent"
-						className={({isActive}) =>
-							cn('flex items-center justify-center gap-3 group', {
-								'!text-primary': isActive,
-							})
-						}
-					>
-						{({isActive}) => (
-							<>
-								<div className="ml-8 flex items-center justify-center">
-									<div
-										className={cn(
-											'rounded-full size-8 flex items-center justify-center',
-											{
-												'bg-secondary-100': !navbarExpanded,
-											},
-										)}
-									>
-										<Cog8ToothIcon
-											className={cn(
-												'size-5 text-secondary-950 group-hover:text-primary',
-												{
-													'!text-primary': isActive,
-												},
-											)}
-										/>
-									</div>
-								</div>
-								<span className={cn({'opacity-0': !navbarExpanded})}>
-									Settings
-								</span>
-							</>
-						)}
-					</NavLink>
-				</li>
+			<ul className="flex flex-col transform-gpu transition-all items-start justify-start">
 				<li>
 					<Form
 						method="POST"
 						action="/logout"
-						className="flex items-end justify-center gap-3 group"
+						className="flex items-center justify-center gap-3 group px-8"
 					>
 						<AuthenticityTokenInput />
 						<HoneypotInputs />
 						<button
 							type="submit"
-							className="group text-sm font-semibold text-secondary-700 hover:text-primary-600 w-full flex items-end justify-center gap-3 group"
+							className="group text-sm text-secondary-700 hover:text-primary-600 w-full flex items-center justify-center gap-3 group"
 						>
-							<div className="ml-8 flex items-center justify-center">
+							<div className="flex items-center justify-center">
 								<div
 									className={cn(
 										'rounded-full size-8 flex items-center justify-center',
@@ -233,7 +258,13 @@ export function Navbar() {
 									<ArrowLeftStartOnRectangleIcon className="size-5 text-secondary-950 group-hover:text-primary" />
 								</div>
 							</div>
-							<span className={cn({'opacity-0': !navbarExpanded})}>Logout</span>
+							<span
+								className={cn('text-secondary-700 group-hover:text-primary', {
+									'opacity-0': !navbarExpanded,
+								})}
+							>
+								Logout
+							</span>
 						</button>
 					</Form>
 				</li>

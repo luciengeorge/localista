@@ -247,11 +247,10 @@ export const action = serverOnly$(
 			)
 		}
 		const {id, customFields, ...data} = submission.value
-		console.log(data)
 
 		await prisma
 			.$transaction(async () => {
-				const contact = await prisma.contact.upsert({
+				await prisma.contact.upsert({
 					where: {id},
 					create: {
 						...data,
@@ -263,7 +262,6 @@ export const action = serverOnly$(
 						preferredCommunicationChannel: true,
 					},
 				})
-				console.log({contact})
 
 				await Promise.all(
 					customFields.map(customField => {
