@@ -30,9 +30,13 @@ export function Task({
 
 	return (
 		<TableRow key={task.id}>
-			<TableCell>{task.name}</TableCell>
-			<TableCell>{format(task.dueDate, 'MMM do, yyyy')}</TableCell>
-			<TableCell>
+			<TableCell className="td" data-label="Name" scope="row">
+				{task.name}
+			</TableCell>
+			<TableCell className="td" data-label="Due Date" scope="row">
+				{format(task.dueDate, 'MMM do, yyyy')}
+			</TableCell>
+			<TableCell className="td" data-label="Owner" scope="row">
 				<div className="flex items-center gap-3">
 					<div className="size-8 bg-secondary-100 rounded-full flex items-center justify-center shrink-0">
 						{initials}
@@ -40,7 +44,7 @@ export function Task({
 					<span>{task.user.name}</span>
 				</div>
 			</TableCell>
-			<TableCell>
+			<TableCell className="td" data-label="Status" scope="row">
 				<Badge
 					variant={
 						task.status === Status.NOT_STARTED
@@ -53,7 +57,7 @@ export function Task({
 					{capitalCase(task.status).toUpperCase()}
 				</Badge>
 			</TableCell>
-			<TableCell align="right">
+			<TableCell align="right" className="td" data-label="Actions" scope="row">
 				{task.user.id === userId ? (
 					<div className="flex items-center justify-end gap-3">
 						<Link

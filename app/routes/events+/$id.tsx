@@ -23,31 +23,20 @@ import {Calendar} from '~/components/calendar'
 import {ConfirmDeleteDialog} from '~/components/confirm_delete_dialog'
 import {AlarmClockIcon} from '~/components/icons/alarm_clock_icon'
 import {AppleIcon} from '~/components/icons/apple_icon'
-import {ContactsIcon} from '~/components/icons/contacts_icon'
 import {EditIcon} from '~/components/icons/edit_icon'
 import {EyeIcon} from '~/components/icons/eye_icon'
 import {GoogleCalendarIcon} from '~/components/icons/google_calendar_icon'
 import {LocalistaEnvelope} from '~/components/icons/localista_envelope'
 import {MicrosoftIcon} from '~/components/icons/microsoft_icon'
 import {OutlookIcon} from '~/components/icons/outlook_icon'
-import {PencilEditIcon} from '~/components/icons/pencil_edit_icon'
 import {PinLocationIcon} from '~/components/icons/pin_location_icon'
-import {SendIcon} from '~/components/icons/send_icon'
 import {SquareArrowUpRightIcon} from '~/components/icons/square_arrow_up_right_icon'
 import {TrashIcon} from '~/components/icons/trash_icon'
 import {YahooIcon} from '~/components/icons/yahoo_icon'
 import {Tasks} from '~/components/tasks'
 import {AspectRatio} from '~/components/ui/aspect-ratio'
 import {Button, buttonVariants} from '~/components/ui/button'
-import {Card, CardContent, CardFooter, CardHeader} from '~/components/ui/card'
 import {Popover, PopoverContent, PopoverTrigger} from '~/components/ui/popover'
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from '~/components/ui/select'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {formatAddress} from '~/utils/event_address'
@@ -56,6 +45,7 @@ import {cn, formatTime, getAbbreviation} from '~/utils/misc'
 import {redirectWithToast} from '~/utils/toast.server'
 
 import {unstable_defineAction as defineAction} from '@remix-run/node'
+import {EventActions} from '~/components/event_actions'
 
 export type LoaderReturnType = ReturnType<typeof loader>
 
@@ -483,100 +473,8 @@ export default function EventDetails() {
 						</div>
 					</div>
 				</div>
-				<div className="border p-6 rounded-lg flex flex-col gap-10">
-					<h3 className="shrink-0">Actions</h3>
-					<div className="grid md:grid-cols-2 lg:grid-cols-3 gap-10">
-						<Link to="./guests" prefetch="intent">
-							<Card className="flex flex-col justify-between">
-								<CardHeader className="items-end">
-									<Select defaultValue="not-started">
-										<SelectTrigger className="max-w-[180px]">
-											<SelectValue placeholder="Status" />
-										</SelectTrigger>
-										<SelectContent>
-											<SelectItem value="not-started">Not Started</SelectItem>
-											<SelectItem value="in-progress">In Progress</SelectItem>
-											<SelectItem value="completed">Completed</SelectItem>
-										</SelectContent>
-									</Select>
-								</CardHeader>
-								<CardContent className="flex flex-col items-center justify-center gap-10">
-									<div className="flex w-full flex-col items-center justify-center gap-6">
-										<div className="mx-auto flex size-20 flex-shrink-0 items-center justify-center rounded-full bg-background sm:mx-0">
-											<ContactsIcon
-												className="size-10 text-primary"
-												aria-hidden="true"
-											/>
-										</div>
-										<h4 className="text-center">Guest List</h4>
-									</div>
-								</CardContent>
-								<CardFooter className="bg-secondary-50 rounded-b-xl items-center justify-center pt-6 text-center">
-									Start building your guest list now
-								</CardFooter>
-							</Card>
-						</Link>
-						<Card className="flex flex-col justify-between">
-							<CardHeader className="items-end">
-								<Select defaultValue="not-started">
-									<SelectTrigger className="max-w-[180px]">
-										<SelectValue placeholder="Status" />
-									</SelectTrigger>
-									<SelectContent>
-										<SelectItem value="not-started">Not Started</SelectItem>
-										<SelectItem value="in-progress">In Progress</SelectItem>
-										<SelectItem value="completed">Completed</SelectItem>
-									</SelectContent>
-								</Select>
-							</CardHeader>
-							<CardContent className="flex flex-col items-center justify-center gap-10">
-								<div className="flex w-full flex-col items-center justify-center gap-6">
-									<div className="mx-auto flex size-20 flex-shrink-0 items-center justify-center rounded-full bg-background sm:mx-0">
-										<PencilEditIcon
-											className="size-10 text-primary"
-											aria-hidden="true"
-										/>
-									</div>
-									<h4 className="text-center">Templates</h4>
-								</div>
-							</CardContent>
-							<CardFooter className="bg-secondary-50 rounded-b-xl items-center justify-center pt-6 text-center">
-								Share templates with your team
-							</CardFooter>
-						</Card>
-						<Card className="flex flex-col justify-between">
-							<CardHeader className="items-end">
-								<Select defaultValue="not-started">
-									<SelectTrigger className="max-w-[180px]">
-										<SelectValue placeholder="Status" />
-									</SelectTrigger>
-									<SelectContent>
-										<SelectItem value="not-started">Not Started</SelectItem>
-										<SelectItem value="in-progress">In Progress</SelectItem>
-										<SelectItem value="completed">Completed</SelectItem>
-									</SelectContent>
-								</Select>
-							</CardHeader>
-							<CardContent className="flex flex-col items-center justify-center gap-10 grow">
-								<div className="flex w-full flex-col items-center justify-center gap-6">
-									<div className="mx-auto flex size-20 flex-shrink-0 items-center justify-center rounded-full bg-background sm:mx-0">
-										<SendIcon
-											className="size-10 text-primary"
-											aria-hidden="true"
-										/>
-									</div>
-									<h4 className="text-center">Campaign Builder</h4>
-								</div>
-							</CardContent>
-							<CardFooter className="bg-secondary-50 rounded-b-xl items-center justify-center pt-6 text-center">
-								Invite your guests seamlessly
-							</CardFooter>
-						</Card>
-					</div>
-				</div>
-				<div className="border p-6 rounded-lg flex flex-col gap-10">
-					<Tasks event={event} />
-				</div>
+				<EventActions />
+				<Tasks event={event} />
 			</div>
 			<Outlet />
 		</>

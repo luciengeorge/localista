@@ -11,7 +11,7 @@ export function Tasks({
 	event: Awaited<EventLoaderReturnType>['event']
 }) {
 	return (
-		<>
+		<div className="border p-6 rounded-lg flex flex-col gap-10">
 			<div className="flex items-center justify-between">
 				<h3 className="shrink-0">My Tasks</h3>
 				{event.tasks.length > 0 ? (
@@ -24,29 +24,41 @@ export function Tasks({
 				) : null}
 			</div>
 			{event.tasks.length > 0 ? (
-				<Table className="bg-white/50 p-2 rounded-xl">
-					<TableHeader>
-						<TableRow>
-							<TableHead>Name</TableHead>
-							<TableHead>Due Date</TableHead>
-							<TableHead>Owner</TableHead>
-							<TableHead>Status</TableHead>
-							<TableHead>
-								<div className="sr-only">actions</div>
-							</TableHead>
-						</TableRow>
-					</TableHeader>
-					<TableBody>
-						{event.tasks.map(task => (
-							<Task
-								key={task.id}
-								task={task}
-								eventId={event.id}
-								userId={task.user.id}
-							/>
-						))}
-					</TableBody>
-				</Table>
+				<div className="flow-root">
+					<div className="inline-block min-w-full align-middle table-wrapper">
+						<Table className="table-spacing w-full border-collapse">
+							<TableHeader>
+								<TableRow>
+									<TableHead className="th" scope="col">
+										Name
+									</TableHead>
+									<TableHead className="th" scope="col">
+										Due Date
+									</TableHead>
+									<TableHead className="th" scope="col">
+										Owner
+									</TableHead>
+									<TableHead className="th" scope="col">
+										Status
+									</TableHead>
+									<TableHead className="th" scope="col">
+										<div className="sr-only">actions</div>
+									</TableHead>
+								</TableRow>
+							</TableHeader>
+							<TableBody>
+								{event.tasks.map(task => (
+									<Task
+										key={task.id}
+										task={task}
+										eventId={event.id}
+										userId={task.user.id}
+									/>
+								))}
+							</TableBody>
+						</Table>
+					</div>
+				</div>
 			) : (
 				<div className="flex flex-col items-center justify-center">
 					<div className="flex flex-col items-center justify-center bg-white/50 gap-6 p-20 rounded-xl shadow-sm border w-full md:w-1/2 lg:w-1/3">
@@ -60,6 +72,6 @@ export function Tasks({
 					</div>
 				</div>
 			)}
-		</>
+		</div>
 	)
 }
