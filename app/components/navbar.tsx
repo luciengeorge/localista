@@ -76,7 +76,7 @@ export function Navbar() {
 				},
 			)}
 		>
-			<ul className="grow flex flex-col transform-gpu transition-all items-start justify-start gap-5">
+			<ul className="grow flex flex-col transform-gpu transition-all items-start justify-start gap-4">
 				{navbarExpanded ? (
 					<li>
 						<div
@@ -170,7 +170,7 @@ export function Navbar() {
 					</li>
 				))}
 			</ul>
-			<ul className="flex flex-col transform-gpu transition-all items-start justify-start gap-8">
+			<ul className="flex flex-col transform-gpu transition-all items-start justify-start gap-4">
 				<li>
 					<NavLink
 						to="/settings"
