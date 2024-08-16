@@ -1,5 +1,8 @@
 import {
 	unstable_data as data,
+	unstable_defineAction as defineAction,
+	unstable_defineLoader as defineLoader,
+	json,
 	type LinksFunction,
 	type MetaFunction,
 } from '@remix-run/node'
@@ -22,19 +25,24 @@ import tailwindStylesheetUrl from '~/assets/stylesheets/tailwind.css?url'
 import {Error} from '~/components/error.tsx'
 import {GeneralErrorBoundary} from '~/components/general_error_boundary.tsx'
 import {GlobalLoading} from '~/components/global_loading.tsx'
-import {Navbar} from '~/components/navbar.tsx'
+import {Navbar, NavbarSchema} from '~/components/navbar.tsx'
 import {ShowToast} from '~/components/show_toast.tsx'
 import {useNonce} from '~/providers/nonce_provider.ts'
-import {getUser} from '~/utils/auth.server.ts'
+import {getUser, requireUser} from '~/utils/auth.server.ts'
 import {csrf} from '~/utils/csrf.server.ts'
 import {getEnv} from '~/utils/env.server.ts'
 import {honeypot} from '~/utils/honeypot.server.ts'
 import {cn, combineHeaders} from '~/utils/misc'
-import {getToast} from '~/utils/toast.server.ts'
+import {createToastHeaders, getToast} from '~/utils/toast.server.ts'
 
-import {unstable_defineLoader as defineLoader} from '@remix-run/node'
-
+import {parseWithZod} from '@conform-to/zod'
 import type {ShouldRevalidateFunction} from '@remix-run/react'
+import {validatePostRequest} from './utils/forms.server'
+import {
+	getCrmExpirationDate,
+	navbarStorage,
+	navCookieKey,
+} from './utils/navbar.server'
 
 export const links: LinksFunction = () => {
 	return [
@@ -147,6 +155,10 @@ export const loader = defineLoader(async ({request}) => {
 	const eventPublicPath = new RegExp(/^\/events\/p\/(?<eventId>\w+)\/?$/)
 	const match = path.match(eventPublicPath)
 	const isPublicEventPage = Boolean(match)
+	const navbarSession = await navbarStorage.getSession(
+		request.headers.get('cookie'),
+	)
+	const navbarExpanded = navbarSession.get(navCookieKey) as boolean
 
 	return data(
 		{
@@ -158,12 +170,54 @@ export const loader = defineLoader(async ({request}) => {
 			csrfToken,
 			user,
 			isPublicEventPage,
+			navbarExpanded,
 		},
 		{
 			headers: combineHeaders(
 				csrfCookieHeader ? {'set-cookie': csrfCookieHeader} : null,
 				toastHeaders,
 			),
+		},
+	)
+})
+
+export const action = defineAction(async ({request}) => {
+	await requireUser(request)
+	const formData = await validatePostRequest(request)
+	const submission = parseWithZod(formData, {schema: NavbarSchema})
+	if (submission.status !== 'success') {
+		console.log(submission.reply())
+		return json(
+			{
+				status: 'error',
+				result: submission.reply(),
+			} as const,
+			{
+				status: submission.status === 'error' ? 400 : 200,
+				headers: await createToastHeaders({
+					status: 'error',
+					title: 'Error',
+					description: 'Something went wrong',
+				}),
+			},
+		)
+	}
+	const {expanded} = submission.value
+	const navbarSession = await navbarStorage.getSession(
+		request.headers.get('cookie'),
+	)
+	navbarSession.set(navCookieKey, expanded === 'true')
+	return json(
+		{
+			status: 'success',
+			result: submission,
+		} as const,
+		{
+			headers: {
+				'set-cookie': await navbarStorage.commitSession(navbarSession, {
+					expires: getCrmExpirationDate(),
+				}),
+			},
 		},
 	)
 })
@@ -209,13 +263,13 @@ function Document({
 }
 
 function App() {
-	const {env, toast, user, isPublicEventPage} = useLoaderData<typeof loader>()
+	const {env, toast, isPublicEventPage} = useLoaderData<typeof loader>()
 
 	return (
 		<Document env={env}>
 			{toast ? <ShowToast toast={toast} /> : null}
 			<div className="flex w-dvw">
-				{!isPublicEventPage ? <Navbar user={user} /> : null}
+				{!isPublicEventPage ? <Navbar /> : null}
 				<div className="grow h-screen overflow-scroll">
 					<main className="flex flex-col w-full h-full max-w-screen-3xl mx-auto">
 						<div className="p-4 sm:p-6 lg:p-8 grow overflow-y-scroll min-h-dvh relative">

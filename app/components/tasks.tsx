@@ -5,11 +5,7 @@ import {Task} from './task'
 import {buttonVariants} from './ui/button'
 import {Table, TableBody, TableHead, TableHeader, TableRow} from './ui/table'
 
-export function Tasks({
-	event,
-}: {
-	event: Awaited<EventLoaderReturnType>['event']
-}) {
+export function Tasks({event}: {event: EventLoaderReturnType['event']}) {
 	return (
 		<div className="border p-6 rounded-lg flex flex-col gap-10">
 			<div className="flex items-center justify-between">

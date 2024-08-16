@@ -47,7 +47,7 @@ import {redirectWithToast} from '~/utils/toast.server'
 import {unstable_defineAction as defineAction} from '@remix-run/node'
 import {EventActions} from '~/components/event_actions'
 
-export type LoaderReturnType = ReturnType<typeof loader>
+export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 
 export const links: LinksFunction = () => {
 	return [{rel: 'stylesheet', href: calendarStylesheetUrl}]
