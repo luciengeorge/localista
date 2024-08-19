@@ -6,6 +6,7 @@ import {Link, useLoaderData} from '@remix-run/react'
 import homebgAssetUrl from '~/assets/images/home_bg.svg'
 import {EventCard} from '~/components/event_card'
 import {EventPanel} from '~/components/event_panel'
+import {AddIcon} from '~/components/icons/add_icon'
 import {CalendarAddIcon} from '~/components/icons/calendar_add_icon'
 import {Logo} from '~/components/icons/logo'
 import {buttonVariants} from '~/components/ui/button'
@@ -89,15 +90,18 @@ export default function Events() {
 
 	return (
 		<div className="flex flex-col h-full">
-			<div className="sm:flex sm:items-center sm:justify-between mb-10">
+			<div className="flex items-center justify-between mb-10">
 				<div className="sm:flex-auto">
 					<h1>Events</h1>
 				</div>
-				<div className="sm:flex-none">
-					<Link to="./new" className={buttonVariants({variant: 'primary'})}>
-						Add Event
-					</Link>
-				</div>
+
+				<Link to="./new" className={buttonVariants({variant: 'primary'})}>
+					<span className="hidden sm:inline">Add event</span>
+					<span className="sm:hidden">
+						<div className="sr-only">add event</div>
+						<AddIcon />
+					</span>
+				</Link>
 			</div>
 			<div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-10">
 				{events.map(event => (

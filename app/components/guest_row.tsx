@@ -16,14 +16,14 @@ import {Badge} from './ui/badge'
 import {Button, buttonVariants} from './ui/button'
 import {TableCell, TableRow} from './ui/table'
 
-type LoaderReturnType = ReturnType<typeof guestsLoader>
+type LoaderReturnType = Awaited<ReturnType<typeof guestsLoader>>
 
 export function GuestRow({
 	guest,
 	selectedGuestIds,
 	setSelectedGuestIds,
 }: {
-	guest: Awaited<LoaderReturnType>['guests'][0]
+	guest: LoaderReturnType['guests'][0]
 	selectedGuestIds: Set<string>
 	setSelectedGuestIds: React.Dispatch<React.SetStateAction<Set<string>>>
 }) {

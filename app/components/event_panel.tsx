@@ -1,12 +1,13 @@
 import {Link, useFetcher, useSearchParams} from '@remix-run/react'
 import {format} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
-import {useCallback, useEffect, useState} from 'react'
+import {useCallback, useEffect, useRef, useState} from 'react'
 import {type loader} from '~/routes/events+/$id'
 import {formatAddress} from '~/utils/event_address'
 import {cn, formatDateTime} from '~/utils/misc'
 import {Badge} from './badge'
 import {LocalistaEnvelope} from './icons/localista_envelope'
+import {AspectRatio} from './ui/aspect-ratio'
 import {buttonVariants} from './ui/button'
 import {
 	Sheet,
@@ -45,6 +46,22 @@ export function EventPanel() {
 	const startDate = event ? toZonedTime(event.startDate, event.timezone) : null
 	const endDate = event ? toZonedTime(event.endDate, event.timezone) : null
 	const [imageLoaded, setImageLoaded] = useState(false)
+	const aspectRatio = useRef<HTMLDivElement>(null)
+	const [height, setHeight] = useState(400)
+
+	useEffect(() => {
+		function handleResize() {
+			if (!aspectRatio.current) return
+			setHeight(aspectRatio.current.clientHeight + 32)
+		}
+
+		handleResize()
+		window.addEventListener('resize', handleResize)
+
+		return () => {
+			window.removeEventListener('resize', handleResize)
+		}
+	}, [])
 
 	const onOpenChange = useCallback(
 		(open: boolean) => {
@@ -58,7 +75,7 @@ export function EventPanel() {
 
 	return (
 		<Sheet open={Boolean(eventId)} onOpenChange={onOpenChange}>
-			<SheetContent className="overflow-scroll">
+			<SheetContent className="overflow-scroll bg-white">
 				<div className="pb-1 sm:pb-6 h-full flex flex-col">
 					<SheetHeader className="mt-6 px-4 sm:mt-8 sm:flex sm:items-end sm:px-6">
 						<div className="sm:flex-1 w-full">
@@ -79,26 +96,29 @@ export function EventPanel() {
 									</>
 								)}
 							</div>
-
-							{loading ? (
-								<div className="h-96 w-full bg-secondary-300 rounded-lg my-4 animate-pulse" />
-							) : event.image?.variants[0]?.url ? (
-								<img
-									src={event.image.variants[0].url}
-									alt={event.title}
-									onLoad={() => setImageLoaded(true)}
-									className={cn(
-										'w-full h-96 object-cover object-center my-4 rounded-lg',
-										{
-											'animate-bg-pulse': !imageLoaded,
-										},
+							<div style={{minHeight: `${height}px`}}>
+								<AspectRatio ratio={1 / 1} ref={aspectRatio}>
+									{loading ? (
+										<div className="h-full w-full bg-secondary-300 rounded-lg my-4 animate-pulse" />
+									) : event.image?.variants[0]?.url ? (
+										<img
+											src={event.image.variants[0].url}
+											alt={event.title}
+											onLoad={() => setImageLoaded(true)}
+											className={cn(
+												'w-full h-full object-cover object-center my-4 rounded-lg',
+												{
+													'animate-bg-pulse': !imageLoaded,
+												},
+											)}
+										/>
+									) : (
+										<div className="h-full w-full bg-secondary-100 rounded-lg my-4  flex items-center justify-center">
+											<LocalistaEnvelope className="size-1/4" />
+										</div>
 									)}
-								/>
-							) : (
-								<div className="h-96 w-full bg-secondary-100 rounded-lg my-4  flex items-center justify-center">
-									<LocalistaEnvelope className="size-1/4" />
-								</div>
-							)}
+								</AspectRatio>
+							</div>
 						</div>
 					</SheetHeader>
 					<div className="px-4 pb-5 pt-5 sm:px-0 sm:pt-0 grow">

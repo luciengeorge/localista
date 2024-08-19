@@ -1,21 +1,12 @@
-import {
-	Menu,
-	MenuButton,
-	MenuItem,
-	MenuItems,
-	Transition,
-} from '@headlessui/react'
-import {EllipsisVerticalIcon} from '@heroicons/react/24/outline'
 import {Link, useFetcher} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {useCallback, useEffect} from 'react'
 import {type loader} from '~/routes/contacts+/$id'
 import {type EditableContact} from '~/routes/contacts+/__contact_form'
-import {cn, formatDate} from '~/utils/misc'
+import {formatDate} from '~/utils/misc'
 import {ContactAvatar} from './contact_avatar'
 import {CustomField} from './custom_field'
 import {MinusSignIcon} from './icons/minus_icon'
-import {Button, buttonVariants} from './ui/button'
 import {Sheet, SheetContent, SheetHeader} from './ui/sheet'
 
 export function ContactPanel({
@@ -75,7 +66,7 @@ export function ContactPanel({
 										</div>
 									</div>
 									<div className="mt-6 sm:ml-6 sm:flex-1">
-										<div>
+										<div className="text-left">
 											<div className="flex items-center">
 												{loading ? (
 													<div className="h-5 grow bg-secondary-300 rounded-full animate-pulse mb-3" />
@@ -100,77 +91,6 @@ export function ContactPanel({
 													{contact.email}
 												</Link>
 											)}
-										</div>
-										<div className="mt-5 flex flex-wrap space-y-3 sm:space-x-3 sm:space-y-0">
-											<Button className="flex-1">Message</Button>
-											<Button variant="default" className="flex-1">
-												Call
-											</Button>
-											<div className="ml-3 inline-flex sm:ml-0">
-												<Menu
-													as="div"
-													className="relative inline-block text-left"
-												>
-													<MenuButton
-														className={cn(
-															buttonVariants({
-																variant: 'default',
-															}),
-															'relative !p-2',
-														)}
-													>
-														<span className="absolute -inset-1" />
-														<span className="sr-only">Open options menu</span>
-														<EllipsisVerticalIcon
-															className="h-5 w-5"
-															aria-hidden="true"
-														/>
-													</MenuButton>
-													<Transition
-														enter="transition ease-out duration-100"
-														enterFrom="transform opacity-0 scale-95"
-														enterTo="transform opacity-100 scale-100"
-														leave="transition ease-in duration-75"
-														leaveFrom="transform opacity-100 scale-100"
-														leaveTo="transform opacity-0 scale-95"
-													>
-														<MenuItems className="absolute right-0 z-10 mt-2 w-48 origin-top-right rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
-															<div className="py-1">
-																<MenuItem>
-																	{({focus}) => (
-																		<Link
-																			to="#"
-																			className={cn(
-																				focus
-																					? 'bg-gray-100 text-gray-900'
-																					: 'text-gray-700',
-																				'block px-4 py-2 text-sm',
-																			)}
-																		>
-																			View profile
-																		</Link>
-																	)}
-																</MenuItem>
-																<MenuItem>
-																	{({focus}) => (
-																		<Link
-																			to="#"
-																			className={cn(
-																				focus
-																					? 'bg-gray-100 text-gray-900'
-																					: 'text-gray-700',
-																				'block px-4 py-2 text-sm',
-																			)}
-																		>
-																			Copy profile link
-																		</Link>
-																	)}
-																</MenuItem>
-															</div>
-														</MenuItems>
-													</Transition>
-												</Menu>
-											</div>
 										</div>
 									</div>
 								</div>

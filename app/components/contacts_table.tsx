@@ -145,15 +145,15 @@ export function ContactsTable({
 
 	return (
 		<>
-			<div className="sm:flex sm:items-center justify-between my-2 gap-10">
-				<div className="flex items-center grow gap-3">
-					<div className="max-w-lg grow">
+			<div className="md:flex md:items-center justify-between my-2 gap-10">
+				<div className="flex flex-col md:flex-row items-start md:items-center grow gap-3">
+					<div className="max-w-lg w-full md:w-auto grow">
 						<SearchForm />
 					</div>
 
 					<ContactsBulkActions selectedContactIds={selectedContactIds} />
 				</div>
-				<div className="mt-4 sm:mt-0 flex gap-3 shrink-0 justify-end">
+				<div className="mt-4 md:mt-0 flex gap-3 shrink-0 justify-end">
 					{actions.length > 0 ? (
 						<Popover>
 							<PopoverTrigger
