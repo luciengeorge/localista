@@ -97,8 +97,10 @@ export function ChannelForm({
 							preferredCommunicationChannelField.value === Channel.EMAIL,
 						'!bg-[#eaaccd] !border-[#ca87b4] !outline-none !ring-0':
 							preferredCommunicationChannelField.value === Channel.INSTAGRAM,
-						'!bg-[#ccc6de] !border-[#9792c2] !outline-none !ring-0':
-							preferredCommunicationChannelField.value === Channel.SMS,
+						'!bg-[#2aa8eb] !border-[#2a54eb] !outline-none !ring-0':
+							preferredCommunicationChannelField.value === Channel.TELEGRAM,
+						'!bg-[#6faed9] !border-[#0b66c2] !outline-none !ring-0':
+							preferredCommunicationChannelField.value === Channel.LINKEDIN,
 					})}
 				>
 					<SelectValue placeholder="Select a verified email to display" />
@@ -116,7 +118,8 @@ export function ChannelForm({
 										'bg-[#62b02f]': channel === Channel.WHATSAPP,
 										'bg-[#d25000]': channel === Channel.EMAIL,
 										'bg-[#ca87b4]': channel === Channel.INSTAGRAM,
-										'bg-[#9792c2]': channel === Channel.SMS,
+										'bg-[#2a54eb]': channel === Channel.TELEGRAM,
+										'bg-[#0b66c2]': channel === Channel.LINKEDIN,
 									})}
 								/>{' '}
 								<span className="text-secondary-950">{channel}</span>

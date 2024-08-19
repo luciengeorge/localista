@@ -68,7 +68,9 @@ export const loader = defineLoader(async ({request, params}) => {
 	})
 	invariantResponse(contact, 'Not Found', {status: 404})
 
-	const referrer = getReferrerRoute(request)
+	const referrer = getReferrerRoute(request).includes('/edit')
+		? '/contacts'
+		: getReferrerRoute(request)
 	return data({contact, referrer})
 })
 

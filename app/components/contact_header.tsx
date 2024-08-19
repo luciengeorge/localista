@@ -70,14 +70,17 @@ export function ContactHeader({
 		)
 	}, [column, fetcher, selectedColumns, setSelectedColumns])
 
+	const sorting =
+		column === 'channel' ? 'preferredCommunicationChannel' : column
+
 	return (
 		<>
 			<DropdownMenu>
 				<DropdownMenuTrigger className="flex items-center gap-3 !outline-0 !ring-0">
 					{capitalCase(column)}
-					{sortBy === column && direction === 'asc' ? (
+					{sortBy === sorting && direction === 'asc' ? (
 						<ChevronUpIcon className="size-4" />
-					) : sortBy === column && direction === 'desc' ? (
+					) : sortBy === sorting && direction === 'desc' ? (
 						<ChevronDownIcon className="size-4" />
 					) : (
 						<ChevronUpDownIcon className="size-4" />
@@ -88,7 +91,7 @@ export function ContactHeader({
 						<>
 							<DropdownMenuItem className="group" asChild>
 								<Link
-									to={`/contacts${createPageLink(searchParams, {sortBy: column, direction: 'asc'})}`}
+									to={`/contacts${createPageLink(searchParams, {sortBy: sorting, direction: 'asc'})}`}
 									className="flex items-center gap-3 group-hover:text-primary w-full"
 								>
 									<ArrowUpIcon className="size-4" /> ASC
@@ -96,7 +99,7 @@ export function ContactHeader({
 							</DropdownMenuItem>
 							<DropdownMenuItem className="group" asChild>
 								<Link
-									to={`/contacts${createPageLink(searchParams, {sortBy: column, direction: 'desc'})}`}
+									to={`/contacts${createPageLink(searchParams, {sortBy: sorting, direction: 'desc'})}`}
 									className="flex items-center gap-3 group-hover:text-primary w-full"
 								>
 									<ArrowDownIcon className="size-4" /> DESC

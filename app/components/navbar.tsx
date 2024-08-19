@@ -4,6 +4,7 @@ import {CalendarHeartIcon} from './icons/calendar_heart_icon'
 import {ContactsIcon} from './icons/contacts_icon'
 import {GroupIcon} from './icons/group_icon'
 import {SearchIcon} from './icons/search_icon'
+import {TemplateIcon} from './icons/template_icon'
 import {NavbarDesktop} from './navbar_desktop'
 import {NavbarMobile} from './navbar_mobile'
 
@@ -59,6 +60,12 @@ export function Navbar() {
 			text: 'Groups',
 			to: '/groups',
 			Icon: GroupIcon,
+			type: 'link',
+		},
+		{
+			text: 'Templates',
+			to: '/templates',
+			Icon: TemplateIcon,
 			type: 'link',
 		},
 	] as const

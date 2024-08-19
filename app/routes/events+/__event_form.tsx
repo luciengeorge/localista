@@ -348,7 +348,6 @@ export function EventForm({
 			return parseWithZod(formData, {schema: EventFormSchema})
 		},
 	})
-
 	const description = useInputControl(fields.description)
 	const address = fields.address.getFieldset()
 	const isPending = useIsPending()
@@ -358,16 +357,15 @@ export function EventForm({
 	const city = useInputControl(address.city)
 	const state = useInputControl(address.state)
 	const postalCode = useInputControl(address.postalCode)
-	const country = useInputControl(address.country)
 	const latitude = useInputControl(address.latitude)
 	const longitude = useInputControl(address.longitude)
-	// const isFieldSizingSupported = useSupportedCss('field-sizing:content')
+	const [country, setCountry] = useState(address.country.value)
 	client?.on('pick', (_value, item, _index) => {
+		setCountry(item.country)
 		street.change(item.name)
 		city.change(item.county || item.city)
 		state.change(item.county || item.city)
 		postalCode.change(item.zipcode[0])
-		country.change(item.country)
 		latitude.change(item.lat?.toString())
 		longitude.change(item.lng?.toString())
 	})
@@ -554,6 +552,7 @@ export function EventForm({
 									inputProps={{
 										...getInputProps(address.country, {type: 'text'}),
 										placeholder: 'Country',
+										defaultValue: country,
 									}}
 									labelProps={{
 										htmlFor: address.country.id,

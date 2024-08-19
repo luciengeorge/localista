@@ -89,6 +89,7 @@ export function NavItem({item}: {item: NavItemProp}) {
 												setShowTooltip(!navbarExpanded && true)
 											}
 											onMouseLeave={() => setShowTooltip(false)}
+											asChild
 										>
 											<div
 												className={cn(

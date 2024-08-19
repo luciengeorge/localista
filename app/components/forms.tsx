@@ -8,7 +8,7 @@ import {
 	type ComboboxProps,
 } from '@headlessui/react'
 import {CheckIcon, ChevronUpDownIcon} from '@heroicons/react/24/outline'
-import React, {useId, useMemo, useState} from 'react'
+import React, {useEffect, useId, useMemo, useState} from 'react'
 import {cn} from '~/utils/misc'
 import {Checkbox, type CheckboxProps} from './checkbox.tsx'
 import {Label} from './label.tsx'
@@ -273,12 +273,7 @@ export function ComboboxField({
 	const fallbackId = useId()
 	const id = inputProps.id ?? fallbackId
 	const errorId = errors?.length ? `${id}-error` : undefined
-	const defautlSelected = records.find(
-		record => record.value === inputProps.defaultValue,
-	)
-	const [selected, setSelected] = useState<Array<ComboboxRecord>>(
-		(defautlSelected ? [defautlSelected] : []).filter(Boolean),
-	)
+	const [selected, setSelected] = useState<Array<ComboboxRecord>>([])
 	const [query, setQuery] = useState('')
 	const fitleredRecords = useMemo(() => {
 		return query === ''
@@ -307,6 +302,15 @@ export function ComboboxField({
 		}
 		return undefined
 	}, [propsDefaultValue, records])
+
+	useEffect(() => {
+		const defaultSelected = records.find(
+			record =>
+				record.value === inputProps.defaultValue ||
+				record.value === inputProps.value,
+		)
+		setSelected((defaultSelected ? [defaultSelected] : []).filter(Boolean))
+	}, [inputProps.defaultValue, inputProps.value, records])
 
 	return (
 		<div className={className}>

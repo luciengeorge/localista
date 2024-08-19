@@ -77,7 +77,6 @@ export const ContactFormSchema = z.object({
 	lastName: z.string(),
 	birthdate: z.string().optional(),
 	phone: z.string().optional(),
-	mobilePhone: z.string().optional(),
 	instagramHandle: z.string().optional(),
 	description: z.string().optional(),
 	customFields: z.array(CustomFieldSchema),
@@ -144,13 +143,6 @@ export const action = serverOnly$(
 					ctx.addIssue({
 						path: ['phone'],
 						message: 'Invalid phone number',
-						code: z.ZodIssueCode.custom,
-					})
-				}
-				if (data.mobilePhone && !isValidPhoneNumber(data.mobilePhone)) {
-					ctx.addIssue({
-						path: ['mobilePhone'],
-						message: 'Invalid mobile phone number',
 						code: z.ZodIssueCode.custom,
 					})
 				}
@@ -425,9 +417,12 @@ export function ContactForm({
 												'!bg-[#eaaccd] !border-[#ca87b4] !outline-none !ring-0':
 													preferredCommunicationChannelField.value ===
 													Channel.INSTAGRAM,
-												'!bg-[#ccc6de] !border-[#9792c2] !outline-none !ring-0':
+												'!bg-[#2aa8eb] !border-[#2a54eb] !outline-none !ring-0':
 													preferredCommunicationChannelField.value ===
-													Channel.SMS,
+													Channel.TELEGRAM,
+												'!bg-[#6faed9] !border-[#0b66c2] !outline-none !ring-0':
+													preferredCommunicationChannelField.value ===
+													Channel.LINKEDIN,
 											})}
 										>
 											<SelectValue placeholder="Select a verified email to display" />
@@ -445,7 +440,8 @@ export function ContactForm({
 																'bg-[#62b02f]': channel === Channel.WHATSAPP,
 																'bg-[#d25000]': channel === Channel.EMAIL,
 																'bg-[#ca87b4]': channel === Channel.INSTAGRAM,
-																'bg-[#9792c2]': channel === Channel.SMS,
+																'bg-[#2a54eb]': channel === Channel.TELEGRAM,
+																'bg-[#0b66c2]': channel === Channel.LINKEDIN,
 															})}
 														/>{' '}
 														<span className="text-secondary-950">

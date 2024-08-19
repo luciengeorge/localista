@@ -1,6 +1,8 @@
 import {ChevronLeftIcon} from '@heroicons/react/24/outline'
+import {ChevronRightIcon} from '@radix-ui/react-icons'
 import {unstable_defineLoader as defineLoader} from '@remix-run/node'
 import {Link, Outlet, useLoaderData, useMatches} from '@remix-run/react'
+import {Fragment} from 'react/jsx-runtime'
 import {z} from 'zod'
 import {H1} from '~/components/h1'
 import {EmailIcon} from '~/components/icons/email_icon'
@@ -13,6 +15,7 @@ import {
 	BreadcrumbItem,
 	BreadcrumbLink,
 	BreadcrumbList,
+	BreadcrumbPage,
 	BreadcrumbSeparator,
 } from '~/components/ui/breadcrumb'
 import {requireUser} from '~/utils/auth.server'
@@ -31,11 +34,11 @@ const BreadcrumbHandleMatch = BreadcrumFunction.or(
 
 export const handle = {
 	breadcrumb: (
-		<span className="flex items-center gap-1">
+		<div className="flex items-center gap-1">
 			<span>Templates</span>
-			<BreadcrumbSeparator />
+			<ChevronRightIcon />
 			<span>All channels</span>
-		</span>
+		</div>
 	),
 }
 
@@ -116,14 +119,20 @@ export default function Templates() {
 			<Breadcrumb className="mb-10">
 				<BreadcrumbList>
 					{breadcrumbs.map(({id, to, children}, index) => (
-						<BreadcrumbItem key={id}>
+						<Fragment key={id}>
 							{index > 0 ? <BreadcrumbSeparator /> : null}
-							<BreadcrumbLink asChild>
-								<Link to={to} prefetch="intent">
-									{children}
-								</Link>
-							</BreadcrumbLink>
-						</BreadcrumbItem>
+							<BreadcrumbItem>
+								{index === breadcrumbs.length - 1 ? (
+									<BreadcrumbPage>{children}</BreadcrumbPage>
+								) : (
+									<BreadcrumbLink asChild>
+										<Link to={to} prefetch="intent">
+											{children}
+										</Link>
+									</BreadcrumbLink>
+								)}
+							</BreadcrumbItem>
+						</Fragment>
 					))}
 				</BreadcrumbList>
 			</Breadcrumb>

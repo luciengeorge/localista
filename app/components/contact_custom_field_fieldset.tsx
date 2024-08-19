@@ -48,16 +48,21 @@ export function ContactCustomFieldFieldset({
 			{existingContactCustomField ? (
 				<input
 					{...getInputProps(customField.contactCustomFieldId, {type: 'hidden'})}
+					key={customField.contactCustomFieldId.key}
 				/>
 			) : null}
 			{existingLabel ? (
-				<input {...getInputProps(customField.label, {type: 'hidden'})} />
+				<input
+					{...getInputProps(customField.label, {type: 'hidden'})}
+					key={customField.label.key}
+				/>
 			) : null}
 			{match(datatypeField.value)
 				.with(CustomFieldDataType.SELECT, () => (
 					<>
 						<input
 							{...getInputProps(contactCustomField.value, {type: 'hidden'})}
+							key={contactCustomField.value.key}
 						/>
 						{possibleValues.map(possibleValue => {
 							const possibleValueField = possibleValue.getFieldset()
@@ -70,6 +75,7 @@ export function ContactCustomFieldFieldset({
 										{...getInputProps(possibleValueField.value, {
 											type: 'hidden',
 										})}
+										key={possibleValueField.value.key}
 									/>
 								</fieldset>
 							)
@@ -78,7 +84,7 @@ export function ContactCustomFieldFieldset({
 						<div className="mt-2">
 							<Select
 								onValueChange={defaultDataField.change}
-								defaultValue={contactCustomField.value.initialValue}
+								value={contactCustomField.value.initialValue}
 							>
 								<SelectTrigger>
 									<SelectValue
@@ -114,6 +120,7 @@ export function ContactCustomFieldFieldset({
 							onChange={defaultDataField.change}
 							placeholder="+1 (702) 123-4567"
 							className="mt-2"
+							key={contactCustomField.value.key}
 						/>
 						<div className="min-h-[32px]">
 							<ErrorList errors={contactCustomField.value.errors} />
@@ -134,6 +141,7 @@ export function ContactCustomFieldFieldset({
 									children: customField.label.initialValue,
 								}}
 								errorWrapperClassName="!min-h-0 !p-0"
+								key={contactCustomField.value.key}
 							/>
 							<ComboboxField
 								records={currencies}
