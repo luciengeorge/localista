@@ -16,10 +16,12 @@ export function CommandMenu({
 	children,
 	open,
 	setOpen,
+	setSheetOpen,
 }: {
 	children: React.ButtonHTMLAttributes<HTMLButtonElement>
 	open: boolean
 	setOpen: React.Dispatch<React.SetStateAction<boolean>>
+	setSheetOpen?: React.Dispatch<React.SetStateAction<boolean>>
 }) {
 	const eventsFetcher = useFetcher<typeof eventsLoader>()
 	const groupsFetcher = useFetcher<typeof groupsLoader>()
@@ -60,10 +62,11 @@ export function CommandMenu({
 
 	const handleOnClick = useCallback(
 		(to: string) => {
+			setSheetOpen?.(false)
 			setOpen(false)
 			navigate(to)
 		},
-		[navigate, setOpen],
+		[navigate, setOpen, setSheetOpen],
 	)
 
 	useEffect(() => {

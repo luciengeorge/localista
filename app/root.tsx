@@ -5,7 +5,6 @@ import {
 	json,
 	type LinksFunction,
 	type MetaFunction,
-	type ServerBuild,
 } from '@remix-run/node'
 import {
 	Links,
@@ -160,9 +159,6 @@ export const loader = defineLoader(async ({request, context}) => {
 		request.headers.get('cookie'),
 	)
 	const navbarExpanded = navbarSession.get(navCookieKey) as boolean
-	const serverBuild = (await context.serverBuild) as ServerBuild
-	const routes = serverBuild.routes
-	console.log(routes)
 
 	return data(
 		{
@@ -271,7 +267,7 @@ function App() {
 	return (
 		<Document env={env}>
 			{toast ? <ShowToast toast={toast} /> : null}
-			<div className="flex w-dvw">
+			<div className="flex flex-col md:flex-row w-dvw">
 				{!isPublicEventPage ? <Navbar /> : null}
 				<div className="grow h-screen overflow-scroll">
 					<main className="flex flex-col w-full h-full max-w-screen-3xl mx-auto">
