@@ -1,0 +1,125 @@
+import {NavLink} from '@remix-run/react'
+import {useState} from 'react'
+import {match} from 'ts-pattern'
+import {cn} from '~/utils/misc'
+import {CommandMenu} from './command_menu'
+import {type NavItemProp} from './navbar'
+import {useNavbarExpanded} from './navbar_desktop'
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipProvider,
+	TooltipTrigger,
+} from './ui/tooltip'
+
+export function NavItem({item}: {item: NavItemProp}) {
+	const navbarExpanded = useNavbarExpanded()
+	const [open, setOpen] = useState(false)
+	const [showTooltip, setShowTooltip] = useState(false)
+
+	return (
+		<li>
+			{match(item)
+				.with({type: 'link'}, item => (
+					<NavLink
+						to={item.to}
+						prefetch="intent"
+						className={({isActive}) =>
+							cn('flex items-center justify-center gap-3 group px-8', {
+								'text-primary': isActive,
+							})
+						}
+					>
+						{({isActive}) => (
+							<>
+								<div className="flex items-center justify-center">
+									<TooltipProvider>
+										<Tooltip open={showTooltip}>
+											<TooltipTrigger
+												onMouseEnter={() =>
+													setShowTooltip(!navbarExpanded && true)
+												}
+												onMouseLeave={() => setShowTooltip(false)}
+											>
+												<div
+													className={cn(
+														'rounded-full size-8 flex items-center justify-center',
+														{
+															'bg-secondary-100': !navbarExpanded,
+														},
+													)}
+												>
+													<item.Icon
+														className={cn(
+															'size-5 text-secondary-950 group-hover:text-primary',
+															{
+																'text-primary': isActive,
+															},
+														)}
+													/>
+												</div>
+											</TooltipTrigger>
+											<TooltipContent>{item.text}</TooltipContent>
+										</Tooltip>
+									</TooltipProvider>
+								</div>
+								<span
+									className={cn({
+										'opacity-0': !navbarExpanded,
+									})}
+								>
+									{item.text}
+								</span>
+							</>
+						)}
+					</NavLink>
+				))
+				.with({type: 'button'}, btn => (
+					<CommandMenu open={open} setOpen={setOpen}>
+						<button
+							type="button"
+							className="flex items-center justify-center gap-3 group px-8"
+							onClick={() => setOpen(prev => !prev)}
+						>
+							<div className="flex items-center justify-center">
+								<TooltipProvider>
+									<Tooltip open={showTooltip}>
+										<TooltipTrigger
+											onMouseEnter={() =>
+												setShowTooltip(!navbarExpanded && true)
+											}
+											onMouseLeave={() => setShowTooltip(false)}
+										>
+											<div
+												className={cn(
+													'rounded-full text-secondary-950 size-8 flex items-center justify-center',
+													{
+														'bg-secondary-100': !navbarExpanded,
+													},
+												)}
+											>
+												<btn.Icon
+													className={cn(
+														'size-5 text-secondary-950 group-hover:text-primary',
+													)}
+												/>
+											</div>
+										</TooltipTrigger>
+										<TooltipContent>{btn.text}</TooltipContent>
+									</Tooltip>
+								</TooltipProvider>
+							</div>
+							<span
+								className={cn('text-secondary-700 group-hover:!text-primary', {
+									'opacity-0': !navbarExpanded,
+								})}
+							>
+								{btn.text}
+							</span>
+						</button>
+					</CommandMenu>
+				))
+				.exhaustive()}
+		</li>
+	)
+}
