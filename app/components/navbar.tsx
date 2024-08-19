@@ -7,21 +7,23 @@ import {SearchIcon} from './icons/search_icon'
 import {NavbarDesktop} from './navbar_desktop'
 import {NavbarMobile} from './navbar_mobile'
 
-interface ButtonLink {
+interface ButtonLinkInterface {
 	text: string
 	Icon: React.ComponentType<React.SVGProps<SVGSVGElement>>
 	type: 'button'
 }
 
-interface NavigationLink {
+interface NavigationLinkInterface {
 	text: string
 	Icon: React.ComponentType<React.SVGProps<SVGSVGElement>>
 	type: 'link'
 	to: string
 }
 
+export type NavItemProp = ButtonLinkInterface | NavigationLinkInterface
+
 export interface NavbarProps {
-	links: readonly (ButtonLink | NavigationLink)[]
+	links: readonly NavItemProp[]
 }
 
 export const NavbarSchema = z.object({

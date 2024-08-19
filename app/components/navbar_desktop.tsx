@@ -4,14 +4,12 @@ import {
 	ArrowLeftStartOnRectangleIcon,
 	ChevronDoubleRightIcon,
 } from '@heroicons/react/24/outline'
-import {Form, NavLink, useFetcher, useLoaderData} from '@remix-run/react'
-import {useState} from 'react'
+import {Form, useFetcher, useLoaderData} from '@remix-run/react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
-import {match} from 'ts-pattern'
 import {type action as rootAction, type loader as rootLoader} from '~/root'
 import {cn} from '~/utils/misc'
-import {CommandMenu} from './command_menu'
+import {NavItem} from './nav_item'
 import {type NavbarProps, NavbarSchema} from './navbar'
 
 const fetcherKey = 'navbarExpanded'
@@ -29,7 +27,6 @@ export function NavbarDesktop({links}: NavbarProps) {
 	const {user} = useLoaderData<typeof rootLoader>()
 	const fetcher = useFetcher<typeof rootAction>({key: fetcherKey})
 	const navbarExpanded = useNavbarExpanded()
-	const [open, setOpen] = useState(false)
 	const [form, fields] = useForm({
 		constraint: getZodConstraint(NavbarSchema),
 		defaultValue: {
@@ -101,92 +98,9 @@ export function NavbarDesktop({links}: NavbarProps) {
 						</button>
 					</fetcher.Form>
 				</li>
-				{links.map(link =>
-					match(link)
-						.with({type: 'link'}, link => (
-							<li key={link.to}>
-								<NavLink
-									to={link.to}
-									prefetch="intent"
-									className={({isActive}) =>
-										cn('flex items-center justify-center gap-3 group px-8', {
-											'text-primary': isActive,
-										})
-									}
-								>
-									{({isActive}) => (
-										<>
-											<div className="flex items-center justify-center">
-												<div
-													className={cn(
-														'rounded-full size-8 flex items-center justify-center',
-														{
-															'bg-secondary-100': !navbarExpanded,
-														},
-													)}
-												>
-													<link.Icon
-														className={cn(
-															'size-5 text-secondary-950 group-hover:text-primary',
-															{
-																'text-primary': isActive,
-															},
-														)}
-													/>
-												</div>
-											</div>
-											<span
-												className={cn({
-													'opacity-0': !navbarExpanded,
-												})}
-											>
-												{link.text}
-											</span>
-										</>
-									)}
-								</NavLink>
-							</li>
-						))
-						.with({type: 'button'}, btn => (
-							<li key={btn.text}>
-								<CommandMenu open={open} setOpen={setOpen}>
-									<button
-										type="button"
-										className="flex items-center justify-center gap-3 group px-8"
-										onClick={() => setOpen(prev => !prev)}
-									>
-										<div className="flex items-center justify-center">
-											<div
-												className={cn(
-													'rounded-full text-secondary-950 size-8 flex items-center justify-center',
-													{
-														'bg-secondary-100': !navbarExpanded,
-													},
-												)}
-											>
-												<link.Icon
-													className={cn(
-														'size-5 text-secondary-950 group-hover:text-primary',
-													)}
-												/>
-											</div>
-										</div>
-										<span
-											className={cn(
-												'text-secondary-700 group-hover:!text-primary',
-												{
-													'opacity-0': !navbarExpanded,
-												},
-											)}
-										>
-											{btn.text}
-										</span>
-									</button>
-								</CommandMenu>
-							</li>
-						))
-						.exhaustive(),
-				)}
+				{links.map(link => (
+					<NavItem item={link} key={link.text} />
+				))}
 			</ul>
 			<ul className="flex flex-col transform-gpu transition-all items-start justify-start">
 				<li>
