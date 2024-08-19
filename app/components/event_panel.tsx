@@ -218,6 +218,7 @@ export function EventPanel() {
 									</dt>
 									<dd className="mt-1 text-sm text-secondary-950 sm:col-span-2 flex justify-end">
 										<Link
+											prefetch="intent"
 											to={`/events/${event.id}`}
 											className={buttonVariants({
 												variant: 'primary',
