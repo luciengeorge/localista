@@ -108,7 +108,10 @@ export function CommandMenu({
 										onSelect={() => handleOnClick(item.to)}
 										className="w-full cursor-pointer !p-0"
 									>
-										<Link to={item.to} className="w-full h-full px-2 py-1.5">
+										<Link
+											to={item.to}
+											className="w-full h-full px-2 py-1.5 !text-inherit"
+										>
 											{item.name}
 										</Link>
 									</CommandItem>
