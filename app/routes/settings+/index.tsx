@@ -14,6 +14,7 @@ import {prisma} from '~/utils/db.server.ts'
 import {useIsPending} from '~/utils/misc'
 
 import {unstable_defineLoader as defineLoader} from '@remix-run/node'
+import {H1} from '~/components/h1'
 
 export const loader = defineLoader(async ({request}) => {
 	const {client} = await requireUser(request)
@@ -36,7 +37,7 @@ export default function SettingsIndex() {
 	const isLoading = useSpinDelay(isPending)
 	return (
 		<>
-			<h1 className="mb-10">Integrations</h1>
+			<H1 className="mb-10">Integrations</H1>
 			<ul>
 				{connections.map(connection => (
 					<li key={connection.providerName}>

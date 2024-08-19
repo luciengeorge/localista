@@ -144,7 +144,7 @@ export const meta: MetaFunction<typeof loader> = ({data}) => {
 
 export const shouldRevalidate: ShouldRevalidateFunction = () => true
 
-export const loader = defineLoader(async ({request, context}) => {
+export const loader = defineLoader(async ({request}) => {
 	const ENV = getEnv()
 	const user = await getUser(request)
 	const {toast, headers: toastHeaders} = await getToast(request)
@@ -153,8 +153,11 @@ export const loader = defineLoader(async ({request, context}) => {
 	const url = new URL(request.url)
 	const path = url.pathname
 	const eventPublicPath = new RegExp(/^\/events\/p\/(?<eventId>\w+)\/?$/)
-	const match = path.match(eventPublicPath)
-	const isPublicEventPage = Boolean(match)
+	const eventsIndexPath = new RegExp(/^\/events\/?$/)
+	const eventsPublicMatch = path.match(eventPublicPath)
+	const eventsIndexMatch = path.match(eventsIndexPath)
+	const isPublicEventPage = Boolean(eventsPublicMatch)
+	const isEventsIndexPage = Boolean(eventsIndexMatch)
 	const navbarSession = await navbarStorage.getSession(
 		request.headers.get('cookie'),
 	)
@@ -170,6 +173,7 @@ export const loader = defineLoader(async ({request, context}) => {
 			csrfToken,
 			user,
 			isPublicEventPage,
+			isEventsIndexPage,
 			navbarExpanded,
 		},
 		{
@@ -262,7 +266,8 @@ function Document({
 }
 
 function App() {
-	const {env, toast, isPublicEventPage} = useLoaderData<typeof loader>()
+	const {env, toast, isPublicEventPage, isEventsIndexPage} =
+		useLoaderData<typeof loader>()
 
 	return (
 		<Document env={env}>
@@ -270,7 +275,11 @@ function App() {
 			<div className="flex flex-col md:flex-row w-dvw">
 				{!isPublicEventPage ? <Navbar /> : null}
 				<div className="grow h-screen overflow-scroll">
-					<main className="flex flex-col w-full h-full max-w-screen-3xl mx-auto">
+					<main
+						className={cn('flex flex-col w-full h-full mx-auto', {
+							'max-w-screen-3xl': !isEventsIndexPage,
+						})}
+					>
 						<div className="p-4 sm:p-6 lg:p-8 grow overflow-y-scroll min-h-dvh relative">
 							<Outlet />
 						</div>
@@ -297,6 +306,15 @@ export function ErrorBoundary() {
 		<Document>
 			<GeneralErrorBoundary
 				statusHandlers={{
+					400: () => (
+						<Error statusCode={400}>
+							<Error.Title>Bad Request</Error.Title>
+							<Error.Message>
+								Your request is invalid, please try again
+							</Error.Message>
+							<Error.CTA to="/">Go back home</Error.CTA>
+						</Error>
+					),
 					403: () => (
 						<Error statusCode={403}>
 							<Error.Title>Forbidden</Error.Title>

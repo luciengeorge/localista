@@ -6,6 +6,7 @@ import {Link, useLoaderData} from '@remix-run/react'
 import homebgAssetUrl from '~/assets/images/home_bg.svg'
 import {EventCard} from '~/components/event_card'
 import {EventPanel} from '~/components/event_panel'
+import {H1} from '~/components/h1'
 import {AddIcon} from '~/components/icons/add_icon'
 import {CalendarAddIcon} from '~/components/icons/calendar_add_icon'
 import {Logo} from '~/components/icons/logo'
@@ -67,10 +68,10 @@ export default function Events() {
 				/>
 				<div className="grow flex flex-col items-center justify-center gap-10 h-full">
 					<Logo className="size-28 [&>path.fill-secondary-300]:fill-primary" />
-					<h1 className="text-3xl md:text-7xl text-center">
+					<h1 className="text-3xl md:text-6xl text-center">
 						Welcome to Localista
 					</h1>
-					<p className="text-xl md:text-4xl max-w-3xl text-center">
+					<p className="text-xl md:text-2xl max-w-lg text-center">
 						Communicate with your guests authentically at scale.
 					</p>
 					<Link
@@ -89,10 +90,10 @@ export default function Events() {
 	}
 
 	return (
-		<div className="flex flex-col h-full">
+		<div className="flex flex-col h-full text-h1">
 			<div className="flex items-center justify-between mb-10">
 				<div className="sm:flex-auto">
-					<h1>Events</h1>
+					<H1>Events</H1>
 				</div>
 
 				<Link to="./new" className={buttonVariants({variant: 'primary'})}>

@@ -1,6 +1,7 @@
 import {unstable_defineLoader as defineLoader} from '@remix-run/node'
 import {Link, Outlet, useLoaderData} from '@remix-run/react'
 import {Group} from '~/components/group'
+import {H1} from '~/components/h1'
 import {UserGroupIcon} from '~/components/icons/user_group_icon'
 import {buttonVariants} from '~/components/ui/button'
 import {requireUser} from '~/utils/auth.server'
@@ -63,7 +64,7 @@ export default function Groups() {
 		<>
 			<div className="flex flex-col h-full">
 				<div className="sm:flex sm:items-center sm:justify-between mb-10">
-					<h1>Groups</h1>
+					<H1>Groups</H1>
 					<Link to="./new" className={cn(buttonVariants({variant: 'primary'}))}>
 						New Group
 					</Link>

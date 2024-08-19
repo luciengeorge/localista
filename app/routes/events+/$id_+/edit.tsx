@@ -12,6 +12,7 @@ import {prisma} from '~/utils/db.server.ts'
 import {getReferrerRoute} from '~/utils/misc.tsx'
 
 import {unstable_defineLoader as defineLoader} from '@remix-run/node'
+import {H1} from '~/components/h1'
 
 export {action}
 
@@ -110,7 +111,7 @@ export default function EditEvent() {
 
 	return (
 		<>
-			<h1 className="mb-10">Edit your event details</h1>
+			<H1 className="mb-10">Edit your event details</H1>
 			<EventForm
 				event={event}
 				localTimezone={localTimezone}

@@ -35,6 +35,7 @@ import {
 	unstable_defineAction as defineAction,
 	unstable_defineLoader as defineLoader,
 } from '@remix-run/node'
+import {H1} from '~/components/h1.tsx'
 
 export const tenMinutes = 10 * 60 // 10 minutes in seconds
 
@@ -182,7 +183,7 @@ export default function UserSettings() {
 		<div>
 			<div className="sm:flex sm:items-center">
 				<div className="sm:flex-auto">
-					<h1 className="mb-10">Your team</h1>
+					<H1 className="mb-10">Your team</H1>
 				</div>
 				<div className="mt-4 sm:ml-16 sm:mt-0 sm:flex-none">
 					<button

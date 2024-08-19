@@ -10,6 +10,7 @@ import {getReferrerRoute} from '~/utils/misc.tsx'
 import {EventForm, action} from './__event_form.tsx'
 
 import {unstable_defineLoader as defineLoader} from '@remix-run/node'
+import {H1} from '~/components/h1.tsx'
 
 export {action}
 
@@ -73,7 +74,7 @@ export default function NewEvent() {
 	} = useLoaderData<typeof loader>()
 	return (
 		<>
-			<h1 className="mb-10">Enter your event details</h1>
+			<H1 className="mb-10">Enter your event details</H1>
 			<EventForm
 				localTimezone={localTimezone}
 				currentDate={currentDate}
