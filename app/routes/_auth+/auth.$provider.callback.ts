@@ -20,7 +20,6 @@ export const loader = defineLoader(async ({request, params}) => {
 	const providerName = ProviderNameSchema.parse(params.provider)
 	const label = providerLabels[providerName]
 	const profile = await handleCallbacks(request, providerName, label)
-	console.log(profile)
 
 	const existingConnection = await prisma.connection.findUnique({
 		select: {clientId: true},

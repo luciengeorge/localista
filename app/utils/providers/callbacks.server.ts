@@ -31,7 +31,6 @@ export async function handleCallbacks(
 			return authenticator
 				.authenticate(providerName, request, {throwOnError: true})
 				.catch(async e => {
-					console.log(e)
 					const redirectToParam = redirectTo
 						? new URLSearchParams({redirectTo}).toString()
 						: ''
