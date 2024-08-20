@@ -1,28 +1,11 @@
-import {type SalesforceStrategy} from 'remix-auth-salesforce'
+import {type User} from '@prisma/client'
+import {type OAuth2Strategy} from 'remix-auth-oauth2'
 
 export type ProviderUser = {
-	accessToken: string
-	refreshToken: string | undefined
 	id: string
-	organization_id: string
-	tokenType: string
-	instanceUrl: string
-	urls: {
-		enterprise?: string
-		metadata?: string
-		partner?: string
-		rest?: string
-		sobjects?: string
-		search?: string
-		query?: string
-		recent?: string
-		tooling_soap?: string
-		tooling_rest?: string
-		profile?: string
-		custom_domain?: string
-	}
+	provider: string
 }
 
 export interface AuthProvider {
-	getAuthStrategy(): SalesforceStrategy<ProviderUser>
+	getAuthStrategy(): OAuth2Strategy<User, ProviderUser>
 }

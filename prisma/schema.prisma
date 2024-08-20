@@ -403,33 +403,33 @@ enum CustomFieldType {
 }
 
 enum Channel {
-  WHATSAPP
   EMAIL
-  TELEGRAM
   INSTAGRAM
   LINKEDIN
+  TELEGRAM
+  WHATSAPP
 }
 
 enum CustomFieldDataType {
-  TEXT
-  NUMBER
-  SELECT
   DATETIME
-  URL
   EMAIL
-  PHONE
   MONEY
+  NUMBER
+  PHONE
+  SELECT
+  TEXT
+  URL
 }
 
 enum Status {
-  NOT_STARTED
-  IN_PROGRESS
   COMPLETED
+  IN_PROGRESS
+  NOT_STARTED
 }
 
 enum Rsvp {
-  YES
-  NO
-  MAYBE
   PENDING
+  MAYBE
+  NO
+  YES
 }

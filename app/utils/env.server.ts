@@ -20,6 +20,8 @@ const schema = z.object({
 	GOOGLE_MAPS_API_KEY: z.string(),
 	CONTACTS_SECRET: z.string(),
 	NAVBAR_SECRET: z.string(),
+	INSTAGRAM_APP_ID: z.string(),
+	INSTAGRAM_APP_SECRET: z.string(),
 })
 
 declare global {

@@ -1,7 +1,7 @@
 import {createCookieSessionStorage} from '@remix-run/node'
 import {type ProviderName} from '../components/provider_connection_form.tsx'
+import {InstagramProvider} from './providers/instagram.server.ts'
 import {type AuthProvider} from './providers/provider.ts'
-import {SalesforceProvider} from './providers/salesforce.server.ts'
 
 export const connectionSessionStorage = createCookieSessionStorage({
 	cookie: {
@@ -15,12 +15,5 @@ export const connectionSessionStorage = createCookieSessionStorage({
 	},
 })
 export const providers: Record<ProviderName, AuthProvider> = {
-	salesforce: new SalesforceProvider(),
+	instagram: new InstagramProvider(),
 }
-
-// export function resolveConnectionData(
-// 	providerName: ProviderName,
-// 	providerId: string,
-// ) {
-// 	return providers[providerName].resolveConnectionData(providerId)
-// }
