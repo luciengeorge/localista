@@ -1,6 +1,6 @@
 import {type Client, type User as UserType} from '@prisma/client'
 import {Link} from '@remix-run/react'
-import {cn} from '~/utils/misc'
+import {TableCell, TableRow} from './ui/table'
 
 export function User({
 	user,
@@ -16,35 +16,20 @@ export function User({
 	total: number
 }) {
 	return (
-		<tr key={user.id}>
-			<td
-				className={cn(
-					index !== total - 1 ? 'border-b border-gray-200' : '',
-					'whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6 lg:pl-8',
-				)}
-			>
+		<TableRow>
+			<TableCell className="td" data-label="Name" scope="row">
 				{user.name}
-			</td>
-			<td
-				className={cn(
-					index !== total - 1 ? 'border-b border-gray-200' : '',
-					'whitespace-nowrap hidden px-3 py-4 text-sm text-gray-500 lg:table-cell',
-				)}
-			>
+			</TableCell>
+			<TableCell className="td" data-label="Email">
 				{user.email}
-			</td>
-			<td
-				className={cn(
-					index !== total - 1 ? 'border-b border-gray-200' : '',
-					'relative whitespace-nowrap py-4 pr-4 pl-3 text-right text-sm font-medium sm:pr-8 lg:pr-8',
-				)}
-			>
+			</TableCell>
+			<TableCell className="td !text-center" data-label="Actions">
 				{user.id === currentUser.id ? null : (
 					<Link to="#">
 						Revoke access<span className="sr-only">to {user.name}</span>
 					</Link>
 				)}
-			</td>
-		</tr>
+			</TableCell>
+		</TableRow>
 	)
 }

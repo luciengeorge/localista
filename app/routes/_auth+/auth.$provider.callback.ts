@@ -1,49 +1,26 @@
+import {unstable_defineLoader as defineLoader} from '@remix-run/node'
+import {add} from 'date-fns'
 import {
 	ProviderNameSchema,
 	providerLabels,
 } from '~/components/provider_connection_form.tsx'
-import {postSalesforceConnectionTask} from '~/tasks/post_salesforce_connection_task'
-import {authenticator, requireUser} from '~/utils/auth.server.ts'
-import {requireClient} from '~/utils/client.server.ts'
-import {prisma} from '~/utils/db.server.ts'
-import {
-	destroyRedirectToHeader,
-	getRedirectCookieValue,
-} from '~/utils/redirect-cookie.server.ts'
+import {requireUser} from '~/utils/auth.server.ts'
+import {prisma} from '~/utils/db.server'
+import {handleCallbacks} from '~/utils/providers/callbacks.server'
+import {destroyRedirectToHeader} from '~/utils/redirect-cookie.server.ts'
 import {redirectWithToast} from '~/utils/toast.server.ts'
 
-import {unstable_defineLoader as defineLoader} from '@remix-run/node'
-
-const destroyRedirectTo = {
+export const destroyRedirectTo = {
 	'set-cookie': destroyRedirectToHeader,
 }
 
 export const loader = defineLoader(async ({request, params}) => {
-	await requireUser(request)
-	const client = await requireClient(request)
+	const {client} = await requireUser(request)
 
 	const providerName = ProviderNameSchema.parse(params.provider)
-	const redirectTo = getRedirectCookieValue(request)
 	const label = providerLabels[providerName]
-
-	const profile = await authenticator
-		.authenticate(providerName, request, {throwOnError: true})
-		.catch(async () => {
-			const redirectToParam = redirectTo
-				? new URLSearchParams({redirectTo}).toString()
-				: ''
-			throw await redirectWithToast(
-				['/settings', redirectToParam].filter(Boolean).join('?'),
-				{
-					status: 'error',
-					title: 'Auth Failed',
-					description: `There was an error authenticating with ${label}`,
-				},
-				{
-					headers: destroyRedirectTo,
-				},
-			)
-		})
+	const profile = await handleCallbacks(request, providerName, label)
+	console.log(profile)
 
 	const existingConnection = await prisma.connection.findUnique({
 		select: {clientId: true},
@@ -68,45 +45,56 @@ export const loader = defineLoader(async ({request, params}) => {
 		)
 	}
 
-	const connection = await prisma.connection.create({
-		data: {
-			providerName,
-			providerId: profile.organization_id,
-			clientId: client.id,
-			accessToken: profile.accessToken,
-			refreshToken: profile.refreshToken,
-			instanceUrl: profile.instanceUrl,
-			tokenType: profile.tokenType,
-		},
-		select: {
-			id: true,
-			accessToken: true,
-			refreshToken: true,
-			instanceUrl: true,
-		},
-	})
+	await prisma.connection
+		.create({
+			data: {
+				providerName,
+				providerId: profile.id,
+				clientId: client.id,
+				accessToken: profile.accessToken,
+				refreshToken: profile.refreshToken,
+				tokenType: profile.tokenType,
+				expiresAt: add(new Date(), {seconds: profile.expiresIn}),
+			},
+			select: {
+				id: true,
+			},
+		})
+		.catch(async () => {
+			throw await redirectWithToast(
+				'/settings',
+				{
+					title: 'Connection Failed',
+					status: 'error',
+					description: `There was an error connecting your ${label} account`,
+				},
+				{
+					headers: destroyRedirectTo,
+				},
+			)
+		})
 
 	switch (providerName) {
-		case 'salesforce':
-			await postSalesforceConnectionTask.trigger({
-				profile,
-				clientId: client.id,
-				connection,
-			})
-			break
+		// case 'salesforce':
+		// 	await postSalesforceConnectionTask.trigger({
+		// 		profile,
+		// 		clientId: client.id,
+		// 		connection,
+		// 	})
+		// 	break
+		case 'instagram':
+			return await redirectWithToast(
+				'/settings',
+				{
+					title: `Your ${label} account has been connected`,
+					status: 'success',
+					description: 'We are now syncing your data',
+				},
+				{
+					headers: destroyRedirectTo,
+				},
+			)
 		default:
-			break
+			throw new Error(`Provider ${providerName} not supported`)
 	}
-
-	throw await redirectWithToast(
-		'/settings',
-		{
-			title: `Your ${label} account has been connected`,
-			status: 'success',
-			description: 'We are now syncing your data',
-		},
-		{
-			headers: destroyRedirectTo,
-		},
-	)
 })

@@ -117,6 +117,7 @@ app.use(
 					...(MODE === 'development' ? ['ws:'] : []),
 					"'self'",
 					'https://api.placekit.co',
+					'https://localista.ngrok.app',
 				].filter(Boolean),
 				'default-src': ["'self'"],
 				'script-src': [
@@ -148,6 +149,7 @@ app.use(
 				'font-src': ["'self'", "'unsafe-inline'", 'https://fonts.gstatic.com'],
 				'frame-src': ["'self'", 'https://www.google.com/'],
 				'media-src': ["'self'"],
+				'form-action': ["'self'", 'https://*.instagram.com'],
 			},
 		},
 	}),

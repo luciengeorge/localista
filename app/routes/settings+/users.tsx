@@ -36,6 +36,13 @@ import {
 	unstable_defineLoader as defineLoader,
 } from '@remix-run/node'
 import {H1} from '~/components/h1.tsx'
+import {
+	Table,
+	TableBody,
+	TableHead,
+	TableHeader,
+	TableRow,
+} from '~/components/ui/table.tsx'
 
 export const tenMinutes = 10 * 60 // 10 minutes in seconds
 
@@ -265,33 +272,24 @@ export default function UserSettings() {
 					</Dialog>
 				</div>
 			</div>
-			<div className="mt-8 flow-root px-4 sm:px-6 lg:px-8">
-				<div className="-mx-4 -my-2 sm:-mx-6 lg:-mx-8">
-					<div className="inline-block min-w-full py-2 align-middle">
-						<table className="min-w-full border-separate border-spacing-0">
-							<thead>
-								<tr>
-									<th
-										scope="col"
-										className="sticky top-0 z-10 border-b border-secondary-100 bg-secondary-100 bg-opacity-75 pl-4 pr-3 backdrop-blur backdrop-filter sm:pl-6 lg:pl-8 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
-									>
+			<div className="my-8 relative flex flex-col">
+				<div className="flow-root">
+					<div className="inline-block min-w-full align-middle table-wrapper">
+						<Table className="table-spacing w-full border-collapse">
+							<TableHeader>
+								<TableRow>
+									<TableHead scope="col" className="th">
 										Name
-									</th>
-									<th
-										scope="col"
-										className="sticky top-0 z-10 hidden border-b border-secondary-100 bg-secondary-100 bg-opacity-75 backdrop-blur backdrop-filter lg:table-cell px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-secondary-950"
-									>
+									</TableHead>
+									<TableHead scope="col" className="th">
 										EMAIL
-									</th>
-									<th
-										scope="col"
-										className="sticky top-0 z-10 border-b border-secondary-100 bg-secondary-100 bg-opacity-75 pl-3 pr-4 backdrop-blur backdrop-filter sm:pr-6 lg:pr-8 px-3 py-3 text-left text-xs font-medium uppercase tracking-wide text-gray-500"
-									>
+									</TableHead>
+									<TableHead scope="col" className="th">
 										<span className="sr-only">Revoke</span>
-									</th>
-								</tr>
-							</thead>
-							<tbody>
+									</TableHead>
+								</TableRow>
+							</TableHeader>
+							<TableBody>
 								{users.map((user, index) => (
 									<User
 										key={user.id}
@@ -301,8 +299,8 @@ export default function UserSettings() {
 										currentUser={currentUser}
 									/>
 								))}
-							</tbody>
-						</table>
+							</TableBody>
+						</Table>
 					</div>
 				</div>
 			</div>
