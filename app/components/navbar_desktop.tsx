@@ -57,7 +57,7 @@ export function NavbarDesktop({links}: NavbarProps) {
 						<div className="whitespace-nowrap overflow-hidden ml-8 font-semibold flex items-center justify-center gap-3">
 							<div className="size-8 rounded-full bg-secondary-100 text-xs flex items-center justify-center border">
 								{firstName[0].toUpperCase()}
-								{lastName[0].toUpperCase()}
+								{lastName ? lastName[0].toUpperCase() : null}
 							</div>
 							<span>
 								{firstName}
