@@ -172,7 +172,7 @@ function TipTapMenuBar({editor}: {editor: Editor}) {
 					</form>
 				</DialogContent>
 			</Dialog>
-			<div className="flex overflow-scroll items-center gap-1 bg-white rounded-md shadow-sm w-max max-w-full mx-auto p-1">
+			<div className="flex flex-wrap items-center gap-1 bg-white rounded-md shadow-sm w-full mx-auto p-1">
 				<Button
 					type="button"
 					size="xs"
@@ -431,29 +431,27 @@ export const TipTapEditor = React.forwardRef<HTMLDivElement, EditorProps>(
 		}
 
 		return (
-			<>
-				<div
-					className={cn(
-						'flex flex-col gap-4 min-h-[120px] w-full rounded-md border border-input bg-white/50 text-sm shadow-sm placeholder:text-slate-400 has-[.ProseMirror-focused]:!border-input has-[.ProseMirror-focused]:!outline-none has-[.ProseMirror-focused]:!ring-1 has-[.ProseMirror-focused]:!ring-ring disabled:cursor-not-allowed disabled:opacity-50 px-3 py-2',
-						className,
-					)}
-					{...props}
-					onClick={() => editor?.chain().focus()}
-				>
-					<TipTapMenuBar editor={editor} />
-					<EditorContent
-						label="description"
-						editor={editor}
-						required={textareaProps.required}
-						defaultValue={textareaProps.defaultValue}
-						form={textareaProps.form}
-						id={textareaProps.id}
-						name={textareaProps.name}
-						ref={ref}
-						className={cn('')}
-					/>
-				</div>
-			</>
+			<div
+				className={cn(
+					'flex flex-col gap-4 min-h-[240px] rounded-md border border-input bg-white/50 text-sm shadow-sm placeholder:text-slate-400 has-[.ProseMirror-focused]:!border-input has-[.ProseMirror-focused]:!outline-none has-[.ProseMirror-focused]:!ring-1 has-[.ProseMirror-focused]:!ring-ring disabled:cursor-not-allowed disabled:opacity-50 px-3 py-2',
+					className,
+				)}
+				{...props}
+				onClick={() => editor?.chain().focus()}
+			>
+				<TipTapMenuBar editor={editor} />
+				<EditorContent
+					label="description"
+					editor={editor}
+					required={textareaProps.required}
+					defaultValue={textareaProps.defaultValue}
+					form={textareaProps.form}
+					id={textareaProps.id}
+					name={textareaProps.name}
+					ref={ref}
+					className={cn('w-full')}
+				/>
+			</div>
 		)
 	},
 )
