@@ -80,7 +80,9 @@ export const loader = defineLoader(async ({request, params}) => {
 		}))
 		.sort((a, b) => (a.name > b.name ? 1 : -1))
 
-	const referrerRoute = getReferrerRoute(request)
+	const referrerRoute = getReferrerRoute(request).includes('/edit')
+		? `/events/${event.id}`
+		: getReferrerRoute(request)
 
 	return data({
 		event,

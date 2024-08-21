@@ -46,7 +46,9 @@ export const loader = defineLoader(async ({request}) => {
 		}))
 		.sort((a, b) => (a.name > b.name ? 1 : -1))
 
-	const referrerRoute = getReferrerRoute(request)
+	const referrerRoute = getReferrerRoute(request).includes('/new')
+		? '/events'
+		: getReferrerRoute(request)
 
 	return data({
 		localTimezone,

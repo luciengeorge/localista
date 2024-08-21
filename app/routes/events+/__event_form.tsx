@@ -383,7 +383,9 @@ export function EventForm({
 	useEffect(() => {
 		function handleResize() {
 			if (!aspectRatio.current) return
-			setHeight(aspectRatio.current.clientHeight)
+
+			const dimensions = aspectRatio.current.getBoundingClientRect()
+			setHeight(dimensions.height)
 		}
 
 		handleResize()
@@ -600,11 +602,11 @@ export function EventForm({
 						/>
 					</div>
 					<div className="order-1 md:order-2">
-						<fieldset {...getFieldsetProps(fields.image)}>
-							<div className="flex flex-col">
-								<div className="w-full">
+						<fieldset {...getFieldsetProps(fields.image)} className="h-full">
+							<div className="flex flex-col h-full">
+								<div className="w-full h-full">
 									<div
-										className="relative w-full sm:mx-auto"
+										className="relative w-full h-full sm:mx-auto"
 										style={{minHeight: `${height}px`}}
 									>
 										<label
@@ -619,11 +621,12 @@ export function EventForm({
 											)}
 										>
 											{previewImage ? (
-												<div
-													className="relative w-full focus:ring-primary"
-													style={{minHeight: `${height}px`}}
-												>
-													<AspectRatio ratio={16 / 9} ref={aspectRatio}>
+												<div className="relative w-full h-full focus:ring-primary">
+													<AspectRatio
+														ratio={16 / 9}
+														ref={aspectRatio}
+														className="w-full h-full"
+													>
 														<img
 															src={previewImage}
 															alt={event?.title ?? 'Event Image'}
@@ -648,8 +651,12 @@ export function EventForm({
 													)}
 												</div>
 											) : (
-												<div className="w-full focus:ring-primary">
-													<AspectRatio ratio={16 / 9} ref={aspectRatio}>
+												<div className="w-full h-full focus:ring-primary">
+													<AspectRatio
+														ratio={16 / 9}
+														ref={aspectRatio}
+														className="w-full h-full"
+													>
 														<div
 															className={cn(
 																'flex flex-col gap-10 h-full w-full md:w-full md:mx-auto items-center justify-center rounded-lg border text-4xl text-muted-foreground',

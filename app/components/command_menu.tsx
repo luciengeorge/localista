@@ -104,21 +104,27 @@ export function CommandMenu({
 					) : (
 						groups.map(group => (
 							<CommandGroup key={group.name} heading={group.name}>
-								{group.items.map(item => (
-									<CommandItem
-										key={item.name}
-										onClick={() => handleOnClick(item.to)}
-										onSelect={() => handleOnClick(item.to)}
-										className="w-full cursor-pointer !p-0"
-									>
-										<Link
-											to={item.to}
-											className="w-full h-full px-2 py-1.5 !text-inherit"
+								{group.items.length > 0 ? (
+									group.items.map(item => (
+										<CommandItem
+											key={item.name}
+											onClick={() => handleOnClick(item.to)}
+											onSelect={() => handleOnClick(item.to)}
+											className="w-full cursor-pointer !p-0"
 										>
-											{item.name}
-										</Link>
-									</CommandItem>
-								))}
+											<Link
+												to={item.to}
+												className="w-full h-full px-2 py-1.5 !text-inherit"
+											>
+												{item.name}
+											</Link>
+										</CommandItem>
+									))
+								) : (
+									<span className="px-2 italic text-gray-500">
+										No {group.name.toLowerCase()} found
+									</span>
+								)}
 							</CommandGroup>
 						))
 					)}
