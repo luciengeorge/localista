@@ -4,9 +4,13 @@ import {
 	ProviderNameSchema,
 	providerLabels,
 } from '~/components/provider_connection_form.tsx'
-import {requireUser} from '~/utils/auth.server.ts'
+import {postInstagramAuthenticationTask} from '~/tasks/post_instagram_authentication_task'
+import {authenticator, requireUser} from '~/utils/auth.server.ts'
+import {connectionSessionStorage} from '~/utils/connections.server'
 import {prisma} from '~/utils/db.server'
+import {combineHeaders} from '~/utils/misc'
 import {handleCallbacks} from '~/utils/providers/callbacks.server'
+import {InstagramStrategyName} from '~/utils/providers/instagram.server'
 import {destroyRedirectToHeader} from '~/utils/redirect-cookie.server.ts'
 import {redirectWithToast} from '~/utils/toast.server.ts'
 
@@ -44,7 +48,7 @@ export const loader = defineLoader(async ({request, params}) => {
 		)
 	}
 
-	await prisma.connection
+	const connection = await prisma.connection
 		.create({
 			data: {
 				providerName,
@@ -57,6 +61,8 @@ export const loader = defineLoader(async ({request, params}) => {
 			},
 			select: {
 				id: true,
+				providerId: true,
+				accessToken: true,
 			},
 		})
 		.catch(async () => {
@@ -73,6 +79,11 @@ export const loader = defineLoader(async ({request, params}) => {
 			)
 		})
 
+	const connectionSession = await connectionSessionStorage.getSession(
+		request.headers.get('cookie'),
+	)
+	connectionSession.set(authenticator.sessionKey, profile)
+
 	switch (providerName) {
 		// case 'salesforce':
 		// 	await postSalesforceConnectionTask.trigger({
@@ -81,7 +92,14 @@ export const loader = defineLoader(async ({request, params}) => {
 		// 		connection,
 		// 	})
 		// 	break
-		case 'instagram':
+		case InstagramStrategyName:
+			await postInstagramAuthenticationTask.trigger({
+				connection,
+			})
+			connectionSession.set(
+				authenticator.sessionStrategyKey,
+				InstagramStrategyName,
+			)
 			return await redirectWithToast(
 				'/settings',
 				{
@@ -90,7 +108,10 @@ export const loader = defineLoader(async ({request, params}) => {
 					description: 'We are now syncing your data',
 				},
 				{
-					headers: destroyRedirectTo,
+					headers: combineHeaders(destroyRedirectTo, {
+						'set-cookie':
+							await connectionSessionStorage.commitSession(connectionSession),
+					}),
 				},
 			)
 		default:

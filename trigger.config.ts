@@ -14,7 +14,7 @@ export const config: TriggerConfig = {
 		},
 	},
 	triggerDirectories: ['app/tasks'],
-	dependenciesToBundle: ['@epic-web/remember'],
+	dependenciesToBundle: [/.*/],
 	additionalFiles: ['./prisma/schema.prisma'],
 	additionalPackages: ['prisma@5.17.0'],
 }

@@ -1,14 +1,16 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {destroyRedirectTo} from '~/routes/_auth+/auth.$provider.callback'
-import {authenticator} from '../auth.server'
-import {type providers} from '../connections.server'
-import {getRedirectCookieValue} from '../redirect-cookie.server'
-import {redirectWithToast} from '../toast.server'
 import {
 	INSTAGRAM_LONG_LIVED_TOKEN_ENDPOINT,
 	INSTAGRAM_REDIRECT_URI,
 	INSTAGRAM_SHORT_LIVED_TOKEN_ENDPOINT,
 	INSTAGRAM_USER_INFO_ENDPOINT,
+} from '~/utils/instagram/api.server'
+import {authenticator} from '../auth.server'
+import {type providers} from '../connections.server'
+import {getRedirectCookieValue} from '../redirect-cookie.server'
+import {redirectWithToast} from '../toast.server'
+import {
 	InstagramStrategyName,
 	LongLivedAccessTokenSchema,
 	ShortLivedResponseSchema,
@@ -25,12 +27,12 @@ export async function handleCallbacks(
 
 	switch (providerName) {
 		case 'instagram': {
-			return await handleInstagramCallback(request)
+			return handleInstagramCallback(request)
 		}
 		default: {
 			return authenticator
 				.authenticate(providerName, request, {throwOnError: true})
-				.catch(async e => {
+				.catch(async () => {
 					const redirectToParam = redirectTo
 						? new URLSearchParams({redirectTo}).toString()
 						: ''

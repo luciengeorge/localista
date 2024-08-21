@@ -14,6 +14,7 @@ export const connectionSessionStorage = createCookieSessionStorage({
 		secure: process.env.NODE_ENV === 'production',
 	},
 })
+
 export const providers: Record<ProviderName, AuthProvider> = {
 	instagram: new InstagramProvider(),
 }
