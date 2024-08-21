@@ -109,6 +109,8 @@ model Connection {
   client   Client @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   clientId String
 
+  messages Message[]
+
   @@unique([providerName, providerId])
   @@unique([clientId, providerName])
   @@index([clientId])
@@ -190,15 +192,18 @@ model Contact {
   // accountId                     String?
   client                        Client               @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   clientId                      String
+  igsid                         String?
   contactCustomFields           ContactCustomField[]
   image                         ContactImage?
   guests                        Guest[]
   preferredCommunicationChannel Channel              @default(EMAIL)
   members                       GroupMember[]
   contactTags                   ContactTag[]
+  mesasges                      Message[]
   // @@index([accountId])
 
   @@unique([salesforceId])
+  @@unique([igsid])
   @@unique([clientId, email])
 }
 
@@ -395,6 +400,36 @@ model Template {
   updatedAt DateTime @updatedAt
 
   @@unique([clientId, name])
+}
+
+model Message {
+  id           String     @id @default(cuid())
+  body         String
+  channel      Channel
+  contactId    String
+  contact      Contact    @relation(fields: [contactId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  connectionId String
+  connection   Connection @relation(fields: [connectionId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  readAt       DateTime?
+  providerId   String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  reactions Reaction[]
+
+  @@index([contactId])
+}
+
+model Reaction {
+  id        String   @id @default(cuid())
+  body      String
+  messageId String
+  message   Message  @relation(fields: [messageId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([messageId])
 }
 
 enum CustomFieldType {
