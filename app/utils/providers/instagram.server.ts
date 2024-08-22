@@ -29,14 +29,25 @@ export const UserProfileSchema = z.object({
 
 export const InstagramUserSchema = z.object({
 	id: z.string().optional(),
-	user_id: z.string().optional(),
 	username: z.string().optional(),
 	name: z.string().optional(),
-	account_type: z.enum(['Business', 'Personal']).optional(),
-	profile_picture_url: z.string().optional(),
-	followers_count: z.number().optional(),
-	follows_count: z.number().optional(),
-	media_count: z.number().optional(),
+	profile_pic: z.string().optional(),
+	follower_count: z.number().optional(),
+	is_business_follow_user: z.boolean().optional(),
+	is_user_follow_business: z.boolean().optional(),
+	is_verified_user: z.boolean().optional(),
+})
+
+export const InstagramAppUserSchema = z.object({
+	id: z.string(),
+	user_id: z.string(),
+	username: z.string(),
+	name: z.string(),
+	account_type: z.enum(['Business', 'Media_Creator']),
+	profile_picture_url: z.string(),
+	followers_count: z.string(),
+	follows_count: z.string(),
+	media_count: z.string(),
 })
 
 export class InstagramProvider implements AuthProvider {
@@ -72,7 +83,7 @@ export class InstagramProvider implements AuthProvider {
 				authorizationEndpoint: INSTAGRAM_AUTHORIZATION_ENDPOINT,
 				tokenEndpoint: INSTAGRAM_SHORT_LIVED_TOKEN_ENDPOINT,
 				redirectURI: INSTAGRAM_REDIRECT_URI,
-				scopes: ['business_basic'],
+				scopes: ['business_basic,business_manage_messages'],
 			},
 			async params => {
 				return {
@@ -102,7 +113,7 @@ export type InstagramFields = keyof z.infer<typeof InstagramUserSchema>
 
 export interface InstagramStrategyOptions
 	extends Omit<OAuth2StrategyOptions, 'scopes'> {
-	scopes?: InstagramScope[]
+	scopes?: InstagramScope[] | string
 }
 
 export interface InstagramProfile extends OAuth2Profile {}

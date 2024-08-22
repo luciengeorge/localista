@@ -8,7 +8,6 @@ import {type loader as rootLoader} from '~/root'
 import {cn} from '~/utils/misc'
 import {CommandMenu} from './command_menu'
 import {HamburgerMenuIcon} from './icons/hamburger_menu_icon'
-import {type NavbarProps} from './navbar'
 import {
 	Sheet,
 	SheetContent,
@@ -16,6 +15,25 @@ import {
 	SheetTitle,
 	SheetTrigger,
 } from './ui/sheet'
+
+interface ButtonLinkInterface {
+	text: string
+	Icon: React.ComponentType<React.SVGProps<SVGSVGElement>>
+	type: 'button'
+}
+
+interface NavigationLinkInterface {
+	text: string
+	Icon: React.ComponentType<React.SVGProps<SVGSVGElement>>
+	type: 'link'
+	to: string
+}
+
+export type NavItemProp = ButtonLinkInterface | NavigationLinkInterface
+
+export interface NavbarProps {
+	links: readonly NavItemProp[]
+}
 
 const side = 'left'
 

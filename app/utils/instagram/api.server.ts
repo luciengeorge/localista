@@ -7,6 +7,7 @@ import {authenticator} from '../auth.server'
 import {prisma} from '../db.server'
 import {
 	InstagramStrategyName,
+	type InstagramAppUserSchema,
 	type InstagramFields,
 	type InstagramUserSchema,
 	type LongLivedAccessTokenSchema,
@@ -40,6 +41,56 @@ export const WebhookResponseSchema = z.object({
 	success: z.boolean(),
 })
 
+export const InstagramMessageSchema = z.object({
+	id: z.string(),
+	from: z.object({
+		id: z.string(),
+		username: z.string(),
+	}),
+	to: z.array(
+		z.object({
+			id: z.string(),
+			username: z.string(),
+		}),
+	),
+	message: z.string(),
+	created_time: z.string().pipe(z.date()),
+})
+
+export const InstagramConversationsSchema = z.object({
+	data: z.array(
+		z.object({
+			id: z.string(),
+			updated_time: z.string().pipe(z.date()),
+		}),
+	),
+	paging: z.object({
+		cursors: z.object({
+			after: z.string(),
+		}),
+		next: z.string().optional(),
+	}),
+})
+
+export const InstagramMessagesSchema = z.object({
+	id: z.string(),
+	messages: z.object({
+		data: z.array(
+			z.object({
+				id: z.string(),
+				created_time: z.string().pipe(z.date()),
+				is_unsupported: z.boolean(),
+			}),
+		),
+		paging: z.object({
+			cursors: z.object({
+				after: z.string(),
+			}),
+			next: z.string().optional(),
+		}),
+	}),
+})
+
 export class InstagramApi implements Api {
 	private id: string
 	private accessToken: string
@@ -62,7 +113,7 @@ export class InstagramApi implements Api {
 					async (request, options, response) => {
 						if (response.status === 400) {
 							await this.refreshAccessToken()
-							return this.api(request, options)
+							return this.api(request, {...options, retry: 0})
 						}
 
 						return response
@@ -73,15 +124,64 @@ export class InstagramApi implements Api {
 		})
 	}
 
-	async getUserInfo(fields: InstagramFields[] = ['user_id']) {
+	async getAppUserInfo() {
+		const searchParams = new URLSearchParams({
+			access_token: this.accessToken,
+		})
+		const url = `${this.baseUrl}/me`
+		return this.api
+			.get(url, {searchParams})
+			.json<z.infer<typeof InstagramAppUserSchema>>()
+	}
+
+	async getUserInfo({
+		id = 'me',
+		fields = ['id'],
+	}: {
+		id: string
+		fields: InstagramFields[]
+	}) {
 		const searchParams = new URLSearchParams({
 			fields: fields.join(','),
 			access_token: this.accessToken,
 		})
-		const url = `${this.baseUrl}/me`
-		return await this.api
+		const url = `${this.baseUrl}/${id}`
+		return this.api
 			.get(url, {searchParams})
 			.json<z.infer<typeof InstagramUserSchema>>()
+	}
+
+	async getMessageInfo(id: string) {
+		const searchParams = new URLSearchParams({
+			access_token: this.accessToken,
+			fields: ['id', 'from', 'to', 'message', 'created_time'].join(','),
+		})
+		const url = `${this.baseUrl}/${id}`
+		return this.api
+			.get(url, {searchParams})
+			.json<z.infer<typeof InstagramMessageSchema>>()
+	}
+
+	async conversations(nextUrl?: string) {
+		const searchParams = new URLSearchParams({
+			platform: InstagramStrategyName,
+			access_token: this.accessToken,
+		})
+		const url = nextUrl || `${this.baseUrl}/me/conversations`
+		return this.api
+			.get(url, {searchParams})
+			.json<z.infer<typeof InstagramConversationsSchema>>()
+	}
+
+	async conversation(conversationId: string, nextUrl?: string) {
+		const searchParams = new URLSearchParams({
+			access_token: this.accessToken,
+			fields: 'messages',
+		})
+		const url = nextUrl || `${this.baseUrl}/${conversationId}`
+		return this.api
+			.get(url, {searchParams})
+			.json<z.infer<typeof InstagramMessagesSchema>>()
 	}
 
 	async subscribeToWebhooks(fields: InstagramWebhookField[]) {
@@ -90,7 +190,7 @@ export class InstagramApi implements Api {
 			access_token: this.accessToken,
 		})
 		const url = `${this.baseUrl}/${this.providerId}/subscribed_apps`
-		return await this.api
+		return this.api
 			.post(url, {searchParams})
 			.json<z.infer<typeof WebhookResponseSchema>>()
 	}
@@ -117,7 +217,7 @@ export class InstagramApi implements Api {
 			...response,
 			providerName: InstagramStrategyName,
 			providerId: connection.providerId,
-			clientId: connection.clientId,
+			userId: connection.userId,
 			accessToken: response.access_token,
 			tokenType: response.token_type,
 			expiresAt: add(new Date(), {seconds: response.expires_in}),

@@ -19,14 +19,14 @@ export const destroyRedirectTo = {
 }
 
 export const loader = defineLoader(async ({request, params}) => {
-	const {client} = await requireUser(request)
+	const {user} = await requireUser(request)
 
 	const providerName = ProviderNameSchema.parse(params.provider)
 	const label = providerLabels[providerName]
 	const profile = await handleCallbacks(request, providerName, label)
 
 	const existingConnection = await prisma.connection.findUnique({
-		select: {clientId: true},
+		select: {userId: true},
 		where: {
 			providerName_providerId: {providerName, providerId: profile.id},
 		},
@@ -38,7 +38,7 @@ export const loader = defineLoader(async ({request, params}) => {
 			{
 				title: 'Already Connected',
 				description:
-					existingConnection.clientId === client.id
+					existingConnection.userId === user.id
 						? `Your ${label} account is already connected`
 						: `The ${label} account is already connected to another account`,
 			},
@@ -53,7 +53,7 @@ export const loader = defineLoader(async ({request, params}) => {
 			data: {
 				providerName,
 				providerId: profile.id,
-				clientId: client.id,
+				userId: user.id,
 				accessToken: profile.accessToken,
 				refreshToken: profile.refreshToken,
 				tokenType: profile.tokenType,

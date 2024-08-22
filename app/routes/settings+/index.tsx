@@ -1,4 +1,3 @@
-import {invariantResponse} from '@epic-web/invariant'
 import {useLoaderData} from '@remix-run/react'
 import {providerNames} from '~/components/provider_connection_form.tsx'
 import {requireUser} from '~/utils/auth.server.ts'
@@ -23,11 +22,10 @@ export const icons = {
 }
 
 export const loader = defineLoader(async ({request}) => {
-	const {client} = await requireUser(request)
-	invariantResponse(client, 'Client not found', {status: 404})
+	const {user} = await requireUser(request)
 
 	const connections = await prisma.connection.findMany({
-		where: {clientId: client.id},
+		where: {userId: user.id},
 		select: {providerName: true, id: true},
 	})
 	const missingProviders = providerNames.filter(

@@ -3,8 +3,8 @@ import {useState} from 'react'
 import {match} from 'ts-pattern'
 import {cn} from '~/utils/misc'
 import {CommandMenu} from './command_menu'
-import {type NavItemProp} from './navbar'
 import {useNavbarExpanded} from './navbar_desktop'
+import {type NavItemProp} from './navbar_mobile'
 import {
 	Tooltip,
 	TooltipContent,
