@@ -38,7 +38,7 @@ export default function TemplatesIndex() {
 							</div>
 						</div>
 					</CardHeader>
-					<CardContent className="flex items-center justify-center">
+					<CardContent className="flex items-center justify-end">
 						<Link
 							to={`/templates/${channel.handle}`}
 							className={buttonVariants({variant: 'primary'})}

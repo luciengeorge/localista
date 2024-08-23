@@ -169,7 +169,7 @@ export class InstagramApi implements Api {
 		})
 		const url = nextUrl || `${this.baseUrl}/me/conversations`
 		return this.api
-			.get(url, {searchParams})
+			.get(url, {searchParams: nextUrl ? undefined : searchParams})
 			.json<z.infer<typeof InstagramConversationsSchema>>()
 	}
 
@@ -180,7 +180,7 @@ export class InstagramApi implements Api {
 		})
 		const url = nextUrl || `${this.baseUrl}/${conversationId}`
 		return this.api
-			.get(url, {searchParams})
+			.get(url, {searchParams: nextUrl ? undefined : searchParams})
 			.json<z.infer<typeof InstagramMessagesSchema>>()
 	}
 

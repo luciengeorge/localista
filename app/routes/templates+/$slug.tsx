@@ -9,6 +9,7 @@ const SlugSchema = z.enum([
 	'whatsapp',
 	'linkedin',
 	'telegram',
+	'twitter',
 ])
 
 export const handle = {

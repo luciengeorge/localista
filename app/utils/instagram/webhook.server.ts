@@ -299,27 +299,33 @@ export async function getMessage({
 		},
 		select: {id: true, providerId: true},
 	})
+	console.log(`Message is ${message ? 'present' : 'null'}`)
 	if (message) {
 		return message
 	}
 	const newMessage = await instagramApi.getMessageInfo(messageId)
+	console.log(`New message is ${newMessage ? 'present' : 'null'}`)
 	if (newMessage.to.length > 1) {
 		return null
 	}
 
 	const recipientId =
-		newMessage.from.id === providerId ? newMessage.to[0].id : newMessage.from.id
+		newMessage.from.id === providerId && newMessage.to[0]
+			? newMessage.to[0].id
+			: newMessage.from.id
+	console.log({recipientId})
 	const contact = await prisma.contact.findUnique({
 		where: {
 			igsid: recipientId,
 		},
 		select: {id: true},
 	})
+	console.log(`Contact is ${contact ? 'present' : 'null'}`)
 	const contactId = contact?.id
 	if (!contactId) {
 		return null
 	}
-	await prisma.message.create({
+	const m = await prisma.message.create({
 		data: {
 			providerId: newMessage.id,
 			body: newMessage.message,
@@ -337,5 +343,6 @@ export async function getMessage({
 			},
 		},
 	})
+	console.log(`Message created: ${m.id}`)
 	return {providerId: newMessage.id}
 }

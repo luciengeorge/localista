@@ -9,6 +9,7 @@ import {EmailIcon} from '~/components/icons/email_icon'
 import {InstgramIcon} from '~/components/icons/instagram_icon'
 import {LinkedinIcon} from '~/components/icons/linkedin_icon'
 import {TelegramIcon} from '~/components/icons/telegram_icon'
+import {TwitterIcon} from '~/components/icons/twitter_icon'
 import {WhatsappIcon} from '~/components/icons/whatsapp_icon'
 import {
 	Breadcrumb,
@@ -67,6 +68,11 @@ export const channels = [
 		handle: 'telegram',
 		name: 'Telegram',
 		Icon: TelegramIcon,
+	},
+	{
+		handle: 'twitter',
+		name: 'Twitter',
+		Icon: TwitterIcon,
 	},
 ]
 

@@ -29,7 +29,6 @@ export function ProviderConnectionForm({
 	type: 'Connect' | 'Login' | 'Signup'
 	providerName: ProviderName
 }) {
-	const label = providerLabels[providerName]
 	const formAction = `/auth/${providerName}`
 	const isPending = useIsPending({formAction})
 	const isLoading = useSpinDelay(isPending)
@@ -48,9 +47,7 @@ export function ProviderConnectionForm({
 				disabled={isPending}
 			>
 				<span className="inline-flex items-center gap-1.5">
-					<span>
-						{type} with {label}
-					</span>
+					<span>{type} your account</span>
 				</span>
 				<Spinner active={isLoading} />
 			</Button>

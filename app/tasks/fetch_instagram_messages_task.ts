@@ -1,5 +1,5 @@
 import {type Connection, type User} from '@prisma/client'
-import {logger, task} from '@trigger.dev/sdk/v3'
+import {task} from '@trigger.dev/sdk/v3'
 import {type z} from 'zod'
 import {
 	InstagramApi,
@@ -19,17 +19,19 @@ export const fetchInstagramMessagesTask = task({
 		conversationId: string
 	}) => {
 		const api = new InstagramApi(connection)
-		let messages: z.infer<typeof InstagramMessagesSchema>['messages']['data'] =
-			[]
+		const fetchedMessages = new Set<string>()
+		const messages: z.infer<
+			typeof InstagramMessagesSchema
+		>['messages']['data'] = []
 		const response = await api.conversation(conversationId)
-		messages = [...messages, ...response.messages.data]
+		messages.push(...response.messages.data)
 		let next = response.messages.paging.next
-		while (next) {
+		while (next && !fetchedMessages.has(next)) {
 			const response = await api.conversation(conversationId, next)
-			messages = [...messages, ...response.messages.data]
+			fetchedMessages.add(next)
+			messages.push(...response.messages.data)
 			next = response.messages.paging.next
 		}
-		logger.info('Fetched all messages', {conversationId})
 
 		await Promise.all(
 			messages.map(async message => {
