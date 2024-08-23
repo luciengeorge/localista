@@ -8,6 +8,7 @@ node_modules
 /cypress/videos
 /prisma/data.db
 /prisma/data.db-journal
+/prisma/ERD.md
 
 /app/styles/tailwind.css
 

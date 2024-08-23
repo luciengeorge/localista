@@ -1,21 +1,18 @@
-import {type Connection} from '@prisma/client'
-import {logger, task} from '@trigger.dev/sdk/v3'
-import {InstagramApi} from '~/utils/instagram/api.server'
+import {type Connection, type User} from '@prisma/client'
+import {task} from '@trigger.dev/sdk/v3'
+import {fetchInstagramConversationsTask} from './fetch_instagram_conversations_task'
+import {subscribeToInstagramWebhooksTask} from './susbcribe_to_instagram_webhooks_task'
 
 export const postInstagramAuthenticationTask = task({
 	id: 'post-instagram-authentication',
 	run: async ({
 		connection,
 	}: {
-		connection: Pick<Connection, 'id' | 'providerId' | 'accessToken'>
+		connection: Pick<Connection, 'id' | 'providerId' | 'accessToken'> & {
+			user: Pick<User, 'id'>
+		}
 	}) => {
-		const api = new InstagramApi(connection)
-		const response = await api.subscribeToWebhooks([
-			'messages',
-			'message_reactions',
-			'messaging_postbacks',
-			'messaging_seen',
-		])
-		logger.info('Subscribed to Instagram webhooks', {response})
+		subscribeToInstagramWebhooksTask.trigger({connection})
+		fetchInstagramConversationsTask.trigger({connection})
 	},
 })

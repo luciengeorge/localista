@@ -4,7 +4,8 @@ import {
 	ProviderNameSchema,
 	providerLabels,
 } from '~/components/provider_connection_form.tsx'
-import {postInstagramAuthenticationTask} from '~/tasks/post_instagram_authentication_task'
+import {fetchInstagramConversationsTask} from '~/tasks/fetch_instagram_conversations_task'
+import {subscribeToInstagramWebhooksTask} from '~/tasks/susbcribe_to_instagram_webhooks_task'
 import {authenticator, requireUser} from '~/utils/auth.server.ts'
 import {connectionSessionStorage} from '~/utils/connections.server'
 import {prisma} from '~/utils/db.server'
@@ -19,14 +20,14 @@ export const destroyRedirectTo = {
 }
 
 export const loader = defineLoader(async ({request, params}) => {
-	const {client} = await requireUser(request)
+	const {user} = await requireUser(request)
 
 	const providerName = ProviderNameSchema.parse(params.provider)
 	const label = providerLabels[providerName]
 	const profile = await handleCallbacks(request, providerName, label)
 
 	const existingConnection = await prisma.connection.findUnique({
-		select: {clientId: true},
+		select: {userId: true},
 		where: {
 			providerName_providerId: {providerName, providerId: profile.id},
 		},
@@ -38,7 +39,7 @@ export const loader = defineLoader(async ({request, params}) => {
 			{
 				title: 'Already Connected',
 				description:
-					existingConnection.clientId === client.id
+					existingConnection.userId === user.id
 						? `Your ${label} account is already connected`
 						: `The ${label} account is already connected to another account`,
 			},
@@ -53,7 +54,7 @@ export const loader = defineLoader(async ({request, params}) => {
 			data: {
 				providerName,
 				providerId: profile.id,
-				clientId: client.id,
+				userId: user.id,
 				accessToken: profile.accessToken,
 				refreshToken: profile.refreshToken,
 				tokenType: profile.tokenType,
@@ -63,6 +64,11 @@ export const loader = defineLoader(async ({request, params}) => {
 				id: true,
 				providerId: true,
 				accessToken: true,
+				user: {
+					select: {
+						id: true,
+					},
+				},
 			},
 		})
 		.catch(async () => {
@@ -93,9 +99,11 @@ export const loader = defineLoader(async ({request, params}) => {
 		// 	})
 		// 	break
 		case InstagramStrategyName:
-			await postInstagramAuthenticationTask.trigger({
-				connection,
-			})
+			// await postInstagramAuthenticationTask.trigger({
+			// 	connection,
+			// })
+			await subscribeToInstagramWebhooksTask.trigger({connection})
+			await fetchInstagramConversationsTask.trigger({connection})
 			connectionSession.set(
 				authenticator.sessionStrategyKey,
 				InstagramStrategyName,

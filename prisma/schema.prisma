@@ -6,6 +6,12 @@ generator client {
   previewFeatures = ["omitApi", "fullTextSearch", "relationJoins"]
 }
 
+generator markdown {
+  provider = "prisma-markdown"
+  output   = "./ERD.md"
+  title    = "Localista ERD"
+}
+
 datasource db {
   provider  = "postgresql"
   url       = env("ACCELERATE_DATABASE_URL")
@@ -17,7 +23,6 @@ model Client {
   name         String
   slug         String        @unique
   urls         Url[]
-  connections  Connection[]
   // accounts     Account[]
   users        User[]
   events       Event[]
@@ -44,17 +49,19 @@ model Domain {
 }
 
 model User {
-  id        String    @id @default(cuid())
-  email     String    @unique
-  name      String
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  password  Password?
-  sessions  Session[]
-  client    Client    @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  clientId  String
-  groups    Group[]
-  tasks     Task[]
+  id          String       @id @default(cuid())
+  email       String       @unique
+  name        String
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  password    Password?
+  sessions    Session[]
+  client      Client       @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  clientId    String
+  groups      Group[]
+  tasks       Task[]
+  connections Connection[]
+  messages    Message[]
 
   @@unique([clientId, email])
 }
@@ -106,14 +113,12 @@ model Connection {
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
-  client   Client @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  clientId String
-
-  messages Message[]
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  userId String
 
   @@unique([providerName, providerId])
-  @@unique([clientId, providerName])
-  @@index([clientId])
+  @@unique([userId, providerName])
+  @@index([userId])
 }
 
 model Url {
@@ -180,12 +185,12 @@ model Contact {
   id                            String               @id @default(cuid())
   email                         String?
   firstName                     String?
-  lastName                      String
+  lastName                      String?
   birthdate                     String?
   description                   String?
   phone                         String?
-  salesforceId                  String?
-  instagramHandle               String?
+  // salesforceId                  String?
+  instagramHandle               String?              @unique
   createdAt                     DateTime             @default(now())
   updatedAt                     DateTime             @updatedAt
   // account                       Account?             @relation(fields: [accountId], references: [id], onDelete: Cascade, onUpdate: Cascade)
@@ -199,10 +204,10 @@ model Contact {
   preferredCommunicationChannel Channel              @default(EMAIL)
   members                       GroupMember[]
   contactTags                   ContactTag[]
-  mesasges                      Message[]
+  messages                      Message[]
   // @@index([accountId])
 
-  @@unique([salesforceId])
+  // @@unique([salesforceId])
   @@unique([igsid])
   @@unique([clientId, email])
 }
@@ -403,15 +408,16 @@ model Template {
 }
 
 model Message {
-  id           String     @id @default(cuid())
-  body         String
-  channel      Channel
-  contactId    String
-  contact      Contact    @relation(fields: [contactId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  connectionId String
-  connection   Connection @relation(fields: [connectionId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  readAt       DateTime?
-  providerId   String
+  id                String    @id @default(cuid())
+  body              String
+  channel           Channel
+  contactId         String
+  contact           Contact   @relation(fields: [contactId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  userId            String
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  readAt            DateTime?
+  providerId        String    @unique
+  providerCreatedAt DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -422,14 +428,17 @@ model Message {
 }
 
 model Reaction {
-  id        String   @id @default(cuid())
-  body      String
+  id        String       @id @default(cuid())
+  action    ReactionType
+  reaction  String
+  emoji     String
   messageId String
-  message   Message  @relation(fields: [messageId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  message   Message      @relation(fields: [messageId], references: [providerId], onDelete: Cascade, onUpdate: Cascade)
+  reactorId String
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
 
-  @@index([messageId])
+  @@unique([messageId, reactorId])
 }
 
 enum CustomFieldType {
@@ -467,4 +476,9 @@ enum Rsvp {
   MAYBE
   NO
   YES
+}
+
+enum ReactionType {
+  react
+  unreact
 }

@@ -7,12 +7,17 @@ import {
 import {Form, useFetcher, useLoaderData} from '@remix-run/react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
+import {z} from 'zod'
 import {type action as rootAction, type loader as rootLoader} from '~/root'
 import {cn} from '~/utils/misc'
 import {NavItem} from './nav_item'
-import {type NavbarProps, NavbarSchema} from './navbar'
+import {type NavbarProps} from './navbar_mobile'
 
 const fetcherKey = 'navbarExpanded'
+
+const NavbarSchema = z.object({
+	expanded: z.literal('true').or(z.literal('false')),
+})
 
 export function useNavbarExpanded() {
 	const data = useLoaderData<typeof rootLoader>()
