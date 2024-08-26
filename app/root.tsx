@@ -25,7 +25,7 @@ import tailwindStylesheetUrl from '~/assets/stylesheets/tailwind.css?url'
 import {Error} from '~/components/error.tsx'
 import {GeneralErrorBoundary} from '~/components/general_error_boundary.tsx'
 import {GlobalLoading} from '~/components/global_loading.tsx'
-import {Navbar, NavbarSchema} from '~/components/navbar.tsx'
+import {Navbar} from '~/components/navbar.tsx'
 import {ShowToast} from '~/components/show_toast.tsx'
 import {useNonce} from '~/providers/nonce_provider.ts'
 import {getUser, requireUser} from '~/utils/auth.server.ts'
@@ -37,6 +37,7 @@ import {createToastHeaders, getToast} from '~/utils/toast.server.ts'
 
 import {parseWithZod} from '@conform-to/zod'
 import type {ShouldRevalidateFunction} from '@remix-run/react'
+import {NavbarSchema} from './components/navbar_desktop'
 import {validatePostRequest} from './utils/forms.server'
 import {
 	getCrmExpirationDate,

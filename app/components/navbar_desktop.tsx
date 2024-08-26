@@ -15,7 +15,7 @@ import {type NavbarProps} from './navbar_mobile'
 
 const fetcherKey = 'navbarExpanded'
 
-const NavbarSchema = z.object({
+export const NavbarSchema = z.object({
 	expanded: z.literal('true').or(z.literal('false')),
 })
 
