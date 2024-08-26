@@ -47,6 +47,7 @@ import {UploadIcon} from '~/components/icons/upload_icon'
 import {Spinner} from '~/components/spinner.tsx'
 import {AspectRatio} from '~/components/ui/aspect-ratio'
 import {Button, buttonVariants} from '~/components/ui/button.tsx'
+import {Switch} from '~/components/ui/switch'
 import {deleteCloudflareImageTask} from '~/tasks/delete_cloudflare_image_task'
 import {requireUser} from '~/utils/auth.server.ts'
 import {uploadToCloudflare} from '~/utils/cloudflare.server'
@@ -348,6 +349,7 @@ export function EventForm({
 			return parseWithZod(formData, {schema: EventFormSchema})
 		},
 	})
+
 	const description = useInputControl(fields.description)
 	const address = fields.address.getFieldset()
 	const isPending = useIsPending()
@@ -377,6 +379,9 @@ export function EventForm({
 	const [imageLoaded, setImageLoaded] = useState(false)
 	const aspectRatio = useRef<HTMLDivElement>(null)
 	const [height, setHeight] = useState(400)
+	const [showDescription, setShowDescription] = useState(
+		Boolean(event?.description),
+	)
 
 	useEffect(() => {
 		function handleResize() {
@@ -592,11 +597,24 @@ export function EventForm({
 							textareaProps={{...getTextareaProps(fields.description)}}
 							labelProps={{
 								htmlFor: fields.description.id,
-								children: 'Description',
+								children: (
+									<div className="flex items-center justify-between">
+										Description
+										<Switch
+											checked={showDescription}
+											onCheckedChange={setShowDescription}
+										/>
+									</div>
+								),
 								className: 'text-secondary-700',
 							}}
 							errors={fields.description.errors}
-							wrapperClassName="wrapper"
+							wrapperClassName={cn(
+								'wrapper',
+								cn({
+									'opacity-0': !showDescription,
+								}),
+							)}
 							field={description}
 						/>
 					</div>

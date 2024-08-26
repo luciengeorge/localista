@@ -1,5 +1,5 @@
 import {type Connection, type User} from '@prisma/client'
-import {logger, task} from '@trigger.dev/sdk/v3'
+import {task} from '@trigger.dev/sdk/v3'
 import {type z} from 'zod'
 import {
 	InstagramApi,
@@ -29,8 +29,6 @@ export const fetchInstagramMessagesTask = task({
 		while (next && !fetchedMessages.has(next)) {
 			const response = await api.conversation(conversationId, next)
 			fetchedMessages.add(next)
-			console.log({response})
-			logger.info('fetchInstagramMessagesTask', {response})
 			messages.push(...response.messages.data)
 			next = response.messages.paging.next
 		}
