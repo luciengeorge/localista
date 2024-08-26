@@ -18,7 +18,6 @@ export const fetchInstagramMessagesTask = task({
 		}
 		conversationId: string
 	}) => {
-		logger.info('connection', connection)
 		const api = new InstagramApi(connection)
 		const fetchedMessages = new Set<string>()
 		const messages: z.infer<
@@ -30,6 +29,8 @@ export const fetchInstagramMessagesTask = task({
 		while (next && !fetchedMessages.has(next)) {
 			const response = await api.conversation(conversationId, next)
 			fetchedMessages.add(next)
+			console.log({response})
+			logger.info('fetchInstagramMessagesTask', {response})
 			messages.push(...response.messages.data)
 			next = response.messages.paging.next
 		}

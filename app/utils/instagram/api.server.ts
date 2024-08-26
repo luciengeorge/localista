@@ -91,6 +91,16 @@ export const InstagramMessagesSchema = z.object({
 	}),
 })
 
+export const InstagramErrorSchema = z.object({
+	error: z.object({
+		message: z.string(),
+		type: z.string(),
+		code: z.number(),
+		error_subcode: z.number().optional(),
+		fbtrace_id: z.string().optional(),
+	}),
+})
+
 export class InstagramApi implements Api {
 	private id: string
 	private accessToken: string
@@ -107,16 +117,27 @@ export class InstagramApi implements Api {
 		this.id = connection.id
 		this.providerId = connection.providerId
 		this.session = session
-		this.api = ky.extend({
+		this.api = ky.create({
 			hooks: {
 				afterResponse: [
 					async (request, options, response) => {
-						if (response.status === 400) {
-							await this.refreshAccessToken()
-							return this.api(request, {...options, retry: 0})
-						}
+						try {
+							const responseClone = response.clone()
+							const body = await responseClone.json()
+							const parsedBody = InstagramErrorSchema.safeParse(body)
+							if (
+								response.status === 400 &&
+								parsedBody.success &&
+								parsedBody.data.error.code === 190
+							) {
+								await this.refreshAccessToken()
+								return ky(request, {...options, retry: 1})
+							}
 
-						return response
+							return response
+						} catch (error) {
+							return ky(request, {...options, retry: 1})
+						}
 					},
 				],
 			},

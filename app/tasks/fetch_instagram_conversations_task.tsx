@@ -1,5 +1,5 @@
 import {type Connection, type User} from '@prisma/client'
-import {task} from '@trigger.dev/sdk/v3'
+import {logger, task} from '@trigger.dev/sdk/v3'
 import {type z} from 'zod'
 import {
 	InstagramApi,
@@ -30,9 +30,11 @@ export const fetchInstagramConversationsTask = task({
 			conversations.push(...nextResponse.data)
 			next = nextResponse.paging.next
 		}
+		logger.info(`fetchInstagramConversationsTask ${conversations.length}`)
+		if (conversations.length === 0) return
 
 		fetchInstagramMessagesTask.batchTrigger(
-			conversations.map(conversation => ({
+			conversations.slice(0, 1).map(conversation => ({
 				payload: {
 					connection,
 					conversationId: conversation.id,

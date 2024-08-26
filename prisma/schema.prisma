@@ -6,10 +6,8 @@ generator client {
   previewFeatures = ["omitApi", "fullTextSearch", "relationJoins"]
 }
 
-generator markdown {
-  provider = "prisma-markdown"
-  output   = "./ERD.md"
-  title    = "Localista ERD"
+generator dbml {
+  provider = "prisma-dbml-generator"
 }
 
 datasource db {
