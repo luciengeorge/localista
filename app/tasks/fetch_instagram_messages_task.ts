@@ -1,5 +1,5 @@
 import {type Connection, type User} from '@prisma/client'
-import {task} from '@trigger.dev/sdk/v3'
+import {logger, task} from '@trigger.dev/sdk/v3'
 import {type z} from 'zod'
 import {
 	InstagramApi,
@@ -18,6 +18,7 @@ export const fetchInstagramMessagesTask = task({
 		}
 		conversationId: string
 	}) => {
+		logger.info('connection', connection)
 		const api = new InstagramApi(connection)
 		const fetchedMessages = new Set<string>()
 		const messages: z.infer<
@@ -34,14 +35,14 @@ export const fetchInstagramMessagesTask = task({
 		}
 
 		await Promise.all(
-			messages.map(async message => {
-				return getMessage({
+			messages.map(async message =>
+				getMessage({
 					instagramApi: api,
 					messageId: message.id,
 					providerId: connection.providerId,
 					userId: connection.user.id,
-				})
-			}),
+				}),
+			),
 		)
 	},
 })

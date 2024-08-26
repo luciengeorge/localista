@@ -4,8 +4,7 @@ import {
 	ProviderNameSchema,
 	providerLabels,
 } from '~/components/provider_connection_form.tsx'
-import {fetchInstagramConversationsTask} from '~/tasks/fetch_instagram_conversations_task'
-import {subscribeToInstagramWebhooksTask} from '~/tasks/susbcribe_to_instagram_webhooks_task'
+import {postInstagramAuthenticationTask} from '~/tasks/post_instagram_authentication_task'
 import {authenticator, requireUser} from '~/utils/auth.server.ts'
 import {connectionSessionStorage} from '~/utils/connections.server'
 import {prisma} from '~/utils/db.server'
@@ -99,11 +98,9 @@ export const loader = defineLoader(async ({request, params}) => {
 		// 	})
 		// 	break
 		case InstagramStrategyName:
-			// await postInstagramAuthenticationTask.trigger({
-			// 	connection,
-			// })
-			await subscribeToInstagramWebhooksTask.trigger({connection})
-			await fetchInstagramConversationsTask.trigger({connection})
+			void postInstagramAuthenticationTask.trigger({
+				connection,
+			})
 			connectionSession.set(
 				authenticator.sessionStrategyKey,
 				InstagramStrategyName,
