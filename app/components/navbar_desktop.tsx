@@ -8,29 +8,23 @@ import {Form, useFetcher, useLoaderData} from '@remix-run/react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {z} from 'zod'
-import {type action as rootAction, type loader as rootLoader} from '~/root'
+import {
+	navbarFetcherKey,
+	useNavbarExpanded,
+	type action as rootAction,
+	type loader as rootLoader,
+} from '~/root'
 import {cn} from '~/utils/misc'
 import {NavItem} from './nav_item'
 import {type NavbarProps} from './navbar_mobile'
-
-const fetcherKey = 'navbarExpanded'
 
 export const NavbarSchema = z.object({
 	expanded: z.literal('true').or(z.literal('false')),
 })
 
-export function useNavbarExpanded() {
-	const data = useLoaderData<typeof rootLoader>()
-	const fetcher = useFetcher<typeof rootAction>({key: fetcherKey})
-	const expanded = fetcher?.formData?.get('expanded')
-	if (expanded === 'true' || expanded === 'false') return expanded === 'true'
-
-	return data.navbarExpanded || false
-}
-
 export function NavbarDesktop({links}: NavbarProps) {
 	const {user} = useLoaderData<typeof rootLoader>()
-	const fetcher = useFetcher<typeof rootAction>({key: fetcherKey})
+	const fetcher = useFetcher<typeof rootAction>({key: navbarFetcherKey})
 	const navbarExpanded = useNavbarExpanded()
 	const [form, fields] = useForm({
 		constraint: getZodConstraint(NavbarSchema),

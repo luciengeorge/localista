@@ -1,9 +1,9 @@
 import {NavLink} from '@remix-run/react'
 import {useState} from 'react'
 import {match} from 'ts-pattern'
+import {useNavbarExpanded} from '~/root'
 import {cn} from '~/utils/misc'
 import {CommandMenu} from './command_menu'
-import {useNavbarExpanded} from './navbar_desktop'
 import {type NavItemProp} from './navbar_mobile'
 import {
 	Tooltip,

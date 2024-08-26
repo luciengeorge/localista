@@ -12,6 +12,7 @@ import {
 	Outlet,
 	Scripts,
 	ScrollRestoration,
+	useFetcher,
 	useLoaderData,
 } from '@remix-run/react'
 import {AuthenticityTokenProvider} from 'remix-utils/csrf/react'
@@ -44,6 +45,16 @@ import {
 	navbarStorage,
 	navCookieKey,
 } from './utils/navbar.server'
+
+export const navbarFetcherKey = 'navbarExpanded'
+export function useNavbarExpanded() {
+	const data = useLoaderData<typeof loader>()
+	const fetcher = useFetcher<typeof action>({key: navbarFetcherKey})
+	const expanded = fetcher?.formData?.get('expanded')
+	if (expanded === 'true' || expanded === 'false') return expanded === 'true'
+
+	return data.navbarExpanded || false
+}
 
 export const links: LinksFunction = () => {
 	return [
