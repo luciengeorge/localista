@@ -5,7 +5,7 @@ import {
 } from '@remix-run/node'
 import {ProviderNameSchema} from '~/components/provider_connection_form'
 import {handleInstagramWebhook} from '~/utils/instagram/webhook.server'
-import {InstagramStrategyName} from '~/utils/providers/instagram.server'
+import {InstagramStrategyName} from '~/utils/strategies/instagram.server'
 
 export const loader = defineLoader(async ({request}) => {
 	const searchParams = new URLSearchParams(request.url.split('?')[1])
