@@ -29,7 +29,6 @@ model Client {
   contacts     Contact[]
   groups       Group[]
   tags         Tag[]
-  templates    Template[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -233,6 +232,7 @@ model Event {
   image       EventImage?
   guests      Guest[]
   tasks       Task[]
+  templates   Template[]
 
   @@index([clientId])
 }
@@ -361,16 +361,16 @@ model Task {
 }
 
 model Template {
-  id        String   @id @default(cuid())
-  name      String
+  id        String       @id @default(cuid())
+  type      TemplateType
   body      String
   channel   Channel
-  clientId  String
-  client    Client   @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  eventId   String
+  event     Event        @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
 
-  @@unique([clientId, name])
+  @@unique([eventId, type])
 }
 
 model Message {
@@ -419,6 +419,11 @@ enum Channel {
   TELEGRAM
   TWITTER
   WHATSAPP
+}
+
+enum TemplateType {
+  INVITATION
+  FOLLOW_UP
 }
 
 enum CustomFieldDataType {

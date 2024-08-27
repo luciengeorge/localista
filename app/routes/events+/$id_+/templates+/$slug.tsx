@@ -1,6 +1,9 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {Channel} from '@prisma/client'
-import {unstable_defineLoader as defineLoader} from '@remix-run/node'
+import {
+	unstable_data as data,
+	unstable_defineLoader as defineLoader,
+} from '@remix-run/node'
 import {z} from 'zod'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
@@ -41,19 +44,26 @@ export const loader = defineLoader(async ({request, params}) => {
 	await requireUser(request)
 
 	const slug = params.slug
+	const eventId = params.id
+	invariantResponse(eventId, 'Event ID is required', {status: 400})
 	invariantResponse(slug, 'Slug is required', {status: 400})
 
 	const result = SlugSchema.safeParse(slug)
 	invariantResponse(result.success, 'Invalid slug', {status: 400})
 
-	const data = result.data
 	const templates = await prisma.template.findMany({
 		where: {
-			channel: getCommunicationChannel(data),
+			channel: getCommunicationChannel(result.data),
+			eventId,
+		},
+		select: {
+			id: true,
 		},
 	})
 
-	return {slug: result.data}
+	return data({slug: result.data, templates})
 })
 
-export default function Template() {}
+export default function Template() {
+	return null
+}
