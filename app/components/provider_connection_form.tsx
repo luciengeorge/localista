@@ -7,10 +7,12 @@ import {useIsPending} from '../utils/misc'
 
 // const SALESFORCE_PROVIDER_NAME = 'salesforce'
 const INSTAGRAN_PROVIDER_NAME = 'instagram'
+const GOOGLE_PROVIDER_NAME = 'google'
 
 export const providerNames = [
 	// SALESFORCE_PROVIDER_NAME,
 	INSTAGRAN_PROVIDER_NAME,
+	GOOGLE_PROVIDER_NAME,
 ] as const
 export const ProviderNameSchema = z.enum(providerNames)
 export type ProviderName = z.infer<typeof ProviderNameSchema>
@@ -18,6 +20,7 @@ export type ProviderName = z.infer<typeof ProviderNameSchema>
 export const providerLabels: Record<ProviderName, string> = {
 	// [SALESFORCE_PROVIDER_NAME]: 'Salesforce',
 	[INSTAGRAN_PROVIDER_NAME]: 'Instagram',
+	[GOOGLE_PROVIDER_NAME]: 'Google',
 } as const
 
 export function ProviderConnectionForm({

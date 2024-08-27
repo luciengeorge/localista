@@ -31,12 +31,12 @@ export function Connection({
 					<div
 						className={cn({
 							'bg-red-500 rounded-full size-12 flex items-center justify-center':
-								connection.providerName === 'email',
+								connection.providerName === 'google',
 						})}
 					>
 						<Icon
 							className={cn(
-								connection.providerName === 'email' ? 'size-8' : 'size-12',
+								connection.providerName === 'google' ? 'size-8' : 'size-12',
 							)}
 						/>
 					</div>

@@ -1,5 +1,6 @@
 import {createCookieSessionStorage} from '@remix-run/node'
 import {type ProviderName} from '../components/provider_connection_form.tsx'
+import {GoogleProvider} from './providers/google.server.ts'
 import {InstagramProvider} from './providers/instagram.server.ts'
 import {type AuthProvider} from './providers/provider.ts'
 
@@ -17,4 +18,5 @@ export const connectionSessionStorage = createCookieSessionStorage({
 
 export const providers: Record<ProviderName, AuthProvider> = {
 	instagram: new InstagramProvider(),
+	google: new GoogleProvider(),
 }

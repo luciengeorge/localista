@@ -1,3 +1,4 @@
+import {invariantResponse} from '@epic-web/invariant'
 import {ChevronLeftIcon} from '@heroicons/react/24/outline'
 import {ChevronRightIcon} from '@radix-ui/react-icons'
 import {unstable_defineLoader as defineLoader} from '@remix-run/node'
@@ -76,12 +77,11 @@ export const channels = [
 	},
 ]
 
-export const loader = defineLoader(async ({request}) => {
+export const loader = defineLoader(async ({request, params}) => {
 	await requireUser(request)
+	const eventId = params.id
+	invariantResponse(eventId, 'Event ID is required', {status: 400})
 
-	const url = new URL(request.url)
-	const searchParams = url.searchParams
-	const eventId = searchParams.get('eventId')
 	return {eventId}
 })
 

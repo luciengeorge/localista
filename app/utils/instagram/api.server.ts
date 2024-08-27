@@ -6,13 +6,15 @@ import {z} from 'zod'
 import {authenticator} from '../auth.server'
 import {prisma} from '../db.server'
 import {
-	InstagramStrategyName,
 	type InstagramAppUserSchema,
-	type InstagramFields,
 	type InstagramUserSchema,
 	type LongLivedAccessTokenSchema,
 } from '../providers/instagram.server'
 import {type Api} from '../providers/provider'
+import {
+	type InstagramFields,
+	InstagramStrategyName,
+} from '../strategies/instagram.server'
 
 export const INSTAGRAM_REDIRECT_URI =
 	'https://localista.ngrok.app/auth/instagram/callback'

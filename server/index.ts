@@ -117,18 +117,29 @@ app.use(
 					...(MODE === 'development' ? ['ws:'] : []),
 					"'self'",
 					'https://api.placekit.co',
-					'https://localista.ngrok.app',
+					...(MODE === 'development'
+						? [
+								'ws:',
+								'wss:',
+								'https:',
+								'http:',
+								'https://*.ngrok.app',
+								'wss://*.ngrok.app',
+							]
+						: []),
 				].filter(Boolean),
 				'default-src': ["'self'"],
 				'script-src': [
 					"'self'",
 					"'strict-dynamic'",
+					...(MODE === 'development' ? ["'unsafe-eval'"] : []),
 					// @ts-expect-error
 					(_req, res) => `'nonce-${res.locals.cspNonce}'`,
 				],
 				'script-src-elem': [
 					"'self'",
 					"'strict-dynamic'",
+					...(MODE === 'development' ? ["'unsafe-eval'"] : []),
 					// @ts-expect-error
 					(_req, res) => `'nonce-${res.locals.cspNonce}'`,
 				],
@@ -141,7 +152,7 @@ app.use(
 					"'self'",
 					'data:',
 					process.env.NODE_ENV === 'production'
-						? 'https://*.localista.club'
+						? 'https://*.localista.ai'
 						: 'http://localhost:3000',
 					'https://flagcdn.com',
 					'*',

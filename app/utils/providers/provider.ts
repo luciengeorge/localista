@@ -1,4 +1,4 @@
-import {type OAuth2Profile, type OAuth2Strategy} from 'remix-auth-oauth2'
+import {type OAuth2Strategy} from 'remix-auth-oauth2'
 
 export type ProviderUser = {
 	id: string
@@ -10,11 +10,7 @@ export type ProviderUser = {
 }
 
 export interface AuthProvider {
-	getAuthStrategy(): OAuth2Strategy<
-		ProviderUser,
-		OAuth2Profile,
-		Record<string, string | number | null>
-	>
+	getAuthStrategy(): OAuth2Strategy<ProviderUser, any, any>
 }
 
 export interface Api {

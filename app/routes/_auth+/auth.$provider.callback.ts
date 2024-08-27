@@ -10,8 +10,9 @@ import {connectionSessionStorage} from '~/utils/connections.server'
 import {prisma} from '~/utils/db.server'
 import {combineHeaders} from '~/utils/misc'
 import {handleCallbacks} from '~/utils/providers/callbacks.server'
-import {InstagramStrategyName} from '~/utils/providers/instagram.server'
 import {destroyRedirectToHeader} from '~/utils/redirect-cookie.server.ts'
+import {GoogleStrategyDefaultName} from '~/utils/strategies/google.server'
+import {InstagramStrategyName} from '~/utils/strategies/instagram.server'
 import {redirectWithToast} from '~/utils/toast.server.ts'
 
 export const destroyRedirectTo = {
@@ -24,7 +25,6 @@ export const loader = defineLoader(async ({request, params}) => {
 	const providerName = ProviderNameSchema.parse(params.provider)
 	const label = providerLabels[providerName]
 	const profile = await handleCallbacks(request, providerName, label)
-
 	const existingConnection = await prisma.connection.findUnique({
 		select: {userId: true},
 		where: {
@@ -90,13 +90,6 @@ export const loader = defineLoader(async ({request, params}) => {
 	connectionSession.set(authenticator.sessionKey, profile)
 
 	switch (providerName) {
-		// case 'salesforce':
-		// 	await postSalesforceConnectionTask.trigger({
-		// 		profile,
-		// 		clientId: client.id,
-		// 		connection,
-		// 	})
-		// 	break
 		case InstagramStrategyName:
 			void postInstagramAuthenticationTask.trigger({
 				connection,
@@ -117,6 +110,18 @@ export const loader = defineLoader(async ({request, params}) => {
 						'set-cookie':
 							await connectionSessionStorage.commitSession(connectionSession),
 					}),
+				},
+			)
+		case GoogleStrategyDefaultName:
+			return await redirectWithToast(
+				'/settings',
+				{
+					title: `Your ${label} account has been connected`,
+					status: 'success',
+					description: 'We are now syncing your data',
+				},
+				{
+					headers: destroyRedirectTo,
 				},
 			)
 		default:

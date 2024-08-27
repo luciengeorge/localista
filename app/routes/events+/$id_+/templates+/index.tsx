@@ -1,11 +1,10 @@
+import {unstable_defineLoader as defineLoader} from '@remix-run/node'
 import {Link} from '@remix-run/react'
 import {buttonVariants} from '~/components/ui/button'
 import {Card, CardContent, CardHeader} from '~/components/ui/card'
+import {requireUser} from '~/utils/auth.server'
 import {cn} from '~/utils/misc'
 import {channels} from '../templates'
-
-import {unstable_defineLoader as defineLoader} from '@remix-run/node'
-import {requireUser} from '~/utils/auth.server'
 
 export const loader = defineLoader(async ({request}) => {
 	await requireUser(request)
@@ -40,7 +39,7 @@ export default function TemplatesIndex() {
 					</CardHeader>
 					<CardContent className="flex items-center justify-end">
 						<Link
-							to={`/templates/${channel.handle}`}
+							to={`./${channel.handle}`}
 							className={buttonVariants({variant: 'primary'})}
 						>
 							Manage templates

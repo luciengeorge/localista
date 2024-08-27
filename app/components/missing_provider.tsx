@@ -15,8 +15,15 @@ export function MissingProvider({provider}: {provider: string}) {
 		<Card>
 			<CardHeader>
 				<div className="flex items-center gap-3">
-					<div>
-						<Icon className={cn('size-12')} />
+					<div
+						className={cn({
+							'bg-red-500 rounded-full size-12 flex items-center justify-center':
+								providerName === 'google',
+						})}
+					>
+						<Icon
+							className={cn(providerName === 'google' ? 'size-8' : 'size-12')}
+						/>
 					</div>
 					<div>
 						<h3 className="text-lg font-semibold">{providerName}</h3>

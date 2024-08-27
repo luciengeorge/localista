@@ -9,9 +9,9 @@ import {
 import {authenticator} from '../auth.server'
 import {type providers} from '../connections.server'
 import {getRedirectCookieValue} from '../redirect-cookie.server'
+import {InstagramStrategyName} from '../strategies/instagram.server'
 import {redirectWithToast} from '../toast.server'
 import {
-	InstagramStrategyName,
 	LongLivedAccessTokenSchema,
 	ShortLivedResponseSchema,
 	UserProfileSchema,

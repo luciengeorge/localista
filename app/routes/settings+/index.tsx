@@ -15,7 +15,7 @@ import {MissingProvider} from '~/components/missing_provider'
 
 export const icons = {
 	instagram: InstgramIcon,
-	email: EmailIcon,
+	google: EmailIcon,
 	whatsapp: WhatsappIcon,
 	linkedin: LinkedinIcon,
 	telegram: TelegramIcon,

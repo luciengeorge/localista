@@ -133,38 +133,6 @@ model Url {
   @@unique([clientId, name])
 }
 
-// model Account {
-//   id                  String               @id @default(cuid())
-//   name                String
-//   salesforceId        String
-//   phone               String?
-//   type                String?
-//   createdAt           DateTime             @default(now())
-//   updatedAt           DateTime             @updatedAt
-//   client              Client               @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-//   clientId            String
-//   contacts            Contact[]
-//   addresses           Address[]
-//   accountCustomFields AccountCustomField[]
-
-//   @@unique([salesforceId])
-//   @@index([clientId])
-// }
-
-// model AccountCustomField {
-//   id            String      @id @default(cuid())
-//   value         String?
-//   customField   CustomField @relation(fields: [customFieldId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-//   customFieldId String
-//   account       Account     @relation(fields: [accountId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-//   accountId     String
-
-//   createdAt DateTime @default(now())
-//   updatedAt DateTime @updatedAt
-
-//   @@unique([customFieldId, accountId])
-// }
-
 model ContactCustomField {
   id            String      @id @default(cuid())
   data          Json?       @default("{}")
@@ -449,6 +417,7 @@ enum Channel {
   INSTAGRAM
   LINKEDIN
   TELEGRAM
+  TWITTER
   WHATSAPP
 }
 

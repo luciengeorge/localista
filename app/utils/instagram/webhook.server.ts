@@ -3,7 +3,7 @@ import {unstable_data as data} from '@remix-run/node'
 import {z} from 'zod'
 import {connectionSessionStorage} from '../connections.server'
 import {prisma} from '../db.server'
-import {InstagramStrategyName} from '../providers/instagram.server'
+import {InstagramStrategyName} from '../strategies/instagram.server'
 import {InstagramApi} from './api.server'
 
 const WebhookTypes = z.enum(['message', 'reaction', 'read', 'postback'])

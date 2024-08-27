@@ -47,7 +47,7 @@ export function EventActions({eventId}: {eventId: string}) {
 					</Card>
 				</Link>
 				<Link
-					to={{pathname: '/templates', search: `?eventId=${eventId}`}}
+					to={{pathname: './templates', search: `?eventId=${eventId}`}}
 					prefetch="intent"
 				>
 					<Card className="flex flex-col justify-between">
