@@ -11,7 +11,7 @@ import {
 	SelectValue,
 } from './ui/select'
 
-export function EventActions() {
+export function EventActions({eventId}: {eventId: string}) {
 	return (
 		<div className="border p-6 rounded-lg flex flex-col gap-10">
 			<h3 className="shrink-0">Actions</h3>
@@ -46,7 +46,10 @@ export function EventActions() {
 						</CardFooter>
 					</Card>
 				</Link>
-				<Link to="./templates" prefetch="intent">
+				<Link
+					to={{pathname: './templates', search: `?eventId=${eventId}`}}
+					prefetch="intent"
+				>
 					<Card className="flex flex-col justify-between">
 						<CardHeader className="items-end">
 							<Select defaultValue="not-started">

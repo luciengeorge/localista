@@ -6,29 +6,30 @@ import {validatePostRequest} from '~/utils/forms.server'
 import {redirectWithToast} from '~/utils/toast.server.ts'
 
 export async function action({request, params}: ActionFunctionArgs) {
-	const {client} = await requireUser(request)
+	const {user} = await requireUser(request)
 	await validatePostRequest(request)
 
 	const providerName = ProviderNameSchema.parse(params.provider)
 	prisma.$transaction([
-		prisma.connection.deleteMany({
+		prisma.connection.delete({
 			where: {
-				providerName,
-				AND: {
-					clientId: client.id,
+				userId_providerName: {
+					providerName,
+					userId: user.id,
 				},
 			},
 		}),
-		prisma.url.deleteMany({
-			where: {
-				clientId: client.id,
-			},
-		}),
-		prisma.customField.deleteMany({
-			where: {
-				clientId: client.id,
-			},
-		}),
+
+		// prisma.url.deleteMany({
+		// 	where: {
+		// 		userId: user.id,
+		// 	},
+		// }),
+		// prisma.customField.deleteMany({
+		// 	where: {
+		// 		userId: user.id,
+		// 	},
+		// }),
 		// prisma.account.deleteMany({
 		// 	where: {
 		// 		clientId: client.id,

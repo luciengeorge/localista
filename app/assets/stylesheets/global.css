@@ -18,3 +18,14 @@ section:has(ol.toasts-wrapper) {
 textarea {
 	field-sizing: content;
 }
+
+.scroll-snap-end {
+	scroll-snap-type: y proximity;
+	align-content: end;
+}
+
+.scroll-snap-end::after {
+	display: block;
+	content: '';
+	scroll-snap-align: end;
+}

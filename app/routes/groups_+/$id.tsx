@@ -16,6 +16,7 @@ import {Link, Outlet, useFetcher, useLoaderData} from '@remix-run/react'
 import {useState} from 'react'
 import {ConfirmDeleteDialog} from '~/components/confirm_delete_dialog'
 import {ContactsTable, EmptyState} from '~/components/contacts_table'
+import {H1} from '~/components/h1'
 import {EditIcon} from '~/components/icons/edit_icon'
 import {TrashIcon} from '~/components/icons/trash_icon'
 import {UserRemoveIcon} from '~/components/icons/user_remove_icon'
@@ -195,7 +196,7 @@ export default function Group() {
 		<>
 			<div className="flex flex-col h-[calc(100dvh-172px)]">
 				<div className="flex items-center justify-between mb-10">
-					<h1>{group.name}</h1>
+					<H1>{group.name}</H1>
 					<div className="flex items-center justify-end">
 						<Link
 							to="./edit"

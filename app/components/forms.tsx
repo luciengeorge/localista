@@ -8,7 +8,7 @@ import {
 	type ComboboxProps,
 } from '@headlessui/react'
 import {CheckIcon, ChevronUpDownIcon} from '@heroicons/react/24/outline'
-import React, {useId, useMemo, useState} from 'react'
+import React, {useEffect, useId, useMemo, useState} from 'react'
 import {cn} from '~/utils/misc'
 import {Checkbox, type CheckboxProps} from './checkbox.tsx'
 import {Label} from './label.tsx'
@@ -34,7 +34,7 @@ export function ErrorList({id, errors}: {errors?: ListOfErrors; id?: string}) {
 
 interface FieldProps {
 	labelProps: React.LabelHTMLAttributes<HTMLLabelElement>
-	inputProps: React.InputHTMLAttributes<HTMLInputElement>
+	inputProps: React.InputHTMLAttributes<HTMLInputElement> & {key?: string}
 	errors?: ListOfErrors
 	className?: string
 	suffix?: string | React.ReactNode
@@ -83,7 +83,7 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 						aria-describedby={errorId}
 						ref={ref}
 						{...inputProps}
-						key={id}
+						key={inputProps.key || id}
 						className={cn(
 							{
 								'pl-10': prefix,
@@ -110,7 +110,9 @@ Field.displayName = 'Field'
 
 type TextAreaFieldProps = {
 	labelProps: React.LabelHTMLAttributes<HTMLLabelElement>
-	textareaProps: React.TextareaHTMLAttributes<HTMLTextAreaElement>
+	textareaProps: React.TextareaHTMLAttributes<HTMLTextAreaElement> & {
+		key?: string
+	}
 	errors?: ListOfErrors
 	className?: string
 	wrapperClassName?: string
@@ -123,6 +125,7 @@ export const TextareaField = React.forwardRef<
 	const fallbackId = useId()
 	const id = textareaProps.id ?? textareaProps.name ?? fallbackId
 	const errorId = errors?.length ? `${id}-error` : undefined
+
 	return (
 		<div className={className}>
 			<Label htmlFor={id} {...labelProps} />
@@ -132,6 +135,7 @@ export const TextareaField = React.forwardRef<
 					aria-invalid={errorId ? true : undefined}
 					aria-describedby={errorId}
 					{...textareaProps}
+					key={textareaProps.key}
 					ref={ref}
 				/>
 			</div>
@@ -273,12 +277,7 @@ export function ComboboxField({
 	const fallbackId = useId()
 	const id = inputProps.id ?? fallbackId
 	const errorId = errors?.length ? `${id}-error` : undefined
-	const defautlSelected = records.find(
-		record => record.value === inputProps.defaultValue,
-	)
-	const [selected, setSelected] = useState<Array<ComboboxRecord>>(
-		(defautlSelected ? [defautlSelected] : []).filter(Boolean),
-	)
+	const [selected, setSelected] = useState<Array<ComboboxRecord>>([])
 	const [query, setQuery] = useState('')
 	const fitleredRecords = useMemo(() => {
 		return query === ''
@@ -308,6 +307,15 @@ export function ComboboxField({
 		return undefined
 	}, [propsDefaultValue, records])
 
+	useEffect(() => {
+		const defaultSelected = records.find(
+			record =>
+				record.value === inputProps.defaultValue ||
+				record.value === inputProps.value,
+		)
+		setSelected((defaultSelected ? [defaultSelected] : []).filter(Boolean))
+	}, [inputProps.defaultValue, inputProps.value, records])
+
 	return (
 		<div className={className}>
 			<Combobox
@@ -329,7 +337,7 @@ export function ComboboxField({
 							<ComboboxInput<ComboboxRecord[]>
 								id={id}
 								className={cn(
-									'flex min-h-9 w-full rounded-md border border-input bg-white/50 px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-slate-400 focus:!border-input focus:!outline-none focus:!ring-1 focus:!ring-ring focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50',
+									'flex min-h-9 w-full rounded-md border border-input bg-white/50 px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-gray-400 focus:!border-input focus:!outline-none focus:!ring-1 focus:!ring-ring focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50',
 									inputClassName,
 								)}
 								aria-invalid={errorId ? true : undefined}

@@ -1,10 +1,10 @@
 import {type CustomField} from '@prisma/client'
 import {type Params} from '@remix-run/react'
 import {BASE, PAGE_SIZE} from '~/routes/contacts'
+import {ContactFormSchema} from '~/routes/contacts+/__contact_form'
 import {requireUser} from './auth.server'
 import {contactsCookieKey, contactsStorage} from './crm.server'
 import {prisma} from './db.server'
-import {ContactSchema} from './salesforce/schema.server'
 
 export async function fetchContacts(
 	request: Request,
@@ -18,7 +18,7 @@ export async function fetchContacts(
 	const searchQuery = searchParams.get('q') || undefined
 	const page = searchParams.get('page') || '1'
 	const sortBy = searchParams.get('sortBy') || 'firstName'
-	const parsedSortBy = Object.keys(ContactSchema).includes(sortBy)
+	const parsedSortBy = Object.keys(ContactFormSchema).includes(sortBy)
 		? sortBy
 		: 'firstName'
 	const direction = searchParams.get('direction') || 'asc'

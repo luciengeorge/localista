@@ -45,3 +45,7 @@
 .ProseMirror {
 	white-space: pre-wrap;
 }
+
+.pka-active {
+	@apply !bg-primary-500 !text-white;
+}

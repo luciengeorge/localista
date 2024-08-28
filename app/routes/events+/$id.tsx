@@ -46,6 +46,7 @@ import {redirectWithToast} from '~/utils/toast.server'
 
 import {unstable_defineAction as defineAction} from '@remix-run/node'
 import {EventActions} from '~/components/event_actions'
+import {H1} from '~/components/h1'
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 
@@ -319,7 +320,7 @@ export default function EventDetails() {
 				)}
 				<div className="border p-6 rounded-lg flex flex-col gap-10">
 					<div className="flex items-center justify-between">
-						<h1 className="shrink-0 mb-10">Event Details</h1>
+						<H1 className="shrink-0 mb-10">Event Details</H1>
 						<div className="flex items-center w-full justify-end gap-3">
 							<Link
 								to="./edit"
@@ -473,7 +474,7 @@ export default function EventDetails() {
 						</div>
 					</div>
 				</div>
-				<EventActions />
+				<EventActions eventId={event.id} />
 				<Tasks event={event} />
 			</div>
 			<Outlet />

@@ -15,7 +15,9 @@ export {action}
 export const loader = defineLoader(async ({request}) => {
 	await requireUser(request)
 
-	const referrer = getReferrerRoute(request)
+	const referrer = getReferrerRoute(request).includes('new')
+		? '/contacts'
+		: getReferrerRoute(request)
 	const customFields = await prisma.customField.findMany({
 		select: {
 			id: true,

@@ -47,6 +47,7 @@ import {UploadIcon} from '~/components/icons/upload_icon'
 import {Spinner} from '~/components/spinner.tsx'
 import {AspectRatio} from '~/components/ui/aspect-ratio'
 import {Button, buttonVariants} from '~/components/ui/button.tsx'
+import {Switch} from '~/components/ui/switch'
 import {deleteCloudflareImageTask} from '~/tasks/delete_cloudflare_image_task'
 import {requireUser} from '~/utils/auth.server.ts'
 import {uploadToCloudflare} from '~/utils/cloudflare.server'
@@ -358,16 +359,15 @@ export function EventForm({
 	const city = useInputControl(address.city)
 	const state = useInputControl(address.state)
 	const postalCode = useInputControl(address.postalCode)
-	const country = useInputControl(address.country)
 	const latitude = useInputControl(address.latitude)
 	const longitude = useInputControl(address.longitude)
-	// const isFieldSizingSupported = useSupportedCss('field-sizing:content')
+	const [country, setCountry] = useState(address.country.value)
 	client?.on('pick', (_value, item, _index) => {
+		setCountry(item.country)
 		street.change(item.name)
 		city.change(item.county || item.city)
 		state.change(item.county || item.city)
 		postalCode.change(item.zipcode[0])
-		country.change(item.country)
 		latitude.change(item.lat?.toString())
 		longitude.change(item.lng?.toString())
 	})
@@ -379,6 +379,9 @@ export function EventForm({
 	const [imageLoaded, setImageLoaded] = useState(false)
 	const aspectRatio = useRef<HTMLDivElement>(null)
 	const [height, setHeight] = useState(400)
+	const [showDescription, setShowDescription] = useState(
+		Boolean(event?.description),
+	)
 
 	useEffect(() => {
 		function handleResize() {
@@ -554,6 +557,7 @@ export function EventForm({
 									inputProps={{
 										...getInputProps(address.country, {type: 'text'}),
 										placeholder: 'Country',
+										defaultValue: country,
 									}}
 									labelProps={{
 										htmlFor: address.country.id,
@@ -593,11 +597,24 @@ export function EventForm({
 							textareaProps={{...getTextareaProps(fields.description)}}
 							labelProps={{
 								htmlFor: fields.description.id,
-								children: 'Description',
+								children: (
+									<div className="flex items-center justify-between">
+										Description
+										<Switch
+											checked={showDescription}
+											onCheckedChange={setShowDescription}
+										/>
+									</div>
+								),
 								className: 'text-secondary-700',
 							}}
 							errors={fields.description.errors}
-							wrapperClassName="wrapper"
+							wrapperClassName={cn(
+								'wrapper',
+								cn({
+									'opacity-0': !showDescription,
+								}),
+							)}
 							field={description}
 						/>
 					</div>

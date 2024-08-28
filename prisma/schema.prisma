@@ -6,6 +6,10 @@ generator client {
   previewFeatures = ["omitApi", "fullTextSearch", "relationJoins"]
 }
 
+generator dbml {
+  provider = "prisma-dbml-generator"
+}
+
 datasource db {
   provider  = "postgresql"
   url       = env("ACCELERATE_DATABASE_URL")
@@ -16,10 +20,7 @@ model Client {
   id           String        @id @default(cuid())
   name         String
   slug         String        @unique
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
   urls         Url[]
-  connections  Connection[]
   // accounts     Account[]
   users        User[]
   events       Event[]
@@ -28,6 +29,9 @@ model Client {
   contacts     Contact[]
   groups       Group[]
   tags         Tag[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model Domain {
@@ -42,17 +46,19 @@ model Domain {
 }
 
 model User {
-  id        String    @id @default(cuid())
-  email     String    @unique
-  name      String
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  password  Password?
-  sessions  Session[]
-  client    Client    @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  clientId  String
-  groups    Group[]
-  tasks     Task[]
+  id          String       @id @default(cuid())
+  email       String       @unique
+  name        String
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  password    Password?
+  sessions    Session[]
+  client      Client       @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  clientId    String
+  groups      Group[]
+  tasks       Task[]
+  connections Connection[]
+  messages    Message[]
 
   @@unique([clientId, email])
 }
@@ -94,22 +100,22 @@ model Verification {
 }
 
 model Connection {
-  id           String   @id @default(cuid())
+  id           String    @id @default(cuid())
   providerName String
   providerId   String
-  accessToken  String   @unique
+  accessToken  String    @unique
   refreshToken String?
-  instanceUrl  String
+  expiresAt    DateTime?
   tokenType    String
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
 
-  client   Client @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  clientId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  userId String
 
   @@unique([providerName, providerId])
-  @@unique([clientId, providerName])
-  @@index([clientId])
+  @@unique([userId, providerName])
+  @@index([userId])
 }
 
 model Url {
@@ -125,38 +131,6 @@ model Url {
   @@unique([clientId, value])
   @@unique([clientId, name])
 }
-
-// model Account {
-//   id                  String               @id @default(cuid())
-//   name                String
-//   salesforceId        String
-//   phone               String?
-//   type                String?
-//   createdAt           DateTime             @default(now())
-//   updatedAt           DateTime             @updatedAt
-//   client              Client               @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-//   clientId            String
-//   contacts            Contact[]
-//   addresses           Address[]
-//   accountCustomFields AccountCustomField[]
-
-//   @@unique([salesforceId])
-//   @@index([clientId])
-// }
-
-// model AccountCustomField {
-//   id            String      @id @default(cuid())
-//   value         String?
-//   customField   CustomField @relation(fields: [customFieldId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-//   customFieldId String
-//   account       Account     @relation(fields: [accountId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-//   accountId     String
-
-//   createdAt DateTime @default(now())
-//   updatedAt DateTime @updatedAt
-
-//   @@unique([customFieldId, accountId])
-// }
 
 model ContactCustomField {
   id            String      @id @default(cuid())
@@ -176,27 +150,30 @@ model Contact {
   id                            String               @id @default(cuid())
   email                         String?
   firstName                     String?
-  lastName                      String
+  lastName                      String?
   birthdate                     String?
   description                   String?
   phone                         String?
-  salesforceId                  String?
-  instagramHandle               String?
+  // salesforceId                  String?
+  instagramHandle               String?              @unique
   createdAt                     DateTime             @default(now())
   updatedAt                     DateTime             @updatedAt
   // account                       Account?             @relation(fields: [accountId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   // accountId                     String?
   client                        Client               @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   clientId                      String
+  igsid                         String?
   contactCustomFields           ContactCustomField[]
   image                         ContactImage?
   guests                        Guest[]
   preferredCommunicationChannel Channel              @default(EMAIL)
   members                       GroupMember[]
   contactTags                   ContactTag[]
+  messages                      Message[]
   // @@index([accountId])
 
-  @@unique([salesforceId])
+  // @@unique([salesforceId])
+  @@unique([igsid])
   @@unique([clientId, email])
 }
 
@@ -255,6 +232,7 @@ model Event {
   image       EventImage?
   guests      Guest[]
   tasks       Task[]
+  templates   Template[]
 
   @@index([clientId])
 }
@@ -382,38 +360,97 @@ model Task {
   @@index([eventId, userId])
 }
 
+model Template {
+  id        String       @id @default(cuid())
+  type      TemplateType
+  body      String
+  channel   Channel
+  eventId   String
+  event     Event        @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  @@unique([eventId, type])
+}
+
+model Message {
+  id                String    @id @default(cuid())
+  body              String
+  channel           Channel
+  contactId         String
+  contact           Contact   @relation(fields: [contactId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  userId            String
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  readAt            DateTime?
+  providerId        String    @unique
+  providerCreatedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  reactions Reaction[]
+
+  @@index([contactId])
+}
+
+model Reaction {
+  id        String       @id @default(cuid())
+  action    ReactionType
+  reaction  String
+  emoji     String
+  messageId String
+  message   Message      @relation(fields: [messageId], references: [providerId], onDelete: Cascade, onUpdate: Cascade)
+  reactorId String
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  @@unique([messageId, reactorId])
+}
+
 enum CustomFieldType {
   CONTACT
   ACCOUNT
 }
 
 enum Channel {
-  WHATSAPP
   EMAIL
-  SMS
   INSTAGRAM
+  LINKEDIN
+  TELEGRAM
+  TWITTER
+  WHATSAPP
+}
+
+enum TemplateType {
+  INVITATION
+  FOLLOW_UP
 }
 
 enum CustomFieldDataType {
-  TEXT
-  NUMBER
-  SELECT
   DATETIME
-  URL
   EMAIL
-  PHONE
   MONEY
+  NUMBER
+  PHONE
+  SELECT
+  TEXT
+  URL
 }
 
 enum Status {
-  NOT_STARTED
-  IN_PROGRESS
   COMPLETED
+  IN_PROGRESS
+  NOT_STARTED
 }
 
 enum Rsvp {
-  YES
-  NO
-  MAYBE
   PENDING
+  MAYBE
+  NO
+  YES
+}
+
+enum ReactionType {
+  react
+  unreact
 }

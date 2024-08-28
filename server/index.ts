@@ -117,17 +117,29 @@ app.use(
 					...(MODE === 'development' ? ['ws:'] : []),
 					"'self'",
 					'https://api.placekit.co',
+					...(MODE === 'development'
+						? [
+								'ws:',
+								'wss:',
+								'https:',
+								'http:',
+								'https://*.ngrok.app',
+								'wss://*.ngrok.app',
+							]
+						: []),
 				].filter(Boolean),
 				'default-src': ["'self'"],
 				'script-src': [
 					"'self'",
 					"'strict-dynamic'",
+					...(MODE === 'development' ? ["'unsafe-eval'"] : []),
 					// @ts-expect-error
 					(_req, res) => `'nonce-${res.locals.cspNonce}'`,
 				],
 				'script-src-elem': [
 					"'self'",
 					"'strict-dynamic'",
+					...(MODE === 'development' ? ["'unsafe-eval'"] : []),
 					// @ts-expect-error
 					(_req, res) => `'nonce-${res.locals.cspNonce}'`,
 				],
@@ -140,7 +152,7 @@ app.use(
 					"'self'",
 					'data:',
 					process.env.NODE_ENV === 'production'
-						? 'https://*.localista.club'
+						? 'https://*.localista.ai'
 						: 'http://localhost:3000',
 					'https://flagcdn.com',
 					'*',
@@ -148,6 +160,7 @@ app.use(
 				'font-src': ["'self'", "'unsafe-inline'", 'https://fonts.gstatic.com'],
 				'frame-src': ["'self'", 'https://www.google.com/'],
 				'media-src': ["'self'"],
+				'form-action': ["'self'", 'https://*.instagram.com'],
 			},
 		},
 	}),

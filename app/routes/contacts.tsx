@@ -17,6 +17,7 @@ import {
 	EmptyState,
 	type Action,
 } from '~/components/contacts_table'
+import {H1} from '~/components/h1'
 import {UserRemoveIcon} from '~/components/icons/user_remove_icon'
 import {buttonVariants} from '~/components/ui/button'
 import {requireUser} from '~/utils/auth.server.ts'
@@ -226,13 +227,13 @@ export default function Contacts() {
 
 	return (
 		<div className="flex flex-col h-[calc(100dvh-172px)]">
-			<h1 className="mb-10">
+			<H1 className="mb-10">
 				{eventIdParam
 					? 'Pick your guest list'
 					: groupIdParam
 						? 'Add contacts to your group'
 						: 'Contacts'}
-			</h1>
+			</H1>
 			<ContactsTable
 				contacts={contacts}
 				hiddenColumns={hiddenColumns}

@@ -8,6 +8,7 @@ import {format, formatISO, isEqual, startOfDay} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import {useState} from 'react'
 import {Calendar} from '~/components/calendar'
+import {H1} from '~/components/h1'
 import {AppleIcon} from '~/components/icons/apple_icon'
 import {GoogleCalendarIcon} from '~/components/icons/google_calendar_icon'
 import {LocalistaEnvelope} from '~/components/icons/localista_envelope'
@@ -209,7 +210,7 @@ export default function PublicEvent() {
 					</div>
 				</div>
 				<div className="flex flex-col gap-6">
-					<h1>{event.title}</h1>
+					<H1>{event.title}</H1>
 					<div className="flex flex-col gap-6">
 						<div className="flex items-center gap-3">
 							<Calendar date={event.startDate} tz={event.timezone} />

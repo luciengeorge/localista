@@ -1,27 +1,32 @@
-import {invariantResponse} from '@epic-web/invariant'
-import {Form, useLoaderData} from '@remix-run/react'
-import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
-import {HoneypotInputs} from 'remix-utils/honeypot/react'
-import {useSpinDelay} from 'spin-delay'
-import {
-	ProviderConnectionForm,
-	providerNames,
-} from '~/components/provider_connection_form.tsx'
-import {Spinner} from '~/components/spinner.tsx'
-import {Button} from '~/components/ui/button.tsx'
+import {useLoaderData} from '@remix-run/react'
+import {providerNames} from '~/components/provider_connection_form.tsx'
 import {requireUser} from '~/utils/auth.server.ts'
 import {prisma} from '~/utils/db.server.ts'
-import {useIsPending} from '~/utils/misc'
 
 import {unstable_defineLoader as defineLoader} from '@remix-run/node'
+import {Connection} from '~/components/connection'
+import {H1} from '~/components/h1'
+import {EmailIcon} from '~/components/icons/email_icon'
+import {InstgramIcon} from '~/components/icons/instagram_icon'
+import {LinkedinIcon} from '~/components/icons/linkedin_icon'
+import {TelegramIcon} from '~/components/icons/telegram_icon'
+import {WhatsappIcon} from '~/components/icons/whatsapp_icon'
+import {MissingProvider} from '~/components/missing_provider'
+
+export const icons = {
+	instagram: InstgramIcon,
+	google: EmailIcon,
+	whatsapp: WhatsappIcon,
+	linkedin: LinkedinIcon,
+	telegram: TelegramIcon,
+}
 
 export const loader = defineLoader(async ({request}) => {
-	const {client} = await requireUser(request)
-	invariantResponse(client, 'Client not found', {status: 404})
+	const {user} = await requireUser(request)
 
 	const connections = await prisma.connection.findMany({
-		where: {clientId: client.id},
-		select: {providerName: true},
+		where: {userId: user.id},
+		select: {providerName: true, id: true},
 	})
 	const missingProviders = providerNames.filter(
 		providerName => !connections.some(c => c.providerName === providerName),
@@ -32,40 +37,18 @@ export const loader = defineLoader(async ({request}) => {
 
 export default function SettingsIndex() {
 	const {connections, missingProviders} = useLoaderData<typeof loader>()
-	const isPending = useIsPending()
-	const isLoading = useSpinDelay(isPending)
+
 	return (
 		<>
-			<h1 className="mb-10">Integrations</h1>
-			<ul>
+			<H1 className="mb-10">Integrations</H1>
+			<div className="grid md:grid-cols-2 lg:grid-cols-3 gap-10">
 				{connections.map(connection => (
-					<li key={connection.providerName}>
-						Connected to {connection.providerName}
-						<Form
-							method="post"
-							action={`/integrations/${connection.providerName}`}
-						>
-							<AuthenticityTokenInput />
-							<HoneypotInputs />
-							<Button
-								type="submit"
-								className="button flex gap-3 items-center"
-								disabled={isPending}
-							>
-								Disconnect <Spinner active={isLoading} />
-							</Button>
-						</Form>
-					</li>
+					<Connection key={connection.id} connection={connection} />
 				))}
 				{missingProviders.map(providerName => (
-					<li key={providerName} className="inline-block">
-						<ProviderConnectionForm
-							providerName={providerName}
-							type="Connect"
-						/>
-					</li>
+					<MissingProvider key={providerName} provider={providerName} />
 				))}
-			</ul>
+			</div>
 		</>
 	)
 }

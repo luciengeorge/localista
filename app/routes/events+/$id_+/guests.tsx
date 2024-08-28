@@ -1,16 +1,18 @@
 import {invariantResponse} from '@epic-web/invariant'
+import {ChevronLeftIcon} from '@heroicons/react/24/outline'
 import {
 	unstable_data as data,
 	unstable_defineAction as defineAction,
 	unstable_defineLoader as defineLoader,
 	redirect,
 } from '@remix-run/node'
-import {useLoaderData} from '@remix-run/react'
+import {Link, useLoaderData} from '@remix-run/react'
 import diff from 'arr-diff'
 import {useEffect, useRef, useState} from 'react'
 import {safeRedirect} from 'remix-utils/safe-redirect'
 import {GuestRow} from '~/components/guest_row'
 import {GuestsBulkActions} from '~/components/guests_bulk_actions'
+import {H1} from '~/components/h1'
 import {SearchForm} from '~/components/search_form'
 import {
 	Table,
@@ -98,6 +100,7 @@ export const loader = defineLoader(async ({request, params}) => {
 
 	return {
 		guests,
+		eventId,
 	}
 })
 
@@ -163,7 +166,7 @@ export const action = defineAction(async ({request, params}) => {
 })
 
 export default function Guests() {
-	const {guests} = useLoaderData<typeof loader>()
+	const {guests, eventId} = useLoaderData<typeof loader>()
 	const [indeterminate, setIndeterminate] = useState(false)
 	const [checked, setChecked] = useState(false)
 	const [selectedGuestIds, setSelectedGuestIds] = useState<Set<string>>(
@@ -196,7 +199,11 @@ export default function Guests() {
 
 	return (
 		<div className="flex flex-col h-full">
-			<h1 className="mb-10">Your guests</h1>
+			<Link to={`/events/${eventId}`} className="flex items-center gap-1 mb-10">
+				<ChevronLeftIcon className="size-4" />
+				<span>back</span>
+			</Link>
+			<H1 className="mb-10">Your guests</H1>
 			<div className="flex items-center gap-3">
 				<div className="max-w-lg grow">
 					<SearchForm />

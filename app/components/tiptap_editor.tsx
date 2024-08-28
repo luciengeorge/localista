@@ -33,6 +33,7 @@ import {
 	DialogTitle,
 } from './ui/dialog'
 import {Input} from './ui/input'
+import {ToggleGroup, ToggleGroupItem} from './ui/toggle-group'
 
 export interface EditorProps extends React.ComponentProps<'div'> {
 	textareaProps: React.TextareaHTMLAttributes<HTMLTextAreaElement>
@@ -172,231 +173,236 @@ function TipTapMenuBar({editor}: {editor: Editor}) {
 					</form>
 				</DialogContent>
 			</Dialog>
-			<div className="flex flex-wrap items-center gap-1 bg-white rounded-md shadow-sm w-full mx-auto p-1">
-				<Button
-					type="button"
-					size="xs"
-					variant="secondary"
-					onClick={() => editor.chain().focus().toggleBold().run()}
-					disabled={!editor.can().chain().focus().toggleBold().run()}
-					className={cn('shadow-none', {
-						'bg-primary text-white': editor.isActive('bold'),
-					})}
-				>
-					<TextBoldIcon className="size-4" />
-				</Button>
-				<Button
-					type="button"
-					size="xs"
-					variant="secondary"
-					onClick={e => {
-						e.preventDefault()
-						editor.chain().focus().toggleItalic().run()
-					}}
-					disabled={!editor.can().chain().focus().toggleItalic().run()}
-					className={cn('shadow-none', {
-						'bg-primary text-white': editor.isActive('italic'),
-					})}
-				>
-					<TextItalicIcon className="size-4" />
-				</Button>
-				<Button
-					type="button"
-					size="xs"
-					variant="secondary"
-					onClick={() => editor.chain().focus().toggleUnderline().run()}
-					disabled={!editor.can().chain().focus().toggleUnderline().run()}
-					className={cn({
-						'bg-primary text-white': editor.isActive('underline'),
-					})}
-				>
-					<TextUnderlineIcon className="size-4" />
-				</Button>
-				<Button
-					type="button"
-					size="xs"
-					variant="secondary"
-					onClick={() => editor.chain().focus().toggleStrike().run()}
-					disabled={!editor.can().chain().focus().toggleStrike().run()}
-					className={cn('shadow-none', {
-						'bg-primary text-white': editor.isActive('strike'),
-					})}
-				>
-					<TextStrikethroughIcon className="size-4" />
-				</Button>
-				<Button
-					type="button"
-					size="xs"
-					variant="secondary"
-					onClick={() => editor.chain().focus().toggleCode().run()}
-					disabled={!editor.can().chain().focus().toggleCode().run()}
-					className={cn('shadow-none', {
-						'bg-primary text-white': editor.isActive('code'),
-					})}
-				>
-					<SourceCodeIcon className="size-4" />
-				</Button>
-				<Button
-					type="button"
-					size="xs"
-					variant="secondary"
-					onClick={() => editor.chain().focus().unsetAllMarks().run()}
-					className="shadow-none"
-				>
-					<TextClearIcon className="size-4" />
-				</Button>
-				<Button
-					type="button"
-					size="xs"
-					variant="secondary"
-					onClick={() => editor.chain().focus().setParagraph().run()}
-					className={cn('shadow-none', {
-						'bg-primary text-white': editor.isActive('paragraph'),
-					})}
-				>
-					P
-				</Button>
-				<Button
-					type="button"
-					size="xs"
-					variant="secondary"
-					onClick={() => editor.chain().focus().toggleHeading({level: 1}).run()}
-					className={cn('shadow-none', {
-						'bg-primary text-white': editor.isActive('heading', {level: 1}),
-					})}
-				>
-					H1
-				</Button>
-				<Button
-					type="button"
-					size="xs"
-					variant="secondary"
-					onClick={() => editor.chain().focus().toggleHeading({level: 2}).run()}
-					className={cn('shadow-none', {
-						'bg-primary text-white': editor.isActive('heading', {level: 2}),
-					})}
-				>
-					H2
-				</Button>
-				<Button
-					type="button"
-					size="xs"
-					variant="secondary"
-					onClick={() => editor.chain().focus().toggleHeading({level: 3}).run()}
-					className={cn('shadow-none', {
-						'bg-primary text-white': editor.isActive('heading', {level: 3}),
-					})}
-				>
-					H3
-				</Button>
-				<Button
-					type="button"
-					size="xs"
-					variant="secondary"
-					onClick={() => editor.chain().focus().toggleHeading({level: 4}).run()}
-					className={cn('shadow-none', {
-						'bg-primary text-white': editor.isActive('heading', {level: 4}),
-					})}
-				>
-					H4
-				</Button>
-				<Button
-					type="button"
-					size="xs"
-					variant="secondary"
-					onClick={() => editor.chain().focus().toggleHeading({level: 5}).run()}
-					className={cn('shadow-none', {
-						'bg-primary text-white': editor.isActive('heading', {level: 5}),
-					})}
-				>
-					H5
-				</Button>
-				<Button
-					type="button"
-					size="xs"
-					variant="secondary"
-					onClick={() => editor.chain().focus().toggleHeading({level: 6}).run()}
-					className={cn('shadow-none', {
-						'bg-primary text-white': editor.isActive('heading', {level: 6}),
-					})}
-				>
-					H6
-				</Button>
-				<Button
-					type="button"
-					size="xs"
-					variant="secondary"
-					onClick={handleLink}
-					className={cn('shadow-none', {
-						'bg-primary text-white': editor.isActive('link'),
-					})}
-				>
-					<LinkIcon className="size-4" />
-				</Button>
-				<Button
-					type="button"
-					size="xs"
-					variant="secondary"
-					onClick={() => editor.chain().focus().toggleBulletList().run()}
-					className={cn('shadow-none', {
-						'bg-primary text-white': editor.isActive('bulletList'),
-					})}
-				>
-					<BulletListIcon className="size-4" />
-				</Button>
-				<Button
-					type="button"
-					size="xs"
-					variant="secondary"
-					onClick={() => editor.chain().focus().toggleOrderedList().run()}
-					className={cn('shadow-none', {
-						'bg-primary text-white': editor.isActive('orderedList'),
-					})}
-				>
-					<NumberedListIcon className="size-4" />
-				</Button>
-				<Button
-					type="button"
-					size="xs"
-					variant="secondary"
-					onClick={() => editor.chain().focus().toggleCodeBlock().run()}
-					className={cn('shadow-none', {
-						'bg-primary text-white': editor.isActive('codeBlock'),
-					})}
-				>
-					<CodeBlockIcon className="size-4" />
-				</Button>
-				<Button
-					type="button"
-					size="xs"
-					variant="secondary"
-					onClick={() => editor.chain().focus().toggleBlockquote().run()}
-					className={cn('shadow-none', {
-						'bg-primary text-white': editor.isActive('blockquote'),
-					})}
-				>
-					<QuoteDownIcon className="size-4" />
-				</Button>
-				<Button
-					type="button"
-					size="xs"
-					variant="secondary"
-					onClick={() => editor.chain().focus().undo().run()}
-					disabled={!editor.can().chain().focus().undo().run()}
-					className="shadow-none"
-				>
-					<UndoIcon className="size-4" />
-				</Button>
-				<Button
-					type="button"
-					size="xs"
-					variant="secondary"
-					onClick={() => editor.chain().focus().redo().run()}
-					disabled={!editor.can().chain().focus().redo().run()}
-					className="shadow-none"
-				>
-					<RedoIcon className="size-4" />
-				</Button>
+			<div className="w-full mx-auto">
+				<ToggleGroup type="multiple">
+					<ToggleGroupItem
+						type="button"
+						onClick={() => editor.chain().focus().toggleBold().run()}
+						disabled={!editor.can().chain().focus().toggleBold().run()}
+						value="bold"
+						className={cn('shadow-none', {
+							'bg-accent text-accent-foreground': editor.isActive('bold'),
+						})}
+					>
+						<TextBoldIcon className="size-4" />
+					</ToggleGroupItem>
+					<ToggleGroupItem
+						type="button"
+						value="italic"
+						onClick={e => {
+							e.preventDefault()
+							editor.chain().focus().toggleItalic().run()
+						}}
+						disabled={!editor.can().chain().focus().toggleItalic().run()}
+						className={cn('shadow-none', {
+							'bg-accent text-accent-foreground': editor.isActive('italic'),
+						})}
+					>
+						<TextItalicIcon className="size-4" />
+					</ToggleGroupItem>
+					<ToggleGroupItem
+						type="button"
+						value="underline"
+						onClick={() => editor.chain().focus().toggleUnderline().run()}
+						disabled={!editor.can().chain().focus().toggleUnderline().run()}
+						className={cn({
+							'bg-accent text-accent-foreground': editor.isActive('underline'),
+						})}
+					>
+						<TextUnderlineIcon className="size-4" />
+					</ToggleGroupItem>
+					<ToggleGroupItem
+						type="button"
+						value="strike"
+						onClick={() => editor.chain().focus().toggleStrike().run()}
+						disabled={!editor.can().chain().focus().toggleStrike().run()}
+						className={cn('shadow-none', {
+							'bg-accent text-accent-foreground': editor.isActive('strike'),
+						})}
+					>
+						<TextStrikethroughIcon className="size-4" />
+					</ToggleGroupItem>
+					<ToggleGroupItem
+						type="button"
+						value="code"
+						onClick={() => editor.chain().focus().toggleCode().run()}
+						disabled={!editor.can().chain().focus().toggleCode().run()}
+						className={cn('shadow-none', {
+							'bg-accent text-accent-foreground': editor.isActive('code'),
+						})}
+					>
+						<SourceCodeIcon className="size-4" />
+					</ToggleGroupItem>
+					<ToggleGroupItem
+						type="button"
+						value="clear"
+						onClick={() => editor.chain().focus().unsetAllMarks().run()}
+						className="shadow-none"
+					>
+						<TextClearIcon className="size-4" />
+					</ToggleGroupItem>
+					<ToggleGroupItem
+						type="button"
+						value="paragraph"
+						onClick={() => editor.chain().focus().setParagraph().run()}
+						className={cn('shadow-none', {
+							'bg-accent text-accent-foreground': editor.isActive('paragraph'),
+						})}
+					>
+						P
+					</ToggleGroupItem>
+					<ToggleGroupItem
+						type="button"
+						value="heading1"
+						onClick={() =>
+							editor.chain().focus().toggleHeading({level: 1}).run()
+						}
+						className={cn('shadow-none', {
+							'bg-accent text-accent-foreground': editor.isActive('heading', {
+								level: 1,
+							}),
+						})}
+					>
+						H1
+					</ToggleGroupItem>
+					<ToggleGroupItem
+						type="button"
+						value="heading2"
+						onClick={() =>
+							editor.chain().focus().toggleHeading({level: 2}).run()
+						}
+						className={cn('shadow-none', {
+							'bg-accent text-accent-foreground': editor.isActive('heading', {
+								level: 2,
+							}),
+						})}
+					>
+						H2
+					</ToggleGroupItem>
+					<ToggleGroupItem
+						type="button"
+						value="heading3"
+						onClick={() =>
+							editor.chain().focus().toggleHeading({level: 3}).run()
+						}
+						className={cn('shadow-none', {
+							'bg-accent text-accent-foreground': editor.isActive('heading', {
+								level: 3,
+							}),
+						})}
+					>
+						H3
+					</ToggleGroupItem>
+					<ToggleGroupItem
+						type="button"
+						value="heading4"
+						onClick={() =>
+							editor.chain().focus().toggleHeading({level: 4}).run()
+						}
+						className={cn('shadow-none', {
+							'bg-accent text-accent-foreground': editor.isActive('heading', {
+								level: 4,
+							}),
+						})}
+					>
+						H4
+					</ToggleGroupItem>
+					<ToggleGroupItem
+						type="button"
+						value="heading5"
+						onClick={() =>
+							editor.chain().focus().toggleHeading({level: 5}).run()
+						}
+						className={cn('shadow-none', {
+							'bg-accent text-accent-foreground': editor.isActive('heading', {
+								level: 5,
+							}),
+						})}
+					>
+						H5
+					</ToggleGroupItem>
+					<ToggleGroupItem
+						type="button"
+						value="heading6"
+						onClick={() =>
+							editor.chain().focus().toggleHeading({level: 6}).run()
+						}
+						className={cn('shadow-none', {
+							'bg-accent text-accent-foreground': editor.isActive('heading', {
+								level: 6,
+							}),
+						})}
+					>
+						H6
+					</ToggleGroupItem>
+					<ToggleGroupItem
+						type="button"
+						value="link"
+						onClick={handleLink}
+						className={cn('shadow-none', {
+							'bg-accent text-accent-foreground': editor.isActive('link'),
+						})}
+					>
+						<LinkIcon className="size-4" />
+					</ToggleGroupItem>
+					<ToggleGroupItem
+						type="button"
+						value="bulletList"
+						onClick={() => editor.chain().focus().toggleBulletList().run()}
+						className={cn('shadow-none', {
+							'bg-accent text-accent-foreground': editor.isActive('bulletList'),
+						})}
+					>
+						<BulletListIcon className="size-4" />
+					</ToggleGroupItem>
+					<ToggleGroupItem
+						type="button"
+						value="orderedList"
+						onClick={() => editor.chain().focus().toggleOrderedList().run()}
+						className={cn('shadow-none', {
+							'bg-accent text-accent-foreground':
+								editor.isActive('orderedList'),
+						})}
+					>
+						<NumberedListIcon className="size-4" />
+					</ToggleGroupItem>
+					<ToggleGroupItem
+						type="button"
+						value="blockquote"
+						onClick={() => editor.chain().focus().toggleCodeBlock().run()}
+						className={cn('shadow-none', {
+							'bg-accent text-accent-foreground': editor.isActive('codeBlock'),
+						})}
+					>
+						<CodeBlockIcon className="size-4" />
+					</ToggleGroupItem>
+					<ToggleGroupItem
+						type="button"
+						value="blockquote"
+						onClick={() => editor.chain().focus().toggleBlockquote().run()}
+						className={cn('shadow-none', {
+							'bg-accent text-accent-foreground': editor.isActive('blockquote'),
+						})}
+					>
+						<QuoteDownIcon className="size-4" />
+					</ToggleGroupItem>
+					<ToggleGroupItem
+						type="button"
+						value="undo"
+						onClick={() => editor.chain().focus().undo().run()}
+						disabled={!editor.can().chain().focus().undo().run()}
+					>
+						<UndoIcon className="size-4" />
+					</ToggleGroupItem>
+					<ToggleGroupItem
+						type="button"
+						value="redo"
+						onClick={() => editor.chain().focus().redo().run()}
+						disabled={!editor.can().chain().focus().redo().run()}
+					>
+						<RedoIcon className="size-4" />
+					</ToggleGroupItem>
+				</ToggleGroup>
 			</div>
 		</>
 	)
@@ -433,7 +439,7 @@ export const TipTapEditor = React.forwardRef<HTMLDivElement, EditorProps>(
 		return (
 			<div
 				className={cn(
-					'flex flex-col gap-4 min-h-[240px] rounded-md border border-input bg-white/50 text-sm shadow-sm placeholder:text-slate-400 has-[.ProseMirror-focused]:!border-input has-[.ProseMirror-focused]:!outline-none has-[.ProseMirror-focused]:!ring-1 has-[.ProseMirror-focused]:!ring-ring disabled:cursor-not-allowed disabled:opacity-50 px-3 py-2',
+					'flex flex-col gap-4 min-h-[240px] rounded-md border border-input bg-white/50 text-sm shadow-sm placeholder:text-gray-400 has-[.ProseMirror-focused]:!border-input has-[.ProseMirror-focused]:!outline-none has-[.ProseMirror-focused]:!ring-1 has-[.ProseMirror-focused]:!ring-ring disabled:cursor-not-allowed disabled:opacity-50 px-3 py-2',
 					className,
 				)}
 				{...props}
