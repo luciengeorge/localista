@@ -15,10 +15,6 @@ import {GoogleStrategyDefaultName} from '~/utils/strategies/google.server'
 import {InstagramStrategyName} from '~/utils/strategies/instagram.server'
 import {redirectWithToast} from '~/utils/toast.server.ts'
 
-export const destroyRedirectTo = {
-	'set-cookie': destroyRedirectToHeader,
-}
-
 export const loader = defineLoader(async ({request, params}) => {
 	const {user} = await requireUser(request)
 
@@ -43,7 +39,9 @@ export const loader = defineLoader(async ({request, params}) => {
 						: `The ${label} account is already connected to another account`,
 			},
 			{
-				headers: destroyRedirectTo,
+				headers: {
+					'set-cookie': destroyRedirectToHeader,
+				},
 			},
 		)
 	}
@@ -79,7 +77,9 @@ export const loader = defineLoader(async ({request, params}) => {
 					description: `There was an error connecting your ${label} account`,
 				},
 				{
-					headers: destroyRedirectTo,
+					headers: {
+						'set-cookie': destroyRedirectToHeader,
+					},
 				},
 			)
 		})
@@ -106,10 +106,15 @@ export const loader = defineLoader(async ({request, params}) => {
 					description: 'We are now syncing your data',
 				},
 				{
-					headers: combineHeaders(destroyRedirectTo, {
-						'set-cookie':
-							await connectionSessionStorage.commitSession(connectionSession),
-					}),
+					headers: combineHeaders(
+						{
+							'set-cookie': destroyRedirectToHeader,
+						},
+						{
+							'set-cookie':
+								await connectionSessionStorage.commitSession(connectionSession),
+						},
+					),
 				},
 			)
 		case GoogleStrategyDefaultName:
@@ -121,7 +126,9 @@ export const loader = defineLoader(async ({request, params}) => {
 					description: 'We are now syncing your data',
 				},
 				{
-					headers: destroyRedirectTo,
+					headers: {
+						'set-cookie': destroyRedirectToHeader,
+					},
 				},
 			)
 		default:
