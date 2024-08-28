@@ -47,6 +47,7 @@
     "@placekit/autocomplete-react": "^2.2.2",
     "@placekit/client-js": "^2.3.0",
     "@prisma/client": "^5.18.0",
+    "@prisma/engines": "^5.18.0",
     "@prisma/extension-accelerate": "^1.0.0",
     "@radix-ui/react-accordion": "^1.2.0",
     "@radix-ui/react-aspect-ratio": "^1.1.0",
