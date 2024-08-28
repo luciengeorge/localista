@@ -16,9 +16,5 @@ export const config: TriggerConfig = {
 	triggerDirectories: ['app/tasks'],
 	dependenciesToBundle: [/.*/],
 	additionalFiles: ['./prisma/schema.prisma'],
-	additionalPackages: [
-		'prisma@5.19.0',
-		'@prisma/client@5.19.0',
-		'prisma-dbml-generator@0.12.0',
-	],
+	additionalPackages: ['prisma@5.19.0', '@prisma/client@5.19.0'],
 }
