@@ -7,7 +7,7 @@ import {useFormAction, useNavigation} from '@remix-run/react'
 import diff from 'arr-diff'
 import clsx, {type ClassValue} from 'clsx'
 import {parseAcceptLanguage} from 'intl-parse-accept-language'
-import {type FieldType} from 'jsforce'
+// import {type FieldType} from 'jsforce'
 import moment from 'moment-timezone'
 import {twMerge} from 'tailwind-merge'
 import {type z} from 'zod'
@@ -224,34 +224,34 @@ export function getEnumValues(enumObj: Object) {
 	return Object.values(enumObj)
 }
 
-export function convertSalesforceFieldTypeToCustomFieldDataType(
-	type: FieldType,
-) {
-	switch (type) {
-		case 'string':
-			return CustomFieldDataType.TEXT
-		case 'boolean':
-			return CustomFieldDataType.SELECT
-		case 'int':
-			return CustomFieldDataType.NUMBER
-		case 'double':
-			return CustomFieldDataType.NUMBER
-		case 'date':
-			return CustomFieldDataType.DATETIME
-		case 'time':
-			return CustomFieldDataType.DATETIME
-		case 'datetime':
-			return CustomFieldDataType.DATETIME
-		case 'phone':
-			return CustomFieldDataType.PHONE
-		case 'url':
-			return CustomFieldDataType.URL
-		case 'email':
-			return CustomFieldDataType.EMAIL
-		default:
-			return CustomFieldDataType.TEXT
-	}
-}
+// export function convertSalesforceFieldTypeToCustomFieldDataType(
+// 	type: FieldType,
+// ) {
+// 	switch (type) {
+// 		case 'string':
+// 			return CustomFieldDataType.TEXT
+// 		case 'boolean':
+// 			return CustomFieldDataType.SELECT
+// 		case 'int':
+// 			return CustomFieldDataType.NUMBER
+// 		case 'double':
+// 			return CustomFieldDataType.NUMBER
+// 		case 'date':
+// 			return CustomFieldDataType.DATETIME
+// 		case 'time':
+// 			return CustomFieldDataType.DATETIME
+// 		case 'datetime':
+// 			return CustomFieldDataType.DATETIME
+// 		case 'phone':
+// 			return CustomFieldDataType.PHONE
+// 		case 'url':
+// 			return CustomFieldDataType.URL
+// 		case 'email':
+// 			return CustomFieldDataType.EMAIL
+// 		default:
+// 			return CustomFieldDataType.TEXT
+// 	}
+// }
 
 export function mapCustomFieldData(
 	data: z.infer<typeof CustomFieldFormSchema>['customField'],
