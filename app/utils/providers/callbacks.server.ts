@@ -1,5 +1,4 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {destroyRedirectTo} from '~/routes/_auth+/auth.$provider.callback'
 import {
 	INSTAGRAM_LONG_LIVED_TOKEN_ENDPOINT,
 	INSTAGRAM_REDIRECT_URI,
@@ -8,7 +7,10 @@ import {
 } from '~/utils/instagram/api.server'
 import {authenticator} from '../auth.server'
 import {type providers} from '../connections.server'
-import {getRedirectCookieValue} from '../redirect-cookie.server'
+import {
+	destroyRedirectToHeader,
+	getRedirectCookieValue,
+} from '../redirect-cookie.server'
 import {InstagramStrategyName} from '../strategies/instagram.server'
 import {redirectWithToast} from '../toast.server'
 import {
@@ -44,7 +46,9 @@ export async function handleCallbacks(
 							description: `There was an error authenticating with ${label}`,
 						},
 						{
-							headers: destroyRedirectTo,
+							headers: {
+								'set-cookie': destroyRedirectToHeader,
+							},
 						},
 					)
 				})
