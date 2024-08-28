@@ -34,7 +34,7 @@ export function ErrorList({id, errors}: {errors?: ListOfErrors; id?: string}) {
 
 interface FieldProps {
 	labelProps: React.LabelHTMLAttributes<HTMLLabelElement>
-	inputProps: React.InputHTMLAttributes<HTMLInputElement>
+	inputProps: React.InputHTMLAttributes<HTMLInputElement> & {key?: string}
 	errors?: ListOfErrors
 	className?: string
 	suffix?: string | React.ReactNode
@@ -83,7 +83,7 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 						aria-describedby={errorId}
 						ref={ref}
 						{...inputProps}
-						key={id}
+						key={inputProps.key || id}
 						className={cn(
 							{
 								'pl-10': prefix,
@@ -110,7 +110,9 @@ Field.displayName = 'Field'
 
 type TextAreaFieldProps = {
 	labelProps: React.LabelHTMLAttributes<HTMLLabelElement>
-	textareaProps: React.TextareaHTMLAttributes<HTMLTextAreaElement>
+	textareaProps: React.TextareaHTMLAttributes<HTMLTextAreaElement> & {
+		key?: string
+	}
 	errors?: ListOfErrors
 	className?: string
 	wrapperClassName?: string
@@ -123,6 +125,7 @@ export const TextareaField = React.forwardRef<
 	const fallbackId = useId()
 	const id = textareaProps.id ?? textareaProps.name ?? fallbackId
 	const errorId = errors?.length ? `${id}-error` : undefined
+
 	return (
 		<div className={className}>
 			<Label htmlFor={id} {...labelProps} />
@@ -132,6 +135,7 @@ export const TextareaField = React.forwardRef<
 					aria-invalid={errorId ? true : undefined}
 					aria-describedby={errorId}
 					{...textareaProps}
+					key={textareaProps.key}
 					ref={ref}
 				/>
 			</div>

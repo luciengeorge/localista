@@ -109,15 +109,10 @@ export default function Templates() {
 
 	return (
 		<>
-			{eventId ? (
-				<Link
-					to={`/events/${eventId}`}
-					className="flex items-center gap-1 mb-10"
-				>
-					<ChevronLeftIcon className="size-4" />
-					<span>back</span>
-				</Link>
-			) : null}
+			<Link to={`/events/${eventId}`} className="flex items-center gap-1 mb-10">
+				<ChevronLeftIcon className="size-4" />
+				<span>back</span>
+			</Link>
 			<H1 className="mb-3">Build your templates</H1>
 			<h2 className="text-lg font-semibold mb-10">
 				Choose the channel for which you want to build out a template.
