@@ -1,21 +1,26 @@
 import {getFormProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
-import {ArrowLeftIcon} from '@heroicons/react/24/outline'
-import {Channel, TemplateType} from '@prisma/client'
+import {Channel, type Template, TemplateType} from '@prisma/client'
 import {
 	unstable_data as data,
+	unstable_defineAction as defineAction,
 	unstable_defineLoader as defineLoader,
+	json,
 } from '@remix-run/node'
-import {Form, useLoaderData} from '@remix-run/react'
-import {format} from 'date-fns'
+import {useFetcher, useLoaderData} from '@remix-run/react'
+import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
+import {HoneypotInputs} from 'remix-utils/honeypot/react'
+import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
-import instagramAvatarAssetUrl from '~/assets/images/avatar-instagram.webp'
-import coverImageAssetUrl from '~/assets/images/cover.png'
-import {Phone} from '~/components/phone'
+import {Spinner} from '~/components/spinner'
 import {TemplateFieldset} from '~/components/template_fieldset'
+import {Button} from '~/components/ui/button'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
+import {validatePostRequest} from '~/utils/forms.server'
+import {useIsPending} from '~/utils/misc'
+import {createToastHeaders} from '~/utils/toast.server'
 
 const SlugSchema = z.enum([
 	'instagram',
@@ -33,7 +38,7 @@ export const handle = {
 export const TemplateSchema = z.object({
 	id: z.string().optional(),
 	type: z.nativeEnum(TemplateType),
-	body: z.string(),
+	body: z.string().optional(),
 	channel: z.nativeEnum(Channel),
 	eventId: z.string(),
 })
@@ -132,12 +137,90 @@ export const loader = defineLoader(async ({request, params}) => {
 	return data({slug: result.data, templates, eventId})
 })
 
+export const action = defineAction(async ({request}) => {
+	await requireUser(request)
+	const formData = await validatePostRequest(request)
+
+	const submission = await parseWithZod(formData, {
+		schema: TemplateFormSchema.transform((data, _ctx) => {
+			return {
+				templates: data.templates
+					.map(template => ({
+						...template,
+						body: template.body?.trim(),
+					}))
+					.filter(template => template.body) as Array<
+					Pick<Template, 'id' | 'body' | 'channel' | 'type' | 'eventId'>
+				>,
+			}
+		}),
+	})
+
+	if (submission.status !== 'success') {
+		return json(
+			{
+				status: 'error',
+				result: submission.reply(),
+			},
+			{
+				status: submission.status === 'error' ? 400 : 200,
+				headers: await createToastHeaders({
+					status: 'error',
+					title: 'Error',
+					description: 'Failed to save templates',
+				}),
+			},
+		)
+	}
+
+	const {templates} = submission.value
+
+	try {
+		await Promise.all(
+			templates.map(async template => {
+				return await prisma.template.upsert({
+					where: {id: template.id || '__new_template__'},
+					create: template,
+					update: template,
+				})
+			}),
+		)
+	} catch {
+		return json(
+			{
+				status: 'error',
+				result: submission.reply(),
+			} as const,
+			{
+				status: 400,
+				headers: await createToastHeaders({
+					status: 'error',
+					title: 'Error',
+					description: 'Failed to save templates',
+				}),
+			},
+		)
+	}
+
+	return json({status: 'success', result: submission.value} as const, {
+		status: 201,
+		headers: await createToastHeaders({
+			status: 'success',
+			title: 'Templates saved',
+			description: 'Your templates have been saved successfully',
+		}),
+	})
+})
+
 export default function Template() {
 	const {templates, slug, eventId} = useLoaderData<typeof loader>()
 	const defaultTemplates = getDefaultTemplatesValue(templates, slug, eventId)
+	const fetcher = useFetcher<typeof action>()
 	const [form, fields] = useForm({
 		id: 'templates',
 		constraint: getZodConstraint(TemplateFormSchema),
+		lastResult:
+			fetcher.data?.status === 'error' ? fetcher.data?.result : undefined,
 		defaultValue: {
 			templates: defaultTemplates,
 		},
@@ -146,93 +229,31 @@ export default function Template() {
 		},
 	})
 	const templateFieldlist = fields.templates.getFieldList()
-	const now = new Date()
-	const formattedTime = format(now, 'H:mm')
+	const isPending = useIsPending()
+	const isLoading = useSpinDelay(isPending)
 
 	return (
-		<div className="grid md:grid-cols-2 align-middle">
-			<div>
-				<Form {...getFormProps(form)} method="POST">
-					{templateFieldlist.map(template => (
-						<TemplateFieldset config={template} key={template.key} />
-					))}
-				</Form>
+		<fetcher.Form {...getFormProps(form)} method="POST">
+			<AuthenticityTokenInput />
+			<HoneypotInputs />
+			<div className="flex flex-col gap-6">
+				{templateFieldlist.map((template, index) => (
+					<TemplateFieldset
+						config={template}
+						index={index}
+						key={template.key}
+					/>
+				))}
 			</div>
-			<div>
-				<Phone>
-					<div className="flex items-center w-full justify-between px-4 h-11 border-b border-b-[#DBDBDB]">
-						<div className="flex items-center">
-							<ArrowLeftIcon className="size-6 mr-3" />
-							<div className="p-[6px]">
-								<img
-									src={instagramAvatarAssetUrl}
-									alt="Instagram Avatar"
-									className="size-6 shrink-0 rounded-full bg-gray-300  flex items-center justify-center"
-									loading="lazy"
-								/>
-							</div>
-							<span className="text-base text-black p-[6px]">Austin Evans</span>
-						</div>
-						<div></div>
-					</div>
-					<div className="flex flex-col gap-2 items-center justify-center my-5 w-full">
-						<img
-							src={instagramAvatarAssetUrl}
-							alt="Instagram Avatar"
-							className="size-14 shrink-0 rounded-full bg-gray-300 my-4 flex items-center justify-center"
-							loading="lazy"
-						/>
-						<div className="grow flex flex-col items-center justify-center">
-							<div className="text-base text-center">Austin Evans</div>
-							<div className="text-sm text-center text-[#888]">
-								@austinevans
-							</div>
-							<div className="text-sm text-center text-[#888]">
-								236 followers • 72 posts
-							</div>
-							<div className="text-xs text-center text-[#888]">
-								You follow each other on instagram
-							</div>
-						</div>
-						<button
-							type="button"
-							className="mt-6 mb-8 text-black bg-[#EFEFEF] h-8 px-4 rounded-lg"
-						>
-							View Profile
-						</button>
-					</div>
-					<div className="">
-						<div className="py-4 px-5 w-full flex items-center justify-center">
-							<span className="text-sm text-[#65686C]">{formattedTime}</span>
-						</div>
-						<div className="flex flex-col items-end pr-4 gap-1">
-							<div className="rounded-[18px] w-[300px] h-1[57px] bg-gray-200">
-								<img
-									src={coverImageAssetUrl}
-									alt="link"
-									className="rounded-t-[18px]"
-								/>
-								<div className="p-3">
-									<p className="text-black text-xs font-semibold">
-										Localista | AI OminChannel Messaging for Event Marketing
-									</p>
-									<p className="text-[#65686C] text-xs">
-										Lorem ipsum dolor sit amet consectetur adipisicing elit.
-										Culpa nobis laudantium ex iusto cupiditate explicabo dolor
-										voluptas, minima repellat modi vitae. Totam laborum omnis
-										deserunt, temporibus a magnam deleniti accusamus?
-									</p>
-								</div>
-							</div>
-							<div className="flex items-end justify-end gap-3">
-								<div className="bg-[#3797F0] py-[7px] px-3 rounded-[18px] max-w-fit">
-									<span className="text-white text-[0.9375rem]">Hello</span>
-								</div>
-							</div>
-						</div>
-					</div>
-				</Phone>
+			<div className="flex items-center justify-end w-full">
+				<Button
+					type="submit"
+					disabled={isPending}
+					className="flex items-center justify-center gap-3 mt-4"
+				>
+					Save <Spinner active={isLoading} />
+				</Button>
 			</div>
-		</div>
+		</fetcher.Form>
 	)
 }

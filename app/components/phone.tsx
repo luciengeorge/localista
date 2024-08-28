@@ -3,6 +3,7 @@ import deviceAssetUrl from '~/assets/images/device.webp'
 import dynamicIslandAssetUrl from '~/assets/images/dynamic-island.webp'
 import statusBarBlackAssetUrl from '~/assets/images/status-bar-black.webp'
 import statusBarWhiteAssetUrl from '~/assets/images/status-bar-white.webp'
+import {cn} from '~/utils/misc'
 
 type DeviceType = 'iPhone 15 Pro'
 type StatusBarColor = 'black' | 'white'
@@ -138,6 +139,8 @@ interface PhoneProps {
 	homeIndicatorColor?: HomeIndicatorColor
 	contentBackgroundColor?: string
 	children: React.ReactNode
+	containerRef?: React.RefObject<HTMLDivElement>
+	className?: string
 }
 
 export function Phone({
@@ -147,6 +150,8 @@ export function Phone({
 	homeIndicatorColor = 'black',
 	contentBackgroundColor = '#ffffff',
 	children,
+	containerRef,
+	className,
 }: PhoneProps): JSX.Element {
 	const phoneRef = useRef<HTMLDivElement>(null)
 	const {
@@ -160,8 +165,9 @@ export function Phone({
 			if (phoneRef.current) {
 				const phoneWidth = 473
 				const phoneHeight = 932
-				const windowWidth = window.innerWidth
-				const windowHeight = window.innerHeight
+				const dimensions = containerRef?.current?.getBoundingClientRect()
+				const windowWidth = dimensions ? dimensions.width : window.innerWidth
+				const windowHeight = dimensions ? dimensions.height : window.innerHeight
 				const margin = 40 // Increased margin for more space around the phone
 				const availableWidth = windowWidth - margin * 2
 				const availableHeight = windowHeight - margin * 2
@@ -174,13 +180,18 @@ export function Phone({
 		resizePhone()
 		window.addEventListener('resize', resizePhone)
 		return () => window.removeEventListener('resize', resizePhone)
-	}, [])
+	}, [containerRef])
 
 	return (
-		<div className="flex justify-center items-center w-full h-full">
+		<div
+			className={cn(
+				'flex justify-center items-center w-full h-full',
+				className,
+			)}
+		>
 			<div
 				ref={phoneRef}
-				className="w-[473px] h-[932px] relative transform-origin-center flex justify-center items-center shrink-0 will-change-transform"
+				className="w-[473px] h-[932px] relative transform-origin-center flex justify-center items-start shrink-0 will-change-transform"
 			>
 				<div
 					className="w-full h-full flex justify-center items-center bg-cover bg-center"
