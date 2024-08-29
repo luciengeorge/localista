@@ -1,3 +1,4 @@
+import {invariantResponse} from '@epic-web/invariant'
 import {parse} from 'tldts'
 import {prisma} from './db.server.ts'
 
@@ -34,9 +35,7 @@ export async function getClient(request: Request) {
 
 export async function requireClient(request: Request) {
 	const client = await getClient(request)
-	if (!client) {
-		throw new Response(CLIENT_NOT_FOUND, {status: 404})
-	}
+	invariantResponse(client, CLIENT_NOT_FOUND, {status: 404})
 
 	return client
 }
