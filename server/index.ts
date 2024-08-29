@@ -158,7 +158,11 @@ app.use(
 					'*',
 				],
 				'font-src': ["'self'", "'unsafe-inline'", 'https://fonts.gstatic.com'],
-				'frame-src': ["'self'", 'https://www.google.com/'],
+				'frame-src': [
+					"'self'",
+					'https://www.google.com/',
+					'https://editor.unlayer.com/',
+				],
 				'media-src': ["'self'"],
 				'form-action': ["'self'", 'https://*.instagram.com'],
 			},

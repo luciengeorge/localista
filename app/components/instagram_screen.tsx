@@ -67,7 +67,7 @@ export function InstagramScreen({
 					<div className="flex items-end justify-end gap-3">
 						{message ? (
 							<div className="bg-[#3797F0] py-[7px] px-3 rounded-[18px] max-w-fit">
-								<span className="text-white text-[0.9375rem] break-all">
+								<span className="text-white text-[0.9375rem] break-all whitespace-pre-line">
 									{message}
 								</span>
 							</div>

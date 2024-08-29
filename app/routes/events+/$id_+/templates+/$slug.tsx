@@ -1,5 +1,4 @@
-import {getFormProps, useForm} from '@conform-to/react'
-import {getZodConstraint, parseWithZod} from '@conform-to/zod'
+import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
 import {Channel, type Template, TemplateType} from '@prisma/client'
 import {
@@ -8,21 +7,17 @@ import {
 	unstable_defineLoader as defineLoader,
 	json,
 } from '@remix-run/node'
-import {useFetcher, useLoaderData} from '@remix-run/react'
-import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
-import {HoneypotInputs} from 'remix-utils/honeypot/react'
-import {useSpinDelay} from 'spin-delay'
+import {useLoaderData} from '@remix-run/react'
+import {match} from 'ts-pattern'
 import {z} from 'zod'
-import {Spinner} from '~/components/spinner'
-import {TemplateFieldset} from '~/components/template_fieldset'
-import {Button} from '~/components/ui/button'
+import {EmailTemplates} from '~/components/email_templates'
+import {InstagramTemplates} from '~/components/instagram_templates'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
-import {useIsPending} from '~/utils/misc'
 import {createToastHeaders} from '~/utils/toast.server'
 
-const SlugSchema = z.enum([
+export const SlugSchema = z.enum([
 	'instagram',
 	'email',
 	'whatsapp',
@@ -43,13 +38,13 @@ export const TemplateSchema = z.object({
 	eventId: z.string(),
 })
 
-const TemplateFormSchema = z.object({
+export const TemplateFormSchema = z.object({
 	templates: z.array(TemplateSchema).length(2),
 })
 
-type LoaderReturnType = Awaited<ReturnType<typeof loader>>
+export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 
-function getDefaultTemplatesValue(
+export function getDefaultTemplatesValue(
 	templates: LoaderReturnType['data']['templates'],
 	slug: z.infer<typeof SlugSchema>,
 	eventId: string,
@@ -214,46 +209,13 @@ export const action = defineAction(async ({request}) => {
 
 export default function Template() {
 	const {templates, slug, eventId} = useLoaderData<typeof loader>()
-	const defaultTemplates = getDefaultTemplatesValue(templates, slug, eventId)
-	const fetcher = useFetcher<typeof action>()
-	const [form, fields] = useForm({
-		id: 'templates',
-		constraint: getZodConstraint(TemplateFormSchema),
-		lastResult:
-			fetcher.data?.status === 'error' ? fetcher.data?.result : undefined,
-		defaultValue: {
-			templates: defaultTemplates,
-		},
-		onValidate({formData}) {
-			return parseWithZod(formData, {schema: TemplateFormSchema})
-		},
-	})
-	const templateFieldlist = fields.templates.getFieldList()
-	const isPending = useIsPending()
-	const isLoading = useSpinDelay(isPending)
 
-	return (
-		<fetcher.Form {...getFormProps(form)} method="POST">
-			<AuthenticityTokenInput />
-			<HoneypotInputs />
-			<div className="flex flex-col gap-6">
-				{templateFieldlist.map((template, index) => (
-					<TemplateFieldset
-						config={template}
-						index={index}
-						key={template.key}
-					/>
-				))}
-			</div>
-			<div className="flex items-center justify-end w-full">
-				<Button
-					type="submit"
-					disabled={isPending}
-					className="flex items-center justify-center gap-3 mt-4"
-				>
-					Save <Spinner active={isLoading} />
-				</Button>
-			</div>
-		</fetcher.Form>
-	)
+	return match(slug)
+		.with(SlugSchema.Enum.instagram, () => (
+			<InstagramTemplates slug={slug} eventId={eventId} templates={templates} />
+		))
+		.with(SlugSchema.Enum.email, () => (
+			<EmailTemplates slug={slug} eventId={eventId} templates={templates} />
+		))
+		.run()
 }
