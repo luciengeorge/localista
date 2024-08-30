@@ -1,21 +1,23 @@
 import {Link, useFetcher} from '@remix-run/react'
 import {useEffect} from 'react'
+import {useDebounce} from 'use-debounce'
 import {type loader as linksLoader} from '~/routes/api+/links'
 import {CameraOffIcon} from './icons/camera_off_icon'
-import {type LinkType} from './template_fieldset'
+import {type LinkType} from './instagram_template_fieldset'
 
 export function InstagramMessageLink({link}: {link: LinkType}) {
 	const fetcher = useFetcher<typeof linksLoader>()
-	const searchParams = new URLSearchParams({
-		href: link.href,
-	})
-	const url = ['/api/links', searchParams.toString()].join('?')
+	const [debouncedLink] = useDebounce(link, 300)
 
 	useEffect(() => {
-		if (fetcher.state === 'idle' && !fetcher.data && link.isLink) {
+		if (fetcher.state === 'idle' && !fetcher.data && debouncedLink.isLink) {
+			const searchParams = new URLSearchParams({
+				href: debouncedLink.href,
+			})
+			const url = ['/api/links', searchParams.toString()].join('?')
 			fetcher.load(url)
 		}
-	}, [fetcher, link.isLink, url])
+	}, [debouncedLink.href, debouncedLink.isLink, fetcher])
 
 	if (
 		!fetcher.data ||
@@ -36,7 +38,7 @@ export function InstagramMessageLink({link}: {link: LinkType}) {
 
 	return (
 		<Link
-			to={link.href}
+			to={debouncedLink.href}
 			target="_blank"
 			className="rounded-[18px] w-[300px] min-h-[157px] bg-gray-200 flex flex-col"
 		>
@@ -56,7 +58,7 @@ export function InstagramMessageLink({link}: {link: LinkType}) {
 				<p className="text-black text-xs font-semibold">
 					{fetcher.data.result.ogDescription
 						? fetcher.data.result.ogTitle
-						: link.href}
+						: debouncedLink.href}
 				</p>
 				<p className="text-[#65686C] text-xs">
 					{fetcher.data.result.ogDescription}

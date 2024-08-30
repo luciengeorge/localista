@@ -4,7 +4,7 @@ import instagramAvatarAssetUrl from '~/assets/images/avatar-instagram.webp'
 import {InstagramHeartIcon} from './icons/instagram_heart_icon'
 import {InstagramPictureIcon} from './icons/instagram_picture_icon'
 import {InstagramMessageLink} from './instagram_message_link'
-import {type LinkType} from './template_fieldset'
+import {type LinkType} from './instagram_template_fieldset'
 
 export function InstagramScreen({
 	message,
@@ -67,7 +67,7 @@ export function InstagramScreen({
 					<div className="flex items-end justify-end gap-3">
 						{message ? (
 							<div className="bg-[#3797F0] py-[7px] px-3 rounded-[18px] max-w-fit">
-								<span className="text-white text-[0.9375rem] break-all">
+								<span className="text-white text-[0.9375rem] break-all whitespace-pre-line">
 									{message}
 								</span>
 							</div>

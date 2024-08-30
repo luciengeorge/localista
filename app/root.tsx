@@ -292,7 +292,7 @@ function App() {
 							'max-w-screen-3xl': !isEventsIndexPage,
 						})}
 					>
-						<div className="p-4 sm:p-6 lg:p-8 grow overflow-y-scroll min-h-dvh relative">
+						<div className="p-4 sm:p-6 lg:p-8 grow overflow-y-scroll min-h-dvh relative flex flex-col">
 							<Outlet />
 						</div>
 					</main>
