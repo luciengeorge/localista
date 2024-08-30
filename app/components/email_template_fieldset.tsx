@@ -1,24 +1,24 @@
 import {
+	type FieldMetadata,
 	getFieldsetProps,
 	getInputProps,
-	getTextareaProps,
 	useInputControl,
-	type FieldMetadata,
 } from '@conform-to/react'
 import {ArrowRightIcon} from '@heroicons/react/24/outline'
 import {TemplateType} from '@prisma/client'
-import autosize from 'autosize'
 import {capitalCase} from 'change-case'
-import * as linkify from 'linkifyjs'
-import Mustache from 'mustache'
-import {useCallback, useEffect, useMemo, useRef, useState} from 'react'
+import {useCallback, useMemo, useRef, useState} from 'react'
+import {renderToString} from 'react-dom/server'
+import EmailEditor, {
+	type EditorRef,
+	type EmailEditorProps,
+} from 'react-email-editor'
+import {useDebouncedCallback} from 'use-debounce'
 import {type z} from 'zod'
-import {useSupportedCss} from '~/hooks/use_supported_css'
+import {useHydrated} from '~/hooks/use_hydrated'
 import {type TemplateSchema} from '~/routes/events+/$id_+/templates+/$slug'
-import {TextareaField} from './forms'
 import {InformationCircleIcon} from './icons/information_circle_icon'
-import {InstagramScreen} from './instagram_screen'
-import {Phone} from './phone'
+import {Spinner} from './spinner'
 import {
 	Accordion,
 	AccordionContent,
@@ -27,102 +27,101 @@ import {
 } from './ui/accordion'
 import {Popover, PopoverContent, PopoverTrigger} from './ui/popover'
 
-export type LinkType = {
-	type: string
-	value: string
-	isLink: boolean
-	href: string
-	start: number
-	end: number
-}
-
-export function TemplateFieldset({
+export function EmailTemplateFieldset({
 	config,
 	index,
+	userId,
 }: {
 	config: FieldMetadata<z.infer<typeof TemplateSchema>>
 	index: number
+	userId: string
 }) {
 	const template = config.getFieldset()
 	const idProps = getInputProps(template.id, {type: 'hidden'})
 	const typeProps = getInputProps(template.type, {type: 'hidden'})
 	const channelProps = getInputProps(template.channel, {type: 'hidden'})
 	const eventIdProps = getInputProps(template.eventId, {type: 'hidden'})
+	const bodyProps = getInputProps(template.body, {type: 'hidden'})
 	const label = template.type.initialValue
 		? capitalCase(`${template.type.initialValue} template`)
 		: capitalCase('template')
+
 	const [value, setValue] = useState(
 		template.body.initialValue ||
 			template.type.initialValue === TemplateType.INVITATION
 			? template.type.initialValue || `template-${index}`
 			: undefined,
 	)
+
 	const body = useInputControl(template.body)
-	const isFieldSizingSupported = useSupportedCss('field-sizing:content')
-	const textareaRef = useRef<HTMLTextAreaElement>(null)
-	const [links, setLinks] = useState<LinkType[]>([])
-	const containerRef = useRef<HTMLDivElement>(null)
+	const emailEditorRef = useRef<EditorRef>(null)
+	const hydrated = useHydrated()
 	const sampleData = useMemo(() => {
 		return {
 			firstName: 'Austin',
 			lastName: 'Evans',
 		}
 	}, [])
-	const [message, setMessage] = useState(body.value || '')
 	const [popovenOpen, setPopoverOpen] = useState(false)
+	const css = `
+  .animate-spin {animation: spin 1s linear infinite;}
+  @keyframes spin {from {transform: rotate(0deg);} to {transform: rotate(360deg);}}
+  .text-white {color: white;}
+  .size-6 {width: 2rem;height: 2rem;}
+  path {fill: #EA570C;}
+  `
+
+	const exportHtml = useCallback(() => {
+		const unlayer = emailEditorRef.current?.editor
+
+		unlayer?.exportHtml(data => {
+			const {design} = data
+			body.change(JSON.stringify(design))
+		})
+	}, [body])
+	const designUpdatedCallback = useDebouncedCallback(exportHtml, 500)
 	const handleOnClick = useCallback((event: React.MouseEvent) => {
 		event.stopPropagation()
 		setPopoverOpen(prev => !prev)
 	}, [])
 
-	useEffect(() => {
-		if (isFieldSizingSupported || !textareaRef.current) return
-
-		autosize(textareaRef.current)
-	}, [isFieldSizingSupported])
-
-	useEffect(() => {
-		if (!body.value) return
-
-		setLinks(linkify.find(body.value))
-	}, [body.value])
-
-	useEffect(() => {
-		try {
-			const rendered = Mustache.render(body.value || '', sampleData)
-			setMessage(rendered)
-		} catch {
-			setMessage(body.value || '')
+	const onReady: EmailEditorProps['onReady'] = unlayer => {
+		if (body.value) {
+			unlayer.loadDesign(JSON.parse(body.value))
 		}
-	}, [body.value, sampleData])
+		unlayer.addEventListener('design:updated', designUpdatedCallback)
+	}
 
 	return (
-		<fieldset {...getFieldsetProps(config)}>
+		<fieldset {...getFieldsetProps(config)} className="grow">
 			{template.id.initialValue ? (
 				<input {...idProps} key={idProps.key} />
 			) : null}
 			<input {...typeProps} key={typeProps.key} />
 			<input {...channelProps} key={channelProps.key} />
 			<input {...eventIdProps} key={eventIdProps.key} />
+			<input {...bodyProps} key={bodyProps.key} />
+
 			<Accordion
 				type="single"
 				collapsible
 				value={value}
 				onValueChange={setValue}
-				className="bg-white/50 p-6 rounded-lg border"
+				className="bg-white/50 p-6 rounded-lg border h-full"
 			>
 				<AccordionItem
 					value={template.type.initialValue || `template-${index}`}
+					className="h-full"
 				>
 					<AccordionTrigger className="outline-none ml-1 pt-0">
 						<div className="flex items-center gap-3">
 							<span className="text-xl font-semibold">{label}</span>
 							<Popover open={popovenOpen} onOpenChange={setPopoverOpen}>
 								<PopoverTrigger asChild>
-									<button type="button" onClick={handleOnClick}>
+									<span role="button" onClick={handleOnClick}>
 										<span className="sr-only">see variables</span>
-										<InformationCircleIcon className="text-primary" />
-									</button>
+										<InformationCircleIcon className="text-gray-400 transition-colors hover:text-primary" />
+									</span>
 								</PopoverTrigger>
 								<PopoverContent className="pb-3">
 									<h6 className="text-sm font-bold bg-gray-100 p-3 rounded-t">
@@ -144,29 +143,47 @@ export function TemplateFieldset({
 						</div>
 					</AccordionTrigger>
 					<AccordionContent>
-						<div className="grid md:grid-cols-2 gap-10 align-top">
-							<TextareaField
-								textareaProps={{
-									...getTextareaProps(template.body),
-									onChange: event => body.change(event.target.value),
-									className: 'mx-1 resize-none min-h-64',
-									rows: 20,
-									placeholder:
-										"Hi {{firstname}}\n\nThought we'd sync up about the new AI roll out. Also, would love to introduce you to the rest of the team",
+						{hydrated ? (
+							<EmailEditor
+								ref={emailEditorRef}
+								onReady={onReady}
+								minHeight="750px"
+								options={{
+									displayMode: 'email',
+									user: {
+										id: userId,
+									},
+									mergeTags: {
+										firstName: {
+											name: 'First Name',
+											value: '{{firstName}}',
+											sample: sampleData.firstName,
+										},
+										lastName: {
+											name: 'Last Name',
+											value: '{{lastName}}',
+											sample: sampleData.lastName,
+										},
+									},
+									appearance: {
+										theme: 'modern_light',
+										loader: {
+											html: renderToString(
+												<Spinner
+													active
+													className="[&>path]:fill-primary size-6"
+												/>,
+											),
+											css,
+										},
+									},
 								}}
-								labelProps={{
-									htmlFor: template.body.id,
-									children: <span className="sr-only">{label}</span>,
+								style={{
+									borderRadius: '16px',
+									flexGrow: '1 !important',
 								}}
-								errors={template.body.errors}
-								ref={textareaRef}
 							/>
-							<div ref={containerRef}>
-								<Phone containerRef={containerRef} className="items-start">
-									<InstagramScreen message={message} links={links} />
-								</Phone>
-							</div>
-						</div>
+						) : null}
 					</AccordionContent>
 				</AccordionItem>
 			</Accordion>

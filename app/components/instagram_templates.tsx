@@ -4,17 +4,17 @@ import {useFetcher} from '@remix-run/react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
-import {z} from 'zod'
+import {type z} from 'zod'
 import {
 	getDefaultTemplatesValue,
-	LoaderReturnType,
-	SlugSchema,
+	type LoaderReturnType,
+	type SlugSchema,
 	TemplateFormSchema,
-	action as templatesAction,
+	type action as templatesAction,
 } from '~/routes/events+/$id_+/templates+/$slug'
 import {useIsPending} from '~/utils/misc'
+import {InstagramTemplateFieldset} from './instagram_template_fieldset'
 import {Spinner} from './spinner'
-import {TemplateFieldset} from './template_fieldset'
 import {Button} from './ui/button'
 
 export function InstagramTemplates({
@@ -50,7 +50,7 @@ export function InstagramTemplates({
 			<HoneypotInputs />
 			<div className="flex flex-col gap-6">
 				{templateFieldlist.map((template, index) => (
-					<TemplateFieldset
+					<InstagramTemplateFieldset
 						config={template}
 						index={index}
 						key={template.key}

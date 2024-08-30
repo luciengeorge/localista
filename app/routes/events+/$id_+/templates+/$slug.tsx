@@ -105,7 +105,7 @@ function getCommunicationChannel(slug: z.infer<typeof SlugSchema>): Channel {
 }
 
 export const loader = defineLoader(async ({request, params}) => {
-	await requireUser(request)
+	const {user} = await requireUser(request)
 
 	const slug = params.slug
 	const eventId = params.id
@@ -129,7 +129,7 @@ export const loader = defineLoader(async ({request, params}) => {
 		},
 	})
 
-	return data({slug: result.data, templates, eventId})
+	return data({slug: result.data, templates, eventId, userId: user.id})
 })
 
 export const action = defineAction(async ({request}) => {
@@ -208,14 +208,19 @@ export const action = defineAction(async ({request}) => {
 })
 
 export default function Template() {
-	const {templates, slug, eventId} = useLoaderData<typeof loader>()
+	const {templates, slug, eventId, userId} = useLoaderData<typeof loader>()
 
 	return match(slug)
 		.with(SlugSchema.Enum.instagram, () => (
 			<InstagramTemplates slug={slug} eventId={eventId} templates={templates} />
 		))
 		.with(SlugSchema.Enum.email, () => (
-			<EmailTemplates slug={slug} eventId={eventId} templates={templates} />
+			<EmailTemplates
+				slug={slug}
+				eventId={eventId}
+				templates={templates}
+				userId={userId}
+			/>
 		))
 		.run()
 }
