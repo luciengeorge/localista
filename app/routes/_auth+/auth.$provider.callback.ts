@@ -64,6 +64,7 @@ export const loader = defineLoader(async ({request, params}) => {
 				user: {
 					select: {
 						id: true,
+						clientId: true,
 					},
 				},
 			},
