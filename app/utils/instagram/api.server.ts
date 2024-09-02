@@ -49,12 +49,14 @@ export const InstagramMessageSchema = z.object({
 		id: z.string(),
 		username: z.string(),
 	}),
-	to: z.array(
-		z.object({
-			id: z.string(),
-			username: z.string(),
-		}),
-	),
+	to: z.object({
+		data: z.array(
+			z.object({
+				id: z.string(),
+				username: z.string(),
+			}),
+		),
+	}),
 	message: z.string(),
 	created_time: z.string().pipe(z.date()),
 })
@@ -76,20 +78,18 @@ export const InstagramConversationsSchema = z.object({
 
 export const InstagramMessagesSchema = z.object({
 	id: z.string(),
-	messages: z.object({
-		data: z.array(
-			z.object({
-				id: z.string(),
-				created_time: z.string().pipe(z.date()),
-				is_unsupported: z.boolean(),
-			}),
-		),
-		paging: z.object({
-			cursors: z.object({
-				after: z.string(),
-			}),
-			next: z.string().optional(),
+	data: z.array(
+		z.object({
+			id: z.string(),
+			created_time: z.string().pipe(z.date()),
+			is_unsupported: z.boolean(),
 		}),
+	),
+	paging: z.object({
+		cursors: z.object({
+			after: z.string(),
+		}),
+		next: z.string().optional(),
 	}),
 })
 
@@ -192,18 +192,17 @@ export class InstagramApi implements Api {
 		})
 		const url = nextUrl || `${this.baseUrl}/me/conversations`
 		return this.api
-			.get(url, {searchParams: nextUrl ? undefined : searchParams})
+			.get(url, {searchParams})
 			.json<z.infer<typeof InstagramConversationsSchema>>()
 	}
 
-	async conversation(conversationId: string, nextUrl?: string) {
+	async messages(conversationId: string, nextUrl?: string) {
 		const searchParams = new URLSearchParams({
 			access_token: this.accessToken,
-			fields: 'messages',
 		})
-		const url = nextUrl || `${this.baseUrl}/${conversationId}`
+		const url = nextUrl || `${this.baseUrl}/${conversationId}/messages`
 		return this.api
-			.get(url, {searchParams: nextUrl ? undefined : searchParams})
+			.get(url, {searchParams})
 			.json<z.infer<typeof InstagramMessagesSchema>>()
 	}
 

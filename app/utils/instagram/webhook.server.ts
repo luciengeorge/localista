@@ -137,6 +137,7 @@ export async function handleInstagramWebhook(request: Request) {
 					providerId: connection.providerId,
 					userId: connection.user.id,
 					instagramApi,
+					clientId: connection.user.clientId,
 				})
 				if (!message) {
 					return
@@ -148,6 +149,7 @@ export async function handleInstagramWebhook(request: Request) {
 					providerId: connection.providerId,
 					userId: connection.user.id,
 					instagramApi,
+					clientId: connection.user.clientId,
 				})
 				if (!message) {
 					return
@@ -281,11 +283,13 @@ export async function getMessage({
 	messageId,
 	userId,
 	providerId,
+	clientId,
 }: {
 	instagramApi: InstagramApi
 	messageId: string
 	userId: string
 	providerId: string
+	clientId: string
 }) {
 	const message = await prisma.message.findUnique({
 		where: {
@@ -299,28 +303,54 @@ export async function getMessage({
 	}
 	const newMessage = await instagramApi.getMessageInfo(messageId)
 
-	if (newMessage.to.length > 1) {
+	if (newMessage.to.data.length > 1) {
 		return null
 	}
 
-	const recipientId =
-		newMessage.from.id === providerId && newMessage.to[0]
-			? newMessage.to[0].id
-			: newMessage.from.id
-	const contact = await prisma.contact.findUnique({
+	const recipient =
+		newMessage.from.id === providerId && newMessage.to.data[0]
+			? newMessage.to.data[0]
+			: newMessage.from
+	const contact = await prisma.contact.upsert({
 		where: {
-			igsid: recipientId,
+			igsid: recipient.id,
+		},
+		create: {
+			igsid: recipient.id,
+			instagramHandle: recipient.username,
+			clientId,
+			preferredCommunicationChannel: Channel.INSTAGRAM,
+		},
+		update: {
+			igsid: recipient.id,
+			instagramHandle: recipient.username,
 		},
 		select: {id: true},
 	})
-
 	const contactId = contact?.id
 	if (!contactId) {
 		return null
 	}
-	await prisma.message.create({
-		data: {
+
+	await prisma.message.upsert({
+		where: {providerId: newMessage.id},
+		create: {
 			providerId: newMessage.id,
+			body: newMessage.message,
+			providerCreatedAt: new Date(newMessage.created_time),
+			channel: Channel.INSTAGRAM,
+			contact: {
+				connect: {
+					id: contactId,
+				},
+			},
+			user: {
+				connect: {
+					id: userId,
+				},
+			},
+		},
+		update: {
 			body: newMessage.message,
 			providerCreatedAt: new Date(newMessage.created_time),
 			channel: Channel.INSTAGRAM,

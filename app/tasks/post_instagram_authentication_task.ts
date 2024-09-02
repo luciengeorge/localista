@@ -9,7 +9,7 @@ export const postInstagramAuthenticationTask = task({
 		connection,
 	}: {
 		connection: Pick<Connection, 'id' | 'providerId' | 'accessToken'> & {
-			user: Pick<User, 'id'>
+			user: Pick<User, 'id' | 'clientId'>
 		}
 	}) => {
 		subscribeToInstagramWebhooksTask.trigger({connection})
