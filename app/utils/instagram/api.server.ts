@@ -17,7 +17,9 @@ import {
 } from '../strategies/instagram.server'
 
 export const INSTAGRAM_REDIRECT_URI =
-	'https://localista.ngrok.app/auth/instagram/callback'
+	process.env.NODE_ENV === 'production'
+		? 'https://app.localista.ai/auth/instagram/callback'
+		: 'https://localista.ngrok.app/auth/instagram/callback'
 export const INSTAGRAM_AUTHORIZATION_ENDPOINT =
 	'https://www.instagram.com/oauth/authorize'
 export const INSTAGRAM_SHORT_LIVED_TOKEN_ENDPOINT =
