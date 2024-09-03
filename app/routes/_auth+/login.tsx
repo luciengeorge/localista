@@ -14,9 +14,6 @@ import {Spinner} from '~/components/spinner.tsx'
 import {Button} from '~/components/ui/button.tsx'
 import {login, requireAnonymous, sessionKey} from '~/utils/auth.server.ts'
 import {LoginSchema} from '~/utils/auth_schemas.ts'
-import {requireClient} from '~/utils/client.server.ts'
-import {validateCSRF} from '~/utils/csrf.server.ts'
-import {checkHoneypot} from '~/utils/honeypot.server.ts'
 import {combineResponseInits, useIsPending} from '~/utils/misc'
 import {sessionStorage} from '~/utils/session.server.ts'
 import {redirectWithToast} from '~/utils/toast.server.ts'
@@ -25,6 +22,7 @@ import {
 	unstable_defineAction as defineAction,
 	unstable_defineLoader as defineLoader,
 } from '@remix-run/node'
+import {validatePostRequest} from '~/utils/forms.server'
 
 export const meta: MetaFunction = ({matches}) => {
 	const parentMeta = matches
@@ -88,17 +86,13 @@ export const handleNewSession = serverOnly$(
 
 export const loader = defineLoader(async ({request}) => {
 	await requireAnonymous(request)
-	await requireClient(request)
 
 	return {}
 })
 
 export const action = defineAction(async ({request}) => {
 	await requireAnonymous(request)
-	const client = await requireClient(request)
-	const formData = await request.formData()
-	await validateCSRF(formData, request.headers)
-	checkHoneypot(formData)
+	const formData = await validatePostRequest(request)
 
 	const submission = await parseWithZod(formData, {
 		schema: intent =>
@@ -107,20 +101,9 @@ export const action = defineAction(async ({request}) => {
 					return {...data, session: null}
 				}
 
-				if (!client) {
-					ctx.addIssue({
-						path: [''],
-						code: z.ZodIssueCode.custom,
-						message: 'This client does not exist',
-					})
-
-					return z.NEVER
-				}
-
 				const {email} = data
 				const parsedEmail = parse(email)
-				const domains = client.domains.map(domain => domain.domain)
-				if (!parsedEmail.hostname || !domains.includes(parsedEmail.hostname)) {
+				if (!parsedEmail.hostname) {
 					ctx.addIssue({
 						path: ['email'],
 						code: z.ZodIssueCode.custom,

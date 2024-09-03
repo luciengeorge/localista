@@ -1,36 +1,23 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {parse} from 'tldts'
+import {getUser} from './auth.server.ts'
 import {prisma} from './db.server.ts'
 
 export const CLIENT_NOT_FOUND = 'client_not_found'
 
 export async function getClient(request: Request) {
-	const url = parse(request.url)
-	if (url.hostname === 'localhost') {
-		return await prisma.client.findFirst({
-			select: {
-				id: true,
-				slug: true,
-				name: true,
-				domains: {select: {domain: true}},
-			},
-		})
-	}
-
-	const subdomain = url.subdomain
-	if (!subdomain) {
-		return null
-	}
-
-	return await prisma.client.findUnique({
-		where: {slug: subdomain},
-		select: {
-			id: true,
-			slug: true,
-			name: true,
-			domains: {select: {domain: true}},
-		},
-	})
+	const user = await getUser(request)
+	console.log(user)
+	return user
+		? await prisma.client.findUnique({
+				where: {id: user.client.id},
+				select: {
+					id: true,
+					slug: true,
+					name: true,
+					domains: {select: {domain: true}},
+				},
+			})
+		: null
 }
 
 export async function requireClient(request: Request) {

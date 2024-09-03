@@ -4,17 +4,14 @@ import {
 	redirect,
 } from '@remix-run/node'
 import {logout} from '~/utils/auth.server.ts'
-import {validateCSRF} from '~/utils/csrf.server.ts'
-import {checkHoneypot} from '~/utils/honeypot.server.ts'
+import {validatePostRequest} from '~/utils/forms.server'
 
 export const loader = defineLoader(async () => {
 	return redirect('/login')
 })
 
 export const action = defineAction(async ({request}) => {
-	const formData = await request.formData()
-	await validateCSRF(formData, request.headers)
-	checkHoneypot(formData)
+	await validatePostRequest(request)
 
 	throw await logout({request})
 })

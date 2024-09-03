@@ -30,9 +30,7 @@ import {
 	signup,
 } from '~/utils/auth.server.ts'
 import {OnboardingFormSchema} from '~/utils/auth_schemas.ts'
-import {validateCSRF} from '~/utils/csrf.server.ts'
 import {prisma} from '~/utils/db.server.ts'
-import {checkHoneypot} from '~/utils/honeypot.server.ts'
 import {useIsPending} from '~/utils/misc'
 import {sessionStorage} from '~/utils/session.server.ts'
 import {redirectWithToast} from '~/utils/toast.server.ts'
@@ -46,6 +44,7 @@ import {
 	unstable_defineAction as defineAction,
 	unstable_defineLoader as defineLoader,
 } from '@remix-run/node'
+import {validatePostRequest} from '~/utils/forms.server.ts'
 
 export const meta: MetaFunction = ({matches}) => {
 	const parentMeta = matches
@@ -110,9 +109,7 @@ export const loader = defineLoader(async ({request}) => {
 
 export const action = defineAction(async ({request}) => {
 	const email = await requireOnboardingEmail!(request)
-	const formData = await request.formData()
-	await validateCSRF(formData, request.headers)
-	checkHoneypot(formData)
+	const formData = await validatePostRequest(request)
 
 	const submission = await parseWithZod(formData, {
 		schema: _intent =>
