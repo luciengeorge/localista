@@ -25,9 +25,7 @@ import {
 	typeQueryParam,
 	type VerificationTypes,
 } from '~/utils/auth_schemas.ts'
-import {validateCSRF} from '~/utils/csrf.server.ts'
 import {prisma} from '~/utils/db.server.ts'
-import {checkHoneypot} from '~/utils/honeypot.server.ts'
 import {getDomainUrl, useIsPending} from '~/utils/misc'
 import {redirectWithToast} from '~/utils/toast.server.ts'
 import {handleVerification as handleOnboardingVerification} from './onboarding.tsx'
@@ -37,6 +35,7 @@ import {
 	unstable_defineAction as defineAction,
 	unstable_defineLoader as defineLoader,
 } from '@remix-run/node'
+import {validatePostRequest} from '~/utils/forms.server.ts'
 
 export const meta: MetaFunction = ({matches}) => {
 	const parentMeta = matches
@@ -252,9 +251,7 @@ export const loader = defineLoader(async ({request}) => {
 export const action = defineAction(async ({request}) => {
 	await requireAnonymous(request)
 
-	const formData = await request.formData()
-	await validateCSRF(formData, request.headers)
-	checkHoneypot(formData)
+	const formData = await validatePostRequest(request)
 
 	return validateRequest!(request, formData)
 })

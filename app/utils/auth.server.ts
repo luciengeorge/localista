@@ -2,7 +2,6 @@ import {type Password, type User} from '@prisma/client'
 import bcrypt from 'bcryptjs'
 import {Authenticator} from 'remix-auth'
 import {safeRedirect} from 'remix-utils/safe-redirect'
-import {requireClient} from './client.server.ts'
 import {connectionSessionStorage, providers} from './connections.server.ts'
 import {prisma} from './db.server.ts'
 import {combineResponseInits} from './misc'
@@ -152,13 +151,12 @@ export async function getUserId(request: Request) {
 }
 
 export async function getUser(request: Request) {
-	const client = await requireClient(request)
 	const userId = await getUserId(request)
 	if (!userId) {
 		return null
 	}
 	return await prisma.user.findUnique({
-		where: {id: userId, clientId: client.id},
+		where: {id: userId},
 		select: {id: true, email: true, name: true, client: {select: {id: true}}},
 	})
 }
@@ -198,15 +196,28 @@ export async function requireAnonymous(request: Request) {
 }
 
 export async function requireUser(request: Request) {
-	const client = await requireClient(request)
 	const userId = await requireUserId(request)
 	const user = await prisma.user.findUnique({
 		select: {id: true, email: true, name: true, client: {select: {id: true}}},
-		where: {id: userId, client: {id: client.id}},
+		where: {id: userId},
 	})
 	if (!user) {
 		throw await logout({request})
 	}
+
+	const client = await prisma.client.findUnique({
+		where: {id: user.client.id},
+		select: {
+			id: true,
+			slug: true,
+			name: true,
+			domains: {select: {domain: true}},
+		},
+	})
+	if (!client) {
+		throw await logout({request})
+	}
+
 	return {user, client}
 }
 

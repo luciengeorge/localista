@@ -17,9 +17,7 @@ import {Spinner} from '~/components/spinner.tsx'
 import {Button} from '~/components/ui/button.tsx'
 import {requireAnonymous, resetUserPassword} from '~/utils/auth.server.ts'
 import {ResetPasswordSchema} from '~/utils/auth_schemas.ts'
-import {validateCSRF} from '~/utils/csrf.server.ts'
 import {prisma} from '~/utils/db.server.ts'
-import {checkHoneypot} from '~/utils/honeypot.server.ts'
 import {useIsPending} from '~/utils/misc'
 import {redirectWithToast} from '~/utils/toast.server.ts'
 import {verifySessionStorage} from '~/utils/verify.server.ts'
@@ -29,6 +27,7 @@ import {
 	unstable_defineAction as defineAction,
 	unstable_defineLoader as defineLoader,
 } from '@remix-run/node'
+import {validatePostRequest} from '~/utils/forms.server.ts'
 
 const resetPasswordUsernameSessionKey = 'resetPasswordUsername'
 
@@ -115,9 +114,7 @@ export const loader = defineLoader(async ({request}) => {
 
 export const action = defineAction(async ({request}) => {
 	const resetPasswordUsername = await requireResetPasswordEmail!(request)
-	const formData = await request.formData()
-	await validateCSRF(formData, request.headers)
-	checkHoneypot(formData)
+	const formData = await validatePostRequest(request)
 
 	const submission = parseWithZod(formData, {schema: ResetPasswordSchema})
 
