@@ -6,7 +6,6 @@ export const CLIENT_NOT_FOUND = 'client_not_found'
 
 export async function getClient(request: Request) {
 	const user = await getUser(request)
-	console.log(user)
 	return user
 		? await prisma.client.findUnique({
 				where: {id: user.client.id},
