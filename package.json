@@ -11,7 +11,7 @@
     "console": "npx @prismatools/console@latest",
     "dev": "run-p dev:*",
     "dev:server": "node ./server/dev-server.js",
-    "dev:worker": "npx trigger.dev@0.0.0-prerelease-20240825150620 dev",
+    "dev:worker": "npx trigger.dev@0.0.0-prerelease-20240825150620 dev --skip-update-check",
     "prisma:studio": "prisma studio",
     "format": "prettier --write .",
     "lint": "eslint --ignore-path .gitignore --cache --cache-location ./node_modules/.cache/eslint .",

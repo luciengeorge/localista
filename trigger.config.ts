@@ -18,7 +18,7 @@ export default defineConfig({
 			randomize: true,
 		},
 	},
-	triggerDirectories: ['app/tasks'],
+	dirs: ['app/tasks'],
 	build: {
 		extensions: [
 			additionalFiles({
