@@ -1,4 +1,4 @@
-import {createCookieSessionStorage} from '@remix-run/node'
+import {createCookieSessionStorage} from '@vercel/remix'
 import {requireAnonymous} from './auth.server.ts'
 import {redirectWithToast} from './toast.server.ts'
 

@@ -1,5 +1,5 @@
 import {type Connection} from '@prisma/client'
-import {type Session} from '@remix-run/node'
+import {type Session} from '@vercel/remix'
 import {add} from 'date-fns'
 import ky, {type KyInstance} from 'ky'
 import {z} from 'zod'

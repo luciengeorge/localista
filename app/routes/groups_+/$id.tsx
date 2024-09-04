@@ -7,12 +7,17 @@ import {
 	type GroupMember,
 } from '@prisma/client'
 import {
+	Link,
+	Outlet,
 	unstable_data as data,
+	useFetcher,
+	useLoaderData,
+} from '@remix-run/react'
+import {
 	unstable_defineAction as defineAction,
 	unstable_defineLoader as defineLoader,
 	redirect,
-} from '@remix-run/node'
-import {Link, Outlet, useFetcher, useLoaderData} from '@remix-run/react'
+} from '@vercel/remix'
 import {useState} from 'react'
 import {ConfirmDeleteDialog} from '~/components/confirm_delete_dialog'
 import {ContactsTable, EmptyState} from '~/components/contacts_table'

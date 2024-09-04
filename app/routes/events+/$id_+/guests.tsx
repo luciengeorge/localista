@@ -1,12 +1,11 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {ChevronLeftIcon} from '@heroicons/react/24/outline'
+import {Link, unstable_data as data, useLoaderData} from '@remix-run/react'
 import {
-	unstable_data as data,
 	unstable_defineAction as defineAction,
 	unstable_defineLoader as defineLoader,
 	redirect,
-} from '@remix-run/node'
-import {Link, useLoaderData} from '@remix-run/react'
+} from '@vercel/remix'
 import diff from 'arr-diff'
 import {useEffect, useRef, useState} from 'react'
 import {safeRedirect} from 'remix-utils/safe-redirect'

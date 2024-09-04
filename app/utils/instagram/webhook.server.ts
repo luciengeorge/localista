@@ -1,5 +1,5 @@
 import {Channel, ReactionType, type Connection, type User} from '@prisma/client'
-import {unstable_data as data} from '@remix-run/node'
+import {unstable_data as data} from '@remix-run/react'
 import {z} from 'zod'
 import {connectionSessionStorage} from '../connections.server'
 import {prisma} from '../db.server'

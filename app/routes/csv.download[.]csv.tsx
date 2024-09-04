@@ -1,12 +1,9 @@
+import {createReadableStreamFromReadable} from '@remix-run/node'
+import {unstable_defineLoader as defineLoader} from '@vercel/remix'
 import fs from 'fs/promises'
 import path from 'path'
 import {Readable} from 'stream'
 import {requireUser} from '~/utils/auth.server'
-
-import {
-	createReadableStreamFromReadable,
-	unstable_defineLoader as defineLoader,
-} from '@remix-run/node'
 
 export const loader = defineLoader(async ({request}) => {
 	await requireUser(request)

@@ -1,5 +1,5 @@
-import {type MetaFunction} from '@remix-run/node'
 import {Outlet} from '@remix-run/react'
+import {type MetaFunction} from '@vercel/remix'
 import borderAssetUrl from '~/assets/images/border.svg'
 import {cn} from '~/utils/misc'
 

@@ -1,7 +1,7 @@
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {json, type ActionFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {Form, Link, useActionData} from '@remix-run/react'
+import {json, type ActionFunctionArgs, type MetaFunction} from '@vercel/remix'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {safeRedirect} from 'remix-utils/safe-redirect'

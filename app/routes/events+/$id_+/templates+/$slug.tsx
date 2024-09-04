@@ -1,13 +1,12 @@
 import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
 import {Channel, type Template, TemplateType} from '@prisma/client'
+import {unstable_data as data, useLoaderData} from '@remix-run/react'
 import {
-	unstable_data as data,
 	unstable_defineAction as defineAction,
 	unstable_defineLoader as defineLoader,
 	json,
-} from '@remix-run/node'
-import {useLoaderData} from '@remix-run/react'
+} from '@vercel/remix'
 import {match} from 'ts-pattern'
 import {z} from 'zod'
 import {EmailTemplates} from '~/components/email_templates'

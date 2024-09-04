@@ -1,6 +1,7 @@
 import {vitePlugin as remix} from '@remix-run/dev'
 import {installGlobals} from '@remix-run/node'
 import dsv from '@rollup/plugin-dsv'
+import {vercelPreset} from '@vercel/remix/vite'
 import {flatRoutes} from 'remix-flat-routes'
 import {defineConfig} from 'vite'
 import envOnly from 'vite-env-only'
@@ -15,6 +16,7 @@ export default defineConfig({
 	clearScreen: false,
 	plugins: [
 		remix({
+			presets: [vercelPreset()],
 			ignoredRouteFiles: ['**/*.css'],
 			routes: async defineRoutes => {
 				return flatRoutes('routes', defineRoutes, {

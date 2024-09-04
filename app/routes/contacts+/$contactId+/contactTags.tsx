@@ -5,7 +5,7 @@ import {
 	unstable_defineLoader as defineLoader,
 	json,
 	redirect,
-} from '@remix-run/node'
+} from '@vercel/remix'
 import {z} from 'zod'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'

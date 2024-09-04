@@ -6,7 +6,7 @@ import {
 	json,
 	unstable_parseMultipartFormData as parseMultipartFormData,
 	redirect,
-} from '@remix-run/node'
+} from '@vercel/remix'
 import {CsvError, parse, type Info, type Options} from 'csv-parse'
 import {z} from 'zod'
 import {requireUser} from '~/utils/auth.server'

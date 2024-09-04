@@ -1,7 +1,12 @@
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {json, type MetaFunction} from '@remix-run/node'
 import {Form, Link, useActionData} from '@remix-run/react'
+import {
+	unstable_defineAction as defineAction,
+	unstable_defineLoader as defineLoader,
+	json,
+	type MetaFunction,
+} from '@vercel/remix'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {safeRedirect} from 'remix-utils/safe-redirect'
@@ -14,15 +19,10 @@ import {Spinner} from '~/components/spinner.tsx'
 import {Button} from '~/components/ui/button.tsx'
 import {login, requireAnonymous, sessionKey} from '~/utils/auth.server.ts'
 import {LoginSchema} from '~/utils/auth_schemas.ts'
+import {validatePostRequest} from '~/utils/forms.server'
 import {combineResponseInits, useIsPending} from '~/utils/misc'
 import {sessionStorage} from '~/utils/session.server.ts'
 import {redirectWithToast} from '~/utils/toast.server.ts'
-
-import {
-	unstable_defineAction as defineAction,
-	unstable_defineLoader as defineLoader,
-} from '@remix-run/node'
-import {validatePostRequest} from '~/utils/forms.server'
 
 export const meta: MetaFunction = ({matches}) => {
 	const parentMeta = matches

@@ -1,6 +1,6 @@
 import {MinusIcon} from '@heroicons/react/24/outline'
-import {type SerializeFrom} from '@remix-run/node'
 import {Link, useFetcher} from '@remix-run/react'
+import {type SerializeFrom} from '@vercel/remix'
 import {capitalCase} from 'change-case'
 import {useCallback, useState} from 'react'
 import {parsePhoneNumber} from 'react-phone-number-input'

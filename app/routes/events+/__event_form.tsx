@@ -15,13 +15,13 @@ import {
 	type EventImage,
 	type EventImageVariant,
 } from '@prisma/client'
+import {Form, Link, useActionData} from '@remix-run/react'
 import {
 	unstable_createMemoryUploadHandler as createMemoryUploadHandler,
 	unstable_defineAction as defineAction,
 	json,
 	unstable_parseMultipartFormData as parseMultipartFormData,
-} from '@remix-run/node'
-import {Form, Link, useActionData} from '@remix-run/react'
+} from '@vercel/remix'
 import {format, isAfter} from 'date-fns'
 import {fromZonedTime, toZonedTime} from 'date-fns-tz'
 import DomPurify from 'isomorphic-dompurify'

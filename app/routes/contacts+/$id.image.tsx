@@ -1,8 +1,6 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {
-	unstable_data as data,
-	unstable_defineLoader as defineLoader,
-} from '@remix-run/node'
+import {unstable_data as data} from '@remix-run/react'
+import {unstable_defineLoader as defineLoader} from '@vercel/remix'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 

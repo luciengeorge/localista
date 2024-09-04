@@ -1,16 +1,16 @@
 import {CustomFieldType} from '@prisma/client'
 import {
-	unstable_data as data,
-	unstable_defineAction as defineAction,
-	unstable_defineLoader as defineLoader,
-} from '@remix-run/node'
-import {
 	Link,
 	Outlet,
+	unstable_data as data,
 	useFetcher,
 	useLoaderData,
 	useSearchParams,
 } from '@remix-run/react'
+import {
+	unstable_defineAction as defineAction,
+	unstable_defineLoader as defineLoader,
+} from '@vercel/remix'
 import {z} from 'zod'
 import {
 	ContactsTable,

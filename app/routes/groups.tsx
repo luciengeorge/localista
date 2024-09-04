@@ -1,5 +1,5 @@
-import {unstable_defineLoader as defineLoader} from '@remix-run/node'
 import {Link, Outlet, useLoaderData} from '@remix-run/react'
+import {unstable_defineLoader as defineLoader} from '@vercel/remix'
 import {Group} from '~/components/group'
 import {H1} from '~/components/h1'
 import {UserGroupIcon} from '~/components/icons/user_group_icon'

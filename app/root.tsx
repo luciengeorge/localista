@@ -1,12 +1,5 @@
 import {
 	unstable_data as data,
-	unstable_defineAction as defineAction,
-	unstable_defineLoader as defineLoader,
-	json,
-	type LinksFunction,
-	type MetaFunction,
-} from '@remix-run/node'
-import {
 	Links,
 	Meta,
 	Outlet,
@@ -15,6 +8,13 @@ import {
 	useFetcher,
 	useLoaderData,
 } from '@remix-run/react'
+import {
+	unstable_defineAction as defineAction,
+	unstable_defineLoader as defineLoader,
+	json,
+	type LinksFunction,
+	type MetaFunction,
+} from '@vercel/remix'
 import {AuthenticityTokenProvider} from 'remix-utils/csrf/react'
 import {HoneypotProvider} from 'remix-utils/honeypot/react'
 import {Toaster} from 'sonner'
@@ -38,6 +38,7 @@ import {createToastHeaders, getToast} from '~/utils/toast.server.ts'
 
 import {parseWithZod} from '@conform-to/zod'
 import type {ShouldRevalidateFunction} from '@remix-run/react'
+import {Analytics} from '@vercel/analytics/react'
 import {NavbarSchema} from './components/navbar_desktop'
 import {validatePostRequest} from './utils/forms.server'
 import {
@@ -255,6 +256,7 @@ function Document({
 				<Links />
 			</head>
 			<body className="min-h-screen flex flex-col justify-start relative isolate">
+				<Analytics />
 				<GlobalLoading />
 				<Toaster
 					position="top-center"

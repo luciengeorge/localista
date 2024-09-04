@@ -1,4 +1,4 @@
-import {type ActionFunctionArgs} from '@remix-run/node'
+import {type ActionFunctionArgs} from '@vercel/remix'
 import {ProviderNameSchema} from '~/components/provider_connection_form.tsx'
 import {requireUser} from '~/utils/auth.server.ts'
 import {prisma} from '~/utils/db.server.ts'

@@ -1,7 +1,7 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {getLocalTimeZone} from '@internationalized/date'
-import {unstable_data as data, type LinksFunction} from '@remix-run/node'
-import {useLoaderData} from '@remix-run/react'
+import {unstable_data as data, useLoaderData} from '@remix-run/react'
+import {type LinksFunction} from '@vercel/remix'
 import {countries as countriesList} from 'countries-list'
 import {add, startOfHour, sub} from 'date-fns'
 import moment from 'moment-timezone'
@@ -11,7 +11,7 @@ import {requireUser} from '~/utils/auth.server.ts'
 import {prisma} from '~/utils/db.server.ts'
 import {getReferrerRoute} from '~/utils/misc.tsx'
 
-import {unstable_defineLoader as defineLoader} from '@remix-run/node'
+import {unstable_defineLoader as defineLoader} from '@vercel/remix'
 import {H1} from '~/components/h1'
 
 export {action}

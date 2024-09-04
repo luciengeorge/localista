@@ -1,10 +1,10 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {ChevronDownIcon} from '@heroicons/react/24/outline'
+import {Link, Outlet, useLoaderData} from '@remix-run/react'
 import {
 	unstable_defineLoader as defineLoader,
 	type LinksFunction,
-} from '@remix-run/node'
-import {Link, Outlet, useLoaderData} from '@remix-run/react'
+} from '@vercel/remix'
 import {google, ics, office365, outlook, yahoo} from 'calendar-link'
 import confetti from 'canvas-confetti'
 import {createMapLink} from 'create-map-link'
@@ -44,7 +44,7 @@ import {validatePostRequest} from '~/utils/forms.server'
 import {cn, formatTime, getAbbreviation} from '~/utils/misc'
 import {redirectWithToast} from '~/utils/toast.server'
 
-import {unstable_defineAction as defineAction} from '@remix-run/node'
+import {unstable_defineAction as defineAction} from '@vercel/remix'
 import {EventActions} from '~/components/event_actions'
 import {H1} from '~/components/h1'
 

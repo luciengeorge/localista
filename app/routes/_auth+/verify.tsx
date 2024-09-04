@@ -6,8 +6,18 @@ import {
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {generateTOTP, verifyTOTP} from '@epic-web/totp'
-import {unstable_data as data, json, type MetaFunction} from '@remix-run/node'
-import {Form, useActionData, useSearchParams} from '@remix-run/react'
+import {
+	Form,
+	unstable_data as data,
+	useActionData,
+	useSearchParams,
+} from '@remix-run/react'
+import {
+	unstable_defineAction as defineAction,
+	unstable_defineLoader as defineLoader,
+	json,
+	type MetaFunction,
+} from '@vercel/remix'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
@@ -26,16 +36,11 @@ import {
 	type VerificationTypes,
 } from '~/utils/auth_schemas.ts'
 import {prisma} from '~/utils/db.server.ts'
+import {validatePostRequest} from '~/utils/forms.server.ts'
 import {getDomainUrl, useIsPending} from '~/utils/misc'
 import {redirectWithToast} from '~/utils/toast.server.ts'
 import {handleVerification as handleOnboardingVerification} from './onboarding.tsx'
 import {handleVerification as handleResetPasswordVerification} from './reset-password.tsx'
-
-import {
-	unstable_defineAction as defineAction,
-	unstable_defineLoader as defineLoader,
-} from '@remix-run/node'
-import {validatePostRequest} from '~/utils/forms.server.ts'
 
 export const meta: MetaFunction = ({matches}) => {
 	const parentMeta = matches

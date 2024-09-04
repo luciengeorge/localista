@@ -5,12 +5,12 @@ import {
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {Channel, CustomFieldDataType, CustomFieldType} from '@prisma/client'
+import {Link, useFetcher, useLoaderData} from '@remix-run/react'
 import {
 	unstable_defineAction as defineAction,
 	unstable_defineLoader as defineLoader,
 	json,
-} from '@remix-run/node'
-import {Link, useFetcher, useLoaderData} from '@remix-run/react'
+} from '@vercel/remix'
 import {camelCase, capitalCase} from 'change-case'
 import parsecurrency from 'parsecurrency'
 

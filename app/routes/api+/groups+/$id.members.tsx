@@ -1,13 +1,13 @@
 import {
-	unstable_data as data,
 	unstable_defineAction as defineAction,
 	unstable_defineLoader as defineLoader,
 	redirect,
-} from '@remix-run/node'
+} from '@vercel/remix'
 import {requireUser} from '~/utils/auth.server'
 import {combineHeaders, getReferrerRoute} from '~/utils/misc'
 
 import {invariantResponse} from '@epic-web/invariant'
+import {unstable_data as data} from '@remix-run/react'
 import {safeRedirect} from 'remix-utils/safe-redirect'
 import {contactsCookieKey, contactsStorage} from '~/utils/crm.server'
 import {prisma} from '~/utils/db.server'

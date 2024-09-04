@@ -17,8 +17,8 @@ import {
 	type CustomField,
 	type Tag,
 } from '@prisma/client'
-import {unstable_defineAction as defineAction, json} from '@remix-run/node'
 import {Form, Link, useActionData} from '@remix-run/react'
+import {unstable_defineAction as defineAction, json} from '@vercel/remix'
 import {AnimatePresence, motion} from 'framer-motion'
 import {ParseError, parsePhoneNumber} from 'libphonenumber-js/min'
 import {isValidPhoneNumber} from 'react-phone-number-input'

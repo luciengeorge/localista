@@ -1,4 +1,4 @@
-import {unstable_defineLoader as defineLoader, json} from '@remix-run/node'
+import {unstable_defineLoader as defineLoader, json} from '@vercel/remix'
 import ogs from 'open-graph-scraper'
 import {z} from 'zod'
 import {requireUser} from '~/utils/auth.server'

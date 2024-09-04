@@ -1,7 +1,7 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {ChevronDownIcon} from '@heroicons/react/24/outline'
-import {unstable_defineLoader as defineLoader} from '@remix-run/node'
 import {Link, useLoaderData} from '@remix-run/react'
+import {unstable_defineLoader as defineLoader} from '@vercel/remix'
 import {google, ics, office365, outlook, yahoo} from 'calendar-link'
 import {createMapLink} from 'create-map-link'
 import {format, formatISO, isEqual, startOfDay} from 'date-fns'

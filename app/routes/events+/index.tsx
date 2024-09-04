@@ -1,8 +1,5 @@
-import {
-	unstable_data as data,
-	unstable_defineLoader as defineLoader,
-} from '@remix-run/node'
-import {Link, useLoaderData} from '@remix-run/react'
+import {Link, unstable_data as data, useLoaderData} from '@remix-run/react'
+import {unstable_defineLoader as defineLoader} from '@vercel/remix'
 import homebgAssetUrl from '~/assets/images/home_bg.svg'
 import {EventCard} from '~/components/event_card'
 import {EventPanel} from '~/components/event_panel'

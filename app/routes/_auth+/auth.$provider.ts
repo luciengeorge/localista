@@ -7,7 +7,7 @@ import {
 	unstable_defineAction as defineAction,
 	unstable_defineLoader as defineLoader,
 	redirect,
-} from '@remix-run/node'
+} from '@vercel/remix'
 
 export const loader = defineLoader(async ({request}) => {
 	await requireUser(request)

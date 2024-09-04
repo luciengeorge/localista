@@ -1,7 +1,7 @@
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {json, type MetaFunction} from '@remix-run/node'
 import {Form, useActionData, useLoaderData} from '@remix-run/react'
+import {json, type MetaFunction} from '@vercel/remix'
 import {useRef, useState} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
@@ -34,7 +34,7 @@ import {prepareVerification} from '../_auth+/verify.tsx'
 import {
 	unstable_defineAction as defineAction,
 	unstable_defineLoader as defineLoader,
-} from '@remix-run/node'
+} from '@vercel/remix'
 import {H1} from '~/components/h1.tsx'
 import {
 	Table,

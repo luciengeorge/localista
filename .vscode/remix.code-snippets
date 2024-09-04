@@ -3,7 +3,7 @@
 		"prefix": "/loader",
 		"scope": "typescriptreact,javascriptreact,typescript,javascript",
 		"body": [
-			"import { unstable_defineLoader as defineLoader } from \"@remix-run/node\"",
+			"import { unstable_defineLoader as defineLoader } from '@vercel/remix'",
 			"",
 			"export const loader = defineLoader(async ({ request }) => {",
 			"  $0",
@@ -15,7 +15,7 @@
 		"prefix": "/action",
 		"scope": "typescriptreact,javascriptreact,typescript,javascript",
 		"body": [
-			"import { unstable_defineAction as defineAction } from \"@remix-run/node\"",
+			"import { unstable_defineAction as defineAction } from '@vercel/remix'",
 			"",
 			"export const action = defineAction(async ({ request }) => {",
 			"  $0",
@@ -27,7 +27,7 @@
 		"prefix": "/data",
 		"scope": "typescriptreact,javascriptreact,typescript,javascript",
 		"body": [
-			"import { unstable_defineData as data } from \"@remix-run/node\"",
+			"import { unstable_defineData as data } from '@remix-run/react'",
 			"",
 			"data($0)",
 		],
@@ -49,7 +49,7 @@
 		"prefix": "/headers",
 		"scope": "typescriptreact,javascriptreact,typescript,javascript",
 		"body": [
-			"import type { HeadersFunction } from '@remix-run/node'",
+			"import type { HeadersFunction } from '@vercel/remix'",
 			"",
 			"export const headers: HeadersFunction = ({ loaderHeaders }) => ({",
 			"  'Cache-Control': loaderHeaders.get('Cache-Control') ?? '',",
@@ -60,7 +60,7 @@
 		"prefix": "/links",
 		"scope": "typescriptreact,javascriptreact,typescript,javascript",
 		"body": [
-			"import type { LinksFunction } from '@remix-run/node'",
+			"import type { LinksFunction } from '@vercel/remix'",
 			"",
 			"export const links: LinksFunction = () => {",
 			"  return []",
@@ -71,7 +71,7 @@
 		"prefix": "/meta",
 		"scope": "typescriptreact,javascriptreact,typescript,javascript",
 		"body": [
-			"import type { MetaFunction } from '@remix-run/node'",
+			"import type { MetaFunction } from '@vercel/remix'",
 			"",
 			"export const meta: MetaFunction<typeof loader> = ({ data }) => [{",
 			"  title: 'Title',",

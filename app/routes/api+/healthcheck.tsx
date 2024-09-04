@@ -1,4 +1,4 @@
-import {unstable_defineLoader as defineLoader} from '@remix-run/node'
+import {unstable_defineLoader as defineLoader} from '@vercel/remix'
 
 export const loader = defineLoader(async ({request}) => {
 	const host =

@@ -2,7 +2,7 @@ import {
 	unstable_defineAction as defineAction,
 	unstable_defineLoader as defineLoader,
 	redirect,
-} from '@remix-run/node'
+} from '@vercel/remix'
 import {logout} from '~/utils/auth.server.ts'
 import {validatePostRequest} from '~/utils/forms.server'
 

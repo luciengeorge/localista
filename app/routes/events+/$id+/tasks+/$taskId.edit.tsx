@@ -1,6 +1,6 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {unstable_defineLoader as defineLoader} from '@remix-run/node'
 import {useLoaderData, useNavigate} from '@remix-run/react'
+import {unstable_defineLoader as defineLoader} from '@vercel/remix'
 import {useEffect, useState} from 'react'
 import {DashboardSquareAddIcon} from '~/components/icons/dashboard_square_add_icon'
 import {

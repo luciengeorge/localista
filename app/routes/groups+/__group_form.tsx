@@ -6,8 +6,8 @@ import {
 	type ContactImageVariant,
 	type Group,
 } from '@prisma/client'
-import {json, unstable_defineAction, type SerializeFrom} from '@remix-run/node'
 import {Form, useActionData} from '@remix-run/react'
+import {json, unstable_defineAction, type SerializeFrom} from '@vercel/remix'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {serverOnly$} from 'vite-env-only'

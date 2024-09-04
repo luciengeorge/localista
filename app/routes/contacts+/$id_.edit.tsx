@@ -1,9 +1,10 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {
 	unstable_data as data,
-	unstable_defineLoader as defineLoader,
-} from '@remix-run/node'
-import {useLoaderData, useNavigate} from '@remix-run/react'
+	useLoaderData,
+	useNavigate,
+} from '@remix-run/react'
+import {unstable_defineLoader as defineLoader} from '@vercel/remix'
 import {useCallback, useEffect, useState} from 'react'
 import {Dialog, DialogContent} from '~/components/ui/dialog'
 import {requireUser} from '~/utils/auth.server'

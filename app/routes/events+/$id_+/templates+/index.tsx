@@ -1,5 +1,5 @@
-import {unstable_defineLoader as defineLoader} from '@remix-run/node'
 import {Link} from '@remix-run/react'
+import {unstable_defineLoader as defineLoader} from '@vercel/remix'
 import {buttonVariants} from '~/components/ui/button'
 import {Card, CardContent, CardHeader} from '~/components/ui/card'
 import {requireUser} from '~/utils/auth.server'

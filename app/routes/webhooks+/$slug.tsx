@@ -1,8 +1,8 @@
+import {unstable_data as data} from '@remix-run/react'
 import {
-	unstable_data as data,
 	unstable_defineAction as defineAction,
 	unstable_defineLoader as defineLoader,
-} from '@remix-run/node'
+} from '@vercel/remix'
 import {ProviderNameSchema} from '~/components/provider_connection_form'
 import {handleInstagramWebhook} from '~/utils/instagram/webhook.server'
 import {InstagramStrategyName} from '~/utils/strategies/instagram.server'

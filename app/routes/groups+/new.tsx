@@ -3,7 +3,7 @@ import {GroupIcon} from '~/components/icons/group_icon'
 import {GroupForm, action} from '~/routes/groups+/__group_form'
 import {requireUser} from '~/utils/auth.server'
 
-import {unstable_defineLoader as defineLoader} from '@remix-run/node'
+import {unstable_defineLoader as defineLoader} from '@vercel/remix'
 import {useEffect, useState} from 'react'
 import {
 	Dialog,

@@ -1,5 +1,5 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {type ActionFunctionArgs} from '@remix-run/node'
+import {type ActionFunctionArgs} from '@vercel/remix'
 import {capitalCase} from 'change-case'
 import {safeRedirect} from 'remix-utils/safe-redirect'
 import {requireUser} from '~/utils/auth.server'

@@ -1,4 +1,4 @@
-import {createCookieSessionStorage} from '@remix-run/node'
+import {createCookieSessionStorage} from '@vercel/remix'
 import {type ProviderName} from '../components/provider_connection_form.tsx'
 import {GoogleProvider} from './providers/google.server.ts'
 import {InstagramProvider} from './providers/instagram.server.ts'

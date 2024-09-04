@@ -3,7 +3,7 @@ import {providerNames} from '~/components/provider_connection_form.tsx'
 import {requireUser} from '~/utils/auth.server.ts'
 import {prisma} from '~/utils/db.server.ts'
 
-import {unstable_defineLoader as defineLoader} from '@remix-run/node'
+import {unstable_defineLoader as defineLoader} from '@vercel/remix'
 import {Connection} from '~/components/connection'
 import {H1} from '~/components/h1'
 import {EmailIcon} from '~/components/icons/email_icon'

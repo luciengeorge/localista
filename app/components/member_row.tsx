@@ -1,4 +1,4 @@
-import {type SerializeFrom} from '@remix-run/node'
+import {type SerializeFrom} from '@vercel/remix'
 import {useState} from 'react'
 import {type Member} from '~/routes/groups_+/$id'
 import {cn} from '~/utils/misc'

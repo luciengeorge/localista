@@ -1,4 +1,4 @@
-import {createCookieSessionStorage} from '@remix-run/node'
+import {createCookieSessionStorage} from '@vercel/remix'
 
 export const navCookieKey = 'nav'
 export const CRM_EXPIRATION_TIME = 1000 * 60 * 60 * 24 * 365 // 365 days
