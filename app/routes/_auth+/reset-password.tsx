@@ -12,7 +12,7 @@ import {
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
-import {serverOnly$} from 'vite-env-only'
+import {serverOnly$} from 'vite-env-only/macros'
 import {ErrorList, Field} from '~/components/forms.tsx'
 import {Spinner} from '~/components/spinner.tsx'
 import {Button} from '~/components/ui/button.tsx'
