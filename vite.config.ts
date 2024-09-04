@@ -5,6 +5,7 @@ import {vercelPreset} from '@vercel/remix/vite'
 import {flatRoutes} from 'remix-flat-routes'
 import {defineConfig} from 'vite'
 import {envOnlyMacros} from 'vite-env-only'
+import {nodePolyfills} from 'vite-plugin-node-polyfills'
 import tsconfigPaths from 'vite-tsconfig-paths'
 
 installGlobals()
@@ -27,6 +28,13 @@ export default defineConfig({
 			},
 			future: {
 				unstable_singleFetch: true,
+			},
+		}),
+		nodePolyfills({
+			globals: {
+				Buffer: true,
+				global: true,
+				process: true,
 			},
 		}),
 		tsconfigPaths(),
