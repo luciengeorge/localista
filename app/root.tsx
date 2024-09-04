@@ -156,6 +156,9 @@ export const meta: MetaFunction<typeof loader> = ({data}) => {
 }
 
 export const shouldRevalidate: ShouldRevalidateFunction = () => true
+export const config = {
+	runtime: 'edge',
+}
 
 export const loader = defineLoader(async ({request}) => {
 	const ENV = getEnv()

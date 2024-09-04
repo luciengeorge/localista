@@ -10,7 +10,7 @@
     "c": "npx @prismatools/console@latest",
     "console": "npx @prismatools/console@latest",
     "dev": "run-p dev:*",
-    "dev:server": "node ./server/dev-server.js",
+    "dev:server": "remix vite:dev",
     "dev:worker": "npx trigger.dev@beta dev",
     "prisma:studio": "prisma studio",
     "format": "prettier --write .",
