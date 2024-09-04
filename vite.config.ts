@@ -36,9 +36,6 @@ export default defineConfig({
 		envOnly(),
 		dsv(),
 	],
-	build: {
-		cssMinify: process.env.NODE_ENV === 'production',
-	},
 	resolve: {
 		alias: {
 			'.prisma/client/index-browser':
