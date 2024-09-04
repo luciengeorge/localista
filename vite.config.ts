@@ -42,4 +42,8 @@ export default defineConfig({
 				'./node_modules/.prisma/client/index-browser.js',
 		},
 	},
+	build: {
+		minify: process.env.NODE_ENV === 'production',
+		cssMinify: process.env.NODE_ENV === 'production',
+	},
 })

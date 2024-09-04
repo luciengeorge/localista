@@ -18,3 +18,4 @@ server.crt
 server.key
 /prisma/dbml/*
 .vercel
+.cache
