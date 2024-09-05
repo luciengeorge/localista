@@ -7,7 +7,6 @@
     "**/.client/**/*.ts",
     "**/.client/**/*.tsx",
     "remix.env.d.ts",
-    "trigger.config.ts",
     "vite.config.ts"
   ],
   "compilerOptions": {

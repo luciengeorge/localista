@@ -1,4 +1,3 @@
-import {logger} from '@trigger.dev/sdk/v3'
 import {Queue} from 'quirrel/remix'
 import {uploadFromUrlToCloudflare} from '~/utils/cloudflare.server'
 import {prisma} from '~/utils/db.server'
@@ -19,20 +18,16 @@ export default Queue(
 		if (process.env.NODE_ENV !== 'production') return
 
 		if (!photoUrl) {
-			logger.warn('No photoUrl provided to uploadCloudflareImageTask')
 			return
 		}
 
 		const isImageValid = await imageValid(photoUrl)
 		if (!isImageValid) {
-			logger.error('Image is not valid', {photoUrl})
 			return
 		}
 
 		const {data} = await uploadFromUrlToCloudflare(photoUrl, batchToken)
 		if (data && (!data.success || !data?.result)) {
-			const errors = data.errors
-			logger.error('Failed to upload image to Cloudflare', {errors})
 			return
 		}
 
