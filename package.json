@@ -4,7 +4,9 @@
   "sideEffects": false,
   "type": "module",
   "scripts": {
-    "build": "remix vite:build",
+    "build": "run-s build:*",
+    "build:remix": "remix vite:build",
+    "build:worker": "quirrel ci",
     "c": "npx @prismatools/console@latest",
     "console": "npx @prismatools/console@latest",
     "dev": "run-p dev:*",
