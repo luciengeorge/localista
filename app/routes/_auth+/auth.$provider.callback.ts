@@ -4,7 +4,7 @@ import {
 	ProviderNameSchema,
 	providerLabels,
 } from '~/components/provider_connection_form.tsx'
-import {postInstagramAuthenticationTask} from '~/tasks/post_instagram_authentication_task'
+import {postInstagramAuthenticationTask} from '~/queues/post_instagram_authentication_task'
 import {authenticator, requireUser} from '~/utils/auth.server.ts'
 import {connectionSessionStorage} from '~/utils/connections.server'
 import {prisma} from '~/utils/db.server'

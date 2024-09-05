@@ -1,21 +1,19 @@
-import {type Connection, type User} from '@prisma/client'
-import {logger, task} from '@trigger.dev/sdk/v3'
+import {Queue} from 'quirrel/remix'
 import {type z} from 'zod'
 import {
 	InstagramApi,
 	type InstagramMessagesSchema,
 } from '~/utils/instagram/api.server'
 import {getMessage} from '~/utils/instagram/webhook.server'
+import {type ConnectionType} from './post_instagram_authentication_queue'
 
-export const fetchInstagramMessagesTask = task({
-	id: 'fetch-instagram-messages',
-	run: async ({
+export default Queue(
+	'/queues/fetch_instagram_messages',
+	async ({
 		connection,
 		conversationId,
 	}: {
-		connection: Pick<Connection, 'id' | 'providerId' | 'accessToken'> & {
-			user: Pick<User, 'id' | 'clientId'>
-		}
+		connection: ConnectionType
 		conversationId: string
 	}) => {
 		const api = new InstagramApi(connection)
@@ -31,7 +29,6 @@ export const fetchInstagramMessagesTask = task({
 			next = response.paging.next
 		}
 		console.log(JSON.stringify(messages))
-		logger.info(JSON.stringify(messages))
 
 		await Promise.all(
 			messages.map(async message =>
@@ -45,4 +42,4 @@ export const fetchInstagramMessagesTask = task({
 			),
 		)
 	},
-})
+)
