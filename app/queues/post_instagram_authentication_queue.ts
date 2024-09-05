@@ -1,5 +1,5 @@
 import {type Connection, type User} from '@prisma/client'
-import {Queue} from 'quirrel/remix'
+import {Queue} from 'quirrel/vercel'
 import fetchInstagramConversationsQueue from './fetch_instagram_conversations_queue'
 import subscribeToInstagramWebhooksQueue from './susbcribe_to_instagram_webhooks_queue'
 

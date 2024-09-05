@@ -1,4 +1,4 @@
-import {Queue} from 'quirrel/remix'
+import {Queue} from 'quirrel/vercel'
 import {deleteFromCloudflare} from '~/utils/cloudflare.server'
 
 export default Queue(

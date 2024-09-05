@@ -8,11 +8,13 @@ import {AddIcon} from '~/components/icons/add_icon'
 import {CalendarAddIcon} from '~/components/icons/calendar_add_icon'
 import {Logo} from '~/components/icons/logo'
 import {buttonVariants} from '~/components/ui/button'
+import log_queue from '~/queues/log_queue'
 import {requireUser} from '~/utils/auth.server.ts'
 import {prisma} from '~/utils/db.server.ts'
 import {cn, getLocaleFromRequest, isEmpty} from '~/utils/misc'
 
 export const loader = defineLoader(async ({request}) => {
+	await log_queue.enqueue('hello world')
 	const {client} = await requireUser(request)
 	const locale = getLocaleFromRequest(request)
 	const events = await prisma.event.findMany({
