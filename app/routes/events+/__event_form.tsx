@@ -48,7 +48,7 @@ import {Spinner} from '~/components/spinner.tsx'
 import {AspectRatio} from '~/components/ui/aspect-ratio'
 import {Button, buttonVariants} from '~/components/ui/button.tsx'
 import {Switch} from '~/components/ui/switch'
-import {deleteCloudflareImageTask} from '~/tasks/delete_cloudflare_image_task'
+import deleteCloudflareImageQueue from '~/queues/delete_cloudflare_image_queue'
 import {requireUser} from '~/utils/auth.server.ts'
 import {uploadToCloudflare} from '~/utils/cloudflare.server'
 import {validateCSRF} from '~/utils/csrf.server.ts'
@@ -185,7 +185,7 @@ export const action = serverOnly$(
 								where: {id: data.image.id},
 								select: {cloudflareId: true},
 							})
-							await deleteCloudflareImageTask.trigger({
+							await deleteCloudflareImageQueue.enqueue({
 								cloudflareImageId: imageToDelete?.cloudflareId,
 							})
 						}
