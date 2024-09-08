@@ -522,7 +522,7 @@ export default function ContactImport() {
 								All .CSV, .XLSX, .XLS file types are supported
 							</p>
 							<Link
-								to="/csv/download"
+								to="/csv/download.csv"
 								reloadDocument
 								className={cn(
 									buttonVariants({variant: 'primary'}),
