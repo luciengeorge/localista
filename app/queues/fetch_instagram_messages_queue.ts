@@ -1,4 +1,4 @@
-import {Queue} from 'quirrel/vercel'
+import {Queue} from 'quirrel/remix'
 import {type z} from 'zod'
 import {
 	InstagramApi,

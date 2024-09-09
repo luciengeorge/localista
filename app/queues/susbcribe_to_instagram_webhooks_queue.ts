@@ -1,4 +1,4 @@
-import {Queue} from 'quirrel/vercel'
+import {Queue} from 'quirrel/remix'
 import {InstagramApi} from '~/utils/instagram/api.server'
 import {type ConnectionType} from './post_instagram_authentication_queue'
 

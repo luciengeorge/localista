@@ -1,7 +1,6 @@
 import {CustomFieldDataType} from '@prisma/client'
 import {Link} from '@remix-run/react'
 import currency from 'currency.js'
-import {FormattedNumber} from 'react-intl'
 import {parsePhoneNumber} from 'react-phone-number-input'
 import {match} from 'ts-pattern'
 import {z} from 'zod'
@@ -77,7 +76,7 @@ export function CustomField({
 	return match(parsedContactData)
 		.with({datatype: CustomFieldDataType.NUMBER}, ({value}) => {
 			return value ? (
-				<FormattedNumber value={value} />
+				value
 			) : (
 				<MinusSignIcon className={cn('text-gray-400', {'mx-auto': center})} />
 			)

@@ -1,4 +1,4 @@
-import {Queue} from 'quirrel/vercel'
+import {Queue} from 'quirrel/remix'
 import {uploadFromUrlToCloudflare} from '~/utils/cloudflare.server'
 import {prisma} from '~/utils/db.server'
 import {imageValid} from '~/utils/image.server'

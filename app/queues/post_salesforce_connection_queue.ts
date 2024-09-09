@@ -1,4 +1,4 @@
-import {Queue} from 'quirrel/vercel'
+import {Queue} from 'quirrel/remix'
 import {type ProviderUser} from '~/utils/providers/provider.ts'
 // import {
 // 	handleSalesforceCallback,

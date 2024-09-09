@@ -1,4 +1,4 @@
-import {Queue} from 'quirrel/vercel'
+import {Queue} from 'quirrel/remix'
 import {z} from 'zod'
 import {getBatchToken} from '~/utils/cloudflare.server'
 import {chunk} from '~/utils/misc'

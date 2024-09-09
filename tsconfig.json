@@ -12,8 +12,9 @@
   "compilerOptions": {
     "lib": ["DOM", "DOM.Iterable", "ES2022"],
     "types": [
-      "@remix-run/node",
       "vite/client",
+      "@vercel/remix",
+      "node",
       "@remix-run/react/future/single-fetch.d.ts"
     ],
     "isolatedModules": true,
@@ -22,7 +23,7 @@
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "resolveJsonModule": true,
-    "target": "ESNext",
+    "target": "ES2022",
     "strict": true,
     "allowJs": true,
     "skipLibCheck": true,
