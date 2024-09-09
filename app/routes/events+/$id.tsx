@@ -1,6 +1,7 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {ChevronDownIcon} from '@heroicons/react/24/outline'
 import {
+	unstable_defineAction as defineAction,
 	unstable_defineLoader as defineLoader,
 	type LinksFunction,
 } from '@remix-run/node'
@@ -17,10 +18,13 @@ import {
 	startOfDay,
 } from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
+import {convert} from 'html-to-text'
 import {useEffect, useRef, useState} from 'react'
 import calendarStylesheetUrl from '~/assets/stylesheets/calendar.css?url'
 import {Calendar} from '~/components/calendar'
 import {ConfirmDeleteDialog} from '~/components/confirm_delete_dialog'
+import {EventActions} from '~/components/event_actions'
+import {H1} from '~/components/h1'
 import {AlarmClockIcon} from '~/components/icons/alarm_clock_icon'
 import {AppleIcon} from '~/components/icons/apple_icon'
 import {EditIcon} from '~/components/icons/edit_icon'
@@ -43,10 +47,6 @@ import {formatAddress} from '~/utils/event_address'
 import {validatePostRequest} from '~/utils/forms.server'
 import {cn, formatTime, getAbbreviation} from '~/utils/misc'
 import {redirectWithToast} from '~/utils/toast.server'
-
-import {unstable_defineAction as defineAction} from '@remix-run/node'
-import {EventActions} from '~/components/event_actions'
-import {H1} from '~/components/h1'
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 
@@ -176,9 +176,10 @@ export default function EventDetails() {
 					}
 				: address,
 	})
+	const description = convert(event.description || '')
 	const calendarEvent = {
 		title: event.title,
-		description: event.description || '',
+		description: description,
 		start: formatISO(event.startDate),
 		end: formatISO(event.endDate),
 		location: address || '',
