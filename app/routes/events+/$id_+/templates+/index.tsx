@@ -41,6 +41,7 @@ export default function TemplatesIndex() {
 						<Link
 							to={`./${channel.handle}`}
 							className={buttonVariants({variant: 'primary'})}
+							prefetch="intent"
 						>
 							Manage templates
 						</Link>
