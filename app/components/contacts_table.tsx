@@ -162,13 +162,17 @@ export function ContactsTable({
 								<span>More</span> <ChevronDownIcon className="size-3" />
 							</PopoverTrigger>
 							<PopoverContent>
-								{actions.map(action =>
+								{actions.map((action, index) =>
 									match(action)
 										.with({type: 'link'}, ({to, text, id}) => (
 											<Link
 												to={to}
 												key={id}
-												className="block px-4 py-2 text-sm hover:bg-gray-100 hover:text-gray-900 text-gray-700"
+												className={cn(
+													'block px-4 py-2 text-sm hover:bg-gray-100 hover:text-gray-900 text-gray-700',
+													{'rounded-t-md': index === 0},
+													{'rounded-b-md': index === actions.length - 1},
+												)}
 											>
 												{text}
 											</Link>
@@ -178,7 +182,11 @@ export function ContactsTable({
 												type="button"
 												onClick={onClick}
 												key={id}
-												className="block w-full px-4 py-2 text-sm text-left hover:bg-gray-100 hover:text-gray-900 text-gray-700 ring-0 outline-0"
+												className={cn(
+													'block w-full px-4 py-2 text-sm text-left hover:bg-gray-100 hover:text-gray-900 text-gray-700 ring-0 outline-0',
+													{'rounded-t-md': index === 0},
+													{'rounded-b-md': index === actions.length - 1},
+												)}
 											>
 												{text}
 											</button>
