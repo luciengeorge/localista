@@ -1,21 +1,15 @@
-import {type Connection, type User} from '@prisma/client'
-import {task} from '@trigger.dev/sdk/v3'
+import {Queue} from 'quirrel/remix'
 import {type z} from 'zod'
 import {
 	InstagramApi,
 	type InstagramConversationsSchema,
 } from '~/utils/instagram/api.server'
-import {fetchInstagramMessagesTask} from './fetch_instagram_messages_task'
+import fetchInstagramMessagesQueue from './fetch_instagram_messages_queue'
+import {type ConnectionType} from './post_instagram_authentication_queue'
 
-export const fetchInstagramConversationsTask = task({
-	id: 'fetch-instagram-conversations',
-	run: async ({
-		connection,
-	}: {
-		connection: Pick<Connection, 'id' | 'providerId' | 'accessToken'> & {
-			user: Pick<User, 'id' | 'clientId'>
-		}
-	}) => {
+export default Queue(
+	'/queues/fetch_instagram_conversations',
+	async ({connection}: {connection: ConnectionType}) => {
 		const api = new InstagramApi(connection)
 		const conversations: z.infer<typeof InstagramConversationsSchema>['data'] =
 			[]
@@ -32,7 +26,7 @@ export const fetchInstagramConversationsTask = task({
 		}
 		if (conversations.length === 0) return
 
-		fetchInstagramMessagesTask.batchTrigger(
+		fetchInstagramMessagesQueue.enqueueMany(
 			conversations.map(conversation => ({
 				payload: {
 					connection,
@@ -41,4 +35,4 @@ export const fetchInstagramConversationsTask = task({
 			})),
 		)
 	},
-})
+)

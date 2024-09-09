@@ -1,12 +1,13 @@
-import {logger, task} from '@trigger.dev/sdk/v3'
+import {logger} from '@trigger.dev/sdk/v3'
+import {Queue} from 'quirrel/remix'
 import {uploadFromUrlToCloudflare} from '~/utils/cloudflare.server'
 import {prisma} from '~/utils/db.server'
 import {imageValid} from '~/utils/image.server'
-import {deleteCloudflareImageTask} from './delete_cloudflare_image_task'
+import deleteCloudflareImageQueue from './delete_cloudflare_image_queue'
 
-export const uploadCloudflareImageTask = task({
-	id: 'upload-cloudflare-image',
-	run: async ({
+export default Queue(
+	'/queues/upload-cloudflare-image',
+	async ({
 		contactId,
 		photoUrl,
 		batchToken,
@@ -39,7 +40,7 @@ export const uploadCloudflareImageTask = task({
 			where: {contactId},
 			select: {id: true},
 		})
-		await deleteCloudflareImageTask.trigger({
+		await deleteCloudflareImageQueue.enqueue({
 			cloudflareImageId: imageToDelete?.id,
 		})
 
@@ -69,4 +70,4 @@ export const uploadCloudflareImageTask = task({
 			},
 		})
 	},
-})
+)

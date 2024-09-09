@@ -1,14 +1,13 @@
-import {task} from '@trigger.dev/sdk/v3'
-import {prisma} from '~/utils/db.server.ts'
+import {Queue} from 'quirrel/remix'
 import {type ProviderUser} from '~/utils/providers/provider.ts'
 // import {
 // 	handleSalesforceCallback,
 // 	type SalesforcePartialConnection,
 // } from '~/utils/salesforce/utils.server.ts'
 
-export const postSalesforceConnectionTask = task({
-	id: 'post-salesforce-connection',
-	run: async ({
+export default Queue(
+	'/queues/post_salesforce_connection',
+	async ({
 		profile,
 		clientId,
 		// connection,
@@ -22,9 +21,4 @@ export const postSalesforceConnectionTask = task({
 	// 	clientId,
 	// 	connection,
 	// }),
-	handleError: async ({clientId}, error) => {
-		console.error(error)
-		// await prisma.account.deleteMany({where: {clientId: clientId}})
-		await prisma.url.deleteMany({where: {clientId: clientId}})
-	},
-})
+)

@@ -1,8 +1,8 @@
-import {task} from '@trigger.dev/sdk/v3'
+import {Queue} from 'quirrel/remix'
 import {z} from 'zod'
 import {getBatchToken} from '~/utils/cloudflare.server'
 import {chunk} from '~/utils/misc'
-import {uploadCloudflareImageTask} from './upload_cloudflare_image_task'
+import uploadCloudflareImageQueue from './upload_cloudflare_image_queue'
 
 export const ImageToUploadSchema = z.object({
 	contactId: z.string(),
@@ -11,9 +11,9 @@ export const ImageToUploadSchema = z.object({
 const ImagesToUploadSchema = z.array(ImageToUploadSchema)
 const CHUNK_SIZE = 50
 
-export const batchUploadCloudflareImagesTask = task({
-	id: 'batch-upload-cloudflare-images',
-	run: async ({
+export default Queue(
+	'/queues/batch_upload_cloudflare_images',
+	async ({
 		imagesToUpload,
 	}: {
 		imagesToUpload: z.infer<typeof ImagesToUploadSchema>
@@ -37,7 +37,7 @@ export const batchUploadCloudflareImagesTask = task({
 				return
 			}
 
-			await uploadCloudflareImageTask.batchTrigger(
+			await uploadCloudflareImageQueue.enqueueMany(
 				images.map(image => ({
 					payload: {
 						contactId: image.contactId,
@@ -48,4 +48,4 @@ export const batchUploadCloudflareImagesTask = task({
 			)
 		}
 	},
-})
+)
