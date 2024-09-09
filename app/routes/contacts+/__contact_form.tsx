@@ -59,7 +59,7 @@ import {
 	parseCustomFieldData,
 	useIsPending,
 } from '~/utils/misc'
-import {redirectWithToast} from '~/utils/toast.server'
+import {createToastHeaders, redirectWithToast} from '~/utils/toast.server'
 import {CustomFieldFormDataSchema} from '../customFields+'
 
 export const CustomFieldSchema = z.object({
@@ -137,8 +137,16 @@ export const action = serverOnly$(
 
 		const referrer = getReferrerRoute(request)
 
-		const submission = parseWithZod(formData, {
-			schema: ContactFormSchema.transform((data, ctx) => {
+		const submission = await parseWithZod(formData, {
+			schema: ContactFormSchema.transform(async (data, ctx) => {
+				const existingContact = await prisma.contact.findFirst({
+					where: {
+						OR: [{email: data.email}, {instagramHandle: data.instagramHandle}],
+					},
+					select: {
+						id: true,
+					},
+				})
 				if (data.phone && !isValidPhoneNumber(data.phone)) {
 					ctx.addIssue({
 						path: ['phone'],
@@ -206,9 +214,9 @@ export const action = serverOnly$(
 					...data,
 					description: data.description || '',
 					instagramHandle: data.instagramHandle?.startsWith('@')
-						? data.instagramHandle
-						: `@${data.instagramHandle}`,
-					id: data.id || '__new_contact__',
+						? data.instagramHandle.substring(1)
+						: data.instagramHandle,
+					id: data.id || existingContact?.id || '__new_contact__',
 					customFields: data.customFields
 						.map(customField => {
 							const customFieldData = mapCustomFieldData(
@@ -226,6 +234,7 @@ export const action = serverOnly$(
 						),
 				}
 			}),
+			async: true,
 		})
 
 		if (submission.status !== 'success') {
@@ -242,18 +251,33 @@ export const action = serverOnly$(
 
 		await prisma
 			.$transaction(async () => {
-				await prisma.contact.upsert({
-					where: {id},
-					create: {
-						...data,
-						client: {connect: {id: client.id}},
-					},
-					update: data,
-					select: {
-						id: true,
-						preferredCommunicationChannel: true,
-					},
-				})
+				await prisma.contact
+					.upsert({
+						where: {id},
+						create: {
+							...data,
+							client: {connect: {id: client.id}},
+						},
+						update: data,
+						select: {
+							id: true,
+							preferredCommunicationChannel: true,
+						},
+					})
+					.catch(async e => {
+						console.log(e)
+						throw json(
+							{status: 'error', result: submission.reply()},
+							{
+								status: 500,
+								headers: await createToastHeaders({
+									status: 'error',
+									description: e.message,
+									title: 'Error',
+								}),
+							},
+						)
+					})
 
 				await Promise.all(
 					customFields.map(customField => {
@@ -277,7 +301,17 @@ export const action = serverOnly$(
 				)
 			})
 			.catch(async e => {
-				console.error(e)
+				throw json(
+					{status: 'error', result: submission.reply()},
+					{
+						status: 500,
+						headers: await createToastHeaders({
+							status: 'error',
+							description: e.message,
+							title: 'Error',
+						}),
+					},
+				)
 			})
 
 		return await redirectWithToast(
@@ -483,7 +517,7 @@ export function ContactForm({
 									children: 'Instagram Handle',
 								}}
 								errors={fields.instagramHandle.errors}
-								prefix={<AtIcon className="size-5 text-slate-400" />}
+								prefix={<AtIcon className="size-5 text-primary" />}
 							/>
 						</div>
 						<div className="grid md:grid-cols-2 gap-x-10">

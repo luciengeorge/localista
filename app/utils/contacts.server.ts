@@ -18,7 +18,7 @@ export async function fetchContacts(
 	const searchQuery = searchParams.get('q') || undefined
 	const page = searchParams.get('page') || '1'
 	const sortBy = searchParams.get('sortBy') || 'firstName'
-	const parsedSortBy = Object.keys(ContactFormSchema).includes(sortBy)
+	const parsedSortBy = Object.keys(ContactFormSchema.shape).includes(sortBy)
 		? sortBy
 		: 'firstName'
 	const direction = searchParams.get('direction') || 'asc'
@@ -70,7 +70,7 @@ export async function fetchContacts(
 	const totalPages = Math.ceil(totalContactCount / PAGE_SIZE)
 	const contacts = await prisma.contact.findMany({
 		take: PAGE_SIZE,
-		skip: (pageNumber - 1) * PAGE_SIZE + 1,
+		skip: (pageNumber - 1) * PAGE_SIZE,
 		where: {
 			clientId: client.id,
 			...filter,
@@ -131,9 +131,14 @@ export async function fetchContacts(
 		orderBy: {[parsedSortBy]: parsedDirection},
 		cacheStrategy: {
 			ttl: 60,
-			swr: 60,
+			swr: 0,
 		},
 	})
+	console.log({contacts: contacts.length})
+	const allContacts = await prisma.contact.findMany({
+		where: {clientId: client.id},
+	})
+	console.log({allContacts: allContacts.length})
 
 	const contactsSession = await contactsStorage.getSession(
 		request.headers.get('cookie'),
