@@ -3,7 +3,7 @@ import {installGlobals} from '@remix-run/node'
 import dsv from '@rollup/plugin-dsv'
 import {flatRoutes} from 'remix-flat-routes'
 import {defineConfig} from 'vite'
-import envOnly from 'vite-env-only'
+import {envOnlyMacros} from 'vite-env-only'
 import tsconfigPaths from 'vite-tsconfig-paths'
 
 installGlobals()
@@ -31,7 +31,7 @@ export default defineConfig({
 			},
 		}),
 		tsconfigPaths(),
-		envOnly(),
+		envOnlyMacros(),
 		dsv(),
 	],
 	build: {

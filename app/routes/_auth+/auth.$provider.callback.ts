@@ -4,7 +4,7 @@ import {
 	ProviderNameSchema,
 	providerLabels,
 } from '~/components/provider_connection_form.tsx'
-import {postInstagramAuthenticationTask} from '~/queues/post_instagram_authentication_task'
+import postInstagramAuthenticationQueue from '~/queues/post_instagram_authentication_queue'
 import {authenticator, requireUser} from '~/utils/auth.server.ts'
 import {connectionSessionStorage} from '~/utils/connections.server'
 import {prisma} from '~/utils/db.server'
@@ -92,7 +92,7 @@ export const loader = defineLoader(async ({request, params}) => {
 
 	switch (providerName) {
 		case InstagramStrategyName:
-			void postInstagramAuthenticationTask.trigger({
+			void postInstagramAuthenticationQueue.enqueue({
 				connection,
 			})
 			connectionSession.set(

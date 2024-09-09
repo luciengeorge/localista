@@ -154,7 +154,7 @@
     "ts-pattern": "^5.2.0",
     "tsx": "^4.19.0",
     "use-debounce": "^10.0.3",
-    "vite-env-only": "^2.2.1",
+    "vite-env-only": "^3.0.3",
     "zod": "^3.22.4"
   },
   "devDependencies": {

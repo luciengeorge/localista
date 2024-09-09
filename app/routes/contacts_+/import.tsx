@@ -20,7 +20,7 @@ import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {safeRedirect} from 'remix-utils/safe-redirect'
 import stringSimilarity from 'string-similarity'
-import {serverOnly$} from 'vite-env-only'
+import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
 import {
 	ContactImportForm,
@@ -34,15 +34,14 @@ import {ContactAddIcon} from '~/components/icons/contact_add_icon'
 import {FileIcon} from '~/components/icons/file_icon'
 import {Spinner} from '~/components/spinner'
 import {Button, buttonVariants} from '~/components/ui/button'
+import batchUploadCloudflareImagesQueue, {
+	type ImageToUploadSchema,
+} from '~/queues/batch_upload_cloudflare_images_queue'
 import {
 	UPLOAD_FILE_INTENT,
 	UploadFileSchema,
 	type action as parseAction,
 } from '~/routes/contacts_+/parse'
-import {
-	batchUploadCloudflareImagesTask,
-	type ImageToUploadSchema,
-} from '~/tasks/batch_upload_cloudflare_images_task'
 import {requireUser} from '~/utils/auth.server'
 import {getCode} from '~/utils/currencies'
 import {prisma} from '~/utils/db.server'
@@ -327,7 +326,7 @@ export const action = defineAction(async ({request}) => {
 		})
 	}
 
-	void batchUploadCloudflareImagesTask.trigger({
+	void batchUploadCloudflareImagesQueue.enqueue({
 		imagesToUpload: imagesToUpload,
 	})
 
