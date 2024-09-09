@@ -87,7 +87,7 @@ export const EventFormSchema = z
 	.object({
 		id: z.string().optional(),
 		title: z.string({message: 'Please enter a title'}),
-		description: z.string({message: 'Please enter a description'}),
+		description: z.string().optional(),
 		startDate: z.date({message: 'Start date must be a valid date'}),
 		endDate: z.date({message: 'End date must be a valid date'}),
 		timezone: z.string({message: 'Please select a timezone'}),
@@ -206,9 +206,11 @@ export const action = serverOnly$(
 					endDate: endDateUtc,
 					clientId: client.id,
 					draft: data.submit === SubmitSchema.Values.draft,
-					description: DomPurify.sanitize(data.description, {
-						ADD_ATTR: ['target'],
-					}),
+					description: data.description
+						? DomPurify.sanitize(data.description, {
+								ADD_ATTR: ['target'],
+							})
+						: undefined,
 					address: {
 						...data.address,
 					},
