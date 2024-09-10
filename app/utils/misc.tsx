@@ -9,6 +9,7 @@ import clsx, {type ClassValue} from 'clsx'
 import {parseAcceptLanguage} from 'intl-parse-accept-language'
 // import {type FieldType} from 'jsforce'
 import moment from 'moment-timezone'
+import {useEffect, useState} from 'react'
 import {twMerge} from 'tailwind-merge'
 import {type z} from 'zod'
 import {
@@ -21,6 +22,49 @@ import {
 	CustomFieldUrlSchema,
 } from '~/components/custom_field'
 import {type CustomFieldFormSchema} from '~/routes/customFields+'
+
+const breakpoints = {
+	sm: 640,
+	md: 768,
+	lg: 1024,
+	xl: 1280,
+}
+
+interface BreakpointState {
+	sm: boolean
+	md: boolean
+	lg: boolean
+	xl: boolean
+}
+
+export function useBreakpoint(): BreakpointState {
+	const [breakpoint, setBreakpoint] = useState<BreakpointState>({
+		sm: false,
+		md: false,
+		lg: false,
+		xl: false,
+	})
+
+	useEffect(() => {
+		const handleResize = () => {
+			const width = window.innerWidth
+			setBreakpoint({
+				sm: width >= breakpoints.sm,
+				md: width >= breakpoints.md,
+				lg: width >= breakpoints.lg,
+				xl: width >= breakpoints.xl,
+			})
+		}
+
+		handleResize()
+
+		window.addEventListener('resize', handleResize)
+
+		return () => window.removeEventListener('resize', handleResize)
+	}, [])
+
+	return breakpoint
+}
 
 export const currencies = Intl.supportedValuesOf('currency').map(currency => ({
 	id: currency,

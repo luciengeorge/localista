@@ -11,7 +11,7 @@ import {
 import {type z} from 'zod'
 import {Button, buttonVariants} from '~/components/ui/button'
 import {type EventFormSchema} from '~/routes/events+/__event_form'
-import {cn} from '~/utils/misc'
+import {cn, useBreakpoint} from '~/utils/misc'
 import {ErrorList} from '../forms'
 import {CalendarIcon} from '../icons/calendar_icon'
 import {Label} from '../label'
@@ -105,6 +105,7 @@ export function DateTimePicker(props: DateTimePickerProps) {
 	const endDate = useInputControl(props.endDate)
 	const [isSingleDay, setIsSingleDay] = useState(props.isSingleDay)
 	const dateFormat = 'LLL dd, y'
+	const breakpoint = useBreakpoint()
 	const startHour = (startDate.value ? getHours(startDate.value) : 12)
 		.toString()
 		.padStart(2, '0')
@@ -210,31 +211,35 @@ export function DateTimePicker(props: DateTimePickerProps) {
 							onCheckedChange={setIsSingleDay}
 						/>
 					</div>
-					{isSingleDay ? (
-						<Calendar
-							mode="single"
-							defaultMonth={
-								startDate.value ? new Date(startDate.value) : new Date()
-							}
-							selected={startDate.value ? new Date(startDate.value) : undefined}
-							onSelect={onSingleDateSelect}
-							numberOfMonths={1}
-						/>
-					) : (
-						<Calendar
-							mode="range"
-							defaultMonth={
-								startDate.value ? new Date(startDate.value) : new Date()
-							}
-							selected={{
-								from: startDate.value ? new Date(startDate.value) : undefined,
-								to: endDate.value ? new Date(endDate.value) : undefined,
-							}}
-							onSelect={onRangeDateSelect}
-							numberOfMonths={2}
-							disabled={date => isBefore(date, startOfDay(new Date()))}
-						/>
-					)}
+					<div className="flex flex-col sm:flex-row">
+						{isSingleDay ? (
+							<Calendar
+								mode="single"
+								defaultMonth={
+									startDate.value ? new Date(startDate.value) : new Date()
+								}
+								selected={
+									startDate.value ? new Date(startDate.value) : undefined
+								}
+								onSelect={onSingleDateSelect}
+								disabled={date => isBefore(date, startOfDay(new Date()))}
+							/>
+						) : (
+							<Calendar
+								mode="range"
+								defaultMonth={
+									startDate.value ? new Date(startDate.value) : new Date()
+								}
+								selected={{
+									from: startDate.value ? new Date(startDate.value) : undefined,
+									to: endDate.value ? new Date(endDate.value) : undefined,
+								}}
+								onSelect={onRangeDateSelect}
+								numberOfMonths={breakpoint.md ? 2 : 1}
+								disabled={date => isBefore(date, startOfDay(new Date()))}
+							/>
+						)}
+					</div>
 					<div className="grid grid-cols-2 gap-4 p-3">
 						<div className="grid gap-2">
 							<Label htmlFor="start-time">Start Time</Label>
