@@ -1,5 +1,5 @@
 import {type Connection, type User} from '@prisma/client'
-import {logger, task} from '@trigger.dev/sdk/v3'
+import {task} from '@trigger.dev/sdk/v3'
 import {type z} from 'zod'
 import {
 	InstagramApi,
@@ -30,8 +30,6 @@ export const fetchInstagramMessagesTask = task({
 			messages.push(...response.data)
 			next = response.paging.next
 		}
-		console.log(JSON.stringify(messages))
-		logger.info(JSON.stringify(messages))
 
 		await Promise.all(
 			messages.map(async message =>

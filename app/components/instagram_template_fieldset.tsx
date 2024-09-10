@@ -113,8 +113,9 @@ export function InstagramTemplateFieldset({
 			>
 				<AccordionItem
 					value={template.type.initialValue || `template-${index}`}
+					className="border-0"
 				>
-					<AccordionTrigger className="outline-none ml-1 pt-0">
+					<AccordionTrigger className="outline-none ml-1 pt-0 pb-0">
 						<div className="flex items-center gap-3">
 							<span className="text-xl font-semibold">{label}</span>
 							<Popover open={popovenOpen} onOpenChange={setPopoverOpen}>
@@ -143,7 +144,7 @@ export function InstagramTemplateFieldset({
 							</Popover>
 						</div>
 					</AccordionTrigger>
-					<AccordionContent>
+					<AccordionContent className="pt-4">
 						<div className="grid md:grid-cols-2 gap-10 align-top">
 							<TextareaField
 								textareaProps={{

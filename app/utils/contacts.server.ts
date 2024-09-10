@@ -134,11 +134,6 @@ export async function fetchContacts(
 			swr: 0,
 		},
 	})
-	console.log({contacts: contacts.length})
-	const allContacts = await prisma.contact.findMany({
-		where: {clientId: client.id},
-	})
-	console.log({allContacts: allContacts.length})
 
 	const contactsSession = await contactsStorage.getSession(
 		request.headers.get('cookie'),
