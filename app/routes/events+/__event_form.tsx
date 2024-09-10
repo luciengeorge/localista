@@ -47,6 +47,7 @@ import {UploadIcon} from '~/components/icons/upload_icon'
 import {Spinner} from '~/components/spinner.tsx'
 import {AspectRatio} from '~/components/ui/aspect-ratio'
 import {Button, buttonVariants} from '~/components/ui/button.tsx'
+import {DateTimePicker} from '~/components/ui/calendar'
 import {Switch} from '~/components/ui/switch'
 import {deleteCloudflareImageTask} from '~/tasks/delete_cloudflare_image_task'
 import {requireUser} from '~/utils/auth.server.ts'
@@ -332,10 +333,10 @@ export function EventForm({
 	const actionData = useActionData<typeof action>()
 	const defaultStartDate = event
 		? format(toZonedTime(event.startDate, event.timezone), DATE_FORMAT)
-		: currentDate.toISOString().slice(0, 16)
+		: undefined
 	const defaultEndDate = event
 		? format(toZonedTime(event.endDate, event.timezone), DATE_FORMAT)
-		: dateInOneHour.toISOString().slice(0, 16)
+		: undefined
 
 	const [form, fields] = useForm({
 		constraint: getZodConstraint(EventFormSchema),
@@ -384,6 +385,7 @@ export function EventForm({
 	const [showDescription, setShowDescription] = useState(
 		Boolean(event?.description),
 	)
+	const [isSingleDay, setIsSingleDay] = useState(false)
 
 	useEffect(() => {
 		function handleResize() {
@@ -424,52 +426,31 @@ export function EventForm({
 							}}
 							errors={fields.title.errors}
 						/>
-						<div className="grid grid-cols-2 gap-x-3">
-							<Field
-								inputProps={{
-									...getInputProps(fields.startDate, {
-										type: 'datetime-local',
-										timezones: localTimezone,
-									}),
-									step: 300,
-									min: currentDate.toISOString().slice(0, 16),
-									defaultValue: defaultStartDate,
-								}}
-								labelProps={{
-									htmlFor: fields.startDate.id,
-									children: 'Starts At',
-									className: 'text-secondary-700',
-								}}
-								errors={fields.startDate.errors}
+						<div className={cn('grid md:grid-cols-2 gap-x-6')}>
+							<DateTimePicker
+								startDate={fields.startDate}
+								endDate={fields.endDate}
+								isSingleDay={isSingleDay}
+								setIsSingleDay={setIsSingleDay}
 							/>
-
-							<Field
+							<ComboboxField
 								inputProps={{
-									...getInputProps(fields.endDate, {
-										type: 'datetime-local',
-									}),
-									step: 300,
-									min: currentDate.toISOString().slice(0, 16),
-									defaultValue: defaultEndDate,
+									...getInputProps(fields.timezone, {type: 'text'}),
+									placeholder: 'Select a timezone',
 								}}
 								labelProps={{
-									htmlFor: fields.endDate.id,
-									children: 'Ends At',
-									className: 'text-secondary-700',
+									htmlFor: fields.timezone.id,
+									children: (
+										<div>
+											<span>Timezone</span>
+										</div>
+									),
 								}}
-								errors={fields.endDate.errors}
+								errors={fields.timezone.errors}
+								records={timezones}
+								comboBoxProps={{immediate: true}}
 							/>
 						</div>
-						<ComboboxField
-							inputProps={{
-								...getInputProps(fields.timezone, {type: 'text'}),
-								placeholder: 'Select a timezone',
-							}}
-							labelProps={{htmlFor: fields.timezone.id, children: 'Timezone'}}
-							errors={fields.timezone.errors}
-							records={timezones}
-							comboBoxProps={{immediate: true}}
-						/>
 						<Field
 							inputProps={{
 								...getInputProps(address.street, {type: 'text'}),
