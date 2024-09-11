@@ -39,6 +39,9 @@ export function NavbarDesktop({links}: NavbarProps) {
 	}
 
 	const [firstName, lastName] = user.name.split(' ')
+	const expandedFieldProps = getInputProps(fields.expanded, {
+		type: 'hidden',
+	})
 
 	return (
 		<nav
@@ -75,11 +78,7 @@ export function NavbarDesktop({links}: NavbarProps) {
 					<fetcher.Form {...getFormProps(form)} method="POST" action="/">
 						<AuthenticityTokenInput />
 						<HoneypotInputs />
-						<input
-							{...getInputProps(fields.expanded, {
-								type: 'hidden',
-							})}
-						/>
+						<input {...expandedFieldProps} key={expandedFieldProps.key} />
 						<button type="submit" className="group">
 							<span className="sr-only">Expand navbar</span>
 							<div className="ml-8 flex items-center justify-center">
