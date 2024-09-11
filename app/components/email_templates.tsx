@@ -57,30 +57,38 @@ export function EmailTemplates({
 	}
 
 	return (
-		<div className="[&_iframe]:rounded-lg grow [&>div]:h-full">
-			<fetcher.Form {...getFormProps(form)} method="POST">
-				<AuthenticityTokenInput />
-				<HoneypotInputs />
-				<div className="flex flex-col gap-6">
-					{templateFieldlist.map((template, index) => (
-						<EmailTemplateFieldset
-							config={template}
-							index={index}
-							key={template.key}
-							userId={userId}
-						/>
-					))}
-				</div>
-				<div className="flex items-center justify-end w-full">
-					<Button
-						type="submit"
-						disabled={isPending}
-						className="flex items-center justify-center gap-3 mt-4"
-					>
-						Save <Spinner active={isLoading} />
-					</Button>
-				</div>
-			</fetcher.Form>
-		</div>
+		<>
+			<div className="[&_iframe]:rounded-lg grow [&>div]:h-full hidden lg:block">
+				<fetcher.Form {...getFormProps(form)} method="POST">
+					<AuthenticityTokenInput />
+					<HoneypotInputs />
+					<div className="flex flex-col gap-6">
+						{templateFieldlist.map((template, index) => (
+							<EmailTemplateFieldset
+								config={template}
+								index={index}
+								key={template.key}
+								userId={userId}
+							/>
+						))}
+					</div>
+					<div className="flex items-center justify-end w-full">
+						<Button
+							type="submit"
+							disabled={isPending}
+							className="flex items-center justify-center gap-3 mt-4"
+						>
+							Save <Spinner active={isLoading} />
+						</Button>
+					</div>
+				</fetcher.Form>
+			</div>
+			<div className="lg:hidden flex items-center justify-center w-full h-full">
+				<h3 className="text-gray-500 text-center">
+					The editor is not available on mobile devices. Please use a desktop
+					browser to edit your templates.
+				</h3>
+			</div>
+		</>
 	)
 }
