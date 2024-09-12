@@ -66,7 +66,7 @@ export const GoogleStrategyDefaultScopes = [
 	'https://www.googleapis.com/auth/userinfo.profile',
 	'https://www.googleapis.com/auth/userinfo.email',
 ].join(GoogleStrategyScopeSeperator)
-export const GoogleStrategyDefaultName = 'google'
+export const EmailStrategyName = 'email'
 
 function parseScope(scope: GoogleStrategyOptions['scope']) {
 	if (!scope) {
@@ -83,7 +83,7 @@ export class GoogleStrategy<User> extends OAuth2Strategy<
 	GoogleProfile,
 	GoogleExtraParams
 > {
-	public name = GoogleStrategyDefaultName
+	public name = EmailStrategyName
 	private readonly userInfoURL = 'https://www.googleapis.com/oauth2/v3/userinfo'
 
 	constructor(

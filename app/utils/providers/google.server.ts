@@ -1,7 +1,7 @@
 import {
+	EmailStrategyName,
 	GOOGLE_REDIRECT_URI,
 	GoogleStrategy,
-	GoogleStrategyDefaultName,
 } from '../strategies/google.server'
 import {type AuthProvider, type ProviderUser} from './provider'
 
@@ -27,7 +27,7 @@ export class GoogleProvider implements AuthProvider {
 				return {
 					accessToken: tokens.access_token,
 					id: profile.id,
-					provider: GoogleStrategyDefaultName,
+					provider: EmailStrategyName,
 					tokenType: tokens.token_type,
 					revokeToken: tokens.refresh_token,
 					expiresIn: tokens.expires_in,

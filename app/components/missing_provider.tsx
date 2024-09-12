@@ -1,16 +1,33 @@
+import {Link} from '@remix-run/react'
 import {icons} from '~/routes/settings+'
+import {type loader as settingsLoader} from '~/routes/settings+/index'
 import {cn} from '~/utils/misc'
 import {
 	ProviderConnectionForm,
 	ProviderNameSchema,
 } from './provider_connection_form'
+import {buttonVariants} from './ui/button'
 import {Card, CardContent, CardHeader} from './ui/card'
 
-export function MissingProvider({provider}: {provider: string}) {
+type LoaderReturnType = ReturnType<typeof settingsLoader>
+
+export function MissingProvider({
+	provider,
+	emailAuthenticationLink,
+}: {
+	provider: string
+	emailAuthenticationLink: Awaited<
+		ReturnType<Awaited<LoaderReturnType>['json']>
+	>['emailAuthenticationLink']
+}) {
 	const providerName = ProviderNameSchema.parse(provider)
 	const Icon = icons[providerName] as React.ComponentType<
 		React.SVGProps<SVGSVGElement>
 	>
+	if (provider === 'email' && !emailAuthenticationLink.url) {
+		return null
+	}
+
 	return (
 		<Card>
 			<CardHeader>
@@ -18,11 +35,11 @@ export function MissingProvider({provider}: {provider: string}) {
 					<div
 						className={cn({
 							'bg-red-500 rounded-full size-12 flex items-center justify-center':
-								providerName === 'google',
+								providerName === 'email',
 						})}
 					>
 						<Icon
-							className={cn(providerName === 'google' ? 'size-8' : 'size-12')}
+							className={cn(providerName === 'email' ? 'size-8' : 'size-12')}
 						/>
 					</div>
 					<div>
@@ -34,7 +51,16 @@ export function MissingProvider({provider}: {provider: string}) {
 				</div>
 			</CardHeader>
 			<CardContent className="flex items-center justify-end">
-				<ProviderConnectionForm providerName={providerName} type="Connect" />
+				{provider === 'email' ? (
+					<Link
+						to={emailAuthenticationLink.url!}
+						className={buttonVariants({variant: 'primary'})}
+					>
+						Connect with email
+					</Link>
+				) : (
+					<ProviderConnectionForm providerName={providerName} type="Connect" />
+				)}
 			</CardContent>
 		</Card>
 	)

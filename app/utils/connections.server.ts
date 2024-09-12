@@ -18,5 +18,5 @@ export const connectionSessionStorage = createCookieSessionStorage({
 
 export const providers: Record<ProviderName, AuthProvider> = {
 	instagram: new InstagramProvider(),
-	google: new GoogleProvider(),
+	email: new GoogleProvider(),
 }

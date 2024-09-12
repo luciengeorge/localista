@@ -10,12 +10,14 @@ import {Spinner} from './spinner'
 import {Button} from './ui/button'
 import {Card, CardContent, CardHeader} from './ui/card'
 
-type LoaderReturnType = Awaited<ReturnType<typeof settingsLoader>>
+type LoaderReturnType = ReturnType<typeof settingsLoader>
 
 export function Connection({
 	connection,
 }: {
-	connection: LoaderReturnType['connections'][0]
+	connection: Awaited<
+		ReturnType<Awaited<LoaderReturnType>['json']>
+	>['connections'][0]
 }) {
 	const providerName = ProviderNameSchema.parse(connection.providerName)
 	const Icon = icons[providerName] as React.ComponentType<
@@ -31,12 +33,12 @@ export function Connection({
 					<div
 						className={cn({
 							'bg-red-500 rounded-full size-12 flex items-center justify-center':
-								connection.providerName === 'google',
+								connection.providerName === 'email',
 						})}
 					>
 						<Icon
 							className={cn(
-								connection.providerName === 'google' ? 'size-8' : 'size-12',
+								connection.providerName === 'email' ? 'size-8' : 'size-12',
 							)}
 						/>
 					</div>

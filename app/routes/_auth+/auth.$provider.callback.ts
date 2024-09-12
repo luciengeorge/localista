@@ -11,7 +11,7 @@ import {prisma} from '~/utils/db.server'
 import {combineHeaders} from '~/utils/misc'
 import {handleCallbacks} from '~/utils/providers/callbacks.server'
 import {destroyRedirectToHeader} from '~/utils/redirect-cookie.server.ts'
-import {GoogleStrategyDefaultName} from '~/utils/strategies/google.server'
+import {EmailStrategyName} from '~/utils/strategies/google.server'
 import {InstagramStrategyName} from '~/utils/strategies/instagram.server'
 import {redirectWithToast} from '~/utils/toast.server.ts'
 
@@ -118,7 +118,7 @@ export const loader = defineLoader(async ({request, params}) => {
 					),
 				},
 			)
-		case GoogleStrategyDefaultName:
+		case EmailStrategyName:
 			return await redirectWithToast(
 				'/settings',
 				{

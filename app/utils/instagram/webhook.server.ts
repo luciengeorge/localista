@@ -1,5 +1,5 @@
 import {Channel, ReactionType, type Connection, type User} from '@prisma/client'
-import {unstable_data as data} from '@remix-run/node'
+import {json} from '@remix-run/node'
 import {z} from 'zod'
 import {connectionSessionStorage} from '../connections.server'
 import {prisma} from '../db.server'
@@ -78,13 +78,13 @@ export async function handleInstagramWebhook(request: Request) {
 	const body = await request.json()
 	const payload = InstagramWebhookSchema.safeParse(body)
 	if (!payload.success) {
-		return data({status: 'error'}, {status: 400})
+		return json({status: 'error'} as const, {status: 400})
 	}
 	const connectionSession = await connectionSessionStorage.getSession(
 		request.headers.get('cookie'),
 	)
 
-	payload.data.entry.forEach(async entry => {
+	for (const entry of payload.data.entry) {
 		const providerId = entry.id
 		const connection = await prisma.connection.findUnique({
 			where: {
@@ -105,70 +105,65 @@ export async function handleInstagramWebhook(request: Request) {
 				},
 			},
 		})
-		if (!connection) {
-			return
-		}
-
-		const instagramApi = new InstagramApi(connection, connectionSession)
-		entry.messaging.forEach(async messaging => {
-			const recipientId =
-				providerId === messaging.sender.id
-					? messaging.recipient.id
-					: messaging.sender.id
-			const contact = await captureContact({
-				instagramApi,
-				recipientId,
-				connection,
-			})
-			if (WebhookTypes.Enum.message in messaging) {
-				const message = messaging.message
-				if (!contact) {
-					return
-				}
-				await createMessage({
-					message,
-					contactId: contact.id,
+		if (connection) {
+			const instagramApi = new InstagramApi(connection, connectionSession)
+			for (const messaging of entry.messaging) {
+				const recipientId =
+					providerId === messaging.sender.id
+						? messaging.recipient.id
+						: messaging.sender.id
+				const contact = await captureContact({
+					instagramApi,
+					recipientId,
 					connection,
-					timestamp: messaging.timestamp,
 				})
-			} else if (WebhookTypes.Enum.reaction in messaging) {
-				const message = await getMessage({
-					messageId: messaging.reaction.mid,
-					providerId: connection.providerId,
-					userId: connection.user.id,
-					instagramApi,
-					clientId: connection.user.clientId,
-				})
-				if (!message) {
-					return
+				if (WebhookTypes.Enum.message in messaging) {
+					if (contact) {
+						const message = messaging.message
+						await createMessage({
+							message,
+							contactId: contact.id,
+							connection,
+							timestamp: messaging.timestamp,
+						})
+					}
+				} else if (WebhookTypes.Enum.reaction in messaging) {
+					const message = await getMessage({
+						messageId: messaging.reaction.mid,
+						providerId: connection.providerId,
+						userId: connection.user.id,
+						instagramApi,
+						clientId: connection.user.clientId,
+					})
+					if (message) {
+						await manageReaction({messageId: message.providerId, messaging})
+					}
+				} else if (WebhookTypes.Enum.read in messaging) {
+					const message = await getMessage({
+						messageId: messaging.read.mid,
+						providerId: connection.providerId,
+						userId: connection.user.id,
+						instagramApi,
+						clientId: connection.user.clientId,
+					})
+					if (message) {
+						await prisma.message.update({
+							where: {
+								providerId: message.providerId,
+							},
+							data: {
+								readAt: new Date(messaging.timestamp),
+							},
+						})
+					}
+				} else if (WebhookTypes.Enum.postback in messaging) {
+					// TODO: Implement postback handling
 				}
-				await manageReaction({messageId: message.providerId, messaging})
-			} else if (WebhookTypes.Enum.read in messaging) {
-				const message = await getMessage({
-					messageId: messaging.read.mid,
-					providerId: connection.providerId,
-					userId: connection.user.id,
-					instagramApi,
-					clientId: connection.user.clientId,
-				})
-				if (!message) {
-					return
-				}
-				await prisma.message.update({
-					where: {
-						providerId: message.providerId,
-					},
-					data: {
-						readAt: new Date(messaging.timestamp),
-					},
-				})
-			} else if (WebhookTypes.Enum.postback in messaging) {
-				// TODO: Implement postback handling
 			}
-		})
-	})
+		}
+	}
 
-	return data({payload: payload.data})
+	return json({payload: payload.data})
 }
 
 async function captureContact({

@@ -24,6 +24,7 @@ const schema = z.object({
 	INSTAGRAM_APP_SECRET: z.string(),
 	GOOGLE_CLIENT_ID: z.string(),
 	GOOGLE_CLIENT_SECRET: z.string(),
+	EMAIL_ENGINE_TOKEN: z.string(),
 })
 
 declare global {
