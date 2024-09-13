@@ -5,8 +5,8 @@ import {
 	json,
 } from '@remix-run/node'
 import {ProviderNameSchema} from '~/components/provider_connection_form'
-import {handleEmailWebhook} from '~/utils/email_engine.server'
-import {handleInstagramWebhook} from '~/utils/instagram/webhook.server'
+import {handleEmailWebhookTask} from '~/tasks/handle_email_webhook_task'
+import {handleInstagramWebhookTask} from '~/tasks/handle_instagram_webhook_task'
 import {EmailStrategyName} from '~/utils/strategies/google.server'
 import {InstagramStrategyName} from '~/utils/strategies/instagram.server'
 
@@ -27,10 +27,14 @@ export const action = defineAction(async ({request, params}) => {
 
 	switch (providerName.data) {
 		case InstagramStrategyName:
-			return await handleInstagramWebhook(request)
+			handleInstagramWebhookTask.trigger({request})
 		case EmailStrategyName:
-			return await handleEmailWebhook(request)
+			const data = await request.json()
+			console.log({data})
+			handleEmailWebhookTask.trigger({data})
+			break
 		default:
 			return json({status: 'error'}, {status: 400})
 	}
+	return json({status: 'success'}, {status: 200})
 })

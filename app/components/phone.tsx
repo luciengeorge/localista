@@ -168,12 +168,12 @@ export function Phone({
 				const dimensions = containerRef?.current?.getBoundingClientRect()
 				const windowWidth = dimensions ? dimensions.width : window.innerWidth
 				const windowHeight = dimensions ? dimensions.height : window.innerHeight
-				const margin = 40 // Increased margin for more space around the phone
+				const margin = 40
 				const availableWidth = windowWidth - margin * 2
 				const availableHeight = windowHeight - margin * 2
 				const scaleWidth = availableWidth / phoneWidth
 				const scaleHeight = availableHeight / phoneHeight
-				const scale = Math.min(scaleWidth, scaleHeight, 1) // Limit max scale to 1
+				const scale = Math.min(scaleWidth, scaleHeight, 1)
 				phoneRef.current.style.transform = `scale(${scale})`
 			}
 		}

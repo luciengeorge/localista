@@ -1,5 +1,4 @@
 import {EmailAccountType} from '@prisma/client'
-import {json} from '@remix-run/node'
 import {parse} from 'date-fns'
 import {z} from 'zod'
 const BASE_URL =
@@ -72,7 +71,7 @@ const EmailParticipantSchema = z.object({
 	address: z.string().email(),
 })
 
-const NewMessageWebhookSchema = z.object({
+export const NewMessageWebhookSchema = z.object({
 	serviceUrl: z.string().url(),
 	account: z.string(),
 	path: z.string(),
@@ -151,7 +150,7 @@ const NewMessageWebhookSchema = z.object({
 	}),
 })
 
-const MessageUpdatedWebhookSchema = z.object({
+export const MessageUpdatedWebhookSchema = z.object({
 	serviceUrl: z.string().url(),
 	account: z.string(),
 	date: z.string().datetime(),
@@ -173,9 +172,26 @@ const MessageUpdatedWebhookSchema = z.object({
 	}),
 })
 
-const EmailEngineWebhookSchema = z.union([
+const MessageDeletedWebhookSchema = z.object({
+	serviceUrl: z.string().url(),
+	account: z.string(),
+	date: z.string().datetime(),
+	path: z.string(),
+	specialUse: z.string(),
+	event: z.literal('messageDeleted'),
+	data: z.object({
+		id: z.string(),
+		uid: z.number(),
+	}),
+	_route: z.object({
+		id: z.string(),
+	}),
+})
+
+export const EmailEngineWebhookSchema = z.union([
 	NewMessageWebhookSchema,
 	MessageUpdatedWebhookSchema,
+	MessageDeletedWebhookSchema,
 ])
 
 export async function generateAuthenticationLink() {
@@ -222,41 +238,7 @@ export async function fetchAccount(accountId: string) {
 	return null
 }
 
-export async function handleNewMessage(
-	data: z.infer<typeof NewMessageWebhookSchema>,
-) {}
-
-export async function handleMessageUpdated(
-	data: z.infer<typeof MessageUpdatedWebhookSchema>,
-) {}
-
 export async function sendEmail() {}
-
-export async function handleEmailWebhook(request: Request) {
-	const data = await request.json()
-	const result = EmailEngineWebhookSchema.safeParse(data)
-	console.log(JSON.stringify(data))
-	if (!result.success) {
-		console.error(result.error.errors)
-		return json({status: 'error', errors: result.error.errors} as const, {
-			status: 400,
-		})
-	}
-	switch (result.data.event) {
-		case 'messageNew':
-			await handleNewMessage(result.data)
-			break
-		case 'messageUpdated':
-			await handleMessageUpdated(result.data)
-			break
-		default:
-			return json({status: 'error', errors: ['Invalid event']} as const, {
-				status: 400,
-			})
-	}
-
-	return json(data)
-}
 
 export async function deleteAccount(providerId: string) {
 	const response = await fetch(`${BASE_URL}/v1/account/${providerId}`, {

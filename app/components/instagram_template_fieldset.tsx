@@ -5,27 +5,28 @@ import {
 	useInputControl,
 	type FieldMetadata,
 } from '@conform-to/react'
-import {ArrowRightIcon} from '@heroicons/react/24/outline'
 import {TemplateType} from '@prisma/client'
 import autosize from 'autosize'
 import {capitalCase} from 'change-case'
 import * as linkify from 'linkifyjs'
 import Mustache from 'mustache'
-import {useCallback, useEffect, useMemo, useRef, useState} from 'react'
+import {useEffect, useRef, useState} from 'react'
 import {type z} from 'zod'
 import {useSupportedCss} from '~/hooks/use_supported_css'
-import {type TemplateSchema} from '~/routes/events+/$id_+/templates+/$slug'
+import {
+	sampleData,
+	type TemplateSchema,
+} from '~/routes/events+/$id_+/templates+/$slug'
 import {TextareaField} from './forms'
-import {InformationCircleIcon} from './icons/information_circle_icon'
 import {InstagramScreen} from './instagram_screen'
 import {Phone} from './phone'
+import {TemplateVariables} from './template_variables'
 import {
 	Accordion,
 	AccordionContent,
 	AccordionItem,
 	AccordionTrigger,
 } from './ui/accordion'
-import {Popover, PopoverContent, PopoverTrigger} from './ui/popover'
 
 export type LinkType = {
 	type: string
@@ -62,18 +63,7 @@ export function InstagramTemplateFieldset({
 	const textareaRef = useRef<HTMLTextAreaElement>(null)
 	const [links, setLinks] = useState<LinkType[]>([])
 	const containerRef = useRef<HTMLDivElement>(null)
-	const sampleData = useMemo(() => {
-		return {
-			firstName: 'Austin',
-			lastName: 'Evans',
-		}
-	}, [])
 	const [message, setMessage] = useState(body.value || '')
-	const [popovenOpen, setPopoverOpen] = useState(false)
-	const handleOnClick = useCallback((event: React.MouseEvent) => {
-		event.stopPropagation()
-		setPopoverOpen(prev => !prev)
-	}, [])
 
 	useEffect(() => {
 		if (isFieldSizingSupported || !textareaRef.current) return
@@ -89,15 +79,16 @@ export function InstagramTemplateFieldset({
 
 	useEffect(() => {
 		try {
+			Mustache.escape = text => text
 			const rendered = Mustache.render(body.value || '', sampleData)
 			setMessage(rendered)
 		} catch {
 			setMessage(body.value || '')
 		}
-	}, [body.value, sampleData])
+	}, [body.value])
 
 	return (
-		<fieldset {...getFieldsetProps(config)}>
+		<fieldset {...getFieldsetProps(config)} className="max-w-full">
 			{template.id.initialValue ? (
 				<input {...idProps} key={idProps.key} />
 			) : null}
@@ -109,7 +100,7 @@ export function InstagramTemplateFieldset({
 				collapsible
 				value={value}
 				onValueChange={setValue}
-				className="bg-white/50 p-6 rounded-lg border"
+				className="bg-white/50 p-6 rounded-lg border max-w-full"
 			>
 				<AccordionItem
 					value={template.type.initialValue || `template-${index}`}
@@ -118,30 +109,7 @@ export function InstagramTemplateFieldset({
 					<AccordionTrigger className="outline-none ml-1 pt-0 pb-0">
 						<div className="flex items-center gap-3">
 							<span className="text-xl font-semibold">{label}</span>
-							<Popover open={popovenOpen} onOpenChange={setPopoverOpen}>
-								<PopoverTrigger asChild>
-									<button type="button" onClick={handleOnClick}>
-										<span className="sr-only">see variables</span>
-										<InformationCircleIcon className="text-primary" />
-									</button>
-								</PopoverTrigger>
-								<PopoverContent className="pb-3">
-									<h6 className="text-sm font-bold bg-gray-100 p-3 rounded-t">
-										Variables (e.g. {`{{firstName}}`})
-									</h6>
-									<ul className="list-disc list-inside mt-2 space-y-1 px-3">
-										{Object.entries(sampleData).map(([key, value]) => (
-											<li
-												key={key}
-												className="text-sm text-gray-700 flex items-center justify-between gap-3"
-											>
-												<code>{key}</code> <ArrowRightIcon className="w-3" />{' '}
-												{value}
-											</li>
-										))}
-									</ul>
-								</PopoverContent>
-							</Popover>
+							<TemplateVariables variables={sampleData} />
 						</div>
 					</AccordionTrigger>
 					<AccordionContent className="pt-4">
@@ -150,7 +118,7 @@ export function InstagramTemplateFieldset({
 								textareaProps={{
 									...getTextareaProps(template.body),
 									onChange: event => body.change(event.target.value),
-									className: 'mx-1 resize-none min-h-64',
+									className: 'mx-1 resize-none min-h-64 grow w-auto',
 									rows: 20,
 									placeholder:
 										"Hi {{firstname}}\n\nThought we'd sync up about the new AI roll out. Also, would love to introduce you to the rest of the team",
@@ -160,9 +128,13 @@ export function InstagramTemplateFieldset({
 									children: <span className="sr-only">{label}</span>,
 								}}
 								errors={template.body.errors}
+								wrapperClassName="px-1 flex"
 								ref={textareaRef}
 							/>
-							<div ref={containerRef}>
+							<div
+								ref={containerRef}
+								className="w-full flex items-center justify-center"
+							>
 								<Phone containerRef={containerRef} className="items-start">
 									<InstagramScreen message={message} links={links} />
 								</Phone>

@@ -9,6 +9,7 @@ import {H1} from '~/components/h1'
 import {EmailIcon} from '~/components/icons/email_icon'
 import {InstgramIcon} from '~/components/icons/instagram_icon'
 import {LinkedinIcon} from '~/components/icons/linkedin_icon'
+import {SmsIcon} from '~/components/icons/sms_icon'
 import {TelegramIcon} from '~/components/icons/telegram_icon'
 import {TwitterIcon} from '~/components/icons/twitter_icon'
 import {WhatsappIcon} from '~/components/icons/whatsapp_icon'
@@ -74,6 +75,11 @@ export const channels = [
 		handle: 'twitter',
 		name: 'Twitter',
 		Icon: TwitterIcon,
+	},
+	{
+		handle: 'sms',
+		name: 'SMS',
+		Icon: SmsIcon,
 	},
 ]
 

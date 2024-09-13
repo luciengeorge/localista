@@ -4,7 +4,6 @@ import {
 	ProviderNameSchema,
 	providerLabels,
 } from '~/components/provider_connection_form.tsx'
-import {postInstagramAuthenticationTask} from '~/tasks/post_instagram_authentication_task'
 import {authenticator, requireUser} from '~/utils/auth.server.ts'
 import {connectionSessionStorage} from '~/utils/connections.server'
 import {prisma} from '~/utils/db.server'
@@ -46,7 +45,7 @@ export const loader = defineLoader(async ({request, params}) => {
 		)
 	}
 
-	const connection = await prisma.connection
+	await prisma.connection
 		.create({
 			data: {
 				providerName,
@@ -92,9 +91,9 @@ export const loader = defineLoader(async ({request, params}) => {
 
 	switch (providerName) {
 		case InstagramStrategyName:
-			void postInstagramAuthenticationTask.trigger({
-				connection,
-			})
+			// void postInstagramAuthenticationTask.trigger({
+			// 	connection,
+			// })
 			connectionSession.set(
 				authenticator.sessionStrategyKey,
 				InstagramStrategyName,
