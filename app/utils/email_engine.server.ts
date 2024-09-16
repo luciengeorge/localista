@@ -68,7 +68,7 @@ const AccountInfoSchema = z.object({
 
 const EmailParticipantSchema = z.object({
 	name: z.string(),
-	address: z.string().email(),
+	address: z.string(),
 })
 
 export const NewMessageWebhookSchema = z.object({
