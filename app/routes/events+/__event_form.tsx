@@ -7,7 +7,6 @@ import {
 	useInputControl,
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import '@placekit/autocomplete-js/dist/placekit-autocomplete.css'
 import {
 	type Address,
 	type Event,
