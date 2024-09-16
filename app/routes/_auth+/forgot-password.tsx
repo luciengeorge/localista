@@ -4,7 +4,6 @@ import {json, type ActionFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {Form, Link, useActionData} from '@remix-run/react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
-import {safeRedirect} from 'remix-utils/safe-redirect'
 import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
 import {ForgotPasswordEmail} from '~/components/emails/forgot_password_email.tsx'
@@ -103,8 +102,10 @@ export async function action({request}: ActionFunctionArgs) {
 		),
 	})
 
+	console.log(redirectTo)
+
 	if (response.status === 'success') {
-		return await redirectWithToast(safeRedirect(redirectTo.toString()), {
+		return await redirectWithToast(redirectTo.toString(), {
 			title: 'Check your email',
 			description: `We've sent you an email with a link to reset your password`,
 			status: 'success',
