@@ -8,7 +8,6 @@ import {
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import '@placekit/autocomplete-js/dist/placekit-autocomplete.css'
-import {usePlaceKit} from '@placekit/autocomplete-react'
 import {
 	type Address,
 	type Event,
@@ -21,12 +20,12 @@ import {
 	json,
 	unstable_parseMultipartFormData as parseMultipartFormData,
 } from '@remix-run/node'
-import {Form, Link, useActionData} from '@remix-run/react'
+import {Form, Link, useActionData, useFetcher} from '@remix-run/react'
 import {format, isAfter} from 'date-fns'
 import {fromZonedTime, toZonedTime} from 'date-fns-tz'
 import DomPurify from 'isomorphic-dompurify'
 import moment from 'moment-timezone'
-import {useEffect, useRef, useState} from 'react'
+import {useCallback, useEffect, useRef, useState} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
@@ -42,13 +41,14 @@ import {
 import {CancelIcon} from '~/components/icons/cancel_icon'
 import {LocalistaEnvelope} from '~/components/icons/localista_envelope'
 import {PencilEditIcon} from '~/components/icons/pencil_edit_icon'
-import {PinSolidIcon} from '~/components/icons/pin_solid_icon'
 import {UploadIcon} from '~/components/icons/upload_icon'
 import {Spinner} from '~/components/spinner.tsx'
 import {AspectRatio} from '~/components/ui/aspect-ratio'
 import {Button, buttonVariants} from '~/components/ui/button.tsx'
 import {DateTimePicker} from '~/components/ui/calendar'
 import {Switch} from '~/components/ui/switch'
+import {type action as placeDetailsAction} from '~/routes/api+/address+/place'
+import {type action as addressAction} from '~/routes/api+/address+/search'
 import {deleteCloudflareImageTask} from '~/tasks/delete_cloudflare_image_task'
 import {requireUser} from '~/utils/auth.server.ts'
 import {uploadToCloudflare} from '~/utils/cloudflare.server'
@@ -304,8 +304,6 @@ export const action = serverOnly$(
 export function EventForm({
 	event,
 	localTimezone,
-	currentDate,
-	dateInOneHour,
 	timezones,
 	countries,
 	placeKitApiKey,
@@ -323,8 +321,6 @@ export function EventForm({
 			| null
 	}
 	localTimezone: string
-	currentDate: Date
-	dateInOneHour: Date
 	timezones: Array<ComboboxRecord>
 	countries: Array<ComboboxRecord>
 	placeKitApiKey: string
@@ -337,7 +333,8 @@ export function EventForm({
 	const defaultEndDate = event
 		? format(toZonedTime(event.endDate, event.timezone), DATE_FORMAT)
 		: undefined
-
+	const addressFetcher = useFetcher<typeof addressAction>()
+	const placeDetailsFetcher = useFetcher<typeof placeDetailsAction>()
 	const [form, fields] = useForm({
 		constraint: getZodConstraint(EventFormSchema),
 		lastResult: actionData?.result,
@@ -357,23 +354,15 @@ export function EventForm({
 	const address = fields.address.getFieldset()
 	const isPending = useIsPending()
 	const isLoading = useSpinDelay(isPending)
-	const {target, client} = usePlaceKit(placeKitApiKey)
 	const street = useInputControl(address.street)
+	const street2 = useInputControl(address.street2)
 	const city = useInputControl(address.city)
 	const state = useInputControl(address.state)
 	const postalCode = useInputControl(address.postalCode)
 	const latitude = useInputControl(address.latitude)
 	const longitude = useInputControl(address.longitude)
 	const [country, setCountry] = useState(address.country.value)
-	client?.on('pick', (_value, item, _index) => {
-		setCountry(item.country)
-		street.change(item.name)
-		city.change(item.county || item.city)
-		state.change(item.county || item.city)
-		postalCode.change(item.zipcode[0])
-		latitude.change(item.lat?.toString())
-		longitude.change(item.lng?.toString())
-	})
+
 	const imageField = fields.image.getFieldset()
 	const existingImage = Boolean(imageField.id.initialValue)
 	const [previewImage, setPreviewImage] = useState<string | null>(
@@ -386,6 +375,33 @@ export function EventForm({
 		Boolean(event?.description),
 	)
 	const [isSingleDay, setIsSingleDay] = useState(false)
+	const onAddressChange = useCallback(
+		(event: React.ChangeEvent<HTMLInputElement>) => {
+			addressFetcher.submit(
+				{query: event.target.value},
+				{
+					method: 'POST',
+					action: '/api/address/search',
+					encType: 'application/json',
+				},
+			)
+		},
+		[addressFetcher],
+	)
+	const onComboboxChange = useCallback(
+		(records: ComboboxRecord[] | ComboboxRecord | null) => {
+			const selectedRecord = Array.isArray(records) ? records[0] : records
+			placeDetailsFetcher.submit(
+				{placeId: selectedRecord?.id || null},
+				{
+					method: 'POST',
+					action: '/api/address/place',
+					encType: 'application/json',
+				},
+			)
+		},
+		[placeDetailsFetcher],
+	)
 
 	useEffect(() => {
 		function handleResize() {
@@ -402,6 +418,32 @@ export function EventForm({
 			window.removeEventListener('resize', handleResize)
 		}
 	}, [])
+
+	useEffect(() => {
+		if (
+			placeDetailsFetcher.data?.status === 'success' &&
+			placeDetailsFetcher.data?.address
+		) {
+			street.change(placeDetailsFetcher.data.address.street)
+			street2.change(placeDetailsFetcher.data.address.street2)
+			city.change(placeDetailsFetcher.data.address.city)
+			state.change(placeDetailsFetcher.data.address.state)
+			postalCode.change(placeDetailsFetcher.data.address.postalCode)
+			latitude.change(placeDetailsFetcher.data.address.latitude.toString())
+			longitude.change(placeDetailsFetcher.data.address.longitude.toString())
+			setCountry(placeDetailsFetcher.data.address.country)
+		}
+	}, [
+		city,
+		country,
+		latitude,
+		longitude,
+		placeDetailsFetcher.data,
+		postalCode,
+		state,
+		street,
+		street2,
+	])
 
 	return (
 		<Form method="POST" {...getFormProps(form)} encType="multipart/form-data">
@@ -451,19 +493,20 @@ export function EventForm({
 								comboBoxProps={{immediate: true}}
 							/>
 						</div>
-						<Field
+						<ComboboxField
 							inputProps={{
 								...getInputProps(address.street, {type: 'text'}),
 								autoComplete: 'street-address',
 								placeholder: '123 Main st, New York, NY',
+								onChange: onAddressChange,
 							}}
-							suffix={<PinSolidIcon className="size-5 text-primary-500" />}
-							ref={target}
 							labelProps={{
 								htmlFor: address.street.id,
 								children: 'Address',
 							}}
 							errors={address.street.errors}
+							records={addressFetcher.data?.predictions ?? []}
+							comboBoxProps={{immediate: false, onChange: onComboboxChange}}
 						/>
 
 						<div

@@ -278,6 +278,7 @@ export function ComboboxField({
 	const id = inputProps.id ?? fallbackId
 	const errorId = errors?.length ? `${id}-error` : undefined
 	const [selected, setSelected] = useState<Array<ComboboxRecord>>([])
+	const {onChange, ...comboProps} = comboBoxProps
 	const [query, setQuery] = useState('')
 	const fitleredRecords = useMemo(() => {
 		return query === ''
@@ -323,12 +324,13 @@ export function ComboboxField({
 				className="relative"
 				value={selected}
 				virtual={{options: fitleredRecords}}
-				onChange={records =>
-					records
+				onChange={records => {
+					onChange && onChange(records)
+					return records
 						? setSelected(Array.isArray(records) ? records : [records])
 						: setSelected([])
-				}
-				{...comboBoxProps}
+				}}
+				{...comboProps}
 			>
 				{({activeOption}) => (
 					<>
@@ -359,7 +361,7 @@ export function ComboboxField({
 							</ComboboxButton>
 						</div>
 						<div className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md shadow-lg">
-							<ComboboxOptions className="w-full rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
+							<ComboboxOptions className="w-full rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm empty:invisible">
 								{({option}: {option: ComboboxRecord}) => (
 									<ComboboxOption
 										// @ts-ignore

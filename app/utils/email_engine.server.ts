@@ -129,7 +129,11 @@ export const NewMessageWebhookSchema = z.object({
 							if (!value) {
 								return value
 							}
-							parse(value, 'yyyy-MM-dd HH:mm:ss', new Date())
+							try {
+								return parse(value, 'yyyy-MM-dd HH:mm:ss', new Date())
+							} catch {
+								return value
+							}
 						}),
 					type: z.string(),
 				}),
