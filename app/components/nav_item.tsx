@@ -18,15 +18,17 @@ export function NavItem({item}: {item: NavItemProp}) {
 	const [showTooltip, setShowTooltip] = useState(false)
 
 	return (
-		<li>
+		<li className="w-full pr-3">
 			{match(item)
 				.with({type: 'link'}, item => (
 					<NavLink
 						to={item.to}
 						prefetch="intent"
 						className={({isActive}) =>
-							cn('flex items-center justify-center gap-3 group px-8', {
-								'text-primary': isActive,
+							cn('flex items-center gap-3 group px-8 relative rounded-md', {
+								'text-primary bg-white shadow-sm': isActive && navbarExpanded,
+								'before:content[""] before:w-[4px] before:h-full before:bg-primary before:absolute before:left-0 before:top-0':
+									isActive,
 							})
 						}
 					>
@@ -40,12 +42,15 @@ export function NavItem({item}: {item: NavItemProp}) {
 													setShowTooltip(!navbarExpanded && true)
 												}
 												onMouseLeave={() => setShowTooltip(false)}
+												className="rounded-full"
 											>
 												<div
 													className={cn(
-														'rounded-full size-8 flex items-center justify-center',
+														'rounded-full size-8 flex items-center justify-center border border-transparent',
 														{
 															'bg-secondary-100': !navbarExpanded,
+															'border-primary bg-white':
+																isActive && !navbarExpanded,
 														},
 													)}
 												>

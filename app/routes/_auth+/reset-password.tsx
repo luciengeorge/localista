@@ -207,7 +207,7 @@ export default function ResetPassword() {
 						}
 					>
 						<span className="flex gap-2 items-center justify-center">
-							Login
+							Reset password
 						</span>
 						<Spinner active={isLoading} />
 					</Button>

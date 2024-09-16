@@ -186,11 +186,17 @@ export function DateTimePicker(props: DateTimePickerProps) {
 						<CalendarIcon className="mr-2 h-4 w-4" />
 						{startDate.value ? (
 							isSingleDay ? (
-								format(startDate.value, dateFormat)
+								<>
+									{format(startDate.value, dateFormat)} at {startHour}:
+									{startMinute}
+								</>
 							) : (
 								<>
-									{format(startDate.value, dateFormat)} -{' '}
-									{endDate.value ? format(endDate.value, dateFormat) : null}
+									{format(startDate.value, dateFormat)} at {startHour}:
+									{startMinute} -{' '}
+									{endDate.value
+										? `${format(endDate.value, dateFormat)} at ${endHour}:${endMinute}`
+										: null}
 								</>
 							)
 						) : (

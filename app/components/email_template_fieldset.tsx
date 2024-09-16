@@ -117,7 +117,7 @@ export function EmailTemplateFieldset({
 						{hydrated ? (
 							<>
 								<Field
-									inputProps={subjectProps}
+									inputProps={{...subjectProps, placeholder: 'Subject line'}}
 									labelProps={{
 										children: 'Subject',
 										htmlFor: template.subject.id,

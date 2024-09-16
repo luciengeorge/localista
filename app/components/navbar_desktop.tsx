@@ -79,10 +79,13 @@ export function NavbarDesktop({links}: NavbarProps) {
 						<AuthenticityTokenInput />
 						<HoneypotInputs />
 						<input {...expandedFieldProps} key={expandedFieldProps.key} />
-						<button type="submit" className="group">
-							<span className="sr-only">Expand navbar</span>
+						<div className="group">
 							<div className="ml-8 flex items-center justify-center">
-								<div className="flex items-center justify-center size-8">
+								<button
+									className="flex items-center justify-center size-8"
+									type="submit"
+								>
+									<span className="sr-only">Expand navbar</span>
 									<ChevronDoubleRightIcon
 										className={cn(
 											'size-6 text-secondary-950 group-hover:text-primary',
@@ -91,9 +94,9 @@ export function NavbarDesktop({links}: NavbarProps) {
 											},
 										)}
 									/>
-								</div>
+								</button>
 							</div>
-						</button>
+						</div>
 					</fetcher.Form>
 				</li>
 				{links.map(link => (
