@@ -6,6 +6,7 @@ import {
 } from '@conform-to/react'
 import {TemplateType} from '@prisma/client'
 import {capitalCase} from 'change-case'
+import Mustache from 'mustache'
 import {useCallback, useRef, useState} from 'react'
 import {renderToString} from 'react-dom/server'
 import EmailEditor, {
@@ -38,6 +39,8 @@ export function EmailTemplateFieldset({
 	index: number
 	userId: string
 }) {
+	Mustache.escape = text => text
+	Mustache.tags = ['[[', ']]']
 	const template = config.getFieldset()
 	const idProps = getInputProps(template.id, {type: 'hidden'})
 	const typeProps = getInputProps(template.type, {type: 'hidden'})
@@ -74,7 +77,6 @@ export function EmailTemplateFieldset({
 			const {html, design} = data
 			body.change(JSON.stringify(html))
 			rawBody.change(JSON.stringify({html, design}))
-			unlayer.loadDesign(design)
 		})
 	}, [body, rawBody])
 	const designUpdatedCallback = useDebouncedCallback(exportHtml, 500)
@@ -84,6 +86,11 @@ export function EmailTemplateFieldset({
 			unlayer.loadDesign(JSON.parse(rawBody.value).design)
 		}
 		unlayer.addEventListener('design:updated', designUpdatedCallback)
+		unlayer.registerCallback('previewHtml', function (params: any, done: any) {
+			const html = Mustache.render(params.html, sampleData)
+			console.log(html)
+			done({html})
+		})
 	}
 
 	return (
@@ -135,9 +142,11 @@ export function EmailTemplateFieldset({
 										user: {
 											id: userId,
 										},
-										designTags: sampleData,
-										designTagsConfig: {
-											delimiter: ['[', ']'],
+										editor: {
+											autoSelectOnDrop: true,
+										},
+										features: {
+											audit: true,
 										},
 										appearance: {
 											theme: 'modern_light',

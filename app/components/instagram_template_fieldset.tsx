@@ -45,7 +45,7 @@ export function InstagramTemplateFieldset({
 	index: number
 }) {
 	Mustache.escape = text => text
-	Mustache.tags = ['[', ']']
+	Mustache.tags = ['[[', ']]']
 	const template = config.getFieldset()
 	const idProps = getInputProps(template.id, {type: 'hidden'})
 	const typeProps = getInputProps(template.type, {type: 'hidden'})

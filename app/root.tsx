@@ -2,7 +2,6 @@ import {
 	unstable_data as data,
 	unstable_defineAction as defineAction,
 	unstable_defineLoader as defineLoader,
-	json,
 	type LinksFunction,
 	type MetaFunction,
 } from '@remix-run/node'
@@ -232,7 +231,7 @@ export const action = defineAction(async ({request}) => {
 	const formData = await validatePostRequest(request)
 	const submission = parseWithZod(formData, {schema: NavbarSchema})
 	if (submission.status !== 'success') {
-		return json(
+		return data(
 			{
 				status: 'error',
 				result: submission.reply(),
@@ -252,10 +251,10 @@ export const action = defineAction(async ({request}) => {
 		request.headers.get('cookie'),
 	)
 	navbarSession.set(navCookieKey, expanded === 'true')
-	return json(
+	return data(
 		{
 			status: 'success',
-			result: submission,
+			result: submission.value,
 		} as const,
 		{
 			headers: {
