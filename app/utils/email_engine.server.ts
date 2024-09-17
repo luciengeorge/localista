@@ -24,20 +24,8 @@ const DeleteAccountSchema = z.object({
 const AccountInfoSchema = z.object({
 	account: z.string(),
 	email: z.string().email(),
-	copy: z.boolean(),
 	notifyFrom: z.string().datetime(),
 	path: z.string(),
-	oauth2: z.object({
-		provider: z.string(),
-		accessToken: z.string(),
-		refreshToken: z.string(),
-		expires: z.string().datetime(),
-		scope: z.array(z.string()),
-		tokenType: z.string(),
-		auth: z.object({
-			user: z.string().email(),
-		}),
-	}),
 	state: z.enum([
 		'init',
 		'syncing',
@@ -50,12 +38,7 @@ const AccountInfoSchema = z.object({
 	]),
 	connections: z.number().int().positive(),
 	logs: z.boolean(),
-	syncFrom: z.string().datetime().nullable().optional(),
-	lastError: z.any().nullable().optional(),
 	smtpStatus: z.string().nullable().optional(),
-	type: z.nativeEnum(EmailAccountType),
-	app: z.string(),
-	syncTime: z.string().datetime().nullable().optional(),
 	counters: z.object({
 		events: z
 			.object({
@@ -66,7 +49,53 @@ const AccountInfoSchema = z.object({
 			})
 			.optional(),
 	}),
+	syncFrom: z.string().datetime().nullable().optional(),
 })
+
+const AccountInfoGmailSchema = AccountInfoSchema.extend({
+	oauth2: z.object({
+		provider: z.string(),
+		accessToken: z.string(),
+		refreshToken: z.string(),
+		expires: z.string().datetime(),
+		scope: z.array(z.string()),
+		tokenType: z.string(),
+		auth: z.object({
+			user: z.string().email(),
+		}),
+	}),
+	type: z.literal(EmailAccountType.gmail),
+	app: z.string(),
+}).passthrough()
+
+const AccountInfoImapSchema = AccountInfoSchema.extend({
+	name: z.string(),
+	type: z.literal(EmailAccountType.imap),
+	imap: z.object({
+		host: z.string(),
+		port: z.number().int().positive(),
+		secure: z.boolean(),
+		disabled: z.boolean(),
+		auth: z.object({
+			user: z.string(),
+			pass: z.string(),
+		}),
+	}),
+	smtp: z.object({
+		host: z.string(),
+		port: z.number().int().positive(),
+		secure: z.boolean(),
+		auth: z.object({
+			user: z.string(),
+			pass: z.string(),
+		}),
+	}),
+}).passthrough()
+
+export const FullAccountInfoSchema = z.discriminatedUnion('type', [
+	AccountInfoGmailSchema,
+	AccountInfoImapSchema,
+])
 
 const EmailParticipantSchema = z.object({
 	name: z.string(),
@@ -237,10 +266,13 @@ export async function fetchAccount(accountId: string) {
 		},
 	})
 	const data = await response.json()
-	const result = AccountInfoSchema.safeParse(data)
+	console.log(data)
+	const result = FullAccountInfoSchema.safeParse(data)
+
 	if (result.success) {
 		return result.data
 	}
+	console.log(result.error.errors)
 	return null
 }
 
