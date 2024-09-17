@@ -179,7 +179,6 @@ export const loader = defineLoader(async ({request, params}) => {
 			previewText: true,
 		},
 	})
-	console.log(templates)
 
 	return data({slug: result.data, templates, eventId, userId: user.id})
 })

@@ -104,10 +104,11 @@ export const action = defineAction(async ({request}) => {
 	}
 
 	const {html, subject, previewText, event} = submission.value
+	const [firstName, lastName] = user.name.split(' ')
 
 	const renderedHtml = Mustache.render(html, {
-		firstName: user.name,
-		lastName: user.name,
+		firstName,
+		lastName,
 		eventName: event.title,
 		eventDescription: event.description,
 		eventStartDate: format(event.startDate, 'EEEE, MMMM d, yyyy'),

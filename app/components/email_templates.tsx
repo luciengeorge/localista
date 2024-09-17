@@ -69,6 +69,7 @@ export function EmailTemplates({
 								index={index}
 								key={template.key}
 								userId={userId}
+								eventId={eventId}
 							/>
 						))}
 					</div>

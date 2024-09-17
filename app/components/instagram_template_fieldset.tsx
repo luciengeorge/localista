@@ -9,7 +9,6 @@ import {TemplateType} from '@prisma/client'
 import autosize from 'autosize'
 import {capitalCase} from 'change-case'
 import * as linkify from 'linkifyjs'
-import Mustache from 'mustache'
 import {useEffect, useRef, useState} from 'react'
 import {type z} from 'zod'
 import {useSupportedCss} from '~/hooks/use_supported_css'
@@ -17,6 +16,7 @@ import {
 	sampleData,
 	type TemplateSchema,
 } from '~/routes/events+/$id_+/templates+/$slug'
+import {Mustache} from '~/utils/mustache'
 import {TextareaField} from './forms'
 import {InstagramScreen} from './instagram_screen'
 import {Phone} from './phone'
@@ -44,8 +44,6 @@ export function InstagramTemplateFieldset({
 	config: FieldMetadata<z.infer<typeof TemplateSchema>>
 	index: number
 }) {
-	Mustache.escape = text => text
-	Mustache.tags = ['[[', ']]']
 	const template = config.getFieldset()
 	const idProps = getInputProps(template.id, {type: 'hidden'})
 	const typeProps = getInputProps(template.type, {type: 'hidden'})

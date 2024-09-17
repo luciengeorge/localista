@@ -5,21 +5,24 @@ import {
 	useInputControl,
 } from '@conform-to/react'
 import {TemplateType} from '@prisma/client'
+import {useFetcher} from '@remix-run/react'
 import {capitalCase} from 'change-case'
-import Mustache from 'mustache'
 import {useCallback, useRef, useState} from 'react'
 import {renderToString} from 'react-dom/server'
 import EmailEditor, {
 	type EditorRef,
 	type EmailEditorProps,
 } from 'react-email-editor'
+import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {useDebouncedCallback} from 'use-debounce'
 import {type z} from 'zod'
 import {useHydrated} from '~/hooks/use_hydrated'
+import {type action as testEmailAction} from '~/routes/api+/emails+/test'
 import {
 	sampleData,
 	type TemplateSchema,
 } from '~/routes/events+/$id_+/templates+/$slug'
+import {Mustache} from '~/utils/mustache'
 import {Field} from './forms'
 import {Spinner} from './spinner'
 import {TemplateVariables} from './template_variables'
@@ -29,19 +32,22 @@ import {
 	AccordionItem,
 	AccordionTrigger,
 } from './ui/accordion'
+import {Button} from './ui/button'
 
 export function EmailTemplateFieldset({
 	config,
 	index,
 	userId,
+	eventId,
 }: {
 	config: FieldMetadata<z.infer<typeof TemplateSchema>>
 	index: number
 	userId: string
+	eventId: string
 }) {
-	Mustache.escape = text => text
-	Mustache.tags = ['[[', ']]']
 	const template = config.getFieldset()
+	const csrfToken = useAuthenticityToken()
+	const fetcher = useFetcher<typeof testEmailAction>()
 	const idProps = getInputProps(template.id, {type: 'hidden'})
 	const typeProps = getInputProps(template.type, {type: 'hidden'})
 	const channelProps = getInputProps(template.channel, {type: 'hidden'})
@@ -49,6 +55,7 @@ export function EmailTemplateFieldset({
 	const bodyProps = getInputProps(template.body, {type: 'hidden'})
 	const rawBodyProps = getInputProps(template.rawBody, {type: 'hidden'})
 	const subjectProps = getInputProps(template.subject, {type: 'text'})
+	const previewTextProps = getInputProps(template.previewText, {type: 'text'})
 	const label = template.type.initialValue
 		? capitalCase(`${template.type.initialValue} template`)
 		: capitalCase('template')
@@ -75,7 +82,7 @@ export function EmailTemplateFieldset({
 
 		unlayer?.exportHtml(data => {
 			const {html, design} = data
-			body.change(JSON.stringify(html))
+			body.change(html)
 			rawBody.change(JSON.stringify({html, design}))
 		})
 	}, [body, rawBody])
@@ -91,6 +98,31 @@ export function EmailTemplateFieldset({
 			done({html})
 		})
 	}
+
+	const sendTestEmail = useCallback(() => {
+		const formData = new FormData()
+		formData.append('csrf', csrfToken)
+		formData.append('eventId', eventId)
+		formData.append('html', body.value || '')
+		if (template.subject.initialValue) {
+			formData.append('subject', template.subject.initialValue)
+		}
+		if (template.previewText.initialValue) {
+			formData.append('previewText', template.previewText.initialValue)
+		}
+		fetcher.submit(formData, {
+			method: 'POST',
+			action: '/api/emails/test',
+			encType: 'multipart/form-data',
+		})
+	}, [
+		body.value,
+		csrfToken,
+		eventId,
+		fetcher,
+		template.previewText.initialValue,
+		template.subject.initialValue,
+	])
 
 	return (
 		<fieldset {...getFieldsetProps(config)} className="grow">
@@ -124,13 +156,28 @@ export function EmailTemplateFieldset({
 						{hydrated ? (
 							<>
 								<Field
-									inputProps={{...subjectProps, placeholder: 'Subject line'}}
+									inputProps={{
+										...subjectProps,
+										placeholder: 'Subject line',
+									}}
 									labelProps={{
 										children: <span className="px-1">Subject</span>,
 										htmlFor: template.subject.id,
 									}}
 									labelWrapperClassName="px-1 flex"
 									errors={template.subject.errors}
+								/>
+								<Field
+									inputProps={{
+										...previewTextProps,
+										placeholder: 'Pre header',
+									}}
+									labelProps={{
+										children: <span className="px-1">Preview text</span>,
+										htmlFor: template.previewText.id,
+									}}
+									labelWrapperClassName="px-1 flex"
+									errors={template.previewText.errors}
 								/>
 								<EmailEditor
 									ref={emailEditorRef}
@@ -166,6 +213,15 @@ export function EmailTemplateFieldset({
 										padding: '0 0.25rem',
 									}}
 								/>
+								<div className="mt-3 flex justify-end">
+									<Button
+										type="button"
+										variant="default"
+										onClick={sendTestEmail}
+									>
+										Send test email
+									</Button>
+								</div>
 							</>
 						) : null}
 					</AccordionContent>
