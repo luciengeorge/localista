@@ -30,7 +30,6 @@ export const action = defineAction(async ({request, params}) => {
 			handleInstagramWebhookTask.trigger({request})
 		case EmailStrategyName:
 			const data = await request.json()
-			console.log({data})
 			handleEmailWebhookTask.trigger({data})
 			break
 		default:

@@ -88,7 +88,6 @@ export function EmailTemplateFieldset({
 		unlayer.addEventListener('design:updated', designUpdatedCallback)
 		unlayer.registerCallback('previewHtml', function (params: any, done: any) {
 			const html = Mustache.render(params.html, sampleData)
-			console.log(html)
 			done({html})
 		})
 	}

@@ -107,8 +107,6 @@ export async function action({request}: ActionFunctionArgs) {
 		),
 	})
 
-	console.log(redirectTo)
-
 	if (response.status === 'success') {
 		throw await redirectWithToast(redirectTo.toString(), {
 			title: 'Check your email',
