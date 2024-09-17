@@ -1,6 +1,8 @@
 import {EmailAccountType} from '@prisma/client'
+import {json} from '@remix-run/node'
 import {parse} from 'date-fns'
 import {z} from 'zod'
+import {createToastHeaders} from './toast.server'
 const BASE_URL =
 	process.env.NODE_ENV === 'production'
 		? 'https://email.localista.ai'
@@ -242,7 +244,56 @@ export async function fetchAccount(accountId: string) {
 	return null
 }
 
-export async function sendEmail() {}
+export async function sendEmail({
+	accountId,
+	from,
+	to,
+	subject,
+	text,
+	html,
+	previewText,
+}: {
+	accountId: string
+	from: z.infer<typeof EmailParticipantSchema>
+	to: z.infer<typeof EmailParticipantSchema>
+	subject?: string
+	text: string
+	html: string
+	previewText?: string
+}) {
+	const response = await fetch(`${BASE_URL}/v1/account/${accountId}/submit`, {
+		method: 'POST',
+		headers: {
+			Authorization: `Bearer ${process.env.EMAIL_ENGINE_TOKEN}`,
+			'Content-Type': 'application/json',
+			Accept: 'application/json',
+		},
+		body: JSON.stringify({
+			from,
+			to,
+			subject,
+			text,
+			html,
+			previewText,
+			trackOpens: true,
+			trackClicks: true,
+		}),
+	})
+
+	if (!response.ok) {
+		throw json({status: 'error', message: 'Failed to send email'} as const, {
+			status: 500,
+			headers: await createToastHeaders({
+				title: 'Error',
+				description: 'Failed to send email',
+				status: 'error',
+			}),
+		})
+	}
+	const data = await response.json()
+	console.log(data)
+	return null
+}
 
 export async function deleteAccount(providerId: string) {
 	const response = await fetch(`${BASE_URL}/v1/account/${providerId}`, {
