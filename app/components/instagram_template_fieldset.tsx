@@ -44,6 +44,8 @@ export function InstagramTemplateFieldset({
 	config: FieldMetadata<z.infer<typeof TemplateSchema>>
 	index: number
 }) {
+	Mustache.escape = text => text
+	Mustache.tags = ['[', ']']
 	const template = config.getFieldset()
 	const idProps = getInputProps(template.id, {type: 'hidden'})
 	const typeProps = getInputProps(template.type, {type: 'hidden'})
@@ -72,18 +74,13 @@ export function InstagramTemplateFieldset({
 	}, [isFieldSizingSupported])
 
 	useEffect(() => {
-		if (!body.value) return
-
-		setLinks(linkify.find(body.value))
-	}, [body.value])
-
-	useEffect(() => {
 		try {
-			Mustache.escape = text => text
 			const rendered = Mustache.render(body.value || '', sampleData)
 			setMessage(rendered)
+			setLinks(linkify.find(rendered))
 		} catch {
 			setMessage(body.value || '')
+			setLinks(linkify.find(body.value || ''))
 		}
 	}, [body.value])
 

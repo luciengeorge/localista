@@ -74,6 +74,7 @@ export function EmailTemplateFieldset({
 			const {html, design} = data
 			body.change(JSON.stringify(html))
 			rawBody.change(JSON.stringify({html, design}))
+			unlayer.loadDesign(design)
 		})
 	}, [body, rawBody])
 	const designUpdatedCallback = useDebouncedCallback(exportHtml, 500)
@@ -119,7 +120,7 @@ export function EmailTemplateFieldset({
 								<Field
 									inputProps={{...subjectProps, placeholder: 'Subject line'}}
 									labelProps={{
-										children: 'Subject',
+										children: <span className="px-1">Subject</span>,
 										htmlFor: template.subject.id,
 									}}
 									labelWrapperClassName="px-1 flex"
@@ -134,18 +135,10 @@ export function EmailTemplateFieldset({
 										user: {
 											id: userId,
 										},
-										mergeTags: Object.entries(sampleData).reduce(
-											(acc, [key, value]) => {
-												// @ts-ignore
-												acc[key] = {
-													name: capitalCase(key),
-													value: `{{${key}}}`,
-													sample: value,
-												}
-												return acc
-											},
-											{},
-										),
+										designTags: sampleData,
+										designTagsConfig: {
+											delimiter: ['[', ']'],
+										},
 										appearance: {
 											theme: 'modern_light',
 											loader: {
@@ -162,6 +155,7 @@ export function EmailTemplateFieldset({
 									style={{
 										borderRadius: '16px',
 										flexGrow: '1 !important',
+										padding: '0 0.25rem',
 									}}
 								/>
 							</>
