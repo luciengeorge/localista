@@ -1,3 +1,4 @@
+import {parseWithZod} from '@conform-to/zod'
 import {
 	unstable_defineAction as defineAction,
 	unstable_defineLoader as defineLoader,
@@ -93,11 +94,13 @@ export const loader = defineLoader(async ({request}) => {
 export const action = defineAction(async ({request}) => {
 	await requireUser(request)
 
-	const data = await request.json()
-	const parsedData = BodySchema.safeParse(data)
-	if (!parsedData.success) {
-		return json({status: 'error', address: null} as const, {status: 400})
+	const formData = await request.formData()
+	const submission = parseWithZod(formData, {schema: BodySchema})
+	if (submission.status !== 'success') {
+		return json({status: 'error', address: null} as const, {
+			status: submission.status === 'error' ? 400 : 200,
+		})
 	}
 
-	return await getPlaceDetails(parsedData.data.placeId)
+	return await getPlaceDetails(submission.value.placeId)
 })

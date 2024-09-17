@@ -50,6 +50,7 @@ export const TemplateSchema = z.object({
 	body: z.string().optional(),
 	rawBody: z.string().optional(),
 	subject: z.string().optional(),
+	previewText: z.string().optional(),
 	channel: z.nativeEnum(Channel),
 	eventId: z.string(),
 })
@@ -73,7 +74,7 @@ export function getDefaultTemplatesValue(
 	if (templates.length === 1) {
 		const existingTemplate = templates[0]
 		const newTemplate = {
-			id: undefined,
+			id: null,
 			type:
 				existingTemplate.type === TemplateType.INVITATION
 					? TemplateType.FOLLOW_UP
@@ -81,6 +82,8 @@ export function getDefaultTemplatesValue(
 			body: null,
 			rawBody: null,
 			channel: getCommunicationChannel(slug),
+			subject: null,
+			previewText: null,
 			eventId,
 		}
 		return existingTemplate.type === TemplateType.INVITATION
@@ -89,7 +92,7 @@ export function getDefaultTemplatesValue(
 						...existingTemplate,
 						rawBody: existingTemplate.rawBody
 							? JSON.stringify(existingTemplate.rawBody)
-							: undefined,
+							: null,
 					},
 					newTemplate,
 				]
@@ -106,18 +109,22 @@ export function getDefaultTemplatesValue(
 
 	return [
 		{
-			id: undefined,
+			id: null,
 			type: TemplateType.INVITATION,
 			body: null,
 			rawBody: null,
+			subject: null,
+			previewText: null,
 			channel: getCommunicationChannel(slug),
 			eventId,
 		},
 		{
-			id: undefined,
+			id: null,
 			type: TemplateType.FOLLOW_UP,
 			body: null,
 			rawBody: null,
+			subject: null,
+			previewText: null,
 			channel: getCommunicationChannel(slug),
 			eventId,
 		},
@@ -169,8 +176,10 @@ export const loader = defineLoader(async ({request, params}) => {
 			channel: true,
 			eventId: true,
 			subject: true,
+			previewText: true,
 		},
 	})
+	console.log(templates)
 
 	return data({slug: result.data, templates, eventId, userId: user.id})
 })
@@ -198,7 +207,7 @@ export const action = defineAction(async ({request}) => {
 				templates: data.templates
 					.map(template => ({
 						...template,
-						body: template.body?.trim(),
+						body: template.body?.trim().replace(/\n/g, ''),
 						rawBody: template.rawBody
 							? JSON.parse(template.rawBody)
 							: undefined,
@@ -206,7 +215,13 @@ export const action = defineAction(async ({request}) => {
 					.filter(template => template.body) as Array<
 					Pick<
 						Template,
-						'id' | 'body' | 'channel' | 'type' | 'eventId' | 'subject'
+						| 'id'
+						| 'body'
+						| 'channel'
+						| 'type'
+						| 'eventId'
+						| 'subject'
+						| 'previewText'
 					> & {
 						rawBody: Prisma.JsonObject
 					}
@@ -272,7 +287,6 @@ export const action = defineAction(async ({request}) => {
 
 export default function Template() {
 	const {templates, slug, eventId, userId} = useLoaderData<typeof loader>()
-
 	return match(slug)
 		.with(SlugSchema.Enum.instagram, () => (
 			<InstagramTemplates slug={slug} eventId={eventId} templates={templates} />

@@ -25,7 +25,10 @@ import {fromZonedTime, toZonedTime} from 'date-fns-tz'
 import DomPurify from 'isomorphic-dompurify'
 import moment from 'moment-timezone'
 import {useCallback, useEffect, useRef, useState} from 'react'
-import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
+import {
+	AuthenticityTokenInput,
+	useAuthenticityToken,
+} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
 import {serverOnly$} from 'vite-env-only'
@@ -326,6 +329,7 @@ export function EventForm({
 	referrerRoute: string
 }) {
 	const actionData = useActionData<typeof action>()
+	const csrfToken = useAuthenticityToken()
 	const defaultStartDate = event
 		? format(toZonedTime(event.startDate, event.timezone), DATE_FORMAT)
 		: undefined
@@ -376,30 +380,32 @@ export function EventForm({
 	const [isSingleDay, setIsSingleDay] = useState(false)
 	const onAddressChange = useCallback(
 		(event: React.ChangeEvent<HTMLInputElement>) => {
-			addressFetcher.submit(
-				{query: event.target.value},
-				{
-					method: 'POST',
-					action: '/api/address/search',
-					encType: 'application/json',
-				},
-			)
+			const formData = new FormData()
+			formData.append('query', event.target.value)
+			formData.append('csrf', csrfToken)
+			addressFetcher.submit(formData, {
+				method: 'POST',
+				action: '/api/address/search',
+				encType: 'multipart/form-data',
+			})
 		},
-		[addressFetcher],
+		[addressFetcher, csrfToken],
 	)
 	const onComboboxChange = useCallback(
 		(records: ComboboxRecord[] | ComboboxRecord | null) => {
 			const selectedRecord = Array.isArray(records) ? records[0] : records
-			placeDetailsFetcher.submit(
-				{placeId: selectedRecord?.id || null},
-				{
-					method: 'POST',
-					action: '/api/address/place',
-					encType: 'application/json',
-				},
-			)
+			const formData = new FormData()
+			formData.append('csrf', csrfToken)
+			if (selectedRecord) {
+				formData.append('placeId', selectedRecord.id)
+			}
+			placeDetailsFetcher.submit(formData, {
+				method: 'POST',
+				action: '/api/address/place',
+				encType: 'multipart/form-data',
+			})
 		},
-		[placeDetailsFetcher],
+		[csrfToken, placeDetailsFetcher],
 	)
 
 	useEffect(() => {

@@ -1,3 +1,4 @@
+import {parseWithZod} from '@conform-to/zod'
 import {
 	unstable_defineAction as defineAction,
 	unstable_defineLoader as defineLoader,
@@ -8,6 +9,7 @@ import ky from 'ky'
 import {z} from 'zod'
 import {type ComboboxRecord} from '~/components/forms'
 import {requireUser} from '~/utils/auth.server'
+import {validateCSRF} from '~/utils/csrf.server'
 
 const QuerySchema = z.object({
 	query: z.string(),
@@ -59,16 +61,17 @@ export const loader = defineLoader(async ({request}) => {
 
 export const action = defineAction(async ({request}) => {
 	await requireUser(request)
+	const formData = await request.formData()
+	await validateCSRF(formData, request.headers)
 
-	const data = await request.json()
-	const parsed = QuerySchema.safeParse(data)
-	if (!parsed.success) {
+	const submission = parseWithZod(formData, {schema: QuerySchema})
+	if (submission.status !== 'success') {
 		return json(
 			{status: 'error', predictions: [] as ComboboxRecord[]} as const,
-			{status: 400},
+			{status: submission.status === 'error' ? 400 : 200},
 		)
 	}
-	const predictionsData = await getPredictions(data.query)
+	const predictionsData = await getPredictions(submission.value.query)
 	return json({...predictionsData, status: 'success'} as const, {
 		status: predictionsData.status === 'success' ? 200 : 500,
 	})

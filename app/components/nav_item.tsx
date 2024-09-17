@@ -38,11 +38,10 @@ export function NavItem({item}: {item: NavItemProp}) {
 									<TooltipProvider>
 										<Tooltip open={showTooltip}>
 											<TooltipTrigger
-												onMouseEnter={() =>
-													setShowTooltip(!navbarExpanded && true)
-												}
+												onMouseEnter={() => setShowTooltip(!navbarExpanded)}
 												onMouseLeave={() => setShowTooltip(false)}
 												className="rounded-full"
+												tabIndex={-1}
 											>
 												<div
 													className={cn(

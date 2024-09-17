@@ -104,17 +104,17 @@ export function NavbarDesktop({links}: NavbarProps) {
 				))}
 			</ul>
 			<ul className="flex flex-col transform-gpu transition-all items-start justify-start">
-				<li>
+				<li className="w-full">
 					<Form
 						method="POST"
 						action="/logout"
-						className="flex items-center justify-center gap-3 group px-8"
+						className="flex items-center gap-3 group px-8"
 					>
 						<AuthenticityTokenInput />
 						<HoneypotInputs />
 						<button
 							type="submit"
-							className="group text-sm text-secondary-700 hover:text-primary-600 w-full flex items-center justify-center gap-3 group"
+							className="group text-sm text-secondary-700 hover:text-primary-600 w-full flex items-center gap-3 group"
 						>
 							<div className="flex items-center justify-center">
 								<div

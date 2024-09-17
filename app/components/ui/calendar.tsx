@@ -179,11 +179,11 @@ export function DateTimePicker(props: DateTimePickerProps) {
 						id="date"
 						variant={'outline'}
 						className={cn(
-							'justify-start text-left font-normal bg-white/50 !text-foreground',
+							'justify-start text-left font-normal bg-white/50 !text-foreground overflow-hidden',
 							{'text-muted-foreground': !startDate.value},
 						)}
 					>
-						<CalendarIcon className="mr-2 h-4 w-4" />
+						<CalendarIcon className="mr-2 h-4 w-4 shrink-0" />
 						{startDate.value ? (
 							isSingleDay ? (
 								<>
