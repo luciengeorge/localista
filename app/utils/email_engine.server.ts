@@ -9,7 +9,7 @@ const BASE_URL =
 		: 'http://localhost:3000'
 const REDIRECT_URL =
 	process.env.NODE_ENV === 'production'
-		? 'https://email.localista.ai/auth/email/callback'
+		? 'https://app.localista.ai/auth/email/callback'
 		: 'http://localhost:3001/auth/email/callback'
 
 const AuthenticationFormLinkSchema = z.object({
