@@ -15,11 +15,9 @@ jobs:
         with:
           node-version: 20
       - name: Authenticate to npm
-        run:
-          echo "//registry.npmjs.org/:_authToken=${{ secrets.NPM_AUTH_TOKEN }}"
-          > ~/.npmrc
+        run: |
+          echo "//registry.npmjs.org/:_authToken=${{ secrets.NPM_AUTH_TOKEN }}" > ~/.npmrc
       - uses: bahmutov/npm-install@v1
-
       - run: npm run lint
       - run: npm run format
 
