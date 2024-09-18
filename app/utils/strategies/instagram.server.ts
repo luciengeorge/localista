@@ -6,6 +6,7 @@ import {
 	type OAuth2StrategyVerifyParams,
 } from 'remix-auth-oauth2'
 import {type z} from 'zod'
+import {INSTAGRAM_PROVIDER_NAME} from '~/components/provider_connection_form'
 import {
 	INSTAGRAM_AUTHORIZATION_ENDPOINT,
 	INSTAGRAM_REDIRECT_URI,
@@ -13,7 +14,6 @@ import {
 } from '../instagram/api.server'
 import {type InstagramUserSchema} from '../providers/instagram.server'
 
-export const InstagramStrategyName = 'instagram'
 export const InstagramStrategyDefaultScope = 'business_basic'
 export const InstagramStrategyScopeSeparator = ','
 
@@ -39,7 +39,7 @@ export class InstagramStrategy<User> extends OAuth2Strategy<
 	InstagramProfile,
 	InstagramExtraParams
 > {
-	override name = InstagramStrategyName
+	override name = INSTAGRAM_PROVIDER_NAME
 
 	constructor(
 		{
@@ -76,7 +76,7 @@ export class InstagramStrategy<User> extends OAuth2Strategy<
 
 	protected override async userProfile(params: any): Promise<InstagramProfile> {
 		return {
-			provider: InstagramStrategyName,
+			provider: INSTAGRAM_PROVIDER_NAME,
 		}
 	}
 }

@@ -3,7 +3,7 @@ import {unstable_defineAction as defineAction, json} from '@remix-run/node'
 import {format, getTime} from 'date-fns'
 import {convert} from 'html-to-text'
 import {z} from 'zod'
-import {ProviderNameSchema} from '~/components/provider_connection_form'
+import {saveEmailToDbTask} from '~/tasks/save_email_to_db_task'
 import {requireUser} from '~/utils/auth.server'
 import {validateCSRF} from '~/utils/csrf.server'
 import {prisma} from '~/utils/db.server'
@@ -24,23 +24,17 @@ export const action = defineAction(async ({request}) => {
 	const {user} = await requireUser(request)
 	const formData = await request.formData()
 	await validateCSRF(formData, request.headers)
-	const connection = await prisma.connection.findUnique({
+	const emailAccount = await prisma.emailAccount.findUnique({
 		where: {
-			userId_providerName: {
-				userId: user.id,
-				providerName: ProviderNameSchema.Enum.email,
-			},
+			userId: user.id,
 		},
 		select: {
-			emailAccount: {
-				select: {
-					accountId: true,
-					email: true,
-				},
-			},
+			id: true,
+			accountId: true,
+			email: true,
 		},
 	})
-	if (!connection?.emailAccount?.accountId) {
+	if (!emailAccount?.accountId) {
 		return json({status: 'error', message: 'No email account found'} as const, {
 			status: 400,
 			headers: await createToastHeaders({
@@ -118,23 +112,29 @@ export const action = defineAction(async ({request}) => {
 		eventLocation: event.address ? formatAddress(event.address) : 'TBD',
 		eventLink: `${getDomainUrl(request)}/events/p/${event.id}`,
 	})
-	console.log(submission.value)
 
-	await sendEmail({
+	const response = await sendEmail({
 		to: {
 			name: user.name,
-			address: connection.emailAccount.email,
+			address: emailAccount.email,
 		},
 		from: {
 			name: user.name,
-			address: connection.emailAccount.email,
+			address: emailAccount.email,
 		},
 		subject,
 		html: renderedHtml,
 		text: convert(renderedHtml),
 		previewText,
-		accountId: connection.emailAccount.accountId,
+		accountId: emailAccount.accountId,
 	})
+	void saveEmailToDbTask.trigger({
+		messageId: response.messageId,
+		accountId: emailAccount.accountId,
+		userId: user.id,
+		test: true,
+	})
+
 	return json({status: 'success'} as const, {
 		headers: await createToastHeaders({
 			title: 'Email sent',

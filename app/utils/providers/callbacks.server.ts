@@ -1,26 +1,138 @@
-import {invariantResponse} from '@epic-web/invariant'
+import {add} from 'date-fns'
+import {type z} from 'zod'
 import {
-	INSTAGRAM_LONG_LIVED_TOKEN_ENDPOINT,
-	INSTAGRAM_REDIRECT_URI,
-	INSTAGRAM_SHORT_LIVED_TOKEN_ENDPOINT,
-	INSTAGRAM_USER_INFO_ENDPOINT,
-} from '~/utils/instagram/api.server'
-import {authenticator} from '../auth.server'
-import {type providers} from '../connections.server'
+	INSTAGRAM_PROVIDER_NAME,
+	type ProviderNameSchema,
+} from '~/components/provider_connection_form'
+import {authenticator, type CurrentUser} from '../auth.server'
+import {connectionSessionStorage, type providers} from '../connections.server'
+import {prisma} from '../db.server'
+import {combineHeaders} from '../misc'
 import {
 	destroyRedirectToHeader,
 	getRedirectCookieValue,
 } from '../redirect-cookie.server'
-import {InstagramStrategyName} from '../strategies/instagram.server'
 import {redirectWithToast} from '../toast.server'
-import {
-	LongLivedAccessTokenSchema,
-	ShortLivedResponseSchema,
-	UserProfileSchema,
-} from './instagram.server'
-import {type ProviderUser} from './provider'
+import {getInstagramProfile} from './callbacks/instagram.server'
 
-export async function handleCallbacks(
+export async function handleConnectionsCallback({
+	request,
+	providerName,
+	label,
+	user,
+}: {
+	request: Request
+	providerName: Exclude<z.infer<typeof ProviderNameSchema>, 'email'>
+	label: string
+	user: CurrentUser
+}) {
+	const profile = await getProviderProfile(request, providerName, label)
+	const existingConnection = await prisma.connection.findUnique({
+		select: {userId: true},
+		where: {
+			providerName_providerId: {providerName, providerId: profile.id},
+		},
+	})
+
+	if (existingConnection) {
+		throw await redirectWithToast(
+			'/settings',
+			{
+				title: 'Already Connected',
+				description:
+					existingConnection.userId === user.id
+						? `Your ${label} account is already connected`
+						: `The ${label} account is already connected to another account`,
+			},
+			{
+				headers: {
+					'set-cookie': destroyRedirectToHeader,
+				},
+			},
+		)
+	}
+
+	await prisma.connection
+		.create({
+			data: {
+				providerName,
+				providerId: profile.id,
+				userId: user.id,
+				accessToken: profile.accessToken,
+				refreshToken: profile.refreshToken,
+				tokenType: profile.tokenType,
+				expiresAt: add(new Date(), {seconds: profile.expiresIn}),
+			},
+			select: {
+				id: true,
+				providerId: true,
+				accessToken: true,
+				user: {
+					select: {
+						id: true,
+						clientId: true,
+					},
+				},
+			},
+		})
+		.catch(async () => {
+			throw await redirectWithToast(
+				'/settings',
+				{
+					title: 'Connection Failed',
+					status: 'error',
+					description: `There was an error connecting your ${label} account`,
+				},
+				{
+					headers: {
+						'set-cookie': destroyRedirectToHeader,
+					},
+				},
+			)
+		})
+
+	const connectionSession = await connectionSessionStorage.getSession(
+		request.headers.get('cookie'),
+	)
+	connectionSession.set(authenticator.sessionKey, profile)
+	switch (providerName) {
+		case INSTAGRAM_PROVIDER_NAME:
+			// void postInstagramAuthenticationTask.trigger({
+			// 	connection,
+			// })
+			connectionSession.set(
+				authenticator.sessionStrategyKey,
+				INSTAGRAM_PROVIDER_NAME,
+			)
+			return await redirectWithToast(
+				'/settings',
+				{
+					title: `Your ${label} account has been connected`,
+					status: 'success',
+					description: 'We are now syncing your data',
+				},
+				{
+					headers: combineHeaders(
+						{
+							'set-cookie': destroyRedirectToHeader,
+						},
+						{
+							'set-cookie':
+								await connectionSessionStorage.commitSession(connectionSession),
+						},
+					),
+				},
+			)
+		default:
+			throw await redirectWithToast('/settings', {
+				title: 'Connection Failed',
+				status: 'error',
+				description: `There was an error connecting your ${label} account`,
+			})
+	}
+}
+
+export async function getProviderProfile(
 	request: Request,
 	providerName: keyof typeof providers,
 	label: string,
@@ -28,8 +140,8 @@ export async function handleCallbacks(
 	const redirectTo = getRedirectCookieValue(request)
 
 	switch (providerName) {
-		case 'instagram': {
-			return handleInstagramCallback(request)
+		case INSTAGRAM_PROVIDER_NAME: {
+			return getInstagramProfile(request)
 		}
 		default: {
 			return authenticator
@@ -53,90 +165,5 @@ export async function handleCallbacks(
 					)
 				})
 		}
-	}
-}
-
-export async function handleInstagramCallback(
-	request: Request,
-): Promise<ProviderUser> {
-	const url = new URL(request.url)
-	const code = url.searchParams.get('code')
-	invariantResponse(code, 'Missing or invalid code', {status: 400})
-
-	const shortLivedTokenResponse = await fetch(
-		INSTAGRAM_SHORT_LIVED_TOKEN_ENDPOINT,
-		{
-			method: 'POST',
-			headers: {
-				'Content-Type': 'application/x-www-form-urlencoded',
-			},
-			body: new URLSearchParams({
-				client_id: process.env.INSTAGRAM_APP_ID,
-				client_secret: process.env.INSTAGRAM_APP_SECRET,
-				grant_type: 'authorization_code',
-				redirect_uri: INSTAGRAM_REDIRECT_URI,
-				code,
-			}),
-		},
-	)
-	invariantResponse(shortLivedTokenResponse.ok, 'Failed to get token', {
-		status: 400,
-	})
-
-	const shortLivedToken = await shortLivedTokenResponse.json()
-	const parsedShortLivedToken =
-		ShortLivedResponseSchema.safeParse(shortLivedToken)
-	invariantResponse(parsedShortLivedToken.success, 'Missing or invalid token', {
-		status: 400,
-	})
-	const accessToken = parsedShortLivedToken.data.access_token
-
-	const params = new URLSearchParams({
-		access_token: accessToken,
-		grant_type: 'ig_exchange_token',
-		client_secret: process.env.INSTAGRAM_APP_SECRET,
-	})
-	const longLivedTokenUrl = [INSTAGRAM_LONG_LIVED_TOKEN_ENDPOINT, params].join(
-		'?',
-	)
-	const longLivedTokenResponse = await fetch(longLivedTokenUrl)
-	invariantResponse(longLivedTokenResponse.ok, 'Failed to get token', {
-		status: 400,
-	})
-
-	const longLivedToken = await longLivedTokenResponse.json()
-	const parsedLongLivedToken =
-		LongLivedAccessTokenSchema.safeParse(longLivedToken)
-	invariantResponse(parsedLongLivedToken.success, 'Missing or invalid token', {
-		status: 400,
-	})
-
-	const userInfoParams = new URLSearchParams({
-		fields: ['user_id'].join(','),
-		access_token: parsedLongLivedToken.data.access_token,
-	})
-	const userInfoEndpoint = [INSTAGRAM_USER_INFO_ENDPOINT, userInfoParams].join(
-		'?',
-	)
-	const userProfileResponse = await fetch(userInfoEndpoint)
-	invariantResponse(userProfileResponse.ok, 'Failed to get user profile', {
-		status: 400,
-	})
-	const userProfile = await userProfileResponse.json()
-	const parsedUserProfile = UserProfileSchema.safeParse(userProfile)
-	invariantResponse(
-		parsedUserProfile.success,
-		'Missing or invalid user profile',
-		{
-			status: 400,
-		},
-	)
-
-	return {
-		id: parsedUserProfile.data.user_id,
-		provider: InstagramStrategyName,
-		accessToken: parsedLongLivedToken.data.access_token,
-		tokenType: parsedLongLivedToken.data.token_type,
-		expiresIn: parsedLongLivedToken.data.expires_in,
 	}
 }

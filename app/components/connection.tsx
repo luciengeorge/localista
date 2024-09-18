@@ -52,7 +52,7 @@ export function Connection({
 				</div>
 			</CardHeader>
 			<CardContent className="flex items-center justify-end">
-				<Form method="post" action={`/integrations/${connection.providerName}`}>
+				<Form method="post" action={`/auth/${connection.providerName}/delete`}>
 					<AuthenticityTokenInput />
 					<HoneypotInputs />
 					<Button

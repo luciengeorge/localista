@@ -1,5 +1,8 @@
 import {useLoaderData} from '@remix-run/react'
-import {providerNames} from '~/components/provider_connection_form.tsx'
+import {
+	EMAIL_PROVIDER_NAME,
+	providerNames,
+} from '~/components/provider_connection_form.tsx'
 import {requireUser} from '~/utils/auth.server.ts'
 import {prisma} from '~/utils/db.server.ts'
 
@@ -12,7 +15,6 @@ import {LinkedinIcon} from '~/components/icons/linkedin_icon'
 import {TelegramIcon} from '~/components/icons/telegram_icon'
 import {WhatsappIcon} from '~/components/icons/whatsapp_icon'
 import {MissingProvider} from '~/components/missing_provider'
-import {generateAuthenticationLink} from '~/utils/email_engine.server'
 
 export const icons = {
 	instagram: InstgramIcon,
@@ -32,16 +34,31 @@ export const loader = defineLoader(async ({request}) => {
 	const missingProviders = providerNames.filter(
 		providerName => !connections.some(c => c.providerName === providerName),
 	)
-	const emailAuthenticationLink = missingProviders.includes('email')
-		? await generateAuthenticationLink()
-		: {url: null}
+	const emailAccount = await prisma.emailAccount.findUnique({
+		where: {
+			userId: user.id,
+		},
+		select: {id: true},
+	})
+	// const emailAuthenticationLink = !emailAccount?.id
+	// 	? await generateAuthenticationLink()
+	// 	: {url: null}
 
-	return json({connections, missingProviders, emailAuthenticationLink})
+	return json({
+		connections: [
+			...connections,
+			...(emailAccount?.id
+				? [{id: emailAccount.id, providerName: EMAIL_PROVIDER_NAME}]
+				: []),
+		],
+		missingProviders: emailAccount?.id
+			? missingProviders.filter(p => p !== EMAIL_PROVIDER_NAME)
+			: missingProviders,
+	})
 })
 
 export default function SettingsIndex() {
-	const {connections, missingProviders, emailAuthenticationLink} =
-		useLoaderData<typeof loader>()
+	const {connections, missingProviders} = useLoaderData<typeof loader>()
 
 	return (
 		<>
@@ -51,11 +68,7 @@ export default function SettingsIndex() {
 					<Connection key={connection.id} connection={connection} />
 				))}
 				{missingProviders.map(providerName => (
-					<MissingProvider
-						key={providerName}
-						provider={providerName}
-						emailAuthenticationLink={emailAuthenticationLink}
-					/>
+					<MissingProvider key={providerName} provider={providerName} />
 				))}
 			</div>
 		</>

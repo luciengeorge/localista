@@ -9,8 +9,8 @@ const BASE_URL =
 		: 'http://localhost:3000'
 const REDIRECT_URL =
 	process.env.NODE_ENV === 'production'
-		? 'https://email.localista.ai/integrations/email'
-		: 'http://localhost:3001/integrations/email'
+		? 'https://email.localista.ai/auth/email/callback'
+		: 'http://localhost:3001/auth/email/callback'
 
 const AuthenticationFormLinkSchema = z.object({
 	url: z.string().url(),
@@ -142,43 +142,47 @@ export const NewMessageWebhookSchema = z.object({
 		specialUse: z.string(),
 		messageSpecialUse: z.string(),
 		seemsLikeNew: z.boolean(),
-		summary: z.object({
-			id: z.string(),
-			tokens: z.number(),
-			model: z.string(),
-			sentiment: z.string(),
-			summary: z.string(),
-			shouldReply: z.boolean(),
-			events: z.array(
-				z.object({
-					description: z.string(),
-					location: z.string(),
-					startTime: z
-						.string()
-						.optional()
-						.refine(value => {
-							if (!value) {
-								return value
-							}
-							try {
-								return parse(value, 'yyyy-MM-dd HH:mm:ss', new Date())
-							} catch {
-								return value
-							}
-						}),
-					type: z.string(),
-				}),
-			),
-			actions: z.array(
-				z.object({
-					description: z.string(),
-				}),
-			),
-		}),
-		riskAssessment: z.object({
-			risk: z.number(),
-			assessment: z.string(),
-		}),
+		summary: z
+			.object({
+				id: z.string(),
+				tokens: z.number(),
+				model: z.string(),
+				sentiment: z.string(),
+				summary: z.string(),
+				shouldReply: z.boolean(),
+				events: z.array(
+					z.object({
+						description: z.string(),
+						location: z.string(),
+						startTime: z
+							.string()
+							.optional()
+							.refine(value => {
+								if (!value) {
+									return value
+								}
+								try {
+									return parse(value, 'yyyy-MM-dd HH:mm:ss', new Date())
+								} catch {
+									return value
+								}
+							}),
+						type: z.string(),
+					}),
+				),
+				actions: z.array(
+					z.object({
+						description: z.string(),
+					}),
+				),
+			})
+			.optional(),
+		riskAssessment: z
+			.object({
+				risk: z.number(),
+				assessment: z.string(),
+			})
+			.optional(),
 	}),
 	_route: z.object({
 		id: z.string(),
@@ -207,6 +211,21 @@ export const MessageUpdatedWebhookSchema = z.object({
 	}),
 })
 
+const TrackOpenSchema = z.object({
+	serviceUrl: z.string().url(),
+	account: z.string(),
+	date: z.string().datetime(),
+	event: z.literal('trackOpen'),
+	data: z.object({
+		messageId: z.string(),
+		remoteAddress: z.string(),
+		userAgent: z.string(),
+	}),
+	_route: z.object({
+		id: z.string(),
+	}),
+})
+
 const MessageDeletedWebhookSchema = z.object({
 	serviceUrl: z.string().url(),
 	account: z.string(),
@@ -223,10 +242,52 @@ const MessageDeletedWebhookSchema = z.object({
 	}),
 })
 
+const SendEmailSchema = z.object({
+	response: z.string(),
+	messageId: z.string(),
+	sendAt: z.string().datetime(),
+	queueId: z.string(),
+})
+
+const MessageInfoSchema = z.object({
+	id: z.string(),
+	uid: z.number(),
+	emailId: z.string(),
+	threadId: z.string(),
+	date: z.string().datetime(),
+	flags: z.array(z.string()),
+	labels: z.array(z.string()),
+	size: z.number().nonnegative(),
+	subject: z.string().optional(),
+	from: EmailParticipantSchema,
+	replyTo: z.array(EmailParticipantSchema),
+	to: z.array(EmailParticipantSchema),
+	cc: z.array(EmailParticipantSchema).optional(),
+	bcc: z.array(EmailParticipantSchema).optional(),
+	messageId: z.string(),
+	text: z.object({
+		id: z.string(),
+		encodedSize: z.object({
+			plain: z.number().nonnegative(),
+			html: z.number().nonnegative(),
+		}),
+	}),
+})
+
+const MessageSearchSchema = z.object({
+	total: z.number().int().nonnegative(),
+	page: z.number().int().nonnegative(),
+	pages: z.number().int().nonnegative(),
+	nextPageCursor: z.string().nullable(),
+	prevPageCursor: z.string().nullable(),
+	messages: z.array(MessageInfoSchema),
+})
+
 export const EmailEngineWebhookSchema = z.discriminatedUnion('event', [
 	NewMessageWebhookSchema,
 	MessageUpdatedWebhookSchema,
 	MessageDeletedWebhookSchema,
+	TrackOpenSchema,
 ])
 
 export async function generateAuthenticationLink() {
@@ -323,8 +384,9 @@ export async function sendEmail({
 		})
 	}
 	const data = await response.json()
-	console.log(data)
-	return null
+	const result = SendEmailSchema.parse(data)
+
+	return result
 }
 
 export async function deleteAccount(providerId: string) {
@@ -342,4 +404,33 @@ export async function deleteAccount(providerId: string) {
 		return result.data
 	}
 	return {account: providerId, deleted: false}
+}
+
+export async function getEmailInfo({
+	accountId,
+	messageId,
+}: {
+	accountId: string
+	messageId: string
+}) {
+	const response = await fetch(
+		`${BASE_URL}/v1/account/${accountId}/search?path=\\All`,
+		{
+			method: 'POST',
+			headers: {
+				Authorization: `Bearer ${process.env.EMAIL_ENGINE_TOKEN}`,
+				'Content-Type': 'application/json',
+				Accept: 'application/json',
+			},
+			body: JSON.stringify({
+				search: {
+					header: {
+						'Message-ID': messageId,
+					},
+				},
+			}),
+		},
+	)
+	const data = await response.json()
+	return MessageSearchSchema.parse(data)
 }

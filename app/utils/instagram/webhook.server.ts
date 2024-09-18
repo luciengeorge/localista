@@ -1,7 +1,7 @@
 import {Channel, ReactionType, type Connection, type User} from '@prisma/client'
 import {z} from 'zod'
-import {prisma} from '../db.server'
-import {InstagramStrategyName} from '../strategies/instagram.server'
+import {INSTAGRAM_PROVIDER_NAME} from '~/components/provider_connection_form'
+import {prisma} from '~/utils/db.server'
 import {type InstagramApi} from './api.server'
 
 export const WebhookTypes = z.enum(['message', 'reaction', 'read', 'postback'])
@@ -69,7 +69,7 @@ const EntrySchema = z.object({
 
 export const InstagramWebhookSchema = z.object({
 	entry: z.array(EntrySchema),
-	object: z.literal(InstagramStrategyName),
+	object: z.literal(INSTAGRAM_PROVIDER_NAME),
 })
 
 export async function captureContact({

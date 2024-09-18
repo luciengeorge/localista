@@ -280,12 +280,18 @@ export default function PublicEvent() {
 							<h2 className="text-base font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3">
 								Description
 							</h2>
-							<div
-								className="prose prose-body lg:prose-xl [&>p]:leading-6"
-								dangerouslySetInnerHTML={{
-									__html: event.description || 'No description provided',
-								}}
-							/>
+							{event.description ? (
+								<div
+									className="prose prose-body lg:prose-xl [&>p]:leading-6"
+									dangerouslySetInnerHTML={{
+										__html: event.description,
+									}}
+								/>
+							) : (
+								<span className="italic text-secondary-700">
+									No description provided
+								</span>
+							)}
 						</div>
 						{address ? (
 							<div className="flex flex-col gap-3">

@@ -14,6 +14,7 @@ import EmailEditor, {
 	type EmailEditorProps,
 } from 'react-email-editor'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
+import {useSpinDelay} from 'spin-delay'
 import {useDebouncedCallback} from 'use-debounce'
 import {type z} from 'zod'
 import {useHydrated} from '~/hooks/use_hydrated'
@@ -34,6 +35,14 @@ import {
 } from './ui/accordion'
 import {Button} from './ui/button'
 
+const css = `
+  .animate-spin {animation: spin 1s linear infinite;}
+  @keyframes spin {from {transform: rotate(0deg);} to {transform: rotate(360deg);}}
+  .text-white {color: white;}
+  .size-6 {width: 2rem;height: 2rem;}
+  path {fill: #EA570C;}
+  `
+
 export function EmailTemplateFieldset({
 	config,
 	index,
@@ -48,6 +57,9 @@ export function EmailTemplateFieldset({
 	const template = config.getFieldset()
 	const csrfToken = useAuthenticityToken()
 	const fetcher = useFetcher<typeof testEmailAction>()
+	const isPending =
+		fetcher.state === 'loading' || fetcher.state === 'submitting'
+	const isLoading = useSpinDelay(isPending)
 	const idProps = getInputProps(template.id, {type: 'hidden'})
 	const typeProps = getInputProps(template.type, {type: 'hidden'})
 	const channelProps = getInputProps(template.channel, {type: 'hidden'})
@@ -69,13 +81,6 @@ export function EmailTemplateFieldset({
 	const rawBody = useInputControl(template.rawBody)
 	const emailEditorRef = useRef<EditorRef>(null)
 	const hydrated = useHydrated()
-	const css = `
-  .animate-spin {animation: spin 1s linear infinite;}
-  @keyframes spin {from {transform: rotate(0deg);} to {transform: rotate(360deg);}}
-  .text-white {color: white;}
-  .size-6 {width: 2rem;height: 2rem;}
-  path {fill: #EA570C;}
-  `
 
 	const exportHtml = useCallback(() => {
 		const unlayer = emailEditorRef.current?.editor
@@ -218,8 +223,14 @@ export function EmailTemplateFieldset({
 										type="button"
 										variant="default"
 										onClick={sendTestEmail}
+										disabled={isPending}
+										className="items-center gap-2"
 									>
-										Send test email
+										<span>Send test email</span>
+										<Spinner
+											active={isLoading}
+											className="[&>path]:fill-gray-400 size-4"
+										/>
 									</Button>
 								</div>
 							</>

@@ -1,4 +1,5 @@
 import {task} from '@trigger.dev/sdk/v3'
+import {INSTAGRAM_PROVIDER_NAME} from '~/components/provider_connection_form'
 import {connectionSessionStorage} from '~/utils/connections.server'
 import {prisma} from '~/utils/db.server'
 import {InstagramApi} from '~/utils/instagram/api.server'
@@ -10,7 +11,6 @@ import {
 	manageReaction,
 	WebhookTypes,
 } from '~/utils/instagram/webhook.server'
-import {InstagramStrategyName} from '~/utils/strategies/instagram.server'
 
 export const handleInstagramWebhookTask = task({
 	id: 'handle-instagram-webhook',
@@ -29,7 +29,7 @@ export const handleInstagramWebhookTask = task({
 			const connection = await prisma.connection.findUnique({
 				where: {
 					providerName_providerId: {
-						providerName: InstagramStrategyName,
+						providerName: INSTAGRAM_PROVIDER_NAME,
 						providerId,
 					},
 				},

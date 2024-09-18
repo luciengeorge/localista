@@ -1,30 +1,17 @@
 import {Alert01Icon} from '@hugeicons/react'
-import {Link} from '@remix-run/react'
 import {icons} from '~/routes/settings+'
-import {type loader as settingsLoader} from '~/routes/settings+/index'
 import {cn} from '~/utils/misc'
-import {ProviderNameSchema} from './provider_connection_form'
-import {buttonVariants} from './ui/button'
+import {
+	ProviderConnectionForm,
+	ProviderNameSchema,
+} from './provider_connection_form'
 import {Card, CardContent, CardHeader} from './ui/card'
 
-type LoaderReturnType = ReturnType<typeof settingsLoader>
-
-export function MissingProvider({
-	provider,
-	emailAuthenticationLink,
-}: {
-	provider: string
-	emailAuthenticationLink: Awaited<
-		ReturnType<Awaited<LoaderReturnType>['json']>
-	>['emailAuthenticationLink']
-}) {
+export function MissingProvider({provider}: {provider: string}) {
 	const providerName = ProviderNameSchema.parse(provider)
 	const Icon = icons[providerName] as React.ComponentType<
 		React.SVGProps<SVGSVGElement>
 	>
-	if (provider === 'email' && !emailAuthenticationLink.url) {
-		return null
-	}
 
 	return (
 		<Card className="justify-between flex flex-col">
@@ -49,18 +36,12 @@ export function MissingProvider({
 				</div>
 			</CardHeader>
 			<CardContent className="flex items-center justify-end">
-				{provider === 'email' ? (
-					<Link
-						to={emailAuthenticationLink.url!}
-						className={buttonVariants({variant: 'primary'})}
-					>
-						Connect with email
-					</Link>
+				{providerName === 'email' ? (
+					<ProviderConnectionForm providerName={providerName} type="Connect" />
 				) : (
 					<div className="h-9 px-4 py-2 flex items-center justify-center">
 						<span className="italic text-gray-400">Coming soon...</span>
 					</div>
-					// <ProviderConnectionForm providerName={providerName} type="Connect" />
 				)}
 			</CardContent>
 		</Card>

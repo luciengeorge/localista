@@ -3,6 +3,7 @@ import {type Session} from '@remix-run/node'
 import {add} from 'date-fns'
 import ky, {type KyInstance} from 'ky'
 import {z} from 'zod'
+import {INSTAGRAM_PROVIDER_NAME} from '~/components/provider_connection_form'
 import {authenticator} from '../auth.server'
 import {prisma} from '../db.server'
 import {
@@ -11,10 +12,7 @@ import {
 	type LongLivedAccessTokenSchema,
 } from '../providers/instagram.server'
 import {type Api} from '../providers/provider'
-import {
-	type InstagramFields,
-	InstagramStrategyName,
-} from '../strategies/instagram.server'
+import {type InstagramFields} from '../strategies/instagram.server'
 
 export const INSTAGRAM_REDIRECT_URI =
 	process.env.NODE_ENV === 'production'
@@ -189,7 +187,7 @@ export class InstagramApi implements Api {
 
 	async conversations(nextUrl?: string) {
 		const searchParams = new URLSearchParams({
-			platform: InstagramStrategyName,
+			platform: INSTAGRAM_PROVIDER_NAME,
 			access_token: this.accessToken,
 		})
 		const url = nextUrl || `${this.baseUrl}/me/conversations`
@@ -239,7 +237,7 @@ export class InstagramApi implements Api {
 		})
 		this.session?.set(authenticator.sessionKey, {
 			...response,
-			providerName: InstagramStrategyName,
+			providerName: INSTAGRAM_PROVIDER_NAME,
 			providerId: connection.providerId,
 			userId: connection.userId,
 			accessToken: response.access_token,
