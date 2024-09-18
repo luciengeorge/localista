@@ -2,10 +2,7 @@ import {Link} from '@remix-run/react'
 import {icons} from '~/routes/settings+'
 import {type loader as settingsLoader} from '~/routes/settings+/index'
 import {cn} from '~/utils/misc'
-import {
-	ProviderConnectionForm,
-	ProviderNameSchema,
-} from './provider_connection_form'
+import {ProviderNameSchema} from './provider_connection_form'
 import {buttonVariants} from './ui/button'
 import {Card, CardContent, CardHeader} from './ui/card'
 
@@ -29,7 +26,7 @@ export function MissingProvider({
 	}
 
 	return (
-		<Card>
+		<Card className="justify-between flex flex-col">
 			<CardHeader>
 				<div className="flex items-center gap-3">
 					<div
@@ -59,7 +56,10 @@ export function MissingProvider({
 						Connect with email
 					</Link>
 				) : (
-					<ProviderConnectionForm providerName={providerName} type="Connect" />
+					<div className="h-9 px-4 py-2 flex items-center justify-center">
+						<span className="italic text-gray-400">Coming soon...</span>
+					</div>
+					// <ProviderConnectionForm providerName={providerName} type="Connect" />
 				)}
 			</CardContent>
 		</Card>

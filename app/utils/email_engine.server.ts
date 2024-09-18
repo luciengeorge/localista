@@ -223,7 +223,7 @@ const MessageDeletedWebhookSchema = z.object({
 	}),
 })
 
-export const EmailEngineWebhookSchema = z.union([
+export const EmailEngineWebhookSchema = z.discriminatedUnion('event', [
 	NewMessageWebhookSchema,
 	MessageUpdatedWebhookSchema,
 	MessageDeletedWebhookSchema,

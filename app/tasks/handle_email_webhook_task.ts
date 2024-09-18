@@ -6,8 +6,8 @@ import {handleMessageUpdatedEmailWebhookTask} from './handle_message_updated_ema
 export const handleEmailWebhookTask = task({
 	id: 'handle-email-webhook',
 	run: async ({data}: any) => {
-		const result = EmailEngineWebhookSchema.safeParse(data)
 		console.log(JSON.stringify(data))
+		const result = EmailEngineWebhookSchema.safeParse(data)
 		if (!result.success) {
 			console.error(result.error.errors)
 			return
