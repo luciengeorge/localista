@@ -1,3 +1,4 @@
+import {Add01Icon} from '@hugeicons/react'
 import {Link, useFetcher, useSearchParams} from '@remix-run/react'
 import {useCallback, useEffect} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
@@ -6,7 +7,6 @@ import {type loader as eventsLoader} from '~/routes/api+/events+/index'
 import {type action as membersAction} from '~/routes/api+/groups+/$id.members'
 import {type loader as groupsLoader} from '~/routes/api+/groups+/index'
 import {type action as guestsAction} from '~/routes/events+/$id_+/guests'
-import {AddIcon} from './icons/add_icon'
 import {
 	Menubar,
 	MenubarContent,
@@ -104,14 +104,14 @@ export function ContactsBulkActions({
 								<MenubarSeparator />
 								<MenubarItem className="cursor-pointer" asChild>
 									<Link to="/events/new" className="flex items-center gap-3">
-										<AddIcon className="size-4" /> Create new event
+										<Add01Icon className="size-4" /> Create new event
 									</Link>
 								</MenubarItem>
 							</>
 						) : (
 							<MenubarItem className="cursor-pointer" asChild>
 								<Link to="/events/new" className="flex items-center gap-3">
-									<AddIcon className="size-4" /> Create new event
+									<Add01Icon className="size-4" /> Create new event
 								</Link>
 							</MenubarItem>
 						)}
@@ -154,14 +154,14 @@ export function ContactsBulkActions({
 								<MenubarSeparator />
 								<MenubarItem className="cursor-pointer" asChild>
 									<Link to="/groups/new" className="flex items-center gap-3">
-										<AddIcon className="size-4" /> Create new group
+										<Add01Icon className="size-4" /> Create new group
 									</Link>
 								</MenubarItem>
 							</>
 						) : (
 							<MenubarItem className="cursor-pointer" asChild>
 								<Link to="/groups/new" className="flex items-center gap-3">
-									<AddIcon className="size-4" /> Create new group
+									<Add01Icon className="size-4" /> Create new group
 								</Link>
 							</MenubarItem>
 						)}

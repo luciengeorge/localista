@@ -1,4 +1,4 @@
-import {CheckBadgeIcon} from '@heroicons/react/24/solid'
+import {CheckmarkBadge01Icon} from '@hugeicons/react'
 import {Form} from '@remix-run/react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
@@ -45,7 +45,8 @@ export function Connection({
 					<div>
 						<h3 className="text-lg font-semibold">{connection.providerName}</h3>
 						<p className="text-sm text-emerald-600 flex items-center gap-1">
-							Connected <CheckBadgeIcon className="size-4" />
+							Connected{' '}
+							<CheckmarkBadge01Icon className="size-4 fill-emerald-600 text-white" />
 						</p>
 					</div>
 				</div>

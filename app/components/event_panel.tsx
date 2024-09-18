@@ -51,9 +51,11 @@ export function EventPanel() {
 	const [height, setHeight] = useState(400)
 
 	useEffect(() => {
+		if (!aspectRatio.current) return
+
+		const aspectRatioRef = aspectRatio.current
 		function handleResize() {
-			if (!aspectRatio.current) return
-			setHeight(aspectRatio.current.clientHeight + 32)
+			setHeight(aspectRatioRef.clientHeight + 32)
 		}
 
 		handleResize()

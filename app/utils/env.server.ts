@@ -27,6 +27,7 @@ const schema = z.object({
 	EMAIL_ENGINE_TOKEN: z.string(),
 	UNLAYER_PROJECT_ID: z.string(),
 	UNLAYER_API_KEY: z.string(),
+	NPM_AUTH_TOKEN: z.string(),
 })
 
 declare global {

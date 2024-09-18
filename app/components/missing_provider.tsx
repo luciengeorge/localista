@@ -1,3 +1,4 @@
+import {Alert01Icon} from '@hugeicons/react'
 import {Link} from '@remix-run/react'
 import {icons} from '~/routes/settings+'
 import {type loader as settingsLoader} from '~/routes/settings+/index'
@@ -42,7 +43,7 @@ export function MissingProvider({
 					<div>
 						<h3 className="text-lg font-semibold">{providerName}</h3>
 						<p className="text-sm text-gray-500 flex items-center gap-1">
-							Not Connected
+							Not Connected <Alert01Icon className="size-4 " />
 						</p>
 					</div>
 				</div>

@@ -1,3 +1,4 @@
+import {Add01Icon} from '@hugeicons/react'
 import {
 	unstable_data as data,
 	unstable_defineLoader as defineLoader,
@@ -7,7 +8,6 @@ import homebgAssetUrl from '~/assets/images/home_bg.svg'
 import {EventCard} from '~/components/event_card'
 import {EventPanel} from '~/components/event_panel'
 import {H1} from '~/components/h1'
-import {AddIcon} from '~/components/icons/add_icon'
 import {CalendarAddIcon} from '~/components/icons/calendar_add_icon'
 import {Logo} from '~/components/icons/logo'
 import {buttonVariants} from '~/components/ui/button'
@@ -100,7 +100,7 @@ export default function Events() {
 					<span className="hidden sm:inline">Add event</span>
 					<span className="sm:hidden">
 						<div className="sr-only">add event</div>
-						<AddIcon />
+						<Add01Icon />
 					</span>
 				</Link>
 			</div>
