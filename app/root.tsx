@@ -59,17 +59,30 @@ export function useNavbarExpanded() {
 export const links: LinksFunction = () => {
 	return [
 		{
-			rel: 'alternate icon',
-			type: 'image/png',
-			href: '/favicons/favicon-32x32.png',
+			rel: 'apple-touch-icon',
+			sizes: '180x180',
+			href: '/apple-touch-icon.png',
 		},
-		{rel: 'apple-touch-icon', href: '/favicons/apple-touch-icon.png'},
+		{
+			rel: 'icon',
+			sizes: '32x32',
+			href: '/favicon-32x32.png',
+		},
+		{
+			rel: 'icon',
+			sizes: '16x16',
+			href: '/favicon-16x16.png',
+		},
 		{
 			rel: 'manifest',
 			href: '/site.webmanifest',
 			crossOrigin: 'use-credentials',
 		} as const,
-		{rel: 'icon', type: 'image/svg+xml', href: '/favicons/favicon.svg'},
+		{
+			rel: 'mask-icon',
+			href: '/safari-pinned-tab.svg',
+			color: '#d25001',
+		},
 		{rel: 'stylesheet', href: tailwindStylesheetUrl},
 		{
 			rel: 'stylesheet',
@@ -91,6 +104,7 @@ export const meta: MetaFunction<typeof loader> = ({data}) => {
 		{title: data ? 'Localista' : 'Error | Localista'},
 		{
 			name: 'description',
+			property: 'description',
 			content:
 				'Localista is a CDP that combines AI, intelligent automation and proprietary access to data to generate immediate business value and significant ROI improvements for our customers.',
 		},
@@ -152,7 +166,18 @@ export const meta: MetaFunction<typeof loader> = ({data}) => {
 			content: 'website',
 		},
 		{
+			name: 'theme-color',
+			property: 'theme-color',
+			content: '#F5EDE5',
+		},
+		{
+			name: 'msapplication-TileColor',
+			property: 'msapplication-TileColor',
+			content: '#d25001',
+		},
+		{
 			name: 'viewport',
+			property: 'viewport',
 			content:
 				'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no',
 		},

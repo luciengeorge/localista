@@ -63,7 +63,9 @@ export function EventCard({
 				</AspectRatio>
 				<CardHeader>
 					<div className="flex justify-between items-center gap-1">
-						<CardTitle>{event.title}</CardTitle>
+						<CardTitle className="text-ellipsis overflow-hidden text-nowrap">
+							{event.title}
+						</CardTitle>
 						<Calendar
 							date={event.startDate}
 							tz={event.timezone}
@@ -81,7 +83,9 @@ export function EventCard({
 						<>
 							<div className="flex items-center gap-2">
 								<PinLocationIcon className="size-5 text-primary" />
-								<span className="text-base">{address}</span>
+								<span className="text-base text-ellipsis overflow-hidden text-nowrap">
+									{address}
+								</span>
 							</div>
 						</>
 					) : (

@@ -1,5 +1,6 @@
 import {OAuth2Strategy} from 'remix-auth-oauth2'
 import {z} from 'zod'
+import {INSTAGRAM_PROVIDER_NAME} from '~/components/provider_connection_form'
 import {
 	INSTAGRAM_AUTHORIZATION_ENDPOINT,
 	INSTAGRAM_REDIRECT_URI,
@@ -8,7 +9,6 @@ import {
 import {
 	type InstagramExtraParams,
 	type InstagramProfile,
-	InstagramStrategyName,
 } from '../strategies/instagram.server'
 import {type AuthProvider, type ProviderUser} from './provider'
 
@@ -69,7 +69,7 @@ export class InstagramProvider implements AuthProvider {
 			async params => {
 				return {
 					id: params.profile.id || '',
-					provider: InstagramStrategyName,
+					provider: INSTAGRAM_PROVIDER_NAME,
 					accessToken: params.tokens.access_token,
 					tokenType: params.tokens.token_type,
 					refreshToken: params.tokens.refresh_token,

@@ -1,12 +1,10 @@
 import {Channel, ReactionType, type Connection, type User} from '@prisma/client'
-import {unstable_data as data} from '@remix-run/node'
 import {z} from 'zod'
-import {connectionSessionStorage} from '../connections.server'
-import {prisma} from '../db.server'
-import {InstagramStrategyName} from '../strategies/instagram.server'
-import {InstagramApi} from './api.server'
+import {INSTAGRAM_PROVIDER_NAME} from '~/components/provider_connection_form'
+import {prisma} from '~/utils/db.server'
+import {type InstagramApi} from './api.server'
 
-const WebhookTypes = z.enum(['message', 'reaction', 'read', 'postback'])
+export const WebhookTypes = z.enum(['message', 'reaction', 'read', 'postback'])
 
 const MessageSchema = z.object({
 	mid: z.string(),
@@ -69,109 +67,12 @@ const EntrySchema = z.object({
 	),
 })
 
-const InstagramWebhookSchema = z.object({
+export const InstagramWebhookSchema = z.object({
 	entry: z.array(EntrySchema),
-	object: z.literal(InstagramStrategyName),
+	object: z.literal(INSTAGRAM_PROVIDER_NAME),
 })
 
-export async function handleInstagramWebhook(request: Request) {
-	const body = await request.json()
-	const payload = InstagramWebhookSchema.safeParse(body)
-	if (!payload.success) {
-		return data({status: 'error'}, {status: 400})
-	}
-	const connectionSession = await connectionSessionStorage.getSession(
-		request.headers.get('cookie'),
-	)
-
-	payload.data.entry.forEach(async entry => {
-		const providerId = entry.id
-		const connection = await prisma.connection.findUnique({
-			where: {
-				providerName_providerId: {
-					providerName: InstagramStrategyName,
-					providerId,
-				},
-			},
-			select: {
-				id: true,
-				accessToken: true,
-				providerId: true,
-				user: {
-					select: {
-						id: true,
-						clientId: true,
-					},
-				},
-			},
-		})
-		if (!connection) {
-			return
-		}
-
-		const instagramApi = new InstagramApi(connection, connectionSession)
-		entry.messaging.forEach(async messaging => {
-			const recipientId =
-				providerId === messaging.sender.id
-					? messaging.recipient.id
-					: messaging.sender.id
-			const contact = await captureContact({
-				instagramApi,
-				recipientId,
-				connection,
-			})
-			if (WebhookTypes.Enum.message in messaging) {
-				const message = messaging.message
-				if (!contact) {
-					return
-				}
-				await createMessage({
-					message,
-					contactId: contact.id,
-					connection,
-					timestamp: messaging.timestamp,
-				})
-			} else if (WebhookTypes.Enum.reaction in messaging) {
-				const message = await getMessage({
-					messageId: messaging.reaction.mid,
-					providerId: connection.providerId,
-					userId: connection.user.id,
-					instagramApi,
-					clientId: connection.user.clientId,
-				})
-				if (!message) {
-					return
-				}
-				await manageReaction({messageId: message.providerId, messaging})
-			} else if (WebhookTypes.Enum.read in messaging) {
-				const message = await getMessage({
-					messageId: messaging.read.mid,
-					providerId: connection.providerId,
-					userId: connection.user.id,
-					instagramApi,
-					clientId: connection.user.clientId,
-				})
-				if (!message) {
-					return
-				}
-				await prisma.message.update({
-					where: {
-						providerId: message.providerId,
-					},
-					data: {
-						readAt: new Date(messaging.timestamp),
-					},
-				})
-			} else if (WebhookTypes.Enum.postback in messaging) {
-				// TODO: Implement postback handling
-			}
-		})
-	})
-
-	return data({payload: payload.data})
-}
-
-async function captureContact({
+export async function captureContact({
 	instagramApi,
 	recipientId,
 	connection,
@@ -214,7 +115,7 @@ async function captureContact({
 	})
 }
 
-async function createMessage({
+export async function createMessage({
 	message,
 	contactId,
 	connection,
@@ -247,7 +148,7 @@ async function createMessage({
 	})
 }
 
-async function manageReaction({
+export async function manageReaction({
 	messageId,
 	messaging,
 }: {

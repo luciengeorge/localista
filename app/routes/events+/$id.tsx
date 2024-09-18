@@ -321,7 +321,7 @@ export default function EventDetails() {
 				)}
 				<div className="border p-6 rounded-lg flex flex-col gap-10">
 					<div className="flex items-center justify-between">
-						<H1 className="shrink-0 mb-10">Event Details</H1>
+						<H1 className="shrink-0">Event Details</H1>
 						<div className="flex items-center w-full justify-end gap-3">
 							<Link
 								to="./edit"
@@ -420,12 +420,18 @@ export default function EventDetails() {
 								</PopoverContent>
 							</Popover>
 							<div className="border-b w-full h-0" />
-							<div
-								className="prose prose-body lg:prose-xl [&>p]:leading-6"
-								dangerouslySetInnerHTML={{
-									__html: event.description || 'No description provided',
-								}}
-							/>
+							{event.description ? (
+								<div
+									className="prose prose-body lg:prose-xl [&>p]:leading-6"
+									dangerouslySetInnerHTML={{
+										__html: event.description,
+									}}
+								/>
+							) : (
+								<span className="italic text-secondary-700">
+									No description provided
+								</span>
+							)}
 
 							{address ? (
 								<div className="flex flex-col gap-3">

@@ -1,6 +1,6 @@
 import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
-import {Channel, type Template, TemplateType} from '@prisma/client'
+import {Channel, type Prisma, type Template, TemplateType} from '@prisma/client'
 import {
 	unstable_data as data,
 	unstable_defineAction as defineAction,
@@ -17,6 +17,19 @@ import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {createToastHeaders} from '~/utils/toast.server'
 
+export const sampleData = {
+	firstName: 'Austin',
+	lastName: 'Evans',
+	eventName: 'Localista Launch Party',
+	eventDescription: 'Localista is excited to announce...',
+	eventLocation: '123 Main St, Anytown, USA',
+	eventLink: 'https://www.localista.ai',
+	eventStartDate: 'Wednesday, June 12, 2024',
+	eventEndDate: 'Wednesday, June 12, 2024',
+	eventStartTime: '7:00 PM',
+	eventEndTime: '10:00 PM',
+}
+
 export const SlugSchema = z.enum([
 	'instagram',
 	'email',
@@ -24,6 +37,7 @@ export const SlugSchema = z.enum([
 	'linkedin',
 	'telegram',
 	'twitter',
+	'sms',
 ])
 
 export const handle = {
@@ -34,6 +48,9 @@ export const TemplateSchema = z.object({
 	id: z.string().optional(),
 	type: z.nativeEnum(TemplateType),
 	body: z.string().optional(),
+	rawBody: z.string().optional(),
+	subject: z.string().optional(),
+	previewText: z.string().optional(),
 	channel: z.nativeEnum(Channel),
 	eventId: z.string(),
 })
@@ -49,36 +66,65 @@ export function getDefaultTemplatesValue(
 	slug: z.infer<typeof SlugSchema>,
 	eventId: string,
 ) {
-	if (templates.length === 2) return templates
+	if (templates.length === 2)
+		return templates.map(template => ({
+			...template,
+			rawBody: template.rawBody ? JSON.stringify(template.rawBody) : undefined,
+		}))
 	if (templates.length === 1) {
 		const existingTemplate = templates[0]
 		const newTemplate = {
-			id: undefined,
+			id: null,
 			type:
 				existingTemplate.type === TemplateType.INVITATION
 					? TemplateType.FOLLOW_UP
 					: TemplateType.INVITATION,
-			body: '',
+			body: null,
+			rawBody: null,
 			channel: getCommunicationChannel(slug),
+			subject: null,
+			previewText: null,
 			eventId,
 		}
 		return existingTemplate.type === TemplateType.INVITATION
-			? [existingTemplate, newTemplate]
-			: [newTemplate, existingTemplate]
+			? [
+					{
+						...existingTemplate,
+						rawBody: existingTemplate.rawBody
+							? JSON.stringify(existingTemplate.rawBody)
+							: null,
+					},
+					newTemplate,
+				]
+			: [
+					newTemplate,
+					{
+						...existingTemplate,
+						rawBody: existingTemplate.rawBody
+							? JSON.stringify(existingTemplate.rawBody)
+							: null,
+					},
+				]
 	}
 
 	return [
 		{
-			id: undefined,
+			id: null,
 			type: TemplateType.INVITATION,
-			body: '',
+			body: null,
+			rawBody: null,
+			subject: null,
+			previewText: null,
 			channel: getCommunicationChannel(slug),
 			eventId,
 		},
 		{
-			id: undefined,
+			id: null,
 			type: TemplateType.FOLLOW_UP,
-			body: '',
+			body: null,
+			rawBody: null,
+			subject: null,
+			previewText: null,
 			channel: getCommunicationChannel(slug),
 			eventId,
 		},
@@ -99,6 +145,8 @@ function getCommunicationChannel(slug: z.infer<typeof SlugSchema>): Channel {
 			return Channel.TELEGRAM
 		case SlugSchema.Enum.twitter:
 			return Channel.TWITTER
+		case SlugSchema.Enum.sms:
+			return Channel.SMS
 		default:
 			invariantResponse(false, 'Invalid slug', {status: 400})
 	}
@@ -124,8 +172,11 @@ export const loader = defineLoader(async ({request, params}) => {
 			id: true,
 			type: true,
 			body: true,
+			rawBody: true,
 			channel: true,
 			eventId: true,
+			subject: true,
+			previewText: true,
 		},
 	})
 
@@ -136,16 +187,43 @@ export const action = defineAction(async ({request}) => {
 	await requireUser(request)
 	const formData = await validatePostRequest(request)
 
-	const submission = await parseWithZod(formData, {
-		schema: TemplateFormSchema.transform((data, _ctx) => {
+	const submission = parseWithZod(formData, {
+		schema: TemplateFormSchema.transform((data, ctx) => {
+			for (const [index, template] of data.templates.entries()) {
+				if (
+					template.channel === Channel.EMAIL &&
+					Boolean(template.body && !template.subject)
+				) {
+					ctx.addIssue({
+						code: z.ZodIssueCode.custom,
+						message: 'Subject is required',
+						path: ['templates', index, 'subject'],
+					})
+					return z.NEVER
+				}
+			}
 			return {
 				templates: data.templates
 					.map(template => ({
 						...template,
-						body: template.body?.trim(),
+						body: template.body?.trim().replace(/\n/g, ''),
+						rawBody: template.rawBody
+							? JSON.parse(template.rawBody)
+							: undefined,
 					}))
 					.filter(template => template.body) as Array<
-					Pick<Template, 'id' | 'body' | 'channel' | 'type' | 'eventId'>
+					Pick<
+						Template,
+						| 'id'
+						| 'body'
+						| 'channel'
+						| 'type'
+						| 'eventId'
+						| 'subject'
+						| 'previewText'
+					> & {
+						rawBody: Prisma.JsonObject
+					}
 				>,
 			}
 		}),
@@ -169,7 +247,6 @@ export const action = defineAction(async ({request}) => {
 	}
 
 	const {templates} = submission.value
-
 	try {
 		await Promise.all(
 			templates.map(async template => {
@@ -209,7 +286,6 @@ export const action = defineAction(async ({request}) => {
 
 export default function Template() {
 	const {templates, slug, eventId, userId} = useLoaderData<typeof loader>()
-
 	return match(slug)
 		.with(SlugSchema.Enum.instagram, () => (
 			<InstagramTemplates slug={slug} eventId={eventId} templates={templates} />
@@ -222,5 +298,9 @@ export default function Template() {
 				userId={userId}
 			/>
 		))
-		.run()
+		.otherwise(slug => (
+			<div className="flex justify-center items-center h-full">
+				<h1>{slug} templates are not supported yet 🚧</h1>
+			</div>
+		))
 }

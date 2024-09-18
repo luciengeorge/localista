@@ -1,4 +1,7 @@
-import {ProviderNameSchema} from '~/components/provider_connection_form.tsx'
+import {
+	EMAIL_PROVIDER_NAME,
+	ProviderNameSchema,
+} from '~/components/provider_connection_form.tsx'
 import {authenticator, requireUser} from '~/utils/auth.server.ts'
 import {getReferrerRoute} from '~/utils/misc'
 import {getRedirectCookieHeader} from '~/utils/redirect-cookie.server.ts'
@@ -8,6 +11,8 @@ import {
 	unstable_defineLoader as defineLoader,
 	redirect,
 } from '@remix-run/node'
+import {generateAuthenticationLink} from '~/utils/email_engine.server'
+import {redirectWithToast} from '~/utils/toast.server'
 
 export const loader = defineLoader(async ({request}) => {
 	await requireUser(request)
@@ -18,6 +23,17 @@ export const loader = defineLoader(async ({request}) => {
 export const action = defineAction(async ({request, params}) => {
 	await requireUser(request)
 	const providerName = ProviderNameSchema.parse(params.provider)
+	if (providerName === EMAIL_PROVIDER_NAME) {
+		const authenticationLink = await generateAuthenticationLink()
+		if (!authenticationLink.url) {
+			throw await redirectWithToast('/settings', {
+				title: 'Error',
+				description: 'Failed to generate authentication link',
+				status: 'error',
+			})
+		}
+		throw redirect(authenticationLink.url)
+	}
 
 	try {
 		return await authenticator.authenticate(providerName, request)

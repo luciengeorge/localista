@@ -1,4 +1,4 @@
-import {type Password, type User} from '@prisma/client'
+import {type Client, type Password, type User} from '@prisma/client'
 import bcrypt from 'bcryptjs'
 import {Authenticator} from 'remix-auth'
 import {safeRedirect} from 'remix-utils/safe-redirect'
@@ -17,6 +17,10 @@ export const sessionKey = 'sessionId'
 export const authenticator = new Authenticator<ProviderUser>(
 	connectionSessionStorage,
 )
+
+export type CurrentUser = Pick<User, 'id' | 'email' | 'name'> & {
+	client: Pick<Client, 'id'>
+}
 
 for (const [providerName, provider] of Object.entries(providers)) {
 	authenticator.use(provider.getAuthStrategy(), providerName)

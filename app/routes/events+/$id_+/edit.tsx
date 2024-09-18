@@ -3,7 +3,6 @@ import {getLocalTimeZone} from '@internationalized/date'
 import {unstable_data as data, type LinksFunction} from '@remix-run/node'
 import {useLoaderData} from '@remix-run/react'
 import {countries as countriesList} from 'countries-list'
-import {add, startOfHour, sub} from 'date-fns'
 import moment from 'moment-timezone'
 import eventFormStylesheetUrl from '~/assets/stylesheets/events/form.css?url'
 import {EventForm, action} from '~/routes/events+/__event_form.tsx'
@@ -56,18 +55,6 @@ export const loader = defineLoader(async ({request, params}) => {
 	invariantResponse(event, 'Event not found', {status: 404})
 
 	const localTimezone = getLocalTimeZone()
-	const now = new Date()
-	const currentDate = startOfHour(
-		add(
-			sub(now, {
-				minutes: now.getTimezoneOffset(),
-			}),
-			{
-				hours: 1,
-			},
-		),
-	)
-	const dateInOneHour = add(currentDate, {hours: 1})
 	const timezones = moment.tz.names().map(timezone => ({
 		id: timezone,
 		value: timezone,
@@ -88,8 +75,6 @@ export const loader = defineLoader(async ({request, params}) => {
 	return data({
 		event,
 		localTimezone,
-		currentDate,
-		dateInOneHour,
 		timezones,
 		placeKitApiKey: process.env.PLACEKIT_API_KEY,
 		countries,
@@ -100,8 +85,6 @@ export const loader = defineLoader(async ({request, params}) => {
 export default function EditEvent() {
 	const {
 		localTimezone,
-		currentDate,
-		dateInOneHour,
 		timezones,
 		placeKitApiKey,
 		event,
@@ -115,8 +98,6 @@ export default function EditEvent() {
 			<EventForm
 				event={event}
 				localTimezone={localTimezone}
-				currentDate={currentDate}
-				dateInOneHour={dateInOneHour}
 				timezones={timezones}
 				placeKitApiKey={placeKitApiKey}
 				countries={countries}

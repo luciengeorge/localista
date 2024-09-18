@@ -79,10 +79,13 @@ export function NavbarDesktop({links}: NavbarProps) {
 						<AuthenticityTokenInput />
 						<HoneypotInputs />
 						<input {...expandedFieldProps} key={expandedFieldProps.key} />
-						<button type="submit" className="group">
-							<span className="sr-only">Expand navbar</span>
+						<div className="group">
 							<div className="ml-8 flex items-center justify-center">
-								<div className="flex items-center justify-center size-8">
+								<button
+									className="flex items-center justify-center size-8"
+									type="submit"
+								>
+									<span className="sr-only">Expand navbar</span>
 									<ChevronDoubleRightIcon
 										className={cn(
 											'size-6 text-secondary-950 group-hover:text-primary',
@@ -91,9 +94,9 @@ export function NavbarDesktop({links}: NavbarProps) {
 											},
 										)}
 									/>
-								</div>
+								</button>
 							</div>
-						</button>
+						</div>
 					</fetcher.Form>
 				</li>
 				{links.map(link => (
@@ -101,17 +104,17 @@ export function NavbarDesktop({links}: NavbarProps) {
 				))}
 			</ul>
 			<ul className="flex flex-col transform-gpu transition-all items-start justify-start">
-				<li>
+				<li className="w-full">
 					<Form
 						method="POST"
 						action="/logout"
-						className="flex items-center justify-center gap-3 group px-8"
+						className="flex items-center gap-3 group px-8"
 					>
 						<AuthenticityTokenInput />
 						<HoneypotInputs />
 						<button
 							type="submit"
-							className="group text-sm text-secondary-700 hover:text-primary-600 w-full flex items-center justify-center gap-3 group"
+							className="group text-sm text-secondary-700 hover:text-primary-600 w-full flex items-center gap-3 group"
 						>
 							<div className="flex items-center justify-center">
 								<div

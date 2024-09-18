@@ -1,0 +1,436 @@
+import {EmailAccountType} from '@prisma/client'
+import {json} from '@remix-run/node'
+import {parse} from 'date-fns'
+import {z} from 'zod'
+import {createToastHeaders} from './toast.server'
+const BASE_URL =
+	process.env.NODE_ENV === 'production'
+		? 'https://email.localista.ai'
+		: 'http://localhost:3000'
+const REDIRECT_URL =
+	process.env.NODE_ENV === 'production'
+		? 'https://email.localista.ai/auth/email/callback'
+		: 'http://localhost:3001/auth/email/callback'
+
+const AuthenticationFormLinkSchema = z.object({
+	url: z.string().url(),
+})
+
+const DeleteAccountSchema = z.object({
+	account: z.string(),
+	deleted: z.boolean(),
+})
+
+const AccountInfoSchema = z.object({
+	account: z.string(),
+	email: z.string().email(),
+	notifyFrom: z.string().datetime(),
+	path: z.string(),
+	state: z.enum([
+		'init',
+		'syncing',
+		'connecting',
+		'connected',
+		'authenticationError',
+		'connectError',
+		'unset',
+		'disconnected',
+	]),
+	connections: z.number().int().positive(),
+	logs: z.boolean(),
+	smtpStatus: z.string().nullable().optional(),
+	counters: z.object({
+		events: z
+			.object({
+				authenticationSuccess: z.number().int().nonnegative(),
+				mailboxReset: z.number().int().nonnegative(),
+				mailboxNew: z.number().int().nonnegative(),
+				accountInitialized: z.number().int().nonnegative(),
+			})
+			.optional(),
+	}),
+	syncFrom: z.string().datetime().nullable().optional(),
+})
+
+const AccountInfoGmailSchema = AccountInfoSchema.extend({
+	oauth2: z.object({
+		provider: z.string(),
+		accessToken: z.string(),
+		refreshToken: z.string(),
+		expires: z.string().datetime(),
+		scope: z.array(z.string()),
+		tokenType: z.string(),
+		auth: z.object({
+			user: z.string().email(),
+		}),
+	}),
+	type: z.literal(EmailAccountType.gmail),
+	app: z.string(),
+}).passthrough()
+
+const AccountInfoImapSchema = AccountInfoSchema.extend({
+	name: z.string(),
+	type: z.literal(EmailAccountType.imap),
+	imap: z.object({
+		host: z.string(),
+		port: z.number().int().positive(),
+		secure: z.boolean(),
+		disabled: z.boolean(),
+		auth: z.object({
+			user: z.string(),
+			pass: z.string(),
+		}),
+	}),
+	smtp: z.object({
+		host: z.string(),
+		port: z.number().int().positive(),
+		secure: z.boolean(),
+		auth: z.object({
+			user: z.string(),
+			pass: z.string(),
+		}),
+	}),
+}).passthrough()
+
+export const FullAccountInfoSchema = z.discriminatedUnion('type', [
+	AccountInfoGmailSchema,
+	AccountInfoImapSchema,
+])
+
+const EmailParticipantSchema = z.object({
+	name: z.string(),
+	address: z.string(),
+})
+
+export const NewMessageWebhookSchema = z.object({
+	serviceUrl: z.string().url(),
+	account: z.string(),
+	path: z.string(),
+	specialUse: z.string(),
+	event: z.literal('messageNew'),
+	data: z.object({
+		id: z.string(),
+		uid: z.number(),
+		path: z.string(),
+		emailId: z.string(),
+		threadId: z.string(),
+		date: z.string().datetime(),
+		flags: z.array(z.string()),
+		labels: z.array(z.string()),
+		unseen: z.boolean(),
+		size: z.number(),
+		subject: z.string().optional(),
+		from: EmailParticipantSchema,
+		replyTo: z.array(EmailParticipantSchema),
+		sender: EmailParticipantSchema,
+		to: z.array(EmailParticipantSchema),
+		cc: z.array(EmailParticipantSchema).optional(),
+		bcc: z.array(EmailParticipantSchema).optional(),
+		messageId: z.string(),
+		headers: z.record(z.string(), z.array(z.string())),
+		text: z.object({
+			id: z.string(),
+			encodedSize: z.object({
+				plain: z.number().int().positive(),
+				html: z.number().int().positive(),
+			}),
+			plain: z.string(),
+			html: z.string(),
+			hasMore: z.boolean(),
+			webSafe: z.boolean(),
+		}),
+		specialUse: z.string(),
+		messageSpecialUse: z.string(),
+		seemsLikeNew: z.boolean(),
+		summary: z
+			.object({
+				id: z.string(),
+				tokens: z.number(),
+				model: z.string(),
+				sentiment: z.string(),
+				summary: z.string(),
+				shouldReply: z.boolean(),
+				events: z.array(
+					z.object({
+						description: z.string(),
+						location: z.string(),
+						startTime: z
+							.string()
+							.optional()
+							.refine(value => {
+								if (!value) {
+									return value
+								}
+								try {
+									return parse(value, 'yyyy-MM-dd HH:mm:ss', new Date())
+								} catch {
+									return value
+								}
+							}),
+						type: z.string(),
+					}),
+				),
+				actions: z.array(
+					z.object({
+						description: z.string(),
+					}),
+				),
+			})
+			.optional(),
+		riskAssessment: z
+			.object({
+				risk: z.number(),
+				assessment: z.string(),
+			})
+			.optional(),
+	}),
+	_route: z.object({
+		id: z.string(),
+	}),
+})
+
+export const MessageUpdatedWebhookSchema = z.object({
+	serviceUrl: z.string().url(),
+	account: z.string(),
+	date: z.string().datetime(),
+	path: z.string(),
+	specialUse: z.string(),
+	event: z.literal('messageUpdated'),
+	data: z.object({
+		id: z.string(),
+		uid: z.number(),
+		changes: z.object({
+			flags: z.object({
+				added: z.array(z.string()),
+				value: z.array(z.string()),
+			}),
+		}),
+	}),
+	_route: z.object({
+		id: z.string(),
+	}),
+})
+
+const TrackOpenSchema = z.object({
+	serviceUrl: z.string().url(),
+	account: z.string(),
+	date: z.string().datetime(),
+	event: z.literal('trackOpen'),
+	data: z.object({
+		messageId: z.string(),
+		remoteAddress: z.string(),
+		userAgent: z.string(),
+	}),
+	_route: z.object({
+		id: z.string(),
+	}),
+})
+
+const MessageDeletedWebhookSchema = z.object({
+	serviceUrl: z.string().url(),
+	account: z.string(),
+	date: z.string().datetime(),
+	path: z.string(),
+	specialUse: z.string(),
+	event: z.literal('messageDeleted'),
+	data: z.object({
+		id: z.string(),
+		uid: z.number(),
+	}),
+	_route: z.object({
+		id: z.string(),
+	}),
+})
+
+const SendEmailSchema = z.object({
+	response: z.string(),
+	messageId: z.string(),
+	sendAt: z.string().datetime(),
+	queueId: z.string(),
+})
+
+const MessageInfoSchema = z.object({
+	id: z.string(),
+	uid: z.number(),
+	emailId: z.string(),
+	threadId: z.string(),
+	date: z.string().datetime(),
+	flags: z.array(z.string()),
+	labels: z.array(z.string()),
+	size: z.number().nonnegative(),
+	subject: z.string().optional(),
+	from: EmailParticipantSchema,
+	replyTo: z.array(EmailParticipantSchema),
+	to: z.array(EmailParticipantSchema),
+	cc: z.array(EmailParticipantSchema).optional(),
+	bcc: z.array(EmailParticipantSchema).optional(),
+	messageId: z.string(),
+	text: z.object({
+		id: z.string(),
+		encodedSize: z.object({
+			plain: z.number().nonnegative(),
+			html: z.number().nonnegative(),
+		}),
+	}),
+})
+
+const MessageSearchSchema = z.object({
+	total: z.number().int().nonnegative(),
+	page: z.number().int().nonnegative(),
+	pages: z.number().int().nonnegative(),
+	nextPageCursor: z.string().nullable(),
+	prevPageCursor: z.string().nullable(),
+	messages: z.array(MessageInfoSchema),
+})
+
+export const EmailEngineWebhookSchema = z.discriminatedUnion('event', [
+	NewMessageWebhookSchema,
+	MessageUpdatedWebhookSchema,
+	MessageDeletedWebhookSchema,
+	TrackOpenSchema,
+])
+
+export async function generateAuthenticationLink() {
+	try {
+		const response = await fetch(`${BASE_URL}/v1/authentication/form`, {
+			method: 'POST',
+			headers: {
+				Authorization: `Bearer ${process.env.EMAIL_ENGINE_TOKEN}`,
+				'Content-Type': 'application/json',
+				Accept: 'application/json',
+			},
+			body: JSON.stringify({redirectUrl: REDIRECT_URL}),
+		})
+
+		if (!response.ok) {
+			throw new Error(`HTTP error! status: ${response.status}`)
+		}
+
+		const data = await response.json()
+		const result = AuthenticationFormLinkSchema.safeParse(data)
+		if (result.success) {
+			return result.data
+		}
+		return {url: null}
+	} catch (error) {
+		console.error('Error generating authentication link:', error)
+		return {url: null}
+	}
+}
+
+export async function fetchAccount(accountId: string) {
+	const response = await fetch(`${BASE_URL}/v1/account/${accountId}`, {
+		headers: {
+			Authorization: `Bearer ${process.env.EMAIL_ENGINE_TOKEN}`,
+			'Content-Type': 'application/json',
+			Accept: 'application/json',
+		},
+	})
+	const data = await response.json()
+	console.log(data)
+	const result = FullAccountInfoSchema.safeParse(data)
+
+	if (result.success) {
+		return result.data
+	}
+	console.log(result.error.errors)
+	return null
+}
+
+export async function sendEmail({
+	accountId,
+	from,
+	to,
+	subject,
+	text,
+	html,
+	previewText,
+}: {
+	accountId: string
+	from: z.infer<typeof EmailParticipantSchema>
+	to: z.infer<typeof EmailParticipantSchema>
+	subject?: string
+	text: string
+	html: string
+	previewText?: string
+}) {
+	const response = await fetch(`${BASE_URL}/v1/account/${accountId}/submit`, {
+		method: 'POST',
+		headers: {
+			Authorization: `Bearer ${process.env.EMAIL_ENGINE_TOKEN}`,
+			'Content-Type': 'application/json',
+			Accept: 'application/json',
+		},
+		body: JSON.stringify({
+			from,
+			to,
+			subject,
+			text,
+			html,
+			previewText,
+			trackOpens: true,
+			trackClicks: true,
+		}),
+	})
+
+	if (!response.ok) {
+		throw json({status: 'error', message: 'Failed to send email'} as const, {
+			status: 500,
+			headers: await createToastHeaders({
+				title: 'Error',
+				description: 'Failed to send email',
+				status: 'error',
+			}),
+		})
+	}
+	const data = await response.json()
+	const result = SendEmailSchema.parse(data)
+
+	return result
+}
+
+export async function deleteAccount(providerId: string) {
+	const response = await fetch(`${BASE_URL}/v1/account/${providerId}`, {
+		method: 'DELETE',
+		headers: {
+			Authorization: `Bearer ${process.env.EMAIL_ENGINE_TOKEN}`,
+			'Content-Type': 'application/json',
+			Accept: 'application/json',
+		},
+	})
+	const data = await response.json()
+	const result = DeleteAccountSchema.safeParse(data)
+	if (result.success) {
+		return result.data
+	}
+	return {account: providerId, deleted: false}
+}
+
+export async function getEmailInfo({
+	accountId,
+	messageId,
+}: {
+	accountId: string
+	messageId: string
+}) {
+	const response = await fetch(
+		`${BASE_URL}/v1/account/${accountId}/search?path=\\All`,
+		{
+			method: 'POST',
+			headers: {
+				Authorization: `Bearer ${process.env.EMAIL_ENGINE_TOKEN}`,
+				'Content-Type': 'application/json',
+				Accept: 'application/json',
+			},
+			body: JSON.stringify({
+				search: {
+					header: {
+						'Message-ID': messageId,
+					},
+				},
+			}),
+		},
+	)
+	const data = await response.json()
+	return MessageSearchSchema.parse(data)
+}

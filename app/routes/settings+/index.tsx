@@ -1,9 +1,12 @@
 import {useLoaderData} from '@remix-run/react'
-import {providerNames} from '~/components/provider_connection_form.tsx'
+import {
+	EMAIL_PROVIDER_NAME,
+	providerNames,
+} from '~/components/provider_connection_form.tsx'
 import {requireUser} from '~/utils/auth.server.ts'
 import {prisma} from '~/utils/db.server.ts'
 
-import {unstable_defineLoader as defineLoader} from '@remix-run/node'
+import {unstable_defineLoader as defineLoader, json} from '@remix-run/node'
 import {Connection} from '~/components/connection'
 import {H1} from '~/components/h1'
 import {EmailIcon} from '~/components/icons/email_icon'
@@ -15,7 +18,7 @@ import {MissingProvider} from '~/components/missing_provider'
 
 export const icons = {
 	instagram: InstgramIcon,
-	google: EmailIcon,
+	email: EmailIcon,
 	whatsapp: WhatsappIcon,
 	linkedin: LinkedinIcon,
 	telegram: TelegramIcon,
@@ -31,8 +34,27 @@ export const loader = defineLoader(async ({request}) => {
 	const missingProviders = providerNames.filter(
 		providerName => !connections.some(c => c.providerName === providerName),
 	)
+	const emailAccount = await prisma.emailAccount.findUnique({
+		where: {
+			userId: user.id,
+		},
+		select: {id: true},
+	})
+	// const emailAuthenticationLink = !emailAccount?.id
+	// 	? await generateAuthenticationLink()
+	// 	: {url: null}
 
-	return {connections, missingProviders}
+	return json({
+		connections: [
+			...connections,
+			...(emailAccount?.id
+				? [{id: emailAccount.id, providerName: EMAIL_PROVIDER_NAME}]
+				: []),
+		],
+		missingProviders: emailAccount?.id
+			? missingProviders.filter(p => p !== EMAIL_PROVIDER_NAME)
+			: missingProviders,
+	})
 })
 
 export default function SettingsIndex() {

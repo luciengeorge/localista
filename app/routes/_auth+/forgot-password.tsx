@@ -1,10 +1,13 @@
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {json, type ActionFunctionArgs, type MetaFunction} from '@remix-run/node'
+import {
+	unstable_data as data,
+	type ActionFunctionArgs,
+	type MetaFunction,
+} from '@remix-run/node'
 import {Form, Link, useActionData} from '@remix-run/react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
-import {safeRedirect} from 'remix-utils/safe-redirect'
 import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
 import {ForgotPasswordEmail} from '~/components/emails/forgot_password_email.tsx'
@@ -73,10 +76,11 @@ export async function action({request}: ActionFunctionArgs) {
 	})
 
 	if (submission.status !== 'success') {
-		return json(
+		return data(
 			{
+				status: 'error',
 				result: submission.reply(),
-			},
+			} as const,
 			{
 				status: submission.status === 'error' ? 400 : 200,
 			},
@@ -104,16 +108,17 @@ export async function action({request}: ActionFunctionArgs) {
 	})
 
 	if (response.status === 'success') {
-		return await redirectWithToast(safeRedirect(redirectTo.toString()), {
+		throw await redirectWithToast(redirectTo.toString(), {
 			title: 'Check your email',
 			description: `We've sent you an email with a link to reset your password`,
 			status: 'success',
 		})
 	} else {
-		return json(
+		return data(
 			{
+				status: 'error',
 				result: submission.reply({formErrors: [response.error.message]}),
-			},
+			} as const,
 			{status: 500},
 		)
 	}

@@ -45,10 +45,10 @@ export function InstagramTemplates({
 	const isLoading = useSpinDelay(isPending)
 
 	return (
-		<fetcher.Form {...getFormProps(form)} method="POST">
+		<fetcher.Form {...getFormProps(form)} method="POST" className="w-full">
 			<AuthenticityTokenInput />
 			<HoneypotInputs />
-			<div className="flex flex-col gap-6">
+			<div className="flex flex-col gap-6 w-ful">
 				{templateFieldlist.map((template, index) => (
 					<InstagramTemplateFieldset
 						config={template}

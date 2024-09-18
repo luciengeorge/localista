@@ -1,4 +1,4 @@
-import {CheckBadgeIcon} from '@heroicons/react/24/solid'
+import {CheckmarkBadge01Icon} from '@hugeicons/react'
 import {Form} from '@remix-run/react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
@@ -10,12 +10,14 @@ import {Spinner} from './spinner'
 import {Button} from './ui/button'
 import {Card, CardContent, CardHeader} from './ui/card'
 
-type LoaderReturnType = Awaited<ReturnType<typeof settingsLoader>>
+type LoaderReturnType = ReturnType<typeof settingsLoader>
 
 export function Connection({
 	connection,
 }: {
-	connection: LoaderReturnType['connections'][0]
+	connection: Awaited<
+		ReturnType<Awaited<LoaderReturnType>['json']>
+	>['connections'][0]
 }) {
 	const providerName = ProviderNameSchema.parse(connection.providerName)
 	const Icon = icons[providerName] as React.ComponentType<
@@ -31,25 +33,26 @@ export function Connection({
 					<div
 						className={cn({
 							'bg-red-500 rounded-full size-12 flex items-center justify-center':
-								connection.providerName === 'google',
+								connection.providerName === 'email',
 						})}
 					>
 						<Icon
 							className={cn(
-								connection.providerName === 'google' ? 'size-8' : 'size-12',
+								connection.providerName === 'email' ? 'size-8' : 'size-12',
 							)}
 						/>
 					</div>
 					<div>
 						<h3 className="text-lg font-semibold">{connection.providerName}</h3>
 						<p className="text-sm text-emerald-600 flex items-center gap-1">
-							Connected <CheckBadgeIcon className="size-4" />
+							Connected{' '}
+							<CheckmarkBadge01Icon className="size-4 fill-emerald-600 text-white" />
 						</p>
 					</div>
 				</div>
 			</CardHeader>
 			<CardContent className="flex items-center justify-end">
-				<Form method="post" action={`/integrations/${connection.providerName}`}>
+				<Form method="post" action={`/auth/${connection.providerName}/delete`}>
 					<AuthenticityTokenInput />
 					<HoneypotInputs />
 					<Button

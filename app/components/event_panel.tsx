@@ -1,7 +1,7 @@
 import {Link, useFetcher, useSearchParams} from '@remix-run/react'
 import {format} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
-import {useCallback, useEffect, useRef, useState} from 'react'
+import {useCallback, useEffect, useLayoutEffect, useState} from 'react'
 import {type loader} from '~/routes/events+/$id'
 import {formatAddress} from '~/utils/event_address'
 import {cn, formatDateTime} from '~/utils/misc'
@@ -16,6 +16,7 @@ import {
 	SheetFooter,
 	SheetHeader,
 } from './ui/sheet'
+import {Skeleton} from './ui/skeleton'
 
 export function EventPanel() {
 	const fetcher = useFetcher<typeof loader>()
@@ -23,9 +24,7 @@ export function EventPanel() {
 	const eventId = searchParams.get('eventId')
 
 	useEffect(() => {
-		if (!eventId) {
-			return
-		}
+		if (!eventId) return
 
 		if (
 			fetcher.state === 'idle' &&
@@ -46,13 +45,17 @@ export function EventPanel() {
 	const startDate = event ? toZonedTime(event.startDate, event.timezone) : null
 	const endDate = event ? toZonedTime(event.endDate, event.timezone) : null
 	const [imageLoaded, setImageLoaded] = useState(false)
-	const aspectRatio = useRef<HTMLDivElement>(null)
+	const [aspectRatioElement, setAspectRatioElement] =
+		useState<HTMLDivElement | null>(null)
 	const [height, setHeight] = useState(400)
 
-	useEffect(() => {
+	useLayoutEffect(() => {
+		if (!aspectRatioElement) return
+
 		function handleResize() {
-			if (!aspectRatio.current) return
-			setHeight(aspectRatio.current.clientHeight + 32)
+			if (!aspectRatioElement) return
+			const dimensions = aspectRatioElement.getBoundingClientRect()
+			setHeight(dimensions.height + 32)
 		}
 
 		handleResize()
@@ -61,7 +64,7 @@ export function EventPanel() {
 		return () => {
 			window.removeEventListener('resize', handleResize)
 		}
-	}, [])
+	}, [aspectRatioElement])
 
 	const onOpenChange = useCallback(
 		(open: boolean) => {
@@ -82,8 +85,8 @@ export function EventPanel() {
 							<div className="flex items-center justify-between">
 								{loading ? (
 									<>
-										<div className="h-5 w-48 bg-secondary-300 rounded-full animate-pulse" />
-										<div className="h-5 w-10 bg-secondary-300 rounded-full animate-pulse" />
+										<Skeleton className="h-5 w-48" />
+										<Skeleton className="h-5 w-10" />
 									</>
 								) : (
 									<>
@@ -97,26 +100,28 @@ export function EventPanel() {
 								)}
 							</div>
 							<div style={{minHeight: `${height}px`}}>
-								<AspectRatio ratio={1 / 1} ref={aspectRatio}>
-									{loading ? (
-										<div className="h-full w-full bg-secondary-300 rounded-lg my-4 animate-pulse" />
-									) : event.image?.variants[0]?.url ? (
-										<img
-											src={event.image.variants[0].url}
-											alt={event.title}
-											onLoad={() => setImageLoaded(true)}
-											className={cn(
-												'w-full h-full object-cover object-center my-4 rounded-lg',
-												{
-													'animate-bg-pulse': !imageLoaded,
-												},
-											)}
-										/>
-									) : (
-										<div className="h-full w-full bg-secondary-100 rounded-lg my-4  flex items-center justify-center">
-											<LocalistaEnvelope className="size-1/4" />
-										</div>
-									)}
+								<AspectRatio ratio={1 / 1}>
+									<div className="h-full w-full" ref={setAspectRatioElement}>
+										{loading ? (
+											<Skeleton className="h-full w-full my-4" />
+										) : event.image?.variants[0]?.url ? (
+											<img
+												src={event.image.variants[0].url}
+												alt={event.title}
+												onLoad={() => setImageLoaded(true)}
+												className={cn(
+													'w-full h-full object-cover object-center my-4 rounded-lg',
+													{
+														'animate-bg-pulse': !imageLoaded,
+													},
+												)}
+											/>
+										) : (
+											<div className="h-full w-full bg-secondary-100 rounded-lg my-4  flex items-center justify-center">
+												<LocalistaEnvelope className="size-1/4" />
+											</div>
+										)}
+									</div>
 								</AspectRatio>
 							</div>
 						</div>
@@ -131,10 +136,10 @@ export function EventPanel() {
 									<dd className="mt-1 text-sm text-secondary-950 sm:col-span-2">
 										{loading ? (
 											<div className="flex flex-col gap-2">
-												<div className="h-3 grow bg-secondary-300 rounded-full animate-pulse" />
-												<div className="h-3 grow bg-secondary-300 rounded-full animate-pulse" />
-												<div className="h-3 grow bg-secondary-300 rounded-full animate-pulse" />
-												<div className="h-3 w-3/4 bg-secondary-300 rounded-full animate-pulse" />
+												<Skeleton className="h-3 grow" />
+												<Skeleton className="h-3 grow" />
+												<Skeleton className="h-3 grow" />
+												<Skeleton className="h-3 w-3/4" />
 											</div>
 										) : (
 											<SheetDescription
@@ -151,7 +156,7 @@ export function EventPanel() {
 										Location
 									</dt>
 									{loading ? (
-										<div className="h-3 grow bg-secondary-300 rounded-full animate-pulse" />
+										<Skeleton className="h-3 grow" />
 									) : formattedAddress ? (
 										<dd className="mt-1 text-sm text-secondary-950 sm:col-span-2">
 											{formattedAddress}
@@ -167,7 +172,7 @@ export function EventPanel() {
 										Starts at
 									</dt>
 									{loading ? (
-										<div className="h-3 grow bg-secondary-300 rounded-full animate-pulse" />
+										<Skeleton className="h-3 grow" />
 									) : startDate ? (
 										<dd className="mt-1 text-sm text-secondary-950 sm:col-span-2">
 											<time dateTime={format(startDate, 'yyyy-MM-dd HH:mm')}>
@@ -185,7 +190,7 @@ export function EventPanel() {
 										Ends at
 									</dt>
 									{loading ? (
-										<div className="h-3 grow bg-secondary-300 rounded-full animate-pulse" />
+										<Skeleton className="h-3 grow" />
 									) : endDate ? (
 										<dd className="mt-1 text-sm text-secondary-950 sm:col-span-2">
 											<time dateTime={format(endDate, 'yyyy-MM-dd HH:mm')}>
@@ -204,7 +209,7 @@ export function EventPanel() {
 									</dt>
 									<dd className="mt-1 text-sm text-secondary-950 sm:col-span-2">
 										{loading ? (
-											<div className="h-3 grow bg-secondary-300 rounded-full animate-pulse" />
+											<Skeleton className="h-3 grow" />
 										) : (
 											<p>{event.capacity}</p>
 										)}

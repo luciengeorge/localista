@@ -1,6 +1,7 @@
 import {ArrowLeftIcon} from '@heroicons/react/24/outline'
 import {format} from 'date-fns'
 import instagramAvatarAssetUrl from '~/assets/images/avatar-instagram.webp'
+import {cn} from '~/utils/misc'
 import {InstagramHeartIcon} from './icons/instagram_heart_icon'
 import {InstagramPictureIcon} from './icons/instagram_picture_icon'
 import {InstagramMessageLink} from './instagram_message_link'
@@ -32,7 +33,11 @@ export function InstagramScreen({
 					<span className="text-base text-black p-[6px]">Austin Evans</span>
 				</div>
 			</div>
-			<div className="grow overflow-scroll scroll-snap-end">
+			<div
+				className={cn('grow overflow-scroll flex flex-col', {
+					'scroll-snap-end': message,
+				})}
+			>
 				<div className="flex flex-col gap-2 items-center justify-center mt-5 w-full">
 					<img
 						src={instagramAvatarAssetUrl}
@@ -58,7 +63,9 @@ export function InstagramScreen({
 					</button>
 				</div>
 				<div className="py-4 px-5 w-full flex items-center justify-center">
-					<span className="text-sm text-[#65686C]">{formattedTime}</span>
+					{message ? (
+						<span className="text-sm text-[#65686C]">{formattedTime}</span>
+					) : null}
 				</div>
 				<div className="flex flex-col items-end pr-4 pl-20 gap-1">
 					{links.map(link => (

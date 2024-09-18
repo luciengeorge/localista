@@ -5,6 +5,7 @@ import {
 	OAuth2Strategy,
 	type OAuth2StrategyVerifyParams,
 } from 'remix-auth-oauth2'
+import {EMAIL_PROVIDER_NAME} from '~/components/provider_connection_form'
 
 export const GOOGLE_REDIRECT_URI =
 	process.env.NODE_ENV === 'production'
@@ -66,7 +67,6 @@ export const GoogleStrategyDefaultScopes = [
 	'https://www.googleapis.com/auth/userinfo.profile',
 	'https://www.googleapis.com/auth/userinfo.email',
 ].join(GoogleStrategyScopeSeperator)
-export const GoogleStrategyDefaultName = 'google'
 
 function parseScope(scope: GoogleStrategyOptions['scope']) {
 	if (!scope) {
@@ -83,7 +83,7 @@ export class GoogleStrategy<User> extends OAuth2Strategy<
 	GoogleProfile,
 	GoogleExtraParams
 > {
-	public name = GoogleStrategyDefaultName
+	public name = EMAIL_PROVIDER_NAME
 	private readonly userInfoURL = 'https://www.googleapis.com/oauth2/v3/userinfo'
 
 	constructor(

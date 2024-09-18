@@ -5,22 +5,19 @@ import {Spinner} from '~/components/spinner.tsx'
 import {Button} from '~/components/ui/button.tsx'
 import {useIsPending} from '../utils/misc'
 
-// const SALESFORCE_PROVIDER_NAME = 'salesforce'
-const INSTAGRAN_PROVIDER_NAME = 'instagram'
-const GOOGLE_PROVIDER_NAME = 'google'
+export const INSTAGRAM_PROVIDER_NAME = 'instagram'
+export const EMAIL_PROVIDER_NAME = 'email'
 
 export const providerNames = [
-	// SALESFORCE_PROVIDER_NAME,
-	INSTAGRAN_PROVIDER_NAME,
-	GOOGLE_PROVIDER_NAME,
+	INSTAGRAM_PROVIDER_NAME,
+	EMAIL_PROVIDER_NAME,
 ] as const
 export const ProviderNameSchema = z.enum(providerNames)
 export type ProviderName = z.infer<typeof ProviderNameSchema>
 
 export const providerLabels: Record<ProviderName, string> = {
-	// [SALESFORCE_PROVIDER_NAME]: 'Salesforce',
-	[INSTAGRAN_PROVIDER_NAME]: 'Instagram',
-	[GOOGLE_PROVIDER_NAME]: 'Google',
+	[INSTAGRAM_PROVIDER_NAME]: 'Instagram',
+	[EMAIL_PROVIDER_NAME]: 'Email',
 } as const
 
 export function ProviderConnectionForm({

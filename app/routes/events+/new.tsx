@@ -2,7 +2,6 @@ import {getLocalTimeZone} from '@internationalized/date'
 import {unstable_data as data, type LinksFunction} from '@remix-run/node'
 import {useLoaderData} from '@remix-run/react'
 import {countries as countriesList} from 'countries-list'
-import {add, startOfHour, sub} from 'date-fns'
 import moment from 'moment-timezone'
 import eventFormStylesheetUrl from '~/assets/stylesheets/events/form.css?url'
 import {requireUser} from '~/utils/auth.server.ts'
@@ -22,18 +21,6 @@ export const loader = defineLoader(async ({request}) => {
 	await requireUser(request)
 
 	const localTimezone = getLocalTimeZone()
-	const now = new Date()
-	const currentDate = startOfHour(
-		add(
-			sub(now, {
-				minutes: now.getTimezoneOffset(),
-			}),
-			{
-				hours: 1,
-			},
-		),
-	)
-	const dateInOneHour = add(currentDate, {hours: 1})
 	const timezones = moment.tz.names().map(timezone => ({
 		id: timezone,
 		value: timezone,
@@ -54,8 +41,6 @@ export const loader = defineLoader(async ({request}) => {
 	return data({
 		localTimezone,
 		countries,
-		currentDate,
-		dateInOneHour,
 		timezones,
 		referrerRoute,
 		placeKitApiKey: process.env.PLACEKIT_API_KEY,
@@ -63,22 +48,13 @@ export const loader = defineLoader(async ({request}) => {
 })
 
 export default function NewEvent() {
-	const {
-		localTimezone,
-		currentDate,
-		dateInOneHour,
-		timezones,
-		placeKitApiKey,
-		countries,
-		referrerRoute,
-	} = useLoaderData<typeof loader>()
+	const {localTimezone, timezones, placeKitApiKey, countries, referrerRoute} =
+		useLoaderData<typeof loader>()
 	return (
 		<>
 			<H1 className="mb-10">Enter your event details</H1>
 			<EventForm
 				localTimezone={localTimezone}
-				currentDate={currentDate}
-				dateInOneHour={dateInOneHour}
 				timezones={timezones}
 				placeKitApiKey={placeKitApiKey}
 				countries={countries}
