@@ -116,17 +116,11 @@ export function NavbarMobile({links}: NavbarProps) {
 												<button
 													type="button"
 													className="flex items-center justify-center gap-3 group"
-													onClick={() => {
-														setOpen(prev => !prev)
-													}}
+													onClick={() => setOpen(prev => !prev)}
 												>
 													<div className="flex items-center justify-center">
 														<div className="rounded-full text-secondary-950 size-8 flex items-center justify-center">
-															<link.Icon
-																className={cn(
-																	'size-5 text-secondary-950 group-hover:text-primary',
-																)}
-															/>
+															<link.Icon className="size-5 text-secondary-950 group-hover:text-primary" />
 														</div>
 													</div>
 													<span className="text-secondary-700 group-hover:!text-primary">

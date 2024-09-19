@@ -26,7 +26,8 @@ export function formatAddress(
 	const addressParts = []
 
 	if (street && opts.street) addressParts.push(street)
-	if (street2 && opts.street2) addressParts.push(street2)
+	if (street2 && opts.street2 && !street?.includes(street2))
+		addressParts.push(street2)
 	if (city && opts.city) addressParts.push(city)
 	if (state && opts.state) addressParts.push(state)
 	if (postalCode && opts.postalCode) addressParts.push(postalCode)

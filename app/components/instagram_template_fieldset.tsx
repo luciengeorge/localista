@@ -108,7 +108,7 @@ export function InstagramTemplateFieldset({
 						</div>
 					</AccordionTrigger>
 					<AccordionContent className="pt-4">
-						<div className="grid md:grid-cols-2 gap-10 align-top">
+						<div className="grid grid-cols-1 md:grid-cols-2 gap-10 align-top">
 							<TextareaField
 								textareaProps={{
 									...getTextareaProps(template.body),
