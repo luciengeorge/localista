@@ -13,7 +13,7 @@ import {type loader as eventsLoader} from '~/routes/api+/events+/index'
 import {type loader as groupsLoader} from '~/routes/api+/groups+/index'
 import {CalendarHeartIcon} from './icons/calendar_heart_icon'
 import {ContactAddIcon} from './icons/contact_add_icon'
-import {ContactsIcon} from './icons/contacts_icon'
+import {GroupIcon} from './icons/group_icon'
 import {
 	CommandDialog,
 	CommandEmpty,
@@ -46,10 +46,10 @@ export function CommandMenu({
 			items: [
 				{name: 'Events', to: '/events', Icon: CalendarHeartIcon},
 				{name: 'New Event', to: '/events/new', Icon: CalendarAdd01Icon},
-				{name: 'Contacts', to: '/contacts', Icon: ContactsIcon},
+				{name: 'Contacts', to: '/contacts', Icon: UserMultipleIcon},
 				{name: 'Import Contacts', to: '/contacts/import', Icon: ContactAddIcon},
 				{name: 'Create Contact', to: '/contacts/new', Icon: UserAdd01Icon},
-				{name: 'Groups', to: '/groups', Icon: UserMultipleIcon},
+				{name: 'Groups', to: '/groups', Icon: GroupIcon},
 				{name: 'Create Group', to: '/groups/new', Icon: AddTeamIcon},
 				{name: 'Settings', to: '/settings', Icon: Cog8ToothIcon},
 				{name: 'Access', to: '/settings/users', Icon: SquareLock01Icon},
