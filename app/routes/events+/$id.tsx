@@ -57,7 +57,7 @@ export const loader = defineLoader(async ({request, params}) => {
 	const id = params.id
 	invariantResponse(id, 'Event ID is required', {status: 400})
 
-	const {client, user} = await requireUser(request)
+	const {client} = await requireUser(request)
 	const acceptLanguage = request.headers.get('accept-language')
 	const locale = acceptLanguage ? acceptLanguage.split(',')[0] : 'en-US'
 
