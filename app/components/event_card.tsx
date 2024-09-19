@@ -37,7 +37,7 @@ export function EventCard({
 	return (
 		<button
 			type="button"
-			className="text-left"
+			className="text-left hover:shadow rounded-xl transition-shadow"
 			onClick={() => setSearchParams({eventId: event.id})}
 		>
 			<Card>

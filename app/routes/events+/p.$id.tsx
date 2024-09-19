@@ -170,6 +170,7 @@ export default function PublicEvent() {
 		<div className="max-w-5xl mx-auto">
 			<div className="grid grid-cols-1 md:grid-cols-2 place-content-center gap-10">
 				<div className="flex flex-col gap-6">
+					<H1 className="md:hidden">{event.title}</H1>
 					<div
 						className={cn('w-full rounded-lg', {
 							'bg-secondary-100': !event.image?.variants[0]?.url,
@@ -210,7 +211,7 @@ export default function PublicEvent() {
 					</div>
 				</div>
 				<div className="flex flex-col gap-6">
-					<H1>{event.title}</H1>
+					<H1 className="hidden md:block">{event.title}</H1>
 					<div className="flex flex-col gap-6">
 						<div className="flex items-center gap-3">
 							<Calendar date={event.startDate} tz={event.timezone} />
