@@ -63,7 +63,7 @@ export default function SettingsIndex() {
 	return (
 		<>
 			<H1 className="mb-10">Integrations</H1>
-			<div className="grid md:grid-cols-2 lg:grid-cols-3 gap-10">
+			<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
 				{connections.map(connection => (
 					<Connection key={connection.id} connection={connection} />
 				))}

@@ -347,7 +347,7 @@ export default function EventDetails() {
 							/>
 						</div>
 					</div>
-					<div className="grid md:grid-cols-2 gap-10">
+					<div className="grid grid-cols-1 md:grid-cols-2 gap-10">
 						<div className="flex flex-col gap-4 justify-between order-2 sm:order-1">
 							<div className="flex flex-col sm:flex-row sm:items-center gap-3">
 								<Calendar date={event.startDate} tz={event.timezone} />

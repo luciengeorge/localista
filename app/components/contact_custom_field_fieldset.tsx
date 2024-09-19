@@ -129,7 +129,7 @@ export function ContactCustomFieldFieldset({
 				))
 				.with(CustomFieldDataType.MONEY, () => (
 					<>
-						<div className="grid md:grid-cols-2 gap-3 md:gap-10">
+						<div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-10">
 							<Field
 								inputProps={{
 									...getInputProps(contactCustomField.value, {

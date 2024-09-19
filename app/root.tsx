@@ -39,6 +39,7 @@ import {createToastHeaders, getToast} from '~/utils/toast.server.ts'
 import {parseWithZod} from '@conform-to/zod'
 import type {ShouldRevalidateFunction} from '@remix-run/react'
 import {NavbarSchema} from './components/navbar_desktop'
+import {useCurrentBreakpoint} from './hooks/use_breakpoint'
 import {validatePostRequest} from './utils/forms.server'
 import {
 	getCrmExpirationDate,
@@ -284,7 +285,7 @@ function Document({
 				<Meta />
 				<Links />
 			</head>
-			<body className="min-h-screen flex flex-col justify-start relative isolate">
+			<body className="min-h-dvh flex flex-col justify-start relative isolate">
 				<GlobalLoading />
 				<Toaster
 					position="top-center"
@@ -310,13 +311,14 @@ function Document({
 function App() {
 	const {env, toast, isPublicEventPage, isEventsIndexPage} =
 		useLoaderData<typeof loader>()
+	const breakpoint = useCurrentBreakpoint()
 
 	return (
 		<Document env={env}>
 			{toast ? <ShowToast toast={toast} /> : null}
 			<div className="flex flex-col md:flex-row w-dvw">
 				{!isPublicEventPage ? <Navbar /> : null}
-				<div className="grow h-screen overflow-scroll">
+				<div className="grow h-dvh overflow-scroll">
 					<main
 						className={cn('flex flex-col w-full h-full mx-auto', {
 							'max-w-screen-3xl': !isEventsIndexPage,
@@ -328,6 +330,11 @@ function App() {
 					</main>
 				</div>
 			</div>
+			{env.MODE === 'development' && breakpoint ? (
+				<div className="fixed bottom-2 right-2 size-8 text-white bg-secondary-800 rounded-full flex items-center justify-center text-xs">
+					{breakpoint}
+				</div>
+			) : null}
 		</Document>
 	)
 }

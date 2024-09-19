@@ -15,7 +15,7 @@ export function EventActions({eventId}: {eventId: string}) {
 	return (
 		<div className="border p-6 rounded-lg flex flex-col gap-10">
 			<h3 className="shrink-0">Actions</h3>
-			<div className="grid md:grid-cols-2 lg:grid-cols-3 gap-10">
+			<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
 				<Link to="./guests" prefetch="intent">
 					<Card className="flex flex-col justify-between">
 						<CardHeader className="items-end">

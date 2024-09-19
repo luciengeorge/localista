@@ -430,7 +430,7 @@ export function ContactForm({
 							<input {...getInputProps(fields.id, {type: 'hidden'})} />
 						) : null}
 
-						<div className="grid md:grid-cols-2 gap-x-10">
+						<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
 							<div>
 								<Label htmlFor={fields.preferredCommunicationChannel.id}>
 									Preferred Communication Channel
@@ -494,7 +494,7 @@ export function ContactForm({
 								</div>
 							</div>
 						</div>
-						<div className="grid md:grid-cols-2 gap-x-10">
+						<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
 							<Field
 								inputProps={{
 									...getInputProps(fields.email, {type: 'text'}),
@@ -520,7 +520,7 @@ export function ContactForm({
 								prefix={<AtIcon className="size-5 text-primary" />}
 							/>
 						</div>
-						<div className="grid md:grid-cols-2 gap-x-10">
+						<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
 							<Field
 								inputProps={{
 									...getInputProps(fields.firstName, {
@@ -546,7 +546,7 @@ export function ContactForm({
 								errors={fields.lastName.errors}
 							/>
 						</div>
-						<div className="grid md:grid-cols-2 gap-x-10">
+						<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
 							<Field
 								inputProps={{
 									...getInputProps(fields.birthdate, {

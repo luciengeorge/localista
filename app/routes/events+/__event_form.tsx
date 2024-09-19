@@ -459,7 +459,7 @@ export function EventForm({
 					submit
 				</button>
 				{event?.id ? <input type="hidden" name="id" value={event.id} /> : null}
-				<div className="grid md:grid-cols-2 gap-x-10">
+				<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
 					<div className="order-2 md:order-1">
 						<Field
 							inputProps={{
@@ -473,7 +473,7 @@ export function EventForm({
 							}}
 							errors={fields.title.errors}
 						/>
-						<div className={cn('grid md:grid-cols-2 gap-x-6')}>
+						<div className={cn('grid grid-cols-1 md:grid-cols-2 gap-x-6')}>
 							<DateTimePicker
 								startDate={fields.startDate}
 								endDate={fields.endDate}

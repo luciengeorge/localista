@@ -62,32 +62,32 @@ export function EventCard({
 					)}
 				</AspectRatio>
 				<CardHeader>
-					<div className="flex justify-between items-center gap-1">
-						<CardTitle className="text-ellipsis overflow-hidden text-nowrap">
-							{event.title}
-						</CardTitle>
+					<div className="flex justify-between items-center gap-2">
+						<div className="flex flex-col grow-0 text-ellipsis overflow-hidden text-nowrap">
+							<CardTitle className="text-ellipsis overflow-hidden text-nowrap">
+								{event.title}
+							</CardTitle>
+							<p className="text-base">
+								{formatTime(startDate, locale)} - {formatTime(endDate, locale)}{' '}
+								{getAbbreviation(event.timezone)}
+							</p>
+						</div>
 						<Calendar
 							date={event.startDate}
 							tz={event.timezone}
-							className="!mt-0"
+							className="!mt-0 shrink-0"
 							size="sm"
 						/>
 					</div>
-					<p className="text-base">
-						{formatTime(startDate, locale)} - {formatTime(endDate, locale)}{' '}
-						{getAbbreviation(event.timezone)}
-					</p>
 				</CardHeader>
 				<CardContent>
 					{address ? (
-						<>
-							<div className="flex items-center gap-2">
-								<PinLocationIcon className="size-5 text-primary" />
-								<span className="text-base text-ellipsis overflow-hidden text-nowrap">
-									{address}
-								</span>
-							</div>
-						</>
+						<div className="flex items-center gap-2 text-ellipsis overflow-hidden text-nowrap">
+							<PinLocationIcon className="size-5 text-primary shrink-0" />
+							<span className="text-base text-ellipsis overflow-hidden text-nowrap">
+								{address}
+							</span>
+						</div>
 					) : (
 						<p className="italic">No address provided</p>
 					)}
