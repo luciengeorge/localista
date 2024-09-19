@@ -37,7 +37,6 @@ import {PinLocationIcon} from '~/components/icons/pin_location_icon'
 import {SquareArrowUpRightIcon} from '~/components/icons/square_arrow_up_right_icon'
 import {TrashIcon} from '~/components/icons/trash_icon'
 import {YahooIcon} from '~/components/icons/yahoo_icon'
-import {Tasks} from '~/components/tasks'
 import {AspectRatio} from '~/components/ui/aspect-ratio'
 import {Button, buttonVariants} from '~/components/ui/button'
 import {Popover, PopoverContent, PopoverTrigger} from '~/components/ui/popover'
@@ -82,22 +81,11 @@ export const loader = defineLoader(async ({request, params}) => {
 					longitude: true,
 				},
 			},
-			tasks: {
-				where: {userId: user.id},
+			_count: {
 				select: {
-					id: true,
-					name: true,
-					dueDate: true,
-					user: {
-						select: {
-							id: true,
-							name: true,
-						},
-					},
-					eventId: true,
-					status: true,
+					guests: true,
+					templates: true,
 				},
-				orderBy: {dueDate: 'asc'},
 			},
 			image: {
 				select: {
@@ -481,8 +469,11 @@ export default function EventDetails() {
 						</div>
 					</div>
 				</div>
-				<EventActions eventId={event.id} />
-				<Tasks event={event} />
+				<EventActions
+					eventId={event.id}
+					guestCount={event._count.guests}
+					templateCount={event._count.templates}
+				/>
 			</div>
 			<Outlet />
 		</>
