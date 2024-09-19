@@ -1,5 +1,5 @@
+import {UserMultipleIcon} from '@hugeicons/react'
 import {Link} from '@remix-run/react'
-import {ContactsIcon} from './icons/contacts_icon'
 import {PencilEditIcon} from './icons/pencil_edit_icon'
 import {SendIcon} from './icons/send_icon'
 import {Card, CardContent, CardFooter, CardHeader} from './ui/card'
@@ -33,7 +33,7 @@ export function EventActions({eventId}: {eventId: string}) {
 						<CardContent className="flex flex-col items-center justify-center gap-10">
 							<div className="flex w-full flex-col items-center justify-center gap-6">
 								<div className="mx-auto flex size-20 flex-shrink-0 items-center justify-center rounded-full bg-background sm:mx-0">
-									<ContactsIcon
+									<UserMultipleIcon
 										className="size-10 text-primary"
 										aria-hidden="true"
 									/>
