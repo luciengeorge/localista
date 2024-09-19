@@ -27,7 +27,9 @@ export default function TemplatesIndex() {
 							>
 								<channel.Icon
 									className={cn(
-										channel.handle === 'email' ? 'size-8' : 'size-12',
+										channel.handle === 'email'
+											? 'size-8 text-white'
+											: 'size-12',
 									)}
 								/>
 							</div>

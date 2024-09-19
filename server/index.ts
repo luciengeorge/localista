@@ -138,7 +138,7 @@ app.use(
 				],
 				'script-src-elem': [
 					"'self'",
-					// "'strict-dynamic'",
+					"'strict-dynamic'",
 					...(MODE === 'development' ? ["'unsafe-eval'"] : []),
 					// @ts-expect-error
 					(_req, res) => `'nonce-${res.locals.cspNonce}'`,

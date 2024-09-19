@@ -14,7 +14,7 @@ export function ContactAvatar({
 	return (
 		<Avatar className={className}>
 			<AvatarImage src={contact.image?.variants[0].url} alt={fullName} />
-			<AvatarFallback className="bg-secondary-100 shrink-0 rounded-full size-10">
+			<AvatarFallback className="bg-secondary-100 shrink-0 rounded-full size-full">
 				{contact.firstName?.[0]?.toUpperCase()}
 				{contact.lastName?.[0]?.toUpperCase()}
 			</AvatarFallback>

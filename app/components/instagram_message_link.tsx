@@ -1,8 +1,8 @@
+import {CameraOff01Icon} from '@hugeicons/react'
 import {Link, useFetcher} from '@remix-run/react'
 import {useEffect} from 'react'
 import {useDebounce} from 'use-debounce'
 import {type loader as linksLoader} from '~/routes/api+/links'
-import {CameraOffIcon} from './icons/camera_off_icon'
 import {type LinkType} from './instagram_template_fieldset'
 
 export function InstagramMessageLink({link}: {link: LinkType}) {
@@ -51,7 +51,7 @@ export function InstagramMessageLink({link}: {link: LinkType}) {
 				/>
 			) : (
 				<div className="rounded-t-[18px] grow flex items-center justify-center">
-					<CameraOffIcon className="size-12 text-gray-700" />
+					<CameraOff01Icon className="size-12 text-gray-700" />
 				</div>
 			)}
 			<div className="p-3 border-t border-gray-300">

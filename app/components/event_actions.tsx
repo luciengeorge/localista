@@ -1,8 +1,6 @@
-import {UserMultipleIcon} from '@hugeicons/react'
+import {PencilEdit01Icon, SentIcon, UserMultipleIcon} from '@hugeicons/react'
 import {Link} from '@remix-run/react'
 import pluralize from 'pluralize'
-import {PencilEditIcon} from './icons/pencil_edit_icon'
-import {SendIcon} from './icons/send_icon'
 import {Badge} from './ui/badge'
 import {Card, CardContent, CardFooter, CardHeader} from './ui/card'
 
@@ -63,7 +61,7 @@ export function EventActions({
 						<CardContent className="flex flex-col items-center justify-center gap-10">
 							<div className="flex w-full flex-col items-center justify-center gap-6">
 								<div className="mx-auto flex size-20 flex-shrink-0 items-center justify-center rounded-full bg-background sm:mx-0">
-									<PencilEditIcon
+									<PencilEdit01Icon
 										className="size-10 text-primary"
 										aria-hidden="true"
 									/>
@@ -84,7 +82,7 @@ export function EventActions({
 						<CardContent className="flex flex-col items-center justify-center gap-10 grow">
 							<div className="flex w-full flex-col items-center justify-center gap-6">
 								<div className="mx-auto flex size-20 flex-shrink-0 items-center justify-center rounded-full bg-background sm:mx-0">
-									<SendIcon
+									<SentIcon
 										className="size-10 text-primary"
 										aria-hidden="true"
 									/>

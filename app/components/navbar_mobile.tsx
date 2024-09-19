@@ -1,5 +1,5 @@
 import {ArrowLeftStartOnRectangleIcon} from '@heroicons/react/24/outline'
-import {type HugeiconsProps} from '@hugeicons/react'
+import {Menu02Icon, type HugeiconsProps} from '@hugeicons/react'
 import {Form, NavLink, useLoaderData} from '@remix-run/react'
 import {useState} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
@@ -8,7 +8,6 @@ import {match} from 'ts-pattern'
 import {type loader as rootLoader} from '~/root'
 import {cn} from '~/utils/misc'
 import {CommandMenu} from './command_menu'
-import {HamburgerMenuIcon} from './icons/hamburger_menu_icon'
 import {
 	Sheet,
 	SheetContent,
@@ -19,15 +18,17 @@ import {
 
 interface ButtonLinkInterface {
 	text: string
-	Icon: React.ComponentType<React.SVGProps<SVGSVGElement>>
+	Icon: React.FC<
+		Omit<HugeiconsProps, 'ref'> & React.RefAttributes<SVGSVGElement>
+	>
 	type: 'button'
 }
 
 interface NavigationLinkInterface {
 	text: string
-	Icon:
-		| React.ComponentType<React.SVGProps<SVGSVGElement>>
-		| React.FC<Omit<HugeiconsProps, 'ref'> & React.RefAttributes<SVGSVGElement>>
+	Icon: React.FC<
+		Omit<HugeiconsProps, 'ref'> & React.RefAttributes<SVGSVGElement>
+	>
 	type: 'link'
 	to: string
 }
@@ -55,7 +56,7 @@ export function NavbarMobile({links}: NavbarProps) {
 		<div className="md:hidden">
 			<Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
 				<SheetTrigger className="p-6">
-					<HamburgerMenuIcon />
+					<Menu02Icon />
 				</SheetTrigger>
 				<SheetContent className="bg-white flex flex-col h-full" side={side}>
 					<SheetHeader className="items-start">

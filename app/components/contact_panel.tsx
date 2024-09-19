@@ -1,3 +1,4 @@
+import {MinusSignIcon} from '@hugeicons/react'
 import {Link, useFetcher} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {useCallback, useEffect} from 'react'
@@ -6,7 +7,6 @@ import {type EditableContact} from '~/routes/contacts+/__contact_form'
 import {formatDate} from '~/utils/misc'
 import {ContactAvatar} from './contact_avatar'
 import {CustomField} from './custom_field'
-import {MinusSignIcon} from './icons/minus_icon'
 import {Sheet, SheetContent, SheetHeader, SheetTitle} from './ui/sheet'
 
 export function ContactPanel({
@@ -62,7 +62,7 @@ export function ContactPanel({
 												{loading ? null : (
 													<ContactAvatar
 														contact={contact}
-														className="bg-transparent !size-auto h-full w-full !text-mega text-secondary"
+														className="bg-transparent size-10 font-semibold text-secondary"
 													/>
 												)}
 											</div>

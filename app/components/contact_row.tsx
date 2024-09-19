@@ -1,4 +1,5 @@
 import {MinusIcon} from '@heroicons/react/24/outline'
+import {ArrowExpandIcon, Delete02Icon, PencilEdit02Icon} from '@hugeicons/react'
 import {type SerializeFrom} from '@remix-run/node'
 import {Link, useFetcher} from '@remix-run/react'
 import {capitalCase} from 'change-case'
@@ -18,9 +19,6 @@ import {
 	TOGGLE_COLUMN_INTENT,
 } from './create_contact_tag_form'
 import {CustomField} from './custom_field'
-import {ArrowExpandIcon} from './icons/arrow_expand_icon'
-import {EditIcon} from './icons/edit_icon'
-import {TrashIcon} from './icons/trash_icon'
 import {Button, buttonVariants} from './ui/button'
 import {TableCell, TableRow} from './ui/table'
 
@@ -201,7 +199,7 @@ export function ContactRow({
 						}
 						prefetch="intent"
 					>
-						<EditIcon className="size-5" />
+						<PencilEdit02Icon className="size-5" />
 						<span className="sr-only">Edit {fullName}</span>
 					</Link>
 					<Button
@@ -210,7 +208,7 @@ export function ContactRow({
 						onClick={() => setOpen(true)}
 						className="size-5 !p-0 items-center justify-center text-destructive group focus:outline-none"
 					>
-						<TrashIcon className="w-full h-full group-hover:text-red-700" />
+						<Delete02Icon className="w-full h-full group-hover:text-red-700" />
 						<span className="sr-only">Delete</span>
 					</Button>
 					<ConfirmDeleteDialog

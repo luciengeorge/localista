@@ -1,4 +1,4 @@
-import {Add01Icon} from '@hugeicons/react'
+import {Add01Icon, CalendarAdd01Icon} from '@hugeicons/react'
 import {
 	unstable_data as data,
 	unstable_defineLoader as defineLoader,
@@ -8,7 +8,6 @@ import homebgAssetUrl from '~/assets/images/home_bg.svg'
 import {EventCard} from '~/components/event_card'
 import {EventPanel} from '~/components/event_panel'
 import {H1} from '~/components/h1'
-import {CalendarAddIcon} from '~/components/icons/calendar_add_icon'
 import {Logo} from '~/components/icons/logo'
 import {buttonVariants} from '~/components/ui/button'
 import {requireUser} from '~/utils/auth.server.ts'
@@ -81,7 +80,7 @@ export default function Events() {
 							'gap-3',
 						)}
 					>
-						<CalendarAddIcon className="mx-auto size-6" />
+						<CalendarAdd01Icon className="mx-auto size-6" />
 						Create event
 					</Link>
 				</div>

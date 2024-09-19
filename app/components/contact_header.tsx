@@ -4,9 +4,9 @@ import {
 	ChevronDownIcon,
 	ChevronUpDownIcon,
 	ChevronUpIcon,
-	EyeSlashIcon,
 	XMarkIcon,
 } from '@heroicons/react/24/outline'
+import {ViewOffIcon} from '@hugeicons/react'
 import {type CustomFieldDataType} from '@prisma/client'
 import {Link, useFetcher, useSearchParams} from '@remix-run/react'
 import {capitalCase} from 'change-case'
@@ -110,7 +110,7 @@ export function ContactHeader({
 					) : null}
 					{hidingEnabled ? (
 						<DropdownMenuItem className="gap-3" onClick={handleOnClick}>
-							<EyeSlashIcon className="size-4" /> Hide
+							<ViewOffIcon className="size-4" /> Hide
 						</DropdownMenuItem>
 					) : null}
 					{customFieldId ? (

@@ -14,6 +14,12 @@ import {Link, useFetcher, useLoaderData} from '@remix-run/react'
 import {camelCase, capitalCase} from 'change-case'
 import parsecurrency from 'parsecurrency'
 
+import {
+	Cancel01Icon,
+	CloudDownloadIcon,
+	CloudUploadIcon,
+	File01Icon,
+} from '@hugeicons/react'
 import {useCallback, useMemo, useRef, useState} from 'react'
 import {useDropzone} from 'react-dropzone-esm'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
@@ -27,11 +33,6 @@ import {
 	ImportContactSchema,
 } from '~/components/contact_import_form'
 import {ErrorList} from '~/components/forms'
-import {CancelIcon} from '~/components/icons/cancel_icon'
-import {CloudDownloadIcon} from '~/components/icons/cloud_download_icon'
-import {CloudUploadIcon} from '~/components/icons/cloud_upload_icon'
-import {ContactAddIcon} from '~/components/icons/contact_add_icon'
-import {FileIcon} from '~/components/icons/file_icon'
 import {Spinner} from '~/components/spinner'
 import {Button, buttonVariants} from '~/components/ui/button'
 import {
@@ -441,8 +442,7 @@ export default function ContactImport() {
 		<div className="mt-3 sm:mt-0 text-left w-full gap-10">
 			<div className="flex w-full items-center justify-center">
 				<h3 className="text-center font-semibold leading-6 text-gray-900 flex items-center gap-3 mb-5 shrink-0">
-					Import Your Contacts{' '}
-					<ContactAddIcon className="size-10 !text-secondary-900" />
+					Import Your Contacts
 				</h3>
 			</div>
 			<div className="flex flex-col gap-1">
@@ -483,14 +483,14 @@ export default function ContactImport() {
 									className='absolute top-3 right-3 hover:text-primary-700 hover:no-underline items-center group-has-[input[aria-invalid="true"]]:!text-destructive'
 									onClick={clearFileUpload}
 								>
-									Clear <CancelIcon className="size-4" />
+									Clear <Cancel01Icon className="size-4" />
 								</Button>
 								{files.map(file => (
 									<div
 										className="flex flex-col justify-center items-center gap-3 text-secondary-900"
 										key={file.name}
 									>
-										<FileIcon className='size-16 group-has-[input[aria-invalid="true"]]:!text-destructive' />
+										<File01Icon className='size-16 group-has-[input[aria-invalid="true"]]:!text-destructive' />
 										<p className='group-has-[input[aria-invalid="true"]]:!text-destructive'>
 											{file.name}
 										</p>

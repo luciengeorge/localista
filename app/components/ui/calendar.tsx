@@ -1,4 +1,5 @@
 import {type FieldMetadata, useInputControl} from '@conform-to/react'
+import {Calendar02Icon} from '@hugeicons/react'
 import {ChevronLeftIcon, ChevronRightIcon} from '@radix-ui/react-icons'
 import {format, getHours, getMinutes, isBefore, startOfDay} from 'date-fns'
 import * as React from 'react'
@@ -14,7 +15,6 @@ import {useBreakpoint} from '~/hooks/use_breakpoint'
 import {type EventFormSchema} from '~/routes/events+/__event_form'
 import {cn} from '~/utils/misc'
 import {ErrorList} from '../forms'
-import {CalendarIcon} from '../icons/calendar_icon'
 import {Label} from '../label'
 import {Popover, PopoverContent, PopoverTrigger} from './popover'
 import {
@@ -184,7 +184,7 @@ export function DateTimePicker(props: DateTimePickerProps) {
 							{'text-muted-foreground': !startDate.value},
 						)}
 					>
-						<CalendarIcon className="mr-2 h-4 w-4 shrink-0" />
+						<Calendar02Icon className="mr-2 h-4 w-4 shrink-0" />
 						{startDate.value ? (
 							isSingleDay ? (
 								<>

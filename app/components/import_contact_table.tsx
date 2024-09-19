@@ -3,6 +3,7 @@ import {
 	CheckIcon,
 	ChevronDownIcon,
 } from '@heroicons/react/24/outline'
+import {MinusSignIcon} from '@hugeicons/react'
 import {CustomFieldDataType} from '@prisma/client'
 import {
 	flexRender,
@@ -32,7 +33,6 @@ import {
 } from '~/routes/contacts_+/import'
 import {cn} from '~/utils/misc'
 import {type MatchesControl} from './contact_import_form'
-import {MinusSignIcon} from './icons/minus_icon'
 import {Button} from './ui/button'
 import {Popover, PopoverContent, PopoverTrigger} from './ui/popover'
 

@@ -1,6 +1,6 @@
 import {ArrowRightIcon} from '@heroicons/react/24/outline'
+import {InformationCircleIcon} from '@hugeicons/react'
 import {useCallback, useState} from 'react'
-import {InformationCircleIcon} from './icons/information_circle_icon'
 import {Popover, PopoverContent, PopoverTrigger} from './ui/popover'
 
 export function TemplateVariables({

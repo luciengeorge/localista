@@ -1,3 +1,4 @@
+import {PinLocation03Icon} from '@hugeicons/react'
 import {useSearchParams} from '@remix-run/react'
 import {toZonedTime} from 'date-fns-tz'
 import {useState} from 'react'
@@ -6,7 +7,6 @@ import {formatAddress} from '~/utils/event_address.ts'
 import {cn, formatTime, getAbbreviation} from '~/utils/misc.tsx'
 import {Calendar} from './calendar.tsx'
 import {LocalistaEnvelope} from './icons/localista_envelope.tsx'
-import {PinLocationIcon} from './icons/pin_location_icon.tsx'
 import {AspectRatio} from './ui/aspect-ratio.tsx'
 import {Card, CardContent, CardHeader, CardTitle} from './ui/card.tsx'
 
@@ -83,7 +83,7 @@ export function EventCard({
 				<CardContent>
 					{address ? (
 						<div className="flex items-center gap-2 text-ellipsis overflow-hidden text-nowrap">
-							<PinLocationIcon className="size-5 text-primary shrink-0" />
+							<PinLocation03Icon className="size-5 text-primary shrink-0" />
 							<span className="text-base text-ellipsis overflow-hidden text-nowrap">
 								{address}
 							</span>
