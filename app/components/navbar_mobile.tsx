@@ -1,4 +1,5 @@
 import {ArrowLeftStartOnRectangleIcon} from '@heroicons/react/24/outline'
+import {type HugeiconsProps} from '@hugeicons/react'
 import {Form, NavLink, useLoaderData} from '@remix-run/react'
 import {useState} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
@@ -24,7 +25,9 @@ interface ButtonLinkInterface {
 
 interface NavigationLinkInterface {
 	text: string
-	Icon: React.ComponentType<React.SVGProps<SVGSVGElement>>
+	Icon:
+		| React.ComponentType<React.SVGProps<SVGSVGElement>>
+		| React.FC<Omit<HugeiconsProps, 'ref'> & React.RefAttributes<SVGSVGElement>>
 	type: 'link'
 	to: string
 }

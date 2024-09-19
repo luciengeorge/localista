@@ -1,6 +1,6 @@
 import {Cog8ToothIcon} from '@heroicons/react/24/outline'
+import {UserMultipleIcon} from '@hugeicons/react'
 import {CalendarHeartIcon} from './icons/calendar_heart_icon'
-import {ContactsIcon} from './icons/contacts_icon'
 import {GroupIcon} from './icons/group_icon'
 import {SearchIcon} from './icons/search_icon'
 import {NavbarDesktop} from './navbar_desktop'
@@ -28,7 +28,7 @@ export function Navbar() {
 		{
 			text: 'CRM',
 			to: '/contacts',
-			Icon: ContactsIcon,
+			Icon: UserMultipleIcon,
 			type: 'link',
 		},
 		{
