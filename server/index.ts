@@ -131,14 +131,14 @@ app.use(
 				'default-src': ["'self'"],
 				'script-src': [
 					"'self'",
-					"'strict-dynamic'",
+					// "'strict-dynamic'",
 					...(MODE === 'development' ? ["'unsafe-eval'"] : []),
 					// @ts-expect-error
 					(_req, res) => `'nonce-${res.locals.cspNonce}'`,
 				],
 				'script-src-elem': [
 					"'self'",
-					"'strict-dynamic'",
+					// "'strict-dynamic'",
 					...(MODE === 'development' ? ["'unsafe-eval'"] : []),
 					// @ts-expect-error
 					(_req, res) => `'nonce-${res.locals.cspNonce}'`,
