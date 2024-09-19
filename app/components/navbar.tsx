@@ -1,8 +1,10 @@
-import {Cog8ToothIcon} from '@heroicons/react/24/outline'
-import {UserMultipleIcon} from '@hugeicons/react'
-import {CalendarHeartIcon} from './icons/calendar_heart_icon'
-import {GroupIcon} from './icons/group_icon'
-import {SearchIcon} from './icons/search_icon'
+import {
+	CalendarLove01Icon,
+	Search02Icon,
+	Settings01Icon,
+	UserGroupIcon,
+	UserMultipleIcon,
+} from '@hugeicons/react'
 import {NavbarDesktop} from './navbar_desktop'
 import {NavbarMobile} from './navbar_mobile'
 
@@ -10,19 +12,19 @@ export function Navbar() {
 	const links = [
 		{
 			text: 'Search',
-			Icon: SearchIcon,
+			Icon: Search02Icon,
 			type: 'button',
 		},
 		{
 			text: 'Settings',
 			to: '/settings',
-			Icon: Cog8ToothIcon,
+			Icon: Settings01Icon,
 			type: 'link',
 		},
 		{
 			text: 'Events',
 			to: '/events',
-			Icon: CalendarHeartIcon,
+			Icon: CalendarLove01Icon,
 			type: 'link',
 		},
 		{
@@ -34,7 +36,7 @@ export function Navbar() {
 		{
 			text: 'Groups',
 			to: '/groups',
-			Icon: GroupIcon,
+			Icon: UserGroupIcon,
 			type: 'link',
 		},
 	] as const

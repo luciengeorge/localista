@@ -1,5 +1,10 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {
+	Delete02Icon,
+	PencilEdit01Icon,
+	UserRemove02Icon,
+} from '@hugeicons/react'
+import {
 	CustomFieldType,
 	type Contact,
 	type ContactImage,
@@ -17,9 +22,6 @@ import {useState} from 'react'
 import {ConfirmDeleteDialog} from '~/components/confirm_delete_dialog'
 import {ContactsTable, EmptyState} from '~/components/contacts_table'
 import {H1} from '~/components/h1'
-import {EditIcon} from '~/components/icons/edit_icon'
-import {TrashIcon} from '~/components/icons/trash_icon'
-import {UserRemoveIcon} from '~/components/icons/user_remove_icon'
 import {buttonVariants} from '~/components/ui/button'
 import {
 	BASE,
@@ -205,7 +207,7 @@ export default function Group() {
 								'group flex flex-col items-center justify-center h-auto',
 							)}
 						>
-							<EditIcon className="size-6" />
+							<PencilEdit01Icon className="size-6" />
 						</Link>
 						<button
 							type="button"
@@ -213,7 +215,7 @@ export default function Group() {
 							className="p-0 flex items-center justify-center text-destructive group focus:outline-none text-xs"
 						>
 							<span className="sr-only">delete group</span>
-							<TrashIcon className="size-6" />
+							<Delete02Icon className="size-6" />
 						</button>
 						<ConfirmDeleteDialog
 							id={group.id}
@@ -234,7 +236,7 @@ export default function Group() {
 				>
 					<EmptyState>
 						<div className="flex flex-col items-center justify-center gap-3">
-							<UserRemoveIcon className="size-24" />
+							<UserRemove02Icon className="size-24" />
 							<h3>You have no contacts</h3>
 							<span className="text-center">
 								But you're in the right place! Start by building your CRM

@@ -1,3 +1,4 @@
+import {MinusSignIcon} from '@hugeicons/react'
 import {CustomFieldDataType} from '@prisma/client'
 import {Link} from '@remix-run/react'
 import currency from 'currency.js'
@@ -14,7 +15,6 @@ import {
 	isObjectEmpty,
 	parseCustomFieldData,
 } from '~/utils/misc'
-import {MinusSignIcon} from './icons/minus_icon'
 import {buttonVariants} from './ui/button'
 
 export const CustomFieldDefaultSchema = z.object({

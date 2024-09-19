@@ -1,3 +1,18 @@
+import {
+	ArrowTurnBackwardIcon,
+	ArrowTurnForwardIcon,
+	CodeIcon,
+	LeftToRightListBulletIcon,
+	LeftToRightListNumberIcon,
+	Link04Icon,
+	QuoteDownIcon,
+	SourceCodeIcon,
+	TextBoldIcon,
+	TextClearIcon,
+	TextItalicIcon,
+	TextStrikethroughIcon,
+	TextUnderlineIcon,
+} from '@hugeicons/react'
 import Link from '@tiptap/extension-link'
 import Placeholder from '@tiptap/extension-placeholder'
 import TextStyle from '@tiptap/extension-text-style'
@@ -10,19 +25,6 @@ import {toast} from 'sonner'
 import {useHydrated} from '~/hooks/use_hydrated'
 import {useNonce} from '~/providers/nonce_provider'
 import {cn} from '~/utils/misc'
-import {BulletListIcon} from './icons/bullet_list_icon'
-import {CodeBlockIcon} from './icons/code_block_icon'
-import {LinkIcon} from './icons/link_icon'
-import {NumberedListIcon} from './icons/numbered_list_icon'
-import {QuoteDownIcon} from './icons/quote_down_icon'
-import {RedoIcon} from './icons/redo_icon'
-import {SourceCodeIcon} from './icons/source_code_icon'
-import {TextBoldIcon} from './icons/text_bold_icon'
-import {TextClearIcon} from './icons/text_clear_icon'
-import {TextItalicIcon} from './icons/text_italic_icon'
-import {TextStrikethroughIcon} from './icons/text_strikethrough_icon'
-import {TextUnderlineIcon} from './icons/text_underline_icon'
-import {UndoIcon} from './icons/undo_icon'
 import {Label} from './label'
 import {Button, buttonVariants} from './ui/button'
 import {
@@ -343,7 +345,7 @@ function TipTapMenuBar({editor}: {editor: Editor}) {
 							'bg-accent text-accent-foreground': editor.isActive('link'),
 						})}
 					>
-						<LinkIcon className="size-4" />
+						<Link04Icon className="size-4" />
 					</ToggleGroupItem>
 					<ToggleGroupItem
 						type="button"
@@ -353,7 +355,7 @@ function TipTapMenuBar({editor}: {editor: Editor}) {
 							'bg-accent text-accent-foreground': editor.isActive('bulletList'),
 						})}
 					>
-						<BulletListIcon className="size-4" />
+						<LeftToRightListBulletIcon className="size-4" />
 					</ToggleGroupItem>
 					<ToggleGroupItem
 						type="button"
@@ -364,7 +366,7 @@ function TipTapMenuBar({editor}: {editor: Editor}) {
 								editor.isActive('orderedList'),
 						})}
 					>
-						<NumberedListIcon className="size-4" />
+						<LeftToRightListNumberIcon className="size-4" />
 					</ToggleGroupItem>
 					<ToggleGroupItem
 						type="button"
@@ -374,7 +376,7 @@ function TipTapMenuBar({editor}: {editor: Editor}) {
 							'bg-accent text-accent-foreground': editor.isActive('codeBlock'),
 						})}
 					>
-						<CodeBlockIcon className="size-4" />
+						<CodeIcon className="size-4" />
 					</ToggleGroupItem>
 					<ToggleGroupItem
 						type="button"
@@ -392,7 +394,7 @@ function TipTapMenuBar({editor}: {editor: Editor}) {
 						onClick={() => editor.chain().focus().undo().run()}
 						disabled={!editor.can().chain().focus().undo().run()}
 					>
-						<UndoIcon className="size-4" />
+						<ArrowTurnBackwardIcon className="size-4" />
 					</ToggleGroupItem>
 					<ToggleGroupItem
 						type="button"
@@ -400,7 +402,7 @@ function TipTapMenuBar({editor}: {editor: Editor}) {
 						onClick={() => editor.chain().focus().redo().run()}
 						disabled={!editor.can().chain().focus().redo().run()}
 					>
-						<RedoIcon className="size-4" />
+						<ArrowTurnForwardIcon className="size-4" />
 					</ToggleGroupItem>
 				</ToggleGroup>
 			</div>

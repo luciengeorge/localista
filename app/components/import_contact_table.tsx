@@ -1,8 +1,9 @@
 import {
-	ArrowRightIcon,
-	CheckIcon,
-	ChevronDownIcon,
-} from '@heroicons/react/24/outline'
+	ArrowDown02Icon,
+	ArrowRight02Icon,
+	MinusSignIcon,
+	Tick02Icon,
+} from '@hugeicons/react'
 import {CustomFieldDataType} from '@prisma/client'
 import {
 	flexRender,
@@ -32,7 +33,6 @@ import {
 } from '~/routes/contacts_+/import'
 import {cn} from '~/utils/misc'
 import {type MatchesControl} from './contact_import_form'
-import {MinusSignIcon} from './icons/minus_icon'
 import {Button} from './ui/button'
 import {Popover, PopoverContent, PopoverTrigger} from './ui/popover'
 
@@ -258,7 +258,7 @@ function Header({
 			{header.isPlaceholder ? null : (
 				<div className="flex items-center justify-center gap-3">
 					{flexRender(header.column.columnDef.header, header.getContext())}
-					<ArrowRightIcon className="size-3" />
+					<ArrowRight02Icon className="size-3" />
 					<Popover open={open}>
 						<PopoverTrigger
 							className={cn(
@@ -270,7 +270,7 @@ function Header({
 							onClick={() => setOpen(prev => !prev)}
 						>
 							{headerValue}
-							<ChevronDownIcon
+							<ArrowDown02Icon
 								className="-mr-1 size-3 text-secondary-400"
 								aria-hidden="true"
 							/>
@@ -297,7 +297,7 @@ function Header({
 								>
 									{field}
 									{headerId && matches[headerId] === field ? (
-										<CheckIcon className="size-4 text-primary" />
+										<Tick02Icon className="size-4 text-primary" />
 									) : null}
 								</Button>
 							))}
@@ -326,7 +326,7 @@ function Header({
 								>
 									{capitalCase(customDataType)}
 									{headerId && matches[headerId] === customDataType ? (
-										<CheckIcon className="size-4 text-primary" />
+										<Tick02Icon className="size-4 text-primary" />
 									) : null}
 								</Button>
 							))}

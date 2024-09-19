@@ -1,9 +1,6 @@
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint} from '@conform-to/zod'
-import {
-	ArrowLeftStartOnRectangleIcon,
-	ChevronDoubleRightIcon,
-} from '@heroicons/react/24/outline'
+import {ArrowRightDoubleIcon, Logout03Icon} from '@hugeicons/react'
 import {Form, useFetcher, useLoaderData} from '@remix-run/react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
@@ -86,7 +83,7 @@ export function NavbarDesktop({links}: NavbarProps) {
 									type="submit"
 								>
 									<span className="sr-only">Expand navbar</span>
-									<ChevronDoubleRightIcon
+									<ArrowRightDoubleIcon
 										className={cn(
 											'size-6 text-secondary-950 group-hover:text-primary',
 											{
@@ -125,7 +122,7 @@ export function NavbarDesktop({links}: NavbarProps) {
 										},
 									)}
 								>
-									<ArrowLeftStartOnRectangleIcon className="size-5 text-secondary-950 group-hover:text-primary" />
+									<Logout03Icon className="size-5 text-secondary-950 group-hover:text-primary" />
 								</div>
 							</div>
 							<span

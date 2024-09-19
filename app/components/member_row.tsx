@@ -1,11 +1,10 @@
+import {ArrowExpandIcon, Delete02Icon} from '@hugeicons/react'
 import {type SerializeFrom} from '@remix-run/node'
 import {useState} from 'react'
 import {type Member} from '~/routes/groups_+/$id'
 import {cn} from '~/utils/misc'
 import {ConfirmDeleteDialog} from './confirm_delete_dialog'
 import {ContactAvatar} from './contact_avatar'
-import {ArrowExpandIcon} from './icons/arrow_expand_icon'
-import {TrashIcon} from './icons/trash_icon'
 
 export function MemberRow({
 	member,
@@ -77,7 +76,7 @@ export function MemberRow({
 						onClick={() => setOpen(true)}
 						className="p-0 flex items-center justify-center text-destructive group focus:outline-none"
 					>
-						<TrashIcon className="size-5 group-hover:text-red-700" />
+						<Delete02Icon className="size-5 group-hover:text-red-700" />
 						<span className="sr-only">Delete</span>
 					</button>
 					<ConfirmDeleteDialog

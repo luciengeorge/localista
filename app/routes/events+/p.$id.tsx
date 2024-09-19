@@ -1,5 +1,9 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {ChevronDownIcon} from '@heroicons/react/24/outline'
+import {
+	ArrowDown01Icon,
+	PinLocation03Icon,
+	SquareArrowUpRightIcon,
+} from '@hugeicons/react'
 import {unstable_defineLoader as defineLoader} from '@remix-run/node'
 import {Link, useLoaderData} from '@remix-run/react'
 import {google, ics, office365, outlook, yahoo} from 'calendar-link'
@@ -14,8 +18,6 @@ import {GoogleCalendarIcon} from '~/components/icons/google_calendar_icon'
 import {LocalistaEnvelope} from '~/components/icons/localista_envelope'
 import {MicrosoftIcon} from '~/components/icons/microsoft_icon'
 import {OutlookIcon} from '~/components/icons/outlook_icon'
-import {PinLocationIcon} from '~/components/icons/pin_location_icon'
-import {SquareArrowUpRightIcon} from '~/components/icons/square_arrow_up_right_icon'
 import {YahooIcon} from '~/components/icons/yahoo_icon'
 import {AspectRatio} from '~/components/ui/aspect-ratio'
 import {buttonVariants} from '~/components/ui/button'
@@ -236,7 +238,7 @@ export default function PublicEvent() {
 									to={mapLink}
 								>
 									<div className="flex items-center justify-center size-11 bg-white/50 border border-primary rounded-lg">
-										<PinLocationIcon className="size-5 text-primary" />
+										<PinLocation03Icon className="size-5 text-primary" />
 									</div>
 									<div className="flex flex-col">
 										<div className="flex items-center gap-3">
@@ -256,7 +258,7 @@ export default function PublicEvent() {
 										'w-max gap-3',
 									)}
 								>
-									Add to Calendar <ChevronDownIcon className="size-4" />
+									Add to Calendar <ArrowDown01Icon className="size-4" />
 								</PopoverTrigger>
 								<PopoverContent className="min-w-[180px]">
 									{calendarLinks.map(({name, to, Icon}) => (

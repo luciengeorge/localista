@@ -1,9 +1,9 @@
+import {Cancel01Icon} from '@hugeicons/react'
 import {type ContactTag, type Tag} from '@prisma/client'
 import {useFetcher} from '@remix-run/react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {type action as deleteContactTagAction} from '~/routes/contactTags+/$id'
-import {CancelIcon} from './icons/cancel_icon'
 import {Badge} from './ui/badge'
 
 export function ContactTagForm({
@@ -21,7 +21,7 @@ export function ContactTagForm({
 				<HoneypotInputs />
 				<button type="submit" className="flex items-center">
 					<span className="sr-only">delete tag</span>
-					<CancelIcon className="size-3" />
+					<Cancel01Icon className="size-3" />
 				</button>
 			</fetcher.Form>
 			{contactTag.tag.name}

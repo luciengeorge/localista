@@ -1,4 +1,4 @@
-import {ExclamationTriangleIcon} from '@heroicons/react/24/outline'
+import {Alert01Icon} from '@hugeicons/react'
 import {Form} from '@remix-run/react'
 import {capitalCase, sentenceCase} from 'change-case'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
@@ -32,10 +32,7 @@ export function ConfirmDeleteDialog({
 			<DialogContent>
 				<div className="sm:flex sm:items-start">
 					<div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-red-100 sm:mx-0 sm:h-10 sm:w-10">
-						<ExclamationTriangleIcon
-							className="size-6 text-red-600"
-							aria-hidden="true"
-						/>
+						<Alert01Icon className="size-6 text-red-600" aria-hidden="true" />
 					</div>
 					<div className="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left">
 						<DialogHeader>

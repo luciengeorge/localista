@@ -1,4 +1,11 @@
-import {MinusIcon} from '@heroicons/react/24/outline'
+import {
+	AlertCircleIcon,
+	CancelCircleIcon,
+	CheckmarkCircle01Icon,
+	Clock01Icon,
+	Delete02Icon,
+	MinusSignIcon,
+} from '@hugeicons/react'
 import {Link} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {useCallback, useState} from 'react'
@@ -7,11 +14,6 @@ import {type loader as guestsLoader} from '~/routes/events+/$id_+/guests'
 import {ChannelForm} from './channel_form'
 import {ConfirmDeleteDialog} from './confirm_delete_dialog'
 import {ContactAvatar} from './contact_avatar'
-import {AlertCircleIcon} from './icons/alert_circle_icon'
-import {CancelCircleIcon} from './icons/cancel_circle_icon'
-import {CheckmarkCircleIcon} from './icons/checkmark_circle_icon'
-import {ClockIcon} from './icons/clock_icon'
-import {TrashIcon} from './icons/trash_icon'
 import {Badge} from './ui/badge'
 import {Button, buttonVariants} from './ui/button'
 import {TableCell, TableRow} from './ui/table'
@@ -32,11 +34,11 @@ export function GuestRow({
 
 	const rsvpMapping = {
 		PENDING: {
-			Icon: ClockIcon,
+			Icon: Clock01Icon,
 			badgeVariant: 'default',
 		},
 		YES: {
-			Icon: CheckmarkCircleIcon,
+			Icon: CheckmarkCircle01Icon,
 			badgeVariant: 'success',
 		},
 		MAYBE: {
@@ -52,7 +54,7 @@ export function GuestRow({
 	const phoneNumber = contact.phone ? (
 		parsePhoneNumber(contact.phone)?.formatInternational()
 	) : (
-		<MinusIcon className="w-4 h-auto text-gray-500" />
+		<MinusSignIcon className="w-4 h-auto text-gray-500" />
 	)
 
 	const onChange = useCallback(
@@ -114,7 +116,7 @@ export function GuestRow({
 						{contact.instagramHandle}
 					</Link>
 				) : (
-					<MinusIcon className="w-4 h-auto text-gray-500" />
+					<MinusSignIcon className="w-4 h-auto text-gray-500" />
 				)}
 			</TableCell>
 			<TableCell className="td !text-center">
@@ -133,7 +135,7 @@ export function GuestRow({
 					onClick={() => setOpen(true)}
 					className="size-5 !p-0 items-center justify-center text-destructive group focus:outline-none"
 				>
-					<TrashIcon className="w-full h-full group-hover:text-red-700" />
+					<Delete02Icon className="w-full h-full group-hover:text-red-700" />
 					<span className="sr-only">Delete</span>
 				</Button>
 				<ConfirmDeleteDialog

@@ -7,6 +7,7 @@ import {
 	useInputControl,
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
+import {Cancel01Icon, PencilEdit01Icon, Upload04Icon} from '@hugeicons/react'
 import {
 	type Address,
 	type Event,
@@ -40,10 +41,7 @@ import {
 	TipTapEditorField,
 	type ComboboxRecord,
 } from '~/components/forms.tsx'
-import {CancelIcon} from '~/components/icons/cancel_icon'
 import {LocalistaEnvelope} from '~/components/icons/localista_envelope'
-import {PencilEditIcon} from '~/components/icons/pencil_edit_icon'
-import {UploadIcon} from '~/components/icons/upload_icon'
 import {Spinner} from '~/components/spinner.tsx'
 import {AspectRatio} from '~/components/ui/aspect-ratio'
 import {Button, buttonVariants} from '~/components/ui/button.tsx'
@@ -690,7 +688,7 @@ export function EventForm({
 													</AspectRatio>
 													{existingImage ? (
 														<div className="pointer-events-none absolute right-3 top-3 rounded-sm bg-background px-2 py-1 text-sm text-secondary-foreground shadow-md">
-															<PencilEditIcon />
+															<PencilEdit01Icon />
 														</div>
 													) : (
 														<div className="pointer-events-none absolute -right-0.5 -top-0.5 rotate-12 rounded-sm bg-secondary-100 px-2 py-1 text-sm text-secondary-foreground shadow-md">
@@ -715,7 +713,7 @@ export function EventForm({
 														>
 															<LocalistaEnvelope className="size-1/4" />
 															<span className="font-bold text-xl">
-																<UploadIcon className="size-8 inline-block" />{' '}
+																<Upload04Icon className="size-8 inline-block" />{' '}
 																Upload your image
 															</span>
 														</div>
@@ -806,7 +804,7 @@ export function EventForm({
 						'gap-1 pr-0 text-gray-500 hover:text-gray-700',
 					)}
 				>
-					Cancel <CancelIcon className="size-4" />
+					Cancel <Cancel01Icon className="size-4" />
 				</Link>
 			</div>
 		</Form>

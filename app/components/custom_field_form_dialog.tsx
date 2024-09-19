@@ -6,6 +6,7 @@ import {
 	useInputControl,
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
+import {ColumnInsertIcon} from '@hugeicons/react'
 import {CustomFieldDataType} from '@prisma/client'
 import {useFetcher} from '@remix-run/react'
 import {useCallback, useEffect} from 'react'
@@ -19,7 +20,6 @@ import {
 } from '~/routes/customFields+/index'
 import {currencies, useIsPending} from '~/utils/misc'
 import {ComboboxField, ErrorList, Field} from './forms'
-import {ColumnInsertIcon} from './icons/column_insert_icon'
 import {Label} from './label'
 import {PhoneInput} from './phone_input'
 import {PossibleValuesFieldset} from './possible_values_fieldset'

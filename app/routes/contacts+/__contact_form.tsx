@@ -6,6 +6,7 @@ import {
 	useInputControl,
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
+import {AtIcon, UserAdd01Icon, UserEdit01Icon} from '@hugeicons/react'
 import {
 	Channel,
 	CustomFieldDataType,
@@ -30,9 +31,6 @@ import {serverOnly$} from 'vite-env-only'
 import {z} from 'zod'
 import {ContactCustomFieldFieldset} from '~/components/contact_custom_field_fieldset'
 import {ErrorList, Field, TextareaField} from '~/components/forms'
-import {AtIcon} from '~/components/icons/at_icon'
-import {ContactAddIcon} from '~/components/icons/contact_add_icon'
-import {ContactEditIcon} from '~/components/icons/contact_edit_icon'
 import {Label} from '~/components/label'
 import {PhoneInput} from '~/components/phone_input'
 import {Spinner} from '~/components/spinner'
@@ -398,7 +396,7 @@ export function ContactForm({
 		fields.preferredCommunicationChannel,
 	)
 	const customFields = fields.customFields.getFieldList()
-	const Icon = contact ? ContactEditIcon : ContactAddIcon
+	const Icon = contact ? UserEdit01Icon : UserAdd01Icon
 
 	return (
 		<div className="flex items-start w-full">

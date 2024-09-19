@@ -1,5 +1,10 @@
-import {ChevronDownIcon} from '@heroicons/react/24/outline'
-import {PlusCircleIcon} from '@heroicons/react/24/solid'
+import {
+	AddCircleIcon,
+	ArrowDown01Icon,
+	FilterHorizontalIcon,
+	ViewIcon,
+	ViewOffIcon,
+} from '@hugeicons/react'
 import {CustomFieldDataType, type CustomField} from '@prisma/client'
 import {Link, useFetcher} from '@remix-run/react'
 import diff from 'arr-diff'
@@ -18,9 +23,6 @@ import {ContactPanel} from './contact_panel'
 import {ContactRow} from './contact_row'
 import {ContactsBulkActions} from './contacts_bulk_actions'
 import {CustomFieldFormDialog} from './custom_field_form_dialog'
-import {EyeIcon} from './icons/eye_icon'
-import {EyeSlashIcon} from './icons/eye_slash_icon'
-import {FilterHorizontalIcon} from './icons/filter_horizontal_icon'
 import {Pagination} from './pagination'
 import {SearchForm} from './search_form'
 import {Button, buttonVariants} from './ui/button'
@@ -159,7 +161,7 @@ export function ContactsTable({
 							<PopoverTrigger
 								className={cn(buttonVariants({variant: 'default'}), 'gap-3')}
 							>
-								<span>More</span> <ChevronDownIcon className="size-3" />
+								<span>More</span> <ArrowDown01Icon className="size-3" />
 							</PopoverTrigger>
 							<PopoverContent>
 								{actions.map((action, index) =>
@@ -225,9 +227,9 @@ export function ContactsTable({
 									>
 										{capitalCase(column)}
 										{hiddenColumns.includes(column) ? (
-											<EyeSlashIcon className="size-4" />
+											<ViewOffIcon className="size-4" />
 										) : (
-											<EyeIcon className="size-4 text-primary" />
+											<ViewIcon className="size-4 text-primary" />
 										)}
 									</button>
 								))}
@@ -311,7 +313,7 @@ export function ContactsTable({
 												onClick={() => setCustomFieldDialogOpen(true)}
 											>
 												<span className="">Add column</span>{' '}
-												<PlusCircleIcon className="size-5" />
+												<AddCircleIcon className="size-5" />
 											</Button>
 										</TableHead>
 									</TableRow>

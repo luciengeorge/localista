@@ -1,4 +1,4 @@
-import {CodeBracketIcon, UsersIcon} from '@heroicons/react/24/outline'
+import {SourceCodeIcon, UserMultipleIcon} from '@hugeicons/react'
 import {NavLink, Outlet, useLocation} from '@remix-run/react'
 import {cn} from '~/utils/misc'
 
@@ -9,12 +9,12 @@ export default function Settings() {
 		{
 			name: 'Integrations',
 			href: '/settings',
-			icon: CodeBracketIcon,
+			icon: SourceCodeIcon,
 		},
 		{
 			name: 'Users',
 			href: '/settings/users',
-			icon: UsersIcon,
+			icon: UserMultipleIcon,
 		},
 	]
 

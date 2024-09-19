@@ -1,4 +1,9 @@
-import {MinusIcon} from '@heroicons/react/24/outline'
+import {
+	ArrowExpandIcon,
+	Delete02Icon,
+	MinusSignIcon,
+	PencilEdit02Icon,
+} from '@hugeicons/react'
 import {type SerializeFrom} from '@remix-run/node'
 import {Link, useFetcher} from '@remix-run/react'
 import {capitalCase} from 'change-case'
@@ -18,9 +23,6 @@ import {
 	TOGGLE_COLUMN_INTENT,
 } from './create_contact_tag_form'
 import {CustomField} from './custom_field'
-import {ArrowExpandIcon} from './icons/arrow_expand_icon'
-import {EditIcon} from './icons/edit_icon'
-import {TrashIcon} from './icons/trash_icon'
 import {Button, buttonVariants} from './ui/button'
 import {TableCell, TableRow} from './ui/table'
 
@@ -63,12 +65,12 @@ export function ContactRow({
 			year: 'numeric',
 		})
 	) : (
-		<MinusIcon className="w-4 h-auto text-gray-500" />
+		<MinusSignIcon className="w-4 h-auto text-gray-500" />
 	)
 	const phoneNumber = contact.phone ? (
 		parsePhoneNumber(contact.phone)?.formatInternational()
 	) : (
-		<MinusIcon className="w-4 h-auto text-gray-500" />
+		<MinusSignIcon className="w-4 h-auto text-gray-500" />
 	)
 	const fullName = capitalCase(`${contact.firstName} ${contact.lastName}`)
 	const contactTags = useOptimisticTags({contact})
@@ -138,7 +140,7 @@ export function ContactRow({
 									{contact.instagramHandle}
 								</Link>
 							) : (
-								<MinusIcon className="w-4 h-auto text-gray-500" />
+								<MinusSignIcon className="w-4 h-auto text-gray-500" />
 							),
 						)
 						.with('tags', () =>
@@ -154,7 +156,7 @@ export function ContactRow({
 								</div>
 							) : (
 								<div className="flex w-full h-full items-center gap-1">
-									<MinusIcon className="w-6 h-auto text-gray-400 mx-auto" />
+									<MinusSignIcon className="w-6 h-auto text-gray-400 mx-auto" />
 									<CreateContactTagForm contactId={contact.id} />
 								</div>
 							),
@@ -163,7 +165,7 @@ export function ContactRow({
 							() =>
 								// @ts-ignore
 								contact[column] || (
-									<MinusIcon className="w-6 h-auto text-gray-400 mx-auto" />
+									<MinusSignIcon className="w-6 h-auto text-gray-400 mx-auto" />
 								),
 						)}
 				</TableCell>
@@ -201,7 +203,7 @@ export function ContactRow({
 						}
 						prefetch="intent"
 					>
-						<EditIcon className="size-5" />
+						<PencilEdit02Icon className="size-5" />
 						<span className="sr-only">Edit {fullName}</span>
 					</Link>
 					<Button
@@ -210,7 +212,7 @@ export function ContactRow({
 						onClick={() => setOpen(true)}
 						className="size-5 !p-0 items-center justify-center text-destructive group focus:outline-none"
 					>
-						<TrashIcon className="w-full h-full group-hover:text-red-700" />
+						<Delete02Icon className="w-full h-full group-hover:text-red-700" />
 						<span className="sr-only">Delete</span>
 					</Button>
 					<ConfirmDeleteDialog

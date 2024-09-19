@@ -10,8 +10,6 @@ import {parse} from 'tldts'
 import {z} from 'zod'
 import {VerificationEmail} from '~/components/emails/verification_email.tsx'
 import {ErrorList, Field} from '~/components/forms.tsx'
-import {SendIcon} from '~/components/icons/send_icon.tsx'
-import {TeamAddIcon} from '~/components/icons/team_add_icon.tsx'
 import {Spinner} from '~/components/spinner.tsx'
 import {Button} from '~/components/ui/button.tsx'
 import {
@@ -31,6 +29,7 @@ import {useIsPending} from '~/utils/misc'
 import {createToastHeaders} from '~/utils/toast.server.ts'
 import {prepareVerification} from '../_auth+/verify.tsx'
 
+import {SentIcon, UserAdd01Icon} from '@hugeicons/react'
 import {
 	unstable_defineAction as defineAction,
 	unstable_defineLoader as defineLoader,
@@ -204,7 +203,7 @@ export default function UserSettings() {
 						<DialogContent>
 							<div>
 								<div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary-100">
-									<TeamAddIcon />
+									<UserAdd01Icon className="size-6 text-primary" />
 								</div>
 								<div className="mt-3 text-center sm:mt-5">
 									<DialogHeader>
@@ -254,7 +253,7 @@ export default function UserSettings() {
 												<span className="flex gap-2 items-center justify-center">
 													Onboard
 												</span>
-												{isLoading ? null : <SendIcon className="size-4" />}
+												{isLoading ? null : <SentIcon className="size-4" />}
 												<Spinner active={isLoading} />
 											</Button>
 											<button

@@ -1,3 +1,4 @@
+import {UserRemove02Icon} from '@hugeicons/react'
 import {CustomFieldType} from '@prisma/client'
 import {
 	unstable_data as data,
@@ -18,7 +19,6 @@ import {
 	type Action,
 } from '~/components/contacts_table'
 import {H1} from '~/components/h1'
-import {UserRemoveIcon} from '~/components/icons/user_remove_icon'
 import {buttonVariants} from '~/components/ui/button'
 import {requireUser} from '~/utils/auth.server.ts'
 import {fetchContacts} from '~/utils/contacts.server'
@@ -247,7 +247,7 @@ export default function Contacts() {
 			>
 				<EmptyState>
 					<div className="flex flex-col items-center justify-center gap-3">
-						<UserRemoveIcon className="size-24" />
+						<UserRemove02Icon className="size-24" />
 						<h3>{searchQuery ? 'No results found' : 'You have no contacts'}</h3>
 						<span className="text-center">
 							{searchQuery

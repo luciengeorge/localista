@@ -1,5 +1,13 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {ChevronDownIcon} from '@heroicons/react/24/outline'
+import {
+	AlarmClockIcon,
+	ArrowDown01Icon,
+	Delete02Icon,
+	PencilEdit01Icon,
+	PinLocation03Icon,
+	SquareArrowUpRightIcon,
+	ViewIcon,
+} from '@hugeicons/react'
 import {
 	unstable_defineAction as defineAction,
 	unstable_defineLoader as defineLoader,
@@ -25,17 +33,11 @@ import {Calendar} from '~/components/calendar'
 import {ConfirmDeleteDialog} from '~/components/confirm_delete_dialog'
 import {EventActions} from '~/components/event_actions'
 import {H1} from '~/components/h1'
-import {AlarmClockIcon} from '~/components/icons/alarm_clock_icon'
 import {AppleIcon} from '~/components/icons/apple_icon'
-import {EditIcon} from '~/components/icons/edit_icon'
-import {EyeIcon} from '~/components/icons/eye_icon'
 import {GoogleCalendarIcon} from '~/components/icons/google_calendar_icon'
 import {LocalistaEnvelope} from '~/components/icons/localista_envelope'
 import {MicrosoftIcon} from '~/components/icons/microsoft_icon'
 import {OutlookIcon} from '~/components/icons/outlook_icon'
-import {PinLocationIcon} from '~/components/icons/pin_location_icon'
-import {SquareArrowUpRightIcon} from '~/components/icons/square_arrow_up_right_icon'
-import {TrashIcon} from '~/components/icons/trash_icon'
 import {YahooIcon} from '~/components/icons/yahoo_icon'
 import {AspectRatio} from '~/components/ui/aspect-ratio'
 import {Button, buttonVariants} from '~/components/ui/button'
@@ -252,7 +254,7 @@ export default function EventDetails() {
 								target="_blank"
 							>
 								<span className="sr-only">See event page</span>
-								<EyeIcon className="size-4" />
+								<ViewIcon className="size-4" />
 							</Link>
 						</div>
 						<div className="max-w-3xl overflow-hidden">
@@ -316,7 +318,7 @@ export default function EventDetails() {
 								className={cn(buttonVariants({variant: 'link'}), 'px-0')}
 							>
 								<span className="sr-only">Edit</span>
-								<EditIcon className="size-6" />
+								<PencilEdit01Icon className="size-6" />
 							</Link>
 							<Button
 								type="button"
@@ -325,7 +327,7 @@ export default function EventDetails() {
 								onClick={() => setOpen(true)}
 							>
 								<span className="sr-only">Delete</span>
-								<TrashIcon className="size-6" />
+								<Delete02Icon className="size-6" />
 							</Button>
 							<ConfirmDeleteDialog
 								id={event.id}
@@ -360,7 +362,7 @@ export default function EventDetails() {
 										to={mapLink}
 									>
 										<div className="flex items-center justify-center size-11 shrink-0 bg-white/50 border border-primary rounded-lg">
-											<PinLocationIcon className="size-5 text-primary" />
+											<PinLocation03Icon className="size-5 text-primary" />
 										</div>
 										<div className="flex flex-col">
 											<div className="flex items-center gap-3">
@@ -385,7 +387,7 @@ export default function EventDetails() {
 										'w-max gap-3',
 									)}
 								>
-									Add to Calendar <ChevronDownIcon className="size-4" />
+									Add to Calendar <ArrowDown01Icon className="size-4" />
 								</PopoverTrigger>
 								<PopoverContent className="min-w-[180px]">
 									{calendarLinks.map(({name, to, Icon}) => (

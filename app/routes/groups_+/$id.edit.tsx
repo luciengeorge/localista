@@ -1,8 +1,8 @@
 import {invariantResponse} from '@epic-web/invariant'
+import {UserGroupIcon} from '@hugeicons/react'
 import {unstable_defineLoader as defineLoader} from '@remix-run/node'
 import {useLoaderData, useNavigate} from '@remix-run/react'
 import {useEffect, useState} from 'react'
-import {GroupIcon} from '~/components/icons/group_icon'
 import {
 	Dialog,
 	DialogContent,
@@ -78,7 +78,7 @@ export default function EditGroup() {
 			<DialogContent>
 				<DialogHeader className="flex-row gap-3 items-center">
 					<div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-primary-100 sm:mx-0 sm:h-10 sm:w-10">
-						<GroupIcon
+						<UserGroupIcon
 							className="h-6 w-6 text-primary-600"
 							aria-hidden="true"
 						/>

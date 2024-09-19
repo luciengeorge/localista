@@ -7,7 +7,7 @@ import {
 	ComboboxOptions,
 	type ComboboxProps,
 } from '@headlessui/react'
-import {CheckIcon, ChevronUpDownIcon} from '@heroicons/react/24/outline'
+import {Tick02Icon, UnfoldMoreIcon} from '@hugeicons/react'
 import React, {useEffect, useId, useMemo, useState} from 'react'
 import {cn} from '~/utils/misc'
 import {Checkbox, type CheckboxProps} from './checkbox.tsx'
@@ -354,7 +354,7 @@ export function ComboboxField({
 							/>
 
 							<ComboboxButton className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none">
-								<ChevronUpDownIcon
+								<UnfoldMoreIcon
 									className="h-5 w-5 text-gray-400"
 									aria-hidden="true"
 								/>
@@ -396,7 +396,7 @@ export function ComboboxField({
 																: 'text-primary-600',
 														)}
 													>
-														<CheckIcon className="h-5 w-5" aria-hidden="true" />
+														<Tick02Icon className="size-5" aria-hidden="true" />
 													</span>
 												)}
 											</>

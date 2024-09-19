@@ -1,12 +1,11 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {ChevronLeftIcon} from '@heroicons/react/24/outline'
+import {ArrowLeft01Icon, Mail01Icon} from '@hugeicons/react'
 import {ChevronRightIcon} from '@radix-ui/react-icons'
 import {unstable_defineLoader as defineLoader} from '@remix-run/node'
 import {Link, Outlet, useLoaderData, useMatches} from '@remix-run/react'
 import {Fragment} from 'react/jsx-runtime'
 import {z} from 'zod'
 import {H1} from '~/components/h1'
-import {EmailIcon} from '~/components/icons/email_icon'
 import {InstgramIcon} from '~/components/icons/instagram_icon'
 import {LinkedinIcon} from '~/components/icons/linkedin_icon'
 import {SmsIcon} from '~/components/icons/sms_icon'
@@ -54,7 +53,7 @@ export const channels = [
 	{
 		handle: 'email',
 		name: 'Email',
-		Icon: EmailIcon,
+		Icon: Mail01Icon,
 	},
 	{
 		handle: 'whatsapp',
@@ -116,7 +115,7 @@ export default function Templates() {
 	return (
 		<>
 			<Link to={`/events/${eventId}`} className="flex items-center gap-1 mb-10">
-				<ChevronLeftIcon className="size-4" />
+				<ArrowLeft01Icon className="size-4" />
 				<span>back</span>
 			</Link>
 			<H1 className="mb-3">Build your templates</H1>

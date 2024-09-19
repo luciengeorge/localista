@@ -4,6 +4,7 @@ import {
 	type FieldMetadata,
 	type FormMetadata,
 } from '@conform-to/react'
+import {Cancel01Icon} from '@hugeicons/react'
 import converter from 'number-to-words'
 import {type z} from 'zod'
 import {
@@ -11,7 +12,6 @@ import {
 	type PossibleValueSchema,
 } from '~/routes/customFields+'
 import {Field} from './forms'
-import {CancelIcon} from './icons/cancel_icon'
 
 export function PossibleValuesFieldset({
 	config,
@@ -48,7 +48,7 @@ export function PossibleValuesFieldset({
 								className="group"
 							>
 								<div className="sr-only">Delete question number {index}</div>
-								<CancelIcon className="text-secondary-950 group-hover:text-primary-600 size-4" />
+								<Cancel01Icon className="text-secondary-950 group-hover:text-primary-600 size-4" />
 							</button>
 						</div>
 					),
