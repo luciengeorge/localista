@@ -1,12 +1,10 @@
 import {
-	ArrowDownIcon,
-	ArrowUpIcon,
-	ChevronDownIcon,
-	ChevronUpDownIcon,
-	ChevronUpIcon,
-	XMarkIcon,
-} from '@heroicons/react/24/outline'
-import {ViewOffIcon} from '@hugeicons/react'
+	ArrowDown01Icon,
+	ArrowUp01Icon,
+	Cancel01Icon,
+	UnfoldMoreIcon,
+	ViewOffIcon,
+} from '@hugeicons/react'
 import {type CustomFieldDataType} from '@prisma/client'
 import {Link, useFetcher, useSearchParams} from '@remix-run/react'
 import {capitalCase} from 'change-case'
@@ -79,11 +77,11 @@ export function ContactHeader({
 				<DropdownMenuTrigger className="flex items-center gap-3 !outline-0 !ring-0">
 					{capitalCase(column)}
 					{sortBy === sorting && direction === 'asc' ? (
-						<ChevronUpIcon className="size-4" />
+						<ArrowUp01Icon className="size-4" />
 					) : sortBy === sorting && direction === 'desc' ? (
-						<ChevronDownIcon className="size-4" />
+						<ArrowDown01Icon className="size-4" />
 					) : (
-						<ChevronUpDownIcon className="size-4" />
+						<UnfoldMoreIcon className="size-4" />
 					)}
 				</DropdownMenuTrigger>
 				<DropdownMenuContent>
@@ -94,7 +92,7 @@ export function ContactHeader({
 									to={`/contacts${createPageLink(searchParams, {sortBy: sorting, direction: 'asc'})}`}
 									className="flex items-center gap-3 group-hover:text-primary w-full"
 								>
-									<ArrowUpIcon className="size-4" /> ASC
+									<ArrowUp01Icon className="size-4" /> ASC
 								</Link>
 							</DropdownMenuItem>
 							<DropdownMenuItem className="group" asChild>
@@ -102,7 +100,7 @@ export function ContactHeader({
 									to={`/contacts${createPageLink(searchParams, {sortBy: sorting, direction: 'desc'})}`}
 									className="flex items-center gap-3 group-hover:text-primary w-full"
 								>
-									<ArrowDownIcon className="size-4" /> DESC
+									<ArrowDown01Icon className="size-4" /> DESC
 								</Link>
 							</DropdownMenuItem>
 							<DropdownMenuSeparator />
@@ -121,7 +119,7 @@ export function ContactHeader({
 								onClick={() => setOpen(true)}
 								className="!outline-0 !ring-0 w-full justify-start !border-0"
 							>
-								<XMarkIcon className="size-4" />
+								<Cancel01Icon className="size-4" />
 								<span>Delete</span>
 							</Button>
 						</DropdownMenuItem>

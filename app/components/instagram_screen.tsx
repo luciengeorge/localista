@@ -1,4 +1,4 @@
-import {ArrowLeftIcon} from '@heroicons/react/24/outline'
+import {ArrowLeft02Icon} from '@hugeicons/react'
 import {format} from 'date-fns'
 import instagramAvatarAssetUrl from '~/assets/images/avatar-instagram.webp'
 import {cn} from '~/utils/misc'
@@ -21,7 +21,7 @@ export function InstagramScreen({
 		<div className="flex flex-col h-full w-full">
 			<div className="shrink-0 flex items-center w-full justify-between px-4 h-11 border-b border-b-[#DBDBDB]">
 				<div className="flex items-center">
-					<ArrowLeftIcon className="size-6 mr-3" />
+					<ArrowLeft02Icon className="size-6 mr-3" />
 					<div className="p-[6px]">
 						<img
 							src={instagramAvatarAssetUrl}

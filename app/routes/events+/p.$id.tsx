@@ -1,6 +1,9 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {ChevronDownIcon} from '@heroicons/react/24/outline'
-import {PinLocation03Icon, SquareArrowUpRightIcon} from '@hugeicons/react'
+import {
+	ArrowDown01Icon,
+	PinLocation03Icon,
+	SquareArrowUpRightIcon,
+} from '@hugeicons/react'
 import {unstable_defineLoader as defineLoader} from '@remix-run/node'
 import {Link, useLoaderData} from '@remix-run/react'
 import {google, ics, office365, outlook, yahoo} from 'calendar-link'
@@ -255,7 +258,7 @@ export default function PublicEvent() {
 										'w-max gap-3',
 									)}
 								>
-									Add to Calendar <ChevronDownIcon className="size-4" />
+									Add to Calendar <ArrowDown01Icon className="size-4" />
 								</PopoverTrigger>
 								<PopoverContent className="min-w-[180px]">
 									{calendarLinks.map(({name, to, Icon}) => (

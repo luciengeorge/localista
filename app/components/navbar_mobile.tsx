@@ -1,5 +1,4 @@
-import {ArrowLeftStartOnRectangleIcon} from '@heroicons/react/24/outline'
-import {Menu02Icon, type HugeiconsProps} from '@hugeicons/react'
+import {Logout03Icon, Menu02Icon, type HugeiconsProps} from '@hugeicons/react'
 import {Form, NavLink, useLoaderData} from '@remix-run/react'
 import {useState} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
@@ -152,7 +151,7 @@ export function NavbarMobile({links}: NavbarProps) {
 									>
 										<div className="flex items-center justify-center">
 											<div className="rounded-full size-8 flex items-center justify-center">
-												<ArrowLeftStartOnRectangleIcon className="size-5 text-secondary-950 group-hover:text-primary" />
+												<Logout03Icon className="size-5 text-secondary-950 group-hover:text-primary" />
 											</div>
 										</div>
 										<span className="text-secondary-700 group-hover:text-primary">

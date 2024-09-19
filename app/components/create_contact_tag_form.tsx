@@ -1,6 +1,6 @@
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {PlusCircleIcon} from '@heroicons/react/24/solid'
+import {AddCircleIcon} from '@hugeicons/react'
 import {useFetcher} from '@remix-run/react'
 import {useEffect, useState} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
@@ -55,7 +55,7 @@ export function CreateContactTagForm({contactId}: {contactId: string}) {
 				className="size-6 opacity-0 group-hover:!opacity-100 transition-all"
 			>
 				<span className="sr-only">Add tag</span>
-				<PlusCircleIcon />
+				<AddCircleIcon />
 			</Button>
 		)
 	}

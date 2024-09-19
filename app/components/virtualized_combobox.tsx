@@ -1,4 +1,4 @@
-import {CheckIcon, ChevronUpDownIcon} from '@heroicons/react/24/solid'
+import {Tick02Icon, UnfoldMoreIcon} from '@hugeicons/react'
 import {useVirtualizer} from '@tanstack/react-virtual'
 import * as React from 'react'
 import {Button} from '~/components/ui/button'
@@ -94,7 +94,7 @@ const VirtualizedCommand = ({
 								value={filteredOptions[virtualOption.index].value}
 								onSelect={onSelectOption}
 							>
-								<CheckIcon
+								<Tick02Icon
 									className={cn(
 										'mr-2 h-4 w-4',
 										selectedOption ===
@@ -144,7 +144,7 @@ export function VirtualizedCombobox({
 					{selectedOption
 						? options.find(option => option === selectedOption)
 						: searchPlaceholder}
-					<ChevronUpDownIcon className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+					<UnfoldMoreIcon className="ml-2 h-4 w-4 shrink-0 opacity-50" />
 				</Button>
 			</PopoverTrigger>
 			<PopoverContent className="p-0" style={{width: width}}>

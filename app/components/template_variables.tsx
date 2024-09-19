@@ -1,5 +1,4 @@
-import {ArrowRightIcon} from '@heroicons/react/24/outline'
-import {InformationCircleIcon} from '@hugeicons/react'
+import {ArrowRight02Icon, InformationCircleIcon} from '@hugeicons/react'
 import {useCallback, useState} from 'react'
 import {Popover, PopoverContent, PopoverTrigger} from './ui/popover'
 
@@ -34,7 +33,7 @@ export function TemplateVariables({
 						>
 							<code>{key}</code>
 							<div className="flex items-center justify-center">
-								<ArrowRightIcon className="w-3" />
+								<ArrowRight02Icon className="w-3" />
 							</div>
 							<span>{value}</span>
 						</li>

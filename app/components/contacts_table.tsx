@@ -1,6 +1,10 @@
-import {ChevronDownIcon} from '@heroicons/react/24/outline'
-import {PlusCircleIcon} from '@heroicons/react/24/solid'
-import {FilterHorizontalIcon, ViewIcon, ViewOffIcon} from '@hugeicons/react'
+import {
+	AddCircleIcon,
+	ArrowDown01Icon,
+	FilterHorizontalIcon,
+	ViewIcon,
+	ViewOffIcon,
+} from '@hugeicons/react'
 import {CustomFieldDataType, type CustomField} from '@prisma/client'
 import {Link, useFetcher} from '@remix-run/react'
 import diff from 'arr-diff'
@@ -157,7 +161,7 @@ export function ContactsTable({
 							<PopoverTrigger
 								className={cn(buttonVariants({variant: 'default'}), 'gap-3')}
 							>
-								<span>More</span> <ChevronDownIcon className="size-3" />
+								<span>More</span> <ArrowDown01Icon className="size-3" />
 							</PopoverTrigger>
 							<PopoverContent>
 								{actions.map((action, index) =>
@@ -309,7 +313,7 @@ export function ContactsTable({
 												onClick={() => setCustomFieldDialogOpen(true)}
 											>
 												<span className="">Add column</span>{' '}
-												<PlusCircleIcon className="size-5" />
+												<AddCircleIcon className="size-5" />
 											</Button>
 										</TableHead>
 									</TableRow>

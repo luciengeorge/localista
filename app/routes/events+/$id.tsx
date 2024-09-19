@@ -1,7 +1,7 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {ChevronDownIcon} from '@heroicons/react/24/outline'
 import {
 	AlarmClockIcon,
+	ArrowDown01Icon,
 	Delete02Icon,
 	PencilEdit01Icon,
 	PinLocation03Icon,
@@ -387,7 +387,7 @@ export default function EventDetails() {
 										'w-max gap-3',
 									)}
 								>
-									Add to Calendar <ChevronDownIcon className="size-4" />
+									Add to Calendar <ArrowDown01Icon className="size-4" />
 								</PopoverTrigger>
 								<PopoverContent className="min-w-[180px]">
 									{calendarLinks.map(({name, to, Icon}) => (

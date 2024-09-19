@@ -1,6 +1,5 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {ChevronLeftIcon} from '@heroicons/react/24/outline'
-import {Mail01Icon} from '@hugeicons/react'
+import {ArrowLeft01Icon, Mail01Icon} from '@hugeicons/react'
 import {ChevronRightIcon} from '@radix-ui/react-icons'
 import {unstable_defineLoader as defineLoader} from '@remix-run/node'
 import {Link, Outlet, useLoaderData, useMatches} from '@remix-run/react'
@@ -116,7 +115,7 @@ export default function Templates() {
 	return (
 		<>
 			<Link to={`/events/${eventId}`} className="flex items-center gap-1 mb-10">
-				<ChevronLeftIcon className="size-4" />
+				<ArrowLeft01Icon className="size-4" />
 				<span>back</span>
 			</Link>
 			<H1 className="mb-3">Build your templates</H1>

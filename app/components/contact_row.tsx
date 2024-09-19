@@ -1,5 +1,9 @@
-import {MinusIcon} from '@heroicons/react/24/outline'
-import {ArrowExpandIcon, Delete02Icon, PencilEdit02Icon} from '@hugeicons/react'
+import {
+	ArrowExpandIcon,
+	Delete02Icon,
+	MinusSignIcon,
+	PencilEdit02Icon,
+} from '@hugeicons/react'
 import {type SerializeFrom} from '@remix-run/node'
 import {Link, useFetcher} from '@remix-run/react'
 import {capitalCase} from 'change-case'
@@ -61,12 +65,12 @@ export function ContactRow({
 			year: 'numeric',
 		})
 	) : (
-		<MinusIcon className="w-4 h-auto text-gray-500" />
+		<MinusSignIcon className="w-4 h-auto text-gray-500" />
 	)
 	const phoneNumber = contact.phone ? (
 		parsePhoneNumber(contact.phone)?.formatInternational()
 	) : (
-		<MinusIcon className="w-4 h-auto text-gray-500" />
+		<MinusSignIcon className="w-4 h-auto text-gray-500" />
 	)
 	const fullName = capitalCase(`${contact.firstName} ${contact.lastName}`)
 	const contactTags = useOptimisticTags({contact})
@@ -136,7 +140,7 @@ export function ContactRow({
 									{contact.instagramHandle}
 								</Link>
 							) : (
-								<MinusIcon className="w-4 h-auto text-gray-500" />
+								<MinusSignIcon className="w-4 h-auto text-gray-500" />
 							),
 						)
 						.with('tags', () =>
@@ -152,7 +156,7 @@ export function ContactRow({
 								</div>
 							) : (
 								<div className="flex w-full h-full items-center gap-1">
-									<MinusIcon className="w-6 h-auto text-gray-400 mx-auto" />
+									<MinusSignIcon className="w-6 h-auto text-gray-400 mx-auto" />
 									<CreateContactTagForm contactId={contact.id} />
 								</div>
 							),
@@ -161,7 +165,7 @@ export function ContactRow({
 							() =>
 								// @ts-ignore
 								contact[column] || (
-									<MinusIcon className="w-6 h-auto text-gray-400 mx-auto" />
+									<MinusSignIcon className="w-6 h-auto text-gray-400 mx-auto" />
 								),
 						)}
 				</TableCell>

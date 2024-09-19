@@ -1,5 +1,3 @@
-import {CheckIcon, ChevronUpDownIcon} from '@heroicons/react/24/outline'
-
 import * as React from 'react'
 
 import RpnInput, {
@@ -22,6 +20,7 @@ import {
 } from '~/components/ui/command'
 import {Popover, PopoverContent, PopoverTrigger} from '~/components/ui/popover'
 
+import {Tick02Icon, UnfoldMoreIcon} from '@hugeicons/react'
 import {ScrollArea} from '~/components/ui/scroll-area'
 import {cn} from '~/utils/misc'
 import {Button} from './ui/button'
@@ -100,7 +99,7 @@ const CountrySelect = ({
 					disabled={disabled}
 				>
 					<FlagComponent country={value} countryName={value} />
-					<ChevronUpDownIcon
+					<UnfoldMoreIcon
 						className={cn(
 							'-mr-2 h-4 w-4 opacity-50',
 							disabled ? 'hidden' : 'opacity-100',
@@ -136,7 +135,7 @@ const CountrySelect = ({
 													{`+${getCountryCallingCode(option.value)}`}
 												</span>
 											)}
-											<CheckIcon
+											<Tick02Icon
 												className={cn(
 													'ml-auto h-4 w-4',
 													option.value === value ? 'opacity-100' : 'opacity-0',

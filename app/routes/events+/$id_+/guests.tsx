@@ -1,5 +1,5 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {ChevronLeftIcon} from '@heroicons/react/24/outline'
+import {ArrowLeft01Icon} from '@hugeicons/react'
 import {
 	unstable_data as data,
 	unstable_defineAction as defineAction,
@@ -202,7 +202,7 @@ export default function Guests() {
 	return (
 		<div className="flex flex-col h-full">
 			<Link to={`/events/${eventId}`} className="flex items-center gap-1 mb-10">
-				<ChevronLeftIcon className="size-4" />
+				<ArrowLeft01Icon className="size-4" />
 				<span>back</span>
 			</Link>
 			<H1 className="mb-10">Your guests</H1>
