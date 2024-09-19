@@ -1,7 +1,7 @@
 import {Link, useFetcher, useSearchParams} from '@remix-run/react'
 import {format} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
-import {useCallback, useEffect, useLayoutEffect, useState} from 'react'
+import {useCallback, useEffect, useState} from 'react'
 import {type loader} from '~/routes/events+/$id'
 import {formatAddress} from '~/utils/event_address'
 import {cn, formatDateTime} from '~/utils/misc'
@@ -15,6 +15,7 @@ import {
 	SheetDescription,
 	SheetFooter,
 	SheetHeader,
+	SheetTitle,
 } from './ui/sheet'
 import {Skeleton} from './ui/skeleton'
 
@@ -49,7 +50,7 @@ export function EventPanel() {
 		useState<HTMLDivElement | null>(null)
 	const [height, setHeight] = useState(400)
 
-	useLayoutEffect(() => {
+	useEffect(() => {
 		if (!aspectRatioElement) return
 
 		function handleResize() {
@@ -79,26 +80,26 @@ export function EventPanel() {
 	return (
 		<Sheet open={Boolean(eventId)} onOpenChange={onOpenChange}>
 			<SheetContent className="overflow-scroll bg-white">
+				<SheetTitle>
+					<div className="flex items-center gap-3">
+						{loading ? (
+							<>
+								<Skeleton className="h-5 w-48" />
+								<Skeleton className="h-5 w-10" />
+							</>
+						) : (
+							<>
+								<SheetTitle>{event.title}</SheetTitle>
+								<Badge variant={event.draft ? 'default' : 'success'}>
+									{event.draft ? 'Draft' : 'Live'}
+								</Badge>
+							</>
+						)}
+					</div>
+				</SheetTitle>
 				<div className="pb-1 sm:pb-6 h-full flex flex-col">
 					<SheetHeader className="mt-6 px-4 sm:mt-8 sm:flex sm:items-end sm:px-6">
 						<div className="sm:flex-1 w-full">
-							<div className="flex items-center justify-between">
-								{loading ? (
-									<>
-										<Skeleton className="h-5 w-48" />
-										<Skeleton className="h-5 w-10" />
-									</>
-								) : (
-									<>
-										<h3 className="text-xl font-bold text-secondary-950 sm:text-2xl">
-											{event.title}
-										</h3>
-										<Badge variant={event.draft ? 'default' : 'success'}>
-											{event.draft ? 'Draft' : 'Live'}
-										</Badge>
-									</>
-								)}
-							</div>
 							<div style={{minHeight: `${height}px`}}>
 								<AspectRatio ratio={1 / 1}>
 									<div className="h-full w-full" ref={setAspectRatioElement}>

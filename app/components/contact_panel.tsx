@@ -7,7 +7,7 @@ import {formatDate} from '~/utils/misc'
 import {ContactAvatar} from './contact_avatar'
 import {CustomField} from './custom_field'
 import {MinusSignIcon} from './icons/minus_icon'
-import {Sheet, SheetContent, SheetHeader} from './ui/sheet'
+import {Sheet, SheetContent, SheetHeader, SheetTitle} from './ui/sheet'
 
 export function ContactPanel({
 	contactId,
@@ -47,6 +47,9 @@ export function ContactPanel({
 	return (
 		<Sheet open={!!contactId} onOpenChange={onOpenChange}>
 			<SheetContent className="overflow-scroll bg-white">
+				<SheetTitle className="sr-only">
+					{contact?.firstName} {contact?.lastName}
+				</SheetTitle>
 				<div className="pb-1 sm:pb-6">
 					<div className="divide-y divide-gray-200">
 						<SheetHeader className="mt-6">

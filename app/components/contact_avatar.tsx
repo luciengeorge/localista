@@ -1,6 +1,5 @@
 import {capitalCase} from 'change-case'
 import {type EditableContact} from '~/routes/contacts+/__contact_form'
-import {cn} from '~/utils/misc'
 import {Avatar, AvatarFallback, AvatarImage} from './ui/avatar'
 
 export function ContactAvatar({
@@ -15,7 +14,7 @@ export function ContactAvatar({
 	return (
 		<Avatar className={className}>
 			<AvatarImage src={contact.image?.variants[0].url} alt={fullName} />
-			<AvatarFallback className={cn('bg-secondary-100')}>
+			<AvatarFallback className="bg-secondary-100 shrink-0 rounded-full size-10">
 				{contact.firstName?.[0]?.toUpperCase()}
 				{contact.lastName?.[0]?.toUpperCase()}
 			</AvatarFallback>
