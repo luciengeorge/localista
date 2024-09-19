@@ -77,19 +77,19 @@ export function ContactRow({
 			setSelectedContactIds(() => {
 				const newIds = new Set(selectedContactIds)
 				e.target.checked ? newIds.add(contact.id) : newIds.delete(contact.id)
+				contactsFetcher.submit(
+					{
+						contactIds: [...newIds],
+						intent: SELECT_CONTACTS_INTENT,
+					},
+					{
+						method: 'POST',
+						encType: 'application/json',
+						action: '/contacts',
+					},
+				)
 				return newIds
 			})
-			contactsFetcher.submit(
-				{
-					contactIds: [...selectedContactIds],
-					intent: SELECT_CONTACTS_INTENT,
-				},
-				{
-					method: 'POST',
-					encType: 'application/json',
-					action: '/contacts',
-				},
-			)
 		},
 		[contact.id, contactsFetcher, selectedContactIds, setSelectedContactIds],
 	)

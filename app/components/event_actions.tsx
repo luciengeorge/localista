@@ -1,17 +1,20 @@
 import {UserMultipleIcon} from '@hugeicons/react'
 import {Link} from '@remix-run/react'
+import pluralize from 'pluralize'
 import {PencilEditIcon} from './icons/pencil_edit_icon'
 import {SendIcon} from './icons/send_icon'
+import {Badge} from './ui/badge'
 import {Card, CardContent, CardFooter, CardHeader} from './ui/card'
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from './ui/select'
 
-export function EventActions({eventId}: {eventId: string}) {
+export function EventActions({
+	eventId,
+	guestCount,
+	templateCount,
+}: {
+	eventId: string
+	guestCount: number
+	templateCount: number
+}) {
 	return (
 		<div className="border p-6 rounded-lg flex flex-col gap-10">
 			<h3 className="shrink-0">Actions</h3>
@@ -19,16 +22,13 @@ export function EventActions({eventId}: {eventId: string}) {
 				<Link to="./guests" prefetch="intent">
 					<Card className="flex flex-col justify-between">
 						<CardHeader className="items-end">
-							<Select defaultValue="not-started">
-								<SelectTrigger className="max-w-[180px]">
-									<SelectValue placeholder="Status" />
-								</SelectTrigger>
-								<SelectContent>
-									<SelectItem value="not-started">Not Started</SelectItem>
-									<SelectItem value="in-progress">In Progress</SelectItem>
-									<SelectItem value="completed">Completed</SelectItem>
-								</SelectContent>
-							</Select>
+							{guestCount === 0 ? (
+								<Badge variant="default">Not started</Badge>
+							) : (
+								<Badge variant="success">
+									{pluralize('guest', guestCount, true)}
+								</Badge>
+							)}
 						</CardHeader>
 						<CardContent className="flex flex-col items-center justify-center gap-10">
 							<div className="flex w-full flex-col items-center justify-center gap-6">
@@ -52,16 +52,13 @@ export function EventActions({eventId}: {eventId: string}) {
 				>
 					<Card className="flex flex-col justify-between">
 						<CardHeader className="items-end">
-							<Select defaultValue="not-started">
-								<SelectTrigger className="max-w-[180px]">
-									<SelectValue placeholder="Status" />
-								</SelectTrigger>
-								<SelectContent>
-									<SelectItem value="not-started">Not Started</SelectItem>
-									<SelectItem value="in-progress">In Progress</SelectItem>
-									<SelectItem value="completed">Completed</SelectItem>
-								</SelectContent>
-							</Select>
+							{templateCount === 0 ? (
+								<Badge variant="default">Not started</Badge>
+							) : (
+								<Badge variant="success">
+									{pluralize('template', templateCount, true)}
+								</Badge>
+							)}
 						</CardHeader>
 						<CardContent className="flex flex-col items-center justify-center gap-10">
 							<div className="flex w-full flex-col items-center justify-center gap-6">
@@ -82,16 +79,7 @@ export function EventActions({eventId}: {eventId: string}) {
 				<Link to="./campaigns" prefetch="intent">
 					<Card className="flex flex-col justify-between">
 						<CardHeader className="items-end">
-							<Select defaultValue="not-started">
-								<SelectTrigger className="max-w-[180px]">
-									<SelectValue placeholder="Status" />
-								</SelectTrigger>
-								<SelectContent>
-									<SelectItem value="not-started">Not Started</SelectItem>
-									<SelectItem value="in-progress">In Progress</SelectItem>
-									<SelectItem value="completed">Completed</SelectItem>
-								</SelectContent>
-							</Select>
+							<Badge>Not started</Badge>
 						</CardHeader>
 						<CardContent className="flex flex-col items-center justify-center gap-10 grow">
 							<div className="flex w-full flex-col items-center justify-center gap-6">

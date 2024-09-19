@@ -121,6 +121,7 @@ export const action = defineAction(async ({request, params}) => {
 	const contactsSession = await contactsStorage.getSession(
 		request.headers.get('cookie'),
 	)
+
 	const selectedContactIds = (
 		contactsSession.get(contactsCookieKey)
 			? JSON.parse(contactsSession.get(contactsCookieKey))
@@ -135,7 +136,8 @@ export const action = defineAction(async ({request, params}) => {
 			})),
 			skipDuplicates: true,
 		})
-		.catch(async () => {
+		.catch(async e => {
+			console.error(e)
 			throw await redirectWithToast(referrer, {
 				status: 'error',
 				title: 'Error',
