@@ -306,7 +306,6 @@ export function EventForm({
 	localTimezone,
 	timezones,
 	countries,
-	placeKitApiKey,
 	referrerRoute,
 }: {
 	event?: Omit<Event, 'createdAt' | 'updatedAt' | 'clientId'> & {
@@ -323,7 +322,6 @@ export function EventForm({
 	localTimezone: string
 	timezones: Array<ComboboxRecord>
 	countries: Array<ComboboxRecord>
-	placeKitApiKey: string
 	referrerRoute: string
 }) {
 	const actionData = useActionData<typeof action>()

@@ -76,21 +76,14 @@ export const loader = defineLoader(async ({request, params}) => {
 		event,
 		localTimezone,
 		timezones,
-		placeKitApiKey: process.env.PLACEKIT_API_KEY,
 		countries,
 		referrerRoute,
 	})
 })
 
 export default function EditEvent() {
-	const {
-		localTimezone,
-		timezones,
-		placeKitApiKey,
-		event,
-		countries,
-		referrerRoute,
-	} = useLoaderData<typeof loader>()
+	const {localTimezone, timezones, event, countries, referrerRoute} =
+		useLoaderData<typeof loader>()
 
 	return (
 		<>
@@ -99,7 +92,6 @@ export default function EditEvent() {
 				event={event}
 				localTimezone={localTimezone}
 				timezones={timezones}
-				placeKitApiKey={placeKitApiKey}
 				countries={countries}
 				referrerRoute={referrerRoute}
 			/>

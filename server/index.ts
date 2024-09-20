@@ -116,7 +116,7 @@ app.use(
 				'connect-src': [
 					...(MODE === 'development' ? ['ws:'] : []),
 					"'self'",
-					'https://api.placekit.co',
+					'https://*.amplitude.com',
 					...(MODE === 'development'
 						? [
 								'ws:',

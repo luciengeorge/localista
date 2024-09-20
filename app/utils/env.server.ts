@@ -14,7 +14,6 @@ const schema = z.object({
 	TRIGGER_SECRET_KEY: z.string(),
 	TRIGGER_API_URL: z.string(),
 	TRIGGER_PROJECT_ID: z.string(),
-	PLACEKIT_API_KEY: z.string(),
 	CLOUDFLARE_API_TOKEN: z.string(),
 	CLOUDFLARE_ACCOUNT_ID: z.string(),
 	GOOGLE_MAPS_API_KEY: z.string(),
