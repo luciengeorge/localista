@@ -20,46 +20,11 @@ jobs:
       - name: Authenticate to npm
         run: |
           echo "//registry.npmjs.org/:_authToken=${{ secrets.NPM_AUTH_TOKEN }}" > ~/.npmrc
-
       - name: Install dependencies
         run: npm install
 
       - name: 🚀 Deploy Trigger.dev
-        id: deploy_step
         env:
           TRIGGER_ACCESS_TOKEN: ${{ secrets.TRIGGER_ACCESS_TOKEN }}
         run: |
-          set +e  # Allow the script to continue even if the command fails
           npx trigger.dev@latest deploy
-          DEPLOY_EXIT_CODE=$?
-          echo "exit_code=$DEPLOY_EXIT_CODE" >> $GITHUB_OUTPUT
-          # Exit 0 to prevent the step from failing the workflow
-          exit 0
-
-      # Step to find the generated log file
-      - name: Find and upload the log file from /tmp
-        if: always() # Ensure this step runs regardless of previous step's success
-        run: |
-          LOG_FILE=$(ls /tmp/trigger-*/build-*.log || echo "")
-          if [ -z "$LOG_FILE" ]; then
-            echo "No log file found."
-          else
-            echo "Log file found: $LOG_FILE"
-            echo "LOG_FILE=$LOG_FILE" >> $GITHUB_ENV
-          fi
-        shell: bash
-
-      # Step to upload the log file as an artifact
-      - name: Upload build log artifact
-        if: always() && env.LOG_FILE
-        uses: actions/upload-artifact@v3
-        with:
-          name: build-log
-          path: ${{ env.LOG_FILE }}
-
-      # Fail the job if deploy failed
-      - name: Fail job if deploy failed
-        if: steps.deploy_step.outputs.exit_code != '0'
-        run: |
-          echo "Deployment failed with exit code ${{ steps.deploy_step.outputs.exit_code }}"
-          exit 1
