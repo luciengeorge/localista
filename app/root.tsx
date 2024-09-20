@@ -303,6 +303,20 @@ function Document({
 						__html: `window.ENV = ${JSON.stringify(env)}`,
 					}}
 				/>
+				<script
+					src="https://cdn.amplitude.com/libs/analytics-browser-2.11.1-min.js.gz"
+					nonce={nonce}
+				/>
+				<script
+					src="https://cdn.amplitude.com/libs/plugin-session-replay-browser-1.6.22-min.js.gz"
+					nonce={nonce}
+				/>
+				<script
+					nonce={nonce}
+					dangerouslySetInnerHTML={{
+						__html: `window.amplitude.add(window.sessionReplay.plugin({sampleRate: 1}));window.amplitude.init('a5b2eb988556cf44183920d235bfbc93', {"autocapture":{"elementInteractions":true}});`,
+					}}
+				/>
 			</body>
 		</html>
 	)
