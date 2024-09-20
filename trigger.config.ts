@@ -5,7 +5,7 @@ export default defineConfig({
 	project: 'proj_qmsoqachsngckxkmqqiq',
 	logLevel: 'log',
 	retries: {
-		enabledInDev: true,
+		enabledInDev: false,
 		default: {
 			maxAttempts: 3,
 			minTimeoutInMs: 1000,
@@ -20,7 +20,7 @@ export default defineConfig({
 			prismaExtension({
 				schema: 'prisma/schema.prisma',
 				migrate: true,
-				directUrlEnvVarName: 'DATABASE_URL',
+				directUrlEnvVarName: 'ACCELERATE_DATABASE_URL',
 			}),
 		],
 	},
