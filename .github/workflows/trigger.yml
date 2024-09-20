@@ -28,20 +28,3 @@ jobs:
           TRIGGER_ACCESS_TOKEN: ${{ secrets.TRIGGER_ACCESS_TOKEN }}
         run: |
           npx trigger.dev@latest deploy
-
-      # Step to find the generated log file
-      - name: Find and upload the log file from /tmp
-        if: always()
-        run: |
-          LOG_FILE=$(ls /tmp/trigger-*/build-*.log)
-          echo "Log file found: $LOG_FILE"
-          echo "LOG_FILE=$LOG_FILE" >> $GITHUB_ENV
-        shell: bash
-
-      # Step to upload the log file as an artifact
-      - name: Upload build log artifact
-        if: always()
-        uses: actions/upload-artifact@v3
-        with:
-          name: build-log
-          path: ${{ env.LOG_FILE }}
