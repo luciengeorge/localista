@@ -1,10 +1,11 @@
-import type {TriggerConfig} from '@trigger.dev/sdk/v3'
+import {prismaExtension} from '@trigger.dev/build/extensions/prisma'
+import {defineConfig} from '@trigger.dev/sdk/v3'
 
-export const config: TriggerConfig = {
+export default defineConfig({
 	project: 'proj_qmsoqachsngckxkmqqiq',
 	logLevel: 'log',
 	retries: {
-		enabledInDev: true,
+		enabledInDev: false,
 		default: {
 			maxAttempts: 3,
 			minTimeoutInMs: 1000,
@@ -13,8 +14,14 @@ export const config: TriggerConfig = {
 			randomize: true,
 		},
 	},
-	triggerDirectories: ['app/tasks'],
-	dependenciesToBundle: [/.*/],
-	additionalFiles: ['./prisma/schema.prisma'],
-	additionalPackages: ['prisma@5.18.0', '@prisma/client@5.18.0'],
-}
+	dirs: ['app/tasks'],
+	build: {
+		extensions: [
+			prismaExtension({
+				schema: 'prisma/schema.prisma',
+				migrate: true,
+				directUrlEnvVarName: 'ACCELERATE_DATABASE_URL',
+			}),
+		],
+	},
+})
