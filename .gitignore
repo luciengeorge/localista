@@ -20,3 +20,6 @@ server.key
 .vercel
 .cache
 .npmrc
+
+# Sentry Config File
+.env.sentry-build-plugin

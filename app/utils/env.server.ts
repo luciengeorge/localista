@@ -27,6 +27,7 @@ const schema = z.object({
 	UNLAYER_PROJECT_ID: z.string(),
 	UNLAYER_API_KEY: z.string(),
 	NPM_AUTH_TOKEN: z.string(),
+	SENTRY_DSN: z.string(),
 })
 
 declare global {
@@ -60,6 +61,7 @@ export function init() {
 export function getEnv() {
 	return {
 		MODE: process.env.NODE_ENV,
+		SENTRY_DSN: process.env.SENTRY_DSN,
 	}
 }
 

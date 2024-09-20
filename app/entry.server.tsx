@@ -1,3 +1,4 @@
+import * as Sentry from '@sentry/remix'
 /**
  * By default, Remix will handle generating the HTTP Response for you.
  * You are free to delete this file if you'd like to, but if you ever want it revealed again, you can run `npx remix reveal` ✨
@@ -16,6 +17,12 @@ import {createSitemapGenerator} from 'remix-sitemap'
 import {NonceProvider} from './providers/nonce_provider.ts'
 import {getEnv, init} from './utils/env.server.ts'
 import {getLocaleFromRequest} from './utils/misc'
+
+export const handleError = Sentry.wrapHandleErrorWithSentry(
+	(error, {request}) => {
+		// Custom handleError implementation
+	},
+)
 
 const ABORT_DELAY = 5_000
 

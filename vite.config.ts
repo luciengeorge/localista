@@ -1,6 +1,7 @@
 import {vitePlugin as remix} from '@remix-run/dev'
 import {installGlobals} from '@remix-run/node'
 import dsv from '@rollup/plugin-dsv'
+import {sentryVitePlugin} from '@sentry/vite-plugin'
 import {flatRoutes} from 'remix-flat-routes'
 import {defineConfig} from 'vite'
 import envOnly from 'vite-env-only'
@@ -33,9 +34,15 @@ export default defineConfig({
 		tsconfigPaths(),
 		envOnly(),
 		dsv(),
+		sentryVitePlugin({
+			org: 'localista-ak',
+			project: 'localista',
+			url: 'https://sentry.io/',
+		}),
 	],
 	build: {
 		cssMinify: process.env.NODE_ENV === 'production',
+		sourcemap: true,
 	},
 	resolve: {
 		alias: {
