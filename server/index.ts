@@ -10,8 +10,7 @@ import rateLimit from 'express-rate-limit'
 import getPort, {portNumbers} from 'get-port'
 import helmet from 'helmet'
 import morgan from 'morgan'
-
-// installGlobals({nativeFetch: true})
+import '../instrumentation.server.mjs'
 
 const MODE = process.env.NODE_ENV ?? 'development'
 const IS_PROD = MODE === 'production'
@@ -165,6 +164,7 @@ app.use(
 				],
 				'media-src': ["'self'"],
 				'form-action': ["'self'", 'https://*.instagram.com'],
+				'worker-src': ["'self'", 'blob:'],
 			},
 		},
 	}),

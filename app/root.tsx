@@ -14,7 +14,9 @@ import {
 	ScrollRestoration,
 	useFetcher,
 	useLoaderData,
+	useRouteError,
 } from '@remix-run/react'
+import {captureRemixErrorBoundaryError, withSentry} from '@sentry/remix'
 import {AuthenticityTokenProvider} from 'remix-utils/csrf/react'
 import {HoneypotProvider} from 'remix-utils/honeypot/react'
 import {Toaster} from 'sonner'
@@ -353,7 +355,7 @@ function App() {
 	)
 }
 
-export default function AppWithProviders() {
+function AppWithProviders() {
 	const data = useLoaderData<typeof loader>()
 	return (
 		<HoneypotProvider {...data.honeyProps}>
@@ -364,7 +366,11 @@ export default function AppWithProviders() {
 	)
 }
 
+export default withSentry(AppWithProviders)
+
 export function ErrorBoundary() {
+	const error = useRouteError()
+	captureRemixErrorBoundaryError(error)
 	return (
 		<Document>
 			<GeneralErrorBoundary
