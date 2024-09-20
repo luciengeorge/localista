@@ -131,7 +131,7 @@ app.use(
 				'default-src': ["'self'"],
 				'script-src': [
 					"'self'",
-					// "'strict-dynamic'",
+					'https://*.amplitude.com',
 					...(MODE === 'development' ? ["'unsafe-eval'"] : []),
 					// @ts-expect-error
 					(_req, res) => `'nonce-${res.locals.cspNonce}'`,
