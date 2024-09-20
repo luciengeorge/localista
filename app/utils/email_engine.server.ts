@@ -1,5 +1,6 @@
 import {EmailAccountType} from '@prisma/client'
 import {json} from '@remix-run/node'
+import {captureException} from '@sentry/remix'
 import {parse} from 'date-fns'
 import {z} from 'zod'
 import {createToastHeaders} from './toast.server'
@@ -311,9 +312,10 @@ export async function generateAuthenticationLink() {
 		if (result.success) {
 			return result.data
 		}
+		captureException(result.error)
 		return {url: null}
 	} catch (error) {
-		console.error('Error generating authentication link:', error)
+		captureException(error)
 		return {url: null}
 	}
 }
@@ -334,6 +336,7 @@ export async function fetchAccount(accountId: string) {
 		return result.data
 	}
 
+	captureException(result.error)
 	return null
 }
 
@@ -374,6 +377,7 @@ export async function sendEmail({
 	})
 
 	if (!response.ok) {
+		captureException(response)
 		throw json({status: 'error', message: 'Failed to send email'} as const, {
 			status: 500,
 			headers: await createToastHeaders({
@@ -403,6 +407,7 @@ export async function deleteAccount(providerId: string) {
 	if (result.success) {
 		return result.data
 	}
+	captureException(result.error)
 	return {account: providerId, deleted: false}
 }
 
@@ -413,24 +418,29 @@ export async function getEmailInfo({
 	accountId: string
 	messageId: string
 }) {
-	const response = await fetch(
-		`${BASE_URL}/v1/account/${accountId}/search?path=\\All`,
-		{
-			method: 'POST',
-			headers: {
-				Authorization: `Bearer ${process.env.EMAIL_ENGINE_TOKEN}`,
-				'Content-Type': 'application/json',
-				Accept: 'application/json',
-			},
-			body: JSON.stringify({
-				search: {
-					header: {
-						'Message-ID': messageId,
-					},
+	try {
+		const response = await fetch(
+			`${BASE_URL}/v1/account/${accountId}/search?path=\\All`,
+			{
+				method: 'POST',
+				headers: {
+					Authorization: `Bearer ${process.env.EMAIL_ENGINE_TOKEN}`,
+					'Content-Type': 'application/json',
+					Accept: 'application/json',
 				},
-			}),
-		},
-	)
-	const data = await response.json()
-	return MessageSearchSchema.parse(data)
+				body: JSON.stringify({
+					search: {
+						header: {
+							'Message-ID': messageId,
+						},
+					},
+				}),
+			},
+		)
+		const data = await response.json()
+		return MessageSearchSchema.parse(data)
+	} catch (error) {
+		captureException(error)
+		return {messages: [], total: 0, page: 0, pages: 0}
+	}
 }
