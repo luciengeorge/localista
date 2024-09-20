@@ -143,7 +143,6 @@ export const action = defineAction(async ({request}) => {
 	await requireUser(request)
 
 	const body = await request.json()
-	console.log(body)
 	const parsedBody = ContactsActionSchema.safeParse(body)
 	if (!parsedBody.success) {
 		throw data({status: 'error', error: parsedBody.error} as const, {

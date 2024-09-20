@@ -85,6 +85,7 @@ export function EventActions({
 									<SentIcon
 										className="size-10 text-primary"
 										aria-hidden="true"
+										type="standard"
 									/>
 								</div>
 								<h4 className="text-center">Campaign Builder</h4>

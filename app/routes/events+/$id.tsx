@@ -362,7 +362,10 @@ export default function EventDetails() {
 										to={mapLink}
 									>
 										<div className="flex items-center justify-center size-11 shrink-0 bg-white/50 border border-primary rounded-lg">
-											<PinLocation03Icon className="size-5 text-primary" />
+											<PinLocation03Icon
+												className="size-5 text-primary"
+												variant="solid"
+											/>
 										</div>
 										<div className="flex flex-col">
 											<div className="flex items-center gap-3">

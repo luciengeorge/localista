@@ -1,6 +1,10 @@
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint} from '@conform-to/zod'
-import {ArrowRightDoubleIcon, Logout03Icon} from '@hugeicons/react'
+import {
+	ArrowLeftDoubleIcon,
+	ArrowRightDoubleIcon,
+	Logout03Icon,
+} from '@hugeicons/react'
 import {Form, useFetcher, useLoaderData} from '@remix-run/react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
@@ -39,6 +43,9 @@ export function NavbarDesktop({links}: NavbarProps) {
 	const expandedFieldProps = getInputProps(fields.expanded, {
 		type: 'hidden',
 	})
+	const DoubleArrowIcon = navbarExpanded
+		? ArrowLeftDoubleIcon
+		: ArrowRightDoubleIcon
 
 	return (
 		<nav
@@ -83,11 +90,11 @@ export function NavbarDesktop({links}: NavbarProps) {
 									type="submit"
 								>
 									<span className="sr-only">Expand navbar</span>
-									<ArrowRightDoubleIcon
+									<DoubleArrowIcon
 										className={cn(
 											'size-6 text-secondary-950 group-hover:text-primary',
 											{
-												'scale-x-[-1] text-primary': navbarExpanded,
+												'text-primary': navbarExpanded,
 											},
 										)}
 									/>

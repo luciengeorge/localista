@@ -333,7 +333,7 @@ export async function fetchAccount(accountId: string) {
 	if (result.success) {
 		return result.data
 	}
-	console.log(result.error.errors)
+
 	return null
 }
 

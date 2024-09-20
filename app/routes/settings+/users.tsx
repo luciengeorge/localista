@@ -253,7 +253,9 @@ export default function UserSettings() {
 												<span className="flex gap-2 items-center justify-center">
 													Onboard
 												</span>
-												{isLoading ? null : <SentIcon className="size-4" />}
+												{isLoading ? null : (
+													<SentIcon className="size-4" type="standard" />
+												)}
 												<Spinner active={isLoading} />
 											</Button>
 											<button
