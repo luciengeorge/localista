@@ -128,6 +128,7 @@ export const NewMessageWebhookSchema = z.object({
 		cc: z.array(EmailParticipantSchema).optional(),
 		bcc: z.array(EmailParticipantSchema).optional(),
 		messageId: z.string(),
+		inReplyTo: z.string().optional().nullable(),
 		headers: z.record(z.string(), z.array(z.string())),
 		text: z.object({
 			id: z.string(),
@@ -212,7 +213,7 @@ export const MessageUpdatedWebhookSchema = z.object({
 	}),
 })
 
-const TrackOpenSchema = z.object({
+export const TrackOpenWebhookSchema = z.object({
 	serviceUrl: z.string().url(),
 	account: z.string(),
 	date: z.string().datetime(),
@@ -227,7 +228,7 @@ const TrackOpenSchema = z.object({
 	}),
 })
 
-const MessageDeletedWebhookSchema = z.object({
+export const MessageDeletedWebhookSchema = z.object({
 	serviceUrl: z.string().url(),
 	account: z.string(),
 	date: z.string().datetime(),
@@ -288,7 +289,7 @@ export const EmailEngineWebhookSchema = z.discriminatedUnion('event', [
 	NewMessageWebhookSchema,
 	MessageUpdatedWebhookSchema,
 	MessageDeletedWebhookSchema,
-	TrackOpenSchema,
+	TrackOpenWebhookSchema,
 ])
 
 export async function generateAuthenticationLink() {

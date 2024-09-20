@@ -38,7 +38,9 @@ export function Connection({
 					>
 						<Icon
 							className={cn(
-								connection.providerName === 'email' ? 'size-8' : 'size-12',
+								connection.providerName === 'email'
+									? 'size-8 text-white'
+									: 'size-12',
 							)}
 						/>
 					</div>
