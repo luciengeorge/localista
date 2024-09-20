@@ -18,7 +18,6 @@ model Client {
   name         String
   slug         String        @unique
   urls         Url[]
-  // accounts     Account[]
   users        User[]
   events       Event[]
   domains      Domain[]
@@ -194,12 +193,9 @@ model Contact {
   birthdate                     String?
   description                   String?
   phone                         String?
-  // salesforceId                  String?
   instagramHandle               String?              @unique
   createdAt                     DateTime             @default(now())
   updatedAt                     DateTime             @updatedAt
-  // account                       Account?             @relation(fields: [accountId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  // accountId                     String?
   client                        Client               @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   clientId                      String
   igsid                         String?
@@ -210,9 +206,7 @@ model Contact {
   members                       GroupMember[]
   contactTags                   ContactTag[]
   messages                      Message[]
-  // @@index([accountId])
 
-  // @@unique([salesforceId])
   @@unique([igsid])
   @@unique([clientId, email])
 }
@@ -249,7 +243,6 @@ model Address {
   event      Event    @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
-  // Account    Account? @relation(fields: [accountId], references: [id])
   accountId  String?
 
   @@unique([eventId])
