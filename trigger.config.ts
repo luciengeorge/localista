@@ -1,6 +1,11 @@
-import type {TriggerConfig} from '@trigger.dev/sdk/v3'
+import {
+	additionalFiles,
+	additionalPackages,
+} from '@trigger.dev/build/extensions/core'
+import {prismaExtension} from '@trigger.dev/build/extensions/prisma'
+import {defineConfig} from '@trigger.dev/sdk/v3'
 
-export const config: TriggerConfig = {
+export default defineConfig({
 	project: 'proj_qmsoqachsngckxkmqqiq',
 	logLevel: 'log',
 	retries: {
@@ -14,7 +19,19 @@ export const config: TriggerConfig = {
 		},
 	},
 	triggerDirectories: ['app/tasks'],
-	dependenciesToBundle: [/.*/],
-	additionalFiles: ['./prisma/schema.prisma'],
-	additionalPackages: ['prisma@5.18.0', '@prisma/client@5.18.0'],
-}
+	build: {
+		extensions: [
+			additionalFiles({
+				files: ['./prisma/schema.prisma'],
+			}),
+			additionalPackages({
+				packages: ['prisma@5.18.0', '@prisma/client@5.18.0'],
+			}),
+			prismaExtension({
+				schema: 'prisma/schema.prisma',
+				migrate: true,
+				directUrlEnvVarName: 'DATABASE_URL',
+			}),
+		],
+	},
+})
