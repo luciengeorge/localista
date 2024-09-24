@@ -6,7 +6,7 @@ import {Link, Outlet, useLoaderData, useMatches} from '@remix-run/react'
 import {Fragment} from 'react/jsx-runtime'
 import {z} from 'zod'
 import {H1} from '~/components/h1'
-import {InstgramIcon} from '~/components/icons/instagram_icon'
+import {InstagramIcon} from '~/components/icons/instagram_icon'
 import {LinkedinIcon} from '~/components/icons/linkedin_icon'
 import {SmsIcon} from '~/components/icons/sms_icon'
 import {TelegramIcon} from '~/components/icons/telegram_icon'
@@ -46,14 +46,14 @@ export const handle = {
 
 export const channels = [
 	{
-		handle: 'instagram',
-		name: 'Instagram DM',
-		Icon: InstgramIcon,
-	},
-	{
 		handle: 'email',
 		name: 'Email',
 		Icon: Mail01Icon,
+	},
+	{
+		handle: 'instagram',
+		name: 'Instagram DM',
+		Icon: InstagramIcon,
 	},
 	{
 		handle: 'whatsapp',

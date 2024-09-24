@@ -128,6 +128,19 @@ export const action = defineAction(async ({request}) => {
 		previewText,
 		accountId: emailAccount.accountId,
 	})
+	if ('error' in response) {
+		return json({status: 'error', message: response.message} as const, {
+			status: response.statusCode,
+			headers: await createToastHeaders({
+				status: 'error',
+				title: response.error,
+				description:
+					response.statusCode === 404
+						? 'Please check that your account is properly connected'
+						: response.message,
+			}),
+		})
+	}
 	void saveEmailToDbTask.trigger({
 		messageId: response.messageId,
 		accountId: emailAccount.accountId,

@@ -193,7 +193,7 @@ function CustomContactPanelData({
 	contactId,
 	loading,
 }: {
-	customField: EditableContact['client']['customFields'][0]
+	customField: EditableContact['client']['customFields'][number]
 	contactId: string
 	loading: boolean
 }) {

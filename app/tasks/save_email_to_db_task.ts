@@ -38,7 +38,6 @@ export const saveEmailToDbTask = task({
 					})
 				: null
 		}
-
 		if (!emailAccount) return
 
 		await prisma.email.create({

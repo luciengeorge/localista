@@ -25,7 +25,7 @@ export function GuestRow({
 	selectedGuestIds,
 	setSelectedGuestIds,
 }: {
-	guest: LoaderReturnType['guests'][0]
+	guest: LoaderReturnType['guests'][number]
 	selectedGuestIds: Set<string>
 	setSelectedGuestIds: React.Dispatch<React.SetStateAction<Set<string>>>
 }) {

@@ -1,0 +1,74 @@
+import {Cancel01Icon} from '@hugeicons/react'
+import {useLoaderData, useSearchParams} from '@remix-run/react'
+import {type loader as campaignLoader} from '~/routes/events+/$id_+/campaign'
+import {ContactAvatar} from './contact_avatar'
+import {Badge} from './ui/badge'
+
+export function SelectedCampaignGuest() {
+	const {event} = useLoaderData<typeof campaignLoader>()
+	const guests = event.guests
+	const [searchParams, setSearchParams] = useSearchParams()
+	const selectedGuest = guests.find(
+		guest => guest.id === searchParams.get('guestId'),
+	)
+	if (!selectedGuest) {
+		return null
+	}
+	const contact = selectedGuest.contact
+
+	return (
+		<div className="relative flex flex-col gap-3">
+			<div className="top-0 right-0 absolute">
+				<button
+					type="button"
+					onClick={() =>
+						setSearchParams(prev => {
+							prev.delete('guestId')
+							return prev
+						})
+					}
+				>
+					<span className="sr-only">Unselect guest</span>
+					<Cancel01Icon className="size-6 text-gray-500 hover:text-black" />
+				</button>
+			</div>
+			<div className="flex items-center gap-3">
+				<ContactAvatar contact={contact} className="size-14" />
+				<span>
+					{contact.firstName} {contact.lastName}
+				</span>
+			</div>
+			<span className="font-semibold text-secondary-500">
+				About the contact
+			</span>
+			<div className="flex items-center justify-between gap-3">
+				<span className="font-semibold">Email</span>
+				<span>{contact.email}</span>
+			</div>
+			<div className="flex items-center justify-between gap-3">
+				<span className="font-semibold">Phone Number</span>
+				<span>{contact.phone || 'N/A'}</span>
+			</div>
+			<div className="flex items-center justify-between gap-3">
+				<span className="font-semibold">Instagram</span>
+				<span>{`@${contact.instagramHandle} ` || 'N/A'}</span>
+			</div>
+			<div className="flex items-center justify-between gap-3">
+				<span className="font-semibold">Preferred Channel</span>
+				<span>{contact.preferredCommunicationChannel}</span>
+			</div>
+			<div className="flex flex-col justify-between gap-3">
+				<span className="font-semibold">Tags</span>
+				<div className="flex flex-wrap gap-3">
+					{contact.contactTags.length > 0 ? (
+						contact.contactTags.map(contactTag => (
+							<Badge key={contactTag.id}>{contactTag.tag.name}</Badge>
+						))
+					) : (
+						<span>No tags</span>
+					)}
+				</div>
+			</div>
+		</div>
+	)
+}

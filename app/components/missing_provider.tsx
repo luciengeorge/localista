@@ -27,6 +27,8 @@ export function MissingProvider({provider}: {provider: string}) {
 							className={cn(
 								providerName === 'email' ? 'size-8 text-white' : 'size-12',
 							)}
+							// @ts-expect-error
+							variant="solid"
 						/>
 					</div>
 					<div>

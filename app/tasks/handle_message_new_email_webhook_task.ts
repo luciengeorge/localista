@@ -1,17 +1,12 @@
 import {task} from '@trigger.dev/sdk/v3'
 import {type z} from 'zod'
 import {prisma} from '~/utils/db.server'
-import {
-	getEmailInfo,
-	type NewMessageWebhookSchema,
-} from '~/utils/email_engine.server'
+import {type NewMessageWebhookSchema} from '~/utils/email_engine.server'
+import {saveEmailToDbTask} from './save_email_to_db_task'
 
 export const handleMessageNewEmailWebhookTask = task({
 	id: 'handle-new-message-email-webhook',
 	run: async ({data}: {data: z.infer<typeof NewMessageWebhookSchema>}) => {
-		console.log('============DATA===========')
-		console.log(JSON.stringify(data))
-		console.log('============DATAEND===========')
 		const inReplyTo = data.data.inReplyTo
 		if (!inReplyTo) return
 
@@ -21,14 +16,20 @@ export const handleMessageNewEmailWebhookTask = task({
 			},
 			select: {
 				id: true,
-				emailAccountId: true,
 			},
 		})
 		if (!existingMessage) return
 
-		const newMessage = await getEmailInfo({
-			accountId: existingMessage.emailAccountId,
-			messageId: inReplyTo,
+		const emailAccount = await prisma.emailAccount.findUnique({
+			where: {accountId: data.account},
+			select: {id: true, userId: true},
+		})
+		if (!emailAccount) return
+
+		void saveEmailToDbTask.trigger({
+			messageId: data.data.messageId,
+			accountId: data.account,
+			userId: emailAccount.userId,
 		})
 	},
 })

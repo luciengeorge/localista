@@ -244,12 +244,20 @@ export const MessageDeletedWebhookSchema = z.object({
 	}),
 })
 
-const SendEmailSchema = z.object({
-	response: z.string(),
-	messageId: z.string(),
-	sendAt: z.string().datetime(),
-	queueId: z.string(),
-})
+const SendEmailSchema = z
+	.object({
+		response: z.string(),
+		messageId: z.string(),
+		sendAt: z.string().datetime(),
+		queueId: z.string(),
+	})
+	.or(
+		z.object({
+			statusCode: z.number().int().positive(),
+			error: z.string(),
+			message: z.string(),
+		}),
+	)
 
 const MessageInfoSchema = z.object({
 	id: z.string(),
@@ -358,27 +366,35 @@ export async function sendEmail({
 	html: string
 	previewText?: string
 }) {
-	const response = await fetch(`${BASE_URL}/v1/account/${accountId}/submit`, {
-		method: 'POST',
-		headers: {
-			Authorization: `Bearer ${process.env.EMAIL_ENGINE_TOKEN}`,
-			'Content-Type': 'application/json',
-			Accept: 'application/json',
-		},
-		body: JSON.stringify({
-			from,
-			to,
-			subject,
-			text,
-			html,
-			previewText,
-			trackOpens: true,
-			trackClicks: true,
-		}),
-	})
+	try {
+		const response = await fetch(`${BASE_URL}/v1/account/${accountId}/submit`, {
+			method: 'POST',
+			headers: {
+				Authorization: `Bearer ${process.env.EMAIL_ENGINE_TOKEN}`,
+				'Content-Type': 'application/json',
+				Accept: 'application/json',
+			},
+			body: JSON.stringify({
+				from,
+				to,
+				subject,
+				text,
+				html,
+				previewText,
+				trackOpens: true,
+				trackClicks: true,
+				headers: {
+					'X-Auto-Response-Suppress': 'OOF', // do not send auto-replies
+				},
+			}),
+		})
 
-	if (!response.ok) {
-		captureException(response)
+		const data = await response.json()
+		const result = SendEmailSchema.parse(data)
+
+		return result
+	} catch (error) {
+		captureException(error)
 		throw json({status: 'error', message: 'Failed to send email'} as const, {
 			status: 500,
 			headers: await createToastHeaders({
@@ -388,10 +404,6 @@ export async function sendEmail({
 			}),
 		})
 	}
-	const data = await response.json()
-	const result = SendEmailSchema.parse(data)
-
-	return result
 }
 
 export async function deleteAccount(providerId: string) {

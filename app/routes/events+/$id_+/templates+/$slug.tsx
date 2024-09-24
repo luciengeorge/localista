@@ -11,10 +11,10 @@ import {useLoaderData} from '@remix-run/react'
 import {match} from 'ts-pattern'
 import {z} from 'zod'
 import {EmailTemplates} from '~/components/email_templates'
-import {InstagramTemplates} from '~/components/instagram_templates'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
+import {getDomainUrl} from '~/utils/misc'
 import {createToastHeaders} from '~/utils/toast.server'
 
 export const sampleData = {
@@ -159,6 +159,32 @@ export const loader = defineLoader(async ({request, params}) => {
 	const eventId = params.id
 	invariantResponse(eventId, 'Event ID is required', {status: 400})
 	invariantResponse(slug, 'Slug is required', {status: 400})
+	const event = await prisma.event.findUnique({
+		where: {id: eventId},
+		select: {
+			id: true,
+			title: true,
+			description: true,
+			startDate: true,
+			endDate: true,
+			address: {
+				select: {
+					street: true,
+					street2: true,
+					city: true,
+					state: true,
+					postalCode: true,
+					country: true,
+				},
+			},
+			client: {
+				select: {
+					slug: true,
+				},
+			},
+		},
+	})
+	invariantResponse(event, 'Event not found', {status: 404})
 
 	const result = SlugSchema.safeParse(slug)
 	invariantResponse(result.success, 'Invalid slug', {status: 400})
@@ -180,7 +206,18 @@ export const loader = defineLoader(async ({request, params}) => {
 		},
 	})
 
-	return data({slug: result.data, templates, eventId, userId: user.id})
+	const baseDomain =
+		process.env.NODE_ENV === 'development'
+			? getDomainUrl(request)
+			: 'https://app.localista.ai'
+
+	return data({
+		slug: result.data,
+		templates,
+		event,
+		userId: user.id,
+		baseDomain,
+	})
 })
 
 export const action = defineAction(async ({request}) => {
@@ -285,22 +322,17 @@ export const action = defineAction(async ({request}) => {
 })
 
 export default function Template() {
-	const {templates, slug, eventId, userId} = useLoaderData<typeof loader>()
-	return match(slug)
-		.with(SlugSchema.Enum.instagram, () => (
-			<InstagramTemplates slug={slug} eventId={eventId} templates={templates} />
-		))
-		.with(SlugSchema.Enum.email, () => (
-			<EmailTemplates
-				slug={slug}
-				eventId={eventId}
-				templates={templates}
-				userId={userId}
-			/>
-		))
-		.otherwise(slug => (
-			<div className="flex justify-center items-center h-full">
-				<h1>{slug} templates are not supported yet 🚧</h1>
-			</div>
-		))
+	const {slug} = useLoaderData<typeof loader>()
+	return (
+		match(slug)
+			// .with(SlugSchema.Enum.instagram, () => (
+			// 	<InstagramTemplates slug={slug} eventId={eventId} templates={templates} />
+			// ))
+			.with(SlugSchema.Enum.email, () => <EmailTemplates />)
+			.otherwise(slug => (
+				<div className="flex justify-center items-center h-full">
+					<h1>{slug} templates are not supported yet 🚧</h1>
+				</div>
+			))
+	)
 }

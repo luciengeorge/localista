@@ -52,7 +52,7 @@ export function CustomField({
 	contactId,
 	center,
 }: {
-	customField: EditableContact['client']['customFields'][0]
+	customField: EditableContact['client']['customFields'][number]
 	contactId: string
 	center?: boolean
 }) {

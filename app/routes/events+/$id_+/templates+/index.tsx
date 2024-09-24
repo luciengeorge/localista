@@ -40,13 +40,19 @@ export default function TemplatesIndex() {
 						</div>
 					</CardHeader>
 					<CardContent className="flex items-center justify-end">
-						<Link
-							to={`./${channel.handle}`}
-							className={buttonVariants({variant: 'primary'})}
-							prefetch="intent"
-						>
-							Manage templates
-						</Link>
+						{channel.handle === 'email' ? (
+							<Link
+								to={`./${channel.handle}`}
+								className={buttonVariants({variant: 'primary'})}
+								prefetch="intent"
+							>
+								Manage templates
+							</Link>
+						) : (
+							<div className="h-9 px-4 py-2 flex items-center justify-center">
+								<span className="italic text-gray-400">Coming soon...</span>
+							</div>
+						)}
 					</CardContent>
 				</Card>
 			))}

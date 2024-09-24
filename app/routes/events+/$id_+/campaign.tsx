@@ -1,0 +1,164 @@
+import {H1} from '~/components/h1'
+
+import {invariantResponse} from '@epic-web/invariant'
+import {TextFirstlineLeftIcon} from '@hugeicons/react'
+import {
+	unstable_data as data,
+	unstable_defineLoader as defineLoader,
+} from '@remix-run/node'
+import {Link, useLoaderData, useSearchParams} from '@remix-run/react'
+import {useEffect} from 'react'
+import {CampaignGuest} from '~/components/campaign_guest'
+import {GuestTemplatePreview} from '~/components/guest_template_preview'
+import {SelectedCampaignGuest} from '~/components/selected_campaign_guest'
+import {Button, buttonVariants} from '~/components/ui/button'
+import {requireUser} from '~/utils/auth.server'
+import {prisma} from '~/utils/db.server'
+import {getDomainUrl} from '~/utils/misc'
+
+export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
+
+export const loader = defineLoader(async ({request, params}) => {
+	await requireUser(request)
+	const eventId = params.id
+	invariantResponse(eventId, 'No event id provided', {status: 400})
+
+	const event = await prisma.event.findUnique({
+		where: {id: eventId},
+		select: {
+			id: true,
+			title: true,
+			description: true,
+			startDate: true,
+			endDate: true,
+			address: {
+				select: {
+					street: true,
+					street2: true,
+					postalCode: true,
+					city: true,
+					country: true,
+					state: true,
+				},
+			},
+			client: {
+				select: {
+					id: true,
+					slug: true,
+				},
+			},
+			guests: {
+				select: {
+					id: true,
+					contact: {
+						select: {
+							id: true,
+							firstName: true,
+							lastName: true,
+							email: true,
+							preferredCommunicationChannel: true,
+							phone: true,
+							instagramHandle: true,
+							contactTags: {
+								select: {
+									id: true,
+									tag: {
+										select: {
+											name: true,
+										},
+									},
+								},
+							},
+							image: {
+								select: {
+									id: true,
+									variants: {
+										select: {
+											url: true,
+										},
+									},
+								},
+							},
+						},
+					},
+				},
+			},
+			templates: {
+				select: {
+					id: true,
+					channel: true,
+					body: true,
+					subject: true,
+					previewText: true,
+					type: true,
+				},
+			},
+		},
+	})
+	invariantResponse(event, 'Event not found', {status: 404})
+
+	const baseDomain =
+		process.env.NODE_ENV === 'development'
+			? getDomainUrl(request)
+			: `https://${event.client.slug}.localista.ai`
+
+	return data({event, baseDomain})
+})
+
+export default function Campaign() {
+	const {event} = useLoaderData<typeof loader>()
+	const [searchParams, setSearchParams] = useSearchParams()
+	const guestId = searchParams.get('guestId')
+
+	useEffect(() => {
+		const handleEscape = (e: KeyboardEvent) => {
+			if (e.key === 'Escape') {
+				setSearchParams(prev => {
+					prev.delete('guestId')
+					return prev
+				})
+			}
+		}
+		window.addEventListener('keydown', handleEscape)
+		return () => window.removeEventListener('keydown', handleEscape)
+	}, [setSearchParams])
+
+	return (
+		<div className="border p-6 rounded-lg flex flex-col gap-10">
+			<div className="flex items-center justify-between">
+				<H1>Review the campaign</H1>
+				<div className="flex items-center justify-end gap-3">
+					<Link
+						to="../templates"
+						className={buttonVariants({variant: 'outline'})}
+					>
+						Edit templates
+					</Link>
+					<Button variant="primary">Launch</Button>
+				</div>
+			</div>
+			<div className="grid grid-cols-5">
+				<div className="col-span-1 bg-white/50 rounded-l-md p-2">
+					<ul className="space-y-1">
+						{event?.guests.map(guest => (
+							<CampaignGuest key={guest.id} guest={guest} />
+						))}
+					</ul>
+				</div>
+				<div className="col-span-3 bg-secondary-50 -mt-3 rounded-t-lg">
+					{guestId ? (
+						<GuestTemplatePreview />
+					) : (
+						<div className="flex flex-col items-center justify-center h-full gap-10 py-10">
+							<h4>Select a guest to preview the messages you'll send</h4>
+							<TextFirstlineLeftIcon className="size-20 text-secondary-500" />
+						</div>
+					)}
+				</div>
+				<div className="col-span-1 bg-white/50 rounded-r-md p-4">
+					<SelectedCampaignGuest />
+				</div>
+			</div>
+		</div>
+	)
+}

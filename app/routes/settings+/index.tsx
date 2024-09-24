@@ -6,19 +6,19 @@ import {
 import {requireUser} from '~/utils/auth.server.ts'
 import {prisma} from '~/utils/db.server.ts'
 
-import {Mail01Icon} from '@hugeicons/react'
+import {Mail02Icon} from '@hugeicons/react'
 import {unstable_defineLoader as defineLoader, json} from '@remix-run/node'
 import {Connection} from '~/components/connection'
 import {H1} from '~/components/h1'
-import {InstgramIcon} from '~/components/icons/instagram_icon'
+import {InstagramIcon} from '~/components/icons/instagram_icon'
 import {LinkedinIcon} from '~/components/icons/linkedin_icon'
 import {TelegramIcon} from '~/components/icons/telegram_icon'
 import {WhatsappIcon} from '~/components/icons/whatsapp_icon'
 import {MissingProvider} from '~/components/missing_provider'
 
 export const icons = {
-	instagram: InstgramIcon,
-	email: Mail01Icon,
+	instagram: InstagramIcon,
+	email: Mail02Icon,
 	whatsapp: WhatsappIcon,
 	linkedin: LinkedinIcon,
 	telegram: TelegramIcon,

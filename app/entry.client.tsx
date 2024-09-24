@@ -11,7 +11,7 @@ import {hydrateRoot} from 'react-dom/client'
 import {IntlProvider} from 'react-intl'
 
 Sentry.init({
-	dsn: window.ENV.SENTRY_DSN,
+	dsn: 'https://e884c9ef529dc9c6e041a81ca5712bb4@o4507984947576832.ingest.de.sentry.io/4507984952229968',
 	tracesSampleRate: 1,
 
 	integrations: [

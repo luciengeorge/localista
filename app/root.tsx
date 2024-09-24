@@ -3,6 +3,7 @@ import {
 	unstable_defineAction as defineAction,
 	unstable_defineLoader as defineLoader,
 	json,
+	redirect,
 	type LinksFunction,
 	type MetaFunction,
 } from '@remix-run/node'
@@ -48,6 +49,8 @@ import {
 	navbarStorage,
 	navCookieKey,
 } from './utils/navbar.server'
+
+const PROD_DOMAIN = 'https://app.localista.ai'
 
 export const navbarFetcherKey = 'navbarExpanded'
 export function useNavbarExpanded() {
@@ -197,6 +200,8 @@ export const loader = defineLoader(async ({request}) => {
 	const honeyProps = honeypot.getInputProps()
 	const url = new URL(request.url)
 	const path = url.pathname
+	const subdomain = url.hostname.split('.')[0]
+	const searchParams = url.searchParams
 	const eventPublicPath = new RegExp(/^\/events\/p\/(?<eventId>\w+)\/?$/)
 	const eventsIndexPath = new RegExp(/^\/events\/?$/)
 	const eventsPublicMatch = path.match(eventPublicPath)
@@ -207,6 +212,17 @@ export const loader = defineLoader(async ({request}) => {
 		request.headers.get('cookie'),
 	)
 	const navbarExpanded = navbarSession.get(navCookieKey) as boolean
+	const pathWithSearchParams = [path, searchParams.toString()]
+		.filter(Boolean)
+		.join('?')
+
+	if (
+		!isPublicEventPage &&
+		subdomain !== 'app' &&
+		process.env.MODE === 'production'
+	) {
+		throw redirect(`${PROD_DOMAIN}${pathWithSearchParams}`)
+	}
 
 	return data(
 		{

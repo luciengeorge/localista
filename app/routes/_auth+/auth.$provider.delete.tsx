@@ -32,14 +32,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 			},
 		})
 		if (emailAccount?.accountId) {
-			const response = await deleteAccount(emailAccount.accountId)
-			if (!response.deleted) {
-				throw await redirectWithToast('/settings', {
-					status: 'error',
-					title: 'Error',
-					description: `Error disconnecting from ${providerName}`,
-				})
-			}
+			await deleteAccount(emailAccount.accountId)
 			await prisma.emailAccount
 				.delete({
 					where: {

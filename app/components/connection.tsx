@@ -1,4 +1,4 @@
-import {CheckmarkBadge01Icon} from '@hugeicons/react'
+import {CheckmarkBadge01Icon, type HugeiconsProps} from '@hugeicons/react'
 import {Form} from '@remix-run/react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
@@ -21,7 +21,8 @@ export function Connection({
 }) {
 	const providerName = ProviderNameSchema.parse(connection.providerName)
 	const Icon = icons[providerName] as React.ComponentType<
-		React.SVGProps<SVGSVGElement>
+		| React.SVGProps<SVGSVGElement>
+		| React.FC<Omit<HugeiconsProps, 'ref'> & React.RefAttributes<SVGSVGElement>>
 	>
 	const isPending = useIsPending()
 	const isLoading = useSpinDelay(isPending)
@@ -42,6 +43,8 @@ export function Connection({
 									? 'size-8 text-white'
 									: 'size-12',
 							)}
+							// @ts-expect-error
+							variant="solid"
 						/>
 					</div>
 					<div>

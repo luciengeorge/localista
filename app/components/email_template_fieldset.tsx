@@ -1,12 +1,13 @@
 import {
-	type FieldMetadata,
 	getFieldsetProps,
 	getInputProps,
 	useInputControl,
+	type FieldMetadata,
 } from '@conform-to/react'
 import {TemplateType} from '@prisma/client'
-import {useFetcher} from '@remix-run/react'
+import {useFetcher, useLoaderData} from '@remix-run/react'
 import {capitalCase} from 'change-case'
+import {format, getTime} from 'date-fns'
 import {useCallback, useRef, useState} from 'react'
 import {renderToString} from 'react-dom/server'
 import EmailEditor, {
@@ -22,7 +23,9 @@ import {type action as testEmailAction} from '~/routes/api+/emails+/test'
 import {
 	sampleData,
 	type TemplateSchema,
+	type loader as templateLoader,
 } from '~/routes/events+/$id_+/templates+/$slug'
+import {formatAddress} from '~/utils/event_address'
 import {Mustache} from '~/utils/mustache'
 import {Field} from './forms'
 import {Spinner} from './spinner'
@@ -46,14 +49,12 @@ const css = `
 export function EmailTemplateFieldset({
 	config,
 	index,
-	userId,
-	eventId,
 }: {
 	config: FieldMetadata<z.infer<typeof TemplateSchema>>
 	index: number
-	userId: string
-	eventId: string
 }) {
+	const {event, userId, baseDomain} = useLoaderData<typeof templateLoader>()
+	const eventId = event.id
 	const template = config.getFieldset()
 	const csrfToken = useAuthenticityToken()
 	const fetcher = useFetcher<typeof testEmailAction>()
@@ -99,7 +100,19 @@ export function EmailTemplateFieldset({
 		}
 		unlayer.addEventListener('design:updated', designUpdatedCallback)
 		unlayer.registerCallback('previewHtml', function (params: any, done: any) {
-			const html = Mustache.render(params.html, sampleData)
+			const html = Mustache.render(params.html, {
+				...sampleData,
+				eventName: event.title,
+				eventDescription: event.description,
+				eventLocation: event.address
+					? formatAddress(event.address)
+					: 'No location provided',
+				eventLink: `${baseDomain}/events/p/${event.id}`,
+				eventStartDate: format(event.startDate, 'EEEE, MMMM d, yyyy'),
+				eventEndDate: format(event.endDate, 'EEEE, MMMM d, yyyy'),
+				eventStartTime: getTime(event.startDate),
+				eventEndTime: getTime(event.endDate),
+			})
 			done({html})
 		})
 	}

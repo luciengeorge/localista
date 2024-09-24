@@ -1,0 +1,71 @@
+import {Mail02Icon} from '@hugeicons/react'
+import {Channel} from '@prisma/client'
+import {useSearchParams} from '@remix-run/react'
+import {match} from 'ts-pattern'
+import {type LoaderReturnType} from '~/routes/events+/$id_+/campaign'
+import {cn} from '~/utils/misc'
+import {ContactAvatar} from './contact_avatar'
+import {InstagramIcon} from './icons/instagram_icon'
+import {LinkedinIcon} from './icons/linkedin_icon'
+import {SmsIcon} from './icons/sms_icon'
+import {TelegramIcon} from './icons/telegram_icon'
+import {TwitterIcon} from './icons/twitter_icon'
+import {WhatsappIcon} from './icons/whatsapp_icon'
+
+export function CampaignGuest({
+	guest,
+}: {
+	guest: LoaderReturnType['data']['event']['guests'][number]
+}) {
+	const contact = guest.contact
+	const [searchParams, setSearchParams] = useSearchParams()
+	const isSelected = searchParams.get('guestId') === guest.id
+
+	return (
+		<li>
+			<button
+				className={cn('p-2 bg-white rounded-lg w-full h-full', {
+					'bg-primary text-white': isSelected,
+				})}
+				type="button"
+				onClick={() => setSearchParams({guestId: guest.id})}
+			>
+				<span className="sr-only">
+					Select {contact.firstName} {contact.lastName}
+				</span>
+				<div className="flex items-center gap-3">
+					<div className="relative">
+						<ContactAvatar
+							contact={contact}
+							className="size-14 text-secondary-700"
+						/>
+						<div className="absolute -bottom-1 left-1">
+							{match(contact.preferredCommunicationChannel)
+								.with(Channel.WHATSAPP, () => <WhatsappIcon />)
+								.with(Channel.EMAIL, () => (
+									<div className="bg-red-500 rounded-md size-5 flex items-center justify-center">
+										<Mail02Icon className="text-white size-4" variant="solid" />
+									</div>
+								))
+								.with(Channel.INSTAGRAM, () => (
+									<InstagramIcon className="size-5" />
+								))
+								.with(Channel.TELEGRAM, () => (
+									<TelegramIcon className="size-5" />
+								))
+								.with(Channel.LINKEDIN, () => (
+									<LinkedinIcon className="size-5" />
+								))
+								.with(Channel.SMS, () => <SmsIcon className="size-5" />)
+								.with(Channel.TWITTER, () => <TwitterIcon className="size-5" />)
+								.exhaustive()}
+						</div>
+					</div>
+					<span>
+						{contact.firstName} {contact.lastName}
+					</span>
+				</div>
+			</button>
+		</li>
+	)
+}

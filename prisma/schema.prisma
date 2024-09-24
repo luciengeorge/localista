@@ -134,9 +134,9 @@ model EmailAccount {
 
 model Email {
   id            String   @id @default(cuid())
-  emailEngineId String
-  uid           Int
-  emailId       String
+  emailEngineId String   @unique
+  uid           Int      @unique
+  emailId       String   @unique
   threadId      String
   sentAt        DateTime
   seen          Boolean  @default(false)

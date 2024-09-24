@@ -5,6 +5,6 @@ import {type MessageDeletedWebhookSchema} from '~/utils/email_engine.server'
 export const handleMessageDeletedEmailWebhookTask = task({
 	id: 'handle-message-deleted-email-webhook',
 	run: async ({data}: {data: z.infer<typeof MessageDeletedWebhookSchema>}) => {
-		// TODO
+		// no-op
 	},
 })

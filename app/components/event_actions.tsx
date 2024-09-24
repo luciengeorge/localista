@@ -74,7 +74,7 @@ export function EventActions({
 						</CardFooter>
 					</Card>
 				</Link>
-				<Link to="./campaigns" prefetch="intent">
+				<Link to="./campaign" prefetch="intent">
 					<Card className="flex flex-col justify-between">
 						<CardHeader className="items-end">
 							<Badge>Not started</Badge>

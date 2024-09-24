@@ -16,7 +16,7 @@ export function EventCard({
 	event,
 	locale,
 }: {
-	event: LoaderReturnType['data']['events'][0]
+	event: LoaderReturnType['data']['events'][number]
 
 	locale: string
 }) {

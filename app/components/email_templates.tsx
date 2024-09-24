@@ -1,16 +1,14 @@
 import {getFormProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {useFetcher} from '@remix-run/react'
+import {useFetcher, useLoaderData} from '@remix-run/react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
-import {type z} from 'zod'
 import {useHydrated} from '~/hooks/use_hydrated'
 import {
 	getDefaultTemplatesValue,
-	type LoaderReturnType,
-	type SlugSchema,
 	TemplateFormSchema,
+	type loader as templateLoader,
 	type action as templatesAction,
 } from '~/routes/events+/$id_+/templates+/$slug'
 import {useIsPending} from '~/utils/misc'
@@ -18,17 +16,9 @@ import {EmailTemplateFieldset} from './email_template_fieldset'
 import {Spinner} from './spinner'
 import {Button} from './ui/button'
 
-export function EmailTemplates({
-	templates,
-	slug,
-	eventId,
-	userId,
-}: {
-	templates: LoaderReturnType['data']['templates']
-	slug: z.infer<typeof SlugSchema>
-	eventId: string
-	userId: string
-}) {
+export function EmailTemplates() {
+	const {templates, slug, event} = useLoaderData<typeof templateLoader>()
+	const eventId = event.id
 	const fetcher = useFetcher<typeof templatesAction>()
 	const defaultTemplates = getDefaultTemplatesValue(templates, slug, eventId)
 	const [form, fields] = useForm({
@@ -68,8 +58,6 @@ export function EmailTemplates({
 								config={template}
 								index={index}
 								key={template.key}
-								userId={userId}
-								eventId={eventId}
 							/>
 						))}
 					</div>
