@@ -1,4 +1,4 @@
-import {EyeIcon, Mail02Icon, UserIcon} from '@hugeicons/react'
+import {EyeIcon, Mail02Icon, SentIcon, UserIcon} from '@hugeicons/react'
 import {useLoaderData} from '@remix-run/react'
 import {format, getTime} from 'date-fns'
 import {
@@ -15,7 +15,8 @@ export function EmailCampaignPreview({
 	template: LoaderReturnType['data']['event']['templates'][number]
 	contact: LoaderReturnType['data']['event']['guests'][number]['contact']
 }) {
-	const {event, baseDomain} = useLoaderData<typeof campaignLoader>()
+	const {event, baseDomain, emailAccount, user} =
+		useLoaderData<typeof campaignLoader>()
 	const html = Mustache.render(template.body, {
 		firstName: contact.firstName,
 		lastName: contact.lastName,
@@ -31,6 +32,7 @@ export function EmailCampaignPreview({
 		eventEndTime: getTime(event.endDate),
 	})
 
+	const from = `${user.name} <${emailAccount?.email}>`
 	const to = `${contact.firstName} ${contact.lastName} <${contact.email}>`
 	const previewText = template.previewText || 'No preview text available'
 
@@ -44,6 +46,11 @@ export function EmailCampaignPreview({
 						<span>{template.subject}</span>
 					</div>
 					<div className="flex items-center space-x-2">
+						<SentIcon className="h-5 w-5 text-gray-400" type="standard" />
+						<span className="font-semibold">from:</span>
+						<span>{from}</span>
+					</div>
+					<div className="flex items-center space-x-2">
 						<UserIcon className="h-5 w-5 text-gray-400" />
 						<span className="font-semibold">To:</span>
 						<span>{to}</span>
@@ -54,7 +61,13 @@ export function EmailCampaignPreview({
 						<span>{previewText}</span>
 					</div>
 				</div>
-				<div dangerouslySetInnerHTML={{__html: html}} />
+				<iframe
+					title="Email Preview"
+					srcDoc={html}
+					style={{width: '100%', height: '500px', border: 'none'}}
+					className="grow"
+					sandbox="allow-same-origin allow-scripts"
+				/>
 			</div>
 		</div>
 	)

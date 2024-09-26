@@ -352,11 +352,11 @@ function App() {
 				{!isPublicEventPage ? <Navbar /> : null}
 				<div className="grow h-dvh overflow-scroll">
 					<main
-						className={cn('flex flex-col w-full h-full mx-auto', {
+						className={cn('flex flex-col mx-auto h-full overflow-scroll', {
 							'max-w-screen-3xl': !isEventsIndexPage,
 						})}
 					>
-						<div className="p-4 sm:p-6 lg:p-8 grow overflow-y-scroll min-h-dvh relative flex flex-col">
+						<div className="p-4 sm:p-6 lg:p-8 relative flex flex-col grow max-h-full overflow-scroll">
 							<Outlet />
 						</div>
 					</main>

@@ -1,7 +1,7 @@
 import {H1} from '~/components/h1'
 
 import {invariantResponse} from '@epic-web/invariant'
-import {TextFirstlineLeftIcon} from '@hugeicons/react'
+import {ArrowLeft01Icon, TextFirstlineLeftIcon} from '@hugeicons/react'
 import {
 	unstable_data as data,
 	unstable_defineLoader as defineLoader,
@@ -19,7 +19,7 @@ import {getDomainUrl} from '~/utils/misc'
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 
 export const loader = defineLoader(async ({request, params}) => {
-	await requireUser(request)
+	const {user} = await requireUser(request)
 	const eventId = params.id
 	invariantResponse(eventId, 'No event id provided', {status: 400})
 
@@ -95,6 +95,10 @@ export const loader = defineLoader(async ({request, params}) => {
 			},
 		},
 	})
+	const emailAccount = await prisma.emailAccount.findUnique({
+		where: {userId: user.id},
+		select: {email: true},
+	})
 	invariantResponse(event, 'Event not found', {status: 404})
 
 	const baseDomain =
@@ -102,7 +106,7 @@ export const loader = defineLoader(async ({request, params}) => {
 			? getDomainUrl(request)
 			: `https://${event.client.slug}.localista.ai`
 
-	return data({event, baseDomain})
+	return data({event, baseDomain, emailAccount, user})
 })
 
 export default function Campaign() {
@@ -124,12 +128,17 @@ export default function Campaign() {
 	}, [setSearchParams])
 
 	return (
-		<div className="border p-6 rounded-lg flex flex-col gap-10">
+		<div className="flex flex-col grow gap-6 max-h-full overflow-hidden">
+			<Link to={`/events/${event.id}`} className="flex items-center gap-1">
+				<ArrowLeft01Icon className="size-4" />
+				<span>back</span>
+			</Link>
+
 			<div className="flex items-center justify-between">
 				<H1>Review the campaign</H1>
 				<div className="flex items-center justify-end gap-3">
 					<Link
-						to="../templates"
+						to="./../templates"
 						className={buttonVariants({variant: 'outline'})}
 					>
 						Edit templates
@@ -137,25 +146,31 @@ export default function Campaign() {
 					<Button variant="primary">Launch</Button>
 				</div>
 			</div>
-			<div className="grid grid-cols-5">
-				<div className="col-span-1 bg-white/50 rounded-l-md p-2">
-					<ul className="space-y-1">
-						{event?.guests.map(guest => (
-							<CampaignGuest key={guest.id} guest={guest} />
-						))}
-					</ul>
-				</div>
-				<div className="col-span-3 bg-secondary-50 -mt-3 rounded-t-lg">
+			<div className="grid grid-cols-5 grow max-h-full">
+				<ul className="hidden lg:block lg:col-span-1 space-y-1 overflow-y-scroll max-h-full p-2 bg-white/50 rounded-l-md">
+					{event?.guests
+						.slice(0, 10)
+						.map(guest => <CampaignGuest key={guest.id} guest={guest} />)}
+				</ul>
+
+				<div className="col-span-5 lg:col-span-3 bg-secondary-50 -mt-3 rounded-t-lg">
 					{guestId ? (
 						<GuestTemplatePreview />
 					) : (
-						<div className="flex flex-col items-center justify-center h-full gap-10 py-10">
-							<h4>Select a guest to preview the messages you'll send</h4>
-							<TextFirstlineLeftIcon className="size-20 text-secondary-500" />
-						</div>
+						<>
+							<div className="hidden lg:flex flex-col items-center justify-center h-full gap-10 py-10">
+								<h4>Select a guest to preview the messages you'll send</h4>
+								<TextFirstlineLeftIcon className="size-20 text-secondary-500" />
+							</div>
+							<ul className="lg:hidden space-y-1 overflow-y-scroll max-h-full p-2 bg-white/50 rounded-l-md">
+								{event?.guests
+									.slice(0, 10)
+									.map(guest => <CampaignGuest key={guest.id} guest={guest} />)}
+							</ul>
+						</>
 					)}
 				</div>
-				<div className="col-span-1 bg-white/50 rounded-r-md p-4">
+				<div className="hidden lg:block col-span-0 lg:col-span-1 bg-white/50 rounded-r-md p-4">
 					<SelectedCampaignGuest />
 				</div>
 			</div>

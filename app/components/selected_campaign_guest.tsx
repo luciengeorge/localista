@@ -8,9 +8,8 @@ export function SelectedCampaignGuest() {
 	const {event} = useLoaderData<typeof campaignLoader>()
 	const guests = event.guests
 	const [searchParams, setSearchParams] = useSearchParams()
-	const selectedGuest = guests.find(
-		guest => guest.id === searchParams.get('guestId'),
-	)
+	const guestId = searchParams.get('guestId')
+	const selectedGuest = guests.find(guest => guest.id === guestId)
 	if (!selectedGuest) {
 		return null
 	}
@@ -29,7 +28,7 @@ export function SelectedCampaignGuest() {
 					}
 				>
 					<span className="sr-only">Unselect guest</span>
-					<Cancel01Icon className="size-6 text-gray-500 hover:text-black" />
+					<Cancel01Icon className="size-4 text-gray-500 hover:text-black" />
 				</button>
 			</div>
 			<div className="flex items-center gap-3">
@@ -41,23 +40,27 @@ export function SelectedCampaignGuest() {
 			<span className="font-semibold text-secondary-500">
 				About the contact
 			</span>
-			<div className="flex items-center justify-between gap-3">
+			<div className="flex flex-col xl:flex-row xl:items-center justify-between gap-x-3">
 				<span className="font-semibold">Email</span>
 				<span>{contact.email}</span>
 			</div>
-			<div className="flex items-center justify-between gap-3">
+			<div className="flex flex-col xl:flex-row xl:items-center justify-between gap-x-3">
 				<span className="font-semibold">Phone Number</span>
 				<span>{contact.phone || 'N/A'}</span>
 			</div>
-			<div className="flex items-center justify-between gap-3">
+			<div className="flex flex-col xl:flex-row xl:items-center justify-between gap-x-3">
 				<span className="font-semibold">Instagram</span>
-				<span>{`@${contact.instagramHandle} ` || 'N/A'}</span>
+				<span>
+					{contact.instagramHandle?.startsWith('@')
+						? contact.instagramHandle || 'N/A'
+						: `@${contact.instagramHandle} ` || 'N/A'}
+				</span>
 			</div>
-			<div className="flex items-center justify-between gap-3">
+			<div className="flex flex-col xl:flex-row xl:items-center justify-between gap-x-3">
 				<span className="font-semibold">Preferred Channel</span>
 				<span>{contact.preferredCommunicationChannel}</span>
 			</div>
-			<div className="flex flex-col justify-between gap-3">
+			<div className="flex flex-col">
 				<span className="font-semibold">Tags</span>
 				<div className="flex flex-wrap gap-3">
 					{contact.contactTags.length > 0 ? (

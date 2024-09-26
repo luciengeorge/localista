@@ -114,7 +114,7 @@ export default function Templates() {
 
 	return (
 		<>
-			<Link to={`/events/${eventId}`} className="flex items-center gap-1 mb-10">
+			<Link to={`/events/${eventId}`} className="flex items-center gap-1 mb-6">
 				<ArrowLeft01Icon className="size-4" />
 				<span>back</span>
 			</Link>
