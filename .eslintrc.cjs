@@ -14,5 +14,9 @@ module.exports = {
 				fixStyle: 'inline-type-imports',
 			},
 		],
+		'react/jsx-no-leaked-render': [
+			'warn',
+			{validStrategies: ['ternary', 'coerce']},
+		],
 	},
 }
