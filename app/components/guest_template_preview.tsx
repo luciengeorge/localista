@@ -5,6 +5,7 @@ import {capitalCase} from 'change-case'
 import {match} from 'ts-pattern'
 import {EmailCampaignPreview} from '~/components/email_campaign_preview'
 import {type loader as campaignLoader} from '~/routes/events+/$id_+/campaign'
+import {cn} from '~/utils/misc'
 import {ContactAvatar} from './contact_avatar'
 import {InstagramIcon} from './icons/instagram_icon'
 import {LinkedinIcon} from './icons/linkedin_icon'
@@ -24,11 +25,9 @@ import {
 } from './ui/sheet'
 
 export function GuestTemplatePreview() {
-	const {event} = useLoaderData<typeof campaignLoader>()
-	const {guests, templates, id: eventId} = event
-	const [searchParams, setSearchParams] = useSearchParams()
-	const guestId = searchParams.get('guestId')
-	const selectedGuest = guests.find(guest => guest.id === guestId)
+	const {event, selectedGuest} = useLoaderData<typeof campaignLoader>()
+	const {templates, id: eventId} = event
+	const [, setSearchParams] = useSearchParams()
 	const contact = selectedGuest?.contact
 
 	if (!contact) {
@@ -57,7 +56,7 @@ export function GuestTemplatePreview() {
 						<span className="sr-only">close</span>
 						<Cancel01Icon className="size-4 text-gray-500 hover:text-black" />
 					</button>
-					<div className="flex items-center justify-between gap-3">
+					<div className="flex items-end justify-between gap-3">
 						<div className="flex items-center gap-3">
 							<div className="relative">
 								<ContactAvatar
@@ -99,7 +98,11 @@ export function GuestTemplatePreview() {
 								<p className="text-sm text-secondary-700">{contact.email}</p>
 							</div>
 						</div>
-						<SheetTrigger className="lg:hidden">See details</SheetTrigger>
+						<SheetTrigger
+							className={cn('lg:hidden', buttonVariants({variant: 'default'}))}
+						>
+							See details
+						</SheetTrigger>
 					</div>
 				</div>
 				<div className="p-3 rounded-lg grow">

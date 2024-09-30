@@ -5,11 +5,8 @@ import {ContactAvatar} from './contact_avatar'
 import {Badge} from './ui/badge'
 
 export function SelectedCampaignGuest() {
-	const {event} = useLoaderData<typeof campaignLoader>()
-	const guests = event.guests
-	const [searchParams, setSearchParams] = useSearchParams()
-	const guestId = searchParams.get('guestId')
-	const selectedGuest = guests.find(guest => guest.id === guestId)
+	const {selectedGuest} = useLoaderData<typeof campaignLoader>()
+	const [, setSearchParams] = useSearchParams()
 	if (!selectedGuest) {
 		return null
 	}

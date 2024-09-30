@@ -24,7 +24,7 @@ export const loader = defineLoader(async ({request}) => {
 export const action = defineAction(async ({request, params}) => {
 	const {client} = await requireUser(request)
 
-	const contactId = params.contactId
+	const contactId = params.id
 	invariantResponse(contactId, 'Contact ID is required', {status: 400})
 
 	const contact = await prisma.contact.findUnique({

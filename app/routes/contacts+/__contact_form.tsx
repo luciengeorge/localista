@@ -20,6 +20,7 @@ import {
 } from '@prisma/client'
 import {unstable_defineAction as defineAction, json} from '@remix-run/node'
 import {Form, Link, useActionData} from '@remix-run/react'
+import {captureException} from '@sentry/remix'
 import {AnimatePresence, motion} from 'framer-motion'
 import {ParseError, parsePhoneNumber} from 'libphonenumber-js/min'
 import {isValidPhoneNumber} from 'react-phone-number-input'
@@ -29,6 +30,7 @@ import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
 import {serverOnly$} from 'vite-env-only'
 import {z} from 'zod'
+import {ContactAvatar} from '~/components/contact_avatar'
 import {ContactCustomFieldFieldset} from '~/components/contact_custom_field_fieldset'
 import {ErrorList, Field, TextareaField} from '~/components/forms'
 import {Label} from '~/components/label'
@@ -44,9 +46,8 @@ import {
 	SelectValue,
 } from '~/components/ui/select'
 import {requireUser} from '~/utils/auth.server'
-import {validateCSRF} from '~/utils/csrf.server'
 import {prisma} from '~/utils/db.server'
-import {checkHoneypot} from '~/utils/honeypot.server'
+import {validatePostRequest} from '~/utils/forms.server'
 import {
 	cn,
 	formatDateString,
@@ -68,7 +69,6 @@ export const CustomFieldSchema = z.object({
 })
 
 export const ContactFormSchema = z.object({
-	id: z.string().optional(),
 	preferredCommunicationChannel: z.nativeEnum(Channel),
 	email: z.string().email(),
 	firstName: z.string(),
@@ -122,16 +122,16 @@ function getParsedPhoneNumber(phone?: string | null) {
 		if (error instanceof ParseError) {
 			return null
 		}
+		captureException(error)
 		throw error
 	}
 }
 
 export const action = serverOnly$(
-	defineAction(async ({request}) => {
+	defineAction(async ({request, params}) => {
 		const {client} = await requireUser(request)
-		const formData = await request.formData()
-		await validateCSRF(formData, request.headers)
-		checkHoneypot(formData)
+		const formData = await validatePostRequest(request)
+		const contactId = params.id
 
 		const referrer = getReferrerRoute(request)
 
@@ -214,7 +214,7 @@ export const action = serverOnly$(
 					instagramHandle: data.instagramHandle?.startsWith('@')
 						? data.instagramHandle.substring(1)
 						: data.instagramHandle,
-					id: data.id || existingContact?.id || '__new_contact__',
+					id: contactId || existingContact?.id || '__new_contact__',
 					customFields: data.customFields
 						.map(customField => {
 							const customFieldData = mapCustomFieldData(
@@ -263,7 +263,6 @@ export const action = serverOnly$(
 						},
 					})
 					.catch(async e => {
-						console.log(e)
 						throw json(
 							{status: 'error', result: submission.reply()},
 							{
@@ -340,7 +339,6 @@ export function ContactForm({
 		},
 		lastResult: actionData?.result,
 		defaultValue: {
-			id: contact?.id,
 			preferredCommunicationChannel:
 				contact?.preferredCommunicationChannel || Channel.EMAIL,
 			email: contact?.email,
@@ -397,6 +395,7 @@ export function ContactForm({
 	)
 	const customFields = fields.customFields.getFieldList()
 	const Icon = contact ? UserEdit01Icon : UserAdd01Icon
+	console.log(contact)
 
 	return (
 		<div className="flex items-start w-full">
@@ -410,13 +409,7 @@ export function ContactForm({
 					</DialogTitle>
 				</DialogHeader>
 				<div className="mt-2">
-					<Form
-						method="POST"
-						{...getFormProps(form)}
-						action={
-							contact?.id ? `/contacts/${contact.id}/edit` : '/contacts/new'
-						}
-					>
+					<Form method="POST" {...getFormProps(form)}>
 						<AuthenticityTokenInput />
 						<HoneypotInputs />
 						<input
@@ -424,9 +417,6 @@ export function ContactForm({
 								type: 'hidden',
 							})}
 						/>
-						{contact?.id ? (
-							<input {...getInputProps(fields.id, {type: 'hidden'})} />
-						) : null}
 
 						<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
 							<div>
@@ -490,6 +480,11 @@ export function ContactForm({
 										errors={fields.preferredCommunicationChannel.errors}
 									/>
 								</div>
+							</div>
+							<div className="flex items-center justify-center">
+								{contact ? (
+									<ContactAvatar contact={contact} className="size-20" />
+								) : null}
 							</div>
 						</div>
 						<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">

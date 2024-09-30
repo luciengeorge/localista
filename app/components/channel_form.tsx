@@ -13,7 +13,7 @@ import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {
 	ChannelFormSchema,
 	type action as channelAction,
-} from '~/routes/contacts+/$id.channel'
+} from '~/routes/api+/contacts+/$id.channel'
 import {cn, getEnumValues} from '~/utils/misc'
 import {
 	Select,
@@ -75,7 +75,7 @@ export function ChannelForm({
 		<fetcher.Form
 			{...getFormProps(form)}
 			method="POST"
-			action={`/contacts/${contact.id}/channel`}
+			action={`/api/contacts/${contact.id}/channel`}
 			ref={ref}
 		>
 			<AuthenticityTokenInput />

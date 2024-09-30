@@ -5,6 +5,7 @@ import {
 	useInputControl,
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
+import {UserMinus01Icon} from '@hugeicons/react'
 import {useFetcher} from '@remix-run/react'
 import {useCallback, useEffect, useRef} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
@@ -80,9 +81,11 @@ export function GuestsBulkActions({
 								<HoneypotInputs />
 								<input
 									{...getInputProps(fields.selectedGuestIds, {type: 'hidden'})}
-									value={selectedGuestIdsFields.value}
 								/>
-								<button type="submit">Remove guests</button>
+								<button type="submit" className="flex items-center gap-2">
+									<UserMinus01Icon className="size-4" />{' '}
+									<span>Remove guests</span>
+								</button>
 							</fetcher.Form>
 						</MenubarItem>
 					</MenubarContent>

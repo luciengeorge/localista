@@ -71,6 +71,7 @@ export const loader = defineLoader(async ({request, params}) => {
 	const referrer = getReferrerRoute(request).includes('/edit')
 		? '/contacts'
 		: getReferrerRoute(request)
+
 	return data({contact, referrer})
 })
 
@@ -90,7 +91,7 @@ export default function EditContact() {
 
 	useEffect(() => {
 		setOpen(true)
-	}, [contact])
+	}, [])
 
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>

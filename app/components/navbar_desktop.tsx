@@ -6,6 +6,7 @@ import {
 	Logout03Icon,
 } from '@hugeicons/react'
 import {Form, useFetcher, useLoaderData} from '@remix-run/react'
+import {useState} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {z} from 'zod'
@@ -18,6 +19,12 @@ import {
 import {cn} from '~/utils/misc'
 import {NavItem} from './nav_item'
 import {type NavbarProps} from './navbar_mobile'
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipProvider,
+	TooltipTrigger,
+} from './ui/tooltip'
 
 export const NavbarSchema = z.object({
 	expanded: z.literal('true').or(z.literal('false')),
@@ -26,6 +33,7 @@ export const NavbarSchema = z.object({
 export function NavbarDesktop({links}: NavbarProps) {
 	const {user} = useLoaderData<typeof rootLoader>()
 	const fetcher = useFetcher<typeof rootAction>({key: navbarFetcherKey})
+	const [showTooltip, setShowTooltip] = useState(false)
 	const navbarExpanded = useNavbarExpanded()
 	const [form, fields] = useForm({
 		constraint: getZodConstraint(NavbarSchema),
@@ -116,30 +124,46 @@ export function NavbarDesktop({links}: NavbarProps) {
 					>
 						<AuthenticityTokenInput />
 						<HoneypotInputs />
-						<button
-							type="submit"
-							className="group text-sm text-secondary-700 hover:text-primary-600 w-full flex items-center gap-3 group"
-						>
-							<div className="flex items-center justify-center">
-								<div
-									className={cn(
-										'rounded-full size-8 flex items-center justify-center',
-										{
-											'bg-secondary-100': !navbarExpanded,
-										},
-									)}
+						<TooltipProvider>
+							<Tooltip open={showTooltip}>
+								<TooltipTrigger
+									onMouseEnter={() => setShowTooltip(!navbarExpanded)}
+									onMouseLeave={() => setShowTooltip(false)}
+									className="rounded-full"
+									tabIndex={-1}
+									asChild
 								>
-									<Logout03Icon className="size-5 text-secondary-950 group-hover:text-primary" />
-								</div>
-							</div>
-							<span
-								className={cn('text-secondary-700 group-hover:text-primary', {
-									'opacity-0': !navbarExpanded,
-								})}
-							>
-								Logout
-							</span>
-						</button>
+									<button
+										type="submit"
+										className="group text-sm text-secondary-700 hover:text-primary-600 w-full flex items-center gap-3 group"
+									>
+										<div className="flex items-center justify-center">
+											<div
+												className={cn(
+													'rounded-full size-8 flex items-center justify-center',
+													{
+														'bg-secondary-100': !navbarExpanded,
+													},
+												)}
+											>
+												<Logout03Icon className="size-5 text-secondary-950 group-hover:text-primary" />
+											</div>
+										</div>
+										<span
+											className={cn(
+												'text-secondary-700 group-hover:text-primary',
+												{
+													'opacity-0': !navbarExpanded,
+												},
+											)}
+										>
+											Logout
+										</span>
+									</button>
+								</TooltipTrigger>
+								<TooltipContent>Logout</TooltipContent>
+							</Tooltip>
+						</TooltipProvider>
 					</Form>
 				</li>
 			</ul>

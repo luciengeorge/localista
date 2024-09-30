@@ -338,7 +338,6 @@ export async function fetchAccount(accountId: string) {
 		},
 	})
 	const data = await response.json()
-	console.log(data)
 	const result = FullAccountInfoSchema.safeParse(data)
 
 	if (result.success) {

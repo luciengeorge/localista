@@ -2,7 +2,7 @@ import {MinusSignIcon} from '@hugeicons/react'
 import {Link, useFetcher} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {useCallback, useEffect} from 'react'
-import {type loader} from '~/routes/contacts+/$id'
+import {type loader} from '~/routes/api+/contacts+/$id'
 import {type EditableContact} from '~/routes/contacts+/__contact_form'
 import {formatDate} from '~/utils/misc'
 import {ContactAvatar} from './contact_avatar'
@@ -24,7 +24,7 @@ export function ContactPanel({
 			fetcher.state === 'idle' &&
 			(!fetcher.data || fetcher.data.contact.id !== contactId)
 		) {
-			fetcher.load(`/contacts/${contactId}`)
+			fetcher.load(`/api/contacts/${contactId}`)
 		}
 	}, [contactId, fetcher])
 
@@ -79,8 +79,8 @@ export function ContactPanel({
 														className="text-xl font-bold text-gray-900 sm:text-2xl"
 													>
 														{capitalCase(
-															`${contact.firstName} ${contact.lastName}`,
-														)}
+															`${contact.firstName} ${contact.lastName || ''}`,
+														).trim()}
 													</h3>
 												)}
 											</div>

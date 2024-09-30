@@ -4,16 +4,20 @@ import {invariantResponse} from '@epic-web/invariant'
 import {ArrowLeft01Icon, TextFirstlineLeftIcon} from '@hugeicons/react'
 import {
 	unstable_data as data,
+	unstable_defineAction as defineAction,
 	unstable_defineLoader as defineLoader,
 } from '@remix-run/node'
 import {Link, useLoaderData, useSearchParams} from '@remix-run/react'
 import {useEffect} from 'react'
 import {CampaignGuest} from '~/components/campaign_guest'
+import {Form} from '~/components/forms'
 import {GuestTemplatePreview} from '~/components/guest_template_preview'
 import {SelectedCampaignGuest} from '~/components/selected_campaign_guest'
 import {Button, buttonVariants} from '~/components/ui/button'
+import {launchCampaignTask} from '~/tasks/launch_campaign_task'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
+import {validatePostRequest} from '~/utils/forms.server'
 import {getDomainUrl} from '~/utils/misc'
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
@@ -21,6 +25,8 @@ export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 export const loader = defineLoader(async ({request, params}) => {
 	const {user} = await requireUser(request)
 	const eventId = params.id
+	const url = new URL(request.url)
+	const guestId = url.searchParams.get('guestId')
 	invariantResponse(eventId, 'No event id provided', {status: 400})
 
 	const event = await prisma.event.findUnique({
@@ -50,6 +56,7 @@ export const loader = defineLoader(async ({request, params}) => {
 			guests: {
 				select: {
 					id: true,
+					communications: {},
 					contact: {
 						select: {
 							id: true,
@@ -101,18 +108,35 @@ export const loader = defineLoader(async ({request, params}) => {
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
 
+	const selectedGuest = guestId
+		? event.guests.find(guest => guest.id === guestId)
+		: null
+
 	const baseDomain =
 		process.env.NODE_ENV === 'development'
 			? getDomainUrl(request)
 			: `https://${event.client.slug}.localista.ai`
 
-	return data({event, baseDomain, emailAccount, user})
+	return data({event, baseDomain, emailAccount, user, selectedGuest})
+})
+
+export const action = defineAction(async ({request, params}) => {
+	const {user} = await requireUser(request)
+	await validatePostRequest(request)
+
+	const eventId = params.id
+	invariantResponse(eventId, 'No event id provided', {status: 400})
+
+	void launchCampaignTask.trigger({
+		eventId,
+	})
+
+	return {}
 })
 
 export default function Campaign() {
-	const {event} = useLoaderData<typeof loader>()
-	const [searchParams, setSearchParams] = useSearchParams()
-	const guestId = searchParams.get('guestId')
+	const {event, selectedGuest} = useLoaderData<typeof loader>()
+	const [, setSearchParams] = useSearchParams()
 
 	useEffect(() => {
 		const handleEscape = (e: KeyboardEvent) => {
@@ -143,18 +167,20 @@ export default function Campaign() {
 					>
 						Edit templates
 					</Link>
-					<Button variant="primary">Launch</Button>
+					<Form method="POST">
+						<Button variant="primary">Launch</Button>
+					</Form>
 				</div>
 			</div>
 			<div className="grid grid-cols-5 grow max-h-full">
 				<ul className="hidden lg:block lg:col-span-1 space-y-1 overflow-y-scroll max-h-full p-2 bg-white/50 rounded-l-md">
-					{event?.guests
-						.slice(0, 10)
-						.map(guest => <CampaignGuest key={guest.id} guest={guest} />)}
+					{event?.guests.map(guest => (
+						<CampaignGuest key={guest.id} guest={guest} />
+					))}
 				</ul>
 
 				<div className="col-span-5 lg:col-span-3 bg-secondary-50 -mt-3 rounded-t-lg">
-					{guestId ? (
+					{selectedGuest ? (
 						<GuestTemplatePreview />
 					) : (
 						<>
@@ -163,9 +189,9 @@ export default function Campaign() {
 								<TextFirstlineLeftIcon className="size-20 text-secondary-500" />
 							</div>
 							<ul className="lg:hidden space-y-1 overflow-y-scroll max-h-full p-2 bg-white/50 rounded-l-md">
-								{event?.guests
-									.slice(0, 10)
-									.map(guest => <CampaignGuest key={guest.id} guest={guest} />)}
+								{event?.guests.map(guest => (
+									<CampaignGuest key={guest.id} guest={guest} />
+								))}
 							</ul>
 						</>
 					)}

@@ -42,12 +42,15 @@ export const loader = defineLoader(async ({request, params}) => {
 			},
 			address: {
 				select: {
+					id: true,
 					street: true,
 					street2: true,
 					city: true,
 					state: true,
 					postalCode: true,
 					country: true,
+					latitude: true,
+					longitude: true,
 				},
 			},
 		},

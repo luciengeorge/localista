@@ -8,7 +8,11 @@ import {
 	type ComboboxProps,
 } from '@headlessui/react'
 import {Tick02Icon, UnfoldMoreIcon} from '@hugeicons/react'
+import {Form as RemixForm} from '@remix-run/react'
+import {type RemixFormProps} from '@remix-run/react/dist/components'
 import React, {useEffect, useId, useMemo, useState} from 'react'
+import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
+import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {cn} from '~/utils/misc'
 import {Checkbox, type CheckboxProps} from './checkbox.tsx'
 import {Label} from './label.tsx'
@@ -414,5 +418,21 @@ export function ComboboxField({
 				{errorId ? <ErrorList id={errorId} errors={errors} /> : null}
 			</div>
 		</div>
+	)
+}
+
+export function Form(props: RemixFormProps) {
+	const method = props.method
+	const children = props.children
+	return (
+		<RemixForm {...props}>
+			{method === 'POST' ? (
+				<>
+					<AuthenticityTokenInput />
+					<HoneypotInputs />
+				</>
+			) : null}
+			{children}
+		</RemixForm>
 	)
 }

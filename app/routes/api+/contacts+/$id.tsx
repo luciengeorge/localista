@@ -4,6 +4,7 @@ import {
 	unstable_defineAction as defineAction,
 	unstable_defineLoader as defineLoader,
 } from '@remix-run/node'
+import {Outlet} from '@remix-run/react'
 import {requireUser} from '~/utils/auth.server'
 import {validateCSRF} from '~/utils/csrf.server'
 import {prisma} from '~/utils/db.server'
@@ -81,3 +82,7 @@ export const action = defineAction(async ({request, params}) => {
 		description: 'The contact has been successfully deleted',
 	})
 })
+
+export default function Contact() {
+	return <Outlet />
+}

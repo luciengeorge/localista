@@ -11,7 +11,7 @@ import {useCallback, useState} from 'react'
 import {parsePhoneNumber} from 'react-phone-number-input'
 import {match} from 'ts-pattern'
 import {SELECT_CONTACTS_INTENT, type action} from '~/routes/contacts'
-import {type action as createCustomTagAction} from '~/routes/contacts+/$contactId+/contactTags'
+import {type action as createCustomTagAction} from '~/routes/contacts+/$id+/contactTags'
 import {type EditableContact} from '~/routes/contacts+/__contact_form'
 import {cn} from '~/utils/misc'
 import {ChannelForm} from './channel_form'
@@ -220,6 +220,7 @@ export function ContactRow({
 						open={open}
 						setOpen={setOpen}
 						resource="contact"
+						path={`/api/contacts/${contact.id}`}
 					/>
 				</div>
 			</TableCell>

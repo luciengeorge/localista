@@ -4,7 +4,6 @@ import {
 	unstable_data as data,
 	unstable_defineAction as defineAction,
 	unstable_defineLoader as defineLoader,
-	redirect,
 } from '@remix-run/node'
 import {Link, useLoaderData} from '@remix-run/react'
 import diff from 'arr-diff'
@@ -95,7 +94,11 @@ export const loader = defineLoader(async ({request, params}) => {
 	if (guests.length === 0) {
 		redirectTo.set('eventId', eventId)
 		const contactsLink = ['/contacts', redirectTo].join('?')
-		throw redirect(contactsLink)
+		throw await redirectWithToast(contactsLink, {
+			status: 'info',
+			title: 'Empty guest list',
+			description: 'Add guests to your event',
+		})
 	}
 
 	return {
@@ -127,12 +130,24 @@ export const action = defineAction(async ({request, params}) => {
 			? JSON.parse(contactsSession.get(contactsCookieKey))
 			: []
 	) as Array<string>
+	const contacts = await prisma.contact.findMany({
+		where: {
+			id: {
+				in: selectedContactIds,
+			},
+		},
+		select: {
+			id: true,
+			preferredCommunicationChannel: true,
+		},
+	})
 
 	const result = await prisma.guest
 		.createMany({
-			data: selectedContactIds.map(contactId => ({
-				contactId,
+			data: contacts.map(contact => ({
+				contactId: contact.id,
 				eventId,
+				channel: contact.preferredCommunicationChannel,
 			})),
 			skipDuplicates: true,
 		})

@@ -31,10 +31,11 @@ model Client {
 }
 
 model Domain {
-  id        String   @id @default(cuid())
-  domain    String
-  client    Client   @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  clientId  String
+  id       String @id @default(cuid())
+  domain   String
+  client   Client @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  clientId String
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -45,8 +46,6 @@ model User {
   id           String        @id @default(cuid())
   email        String        @unique
   name         String
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
   password     Password?
   sessions     Session[]
   client       Client        @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
@@ -56,25 +55,30 @@ model User {
   messages     Message[]
   emailAccount EmailAccount?
 
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
   @@unique([clientId, email])
 }
 
 model Session {
   id             String   @id @default(cuid())
   expirationDate DateTime
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
   user           User     @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   userId         String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([userId])
 }
 
 model Password {
-  id        String   @id @default(cuid())
-  hash      String
-  userId    String   @unique
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  id     String @id @default(cuid())
+  hash   String
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
@@ -87,10 +91,11 @@ model Verification {
   algorithm String
   period    Int
   digits    Int
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
   charSet   String
   expiresAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@unique([target, type])
 }
@@ -103,8 +108,9 @@ model Connection {
   refreshToken String?
   expiresAt    DateTime?
   tokenType    String
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   userId String
@@ -186,19 +192,21 @@ model ContactCustomField {
 }
 
 model Contact {
-  id                            String               @id @default(cuid())
-  email                         String?
-  firstName                     String?
-  lastName                      String?
-  birthdate                     String?
-  description                   String?
-  phone                         String?
-  instagramHandle               String?              @unique
-  createdAt                     DateTime             @default(now())
-  updatedAt                     DateTime             @updatedAt
-  client                        Client               @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  clientId                      String
-  igsid                         String?
+  id              String  @id @default(cuid())
+  email           String?
+  firstName       String?
+  lastName        String?
+  birthdate       String?
+  description     String?
+  phone           String?
+  instagramHandle String? @unique
+  client          Client  @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  clientId        String
+  igsid           String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
   contactCustomFields           ContactCustomField[]
   image                         ContactImage?
   guests                        Guest[]
@@ -220,7 +228,6 @@ model CustomField {
   client              Client               @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   defaultData         Json?                @default("{}")
   clientId            String
-  // accountCustomFields AccountCustomField[]
   contactCustomFields ContactCustomField[]
 
   createdAt DateTime @default(now())
@@ -230,7 +237,7 @@ model CustomField {
 }
 
 model Address {
-  id         String   @id @default(cuid())
+  id         String  @id @default(cuid())
   street     String?
   street2    String?
   city       String?
@@ -240,31 +247,33 @@ model Address {
   latitude   Float?
   longitude  Float?
   eventId    String
-  event      Event    @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
-  accountId  String?
+  event      Event   @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@unique([eventId])
 }
 
 model Event {
-  id          String      @id @default(cuid())
+  id          String   @id @default(cuid())
   title       String
   startDate   DateTime
   endDate     DateTime
   timezone    String
   capacity    Int?
   description String?
-  draft       Boolean     @default(false)
-  client      Client      @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  draft       Boolean  @default(false)
+  client      Client   @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   clientId    String
-  createdAt   DateTime    @default(now())
-  updatedAt   DateTime    @updatedAt
-  address     Address?
-  image       EventImage?
-  guests      Guest[]
-  templates   Template[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  address   Address?
+  image     EventImage?
+  guests    Guest[]
+  templates Template[]
 
   @@index([clientId])
 }
@@ -275,7 +284,31 @@ model Guest {
   contact   Contact @relation(fields: [contactId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   eventId   String
   event     Event   @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  channel   Channel @default(EMAIL)
   rsvp      Rsvp    @default(PENDING)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  communications Communication[]
+
+  @@unique([eventId, contactId])
+}
+
+model Communication {
+  id String @id @default(cuid())
+
+  guestId     String
+  guest       Guest   @relation(fields: [guestId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  channel     Channel @default(EMAIL)
+  messageId   String?
+  body        String
+  rawBody     Json?
+  subject     String?
+  previewText String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model EventImage {
@@ -286,8 +319,9 @@ model EventImage {
   requiredSignedURLs Boolean
   eventId            String   @unique
   event              Event    @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  createdAt          DateTime @default(now())
-  updatedAt          DateTime @updatedAt
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   variants EventImageVariant[]
 }
@@ -300,28 +334,31 @@ model ContactImage {
   requiredSignedURLs Boolean
   contactId          String   @unique
   contact            Contact  @relation(fields: [contactId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  createdAt          DateTime @default(now())
-  updatedAt          DateTime @updatedAt
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   variants ContactImageVariant[]
 }
 
 model EventImageVariant {
-  id        String     @id @default(cuid())
-  url       String
-  imageId   String
-  image     EventImage @relation(fields: [imageId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  createdAt DateTime   @default(now())
-  updatedAt DateTime   @updatedAt
+  id      String     @id @default(cuid())
+  url     String
+  imageId String
+  image   EventImage @relation(fields: [imageId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model ContactImageVariant {
-  id        String       @id @default(cuid())
-  url       String
-  imageId   String
-  image     ContactImage @relation(fields: [imageId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  createdAt DateTime     @default(now())
-  updatedAt DateTime     @updatedAt
+  id      String       @id @default(cuid())
+  url     String
+  imageId String
+  image   ContactImage @relation(fields: [imageId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model Group {
@@ -352,12 +389,14 @@ model GroupMember {
 }
 
 model Tag {
-  id          String       @id @default(cuid())
-  name        String
-  clientId    String
-  client      Client       @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
+  id       String @id @default(cuid())
+  name     String
+  clientId String
+  client   Client @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
   contactTags ContactTag[]
 
   @@unique([clientId, name])
@@ -386,8 +425,9 @@ model Template {
   channel     Channel
   eventId     String
   event       Event        @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@unique([eventId, type, channel])
 }
@@ -420,8 +460,9 @@ model Reaction {
   messageId String
   message   Message      @relation(fields: [messageId], references: [providerId], onDelete: Cascade, onUpdate: Cascade)
   reactorId String
-  createdAt DateTime     @default(now())
-  updatedAt DateTime     @updatedAt
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@unique([messageId, reactorId])
 }

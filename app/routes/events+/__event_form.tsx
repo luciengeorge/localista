@@ -86,7 +86,6 @@ export const SubmitSchema = z.enum(['submit', 'draft'])
 
 export const EventFormSchema = z
 	.object({
-		id: z.string().optional(),
 		title: z.string({message: 'Please enter a title'}),
 		description: z.string().optional(),
 		startDate: z.date({message: 'Start date must be a valid date'}),
@@ -110,32 +109,15 @@ export const EventFormSchema = z
 			})
 			return z.NEVER
 		}
-
-		if (!data.id && isAfter(new Date(), data.startDate)) {
-			ctx.addIssue({
-				path: ['startDate'],
-				code: z.ZodIssueCode.custom,
-				message: 'Start date must be in the future',
-			})
-			return z.NEVER
-		}
-
-		if (!data.id && isAfter(new Date(), data.endDate)) {
-			ctx.addIssue({
-				path: ['endDate'],
-				code: z.ZodIssueCode.custom,
-				message: 'End date must be in the future',
-			})
-			return z.NEVER
-		}
 	})
 
 export const action = serverOnly$(
-	defineAction(async ({request}) => {
+	defineAction(async ({request, params}) => {
 		const {client} = await requireUser(request)
 		const uploadHandler = createMemoryUploadHandler({
 			maxPartSize: MAX_FILE_SIZE,
 		})
+		const eventId = params.id
 
 		const formData = await parseMultipartFormData(request, uploadHandler)
 		await validateCSRF(formData, request.headers)
@@ -149,6 +131,23 @@ export const action = serverOnly$(
 						path: ['timezone'],
 						code: z.ZodIssueCode.custom,
 						message: 'Invalid timezone',
+					})
+					return z.NEVER
+				}
+				if (!eventId && isAfter(new Date(), data.startDate)) {
+					ctx.addIssue({
+						path: ['startDate'],
+						code: z.ZodIssueCode.custom,
+						message: 'Start date must be in the future',
+					})
+					return z.NEVER
+				}
+
+				if (!eventId && isAfter(new Date(), data.endDate)) {
+					ctx.addIssue({
+						path: ['endDate'],
+						code: z.ZodIssueCode.custom,
+						message: 'End date must be in the future',
 					})
 					return z.NEVER
 				}
@@ -202,7 +201,7 @@ export const action = serverOnly$(
 
 				return {
 					...data,
-					id: data.id || '__new_event__',
+					id: eventId || '__new_event__',
 					startDate: startDateUtc,
 					endDate: endDateUtc,
 					clientId: client.id,
@@ -311,7 +310,15 @@ export function EventForm({
 	event?: Omit<Event, 'createdAt' | 'updatedAt' | 'clientId'> & {
 		address: Pick<
 			Address,
-			'street' | 'street2' | 'city' | 'state' | 'postalCode' | 'country'
+			| 'id'
+			| 'street'
+			| 'street2'
+			| 'city'
+			| 'state'
+			| 'postalCode'
+			| 'country'
+			| 'latitude'
+			| 'longitude'
 		> | null
 		image:
 			| (Pick<EventImage, 'id'> & {
@@ -338,11 +345,13 @@ export function EventForm({
 		constraint: getZodConstraint(EventFormSchema),
 		lastResult: actionData?.result,
 		defaultValue: {
+			id: event?.id,
 			startDate: defaultStartDate,
 			endDate: defaultEndDate,
 			timezone: event?.timezone ?? localTimezone,
 			...(event ? event : {}),
 			image: event?.image,
+			address: event?.address,
 		},
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: EventFormSchema})
@@ -375,9 +384,12 @@ export function EventForm({
 	)
 	const [isSingleDay, setIsSingleDay] = useState(false)
 	const onAddressChange = useCallback(
-		(event: React.ChangeEvent<HTMLInputElement>) => {
+		(e: React.ChangeEvent<HTMLInputElement>) => {
+			const query = e.target.value
+			if (query === event?.address?.street) return
+
 			const formData = new FormData()
-			formData.append('query', event.target.value)
+			formData.append('query', query)
 			formData.append('csrf', csrfToken)
 			addressFetcher.submit(formData, {
 				method: 'POST',
@@ -385,7 +397,7 @@ export function EventForm({
 				encType: 'multipart/form-data',
 			})
 		},
-		[addressFetcher, csrfToken],
+		[addressFetcher, csrfToken, event?.address?.street],
 	)
 	const onComboboxChange = useCallback(
 		(records: ComboboxRecord[] | ComboboxRecord | null) => {
@@ -446,6 +458,8 @@ export function EventForm({
 		street2,
 	])
 
+	console.log(addressFetcher?.data?.predictions)
+
 	return (
 		<Form method="POST" {...getFormProps(form)} encType="multipart/form-data">
 			<div>
@@ -454,7 +468,6 @@ export function EventForm({
 				<button type="submit" className="sr-only" value="submit" name="submit">
 					submit
 				</button>
-				{event?.id ? <input type="hidden" name="id" value={event.id} /> : null}
 				<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
 					<div className="order-2 md:order-1">
 						<Field
