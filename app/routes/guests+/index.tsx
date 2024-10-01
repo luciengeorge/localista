@@ -42,6 +42,7 @@ export const action = defineAction(async ({request}) => {
 		)
 	}
 	const {selectedGuestIds} = submission.value
+	console.log(selectedGuestIds)
 
 	await prisma.guest
 		.deleteMany({

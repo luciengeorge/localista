@@ -100,20 +100,25 @@ export function EmailTemplateFieldset({
 		}
 		unlayer.addEventListener('design:updated', designUpdatedCallback)
 		unlayer.registerCallback('previewHtml', function (params: any, done: any) {
-			const html = Mustache.render(params.html, {
-				...sampleData,
-				eventName: event.title,
-				eventDescription: event.description,
-				eventLocation: event.address
-					? formatAddress(event.address)
-					: 'No location provided',
-				eventLink: `${baseDomain}/events/p/${event.id}`,
-				eventStartDate: format(event.startDate, 'EEEE, MMMM d, yyyy'),
-				eventEndDate: format(event.endDate, 'EEEE, MMMM d, yyyy'),
-				eventStartTime: getTime(event.startDate),
-				eventEndTime: getTime(event.endDate),
-			})
-			done({html})
+			try {
+				const html = Mustache.render(params.html, {
+					...sampleData,
+					eventName: event.title,
+					eventDescription: event.description,
+					eventLocation: event.address
+						? formatAddress(event.address)
+						: 'No location provided',
+					eventLink: `${baseDomain}/events/p/${event.id}`,
+					eventStartDate: format(event.startDate, 'EEEE, MMMM d, yyyy'),
+					eventEndDate: format(event.endDate, 'EEEE, MMMM d, yyyy'),
+					eventStartTime: getTime(event.startDate),
+					eventEndTime: getTime(event.endDate),
+				})
+
+				done({html})
+			} catch {
+				done({html: params.html})
+			}
 		})
 	}
 
@@ -206,6 +211,7 @@ export function EmailTemplateFieldset({
 										user: {
 											id: userId,
 										},
+										projectId: 227009,
 										editor: {
 											autoSelectOnDrop: true,
 										},

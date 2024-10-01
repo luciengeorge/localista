@@ -23,7 +23,7 @@ export const sampleData = {
 	eventName: 'Localista Launch Party',
 	eventDescription: 'Localista is excited to announce...',
 	eventLocation: '123 Main St, Anytown, USA',
-	eventLink: 'https://www.localista.ai',
+	eventLink: 'https://app.localista.ai/events/p/<eventId>',
 	eventStartDate: 'Wednesday, June 12, 2024',
 	eventEndDate: 'Wednesday, June 12, 2024',
 	eventStartTime: '7:00 PM',
@@ -241,13 +241,17 @@ export const action = defineAction(async ({request}) => {
 			}
 			return {
 				templates: data.templates
-					.map(template => ({
-						...template,
-						body: template.body?.trim().replace(/\n/g, ''),
-						rawBody: template.rawBody
+					.map(template => {
+						const rawBody = template.rawBody
 							? JSON.parse(template.rawBody)
-							: undefined,
-					}))
+							: undefined
+						const body = template.body?.trim().replace(/\n/g, '')
+						return {
+							...template,
+							body,
+							rawBody: {...rawBody, html: body},
+						}
+					})
 					.filter(template => template.body) as Array<
 					Pick<
 						Template,

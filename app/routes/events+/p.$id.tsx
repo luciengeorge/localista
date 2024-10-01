@@ -4,7 +4,7 @@ import {
 	PinLocation03Icon,
 	SquareArrowUpRightIcon,
 } from '@hugeicons/react'
-import {unstable_defineLoader as defineLoader} from '@remix-run/node'
+import {unstable_defineLoader as defineLoader, redirect} from '@remix-run/node'
 import {Link, useLoaderData} from '@remix-run/react'
 import {google, ics, office365, outlook, yahoo} from 'calendar-link'
 import {createMapLink} from 'create-map-link'
@@ -36,6 +36,8 @@ export const loader = defineLoader(async ({request, params}) => {
 	const id = params.id
 	const user = await getUser(request)
 	const locale = getLocaleFromRequest(request)
+	const url = new URL(request.url)
+	const subdomain = url.hostname.split('.')[0]
 	invariantResponse(id, 'Invalid event ID', {status: 400})
 
 	const event = await prisma.event.findUnique({
@@ -71,11 +73,19 @@ export const loader = defineLoader(async ({request, params}) => {
 			client: {
 				select: {
 					name: true,
+					slug: true,
 				},
 			},
 		},
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
+
+	if (
+		process.env.NODE_ENV === 'production' &&
+		subdomain !== event.client.slug
+	) {
+		throw redirect(`${event.client.slug}.localista.ai/events/p/${event.id}`)
+	}
 
 	return {
 		event,

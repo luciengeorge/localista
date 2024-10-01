@@ -224,35 +224,6 @@ export function getEnumValues(enumObj: Object) {
 	return Object.values(enumObj)
 }
 
-// export function convertSalesforceFieldTypeToCustomFieldDataType(
-// 	type: FieldType,
-// ) {
-// 	switch (type) {
-// 		case 'string':
-// 			return CustomFieldDataType.TEXT
-// 		case 'boolean':
-// 			return CustomFieldDataType.SELECT
-// 		case 'int':
-// 			return CustomFieldDataType.NUMBER
-// 		case 'double':
-// 			return CustomFieldDataType.NUMBER
-// 		case 'date':
-// 			return CustomFieldDataType.DATETIME
-// 		case 'time':
-// 			return CustomFieldDataType.DATETIME
-// 		case 'datetime':
-// 			return CustomFieldDataType.DATETIME
-// 		case 'phone':
-// 			return CustomFieldDataType.PHONE
-// 		case 'url':
-// 			return CustomFieldDataType.URL
-// 		case 'email':
-// 			return CustomFieldDataType.EMAIL
-// 		default:
-// 			return CustomFieldDataType.TEXT
-// 	}
-// }
-
 export function mapCustomFieldData(
 	data: z.infer<typeof CustomFieldFormSchema>['customField'],
 ) {

@@ -4,7 +4,7 @@ import {capitalCase} from 'change-case'
 import {useCallback, useEffect} from 'react'
 import {type loader} from '~/routes/api+/contacts+/$id'
 import {type EditableContact} from '~/routes/contacts+/__contact_form'
-import {formatDate} from '~/utils/misc'
+import {cn, formatDate} from '~/utils/misc'
 import {ContactAvatar} from './contact_avatar'
 import {CustomField} from './custom_field'
 import {Sheet, SheetContent, SheetHeader, SheetTitle} from './ui/sheet'
@@ -62,7 +62,12 @@ export function ContactPanel({
 												{loading ? null : (
 													<ContactAvatar
 														contact={contact}
-														className="bg-transparent size-10 font-semibold text-secondary"
+														className={cn(
+															'bg-transparent font-semibold text-secondary',
+															contact.image?.variants[0].url
+																? 'size-full rounded-none'
+																: 'size-10',
+														)}
 													/>
 												)}
 											</div>

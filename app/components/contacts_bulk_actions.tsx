@@ -80,7 +80,7 @@ export function ContactsBulkActions({
 							<>
 								{eventsFetcher.data.events.map(event => (
 									<MenubarItem
-										className="cursor-pointer"
+										className="cursor-pointer p-0"
 										key={event.id}
 										onClick={handleOnClick}
 									>
@@ -97,7 +97,9 @@ export function ContactsBulkActions({
 													name="redirectTo"
 												/>
 											) : null}
-											<button type="submit">{event.title}</button>
+											<button type="submit" className="size-full px-2 py-1.5">
+												{event.title}
+											</button>
 										</submitGuestsFetcher.Form>
 									</MenubarItem>
 								))}

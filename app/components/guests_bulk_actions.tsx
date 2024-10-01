@@ -58,6 +58,8 @@ export function GuestsBulkActions({
 		selectedGuestIdsFields.change(JSON.stringify(guestIds))
 	}, [guestIds, selectedGuestIdsFields])
 
+	console.log(selectedGuestIdsFields.value)
+
 	if (selectedGuestIds.size === 0) {
 		return null
 	}
@@ -81,6 +83,7 @@ export function GuestsBulkActions({
 								<HoneypotInputs />
 								<input
 									{...getInputProps(fields.selectedGuestIds, {type: 'hidden'})}
+									value={selectedGuestIdsFields.value}
 								/>
 								<button type="submit" className="flex items-center gap-2">
 									<UserMinus01Icon className="size-4" />{' '}

@@ -1,5 +1,6 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {ArrowLeft01Icon} from '@hugeicons/react'
+import {Channel} from '@prisma/client'
 import {
 	unstable_data as data,
 	unstable_defineAction as defineAction,
@@ -143,12 +144,15 @@ export const action = defineAction(async ({request, params}) => {
 	})
 
 	const result = await prisma.guest
-		.createMany({
+		.createManyAndReturn({
 			data: contacts.map(contact => ({
 				contactId: contact.id,
 				eventId,
 				channel: contact.preferredCommunicationChannel,
 			})),
+			select: {
+				id: true,
+			},
 			skipDuplicates: true,
 		})
 		.catch(async e => {
@@ -160,11 +164,18 @@ export const action = defineAction(async ({request, params}) => {
 			})
 		})
 
+	await prisma.communication.createMany({
+		data: result.map(guest => ({
+			guestId: guest.id,
+			channel: Channel.EMAIL,
+		})),
+	})
+
 	const redirectTo = formData.get('redirectTo')
 	const toast = {
 		status: 'success',
 		title: 'Guests added',
-		description: `${result.count} guest${result.count === 1 ? '' : 's'} added to your ${event.title} event`,
+		description: `${result.length} guest${result.length === 1 ? '' : 's'} added to your ${event.title} event`,
 	} as const
 
 	if (redirectTo && safeRedirect(redirectTo)) {

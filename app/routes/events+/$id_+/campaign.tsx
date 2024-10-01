@@ -19,6 +19,7 @@ import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {getDomainUrl} from '~/utils/misc'
+import {createToastHeaders} from '~/utils/toast.server'
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 
@@ -127,11 +128,41 @@ export const action = defineAction(async ({request, params}) => {
 	const eventId = params.id
 	invariantResponse(eventId, 'No event id provided', {status: 400})
 
+	const emailAccount = await prisma.emailAccount.findUnique({
+		where: {
+			userId: user.id,
+		},
+		select: {id: true},
+	})
+	if (!emailAccount?.id) {
+		return data(
+			{error: 'No email account found'},
+			{
+				status: 400,
+				headers: await createToastHeaders({
+					title: 'No email account found',
+					description: 'Please connect an email account to launch the campaign',
+					status: 'error',
+				}),
+			},
+		)
+	}
+
 	void launchCampaignTask.trigger({
 		eventId,
+		userId: user.id,
 	})
 
-	return {}
+	return data(
+		{status: 'success'},
+		{
+			headers: await createToastHeaders({
+				title: 'Campaign launched',
+				description: 'The campaign has been launched',
+				status: 'success',
+			}),
+		},
+	)
 })
 
 export default function Campaign() {
@@ -152,7 +183,7 @@ export default function Campaign() {
 	}, [setSearchParams])
 
 	return (
-		<div className="flex flex-col grow gap-6 max-h-full overflow-hidden">
+		<div className="flex flex-col grow gap-6 overflow-hidden">
 			<Link to={`/events/${event.id}`} className="flex items-center gap-1">
 				<ArrowLeft01Icon className="size-4" />
 				<span>back</span>
@@ -172,7 +203,7 @@ export default function Campaign() {
 					</Form>
 				</div>
 			</div>
-			<div className="grid grid-cols-5 grow max-h-full">
+			<div className="grid grid-cols-5 grow">
 				<ul className="hidden lg:block lg:col-span-1 space-y-1 overflow-y-scroll max-h-full p-2 bg-white/50 rounded-l-md">
 					{event?.guests.map(guest => (
 						<CampaignGuest key={guest.id} guest={guest} />

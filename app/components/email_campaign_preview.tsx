@@ -37,8 +37,8 @@ export function EmailCampaignPreview({
 	const previewText = template.previewText || 'No preview text available'
 
 	return (
-		<div className="space-y-4">
-			<div className="bg-white p-3 rounded-lg flex flex-col gap-3">
+		<div className="space-y-4 h-full">
+			<div className="bg-white p-3 rounded-lg flex flex-col gap-3 h-full">
 				<div className="space-y-2">
 					<div className="flex items-center space-x-2">
 						<Mail02Icon className="h-5 w-5 text-gray-400" />

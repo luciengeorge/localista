@@ -5,14 +5,20 @@ import {sendEmailTask} from './send_email_task'
 
 export const launchCampaignTask = task({
 	id: 'launch-campaign',
-	run: async ({eventId}: {eventId: string}) => {
-		const event = await prisma.event.findMany({
+	run: async ({eventId, userId}: {eventId: string; userId: string}) => {
+		const event = await prisma.event.findUnique({
 			where: {id: eventId},
 			select: {
+				id: true,
 				title: true,
 				description: true,
 				startDate: true,
 				endDate: true,
+				client: {
+					select: {
+						slug: true,
+					},
+				},
 				address: {
 					select: {
 						street: true,
@@ -52,16 +58,20 @@ export const launchCampaignTask = task({
 				body: true,
 				subject: true,
 				previewText: true,
+				rawBody: true,
 			},
 		})
-
 		if (!event || !template) return
 
-		void sendEmailTask.batchTrigger({
-			payload: event.guests.map(guest => ({
-				guest,
-				template,
+		void sendEmailTask.batchTrigger(
+			event.guests.map(guest => ({
+				payload: {
+					event,
+					guest,
+					template,
+					userId,
+				},
 			})),
-		})
+		)
 	},
 })

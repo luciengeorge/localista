@@ -1,3 +1,4 @@
+import {captureException} from '@sentry/remix'
 import {type CurrentUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {fetchAccount} from '~/utils/email_engine.server'
@@ -48,7 +49,9 @@ export async function handleEmailCallback({
 				userId: user.id,
 			},
 		})
-		.catch(async () => {
+		.catch(async e => {
+			console.error(e)
+			captureException(e)
 			throw await redirectWithToast('/settings', {
 				status: 'error',
 				title: 'Email account connection failed',

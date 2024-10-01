@@ -113,7 +113,7 @@ export const EventFormSchema = z
 
 export const action = serverOnly$(
 	defineAction(async ({request, params}) => {
-		const {client} = await requireUser(request)
+		const {client, user} = await requireUser(request)
 		const uploadHandler = createMemoryUploadHandler({
 			maxPartSize: MAX_FILE_SIZE,
 		})
@@ -214,6 +214,7 @@ export const action = serverOnly$(
 					address: {
 						...data.address,
 					},
+					userId: user.id,
 					image: imageData
 						? {
 								...imageData,
