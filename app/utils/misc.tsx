@@ -420,3 +420,10 @@ export function computeNewIds({
 		return new Set(newIds)
 	}
 }
+
+export function getEventPublicUrl(eventId: string, clientSlug: string) {
+	if (process.env.NODE_ENV === 'development') {
+		return `http://localhost:3001/events/p/${eventId}`
+	}
+	return `https://${clientSlug}.localista.ai/events/p/${eventId}`
+}

@@ -26,6 +26,7 @@ import {
 	type loader as templateLoader,
 } from '~/routes/events+/$id_+/templates+/$slug'
 import {formatAddress} from '~/utils/event_address'
+import {getEventPublicUrl} from '~/utils/misc'
 import {Mustache} from '~/utils/mustache'
 import {Field} from './forms'
 import {Spinner} from './spinner'
@@ -38,7 +39,7 @@ import {
 } from './ui/accordion'
 import {Button} from './ui/button'
 
-const css = `
+export const css = `
   .animate-spin {animation: spin 1s linear infinite;}
   @keyframes spin {from {transform: rotate(0deg);} to {transform: rotate(360deg);}}
   .text-white {color: white;}
@@ -53,7 +54,7 @@ export function EmailTemplateFieldset({
 	config: FieldMetadata<z.infer<typeof TemplateSchema>>
 	index: number
 }) {
-	const {event, userId, baseDomain} = useLoaderData<typeof templateLoader>()
+	const {event, userId} = useLoaderData<typeof templateLoader>()
 	const eventId = event.id
 	const template = config.getFieldset()
 	const csrfToken = useAuthenticityToken()
@@ -108,7 +109,7 @@ export function EmailTemplateFieldset({
 					eventLocation: event.address
 						? formatAddress(event.address)
 						: 'No location provided',
-					eventLink: `${baseDomain}/events/p/${event.id}`,
+					eventLink: getEventPublicUrl(event.id, event.client.slug),
 					eventStartDate: format(event.startDate, 'EEEE, MMMM d, yyyy'),
 					eventEndDate: format(event.endDate, 'EEEE, MMMM d, yyyy'),
 					eventStartTime: getTime(event.startDate),
@@ -253,7 +254,9 @@ export function EmailTemplateFieldset({
 									</Button>
 								</div>
 							</>
-						) : null}
+						) : (
+							<Spinner active className="[&>path]:fill-primary size-6" />
+						)}
 					</AccordionContent>
 				</AccordionItem>
 			</Accordion>

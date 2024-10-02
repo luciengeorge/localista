@@ -1,6 +1,6 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {ArrowLeft01Icon} from '@hugeicons/react'
-import {Channel} from '@prisma/client'
+import {Channel, TemplateType} from '@prisma/client'
 import {
 	unstable_data as data,
 	unstable_defineAction as defineAction,
@@ -168,6 +168,7 @@ export const action = defineAction(async ({request, params}) => {
 		data: result.map(guest => ({
 			guestId: guest.id,
 			channel: Channel.EMAIL,
+			type: TemplateType.INVITATION,
 		})),
 	})
 

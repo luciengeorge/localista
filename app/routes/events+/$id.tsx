@@ -68,7 +68,6 @@ export const loader = defineLoader(async ({request, params}) => {
 		omit: {
 			createdAt: true,
 			updatedAt: true,
-			clientId: true,
 		},
 		include: {
 			address: {
@@ -99,7 +98,8 @@ export const loader = defineLoader(async ({request, params}) => {
 			},
 		},
 	})
-	invariantResponse(event, 'Event not found', {status: 404})
+	const hasAccess = client.id === event?.clientId
+	invariantResponse(event && hasAccess, 'Event not found', {status: 404})
 
 	return {event, locale, apiKey: process.env.GOOGLE_MAPS_API_KEY}
 })
@@ -133,7 +133,12 @@ export default function EventDetails() {
 	const [open, setOpen] = useState(false)
 	const [imageLoaded, setImageLoaded] = useState(false)
 	const [mapLoaded, setMapLoaded] = useState(false)
-	const address = event.address ? formatAddress(event.address) : null
+	const address = event.address
+		? formatAddress(event.address, {street: true})
+		: null
+	const cityAndCountry = event.address
+		? `${event.address.city}, ${event.address.country}`
+		: null
 	const startDate = toZonedTime(event.startDate, event.timezone)
 	const endDate = toZonedTime(event.endDate, event.timezone)
 	const beginningStartDate = startOfDay(startDate)
@@ -222,7 +227,7 @@ export default function EventDetails() {
 
 	return (
 		<>
-			<div className="flex flex-col gap-10">
+			<div className="flex flex-col gap-10 mb-10">
 				{past ? null : (
 					<>
 						<div
@@ -374,7 +379,7 @@ export default function EventDetails() {
 												</span>
 											</div>
 											<span className="font-semibold text-base">
-												{event.address?.city}{' '}
+												{cityAndCountry}{' '}
 												<SquareArrowUpRightIcon className="size-5 inline-block" />
 											</span>
 										</div>

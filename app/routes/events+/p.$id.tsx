@@ -29,6 +29,7 @@ import {
 	cn,
 	formatTime,
 	getAbbreviation,
+	getEventPublicUrl,
 	getLocaleFromRequest,
 } from '~/utils/misc'
 
@@ -84,7 +85,7 @@ export const loader = defineLoader(async ({request, params}) => {
 		process.env.NODE_ENV === 'production' &&
 		subdomain !== event.client.slug
 	) {
-		throw redirect(`${event.client.slug}.localista.ai/events/p/${event.id}`)
+		throw redirect(getEventPublicUrl(event.id, event.client.slug))
 	}
 
 	return {
@@ -106,13 +107,7 @@ export default function PublicEvent() {
 	const formattedStartDate = format(startDate, formatString)
 	const formattedEndDate = format(endDate, formatString)
 	const address = event.address
-		? formatAddress(event.address, {
-				street: true,
-				street2: true,
-				country: false,
-				state: false,
-				postalCode: false,
-			})
+		? formatAddress(event.address, {street: true})
 		: null
 	const city = event.address?.city
 	const addressDetails = event.address

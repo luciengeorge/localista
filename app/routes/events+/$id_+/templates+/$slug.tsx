@@ -14,7 +14,6 @@ import {EmailTemplates} from '~/components/email_templates'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
-import {getDomainUrl} from '~/utils/misc'
 import {createToastHeaders} from '~/utils/toast.server'
 
 export const sampleData = {
@@ -206,17 +205,11 @@ export const loader = defineLoader(async ({request, params}) => {
 		},
 	})
 
-	const baseDomain =
-		process.env.NODE_ENV === 'development'
-			? getDomainUrl(request)
-			: 'https://app.localista.ai'
-
 	return data({
 		slug: result.data,
 		templates,
 		event,
 		userId: user.id,
-		baseDomain,
 	})
 })
 

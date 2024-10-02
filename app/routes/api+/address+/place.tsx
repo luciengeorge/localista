@@ -42,13 +42,13 @@ async function getPlaceDetails(placeId: string) {
 			.json<z.infer<typeof ResponseSchema>>()
 		const streetNumber = response.addressComponents.find(component =>
 			component.types.includes('street_number'),
-		)?.longText
-		const street = response.addressComponents.find(component =>
+		)?.shortText
+		const route = response.addressComponents.find(component =>
 			component.types.includes('route'),
-		)?.longText
+		)?.shortText
 		const subpremise = response.addressComponents.find(component =>
 			component.types.includes('subpremise'),
-		)?.longText
+		)?.shortText
 		const city = response.addressComponents.find(
 			component =>
 				component.types.includes('locality') ||
@@ -64,11 +64,17 @@ async function getPlaceDetails(placeId: string) {
 			component.types.includes('country'),
 		)?.longText
 
+		const street = (
+			city && country
+				? [streetNumber, route].join(' ').replace(city, '').replace(country, '')
+				: [streetNumber, route].join(' ')
+		).trim()
+
 		return json(
 			{
 				status: 'success',
 				address: {
-					street: [streetNumber, street].join(' '),
+					street,
 					street2: subpremise,
 					city,
 					state,

@@ -121,7 +121,10 @@ export function GuestTemplatePreview() {
 						match(contact.preferredCommunicationChannel)
 							.with(Channel.WHATSAPP, () => <div>Whatsapp</div>)
 							.with(Channel.EMAIL, () => (
-								<EmailCampaignPreview template={template} contact={contact} />
+								<EmailCampaignPreview
+									template={template}
+									guest={selectedGuest}
+								/>
 							))
 							.with(Channel.INSTAGRAM, () => <div>Instagram</div>)
 							.with(Channel.TELEGRAM, () => <div>Telegram</div>)

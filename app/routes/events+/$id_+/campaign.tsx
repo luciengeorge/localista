@@ -30,7 +30,7 @@ import {launchCampaignTask} from '~/tasks/launch_campaign_task'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
-import {cn, getDomainUrl} from '~/utils/misc'
+import {cn} from '~/utils/misc'
 import {createToastHeaders} from '~/utils/toast.server'
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
@@ -75,6 +75,7 @@ export const loader = defineLoader(async ({request, params}) => {
 							channel: true,
 							messageId: true,
 							body: true,
+							rawBody: true,
 							subject: true,
 							previewText: true,
 						},
@@ -117,6 +118,7 @@ export const loader = defineLoader(async ({request, params}) => {
 					id: true,
 					channel: true,
 					body: true,
+					rawBody: true,
 					subject: true,
 					previewText: true,
 					type: true,
@@ -135,12 +137,7 @@ export const loader = defineLoader(async ({request, params}) => {
 		? event.guests.find(guest => guest.id === guestId)
 		: null
 
-	const baseDomain =
-		process.env.NODE_ENV === 'development'
-			? getDomainUrl(request)
-			: `https://${event.client.slug}.localista.ai`
-
-	return data({event, baseDomain, emailAccount, user, selectedGuest})
+	return data({event, emailAccount, user, selectedGuest})
 })
 
 export const action = defineAction(async ({request, params}) => {

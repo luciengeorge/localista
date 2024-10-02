@@ -286,7 +286,7 @@ export const action = defineAction(async ({request}) => {
 	)
 })
 
-function Document({
+export function Document({
 	children,
 	env,
 }: {

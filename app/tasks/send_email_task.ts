@@ -13,6 +13,7 @@ import {convert} from 'html-to-text'
 import {prisma} from '~/utils/db.server'
 import {sendEmail} from '~/utils/email_engine.server'
 import {formatAddress} from '~/utils/event_address'
+import {getEventPublicUrl} from '~/utils/misc'
 import {Mustache} from '~/utils/mustache'
 import {saveEmailToDbTask} from './save_email_to_db_task'
 
@@ -59,11 +60,6 @@ export const sendEmailTask = task({
 		})
 		if (!user || !user?.emailAccount) return
 
-		const eventDomain =
-			process.env.NODE_ENV === 'production'
-				? `https://${event.client.slug}.localista.ai`
-				: 'http://localhost:3001'
-
 		try {
 			const renderedHtml = Mustache.render(template.body, {
 				firstName: guest.contact.firstName,
@@ -75,7 +71,7 @@ export const sendEmailTask = task({
 				eventStartTime: getTime(event.startDate),
 				eventEndTime: getTime(event.endDate),
 				eventLocation: event.address ? formatAddress(event.address) : 'TBD',
-				eventLink: `${eventDomain}/events/p/${event.id}`,
+				eventLink: getEventPublicUrl(event.id, event.client.slug),
 			})
 
 			const response = await sendEmail({
