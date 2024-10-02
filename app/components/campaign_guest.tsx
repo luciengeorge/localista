@@ -1,6 +1,7 @@
 import {Mail02Icon} from '@hugeicons/react'
 import {Channel} from '@prisma/client'
 import {useSearchParams} from '@remix-run/react'
+import pluralize from 'pluralize'
 import {match} from 'ts-pattern'
 import {type LoaderReturnType} from '~/routes/events+/$id_+/campaign'
 import {cn} from '~/utils/misc'
@@ -20,6 +21,9 @@ export function CampaignGuest({
 	const contact = guest.contact
 	const [searchParams, setSearchParams] = useSearchParams()
 	const isSelected = searchParams.get('guestId') === guest.id
+	const invitationsSent = guest.communications.filter(
+		communication => communication.messageId,
+	)
 
 	return (
 		<li>
@@ -61,9 +65,20 @@ export function CampaignGuest({
 								.exhaustive()}
 						</div>
 					</div>
-					<span>
-						{contact.firstName} {contact.lastName}
-					</span>
+					<div className="flex flex-col items-start">
+						<span>
+							{contact.firstName} {contact.lastName}
+						</span>
+						<span
+							className={cn('text-gray-400 text-xs  italic', {
+								'text-gray-200': isSelected,
+							})}
+						>
+							{invitationsSent.length === 0
+								? 'No invitations sent'
+								: `${pluralize('invitation', invitationsSent.length, true)} sent`}
+						</span>
+					</div>
 				</div>
 			</button>
 		</li>

@@ -1,7 +1,13 @@
 import {H1} from '~/components/h1'
 
 import {invariantResponse} from '@epic-web/invariant'
-import {ArrowLeft01Icon, TextFirstlineLeftIcon} from '@hugeicons/react'
+import {
+	ArrowLeft01Icon,
+	Link01Icon,
+	SentIcon,
+	TextFirstlineLeftIcon,
+	UnavailableIcon,
+} from '@hugeicons/react'
 import {
 	unstable_data as data,
 	unstable_defineAction as defineAction,
@@ -14,11 +20,17 @@ import {Form} from '~/components/forms'
 import {GuestTemplatePreview} from '~/components/guest_template_preview'
 import {SelectedCampaignGuest} from '~/components/selected_campaign_guest'
 import {Button, buttonVariants} from '~/components/ui/button'
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipProvider,
+	TooltipTrigger,
+} from '~/components/ui/tooltip'
 import {launchCampaignTask} from '~/tasks/launch_campaign_task'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
-import {getDomainUrl} from '~/utils/misc'
+import {cn, getDomainUrl} from '~/utils/misc'
 import {createToastHeaders} from '~/utils/toast.server'
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
@@ -57,7 +69,16 @@ export const loader = defineLoader(async ({request, params}) => {
 			guests: {
 				select: {
 					id: true,
-					communications: {},
+					communications: {
+						select: {
+							id: true,
+							channel: true,
+							messageId: true,
+							body: true,
+							subject: true,
+							previewText: true,
+						},
+					},
 					contact: {
 						select: {
 							id: true,
@@ -103,11 +124,12 @@ export const loader = defineLoader(async ({request, params}) => {
 			},
 		},
 	})
+	invariantResponse(event, 'Event not found', {status: 404})
+
 	const emailAccount = await prisma.emailAccount.findUnique({
 		where: {userId: user.id},
 		select: {email: true},
 	})
-	invariantResponse(event, 'Event not found', {status: 404})
 
 	const selectedGuest = guestId
 		? event.guests.find(guest => guest.id === guestId)
@@ -166,7 +188,7 @@ export const action = defineAction(async ({request, params}) => {
 })
 
 export default function Campaign() {
-	const {event, selectedGuest} = useLoaderData<typeof loader>()
+	const {event, selectedGuest, emailAccount} = useLoaderData<typeof loader>()
 	const [, setSearchParams] = useSearchParams()
 
 	useEffect(() => {
@@ -198,9 +220,43 @@ export default function Campaign() {
 					>
 						Edit templates
 					</Link>
-					<Form method="POST">
-						<Button variant="primary">Launch</Button>
-					</Form>
+
+					{emailAccount?.email ? (
+						<Form method="POST">
+							<Button
+								variant="primary"
+								disabled={!emailAccount?.email}
+								className="gap-2"
+							>
+								Launch{' '}
+								{emailAccount?.email ? (
+									<SentIcon className="size-4" />
+								) : (
+									<UnavailableIcon className="size-4" />
+								)}
+							</Button>
+						</Form>
+					) : (
+						<TooltipProvider>
+							<Tooltip>
+								<TooltipTrigger asChild>
+									<Link
+										to="/settings"
+										prefetch="intent"
+										className={cn(
+											buttonVariants({variant: 'primary'}),
+											'gap-2',
+										)}
+									>
+										Connect account <Link01Icon className="size-4" />
+									</Link>
+								</TooltipTrigger>
+								<TooltipContent className="max-w-40 text-center">
+									Connect an email account to launch the campaign
+								</TooltipContent>
+							</Tooltip>
+						</TooltipProvider>
+					)}
 				</div>
 			</div>
 			<div className="grid grid-cols-5 grow">

@@ -24,16 +24,17 @@ import {
 
 export function GuestsBulkActions({
 	selectedGuestIds,
-	setSelectedGuestIds,
+	eventId,
 }: {
 	selectedGuestIds: Set<string>
-	setSelectedGuestIds: React.Dispatch<React.SetStateAction<Set<string>>>
+	eventId: string
 }) {
 	const guestIds = Array.from(selectedGuestIds)
 	const [form, fields] = useForm({
 		constraint: getZodConstraint(BulkDeleteGuestsSchema),
 		defaultValue: {
 			selectedGuestIds: '[]',
+			eventId,
 		},
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: BulkDeleteGuestsSchema})
@@ -49,16 +50,8 @@ export function GuestsBulkActions({
 	}, [fetcher])
 
 	useEffect(() => {
-		if (fetcher.state === 'idle' && fetcher.data?.status === 'success') {
-			setSelectedGuestIds(new Set())
-		}
-	}, [fetcher.data?.status, fetcher.state, setSelectedGuestIds])
-
-	useEffect(() => {
 		selectedGuestIdsFields.change(JSON.stringify(guestIds))
 	}, [guestIds, selectedGuestIdsFields])
-
-	console.log(selectedGuestIdsFields.value)
 
 	if (selectedGuestIds.size === 0) {
 		return null
@@ -81,6 +74,7 @@ export function GuestsBulkActions({
 							>
 								<AuthenticityTokenInput />
 								<HoneypotInputs />
+								<input {...getInputProps(fields.eventId, {type: 'hidden'})} />
 								<input
 									{...getInputProps(fields.selectedGuestIds, {type: 'hidden'})}
 									value={selectedGuestIdsFields.value}

@@ -1,5 +1,5 @@
 import {Cancel01Icon} from '@hugeicons/react'
-import {useLoaderData, useSearchParams} from '@remix-run/react'
+import {Link, useLoaderData, useSearchParams} from '@remix-run/react'
 import {type loader as campaignLoader} from '~/routes/events+/$id_+/campaign'
 import {ContactAvatar} from './contact_avatar'
 import {Badge} from './ui/badge'
@@ -47,11 +47,22 @@ export function SelectedCampaignGuest() {
 			</div>
 			<div className="flex flex-col xl:flex-row xl:items-center justify-between gap-x-3">
 				<span className="font-semibold">Instagram</span>
-				<span>
-					{contact.instagramHandle?.startsWith('@')
-						? contact.instagramHandle || 'N/A'
-						: `@${contact.instagramHandle} ` || 'N/A'}
-				</span>
+				{contact.instagramHandle ? (
+					<Link
+						to={`https://instagram.com/${
+							contact.instagramHandle?.startsWith('@')
+								? contact.instagramHandle.slice(1)
+								: contact.instagramHandle
+						}`}
+						target="_blank"
+					>
+						{contact.instagramHandle?.startsWith('@')
+							? contact.instagramHandle
+							: `@${contact.instagramHandle}`}
+					</Link>
+				) : (
+					<span>N/A</span>
+				)}
 			</div>
 			<div className="flex flex-col xl:flex-row xl:items-center justify-between gap-x-3">
 				<span className="font-semibold">Preferred Channel</span>

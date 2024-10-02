@@ -225,6 +225,21 @@ export default function Guests() {
 		checkbox.current.indeterminate = isIndeterminate
 	}, [guestIds, guests.length, selectedGuestIds])
 
+	useEffect(() => {
+		const allSelectedInGuests = Array.from(selectedGuestIds).every(id =>
+			guests.some(guest => guest.id === id),
+		)
+		if (!allSelectedInGuests) {
+			setSelectedGuestIds(prev => {
+				const newSelected = new Set(prev)
+				Array.from(newSelected).forEach(id => {
+					if (!guests.some(guest => guest.id === id)) newSelected.delete(id)
+				})
+				return newSelected
+			})
+		}
+	}, [guests, selectedGuestIds])
+
 	return (
 		<div className="flex flex-col h-full">
 			<Link to={`/events/${eventId}`} className="flex items-center gap-1 mb-6">
@@ -239,7 +254,7 @@ export default function Guests() {
 
 				<GuestsBulkActions
 					selectedGuestIds={selectedGuestIds}
-					setSelectedGuestIds={setSelectedGuestIds}
+					eventId={eventId}
 				/>
 			</div>
 			<div className="my-8 relative flex flex-col">

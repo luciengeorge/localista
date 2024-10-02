@@ -2,8 +2,10 @@ import {Alert01Icon, Cancel01Icon, Mail02Icon} from '@hugeicons/react'
 import {Channel, TemplateType} from '@prisma/client'
 import {Link, useLoaderData, useSearchParams} from '@remix-run/react'
 import {capitalCase} from 'change-case'
+import {useEffect, useState} from 'react'
 import {match} from 'ts-pattern'
 import {EmailCampaignPreview} from '~/components/email_campaign_preview'
+import {useBreakpoint} from '~/hooks/use_breakpoint'
 import {type loader as campaignLoader} from '~/routes/events+/$id_+/campaign'
 import {cn} from '~/utils/misc'
 import {ContactAvatar} from './contact_avatar'
@@ -29,18 +31,27 @@ export function GuestTemplatePreview() {
 	const {templates, id: eventId} = event
 	const [, setSearchParams] = useSearchParams()
 	const contact = selectedGuest?.contact
+	const [open, setOpen] = useState(false)
+	const breakpoint = useBreakpoint()
+
+	useEffect(() => {
+		if (breakpoint.lg) {
+			setOpen(false)
+		}
+	}, [breakpoint.lg])
 
 	if (!contact) {
 		return null
 	}
+
 	const template = templates.find(
 		template =>
-			template.channel ===
-				selectedGuest.contact.preferredCommunicationChannel &&
+			template.channel === contact.preferredCommunicationChannel &&
 			template.type === TemplateType.INVITATION,
 	)
+
 	return (
-		<Sheet>
+		<Sheet open={open} onOpenChange={setOpen}>
 			<div className="flex flex-col h-full">
 				<div className="bg-white/50 p-3 rounded-t-lg relative">
 					<button
@@ -123,7 +134,7 @@ export function GuestTemplatePreview() {
 							<Alert01Icon variant="solid" className="text-amber-500 size-14" />
 							<h4 className="text-secondary-700">
 								No template was found for{' '}
-								{capitalCase(contact.preferredCommunicationChannel)}{' '}
+								{capitalCase(contact.preferredCommunicationChannel)}
 							</h4>
 							<Link
 								to={`/events/${eventId}/templates/${contact.preferredCommunicationChannel.toLowerCase()}`}
@@ -155,11 +166,22 @@ export function GuestTemplatePreview() {
 					</div>
 					<div className="flex justify-between gap-x-3">
 						<span className="font-semibold">Instagram</span>
-						<span>
-							{contact.instagramHandle?.startsWith('@')
-								? contact.instagramHandle || 'N/A'
-								: `@${contact.instagramHandle} ` || 'N/A'}
-						</span>
+						{contact.instagramHandle ? (
+							<Link
+								to={`https://instagram.com/${
+									contact.instagramHandle?.startsWith('@')
+										? contact.instagramHandle.slice(1)
+										: contact.instagramHandle
+								}`}
+								target="_blank"
+							>
+								{contact.instagramHandle?.startsWith('@')
+									? contact.instagramHandle
+									: `@${contact.instagramHandle}`}
+							</Link>
+						) : (
+							<span>N/A</span>
+						)}
 					</div>
 					<div className="flex justify-between gap-x-3">
 						<span className="font-semibold">Preferred Channel</span>

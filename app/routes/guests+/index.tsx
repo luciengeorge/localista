@@ -10,10 +10,11 @@ import {z} from 'zod'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
-import {createToastHeaders} from '~/utils/toast.server'
+import {createToastHeaders, redirectWithToast} from '~/utils/toast.server'
 import {StringToJSONSchema} from '~/utils/zod'
 
 export const BulkDeleteGuestsSchema = z.object({
+	eventId: z.string(),
 	selectedGuestIds: StringToJSONSchema.pipe(z.array(z.string())),
 })
 
@@ -36,13 +37,12 @@ export const action = defineAction(async ({request}) => {
 				status: 400,
 				headers: await createToastHeaders({
 					status: 'error',
-					description: 'Invalid request body',
+					description: 'There was an error processing your request',
 				}),
 			},
 		)
 	}
-	const {selectedGuestIds} = submission.value
-	console.log(selectedGuestIds)
+	const {selectedGuestIds, eventId} = submission.value
 
 	await prisma.guest
 		.deleteMany({
@@ -68,16 +68,8 @@ export const action = defineAction(async ({request}) => {
 			)
 		})
 
-	return json(
-		{
-			status: 'success',
-		} as const,
-		{
-			status: 200,
-			headers: await createToastHeaders({
-				status: 'success',
-				description: 'Guests removed from event.',
-			}),
-		},
-	)
+	return await redirectWithToast(`/events/${eventId}/guests`, {
+		status: 'success',
+		description: 'Guests removed from event.',
+	})
 })
