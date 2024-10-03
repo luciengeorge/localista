@@ -1,6 +1,5 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {ArrowLeft01Icon} from '@hugeicons/react'
-import {Channel, TemplateType} from '@prisma/client'
 import {
 	unstable_data as data,
 	unstable_defineAction as defineAction,
@@ -21,6 +20,7 @@ import {
 	TableHeader,
 	TableRow,
 } from '~/components/ui/table'
+import {createCommunicationTask} from '~/tasks/create_communication_task'
 import {requireUser} from '~/utils/auth.server'
 import {contactsCookieKey, contactsStorage} from '~/utils/crm.server'
 import {prisma} from '~/utils/db.server'
@@ -118,7 +118,11 @@ export const action = defineAction(async ({request, params}) => {
 
 	const event = await prisma.event.findUnique({
 		where: {id: eventId, clientId: client.id},
-		select: {id: true, title: true},
+		select: {
+			id: true,
+			title: true,
+			templates: {select: {id: true, channel: true, type: true}},
+		},
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
 
@@ -143,7 +147,7 @@ export const action = defineAction(async ({request, params}) => {
 		},
 	})
 
-	const result = await prisma.guest
+	const guests = await prisma.guest
 		.createManyAndReturn({
 			data: contacts.map(contact => ({
 				contactId: contact.id,
@@ -152,6 +156,7 @@ export const action = defineAction(async ({request, params}) => {
 			})),
 			select: {
 				id: true,
+				channel: true,
 			},
 			skipDuplicates: true,
 		})
@@ -164,19 +169,28 @@ export const action = defineAction(async ({request, params}) => {
 			})
 		})
 
-	await prisma.communication.createMany({
-		data: result.map(guest => ({
-			guestId: guest.id,
-			channel: Channel.EMAIL,
-			type: TemplateType.INVITATION,
-		})),
-	})
+	await Promise.all(
+		event.templates.map(template => {
+			return createCommunicationTask.batchTriggerAndWait(
+				guests
+					.filter(guest => guest.channel === template.channel)
+					.map(guest => ({
+						payload: {
+							guestId: guest.id,
+							templateId: template.id,
+							channel: template.channel,
+							type: template.type,
+						},
+					})),
+			)
+		}),
+	)
 
 	const redirectTo = formData.get('redirectTo')
 	const toast = {
 		status: 'success',
 		title: 'Guests added',
-		description: `${result.length} guest${result.length === 1 ? '' : 's'} added to your ${event.title} event`,
+		description: `${guests.length} guest${guests.length === 1 ? '' : 's'} added to your ${event.title} event`,
 	} as const
 
 	if (redirectTo && safeRedirect(redirectTo)) {
@@ -187,7 +201,7 @@ export const action = defineAction(async ({request, params}) => {
 		})
 	}
 
-	return data({status: 'success', result} as const, {
+	return data({status: 'success', result: guests} as const, {
 		headers: combineHeaders(await createToastHeaders(toast), {
 			'set-cookie': await contactsStorage.destroySession(contactsSession),
 		}),

@@ -1,5 +1,5 @@
 import {Alert01Icon, Cancel01Icon, Mail02Icon} from '@hugeicons/react'
-import {Channel, TemplateType} from '@prisma/client'
+import {Channel} from '@prisma/client'
 import {Link, useLoaderData, useSearchParams} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {useEffect, useState} from 'react'
@@ -27,8 +27,7 @@ import {
 } from './ui/sheet'
 
 export function GuestTemplatePreview() {
-	const {event, selectedGuest} = useLoaderData<typeof campaignLoader>()
-	const {templates, id: eventId} = event
+	const {selectedGuest} = useLoaderData<typeof campaignLoader>()
 	const [, setSearchParams] = useSearchParams()
 	const contact = selectedGuest?.contact
 	const [open, setOpen] = useState(false)
@@ -43,12 +42,6 @@ export function GuestTemplatePreview() {
 	if (!contact) {
 		return null
 	}
-
-	const template = templates.find(
-		template =>
-			template.channel === contact.preferredCommunicationChannel &&
-			template.type === TemplateType.INVITATION,
-	)
 
 	return (
 		<Sheet open={open} onOpenChange={setOpen}>
@@ -76,7 +69,7 @@ export function GuestTemplatePreview() {
 									fallbackClassName="!text-xl"
 								/>
 								<div className="absolute bottom-0 left-1">
-									{match(contact.preferredCommunicationChannel)
+									{match(selectedGuest.channel)
 										.with(Channel.WHATSAPP, () => <WhatsappIcon />)
 										.with(Channel.EMAIL, () => (
 											<div className="bg-red-500 rounded-md size-6 flex items-center justify-center">
@@ -116,37 +109,24 @@ export function GuestTemplatePreview() {
 						</SheetTrigger>
 					</div>
 				</div>
-				<div className="p-3 rounded-lg grow">
-					{template ? (
-						match(contact.preferredCommunicationChannel)
-							.with(Channel.WHATSAPP, () => <div>Whatsapp</div>)
-							.with(Channel.EMAIL, () => (
-								<EmailCampaignPreview
-									template={template}
-									guest={selectedGuest}
+				<div className="p-3 rounded-lg grow space-y-3">
+					{match(selectedGuest.channel)
+						.with(Channel.WHATSAPP, () => <div>Whatsapp</div>)
+						.with(Channel.EMAIL, () => (
+							<EmailCampaignPreview guest={selectedGuest} />
+						))
+						.otherwise(channel => (
+							<div className="flex flex-col items-center justify-center size-full py-6 gap-3">
+								<Alert01Icon
+									variant="solid"
+									className="text-amber-500 size-14"
 								/>
-							))
-							.with(Channel.INSTAGRAM, () => <div>Instagram</div>)
-							.with(Channel.TELEGRAM, () => <div>Telegram</div>)
-							.with(Channel.LINKEDIN, () => <div>Linkedin</div>)
-							.with(Channel.SMS, () => <div>SMS</div>)
-							.with(Channel.TWITTER, () => <div>Twitter</div>)
-							.exhaustive()
-					) : (
-						<div className="flex flex-col items-center justify-center size-full py-6 gap-3">
-							<Alert01Icon variant="solid" className="text-amber-500 size-14" />
-							<h4 className="text-secondary-700">
-								No template was found for{' '}
-								{capitalCase(contact.preferredCommunicationChannel)}
-							</h4>
-							<Link
-								to={`/events/${eventId}/templates/${contact.preferredCommunicationChannel.toLowerCase()}`}
-								className={buttonVariants({variant: 'primary'})}
-							>
-								Create template
-							</Link>
-						</div>
-					)}
+								<h4 className="text-secondary-700">
+									At the moment, we don't support {capitalCase(channel)}{' '}
+									communication.
+								</h4>
+							</div>
+						))}
 				</div>
 			</div>
 

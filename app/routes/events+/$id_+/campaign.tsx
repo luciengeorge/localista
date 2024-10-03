@@ -69,6 +69,7 @@ export const loader = defineLoader(async ({request, params}) => {
 			guests: {
 				select: {
 					id: true,
+					channel: true,
 					communications: {
 						select: {
 							id: true,
@@ -78,6 +79,17 @@ export const loader = defineLoader(async ({request, params}) => {
 							rawBody: true,
 							subject: true,
 							previewText: true,
+							template: {
+								select: {
+									id: true,
+									channel: true,
+									body: true,
+									rawBody: true,
+									subject: true,
+									previewText: true,
+									type: true,
+								},
+							},
 						},
 					},
 					contact: {
@@ -111,17 +123,6 @@ export const loader = defineLoader(async ({request, params}) => {
 							},
 						},
 					},
-				},
-			},
-			templates: {
-				select: {
-					id: true,
-					channel: true,
-					body: true,
-					rawBody: true,
-					subject: true,
-					previewText: true,
-					type: true,
 				},
 			},
 		},
@@ -263,7 +264,7 @@ export default function Campaign() {
 					))}
 				</ul>
 
-				<div className="col-span-5 lg:col-span-3 bg-secondary-50 -mt-3 rounded-t-lg">
+				<div className="col-span-5 lg:col-span-3 bg-secondary-50 -mt-3 rounded-t-lg overflow-scroll flex flex-col gap-10">
 					{selectedGuest ? (
 						<GuestTemplatePreview />
 					) : (

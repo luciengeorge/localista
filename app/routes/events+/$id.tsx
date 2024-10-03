@@ -98,8 +98,7 @@ export const loader = defineLoader(async ({request, params}) => {
 			},
 		},
 	})
-	const hasAccess = client.id === event?.clientId
-	invariantResponse(event && hasAccess, 'Event not found', {status: 404})
+	invariantResponse(event, 'Event not found', {status: 404})
 
 	return {event, locale, apiKey: process.env.GOOGLE_MAPS_API_KEY}
 })

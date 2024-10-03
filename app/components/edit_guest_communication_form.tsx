@@ -29,13 +29,11 @@ import {Dialog, DialogContent, DialogTrigger} from './ui/dialog'
 
 export function EditGuestCommunicationForm({
 	communication,
-	template,
 }: {
 	communication: Pick<
 		Communication,
 		'id' | 'body' | 'rawBody' | 'subject' | 'previewText'
-	>
-	template: Pick<Template, 'body' | 'rawBody' | 'subject' | 'previewText'>
+	> & {template: Pick<Template, 'body' | 'rawBody' | 'subject' | 'previewText'>}
 }) {
 	const {event, user, selectedGuest} = useLoaderData<typeof campaignLoader>()
 	const emailEditorRef = useRef<EditorRef>(null)
@@ -43,13 +41,16 @@ export function EditGuestCommunicationForm({
 	const [form, fields] = useForm({
 		constraint: getZodConstraint(CommunicationSchema),
 		defaultValue: {
-			body: communication.body || template.body,
+			body: communication.body || communication.template.body,
 			rawBody:
-				communication.rawBody || template.rawBody
-					? JSON.stringify(communication.rawBody || template.rawBody)
+				communication.rawBody || communication.template.rawBody
+					? JSON.stringify(
+							communication.rawBody || communication.template.rawBody,
+						)
 					: undefined,
-			subject: communication.subject || template.subject,
-			previewText: communication.previewText || template.previewText,
+			subject: communication.subject || communication.template.subject,
+			previewText:
+				communication.previewText || communication.template.previewText,
 		},
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: CommunicationSchema})

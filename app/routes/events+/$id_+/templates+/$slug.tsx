@@ -11,6 +11,7 @@ import {useLoaderData} from '@remix-run/react'
 import {match} from 'ts-pattern'
 import {z} from 'zod'
 import {EmailTemplates} from '~/components/email_templates'
+import {createCommunicationTask} from '~/tasks/create_communication_task'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
@@ -213,7 +214,7 @@ export const loader = defineLoader(async ({request, params}) => {
 	})
 })
 
-export const action = defineAction(async ({request}) => {
+export const action = defineAction(async ({request, params}) => {
 	await requireUser(request)
 	const formData = await validatePostRequest(request)
 
@@ -281,14 +282,51 @@ export const action = defineAction(async ({request}) => {
 	}
 
 	const {templates} = submission.value
+	const slug = params.slug
+	const eventId = params.id
+	const result = SlugSchema.safeParse(slug)
+	invariantResponse(result.success, 'Invalid slug', {status: 400})
+
+	const guests = await prisma.guest.findMany({
+		where: {
+			eventId,
+		},
+		select: {
+			id: true,
+			channel: true,
+		},
+	})
+
 	try {
-		await Promise.all(
+		const savedTemplates = await Promise.all(
 			templates.map(async template => {
 				return await prisma.template.upsert({
 					where: {id: template.id || '__new_template__'},
 					create: template,
 					update: template,
+					select: {
+						id: true,
+						channel: true,
+						type: true,
+					},
 				})
+			}),
+		)
+
+		await Promise.all(
+			savedTemplates.map(async template => {
+				return createCommunicationTask.batchTriggerAndWait(
+					guests
+						.filter(guest => guest.channel === template.channel)
+						.map(guest => ({
+							payload: {
+								guestId: guest.id,
+								templateId: template.id,
+								channel: template.channel,
+								type: template.type,
+							},
+						})),
+				)
 			}),
 		)
 	} catch {

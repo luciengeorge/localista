@@ -5,6 +5,7 @@ import {
 } from '@prisma/client'
 import {useLoaderData} from '@remix-run/react'
 import {format, getTime} from 'date-fns'
+import {useCallback, useEffect, useRef} from 'react'
 import {type loader as campaignLoader} from '~/routes/events+/$id_+/campaign'
 import {formatAddress} from '~/utils/event_address'
 import {getEventPublicUrl} from '~/utils/misc'
@@ -13,47 +14,62 @@ import {EditGuestCommunicationForm} from './edit_guest_communication_form'
 
 export function Communication({
 	communication,
-	template,
 }: {
 	communication: Pick<
 		CommunicationType,
 		'id' | 'body' | 'rawBody' | 'subject' | 'previewText'
-	>
-	template: Pick<Template, 'body' | 'rawBody' | 'subject' | 'previewText'>
+	> & {template: Pick<Template, 'body' | 'rawBody' | 'subject' | 'previewText'>}
 }) {
 	const {event, selectedGuest, user, emailAccount} =
 		useLoaderData<typeof campaignLoader>()
 	const contact = selectedGuest?.contact
+	const ref = useRef<HTMLIFrameElement>(null)
+	const adjustSize = useCallback(() => {
+		if (!ref.current) return
+
+		ref.current.style.height =
+			ref.current.contentWindow?.document.documentElement.scrollHeight + 'px'
+	}, [])
+
+	useEffect(() => {
+		adjustSize()
+	}, [adjustSize])
+
 	if (!contact) {
 		return null
 	}
 
-	const html = Mustache.render(communication.body || template.body, {
-		firstName: contact.firstName,
-		lastName: contact.lastName,
-		eventName: event.title,
-		eventDescription: event.description,
-		eventLocation: event.address
-			? formatAddress(event.address)
-			: 'No location provided',
-		eventLink: getEventPublicUrl(event.id, event.client.slug),
-		eventStartDate: format(event.startDate, 'EEEE, MMMM d, yyyy'),
-		eventEndDate: format(event.endDate, 'EEEE, MMMM d, yyyy'),
-		eventStartTime: getTime(event.startDate),
-		eventEndTime: getTime(event.endDate),
-	})
+	const html = Mustache.render(
+		communication.body || communication.template.body,
+		{
+			firstName: contact.firstName,
+			lastName: contact.lastName,
+			eventName: event.title,
+			eventDescription: event.description,
+			eventLocation: event.address
+				? formatAddress(event.address)
+				: 'No location provided',
+			eventLink: getEventPublicUrl(event.id, event.client.slug),
+			eventStartDate: format(event.startDate, 'EEEE, MMMM d, yyyy'),
+			eventEndDate: format(event.endDate, 'EEEE, MMMM d, yyyy'),
+			eventStartTime: getTime(event.startDate),
+			eventEndTime: getTime(event.endDate),
+		},
+	)
 	const from = `${user.name} <${emailAccount?.email}>`
 	const to = `${contact.firstName} ${contact.lastName} <${contact.email}>`
 
 	return (
-		<div className="space-y-4 h-full" key={communication.id}>
+		<div className="space-y-4" key={communication.id}>
 			<div className="bg-white p-3 rounded-lg flex flex-col gap-3 h-full">
 				<div className="flex items-start justify-between">
 					<div className="space-y-2">
 						<div className="flex items-center space-x-2">
 							<Mail02Icon className="h-5 w-5 text-gray-400" />
 							<span className="font-semibold">Subject:</span>
-							<span>{communication.subject || template.subject}</span>
+							<span>
+								{communication.subject || communication.template.subject}
+							</span>
 						</div>
 						<div className="flex items-center space-x-2">
 							<SentIcon className="h-5 w-5 text-gray-400" />
@@ -68,20 +84,22 @@ export function Communication({
 						<div className="flex items-center space-x-2">
 							<EyeIcon className="h-5 w-5 text-gray-400" />
 							<span className="font-semibold">Preview:</span>
-							<span>{communication.previewText || template.previewText}</span>
+							<span>
+								{communication.previewText ||
+									communication.template.previewText}
+							</span>
 						</div>
 					</div>
-					<EditGuestCommunicationForm
-						communication={communication}
-						template={template}
-					/>
+					<EditGuestCommunicationForm communication={communication} />
 				</div>
 				<iframe
 					title="Email Preview"
 					srcDoc={html}
-					style={{width: '100%', height: '500px', border: 'none'}}
-					className="grow"
+					style={{width: '100%', border: 'none'}}
+					className="grow shrink-0"
 					sandbox="allow-same-origin allow-scripts"
+					ref={ref}
+					onLoad={adjustSize}
 				/>
 			</div>
 		</div>
