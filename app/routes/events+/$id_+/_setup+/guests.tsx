@@ -13,6 +13,7 @@ import {GuestRow} from '~/components/guest_row'
 import {GuestsBulkActions} from '~/components/guests_bulk_actions'
 import {H1} from '~/components/h1'
 import {SearchForm} from '~/components/search_form'
+import {buttonVariants} from '~/components/ui/button'
 import {
 	Table,
 	TableBody,
@@ -64,6 +65,7 @@ export const loader = defineLoader(async ({request, params}) => {
 		select: {
 			id: true,
 			rsvp: true,
+			channel: true,
 			contact: {
 				select: {
 					id: true,
@@ -171,7 +173,7 @@ export const action = defineAction(async ({request, params}) => {
 
 	await Promise.all(
 		event.templates.map(template => {
-			return createCommunicationTask.batchTriggerAndWait(
+			return createCommunicationTask.batchTrigger(
 				guests
 					.filter(guest => guest.channel === template.channel)
 					.map(guest => ({
@@ -257,10 +259,22 @@ export default function Guests() {
 
 	return (
 		<div className="flex flex-col h-full">
-			<Link to={`/events/${eventId}`} className="flex items-center gap-1 mb-6">
-				<ArrowLeft01Icon className="size-4" />
-				<span>back</span>
-			</Link>
+			<div className="flex items-center justify-between">
+				<Link
+					to={`/events/${eventId}`}
+					className="flex items-center gap-1 mb-6"
+				>
+					<ArrowLeft01Icon className="size-4" />
+					<span>back to event</span>
+				</Link>
+
+				<Link
+					to={`/events/${eventId}/templates`}
+					className={buttonVariants({variant: 'primary'})}
+				>
+					Next
+				</Link>
+			</div>
 			<H1 className="mb-10">Your guests</H1>
 			<div className="flex items-center gap-3">
 				<div className="max-w-lg grow">

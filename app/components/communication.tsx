@@ -6,7 +6,7 @@ import {
 import {useLoaderData} from '@remix-run/react'
 import {format, getTime} from 'date-fns'
 import {useCallback, useEffect, useRef} from 'react'
-import {type loader as campaignLoader} from '~/routes/events+/$id_+/campaign'
+import {type loader as campaignLoader} from '~/routes/events+/$id_+/_setup+/campaign'
 import {formatAddress} from '~/utils/event_address'
 import {getEventPublicUrl} from '~/utils/misc'
 import {Mustache} from '~/utils/mustache'

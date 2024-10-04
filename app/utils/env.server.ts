@@ -30,6 +30,7 @@ const schema = z.object({
 	SENTRY_DSN: z.string(),
 	AWS_ACCESS_KEY: z.string(),
 	AWS_SECRET_ACCESS_KEY: z.string(),
+	PASSCREATOR_API_KEY: z.string(),
 })
 
 declare global {

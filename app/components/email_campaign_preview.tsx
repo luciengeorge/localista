@@ -1,4 +1,4 @@
-import {type LoaderReturnType} from '~/routes/events+/$id_+/campaign'
+import {type LoaderReturnType} from '~/routes/events+/$id_+/_setup+/campaign'
 import {Communication} from './communication'
 
 export function EmailCampaignPreview({

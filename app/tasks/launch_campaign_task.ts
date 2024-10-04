@@ -1,4 +1,3 @@
-import {Channel, TemplateType} from '@prisma/client'
 import {task} from '@trigger.dev/sdk/v3'
 import {prisma} from '~/utils/db.server'
 import {sendEmailTask} from './send_email_task'
@@ -33,6 +32,20 @@ export const launchCampaignTask = task({
 					select: {
 						id: true,
 						channel: true,
+						communications: {
+							select: {
+								id: true,
+								template: {
+									select: {
+										subject: true,
+										body: true,
+										rawBody: true,
+										previewText: true,
+										type: true,
+									},
+								},
+							},
+						},
 						contact: {
 							select: {
 								id: true,
@@ -46,29 +59,13 @@ export const launchCampaignTask = task({
 			},
 		})
 
-		const template = await prisma.template.findUnique({
-			where: {
-				eventId_type_channel: {
-					eventId,
-					type: TemplateType.INVITATION,
-					channel: Channel.EMAIL,
-				},
-			},
-			select: {
-				body: true,
-				subject: true,
-				previewText: true,
-				rawBody: true,
-			},
-		})
-		if (!event || !template) return
+		if (!event) return
 
 		void sendEmailTask.batchTrigger(
 			event.guests.map(guest => ({
 				payload: {
 					event,
 					guest,
-					template,
 					userId,
 				},
 			})),

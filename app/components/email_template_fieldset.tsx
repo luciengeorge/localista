@@ -4,7 +4,7 @@ import {
 	useInputControl,
 	type FieldMetadata,
 } from '@conform-to/react'
-import {TemplateType} from '@prisma/client'
+import {Reference, Relativeness, Segment, TimeRelation} from '@prisma/client'
 import {useFetcher, useLoaderData} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {format, getTime} from 'date-fns'
@@ -16,6 +16,7 @@ import EmailEditor, {
 } from 'react-email-editor'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {useSpinDelay} from 'spin-delay'
+import {match} from 'ts-pattern'
 import {useDebouncedCallback} from 'use-debounce'
 import {type z} from 'zod'
 import {useHydrated} from '~/hooks/use_hydrated'
@@ -24,11 +25,12 @@ import {
 	sampleData,
 	type TemplateSchema,
 	type loader as templateLoader,
-} from '~/routes/events+/$id_+/templates+/$slug'
+} from '~/routes/events+/$id_+/_setup+/templates+/$slug'
 import {formatAddress} from '~/utils/event_address'
 import {getEventPublicUrl} from '~/utils/misc'
 import {Mustache} from '~/utils/mustache'
-import {Field} from './forms'
+import {ErrorList, Field} from './forms'
+import {Label} from './label'
 import {Spinner} from './spinner'
 import {TemplateVariables} from './template_variables'
 import {
@@ -38,6 +40,13 @@ import {
 	AccordionTrigger,
 } from './ui/accordion'
 import {Button} from './ui/button'
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from './ui/select'
 
 export const css = `
   .animate-spin {animation: spin 1s linear infinite;}
@@ -62,25 +71,18 @@ export function EmailTemplateFieldset({
 	const isPending =
 		fetcher.state === 'loading' || fetcher.state === 'submitting'
 	const isLoading = useSpinDelay(isPending)
-	const idProps = getInputProps(template.id, {type: 'hidden'})
-	const typeProps = getInputProps(template.type, {type: 'hidden'})
-	const channelProps = getInputProps(template.channel, {type: 'hidden'})
-	const eventIdProps = getInputProps(template.eventId, {type: 'hidden'})
-	const bodyProps = getInputProps(template.body, {type: 'hidden'})
-	const rawBodyProps = getInputProps(template.rawBody, {type: 'hidden'})
-	const subjectProps = getInputProps(template.subject, {type: 'text'})
-	const previewTextProps = getInputProps(template.previewText, {type: 'text'})
 	const label = template.type.initialValue
 		? capitalCase(`${template.type.initialValue} template`)
 		: capitalCase('template')
 	const [value, setValue] = useState(
-		template.body.initialValue ||
-			template.type.initialValue === TemplateType.INVITATION
-			? template.type.initialValue || `template-${index}`
-			: undefined,
+		template.type.initialValue || `template-${index}`,
 	)
 	const body = useInputControl(template.body)
 	const rawBody = useInputControl(template.rawBody)
+	const segment = useInputControl(template.segment)
+	const timeRelation = useInputControl(template.timeRelation)
+	const relativeness = useInputControl(template.relativeness)
+	const reference = useInputControl(template.reference)
 	const emailEditorRef = useRef<EditorRef>(null)
 	const hydrated = useHydrated()
 
@@ -151,13 +153,16 @@ export function EmailTemplateFieldset({
 	return (
 		<fieldset {...getFieldsetProps(config)} className="grow">
 			{template.id.initialValue ? (
-				<input {...idProps} key={idProps.key} />
+				<input {...getInputProps(template.id, {type: 'hidden'})} />
 			) : null}
-			<input {...typeProps} key={typeProps.key} />
-			<input {...channelProps} key={channelProps.key} />
-			<input {...eventIdProps} key={eventIdProps.key} />
-			<input {...bodyProps} key={bodyProps.key} />
-			<input {...rawBodyProps} key={rawBodyProps.key} />
+			<input {...getInputProps(template.type, {type: 'hidden'})} />
+			<input {...getInputProps(template.channel, {type: 'hidden'})} />
+			<input {...getInputProps(template.segment, {type: 'hidden'})} />
+			<input {...getInputProps(template.eventId, {type: 'hidden'})} />
+			<input {...getInputProps(template.body, {type: 'hidden'})} />
+			<input {...getInputProps(template.rawBody, {type: 'hidden'})} />
+			<input {...getInputProps(template.timeRelation, {type: 'hidden'})} />
+			<input {...getInputProps(template.relativeness, {type: 'hidden'})} />
 
 			<Accordion
 				type="single"
@@ -179,9 +184,131 @@ export function EmailTemplateFieldset({
 					<AccordionContent className="pt-4">
 						{hydrated ? (
 							<>
+								<Label className="px-1">Segment</Label>
+								<div className="mt-2 px-1">
+									<Select value={segment.value} onValueChange={segment.change}>
+										<SelectTrigger className="w-max min-w-[180px]">
+											<SelectValue placeholder="Select a segment" />
+										</SelectTrigger>
+										<SelectContent>
+											{Object.values(Segment).map(segment => (
+												<SelectItem key={segment} value={segment}>
+													{capitalCase(segment)}
+												</SelectItem>
+											))}
+										</SelectContent>
+									</Select>
+									<div className="min-h-[32px] px-4 pb-3 pt-1">
+										<ErrorList errors={template.type.errors} />
+									</div>
+								</div>
+								<Label>Time Frame</Label>
+								<div className="flex items-start gap-3 pl-1 mt-2">
+									<div>
+										<Select
+											value={relativeness.value}
+											onValueChange={relativeness.change}
+										>
+											<SelectTrigger className="w-max min-w-[180px]">
+												<SelectValue placeholder="Select a time frame" />
+											</SelectTrigger>
+											<SelectContent>
+												{Object.values(Relativeness).map(rel => (
+													<SelectItem key={rel} value={rel}>
+														{capitalCase(rel)}
+													</SelectItem>
+												))}
+											</SelectContent>
+										</Select>
+										<div className="min-h-[32px] px-4 pb-3 pt-1">
+											<ErrorList errors={template.relativeness.errors} />
+										</div>
+									</div>
+									{match(relativeness.value)
+										.with(Relativeness.NOW, () => null)
+										.with(Relativeness.IN, () => (
+											<>
+												<Field
+													inputProps={{
+														...getInputProps(template.days, {
+															type: 'number',
+														}),
+														placeholder: 'Days',
+													}}
+													labelProps={{
+														htmlFor: template.days.id,
+													}}
+													labelWrapperClassName="px-1 mt-0 flex"
+													suffix="days"
+													errors={template.days.errors}
+												/>
+												<div>
+													<Select
+														value={timeRelation.value}
+														onValueChange={timeRelation.change}
+													>
+														<SelectTrigger className="w-max min-w-[180px]">
+															<SelectValue placeholder="Select time relation" />
+														</SelectTrigger>
+														<SelectContent>
+															{Object.values(TimeRelation).map(timeRelation => (
+																<SelectItem
+																	key={timeRelation}
+																	value={timeRelation}
+																>
+																	{capitalCase(timeRelation)}
+																</SelectItem>
+															))}
+														</SelectContent>
+													</Select>
+													<div className="min-h-[32px] px-4 pb-3 pt-1">
+														<ErrorList errors={template.timeRelation.errors} />
+													</div>
+												</div>
+												<div>
+													<Select
+														value={reference.value}
+														onValueChange={reference.change}
+													>
+														<SelectTrigger className="w-max min-w-[180px]">
+															<SelectValue placeholder="Select reference" />
+														</SelectTrigger>
+														<SelectContent>
+															{Object.values(Reference).map(reference => (
+																<SelectItem key={reference} value={reference}>
+																	{capitalCase(reference)}
+																</SelectItem>
+															))}
+														</SelectContent>
+													</Select>
+													<div className="min-h-[32px] px-4 pb-3 pt-1">
+														<ErrorList errors={template.reference.errors} />
+													</div>
+												</div>
+											</>
+										))
+										.with(Relativeness.ON, () => (
+											<Field
+												inputProps={{
+													...getInputProps(template.sendAt, {
+														type: 'datetime-local',
+													}),
+													placeholder: 'Send at',
+												}}
+												labelProps={{
+													htmlFor: template.sendAt.id,
+												}}
+												labelWrapperClassName="px-1 mt-0 flex"
+												errors={template.sendAt.errors}
+											/>
+										))
+										.run()}
+								</div>
 								<Field
 									inputProps={{
-										...subjectProps,
+										...getInputProps(template.subject, {
+											type: 'text',
+										}),
 										placeholder: 'Subject line',
 									}}
 									labelProps={{
@@ -193,7 +320,9 @@ export function EmailTemplateFieldset({
 								/>
 								<Field
 									inputProps={{
-										...previewTextProps,
+										...getInputProps(template.previewText, {
+											type: 'text',
+										}),
 										placeholder: 'Pre header',
 									}}
 									labelProps={{

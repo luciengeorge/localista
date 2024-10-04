@@ -20,6 +20,7 @@ import {
 	BreadcrumbPage,
 	BreadcrumbSeparator,
 } from '~/components/ui/breadcrumb'
+import {buttonVariants} from '~/components/ui/button'
 import {requireUser} from '~/utils/auth.server'
 
 const BreadcrumFunction = z.object({
@@ -114,10 +115,29 @@ export default function Templates() {
 
 	return (
 		<>
-			<Link to={`/events/${eventId}`} className="flex items-center gap-1 mb-6">
-				<ArrowLeft01Icon className="size-4" />
-				<span>back</span>
-			</Link>
+			<div className="flex items-center justify-between">
+				<Link
+					to={`/events/${eventId}`}
+					className="flex items-center gap-1 mb-6"
+				>
+					<ArrowLeft01Icon className="size-4" />
+					<span>back to event</span>
+				</Link>
+				<div className="flex items-center justify-end gap-3">
+					<Link
+						to={`/events/${eventId}/guests`}
+						className={buttonVariants({variant: 'outline'})}
+					>
+						Previous
+					</Link>
+					<Link
+						to={`/events/${eventId}/campaign`}
+						className={buttonVariants({variant: 'primary'})}
+					>
+						Next
+					</Link>
+				</div>
+			</div>
 			<H1 className="mb-3">Build your templates</H1>
 			<h2 className="text-lg font-semibold mb-10">
 				Choose the channel for which you want to build out a template.

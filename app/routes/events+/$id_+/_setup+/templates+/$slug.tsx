@@ -1,16 +1,29 @@
 import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
-import {Channel, type Prisma, type Template, TemplateType} from '@prisma/client'
+import {
+	Channel,
+	type Prisma,
+	Reference,
+	Relativeness,
+	Segment,
+	type Template,
+	TemplateType,
+	TimeRelation,
+} from '@prisma/client'
 import {
 	unstable_data as data,
 	unstable_defineAction as defineAction,
 	unstable_defineLoader as defineLoader,
 	json,
 } from '@remix-run/node'
-import {useLoaderData} from '@remix-run/react'
+import {useLoaderData, useSearchParams} from '@remix-run/react'
+import {captureException} from '@sentry/remix'
+import {capitalCase} from 'change-case'
+import {useCallback} from 'react'
 import {match} from 'ts-pattern'
 import {z} from 'zod'
 import {EmailTemplates} from '~/components/email_templates'
+import {Tabs, TabsContent, TabsList, TabsTrigger} from '~/components/ui/tabs'
 import {createCommunicationTask} from '~/tasks/create_communication_task'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
@@ -40,6 +53,8 @@ export const SlugSchema = z.enum([
 	'sms',
 ])
 
+export const TemplateTypeSchema = z.nativeEnum(TemplateType)
+
 export const handle = {
 	breadcrumb: ({slug}: {slug: string}) => <span>{slug}</span>,
 }
@@ -53,82 +68,55 @@ export const TemplateSchema = z.object({
 	previewText: z.string().optional(),
 	channel: z.nativeEnum(Channel),
 	eventId: z.string(),
+	segment: z.nativeEnum(Segment),
+	relativeness: z.nativeEnum(Relativeness).optional(),
+	days: z.number().optional(),
+	timeRelation: z.nativeEnum(TimeRelation).optional(),
+	reference: z.nativeEnum(Reference).optional(),
+	sendAt: z.date().optional(),
 })
 
 export const TemplateFormSchema = z.object({
-	templates: z.array(TemplateSchema).length(2),
+	templates: z.array(TemplateSchema),
 })
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 
-export function getDefaultTemplatesValue(
-	templates: LoaderReturnType['data']['templates'],
-	slug: z.infer<typeof SlugSchema>,
-	eventId: string,
-) {
-	if (templates.length === 2)
-		return templates.map(template => ({
-			...template,
-			rawBody: template.rawBody ? JSON.stringify(template.rawBody) : undefined,
-		}))
-	if (templates.length === 1) {
-		const existingTemplate = templates[0]
-		const newTemplate = {
-			id: null,
-			type:
-				existingTemplate.type === TemplateType.INVITATION
-					? TemplateType.FOLLOW_UP
-					: TemplateType.INVITATION,
-			body: null,
-			rawBody: null,
-			channel: getCommunicationChannel(slug),
-			subject: null,
-			previewText: null,
-			eventId,
-		}
-		return existingTemplate.type === TemplateType.INVITATION
-			? [
-					{
-						...existingTemplate,
-						rawBody: existingTemplate.rawBody
-							? JSON.stringify(existingTemplate.rawBody)
-							: null,
-					},
-					newTemplate,
-				]
-			: [
-					newTemplate,
-					{
-						...existingTemplate,
-						rawBody: existingTemplate.rawBody
-							? JSON.stringify(existingTemplate.rawBody)
-							: null,
-					},
-				]
+export function getDefaultTemplatesValue({
+	templates,
+	slug,
+	eventId,
+	type,
+}: {
+	templates: LoaderReturnType['data']['templates']
+	slug: z.infer<typeof SlugSchema>
+	eventId: string
+	type: TemplateType
+}) {
+	if (templates.length === 0) {
+		return [
+			{
+				id: null,
+				type,
+				body: undefined,
+				rawBody: undefined,
+				subject: null,
+				previewText: null,
+				channel: getCommunicationChannel(slug),
+				segment: Segment.ALL,
+				relativeness: Relativeness.NOW,
+				timeRelation: undefined,
+				days: 0,
+				reference: undefined,
+				sendAt: undefined,
+				eventId,
+			},
+		]
 	}
-
-	return [
-		{
-			id: null,
-			type: TemplateType.INVITATION,
-			body: null,
-			rawBody: null,
-			subject: null,
-			previewText: null,
-			channel: getCommunicationChannel(slug),
-			eventId,
-		},
-		{
-			id: null,
-			type: TemplateType.FOLLOW_UP,
-			body: null,
-			rawBody: null,
-			subject: null,
-			previewText: null,
-			channel: getCommunicationChannel(slug),
-			eventId,
-		},
-	]
+	return templates.map(template => ({
+		...template,
+		rawBody: template.rawBody ? JSON.stringify(template.rawBody) : undefined,
+	}))
 }
 
 function getCommunicationChannel(slug: z.infer<typeof SlugSchema>): Channel {
@@ -188,11 +176,16 @@ export const loader = defineLoader(async ({request, params}) => {
 
 	const result = SlugSchema.safeParse(slug)
 	invariantResponse(result.success, 'Invalid slug', {status: 400})
+	const url = new URL(request.url)
+	const tab = url.searchParams.get('tab') || TemplateType.INVITATION
+	const tabResult = TemplateTypeSchema.safeParse(tab)
+	invariantResponse(tabResult.success, 'Invalid tab', {status: 400})
 
 	const templates = await prisma.template.findMany({
 		where: {
 			channel: getCommunicationChannel(result.data),
 			eventId,
+			type: tabResult.data,
 		},
 		select: {
 			id: true,
@@ -203,6 +196,12 @@ export const loader = defineLoader(async ({request, params}) => {
 			eventId: true,
 			subject: true,
 			previewText: true,
+			relativeness: true,
+			days: true,
+			timeRelation: true,
+			reference: true,
+			sendAt: true,
+			segment: true,
 		},
 	})
 
@@ -211,12 +210,27 @@ export const loader = defineLoader(async ({request, params}) => {
 		templates,
 		event,
 		userId: user.id,
+		tab: tabResult.data,
 	})
 })
 
 export const action = defineAction(async ({request, params}) => {
 	await requireUser(request)
 	const formData = await validatePostRequest(request)
+	const eventId = params.id
+	invariantResponse(eventId, 'Event ID is required', {status: 400})
+	const event = await prisma.event.findUnique({
+		where: {id: eventId},
+		select: {
+			id: true,
+			templates: {
+				select: {
+					type: true,
+				},
+			},
+		},
+	})
+	invariantResponse(event, 'Event not found', {status: 404})
 
 	const submission = parseWithZod(formData, {
 		schema: TemplateFormSchema.transform((data, ctx) => {
@@ -229,6 +243,94 @@ export const action = defineAction(async ({request, params}) => {
 						code: z.ZodIssueCode.custom,
 						message: 'Subject is required',
 						path: ['templates', index, 'subject'],
+					})
+					return z.NEVER
+				}
+				if (template.relativeness === Relativeness.ON && !template.sendAt) {
+					ctx.addIssue({
+						code: z.ZodIssueCode.custom,
+						message: 'Send at is required',
+						path: ['templates', index, 'sendAt'],
+					})
+					return z.NEVER
+				}
+				if (template.relativeness === Relativeness.IN && !template.days) {
+					ctx.addIssue({
+						code: z.ZodIssueCode.custom,
+						message: 'Days is required',
+						path: ['templates', index, 'days'],
+					})
+					return z.NEVER
+				}
+				if (
+					template.relativeness === Relativeness.IN &&
+					!template.timeRelation
+				) {
+					ctx.addIssue({
+						code: z.ZodIssueCode.custom,
+						message: 'Time relation is required',
+						path: ['templates', index, 'timeRelation'],
+					})
+					return z.NEVER
+				}
+				if (template.relativeness === Relativeness.IN && !template.reference) {
+					ctx.addIssue({
+						code: z.ZodIssueCode.custom,
+						message: 'Reference is required',
+						path: ['templates', index, 'reference'],
+					})
+					return z.NEVER
+				}
+
+				if (
+					(template.reference === Reference.INVITATION_EMAIL &&
+						template.type === TemplateType.INVITATION) ||
+					(template.reference === Reference.FOLLOW_UP_EMAIL &&
+						template.type === TemplateType.FOLLOW_UP)
+				) {
+					ctx.addIssue({
+						code: z.ZodIssueCode.custom,
+						message: 'Template cannot reference itself',
+						path: ['templates', index, 'reference'],
+					})
+					return z.NEVER
+				}
+				if (
+					template.reference === Reference.FOLLOW_UP_EMAIL &&
+					template.type === TemplateType.INVITATION
+				) {
+					ctx.addIssue({
+						code: z.ZodIssueCode.custom,
+						message: 'Invitation template cannot reference follow up template',
+						path: ['templates', index, 'reference'],
+					})
+					return z.NEVER
+				}
+				const existingInvitationTemplate = event.templates.find(
+					t => t.type === TemplateType.INVITATION,
+				)
+				if (
+					template.reference === Reference.INVITATION_EMAIL &&
+					!existingInvitationTemplate
+				) {
+					ctx.addIssue({
+						code: z.ZodIssueCode.custom,
+						message: 'Invitation template is required',
+						path: ['templates', index, 'reference'],
+					})
+					return z.NEVER
+				}
+				const existingFollowUpTemplate = event.templates.find(
+					t => t.type === TemplateType.FOLLOW_UP,
+				)
+				if (
+					template.reference === Reference.FOLLOW_UP_EMAIL &&
+					!existingFollowUpTemplate
+				) {
+					ctx.addIssue({
+						code: z.ZodIssueCode.custom,
+						message: 'Follow up template is required',
+						path: ['templates', index, 'reference'],
 					})
 					return z.NEVER
 				}
@@ -269,7 +371,7 @@ export const action = defineAction(async ({request, params}) => {
 			{
 				status: 'error',
 				result: submission.reply(),
-			},
+			} as const,
 			{
 				status: submission.status === 'error' ? 400 : 200,
 				headers: await createToastHeaders({
@@ -283,7 +385,6 @@ export const action = defineAction(async ({request, params}) => {
 
 	const {templates} = submission.value
 	const slug = params.slug
-	const eventId = params.id
 	const result = SlugSchema.safeParse(slug)
 	invariantResponse(result.success, 'Invalid slug', {status: 400})
 
@@ -315,7 +416,7 @@ export const action = defineAction(async ({request, params}) => {
 
 		await Promise.all(
 			savedTemplates.map(async template => {
-				return createCommunicationTask.batchTriggerAndWait(
+				return createCommunicationTask.batchTrigger(
 					guests
 						.filter(guest => guest.channel === template.channel)
 						.map(guest => ({
@@ -329,7 +430,8 @@ export const action = defineAction(async ({request, params}) => {
 				)
 			}),
 		)
-	} catch {
+	} catch (e) {
+		captureException(e)
 		return json(
 			{
 				status: 'error',
@@ -357,17 +459,44 @@ export const action = defineAction(async ({request, params}) => {
 })
 
 export default function Template() {
-	const {slug} = useLoaderData<typeof loader>()
+	const {slug, tab} = useLoaderData<typeof loader>()
+	const tabs = Object.values(TemplateType)
+	const [, setSearchParams] = useSearchParams()
+	const onValueChange = useCallback(
+		(value: string) => {
+			setSearchParams({tab: value})
+		},
+		[setSearchParams],
+	)
 	return (
-		match(slug)
-			// .with(SlugSchema.Enum.instagram, () => (
-			// 	<InstagramTemplates slug={slug} eventId={eventId} templates={templates} />
-			// ))
-			.with(SlugSchema.Enum.email, () => <EmailTemplates />)
-			.otherwise(slug => (
-				<div className="flex justify-center items-center h-full">
-					<h1>{slug} templates are not supported yet 🚧</h1>
-				</div>
-			))
+		<>
+			<Tabs
+				defaultValue={tab || tabs[0]}
+				onValueChange={onValueChange}
+				className="mx-auto flex flex-col gap-4 w-full"
+			>
+				<TabsList className="bg-white/50 mx-auto">
+					{tabs.map(tab => (
+						<TabsTrigger key={tab} value={tab}>
+							{capitalCase(
+								tab === TemplateType.POST_EVENT ? 'post event follow up' : tab,
+							)}
+						</TabsTrigger>
+					))}
+				</TabsList>
+				<TabsContent value={tab}>
+					{match(slug)
+						// .with(SlugSchema.Enum.instagram, () => (
+						// 	<InstagramTemplates slug={slug} eventId={eventId} templates={templates} />
+						// ))
+						.with(SlugSchema.Enum.email, () => <EmailTemplates type={tab} />)
+						.otherwise(slug => (
+							<div className="flex justify-center items-center grow">
+								<h1>{slug} templates are not supported yet 🚧</h1>
+							</div>
+						))}
+				</TabsContent>
+			</Tabs>
+		</>
 	)
 }

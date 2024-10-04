@@ -17,16 +17,22 @@ import {getEventPublicUrl} from '~/utils/misc'
 import {Mustache} from '~/utils/mustache'
 import {saveEmailToDbTask} from './save_email_to_db_task'
 
-type GuestType = Pick<Guest, 'id' | 'channel'> & {
-	contact: Pick<Contact, 'id' | 'firstName' | 'lastName' | 'email'>
-}
 type TemplateType = Pick<
 	Template,
-	'subject' | 'body' | 'rawBody' | 'previewText'
+	'subject' | 'body' | 'rawBody' | 'previewText' | 'type'
 >
+
+type GuestType = Pick<Guest, 'id' | 'channel'> & {
+	contact: Pick<Contact, 'id' | 'firstName' | 'lastName' | 'email'>
+} & {
+	communications: {
+		template: TemplateType
+		id: string
+	}[]
+}
+
 type SendEmailTaskPayload = {
 	guest: GuestType
-	template: TemplateType
 	event: Pick<
 		Event,
 		'id' | 'title' | 'description' | 'startDate' | 'endDate'
@@ -43,7 +49,7 @@ type SendEmailTaskPayload = {
 
 export const sendEmailTask = task({
 	id: 'send-email',
-	run: async ({guest, template, event, userId}: SendEmailTaskPayload) => {
+	run: async ({guest, event, userId}: SendEmailTaskPayload) => {
 		if (!guest.contact.email) return
 
 		const user = await prisma.user.findUnique({
@@ -59,6 +65,8 @@ export const sendEmailTask = task({
 			},
 		})
 		if (!user || !user?.emailAccount) return
+
+		const template = guest.communications[0].template
 
 		try {
 			const renderedHtml = Mustache.render(template.body, {
@@ -100,18 +108,26 @@ export const sendEmailTask = task({
 			})
 			if (!email) return
 
-			await prisma.communication.updateMany({
-				where: {
-					guestId: guest.id,
-				},
-				data: {
-					messageId: email.id,
-					body: renderedHtml,
-					rawBody: template.rawBody || undefined,
-					subject: template.subject,
-					previewText: template.previewText,
-				},
-			})
+			await prisma.communication
+				.update({
+					where: {
+						guestId_channel_type: {
+							guestId: guest.id,
+							channel: guest.channel,
+							type: template.type,
+						},
+					},
+					data: {
+						messageId: email.id,
+						body: renderedHtml,
+						rawBody: template.rawBody || undefined,
+						subject: template.subject,
+						previewText: template.previewText,
+					},
+				})
+				.catch(e => {
+					captureException(e)
+				})
 		} catch (e) {
 			captureException(e)
 		}

@@ -204,17 +204,25 @@ export default function Campaign() {
 
 	return (
 		<div className="flex flex-col grow gap-6 overflow-hidden">
-			<Link to={`/events/${event.id}`} className="flex items-center gap-1">
-				<ArrowLeft01Icon className="size-4" />
-				<span>back</span>
-			</Link>
+			<div className="flex items-center justify-between">
+				<Link to={`/events/${event.id}`} className="flex items-center gap-1">
+					<ArrowLeft01Icon className="size-4" />
+					<span>back to event</span>
+				</Link>
+				<Link
+					to={`/events/${event.id}/templates`}
+					className={buttonVariants({variant: 'outline'})}
+				>
+					Previous
+				</Link>
+			</div>
 
 			<div className="flex items-center justify-between">
 				<H1>Review the campaign</H1>
 				<div className="flex items-center justify-end gap-3">
 					<Link
 						to="./../templates"
-						className={buttonVariants({variant: 'outline'})}
+						className={buttonVariants({variant: 'default'})}
 					>
 						Edit templates
 					</Link>
