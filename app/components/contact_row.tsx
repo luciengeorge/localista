@@ -156,7 +156,7 @@ export function ContactRow({
 								</div>
 							) : (
 								<div className="flex w-full h-full items-center gap-1">
-									<MinusSignIcon className="w-6 h-auto text-gray-400 mx-auto" />
+									<MinusSignIcon className="w-6 h-auto text-gray-400" />
 									<CreateContactTagForm contactId={contact.id} />
 								</div>
 							),

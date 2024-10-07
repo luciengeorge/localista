@@ -184,7 +184,7 @@ export function EmailTemplateFieldset({
 					<AccordionContent className="pt-4">
 						{hydrated ? (
 							<>
-								<Label className="px-1">Segment</Label>
+								<Label className="px-1">Guests</Label>
 								<div className="mt-2 px-1">
 									<Select value={segment.value} onValueChange={segment.change}>
 										<SelectTrigger className="w-max min-w-[180px]">
@@ -202,7 +202,7 @@ export function EmailTemplateFieldset({
 										<ErrorList errors={template.type.errors} />
 									</div>
 								</div>
-								<Label>Time Frame</Label>
+								<Label>Schedule email</Label>
 								<div className="flex items-start gap-3 pl-1 mt-2">
 									<div>
 										<Select

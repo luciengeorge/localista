@@ -26,7 +26,7 @@ import {requireUser} from '~/utils/auth.server'
 import {contactsCookieKey, contactsStorage} from '~/utils/crm.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
-import {combineHeaders, computeNewIds, getReferrerRoute} from '~/utils/misc'
+import {cn, combineHeaders, computeNewIds, getReferrerRoute} from '~/utils/misc'
 import {createToastHeaders, redirectWithToast} from '~/utils/toast.server'
 
 export const loader = defineLoader(async ({request, params}) => {
@@ -89,20 +89,6 @@ export const loader = defineLoader(async ({request, params}) => {
 			},
 		},
 	})
-
-	const redirectTo = new URLSearchParams({
-		redirectTo: `/events/${eventId}/guests`,
-	})
-
-	if (guests.length === 0) {
-		redirectTo.set('eventId', eventId)
-		const contactsLink = ['/contacts', redirectTo].join('?')
-		throw await redirectWithToast(contactsLink, {
-			status: 'info',
-			title: 'Empty guest list',
-			description: 'Add guests to your event',
-		})
-	}
 
 	return {
 		guests,
@@ -237,7 +223,9 @@ export default function Guests() {
 
 		const isIndeterminate =
 			selectedGuestIds.size > 0 && selectedGuestIds.size < guests.length
-		setChecked(diff(guestIds, [...selectedGuestIds])?.length === 0)
+		setChecked(
+			diff(guestIds, [...selectedGuestIds])?.length === 0 && guests.length > 0,
+		)
 		setIndeterminate(isIndeterminate)
 		checkbox.current.indeterminate = isIndeterminate
 	}, [guestIds, guests.length, selectedGuestIds])
@@ -289,62 +277,80 @@ export default function Guests() {
 			<div className="my-8 relative flex flex-col">
 				<div className="flow-root">
 					<div className="inline-block min-w-full align-middle table-wrapper">
-						<Table className="table-spacing w-full border-collapse">
-							<TableHeader>
-								<TableRow>
-									<TableHead className="th" scope="col">
-										<label htmlFor="bulk-select" className="sr-only">
-											Select all
-										</label>
-										<input
-											id="bulk-select"
-											type="checkbox"
-											className="absolute left-4 top-1/2 -mt-2 h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-600"
-											ref={checkbox}
-											checked={checked}
-											onChange={toggleAll}
+						{guests.length > 0 ? (
+							<Table className="table-spacing w-full border-collapse">
+								<TableHeader>
+									<TableRow>
+										<TableHead className="th" scope="col">
+											<label htmlFor="bulk-select" className="sr-only">
+												Select all
+											</label>
+											<input
+												id="bulk-select"
+												type="checkbox"
+												className="absolute left-4 top-1/2 -mt-2 h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-600"
+												ref={checkbox}
+												checked={checked}
+												onChange={toggleAll}
+											/>
+										</TableHead>
+										<TableHead className="th" scope="col">
+											<span className="sr-only">Photo</span>
+										</TableHead>
+										<TableHead className="th" scope="col">
+											Channel
+										</TableHead>
+										<TableHead className="th" scope="col">
+											First Name
+										</TableHead>
+										<TableHead className="th" scope="col">
+											Last Name
+										</TableHead>
+										<TableHead className="th" scope="col">
+											Email
+										</TableHead>
+										<TableHead className="th" scope="col">
+											Instagram
+										</TableHead>
+										<TableHead className="th" scope="col">
+											Phone
+										</TableHead>
+										<TableHead className="th" scope="col">
+											RSVP
+										</TableHead>
+										<TableHead className="th" scope="col">
+											<span className="sr-only">actions</span>
+										</TableHead>
+									</TableRow>
+								</TableHeader>
+								<TableBody>
+									{guests.map(guest => (
+										<GuestRow
+											key={guest.id}
+											guest={guest}
+											selectedGuestIds={selectedGuestIds}
+											setSelectedGuestIds={setSelectedGuestIds}
 										/>
-									</TableHead>
-									<TableHead className="th" scope="col">
-										<span className="sr-only">Photo</span>
-									</TableHead>
-									<TableHead className="th" scope="col">
-										Channel
-									</TableHead>
-									<TableHead className="th" scope="col">
-										First Name
-									</TableHead>
-									<TableHead className="th" scope="col">
-										Last Name
-									</TableHead>
-									<TableHead className="th" scope="col">
-										Email
-									</TableHead>
-									<TableHead className="th" scope="col">
-										Instagram
-									</TableHead>
-									<TableHead className="th" scope="col">
-										Phone
-									</TableHead>
-									<TableHead className="th" scope="col">
-										RSVP
-									</TableHead>
-									<TableHead className="th" scope="col">
-										<span className="sr-only">actions</span>
-									</TableHead>
-								</TableRow>
-							</TableHeader>
-							<TableBody>
-								{guests.map(guest => (
-									<GuestRow
-										key={guest.id}
-										guest={guest}
-										selectedGuestIds={selectedGuestIds}
-										setSelectedGuestIds={setSelectedGuestIds}
-									/>
-								))}
-							</TableBody>
-						</Table>
+									))}
+								</TableBody>
+							</Table>
+						) : (
+							<div className="flex flex-col items-center justify-center gap-3">
+								<div className="text-center">No guests found</div>
+								<div className="text-center">
+									Add guests from your CRM by clicking the button below
+								</div>
+								<Link
+									to={`/contacts`}
+									className={cn(
+										buttonVariants({variant: 'primary'}),
+										'w-max mx-auto',
+									)}
+								>
+									Add Guests
+								</Link>
+							</div>
+						)}
 					</div>
 				</div>
 			</div>

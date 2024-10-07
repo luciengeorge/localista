@@ -137,8 +137,9 @@ export function DateTimePicker(props: DateTimePickerProps) {
 	const onSingleDateSelect: SelectSingleEventHandler = useCallback(
 		date => {
 			startDate.change(date?.toString())
+			endDate.change(date?.toString())
 		},
-		[startDate],
+		[startDate, endDate],
 	)
 	const onStartTimeChange = useCallback(
 		(value: string) => {

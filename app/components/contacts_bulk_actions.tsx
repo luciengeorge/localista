@@ -6,7 +6,8 @@ import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {type loader as eventsLoader} from '~/routes/api+/events+/index'
 import {type action as membersAction} from '~/routes/api+/groups+/$id.members'
 import {type loader as groupsLoader} from '~/routes/api+/groups+/index'
-import {type action as guestsAction} from '~/routes/events+/$id_+/guests'
+import {type action as guestsAction} from '~/routes/events+/$id_+/_setup+/guests'
+import {Form} from './forms'
 import {
 	Menubar,
 	MenubarContent,
@@ -26,6 +27,11 @@ export function ContactsBulkActions({
 	const eventsFetcher = useFetcher<typeof eventsLoader>()
 	const submitGuestsFetcher = useFetcher<typeof guestsAction>()
 	const submitGroupsFetcher = useFetcher<typeof membersAction>()
+	// const deleteContactsFetcher = useFetcher<typeof deleteContactsAction>()
+	const groupsFetcher = useFetcher<typeof groupsLoader>()
+	const [searchParams] = useSearchParams()
+	const redirectTo = searchParams.get('redirectTo')
+
 	const handleOnClick = useCallback(
 		(e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
 			const form = e.currentTarget.querySelector('form')
@@ -45,9 +51,6 @@ export function ContactsBulkActions({
 		},
 		[submitGroupsFetcher],
 	)
-	const groupsFetcher = useFetcher<typeof groupsLoader>()
-	const [searchParams] = useSearchParams()
-	const redirectTo = searchParams.get('redirectTo')
 
 	useEffect(() => {
 		if (eventsFetcher.state === 'idle' && !eventsFetcher.data) {
@@ -167,6 +170,18 @@ export function ContactsBulkActions({
 								</Link>
 							</MenubarItem>
 						)}
+					</MenubarContent>
+				</MenubarMenu>
+				<MenubarMenu>
+					<MenubarTrigger className="cursor-pointer">Actions</MenubarTrigger>
+					<MenubarContent>
+						<MenubarItem asChild>
+							<Form method="POST" action="/api/contacts" className="size-full">
+								<button type="submit" className="size-full text-left">
+									Delete
+								</button>
+							</Form>
+						</MenubarItem>
 					</MenubarContent>
 				</MenubarMenu>
 			</Menubar>
