@@ -40,7 +40,6 @@ async function getPredictions(query: string) {
 		return {
 			status: 'success',
 			predictions: response.predictions.map(prediction => ({
-				id: prediction.place_id,
 				value: prediction.place_id,
 				name: prediction.description,
 			})),
@@ -48,7 +47,7 @@ async function getPredictions(query: string) {
 	} catch {
 		return {
 			status: 'error',
-			predictions: [] as ComboboxRecord[],
+			predictions: [],
 		}
 	}
 }

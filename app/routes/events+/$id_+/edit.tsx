@@ -51,6 +51,7 @@ export const loader = defineLoader(async ({request, params}) => {
 					country: true,
 					latitude: true,
 					longitude: true,
+					placeId: true,
 				},
 			},
 		},

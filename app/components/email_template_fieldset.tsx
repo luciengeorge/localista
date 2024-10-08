@@ -29,7 +29,7 @@ import {
 import {formatAddress} from '~/utils/event_address'
 import {getEventPublicUrl} from '~/utils/misc'
 import {Mustache} from '~/utils/mustache'
-import {ErrorList, Field} from './forms'
+import {CheckboxField, ErrorList, Field} from './forms'
 import {Label} from './label'
 import {Spinner} from './spinner'
 import {TemplateVariables} from './template_variables'
@@ -79,12 +79,15 @@ export function EmailTemplateFieldset({
 	)
 	const body = useInputControl(template.body)
 	const rawBody = useInputControl(template.rawBody)
-	const segment = useInputControl(template.segment)
 	const timeRelation = useInputControl(template.timeRelation)
 	const relativeness = useInputControl(template.relativeness)
 	const reference = useInputControl(template.reference)
 	const emailEditorRef = useRef<EditorRef>(null)
 	const hydrated = useHydrated()
+	const options = Object.values(Segment).map(segment => ({
+		label: capitalCase(segment),
+		value: segment.toString(),
+	}))
 
 	const exportHtml = useCallback(() => {
 		const unlayer = emailEditorRef.current?.editor
@@ -149,6 +152,7 @@ export function EmailTemplateFieldset({
 		template.previewText.initialValue,
 		template.subject.initialValue,
 	])
+	console.log(template.segments.name)
 
 	return (
 		<fieldset {...getFieldsetProps(config)} className="grow">
@@ -157,7 +161,6 @@ export function EmailTemplateFieldset({
 			) : null}
 			<input {...getInputProps(template.type, {type: 'hidden'})} />
 			<input {...getInputProps(template.channel, {type: 'hidden'})} />
-			<input {...getInputProps(template.segment, {type: 'hidden'})} />
 			<input {...getInputProps(template.eventId, {type: 'hidden'})} />
 			<input {...getInputProps(template.body, {type: 'hidden'})} />
 			<input {...getInputProps(template.rawBody, {type: 'hidden'})} />
@@ -184,125 +187,149 @@ export function EmailTemplateFieldset({
 					<AccordionContent className="pt-4">
 						{hydrated ? (
 							<>
-								<Label className="px-1">Guests</Label>
-								<div className="mt-2 px-1">
-									<Select value={segment.value} onValueChange={segment.change}>
-										<SelectTrigger className="w-max min-w-[180px]">
-											<SelectValue placeholder="Select a segment" />
-										</SelectTrigger>
-										<SelectContent>
-											{Object.values(Segment).map(segment => (
-												<SelectItem key={segment} value={segment}>
-													{capitalCase(segment)}
-												</SelectItem>
-											))}
-										</SelectContent>
-									</Select>
-									<div className="min-h-[32px] px-4 pb-3 pt-1">
-										<ErrorList errors={template.type.errors} />
-									</div>
-								</div>
-								<Label>Schedule email</Label>
-								<div className="flex items-start gap-3 pl-1 mt-2">
+								<div>
 									<div>
-										<Select
-											value={relativeness.value}
-											onValueChange={relativeness.change}
-										>
-											<SelectTrigger className="w-max min-w-[180px]">
-												<SelectValue placeholder="Select a time frame" />
-											</SelectTrigger>
-											<SelectContent>
-												{Object.values(Relativeness).map(rel => (
-													<SelectItem key={rel} value={rel}>
-														{capitalCase(rel)}
-													</SelectItem>
+										<Label className="px-1">Guests</Label>
+										<div className="mt-2 px-1">
+											<fieldset className="flex flex-wrap gap-3">
+												{options.map(option => (
+													<CheckboxField
+														key={option.value}
+														buttonProps={{
+															...getInputProps(template.segments, {
+																type: 'checkbox',
+															}),
+															name: template.segments.name,
+															value: option.value,
+															defaultChecked:
+																template.segments.initialValue?.includes(
+																	option.value,
+																),
+														}}
+														labelProps={{
+															children: option.label,
+															htmlFor: template.segments.id,
+														}}
+														errors={template.segments.errors}
+													/>
 												))}
-											</SelectContent>
-										</Select>
-										<div className="min-h-[32px] px-4 pb-3 pt-1">
-											<ErrorList errors={template.relativeness.errors} />
+												<div className="min-h-[32px] px-4 pb-3 pt-1">
+													<ErrorList errors={template.type.errors} />
+												</div>
+											</fieldset>
 										</div>
 									</div>
-									{match(relativeness.value)
-										.with(Relativeness.NOW, () => null)
-										.with(Relativeness.IN, () => (
-											<>
-												<Field
-													inputProps={{
-														...getInputProps(template.days, {
-															type: 'number',
-														}),
-														placeholder: 'Days',
-													}}
-													labelProps={{
-														htmlFor: template.days.id,
-													}}
-													labelWrapperClassName="px-1 mt-0 flex"
-													suffix="days"
-													errors={template.days.errors}
-												/>
-												<div>
-													<Select
-														value={timeRelation.value}
-														onValueChange={timeRelation.change}
-													>
-														<SelectTrigger className="w-max min-w-[180px]">
-															<SelectValue placeholder="Select time relation" />
-														</SelectTrigger>
-														<SelectContent>
-															{Object.values(TimeRelation).map(timeRelation => (
-																<SelectItem
-																	key={timeRelation}
-																	value={timeRelation}
-																>
-																	{capitalCase(timeRelation)}
-																</SelectItem>
-															))}
-														</SelectContent>
-													</Select>
-													<div className="min-h-[32px] px-4 pb-3 pt-1">
-														<ErrorList errors={template.timeRelation.errors} />
-													</div>
+									<div>
+										<Label>Schedule email</Label>
+										<div className="flex items-start gap-3 pl-1 mt-2">
+											<div>
+												<Select
+													value={relativeness.value}
+													onValueChange={relativeness.change}
+												>
+													<SelectTrigger className="w-max min-w-[180px]">
+														<SelectValue placeholder="Select a time frame" />
+													</SelectTrigger>
+													<SelectContent>
+														{Object.values(Relativeness).map(rel => (
+															<SelectItem key={rel} value={rel}>
+																{capitalCase(rel)}
+															</SelectItem>
+														))}
+													</SelectContent>
+												</Select>
+												<div className="min-h-[32px] px-4 pb-3 pt-1">
+													<ErrorList errors={template.relativeness.errors} />
 												</div>
-												<div>
-													<Select
-														value={reference.value}
-														onValueChange={reference.change}
-													>
-														<SelectTrigger className="w-max min-w-[180px]">
-															<SelectValue placeholder="Select reference" />
-														</SelectTrigger>
-														<SelectContent>
-															{Object.values(Reference).map(reference => (
-																<SelectItem key={reference} value={reference}>
-																	{capitalCase(reference)}
-																</SelectItem>
-															))}
-														</SelectContent>
-													</Select>
-													<div className="min-h-[32px] px-4 pb-3 pt-1">
-														<ErrorList errors={template.reference.errors} />
-													</div>
-												</div>
-											</>
-										))
-										.with(Relativeness.ON, () => (
-											<Field
-												inputProps={{
-													...getInputProps(template.sendAt, {
-														type: 'datetime-local',
-													}),
-													placeholder: 'Send at',
-												}}
-												labelProps={{
-													htmlFor: template.sendAt.id,
-												}}
-												labelWrapperClassName="px-1 mt-0 flex"
-												errors={template.sendAt.errors}
-											/>
-										))
-										.run()}
+											</div>
+											{match(relativeness.value)
+												.with(Relativeness.NOW, () => null)
+												.with(Relativeness.IN, () => (
+													<>
+														<Field
+															inputProps={{
+																...getInputProps(template.days, {
+																	type: 'number',
+																}),
+																placeholder: 'Days',
+															}}
+															labelProps={{
+																htmlFor: template.days.id,
+															}}
+															labelWrapperClassName="px-1 mt-0 flex"
+															suffix="days"
+															errors={template.days.errors}
+														/>
+														<div>
+															<Select
+																value={timeRelation.value}
+																onValueChange={timeRelation.change}
+															>
+																<SelectTrigger className="w-max min-w-[180px]">
+																	<SelectValue placeholder="Select time relation" />
+																</SelectTrigger>
+																<SelectContent>
+																	{Object.values(TimeRelation).map(
+																		timeRelation => (
+																			<SelectItem
+																				key={timeRelation}
+																				value={timeRelation}
+																			>
+																				{capitalCase(timeRelation)}
+																			</SelectItem>
+																		),
+																	)}
+																</SelectContent>
+															</Select>
+															<div className="min-h-[32px] px-4 pb-3 pt-1">
+																<ErrorList
+																	errors={template.timeRelation.errors}
+																/>
+															</div>
+														</div>
+														<div>
+															<Select
+																value={reference.value}
+																onValueChange={reference.change}
+															>
+																<SelectTrigger className="w-max min-w-[180px]">
+																	<SelectValue placeholder="Select reference" />
+																</SelectTrigger>
+																<SelectContent>
+																	{Object.values(Reference).map(reference => (
+																		<SelectItem
+																			key={reference}
+																			value={reference}
+																		>
+																			{capitalCase(reference)}
+																		</SelectItem>
+																	))}
+																</SelectContent>
+															</Select>
+															<div className="min-h-[32px] px-4 pb-3 pt-1">
+																<ErrorList errors={template.reference.errors} />
+															</div>
+														</div>
+													</>
+												))
+												.with(Relativeness.ON, () => (
+													<Field
+														inputProps={{
+															...getInputProps(template.sendAt, {
+																type: 'datetime-local',
+															}),
+															placeholder: 'Send at',
+														}}
+														labelProps={{
+															htmlFor: template.sendAt.id,
+														}}
+														labelWrapperClassName="px-1 mt-0 flex"
+														errors={template.sendAt.errors}
+													/>
+												))
+												.run()}
+										</div>
+									</div>
 								</div>
 								<Field
 									inputProps={{

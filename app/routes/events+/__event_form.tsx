@@ -7,7 +7,13 @@ import {
 	useInputControl,
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {Cancel01Icon, PencilEdit01Icon, Upload04Icon} from '@hugeicons/react'
+import {
+	Cancel01Icon,
+	PencilEdit01Icon,
+	Tick02Icon,
+	UnfoldMoreIcon,
+	Upload04Icon,
+} from '@hugeicons/react'
 import {
 	type Address,
 	type Event,
@@ -42,10 +48,20 @@ import {
 	type ComboboxRecord,
 } from '~/components/forms.tsx'
 import {LocalistaEnvelope} from '~/components/icons/localista_envelope'
+import {Label} from '~/components/label'
 import {Spinner} from '~/components/spinner.tsx'
 import {AspectRatio} from '~/components/ui/aspect-ratio'
 import {Button, buttonVariants} from '~/components/ui/button.tsx'
 import {DateTimePicker} from '~/components/ui/calendar'
+import {
+	Command,
+	CommandEmpty,
+	CommandGroup,
+	CommandInput,
+	CommandItem,
+	CommandList,
+} from '~/components/ui/command'
+import {Popover, PopoverContent, PopoverTrigger} from '~/components/ui/popover'
 import {Switch} from '~/components/ui/switch'
 import {type action as placeDetailsAction} from '~/routes/api+/address+/place'
 import {type action as addressAction} from '~/routes/api+/address+/search'
@@ -72,6 +88,7 @@ export const ImageFieldsetSchema = z.object({
 })
 
 const AddressSchema = z.object({
+	placeId: z.string(),
 	street: z.string({message: 'Please enter a street address'}),
 	street2: z.string().optional(),
 	city: z.string({message: 'Please enter a city'}),
@@ -332,6 +349,7 @@ export function EventForm({
 	countries: Array<ComboboxRecord>
 	referrerRoute: string
 }) {
+	const [open, setOpen] = useState(false)
 	const actionData = useActionData<typeof action>()
 	const csrfToken = useAuthenticityToken()
 	const defaultStartDate = event
@@ -370,6 +388,7 @@ export function EventForm({
 	const postalCode = useInputControl(address.postalCode)
 	const latitude = useInputControl(address.latitude)
 	const longitude = useInputControl(address.longitude)
+	const placeId = useInputControl(address.placeId)
 	const [country, setCountry] = useState(address.country.value)
 
 	const imageField = fields.image.getFieldset()
@@ -385,8 +404,7 @@ export function EventForm({
 	)
 	const [isSingleDay, setIsSingleDay] = useState(false)
 	const onAddressChange = useCallback(
-		(e: React.ChangeEvent<HTMLInputElement>) => {
-			const query = e.target.value
+		(query: string) => {
 			if (query === event?.address?.street) return
 
 			const formData = new FormData()
@@ -400,14 +418,12 @@ export function EventForm({
 		},
 		[addressFetcher, csrfToken, event?.address?.street],
 	)
-	const onComboboxChange = useCallback(
-		(records: ComboboxRecord[] | ComboboxRecord | null) => {
-			const selectedRecord = Array.isArray(records) ? records[0] : records
+
+	const onSelectValue = useCallback(
+		(value: string) => {
 			const formData = new FormData()
 			formData.append('csrf', csrfToken)
-			if (selectedRecord) {
-				formData.append('placeId', selectedRecord.id)
-			}
+			formData.append('placeId', value)
 			placeDetailsFetcher.submit(formData, {
 				method: 'POST',
 				action: '/api/address/place',
@@ -445,6 +461,7 @@ export function EventForm({
 			postalCode.change(placeDetailsFetcher.data.address.postalCode)
 			latitude.change(placeDetailsFetcher.data.address.latitude.toString())
 			longitude.change(placeDetailsFetcher.data.address.longitude.toString())
+			placeId.change(placeDetailsFetcher.data.address.placeId)
 			setCountry(placeDetailsFetcher.data.address.country)
 		}
 	}, [
@@ -453,13 +470,12 @@ export function EventForm({
 		latitude,
 		longitude,
 		placeDetailsFetcher.data,
+		placeId,
 		postalCode,
 		state,
 		street,
 		street2,
 	])
-
-	console.log(addressFetcher?.data?.predictions)
 
 	return (
 		<Form method="POST" {...getFormProps(form)} encType="multipart/form-data">
@@ -508,118 +524,165 @@ export function EventForm({
 								comboBoxProps={{immediate: true}}
 							/>
 						</div>
-						<ComboboxField
-							inputProps={{
-								...getInputProps(address.street, {type: 'text'}),
-								autoComplete: 'street-address',
-								placeholder: '123 Main st, New York, NY',
-								onChange: onAddressChange,
-							}}
-							labelProps={{
-								htmlFor: address.street.id,
-								children: 'Address',
-							}}
-							errors={address.street.errors}
-							records={addressFetcher.data?.predictions ?? []}
-							comboBoxProps={{immediate: false, onChange: onComboboxChange}}
-						/>
+						<fieldset {...getFieldsetProps(fields.address)}>
+							<Popover open={open} onOpenChange={setOpen}>
+								<Label>Address</Label>
+								<PopoverTrigger className="w-full flex items-center justify-between h-9 rounded-md border border-input bg-white/50 px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-gray-400 focus:!border-input focus:!outline-none focus:!ring-1 focus:!ring-ring focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 mt-2">
+									{placeId.value && street.value
+										? `${street.value}`
+										: '123 Main st, New York, NY'}
+									<UnfoldMoreIcon className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+								</PopoverTrigger>
+								<div className={cn('min-h-[32px] px-4 pb-3 pt-1')}>
+									<ErrorList
+										id={address.street.id}
+										errors={address.street.errors}
+									/>
+								</div>
+								<PopoverContent className="w-[var(--radix-popover-trigger-width)] max-w-full">
+									<Command shouldFilter={false}>
+										<CommandInput
+											placeholder="Search for an address"
+											onValueChange={onAddressChange}
+										/>
+										<CommandList className="w-full">
+											<CommandEmpty>No results found.</CommandEmpty>
+											<CommandGroup>
+												{addressFetcher.data?.predictions?.map(prediction => (
+													<CommandItem
+														key={prediction.value}
+														value={prediction.value}
+														onSelect={onSelectValue}
+													>
+														<Tick02Icon
+															className={cn(
+																'mr-2 h-4 w-4',
+																placeId.value === prediction.value
+																	? 'opacity-100'
+																	: 'opacity-0',
+															)}
+														/>
+														{prediction.name}
+													</CommandItem>
+												))}
+											</CommandGroup>
+										</CommandList>
+									</Command>
+								</PopoverContent>
+							</Popover>
 
-						<div
-							className={cn({
-								hidden:
-									!address.city.value &&
-									!address.state.value &&
-									!address.postalCode.value &&
-									!address.country.value &&
-									!address.street.errors?.length &&
-									!address.street2.errors?.length &&
-									!address.city.errors?.length &&
-									!address.state.errors?.length &&
-									!address.postalCode.errors?.length &&
-									!address.country.errors?.length,
-							})}
-						>
-							<Field
-								inputProps={{
-									...getInputProps(address.street2, {type: 'text'}),
-									placeholder: 'Apt 123',
-								}}
-								labelProps={{
-									htmlFor: address.street2.id,
-									children: 'Address 2',
-									className: 'text-secondary-700',
-								}}
-								errors={address.street2.errors}
-							/>
-
-							<div className="grid grid-cols-2 gap-x-3">
+							<div
+								className={cn({
+									hidden:
+										!address.placeId.value &&
+										!address.city.value &&
+										!address.state.value &&
+										!address.postalCode.value &&
+										!address.country.value &&
+										!address.street.errors?.length &&
+										!address.street2.errors?.length &&
+										!address.city.errors?.length &&
+										!address.state.errors?.length &&
+										!address.postalCode.errors?.length &&
+										!address.country.errors?.length,
+								})}
+							>
 								<Field
 									inputProps={{
-										...getInputProps(address.city, {type: 'text'}),
-										placeholder: 'City',
+										...getInputProps(address.street2, {type: 'text'}),
+										placeholder: 'Apt 123',
 									}}
 									labelProps={{
-										htmlFor: address.city.id,
-										children: 'City',
+										htmlFor: address.street2.id,
+										children: 'Address 2',
 										className: 'text-secondary-700',
 									}}
-									errors={address.city.errors}
+									errors={address.street2.errors}
 								/>
 
-								<Field
-									inputProps={{
-										...getInputProps(address.state, {type: 'text'}),
-										placeholder: 'State',
-									}}
-									labelProps={{
-										htmlFor: address.state.id,
-										children: 'State',
-										className: 'text-secondary-700',
-									}}
-									errors={address.state.errors}
+								<div className="grid grid-cols-2 gap-x-3">
+									<Field
+										inputProps={{
+											...getInputProps(address.city, {type: 'text'}),
+											placeholder: 'City',
+										}}
+										labelProps={{
+											htmlFor: address.city.id,
+											children: 'City',
+											className: 'text-secondary-700',
+										}}
+										errors={address.city.errors}
+									/>
+
+									<Field
+										inputProps={{
+											...getInputProps(address.state, {type: 'text'}),
+											placeholder: 'State',
+										}}
+										labelProps={{
+											htmlFor: address.state.id,
+											children: 'State',
+											className: 'text-secondary-700',
+										}}
+										errors={address.state.errors}
+									/>
+								</div>
+
+								<div className="grid grid-cols-2 gap-x-3">
+									<Field
+										inputProps={{
+											...getInputProps(address.postalCode, {type: 'text'}),
+											placeholder: 'Postal Code',
+										}}
+										labelProps={{
+											htmlFor: address.postalCode.id,
+											children: 'Postal Code',
+											className: 'text-secondary-700',
+										}}
+										errors={address.postalCode.errors}
+									/>
+
+									<ComboboxField
+										inputProps={{
+											...getInputProps(address.country, {type: 'text'}),
+											placeholder: 'Country',
+											defaultValue: country,
+										}}
+										labelProps={{
+											htmlFor: address.country.id,
+											children: 'Country',
+										}}
+										errors={address.country.errors}
+										records={countries}
+										comboBoxProps={{immediate: true}}
+									/>
+								</div>
+								<input
+									{...getInputProps(address.latitude, {
+										type: 'hidden',
+									})}
+									defaultValue={latitude.value}
+								/>
+								<input
+									{...getInputProps(address.longitude, {
+										type: 'hidden',
+									})}
+									defaultValue={longitude.value}
+								/>
+								<input
+									{...getInputProps(address.placeId, {
+										type: 'hidden',
+									})}
+									defaultValue={placeId.value}
+								/>
+								<input
+									{...getInputProps(address.street, {
+										type: 'hidden',
+									})}
+									defaultValue={street.value}
 								/>
 							</div>
-
-							<div className="grid grid-cols-2 gap-x-3">
-								<Field
-									inputProps={{
-										...getInputProps(address.postalCode, {type: 'text'}),
-										placeholder: 'Postal Code',
-									}}
-									labelProps={{
-										htmlFor: address.postalCode.id,
-										children: 'Postal Code',
-										className: 'text-secondary-700',
-									}}
-									errors={address.postalCode.errors}
-								/>
-
-								<ComboboxField
-									inputProps={{
-										...getInputProps(address.country, {type: 'text'}),
-										placeholder: 'Country',
-										defaultValue: country,
-									}}
-									labelProps={{
-										htmlFor: address.country.id,
-										children: 'Country',
-									}}
-									errors={address.country.errors}
-									records={countries}
-									comboBoxProps={{immediate: true}}
-								/>
-							</div>
-							<input
-								{...getInputProps(address.latitude, {
-									type: 'hidden',
-								})}
-							/>
-							<input
-								{...getInputProps(address.longitude, {
-									type: 'hidden',
-								})}
-							/>
-						</div>
+						</fieldset>
 
 						<Field
 							inputProps={{

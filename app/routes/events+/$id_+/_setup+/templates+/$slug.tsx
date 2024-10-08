@@ -68,7 +68,7 @@ export const TemplateSchema = z.object({
 	previewText: z.string().optional(),
 	channel: z.nativeEnum(Channel),
 	eventId: z.string(),
-	segment: z.nativeEnum(Segment),
+	segments: z.array(z.nativeEnum(Segment)),
 	relativeness: z.nativeEnum(Relativeness).optional(),
 	days: z.number().optional(),
 	timeRelation: z.nativeEnum(TimeRelation).optional(),
@@ -201,7 +201,7 @@ export const loader = defineLoader(async ({request, params}) => {
 			timeRelation: true,
 			reference: true,
 			sendAt: true,
-			segment: true,
+			segments: true,
 		},
 	})
 
@@ -358,6 +358,7 @@ export const action = defineAction(async ({request, params}) => {
 						| 'eventId'
 						| 'subject'
 						| 'previewText'
+						| 'segments'
 					> & {
 						rawBody: Prisma.JsonObject
 					}
@@ -424,7 +425,6 @@ export const action = defineAction(async ({request, params}) => {
 								guestId: guest.id,
 								templateId: template.id,
 								channel: template.channel,
-								type: template.type,
 							},
 						})),
 				)

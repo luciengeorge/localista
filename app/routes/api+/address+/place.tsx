@@ -26,6 +26,7 @@ const AddressComponentSchema = z.object({
 })
 
 const ResponseSchema = z.object({
+	id: z.string(),
 	addressComponents: z.array(AddressComponentSchema),
 	location: LocationSchema,
 })
@@ -36,7 +37,7 @@ async function getPlaceDetails(placeId: string) {
 			.get(`https://places.googleapis.com/v1/places/${placeId}`, {
 				searchParams: {
 					key: process.env.GOOGLE_MAPS_API_KEY,
-					fields: 'address_components,location',
+					fields: 'address_components,location,id',
 				},
 			})
 			.json<z.infer<typeof ResponseSchema>>()
@@ -74,6 +75,7 @@ async function getPlaceDetails(placeId: string) {
 			{
 				status: 'success',
 				address: {
+					placeId: response.id,
 					street,
 					street2: subpremise,
 					city,

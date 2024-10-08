@@ -207,6 +207,12 @@ export const loader = defineLoader(async ({request}) => {
 	const eventsPublicMatch = path.match(eventPublicPath)
 	const eventsIndexMatch = path.match(eventsIndexPath)
 	const isPublicEventPage = Boolean(eventsPublicMatch)
+	const isAuthRoute =
+		path.includes('login') ||
+		path.includes('reset-password') ||
+		path.includes('forgot-password') ||
+		path.includes('onboarding') ||
+		path.includes('verify')
 	const isEventsIndexPage = Boolean(eventsIndexMatch)
 	const navbarSession = await navbarStorage.getSession(
 		request.headers.get('cookie'),
@@ -236,6 +242,7 @@ export const loader = defineLoader(async ({request}) => {
 			isPublicEventPage,
 			isEventsIndexPage,
 			navbarExpanded,
+			isAuthRoute,
 		},
 		{
 			headers: combineHeaders(
@@ -341,7 +348,7 @@ export function Document({
 }
 
 function App() {
-	const {env, toast, isPublicEventPage, isEventsIndexPage} =
+	const {env, toast, isPublicEventPage, isEventsIndexPage, isAuthRoute} =
 		useLoaderData<typeof loader>()
 	const breakpoint = useCurrentBreakpoint()
 
@@ -356,7 +363,14 @@ function App() {
 							'max-w-screen-3xl': !isEventsIndexPage,
 						})}
 					>
-						<div className="p-4 sm:p-6 lg:p-8 relative flex flex-col grow max-h-full overflow-scroll">
+						<div
+							className={cn(
+								'p-4 sm:p-6 lg:p-8 relative flex flex-col grow max-h-full overflow-scroll',
+								{
+									'items-center justify-center': isAuthRoute,
+								},
+							)}
+						>
 							<Outlet />
 						</div>
 					</main>

@@ -129,15 +129,39 @@ export function DateTimePicker(props: DateTimePickerProps) {
 		.padStart(2, '0')
 	const onRangeDateSelect: SelectRangeEventHandler = useCallback(
 		range => {
-			startDate.change(range?.from?.toString())
-			endDate.change(range?.to?.toString())
+			const from = range?.from
+			const to = range?.to
+			if (startDate.value) {
+				const hours = getHours(startDate.value)
+				const minutes = getMinutes(startDate.value)
+				from?.setHours(hours, minutes, 0, 0)
+			} else {
+				from?.setHours(12, 0, 0, 0)
+			}
+			if (endDate.value) {
+				const hours = getHours(endDate.value)
+				const minutes = getMinutes(endDate.value)
+				to?.setHours(hours, minutes, 0, 0)
+			} else {
+				to?.setHours(12, 0, 0, 0)
+			}
+			startDate.change(from?.toString())
+			endDate.change(to?.toString())
 		},
 		[startDate, endDate],
 	)
 	const onSingleDateSelect: SelectSingleEventHandler = useCallback(
 		date => {
-			startDate.change(date?.toString())
-			endDate.change(date?.toString())
+			const newDate = date ? new Date(date) : undefined
+			if (startDate.value) {
+				const hours = getHours(startDate.value)
+				const minutes = getMinutes(startDate.value)
+				newDate?.setHours(hours, minutes, 0, 0)
+			} else {
+				newDate?.setHours(12, 0, 0, 0)
+			}
+			startDate.change(newDate?.toString())
+			endDate.change(newDate?.toString())
 		},
 		[startDate, endDate],
 	)
@@ -189,8 +213,8 @@ export function DateTimePicker(props: DateTimePickerProps) {
 						{startDate.value ? (
 							isSingleDay ? (
 								<>
-									{format(startDate.value, dateFormat)} at {startHour}:
-									{startMinute}
+									{format(startDate.value, dateFormat)} from {startHour}:
+									{startMinute} to {endHour}:{endMinute}
 								</>
 							) : (
 								<>

@@ -1,11 +1,10 @@
-import {type Channel, type TemplateType} from '@prisma/client'
+import {type Channel} from '@prisma/client'
 import {task} from '@trigger.dev/sdk/v3'
 import {prisma} from '~/utils/db.server'
 
 type CreateCommunicationTaskParams = {
 	guestId: string
 	channel: Channel
-	type: TemplateType
 	templateId: string
 }
 
@@ -14,10 +13,9 @@ export const createCommunicationTask = task({
 	run: async (payload: CreateCommunicationTaskParams) => {
 		await prisma.communication.upsert({
 			where: {
-				guestId_channel_type: {
+				guestId_templateId: {
 					guestId: payload.guestId,
-					channel: payload.channel,
-					type: payload.type,
+					templateId: payload.templateId,
 				},
 			},
 			create: payload,

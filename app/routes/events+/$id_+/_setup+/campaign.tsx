@@ -2,6 +2,7 @@ import {H1} from '~/components/h1'
 
 import {invariantResponse} from '@epic-web/invariant'
 import {
+	Alert01Icon,
 	ArrowLeft01Icon,
 	Link01Icon,
 	SentIcon,
@@ -19,6 +20,7 @@ import {CampaignGuest} from '~/components/campaign_guest'
 import {Form} from '~/components/forms'
 import {GuestTemplatePreview} from '~/components/guest_template_preview'
 import {SelectedCampaignGuest} from '~/components/selected_campaign_guest'
+import {Alert, AlertDescription, AlertTitle} from '~/components/ui/alert'
 import {Button, buttonVariants} from '~/components/ui/button'
 import {
 	Tooltip,
@@ -265,6 +267,15 @@ export default function Campaign() {
 					)}
 				</div>
 			</div>
+			{emailAccount?.email ? null : (
+				<Alert variant="warning">
+					<Alert01Icon className="size-4" />
+					<AlertTitle>No email account connected</AlertTitle>
+					<AlertDescription>
+						Connect an email account to launch the campaign
+					</AlertDescription>
+				</Alert>
+			)}
 			<div className="grid grid-cols-5 grow">
 				<ul className="hidden lg:block lg:col-span-1 space-y-1 overflow-y-scroll max-h-full p-2 bg-white/50 rounded-l-md">
 					{event?.guests.map(guest => (

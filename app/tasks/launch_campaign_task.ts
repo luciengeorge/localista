@@ -35,14 +35,28 @@ export const launchCampaignTask = task({
 						communications: {
 							select: {
 								id: true,
+								channel: true,
+								messageId: true,
 								template: {
 									select: {
+										id: true,
 										subject: true,
 										body: true,
 										rawBody: true,
 										previewText: true,
 										type: true,
+										segments: true,
+										reference: true,
+										relativeness: true,
+										timeRelation: true,
+										days: true,
+										sendAt: true,
 									},
+								},
+							},
+							orderBy: {
+								template: {
+									type: 'asc',
 								},
 							},
 						},
@@ -59,14 +73,29 @@ export const launchCampaignTask = task({
 			},
 		})
 
+		const user = await prisma.user.findUnique({
+			where: {id: userId},
+			select: {
+				id: true,
+				name: true,
+				emailAccount: {
+					select: {
+						email: true,
+						accountId: true,
+					},
+				},
+			},
+		})
+
 		if (!event) return
+		if (!user) return
 
 		void sendEmailTask.batchTrigger(
 			event.guests.map(guest => ({
 				payload: {
 					event,
 					guest,
-					userId,
+					user,
 				},
 			})),
 		)

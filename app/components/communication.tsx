@@ -1,4 +1,11 @@
-import {EyeIcon, Mail02Icon, SentIcon, UserIcon} from '@hugeicons/react'
+import {
+	ArrowLeft01Icon,
+	ArrowRight01Icon,
+	EyeIcon,
+	Mail02Icon,
+	SentIcon,
+	UserIcon,
+} from '@hugeicons/react'
 import {
 	type Communication as CommunicationType,
 	type Template,
@@ -56,8 +63,6 @@ export function Communication({
 			eventEndTime: getTime(event.endDate),
 		},
 	)
-	const from = `${user.name} <${emailAccount?.email}>`
-	const to = `${contact.firstName} ${contact.lastName} <${contact.email}>`
 
 	return (
 		<div className="space-y-4" key={communication.id}>
@@ -74,12 +79,26 @@ export function Communication({
 						<div className="flex items-center space-x-2">
 							<SentIcon className="h-5 w-5 text-gray-400" />
 							<span className="font-semibold">from:</span>
-							<span>{from}</span>
+							<span className="flex items-center">
+								{`${user.name}`}
+								{emailAccount?.email ? (
+									<>
+										<ArrowLeft01Icon className="size-4" type="standard" />
+										{emailAccount.email}
+										<ArrowRight01Icon className="size-4" type="standard" />
+									</>
+								) : null}
+							</span>
 						</div>
 						<div className="flex items-center space-x-2">
 							<UserIcon className="h-5 w-5 text-gray-400" />
 							<span className="font-semibold">To:</span>
-							<span>{to}</span>
+							<span className="flex items-center">
+								{`${contact.firstName} ${contact.lastName}`}
+								<ArrowLeft01Icon className="size-4" type="standard" />
+								{`${contact.email}`}
+								<ArrowRight01Icon className="size-4" type="standard" />
+							</span>
 						</div>
 						<div className="flex items-center space-x-2">
 							<EyeIcon className="h-5 w-5 text-gray-400" />
