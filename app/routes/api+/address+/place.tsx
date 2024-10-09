@@ -1,8 +1,8 @@
 import {parseWithZod} from '@conform-to/zod'
 import {
-	unstable_defineAction as defineAction,
-	unstable_defineLoader as defineLoader,
-	json,
+	type ActionFunctionArgs,
+	unstable_data as data,
+	type LoaderFunctionArgs,
 	redirect,
 } from '@remix-run/node'
 import ky from 'ky'
@@ -71,7 +71,7 @@ async function getPlaceDetails(placeId: string) {
 				: [streetNumber, route].join(' ')
 		).trim()
 
-		return json(
+		return data(
 			{
 				status: 'success',
 				address: {
@@ -89,26 +89,26 @@ async function getPlaceDetails(placeId: string) {
 			{status: 200},
 		)
 	} catch {
-		return json({status: 'error', address: null} as const, {status: 500})
+		return data({status: 'error', address: null} as const, {status: 500})
 	}
 }
 
-export const loader = defineLoader(async ({request}) => {
+export async function loader({request}: LoaderFunctionArgs) {
 	await requireUser(request)
 
 	return redirect('/')
-})
+}
 
-export const action = defineAction(async ({request}) => {
+export async function action({request}: ActionFunctionArgs) {
 	await requireUser(request)
 
 	const formData = await request.formData()
 	const submission = parseWithZod(formData, {schema: BodySchema})
 	if (submission.status !== 'success') {
-		return json({status: 'error', address: null} as const, {
+		return data({status: 'error', address: null} as const, {
 			status: submission.status === 'error' ? 400 : 200,
 		})
 	}
 
 	return await getPlaceDetails(submission.value.placeId)
-})
+}

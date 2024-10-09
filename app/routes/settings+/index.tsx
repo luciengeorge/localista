@@ -1,13 +1,6 @@
-import {useLoaderData} from '@remix-run/react'
-import {
-	EMAIL_PROVIDER_NAME,
-	providerNames,
-} from '~/components/provider_connection_form.tsx'
-import {requireUser} from '~/utils/auth.server.ts'
-import {prisma} from '~/utils/db.server.ts'
-
 import {Mail02Icon} from '@hugeicons/react'
-import {unstable_defineLoader as defineLoader, json} from '@remix-run/node'
+import {type LoaderFunctionArgs} from '@remix-run/node'
+import {unstable_data as data, useLoaderData} from '@remix-run/react'
 import {Connection} from '~/components/connection'
 import {H1} from '~/components/h1'
 import {InstagramIcon} from '~/components/icons/instagram_icon'
@@ -15,6 +8,12 @@ import {LinkedinIcon} from '~/components/icons/linkedin_icon'
 import {TelegramIcon} from '~/components/icons/telegram_icon'
 import {WhatsappIcon} from '~/components/icons/whatsapp_icon'
 import {MissingProvider} from '~/components/missing_provider'
+import {
+	EMAIL_PROVIDER_NAME,
+	providerNames,
+} from '~/components/provider_connection_form.tsx'
+import {requireUser} from '~/utils/auth.server.ts'
+import {prisma} from '~/utils/db.server.ts'
 
 export const icons = {
 	instagram: InstagramIcon,
@@ -24,7 +23,7 @@ export const icons = {
 	telegram: TelegramIcon,
 }
 
-export const loader = defineLoader(async ({request}) => {
+export async function loader({request}: LoaderFunctionArgs) {
 	const {user} = await requireUser(request)
 
 	const connections = await prisma.connection.findMany({
@@ -41,7 +40,7 @@ export const loader = defineLoader(async ({request}) => {
 		select: {id: true},
 	})
 
-	return json({
+	return data({
 		connections: [
 			...connections,
 			...(emailAccount?.id
@@ -52,7 +51,7 @@ export const loader = defineLoader(async ({request}) => {
 			? missingProviders.filter(p => p !== EMAIL_PROVIDER_NAME)
 			: missingProviders,
 	})
-})
+}
 
 export default function SettingsIndex() {
 	const {connections, missingProviders} = useLoaderData<typeof loader>()

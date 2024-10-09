@@ -1,9 +1,9 @@
 import {parseWithZod} from '@conform-to/zod'
 import {Channel, Rsvp} from '@prisma/client'
 import {
+	type ActionFunctionArgs,
 	unstable_data as data,
-	unstable_defineAction as defineAction,
-	unstable_defineLoader as defineLoader,
+	type LoaderFunctionArgs,
 } from '@remix-run/node'
 import {z} from 'zod'
 import {prisma} from '~/utils/db.server'
@@ -19,11 +19,11 @@ export const RsvpSchema = z.object({
 	eventId: z.string(),
 })
 
-export const loader = defineLoader(async ({request}) => {
+export async function loader({request}: LoaderFunctionArgs) {
 	throw new Response('Not found', {status: 404})
-})
+}
 
-export const action = defineAction(async ({request}) => {
+export async function action({request}: ActionFunctionArgs) {
 	const formData = await validatePostRequest(request)
 	const submission = await parseWithZod(formData, {
 		schema: RsvpSchema.transform(async (data, ctx) => {
@@ -122,4 +122,4 @@ export const action = defineAction(async ({request}) => {
 					? 'We hope to see you at the event'
 					: "We're sorry you can't make it to the event",
 	})
-})
+}

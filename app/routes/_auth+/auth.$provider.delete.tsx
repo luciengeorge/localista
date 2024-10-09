@@ -1,6 +1,6 @@
 import {
 	type ActionFunctionArgs,
-	unstable_defineLoader as defineLoader,
+	type LoaderFunctionArgs,
 	redirect,
 } from '@remix-run/node'
 import {ProviderNameSchema} from '~/components/provider_connection_form.tsx'
@@ -10,11 +10,11 @@ import {deleteAccount} from '~/utils/email_engine.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {redirectWithToast} from '~/utils/toast.server.ts'
 
-export const loader = defineLoader(async ({request}) => {
+export async function loader({request}: LoaderFunctionArgs) {
 	await requireUser(request)
 
 	return redirect('/settings')
-})
+}
 
 export async function action({request, params}: ActionFunctionArgs) {
 	const {user} = await requireUser(request)

@@ -1,9 +1,9 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {ArrowLeft01Icon} from '@hugeicons/react'
 import {
+	type ActionFunctionArgs,
 	unstable_data as data,
-	unstable_defineAction as defineAction,
-	unstable_defineLoader as defineLoader,
+	type LoaderFunctionArgs,
 } from '@remix-run/node'
 import {Link, useLoaderData} from '@remix-run/react'
 import diff from 'arr-diff'
@@ -29,7 +29,7 @@ import {validatePostRequest} from '~/utils/forms.server'
 import {cn, combineHeaders, computeNewIds, getReferrerRoute} from '~/utils/misc'
 import {createToastHeaders, redirectWithToast} from '~/utils/toast.server'
 
-export const loader = defineLoader(async ({request, params}) => {
+export async function loader({request, params}: LoaderFunctionArgs) {
 	await requireUser(request)
 	const eventId = params.id
 	invariantResponse(eventId, 'No event id provided', {status: 400})
@@ -94,9 +94,9 @@ export const loader = defineLoader(async ({request, params}) => {
 		guests,
 		eventId,
 	}
-})
+}
 
-export const action = defineAction(async ({request, params}) => {
+export async function action({request, params}: ActionFunctionArgs) {
 	const {client} = await requireUser(request)
 	const formData = await validatePostRequest(request)
 
@@ -194,7 +194,7 @@ export const action = defineAction(async ({request, params}) => {
 			'set-cookie': await contactsStorage.destroySession(contactsSession),
 		}),
 	})
-})
+}
 
 export default function Guests() {
 	const {guests, eventId} = useLoaderData<typeof loader>()

@@ -7,7 +7,7 @@ import {
 	SquareArrowUpRightIcon,
 } from '@hugeicons/react'
 import {Rsvp} from '@prisma/client'
-import {unstable_defineLoader as defineLoader, redirect} from '@remix-run/node'
+import {type LoaderFunctionArgs, redirect} from '@remix-run/node'
 import {Link, useLoaderData} from '@remix-run/react'
 import {google, ics, office365, outlook, yahoo} from 'calendar-link'
 import {createMapLink} from 'create-map-link'
@@ -40,7 +40,7 @@ import {
 } from '~/utils/misc'
 import {RsvpSchema} from '../guests+/rsvp'
 
-export const loader = defineLoader(async ({request, params}) => {
+export async function loader({request, params}: LoaderFunctionArgs) {
 	const id = params.id
 	const user = await getUser(request)
 	const locale = getLocaleFromRequest(request)
@@ -136,7 +136,7 @@ export const loader = defineLoader(async ({request, params}) => {
 		guest,
 		apiKey: process.env.GOOGLE_MAPS_API_KEY,
 	}
-})
+}
 
 export default function PublicEvent() {
 	const {event, locale, apiKey, guest} = useLoaderData<typeof loader>()

@@ -1,8 +1,5 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {
-	unstable_data as data,
-	unstable_defineLoader as defineLoader,
-} from '@remix-run/node'
+import {unstable_data as data, type LoaderFunctionArgs} from '@remix-run/node'
 import {useLoaderData, useNavigate} from '@remix-run/react'
 import {useCallback, useEffect, useState} from 'react'
 import {Dialog, DialogContent} from '~/components/ui/dialog'
@@ -13,7 +10,7 @@ import {ContactForm, action} from './__contact_form'
 
 export {action}
 
-export const loader = defineLoader(async ({request, params}) => {
+export async function loader({request, params}: LoaderFunctionArgs) {
 	await requireUser(request)
 
 	const {id} = params
@@ -73,7 +70,7 @@ export const loader = defineLoader(async ({request, params}) => {
 		: getReferrerRoute(request)
 
 	return data({contact, referrer})
-})
+}
 
 export default function EditContact() {
 	const {contact, referrer} = useLoaderData<typeof loader>()

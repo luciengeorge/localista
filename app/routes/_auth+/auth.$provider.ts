@@ -7,20 +7,20 @@ import {getReferrerRoute} from '~/utils/misc'
 import {getRedirectCookieHeader} from '~/utils/redirect-cookie.server.ts'
 
 import {
-	unstable_defineAction as defineAction,
-	unstable_defineLoader as defineLoader,
+	type ActionFunctionArgs,
+	type LoaderFunctionArgs,
 	redirect,
 } from '@remix-run/node'
 import {generateAuthenticationLink} from '~/utils/email_engine.server'
 import {redirectWithToast} from '~/utils/toast.server'
 
-export const loader = defineLoader(async ({request}) => {
+export async function loader({request}: LoaderFunctionArgs) {
 	await requireUser(request)
 
 	return redirect('/')
-})
+}
 
-export const action = defineAction(async ({request, params}) => {
+export async function action({request, params}: ActionFunctionArgs) {
 	await requireUser(request)
 	const providerName = ProviderNameSchema.parse(params.provider)
 	if (providerName === EMAIL_PROVIDER_NAME) {
@@ -52,4 +52,4 @@ export const action = defineAction(async ({request, params}) => {
 		}
 		throw error
 	}
-})
+}

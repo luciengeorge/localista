@@ -1,14 +1,14 @@
 import {
+	type ActionFunctionArgs,
 	unstable_data as data,
-	unstable_defineAction as defineAction,
-	unstable_defineLoader as defineLoader,
+	type LoaderFunctionArgs,
 } from '@remix-run/node'
 import {requireUser} from '~/utils/auth.server'
 import {contactsCookieKey, contactsStorage} from '~/utils/crm.server'
 import {prisma} from '~/utils/db.server'
 import {redirectWithToast} from '~/utils/toast.server'
 
-export const loader = defineLoader(async ({request}) => {
+export async function loader({request}: LoaderFunctionArgs) {
 	const {client} = await requireUser(request)
 
 	const contacts = await prisma.contact.findMany({
@@ -25,9 +25,9 @@ export const loader = defineLoader(async ({request}) => {
 	})
 
 	return data({contacts})
-})
+}
 
-export const action = defineAction(async ({request}) => {
+export async function action({request}: ActionFunctionArgs) {
 	await requireUser(request)
 
 	const contactsSession = await contactsStorage.getSession(
@@ -69,4 +69,4 @@ export const action = defineAction(async ({request}) => {
 			},
 		},
 	)
-})
+}

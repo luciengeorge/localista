@@ -1,8 +1,5 @@
 import {Add01Icon, CalendarAdd01Icon} from '@hugeicons/react'
-import {
-	unstable_data as data,
-	unstable_defineLoader as defineLoader,
-} from '@remix-run/node'
+import {unstable_data as data, type LoaderFunctionArgs} from '@remix-run/node'
 import {Link, useLoaderData} from '@remix-run/react'
 import homebgAssetUrl from '~/assets/images/home_bg.svg'
 import {EventCard} from '~/components/event_card'
@@ -14,7 +11,7 @@ import {requireUser} from '~/utils/auth.server.ts'
 import {prisma} from '~/utils/db.server.ts'
 import {cn, getLocaleFromRequest, isEmpty} from '~/utils/misc'
 
-export const loader = defineLoader(async ({request}) => {
+export async function loader({request}: LoaderFunctionArgs) {
 	const {client} = await requireUser(request)
 	const locale = getLocaleFromRequest(request)
 	const events = await prisma.event.findMany({
@@ -49,7 +46,7 @@ export const loader = defineLoader(async ({request}) => {
 	})
 
 	return data({events, locale})
-})
+}
 
 export default function Events() {
 	const {events, locale} = useLoaderData<typeof loader>()

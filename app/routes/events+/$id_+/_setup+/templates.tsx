@@ -1,7 +1,7 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {ArrowLeft01Icon, Mail01Icon} from '@hugeicons/react'
 import {ChevronRightIcon} from '@radix-ui/react-icons'
-import {unstable_defineLoader as defineLoader} from '@remix-run/node'
+import {type LoaderFunctionArgs} from '@remix-run/node'
 import {Link, Outlet, useLoaderData, useMatches} from '@remix-run/react'
 import {Fragment} from 'react/jsx-runtime'
 import {z} from 'zod'
@@ -83,13 +83,13 @@ export const channels = [
 	},
 ]
 
-export const loader = defineLoader(async ({request, params}) => {
+export async function loader({request, params}: LoaderFunctionArgs) {
 	await requireUser(request)
 	const eventId = params.id
 	invariantResponse(eventId, 'Event ID is required', {status: 400})
 
 	return {eventId}
-})
+}
 
 export default function Templates() {
 	const {eventId} = useLoaderData<typeof loader>()

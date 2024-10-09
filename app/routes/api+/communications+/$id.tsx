@@ -1,9 +1,9 @@
 import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
 import {
+	type ActionFunctionArgs,
 	unstable_data as data,
-	unstable_defineAction as defineAction,
-	unstable_defineLoader as defineLoader,
+	type LoaderFunctionArgs,
 	redirect,
 } from '@remix-run/node'
 import {z} from 'zod'
@@ -19,7 +19,7 @@ export const CommunicationSchema = z.object({
 	previewText: z.string(),
 })
 
-export const loader = defineLoader(async ({request, params}) => {
+export async function loader({request, params}: LoaderFunctionArgs) {
 	await requireUser(request)
 	const communicationId = params.id
 	invariantResponse(communicationId, 'Communication ID is required', {
@@ -40,8 +40,8 @@ export const loader = defineLoader(async ({request, params}) => {
 	invariantResponse(communication, 'Communication not found', {status: 404})
 
 	return redirect(`/events/${communication.guest.eventId}/campaign`)
-})
-export const action = defineAction(async ({request, params}) => {
+}
+export async function action({request, params}: ActionFunctionArgs) {
 	await requireUser(request)
 	const formData = await validatePostRequest(request)
 	const communicationId = params.id
@@ -85,7 +85,7 @@ export const action = defineAction(async ({request, params}) => {
 			description: 'The communication has been updated',
 		}),
 	})
-})
+}
 
 export default function Communication() {
 	return null

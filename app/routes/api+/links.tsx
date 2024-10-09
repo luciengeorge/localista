@@ -1,4 +1,4 @@
-import {unstable_defineLoader as defineLoader, json} from '@remix-run/node'
+import {unstable_data as data, type LoaderFunctionArgs} from '@remix-run/node'
 import ogs from 'open-graph-scraper'
 import {z} from 'zod'
 import {requireUser} from '~/utils/auth.server'
@@ -11,7 +11,7 @@ const LinkSchema = z
 	})
 	.transform(value => value.toLowerCase().trim())
 
-export const loader = defineLoader(async ({request}) => {
+export async function loader({request}: LoaderFunctionArgs) {
 	await requireUser(request)
 
 	const url = new URL(request.url)
@@ -19,7 +19,7 @@ export const loader = defineLoader(async ({request}) => {
 	const href = searchParams.get('href')
 	const parsedhref = LinkSchema.safeParse(href)
 	if (!href || !parsedhref.success) {
-		return json(
+		return data(
 			{
 				status: 'error',
 				error: 'No href provided',
@@ -30,9 +30,9 @@ export const loader = defineLoader(async ({request}) => {
 
 	try {
 		const response = await ogs({url: href})
-		return json({status: 'success', result: response.result} as const)
+		return data({status: 'success', result: response.result} as const)
 	} catch {
-		return json(
+		return data(
 			{
 				status: 'error',
 				error: 'Error fetching metadata',
@@ -40,4 +40,4 @@ export const loader = defineLoader(async ({request}) => {
 			{status: 500},
 		)
 	}
-})
+}

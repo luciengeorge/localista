@@ -10,9 +10,9 @@ import {
 	UnavailableIcon,
 } from '@hugeicons/react'
 import {
+	type ActionFunctionArgs,
 	unstable_data as data,
-	unstable_defineAction as defineAction,
-	unstable_defineLoader as defineLoader,
+	type LoaderFunctionArgs,
 } from '@remix-run/node'
 import {Link, useLoaderData, useSearchParams} from '@remix-run/react'
 import {useEffect} from 'react'
@@ -37,7 +37,7 @@ import {createToastHeaders} from '~/utils/toast.server'
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 
-export const loader = defineLoader(async ({request, params}) => {
+export async function loader({request, params}: LoaderFunctionArgs) {
 	const {user} = await requireUser(request)
 	const eventId = params.id
 	const url = new URL(request.url)
@@ -141,9 +141,9 @@ export const loader = defineLoader(async ({request, params}) => {
 		: null
 
 	return data({event, emailAccount, user, selectedGuest})
-})
+}
 
-export const action = defineAction(async ({request, params}) => {
+export async function action({request, params}: ActionFunctionArgs) {
 	const {user} = await requireUser(request)
 	await validatePostRequest(request)
 
@@ -185,7 +185,7 @@ export const action = defineAction(async ({request, params}) => {
 			}),
 		},
 	)
-})
+}
 
 export default function Campaign() {
 	const {event, selectedGuest, emailAccount} = useLoaderData<typeof loader>()

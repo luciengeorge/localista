@@ -3,7 +3,7 @@ import {GroupForm, action} from '~/routes/groups+/__group_form'
 import {requireUser} from '~/utils/auth.server'
 
 import {UserGroupIcon} from '@hugeicons/react'
-import {unstable_defineLoader as defineLoader} from '@remix-run/node'
+import {type LoaderFunctionArgs} from '@remix-run/node'
 import {useEffect, useState} from 'react'
 import {
 	Dialog,
@@ -14,11 +14,11 @@ import {
 
 export {action}
 
-export const loader = defineLoader(async ({request}) => {
+export async function loader({request}: LoaderFunctionArgs) {
 	await requireUser(request)
 
 	return {}
-})
+}
 
 export default function GroupNew() {
 	const [open, setOpen] = useState(false)

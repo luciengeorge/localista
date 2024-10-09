@@ -1,11 +1,10 @@
 import {
+	type ActionFunctionArgs,
 	unstable_data as data,
-	unstable_defineAction as defineAction,
-	unstable_defineLoader as defineLoader,
-	json,
-	redirect,
 	type LinksFunction,
+	type LoaderFunctionArgs,
 	type MetaFunction,
+	redirect,
 } from '@remix-run/node'
 import {
 	Links,
@@ -192,7 +191,7 @@ export const meta: MetaFunction<typeof loader> = ({data}) => {
 
 export const shouldRevalidate: ShouldRevalidateFunction = () => true
 
-export const loader = defineLoader(async ({request}) => {
+export async function loader({request}: LoaderFunctionArgs) {
 	const ENV = getEnv()
 	const user = await getUser(request)
 	const {toast, headers: toastHeaders} = await getToast(request)
@@ -251,14 +250,14 @@ export const loader = defineLoader(async ({request}) => {
 			),
 		},
 	)
-})
+}
 
-export const action = defineAction(async ({request}) => {
+export async function action({request}: ActionFunctionArgs) {
 	await requireUser(request)
 	const formData = await validatePostRequest(request)
 	const submission = parseWithZod(formData, {schema: NavbarSchema})
 	if (submission.status !== 'success') {
-		return json(
+		return data(
 			{
 				status: 'error',
 				result: submission.reply(),
@@ -278,7 +277,7 @@ export const action = defineAction(async ({request}) => {
 		request.headers.get('cookie'),
 	)
 	navbarSession.set(navCookieKey, expanded === 'true')
-	return json(
+	return data(
 		{
 			status: 'success',
 			result: submission,
@@ -291,7 +290,7 @@ export const action = defineAction(async ({request}) => {
 			},
 		},
 	)
-})
+}
 
 export function Document({
 	children,

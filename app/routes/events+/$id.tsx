@@ -9,9 +9,9 @@ import {
 	ViewIcon,
 } from '@hugeicons/react'
 import {
-	unstable_defineAction as defineAction,
-	unstable_defineLoader as defineLoader,
+	type ActionFunctionArgs,
 	type LinksFunction,
+	type LoaderFunctionArgs,
 } from '@remix-run/node'
 import {Link, Outlet, useLoaderData} from '@remix-run/react'
 import {google, ics, office365, outlook, yahoo} from 'calendar-link'
@@ -55,7 +55,7 @@ export const links: LinksFunction = () => {
 	return [{rel: 'stylesheet', href: calendarStylesheetUrl}]
 }
 
-export const loader = defineLoader(async ({request, params}) => {
+export async function loader({request, params}: LoaderFunctionArgs) {
 	const id = params.id
 	invariantResponse(id, 'Event ID is required', {status: 400})
 
@@ -101,9 +101,9 @@ export const loader = defineLoader(async ({request, params}) => {
 	invariantResponse(event, 'Event not found', {status: 404})
 
 	return {event, locale, apiKey: process.env.GOOGLE_MAPS_API_KEY}
-})
+}
 
-export const action = defineAction(async ({request, params}) => {
+export async function action({request, params}: ActionFunctionArgs) {
 	const id = params.id
 	invariantResponse(id, 'Event ID is required', {status: 400})
 
@@ -125,7 +125,7 @@ export const action = defineAction(async ({request, params}) => {
 		status: 'success',
 		description: 'The event has been successfully deleted',
 	})
-})
+}
 
 export default function EventDetails() {
 	const {event, apiKey, locale} = useLoaderData<typeof loader>()

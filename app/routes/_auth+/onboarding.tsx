@@ -3,8 +3,9 @@ import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
 import {
 	unstable_data as data,
-	json,
 	redirect,
+	type ActionFunctionArgs,
+	type LoaderFunctionArgs,
 	type MetaFunction,
 } from '@remix-run/node'
 import {
@@ -40,10 +41,6 @@ import {
 } from '~/utils/verify.server.ts'
 import {type VerifyFunctionArgs} from './verify.tsx'
 
-import {
-	unstable_defineAction as defineAction,
-	unstable_defineLoader as defineLoader,
-} from '@remix-run/node'
 import {validatePostRequest} from '~/utils/forms.server.ts'
 
 export const meta: MetaFunction = ({matches}) => {
@@ -101,13 +98,13 @@ const requireOnboardingEmail = serverOnly$(async (request: Request) => {
 	return email
 })
 
-export const loader = defineLoader(async ({request}) => {
+export async function loader({request}: LoaderFunctionArgs) {
 	const email = await requireOnboardingEmail!(request)
 
 	return data({email})
-})
+}
 
-export const action = defineAction(async ({request}) => {
+export async function action({request}: ActionFunctionArgs) {
 	const email = await requireOnboardingEmail!(request)
 	const formData = await validatePostRequest(request)
 
@@ -135,7 +132,7 @@ export const action = defineAction(async ({request}) => {
 	})
 
 	if (submission.status !== 'success' || !submission.value.session) {
-		return json(
+		return data(
 			{
 				result: submission.reply({
 					hideFields: ['password', 'confirmPassword'],
@@ -176,7 +173,7 @@ export const action = defineAction(async ({request}) => {
 		},
 		{headers},
 	)
-})
+}
 
 export default function Onboarding() {
 	const actionData = useActionData<typeof action>()

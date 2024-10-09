@@ -1,7 +1,7 @@
 import {
+	type ActionFunctionArgs,
 	unstable_data as data,
-	unstable_defineAction as defineAction,
-	unstable_defineLoader as defineLoader,
+	type LoaderFunctionArgs,
 	redirect,
 } from '@remix-run/node'
 import {requireUser} from '~/utils/auth.server'
@@ -14,13 +14,13 @@ import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {createToastHeaders, redirectWithToast} from '~/utils/toast.server'
 
-export const loader = defineLoader(async ({request}) => {
+export async function loader({request}: LoaderFunctionArgs) {
 	await requireUser(request)
 	const referrer = getReferrerRoute(request)
 	return redirect(referrer)
-})
+}
 
-export const action = defineAction(async ({request, params}) => {
+export async function action({request, params}: ActionFunctionArgs) {
 	const {client} = await requireUser(request)
 	const id = params.id
 	invariantResponse(id, 'Group ID is required', {status: 400})
@@ -81,4 +81,4 @@ export const action = defineAction(async ({request, params}) => {
 			'set-cookie': await contactsStorage.destroySession(contactsSession),
 		}),
 	})
-})
+}

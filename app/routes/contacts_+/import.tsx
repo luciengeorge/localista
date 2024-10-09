@@ -5,12 +5,13 @@ import {
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {Channel, CustomFieldDataType, CustomFieldType} from '@prisma/client'
+import {type ActionFunctionArgs, type LoaderFunctionArgs} from '@remix-run/node'
 import {
-	unstable_defineAction as defineAction,
-	unstable_defineLoader as defineLoader,
-	json,
-} from '@remix-run/node'
-import {Link, useFetcher, useLoaderData} from '@remix-run/react'
+	Link,
+	unstable_data as data,
+	useFetcher,
+	useLoaderData,
+} from '@remix-run/react'
 import {camelCase, capitalCase} from 'change-case'
 import parsecurrency from 'parsecurrency'
 
@@ -110,16 +111,16 @@ export function matchFields(
 	return matches
 }
 
-export const loader = defineLoader(async ({request}) => {
+export async function loader({request}: LoaderFunctionArgs) {
 	await requireUser(request)
 
 	const url = new URL(request.url)
 	const searchParams = url.searchParams
 	const redirectTo = searchParams.get('redirectTo')
 	return {redirectTo}
-})
+}
 
-export const action = defineAction(async ({request}) => {
+export async function action({request}: ActionFunctionArgs) {
 	const {client} = await requireUser(request)
 	const formData = await validatePostRequest(request)
 	const submission = await parseWithZod(formData, {
@@ -190,7 +191,7 @@ export const action = defineAction(async ({request}) => {
 	})
 
 	if (submission.status !== 'success') {
-		return json(
+		return data(
 			{
 				result: submission.reply(),
 			},
@@ -338,7 +339,8 @@ export const action = defineAction(async ({request}) => {
 		title: 'Your contacts are being imported',
 		description: `We're importing your contacts. This may take a few minutes.`,
 	})
-})
+}
+
 export default function ContactImport() {
 	const {redirectTo} = useLoaderData<typeof loader>()
 	const [files, setFiles] = useState<Array<File>>([])

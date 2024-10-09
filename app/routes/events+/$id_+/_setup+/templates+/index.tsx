@@ -1,4 +1,4 @@
-import {unstable_defineLoader as defineLoader} from '@remix-run/node'
+import {type LoaderFunctionArgs} from '@remix-run/node'
 import {Link} from '@remix-run/react'
 import {buttonVariants} from '~/components/ui/button'
 import {Card, CardContent, CardHeader} from '~/components/ui/card'
@@ -6,11 +6,11 @@ import {requireUser} from '~/utils/auth.server'
 import {cn} from '~/utils/misc'
 import {channels} from '../templates'
 
-export const loader = defineLoader(async ({request}) => {
+export async function loader({request}: LoaderFunctionArgs) {
 	await requireUser(request)
 
 	return {}
-})
+}
 
 export default function TemplatesIndex() {
 	return (

@@ -11,10 +11,10 @@ import {
 	TimeRelation,
 } from '@prisma/client'
 import {
+	type ActionFunctionArgs,
 	unstable_data as data,
-	unstable_defineAction as defineAction,
-	unstable_defineLoader as defineLoader,
 	json,
+	type LoaderFunctionArgs,
 } from '@remix-run/node'
 import {useLoaderData, useSearchParams} from '@remix-run/react'
 import {captureException} from '@sentry/remix'
@@ -140,7 +140,7 @@ function getCommunicationChannel(slug: z.infer<typeof SlugSchema>): Channel {
 	}
 }
 
-export const loader = defineLoader(async ({request, params}) => {
+export async function loader({request, params}: LoaderFunctionArgs) {
 	const {user} = await requireUser(request)
 
 	const slug = params.slug
@@ -212,9 +212,9 @@ export const loader = defineLoader(async ({request, params}) => {
 		userId: user.id,
 		tab: tabResult.data,
 	})
-})
+}
 
-export const action = defineAction(async ({request, params}) => {
+export async function action({request, params}: ActionFunctionArgs) {
 	await requireUser(request)
 	const formData = await validatePostRequest(request)
 	const eventId = params.id
@@ -456,7 +456,7 @@ export const action = defineAction(async ({request, params}) => {
 			description: 'Your templates have been saved successfully',
 		}),
 	})
-})
+}
 
 export default function Template() {
 	const {slug, tab} = useLoaderData<typeof loader>()

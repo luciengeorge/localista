@@ -1,6 +1,6 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {UserGroupIcon} from '@hugeicons/react'
-import {unstable_defineLoader as defineLoader} from '@remix-run/node'
+import {type LoaderFunctionArgs} from '@remix-run/node'
 import {useLoaderData, useNavigate} from '@remix-run/react'
 import {useEffect, useState} from 'react'
 import {
@@ -15,7 +15,7 @@ import {prisma} from '~/utils/db.server'
 
 export {action}
 
-export const loader = defineLoader(async ({request, params}) => {
+export async function loader({request, params}: LoaderFunctionArgs) {
 	const {client} = await requireUser(request)
 
 	const groupId = params.id
@@ -57,7 +57,7 @@ export const loader = defineLoader(async ({request, params}) => {
 	invariantResponse(group, 'Not Found', {status: 404})
 
 	return {group}
-})
+}
 export default function EditGroup() {
 	const {group} = useLoaderData<typeof loader>()
 	const [open, setOpen] = useState(false)

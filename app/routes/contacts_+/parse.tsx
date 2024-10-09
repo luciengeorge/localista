@@ -1,13 +1,13 @@
 import {parseWithZod} from '@conform-to/zod'
 import {
+	type ActionFunctionArgs,
 	unstable_createMemoryUploadHandler as createMemoryUploadHandler,
-	unstable_defineAction as defineAction,
-	unstable_defineLoader as defineLoader,
-	json,
+	unstable_data as data,
+	type LoaderFunctionArgs,
 	unstable_parseMultipartFormData as parseMultipartFormData,
 	redirect,
 } from '@remix-run/node'
-import {CsvError, parse, type Info, type Options} from 'csv-parse'
+import {CsvError, type Info, type Options, parse} from 'csv-parse'
 import {z} from 'zod'
 import {requireUser} from '~/utils/auth.server'
 import {validateCSRF} from '~/utils/csrf.server'
@@ -66,13 +66,13 @@ async function parseCSV(content: string): Promise<CsvParserResult> {
 	})
 }
 
-export const loader = defineLoader(async ({request}) => {
+export async function loader({request}: LoaderFunctionArgs) {
 	await requireUser(request)
 
 	return redirect('/contacts/import')
-})
+}
 
-export const action = defineAction(async ({request}) => {
+export async function action({request}: ActionFunctionArgs) {
 	await requireUser(request)
 
 	const uploadHandler = createMemoryUploadHandler({
@@ -117,7 +117,7 @@ export const action = defineAction(async ({request}) => {
 	})
 
 	if (submission.status !== 'success') {
-		return json(
+		return data(
 			{
 				status: 'error',
 				result: submission.reply(),
@@ -128,7 +128,7 @@ export const action = defineAction(async ({request}) => {
 		)
 	}
 
-	return json({status: 'success', result: submission.value} as const, {
+	return data({status: 'success', result: submission.value} as const, {
 		status: 200,
 	})
-})
+}

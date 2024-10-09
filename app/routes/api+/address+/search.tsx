@@ -1,8 +1,8 @@
 import {parseWithZod} from '@conform-to/zod'
 import {
-	unstable_defineAction as defineAction,
-	unstable_defineLoader as defineLoader,
-	json,
+	type ActionFunctionArgs,
+	unstable_data as data,
+	type LoaderFunctionArgs,
 	redirect,
 } from '@remix-run/node'
 import ky from 'ky'
@@ -52,26 +52,26 @@ async function getPredictions(query: string) {
 	}
 }
 
-export const loader = defineLoader(async ({request}) => {
+export async function loader({request}: LoaderFunctionArgs) {
 	await requireUser(request)
 
 	return redirect('/')
-})
+}
 
-export const action = defineAction(async ({request}) => {
+export async function action({request}: ActionFunctionArgs) {
 	await requireUser(request)
 	const formData = await request.formData()
 	await validateCSRF(formData, request.headers)
 
 	const submission = parseWithZod(formData, {schema: QuerySchema})
 	if (submission.status !== 'success') {
-		return json(
+		return data(
 			{status: 'error', predictions: [] as ComboboxRecord[]} as const,
 			{status: submission.status === 'error' ? 400 : 200},
 		)
 	}
 	const predictionsData = await getPredictions(submission.value.query)
-	return json({...predictionsData, status: 'success'} as const, {
+	return data({...predictionsData, status: 'success'} as const, {
 		status: predictionsData.status === 'success' ? 200 : 500,
 	})
-})
+}

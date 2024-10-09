@@ -22,11 +22,16 @@ import {
 } from '@prisma/client'
 import {
 	unstable_createMemoryUploadHandler as createMemoryUploadHandler,
-	unstable_defineAction as defineAction,
-	json,
 	unstable_parseMultipartFormData as parseMultipartFormData,
+	type ActionFunctionArgs,
 } from '@remix-run/node'
-import {Form, Link, useActionData, useFetcher} from '@remix-run/react'
+import {
+	Form,
+	Link,
+	unstable_data as data,
+	useActionData,
+	useFetcher,
+} from '@remix-run/react'
 import {format, isAfter} from 'date-fns'
 import {fromZonedTime, toZonedTime} from 'date-fns-tz'
 import DomPurify from 'isomorphic-dompurify'
@@ -128,85 +133,60 @@ export const EventFormSchema = z
 		}
 	})
 
-export const action = serverOnly$(
-	defineAction(async ({request, params}) => {
-		const {client, user} = await requireUser(request)
-		const uploadHandler = createMemoryUploadHandler({
-			maxPartSize: MAX_FILE_SIZE,
-		})
-		const eventId = params.id
+export const action = serverOnly$(async function ({
+	request,
+	params,
+}: ActionFunctionArgs) {
+	const {client, user} = await requireUser(request)
+	const uploadHandler = createMemoryUploadHandler({
+		maxPartSize: MAX_FILE_SIZE,
+	})
+	const eventId = params.id
 
-		const formData = await parseMultipartFormData(request, uploadHandler)
-		await validateCSRF(formData, request.headers)
-		checkHoneypot(formData)
+	const formData = await parseMultipartFormData(request, uploadHandler)
+	await validateCSRF(formData, request.headers)
+	checkHoneypot(formData)
 
-		const submission = await parseWithZod(formData, {
-			schema: EventFormSchema.transform(async (data, ctx) => {
-				const timezones = moment.tz.names()
-				if (!timezones.includes(data.timezone)) {
-					ctx.addIssue({
-						path: ['timezone'],
-						code: z.ZodIssueCode.custom,
-						message: 'Invalid timezone',
-					})
-					return z.NEVER
-				}
-				if (!eventId && isAfter(new Date(), data.startDate)) {
-					ctx.addIssue({
-						path: ['startDate'],
-						code: z.ZodIssueCode.custom,
-						message: 'Start date must be in the future',
-					})
-					return z.NEVER
-				}
+	const submission = await parseWithZod(formData, {
+		schema: EventFormSchema.transform(async (data, ctx) => {
+			const timezones = moment.tz.names()
+			if (!timezones.includes(data.timezone)) {
+				ctx.addIssue({
+					path: ['timezone'],
+					code: z.ZodIssueCode.custom,
+					message: 'Invalid timezone',
+				})
+				return z.NEVER
+			}
+			if (!eventId && isAfter(new Date(), data.startDate)) {
+				ctx.addIssue({
+					path: ['startDate'],
+					code: z.ZodIssueCode.custom,
+					message: 'Start date must be in the future',
+				})
+				return z.NEVER
+			}
 
-				if (!eventId && isAfter(new Date(), data.endDate)) {
-					ctx.addIssue({
-						path: ['endDate'],
-						code: z.ZodIssueCode.custom,
-						message: 'End date must be in the future',
-					})
-					return z.NEVER
-				}
+			if (!eventId && isAfter(new Date(), data.endDate)) {
+				ctx.addIssue({
+					path: ['endDate'],
+					code: z.ZodIssueCode.custom,
+					message: 'End date must be in the future',
+				})
+				return z.NEVER
+			}
 
-				const startDateUtc = fromZonedTime(data.startDate, data.timezone)
-				const endDateUtc = fromZonedTime(data.endDate, data.timezone)
+			const startDateUtc = fromZonedTime(data.startDate, data.timezone)
+			const endDateUtc = fromZonedTime(data.endDate, data.timezone)
 
-				const file = data.image.file
-				let imageData
-				if (file && file.size > 0) {
-					const body = new FormData()
-					body.append('file', file)
-					try {
-						const result = await uploadToCloudflare(body)
-						if (!result.success) {
-							ctx.addIssue({
-								path: ['image', 'file'],
-								code: z.ZodIssueCode.custom,
-								message: 'Failed to upload image',
-							})
-							return z.NEVER
-						}
-						if (!result.data.success && result.data.errors) {
-							ctx.addIssue({
-								path: ['image', 'file'],
-								code: z.ZodIssueCode.custom,
-								message:
-									result.data.errors[0]?.message ?? 'Failed to upload image',
-							})
-							return z.NEVER
-						}
-						imageData = result.data.result
-						if (data.image.id) {
-							const imageToDelete = await prisma.eventImage.findUnique({
-								where: {id: data.image.id},
-								select: {cloudflareId: true},
-							})
-							await deleteCloudflareImageTask.trigger({
-								cloudflareImageId: imageToDelete?.cloudflareId,
-							})
-						}
-					} catch (error) {
+			const file = data.image.file
+			let imageData
+			if (file && file.size > 0) {
+				const body = new FormData()
+				body.append('file', file)
+				try {
+					const result = await uploadToCloudflare(body)
+					if (!result.success) {
 						ctx.addIssue({
 							path: ['image', 'file'],
 							code: z.ZodIssueCode.custom,
@@ -214,109 +194,135 @@ export const action = serverOnly$(
 						})
 						return z.NEVER
 					}
+					if (!result.data.success && result.data.errors) {
+						ctx.addIssue({
+							path: ['image', 'file'],
+							code: z.ZodIssueCode.custom,
+							message:
+								result.data.errors[0]?.message ?? 'Failed to upload image',
+						})
+						return z.NEVER
+					}
+					imageData = result.data.result
+					if (data.image.id) {
+						const imageToDelete = await prisma.eventImage.findUnique({
+							where: {id: data.image.id},
+							select: {cloudflareId: true},
+						})
+						await deleteCloudflareImageTask.trigger({
+							cloudflareImageId: imageToDelete?.cloudflareId,
+						})
+					}
+				} catch (error) {
+					ctx.addIssue({
+						path: ['image', 'file'],
+						code: z.ZodIssueCode.custom,
+						message: 'Failed to upload image',
+					})
+					return z.NEVER
 				}
+			}
 
-				return {
-					...data,
-					id: eventId || '__new_event__',
-					startDate: startDateUtc,
-					endDate: endDateUtc,
-					clientId: client.id,
-					draft: data.submit === SubmitSchema.Values.draft,
-					description: data.description
-						? DomPurify.sanitize(data.description, {
-								ADD_ATTR: ['target'],
-							})
-						: undefined,
-					address: {
-						...data.address,
-					},
-					userId: user.id,
-					image: imageData
-						? {
-								...imageData,
-								id: data.image.id,
-								cloudflareId: imageData.id,
-								uploadedAt: imageData?.uploaded
-									? new Date(imageData?.uploaded)
-									: new Date(),
-								variants:
-									imageData?.variants.map(variant => ({
-										url: variant,
-									})) ?? [],
-							}
-						: undefined,
-				}
-			}),
-			async: true,
-		})
-
-		if (submission.status !== 'success') {
-			return json(
-				{
-					result: submission.reply(),
-				},
-				{
-					status: submission.status === 'error' ? 400 : 200,
-				},
-			)
-		}
-
-		const {id, submit, address, image, ...eventData} = submission.value
-
-		const imageData = image
-			? {
-					filename: image.filename,
-					cloudflareId: image.cloudflareId,
-					uploadedAt: image.uploadedAt,
-					requiredSignedURLs: image.requireSignedURLs ?? false,
-					variants: {
-						create: image.variants,
-					},
-				}
-			: undefined
-
-		const event = await prisma.event.upsert({
-			where: {id},
-			create: {
-				...eventData,
-				image: {
-					create: imageData,
-				},
+			return {
+				...data,
+				id: eventId || '__new_event__',
+				startDate: startDateUtc,
+				endDate: endDateUtc,
+				clientId: client.id,
+				draft: data.submit === SubmitSchema.Values.draft,
+				description: data.description
+					? DomPurify.sanitize(data.description, {
+							ADD_ATTR: ['target'],
+						})
+					: undefined,
 				address: {
-					create: address,
+					...data.address,
 				},
-			},
-			update: {
-				...eventData,
-				image: {
-					...(image?.id ? {delete: {id: image.id}} : {}),
-					create: imageData,
-				},
-				address: {
-					update: address,
-				},
-			},
-			select: {
-				id: true,
-				title: true,
-				startDate: true,
-				timezone: true,
-				draft: true,
-			},
-		})
+				userId: user.id,
+				image: imageData
+					? {
+							...imageData,
+							id: data.image.id,
+							cloudflareId: imageData.id,
+							uploadedAt: imageData?.uploaded
+								? new Date(imageData?.uploaded)
+								: new Date(),
+							variants:
+								imageData?.variants.map(variant => ({
+									url: variant,
+								})) ?? [],
+						}
+					: undefined,
+			}
+		}),
+		async: true,
+	})
 
-		const startDate = format(
-			toZonedTime(event.startDate, event.timezone),
-			"EEEE, MMMM do, yyyy 'at' h:mm a",
+	if (submission.status !== 'success') {
+		return data(
+			{
+				result: submission.reply(),
+			},
+			{
+				status: submission.status === 'error' ? 400 : 200,
+			},
 		)
+	}
 
-		return await redirectWithToast(`/events/${event.id}`, {
-			title: `Your event was successfully ${event.draft ? 'saved as draft' : id == '__new_event__' ? 'created' : 'updated'}!`,
-			description: `${event.title} will happen on ${startDate}`,
-		})
-	}),
-)
+	const {id, submit, address, image, ...eventData} = submission.value
+
+	const imageData = image
+		? {
+				filename: image.filename,
+				cloudflareId: image.cloudflareId,
+				uploadedAt: image.uploadedAt,
+				requiredSignedURLs: image.requireSignedURLs ?? false,
+				variants: {
+					create: image.variants,
+				},
+			}
+		: undefined
+
+	const event = await prisma.event.upsert({
+		where: {id},
+		create: {
+			...eventData,
+			image: {
+				create: imageData,
+			},
+			address: {
+				create: address,
+			},
+		},
+		update: {
+			...eventData,
+			image: {
+				...(image?.id ? {delete: {id: image.id}} : {}),
+				create: imageData,
+			},
+			address: {
+				update: address,
+			},
+		},
+		select: {
+			id: true,
+			title: true,
+			startDate: true,
+			timezone: true,
+			draft: true,
+		},
+	})
+
+	const startDate = format(
+		toZonedTime(event.startDate, event.timezone),
+		"EEEE, MMMM do, yyyy 'at' h:mm a",
+	)
+
+	return await redirectWithToast(`/events/${event.id}`, {
+		title: `Your event was successfully ${event.draft ? 'saved as draft' : id == '__new_event__' ? 'created' : 'updated'}!`,
+		description: `${event.title} will happen on ${startDate}`,
+	})
+})
 
 export function EventForm({
 	event,
@@ -429,6 +435,7 @@ export function EventForm({
 				action: '/api/address/place',
 				encType: 'multipart/form-data',
 			})
+			setOpen(false)
 		},
 		[csrfToken, placeDetailsFetcher],
 	)
@@ -527,7 +534,12 @@ export function EventForm({
 						<fieldset {...getFieldsetProps(fields.address)}>
 							<Popover open={open} onOpenChange={setOpen}>
 								<Label>Address</Label>
-								<PopoverTrigger className="w-full flex items-center justify-between h-9 rounded-md border border-input bg-white/50 px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-gray-400 focus:!border-input focus:!outline-none focus:!ring-1 focus:!ring-ring focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 mt-2">
+								<PopoverTrigger
+									className={cn(
+										'w-full flex items-center justify-between h-9 rounded-md border border-input bg-white/50 px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-gray-400 focus:!border-input focus:!outline-none focus:!ring-1 focus:!ring-ring focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 mt-2',
+										{'!text-gray-400': !placeId.value && !street.value},
+									)}
+								>
 									{placeId.value && street.value
 										? `${street.value}`
 										: '123 Main st, New York, NY'}

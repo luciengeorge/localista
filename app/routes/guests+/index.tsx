@@ -1,8 +1,8 @@
 import {parseWithZod} from '@conform-to/zod'
 import {
-	unstable_defineAction as defineAction,
-	unstable_defineLoader as defineLoader,
-	json,
+	type ActionFunctionArgs,
+	unstable_data as data,
+	type LoaderFunctionArgs,
 	redirect,
 } from '@remix-run/node'
 import {z} from 'zod'
@@ -18,17 +18,17 @@ export const BulkDeleteGuestsSchema = z.object({
 	selectedGuestIds: StringToJSONSchema.pipe(z.array(z.string())),
 })
 
-export const loader = defineLoader(async ({request}) => {
+export async function loader({request}: LoaderFunctionArgs) {
 	await requireUser(request)
 	return redirect('/events')
-})
+}
 
-export const action = defineAction(async ({request}) => {
+export async function action({request}: ActionFunctionArgs) {
 	await requireUser(request)
 	const formData = await validatePostRequest(request)
 	const submission = parseWithZod(formData, {schema: BulkDeleteGuestsSchema})
 	if (submission.status !== 'success') {
-		return json(
+		return data(
 			{
 				status: 'error',
 				result: submission.reply(),
@@ -53,7 +53,7 @@ export const action = defineAction(async ({request}) => {
 			},
 		})
 		.catch(async () => {
-			return json(
+			return data(
 				{
 					status: 'error',
 					message: 'Failed to delete guests',
@@ -72,4 +72,4 @@ export const action = defineAction(async ({request}) => {
 		status: 'success',
 		description: 'Guests removed from event.',
 	})
-})
+}

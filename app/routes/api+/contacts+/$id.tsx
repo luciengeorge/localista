@@ -1,8 +1,8 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {
+	type ActionFunctionArgs,
 	unstable_data as data,
-	unstable_defineAction as defineAction,
-	unstable_defineLoader as defineLoader,
+	type LoaderFunctionArgs,
 } from '@remix-run/node'
 import {Outlet} from '@remix-run/react'
 import {requireUser} from '~/utils/auth.server'
@@ -11,7 +11,7 @@ import {prisma} from '~/utils/db.server'
 import {checkHoneypot} from '~/utils/honeypot.server'
 import {redirectWithToast} from '~/utils/toast.server'
 
-export const loader = defineLoader(async ({request, params}) => {
+export async function loader({request, params}: LoaderFunctionArgs) {
 	const id = params.id
 	invariantResponse(id, 'Contact ID is required', {status: 400})
 
@@ -56,9 +56,9 @@ export const loader = defineLoader(async ({request, params}) => {
 	invariantResponse(contact, 'Contact not found', {status: 404})
 
 	return data({contact})
-})
+}
 
-export const action = defineAction(async ({request, params}) => {
+export async function action({request, params}: ActionFunctionArgs) {
 	const id = params.id
 	invariantResponse(id, 'Contact ID is required', {status: 400})
 
@@ -81,7 +81,7 @@ export const action = defineAction(async ({request, params}) => {
 		status: 'success',
 		description: 'The contact has been successfully deleted',
 	})
-})
+}
 
 export default function Contact() {
 	return <Outlet />

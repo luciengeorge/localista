@@ -1,9 +1,9 @@
 import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
 import {
-	unstable_defineAction as defineAction,
-	unstable_defineLoader as defineLoader,
-	json,
+	type ActionFunctionArgs,
+	unstable_data as data,
+	type LoaderFunctionArgs,
 	redirect,
 } from '@remix-run/node'
 import {z} from 'zod'
@@ -16,12 +16,12 @@ export const TagSchema = z.object({
 	name: z.string(),
 })
 
-export const loader = defineLoader(async ({request}) => {
+export async function loader({request}: LoaderFunctionArgs) {
 	await requireUser(request)
 	return redirect('/contacts')
-})
+}
 
-export const action = defineAction(async ({request, params}) => {
+export async function action({request, params}: ActionFunctionArgs) {
 	const {client} = await requireUser(request)
 
 	const contactId = params.id
@@ -82,7 +82,7 @@ export const action = defineAction(async ({request, params}) => {
 	})
 
 	if (submission.status !== 'success') {
-		return json({status: 'error', result: submission.reply()} as const, {
+		return data({status: 'error', result: submission.reply()} as const, {
 			status: submission.status === 'error' ? 400 : 200,
 			headers: await createToastHeaders({
 				description: 'There was an error adding the tag',
@@ -110,7 +110,7 @@ export const action = defineAction(async ({request, params}) => {
 		select: {id: true, tag: {select: {name: true}}},
 	})
 
-	return json(
+	return data(
 		{
 			status: 'success',
 			result: submission.reply({resetForm: true}),
@@ -124,4 +124,4 @@ export const action = defineAction(async ({request, params}) => {
 			}),
 		},
 	)
-})
+}

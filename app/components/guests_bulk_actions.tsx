@@ -77,7 +77,7 @@ export function GuestsBulkActions({
 								<input {...getInputProps(fields.eventId, {type: 'hidden'})} />
 								<input
 									{...getInputProps(fields.selectedGuestIds, {type: 'hidden'})}
-									value={selectedGuestIdsFields.value}
+									defaultValue={selectedGuestIdsFields.value}
 								/>
 								<button type="submit" className="flex items-center gap-2">
 									<UserMinus01Icon className="size-4" />{' '}
