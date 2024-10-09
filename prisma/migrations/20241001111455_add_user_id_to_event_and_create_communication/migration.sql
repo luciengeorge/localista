@@ -13,7 +13,18 @@
 ALTER TABLE "Address" DROP COLUMN "accountId";
 
 -- AlterTable
-ALTER TABLE "Event" ADD COLUMN     "userId" TEXT NOT NULL;
+ALTER TABLE "Event" ADD COLUMN     "userId" TEXT;
+
+-- Update existing Events with the id of the first User
+UPDATE "Event" e
+SET "userId" = (
+    SELECT id
+    FROM "User"
+    LIMIT 1
+);
+
+-- Make userId NOT NULL after updating
+ALTER TABLE "Event" ALTER COLUMN "userId" SET NOT NULL;
 
 -- AlterTable
 ALTER TABLE "Guest" ADD COLUMN     "channel" "Channel" NOT NULL DEFAULT 'EMAIL',
