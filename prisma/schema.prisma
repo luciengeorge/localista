@@ -194,9 +194,9 @@ model ContactCustomField {
 
 model Contact {
   id              String  @id @default(cuid())
-  email           String?
-  firstName       String?
-  lastName        String?
+  email           String
+  firstName       String
+  lastName        String
   birthdate       String?
   description     String?
   phone           String?
@@ -305,16 +305,17 @@ model Communication {
   id String @id @default(cuid())
 
   guestId       String
-  guest         Guest    @relation(fields: [guestId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  channel       Channel  @default(EMAIL)
+  guest         Guest     @relation(fields: [guestId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  channel       Channel   @default(EMAIL)
   messageId     String?
   body          String?
   rawBody       Json?
   subject       String?
   previewText   String?
   templateId    String
-  template      Template @relation(fields: [templateId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  template      Template  @relation(fields: [templateId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   triggerTaskId String?
+  clickedAt     DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

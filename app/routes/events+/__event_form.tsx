@@ -32,7 +32,7 @@ import {
 	useActionData,
 	useFetcher,
 } from '@remix-run/react'
-import {format, isAfter} from 'date-fns'
+import {format, isAfter, isEqual, startOfDay} from 'date-fns'
 import {fromZonedTime, toZonedTime} from 'date-fns-tz'
 import DomPurify from 'isomorphic-dompurify'
 import moment from 'moment-timezone'
@@ -80,7 +80,7 @@ import {cn, useIsPending} from '~/utils/misc'
 import {redirectWithToast} from '~/utils/toast.server.ts'
 
 export const MAX_FILE_SIZE = 1024 * 1024 * 5 // 5MB
-const DATE_FORMAT = "yyyy-MM-dd'T'HH:mm"
+export const DATE_FORMAT = "yyyy-MM-dd'T'HH:mm"
 
 export const ImageFieldsetSchema = z.object({
 	id: z.string().optional(),
@@ -408,7 +408,13 @@ export function EventForm({
 	const [showDescription, setShowDescription] = useState(
 		Boolean(event?.description),
 	)
-	const [isSingleDay, setIsSingleDay] = useState(false)
+	const [isSingleDay, setIsSingleDay] = useState(
+		Boolean(
+			event?.startDate &&
+				event?.endDate &&
+				isEqual(startOfDay(event.startDate), startOfDay(event.endDate)),
+		),
+	)
 	const onAddressChange = useCallback(
 		(query: string) => {
 			if (query === event?.address?.street) return
@@ -512,6 +518,7 @@ export function EventForm({
 								endDate={fields.endDate}
 								isSingleDay={isSingleDay}
 								setIsSingleDay={setIsSingleDay}
+								label="Event Date"
 							/>
 							<ComboboxField
 								inputProps={{

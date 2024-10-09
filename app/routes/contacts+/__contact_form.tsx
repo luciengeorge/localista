@@ -393,7 +393,6 @@ export function ContactForm({
 	)
 	const customFields = fields.customFields.getFieldList()
 	const Icon = contact ? UserEdit01Icon : UserAdd01Icon
-	console.log(contact)
 
 	return (
 		<div className="flex items-start w-full">

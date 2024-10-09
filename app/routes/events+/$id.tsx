@@ -319,7 +319,10 @@ export default function EventDetails() {
 						<div className="flex items-center w-full justify-end gap-3">
 							<Link
 								to="./edit"
-								className={cn(buttonVariants({variant: 'link'}), 'px-0')}
+								className={cn(
+									buttonVariants({variant: 'link', size: 'icon'}),
+									'px-0 bg-white/50 text-secondary-700 hover:text-primary',
+								)}
 							>
 								<span className="sr-only">Edit</span>
 								<PencilEdit01Icon className="size-6" />
@@ -327,7 +330,8 @@ export default function EventDetails() {
 							<Button
 								type="button"
 								variant="linkDestructive"
-								className="px-0"
+								size="icon"
+								className="px-0 bg-white/50 text-secondary-700 hover:text-destructive"
 								onClick={() => setOpen(true)}
 							>
 								<span className="sr-only">Delete</span>

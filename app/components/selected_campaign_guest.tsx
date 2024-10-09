@@ -1,6 +1,6 @@
 import {Cancel01Icon} from '@hugeicons/react'
 import {Link, useLoaderData, useSearchParams} from '@remix-run/react'
-import {type loader as campaignLoader} from '~/routes/events+/$id_+/campaign'
+import {type loader as campaignLoader} from '~/routes/events+/$id_+/_setup+/campaign'
 import {ContactAvatar} from './contact_avatar'
 import {Badge} from './ui/badge'
 

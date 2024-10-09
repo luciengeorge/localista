@@ -23,6 +23,8 @@ export const icons = {
 	telegram: TelegramIcon,
 }
 
+export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
+
 export async function loader({request}: LoaderFunctionArgs) {
 	const {user} = await requireUser(request)
 

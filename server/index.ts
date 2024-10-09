@@ -116,7 +116,7 @@ app.use(
 					...(MODE === 'development' ? ['ws:'] : []),
 					"'self'",
 					'https://*.amplitude.com',
-					'https://*o4507984947576832*.ingest.de.sentry.io',
+					'https://*.ingest.de.sentry.io',
 					...(MODE === 'development'
 						? [
 								'ws:',

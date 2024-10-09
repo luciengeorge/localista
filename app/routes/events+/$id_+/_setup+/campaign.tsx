@@ -72,6 +72,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 				select: {
 					id: true,
 					channel: true,
+					rsvp: true,
 					communications: {
 						select: {
 							id: true,

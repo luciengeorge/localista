@@ -27,6 +27,7 @@ export function EmailTemplates({type}: {type: TemplateType}) {
 		slug,
 		eventId,
 		type,
+		timezone: event.timezone,
 	})
 	const [form, fields] = useForm({
 		id: 'templates',
@@ -37,7 +38,6 @@ export function EmailTemplates({type}: {type: TemplateType}) {
 			templates: defaultTemplates,
 		},
 		onValidate({formData}) {
-			console.log(parseWithZod(formData, {schema: TemplateFormSchema}))
 			return parseWithZod(formData, {schema: TemplateFormSchema})
 		},
 	})

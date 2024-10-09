@@ -13,18 +13,20 @@ import {
 import {
 	type ActionFunctionArgs,
 	unstable_data as data,
-	json,
 	type LoaderFunctionArgs,
 } from '@remix-run/node'
 import {useLoaderData, useSearchParams} from '@remix-run/react'
 import {captureException} from '@sentry/remix'
 import {capitalCase} from 'change-case'
+import {format, isBefore} from 'date-fns'
+import {fromZonedTime, toZonedTime} from 'date-fns-tz'
 import {useCallback} from 'react'
 import {match} from 'ts-pattern'
 import {z} from 'zod'
 import {EmailTemplates} from '~/components/email_templates'
 import {Tabs, TabsContent, TabsList, TabsTrigger} from '~/components/ui/tabs'
-import {createCommunicationTask} from '~/tasks/create_communication_task'
+import {DATE_FORMAT} from '~/routes/events+/__event_form'
+import {upsertCommunicationTask} from '~/tasks/upsert_communication_task'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
@@ -68,7 +70,7 @@ export const TemplateSchema = z.object({
 	previewText: z.string().optional(),
 	channel: z.nativeEnum(Channel),
 	eventId: z.string(),
-	segments: z.array(z.nativeEnum(Segment)),
+	// segments: z.array(z.nativeEnum(Segment)),
 	relativeness: z.nativeEnum(Relativeness).optional(),
 	days: z.number().optional(),
 	timeRelation: z.nativeEnum(TimeRelation).optional(),
@@ -87,11 +89,13 @@ export function getDefaultTemplatesValue({
 	slug,
 	eventId,
 	type,
+	timezone,
 }: {
-	templates: LoaderReturnType['data']['templates']
+	templates: LoaderReturnType['templates']
 	slug: z.infer<typeof SlugSchema>
 	eventId: string
 	type: TemplateType
+	timezone: string
 }) {
 	if (templates.length === 0) {
 		return [
@@ -115,6 +119,9 @@ export function getDefaultTemplatesValue({
 	}
 	return templates.map(template => ({
 		...template,
+		sendAt: template.sendAt
+			? format(toZonedTime(template.sendAt, timezone), DATE_FORMAT)
+			: undefined,
 		rawBody: template.rawBody ? JSON.stringify(template.rawBody) : undefined,
 	}))
 }
@@ -155,6 +162,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			description: true,
 			startDate: true,
 			endDate: true,
+			timezone: true,
 			address: {
 				select: {
 					street: true,
@@ -205,13 +213,13 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		},
 	})
 
-	return data({
+	return {
 		slug: result.data,
 		templates,
 		event,
 		userId: user.id,
 		tab: tabResult.data,
-	})
+	}
 }
 
 export async function action({request, params}: ActionFunctionArgs) {
@@ -223,6 +231,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 		where: {id: eventId},
 		select: {
 			id: true,
+			timezone: true,
 			templates: {
 				select: {
 					type: true,
@@ -250,6 +259,18 @@ export async function action({request, params}: ActionFunctionArgs) {
 					ctx.addIssue({
 						code: z.ZodIssueCode.custom,
 						message: 'Send at is required',
+						path: ['templates', index, 'sendAt'],
+					})
+					return z.NEVER
+				}
+				if (
+					template.relativeness === Relativeness.ON &&
+					template.sendAt &&
+					isBefore(template.sendAt, new Date())
+				) {
+					ctx.addIssue({
+						code: z.ZodIssueCode.custom,
+						message: 'Send at cannot be in the past',
 						path: ['templates', index, 'sendAt'],
 					})
 					return z.NEVER
@@ -344,6 +365,9 @@ export async function action({request, params}: ActionFunctionArgs) {
 						const body = template.body?.trim().replace(/\n/g, '')
 						return {
 							...template,
+							sendAt: template.sendAt
+								? fromZonedTime(template.sendAt, event.timezone)
+								: null,
 							body,
 							rawBody: {...rawBody, html: body},
 						}
@@ -358,7 +382,6 @@ export async function action({request, params}: ActionFunctionArgs) {
 						| 'eventId'
 						| 'subject'
 						| 'previewText'
-						| 'segments'
 					> & {
 						rawBody: Prisma.JsonObject
 					}
@@ -368,7 +391,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 	})
 
 	if (submission.status !== 'success') {
-		return json(
+		return data(
 			{
 				status: 'error',
 				result: submission.reply(),
@@ -410,6 +433,11 @@ export async function action({request, params}: ActionFunctionArgs) {
 						id: true,
 						channel: true,
 						type: true,
+						relativeness: true,
+						days: true,
+						timeRelation: true,
+						reference: true,
+						sendAt: true,
 					},
 				})
 			}),
@@ -417,13 +445,13 @@ export async function action({request, params}: ActionFunctionArgs) {
 
 		await Promise.all(
 			savedTemplates.map(async template => {
-				return createCommunicationTask.batchTrigger(
+				return upsertCommunicationTask.batchTrigger(
 					guests
 						.filter(guest => guest.channel === template.channel)
 						.map(guest => ({
 							payload: {
 								guestId: guest.id,
-								templateId: template.id,
+								template,
 								channel: template.channel,
 							},
 						})),
@@ -432,7 +460,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 		)
 	} catch (e) {
 		captureException(e)
-		return json(
+		return data(
 			{
 				status: 'error',
 				result: submission.reply(),
@@ -448,7 +476,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 		)
 	}
 
-	return json({status: 'success', result: submission.value} as const, {
+	return data({status: 'success', result: submission.value} as const, {
 		status: 201,
 		headers: await createToastHeaders({
 			status: 'success',
@@ -473,11 +501,15 @@ export default function Template() {
 			<Tabs
 				defaultValue={tab || tabs[0]}
 				onValueChange={onValueChange}
-				className="mx-auto flex flex-col gap-4 w-full"
+				className="mx-aut flex flex-col gap-4 w-full"
 			>
-				<TabsList className="bg-white/50 mx-auto">
+				<TabsList className="bg-background justify-start gap-10">
 					{tabs.map(tab => (
-						<TabsTrigger key={tab} value={tab}>
+						<TabsTrigger
+							key={tab}
+							value={tab}
+							className="border-b-4 pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:border-b-primary-500 rounded-none outline-none"
+						>
 							{capitalCase(
 								tab === TemplateType.POST_EVENT ? 'post event follow up' : tab,
 							)}
@@ -487,7 +519,7 @@ export default function Template() {
 				<TabsContent value={tab}>
 					{match(slug)
 						// .with(SlugSchema.Enum.instagram, () => (
-						// 	<InstagramTemplates slug={slug} eventId={eventId} templates={templates} />
+						// 	<InstagramTemplates slug={slug} eventId={eventId} templates={templates} type={tab} timezone={event.timezone} />
 						// ))
 						.with(SlugSchema.Enum.email, () => <EmailTemplates type={tab} />)
 						.otherwise(slug => (

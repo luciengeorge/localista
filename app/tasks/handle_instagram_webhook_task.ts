@@ -4,8 +4,6 @@ import {connectionSessionStorage} from '~/utils/connections.server'
 import {prisma} from '~/utils/db.server'
 import {InstagramApi} from '~/utils/instagram/api.server'
 import {
-	captureContact,
-	createMessage,
 	getMessage,
 	InstagramWebhookSchema,
 	manageReaction,
@@ -48,25 +46,25 @@ export const handleInstagramWebhookTask = task({
 			if (connection) {
 				const instagramApi = new InstagramApi(connection, connectionSession)
 				for (const messaging of entry.messaging) {
-					const recipientId =
-						providerId === messaging.sender.id
-							? messaging.recipient.id
-							: messaging.sender.id
-					const contact = await captureContact({
-						instagramApi,
-						recipientId,
-						connection,
-					})
+					// const recipientId =
+					// 	providerId === messaging.sender.id
+					// 		? messaging.recipient.id
+					// 		: messaging.sender.id
+					// const contact = await captureContact({
+					// 	instagramApi,
+					// 	recipientId,
+					// 	connection,
+					// })
 					if (WebhookTypes.Enum.message in messaging) {
-						if (contact) {
-							const message = messaging.message
-							await createMessage({
-								message,
-								contactId: contact.id,
-								connection,
-								timestamp: messaging.timestamp,
-							})
-						}
+						// if (contact) {
+						// 	const message = messaging.message
+						// 	await createMessage({
+						// 		message,
+						// 		contactId: contact.id,
+						// 		connection,
+						// 		timestamp: messaging.timestamp,
+						// 	})
+						// }
 					} else if (WebhookTypes.Enum.reaction in messaging) {
 						const message = await getMessage({
 							messageId: messaging.reaction.mid,

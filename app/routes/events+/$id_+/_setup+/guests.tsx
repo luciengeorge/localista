@@ -21,7 +21,7 @@ import {
 	TableHeader,
 	TableRow,
 } from '~/components/ui/table'
-import {createCommunicationTask} from '~/tasks/create_communication_task'
+import {upsertCommunicationTask} from '~/tasks/upsert_communication_task'
 import {requireUser} from '~/utils/auth.server'
 import {contactsCookieKey, contactsStorage} from '~/utils/crm.server'
 import {prisma} from '~/utils/db.server'
@@ -109,7 +109,18 @@ export async function action({request, params}: ActionFunctionArgs) {
 		select: {
 			id: true,
 			title: true,
-			templates: {select: {id: true, channel: true, type: true}},
+			templates: {
+				select: {
+					id: true,
+					channel: true,
+					type: true,
+					relativeness: true,
+					days: true,
+					timeRelation: true,
+					reference: true,
+					sendAt: true,
+				},
+			},
 		},
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
@@ -159,13 +170,13 @@ export async function action({request, params}: ActionFunctionArgs) {
 
 	await Promise.all(
 		event.templates.map(template => {
-			return createCommunicationTask.batchTrigger(
+			return upsertCommunicationTask.batchTrigger(
 				guests
 					.filter(guest => guest.channel === template.channel)
 					.map(guest => ({
 						payload: {
 							guestId: guest.id,
-							templateId: template.id,
+							template,
 							channel: template.channel,
 							type: template.type,
 						},

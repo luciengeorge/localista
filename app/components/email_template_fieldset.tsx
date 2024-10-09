@@ -4,11 +4,12 @@ import {
 	useInputControl,
 	type FieldMetadata,
 } from '@conform-to/react'
-import {Reference, Relativeness, Segment, TimeRelation} from '@prisma/client'
+import {ViewIcon, ViewOffSlashIcon} from '@hugeicons/react'
+import {Reference, Relativeness, TimeRelation} from '@prisma/client'
 import {useFetcher, useLoaderData} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {format, getTime} from 'date-fns'
-import {useCallback, useRef, useState} from 'react'
+import {useCallback, useEffect, useRef, useState} from 'react'
 import {renderToString} from 'react-dom/server'
 import EmailEditor, {
 	type EditorRef,
@@ -17,7 +18,6 @@ import EmailEditor, {
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {useSpinDelay} from 'spin-delay'
 import {match} from 'ts-pattern'
-import {useDebouncedCallback} from 'use-debounce'
 import {type z} from 'zod'
 import {useHydrated} from '~/hooks/use_hydrated'
 import {type action as testEmailAction} from '~/routes/api+/emails+/test'
@@ -27,9 +27,9 @@ import {
 	type loader as templateLoader,
 } from '~/routes/events+/$id_+/_setup+/templates+/$slug'
 import {formatAddress} from '~/utils/event_address'
-import {getEventPublicUrl} from '~/utils/misc'
+import {cn, getEventPublicUrl} from '~/utils/misc'
 import {Mustache} from '~/utils/mustache'
-import {CheckboxField, ErrorList, Field} from './forms'
+import {ErrorList, Field} from './forms'
 import {Label} from './label'
 import {Spinner} from './spinner'
 import {TemplateVariables} from './template_variables'
@@ -40,6 +40,7 @@ import {
 	AccordionTrigger,
 } from './ui/accordion'
 import {Button} from './ui/button'
+import {DateTimePicker} from './ui/calendar'
 import {
 	Select,
 	SelectContent,
@@ -84,10 +85,11 @@ export function EmailTemplateFieldset({
 	const reference = useInputControl(template.reference)
 	const emailEditorRef = useRef<EditorRef>(null)
 	const hydrated = useHydrated()
-	const options = Object.values(Segment).map(segment => ({
-		label: capitalCase(segment),
-		value: segment.toString(),
-	}))
+	// const options = Object.values(Segment).map(segment => ({
+	// 	label: capitalCase(segment),
+	// 	value: segment.toString(),
+	// }))
+	const [preview, setPreview] = useState<string | null>(null)
 
 	const exportHtml = useCallback(() => {
 		const unlayer = emailEditorRef.current?.editor
@@ -98,13 +100,12 @@ export function EmailTemplateFieldset({
 			rawBody.change(JSON.stringify({html, design}))
 		})
 	}, [body, rawBody])
-	const designUpdatedCallback = useDebouncedCallback(exportHtml, 500)
-
+	const ref = useRef<HTMLIFrameElement>(null)
 	const onReady: EmailEditorProps['onReady'] = unlayer => {
 		if (rawBody.value) {
 			unlayer.loadDesign(JSON.parse(rawBody.value).design)
 		}
-		unlayer.addEventListener('design:updated', designUpdatedCallback)
+		unlayer.addEventListener('design:updated', exportHtml)
 		unlayer.registerCallback('previewHtml', function (params: any, done: any) {
 			try {
 				const html = Mustache.render(params.html, {
@@ -152,7 +153,52 @@ export function EmailTemplateFieldset({
 		template.previewText.initialValue,
 		template.subject.initialValue,
 	])
-	console.log(template.segments.name)
+
+	const adjustSize = useCallback(() => {
+		if (!ref.current) return
+
+		ref.current.style.height =
+			ref.current.contentWindow?.document.documentElement.scrollHeight + 'px'
+	}, [])
+
+	const handleOnClick = useCallback(() => {
+		if (preview) {
+			setPreview(null)
+		} else {
+			try {
+				const html = Mustache.render(body.value || '', {
+					...sampleData,
+					eventName: event.title,
+					eventDescription: event.description,
+					eventLocation: event.address
+						? formatAddress(event.address)
+						: 'No location provided',
+					eventLink: getEventPublicUrl(event.id, event.client.slug),
+					eventStartDate: format(event.startDate, 'EEEE, MMMM d, yyyy'),
+					eventEndDate: format(event.endDate, 'EEEE, MMMM d, yyyy'),
+					eventStartTime: getTime(event.startDate),
+					eventEndTime: getTime(event.endDate),
+				})
+				setPreview(html)
+			} catch {
+				setPreview(body.value || '')
+			}
+		}
+	}, [
+		body.value,
+		event.address,
+		event.client.slug,
+		event.description,
+		event.endDate,
+		event.id,
+		event.startDate,
+		event.title,
+		preview,
+	])
+
+	useEffect(() => {
+		adjustSize()
+	}, [adjustSize])
 
 	return (
 		<fieldset {...getFieldsetProps(config)} className="grow">
@@ -188,7 +234,7 @@ export function EmailTemplateFieldset({
 						{hydrated ? (
 							<>
 								<div>
-									<div>
+									{/* <div>
 										<Label className="px-1">Guests</Label>
 										<div className="mt-2 px-1">
 											<fieldset className="flex flex-wrap gap-3">
@@ -218,7 +264,7 @@ export function EmailTemplateFieldset({
 												</div>
 											</fieldset>
 										</div>
-									</div>
+									</div> */}
 									<div>
 										<Label>Schedule email</Label>
 										<div className="flex items-start gap-3 pl-1 mt-2">
@@ -313,19 +359,29 @@ export function EmailTemplateFieldset({
 													</>
 												))
 												.with(Relativeness.ON, () => (
-													<Field
-														inputProps={{
-															...getInputProps(template.sendAt, {
-																type: 'datetime-local',
-															}),
-															placeholder: 'Send at',
-														}}
-														labelProps={{
-															htmlFor: template.sendAt.id,
-														}}
-														labelWrapperClassName="px-1 mt-0 flex"
-														errors={template.sendAt.errors}
-													/>
+													// <Field
+													// 	inputProps={{
+													// 		...getInputProps(template.sendAt, {
+													// 			type: 'datetime-local',
+													// 		}),
+													// 		placeholder: 'Send at',
+													// 	}}
+													// 	labelProps={{
+													// 		htmlFor: template.sendAt.id,
+													// 	}}
+													// 	labelWrapperClassName="px-1 mt-0 flex"
+													// 	errors={template.sendAt.errors}
+													// />
+													<>
+														<DateTimePicker
+															startDate={template.sendAt}
+															endDate={template.sendAt}
+															isSingleDay={true}
+														/>
+														<span className="h-9 flex items-center">
+															{event.timezone}
+														</span>
+													</>
 												))
 												.run()}
 										</div>
@@ -359,42 +415,69 @@ export function EmailTemplateFieldset({
 									labelWrapperClassName="px-1 flex"
 									errors={template.previewText.errors}
 								/>
-								<EmailEditor
-									ref={emailEditorRef}
-									onReady={onReady}
-									minHeight="750px"
-									options={{
-										displayMode: 'email',
-										user: {
-											id: userId,
-										},
-										projectId: 227009,
-										editor: {
-											autoSelectOnDrop: true,
-										},
-										features: {
-											audit: true,
-										},
-										appearance: {
-											theme: 'modern_light',
-											loader: {
-												html: renderToString(
-													<Spinner
-														active
-														className="[&>path]:fill-primary size-6"
-													/>,
-												),
-												css,
+								{preview ? (
+									<iframe
+										title="Email Preview"
+										srcDoc={preview}
+										style={{width: '100%', border: 'none', minHeight: '750px'}}
+										className={cn('grow shrink-0')}
+										sandbox="allow-same-origin allow-scripts"
+										ref={ref}
+										onLoad={adjustSize}
+									/>
+								) : (
+									<EmailEditor
+										ref={emailEditorRef}
+										onReady={onReady}
+										minHeight="750px"
+										options={{
+											displayMode: 'email',
+											user: {
+												id: userId,
 											},
-										},
-									}}
-									style={{
-										borderRadius: '16px',
-										flexGrow: '1 !important',
-										padding: '0 0.25rem',
-									}}
-								/>
-								<div className="mt-3 flex justify-end">
+											projectId: 227009,
+											editor: {
+												autoSelectOnDrop: true,
+											},
+											features: {
+												audit: true,
+												preview: false,
+											},
+											appearance: {
+												theme: 'modern_light',
+												loader: {
+													html: renderToString(
+														<Spinner
+															active
+															className="[&>path]:fill-primary size-6"
+														/>,
+													),
+													css,
+												},
+											},
+										}}
+										style={{
+											borderRadius: '16px',
+											flexGrow: '1 !important',
+											padding: '0 0.25rem',
+										}}
+									/>
+								)}
+
+								<div className="mt-3 flex gap-3 justify-end">
+									<Button
+										type="button"
+										variant="outline"
+										onClick={handleOnClick}
+										className="items-center gap-2 bg-transparent"
+									>
+										<span>{preview ? 'Hide' : 'Show'} preview</span>
+										{preview ? (
+											<ViewOffSlashIcon className="size-4" />
+										) : (
+											<ViewIcon className="size-4" />
+										)}
+									</Button>
 									<Button
 										type="button"
 										variant="default"

@@ -95,6 +95,5 @@ export async function getBatchToken() {
 		},
 	)
 	const data = await response.json()
-	console.log('BATCH TOKEN', data)
 	return CloudflareBatchTokenSchema.safeParse(data)
 }

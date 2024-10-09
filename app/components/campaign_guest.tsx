@@ -1,9 +1,9 @@
 import {Mail02Icon} from '@hugeicons/react'
-import {Channel} from '@prisma/client'
+import {Channel, Rsvp} from '@prisma/client'
 import {useSearchParams} from '@remix-run/react'
 import pluralize from 'pluralize'
 import {match} from 'ts-pattern'
-import {type LoaderReturnType} from '~/routes/events+/$id_+/campaign'
+import {type LoaderReturnType} from '~/routes/events+/$id_+/_setup+/campaign'
 import {cn} from '~/utils/misc'
 import {ContactAvatar} from './contact_avatar'
 import {InstagramIcon} from './icons/instagram_icon'
@@ -12,6 +12,7 @@ import {SmsIcon} from './icons/sms_icon'
 import {TelegramIcon} from './icons/telegram_icon'
 import {TwitterIcon} from './icons/twitter_icon'
 import {WhatsappIcon} from './icons/whatsapp_icon'
+import {Badge} from './ui/badge'
 
 export function CampaignGuest({
 	guest,
@@ -24,16 +25,31 @@ export function CampaignGuest({
 	const invitationsSent = guest.communications.filter(
 		communication => communication.messageId,
 	)
+	const badgeVariant =
+		guest.rsvp === Rsvp.YES
+			? 'success'
+			: guest.rsvp === Rsvp.MAYBE
+				? 'warning'
+				: guest.rsvp === Rsvp.PENDING
+					? 'default'
+					: 'destructive'
 
 	return (
 		<li>
 			<button
-				className={cn('p-2 bg-white rounded-lg w-full h-full', {
+				className={cn('p-2 bg-white rounded-lg w-full h-full relative', {
 					'bg-primary text-white': isSelected,
 				})}
 				type="button"
 				onClick={() => setSearchParams({guestId: guest.id})}
 			>
+				<Badge
+					className="absolute top-1 right-1"
+					variant={badgeVariant}
+					size="sm"
+				>
+					{guest.rsvp}
+				</Badge>
 				<span className="sr-only">
 					Select {contact.firstName} {contact.lastName}
 				</span>

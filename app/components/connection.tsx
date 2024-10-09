@@ -3,21 +3,17 @@ import {Form} from '@remix-run/react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
-import {icons, type loader as settingsLoader} from '~/routes/settings+/index'
+import {icons, type LoaderReturnType} from '~/routes/settings+/index'
 import {cn, useIsPending} from '~/utils/misc'
 import {ProviderNameSchema} from './provider_connection_form'
 import {Spinner} from './spinner'
 import {Button} from './ui/button'
 import {Card, CardContent, CardHeader} from './ui/card'
 
-type LoaderReturnType = ReturnType<typeof settingsLoader>
-
 export function Connection({
 	connection,
 }: {
-	connection: Awaited<
-		ReturnType<Awaited<LoaderReturnType>['json']>
-	>['connections'][0]
+	connection: LoaderReturnType['data']['connections'][number]
 }) {
 	const providerName = ProviderNameSchema.parse(connection.providerName)
 	const Icon = icons[providerName] as React.ComponentType<

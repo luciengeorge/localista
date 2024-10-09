@@ -1,6 +1,6 @@
 import {task} from '@trigger.dev/sdk/v3'
 import {prisma} from '~/utils/db.server'
-import {sendEmailTask} from './send_email_task'
+import {scheduleEmailTask} from './schedule_email_task'
 
 export const launchCampaignTask = task({
 	id: 'launch-campaign',
@@ -32,11 +32,13 @@ export const launchCampaignTask = task({
 					select: {
 						id: true,
 						channel: true,
+						rsvp: true,
 						communications: {
 							select: {
 								id: true,
 								channel: true,
 								messageId: true,
+								clickedAt: true,
 								template: {
 									select: {
 										id: true,
@@ -90,7 +92,7 @@ export const launchCampaignTask = task({
 		if (!event) return
 		if (!user) return
 
-		void sendEmailTask.batchTrigger(
+		void scheduleEmailTask.batchTrigger(
 			event.guests.map(guest => ({
 				payload: {
 					event,

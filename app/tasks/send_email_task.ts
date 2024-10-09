@@ -1,7 +1,4 @@
 import {
-	Reference,
-	Relativeness,
-	TemplateType,
 	type Address,
 	type Client,
 	type Contact,
@@ -15,7 +12,6 @@ import {captureException} from '@sentry/remix'
 import {task} from '@trigger.dev/sdk/v3'
 import {format, getTime} from 'date-fns'
 import {convert} from 'html-to-text'
-import {computeSendAt} from '~/utils/campaign.server'
 import {prisma} from '~/utils/db.server'
 import {sendEmail} from '~/utils/email_engine.server'
 import {formatAddress} from '~/utils/event_address'
@@ -23,7 +19,7 @@ import {getEventPublicUrl} from '~/utils/misc'
 import {Mustache} from '~/utils/mustache'
 import {saveEmailToDbTask} from './save_email_to_db_task'
 
-type GuestType = Pick<Guest, 'id' | 'channel'> & {
+type GuestType = Pick<Guest, 'id' | 'channel' | 'rsvp'> & {
 	contact: Pick<Contact, 'id' | 'firstName' | 'lastName' | 'email'>
 } & {
 	communications: {
@@ -44,6 +40,7 @@ type GuestType = Pick<Guest, 'id' | 'channel'> & {
 		>
 		messageId: string | null
 		id: string
+		clickedAt: Date | null
 	}[]
 }
 
@@ -63,39 +60,16 @@ type SendEmailTaskPayload = {
 	user: Pick<User, 'id' | 'name'> & {
 		emailAccount: Pick<EmailAccount, 'email' | 'accountId'> | null
 	}
+	template: Pick<
+		Template,
+		'id' | 'subject' | 'body' | 'rawBody' | 'previewText' | 'type'
+	>
 }
 
 export const sendEmailTask = task({
 	id: 'send-email',
-	run: async ({guest, event, user}: SendEmailTaskPayload) => {
-		if (!guest.contact.email) return
+	run: async ({guest, event, template, user}: SendEmailTaskPayload) => {
 		if (!user?.emailAccount) return
-		const template = guest.communications[0].template
-		for (const communication of guest.communications) {
-			const invitationCommunication =
-				communication.template.type !== TemplateType.INVITATION &&
-				communication.template.relativeness === Relativeness.IN &&
-				communication.template.reference === Reference.INVITATION_EMAIL
-					? guest.communications.find(
-							c => c.template.type === TemplateType.INVITATION,
-						)
-					: undefined
-
-			const followUpCommunication =
-				communication.template.type !== TemplateType.INVITATION &&
-				communication.template.relativeness === Relativeness.IN &&
-				communication.template.reference === Reference.FOLLOW_UP_EMAIL
-					? guest.communications.find(
-							c => c.template.type === TemplateType.FOLLOW_UP,
-						)
-					: undefined
-			const sendAt = await computeSendAt({
-				template,
-				event,
-				invitationCommunication,
-				followUpCommunication,
-			})
-		}
 
 		try {
 			const renderedHtml = Mustache.render(template.body, {
