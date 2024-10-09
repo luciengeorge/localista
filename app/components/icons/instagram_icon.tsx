@@ -1,4 +1,4 @@
-export function InstgramIcon(props: React.SVGProps<SVGSVGElement>) {
+export function InstagramIcon(props: React.SVGProps<SVGSVGElement>) {
 	return (
 		<svg
 			xmlns="http://www.w3.org/2000/svg"

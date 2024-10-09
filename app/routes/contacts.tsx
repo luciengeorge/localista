@@ -2,8 +2,8 @@ import {UserRemove02Icon} from '@hugeicons/react'
 import {CustomFieldType} from '@prisma/client'
 import {
 	unstable_data as data,
-	unstable_defineAction as defineAction,
-	unstable_defineLoader as defineLoader,
+	type ActionFunctionArgs,
+	type LoaderFunctionArgs,
 } from '@remix-run/node'
 import {
 	Link,
@@ -81,7 +81,7 @@ function useSelectedContactIds() {
 	return data.selectedContactIds
 }
 
-export const loader = defineLoader(async ({request, params}) => {
+export async function loader({request, params}: LoaderFunctionArgs) {
 	const {client} = await requireUser(request)
 	const url = new URL(request.url)
 	const searchParams = url.searchParams
@@ -137,9 +137,9 @@ export const loader = defineLoader(async ({request, params}) => {
 		hiddenColumns,
 		selectedContactIds,
 	}
-})
+}
 
-export const action = defineAction(async ({request}) => {
+export async function action({request}: ActionFunctionArgs) {
 	await requireUser(request)
 
 	const body = await request.json()
@@ -191,7 +191,7 @@ export const action = defineAction(async ({request}) => {
 				}),
 			})
 	}
-})
+}
 
 export default function Contacts() {
 	const {contacts, visibleCustomFields, pagination, columns} =

@@ -10,7 +10,7 @@ export const CloudflareResponseSchema = z.object({
 			requireSignedURLs: z.boolean(),
 			variants: z.array(z.string()),
 		})
-		.nullable(),
+		.optional(),
 	errors: z
 		.array(
 			z.object({
@@ -18,8 +18,8 @@ export const CloudflareResponseSchema = z.object({
 				message: z.string(),
 			}),
 		)
-		.nullable(),
-	messages: z.array(z.unknown()).nullable(),
+		.optional(),
+	messages: z.array(z.unknown()).optional(),
 })
 
 export const CloudflareBatchTokenSchema = z.object({
@@ -28,7 +28,7 @@ export const CloudflareBatchTokenSchema = z.object({
 			token: z.string(),
 			expiresAt: z.string(),
 		})
-		.nullable(),
+		.optional(),
 	success: z.boolean(),
 	errors: z
 		.array(
@@ -37,46 +37,49 @@ export const CloudflareBatchTokenSchema = z.object({
 				message: z.string(),
 			}),
 		)
-		.nullable(),
-	messages: z.array(z.unknown()).nullable(),
+		.optional(),
+	messages: z.array(z.unknown()).optional(),
 })
 
-export async function uploadToCloudflare(body: FormData, token?: string) {
+export async function uploadToCloudflare(body: FormData, batchToken?: string) {
 	const accountId = process.env.CLOUDFLARE_ACCOUNT_ID
-	const response = await fetch(
-		`https://api.cloudflare.com/client/v4/accounts/${accountId}/images/v1`,
-		{
-			method: 'POST',
-			headers: {
-				Authorization: `Bearer ${token || process.env.CLOUDFLARE_API_TOKEN}`,
-			},
-			body,
+	const url = batchToken
+		? `https://batch.imagedelivery.net/images/v1`
+		: `https://api.cloudflare.com/client/v4/accounts/${accountId}/images/v1`
+	const response = await fetch(url, {
+		method: 'POST',
+		headers: {
+			Authorization: `Bearer ${batchToken || process.env.CLOUDFLARE_API_TOKEN}`,
 		},
-	)
+		body,
+	})
 	const data = await response.json()
 	return CloudflareResponseSchema.safeParse(data)
 }
 
-export async function uploadFromUrlToCloudflare(url: string, token?: string) {
+export async function uploadFromUrlToCloudflare(
+	url: string,
+	batchToken?: string,
+) {
 	const body = new FormData()
 	body.append('url', url)
-	return uploadToCloudflare(body, token)
+	return uploadToCloudflare(body, batchToken)
 }
 
 export async function deleteFromCloudflare(
 	cloudflareImageId: string,
-	token?: string,
+	batchToken?: string,
 ) {
 	const accountId = process.env.CLOUDFLARE_ACCOUNT_ID
-	const response = await fetch(
-		`https://api.cloudflare.com/client/v4/accounts/${accountId}/images/v1/${cloudflareImageId}`,
-		{
-			method: 'DELETE',
-			headers: {
-				Authorization: `Bearer ${token || process.env.CLOUDFLARE_API_TOKEN}`,
-			},
+	const url = batchToken
+		? `https://batch.imagedelivery.net/images/v1/${cloudflareImageId}`
+		: `https://api.cloudflare.com/client/v4/accounts/${accountId}/images/v1/${cloudflareImageId}`
+	const response = await fetch(url, {
+		method: 'DELETE',
+		headers: {
+			Authorization: `Bearer ${batchToken || process.env.CLOUDFLARE_API_TOKEN}`,
 		},
-	)
+	})
 	const data = await response.json()
 	return CloudflareResponseSchema.safeParse(data)
 }

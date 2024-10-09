@@ -6,7 +6,13 @@ import {
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {generateTOTP, verifyTOTP} from '@epic-web/totp'
-import {unstable_data as data, json, type MetaFunction} from '@remix-run/node'
+import {
+	unstable_data as data,
+	json,
+	type ActionFunctionArgs,
+	type LoaderFunctionArgs,
+	type MetaFunction,
+} from '@remix-run/node'
 import {Form, useActionData, useSearchParams} from '@remix-run/react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
@@ -31,10 +37,6 @@ import {redirectWithToast} from '~/utils/toast.server.ts'
 import {handleVerification as handleOnboardingVerification} from './onboarding.tsx'
 import {handleVerification as handleResetPasswordVerification} from './reset-password.tsx'
 
-import {
-	unstable_defineAction as defineAction,
-	unstable_defineLoader as defineLoader,
-} from '@remix-run/node'
 import {validatePostRequest} from '~/utils/forms.server.ts'
 
 export const meta: MetaFunction = ({matches}) => {
@@ -216,7 +218,7 @@ const validateRequest = serverOnly$(
 	},
 )
 
-export const loader = defineLoader(async ({request}) => {
+export async function loader({request}: LoaderFunctionArgs) {
 	await requireAnonymous(request)
 
 	const params = new URL(request.url).searchParams
@@ -246,15 +248,15 @@ export const loader = defineLoader(async ({request}) => {
 		})
 	}
 	return validateRequest!(request, params)
-})
+}
 
-export const action = defineAction(async ({request}) => {
+export async function action({request}: ActionFunctionArgs) {
 	await requireAnonymous(request)
 
 	const formData = await validatePostRequest(request)
 
 	return validateRequest!(request, formData)
-})
+}
 
 export default function Verify() {
 	const [searchParams] = useSearchParams()

@@ -36,7 +36,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 			`${groupMember.contact.firstName} ${groupMember.contact.lastName}`,
 		)
 
-		await redirectWithToast(`/groups/${groupMember.group.id}`, {
+		return await redirectWithToast(`/groups/${groupMember.group.id}`, {
 			status: 'success',
 			title: 'Group member removed',
 			description: `${fullname} has been removed from ${groupMember.group.name}.`,

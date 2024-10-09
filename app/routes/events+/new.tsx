@@ -1,5 +1,9 @@
 import {getLocalTimeZone} from '@internationalized/date'
-import {unstable_data as data, type LinksFunction} from '@remix-run/node'
+import {
+	unstable_data as data,
+	type LinksFunction,
+	type LoaderFunctionArgs,
+} from '@remix-run/node'
 import {useLoaderData} from '@remix-run/react'
 import {countries as countriesList} from 'countries-list'
 import moment from 'moment-timezone'
@@ -8,7 +12,6 @@ import {requireUser} from '~/utils/auth.server.ts'
 import {getReferrerRoute} from '~/utils/misc.tsx'
 import {EventForm, action} from './__event_form.tsx'
 
-import {unstable_defineLoader as defineLoader} from '@remix-run/node'
 import {H1} from '~/components/h1.tsx'
 
 export {action}
@@ -17,7 +20,7 @@ export const links: LinksFunction = () => {
 	return [{rel: 'stylesheet', href: eventFormStylesheetUrl}]
 }
 
-export const loader = defineLoader(async ({request}) => {
+export async function loader({request}: LoaderFunctionArgs) {
 	await requireUser(request)
 
 	const localTimezone = getLocalTimeZone()
@@ -44,7 +47,7 @@ export const loader = defineLoader(async ({request}) => {
 		timezones,
 		referrerRoute,
 	})
-})
+}
 
 export default function NewEvent() {
 	const {localTimezone, timezones, countries, referrerRoute} =

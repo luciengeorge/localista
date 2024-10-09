@@ -1,7 +1,16 @@
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {json, type MetaFunction} from '@remix-run/node'
-import {Form, Link, useActionData} from '@remix-run/react'
+import {
+	type ActionFunctionArgs,
+	type LoaderFunctionArgs,
+	type MetaFunction,
+} from '@remix-run/node'
+import {
+	Form,
+	Link,
+	unstable_data as data,
+	useActionData,
+} from '@remix-run/react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {safeRedirect} from 'remix-utils/safe-redirect'
@@ -18,10 +27,6 @@ import {combineResponseInits, useIsPending} from '~/utils/misc'
 import {sessionStorage} from '~/utils/session.server.ts'
 import {redirectWithToast} from '~/utils/toast.server.ts'
 
-import {
-	unstable_defineAction as defineAction,
-	unstable_defineLoader as defineLoader,
-} from '@remix-run/node'
 import {validatePostRequest} from '~/utils/forms.server'
 
 export const meta: MetaFunction = ({matches}) => {
@@ -84,13 +89,13 @@ export const handleNewSession = serverOnly$(
 	},
 )
 
-export const loader = defineLoader(async ({request}) => {
+export async function loader({request}: LoaderFunctionArgs) {
 	await requireAnonymous(request)
 
 	return {}
-})
+}
 
-export const action = defineAction(async ({request}) => {
+export async function action({request}: ActionFunctionArgs) {
 	await requireAnonymous(request)
 	const formData = await validatePostRequest(request)
 
@@ -129,7 +134,7 @@ export const action = defineAction(async ({request}) => {
 	})
 
 	if (submission.status !== 'success' || !submission.value.session) {
-		return json(
+		return data(
 			{
 				result: submission.reply({
 					hideFields: ['password'],
@@ -143,7 +148,7 @@ export const action = defineAction(async ({request}) => {
 
 	const {session, remember} = submission.value
 	return await handleNewSession!({session, remember, request})
-})
+}
 
 export default function Login() {
 	const actionData = useActionData<typeof action>()

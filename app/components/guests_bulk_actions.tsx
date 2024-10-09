@@ -5,6 +5,7 @@ import {
 	useInputControl,
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
+import {UserMinus01Icon} from '@hugeicons/react'
 import {useFetcher} from '@remix-run/react'
 import {useCallback, useEffect, useRef} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
@@ -23,16 +24,17 @@ import {
 
 export function GuestsBulkActions({
 	selectedGuestIds,
-	setSelectedGuestIds,
+	eventId,
 }: {
 	selectedGuestIds: Set<string>
-	setSelectedGuestIds: React.Dispatch<React.SetStateAction<Set<string>>>
+	eventId: string
 }) {
 	const guestIds = Array.from(selectedGuestIds)
 	const [form, fields] = useForm({
 		constraint: getZodConstraint(BulkDeleteGuestsSchema),
 		defaultValue: {
 			selectedGuestIds: '[]',
+			eventId,
 		},
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: BulkDeleteGuestsSchema})
@@ -46,12 +48,6 @@ export function GuestsBulkActions({
 			fetcher.submit(ref.current)
 		}
 	}, [fetcher])
-
-	useEffect(() => {
-		if (fetcher.state === 'idle' && fetcher.data?.status === 'success') {
-			setSelectedGuestIds(new Set())
-		}
-	}, [fetcher.data?.status, fetcher.state, setSelectedGuestIds])
 
 	useEffect(() => {
 		selectedGuestIdsFields.change(JSON.stringify(guestIds))
@@ -78,11 +74,15 @@ export function GuestsBulkActions({
 							>
 								<AuthenticityTokenInput />
 								<HoneypotInputs />
+								<input {...getInputProps(fields.eventId, {type: 'hidden'})} />
 								<input
 									{...getInputProps(fields.selectedGuestIds, {type: 'hidden'})}
-									value={selectedGuestIdsFields.value}
+									defaultValue={selectedGuestIdsFields.value}
 								/>
-								<button type="submit">Remove guests</button>
+								<button type="submit" className="flex items-center gap-2">
+									<UserMinus01Icon className="size-4" />{' '}
+									<span>Remove guests</span>
+								</button>
 							</fetcher.Form>
 						</MenubarItem>
 					</MenubarContent>

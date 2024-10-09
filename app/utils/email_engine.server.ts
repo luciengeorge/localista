@@ -128,6 +128,7 @@ export const NewMessageWebhookSchema = z.object({
 		cc: z.array(EmailParticipantSchema).optional(),
 		bcc: z.array(EmailParticipantSchema).optional(),
 		messageId: z.string(),
+		inReplyTo: z.string().optional().nullable(),
 		headers: z.record(z.string(), z.array(z.string())),
 		text: z.object({
 			id: z.string(),
@@ -212,7 +213,7 @@ export const MessageUpdatedWebhookSchema = z.object({
 	}),
 })
 
-const TrackOpenSchema = z.object({
+export const TrackOpenWebhookSchema = z.object({
 	serviceUrl: z.string().url(),
 	account: z.string(),
 	date: z.string().datetime(),
@@ -227,7 +228,7 @@ const TrackOpenSchema = z.object({
 	}),
 })
 
-const MessageDeletedWebhookSchema = z.object({
+export const MessageDeletedWebhookSchema = z.object({
 	serviceUrl: z.string().url(),
 	account: z.string(),
 	date: z.string().datetime(),
@@ -243,12 +244,20 @@ const MessageDeletedWebhookSchema = z.object({
 	}),
 })
 
-const SendEmailSchema = z.object({
-	response: z.string(),
-	messageId: z.string(),
-	sendAt: z.string().datetime(),
-	queueId: z.string(),
-})
+const SendEmailSchema = z
+	.object({
+		response: z.string(),
+		messageId: z.string(),
+		sendAt: z.string().datetime(),
+		queueId: z.string(),
+	})
+	.or(
+		z.object({
+			statusCode: z.number().int().positive(),
+			error: z.string(),
+			message: z.string(),
+		}),
+	)
 
 const MessageInfoSchema = z.object({
 	id: z.string(),
@@ -288,7 +297,7 @@ export const EmailEngineWebhookSchema = z.discriminatedUnion('event', [
 	NewMessageWebhookSchema,
 	MessageUpdatedWebhookSchema,
 	MessageDeletedWebhookSchema,
-	TrackOpenSchema,
+	TrackOpenWebhookSchema,
 ])
 
 export async function generateAuthenticationLink() {
@@ -329,7 +338,6 @@ export async function fetchAccount(accountId: string) {
 		},
 	})
 	const data = await response.json()
-	console.log(data)
 	const result = FullAccountInfoSchema.safeParse(data)
 
 	if (result.success) {
@@ -357,27 +365,35 @@ export async function sendEmail({
 	html: string
 	previewText?: string
 }) {
-	const response = await fetch(`${BASE_URL}/v1/account/${accountId}/submit`, {
-		method: 'POST',
-		headers: {
-			Authorization: `Bearer ${process.env.EMAIL_ENGINE_TOKEN}`,
-			'Content-Type': 'application/json',
-			Accept: 'application/json',
-		},
-		body: JSON.stringify({
-			from,
-			to,
-			subject,
-			text,
-			html,
-			previewText,
-			trackOpens: true,
-			trackClicks: true,
-		}),
-	})
+	try {
+		const response = await fetch(`${BASE_URL}/v1/account/${accountId}/submit`, {
+			method: 'POST',
+			headers: {
+				Authorization: `Bearer ${process.env.EMAIL_ENGINE_TOKEN}`,
+				'Content-Type': 'application/json',
+				Accept: 'application/json',
+			},
+			body: JSON.stringify({
+				from,
+				to,
+				subject,
+				text,
+				html,
+				previewText,
+				trackOpens: true,
+				trackClicks: true,
+				headers: {
+					'X-Auto-Response-Suppress': 'OOF', // do not send auto-replies
+				},
+			}),
+		})
 
-	if (!response.ok) {
-		captureException(response)
+		const data = await response.json()
+		const result = SendEmailSchema.parse(data)
+
+		return result
+	} catch (error) {
+		captureException(error)
 		throw json({status: 'error', message: 'Failed to send email'} as const, {
 			status: 500,
 			headers: await createToastHeaders({
@@ -387,10 +403,6 @@ export async function sendEmail({
 			}),
 		})
 	}
-	const data = await response.json()
-	const result = SendEmailSchema.parse(data)
-
-	return result
 }
 
 export async function deleteAccount(providerId: string) {

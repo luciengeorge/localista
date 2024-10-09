@@ -3,15 +3,14 @@ import {
 	CancelCircleIcon,
 	CheckmarkCircle01Icon,
 	Clock01Icon,
-	Delete02Icon,
+	MailRemove02Icon,
 	MinusSignIcon,
 } from '@hugeicons/react'
 import {Link} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {useCallback, useState} from 'react'
 import {parsePhoneNumber} from 'react-phone-number-input'
-import {type loader as guestsLoader} from '~/routes/events+/$id_+/guests'
-import {ChannelForm} from './channel_form'
+import {type loader as guestsLoader} from '~/routes/events+/$id_+/_setup+/guests'
 import {ConfirmDeleteDialog} from './confirm_delete_dialog'
 import {ContactAvatar} from './contact_avatar'
 import {Badge} from './ui/badge'
@@ -25,7 +24,7 @@ export function GuestRow({
 	selectedGuestIds,
 	setSelectedGuestIds,
 }: {
-	guest: LoaderReturnType['guests'][0]
+	guest: LoaderReturnType['guests'][number]
 	selectedGuestIds: Set<string>
 	setSelectedGuestIds: React.Dispatch<React.SetStateAction<Set<string>>>
 }) {
@@ -91,7 +90,7 @@ export function GuestRow({
 				<ContactAvatar contact={contact} />
 			</TableCell>
 			<TableCell className="td" data-label="Channel">
-				<ChannelForm contact={contact} />
+				{guest.channel}
 			</TableCell>
 			<TableCell
 				className="td !text-center"
@@ -135,7 +134,7 @@ export function GuestRow({
 					onClick={() => setOpen(true)}
 					className="size-5 !p-0 items-center justify-center text-destructive group focus:outline-none"
 				>
-					<Delete02Icon className="w-full h-full group-hover:text-red-700" />
+					<MailRemove02Icon className="w-full h-full group-hover:text-red-700" />
 					<span className="sr-only">Delete</span>
 				</Button>
 				<ConfirmDeleteDialog

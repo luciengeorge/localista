@@ -9,9 +9,9 @@ import {
 	ViewIcon,
 } from '@hugeicons/react'
 import {
-	unstable_defineAction as defineAction,
-	unstable_defineLoader as defineLoader,
+	type ActionFunctionArgs,
 	type LinksFunction,
+	type LoaderFunctionArgs,
 } from '@remix-run/node'
 import {Link, Outlet, useLoaderData} from '@remix-run/react'
 import {google, ics, office365, outlook, yahoo} from 'calendar-link'
@@ -55,7 +55,7 @@ export const links: LinksFunction = () => {
 	return [{rel: 'stylesheet', href: calendarStylesheetUrl}]
 }
 
-export const loader = defineLoader(async ({request, params}) => {
+export async function loader({request, params}: LoaderFunctionArgs) {
 	const id = params.id
 	invariantResponse(id, 'Event ID is required', {status: 400})
 
@@ -68,7 +68,6 @@ export const loader = defineLoader(async ({request, params}) => {
 		omit: {
 			createdAt: true,
 			updatedAt: true,
-			clientId: true,
 		},
 		include: {
 			address: {
@@ -102,9 +101,9 @@ export const loader = defineLoader(async ({request, params}) => {
 	invariantResponse(event, 'Event not found', {status: 404})
 
 	return {event, locale, apiKey: process.env.GOOGLE_MAPS_API_KEY}
-})
+}
 
-export const action = defineAction(async ({request, params}) => {
+export async function action({request, params}: ActionFunctionArgs) {
 	const id = params.id
 	invariantResponse(id, 'Event ID is required', {status: 400})
 
@@ -126,14 +125,19 @@ export const action = defineAction(async ({request, params}) => {
 		status: 'success',
 		description: 'The event has been successfully deleted',
 	})
-})
+}
 
 export default function EventDetails() {
 	const {event, apiKey, locale} = useLoaderData<typeof loader>()
 	const [open, setOpen] = useState(false)
 	const [imageLoaded, setImageLoaded] = useState(false)
 	const [mapLoaded, setMapLoaded] = useState(false)
-	const address = event.address ? formatAddress(event.address) : null
+	const address = event.address
+		? formatAddress(event.address, {street: true})
+		: null
+	const cityAndCountry = event.address
+		? `${event.address.city}, ${event.address.country}`
+		: null
 	const startDate = toZonedTime(event.startDate, event.timezone)
 	const endDate = toZonedTime(event.endDate, event.timezone)
 	const beginningStartDate = startOfDay(startDate)
@@ -222,7 +226,7 @@ export default function EventDetails() {
 
 	return (
 		<>
-			<div className="flex flex-col gap-10">
+			<div className="flex flex-col gap-10 mb-10">
 				{past ? null : (
 					<>
 						<div
@@ -315,7 +319,10 @@ export default function EventDetails() {
 						<div className="flex items-center w-full justify-end gap-3">
 							<Link
 								to="./edit"
-								className={cn(buttonVariants({variant: 'link'}), 'px-0')}
+								className={cn(
+									buttonVariants({variant: 'link', size: 'icon'}),
+									'px-0 bg-white/50 text-secondary-700 hover:text-primary',
+								)}
 							>
 								<span className="sr-only">Edit</span>
 								<PencilEdit01Icon className="size-6" />
@@ -323,7 +330,8 @@ export default function EventDetails() {
 							<Button
 								type="button"
 								variant="linkDestructive"
-								className="px-0"
+								size="icon"
+								className="px-0 bg-white/50 text-secondary-700 hover:text-destructive"
 								onClick={() => setOpen(true)}
 							>
 								<span className="sr-only">Delete</span>
@@ -374,7 +382,7 @@ export default function EventDetails() {
 												</span>
 											</div>
 											<span className="font-semibold text-base">
-												{event.address?.city}{' '}
+												{cityAndCountry}{' '}
 												<SquareArrowUpRightIcon className="size-5 inline-block" />
 											</span>
 										</div>

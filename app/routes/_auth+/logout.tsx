@@ -1,17 +1,13 @@
-import {
-	unstable_defineAction as defineAction,
-	unstable_defineLoader as defineLoader,
-	redirect,
-} from '@remix-run/node'
+import {type ActionFunctionArgs, redirect} from '@remix-run/node'
 import {logout} from '~/utils/auth.server.ts'
 import {validatePostRequest} from '~/utils/forms.server'
 
-export const loader = defineLoader(async () => {
+export async function loader() {
 	return redirect('/login')
-})
+}
 
-export const action = defineAction(async ({request}) => {
+export async function action({request}: ActionFunctionArgs) {
 	await validatePostRequest(request)
 
 	throw await logout({request})
-})
+}

@@ -1,10 +1,10 @@
 import {
+	type ActionFunctionArgs,
 	unstable_data as data,
-	unstable_defineAction as defineAction,
-	unstable_defineLoader as defineLoader,
-	json,
 	type LinksFunction,
+	type LoaderFunctionArgs,
 	type MetaFunction,
+	redirect,
 } from '@remix-run/node'
 import {
 	Links,
@@ -48,6 +48,8 @@ import {
 	navbarStorage,
 	navCookieKey,
 } from './utils/navbar.server'
+
+const PROD_DOMAIN = 'https://app.localista.ai'
 
 export const navbarFetcherKey = 'navbarExpanded'
 export function useNavbarExpanded() {
@@ -189,7 +191,7 @@ export const meta: MetaFunction<typeof loader> = ({data}) => {
 
 export const shouldRevalidate: ShouldRevalidateFunction = () => true
 
-export const loader = defineLoader(async ({request}) => {
+export async function loader({request}: LoaderFunctionArgs) {
 	const ENV = getEnv()
 	const user = await getUser(request)
 	const {toast, headers: toastHeaders} = await getToast(request)
@@ -197,16 +199,35 @@ export const loader = defineLoader(async ({request}) => {
 	const honeyProps = honeypot.getInputProps()
 	const url = new URL(request.url)
 	const path = url.pathname
+	const subdomain = url.hostname.split('.')[0]
+	const searchParams = url.searchParams
 	const eventPublicPath = new RegExp(/^\/events\/p\/(?<eventId>\w+)\/?$/)
 	const eventsIndexPath = new RegExp(/^\/events\/?$/)
 	const eventsPublicMatch = path.match(eventPublicPath)
 	const eventsIndexMatch = path.match(eventsIndexPath)
 	const isPublicEventPage = Boolean(eventsPublicMatch)
+	const isAuthRoute =
+		path.includes('login') ||
+		path.includes('reset-password') ||
+		path.includes('forgot-password') ||
+		path.includes('onboarding') ||
+		path.includes('verify')
 	const isEventsIndexPage = Boolean(eventsIndexMatch)
 	const navbarSession = await navbarStorage.getSession(
 		request.headers.get('cookie'),
 	)
 	const navbarExpanded = navbarSession.get(navCookieKey) as boolean
+	const pathWithSearchParams = [path, searchParams.toString()]
+		.filter(Boolean)
+		.join('?')
+
+	if (
+		!isPublicEventPage &&
+		subdomain !== 'app' &&
+		process.env.MODE === 'production'
+	) {
+		throw redirect(`${PROD_DOMAIN}${pathWithSearchParams}`)
+	}
 
 	return data(
 		{
@@ -220,6 +241,7 @@ export const loader = defineLoader(async ({request}) => {
 			isPublicEventPage,
 			isEventsIndexPage,
 			navbarExpanded,
+			isAuthRoute,
 		},
 		{
 			headers: combineHeaders(
@@ -228,14 +250,14 @@ export const loader = defineLoader(async ({request}) => {
 			),
 		},
 	)
-})
+}
 
-export const action = defineAction(async ({request}) => {
+export async function action({request}: ActionFunctionArgs) {
 	await requireUser(request)
 	const formData = await validatePostRequest(request)
 	const submission = parseWithZod(formData, {schema: NavbarSchema})
 	if (submission.status !== 'success') {
-		return json(
+		return data(
 			{
 				status: 'error',
 				result: submission.reply(),
@@ -255,7 +277,7 @@ export const action = defineAction(async ({request}) => {
 		request.headers.get('cookie'),
 	)
 	navbarSession.set(navCookieKey, expanded === 'true')
-	return json(
+	return data(
 		{
 			status: 'success',
 			result: submission,
@@ -268,9 +290,9 @@ export const action = defineAction(async ({request}) => {
 			},
 		},
 	)
-})
+}
 
-function Document({
+export function Document({
 	children,
 	env,
 }: {
@@ -325,7 +347,7 @@ function Document({
 }
 
 function App() {
-	const {env, toast, isPublicEventPage, isEventsIndexPage} =
+	const {env, toast, isPublicEventPage, isEventsIndexPage, isAuthRoute} =
 		useLoaderData<typeof loader>()
 	const breakpoint = useCurrentBreakpoint()
 
@@ -336,11 +358,18 @@ function App() {
 				{!isPublicEventPage ? <Navbar /> : null}
 				<div className="grow h-dvh overflow-scroll">
 					<main
-						className={cn('flex flex-col w-full h-full mx-auto', {
+						className={cn('flex flex-col mx-auto min-h-full overflow-scroll', {
 							'max-w-screen-3xl': !isEventsIndexPage,
 						})}
 					>
-						<div className="p-4 sm:p-6 lg:p-8 grow overflow-y-scroll min-h-dvh relative flex flex-col">
+						<div
+							className={cn(
+								'p-4 sm:p-6 lg:p-8 relative flex flex-col grow max-h-full overflow-scroll',
+								{
+									'items-center justify-center': isAuthRoute,
+								},
+							)}
+						>
 							<Outlet />
 						</div>
 					</main>

@@ -15,7 +15,7 @@ export const uploadCloudflareImageTask = task({
 		photoUrl?: string
 		batchToken?: string
 	}) => {
-		if (process.env.NODE_ENV !== 'production') return
+		// if (process.env.NODE_ENV !== 'production') return
 
 		if (!photoUrl) {
 			logger.warn('No photoUrl provided to uploadCloudflareImageTask')
@@ -39,7 +39,7 @@ export const uploadCloudflareImageTask = task({
 			where: {contactId},
 			select: {id: true},
 		})
-		await deleteCloudflareImageTask.trigger({
+		await deleteCloudflareImageTask.triggerAndWait({
 			cloudflareImageId: imageToDelete?.id,
 		})
 

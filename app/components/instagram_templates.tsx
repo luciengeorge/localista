@@ -1,5 +1,6 @@
 import {getFormProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
+import {type TemplateType} from '@prisma/client'
 import {useFetcher} from '@remix-run/react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
@@ -11,7 +12,7 @@ import {
 	type SlugSchema,
 	TemplateFormSchema,
 	type action as templatesAction,
-} from '~/routes/events+/$id_+/templates+/$slug'
+} from '~/routes/events+/$id_+/_setup+/templates+/$slug'
 import {useIsPending} from '~/utils/misc'
 import {InstagramTemplateFieldset} from './instagram_template_fieldset'
 import {Spinner} from './spinner'
@@ -21,12 +22,22 @@ export function InstagramTemplates({
 	templates,
 	slug,
 	eventId,
+	type,
+	timezone,
 }: {
-	templates: LoaderReturnType['data']['templates']
+	templates: LoaderReturnType['templates']
 	slug: z.infer<typeof SlugSchema>
 	eventId: string
+	type: TemplateType
+	timezone: string
 }) {
-	const defaultTemplates = getDefaultTemplatesValue(templates, slug, eventId)
+	const defaultTemplates = getDefaultTemplatesValue({
+		templates,
+		slug,
+		eventId,
+		type,
+		timezone,
+	})
 	const fetcher = useFetcher<typeof templatesAction>()
 	const [form, fields] = useForm({
 		id: 'templates',

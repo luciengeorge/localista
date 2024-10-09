@@ -1,36 +1,34 @@
 import {getFormProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {useFetcher} from '@remix-run/react'
+import {LaptopIcon} from '@hugeicons/react'
+import {type TemplateType} from '@prisma/client'
+import {useFetcher, useLoaderData} from '@remix-run/react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
-import {type z} from 'zod'
 import {useHydrated} from '~/hooks/use_hydrated'
 import {
 	getDefaultTemplatesValue,
-	type LoaderReturnType,
-	type SlugSchema,
 	TemplateFormSchema,
+	type loader as templateLoader,
 	type action as templatesAction,
-} from '~/routes/events+/$id_+/templates+/$slug'
+} from '~/routes/events+/$id_+/_setup+/templates+/$slug'
 import {useIsPending} from '~/utils/misc'
 import {EmailTemplateFieldset} from './email_template_fieldset'
 import {Spinner} from './spinner'
 import {Button} from './ui/button'
 
-export function EmailTemplates({
-	templates,
-	slug,
-	eventId,
-	userId,
-}: {
-	templates: LoaderReturnType['data']['templates']
-	slug: z.infer<typeof SlugSchema>
-	eventId: string
-	userId: string
-}) {
+export function EmailTemplates({type}: {type: TemplateType}) {
+	const {templates, slug, event} = useLoaderData<typeof templateLoader>()
+	const eventId = event.id
 	const fetcher = useFetcher<typeof templatesAction>()
-	const defaultTemplates = getDefaultTemplatesValue(templates, slug, eventId)
+	const defaultTemplates = getDefaultTemplatesValue({
+		templates,
+		slug,
+		eventId,
+		type,
+		timezone: event.timezone,
+	})
 	const [form, fields] = useForm({
 		id: 'templates',
 		constraint: getZodConstraint(TemplateFormSchema),
@@ -68,8 +66,6 @@ export function EmailTemplates({
 								config={template}
 								index={index}
 								key={template.key}
-								userId={userId}
-								eventId={eventId}
 							/>
 						))}
 					</div>
@@ -84,11 +80,12 @@ export function EmailTemplates({
 					</div>
 				</fetcher.Form>
 			</div>
-			<div className="lg:hidden flex items-center justify-center w-full h-full">
+			<div className="lg:hidden flex flex-col gap-6 items-center justify-center w-full h-full">
 				<h3 className="text-gray-500 text-center">
 					The editor is not available on mobile devices. Please use a desktop
 					browser to edit your templates.
 				</h3>
+				<LaptopIcon className="size-40 text-gray-500" variant="solid" />
 			</div>
 		</>
 	)

@@ -9,7 +9,7 @@ const miscHandlers = process.env.REMIX_DEV_ORIGIN
 
 export const server = setupServer(...miscHandlers, ...resendHandlers)
 
-server.listen({onUnhandledRequest: 'warn'})
+server.listen({onUnhandledRequest: 'bypass'})
 
 if (process.env.NODE_ENV !== 'test') {
 	console.info('🔶 Mock server installed')

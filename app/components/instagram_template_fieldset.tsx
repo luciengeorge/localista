@@ -15,7 +15,7 @@ import {useSupportedCss} from '~/hooks/use_supported_css'
 import {
 	sampleData,
 	type TemplateSchema,
-} from '~/routes/events+/$id_+/templates+/$slug'
+} from '~/routes/events+/$id_+/_setup+/templates+/$slug'
 import {Mustache} from '~/utils/mustache'
 import {TextareaField} from './forms'
 import {InstagramScreen} from './instagram_screen'

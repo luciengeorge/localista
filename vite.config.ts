@@ -1,5 +1,4 @@
 import {vitePlugin as remix} from '@remix-run/dev'
-import {installGlobals} from '@remix-run/node'
 import dsv from '@rollup/plugin-dsv'
 import {sentryVitePlugin} from '@sentry/vite-plugin'
 import {flatRoutes} from 'remix-flat-routes'
@@ -7,7 +6,11 @@ import {defineConfig} from 'vite'
 import envOnly from 'vite-env-only'
 import tsconfigPaths from 'vite-tsconfig-paths'
 
-installGlobals()
+declare module '@remix-run/server-runtime' {
+	interface Future {
+		unstable_singleFetch: true
+	}
+}
 
 export default defineConfig({
 	server: {

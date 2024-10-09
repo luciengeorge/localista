@@ -2,9 +2,9 @@ import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
 import {Channel} from '@prisma/client'
 import {
-	unstable_defineAction as defineAction,
-	unstable_defineLoader as defineLoader,
-	json,
+	type ActionFunctionArgs,
+	unstable_data as data,
+	type LoaderFunctionArgs,
 	redirect,
 } from '@remix-run/node'
 import {z} from 'zod'
@@ -17,13 +17,13 @@ export const ChannelFormSchema = z.object({
 	preferredCommunicationChannel: z.nativeEnum(Channel),
 })
 
-export const loader = defineLoader(async ({request}) => {
+export async function loader({request, params}: LoaderFunctionArgs) {
 	await requireUser(request)
 
 	return redirect('/contacts')
-})
+}
 
-export const action = defineAction(async ({request, params}) => {
+export async function action({request, params}: ActionFunctionArgs) {
 	const {client} = await requireUser(request)
 
 	const id = params.id
@@ -34,7 +34,7 @@ export const action = defineAction(async ({request, params}) => {
 		schema: ChannelFormSchema,
 	})
 	if (submission.status !== 'success') {
-		return json(
+		return data(
 			{
 				status: 'error',
 				result: submission.reply(),
@@ -58,7 +58,7 @@ export const action = defineAction(async ({request, params}) => {
 		},
 	})
 
-	return json({status: 'success', result: submission.value} as const, {
+	return data({status: 'success', result: submission.value} as const, {
 		status: 200,
 	})
-})
+}

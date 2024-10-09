@@ -8,7 +8,7 @@ import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {
 	TagSchema,
 	type action as createCustomTagAction,
-} from '~/routes/contacts+/$contactId+/contactTags'
+} from '~/routes/contacts+/$id+/contactTags'
 import {Field} from './forms'
 import {Button} from './ui/button'
 

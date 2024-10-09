@@ -1,5 +1,5 @@
 import {parseWithZod} from '@conform-to/zod'
-import {unstable_defineAction as defineAction, json} from '@remix-run/node'
+import {type ActionFunctionArgs, unstable_data as data} from '@remix-run/node'
 import {format, getTime} from 'date-fns'
 import {convert} from 'html-to-text'
 import {z} from 'zod'
@@ -20,7 +20,7 @@ const SendEmailSchema = z.object({
 	eventId: z.string(),
 })
 
-export const action = defineAction(async ({request}) => {
+export async function action({request}: ActionFunctionArgs) {
 	const {user} = await requireUser(request)
 	const formData = await request.formData()
 	await validateCSRF(formData, request.headers)
@@ -35,7 +35,7 @@ export const action = defineAction(async ({request}) => {
 		},
 	})
 	if (!emailAccount?.accountId) {
-		return json({status: 'error', message: 'No email account found'} as const, {
+		return data({status: 'error', message: 'No email account found'} as const, {
 			status: 400,
 			headers: await createToastHeaders({
 				title: 'Error',
@@ -87,7 +87,7 @@ export const action = defineAction(async ({request}) => {
 		async: true,
 	})
 	if (submission.status !== 'success') {
-		return json(submission, {
+		return data(submission, {
 			status: 400,
 			headers: await createToastHeaders({
 				title: 'Error',
@@ -128,6 +128,19 @@ export const action = defineAction(async ({request}) => {
 		previewText,
 		accountId: emailAccount.accountId,
 	})
+	if ('error' in response) {
+		return data({status: 'error', message: response.message} as const, {
+			status: response.statusCode,
+			headers: await createToastHeaders({
+				status: 'error',
+				title: response.error,
+				description:
+					response.statusCode === 404
+						? 'Please check that your account is properly connected'
+						: response.message,
+			}),
+		})
+	}
 	void saveEmailToDbTask.trigger({
 		messageId: response.messageId,
 		accountId: emailAccount.accountId,
@@ -135,11 +148,11 @@ export const action = defineAction(async ({request}) => {
 		test: true,
 	})
 
-	return json({status: 'success'} as const, {
+	return data({status: 'success'} as const, {
 		headers: await createToastHeaders({
 			title: 'Email sent',
 			description: 'The email was sent successfully',
 			status: 'success',
 		}),
 	})
-})
+}

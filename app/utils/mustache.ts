@@ -1,6 +1,6 @@
 import Mustache from 'mustache'
 
-Mustache.escape = text => text
 Mustache.tags = ['[[', ']]']
+Mustache.escape = text => text
 
 export {Mustache}

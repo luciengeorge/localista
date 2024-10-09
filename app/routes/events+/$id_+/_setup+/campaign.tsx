@@ -1,0 +1,310 @@
+import {H1} from '~/components/h1'
+
+import {invariantResponse} from '@epic-web/invariant'
+import {
+	Alert01Icon,
+	ArrowLeft01Icon,
+	Link01Icon,
+	SentIcon,
+	TextFirstlineLeftIcon,
+	UnavailableIcon,
+} from '@hugeicons/react'
+import {
+	type ActionFunctionArgs,
+	unstable_data as data,
+	type LoaderFunctionArgs,
+} from '@remix-run/node'
+import {Link, useLoaderData, useSearchParams} from '@remix-run/react'
+import {useEffect} from 'react'
+import {CampaignGuest} from '~/components/campaign_guest'
+import {Form} from '~/components/forms'
+import {GuestTemplatePreview} from '~/components/guest_template_preview'
+import {SelectedCampaignGuest} from '~/components/selected_campaign_guest'
+import {Alert, AlertDescription, AlertTitle} from '~/components/ui/alert'
+import {Button, buttonVariants} from '~/components/ui/button'
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipProvider,
+	TooltipTrigger,
+} from '~/components/ui/tooltip'
+import {launchCampaignTask} from '~/tasks/launch_campaign_task'
+import {requireUser} from '~/utils/auth.server'
+import {prisma} from '~/utils/db.server'
+import {validatePostRequest} from '~/utils/forms.server'
+import {cn} from '~/utils/misc'
+import {createToastHeaders} from '~/utils/toast.server'
+
+export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
+
+export async function loader({request, params}: LoaderFunctionArgs) {
+	const {user} = await requireUser(request)
+	const eventId = params.id
+	const url = new URL(request.url)
+	const guestId = url.searchParams.get('guestId')
+	invariantResponse(eventId, 'No event id provided', {status: 400})
+
+	const event = await prisma.event.findUnique({
+		where: {id: eventId},
+		select: {
+			id: true,
+			title: true,
+			description: true,
+			startDate: true,
+			endDate: true,
+			address: {
+				select: {
+					street: true,
+					street2: true,
+					postalCode: true,
+					city: true,
+					country: true,
+					state: true,
+				},
+			},
+			client: {
+				select: {
+					id: true,
+					slug: true,
+				},
+			},
+			guests: {
+				select: {
+					id: true,
+					channel: true,
+					rsvp: true,
+					communications: {
+						select: {
+							id: true,
+							channel: true,
+							messageId: true,
+							body: true,
+							rawBody: true,
+							subject: true,
+							previewText: true,
+							template: {
+								select: {
+									id: true,
+									channel: true,
+									body: true,
+									rawBody: true,
+									subject: true,
+									previewText: true,
+									type: true,
+								},
+							},
+						},
+					},
+					contact: {
+						select: {
+							id: true,
+							firstName: true,
+							lastName: true,
+							email: true,
+							preferredCommunicationChannel: true,
+							phone: true,
+							instagramHandle: true,
+							contactTags: {
+								select: {
+									id: true,
+									tag: {
+										select: {
+											name: true,
+										},
+									},
+								},
+							},
+							image: {
+								select: {
+									id: true,
+									variants: {
+										select: {
+											url: true,
+										},
+									},
+								},
+							},
+						},
+					},
+				},
+			},
+		},
+	})
+	invariantResponse(event, 'Event not found', {status: 404})
+
+	const emailAccount = await prisma.emailAccount.findUnique({
+		where: {userId: user.id},
+		select: {email: true},
+	})
+
+	const selectedGuest = guestId
+		? event.guests.find(guest => guest.id === guestId)
+		: null
+
+	return data({event, emailAccount, user, selectedGuest})
+}
+
+export async function action({request, params}: ActionFunctionArgs) {
+	const {user} = await requireUser(request)
+	await validatePostRequest(request)
+
+	const eventId = params.id
+	invariantResponse(eventId, 'No event id provided', {status: 400})
+
+	const emailAccount = await prisma.emailAccount.findUnique({
+		where: {
+			userId: user.id,
+		},
+		select: {id: true},
+	})
+	if (!emailAccount?.id) {
+		return data(
+			{error: 'No email account found'},
+			{
+				status: 400,
+				headers: await createToastHeaders({
+					title: 'No email account found',
+					description: 'Please connect an email account to launch the campaign',
+					status: 'error',
+				}),
+			},
+		)
+	}
+
+	void launchCampaignTask.trigger({
+		eventId,
+		userId: user.id,
+	})
+
+	return data(
+		{status: 'success'},
+		{
+			headers: await createToastHeaders({
+				title: 'Campaign launched',
+				description: 'The campaign has been launched',
+				status: 'success',
+			}),
+		},
+	)
+}
+
+export default function Campaign() {
+	const {event, selectedGuest, emailAccount} = useLoaderData<typeof loader>()
+	const [, setSearchParams] = useSearchParams()
+
+	useEffect(() => {
+		const handleEscape = (e: KeyboardEvent) => {
+			if (e.key === 'Escape') {
+				setSearchParams(prev => {
+					prev.delete('guestId')
+					return prev
+				})
+			}
+		}
+		window.addEventListener('keydown', handleEscape)
+		return () => window.removeEventListener('keydown', handleEscape)
+	}, [setSearchParams])
+
+	return (
+		<div className="flex flex-col grow gap-6 overflow-hidden">
+			<div className="flex items-center justify-between">
+				<Link to={`/events/${event.id}`} className="flex items-center gap-1">
+					<ArrowLeft01Icon className="size-4" />
+					<span>back to event</span>
+				</Link>
+				<Link
+					to={`/events/${event.id}/templates`}
+					className={buttonVariants({variant: 'outline'})}
+				>
+					Previous
+				</Link>
+			</div>
+
+			<div className="flex items-center justify-between">
+				<H1>Review the campaign</H1>
+				<div className="flex items-center justify-end gap-3">
+					<Link
+						to="./../templates"
+						className={buttonVariants({variant: 'default'})}
+					>
+						Edit templates
+					</Link>
+
+					{emailAccount?.email ? (
+						<Form method="POST">
+							<Button
+								variant="primary"
+								disabled={!emailAccount?.email}
+								className="gap-2"
+							>
+								Launch{' '}
+								{emailAccount?.email ? (
+									<SentIcon className="size-4" />
+								) : (
+									<UnavailableIcon className="size-4" />
+								)}
+							</Button>
+						</Form>
+					) : (
+						<TooltipProvider>
+							<Tooltip>
+								<TooltipTrigger asChild>
+									<Link
+										to="/settings"
+										prefetch="intent"
+										className={cn(
+											buttonVariants({variant: 'primary'}),
+											'gap-2',
+										)}
+									>
+										Connect account <Link01Icon className="size-4" />
+									</Link>
+								</TooltipTrigger>
+								<TooltipContent className="max-w-40 text-center">
+									Connect an email account to launch the campaign
+								</TooltipContent>
+							</Tooltip>
+						</TooltipProvider>
+					)}
+				</div>
+			</div>
+			{emailAccount?.email ? null : (
+				<Alert variant="warning">
+					<Alert01Icon className="size-4" />
+					<AlertTitle>No email account connected</AlertTitle>
+					<AlertDescription>
+						Connect an email account to launch the campaign
+					</AlertDescription>
+				</Alert>
+			)}
+			<div className="grid grid-cols-5 grow">
+				<ul className="hidden lg:block lg:col-span-1 space-y-1 overflow-y-scroll max-h-full p-2 bg-white/50 rounded-l-md">
+					{event?.guests.map(guest => (
+						<CampaignGuest key={guest.id} guest={guest} />
+					))}
+				</ul>
+
+				<div className="col-span-5 lg:col-span-3 bg-secondary-50 -mt-3 rounded-t-lg overflow-scroll flex flex-col gap-10">
+					{selectedGuest ? (
+						<GuestTemplatePreview />
+					) : (
+						<>
+							<div className="hidden lg:flex flex-col items-center justify-center h-full gap-10 py-10">
+								<h4>Select a guest to preview the messages you'll send</h4>
+								<TextFirstlineLeftIcon className="size-20 text-secondary-500" />
+							</div>
+							<ul className="lg:hidden space-y-1 overflow-y-scroll max-h-full p-2 bg-white/50 rounded-l-md">
+								{event?.guests.map(guest => (
+									<CampaignGuest key={guest.id} guest={guest} />
+								))}
+							</ul>
+						</>
+					)}
+				</div>
+				<div className="hidden lg:block col-span-0 lg:col-span-1 bg-white/50 rounded-r-md p-4">
+					<SelectedCampaignGuest />
+				</div>
+			</div>
+		</div>
+	)
+}

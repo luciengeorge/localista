@@ -6,8 +6,8 @@ import {
 	type ContactImageVariant,
 	type Group,
 } from '@prisma/client'
-import {json, unstable_defineAction, type SerializeFrom} from '@remix-run/node'
-import {Form, useActionData} from '@remix-run/react'
+import {type ActionFunctionArgs, type SerializeFrom} from '@remix-run/node'
+import {Form, unstable_data as data, useActionData} from '@remix-run/react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {serverOnly$} from 'vite-env-only'
@@ -24,60 +24,60 @@ export const NewGroupFormSchema = z.object({
 	name: z.string({message: 'Please enter a name for the group.'}),
 })
 
-export const action = serverOnly$(
-	unstable_defineAction(async ({request}) => {
-		const {user, client} = await requireUser(request)
-		const formData = await validatePostRequest(request)
+export const action = serverOnly$(async function ({
+	request,
+}: ActionFunctionArgs) {
+	const {user, client} = await requireUser(request)
+	const formData = await validatePostRequest(request)
 
-		const submission = parseWithZod(formData, {
-			schema: NewGroupFormSchema.transform((data, _ctx) => {
-				return {
-					...data,
-					id: data.id || '__new_group__',
-				}
-			}),
-		})
+	const submission = parseWithZod(formData, {
+		schema: NewGroupFormSchema.transform((data, _ctx) => {
+			return {
+				...data,
+				id: data.id || '__new_group__',
+			}
+		}),
+	})
 
-		if (submission.status !== 'success') {
-			return json(
-				{
-					status: 'error',
-					result: submission.reply(),
-				} as const,
-				{status: submission.status === 'error' ? 400 : 200},
-			)
-		}
+	if (submission.status !== 'success') {
+		return data(
+			{
+				status: 'error',
+				result: submission.reply(),
+			} as const,
+			{status: submission.status === 'error' ? 400 : 200},
+		)
+	}
 
-		const {id, name} = submission.value
+	const {id, name} = submission.value
 
-		const group = await prisma.group.upsert({
-			where: {id},
-			create: {
-				name,
-				clientId: client.id,
-				userId: user.id,
-			},
-			select: {
-				name: true,
-				id: true,
-				_count: {
-					select: {
-						members: true,
-					},
+	const group = await prisma.group.upsert({
+		where: {id},
+		create: {
+			name,
+			clientId: client.id,
+			userId: user.id,
+		},
+		select: {
+			name: true,
+			id: true,
+			_count: {
+				select: {
+					members: true,
 				},
 			},
-			update: {
-				name,
-			},
-		})
+		},
+		update: {
+			name,
+		},
+	})
 
-		return await redirectWithToast(`/groups/${group.id}`, {
-			status: 'success',
-			title: `Group ${id === '__new_group__' ? 'created' : 'updated'}.`,
-			description: `The group ${group.name} has been ${id === '__new_group__' ? 'created' : 'updated'} successfully.`,
-		})
-	}),
-)
+	return await redirectWithToast(`/groups/${group.id}`, {
+		status: 'success',
+		title: `Group ${id === '__new_group__' ? 'created' : 'updated'}.`,
+		description: `The group ${group.name} has been ${id === '__new_group__' ? 'created' : 'updated'} successfully.`,
+	})
+})
 
 export function GroupForm({
 	group,

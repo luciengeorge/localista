@@ -1,10 +1,9 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {ArrowLeft01Icon} from '@hugeicons/react'
 import {
+	type ActionFunctionArgs,
 	unstable_data as data,
-	unstable_defineAction as defineAction,
-	unstable_defineLoader as defineLoader,
-	redirect,
+	type LoaderFunctionArgs,
 } from '@remix-run/node'
 import {Link, useLoaderData} from '@remix-run/react'
 import diff from 'arr-diff'
@@ -14,6 +13,7 @@ import {GuestRow} from '~/components/guest_row'
 import {GuestsBulkActions} from '~/components/guests_bulk_actions'
 import {H1} from '~/components/h1'
 import {SearchForm} from '~/components/search_form'
+import {buttonVariants} from '~/components/ui/button'
 import {
 	Table,
 	TableBody,
@@ -21,14 +21,15 @@ import {
 	TableHeader,
 	TableRow,
 } from '~/components/ui/table'
+import {upsertCommunicationTask} from '~/tasks/upsert_communication_task'
 import {requireUser} from '~/utils/auth.server'
 import {contactsCookieKey, contactsStorage} from '~/utils/crm.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
-import {combineHeaders, computeNewIds, getReferrerRoute} from '~/utils/misc'
+import {cn, combineHeaders, computeNewIds, getReferrerRoute} from '~/utils/misc'
 import {createToastHeaders, redirectWithToast} from '~/utils/toast.server'
 
-export const loader = defineLoader(async ({request, params}) => {
+export async function loader({request, params}: LoaderFunctionArgs) {
 	await requireUser(request)
 	const eventId = params.id
 	invariantResponse(eventId, 'No event id provided', {status: 400})
@@ -64,6 +65,7 @@ export const loader = defineLoader(async ({request, params}) => {
 		select: {
 			id: true,
 			rsvp: true,
+			channel: true,
 			contact: {
 				select: {
 					id: true,
@@ -88,23 +90,13 @@ export const loader = defineLoader(async ({request, params}) => {
 		},
 	})
 
-	const redirectTo = new URLSearchParams({
-		redirectTo: `/events/${eventId}/guests`,
-	})
-
-	if (guests.length === 0) {
-		redirectTo.set('eventId', eventId)
-		const contactsLink = ['/contacts', redirectTo].join('?')
-		throw redirect(contactsLink)
-	}
-
 	return {
 		guests,
 		eventId,
 	}
-})
+}
 
-export const action = defineAction(async ({request, params}) => {
+export async function action({request, params}: ActionFunctionArgs) {
 	const {client} = await requireUser(request)
 	const formData = await validatePostRequest(request)
 
@@ -114,7 +106,22 @@ export const action = defineAction(async ({request, params}) => {
 
 	const event = await prisma.event.findUnique({
 		where: {id: eventId, clientId: client.id},
-		select: {id: true, title: true},
+		select: {
+			id: true,
+			title: true,
+			templates: {
+				select: {
+					id: true,
+					channel: true,
+					type: true,
+					relativeness: true,
+					days: true,
+					timeRelation: true,
+					reference: true,
+					sendAt: true,
+				},
+			},
+		},
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
 
@@ -127,13 +134,29 @@ export const action = defineAction(async ({request, params}) => {
 			? JSON.parse(contactsSession.get(contactsCookieKey))
 			: []
 	) as Array<string>
+	const contacts = await prisma.contact.findMany({
+		where: {
+			id: {
+				in: selectedContactIds,
+			},
+		},
+		select: {
+			id: true,
+			preferredCommunicationChannel: true,
+		},
+	})
 
-	const result = await prisma.guest
-		.createMany({
-			data: selectedContactIds.map(contactId => ({
-				contactId,
+	const guests = await prisma.guest
+		.createManyAndReturn({
+			data: contacts.map(contact => ({
+				contactId: contact.id,
 				eventId,
+				channel: contact.preferredCommunicationChannel,
 			})),
+			select: {
+				id: true,
+				channel: true,
+			},
 			skipDuplicates: true,
 		})
 		.catch(async e => {
@@ -145,11 +168,28 @@ export const action = defineAction(async ({request, params}) => {
 			})
 		})
 
+	await Promise.all(
+		event.templates.map(template => {
+			return upsertCommunicationTask.batchTrigger(
+				guests
+					.filter(guest => guest.channel === template.channel)
+					.map(guest => ({
+						payload: {
+							guestId: guest.id,
+							template,
+							channel: template.channel,
+							type: template.type,
+						},
+					})),
+			)
+		}),
+	)
+
 	const redirectTo = formData.get('redirectTo')
 	const toast = {
 		status: 'success',
 		title: 'Guests added',
-		description: `${result.count} guest${result.count === 1 ? '' : 's'} added to your ${event.title} event`,
+		description: `${guests.length} guest${guests.length === 1 ? '' : 's'} added to your ${event.title} event`,
 	} as const
 
 	if (redirectTo && safeRedirect(redirectTo)) {
@@ -160,12 +200,12 @@ export const action = defineAction(async ({request, params}) => {
 		})
 	}
 
-	return data({status: 'success', result} as const, {
+	return data({status: 'success', result: guests} as const, {
 		headers: combineHeaders(await createToastHeaders(toast), {
 			'set-cookie': await contactsStorage.destroySession(contactsSession),
 		}),
 	})
-})
+}
 
 export default function Guests() {
 	const {guests, eventId} = useLoaderData<typeof loader>()
@@ -194,17 +234,46 @@ export default function Guests() {
 
 		const isIndeterminate =
 			selectedGuestIds.size > 0 && selectedGuestIds.size < guests.length
-		setChecked(diff(guestIds, [...selectedGuestIds])?.length === 0)
+		setChecked(
+			diff(guestIds, [...selectedGuestIds])?.length === 0 && guests.length > 0,
+		)
 		setIndeterminate(isIndeterminate)
 		checkbox.current.indeterminate = isIndeterminate
 	}, [guestIds, guests.length, selectedGuestIds])
 
+	useEffect(() => {
+		const allSelectedInGuests = Array.from(selectedGuestIds).every(id =>
+			guests.some(guest => guest.id === id),
+		)
+		if (!allSelectedInGuests) {
+			setSelectedGuestIds(prev => {
+				const newSelected = new Set(prev)
+				Array.from(newSelected).forEach(id => {
+					if (!guests.some(guest => guest.id === id)) newSelected.delete(id)
+				})
+				return newSelected
+			})
+		}
+	}, [guests, selectedGuestIds])
+
 	return (
 		<div className="flex flex-col h-full">
-			<Link to={`/events/${eventId}`} className="flex items-center gap-1 mb-10">
-				<ArrowLeft01Icon className="size-4" />
-				<span>back</span>
-			</Link>
+			<div className="flex items-center justify-between">
+				<Link
+					to={`/events/${eventId}`}
+					className="flex items-center gap-1 mb-6"
+				>
+					<ArrowLeft01Icon className="size-4" />
+					<span>back to event</span>
+				</Link>
+
+				<Link
+					to={`/events/${eventId}/templates`}
+					className={buttonVariants({variant: 'primary'})}
+				>
+					Next
+				</Link>
+			</div>
 			<H1 className="mb-10">Your guests</H1>
 			<div className="flex items-center gap-3">
 				<div className="max-w-lg grow">
@@ -213,68 +282,86 @@ export default function Guests() {
 
 				<GuestsBulkActions
 					selectedGuestIds={selectedGuestIds}
-					setSelectedGuestIds={setSelectedGuestIds}
+					eventId={eventId}
 				/>
 			</div>
 			<div className="my-8 relative flex flex-col">
 				<div className="flow-root">
 					<div className="inline-block min-w-full align-middle table-wrapper">
-						<Table className="table-spacing w-full border-collapse">
-							<TableHeader>
-								<TableRow>
-									<TableHead className="th" scope="col">
-										<label htmlFor="bulk-select" className="sr-only">
-											Select all
-										</label>
-										<input
-											id="bulk-select"
-											type="checkbox"
-											className="absolute left-4 top-1/2 -mt-2 h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-600"
-											ref={checkbox}
-											checked={checked}
-											onChange={toggleAll}
+						{guests.length > 0 ? (
+							<Table className="table-spacing w-full border-collapse">
+								<TableHeader>
+									<TableRow>
+										<TableHead className="th" scope="col">
+											<label htmlFor="bulk-select" className="sr-only">
+												Select all
+											</label>
+											<input
+												id="bulk-select"
+												type="checkbox"
+												className="absolute left-4 top-1/2 -mt-2 h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-600"
+												ref={checkbox}
+												checked={checked}
+												onChange={toggleAll}
+											/>
+										</TableHead>
+										<TableHead className="th" scope="col">
+											<span className="sr-only">Photo</span>
+										</TableHead>
+										<TableHead className="th" scope="col">
+											Channel
+										</TableHead>
+										<TableHead className="th" scope="col">
+											First Name
+										</TableHead>
+										<TableHead className="th" scope="col">
+											Last Name
+										</TableHead>
+										<TableHead className="th" scope="col">
+											Email
+										</TableHead>
+										<TableHead className="th" scope="col">
+											Instagram
+										</TableHead>
+										<TableHead className="th" scope="col">
+											Phone
+										</TableHead>
+										<TableHead className="th" scope="col">
+											RSVP
+										</TableHead>
+										<TableHead className="th" scope="col">
+											<span className="sr-only">actions</span>
+										</TableHead>
+									</TableRow>
+								</TableHeader>
+								<TableBody>
+									{guests.map(guest => (
+										<GuestRow
+											key={guest.id}
+											guest={guest}
+											selectedGuestIds={selectedGuestIds}
+											setSelectedGuestIds={setSelectedGuestIds}
 										/>
-									</TableHead>
-									<TableHead className="th" scope="col">
-										<span className="sr-only">Photo</span>
-									</TableHead>
-									<TableHead className="th" scope="col">
-										Channel
-									</TableHead>
-									<TableHead className="th" scope="col">
-										First Name
-									</TableHead>
-									<TableHead className="th" scope="col">
-										Last Name
-									</TableHead>
-									<TableHead className="th" scope="col">
-										Email
-									</TableHead>
-									<TableHead className="th" scope="col">
-										Instagram
-									</TableHead>
-									<TableHead className="th" scope="col">
-										Phone
-									</TableHead>
-									<TableHead className="th" scope="col">
-										RSVP
-									</TableHead>
-									<TableHead className="th" scope="col">
-										<span className="sr-only">actions</span>
-									</TableHead>
-								</TableRow>
-							</TableHeader>
-							<TableBody>
-								{guests.map(guest => (
-									<GuestRow
-										key={guest.id}
-										guest={guest}
-										selectedGuestIds={selectedGuestIds}
-										setSelectedGuestIds={setSelectedGuestIds}
-									/>
-								))}
-							</TableBody>
-						</Table>
+									))}
+								</TableBody>
+							</Table>
+						) : (
+							<div className="flex flex-col items-center justify-center gap-3">
+								<div className="text-center">No guests found</div>
+								<div className="text-center">
+									Add guests from your CRM by clicking the button below
+								</div>
+								<Link
+									to={`/contacts`}
+									className={cn(
+										buttonVariants({variant: 'primary'}),
+										'w-max mx-auto',
+									)}
+								>
+									Add Guests
+								</Link>
+							</div>
+						)}
 					</div>
 				</div>
 			</div>

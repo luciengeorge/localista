@@ -38,10 +38,9 @@ export const saveEmailToDbTask = task({
 					})
 				: null
 		}
-
 		if (!emailAccount) return
 
-		await prisma.email.create({
+		const emailRecord = await prisma.email.create({
 			data: {
 				emailEngineId: email.id,
 				uid: email.uid,
@@ -59,6 +58,9 @@ export const saveEmailToDbTask = task({
 				emailAccountId: emailAccount.id,
 				test,
 			},
+			select: {id: true},
 		})
+
+		return emailRecord
 	},
 })

@@ -1,4 +1,4 @@
-import {unstable_defineLoader as defineLoader} from '@remix-run/node'
+import {type LoaderFunctionArgs} from '@remix-run/node'
 import {Link} from '@remix-run/react'
 import {buttonVariants} from '~/components/ui/button'
 import {Card, CardContent, CardHeader} from '~/components/ui/card'
@@ -6,11 +6,11 @@ import {requireUser} from '~/utils/auth.server'
 import {cn} from '~/utils/misc'
 import {channels} from '../templates'
 
-export const loader = defineLoader(async ({request}) => {
+export async function loader({request}: LoaderFunctionArgs) {
 	await requireUser(request)
 
 	return {}
-})
+}
 
 export default function TemplatesIndex() {
 	return (
@@ -40,13 +40,19 @@ export default function TemplatesIndex() {
 						</div>
 					</CardHeader>
 					<CardContent className="flex items-center justify-end">
-						<Link
-							to={`./${channel.handle}`}
-							className={buttonVariants({variant: 'primary'})}
-							prefetch="intent"
-						>
-							Manage templates
-						</Link>
+						{channel.handle === 'email' ? (
+							<Link
+								to={`./${channel.handle}`}
+								className={buttonVariants({variant: 'primary'})}
+								prefetch="intent"
+							>
+								Manage templates
+							</Link>
+						) : (
+							<div className="h-9 px-4 py-2 flex items-center justify-center">
+								<span className="italic text-gray-400">Coming soon...</span>
+							</div>
+						)}
 					</CardContent>
 				</Card>
 			))}

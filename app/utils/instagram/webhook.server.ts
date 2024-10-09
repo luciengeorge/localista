@@ -72,48 +72,48 @@ export const InstagramWebhookSchema = z.object({
 	object: z.literal(INSTAGRAM_PROVIDER_NAME),
 })
 
-export async function captureContact({
-	instagramApi,
-	recipientId,
-	connection,
-}: {
-	instagramApi: InstagramApi
-	recipientId: string
-	connection: Pick<Connection, 'id' | 'providerId' | 'accessToken'> & {
-		user: Pick<User, 'id' | 'clientId'>
-	}
-}) {
-	const recipientInfo = await instagramApi.getUserInfo({
-		id: recipientId,
-		fields: ['id', 'username', 'name', 'profile_pic'],
-	})
-	if (!recipientInfo?.username) {
-		return
-	}
-	const [firstName, lastName] = recipientInfo.name?.split(' ') || []
+// export async function captureContact({
+// 	instagramApi,
+// 	recipientId,
+// 	connection,
+// }: {
+// 	instagramApi: InstagramApi
+// 	recipientId: string
+// 	connection: Pick<Connection, 'id' | 'providerId' | 'accessToken'> & {
+// 		user: Pick<User, 'id' | 'clientId'>
+// 	}
+// }) {
+// 	const recipientInfo = await instagramApi.getUserInfo({
+// 		id: recipientId,
+// 		fields: ['id', 'username', 'name', 'profile_pic'],
+// 	})
+// 	if (!recipientInfo?.username) {
+// 		return
+// 	}
+// 	const [firstName, lastName] = recipientInfo.name?.split(' ') || []
 
-	return prisma.contact.upsert({
-		where: {
-			instagramHandle: recipientInfo.username,
-		},
-		create: {
-			instagramHandle: recipientInfo.username,
-			...(firstName ? {firstName} : {}),
-			...(lastName ? {lastName} : {}),
-			igsid: recipientInfo.id,
-			clientId: connection.user.clientId,
-			preferredCommunicationChannel: Channel.INSTAGRAM,
-		},
-		update: {
-			firstName,
-			lastName,
-			igsid: recipientInfo.id,
-		},
-		select: {
-			id: true,
-		},
-	})
-}
+// 	return prisma.contact.upsert({
+// 		where: {
+// 			instagramHandle: recipientInfo.username,
+// 		},
+// 		create: {
+// 			instagramHandle: recipientInfo.username,
+// 			...(firstName ? {firstName} : {}),
+// 			...(lastName ? {lastName} : {}),
+// 			igsid: recipientInfo.id,
+// 			clientId: connection.user.clientId,
+// 			preferredCommunicationChannel: Channel.INSTAGRAM,
+// 		},
+// 		update: {
+// 			firstName,
+// 			lastName,
+// 			igsid: recipientInfo.id,
+// 		},
+// 		select: {
+// 			id: true,
+// 		},
+// 	})
+// }
 
 export async function createMessage({
 	message,
@@ -208,64 +208,64 @@ export async function getMessage({
 		return null
 	}
 
-	const recipient =
-		newMessage.from.id === providerId && newMessage.to.data[0]
-			? newMessage.to.data[0]
-			: newMessage.from
-	const contact = await prisma.contact.upsert({
-		where: {
-			igsid: recipient.id,
-		},
-		create: {
-			igsid: recipient.id,
-			instagramHandle: recipient.username,
-			clientId,
-			preferredCommunicationChannel: Channel.INSTAGRAM,
-		},
-		update: {
-			igsid: recipient.id,
-			instagramHandle: recipient.username,
-		},
-		select: {id: true},
-	})
-	const contactId = contact?.id
-	if (!contactId) {
-		return null
-	}
+	// const recipient =
+	// 	newMessage.from.id === providerId && newMessage.to.data[0]
+	// 		? newMessage.to.data[0]
+	// 		: newMessage.from
+	// const contact = await prisma.contact.upsert({
+	// 	where: {
+	// 		igsid: recipient.id,
+	// 	},
+	// 	create: {
+	// 		igsid: recipient.id,
+	// 		instagramHandle: recipient.username,
+	// 		clientId,
+	// 		preferredCommunicationChannel: Channel.INSTAGRAM,
+	// 	},
+	// 	update: {
+	// 		igsid: recipient.id,
+	// 		instagramHandle: recipient.username,
+	// 	},
+	// 	select: {id: true},
+	// })
+	// const contactId = contact?.id
+	// if (!contactId) {
+	// 	return null
+	// }
 
-	await prisma.message.upsert({
-		where: {providerId: newMessage.id},
-		create: {
-			providerId: newMessage.id,
-			body: newMessage.message,
-			providerCreatedAt: new Date(newMessage.created_time),
-			channel: Channel.INSTAGRAM,
-			contact: {
-				connect: {
-					id: contactId,
-				},
-			},
-			user: {
-				connect: {
-					id: userId,
-				},
-			},
-		},
-		update: {
-			body: newMessage.message,
-			providerCreatedAt: new Date(newMessage.created_time),
-			channel: Channel.INSTAGRAM,
-			contact: {
-				connect: {
-					id: contactId,
-				},
-			},
-			user: {
-				connect: {
-					id: userId,
-				},
-			},
-		},
-	})
+	// await prisma.message.upsert({
+	// 	where: {providerId: newMessage.id},
+	// 	create: {
+	// 		providerId: newMessage.id,
+	// 		body: newMessage.message,
+	// 		providerCreatedAt: new Date(newMessage.created_time),
+	// 		channel: Channel.INSTAGRAM,
+	// 		contact: {
+	// 			connect: {
+	// 				id: contactId,
+	// 			},
+	// 		},
+	// 		user: {
+	// 			connect: {
+	// 				id: userId,
+	// 			},
+	// 		},
+	// 	},
+	// 	update: {
+	// 		body: newMessage.message,
+	// 		providerCreatedAt: new Date(newMessage.created_time),
+	// 		channel: Channel.INSTAGRAM,
+	// 		contact: {
+	// 			connect: {
+	// 				id: contactId,
+	// 			},
+	// 		},
+	// 		user: {
+	// 			connect: {
+	// 				id: userId,
+	// 			},
+	// 		},
+	// 	},
+	// })
 	return {providerId: newMessage.id}
 }

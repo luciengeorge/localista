@@ -24,7 +24,11 @@ export function MissingProvider({provider}: {provider: string}) {
 						})}
 					>
 						<Icon
-							className={cn(providerName === 'email' ? 'size-8' : 'size-12')}
+							className={cn(
+								providerName === 'email' ? 'size-8 text-white' : 'size-12',
+							)}
+							// @ts-expect-error
+							variant="solid"
 						/>
 					</div>
 					<div>

@@ -1,12 +1,12 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {ArrowLeft01Icon, Mail01Icon} from '@hugeicons/react'
 import {ChevronRightIcon} from '@radix-ui/react-icons'
-import {unstable_defineLoader as defineLoader} from '@remix-run/node'
+import {type LoaderFunctionArgs} from '@remix-run/node'
 import {Link, Outlet, useLoaderData, useMatches} from '@remix-run/react'
 import {Fragment} from 'react/jsx-runtime'
 import {z} from 'zod'
 import {H1} from '~/components/h1'
-import {InstgramIcon} from '~/components/icons/instagram_icon'
+import {InstagramIcon} from '~/components/icons/instagram_icon'
 import {LinkedinIcon} from '~/components/icons/linkedin_icon'
 import {SmsIcon} from '~/components/icons/sms_icon'
 import {TelegramIcon} from '~/components/icons/telegram_icon'
@@ -20,6 +20,7 @@ import {
 	BreadcrumbPage,
 	BreadcrumbSeparator,
 } from '~/components/ui/breadcrumb'
+import {buttonVariants} from '~/components/ui/button'
 import {requireUser} from '~/utils/auth.server'
 
 const BreadcrumFunction = z.object({
@@ -46,14 +47,14 @@ export const handle = {
 
 export const channels = [
 	{
-		handle: 'instagram',
-		name: 'Instagram DM',
-		Icon: InstgramIcon,
-	},
-	{
 		handle: 'email',
 		name: 'Email',
 		Icon: Mail01Icon,
+	},
+	{
+		handle: 'instagram',
+		name: 'Instagram DM',
+		Icon: InstagramIcon,
 	},
 	{
 		handle: 'whatsapp',
@@ -82,13 +83,13 @@ export const channels = [
 	},
 ]
 
-export const loader = defineLoader(async ({request, params}) => {
+export async function loader({request, params}: LoaderFunctionArgs) {
 	await requireUser(request)
 	const eventId = params.id
 	invariantResponse(eventId, 'Event ID is required', {status: 400})
 
 	return {eventId}
-})
+}
 
 export default function Templates() {
 	const {eventId} = useLoaderData<typeof loader>()
@@ -114,10 +115,29 @@ export default function Templates() {
 
 	return (
 		<>
-			<Link to={`/events/${eventId}`} className="flex items-center gap-1 mb-10">
-				<ArrowLeft01Icon className="size-4" />
-				<span>back</span>
-			</Link>
+			<div className="flex items-center justify-between">
+				<Link
+					to={`/events/${eventId}`}
+					className="flex items-center gap-1 mb-6"
+				>
+					<ArrowLeft01Icon className="size-4" />
+					<span>back to event</span>
+				</Link>
+				<div className="flex items-center justify-end gap-3">
+					<Link
+						to={`/events/${eventId}/guests`}
+						className={buttonVariants({variant: 'outline'})}
+					>
+						Previous
+					</Link>
+					<Link
+						to={`/events/${eventId}/campaign`}
+						className={buttonVariants({variant: 'primary'})}
+					>
+						Next
+					</Link>
+				</div>
+			</div>
 			<H1 className="mb-3">Build your templates</H1>
 			<h2 className="text-lg font-semibold mb-10">
 				Choose the channel for which you want to build out a template.

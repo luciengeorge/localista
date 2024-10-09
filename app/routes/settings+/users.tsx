@@ -1,7 +1,16 @@
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {json, type MetaFunction} from '@remix-run/node'
-import {Form, useActionData, useLoaderData} from '@remix-run/react'
+import {
+	type ActionFunctionArgs,
+	type LoaderFunctionArgs,
+	type MetaFunction,
+} from '@remix-run/node'
+import {
+	Form,
+	unstable_data as data,
+	useActionData,
+	useLoaderData,
+} from '@remix-run/react'
 import {useRef, useState} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
@@ -30,10 +39,6 @@ import {createToastHeaders} from '~/utils/toast.server.ts'
 import {prepareVerification} from '../_auth+/verify.tsx'
 
 import {SentIcon, UserAdd01Icon} from '@hugeicons/react'
-import {
-	unstable_defineAction as defineAction,
-	unstable_defineLoader as defineLoader,
-} from '@remix-run/node'
 import {H1} from '~/components/h1.tsx'
 import {
 	Table,
@@ -66,7 +71,7 @@ export const meta: MetaFunction = ({matches}) => {
 	]
 }
 
-export const loader = defineLoader(async ({request}) => {
+export async function loader({request}: LoaderFunctionArgs) {
 	const {user: currentUser, client} = await requireUser(request)
 	const users = await prisma.user.findMany({
 		where: {client: {id: client.id}},
@@ -75,9 +80,9 @@ export const loader = defineLoader(async ({request}) => {
 	const domain = client.domains.map(domain => domain.domain)[0]
 
 	return {users, domain, currentUser}
-})
+}
 
-export const action = defineAction(async ({request}) => {
+export async function action({request}: ActionFunctionArgs) {
 	const client = await requireClient(request)
 	const formData = await validatePostRequest(request)
 
@@ -110,7 +115,7 @@ export const action = defineAction(async ({request}) => {
 	})
 
 	if (submission.status !== 'success') {
-		return json(
+		return data(
 			{
 				result: submission.reply(),
 			},
@@ -141,7 +146,7 @@ export const action = defineAction(async ({request}) => {
 	})
 
 	if (response.status === 'success') {
-		return json(
+		return data(
 			{
 				status: 'success',
 				result: submission.reply({resetForm: true}),
@@ -154,7 +159,7 @@ export const action = defineAction(async ({request}) => {
 			},
 		)
 	} else {
-		return json(
+		return data(
 			{
 				status: 'error',
 				result: submission.reply({
@@ -166,7 +171,7 @@ export const action = defineAction(async ({request}) => {
 			},
 		)
 	}
-})
+}
 
 export default function UserSettings() {
 	const {users, domain, currentUser} = useLoaderData<typeof loader>()
@@ -253,9 +258,7 @@ export default function UserSettings() {
 												<span className="flex gap-2 items-center justify-center">
 													Onboard
 												</span>
-												{isLoading ? null : (
-													<SentIcon className="size-4" type="standard" />
-												)}
+												{isLoading ? null : <SentIcon className="size-4" />}
 												<Spinner active={isLoading} />
 											</Button>
 											<button

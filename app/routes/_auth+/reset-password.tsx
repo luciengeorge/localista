@@ -3,8 +3,9 @@ import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
 import {
 	unstable_data as data,
-	json,
 	redirect,
+	type ActionFunctionArgs,
+	type LoaderFunctionArgs,
 	type MetaFunction,
 } from '@remix-run/node'
 import {Form, useActionData} from '@remix-run/react'
@@ -23,10 +24,6 @@ import {redirectWithToast} from '~/utils/toast.server.ts'
 import {verifySessionStorage} from '~/utils/verify.server.ts'
 import {type VerifyFunctionArgs} from './verify.tsx'
 
-import {
-	unstable_defineAction as defineAction,
-	unstable_defineLoader as defineLoader,
-} from '@remix-run/node'
 import {validatePostRequest} from '~/utils/forms.server.ts'
 
 const resetPasswordUsernameSessionKey = 'resetPasswordUsername'
@@ -65,7 +62,7 @@ export const handleVerification = serverOnly$(
 		})
 
 		if (!user) {
-			return json(
+			return data(
 				{
 					result: submission.reply({
 						formErrors: ['invalid code'],
@@ -106,20 +103,20 @@ export const requireResetPasswordEmail = serverOnly$(
 	},
 )
 
-export const loader = defineLoader(async ({request}) => {
+export async function loader({request}: LoaderFunctionArgs) {
 	const resetPasswordUsername = await requireResetPasswordEmail!(request)
 
 	return data({resetPasswordUsername})
-})
+}
 
-export const action = defineAction(async ({request}) => {
+export async function action({request}: ActionFunctionArgs) {
 	const resetPasswordUsername = await requireResetPasswordEmail!(request)
 	const formData = await validatePostRequest(request)
 
 	const submission = parseWithZod(formData, {schema: ResetPasswordSchema})
 
 	if (submission.status !== 'success') {
-		return json(
+		return data(
 			{
 				result: submission.reply(),
 			},
@@ -147,7 +144,7 @@ export const action = defineAction(async ({request}) => {
 			},
 		},
 	)
-})
+}
 
 export default function ResetPassword() {
 	const actionData = useActionData<typeof action>()

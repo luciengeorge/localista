@@ -1,10 +1,13 @@
+import {getFormProps, getInputProps, useForm} from '@conform-to/react'
+import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
 import {
 	ArrowDown01Icon,
 	PinLocation03Icon,
 	SquareArrowUpRightIcon,
 } from '@hugeicons/react'
-import {unstable_defineLoader as defineLoader} from '@remix-run/node'
+import {Rsvp} from '@prisma/client'
+import {type LoaderFunctionArgs, redirect} from '@remix-run/node'
 import {Link, useLoaderData} from '@remix-run/react'
 import {google, ics, office365, outlook, yahoo} from 'calendar-link'
 import {createMapLink} from 'create-map-link'
@@ -12,6 +15,8 @@ import {format, formatISO, isEqual, startOfDay} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import {useState} from 'react'
 import {Calendar} from '~/components/calendar'
+import {ContactAvatar} from '~/components/contact_avatar'
+import {Field, Form} from '~/components/forms'
 import {H1} from '~/components/h1'
 import {AppleIcon} from '~/components/icons/apple_icon'
 import {GoogleCalendarIcon} from '~/components/icons/google_calendar_icon'
@@ -20,7 +25,8 @@ import {MicrosoftIcon} from '~/components/icons/microsoft_icon'
 import {OutlookIcon} from '~/components/icons/outlook_icon'
 import {YahooIcon} from '~/components/icons/yahoo_icon'
 import {AspectRatio} from '~/components/ui/aspect-ratio'
-import {buttonVariants} from '~/components/ui/button'
+import {Button, buttonVariants} from '~/components/ui/button'
+import {Dialog, DialogContent, DialogTrigger} from '~/components/ui/dialog'
 import {Popover, PopoverContent, PopoverTrigger} from '~/components/ui/popover'
 import {getUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
@@ -29,14 +35,28 @@ import {
 	cn,
 	formatTime,
 	getAbbreviation,
+	getEventPublicUrl,
 	getLocaleFromRequest,
 } from '~/utils/misc'
+import {RsvpSchema} from '../guests+/rsvp'
 
-export const loader = defineLoader(async ({request, params}) => {
+export async function loader({request, params}: LoaderFunctionArgs) {
 	const id = params.id
 	const user = await getUser(request)
 	const locale = getLocaleFromRequest(request)
+	const url = new URL(request.url)
+	const subdomain = url.hostname.split('.')[0]
+	const token = url.searchParams.get('token')
 	invariantResponse(id, 'Invalid event ID', {status: 400})
+	const guest = token
+		? await prisma.guest.findUnique({
+				where: {token},
+				select: {
+					token: true,
+					contact: {select: {firstName: true, lastName: true, email: true}},
+				},
+			})
+		: null
 
 	const event = await prisma.event.findUnique({
 		where: {id, ...(user ? {} : {draft: false})},
@@ -59,6 +79,31 @@ export const loader = defineLoader(async ({request, params}) => {
 					longitude: true,
 				},
 			},
+			guests: {
+				select: {
+					id: true,
+					rsvp: true,
+					contact: {
+						select: {
+							firstName: true,
+							lastName: true,
+							image: {
+								select: {
+									id: true,
+									variants: {
+										select: {
+											url: true,
+										},
+									},
+								},
+							},
+						},
+					},
+				},
+				where: {
+					rsvp: Rsvp.YES,
+				},
+			},
 			image: {
 				select: {
 					variants: {
@@ -71,21 +116,30 @@ export const loader = defineLoader(async ({request, params}) => {
 			client: {
 				select: {
 					name: true,
+					slug: true,
 				},
 			},
 		},
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
 
+	if (
+		process.env.NODE_ENV === 'production' &&
+		subdomain !== event.client.slug
+	) {
+		throw redirect(getEventPublicUrl(event.id, event.client.slug))
+	}
+
 	return {
 		event,
 		locale,
+		guest,
 		apiKey: process.env.GOOGLE_MAPS_API_KEY,
 	}
-})
+}
 
 export default function PublicEvent() {
-	const {event, locale, apiKey} = useLoaderData<typeof loader>()
+	const {event, locale, apiKey, guest} = useLoaderData<typeof loader>()
 	const startDate = toZonedTime(event.startDate, event.timezone)
 	const endDate = toZonedTime(event.endDate, event.timezone)
 	const beginningStartDate = startOfDay(startDate)
@@ -96,13 +150,7 @@ export default function PublicEvent() {
 	const formattedStartDate = format(startDate, formatString)
 	const formattedEndDate = format(endDate, formatString)
 	const address = event.address
-		? formatAddress(event.address, {
-				street: true,
-				street2: true,
-				country: false,
-				state: false,
-				postalCode: false,
-			})
+		? formatAddress(event.address, {street: true})
 		: null
 	const city = event.address?.city
 	const addressDetails = event.address
@@ -167,6 +215,19 @@ export default function PublicEvent() {
 			Icon: YahooIcon,
 		},
 	]
+	const [form, fields] = useForm({
+		constraint: getZodConstraint(RsvpSchema),
+		defaultValue: {
+			firstName: guest?.contact?.firstName,
+			lastName: guest?.contact?.lastName,
+			email: guest?.contact?.email,
+			token: guest?.token,
+			eventId: event.id,
+		},
+		onValidate({formData}) {
+			return parseWithZod(formData, {schema: RsvpSchema})
+		},
+	})
 
 	return (
 		<div className="max-w-5xl mx-auto">
@@ -208,8 +269,14 @@ export default function PublicEvent() {
 					</div>
 					<div>
 						<h2 className="text-base font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3">
-							XX Going
+							{event.guests.length} Going
 						</h2>
+						<div className="flex">
+							{event.guests.slice(0, 10).map(guest => (
+								<ContactAvatar contact={guest.contact} key={guest.id} />
+							))}
+							{event.guests.length > 10 ? <span>...</span> : null}
+						</div>
 					</div>
 				</div>
 				<div className="flex flex-col gap-6">
@@ -238,7 +305,10 @@ export default function PublicEvent() {
 									to={mapLink}
 								>
 									<div className="flex items-center justify-center size-11 bg-white/50 border border-primary rounded-lg">
-										<PinLocation03Icon className="size-5 text-primary" />
+										<PinLocation03Icon
+											className="size-5 text-primary"
+											variant="solid"
+										/>
 									</div>
 									<div className="flex flex-col">
 										<div className="flex items-center gap-3">
@@ -325,16 +395,84 @@ export default function PublicEvent() {
 							</div>
 						) : null}
 					</div>
-					<Link
-						to="#"
-						className={buttonVariants({
-							variant: 'primary',
-							size: 'lg',
-							shape: 'pill',
-						})}
-					>
-						RSVP
-					</Link>
+					<Dialog>
+						<DialogTrigger className={buttonVariants({variant: 'primary'})}>
+							RSVP
+						</DialogTrigger>
+						<DialogContent>
+							<Form {...getFormProps(form)} method="POST" action="/api/guests">
+								{fields.token.initialValue ? (
+									<input {...getInputProps(fields.token, {type: 'hidden'})} />
+								) : null}
+								<input {...getInputProps(fields.eventId, {type: 'hidden'})} />
+								<Field
+									inputProps={{
+										...getInputProps(fields.email, {type: 'text'}),
+										placeholder: 'Email',
+										autoFocus: true,
+									}}
+									labelProps={{
+										children: 'Email',
+										htmlFor: fields.email.id,
+									}}
+									errors={fields.email.errors}
+								/>
+								<div className="grid grid-cols-2 gap-3">
+									<Field
+										inputProps={{
+											...getInputProps(fields.firstName, {type: 'text'}),
+											placeholder: 'First name',
+										}}
+										labelProps={{
+											children: 'First name',
+											htmlFor: fields.firstName.id,
+										}}
+										errors={fields.firstName.errors}
+										className="col-span-2 sm:col-span-1"
+									/>
+									<Field
+										inputProps={{
+											...getInputProps(fields.lastName, {type: 'text'}),
+											placeholder: 'Last name',
+										}}
+										labelProps={{
+											children: 'Last name',
+											htmlFor: fields.lastName.id,
+										}}
+										errors={fields.lastName.errors}
+										className="col-span-2 sm:col-span-1"
+									/>
+								</div>
+								<div className="grid grid-cols-3 gap-3">
+									<Button
+										type="submit"
+										name="intent"
+										value={Rsvp.YES}
+										className="bg-emerald-600 hover:bg-emerald-700"
+									>
+										GOING
+									</Button>
+									<Button
+										type="submit"
+										name="intent"
+										value={Rsvp.MAYBE}
+										variant="default"
+									>
+										{Rsvp.MAYBE}
+									</Button>
+									<Button
+										type="submit"
+										name="intent"
+										value={Rsvp.NO}
+										variant="link"
+										className="text-destructive hover:text-destructive-600"
+									>
+										NOT GOING
+									</Button>
+								</div>
+							</Form>
+						</DialogContent>
+					</Dialog>
 				</div>
 			</div>
 		</div>

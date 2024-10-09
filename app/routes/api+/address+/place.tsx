@@ -1,8 +1,8 @@
 import {parseWithZod} from '@conform-to/zod'
 import {
-	unstable_defineAction as defineAction,
-	unstable_defineLoader as defineLoader,
-	json,
+	type ActionFunctionArgs,
+	unstable_data as data,
+	type LoaderFunctionArgs,
 	redirect,
 } from '@remix-run/node'
 import ky from 'ky'
@@ -26,6 +26,7 @@ const AddressComponentSchema = z.object({
 })
 
 const ResponseSchema = z.object({
+	id: z.string(),
 	addressComponents: z.array(AddressComponentSchema),
 	location: LocationSchema,
 })
@@ -36,19 +37,19 @@ async function getPlaceDetails(placeId: string) {
 			.get(`https://places.googleapis.com/v1/places/${placeId}`, {
 				searchParams: {
 					key: process.env.GOOGLE_MAPS_API_KEY,
-					fields: 'address_components,location',
+					fields: 'address_components,location,id',
 				},
 			})
 			.json<z.infer<typeof ResponseSchema>>()
 		const streetNumber = response.addressComponents.find(component =>
 			component.types.includes('street_number'),
-		)?.longText
-		const street = response.addressComponents.find(component =>
+		)?.shortText
+		const route = response.addressComponents.find(component =>
 			component.types.includes('route'),
-		)?.longText
+		)?.shortText
 		const subpremise = response.addressComponents.find(component =>
 			component.types.includes('subpremise'),
-		)?.longText
+		)?.shortText
 		const city = response.addressComponents.find(
 			component =>
 				component.types.includes('locality') ||
@@ -64,11 +65,18 @@ async function getPlaceDetails(placeId: string) {
 			component.types.includes('country'),
 		)?.longText
 
-		return json(
+		const street = (
+			city && country
+				? [streetNumber, route].join(' ').replace(city, '').replace(country, '')
+				: [streetNumber, route].join(' ')
+		).trim()
+
+		return data(
 			{
 				status: 'success',
 				address: {
-					street: [streetNumber, street].join(' '),
+					placeId: response.id,
+					street,
 					street2: subpremise,
 					city,
 					state,
@@ -81,26 +89,26 @@ async function getPlaceDetails(placeId: string) {
 			{status: 200},
 		)
 	} catch {
-		return json({status: 'error', address: null} as const, {status: 500})
+		return data({status: 'error', address: null} as const, {status: 500})
 	}
 }
 
-export const loader = defineLoader(async ({request}) => {
+export async function loader({request}: LoaderFunctionArgs) {
 	await requireUser(request)
 
 	return redirect('/')
-})
+}
 
-export const action = defineAction(async ({request}) => {
+export async function action({request}: ActionFunctionArgs) {
 	await requireUser(request)
 
 	const formData = await request.formData()
 	const submission = parseWithZod(formData, {schema: BodySchema})
 	if (submission.status !== 'success') {
-		return json({status: 'error', address: null} as const, {
+		return data({status: 'error', address: null} as const, {
 			status: submission.status === 'error' ? 400 : 200,
 		})
 	}
 
 	return await getPlaceDetails(submission.value.placeId)
-})
+}

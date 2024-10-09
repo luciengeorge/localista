@@ -1,7 +1,7 @@
-import {unstable_defineLoader as defineLoader} from '@remix-run/node'
+import {type LoaderFunctionArgs} from '@remix-run/node'
 import {requireUser} from '~/utils/auth.server'
 
-export const loader = defineLoader(async ({request}) => {
+export async function loader({request}: LoaderFunctionArgs) {
 	await requireUser(request)
 
 	const headers = [
@@ -99,4 +99,4 @@ export const loader = defineLoader(async ({request}) => {
 			'Cache-Control': 'public, max-age=31536000, immutable',
 		},
 	})
-})
+}
