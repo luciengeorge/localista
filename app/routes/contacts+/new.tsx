@@ -1,4 +1,4 @@
-import {unstable_data as data, type LoaderFunctionArgs} from '@remix-run/node'
+import {type LoaderFunctionArgs} from '@remix-run/node'
 import {useLoaderData, useNavigate} from '@remix-run/react'
 import {useCallback, useEffect, useState} from 'react'
 import {Dialog, DialogContent} from '~/components/ui/dialog'
@@ -32,7 +32,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 			},
 		},
 	})
-	return data({referrer, customFields})
+	return {referrer, customFields}
 }
 
 export default function NewContact() {

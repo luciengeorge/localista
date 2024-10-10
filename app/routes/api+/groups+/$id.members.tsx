@@ -1,6 +1,5 @@
 import {
 	type ActionFunctionArgs,
-	unstable_data as data,
 	type LoaderFunctionArgs,
 	redirect,
 } from '@remix-run/node'
@@ -76,7 +75,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 		})
 	}
 
-	return data(safeRedirect(referrer, `/groups/${group.id}`), {
+	return redirect(safeRedirect(referrer, `/groups/${group.id}`), {
 		headers: combineHeaders(await createToastHeaders(toast), {
 			'set-cookie': await contactsStorage.destroySession(contactsSession),
 		}),

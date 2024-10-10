@@ -1,5 +1,5 @@
 import {Add01Icon, CalendarAdd01Icon} from '@hugeicons/react'
-import {unstable_data as data, type LoaderFunctionArgs} from '@remix-run/node'
+import {type LoaderFunctionArgs} from '@remix-run/node'
 import {Link, useLoaderData} from '@remix-run/react'
 import homebgAssetUrl from '~/assets/images/home_bg.svg'
 import {EventCard} from '~/components/event_card'
@@ -10,6 +10,8 @@ import {buttonVariants} from '~/components/ui/button'
 import {requireUser} from '~/utils/auth.server.ts'
 import {prisma} from '~/utils/db.server.ts'
 import {cn, getLocaleFromRequest, isEmpty} from '~/utils/misc'
+
+export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 
 export async function loader({request}: LoaderFunctionArgs) {
 	const {client} = await requireUser(request)
@@ -45,7 +47,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 		},
 	})
 
-	return data({events, locale})
+	return {events, locale}
 }
 
 export default function Events() {

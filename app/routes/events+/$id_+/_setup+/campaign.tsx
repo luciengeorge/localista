@@ -141,7 +141,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		? event.guests.find(guest => guest.id === guestId)
 		: null
 
-	return data({event, emailAccount, user, selectedGuest})
+	return {event, emailAccount, user, selectedGuest}
 }
 
 export async function action({request, params}: ActionFunctionArgs) {
@@ -158,17 +158,14 @@ export async function action({request, params}: ActionFunctionArgs) {
 		select: {id: true},
 	})
 	if (!emailAccount?.id) {
-		return data(
-			{error: 'No email account found'},
-			{
-				status: 400,
-				headers: await createToastHeaders({
-					title: 'No email account found',
-					description: 'Please connect an email account to launch the campaign',
-					status: 'error',
-				}),
-			},
-		)
+		return data({status: 'error', error: 'No email account found'} as const, {
+			status: 400,
+			headers: await createToastHeaders({
+				title: 'No email account found',
+				description: 'Please connect an email account to launch the campaign',
+				status: 'error',
+			}),
+		})
 	}
 
 	void launchCampaignTask.trigger({
@@ -176,16 +173,13 @@ export async function action({request, params}: ActionFunctionArgs) {
 		userId: user.id,
 	})
 
-	return data(
-		{status: 'success'},
-		{
-			headers: await createToastHeaders({
-				title: 'Campaign launched',
-				description: 'The campaign has been launched',
-				status: 'success',
-			}),
-		},
-	)
+	return data({status: 'success'} as const, {
+		headers: await createToastHeaders({
+			title: 'Campaign launched',
+			description: 'The campaign has been launched',
+			status: 'success',
+		}),
+	})
 }
 
 export default function Campaign() {

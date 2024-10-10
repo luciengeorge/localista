@@ -7,7 +7,6 @@ import {
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {generateTOTP, verifyTOTP} from '@epic-web/totp'
 import {
-	unstable_data as data,
 	json,
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
@@ -238,14 +237,14 @@ export async function loader({request}: LoaderFunctionArgs) {
 	}
 
 	if (!params.has(codeQueryParam)) {
-		return data({
+		return {
 			status: 'idle',
 			submission: {
 				intent: '',
 				payload: Object.fromEntries(params) as Record<string, string>,
 				error: {} as Record<string, Array<string>>,
 			},
-		})
+		}
 	}
 	return validateRequest!(request, params)
 }

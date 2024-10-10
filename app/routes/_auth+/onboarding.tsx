@@ -101,7 +101,7 @@ const requireOnboardingEmail = serverOnly$(async (request: Request) => {
 export async function loader({request}: LoaderFunctionArgs) {
 	const email = await requireOnboardingEmail!(request)
 
-	return data({email})
+	return {email}
 }
 
 export async function action({request}: ActionFunctionArgs) {

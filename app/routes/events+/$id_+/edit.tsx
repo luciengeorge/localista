@@ -1,10 +1,6 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {getLocalTimeZone} from '@internationalized/date'
-import {
-	unstable_data as data,
-	type LinksFunction,
-	type LoaderFunctionArgs,
-} from '@remix-run/node'
+import {type LinksFunction, type LoaderFunctionArgs} from '@remix-run/node'
 import {useLoaderData} from '@remix-run/react'
 import {countries as countriesList} from 'countries-list'
 import moment from 'moment-timezone'
@@ -79,13 +75,13 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		? `/events/${event.id}`
 		: getReferrerRoute(request)
 
-	return data({
+	return {
 		event,
 		localTimezone,
 		timezones,
 		countries,
 		referrerRoute,
-	})
+	}
 }
 
 export default function EditEvent() {
