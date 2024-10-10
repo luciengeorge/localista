@@ -39,11 +39,12 @@ export const meta: MetaFunction = ({matches}) => {
 	return [
 		...parentMeta,
 		{
-			title: 'Localista | Reset your Password',
+			title: 'Reset your Password | Localista',
 		},
 		{
 			name: 'og:title',
-			content: 'Localista | Reset your Password',
+			property: 'og:title',
+			content: 'Reset your Password | Localista',
 		},
 	]
 }

@@ -1,6 +1,6 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {UserGroupIcon} from '@hugeicons/react'
-import {type LoaderFunctionArgs} from '@remix-run/node'
+import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {useLoaderData, useNavigate} from '@remix-run/react'
 import {useEffect, useState} from 'react'
 import {
@@ -14,6 +14,32 @@ import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 
 export {action}
+
+export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
+	const parentMeta = matches
+		.flatMap(match => match.meta ?? [])
+		.filter(meta => !('title' in meta))
+		.filter(
+			meta =>
+				'name' in meta && !['og:title', 'og:url'].includes(meta.name as string),
+		)
+	return [
+		...parentMeta,
+		{
+			title: 'Edit Group | Localista',
+		},
+		{
+			name: 'og:title',
+			property: 'og:title',
+			content: 'Edit Group | Localista',
+		},
+		{
+			name: 'og:url',
+			property: 'og:url',
+			content: `https://app.localista.ai/groups/${data?.group.id}/edit`,
+		},
+	]
+}
 
 export async function loader({request, params}: LoaderFunctionArgs) {
 	const {client} = await requireUser(request)

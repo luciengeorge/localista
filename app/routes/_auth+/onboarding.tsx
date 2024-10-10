@@ -58,7 +58,8 @@ export const meta: MetaFunction = ({matches}) => {
 		},
 		{
 			name: 'og:title',
-			content: 'Localista | Onboarding',
+			property: 'og:title',
+			content: 'Onboarding | Localista',
 		},
 	]
 }

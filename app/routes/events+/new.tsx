@@ -1,5 +1,9 @@
 import {getLocalTimeZone} from '@internationalized/date'
-import {type LinksFunction, type LoaderFunctionArgs} from '@remix-run/node'
+import {
+	type LinksFunction,
+	type LoaderFunctionArgs,
+	type MetaFunction,
+} from '@remix-run/node'
 import {useLoaderData} from '@remix-run/react'
 import {countries as countriesList} from 'countries-list'
 import moment from 'moment-timezone'
@@ -14,6 +18,32 @@ export {action}
 
 export const links: LinksFunction = () => {
 	return [{rel: 'stylesheet', href: eventFormStylesheetUrl}]
+}
+
+export const meta: MetaFunction<typeof loader> = ({matches}) => {
+	const parentMeta = matches
+		.flatMap(match => match.meta ?? [])
+		.filter(meta => !('title' in meta))
+		.filter(
+			meta =>
+				'name' in meta && !['og:title', 'og:url'].includes(meta.name as string),
+		)
+	return [
+		...parentMeta,
+		{
+			title: 'New Event | Localista',
+		},
+		{
+			name: 'og:title',
+			property: 'og:title',
+			content: 'New Event | Localista',
+		},
+		{
+			name: 'og:url',
+			property: 'og:url',
+			content: 'https://app.localista.ai/events/new',
+		},
+	]
 }
 
 export async function loader({request}: LoaderFunctionArgs) {

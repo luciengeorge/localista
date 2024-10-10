@@ -12,6 +12,7 @@ import {
 	type ActionFunctionArgs,
 	type LinksFunction,
 	type LoaderFunctionArgs,
+	type MetaFunction,
 } from '@remix-run/node'
 import {Link, Outlet, useLoaderData} from '@remix-run/react'
 import {google, ics, office365, outlook, yahoo} from 'calendar-link'
@@ -50,6 +51,51 @@ import {cn, formatTime, getAbbreviation} from '~/utils/misc'
 import {redirectWithToast} from '~/utils/toast.server'
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
+
+export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
+	const parentMeta = matches
+		.flatMap(match => match.meta ?? [])
+		.filter(meta => !('title' in meta))
+		.filter(
+			meta =>
+				'name' in meta &&
+				!['og:title', 'description', 'og:description', 'og:url'].includes(
+					meta.name as string,
+				),
+		)
+	return [
+		...parentMeta,
+		{
+			title: `${data?.event ? data.event.title : 'Not Found'} | Localista`,
+		},
+		{
+			name: 'og:title',
+			property: 'og:title',
+			content: `${data?.event ? data.event.title : 'Not Found'} | Localista`,
+		},
+		{
+			name: 'description',
+			property: 'description',
+			content: convert(
+				data?.event.description ||
+					'Localista is a CDP that combines AI, intelligent automation and proprietary access to data to generate immediate business value and significant ROI improvements for our customers.',
+			),
+		},
+		{
+			name: 'og:description',
+			property: 'og:description',
+			content: convert(
+				data?.event.description ||
+					'Localista is a CDP that combines AI, intelligent automation and proprietary access to data to generate immediate business value and significant ROI improvements for our customers.',
+			),
+		},
+		{
+			name: 'og:url',
+			property: 'og:url',
+			content: `https://app.localista.ai/events/${data?.event.id}`,
+		},
+	]
+}
 
 export const links: LinksFunction = () => {
 	return [{rel: 'stylesheet', href: calendarStylesheetUrl}]
@@ -315,7 +361,7 @@ export default function EventDetails() {
 				)}
 				<div className="border p-6 rounded-lg flex flex-col gap-10">
 					<div className="flex items-center justify-between">
-						<H1 className="shrink-0">Event Details</H1>
+						<H1 className="shrink-0">{event.title}</H1>
 						<div className="flex items-center w-full justify-end gap-3">
 							<Link
 								to="./edit"

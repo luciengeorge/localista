@@ -16,6 +16,7 @@ import {
 	redirect,
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
+	type MetaFunction,
 } from '@remix-run/node'
 import {Link, Outlet, useFetcher, useLoaderData} from '@remix-run/react'
 import {useState} from 'react'
@@ -79,6 +80,32 @@ function useSelectedContactIds() {
 		return fetcher.data.contactIds
 
 	return data.selectedContactIds
+}
+
+export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
+	const parentMeta = matches
+		.flatMap(match => match.meta ?? [])
+		.filter(meta => !('title' in meta))
+		.filter(
+			meta =>
+				'name' in meta && !['og:title', 'og:url'].includes(meta.name as string),
+		)
+	return [
+		...parentMeta,
+		{
+			title: 'Group | Localista',
+		},
+		{
+			name: 'og:title',
+			property: 'og:title',
+			content: 'Group | Localista',
+		},
+		{
+			name: 'og:url',
+			property: 'og:url',
+			content: `https://app.localista.ai/groups/${data?.group.id}`,
+		},
+	]
 }
 
 export async function loader({request, params}: LoaderFunctionArgs) {
