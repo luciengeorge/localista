@@ -56,14 +56,13 @@ export default function Events() {
 	if (isEmpty(events)) {
 		return (
 			<>
-				<div
-					className="absolute inset-0 -z-10"
-					style={{
-						backgroundImage: `url(${homebgAssetUrl})`,
-						backgroundSize: 'cover',
-						backgroundPosition: 'center',
-					}}
-				/>
+				<div className="absolute inset-0 -z-10">
+					<img
+						src={homebgAssetUrl}
+						alt=""
+						className="size-full object-cover object-center"
+					/>
+				</div>
 				<div className="grow flex flex-col items-center justify-center gap-10 h-full">
 					<Logo className="size-28 [&>path.fill-secondary-300]:fill-primary" />
 					<h1 className="text-3xl md:text-6xl text-center">
