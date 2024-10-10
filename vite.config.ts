@@ -45,7 +45,6 @@ export default defineConfig({
 	],
 	build: {
 		cssMinify: process.env.NODE_ENV === 'production',
-		sourcemap: true,
 	},
 	resolve: {
 		alias: {
