@@ -1,24 +1,24 @@
 import {createRequestHandler} from '@remix-run/express'
 import {type ServerBuild} from '@remix-run/node'
+import {ip as ipAddress} from 'address'
+import chalk from 'chalk'
 import closeWithGrace from 'close-with-grace'
 import cluster from 'cluster'
 import compression from 'compression'
 import crypto from 'crypto'
 import express from 'express'
 import rateLimit from 'express-rate-limit'
+import getPort, {portNumbers} from 'get-port'
 import helmet from 'helmet'
 import morgan from 'morgan'
 import os from 'os'
 
 const MODE = process.env.NODE_ENV ?? 'development'
 const IS_PROD = MODE === 'production'
+const IS_DEV = MODE === 'development'
 
 const numCPUs = os.cpus().length
 const numProcesses = Number(process.env.WEB_CONCURRENCY || numCPUs)
-
-if (IS_PROD && process.env.SENTRY_DSN) {
-	void import('../instrumentation.server.mjs').then(({init}) => init())
-}
 
 if (cluster.isPrimary) {
 	console.log(`Primary ${process.pid} is running`)
@@ -29,15 +29,20 @@ if (cluster.isPrimary) {
 	}
 
 	cluster.on('exit', (worker, code, signal) => {
-		console.log(`Worker ${worker.process.pid} died. Restarting...`)
+		console.log(`Worker ${worker.process.pid} died`)
+		// Optionally restart the worker
 		cluster.fork()
 	})
 } else {
 	// Worker processes
-	void startServer()
+	startServer()
 }
 
 async function startServer() {
+	if (IS_PROD && process.env.SENTRY_DSN) {
+		void import('../instrumentation.server.mjs').then(({init}) => init())
+	}
+
 	const viteDevServer = IS_PROD
 		? undefined
 		: await import('vite').then(vite =>
@@ -265,11 +270,39 @@ async function startServer() {
 		}),
 	)
 
-	// Use the port from the environment variable or default to 3000
-	const port = process.env.PORT || 3001
+	const desiredPort = Number(process.env.PORT || 3000)
+	const portToUse = await getPort({
+		port: portNumbers(desiredPort, desiredPort + 100),
+	})
+	const portAvailable = desiredPort === portToUse
+	if (!portAvailable && !IS_DEV) {
+		console.log(`⚠️ Port ${desiredPort} is not available.`)
+		process.exit(1)
+	}
 
-	const server = app.listen(port, () => {
-		console.log(`Worker ${process.pid} is listening on port ${port}`)
+	const server = app.listen(portToUse, () => {
+		if (!portAvailable) {
+			console.warn(
+				chalk.yellow(
+					`⚠️  Port ${desiredPort} is not available, using ${portToUse} instead.`,
+				),
+			)
+		}
+
+		const localUrl = `http://localhost:${portToUse}`
+		let lanUrl: string | null = null
+		const localIp = ipAddress() ?? 'Unknown'
+		if (/^10[.]|^172[.](1[6-9]|2[0-9]|3[0-1])[.]|^192[.]168[.]/.test(localIp)) {
+			lanUrl = `http://${localIp}:${portToUse}`
+		}
+
+		console.log(
+			`
+${chalk.bold('Local:')}            ${chalk.cyan(localUrl)}
+${lanUrl ? `${chalk.bold('On Your Network:')}  ${chalk.cyan(lanUrl)}` : ''}
+${chalk.bold('Press Ctrl+C to stop')}
+      `.trim(),
+		)
 	})
 
 	closeWithGrace(async () => {
