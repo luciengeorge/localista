@@ -1,10 +1,6 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {ArrowLeft01Icon} from '@hugeicons/react'
-import {
-	type ActionFunctionArgs,
-	unstable_data as data,
-	type LoaderFunctionArgs,
-} from '@remix-run/node'
+import {type ActionFunctionArgs, type LoaderFunctionArgs} from '@remix-run/node'
 import {Link, useLoaderData} from '@remix-run/react'
 import diff from 'arr-diff'
 import {useEffect, useRef, useState} from 'react'
@@ -26,8 +22,8 @@ import {requireUser} from '~/utils/auth.server'
 import {contactsCookieKey, contactsStorage} from '~/utils/crm.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
-import {cn, combineHeaders, computeNewIds, getReferrerRoute} from '~/utils/misc'
-import {createToastHeaders, redirectWithToast} from '~/utils/toast.server'
+import {cn, computeNewIds, getReferrerRoute} from '~/utils/misc'
+import {redirectWithToast} from '~/utils/toast.server'
 
 export async function loader({request, params}: LoaderFunctionArgs) {
 	await requireUser(request)
@@ -200,11 +196,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 		})
 	}
 
-	return data({status: 'success', result: guests} as const, {
-		headers: combineHeaders(await createToastHeaders(toast), {
-			'set-cookie': await contactsStorage.destroySession(contactsSession),
-		}),
-	})
+	return await redirectWithToast(`/events/${eventId}/guests`, toast)
 }
 
 export default function Guests() {

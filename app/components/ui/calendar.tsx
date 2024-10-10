@@ -1,7 +1,15 @@
 import {type FieldMetadata, useInputControl} from '@conform-to/react'
 import {Calendar02Icon} from '@hugeicons/react'
 import {ChevronLeftIcon, ChevronRightIcon} from '@radix-ui/react-icons'
-import {format, getHours, getMinutes, isBefore, startOfDay} from 'date-fns'
+import {
+	add,
+	differenceInSeconds,
+	format,
+	getHours,
+	getMinutes,
+	isBefore,
+	startOfDay,
+} from 'date-fns'
 import * as React from 'react'
 import {useCallback} from 'react'
 import {
@@ -104,14 +112,20 @@ const timeOptions = Array.from({length: 24 * 4}, (_, i) => {
 
 export function DateTimePicker(props: DateTimePickerProps) {
 	const startDate = useInputControl(props.startDate)
-	const endDate = useInputControl(props?.endDate)
+	const endDate = useInputControl(props.endDate)
 	const {isSingleDay, setIsSingleDay} = props
 	const dateFormat = 'LLL dd, y'
 	const breakpoint = useBreakpoint()
 	const startHour = (startDate.value ? getHours(startDate.value) : 12)
 		.toString()
 		.padStart(2, '0')
-	const endHour = (endDate.value ? getHours(endDate.value) : 12)
+	const endHour = (
+		endDate.value
+			? getHours(endDate.value)
+			: startDate.value
+				? getHours(add(startDate.value, {hours: 1}).toString())
+				: 12
+	)
 		.toString()
 		.padStart(2, '0')
 	const startMinute = (
@@ -171,15 +185,23 @@ export function DateTimePicker(props: DateTimePickerProps) {
 			const [hours, minutes] = value.split(':').map(Number)
 			if (!startDate.value) return
 
+			const diff = endDate.value
+				? differenceInSeconds(endDate.value, startDate.value)
+				: 0
 			const newDate = new Date(startDate.value)
 			newDate.setHours(hours, minutes, 0, 0)
 			startDate.change(newDate.toString())
+			if (endDate.value) {
+				const newEndDate = add(newDate, {seconds: diff})
+				endDate.change(newEndDate.toString())
+			}
 		},
-		[startDate],
+		[endDate, startDate],
 	)
 	const onEndTimeChange = useCallback(
 		(value: string) => {
 			const [hours, minutes] = value.split(':').map(Number)
+			console.log(endDate.value)
 			if (!endDate.value) return
 
 			const newDate = new Date(endDate.value)
@@ -188,6 +210,21 @@ export function DateTimePicker(props: DateTimePickerProps) {
 		},
 		[endDate],
 	)
+	const onCheckedChange = useCallback(
+		(checked: boolean) => {
+			setIsSingleDay?.(checked)
+			if (checked) {
+				endDate.change(startDate.value)
+			}
+		},
+		[setIsSingleDay, startDate, endDate],
+	)
+
+	React.useEffect(() => {
+		if (!endDate.value && startDate.value) {
+			endDate.change(add(startDate.value, {hours: 1}).toISOString())
+		}
+	}, [endDate, startDate.value])
 
 	return (
 		<div className="flex flex-col">
@@ -229,9 +266,9 @@ export function DateTimePicker(props: DateTimePickerProps) {
 							) : (
 								<>
 									{format(startDate.value, dateFormat)} at {startHour}:
-									{startMinute} -{' '}
+									{startMinute}
 									{endDate.value
-										? `${format(endDate.value, dateFormat)} at ${endHour}:${endMinute}`
+										? ` - ${format(endDate.value, dateFormat)} at ${endHour}:${endMinute}`
 										: null}
 								</>
 							)
@@ -251,7 +288,7 @@ export function DateTimePicker(props: DateTimePickerProps) {
 							<Switch
 								id="single-day"
 								checked={isSingleDay}
-								onCheckedChange={setIsSingleDay}
+								onCheckedChange={onCheckedChange}
 							/>
 						</div>
 					) : null}

@@ -360,7 +360,7 @@ export function EventForm({
 	const csrfToken = useAuthenticityToken()
 	const defaultStartDate = event
 		? format(toZonedTime(event.startDate, event.timezone), DATE_FORMAT)
-		: undefined
+		: format(toZonedTime(new Date(), localTimezone), DATE_FORMAT)
 	const defaultEndDate = event
 		? format(toZonedTime(event.endDate, event.timezone), DATE_FORMAT)
 		: undefined
@@ -410,9 +410,9 @@ export function EventForm({
 	)
 	const [isSingleDay, setIsSingleDay] = useState(
 		Boolean(
-			event?.startDate &&
-				event?.endDate &&
-				isEqual(startOfDay(event.startDate), startOfDay(event.endDate)),
+			event?.startDate && event?.endDate
+				? isEqual(startOfDay(event.startDate), startOfDay(event.endDate))
+				: true,
 		),
 	)
 	const onAddressChange = useCallback(

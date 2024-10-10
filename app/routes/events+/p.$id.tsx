@@ -3,20 +3,33 @@ import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
 import {
 	ArrowDown01Icon,
+	Cancel01Icon,
 	PinLocation03Icon,
+	QuestionIcon,
 	SquareArrowUpRightIcon,
+	Tick02Icon,
 } from '@hugeicons/react'
-import {Rsvp} from '@prisma/client'
-import {type LoaderFunctionArgs, redirect} from '@remix-run/node'
-import {Link, useLoaderData} from '@remix-run/react'
+import {Channel, Rsvp} from '@prisma/client'
+import {
+	type ActionFunctionArgs,
+	type LoaderFunctionArgs,
+	redirect,
+} from '@remix-run/node'
+import {
+	Link,
+	unstable_data as data,
+	useActionData,
+	useLoaderData,
+} from '@remix-run/react'
 import {google, ics, office365, outlook, yahoo} from 'calendar-link'
 import {createMapLink} from 'create-map-link'
 import {format, formatISO, isEqual, startOfDay} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
-import {useState} from 'react'
+import {useEffect, useState} from 'react'
+import {z} from 'zod'
 import {Calendar} from '~/components/calendar'
 import {ContactAvatar} from '~/components/contact_avatar'
-import {Field, Form} from '~/components/forms'
+import {ErrorList, Field, Form} from '~/components/forms'
 import {H1} from '~/components/h1'
 import {AppleIcon} from '~/components/icons/apple_icon'
 import {GoogleCalendarIcon} from '~/components/icons/google_calendar_icon'
@@ -31,6 +44,7 @@ import {Popover, PopoverContent, PopoverTrigger} from '~/components/ui/popover'
 import {getUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {formatAddress} from '~/utils/event_address'
+import {validatePostRequest} from '~/utils/forms.server'
 import {
 	cn,
 	formatTime,
@@ -38,7 +52,20 @@ import {
 	getEventPublicUrl,
 	getLocaleFromRequest,
 } from '~/utils/misc'
-import {RsvpSchema} from '../guests+/rsvp'
+import {createToastHeaders} from '~/utils/toast.server'
+
+export const RsvpSchema = z.object({
+	token: z.string().optional(),
+	firstName: z.string(),
+	lastName: z.string(),
+	email: z
+		.string()
+		.email()
+		.trim()
+		.transform(v => v.toLowerCase()),
+	intent: z.enum([Rsvp.YES, Rsvp.MAYBE, Rsvp.NO]),
+	eventId: z.string(),
+})
 
 export async function loader({request, params}: LoaderFunctionArgs) {
 	const id = params.id
@@ -138,8 +165,127 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	}
 }
 
+export async function action({request}: ActionFunctionArgs) {
+	const formData = await validatePostRequest(request)
+	const submission = await parseWithZod(formData, {
+		schema: RsvpSchema.transform(async (data, ctx) => {
+			const guest =
+				data.token || data.email
+					? await prisma.guest.findFirst({
+							where: {
+								OR: [
+									{token: data.token, eventId: data.eventId},
+									{contact: {email: data.email}, eventId: data.eventId},
+								],
+							},
+							select: {id: true},
+						})
+					: null
+			const event = await prisma.event.findUnique({
+				where: {id: data.eventId},
+				select: {id: true, clientId: true},
+			})
+			if (!event) {
+				ctx.addIssue({
+					path: [''],
+					code: z.ZodIssueCode.custom,
+					message: "Event doesn't exist",
+				})
+				return z.NEVER
+			}
+			return {
+				...data,
+				guest,
+				event,
+			}
+		}),
+		async: true,
+	})
+
+	if (submission.status !== 'success') {
+		return data({status: 'error', result: submission.reply()} as const, {
+			status: submission.status === 'error' ? 400 : 200,
+		})
+	}
+
+	const {guest, event, ...rest} = submission.value
+
+	if (guest?.id) {
+		await prisma.guest
+			.update({
+				where: {id: guest.id, eventId: event.id},
+				data: {
+					rsvp: rest.intent,
+				},
+			})
+			.catch(async () => {
+				throw data(
+					{
+						status: 'error',
+						result: submission.reply({
+							formErrors: ['Something went wrong'],
+						}),
+					} as const,
+					{
+						status: 400,
+						headers: await createToastHeaders({
+							status: 'error',
+							title: 'Something went wrong',
+							description: "We couldn't save your RSVP",
+						}),
+					},
+				)
+			})
+
+		return data({status: 'success', result: submission.value} as const, {
+			status: 200,
+			headers: await createToastHeaders({
+				status: 'success',
+				title: 'Thank you for your RSVP',
+				description:
+					rest.intent === Rsvp.YES
+						? "We can't wait to see you at the event!"
+						: Rsvp.MAYBE
+							? 'We hope to see you at the event'
+							: "We're sorry you can't make it to the event",
+			}),
+		})
+	}
+
+	await prisma.contact.create({
+		data: {
+			firstName: rest.firstName,
+			lastName: rest.lastName,
+			email: rest.email,
+			clientId: event?.clientId,
+			guests: {
+				create: {
+					eventId: event.id,
+					rsvp: rest.intent,
+					channel: Channel.EMAIL,
+				},
+			},
+		},
+	})
+
+	return data({status: 'success', result: submission.value} as const, {
+		status: 201,
+		headers: await createToastHeaders({
+			status: 'success',
+			title: 'Thank you for your RSVP',
+			description:
+				rest.intent === Rsvp.YES
+					? "We can't wait to see you at the event!"
+					: Rsvp.MAYBE
+						? 'We hope to see you at the event'
+						: "We're sorry you can't make it to the event",
+		}),
+	})
+}
+
 export default function PublicEvent() {
 	const {event, locale, apiKey, guest} = useLoaderData<typeof loader>()
+	const actionData = useActionData<typeof action>()
 	const startDate = toZonedTime(event.startDate, event.timezone)
 	const endDate = toZonedTime(event.endDate, event.timezone)
 	const beginningStartDate = startOfDay(startDate)
@@ -164,6 +310,7 @@ export default function PublicEvent() {
 			})
 		: null
 	const [mapLoaded, setMapLoaded] = useState(false)
+	const [rsvpOpen, setRsvpOpen] = useState(false)
 	const mapLink = createMapLink('search', {
 		provider: 'google',
 		query:
@@ -217,6 +364,7 @@ export default function PublicEvent() {
 	]
 	const [form, fields] = useForm({
 		constraint: getZodConstraint(RsvpSchema),
+		lastResult: actionData?.status === 'error' ? actionData : undefined,
 		defaultValue: {
 			firstName: guest?.contact?.firstName,
 			lastName: guest?.contact?.lastName,
@@ -228,10 +376,16 @@ export default function PublicEvent() {
 			return parseWithZod(formData, {schema: RsvpSchema})
 		},
 	})
+	useEffect(() => {
+		console.log(actionData)
+		if (actionData?.status === 'success') {
+			setRsvpOpen(false)
+		}
+	}, [actionData])
 
 	return (
-		<div className="max-w-5xl mx-auto">
-			<div className="grid grid-cols-1 md:grid-cols-2 place-content-center gap-10">
+		<div className="w-full">
+			<div className="grid grid-cols-1 md:grid-cols-2 place-content-center gap-10 w-full">
 				<div className="flex flex-col gap-6">
 					<H1 className="md:hidden">{event.title}</H1>
 					<div
@@ -395,12 +549,12 @@ export default function PublicEvent() {
 							</div>
 						) : null}
 					</div>
-					<Dialog>
+					<Dialog open={rsvpOpen} onOpenChange={setRsvpOpen}>
 						<DialogTrigger className={buttonVariants({variant: 'primary'})}>
 							RSVP
 						</DialogTrigger>
 						<DialogContent>
-							<Form {...getFormProps(form)} method="POST" action="/api/guests">
+							<Form {...getFormProps(form)} method="POST">
 								{fields.token.initialValue ? (
 									<input {...getInputProps(fields.token, {type: 'hidden'})} />
 								) : null}
@@ -443,33 +597,38 @@ export default function PublicEvent() {
 										className="col-span-2 sm:col-span-1"
 									/>
 								</div>
-								<div className="grid grid-cols-3 gap-3">
+								<div className="grid grid-cols-3 gap-3 place-items-center">
 									<Button
 										type="submit"
 										name="intent"
 										value={Rsvp.YES}
-										className="bg-emerald-600 hover:bg-emerald-700"
+										className="bg-emerald-600 hover:bg-emerald-700 size-16 rounded-full"
 									>
-										GOING
+										<span className="sr-only">going</span>
+										<Tick02Icon />
 									</Button>
 									<Button
 										type="submit"
 										name="intent"
 										value={Rsvp.MAYBE}
 										variant="default"
+										className="size-16 rounded-full"
 									>
-										{Rsvp.MAYBE}
+										<span className="sr-onl">maybe</span>
+										<QuestionIcon />
 									</Button>
 									<Button
 										type="submit"
 										name="intent"
 										value={Rsvp.NO}
 										variant="link"
-										className="text-destructive hover:text-destructive-600"
+										className="text-destructive hover:bg-destructive-600 hover:text-white size-16 rounded-full border border-destructive"
 									>
-										NOT GOING
+										<span className="sr-only">not going</span>
+										<Cancel01Icon />
 									</Button>
 								</div>
+								<ErrorList errors={form.errors} />
 							</Form>
 						</DialogContent>
 					</Dialog>
