@@ -1,9 +1,5 @@
 import {getLocalTimeZone} from '@internationalized/date'
-import {
-	unstable_data as data,
-	type LinksFunction,
-	type LoaderFunctionArgs,
-} from '@remix-run/node'
+import {type LinksFunction, type LoaderFunctionArgs} from '@remix-run/node'
 import {useLoaderData} from '@remix-run/react'
 import {countries as countriesList} from 'countries-list'
 import moment from 'moment-timezone'
@@ -41,12 +37,12 @@ export async function loader({request}: LoaderFunctionArgs) {
 		? '/events'
 		: getReferrerRoute(request)
 
-	return data({
+	return {
 		localTimezone,
 		countries,
 		timezones,
 		referrerRoute,
-	})
+	}
 }
 
 export default function NewEvent() {

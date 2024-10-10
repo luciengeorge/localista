@@ -13,7 +13,7 @@ import {Card, CardContent, CardHeader} from './ui/card'
 export function Connection({
 	connection,
 }: {
-	connection: LoaderReturnType['data']['connections'][number]
+	connection: LoaderReturnType['connections'][number]
 }) {
 	const providerName = ProviderNameSchema.parse(connection.providerName)
 	const Icon = icons[providerName] as React.ComponentType<

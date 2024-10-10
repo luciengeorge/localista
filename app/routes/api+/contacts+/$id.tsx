@@ -1,9 +1,5 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {
-	type ActionFunctionArgs,
-	unstable_data as data,
-	type LoaderFunctionArgs,
-} from '@remix-run/node'
+import {type ActionFunctionArgs, type LoaderFunctionArgs} from '@remix-run/node'
 import {Outlet} from '@remix-run/react'
 import {requireUser} from '~/utils/auth.server'
 import {validateCSRF} from '~/utils/csrf.server'
@@ -55,7 +51,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	})
 	invariantResponse(contact, 'Contact not found', {status: 404})
 
-	return data({contact})
+	return {contact}
 }
 
 export async function action({request, params}: ActionFunctionArgs) {

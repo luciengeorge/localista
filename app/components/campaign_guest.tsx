@@ -17,7 +17,7 @@ import {Badge} from './ui/badge'
 export function CampaignGuest({
 	guest,
 }: {
-	guest: LoaderReturnType['data']['event']['guests'][number]
+	guest: LoaderReturnType['event']['guests'][number]
 }) {
 	const contact = guest.contact
 	const [searchParams, setSearchParams] = useSearchParams()

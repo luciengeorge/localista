@@ -1,5 +1,5 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {unstable_data as data, type LoaderFunctionArgs} from '@remix-run/node'
+import {type LoaderFunctionArgs} from '@remix-run/node'
 import {useLoaderData, useNavigate} from '@remix-run/react'
 import {useCallback, useEffect, useState} from 'react'
 import {Dialog, DialogContent} from '~/components/ui/dialog'
@@ -69,7 +69,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		? '/contacts'
 		: getReferrerRoute(request)
 
-	return data({contact, referrer})
+	return {contact, referrer}
 }
 
 export default function EditContact() {

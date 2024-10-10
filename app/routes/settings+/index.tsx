@@ -1,6 +1,6 @@
 import {Mail02Icon} from '@hugeicons/react'
 import {type LoaderFunctionArgs} from '@remix-run/node'
-import {unstable_data as data, useLoaderData} from '@remix-run/react'
+import {useLoaderData} from '@remix-run/react'
 import {Connection} from '~/components/connection'
 import {H1} from '~/components/h1'
 import {InstagramIcon} from '~/components/icons/instagram_icon'
@@ -42,7 +42,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 		select: {id: true},
 	})
 
-	return data({
+	return {
 		connections: [
 			...connections,
 			...(emailAccount?.id
@@ -52,7 +52,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 		missingProviders: emailAccount?.id
 			? missingProviders.filter(p => p !== EMAIL_PROVIDER_NAME)
 			: missingProviders,
-	})
+	}
 }
 
 export default function SettingsIndex() {

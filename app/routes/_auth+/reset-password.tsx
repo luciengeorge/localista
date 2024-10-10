@@ -106,7 +106,7 @@ export const requireResetPasswordEmail = serverOnly$(
 export async function loader({request}: LoaderFunctionArgs) {
 	const resetPasswordUsername = await requireResetPasswordEmail!(request)
 
-	return data({resetPasswordUsername})
+	return {resetPasswordUsername}
 }
 
 export async function action({request}: ActionFunctionArgs) {

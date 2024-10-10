@@ -2,7 +2,7 @@ import {PinLocation03Icon} from '@hugeicons/react'
 import {useSearchParams} from '@remix-run/react'
 import {toZonedTime} from 'date-fns-tz'
 import {useState} from 'react'
-import {type loader as eventsLoader} from '~/routes/events+/index.tsx'
+import {type LoaderReturnType} from '~/routes/events+/index.tsx'
 import {formatAddress} from '~/utils/event_address.ts'
 import {cn, formatTime, getAbbreviation} from '~/utils/misc.tsx'
 import {Calendar} from './calendar.tsx'
@@ -10,13 +10,11 @@ import {LocalistaEnvelope} from './icons/localista_envelope.tsx'
 import {AspectRatio} from './ui/aspect-ratio.tsx'
 import {Card, CardContent, CardHeader, CardTitle} from './ui/card.tsx'
 
-type LoaderReturnType = Awaited<ReturnType<typeof eventsLoader>>
-
 export function EventCard({
 	event,
 	locale,
 }: {
-	event: LoaderReturnType['data']['events'][number]
+	event: LoaderReturnType['events'][number]
 
 	locale: string
 }) {

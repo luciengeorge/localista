@@ -1,8 +1,4 @@
-import {
-	type ActionFunctionArgs,
-	unstable_data as data,
-	type LoaderFunctionArgs,
-} from '@remix-run/node'
+import {type ActionFunctionArgs, type LoaderFunctionArgs} from '@remix-run/node'
 import {requireUser} from '~/utils/auth.server'
 import {contactsCookieKey, contactsStorage} from '~/utils/crm.server'
 import {prisma} from '~/utils/db.server'
@@ -24,7 +20,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 		},
 	})
 
-	return data({contacts})
+	return {contacts}
 }
 
 export async function action({request}: ActionFunctionArgs) {
