@@ -1,7 +1,7 @@
 import {Add01Icon, CalendarAdd01Icon} from '@hugeicons/react'
 import {type LoaderFunctionArgs} from '@remix-run/node'
 import {Link, useLoaderData} from '@remix-run/react'
-import homebgAssetUrl from '~/assets/images/home_bg.svg'
+import homebgAssetUrl from '~/assets/images/home_bg.svg?url'
 import {EventCard} from '~/components/event_card'
 import {EventPanel} from '~/components/event_panel'
 import {H1} from '~/components/h1'
