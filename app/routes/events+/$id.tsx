@@ -54,6 +54,8 @@ import {formatAddress} from '~/utils/event_address'
 import {validatePostRequest} from '~/utils/forms.server'
 import {cn, formatTime, getAbbreviation} from '~/utils/misc'
 import {redirectWithToast} from '~/utils/toast.server'
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "~/components/ui/card";
+// TODO ^ I think we should organise these imports by group so easier to navigate (example groups: react / remix / prisma / utils / components / icons)
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 
