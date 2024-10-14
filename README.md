@@ -180,6 +180,13 @@ git commit --no-edit
 git rebase --continue
 ```
 
+### Loging in
+
+The seed file creates one `client` and one `user`. Look at the seed file to find
+the credentials. Otherwise make sure to sign up and confirm your email. You will
+receive the content of the confirmation email (along with the verification code)
+in the server logs.
+
 ## Background jobs
 
 Background jobs are run on [trigger.dev](https://trigger.dev/). Ask a team
