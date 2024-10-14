@@ -26,7 +26,6 @@ const schema = z.object({
 	EMAIL_ENGINE_TOKEN: z.string(),
 	UNLAYER_PROJECT_ID: z.string(),
 	UNLAYER_API_KEY: z.string(),
-	NPM_AUTH_TOKEN: z.string(),
 	SENTRY_DSN: z.string(),
 	AWS_ACCESS_KEY: z.string(),
 	AWS_SECRET_ACCESS_KEY: z.string(),
