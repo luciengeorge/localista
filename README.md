@@ -2,7 +2,9 @@
 
 ## About Remix
 
-📖 See the [Remix docs](https://remix.run/docs) and the [Remix Vite docs](https://remix.run/docs/en/main/future/vite) for details on supported features.
+📖 See the [Remix docs](https://remix.run/docs) and the
+[Remix Vite docs](https://remix.run/docs/en/main/future/vite) for details on
+supported features.
 
 ## Development
 
@@ -72,31 +74,37 @@ npm install
 
 ### Install Email Engine
 
-Download Email Engine by following this [link](https://emailengine.app/#downloads) Once installed, you can run the following command to start the Email Engine server:
+Download Email Engine by following this
+[link](https://emailengine.app/#downloads) Once installed, you can run the
+following command to start the Email Engine server:
 
-> [!WARNING]
-> Make sure to launch the Email Engine server before running the Localista server.
+> [!WARNING] Make sure to launch the Email Engine server before running the
+> Localista server.
 
 ```bash
 emailengine --dbs.redis="redis://127.0.0.1:6379/0"
 ```
 
-If you are prompted to enter a username and a password, you should be able to login with the following credentials:
+If you are prompted to enter a username and a password, you should be able to
+login with the following credentials:
 
 ```plaintext
 username: admin
 password: password
 ```
 
-Otherwise you can follow the instructions on this [link](https://emailengine.app/reset-password) to set up the credentials
+Otherwise you can follow the instructions on this
+[link](https://emailengine.app/reset-password) to set up the credentials
 
-Email Engine offers a 14 day free trial. If your trial expires in development just flush your redis database to reset the trial.
+Email Engine offers a 14 day free trial. If your trial expires in development
+just flush your redis database to reset the trial.
 
 ```bash
 redis-cli flushall
 ```
 
-To receive webhooks from Email Engine, in the left navigation bar, click on `Webhook Routing > Create new`:
+To receive webhooks from Email Engine, in the left navigation bar, click on
+`Webhook Routing > Create new`:
 
 - Give any name to the webhook
 - You can leave the description blank
@@ -115,14 +123,15 @@ if (payload.event === 'messageNew' && payload.account === 'testaccount' && isInb
 }
 */
 
-const isInbox = payload.path === 'INBOX' || payload.data?.labels?.includes('\\Inbox')
+const isInbox =
+	payload.path === 'INBOX' || payload.data?.labels?.includes('\\Inbox')
 if (
-  (payload.event === 'messageNew' && isInbox) ||
-   payload.event === 'messageUpdated' ||
-   payload.event === 'trackOpen' ||
-   payload.event === 'trackClick'
+	(payload.event === 'messageNew' && isInbox) ||
+	payload.event === 'messageUpdated' ||
+	payload.event === 'trackOpen' ||
+	payload.event === 'trackClick'
 ) {
-  return true
+	return true
 }
 ```
 
@@ -138,7 +147,9 @@ Under `Configuration > Webhooks` make sure the following checkboxes are checked:
 
 ![webhook config](https://monosnap.com/image/B3UOcnUT4JkClTp2xJakaRox30k5bc)
 
-Under `Configuration > OAuth2`, click on `Create new > Gmail`: Fill out the form as you please and then ask a team mate for the configuration file for the OAuth2 credentials
+Under `Configuration > OAuth2`, click on `Create new > Gmail`: Fill out the form
+as you please and then ask a team mate for the configuration file for the OAuth2
+credentials
 
 ### Start the server
 
@@ -148,7 +159,9 @@ npm run dev
 
 ### Get latest code from `main`
 
-To get the latest code, ideally you would `rebase` your branch from main instead of `merging` main into your branch. This will keep your branch history clean and easy to understand.
+To get the latest code, ideally you would `rebase` your branch from main instead
+of `merging` main into your branch. This will keep your branch history clean and
+easy to understand.
 
 ```bash
 git status # clean status
@@ -170,12 +183,17 @@ git rebase --continue
 
 ### Loging in
 
-The seed file creates one `client` and one `user`. Look at the seed file to find the credentials. Otherwise make sure to sign up and confirm your email. You will receive the content of the confirmation email (along with the verification code) in the server logs.
+The seed file creates one `client` and one `user`. Look at the seed file to find
+the credentials. Otherwise make sure to sign up and confirm your email. You will
+receive the content of the confirmation email (along with the verification code)
+in the server logs.
 
 ## Background jobs
 
-Background jobs are run on [trigger.dev](https://trigger.dev/). Ask a team member to give you access to the trigger workspace
+Background jobs are run on [trigger.dev](https://trigger.dev/). Ask a team
+member to give you access to the trigger workspace
 
 ## Deployment
 
-The app is automatically deployed when a branch is merged to `main`. Make sure to create a pull request and don't merge directly to main ⚠️
+The app is automatically deployed when a branch is merged to `main`. Make sure
+to create a pull request and don't merge directly to main ⚠️
