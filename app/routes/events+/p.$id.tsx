@@ -34,6 +34,7 @@ import {useEffect, useState} from 'react'
 import {z} from 'zod'
 import coverAssetUrl from '~/assets/images/cover.png?url'
 import {Calendar} from '~/components/calendar'
+import {RsvpEmail} from '~/components/emails/rsvp_email'
 import {ErrorList, Field, Form} from '~/components/forms'
 import {GuestAvatar} from '~/components/guest_avatar'
 import {H1} from '~/components/h1'
@@ -55,6 +56,7 @@ import {
 import {Popover, PopoverContent, PopoverTrigger} from '~/components/ui/popover'
 import {getUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
+import {sendEmail} from '~/utils/email.server'
 import {formatAddress} from '~/utils/event_address'
 import {validatePostRequest} from '~/utils/forms.server'
 import {
@@ -255,17 +257,29 @@ export async function action({request}: ActionFunctionArgs) {
 			const guest = data.token
 				? await prisma.guest.findFirst({
 						where: {token: data.token, eventId: data.eventId},
-						select: {id: true, contact: {select: {firstName: true}}},
+						select: {
+							id: true,
+							token: true,
+							contact: {select: {firstName: true}},
+						},
 					})
 				: data.email
 					? await prisma.guest.findFirst({
 							where: {contact: {email: data.email}, eventId: data.eventId},
-							select: {id: true, contact: {select: {firstName: true}}},
+							select: {
+								id: true,
+								token: true,
+								contact: {select: {firstName: true}},
+							},
 						})
 					: null
 			const event = await prisma.event.findUnique({
 				where: {id: data.eventId},
-				select: {id: true, clientId: true},
+				select: {
+					id: true,
+					title: true,
+					client: {select: {id: true, slug: true}},
+				},
 			})
 			if (!event) {
 				ctx.addIssue({
@@ -322,6 +336,12 @@ export async function action({request}: ActionFunctionArgs) {
 			})
 		rsvpSession.set(rsvpKey, guest.id)
 
+		await sendEmail({
+			to: rest.email,
+			subject: 'RSVP Confirmation',
+			react: <RsvpEmail rsvp={rest.intent} event={event} token={guest.token} />,
+		})
+
 		return data({status: 'success', result: submission.value} as const, {
 			status: 200,
 			headers: combineHeaders(
@@ -347,7 +367,7 @@ export async function action({request}: ActionFunctionArgs) {
 			firstName: rest.firstName,
 			lastName: rest.lastName,
 			email: rest.email,
-			clientId: event?.clientId,
+			clientId: event?.client.id,
 			guests: {
 				create: {
 					eventId: event.id,
@@ -357,11 +377,23 @@ export async function action({request}: ActionFunctionArgs) {
 			},
 		},
 		select: {
-			guests: {select: {id: true}},
+			guests: {select: {id: true, token: true}},
 		},
 	})
 
 	rsvpSession.set(rsvpKey, result.guests[0]?.id)
+	await sendEmail({
+		to: rest.email,
+		subject: 'RSVP Confirmation',
+		react: (
+			<RsvpEmail
+				rsvp={rest.intent}
+				event={event}
+				token={result.guests[0]?.token}
+			/>
+		),
+	})
+
 	return data({status: 'success', result: submission.value} as const, {
 		status: 201,
 		headers: combineHeaders(
