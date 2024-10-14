@@ -135,6 +135,7 @@ return payload
 ```
 
 Under `Configuration > Webhooks` make sure the following checkboxes are checked:
+
 ![webhook config](https://monosnap.com/image/B3UOcnUT4JkClTp2xJakaRox30k5bc)
 
 Under `Configuration > OAuth2`, click on `Create new > Gmail`: Fill out the form as you please and then ask a team mate for the configuration file for the OAuth2 credentials
