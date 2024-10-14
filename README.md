@@ -157,6 +157,20 @@ credentials
 npm run dev
 ```
 
+### Explore the database
+You can either use prisma studio for a better UX/UI
+
+```bash
+npx prisma studio
+```
+
+Or you can run this command in the terminal
+
+```
+npm run c
+```
+
+
 ### Get latest code from `main`
 
 To get the latest code, ideally you would `rebase` your branch from main instead
