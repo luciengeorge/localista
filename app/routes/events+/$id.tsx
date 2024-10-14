@@ -54,8 +54,8 @@ import {formatAddress} from '~/utils/event_address'
 import {validatePostRequest} from '~/utils/forms.server'
 import {cn, formatTime, getAbbreviation} from '~/utils/misc'
 import {redirectWithToast} from '~/utils/toast.server'
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "~/components/ui/card";
-// TODO ^ I think we should organise these imports by group so easier to navigate (example groups: react / remix / prisma / utils / components / icons)
+import CustomisePageForm from './__customise_page_form';
+// TODO ^ I think we should organise these imports by group/category so easier to navigate (example groups: react / remix / prisma / utils / components / icons)
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 
@@ -279,6 +279,7 @@ export default function EventDetails() {
 
 	return (
 		<>
+      <CustomisePageForm/>
 			<div className="flex flex-col gap-10 mb-10">
 				{past ? null : (
 					<>
