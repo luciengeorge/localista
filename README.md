@@ -158,6 +158,7 @@ npm run dev
 ```
 
 ### Explore the database
+
 You can either use prisma studio for a better UX/UI
 
 ```bash
@@ -169,7 +170,6 @@ Or you can run this command in the terminal
 ```
 npm run c
 ```
-
 
 ### Get latest code from `main`
 
