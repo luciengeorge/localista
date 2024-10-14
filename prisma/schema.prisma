@@ -279,8 +279,20 @@ model Event {
   image     EventImage?
   guests    Guest[]
   templates Template[]
+  eventConfig EventConfig?
 
   @@index([clientId])
+}
+
+model EventConfig {
+  id             String   @id @default(cuid())
+  primaryColor   String
+  secondaryColor String
+  customFont     String
+  event          Event  @relation(fields: [eventId], references: [id])
+  eventId        String
+
+  @@unique([eventId])
 }
 
 model Guest {
