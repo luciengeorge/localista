@@ -239,27 +239,48 @@ export default function EventDetails() {
 								<AlarmClockIcon className="size-6 sm:size-8 md:size-10" />
 								<h3>Countdown</h3>
 							</div>
-							<Link
-								to={`/events/p/${event.id}`}
-								className={cn(
-									buttonVariants({variant: 'default'}),
-									'items-center gap-2 hidden sm:flex',
-								)}
-								target="_blank"
-							>
-								See event page <SquareArrowUpRightIcon className="size-4" />
-							</Link>
-							<Link
-								to={`/events/p/${event.id}`}
-								className={cn(
-									buttonVariants({variant: 'default'}),
-									'items-center gap-2 sm:hidden flex',
-								)}
-								target="_blank"
-							>
-								<span className="sr-only">See event page</span>
-								<ViewIcon className="size-4" />
-							</Link>
+              <div className="flex items-center gap-x-4">
+                <button
+                  onClick={() => false} // modal popup
+                  className={cn(buttonVariants({variant: 'default'}), 'hidden sm:flex items-center gap-2')}
+                >
+                  <span>
+                    Configure event page
+                  </span>
+                  🖌️
+                  {/* TODO paintbrush icon */}
+                </button>
+                <Link
+                  to={`/events/p/${event.id}`}
+                  className={cn(
+                    buttonVariants({variant: 'default'}),
+                    'items-center gap-2 hidden sm:flex',
+                  )}
+                  target="_blank"
+                >
+                  See event page <SquareArrowUpRightIcon className="size-4" />
+                </Link>
+              </div>
+              <div className="flex sm:hidden items-center gap-x-2">
+                <button
+                  onClick={() => false} // modal popup
+                  className={cn(buttonVariants({variant: 'default'}), 'flex items-center gap-2')}
+                >
+                  🖌️
+                  {/* TODO paintbrush icon */}
+                </button>
+                <Link
+                  to={`/events/p/${event.id}`}
+                  className={cn(
+                    buttonVariants({variant: 'default'}),
+                    'items-center gap-2 flex',
+                  )}
+                  target="_blank"
+                >
+                  <span className="sr-only">See event page</span>
+                  <ViewIcon className="size-4" />
+                </Link>
+              </div>
 						</div>
 						<div className="max-w-3xl overflow-hidden">
 							<div className="flex items-end gap-2">
