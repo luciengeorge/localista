@@ -6,7 +6,6 @@ import {
 	PencilEdit01Icon,
 	PinLocation03Icon,
 	SquareArrowUpRightIcon,
-	ViewIcon,
 } from '@hugeicons/react'
 import {
 	type ActionFunctionArgs,
@@ -43,6 +42,12 @@ import {YahooIcon} from '~/components/icons/yahoo_icon'
 import {AspectRatio} from '~/components/ui/aspect-ratio'
 import {Button, buttonVariants} from '~/components/ui/button'
 import {Popover, PopoverContent, PopoverTrigger} from '~/components/ui/popover'
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipProvider,
+	TooltipTrigger,
+} from '~/components/ui/tooltip'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {formatAddress} from '~/utils/event_address'
@@ -275,37 +280,9 @@ export default function EventDetails() {
 			<div className="flex flex-col gap-10 mb-10">
 				{past ? null : (
 					<>
-						<div
-							className={cn(
-								'flex items-center',
-								past ? 'justify-end' : 'justify-between',
-							)}
-						>
-							<div className="flex items-center gap-3" ref={ref}>
-								<AlarmClockIcon className="size-6 sm:size-8 md:size-10" />
-								<h3>Countdown</h3>
-							</div>
-							<Link
-								to={`/events/p/${event.id}`}
-								className={cn(
-									buttonVariants({variant: 'default'}),
-									'items-center gap-2 hidden sm:flex',
-								)}
-								target="_blank"
-							>
-								See event page <SquareArrowUpRightIcon className="size-4" />
-							</Link>
-							<Link
-								to={`/events/p/${event.id}`}
-								className={cn(
-									buttonVariants({variant: 'default'}),
-									'items-center gap-2 sm:hidden flex',
-								)}
-								target="_blank"
-							>
-								<span className="sr-only">See event page</span>
-								<ViewIcon className="size-4" />
-							</Link>
+						<div className="flex items-center gap-3" ref={ref}>
+							<AlarmClockIcon className="size-6 sm:size-8 md:size-10" />
+							<h3>Countdown</h3>
 						</div>
 						<div className="max-w-3xl overflow-hidden">
 							<div className="flex items-end gap-2">
@@ -363,26 +340,60 @@ export default function EventDetails() {
 					<div className="flex items-center justify-between">
 						<H1 className="shrink-0">{event.title}</H1>
 						<div className="flex items-center w-full justify-end gap-3">
-							<Link
-								to="./edit"
-								className={cn(
-									buttonVariants({variant: 'link', size: 'icon'}),
-									'px-0 bg-white/50 text-secondary-700 hover:text-primary',
-								)}
-							>
-								<span className="sr-only">Edit</span>
-								<PencilEdit01Icon className="size-6" />
-							</Link>
-							<Button
-								type="button"
-								variant="linkDestructive"
-								size="icon"
-								className="px-0 bg-white/50 text-secondary-700 hover:text-destructive"
-								onClick={() => setOpen(true)}
-							>
-								<span className="sr-only">Delete</span>
-								<Delete02Icon className="size-6" />
-							</Button>
+							<TooltipProvider>
+								<Tooltip>
+									<TooltipTrigger asChild>
+										<Link
+											to={`/events/p/${event.id}`}
+											className={cn(
+												buttonVariants({variant: 'link', size: 'icon'}),
+												'px-0 bg-white/50 text-secondary-700 hover:text-primary',
+											)}
+											target="_blank"
+										>
+											<span className="sr-only">See event page</span>
+											<SquareArrowUpRightIcon />
+										</Link>
+									</TooltipTrigger>
+									<TooltipContent>View event page</TooltipContent>
+								</Tooltip>
+							</TooltipProvider>
+							<TooltipProvider>
+								<Tooltip>
+									<TooltipTrigger asChild>
+										<Link
+											to="./edit"
+											className={cn(
+												buttonVariants({variant: 'link', size: 'icon'}),
+												'px-0 bg-white/50 text-secondary-700 hover:text-primary',
+											)}
+										>
+											<span className="sr-only">Edit</span>
+											<PencilEdit01Icon className="size-6" />
+										</Link>
+									</TooltipTrigger>
+									<TooltipContent>Edit event</TooltipContent>
+								</Tooltip>
+							</TooltipProvider>
+
+							<TooltipProvider>
+								<Tooltip>
+									<TooltipTrigger asChild>
+										<Button
+											type="button"
+											variant="linkDestructive"
+											size="icon"
+											className="px-0 bg-white/50 text-secondary-700 hover:text-destructive"
+											onClick={() => setOpen(true)}
+										>
+											<span className="sr-only">Delete</span>
+											<Delete02Icon className="size-6" />
+										</Button>
+									</TooltipTrigger>
+									<TooltipContent>Delete event</TooltipContent>
+								</Tooltip>
+							</TooltipProvider>
+
 							<ConfirmDeleteDialog
 								id={event.id}
 								open={open}
