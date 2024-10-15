@@ -248,7 +248,7 @@ export function CheckboxField({
 					}}
 					type="button"
 				/>
-				<label
+				<Label
 					htmlFor={id}
 					{...labelProps}
 					className="self-center text-body-xs text-muted-foreground"

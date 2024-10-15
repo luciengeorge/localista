@@ -30,7 +30,7 @@ const PasswordSchema = z
 			'Password must contain at least one uppercase letter, one lowercase letter, and one number',
 	})
 
-const TeamSizeSchema = z.enum(['1-3', '4-10', 'More than 10'])
+export const TeamSizeSchema = z.enum(['1-3', '4-10', 'More than 10'])
 
 export const OnboardingFormSchema = z
 	.object({
