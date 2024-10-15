@@ -5,6 +5,7 @@ import {
 	useInputControl,
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
+import {ColorPickerIcon} from '@hugeicons/react'
 import {useLoaderData} from '@remix-run/react'
 import {useCallback, useEffect, useState} from 'react'
 import {HexColorPicker} from 'react-colorful'
@@ -82,6 +83,7 @@ const EventConfigForm = (props: Props) => {
 		defaultValue: {
 			textColor: '#000000',
 			accentColor: '#ea560c', // * localista orange hexCode
+			bgColor: '#F5EDE5',
 			fontSize: '20px',
 			fontFamily: 'Arial',
 			showAttendance: true,
@@ -124,16 +126,27 @@ const EventConfigForm = (props: Props) => {
 						className={getContrastingTextColor(
 							accentColorControl.value || '#ea560c',
 						)}
-						style={{backgroundColor: accentColorControl.value || '#ea560c'}}
+						style={{
+							backgroundColor: accentColorControl.value || '#000000',
+							color: getContrastingTextColor(
+								accentColorControl.value || '#000000',
+							),
+						}}
 					/>
-					<button
+					<Button
 						type="button"
+						variant={null}
 						id={`accent-color-pallete-toggle`}
 						onClick={() => setAccentColorPalleteOpen(!accentColorPalleteOpen)}
-						className="absolute right-2 top-1/2 -translate-y-1/2"
+						className="absolute right-2 top-1/2 -translate-y-1/2 p-2 !bg-transparent !border-none !outline-none"
 					>
-						🎨
-					</button>
+						<ColorPickerIcon
+							className="w-[14px] h-auto aspect-square pointer-events-none touch-none"
+							color={getContrastingTextColor(
+								accentColorControl.value || '#000000',
+							)}
+						/>
+					</Button>
 					<HexColorPicker
 						id={`accent-color-pallete`}
 						color={accentColorControl.value}
@@ -154,19 +167,27 @@ const EventConfigForm = (props: Props) => {
 						id={fields.textColor.id}
 						defaultValue={'#FFFF'}
 						onChange={e => textColorControl.change(e.target.value)}
-						className={getContrastingTextColor(
-							textColorControl.value || '#000000',
-						)}
-						style={{backgroundColor: textColorControl.value || '#000000'}}
+						style={{
+							backgroundColor: textColorControl.value || '#000000',
+							color: getContrastingTextColor(
+								textColorControl.value || '#000000',
+							),
+						}}
 					/>
-					<button
+					<Button
 						type="button"
+						variant={null}
 						id={`text-color-pallete-toggle`}
 						onClick={() => setTextColorPalleteOpen(!textColorPalleteOpen)}
-						className="absolute right-2 top-1/2 -translate-y-1/2"
+						className="absolute right-2 top-1/2 -translate-y-1/2 p-2 !bg-transparent !border-none !outline-none"
 					>
-						🎨
-					</button>
+						<ColorPickerIcon
+							className="w-[14px] h-auto aspect-square pointer-events-none touch-none"
+							color={getContrastingTextColor(
+								textColorControl.value || '#000000',
+							)}
+						/>
+					</Button>
 					<HexColorPicker
 						id={`text-color-pallete`}
 						color={textColorControl.value}
@@ -189,16 +210,23 @@ const EventConfigForm = (props: Props) => {
 						className={getContrastingTextColor(
 							bgColorControl.value || '#000000',
 						)}
-						style={{backgroundColor: bgColorControl.value || '#000000'}}
+						style={{
+							backgroundColor: bgColorControl.value || '#000000',
+							color: getContrastingTextColor(bgColorControl.value || '#000000'),
+						}}
 					/>
-					<button
+					<Button
 						type="button"
+						variant={null}
 						id={`bg-color-pallete-toggle`}
 						onClick={() => setBgColorPalleteOpen(!bgColorPalleteOpen)}
-						className="absolute right-2 top-1/2 -translate-y-1/2"
+						className="absolute right-2 top-1/2 -translate-y-1/2 p-2 !bg-transparent !border-none !outline-none"
 					>
-						🎨
-					</button>
+						<ColorPickerIcon
+							className="w-[14px] h-auto aspect-square pointer-events-none touch-none"
+							color={getContrastingTextColor(bgColorControl.value || '#000000')}
+						/>
+					</Button>
 					<HexColorPicker
 						id={`bg-color-pallete`}
 						color={bgColorControl.value}
