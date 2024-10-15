@@ -227,6 +227,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			},
 			client: {
 				select: {
+					id: true,
 					name: true,
 					slug: true,
 				},
@@ -243,6 +244,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	}
 
 	return {
+		user,
 		event,
 		locale,
 		guest,
@@ -415,7 +417,7 @@ export async function action({request}: ActionFunctionArgs) {
 }
 
 export default function PublicEvent() {
-	const {event, locale, apiKey, guest} = useLoaderData<typeof loader>()
+	const {user, event, locale, apiKey, guest} = useLoaderData<typeof loader>()
 	const rsvped = guest?.rsvp
 	const actionData = useActionData<typeof action>()
 	const startDate = toZonedTime(event.startDate, event.timezone)
@@ -494,6 +496,9 @@ export default function PublicEvent() {
 			Icon: YahooIcon,
 		},
 	]
+
+	const isUserInOrg = user !== null && user.client.id === event.client.id
+
 	const [form, fields] = useForm({
 		constraint: getZodConstraint(RsvpSchema),
 		lastResult: actionData?.status === 'error' ? actionData : undefined,
