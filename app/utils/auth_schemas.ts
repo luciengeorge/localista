@@ -1,3 +1,4 @@
+import {Usage} from '@prisma/client'
 import {z} from 'zod'
 
 export const codeQueryParam = 'code'
@@ -12,7 +13,7 @@ export const EmailSchema = z
 
 export const NameSchema = z
 	.string({required_error: 'Name is required'})
-	.min(3, {message: 'Name is too short'})
+	.min(2, {message: 'Name is too short'})
 	.max(40, {message: 'Name is too long'})
 
 export const UserSchema = z.object({
@@ -29,10 +30,18 @@ const PasswordSchema = z
 			'Password must contain at least one uppercase letter, one lowercase letter, and one number',
 	})
 
+const TeamSizeSchema = z.enum(['1-3', '4-10', 'More than 10'])
+
 export const OnboardingFormSchema = z
 	.object({
 		email: EmailSchema,
-		name: NameSchema,
+		firstName: NameSchema,
+		lastName: NameSchema,
+		role: z.string(),
+		clientId: z.string().optional(),
+		companyName: z.string(),
+		usage: z.nativeEnum(Usage),
+		teamSize: TeamSizeSchema,
 		password: PasswordSchema,
 		confirmPassword: PasswordSchema,
 		agreeToTermsOfServiceAndPrivacyPolicy: z.boolean({

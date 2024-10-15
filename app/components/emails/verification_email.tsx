@@ -12,13 +12,16 @@ import {
 	Section,
 	Text,
 } from '@react-email/components'
+import {match} from 'ts-pattern'
 
 export function VerificationEmail({
 	verificationCode,
 	onboardingUrl,
+	type,
 }: {
 	verificationCode: string
 	onboardingUrl: string
+	type: 'onboarding' | 'signup'
 }) {
 	const year = new Date().getFullYear()
 	return (
@@ -34,20 +37,37 @@ export function VerificationEmail({
 							alt="Localista"
 						/>
 					</Section>
-					<Heading style={h1}>Confirm your email address</Heading>
+					<Heading style={h1}>Verify your email address</Heading>
 					<Text style={heroText}>
-						Your confirmation code is below - enter it in your open browser
-						window and we'll help you get signed in.
+						You are one step away from joining Localista! Please verify your
+						email
 					</Text>
-					<Text>
-						<Link href={onboardingUrl}>
-							Or simply click here to verify your email
-						</Link>
-					</Text>
+					{match(type)
+						.with('signup', () => (
+							<>
+								<Text style={heroText}>
+									Your confirmation code is below - enter it in your open
+									browser window and we'll help you get signed in.
+								</Text>
+								<Text>
+									<Link href={onboardingUrl} style={{color: '#EA570C'}}>
+										Or simply click here to verify your email
+									</Link>
+								</Text>
 
-					<Section style={codeContainer}>
-						<Text style={code}>{verificationCode}</Text>
-					</Section>
+								<Section style={codeContainer}>
+									<Text style={code}>{verificationCode}</Text>
+								</Section>
+							</>
+						))
+						.with('onboarding', () => (
+							<Text>
+								<Link href={onboardingUrl} style={primaryCta}>
+									Verify my email
+								</Link>
+							</Text>
+						))
+						.run()}
 
 					<Text style={text}>
 						If you didn't request this email, there's nothing to worry about,
@@ -168,6 +188,17 @@ const codeContainer = {
 	margin: '16px auto 14px',
 	verticalAlign: 'middle',
 	width: '280px',
+}
+
+const primaryCta = {
+	backgroundColor: '#EA570C',
+	color: '#ffffff',
+	height: '36px',
+	display: 'flex',
+	alignItems: 'center',
+	justifyContent: 'center',
+	borderRadius: '6px',
+	fontSize: '14px',
 }
 
 const code = {

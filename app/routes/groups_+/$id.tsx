@@ -12,7 +12,7 @@ import {
 	type GroupMember,
 } from '@prisma/client'
 import {
-	unstable_data as data,
+	data,
 	redirect,
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,

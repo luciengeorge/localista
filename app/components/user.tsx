@@ -8,7 +8,7 @@ export function User({
 	total,
 	currentUser,
 }: {
-	user: Pick<UserType, 'id' | 'email' | 'name'>
+	user: Pick<UserType, 'id' | 'email' | 'firstName' | 'lastName'>
 	currentUser: Pick<UserType, 'id' | 'email'> & {
 		client: Pick<Client, 'id'>
 	}
@@ -18,15 +18,18 @@ export function User({
 	return (
 		<TableRow>
 			<TableCell className="td" data-label="Name" scope="row">
-				{user.name}
+				{user.firstName} {user.lastName}
 			</TableCell>
 			<TableCell className="td" data-label="Email">
 				{user.email}
 			</TableCell>
-			<TableCell className="td !text-center" data-label="Actions">
+			<TableCell className="td !text-end" data-label="Actions">
 				{user.id === currentUser.id ? null : (
 					<Link to="#">
-						Revoke access<span className="sr-only">to {user.name}</span>
+						Revoke access
+						<span className="sr-only">
+							to {user.firstName} {user.lastName}
+						</span>
 					</Link>
 				)}
 			</TableCell>

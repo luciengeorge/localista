@@ -2,7 +2,7 @@ import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
 import {
 	type ActionFunctionArgs,
-	unstable_data as data,
+	data,
 	type LoaderFunctionArgs,
 	redirect,
 } from '@remix-run/node'

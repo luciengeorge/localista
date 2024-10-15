@@ -54,7 +54,7 @@ type ScheduleEmailTaskPayload = {
 	} & {
 		client: Pick<Client, 'slug'>
 	}
-	user: Pick<User, 'id' | 'name'> & {
+	user: Pick<User, 'id' | 'firstName' | 'lastName'> & {
 		emailAccount: Pick<EmailAccount, 'email' | 'accountId'> | null
 	}
 }

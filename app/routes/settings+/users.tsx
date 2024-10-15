@@ -5,12 +5,7 @@ import {
 	type LoaderFunctionArgs,
 	type MetaFunction,
 } from '@remix-run/node'
-import {
-	Form,
-	unstable_data as data,
-	useActionData,
-	useLoaderData,
-} from '@remix-run/react'
+import {Form, data, useActionData, useLoaderData} from '@remix-run/react'
 import {useRef, useState} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
@@ -76,7 +71,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 	const {user: currentUser, client} = await requireUser(request)
 	const users = await prisma.user.findMany({
 		where: {client: {id: client.id}},
-		select: {id: true, email: true, name: true},
+		select: {id: true, email: true, firstName: true, lastName: true},
 	})
 	const domain = client.domains.map(domain => domain.domain)[0]
 
@@ -133,6 +128,7 @@ export async function action({request}: ActionFunctionArgs) {
 		type: 'onboarding',
 		target: email,
 		redirectTo: postVerificationRedirectTo,
+		clientId: client.id,
 	})
 
 	const response = await sendEmail({
@@ -142,6 +138,7 @@ export async function action({request}: ActionFunctionArgs) {
 			<VerificationEmail
 				onboardingUrl={verifyUrl.toString()}
 				verificationCode={otp}
+				type="onboarding"
 			/>
 		),
 	})

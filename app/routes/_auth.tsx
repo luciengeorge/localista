@@ -1,6 +1,5 @@
 import {type MetaFunction} from '@remix-run/node'
 import {Outlet} from '@remix-run/react'
-import borderAssetUrl from '~/assets/images/border.svg'
 import {cn} from '~/utils/misc'
 
 export const meta: MetaFunction = () => []
@@ -11,9 +10,8 @@ export default function Auth() {
 			<div className="flex min-h-full w-full flex-col items-center justify-center">
 				<main
 					className={cn(
-						'flex min-w-full flex-col items-center rounded-md p-5 border-[20px] md:min-w-96 gap-6',
+						'flex flex-col max-w-full items-center rounded-md p-5 border bg-white/50 gap-6 w-full md:w-1/2 lg:w-2/5 xl:w-1/3 2xl:w-1/4',
 					)}
-					style={{borderImage: `url(${borderAssetUrl}) stretch 40`}}
 				>
 					<Outlet />
 				</main>

@@ -5,20 +5,13 @@ import {
 	type LoaderFunctionArgs,
 	type MetaFunction,
 } from '@remix-run/node'
-import {
-	Form,
-	Link,
-	unstable_data as data,
-	useActionData,
-} from '@remix-run/react'
-import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
-import {HoneypotInputs} from 'remix-utils/honeypot/react'
+import {Link, data, useActionData, useSearchParams} from '@remix-run/react'
 import {safeRedirect} from 'remix-utils/safe-redirect'
 import {useSpinDelay} from 'spin-delay'
 import {parse} from 'tldts'
 import {serverOnly$} from 'vite-env-only'
 import {z} from 'zod'
-import {CheckboxField, ErrorList, Field} from '~/components/forms.tsx'
+import {CheckboxField, ErrorList, Field, Form} from '~/components/forms.tsx'
 import {Spinner} from '~/components/spinner.tsx'
 import {Button} from '~/components/ui/button.tsx'
 import {login, requireAnonymous, sessionKey} from '~/utils/auth.server.ts'
@@ -27,6 +20,7 @@ import {combineResponseInits, useIsPending} from '~/utils/misc'
 import {sessionStorage} from '~/utils/session.server.ts'
 import {redirectWithToast} from '~/utils/toast.server.ts'
 
+import {Logo} from '~/components/icons/logo'
 import {validatePostRequest} from '~/utils/forms.server'
 
 export const meta: MetaFunction = ({matches}) => {
@@ -134,6 +128,7 @@ export async function action({request}: ActionFunctionArgs) {
 		async: true,
 	})
 
+	console.log(submission)
 	if (submission.status !== 'success' || !submission.value.session) {
 		return data(
 			{
@@ -163,18 +158,19 @@ export default function Login() {
 	})
 	const isPending = useIsPending()
 	const isLoading = useSpinDelay(isPending)
+	const [searchParams] = useSearchParams()
+	const redirectTo = searchParams.get('redirectTo')
 
 	return (
 		<div className="w-full p-5">
 			<div className="flex w-full flex-col items-center gap-6">
+				<Logo className="size-20 [&>path.fill-secondary-300]:fill-primary" />
 				<h2 className="text-center leading-9 tracking-tight text-gray-900">
 					Login
 				</h2>
 			</div>
 			<div className="w-full">
 				<Form method="POST" {...getFormProps(form)}>
-					<AuthenticityTokenInput />
-					<HoneypotInputs />
 					<Field
 						inputProps={{
 							...getInputProps(fields.email, {type: 'email'}),
@@ -191,7 +187,7 @@ export default function Login() {
 					<Field
 						inputProps={{
 							...getInputProps(fields.password, {type: 'password'}),
-							placeholder: 'Enter your assword',
+							placeholder: 'Enter your password',
 							type: 'password',
 							autoComplete: 'current-password',
 						}}
@@ -222,7 +218,7 @@ export default function Login() {
 					<ErrorList errors={form.errors} />
 					<Button
 						type="submit"
-						className="w-full flex gap-3 relative"
+						className="w-full flex gap-3 relative mb-1"
 						disabled={isPending}
 						variant={
 							Boolean(form.errors?.length) ||
@@ -240,6 +236,19 @@ export default function Login() {
 							className="absolute right-3 inset-y-0 h-full"
 						/>
 					</Button>
+					<p>
+						Don't have an account?{' '}
+						<Link
+							to={
+								redirectTo
+									? `/signup?redirectTo=${encodeURIComponent(redirectTo)}`
+									: '/signup'
+							}
+							className="underline-offset-4 text-sm font-medium"
+						>
+							Sign up
+						</Link>
+					</p>
 				</Form>
 			</div>
 		</div>

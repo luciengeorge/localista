@@ -1,6 +1,6 @@
 import {
 	type ActionFunctionArgs,
-	unstable_data as data,
+	data,
 	type LinksFunction,
 	type LoaderFunctionArgs,
 	type MetaFunction,
@@ -212,6 +212,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 	const eventsIndexMatch = path.match(eventsIndexPath)
 	const isPublicEventPage = Boolean(eventsPublicMatch)
 	const isAuthRoute =
+		path.includes('signup') ||
 		path.includes('login') ||
 		path.includes('reset-password') ||
 		path.includes('forgot-password') ||
@@ -310,7 +311,6 @@ export function Document({
 		<html lang="en">
 			<head>
 				<meta charSet="utf-8" />
-				<meta name="viewport" content="width=device-width, initial-scale=1" />
 				<Meta />
 				<Links />
 			</head>

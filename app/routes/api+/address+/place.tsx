@@ -1,7 +1,7 @@
 import {parseWithZod} from '@conform-to/zod'
 import {
 	type ActionFunctionArgs,
-	unstable_data as data,
+	data,
 	type LoaderFunctionArgs,
 	redirect,
 } from '@remix-run/node'

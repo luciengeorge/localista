@@ -14,28 +14,31 @@ datasource db {
 }
 
 model Client {
-  id           String        @id @default(cuid())
-  name         String
-  slug         String        @unique
-  urls         Url[]
-  users        User[]
-  events       Event[]
-  domains      Domain[]
-  customFields CustomField[]
-  contacts     Contact[]
-  groups       Group[]
-  tags         Tag[]
+  id             String         @id @default(cuid())
+  name           String
+  slug           String         @unique
+  urls           Url[]
+  users          User[]
+  events         Event[]
+  domains        Domain[]
+  customFields   CustomField[]
+  contacts       Contact[]
+  groups         Group[]
+  tags           Tag[]
+  verifications  Verification[]
+  usage          Usage
+  teamSize       String
+  numberOfEvents String
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
 
 model Domain {
-  id       String @id @default(cuid())
-  domain   String
-  client   Client @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  clientId String
-
+  id        String   @id @default(cuid())
+  domain    String
+  client    Client   @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  clientId  String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -45,7 +48,9 @@ model Domain {
 model User {
   id           String        @id @default(cuid())
   email        String        @unique
-  name         String
+  firstName    String
+  lastName     String
+  role         String
   password     Password?
   sessions     Session[]
   client       Client        @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
@@ -94,6 +99,8 @@ model Verification {
   digits    Int
   charSet   String
   expiresAt DateTime?
+  clientId  String?
+  client    Client?   @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -567,4 +574,9 @@ enum Relativeness {
 enum TimeRelation {
   BEFORE
   AFTER
+}
+
+enum Usage {
+  PERSONAL
+  TEAM
 }

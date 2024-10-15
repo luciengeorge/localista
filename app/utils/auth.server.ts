@@ -18,7 +18,10 @@ export const authenticator = new Authenticator<ProviderUser>(
 	connectionSessionStorage,
 )
 
-export type CurrentUser = Pick<User, 'id' | 'email' | 'name'> & {
+export type CurrentUser = Pick<
+	User,
+	'id' | 'email' | 'firstName' | 'lastName'
+> & {
 	client: Pick<Client, 'id'>
 }
 
@@ -82,11 +85,15 @@ export async function logout(
 
 export async function signup({
 	email,
-	name,
+	firstName,
+	lastName,
+	role,
 	password,
 }: {
 	email: User['email']
-	name: User['name']
+	firstName: User['firstName']
+	lastName: User['lastName']
+	role: User['role']
 	password: string
 }) {
 	const hashedPassword = await getPasswordHash(password)
@@ -100,7 +107,9 @@ export async function signup({
 			user: {
 				create: {
 					email,
-					name,
+					firstName,
+					lastName,
+					role,
 					client: {
 						connect: {
 							id: client?.id,
@@ -121,7 +130,8 @@ export async function signup({
 				select: {
 					id: true,
 					email: true,
-					name: true,
+					firstName: true,
+					lastName: true,
 				},
 			},
 		},
@@ -161,7 +171,13 @@ export async function getUser(request: Request) {
 	}
 	return await prisma.user.findUnique({
 		where: {id: userId},
-		select: {id: true, email: true, name: true, client: {select: {id: true}}},
+		select: {
+			id: true,
+			email: true,
+			firstName: true,
+			lastName: true,
+			client: {select: {id: true}},
+		},
 	})
 }
 
@@ -202,7 +218,13 @@ export async function requireAnonymous(request: Request) {
 export async function requireUser(request: Request) {
 	const userId = await requireUserId(request)
 	const user = await prisma.user.findUnique({
-		select: {id: true, email: true, name: true, client: {select: {id: true}}},
+		select: {
+			id: true,
+			email: true,
+			firstName: true,
+			lastName: true,
+			client: {select: {id: true}},
+		},
 		where: {id: userId},
 	})
 	if (!user) {

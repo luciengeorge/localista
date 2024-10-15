@@ -42,7 +42,7 @@ export const upsertCommunicationTask = task({
 				},
 			},
 		})
-		console.log(communication.triggerTaskId)
+
 		if (communication.triggerTaskId) {
 			const run = await runs.retrieve(communication.triggerTaskId)
 			const invitationCommunication =
@@ -104,7 +104,6 @@ export const upsertCommunicationTask = task({
 				const shouldReschedule = sendAt
 					? !isEqual(run.delayedUntil, sendAt) && run.isQueued
 					: true
-				console.log(shouldReschedule)
 				if (shouldReschedule) {
 					await runs.reschedule(communication.triggerTaskId, {
 						delay: sendAt || new Date(),

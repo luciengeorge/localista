@@ -1,0 +1,178 @@
+import {getFormProps, getInputProps, useForm} from '@conform-to/react'
+import {getZodConstraint, parseWithZod} from '@conform-to/zod'
+import {type ActionFunctionArgs, type LoaderFunctionArgs} from '@remix-run/node'
+import {
+	data,
+	Link,
+	redirect,
+	useActionData,
+	useSearchParams,
+} from '@remix-run/react'
+import {useSpinDelay} from 'spin-delay'
+import {z} from 'zod'
+import {VerificationEmail} from '~/components/emails/verification_email'
+import {ErrorList, Field, Form} from '~/components/forms'
+import {Logo} from '~/components/icons/logo'
+import {Spinner} from '~/components/spinner'
+import {Button} from '~/components/ui/button'
+import {requireAnonymous} from '~/utils/auth.server'
+import {EmailSchema} from '~/utils/auth_schemas'
+import {prisma} from '~/utils/db.server'
+import {sendEmail} from '~/utils/email.server'
+import {validatePostRequest} from '~/utils/forms.server'
+import {useIsPending} from '~/utils/misc'
+import {VerificationTypeSchema} from '../emails+/$slug.preview'
+import {prepareVerification} from './verify'
+
+const SignupSchema = z.object({
+	email: EmailSchema,
+	redirectTo: z.string().optional(),
+})
+
+export async function loader({request}: LoaderFunctionArgs) {
+	await requireAnonymous(request)
+	return {}
+}
+
+export async function action({request}: ActionFunctionArgs) {
+	await requireAnonymous(request)
+	const formData = await validatePostRequest(request)
+
+	const submission = await parseWithZod(formData, {
+		schema: SignupSchema.superRefine(async (data, ctx) => {
+			const existingUser = await prisma.user.findUnique({
+				where: {email: data.email},
+				select: {id: true},
+			})
+			if (existingUser) {
+				ctx.addIssue({
+					path: ['email'],
+					message: 'Email already in use',
+					code: z.ZodIssueCode.custom,
+				})
+				return z.NEVER
+			}
+		}),
+		async: true,
+	})
+
+	if (submission.status !== 'success') {
+		return data({status: 'error', result: submission.reply()} as const, {
+			status: submission.status === 'error' ? 400 : 200,
+		})
+	}
+
+	const {email, redirectTo: postVerificationRedirectTo} = submission.value
+	const {verifyUrl, redirectTo, otp} = await prepareVerification!({
+		period: 10 * 60,
+		request,
+		type: 'onboarding',
+		target: email,
+		redirectTo: postVerificationRedirectTo,
+	})
+
+	const response = await sendEmail({
+		to: email,
+		subject: 'Verify your email',
+		react: (
+			<VerificationEmail
+				verificationCode={otp}
+				onboardingUrl={verifyUrl.toString()}
+				type={VerificationTypeSchema.Values.signup}
+			/>
+		),
+	})
+
+	if (response.status === 'success') {
+		return redirect(redirectTo.toString())
+	} else {
+		return data(
+			{
+				status: 'error',
+				result: submission.reply({
+					formErrors: ['Failed to send verification email'],
+				}),
+			} as const,
+			{
+				status: 500,
+			},
+		)
+	}
+}
+
+export default function Signup() {
+	const actionData = useActionData<typeof action>()
+	const [form, fields] = useForm({
+		constraint: getZodConstraint(SignupSchema),
+		lastResult: actionData?.result,
+		onValidate({formData}) {
+			return parseWithZod(formData, {schema: SignupSchema})
+		},
+	})
+	const isPending = useIsPending()
+	const isLoading = useSpinDelay(isPending)
+	const [searchParams] = useSearchParams()
+	const redirectTo = searchParams.get('redirectTo')
+
+	return (
+		<div className="w-full p-5">
+			<div className="flex w-full flex-col items-center gap-6">
+				<Logo className="size-20 [&>path.fill-secondary-300]:fill-primary" />
+				<h2 className="text-center leading-9 tracking-tight text-gray-900">
+					Sign up
+				</h2>
+			</div>
+			<div className="w-full">
+				<Form method="POST" {...getFormProps(form)}>
+					<Field
+						inputProps={{
+							...getInputProps(fields.email, {type: 'email'}),
+							autoFocus: true,
+							placeholder: 'hello@example.com',
+							autoComplete: 'email',
+						}}
+						labelProps={{
+							htmlFor: fields.email.id,
+							children: 'Email',
+						}}
+						errors={fields.email.errors}
+					/>
+					<input {...getInputProps(fields.redirectTo, {type: 'hidden'})} />
+					<ErrorList errors={form.errors} />
+					<Button
+						type="submit"
+						className="w-full flex gap-3 relative mb-1"
+						disabled={isPending}
+						variant={
+							Boolean(form.errors?.length) ||
+							Boolean(fields.email.errors?.length)
+								? 'destructive'
+								: 'primary'
+						}
+					>
+						<span className="flex gap-2 items-center justify-center">
+							Sign up
+						</span>
+						<Spinner
+							active={isLoading}
+							className="absolute right-3 inset-y-0 h-full"
+						/>
+					</Button>
+					<p>
+						Already have an account?{' '}
+						<Link
+							to={
+								redirectTo
+									? `/login?redirectTo=${encodeURIComponent(redirectTo)}`
+									: '/login'
+							}
+							className="underline-offset-4 text-sm font-medium"
+						>
+							Login
+						</Link>
+					</p>
+				</Form>
+			</div>
+		</div>
+	)
+}

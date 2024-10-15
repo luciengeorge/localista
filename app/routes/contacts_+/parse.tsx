@@ -2,7 +2,7 @@ import {parseWithZod} from '@conform-to/zod'
 import {
 	type ActionFunctionArgs,
 	unstable_createMemoryUploadHandler as createMemoryUploadHandler,
-	unstable_data as data,
+	data,
 	type LoaderFunctionArgs,
 	unstable_parseMultipartFormData as parseMultipartFormData,
 	redirect,

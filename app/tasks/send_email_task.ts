@@ -57,7 +57,7 @@ type SendEmailTaskPayload = {
 	} & {
 		client: Pick<Client, 'slug'>
 	}
-	user: Pick<User, 'id' | 'name'> & {
+	user: Pick<User, 'id' | 'firstName' | 'lastName'> & {
 		emailAccount: Pick<EmailAccount, 'email' | 'accountId'> | null
 	}
 	template: Pick<
@@ -85,13 +85,14 @@ export const sendEmailTask = task({
 				eventLink: getEventPublicUrl(event.id, event.client.slug),
 			})
 
+			const name = `${user.firstName} ${user.lastName}`
 			const response = await sendEmail({
 				to: {
 					name: `${guest.contact.firstName} ${guest.contact.lastName || ''}`.trim(),
 					address: guest.contact.email,
 				},
 				from: {
-					name: user.name,
+					name,
 					address: user.emailAccount.email,
 				},
 				subject: template.subject || undefined,
