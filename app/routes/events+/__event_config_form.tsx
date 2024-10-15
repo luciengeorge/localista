@@ -22,17 +22,8 @@ import {
 	SelectValue,
 } from '~/components/ui/select'
 import {getContrastingTextColor} from '~/utils/colors'
-import {availableFonts, EventConfigSchema} from './$id.eventConfig'
-
-import {invariantResponse} from '@epic-web/invariant'
-import {type LoaderFunctionArgs} from '@remix-run/node'
-
-export async function loader({params}: LoaderFunctionArgs) {
-	const eventId = params.eventId
-	invariantResponse(eventId, 'No Event ID provided', {status: 400})
-
-	return {eventId}
-}
+import {availableFonts, EventConfigSchema, fontSizes} from './$id.eventConfig'
+import {type loader} from './p.$id'
 
 interface Props {
 	close: () => void
@@ -40,7 +31,9 @@ interface Props {
 
 const EventConfigForm = (props: Props) => {
 	const {close} = props
-	const {eventId} = useLoaderData<typeof loader>()
+	const {id} = useLoaderData<typeof loader>()
+	const eventId = id
+	console.log('event config form id', id)
 	const closePalletesOnOutsideClick = useCallback((e: MouseEvent) => {
 		if (e.target) {
 			const target = e.target as HTMLElement
@@ -91,6 +84,9 @@ const EventConfigForm = (props: Props) => {
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: EventConfigSchema})
 		},
+		onSubmit() {
+			console.log('submitting')
+		},
 	})
 
 	const bgColorControl = useInputControl(fields.bgColor)
@@ -108,6 +104,8 @@ const EventConfigForm = (props: Props) => {
 	const selectedFontObject = fontFamilyControl.value
 		? availableFonts.find(font => font.cssName === fontFamilyControl.value)!
 		: availableFonts[0]
+
+	const fontSizeControl = useInputControl(fields.fontSize)
 
 	return (
 		<Form
@@ -158,7 +156,6 @@ const EventConfigForm = (props: Props) => {
 				<ErrorList errors={fields.accentColor.errors} />
 			</div>
 
-			{/* Secondary Color Input */}
 			<div className="mb-4">
 				<label htmlFor={fields.textColor.id}>Text Color</label>
 				<div className="relative w-fit h-fit">
@@ -238,7 +235,6 @@ const EventConfigForm = (props: Props) => {
 				<ErrorList errors={fields.bgColor.errors} />
 			</div>
 
-			{/* Font Input */}
 			<div className="flex flex-col mb-4">
 				<label htmlFor={fields.fontFamily.id}>Font</label>
 				<div
@@ -276,6 +272,42 @@ const EventConfigForm = (props: Props) => {
 				</div>
 				<ErrorList errors={fields.fontFamily.errors} />
 			</div>
+
+			<div className="flex flex-col mb-4">
+				<label htmlFor={fields.fontSize.id}>Text Size</label>
+				<Select
+					{...getInputProps(fields.fontSize, {type: 'text'})}
+					onValueChange={(newValue: string) => fontSizeControl.change(newValue)}
+					defaultValue={fontSizes[0].value}
+				>
+					<SelectTrigger onClick={e => false}>
+						<SelectValue
+							placeholder="Select a text size"
+							defaultValue={fontSizes[0].value}
+						/>
+					</SelectTrigger>
+					<SelectContent>
+						<SelectGroup>
+							<SelectLabel>Text Size</SelectLabel>
+							{fontSizes.map(size => (
+								<SelectItem key={`font-option-${size.name}`} value={size.value}>
+									<p
+										style={{
+											fontSize: `${size.value} !important`,
+										}}
+									>
+										{size.name}
+									</p>
+								</SelectItem>
+							))}
+						</SelectGroup>
+					</SelectContent>
+				</Select>
+				<ErrorList errors={fields.fontSize.errors} />
+			</div>
+
+			<Input {...getInputProps(fields.showAttendance, {type: 'hidden'})} />
+
 			<div className="flex items-center gap-x-2">
 				<Button type="submit">Save Changes</Button>
 				<Button

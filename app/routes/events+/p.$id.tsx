@@ -241,6 +241,16 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 					slug: true,
 				},
 			},
+			eventConfig: {
+				select: {
+					bgColor: true,
+					accentColor: true,
+					textColor: true,
+					fontSize: true,
+					fontFamily: true,
+					showAttendance: true,
+				},
+			},
 		},
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
@@ -253,6 +263,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	}
 
 	return {
+		id,
 		user,
 		event,
 		locale,

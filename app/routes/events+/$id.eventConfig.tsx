@@ -4,9 +4,9 @@ import {type ActionFunctionArgs, unstable_data as data} from '@remix-run/node'
 import {z} from 'zod'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
-import {createToastHeaders} from '~/utils/toast.server'
+import {createToastHeaders, redirectWithToast} from '~/utils/toast.server'
 
-export interface AvailableFont {
+interface AvailableFont {
 	name: string
 	cssName: string
 	serif: boolean
@@ -27,6 +27,30 @@ export const availableFonts: AvailableFont[] = [
 		name: 'Times New Roman',
 		cssName: 'Times New Roman',
 		serif: true,
+	},
+]
+
+interface FontSize {
+	name: string
+	value: string
+}
+
+export const fontSizes: FontSize[] = [
+	{
+		name: 'small',
+		value: '12px',
+	},
+	{
+		name: 'medium',
+		value: '16px',
+	},
+	{
+		name: 'large',
+		value: '20px',
+	},
+	{
+		name: 'ok now',
+		value: '30px',
 	},
 ]
 
@@ -51,7 +75,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 	})
 
 	if (submission.status !== 'success') {
-		data(
+		return data(
 			{
 				result: submission.reply(),
 			},
@@ -60,7 +84,10 @@ export async function action({request, params}: ActionFunctionArgs) {
 			},
 		)
 	}
+
 	const {...configData} = submission.value
+
+	console.log('submission value', submission.value)
 
 	await prisma
 		.$transaction(async () => {
@@ -99,5 +126,8 @@ export async function action({request, params}: ActionFunctionArgs) {
 			)
 		})
 
-	return {status: 200}
+	return await redirectWithToast(`/events/p/${eventId}`, {
+		title: 'Your event configuration was successfully saved!',
+		description: 'Looking good 👌',
+	})
 }
