@@ -588,23 +588,19 @@ export default function PublicEvent() {
 									)}
 								</AspectRatio>
 							</div>
-							<div>
-								<h2 className="text-base font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3">
-									Description
-								</h2>
-								{event.description ? (
+							{event.description ? (
+								<div>
+									<h2 className="text-base font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3">
+										Description
+									</h2>
 									<div
 										className="prose prose-body lg:prose-xl [&>p]:leading-6"
 										dangerouslySetInnerHTML={{
 											__html: event.description,
 										}}
 									/>
-								) : (
-									<span className="italic text-secondary-700">
-										No description provided
-									</span>
-								)}
-							</div>
+								</div>
+							) : null}
 							<div>
 								<h2 className="text-base font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3">
 									Hosted by
