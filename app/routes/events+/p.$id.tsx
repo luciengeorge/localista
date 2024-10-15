@@ -59,7 +59,6 @@ import {
 	Sheet,
 	SheetClose,
 	SheetContent,
-	SheetDescription,
 	SheetFooter,
 	SheetHeader,
 	SheetTitle,
@@ -535,10 +534,7 @@ export default function PublicEvent() {
 		<Sheet>
 			<SheetContent>
 				<SheetHeader>
-					<SheetTitle>Edit profile</SheetTitle>
-					<SheetDescription>
-						Make changes to your profile here. Click save when you're done.
-					</SheetDescription>
+					<SheetTitle>Configure Event Page</SheetTitle>
 				</SheetHeader>
 				<EventConfigForm />
 				<SheetFooter>
