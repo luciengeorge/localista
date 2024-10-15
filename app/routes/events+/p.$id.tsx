@@ -8,6 +8,7 @@ import {
 	CancelCircleIcon,
 	CheckmarkCircle02Icon,
 	PinLocation03Icon,
+	Settings02Icon,
 	SquareArrowUpRightIcon,
 	Tick02Icon,
 	UserQuestion02Icon,
@@ -54,6 +55,16 @@ import {
 	DialogTrigger,
 } from '~/components/ui/dialog'
 import {Popover, PopoverContent, PopoverTrigger} from '~/components/ui/popover'
+import {
+	Sheet,
+	SheetClose,
+	SheetContent,
+	SheetDescription,
+	SheetFooter,
+	SheetHeader,
+	SheetTitle,
+	SheetTrigger,
+} from '~/components/ui/sheet'
 import {getUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {sendEmail} from '~/utils/email.server'
@@ -69,6 +80,7 @@ import {
 } from '~/utils/misc'
 import {rsvpKey, rsvpStorage} from '~/utils/rsvp.server'
 import {createToastHeaders} from '~/utils/toast.server'
+import EventConfigForm from './__event_config_form'
 
 export const RsvpSchema = z.object({
 	token: z.string().optional(),
@@ -520,131 +532,61 @@ export default function PublicEvent() {
 	}, [actionData])
 
 	return (
-		<div className="w-full flex justify-center">
-			<div className="max-w-screen-xl grow">
-				<div className="grid grid-cols-1 md:grid-cols-2 place-content-center gap-10 w-full">
-					<div className="flex flex-col gap-6">
-						<H1 className="md:hidden">{event.title}</H1>
-						<div
-							className={cn('w-full rounded-lg', {
-								'bg-secondary-100': !event.image?.variants[0]?.url,
-							})}
-						>
-							<AspectRatio
-								ratio={16 / 9}
-								className="flex items-center justify-center"
-							>
-								{event.image?.variants?.[0]?.url ? (
-									<img
-										src={event.image.variants[0].url}
-										alt={event.title}
-										onLoad={() => setImageLoaded(true)}
-										loading="lazy"
-										className={cn(
-											'w-full h-full object-cover object-center rounded-lg',
-											{
-												'animate-bg-pulse': !imageLoaded,
-											},
-										)}
-									/>
-								) : (
-									<LocalistaEnvelope className="size-1/6" />
-								)}
-							</AspectRatio>
-						</div>
-						<div>
-							<h2 className="text-base font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3">
-								Hosted by
-							</h2>
-							<p className="font-semibold">{event.client.name}</p>
-						</div>
-						<div>
-							<h2 className="text-base font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3">
-								{event.guests.length} Going
-							</h2>
-							<div className="flex -gap-2">
-								{event.guests.slice(0, 10).map((guest, index) => (
-									<GuestAvatar
-										contact={guest.contact}
-										key={guest.id}
-										index={index}
-									/>
-								))}
-								{event.guests.length > 10 ? <span>...</span> : null}
-							</div>
-						</div>
-					</div>
-					<div className="flex flex-col gap-6">
-						<H1 className="hidden md:block">{event.title}</H1>
+		<Sheet>
+			<SheetContent>
+				<SheetHeader>
+					<SheetTitle>Edit profile</SheetTitle>
+					<SheetDescription>
+						Make changes to your profile here. Click save when you're done.
+					</SheetDescription>
+				</SheetHeader>
+				<EventConfigForm />
+				<SheetFooter>
+					<SheetClose asChild>
+						<Button type="submit">Save changes</Button>
+					</SheetClose>
+				</SheetFooter>
+			</SheetContent>
+			<div className="w-full flex justify-center">
+				<div className="max-w-screen-xl grow">
+					<div className="grid grid-cols-1 md:grid-cols-2 place-content-center gap-10 w-full">
 						<div className="flex flex-col gap-6">
-							<div className="flex items-center gap-3">
-								<Calendar date={event.startDate} tz={event.timezone} />
-								<div className="flex flex-col justify-center">
-									<p className="text-base font-semibold">
-										{sameDay
-											? formattedStartDate
-											: `${formattedStartDate} - ${formattedEndDate}`}
-									</p>
-									<p className="text-base font-semibold">
-										{formatTime(startDate, locale)} -{' '}
-										{formatTime(endDate, locale)}{' '}
-										{getAbbreviation(event.timezone)}
-									</p>
-								</div>
+							<div className="flex md:hidden items-center justify-between w-full">
+								<H1>{event.title}</H1>
+								{isUserInOrg ? (
+									<SheetTrigger asChild>
+										<Button type="button" variant="ghost">
+											<Settings02Icon className="w-[18px] h-auto aspect-square" />
+										</Button>
+									</SheetTrigger>
+								) : null}
 							</div>
-							<div className="group flex flex-col gap-6">
-								{address ? (
-									<Link
-										target="_blank"
-										className="group-hover:text-primary flex items-center gap-3"
-										to={mapLink}
-									>
-										<div className="flex items-center justify-center size-11 bg-white/50 border border-primary rounded-lg">
-											<PinLocation03Icon
-												className="size-5 text-primary"
-												variant="solid"
-											/>
-										</div>
-										<div className="flex flex-col">
-											<div className="flex items-center gap-3">
-												<span className="font-semibold text-base">
-													{address}
-												</span>
-												<SquareArrowUpRightIcon className="size-5" />
-											</div>
-											<span className="font-semibold text-base">{city}</span>
-										</div>
-									</Link>
-								) : (
-									<p className="italic">No address provided</p>
-								)}
-								<Popover>
-									<PopoverTrigger
-										className={cn(
-											buttonVariants({variant: 'default'}),
-											'w-max gap-3',
-										)}
-									>
-										Add to Calendar <ArrowDown01Icon className="size-4" />
-									</PopoverTrigger>
-									<PopoverContent className="min-w-[180px]">
-										{calendarLinks.map(({name, to, Icon}) => (
-											<Link
-												key={to}
-												to={to}
-												target="_blank"
-												className={cn(
-													buttonVariants({variant: 'link'}),
-													'flex items-center gap-3 w-full text-left justify-start text-secondary-950 group hover:bg-background',
-												)}
-												download={name === 'Apple'}
-											>
-												<Icon className="size-4 group-hover:fill-primary" />
-												<span className="group-hover:text-primary">{name}</span>
-											</Link>
-										))}
-									</PopoverContent>
-								</Popover>
+							<div
+								className={cn('w-full rounded-lg', {
+									'bg-secondary-100': !event.image?.variants[0]?.url,
+								})}
+							>
+								<AspectRatio
+									ratio={16 / 9}
+									className="flex items-center justify-center"
+								>
+									{event.image?.variants?.[0]?.url ? (
+										<img
+											src={event.image.variants[0].url}
+											alt={event.title}
+											onLoad={() => setImageLoaded(true)}
+											loading="lazy"
+											className={cn(
+												'w-full h-full object-cover object-center rounded-lg',
+												{
+													'animate-bg-pulse': !imageLoaded,
+												},
+											)}
+										/>
+									) : (
+										<LocalistaEnvelope className="size-1/6" />
+									)}
+								</AspectRatio>
 							</div>
 							<div>
 								<h2 className="text-base font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3">
@@ -663,149 +605,259 @@ export default function PublicEvent() {
 									</span>
 								)}
 							</div>
-							{address ? (
-								<div className="flex flex-col gap-3">
-									<h2 className="text-base font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3">
-										Location
-									</h2>
-									<div className="flex flex-col">
-										<p className="text-base font-semibold">{address}</p>
-										<p>{addressDetails}</p>
-									</div>
-									<div className="flex flex-col gap-3">
-										<AspectRatio ratio={2 / 1}>
-											<iframe
-												name="google-map"
-												title="google-map"
-												className={cn('w-full h-full rounded-md', {
-													'animate-bg-pulse': !mapLoaded,
-												})}
-												style={{border: 0}}
-												loading="lazy"
-												onLoad={() => setMapLoaded(true)}
-												allowFullScreen
-												referrerPolicy="no-referrer-when-downgrade"
-												src={`https://www.google.com/maps/embed/v1/place?key=${apiKey}&q=${encodeURIComponent(address)}`}
-											/>
-										</AspectRatio>
+							<div>
+								<h2 className="text-base font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3">
+									Hosted by
+								</h2>
+								<p className="font-semibold">{event.client.name}</p>
+							</div>
+							<div>
+								<h2 className="text-base font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3">
+									{event.guests.length} Going
+								</h2>
+								<div className="flex -gap-2">
+									{event.guests.slice(0, 10).map((guest, index) => (
+										<GuestAvatar
+											contact={guest.contact}
+											key={guest.id}
+											index={index}
+										/>
+									))}
+									{event.guests.length > 10 ? <span>...</span> : null}
+								</div>
+							</div>
+						</div>
+						<div className="flex flex-col gap-6">
+							<div className="hidden md:flex items-center w-full justify-between">
+								<H1 className="w-fit">{event.title}</H1>
+								{isUserInOrg ? (
+									<SheetTrigger asChild>
+										<Button type="button" variant="ghost">
+											<Settings02Icon className="w-[20px] h-auto aspect-square" />
+										</Button>
+									</SheetTrigger>
+								) : null}
+							</div>
+							<div className="flex flex-col gap-6">
+								<div className="flex items-center gap-3">
+									<Calendar date={event.startDate} tz={event.timezone} />
+									<div className="flex flex-col justify-center">
+										<p className="text-base font-semibold">
+											{sameDay
+												? formattedStartDate
+												: `${formattedStartDate} - ${formattedEndDate}`}
+										</p>
+										<p className="text-base font-semibold">
+											{formatTime(startDate, locale)} -{' '}
+											{formatTime(endDate, locale)}{' '}
+											{getAbbreviation(event.timezone)}
+										</p>
 									</div>
 								</div>
-							) : null}
+								<div className="group flex flex-col gap-6">
+									{address ? (
+										<Link
+											target="_blank"
+											className="group-hover:text-primary flex items-center gap-3"
+											to={mapLink}
+										>
+											<div className="flex items-center justify-center size-11 bg-white/50 border border-primary rounded-lg">
+												<PinLocation03Icon
+													className="size-5 text-primary"
+													variant="solid"
+												/>
+											</div>
+											<div className="flex flex-col">
+												<div className="flex items-center gap-3">
+													<span className="font-semibold text-base">
+														{address}
+													</span>
+													<SquareArrowUpRightIcon className="size-5" />
+												</div>
+												<span className="font-semibold text-base">{city}</span>
+											</div>
+										</Link>
+									) : (
+										<p className="italic">No address provided</p>
+									)}
+									<Popover>
+										<PopoverTrigger
+											className={cn(
+												buttonVariants({variant: 'default'}),
+												'w-max gap-3',
+											)}
+										>
+											Add to Calendar <ArrowDown01Icon className="size-4" />
+										</PopoverTrigger>
+										<PopoverContent className="min-w-[180px]">
+											{calendarLinks.map(({name, to, Icon}) => (
+												<Link
+													key={to}
+													to={to}
+													target="_blank"
+													className={cn(
+														buttonVariants({variant: 'link'}),
+														'flex items-center gap-3 w-full text-left justify-start text-secondary-950 group hover:bg-background',
+													)}
+													download={name === 'Apple'}
+												>
+													<Icon className="size-4 group-hover:fill-primary" />
+													<span className="group-hover:text-primary">
+														{name}
+													</span>
+												</Link>
+											))}
+										</PopoverContent>
+									</Popover>
+								</div>
+								{address ? (
+									<div className="flex flex-col gap-3">
+										<h2 className="text-base font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3">
+											Location
+										</h2>
+										<div className="flex flex-col">
+											<p className="text-base font-semibold">{address}</p>
+											<p>{addressDetails}</p>
+										</div>
+										<div className="flex flex-col gap-3">
+											<AspectRatio ratio={2 / 1}>
+												<iframe
+													name="google-map"
+													title="google-map"
+													className={cn('w-full h-full rounded-md', {
+														'animate-bg-pulse': !mapLoaded,
+													})}
+													style={{border: 0}}
+													loading="lazy"
+													onLoad={() => setMapLoaded(true)}
+													allowFullScreen
+													referrerPolicy="no-referrer-when-downgrade"
+													src={`https://www.google.com/maps/embed/v1/place?key=${apiKey}&q=${encodeURIComponent(address)}`}
+												/>
+											</AspectRatio>
+										</div>
+									</div>
+								) : null}
+							</div>
+							<Dialog open={rsvpOpen} onOpenChange={setRsvpOpen}>
+								<DialogTrigger
+									className={buttonVariants({
+										variant:
+											rsvped === Rsvp.YES
+												? 'success'
+												: rsvped === Rsvp.NO
+													? 'destructive'
+													: 'primary',
+									})}
+								>
+									{rsvped === Rsvp.YES ? (
+										<>
+											GOING <CheckmarkCircle02Icon className="ml-2 size-4" />
+										</>
+									) : rsvped === Rsvp.NO ? (
+										<>
+											NOT GOING <CancelCircleIcon className="ml-2 size-4" />
+										</>
+									) : (
+										<>RSVP</>
+									)}
+								</DialogTrigger>
+								<DialogContent>
+									<DialogHeader className="flex-row items-center gap-3">
+										<div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-primary-100 sm:mx-0 sm:h-10 sm:w-10">
+											<Calendar03Icon
+												className="size-6 text-primary-600"
+												aria-hidden="true"
+											/>
+										</div>
+										<DialogTitle className="!m-0">Are you going?</DialogTitle>
+									</DialogHeader>
+									<Form {...getFormProps(form)} method="POST">
+										{fields.token.initialValue ? (
+											<input
+												{...getInputProps(fields.token, {type: 'hidden'})}
+											/>
+										) : null}
+										<input
+											{...getInputProps(fields.eventId, {type: 'hidden'})}
+										/>
+										<Field
+											inputProps={{
+												...getInputProps(fields.email, {type: 'text'}),
+												placeholder: 'Email',
+												autoFocus: true,
+											}}
+											labelProps={{
+												children: 'Email',
+												htmlFor: fields.email.id,
+											}}
+											errors={fields.email.errors}
+										/>
+										<div className="grid grid-cols-2 gap-3">
+											<Field
+												inputProps={{
+													...getInputProps(fields.firstName, {type: 'text'}),
+													placeholder: 'First name',
+												}}
+												labelProps={{
+													children: 'First name',
+													htmlFor: fields.firstName.id,
+												}}
+												errors={fields.firstName.errors}
+												className="col-span-2 sm:col-span-1"
+											/>
+											<Field
+												inputProps={{
+													...getInputProps(fields.lastName, {type: 'text'}),
+													placeholder: 'Last name',
+												}}
+												labelProps={{
+													children: 'Last name',
+													htmlFor: fields.lastName.id,
+												}}
+												errors={fields.lastName.errors}
+												className="col-span-2 sm:col-span-1"
+											/>
+										</div>
+										<div className="grid grid-cols-3 gap-3 place-items-center">
+											<Button
+												type="submit"
+												name="intent"
+												value={Rsvp.YES}
+												className="bg-transparent !text-emerald-600 hover:!text-white hover:bg-emerald-600 border border-emerald-600 size-16 rounded-full outline-emerald-600"
+											>
+												<span className="sr-only">going</span>
+												<Tick02Icon />
+											</Button>
+											<Button
+												type="submit"
+												name="intent"
+												value={Rsvp.MAYBE}
+												variant="default"
+												className="size-16 rounded-full !text-gray-300 hover:!text-gray-900 outline-gray-300"
+											>
+												<span className="sr-only">maybe</span>
+												<UserQuestion02Icon />
+											</Button>
+											<Button
+												type="submit"
+												name="intent"
+												value={Rsvp.NO}
+												variant="link"
+												className="text-destructive hover:bg-destructive-600 hover:text-white size-16 rounded-full border border-destructive outline-destructive"
+											>
+												<span className="sr-only">not going</span>
+												<Cancel01Icon />
+											</Button>
+										</div>
+										<ErrorList errors={form.errors} />
+									</Form>
+								</DialogContent>
+							</Dialog>
 						</div>
-						<Dialog open={rsvpOpen} onOpenChange={setRsvpOpen}>
-							<DialogTrigger
-								className={buttonVariants({
-									variant:
-										rsvped === Rsvp.YES
-											? 'success'
-											: rsvped === Rsvp.NO
-												? 'destructive'
-												: 'primary',
-								})}
-							>
-								{rsvped === Rsvp.YES ? (
-									<>
-										GOING <CheckmarkCircle02Icon className="ml-2 size-4" />
-									</>
-								) : rsvped === Rsvp.NO ? (
-									<>
-										NOT GOING <CancelCircleIcon className="ml-2 size-4" />
-									</>
-								) : (
-									<>RSVP</>
-								)}
-							</DialogTrigger>
-							<DialogContent>
-								<DialogHeader className="flex-row items-center gap-3">
-									<div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-primary-100 sm:mx-0 sm:h-10 sm:w-10">
-										<Calendar03Icon
-											className="size-6 text-primary-600"
-											aria-hidden="true"
-										/>
-									</div>
-									<DialogTitle className="!m-0">Are you going?</DialogTitle>
-								</DialogHeader>
-								<Form {...getFormProps(form)} method="POST">
-									{fields.token.initialValue ? (
-										<input {...getInputProps(fields.token, {type: 'hidden'})} />
-									) : null}
-									<input {...getInputProps(fields.eventId, {type: 'hidden'})} />
-									<Field
-										inputProps={{
-											...getInputProps(fields.email, {type: 'text'}),
-											placeholder: 'Email',
-											autoFocus: true,
-										}}
-										labelProps={{
-											children: 'Email',
-											htmlFor: fields.email.id,
-										}}
-										errors={fields.email.errors}
-									/>
-									<div className="grid grid-cols-2 gap-3">
-										<Field
-											inputProps={{
-												...getInputProps(fields.firstName, {type: 'text'}),
-												placeholder: 'First name',
-											}}
-											labelProps={{
-												children: 'First name',
-												htmlFor: fields.firstName.id,
-											}}
-											errors={fields.firstName.errors}
-											className="col-span-2 sm:col-span-1"
-										/>
-										<Field
-											inputProps={{
-												...getInputProps(fields.lastName, {type: 'text'}),
-												placeholder: 'Last name',
-											}}
-											labelProps={{
-												children: 'Last name',
-												htmlFor: fields.lastName.id,
-											}}
-											errors={fields.lastName.errors}
-											className="col-span-2 sm:col-span-1"
-										/>
-									</div>
-									<div className="grid grid-cols-3 gap-3 place-items-center">
-										<Button
-											type="submit"
-											name="intent"
-											value={Rsvp.YES}
-											className="bg-transparent !text-emerald-600 hover:!text-white hover:bg-emerald-600 border border-emerald-600 size-16 rounded-full outline-emerald-600"
-										>
-											<span className="sr-only">going</span>
-											<Tick02Icon />
-										</Button>
-										<Button
-											type="submit"
-											name="intent"
-											value={Rsvp.MAYBE}
-											variant="default"
-											className="size-16 rounded-full !text-gray-300 hover:!text-gray-900 outline-gray-300"
-										>
-											<span className="sr-only">maybe</span>
-											<UserQuestion02Icon />
-										</Button>
-										<Button
-											type="submit"
-											name="intent"
-											value={Rsvp.NO}
-											variant="link"
-											className="text-destructive hover:bg-destructive-600 hover:text-white size-16 rounded-full border border-destructive outline-destructive"
-										>
-											<span className="sr-only">not going</span>
-											<Cancel01Icon />
-										</Button>
-									</div>
-									<ErrorList errors={form.errors} />
-								</Form>
-							</DialogContent>
-						</Dialog>
 					</div>
 				</div>
 			</div>
-		</div>
+		</Sheet>
 	)
 }
