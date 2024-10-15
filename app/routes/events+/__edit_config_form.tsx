@@ -19,7 +19,7 @@ import { Button } from "~/components/ui/button"
 import { Form } from "@remix-run/react";
 import { AuthenticityTokenInput } from "remix-utils/csrf/react";
 import { HoneypotInputs } from "remix-utils/honeypot/react";
-import { availableFonts, EventConfigSchema } from "./$id._eventConfig";
+import { availableFonts, EventConfigSchema } from "./$id.eventConfig";
 
 interface Props {
   close?: () => void,
