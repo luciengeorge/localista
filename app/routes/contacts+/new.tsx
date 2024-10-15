@@ -1,4 +1,4 @@
-import {type LoaderFunctionArgs} from '@remix-run/node'
+import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {useLoaderData, useNavigate} from '@remix-run/react'
 import {useCallback, useEffect, useState} from 'react'
 import {Dialog, DialogContent} from '~/components/ui/dialog'
@@ -8,6 +8,32 @@ import {getReferrerRoute} from '~/utils/misc'
 import {ContactForm, action} from './__contact_form'
 
 export {action}
+
+export const meta: MetaFunction<typeof loader> = ({matches}) => {
+	const parentMeta = matches
+		.flatMap(match => match.meta ?? [])
+		.filter(meta => !('title' in meta))
+		.filter(
+			meta =>
+				'name' in meta && !['og:title', 'og:url'].includes(meta.name as string),
+		)
+	return [
+		...parentMeta,
+		{
+			title: 'New Contact | Localista',
+		},
+		{
+			name: 'og:title',
+			property: 'og:title',
+			content: 'New Contact | Localista',
+		},
+		{
+			name: 'og:url',
+			property: 'og:url',
+			content: 'https://app.localista.ai/contacts/new',
+		},
+	]
+}
 
 export async function loader({request}: LoaderFunctionArgs) {
 	await requireUser(request)

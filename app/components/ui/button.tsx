@@ -5,11 +5,13 @@ import * as React from 'react'
 import {cn} from '~/utils/misc.tsx'
 
 const buttonVariants = cva(
-	'inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50',
+	'inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:!outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50',
 	{
 		variants: {
 			variant: {
 				primary: 'bg-primary !text-white shadow hover:bg-primary/90',
+				success:
+					'bg-emerald-600 !text-white shadow hover:bg-emerald-700 focus-visible:!ring-emerald-600',
 				default:
 					'bg-white !text-gray-900 !ring-gray-300 hover:bg-gray-50 border border-gray-300',
 				destructive:

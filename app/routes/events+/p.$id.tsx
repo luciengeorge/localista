@@ -3,20 +3,40 @@ import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
 import {
 	ArrowDown01Icon,
+	Calendar03Icon,
+	Cancel01Icon,
+	CancelCircleIcon,
+	CheckmarkCircle02Icon,
 	PinLocation03Icon,
 	SquareArrowUpRightIcon,
+	Tick02Icon,
+	UserQuestion02Icon,
 } from '@hugeicons/react'
-import {Rsvp} from '@prisma/client'
-import {type LoaderFunctionArgs, redirect} from '@remix-run/node'
-import {Link, useLoaderData} from '@remix-run/react'
+import {Channel, Rsvp} from '@prisma/client'
+import {
+	type ActionFunctionArgs,
+	type LoaderFunctionArgs,
+	type MetaFunction,
+	redirect,
+} from '@remix-run/node'
+import {
+	Link,
+	unstable_data as data,
+	useActionData,
+	useLoaderData,
+} from '@remix-run/react'
 import {google, ics, office365, outlook, yahoo} from 'calendar-link'
 import {createMapLink} from 'create-map-link'
 import {format, formatISO, isEqual, startOfDay} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
-import {useState} from 'react'
+import {convert} from 'html-to-text'
+import {useEffect, useState} from 'react'
+import {z} from 'zod'
+import coverAssetUrl from '~/assets/images/cover.png?url'
 import {Calendar} from '~/components/calendar'
-import {ContactAvatar} from '~/components/contact_avatar'
-import {Field, Form} from '~/components/forms'
+import {RsvpEmail} from '~/components/emails/rsvp_email'
+import {ErrorList, Field, Form} from '~/components/forms'
+import {GuestAvatar} from '~/components/guest_avatar'
 import {H1} from '~/components/h1'
 import {AppleIcon} from '~/components/icons/apple_icon'
 import {GoogleCalendarIcon} from '~/components/icons/google_calendar_icon'
@@ -26,19 +46,96 @@ import {OutlookIcon} from '~/components/icons/outlook_icon'
 import {YahooIcon} from '~/components/icons/yahoo_icon'
 import {AspectRatio} from '~/components/ui/aspect-ratio'
 import {Button, buttonVariants} from '~/components/ui/button'
-import {Dialog, DialogContent, DialogTrigger} from '~/components/ui/dialog'
+import {
+	Dialog,
+	DialogContent,
+	DialogHeader,
+	DialogTitle,
+	DialogTrigger,
+} from '~/components/ui/dialog'
 import {Popover, PopoverContent, PopoverTrigger} from '~/components/ui/popover'
 import {getUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
+import {sendEmail} from '~/utils/email.server'
 import {formatAddress} from '~/utils/event_address'
+import {validatePostRequest} from '~/utils/forms.server'
 import {
 	cn,
+	combineHeaders,
 	formatTime,
 	getAbbreviation,
 	getEventPublicUrl,
 	getLocaleFromRequest,
 } from '~/utils/misc'
-import {RsvpSchema} from '../guests+/rsvp'
+import {rsvpKey, rsvpStorage} from '~/utils/rsvp.server'
+import {createToastHeaders} from '~/utils/toast.server'
+
+export const RsvpSchema = z.object({
+	token: z.string().optional(),
+	firstName: z.string(),
+	lastName: z.string(),
+	email: z
+		.string()
+		.email()
+		.trim()
+		.transform(v => v.toLowerCase()),
+	intent: z.enum([Rsvp.YES, Rsvp.MAYBE, Rsvp.NO]),
+	eventId: z.string(),
+})
+
+export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
+	const parentMeta = matches
+		.flatMap(match => match.meta ?? [])
+		.filter(meta => !('title' in meta))
+		.filter(
+			meta =>
+				'name' in meta &&
+				![
+					'og:title',
+					'og:description',
+					'description',
+					'og:image',
+					'og:url',
+				].includes(meta.name as string),
+		)
+	return [
+		...parentMeta,
+		{
+			title: `${data?.event ? data.event.title : 'Not Found'} | Localista`,
+		},
+		{
+			name: 'og:title',
+			property: 'og:title',
+			content: `${data?.event ? data.event.title : 'Not Found'} | Localista`,
+		},
+		{
+			name: 'description',
+			property: 'description',
+			content: convert(
+				data?.event.description ||
+					'Localista is a CDP that combines AI, intelligent automation and proprietary access to data to generate immediate business value and significant ROI improvements for our customers.',
+			),
+		},
+		{
+			name: 'og:description',
+			property: 'og:description',
+			content: convert(
+				data?.event.description ||
+					'Localista is a CDP that combines AI, intelligent automation and proprietary access to data to generate immediate business value and significant ROI improvements for our customers.',
+			),
+		},
+		{
+			name: 'og:url',
+			property: 'og:url',
+			content: `https://app.localista.ai/events/p/${data?.event.id}`,
+		},
+		{
+			name: 'og:image',
+			property: 'og:image',
+			content: data?.event.image?.variants[0]?.url || coverAssetUrl,
+		},
+	]
+}
 
 export async function loader({request, params}: LoaderFunctionArgs) {
 	const id = params.id
@@ -48,15 +145,30 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const subdomain = url.hostname.split('.')[0]
 	const token = url.searchParams.get('token')
 	invariantResponse(id, 'Invalid event ID', {status: 400})
-	const guest = token
+
+	const rsvpSession = await rsvpStorage.getSession(
+		request.headers.get('cookie'),
+	)
+	const rsvped = rsvpSession.get(rsvpKey)
+	const guest = rsvped
 		? await prisma.guest.findUnique({
-				where: {token},
+				where: {id: rsvped},
 				select: {
 					token: true,
+					rsvp: true,
 					contact: {select: {firstName: true, lastName: true, email: true}},
 				},
 			})
-		: null
+		: token
+			? await prisma.guest.findUnique({
+					where: {token},
+					select: {
+						token: true,
+						rsvp: true,
+						contact: {select: {firstName: true, lastName: true, email: true}},
+					},
+				})
+			: null
 
 	const event = await prisma.event.findUnique({
 		where: {id, ...(user ? {} : {draft: false})},
@@ -138,8 +250,174 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	}
 }
 
+export async function action({request}: ActionFunctionArgs) {
+	const formData = await validatePostRequest(request)
+	const submission = await parseWithZod(formData, {
+		schema: RsvpSchema.transform(async (data, ctx) => {
+			const guest = data.token
+				? await prisma.guest.findFirst({
+						where: {token: data.token, eventId: data.eventId},
+						select: {
+							id: true,
+							token: true,
+							contact: {select: {firstName: true}},
+						},
+					})
+				: data.email
+					? await prisma.guest.findFirst({
+							where: {contact: {email: data.email}, eventId: data.eventId},
+							select: {
+								id: true,
+								token: true,
+								contact: {select: {firstName: true}},
+							},
+						})
+					: null
+			const event = await prisma.event.findUnique({
+				where: {id: data.eventId},
+				select: {
+					id: true,
+					title: true,
+					client: {select: {id: true, slug: true}},
+				},
+			})
+			if (!event) {
+				ctx.addIssue({
+					path: [''],
+					code: z.ZodIssueCode.custom,
+					message: "Event doesn't exist",
+				})
+				return z.NEVER
+			}
+			return {
+				...data,
+				guest,
+				event,
+			}
+		}),
+		async: true,
+	})
+
+	if (submission.status !== 'success') {
+		return data({status: 'error', result: submission.reply()} as const, {
+			status: submission.status === 'error' ? 400 : 200,
+		})
+	}
+
+	const rsvpSession = await rsvpStorage.getSession(
+		request.headers.get('cookie'),
+	)
+	const {guest, event, ...rest} = submission.value
+	if (guest?.id) {
+		await prisma.guest
+			.update({
+				where: {id: guest.id, eventId: event.id},
+				data: {
+					rsvp: rest.intent,
+				},
+			})
+			.catch(async () => {
+				throw data(
+					{
+						status: 'error',
+						result: submission.reply({
+							formErrors: ['Something went wrong'],
+						}),
+					} as const,
+					{
+						status: 400,
+						headers: await createToastHeaders({
+							status: 'error',
+							title: 'Something went wrong',
+							description: "We couldn't save your RSVP",
+						}),
+					},
+				)
+			})
+		rsvpSession.set(rsvpKey, guest.id)
+
+		await sendEmail({
+			to: rest.email,
+			subject: 'RSVP Confirmation',
+			react: <RsvpEmail rsvp={rest.intent} event={event} token={guest.token} />,
+		})
+
+		return data({status: 'success', result: submission.value} as const, {
+			status: 200,
+			headers: combineHeaders(
+				await createToastHeaders({
+					status: 'success',
+					title: 'Thank you for your RSVP',
+					description:
+						rest.intent === Rsvp.YES
+							? "We can't wait to see you at the event!"
+							: Rsvp.MAYBE
+								? 'We hope to see you at the event'
+								: "We're sorry you can't make it to the event",
+				}),
+				{
+					'set-cookie': await rsvpStorage.commitSession(rsvpSession),
+				},
+			),
+		})
+	}
+
+	const result = await prisma.contact.create({
+		data: {
+			firstName: rest.firstName,
+			lastName: rest.lastName,
+			email: rest.email,
+			clientId: event?.client.id,
+			guests: {
+				create: {
+					eventId: event.id,
+					rsvp: rest.intent,
+					channel: Channel.EMAIL,
+				},
+			},
+		},
+		select: {
+			guests: {select: {id: true, token: true}},
+		},
+	})
+
+	rsvpSession.set(rsvpKey, result.guests[0]?.id)
+	await sendEmail({
+		to: rest.email,
+		subject: 'RSVP Confirmation',
+		react: (
+			<RsvpEmail
+				rsvp={rest.intent}
+				event={event}
+				token={result.guests[0]?.token}
+			/>
+		),
+	})
+
+	return data({status: 'success', result: submission.value} as const, {
+		status: 201,
+		headers: combineHeaders(
+			await createToastHeaders({
+				status: 'success',
+				title: 'Thank you for your RSVP',
+				description:
+					rest.intent === Rsvp.YES
+						? "We can't wait to see you at the event!"
+						: Rsvp.MAYBE
+							? 'We hope to see you at the event'
+							: "We're sorry you can't make it to the event",
+			}),
+			{
+				'set-cookie': await rsvpStorage.commitSession(rsvpSession),
+			},
+		),
+	})
+}
+
 export default function PublicEvent() {
 	const {event, locale, apiKey, guest} = useLoaderData<typeof loader>()
+	const rsvped = guest?.rsvp
+	const actionData = useActionData<typeof action>()
 	const startDate = toZonedTime(event.startDate, event.timezone)
 	const endDate = toZonedTime(event.endDate, event.timezone)
 	const beginningStartDate = startOfDay(startDate)
@@ -164,6 +442,7 @@ export default function PublicEvent() {
 			})
 		: null
 	const [mapLoaded, setMapLoaded] = useState(false)
+	const [rsvpOpen, setRsvpOpen] = useState(false)
 	const mapLink = createMapLink('search', {
 		provider: 'google',
 		query:
@@ -217,6 +496,7 @@ export default function PublicEvent() {
 	]
 	const [form, fields] = useForm({
 		constraint: getZodConstraint(RsvpSchema),
+		lastResult: actionData?.status === 'error' ? actionData : undefined,
 		defaultValue: {
 			firstName: guest?.contact?.firstName,
 			lastName: guest?.contact?.lastName,
@@ -228,251 +508,297 @@ export default function PublicEvent() {
 			return parseWithZod(formData, {schema: RsvpSchema})
 		},
 	})
+	useEffect(() => {
+		if (actionData?.status === 'success') {
+			setRsvpOpen(false)
+		}
+	}, [actionData])
 
 	return (
-		<div className="max-w-5xl mx-auto">
-			<div className="grid grid-cols-1 md:grid-cols-2 place-content-center gap-10">
-				<div className="flex flex-col gap-6">
-					<H1 className="md:hidden">{event.title}</H1>
-					<div
-						className={cn('w-full rounded-lg', {
-							'bg-secondary-100': !event.image?.variants[0]?.url,
-						})}
-					>
-						<AspectRatio
-							ratio={16 / 9}
-							className="flex items-center justify-center"
-						>
-							{event.image?.variants?.[0]?.url ? (
-								<img
-									src={event.image.variants[0].url}
-									alt={event.title}
-									onLoad={() => setImageLoaded(true)}
-									loading="lazy"
-									className={cn(
-										'w-full h-full object-cover object-center rounded-lg',
-										{
-											'animate-bg-pulse': !imageLoaded,
-										},
-									)}
-								/>
-							) : (
-								<LocalistaEnvelope className="size-1/6" />
-							)}
-						</AspectRatio>
-					</div>
-					<div>
-						<h2 className="text-base font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3">
-							Hosted by
-						</h2>
-						<p className="font-semibold">{event.client.name}</p>
-					</div>
-					<div>
-						<h2 className="text-base font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3">
-							{event.guests.length} Going
-						</h2>
-						<div className="flex">
-							{event.guests.slice(0, 10).map(guest => (
-								<ContactAvatar contact={guest.contact} key={guest.id} />
-							))}
-							{event.guests.length > 10 ? <span>...</span> : null}
-						</div>
-					</div>
-				</div>
-				<div className="flex flex-col gap-6">
-					<H1 className="hidden md:block">{event.title}</H1>
+		<div className="w-full flex justify-center">
+			<div className="max-w-screen-xl grow">
+				<div className="grid grid-cols-1 md:grid-cols-2 place-content-center gap-10 w-full">
 					<div className="flex flex-col gap-6">
-						<div className="flex items-center gap-3">
-							<Calendar date={event.startDate} tz={event.timezone} />
-							<div className="flex flex-col justify-center">
-								<p className="text-base font-semibold">
-									{sameDay
-										? formattedStartDate
-										: `${formattedStartDate} - ${formattedEndDate}`}
-								</p>
-								<p className="text-base font-semibold">
-									{formatTime(startDate, locale)} -{' '}
-									{formatTime(endDate, locale)}{' '}
-									{getAbbreviation(event.timezone)}
-								</p>
-							</div>
-						</div>
-						<div className="group flex flex-col gap-6">
-							{address ? (
-								<Link
-									target="_blank"
-									className="group-hover:text-primary flex items-center gap-3"
-									to={mapLink}
-								>
-									<div className="flex items-center justify-center size-11 bg-white/50 border border-primary rounded-lg">
-										<PinLocation03Icon
-											className="size-5 text-primary"
-											variant="solid"
-										/>
-									</div>
-									<div className="flex flex-col">
-										<div className="flex items-center gap-3">
-											<span className="font-semibold text-base">{address}</span>
-											<SquareArrowUpRightIcon className="size-5" />
-										</div>
-										<span className="font-semibold text-base">{city}</span>
-									</div>
-								</Link>
-							) : (
-								<p className="italic">No address provided</p>
-							)}
-							<Popover>
-								<PopoverTrigger
-									className={cn(
-										buttonVariants({variant: 'default'}),
-										'w-max gap-3',
-									)}
-								>
-									Add to Calendar <ArrowDown01Icon className="size-4" />
-								</PopoverTrigger>
-								<PopoverContent className="min-w-[180px]">
-									{calendarLinks.map(({name, to, Icon}) => (
-										<Link
-											key={to}
-											to={to}
-											target="_blank"
-											className={cn(
-												buttonVariants({variant: 'link'}),
-												'flex items-center gap-3 w-full text-left justify-start text-secondary-950 group hover:bg-background',
-											)}
-											download={name === 'Apple'}
-										>
-											<Icon className="size-4 group-hover:fill-primary" />
-											<span className="group-hover:text-primary">{name}</span>
-										</Link>
-									))}
-								</PopoverContent>
-							</Popover>
+						<H1 className="md:hidden">{event.title}</H1>
+						<div
+							className={cn('w-full rounded-lg', {
+								'bg-secondary-100': !event.image?.variants[0]?.url,
+							})}
+						>
+							<AspectRatio
+								ratio={16 / 9}
+								className="flex items-center justify-center"
+							>
+								{event.image?.variants?.[0]?.url ? (
+									<img
+										src={event.image.variants[0].url}
+										alt={event.title}
+										onLoad={() => setImageLoaded(true)}
+										loading="lazy"
+										className={cn(
+											'w-full h-full object-cover object-center rounded-lg',
+											{
+												'animate-bg-pulse': !imageLoaded,
+											},
+										)}
+									/>
+								) : (
+									<LocalistaEnvelope className="size-1/6" />
+								)}
+							</AspectRatio>
 						</div>
 						<div>
 							<h2 className="text-base font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3">
-								Description
+								Hosted by
 							</h2>
-							{event.description ? (
-								<div
-									className="prose prose-body lg:prose-xl [&>p]:leading-6"
-									dangerouslySetInnerHTML={{
-										__html: event.description,
-									}}
-								/>
-							) : (
-								<span className="italic text-secondary-700">
-									No description provided
-								</span>
-							)}
+							<p className="font-semibold">{event.client.name}</p>
 						</div>
-						{address ? (
-							<div className="flex flex-col gap-3">
-								<h2 className="text-base font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3">
-									Location
-								</h2>
-								<div className="flex flex-col">
-									<p className="text-base font-semibold">{address}</p>
-									<p>{addressDetails}</p>
-								</div>
-								<div className="flex flex-col gap-3">
-									<AspectRatio ratio={2 / 1}>
-										<iframe
-											name="google-map"
-											title="google-map"
-											className={cn('w-full h-full rounded-md', {
-												'animate-bg-pulse': !mapLoaded,
-											})}
-											style={{border: 0}}
-											loading="lazy"
-											onLoad={() => setMapLoaded(true)}
-											allowFullScreen
-											referrerPolicy="no-referrer-when-downgrade"
-											src={`https://www.google.com/maps/embed/v1/place?key=${apiKey}&q=${encodeURIComponent(address)}`}
-										/>
-									</AspectRatio>
+						<div>
+							<h2 className="text-base font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3">
+								{event.guests.length} Going
+							</h2>
+							<div className="flex -gap-2">
+								{event.guests.slice(0, 10).map((guest, index) => (
+									<GuestAvatar
+										contact={guest.contact}
+										key={guest.id}
+										index={index}
+									/>
+								))}
+								{event.guests.length > 10 ? <span>...</span> : null}
+							</div>
+						</div>
+					</div>
+					<div className="flex flex-col gap-6">
+						<H1 className="hidden md:block">{event.title}</H1>
+						<div className="flex flex-col gap-6">
+							<div className="flex items-center gap-3">
+								<Calendar date={event.startDate} tz={event.timezone} />
+								<div className="flex flex-col justify-center">
+									<p className="text-base font-semibold">
+										{sameDay
+											? formattedStartDate
+											: `${formattedStartDate} - ${formattedEndDate}`}
+									</p>
+									<p className="text-base font-semibold">
+										{formatTime(startDate, locale)} -{' '}
+										{formatTime(endDate, locale)}{' '}
+										{getAbbreviation(event.timezone)}
+									</p>
 								</div>
 							</div>
-						) : null}
+							<div className="group flex flex-col gap-6">
+								{address ? (
+									<Link
+										target="_blank"
+										className="group-hover:text-primary flex items-center gap-3"
+										to={mapLink}
+									>
+										<div className="flex items-center justify-center size-11 bg-white/50 border border-primary rounded-lg">
+											<PinLocation03Icon
+												className="size-5 text-primary"
+												variant="solid"
+											/>
+										</div>
+										<div className="flex flex-col">
+											<div className="flex items-center gap-3">
+												<span className="font-semibold text-base">
+													{address}
+												</span>
+												<SquareArrowUpRightIcon className="size-5" />
+											</div>
+											<span className="font-semibold text-base">{city}</span>
+										</div>
+									</Link>
+								) : (
+									<p className="italic">No address provided</p>
+								)}
+								<Popover>
+									<PopoverTrigger
+										className={cn(
+											buttonVariants({variant: 'default'}),
+											'w-max gap-3',
+										)}
+									>
+										Add to Calendar <ArrowDown01Icon className="size-4" />
+									</PopoverTrigger>
+									<PopoverContent className="min-w-[180px]">
+										{calendarLinks.map(({name, to, Icon}) => (
+											<Link
+												key={to}
+												to={to}
+												target="_blank"
+												className={cn(
+													buttonVariants({variant: 'link'}),
+													'flex items-center gap-3 w-full text-left justify-start text-secondary-950 group hover:bg-background',
+												)}
+												download={name === 'Apple'}
+											>
+												<Icon className="size-4 group-hover:fill-primary" />
+												<span className="group-hover:text-primary">{name}</span>
+											</Link>
+										))}
+									</PopoverContent>
+								</Popover>
+							</div>
+							<div>
+								<h2 className="text-base font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3">
+									Description
+								</h2>
+								{event.description ? (
+									<div
+										className="prose prose-body lg:prose-xl [&>p]:leading-6"
+										dangerouslySetInnerHTML={{
+											__html: event.description,
+										}}
+									/>
+								) : (
+									<span className="italic text-secondary-700">
+										No description provided
+									</span>
+								)}
+							</div>
+							{address ? (
+								<div className="flex flex-col gap-3">
+									<h2 className="text-base font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3">
+										Location
+									</h2>
+									<div className="flex flex-col">
+										<p className="text-base font-semibold">{address}</p>
+										<p>{addressDetails}</p>
+									</div>
+									<div className="flex flex-col gap-3">
+										<AspectRatio ratio={2 / 1}>
+											<iframe
+												name="google-map"
+												title="google-map"
+												className={cn('w-full h-full rounded-md', {
+													'animate-bg-pulse': !mapLoaded,
+												})}
+												style={{border: 0}}
+												loading="lazy"
+												onLoad={() => setMapLoaded(true)}
+												allowFullScreen
+												referrerPolicy="no-referrer-when-downgrade"
+												src={`https://www.google.com/maps/embed/v1/place?key=${apiKey}&q=${encodeURIComponent(address)}`}
+											/>
+										</AspectRatio>
+									</div>
+								</div>
+							) : null}
+						</div>
+						<Dialog open={rsvpOpen} onOpenChange={setRsvpOpen}>
+							<DialogTrigger
+								className={buttonVariants({
+									variant:
+										rsvped === Rsvp.YES
+											? 'success'
+											: rsvped === Rsvp.NO
+												? 'destructive'
+												: 'primary',
+								})}
+							>
+								{rsvped === Rsvp.YES ? (
+									<>
+										GOING <CheckmarkCircle02Icon className="ml-2 size-4" />
+									</>
+								) : rsvped === Rsvp.NO ? (
+									<>
+										NOT GOING <CancelCircleIcon className="ml-2 size-4" />
+									</>
+								) : (
+									<>RSVP</>
+								)}
+							</DialogTrigger>
+							<DialogContent>
+								<DialogHeader className="flex-row items-center gap-3">
+									<div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-primary-100 sm:mx-0 sm:h-10 sm:w-10">
+										<Calendar03Icon
+											className="size-6 text-primary-600"
+											aria-hidden="true"
+										/>
+									</div>
+									<DialogTitle className="!m-0">Are you going?</DialogTitle>
+								</DialogHeader>
+								<Form {...getFormProps(form)} method="POST">
+									{fields.token.initialValue ? (
+										<input {...getInputProps(fields.token, {type: 'hidden'})} />
+									) : null}
+									<input {...getInputProps(fields.eventId, {type: 'hidden'})} />
+									<Field
+										inputProps={{
+											...getInputProps(fields.email, {type: 'text'}),
+											placeholder: 'Email',
+											autoFocus: true,
+										}}
+										labelProps={{
+											children: 'Email',
+											htmlFor: fields.email.id,
+										}}
+										errors={fields.email.errors}
+									/>
+									<div className="grid grid-cols-2 gap-3">
+										<Field
+											inputProps={{
+												...getInputProps(fields.firstName, {type: 'text'}),
+												placeholder: 'First name',
+											}}
+											labelProps={{
+												children: 'First name',
+												htmlFor: fields.firstName.id,
+											}}
+											errors={fields.firstName.errors}
+											className="col-span-2 sm:col-span-1"
+										/>
+										<Field
+											inputProps={{
+												...getInputProps(fields.lastName, {type: 'text'}),
+												placeholder: 'Last name',
+											}}
+											labelProps={{
+												children: 'Last name',
+												htmlFor: fields.lastName.id,
+											}}
+											errors={fields.lastName.errors}
+											className="col-span-2 sm:col-span-1"
+										/>
+									</div>
+									<div className="grid grid-cols-3 gap-3 place-items-center">
+										<Button
+											type="submit"
+											name="intent"
+											value={Rsvp.YES}
+											className="bg-transparent !text-emerald-600 hover:!text-white hover:bg-emerald-600 border border-emerald-600 size-16 rounded-full outline-emerald-600"
+										>
+											<span className="sr-only">going</span>
+											<Tick02Icon />
+										</Button>
+										<Button
+											type="submit"
+											name="intent"
+											value={Rsvp.MAYBE}
+											variant="default"
+											className="size-16 rounded-full !text-gray-300 hover:!text-gray-900 outline-gray-300"
+										>
+											<span className="sr-only">maybe</span>
+											<UserQuestion02Icon />
+										</Button>
+										<Button
+											type="submit"
+											name="intent"
+											value={Rsvp.NO}
+											variant="link"
+											className="text-destructive hover:bg-destructive-600 hover:text-white size-16 rounded-full border border-destructive outline-destructive"
+										>
+											<span className="sr-only">not going</span>
+											<Cancel01Icon />
+										</Button>
+									</div>
+									<ErrorList errors={form.errors} />
+								</Form>
+							</DialogContent>
+						</Dialog>
 					</div>
-					<Dialog>
-						<DialogTrigger className={buttonVariants({variant: 'primary'})}>
-							RSVP
-						</DialogTrigger>
-						<DialogContent>
-							<Form {...getFormProps(form)} method="POST" action="/api/guests">
-								{fields.token.initialValue ? (
-									<input {...getInputProps(fields.token, {type: 'hidden'})} />
-								) : null}
-								<input {...getInputProps(fields.eventId, {type: 'hidden'})} />
-								<Field
-									inputProps={{
-										...getInputProps(fields.email, {type: 'text'}),
-										placeholder: 'Email',
-										autoFocus: true,
-									}}
-									labelProps={{
-										children: 'Email',
-										htmlFor: fields.email.id,
-									}}
-									errors={fields.email.errors}
-								/>
-								<div className="grid grid-cols-2 gap-3">
-									<Field
-										inputProps={{
-											...getInputProps(fields.firstName, {type: 'text'}),
-											placeholder: 'First name',
-										}}
-										labelProps={{
-											children: 'First name',
-											htmlFor: fields.firstName.id,
-										}}
-										errors={fields.firstName.errors}
-										className="col-span-2 sm:col-span-1"
-									/>
-									<Field
-										inputProps={{
-											...getInputProps(fields.lastName, {type: 'text'}),
-											placeholder: 'Last name',
-										}}
-										labelProps={{
-											children: 'Last name',
-											htmlFor: fields.lastName.id,
-										}}
-										errors={fields.lastName.errors}
-										className="col-span-2 sm:col-span-1"
-									/>
-								</div>
-								<div className="grid grid-cols-3 gap-3">
-									<Button
-										type="submit"
-										name="intent"
-										value={Rsvp.YES}
-										className="bg-emerald-600 hover:bg-emerald-700"
-									>
-										GOING
-									</Button>
-									<Button
-										type="submit"
-										name="intent"
-										value={Rsvp.MAYBE}
-										variant="default"
-									>
-										{Rsvp.MAYBE}
-									</Button>
-									<Button
-										type="submit"
-										name="intent"
-										value={Rsvp.NO}
-										variant="link"
-										className="text-destructive hover:text-destructive-600"
-									>
-										NOT GOING
-									</Button>
-								</div>
-							</Form>
-						</DialogContent>
-					</Dialog>
 				</div>
 			</div>
 		</div>

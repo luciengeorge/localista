@@ -8,5 +8,6 @@ export const sessionStorage = createCookieSessionStorage({
 		httpOnly: true,
 		secrets: [process.env.SESSION_SECRET],
 		secure: process.env.NODE_ENV === 'production',
+		domain: process.env.NODE_ENV === 'production' ? 'localista.ai' : undefined,
 	},
 })

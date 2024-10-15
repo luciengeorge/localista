@@ -5,7 +5,11 @@ import {
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {Channel, CustomFieldDataType, CustomFieldType} from '@prisma/client'
-import {type ActionFunctionArgs, type LoaderFunctionArgs} from '@remix-run/node'
+import {
+	type ActionFunctionArgs,
+	type LoaderFunctionArgs,
+	type MetaFunction,
+} from '@remix-run/node'
 import {
 	Link,
 	unstable_data as data,
@@ -109,6 +113,32 @@ export function matchFields(
 		}
 	})
 	return matches
+}
+
+export const meta: MetaFunction<typeof loader> = ({matches}) => {
+	const parentMeta = matches
+		.flatMap(match => match.meta ?? [])
+		.filter(meta => !('title' in meta))
+		.filter(
+			meta =>
+				'name' in meta && !['og:title', 'og:url'].includes(meta.name as string),
+		)
+	return [
+		...parentMeta,
+		{
+			title: 'Import Contacts | Localista',
+		},
+		{
+			name: 'og:title',
+			property: 'og:title',
+			content: 'Import Contacts | Localista',
+		},
+		{
+			name: 'og:url',
+			property: 'og:url',
+			content: 'https://app.localista.ai/contacts/import',
+		},
+	]
 }
 
 export async function loader({request}: LoaderFunctionArgs) {

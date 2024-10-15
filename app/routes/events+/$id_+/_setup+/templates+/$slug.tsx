@@ -14,6 +14,7 @@ import {
 	type ActionFunctionArgs,
 	unstable_data as data,
 	type LoaderFunctionArgs,
+	type MetaFunction,
 } from '@remix-run/node'
 import {useLoaderData, useSearchParams} from '@remix-run/react'
 import {captureException} from '@sentry/remix'
@@ -145,6 +146,32 @@ function getCommunicationChannel(slug: z.infer<typeof SlugSchema>): Channel {
 		default:
 			invariantResponse(false, 'Invalid slug', {status: 400})
 	}
+}
+
+export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
+	const parentMeta = matches
+		.flatMap(match => match.meta ?? [])
+		.filter(meta => !('title' in meta))
+		.filter(
+			meta =>
+				'name' in meta && !['og:title', 'og:url'].includes(meta.name as string),
+		)
+	return [
+		...parentMeta,
+		{
+			title: `${data?.event ? `${capitalCase(data.slug)} Templates  for  ` + data.event.title : 'Not Found'} | Localista`,
+		},
+		{
+			name: 'og:title',
+			property: 'og:title',
+			content: `${data?.event ? `${capitalCase(data?.slug)} Templates  for  ` + data.event.title : 'Not Found'} | Localista`,
+		},
+		{
+			name: 'og:url',
+			property: 'og:url',
+			content: `https://app.localista.ai/events/${data?.event.id}/templates/${data?.slug}`,
+		},
+	]
 }
 
 export async function loader({request, params}: LoaderFunctionArgs) {

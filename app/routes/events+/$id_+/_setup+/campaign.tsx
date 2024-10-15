@@ -13,6 +13,7 @@ import {
 	type ActionFunctionArgs,
 	unstable_data as data,
 	type LoaderFunctionArgs,
+	type MetaFunction,
 } from '@remix-run/node'
 import {Link, useLoaderData, useSearchParams} from '@remix-run/react'
 import {useEffect} from 'react'
@@ -36,6 +37,32 @@ import {cn} from '~/utils/misc'
 import {createToastHeaders} from '~/utils/toast.server'
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
+
+export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
+	const parentMeta = matches
+		.flatMap(match => match.meta ?? [])
+		.filter(meta => !('title' in meta))
+		.filter(
+			meta =>
+				'name' in meta && !['og:title', 'og:url'].includes(meta.name as string),
+		)
+	return [
+		...parentMeta,
+		{
+			title: `${data?.event ? 'Campaign for  ' + data.event.title : 'Not Found'} | Localista`,
+		},
+		{
+			name: 'og:title',
+			property: 'og:title',
+			content: `${data?.event ? 'Campaign for  ' + data.event.title : 'Not Found'} | Localista`,
+		},
+		{
+			name: 'og:url',
+			property: 'og:url',
+			content: `https://app.localista.ai/events/${data?.event.id}/campaign`,
+		},
+	]
+}
 
 export async function loader({request, params}: LoaderFunctionArgs) {
 	const {user} = await requireUser(request)

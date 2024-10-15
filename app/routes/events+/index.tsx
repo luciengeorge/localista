@@ -1,5 +1,5 @@
 import {Add01Icon, CalendarAdd01Icon} from '@hugeicons/react'
-import {type LoaderFunctionArgs} from '@remix-run/node'
+import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {Link, useLoaderData} from '@remix-run/react'
 import homebgAssetUrl from '~/assets/images/home_bg.svg?url'
 import {EventCard} from '~/components/event_card'
@@ -12,6 +12,32 @@ import {prisma} from '~/utils/db.server.ts'
 import {cn, getLocaleFromRequest, isEmpty} from '~/utils/misc'
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
+
+export const meta: MetaFunction<typeof loader> = ({matches}) => {
+	const parentMeta = matches
+		.flatMap(match => match.meta ?? [])
+		.filter(meta => !('title' in meta))
+		.filter(
+			meta =>
+				'name' in meta && !['og:title', 'og:url'].includes(meta.name as string),
+		)
+	return [
+		...parentMeta,
+		{
+			title: 'Events | Localista',
+		},
+		{
+			name: 'og:title',
+			property: 'og:title',
+			content: 'Events | Localista',
+		},
+		{
+			name: 'og:url',
+			property: 'og:url',
+			content: 'https://app.localista.ai/events',
+		},
+	]
+}
 
 export async function loader({request}: LoaderFunctionArgs) {
 	const {client} = await requireUser(request)

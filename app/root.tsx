@@ -186,6 +186,11 @@ export const meta: MetaFunction<typeof loader> = ({data}) => {
 			content:
 				'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no',
 		},
+		{
+			name: 'fb:app_id',
+			property: 'fb:app_id',
+			content: '1026203992531623',
+		},
 	]
 }
 

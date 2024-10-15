@@ -62,11 +62,12 @@ export const meta: MetaFunction = ({matches}) => {
 	return [
 		...parentMeta,
 		{
-			title: 'Localista | Users',
+			title: 'Users | Localista',
 		},
 		{
 			name: 'og:title',
-			content: 'Localista | Users',
+			property: 'og:title',
+			content: 'Users | Localista',
 		},
 	]
 }

@@ -1,6 +1,10 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {getLocalTimeZone} from '@internationalized/date'
-import {type LinksFunction, type LoaderFunctionArgs} from '@remix-run/node'
+import {
+	type LinksFunction,
+	type LoaderFunctionArgs,
+	type MetaFunction,
+} from '@remix-run/node'
 import {useLoaderData} from '@remix-run/react'
 import {countries as countriesList} from 'countries-list'
 import moment from 'moment-timezone'
@@ -10,12 +14,55 @@ import {requireUser} from '~/utils/auth.server.ts'
 import {prisma} from '~/utils/db.server.ts'
 import {getReferrerRoute} from '~/utils/misc.tsx'
 
+import {convert} from 'html-to-text'
 import {H1} from '~/components/h1'
 
 export {action}
 
 export const links: LinksFunction = () => {
 	return [{rel: 'stylesheet', href: eventFormStylesheetUrl}]
+}
+
+export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
+	const parentMeta = matches
+		.flatMap(match => match.meta ?? [])
+		.filter(meta => !('title' in meta))
+		.filter(
+			meta =>
+				'name' in meta && !['og:title', 'og:url'].includes(meta.name as string),
+		)
+	return [
+		...parentMeta,
+		{
+			title: `${data?.event ? 'Edit ' + data.event.title : 'Not Found'} | Localista`,
+		},
+		{
+			name: 'og:title',
+			property: 'og:title',
+			content: `${data?.event ? 'Edit ' + data.event.title : 'Not Found'} | Localista`,
+		},
+		{
+			name: 'description',
+			property: 'description',
+			content: convert(
+				data?.event.description ||
+					'Localista is a CDP that combines AI, intelligent automation and proprietary access to data to generate immediate business value and significant ROI improvements for our customers.',
+			),
+		},
+		{
+			name: 'og:description',
+			property: 'og:description',
+			content: convert(
+				data?.event.description ||
+					'Localista is a CDP that combines AI, intelligent automation and proprietary access to data to generate immediate business value and significant ROI improvements for our customers.',
+			),
+		},
+		{
+			name: 'og:url',
+			property: 'og:url',
+			content: `https://app.localista.ai/events/${data?.event.id}`,
+		},
+	]
 }
 
 export async function loader({request, params}: LoaderFunctionArgs) {

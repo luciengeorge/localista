@@ -1,5 +1,5 @@
 import {Mail02Icon} from '@hugeicons/react'
-import {type LoaderFunctionArgs} from '@remix-run/node'
+import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {useLoaderData} from '@remix-run/react'
 import {Connection} from '~/components/connection'
 import {H1} from '~/components/h1'
@@ -24,6 +24,32 @@ export const icons = {
 }
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
+
+export const meta: MetaFunction<typeof loader> = ({matches}) => {
+	const parentMeta = matches
+		.flatMap(match => match.meta ?? [])
+		.filter(meta => !('title' in meta))
+		.filter(
+			meta =>
+				'name' in meta && !['og:title', 'og:url'].includes(meta.name as string),
+		)
+	return [
+		...parentMeta,
+		{
+			title: 'Integrations | Localista',
+		},
+		{
+			name: 'og:title',
+			property: 'og:title',
+			content: 'Integrations | Localista',
+		},
+		{
+			name: 'og:url',
+			property: 'og:url',
+			content: 'https://app.localista.ai/settings',
+		},
+	]
+}
 
 export async function loader({request}: LoaderFunctionArgs) {
 	const {user} = await requireUser(request)

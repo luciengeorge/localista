@@ -1,7 +1,7 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {ArrowLeft01Icon, Mail01Icon} from '@hugeicons/react'
 import {ChevronRightIcon} from '@radix-ui/react-icons'
-import {type LoaderFunctionArgs} from '@remix-run/node'
+import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {Link, Outlet, useLoaderData, useMatches} from '@remix-run/react'
 import {Fragment} from 'react/jsx-runtime'
 import {z} from 'zod'
@@ -22,6 +22,7 @@ import {
 } from '~/components/ui/breadcrumb'
 import {buttonVariants} from '~/components/ui/button'
 import {requireUser} from '~/utils/auth.server'
+import {prisma} from '~/utils/db.server'
 
 const BreadcrumFunction = z.object({
 	handle: z.object({
@@ -83,12 +84,44 @@ export const channels = [
 	},
 ]
 
+export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
+	const parentMeta = matches
+		.flatMap(match => match.meta ?? [])
+		.filter(meta => !('title' in meta))
+		.filter(
+			meta =>
+				'name' in meta && !['og:title', 'og:url'].includes(meta.name as string),
+		)
+	return [
+		...parentMeta,
+		{
+			title: `${data?.event ? 'Templates for  ' + data.event.title : 'Not Found'} | Localista`,
+		},
+		{
+			name: 'og:title',
+			property: 'og:title',
+			content: `${data?.event ? 'Templates for  ' + data.event.title : 'Not Found'} | Localista`,
+		},
+		{
+			name: 'og:url',
+			property: 'og:url',
+			content: `https://app.localista.ai/events/${data?.event.id}/templates`,
+		},
+	]
+}
+
 export async function loader({request, params}: LoaderFunctionArgs) {
 	await requireUser(request)
 	const eventId = params.id
 	invariantResponse(eventId, 'Event ID is required', {status: 400})
 
-	return {eventId}
+	const event = await prisma.event.findUnique({
+		where: {id: eventId},
+		select: {id: true, title: true},
+	})
+	invariantResponse(event, 'Event not found', {status: 404})
+
+	return {eventId, event}
 }
 
 export default function Templates() {

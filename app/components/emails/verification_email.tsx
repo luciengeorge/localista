@@ -30,8 +30,7 @@ export function VerificationEmail({
 					<Section style={logoContainer}>
 						<Img
 							src="https://res.cloudinary.com/dkslekzyh/image/upload/v1722619915/localista_hmri6z.jpg"
-							width="120"
-							height="36"
+							width="256"
 							alt="Localista"
 						/>
 					</Section>
@@ -60,18 +59,41 @@ export function VerificationEmail({
 							<Column style={{width: '66%'}}>
 								<Img
 									src="https://res.cloudinary.com/dkslekzyh/image/upload/v1722619915/localista_hmri6z.jpg"
-									width="120"
-									height="36"
+									width="256"
 									alt="Localista"
 								/>
 							</Column>
-							{/* <Column>
+						</Row>
+					</Section>
+
+					<Section>
+						<Row>
+							<Column>
+								<Link
+									style={footerLink}
+									href="https://www.localista.ai"
+									target="_blank"
+									rel="noopener noreferrer"
+								>
+									Our Website
+								</Link>
+								&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
+								<Link
+									style={footerLink}
+									href="mailto:lucien@localista.club"
+									target="_blank"
+									rel="noopener noreferrer"
+								>
+									Contact Us
+								</Link>
+							</Column>
+							<Column>
 								<Section>
 									<Row>
 										<Column>
-											<Link href="#">
+											<Link href="https://www.instagram.com/localista.club/">
 												<Img
-													src="icon"
+													src="https://res.cloudinary.com/dkslekzyh/image/upload/v1728936564/nubr0b8netlwerciz54i.png"
 													width="32"
 													height="32"
 													alt="icon"
@@ -80,9 +102,9 @@ export function VerificationEmail({
 											</Link>
 										</Column>
 										<Column>
-											<Link href="#">
+											<Link href="https://www.linkedin.com/company/localista-club">
 												<Img
-													src="icon"
+													src="https://res.cloudinary.com/dkslekzyh/image/upload/v1728936615/x7dmr1yynk96djbweiot.png"
 													width="32"
 													height="32"
 													alt="icon"
@@ -91,9 +113,9 @@ export function VerificationEmail({
 											</Link>
 										</Column>
 										<Column>
-											<Link href="icon">
+											<Link href="https://x.com/localista_club">
 												<Img
-													src="icon"
+													src="https://res.cloudinary.com/dkslekzyh/image/upload/v1728936655/egtjctaz2prvjxaa20qo.png"
 													width="32"
 													height="32"
 													alt="icon"
@@ -103,28 +125,8 @@ export function VerificationEmail({
 										</Column>
 									</Row>
 								</Section>
-							</Column> */}
+							</Column>
 						</Row>
-					</Section>
-
-					<Section>
-						<Link
-							style={footerLink}
-							href="https://www.localista.ai"
-							target="_blank"
-							rel="noopener noreferrer"
-						>
-							Our website
-						</Link>
-						&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
-						<Link
-							style={footerLink}
-							href="mailto:lucien@localista.club"
-							target="_blank"
-							rel="noopener noreferrer"
-						>
-							Contact Us
-						</Link>
 						<Text style={footerText}>
 							©{year} Localista, All rights reserved.
 						</Text>
@@ -155,10 +157,10 @@ const footerLogos = {
 	width: '100%',
 }
 
-// const socialMediaIcon = {
-// 	display: 'inline',
-// 	marginLeft: '32px',
-// }
+const socialMediaIcon = {
+	display: 'inline',
+	marginLeft: '32px',
+}
 
 const codeContainer = {
 	background: 'rgba(0,0,0,.05)',

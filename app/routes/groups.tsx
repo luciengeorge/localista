@@ -1,5 +1,5 @@
 import {UserGroupIcon} from '@hugeicons/react'
-import {type LoaderFunctionArgs} from '@remix-run/node'
+import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {Link, Outlet, useLoaderData} from '@remix-run/react'
 import {Group} from '~/components/group'
 import {H1} from '~/components/h1'
@@ -7,6 +7,28 @@ import {buttonVariants} from '~/components/ui/button'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {cn} from '~/utils/misc'
+
+export const meta: MetaFunction = ({matches}) => {
+	const parentMeta = matches
+		.filter(match => match.id === 'root')
+		.flatMap(match => match.meta ?? [])
+		.filter(meta => !('title' in meta))
+		.filter(
+			meta => 'name' in meta && !['og:title'].includes(meta.name as string),
+		)
+
+	return [
+		...parentMeta,
+		{
+			title: 'Groups | Localista',
+		},
+		{
+			name: 'og:title',
+			property: 'og:title',
+			content: 'Groups | Localista',
+		},
+	]
+}
 
 export async function loader({request}: LoaderFunctionArgs) {
 	const {client} = await requireUser(request)

@@ -3,7 +3,7 @@ import {GroupForm, action} from '~/routes/groups+/__group_form'
 import {requireUser} from '~/utils/auth.server'
 
 import {UserGroupIcon} from '@hugeicons/react'
-import {type LoaderFunctionArgs} from '@remix-run/node'
+import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {useEffect, useState} from 'react'
 import {
 	Dialog,
@@ -13,6 +13,32 @@ import {
 } from '~/components/ui/dialog'
 
 export {action}
+
+export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
+	const parentMeta = matches
+		.flatMap(match => match.meta ?? [])
+		.filter(meta => !('title' in meta))
+		.filter(
+			meta =>
+				'name' in meta && !['og:title', 'og:url'].includes(meta.name as string),
+		)
+	return [
+		...parentMeta,
+		{
+			title: 'New Group | Localista',
+		},
+		{
+			name: 'og:title',
+			property: 'og:title',
+			content: 'New Group | Localista',
+		},
+		{
+			name: 'og:url',
+			property: 'og:url',
+			content: 'https://app.localista.ai/groups/new',
+		},
+	]
+}
 
 export async function loader({request}: LoaderFunctionArgs) {
 	await requireUser(request)

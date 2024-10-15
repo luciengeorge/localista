@@ -4,6 +4,7 @@ import {
 	unstable_data as data,
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
+	type MetaFunction,
 } from '@remix-run/node'
 import {
 	Link,
@@ -79,6 +80,32 @@ function useSelectedContactIds() {
 		return fetcher.data.contactIds
 
 	return data.selectedContactIds
+}
+
+export const meta: MetaFunction<typeof loader> = ({matches}) => {
+	const parentMeta = matches
+		.flatMap(match => match.meta ?? [])
+		.filter(meta => !('title' in meta))
+		.filter(
+			meta =>
+				'name' in meta && !['og:title', 'og:url'].includes(meta.name as string),
+		)
+	return [
+		...parentMeta,
+		{
+			title: 'Contacts | Localista',
+		},
+		{
+			name: 'og:title',
+			property: 'og:title',
+			content: 'Contacts | Localista',
+		},
+		{
+			name: 'og:url',
+			property: 'og:url',
+			content: 'https://app.localista.ai/contacts',
+		},
+	]
 }
 
 export async function loader({request, params}: LoaderFunctionArgs) {
