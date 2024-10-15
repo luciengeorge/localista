@@ -2,7 +2,6 @@ import {invariantResponse} from '@epic-web/invariant'
 import {
 	AlarmClockIcon,
 	ArrowDown01Icon,
-  PaintBrush01Icon,
 	Delete02Icon,
 	PencilEdit01Icon,
 	PinLocation03Icon,
@@ -55,7 +54,6 @@ import {formatAddress} from '~/utils/event_address'
 import {validatePostRequest} from '~/utils/forms.server'
 import {cn, formatTime, getAbbreviation} from '~/utils/misc'
 import {redirectWithToast} from '~/utils/toast.server'
-import EventConfigForm from './__event_config_form';
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 
@@ -183,7 +181,6 @@ export async function action({request, params}: ActionFunctionArgs) {
 export default function EventDetails() {
 	const {event, apiKey, locale} = useLoaderData<typeof loader>()
 	const [open, setOpen] = useState(false)
-  const [customisePageModalOpen, setCustomisePageModalOpen] = useState<boolean>(false);
 	const [imageLoaded, setImageLoaded] = useState(false)
 	const [mapLoaded, setMapLoaded] = useState(false)
 	const address = event.address
@@ -283,68 +280,9 @@ export default function EventDetails() {
 			<div className="flex flex-col gap-10 mb-10">
 				{past ? null : (
 					<>
-<<<<<<< HEAD
 						<div className="flex items-center gap-3" ref={ref}>
 							<AlarmClockIcon className="size-6 sm:size-8 md:size-10" />
 							<h3>Countdown</h3>
-=======
-						<div
-							className={cn(
-								'flex items-center',
-								past ? 'justify-end' : 'justify-between',
-							)}
-						>
-							<div className="flex items-center gap-3" ref={ref}>
-								<AlarmClockIcon className="size-6 sm:size-8 md:size-10" />
-								<h3>Countdown</h3>
-							</div>
-              <div className="flex items-center gap-x-4">
-                <div className='relative w-fit h-fit'>
-                  <button
-                    onClick={() => setCustomisePageModalOpen(!customisePageModalOpen)} // modal popup
-                    className={cn(buttonVariants({variant: 'default'}), 'hidden sm:flex items-center gap-2')}
-                  >
-                    <span>
-                      Configure event page
-                    </span>
-                    <PaintBrush01Icon/>
-                  </button>
-                  <EventConfigForm
-                    close={() => setCustomisePageModalOpen(false)}
-                    className={`absolute z-[2] left-0 bottom-0 translate-y-[calc(100%+0.5rem)] transition-opacity
-                               ${customisePageModalOpen ? '' : 'opacity-0 pointer-events-none touch-none'}`}/>
-                </div>
-                <Link
-                  to={`/events/p/${event.id}`}
-                  className={cn(
-                    buttonVariants({variant: 'default'}),
-                    'items-center gap-2 hidden sm:flex',
-                  )}
-                  target="_blank"
-                >
-                  See event page <SquareArrowUpRightIcon className="size-4" />
-                </Link>
-              </div>
-              <div className="flex sm:hidden items-center gap-x-2">
-                <button
-                  onClick={() => false} // modal popup
-                  className={cn(buttonVariants({variant: 'default'}), 'flex items-center gap-2')}
-                >
-                  <PaintBrush01Icon/>
-                </button>
-                <Link
-                  to={`/events/p/${event.id}`}
-                  className={cn(
-                    buttonVariants({variant: 'default'}),
-                    'items-center gap-2 flex',
-                  )}
-                  target="_blank"
-                >
-                  <span className="sr-only">See event page</span>
-                  <ViewIcon className="size-4" />
-                </Link>
-              </div>
->>>>>>> 39fb502 (temporary customise event page button)
 						</div>
 						<div className="max-w-3xl overflow-hidden">
 							<div className="flex items-end gap-2">
