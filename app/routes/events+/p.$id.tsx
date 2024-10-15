@@ -57,9 +57,7 @@ import {
 import {Popover, PopoverContent, PopoverTrigger} from '~/components/ui/popover'
 import {
 	Sheet,
-	SheetClose,
 	SheetContent,
-	SheetFooter,
 	SheetHeader,
 	SheetTitle,
 	SheetTrigger,
@@ -537,11 +535,6 @@ export default function PublicEvent() {
 					<SheetTitle>Configure Event Page</SheetTitle>
 				</SheetHeader>
 				<EventConfigForm />
-				<SheetFooter>
-					<SheetClose asChild>
-						<Button type="submit">Save changes</Button>
-					</SheetClose>
-				</SheetFooter>
 			</SheetContent>
 			<div className="w-full flex justify-center">
 				<div className="max-w-screen-xl grow">

@@ -1,6 +1,6 @@
 import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
-import {type ActionFunctionArgs} from '@remix-run/node'
+import {type ActionFunctionArgs, unstable_data as data} from '@remix-run/node'
 import {z} from 'zod'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
@@ -31,12 +31,14 @@ export const availableFonts: AvailableFont[] = [
 ]
 
 const hexColorRegexp = /^#[a-zA-Z0-9]{4,6}$/
+const fontSizeRegexp = /^\d{1,3}(\.\d)?(px|rem|em)$/
 export const EventConfigSchema = z.object({
-	primaryColor: z.string().regex(hexColorRegexp, 'Invalid color format'),
-	secondaryColor: z.string().regex(hexColorRegexp, 'Invalid color format'),
-	customFont: z.enum(
-		availableFonts.map(font => font.cssName) as [string, ...string[]],
-	),
+	bgColor: z.string().regex(hexColorRegexp, 'Invalid color format'),
+	accentColor: z.string().regex(hexColorRegexp, 'Invalid color format'),
+	textColor: z.string().regex(hexColorRegexp, 'Invalid color format'),
+	fontSize: z.string().regex(fontSizeRegexp, 'Invalid font size format'),
+	fontFamily: z.string(),
+	showAttendance: z.boolean(),
 })
 
 export async function action({request, params}: ActionFunctionArgs) {
@@ -49,7 +51,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 	})
 
 	if (submission.status !== 'success') {
-		return data(
+		data(
 			{
 				result: submission.reply(),
 			},

@@ -39,20 +39,25 @@ const EventConfigForm = () => {
 		if (e.target) {
 			const target = e.target as HTMLElement
 			if (
-				target.id !== 'primary-color-pallete' &&
-				target.id !== 'primary-color-pallete-toggle' &&
-				!target.closest('#primary-color-pallete')
+				target.id !== 'accent-color-pallete' &&
+				target.id !== 'accent-color-pallete-toggle' &&
+				!target.closest('#accent-color-pallete')
 			) {
-				console.log('would have closed primary pallete with target,', target)
-				setPrimaryColorPalleteOpen(false)
+				setAccentColorPalleteOpen(false)
 			}
 			if (
-				target.id !== 'secondary-color-pallete' &&
-				target.id !== 'secondary-color-pallete-toggle' &&
-				!target.closest('#secondary-color-pallete')
+				target.id !== 'text-color-pallete' &&
+				target.id !== 'text-color-pallete-toggle' &&
+				!target.closest('#text-color-pallete')
 			) {
-				console.log('would have closed secondary pallete with target,', target)
-				setSecondaryColorPalleteOpen(false)
+				setTextColorPalleteOpen(false)
+			}
+			if (
+				target.id !== 'bg-color-pallete' &&
+				target.id !== 'bg-color-pallete-toggle' &&
+				!target.closest('#bg-color-pallete')
+			) {
+				setBgColorPalleteOpen(false)
 			}
 		}
 	}, [])
@@ -68,28 +73,33 @@ const EventConfigForm = () => {
 
 	const [form, fields] = useForm({
 		id: 'customise-page-form',
-		constraint: getZodConstraint(EventConfigSchema), // Apply Zod validation
+		constraint: getZodConstraint(EventConfigSchema),
 		defaultValue: {
-			primaryColor: '#ffffff', // You can set default values here
-			secondaryColor: '#000000',
-			customFont: 'Arial',
+			textColor: '#000000',
+			accentColor: '#ea560c', // * localista orange hexCode
+			fontSize: '20px',
+			fontFamily: 'Arial',
+			showAttendance: true,
 		},
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: EventConfigSchema})
 		},
 	})
 
-	const primaryColorControl = useInputControl(fields.primaryColor)
-	const [primaryColorPalleteOpen, setPrimaryColorPalleteOpen] =
+	const bgColorControl = useInputControl(fields.bgColor)
+	const [bgColorPalleteOpen, setBgColorPalleteOpen] = useState<boolean>(false)
+
+	const accentColorControl = useInputControl(fields.accentColor)
+	const [accentColorPalleteOpen, setAccentColorPalleteOpen] =
 		useState<boolean>(false)
 
-	const secondaryColorControl = useInputControl(fields.secondaryColor)
-	const [secondaryColorPalleteOpen, setSecondaryColorPalleteOpen] =
+	const textColorControl = useInputControl(fields.textColor)
+	const [textColorPalleteOpen, setTextColorPalleteOpen] =
 		useState<boolean>(false)
 
-	const fontControl = useInputControl(fields.customFont)
-	const selectedFontObject = fontControl.value
-		? availableFonts.find(font => font.cssName === fontControl.value)!
+	const fontFamilyControl = useInputControl(fields.fontFamily)
+	const selectedFontObject = fontFamilyControl.value
+		? availableFonts.find(font => font.cssName === fontFamilyControl.value)!
 		: availableFonts[0]
 
 	return (
@@ -99,83 +109,115 @@ const EventConfigForm = () => {
 			{...getFormProps(form)}
 		>
 			<div className="mb-4">
-				<label htmlFor={fields.primaryColor.id}>Primary Color</label>
+				<label htmlFor={fields.accentColor.id}>Header/Icon Color</label>
 				<div className="relative w-fit h-fit">
 					<Input
-						{...getInputProps(fields.primaryColor, {type: 'text'})}
-						id={fields.primaryColor.id}
+						{...getInputProps(fields.accentColor, {type: 'text'})}
+						id={fields.accentColor.id}
 						defaultValue={'#ea560c'}
-						onChange={e => primaryColorControl.change(e.target.value)}
+						onChange={e => accentColorControl.change(e.target.value)}
 						className={getContrastingTextColor(
-							primaryColorControl.value || '#ea560c',
+							accentColorControl.value || '#ea560c',
 						)}
-						style={{backgroundColor: primaryColorControl.value || '#ea560c'}}
+						style={{backgroundColor: accentColorControl.value || '#ea560c'}}
 					/>
 					<button
 						type="button"
-						id={`primary-color-pallete-toggle`}
-						onClick={() => setPrimaryColorPalleteOpen(!primaryColorPalleteOpen)}
+						id={`accent-color-pallete-toggle`}
+						onClick={() => setAccentColorPalleteOpen(!accentColorPalleteOpen)}
 						className="absolute right-2 top-1/2 -translate-y-1/2"
 					>
 						🎨
 					</button>
 					<HexColorPicker
-						id={`primary-color-pallete`}
-						color={primaryColorControl.value}
-						onChange={primaryColorControl.change}
-						className={`${primaryColorPalleteOpen ? '' : 'opacity-0 pointer-events-none touch-none'}
+						id={`accent-color-pallete`}
+						color={accentColorControl.value}
+						onChange={accentColorControl.change}
+						className={`${accentColorPalleteOpen ? '' : 'opacity-0 pointer-events-none touch-none'}
                         !absolute bottom-0 right-0 translate-y-[calc(100%+8px)] z-[2]`}
 					/>
 				</div>
-				<ErrorList errors={fields.primaryColor.errors} />
+				<ErrorList errors={fields.accentColor.errors} />
 			</div>
 
 			{/* Secondary Color Input */}
 			<div className="mb-4">
-				<label htmlFor={fields.secondaryColor.id}>Secondary Color</label>
+				<label htmlFor={fields.textColor.id}>Text Color</label>
 				<div className="relative w-fit h-fit">
 					<Input
-						{...getInputProps(fields.secondaryColor, {type: 'text'})}
-						id={fields.secondaryColor.id}
+						{...getInputProps(fields.textColor, {type: 'text'})}
+						id={fields.textColor.id}
 						defaultValue={'#FFFF'}
-						onChange={e => secondaryColorControl.change(e.target.value)}
+						onChange={e => textColorControl.change(e.target.value)}
 						className={getContrastingTextColor(
-							secondaryColorControl.value || '#000000',
+							textColorControl.value || '#000000',
 						)}
-						style={{backgroundColor: secondaryColorControl.value || '#000000'}}
+						style={{backgroundColor: textColorControl.value || '#000000'}}
 					/>
 					<button
 						type="button"
-						id={`secondary-color-pallete-toggle`}
-						onClick={() =>
-							setSecondaryColorPalleteOpen(!secondaryColorPalleteOpen)
-						}
+						id={`text-color-pallete-toggle`}
+						onClick={() => setTextColorPalleteOpen(!textColorPalleteOpen)}
 						className="absolute right-2 top-1/2 -translate-y-1/2"
 					>
 						🎨
 					</button>
 					<HexColorPicker
-						id={`secondary-color-pallete`}
-						color={secondaryColorControl.value}
-						onChange={secondaryColorControl.change}
-						className={`${secondaryColorPalleteOpen ? '' : 'opacity-0 pointer-events-none touch-none'}
+						id={`text-color-pallete`}
+						color={textColorControl.value}
+						onChange={textColorControl.change}
+						className={`${textColorPalleteOpen ? '' : 'opacity-0 pointer-events-none touch-none'}
                         !absolute bottom-0 right-0 translate-y-[calc(100%+8px)] z-[2]`}
 					/>
 				</div>
-				<ErrorList errors={fields.secondaryColor.errors} />
+				<ErrorList errors={fields.textColor.errors} />
+			</div>
+
+			<div className="mb-4">
+				<label htmlFor={fields.bgColor.id}>Background Color</label>
+				<div className="relative w-fit h-fit">
+					<Input
+						{...getInputProps(fields.bgColor, {type: 'text'})}
+						id={fields.bgColor.id}
+						defaultValue={'#FFFF'}
+						onChange={e => bgColorControl.change(e.target.value)}
+						className={getContrastingTextColor(
+							bgColorControl.value || '#000000',
+						)}
+						style={{backgroundColor: bgColorControl.value || '#000000'}}
+					/>
+					<button
+						type="button"
+						id={`bg-color-pallete-toggle`}
+						onClick={() => setBgColorPalleteOpen(!bgColorPalleteOpen)}
+						className="absolute right-2 top-1/2 -translate-y-1/2"
+					>
+						🎨
+					</button>
+					<HexColorPicker
+						id={`bg-color-pallete`}
+						color={bgColorControl.value}
+						onChange={bgColorControl.change}
+						className={`${bgColorPalleteOpen ? '' : 'opacity-0 pointer-events-none touch-none'}
+                        !absolute bottom-0 right-0 translate-y-[calc(100%+8px)] z-[2]`}
+					/>
+				</div>
+				<ErrorList errors={fields.bgColor.errors} />
 			</div>
 
 			{/* Font Input */}
 			<div className="flex flex-col mb-4">
-				<label htmlFor={fields.customFont.id}>Font</label>
+				<label htmlFor={fields.fontFamily.id}>Font</label>
 				<div
 					style={{
 						fontFamily: `${selectedFontObject.cssName}, ${selectedFontObject.serif ? 'serif' : 'sans-serif'}`,
 					}}
 				>
 					<Select
-						{...getInputProps(fields.customFont, {type: 'text'})}
-						onValueChange={(newValue: string) => fontControl.change(newValue)}
+						{...getInputProps(fields.fontFamily, {type: 'text'})}
+						onValueChange={(newValue: string) =>
+							fontFamilyControl.change(newValue)
+						}
 						defaultValue={availableFonts[0].cssName}
 					>
 						<SelectTrigger onClick={e => false}>
@@ -199,7 +241,7 @@ const EventConfigForm = () => {
 						</SelectContent>
 					</Select>
 				</div>
-				<ErrorList errors={fields.customFont.errors} />
+				<ErrorList errors={fields.fontFamily.errors} />
 			</div>
 			<div className="flex items-center gap-x-2">
 				<Button type="submit">Save Changes</Button>
