@@ -1,52 +1,54 @@
-import {z} from 'zod'
 import {parseWithZod} from '@conform-to/zod'
-import {unstable_data as data} from "@remix-run/react"
+import {invariantResponse} from '@epic-web/invariant'
+import {type ActionFunctionArgs} from '@remix-run/node'
+import {unstable_data as data} from '@remix-run/react'
+import {z} from 'zod'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {createToastHeaders} from '~/utils/toast.server'
-import { type ActionFunctionArgs } from "@remix-run/node"
-import { invariantResponse } from '@epic-web/invariant';
 
 export interface AvailableFont {
-  name: string,
-  cssName: string,
-  serif: boolean
+	name: string
+	cssName: string
+	serif: boolean
 }
 
 export const availableFonts: AvailableFont[] = [
-  {
-    name: 'Arial',
-    cssName: 'Arial',
-    serif: false,
-  },
-  {
-    name: 'Helvetica',
-    cssName: 'Helvetica',
-    serif: false,
-  },
-  {
-    name: 'Times New Roman',
-    cssName: 'Times New Roman',
-    serif: true,
-  }
+	{
+		name: 'Arial',
+		cssName: 'Arial',
+		serif: false,
+	},
+	{
+		name: 'Helvetica',
+		cssName: 'Helvetica',
+		serif: false,
+	},
+	{
+		name: 'Times New Roman',
+		cssName: 'Times New Roman',
+		serif: true,
+	},
 ]
 
 const hexColorRegexp = /^#[a-zA-Z0-9]{4,6}$/
 export const EventConfigSchema = z.object({
-  primaryColor: z.string().regex(hexColorRegexp, 'Invalid color format'),
-  secondaryColor: z.string().regex(hexColorRegexp, 'Invalid color format'),
-  customFont: z.enum(availableFonts.map((font) => font.cssName) as [string, ...string[]])
+	primaryColor: z.string().regex(hexColorRegexp, 'Invalid color format'),
+	secondaryColor: z.string().regex(hexColorRegexp, 'Invalid color format'),
+	customFont: z.enum(
+		availableFonts.map(font => font.cssName) as [string, ...string[]],
+	),
 })
 
 export async function action({request, params}: ActionFunctionArgs) {
-  const formData = await validatePostRequest(request)
+	const formData = await validatePostRequest(request)
 	const eventId = params.id
-  invariantResponse(eventId, 'Event ID Required', {status: 400})
+	invariantResponse(eventId, 'Event ID Required', {status: 400})
 
-  console.log(formData, eventId)
+	console.log(formData, eventId)
 
 	const submission = parseWithZod(formData, {
-		schema: EventConfigSchema
+		schema: EventConfigSchema,
 	})
 
 	if (submission.status !== 'success') {
@@ -59,7 +61,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 			},
 		)
 	}
-	const { ...rest } = submission.value
+	const {...rest} = submission.value
 
 	await prisma
 		.$transaction(async () => {
@@ -67,8 +69,8 @@ export async function action({request, params}: ActionFunctionArgs) {
 				.create({
 					data: {
 						...rest,
-            eventId
-					}
+						eventId,
+					},
 				})
 				.catch(async e => {
 					throw data(
@@ -98,5 +100,5 @@ export async function action({request, params}: ActionFunctionArgs) {
 			)
 		})
 
-    return { status: 200 }
+	return {status: 200}
 }
