@@ -54,7 +54,7 @@ import {formatAddress} from '~/utils/event_address'
 import {validatePostRequest} from '~/utils/forms.server'
 import {cn, formatTime, getAbbreviation} from '~/utils/misc'
 import {redirectWithToast} from '~/utils/toast.server'
-import CustomisePageForm from './__customise_page_form';
+import EditConfigForm from './__edit_config_form';
 // TODO ^ I think we should organise these imports by group/category so easier to navigate (example groups: react / remix / prisma / utils / components / icons)
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
@@ -183,6 +183,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 export default function EventDetails() {
 	const {event, apiKey, locale} = useLoaderData<typeof loader>()
 	const [open, setOpen] = useState(false)
+  const [customisePageModalOpen, setCustomisePageModalOpen] = useState<boolean>(false);
 	const [imageLoaded, setImageLoaded] = useState(false)
 	const [mapLoaded, setMapLoaded] = useState(false)
 	const address = event.address
@@ -279,7 +280,6 @@ export default function EventDetails() {
 
 	return (
 		<>
-      <CustomisePageForm/>
 			<div className="flex flex-col gap-10 mb-10">
 				{past ? null : (
 					<>
@@ -299,16 +299,22 @@ export default function EventDetails() {
 								<h3>Countdown</h3>
 							</div>
               <div className="flex items-center gap-x-4">
-                <button
-                  onClick={() => false} // modal popup
-                  className={cn(buttonVariants({variant: 'default'}), 'hidden sm:flex items-center gap-2')}
-                >
-                  <span>
-                    Configure event page
-                  </span>
-                  🖌️
-                  {/* TODO paintbrush icon */}
-                </button>
+                <div className='relative w-fit h-fit'>
+                  <button
+                    onClick={() => setCustomisePageModalOpen(!customisePageModalOpen)} // modal popup
+                    className={cn(buttonVariants({variant: 'default'}), 'hidden sm:flex items-center gap-2')}
+                  >
+                    <span>
+                      Configure event page
+                    </span>
+                    🖌️
+                    {/* TODO paintbrush icon */}
+                  </button>
+                  <EditConfigForm
+                    close={() => setCustomisePageModalOpen(false)}
+                    className={`absolute z-[2] left-0 bottom-0 translate-y-[calc(100%+0.5rem)] transition-opacity
+                               ${customisePageModalOpen ? '' : 'opacity-0 pointer-events-none touch-none'}`}/>
+                </div>
                 <Link
                   to={`/events/p/${event.id}`}
                   className={cn(
