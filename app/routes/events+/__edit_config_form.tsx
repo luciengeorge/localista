@@ -1,7 +1,5 @@
 /* eslint-disable react/jsx-no-leaked-render */
 import { useCallback, useEffect, useState } from "react"
-// zod / conform
-import {z} from 'zod';
 import {
 	getFormProps,
 	getInputProps,
@@ -18,15 +16,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card"
 import { Select, SelectTrigger, SelectItem, SelectValue, SelectContent, SelectLabel, SelectGroup } from "~/components/ui/select"
 import { Input } from "~/components/ui/input"
 import { Button } from "~/components/ui/button"
-
-const availableFonts = ['Arial', 'Helvetica', 'Times New Roman'] // temp font list
-
-const hexColorRegexp = /^#[a-zA-Z0-9]{4,6}$/
-const EventConfigSchema = z.object({
-  primaryColor: z.string().regex(hexColorRegexp, 'Invalid color format'),
-  secondaryColor: z.string().regex(hexColorRegexp, 'Invalid color format'),
-  font: z.enum(availableFonts as [string, ...string[]])
-})
+import { Form } from "@remix-run/react";
+import { AuthenticityTokenInput } from "remix-utils/csrf/react";
+import { HoneypotInputs } from "remix-utils/honeypot/react";
+import { availableFonts, EventConfigSchema } from "./$id._eventConfig";
 
 interface Props {
   close?: () => void,
@@ -65,7 +58,7 @@ const CustomisePageForm: React.FC<Props> = ({className, close}) => {
 
   useEffect(() => {
     if (!close) return
-    document.body.classList.add('!pointer-events-auto');
+    document.body.classList.add('!pointer-events-auto')
 
     const clickHandlers = [closeOnOutsideClick, closePalletesOnOutsideClick]
     for (const handler of clickHandlers) {
@@ -86,28 +79,31 @@ const CustomisePageForm: React.FC<Props> = ({className, close}) => {
     defaultValue: {
       primaryColor: "#ffffff", // You can set default values here
       secondaryColor: "#000000",
-      font: "Arial",
+      customFont: "Arial",
     },
     onValidate({ formData }) {
-      return parseWithZod(formData, { schema: EventConfigSchema });
+      return parseWithZod(formData, { schema: EventConfigSchema })
     },
   });
 
-  const primaryColorControl = useInputControl(fields.primaryColor);
+  const primaryColorControl = useInputControl(fields.primaryColor)
   const [primaryColorPalleteOpen, setPrimaryColorPalleteOpen] = useState<boolean>(false)
 
   const secondaryColorControl = useInputControl(fields.secondaryColor);
   const [secondaryColorPalleteOpen, setSecondaryColorPalleteOpen] = useState<boolean>(false)
 
-  // const fontControl = useInputControl(fields.font);
+  const fontControl = useInputControl(fields.customFont);
+  const selectedFontObject = fontControl.value ? availableFonts.find((font) => font.cssName === fontControl.value)! : availableFonts[0];
 
   return (
     <Card id="customise-event-page-modal" className={`${className} w-fit`}>
       <CardHeader>
-        <CardTitle className="whitespace-nowrap">Customise Event Page</CardTitle>
+        <CardTitle className="whitespace-nowrap">Configure Event Page</CardTitle>
       </CardHeader>
       <CardContent>
-      <form {...getFormProps(form)} method="POST">
+      <Form method="POST" action="eventConfig" {...getFormProps(form)}>
+        <AuthenticityTokenInput />
+        <HoneypotInputs />
           <div className="mb-4">
             <label htmlFor={fields.primaryColor.id}>Primary Color</label>
             <div className="relative w-fit h-fit">
@@ -169,22 +165,31 @@ const CustomisePageForm: React.FC<Props> = ({className, close}) => {
 
           {/* Font Input */}
           <div className="flex flex-col mb-4">
-            <label htmlFor={fields.font.id}>Font 🔠</label>
-            <Select {...getInputProps(fields.font, { type: 'text'})}>
-              <SelectTrigger onClick={(e) => false}>
-                <SelectValue placeholder="Select a font" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  <SelectLabel>Fonts</SelectLabel>
-                  {availableFonts.map((font) => (
-                    <SelectItem key={`font-option-${font}`} value={font}>{font}</SelectItem>
-                  ))}
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-            {fields.font.errors && (
-              <p className="text-red-500">{fields.font.errors[0]}</p>
+            <label htmlFor={fields.customFont.id}>Font</label>
+            <div style={{fontFamily: `${selectedFontObject.cssName}, ${selectedFontObject.serif ? 'serif' : 'sans-serif'}`}}>
+              <Select {...getInputProps(fields.customFont, { type: 'text'})}
+                onValueChange={(newValue: string) => fontControl.change(newValue)}
+                defaultValue={availableFonts[0].cssName}
+              >
+                <SelectTrigger onClick={(e) => false}>
+                  <SelectValue placeholder="Select a font"/>
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    <SelectLabel>Fonts</SelectLabel>
+                    {availableFonts.map((font) => (
+                      <SelectItem key={`font-option-${font.name}`}
+                        value={font.cssName}
+                        style={{fontFamily: `${font.cssName}, ${font.serif ? 'serif' : 'sans-serif'}`}}>
+                        {font.name}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+            </div>
+            {fields.customFont.errors && (
+              <p className="text-red-500">{fields.customFont.errors[0]}</p>
             )}
           </div>
           <div className="flex items-center gap-x-2">
@@ -195,7 +200,7 @@ const CustomisePageForm: React.FC<Props> = ({className, close}) => {
               Cancel
             </Button>
           </div>
-        </form>
+        </Form>
       </CardContent>
     </Card>
   )
