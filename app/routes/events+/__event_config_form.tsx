@@ -33,7 +33,12 @@ export async function loader({params}: LoaderFunctionArgs) {
 	return {eventId}
 }
 
-const EventConfigForm = () => {
+interface Props {
+	close: () => void
+}
+
+const EventConfigForm = (props: Props) => {
+	const {close} = props
 	const {eventId} = useLoaderData<typeof loader>()
 	const closePalletesOnOutsideClick = useCallback((e: MouseEvent) => {
 		if (e.target) {

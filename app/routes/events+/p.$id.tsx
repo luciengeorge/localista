@@ -528,13 +528,15 @@ export default function PublicEvent() {
 		}
 	}, [actionData])
 
+	const [eventConfigFormOpen, setEventConfigFormOpen] = useState<boolean>(false)
+
 	return (
-		<Sheet>
+		<Sheet open={eventConfigFormOpen} onOpenChange={setEventConfigFormOpen}>
 			<SheetContent>
 				<SheetHeader>
 					<SheetTitle>Configure Event Page</SheetTitle>
 				</SheetHeader>
-				<EventConfigForm />
+				<EventConfigForm close={() => setEventConfigFormOpen(false)} />
 			</SheetContent>
 			<div className="w-full flex justify-center">
 				<div className="max-w-screen-xl grow">
