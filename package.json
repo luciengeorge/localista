@@ -12,6 +12,7 @@
     "dev": "run-p dev:*",
     "dev:server": "node ./server/dev-server.js",
     "dev:worker": "npx trigger.dev@latest dev",
+    "emailengine": "emailengine --dbs.redis='redis://127.0.0.1:6379/0'",
     "prisma:studio": "prisma studio",
     "format": "prettier --write .",
     "lint": "eslint --ignore-path .gitignore --cache --cache-location ./node_modules/.cache/eslint .",
