@@ -438,6 +438,10 @@ export async function action({request}: ActionFunctionArgs) {
 
 export default function PublicEvent() {
 	const {user, event, locale, apiKey, guest} = useLoaderData<typeof loader>()
+	const eventConfig = event.eventConfig
+	useEffect(() => {
+		if (eventConfig) document.body.style.backgroundColor = eventConfig.bgColor
+	}, []) // ! TEMP before proper SSR body style injection
 	const rsvped = guest?.rsvp
 	const actionData = useActionData<typeof action>()
 	const startDate = toZonedTime(event.startDate, event.timezone)
@@ -554,7 +558,9 @@ export default function PublicEvent() {
 					<div className="grid grid-cols-1 md:grid-cols-2 place-content-center gap-10 w-full">
 						<div className="flex flex-col gap-6">
 							<div className="flex md:hidden items-center justify-between w-full">
-								<H1>{event.title}</H1>
+								<H1 style={{color: eventConfig?.accentColor ?? ''}}>
+									{event.title}
+								</H1>
 								{isUserInOrg ? (
 									<SheetTrigger asChild>
 										<Button type="button" variant="ghost">
@@ -592,7 +598,10 @@ export default function PublicEvent() {
 							</div>
 							{event.description ? (
 								<div>
-									<h2 className="text-base font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3">
+									<h2
+										className="text-base font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3"
+										style={{color: eventConfig?.accentColor ?? ''}}
+									>
 										Description
 									</h2>
 									<div
@@ -604,30 +613,43 @@ export default function PublicEvent() {
 								</div>
 							) : null}
 							<div>
-								<h2 className="text-base font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3">
+								<h2
+									className="text-base font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3"
+									style={{color: eventConfig?.accentColor ?? ''}}
+								>
 									Hosted by
 								</h2>
 								<p className="font-semibold">{event.client.name}</p>
 							</div>
-							<div>
-								<h2 className="text-base font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3">
-									{event.guests.length} Going
-								</h2>
-								<div className="flex -gap-2">
-									{event.guests.slice(0, 10).map((guest, index) => (
-										<GuestAvatar
-											contact={guest.contact}
-											key={guest.id}
-											index={index}
-										/>
-									))}
-									{event.guests.length > 10 ? <span>...</span> : null}
+							{eventConfig && !eventConfig.showAttendance ? null : (
+								<div>
+									<h2
+										className="text-base font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3"
+										style={{color: eventConfig?.accentColor ?? ''}}
+									>
+										{event.guests.length} Going
+									</h2>
+									<div className="flex -gap-2">
+										{event.guests.slice(0, 10).map((guest, index) => (
+											<GuestAvatar
+												contact={guest.contact}
+												key={guest.id}
+												index={index}
+											/>
+										))}
+										{event.guests.length > 10 ? <span>...</span> : null}
+									</div>
 								</div>
-							</div>
+							)}
 						</div>
 						<div className="flex flex-col gap-6">
 							<div className="hidden md:flex items-center w-full justify-between">
-								<H1 className="w-fit">{event.title}</H1>
+								<H1
+									className="w-fit"
+									style={{color: eventConfig?.accentColor ?? ''}}
+								>
+									{event.title}
+								</H1>
 								{isUserInOrg ? (
 									<SheetTrigger asChild>
 										<Button type="button" variant="ghost">
@@ -638,7 +660,11 @@ export default function PublicEvent() {
 							</div>
 							<div className="flex flex-col gap-6">
 								<div className="flex items-center gap-3">
-									<Calendar date={event.startDate} tz={event.timezone} />
+									<Calendar
+										date={event.startDate}
+										tz={event.timezone}
+										color={eventConfig?.accentColor ?? undefined}
+									/>
 									<div className="flex flex-col justify-center">
 										<p className="text-base font-semibold">
 											{sameDay
@@ -659,10 +685,16 @@ export default function PublicEvent() {
 											className="group-hover:text-primary flex items-center gap-3"
 											to={mapLink}
 										>
-											<div className="flex items-center justify-center size-11 bg-white/50 border border-primary rounded-lg">
+											<div
+												className="flex items-center justify-center size-11 bg-white/50 border border-primary rounded-lg"
+												style={{
+													borderColor: eventConfig?.accentColor ?? '',
+												}}
+											>
 												<PinLocation03Icon
 													className="size-5 text-primary"
 													variant="solid"
+													style={{color: eventConfig?.accentColor ?? ''}}
 												/>
 											</div>
 											<div className="flex flex-col">
@@ -710,7 +742,10 @@ export default function PublicEvent() {
 								</div>
 								{address ? (
 									<div className="flex flex-col gap-3">
-										<h2 className="text-base font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3">
+										<h2
+											className="text-base font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3"
+											style={{color: eventConfig?.accentColor ?? ''}}
+										>
 											Location
 										</h2>
 										<div className="flex flex-col">

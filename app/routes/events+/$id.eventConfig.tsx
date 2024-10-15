@@ -92,8 +92,12 @@ export async function action({request, params}: ActionFunctionArgs) {
 	await prisma
 		.$transaction(async () => {
 			await prisma.eventConfig
-				.create({
-					data: {
+				.upsert({
+					where: {eventId}, // Assuming `eventId` is unique in the `eventConfig` table
+					update: {
+						...configData,
+					},
+					create: {
 						...configData,
 						eventId,
 					},

@@ -31,7 +31,8 @@ interface Props {
 
 const EventConfigForm = (props: Props) => {
 	const {close} = props
-	const {id} = useLoaderData<typeof loader>()
+	const {id, event} = useLoaderData<typeof loader>()
+	const eventConfig = event.eventConfig
 	const eventId = id
 	console.log('event config form id', id)
 	const closePalletesOnOutsideClick = useCallback((e: MouseEvent) => {
@@ -74,12 +75,12 @@ const EventConfigForm = (props: Props) => {
 		id: 'customise-page-form',
 		constraint: getZodConstraint(EventConfigSchema),
 		defaultValue: {
-			textColor: '#000000',
-			accentColor: '#ea560c', // * localista orange hexCode
-			bgColor: '#F5EDE5',
-			fontSize: '20px',
-			fontFamily: 'Arial',
-			showAttendance: true,
+			textColor: eventConfig?.textColor ?? '#000000',
+			accentColor: eventConfig?.accentColor ?? '#ea560c', // * localista orange hexCode
+			bgColor: eventConfig?.bgColor ?? '#F5EDE5',
+			fontSize: eventConfig?.fontSize ?? '20px',
+			fontFamily: eventConfig?.fontFamily ?? 'Arial',
+			showAttendance: eventConfig?.showAttendance ?? true,
 		},
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: EventConfigSchema})

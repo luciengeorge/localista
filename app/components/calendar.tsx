@@ -6,12 +6,14 @@ interface CalendarProps extends React.HTMLAttributes<HTMLDivElement> {
 	date: Date | string
 	tz: string
 	size?: 'sm' | 'md' | 'lg'
+	color?: string
 }
 
 export function Calendar({
 	date,
 	tz,
 	size = 'md',
+	color,
 	className,
 	...props
 }: CalendarProps) {
@@ -27,9 +29,13 @@ export function Calendar({
 				},
 				className,
 			)}
+			style={{borderColor: color ?? ''}}
 			{...props}
 		>
-			<div className="w-full bg-primary rounded-t-md flex items-center justify-center">
+			<div
+				className="w-full bg-primary rounded-t-md flex items-center justify-center"
+				style={{backgroundColor: color ?? ''}}
+			>
 				<span
 					className={cn('font-semibold text-white', {
 						'!text-xs': size === 'sm' || size === 'md',
@@ -46,6 +52,7 @@ export function Calendar({
 						'!text-base': size === 'md',
 						'!text-lg': size === 'lg',
 					})}
+					style={{color: color ?? ''}}
 				>
 					{parsedDate.getDate()}
 				</span>
