@@ -6,6 +6,7 @@ import {validatePostRequest} from '~/utils/forms.server'
 import {createToastHeaders} from '~/utils/toast.server'
 import { serverOnly$ } from "vite-env-only";
 import { type ActionFunctionArgs } from "@remix-run/node"
+import { invariantResponse } from '@epic-web/invariant'
 
 export interface AvailableFont {
   name: string,
@@ -44,12 +45,12 @@ export const action = serverOnly$(async function ({
 	params,
 }: ActionFunctionArgs) {
 	const formData = await validatePostRequest(request)
-	const eventId = params.id;
+	const eventId = params.id
+  invariantResponse(eventId, 'Event ID Required', {status: 400})
 
-  console.log(formData, eventId);
-  return;
+  console.log(formData, eventId)
 
-	const submission = await parseWithZod(formData, {
+	const submission = parseWithZod(formData, {
 		schema: EventConfigSchema
 	})
 
@@ -71,11 +72,7 @@ export const action = serverOnly$(async function ({
 				.create({
 					data: {
 						...rest,
-            event: {
-              connect: {
-                id: eventId,
-              },
-            },
+            eventId
 					}
 				})
 				.catch(async e => {

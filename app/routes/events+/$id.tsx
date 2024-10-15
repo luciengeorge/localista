@@ -2,6 +2,7 @@ import {invariantResponse} from '@epic-web/invariant'
 import {
 	AlarmClockIcon,
 	ArrowDown01Icon,
+  PaintBrush01Icon,
 	Delete02Icon,
 	PencilEdit01Icon,
 	PinLocation03Icon,
@@ -55,7 +56,6 @@ import {validatePostRequest} from '~/utils/forms.server'
 import {cn, formatTime, getAbbreviation} from '~/utils/misc'
 import {redirectWithToast} from '~/utils/toast.server'
 import EventConfigForm from './__event_config_form';
-// TODO ^ I think we should organise these imports by group/category so easier to navigate (example groups: react / remix / prisma / utils / components / icons)
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 
@@ -307,8 +307,7 @@ export default function EventDetails() {
                     <span>
                       Configure event page
                     </span>
-                    🖌️
-                    {/* TODO paintbrush icon */}
+                    <PaintBrush01Icon/>
                   </button>
                   <EventConfigForm
                     close={() => setCustomisePageModalOpen(false)}
@@ -331,8 +330,7 @@ export default function EventDetails() {
                   onClick={() => false} // modal popup
                   className={cn(buttonVariants({variant: 'default'}), 'flex items-center gap-2')}
                 >
-                  🖌️
-                  {/* TODO paintbrush icon */}
+                  <PaintBrush01Icon/>
                 </button>
                 <Link
                   to={`/events/p/${event.id}`}

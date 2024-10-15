@@ -7,6 +7,8 @@ import {
 	useInputControl,
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
+// types
+import { availableFonts, EventConfigSchema } from "./$id.eventConfig";
 // utils
 import { getContrastingTextColor } from "~/utils/colors";
 // libraries
@@ -16,10 +18,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card"
 import { Select, SelectTrigger, SelectItem, SelectValue, SelectContent, SelectLabel, SelectGroup } from "~/components/ui/select"
 import { Input } from "~/components/ui/input"
 import { Button } from "~/components/ui/button"
-import { Form } from "@remix-run/react";
-import { AuthenticityTokenInput } from "remix-utils/csrf/react";
-import { HoneypotInputs } from "remix-utils/honeypot/react";
-import { availableFonts, EventConfigSchema } from "./$id.eventConfig";
+import { Form } from "~/components/forms";
+
 
 interface Props {
   close?: () => void,
@@ -102,8 +102,6 @@ const CustomisePageForm: React.FC<Props> = ({className, close}) => {
       </CardHeader>
       <CardContent>
       <Form method="POST" action="eventConfig" {...getFormProps(form)}>
-        <AuthenticityTokenInput />
-        <HoneypotInputs />
           <div className="mb-4">
             <label htmlFor={fields.primaryColor.id}>Primary Color</label>
             <div className="relative w-fit h-fit">
