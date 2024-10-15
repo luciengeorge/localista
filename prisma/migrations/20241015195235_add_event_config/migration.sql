@@ -1,9 +1,12 @@
 -- CreateTable
 CREATE TABLE "EventConfig" (
     "id" TEXT NOT NULL,
-    "primaryColor" TEXT NOT NULL,
-    "secondaryColor" TEXT NOT NULL,
-    "customFont" TEXT NOT NULL,
+    "bgColor" TEXT NOT NULL,
+    "accentColor" TEXT NOT NULL,
+    "textColor" TEXT NOT NULL,
+    "fontSize" TEXT NOT NULL,
+    "fontFamily" TEXT NOT NULL,
+    "showAttendance" BOOLEAN NOT NULL,
     "eventId" TEXT NOT NULL,
 
     CONSTRAINT "EventConfig_pkey" PRIMARY KEY ("id")
