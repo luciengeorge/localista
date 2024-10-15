@@ -4,9 +4,8 @@ import {unstable_data as data} from "@remix-run/react"
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {createToastHeaders} from '~/utils/toast.server'
-import { serverOnly$ } from "vite-env-only";
 import { type ActionFunctionArgs } from "@remix-run/node"
-import { invariantResponse } from '@epic-web/invariant'
+import { invariantResponse } from '@epic-web/invariant';
 
 export interface AvailableFont {
   name: string,
@@ -30,7 +29,7 @@ export const availableFonts: AvailableFont[] = [
     cssName: 'Times New Roman',
     serif: true,
   }
-] // temp font list
+]
 
 const hexColorRegexp = /^#[a-zA-Z0-9]{4,6}$/
 export const EventConfigSchema = z.object({
@@ -39,12 +38,8 @@ export const EventConfigSchema = z.object({
   customFont: z.enum(availableFonts.map((font) => font.cssName) as [string, ...string[]])
 })
 
-
-export const action = serverOnly$(async function ({
-	request,
-	params,
-}: ActionFunctionArgs) {
-	const formData = await validatePostRequest(request)
+export async function action({request, params}: ActionFunctionArgs) {
+  const formData = await validatePostRequest(request)
 	const eventId = params.id
   invariantResponse(eventId, 'Event ID Required', {status: 400})
 
@@ -104,4 +99,4 @@ export const action = serverOnly$(async function ({
 		})
 
     return { status: 200 }
-})
+}

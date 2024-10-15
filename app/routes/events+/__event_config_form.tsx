@@ -1,5 +1,4 @@
-/* eslint-disable react/jsx-no-leaked-render */
-import { useCallback, useEffect, useState } from "react"
+import {useCallback,useEffect,useState} from "react"
 import {
 	getFormProps,
 	getInputProps,
@@ -7,19 +6,14 @@ import {
 	useInputControl,
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-// types
 import { availableFonts, EventConfigSchema } from "./$id.eventConfig";
-// utils
 import { getContrastingTextColor } from "~/utils/colors";
-// libraries
 import { HexColorPicker } from "react-colorful"
-// components
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card"
 import { Select, SelectTrigger, SelectItem, SelectValue, SelectContent, SelectLabel, SelectGroup } from "~/components/ui/select"
 import { Input } from "~/components/ui/input"
 import { Button } from "~/components/ui/button"
 import { Form } from "~/components/forms";
-
 
 interface Props {
   close?: () => void,
