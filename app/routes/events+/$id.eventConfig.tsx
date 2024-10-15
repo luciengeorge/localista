@@ -37,7 +37,7 @@ export const EventConfigSchema = z.object({
 	accentColor: z.string().regex(hexColorRegexp, 'Invalid color format'),
 	textColor: z.string().regex(hexColorRegexp, 'Invalid color format'),
 	fontSize: z.string().regex(fontSizeRegexp, 'Invalid font size format'),
-	fontFamily: z.string(),
+	fontFamily: z.string(), // * no strict validation as if no font matches we will use fallback
 	showAttendance: z.boolean(),
 })
 
