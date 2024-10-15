@@ -1,7 +1,6 @@
 import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
 import {type ActionFunctionArgs} from '@remix-run/node'
-import {unstable_data as data} from '@remix-run/react'
 import {z} from 'zod'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
@@ -45,8 +44,6 @@ export async function action({request, params}: ActionFunctionArgs) {
 	const eventId = params.id
 	invariantResponse(eventId, 'Event ID Required', {status: 400})
 
-	console.log(formData, eventId)
-
 	const submission = parseWithZod(formData, {
 		schema: EventConfigSchema,
 	})
@@ -61,14 +58,14 @@ export async function action({request, params}: ActionFunctionArgs) {
 			},
 		)
 	}
-	const {...rest} = submission.value
+	const {...configData} = submission.value
 
 	await prisma
 		.$transaction(async () => {
 			await prisma.eventConfig
 				.create({
 					data: {
-						...rest,
+						...configData,
 						eventId,
 					},
 				})

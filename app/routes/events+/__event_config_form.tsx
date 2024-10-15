@@ -5,6 +5,7 @@ import {
 	useInputControl,
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
+import {useLoaderData} from '@remix-run/react'
 import {useCallback, useEffect, useState} from 'react'
 import {HexColorPicker} from 'react-colorful'
 import {ErrorList, Form} from '~/components/forms'
@@ -22,7 +23,18 @@ import {
 import {getContrastingTextColor} from '~/utils/colors'
 import {availableFonts, EventConfigSchema} from './$id.eventConfig'
 
+import {invariantResponse} from '@epic-web/invariant'
+import {type LoaderFunctionArgs} from '@remix-run/node'
+
+export async function loader({params}: LoaderFunctionArgs) {
+	const eventId = params.eventId
+	invariantResponse(eventId, 'No Event ID provided', {status: 400})
+
+	return {eventId}
+}
+
 const EventConfigForm = () => {
+	const {eventId} = useLoaderData<typeof loader>()
 	const closePalletesOnOutsideClick = useCallback((e: MouseEvent) => {
 		if (e.target) {
 			const target = e.target as HTMLElement
@@ -81,7 +93,11 @@ const EventConfigForm = () => {
 		: availableFonts[0]
 
 	return (
-		<Form method="POST" action="eventConfig" {...getFormProps(form)}>
+		<Form
+			method="POST"
+			action={`/events/${eventId}/eventConfig`}
+			{...getFormProps(form)}
+		>
 			<div className="mb-4">
 				<label htmlFor={fields.primaryColor.id}>Primary Color</label>
 				<div className="relative w-fit h-fit">
