@@ -552,8 +552,6 @@ export default function PublicEvent() {
 
 	const [eventConfigFormOpen, setEventConfigFormOpen] = useState<boolean>(false)
 
-	console.log(eventConfig)
-
 	return (
 		<Sheet open={eventConfigFormOpen} onOpenChange={setEventConfigFormOpen}>
 			<SheetContent className="sm:max-w-[400px] bg-white" overlay={false}>
@@ -617,9 +615,20 @@ export default function PublicEvent() {
 									>
 										Description
 									</h2>
+									{/* TODO font size application not working on dangerously set html*/}
 									<div
-										className="prose prose-body lg:prose-xl [&>p]:leading-6"
-										style={{color: eventConfig?.textColor ?? ''}}
+										className={`prose prose-body lg:prose-xl [&>p]:leading-6
+                                ${eventConfig ? (eventConfig.textFontSize === 'smaller' ? '!text-xs' : eventConfig.textFontSize === 'larger' ? '!text-xl' : '') : ''}`}
+										style={{
+											color: eventConfig?.textColor ?? '',
+											fontSize: eventConfig
+												? eventConfig.textFontSize === 'smaller'
+													? '0.75rem !important'
+													: eventConfig.textFontSize === 'larger'
+														? '1.25rem !important'
+														: ''
+												: '',
+										}}
 										dangerouslySetInnerHTML={{
 											__html: event.description,
 										}}
@@ -635,7 +644,8 @@ export default function PublicEvent() {
 									Hosted by
 								</h2>
 								<p
-									className="font-semibold"
+									className={`font-semibold
+                              ${eventConfig ? (eventConfig.textFontSize === 'smaller' ? '!text-xs' : eventConfig.textFontSize === 'larger' ? '!text-xl' : '') : ''}`}
 									style={{color: eventConfig?.textColor ?? ''}}
 								>
 									{event.client.name}
@@ -687,12 +697,18 @@ export default function PublicEvent() {
 										color={eventConfig?.accentColor ?? undefined}
 									/>
 									<div className="flex flex-col justify-center">
-										<p className="text-base font-semibold">
+										<p
+											className={`text-base font-semibold
+                      ${eventConfig ? (eventConfig.textFontSize === 'smaller' ? '!text-xs' : eventConfig.textFontSize === 'larger' ? '!text-lg' : '') : ''}`}
+										>
 											{sameDay
 												? formattedStartDate
 												: `${formattedStartDate} - ${formattedEndDate}`}
 										</p>
-										<p className="text-base font-semibold">
+										<p
+											className={`text-base font-semibold
+                      ${eventConfig ? (eventConfig.textFontSize === 'smaller' ? '!text-xs' : eventConfig.textFontSize === 'larger' ? '!text-lg' : '') : ''}`}
+										>
 											{formatTime(startDate, locale)} -{' '}
 											{formatTime(endDate, locale)}{' '}
 											{getAbbreviation(event.timezone)}
@@ -720,12 +736,20 @@ export default function PublicEvent() {
 											</div>
 											<div className="flex flex-col">
 												<div className="flex items-center gap-3">
-													<span className="font-semibold text-base">
+													<span
+														className={`font-semibold text-base
+                            ${eventConfig ? (eventConfig.textFontSize === 'smaller' ? '!text-xs' : eventConfig.textFontSize === 'larger' ? '!text-xl' : '') : ''}`}
+													>
 														{address}
 													</span>
 													<SquareArrowUpRightIcon className="size-5" />
 												</div>
-												<span className="font-semibold text-base">{city}</span>
+												<span
+													className={`font-semibold text-base
+                          ${eventConfig ? (eventConfig.textFontSize === 'smaller' ? '!text-xs' : eventConfig.textFontSize === 'larger' ? '!text-xl' : '') : ''}`}
+												>
+													{city}
+												</span>
 											</div>
 										</Link>
 									) : (
@@ -774,8 +798,17 @@ export default function PublicEvent() {
 											className="flex flex-col"
 											style={{color: eventConfig?.textColor ?? ''}}
 										>
-											<p className="text-base font-semibold">{address}</p>
-											<p>{addressDetails}</p>
+											<p
+												className={`text-base font-semibold
+                        ${eventConfig ? (eventConfig.textFontSize === 'smaller' ? '!text-xs' : eventConfig.textFontSize === 'larger' ? '!text-xl' : '') : ''}`}
+											>
+												{address}
+											</p>
+											<p
+												className={`${eventConfig ? (eventConfig.textFontSize === 'smaller' ? '!text-xs' : eventConfig.textFontSize === 'larger' ? '!text-lg' : '') : ''}`}
+											>
+												{addressDetails}
+											</p>
 										</div>
 										<div className="flex flex-col gap-3">
 											<AspectRatio ratio={2 / 1}>
