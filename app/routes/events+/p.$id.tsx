@@ -556,7 +556,7 @@ export default function PublicEvent() {
 		<Sheet open={eventConfigFormOpen} onOpenChange={setEventConfigFormOpen}>
 			<SheetContent className="sm:max-w-[400px]" overlay={false}>
 				<SheetHeader>
-					<SheetTitle>Configure Event Page</SheetTitle>
+					<SheetTitle>Customise Event Page</SheetTitle>
 				</SheetHeader>
 				<EventConfigForm close={() => setEventConfigFormOpen(false)} />
 			</SheetContent>

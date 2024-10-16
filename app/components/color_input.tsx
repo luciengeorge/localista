@@ -76,13 +76,13 @@ export default function ColorInput({
 	}, [closePalleteOnOutsideClick, closePickerOnOutsideClick])
 
 	return (
-		<div className="relative w-fit h-fit">
+		<div className="relative w-fit h-fit min-w-[150px] flex-shrink flex-grow">
 			<Input
 				{...inputProps}
 				id={iid}
 				defaultValue={'#ea560c'}
 				onChange={e => onValueChange(e.target.value)}
-				className="border-secondary"
+				className="border-secondary-200"
 				style={{
 					backgroundColor: value || '#000000',
 					color: getContrastingTextColor(value || '#000000'),
@@ -120,7 +120,7 @@ export default function ColorInput({
 				<ScrollArea
 					id={`${iid}-color-pallete`}
 					className={`!absolute bottom-0 right-0 translate-y-[calc(100%+8px)] z-[2]
-                      w-[150px] max-h-[200px] overflow-y-auto h-fit flex flex-col bg-white rounded-lg border border-secondary
+                      w-[125px] max-h-[200px] overflow-y-auto h-fit flex flex-col bg-white rounded-lg border border-secondary-200
                       ${colorPalleteOpen ? '' : 'opacity-0 pointer-events-none touch-none'}`}
 				>
 					{colorSuggestions.map(color => {
@@ -129,11 +129,12 @@ export default function ColorInput({
 							<button
 								key={`bg-color-option-${color}`}
 								type="button"
-								className={`w-full flex items-center justify-around  p-2 border-secondary ${selected ? 'border' : ''}`}
+								className={`select-none w-full flex items-center justify-between px-4 p-2 border-secondary-200
+                            ${selected ? 'bg-primary-200' : 'hover:bg-gray-200'} transition-colors`}
 								onClick={() => onValueChange(color)}
 							>
 								<div
-									className="w-[16px] h-auto aspect-square rounded-sm border border-secondary"
+									className="w-[20px] h-auto aspect-square rounded-sm border border-secondary-200"
 									style={{backgroundColor: color}}
 								></div>
 								{color}

@@ -45,10 +45,10 @@ export default function FontSelect({
 	const [open, setOpen] = useState<boolean>(false)
 	return (
 		<Popover open={open} onOpenChange={setOpen}>
-			<PopoverTrigger className="w-[36px] h-auto aspect-square flex items-center justify-center rounded bg-white border border-secondary">
+			<PopoverTrigger className="w-[36px] h-auto aspect-square flex items-center justify-center rounded bg-white border border-secondary-200">
 				<TextFontIcon />
 			</PopoverTrigger>
-			<PopoverContent className="right-0 w-[200px]">
+			<PopoverContent className="right-0 w-[250px]" align="end">
 				<Command shouldFilter={false}>
 					<CommandInput
 						placeholder="Search for a font"
@@ -90,7 +90,7 @@ export default function FontSelect({
 								<>
 									{recommendedFonts ? (
 										<>
-											<p className="w-full py-3 px-2 text-black/40 text-center font-semibold border-2 border-black/20 rounded mb-2">
+											<p className="w-full py-3 px-2 text-secondary-200 text-center font-semibold border border-secondary-200 rounded mb-2">
 												Or choose from our recommended
 											</p>
 											{recommendedFonts.map(font => (

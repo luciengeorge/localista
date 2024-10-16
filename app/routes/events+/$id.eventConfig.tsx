@@ -6,26 +6,6 @@ import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {createToastHeaders, redirectWithToast} from '~/utils/toast.server'
 
-interface FontSize {
-	name: string
-	value: string
-}
-
-export const fontSizes: FontSize[] = [
-	{
-		name: 'small',
-		value: '12px',
-	},
-	{
-		name: 'medium',
-		value: '16px',
-	},
-	{
-		name: 'large',
-		value: '20px',
-	},
-]
-
 const hexColorRegexp = /^#[a-zA-Z0-9]{4,6}$/
 const fontSizeRegexp = /^\d{1,3}(\.\d)?(px|rem|em)$/
 export const EventConfigSchema = z.object({
