@@ -33,12 +33,6 @@ import {ErrorList, Field} from './forms'
 import {Label} from './label'
 import {Spinner} from './spinner'
 import {TemplateVariables} from './template_variables'
-import {
-	Accordion,
-	AccordionContent,
-	AccordionItem,
-	AccordionTrigger,
-} from './ui/accordion'
 import {Button} from './ui/button'
 import {DateTimePicker} from './ui/calendar'
 import {
@@ -213,28 +207,13 @@ export function EmailTemplateFieldset({
 			<input {...getInputProps(template.timeRelation, {type: 'hidden'})} />
 			<input {...getInputProps(template.relativeness, {type: 'hidden'})} />
 
-			<Accordion
-				type="single"
-				collapsible
-				value={value}
-				onValueChange={setValue}
-				className="bg-white/50 p-6 rounded-lg border h-full"
-			>
-				<AccordionItem
-					value={template.type.initialValue || `template-${index}`}
-					className="h-full border-0"
-				>
-					<AccordionTrigger className="outline-none ml-1 pt-0 pb-0">
-						<div className="flex items-center gap-3">
-							<span className="text-xl font-semibold">{label}</span>
-							<TemplateVariables variables={sampleData} />
-						</div>
-					</AccordionTrigger>
-					<AccordionContent className="pt-4">
-						{hydrated ? (
-							<>
-								<div>
-									{/* <div>
+			<div className="flex flex-col">
+				<span className="text-xl font-semibold">{label}</span>
+				<TemplateVariables variables={sampleData} />
+			</div>
+			{hydrated ? (
+				<>
+					{/* <div>
 										<Label className="px-1">Guests</Label>
 										<div className="mt-2 px-1">
 											<fieldset className="flex flex-wrap gap-3">
@@ -265,240 +244,214 @@ export function EmailTemplateFieldset({
 											</fieldset>
 										</div>
 									</div> */}
-									<div>
-										<Label>Schedule email</Label>
-										<div className="flex items-start gap-3 pl-1 mt-2">
-											<div>
-												<Select
-													value={relativeness.value}
-													onValueChange={relativeness.change}
-												>
-													<SelectTrigger className="w-max min-w-[180px]">
-														<SelectValue placeholder="Select a time frame" />
-													</SelectTrigger>
-													<SelectContent>
-														{Object.values(Relativeness).map(rel => (
-															<SelectItem key={rel} value={rel}>
-																{capitalCase(rel)}
-															</SelectItem>
-														))}
-													</SelectContent>
-												</Select>
-												<div className="min-h-[32px] px-4 pb-3 pt-1">
-													<ErrorList errors={template.relativeness.errors} />
-												</div>
-											</div>
-											{match(relativeness.value)
-												.with(Relativeness.NOW, () => null)
-												.with(Relativeness.IN, () => (
-													<>
-														<Field
-															inputProps={{
-																...getInputProps(template.days, {
-																	type: 'number',
-																}),
-																placeholder: 'Days',
-															}}
-															labelProps={{
-																htmlFor: template.days.id,
-															}}
-															labelWrapperClassName="px-1 mt-0 flex"
-															suffix="days"
-															errors={template.days.errors}
-														/>
-														<div>
-															<Select
-																value={timeRelation.value}
-																onValueChange={timeRelation.change}
-															>
-																<SelectTrigger className="w-max min-w-[180px]">
-																	<SelectValue placeholder="Select time relation" />
-																</SelectTrigger>
-																<SelectContent>
-																	{Object.values(TimeRelation).map(
-																		timeRelation => (
-																			<SelectItem
-																				key={timeRelation}
-																				value={timeRelation}
-																			>
-																				{capitalCase(timeRelation)}
-																			</SelectItem>
-																		),
-																	)}
-																</SelectContent>
-															</Select>
-															<div className="min-h-[32px] px-4 pb-3 pt-1">
-																<ErrorList
-																	errors={template.timeRelation.errors}
-																/>
-															</div>
-														</div>
-														<div>
-															<Select
-																value={reference.value}
-																onValueChange={reference.change}
-															>
-																<SelectTrigger className="w-max min-w-[180px]">
-																	<SelectValue placeholder="Select reference" />
-																</SelectTrigger>
-																<SelectContent>
-																	{Object.values(Reference).map(reference => (
-																		<SelectItem
-																			key={reference}
-																			value={reference}
-																		>
-																			{capitalCase(reference)}
-																		</SelectItem>
-																	))}
-																</SelectContent>
-															</Select>
-															<div className="min-h-[32px] px-4 pb-3 pt-1">
-																<ErrorList errors={template.reference.errors} />
-															</div>
-														</div>
-													</>
-												))
-												.with(Relativeness.ON, () => (
-													// <Field
-													// 	inputProps={{
-													// 		...getInputProps(template.sendAt, {
-													// 			type: 'datetime-local',
-													// 		}),
-													// 		placeholder: 'Send at',
-													// 	}}
-													// 	labelProps={{
-													// 		htmlFor: template.sendAt.id,
-													// 	}}
-													// 	labelWrapperClassName="px-1 mt-0 flex"
-													// 	errors={template.sendAt.errors}
-													// />
-													<>
-														<DateTimePicker
-															startDate={template.sendAt}
-															endDate={template.sendAt}
-															isSingleDay={true}
-														/>
-														<span className="h-9 flex items-center">
-															{event.timezone}
-														</span>
-													</>
-												))
-												.run()}
-										</div>
-									</div>
+					<div className="mt-3">
+						<Label>Schedule email</Label>
+						<div className="flex items-start gap-3 mt-2">
+							<div>
+								<Select
+									value={relativeness.value}
+									onValueChange={relativeness.change}
+								>
+									<SelectTrigger className="w-max min-w-[180px]">
+										<SelectValue placeholder="Select a time frame" />
+									</SelectTrigger>
+									<SelectContent>
+										{Object.values(Relativeness).map(rel => (
+											<SelectItem key={rel} value={rel}>
+												{capitalCase(rel)}
+											</SelectItem>
+										))}
+									</SelectContent>
+								</Select>
+								<div className="min-h-[32px] px-4 pb-3 pt-1">
+									<ErrorList errors={template.relativeness.errors} />
 								</div>
-								<Field
-									inputProps={{
-										...getInputProps(template.subject, {
-											type: 'text',
-										}),
-										placeholder: 'Subject line',
-									}}
-									labelProps={{
-										children: <span className="px-1">Subject</span>,
-										htmlFor: template.subject.id,
-									}}
-									labelWrapperClassName="px-1 flex"
-									errors={template.subject.errors}
-								/>
-								<Field
-									inputProps={{
-										...getInputProps(template.previewText, {
-											type: 'text',
-										}),
-										placeholder: 'Pre header',
-									}}
-									labelProps={{
-										children: <span className="px-1">Preview text</span>,
-										htmlFor: template.previewText.id,
-									}}
-									labelWrapperClassName="px-1 flex"
-									errors={template.previewText.errors}
-								/>
-								{preview ? (
-									<iframe
-										title="Email Preview"
-										srcDoc={preview}
-										style={{width: '100%', border: 'none', minHeight: '750px'}}
-										className={cn('grow shrink-0')}
-										sandbox="allow-same-origin allow-scripts"
-										ref={ref}
-										onLoad={adjustSize}
-									/>
-								) : (
-									<EmailEditor
-										ref={emailEditorRef}
-										onReady={onReady}
-										minHeight="750px"
-										options={{
-											displayMode: 'email',
-											user: {
-												id: userId,
-											},
-											projectId: 227009,
-											editor: {
-												autoSelectOnDrop: true,
-											},
-											features: {
-												audit: true,
-												preview: false,
-											},
-											appearance: {
-												theme: 'modern_light',
-												loader: {
-													html: renderToString(
-														<Spinner
-															active
-															className="[&>path]:fill-primary size-6"
-														/>,
-													),
-													css,
-												},
-											},
-										}}
-										style={{
-											borderRadius: '16px',
-											flexGrow: '1 !important',
-											padding: '0 0.25rem',
-										}}
-									/>
-								)}
-
-								<div className="mt-3 flex gap-3 justify-end">
-									<Button
-										type="button"
-										variant="outline"
-										onClick={handleOnClick}
-										className="items-center gap-2 bg-transparent"
-									>
-										<span>{preview ? 'Hide' : 'Show'} preview</span>
-										{preview ? (
-											<ViewOffSlashIcon className="size-4" />
-										) : (
-											<ViewIcon className="size-4" />
-										)}
-									</Button>
-									<Button
-										type="button"
-										variant="default"
-										onClick={sendTestEmail}
-										disabled={isPending}
-										className="items-center gap-2"
-									>
-										<span>Send test email</span>
-										<Spinner
-											active={isLoading}
-											className="[&>path]:fill-gray-400 size-4"
+							</div>
+							{match(relativeness.value)
+								.with(Relativeness.NOW, () => null)
+								.with(Relativeness.IN, () => (
+									<>
+										<Field
+											inputProps={{
+												...getInputProps(template.days, {
+													type: 'number',
+												}),
+												placeholder: 'Days',
+											}}
+											labelProps={{
+												htmlFor: template.days.id,
+											}}
+											labelWrapperClassName="px-1 mt-0 flex"
+											suffix="days"
+											errors={template.days.errors}
 										/>
-									</Button>
-								</div>
-							</>
-						) : (
-							<Spinner active className="[&>path]:fill-primary size-6" />
-						)}
-					</AccordionContent>
-				</AccordionItem>
-			</Accordion>
+										<div>
+											<Select
+												value={timeRelation.value}
+												onValueChange={timeRelation.change}
+											>
+												<SelectTrigger className="w-max min-w-[180px]">
+													<SelectValue placeholder="Select time relation" />
+												</SelectTrigger>
+												<SelectContent>
+													{Object.values(TimeRelation).map(timeRelation => (
+														<SelectItem key={timeRelation} value={timeRelation}>
+															{capitalCase(timeRelation)}
+														</SelectItem>
+													))}
+												</SelectContent>
+											</Select>
+											<div className="min-h-[32px] px-4 pb-3 pt-1">
+												<ErrorList errors={template.timeRelation.errors} />
+											</div>
+										</div>
+										<div>
+											<Select
+												value={reference.value}
+												onValueChange={reference.change}
+											>
+												<SelectTrigger className="w-max min-w-[180px]">
+													<SelectValue placeholder="Select reference" />
+												</SelectTrigger>
+												<SelectContent>
+													{Object.values(Reference).map(reference => (
+														<SelectItem key={reference} value={reference}>
+															{capitalCase(reference)}
+														</SelectItem>
+													))}
+												</SelectContent>
+											</Select>
+											<div className="min-h-[32px] px-4 pb-3 pt-1">
+												<ErrorList errors={template.reference.errors} />
+											</div>
+										</div>
+									</>
+								))
+								.with(Relativeness.ON, () => (
+									<>
+										<DateTimePicker
+											startDate={template.sendAt}
+											endDate={template.sendAt}
+											isSingleDay={true}
+										/>
+										<span className="h-9 flex items-center">
+											{event.timezone}
+										</span>
+									</>
+								))
+								.run()}
+						</div>
+					</div>
+
+					<Field
+						inputProps={{
+							...getInputProps(template.subject, {
+								type: 'text',
+							}),
+							placeholder: 'Subject line',
+						}}
+						labelProps={{
+							children: 'Subject',
+							htmlFor: template.subject.id,
+						}}
+						labelWrapperClassName="flex"
+						errors={template.subject.errors}
+					/>
+					<Field
+						inputProps={{
+							...getInputProps(template.previewText, {
+								type: 'text',
+							}),
+							placeholder: 'Pre header',
+						}}
+						labelProps={{
+							children: 'Preview text',
+							htmlFor: template.previewText.id,
+						}}
+						labelWrapperClassName="flex"
+						errors={template.previewText.errors}
+					/>
+					{preview ? (
+						<iframe
+							title="Email Preview"
+							srcDoc={preview}
+							style={{width: '100%', border: 'none', minHeight: '750px'}}
+							className={cn('grow shrink-0')}
+							sandbox="allow-same-origin allow-scripts"
+							ref={ref}
+							onLoad={adjustSize}
+						/>
+					) : (
+						<EmailEditor
+							ref={emailEditorRef}
+							onReady={onReady}
+							minHeight="750px"
+							options={{
+								displayMode: 'email',
+								user: {
+									id: userId,
+								},
+								projectId: 227009,
+								editor: {
+									autoSelectOnDrop: true,
+								},
+								features: {
+									audit: true,
+									preview: false,
+								},
+								appearance: {
+									theme: 'modern_light',
+									loader: {
+										html: renderToString(
+											<Spinner
+												active
+												className="[&>path]:fill-primary size-6"
+											/>,
+										),
+										css,
+									},
+								},
+							}}
+							style={{
+								borderRadius: '16px',
+								flexGrow: '1 !important',
+								padding: '0 0.25rem',
+							}}
+						/>
+					)}
+
+					<div className="mt-3 flex gap-3 justify-end">
+						<Button
+							type="button"
+							variant="outline"
+							onClick={handleOnClick}
+							className="items-center gap-2 bg-transparent"
+						>
+							<span>{preview ? 'Hide' : 'Show'} preview</span>
+							{preview ? (
+								<ViewOffSlashIcon className="size-4" />
+							) : (
+								<ViewIcon className="size-4" />
+							)}
+						</Button>
+						<Button
+							type="button"
+							variant="default"
+							onClick={sendTestEmail}
+							disabled={isPending}
+							className="items-center gap-2"
+						>
+							<span>Send test email</span>
+							<Spinner
+								active={isLoading}
+								className="[&>path]:fill-gray-400 size-4"
+							/>
+						</Button>
+					</div>
+				</>
+			) : (
+				<Spinner active className="[&>path]:fill-primary size-6" />
+			)}
 		</fieldset>
 	)
 }

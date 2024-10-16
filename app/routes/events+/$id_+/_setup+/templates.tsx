@@ -1,6 +1,5 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {ArrowLeft01Icon, Mail01Icon} from '@hugeicons/react'
-import {ChevronRightIcon} from '@radix-ui/react-icons'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {Link, Outlet, useLoaderData, useMatches} from '@remix-run/react'
 import {Fragment} from 'react/jsx-runtime'
@@ -39,8 +38,6 @@ const BreadcrumbHandleMatch = BreadcrumFunction.or(
 export const handle = {
 	breadcrumb: (
 		<div className="flex items-center gap-1">
-			<span>Templates</span>
-			<ChevronRightIcon />
 			<span>All channels</span>
 		</div>
 	),
@@ -147,12 +144,9 @@ export default function Templates() {
 		.filter(Boolean) as {id: string; to: string; children: React.ReactNode}[]
 
 	return (
-		<>
-			<div className="flex items-center justify-between">
-				<Link
-					to={`/events/${eventId}`}
-					className="flex items-center gap-1 mb-6"
-				>
+		<div className="space-y-3">
+			<div className="flex items-center justify-between mt-3">
+				<Link to={`/events/${eventId}`} className="flex items-center gap-1">
 					<ArrowLeft01Icon className="size-4" />
 					<span>back to event</span>
 				</Link>
@@ -172,7 +166,7 @@ export default function Templates() {
 				</div>
 			</div>
 			<H1 className="mb-3">Build your templates</H1>
-			<h2 className="text-lg font-semibold mb-10">
+			<h2 className="text-lg font-semibold !mt-2">
 				Choose the channel for which you want to build out a template.
 			</h2>
 			<Breadcrumb className="mb-10">
@@ -196,6 +190,6 @@ export default function Templates() {
 				</BreadcrumbList>
 			</Breadcrumb>
 			<Outlet />
-		</>
+		</div>
 	)
 }

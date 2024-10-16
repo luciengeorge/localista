@@ -283,10 +283,7 @@ export default function Guests() {
 	return (
 		<div className="flex flex-col h-full">
 			<div className="flex items-center justify-between">
-				<Link
-					to={`/events/${eventId}`}
-					className="flex items-center gap-1 mb-6"
-				>
+				<Link to={`/events/${eventId}`} className="flex items-center gap-1">
 					<ArrowLeft01Icon className="size-4" />
 					<span>back to event</span>
 				</Link>

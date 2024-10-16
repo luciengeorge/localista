@@ -543,7 +543,7 @@ export default function Template() {
 						</TabsTrigger>
 					))}
 				</TabsList>
-				<TabsContent value={tab}>
+				<TabsContent value={tab} className="outline-none" tabIndex={-1}>
 					{match(slug)
 						// .with(SlugSchema.Enum.instagram, () => (
 						// 	<InstagramTemplates slug={slug} eventId={eventId} templates={templates} type={tab} timezone={event.timezone} />

@@ -697,7 +697,7 @@ export function EventForm({
 							</div>
 						</fieldset>
 
-						<Field
+						{/* <Field
 							inputProps={{
 								...getInputProps(fields.capacity, {type: 'number'}),
 								placeholder: 'Maximum capacity',
@@ -708,7 +708,7 @@ export function EventForm({
 								className: 'text-secondary-700',
 							}}
 							errors={fields.capacity.errors}
-						/>
+						/> */}
 
 						<TipTapEditorField
 							textareaProps={{...getTextareaProps(fields.description)}}
