@@ -21,7 +21,7 @@ export default function ColorInput({
 	colorSuggestions,
 	inputProps,
 }: Props) {
-	const iid = id ?? `${Math.random().toString(16).slice(2)}`
+	const iid = id ?? `id-${Math.random().toString(16).slice(2)}`
 	// * iid (Input ID), either provided or randomly generated
 
 	const [colorPickerOpen, setColorPickerOpen] = useState<boolean>(false)
@@ -62,6 +62,8 @@ export default function ColorInput({
 	useEffect(() => {
 		document.body.classList.add('!pointer-events-auto')
 
+		console.log('id <changed></changed>')
+
 		const callbacks = [closePalleteOnOutsideClick, closePickerOnOutsideClick]
 
 		callbacks.forEach(callback => {
@@ -93,7 +95,7 @@ export default function ColorInput({
 					<Button
 						type="button"
 						variant={null}
-						id={`title-color-pallete-toggle`}
+						id={`${iid}-color-pallete-toggle`}
 						onClick={() => setColorPalleteOpen(!colorPalleteOpen)}
 						className="p-1 !bg-transparent !border-none !outline-none"
 					>
@@ -106,7 +108,7 @@ export default function ColorInput({
 				<Button
 					type="button"
 					variant={null}
-					id={`title-color-picker-toggle`}
+					id={`${iid}-color-picker-toggle`}
 					onClick={() => setColorPickerOpen(!colorPickerOpen)}
 					className="p-1 !bg-transparent !border-none !outline-none"
 				>
@@ -118,7 +120,7 @@ export default function ColorInput({
 			</div>
 			{colorSuggestions ? (
 				<ScrollArea
-					id={`title-color-pallete`}
+					id={`${iid}-color-pallete`}
 					className={`!absolute bottom-0 right-0 translate-y-[calc(100%+8px)] z-[2]
                       w-[150px] max-h-[200px] overflow-y-auto h-fit flex flex-col bg-white rounded-lg border border-secondary
                       ${colorPalleteOpen ? '' : 'opacity-0 pointer-events-none touch-none'}`}
@@ -143,7 +145,7 @@ export default function ColorInput({
 				</ScrollArea>
 			) : null}
 			<HexColorPicker
-				id={`title-color-picker`}
+				id={`${iid}-color-picker`}
 				color={value}
 				onChange={onValueChange}
 				className={`${colorPickerOpen ? '' : 'opacity-0 pointer-events-none touch-none'}
