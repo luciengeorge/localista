@@ -290,7 +290,7 @@ model EventConfig {
   accentColor    String
   textColor      String
   fontSize       String
-  fontFamily     String
+  fontFamily     String?
   showAttendance Boolean
   event          Event  @relation(fields: [eventId], references: [id])
   eventId        String

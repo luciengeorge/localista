@@ -34,7 +34,6 @@ const EventConfigForm = (props: Props) => {
 	const {id, event} = useLoaderData<typeof loader>()
 	const eventConfig = event.eventConfig
 	const eventId = id
-	console.log('event config form id', id)
 	const closePalletesOnOutsideClick = useCallback((e: MouseEvent) => {
 		if (e.target) {
 			const target = e.target as HTMLElement
@@ -79,16 +78,15 @@ const EventConfigForm = (props: Props) => {
 			accentColor: eventConfig?.accentColor ?? '#ea560c', // * localista orange hexCode
 			bgColor: eventConfig?.bgColor ?? '#F5EDE5',
 			fontSize: eventConfig?.fontSize ?? '20px',
-			fontFamily: eventConfig?.fontFamily ?? 'Arial',
+			fontFamily: eventConfig?.fontFamily,
 			showAttendance: eventConfig?.showAttendance ?? true,
 		},
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: EventConfigSchema})
 		},
-		onSubmit() {
-			console.log('submitting')
-		},
 	})
+
+	console.log(fields.fontFamily.value)
 
 	const bgColorControl = useInputControl(fields.bgColor)
 	const [bgColorPalleteOpen, setBgColorPalleteOpen] = useState<boolean>(false)
@@ -246,16 +244,21 @@ const EventConfigForm = (props: Props) => {
 					<Select
 						{...getInputProps(fields.fontFamily, {type: 'text'})}
 						onValueChange={(newValue: string) =>
-							fontFamilyControl.change(newValue)
+							fontFamilyControl.change(
+								newValue === 'default' ? undefined : newValue,
+							)
 						}
-						defaultValue={availableFonts[0].cssName}
+						value={fontFamilyControl.value ?? 'default'}
 					>
 						<SelectTrigger onClick={e => false}>
-							<SelectValue placeholder="Select a font" />
+							<SelectValue placeholder="Default" />
 						</SelectTrigger>
 						<SelectContent>
 							<SelectGroup>
 								<SelectLabel>Fonts</SelectLabel>
+								<SelectItem key={`font-option-default`} value={'default'}>
+									Default
+								</SelectItem>
 								{availableFonts.map(font => (
 									<SelectItem
 										key={`font-option-${font.name}`}
@@ -276,34 +279,25 @@ const EventConfigForm = (props: Props) => {
 
 			<div className="flex flex-col mb-4">
 				<label htmlFor={fields.fontSize.id}>Text Size</label>
-				<Select
-					{...getInputProps(fields.fontSize, {type: 'text'})}
-					onValueChange={(newValue: string) => fontSizeControl.change(newValue)}
-					defaultValue={fontSizes[0].value}
-				>
-					<SelectTrigger onClick={e => false}>
-						<SelectValue
-							placeholder="Select a text size"
-							defaultValue={fontSizes[0].value}
-						/>
-					</SelectTrigger>
-					<SelectContent>
-						<SelectGroup>
-							<SelectLabel>Text Size</SelectLabel>
-							{fontSizes.map(size => (
-								<SelectItem key={`font-option-${size.name}`} value={size.value}>
-									<p
-										style={{
-											fontSize: `${size.value} !important`,
-										}}
-									>
-										{size.name}
-									</p>
-								</SelectItem>
-							))}
-						</SelectGroup>
-					</SelectContent>
-				</Select>
+				<div className="flex flex-col gap-y-2">
+					{fontSizes.map(size => (
+						<Button
+							key={`font-size-group-${size.name}`}
+							type="button"
+							onClick={() => fontSizeControl.change(size.value)}
+							variant={
+								fontSizeControl.value === size.value ? 'outline' : 'ghost'
+							}
+							className="flex items-center gap-x-6 border border-secondary rounded-md p-2 h-fit"
+							style={{
+								fontFamily: fontFamilyControl.value,
+								fontSize: size.value,
+							}}
+						>
+							{size.name}
+						</Button>
+					))}
+				</div>
 				<ErrorList errors={fields.fontSize.errors} />
 			</div>
 

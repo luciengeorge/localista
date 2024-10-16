@@ -61,7 +61,7 @@ export const EventConfigSchema = z.object({
 	accentColor: z.string().regex(hexColorRegexp, 'Invalid color format'),
 	textColor: z.string().regex(hexColorRegexp, 'Invalid color format'),
 	fontSize: z.string().regex(fontSizeRegexp, 'Invalid font size format'),
-	fontFamily: z.string(), // * no strict validation as if no font matches we will use fallback
+	fontFamily: z.string().nullable(),
 	showAttendance: z.boolean(),
 })
 
@@ -85,9 +85,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 		)
 	}
 
-	const {...configData} = submission.value
-
-	console.log('submission value', submission.value)
+	const {fontFamily, ...configData} = submission.value
 
 	await prisma
 		.$transaction(async () => {
@@ -96,9 +94,11 @@ export async function action({request, params}: ActionFunctionArgs) {
 					where: {eventId}, // Assuming `eventId` is unique in the `eventConfig` table
 					update: {
 						...configData,
+						fontFamily: fontFamily ?? undefined,
 					},
 					create: {
 						...configData,
+						fontFamily: fontFamily ?? null,
 						eventId,
 					},
 				})
