@@ -567,25 +567,53 @@ const EventConfigForm = (props: Props) => {
 								onValueChange={onFontSearchChange}
 							/>
 							<CommandList className="w-full">
-								<CommandEmpty>No results found.</CommandEmpty>
+								{!fontFetcher.data?.results ? (
+									<CommandEmpty>No results found.</CommandEmpty>
+								) : (
+									''
+								)}
 								<CommandGroup>
-									{fontFetcher.data?.results?.map(result => (
-										<CommandItem
-											key={result}
-											value={result}
-											onSelect={() => fontFamilyControl.change(result)}
-										>
-											<Tick02Icon
-												className={cn(
-													'mr-2 h-4 w-4',
-													fontFamilyControl.value === result
-														? 'opacity-100'
-														: 'opacity-0',
-												)}
-											/>
-											{result}
-										</CommandItem>
-									))}
+									{fontFetcher.data?.results ? (
+										<>
+											{fontFetcher.data?.results?.map(result => (
+												<CommandItem
+													key={result}
+													value={result}
+													onSelect={() => fontFamilyControl.change(result)}
+												>
+													<Tick02Icon
+														className={cn(
+															'mr-2 h-4 w-4',
+															fontFamilyControl.value === result
+																? 'opacity-100'
+																: 'opacity-0',
+														)}
+													/>
+													{result}
+												</CommandItem>
+											))}
+										</>
+									) : (
+										<>
+											{presetFonts.map(font => (
+												<CommandItem
+													key={font}
+													value={font}
+													onSelect={() => fontFamilyControl.change(font)}
+												>
+													<Tick02Icon
+														className={cn(
+															'mr-2 h-4 w-4',
+															fontFamilyControl.value === font
+																? 'opacity-100'
+																: 'opacity-0',
+														)}
+													/>
+													{font}
+												</CommandItem>
+											))}
+										</>
+									)}
 								</CommandGroup>
 							</CommandList>
 						</Command>

@@ -18,6 +18,13 @@ const FamiliesResponseSchema = z.record(z.string(), z.string())
 
 async function getFontResults(query: string) {
 	try {
+		if (query === '') {
+			return {
+				status: 'success',
+				results: [],
+			}
+		}
+
 		const availableFamiliesResponse = await ky
 			.get('https://api.fontsource.org/fontlist?family')
 			.json<z.infer<typeof FamiliesResponseSchema>>()
