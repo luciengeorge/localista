@@ -7,6 +7,7 @@ import {
 } from '@remix-run/node'
 import ky from 'ky'
 import {z} from 'zod'
+import {type ComboboxRecord} from '~/components/forms'
 import {requireUser} from '~/utils/auth.server'
 import {validateCSRF} from '~/utils/csrf.server'
 
@@ -14,26 +15,39 @@ const QuerySchema = z.object({
 	query: z.string(),
 })
 
-const FamiliesResponseSchema = z.record(z.string(), z.string())
+const PredictionSchema = z.object({
+	description: z.string(),
+	place_id: z.string(),
+})
 
-async function getFontResults(query: string) {
+const ResponseSchema = z.object({
+	predictions: z.array(PredictionSchema),
+	status: z.string(),
+})
+
+async function getPredictions(query: string) {
 	try {
-		const availableFamiliesResponse = await ky
-			.get('https://api.fontsource.org/fontlist?family')
-			.json<z.infer<typeof FamiliesResponseSchema>>()
-
-		const matchingFamilies = Object.values(availableFamiliesResponse).filter(
-			family => family.toLowerCase().includes(query.toLowerCase()),
-		)
+		const response = await ky
+			.get('https://maps.googleapis.com/maps/api/place/autocomplete/json', {
+				searchParams: {
+					input: query,
+					key: process.env.GOOGLE_MAPS_API_KEY,
+					fields: 'description,place_id',
+				},
+			})
+			.json<z.infer<typeof ResponseSchema>>()
 
 		return {
 			status: 'success',
-			results: matchingFamilies,
+			predictions: response.predictions.map(prediction => ({
+				value: prediction.place_id,
+				name: prediction.description,
+			})),
 		}
 	} catch {
 		return {
 			status: 'error',
-			results: [],
+			predictions: [],
 		}
 	}
 }
@@ -51,14 +65,13 @@ export async function action({request}: ActionFunctionArgs) {
 
 	const submission = parseWithZod(formData, {schema: QuerySchema})
 	if (submission.status !== 'success') {
-		return data({status: 'error', results: []} as const, {
-			status: submission.status === 'error' ? 400 : 200,
-		})
+		return data(
+			{status: 'error', predictions: [] as ComboboxRecord[]} as const,
+			{status: submission.status === 'error' ? 400 : 200},
+		)
 	}
-
-	const fontResultsData = await getFontResults(submission.value.query)
-
-	return data({...fontResultsData, status: 'success'} as const, {
-		status: fontResultsData.status === 'success' ? 200 : 500,
+	const predictionsData = await getPredictions(submission.value.query)
+	return data({...predictionsData, status: 'success'} as const, {
+		status: predictionsData.status === 'success' ? 200 : 500,
 	})
 }

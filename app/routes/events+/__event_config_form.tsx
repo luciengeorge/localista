@@ -5,27 +5,34 @@ import {
 	useInputControl,
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {ColorPickerIcon, PaintBoardIcon} from '@hugeicons/react'
+import {
+	ColorPickerIcon,
+	PaintBoardIcon,
+	Tick02Icon,
+	UnfoldMoreIcon,
+} from '@hugeicons/react'
 import {useFetcher, useLoaderData} from '@remix-run/react'
 import {useCallback, useEffect, useState} from 'react'
 import {HexColorPicker} from 'react-colorful'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {ErrorList, Form} from '~/components/forms'
+import {Label} from '~/components/label'
 import {Button} from '~/components/ui/button'
-import {Input} from '~/components/ui/input'
-import {ScrollArea} from '~/components/ui/scroll-area'
 import {
-	Select,
-	SelectContent,
-	SelectGroup,
-	SelectItem,
-	SelectLabel,
-	SelectTrigger,
-	SelectValue,
-} from '~/components/ui/select'
+	Command,
+	CommandEmpty,
+	CommandGroup,
+	CommandInput,
+	CommandItem,
+	CommandList,
+} from '~/components/ui/command'
+import {Input} from '~/components/ui/input'
+import {Popover, PopoverContent, PopoverTrigger} from '~/components/ui/popover'
+import {ScrollArea} from '~/components/ui/scroll-area'
 import {type action as fontAction} from '~/routes/api+/fonts+/search'
 import {getContrastingTextColor} from '~/utils/colors'
-import {availableFonts, EventConfigSchema, fontSizes} from './$id.eventConfig'
+import {cn} from '~/utils/misc'
+import {EventConfigSchema, fontSizes} from './$id.eventConfig'
 import {type loader} from './p.$id'
 
 const presetColors = [
@@ -199,9 +206,8 @@ const EventConfigForm = (props: Props) => {
 		useState<boolean>(false)
 
 	const fontFamilyControl = useInputControl(fields.fontFamily)
-	const selectedFontObject = fontFamilyControl.value
-		? availableFonts.find(font => font.cssName === fontFamilyControl.value)!
-		: availableFonts[0]
+	const [fontFamilyPopoverOpen, setFontFamilyPopoverOpen] =
+		useState<boolean>(false)
 
 	const fontSizeControl = useInputControl(fields.fontSize)
 
@@ -534,45 +540,57 @@ const EventConfigForm = (props: Props) => {
 			</div>
 
 			<div className="flex flex-col mb-4">
-				<label htmlFor={fields.fontFamily.id}>Font</label>
-				<div
-					style={{
-						fontFamily: `${selectedFontObject.cssName}, ${selectedFontObject.serif ? 'serif' : 'sans-serif'}`,
-					}}
+				<Popover
+					open={fontFamilyPopoverOpen}
+					onOpenChange={setFontFamilyPopoverOpen}
 				>
-					<Select
-						{...getInputProps(fields.fontFamily, {type: 'text'})}
-						onValueChange={(newValue: string) =>
-							fontFamilyControl.change(
-								newValue === 'default' ? undefined : newValue,
-							)
-						}
+					<Label>Font</Label>
+					<PopoverTrigger
+						className={cn(
+							'w-full flex items-center justify-between h-9 rounded-md border border-input bg-white/50 px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-gray-400 focus:!border-input focus:!outline-none focus:!ring-1 focus:!ring-ring focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 mt-2',
+							{'!text-gray-400': false},
+						)}
 					>
-						<SelectTrigger>
-							<SelectValue>{fontFamilyControl.value || 'Default'}</SelectValue>
-						</SelectTrigger>
-						<SelectContent>
-							<SelectGroup>
-								<SelectLabel>Fonts</SelectLabel>
-								<SelectItem key={`font-option-default`} value={'default'}>
-									Default
-								</SelectItem>
-								{availableFonts.map(font => (
-									<SelectItem
-										key={`font-option-${font.name}`}
-										value={font.cssName.toString()}
-										style={{
-											fontFamily: `${font.cssName}, ${font.serif ? 'serif' : 'sans-serif'}`,
-										}}
-									>
-										{font.name}
-									</SelectItem>
-								))}
-							</SelectGroup>
-						</SelectContent>
-					</Select>
-				</div>
-				<ErrorList errors={fields.fontFamily.errors} />
+						{fontFamilyControl.value ? `${fontFamilyControl.value}` : 'Default'}
+						<UnfoldMoreIcon className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+					</PopoverTrigger>
+					<div className={cn('min-h-[32px] px-4 pb-3 pt-1')}>
+						<ErrorList
+							id={fields.fontFamily.id}
+							errors={fields.fontFamily.errors}
+						/>
+					</div>
+					<PopoverContent className="w-[var(--radix-popover-trigger-width)] max-w-full">
+						<Command shouldFilter={false}>
+							<CommandInput
+								placeholder="Search for a font"
+								onValueChange={onFontSearchChange}
+							/>
+							<CommandList className="w-full">
+								<CommandEmpty>No results found.</CommandEmpty>
+								<CommandGroup>
+									{fontFetcher.data?.results?.map(result => (
+										<CommandItem
+											key={result}
+											value={result}
+											onSelect={() => fontFamilyControl.change(result)}
+										>
+											<Tick02Icon
+												className={cn(
+													'mr-2 h-4 w-4',
+													fontFamilyControl.value === result
+														? 'opacity-100'
+														: 'opacity-0',
+												)}
+											/>
+											{result}
+										</CommandItem>
+									))}
+								</CommandGroup>
+							</CommandList>
+						</Command>
+					</PopoverContent>
+				</Popover>
 			</div>
 
 			<div className="flex flex-col mb-4">
