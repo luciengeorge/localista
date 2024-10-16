@@ -2,6 +2,10 @@ import {SourceCodeIcon, UserMultipleIcon} from '@hugeicons/react'
 import {NavLink, Outlet, useLocation} from '@remix-run/react'
 import {cn} from '~/utils/misc'
 
+import type {MetaFunction} from '@remix-run/node'
+
+export const meta: MetaFunction = () => []
+
 export default function Settings() {
 	const location = useLocation()
 	const pathName = location.pathname

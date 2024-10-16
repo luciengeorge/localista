@@ -2,7 +2,7 @@ import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
 import {
-	unstable_data as data,
+	data,
 	redirect,
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
@@ -24,6 +24,7 @@ import {redirectWithToast} from '~/utils/toast.server.ts'
 import {verifySessionStorage} from '~/utils/verify.server.ts'
 import {type VerifyFunctionArgs} from './verify.tsx'
 
+import {Logo} from '~/components/icons/logo.tsx'
 import {validatePostRequest} from '~/utils/forms.server.ts'
 
 const resetPasswordUsernameSessionKey = 'resetPasswordUsername'
@@ -164,6 +165,7 @@ export default function ResetPassword() {
 	return (
 		<>
 			<div className="flex w-full flex-col items-center gap-6">
+				<Logo className="size-20 [&>path.fill-secondary-300]:fill-primary" />
 				<h2 className="text-center leading-9 tracking-tight text-gray-900">
 					Reset your password
 				</h2>

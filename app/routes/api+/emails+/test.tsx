@@ -1,5 +1,5 @@
 import {parseWithZod} from '@conform-to/zod'
-import {type ActionFunctionArgs, unstable_data as data} from '@remix-run/node'
+import {type ActionFunctionArgs, data} from '@remix-run/node'
 import {format, getTime} from 'date-fns'
 import {convert} from 'html-to-text'
 import {z} from 'zod'
@@ -98,11 +98,10 @@ export async function action({request}: ActionFunctionArgs) {
 	}
 
 	const {html, subject, previewText, event} = submission.value
-	const [firstName, lastName] = user.name.split(' ')
 
 	const renderedHtml = Mustache.render(html, {
-		firstName,
-		lastName,
+		firstName: user.firstName,
+		lastName: user.lastName,
 		eventName: event.title,
 		eventDescription: event.description,
 		eventStartDate: format(event.startDate, 'EEEE, MMMM d, yyyy'),
@@ -112,14 +111,15 @@ export async function action({request}: ActionFunctionArgs) {
 		eventLocation: event.address ? formatAddress(event.address) : 'TBD',
 		eventLink: `${getDomainUrl(request)}/events/p/${event.id}`,
 	})
+	const name = `${user.firstName} ${user.lastName}`
 
 	const response = await sendEmail({
 		to: {
-			name: user.name,
+			name,
 			address: emailAccount.email,
 		},
 		from: {
-			name: user.name,
+			name,
 			address: emailAccount.email,
 		},
 		subject,

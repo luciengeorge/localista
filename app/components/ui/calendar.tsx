@@ -201,7 +201,6 @@ export function DateTimePicker(props: DateTimePickerProps) {
 	const onEndTimeChange = useCallback(
 		(value: string) => {
 			const [hours, minutes] = value.split(':').map(Number)
-			console.log(endDate.value)
 			if (!endDate.value) return
 
 			const newDate = new Date(endDate.value)

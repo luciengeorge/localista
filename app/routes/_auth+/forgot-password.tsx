@@ -1,17 +1,12 @@
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {
-	unstable_data as data,
-	type ActionFunctionArgs,
-	type MetaFunction,
-} from '@remix-run/node'
-import {Form, Link, useActionData} from '@remix-run/react'
-import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
-import {HoneypotInputs} from 'remix-utils/honeypot/react'
+import {data, type ActionFunctionArgs, type MetaFunction} from '@remix-run/node'
+import {Link, useActionData} from '@remix-run/react'
 import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
 import {ForgotPasswordEmail} from '~/components/emails/forgot_password_email.tsx'
-import {ErrorList, Field} from '~/components/forms.tsx'
+import {ErrorList, Field, Form} from '~/components/forms.tsx'
+import {Logo} from '~/components/icons/logo.tsx'
 import {Spinner} from '~/components/spinner.tsx'
 import {Button} from '~/components/ui/button.tsx'
 import {requireAnonymous} from '~/utils/auth.server.ts'
@@ -141,14 +136,13 @@ export default function ForgotPassword() {
 	return (
 		<>
 			<div className="flex w-full flex-col items-center gap-6">
+				<Logo className="size-20 [&>path.fill-secondary-300]:fill-primary" />
 				<h2 className="text-center leading-9 tracking-tight text-gray-900">
 					Forgot your password?
 				</h2>
 			</div>
 			<div className="w-full">
 				<Form method="POST" {...getFormProps(form)}>
-					<AuthenticityTokenInput />
-					<HoneypotInputs />
 					<Field
 						inputProps={{
 							...getInputProps(fields.email, {type: 'text'}),

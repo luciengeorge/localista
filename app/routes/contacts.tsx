@@ -1,7 +1,7 @@
 import {UserRemove02Icon} from '@hugeicons/react'
 import {CustomFieldType} from '@prisma/client'
 import {
-	unstable_data as data,
+	data,
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
 	type MetaFunction,

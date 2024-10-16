@@ -1,6 +1,6 @@
 import {
 	type ActionFunctionArgs,
-	unstable_data as data,
+	data,
 	type LoaderFunctionArgs,
 } from '@remix-run/node'
 import {

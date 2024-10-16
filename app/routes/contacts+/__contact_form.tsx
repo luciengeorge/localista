@@ -19,12 +19,7 @@ import {
 	type Tag,
 } from '@prisma/client'
 import {type ActionFunctionArgs} from '@remix-run/node'
-import {
-	Form,
-	Link,
-	unstable_data as data,
-	useActionData,
-} from '@remix-run/react'
+import {Form, Link, data, useActionData} from '@remix-run/react'
 import {captureException} from '@sentry/remix'
 import {AnimatePresence, motion} from 'framer-motion'
 import {ParseError, parsePhoneNumber} from 'libphonenumber-js/min'

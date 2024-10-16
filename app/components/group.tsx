@@ -10,7 +10,7 @@ export function Group({
 	group: Pick<Group, 'id' | 'name' | 'updatedAt'> & {
 		_count: {members: number}
 		members: Array<Member>
-		user: Pick<User, 'id' | 'name'>
+		user: Pick<User, 'id' | 'firstName' | 'lastName'>
 	}
 }) {
 	return (
@@ -42,7 +42,9 @@ export function Group({
 			</div>
 			<div className="flex items-center justify-between w-full">
 				<div className="flex items-center justify-between gap-x-2 w-full">
-					<p className="text-xs text-secondary-900">{group.user.name}</p>
+					<p className="text-xs text-secondary-900">
+						{group.user.firstName} {group.user.lastName}
+					</p>
 					<p className="text-xs text-secondary-900">
 						<time dateTime={group.updatedAt.toString()}>
 							{formatDateTime(group.updatedAt)}
