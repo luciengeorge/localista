@@ -196,7 +196,8 @@ export const meta: MetaFunction<typeof loader> = ({data}) => {
 
 export const shouldRevalidate: ShouldRevalidateFunction = () => true
 
-export async function loader({request}: LoaderFunctionArgs) {
+export async function loader({request, params}: LoaderFunctionArgs) {
+	console.log('root params', params)
 	const ENV = getEnv()
 	const user = await getUser(request)
 	const {toast, headers: toastHeaders} = await getToast(request)

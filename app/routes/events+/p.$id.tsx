@@ -63,6 +63,7 @@ import {
 	SheetTrigger,
 } from '~/components/ui/sheet'
 import {getUser} from '~/utils/auth.server'
+import {getContrastingTextColor} from '~/utils/colors'
 import {prisma} from '~/utils/db.server'
 import {sendEmail} from '~/utils/email.server'
 import {formatAddress} from '~/utils/event_address'
@@ -245,6 +246,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 				select: {
 					bgColor: true,
 					accentColor: true,
+					btnColor: true,
 					textColor: true,
 					fontSize: true,
 					fontFamily: true,
@@ -794,6 +796,11 @@ export default function PublicEvent() {
 									style={{
 										backgroundColor: eventConfig
 											? `${eventConfig.btnColor} !important`
+											: '',
+										color: eventConfig
+											? `${getContrastingTextColor(
+													eventConfig.btnColor || '#000000',
+												)} !important`
 											: '',
 									}}
 								>

@@ -134,5 +134,6 @@ export async function action({request, params}: ActionFunctionArgs) {
 	return await redirectWithToast(`/events/p/${eventId}`, {
 		title: 'Your event configuration was successfully saved!',
 		description: 'Looking good 👌',
+		status: 'success',
 	})
 }

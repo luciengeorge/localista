@@ -6,9 +6,10 @@ import {
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {ColorPickerIcon, PaintBoardIcon} from '@hugeicons/react'
-import {useLoaderData} from '@remix-run/react'
+import {useFetcher, useLoaderData} from '@remix-run/react'
 import {useCallback, useEffect, useState} from 'react'
 import {HexColorPicker} from 'react-colorful'
+import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {ErrorList, Form} from '~/components/forms'
 import {Button} from '~/components/ui/button'
 import {Input} from '~/components/ui/input'
@@ -22,6 +23,7 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from '~/components/ui/select'
+import {type action as fontAction} from '~/routes/api+/fonts+/search'
 import {getContrastingTextColor} from '~/utils/colors'
 import {availableFonts, EventConfigSchema, fontSizes} from './$id.eventConfig'
 import {type loader} from './p.$id'
@@ -45,15 +47,35 @@ const presetColors = [
 	'#646464',
 ]
 
+const presetFonts = ['Poppins', 'DM Sans', 'Roboto', 'Raleway', 'Urbanist']
+
 interface Props {
 	close: () => void
 }
 
 const EventConfigForm = (props: Props) => {
 	const {close} = props
+
 	const {id, event} = useLoaderData<typeof loader>()
-	const eventConfig = event.eventConfig
 	const eventId = id
+	const eventConfig = event.eventConfig
+
+	const fontFetcher = useFetcher<typeof fontAction>()
+	const csrfToken = useAuthenticityToken()
+
+	const onFontSearchChange = useCallback(
+		(query: string) => {
+			const formData = new FormData()
+			formData.append('query', query)
+			formData.append('csrf', csrfToken)
+			fontFetcher.submit(formData, {
+				method: 'POST',
+				action: '/api/fonts/search',
+				encType: 'multipart/form-data',
+			})
+		},
+		[fontFetcher, csrfToken],
+	)
 
 	const closePresetsOnOutsideClick = useCallback((e: MouseEvent) => {
 		if (e.target) {
