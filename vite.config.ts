@@ -42,9 +42,9 @@ export default defineConfig({
 		envOnly(),
 		dsv(),
 		sentryVitePlugin({
+			authToken: process.env.SENTRY_AUTH_TOKEN,
 			org: 'localista-ak',
 			project: 'localista',
-			url: 'https://sentry.io/',
 		}),
 	],
 	build: {
