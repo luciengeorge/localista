@@ -1,0 +1,39 @@
+import {
+	redirect,
+	type ActionFunctionArgs,
+	type LoaderFunctionArgs,
+} from '@remix-run/node'
+import {requireUser} from '~/utils/auth.server'
+
+import {invariantResponse} from '@epic-web/invariant'
+import {prisma} from '~/utils/db.server'
+import {validatePostRequest} from '~/utils/forms.server'
+import {redirectWithToast} from '~/utils/toast.server'
+
+export async function loader({request}: LoaderFunctionArgs) {
+	await requireUser(request)
+	return redirect('/settings/users')
+}
+
+export async function action({request, params}: ActionFunctionArgs) {
+	await requireUser(request)
+	await validatePostRequest(request)
+	const userId = params.id
+	invariantResponse(userId, 'User ID is required', {status: 400})
+
+	await prisma.user
+		.delete({
+			where: {id: userId},
+		})
+		.catch(async () => {
+			throw await redirectWithToast('/settings/users', {
+				title: 'User not found',
+				description: 'Could not delete user',
+				status: 'error',
+			})
+		})
+	return await redirectWithToast('/settings/users', {
+		description: 'User successfully deleted',
+		status: 'success',
+	})
+}

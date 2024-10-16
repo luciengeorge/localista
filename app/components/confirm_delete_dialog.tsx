@@ -24,6 +24,8 @@ export function ConfirmDeleteDialog({
 		| 'customField'
 		| 'task'
 		| 'guest'
+		| 'user'
+		| 'verification'
 	action?: string
 	path?: string
 }) {

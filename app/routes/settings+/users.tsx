@@ -10,11 +10,11 @@ import {useRef, useState} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
-import {parse} from 'tldts'
 import {z} from 'zod'
 import {VerificationEmail} from '~/components/emails/verification_email.tsx'
 import {ErrorList, Field} from '~/components/forms.tsx'
 import {Spinner} from '~/components/spinner.tsx'
+import {TeamMember} from '~/components/team_member.tsx'
 import {Button} from '~/components/ui/button.tsx'
 import {
 	Dialog,
@@ -22,7 +22,6 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from '~/components/ui/dialog.tsx'
-import {User} from '~/components/user.tsx'
 import {requireUser} from '~/utils/auth.server.ts'
 import {UserSchema, redirectToQueryParam} from '~/utils/auth_schemas.ts'
 import {requireClient} from '~/utils/client.server.ts'
@@ -42,6 +41,7 @@ import {
 	TableHeader,
 	TableRow,
 } from '~/components/ui/table.tsx'
+import {VerificationRow} from '~/components/verification_row.tsx'
 
 export const tenMinutes = 10 * 60 // 10 minutes in seconds
 
@@ -73,9 +73,15 @@ export async function loader({request}: LoaderFunctionArgs) {
 		where: {client: {id: client.id}},
 		select: {id: true, email: true, firstName: true, lastName: true},
 	})
-	const domain = client.domains.map(domain => domain.domain)[0]
+	const verifications = await prisma.verification.findMany({
+		where: {
+			clientId: client.id,
+		},
+		select: {id: true, target: true},
+	})
+	// const domain = client.domains.map(domain => domain.domain)[0]
 
-	return {users, domain, currentUser}
+	return {users, verifications, /*domain,*/ currentUser}
 }
 
 export async function action({request}: ActionFunctionArgs) {
@@ -96,16 +102,16 @@ export async function action({request}: ActionFunctionArgs) {
 				})
 				return z.NEVER
 			}
-			const parsedEmail = parse(data.email)
-			const domains = client.domains.map(domain => domain.domain)
-			if (!parsedEmail.hostname || !domains.includes(parsedEmail.hostname)) {
-				ctx.addIssue({
-					path: ['email'],
-					code: z.ZodIssueCode.custom,
-					message: 'The email address must belong to your organization',
-				})
-				return z.NEVER
-			}
+			// const parsedEmail = parse(data.email)
+			// const domains = client.domains.map(domain => domain.domain)
+			// if (!parsedEmail.hostname || !domains.includes(parsedEmail.hostname)) {
+			// 	ctx.addIssue({
+			// 		path: ['email'],
+			// 		code: z.ZodIssueCode.custom,
+			// 		message: 'The email address must belong to your organization',
+			// 	})
+			// 	return z.NEVER
+			// }
 		}),
 		async: true,
 	})
@@ -172,7 +178,7 @@ export async function action({request}: ActionFunctionArgs) {
 }
 
 export default function UserSettings() {
-	const {users, domain, currentUser} = useLoaderData<typeof loader>()
+	const {users, currentUser, verifications} = useLoaderData<typeof loader>()
 	const actionData = useActionData<typeof action>()
 	const [form, fields] = useForm({
 		constraint: getZodConstraint(UserSchema),
@@ -224,7 +230,7 @@ export default function UserSettings() {
 														type: 'email',
 													}),
 													autoFocus: true,
-													placeholder: `john@${domain}`,
+													placeholder: `john@gmail.com`,
 												}}
 												labelProps={{
 													htmlFor: fields.email.id,
@@ -292,12 +298,10 @@ export default function UserSettings() {
 								</TableRow>
 							</TableHeader>
 							<TableBody>
-								{users.map((user, index) => (
-									<User
+								{users.map(user => (
+									<TeamMember
 										key={user.id}
 										user={user}
-										total={users.length}
-										index={index}
 										currentUser={currentUser}
 									/>
 								))}
@@ -306,6 +310,37 @@ export default function UserSettings() {
 					</div>
 				</div>
 			</div>
+			{verifications.length > 0 ? (
+				<>
+					<h2>Pending Invitations</h2>
+					<div className="my-8 relative flex flex-col">
+						<div className="flow-root">
+							<div className="inline-block min-w-full align-middle table-wrapper">
+								<Table className="table-spacing w-full border-collapse">
+									<TableHeader>
+										<TableRow>
+											<TableHead scope="col" className="th">
+												EMAIL
+											</TableHead>
+											<TableHead scope="col" className="th">
+												<span className="sr-only">Revoke</span>
+											</TableHead>
+										</TableRow>
+									</TableHeader>
+									<TableBody>
+										{verifications.map(verification => (
+											<VerificationRow
+												verification={verification}
+												key={verification.id}
+											/>
+										))}
+									</TableBody>
+								</Table>
+							</div>
+						</div>
+					</div>
+				</>
+			) : null}
 		</div>
 	)
 }
