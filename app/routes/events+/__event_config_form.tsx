@@ -113,25 +113,51 @@ const EventConfigForm = (props: Props) => {
 			{...getFormProps(form)}
 		>
 			<div className="mb-4">
-				<label htmlFor={fields.titleColor.id}>Title Color</label>
-				<ColorInput
-					inputProps={getInputProps(fields.titleColor, {type: 'text'})}
-					value={titleColorControl.value ?? ''}
-					onValueChange={titleColorControl.change}
-					colorSuggestions={presetColors}
-				/>
-				<ErrorList errors={fields.titleColor.errors} />
+				<h3>Title</h3>
+				<div className="flex flex-col gap-2 md:flex-row md:items-center">
+					<div>
+						<label htmlFor={fields.titleColor.id}>Color</label>
+						<ColorInput
+							inputProps={getInputProps(fields.titleColor, {type: 'text'})}
+							value={titleColorControl.value ?? ''}
+							onValueChange={titleColorControl.change}
+							colorSuggestions={presetColors}
+						/>
+						<ErrorList errors={fields.titleColor.errors} />
+					</div>
+				</div>
 			</div>
 
 			<div className="mb-4">
-				<label htmlFor={fields.accentColor.id}>Header/Icon Color</label>
-				<ColorInput
-					inputProps={getInputProps(fields.accentColor, {type: 'text'})}
-					value={accentColorControl.value ?? ''}
-					onValueChange={accentColorControl.change}
-					colorSuggestions={presetColors}
-				/>
-				<ErrorList errors={fields.accentColor.errors} />
+				<h3>Header</h3>
+				<div className="flex flex-col gap-2 md:flex-row md:items-center">
+					<div>
+						<label htmlFor={fields.accentColor.id}>Color</label>
+						<ColorInput
+							inputProps={getInputProps(fields.accentColor, {type: 'text'})}
+							value={accentColorControl.value ?? ''}
+							onValueChange={accentColorControl.change}
+							colorSuggestions={presetColors}
+						/>
+						<ErrorList errors={fields.accentColor.errors} />
+					</div>
+				</div>
+			</div>
+
+			<div className="mb-4">
+				<h3>Text</h3>
+				<div className="flex flex-col gap-2 md:flex-row md:items-center">
+					<div>
+						<label htmlFor={fields.textColor.id}>Color</label>
+						<ColorInput
+							inputProps={getInputProps(fields.textColor, {type: 'text'})}
+							value={textColorControl.value ?? ''}
+							onValueChange={textColorControl.change}
+							colorSuggestions={presetColors}
+						/>
+						<ErrorList errors={fields.textColor.errors} />
+					</div>
+				</div>
 			</div>
 
 			<div className="mb-4">
@@ -143,17 +169,6 @@ const EventConfigForm = (props: Props) => {
 					colorSuggestions={presetColors}
 				/>
 				<ErrorList errors={fields.btnColor.errors} />
-			</div>
-
-			<div className="mb-4">
-				<label htmlFor={fields.textColor.id}>Text Color</label>
-				<ColorInput
-					inputProps={getInputProps(fields.textColor, {type: 'text'})}
-					value={textColorControl.value ?? ''}
-					onValueChange={textColorControl.change}
-					colorSuggestions={presetColors}
-				/>
-				<ErrorList errors={fields.textColor.errors} />
 			</div>
 
 			<div className="mb-4">

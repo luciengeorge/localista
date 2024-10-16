@@ -62,8 +62,6 @@ export default function ColorInput({
 	useEffect(() => {
 		document.body.classList.add('!pointer-events-auto')
 
-		console.log('id <changed></changed>')
-
 		const callbacks = [closePalleteOnOutsideClick, closePickerOnOutsideClick]
 
 		callbacks.forEach(callback => {
