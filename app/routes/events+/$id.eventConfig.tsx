@@ -60,6 +60,7 @@ export const EventConfigSchema = z.object({
 	bgColor: z.string().regex(hexColorRegexp, 'Invalid color format'),
 	accentColor: z.string().regex(hexColorRegexp, 'Invalid color format'),
 	textColor: z.string().regex(hexColorRegexp, 'Invalid color format'),
+	btnColor: z.string().regex(hexColorRegexp, 'Invalid color format'),
 	fontSize: z.string().regex(fontSizeRegexp, 'Invalid font size format'),
 	fontFamily: z.string().nullable(),
 	showAttendance: z.boolean(),

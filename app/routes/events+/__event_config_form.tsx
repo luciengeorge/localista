@@ -77,6 +77,7 @@ const EventConfigForm = (props: Props) => {
 		defaultValue: {
 			textColor: eventConfig?.textColor ?? '#000000',
 			accentColor: eventConfig?.accentColor ?? '#ea560c', // * localista orange hexCode
+			btnColor: eventConfig?.btnColor ?? '#ea560c',
 			bgColor: eventConfig?.bgColor ?? '#F5EDE5',
 			fontSize: eventConfig?.fontSize ?? '20px',
 			fontFamily: eventConfig?.fontFamily,
