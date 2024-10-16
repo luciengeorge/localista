@@ -552,9 +552,11 @@ export default function PublicEvent() {
 
 	const [eventConfigFormOpen, setEventConfigFormOpen] = useState<boolean>(false)
 
+	console.log(eventConfig)
+
 	return (
 		<Sheet open={eventConfigFormOpen} onOpenChange={setEventConfigFormOpen}>
-			<SheetContent className="sm:max-w-[400px]" overlay={false}>
+			<SheetContent className="sm:max-w-[400px] bg-white" overlay={false}>
 				<SheetHeader>
 					<SheetTitle>Customise Event Page</SheetTitle>
 				</SheetHeader>
@@ -565,7 +567,10 @@ export default function PublicEvent() {
 					<div className="grid grid-cols-1 md:grid-cols-2 place-content-center gap-10 w-full">
 						<div className="flex flex-col gap-6">
 							<div className="flex md:hidden items-center justify-between w-full">
-								<H1 style={{color: eventConfig?.titleColor ?? ''}}>
+								<H1
+									style={{color: eventConfig?.titleColor ?? ''}}
+									className={`${eventConfig ? (eventConfig.titleFontSize === 'smaller' ? '!text-lg' : eventConfig.titleFontSize === 'larger' ? '!text-5xl' : '') : ''}`}
+								>
 									{event.title}
 								</H1>
 								{isUserInOrg ? (
@@ -606,7 +611,8 @@ export default function PublicEvent() {
 							{event.description ? (
 								<div>
 									<h2
-										className="text-base font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3"
+										className={`font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3 text-base
+                              ${eventConfig ? (eventConfig.accentFontSize === 'smaller' ? '!text-sm' : eventConfig.accentFontSize === 'larger' ? '!text-2xl' : '') : ''}`}
 										style={{color: eventConfig?.accentColor ?? ''}}
 									>
 										Description
@@ -622,7 +628,8 @@ export default function PublicEvent() {
 							) : null}
 							<div>
 								<h2
-									className="text-base font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3"
+									className={`text-base font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3
+                              ${eventConfig ? (eventConfig.accentFontSize === 'smaller' ? '!text-sm' : eventConfig.accentFontSize === 'larger' ? '!text-2xl' : '') : ''}`}
 									style={{color: eventConfig?.accentColor ?? ''}}
 								>
 									Hosted by
@@ -637,7 +644,8 @@ export default function PublicEvent() {
 							{eventConfig && !eventConfig.showAttendance ? null : (
 								<div>
 									<h2
-										className="text-base font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3"
+										className={`text-base font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3
+                                ${eventConfig ? (eventConfig.accentFontSize === 'smaller' ? '!text-sm' : eventConfig.accentFontSize === 'larger' ? '!text-2xl' : '') : ''}`}
 										style={{color: eventConfig?.accentColor ?? ''}}
 									>
 										{event.guests.length} Going
@@ -658,8 +666,8 @@ export default function PublicEvent() {
 						<div className="flex flex-col gap-6">
 							<div className="hidden md:flex items-center w-full justify-between">
 								<H1
-									className="w-fit"
 									style={{color: eventConfig?.titleColor ?? ''}}
+									className={`${eventConfig ? (eventConfig.titleFontSize === 'smaller' ? '!text-lg' : eventConfig.titleFontSize === 'larger' ? '!text-5xl' : '') : ''}`}
 								>
 									{event.title}
 								</H1>
@@ -756,7 +764,8 @@ export default function PublicEvent() {
 								{address ? (
 									<div className="flex flex-col gap-3">
 										<h2
-											className="text-base font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3"
+											className={`text-base font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3
+                                 ${eventConfig ? (eventConfig.accentFontSize === 'smaller' ? '!text-sm' : eventConfig.accentFontSize === 'larger' ? '!text-2xl' : '') : ''}`}
 											style={{color: eventConfig?.accentColor ?? ''}}
 										>
 											Location
