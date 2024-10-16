@@ -22,6 +22,7 @@ async function getFontResults(query: string) {
 			return {
 				status: 'success',
 				results: [],
+				extra: 0,
 			}
 		}
 
@@ -29,18 +30,24 @@ async function getFontResults(query: string) {
 			.get('https://api.fontsource.org/fontlist?family')
 			.json<z.infer<typeof FamiliesResponseSchema>>()
 
-		const matchingFamilies = Object.values(availableFamiliesResponse).filter(
+		const allMatchedFamilies = Object.values(availableFamiliesResponse).filter(
 			family => family.toLowerCase().includes(query.toLowerCase()),
 		)
 
+		const firstMatchedFamilies = Object.values(availableFamiliesResponse)
+			.filter(family => family.toLowerCase().includes(query.toLowerCase()))
+			.slice(0, 5)
+
 		return {
 			status: 'success',
-			results: matchingFamilies,
+			results: firstMatchedFamilies,
+			extra: allMatchedFamilies.length - firstMatchedFamilies.length,
 		}
 	} catch {
 		return {
 			status: 'error',
 			results: [],
+			extra: 0,
 		}
 	}
 }
@@ -58,7 +65,7 @@ export async function action({request}: ActionFunctionArgs) {
 
 	const submission = parseWithZod(formData, {schema: QuerySchema})
 	if (submission.status !== 'success') {
-		return data({status: 'error', results: []} as const, {
+		return data({status: 'error', results: [], extra: 0} as const, {
 			status: submission.status === 'error' ? 400 : 200,
 		})
 	}

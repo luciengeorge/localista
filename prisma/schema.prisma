@@ -260,6 +260,7 @@ model Address {
 model EventConfig {
   id             String   @id @default(cuid())
   bgColor        String
+  titleColor     String @default("#ea560c")
   accentColor    String
   textColor      String
   btnColor       String @default("#ea560c")

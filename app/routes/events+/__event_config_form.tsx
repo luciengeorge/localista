@@ -592,9 +592,19 @@ const EventConfigForm = (props: Props) => {
 													{result}
 												</CommandItem>
 											))}
+											{fontFetcher.data?.extra > 0 ? (
+												<p className="w-full py-3 px-2 text-black/40 text-center font-semibold border-2 border-black/20 rounded mb-2">
+													+ {fontFetcher.data?.extra} more
+												</p>
+											) : (
+												''
+											)}
 										</>
 									) : (
 										<>
+											<p className="w-full py-3 px-2 text-black/40 text-center font-semibold border-2 border-black/20 rounded mb-2">
+												Or choose from our recommended
+											</p>
 											{presetFonts.map(font => (
 												<CommandItem
 													key={font}
