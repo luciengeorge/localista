@@ -5,25 +5,13 @@ import {
 	useInputControl,
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {TextFontIcon, Tick02Icon} from '@hugeicons/react'
-import {useFetcher, useLoaderData} from '@remix-run/react'
-import {useCallback, useState} from 'react'
-import {useAuthenticityToken} from 'remix-utils/csrf/react'
+import {useLoaderData} from '@remix-run/react'
+import {useState} from 'react'
 import ColorInput from '~/components/color_input'
+import FontSelect from '~/components/font_select'
 import {ErrorList, Form} from '~/components/forms'
 import {Button} from '~/components/ui/button'
-import {
-	Command,
-	CommandEmpty,
-	CommandGroup,
-	CommandInput,
-	CommandItem,
-	CommandList,
-} from '~/components/ui/command'
 import {Input} from '~/components/ui/input'
-import {Popover, PopoverContent, PopoverTrigger} from '~/components/ui/popover'
-import {type action as fontAction} from '~/routes/api+/fonts+/search'
-import {cn} from '~/utils/misc'
 import {EventConfigSchema} from './$id.eventConfig'
 import {type loader} from './p.$id'
 
@@ -58,23 +46,6 @@ const EventConfigForm = (props: Props) => {
 	const {id, event} = useLoaderData<typeof loader>()
 	const eventId = id
 	const eventConfig = event.eventConfig
-
-	const fontFetcher = useFetcher<typeof fontAction>()
-	const csrfToken = useAuthenticityToken()
-
-	const onFontSearchChange = useCallback(
-		(query: string) => {
-			const formData = new FormData()
-			formData.append('query', query)
-			formData.append('csrf', csrfToken)
-			fontFetcher.submit(formData, {
-				method: 'POST',
-				action: '/api/fonts/search',
-				encType: 'multipart/form-data',
-			})
-		},
-		[fontFetcher, csrfToken],
-	)
 
 	const [form, fields] = useForm({
 		id: 'customise-page-form',
@@ -139,88 +110,11 @@ const EventConfigForm = (props: Props) => {
 						<ErrorList errors={fields.titleColor.errors} />
 					</div>
 
-					<Popover
-						open={fontFamilyPopoverOpen}
-						onOpenChange={setFontFamilyPopoverOpen}
-					>
-						<PopoverTrigger className="w-[36px] h-auto aspect-square flex items-center justify-center rounded bg-white border border-secondary">
-							<TextFontIcon />
-						</PopoverTrigger>
-						<div className={cn('min-h-[32px] px-4 pb-3 pt-1')}>
-							<ErrorList
-								id={fields.textFont.id}
-								errors={fields.textFont.errors}
-							/>
-						</div>
-						<PopoverContent className="right-0 w-[200px]">
-							<Command shouldFilter={false}>
-								<CommandInput
-									placeholder="Search for a font"
-									onValueChange={onFontSearchChange}
-								/>
-								<CommandList className="w-full">
-									{!fontFetcher.data?.results ? (
-										<CommandEmpty>No results found.</CommandEmpty>
-									) : (
-										''
-									)}
-									<CommandGroup>
-										{fontFetcher.data?.results ? (
-											<>
-												{fontFetcher.data?.results?.map(result => (
-													<CommandItem
-														key={result}
-														value={result}
-														onSelect={() => textFontControl.change(result)}
-													>
-														<Tick02Icon
-															className={cn(
-																'mr-2 h-4 w-4',
-																textFontControl.value === result
-																	? 'opacity-100'
-																	: 'opacity-0',
-															)}
-														/>
-														{result}
-													</CommandItem>
-												))}
-												{fontFetcher.data?.extra > 0 ? (
-													<p className="w-full py-3 px-2 text-black/40 text-center font-semibold border-2 border-black/20 rounded mb-2">
-														+ {fontFetcher.data?.extra} more
-													</p>
-												) : (
-													''
-												)}
-											</>
-										) : (
-											<>
-												<p className="w-full py-3 px-2 text-black/40 text-center font-semibold border-2 border-black/20 rounded mb-2">
-													Or choose from our recommended
-												</p>
-												{presetFonts.map(font => (
-													<CommandItem
-														key={font}
-														value={font}
-														onSelect={() => textFontControl.change(font)}
-													>
-														<Tick02Icon
-															className={cn(
-																'mr-2 h-4 w-4',
-																textFontControl.value === font
-																	? 'opacity-100'
-																	: 'opacity-0',
-															)}
-														/>
-														{font}
-													</CommandItem>
-												))}
-											</>
-										)}
-									</CommandGroup>
-								</CommandList>
-							</Command>
-						</PopoverContent>
-					</Popover>
+					<FontSelect
+						value={titleFontControl.value ?? ''}
+						onValueChange={titleFontControl.change}
+						recommendedFonts={presetFonts}
+					/>
 				</div>
 			</div>
 
@@ -228,7 +122,7 @@ const EventConfigForm = (props: Props) => {
 				<h3>Header</h3>
 				<div className="flex flex-col gap-2 md:flex-row md:items-center">
 					<div>
-						<label htmlFor={fields.accentColor.id}>Color</label>
+						{/* <label htmlFor={fields.accentColor.id}>Color</label> */}
 						<ColorInput
 							inputProps={getInputProps(fields.accentColor, {type: 'text'})}
 							value={accentColorControl.value ?? ''}
@@ -237,6 +131,12 @@ const EventConfigForm = (props: Props) => {
 						/>
 						<ErrorList errors={fields.accentColor.errors} />
 					</div>
+
+					<FontSelect
+						value={accentFontControl.value ?? ''}
+						onValueChange={accentFontControl.change}
+						recommendedFonts={presetFonts}
+					/>
 				</div>
 			</div>
 
@@ -244,7 +144,7 @@ const EventConfigForm = (props: Props) => {
 				<h3>Text</h3>
 				<div className="flex flex-col gap-2 md:flex-row md:items-center">
 					<div>
-						<label htmlFor={fields.textColor.id}>Color</label>
+						{/* <label htmlFor={fields.textColor.id}>Color</label> */}
 						<ColorInput
 							inputProps={getInputProps(fields.textColor, {type: 'text'})}
 							value={textColorControl.value ?? ''}
@@ -253,6 +153,12 @@ const EventConfigForm = (props: Props) => {
 						/>
 						<ErrorList errors={fields.textColor.errors} />
 					</div>
+
+					<FontSelect
+						value={textFontControl.value ?? ''}
+						onValueChange={textFontControl.change}
+						recommendedFonts={presetFonts}
+					/>
 				</div>
 			</div>
 
