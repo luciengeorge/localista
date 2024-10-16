@@ -118,9 +118,12 @@ export default function Signup() {
 		<div className="w-full p-5">
 			<div className="flex w-full flex-col items-center gap-6">
 				<Logo className="size-20 [&>path.fill-secondary-300]:fill-primary" />
-				<h2 className="text-center leading-9 tracking-tight text-gray-900">
-					Sign up
-				</h2>
+				<div className="flex flex-col gap-3 items-center justify-center">
+					<h2 className="text-center leading-9 tracking-tight text-gray-900">
+						Welcome to Localista
+					</h2>
+					<p className="text-center">Let’s create an account.</p>
+				</div>
 			</div>
 			<div className="w-full">
 				<Form method="POST" {...getFormProps(form)}>

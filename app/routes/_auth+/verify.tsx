@@ -19,8 +19,8 @@ import {useRef} from 'react'
 import {useSpinDelay} from 'spin-delay'
 import {serverOnly$} from 'vite-env-only'
 import {z} from 'zod'
+import mailAssetUrl from '~/assets/images/mail.svg'
 import {ErrorList, Form} from '~/components/forms.tsx'
-import {Logo} from '~/components/icons/logo.tsx'
 import {Label} from '~/components/label.tsx'
 import {Spinner} from '~/components/spinner.tsx'
 import {Button} from '~/components/ui/button.tsx'
@@ -280,6 +280,7 @@ export default function Verify() {
 	const isPending = useIsPending()
 	const isLoading = useSpinDelay(isPending)
 	const actionData = useActionData<typeof action>()
+	const target = searchParams.get(targetQueryParam) ?? ''
 	const [form, fields] = useForm({
 		id: 'verify-form',
 		constraint: getZodConstraint(VerifySchema),
@@ -289,7 +290,7 @@ export default function Verify() {
 		},
 		defaultValue: {
 			[codeQueryParam]: searchParams.get(codeQueryParam) ?? '',
-			[targetQueryParam]: searchParams.get(targetQueryParam) ?? '',
+			[targetQueryParam]: target,
 			[typeQueryParam]: searchParams.get(typeQueryParam) ?? '',
 		},
 	})
@@ -299,10 +300,16 @@ export default function Verify() {
 	return (
 		<>
 			<div className="flex w-full flex-col items-center gap-6">
-				<Logo className="size-20 [&>path.fill-secondary-300]:fill-primary" />
-				<h2 className="text-center leading-9 tracking-tight text-gray-900">
-					Verify your email
-				</h2>
+				<img src={mailAssetUrl} alt="Mail" className="size-26" />
+				<div className="flex flex-col gap-3 items-center justify-center">
+					<h2 className="text-center leading-9 tracking-tight text-gray-900">
+						You've got mail
+					</h2>
+					<p className="text-center">
+						We’ve sent an email to {target}, click on the link in the email to
+						verify your account.
+					</p>
+				</div>
 			</div>
 
 			<div className="w-full">
