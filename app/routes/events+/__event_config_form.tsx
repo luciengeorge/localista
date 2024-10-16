@@ -5,13 +5,12 @@ import {
 	useInputControl,
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {Tick02Icon, UnfoldMoreIcon} from '@hugeicons/react'
+import {TextFontIcon, Tick02Icon} from '@hugeicons/react'
 import {useFetcher, useLoaderData} from '@remix-run/react'
 import {useCallback, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import ColorInput from '~/components/color_input'
 import {ErrorList, Form} from '~/components/forms'
-import {Label} from '~/components/label'
 import {Button} from '~/components/ui/button'
 import {
 	Command,
@@ -25,7 +24,7 @@ import {Input} from '~/components/ui/input'
 import {Popover, PopoverContent, PopoverTrigger} from '~/components/ui/popover'
 import {type action as fontAction} from '~/routes/api+/fonts+/search'
 import {cn} from '~/utils/misc'
-import {EventConfigSchema, fontSizes} from './$id.eventConfig'
+import {EventConfigSchema} from './$id.eventConfig'
 import {type loader} from './p.$id'
 
 const presetColors = [
@@ -82,12 +81,19 @@ const EventConfigForm = (props: Props) => {
 		constraint: getZodConstraint(EventConfigSchema),
 		defaultValue: {
 			textColor: eventConfig?.textColor ?? '#000000',
+			textFont: eventConfig?.textFont ?? 'default',
+			textFontSize: eventConfig?.textFontSize ?? 'medium',
+
 			titleColor: eventConfig?.titleColor ?? '#ea560c',
+			titleFont: eventConfig?.titleFont ?? 'default',
+			titleFontSize: eventConfig?.titleFontSize ?? 'medium',
+
 			accentColor: eventConfig?.accentColor ?? '#ea560c', // * localista orange hexCode
+			accentFont: eventConfig?.accentFont ?? 'default',
+			accentFontSize: eventConfig?.accentFontSize ?? 'medium',
+
 			btnColor: eventConfig?.btnColor ?? '#ea560c',
 			bgColor: eventConfig?.bgColor ?? '#F5EDE5',
-			fontSize: eventConfig?.fontSize ?? '20px',
-			fontFamily: eventConfig?.fontFamily,
 			showAttendance: eventConfig?.showAttendance ?? true,
 		},
 		onValidate({formData}) {
@@ -95,13 +101,20 @@ const EventConfigForm = (props: Props) => {
 		},
 	})
 
-	const bgColorControl = useInputControl(fields.bgColor)
-	const titleColorControl = useInputControl(fields.titleColor)
-	const accentColorControl = useInputControl(fields.accentColor)
-	const btnColorControl = useInputControl(fields.btnColor)
 	const textColorControl = useInputControl(fields.textColor)
-	const fontFamilyControl = useInputControl(fields.fontFamily)
-	const fontSizeControl = useInputControl(fields.fontSize)
+	const textFontControl = useInputControl(fields.textFont)
+	const textFontSizeControl = useInputControl(fields.textFontSize)
+
+	const titleColorControl = useInputControl(fields.titleColor)
+	const titleFontControl = useInputControl(fields.titleFont)
+	const titleFontSizeControl = useInputControl(fields.titleFontSize)
+
+	const accentColorControl = useInputControl(fields.accentColor)
+	const accentFontControl = useInputControl(fields.accentFont)
+	const accentFontSizeControl = useInputControl(fields.accentFontSize)
+
+	const btnColorControl = useInputControl(fields.btnColor)
+	const bgColorControl = useInputControl(fields.bgColor)
 
 	const [fontFamilyPopoverOpen, setFontFamilyPopoverOpen] =
 		useState<boolean>(false)
@@ -116,7 +129,7 @@ const EventConfigForm = (props: Props) => {
 				<h3>Title</h3>
 				<div className="flex flex-col gap-2 md:flex-row md:items-center">
 					<div>
-						<label htmlFor={fields.titleColor.id}>Color</label>
+						{/* <label htmlFor={fields.titleColor.id}>Color</label> */}
 						<ColorInput
 							inputProps={getInputProps(fields.titleColor, {type: 'text'})}
 							value={titleColorControl.value ?? ''}
@@ -125,6 +138,89 @@ const EventConfigForm = (props: Props) => {
 						/>
 						<ErrorList errors={fields.titleColor.errors} />
 					</div>
+
+					<Popover
+						open={fontFamilyPopoverOpen}
+						onOpenChange={setFontFamilyPopoverOpen}
+					>
+						<PopoverTrigger className="w-[36px] h-auto aspect-square flex items-center justify-center rounded bg-white border border-secondary">
+							<TextFontIcon />
+						</PopoverTrigger>
+						<div className={cn('min-h-[32px] px-4 pb-3 pt-1')}>
+							<ErrorList
+								id={fields.textFont.id}
+								errors={fields.textFont.errors}
+							/>
+						</div>
+						<PopoverContent className="right-0 w-[200px]">
+							<Command shouldFilter={false}>
+								<CommandInput
+									placeholder="Search for a font"
+									onValueChange={onFontSearchChange}
+								/>
+								<CommandList className="w-full">
+									{!fontFetcher.data?.results ? (
+										<CommandEmpty>No results found.</CommandEmpty>
+									) : (
+										''
+									)}
+									<CommandGroup>
+										{fontFetcher.data?.results ? (
+											<>
+												{fontFetcher.data?.results?.map(result => (
+													<CommandItem
+														key={result}
+														value={result}
+														onSelect={() => textFontControl.change(result)}
+													>
+														<Tick02Icon
+															className={cn(
+																'mr-2 h-4 w-4',
+																textFontControl.value === result
+																	? 'opacity-100'
+																	: 'opacity-0',
+															)}
+														/>
+														{result}
+													</CommandItem>
+												))}
+												{fontFetcher.data?.extra > 0 ? (
+													<p className="w-full py-3 px-2 text-black/40 text-center font-semibold border-2 border-black/20 rounded mb-2">
+														+ {fontFetcher.data?.extra} more
+													</p>
+												) : (
+													''
+												)}
+											</>
+										) : (
+											<>
+												<p className="w-full py-3 px-2 text-black/40 text-center font-semibold border-2 border-black/20 rounded mb-2">
+													Or choose from our recommended
+												</p>
+												{presetFonts.map(font => (
+													<CommandItem
+														key={font}
+														value={font}
+														onSelect={() => textFontControl.change(font)}
+													>
+														<Tick02Icon
+															className={cn(
+																'mr-2 h-4 w-4',
+																textFontControl.value === font
+																	? 'opacity-100'
+																	: 'opacity-0',
+															)}
+														/>
+														{font}
+													</CommandItem>
+												))}
+											</>
+										)}
+									</CommandGroup>
+								</CommandList>
+							</Command>
+						</PopoverContent>
+					</Popover>
 				</div>
 			</div>
 
@@ -185,123 +281,6 @@ const EventConfigForm = (props: Props) => {
 						<ErrorList errors={fields.bgColor.errors} />
 					</div>
 				</div>
-			</div>
-			<div className="flex flex-col mb-4">
-				<Popover
-					open={fontFamilyPopoverOpen}
-					onOpenChange={setFontFamilyPopoverOpen}
-				>
-					<Label>Font</Label>
-					<PopoverTrigger
-						className={cn(
-							'w-full flex items-center justify-between h-9 rounded-md border border-input bg-white/50 px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-gray-400 focus:!border-input focus:!outline-none focus:!ring-1 focus:!ring-ring focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 mt-2',
-							{'!text-gray-400': false},
-						)}
-					>
-						{fontFamilyControl.value ? `${fontFamilyControl.value}` : 'Default'}
-						<UnfoldMoreIcon className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-					</PopoverTrigger>
-					<div className={cn('min-h-[32px] px-4 pb-3 pt-1')}>
-						<ErrorList
-							id={fields.fontFamily.id}
-							errors={fields.fontFamily.errors}
-						/>
-					</div>
-					<PopoverContent className="w-[var(--radix-popover-trigger-width)] max-w-full">
-						<Command shouldFilter={false}>
-							<CommandInput
-								placeholder="Search for a font"
-								onValueChange={onFontSearchChange}
-							/>
-							<CommandList className="w-full">
-								{!fontFetcher.data?.results ? (
-									<CommandEmpty>No results found.</CommandEmpty>
-								) : (
-									''
-								)}
-								<CommandGroup>
-									{fontFetcher.data?.results ? (
-										<>
-											{fontFetcher.data?.results?.map(result => (
-												<CommandItem
-													key={result}
-													value={result}
-													onSelect={() => fontFamilyControl.change(result)}
-												>
-													<Tick02Icon
-														className={cn(
-															'mr-2 h-4 w-4',
-															fontFamilyControl.value === result
-																? 'opacity-100'
-																: 'opacity-0',
-														)}
-													/>
-													{result}
-												</CommandItem>
-											))}
-											{fontFetcher.data?.extra > 0 ? (
-												<p className="w-full py-3 px-2 text-black/40 text-center font-semibold border-2 border-black/20 rounded mb-2">
-													+ {fontFetcher.data?.extra} more
-												</p>
-											) : (
-												''
-											)}
-										</>
-									) : (
-										<>
-											<p className="w-full py-3 px-2 text-black/40 text-center font-semibold border-2 border-black/20 rounded mb-2">
-												Or choose from our recommended
-											</p>
-											{presetFonts.map(font => (
-												<CommandItem
-													key={font}
-													value={font}
-													onSelect={() => fontFamilyControl.change(font)}
-												>
-													<Tick02Icon
-														className={cn(
-															'mr-2 h-4 w-4',
-															fontFamilyControl.value === font
-																? 'opacity-100'
-																: 'opacity-0',
-														)}
-													/>
-													{font}
-												</CommandItem>
-											))}
-										</>
-									)}
-								</CommandGroup>
-							</CommandList>
-						</Command>
-					</PopoverContent>
-				</Popover>
-			</div>
-
-			<div className="flex flex-col mb-4">
-				<label htmlFor={fields.fontSize.id}>Text Size</label>
-				<div className="flex flex-col gap-y-2">
-					{fontSizes.map(size => {
-						const selected = fontSizeControl.value === size.value
-						return (
-							<Button
-								key={`font-size-group-${size.name}`}
-								type="button"
-								onClick={() => fontSizeControl.change(size.value)}
-								variant={selected ? 'outline' : 'ghost'}
-								className={`flex items-center gap-x-6 bg-white border rounded-md p-2 h-fit
-                  ${selected ? 'border-primary' : 'border-secondary'}`}
-								style={{
-									fontFamily: fontFamilyControl.value,
-									fontSize: size.value,
-								}}
-							>
-								{size.name}
-							</Button>
-						)
-					})}
-				</div>
-				<ErrorList errors={fields.fontSize.errors} />
 			</div>
 
 			<Input {...getInputProps(fields.showAttendance, {type: 'hidden'})} />
