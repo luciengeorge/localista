@@ -88,6 +88,13 @@ const EventConfigForm = (props: Props) => {
 		if (e.target) {
 			const target = e.target as HTMLElement
 			if (
+				target.id !== 'title-color-presets' &&
+				target.id !== 'title-color-presets-toggle' &&
+				!target.closest('#title-color-presets')
+			) {
+				setTitleColorPresetsOpen(false)
+			}
+			if (
 				target.id !== 'accent-color-presets' &&
 				target.id !== 'accent-color-presets-toggle' &&
 				!target.closest('#accent-color-presets')
@@ -121,6 +128,13 @@ const EventConfigForm = (props: Props) => {
 	const closePalletesOnOutsideClick = useCallback((e: MouseEvent) => {
 		if (e.target) {
 			const target = e.target as HTMLElement
+			if (
+				target.id !== 'title-color-pallete' &&
+				target.id !== 'title-color-pallete-toggle' &&
+				!target.closest('#title-color-pallete')
+			) {
+				setTitleColorPalleteOpen(false)
+			}
 			if (
 				target.id !== 'accent-color-pallete' &&
 				target.id !== 'accent-color-pallete-toggle' &&
@@ -173,6 +187,7 @@ const EventConfigForm = (props: Props) => {
 		constraint: getZodConstraint(EventConfigSchema),
 		defaultValue: {
 			textColor: eventConfig?.textColor ?? '#000000',
+			titleColor: eventConfig?.titleColor ?? '#ea560c',
 			accentColor: eventConfig?.accentColor ?? '#ea560c', // * localista orange hexCode
 			btnColor: eventConfig?.btnColor ?? '#ea560c',
 			bgColor: eventConfig?.bgColor ?? '#F5EDE5',
@@ -188,6 +203,12 @@ const EventConfigForm = (props: Props) => {
 	const bgColorControl = useInputControl(fields.bgColor)
 	const [bgColorPalleteOpen, setBgColorPalleteOpen] = useState<boolean>(false)
 	const [bgColorPresetsOpen, setBgColorPresetsOpen] = useState<boolean>(false)
+
+	const titleColorControl = useInputControl(fields.titleColor)
+	const [titleColorPalleteOpen, setTitleColorPalleteOpen] =
+		useState<boolean>(false)
+	const [titleColorPresetsOpen, setTitleColorPresetsOpen] =
+		useState<boolean>(false)
 
 	const accentColorControl = useInputControl(fields.accentColor)
 	const [accentColorPalleteOpen, setAccentColorPalleteOpen] =
@@ -217,6 +238,87 @@ const EventConfigForm = (props: Props) => {
 			action={`/events/${eventId}/eventConfig`}
 			{...getFormProps(form)}
 		>
+			<div className="mb-4">
+				<label htmlFor={fields.titleColor.id}>Title Color</label>
+				<div className="relative w-fit h-fit">
+					<Input
+						{...getInputProps(fields.titleColor, {type: 'text'})}
+						id={fields.titleColor.id}
+						defaultValue={'#ea560c'}
+						onChange={e => titleColorControl.change(e.target.value)}
+						className="border-secondary"
+						style={{
+							backgroundColor: titleColorControl.value || '#000000',
+							color: getContrastingTextColor(
+								titleColorControl.value || '#000000',
+							),
+						}}
+					/>
+					<div className="flex items-center gap-x-1 absolute right-2 top-1/2 -translate-y-1/2">
+						<Button
+							type="button"
+							variant={null}
+							id={`title-color-presets-toggle`}
+							onClick={() => setTitleColorPresetsOpen(!titleColorPresetsOpen)}
+							className="p-1 !bg-transparent !border-none !outline-none"
+						>
+							<PaintBoardIcon
+								className="w-[14px] h-auto aspect-square pointer-events-none touch-none"
+								color={getContrastingTextColor(
+									titleColorControl.value || '#000000',
+								)}
+							/>
+						</Button>
+						<Button
+							type="button"
+							variant={null}
+							id={`title-color-pallete-toggle`}
+							onClick={() => setTitleColorPalleteOpen(!titleColorPalleteOpen)}
+							className="p-1 !bg-transparent !border-none !outline-none"
+						>
+							<ColorPickerIcon
+								className="w-[14px] h-auto aspect-square pointer-events-none touch-none"
+								color={getContrastingTextColor(
+									titleColorControl.value || '#000000',
+								)}
+							/>
+						</Button>
+					</div>
+					<ScrollArea
+						id={`title-color-presets`}
+						className={`!absolute bottom-0 right-0 translate-y-[calc(100%+8px)] z-[2]
+                       w-[150px] max-h-[200px] overflow-y-auto h-fit flex flex-col bg-white rounded-lg border border-secondary
+                       ${titleColorPresetsOpen ? '' : 'opacity-0 pointer-events-none touch-none'}`}
+					>
+						{presetColors.map(color => {
+							const selected = titleColorControl.value === color
+							return (
+								<button
+									key={`bg-color-option-${color}`}
+									type="button"
+									className={`w-full flex items-center justify-around  p-2 border-secondary ${selected ? 'border' : ''}`}
+									onClick={() => titleColorControl.change(color)}
+								>
+									<div
+										className="w-[16px] h-auto aspect-square rounded-sm border border-secondary"
+										style={{backgroundColor: color}}
+									></div>
+									{color}
+								</button>
+							)
+						})}
+					</ScrollArea>
+					<HexColorPicker
+						id={`title-color-pallete`}
+						color={titleColorControl.value}
+						onChange={titleColorControl.change}
+						className={`${titleColorPalleteOpen ? '' : 'opacity-0 pointer-events-none touch-none'}
+                        !absolute bottom-0 right-0 translate-y-[calc(100%+8px)] z-[2]`}
+					/>
+				</div>
+				<ErrorList errors={fields.titleColor.errors} />
+			</div>
+
 			<div className="mb-4">
 				<label htmlFor={fields.accentColor.id}>Header/Icon Color</label>
 				<div className="relative w-fit h-fit">

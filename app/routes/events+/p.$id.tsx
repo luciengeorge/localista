@@ -245,6 +245,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			eventConfig: {
 				select: {
 					bgColor: true,
+					titleColor: true,
 					accentColor: true,
 					btnColor: true,
 					textColor: true,
@@ -549,7 +550,7 @@ export default function PublicEvent() {
 
 	return (
 		<Sheet open={eventConfigFormOpen} onOpenChange={setEventConfigFormOpen}>
-			<SheetContent className="sm:max-w-[400px]">
+			<SheetContent className="sm:max-w-[400px]" overlay={false}>
 				<SheetHeader>
 					<SheetTitle>Configure Event Page</SheetTitle>
 				</SheetHeader>
@@ -560,7 +561,7 @@ export default function PublicEvent() {
 					<div className="grid grid-cols-1 md:grid-cols-2 place-content-center gap-10 w-full">
 						<div className="flex flex-col gap-6">
 							<div className="flex md:hidden items-center justify-between w-full">
-								<H1 style={{color: eventConfig?.accentColor ?? ''}}>
+								<H1 style={{color: eventConfig?.titleColor ?? ''}}>
 									{event.title}
 								</H1>
 								{isUserInOrg ? (
@@ -654,7 +655,7 @@ export default function PublicEvent() {
 							<div className="hidden md:flex items-center w-full justify-between">
 								<H1
 									className="w-fit"
-									style={{color: eventConfig?.accentColor ?? ''}}
+									style={{color: eventConfig?.titleColor ?? ''}}
 								>
 									{event.title}
 								</H1>

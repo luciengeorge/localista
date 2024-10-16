@@ -58,6 +58,7 @@ const hexColorRegexp = /^#[a-zA-Z0-9]{4,6}$/
 const fontSizeRegexp = /^\d{1,3}(\.\d)?(px|rem|em)$/
 export const EventConfigSchema = z.object({
 	bgColor: z.string().regex(hexColorRegexp, 'Invalid color format'),
+	titleColor: z.string().regex(hexColorRegexp, 'Invalid color format'),
 	accentColor: z.string().regex(hexColorRegexp, 'Invalid color format'),
 	textColor: z.string().regex(hexColorRegexp, 'Invalid color format'),
 	btnColor: z.string().regex(hexColorRegexp, 'Invalid color format'),
