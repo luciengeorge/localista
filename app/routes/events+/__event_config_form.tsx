@@ -161,27 +161,31 @@ const EventConfigForm = (props: Props) => {
 			</div>
 
 			<div className="mb-4">
-				<label htmlFor={fields.btnColor.id}>Button Color</label>
-				<ColorInput
-					inputProps={getInputProps(fields.btnColor, {type: 'text'})}
-					value={btnColorControl.value ?? ''}
-					onValueChange={btnColorControl.change}
-					colorSuggestions={presetColors}
-				/>
-				<ErrorList errors={fields.btnColor.errors} />
-			</div>
+				<h2>Misc</h2>
+				<div className="flex flex-col gap-2 md:flex-row md:items-center">
+					<div>
+						<label htmlFor={fields.btnColor.id}>Button Color</label>
+						<ColorInput
+							inputProps={getInputProps(fields.btnColor, {type: 'text'})}
+							value={btnColorControl.value ?? ''}
+							onValueChange={btnColorControl.change}
+							colorSuggestions={presetColors}
+						/>
+						<ErrorList errors={fields.btnColor.errors} />
+					</div>
 
-			<div className="mb-4">
-				<label htmlFor={fields.bgColor.id}>Background Color</label>
-				<ColorInput
-					inputProps={getInputProps(fields.bgColor, {type: 'text'})}
-					value={bgColorControl.value ?? ''}
-					onValueChange={bgColorControl.change}
-					colorSuggestions={presetColors}
-				/>
-				<ErrorList errors={fields.bgColor.errors} />
+					<div>
+						<label htmlFor={fields.bgColor.id}>Background Color</label>
+						<ColorInput
+							inputProps={getInputProps(fields.bgColor, {type: 'text'})}
+							value={bgColorControl.value ?? ''}
+							onValueChange={bgColorControl.change}
+							colorSuggestions={presetColors}
+						/>
+						<ErrorList errors={fields.bgColor.errors} />
+					</div>
+				</div>
 			</div>
-
 			<div className="flex flex-col mb-4">
 				<Popover
 					open={fontFamilyPopoverOpen}
