@@ -6,30 +6,6 @@ import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {createToastHeaders, redirectWithToast} from '~/utils/toast.server'
 
-interface AvailableFont {
-	name: string
-	cssName: string
-	serif: boolean
-}
-
-export const availableFonts: AvailableFont[] = [
-	{
-		name: 'Arial',
-		cssName: 'Arial',
-		serif: false,
-	},
-	{
-		name: 'Helvetica',
-		cssName: 'Helvetica',
-		serif: false,
-	},
-	{
-		name: 'Times New Roman',
-		cssName: 'Times New Roman',
-		serif: true,
-	},
-]
-
 interface FontSize {
 	name: string
 	value: string
@@ -48,22 +24,26 @@ export const fontSizes: FontSize[] = [
 		name: 'large',
 		value: '20px',
 	},
-	{
-		name: 'ok now',
-		value: '30px',
-	},
 ]
 
 const hexColorRegexp = /^#[a-zA-Z0-9]{4,6}$/
 const fontSizeRegexp = /^\d{1,3}(\.\d)?(px|rem|em)$/
 export const EventConfigSchema = z.object({
-	bgColor: z.string().regex(hexColorRegexp, 'Invalid color format'),
 	titleColor: z.string().regex(hexColorRegexp, 'Invalid color format'),
+	titleFont: z.string(),
+	titleFontSize: z.string().regex(fontSizeRegexp, 'Invalid font size format'),
+
 	accentColor: z.string().regex(hexColorRegexp, 'Invalid color format'),
+	accentFont: z.string(),
+	accentFontSize: z.string().regex(fontSizeRegexp, 'Invalid font size format'),
+
 	textColor: z.string().regex(hexColorRegexp, 'Invalid color format'),
+	textFont: z.string(),
+	textFontSize: z.string().regex(fontSizeRegexp, 'Invalid font size format'),
+
+	bgColor: z.string().regex(hexColorRegexp, 'Invalid color format'),
 	btnColor: z.string().regex(hexColorRegexp, 'Invalid color format'),
-	fontSize: z.string().regex(fontSizeRegexp, 'Invalid font size format'),
-	fontFamily: z.string().nullable(),
+
 	showAttendance: z.boolean(),
 })
 
@@ -87,7 +67,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 		)
 	}
 
-	const {fontFamily, ...configData} = submission.value
+	const {...configData} = submission.value
 
 	await prisma
 		.$transaction(async () => {
@@ -96,11 +76,9 @@ export async function action({request, params}: ActionFunctionArgs) {
 					where: {eventId},
 					update: {
 						...configData,
-						fontFamily: fontFamily ?? null,
 					},
 					create: {
 						...configData,
-						fontFamily: fontFamily ?? null,
 						eventId,
 					},
 				})
