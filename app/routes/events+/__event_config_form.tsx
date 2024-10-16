@@ -5,13 +5,14 @@ import {
 	useInputControl,
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {ColorPickerIcon} from '@hugeicons/react'
+import {ColorPickerIcon, PaintBoardIcon} from '@hugeicons/react'
 import {useLoaderData} from '@remix-run/react'
 import {useCallback, useEffect, useState} from 'react'
 import {HexColorPicker} from 'react-colorful'
 import {ErrorList, Form} from '~/components/forms'
 import {Button} from '~/components/ui/button'
 import {Input} from '~/components/ui/input'
+import {ScrollArea} from '~/components/ui/scroll-area'
 import {
 	Select,
 	SelectContent,
@@ -25,6 +26,25 @@ import {getContrastingTextColor} from '~/utils/colors'
 import {availableFonts, EventConfigSchema, fontSizes} from './$id.eventConfig'
 import {type loader} from './p.$id'
 
+const presetColors = [
+	'#000000',
+	'#FFFFFF',
+	'#3B2F70',
+	'#B1D599',
+	'#F4AA75',
+	'#80CCD3',
+	'#CCC6DE',
+	'#73AC73',
+	'#E8E3DD',
+	'#ECECEC',
+	'#EAB2C4',
+	'#E3602A',
+	'#F3D46F',
+	'#EC6B58',
+	'#DEF4FF',
+	'#646464',
+]
+
 interface Props {
 	close: () => void
 }
@@ -35,6 +55,40 @@ const EventConfigForm = (props: Props) => {
 	const eventConfig = event.eventConfig
 	const eventId = id
 
+	const closePresetsOnOutsideClick = useCallback((e: MouseEvent) => {
+		if (e.target) {
+			const target = e.target as HTMLElement
+			if (
+				target.id !== 'accent-color-presets' &&
+				target.id !== 'accent-color-presets-toggle' &&
+				!target.closest('#accent-color-presets')
+			) {
+				setAccentColorPresetsOpen(false)
+			}
+			if (
+				target.id !== 'btn-color-presets' &&
+				target.id !== 'btn-color-presets-toggle' &&
+				!target.closest('#btn-color-presets')
+			) {
+				setBtnColorPresetsOpen(false)
+			}
+			if (
+				target.id !== 'text-color-presets' &&
+				target.id !== 'text-color-presets-toggle' &&
+				!target.closest('#text-color-presets')
+			) {
+				setTextColorPresetsOpen(false)
+			}
+			if (
+				target.id !== 'bg-color-presets' &&
+				target.id !== 'bg-color-presets-toggle' &&
+				!target.closest('#bg-color-presets')
+			) {
+				setBgColorPresetsOpen(false)
+			}
+		}
+	}, [])
+
 	const closePalletesOnOutsideClick = useCallback((e: MouseEvent) => {
 		if (e.target) {
 			const target = e.target as HTMLElement
@@ -44,6 +98,13 @@ const EventConfigForm = (props: Props) => {
 				!target.closest('#accent-color-pallete')
 			) {
 				setAccentColorPalleteOpen(false)
+			}
+			if (
+				target.id !== 'btn-color-pallete' &&
+				target.id !== 'btn-color-pallete-toggle' &&
+				!target.closest('#btn-color-pallete')
+			) {
+				setBtnColorPalleteOpen(false)
 			}
 			if (
 				target.id !== 'text-color-pallete' &&
@@ -65,11 +126,18 @@ const EventConfigForm = (props: Props) => {
 	useEffect(() => {
 		document.body.classList.add('!pointer-events-auto')
 
-		document.addEventListener('click', closePalletesOnOutsideClick)
+		const callbacks = [closePresetsOnOutsideClick, closePalletesOnOutsideClick]
 
-		return () =>
-			document.removeEventListener('click', closePalletesOnOutsideClick)
-	}, [closePalletesOnOutsideClick])
+		callbacks.forEach(callback => {
+			document.addEventListener('click', callback)
+		})
+
+		return () => {
+			callbacks.forEach(callback => {
+				document.removeEventListener('click', callback)
+			})
+		}
+	}, [closePresetsOnOutsideClick, closePalletesOnOutsideClick])
 
 	const [form, fields] = useForm({
 		id: 'customise-page-form',
@@ -90,13 +158,22 @@ const EventConfigForm = (props: Props) => {
 
 	const bgColorControl = useInputControl(fields.bgColor)
 	const [bgColorPalleteOpen, setBgColorPalleteOpen] = useState<boolean>(false)
+	const [bgColorPresetsOpen, setBgColorPresetsOpen] = useState<boolean>(false)
 
 	const accentColorControl = useInputControl(fields.accentColor)
 	const [accentColorPalleteOpen, setAccentColorPalleteOpen] =
 		useState<boolean>(false)
+	const [accentColorPresetsOpen, setAccentColorPresetsOpen] =
+		useState<boolean>(false)
+
+	const btnColorControl = useInputControl(fields.btnColor)
+	const [btnColorPalleteOpen, setBtnColorPalleteOpen] = useState<boolean>(false)
+	const [btnColorPresetsOpen, setBtnColorPresetsOpen] = useState<boolean>(false)
 
 	const textColorControl = useInputControl(fields.textColor)
 	const [textColorPalleteOpen, setTextColorPalleteOpen] =
+		useState<boolean>(false)
+	const [textColorPresetsOpen, setTextColorPresetsOpen] =
 		useState<boolean>(false)
 
 	const fontFamilyControl = useInputControl(fields.fontFamily)
@@ -120,9 +197,7 @@ const EventConfigForm = (props: Props) => {
 						id={fields.accentColor.id}
 						defaultValue={'#ea560c'}
 						onChange={e => accentColorControl.change(e.target.value)}
-						className={getContrastingTextColor(
-							accentColorControl.value || '#ea560c',
-						)}
+						className="border-secondary"
 						style={{
 							backgroundColor: accentColorControl.value || '#000000',
 							color: getContrastingTextColor(
@@ -130,20 +205,60 @@ const EventConfigForm = (props: Props) => {
 							),
 						}}
 					/>
-					<Button
-						type="button"
-						variant={null}
-						id={`accent-color-pallete-toggle`}
-						onClick={() => setAccentColorPalleteOpen(!accentColorPalleteOpen)}
-						className="absolute right-2 top-1/2 -translate-y-1/2 p-2 !bg-transparent !border-none !outline-none"
+					<div className="flex items-center gap-x-1 absolute right-2 top-1/2 -translate-y-1/2">
+						<Button
+							type="button"
+							variant={null}
+							id={`accent-color-presets-toggle`}
+							onClick={() => setAccentColorPresetsOpen(!accentColorPresetsOpen)}
+							className="p-1 !bg-transparent !border-none !outline-none"
+						>
+							<PaintBoardIcon
+								className="w-[14px] h-auto aspect-square pointer-events-none touch-none"
+								color={getContrastingTextColor(
+									accentColorControl.value || '#000000',
+								)}
+							/>
+						</Button>
+						<Button
+							type="button"
+							variant={null}
+							id={`accent-color-pallete-toggle`}
+							onClick={() => setAccentColorPalleteOpen(!accentColorPalleteOpen)}
+							className="p-1 !bg-transparent !border-none !outline-none"
+						>
+							<ColorPickerIcon
+								className="w-[14px] h-auto aspect-square pointer-events-none touch-none"
+								color={getContrastingTextColor(
+									accentColorControl.value || '#000000',
+								)}
+							/>
+						</Button>
+					</div>
+					<ScrollArea
+						id={`accent-color-presets`}
+						className={`!absolute bottom-0 right-0 translate-y-[calc(100%+8px)] z-[2]
+                       w-[150px] max-h-[200px] overflow-y-auto h-fit flex flex-col bg-white rounded-lg border border-secondary
+                       ${accentColorPresetsOpen ? '' : 'opacity-0 pointer-events-none touch-none'}`}
 					>
-						<ColorPickerIcon
-							className="w-[14px] h-auto aspect-square pointer-events-none touch-none"
-							color={getContrastingTextColor(
-								accentColorControl.value || '#000000',
-							)}
-						/>
-					</Button>
+						{presetColors.map(color => {
+							const selected = textColorControl.value === color
+							return (
+								<button
+									key={`bg-color-option-${color}`}
+									type="button"
+									className={`w-full flex items-center justify-around  p-2 border-secondary ${selected ? 'border' : ''}`}
+									onClick={() => accentColorControl.change(color)}
+								>
+									<div
+										className="w-[16px] h-auto aspect-square rounded-sm border border-secondary"
+										style={{backgroundColor: color}}
+									></div>
+									{color}
+								</button>
+							)
+						})}
+					</ScrollArea>
 					<HexColorPicker
 						id={`accent-color-pallete`}
 						color={accentColorControl.value}
@@ -156,6 +271,87 @@ const EventConfigForm = (props: Props) => {
 			</div>
 
 			<div className="mb-4">
+				<label htmlFor={fields.btnColor.id}>Button Color</label>
+				<div className="relative w-fit h-fit">
+					<Input
+						{...getInputProps(fields.btnColor, {type: 'text'})}
+						id={fields.btnColor.id}
+						defaultValue={'#ea560c'}
+						onChange={e => btnColorControl.change(e.target.value)}
+						className="border-secondary"
+						style={{
+							backgroundColor: btnColorControl.value || '#000000',
+							color: getContrastingTextColor(
+								btnColorControl.value || '#000000',
+							),
+						}}
+					/>
+					<div className="flex items-center gap-x-1 absolute right-2 top-1/2 -translate-y-1/2">
+						<Button
+							type="button"
+							variant={null}
+							id={`btn-color-presets-toggle`}
+							onClick={() => setBtnColorPresetsOpen(!btnColorPresetsOpen)}
+							className="p-1 !bg-transparent !border-none !outline-none"
+						>
+							<PaintBoardIcon
+								className="w-[14px] h-auto aspect-square pointer-events-none touch-none"
+								color={getContrastingTextColor(
+									btnColorControl.value || '#000000',
+								)}
+							/>
+						</Button>
+						<Button
+							type="button"
+							variant={null}
+							id={`btn-color-pallete-toggle`}
+							onClick={() => setBtnColorPalleteOpen(!btnColorPalleteOpen)}
+							className="p-1 !bg-transparent !border-none !outline-none"
+						>
+							<ColorPickerIcon
+								className="w-[14px] h-auto aspect-square pointer-events-none touch-none"
+								color={getContrastingTextColor(
+									btnColorControl.value || '#000000',
+								)}
+							/>
+						</Button>
+					</div>
+					<ScrollArea
+						id={`btn-color-presets`}
+						className={`!absolute bottom-0 right-0 translate-y-[calc(100%+8px)] z-[2]
+                       w-[150px] max-h-[200px] overflow-y-auto h-fit flex flex-col bg-white rounded-lg border border-secondary
+                       ${btnColorPresetsOpen ? '' : 'opacity-0 pointer-events-none touch-none'}`}
+					>
+						{presetColors.map(color => {
+							const selected = textColorControl.value === color
+							return (
+								<button
+									key={`bg-color-option-${color}`}
+									type="button"
+									className={`w-full flex items-center justify-around  p-2 border-secondary ${selected ? 'border' : ''}`}
+									onClick={() => btnColorControl.change(color)}
+								>
+									<div
+										className="w-[16px] h-auto aspect-square rounded-sm border border-secondary"
+										style={{backgroundColor: color}}
+									></div>
+									{color}
+								</button>
+							)
+						})}
+					</ScrollArea>
+					<HexColorPicker
+						id={`btn-color-pallete`}
+						color={btnColorControl.value}
+						onChange={btnColorControl.change}
+						className={`${btnColorPalleteOpen ? '' : 'opacity-0 pointer-events-none touch-none'}
+                        !absolute bottom-0 right-0 translate-y-[calc(100%+8px)] z-[2]`}
+					/>
+				</div>
+				<ErrorList errors={fields.btnColor.errors} />
+			</div>
+
+			<div className="mb-4">
 				<label htmlFor={fields.textColor.id}>Text Color</label>
 				<div className="relative w-fit h-fit">
 					<Input
@@ -163,6 +359,7 @@ const EventConfigForm = (props: Props) => {
 						id={fields.textColor.id}
 						defaultValue={'#FFFF'}
 						onChange={e => textColorControl.change(e.target.value)}
+						className="border-secondary"
 						style={{
 							backgroundColor: textColorControl.value || '#000000',
 							color: getContrastingTextColor(
@@ -170,20 +367,60 @@ const EventConfigForm = (props: Props) => {
 							),
 						}}
 					/>
-					<Button
-						type="button"
-						variant={null}
-						id={`text-color-pallete-toggle`}
-						onClick={() => setTextColorPalleteOpen(!textColorPalleteOpen)}
-						className="absolute right-2 top-1/2 -translate-y-1/2 p-2 !bg-transparent !border-none !outline-none"
+					<div className="flex items-center gap-x-1 absolute right-2 top-1/2 -translate-y-1/2">
+						<Button
+							type="button"
+							variant={null}
+							id={`text-color-presets-toggle`}
+							onClick={() => setTextColorPresetsOpen(!textColorPresetsOpen)}
+							className="p-1 !bg-transparent !border-none !outline-none"
+						>
+							<PaintBoardIcon
+								className="w-[14px] h-auto aspect-square pointer-events-none touch-none"
+								color={getContrastingTextColor(
+									textColorControl.value || '#000000',
+								)}
+							/>
+						</Button>
+						<Button
+							type="button"
+							variant={null}
+							id={`text-color-pallete-toggle`}
+							onClick={() => setTextColorPalleteOpen(!textColorPalleteOpen)}
+							className="p-1 !bg-transparent !border-none !outline-none"
+						>
+							<ColorPickerIcon
+								className="w-[14px] h-auto aspect-square pointer-events-none touch-none"
+								color={getContrastingTextColor(
+									textColorControl.value || '#000000',
+								)}
+							/>
+						</Button>
+					</div>
+					<ScrollArea
+						id={`text-color-presets`}
+						className={`!absolute bottom-0 right-0 translate-y-[calc(100%+8px)] z-[2]
+                       w-[150px] max-h-[200px] overflow-y-auto h-fit flex flex-col bg-white rounded-lg border border-secondary
+                       ${textColorPresetsOpen ? '' : 'opacity-0 pointer-events-none touch-none'}`}
 					>
-						<ColorPickerIcon
-							className="w-[14px] h-auto aspect-square pointer-events-none touch-none"
-							color={getContrastingTextColor(
-								textColorControl.value || '#000000',
-							)}
-						/>
-					</Button>
+						{presetColors.map(color => {
+							const selected = textColorControl.value === color
+							return (
+								<button
+									key={`bg-color-option-${color}`}
+									type="button"
+									className={`w-full flex items-center justify-around  p-2 border-secondary ${selected ? 'border' : ''}`}
+									onClick={() => textColorControl.change(color)}
+								>
+									<div
+										className="w-[16px] h-auto aspect-square rounded-sm border border-secondary"
+										style={{backgroundColor: color}}
+									></div>
+									{color}
+								</button>
+							)
+						})}
+					</ScrollArea>
 					<HexColorPicker
 						id={`text-color-pallete`}
 						color={textColorControl.value}
@@ -203,26 +440,66 @@ const EventConfigForm = (props: Props) => {
 						id={fields.bgColor.id}
 						defaultValue={'#FFFF'}
 						onChange={e => bgColorControl.change(e.target.value)}
-						className={getContrastingTextColor(
-							bgColorControl.value || '#000000',
-						)}
+						className="border-secondary"
 						style={{
 							backgroundColor: bgColorControl.value || '#000000',
 							color: getContrastingTextColor(bgColorControl.value || '#000000'),
 						}}
 					/>
-					<Button
-						type="button"
-						variant={null}
-						id={`bg-color-pallete-toggle`}
-						onClick={() => setBgColorPalleteOpen(!bgColorPalleteOpen)}
-						className="absolute right-2 top-1/2 -translate-y-1/2 p-2 !bg-transparent !border-none !outline-none"
+					<div className="flex items-center gap-x-1 absolute right-2 top-1/2 -translate-y-1/2">
+						<Button
+							type="button"
+							variant={null}
+							id={`bg-color-presets-toggle`}
+							onClick={() => setBgColorPresetsOpen(!bgColorPresetsOpen)}
+							className="p-1 !bg-transparent !border-none !outline-none"
+						>
+							<PaintBoardIcon
+								className="w-[14px] h-auto aspect-square pointer-events-none touch-none"
+								color={getContrastingTextColor(
+									bgColorControl.value || '#000000',
+								)}
+							/>
+						</Button>
+						<Button
+							type="button"
+							variant={null}
+							id={`bg-color-pallete-toggle`}
+							onClick={() => setBgColorPalleteOpen(!bgColorPalleteOpen)}
+							className="p-1 !bg-transparent !border-none !outline-none"
+						>
+							<ColorPickerIcon
+								className="w-[14px] h-auto aspect-square pointer-events-none touch-none"
+								color={getContrastingTextColor(
+									bgColorControl.value || '#000000',
+								)}
+							/>
+						</Button>
+					</div>
+					<ScrollArea
+						id={`bg-color-presets`}
+						className={`!absolute bottom-0 right-0 translate-y-[calc(100%+8px)] z-[2]
+                       w-[150px] max-h-[200px] overflow-y-auto h-fit flex flex-col bg-white rounded-lg border border-secondary
+                       ${bgColorPresetsOpen ? '' : 'opacity-0 pointer-events-none touch-none'}`}
 					>
-						<ColorPickerIcon
-							className="w-[14px] h-auto aspect-square pointer-events-none touch-none"
-							color={getContrastingTextColor(bgColorControl.value || '#000000')}
-						/>
-					</Button>
+						{presetColors.map(color => {
+							const selected = bgColorControl.value === color
+							return (
+								<button
+									key={`bg-color-option-${color}`}
+									type="button"
+									className={`w-full flex items-center justify-around  p-2 border-secondary ${selected ? 'border' : ''}`}
+									onClick={() => bgColorControl.change(color)}
+								>
+									<div
+										className="w-[16px] h-auto aspect-square rounded-sm border border-secondary"
+										style={{backgroundColor: color}}
+									></div>
+									{color}
+								</button>
+							)
+						})}
+					</ScrollArea>
 					<HexColorPicker
 						id={`bg-color-pallete`}
 						color={bgColorControl.value}

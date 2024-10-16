@@ -791,6 +791,11 @@ export default function PublicEvent() {
 													? 'destructive'
 													: 'primary',
 									})}
+									style={{
+										backgroundColor: eventConfig
+											? `${eventConfig.btnColor} !important`
+											: '',
+									}}
 								>
 									{rsvped === Rsvp.YES ? (
 										<>
