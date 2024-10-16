@@ -7,19 +7,19 @@ import {validatePostRequest} from '~/utils/forms.server'
 import {createToastHeaders, redirectWithToast} from '~/utils/toast.server'
 
 const hexColorRegexp = /^#[a-zA-Z0-9]{4,6}$/
-const fontSizeRegexp = /^\d{1,3}(\.\d)?(px|rem|em)$/
+const fontSizeValues = ['smaller', 'normal', 'larger']
 export const EventConfigSchema = z.object({
 	titleColor: z.string().regex(hexColorRegexp, 'Invalid color format'),
 	titleFont: z.string(),
-	titleFontSize: z.string().regex(fontSizeRegexp, 'Invalid font size format'),
+	titleFontSize: z.enum(fontSizeValues as [string, ...string[]]),
 
 	accentColor: z.string().regex(hexColorRegexp, 'Invalid color format'),
 	accentFont: z.string(),
-	accentFontSize: z.string().regex(fontSizeRegexp, 'Invalid font size format'),
+	accentFontSize: z.enum(fontSizeValues as [string, ...string[]]),
 
 	textColor: z.string().regex(hexColorRegexp, 'Invalid color format'),
 	textFont: z.string(),
-	textFontSize: z.string().regex(fontSizeRegexp, 'Invalid font size format'),
+	textFontSize: z.enum(fontSizeValues as [string, ...string[]]),
 
 	bgColor: z.string().regex(hexColorRegexp, 'Invalid color format'),
 	btnColor: z.string().regex(hexColorRegexp, 'Invalid color format'),
@@ -35,6 +35,8 @@ export async function action({request, params}: ActionFunctionArgs) {
 	const submission = parseWithZod(formData, {
 		schema: EventConfigSchema,
 	})
+
+	console.log(submission.status)
 
 	if (submission.status !== 'success') {
 		return data(

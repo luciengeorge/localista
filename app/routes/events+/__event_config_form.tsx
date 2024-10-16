@@ -53,22 +53,25 @@ const EventConfigForm = (props: Props) => {
 		defaultValue: {
 			textColor: eventConfig?.textColor ?? '#000000',
 			textFont: eventConfig?.textFont ?? 'default',
-			textFontSize: eventConfig?.textFontSize ?? 'medium',
+			textFontSize: eventConfig?.textFontSize ?? 'normal',
 
 			titleColor: eventConfig?.titleColor ?? '#ea560c',
 			titleFont: eventConfig?.titleFont ?? 'default',
-			titleFontSize: eventConfig?.titleFontSize ?? 'medium',
+			titleFontSize: eventConfig?.titleFontSize ?? 'normal',
 
 			accentColor: eventConfig?.accentColor ?? '#ea560c', // * localista orange hexCode
 			accentFont: eventConfig?.accentFont ?? 'default',
-			accentFontSize: eventConfig?.accentFontSize ?? 'medium',
+			accentFontSize: eventConfig?.accentFontSize ?? 'normal',
 
 			btnColor: eventConfig?.btnColor ?? '#ea560c',
 			bgColor: eventConfig?.bgColor ?? '#F5EDE5',
 			showAttendance: eventConfig?.showAttendance ?? true,
 		},
 		onValidate({formData}) {
-			return parseWithZod(formData, {schema: EventConfigSchema})
+			const parse = parseWithZod(formData, {schema: EventConfigSchema})
+			// ? below for validating the validation 😉
+			// console.log('zod parse client', parse)
+			return parse
 		},
 	})
 
