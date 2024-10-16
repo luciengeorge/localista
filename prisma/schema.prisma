@@ -257,6 +257,21 @@ model Address {
   @@unique([eventId])
 }
 
+model EventConfig {
+  id             String   @id @default(cuid())
+  bgColor        String
+  accentColor    String
+  textColor      String
+  btnColor       String @default("#ea560c")
+  fontSize       String
+  fontFamily     String?
+  showAttendance Boolean
+  event          Event  @relation(fields: [eventId], references: [id])
+  eventId        String
+
+  @@unique([eventId])
+}
+
 model Event {
   id          String   @id @default(cuid())
   title       String
@@ -282,21 +297,6 @@ model Event {
   eventConfig EventConfig?
 
   @@index([clientId])
-}
-
-model EventConfig {
-  id             String   @id @default(cuid())
-  bgColor        String
-  accentColor    String
-  textColor      String
-  btnColor       String @default("#ea560c")
-  fontSize       String
-  fontFamily     String?
-  showAttendance Boolean
-  event          Event  @relation(fields: [eventId], references: [id])
-  eventId        String
-
-  @@unique([eventId])
 }
 
 model Guest {
