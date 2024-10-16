@@ -1,4 +1,5 @@
 import {type FormMetadata, getInputProps} from '@conform-to/react'
+import {type Client} from '@prisma/client'
 import {Link} from '@remix-run/react'
 import {type z} from 'zod'
 import {type OnboardingFormSchema} from '~/utils/auth_schemas'
@@ -8,11 +9,13 @@ import {CarouselItem} from './ui/carousel'
 export function OnboardingStep2({
 	form,
 	fields,
+	client,
 }: {
 	form: FormMetadata<z.infer<typeof OnboardingFormSchema>>
 	fields: ReturnType<
 		FormMetadata<z.infer<typeof OnboardingFormSchema>, string[]>['getFieldset']
 	>
+	client: Pick<Client, 'id' | 'slug' | 'name'> | null
 }) {
 	return (
 		<CarouselItem>
@@ -21,12 +24,24 @@ export function OnboardingStep2({
 					inputProps={{
 						...getInputProps(fields.companyName, {type: 'text'}),
 						placeholder: 'Enter your company name',
+						disabled: Boolean(client?.id),
 					}}
 					labelProps={{
 						htmlFor: fields.companyName.id,
 						children: 'Company',
 					}}
 					errors={fields.companyName.errors}
+				/>
+				<Field
+					inputProps={{
+						...getInputProps(fields.role, {type: 'text'}),
+						placeholder: 'Enter your role',
+					}}
+					labelProps={{
+						htmlFor: fields.role.id,
+						children: 'What is your role?',
+					}}
+					errors={fields.role.errors}
 				/>
 				<Field
 					inputProps={{
@@ -79,13 +94,12 @@ export function OnboardingStep2({
 									className="underline"
 								>
 									Terms of Service
-								</Link>{' '}
+								</Link>
 							</>
 						),
 					}}
 					errors={fields.agreeToTermsOfServiceAndPrivacyPolicy.errors}
 				/>
-				<input {...getInputProps(fields.redirectTo, {type: 'hidden'})} />
 				<ErrorList errors={form.errors} id={form.errorId} />
 			</div>
 		</CarouselItem>

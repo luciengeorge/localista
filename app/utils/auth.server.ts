@@ -1,7 +1,10 @@
 import {type Client, type Password, type User} from '@prisma/client'
 import bcrypt from 'bcryptjs'
+import {kebabCase} from 'change-case'
 import {Authenticator} from 'remix-auth'
 import {safeRedirect} from 'remix-utils/safe-redirect'
+import {type z} from 'zod'
+import {type OnboardingFormSchema} from './auth_schemas.ts'
 import {connectionSessionStorage, providers} from './connections.server.ts'
 import {prisma} from './db.server.ts'
 import {combineResponseInits} from './misc'
@@ -85,31 +88,38 @@ export async function logout(
 
 export async function signup({
 	email,
-	firstName,
-	lastName,
-	role,
-	password,
+	clientId,
+	data,
 }: {
+	data: z.infer<typeof OnboardingFormSchema>
 	email: User['email']
-	firstName: User['firstName']
-	lastName: User['lastName']
-	role: User['role']
-	password: string
+	clientId: Client['id'] | null
 }) {
-	const hashedPassword = await getPasswordHash(password)
-	const client = await prisma.client.findUnique({
-		where: {slug: 'localista'},
-		select: {id: true},
-	})
+	const hashedPassword = await getPasswordHash(data.password)
+	const client = clientId
+		? await prisma.client.findUnique({
+				where: {id: clientId},
+				select: {id: true},
+			})
+		: await prisma.client.create({
+				data: {
+					name: data.companyName,
+					slug: kebabCase(data.companyName.trim()),
+					usage: data.usage,
+					teamSize: data.teamSize,
+					numberOfEvents: data.numberOfEvents,
+				},
+				select: {id: true},
+			})
 	const session = await prisma.session.create({
 		data: {
 			expirationDate: getSessionExpirationDate(),
 			user: {
 				create: {
 					email,
-					firstName,
-					lastName,
-					role,
+					firstName: data.firstName,
+					lastName: data.lastName,
+					role: data.role,
 					client: {
 						connect: {
 							id: client?.id,

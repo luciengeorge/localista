@@ -31,6 +31,12 @@ const PasswordSchema = z
 	})
 
 export const TeamSizeSchema = z.enum(['1-3', '4-10', 'More than 10'])
+export const NumberOfEventsSchema = z.enum([
+	'1-5',
+	'6-10',
+	'11-20',
+	'More than 20',
+])
 
 export const OnboardingFormSchema = z
 	.object({
@@ -47,6 +53,7 @@ export const OnboardingFormSchema = z
 		agreeToTermsOfServiceAndPrivacyPolicy: z.boolean({
 			required_error: 'Please agree to the terms of service and privacy policy',
 		}),
+		numberOfEvents: z.string(),
 		remember: z.boolean().optional(),
 		redirectTo: z.string().optional(),
 	})

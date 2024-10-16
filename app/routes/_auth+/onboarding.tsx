@@ -8,18 +8,27 @@ import {
 	type LoaderFunctionArgs,
 	type MetaFunction,
 } from '@remix-run/node'
-import {useActionData, useLoaderData, useSearchParams} from '@remix-run/react'
+import {
+	Link,
+	useActionData,
+	useLoaderData,
+	useSearchParams,
+} from '@remix-run/react'
 import {safeRedirect} from 'remix-utils/safe-redirect'
 import {serverOnly$} from 'vite-env-only'
 import {z} from 'zod'
-import {Form} from '~/components/forms.tsx'
+import {CheckboxField, ErrorList, Field, Form} from '~/components/forms.tsx'
 import {
 	getSessionExpirationDate,
 	requireAnonymous,
 	sessionKey,
 	signup,
 } from '~/utils/auth.server.ts'
-import {OnboardingFormSchema, TeamSizeSchema} from '~/utils/auth_schemas.ts'
+import {
+	NumberOfEventsSchema,
+	OnboardingFormSchema,
+	TeamSizeSchema,
+} from '~/utils/auth_schemas.ts'
 import {prisma} from '~/utils/db.server.ts'
 import {sessionStorage} from '~/utils/session.server.ts'
 import {redirectWithToast} from '~/utils/toast.server.ts'
@@ -31,9 +40,15 @@ import {
 import {type VerifyFunctionArgs} from './verify.tsx'
 
 import {Usage} from '@prisma/client'
+import {kebabCase} from 'change-case'
+import {useSpinDelay} from 'spin-delay'
+import {Logo} from '~/components/icons/logo.tsx'
 import {OnboardingCarouselContent} from '~/components/onboarding_carousel_content.tsx'
+import {Spinner} from '~/components/spinner.tsx'
+import {Button} from '~/components/ui/button.tsx'
 import {Carousel} from '~/components/ui/carousel.tsx'
 import {validatePostRequest} from '~/utils/forms.server.ts'
+import {useIsPending} from '~/utils/misc.tsx'
 
 export const meta: MetaFunction = ({matches}) => {
 	const parentMeta = matches
@@ -96,12 +111,25 @@ const requireOnboardingInfo = serverOnly$(async (request: Request) => {
 
 export async function loader({request}: LoaderFunctionArgs) {
 	const {email, clientId} = await requireOnboardingInfo!(request)
+	const client = clientId
+		? await prisma.client.findUnique({
+				where: {id: clientId},
+				select: {
+					id: true,
+					slug: true,
+					name: true,
+					numberOfEvents: true,
+					teamSize: true,
+					usage: true,
+				},
+			})
+		: null
 
-	return {email, clientId}
+	return {email, client}
 }
 
 export async function action({request}: ActionFunctionArgs) {
-	const {email} = await requireOnboardingInfo!(request)
+	const {email, clientId} = await requireOnboardingInfo!(request)
 	const formData = await validatePostRequest(request)
 
 	const submission = await parseWithZod(formData, {
@@ -119,8 +147,21 @@ export async function action({request}: ActionFunctionArgs) {
 				})
 				return z.NEVER
 			}
+			const clientSlug = kebabCase(data.companyName.trim())
+			const existingClient = await prisma.client.findUnique({
+				where: {slug: clientSlug},
+				select: {id: true},
+			})
+			if (existingClient && !clientId) {
+				ctx.addIssue({
+					path: ['companyName'],
+					message: 'Company name is already exists',
+					code: z.ZodIssueCode.custom,
+				})
+				return z.NEVER
+			}
 		}).transform(async data => {
-			const session = await signup({...data, email})
+			const session = await signup({data, email, clientId})
 			return {...data, session}
 		}),
 		async: true,
@@ -163,7 +204,8 @@ export async function action({request}: ActionFunctionArgs) {
 	return await redirectWithToast(
 		safeRedirect(redirectTo),
 		{
-			description: `Welcome, ${session.user.email}!`,
+			title: 'Sign up successful!',
+			description: `Welcome ${session.user.firstName}!`,
 			status: 'success',
 		},
 		{headers},
@@ -172,7 +214,7 @@ export async function action({request}: ActionFunctionArgs) {
 
 export default function Onboarding() {
 	const actionData = useActionData<typeof action>()
-	const {email} = useLoaderData<typeof loader>()
+	const {email, client} = useLoaderData<typeof loader>()
 	const [searchParams] = useSearchParams()
 	const redirectTo = searchParams.get('redirectTo')
 	const [form, fields] = useForm({
@@ -181,14 +223,20 @@ export default function Onboarding() {
 		defaultValue: {
 			redirectTo,
 			email,
-			usage: Usage.TEAM,
-			teamSize: TeamSizeSchema.Values['1-3'],
+			usage: client?.usage || Usage.TEAM,
+			teamSize: client?.teamSize || TeamSizeSchema.Values['1-3'],
+			numberOfEvents:
+				client?.numberOfEvents || NumberOfEventsSchema.Values['1-5'],
+			companyName: client?.name,
+			clientId: client?.id,
 		},
 		lastResult: actionData?.result,
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: OnboardingFormSchema})
 		},
 	})
+	const isPending = useIsPending()
+	const isLoading = useSpinDelay(isPending)
 
 	return (
 		<>
@@ -199,9 +247,164 @@ export default function Onboarding() {
 					className="overflow-visible flex flex-col gap-6"
 				>
 					<input {...getInputProps(fields.email, {type: 'hidden'})} />
-					<Carousel className="flex flex-col gap-6">
-						<OnboardingCarouselContent form={form} fields={fields} />
-					</Carousel>
+					{fields.redirectTo.initialValue ? (
+						<input {...getInputProps(fields.redirectTo, {type: 'hidden'})} />
+					) : null}
+					{fields.clientId.initialValue ? (
+						<input {...getInputProps(fields.clientId, {type: 'hidden'})} />
+					) : null}
+					{fields.clientId.initialValue ? (
+						<>
+							{fields.companyName.initialValue ? (
+								<input
+									{...getInputProps(fields.companyName, {type: 'hidden'})}
+								/>
+							) : null}
+							<input {...getInputProps(fields.usage, {type: 'hidden'})} />
+							<input {...getInputProps(fields.teamSize, {type: 'hidden'})} />
+							<input
+								{...getInputProps(fields.numberOfEvents, {type: 'hidden'})}
+							/>
+							<div className="flex w-full flex-col items-center gap-6">
+								<Logo className="size-20 [&>path.fill-secondary-300]:fill-primary" />
+								<div className="flex flex-col items-center justify-center gap-3">
+									<h2 className="text-center leading-9 tracking-tight text-gray-900 capitalize">
+										Let's set you up!
+									</h2>
+									<p className="capitalize">first let's get to know you</p>
+								</div>
+							</div>
+							<div>
+								<Field
+									inputProps={{
+										...getInputProps(fields.firstName, {type: 'text'}),
+										placeholder: 'Enter your firstname',
+										autoComplete: 'given-name',
+									}}
+									labelProps={{
+										htmlFor: fields.firstName.id,
+										children: 'Firstname',
+									}}
+									errors={fields.firstName.errors}
+								/>
+								<Field
+									inputProps={{
+										...getInputProps(fields.lastName, {type: 'text'}),
+										placeholder: 'Enter your lastname',
+										autoComplete: 'family-name',
+									}}
+									labelProps={{
+										htmlFor: fields.lastName.id,
+										children: 'Lastname',
+									}}
+									errors={fields.lastName.errors}
+								/>
+								<Field
+									inputProps={{
+										...getInputProps(fields.role, {type: 'text'}),
+										placeholder: 'Enter your role',
+									}}
+									labelProps={{
+										htmlFor: fields.role.id,
+										children: 'What is your role?',
+									}}
+									errors={fields.role.errors}
+								/>
+								<Field
+									inputProps={{
+										...getInputProps(fields.password, {type: 'password'}),
+										placeholder: 'Enter your password',
+									}}
+									labelProps={{
+										htmlFor: fields.password.id,
+										children: 'Password',
+									}}
+									errors={fields.password.errors}
+								/>
+								<Field
+									inputProps={{
+										...getInputProps(fields.confirmPassword, {
+											type: 'password',
+										}),
+										placeholder: 'Confirm your password',
+									}}
+									labelProps={{
+										htmlFor: fields.confirmPassword.id,
+										children: 'Confirm Password',
+									}}
+									errors={fields.confirmPassword.errors}
+								/>
+								<CheckboxField
+									buttonProps={getInputProps(fields.remember, {
+										type: 'checkbox',
+									})}
+									labelProps={{
+										htmlFor: fields.remember.id,
+										children: 'Remember me',
+									}}
+									errors={fields.remember.errors}
+								/>
+								<CheckboxField
+									buttonProps={getInputProps(
+										fields.agreeToTermsOfServiceAndPrivacyPolicy,
+										{type: 'checkbox'},
+									)}
+									labelProps={{
+										htmlFor: fields.agreeToTermsOfServiceAndPrivacyPolicy.id,
+										children: (
+											<>
+												I agree to the{' '}
+												<Link
+													to="/terms"
+													target="_blank"
+													rel="noreferrer"
+													className="underline"
+												>
+													Terms of Service
+												</Link>
+											</>
+										),
+									}}
+									errors={fields.agreeToTermsOfServiceAndPrivacyPolicy.errors}
+								/>
+								<ErrorList errors={form.errors} id={form.errorId} />
+								<Button
+									className="flex items-center gap-3 w-full"
+									variant={
+										Boolean(fields.email.errors?.length) ||
+										Boolean(fields.firstName.errors?.length) ||
+										Boolean(fields.lastName.errors?.length) ||
+										Boolean(fields.role.errors?.length) ||
+										Boolean(fields.numberOfEvents.errors?.length) ||
+										Boolean(fields.companyName.errors?.length) ||
+										Boolean(fields.teamSize.errors?.length) ||
+										Boolean(fields.usage.errors?.length) ||
+										Boolean(form.errors?.length) ||
+										Boolean(fields.password.errors?.length) ||
+										Boolean(fields.confirmPassword.errors?.length) ||
+										Boolean(fields.remember.errors?.length) ||
+										Boolean(
+											fields.agreeToTermsOfServiceAndPrivacyPolicy.errors
+												?.length,
+										)
+											? 'destructive'
+											: 'primary'
+									}
+								>
+									Register now
+									<Spinner active={isLoading} />
+								</Button>
+							</div>
+						</>
+					) : (
+						<Carousel className="flex flex-col gap-6">
+							<OnboardingCarouselContent
+								form={form}
+								fields={fields}
+								client={client}
+							/>
+						</Carousel>
+					)}
 				</Form>
 			</div>
 		</>

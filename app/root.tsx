@@ -40,6 +40,7 @@ import {createToastHeaders, getToast} from '~/utils/toast.server.ts'
 
 import {parseWithZod} from '@conform-to/zod'
 import type {ShouldRevalidateFunction} from '@remix-run/react'
+import * as Sentry from '@sentry/browser'
 import {NavbarSchema} from './components/navbar_desktop'
 import {useCurrentBreakpoint} from './hooks/use_breakpoint'
 import {validatePostRequest} from './utils/forms.server'
@@ -199,6 +200,7 @@ export const shouldRevalidate: ShouldRevalidateFunction = () => true
 export async function loader({request}: LoaderFunctionArgs) {
 	const ENV = getEnv()
 	const user = await getUser(request)
+	Sentry.setUser({id: user?.id, email: user?.email})
 	const {toast, headers: toastHeaders} = await getToast(request)
 	const [csrfToken, csrfCookieHeader] = await csrf.commitToken(request)
 	const honeyProps = honeypot.getInputProps()

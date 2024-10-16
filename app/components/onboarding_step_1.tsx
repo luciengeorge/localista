@@ -5,7 +5,11 @@ import {
 } from '@conform-to/react'
 import {Usage} from '@prisma/client'
 import {type z} from 'zod'
-import {TeamSizeSchema, type OnboardingFormSchema} from '~/utils/auth_schemas'
+import {
+	NumberOfEventsSchema,
+	TeamSizeSchema,
+	type OnboardingFormSchema,
+} from '~/utils/auth_schemas'
 import {ErrorList, Field} from './forms'
 import {Label} from './label'
 import {CarouselItem} from './ui/carousel'
@@ -22,6 +26,7 @@ export function OnboardingStep1({
 }) {
 	const usage = useInputControl(fields.usage)
 	const teamSize = useInputControl(fields.teamSize)
+	const numberOfEvents = useInputControl(fields.numberOfEvents)
 
 	return (
 		<CarouselItem>
@@ -132,6 +137,73 @@ export function OnboardingStep1({
 							className="capitalize inline-flex items-center justify-center px-4 py-2 h-9 border border-primary whitespace-nowrap rounded-md text-sm font-medium transition-colors text-primary bg-white/50 group-has-[:checked]:text-white group-has-[:checked]:bg-primary cursor-pointer"
 						>
 							{TeamSizeSchema.Values['More than 10']}
+						</Label>
+					</div>
+				</RadioGroup>
+				<div className="min-h-[32px] px-4 pb-3 pt-1">
+					<ErrorList
+						id={fields.teamSize.errorId}
+						errors={fields.teamSize.errors}
+					/>
+				</div>
+				<Label htmlFor={fields.numberOfEvents.id}>
+					How many events do you host every year?
+				</Label>
+				<RadioGroup
+					defaultValue={numberOfEvents.value}
+					onValueChange={numberOfEvents.change}
+					className="flex mt-2"
+				>
+					<div className="flex items-center space-x-2 group">
+						<RadioGroupItem
+							value={NumberOfEventsSchema.Values['1-5']}
+							id={NumberOfEventsSchema.Values['1-5']}
+							className="hidden"
+						/>
+						<Label
+							htmlFor={NumberOfEventsSchema.Values['1-5']}
+							className="capitalize inline-flex items-center justify-center px-4 py-2 h-9 border border-primary whitespace-nowrap rounded-md text-sm font-medium transition-colors text-primary bg-white/50 group-has-[:checked]:text-white group-has-[:checked]:bg-primary !ml-0 cursor-pointer"
+						>
+							{NumberOfEventsSchema.Values['1-5']}
+						</Label>
+					</div>
+					<div className="flex items-center space-x-2 group">
+						<RadioGroupItem
+							value={NumberOfEventsSchema.Values['6-10']}
+							id={NumberOfEventsSchema.Values['6-10']}
+							className="hidden"
+						/>
+						<Label
+							htmlFor={NumberOfEventsSchema.Values['6-10']}
+							className="capitalize inline-flex items-center justify-center px-4 py-2 h-9 border border-primary whitespace-nowrap rounded-md text-sm font-medium transition-colors text-primary bg-white/50 group-has-[:checked]:text-white group-has-[:checked]:bg-primary cursor-pointer"
+						>
+							{NumberOfEventsSchema.Values['6-10']}
+						</Label>
+					</div>
+					<div className="flex items-center space-x-2 group">
+						<RadioGroupItem
+							value={NumberOfEventsSchema.Values['11-20']}
+							id={NumberOfEventsSchema.Values['11-20']}
+							className="hidden"
+						/>
+						<Label
+							htmlFor={NumberOfEventsSchema.Values['11-20']}
+							className="capitalize inline-flex items-center justify-center px-4 py-2 h-9 border border-primary whitespace-nowrap rounded-md text-sm font-medium transition-colors text-primary bg-white/50 group-has-[:checked]:text-white group-has-[:checked]:bg-primary cursor-pointer"
+						>
+							{NumberOfEventsSchema.Values['11-20']}
+						</Label>
+					</div>
+					<div className="flex items-center space-x-2 group">
+						<RadioGroupItem
+							value={NumberOfEventsSchema.Values['More than 20']}
+							id={NumberOfEventsSchema.Values['More than 20']}
+							className="hidden"
+						/>
+						<Label
+							htmlFor={NumberOfEventsSchema.Values['More than 20']}
+							className="capitalize inline-flex items-center justify-center px-4 py-2 h-9 border border-primary whitespace-nowrap rounded-md text-sm font-medium transition-colors text-primary bg-white/50 group-has-[:checked]:text-white group-has-[:checked]:bg-primary cursor-pointer"
+						>
+							{NumberOfEventsSchema.Values['More than 20']}
 						</Label>
 					</div>
 				</RadioGroup>
