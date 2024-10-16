@@ -196,22 +196,24 @@ export async function action({request, params}: ActionFunctionArgs) {
 			})
 		})
 
-	await Promise.all(
-		event.templates.map(template => {
-			return upsertCommunicationTask.batchTrigger(
-				guests
-					.filter(guest => guest.channel === template.channel)
-					.map(guest => ({
-						payload: {
-							guestId: guest.id,
-							template,
-							channel: template.channel,
-							type: template.type,
-						},
-					})),
-			)
-		}),
-	)
+	if (event.templates.length > 0 && guests.length > 0) {
+		await Promise.all(
+			event.templates.map(template => {
+				return upsertCommunicationTask.batchTrigger(
+					guests
+						.filter(guest => guest.channel === template.channel)
+						.map(guest => ({
+							payload: {
+								guestId: guest.id,
+								template,
+								channel: template.channel,
+								type: template.type,
+							},
+						})),
+				)
+			}),
+		)
+	}
 
 	const redirectTo = formData.get('redirectTo')
 	const toast = {
@@ -283,10 +285,7 @@ export default function Guests() {
 	return (
 		<div className="flex flex-col h-full">
 			<div className="flex items-center justify-between">
-				<Link
-					to={`/events/${eventId}`}
-					className="flex items-center gap-1 mb-6"
-				>
+				<Link to={`/events/${eventId}`} className="flex items-center gap-1">
 					<ArrowLeft01Icon className="size-4" />
 					<span>back to event</span>
 				</Link>

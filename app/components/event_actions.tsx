@@ -18,7 +18,7 @@ export function EventActions({
 			<h3 className="shrink-0">Actions</h3>
 			<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
 				<Link to="./guests" prefetch="intent">
-					<Card className="flex flex-col justify-between">
+					<Card className="flex flex-col justify-between hover:shadow transition-shadow">
 						<CardHeader className="items-end">
 							{guestCount === 0 ? (
 								<Badge variant="default">Not started</Badge>
@@ -48,7 +48,7 @@ export function EventActions({
 					to={{pathname: './templates', search: `?eventId=${eventId}`}}
 					prefetch="intent"
 				>
-					<Card className="flex flex-col justify-between">
+					<Card className="flex flex-col justify-between hover:shadow transition-shadow">
 						<CardHeader className="items-end">
 							{templateCount === 0 ? (
 								<Badge variant="default">Not started</Badge>
@@ -75,7 +75,7 @@ export function EventActions({
 					</Card>
 				</Link>
 				<Link to="./campaign" prefetch="intent">
-					<Card className="flex flex-col justify-between">
+					<Card className="flex flex-col justify-between hover:shadow transition-shadow">
 						<CardHeader className="items-end">
 							<Badge>Not started</Badge>
 						</CardHeader>

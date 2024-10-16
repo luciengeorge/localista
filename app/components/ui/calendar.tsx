@@ -372,13 +372,15 @@ export function DateTimePicker(props: DateTimePickerProps) {
 					id={
 						props.startDate.errors
 							? props.startDate.errorId
-							: props.endDate.errors
+							: props.endDate.errors && setIsSingleDay
 								? props.endDate.errorId
 								: undefined
 					}
 					errors={[
 						...(props.startDate.errors ? props.startDate.errors : []),
-						...(props.endDate.errors ? props.endDate.errors : []),
+						...(props.endDate.errors && setIsSingleDay
+							? props.endDate.errors
+							: []),
 					]}
 				/>
 			</div>

@@ -3,7 +3,6 @@ import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {Link, useLoaderData} from '@remix-run/react'
 import homebgAssetUrl from '~/assets/images/home_bg.svg?url'
 import {EventCard} from '~/components/event_card'
-import {EventPanel} from '~/components/event_panel'
 import {H1} from '~/components/h1'
 import {Logo} from '~/components/icons/logo'
 import {buttonVariants} from '~/components/ui/button'
@@ -132,8 +131,6 @@ export default function Events() {
 					<EventCard key={event.id} event={event} locale={locale} />
 				))}
 			</div>
-
-			<EventPanel />
 		</div>
 	)
 }
