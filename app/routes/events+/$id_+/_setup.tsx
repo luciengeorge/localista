@@ -1,7 +1,7 @@
 import {Link, Outlet, useLocation} from '@remix-run/react'
 import {Progress} from '~/components/ui/progress'
 
-import {type LoaderFunctionArgs} from '@remix-run/node'
+import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {requireUser} from '~/utils/auth.server'
 import {cn} from '~/utils/misc'
 
@@ -9,6 +9,8 @@ export async function loader({request}: LoaderFunctionArgs) {
 	await requireUser(request)
 	return {}
 }
+
+export const meta: MetaFunction = () => []
 
 export default function Setup() {
 	const {pathname} = useLocation()

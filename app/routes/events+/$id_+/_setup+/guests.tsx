@@ -196,22 +196,24 @@ export async function action({request, params}: ActionFunctionArgs) {
 			})
 		})
 
-	await Promise.all(
-		event.templates.map(template => {
-			return upsertCommunicationTask.batchTrigger(
-				guests
-					.filter(guest => guest.channel === template.channel)
-					.map(guest => ({
-						payload: {
-							guestId: guest.id,
-							template,
-							channel: template.channel,
-							type: template.type,
-						},
-					})),
-			)
-		}),
-	)
+	if (event.templates.length > 0 && guests.length > 0) {
+		await Promise.all(
+			event.templates.map(template => {
+				return upsertCommunicationTask.batchTrigger(
+					guests
+						.filter(guest => guest.channel === template.channel)
+						.map(guest => ({
+							payload: {
+								guestId: guest.id,
+								template,
+								channel: template.channel,
+								type: template.type,
+							},
+						})),
+				)
+			}),
+		)
+	}
 
 	const redirectTo = formData.get('redirectTo')
 	const toast = {

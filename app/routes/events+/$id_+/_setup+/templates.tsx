@@ -82,15 +82,7 @@ export const channels = [
 ]
 
 export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
-	const parentMeta = matches
-		.flatMap(match => match.meta ?? [])
-		.filter(meta => !('title' in meta))
-		.filter(
-			meta =>
-				'name' in meta && !['og:title', 'og:url'].includes(meta.name as string),
-		)
 	return [
-		...parentMeta,
 		{
 			title: `${data?.event ? 'Templates for  ' + data.event.title : 'Not Found'} | Localista`,
 		},

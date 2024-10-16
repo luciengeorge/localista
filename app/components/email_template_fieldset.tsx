@@ -53,10 +53,8 @@ export const css = `
 
 export function EmailTemplateFieldset({
 	config,
-	index,
 }: {
 	config: FieldMetadata<z.infer<typeof TemplateSchema>>
-	index: number
 }) {
 	const {event, userId} = useLoaderData<typeof templateLoader>()
 	const eventId = event.id
@@ -69,9 +67,7 @@ export function EmailTemplateFieldset({
 	const label = template.type.initialValue
 		? capitalCase(`${template.type.initialValue} template`)
 		: capitalCase('template')
-	const [value, setValue] = useState(
-		template.type.initialValue || `template-${index}`,
-	)
+
 	const body = useInputControl(template.body)
 	const rawBody = useInputControl(template.rawBody)
 	const timeRelation = useInputControl(template.timeRelation)
@@ -100,27 +96,27 @@ export function EmailTemplateFieldset({
 			unlayer.loadDesign(JSON.parse(rawBody.value).design)
 		}
 		unlayer.addEventListener('design:updated', exportHtml)
-		unlayer.registerCallback('previewHtml', function (params: any, done: any) {
-			try {
-				const html = Mustache.render(params.html, {
-					...sampleData,
-					eventName: event.title,
-					eventDescription: event.description,
-					eventLocation: event.address
-						? formatAddress(event.address)
-						: 'No location provided',
-					eventLink: getEventPublicUrl(event.id, event.client.slug),
-					eventStartDate: format(event.startDate, 'EEEE, MMMM d, yyyy'),
-					eventEndDate: format(event.endDate, 'EEEE, MMMM d, yyyy'),
-					eventStartTime: getTime(event.startDate),
-					eventEndTime: getTime(event.endDate),
-				})
+		// unlayer.registerCallback('previewHtml', function (params: any, done: any) {
+		// 	try {
+		// 		const html = Mustache.render(params.html, {
+		// 			...sampleData,
+		// 			eventName: event.title,
+		// 			eventDescription: event.description,
+		// 			eventLocation: event.address
+		// 				? formatAddress(event.address)
+		// 				: 'No location provided',
+		// 			eventLink: getEventPublicUrl(event.id, event.client.slug),
+		// 			eventStartDate: format(event.startDate, 'EEEE, MMMM d, yyyy'),
+		// 			eventEndDate: format(event.endDate, 'EEEE, MMMM d, yyyy'),
+		// 			eventStartTime: getTime(event.startDate),
+		// 			eventEndTime: getTime(event.endDate),
+		// 		})
 
-				done({html})
-			} catch {
-				done({html: params.html})
-			}
-		})
+		// 		done({html})
+		// 	} catch {
+		// 		done({html: params.html})
+		// 	}
+		// })
 	}
 
 	const sendTestEmail = useCallback(() => {
@@ -206,6 +202,9 @@ export function EmailTemplateFieldset({
 			<input {...getInputProps(template.rawBody, {type: 'hidden'})} />
 			<input {...getInputProps(template.timeRelation, {type: 'hidden'})} />
 			<input {...getInputProps(template.relativeness, {type: 'hidden'})} />
+			<input {...getInputProps(template.reference, {type: 'hidden'})} />
+			<input {...getInputProps(template.days, {type: 'hidden'})} />
+			<input {...getInputProps(template.sendAt, {type: 'hidden'})} />
 
 			<div className="flex flex-col">
 				<span className="text-xl font-semibold">{label}</span>
