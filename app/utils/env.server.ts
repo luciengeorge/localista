@@ -27,6 +27,7 @@ const schema = z.object({
 	UNLAYER_PROJECT_ID: z.string(),
 	UNLAYER_API_KEY: z.string(),
 	SENTRY_DSN: z.string(),
+	SENTRY_AUTH_TOKEN: z.string(),
 	AWS_ACCESS_KEY: z.string(),
 	AWS_SECRET_ACCESS_KEY: z.string(),
 	PASSCREATOR_API_KEY: z.string(),
