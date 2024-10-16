@@ -91,10 +91,10 @@ export async function action({request, params}: ActionFunctionArgs) {
 		.$transaction(async () => {
 			await prisma.eventConfig
 				.upsert({
-					where: {eventId}, // Assuming `eventId` is unique in the `eventConfig` table
+					where: {eventId},
 					update: {
 						...configData,
-						fontFamily: fontFamily ?? undefined,
+						fontFamily: fontFamily ?? null,
 					},
 					create: {
 						...configData,

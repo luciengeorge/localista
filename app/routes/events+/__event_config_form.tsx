@@ -34,6 +34,7 @@ const EventConfigForm = (props: Props) => {
 	const {id, event} = useLoaderData<typeof loader>()
 	const eventConfig = event.eventConfig
 	const eventId = id
+
 	const closePalletesOnOutsideClick = useCallback((e: MouseEvent) => {
 		if (e.target) {
 			const target = e.target as HTMLElement
@@ -85,8 +86,6 @@ const EventConfigForm = (props: Props) => {
 			return parseWithZod(formData, {schema: EventConfigSchema})
 		},
 	})
-
-	console.log(fields.fontFamily.value)
 
 	const bgColorControl = useInputControl(fields.bgColor)
 	const [bgColorPalleteOpen, setBgColorPalleteOpen] = useState<boolean>(false)
@@ -248,10 +247,9 @@ const EventConfigForm = (props: Props) => {
 								newValue === 'default' ? undefined : newValue,
 							)
 						}
-						value={fontFamilyControl.value ?? 'default'}
 					>
-						<SelectTrigger onClick={e => false}>
-							<SelectValue placeholder="Default" />
+						<SelectTrigger>
+							<SelectValue>{fontFamilyControl.value || 'Default'}</SelectValue>
 						</SelectTrigger>
 						<SelectContent>
 							<SelectGroup>
@@ -262,7 +260,7 @@ const EventConfigForm = (props: Props) => {
 								{availableFonts.map(font => (
 									<SelectItem
 										key={`font-option-${font.name}`}
-										value={font.cssName}
+										value={font.cssName.toString()}
 										style={{
 											fontFamily: `${font.cssName}, ${font.serif ? 'serif' : 'sans-serif'}`,
 										}}
@@ -280,23 +278,25 @@ const EventConfigForm = (props: Props) => {
 			<div className="flex flex-col mb-4">
 				<label htmlFor={fields.fontSize.id}>Text Size</label>
 				<div className="flex flex-col gap-y-2">
-					{fontSizes.map(size => (
-						<Button
-							key={`font-size-group-${size.name}`}
-							type="button"
-							onClick={() => fontSizeControl.change(size.value)}
-							variant={
-								fontSizeControl.value === size.value ? 'outline' : 'ghost'
-							}
-							className="flex items-center gap-x-6 border border-secondary rounded-md p-2 h-fit"
-							style={{
-								fontFamily: fontFamilyControl.value,
-								fontSize: size.value,
-							}}
-						>
-							{size.name}
-						</Button>
-					))}
+					{fontSizes.map(size => {
+						const selected = fontSizeControl.value === size.value
+						return (
+							<Button
+								key={`font-size-group-${size.name}`}
+								type="button"
+								onClick={() => fontSizeControl.change(size.value)}
+								variant={selected ? 'outline' : 'ghost'}
+								className={`flex items-center gap-x-6 bg-white border rounded-md p-2 h-fit
+                  ${selected ? 'border-primary' : 'border-secondary'}`}
+								style={{
+									fontFamily: fontFamilyControl.value,
+									fontSize: size.value,
+								}}
+							>
+								{size.name}
+							</Button>
+						)
+					})}
 				</div>
 				<ErrorList errors={fields.fontSize.errors} />
 			</div>

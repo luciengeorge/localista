@@ -289,6 +289,7 @@ model EventConfig {
   bgColor        String
   accentColor    String
   textColor      String
+  btnColor       String @default("#ea560c")
   fontSize       String
   fontFamily     String?
   showAttendance Boolean

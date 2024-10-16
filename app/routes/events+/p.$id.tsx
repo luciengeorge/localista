@@ -606,6 +606,7 @@ export default function PublicEvent() {
 									</h2>
 									<div
 										className="prose prose-body lg:prose-xl [&>p]:leading-6"
+										style={{color: eventConfig?.textColor ?? ''}}
 										dangerouslySetInnerHTML={{
 											__html: event.description,
 										}}
@@ -619,7 +620,12 @@ export default function PublicEvent() {
 								>
 									Hosted by
 								</h2>
-								<p className="font-semibold">{event.client.name}</p>
+								<p
+									className="font-semibold"
+									style={{color: eventConfig?.textColor ?? ''}}
+								>
+									{event.client.name}
+								</p>
 							</div>
 							{eventConfig && !eventConfig.showAttendance ? null : (
 								<div>
@@ -748,7 +754,10 @@ export default function PublicEvent() {
 										>
 											Location
 										</h2>
-										<div className="flex flex-col">
+										<div
+											className="flex flex-col"
+											style={{color: eventConfig?.textColor ?? ''}}
+										>
 											<p className="text-base font-semibold">{address}</p>
 											<p>{addressDetails}</p>
 										</div>
