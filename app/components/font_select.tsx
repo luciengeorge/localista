@@ -12,18 +12,19 @@ import {
 } from '~/components/ui/command'
 import {Popover, PopoverContent, PopoverTrigger} from '~/components/ui/popover'
 import {type action as fontAction} from '~/routes/api+/fonts+/search'
-import {loadFontFromCDN} from '~/utils/fonts'
+import {type Font} from '~/routes/events+/__event_config_form'
+import {loadFontSourceFonts} from '~/utils/fonts'
 import {cn} from '~/utils/misc'
 
 interface Props {
-	value: string
-	onValueChange: (newValue: string) => void
-	recommendedFonts?: string[]
+	fontSelection: string
+	onFontSelectionChange: (newValue: string) => void
+	recommendedFonts?: Font[]
 }
 
 export default function FontSelect({
-	value,
-	onValueChange,
+	fontSelection,
+	onFontSelectionChange,
 	recommendedFonts,
 }: Props) {
 	const fontFetcher = useFetcher<typeof fontAction>()
@@ -31,6 +32,10 @@ export default function FontSelect({
 
 	const [open, setOpen] = useState<boolean>(false)
 	const [currentQuery, setCurrentQuery] = useState<string>('')
+	const fontSelectionInfo = {
+		name: fontSelection.split('#')[0],
+		style: fontSelection.split('#')[1],
+	}
 
 	const onFontSearchChange = useCallback(
 		(query: string) => {
@@ -47,17 +52,12 @@ export default function FontSelect({
 		[fontFetcher, csrfToken],
 	)
 	useEffect(() => {
-		console.log('updating fonts')
 		const fonts = [
 			...(recommendedFonts || []),
 			...(fontFetcher.data?.results || []),
 		]
 
-		console.log(fonts)
-
-		if (fonts.length > 0) {
-			fonts.forEach(font => loadFontFromCDN(font))
-		}
+		loadFontSourceFonts(fonts.map(font => font.name))
 	}, [fontFetcher.data?.results, recommendedFonts])
 
 	return (
@@ -66,7 +66,7 @@ export default function FontSelect({
 				<TextFontIcon />
 			</PopoverTrigger>
 			<PopoverContent className="right-0 w-[250px]" align="end">
-				<Command shouldFilter={false} value={value}>
+				<Command shouldFilter={false} value={fontSelection}>
 					<CommandInput
 						placeholder="Search for a font"
 						onValueChange={onFontSearchChange}
@@ -80,20 +80,28 @@ export default function FontSelect({
 						<CommandGroup>
 							{currentQuery && fontFetcher.data?.results ? (
 								<>
-									{fontFetcher.data?.results?.map(result => (
+									{fontFetcher.data?.results?.map(font => (
 										<CommandItem
-											key={result}
-											value={result}
-											onSelect={() => onValueChange(result)}
+											key={font.name}
+											value={`${font.name}#${font.style}`}
+											onSelect={() =>
+												onFontSelectionChange(`${font.name}#${font.style}`)
+											}
 										>
 											<Tick02Icon
 												className={cn(
 													'mr-2 h-4 w-4',
-													value === result ? 'opacity-100' : 'opacity-0',
+													fontSelectionInfo.name === font.name
+														? 'opacity-100'
+														: 'opacity-0',
 												)}
 											/>
-											<span style={{fontFamily: `'${result}', sans-serif`}}>
-												{result}
+											<span
+												style={{
+													fontFamily: `'${font.name}', ${font.style}`,
+												}}
+											>
+												{font.name}
 											</span>
 										</CommandItem>
 									))}
@@ -107,15 +115,28 @@ export default function FontSelect({
 								</>
 							) : (
 								<>
-									{!['default', ...(recommendedFonts ?? [])].includes(value) ? (
+									{![
+										'default',
+										...(recommendedFonts ?? []).map(
+											font => `${font.name}#${font.style}`,
+										),
+									].includes(fontSelection) ? (
 										<CommandItem
-											key={value}
-											value={value}
-											onSelect={() => onValueChange(value)}
+											key={fontSelectionInfo.name}
+											value={`${fontSelectionInfo.name}#${fontSelectionInfo.style}`}
+											onSelect={() =>
+												onFontSelectionChange(
+													`${fontSelectionInfo.name}#${fontSelectionInfo.style}`,
+												)
+											}
 										>
 											<Tick02Icon className={cn('mr-2 h-4 w-4 opacity-100')} />
-											<span style={{fontFamily: `'${value}', sans-serif`}}>
-												{value}
+											<span
+												style={{
+													fontFamily: `'${fontSelectionInfo.name}', ${fontSelectionInfo.style}`,
+												}}
+											>
+												{fontSelectionInfo.name}
 											</span>
 										</CommandItem>
 									) : (
@@ -128,18 +149,27 @@ export default function FontSelect({
 											</p>
 											{recommendedFonts.map(font => (
 												<CommandItem
-													key={font}
-													value={font}
-													onSelect={() => onValueChange(font)}
+													key={font.name}
+													value={`${font.name}#${font.style}`}
+													onSelect={() =>
+														onFontSelectionChange(`${font.name}#${font.style}`)
+													}
 												>
 													<Tick02Icon
 														className={cn(
 															'mr-2 h-4 w-4',
-															value === font ? 'opacity-100' : 'opacity-0',
+															fontSelectionInfo.name === font.name
+																? 'opacity-100'
+																: 'opacity-0',
 														)}
 													/>
-													<span style={{fontFamily: `'${font}', sans-serif`}}>
-														{font}
+													<span
+														style={{
+															fontFamily: `'${font.name}', ${font.style}`,
+															fontWeight: '400 !important',
+														}}
+													>
+														{font.name}
 													</span>
 												</CommandItem>
 											))}

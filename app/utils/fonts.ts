@@ -14,21 +14,28 @@ const FontSchema = z.object({
 	type: z.string(),
 })
 
-export async function loadFontFromCDN(fontName: string) {
+export async function getFontInfo(fontName: string) {
+	const response = await fetch(
+		`https://api.fontsource.org/v1/fonts?family=${fontName}`,
+	)
+
+	if (response.status !== 200)
+		throw new Error(`Error fetching font data: ${response.status}`)
+
+	const fontInfosRaw = await response.json()
+	const fontInfo = fontInfosRaw[0]
+
+	if (!fontInfo) throw new Error('No font information found.')
+
+	return FontSchema.parse(fontInfo)
+}
+
+export async function loadFontFromFontSource(
+	fontName: string,
+	persist?: boolean,
+) {
 	try {
-		const response = await fetch(
-			`https://api.fontsource.org/v1/fonts?family=${fontName}`,
-		)
-
-		if (response.status !== 200)
-			throw new Error(`Error fetching font data: ${response.status}`)
-
-		const fontInfosRaw = await response.json()
-		const fontInfo = fontInfosRaw[0]
-
-		if (!fontInfo) throw new Error('No font information found.')
-
-		const validatedFontInfo = FontSchema.parse(fontInfo)
+		const validatedFontInfo = await getFontInfo(fontName)
 		const {id, defSubset, version, weights} = validatedFontInfo
 
 		let weight = weights.reduce(
@@ -41,6 +48,7 @@ export async function loadFontFromCDN(fontName: string) {
 		const style = document.createElement('style')
 		style.appendChild(
 			document.createTextNode(`
+      ${persist ? `/* persist */` : ''}
       @font-face {
         font-family: '${fontName}';
         src: url('${cdnLink}') format('woff2');
@@ -52,6 +60,30 @@ export async function loadFontFromCDN(fontName: string) {
 
 		document.head.appendChild(style)
 	} catch (error) {
-		console.error('Error during font loading:', error)
+		console.error('Error while loading:', error)
+	}
+}
+
+export async function loadFontSourceFonts(fonts: string[], persist?: boolean) {
+	// * persist will mark font style tags added to not be cleared by non persist loads (from search invocation)
+	try {
+		const styleTags = document.querySelectorAll('style')
+		const fontStyleTags = Array.from(styleTags).filter(
+			tag =>
+				tag.innerText.includes('@font-face') &&
+				(!persist
+					? !tag.innerText.includes('persist')
+					: tag.innerText.includes('persist')),
+		)
+
+		fontStyleTags.forEach(fontTag => document.head.removeChild(fontTag))
+
+		const fontLoadPromises = fonts.map(font =>
+			loadFontFromFontSource(font, persist),
+		)
+
+		await Promise.all(fontLoadPromises)
+	} catch (error) {
+		console.error('Error loading fonts:', error)
 	}
 }

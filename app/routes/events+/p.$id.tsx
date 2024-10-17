@@ -67,6 +67,7 @@ import {getContrastingTextColor} from '~/utils/colors'
 import {prisma} from '~/utils/db.server'
 import {sendEmail} from '~/utils/email.server'
 import {formatAddress} from '~/utils/event_address'
+import {loadFontSourceFonts} from '~/utils/fonts'
 import {validatePostRequest} from '~/utils/forms.server'
 import {
 	cn,
@@ -449,9 +450,28 @@ export default function PublicEvent() {
 	const [eventConfig, setEventConfig] = useState<EventConfigWithoutId | null>(
 		event.eventConfig,
 	)
+	// ! TEMP before proper SSR body style injection
 	useEffect(() => {
-		if (eventConfig) document.body.style.backgroundColor = eventConfig.bgColor
-	}, [eventConfig]) // ! TEMP before proper SSR body style injection
+		if (eventConfig) {
+			const {bgColor, titleFont, accentFont, textFont} = eventConfig
+
+			document.body.style.backgroundColor = bgColor
+
+			loadFontSourceFonts(
+				[titleFont, accentFont, textFont]
+					.filter(font => font !== 'default')
+					.map(font => font.split('#')[0]),
+				true,
+			)
+		}
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [
+		eventConfig?.bgColor,
+		eventConfig?.titleFont,
+		eventConfig?.accentFont,
+		eventConfig?.textFont,
+	])
+
 	const rsvped = guest?.rsvp
 	const actionData = useActionData<typeof action>()
 	const startDate = toZonedTime(event.startDate, event.timezone)
@@ -572,7 +592,17 @@ export default function PublicEvent() {
 						<div className="flex flex-col gap-6">
 							<div className="flex md:hidden items-center justify-between w-full">
 								<H1
-									style={{color: eventConfig?.titleColor ?? ''}}
+									style={
+										eventConfig
+											? {
+													color: eventConfig.titleColor,
+													fontFamily:
+														eventConfig.titleFont !== 'default'
+															? `'${eventConfig.titleFont.split('#')[0]}', ${eventConfig.titleFont.split('#')[1]}`
+															: '',
+												}
+											: {}
+									}
 									className={`${eventConfig ? (eventConfig.titleFontSize === 'smaller' ? '!text-lg' : eventConfig.titleFontSize === 'larger' ? '!text-5xl' : '') : ''}`}
 								>
 									{event.title}
@@ -617,7 +647,17 @@ export default function PublicEvent() {
 									<h2
 										className={`font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3 text-base
                               ${eventConfig ? (eventConfig.accentFontSize === 'smaller' ? '!text-sm' : eventConfig.accentFontSize === 'larger' ? '!text-2xl' : '') : ''}`}
-										style={{color: eventConfig?.accentColor ?? ''}}
+										style={
+											eventConfig
+												? {
+														color: eventConfig.accentColor,
+														fontFamily:
+															eventConfig.accentFont !== 'default'
+																? `'${eventConfig.accentFont.split('#')[0]}', ${eventConfig.accentFont.split('#')[1]}`
+																: '',
+													}
+												: {}
+										}
 									>
 										Description
 									</h2>
@@ -625,16 +665,23 @@ export default function PublicEvent() {
 									<div
 										className={`prose prose-body lg:prose-xl [&>p]:leading-6
                                 ${eventConfig ? (eventConfig.textFontSize === 'smaller' ? '!text-xs' : eventConfig.textFontSize === 'larger' ? '!text-xl' : '') : ''}`}
-										style={{
-											color: eventConfig?.textColor ?? '',
-											fontSize: eventConfig
-												? eventConfig.textFontSize === 'smaller'
-													? '0.75rem !important'
-													: eventConfig.textFontSize === 'larger'
-														? '1.25rem !important'
-														: ''
-												: '',
-										}}
+										style={
+											eventConfig
+												? {
+														color: eventConfig.textColor,
+														fontFamily:
+															eventConfig.textFont !== 'default'
+																? `'${eventConfig.textFont.split('#')[0]}', ${eventConfig.textFont.split('#')[1]}`
+																: '',
+														fontSize:
+															eventConfig.textFontSize === 'smaller'
+																? '0.75rem !important'
+																: eventConfig.textFontSize === 'larger'
+																	? '1.25rem !important'
+																	: '',
+													}
+												: {}
+										}
 										dangerouslySetInnerHTML={{
 											__html: event.description,
 										}}
@@ -645,14 +692,34 @@ export default function PublicEvent() {
 								<h2
 									className={`text-base font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3
                               ${eventConfig ? (eventConfig.accentFontSize === 'smaller' ? '!text-sm' : eventConfig.accentFontSize === 'larger' ? '!text-2xl' : '') : ''}`}
-									style={{color: eventConfig?.accentColor ?? ''}}
+									style={
+										eventConfig
+											? {
+													color: eventConfig.accentColor,
+													fontFamily:
+														eventConfig.accentFont !== 'default'
+															? `'${eventConfig.accentFont.split('#')[0]}', ${eventConfig.accentFont.split('#')[1]}`
+															: '',
+												}
+											: {}
+									}
 								>
 									Hosted by
 								</h2>
 								<p
 									className={`font-semibold
                               ${eventConfig ? (eventConfig.textFontSize === 'smaller' ? '!text-xs' : eventConfig.textFontSize === 'larger' ? '!text-xl' : '') : ''}`}
-									style={{color: eventConfig?.textColor ?? ''}}
+									style={
+										eventConfig
+											? {
+													color: eventConfig.textColor,
+													fontFamily:
+														eventConfig.textFont !== 'default'
+															? `'${eventConfig.textFont.split('#')[0]}', ${eventConfig.textFont.split('#')[1]}`
+															: '',
+												}
+											: {}
+									}
 								>
 									{event.client.name}
 								</p>
@@ -662,7 +729,17 @@ export default function PublicEvent() {
 									<h2
 										className={`text-base font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3
                                 ${eventConfig ? (eventConfig.accentFontSize === 'smaller' ? '!text-sm' : eventConfig.accentFontSize === 'larger' ? '!text-2xl' : '') : ''}`}
-										style={{color: eventConfig?.accentColor ?? ''}}
+										style={
+											eventConfig
+												? {
+														color: eventConfig.accentColor,
+														fontFamily:
+															eventConfig.accentFont !== 'default'
+																? `'${eventConfig.accentFont.split('#')[0]}', ${eventConfig.accentFont.split('#')[1]}`
+																: '',
+													}
+												: {}
+										}
 									>
 										{event.guests.length} Going
 									</h2>
@@ -682,7 +759,17 @@ export default function PublicEvent() {
 						<div className="flex flex-col gap-6">
 							<div className="hidden md:flex items-center w-full justify-between">
 								<H1
-									style={{color: eventConfig?.titleColor ?? ''}}
+									style={
+										eventConfig
+											? {
+													color: eventConfig.titleColor,
+													fontFamily:
+														eventConfig.titleFont !== 'default'
+															? `'${eventConfig.titleFont.split('#')[0]}', ${eventConfig.titleFont.split('#')[1]}`
+															: '',
+												}
+											: {}
+									}
 									className={`${eventConfig ? (eventConfig.titleFontSize === 'smaller' ? '!text-lg' : eventConfig.titleFontSize === 'larger' ? '!text-5xl' : '') : ''}`}
 								>
 									{event.title}
@@ -702,7 +789,20 @@ export default function PublicEvent() {
 										tz={event.timezone}
 										color={eventConfig?.accentColor ?? undefined}
 									/>
-									<div className="flex flex-col justify-center">
+									<div
+										className="flex flex-col justify-center"
+										style={
+											eventConfig
+												? {
+														color: eventConfig.textColor,
+														fontFamily:
+															eventConfig.textFont !== 'default'
+																? `'${eventConfig.textFont.split('#')[0]}', ${eventConfig.textFont.split('#')[1]}`
+																: '',
+													}
+												: {}
+										}
+									>
 										<p
 											className={`text-base font-semibold
                       ${eventConfig ? (eventConfig.textFontSize === 'smaller' ? '!text-xs' : eventConfig.textFontSize === 'larger' ? '!text-lg' : '') : ''}`}
@@ -725,7 +825,7 @@ export default function PublicEvent() {
 									{address ? (
 										<Link
 											target="_blank"
-											className="group-hover:text-primary flex items-center gap-3"
+											className="group-hover:opacity-75 flex items-center gap-3 transition-opacity"
 											to={mapLink}
 										>
 											<div
@@ -740,8 +840,21 @@ export default function PublicEvent() {
 													style={{color: eventConfig?.accentColor ?? ''}}
 												/>
 											</div>
-											<div className="flex flex-col">
-												<div className="flex items-center gap-3">
+											<div
+												className="flex flex-col"
+												style={
+													eventConfig
+														? {
+																color: `${eventConfig.textColor} !important`,
+																fontFamily:
+																	eventConfig.textFont !== 'default'
+																		? `'${eventConfig.textFont.split('#')[0]}', ${eventConfig.textFont.split('#')[1]}`
+																		: '',
+															}
+														: {}
+												}
+											>
+												<div className="flex items-center gap-3  ">
 													<span
 														className={`font-semibold text-base
                             ${eventConfig ? (eventConfig.textFontSize === 'smaller' ? '!text-xs' : eventConfig.textFontSize === 'larger' ? '!text-xl' : '') : ''}`}
@@ -796,13 +909,33 @@ export default function PublicEvent() {
 										<h2
 											className={`text-base font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3
                                  ${eventConfig ? (eventConfig.accentFontSize === 'smaller' ? '!text-sm' : eventConfig.accentFontSize === 'larger' ? '!text-2xl' : '') : ''}`}
-											style={{color: eventConfig?.accentColor ?? ''}}
+											style={
+												eventConfig
+													? {
+															color: eventConfig.accentColor,
+															fontFamily:
+																eventConfig.accentFont !== 'default'
+																	? `'${eventConfig.accentFont.split('#')[0]}', ${eventConfig.accentFont.split('#')[1]}`
+																	: '',
+														}
+													: {}
+											}
 										>
 											Location
 										</h2>
 										<div
 											className="flex flex-col"
-											style={{color: eventConfig?.textColor ?? ''}}
+											style={
+												eventConfig
+													? {
+															color: eventConfig.textColor,
+															fontFamily:
+																eventConfig.textFont !== 'default'
+																	? `'${eventConfig.textFont.split('#')[0]}', ${eventConfig.textFont.split('#')[1]}`
+																	: '',
+														}
+													: {}
+											}
 										>
 											<p
 												className={`text-base font-semibold
@@ -846,16 +979,20 @@ export default function PublicEvent() {
 													? 'destructive'
 													: 'primary',
 									})}
-									style={{
-										backgroundColor: eventConfig
-											? `${eventConfig.btnColor} !important`
-											: '',
-										color: eventConfig
-											? `${getContrastingTextColor(
-													eventConfig.btnColor || '#000000',
-												)} !important`
-											: '',
-									}}
+									style={
+										eventConfig
+											? {
+													fontFamily:
+														eventConfig.textFont !== 'default'
+															? `'${eventConfig.textFont.split('#')[0]}', ${eventConfig.textFont.split('#')[1]}`
+															: '',
+													backgroundColor: `${eventConfig.btnColor} !important`,
+													color: `${getContrastingTextColor(
+														eventConfig.btnColor || '#000000',
+													)} !important`,
+												}
+											: {}
+									}
 								>
 									{rsvped === Rsvp.YES ? (
 										<>

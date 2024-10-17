@@ -35,7 +35,18 @@ const presetColors = [
 	'#646464',
 ]
 
-const presetFonts = ['Poppins', 'DM Sans', 'Roboto', 'Raleway', 'Urbanist']
+export interface Font {
+	name: string
+	style: 'serif' | 'sans-serif'
+}
+
+const presetFonts: Font[] = [
+	{name: 'Poppins', style: 'sans-serif'},
+	{name: 'DM Sans', style: 'sans-serif'},
+	{name: 'Roboto', style: 'sans-serif'},
+	{name: 'Raleway', style: 'sans-serif'},
+	{name: 'Urbanist', style: 'sans-serif'},
+]
 
 interface Props {
 	localUpdateEventConfig: (eventConfig: EventConfigWithoutId) => void
@@ -149,8 +160,8 @@ const EventConfigForm = (props: Props) => {
 						</div>
 						<div className="flex items-center gap-x-2">
 							<FontSelect
-								value={titleFontControl.value ?? ''}
-								onValueChange={titleFontControl.change}
+								fontSelection={titleFontControl.value ?? ''}
+								onFontSelectionChange={titleFontControl.change}
 								recommendedFonts={presetFonts}
 							/>
 
@@ -177,8 +188,8 @@ const EventConfigForm = (props: Props) => {
 						</div>
 						<div className="flex items-center gap-x-2">
 							<FontSelect
-								value={accentFontControl.value ?? ''}
-								onValueChange={accentFontControl.change}
+								fontSelection={accentFontControl.value ?? ''}
+								onFontSelectionChange={accentFontControl.change}
 								recommendedFonts={presetFonts}
 							/>
 
@@ -205,8 +216,8 @@ const EventConfigForm = (props: Props) => {
 						</div>
 						<div className="flex items-center gap-x-2">
 							<FontSelect
-								value={textFontControl.value ?? ''}
-								onValueChange={textFontControl.change}
+								fontSelection={textFontControl.value ?? ''}
+								onFontSelectionChange={textFontControl.change}
 								recommendedFonts={presetFonts}
 							/>
 

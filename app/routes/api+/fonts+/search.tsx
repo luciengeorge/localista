@@ -7,8 +7,10 @@ import {
 } from '@remix-run/node'
 import ky from 'ky'
 import {z} from 'zod'
+import {type Font} from '~/routes/events+/__event_config_form'
 import {requireUser} from '~/utils/auth.server'
 import {validateCSRF} from '~/utils/csrf.server'
+import {getFontInfo} from '~/utils/fonts'
 
 const QuerySchema = z.object({
 	query: z.string().optional(),
@@ -16,7 +18,13 @@ const QuerySchema = z.object({
 
 const FamiliesResponseSchema = z.record(z.string(), z.string())
 
-async function getFontResults(query: string) {
+type getFontResultsResponse = Promise<{
+	status: 'success' | 'error'
+	results: Font[]
+	extra: number
+}>
+
+async function getFontResults(query: string): getFontResultsResponse {
 	try {
 		if (query === '') {
 			return {
@@ -26,22 +34,31 @@ async function getFontResults(query: string) {
 			}
 		}
 
-		const availableFamiliesResponse = await ky
+		const availableFamilyNamesResponse = await ky
 			.get('https://api.fontsource.org/fontlist?family')
 			.json<z.infer<typeof FamiliesResponseSchema>>()
 
-		const allMatchedFamilies = Object.values(availableFamiliesResponse).filter(
-			family => family.toLowerCase().includes(query.toLowerCase()),
-		)
+		const allMatchedFamilyNames = Object.values(
+			availableFamilyNamesResponse,
+		).filter(family => family.toLowerCase().includes(query.toLowerCase()))
 
-		const firstMatchedFamilies = Object.values(availableFamiliesResponse)
+		const firstNFamilyNames = Object.values(allMatchedFamilyNames)
 			.filter(family => family.toLowerCase().includes(query.toLowerCase()))
 			.slice(0, 5)
 
+		const firstNFamilies = (
+			await Promise.all(
+				firstNFamilyNames.map(fontName => getFontInfo(fontName)),
+			)
+		).map(font => ({
+			name: font.family,
+			style: font.category as 'serif' | 'sans-serif',
+		}))
+
 		return {
 			status: 'success',
-			results: firstMatchedFamilies,
-			extra: allMatchedFamilies.length - firstMatchedFamilies.length,
+			results: firstNFamilies,
+			extra: allMatchedFamilyNames.length - firstNFamilyNames.length,
 		}
 	} catch {
 		return {
