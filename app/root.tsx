@@ -232,7 +232,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 	if (
 		!isPublicEventPage &&
 		subdomain !== 'app' &&
-		process.env.MODE === 'production'
+		process.env.NODE_ENV === 'production'
 	) {
 		throw redirect(`${PROD_DOMAIN}${pathWithSearchParams}`)
 	}
