@@ -36,8 +36,6 @@ export async function action({request, params}: ActionFunctionArgs) {
 		schema: EventConfigSchema,
 	})
 
-	console.log(submission.status)
-
 	if (submission.status !== 'success') {
 		return data(
 			{

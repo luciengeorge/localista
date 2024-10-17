@@ -83,7 +83,7 @@ const EventConfigForm = (props: Props) => {
 		onValidate({formData}) {
 			const parse = parseWithZod(formData, {schema: EventConfigSchema})
 			// ? below for validating the validation 😉
-			console.log('zod parse client', parse)
+			// console.log('zod parse client', parse)
 			return parse
 		},
 	})
