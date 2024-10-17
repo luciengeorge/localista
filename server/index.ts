@@ -150,6 +150,8 @@ app.use(
 					"'self'",
 					"'unsafe-inline'",
 					'https://fonts.googleapis.com',
+					'https://unpkg.com/grapesjs/',
+					'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/',
 				],
 				'img-src': [
 					"'self'",
@@ -160,7 +162,12 @@ app.use(
 					'https://flagcdn.com',
 					'*',
 				],
-				'font-src': ["'self'", "'unsafe-inline'", 'https://fonts.gstatic.com'],
+				'font-src': [
+					"'self'",
+					"'unsafe-inline'",
+					'https://fonts.gstatic.com',
+					'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/',
+				],
 				'frame-src': [
 					"'self'",
 					'https://www.google.com/',

@@ -268,7 +268,6 @@ export async function action({request, params}: ActionFunctionArgs) {
 		},
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
-
 	const submission = parseWithZod(formData, {
 		schema: TemplateFormSchema.transform((data, ctx) => {
 			for (const [index, template] of data.templates.entries()) {

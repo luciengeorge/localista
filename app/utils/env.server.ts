@@ -33,6 +33,7 @@ const schema = z.object({
 	PASSCREATOR_API_KEY: z.string(),
 	RSVP_SECRET: z.string(),
 	POSTHGOG_PROJECT_ID: z.string(),
+	GRAPEJS_PUBLIC_KEY: z.string(),
 })
 
 declare global {
@@ -68,6 +69,7 @@ export function getEnv() {
 		MODE: process.env.NODE_ENV,
 		SENTRY_DSN: process.env.SENTRY_DSN,
 		POSTHGOG_PROJECT_ID: process.env.POSTHGOG_PROJECT_ID,
+		GRAPEJS_PUBLIC_KEY: process.env.GRAPEJS_PUBLIC_KEY,
 	}
 }
 
