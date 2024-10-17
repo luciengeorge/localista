@@ -1,6 +1,6 @@
 import {TextFontIcon, Tick02Icon} from '@hugeicons/react'
 import {useFetcher} from '@remix-run/react'
-import {useCallback, useState} from 'react'
+import {useCallback, useEffect, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {
 	Command,
@@ -12,6 +12,7 @@ import {
 } from '~/components/ui/command'
 import {Popover, PopoverContent, PopoverTrigger} from '~/components/ui/popover'
 import {type action as fontAction} from '~/routes/api+/fonts+/search'
+import {loadFontFromCDN} from '~/utils/fonts'
 import {cn} from '~/utils/misc'
 
 interface Props {
@@ -28,6 +29,7 @@ export default function FontSelect({
 	const fontFetcher = useFetcher<typeof fontAction>()
 	const csrfToken = useAuthenticityToken()
 
+	const [open, setOpen] = useState<boolean>(false)
 	const [currentQuery, setCurrentQuery] = useState<string>('')
 
 	const onFontSearchChange = useCallback(
@@ -44,8 +46,17 @@ export default function FontSelect({
 		},
 		[fontFetcher, csrfToken],
 	)
+	useEffect(() => {
+		const fonts = [
+			...(recommendedFonts || []),
+			...(fontFetcher.data?.results || []),
+		]
 
-	const [open, setOpen] = useState<boolean>(false)
+		if (fonts.length > 0) {
+			fonts.forEach(font => loadFontFromCDN(font))
+		}
+	}, [fontFetcher.data?.results, recommendedFonts])
+
 	return (
 		<Popover open={open} onOpenChange={setOpen}>
 			<PopoverTrigger className="w-[36px] h-auto aspect-square flex items-center justify-center rounded bg-white border border-secondary-200">
@@ -120,7 +131,7 @@ export default function FontSelect({
 															value === font ? 'opacity-100' : 'opacity-0',
 														)}
 													/>
-													{font}
+													<span style={{fontFamily: font}}>{font}</span>
 												</CommandItem>
 											))}
 										</>
