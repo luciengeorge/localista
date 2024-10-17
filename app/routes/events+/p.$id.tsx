@@ -62,6 +62,7 @@ import {
 	SheetTitle,
 	SheetTrigger,
 } from '~/components/ui/sheet'
+import {Switch} from '~/components/ui/switch'
 import {getUser} from '~/utils/auth.server'
 import {getContrastingTextColor} from '~/utils/colors'
 import {prisma} from '~/utils/db.server'
@@ -450,7 +451,7 @@ export default function PublicEvent() {
 	const [eventConfig, setEventConfig] = useState<EventConfigWithoutId | null>(
 		event.eventConfig,
 	)
-	// ! TEMP before proper SSR body style injection
+	// TODO replace this with proper Server Body Style Alteration + Font Style Tag Injection
 	useEffect(() => {
 		if (eventConfig) {
 			const {bgColor, titleFont, accentFont, textFont} = eventConfig
@@ -724,25 +725,30 @@ export default function PublicEvent() {
 									{event.client.name}
 								</p>
 							</div>
-							{eventConfig && !eventConfig.showAttendance ? null : (
+							{!isUserInOrg &&
+							eventConfig &&
+							!eventConfig.showAttendance ? null : (
 								<div>
-									<h2
-										className={`text-base font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3
-                                ${eventConfig ? (eventConfig.accentFontSize === 'smaller' ? '!text-sm' : eventConfig.accentFontSize === 'larger' ? '!text-2xl' : '') : ''}`}
-										style={
-											eventConfig
-												? {
-														color: eventConfig.accentColor,
-														fontFamily:
-															eventConfig.accentFont !== 'default'
-																? `'${eventConfig.accentFont.split('#')[0]}', ${eventConfig.accentFont.split('#')[1]}`
-																: '',
-													}
-												: {}
-										}
-									>
-										{event.guests.length} Going
-									</h2>
+									<div className="flex w-full items-center justify-between border-b border-secondary-200 pb-2 mb-3">
+										<h2
+											className={`text-base font-semibold leading-7 text-primary
+                                  ${eventConfig ? (eventConfig.accentFontSize === 'smaller' ? '!text-sm' : eventConfig.accentFontSize === 'larger' ? '!text-2xl' : '') : ''}`}
+											style={
+												eventConfig
+													? {
+															color: eventConfig.accentColor,
+															fontFamily:
+																eventConfig.accentFont !== 'default'
+																	? `'${eventConfig.accentFont.split('#')[0]}', ${eventConfig.accentFont.split('#')[1]}`
+																	: '',
+														}
+													: {}
+											}
+										>
+											{event.guests.length} Going
+										</h2>
+										<Switch value={'checked'} />
+									</div>
 									<div className="flex -gap-2">
 										{event.guests.slice(0, 10).map((guest, index) => (
 											<GuestAvatar
@@ -825,7 +831,7 @@ export default function PublicEvent() {
 									{address ? (
 										<Link
 											target="_blank"
-											className="group-hover:opacity-75 flex items-center gap-3 transition-opacity"
+											className={`${eventConfig?.textColor ? 'group-hover:opacity-75 transition-opacity' : 'group-hover:text-primary transition-colors'} flex items-center gap-3`}
 											to={mapLink}
 										>
 											<div
