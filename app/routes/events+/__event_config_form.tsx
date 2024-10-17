@@ -7,6 +7,7 @@ import {
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {useLoaderData} from '@remix-run/react'
 import {useEffect} from 'react'
+import {type Font} from 'types/fonts'
 import ColorInput from '~/components/color_input'
 import FontSelect from '~/components/font_select'
 import FontSizeSelect from '~/components/font_size_select'
@@ -34,11 +35,6 @@ const presetColors = [
 	'#DEF4FF',
 	'#646464',
 ]
-
-export interface Font {
-	name: string
-	style: 'serif' | 'sans-serif'
-}
 
 const presetFonts: Font[] = [
 	{name: 'Poppins', style: 'sans-serif'},
@@ -106,9 +102,7 @@ const EventConfigForm = (props: Props) => {
 	const showAttendanceControl = useInputControl(fields.showAttendance)
 
 	useEffect(() => {
-		// Create an object with all the control values
 		const updatedConfig = {
-			...eventConfig,
 			textColor: textColorControl.value,
 			textFont: textFontControl.value,
 			textFontSize: textFontSizeControl.value,
@@ -120,11 +114,12 @@ const EventConfigForm = (props: Props) => {
 			accentFontSize: accentFontSizeControl.value,
 			btnColor: btnColorControl.value,
 			bgColor: bgColorControl.value,
+			showAttendance: showAttendanceControl.value === 'on',
 		} as EventConfigWithoutId
 
-		// Call the update function whenever a control changes
 		localUpdateEventConfig(updatedConfig)
 	}, [
+		showAttendanceControl.value,
 		textColorControl.value,
 		textFontControl.value,
 		textFontSizeControl.value,
@@ -151,7 +146,6 @@ const EventConfigForm = (props: Props) => {
 					<h3>Title</h3>
 					<div className="flex flex-col sm:flex-row sm:items-center gap-2">
 						<div>
-							{/* <label htmlFor={fields.titleColor.id}>Color</label> */}
 							<ColorInput
 								inputProps={getInputProps(fields.titleColor, {type: 'text'})}
 								value={titleColorControl.value ?? ''}
@@ -179,7 +173,6 @@ const EventConfigForm = (props: Props) => {
 					<h3>Header</h3>
 					<div className="flex flex-col sm:flex-row sm:items-center gap-2">
 						<div>
-							{/* <label htmlFor={fields.accentColor.id}>Color</label> */}
 							<ColorInput
 								inputProps={getInputProps(fields.accentColor, {type: 'text'})}
 								value={accentColorControl.value ?? ''}
@@ -207,7 +200,6 @@ const EventConfigForm = (props: Props) => {
 					<h3>Text</h3>
 					<div className="flex flex-col sm:flex-row sm:items-center gap-2">
 						<div>
-							{/* <label htmlFor={fields.textColor.id}>Color</label> */}
 							<ColorInput
 								inputProps={getInputProps(fields.textColor, {type: 'text'})}
 								value={textColorControl.value ?? ''}

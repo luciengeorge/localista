@@ -2,6 +2,7 @@ import {TextFontIcon, Tick02Icon} from '@hugeicons/react'
 import {useFetcher} from '@remix-run/react'
 import {useCallback, useEffect, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
+import {type Font} from 'types/fonts'
 import {
 	Command,
 	CommandEmpty,
@@ -12,7 +13,6 @@ import {
 } from '~/components/ui/command'
 import {Popover, PopoverContent, PopoverTrigger} from '~/components/ui/popover'
 import {type action as fontAction} from '~/routes/api+/fonts+/search'
-import {type Font} from '~/routes/events+/__event_config_form'
 import {loadFontSourceFonts} from '~/utils/fonts'
 import {cn} from '~/utils/misc'
 

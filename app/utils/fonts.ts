@@ -65,7 +65,7 @@ export async function loadFontFromFontSource(
 }
 
 export async function loadFontSourceFonts(fonts: string[], persist?: boolean) {
-	// * persist will mark font style tags added to not be cleared by non persist loads (from search invocation)
+	// * persist will mark font style tags added to not be cleared by non persist loads/requests (from search invocation)
 	try {
 		const styleTags = document.querySelectorAll('style')
 		const fontStyleTags = Array.from(styleTags).filter(

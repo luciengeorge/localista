@@ -6,8 +6,8 @@ import {
 	redirect,
 } from '@remix-run/node'
 import ky from 'ky'
+import {type Font} from 'types/fonts'
 import {z} from 'zod'
-import {type Font} from '~/routes/events+/__event_config_form'
 import {requireUser} from '~/utils/auth.server'
 import {validateCSRF} from '~/utils/csrf.server'
 import {getFontInfo} from '~/utils/fonts'
