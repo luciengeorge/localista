@@ -179,10 +179,9 @@ export async function action({request, params}: ActionFunctionArgs) {
 }
 
 export default function EventDetails() {
-	const {event, apiKey, locale} = useLoaderData<typeof loader>()
+	const {event, locale} = useLoaderData<typeof loader>()
 	const [open, setOpen] = useState(false)
 	const [imageLoaded, setImageLoaded] = useState(false)
-	const [mapLoaded, setMapLoaded] = useState(false)
 	const address = event.address
 		? formatAddress(event.address, {street: true})
 		: null
@@ -278,68 +277,39 @@ export default function EventDetails() {
 	return (
 		<>
 			<div className="flex flex-col gap-10 mb-10">
-				{past ? null : (
-					<>
-						<div className="flex items-center gap-3" ref={ref}>
-							<AlarmClockIcon className="size-6 sm:size-8 md:size-10" />
-							<h3>Countdown</h3>
-						</div>
-						<div className="max-w-3xl overflow-hidden">
-							<div className="flex items-end gap-2">
-								{days.split('').map((day, index) => (
-									<div key={`${day}-${index}`} className="grow">
-										<AspectRatio ratio={1 / 2}>
-											<div
-												className="bg-white/50 h-full rounded-md flex items-center justify-center"
-												key={`${day}-${index}`}
-											>
-												<span className="text-5xl sm:text-7xl md:text-mega">
-													{day}
-												</span>
-											</div>
-										</AspectRatio>
-									</div>
-								))}
-								<div className="grow">
-									<AspectRatio ratio={1 / 2}>
-										<div className="flex items-end justify-center h-full">
-											<span className="text-lg sm:text-2xl md:text-3xl">
-												Days
-											</span>
-										</div>
-									</AspectRatio>
-								</div>
-								{hours.split('').map((hour, index) => (
-									<div className="grow" key={`${hour}-${index}`}>
-										<AspectRatio ratio={1 / 2}>
-											<div
-												className="bg-white/50 h-full rounded-md grow flex items-center justify-center"
-												key={`${hour}-${index}`}
-											>
-												<span className="text-5xl sm:text-7xl md:text-mega">
-													{hour}
-												</span>
-											</div>
-										</AspectRatio>
-									</div>
-								))}
-								<div className="grow">
-									<AspectRatio ratio={1 / 2}>
-										<div className="flex items-end justify-center h-full">
-											<span className="text-lg sm:text-2xl md:text-3xl">
-												Hours
-											</span>
-										</div>
-									</AspectRatio>
-								</div>
-							</div>
-						</div>
-					</>
-				)}
 				<div className="border p-6 rounded-lg flex flex-col gap-10">
 					<div className="flex items-center justify-between">
 						<H1 className="shrink-0">{event.title}</H1>
 						<div className="flex items-center w-full justify-end gap-3">
+							<Popover>
+								<PopoverTrigger
+									className={cn(
+										buttonVariants({variant: 'default'}),
+										'w-max gap-3',
+									)}
+								>
+									Add to Calendar <ArrowDown01Icon className="size-4" />
+								</PopoverTrigger>
+								<PopoverContent className="min-w-[180px]">
+									{calendarLinks.map(({name, to, Icon}) => (
+										<Link
+											key={to}
+											to={to}
+											target="_blank"
+											className={cn(
+												buttonVariants({variant: 'link'}),
+												'flex items-center gap-3 w-full text-left justify-start text-secondary-950 group hover:bg-background transition-all',
+											)}
+											download={name === 'Apple'}
+										>
+											<Icon className="size-4 group-hover:fill-primary group-hover:scale-110 transition-all" />
+											<span className="group-hover:text-primary transition-all">
+												{name}
+											</span>
+										</Link>
+									))}
+								</PopoverContent>
+							</Popover>
 							<TooltipProvider>
 								<Tooltip>
 									<TooltipTrigger asChild>
@@ -403,82 +373,113 @@ export default function EventDetails() {
 						</div>
 					</div>
 					<div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-						<div className="flex flex-col gap-4 justify-between order-2 sm:order-1">
-							<div className="flex flex-col sm:flex-row sm:items-center gap-3">
-								<Calendar date={event.startDate} tz={event.timezone} />
-								<div className="flex flex-col justify-center">
-									<p className="text-base font-semibold">
-										{sameDay
-											? formattedStartDate
-											: `${formattedStartDate} - ${formattedEndDate}`}
-									</p>
-									<p className="text-base font-semibold">
-										{formatTime(startDate, locale)} -{' '}
-										{formatTime(endDate, locale)}{' '}
-										{getAbbreviation(event.timezone)}
-									</p>
-								</div>
-							</div>
-							<div className="group">
-								{address ? (
-									<Link
-										target="_blank"
-										className="group-hover:text-primary flex flex-col sm:flex-row sm:items-center gap-3"
-										to={mapLink}
-									>
-										<div className="flex items-center justify-center size-11 shrink-0 bg-white/50 border border-primary rounded-lg">
-											<PinLocation03Icon
-												className="size-5 text-primary"
-												variant="solid"
-											/>
+						<div className="flex flex-col gap-10 order-2 sm:order-1">
+							{past ? null : (
+								<div className="space-y-2">
+									<div className="flex items-center gap-3" ref={ref}>
+										<AlarmClockIcon className="size-6 sm:size-8 md:size-10" />
+										<h3>Countdown</h3>
+									</div>
+									<div className="max-w-3xl overflow-hidden">
+										<div className="flex items-end gap-2">
+											{days.split('').map((day, index) => (
+												<div key={`${day}-${index}`} className="grow">
+													<AspectRatio ratio={1 / 2}>
+														<div
+															className="bg-white/50 h-full rounded-md flex items-center justify-center"
+															key={`${day}-${index}`}
+														>
+															<span className="text-5xl sm:text-7xl md:text-mega">
+																{day}
+															</span>
+														</div>
+													</AspectRatio>
+												</div>
+											))}
+											<div className="grow">
+												<AspectRatio ratio={1 / 2}>
+													<div className="flex items-end justify-center h-full">
+														<span className="text-lg sm:text-2xl md:text-3xl">
+															Days
+														</span>
+													</div>
+												</AspectRatio>
+											</div>
+											{hours.split('').map((hour, index) => (
+												<div className="grow" key={`${hour}-${index}`}>
+													<AspectRatio ratio={1 / 2}>
+														<div
+															className="bg-white/50 h-full rounded-md grow flex items-center justify-center"
+															key={`${hour}-${index}`}
+														>
+															<span className="text-5xl sm:text-7xl md:text-mega">
+																{hour}
+															</span>
+														</div>
+													</AspectRatio>
+												</div>
+											))}
+											<div className="grow">
+												<AspectRatio ratio={1 / 2}>
+													<div className="flex items-end justify-center h-full">
+														<span className="text-lg sm:text-2xl md:text-3xl">
+															Hours
+														</span>
+													</div>
+												</AspectRatio>
+											</div>
 										</div>
-										<div className="flex flex-col">
-											<div className="flex items-center gap-3">
+									</div>
+								</div>
+							)}
+							<div className="flex items-center gap-10">
+								<div className="flex flex-col sm:flex-row sm:items-center gap-3">
+									<Calendar date={event.startDate} tz={event.timezone} />
+									<div className="flex flex-col justify-center">
+										<p className="text-base font-semibold">
+											{sameDay
+												? formattedStartDate
+												: `${formattedStartDate} - ${formattedEndDate}`}
+										</p>
+										<p className="text-base font-semibold">
+											{formatTime(startDate, locale)} -{' '}
+											{formatTime(endDate, locale)}{' '}
+											{getAbbreviation(event.timezone)}
+										</p>
+									</div>
+								</div>
+								<div className="group">
+									{address ? (
+										<Link
+											target="_blank"
+											className="group-hover:text-primary flex flex-col sm:flex-row sm:items-center gap-3"
+											to={mapLink}
+										>
+											<div className="flex items-center justify-center size-11 shrink-0 bg-white/50 border border-primary rounded-lg">
+												<PinLocation03Icon
+													className="size-5 text-primary"
+													variant="solid"
+												/>
+											</div>
+											<div className="flex flex-col">
+												<div className="flex items-center gap-3">
+													<span className="font-semibold text-base">
+														{address}
+													</span>
+												</div>
 												<span className="font-semibold text-base">
-													{address}
+													{cityAndCountry}{' '}
+													<SquareArrowUpRightIcon className="size-5 inline-block" />
 												</span>
 											</div>
-											<span className="font-semibold text-base">
-												{cityAndCountry}{' '}
-												<SquareArrowUpRightIcon className="size-5 inline-block" />
-											</span>
-										</div>
-									</Link>
-								) : (
-									<p className="italic">No address provided</p>
-								)}
-							</div>
-							<Popover>
-								<PopoverTrigger
-									className={cn(
-										buttonVariants({variant: 'default'}),
-										'w-max gap-3',
-									)}
-								>
-									Add to Calendar <ArrowDown01Icon className="size-4" />
-								</PopoverTrigger>
-								<PopoverContent className="min-w-[180px]">
-									{calendarLinks.map(({name, to, Icon}) => (
-										<Link
-											key={to}
-											to={to}
-											target="_blank"
-											className={cn(
-												buttonVariants({variant: 'link'}),
-												'flex items-center gap-3 w-full text-left justify-start text-secondary-950 group hover:bg-background transition-all',
-											)}
-											download={name === 'Apple'}
-										>
-											<Icon className="size-4 group-hover:fill-primary group-hover:scale-110 transition-all" />
-											<span className="group-hover:text-primary transition-all">
-												{name}
-											</span>
 										</Link>
-									))}
-								</PopoverContent>
-							</Popover>
-							<div className="border-b w-full h-0" />
-							{event.description ? (
+									) : (
+										<p className="italic">No address provided</p>
+									)}
+								</div>
+							</div>
+							<div className="w-full border-b" />
+							{event.description && convert(event.description) ? (
 								<div
 									className="prose prose-body lg:prose-xl [&>p]:leading-6"
 									dangerouslySetInnerHTML={{
@@ -490,26 +491,6 @@ export default function EventDetails() {
 									No description provided
 								</span>
 							)}
-
-							{address ? (
-								<div className="flex flex-col gap-3">
-									<AspectRatio ratio={16 / 9}>
-										<iframe
-											name="google-map"
-											title="google-map"
-											className={cn('w-full h-full rounded-lg', {
-												'animate-bg-pulse': !mapLoaded,
-											})}
-											style={{border: 0}}
-											loading="lazy"
-											onLoad={() => setMapLoaded(true)}
-											allowFullScreen
-											referrerPolicy="no-referrer-when-downgrade"
-											src={`https://www.google.com/maps/embed/v1/place?key=${apiKey}&q=${encodeURIComponent(address)}`}
-										/>
-									</AspectRatio>
-								</div>
-							) : null}
 						</div>
 						<div className="order-1 sm:order-2">
 							<div className="sticky top-0">
