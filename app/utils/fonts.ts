@@ -1,6 +1,5 @@
 import {z} from 'zod'
 
-// Schema for validating font information
 const FontSchema = z.object({
 	id: z.string(),
 	family: z.string(),
@@ -15,7 +14,6 @@ const FontSchema = z.object({
 	type: z.string(),
 })
 
-// Function to load a font from the CDN based on the font name
 export async function loadFontFromCDN(fontName: string) {
 	try {
 		const response = await fetch(
@@ -40,15 +38,19 @@ export async function loadFontFromCDN(fontName: string) {
 
 		const cdnLink = `https://cdn.jsdelivr.net/fontsource/fonts/${id}@${version ?? 'latest'}/${defSubset}-${weight}-normal.woff2`
 
-		const link = document.createElement('link')
-		link.href = cdnLink
-		link.rel = 'preload'
-		link.as = 'font'
-		link.type = 'font/woff2'
+		const style = document.createElement('style')
+		style.appendChild(
+			document.createTextNode(`
+      @font-face {
+        font-family: '${fontName}';
+        src: url('${cdnLink}') format('woff2');
+        font-weight: ${weight};
+        font-style: normal;
+      }
+    `),
+		)
 
-		if (!document.querySelector(`link[href="${link.href}"]`)) {
-			document.head.appendChild(link)
-		}
+		document.head.appendChild(style)
 	} catch (error) {
 		console.error('Error during font loading:', error)
 	}

@@ -47,10 +47,13 @@ export default function FontSelect({
 		[fontFetcher, csrfToken],
 	)
 	useEffect(() => {
+		console.log('updating fonts')
 		const fonts = [
 			...(recommendedFonts || []),
 			...(fontFetcher.data?.results || []),
 		]
+
+		console.log(fonts)
 
 		if (fonts.length > 0) {
 			fonts.forEach(font => loadFontFromCDN(font))
@@ -89,7 +92,9 @@ export default function FontSelect({
 													value === result ? 'opacity-100' : 'opacity-0',
 												)}
 											/>
-											{result}
+											<span style={{fontFamily: `'${result}', sans-serif`}}>
+												{result}
+											</span>
 										</CommandItem>
 									))}
 									{fontFetcher.data?.extra > 0 ? (
@@ -109,7 +114,9 @@ export default function FontSelect({
 											onSelect={() => onValueChange(value)}
 										>
 											<Tick02Icon className={cn('mr-2 h-4 w-4 opacity-100')} />
-											{value}
+											<span style={{fontFamily: `'${value}', sans-serif`}}>
+												{value}
+											</span>
 										</CommandItem>
 									) : (
 										''
@@ -131,7 +138,9 @@ export default function FontSelect({
 															value === font ? 'opacity-100' : 'opacity-0',
 														)}
 													/>
-													<span style={{fontFamily: font}}>{font}</span>
+													<span style={{fontFamily: `'${font}', sans-serif`}}>
+														{font}
+													</span>
 												</CommandItem>
 											))}
 										</>

@@ -160,7 +160,12 @@ app.use(
 					'https://flagcdn.com',
 					'*',
 				],
-				'font-src': ["'self'", "'unsafe-inline'", 'https://fonts.gstatic.com'],
+				'font-src': [
+					"'self'",
+					"'unsafe-inline'",
+					'https://fonts.gstatic.com',
+					'https://cdn.jsdelivr.net/fontsource/',
+				],
 				'frame-src': [
 					"'self'",
 					'https://www.google.com/',
