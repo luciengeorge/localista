@@ -28,6 +28,8 @@ export default function FontSelect({
 	const fontFetcher = useFetcher<typeof fontAction>()
 	const csrfToken = useAuthenticityToken()
 
+	const [currentQuery, setCurrentQuery] = useState<string>('')
+
 	const onFontSearchChange = useCallback(
 		(query: string) => {
 			const formData = new FormData()
@@ -38,6 +40,7 @@ export default function FontSelect({
 				action: '/api/fonts/search',
 				encType: 'multipart/form-data',
 			})
+			setCurrentQuery(query)
 		},
 		[fontFetcher, csrfToken],
 	)
@@ -49,7 +52,7 @@ export default function FontSelect({
 				<TextFontIcon />
 			</PopoverTrigger>
 			<PopoverContent className="right-0 w-[250px]" align="end">
-				<Command shouldFilter={false}>
+				<Command shouldFilter={false} value={value}>
 					<CommandInput
 						placeholder="Search for a font"
 						onValueChange={onFontSearchChange}
@@ -61,7 +64,7 @@ export default function FontSelect({
 							''
 						)}
 						<CommandGroup>
-							{fontFetcher.data?.results ? (
+							{currentQuery && fontFetcher.data?.results ? (
 								<>
 									{fontFetcher.data?.results?.map(result => (
 										<CommandItem
@@ -88,10 +91,22 @@ export default function FontSelect({
 								</>
 							) : (
 								<>
+									{!['default', ...(recommendedFonts ?? [])].includes(value) ? (
+										<CommandItem
+											key={value}
+											value={value}
+											onSelect={() => onValueChange(value)}
+										>
+											<Tick02Icon className={cn('mr-2 h-4 w-4 opacity-100')} />
+											{value}
+										</CommandItem>
+									) : (
+										''
+									)}
 									{recommendedFonts ? (
 										<>
-											<p className="w-full py-3 px-2 text-secondary-200 text-center font-semibold border border-secondary-200 rounded mb-2">
-												Or choose from our recommended
+											<p className="w-full p-2 py-1 text-gray-400 text-center font-semibold border border-gray-400 rounded my-2">
+												Recommended
 											</p>
 											{recommendedFonts.map(font => (
 												<CommandItem

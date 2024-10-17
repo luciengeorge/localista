@@ -11,7 +11,7 @@ import {requireUser} from '~/utils/auth.server'
 import {validateCSRF} from '~/utils/csrf.server'
 
 const QuerySchema = z.object({
-	query: z.string(),
+	query: z.string().optional(),
 })
 
 const FamiliesResponseSchema = z.record(z.string(), z.string())
@@ -70,7 +70,7 @@ export async function action({request}: ActionFunctionArgs) {
 		})
 	}
 
-	const fontResultsData = await getFontResults(submission.value.query)
+	const fontResultsData = await getFontResults(submission.value.query ?? '')
 
 	return data({...fontResultsData, status: 'success'} as const, {
 		status: fontResultsData.status === 'success' ? 200 : 500,
