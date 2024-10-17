@@ -62,11 +62,7 @@ export function EmailTemplates({type}: {type: TemplateType}) {
 					<HoneypotInputs />
 					<div className="flex flex-col gap-6">
 						{templateFieldlist.map((template, index) => (
-							<EmailTemplateFieldset
-								config={template}
-								index={index}
-								key={template.key}
-							/>
+							<EmailTemplateFieldset config={template} key={template.key} />
 						))}
 					</div>
 					<div className="flex items-center justify-end w-full">

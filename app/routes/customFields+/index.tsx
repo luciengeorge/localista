@@ -2,7 +2,7 @@ import {parseWithZod} from '@conform-to/zod'
 import {CustomFieldDataType, CustomFieldType} from '@prisma/client'
 import {
 	type ActionFunctionArgs,
-	unstable_data as data,
+	data,
 	type LoaderFunctionArgs,
 	redirect,
 } from '@remix-run/node'

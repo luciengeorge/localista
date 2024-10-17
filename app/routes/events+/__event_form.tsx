@@ -25,13 +25,7 @@ import {
 	unstable_parseMultipartFormData as parseMultipartFormData,
 	type ActionFunctionArgs,
 } from '@remix-run/node'
-import {
-	Form,
-	Link,
-	unstable_data as data,
-	useActionData,
-	useFetcher,
-} from '@remix-run/react'
+import {Form, Link, data, useActionData, useFetcher} from '@remix-run/react'
 import {format, isAfter, isEqual, startOfDay} from 'date-fns'
 import {fromZonedTime, toZonedTime} from 'date-fns-tz'
 import DomPurify from 'isomorphic-dompurify'
@@ -703,7 +697,7 @@ export function EventForm({
 							</div>
 						</fieldset>
 
-						<Field
+						{/* <Field
 							inputProps={{
 								...getInputProps(fields.capacity, {type: 'number'}),
 								placeholder: 'Maximum capacity',
@@ -714,7 +708,7 @@ export function EventForm({
 								className: 'text-secondary-700',
 							}}
 							errors={fields.capacity.errors}
-						/>
+						/> */}
 
 						<TipTapEditorField
 							textareaProps={{...getTextareaProps(fields.description)}}

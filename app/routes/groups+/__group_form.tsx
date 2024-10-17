@@ -7,7 +7,7 @@ import {
 	type Group,
 } from '@prisma/client'
 import {type ActionFunctionArgs, type SerializeFrom} from '@remix-run/node'
-import {Form, unstable_data as data, useActionData} from '@remix-run/react'
+import {Form, data, useActionData} from '@remix-run/react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {serverOnly$} from 'vite-env-only'

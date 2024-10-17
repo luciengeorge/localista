@@ -3,6 +3,8 @@ import {requireAnonymous} from './auth.server.ts'
 import {redirectWithToast} from './toast.server.ts'
 
 export const onboardingEmailSessionKey = 'onboardingEmail'
+export const onboardingClientIdSessionKey = 'onboardingClientId'
+
 export const verifySessionStorage = createCookieSessionStorage({
 	cookie: {
 		name: 'sc_verify',

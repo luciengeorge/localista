@@ -2,46 +2,53 @@ import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
 import {
-	unstable_data as data,
+	data,
 	redirect,
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
 	type MetaFunction,
 } from '@remix-run/node'
 import {
-	Form,
 	Link,
 	useActionData,
 	useLoaderData,
 	useSearchParams,
 } from '@remix-run/react'
-import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
-import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {safeRedirect} from 'remix-utils/safe-redirect'
-import {useSpinDelay} from 'spin-delay'
 import {serverOnly$} from 'vite-env-only'
 import {z} from 'zod'
-import {CheckboxField, ErrorList, Field} from '~/components/forms.tsx'
-import {Spinner} from '~/components/spinner.tsx'
-import {Button} from '~/components/ui/button.tsx'
+import {CheckboxField, ErrorList, Field, Form} from '~/components/forms.tsx'
 import {
 	getSessionExpirationDate,
 	requireAnonymous,
 	sessionKey,
 	signup,
 } from '~/utils/auth.server.ts'
-import {OnboardingFormSchema} from '~/utils/auth_schemas.ts'
+import {
+	NumberOfEventsSchema,
+	OnboardingFormSchema,
+	TeamSizeSchema,
+} from '~/utils/auth_schemas.ts'
 import {prisma} from '~/utils/db.server.ts'
-import {useIsPending} from '~/utils/misc'
 import {sessionStorage} from '~/utils/session.server.ts'
 import {redirectWithToast} from '~/utils/toast.server.ts'
 import {
+	onboardingClientIdSessionKey,
 	onboardingEmailSessionKey,
 	verifySessionStorage,
 } from '~/utils/verify.server.ts'
 import {type VerifyFunctionArgs} from './verify.tsx'
 
+import {Usage} from '@prisma/client'
+import {kebabCase} from 'change-case'
+import {useSpinDelay} from 'spin-delay'
+import {Logo} from '~/components/icons/logo.tsx'
+import {OnboardingCarouselContent} from '~/components/onboarding_carousel_content.tsx'
+import {Spinner} from '~/components/spinner.tsx'
+import {Button} from '~/components/ui/button.tsx'
+import {Carousel} from '~/components/ui/carousel.tsx'
 import {validatePostRequest} from '~/utils/forms.server.ts'
+import {useIsPending} from '~/utils/misc.tsx'
 
 export const meta: MetaFunction = ({matches}) => {
 	const parentMeta = matches
@@ -65,7 +72,7 @@ export const meta: MetaFunction = ({matches}) => {
 }
 
 export const handleVerification = serverOnly$(
-	async ({request, submission}: VerifyFunctionArgs) => {
+	async ({request, submission, clientId}: VerifyFunctionArgs) => {
 		invariantResponse(
 			submission.status === 'success',
 			'submission should be successful by now',
@@ -75,6 +82,8 @@ export const handleVerification = serverOnly$(
 			request.headers.get('cookie'),
 		)
 		verifySession.set(onboardingEmailSessionKey, submission.value.target)
+		verifySession.set(onboardingClientIdSessionKey, clientId)
+
 		return redirect('/onboarding', {
 			headers: {
 				'set-cookie': await verifySessionStorage.commitSession(verifySession),
@@ -83,7 +92,7 @@ export const handleVerification = serverOnly$(
 	},
 )
 
-const requireOnboardingEmail = serverOnly$(async (request: Request) => {
+const requireOnboardingInfo = serverOnly$(async (request: Request) => {
 	await requireAnonymous(request)
 
 	const verifySession = await verifySessionStorage.getSession(
@@ -96,39 +105,65 @@ const requireOnboardingEmail = serverOnly$(async (request: Request) => {
 			status: 'error',
 		})
 	}
-	return email
+	const clientId = verifySession.get(onboardingClientIdSessionKey)
+	return {email, clientId}
 })
 
 export async function loader({request}: LoaderFunctionArgs) {
-	const email = await requireOnboardingEmail!(request)
+	const {email, clientId} = await requireOnboardingInfo!(request)
+	const client = clientId
+		? await prisma.client.findUnique({
+				where: {id: clientId},
+				select: {
+					id: true,
+					slug: true,
+					name: true,
+					numberOfEvents: true,
+					teamSize: true,
+					usage: true,
+				},
+			})
+		: null
 
-	return {email}
+	return {email, client}
 }
 
 export async function action({request}: ActionFunctionArgs) {
-	const email = await requireOnboardingEmail!(request)
+	const {email, clientId} = await requireOnboardingInfo!(request)
 	const formData = await validatePostRequest(request)
 
 	const submission = await parseWithZod(formData, {
-		schema: _intent =>
-			OnboardingFormSchema.superRefine(async (data, ctx) => {
-				const existingUser = await prisma.user.findUnique({
-					where: {email: data.email},
-					select: {email: true, id: true},
-				})
+		schema: OnboardingFormSchema.superRefine(async (data, ctx) => {
+			const existingUser = await prisma.user.findUnique({
+				where: {email: data.email},
+				select: {email: true, id: true},
+			})
 
-				if (existingUser) {
-					ctx.addIssue({
-						path: [''],
-						code: z.ZodIssueCode.custom,
-						message: 'Email is already taken',
-					})
-					return z.NEVER
-				}
-			}).transform(async data => {
-				const session = await signup({...data, email})
-				return {...data, session}
-			}),
+			if (existingUser) {
+				ctx.addIssue({
+					path: [''],
+					code: z.ZodIssueCode.custom,
+					message: 'Email is already taken',
+				})
+				return z.NEVER
+			}
+			const clientSlug = kebabCase(data.companyName.trim())
+			const existingClient = await prisma.client.findUnique({
+				where: {slug: clientSlug},
+				select: {id: true},
+			})
+			if (existingClient && !clientId) {
+				ctx.addIssue({
+					path: ['companyName'],
+					message: 'Company name is already exists',
+					code: z.ZodIssueCode.custom,
+				})
+				return z.NEVER
+			}
+		}).transform(async data => {
+			const session = await signup({data, email, clientId})
+			return {...data, session}
+		}),
 		async: true,
 	})
 
@@ -169,7 +204,8 @@ export async function action({request}: ActionFunctionArgs) {
 	return await redirectWithToast(
 		safeRedirect(redirectTo),
 		{
-			description: `Welcome, ${session.user.email}!`,
+			title: 'Sign up successful!',
+			description: `Welcome ${session.user.firstName}!`,
 			status: 'success',
 		},
 		{headers},
@@ -178,13 +214,22 @@ export async function action({request}: ActionFunctionArgs) {
 
 export default function Onboarding() {
 	const actionData = useActionData<typeof action>()
-	const {email} = useLoaderData<typeof loader>()
+	const {email, client} = useLoaderData<typeof loader>()
 	const [searchParams] = useSearchParams()
 	const redirectTo = searchParams.get('redirectTo')
 	const [form, fields] = useForm({
 		id: 'onboarding-form',
 		constraint: getZodConstraint(OnboardingFormSchema),
-		defaultValue: {redirectTo, email},
+		defaultValue: {
+			redirectTo,
+			email,
+			usage: client?.usage || Usage.TEAM,
+			teamSize: client?.teamSize || TeamSizeSchema.Values['1-3'],
+			numberOfEvents:
+				client?.numberOfEvents || NumberOfEventsSchema.Values['1-5'],
+			companyName: client?.name,
+			clientId: client?.id,
+		},
 		lastResult: actionData?.result,
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: OnboardingFormSchema})
@@ -195,108 +240,171 @@ export default function Onboarding() {
 
 	return (
 		<>
-			<div className="flex w-full flex-col items-center gap-6">
-				<h2 className="text-center leading-9 tracking-tight text-gray-900">
-					Onboarding
-				</h2>
-			</div>
 			<div className="w-full">
-				<Form method="POST" {...getFormProps(form)}>
-					<AuthenticityTokenInput />
-					<HoneypotInputs />
-					<Field
-						inputProps={{
-							...getInputProps(fields.email, {type: 'hidden'}),
-							value: fields.email.value,
-						}}
-						labelProps={{
-							htmlFor: fields.email.id,
-						}}
-						errors={fields.email.errors}
-					/>
-					<Field
-						inputProps={{
-							...getInputProps(fields.name, {type: 'text'}),
-							placeholder: 'Enter your name',
-							autoComplete: 'name',
-						}}
-						labelProps={{
-							htmlFor: fields.name.id,
-							children: 'Name',
-						}}
-						errors={fields.name.errors}
-					/>
-					<Field
-						inputProps={{
-							...getInputProps(fields.password, {type: 'password'}),
-							placeholder: 'Enter your password',
-						}}
-						labelProps={{htmlFor: fields.password.id, children: 'Password'}}
-						errors={fields.password.errors}
-					/>
-					<Field
-						inputProps={{
-							...getInputProps(fields.confirmPassword, {type: 'password'}),
-							placeholder: 'Confirm your password',
-						}}
-						labelProps={{
-							htmlFor: fields.confirmPassword.id,
-							children: 'Confirm Password',
-						}}
-						errors={fields.confirmPassword.errors}
-					/>
-					<CheckboxField
-						buttonProps={getInputProps(fields.remember, {type: 'checkbox'})}
-						labelProps={{htmlFor: fields.remember.id, children: 'Remember me'}}
-						errors={fields.remember.errors}
-					/>
-					<CheckboxField
-						buttonProps={getInputProps(
-							fields.agreeToTermsOfServiceAndPrivacyPolicy,
-							{type: 'checkbox'},
-						)}
-						labelProps={{
-							htmlFor: fields.agreeToTermsOfServiceAndPrivacyPolicy.id,
-							children: (
-								<>
-									I agree to the{' '}
-									<Link
-										to="/terms"
-										target="_blank"
-										rel="noreferrer"
-										className="underline"
-									>
-										Terms of Service and Privacy Policy
-									</Link>{' '}
-								</>
-							),
-						}}
-						errors={fields.agreeToTermsOfServiceAndPrivacyPolicy.errors}
-					/>
-					<input {...getInputProps(fields.redirectTo, {type: 'hidden'})} />
-					<ErrorList errors={form.errors} id={form.errorId} />
-					<Button
-						className={`w-full gap-3`}
-						type="submit"
-						disabled={isPending}
-						variant={
-							Boolean(fields.email.errors?.length) ||
-							Boolean(form.errors?.length) ||
-							Boolean(fields.password.errors?.length) ||
-							Boolean(fields.confirmPassword.errors?.length) ||
-							Boolean(fields.remember.errors?.length) ||
-							Boolean(
-								fields.agreeToTermsOfServiceAndPrivacyPolicy.errors?.length,
-							)
-								? 'destructive'
-								: 'primary'
-						}
-					>
-						<span className="flex gap-2 items-center justify-center">
-							Register Now
-						</span>
-						<Spinner active={isLoading} />
-					</Button>
+				<Form
+					method="POST"
+					{...getFormProps(form)}
+					className="overflow-visible flex flex-col gap-6"
+				>
+					<input {...getInputProps(fields.email, {type: 'hidden'})} />
+					{fields.redirectTo.initialValue ? (
+						<input {...getInputProps(fields.redirectTo, {type: 'hidden'})} />
+					) : null}
+					{fields.clientId.initialValue ? (
+						<input {...getInputProps(fields.clientId, {type: 'hidden'})} />
+					) : null}
+					{fields.clientId.initialValue ? (
+						<>
+							{fields.companyName.initialValue ? (
+								<input
+									{...getInputProps(fields.companyName, {type: 'hidden'})}
+								/>
+							) : null}
+							<input {...getInputProps(fields.usage, {type: 'hidden'})} />
+							<input {...getInputProps(fields.teamSize, {type: 'hidden'})} />
+							<input
+								{...getInputProps(fields.numberOfEvents, {type: 'hidden'})}
+							/>
+							<div className="flex w-full flex-col items-center gap-6">
+								<Logo className="size-20 [&>path.fill-secondary-300]:fill-primary" />
+								<div className="flex flex-col items-center justify-center gap-3">
+									<h2 className="text-center leading-9 tracking-tight text-gray-900 capitalize">
+										Let's set you up!
+									</h2>
+									<p className="capitalize">first let's get to know you</p>
+								</div>
+							</div>
+							<div>
+								<Field
+									inputProps={{
+										...getInputProps(fields.firstName, {type: 'text'}),
+										placeholder: 'Enter your firstname',
+										autoComplete: 'given-name',
+									}}
+									labelProps={{
+										htmlFor: fields.firstName.id,
+										children: 'Firstname',
+									}}
+									errors={fields.firstName.errors}
+								/>
+								<Field
+									inputProps={{
+										...getInputProps(fields.lastName, {type: 'text'}),
+										placeholder: 'Enter your lastname',
+										autoComplete: 'family-name',
+									}}
+									labelProps={{
+										htmlFor: fields.lastName.id,
+										children: 'Lastname',
+									}}
+									errors={fields.lastName.errors}
+								/>
+								<Field
+									inputProps={{
+										...getInputProps(fields.role, {type: 'text'}),
+										placeholder: 'Enter your role',
+									}}
+									labelProps={{
+										htmlFor: fields.role.id,
+										children: 'What is your role?',
+									}}
+									errors={fields.role.errors}
+								/>
+								<Field
+									inputProps={{
+										...getInputProps(fields.password, {type: 'password'}),
+										placeholder: 'Enter your password',
+									}}
+									labelProps={{
+										htmlFor: fields.password.id,
+										children: 'Password',
+									}}
+									errors={fields.password.errors}
+								/>
+								<Field
+									inputProps={{
+										...getInputProps(fields.confirmPassword, {
+											type: 'password',
+										}),
+										placeholder: 'Confirm your password',
+									}}
+									labelProps={{
+										htmlFor: fields.confirmPassword.id,
+										children: 'Confirm Password',
+									}}
+									errors={fields.confirmPassword.errors}
+								/>
+								<CheckboxField
+									buttonProps={getInputProps(fields.remember, {
+										type: 'checkbox',
+									})}
+									labelProps={{
+										htmlFor: fields.remember.id,
+										children: 'Remember me',
+									}}
+									errors={fields.remember.errors}
+								/>
+								<CheckboxField
+									buttonProps={getInputProps(
+										fields.agreeToTermsOfServiceAndPrivacyPolicy,
+										{type: 'checkbox'},
+									)}
+									labelProps={{
+										htmlFor: fields.agreeToTermsOfServiceAndPrivacyPolicy.id,
+										children: (
+											<>
+												I agree to the{' '}
+												<Link
+													to="/terms"
+													target="_blank"
+													rel="noreferrer"
+													className="underline"
+												>
+													Terms of Service
+												</Link>
+											</>
+										),
+									}}
+									errors={fields.agreeToTermsOfServiceAndPrivacyPolicy.errors}
+								/>
+								<ErrorList errors={form.errors} id={form.errorId} />
+								<Button
+									className="flex items-center gap-3 w-full"
+									variant={
+										Boolean(fields.email.errors?.length) ||
+										Boolean(fields.firstName.errors?.length) ||
+										Boolean(fields.lastName.errors?.length) ||
+										Boolean(fields.role.errors?.length) ||
+										Boolean(fields.numberOfEvents.errors?.length) ||
+										Boolean(fields.companyName.errors?.length) ||
+										Boolean(fields.teamSize.errors?.length) ||
+										Boolean(fields.usage.errors?.length) ||
+										Boolean(form.errors?.length) ||
+										Boolean(fields.password.errors?.length) ||
+										Boolean(fields.confirmPassword.errors?.length) ||
+										Boolean(fields.remember.errors?.length) ||
+										Boolean(
+											fields.agreeToTermsOfServiceAndPrivacyPolicy.errors
+												?.length,
+										)
+											? 'destructive'
+											: 'primary'
+									}
+								>
+									Register now
+									<Spinner active={isLoading} />
+								</Button>
+							</div>
+						</>
+					) : (
+						<Carousel className="flex flex-col gap-6">
+							<OnboardingCarouselContent
+								form={form}
+								fields={fields}
+								client={client}
+							/>
+						</Carousel>
+					)}
 				</Form>
 			</div>
 		</>

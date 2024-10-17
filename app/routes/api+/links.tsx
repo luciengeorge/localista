@@ -1,4 +1,4 @@
-import {unstable_data as data, type LoaderFunctionArgs} from '@remix-run/node'
+import {data, type LoaderFunctionArgs} from '@remix-run/node'
 import ogs from 'open-graph-scraper'
 import {z} from 'zod'
 import {requireUser} from '~/utils/auth.server'

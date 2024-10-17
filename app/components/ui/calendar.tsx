@@ -201,7 +201,6 @@ export function DateTimePicker(props: DateTimePickerProps) {
 	const onEndTimeChange = useCallback(
 		(value: string) => {
 			const [hours, minutes] = value.split(':').map(Number)
-			console.log(endDate.value)
 			if (!endDate.value) return
 
 			const newDate = new Date(endDate.value)
@@ -373,13 +372,15 @@ export function DateTimePicker(props: DateTimePickerProps) {
 					id={
 						props.startDate.errors
 							? props.startDate.errorId
-							: props.endDate.errors
+							: props.endDate.errors && setIsSingleDay
 								? props.endDate.errorId
 								: undefined
 					}
 					errors={[
 						...(props.startDate.errors ? props.startDate.errors : []),
-						...(props.endDate.errors ? props.endDate.errors : []),
+						...(props.endDate.errors && setIsSingleDay
+							? props.endDate.errors
+							: []),
 					]}
 				/>
 			</div>

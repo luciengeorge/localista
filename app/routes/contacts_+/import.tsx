@@ -10,12 +10,7 @@ import {
 	type LoaderFunctionArgs,
 	type MetaFunction,
 } from '@remix-run/node'
-import {
-	Link,
-	unstable_data as data,
-	useFetcher,
-	useLoaderData,
-} from '@remix-run/react'
+import {Link, data, useFetcher, useLoaderData} from '@remix-run/react'
 import {camelCase, capitalCase} from 'change-case'
 import parsecurrency from 'parsecurrency'
 

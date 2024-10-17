@@ -47,7 +47,8 @@ export async function loader({request}: LoaderFunctionArgs) {
 			user: {
 				select: {
 					id: true,
-					name: true,
+					firstName: true,
+					lastName: true,
 				},
 			},
 			members: {

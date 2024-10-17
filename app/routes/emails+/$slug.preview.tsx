@@ -1,7 +1,7 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {Rsvp} from '@prisma/client'
 import {type LoaderFunctionArgs} from '@remix-run/node'
-import {unstable_data as data, useLoaderData} from '@remix-run/react'
+import {data, useLoaderData} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {renderToString} from 'react-dom/server'
 import {match} from 'ts-pattern'
@@ -12,8 +12,9 @@ import {VerificationEmail} from '~/components/emails/verification_email'
 import {prisma} from '~/utils/db.server'
 
 const SlugSchema = z.enum(['forgot_password', 'verification', 'rsvp'])
+export const VerificationTypeSchema = z.enum(['onboarding', 'signup'])
 
-export async function loader({params}: LoaderFunctionArgs) {
+export async function loader({request, params}: LoaderFunctionArgs) {
 	if (process.env.NODE_ENV === 'production') {
 		throw new Response('Not Found', {status: 404})
 	}
@@ -28,11 +29,17 @@ export async function loader({params}: LoaderFunctionArgs) {
 		throw new Error('Event not found')
 	}
 
-	return data({slug: slugResult, event})
+	const url = new URL(request.url)
+	const type =
+		url.searchParams.get('type') ?? VerificationTypeSchema.Values.signup
+	const typeResult = VerificationTypeSchema.safeParse(type)
+	invariantResponse(typeResult.success, 'Type is invalid', {status: 400})
+
+	return data({slug: slugResult, event, type: typeResult.data})
 }
 
 export default function PreviewEmail() {
-	const {slug, event} = useLoaderData<typeof loader>()
+	const {slug, event, type} = useLoaderData<typeof loader>()
 	const iframeHtml = match(slug)
 		.with(SlugSchema.Values.forgot_password, () =>
 			renderToString(
@@ -47,6 +54,7 @@ export default function PreviewEmail() {
 				<VerificationEmail
 					verificationCode="123456"
 					onboardingUrl="http://localhost:3000/onboarding"
+					type={type}
 				/>,
 			),
 		)

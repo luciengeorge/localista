@@ -2,6 +2,7 @@ import {
 	getFormProps,
 	getInputProps,
 	useForm,
+	useInputControl,
 	type Submission,
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
@@ -12,15 +13,23 @@ import {
 	type LoaderFunctionArgs,
 	type MetaFunction,
 } from '@remix-run/node'
-import {Form, useActionData, useSearchParams} from '@remix-run/react'
-import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
-import {HoneypotInputs} from 'remix-utils/honeypot/react'
+import {useActionData, useSearchParams} from '@remix-run/react'
+import {REGEXP_ONLY_DIGITS} from 'input-otp'
+import {useRef} from 'react'
 import {useSpinDelay} from 'spin-delay'
 import {serverOnly$} from 'vite-env-only'
 import {z} from 'zod'
-import {ErrorList, Field} from '~/components/forms.tsx'
+import mailAssetUrl from '~/assets/images/mail.svg'
+import {ErrorList, Form} from '~/components/forms.tsx'
+import {Label} from '~/components/label.tsx'
 import {Spinner} from '~/components/spinner.tsx'
 import {Button} from '~/components/ui/button.tsx'
+import {
+	InputOTP,
+	InputOTPGroup,
+	InputOTPSeparator,
+	InputOTPSlot,
+} from '~/components/ui/input-otp.tsx'
 import {requireAnonymous} from '~/utils/auth.server.ts'
 import {
 	VerifySchema,
@@ -31,12 +40,11 @@ import {
 	type VerificationTypes,
 } from '~/utils/auth_schemas.ts'
 import {prisma} from '~/utils/db.server.ts'
+import {validatePostRequest} from '~/utils/forms.server.ts'
 import {getDomainUrl, useIsPending} from '~/utils/misc'
 import {redirectWithToast} from '~/utils/toast.server.ts'
 import {handleVerification as handleOnboardingVerification} from './onboarding.tsx'
 import {handleVerification as handleResetPasswordVerification} from './reset-password.tsx'
-
-import {validatePostRequest} from '~/utils/forms.server.ts'
 
 export const meta: MetaFunction = ({matches}) => {
 	const parentMeta = matches
@@ -86,12 +94,14 @@ export const prepareVerification = serverOnly$(
 		type,
 		target,
 		redirectTo: postVerificationRedirectTo,
+		clientId,
 	}: {
 		period: number
 		request: Request
 		type: VerificationTypes
 		target: string
 		redirectTo?: string
+		clientId?: string
 	}) => {
 		const verifyUrl = getRedirectToUrl({
 			request,
@@ -109,6 +119,7 @@ export const prepareVerification = serverOnly$(
 		const verificationData = {
 			type,
 			target,
+			clientId,
 			...verificationConfig,
 			expiresAt: new Date(Date.now() + verificationConfig.period * 1000),
 		}
@@ -118,7 +129,6 @@ export const prepareVerification = serverOnly$(
 			update: verificationData,
 		})
 
-		// add the otp to the url we'll email the user.
 		verifyUrl.searchParams.set(codeQueryParam, otp)
 
 		return {otp, redirectTo, verifyUrl}
@@ -129,6 +139,7 @@ export type VerifyFunctionArgs = {
 	request: Request
 	submission: Submission<z.infer<typeof VerifySchema>>
 	body: FormData | URLSearchParams
+	clientId?: string | null
 }
 
 export const isCodeValid = serverOnly$(
@@ -165,23 +176,21 @@ export const isCodeValid = serverOnly$(
 const validateRequest = serverOnly$(
 	async (request: Request, body: URLSearchParams | FormData) => {
 		const submission = await parseWithZod(body, {
-			schema: () =>
-				VerifySchema.superRefine(async (data, ctx) => {
-					const codeIsValid = await isCodeValid!({
-						code: data[codeQueryParam],
-						type: data[typeQueryParam],
-						target: data[targetQueryParam],
+			schema: VerifySchema.superRefine(async (data, ctx) => {
+				const codeIsValid = await isCodeValid!({
+					code: data[codeQueryParam],
+					type: data[typeQueryParam],
+					target: data[targetQueryParam],
+				})
+				if (!codeIsValid) {
+					ctx.addIssue({
+						path: ['code'],
+						code: z.ZodIssueCode.custom,
+						message: `Invalid code`,
 					})
-					if (!codeIsValid) {
-						ctx.addIssue({
-							path: ['code'],
-							code: z.ZodIssueCode.custom,
-							message: `Invalid code`,
-						})
-						return z.NEVER
-					}
-				}),
-
+					return z.NEVER
+				}
+			}),
 			async: true,
 		})
 
@@ -198,18 +207,26 @@ const validateRequest = serverOnly$(
 
 		const {value: submissionValue} = submission
 
-		await prisma.verification.delete({
+		const verification = await prisma.verification.delete({
 			where: {
 				target_type: {
 					target: submissionValue[targetQueryParam],
 					type: submissionValue[typeQueryParam],
 				},
 			},
+			select: {
+				clientId: true,
+			},
 		})
 
 		switch (submissionValue[typeQueryParam]) {
 			case 'onboarding': {
-				return handleOnboardingVerification!({request, body, submission})
+				return handleOnboardingVerification!({
+					request,
+					body,
+					submission,
+					clientId: verification.clientId,
+				})
 			}
 			case 'reset_password': {
 				return handleResetPasswordVerification!({request, body, submission})
@@ -263,6 +280,7 @@ export default function Verify() {
 	const isPending = useIsPending()
 	const isLoading = useSpinDelay(isPending)
 	const actionData = useActionData<typeof action>()
+	const target = searchParams.get(targetQueryParam) ?? ''
 	const [form, fields] = useForm({
 		id: 'verify-form',
 		constraint: getZodConstraint(VerifySchema),
@@ -272,35 +290,56 @@ export default function Verify() {
 		},
 		defaultValue: {
 			[codeQueryParam]: searchParams.get(codeQueryParam) ?? '',
-			[targetQueryParam]: searchParams.get(targetQueryParam) ?? '',
+			[targetQueryParam]: target,
 			[typeQueryParam]: searchParams.get(typeQueryParam) ?? '',
 		},
 	})
+	const code = useInputControl(fields[codeQueryParam])
+	const formRef = useRef<HTMLFormElement>(null)
 
 	return (
 		<>
 			<div className="flex w-full flex-col items-center gap-6">
-				<h2 className="text-center leading-9 tracking-tight text-gray-900">
-					Verify your email
-				</h2>
+				<img src={mailAssetUrl} alt="Mail" className="size-26" />
+				<div className="flex flex-col gap-3 items-center justify-center">
+					<h2 className="text-center leading-9 tracking-tight text-gray-900">
+						You've got mail
+					</h2>
+					<p className="text-center">
+						We’ve sent an email to {target}, click on the link in the email to
+						verify your account.
+					</p>
+				</div>
 			</div>
 
 			<div className="w-full">
-				<Form method="POST" {...getFormProps(form)}>
-					<AuthenticityTokenInput />
-					<HoneypotInputs />
-					<Field
-						inputProps={{
-							...getInputProps(fields[codeQueryParam], {type: 'text'}),
-							autoFocus: true,
-							placeholder: 'Enter your one-time code',
-						}}
-						labelProps={{
-							htmlFor: fields[codeQueryParam].id,
-							children: 'Code',
-						}}
-						errors={fields[codeQueryParam].errors}
-					/>
+				<Form method="POST" {...getFormProps(form)} ref={formRef}>
+					<Label htmlFor={fields[codeQueryParam].id}>Enter your code</Label>
+					<div className="flex items-center justify-center mt-2">
+						<InputOTP
+							autoFocus
+							maxLength={6}
+							onChange={code.change}
+							pattern={REGEXP_ONLY_DIGITS}
+							onComplete={() => formRef.current?.submit()}
+							{...getInputProps(fields[codeQueryParam], {type: 'text'})}
+						>
+							<InputOTPGroup>
+								<InputOTPSlot index={0} />
+								<InputOTPSlot index={1} />
+								<InputOTPSlot index={2} />
+							</InputOTPGroup>
+							<InputOTPSeparator />
+							<InputOTPGroup>
+								<InputOTPSlot index={3} />
+								<InputOTPSlot index={4} />
+								<InputOTPSlot index={5} />
+							</InputOTPGroup>
+						</InputOTP>
+					</div>
+					<div className="min-h-[32px] px-4 pb-3 pt-1">
+						<ErrorList errors={fields[codeQueryParam].errors} />
+					</div>
 					<ErrorList errors={form.errors} />
 					<input
 						{...getInputProps(fields[targetQueryParam], {type: 'hidden'})}

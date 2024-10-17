@@ -5,6 +5,7 @@
  */
 import {RemixBrowser, useLocation, useMatches} from '@remix-run/react'
 import * as Sentry from '@sentry/remix'
+import posthog from 'posthog-js'
 import {startTransition, StrictMode, useEffect} from 'react'
 import {hydrateRoot} from 'react-dom/client'
 import {IntlProvider} from 'react-intl'
@@ -29,12 +30,28 @@ Sentry.init({
 	replaysSessionSampleRate: 0.1,
 })
 
+function PosthogInit() {
+	useEffect(() => {
+		if (!window) return
+		if (window.ENV.MODE !== 'production') return
+
+		posthog.init(window.ENV.POSTHGOG_PROJECT_ID, {
+			api_host: 'https://eu.i.posthog.com',
+			person_profiles: 'identified_only',
+			capture_pageview: false,
+		})
+	}, [])
+
+	return null
+}
+
 startTransition(() => {
 	hydrateRoot(
 		document,
 		<StrictMode>
 			<IntlProvider locale="en-US">
 				<RemixBrowser />
+				<PosthogInit />
 			</IntlProvider>
 		</StrictMode>,
 	)

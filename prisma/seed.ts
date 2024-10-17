@@ -1,15 +1,21 @@
+import {Usage} from '@prisma/client'
 import bcrypt from 'bcryptjs'
 import {prisma} from '~/utils/db.server'
 
 async function seed() {
 	const email = 'lucien@localista.club'
-	const name = 'Lucien George'
+	const firstName = 'Lucien'
+	const lastName = 'George'
+
 	const client =
 		(await prisma.client.findFirst()) ||
 		(await prisma.client.create({
 			data: {
 				name: 'Localista',
 				slug: 'localista',
+				numberOfEvents: '1-5',
+				teamSize: '1-3',
+				usage: Usage.TEAM,
 				domains: {create: {domain: 'localista.club'}},
 			},
 		}))
@@ -19,7 +25,9 @@ async function seed() {
 	await prisma.user.create({
 		data: {
 			email,
-			name,
+			firstName: firstName,
+			lastName: lastName,
+			role: 'founder',
 			client: {
 				connect: {
 					id: client?.id,

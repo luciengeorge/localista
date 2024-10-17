@@ -12,7 +12,7 @@ import {
 } from '@prisma/client'
 import {
 	type ActionFunctionArgs,
-	unstable_data as data,
+	data,
 	type LoaderFunctionArgs,
 	type MetaFunction,
 } from '@remix-run/node'
@@ -113,7 +113,7 @@ export function getDefaultTemplatesValue({
 				timeRelation: undefined,
 				days: 0,
 				reference: undefined,
-				sendAt: undefined,
+				sendAt: new Date(),
 				eventId,
 			},
 		]
@@ -156,6 +156,7 @@ export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 			meta =>
 				'name' in meta && !['og:title', 'og:url'].includes(meta.name as string),
 		)
+
 	return [
 		...parentMeta,
 		{
@@ -409,6 +410,11 @@ export async function action({request, params}: ActionFunctionArgs) {
 						| 'eventId'
 						| 'subject'
 						| 'previewText'
+						| 'relativeness'
+						| 'days'
+						| 'timeRelation'
+						| 'reference'
+						| 'sendAt'
 					> & {
 						rawBody: Prisma.JsonObject
 					}
@@ -470,21 +476,23 @@ export async function action({request, params}: ActionFunctionArgs) {
 			}),
 		)
 
-		await Promise.all(
-			savedTemplates.map(async template => {
-				return upsertCommunicationTask.batchTrigger(
-					guests
-						.filter(guest => guest.channel === template.channel)
-						.map(guest => ({
-							payload: {
-								guestId: guest.id,
-								template,
-								channel: template.channel,
-							},
-						})),
-				)
-			}),
-		)
+		if (savedTemplates.length > 0 && guests.length > 0) {
+			await Promise.all(
+				savedTemplates.map(async template => {
+					return upsertCommunicationTask.batchTrigger(
+						guests
+							.filter(guest => guest.channel === template.channel)
+							.map(guest => ({
+								payload: {
+									guestId: guest.id,
+									template,
+									channel: template.channel,
+								},
+							})),
+					)
+				}),
+			)
+		}
 	} catch (e) {
 		captureException(e)
 		return data(
@@ -535,7 +543,7 @@ export default function Template() {
 						<TabsTrigger
 							key={tab}
 							value={tab}
-							className="border-b-4 pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:border-b-primary-500 rounded-none outline-none"
+							className="border-b-4 pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:border-b-primary-500 data-[state=active]:font-semibold rounded-none outline-none"
 						>
 							{capitalCase(
 								tab === TemplateType.POST_EVENT ? 'post event follow up' : tab,
@@ -543,7 +551,7 @@ export default function Template() {
 						</TabsTrigger>
 					))}
 				</TabsList>
-				<TabsContent value={tab}>
+				<TabsContent value={tab} className="outline-none" tabIndex={-1}>
 					{match(slug)
 						// .with(SlugSchema.Enum.instagram, () => (
 						// 	<InstagramTemplates slug={slug} eventId={eventId} templates={templates} type={tab} timezone={event.timezone} />

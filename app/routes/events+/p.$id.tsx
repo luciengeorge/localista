@@ -20,12 +20,7 @@ import {
 	type MetaFunction,
 	redirect,
 } from '@remix-run/node'
-import {
-	Link,
-	unstable_data as data,
-	useActionData,
-	useLoaderData,
-} from '@remix-run/react'
+import {Link, data, useActionData, useLoaderData} from '@remix-run/react'
 import {google, ics, office365, outlook, yahoo} from 'calendar-link'
 import {createMapLink} from 'create-map-link'
 import {format, formatISO, isEqual, startOfDay} from 'date-fns'

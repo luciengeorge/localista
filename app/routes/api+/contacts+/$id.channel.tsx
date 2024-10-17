@@ -3,7 +3,7 @@ import {invariantResponse} from '@epic-web/invariant'
 import {Channel} from '@prisma/client'
 import {
 	type ActionFunctionArgs,
-	unstable_data as data,
+	data,
 	type LoaderFunctionArgs,
 	redirect,
 } from '@remix-run/node'

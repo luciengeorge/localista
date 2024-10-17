@@ -1,5 +1,5 @@
 import {PinLocation03Icon} from '@hugeicons/react'
-import {useSearchParams} from '@remix-run/react'
+import {Link} from '@remix-run/react'
 import {toZonedTime} from 'date-fns-tz'
 import {useState} from 'react'
 import {type LoaderReturnType} from '~/routes/events+/index.tsx'
@@ -30,13 +30,11 @@ export function EventCard({
 				postalCode: true,
 			})
 		: null
-	const [, setSearchParams] = useSearchParams()
 
 	return (
-		<button
-			type="button"
+		<Link
 			className="text-left hover:shadow rounded-xl transition-shadow"
-			onClick={() => setSearchParams({eventId: event.id})}
+			to={`/events/${event.id}`}
 		>
 			<Card>
 				<AspectRatio ratio={1 / 1}>
@@ -91,6 +89,6 @@ export function EventCard({
 					)}
 				</CardContent>
 			</Card>
-		</button>
+		</Link>
 	)
 }

@@ -79,7 +79,8 @@ export const launchCampaignTask = task({
 			where: {id: userId},
 			select: {
 				id: true,
-				name: true,
+				firstName: true,
+				lastName: true,
 				emailAccount: {
 					select: {
 						email: true,

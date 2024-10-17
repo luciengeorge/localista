@@ -80,7 +80,7 @@ export function Communication({
 							<SentIcon className="h-5 w-5 text-gray-400" />
 							<span className="font-semibold">from:</span>
 							<span className="flex items-center">
-								{`${user.name}`}
+								{`${user.firstName} ${user.lastName}`}
 								{emailAccount?.email ? (
 									<>
 										<ArrowLeft01Icon className="size-4" type="standard" />

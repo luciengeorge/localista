@@ -10,7 +10,7 @@ import {
 import {Tick02Icon, UnfoldMoreIcon} from '@hugeicons/react'
 import {Form as RemixForm} from '@remix-run/react'
 import {type RemixFormProps} from '@remix-run/react/dist/components'
-import React, {useEffect, useId, useMemo, useState} from 'react'
+import React, {forwardRef, useEffect, useId, useMemo, useState} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {cn} from '~/utils/misc'
@@ -248,7 +248,7 @@ export function CheckboxField({
 					}}
 					type="button"
 				/>
-				<label
+				<Label
 					htmlFor={id}
 					{...labelProps}
 					className="self-center text-body-xs text-muted-foreground"
@@ -421,18 +421,19 @@ export function ComboboxField({
 	)
 }
 
-export function Form(props: RemixFormProps) {
-	const method = props.method
-	const children = props.children
-	return (
-		<RemixForm {...props}>
-			{method === 'POST' ? (
-				<>
-					<AuthenticityTokenInput />
-					<HoneypotInputs />
-				</>
-			) : null}
-			{children}
-		</RemixForm>
-	)
-}
+export const Form = forwardRef<HTMLFormElement, RemixFormProps>(
+	({method, children, ...props}, ref) => {
+		return (
+			<RemixForm {...props} method={method} ref={ref}>
+				{method === 'POST' ? (
+					<>
+						<AuthenticityTokenInput />
+						<HoneypotInputs />
+					</>
+				) : null}
+				{children}
+			</RemixForm>
+		)
+	},
+)
+Form.displayName = 'Form'
