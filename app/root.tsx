@@ -41,6 +41,8 @@ import {createToastHeaders, getToast} from '~/utils/toast.server.ts'
 import {parseWithZod} from '@conform-to/zod'
 import type {ShouldRevalidateFunction} from '@remix-run/react'
 import * as Sentry from '@sentry/browser'
+import posthog from 'posthog-js'
+import {useEffect} from 'react'
 import {NavbarSchema} from './components/navbar_desktop'
 import {useCurrentBreakpoint} from './hooks/use_breakpoint'
 import {validatePostRequest} from './utils/forms.server'
@@ -354,9 +356,18 @@ export function Document({
 }
 
 function App() {
-	const {env, toast, isPublicEventPage, isEventsIndexPage, isAuthRoute} =
+	const {env, toast, user, isPublicEventPage, isEventsIndexPage, isAuthRoute} =
 		useLoaderData<typeof loader>()
 	const breakpoint = useCurrentBreakpoint()
+
+	useEffect(() => {
+		if (user) {
+			posthog?.identify(user.id, {
+				email: user.email,
+			})
+			posthog?.group('company', user.client?.id)
+		}
+	}, [user])
 
 	return (
 		<Document env={env}>
