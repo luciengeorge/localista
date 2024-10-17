@@ -129,7 +129,6 @@ export async function action({request}: ActionFunctionArgs) {
 		accountId: emailAccount.accountId,
 	})
 	if ('error' in response) {
-		console.log(response)
 		return data({status: 'error', message: response.message} as const, {
 			status: response.statusCode,
 			headers: await createToastHeaders({
