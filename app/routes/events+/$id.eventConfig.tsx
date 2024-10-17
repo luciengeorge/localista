@@ -1,6 +1,6 @@
 import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
-import {type ActionFunctionArgs, unstable_data as data} from '@remix-run/node'
+import {type ActionFunctionArgs, data} from '@remix-run/node'
 import {z} from 'zod'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
