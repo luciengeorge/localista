@@ -367,13 +367,14 @@ function App() {
 	}, [location])
 
 	useEffect(() => {
-		if (user) {
+		if (user && env.MODE === 'production') {
 			posthog?.identify(user.id, {
+				userId: user.id,
 				email: user.email,
 			})
 			posthog?.group('company', user.client?.id)
 		}
-	}, [user])
+	}, [env.MODE, user])
 
 	return (
 		<Document env={env}>

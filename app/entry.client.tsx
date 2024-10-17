@@ -33,6 +33,7 @@ Sentry.init({
 function PosthogInit() {
 	useEffect(() => {
 		if (!window) return
+		if (window.ENV.MODE !== 'production') return
 
 		posthog.init(window.ENV.POSTHGOG_PROJECT_ID, {
 			api_host: 'https://eu.i.posthog.com',
