@@ -14,6 +14,7 @@ import {
 	ScrollRestoration,
 	useFetcher,
 	useLoaderData,
+	useLocation,
 	useRouteError,
 } from '@remix-run/react'
 import {captureRemixErrorBoundaryError, withSentry} from '@sentry/remix'
@@ -359,6 +360,11 @@ function App() {
 	const {env, toast, user, isPublicEventPage, isEventsIndexPage, isAuthRoute} =
 		useLoaderData<typeof loader>()
 	const breakpoint = useCurrentBreakpoint()
+	const location = useLocation()
+
+	useEffect(() => {
+		posthog.capture('$pageview')
+	}, [location])
 
 	useEffect(() => {
 		if (user) {

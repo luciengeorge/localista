@@ -37,6 +37,7 @@ function PosthogInit() {
 		posthog.init(window.ENV.POSTHGOG_PROJECT_ID, {
 			api_host: 'https://eu.i.posthog.com',
 			person_profiles: 'identified_only',
+			capture_pageview: false,
 		})
 	}, [])
 
