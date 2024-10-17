@@ -13,7 +13,7 @@ import {
 	Tick02Icon,
 	UserQuestion02Icon,
 } from '@hugeicons/react'
-import {Channel, Rsvp} from '@prisma/client'
+import {Channel, EventConfig, Rsvp} from '@prisma/client'
 import {
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
@@ -442,13 +442,16 @@ export async function action({request}: ActionFunctionArgs) {
 		),
 	})
 }
+export type EventConfigWithoutId = Omit<EventConfig, 'id' | 'eventId'>
 
 export default function PublicEvent() {
 	const {user, event, locale, apiKey, guest} = useLoaderData<typeof loader>()
-	const eventConfig = event.eventConfig
+	const [eventConfig, setEventConfig] = useState<EventConfigWithoutId | null>(
+		event.eventConfig,
+	)
 	useEffect(() => {
 		if (eventConfig) document.body.style.backgroundColor = eventConfig.bgColor
-	}, []) // ! TEMP before proper SSR body style injection
+	}, [eventConfig]) // ! TEMP before proper SSR body style injection
 	const rsvped = guest?.rsvp
 	const actionData = useActionData<typeof action>()
 	const startDate = toZonedTime(event.startDate, event.timezone)
@@ -558,7 +561,10 @@ export default function PublicEvent() {
 				<SheetHeader>
 					<SheetTitle>Customise Event Page</SheetTitle>
 				</SheetHeader>
-				<EventConfigForm close={() => setEventConfigFormOpen(false)} />
+				<EventConfigForm
+					localUpdateEventConfig={setEventConfig}
+					close={() => setEventConfigFormOpen(false)}
+				/>
 			</SheetContent>
 			<div className="w-full flex justify-center">
 				<div className="max-w-screen-xl grow">

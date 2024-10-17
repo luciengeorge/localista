@@ -6,6 +6,7 @@ import {
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {useLoaderData} from '@remix-run/react'
+import {useEffect} from 'react'
 import ColorInput from '~/components/color_input'
 import FontSelect from '~/components/font_select'
 import FontSizeSelect from '~/components/font_size_select'
@@ -13,7 +14,7 @@ import {ErrorList, Form} from '~/components/forms'
 import {Button} from '~/components/ui/button'
 import {Input} from '~/components/ui/input'
 import {EventConfigSchema} from './$id.eventConfig'
-import {type loader} from './p.$id'
+import {EventConfigWithoutId, type loader} from './p.$id'
 
 const presetColors = [
 	'#000000',
@@ -37,11 +38,12 @@ const presetColors = [
 const presetFonts = ['Poppins', 'DM Sans', 'Roboto', 'Raleway', 'Urbanist']
 
 interface Props {
+	localUpdateEventConfig: (eventConfig: EventConfigWithoutId) => void
 	close: () => void
 }
 
 const EventConfigForm = (props: Props) => {
-	const {close} = props
+	const {close, localUpdateEventConfig} = props
 
 	const {id, event} = useLoaderData<typeof loader>()
 	const eventId = id
@@ -89,6 +91,42 @@ const EventConfigForm = (props: Props) => {
 
 	const btnColorControl = useInputControl(fields.btnColor)
 	const bgColorControl = useInputControl(fields.bgColor)
+
+	useEffect(() => {
+		// Create an object with all the control values
+		const updatedConfig = {
+			...eventConfig,
+			textColor: textColorControl.value,
+			textFont: textFontControl.value,
+			textFontSize: textFontSizeControl.value,
+			titleColor: titleColorControl.value,
+			titleFont: titleFontControl.value,
+			titleFontSize: titleFontSizeControl.value,
+			accentColor: accentColorControl.value,
+			accentFont: accentFontControl.value,
+			accentFontSize: accentFontSizeControl.value,
+			btnColor: btnColorControl.value,
+			bgColor: bgColorControl.value,
+		} as EventConfigWithoutId
+
+		// Call the update function whenever a control changes
+		localUpdateEventConfig(updatedConfig)
+	}, [
+		textColorControl.value,
+		textFontControl.value,
+		textFontSizeControl.value,
+		titleColorControl.value,
+		titleFontControl.value,
+		titleFontSizeControl.value,
+		accentColorControl.value,
+		accentFontControl.value,
+		accentFontSizeControl.value,
+		btnColorControl.value,
+		bgColorControl.value,
+		eventConfig,
+		localUpdateEventConfig,
+	])
+
 	return (
 		<Form
 			method="POST"
