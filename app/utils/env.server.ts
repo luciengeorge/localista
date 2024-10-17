@@ -39,8 +39,8 @@ declare global {
 	}
 }
 
-export function init() {
-	const parsed = schema.safeParse(process.env)
+export function init(config?: Record<string, any>) {
+	const parsed = schema.safeParse(config || process.env)
 
 	if (parsed.success === false) {
 		console.error(
