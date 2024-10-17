@@ -8,7 +8,8 @@
     "**/.client/**/*.tsx",
     "remix.env.d.ts",
     "trigger.config.ts",
-    "vite.config.ts"
+    "vite.config.ts",
+    "validate-env.ts"
   ],
   "compilerOptions": {
     "lib": ["DOM", "DOM.Iterable", "ES2022"],
