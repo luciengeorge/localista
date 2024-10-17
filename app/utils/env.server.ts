@@ -32,6 +32,7 @@ const schema = z.object({
 	AWS_SECRET_ACCESS_KEY: z.string(),
 	PASSCREATOR_API_KEY: z.string(),
 	RSVP_SECRET: z.string(),
+	POSTHGOG_PROJECT_ID: z.string(),
 })
 
 declare global {
@@ -66,6 +67,7 @@ export function getEnv() {
 	return {
 		MODE: process.env.NODE_ENV,
 		SENTRY_DSN: process.env.SENTRY_DSN,
+		POSTHGOG_PROJECT_ID: process.env.POSTHGOG_PROJECT_ID,
 	}
 }
 
