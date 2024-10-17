@@ -24,7 +24,7 @@ export const EventConfigSchema = z.object({
 	bgColor: z.string().regex(hexColorRegexp, 'Invalid color format'),
 	btnColor: z.string().regex(hexColorRegexp, 'Invalid color format'),
 
-	showAttendance: z.boolean(),
+	showAttendance: z.string().transform(val => val === 'on'),
 })
 
 export async function action({request, params}: ActionFunctionArgs) {

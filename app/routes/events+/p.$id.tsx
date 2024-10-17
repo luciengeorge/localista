@@ -62,7 +62,6 @@ import {
 	SheetTitle,
 	SheetTrigger,
 } from '~/components/ui/sheet'
-import {Switch} from '~/components/ui/switch'
 import {getUser} from '~/utils/auth.server'
 import {getContrastingTextColor} from '~/utils/colors'
 import {prisma} from '~/utils/db.server'
@@ -725,9 +724,7 @@ export default function PublicEvent() {
 									{event.client.name}
 								</p>
 							</div>
-							{!isUserInOrg &&
-							eventConfig &&
-							!eventConfig.showAttendance ? null : (
+							{eventConfig && !eventConfig.showAttendance ? null : (
 								<div>
 									<div className="flex w-full items-center justify-between border-b border-secondary-200 pb-2 mb-3">
 										<h2
@@ -747,7 +744,6 @@ export default function PublicEvent() {
 										>
 											{event.guests.length} Going
 										</h2>
-										<Switch value={'checked'} />
 									</div>
 									<div className="flex -gap-2">
 										{event.guests.slice(0, 10).map((guest, index) => (
@@ -783,7 +779,7 @@ export default function PublicEvent() {
 								{isUserInOrg ? (
 									<SheetTrigger asChild>
 										<Button type="button" variant="ghost">
-											<Settings02Icon className="w-[20px] h-auto aspect-square" />
+											<Settings02Icon className="w-[24px] h-auto aspect-square" />
 										</Button>
 									</SheetTrigger>
 								) : null}

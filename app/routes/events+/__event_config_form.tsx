@@ -12,9 +12,9 @@ import FontSelect from '~/components/font_select'
 import FontSizeSelect from '~/components/font_size_select'
 import {ErrorList, Form} from '~/components/forms'
 import {Button} from '~/components/ui/button'
-import {Input} from '~/components/ui/input'
+import {Switch} from '~/components/ui/switch'
 import {EventConfigSchema} from './$id.eventConfig'
-import {EventConfigWithoutId, type loader} from './p.$id'
+import {type EventConfigWithoutId, type loader} from './p.$id'
 
 const presetColors = [
 	'#000000',
@@ -78,12 +78,12 @@ const EventConfigForm = (props: Props) => {
 
 			btnColor: eventConfig?.btnColor ?? '#ea560c',
 			bgColor: eventConfig?.bgColor ?? '#F5EDE5',
-			showAttendance: eventConfig?.showAttendance ?? true,
+			showAttendance: eventConfig?.showAttendance ? 'on' : 'off',
 		},
 		onValidate({formData}) {
 			const parse = parseWithZod(formData, {schema: EventConfigSchema})
 			// ? below for validating the validation 😉
-			// console.log('zod parse client', parse)
+			console.log('zod parse client', parse)
 			return parse
 		},
 	})
@@ -102,6 +102,8 @@ const EventConfigForm = (props: Props) => {
 
 	const btnColorControl = useInputControl(fields.btnColor)
 	const bgColorControl = useInputControl(fields.bgColor)
+
+	const showAttendanceControl = useInputControl(fields.showAttendance)
 
 	useEffect(() => {
 		// Create an object with all the control values
@@ -256,7 +258,17 @@ const EventConfigForm = (props: Props) => {
 					</div>
 				</div>
 
-				<Input {...getInputProps(fields.showAttendance, {type: 'hidden'})} />
+				<div className="flex flex-col mb-4">
+					<label htmlFor={fields.showAttendance.id}>
+						Show Attendance Count
+					</label>
+					<Switch
+						checked={showAttendanceControl.value === 'on'}
+						onCheckedChange={(checked: boolean) =>
+							showAttendanceControl.change(checked ? 'on' : 'off')
+						}
+					/>
+				</div>
 			</div>
 
 			<div className="flex flex-col sm:flex-row sm:items-center gap-2 border-t border-secondary-200 pt-4">
