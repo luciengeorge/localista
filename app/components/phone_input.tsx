@@ -130,11 +130,11 @@ const CountrySelect = ({
 												countryName={option.label}
 											/>
 											<span className="flex-1 text-sm">{option.label}</span>
-											{option.value && (
+											{option.value ? (
 												<span className="text-foreground/50 text-sm">
 													{`+${getCountryCallingCode(option.value)}`}
 												</span>
-											)}
+											) : null}
 											<Tick02Icon
 												className={cn(
 													'ml-auto h-4 w-4',
@@ -157,7 +157,7 @@ const FlagComponent = ({country, countryName}: FlagProps) => {
 
 	return (
 		<span className="bg-foreground/20 flex h-4 w-6 overflow-hidden rounded-sm">
-			{Flag && <Flag title={countryName} />}
+			{Flag ? <Flag title={countryName} /> : null}
 		</span>
 	)
 }
