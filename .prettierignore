@@ -17,3 +17,4 @@ tsconfig.tsbuildinfo
 package-lock.json
 /assets/lottie/*.json
 .github/ISSUE_TEMPLATE/*
+README.md

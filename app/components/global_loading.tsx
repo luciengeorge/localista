@@ -49,11 +49,11 @@ export function GlobalLoading() {
 					)}
 				/>
 			</div>
-			{delayedPending && (
+			{delayedPending ? (
 				<div className="absolute top-3 right-3 flex items-center justify-center p-2 bg-white/50 rounded-md">
 					<Spinner active className="[&>path]:fill-primary size-6" />
 				</div>
-			)}
+			) : null}
 		</>
 	)
 }
