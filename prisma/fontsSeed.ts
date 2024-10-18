@@ -42,7 +42,7 @@ export async function seedFonts() {
 			.json<z.infer<typeof FamiliesResponseSchema>>(),
 	)
 
-	const requestInterval = 50
+	const requestInterval = 50 // ? ms interval between FontSource API Calls
 
 	const estimatedSeconds = Math.round(
 		(fontFamilyNames.length * requestInterval) / 1000,
@@ -63,7 +63,7 @@ export async function seedFonts() {
 		prisma.fontInfo.deleteMany(),
 		...fontInfos.map(fontInfo =>
 			prisma.fontInfo.create({
-				data: {...fontInfo, version: fontInfo.version ?? ''},
+				data: {...fontInfo, version: fontInfo.version ?? 'latest'},
 			}),
 		),
 	])

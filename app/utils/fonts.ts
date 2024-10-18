@@ -1,17 +1,6 @@
 import {type FontInfo} from '@prisma/client'
-import {prisma} from './db.server'
 
-export async function getFontInfoByName(fontName: string) {
-	const fontInfo = await prisma.fontInfo.findFirst({
-		where: {family: fontName},
-	})
-
-	if (!fontInfo) throw new Error('No font information found.')
-
-	return fontInfo
-}
-
-async function getFontCDNLink(font: FontInfo) {
+function getFontCDNLink(font: FontInfo) {
 	const {id, defSubset, version, weights} = font
 
 	let weight = weights.reduce(
@@ -19,18 +8,17 @@ async function getFontCDNLink(font: FontInfo) {
 		400,
 	)
 
-	return `https://cdn.jsdelivr.net/fontsource/fonts/${id}@${version ?? 'latest'}/${defSubset}-${weight}-normal.woff2`
+	return `https://cdn.jsdelivr.net/fontsource/fonts/${id}@${version}/${defSubset}-${weight}-normal.woff2`
 }
 
 export async function getFontStyleTagContents(
-	fontName: string,
+	font: FontInfo,
 	options?: {temporary: boolean},
 ) {
 	const {temporary} = options ?? {}
-	const fontInfo = await getFontInfoByName(fontName)
-	const cdnLink = getFontCDNLink(fontInfo)
+	const cdnLink = getFontCDNLink(font)
 
-	let weight = fontInfo.weights.reduce(
+	let weight = font.weights.reduce(
 		(maxWeight, w) => (w > maxWeight ? w : maxWeight),
 		400,
 	)
@@ -38,7 +26,7 @@ export async function getFontStyleTagContents(
 	return `
       ${temporary ? '/* temp font */' : ''}
       @font-face {
-        font-family: '${fontName}';
+        font-family: '${font.family}';
         src: url('${cdnLink}') format('woff2');
         font-weight: ${weight};
         font-style: normal;
@@ -46,13 +34,13 @@ export async function getFontStyleTagContents(
     `
 }
 
-export async function appendTemporaryFontStyleTag(fontName: string) {
+export async function appendTemporaryFontStyleTag(font: FontInfo) {
 	try {
 		const style = document.createElement('style')
 
 		style.appendChild(
 			document.createTextNode(
-				await getFontStyleTagContents(fontName, {temporary: true}),
+				await getFontStyleTagContents(font, {temporary: true}),
 			),
 		)
 
@@ -62,7 +50,7 @@ export async function appendTemporaryFontStyleTag(fontName: string) {
 	}
 }
 
-export async function updateTemporaryFontStyleTags(fontNames: string[]) {
+export async function updateTemporaryFontStyleTags(fonts: FontInfo[]) {
 	try {
 		const styleTags = document.querySelectorAll('style')
 		const existingTempFontStyleTags = Array.from(styleTags).filter(
@@ -73,9 +61,7 @@ export async function updateTemporaryFontStyleTags(fontNames: string[]) {
 
 		existingTempFontStyleTags.forEach(tag => document.head.removeChild(tag))
 
-		await Promise.all(
-			fontNames.map(fontName => appendTemporaryFontStyleTag(fontName)),
-		)
+		await Promise.all(fonts.map(font => appendTemporaryFontStyleTag(font)))
 	} catch (error) {
 		console.error('Error loading fonts:', error)
 	}

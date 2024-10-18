@@ -46,6 +46,8 @@ import posthog from 'posthog-js'
 import {useEffect} from 'react'
 import {NavbarSchema} from './components/navbar_desktop'
 import {useCurrentBreakpoint} from './hooks/use_breakpoint'
+import {prisma} from './utils/db.server'
+import {getFontStyleTagContents} from './utils/fonts'
 import {validatePostRequest} from './utils/forms.server'
 import {
 	getCrmExpirationDate,
@@ -231,13 +233,41 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const pathWithSearchParams = [path, searchParams.toString()]
 		.filter(Boolean)
 		.join('?')
-
 	if (
 		!isPublicEventPage &&
 		subdomain !== 'app' &&
 		process.env.NODE_ENV === 'production'
 	) {
 		throw redirect(`${PROD_DOMAIN}${pathWithSearchParams}`)
+	}
+
+	const eventId: string =
+		params.id && new URL(request.url).pathname.startsWith('/events/p')
+			? params.id
+			: ''
+
+	let bodyBgColor = ''
+	let fontStyleTagContents: string[] = []
+	if (eventId) {
+		const eventConfig = await prisma.eventConfig.findFirst({where: {eventId}})
+		if (eventConfig) {
+			const fontNames = [
+				eventConfig.titleFont,
+				eventConfig.accentFont,
+				eventConfig.textFont,
+			]
+				.filter(Boolean)
+				.map(fontName => fontName.split('#')[0])
+
+			const fonts = await prisma.fontInfo.findMany({
+				where: {family: {in: fontNames}},
+			})
+
+			fontStyleTagContents = await Promise.all(
+				fonts.map(font => getFontStyleTagContents(font)),
+			)
+			bodyBgColor = eventConfig.bgColor
+		}
 	}
 
 	return data(
@@ -253,6 +283,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			isEventsIndexPage,
 			navbarExpanded,
 			isAuthRoute,
+			fontStyleTagContents,
+			bodyBgColor,
 		},
 		{
 			headers: combineHeaders(
@@ -311,6 +343,7 @@ export function Document({
 	env?: Record<string, string>
 }) {
 	const nonce = useNonce()
+	const {fontStyleTagContents, bodyBgColor} = useLoaderData<typeof loader>()
 
 	return (
 		<html lang="en">
@@ -318,8 +351,17 @@ export function Document({
 				<meta charSet="utf-8" />
 				<Meta />
 				<Links />
+				{fontStyleTagContents.map((fontSyleTagContent, index) => (
+					<style
+						key={`font-style-tag-${index}`}
+						dangerouslySetInnerHTML={{__html: fontSyleTagContent}}
+					/>
+				))}
 			</head>
-			<body className="min-h-dvh flex flex-col justify-start relative isolate">
+			<body
+				className="min-h-dvh flex flex-col justify-start relative isolate"
+				style={{backgroundColor: bodyBgColor}}
+			>
 				<GlobalLoading />
 				<Toaster
 					position="top-center"

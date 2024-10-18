@@ -1,6 +1,6 @@
 import {parseWithZod} from '@conform-to/zod'
+import {type FontInfo} from '@prisma/client'
 import {type ActionFunctionArgs, data} from '@remix-run/node'
-import {type Font} from 'types/fonts'
 import {z} from 'zod'
 import {requireUser} from '~/utils/auth.server'
 import {validateCSRF} from '~/utils/csrf.server'
@@ -11,50 +11,37 @@ const QuerySchema = z.object({
 	query: z.string().optional(),
 })
 
-type getFontResultsResponse = Promise<{
+type getFontResultResponse = Promise<{
 	status: 'success' | 'error'
-	results: Font[]
-	hiddenResults: number
+	result: FontInfo | null
 }>
 
-async function getFontResults(query: string): getFontResultsResponse {
+async function getFontResult(query: string): getFontResultResponse {
 	try {
 		if (query === '') {
 			return {
 				status: 'success',
-				results: [],
-				hiddenResults: 0,
+				result: null,
 			}
 		}
 
-		const allMatchedFonts = await prisma.fontInfo.findMany({
+		const matchedFont = await prisma.fontInfo.findFirst({
 			where: {
 				family: {
-					contains: query, // Case-insensitive substring match
-					mode: 'insensitive', // Make the search case-insensitive
+					contains: query,
+					mode: 'insensitive',
 				},
-			},
-			select: {
-				family: true,
-				category: true,
 			},
 		})
 
-		const firstMatchedFonts = allMatchedFonts.slice(0, 5)
-
 		return {
 			status: 'success',
-			results: firstMatchedFonts.map(({family, category}) => ({
-				name: family,
-				style: category as 'serif' | 'sans-serif',
-			})),
-			hiddenResults: allMatchedFonts.length - firstMatchedFonts.length,
+			result: matchedFont,
 		}
 	} catch {
 		return {
 			status: 'error',
-			results: [],
-			hiddenResults: 0,
+			result: null,
 		}
 	}
 }
@@ -74,14 +61,14 @@ export async function action({request}: ActionFunctionArgs) {
 
 	const submission = parseWithZod(formData, {schema: QuerySchema})
 	if (submission.status !== 'success') {
-		return data({status: 'error', results: [], hiddenResults: 0} as const, {
+		return data({status: 'error', results: null} as const, {
 			status: submission.status === 'error' ? 400 : 200,
 		})
 	}
 
-	const fontResultsData = await getFontResults(submission.value.query ?? '')
+	const fontResultData = await getFontResult(submission.value.query ?? '')
 
-	return data({...fontResultsData, status: 'success'} as const, {
-		status: fontResultsData.status === 'success' ? 200 : 500,
+	return data({...fontResultData, status: 'success'} as const, {
+		status: fontResultData.status === 'success' ? 200 : 500,
 	})
 }

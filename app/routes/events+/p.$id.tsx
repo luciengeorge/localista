@@ -13,7 +13,7 @@ import {
 	Tick02Icon,
 	UserQuestion02Icon,
 } from '@hugeicons/react'
-import {Channel, EventConfig, Rsvp} from '@prisma/client'
+import {Channel, type EventConfig, Rsvp} from '@prisma/client'
 import {
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
@@ -26,7 +26,7 @@ import {createMapLink} from 'create-map-link'
 import {format, formatISO, isEqual, startOfDay} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import {convert} from 'html-to-text'
-import {useEffect, useLayoutEffect, useState} from 'react'
+import {useEffect, useState} from 'react'
 import {z} from 'zod'
 import coverAssetUrl from '~/assets/images/cover.png?url'
 import {Calendar} from '~/components/calendar'
@@ -62,7 +62,6 @@ import {getContrastingTextColor} from '~/utils/colors'
 import {prisma} from '~/utils/db.server'
 import {sendEmail} from '~/utils/email.server'
 import {formatAddress} from '~/utils/event_address'
-import {loadFontSourceFonts} from '~/utils/fonts'
 import {validatePostRequest} from '~/utils/forms.server'
 import {
 	cn,
@@ -258,6 +257,18 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
 
+	const recommendedFontNames = [
+		'Poppins',
+		'DM Sans',
+		'Roboto',
+		'Raleway',
+		'Urbanist',
+	]
+
+	const recommendedFonts = await prisma.fontInfo.findMany({
+		where: {family: {in: recommendedFontNames}},
+	})
+
 	if (
 		process.env.NODE_ENV === 'production' &&
 		subdomain !== event.client.slug
@@ -272,6 +283,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		locale,
 		guest,
 		apiKey: process.env.GOOGLE_MAPS_API_KEY,
+		recommendedFonts,
 	}
 }
 
@@ -445,27 +457,15 @@ export default function PublicEvent() {
 	const [eventConfig, setEventConfig] = useState<EventConfigWithoutId | null>(
 		event.eventConfig,
 	)
-	// TODO replace this with proper Server Body Style Alteration + Font Style Tag Injection
-	useLayoutEffect(() => {
+
+	useEffect(() => {
 		if (eventConfig) {
-			const {bgColor, titleFont, accentFont, textFont} = eventConfig
+			const {bgColor} = eventConfig
 
 			document.body.style.backgroundColor = bgColor
-
-			loadFontSourceFonts(
-				[titleFont, accentFont, textFont]
-					.filter(font => font !== 'default')
-					.map(font => font.split('#')[0]),
-				true,
-			)
 		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [
-		eventConfig?.bgColor,
-		eventConfig?.titleFont,
-		eventConfig?.accentFont,
-		eventConfig?.textFont,
-	])
+	}, [eventConfig?.bgColor])
 
 	const rsvped = guest?.rsvp
 	const actionData = useActionData<typeof action>()
@@ -608,7 +608,12 @@ export default function PublicEvent() {
 								{isUserInOrg ? (
 									<SheetTrigger asChild>
 										<Button type="button" variant="ghost">
-											<Settings02Icon className="w-[18px] h-auto aspect-square" />
+											<Settings02Icon
+												className="w-[18px] h-auto aspect-square"
+												style={
+													eventConfig ? {color: eventConfig.textColor} : {}
+												}
+											/>
 										</Button>
 									</SheetTrigger>
 								) : null}
@@ -802,7 +807,12 @@ export default function PublicEvent() {
 								{isUserInOrg ? (
 									<SheetTrigger asChild>
 										<Button type="button" variant="ghost">
-											<Settings02Icon className="w-[24px] h-auto aspect-square" />
+											<Settings02Icon
+												className="w-[24px] h-auto aspect-square"
+												style={
+													eventConfig ? {color: eventConfig.textColor} : {}
+												}
+											/>
 										</Button>
 									</SheetTrigger>
 								) : null}

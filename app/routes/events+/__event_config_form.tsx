@@ -7,7 +7,6 @@ import {
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {useLoaderData} from '@remix-run/react'
 import {useEffect} from 'react'
-import {type Font} from 'types/fonts'
 import ColorInput from '~/components/color_input'
 import FontSelect from '~/components/font_select'
 import FontSizeSelect from '~/components/font_size_select'
@@ -36,14 +35,6 @@ const presetColors = [
 	'#646464',
 ]
 
-const presetFonts: Font[] = [
-	{name: 'Poppins', style: 'sans-serif'},
-	{name: 'DM Sans', style: 'sans-serif'},
-	{name: 'Roboto', style: 'sans-serif'},
-	{name: 'Raleway', style: 'sans-serif'},
-	{name: 'Urbanist', style: 'sans-serif'},
-]
-
 interface Props {
 	localUpdateEventConfig: (eventConfig: EventConfigWithoutId) => void
 	close: () => void
@@ -52,7 +43,7 @@ interface Props {
 export default function EventConfigForm(props: Props) {
 	const {close, localUpdateEventConfig} = props
 
-	const {id, event} = useLoaderData<typeof loader>()
+	const {id, event, recommendedFonts} = useLoaderData<typeof loader>()
 	const eventId = id
 	const eventConfig = event.eventConfig
 
@@ -118,6 +109,10 @@ export default function EventConfigForm(props: Props) {
 		} as EventConfigWithoutId
 
 		localUpdateEventConfig(updatedConfig)
+
+		return () => {
+			if (eventConfig) localUpdateEventConfig(eventConfig)
+		}
 	}, [
 		showAttendanceControl.value,
 		textColorControl.value,
@@ -157,7 +152,7 @@ export default function EventConfigForm(props: Props) {
 							<FontSelect
 								fontSelection={titleFontControl.value ?? ''}
 								onFontSelectionChange={titleFontControl.change}
-								recommendedFonts={presetFonts}
+								recommendedFonts={recommendedFonts}
 							/>
 
 							<FontSizeSelect
@@ -190,7 +185,7 @@ export default function EventConfigForm(props: Props) {
 							<FontSelect
 								fontSelection={accentFontControl.value ?? ''}
 								onFontSelectionChange={accentFontControl.change}
-								recommendedFonts={presetFonts}
+								recommendedFonts={recommendedFonts}
 							/>
 
 							<FontSizeSelect
@@ -224,7 +219,7 @@ export default function EventConfigForm(props: Props) {
 							<FontSelect
 								fontSelection={textFontControl.value ?? ''}
 								onFontSelectionChange={textFontControl.change}
-								recommendedFonts={presetFonts}
+								recommendedFonts={recommendedFonts}
 							/>
 
 							<FontSizeSelect
