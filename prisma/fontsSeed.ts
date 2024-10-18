@@ -1,14 +1,84 @@
+import chalk from 'chalk'
+import ky from 'ky'
+import {z} from 'zod'
 import {prisma} from '~/utils/db.server'
 
-async function seed() {
-	// TODO map FontSource Font Infos to db
+const FamiliesResponseSchema = z.record(z.string(), z.string())
+
+const FontResponseSchema = z.object({
+	id: z.string(),
+	family: z.string(),
+	subsets: z.array(z.string()),
+	weights: z.array(z.number()),
+	styles: z.array(z.string()),
+	defSubset: z.string(),
+	variable: z.boolean(),
+	lastModified: z.string(),
+	category: z.string(),
+	version: z.string().optional(),
+	type: z.string(),
+})
+
+async function getFontSourceFontInfo(fontName: string) {
+	const response = await fetch(
+		`https://api.fontsource.org/v1/fonts?family=${fontName}`,
+	)
+
+	if (response.status !== 200)
+		throw new Error(`Error fetching font data: ${response.status}`)
+
+	const fontInfosRaw = await response.json()
+	const fontInfo = fontInfosRaw[0]
+
+	if (!fontInfo) throw new Error('No font information found.')
+
+	return FontResponseSchema.parse(fontInfo)
 }
 
-seed()
-	.catch(e => {
-		console.error(e)
-		process.exit(1)
-	})
-	.finally(async () => {
-		await prisma.$disconnect()
-	})
+export async function seedFonts() {
+	const fontFamilyNames = Object.values(
+		await ky
+			.get('https://api.fontsource.org/fontlist?family')
+			.json<z.infer<typeof FamiliesResponseSchema>>(),
+	)
+
+	const requestInterval = 50
+
+	const estimatedSeconds = Math.round(
+		(fontFamilyNames.length * requestInterval) / 1000,
+	)
+	const estimatedMinutes = Math.round(estimatedSeconds / 60)
+	console.log(
+		`Seeding ${chalk.blue(fontFamilyNames.length)} fonts from FontSource, this should take ⌛: ${chalk.yellow(`${estimatedMinutes} mins (${estimatedSeconds}s)`)}`,
+	)
+
+	const fontInfos = []
+	for (const fontName of fontFamilyNames) {
+		await new Promise(res => setTimeout(res, requestInterval))
+
+		fontInfos.push(await getFontSourceFontInfo(fontName))
+	}
+
+	await prisma.$transaction([
+		prisma.fontInfo.deleteMany(),
+		...fontInfos.map(fontInfo =>
+			prisma.fontInfo.create({
+				data: {...fontInfo, version: fontInfo.version ?? ''},
+			}),
+		),
+	])
+
+	console.log(
+		chalk.green(`${fontFamilyNames.length} fonts succesfully seeded 🌱🌱`),
+	)
+}
+
+// ? manual invokation
+// seedFonts()
+// 	.catch(e => {
+// 		console.error(e)
+// 		process.exit(1)
+// 	})
+// 	.finally(async () => {
+// 		await prisma.$disconnect()
+// 	})

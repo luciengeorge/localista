@@ -1,61 +1,59 @@
-import {z} from 'zod'
+import {type FontInfo} from '@prisma/client'
+import {prisma} from './db.server'
 
-const FontSchema = z.object({
-	id: z.string(),
-	family: z.string(),
-	subsets: z.array(z.string()),
-	weights: z.array(z.number()),
-	styles: z.array(z.string()),
-	defSubset: z.string(),
-	variable: z.boolean(),
-	lastModified: z.string(),
-	category: z.string(),
-	version: z.string().optional(),
-	type: z.string(),
-})
-
-export async function getFontInfo(fontName: string) {
-	const response = await fetch(
-		`https://api.fontsource.org/v1/fonts?family=${fontName}`,
-	)
-
-	if (response.status !== 200)
-		throw new Error(`Error fetching font data: ${response.status}`)
-
-	const fontInfosRaw = await response.json()
-	const fontInfo = fontInfosRaw[0]
+export async function getFontInfoByName(fontName: string) {
+	const fontInfo = await prisma.fontInfo.findFirst({
+		where: {family: fontName},
+	})
 
 	if (!fontInfo) throw new Error('No font information found.')
 
-	return FontSchema.parse(fontInfo)
+	return fontInfo
 }
 
-export async function loadFontFromFontSource(
+async function getFontCDNLink(font: FontInfo) {
+	const {id, defSubset, version, weights} = font
+
+	let weight = weights.reduce(
+		(maxWeight, w) => (w > maxWeight ? w : maxWeight),
+		400,
+	)
+
+	return `https://cdn.jsdelivr.net/fontsource/fonts/${id}@${version ?? 'latest'}/${defSubset}-${weight}-normal.woff2`
+}
+
+export async function getFontStyleTagContents(
 	fontName: string,
-	persist?: boolean,
+	options?: {temporary: boolean},
 ) {
-	try {
-		const validatedFontInfo = await getFontInfo(fontName)
-		const {id, defSubset, version, weights} = validatedFontInfo
+	const {temporary} = options ?? {}
+	const fontInfo = await getFontInfoByName(fontName)
+	const cdnLink = getFontCDNLink(fontInfo)
 
-		let weight = weights.reduce(
-			(maxWeight, w) => (w > maxWeight ? w : maxWeight),
-			400,
-		)
+	let weight = fontInfo.weights.reduce(
+		(maxWeight, w) => (w > maxWeight ? w : maxWeight),
+		400,
+	)
 
-		const cdnLink = `https://cdn.jsdelivr.net/fontsource/fonts/${id}@${version ?? 'latest'}/${defSubset}-${weight}-normal.woff2`
-
-		const style = document.createElement('style')
-		style.appendChild(
-			document.createTextNode(`
-      ${persist ? `/* persist */` : ''}
+	return `
+      ${temporary ? '/* temp font */' : ''}
       @font-face {
         font-family: '${fontName}';
         src: url('${cdnLink}') format('woff2');
         font-weight: ${weight};
         font-style: normal;
       }
-    `),
+    `
+}
+
+export async function appendTemporaryFontStyleTag(fontName: string) {
+	try {
+		const style = document.createElement('style')
+
+		style.appendChild(
+			document.createTextNode(
+				await getFontStyleTagContents(fontName, {temporary: true}),
+			),
 		)
 
 		document.head.appendChild(style)
@@ -64,25 +62,20 @@ export async function loadFontFromFontSource(
 	}
 }
 
-export async function loadFontSourceFonts(fonts: string[], persist?: boolean) {
-	// * persist will mark font style tags added to not be cleared by non persist loads/requests (from search invocation)
+export async function updateTemporaryFontStyleTags(fontNames: string[]) {
 	try {
 		const styleTags = document.querySelectorAll('style')
-		const fontStyleTags = Array.from(styleTags).filter(
+		const existingTempFontStyleTags = Array.from(styleTags).filter(
 			tag =>
 				tag.innerText.includes('@font-face') &&
-				(!persist
-					? !tag.innerText.includes('persist')
-					: tag.innerText.includes('persist')),
+				tag.innerText.includes('temp font'),
 		)
 
-		fontStyleTags.forEach(fontTag => document.head.removeChild(fontTag))
+		existingTempFontStyleTags.forEach(tag => document.head.removeChild(tag))
 
-		const fontLoadPromises = fonts.map(font =>
-			loadFontFromFontSource(font, persist),
+		await Promise.all(
+			fontNames.map(fontName => appendTemporaryFontStyleTag(fontName)),
 		)
-
-		await Promise.all(fontLoadPromises)
 	} catch (error) {
 		console.error('Error loading fonts:', error)
 	}
