@@ -78,8 +78,8 @@ Download Email Engine by following this
 [link](https://emailengine.app/#downloads) Once installed, you can run the
 following command to start the Email Engine server:
 
-> [!WARNING]
-> Make sure to launch the Email Engine server before running the Localista server.
+> [!WARNING] Make sure to launch the Email Engine server before running the
+> Localista server.
 
 ```bash
 emailengine --dbs.redis="redis://127.0.0.1:6379/0"
