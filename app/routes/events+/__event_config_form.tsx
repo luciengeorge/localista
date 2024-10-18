@@ -49,7 +49,7 @@ interface Props {
 	close: () => void
 }
 
-export function EventConfigForm(props: Props) {
+export default function EventConfigForm(props: Props) {
 	const {close, localUpdateEventConfig} = props
 
 	const {id, event} = useLoaderData<typeof loader>()
