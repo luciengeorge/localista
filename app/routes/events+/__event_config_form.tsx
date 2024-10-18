@@ -46,25 +46,45 @@ export default function EventConfigForm(props: Props) {
 	const {id, event, recommendedFonts} = useLoaderData<typeof loader>()
 	const eventId = id
 	const eventConfig = event.eventConfig
+	const defaultEventConfig = {
+		textColor: '#000000',
+		textFont: 'default',
+		textFontSize: 'normal',
+
+		titleColor: '#ea560c',
+		titleFont: 'default',
+		titleFontSize: 'normal',
+
+		accentColor: '#ea560c',
+		accentFont: 'default',
+		accentFontSize: 'normal',
+
+		btnColor: '#ea560c',
+		bgColor: '#F5EDE5',
+		showAttendance: 'on',
+	}
 
 	const [form, fields] = useForm({
 		id: 'customise-page-form',
 		constraint: getZodConstraint(EventConfigSchema),
 		defaultValue: {
-			textColor: eventConfig?.textColor ?? '#000000',
-			textFont: eventConfig?.textFont ?? 'default',
-			textFontSize: eventConfig?.textFontSize ?? 'normal',
+			textColor: eventConfig?.textColor ?? defaultEventConfig.textColor,
+			textFont: eventConfig?.textFont ?? defaultEventConfig.textFont,
+			textFontSize:
+				eventConfig?.textFontSize ?? defaultEventConfig.textFontSize,
 
-			titleColor: eventConfig?.titleColor ?? '#ea560c',
-			titleFont: eventConfig?.titleFont ?? 'default',
-			titleFontSize: eventConfig?.titleFontSize ?? 'normal',
+			titleColor: eventConfig?.titleColor ?? defaultEventConfig.titleColor,
+			titleFont: eventConfig?.titleFont ?? defaultEventConfig.titleFont,
+			titleFontSize:
+				eventConfig?.titleFontSize ?? defaultEventConfig.titleFontSize,
 
-			accentColor: eventConfig?.accentColor ?? '#ea560c', // * localista orange hexCode
-			accentFont: eventConfig?.accentFont ?? 'default',
-			accentFontSize: eventConfig?.accentFontSize ?? 'normal',
+			accentColor: eventConfig?.accentColor ?? defaultEventConfig.accentColor,
+			accentFont: eventConfig?.accentFont ?? defaultEventConfig.accentFont,
+			accentFontSize:
+				eventConfig?.accentFontSize ?? defaultEventConfig.accentFontSize,
 
-			btnColor: eventConfig?.btnColor ?? '#ea560c',
-			bgColor: eventConfig?.bgColor ?? '#F5EDE5',
+			btnColor: eventConfig?.btnColor ?? defaultEventConfig.btnColor,
+			bgColor: eventConfig?.bgColor ?? defaultEventConfig.bgColor,
 			showAttendance: eventConfig?.showAttendance ? 'on' : 'off',
 		},
 		onValidate({formData}) {
@@ -129,6 +149,25 @@ export default function EventConfigForm(props: Props) {
 		eventConfig,
 		localUpdateEventConfig,
 	])
+
+	function reset() {
+		textColorControl.change(defaultEventConfig.textColor)
+		textFontControl.change(defaultEventConfig.textFont)
+		textFontSizeControl.change(defaultEventConfig.textFontSize)
+
+		titleColorControl.change(defaultEventConfig.titleColor)
+		titleFontControl.change(defaultEventConfig.titleFont)
+		titleFontSizeControl.change(defaultEventConfig.titleFontSize)
+
+		accentColorControl.change(defaultEventConfig.accentColor)
+		accentFontControl.change(defaultEventConfig.accentFont)
+		accentFontSizeControl.change(defaultEventConfig.accentFontSize)
+
+		btnColorControl.change(defaultEventConfig.btnColor)
+		bgColorControl.change(defaultEventConfig.bgColor)
+
+		showAttendanceControl.change(defaultEventConfig.showAttendance)
+	}
 
 	return (
 		<Form
@@ -279,12 +318,11 @@ export default function EventConfigForm(props: Props) {
 
 			<div className="flex flex-col sm:flex-row sm:items-center gap-2 border-t border-secondary-200 pt-4">
 				<Button type="submit">Save Changes</Button>
-				<Button
-					type="button"
-					variant="default"
-					onClick={() => (close ? close() : null)}
-				>
+				<Button type="button" variant="default" onClick={close}>
 					Cancel
+				</Button>
+				<Button type="button" variant="destructive" onClick={reset}>
+					Reset
 				</Button>
 			</div>
 		</Form>

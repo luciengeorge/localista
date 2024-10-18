@@ -52,16 +52,12 @@ export default function FontSelect({
 		[fontFetcher, csrfToken],
 	)
 	useEffect(() => {
-		if (open) {
-			const fonts = [
-				...(recommendedFonts || []),
-				...(fontFetcher.data?.results.slice(0, 5) || []),
-			]
+		const fonts = [
+			...(recommendedFonts || []),
+			...(fontFetcher.data?.results.slice(0, 5) || []),
+		]
 
-			updateTemporaryFontStyleTags(fonts)
-		} else {
-			updateTemporaryFontStyleTags([])
-		}
+		updateTemporaryFontStyleTags(fonts)
 	}, [open, fontFetcher.data?.results, recommendedFonts])
 
 	return (
