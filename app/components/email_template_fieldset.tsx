@@ -19,9 +19,11 @@ import {
 	sampleData,
 	type TemplateSchema,
 	type loader as templateLoader,
+	type action as templatesAction,
 } from '~/routes/events+/$id_+/_setup+/templates+/$slug'
 import {formatAddress} from '~/utils/event_address'
 import {getEventPublicUrl} from '~/utils/misc'
+import {templatesFetcherKey} from './email_templates'
 import {ErrorList, Field} from './forms'
 import {GrapejsEditor} from './grapejs_editor'
 import {Label} from './label'
@@ -55,8 +57,14 @@ export function EmailTemplateFieldset({
 	const template = config.getFieldset()
 	const csrfToken = useAuthenticityToken()
 	const fetcher = useFetcher<typeof testEmailAction>()
+	const formFetcher = useFetcher<typeof templatesAction>({
+		key: templatesFetcherKey,
+	})
 	const isPending =
 		fetcher.state === 'loading' || fetcher.state === 'submitting'
+	const isFormPending =
+		formFetcher.state === 'loading' || formFetcher.state === 'submitting'
+	const isFormLoading = useSpinDelay(isFormPending)
 	const isLoading = useSpinDelay(isPending)
 	const label = template.type.initialValue
 		? capitalCase(`${template.type.initialValue} template`)
@@ -265,12 +273,12 @@ export function EmailTemplateFieldset({
 						labelWrapperClassName="flex"
 						errors={template.previewText.errors}
 					/>
+
 					<GrapejsEditor
 						data={data}
 						body={template.body}
 						rawBody={template.rawBody}
 					/>
-
 					<div className="mt-3 flex gap-3 justify-end">
 						<Button
 							type="button"
@@ -284,6 +292,13 @@ export function EmailTemplateFieldset({
 								active={isLoading}
 								className="[&>path]:fill-gray-400 size-4"
 							/>
+						</Button>
+						<Button
+							type="submit"
+							disabled={isFormPending}
+							className="flex items-center justify-center gap-3"
+						>
+							Save <Spinner active={isFormLoading} />
 						</Button>
 					</div>
 				</>

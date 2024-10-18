@@ -33,6 +33,7 @@ export const launchCampaignTask = task({
 						id: true,
 						channel: true,
 						rsvp: true,
+						token: true,
 						communications: {
 							select: {
 								id: true,

@@ -421,9 +421,16 @@ export function computeNewIds({
 	}
 }
 
-export function getEventPublicUrl(eventId: string, clientSlug: string) {
-	if (process.env.NODE_ENV === 'development') {
-		return `http://localhost:3001/events/p/${eventId}`
-	}
-	return `https://${clientSlug}.localista.ai/events/p/${eventId}`
+export function getEventPublicUrl(
+	eventId: string,
+	clientSlug: string,
+	token?: string,
+) {
+	const domain =
+		process.env.NODE_ENV === 'development'
+			? `http://localhost:3001/events/p/${eventId}`
+			: `https://${clientSlug}.localista.ai/events/p/${eventId}`
+
+	const tokenParams = token ? new URLSearchParams({token}) : null
+	return [domain, tokenParams?.toString()].filter(Boolean).join('?')
 }
