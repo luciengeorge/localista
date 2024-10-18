@@ -264,6 +264,21 @@ model Address {
   @@unique([eventId])
 }
 
+model FontInfo {
+  id          String    @id @default(cuid())
+
+  family      String
+  subsets     String[]
+  weights     Int[]
+  styles      String[]
+  defSubset   String
+  variable    Boolean
+  lastModified String
+  category    String
+  version     String
+  type        String
+}
+
 model EventConfig {
   id             String   @id @default(cuid())
 
