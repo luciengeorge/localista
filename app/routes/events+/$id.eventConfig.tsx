@@ -6,8 +6,7 @@ import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {createToastHeaders, redirectWithToast} from '~/utils/toast.server'
 
-// TODO update
-const hexColorRegexp = /^#[a-zA-Z0-9]{4,6}$/
+const hexColorRegexp = /^#([a-fA-F0-9]{6}|[a-fA-F0-9]{8})$/
 const fontSizeValues = ['smaller', 'normal', 'larger'] as const
 export const EventConfigSchema = z.object({
 	titleColor: z.string().regex(hexColorRegexp, 'Invalid color format'),
