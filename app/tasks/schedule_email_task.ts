@@ -16,7 +16,7 @@ import {computeSendAt} from '~/utils/campaign.server'
 import {prisma} from '~/utils/db.server'
 import {sendEmailTask} from './send_email_task'
 
-type GuestType = Pick<Guest, 'id' | 'channel' | 'rsvp'> & {
+type GuestType = Pick<Guest, 'id' | 'channel' | 'rsvp' | 'token'> & {
 	contact: Pick<Contact, 'id' | 'firstName' | 'lastName' | 'email'>
 } & {
 	communications: {

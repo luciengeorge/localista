@@ -1,9 +1,7 @@
 import {EmailAccountType} from '@prisma/client'
-import {json} from '@remix-run/node'
 import {captureException} from '@sentry/remix'
 import {parse} from 'date-fns'
 import {z} from 'zod'
-import {createToastHeaders} from './toast.server'
 const BASE_URL =
 	process.env.NODE_ENV === 'production'
 		? 'https://email.localista.ai'
@@ -394,14 +392,11 @@ export async function sendEmail({
 		return result
 	} catch (error) {
 		captureException(error)
-		throw json({status: 'error', message: 'Failed to send email'} as const, {
-			status: 500,
-			headers: await createToastHeaders({
-				title: 'Error',
-				description: 'Failed to send email',
-				status: 'error',
-			}),
-		})
+		return {
+			error: 'Something went wrong',
+			message: 'Failed to send email',
+			statusCode: 500,
+		} as const
 	}
 }
 

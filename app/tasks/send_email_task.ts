@@ -19,7 +19,7 @@ import {getEventPublicUrl} from '~/utils/misc'
 import {Mustache} from '~/utils/mustache'
 import {saveEmailToDbTask} from './save_email_to_db_task'
 
-type GuestType = Pick<Guest, 'id' | 'channel' | 'rsvp'> & {
+type GuestType = Pick<Guest, 'id' | 'channel' | 'rsvp' | 'token'> & {
 	contact: Pick<Contact, 'id' | 'firstName' | 'lastName' | 'email'>
 } & {
 	communications: {
@@ -82,7 +82,7 @@ export const sendEmailTask = task({
 				eventStartTime: getTime(event.startDate),
 				eventEndTime: getTime(event.endDate),
 				eventLocation: event.address ? formatAddress(event.address) : 'TBD',
-				eventLink: getEventPublicUrl(event.id, event.client.slug),
+				eventLink: getEventPublicUrl(event.id, event.client.slug, guest.token),
 			})
 
 			const name = `${user.firstName} ${user.lastName}`

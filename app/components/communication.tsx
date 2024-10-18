@@ -20,6 +20,7 @@ import {formatAddress} from '~/utils/event_address'
 import {getEventPublicUrl} from '~/utils/misc'
 import {Mustache} from '~/utils/mustache'
 import {EditGuestCommunicationForm} from './edit_guest_communication_form'
+import {Badge} from './ui/badge'
 
 export function Communication({
 	communication,
@@ -76,11 +77,10 @@ export function Communication({
 			<div className="bg-white p-3 rounded-lg flex flex-col gap-3 h-full">
 				<div className="flex items-start justify-between">
 					<div className="space-y-2">
-						<div className="flex items-center space-x-2">
-							<WebDesign01Icon className="h-5 w-5 text-gray-400" />
-							<span className="font-semibold">Template:</span>
+						<Badge variant="primary" className="gap-1">
+							<WebDesign01Icon className="h-5 w-5 text-white" />
 							<span>{capitalCase(communication.template.type)}</span>
-						</div>
+						</Badge>
 						<div className="flex items-center space-x-2">
 							<Mail02Icon className="h-5 w-5 text-gray-400" />
 							<span className="font-semibold">Subject:</span>
