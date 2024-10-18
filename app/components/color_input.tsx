@@ -1,5 +1,5 @@
 import {ColorPickerIcon, PaintBoardIcon} from '@hugeicons/react'
-import {useCallback, useEffect, useState} from 'react'
+import React, {useCallback, useEffect, useId, useState} from 'react'
 import {HexColorPicker} from 'react-colorful'
 import {Button} from '~/components/ui/button'
 import {Input} from '~/components/ui/input'
@@ -10,19 +10,17 @@ interface Props {
 	value: string
 	onValueChange: (newValue: string) => void
 	colorSuggestions?: string[]
-	id?: string
-	inputProps?: any
+	inputProps?: React.InputHTMLAttributes<HTMLInputElement>
 }
 
 export default function ColorInput({
-	id,
 	value,
 	onValueChange,
 	colorSuggestions,
 	inputProps,
 }: Props) {
-	const iid = id ?? `id-${Math.random().toString(16).slice(2)}`
-	// * iid (Input ID), either provided or randomly generated
+	const fallbackId = useId()
+	const iid = inputProps?.id ?? fallbackId
 
 	const [colorPickerOpen, setColorPickerOpen] = useState<boolean>(false)
 	const [colorPalleteOpen, setColorPalleteOpen] = useState<boolean>(false)
