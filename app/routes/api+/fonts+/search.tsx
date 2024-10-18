@@ -1,18 +1,15 @@
 import {parseWithZod} from '@conform-to/zod'
 import {type ActionFunctionArgs, data} from '@remix-run/node'
-import ky from 'ky'
 import {type Font} from 'types/fonts'
 import {z} from 'zod'
 import {requireUser} from '~/utils/auth.server'
 import {validateCSRF} from '~/utils/csrf.server'
-import {getFontInfo} from '~/utils/fonts'
+import {prisma} from '~/utils/db.server'
 import {redirectWithToast} from '~/utils/toast.server'
 
 const QuerySchema = z.object({
 	query: z.string().optional(),
 })
-
-const FamiliesResponseSchema = z.record(z.string(), z.string())
 
 type getFontResultsResponse = Promise<{
 	status: 'success' | 'error'
@@ -30,31 +27,28 @@ async function getFontResults(query: string): getFontResultsResponse {
 			}
 		}
 
-		const availableFamilyNamesResponse = await ky
-			.get('https://api.fontsource.org/fontlist?family')
-			.json<z.infer<typeof FamiliesResponseSchema>>()
+		const allMatchedFonts = await prisma.fontInfo.findMany({
+			where: {
+				family: {
+					contains: query, // Case-insensitive substring match
+					mode: 'insensitive', // Make the search case-insensitive
+				},
+			},
+			select: {
+				family: true,
+				category: true,
+			},
+		})
 
-		const allMatchedFamilyNames = Object.values(
-			availableFamilyNamesResponse,
-		).filter(family => family.toLowerCase().includes(query.toLowerCase()))
-
-		const firstNFamilyNames = Object.values(allMatchedFamilyNames)
-			.filter(family => family.toLowerCase().includes(query.toLowerCase()))
-			.slice(0, 5)
-
-		const firstNFamilies = (
-			await Promise.all(
-				firstNFamilyNames.map(fontName => getFontInfo(fontName)),
-			)
-		).map(font => ({
-			name: font.family,
-			style: font.category as 'serif' | 'sans-serif',
-		}))
+		const firstMatchedFonts = allMatchedFonts.slice(0, 5)
 
 		return {
 			status: 'success',
-			results: firstNFamilies,
-			hiddenResults: allMatchedFamilyNames.length - firstNFamilyNames.length,
+			results: firstMatchedFonts.map(({family, category}) => ({
+				name: family,
+				style: category as 'serif' | 'sans-serif',
+			})),
+			hiddenResults: allMatchedFonts.length - firstMatchedFonts.length,
 		}
 	} catch {
 		return {
