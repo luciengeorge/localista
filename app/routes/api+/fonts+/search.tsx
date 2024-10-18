@@ -1,16 +1,12 @@
 import {parseWithZod} from '@conform-to/zod'
-import {
-	type ActionFunctionArgs,
-	data,
-	type LoaderFunctionArgs,
-	redirect,
-} from '@remix-run/node'
+import {type ActionFunctionArgs, data} from '@remix-run/node'
 import ky from 'ky'
 import {type Font} from 'types/fonts'
 import {z} from 'zod'
 import {requireUser} from '~/utils/auth.server'
 import {validateCSRF} from '~/utils/csrf.server'
 import {getFontInfo} from '~/utils/fonts'
+import {redirectWithToast} from '~/utils/toast.server'
 
 const QuerySchema = z.object({
 	query: z.string().optional(),
@@ -69,10 +65,12 @@ async function getFontResults(query: string): getFontResultsResponse {
 	}
 }
 
-export async function loader({request}: LoaderFunctionArgs) {
-	await requireUser(request)
-
-	return redirect('/')
+export async function loader() {
+	return redirectWithToast('/', {
+		status: 'error',
+		title: 'Access Denied',
+		description: 'You do not have access to this page.',
+	})
 }
 
 export async function action({request}: ActionFunctionArgs) {
