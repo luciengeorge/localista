@@ -5,6 +5,7 @@ import {Button} from '~/components/ui/button'
 import {Input} from '~/components/ui/input'
 import {ScrollArea} from '~/components/ui/scroll-area'
 import {getContrastingTextColor} from '~/utils/colors'
+import {cn} from '~/utils/misc'
 
 interface Props {
 	value: string
@@ -117,9 +118,12 @@ export default function ColorInput({
 			{colorSuggestions ? (
 				<ScrollArea
 					id={`${iid}-color-pallete`}
-					className={`!absolute bottom-0 right-0 translate-y-[calc(100%+8px)] z-[2]
-                      w-[125px] max-h-[200px] overflow-y-auto h-fit flex flex-col bg-white rounded-lg border border-secondary-200
-                      ${colorPalleteOpen ? '' : 'opacity-0 pointer-events-none touch-none'}`}
+					className={cn(
+						'!absolute bottom-0 right-0 translate-y-[calc(100%+8px)] z-[2] w-[125px] max-h-[200px] overflow-y-auto h-fit flex flex-col bg-white rounded-lg border border-secondary-200',
+						{
+							'opacity-0 pointer-events-none touch-none': !colorPalleteOpen,
+						},
+					)}
 				>
 					{colorSuggestions.map(color => {
 						const selected = value === color
@@ -127,8 +131,13 @@ export default function ColorInput({
 							<button
 								key={`bg-color-option-${color}`}
 								type="button"
-								className={`select-none w-full flex items-center justify-between px-4 p-2 border-secondary-200
-                            ${selected ? 'bg-primary-200' : 'hover:bg-gray-200'} transition-colors`}
+								className={cn(
+									'select-none w-full flex items-center justify-between px-4 p-2 border-secondary-200 transition-colors',
+									{
+										'bg-primary-200': selected,
+										'hover:bg-gray-200': !selected,
+									},
+								)}
 								onClick={() => onValueChange(color)}
 							>
 								<div
@@ -145,8 +154,12 @@ export default function ColorInput({
 				id={`${iid}-color-picker`}
 				color={value}
 				onChange={onValueChange}
-				className={`${colorPickerOpen ? '' : 'opacity-0 pointer-events-none touch-none'}
-                    !absolute bottom-0 right-0 translate-y-[calc(100%+8px)] z-[2]`}
+				className={cn(
+					'!absolute bottom-0 right-0 translate-y-[calc(100%+8px)] z-[2]',
+					{
+						'opacity-0 pointer-events-none touch-none': !colorPickerOpen,
+					},
+				)}
 			/>
 		</div>
 	)

@@ -40,7 +40,11 @@ export default function FontSizeSelect({value, onValueChange}: Props) {
 										)}
 									/>
 									<span
-										className={`${size === 'smaller' ? 'text-xs' : size === 'larger' ? 'text-base' : 'text-sm'}`}
+										className={cn({
+											'text-xs': size === 'smaller',
+											'text-base': size === 'larger',
+											'text-sm': size !== 'smaller' && size !== 'larger',
+										})}
 									>
 										{size[0].toUpperCase() + size.substring(1)}
 									</span>

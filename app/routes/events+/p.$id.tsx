@@ -598,7 +598,10 @@ export default function PublicEvent() {
 												}
 											: {}
 									}
-									className={`${eventConfig ? (eventConfig.titleFontSize === 'smaller' ? '!text-lg' : eventConfig.titleFontSize === 'larger' ? '!text-5xl' : '') : ''}`}
+									className={cn({
+										'!text-lg': eventConfig?.titleFontSize === 'smaller',
+										'!text-5xl': eventConfig?.titleFontSize === 'larger',
+									})}
 								>
 									{event.title}
 								</H1>
@@ -640,8 +643,13 @@ export default function PublicEvent() {
 							{event.description ? (
 								<div>
 									<h2
-										className={`font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3 text-base
-                              ${eventConfig ? (eventConfig.accentFontSize === 'smaller' ? '!text-sm' : eventConfig.accentFontSize === 'larger' ? '!text-2xl' : '') : ''}`}
+										className={cn(
+											'font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3 text-base',
+											{
+												'!text-sm': eventConfig?.accentFontSize === 'smaller',
+												'!text-2xl': eventConfig?.accentFontSize === 'larger',
+											},
+										)}
 										style={
 											eventConfig
 												? {
@@ -658,8 +666,13 @@ export default function PublicEvent() {
 									</h2>
 									{/* TODO font size application not working on dangerously set html*/}
 									<div
-										className={`prose prose-body lg:prose-xl [&>p]:leading-6
-                                ${eventConfig ? (eventConfig.textFontSize === 'smaller' ? '!text-xs' : eventConfig.textFontSize === 'larger' ? '!text-xl' : '') : ''}`}
+										className={cn(
+											'prose prose-body lg:prose-xl [&>p]:leading-6',
+											{
+												'!text-xs': eventConfig?.textFontSize === 'smaller',
+												'!text-xl': eventConfig?.textFontSize === 'larger',
+											},
+										)}
 										style={
 											eventConfig
 												? {
@@ -685,8 +698,13 @@ export default function PublicEvent() {
 							) : null}
 							<div>
 								<h2
-									className={`text-base font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3
-                              ${eventConfig ? (eventConfig.accentFontSize === 'smaller' ? '!text-sm' : eventConfig.accentFontSize === 'larger' ? '!text-2xl' : '') : ''}`}
+									className={cn(
+										'text-base font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3',
+										{
+											'!text-sm': eventConfig?.accentFontSize === 'smaller',
+											'!text-2xl': eventConfig?.accentFontSize === 'larger',
+										},
+									)}
 									style={
 										eventConfig
 											? {
@@ -702,8 +720,10 @@ export default function PublicEvent() {
 									Hosted by
 								</h2>
 								<p
-									className={`font-semibold
-                              ${eventConfig ? (eventConfig.textFontSize === 'smaller' ? '!text-xs' : eventConfig.textFontSize === 'larger' ? '!text-xl' : '') : ''}`}
+									className={cn('font-semibold', {
+										'!text-xs': eventConfig?.textFontSize === 'smaller',
+										'!text-xl': eventConfig?.textFontSize === 'larger',
+									})}
 									style={
 										eventConfig
 											? {
@@ -723,8 +743,13 @@ export default function PublicEvent() {
 								<div>
 									<div className="flex w-full items-center justify-between border-b border-secondary-200 pb-2 mb-3">
 										<h2
-											className={`text-base font-semibold leading-7 text-primary
-                                  ${eventConfig ? (eventConfig.accentFontSize === 'smaller' ? '!text-sm' : eventConfig.accentFontSize === 'larger' ? '!text-2xl' : '') : ''}`}
+											className={cn(
+												'text-base font-semibold leading-7 text-primary',
+												{
+													'!text-sm': eventConfig?.accentFontSize === 'smaller',
+													'!text-2xl': eventConfig?.accentFontSize === 'larger',
+												},
+											)}
 											style={
 												eventConfig
 													? {
@@ -767,7 +792,10 @@ export default function PublicEvent() {
 												}
 											: {}
 									}
-									className={`${eventConfig ? (eventConfig.titleFontSize === 'smaller' ? '!text-lg' : eventConfig.titleFontSize === 'larger' ? '!text-5xl' : '') : ''}`}
+									className={cn({
+										'!text-lg': eventConfig?.titleFontSize === 'smaller',
+										'!text-5xl': eventConfig?.titleFontSize === 'larger',
+									})}
 								>
 									{event.title}
 								</H1>
@@ -801,16 +829,20 @@ export default function PublicEvent() {
 										}
 									>
 										<p
-											className={`text-base font-semibold
-                      ${eventConfig ? (eventConfig.textFontSize === 'smaller' ? '!text-xs' : eventConfig.textFontSize === 'larger' ? '!text-lg' : '') : ''}`}
+											className={cn('text-base font-semibold', {
+												'!text-xs': eventConfig?.textFontSize === 'smaller',
+												'!text-lg': eventConfig?.textFontSize === 'larger',
+											})}
 										>
 											{sameDay
 												? formattedStartDate
 												: `${formattedStartDate} - ${formattedEndDate}`}
 										</p>
 										<p
-											className={`text-base font-semibold
-                      ${eventConfig ? (eventConfig.textFontSize === 'smaller' ? '!text-xs' : eventConfig.textFontSize === 'larger' ? '!text-lg' : '') : ''}`}
+											className={cn('text-base font-semibold', {
+												'!text-xs': eventConfig?.textFontSize === 'smaller',
+												'!text-lg': eventConfig?.textFontSize === 'larger',
+											})}
 										>
 											{formatTime(startDate, locale)} -{' '}
 											{formatTime(endDate, locale)}{' '}
@@ -822,7 +854,12 @@ export default function PublicEvent() {
 									{address ? (
 										<Link
 											target="_blank"
-											className={`${eventConfig?.textColor ? 'group-hover:opacity-75 transition-opacity' : 'group-hover:text-primary transition-colors'} flex items-center gap-3`}
+											className={cn('flex items-center gap-3', {
+												'group-hover:opacity-75 transition-opacity':
+													eventConfig?.textColor,
+												'group-hover:text-primary transition-colors':
+													!eventConfig?.textColor,
+											})}
 											to={mapLink}
 										>
 											<div
@@ -853,16 +890,22 @@ export default function PublicEvent() {
 											>
 												<div className="flex items-center gap-3  ">
 													<span
-														className={`font-semibold text-base
-                            ${eventConfig ? (eventConfig.textFontSize === 'smaller' ? '!text-xs' : eventConfig.textFontSize === 'larger' ? '!text-xl' : '') : ''}`}
+														className={cn('font-semibold text-base', {
+															'!text-xs':
+																eventConfig?.textFontSize === 'smaller',
+															'!text-xl':
+																eventConfig?.textFontSize === 'larger',
+														})}
 													>
 														{address}
 													</span>
 													<SquareArrowUpRightIcon className="size-5" />
 												</div>
 												<span
-													className={`font-semibold text-base
-                          ${eventConfig ? (eventConfig.textFontSize === 'smaller' ? '!text-xs' : eventConfig.textFontSize === 'larger' ? '!text-xl' : '') : ''}`}
+													className={cn('font-semibold text-base', {
+														'!text-xs': eventConfig?.textFontSize === 'smaller',
+														'!text-xl': eventConfig?.textFontSize === 'larger',
+													})}
 												>
 													{city}
 												</span>
@@ -904,8 +947,13 @@ export default function PublicEvent() {
 								{address ? (
 									<div className="flex flex-col gap-3">
 										<h2
-											className={`text-base font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3
-                                 ${eventConfig ? (eventConfig.accentFontSize === 'smaller' ? '!text-sm' : eventConfig.accentFontSize === 'larger' ? '!text-2xl' : '') : ''}`}
+											className={cn(
+												'text-base font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3',
+												{
+													'!text-sm': eventConfig?.accentFontSize === 'smaller',
+													'!text-2xl': eventConfig?.accentFontSize === 'larger',
+												},
+											)}
 											style={
 												eventConfig
 													? {
@@ -935,13 +983,18 @@ export default function PublicEvent() {
 											}
 										>
 											<p
-												className={`text-base font-semibold
-                        ${eventConfig ? (eventConfig.textFontSize === 'smaller' ? '!text-xs' : eventConfig.textFontSize === 'larger' ? '!text-xl' : '') : ''}`}
+												className={cn('text-base font-semibold', {
+													'!text-xs': eventConfig?.textFontSize === 'smaller',
+													'!text-xl': eventConfig?.textFontSize === 'larger',
+												})}
 											>
 												{address}
 											</p>
 											<p
-												className={`${eventConfig ? (eventConfig.textFontSize === 'smaller' ? '!text-xs' : eventConfig.textFontSize === 'larger' ? '!text-lg' : '') : ''}`}
+												className={cn({
+													'!text-xs': eventConfig?.textFontSize === 'smaller',
+													'!text-lg': eventConfig?.textFontSize === 'larger',
+												})}
 											>
 												{addressDetails}
 											</p>
