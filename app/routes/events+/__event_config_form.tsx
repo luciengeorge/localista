@@ -152,7 +152,6 @@ export default function EventConfigForm(props: Props) {
 								onValueChange={titleColorControl.change}
 								colorSuggestions={presetColors}
 							/>
-							<ErrorList errors={fields.titleColor.errors} />
 						</div>
 						<div className="flex items-center gap-x-2">
 							<FontSelect
@@ -167,6 +166,13 @@ export default function EventConfigForm(props: Props) {
 							/>
 						</div>
 					</div>
+					<ErrorList
+						errors={[
+							...(fields.titleColor.errors ?? []),
+							...(fields.titleFont.errors ?? []),
+							...(fields.textFontSize.errors ?? []),
+						]}
+					/>
 				</div>
 
 				<div className="mb-4">
@@ -179,7 +185,6 @@ export default function EventConfigForm(props: Props) {
 								onValueChange={accentColorControl.change}
 								colorSuggestions={presetColors}
 							/>
-							<ErrorList errors={fields.accentColor.errors} />
 						</div>
 						<div className="flex items-center gap-x-2">
 							<FontSelect
@@ -194,6 +199,13 @@ export default function EventConfigForm(props: Props) {
 							/>
 						</div>
 					</div>
+					<ErrorList
+						errors={[
+							...(fields.accentColor.errors ?? []),
+							...(fields.accentFont.errors ?? []),
+							...(fields.accentFontSize.errors ?? []),
+						]}
+					/>
 				</div>
 
 				<div className="mb-4">
@@ -221,6 +233,13 @@ export default function EventConfigForm(props: Props) {
 							/>
 						</div>
 					</div>
+					<ErrorList
+						errors={[
+							...(fields.textColor.errors ?? []),
+							...(fields.textFont.errors ?? []),
+							...(fields.textFontSize.errors ?? []),
+						]}
+					/>
 				</div>
 
 				<div className="mb-4">
