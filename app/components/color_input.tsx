@@ -1,6 +1,6 @@
 import {ColorPickerIcon, PaintBoardIcon} from '@hugeicons/react'
 import React, {useCallback, useEffect, useId, useState} from 'react'
-import {HexColorPicker} from 'react-colorful'
+import {HexAlphaColorPicker} from 'react-colorful'
 import {Input} from '~/components/ui/input'
 import {ScrollArea} from '~/components/ui/scroll-area'
 import {getContrastingTextColor} from '~/utils/colors'
@@ -147,7 +147,7 @@ export default function ColorInput({
 					})}
 				</ScrollArea>
 			) : null}
-			<HexColorPicker
+			<HexAlphaColorPicker
 				id={`${iid}-color-picker`}
 				color={value}
 				onChange={onValueChange}
