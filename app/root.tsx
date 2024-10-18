@@ -380,7 +380,7 @@ function App() {
 		<Document env={env}>
 			{toast ? <ShowToast toast={toast} /> : null}
 			<div className="flex flex-col md:flex-row w-dvw">
-				{!isPublicEventPage ? <Navbar /> : null}
+				{!isPublicEventPage ? <Navbar user={user} /> : null}
 				<div className="grow h-dvh overflow-scroll">
 					<main
 						className={cn('flex flex-col mx-auto min-h-full overflow-scroll', {

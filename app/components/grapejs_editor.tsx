@@ -1,20 +1,23 @@
 import {type FieldMetadata, useInputControl} from '@conform-to/react'
 import GjsEditor from '@grapesjs/react'
 import {Alert01Icon, Cancel01Icon} from '@hugeicons/react'
-import grapesjs, {type CommandObject, type Editor} from 'grapesjs'
-import plugin from 'grapesjs-preset-newsletter'
+import grapesjs, {type Editor} from 'grapesjs'
+import newsletterPlugin from 'grapesjs-preset-newsletter'
+// import projectManagerPlugin from 'grapesjs-project-manager'
 import {useCallback, useState} from 'react'
-import {each} from 'underscore'
+import {renderToString} from 'react-dom/server'
 import {type z} from 'zod'
+import {useHydrated} from '~/hooks/use_hydrated'
 import {
 	type sampleData,
 	type TemplateSchema,
 } from '~/routes/events+/$id_+/_setup+/templates+/$slug'
-import {Mustache} from '~/utils/mustache'
+import {extendPreview} from '~/utils/grapejs'
+import {Spinner} from './spinner'
 import {Alert, AlertDescription, AlertTitle} from './ui/alert'
 import {AspectRatio} from './ui/aspect-ratio'
 
-const cmdOutline = 'core:component-outline'
+const showTemplateCommand = 'showTemplates'
 
 export function GrapejsEditor({
 	data,
@@ -33,6 +36,7 @@ export function GrapejsEditor({
 	const rawBodyInput = useInputControl(rawBody)
 	const [showWarning, setShowWarning] = useState(false)
 	const [dismissWarning, setDismissWarning] = useState(false)
+	const hydrated = useHydrated()
 
 	const inlineStorage = useCallback(
 		(editor: Editor) => {
@@ -58,126 +62,41 @@ export function GrapejsEditor({
 
 	const onEditor = useCallback(
 		(editor: Editor) => {
-			const commands = editor.Commands
-			commands.extend('core:preview', {
-				getPanels(editor: Editor) {
-					if (!this.panels) {
-						this.panels = editor.Panels.getPanels()
-					}
+			extendPreview(editor, data)
 
-					return this.panels
+			editor.Commands.add(showTemplateCommand, {
+				run(editor: Editor) {
+					editor.Modal.open({
+						title: 'Templates',
+						content: renderToString(
+							<>
+								<h1>hello</h1>
+							</>,
+						),
+					}).onceClose(() => this.stopCommand())
 				},
+			})
 
-				preventDrag(opts: any) {
-					opts.abort = 1
+			const pn = editor.Panels
+			pn.addButton('options', {
+				id: showTemplateCommand,
+				className: 'fa fa-solid fa-folder-open',
+				attributes: {
+					title: 'Open templates',
 				},
-
-				tglEffects(on: boolean) {
-					const {em} = this
-					const mthEv = on ? 'on' : 'off'
-					if (em) {
-						const canvas = em.Canvas
-						const body = canvas.getBody()
-						const tlb = canvas.getToolbarEl()
-						tlb && (tlb.style.display = on ? 'none' : '')
-						if (body) {
-							const elP = body.querySelectorAll(`.${this.ppfx}no-pointer`)
-							each(
-								elP,
-								item =>
-									((item as HTMLElement).style.pointerEvents = on ? 'all' : ''),
-							)
-						}
-						em[mthEv]('run:tlb-move:before', this.preventDrag)
-					}
-				},
-
-				run(editor, sender) {
-					this.sender = sender
-					this.selected = [...editor.getSelectedAll()]
-					editor.select()
-
-					if (!this.shouldRunSwVisibility) {
-						this.shouldRunSwVisibility = editor.Commands.isActive(cmdOutline)
-					}
-
-					this.shouldRunSwVisibility && editor.stopCommand(cmdOutline)
-					editor.getModel().stopDefault()
-
-					const panels = this.getPanels(editor)
-					const canvas = editor.Canvas.getElement()
-					const editorEl = editor.getEl()!
-					const pfx = editor.Config.stylePrefix
-
-					if (!this.helper) {
-						const helper = document.createElement('span')
-						helper.className = `${pfx}off-prv fa fa-eye-slash`
-						editorEl.appendChild(helper)
-						helper.onclick = () => this.stopCommand()
-						this.helper = helper
-					}
-
-					this.helper.style.display = 'inline-block'
-
-					panels.forEach((panel: any) => panel.set('visible', false))
-
-					const canvasS = canvas.style
-					canvasS.width = '100%'
-					canvasS.height = '100%'
-					canvasS.top = '0'
-					canvasS.left = '0'
-					canvasS.padding = '0'
-					canvasS.margin = '0'
-
-					this.originalComponents = editor.getComponents().toJSON()
-					this.originalCss = editor.getCss()
-					this.originalHtml = editor.getHtml()
-
-					let parsedHtml = ''
-					try {
-						parsedHtml = Mustache.render(editor.getHtml(), data)
-					} catch (error) {
-						parsedHtml = editor.getHtml()
-					}
-
-					editor.setComponents(parsedHtml)
-					editor.setStyle(this.originalCss)
-
-					editor.refresh()
-					this.tglEffects(1)
-				},
-
-				stop(editor) {
-					const {sender = {}, selected} = this
-					sender.set && sender.set('active', 0)
-					const panels = this.getPanels(editor)
-
-					if (this.shouldRunSwVisibility) {
-						editor.runCommand(cmdOutline)
-						this.shouldRunSwVisibility = false
-					}
-
-					editor.getModel().runDefault()
-					panels.forEach((panel: any) => panel.set('visible', true))
-
-					const canvas = editor.Canvas.getElement()
-					canvas.setAttribute('style', '')
-					selected && editor.select(selected)
-					delete this.selected
-
-					if (this.helper) {
-						this.helper.style.display = 'none'
-					}
-					editor.setComponents(this.originalHtml)
-					editor.setStyle(this.originalCss)
-
-					editor.refresh()
-					this.tglEffects()
-				},
-			} as CommandObject<{}, {[k: string]: any}>)
+				command: showTemplateCommand,
+			})
 		},
 		[data],
 	)
+
+	if (!hydrated) {
+		return (
+			<div className="flex items-center justify-center h-96">
+				<Spinner active className="[&>path]:fill-primary size-10" />
+			</div>
+		)
+	}
 
 	return (
 		<>
@@ -223,7 +142,7 @@ export function GrapejsEditor({
 							},
 						},
 					}}
-					plugins={[plugin, inlineStorage]}
+					plugins={[newsletterPlugin, inlineStorage]}
 					onEditor={onEditor}
 				/>
 			</AspectRatio>

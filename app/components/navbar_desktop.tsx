@@ -18,7 +18,7 @@ import {
 } from '~/root'
 import {cn} from '~/utils/misc'
 import {NavItem} from './nav_item'
-import {type NavbarProps} from './navbar_mobile'
+import {type NavLinksSchema} from './navbar_mobile'
 import {
 	Tooltip,
 	TooltipContent,
@@ -30,7 +30,11 @@ export const NavbarSchema = z.object({
 	expanded: z.literal('true').or(z.literal('false')),
 })
 
-export function NavbarDesktop({links}: NavbarProps) {
+export function NavbarDesktop({
+	links,
+}: {
+	links: z.infer<typeof NavLinksSchema>
+}) {
 	const {user} = useLoaderData<typeof rootLoader>()
 	const fetcher = useFetcher<typeof rootAction>({key: navbarFetcherKey})
 	const [showTooltip, setShowTooltip] = useState(false)

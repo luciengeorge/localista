@@ -1,10 +1,11 @@
 import {NavLink} from '@remix-run/react'
 import {useState} from 'react'
 import {match} from 'ts-pattern'
+import {type z} from 'zod'
 import {useNavbarExpanded} from '~/root'
 import {cn} from '~/utils/misc'
 import {CommandMenu} from './command_menu'
-import {type NavItemProp} from './navbar_mobile'
+import {type NavLinksSchema} from './navbar_mobile'
 import {
 	Tooltip,
 	TooltipContent,
@@ -12,7 +13,11 @@ import {
 	TooltipTrigger,
 } from './ui/tooltip'
 
-export function NavItem({item}: {item: NavItemProp}) {
+export function NavItem({
+	item,
+}: {
+	item: z.infer<typeof NavLinksSchema>[number]
+}) {
 	const navbarExpanded = useNavbarExpanded()
 	const [open, setOpen] = useState(false)
 	const [showTooltip, setShowTooltip] = useState(false)

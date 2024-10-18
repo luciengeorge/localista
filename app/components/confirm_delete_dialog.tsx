@@ -26,6 +26,7 @@ export function ConfirmDeleteDialog({
 		| 'guest'
 		| 'user'
 		| 'verification'
+		| 'template'
 	action?: string
 	path?: string
 }) {

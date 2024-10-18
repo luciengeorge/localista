@@ -15,7 +15,7 @@ import {
 	useSearchParams,
 } from '@remix-run/react'
 import {safeRedirect} from 'remix-utils/safe-redirect'
-import {serverOnly$} from 'vite-env-only'
+import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
 import {CheckboxField, ErrorList, Field, Form} from '~/components/forms.tsx'
 import {

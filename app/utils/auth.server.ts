@@ -186,6 +186,7 @@ export async function getUser(request: Request) {
 			email: true,
 			firstName: true,
 			lastName: true,
+			admin: true,
 			client: {select: {id: true}},
 		},
 	})
@@ -233,6 +234,7 @@ export async function requireUser(request: Request) {
 			email: true,
 			firstName: true,
 			lastName: true,
+			admin: true,
 			client: {select: {id: true}},
 		},
 		where: {id: userId},
@@ -254,6 +256,14 @@ export async function requireUser(request: Request) {
 		throw await logout({request})
 	}
 
+	return {user, client}
+}
+
+export async function requireAdmin(request: Request) {
+	const {user, client} = await requireUser(request)
+	if (!user.admin) {
+		throw new Response(null, {status: 404})
+	}
 	return {user, client}
 }
 

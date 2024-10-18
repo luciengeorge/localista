@@ -1,0 +1,36 @@
+import {invariantResponse} from '@epic-web/invariant'
+import {ArrowLeft01Icon} from '@hugeicons/react'
+import {type LoaderFunctionArgs} from '@remix-run/node'
+import {Link, useLoaderData} from '@remix-run/react'
+import {H1} from '~/components/h1'
+import {prisma} from '~/utils/db.server'
+import {TemplateForm, action} from './__template_form'
+
+export {action}
+
+export async function loader({params}: LoaderFunctionArgs) {
+	const templateId = params.id
+	invariantResponse(templateId, 'Template ID is required', {status: 400})
+
+	const template = await prisma.template.findUnique({
+		where: {id: templateId},
+		select: {channel: true, id: true, body: true, rawBody: true},
+	})
+	invariantResponse(template, 'Template not found', {status: 404})
+
+	return {template}
+}
+
+export default function EditTemplate() {
+	const {template} = useLoaderData<typeof loader>()
+	return (
+		<div className="space-y-3">
+			<Link to="/admin/templates" className="flex items-center gap-1">
+				<ArrowLeft01Icon className="size-4" />
+				<span>back to templates</span>
+			</Link>
+			<H1>Edit template</H1>
+			<TemplateForm template={template} />
+		</div>
+	)
+}
