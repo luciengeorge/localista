@@ -17,7 +17,7 @@ const FamiliesResponseSchema = z.record(z.string(), z.string())
 type getFontResultsResponse = Promise<{
 	status: 'success' | 'error'
 	results: Font[]
-	extra: number
+	hiddenResults: number
 }>
 
 async function getFontResults(query: string): getFontResultsResponse {
@@ -26,7 +26,7 @@ async function getFontResults(query: string): getFontResultsResponse {
 			return {
 				status: 'success',
 				results: [],
-				extra: 0,
+				hiddenResults: 0,
 			}
 		}
 
@@ -54,13 +54,13 @@ async function getFontResults(query: string): getFontResultsResponse {
 		return {
 			status: 'success',
 			results: firstNFamilies,
-			extra: allMatchedFamilyNames.length - firstNFamilyNames.length,
+			hiddenResults: allMatchedFamilyNames.length - firstNFamilyNames.length,
 		}
 	} catch {
 		return {
 			status: 'error',
 			results: [],
-			extra: 0,
+			hiddenResults: 0,
 		}
 	}
 }
@@ -80,7 +80,7 @@ export async function action({request}: ActionFunctionArgs) {
 
 	const submission = parseWithZod(formData, {schema: QuerySchema})
 	if (submission.status !== 'success') {
-		return data({status: 'error', results: [], extra: 0} as const, {
+		return data({status: 'error', results: [], hiddenResults: 0} as const, {
 			status: submission.status === 'error' ? 400 : 200,
 		})
 	}

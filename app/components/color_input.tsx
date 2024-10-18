@@ -1,7 +1,6 @@
 import {ColorPickerIcon, PaintBoardIcon} from '@hugeicons/react'
 import React, {useCallback, useEffect, useId, useState} from 'react'
 import {HexColorPicker} from 'react-colorful'
-import {Button} from '~/components/ui/button'
 import {Input} from '~/components/ui/input'
 import {ScrollArea} from '~/components/ui/scroll-area'
 import {getContrastingTextColor} from '~/utils/colors'
@@ -89,9 +88,8 @@ export default function ColorInput({
 			/>
 			<div className="flex items-center gap-x-1 absolute right-2 top-1/2 -translate-y-1/2">
 				{colorSuggestions ? (
-					<Button
+					<button
 						type="button"
-						variant={null}
 						id={`${iid}-color-pallete-toggle`}
 						onClick={() => setColorPalleteOpen(!colorPalleteOpen)}
 						className="p-1 !bg-transparent !border-none !outline-none"
@@ -100,11 +98,10 @@ export default function ColorInput({
 							className="w-[14px] h-auto aspect-square pointer-events-none touch-none"
 							color={getContrastingTextColor(value || '#000000')}
 						/>
-					</Button>
+					</button>
 				) : null}
-				<Button
+				<button
 					type="button"
-					variant={null}
 					id={`${iid}-color-picker-toggle`}
 					onClick={() => setColorPickerOpen(!colorPickerOpen)}
 					className="p-1 !bg-transparent !border-none !outline-none"
@@ -113,7 +110,7 @@ export default function ColorInput({
 						className="w-[14px] h-auto aspect-square pointer-events-none touch-none"
 						color={getContrastingTextColor(value || '#000000')}
 					/>
-				</Button>
+				</button>
 			</div>
 			{colorSuggestions ? (
 				<ScrollArea

@@ -105,9 +105,9 @@ export default function FontSelect({
 											</span>
 										</CommandItem>
 									))}
-									{fontFetcher.data?.extra > 0 ? (
+									{fontFetcher.data?.hiddenResults > 0 ? (
 										<p className="w-full py-3 px-2 text-black/40 text-center font-semibold border-2 border-black/20 rounded mb-2">
-											+ {fontFetcher.data?.extra} more
+											+ {fontFetcher.data?.hiddenResults} more
 										</p>
 									) : (
 										''
