@@ -6,20 +6,21 @@ import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {createToastHeaders, redirectWithToast} from '~/utils/toast.server'
 
+// TODO update
 const hexColorRegexp = /^#[a-zA-Z0-9]{4,6}$/
-const fontSizeValues = ['smaller', 'normal', 'larger']
+const fontSizeValues = ['smaller', 'normal', 'larger'] as const
 export const EventConfigSchema = z.object({
 	titleColor: z.string().regex(hexColorRegexp, 'Invalid color format'),
 	titleFont: z.string(),
-	titleFontSize: z.enum(fontSizeValues as [string, ...string[]]),
+	titleFontSize: z.enum(fontSizeValues),
 
 	accentColor: z.string().regex(hexColorRegexp, 'Invalid color format'),
 	accentFont: z.string(),
-	accentFontSize: z.enum(fontSizeValues as [string, ...string[]]),
+	accentFontSize: z.enum(fontSizeValues),
 
 	textColor: z.string().regex(hexColorRegexp, 'Invalid color format'),
 	textFont: z.string(),
-	textFontSize: z.enum(fontSizeValues as [string, ...string[]]),
+	textFontSize: z.enum(fontSizeValues),
 
 	bgColor: z.string().regex(hexColorRegexp, 'Invalid color format'),
 	btnColor: z.string().regex(hexColorRegexp, 'Invalid color format'),
@@ -47,34 +48,18 @@ export async function action({request, params}: ActionFunctionArgs) {
 		)
 	}
 
-	const {...configData} = submission.value
+	const configData = submission.value
 
-	await prisma
-		.$transaction(async () => {
-			await prisma.eventConfig
-				.upsert({
-					where: {eventId},
-					update: {
-						...configData,
-					},
-					create: {
-						...configData,
-						eventId,
-					},
-				})
-				.catch(async e => {
-					throw data(
-						{status: 'error', result: submission.reply()},
-						{
-							status: 500,
-							headers: await createToastHeaders({
-								status: 'error',
-								description: e.message,
-								title: 'Error',
-							}),
-						},
-					)
-				})
+	await prisma.eventConfig
+		.upsert({
+			where: {eventId},
+			update: {
+				...configData,
+			},
+			create: {
+				...configData,
+				eventId,
+			},
 		})
 		.catch(async e => {
 			throw data(

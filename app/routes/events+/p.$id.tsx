@@ -26,7 +26,7 @@ import {createMapLink} from 'create-map-link'
 import {format, formatISO, isEqual, startOfDay} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import {convert} from 'html-to-text'
-import {useEffect, useState} from 'react'
+import {useEffect, useLayoutEffect, useState} from 'react'
 import {z} from 'zod'
 import coverAssetUrl from '~/assets/images/cover.png?url'
 import {Calendar} from '~/components/calendar'
@@ -446,7 +446,7 @@ export default function PublicEvent() {
 		event.eventConfig,
 	)
 	// TODO replace this with proper Server Body Style Alteration + Font Style Tag Injection
-	useEffect(() => {
+	useLayoutEffect(() => {
 		if (eventConfig) {
 			const {bgColor, titleFont, accentFont, textFont} = eventConfig
 

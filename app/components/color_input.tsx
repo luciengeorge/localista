@@ -22,8 +22,8 @@ export default function ColorInput({
 	const fallbackId = useId()
 	const iid = inputProps?.id ?? fallbackId
 
-	const [colorPickerOpen, setColorPickerOpen] = useState<boolean>(false)
-	const [colorPalleteOpen, setColorPalleteOpen] = useState<boolean>(false)
+	const [colorPickerOpen, setColorPickerOpen] = useState(false)
+	const [colorPalleteOpen, setColorPalleteOpen] = useState(false)
 
 	const closePalleteOnOutsideClick = useCallback(
 		(e: MouseEvent) => {
