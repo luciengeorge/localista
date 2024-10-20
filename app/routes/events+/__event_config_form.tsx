@@ -14,7 +14,11 @@ import {ErrorList, Form} from '~/components/forms'
 import {Button} from '~/components/ui/button'
 import {Switch} from '~/components/ui/switch'
 import {EventConfigSchema} from './$id.eventConfig'
-import {type EventConfigWithoutId, type loader} from './p.$id'
+import {
+	RelativeFontSizeValuesByType,
+	type EventConfigWithoutId,
+	type loader,
+} from './p.$id'
 
 const presetColors = [
 	'#000000',
@@ -197,6 +201,7 @@ export default function EventConfigForm(props: Props) {
 							<FontSizeSelect
 								value={titleFontSizeControl.value ?? ''}
 								onValueChange={titleFontSizeControl.change}
+								valueOptions={RelativeFontSizeValuesByType.title}
 							/>
 						</div>
 					</div>
@@ -230,6 +235,7 @@ export default function EventConfigForm(props: Props) {
 							<FontSizeSelect
 								value={accentFontSizeControl.value ?? ''}
 								onValueChange={accentFontSizeControl.change}
+								valueOptions={RelativeFontSizeValuesByType.accent}
 							/>
 						</div>
 					</div>
@@ -264,6 +270,7 @@ export default function EventConfigForm(props: Props) {
 							<FontSizeSelect
 								value={textFontSizeControl.value ?? ''}
 								onValueChange={textFontSizeControl.change}
+								valueOptions={RelativeFontSizeValuesByType.text}
 							/>
 						</div>
 					</div>

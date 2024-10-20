@@ -7,16 +7,20 @@ import {
 	CommandList,
 } from '~/components/ui/command'
 import {Popover, PopoverContent, PopoverTrigger} from '~/components/ui/popover'
+import {type RelativeFontSizeValues} from '~/routes/events+/p.$id'
 import {cn} from '~/utils/misc'
-
-const fontSizes = ['smaller', 'normal', 'larger']
 
 interface Props {
 	value: string
 	onValueChange: (newValue: string) => void
+	valueOptions: RelativeFontSizeValues
 }
 
-export default function FontSizeSelect({value, onValueChange}: Props) {
+export default function FontSizeSelect({
+	value,
+	onValueChange,
+	valueOptions,
+}: Props) {
 	const [open, setOpen] = useState<boolean>(false)
 	return (
 		<Popover open={open} onOpenChange={setOpen}>
@@ -27,7 +31,9 @@ export default function FontSizeSelect({value, onValueChange}: Props) {
 				<Command shouldFilter={false}>
 					<CommandList className="w-full">
 						<CommandGroup>
-							{fontSizes.map(size => (
+							{(
+								Object.keys(valueOptions) as Array<keyof RelativeFontSizeValues>
+							).map(size => (
 								<CommandItem
 									key={size}
 									value={size}
@@ -39,15 +45,18 @@ export default function FontSizeSelect({value, onValueChange}: Props) {
 											value === size ? 'opacity-100' : 'opacity-0',
 										)}
 									/>
-									<span
-										className={cn({
+									<div
+										className={cn('flex items-center w-full justify-between', {
 											'text-xs': size === 'smaller',
 											'text-base': size === 'larger',
 											'text-sm': size !== 'smaller' && size !== 'larger',
 										})}
 									>
-										{size[0].toUpperCase() + size.substring(1)}
-									</span>
+										<span>{size[0].toUpperCase() + size.substring(1)}</span>
+										<span className="text-xs text-gray-500">
+											{valueOptions[size].toPX}px
+										</span>
+									</div>
 								</CommandItem>
 							))}
 						</CommandGroup>

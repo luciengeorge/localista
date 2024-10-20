@@ -75,6 +75,66 @@ import {rsvpKey, rsvpStorage} from '~/utils/rsvp.server'
 import {createToastHeaders} from '~/utils/toast.server'
 import EventConfigForm from './__event_config_form'
 
+interface RelativeFontSizeValue {
+	toTailwindCn: string
+	toPX: number
+}
+
+export interface RelativeFontSizeValues {
+	smaller: RelativeFontSizeValue
+	normal: RelativeFontSizeValue
+	larger: RelativeFontSizeValue
+}
+
+// ? Edit these to change how the ['smaller', 'normal', 'larger'] affect the associated contexts on event page
+export const RelativeFontSizeValuesByType: Record<
+	'title' | 'accent' | 'text',
+	RelativeFontSizeValues
+> = {
+	title: {
+		smaller: {
+			toTailwindCn: '!text-lg',
+			toPX: 18,
+		},
+		normal: {
+			toTailwindCn: '!text-2xl',
+			toPX: 24,
+		},
+		larger: {
+			toTailwindCn: '!text-5xl',
+			toPX: 48,
+		},
+	},
+	accent: {
+		smaller: {
+			toTailwindCn: '!text-sm',
+			toPX: 14,
+		},
+		normal: {
+			toTailwindCn: '!text-base',
+			toPX: 16,
+		},
+		larger: {
+			toTailwindCn: '!text-2xl',
+			toPX: 24,
+		},
+	},
+	text: {
+		smaller: {
+			toTailwindCn: '!text-xs',
+			toPX: 12,
+		},
+		normal: {
+			toTailwindCn: '!text-base',
+			toPX: 16,
+		},
+		larger: {
+			toTailwindCn: '!text-xl',
+			toPX: 20,
+		},
+	},
+}
+
 export const RsvpSchema = z.object({
 	token: z.string().optional(),
 	firstName: z.string(),
@@ -598,10 +658,12 @@ export default function PublicEvent() {
 												}
 											: {}
 									}
-									className={cn({
-										'!text-lg': eventConfig?.titleFontSize === 'smaller',
-										'!text-5xl': eventConfig?.titleFontSize === 'larger',
-									})}
+									className={cn(
+										RelativeFontSizeValuesByType.title[
+											(eventConfig?.titleFontSize ??
+												'normal') as keyof RelativeFontSizeValues
+										].toTailwindCn,
+									)}
 								>
 									{event.title}
 								</H1>
@@ -650,10 +712,10 @@ export default function PublicEvent() {
 									<h2
 										className={cn(
 											'font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3 text-base',
-											{
-												'!text-sm': eventConfig?.accentFontSize === 'smaller',
-												'!text-2xl': eventConfig?.accentFontSize === 'larger',
-											},
+											RelativeFontSizeValuesByType.accent[
+												(eventConfig?.accentFontSize ??
+													'normal') as keyof RelativeFontSizeValues
+											].toTailwindCn,
 										)}
 										style={
 											eventConfig
@@ -673,10 +735,10 @@ export default function PublicEvent() {
 									<div
 										className={cn(
 											'prose prose-body lg:prose-xl [&>p]:leading-6',
-											{
-												'!text-xs': eventConfig?.textFontSize === 'smaller',
-												'!text-xl': eventConfig?.textFontSize === 'larger',
-											},
+											RelativeFontSizeValuesByType.text[
+												(eventConfig?.textFontSize ??
+													'normal') as keyof RelativeFontSizeValues
+											].toTailwindCn,
 										)}
 										style={
 											eventConfig
@@ -705,10 +767,10 @@ export default function PublicEvent() {
 								<h2
 									className={cn(
 										'text-base font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3',
-										{
-											'!text-sm': eventConfig?.accentFontSize === 'smaller',
-											'!text-2xl': eventConfig?.accentFontSize === 'larger',
-										},
+										RelativeFontSizeValuesByType.accent[
+											(eventConfig?.accentFontSize ??
+												'normal') as keyof RelativeFontSizeValues
+										].toTailwindCn,
 									)}
 									style={
 										eventConfig
@@ -725,10 +787,13 @@ export default function PublicEvent() {
 									Hosted by
 								</h2>
 								<p
-									className={cn('font-semibold', {
-										'!text-xs': eventConfig?.textFontSize === 'smaller',
-										'!text-xl': eventConfig?.textFontSize === 'larger',
-									})}
+									className={cn(
+										'font-semibold',
+										RelativeFontSizeValuesByType.text[
+											(eventConfig?.textFontSize ??
+												'normal') as keyof RelativeFontSizeValues
+										].toTailwindCn,
+									)}
 									style={
 										eventConfig
 											? {
@@ -750,10 +815,10 @@ export default function PublicEvent() {
 										<h2
 											className={cn(
 												'text-base font-semibold leading-7 text-primary',
-												{
-													'!text-sm': eventConfig?.accentFontSize === 'smaller',
-													'!text-2xl': eventConfig?.accentFontSize === 'larger',
-												},
+												RelativeFontSizeValuesByType.accent[
+													(eventConfig?.accentFontSize ??
+														'normal') as keyof RelativeFontSizeValues
+												].toTailwindCn,
 											)}
 											style={
 												eventConfig
@@ -797,10 +862,12 @@ export default function PublicEvent() {
 												}
 											: {}
 									}
-									className={cn({
-										'!text-lg': eventConfig?.titleFontSize === 'smaller',
-										'!text-5xl': eventConfig?.titleFontSize === 'larger',
-									})}
+									className={cn(
+										RelativeFontSizeValuesByType.title[
+											(eventConfig?.titleFontSize ??
+												'normal') as keyof RelativeFontSizeValues
+										].toTailwindCn,
+									)}
 								>
 									{event.title}
 								</H1>
@@ -839,20 +906,26 @@ export default function PublicEvent() {
 										}
 									>
 										<p
-											className={cn('text-base font-semibold', {
-												'!text-xs': eventConfig?.textFontSize === 'smaller',
-												'!text-lg': eventConfig?.textFontSize === 'larger',
-											})}
+											className={cn(
+												'text-base font-semibold',
+												RelativeFontSizeValuesByType.text[
+													(eventConfig?.textFontSize ??
+														'normal') as keyof RelativeFontSizeValues
+												].toTailwindCn,
+											)}
 										>
 											{sameDay
 												? formattedStartDate
 												: `${formattedStartDate} - ${formattedEndDate}`}
 										</p>
 										<p
-											className={cn('text-base font-semibold', {
-												'!text-xs': eventConfig?.textFontSize === 'smaller',
-												'!text-lg': eventConfig?.textFontSize === 'larger',
-											})}
+											className={cn(
+												'text-base font-semibold',
+												RelativeFontSizeValuesByType.text[
+													(eventConfig?.textFontSize ??
+														'normal') as keyof RelativeFontSizeValues
+												].toTailwindCn,
+											)}
 										>
 											{formatTime(startDate, locale)} -{' '}
 											{formatTime(endDate, locale)}{' '}
@@ -900,22 +973,26 @@ export default function PublicEvent() {
 											>
 												<div className="flex items-center gap-3  ">
 													<span
-														className={cn('font-semibold text-base', {
-															'!text-xs':
-																eventConfig?.textFontSize === 'smaller',
-															'!text-xl':
-																eventConfig?.textFontSize === 'larger',
-														})}
+														className={cn(
+															'font-semibold text-base',
+															RelativeFontSizeValuesByType.text[
+																(eventConfig?.textFontSize ??
+																	'normal') as keyof RelativeFontSizeValues
+															].toTailwindCn,
+														)}
 													>
 														{address}
 													</span>
 													<SquareArrowUpRightIcon className="size-5" />
 												</div>
 												<span
-													className={cn('font-semibold text-base', {
-														'!text-xs': eventConfig?.textFontSize === 'smaller',
-														'!text-xl': eventConfig?.textFontSize === 'larger',
-													})}
+													className={cn(
+														'font-semibold text-base',
+														RelativeFontSizeValuesByType.text[
+															(eventConfig?.textFontSize ??
+																'normal') as keyof RelativeFontSizeValues
+														].toTailwindCn,
+													)}
 												>
 													{city}
 												</span>
@@ -959,10 +1036,10 @@ export default function PublicEvent() {
 										<h2
 											className={cn(
 												'text-base font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3',
-												{
-													'!text-sm': eventConfig?.accentFontSize === 'smaller',
-													'!text-2xl': eventConfig?.accentFontSize === 'larger',
-												},
+												RelativeFontSizeValuesByType.accent[
+													(eventConfig?.accentFontSize ??
+														'normal') as keyof RelativeFontSizeValues
+												].toTailwindCn,
 											)}
 											style={
 												eventConfig
@@ -993,18 +1070,23 @@ export default function PublicEvent() {
 											}
 										>
 											<p
-												className={cn('text-base font-semibold', {
-													'!text-xs': eventConfig?.textFontSize === 'smaller',
-													'!text-xl': eventConfig?.textFontSize === 'larger',
-												})}
+												className={cn(
+													'text-base font-semibold',
+													RelativeFontSizeValuesByType.text[
+														(eventConfig?.textFontSize ??
+															'normal') as keyof RelativeFontSizeValues
+													].toTailwindCn,
+												)}
 											>
 												{address}
 											</p>
 											<p
-												className={cn({
-													'!text-xs': eventConfig?.textFontSize === 'smaller',
-													'!text-lg': eventConfig?.textFontSize === 'larger',
-												})}
+												className={cn(
+													RelativeFontSizeValuesByType.text[
+														(eventConfig?.textFontSize ??
+															'normal') as keyof RelativeFontSizeValues
+													].toTailwindCn,
+												)}
 											>
 												{addressDetails}
 											</p>
