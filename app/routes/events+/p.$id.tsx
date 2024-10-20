@@ -2,6 +2,7 @@ import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
 import {
+	Alert01Icon,
 	ArrowDown01Icon,
 	Calendar03Icon,
 	Cancel01Icon,
@@ -40,6 +41,7 @@ import {LocalistaEnvelope} from '~/components/icons/localista_envelope'
 import {MicrosoftIcon} from '~/components/icons/microsoft_icon'
 import {OutlookIcon} from '~/components/icons/outlook_icon'
 import {YahooIcon} from '~/components/icons/yahoo_icon'
+import {Alert, AlertDescription, AlertTitle} from '~/components/ui/alert'
 import {AspectRatio} from '~/components/ui/aspect-ratio'
 import {Button, buttonVariants} from '~/components/ui/button'
 import {
@@ -50,8 +52,14 @@ import {
 	DialogTrigger,
 } from '~/components/ui/dialog'
 import {Popover, PopoverContent, PopoverTrigger} from '~/components/ui/popover'
+import {
+	Sheet,
+	SheetContent,
+	SheetHeader,
+	SheetTitle,
+} from '~/components/ui/sheet'
 import {getUser} from '~/utils/auth.server'
-import {isHighLuminance} from '~/utils/colors'
+import {isHighLuminance, isLowContrast} from '~/utils/colors'
 import {prisma} from '~/utils/db.server'
 import {sendEmail} from '~/utils/email.server'
 import {formatAddress} from '~/utils/event_address'
@@ -601,6 +609,21 @@ export default function PublicEvent() {
 
 	const isUserInOrg = user !== null && user.client.id === event.client.id
 
+	const lowContrastStatusByField = {
+		title: isLowContrast(
+			eventConfig?.titleColor ?? '#ea560c',
+			eventConfig?.bgColor ?? '#F5EDE5',
+		),
+		accent: isLowContrast(
+			eventConfig?.accentColor ?? '#ea560c',
+			eventConfig?.bgColor ?? '#F5EDE5',
+		),
+		text: isLowContrast(
+			eventConfig?.textColor ?? '#000000',
+			eventConfig?.bgColor ?? '#F5EDE5',
+		),
+	}
+
 	const [form, fields] = useForm({
 		constraint: getZodConstraint(RsvpSchema),
 		lastResult: actionData?.status === 'error' ? actionData : undefined,
@@ -624,12 +647,37 @@ export default function PublicEvent() {
 	const [configFormOpen, setConfigFormOpen] = useState(false)
 
 	return (
-		<>
-			<EventConfigForm
-				open={configFormOpen}
-				setOpen={setConfigFormOpen}
-				previewEventConfig={setEventConfig}
-			/>
+		<Sheet open={configFormOpen} onOpenChange={setConfigFormOpen}>
+			<SheetContent
+				className="sm:max-w-[400px] bg-white"
+				overlay={false}
+				forceMount={true}
+			>
+				<SheetHeader>
+					<SheetTitle>Customise Event Page</SheetTitle>
+				</SheetHeader>
+
+				<EventConfigForm
+					setOpen={setConfigFormOpen}
+					previewEventConfig={setEventConfig}
+				/>
+				{Object.values(lowContrastStatusByField).some(Boolean) ? (
+					<Alert variant="warning" className="mt-4">
+						<Alert01Icon className="size-4" />
+						<AlertTitle>Low contrast detected</AlertTitle>
+						<AlertDescription>
+							Low contrast has been detected in the following:{' '}
+							{Object.entries(lowContrastStatusByField)
+								.filter(([, status]) => status)
+								.map(
+									([fieldName]) =>
+										fieldName[0].toUpperCase() + fieldName.slice(1) + ' color',
+								)
+								.join(', ')}
+						</AlertDescription>
+					</Alert>
+				) : null}
+			</SheetContent>
 			<div className="w-full flex justify-center">
 				<div className="max-w-screen-xl grow">
 					<div className="grid grid-cols-1 md:grid-cols-2 place-content-center gap-10 w-full">
@@ -1231,6 +1279,6 @@ export default function PublicEvent() {
 					</div>
 				</div>
 			</div>
-		</>
+		</Sheet>
 	)
 }
