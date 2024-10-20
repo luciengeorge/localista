@@ -1,6 +1,4 @@
-// ? I think its correct to not suffix this with .server to make this module available client side?
-
-export const hexToRGB = (hex: string): [number, number, number] => {
+export function hexToRGB(hex: string): [number, number, number] {
 	const shorthandRegex = /^#?([a-f\d])([a-f\d])([a-f\d])$/i
 	hex = hex.replace(shorthandRegex, (r, g, b) => `${r}${r}${g}${g}${b}${b}`)
 
@@ -14,8 +12,8 @@ export const hexToRGB = (hex: string): [number, number, number] => {
 		: [0, 0, 0]
 }
 
-// * luminence calculator for best contrasting color (thanks gpt)
-const getLuminance = (r: number, g: number, b: number): number => {
+// ? luminence calculator for best contrasting color (thanks GPT)
+function getLuminance(r: number, g: number, b: number): number {
 	const [rr, gg, bb] = [r, g, b].map(v => {
 		v /= 255
 		return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)
@@ -24,9 +22,16 @@ const getLuminance = (r: number, g: number, b: number): number => {
 	return 0.2126 * rr + 0.7152 * gg + 0.0722 * bb
 }
 
-export const getContrastingTextColor = (hexColor: string): string => {
-	const [r, g, b] = hexToRGB(hexColor)
-	const luminance = getLuminance(r, g, b)
+export function isLowContrast(hexColor1: string, hexColor2: string): boolean {
+	const luminance1 = getLuminance(...hexToRGB(hexColor1))
+	const luminance2 = getLuminance(...hexToRGB(hexColor2))
 
-	return luminance > 0.179 ? '#000000' : '#FFFFFF'
+	// ! luminence delta subject to change (untested)
+	return Math.abs(luminance1 - luminance2) < 0.12
+}
+
+export function isHighLuminance(hexColor: string): boolean {
+	const luminance = getLuminance(...hexToRGB(hexColor))
+
+	return luminance > 0.179
 }

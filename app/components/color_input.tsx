@@ -3,7 +3,7 @@ import React, {useCallback, useEffect, useId, useState} from 'react'
 import {HexAlphaColorPicker} from 'react-colorful'
 import {Input} from '~/components/ui/input'
 import {ScrollArea} from '~/components/ui/scroll-area'
-import {getContrastingTextColor} from '~/utils/colors'
+import {isHighLuminance} from '~/utils/colors'
 import {cn} from '~/utils/misc'
 
 interface Props {
@@ -83,7 +83,7 @@ export default function ColorInput({
 				className="border-secondary-200"
 				style={{
 					backgroundColor: value || '#000000',
-					color: getContrastingTextColor(value || '#000000'),
+					color: isHighLuminance(value) ? '#000000' : '#FFFFFF',
 				}}
 			/>
 			<div className="flex items-center gap-x-1 absolute right-2 top-1/2 -translate-y-1/2">
@@ -96,7 +96,7 @@ export default function ColorInput({
 					>
 						<PaintBoardIcon
 							className="w-[14px] h-auto aspect-square pointer-events-none touch-none"
-							color={getContrastingTextColor(value || '#000000')}
+							color={isHighLuminance(value) ? '#000000' : '#FFFFFF'}
 						/>
 					</button>
 				) : null}
@@ -108,7 +108,7 @@ export default function ColorInput({
 				>
 					<ColorPickerIcon
 						className="w-[14px] h-auto aspect-square pointer-events-none touch-none"
-						color={getContrastingTextColor(value || '#000000')}
+						color={isHighLuminance(value) ? '#000000' : '#FFFFFF'}
 					/>
 				</button>
 			</div>

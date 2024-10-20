@@ -50,15 +50,8 @@ import {
 	DialogTrigger,
 } from '~/components/ui/dialog'
 import {Popover, PopoverContent, PopoverTrigger} from '~/components/ui/popover'
-import {
-	Sheet,
-	SheetContent,
-	SheetHeader,
-	SheetTitle,
-	SheetTrigger,
-} from '~/components/ui/sheet'
 import {getUser} from '~/utils/auth.server'
-import {getContrastingTextColor} from '~/utils/colors'
+import {isHighLuminance} from '~/utils/colors'
 import {prisma} from '~/utils/db.server'
 import {sendEmail} from '~/utils/email.server'
 import {formatAddress} from '~/utils/event_address'
@@ -86,7 +79,7 @@ export interface RelativeFontSizeValues {
 	larger: RelativeFontSizeValue
 }
 
-// ? Edit these to change how the ['smaller', 'normal', 'larger'] affect the associated contexts on event page
+// ? Edit these to change how the 'smaller'/'normal'/'larger' font size options  oaffect the associated conent on event page
 export const RelativeFontSizeValuesByType: Record<
 	'title' | 'accent' | 'text',
 	RelativeFontSizeValues
@@ -518,10 +511,10 @@ export default function PublicEvent() {
 		event.eventConfig,
 	)
 
+	// ? Following exists purely for live preview, initial body bgColor set in root server side
 	useEffect(() => {
 		if (eventConfig) {
 			const {bgColor} = eventConfig
-
 			document.body.style.backgroundColor = bgColor
 		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps
@@ -628,19 +621,15 @@ export default function PublicEvent() {
 		}
 	}, [actionData])
 
-	const [eventConfigFormOpen, setEventConfigFormOpen] = useState<boolean>(false)
+	const [configFormOpen, setConfigFormOpen] = useState(false)
 
 	return (
-		<Sheet open={eventConfigFormOpen} onOpenChange={setEventConfigFormOpen}>
-			<SheetContent className="sm:max-w-[400px] bg-white" overlay={false}>
-				<SheetHeader>
-					<SheetTitle>Customise Event Page</SheetTitle>
-				</SheetHeader>
-				<EventConfigForm
-					localUpdateEventConfig={setEventConfig}
-					close={() => setEventConfigFormOpen(false)}
-				/>
-			</SheetContent>
+		<>
+			<EventConfigForm
+				open={configFormOpen}
+				setOpen={setConfigFormOpen}
+				previewEventConfig={setEventConfig}
+			/>
 			<div className="w-full flex justify-center">
 				<div className="max-w-screen-xl grow">
 					<div className="grid grid-cols-1 md:grid-cols-2 place-content-center gap-10 w-full">
@@ -668,16 +657,16 @@ export default function PublicEvent() {
 									{event.title}
 								</H1>
 								{isUserInOrg ? (
-									<SheetTrigger asChild>
-										<Button type="button" variant="ghost">
-											<Settings02Icon
-												className="w-[18px] h-auto aspect-square"
-												style={
-													eventConfig ? {color: eventConfig.textColor} : {}
-												}
-											/>
-										</Button>
-									</SheetTrigger>
+									<Button
+										type="button"
+										variant="ghost"
+										onClick={() => setConfigFormOpen(true)}
+									>
+										<Settings02Icon
+											className="w-[18px] h-auto aspect-square"
+											style={eventConfig ? {color: eventConfig.textColor} : {}}
+										/>
+									</Button>
 								) : null}
 							</div>
 							<div
@@ -872,16 +861,16 @@ export default function PublicEvent() {
 									{event.title}
 								</H1>
 								{isUserInOrg ? (
-									<SheetTrigger asChild>
-										<Button type="button" variant="ghost">
-											<Settings02Icon
-												className="w-[24px] h-auto aspect-square"
-												style={
-													eventConfig ? {color: eventConfig.textColor} : {}
-												}
-											/>
-										</Button>
-									</SheetTrigger>
+									<Button
+										type="button"
+										variant="ghost"
+										onClick={() => setConfigFormOpen(true)}
+									>
+										<Settings02Icon
+											className="w-[24px] h-auto aspect-square"
+											style={eventConfig ? {color: eventConfig.textColor} : {}}
+										/>
+									</Button>
 								) : null}
 							</div>
 							<div className="flex flex-col gap-6">
@@ -1129,9 +1118,7 @@ export default function PublicEvent() {
 															? `'${eventConfig.textFont.split('#')[0]}', ${eventConfig.textFont.split('#')[1]}`
 															: '',
 													backgroundColor: `${eventConfig.btnColor} !important`,
-													color: `${getContrastingTextColor(
-														eventConfig.btnColor || '#000000',
-													)} !important`,
+													color: `${isHighLuminance(eventConfig.btnColor) ? '#000000' : '#FFFFFF'} !important`,
 												}
 											: {}
 									}
@@ -1244,6 +1231,6 @@ export default function PublicEvent() {
 					</div>
 				</div>
 			</div>
-		</Sheet>
+		</>
 	)
 }
