@@ -5,6 +5,7 @@ import {
 	useInputControl,
 } from '@conform-to/react'
 import {getZodConstraint} from '@conform-to/zod'
+import {Tick02Icon} from '@hugeicons/react'
 import {type Channel, type TemplateType} from '@prisma/client'
 import {useLoaderData} from '@remix-run/react'
 import {useSpinDelay} from 'spin-delay'
@@ -90,12 +91,18 @@ export function TemplateSelectionForm({
 									</AspectRatio>
 
 									<CardFooter className="pt-6 justify-end gap-3">
-										<Label
-											htmlFor={`template-${template.id}`}
-											className={cn(buttonVariants(), 'cursor-pointer')}
-										>
-											Select
-										</Label>
+										{templateId.value === template.id ? (
+											<span className="flex items-center gap-2 text-primary h-9">
+												selected <Tick02Icon className="size-5" />
+											</span>
+										) : (
+											<Label
+												htmlFor={`template-${template.id}`}
+												className={cn(buttonVariants(), 'cursor-pointer')}
+											>
+												Select
+											</Label>
+										)}
 									</CardFooter>
 								</Card>
 							</div>

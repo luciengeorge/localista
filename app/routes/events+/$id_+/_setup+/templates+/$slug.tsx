@@ -25,6 +25,13 @@ import {EmailTemplate} from '~/components/email_template'
 import {Tabs, TabsContent, TabsList, TabsTrigger} from '~/components/ui/tabs'
 import {upsertCommunicationTask} from '~/tasks/upsert_communication_task'
 import {requireUser} from '~/utils/auth.server'
+import {
+	channelKey,
+	eventIdKey,
+	skippedKey,
+	templateSessionStorage,
+	typeKey,
+} from '~/utils/cookies/template.server'
 import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
@@ -130,9 +137,11 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const {user} = await requireUser(request)
 
 	const slug = params.slug
+	invariantResponse(slug, 'Slug is required', {status: 400})
+
 	const eventId = params.id
 	invariantResponse(eventId, 'Event ID is required', {status: 400})
-	invariantResponse(slug, 'Slug is required', {status: 400})
+
 	const event = await prisma.event.findUnique({
 		where: {id: eventId},
 		select: {
@@ -161,18 +170,9 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
 
-	const templates = await prisma.template.findMany({
-		where: {
-			eventId: null,
-			type: null,
-			NOT: {
-				name: null,
-			},
-		},
-	})
-
 	const result = SlugSchema.safeParse(slug)
 	invariantResponse(result.success, 'Invalid slug', {status: 400})
+
 	const url = new URL(request.url)
 	const tab = url.searchParams.get('tab') || TemplateType.INVITATION
 	const tabResult = TemplateTypeSchema.safeParse(tab)
@@ -203,6 +203,28 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		},
 	})
 
+	const templates = template
+		? []
+		: await prisma.template.findMany({
+				where: {
+					eventId: null,
+					type: null,
+					NOT: {
+						name: null,
+					},
+				},
+			})
+
+	const templateSession = await templateSessionStorage.getSession(
+		request.headers.get('cookie'),
+	)
+	const skippedTemplateSelection =
+		templateSession.get(skippedKey) &&
+		templateSession.get(eventIdKey) === event.id &&
+		templateSession.get(channelKey) === getCommunicationChannel(result.data) &&
+		templateSession.get(typeKey) === tabResult.data
+	console.log(template)
+
 	return {
 		slug: result.data,
 		template,
@@ -210,6 +232,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		user,
 		tab: tabResult.data,
 		templates,
+		skippedTemplateSelection,
 	}
 }
 

@@ -3,6 +3,8 @@ import {createCookieSessionStorage} from '@remix-run/node'
 export const eventIdKey = 'eventId'
 export const channelKey = 'channel'
 export const typeKey = 'type'
+export const templateIdKey = 'templateId'
+export const skippedKey = 'skipped'
 
 export const templateSessionStorage = createCookieSessionStorage({
 	cookie: {

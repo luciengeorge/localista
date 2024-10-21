@@ -231,7 +231,7 @@ export function EmailTemplateFieldset({
 								<span className="h-9 flex items-center">{event.timezone}</span>
 							</>
 						))
-						.run()}
+						.otherwise(() => null)}
 				</div>
 			</div>
 

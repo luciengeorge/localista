@@ -4,7 +4,6 @@ import {Alert01Icon, Cancel01Icon} from '@hugeicons/react'
 import grapesjs, {type Editor} from 'grapesjs'
 import newsletterPlugin from 'grapesjs-preset-newsletter'
 import {useCallback, useState} from 'react'
-import {renderToString} from 'react-dom/server'
 import {type z} from 'zod'
 import {useHydrated} from '~/hooks/use_hydrated'
 import {
@@ -15,8 +14,6 @@ import {extendPreview} from '~/utils/grapejs'
 import {Spinner} from './spinner'
 import {Alert, AlertDescription, AlertTitle} from './ui/alert'
 import {AspectRatio} from './ui/aspect-ratio'
-
-const showTemplateCommand = 'showTemplates'
 
 export function GrapejsEditor({
 	data,
@@ -36,7 +33,6 @@ export function GrapejsEditor({
 	const [showWarning, setShowWarning] = useState(false)
 	const [dismissWarning, setDismissWarning] = useState(false)
 	const hydrated = useHydrated()
-
 	const inlineStorage = useCallback(
 		(editor: Editor) => {
 			editor.Storage.add('inline', {
@@ -62,31 +58,24 @@ export function GrapejsEditor({
 	const onEditor = useCallback(
 		(editor: Editor) => {
 			extendPreview(editor, data)
-
-			editor.Commands.add(showTemplateCommand, {
-				run(editor: Editor) {
-					editor.Modal.open({
-						title: 'Templates',
-						content: renderToString(
-							<>
-								<h1>hello</h1>
-							</>,
-						),
-					}).onceClose(() => this.stopCommand())
+			editor.Storage.add('inline', {
+				async load() {
+					return JSON.parse(rawBodyInput.value || '{}').data
 				},
-			})
-
-			const pn = editor.Panels
-			pn.addButton('options', {
-				id: showTemplateCommand,
-				className: 'fa fa-solid fa-folder-open',
-				attributes: {
-					title: 'Open templates',
+				async store(data) {
+					const result: string = editor.runCommand('gjs-get-inlined-html')
+					const html = `<html>
+            ${result}
+          <html>`
+					setShowWarning(
+						!html.includes('[[eventLink]]') && !html.includes(data.eventLink),
+					)
+					bodyInput.change(html)
+					rawBodyInput.change(JSON.stringify({data, html}))
 				},
-				command: showTemplateCommand,
 			})
 		},
-		[data],
+		[bodyInput, data, rawBodyInput],
 	)
 
 	if (!hydrated) {

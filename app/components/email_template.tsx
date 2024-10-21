@@ -22,7 +22,9 @@ import {TemplateSelectionForm} from './template_selection_form'
 export const templatesFetcherKey = 'templates'
 
 export function EmailTemplate({type}: {type: TemplateType}) {
-	const {template, event, slug} = useLoaderData<typeof templateLoader>()
+	const {template, event, slug, templates, skippedTemplateSelection} =
+		useLoaderData<typeof templateLoader>()
+
 	const fetcher = useFetcher<typeof templatesAction>({key: templatesFetcherKey})
 	const [form, fields] = useForm({
 		id: 'templates',
@@ -30,7 +32,7 @@ export function EmailTemplate({type}: {type: TemplateType}) {
 		lastResult:
 			fetcher.data?.status === 'error' ? fetcher.data?.result : undefined,
 		defaultValue: {
-			...template,
+			type: template?.type,
 			sendAt: template?.sendAt
 				? format(toZonedTime(template.sendAt, event.timezone), DATE_FORMAT)
 				: undefined,
@@ -53,7 +55,7 @@ export function EmailTemplate({type}: {type: TemplateType}) {
 	return (
 		<>
 			<div className="hidden lg:block">
-				{template?.id ? (
+				{template?.id || templates.length === 0 || skippedTemplateSelection ? (
 					<fetcher.Form {...getFormProps(form)} method="POST">
 						<AuthenticityTokenInput />
 						<HoneypotInputs />
