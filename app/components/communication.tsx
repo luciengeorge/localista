@@ -5,19 +5,22 @@ import {
 	Mail02Icon,
 	SentIcon,
 	UserIcon,
+	WebDesign01Icon,
 } from '@hugeicons/react'
 import {
 	type Communication as CommunicationType,
 	type Template,
 } from '@prisma/client'
 import {useLoaderData} from '@remix-run/react'
-import {format, getTime} from 'date-fns'
+import {capitalCase} from 'change-case'
+import {format} from 'date-fns'
 import {useCallback, useEffect, useRef} from 'react'
 import {type loader as campaignLoader} from '~/routes/events+/$id_+/_setup+/campaign'
 import {formatAddress} from '~/utils/event_address'
 import {getEventPublicUrl} from '~/utils/misc'
 import {Mustache} from '~/utils/mustache'
 import {EditGuestCommunicationForm} from './edit_guest_communication_form'
+import {Badge} from './ui/badge'
 
 export function Communication({
 	communication,
@@ -25,7 +28,12 @@ export function Communication({
 	communication: Pick<
 		CommunicationType,
 		'id' | 'body' | 'rawBody' | 'subject' | 'previewText'
-	> & {template: Pick<Template, 'body' | 'rawBody' | 'subject' | 'previewText'>}
+	> & {
+		template: Pick<
+			Template,
+			'body' | 'rawBody' | 'subject' | 'previewText' | 'type'
+		>
+	}
 }) {
 	const {event, selectedGuest, user, emailAccount} =
 		useLoaderData<typeof campaignLoader>()
@@ -59,8 +67,8 @@ export function Communication({
 			eventLink: getEventPublicUrl(event.id, event.client.slug),
 			eventStartDate: format(event.startDate, 'EEEE, MMMM d, yyyy'),
 			eventEndDate: format(event.endDate, 'EEEE, MMMM d, yyyy'),
-			eventStartTime: getTime(event.startDate),
-			eventEndTime: getTime(event.endDate),
+			eventStartTime: format(event.startDate, 'hh:mm aaa'),
+			eventEndTime: format(event.endDate, 'hh:mm aaa'),
 		},
 	)
 
@@ -69,6 +77,10 @@ export function Communication({
 			<div className="bg-white p-3 rounded-lg flex flex-col gap-3 h-full">
 				<div className="flex items-start justify-between">
 					<div className="space-y-2">
+						<Badge variant="primary" className="gap-1">
+							<WebDesign01Icon className="h-5 w-5 text-white" />
+							<span>{capitalCase(communication.template.type)}</span>
+						</Badge>
 						<div className="flex items-center space-x-2">
 							<Mail02Icon className="h-5 w-5 text-gray-400" />
 							<span className="font-semibold">Subject:</span>

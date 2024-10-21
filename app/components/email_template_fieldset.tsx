@@ -4,17 +4,11 @@ import {
 	useInputControl,
 	type FieldMetadata,
 } from '@conform-to/react'
-import {ViewIcon, ViewOffSlashIcon} from '@hugeicons/react'
 import {Reference, Relativeness, TimeRelation} from '@prisma/client'
 import {useFetcher, useLoaderData} from '@remix-run/react'
 import {capitalCase} from 'change-case'
-import {format, getTime} from 'date-fns'
+import {format} from 'date-fns'
 import {useCallback, useEffect, useRef, useState} from 'react'
-import {renderToString} from 'react-dom/server'
-import EmailEditor, {
-	type EditorRef,
-	type EmailEditorProps,
-} from 'react-email-editor'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {useSpinDelay} from 'spin-delay'
 import {match} from 'ts-pattern'
@@ -25,11 +19,13 @@ import {
 	sampleData,
 	type TemplateSchema,
 	type loader as templateLoader,
+	type action as templatesAction,
 } from '~/routes/events+/$id_+/_setup+/templates+/$slug'
 import {formatAddress} from '~/utils/event_address'
-import {cn, getEventPublicUrl} from '~/utils/misc'
-import {Mustache} from '~/utils/mustache'
+import {getEventPublicUrl} from '~/utils/misc'
+import {templatesFetcherKey} from './email_templates'
 import {ErrorList, Field} from './forms'
+import {GrapejsEditor} from './grapejs_editor'
 import {Label} from './label'
 import {Spinner} from './spinner'
 import {TemplateVariables} from './template_variables'
@@ -56,93 +52,51 @@ export function EmailTemplateFieldset({
 }: {
 	config: FieldMetadata<z.infer<typeof TemplateSchema>>
 }) {
-	const {event, userId} = useLoaderData<typeof templateLoader>()
+	const {event} = useLoaderData<typeof templateLoader>()
 	const eventId = event.id
 	const template = config.getFieldset()
 	const csrfToken = useAuthenticityToken()
 	const fetcher = useFetcher<typeof testEmailAction>()
+	const formFetcher = useFetcher<typeof templatesAction>({
+		key: templatesFetcherKey,
+	})
 	const isPending =
 		fetcher.state === 'loading' || fetcher.state === 'submitting'
+	const isFormPending =
+		formFetcher.state === 'loading' || formFetcher.state === 'submitting'
+	const isFormLoading = useSpinDelay(isFormPending)
 	const isLoading = useSpinDelay(isPending)
 	const label = template.type.initialValue
 		? capitalCase(`${template.type.initialValue} template`)
 		: capitalCase('template')
 
 	const body = useInputControl(template.body)
-	const rawBody = useInputControl(template.rawBody)
 	const timeRelation = useInputControl(template.timeRelation)
 	const relativeness = useInputControl(template.relativeness)
 	const reference = useInputControl(template.reference)
-	const emailEditorRef = useRef<EditorRef>(null)
+	const [subject, setSubject] = useState(template.subject.initialValue)
+	const [previewText, setPreviewText] = useState(
+		template.previewText.initialValue,
+	)
 	const hydrated = useHydrated()
-	// const options = Object.values(Segment).map(segment => ({
-	// 	label: capitalCase(segment),
-	// 	value: segment.toString(),
-	// }))
-	const [preview, setPreview] = useState<string | null>(null)
-
-	const exportHtml = useCallback(() => {
-		const unlayer = emailEditorRef.current?.editor
-
-		unlayer?.exportHtml(data => {
-			const {html, design} = data
-			body.change(html)
-			rawBody.change(JSON.stringify({html, design}))
-		})
-	}, [body, rawBody])
 	const ref = useRef<HTMLIFrameElement>(null)
-	const onReady: EmailEditorProps['onReady'] = unlayer => {
-		if (rawBody.value) {
-			unlayer.loadDesign(JSON.parse(rawBody.value).design)
-		}
-		unlayer.addEventListener('design:updated', exportHtml)
-		// unlayer.registerCallback('previewHtml', function (params: any, done: any) {
-		// 	try {
-		// 		const html = Mustache.render(params.html, {
-		// 			...sampleData,
-		// 			eventName: event.title,
-		// 			eventDescription: event.description,
-		// 			eventLocation: event.address
-		// 				? formatAddress(event.address)
-		// 				: 'No location provided',
-		// 			eventLink: getEventPublicUrl(event.id, event.client.slug),
-		// 			eventStartDate: format(event.startDate, 'EEEE, MMMM d, yyyy'),
-		// 			eventEndDate: format(event.endDate, 'EEEE, MMMM d, yyyy'),
-		// 			eventStartTime: getTime(event.startDate),
-		// 			eventEndTime: getTime(event.endDate),
-		// 		})
-
-		// 		done({html})
-		// 	} catch {
-		// 		done({html: params.html})
-		// 	}
-		// })
-	}
-
 	const sendTestEmail = useCallback(() => {
 		const formData = new FormData()
 		formData.append('csrf', csrfToken)
 		formData.append('eventId', eventId)
 		formData.append('html', body.value || '')
-		if (template.subject.initialValue) {
-			formData.append('subject', template.subject.initialValue)
+		if (subject) {
+			formData.append('subject', subject)
 		}
-		if (template.previewText.initialValue) {
-			formData.append('previewText', template.previewText.initialValue)
+		if (previewText) {
+			formData.append('previewText', previewText)
 		}
 		fetcher.submit(formData, {
 			method: 'POST',
 			action: '/api/emails/test',
 			encType: 'multipart/form-data',
 		})
-	}, [
-		body.value,
-		csrfToken,
-		eventId,
-		fetcher,
-		template.previewText.initialValue,
-		template.subject.initialValue,
-	])
+	}, [body.value, csrfToken, eventId, fetcher, previewText, subject])
 
 	const adjustSize = useCallback(() => {
 		if (!ref.current) return
@@ -150,41 +104,19 @@ export function EmailTemplateFieldset({
 		ref.current.style.height =
 			ref.current.contentWindow?.document.documentElement.scrollHeight + 'px'
 	}, [])
-
-	const handleOnClick = useCallback(() => {
-		if (preview) {
-			setPreview(null)
-		} else {
-			try {
-				const html = Mustache.render(body.value || '', {
-					...sampleData,
-					eventName: event.title,
-					eventDescription: event.description,
-					eventLocation: event.address
-						? formatAddress(event.address)
-						: 'No location provided',
-					eventLink: getEventPublicUrl(event.id, event.client.slug),
-					eventStartDate: format(event.startDate, 'EEEE, MMMM d, yyyy'),
-					eventEndDate: format(event.endDate, 'EEEE, MMMM d, yyyy'),
-					eventStartTime: getTime(event.startDate),
-					eventEndTime: getTime(event.endDate),
-				})
-				setPreview(html)
-			} catch {
-				setPreview(body.value || '')
-			}
-		}
-	}, [
-		body.value,
-		event.address,
-		event.client.slug,
-		event.description,
-		event.endDate,
-		event.id,
-		event.startDate,
-		event.title,
-		preview,
-	])
+	const data = {
+		...sampleData,
+		eventName: event.title,
+		eventDescription: event.description || '',
+		eventLocation: event.address
+			? formatAddress(event.address)
+			: 'No location provided',
+		eventLink: getEventPublicUrl(event.id, event.client.slug),
+		eventStartDate: format(event.startDate, 'EEEE, MMMM d, yyyy'),
+		eventEndDate: format(event.endDate, 'EEEE, MMMM d, yyyy'),
+		eventStartTime: format(event.startDate, 'hh:mm aaa'),
+		eventEndTime: format(event.endDate, 'hh:mm aaa'),
+	}
 
 	useEffect(() => {
 		adjustSize()
@@ -212,37 +144,6 @@ export function EmailTemplateFieldset({
 			</div>
 			{hydrated ? (
 				<>
-					{/* <div>
-										<Label className="px-1">Guests</Label>
-										<div className="mt-2 px-1">
-											<fieldset className="flex flex-wrap gap-3">
-												{options.map(option => (
-													<CheckboxField
-														key={option.value}
-														buttonProps={{
-															...getInputProps(template.segments, {
-																type: 'checkbox',
-															}),
-															name: template.segments.name,
-															value: option.value,
-															defaultChecked:
-																template.segments.initialValue?.includes(
-																	option.value,
-																),
-														}}
-														labelProps={{
-															children: option.label,
-															htmlFor: template.segments.id,
-														}}
-														errors={template.segments.errors}
-													/>
-												))}
-												<div className="min-h-[32px] px-4 pb-3 pt-1">
-													<ErrorList errors={template.type.errors} />
-												</div>
-											</fieldset>
-										</div>
-									</div> */}
 					<div className="mt-3">
 						<Label>Schedule email</Label>
 						<div className="flex items-start gap-3 mt-2">
@@ -348,6 +249,7 @@ export function EmailTemplateFieldset({
 								type: 'text',
 							}),
 							placeholder: 'Subject line',
+							onChange: e => setSubject(e.target.value),
 						}}
 						labelProps={{
 							children: 'Subject',
@@ -362,6 +264,7 @@ export function EmailTemplateFieldset({
 								type: 'text',
 							}),
 							placeholder: 'Pre header',
+							onChange: e => setPreviewText(e.target.value),
 						}}
 						labelProps={{
 							children: 'Preview text',
@@ -370,69 +273,13 @@ export function EmailTemplateFieldset({
 						labelWrapperClassName="flex"
 						errors={template.previewText.errors}
 					/>
-					{preview ? (
-						<iframe
-							title="Email Preview"
-							srcDoc={preview}
-							style={{width: '100%', border: 'none', minHeight: '750px'}}
-							className={cn('grow shrink-0')}
-							sandbox="allow-same-origin allow-scripts"
-							ref={ref}
-							onLoad={adjustSize}
-						/>
-					) : (
-						<EmailEditor
-							ref={emailEditorRef}
-							onReady={onReady}
-							minHeight="750px"
-							options={{
-								displayMode: 'email',
-								user: {
-									id: userId,
-								},
-								projectId: 227009,
-								editor: {
-									autoSelectOnDrop: true,
-								},
-								features: {
-									audit: true,
-									preview: false,
-								},
-								appearance: {
-									theme: 'modern_light',
-									loader: {
-										html: renderToString(
-											<Spinner
-												active
-												className="[&>path]:fill-primary size-6"
-											/>,
-										),
-										css,
-									},
-								},
-							}}
-							style={{
-								borderRadius: '16px',
-								flexGrow: '1 !important',
-								padding: '0 0.25rem',
-							}}
-						/>
-					)}
 
+					<GrapejsEditor
+						data={data}
+						body={template.body}
+						rawBody={template.rawBody}
+					/>
 					<div className="mt-3 flex gap-3 justify-end">
-						<Button
-							type="button"
-							variant="outline"
-							onClick={handleOnClick}
-							className="items-center gap-2 bg-transparent"
-						>
-							<span>{preview ? 'Hide' : 'Show'} preview</span>
-							{preview ? (
-								<ViewOffSlashIcon className="size-4" />
-							) : (
-								<ViewIcon className="size-4" />
-							)}
-						</Button>
 						<Button
 							type="button"
 							variant="default"
@@ -445,6 +292,13 @@ export function EmailTemplateFieldset({
 								active={isLoading}
 								className="[&>path]:fill-gray-400 size-4"
 							/>
+						</Button>
+						<Button
+							type="submit"
+							disabled={isFormPending}
+							className="flex items-center justify-center gap-3"
+						>
+							Save <Spinner active={isFormLoading} />
 						</Button>
 					</div>
 				</>

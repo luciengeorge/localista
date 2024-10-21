@@ -24,8 +24,6 @@ const schema = z.object({
 	GOOGLE_CLIENT_ID: z.string(),
 	GOOGLE_CLIENT_SECRET: z.string(),
 	EMAIL_ENGINE_TOKEN: z.string(),
-	UNLAYER_PROJECT_ID: z.string(),
-	UNLAYER_API_KEY: z.string(),
 	SENTRY_DSN: z.string(),
 	SENTRY_AUTH_TOKEN: z.string(),
 	AWS_ACCESS_KEY: z.string(),
@@ -41,8 +39,8 @@ declare global {
 	}
 }
 
-export function init() {
-	const parsed = schema.safeParse(process.env)
+export function init(config?: Record<string, any>) {
+	const parsed = schema.safeParse(config || process.env)
 
 	if (parsed.success === false) {
 		console.error(

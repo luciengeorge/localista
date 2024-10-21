@@ -1,29 +1,15 @@
-import {
-	getFormProps,
-	getInputProps,
-	useForm,
-	useInputControl,
-} from '@conform-to/react'
+import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {type Communication, type Template} from '@prisma/client'
 import {useLoaderData} from '@remix-run/react'
-import {format, getTime} from 'date-fns'
-import {useCallback, useRef} from 'react'
-import {renderToString} from 'react-dom/server'
-import EmailEditor, {
-	type EditorRef,
-	type EmailEditorProps,
-} from 'react-email-editor'
-import {useDebouncedCallback} from 'use-debounce'
-import {css} from '~/components/email_template_fieldset'
-import {useHydrated} from '~/hooks/use_hydrated'
+import {format} from 'date-fns'
 import {CommunicationSchema} from '~/routes/api+/communications+/$id'
 import {type loader as campaignLoader} from '~/routes/events+/$id_+/_setup+/campaign'
+import {sampleData} from '~/routes/events+/$id_+/_setup+/templates+/$slug'
 import {formatAddress} from '~/utils/event_address'
 import {getEventPublicUrl} from '~/utils/misc'
-import {Mustache} from '~/utils/mustache'
 import {Field, Form} from './forms'
-import {Spinner} from './spinner'
+import {GrapejsEditor} from './grapejs_editor'
 import {Button, buttonVariants} from './ui/button'
 import {Dialog, DialogContent, DialogTrigger} from './ui/dialog'
 
@@ -35,9 +21,7 @@ export function EditGuestCommunicationForm({
 		'id' | 'body' | 'rawBody' | 'subject' | 'previewText'
 	> & {template: Pick<Template, 'body' | 'rawBody' | 'subject' | 'previewText'>}
 }) {
-	const {event, user, selectedGuest} = useLoaderData<typeof campaignLoader>()
-	const emailEditorRef = useRef<EditorRef>(null)
-	const hydrated = useHydrated()
+	const {event} = useLoaderData<typeof campaignLoader>()
 	const [form, fields] = useForm({
 		constraint: getZodConstraint(CommunicationSchema),
 		defaultValue: {
@@ -56,46 +40,20 @@ export function EditGuestCommunicationForm({
 			return parseWithZod(formData, {schema: CommunicationSchema})
 		},
 	})
-	const body = useInputControl(fields.body)
-	const rawBody = useInputControl(fields.rawBody)
-	const exportHtml = useCallback(() => {
-		const unlayer = emailEditorRef.current?.editor
-
-		unlayer?.exportHtml(data => {
-			const {html, design} = data
-			body.change(html)
-			rawBody.change(JSON.stringify({html, design}))
-		})
-	}, [body, rawBody])
-	const designUpdatedCallback = useDebouncedCallback(exportHtml, 500)
-	const onReady: EmailEditorProps['onReady'] = unlayer => {
-		if (rawBody.value) {
-			unlayer.loadDesign(JSON.parse(rawBody.value).design)
-		}
-		unlayer.addEventListener('design:updated', designUpdatedCallback)
-		unlayer.registerCallback('previewHtml', function (params: any, done: any) {
-			try {
-				const html = Mustache.render(params.html, {
-					firstName: selectedGuest?.contact?.firstName,
-					lastName: selectedGuest?.contact?.lastName,
-					eventName: event.title,
-					eventDescription: event.description,
-					eventLocation: event.address
-						? formatAddress(event.address)
-						: 'No location provided',
-					eventLink: getEventPublicUrl(event.id, event.client.slug),
-					eventStartDate: format(event.startDate, 'EEEE, MMMM d, yyyy'),
-					eventEndDate: format(event.endDate, 'EEEE, MMMM d, yyyy'),
-					eventStartTime: getTime(event.startDate),
-					eventEndTime: getTime(event.endDate),
-				})
-
-				done({html})
-			} catch {
-				done({html: params.html})
-			}
-		})
+	const data = {
+		...sampleData,
+		eventName: event.title,
+		eventDescription: event.description || '',
+		eventLocation: event.address
+			? formatAddress(event.address)
+			: 'No location provided',
+		eventLink: getEventPublicUrl(event.id, event.client.slug),
+		eventStartDate: format(event.startDate, 'EEEE, MMMM d, yyyy'),
+		eventEndDate: format(event.endDate, 'EEEE, MMMM d, yyyy'),
+		eventStartTime: format(event.startDate, 'hh:mm aaa'),
+		eventEndTime: format(event.endDate, 'hh:mm aaa'),
 	}
+
 	return (
 		<Dialog>
 			<DialogTrigger className={buttonVariants({variant: 'default'})}>
@@ -133,47 +91,11 @@ export function EditGuestCommunicationForm({
 						labelWrapperClassName="px-1 flex"
 						errors={fields.previewText.errors}
 					/>
-					{hydrated ? (
-						<EmailEditor
-							ref={emailEditorRef}
-							onReady={onReady}
-							minHeight="750px"
-							options={{
-								displayMode: 'email',
-								user: {
-									id: user.id,
-								},
-								projectId: 227009,
-								editor: {
-									autoSelectOnDrop: true,
-								},
-								features: {
-									audit: true,
-								},
-								appearance: {
-									theme: 'modern_light',
-									loader: {
-										html: renderToString(
-											<Spinner
-												active
-												className="[&>path]:fill-primary size-6"
-											/>,
-										),
-										css,
-									},
-								},
-							}}
-							style={{
-								borderRadius: '16px',
-								flexGrow: '1 !important',
-								padding: '0 0.25rem',
-							}}
-						/>
-					) : (
-						<div className="flex items-center justify-center size-full">
-							<Spinner active className="[&>path]:fill-primary size-20" />
-						</div>
-					)}
+					<GrapejsEditor
+						data={data}
+						body={fields.body}
+						rawBody={fields.rawBody}
+					/>
 					<div className="flex items-center justify-end gap-2 my-4">
 						<Button type="submit">Save</Button>
 					</div>

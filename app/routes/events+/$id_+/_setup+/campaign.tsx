@@ -121,6 +121,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 								},
 							},
 						},
+						orderBy: {template: {type: 'asc'}},
 					},
 					contact: {
 						select: {
