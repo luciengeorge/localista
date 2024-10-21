@@ -253,7 +253,6 @@ export const action = serverOnly$(async function ({
 	})
 
 	if (submission.status !== 'success') {
-		console.log(submission.reply())
 		return data(
 			{
 				result: submission.reply(),

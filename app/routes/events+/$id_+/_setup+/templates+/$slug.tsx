@@ -223,7 +223,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		templateSession.get(eventIdKey) === event.id &&
 		templateSession.get(channelKey) === getCommunicationChannel(result.data) &&
 		templateSession.get(typeKey) === tabResult.data
-	console.log(template)
 
 	return {
 		slug: result.data,
@@ -256,7 +255,6 @@ export async function action({request, params}: ActionFunctionArgs) {
 	invariantResponse(event, 'Event not found', {status: 404})
 	const submission = await parseWithZod(formData, {
 		schema: TemplateFormSchema.transform(async (data, ctx) => {
-			console.log(data)
 			if (data.relativeness === Relativeness.ON && !data.sendAt) {
 				ctx.addIssue({
 					code: z.ZodIssueCode.custom,

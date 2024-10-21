@@ -236,8 +236,6 @@ export function DateTimePicker(props: DateTimePickerProps) {
 		}
 	}, [changeEndDate, endDateValue, startDateValue])
 
-	console.log({startDate: startDateValue, endDate: endDateValue})
-
 	return (
 		<>
 			<div className="flex flex-col">
