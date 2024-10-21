@@ -41,10 +41,10 @@ const AccountInfoSchema = z.object({
 	counters: z.object({
 		events: z
 			.object({
-				authenticationSuccess: z.number().int().nonnegative(),
-				mailboxReset: z.number().int().nonnegative(),
-				mailboxNew: z.number().int().nonnegative(),
-				accountInitialized: z.number().int().nonnegative(),
+				authenticationSuccess: z.number().int().nonnegative().optional(),
+				mailboxReset: z.number().int().nonnegative().optional(),
+				mailboxNew: z.number().int().nonnegative().optional(),
+				accountInitialized: z.number().int().nonnegative().optional(),
 			})
 			.optional(),
 	}),

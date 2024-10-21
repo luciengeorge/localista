@@ -20,6 +20,7 @@ import {
 	CloudUploadIcon,
 	File01Icon,
 } from '@hugeicons/react'
+import {captureException} from '@sentry/remix'
 import {useCallback, useMemo, useRef, useState} from 'react'
 import {useDropzone} from 'react-dropzone-esm'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
@@ -182,6 +183,7 @@ export async function action({request}: ActionFunctionArgs) {
 				key => !parsedMatchesKeys.includes(key),
 			)
 			if (diff.length > 0) {
+				captureException(diff)
 				ctx.addIssue({
 					path: [''],
 					code: z.ZodIssueCode.custom,
