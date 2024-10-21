@@ -226,7 +226,6 @@ model Contact {
 
   @@unique([igsid])
   @@unique([clientId, email])
-  @@unique([clientId, instagramHandle])
 }
 
 model CustomField {
