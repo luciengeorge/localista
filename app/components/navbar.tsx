@@ -1,45 +1,56 @@
 import {
 	CalendarLove01Icon,
+	LockComputerIcon,
 	Search02Icon,
 	Settings01Icon,
 	UserGroupIcon,
 	UserMultipleIcon,
 } from '@hugeicons/react'
+import {type User} from '@prisma/client'
 import {NavbarDesktop} from './navbar_desktop'
 import {NavbarMobile} from './navbar_mobile'
 
-export function Navbar() {
+export function Navbar({user}: {user: Pick<User, 'admin'> | null}) {
 	const links = [
 		{
 			text: 'Search',
 			Icon: Search02Icon,
-			type: 'button',
+			type: 'button' as const,
 		},
 		{
 			text: 'Settings',
 			to: '/settings',
 			Icon: Settings01Icon,
-			type: 'link',
+			type: 'link' as const,
 		},
 		{
 			text: 'Events',
 			to: '/events',
 			Icon: CalendarLove01Icon,
-			type: 'link',
+			type: 'link' as const,
 		},
 		{
 			text: 'CRM',
 			to: '/contacts',
 			Icon: UserMultipleIcon,
-			type: 'link',
+			type: 'link' as const,
 		},
 		{
 			text: 'Groups',
 			to: '/groups',
 			Icon: UserGroupIcon,
-			type: 'link',
+			type: 'link' as const,
 		},
-	] as const
+	]
+
+	if (user?.admin) {
+		links.push({
+			text: 'Admin',
+			to: '/admin',
+			Icon: LockComputerIcon,
+			type: 'link' as const,
+		})
+	}
 
 	return (
 		<>

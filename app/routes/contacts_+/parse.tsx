@@ -10,7 +10,7 @@ import {
 import {CsvError, type Info, type Options, parse} from 'csv-parse'
 import {z} from 'zod'
 import {requireUser} from '~/utils/auth.server'
-import {validateCSRF} from '~/utils/csrf.server'
+import {validateCSRF} from '~/utils/cookies/csrf.server'
 import {checkHoneypot} from '~/utils/honeypot.server'
 import {castValue} from '~/utils/misc'
 import {MAX_FILE_SIZE} from '../events+/__event_form'

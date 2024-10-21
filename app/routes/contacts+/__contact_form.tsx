@@ -28,7 +28,7 @@ import 'react-phone-number-input/style.css'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
-import {serverOnly$} from 'vite-env-only'
+import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
 import {ContactAvatar} from '~/components/contact_avatar'
 import {ContactCustomFieldFieldset} from '~/components/contact_custom_field_fieldset'
@@ -46,6 +46,10 @@ import {
 	SelectValue,
 } from '~/components/ui/select'
 import {requireUser} from '~/utils/auth.server'
+import {
+	createToastHeaders,
+	redirectWithToast,
+} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {
@@ -58,7 +62,6 @@ import {
 	parseCustomFieldData,
 	useIsPending,
 } from '~/utils/misc'
-import {createToastHeaders, redirectWithToast} from '~/utils/toast.server'
 import {CustomFieldFormDataSchema} from '../customFields+'
 
 export const CustomFieldSchema = z.object({

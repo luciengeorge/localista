@@ -1,8 +1,8 @@
 import {captureException} from '@sentry/remix'
 import {type CurrentUser} from '~/utils/auth.server'
+import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {fetchAccount} from '~/utils/email_engine.server'
-import {redirectWithToast} from '~/utils/toast.server'
 
 export async function handleEmailCallback({
 	request,

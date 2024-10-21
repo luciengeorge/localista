@@ -3,7 +3,7 @@ import {type Params} from '@remix-run/react'
 import {BASE, PAGE_SIZE} from '~/routes/contacts'
 import {ContactFormSchema} from '~/routes/contacts+/__contact_form'
 import {requireUser} from './auth.server'
-import {contactsCookieKey, contactsStorage} from './crm.server'
+import {contactsCookieKey, contactsStorage} from './cookies/crm.server'
 import {prisma} from './db.server'
 
 export async function fetchContacts(

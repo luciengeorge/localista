@@ -25,11 +25,11 @@ import {
 import {requireUser} from '~/utils/auth.server.ts'
 import {UserSchema, redirectToQueryParam} from '~/utils/auth_schemas.ts'
 import {requireClient} from '~/utils/client.server.ts'
+import {createToastHeaders} from '~/utils/cookies/toast.server.ts'
 import {prisma} from '~/utils/db.server.ts'
 import {sendEmail} from '~/utils/email.server.ts'
 import {validatePostRequest} from '~/utils/forms.server.ts'
 import {useIsPending} from '~/utils/misc'
-import {createToastHeaders} from '~/utils/toast.server.ts'
 import {prepareVerification} from '../_auth+/verify.tsx'
 
 import {SentIcon, UserAdd01Icon} from '@hugeicons/react'
@@ -79,7 +79,6 @@ export async function loader({request}: LoaderFunctionArgs) {
 		},
 		select: {id: true, target: true},
 	})
-	// const domain = client.domains.map(domain => domain.domain)[0]
 
 	return {users, verifications, /*domain,*/ currentUser}
 }
@@ -102,16 +101,6 @@ export async function action({request}: ActionFunctionArgs) {
 				})
 				return z.NEVER
 			}
-			// const parsedEmail = parse(data.email)
-			// const domains = client.domains.map(domain => domain.domain)
-			// if (!parsedEmail.hostname || !domains.includes(parsedEmail.hostname)) {
-			// 	ctx.addIssue({
-			// 		path: ['email'],
-			// 		code: z.ZodIssueCode.custom,
-			// 		message: 'The email address must belong to your organization',
-			// 	})
-			// 	return z.NEVER
-			// }
 		}),
 		async: true,
 	})

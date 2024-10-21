@@ -6,9 +6,9 @@ import {
 	redirect,
 } from '@remix-run/node'
 import {requireUser} from '~/utils/auth.server'
+import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
-import {createToastHeaders} from '~/utils/toast.server'
 
 export async function loader({request}: LoaderFunctionArgs) {
 	await requireUser(request)

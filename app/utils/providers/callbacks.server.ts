@@ -5,14 +5,17 @@ import {
 	type ProviderNameSchema,
 } from '~/components/provider_connection_form'
 import {authenticator, type CurrentUser} from '../auth.server'
-import {connectionSessionStorage, type providers} from '../connections.server'
-import {prisma} from '../db.server'
-import {combineHeaders} from '../misc'
+import {
+	connectionSessionStorage,
+	type providers,
+} from '../cookies/connections.server'
 import {
 	destroyRedirectToHeader,
 	getRedirectCookieValue,
-} from '../redirect-cookie.server'
-import {redirectWithToast} from '../toast.server'
+} from '../cookies/redirect-cookie.server'
+import {redirectWithToast} from '../cookies/toast.server'
+import {prisma} from '../db.server'
+import {combineHeaders} from '../misc'
 import {getInstagramProfile} from './callbacks/instagram.server'
 
 export async function handleConnectionsCallback({

@@ -33,11 +33,11 @@ import {Navbar} from '~/components/navbar.tsx'
 import {ShowToast} from '~/components/show_toast.tsx'
 import {useNonce} from '~/providers/nonce_provider.ts'
 import {getUser, requireUser} from '~/utils/auth.server.ts'
-import {csrf} from '~/utils/csrf.server.ts'
+import {csrf} from '~/utils/cookies/csrf.server.ts'
+import {createToastHeaders, getToast} from '~/utils/cookies/toast.server.ts'
 import {getEnv} from '~/utils/env.server.ts'
 import {honeypot} from '~/utils/honeypot.server.ts'
 import {cn, combineHeaders} from '~/utils/misc'
-import {createToastHeaders, getToast} from '~/utils/toast.server.ts'
 
 import {parseWithZod} from '@conform-to/zod'
 import type {ShouldRevalidateFunction} from '@remix-run/react'
@@ -46,12 +46,12 @@ import posthog from 'posthog-js'
 import {useEffect} from 'react'
 import {NavbarSchema} from './components/navbar_desktop'
 import {useCurrentBreakpoint} from './hooks/use_breakpoint'
-import {validatePostRequest} from './utils/forms.server'
 import {
 	getCrmExpirationDate,
 	navbarStorage,
 	navCookieKey,
-} from './utils/navbar.server'
+} from './utils/cookies/navbar.server'
+import {validatePostRequest} from './utils/forms.server'
 
 const PROD_DOMAIN = 'https://app.localista.ai'
 
@@ -380,7 +380,7 @@ function App() {
 		<Document env={env}>
 			{toast ? <ShowToast toast={toast} /> : null}
 			<div className="flex flex-col md:flex-row w-dvw">
-				{!isPublicEventPage ? <Navbar /> : null}
+				{!isPublicEventPage ? <Navbar user={user} /> : null}
 				<div className="grow h-dvh overflow-scroll">
 					<main
 						className={cn('flex flex-col mx-auto min-h-full overflow-scroll', {

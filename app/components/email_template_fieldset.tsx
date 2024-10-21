@@ -1,5 +1,4 @@
 import {
-	getFieldsetProps,
 	getInputProps,
 	useInputControl,
 	type FieldMetadata,
@@ -13,17 +12,16 @@ import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {useSpinDelay} from 'spin-delay'
 import {match} from 'ts-pattern'
 import {type z} from 'zod'
-import {useHydrated} from '~/hooks/use_hydrated'
 import {type action as testEmailAction} from '~/routes/api+/emails+/test'
 import {
 	sampleData,
-	type TemplateSchema,
+	type TemplateFormSchema,
 	type loader as templateLoader,
 	type action as templatesAction,
 } from '~/routes/events+/$id_+/_setup+/templates+/$slug'
 import {formatAddress} from '~/utils/event_address'
 import {getEventPublicUrl} from '~/utils/misc'
-import {templatesFetcherKey} from './email_templates'
+import {templatesFetcherKey} from './email_template'
 import {ErrorList, Field} from './forms'
 import {GrapejsEditor} from './grapejs_editor'
 import {Label} from './label'
@@ -48,13 +46,14 @@ export const css = `
   `
 
 export function EmailTemplateFieldset({
-	config,
+	fields,
 }: {
-	config: FieldMetadata<z.infer<typeof TemplateSchema>>
+	fields: ReturnType<
+		FieldMetadata<z.infer<typeof TemplateFormSchema>>['getFieldset']
+	>
 }) {
 	const {event} = useLoaderData<typeof templateLoader>()
 	const eventId = event.id
-	const template = config.getFieldset()
 	const csrfToken = useAuthenticityToken()
 	const fetcher = useFetcher<typeof testEmailAction>()
 	const formFetcher = useFetcher<typeof templatesAction>({
@@ -66,19 +65,20 @@ export function EmailTemplateFieldset({
 		formFetcher.state === 'loading' || formFetcher.state === 'submitting'
 	const isFormLoading = useSpinDelay(isFormPending)
 	const isLoading = useSpinDelay(isPending)
-	const label = template.type.initialValue
-		? capitalCase(`${template.type.initialValue} template`)
+	const label = fields.type.initialValue
+		? capitalCase(`${fields.type.initialValue} template`)
 		: capitalCase('template')
 
-	const body = useInputControl(template.body)
-	const timeRelation = useInputControl(template.timeRelation)
-	const relativeness = useInputControl(template.relativeness)
-	const reference = useInputControl(template.reference)
-	const [subject, setSubject] = useState(template.subject.initialValue)
+	const body = useInputControl(fields.body)
+	const rawBody = useInputControl(fields.rawBody)
+	const timeRelation = useInputControl(fields.timeRelation)
+	const relativeness = useInputControl(fields.relativeness)
+	const reference = useInputControl(fields.reference)
+	const sendAt = useInputControl(fields.sendAt)
+	const [subject, setSubject] = useState(fields.subject.initialValue)
 	const [previewText, setPreviewText] = useState(
-		template.previewText.initialValue,
+		fields.previewText.initialValue,
 	)
-	const hydrated = useHydrated()
 	const ref = useRef<HTMLIFrameElement>(null)
 	const sendTestEmail = useCallback(() => {
 		const formData = new FormData()
@@ -123,188 +123,205 @@ export function EmailTemplateFieldset({
 	}, [adjustSize])
 
 	return (
-		<fieldset {...getFieldsetProps(config)} className="grow">
-			{template.id.initialValue ? (
-				<input {...getInputProps(template.id, {type: 'hidden'})} />
-			) : null}
-			<input {...getInputProps(template.type, {type: 'hidden'})} />
-			<input {...getInputProps(template.channel, {type: 'hidden'})} />
-			<input {...getInputProps(template.eventId, {type: 'hidden'})} />
-			<input {...getInputProps(template.body, {type: 'hidden'})} />
-			<input {...getInputProps(template.rawBody, {type: 'hidden'})} />
-			<input {...getInputProps(template.timeRelation, {type: 'hidden'})} />
-			<input {...getInputProps(template.relativeness, {type: 'hidden'})} />
-			<input {...getInputProps(template.reference, {type: 'hidden'})} />
-			<input {...getInputProps(template.days, {type: 'hidden'})} />
-			<input {...getInputProps(template.sendAt, {type: 'hidden'})} />
+		<div className="grow">
+			<input {...getInputProps(fields.type, {type: 'hidden'})} />
+			<input {...getInputProps(fields.channel, {type: 'hidden'})} />
+			<input {...getInputProps(fields.eventId, {type: 'hidden'})} />
+			<input
+				{...getInputProps(fields.body, {type: 'hidden'})}
+				defaultValue={body.value}
+			/>
+			<input
+				{...getInputProps(fields.rawBody, {type: 'hidden'})}
+				defaultValue={rawBody.value}
+			/>
+			<input
+				{...getInputProps(fields.timeRelation, {type: 'hidden'})}
+				defaultValue={timeRelation.value}
+			/>
+			<input
+				{...getInputProps(fields.relativeness, {type: 'hidden'})}
+				defaultValue={relativeness.value}
+			/>
+			<input
+				{...getInputProps(fields.reference, {type: 'hidden'})}
+				defaultValue={reference.value}
+			/>
+			<input {...getInputProps(fields.days, {type: 'hidden'})} />
+			<input
+				{...getInputProps(fields.sendAt, {type: 'hidden'})}
+				defaultValue={sendAt.value}
+			/>
 
 			<div className="flex flex-col">
 				<span className="text-xl font-semibold">{label}</span>
 				<TemplateVariables variables={sampleData} />
 			</div>
-			{hydrated ? (
-				<>
-					<div className="mt-3">
-						<Label>Schedule email</Label>
-						<div className="flex items-start gap-3 mt-2">
-							<div>
-								<Select
-									value={relativeness.value}
-									onValueChange={relativeness.change}
-								>
-									<SelectTrigger className="w-max min-w-[180px]">
-										<SelectValue placeholder="Select a time frame" />
-									</SelectTrigger>
-									<SelectContent>
-										{Object.values(Relativeness).map(rel => (
-											<SelectItem key={rel} value={rel}>
-												{capitalCase(rel)}
-											</SelectItem>
-										))}
-									</SelectContent>
-								</Select>
-								<div className="min-h-[32px] px-4 pb-3 pt-1">
-									<ErrorList errors={template.relativeness.errors} />
-								</div>
-							</div>
-							{match(relativeness.value)
-								.with(Relativeness.NOW, () => null)
-								.with(Relativeness.IN, () => (
-									<>
-										<Field
-											inputProps={{
-												...getInputProps(template.days, {
-													type: 'number',
-												}),
-												placeholder: 'Days',
-											}}
-											labelProps={{
-												htmlFor: template.days.id,
-											}}
-											labelWrapperClassName="px-1 mt-0 flex"
-											suffix="days"
-											errors={template.days.errors}
-										/>
-										<div>
-											<Select
-												value={timeRelation.value}
-												onValueChange={timeRelation.change}
-											>
-												<SelectTrigger className="w-max min-w-[180px]">
-													<SelectValue placeholder="Select time relation" />
-												</SelectTrigger>
-												<SelectContent>
-													{Object.values(TimeRelation).map(timeRelation => (
-														<SelectItem key={timeRelation} value={timeRelation}>
-															{capitalCase(timeRelation)}
-														</SelectItem>
-													))}
-												</SelectContent>
-											</Select>
-											<div className="min-h-[32px] px-4 pb-3 pt-1">
-												<ErrorList errors={template.timeRelation.errors} />
-											</div>
-										</div>
-										<div>
-											<Select
-												value={reference.value}
-												onValueChange={reference.change}
-											>
-												<SelectTrigger className="w-max min-w-[180px]">
-													<SelectValue placeholder="Select reference" />
-												</SelectTrigger>
-												<SelectContent>
-													{Object.values(Reference).map(reference => (
-														<SelectItem key={reference} value={reference}>
-															{capitalCase(reference)}
-														</SelectItem>
-													))}
-												</SelectContent>
-											</Select>
-											<div className="min-h-[32px] px-4 pb-3 pt-1">
-												<ErrorList errors={template.reference.errors} />
-											</div>
-										</div>
-									</>
-								))
-								.with(Relativeness.ON, () => (
-									<>
-										<DateTimePicker
-											startDate={template.sendAt}
-											endDate={template.sendAt}
-											isSingleDay={true}
-										/>
-										<span className="h-9 flex items-center">
-											{event.timezone}
-										</span>
-									</>
-								))
-								.run()}
+
+			<div className="mt-3">
+				<Label>Schedule email</Label>
+				<div className="flex items-start gap-3 mt-2">
+					<div>
+						<Select
+							value={relativeness.value}
+							onValueChange={relativeness.change}
+						>
+							<SelectTrigger className="w-max min-w-[180px]">
+								<SelectValue placeholder="Select a time frame" />
+							</SelectTrigger>
+							<SelectContent>
+								{Object.values(Relativeness).map(rel => (
+									<SelectItem key={rel} value={rel}>
+										{capitalCase(rel)}
+									</SelectItem>
+								))}
+							</SelectContent>
+						</Select>
+						<div className="min-h-[32px] px-4 pb-3 pt-1">
+							<ErrorList errors={fields.relativeness.errors} />
 						</div>
 					</div>
+					{match(relativeness.value)
+						.with(Relativeness.NOW, () => null)
+						.with(Relativeness.IN, () => (
+							<>
+								<Field
+									inputProps={{
+										...getInputProps(fields.days, {
+											type: 'number',
+										}),
+										placeholder: 'Days',
+									}}
+									labelProps={{
+										htmlFor: fields.days.id,
+									}}
+									labelWrapperClassName="px-1 mt-0 flex"
+									suffix="days"
+									errors={fields.days.errors}
+								/>
+								<div>
+									<Select
+										value={timeRelation.value}
+										onValueChange={timeRelation.change}
+									>
+										<SelectTrigger className="w-max min-w-[180px]">
+											<SelectValue placeholder="Select time relation" />
+										</SelectTrigger>
+										<SelectContent>
+											{Object.values(TimeRelation).map(timeRelation => (
+												<SelectItem key={timeRelation} value={timeRelation}>
+													{capitalCase(timeRelation)}
+												</SelectItem>
+											))}
+										</SelectContent>
+									</Select>
+									<div className="min-h-[32px] px-4 pb-3 pt-1">
+										<ErrorList errors={fields.timeRelation.errors} />
+									</div>
+								</div>
+								<div>
+									<Select
+										value={reference.value}
+										onValueChange={reference.change}
+									>
+										<SelectTrigger className="w-max min-w-[180px]">
+											<SelectValue placeholder="Select reference" />
+										</SelectTrigger>
+										<SelectContent>
+											{Object.values(Reference).map(reference => (
+												<SelectItem key={reference} value={reference}>
+													{capitalCase(reference)}
+												</SelectItem>
+											))}
+										</SelectContent>
+									</Select>
+									<div className="min-h-[32px] px-4 pb-3 pt-1">
+										<ErrorList errors={fields.reference.errors} />
+									</div>
+								</div>
+							</>
+						))
+						.with(Relativeness.ON, () => (
+							<>
+								<DateTimePicker
+									startDateValue={sendAt.value}
+									changeStartDateValue={sendAt.change}
+									startDate={fields.sendAt}
+									endDate={fields.sendAt}
+									endDateValue={sendAt.value}
+									changeEndDateValue={sendAt.change}
+									isSingleDay
+								/>
+								<span className="h-9 flex items-center">{event.timezone}</span>
+							</>
+						))
+						.otherwise(() => null)}
+				</div>
+			</div>
 
-					<Field
-						inputProps={{
-							...getInputProps(template.subject, {
-								type: 'text',
-							}),
-							placeholder: 'Subject line',
-							onChange: e => setSubject(e.target.value),
-						}}
-						labelProps={{
-							children: 'Subject',
-							htmlFor: template.subject.id,
-						}}
-						labelWrapperClassName="flex"
-						errors={template.subject.errors}
-					/>
-					<Field
-						inputProps={{
-							...getInputProps(template.previewText, {
-								type: 'text',
-							}),
-							placeholder: 'Pre header',
-							onChange: e => setPreviewText(e.target.value),
-						}}
-						labelProps={{
-							children: 'Preview text',
-							htmlFor: template.previewText.id,
-						}}
-						labelWrapperClassName="flex"
-						errors={template.previewText.errors}
-					/>
+			<Field
+				inputProps={{
+					...getInputProps(fields.subject, {
+						type: 'text',
+					}),
+					placeholder: 'Subject line',
+					onChange: e => setSubject(e.target.value),
+					className: 'max-w-screen-sm',
+				}}
+				labelProps={{
+					children: 'Subject',
+					htmlFor: fields.subject.id,
+				}}
+				labelWrapperClassName="flex"
+				errors={fields.subject.errors}
+			/>
+			<Field
+				inputProps={{
+					...getInputProps(fields.previewText, {
+						type: 'text',
+					}),
+					placeholder: 'Pre header',
+					onChange: e => setPreviewText(e.target.value),
+					className: 'max-w-screen-sm',
+				}}
+				labelProps={{
+					children: 'Preview text',
+					htmlFor: fields.previewText.id,
+				}}
+				labelWrapperClassName="flex"
+				errors={fields.previewText.errors}
+			/>
 
-					<GrapejsEditor
-						data={data}
-						body={template.body}
-						rawBody={template.rawBody}
+			<GrapejsEditor
+				data={data}
+				bodyValue={body.value}
+				changeBodyValue={body.change}
+				rawBodyValue={rawBody.value}
+				changeRawBodyValue={rawBody.change}
+			/>
+
+			<div className="mt-3 flex gap-3 justify-end">
+				<Button
+					type="button"
+					variant="default"
+					onClick={sendTestEmail}
+					disabled={isPending}
+					className="items-center gap-2"
+				>
+					<span>Send test email</span>
+					<Spinner
+						active={isLoading}
+						className="[&>path]:fill-gray-400 size-4"
 					/>
-					<div className="mt-3 flex gap-3 justify-end">
-						<Button
-							type="button"
-							variant="default"
-							onClick={sendTestEmail}
-							disabled={isPending}
-							className="items-center gap-2"
-						>
-							<span>Send test email</span>
-							<Spinner
-								active={isLoading}
-								className="[&>path]:fill-gray-400 size-4"
-							/>
-						</Button>
-						<Button
-							type="submit"
-							disabled={isFormPending}
-							className="flex items-center justify-center gap-3"
-						>
-							Save <Spinner active={isFormLoading} />
-						</Button>
-					</div>
-				</>
-			) : (
-				<Spinner active className="[&>path]:fill-primary size-6" />
-			)}
-		</fieldset>
+				</Button>
+				<Button
+					type="submit"
+					disabled={isFormPending}
+					className="flex items-center justify-center gap-3"
+				>
+					Save <Spinner active={isFormLoading} />
+				</Button>
+			</div>
+		</div>
 	)
 }

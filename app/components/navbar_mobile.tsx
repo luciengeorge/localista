@@ -4,6 +4,7 @@ import {useState} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {match} from 'ts-pattern'
+import {z} from 'zod'
 import {type loader as rootLoader} from '~/root'
 import {cn} from '~/utils/misc'
 import {CommandMenu} from './command_menu'
@@ -15,32 +16,36 @@ import {
 	SheetTrigger,
 } from './ui/sheet'
 
-interface ButtonLinkInterface {
-	text: string
-	Icon: React.FC<
-		Omit<HugeiconsProps, 'ref'> & React.RefAttributes<SVGSVGElement>
-	>
-	type: 'button'
-}
+const IconSchema = z.custom<
+	React.FC<Omit<HugeiconsProps, 'ref'> & React.RefAttributes<SVGSVGElement>>
+>(
+	value => {
+		return typeof value === 'function' || value instanceof Function
+	},
+	{
+		message: 'Must be a valid React functional component',
+	},
+)
+export const NavLinksSchema = z.array(
+	z
+		.object({
+			text: z.string(),
+			Icon: IconSchema,
+			type: z.literal('link'),
+			to: z.string(),
+		})
+		.or(
+			z.object({
+				text: z.string(),
+				Icon: IconSchema,
+				type: z.literal('button'),
+			}),
+		),
+)
 
-interface NavigationLinkInterface {
-	text: string
-	Icon: React.FC<
-		Omit<HugeiconsProps, 'ref'> & React.RefAttributes<SVGSVGElement>
-	>
-	type: 'link'
-	to: string
-}
+const SIDE = 'left'
 
-export type NavItemProp = ButtonLinkInterface | NavigationLinkInterface
-
-export interface NavbarProps {
-	links: readonly NavItemProp[]
-}
-
-const side = 'left'
-
-export function NavbarMobile({links}: NavbarProps) {
+export function NavbarMobile({links}: {links: z.infer<typeof NavLinksSchema>}) {
 	const {user} = useLoaderData<typeof rootLoader>()
 	const [open, setOpen] = useState(false)
 	const [sheetOpen, setSheetOpen] = useState(false)
@@ -55,7 +60,7 @@ export function NavbarMobile({links}: NavbarProps) {
 				<SheetTrigger className="p-6">
 					<Menu02Icon />
 				</SheetTrigger>
-				<SheetContent className="bg-white flex flex-col h-full" side={side}>
+				<SheetContent className="bg-white flex flex-col h-full" side={SIDE}>
 					<SheetHeader className="items-start">
 						<SheetTitle className="text-left">
 							<div className="whitespace-nowrap overflow-hidden font-semibold flex items-center justify-center gap-3">

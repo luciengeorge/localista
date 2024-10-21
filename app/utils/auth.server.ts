@@ -5,12 +5,15 @@ import {Authenticator} from 'remix-auth'
 import {safeRedirect} from 'remix-utils/safe-redirect'
 import {type z} from 'zod'
 import {type OnboardingFormSchema} from './auth_schemas.ts'
-import {connectionSessionStorage, providers} from './connections.server.ts'
+import {
+	connectionSessionStorage,
+	providers,
+} from './cookies/connections.server.ts'
+import {sessionStorage} from './cookies/session.server.ts'
+import {redirectWithToast, type ToastInput} from './cookies/toast.server.ts'
 import {prisma} from './db.server.ts'
 import {combineResponseInits} from './misc'
 import {type ProviderUser} from './providers/provider.ts'
-import {sessionStorage} from './session.server.ts'
-import {redirectWithToast, type ToastInput} from './toast.server.ts'
 
 const SESSION_EXPIRATION_TIME = 1000 * 60 * 60 * 24 * 30 // 30 days
 export const getSessionExpirationDate = () =>
@@ -186,6 +189,7 @@ export async function getUser(request: Request) {
 			email: true,
 			firstName: true,
 			lastName: true,
+			admin: true,
 			client: {select: {id: true}},
 		},
 	})
@@ -233,6 +237,7 @@ export async function requireUser(request: Request) {
 			email: true,
 			firstName: true,
 			lastName: true,
+			admin: true,
 			client: {select: {id: true}},
 		},
 		where: {id: userId},
@@ -254,6 +259,14 @@ export async function requireUser(request: Request) {
 		throw await logout({request})
 	}
 
+	return {user, client}
+}
+
+export async function requireAdmin(request: Request) {
+	const {user, client} = await requireUser(request)
+	if (!user.admin) {
+		throw new Response(null, {status: 404})
+	}
 	return {user, client}
 }
 

@@ -32,11 +32,15 @@ import {
 } from '~/routes/contacts'
 import {requireUser} from '~/utils/auth.server'
 import {fetchContacts} from '~/utils/contacts.server'
-import {contactsStorage, crmCookieKey, crmStorage} from '~/utils/crm.server'
+import {
+	contactsStorage,
+	crmCookieKey,
+	crmStorage,
+} from '~/utils/cookies/crm.server'
+import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {cn} from '~/utils/misc'
-import {redirectWithToast} from '~/utils/toast.server'
 import {ContactSchema} from '../contacts_+/import'
 
 export type Member = Pick<GroupMember, 'id'> & {

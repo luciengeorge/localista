@@ -3,9 +3,9 @@ import {type ActionFunctionArgs} from '@remix-run/node'
 import {capitalCase} from 'change-case'
 import {safeRedirect} from 'remix-utils/safe-redirect'
 import {requireUser} from '~/utils/auth.server'
+import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
-import {redirectWithToast} from '~/utils/toast.server'
 
 export async function action({request, params}: ActionFunctionArgs) {
 	await requireUser(request)

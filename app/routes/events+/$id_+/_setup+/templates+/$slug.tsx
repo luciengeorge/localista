@@ -2,11 +2,8 @@ import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
 import {
 	Channel,
-	type Prisma,
 	Reference,
 	Relativeness,
-	Segment,
-	type Template,
 	TemplateType,
 	TimeRelation,
 } from '@prisma/client'
@@ -19,19 +16,25 @@ import {
 import {useLoaderData, useSearchParams} from '@remix-run/react'
 import {captureException} from '@sentry/remix'
 import {capitalCase} from 'change-case'
-import {format, isBefore} from 'date-fns'
-import {fromZonedTime, toZonedTime} from 'date-fns-tz'
+import {isBefore} from 'date-fns'
+import {fromZonedTime} from 'date-fns-tz'
 import {useCallback} from 'react'
 import {match} from 'ts-pattern'
 import {z} from 'zod'
-import {EmailTemplates} from '~/components/email_templates'
+import {EmailTemplate} from '~/components/email_template'
 import {Tabs, TabsContent, TabsList, TabsTrigger} from '~/components/ui/tabs'
-import {DATE_FORMAT} from '~/routes/events+/__event_form'
 import {upsertCommunicationTask} from '~/tasks/upsert_communication_task'
 import {requireUser} from '~/utils/auth.server'
+import {
+	channelKey,
+	eventIdKey,
+	skippedKey,
+	templateSessionStorage,
+	typeKey,
+} from '~/utils/cookies/template.server'
+import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
-import {createToastHeaders} from '~/utils/toast.server'
 
 export const sampleData = {
 	firstName: 'Austin',
@@ -62,13 +65,12 @@ export const handle = {
 	breadcrumb: ({slug}: {slug: string}) => <span>{slug}</span>,
 }
 
-export const TemplateSchema = z.object({
-	id: z.string().optional(),
+export const TemplateFormSchema = z.object({
 	type: z.nativeEnum(TemplateType),
-	body: z.string().optional(),
-	rawBody: z.string().optional(),
-	subject: z.string().optional(),
-	previewText: z.string().optional(),
+	body: z.string(),
+	rawBody: z.string(),
+	subject: z.string(),
+	previewText: z.string(),
 	channel: z.nativeEnum(Channel),
 	eventId: z.string(),
 	// segments: z.array(z.nativeEnum(Segment)),
@@ -79,55 +81,11 @@ export const TemplateSchema = z.object({
 	sendAt: z.date().optional(),
 })
 
-export const TemplateFormSchema = z.object({
-	templates: z.array(TemplateSchema),
-})
-
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 
-export function getDefaultTemplatesValue({
-	templates,
-	slug,
-	eventId,
-	type,
-	timezone,
-}: {
-	templates: LoaderReturnType['templates']
-	slug: z.infer<typeof SlugSchema>
-	eventId: string
-	type: TemplateType
-	timezone: string
-}) {
-	if (templates.length === 0) {
-		return [
-			{
-				id: null,
-				type,
-				body: undefined,
-				rawBody: undefined,
-				subject: null,
-				previewText: null,
-				channel: getCommunicationChannel(slug),
-				segment: Segment.ALL,
-				relativeness: Relativeness.NOW,
-				timeRelation: undefined,
-				days: 0,
-				reference: undefined,
-				sendAt: new Date(),
-				eventId,
-			},
-		]
-	}
-	return templates.map(template => ({
-		...template,
-		sendAt: template.sendAt
-			? format(toZonedTime(template.sendAt, timezone), DATE_FORMAT)
-			: undefined,
-		rawBody: template.rawBody ? JSON.stringify(template.rawBody) : undefined,
-	}))
-}
-
-function getCommunicationChannel(slug: z.infer<typeof SlugSchema>): Channel {
+export function getCommunicationChannel(
+	slug: z.infer<typeof SlugSchema>,
+): Channel {
 	switch (slug) {
 		case SlugSchema.Enum.instagram:
 			return Channel.INSTAGRAM
@@ -179,9 +137,11 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const {user} = await requireUser(request)
 
 	const slug = params.slug
+	invariantResponse(slug, 'Slug is required', {status: 400})
+
 	const eventId = params.id
 	invariantResponse(eventId, 'Event ID is required', {status: 400})
-	invariantResponse(slug, 'Slug is required', {status: 400})
+
 	const event = await prisma.event.findUnique({
 		where: {id: eventId},
 		select: {
@@ -212,16 +172,19 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 
 	const result = SlugSchema.safeParse(slug)
 	invariantResponse(result.success, 'Invalid slug', {status: 400})
+
 	const url = new URL(request.url)
 	const tab = url.searchParams.get('tab') || TemplateType.INVITATION
 	const tabResult = TemplateTypeSchema.safeParse(tab)
 	invariantResponse(tabResult.success, 'Invalid tab', {status: 400})
 
-	const templates = await prisma.template.findMany({
+	const template = await prisma.template.findUnique({
 		where: {
-			channel: getCommunicationChannel(result.data),
-			eventId,
-			type: tabResult.data,
+			eventId_type_channel: {
+				channel: getCommunicationChannel(result.data),
+				eventId,
+				type: tabResult.data,
+			},
 		},
 		select: {
 			id: true,
@@ -237,16 +200,38 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			timeRelation: true,
 			reference: true,
 			sendAt: true,
-			segments: true,
 		},
 	})
 
+	const templates = template
+		? []
+		: await prisma.template.findMany({
+				where: {
+					eventId: null,
+					type: null,
+					NOT: {
+						name: null,
+					},
+				},
+			})
+
+	const templateSession = await templateSessionStorage.getSession(
+		request.headers.get('cookie'),
+	)
+	const skippedTemplateSelection =
+		templateSession.get(skippedKey) &&
+		templateSession.get(eventIdKey) === event.id &&
+		templateSession.get(channelKey) === getCommunicationChannel(result.data) &&
+		templateSession.get(typeKey) === tabResult.data
+
 	return {
 		slug: result.data,
-		templates,
+		template,
 		event,
-		userId: user.id,
+		user,
 		tab: tabResult.data,
+		templates,
+		skippedTemplateSelection,
 	}
 }
 
@@ -268,158 +253,128 @@ export async function action({request, params}: ActionFunctionArgs) {
 		},
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
-	const submission = parseWithZod(formData, {
-		schema: TemplateFormSchema.transform((data, ctx) => {
-			for (const [index, template] of data.templates.entries()) {
-				if (
-					template.channel === Channel.EMAIL &&
-					Boolean(template.body && !template.subject)
-				) {
-					ctx.addIssue({
-						code: z.ZodIssueCode.custom,
-						message: 'Subject is required',
-						path: ['templates', index, 'subject'],
-					})
-					return z.NEVER
-				}
-				if (template.relativeness === Relativeness.ON && !template.sendAt) {
-					ctx.addIssue({
-						code: z.ZodIssueCode.custom,
-						message: 'Send at is required',
-						path: ['templates', index, 'sendAt'],
-					})
-					return z.NEVER
-				}
-				if (
-					template.relativeness === Relativeness.ON &&
-					template.sendAt &&
-					isBefore(template.sendAt, new Date())
-				) {
-					ctx.addIssue({
-						code: z.ZodIssueCode.custom,
-						message: 'Send at cannot be in the past',
-						path: ['templates', index, 'sendAt'],
-					})
-					return z.NEVER
-				}
-				if (template.relativeness === Relativeness.IN && !template.days) {
-					ctx.addIssue({
-						code: z.ZodIssueCode.custom,
-						message: 'Days is required',
-						path: ['templates', index, 'days'],
-					})
-					return z.NEVER
-				}
-				if (
-					template.relativeness === Relativeness.IN &&
-					!template.timeRelation
-				) {
-					ctx.addIssue({
-						code: z.ZodIssueCode.custom,
-						message: 'Time relation is required',
-						path: ['templates', index, 'timeRelation'],
-					})
-					return z.NEVER
-				}
-				if (template.relativeness === Relativeness.IN && !template.reference) {
-					ctx.addIssue({
-						code: z.ZodIssueCode.custom,
-						message: 'Reference is required',
-						path: ['templates', index, 'reference'],
-					})
-					return z.NEVER
-				}
-
-				if (
-					(template.reference === Reference.INVITATION_EMAIL &&
-						template.type === TemplateType.INVITATION) ||
-					(template.reference === Reference.FOLLOW_UP_EMAIL &&
-						template.type === TemplateType.FOLLOW_UP)
-				) {
-					ctx.addIssue({
-						code: z.ZodIssueCode.custom,
-						message: 'Template cannot reference itself',
-						path: ['templates', index, 'reference'],
-					})
-					return z.NEVER
-				}
-				if (
-					template.reference === Reference.FOLLOW_UP_EMAIL &&
-					template.type === TemplateType.INVITATION
-				) {
-					ctx.addIssue({
-						code: z.ZodIssueCode.custom,
-						message: 'Invitation template cannot reference follow up template',
-						path: ['templates', index, 'reference'],
-					})
-					return z.NEVER
-				}
-				const existingInvitationTemplate = event.templates.find(
-					t => t.type === TemplateType.INVITATION,
-				)
-				if (
-					template.reference === Reference.INVITATION_EMAIL &&
-					!existingInvitationTemplate
-				) {
-					ctx.addIssue({
-						code: z.ZodIssueCode.custom,
-						message: 'Invitation template is required',
-						path: ['templates', index, 'reference'],
-					})
-					return z.NEVER
-				}
-				const existingFollowUpTemplate = event.templates.find(
-					t => t.type === TemplateType.FOLLOW_UP,
-				)
-				if (
-					template.reference === Reference.FOLLOW_UP_EMAIL &&
-					!existingFollowUpTemplate
-				) {
-					ctx.addIssue({
-						code: z.ZodIssueCode.custom,
-						message: 'Follow up template is required',
-						path: ['templates', index, 'reference'],
-					})
-					return z.NEVER
-				}
+	const submission = await parseWithZod(formData, {
+		schema: TemplateFormSchema.transform(async (data, ctx) => {
+			if (data.relativeness === Relativeness.ON && !data.sendAt) {
+				ctx.addIssue({
+					code: z.ZodIssueCode.custom,
+					message: 'Send at is required',
+					path: ['sendAt'],
+				})
+				return z.NEVER
 			}
+			if (
+				data.relativeness === Relativeness.ON &&
+				data.sendAt &&
+				isBefore(data.sendAt, new Date())
+			) {
+				ctx.addIssue({
+					code: z.ZodIssueCode.custom,
+					message: 'Send at cannot be in the past',
+					path: ['sendAt'],
+				})
+				return z.NEVER
+			}
+			if (data.relativeness === Relativeness.IN && !data.days) {
+				ctx.addIssue({
+					code: z.ZodIssueCode.custom,
+					message: 'Days is required',
+					path: ['days'],
+				})
+				return z.NEVER
+			}
+			if (data.relativeness === Relativeness.IN && !data.timeRelation) {
+				ctx.addIssue({
+					code: z.ZodIssueCode.custom,
+					message: 'Time relation is required',
+					path: ['timeRelation'],
+				})
+				return z.NEVER
+			}
+			if (data.relativeness === Relativeness.IN && !data.reference) {
+				ctx.addIssue({
+					code: z.ZodIssueCode.custom,
+					message: 'Reference is required',
+					path: ['reference'],
+				})
+				return z.NEVER
+			}
+
+			if (
+				(data.reference === Reference.INVITATION_EMAIL &&
+					data.type === TemplateType.INVITATION) ||
+				(data.reference === Reference.FOLLOW_UP_EMAIL &&
+					data.type === TemplateType.FOLLOW_UP)
+			) {
+				ctx.addIssue({
+					code: z.ZodIssueCode.custom,
+					message: 'Template cannot reference itself',
+					path: ['reference'],
+				})
+				return z.NEVER
+			}
+			if (
+				data.reference === Reference.FOLLOW_UP_EMAIL &&
+				data.type === TemplateType.INVITATION
+			) {
+				ctx.addIssue({
+					code: z.ZodIssueCode.custom,
+					message: 'Invitation template cannot reference follow up template',
+					path: ['reference'],
+				})
+				return z.NEVER
+			}
+			const existingInvitationTemplate = event.templates.find(
+				t => t.type === TemplateType.INVITATION,
+			)
+			if (
+				data.reference === Reference.INVITATION_EMAIL &&
+				!existingInvitationTemplate
+			) {
+				ctx.addIssue({
+					code: z.ZodIssueCode.custom,
+					message: 'Invitation template is required',
+					path: ['reference'],
+				})
+				return z.NEVER
+			}
+			const existingFollowUpTemplate = event.templates.find(
+				t => t.type === TemplateType.FOLLOW_UP,
+			)
+			if (
+				data.reference === Reference.FOLLOW_UP_EMAIL &&
+				!existingFollowUpTemplate
+			) {
+				ctx.addIssue({
+					code: z.ZodIssueCode.custom,
+					message: 'Follow up template is required',
+					path: ['reference'],
+				})
+				return z.NEVER
+			}
+
+			const existingTemplate = await prisma.template.findUnique({
+				where: {
+					eventId_type_channel: {
+						eventId,
+						channel: data.channel,
+						type: data.type,
+					},
+				},
+				select: {id: true},
+			})
+
+			const rawBody = data.rawBody ? JSON.parse(data.rawBody) : undefined
+			const body = data.body?.trim().replace(/\n/g, '')
 			return {
-				templates: data.templates
-					.map(template => {
-						const rawBody = template.rawBody
-							? JSON.parse(template.rawBody)
-							: undefined
-						const body = template.body?.trim().replace(/\n/g, '')
-						return {
-							...template,
-							sendAt: template.sendAt
-								? fromZonedTime(template.sendAt, event.timezone)
-								: null,
-							body,
-							rawBody: {...rawBody, html: body},
-						}
-					})
-					.filter(template => template.body) as Array<
-					Pick<
-						Template,
-						| 'id'
-						| 'body'
-						| 'channel'
-						| 'type'
-						| 'eventId'
-						| 'subject'
-						| 'previewText'
-						| 'relativeness'
-						| 'days'
-						| 'timeRelation'
-						| 'reference'
-						| 'sendAt'
-					> & {
-						rawBody: Prisma.JsonObject
-					}
-				>,
+				...data,
+				id: existingTemplate?.id,
+				sendAt: data.sendAt ? fromZonedTime(data.sendAt, event.timezone) : null,
+				body,
+				rawBody: {...rawBody, html: body},
 			}
 		}),
+		async: true,
 	})
 
 	if (submission.status !== 'success') {
@@ -433,13 +388,13 @@ export async function action({request, params}: ActionFunctionArgs) {
 				headers: await createToastHeaders({
 					status: 'error',
 					title: 'Error',
-					description: 'Failed to save templates',
+					description: 'Failed to save template',
 				}),
 			},
 		)
 	}
 
-	const {templates} = submission.value
+	const templateData = submission.value
 	const slug = params.slug
 	const result = SlugSchema.safeParse(slug)
 	invariantResponse(result.success, 'Invalid slug', {status: 400})
@@ -455,41 +410,33 @@ export async function action({request, params}: ActionFunctionArgs) {
 	})
 
 	try {
-		const savedTemplates = await Promise.all(
-			templates.map(async template => {
-				return await prisma.template.upsert({
-					where: {id: template.id || '__new_template__'},
-					create: template,
-					update: template,
-					select: {
-						id: true,
-						channel: true,
-						type: true,
-						relativeness: true,
-						days: true,
-						timeRelation: true,
-						reference: true,
-						sendAt: true,
-					},
-				})
-			}),
-		)
+		const template = await prisma.template.upsert({
+			where: {id: templateData.id || '__new_template__'},
+			create: templateData,
+			update: templateData,
+			select: {
+				id: true,
+				channel: true,
+				type: true,
+				relativeness: true,
+				days: true,
+				timeRelation: true,
+				reference: true,
+				sendAt: true,
+			},
+		})
 
-		if (savedTemplates.length > 0 && guests.length > 0) {
-			await Promise.all(
-				savedTemplates.map(async template => {
-					return upsertCommunicationTask.batchTrigger(
-						guests
-							.filter(guest => guest.channel === template.channel)
-							.map(guest => ({
-								payload: {
-									guestId: guest.id,
-									template,
-									channel: template.channel,
-								},
-							})),
-					)
-				}),
+		if (template && guests.length > 0) {
+			void upsertCommunicationTask.batchTrigger(
+				guests
+					.filter(guest => guest.channel === template.channel)
+					.map(guest => ({
+						payload: {
+							guestId: guest.id,
+							template,
+							channel: template.channel,
+						},
+					})),
 			)
 		}
 	} catch (e) {
@@ -504,7 +451,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 				headers: await createToastHeaders({
 					status: 'error',
 					title: 'Error',
-					description: 'Failed to save templates',
+					description: 'Failed to save template',
 				}),
 			},
 		)
@@ -515,7 +462,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 		headers: await createToastHeaders({
 			status: 'success',
 			title: 'Templates saved',
-			description: 'Your templates have been saved successfully',
+			description: 'Your template was saved successfully',
 		}),
 	})
 }
@@ -555,7 +502,7 @@ export default function Template() {
 						// .with(SlugSchema.Enum.instagram, () => (
 						// 	<InstagramTemplates slug={slug} eventId={eventId} templates={templates} type={tab} timezone={event.timezone} />
 						// ))
-						.with(SlugSchema.Enum.email, () => <EmailTemplates type={tab} />)
+						.with(SlugSchema.Enum.email, () => <EmailTemplate type={tab} />)
 						.otherwise(slug => (
 							<div className="flex justify-center items-center grow">
 								<h1>{slug} templates are not supported yet 🚧</h1>

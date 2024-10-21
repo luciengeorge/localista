@@ -50,6 +50,8 @@ import {
 } from '~/components/ui/dialog'
 import {Popover, PopoverContent, PopoverTrigger} from '~/components/ui/popover'
 import {getUser} from '~/utils/auth.server'
+import {rsvpKey, rsvpStorage} from '~/utils/cookies/rsvp.server'
+import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {sendEmail} from '~/utils/email.server'
 import {formatAddress} from '~/utils/event_address'
@@ -62,8 +64,6 @@ import {
 	getEventPublicUrl,
 	getLocaleFromRequest,
 } from '~/utils/misc'
-import {rsvpKey, rsvpStorage} from '~/utils/rsvp.server'
-import {createToastHeaders} from '~/utils/toast.server'
 
 export const RsvpSchema = z.object({
 	token: z.string().optional(),

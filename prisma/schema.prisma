@@ -60,6 +60,7 @@ model User {
   messages     Message[]
   emailAccount EmailAccount?
   events       Event[]
+  admin        Boolean       @default(false)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -436,14 +437,15 @@ model ContactTag {
 
 model Template {
   id           String        @id @default(cuid())
-  type         TemplateType
+  name         String?
+  type         TemplateType?
   body         String
   rawBody      Json?
   subject      String?
   previewText  String?
   channel      Channel
-  eventId      String
-  event        Event         @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  eventId      String?
+  event        Event?        @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   segments     Segment[]     @default([ALL])
   relativeness Relativeness? @default(NOW)
   days         Int?

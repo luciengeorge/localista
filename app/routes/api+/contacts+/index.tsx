@@ -1,8 +1,8 @@
 import {type ActionFunctionArgs, type LoaderFunctionArgs} from '@remix-run/node'
 import {requireUser} from '~/utils/auth.server'
-import {contactsCookieKey, contactsStorage} from '~/utils/crm.server'
+import {contactsCookieKey, contactsStorage} from '~/utils/cookies/crm.server'
+import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
-import {redirectWithToast} from '~/utils/toast.server'
 
 export async function loader({request}: LoaderFunctionArgs) {
 	const {client} = await requireUser(request)

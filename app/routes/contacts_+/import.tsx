@@ -27,7 +27,7 @@ import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {safeRedirect} from 'remix-utils/safe-redirect'
 import stringSimilarity from 'string-similarity'
-import {serverOnly$} from 'vite-env-only'
+import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
 import {
 	ContactImportForm,
@@ -46,11 +46,11 @@ import {
 	type ImageToUploadSchema,
 } from '~/tasks/batch_upload_cloudflare_images_task'
 import {requireUser} from '~/utils/auth.server'
+import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {getCode} from '~/utils/currencies'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {cn, isEmpty, isNotEmpty} from '~/utils/misc'
-import {redirectWithToast} from '~/utils/toast.server'
 
 export const MatchesSchema = z.record(z.string(), z.string().optional())
 export const RowSchema = z.record(z.string(), z.any().optional())

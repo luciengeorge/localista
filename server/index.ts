@@ -152,6 +152,7 @@ app.use(
 					'https://fonts.googleapis.com',
 					'https://unpkg.com/grapesjs/',
 					'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/',
+					'https://unpkg.com/grapesjs-project-manager@2.0.5/',
 				],
 				'img-src': [
 					"'self'",
