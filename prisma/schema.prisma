@@ -208,7 +208,7 @@ model Contact {
   birthdate       String?
   description     String?
   phone           String?
-  instagramHandle String? @unique
+  instagramHandle String?
   client          Client  @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   clientId        String
   igsid           String?
@@ -226,6 +226,7 @@ model Contact {
 
   @@unique([igsid])
   @@unique([clientId, email])
+  @@unique([clientId, instagramHandle])
 }
 
 model CustomField {
