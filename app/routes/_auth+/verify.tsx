@@ -39,10 +39,10 @@ import {
 	typeQueryParam,
 	type VerificationTypes,
 } from '~/utils/auth_schemas.ts'
+import {redirectWithToast} from '~/utils/cookies/toast.server.ts'
 import {prisma} from '~/utils/db.server.ts'
 import {validatePostRequest} from '~/utils/forms.server.ts'
 import {getDomainUrl, useIsPending} from '~/utils/misc'
-import {redirectWithToast} from '~/utils/toast.server.ts'
 import {handleVerification as handleOnboardingVerification} from './onboarding.tsx'
 import {handleVerification as handleResetPasswordVerification} from './reset-password.tsx'
 

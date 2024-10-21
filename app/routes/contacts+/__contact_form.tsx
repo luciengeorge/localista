@@ -46,6 +46,10 @@ import {
 	SelectValue,
 } from '~/components/ui/select'
 import {requireUser} from '~/utils/auth.server'
+import {
+	createToastHeaders,
+	redirectWithToast,
+} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {
@@ -58,7 +62,6 @@ import {
 	parseCustomFieldData,
 	useIsPending,
 } from '~/utils/misc'
-import {createToastHeaders, redirectWithToast} from '~/utils/toast.server'
 import {CustomFieldFormDataSchema} from '../customFields+'
 
 export const CustomFieldSchema = z.object({

@@ -14,7 +14,7 @@ export async function loader({params}: LoaderFunctionArgs) {
 
 	const template = await prisma.template.findUnique({
 		where: {id: templateId},
-		select: {channel: true, id: true, body: true, rawBody: true},
+		select: {name: true, channel: true, id: true, body: true, rawBody: true},
 	})
 	invariantResponse(template, 'Template not found', {status: 404})
 

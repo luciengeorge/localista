@@ -3,44 +3,43 @@ import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {LaptopIcon} from '@hugeicons/react'
 import {type TemplateType} from '@prisma/client'
 import {useFetcher, useLoaderData} from '@remix-run/react'
+import {format} from 'date-fns'
+import {toZonedTime} from 'date-fns-tz'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useHydrated} from '~/hooks/use_hydrated'
 import {
-	getDefaultTemplatesValue,
+	getCommunicationChannel,
 	TemplateFormSchema,
 	type loader as templateLoader,
 	type action as templatesAction,
 } from '~/routes/events+/$id_+/_setup+/templates+/$slug'
+import {DATE_FORMAT} from '~/routes/events+/__event_form'
 import {EmailTemplateFieldset} from './email_template_fieldset'
 import {Spinner} from './spinner'
+import {TemplateSelectionForm} from './template_selection_form'
 
 export const templatesFetcherKey = 'templates'
 
-export function EmailTemplates({type}: {type: TemplateType}) {
-	const {templates, slug, event} = useLoaderData<typeof templateLoader>()
-	const eventId = event.id
+export function EmailTemplate({type}: {type: TemplateType}) {
+	const {template, event, slug} = useLoaderData<typeof templateLoader>()
 	const fetcher = useFetcher<typeof templatesAction>({key: templatesFetcherKey})
-	const defaultTemplates = getDefaultTemplatesValue({
-		templates,
-		slug,
-		eventId,
-		type,
-		timezone: event.timezone,
-	})
 	const [form, fields] = useForm({
 		id: 'templates',
 		constraint: getZodConstraint(TemplateFormSchema),
 		lastResult:
 			fetcher.data?.status === 'error' ? fetcher.data?.result : undefined,
 		defaultValue: {
-			templates: defaultTemplates,
+			...template,
+			sendAt: template?.sendAt
+				? format(toZonedTime(template.sendAt, event.timezone), DATE_FORMAT)
+				: undefined,
+			rawBody: template?.rawBody ? JSON.stringify(template.rawBody) : undefined,
 		},
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: TemplateFormSchema})
 		},
 	})
-	const templateFieldlist = fields.templates.getFieldList()
 	const isHydrated = useHydrated()
 
 	if (!isHydrated) {
@@ -53,16 +52,22 @@ export function EmailTemplates({type}: {type: TemplateType}) {
 
 	return (
 		<>
-			<div className="[&_iframe]:rounded-lg grow [&>div]:h-full hidden lg:block">
-				<fetcher.Form {...getFormProps(form)} method="POST">
-					<AuthenticityTokenInput />
-					<HoneypotInputs />
-					<div className="flex flex-col gap-6">
-						{templateFieldlist.map((template, index) => (
-							<EmailTemplateFieldset config={template} key={template.key} />
-						))}
-					</div>
-				</fetcher.Form>
+			<div className="hidden lg:block">
+				{template?.id ? (
+					<fetcher.Form {...getFormProps(form)} method="POST">
+						<AuthenticityTokenInput />
+						<HoneypotInputs />
+						<div className="flex flex-col gap-6">
+							<EmailTemplateFieldset fields={fields} />
+						</div>
+					</fetcher.Form>
+				) : (
+					<TemplateSelectionForm
+						type={type}
+						channel={getCommunicationChannel(slug)}
+						eventId={event.id}
+					/>
+				)}
 			</div>
 			<div className="lg:hidden flex flex-col gap-6 items-center justify-center w-full h-full">
 				<h3 className="text-gray-500 text-center">

@@ -31,6 +31,7 @@ const schema = z.object({
 	PASSCREATOR_API_KEY: z.string(),
 	RSVP_SECRET: z.string(),
 	POSTHGOG_PROJECT_ID: z.string(),
+	TEMPLATE_SECRET: z.string(),
 })
 
 declare global {

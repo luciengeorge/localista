@@ -2,10 +2,10 @@ import {invariantResponse} from '@epic-web/invariant'
 import {type ActionFunctionArgs, type LoaderFunctionArgs} from '@remix-run/node'
 import {Outlet} from '@remix-run/react'
 import {requireUser} from '~/utils/auth.server'
-import {validateCSRF} from '~/utils/csrf.server'
+import {validateCSRF} from '~/utils/cookies/csrf.server'
+import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {checkHoneypot} from '~/utils/honeypot.server'
-import {redirectWithToast} from '~/utils/toast.server'
 
 export async function loader({request, params}: LoaderFunctionArgs) {
 	const id = params.id

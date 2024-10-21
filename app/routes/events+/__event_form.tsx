@@ -67,11 +67,11 @@ import {type action as addressAction} from '~/routes/api+/address+/search'
 import {deleteCloudflareImageTask} from '~/tasks/delete_cloudflare_image_task'
 import {requireUser} from '~/utils/auth.server.ts'
 import {uploadToCloudflare} from '~/utils/cloudflare.server'
-import {validateCSRF} from '~/utils/csrf.server.ts'
+import {validateCSRF} from '~/utils/cookies/csrf.server.ts'
+import {redirectWithToast} from '~/utils/cookies/toast.server.ts'
 import {prisma} from '~/utils/db.server.ts'
 import {checkHoneypot} from '~/utils/honeypot.server.ts'
 import {cn, useIsPending} from '~/utils/misc'
-import {redirectWithToast} from '~/utils/toast.server.ts'
 
 export const MAX_FILE_SIZE = 1024 * 1024 * 5 // 5MB
 export const DATE_FORMAT = "yyyy-MM-dd'T'HH:mm"

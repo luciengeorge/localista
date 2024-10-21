@@ -3,14 +3,13 @@ import GjsEditor from '@grapesjs/react'
 import {Alert01Icon, Cancel01Icon} from '@hugeicons/react'
 import grapesjs, {type Editor} from 'grapesjs'
 import newsletterPlugin from 'grapesjs-preset-newsletter'
-// import projectManagerPlugin from 'grapesjs-project-manager'
 import {useCallback, useState} from 'react'
 import {renderToString} from 'react-dom/server'
 import {type z} from 'zod'
 import {useHydrated} from '~/hooks/use_hydrated'
 import {
+	type TemplateFormSchema,
 	type sampleData,
-	type TemplateSchema,
 } from '~/routes/events+/$id_+/_setup+/templates+/$slug'
 import {extendPreview} from '~/utils/grapejs'
 import {Spinner} from './spinner'
@@ -26,10 +25,10 @@ export function GrapejsEditor({
 }: {
 	data: typeof sampleData
 	body: ReturnType<
-		FieldMetadata<z.infer<typeof TemplateSchema>>['getFieldset']
+		FieldMetadata<z.infer<typeof TemplateFormSchema>>['getFieldset']
 	>['body']
 	rawBody: ReturnType<
-		FieldMetadata<z.infer<typeof TemplateSchema>>['getFieldset']
+		FieldMetadata<z.infer<typeof TemplateFormSchema>>['getFieldset']
 	>['rawBody']
 }) {
 	const bodyInput = useInputControl(body)

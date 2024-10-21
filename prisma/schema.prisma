@@ -437,6 +437,7 @@ model ContactTag {
 
 model Template {
   id           String        @id @default(cuid())
+  name         String?
   type         TemplateType?
   body         String
   rawBody      Json?

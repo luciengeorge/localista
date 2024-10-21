@@ -9,7 +9,7 @@ import ky from 'ky'
 import {z} from 'zod'
 import {type ComboboxRecord} from '~/components/forms'
 import {requireUser} from '~/utils/auth.server'
-import {validateCSRF} from '~/utils/csrf.server'
+import {validateCSRF} from '~/utils/cookies/csrf.server'
 
 const QuerySchema = z.object({
 	query: z.string(),

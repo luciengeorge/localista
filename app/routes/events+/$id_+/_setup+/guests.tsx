@@ -23,11 +23,11 @@ import {
 } from '~/components/ui/table'
 import {upsertCommunicationTask} from '~/tasks/upsert_communication_task'
 import {requireUser} from '~/utils/auth.server'
-import {contactsCookieKey, contactsStorage} from '~/utils/crm.server'
+import {contactsCookieKey, contactsStorage} from '~/utils/cookies/crm.server'
+import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {cn, computeNewIds, getReferrerRoute} from '~/utils/misc'
-import {redirectWithToast} from '~/utils/toast.server'
 
 export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 	const parentMeta = matches

@@ -8,10 +8,13 @@ import {combineHeaders, getReferrerRoute} from '~/utils/misc'
 
 import {invariantResponse} from '@epic-web/invariant'
 import {safeRedirect} from 'remix-utils/safe-redirect'
-import {contactsCookieKey, contactsStorage} from '~/utils/crm.server'
+import {contactsCookieKey, contactsStorage} from '~/utils/cookies/crm.server'
+import {
+	createToastHeaders,
+	redirectWithToast,
+} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
-import {createToastHeaders, redirectWithToast} from '~/utils/toast.server'
 
 export async function loader({request}: LoaderFunctionArgs) {
 	await requireUser(request)

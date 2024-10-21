@@ -29,9 +29,9 @@ import {
 	crmCookieKey,
 	crmStorage,
 	getCrmExpirationDate,
-} from '~/utils/crm.server'
+} from '~/utils/cookies/crm.server'
+import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server.ts'
-import {createToastHeaders} from '~/utils/toast.server'
 import {ContactSchema} from './contacts_+/import'
 
 export const PAGE_SIZE = 30

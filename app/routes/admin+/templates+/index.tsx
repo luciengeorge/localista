@@ -3,18 +3,22 @@ import {Link, useLoaderData} from '@remix-run/react'
 import {TemplateCard} from '~/components/template_card'
 import {Alert, AlertDescription, AlertTitle} from '~/components/ui/alert'
 import {buttonVariants} from '~/components/ui/button'
+import {useRouteData} from '~/hooks/use_route_data'
+import {type LoaderReturnType} from '~/routes/admin'
 import {prisma} from '~/utils/db.server'
 
 export async function loader() {
 	const templates = await prisma.template.findMany({
 		where: {eventId: null, type: null},
-		select: {id: true, body: true, channel: true},
+		select: {id: true, body: true, channel: true, name: true},
 	})
 	return {templates}
 }
 
 export default function Templates() {
 	const {templates} = useLoaderData<typeof loader>()
+	const adminRoute = useRouteData<LoaderReturnType>('routes/admin')
+	const user = adminRoute?.user
 
 	return (
 		<div className="space-y-3">
@@ -37,9 +41,9 @@ export default function Templates() {
 					</AlertDescription>
 				</Alert>
 			) : (
-				<div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3">
+				<div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
 					{templates.map(template => (
-						<TemplateCard key={template.id} template={template} />
+						<TemplateCard key={template.id} template={template} user={user} />
 					))}
 				</div>
 			)}

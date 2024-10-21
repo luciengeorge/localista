@@ -15,9 +15,9 @@ import {z} from 'zod'
 import {Field} from '~/components/forms'
 import {Button} from '~/components/ui/button'
 import {requireUser} from '~/utils/auth.server'
+import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
-import {redirectWithToast} from '~/utils/toast.server'
 
 export const NewGroupFormSchema = z.object({
 	id: z.string().optional(),

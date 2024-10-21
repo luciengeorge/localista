@@ -29,14 +29,14 @@ import {
 	OnboardingFormSchema,
 	TeamSizeSchema,
 } from '~/utils/auth_schemas.ts'
-import {prisma} from '~/utils/db.server.ts'
-import {sessionStorage} from '~/utils/session.server.ts'
-import {redirectWithToast} from '~/utils/toast.server.ts'
+import {sessionStorage} from '~/utils/cookies/session.server.ts'
+import {redirectWithToast} from '~/utils/cookies/toast.server.ts'
 import {
 	onboardingClientIdSessionKey,
 	onboardingEmailSessionKey,
 	verifySessionStorage,
-} from '~/utils/verify.server.ts'
+} from '~/utils/cookies/verify.server.ts'
+import {prisma} from '~/utils/db.server.ts'
 import {type VerifyFunctionArgs} from './verify.tsx'
 
 import {Usage} from '@prisma/client'
@@ -143,7 +143,7 @@ export async function action({request}: ActionFunctionArgs) {
 				ctx.addIssue({
 					path: [''],
 					code: z.ZodIssueCode.custom,
-					message: 'Email is already taken',
+					message: 'Email is already takecookies/n',
 				})
 				return z.NEVER
 			}

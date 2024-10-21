@@ -2,8 +2,8 @@ import {invariantResponse} from '@epic-web/invariant'
 import {redirect} from '@remix-run/node'
 
 import {type ActionFunctionArgs} from '@remix-run/node'
+import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
-import {redirectWithToast} from '~/utils/toast.server'
 
 export async function loader() {
 	return redirect('/admin/templates')

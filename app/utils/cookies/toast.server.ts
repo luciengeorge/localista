@@ -1,7 +1,7 @@
 import {createId as cuid} from '@paralleldrive/cuid2'
 import {createCookieSessionStorage, redirect} from '@remix-run/node'
 import {z} from 'zod'
-import {combineHeaders} from './misc'
+import {combineHeaders} from '../misc'
 
 export const toastKey = 'toast'
 
@@ -17,7 +17,7 @@ export type ToastInput = z.input<typeof ToastSchema>
 
 export const toastSessionStorage = createCookieSessionStorage({
 	cookie: {
-		name: 'sc_toast',
+		name: 'lo_toast',
 		sameSite: 'lax',
 		path: '/',
 		httpOnly: true,
