@@ -70,9 +70,11 @@ export function EmailTemplateFieldset({
 		: capitalCase('template')
 
 	const body = useInputControl(fields.body)
+	const rawBody = useInputControl(fields.rawBody)
 	const timeRelation = useInputControl(fields.timeRelation)
 	const relativeness = useInputControl(fields.relativeness)
 	const reference = useInputControl(fields.reference)
+	const sendAt = useInputControl(fields.sendAt)
 	const [subject, setSubject] = useState(fields.subject.initialValue)
 	const [previewText, setPreviewText] = useState(
 		fields.previewText.initialValue,
@@ -125,13 +127,31 @@ export function EmailTemplateFieldset({
 			<input {...getInputProps(fields.type, {type: 'hidden'})} />
 			<input {...getInputProps(fields.channel, {type: 'hidden'})} />
 			<input {...getInputProps(fields.eventId, {type: 'hidden'})} />
-			<input {...getInputProps(fields.body, {type: 'hidden'})} />
-			<input {...getInputProps(fields.rawBody, {type: 'hidden'})} />
-			<input {...getInputProps(fields.timeRelation, {type: 'hidden'})} />
-			<input {...getInputProps(fields.relativeness, {type: 'hidden'})} />
-			<input {...getInputProps(fields.reference, {type: 'hidden'})} />
+			<input
+				{...getInputProps(fields.body, {type: 'hidden'})}
+				defaultValue={body.value}
+			/>
+			<input
+				{...getInputProps(fields.rawBody, {type: 'hidden'})}
+				defaultValue={rawBody.value}
+			/>
+			<input
+				{...getInputProps(fields.timeRelation, {type: 'hidden'})}
+				defaultValue={timeRelation.value}
+			/>
+			<input
+				{...getInputProps(fields.relativeness, {type: 'hidden'})}
+				defaultValue={relativeness.value}
+			/>
+			<input
+				{...getInputProps(fields.reference, {type: 'hidden'})}
+				defaultValue={reference.value}
+			/>
 			<input {...getInputProps(fields.days, {type: 'hidden'})} />
-			<input {...getInputProps(fields.sendAt, {type: 'hidden'})} />
+			<input
+				{...getInputProps(fields.sendAt, {type: 'hidden'})}
+				defaultValue={sendAt.value}
+			/>
 
 			<div className="flex flex-col">
 				<span className="text-xl font-semibold">{label}</span>
@@ -224,9 +244,13 @@ export function EmailTemplateFieldset({
 						.with(Relativeness.ON, () => (
 							<>
 								<DateTimePicker
+									startDateValue={sendAt.value}
+									changeStartDateValue={sendAt.change}
 									startDate={fields.sendAt}
 									endDate={fields.sendAt}
-									isSingleDay={true}
+									endDateValue={sendAt.value}
+									changeEndDateValue={sendAt.change}
+									isSingleDay
 								/>
 								<span className="h-9 flex items-center">{event.timezone}</span>
 							</>
@@ -268,7 +292,13 @@ export function EmailTemplateFieldset({
 				errors={fields.previewText.errors}
 			/>
 
-			<GrapejsEditor data={data} body={fields.body} rawBody={fields.rawBody} />
+			<GrapejsEditor
+				data={data}
+				bodyValue={body.value}
+				changeBodyValue={body.change}
+				rawBodyValue={rawBody.value}
+				changeRawBodyValue={rawBody.change}
+			/>
 
 			<div className="mt-3 flex gap-3 justify-end">
 				<Button

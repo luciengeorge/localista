@@ -95,6 +95,8 @@ export function TemplateForm({
 		},
 	})
 	const channel = useInputControl(fields.channel)
+	const body = useInputControl(fields.body)
+	const rawBody = useInputControl(fields.rawBody)
 	const isPending = useIsPending()
 	const isLoading = useSpinDelay(isPending)
 
@@ -140,8 +142,10 @@ export function TemplateForm({
 			</div>
 			<div>
 				<GrapejsEditor
-					body={fields.body}
-					rawBody={fields.rawBody}
+					bodyValue={body.value}
+					changeBodyValue={body.change}
+					rawBodyValue={rawBody.value}
+					changeRawBodyValue={rawBody.change}
 					data={sampleData}
 				/>
 				<div className="min-h-[32px] px-4 pb-3 pt-1">

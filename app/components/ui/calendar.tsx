@@ -1,4 +1,4 @@
-import {type FieldMetadata, useInputControl} from '@conform-to/react'
+import {type FieldMetadata} from '@conform-to/react'
 import {Calendar02Icon} from '@hugeicons/react'
 import {ChevronLeftIcon, ChevronRightIcon} from '@radix-ui/react-icons'
 import {
@@ -97,6 +97,10 @@ function Calendar({
 Calendar.displayName = 'Calendar'
 
 type DateTimePickerProps = CalendarProps & {
+	startDateValue?: string
+	changeStartDateValue: React.Dispatch<React.SetStateAction<string | undefined>>
+	endDateValue?: string
+	changeEndDateValue: React.Dispatch<React.SetStateAction<string | undefined>>
 	startDate: FieldMetadata<z.infer<typeof EventFormSchema>['startDate']>
 	endDate: FieldMetadata<z.infer<typeof EventFormSchema>['endDate']>
 	isSingleDay: boolean
@@ -111,33 +115,40 @@ const timeOptions = Array.from({length: 24 * 4}, (_, i) => {
 })
 
 export function DateTimePicker(props: DateTimePickerProps) {
-	const startDate = useInputControl(props.startDate)
-	const endDate = useInputControl(props.endDate)
-	const {isSingleDay, setIsSingleDay} = props
+	const {
+		isSingleDay,
+		startDateValue,
+		endDateValue,
+		startDate,
+		endDate,
+		changeStartDateValue: changeStartDate,
+		changeEndDateValue: changeEndDate,
+		setIsSingleDay,
+	} = props
 	const dateFormat = 'LLL dd, y'
 	const breakpoint = useBreakpoint()
-	const startHour = (startDate.value ? getHours(startDate.value) : 12)
+	const startHour = (startDateValue ? getHours(startDateValue) : 12)
 		.toString()
 		.padStart(2, '0')
 	const endHour = (
-		endDate.value
-			? getHours(endDate.value)
-			: startDate.value
-				? getHours(add(startDate.value, {hours: 1}).toString())
+		endDateValue
+			? getHours(endDateValue)
+			: startDateValue
+				? getHours(add(startDateValue, {hours: 1}).toString())
 				: 12
 	)
 		.toString()
 		.padStart(2, '0')
 	const startMinute = (
-		startDate.value && getMinutes(startDate.value) % 15 === 0
-			? getMinutes(startDate.value)
+		startDateValue && getMinutes(startDateValue) % 15 === 0
+			? getMinutes(startDateValue)
 			: 0
 	)
 		.toString()
 		.padStart(2, '0')
 	const endMinute = (
-		endDate.value && getMinutes(endDate.value) % 15 === 0
-			? getMinutes(endDate.value)
+		endDateValue && getMinutes(endDateValue) % 15 === 0
+			? getMinutes(endDateValue)
 			: 0
 	)
 		.toString()
@@ -146,213 +157,195 @@ export function DateTimePicker(props: DateTimePickerProps) {
 		range => {
 			const from = range?.from
 			const to = range?.to
-			if (startDate.value) {
-				const hours = getHours(startDate.value)
-				const minutes = getMinutes(startDate.value)
+			if (startDateValue) {
+				const hours = getHours(startDateValue)
+				const minutes = getMinutes(startDateValue)
 				from?.setHours(hours, minutes, 0, 0)
 			} else {
 				from?.setHours(12, 0, 0, 0)
 			}
-			if (endDate.value) {
-				const hours = getHours(endDate.value)
-				const minutes = getMinutes(endDate.value)
+			if (endDateValue) {
+				const hours = getHours(endDateValue)
+				const minutes = getMinutes(endDateValue)
 				to?.setHours(hours, minutes, 0, 0)
 			} else {
 				to?.setHours(12, 0, 0, 0)
 			}
-			startDate.change(from?.toString())
-			endDate.change(to?.toString())
+			changeStartDate(from?.toISOString())
+			changeEndDate(to?.toISOString())
 		},
-		[startDate, endDate],
+		[changeEndDate, changeStartDate, endDateValue, startDateValue],
 	)
 	const onSingleDateSelect: SelectSingleEventHandler = useCallback(
 		date => {
 			const newDate = date ? new Date(date) : undefined
-			if (startDate.value) {
-				const hours = getHours(startDate.value)
-				const minutes = getMinutes(startDate.value)
+			if (startDateValue) {
+				const hours = getHours(startDateValue)
+				const minutes = getMinutes(startDateValue)
 				newDate?.setHours(hours, minutes, 0, 0)
 			} else {
 				newDate?.setHours(12, 0, 0, 0)
 			}
-			startDate.change(newDate?.toString())
-			endDate.change(newDate?.toString())
+			changeStartDate(newDate?.toISOString())
+			changeEndDate(newDate?.toISOString())
 		},
-		[startDate, endDate],
+		[startDateValue, changeStartDate, changeEndDate],
 	)
 	const onStartTimeChange = useCallback(
 		(value: string) => {
 			const [hours, minutes] = value.split(':').map(Number)
-			if (!startDate.value) return
+			if (!startDateValue) return
 
-			const diff = endDate.value
-				? differenceInSeconds(endDate.value, startDate.value)
+			const diff = endDateValue
+				? differenceInSeconds(endDateValue, startDateValue)
 				: 0
-			const newDate = new Date(startDate.value)
+			const newDate = new Date(startDateValue)
 			newDate.setHours(hours, minutes, 0, 0)
-			startDate.change(newDate.toString())
-			if (endDate.value) {
+			changeStartDate(newDate.toISOString())
+			if (endDateValue) {
 				const newEndDate = add(newDate, {seconds: diff})
-				endDate.change(newEndDate.toString())
+				changeEndDate(newEndDate.toISOString())
 			}
 		},
-		[endDate, startDate],
+		[changeEndDate, changeStartDate, endDateValue, startDateValue],
 	)
 	const onEndTimeChange = useCallback(
 		(value: string) => {
 			const [hours, minutes] = value.split(':').map(Number)
-			if (!endDate.value) return
+			if (!endDateValue) return
 
-			const newDate = new Date(endDate.value)
+			const newDate = new Date(endDateValue)
 			newDate.setHours(hours, minutes, 0, 0)
-			endDate.change(newDate.toString())
+			changeEndDate(newDate.toISOString())
 		},
-		[endDate],
+		[changeEndDate, endDateValue],
 	)
 	const onCheckedChange = useCallback(
 		(checked: boolean) => {
 			setIsSingleDay?.(checked)
 			if (checked) {
-				endDate.change(startDate.value)
+				changeEndDate(startDateValue)
 			}
 		},
-		[setIsSingleDay, startDate, endDate],
+		[setIsSingleDay, changeEndDate, startDateValue],
 	)
 
 	React.useEffect(() => {
-		if (!endDate.value && startDate.value) {
-			endDate.change(add(startDate.value, {hours: 1}).toISOString())
+		if (!endDateValue && startDateValue) {
+			changeEndDate(add(startDateValue, {hours: 1}).toISOString())
 		}
-	}, [endDate, startDate.value])
+	}, [changeEndDate, endDateValue, startDateValue])
+
+	console.log({startDate: startDateValue, endDate: endDateValue})
 
 	return (
-		<div className="flex flex-col">
-			{props.label ? (
-				<Label
-					htmlFor={props.startDate.id}
-					children={
-						<div>
-							<span>{props.label}</span>
-						</div>
-					}
-					className="mb-2"
-				/>
-			) : null}
-			<Popover>
-				<PopoverTrigger asChild>
-					<Button
-						id="date"
-						variant={'outline'}
-						className={cn(
-							'justify-start text-left font-normal bg-white/50 !text-foreground overflow-hidden',
-							{'text-muted-foreground': !startDate.value},
-						)}
-					>
-						<Calendar02Icon className="mr-2 h-4 w-4 shrink-0" />
-						{startDate.value ? (
-							isSingleDay ? (
-								setIsSingleDay ? (
-									<>
-										{format(startDate.value, dateFormat)} from {startHour}:
-										{startMinute} to {endHour}:{endMinute}
-									</>
+		<>
+			<div className="flex flex-col">
+				{props.label ? (
+					<Label
+						children={
+							<div>
+								<span>{props.label}</span>
+							</div>
+						}
+						className="mb-2"
+					/>
+				) : null}
+				<Popover>
+					<PopoverTrigger asChild>
+						<Button
+							id="date"
+							variant={'outline'}
+							className={cn(
+								'justify-start text-left font-normal bg-white/50 !text-foreground overflow-hidden',
+								{'text-muted-foreground': !startDateValue},
+							)}
+						>
+							<Calendar02Icon className="mr-2 h-4 w-4 shrink-0" />
+							{startDateValue ? (
+								isSingleDay ? (
+									setIsSingleDay ? (
+										<>
+											{format(startDateValue, dateFormat)} from {startHour}:
+											{startMinute} to {endHour}:{endMinute}
+										</>
+									) : (
+										<>
+											{format(startDateValue, dateFormat)} at {startHour}:
+											{startMinute}
+										</>
+									)
 								) : (
 									<>
-										{format(startDate.value, dateFormat)} at {startHour}:
+										{format(startDateValue, dateFormat)} at {startHour}:
 										{startMinute}
+										{endDateValue
+											? ` - ${format(endDateValue, dateFormat)} at ${endHour}:${endMinute}`
+											: null}
 									</>
 								)
 							) : (
-								<>
-									{format(startDate.value, dateFormat)} at {startHour}:
-									{startMinute}
-									{endDate.value
-										? ` - ${format(endDate.value, dateFormat)} at ${endHour}:${endMinute}`
-										: null}
-								</>
-							)
-						) : (
-							<span>Pick a date</span>
-						)}
-					</Button>
-				</PopoverTrigger>
-				<PopoverContent className="w-auto p-0 max-w-none" align="start">
-					{setIsSingleDay ? (
-						<div className="flex items-center gap-2 p-3">
-							<span
-								className={cn(isSingleDay ? 'text-primary' : 'text-gray-500')}
-							>
-								Single Day
-							</span>
-							<Switch
-								id="single-day"
-								checked={isSingleDay}
-								onCheckedChange={onCheckedChange}
-							/>
-						</div>
-					) : null}
-					<div className="flex flex-col sm:flex-row">
-						{!setIsSingleDay || isSingleDay ? (
-							<Calendar
-								mode="single"
-								defaultMonth={
-									startDate.value ? new Date(startDate.value) : new Date()
-								}
-								selected={
-									startDate.value ? new Date(startDate.value) : undefined
-								}
-								onSelect={onSingleDateSelect}
-								disabled={date => isBefore(date, startOfDay(new Date()))}
-							/>
-						) : (
-							<Calendar
-								mode="range"
-								defaultMonth={
-									startDate.value ? new Date(startDate.value) : new Date()
-								}
-								selected={{
-									from: startDate.value ? new Date(startDate.value) : undefined,
-									to: endDate.value ? new Date(endDate.value) : undefined,
-								}}
-								onSelect={onRangeDateSelect}
-								numberOfMonths={breakpoint.md ? 2 : 1}
-								disabled={date => isBefore(date, startOfDay(new Date()))}
-							/>
-						)}
-					</div>
-					<div className="grid grid-cols-2 gap-4 p-3">
-						<div
-							className={cn('grid gap-2', setIsSingleDay ? '' : 'col-span-2')}
-						>
-							<Label htmlFor="start-time">
-								{setIsSingleDay ? 'Start Time' : 'Time'}
-							</Label>
-							<Select
-								value={`${startHour}:${startMinute}`}
-								onValueChange={onStartTimeChange}
-							>
-								<SelectTrigger id="start-time">
-									<SelectValue placeholder="Select start time" />
-								</SelectTrigger>
-								<SelectContent>
-									{timeOptions.map(time => (
-										<SelectItem key={time} value={time}>
-											{time}
-										</SelectItem>
-									))}
-								</SelectContent>
-							</Select>
-						</div>
-
+								<span>Pick a date</span>
+							)}
+						</Button>
+					</PopoverTrigger>
+					<PopoverContent className="w-auto p-0 max-w-none" align="start">
 						{setIsSingleDay ? (
-							<div className="grid gap-2">
-								<Label htmlFor="end-time">End Time</Label>
-								<Select
-									value={`${endHour}:${endMinute}`}
-									onValueChange={onEndTimeChange}
+							<div className="flex items-center gap-2 p-3">
+								<span
+									className={cn(isSingleDay ? 'text-primary' : 'text-gray-500')}
 								>
-									<SelectTrigger id="end-time">
-										<SelectValue placeholder="Select end time" />
+									Single Day
+								</span>
+								<Switch
+									id="single-day"
+									checked={isSingleDay}
+									onCheckedChange={onCheckedChange}
+								/>
+							</div>
+						) : null}
+						<div className="flex flex-col sm:flex-row">
+							{!setIsSingleDay || isSingleDay ? (
+								<Calendar
+									mode="single"
+									defaultMonth={
+										startDateValue ? new Date(startDateValue) : new Date()
+									}
+									selected={
+										startDateValue ? new Date(startDateValue) : undefined
+									}
+									onSelect={onSingleDateSelect}
+									disabled={date => isBefore(date, startOfDay(new Date()))}
+								/>
+							) : (
+								<Calendar
+									mode="range"
+									defaultMonth={
+										startDateValue ? new Date(startDateValue) : new Date()
+									}
+									selected={{
+										from: startDateValue ? new Date(startDateValue) : undefined,
+										to: endDateValue ? new Date(endDateValue) : undefined,
+									}}
+									onSelect={onRangeDateSelect}
+									numberOfMonths={breakpoint.md ? 2 : 1}
+									disabled={date => isBefore(date, startOfDay(new Date()))}
+								/>
+							)}
+						</div>
+						<div className="grid grid-cols-2 gap-4 p-3">
+							<div
+								className={cn('grid gap-2', setIsSingleDay ? '' : 'col-span-2')}
+							>
+								<Label htmlFor="start-time">
+									{setIsSingleDay ? 'Start Time' : 'Time'}
+								</Label>
+								<Select
+									value={`${startHour}:${startMinute}`}
+									onValueChange={onStartTimeChange}
+								>
+									<SelectTrigger id="start-time">
+										<SelectValue placeholder="Select start time" />
 									</SelectTrigger>
 									<SelectContent>
 										{timeOptions.map(time => (
@@ -363,28 +356,47 @@ export function DateTimePicker(props: DateTimePickerProps) {
 									</SelectContent>
 								</Select>
 							</div>
-						) : null}
-					</div>
-				</PopoverContent>
-			</Popover>
-			<div className={cn('min-h-[32px] px-4 pb-3 pt-1')}>
-				<ErrorList
-					id={
-						props.startDate.errors
-							? props.startDate.errorId
-							: props.endDate.errors && setIsSingleDay
-								? props.endDate.errorId
-								: undefined
-					}
-					errors={[
-						...(props.startDate.errors ? props.startDate.errors : []),
-						...(props.endDate.errors && setIsSingleDay
-							? props.endDate.errors
-							: []),
-					]}
-				/>
+
+							{setIsSingleDay ? (
+								<div className="grid gap-2">
+									<Label htmlFor="end-time">End Time</Label>
+									<Select
+										value={`${endHour}:${endMinute}`}
+										onValueChange={onEndTimeChange}
+									>
+										<SelectTrigger id="end-time">
+											<SelectValue placeholder="Select end time" />
+										</SelectTrigger>
+										<SelectContent>
+											{timeOptions.map(time => (
+												<SelectItem key={time} value={time}>
+													{time}
+												</SelectItem>
+											))}
+										</SelectContent>
+									</Select>
+								</div>
+							) : null}
+						</div>
+					</PopoverContent>
+				</Popover>
+				<div className={cn('min-h-[32px] px-4 pb-3 pt-1')}>
+					<ErrorList
+						id={
+							startDate.errors
+								? startDate.errorId
+								: endDate.errors && setIsSingleDay
+									? endDate.errorId
+									: undefined
+						}
+						errors={[
+							...(startDate.errors ? startDate.errors : []),
+							...(endDate.errors && setIsSingleDay ? endDate.errors : []),
+						]}
+					/>
+				</div>
 			</div>
-		</div>
+		</>
 	)
 }
 

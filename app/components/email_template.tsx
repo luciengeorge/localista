@@ -32,7 +32,7 @@ export function EmailTemplate({type}: {type: TemplateType}) {
 		lastResult:
 			fetcher.data?.status === 'error' ? fetcher.data?.result : undefined,
 		defaultValue: {
-			type: template?.type,
+			...template,
 			sendAt: template?.sendAt
 				? format(toZonedTime(template.sendAt, event.timezone), DATE_FORMAT)
 				: undefined,

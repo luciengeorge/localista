@@ -48,7 +48,12 @@ export function TemplateSelectionForm({
 	const isLoading = useSpinDelay(isPending)
 
 	return (
-		<Form {...getFormProps(form)} method="POST" action="/api/templates/select">
+		<Form
+			{...getFormProps(form)}
+			method="POST"
+			action="/api/templates/select"
+			reloadDocument
+		>
 			<input {...getInputProps(fields.eventId, {type: 'hidden'})} />
 			<input {...getInputProps(fields.type, {type: 'hidden'})} />
 			<input {...getInputProps(fields.channel, {type: 'hidden'})} />

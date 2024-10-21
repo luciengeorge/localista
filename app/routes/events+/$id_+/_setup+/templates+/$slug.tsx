@@ -256,6 +256,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 	invariantResponse(event, 'Event not found', {status: 404})
 	const submission = await parseWithZod(formData, {
 		schema: TemplateFormSchema.transform(async (data, ctx) => {
+			console.log(data)
 			if (data.relativeness === Relativeness.ON && !data.sendAt) {
 				ctx.addIssue({
 					code: z.ZodIssueCode.custom,

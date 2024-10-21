@@ -1,15 +1,10 @@
-import {type FieldMetadata, useInputControl} from '@conform-to/react'
 import GjsEditor from '@grapesjs/react'
 import {Alert01Icon, Cancel01Icon} from '@hugeicons/react'
 import grapesjs, {type Editor} from 'grapesjs'
 import newsletterPlugin from 'grapesjs-preset-newsletter'
 import {useCallback, useState} from 'react'
-import {type z} from 'zod'
 import {useHydrated} from '~/hooks/use_hydrated'
-import {
-	type TemplateFormSchema,
-	type sampleData,
-} from '~/routes/events+/$id_+/_setup+/templates+/$slug'
+import {type sampleData} from '~/routes/events+/$id_+/_setup+/templates+/$slug'
 import {extendPreview} from '~/utils/grapejs'
 import {Spinner} from './spinner'
 import {Alert, AlertDescription, AlertTitle} from './ui/alert'
@@ -17,19 +12,17 @@ import {AspectRatio} from './ui/aspect-ratio'
 
 export function GrapejsEditor({
 	data,
-	body,
-	rawBody,
+	bodyValue,
+	rawBodyValue,
+	changeBodyValue,
+	changeRawBodyValue,
 }: {
 	data: typeof sampleData
-	body: ReturnType<
-		FieldMetadata<z.infer<typeof TemplateFormSchema>>['getFieldset']
-	>['body']
-	rawBody: ReturnType<
-		FieldMetadata<z.infer<typeof TemplateFormSchema>>['getFieldset']
-	>['rawBody']
+	bodyValue?: string
+	rawBodyValue?: string
+	changeBodyValue: React.Dispatch<React.SetStateAction<string | undefined>>
+	changeRawBodyValue: React.Dispatch<React.SetStateAction<string | undefined>>
 }) {
-	const bodyInput = useInputControl(body)
-	const rawBodyInput = useInputControl(rawBody)
 	const [showWarning, setShowWarning] = useState(false)
 	const [dismissWarning, setDismissWarning] = useState(false)
 	const hydrated = useHydrated()
@@ -37,7 +30,7 @@ export function GrapejsEditor({
 		(editor: Editor) => {
 			editor.Storage.add('inline', {
 				async load() {
-					return JSON.parse(rawBodyInput.value || '{}').data
+					return JSON.parse(rawBodyValue || '{}').data
 				},
 				async store(data) {
 					const result: string = editor.runCommand('gjs-get-inlined-html')
@@ -47,12 +40,12 @@ export function GrapejsEditor({
 					setShowWarning(
 						!html.includes('[[eventLink]]') && !html.includes(data.eventLink),
 					)
-					bodyInput.change(html)
-					rawBodyInput.change(JSON.stringify({data, html}))
+					changeBodyValue(html)
+					changeRawBodyValue(JSON.stringify({data, html}))
 				},
 			})
 		},
-		[bodyInput, rawBodyInput],
+		[changeBodyValue, changeRawBodyValue, rawBodyValue],
 	)
 
 	const onEditor = useCallback(
@@ -60,7 +53,7 @@ export function GrapejsEditor({
 			extendPreview(editor, data)
 			editor.Storage.add('inline', {
 				async load() {
-					return JSON.parse(rawBodyInput.value || '{}').data
+					return JSON.parse(rawBodyValue || '{}').data
 				},
 				async store(data) {
 					const result: string = editor.runCommand('gjs-get-inlined-html')
@@ -70,12 +63,12 @@ export function GrapejsEditor({
 					setShowWarning(
 						!html.includes('[[eventLink]]') && !html.includes(data.eventLink),
 					)
-					bodyInput.change(html)
-					rawBodyInput.change(JSON.stringify({data, html}))
+					changeBodyValue(html)
+					changeRawBodyValue(JSON.stringify({data, html}))
 				},
 			})
 		},
-		[bodyInput, data, rawBodyInput],
+		[changeBodyValue, changeRawBodyValue, data, rawBodyValue],
 	)
 
 	if (!hydrated) {

@@ -253,6 +253,7 @@ export const action = serverOnly$(async function ({
 	})
 
 	if (submission.status !== 'success') {
+		console.log(submission.reply())
 		return data(
 			{
 				result: submission.reply(),
@@ -377,6 +378,8 @@ export function EventForm({
 		},
 	})
 
+	const startDate = useInputControl(fields.startDate)
+	const endDate = useInputControl(fields.endDate)
 	const description = useInputControl(fields.description)
 	const address = fields.address.getFieldset()
 	const isPending = useIsPending()
@@ -492,6 +495,14 @@ export function EventForm({
 				<button type="submit" className="sr-only" value="submit" name="submit">
 					submit
 				</button>
+				<input
+					{...getInputProps(fields.startDate, {type: 'hidden'})}
+					defaultValue={startDate.value}
+				/>
+				<input
+					{...getInputProps(fields.endDate, {type: 'hidden'})}
+					defaultValue={endDate.value}
+				/>
 				<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
 					<div className="order-2 md:order-1">
 						<Field
@@ -510,6 +521,10 @@ export function EventForm({
 							<DateTimePicker
 								startDate={fields.startDate}
 								endDate={fields.endDate}
+								startDateValue={startDate.value}
+								changeStartDateValue={startDate.change}
+								endDateValue={endDate.value}
+								changeEndDateValue={endDate.change}
 								isSingleDay={isSingleDay}
 								setIsSingleDay={setIsSingleDay}
 								label="Event Date"
@@ -587,11 +602,11 @@ export function EventForm({
 							<div
 								className={cn({
 									hidden:
-										!address.placeId.value &&
-										!address.city.value &&
-										!address.state.value &&
-										!address.postalCode.value &&
-										!address.country.value &&
+										!placeId.value &&
+										!city.value &&
+										!state.value &&
+										!postalCode.value &&
+										!country &&
 										!address.street.errors?.length &&
 										!address.street2.errors?.length &&
 										!address.city.errors?.length &&
@@ -604,6 +619,7 @@ export function EventForm({
 									inputProps={{
 										...getInputProps(address.street2, {type: 'text'}),
 										placeholder: 'Apt 123',
+										defaultValue: street2.value,
 									}}
 									labelProps={{
 										htmlFor: address.street2.id,
@@ -618,6 +634,7 @@ export function EventForm({
 										inputProps={{
 											...getInputProps(address.city, {type: 'text'}),
 											placeholder: 'City',
+											defaultValue: city.value,
 										}}
 										labelProps={{
 											htmlFor: address.city.id,
@@ -631,6 +648,7 @@ export function EventForm({
 										inputProps={{
 											...getInputProps(address.state, {type: 'text'}),
 											placeholder: 'State',
+											defaultValue: state.value,
 										}}
 										labelProps={{
 											htmlFor: address.state.id,
@@ -646,6 +664,7 @@ export function EventForm({
 										inputProps={{
 											...getInputProps(address.postalCode, {type: 'text'}),
 											placeholder: 'Postal Code',
+											defaultValue: postalCode.value,
 										}}
 										labelProps={{
 											htmlFor: address.postalCode.id,
