@@ -183,6 +183,7 @@ export async function action({request}: ActionFunctionArgs) {
 				key => !parsedMatchesKeys.includes(key),
 			)
 			if (diff.length > 0) {
+				console.log(diff)
 				captureException(diff)
 				ctx.addIssue({
 					path: [''],
