@@ -1,12 +1,12 @@
 import {
 	type ActionFunctionArgs,
-	data,
 	type LinksFunction,
 	type LoaderFunctionArgs,
 	type MetaFunction,
 	redirect,
 } from '@remix-run/node'
 import {
+	data,
 	Links,
 	Meta,
 	Outlet,

@@ -5,7 +5,7 @@ import {
 	ArrowRightDoubleIcon,
 	Logout03Icon,
 } from '@hugeicons/react'
-import {Form, useFetcher, useLoaderData} from '@remix-run/react'
+import {useFetcher, useLoaderData} from '@remix-run/react'
 import {useState} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
@@ -17,6 +17,7 @@ import {
 	type loader as rootLoader,
 } from '~/root'
 import {cn} from '~/utils/misc'
+import {Form} from './forms'
 import {NavItem} from './nav_item'
 import {type NavLinksSchema} from './navbar_mobile'
 import {
@@ -128,8 +129,6 @@ export function NavbarDesktop({
 						action="/logout"
 						className="flex items-center gap-3 group px-8"
 					>
-						<AuthenticityTokenInput />
-						<HoneypotInputs />
 						<TooltipProvider>
 							<Tooltip open={showTooltip}>
 								<TooltipTrigger
