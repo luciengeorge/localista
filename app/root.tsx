@@ -40,7 +40,6 @@ import {honeypot} from '~/utils/honeypot.server.ts'
 import {cn, combineHeaders} from '~/utils/misc'
 
 import {parseWithZod} from '@conform-to/zod'
-import type {ShouldRevalidateFunction} from '@remix-run/react'
 import * as Sentry from '@sentry/browser'
 import posthog from 'posthog-js'
 import {useEffect} from 'react'
@@ -197,8 +196,6 @@ export const meta: MetaFunction<typeof loader> = ({data}) => {
 		},
 	]
 }
-
-export const shouldRevalidate: ShouldRevalidateFunction = () => true
 
 export async function loader({request}: LoaderFunctionArgs) {
 	const ENV = getEnv()

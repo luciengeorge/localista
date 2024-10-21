@@ -29,7 +29,7 @@ import {TableCell, TableRow} from './ui/table'
 function useOptimisticTags({contact}: {contact: EditableContact}) {
 	const contactTags = contact.contactTags
 	const fetcher = useFetcher<typeof createCustomTagAction>({
-		key: TOGGLE_COLUMN_INTENT,
+		key: `${TOGGLE_COLUMN_INTENT}-${contact.id}`,
 	})
 	const tagName = fetcher.formData?.get('name') as string
 	if (tagName) {
