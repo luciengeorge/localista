@@ -1,7 +1,7 @@
 import {Usage} from '@prisma/client'
 import bcrypt from 'bcryptjs'
 import {prisma} from '~/utils/db.server'
-import {seedFonts} from './fontsSeed'
+import {seedFonts} from './seedFonts'
 
 async function seed() {
 	const email = 'lucien@localista.club'

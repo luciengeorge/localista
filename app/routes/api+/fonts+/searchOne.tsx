@@ -1,11 +1,10 @@
 import {parseWithZod} from '@conform-to/zod'
 import {type FontInfo} from '@prisma/client'
-import {type ActionFunctionArgs, data} from '@remix-run/node'
+import {type ActionFunctionArgs, data, redirect} from '@remix-run/node'
 import {z} from 'zod'
 import {requireUser} from '~/utils/auth.server'
 import {validateCSRF} from '~/utils/csrf.server'
 import {prisma} from '~/utils/db.server'
-import {redirectWithToast} from '~/utils/toast.server'
 
 const QuerySchema = z.object({
 	query: z.string().optional(),
@@ -47,11 +46,7 @@ async function getFontResult(query: string): getFontResultResponse {
 }
 
 export async function loader() {
-	return redirectWithToast('/', {
-		status: 'error',
-		title: 'Access Denied',
-		description: 'You do not have access to this page.',
-	})
+	return redirect('/')
 }
 
 export async function action({request}: ActionFunctionArgs) {

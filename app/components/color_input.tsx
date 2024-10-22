@@ -94,6 +94,7 @@ export default function ColorInput({
 						onClick={() => setColorPalleteOpen(!colorPalleteOpen)}
 						className="p-1 !bg-transparent !border-none !outline-none"
 					>
+						<span className="sr-only">Toggle Color Preset List</span>
 						<PaintBoardIcon
 							className="w-[14px] h-auto aspect-square pointer-events-none touch-none"
 							color={isHighLuminance(value) ? '#000000' : '#FFFFFF'}
@@ -106,6 +107,7 @@ export default function ColorInput({
 					onClick={() => setColorPickerOpen(!colorPickerOpen)}
 					className="p-1 !bg-transparent !border-none !outline-none"
 				>
+					<span className="sr-only">Toggle Color Picker</span>
 					<ColorPickerIcon
 						className="w-[14px] h-auto aspect-square pointer-events-none touch-none"
 						color={isHighLuminance(value) ? '#000000' : '#FFFFFF'}
@@ -122,29 +124,23 @@ export default function ColorInput({
 						},
 					)}
 				>
-					{colorSuggestions.map(color => {
-						const selected = value === color
-						return (
-							<button
-								key={`bg-color-option-${color}`}
-								type="button"
-								className={cn(
-									'select-none w-full flex items-center justify-between px-4 p-2 border-secondary-200 transition-colors',
-									{
-										'bg-primary-200': selected,
-										'hover:bg-gray-200': !selected,
-									},
-								)}
-								onClick={() => onValueChange(color)}
-							>
-								<div
-									className="w-[20px] h-auto aspect-square rounded-sm border border-secondary-200"
-									style={{backgroundColor: color}}
-								></div>
-								{color}
-							</button>
-						)
-					})}
+					{colorSuggestions.map(color => (
+						<button
+							key={`bg-color-option-${color}`}
+							type="button"
+							className={cn(
+								'select-none w-full flex items-center justify-between px-4 p-2 border-secondary-200 transition-colors',
+								value === color ? 'bg-primary-200' : 'hover:bg-gray-200',
+							)}
+							onClick={() => onValueChange(color)}
+						>
+							<div
+								className="w-[20px] h-auto aspect-square rounded-sm border border-secondary-200"
+								style={{backgroundColor: color}}
+							/>
+							{color}
+						</button>
+					))}
 				</ScrollArea>
 			) : null}
 			<HexAlphaColorPicker

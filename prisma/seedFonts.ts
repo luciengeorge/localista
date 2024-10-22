@@ -41,26 +41,35 @@ export async function seedFonts() {
 			.get('https://api.fontsource.org/fontlist?family')
 			.json<z.infer<typeof FamiliesResponseSchema>>(),
 	)
+	const existingFontFamilyNames = (
+		await prisma.fontInfo.findMany({
+			select: {family: true},
+		})
+	).map(fontObj => fontObj.family)
+
+	const newFontFamilyNames = fontFamilyNames.filter(
+		fontName =>
+			!existingFontFamilyNames.find(
+				existingFontName => existingFontName === fontName,
+			),
+	)
 
 	const requestInterval = 50 // ? ms interval between FontSource API Calls
-
 	const estimatedSeconds = Math.round(
-		(fontFamilyNames.length * requestInterval) / 1000,
+		(newFontFamilyNames.length * requestInterval) / 1000,
 	)
 	const estimatedMinutes = Math.round(estimatedSeconds / 60)
 	console.log(
-		`Seeding ${chalk.blue(fontFamilyNames.length)} fonts from FontSource, this should take ⌛: ${chalk.yellow(`${estimatedMinutes} mins (${estimatedSeconds}s)`)}`,
+		`Seeding ${chalk.blue(newFontFamilyNames.length)} fonts from FontSource, this should take ⌛: ${chalk.yellow(`${estimatedMinutes} mins (${estimatedSeconds}s)`)}`,
 	)
 
 	const fontInfos = []
-	for (const fontName of fontFamilyNames) {
+	for (const fontName of newFontFamilyNames) {
 		await new Promise(res => setTimeout(res, requestInterval))
-
 		fontInfos.push(await getFontSourceFontInfo(fontName))
 	}
 
 	await prisma.$transaction([
-		prisma.fontInfo.deleteMany(),
 		...fontInfos.map(fontInfo =>
 			prisma.fontInfo.create({
 				data: {...fontInfo, version: fontInfo.version ?? 'latest'},
@@ -69,7 +78,7 @@ export async function seedFonts() {
 	])
 
 	console.log(
-		chalk.green(`${fontFamilyNames.length} fonts succesfully seeded 🌱🌱`),
+		chalk.green(`${fontFamilyNames.length} fonts succesfully seeded 🌱`),
 	)
 }
 

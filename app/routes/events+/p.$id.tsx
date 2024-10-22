@@ -519,14 +519,10 @@ export default function PublicEvent() {
 		event.eventConfig,
 	)
 
-	// ? Following exists purely for live preview, initial body bgColor set in root server side
+	const bgColor = eventConfig?.bgColor
 	useEffect(() => {
-		if (eventConfig) {
-			const {bgColor} = eventConfig
-			document.body.style.backgroundColor = bgColor
-		}
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [eventConfig?.bgColor])
+		if (bgColor) document.body.style.backgroundColor = bgColor
+	}, [bgColor])
 
 	const rsvped = guest?.rsvp
 	const actionData = useActionData<typeof action>()

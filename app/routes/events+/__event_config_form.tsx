@@ -45,11 +45,10 @@ interface Props {
 	previewEventConfig: (eventConfig: EventConfigWithoutId) => void
 }
 
-export default function EventConfigForm(props: Props) {
-	const {setOpen, previewEventConfig} = props
-
+export default function EventConfigForm({setOpen, previewEventConfig}: Props) {
 	const {id, event, recommendedFonts} = useLoaderData<typeof loader>()
 	const eventId = id
+
 	const eventConfig = event.eventConfig
 	const defaultEventConfig = {
 		textColor: '#000000',
