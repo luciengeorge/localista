@@ -2,17 +2,19 @@ import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
 import {
+	Alert01Icon,
 	ArrowDown01Icon,
 	Calendar03Icon,
 	Cancel01Icon,
 	CancelCircleIcon,
 	CheckmarkCircle02Icon,
 	PinLocation03Icon,
+	Settings02Icon,
 	SquareArrowUpRightIcon,
 	Tick02Icon,
 	UserQuestion02Icon,
 } from '@hugeicons/react'
-import {Channel, Rsvp} from '@prisma/client'
+import {Channel, type EventConfig, Rsvp} from '@prisma/client'
 import {
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
@@ -39,6 +41,7 @@ import {LocalistaEnvelope} from '~/components/icons/localista_envelope'
 import {MicrosoftIcon} from '~/components/icons/microsoft_icon'
 import {OutlookIcon} from '~/components/icons/outlook_icon'
 import {YahooIcon} from '~/components/icons/yahoo_icon'
+import {Alert, AlertDescription, AlertTitle} from '~/components/ui/alert'
 import {AspectRatio} from '~/components/ui/aspect-ratio'
 import {Button, buttonVariants} from '~/components/ui/button'
 import {
@@ -49,7 +52,14 @@ import {
 	DialogTrigger,
 } from '~/components/ui/dialog'
 import {Popover, PopoverContent, PopoverTrigger} from '~/components/ui/popover'
+import {
+	Sheet,
+	SheetContent,
+	SheetHeader,
+	SheetTitle,
+} from '~/components/ui/sheet'
 import {getUser} from '~/utils/auth.server'
+import {isHighLuminance, isLowContrast} from '~/utils/colors'
 import {rsvpKey, rsvpStorage} from '~/utils/cookies/rsvp.server'
 import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
@@ -64,6 +74,67 @@ import {
 	getEventPublicUrl,
 	getLocaleFromRequest,
 } from '~/utils/misc'
+import EventConfigForm from './__event_config_form'
+
+interface RelativeFontSizeValue {
+	toTailwindCn: string
+	toPX: number
+}
+
+export interface RelativeFontSizeValues {
+	smaller: RelativeFontSizeValue
+	normal: RelativeFontSizeValue
+	larger: RelativeFontSizeValue
+}
+
+// ? Edit these to change how the 'smaller'/'normal'/'larger' font size options  oaffect the associated conent on event page
+export const RelativeFontSizeValuesByType: Record<
+	'title' | 'accent' | 'text',
+	RelativeFontSizeValues
+> = {
+	title: {
+		smaller: {
+			toTailwindCn: '!text-lg',
+			toPX: 18,
+		},
+		normal: {
+			toTailwindCn: '!text-2xl',
+			toPX: 24,
+		},
+		larger: {
+			toTailwindCn: '!text-5xl',
+			toPX: 48,
+		},
+	},
+	accent: {
+		smaller: {
+			toTailwindCn: '!text-sm',
+			toPX: 14,
+		},
+		normal: {
+			toTailwindCn: '!text-base',
+			toPX: 16,
+		},
+		larger: {
+			toTailwindCn: '!text-2xl',
+			toPX: 24,
+		},
+	},
+	text: {
+		smaller: {
+			toTailwindCn: '!text-xs',
+			toPX: 12,
+		},
+		normal: {
+			toTailwindCn: '!text-base',
+			toPX: 16,
+		},
+		larger: {
+			toTailwindCn: '!text-xl',
+			toPX: 20,
+		},
+	},
+}
 
 export const RsvpSchema = z.object({
 	token: z.string().optional(),
@@ -222,13 +293,42 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			},
 			client: {
 				select: {
+					id: true,
 					name: true,
 					slug: true,
+				},
+			},
+			eventConfig: {
+				select: {
+					titleColor: true,
+					titleFont: true,
+					titleFontSize: true,
+					accentColor: true,
+					accentFont: true,
+					accentFontSize: true,
+					textColor: true,
+					textFont: true,
+					textFontSize: true,
+					btnColor: true,
+					bgColor: true,
+					showAttendance: true,
 				},
 			},
 		},
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
+
+	const recommendedFontNames = [
+		'Poppins',
+		'DM Sans',
+		'Roboto',
+		'Raleway',
+		'Urbanist',
+	]
+
+	const recommendedFonts = await prisma.fontInfo.findMany({
+		where: {family: {in: recommendedFontNames}},
+	})
 
 	if (
 		process.env.NODE_ENV === 'production' &&
@@ -238,10 +338,13 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	}
 
 	return {
+		id,
+		user,
 		event,
 		locale,
 		guest,
 		apiKey: process.env.GOOGLE_MAPS_API_KEY,
+		recommendedFonts,
 	}
 }
 
@@ -408,9 +511,19 @@ export async function action({request}: ActionFunctionArgs) {
 		),
 	})
 }
+export type EventConfigWithoutId = Omit<EventConfig, 'id' | 'eventId'>
 
 export default function PublicEvent() {
-	const {event, locale, apiKey, guest} = useLoaderData<typeof loader>()
+	const {user, event, locale, apiKey, guest} = useLoaderData<typeof loader>()
+	const [eventConfig, setEventConfig] = useState<EventConfigWithoutId | null>(
+		event.eventConfig,
+	)
+
+	const bgColor = eventConfig?.bgColor
+	useEffect(() => {
+		if (bgColor) document.body.style.backgroundColor = bgColor
+	}, [bgColor])
+
 	const rsvped = guest?.rsvp
 	const actionData = useActionData<typeof action>()
 	const startDate = toZonedTime(event.startDate, event.timezone)
@@ -489,6 +602,24 @@ export default function PublicEvent() {
 			Icon: YahooIcon,
 		},
 	]
+
+	const isUserInOrg = user !== null && user.client.id === event.client.id
+
+	const lowContrastStatusByField = {
+		title: isLowContrast(
+			eventConfig?.titleColor ?? '#ea560c',
+			eventConfig?.bgColor ?? '#F5EDE5',
+		),
+		accent: isLowContrast(
+			eventConfig?.accentColor ?? '#ea560c',
+			eventConfig?.bgColor ?? '#F5EDE5',
+		),
+		text: isLowContrast(
+			eventConfig?.textColor ?? '#000000',
+			eventConfig?.bgColor ?? '#F5EDE5',
+		),
+	}
+
 	const [form, fields] = useForm({
 		constraint: getZodConstraint(RsvpSchema),
 		lastResult: actionData?.status === 'error' ? actionData : undefined,
@@ -509,293 +640,641 @@ export default function PublicEvent() {
 		}
 	}, [actionData])
 
+	const [configFormOpen, setConfigFormOpen] = useState(false)
+
 	return (
-		<div className="w-full flex justify-center">
-			<div className="max-w-screen-xl grow">
-				<div className="grid grid-cols-1 md:grid-cols-2 place-content-center gap-10 w-full">
-					<div className="flex flex-col gap-6">
-						<H1 className="md:hidden">{event.title}</H1>
-						<div
-							className={cn('w-full rounded-lg', {
-								'bg-secondary-100': !event.image?.variants[0]?.url,
-							})}
-						>
-							<AspectRatio
-								ratio={16 / 9}
-								className="flex items-center justify-center"
-							>
-								{event.image?.variants?.[0]?.url ? (
-									<img
-										src={event.image.variants[0].url}
-										alt={event.title}
-										onLoad={() => setImageLoaded(true)}
-										loading="lazy"
-										className={cn(
-											'w-full h-full object-cover object-center rounded-lg',
-											{
-												'animate-bg-pulse': !imageLoaded,
-											},
-										)}
-									/>
-								) : (
-									<LocalistaEnvelope className="size-1/6" />
-								)}
-							</AspectRatio>
-						</div>
-						<div>
-							<h2 className="text-base font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3">
-								Hosted by
-							</h2>
-							<p className="font-semibold">{event.client.name}</p>
-						</div>
-						<div>
-							<h2 className="text-base font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3">
-								{event.guests.length} Going
-							</h2>
-							<div className="flex -gap-2">
-								{event.guests.slice(0, 10).map((guest, index) => (
-									<GuestAvatar
-										contact={guest.contact}
-										key={guest.id}
-										index={index}
-									/>
-								))}
-								{event.guests.length > 10 ? <span>...</span> : null}
-							</div>
-						</div>
-					</div>
-					<div className="flex flex-col gap-6">
-						<H1 className="hidden md:block">{event.title}</H1>
+		<Sheet open={configFormOpen} onOpenChange={setConfigFormOpen}>
+			<SheetContent
+				className="sm:max-w-[400px] bg-white"
+				overlay={false}
+				forceMount={true}
+			>
+				<SheetHeader>
+					<SheetTitle>Customise Event Page</SheetTitle>
+				</SheetHeader>
+
+				<EventConfigForm
+					setOpen={setConfigFormOpen}
+					previewEventConfig={setEventConfig}
+				/>
+				{Object.values(lowContrastStatusByField).some(Boolean) ? (
+					<Alert variant="warning" className="mt-4">
+						<Alert01Icon className="size-4" />
+						<AlertTitle>Low contrast detected</AlertTitle>
+						<AlertDescription>
+							Low contrast has been detected in the following:{' '}
+							{Object.entries(lowContrastStatusByField)
+								.filter(([, status]) => status)
+								.map(
+									([fieldName]) =>
+										fieldName[0].toUpperCase() + fieldName.slice(1) + ' color',
+								)
+								.join(', ')}
+						</AlertDescription>
+					</Alert>
+				) : null}
+			</SheetContent>
+			<div className="w-full flex justify-center">
+				<div className="max-w-screen-xl grow">
+					<div className="grid grid-cols-1 md:grid-cols-2 place-content-center gap-10 w-full">
 						<div className="flex flex-col gap-6">
-							<div className="flex items-center gap-3">
-								<Calendar date={event.startDate} tz={event.timezone} />
-								<div className="flex flex-col justify-center">
-									<p className="text-base font-semibold">
-										{sameDay
-											? formattedStartDate
-											: `${formattedStartDate} - ${formattedEndDate}`}
-									</p>
-									<p className="text-base font-semibold">
-										{formatTime(startDate, locale)} -{' '}
-										{formatTime(endDate, locale)}{' '}
-										{getAbbreviation(event.timezone)}
-									</p>
-								</div>
-							</div>
-							<div className="group flex flex-col gap-6">
-								{address ? (
-									<Link
-										target="_blank"
-										className="group-hover:text-primary flex items-center gap-3"
-										to={mapLink}
+							<div className="flex md:hidden items-center justify-between w-full">
+								<H1
+									style={
+										eventConfig
+											? {
+													color: eventConfig.titleColor,
+													fontFamily:
+														eventConfig.titleFont !== 'default'
+															? `'${eventConfig.titleFont.split('#')[0]}', ${eventConfig.titleFont.split('#')[1]}`
+															: '',
+												}
+											: {}
+									}
+									className={cn(
+										RelativeFontSizeValuesByType.title[
+											(eventConfig?.titleFontSize ??
+												'normal') as keyof RelativeFontSizeValues
+										].toTailwindCn,
+									)}
+								>
+									{event.title}
+								</H1>
+								{isUserInOrg ? (
+									<Button
+										type="button"
+										variant="ghost"
+										onClick={() => setConfigFormOpen(true)}
 									>
-										<div className="flex items-center justify-center size-11 bg-white/50 border border-primary rounded-lg">
-											<PinLocation03Icon
-												className="size-5 text-primary"
-												variant="solid"
-											/>
-										</div>
-										<div className="flex flex-col">
-											<div className="flex items-center gap-3">
-												<span className="font-semibold text-base">
-													{address}
-												</span>
-												<SquareArrowUpRightIcon className="size-5" />
-											</div>
-											<span className="font-semibold text-base">{city}</span>
-										</div>
-									</Link>
-								) : (
-									<p className="italic">No address provided</p>
-								)}
-								<Popover>
-									<PopoverTrigger
+										<Settings02Icon
+											className="w-[18px] h-auto aspect-square"
+											style={eventConfig ? {color: eventConfig.textColor} : {}}
+										/>
+									</Button>
+								) : null}
+							</div>
+							<div
+								className={cn('w-full rounded-lg', {
+									'bg-secondary-100': !event.image?.variants[0]?.url,
+								})}
+							>
+								<AspectRatio
+									ratio={16 / 9}
+									className="flex items-center justify-center"
+								>
+									{event.image?.variants?.[0]?.url ? (
+										<img
+											src={event.image.variants[0].url}
+											alt={event.title}
+											onLoad={() => setImageLoaded(true)}
+											loading="lazy"
+											className={cn(
+												'w-full h-full object-cover object-center rounded-lg',
+												{
+													'animate-bg-pulse': !imageLoaded,
+												},
+											)}
+										/>
+									) : (
+										<LocalistaEnvelope className="size-1/6" />
+									)}
+								</AspectRatio>
+							</div>
+							{event.description ? (
+								<div>
+									<h2
 										className={cn(
-											buttonVariants({variant: 'default'}),
-											'w-max gap-3',
+											'font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3 text-base',
+											RelativeFontSizeValuesByType.accent[
+												(eventConfig?.accentFontSize ??
+													'normal') as keyof RelativeFontSizeValues
+											].toTailwindCn,
 										)}
+										style={
+											eventConfig
+												? {
+														color: eventConfig.accentColor,
+														fontFamily:
+															eventConfig.accentFont !== 'default'
+																? `'${eventConfig.accentFont.split('#')[0]}', ${eventConfig.accentFont.split('#')[1]}`
+																: '',
+													}
+												: {}
+										}
 									>
-										Add to Calendar <ArrowDown01Icon className="size-4" />
-									</PopoverTrigger>
-									<PopoverContent className="min-w-[180px]">
-										{calendarLinks.map(({name, to, Icon}) => (
-											<Link
-												key={to}
-												to={to}
-												target="_blank"
-												className={cn(
-													buttonVariants({variant: 'link'}),
-													'flex items-center gap-3 w-full text-left justify-start text-secondary-950 group hover:bg-background',
-												)}
-												download={name === 'Apple'}
-											>
-												<Icon className="size-4 group-hover:fill-primary" />
-												<span className="group-hover:text-primary">{name}</span>
-											</Link>
-										))}
-									</PopoverContent>
-								</Popover>
-							</div>
-							<div>
-								<h2 className="text-base font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3">
-									Description
-								</h2>
-								{event.description ? (
+										Description
+									</h2>
+									{/* TODO font size application not working on dangerously set html*/}
 									<div
-										className="prose prose-body lg:prose-xl [&>p]:leading-6"
+										className={cn(
+											'prose prose-body lg:prose-xl [&>p]:leading-6',
+											RelativeFontSizeValuesByType.text[
+												(eventConfig?.textFontSize ??
+													'normal') as keyof RelativeFontSizeValues
+											].toTailwindCn,
+										)}
+										style={
+											eventConfig
+												? {
+														color: eventConfig.textColor,
+														fontFamily:
+															eventConfig.textFont !== 'default'
+																? `'${eventConfig.textFont.split('#')[0]}', ${eventConfig.textFont.split('#')[1]}`
+																: '',
+														fontSize:
+															eventConfig.textFontSize === 'smaller'
+																? '0.75rem !important'
+																: eventConfig.textFontSize === 'larger'
+																	? '1.25rem !important'
+																	: '',
+													}
+												: {}
+										}
 										dangerouslySetInnerHTML={{
 											__html: event.description,
 										}}
 									/>
-								) : (
-									<span className="italic text-secondary-700">
-										No description provided
-									</span>
-								)}
-							</div>
-							{address ? (
-								<div className="flex flex-col gap-3">
-									<h2 className="text-base font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3">
-										Location
-									</h2>
-									<div className="flex flex-col">
-										<p className="text-base font-semibold">{address}</p>
-										<p>{addressDetails}</p>
-									</div>
-									<div className="flex flex-col gap-3">
-										<AspectRatio ratio={2 / 1}>
-											<iframe
-												name="google-map"
-												title="google-map"
-												className={cn('w-full h-full rounded-md', {
-													'animate-bg-pulse': !mapLoaded,
-												})}
-												style={{border: 0}}
-												loading="lazy"
-												onLoad={() => setMapLoaded(true)}
-												allowFullScreen
-												referrerPolicy="no-referrer-when-downgrade"
-												src={`https://www.google.com/maps/embed/v1/place?key=${apiKey}&q=${encodeURIComponent(address)}`}
-											/>
-										</AspectRatio>
-									</div>
 								</div>
 							) : null}
+							<div>
+								<h2
+									className={cn(
+										'text-base font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3',
+										RelativeFontSizeValuesByType.accent[
+											(eventConfig?.accentFontSize ??
+												'normal') as keyof RelativeFontSizeValues
+										].toTailwindCn,
+									)}
+									style={
+										eventConfig
+											? {
+													color: eventConfig.accentColor,
+													fontFamily:
+														eventConfig.accentFont !== 'default'
+															? `'${eventConfig.accentFont.split('#')[0]}', ${eventConfig.accentFont.split('#')[1]}`
+															: '',
+												}
+											: {}
+									}
+								>
+									Hosted by
+								</h2>
+								<p
+									className={cn(
+										'font-semibold',
+										RelativeFontSizeValuesByType.text[
+											(eventConfig?.textFontSize ??
+												'normal') as keyof RelativeFontSizeValues
+										].toTailwindCn,
+									)}
+									style={
+										eventConfig
+											? {
+													color: eventConfig.textColor,
+													fontFamily:
+														eventConfig.textFont !== 'default'
+															? `'${eventConfig.textFont.split('#')[0]}', ${eventConfig.textFont.split('#')[1]}`
+															: '',
+												}
+											: {}
+									}
+								>
+									{event.client.name}
+								</p>
+							</div>
+							{eventConfig && !eventConfig.showAttendance ? null : (
+								<div>
+									<div className="flex w-full items-center justify-between border-b border-secondary-200 pb-2 mb-3">
+										<h2
+											className={cn(
+												'text-base font-semibold leading-7 text-primary',
+												RelativeFontSizeValuesByType.accent[
+													(eventConfig?.accentFontSize ??
+														'normal') as keyof RelativeFontSizeValues
+												].toTailwindCn,
+											)}
+											style={
+												eventConfig
+													? {
+															color: eventConfig.accentColor,
+															fontFamily:
+																eventConfig.accentFont !== 'default'
+																	? `'${eventConfig.accentFont.split('#')[0]}', ${eventConfig.accentFont.split('#')[1]}`
+																	: '',
+														}
+													: {}
+											}
+										>
+											{event.guests.length} Going
+										</h2>
+									</div>
+									<div className="flex -gap-2">
+										{event.guests.slice(0, 10).map((guest, index) => (
+											<GuestAvatar
+												contact={guest.contact}
+												key={guest.id}
+												index={index}
+											/>
+										))}
+										{event.guests.length > 10 ? <span>...</span> : null}
+									</div>
+								</div>
+							)}
 						</div>
-						<Dialog open={rsvpOpen} onOpenChange={setRsvpOpen}>
-							<DialogTrigger
-								className={buttonVariants({
-									variant:
-										rsvped === Rsvp.YES
-											? 'success'
-											: rsvped === Rsvp.NO
-												? 'destructive'
-												: 'primary',
-								})}
-							>
-								{rsvped === Rsvp.YES ? (
-									<>
-										GOING <CheckmarkCircle02Icon className="ml-2 size-4" />
-									</>
-								) : rsvped === Rsvp.NO ? (
-									<>
-										NOT GOING <CancelCircleIcon className="ml-2 size-4" />
-									</>
-								) : (
-									<>RSVP</>
-								)}
-							</DialogTrigger>
-							<DialogContent>
-								<DialogHeader className="flex-row items-center gap-3">
-									<div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-primary-100 sm:mx-0 sm:h-10 sm:w-10">
-										<Calendar03Icon
-											className="size-6 text-primary-600"
-											aria-hidden="true"
+						<div className="flex flex-col gap-6">
+							<div className="hidden md:flex items-center w-full justify-between">
+								<H1
+									style={
+										eventConfig
+											? {
+													color: eventConfig.titleColor,
+													fontFamily:
+														eventConfig.titleFont !== 'default'
+															? `'${eventConfig.titleFont.split('#')[0]}', ${eventConfig.titleFont.split('#')[1]}`
+															: '',
+												}
+											: {}
+									}
+									className={cn(
+										RelativeFontSizeValuesByType.title[
+											(eventConfig?.titleFontSize ??
+												'normal') as keyof RelativeFontSizeValues
+										].toTailwindCn,
+									)}
+								>
+									{event.title}
+								</H1>
+								{isUserInOrg ? (
+									<Button
+										type="button"
+										variant="ghost"
+										onClick={() => setConfigFormOpen(true)}
+									>
+										<Settings02Icon
+											className="w-[24px] h-auto aspect-square"
+											style={eventConfig ? {color: eventConfig.textColor} : {}}
 										/>
-									</div>
-									<DialogTitle className="!m-0">Are you going?</DialogTitle>
-								</DialogHeader>
-								<Form {...getFormProps(form)} method="POST">
-									{fields.token.initialValue ? (
-										<input {...getInputProps(fields.token, {type: 'hidden'})} />
-									) : null}
-									<input {...getInputProps(fields.eventId, {type: 'hidden'})} />
-									<Field
-										inputProps={{
-											...getInputProps(fields.email, {type: 'text'}),
-											placeholder: 'Email',
-											autoFocus: true,
-										}}
-										labelProps={{
-											children: 'Email',
-											htmlFor: fields.email.id,
-										}}
-										errors={fields.email.errors}
+									</Button>
+								) : null}
+							</div>
+							<div className="flex flex-col gap-6">
+								<div className="flex items-center gap-3">
+									<Calendar
+										date={event.startDate}
+										tz={event.timezone}
+										color={eventConfig?.accentColor ?? undefined}
 									/>
-									<div className="grid grid-cols-2 gap-3">
-										<Field
-											inputProps={{
-												...getInputProps(fields.firstName, {type: 'text'}),
-												placeholder: 'First name',
-											}}
-											labelProps={{
-												children: 'First name',
-												htmlFor: fields.firstName.id,
-											}}
-											errors={fields.firstName.errors}
-											className="col-span-2 sm:col-span-1"
+									<div
+										className="flex flex-col justify-center"
+										style={
+											eventConfig
+												? {
+														color: eventConfig.textColor,
+														fontFamily:
+															eventConfig.textFont !== 'default'
+																? `'${eventConfig.textFont.split('#')[0]}', ${eventConfig.textFont.split('#')[1]}`
+																: '',
+													}
+												: {}
+										}
+									>
+										<p
+											className={cn(
+												'text-base font-semibold',
+												RelativeFontSizeValuesByType.text[
+													(eventConfig?.textFontSize ??
+														'normal') as keyof RelativeFontSizeValues
+												].toTailwindCn,
+											)}
+										>
+											{sameDay
+												? formattedStartDate
+												: `${formattedStartDate} - ${formattedEndDate}`}
+										</p>
+										<p
+											className={cn(
+												'text-base font-semibold',
+												RelativeFontSizeValuesByType.text[
+													(eventConfig?.textFontSize ??
+														'normal') as keyof RelativeFontSizeValues
+												].toTailwindCn,
+											)}
+										>
+											{formatTime(startDate, locale)} -{' '}
+											{formatTime(endDate, locale)}{' '}
+											{getAbbreviation(event.timezone)}
+										</p>
+									</div>
+								</div>
+								<div className="group flex flex-col gap-6">
+									{address ? (
+										<Link
+											target="_blank"
+											className={cn('flex items-center gap-3', {
+												'group-hover:opacity-75 transition-opacity':
+													eventConfig?.textColor,
+												'group-hover:text-primary transition-colors':
+													!eventConfig?.textColor,
+											})}
+											to={mapLink}
+										>
+											<div
+												className="flex items-center justify-center size-11 bg-white/50 border border-primary rounded-lg"
+												style={{
+													borderColor: eventConfig?.accentColor ?? '',
+												}}
+											>
+												<PinLocation03Icon
+													className="size-5 text-primary"
+													variant="solid"
+													style={{color: eventConfig?.accentColor ?? ''}}
+												/>
+											</div>
+											<div
+												className="flex flex-col"
+												style={
+													eventConfig
+														? {
+																color: `${eventConfig.textColor} !important`,
+																fontFamily:
+																	eventConfig.textFont !== 'default'
+																		? `'${eventConfig.textFont.split('#')[0]}', ${eventConfig.textFont.split('#')[1]}`
+																		: '',
+															}
+														: {}
+												}
+											>
+												<div className="flex items-center gap-3  ">
+													<span
+														className={cn(
+															'font-semibold text-base',
+															RelativeFontSizeValuesByType.text[
+																(eventConfig?.textFontSize ??
+																	'normal') as keyof RelativeFontSizeValues
+															].toTailwindCn,
+														)}
+													>
+														{address}
+													</span>
+													<SquareArrowUpRightIcon className="size-5" />
+												</div>
+												<span
+													className={cn(
+														'font-semibold text-base',
+														RelativeFontSizeValuesByType.text[
+															(eventConfig?.textFontSize ??
+																'normal') as keyof RelativeFontSizeValues
+														].toTailwindCn,
+													)}
+												>
+													{city}
+												</span>
+											</div>
+										</Link>
+									) : (
+										<p className="italic">No address provided</p>
+									)}
+									<Popover>
+										<PopoverTrigger
+											className={cn(
+												buttonVariants({variant: 'default'}),
+												'w-max gap-3',
+											)}
+										>
+											Add to Calendar <ArrowDown01Icon className="size-4" />
+										</PopoverTrigger>
+										<PopoverContent className="min-w-[180px]">
+											{calendarLinks.map(({name, to, Icon}) => (
+												<Link
+													key={to}
+													to={to}
+													target="_blank"
+													className={cn(
+														buttonVariants({variant: 'link'}),
+														'flex items-center gap-3 w-full text-left justify-start text-secondary-950 group hover:bg-background',
+													)}
+													download={name === 'Apple'}
+												>
+													<Icon className="size-4 group-hover:fill-primary" />
+													<span className="group-hover:text-primary">
+														{name}
+													</span>
+												</Link>
+											))}
+										</PopoverContent>
+									</Popover>
+								</div>
+								{address ? (
+									<div className="flex flex-col gap-3">
+										<h2
+											className={cn(
+												'text-base font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3',
+												RelativeFontSizeValuesByType.accent[
+													(eventConfig?.accentFontSize ??
+														'normal') as keyof RelativeFontSizeValues
+												].toTailwindCn,
+											)}
+											style={
+												eventConfig
+													? {
+															color: eventConfig.accentColor,
+															fontFamily:
+																eventConfig.accentFont !== 'default'
+																	? `'${eventConfig.accentFont.split('#')[0]}', ${eventConfig.accentFont.split('#')[1]}`
+																	: '',
+														}
+													: {}
+											}
+										>
+											Location
+										</h2>
+										<div
+											className="flex flex-col"
+											style={
+												eventConfig
+													? {
+															color: eventConfig.textColor,
+															fontFamily:
+																eventConfig.textFont !== 'default'
+																	? `'${eventConfig.textFont.split('#')[0]}', ${eventConfig.textFont.split('#')[1]}`
+																	: '',
+														}
+													: {}
+											}
+										>
+											<p
+												className={cn(
+													'text-base font-semibold',
+													RelativeFontSizeValuesByType.text[
+														(eventConfig?.textFontSize ??
+															'normal') as keyof RelativeFontSizeValues
+													].toTailwindCn,
+												)}
+											>
+												{address}
+											</p>
+											<p
+												className={cn(
+													RelativeFontSizeValuesByType.text[
+														(eventConfig?.textFontSize ??
+															'normal') as keyof RelativeFontSizeValues
+													].toTailwindCn,
+												)}
+											>
+												{addressDetails}
+											</p>
+										</div>
+										<div className="flex flex-col gap-3">
+											<AspectRatio ratio={2 / 1}>
+												<iframe
+													name="google-map"
+													title="google-map"
+													className={cn('w-full h-full rounded-md', {
+														'animate-bg-pulse': !mapLoaded,
+													})}
+													style={{border: 0}}
+													loading="lazy"
+													onLoad={() => setMapLoaded(true)}
+													allowFullScreen
+													referrerPolicy="no-referrer-when-downgrade"
+													src={`https://www.google.com/maps/embed/v1/place?key=${apiKey}&q=${encodeURIComponent(address)}`}
+												/>
+											</AspectRatio>
+										</div>
+									</div>
+								) : null}
+							</div>
+							<Dialog open={rsvpOpen} onOpenChange={setRsvpOpen}>
+								<DialogTrigger
+									className={buttonVariants({
+										variant:
+											rsvped === Rsvp.YES
+												? 'success'
+												: rsvped === Rsvp.NO
+													? 'destructive'
+													: 'primary',
+									})}
+									style={
+										eventConfig
+											? {
+													fontFamily:
+														eventConfig.textFont !== 'default'
+															? `'${eventConfig.textFont.split('#')[0]}', ${eventConfig.textFont.split('#')[1]}`
+															: '',
+													backgroundColor: `${eventConfig.btnColor} !important`,
+													color: `${isHighLuminance(eventConfig.btnColor) ? '#000000' : '#FFFFFF'} !important`,
+												}
+											: {}
+									}
+								>
+									{rsvped === Rsvp.YES ? (
+										<>
+											GOING <CheckmarkCircle02Icon className="ml-2 size-4" />
+										</>
+									) : rsvped === Rsvp.NO ? (
+										<>
+											NOT GOING <CancelCircleIcon className="ml-2 size-4" />
+										</>
+									) : (
+										<>RSVP</>
+									)}
+								</DialogTrigger>
+								<DialogContent>
+									<DialogHeader className="flex-row items-center gap-3">
+										<div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-primary-100 sm:mx-0 sm:h-10 sm:w-10">
+											<Calendar03Icon
+												className="size-6 text-primary-600"
+												aria-hidden="true"
+											/>
+										</div>
+										<DialogTitle className="!m-0">Are you going?</DialogTitle>
+									</DialogHeader>
+									<Form {...getFormProps(form)} method="POST">
+										{fields.token.initialValue ? (
+											<input
+												{...getInputProps(fields.token, {type: 'hidden'})}
+											/>
+										) : null}
+										<input
+											{...getInputProps(fields.eventId, {type: 'hidden'})}
 										/>
 										<Field
 											inputProps={{
-												...getInputProps(fields.lastName, {type: 'text'}),
-												placeholder: 'Last name',
+												...getInputProps(fields.email, {type: 'text'}),
+												placeholder: 'Email',
+												autoFocus: true,
 											}}
 											labelProps={{
-												children: 'Last name',
-												htmlFor: fields.lastName.id,
+												children: 'Email',
+												htmlFor: fields.email.id,
 											}}
-											errors={fields.lastName.errors}
-											className="col-span-2 sm:col-span-1"
+											errors={fields.email.errors}
 										/>
-									</div>
-									<div className="grid grid-cols-3 gap-3 place-items-center">
-										<Button
-											type="submit"
-											name="intent"
-											value={Rsvp.YES}
-											className="bg-transparent !text-emerald-600 hover:!text-white hover:bg-emerald-600 border border-emerald-600 size-16 rounded-full outline-emerald-600"
-										>
-											<span className="sr-only">going</span>
-											<Tick02Icon />
-										</Button>
-										<Button
-											type="submit"
-											name="intent"
-											value={Rsvp.MAYBE}
-											variant="default"
-											className="size-16 rounded-full !text-gray-300 hover:!text-gray-900 outline-gray-300"
-										>
-											<span className="sr-only">maybe</span>
-											<UserQuestion02Icon />
-										</Button>
-										<Button
-											type="submit"
-											name="intent"
-											value={Rsvp.NO}
-											variant="link"
-											className="text-destructive hover:bg-destructive-600 hover:text-white size-16 rounded-full border border-destructive outline-destructive"
-										>
-											<span className="sr-only">not going</span>
-											<Cancel01Icon />
-										</Button>
-									</div>
-									<ErrorList errors={form.errors} />
-								</Form>
-							</DialogContent>
-						</Dialog>
+										<div className="grid grid-cols-2 gap-3">
+											<Field
+												inputProps={{
+													...getInputProps(fields.firstName, {type: 'text'}),
+													placeholder: 'First name',
+												}}
+												labelProps={{
+													children: 'First name',
+													htmlFor: fields.firstName.id,
+												}}
+												errors={fields.firstName.errors}
+												className="col-span-2 sm:col-span-1"
+											/>
+											<Field
+												inputProps={{
+													...getInputProps(fields.lastName, {type: 'text'}),
+													placeholder: 'Last name',
+												}}
+												labelProps={{
+													children: 'Last name',
+													htmlFor: fields.lastName.id,
+												}}
+												errors={fields.lastName.errors}
+												className="col-span-2 sm:col-span-1"
+											/>
+										</div>
+										<div className="grid grid-cols-3 gap-3 place-items-center">
+											<Button
+												type="submit"
+												name="intent"
+												value={Rsvp.YES}
+												className="bg-transparent !text-emerald-600 hover:!text-white hover:bg-emerald-600 border border-emerald-600 size-16 rounded-full outline-emerald-600"
+											>
+												<span className="sr-only">going</span>
+												<Tick02Icon />
+											</Button>
+											<Button
+												type="submit"
+												name="intent"
+												value={Rsvp.MAYBE}
+												variant="default"
+												className="size-16 rounded-full !text-gray-300 hover:!text-gray-900 outline-gray-300"
+											>
+												<span className="sr-only">maybe</span>
+												<UserQuestion02Icon />
+											</Button>
+											<Button
+												type="submit"
+												name="intent"
+												value={Rsvp.NO}
+												variant="link"
+												className="text-destructive hover:bg-destructive-600 hover:text-white size-16 rounded-full border border-destructive outline-destructive"
+											>
+												<span className="sr-only">not going</span>
+												<Cancel01Icon />
+											</Button>
+										</div>
+										<ErrorList errors={form.errors} />
+									</Form>
+								</DialogContent>
+							</Dialog>
+						</div>
 					</div>
 				</div>
 			</div>
-		</div>
+		</Sheet>
 	)
 }

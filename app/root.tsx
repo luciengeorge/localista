@@ -50,6 +50,8 @@ import {
 	navbarStorage,
 	navCookieKey,
 } from './utils/cookies/navbar.server'
+import {prisma} from './utils/db.server'
+import {getFontStyleTagContents} from './utils/fonts'
 import {validatePostRequest} from './utils/forms.server'
 
 const PROD_DOMAIN = 'https://app.localista.ai'
@@ -228,13 +230,38 @@ export async function loader({request}: LoaderFunctionArgs) {
 	const pathWithSearchParams = [path, searchParams.toString()]
 		.filter(Boolean)
 		.join('?')
-
 	if (
 		!isPublicEventPage &&
 		subdomain !== 'app' &&
 		process.env.NODE_ENV === 'production'
 	) {
 		throw redirect(`${PROD_DOMAIN}${pathWithSearchParams}`)
+	}
+
+	const eventId = eventsPublicMatch?.groups!['eventId'] ?? ''
+
+	let bodyBgColor = ''
+	let fontStyleTagContents: string[] = []
+	if (eventId) {
+		const eventConfig = await prisma.eventConfig.findFirst({where: {eventId}})
+		if (eventConfig) {
+			const fontNames = [
+				eventConfig.titleFont,
+				eventConfig.accentFont,
+				eventConfig.textFont,
+			]
+				.filter(Boolean)
+				.map(fontName => fontName.split('#')[0])
+
+			const fonts = await prisma.fontInfo.findMany({
+				where: {family: {in: fontNames}},
+			})
+
+			fontStyleTagContents = await Promise.all(
+				fonts.map(font => getFontStyleTagContents(font)),
+			)
+			bodyBgColor = eventConfig.bgColor
+		}
 	}
 
 	return data(
@@ -250,6 +277,8 @@ export async function loader({request}: LoaderFunctionArgs) {
 			isEventsIndexPage,
 			navbarExpanded,
 			isAuthRoute,
+			bodyBgColor,
+			fontStyleTagContents,
 		},
 		{
 			headers: combineHeaders(
@@ -303,9 +332,13 @@ export async function action({request}: ActionFunctionArgs) {
 export function Document({
 	children,
 	env,
+	bodyBgColor,
+	fontStyleTagContents,
 }: {
 	children: React.ReactNode
 	env?: Record<string, string>
+	bodyBgColor?: string
+	fontStyleTagContents?: string[]
 }) {
 	const nonce = useNonce()
 
@@ -315,8 +348,17 @@ export function Document({
 				<meta charSet="utf-8" />
 				<Meta />
 				<Links />
+				{fontStyleTagContents?.map((fontSyleTagContent, index) => (
+					<style
+						key={`font-style-tag-${index}`}
+						dangerouslySetInnerHTML={{__html: fontSyleTagContent}}
+					/>
+				))}
 			</head>
-			<body className="min-h-dvh flex flex-col justify-start relative isolate">
+			<body
+				className="min-h-dvh flex flex-col justify-start relative isolate"
+				style={{backgroundColor: bodyBgColor}}
+			>
 				<GlobalLoading />
 				<Toaster
 					position="top-center"
@@ -354,8 +396,16 @@ export function Document({
 }
 
 function App() {
-	const {env, toast, user, isPublicEventPage, isEventsIndexPage, isAuthRoute} =
-		useLoaderData<typeof loader>()
+	const {
+		env,
+		toast,
+		user,
+		isPublicEventPage,
+		isEventsIndexPage,
+		isAuthRoute,
+		fontStyleTagContents,
+		bodyBgColor,
+	} = useLoaderData<typeof loader>()
 	const breakpoint = useCurrentBreakpoint()
 	const location = useLocation()
 
@@ -374,7 +424,11 @@ function App() {
 	}, [env.MODE, user])
 
 	return (
-		<Document env={env}>
+		<Document
+			env={env}
+			bodyBgColor={bodyBgColor}
+			fontStyleTagContents={fontStyleTagContents}
+		>
 			{toast ? <ShowToast toast={toast} /> : null}
 			<div className="flex flex-col md:flex-row w-dvw">
 				{!isPublicEventPage ? <Navbar user={user} /> : null}
@@ -398,7 +452,7 @@ function App() {
 				</div>
 			</div>
 			{env.MODE === 'development' && breakpoint ? (
-				<div className="fixed bottom-2 right-2 size-8 text-white bg-secondary-800 rounded-full flex items-center justify-center text-xs uppercase">
+				<div className="fixed z-[100] bottom-2 right-2 size-8 text-white bg-secondary-800 rounded-full flex items-center justify-center text-xs uppercase">
 					{breakpoint}
 				</div>
 			) : null}

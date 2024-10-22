@@ -170,6 +170,7 @@ app.use(
 					"'self'",
 					"'unsafe-inline'",
 					'https://fonts.gstatic.com',
+					'https://cdn.jsdelivr.net/fontsource/',
 					'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/',
 				],
 				'frame-src': [

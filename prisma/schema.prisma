@@ -265,6 +265,46 @@ model Address {
   @@unique([eventId])
 }
 
+model FontInfo {
+  id          String    @id @default(cuid())
+
+  family      String
+  subsets     String[]
+  weights     Int[]
+  styles      String[]
+  defSubset   String
+  variable    Boolean
+  lastModified String
+  category    String
+  version     String
+  type        String
+}
+
+model EventConfig {
+  id             String   @id @default(cuid())
+
+  titleColor     String
+  titleFont      String
+  titleFontSize  String
+
+  accentColor    String
+  accentFont     String
+  accentFontSize String
+
+  textColor      String
+  textFont       String
+  textFontSize   String
+
+  btnColor       String
+  bgColor        String
+
+  showAttendance Boolean
+  event          Event  @relation(fields: [eventId], references: [id])
+  eventId        String
+
+  @@unique([eventId])
+}
+
 model Event {
   id          String   @id @default(cuid())
   title       String
@@ -287,6 +327,7 @@ model Event {
   image     EventImage?
   guests    Guest[]
   templates Template[]
+  eventConfig EventConfig?
 
   @@index([clientId])
 }
