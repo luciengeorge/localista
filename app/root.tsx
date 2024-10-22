@@ -202,7 +202,7 @@ export const meta: MetaFunction<typeof loader> = ({data}) => {
 
 export const shouldRevalidate: ShouldRevalidateFunction = () => true
 
-export async function loader({request, params}: LoaderFunctionArgs) {
+export async function loader({request}: LoaderFunctionArgs) {
 	const ENV = getEnv()
 	const user = await getUser(request)
 	Sentry.setUser({id: user?.id, email: user?.email})
@@ -241,10 +241,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		throw redirect(`${PROD_DOMAIN}${pathWithSearchParams}`)
 	}
 
-	const eventId: string =
-		params.id && new URL(request.url).pathname.startsWith('/events/p')
-			? params.id
-			: ''
+	const eventId = eventsPublicMatch?.groups!['eventId'] ?? ''
 
 	let bodyBgColor = ''
 	let fontStyleTagContents: string[] = []
