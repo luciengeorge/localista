@@ -78,6 +78,7 @@ export async function logout(
 	if (sessionId) {
 		void prisma.session.deleteMany({where: {id: sessionId}}).catch(() => {})
 	}
+
 	throw await redirectWithToast(
 		safeRedirect(redirectTo),
 		toast,
