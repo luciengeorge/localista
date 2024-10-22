@@ -4,13 +4,11 @@
 generator client {
   provider        = "prisma-client-js"
   previewFeatures = ["omitApi", "fullTextSearch", "relationJoins"]
-  binaryTargets   = ["native", "darwin-arm64"]
 }
 
 datasource db {
-  provider  = "postgresql"
-  url       = env("ACCELERATE_DATABASE_URL")
-  directUrl = env("DATABASE_URL")
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
 model Client {
@@ -266,18 +264,43 @@ model Address {
 }
 
 model FontInfo {
-  id          String    @id @default(cuid())
+  id String @id @default(cuid())
 
-  family      String
-  subsets     String[]
-  weights     Int[]
-  styles      String[]
-  defSubset   String
-  variable    Boolean
+  family       String
+  subsets      String[]
+  weights      Int[]
+  styles       String[]
+  defSubset    String
+  variable     Boolean
   lastModified String
-  category    String
-  version     String
-  type        String
+  category     String
+  version      String
+  type         String
+}
+
+model EventConfig {
+  id String @id @default(cuid())
+
+  titleColor    String
+  titleFont     String
+  titleFontSize String
+
+  accentColor    String
+  accentFont     String
+  accentFontSize String
+
+  textColor    String
+  textFont     String
+  textFontSize String
+
+  btnColor String
+  bgColor  String
+
+  showAttendance Boolean
+  event          Event   @relation(fields: [eventId], references: [id])
+  eventId        String
+
+  @@unique([eventId])
 }
 
 model EventCheckIn {
@@ -290,28 +313,6 @@ model EventCheckIn {
   eventId        String
   guest          Guest @relation(fields: [guestId], references: [id])
   guestId        String
-
-  @@unique([eventId])
-}
-
-model EventConfig {
-  id             String   @id @default(cuid())
-
-  titleColor     String
-  titleFont      String
-  titleFontSize  String
-  accentColor    String
-  accentFont     String
-  accentFontSize String
-  textColor      String
-  textFont       String
-  textFontSize   String
-  btnColor       String
-  bgColor        String
-  showAttendance Boolean
-
-  event          Event  @relation(fields: [eventId], references: [id])
-  eventId        String
 
   @@unique([eventId])
 }
@@ -334,11 +335,10 @@ model Event {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  address   Address?
-  image     EventImage?
-  guests    Guest[]
-  templates Template[]
-
+  address     Address?
+  image       EventImage?
+  guests      Guest[]
+  templates   Template[]
   eventConfig EventConfig?
   eventCheckIns EventCheckIn[]
 

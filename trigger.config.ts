@@ -20,7 +20,6 @@ export default defineConfig({
 			prismaExtension({
 				schema: 'prisma/schema.prisma',
 				migrate: true,
-				directUrlEnvVarName: 'ACCELERATE_DATABASE_URL',
 			}),
 		],
 	},

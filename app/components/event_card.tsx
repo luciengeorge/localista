@@ -79,7 +79,10 @@ export function EventCard({
 				<CardContent>
 					{address ? (
 						<div className="flex items-center gap-2 text-ellipsis overflow-hidden text-nowrap">
-							<PinLocation03Icon className="size-5 text-primary shrink-0" />
+							<PinLocation03Icon
+								className="size-5 text-primary shrink-0"
+								variant="solid"
+							/>
 							<span className="text-base text-ellipsis overflow-hidden text-nowrap">
 								{address}
 							</span>

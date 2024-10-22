@@ -7,6 +7,5 @@ export {action}
 
 export async function loader({request}: LoaderFunctionArgs) {
 	await requireUser(request)
-
-	throw redirect('/events')
+	return redirect('/events')
 }
