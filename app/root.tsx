@@ -283,8 +283,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			isEventsIndexPage,
 			navbarExpanded,
 			isAuthRoute,
-			fontStyleTagContents,
 			bodyBgColor,
+			fontStyleTagContents,
 		},
 		{
 			headers: combineHeaders(
@@ -338,12 +338,15 @@ export async function action({request}: ActionFunctionArgs) {
 export function Document({
 	children,
 	env,
+	bodyBgColor,
+	fontStyleTagContents,
 }: {
 	children: React.ReactNode
 	env?: Record<string, string>
+	bodyBgColor?: string
+	fontStyleTagContents?: string[]
 }) {
 	const nonce = useNonce()
-	const {fontStyleTagContents, bodyBgColor} = useLoaderData<typeof loader>()
 
 	return (
 		<html lang="en">
@@ -351,7 +354,7 @@ export function Document({
 				<meta charSet="utf-8" />
 				<Meta />
 				<Links />
-				{fontStyleTagContents.map((fontSyleTagContent, index) => (
+				{fontStyleTagContents?.map((fontSyleTagContent, index) => (
 					<style
 						key={`font-style-tag-${index}`}
 						dangerouslySetInnerHTML={{__html: fontSyleTagContent}}
@@ -399,8 +402,16 @@ export function Document({
 }
 
 function App() {
-	const {env, toast, user, isPublicEventPage, isEventsIndexPage, isAuthRoute} =
-		useLoaderData<typeof loader>()
+	const {
+		env,
+		toast,
+		user,
+		isPublicEventPage,
+		isEventsIndexPage,
+		isAuthRoute,
+		fontStyleTagContents,
+		bodyBgColor,
+	} = useLoaderData<typeof loader>()
 	const breakpoint = useCurrentBreakpoint()
 	const location = useLocation()
 
@@ -419,7 +430,11 @@ function App() {
 	}, [env.MODE, user])
 
 	return (
-		<Document env={env}>
+		<Document
+			env={env}
+			bodyBgColor={bodyBgColor}
+			fontStyleTagContents={fontStyleTagContents}
+		>
 			{toast ? <ShowToast toast={toast} /> : null}
 			<div className="flex flex-col md:flex-row w-dvw">
 				{!isPublicEventPage ? <Navbar /> : null}
