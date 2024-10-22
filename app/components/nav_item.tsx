@@ -74,7 +74,7 @@ export function NavItem({
 								</div>
 								<span
 									className={cn({
-										'opacity-0': !navbarExpanded,
+										'scale-0': !navbarExpanded,
 									})}
 								>
 									{item.text}
