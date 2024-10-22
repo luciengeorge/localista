@@ -90,16 +90,16 @@ export function CommandMenu({
 	)
 
 	useEffect(() => {
-		if (eventsFetcher.state === 'idle' && !eventsFetcher.data) {
+		if (open && eventsFetcher.state === 'idle' && !eventsFetcher.data) {
 			eventsFetcher.load('/api/events')
 		}
-	}, [eventsFetcher])
+	}, [eventsFetcher, open])
 
 	useEffect(() => {
-		if (groupsFetcher.state === 'idle' && !groupsFetcher.data) {
+		if (open && groupsFetcher.state === 'idle' && !groupsFetcher.data) {
 			groupsFetcher.load('/api/groups')
 		}
-	}, [groupsFetcher])
+	}, [groupsFetcher, open])
 
 	useEffect(() => {
 		function handleKeyDown(e: KeyboardEvent) {
