@@ -288,7 +288,6 @@ model EventCheckIn {
 
   event          Event @relation(fields: [eventId], references: [id])
   eventId        String
-
   guest          Guest @relation(fields: [guestId], references: [id])
   guestId        String
 
@@ -301,19 +300,16 @@ model EventConfig {
   titleColor     String
   titleFont      String
   titleFontSize  String
-
   accentColor    String
   accentFont     String
   accentFontSize String
-
   textColor      String
   textFont       String
   textFontSize   String
-
   btnColor       String
   bgColor        String
-
   showAttendance Boolean
+
   event          Event  @relation(fields: [eventId], references: [id])
   eventId        String
 
