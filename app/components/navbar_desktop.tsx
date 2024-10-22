@@ -140,7 +140,7 @@ export function NavbarDesktop({
 								>
 									<button
 										type="submit"
-										className="group text-sm text-secondary-700 hover:text-primary-600 w-full flex items-center gap-3 group"
+										className="group text-sm text-secondary-700 hover:text-primary-600 w-full flex items-center gap-3 group rounded-full"
 									>
 										<div className="flex items-center justify-center">
 											<div
@@ -158,7 +158,7 @@ export function NavbarDesktop({
 											className={cn(
 												'text-secondary-700 group-hover:text-primary',
 												{
-													'opacity-0': !navbarExpanded,
+													'scale-0': !navbarExpanded,
 												},
 											)}
 										>
