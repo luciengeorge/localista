@@ -37,7 +37,7 @@ import {
 } from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
-import {serverOnly$} from 'vite-env-only'
+import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
 import {
 	ComboboxField,
@@ -67,11 +67,11 @@ import {type action as addressAction} from '~/routes/api+/address+/search'
 import {deleteCloudflareImageTask} from '~/tasks/delete_cloudflare_image_task'
 import {requireUser} from '~/utils/auth.server.ts'
 import {uploadToCloudflare} from '~/utils/cloudflare.server'
-import {validateCSRF} from '~/utils/csrf.server.ts'
+import {validateCSRF} from '~/utils/cookies/csrf.server.ts'
+import {redirectWithToast} from '~/utils/cookies/toast.server.ts'
 import {prisma} from '~/utils/db.server.ts'
 import {checkHoneypot} from '~/utils/honeypot.server.ts'
 import {cn, useIsPending} from '~/utils/misc'
-import {redirectWithToast} from '~/utils/toast.server.ts'
 
 export const MAX_FILE_SIZE = 1024 * 1024 * 5 // 5MB
 export const DATE_FORMAT = "yyyy-MM-dd'T'HH:mm"
@@ -377,6 +377,8 @@ export function EventForm({
 		},
 	})
 
+	const startDate = useInputControl(fields.startDate)
+	const endDate = useInputControl(fields.endDate)
 	const description = useInputControl(fields.description)
 	const address = fields.address.getFieldset()
 	const isPending = useIsPending()
@@ -492,6 +494,14 @@ export function EventForm({
 				<button type="submit" className="sr-only" value="submit" name="submit">
 					submit
 				</button>
+				<input
+					{...getInputProps(fields.startDate, {type: 'hidden'})}
+					defaultValue={startDate.value}
+				/>
+				<input
+					{...getInputProps(fields.endDate, {type: 'hidden'})}
+					defaultValue={endDate.value}
+				/>
 				<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
 					<div className="order-2 md:order-1">
 						<Field
@@ -510,6 +520,10 @@ export function EventForm({
 							<DateTimePicker
 								startDate={fields.startDate}
 								endDate={fields.endDate}
+								startDateValue={startDate.value}
+								changeStartDateValue={startDate.change}
+								endDateValue={endDate.value}
+								changeEndDateValue={endDate.change}
 								isSingleDay={isSingleDay}
 								setIsSingleDay={setIsSingleDay}
 								label="Event Date"
@@ -587,11 +601,11 @@ export function EventForm({
 							<div
 								className={cn({
 									hidden:
-										!address.placeId.value &&
-										!address.city.value &&
-										!address.state.value &&
-										!address.postalCode.value &&
-										!address.country.value &&
+										!placeId.value &&
+										!city.value &&
+										!state.value &&
+										!postalCode.value &&
+										!country &&
 										!address.street.errors?.length &&
 										!address.street2.errors?.length &&
 										!address.city.errors?.length &&
@@ -604,6 +618,7 @@ export function EventForm({
 									inputProps={{
 										...getInputProps(address.street2, {type: 'text'}),
 										placeholder: 'Apt 123',
+										defaultValue: street2.value,
 									}}
 									labelProps={{
 										htmlFor: address.street2.id,
@@ -618,6 +633,7 @@ export function EventForm({
 										inputProps={{
 											...getInputProps(address.city, {type: 'text'}),
 											placeholder: 'City',
+											defaultValue: city.value,
 										}}
 										labelProps={{
 											htmlFor: address.city.id,
@@ -631,6 +647,7 @@ export function EventForm({
 										inputProps={{
 											...getInputProps(address.state, {type: 'text'}),
 											placeholder: 'State',
+											defaultValue: state.value,
 										}}
 										labelProps={{
 											htmlFor: address.state.id,
@@ -646,6 +663,7 @@ export function EventForm({
 										inputProps={{
 											...getInputProps(address.postalCode, {type: 'text'}),
 											placeholder: 'Postal Code',
+											defaultValue: postalCode.value,
 										}}
 										labelProps={{
 											htmlFor: address.postalCode.id,

@@ -1,4 +1,9 @@
-import {getFormProps, getInputProps, useForm} from '@conform-to/react'
+import {
+	getFormProps,
+	getInputProps,
+	useForm,
+	useInputControl,
+} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {type Communication, type Template} from '@prisma/client'
 import {useLoaderData} from '@remix-run/react'
@@ -40,6 +45,8 @@ export function EditGuestCommunicationForm({
 			return parseWithZod(formData, {schema: CommunicationSchema})
 		},
 	})
+	const body = useInputControl(fields.body)
+	const rawBody = useInputControl(fields.rawBody)
 	const data = {
 		...sampleData,
 		eventName: event.title,
@@ -65,8 +72,14 @@ export function EditGuestCommunicationForm({
 					method="POST"
 					action={`/api/communications/${communication.id}`}
 				>
-					<input {...getInputProps(fields.body, {type: 'hidden'})} />
-					<input {...getInputProps(fields.rawBody, {type: 'hidden'})} />
+					<input
+						{...getInputProps(fields.body, {type: 'hidden'})}
+						defaultValue={body.value}
+					/>
+					<input
+						{...getInputProps(fields.rawBody, {type: 'hidden'})}
+						defaultValue={rawBody.value}
+					/>
 					<Field
 						inputProps={{
 							...getInputProps(fields.subject, {type: 'text'}),
@@ -93,8 +106,10 @@ export function EditGuestCommunicationForm({
 					/>
 					<GrapejsEditor
 						data={data}
-						body={fields.body}
-						rawBody={fields.rawBody}
+						bodyValue={body.value}
+						changeBodyValue={body.change}
+						rawBodyValue={rawBody.value}
+						changeRawBodyValue={rawBody.change}
 					/>
 					<div className="flex items-center justify-end gap-2 my-4">
 						<Button type="submit">Save</Button>

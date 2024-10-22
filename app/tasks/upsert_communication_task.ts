@@ -81,15 +81,17 @@ export const upsertCommunicationTask = task({
 						},
 					},
 				})) || undefined
-			const event = await prisma.event.findUnique({
-				where: {
-					id: communication.template.eventId,
-				},
-				select: {
-					startDate: true,
-					endDate: true,
-				},
-			})
+			const event = communication.template.eventId
+				? await prisma.event.findUnique({
+						where: {
+							id: communication.template.eventId,
+						},
+						select: {
+							startDate: true,
+							endDate: true,
+						},
+					})
+				: null
 			if ('error' in run) {
 				captureException(run.error)
 				return

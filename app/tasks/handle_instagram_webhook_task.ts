@@ -1,6 +1,6 @@
 import {task} from '@trigger.dev/sdk/v3'
 import {INSTAGRAM_PROVIDER_NAME} from '~/components/provider_connection_form'
-import {connectionSessionStorage} from '~/utils/connections.server'
+import {connectionSessionStorage} from '~/utils/cookies/connections.server'
 import {prisma} from '~/utils/db.server'
 import {InstagramApi} from '~/utils/instagram/api.server'
 import {

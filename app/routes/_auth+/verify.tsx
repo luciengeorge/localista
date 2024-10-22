@@ -17,7 +17,7 @@ import {useActionData, useSearchParams} from '@remix-run/react'
 import {REGEXP_ONLY_DIGITS} from 'input-otp'
 import {useRef} from 'react'
 import {useSpinDelay} from 'spin-delay'
-import {serverOnly$} from 'vite-env-only'
+import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
 import mailAssetUrl from '~/assets/images/mail.svg'
 import {ErrorList, Form} from '~/components/forms.tsx'
@@ -39,10 +39,10 @@ import {
 	typeQueryParam,
 	type VerificationTypes,
 } from '~/utils/auth_schemas.ts'
+import {redirectWithToast} from '~/utils/cookies/toast.server.ts'
 import {prisma} from '~/utils/db.server.ts'
 import {validatePostRequest} from '~/utils/forms.server.ts'
 import {getDomainUrl, useIsPending} from '~/utils/misc'
-import {redirectWithToast} from '~/utils/toast.server.ts'
 import {handleVerification as handleOnboardingVerification} from './onboarding.tsx'
 import {handleVerification as handleResetPasswordVerification} from './reset-password.tsx'
 

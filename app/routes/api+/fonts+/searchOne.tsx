@@ -3,7 +3,7 @@ import {type FontInfo} from '@prisma/client'
 import {type ActionFunctionArgs, data, redirect} from '@remix-run/node'
 import {z} from 'zod'
 import {requireUser} from '~/utils/auth.server'
-import {validateCSRF} from '~/utils/csrf.server'
+import {validateCSRF} from '~/utils/cookies/csrf.server'
 import {prisma} from '~/utils/db.server'
 
 const QuerySchema = z.object({

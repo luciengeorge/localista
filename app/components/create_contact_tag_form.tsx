@@ -17,7 +17,7 @@ export const TOGGLE_COLUMN_INTENT = 'createCustomTagAction'
 export function CreateContactTagForm({contactId}: {contactId: string}) {
 	const [showForm, setShowForm] = useState(false)
 	const fetcher = useFetcher<typeof createCustomTagAction>({
-		key: TOGGLE_COLUMN_INTENT,
+		key: `${TOGGLE_COLUMN_INTENT}-${contactId}`,
 	})
 	const [form, fields] = useForm({
 		constraint: getZodConstraint(TagSchema),

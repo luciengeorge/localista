@@ -1,6 +1,7 @@
 import {useEffect, useState} from 'react'
 
 const breakpoints = {
+	xs: 0,
 	sm: 640,
 	md: 768,
 	lg: 1024,
@@ -9,30 +10,36 @@ const breakpoints = {
 }
 
 interface BreakpointState {
+	xs: boolean
 	sm: boolean
 	md: boolean
 	lg: boolean
 	xl: boolean
+	'2xl': boolean
 }
 
-type Breakpoint = 'sm' | 'md' | 'lg' | 'xl' | '2xl'
+type Breakpoint = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl'
 
 export function useBreakpoint(): BreakpointState {
 	const [breakpoint, setBreakpoint] = useState<BreakpointState>({
+		xs: false,
 		sm: false,
 		md: false,
 		lg: false,
 		xl: false,
+		'2xl': false,
 	})
 
 	useEffect(() => {
 		const handleResize = () => {
 			const width = window.innerWidth
 			setBreakpoint({
+				xs: width >= breakpoints.xs,
 				sm: width >= breakpoints.sm,
 				md: width >= breakpoints.md,
 				lg: width >= breakpoints.lg,
 				xl: width >= breakpoints.xl,
+				'2xl': width >= breakpoints['2xl'],
 			})
 		}
 
@@ -62,8 +69,10 @@ export function useCurrentBreakpoint() {
 				setCurrentBreakpoint('lg')
 			} else if (width >= breakpoints.md) {
 				setCurrentBreakpoint('md')
-			} else {
+			} else if (width >= breakpoints.sm) {
 				setCurrentBreakpoint('sm')
+			} else {
+				setCurrentBreakpoint('xs')
 			}
 		}
 

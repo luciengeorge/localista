@@ -5,13 +5,13 @@ import {convert} from 'html-to-text'
 import {z} from 'zod'
 import {saveEmailToDbTask} from '~/tasks/save_email_to_db_task'
 import {requireUser} from '~/utils/auth.server'
-import {validateCSRF} from '~/utils/csrf.server'
+import {validateCSRF} from '~/utils/cookies/csrf.server'
+import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {sendEmail} from '~/utils/email_engine.server'
 import {formatAddress} from '~/utils/event_address'
 import {getDomainUrl} from '~/utils/misc'
 import {Mustache} from '~/utils/mustache'
-import {createToastHeaders} from '~/utils/toast.server'
 
 const SendEmailSchema = z.object({
 	html: z.string(),

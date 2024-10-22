@@ -3,16 +3,16 @@ import {
 	ProviderNameSchema,
 } from '~/components/provider_connection_form.tsx'
 import {authenticator, requireUser} from '~/utils/auth.server.ts'
+import {getRedirectCookieHeader} from '~/utils/cookies/redirect-cookie.server.ts'
 import {getReferrerRoute} from '~/utils/misc'
-import {getRedirectCookieHeader} from '~/utils/redirect-cookie.server.ts'
 
 import {
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
 	redirect,
 } from '@remix-run/node'
+import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {generateAuthenticationLink} from '~/utils/email_engine.server'
-import {redirectWithToast} from '~/utils/toast.server'
 
 export async function loader({request}: LoaderFunctionArgs) {
 	await requireUser(request)

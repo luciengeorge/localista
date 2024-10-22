@@ -1,4 +1,4 @@
-import {validateCSRF} from './csrf.server'
+import {validateCSRF} from './cookies/csrf.server'
 import {checkHoneypot} from './honeypot.server'
 
 export async function validatePostRequest(request: Request) {

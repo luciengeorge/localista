@@ -9,9 +9,9 @@ import {
 } from '@remix-run/node'
 import {z} from 'zod'
 import {requireUser} from '~/utils/auth.server'
+import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
-import {createToastHeaders} from '~/utils/toast.server'
 
 export const ChannelFormSchema = z.object({
 	preferredCommunicationChannel: z.nativeEnum(Channel),

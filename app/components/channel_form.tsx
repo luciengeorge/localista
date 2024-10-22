@@ -101,9 +101,19 @@ export function ChannelForm({
 							preferredCommunicationChannelField.value === Channel.TELEGRAM,
 						'!bg-[#6faed9] !border-[#0b66c2] !outline-none !ring-0':
 							preferredCommunicationChannelField.value === Channel.LINKEDIN,
+						'!bg-black/30 !border-black !outline-none !ring-0':
+							preferredCommunicationChannelField.value === Channel.TWITTER,
+						'!bg-red-600/30 !border-red-600':
+							preferredCommunicationChannelField.value === Channel.SMS,
 					})}
 				>
-					<SelectValue placeholder="Select a verified email to display" />
+					<SelectValue
+						placeholder="Select a verified email to display"
+						className={cn({
+							'!text-white':
+								preferredCommunicationChannelField.value === Channel.TWITTER,
+						})}
+					/>
 				</SelectTrigger>
 				<SelectContent>
 					{channelValues.map(channel => (
@@ -120,6 +130,8 @@ export function ChannelForm({
 										'bg-[#ca87b4]': channel === Channel.INSTAGRAM,
 										'bg-[#2a54eb]': channel === Channel.TELEGRAM,
 										'bg-[#0b66c2]': channel === Channel.LINKEDIN,
+										'bg-black': channel === Channel.TWITTER,
+										'bg-red-600': channel === Channel.SMS,
 									})}
 								/>{' '}
 								<span className="text-secondary-950">{channel}</span>

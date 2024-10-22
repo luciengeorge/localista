@@ -1,0 +1,7 @@
+-- AlterTable
+ALTER TABLE "Template" ADD COLUMN     "name" TEXT,
+ALTER COLUMN "eventId" DROP NOT NULL,
+ALTER COLUMN "type" DROP NOT NULL;
+
+-- AlterTable
+ALTER TABLE "User" ADD COLUMN     "admin" BOOLEAN NOT NULL DEFAULT false;

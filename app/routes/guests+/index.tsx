@@ -8,9 +8,12 @@ import {
 import {z} from 'zod'
 
 import {requireUser} from '~/utils/auth.server'
+import {
+	createToastHeaders,
+	redirectWithToast,
+} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
-import {createToastHeaders, redirectWithToast} from '~/utils/toast.server'
 import {StringToJSONSchema} from '~/utils/zod'
 
 export const BulkDeleteGuestsSchema = z.object({

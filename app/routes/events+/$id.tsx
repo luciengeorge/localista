@@ -49,11 +49,11 @@ import {
 	TooltipTrigger,
 } from '~/components/ui/tooltip'
 import {requireUser} from '~/utils/auth.server'
+import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {formatAddress} from '~/utils/event_address'
 import {validatePostRequest} from '~/utils/forms.server'
 import {cn, formatTime, getAbbreviation} from '~/utils/misc'
-import {redirectWithToast} from '~/utils/toast.server'
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 
@@ -372,8 +372,8 @@ export default function EventDetails() {
 							/>
 						</div>
 					</div>
-					<div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-						<div className="flex flex-col gap-10 order-2 sm:order-1">
+					<div className="grid grid-cols-1 md:grid-cols-5 gap-10">
+						<div className="flex flex-col md:col-span-3 gap-10 order-2 sm:order-1">
 							{past ? null : (
 								<div className="space-y-2">
 									<div className="flex items-center gap-3" ref={ref}>
@@ -432,7 +432,7 @@ export default function EventDetails() {
 									</div>
 								</div>
 							)}
-							<div className="flex items-center gap-10">
+							<div className="flex flex-col lg:flex-row lg:items-center gap-3 lg:gap-10">
 								<div className="flex flex-col sm:flex-row sm:items-center gap-3">
 									<Calendar date={event.startDate} tz={event.timezone} />
 									<div className="flex flex-col justify-center">
@@ -492,7 +492,7 @@ export default function EventDetails() {
 								</span>
 							)}
 						</div>
-						<div className="order-1 sm:order-2">
+						<div className="order-1 sm:order-2 md:col-span-2">
 							<div className="sticky top-0">
 								<AspectRatio ratio={1 / 1}>
 									{event.image?.variants[0]?.url ? (

@@ -2,42 +2,38 @@ import {getFormProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {type TemplateType} from '@prisma/client'
 import {useFetcher} from '@remix-run/react'
+import {format} from 'date-fns'
+import {toZonedTime} from 'date-fns-tz'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
 import {type z} from 'zod'
 import {
-	getDefaultTemplatesValue,
+	getCommunicationChannel,
 	type LoaderReturnType,
 	type SlugSchema,
 	TemplateFormSchema,
 	type action as templatesAction,
 } from '~/routes/events+/$id_+/_setup+/templates+/$slug'
+import {DATE_FORMAT} from '~/routes/events+/__event_form'
 import {useIsPending} from '~/utils/misc'
 import {InstagramTemplateFieldset} from './instagram_template_fieldset'
 import {Spinner} from './spinner'
 import {Button} from './ui/button'
 
 export function InstagramTemplates({
-	templates,
+	template,
 	slug,
 	eventId,
 	type,
 	timezone,
 }: {
-	templates: LoaderReturnType['templates']
+	template: LoaderReturnType['template']
 	slug: z.infer<typeof SlugSchema>
 	eventId: string
 	type: TemplateType
 	timezone: string
 }) {
-	const defaultTemplates = getDefaultTemplatesValue({
-		templates,
-		slug,
-		eventId,
-		type,
-		timezone,
-	})
 	const fetcher = useFetcher<typeof templatesAction>()
 	const [form, fields] = useForm({
 		id: 'templates',
@@ -45,13 +41,19 @@ export function InstagramTemplates({
 		lastResult:
 			fetcher.data?.status === 'error' ? fetcher.data?.result : undefined,
 		defaultValue: {
-			templates: defaultTemplates,
+			...template,
+			channel: getCommunicationChannel(slug),
+			eventId,
+			type,
+			sendAt: template?.sendAt
+				? format(toZonedTime(template.sendAt, timezone), DATE_FORMAT)
+				: undefined,
+			rawBody: template?.rawBody ? JSON.stringify(template.rawBody) : undefined,
 		},
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: TemplateFormSchema})
 		},
 	})
-	const templateFieldlist = fields.templates.getFieldList()
 	const isPending = useIsPending()
 	const isLoading = useSpinDelay(isPending)
 
@@ -60,13 +62,7 @@ export function InstagramTemplates({
 			<AuthenticityTokenInput />
 			<HoneypotInputs />
 			<div className="flex flex-col gap-6 w-ful">
-				{templateFieldlist.map((template, index) => (
-					<InstagramTemplateFieldset
-						config={template}
-						index={index}
-						key={template.key}
-					/>
-				))}
+				<InstagramTemplateFieldset fields={fields} />
 			</div>
 			<div className="flex items-center justify-end w-full">
 				<Button

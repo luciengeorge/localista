@@ -1,11 +1,9 @@
 import {
-	getFieldsetProps,
 	getInputProps,
 	getTextareaProps,
 	useInputControl,
 	type FieldMetadata,
 } from '@conform-to/react'
-import {TemplateType} from '@prisma/client'
 import autosize from 'autosize'
 import {capitalCase} from 'change-case'
 import * as linkify from 'linkifyjs'
@@ -14,19 +12,12 @@ import {type z} from 'zod'
 import {useSupportedCss} from '~/hooks/use_supported_css'
 import {
 	sampleData,
-	type TemplateSchema,
+	type TemplateFormSchema,
 } from '~/routes/events+/$id_+/_setup+/templates+/$slug'
 import {Mustache} from '~/utils/mustache'
 import {TextareaField} from './forms'
 import {InstagramScreen} from './instagram_screen'
 import {Phone} from './phone'
-import {TemplateVariables} from './template_variables'
-import {
-	Accordion,
-	AccordionContent,
-	AccordionItem,
-	AccordionTrigger,
-} from './ui/accordion'
 
 export type LinkType = {
 	type: string
@@ -38,27 +29,20 @@ export type LinkType = {
 }
 
 export function InstagramTemplateFieldset({
-	config,
-	index,
+	fields,
 }: {
-	config: FieldMetadata<z.infer<typeof TemplateSchema>>
-	index: number
+	fields: ReturnType<
+		FieldMetadata<z.infer<typeof TemplateFormSchema>>['getFieldset']
+	>
 }) {
-	const template = config.getFieldset()
-	const idProps = getInputProps(template.id, {type: 'hidden'})
-	const typeProps = getInputProps(template.type, {type: 'hidden'})
-	const channelProps = getInputProps(template.channel, {type: 'hidden'})
-	const eventIdProps = getInputProps(template.eventId, {type: 'hidden'})
-	const label = template.type.initialValue
-		? capitalCase(`${template.type.initialValue} template`)
+	const typeProps = getInputProps(fields.type, {type: 'hidden'})
+	const channelProps = getInputProps(fields.channel, {type: 'hidden'})
+	const eventIdProps = getInputProps(fields.eventId, {type: 'hidden'})
+	const label = fields.type.initialValue
+		? capitalCase(`${fields.type.initialValue} template`)
 		: capitalCase('template')
-	const [value, setValue] = useState(
-		template.body.initialValue ||
-			template.type.initialValue === TemplateType.INVITATION
-			? template.type.initialValue || `template-${index}`
-			: undefined,
-	)
-	const body = useInputControl(template.body)
+
+	const body = useInputControl(fields.body)
 	const isFieldSizingSupported = useSupportedCss('field-sizing:content')
 	const textareaRef = useRef<HTMLTextAreaElement>(null)
 	const [links, setLinks] = useState<LinkType[]>([])
@@ -83,61 +67,37 @@ export function InstagramTemplateFieldset({
 	}, [body.value])
 
 	return (
-		<fieldset {...getFieldsetProps(config)} className="max-w-full">
-			{template.id.initialValue ? (
-				<input {...idProps} key={idProps.key} />
-			) : null}
+		<div className="max-w-full">
 			<input {...typeProps} key={typeProps.key} />
 			<input {...channelProps} key={channelProps.key} />
 			<input {...eventIdProps} key={eventIdProps.key} />
-			<Accordion
-				type="single"
-				collapsible
-				value={value}
-				onValueChange={setValue}
-				className="bg-white/50 p-6 rounded-lg border max-w-full"
-			>
-				<AccordionItem
-					value={template.type.initialValue || `template-${index}`}
-					className="border-0"
+			<div className="grid grid-cols-1 md:grid-cols-2 gap-10 align-top">
+				<TextareaField
+					textareaProps={{
+						...getTextareaProps(fields.body),
+						onChange: event => body.change(event.target.value),
+						className: 'mx-1 resize-none min-h-64 grow w-auto',
+						rows: 20,
+						placeholder:
+							"Hi {{firstname}}\n\nThought we'd sync up about the new AI roll out. Also, would love to introduce you to the rest of the team",
+					}}
+					labelProps={{
+						htmlFor: fields.body.id,
+						children: <span className="sr-only">{label}</span>,
+					}}
+					errors={fields.body.errors}
+					wrapperClassName="px-1 flex"
+					ref={textareaRef}
+				/>
+				<div
+					ref={containerRef}
+					className="w-full flex items-center justify-center"
 				>
-					<AccordionTrigger className="outline-none ml-1 pt-0 pb-0">
-						<div className="flex items-center gap-3">
-							<span className="text-xl font-semibold">{label}</span>
-							<TemplateVariables variables={sampleData} />
-						</div>
-					</AccordionTrigger>
-					<AccordionContent className="pt-4">
-						<div className="grid grid-cols-1 md:grid-cols-2 gap-10 align-top">
-							<TextareaField
-								textareaProps={{
-									...getTextareaProps(template.body),
-									onChange: event => body.change(event.target.value),
-									className: 'mx-1 resize-none min-h-64 grow w-auto',
-									rows: 20,
-									placeholder:
-										"Hi {{firstname}}\n\nThought we'd sync up about the new AI roll out. Also, would love to introduce you to the rest of the team",
-								}}
-								labelProps={{
-									htmlFor: template.body.id,
-									children: <span className="sr-only">{label}</span>,
-								}}
-								errors={template.body.errors}
-								wrapperClassName="px-1 flex"
-								ref={textareaRef}
-							/>
-							<div
-								ref={containerRef}
-								className="w-full flex items-center justify-center"
-							>
-								<Phone containerRef={containerRef} className="items-start">
-									<InstagramScreen message={message} links={links} />
-								</Phone>
-							</div>
-						</div>
-					</AccordionContent>
-				</AccordionItem>
-			</Accordion>
-		</fieldset>
+					<Phone containerRef={containerRef} className="items-start">
+						<InstagramScreen message={message} links={links} />
+					</Phone>
+				</div>
+			</div>
+		</div>
 	)
 }

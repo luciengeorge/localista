@@ -258,7 +258,7 @@ function Header({
 			{header.isPlaceholder ? null : (
 				<div className="flex items-center justify-center gap-3">
 					{flexRender(header.column.columnDef.header, header.getContext())}
-					<ArrowRight02Icon className="size-3" />
+					<ArrowRight02Icon className="size-3 shrink-0" />
 					<Popover open={open}>
 						<PopoverTrigger
 							className={cn(

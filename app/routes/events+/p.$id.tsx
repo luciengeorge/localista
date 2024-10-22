@@ -60,6 +60,8 @@ import {
 } from '~/components/ui/sheet'
 import {getUser} from '~/utils/auth.server'
 import {isHighLuminance, isLowContrast} from '~/utils/colors'
+import {rsvpKey, rsvpStorage} from '~/utils/cookies/rsvp.server'
+import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {sendEmail} from '~/utils/email.server'
 import {formatAddress} from '~/utils/event_address'
@@ -72,8 +74,6 @@ import {
 	getEventPublicUrl,
 	getLocaleFromRequest,
 } from '~/utils/misc'
-import {rsvpKey, rsvpStorage} from '~/utils/rsvp.server'
-import {createToastHeaders} from '~/utils/toast.server'
 import EventConfigForm from './__event_config_form'
 
 interface RelativeFontSizeValue {

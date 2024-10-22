@@ -5,7 +5,7 @@ import {
 	ArrowRightDoubleIcon,
 	Logout03Icon,
 } from '@hugeicons/react'
-import {Form, useFetcher, useLoaderData} from '@remix-run/react'
+import {useFetcher, useLoaderData} from '@remix-run/react'
 import {useState} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
@@ -17,8 +17,9 @@ import {
 	type loader as rootLoader,
 } from '~/root'
 import {cn} from '~/utils/misc'
+import {Form} from './forms'
 import {NavItem} from './nav_item'
-import {type NavbarProps} from './navbar_mobile'
+import {type NavLinksSchema} from './navbar_mobile'
 import {
 	Tooltip,
 	TooltipContent,
@@ -30,7 +31,11 @@ export const NavbarSchema = z.object({
 	expanded: z.literal('true').or(z.literal('false')),
 })
 
-export function NavbarDesktop({links}: NavbarProps) {
+export function NavbarDesktop({
+	links,
+}: {
+	links: z.infer<typeof NavLinksSchema>
+}) {
 	const {user} = useLoaderData<typeof rootLoader>()
 	const fetcher = useFetcher<typeof rootAction>({key: navbarFetcherKey})
 	const [showTooltip, setShowTooltip] = useState(false)
@@ -124,8 +129,6 @@ export function NavbarDesktop({links}: NavbarProps) {
 						action="/logout"
 						className="flex items-center gap-3 group px-8"
 					>
-						<AuthenticityTokenInput />
-						<HoneypotInputs />
 						<TooltipProvider>
 							<Tooltip open={showTooltip}>
 								<TooltipTrigger
@@ -137,7 +140,7 @@ export function NavbarDesktop({links}: NavbarProps) {
 								>
 									<button
 										type="submit"
-										className="group text-sm text-secondary-700 hover:text-primary-600 w-full flex items-center gap-3 group"
+										className="group text-sm text-secondary-700 hover:text-primary-600 w-full flex items-center gap-3 group rounded-full"
 									>
 										<div className="flex items-center justify-center">
 											<div
@@ -155,7 +158,7 @@ export function NavbarDesktop({links}: NavbarProps) {
 											className={cn(
 												'text-secondary-700 group-hover:text-primary',
 												{
-													'opacity-0': !navbarExpanded,
+													'scale-0': !navbarExpanded,
 												},
 											)}
 										>

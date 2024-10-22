@@ -3,7 +3,7 @@ import dsv from '@rollup/plugin-dsv'
 import {sentryVitePlugin} from '@sentry/vite-plugin'
 import {flatRoutes} from 'remix-flat-routes'
 import {defineConfig} from 'vite'
-import envOnly from 'vite-env-only'
+import {envOnlyMacros} from 'vite-env-only'
 import tsconfigPaths from 'vite-tsconfig-paths'
 
 declare module '@remix-run/server-runtime' {
@@ -39,7 +39,7 @@ export default defineConfig({
 			},
 		}),
 		tsconfigPaths(),
-		envOnly(),
+		envOnlyMacros(),
 		dsv(),
 		sentryVitePlugin({
 			authToken: process.env.SENTRY_AUTH_TOKEN,

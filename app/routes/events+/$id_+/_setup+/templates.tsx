@@ -102,6 +102,7 @@ export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 export async function loader({request, params}: LoaderFunctionArgs) {
 	await requireUser(request)
 	const eventId = params.id
+	const slug = params.slug
 	invariantResponse(eventId, 'Event ID is required', {status: 400})
 
 	const event = await prisma.event.findUnique({
@@ -110,11 +111,11 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
 
-	return {eventId, event}
+	return {eventId, event, slug}
 }
 
 export default function Templates() {
-	const {eventId} = useLoaderData<typeof loader>()
+	const {eventId, slug} = useLoaderData<typeof loader>()
 	const matches = useMatches()
 	const breadcrumbs = matches
 		.map(m => {
@@ -158,29 +159,33 @@ export default function Templates() {
 				</div>
 			</div>
 			<H1 className="mb-3">Build your templates</H1>
-			<h2 className="text-lg font-semibold !mt-2">
-				Choose the channel for which you want to build out a template.
-			</h2>
-			<Breadcrumb className="mb-10">
-				<BreadcrumbList>
-					{breadcrumbs.map(({id, to, children}, index) => (
-						<Fragment key={id}>
-							{index > 0 ? <BreadcrumbSeparator /> : null}
-							<BreadcrumbItem>
-								{index === breadcrumbs.length - 1 ? (
-									<BreadcrumbPage>{children}</BreadcrumbPage>
-								) : (
-									<BreadcrumbLink asChild>
-										<Link to={to} prefetch="intent">
-											{children}
-										</Link>
-									</BreadcrumbLink>
-								)}
-							</BreadcrumbItem>
-						</Fragment>
-					))}
-				</BreadcrumbList>
-			</Breadcrumb>
+			{slug ? null : (
+				<h2 className="text-lg font-semibold !mt-2">
+					Choose the channel for which you want to build out a template.
+				</h2>
+			)}
+			<div className="!mb-10">
+				<Breadcrumb>
+					<BreadcrumbList>
+						{breadcrumbs.map(({id, to, children}, index) => (
+							<Fragment key={id}>
+								{index > 0 ? <BreadcrumbSeparator /> : null}
+								<BreadcrumbItem>
+									{index === breadcrumbs.length - 1 ? (
+										<BreadcrumbPage>{children}</BreadcrumbPage>
+									) : (
+										<BreadcrumbLink asChild>
+											<Link to={to} prefetch="intent">
+												{children}
+											</Link>
+										</BreadcrumbLink>
+									)}
+								</BreadcrumbItem>
+							</Fragment>
+						))}
+					</BreadcrumbList>
+				</Breadcrumb>
+			</div>
 			<Outlet />
 		</div>
 	)

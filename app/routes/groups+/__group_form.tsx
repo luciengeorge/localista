@@ -10,14 +10,14 @@ import {type ActionFunctionArgs, type SerializeFrom} from '@remix-run/node'
 import {Form, data, useActionData} from '@remix-run/react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
-import {serverOnly$} from 'vite-env-only'
+import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
 import {Field} from '~/components/forms'
 import {Button} from '~/components/ui/button'
 import {requireUser} from '~/utils/auth.server'
+import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
-import {redirectWithToast} from '~/utils/toast.server'
 
 export const NewGroupFormSchema = z.object({
 	id: z.string().optional(),

@@ -23,7 +23,7 @@ export async function computeTaskDelay(templateId: string) {
 		},
 	})
 
-	if (!template) {
+	if (!template || !template.event) {
 		throw new Error('Template not found')
 	}
 
