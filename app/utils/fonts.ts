@@ -11,7 +11,7 @@ function getFontCDNLink(font: FontInfo) {
 	return `https://cdn.jsdelivr.net/fontsource/fonts/${id}@${version}/${defSubset}-${weight}-normal.woff2`
 }
 
-export async function getFontStyleTagContents(
+export function getFontStyleTagContents(
 	font: FontInfo,
 	options?: {temporary: boolean},
 ) {
@@ -34,14 +34,12 @@ export async function getFontStyleTagContents(
     `
 }
 
-export async function appendTemporaryFontStyleTag(font: FontInfo) {
+export function appendTemporaryFontStyleTag(font: FontInfo) {
 	try {
 		const style = document.createElement('style')
 
 		style.appendChild(
-			document.createTextNode(
-				await getFontStyleTagContents(font, {temporary: true}),
-			),
+			document.createTextNode(getFontStyleTagContents(font, {temporary: true})),
 		)
 
 		document.head.appendChild(style)
@@ -50,18 +48,18 @@ export async function appendTemporaryFontStyleTag(font: FontInfo) {
 	}
 }
 
-export async function updateTemporaryFontStyleTags(fonts: FontInfo[]) {
+export function updateTemporaryFontStyleTags(fonts: FontInfo[]) {
 	try {
 		const styleTags = document.querySelectorAll('style')
+
 		const existingTempFontStyleTags = Array.from(styleTags).filter(
 			tag =>
 				tag.innerText.includes('@font-face') &&
 				tag.innerText.includes('temp font'),
 		)
-
 		existingTempFontStyleTags.forEach(tag => document.head.removeChild(tag))
 
-		await Promise.all(fonts.map(font => appendTemporaryFontStyleTag(font)))
+		fonts.forEach(font => appendTemporaryFontStyleTag(font))
 	} catch (error) {
 		console.error('Error loading fonts:', error)
 	}
