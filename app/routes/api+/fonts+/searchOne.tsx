@@ -12,7 +12,7 @@ const QuerySchema = z.object({
 
 type getFontResultResponse = Promise<{
 	status: 'success' | 'error'
-	result: FontInfo | null
+	result: Pick<FontInfo, 'family' | 'category'> | null
 }>
 
 async function getFontResult(query: string): getFontResultResponse {
@@ -30,6 +30,10 @@ async function getFontResult(query: string): getFontResultResponse {
 					contains: query,
 					mode: 'insensitive',
 				},
+			},
+			select: {
+				family: true,
+				category: true,
 			},
 		})
 
