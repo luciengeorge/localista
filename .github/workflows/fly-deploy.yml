@@ -16,7 +16,7 @@ jobs:
 
       - name: Authenticate to npm
         run: |
-          echo "//registry.npmjs.org/:_authToken=${{ secrets.NPM_AUTH_TOKEN }}" > ~/.npmrc
+          echo "//registry.npmjs.org/:_authToken=${{ secrets.NPM_AUTH_TOKEN }}" > /.npmrc
 
       - name: Deploy to Fly.io
         run: flyctl deploy --remote-only
