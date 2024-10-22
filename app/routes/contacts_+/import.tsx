@@ -182,8 +182,8 @@ export async function action({request}: ActionFunctionArgs) {
 			const diff = parsedRowsKeys.filter(
 				key => !parsedMatchesKeys.includes(key),
 			)
+			console.log({diff, parsedRowsKeys, parsedMatchesKeys})
 			if (diff.length > 0) {
-				console.log(diff)
 				captureException(diff)
 				ctx.addIssue({
 					path: [''],
