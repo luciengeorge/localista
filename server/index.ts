@@ -122,6 +122,7 @@ app.use(
 					"'self'",
 					'https://*.amplitude.com',
 					'https://*.ingest.de.sentry.io',
+					'https://eu.i.posthog.com/',
 					...(MODE === 'development'
 						? [
 								'ws:',
