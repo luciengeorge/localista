@@ -309,7 +309,7 @@ export function Document({
 			</head>
 			<body
 				className="min-h-dvh flex flex-col justify-start relative isolate"
-				style={{backgroundColor: bodyBgColor}}
+				style={bodyBgColor ? {backgroundColor: bodyBgColor} : {}}
 			>
 				<GlobalLoading />
 				<Toaster

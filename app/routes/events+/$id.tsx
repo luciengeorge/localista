@@ -242,7 +242,7 @@ export default function EventDetails() {
 	return (
 		<>
 			<div className="flex flex-col gap-10 mb-10">
-				<div className="border-2 p-6 rounded-xl flex flex-col gap-10">
+				<div className="border p-6 rounded-xl flex flex-col gap-10">
 					<div className="flex items-center justify-between">
 						<H1 className="shrink-0">{event.title}</H1>
 						<div className="flex items-center w-full justify-end gap-3">

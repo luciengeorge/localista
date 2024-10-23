@@ -29,12 +29,12 @@ export function Calendar({
 				},
 				className,
 			)}
-			style={{borderColor: color ?? ''}}
+			style={color ? {borderColor: color} : {}}
 			{...props}
 		>
 			<div
 				className="w-full bg-primary rounded-t-md flex items-center justify-center"
-				style={{backgroundColor: color ?? ''}}
+				style={color ? {backgroundColor: color} : {}}
 			>
 				<span
 					className={cn('font-semibold text-white', {
@@ -52,7 +52,7 @@ export function Calendar({
 						'!text-base': size === 'md',
 						'!text-lg': size === 'lg',
 					})}
-					style={{color: color ?? ''}}
+					style={color ? {color: color} : {}}
 				>
 					{parsedDate.getDate()}
 				</span>
