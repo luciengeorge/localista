@@ -154,6 +154,7 @@ export function NavbarMobile({links}: {links: z.infer<typeof NavLinksSchema>}) {
 									<button
 										type="submit"
 										className="group text-sm text-secondary-700 hover:text-primary-600 w-full flex items-center justify-center gap-3 group"
+										form="logout-mobile"
 									>
 										<div className="flex items-center justify-center">
 											<div className="rounded-full size-8 flex items-center justify-center">

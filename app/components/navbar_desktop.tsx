@@ -37,20 +37,19 @@ export function NavbarDesktop({
 	const [showTooltip, setShowTooltip] = useState(false)
 	const navbarExpanded = useNavbarExpanded()
 	const [form, fields] = useForm({
+		id: 'nav-form',
 		constraint: getZodConstraint(NavbarSchema),
 		defaultValue: {
 			expanded: `${!navbarExpanded}`,
 		},
 		lastResult: fetcher.data?.result ?? null,
 	})
+	const expandedInputProps = getInputProps(fields.expanded, {type: 'hidden'})
 
 	if (!user) {
 		return null
 	}
 
-	const expandedFieldProps = getInputProps(fields.expanded, {
-		type: 'hidden',
-	})
 	const DoubleArrowIcon = navbarExpanded
 		? ArrowLeftDoubleIcon
 		: ArrowRightDoubleIcon
@@ -93,7 +92,7 @@ export function NavbarDesktop({
 					<fetcher.Form {...getFormProps(form)} method="POST" action="/api/nav">
 						<AuthenticityTokenInput />
 						<HoneypotInputs />
-						<input {...expandedFieldProps} key={expandedFieldProps.key} />
+						<input {...expandedInputProps} key={expandedInputProps.key} />
 						<div className="group">
 							<div className="ml-8 flex items-center justify-center">
 								<button
@@ -139,6 +138,7 @@ export function NavbarDesktop({
 									<button
 										type="submit"
 										className="group text-sm text-secondary-700 hover:text-primary-600 w-full flex items-center gap-3 group rounded-full"
+										form="logout-desktop"
 									>
 										<div className="flex items-center justify-center">
 											<div
