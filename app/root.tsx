@@ -1,5 +1,4 @@
 import {
-	type ActionFunctionArgs,
 	type LinksFunction,
 	type LoaderFunctionArgs,
 	type MetaFunction,
@@ -32,34 +31,27 @@ import {GlobalLoading} from '~/components/global_loading.tsx'
 import {Navbar} from '~/components/navbar.tsx'
 import {ShowToast} from '~/components/show_toast.tsx'
 import {useNonce} from '~/providers/nonce_provider.ts'
-import {getUser, requireUser} from '~/utils/auth.server.ts'
+import {getUser} from '~/utils/auth.server.ts'
 import {csrf} from '~/utils/cookies/csrf.server.ts'
-import {createToastHeaders, getToast} from '~/utils/cookies/toast.server.ts'
+import {getToast} from '~/utils/cookies/toast.server.ts'
 import {getEnv} from '~/utils/env.server.ts'
 import {honeypot} from '~/utils/honeypot.server.ts'
 import {cn, combineHeaders} from '~/utils/misc'
 
-import {parseWithZod} from '@conform-to/zod'
 import * as Sentry from '@sentry/browser'
 import posthog from 'posthog-js'
 import {useEffect} from 'react'
-import {NavbarSchema} from './components/navbar_desktop'
 import {useCurrentBreakpoint} from './hooks/use_breakpoint'
-import {
-	getCrmExpirationDate,
-	navbarStorage,
-	navCookieKey,
-} from './utils/cookies/navbar.server'
+import {navbarFetcherKey, type action as navAction} from './routes/api+/nav'
+import {navbarStorage, navCookieKey} from './utils/cookies/navbar.server'
 import {prisma} from './utils/db.server'
 import {getFontStyleTagContents} from './utils/fonts'
-import {validatePostRequest} from './utils/forms.server'
 
 const PROD_DOMAIN = 'https://app.localista.ai'
 
-export const navbarFetcherKey = 'navbarExpanded'
 export function useNavbarExpanded() {
 	const data = useLoaderData<typeof loader>()
-	const fetcher = useFetcher<typeof action>({key: navbarFetcherKey})
+	const fetcher = useFetcher<typeof navAction>({key: navbarFetcherKey})
 	const expanded = fetcher?.formData?.get('expanded')
 	if (expanded === 'true' || expanded === 'false') return expanded === 'true'
 
@@ -285,46 +277,6 @@ export async function loader({request}: LoaderFunctionArgs) {
 				csrfCookieHeader ? {'set-cookie': csrfCookieHeader} : null,
 				toastHeaders,
 			),
-		},
-	)
-}
-
-export async function action({request}: ActionFunctionArgs) {
-	await requireUser(request)
-	const formData = await validatePostRequest(request)
-	const submission = parseWithZod(formData, {schema: NavbarSchema})
-	if (submission.status !== 'success') {
-		return data(
-			{
-				status: 'error',
-				result: submission.reply(),
-			} as const,
-			{
-				status: submission.status === 'error' ? 400 : 200,
-				headers: await createToastHeaders({
-					status: 'error',
-					title: 'Error',
-					description: 'Something went wrong',
-				}),
-			},
-		)
-	}
-	const {expanded} = submission.value
-	const navbarSession = await navbarStorage.getSession(
-		request.headers.get('cookie'),
-	)
-	navbarSession.set(navCookieKey, expanded === 'true')
-	return data(
-		{
-			status: 'success',
-			result: submission,
-		} as const,
-		{
-			headers: {
-				'set-cookie': await navbarStorage.commitSession(navbarSession, {
-					expires: getCrmExpirationDate(),
-				}),
-			},
 		},
 	)
 }

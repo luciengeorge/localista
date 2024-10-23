@@ -1,6 +1,6 @@
 import {type CommandObject, type Editor} from 'grapesjs'
 import {each} from 'underscore'
-import {type sampleData} from '~/routes/events+/$id_+/_setup+/templates+/$slug'
+import {type sampleData} from '~/routes/events+/$id_+/campaign+/$slug'
 import {Mustache} from '~/utils/mustache'
 
 const cmdOutline = 'core:component-outline'

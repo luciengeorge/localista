@@ -6,7 +6,7 @@ import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {type loader as eventsLoader} from '~/routes/api+/events+/index'
 import {type action as membersAction} from '~/routes/api+/groups+/$id.members'
 import {type loader as groupsLoader} from '~/routes/api+/groups+/index'
-import {type action as guestsAction} from '~/routes/events+/$id_+/_setup+/guests'
+import {type action as guestsAction} from '~/routes/events+/$id_+/guests'
 import {Form} from './forms'
 import {
 	Menubar,

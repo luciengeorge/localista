@@ -13,7 +13,7 @@ import {
 	TemplateFormSchema,
 	type loader as templateLoader,
 	type action as templatesAction,
-} from '~/routes/events+/$id_+/_setup+/templates+/$slug'
+} from '~/routes/events+/$id_+/campaign+/$slug'
 import {DATE_FORMAT} from '~/routes/events+/__event_form'
 import {EmailTemplateFieldset} from './email_template_fieldset'
 import {Spinner} from './spinner'

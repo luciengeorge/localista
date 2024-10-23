@@ -147,6 +147,7 @@ export function NavbarMobile({links}: {links: z.infer<typeof NavLinksSchema>}) {
 									method="POST"
 									action="/logout"
 									className="flex items-center justify-center gap-3 group"
+									id="logout-mobile"
 								>
 									<AuthenticityTokenInput />
 									<HoneypotInputs />
