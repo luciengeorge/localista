@@ -82,12 +82,11 @@ export async function seedFonts() {
 	)
 }
 
-// ? manual invokation
-// seedFonts()
-// 	.catch(e => {
-// 		console.error(e)
-// 		process.exit(1)
-// 	})
-// 	.finally(async () => {
-// 		await prisma.$disconnect()
-// 	})
+seedFonts()
+	.catch(e => {
+		console.error(e)
+		process.exit(1)
+	})
+	.finally(async () => {
+		await prisma.$disconnect()
+	})

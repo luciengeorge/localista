@@ -19,6 +19,7 @@ import {type CsvParserResult} from '~/routes/contacts_+/parse'
 import {useIsPending} from '~/utils/misc'
 import {ErrorList, Field} from './forms'
 import {ImportContactTable} from './import_contact_table'
+import {InputErrorWrapper} from './input_error_wrapper'
 import {Spinner} from './spinner'
 import {Button} from './ui/button'
 
@@ -103,9 +104,9 @@ export function ContactImportForm({
 					errors={fields.matches.errors}
 					errorWrapperClassName="min-h-0 !p-0"
 				/>
-				<div className="min-h-[32px] px-4 pb-3 pt-1">
+				<InputErrorWrapper>
 					<ErrorList errors={form.errors} />
-				</div>
+				</InputErrorWrapper>
 				<div className="flex justify-end w-full">
 					<Button
 						type="submit"

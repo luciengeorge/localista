@@ -3,7 +3,13 @@ import {Form} from '@remix-run/react'
 import {capitalCase, sentenceCase} from 'change-case'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
-import {Dialog, DialogContent, DialogHeader, DialogTitle} from './ui/dialog'
+import {
+	Dialog,
+	DialogContent,
+	DialogDescription,
+	DialogHeader,
+	DialogTitle,
+} from './ui/dialog'
 
 export function ConfirmDeleteDialog({
 	id,
@@ -37,18 +43,16 @@ export function ConfirmDeleteDialog({
 					<div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-red-100 sm:mx-0 sm:h-10 sm:w-10">
 						<Alert01Icon className="size-6 text-red-600" aria-hidden="true" />
 					</div>
-					<div className="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left">
+					<div className="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left space-y-3">
 						<DialogHeader>
 							<DialogTitle>
 								{capitalCase(action)} this {sentenceCase(resource)}?
 							</DialogTitle>
 						</DialogHeader>
-						<div className="mt-2">
-							<p className="text-sm text-gray-500">
-								Are you sure you want to {action} this {sentenceCase(resource)}?
-								This action is permanent and cannot be undone.
-							</p>
-						</div>
+						<DialogDescription>
+							Are you sure you want to {action} this {sentenceCase(resource)}?
+							This action is permanent and cannot be undone.
+						</DialogDescription>
 					</div>
 				</div>
 				<div className="mt-5 sm:mt-4 sm:flex sm:flex-row-reverse">

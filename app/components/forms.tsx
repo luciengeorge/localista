@@ -15,6 +15,7 @@ import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {cn} from '~/utils/misc'
 import {Checkbox, type CheckboxProps} from './checkbox.tsx'
+import {InputErrorWrapper} from './input_error_wrapper.tsx'
 import {Label} from './label.tsx'
 import {TipTapEditor} from './tiptap_editor.tsx'
 import {Input} from './ui/input.tsx'
@@ -102,7 +103,7 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 					) : null}
 				</div>
 				<div
-					className={cn('min-h-[32px] px-4 pb-3 pt-1', errorWrapperClassName)}
+					className={cn('min-h-[24px] px-4 pb-1 pt-1', errorWrapperClassName)}
 				>
 					{errorId ? <ErrorList id={errorId} errors={errors} /> : null}
 				</div>
@@ -143,9 +144,9 @@ export const TextareaField = React.forwardRef<
 					ref={ref}
 				/>
 			</div>
-			<div className="min-h-[32px] px-4 pb-3 pt-1">
+			<InputErrorWrapper>
 				{errorId ? <ErrorList id={errorId} errors={errors} /> : null}
-			</div>
+			</InputErrorWrapper>
 		</div>
 	)
 })
@@ -181,9 +182,9 @@ export const TipTapEditorField = React.forwardRef<
 						field={field}
 					/>
 				</div>
-				<div className="min-h-[32px] px-4 pb-3 pt-1">
+				<InputErrorWrapper>
 					{errorId ? <ErrorList id={errorId} errors={errors} /> : null}
-				</div>
+				</InputErrorWrapper>
 			</div>
 		)
 	},
@@ -412,11 +413,9 @@ export function ComboboxField({
 					</>
 				)}
 			</Combobox>
-			<div
-				className={cn('px-4 pb-3 pt-1 min-h-[32px]', errorsClassNameWrapper)}
-			>
+			<InputErrorWrapper className={errorsClassNameWrapper}>
 				{errorId ? <ErrorList id={errorId} errors={errors} /> : null}
-			</div>
+			</InputErrorWrapper>
 		</div>
 	)
 }

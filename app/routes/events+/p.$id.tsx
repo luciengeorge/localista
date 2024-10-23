@@ -3,7 +3,6 @@ import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
 import {
 	Alert01Icon,
-	ArrowDown01Icon,
 	Calendar03Icon,
 	Cancel01Icon,
 	CancelCircleIcon,
@@ -31,6 +30,7 @@ import {useEffect, useState} from 'react'
 import {z} from 'zod'
 import coverAssetUrl from '~/assets/images/cover.png?url'
 import {Calendar} from '~/components/calendar'
+import {CalendarDropdown} from '~/components/calendar_dropdown'
 import {RsvpEmail} from '~/components/emails/rsvp_email'
 import {ErrorList, Field, Form} from '~/components/forms'
 import {GuestAvatar} from '~/components/guest_avatar'
@@ -51,7 +51,6 @@ import {
 	DialogTitle,
 	DialogTrigger,
 } from '~/components/ui/dialog'
-import {Popover, PopoverContent, PopoverTrigger} from '~/components/ui/popover'
 import {
 	Sheet,
 	SheetContent,
@@ -511,6 +510,7 @@ export async function action({request}: ActionFunctionArgs) {
 		),
 	})
 }
+
 export type EventConfigWithoutId = Omit<EventConfig, 'id' | 'eventId'>
 
 export default function PublicEvent() {
@@ -1034,35 +1034,7 @@ export default function PublicEvent() {
 									) : (
 										<p className="italic">No address provided</p>
 									)}
-									<Popover>
-										<PopoverTrigger
-											className={cn(
-												buttonVariants({variant: 'default'}),
-												'w-max gap-3',
-											)}
-										>
-											Add to Calendar <ArrowDown01Icon className="size-4" />
-										</PopoverTrigger>
-										<PopoverContent className="min-w-[180px]">
-											{calendarLinks.map(({name, to, Icon}) => (
-												<Link
-													key={to}
-													to={to}
-													target="_blank"
-													className={cn(
-														buttonVariants({variant: 'link'}),
-														'flex items-center gap-3 w-full text-left justify-start text-secondary-950 group hover:bg-background',
-													)}
-													download={name === 'Apple'}
-												>
-													<Icon className="size-4 group-hover:fill-primary" />
-													<span className="group-hover:text-primary">
-														{name}
-													</span>
-												</Link>
-											))}
-										</PopoverContent>
-									</Popover>
+									<CalendarDropdown calendarLinks={calendarLinks} />
 								</div>
 								{address ? (
 									<div className="flex flex-col gap-3">
