@@ -18,3 +18,12 @@ jobs:
           flyctl deploy --remote-only --build-arg NPM_AUTH_TOKEN=${{ secrets.NPM_AUTH_TOKEN }}
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+      - uses: rtCamp/action-slack-notify@v2
+        if: always()
+        env:
+          SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK_URL }}
+          SLACK_TITLE: Localista Deploy Status
+          SLACK_MESSAGE: ${{ job.status }}
+          SLACK_COLOR: ${{ job.status }}
+          SLACK_USERNAME: Localista
+          SLACK_ICON: https://res.cloudinary.com/dkslekzyh/image/upload/v1729669509/Group_427321454_s4miad.png
