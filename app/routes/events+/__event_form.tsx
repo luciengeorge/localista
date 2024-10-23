@@ -26,7 +26,7 @@ import {
 	type ActionFunctionArgs,
 } from '@remix-run/node'
 import {Form, Link, data, useActionData, useFetcher} from '@remix-run/react'
-import {format, isAfter, isEqual, startOfDay} from 'date-fns'
+import {add, format, isAfter, isEqual, startOfDay} from 'date-fns'
 import {fromZonedTime, toZonedTime} from 'date-fns-tz'
 import DomPurify from 'isomorphic-dompurify'
 import moment from 'moment-timezone'
@@ -354,8 +354,11 @@ export function EventForm({
 	const csrfToken = useAuthenticityToken()
 	const defaultStartDate = event
 		? format(toZonedTime(event.startDate, event.timezone), DATE_FORMAT)
-		: format(toZonedTime(new Date(), localTimezone), DATE_FORMAT)
-	const defaultEndDate = event
+		: format(
+				add(toZonedTime(new Date(), localTimezone), {hours: 1}),
+				DATE_FORMAT,
+			)
+	const defaultEndDate = event?.endDate
 		? format(toZonedTime(event.endDate, event.timezone), DATE_FORMAT)
 		: undefined
 	const addressFetcher = useFetcher<typeof addressAction>()
