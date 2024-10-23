@@ -1,7 +1,6 @@
 import {Usage} from '@prisma/client'
 import bcrypt from 'bcryptjs'
 import {prisma} from '~/utils/db.server'
-import {updateFontInfos} from './updateFontInfos'
 
 async function seed() {
 	const email = 'lucien@localista.club'
@@ -41,8 +40,6 @@ async function seed() {
 			},
 		},
 	})
-
-	await updateFontInfos()
 
 	console.log(`Database has been seeded. 🌱`)
 }
