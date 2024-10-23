@@ -250,24 +250,6 @@ export default function EventDetails() {
 								<Tooltip>
 									<TooltipTrigger asChild>
 										<Link
-											to={`/events/p/${event.id}`}
-											className={cn(
-												buttonVariants({variant: 'link', size: 'icon'}),
-												'px-0 bg-white/50 text-secondary-700 hover:text-primary',
-											)}
-											target="_blank"
-										>
-											<span className="sr-only">View event page</span>
-											<SquareArrowUpRightIcon />
-										</Link>
-									</TooltipTrigger>
-									<TooltipContent>View event page</TooltipContent>
-								</Tooltip>
-							</TooltipProvider>
-							<TooltipProvider>
-								<Tooltip>
-									<TooltipTrigger asChild>
-										<Link
 											to="./edit"
 											className={cn(
 												buttonVariants({variant: 'link', size: 'icon'}),
@@ -317,7 +299,7 @@ export default function EventDetails() {
 							/>
 							<div className="space-y-3">
 								<div className="flex flex-col lg:flex-row lg:items-center gap-3 lg:gap-10">
-									<div className="flex flex-col sm:flex-row sm:items-center gap-3">
+									<div className="flex items-center gap-3">
 										<Calendar date={event.startDate} tz={event.timezone} />
 										<div className="flex flex-col justify-center">
 											<p className="text-base font-semibold">
@@ -336,7 +318,7 @@ export default function EventDetails() {
 										{address ? (
 											<Link
 												target="_blank"
-												className="group-hover:text-primary flex flex-col sm:flex-row sm:items-center gap-3"
+												className="group-hover:text-primary flex items-center gap-3"
 												to={mapLink}
 											>
 												<div className="flex items-center justify-center size-11 shrink-0 bg-white/50 border border-primary rounded-lg">
@@ -362,7 +344,27 @@ export default function EventDetails() {
 										)}
 									</div>
 								</div>
-								<CalendarDropdown calendarLinks={calendarLinks} />
+								<div className="flex items-center gap-3">
+									<TooltipProvider>
+										<Tooltip>
+											<TooltipTrigger asChild>
+												<Link
+													to={`/events/p/${event.id}`}
+													className={cn(
+														buttonVariants({variant: 'default'}),
+														'gap-3',
+													)}
+													target="_blank"
+												>
+													View event page
+													<SquareArrowUpRightIcon className="size-4" />
+												</Link>
+											</TooltipTrigger>
+											<TooltipContent>View event page</TooltipContent>
+										</Tooltip>
+									</TooltipProvider>
+									<CalendarDropdown calendarLinks={calendarLinks} />
+								</div>
 							</div>
 							<div className="w-full border-b" />
 							{event.description && convert(event.description) ? (
