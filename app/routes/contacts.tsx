@@ -1,4 +1,4 @@
-import {UserRemove02Icon} from '@hugeicons/react'
+import {File02Icon, UserAdd02Icon, UserGroupIcon} from '@hugeicons/react'
 import {CustomFieldType} from '@prisma/client'
 import {
 	data,
@@ -6,21 +6,20 @@ import {
 	type LoaderFunctionArgs,
 	type MetaFunction,
 } from '@remix-run/node'
-import {
-	Link,
-	Outlet,
-	useFetcher,
-	useLoaderData,
-	useSearchParams,
-} from '@remix-run/react'
+import {Link, Outlet, useFetcher, useLoaderData} from '@remix-run/react'
+import {capitalCase} from 'change-case'
+import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
 import {
 	ContactsTable,
 	EmptyState,
 	type Action,
 } from '~/components/contacts_table'
+import {Form} from '~/components/forms'
 import {H1} from '~/components/h1'
-import {buttonVariants} from '~/components/ui/button'
+import {Spinner} from '~/components/spinner'
+import {Button, buttonVariants} from '~/components/ui/button'
+import {Card, CardContent, CardFooter, CardHeader} from '~/components/ui/card'
 import {requireUser} from '~/utils/auth.server.ts'
 import {fetchContacts} from '~/utils/contacts.server'
 import {
@@ -32,6 +31,7 @@ import {
 } from '~/utils/cookies/crm.server'
 import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server.ts'
+import {cn, useIsPending} from '~/utils/misc'
 import {ContactSchema} from './contacts_+/import'
 
 export const PAGE_SIZE = 30
@@ -109,7 +109,7 @@ export const meta: MetaFunction<typeof loader> = ({matches}) => {
 }
 
 export async function loader({request, params}: LoaderFunctionArgs) {
-	const {client} = await requireUser(request)
+	const {client, user} = await requireUser(request)
 	const url = new URL(request.url)
 	const searchParams = url.searchParams
 	const page = searchParams.get('page') || '1'
@@ -151,7 +151,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	)
 
 	return {
-		client,
+		user,
 		contacts,
 		pagination: {
 			currentPage: pageNumber,
@@ -221,16 +221,13 @@ export async function action({request}: ActionFunctionArgs) {
 }
 
 export default function Contacts() {
-	const {contacts, visibleCustomFields, pagination, columns} =
+	const {contacts, visibleCustomFields, pagination, columns, user} =
 		useLoaderData<typeof loader>()
 	const hiddenColumns = useHiddenColumns()
 	const visibleColumns = useVisibleColumns()
 	const selectedContactIds = useSelectedContactIds()
-
-	const [searchParams] = useSearchParams()
-	const eventIdParam = searchParams.get('eventId')
-	const groupIdParam = searchParams.get('groupId')
-	const searchQuery = searchParams.get('q')
+	const isPending = useIsPending()
+	const isLoading = useSpinDelay(isPending)
 	const actions = [
 		{
 			type: 'link',
@@ -251,16 +248,33 @@ export default function Contacts() {
 			id: 'new-group',
 		},
 	] as Array<Action>
+	const createFlows = [
+		{
+			id: 'sample-contacts',
+			title: 'Start with 10 sample contacts',
+			icon: UserGroupIcon,
+			to: '/api/contacts/sample',
+			cta: 'Start',
+		},
+		{
+			id: 'add-contact',
+			title: 'Add a contact manually',
+			icon: UserAdd02Icon,
+			to: '/contacts/new',
+			cta: 'Add contact',
+		},
+		{
+			id: 'import-contacts',
+			title: 'Import contacts from a CSV file',
+			icon: File02Icon,
+			to: '/contacts/import',
+			cta: 'Import',
+		},
+	]
 
 	return (
 		<div className="flex flex-col h-[calc(100dvh-172px)]">
-			<H1 className="mb-10">
-				{eventIdParam
-					? 'Pick your guest list'
-					: groupIdParam
-						? 'Add contacts to your group'
-						: 'Contacts'}
-			</H1>
+			<H1 className="mb-10">Contacts</H1>
 			<ContactsTable
 				contacts={contacts}
 				hiddenColumns={hiddenColumns}
@@ -272,30 +286,50 @@ export default function Contacts() {
 				actions={actions}
 			>
 				<EmptyState>
-					<div className="flex flex-col items-center justify-center gap-3">
-						<UserRemove02Icon className="size-24" />
-						<h3>{searchQuery ? 'No results found' : 'You have no contacts'}</h3>
-						<span className="text-center">
-							{searchQuery
-								? 'Add more contacts now'
-								: "But you're in the right place! Start by building your CRM"}
-						</span>
-						<Link
-							to="/contacts/import"
-							className={buttonVariants({variant: 'primary', size: 'xl'})}
-						>
-							Let's do it
-						</Link>
-						<div className="flex flex-col gap-1">
-							<span className="text-center">
-								Or add a single contact{' '}
-								<Link
-									to="/contacts/new"
-									className="text-primary hover:text-primary-700"
-								>
-									here
-								</Link>
-							</span>
+					<div className="flex flex-col items-center justify-center gap-10">
+						<h2>
+							Welcome {capitalCase(user.firstName)} 👋 Let's add your first
+							contacts
+						</h2>
+						<div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+							{createFlows.map(flow => (
+								<Card key={flow.id}>
+									<CardHeader className="items-center">
+										<div className="mx-auto flex size-20 flex-shrink-0 items-center justify-center rounded-full bg-background sm:mx-0">
+											<flow.icon
+												className="size-10 text-primary"
+												aria-hidden="true"
+											/>
+										</div>
+									</CardHeader>
+									<CardContent className="flex flex-col gap-10 items-center justify-center">
+										<span>{flow.title}</span>
+									</CardContent>
+									<CardFooter>
+										{flow.id === 'sample-contacts' ? (
+											<Form action={flow.to} method="POST" className="w-full">
+												<Button
+													className="w-full gap-3 relative"
+													disabled={isPending}
+												>
+													{flow.cta}{' '}
+													<Spinner
+														active={isLoading}
+														className="absolute right-3"
+													/>
+												</Button>
+											</Form>
+										) : (
+											<Link
+												to={flow.to}
+												className={cn(buttonVariants(), 'w-full')}
+											>
+												{flow.cta}
+											</Link>
+										)}
+									</CardFooter>
+								</Card>
+							))}
 						</div>
 					</div>
 				</EmptyState>

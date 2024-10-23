@@ -65,6 +65,7 @@ export function NavItem({
 																'text-primary': isActive,
 															},
 														)}
+														variant={isActive ? 'solid' : 'stroke'}
 													/>
 												</div>
 											</TooltipTrigger>

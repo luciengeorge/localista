@@ -46,6 +46,7 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from '~/components/ui/select'
+import {Separator} from '~/components/ui/separator'
 import {requireUser} from '~/utils/auth.server'
 import {
 	createToastHeaders,
@@ -575,12 +576,20 @@ export function ContactForm({
 							}}
 							errors={fields.description.errors}
 						/>
-						{customFields.map(customField => (
-							<ContactCustomFieldFieldset
-								key={customField.key}
-								config={customField}
-							/>
-						))}
+						{customFields.length > 0 ? (
+							<>
+								<Separator className="mb-3" />
+								<span className="text-gray-500 font-bold mb-3">
+									Custom fields
+								</span>
+								{customFields.map(customField => (
+									<ContactCustomFieldFieldset
+										key={customField.key}
+										config={customField}
+									/>
+								))}
+							</>
+						) : null}
 						<DialogFooter className="mt-3">
 							<div className="flex justify-end gap-3">
 								<Link

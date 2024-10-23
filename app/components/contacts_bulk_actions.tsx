@@ -27,7 +27,6 @@ export function ContactsBulkActions({
 	const eventsFetcher = useFetcher<typeof eventsLoader>()
 	const submitGuestsFetcher = useFetcher<typeof guestsAction>()
 	const submitGroupsFetcher = useFetcher<typeof membersAction>()
-	// const deleteContactsFetcher = useFetcher<typeof deleteContactsAction>()
 	const groupsFetcher = useFetcher<typeof groupsLoader>()
 	const [searchParams] = useSearchParams()
 	const redirectTo = searchParams.get('redirectTo')
@@ -173,16 +172,13 @@ export function ContactsBulkActions({
 					</MenubarContent>
 				</MenubarMenu>
 				<MenubarMenu>
-					<MenubarTrigger className="cursor-pointer">Actions</MenubarTrigger>
-					<MenubarContent>
-						<MenubarItem asChild>
-							<Form method="POST" action="/api/contacts" className="size-full">
-								<button type="submit" className="size-full text-left">
-									Delete
-								</button>
-							</Form>
-						</MenubarItem>
-					</MenubarContent>
+					<MenubarTrigger className="cursor-pointer" asChild>
+						<Form method="POST" action="/api/contacts">
+							<button type="submit" className="size-full text-left">
+								Delete
+							</button>
+						</Form>
+					</MenubarTrigger>
 				</MenubarMenu>
 			</Menubar>
 		</div>
