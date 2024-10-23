@@ -114,7 +114,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	return {eventId, event, slug}
 }
 
-export default function Templates() {
+export default function Campaign() {
 	const {eventId, slug} = useLoaderData<typeof loader>()
 	const matches = useMatches()
 	const breadcrumbs = matches
@@ -148,17 +148,11 @@ export default function Templates() {
 						to={`/events/${eventId}/guests`}
 						className={buttonVariants({variant: 'outline'})}
 					>
-						Previous
-					</Link>
-					<Link
-						to={`/events/${eventId}/campaign`}
-						className={buttonVariants({variant: 'primary'})}
-					>
-						Next
+						Back to guests
 					</Link>
 				</div>
 			</div>
-			<H1 className="mb-3">Build your templates</H1>
+			<H1 className="mb-3">Build your campaign</H1>
 			{slug ? null : (
 				<h2 className="text-lg font-semibold !mt-2">
 					Choose the channel for which you want to build out a template.

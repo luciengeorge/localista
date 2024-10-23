@@ -30,7 +30,7 @@ export function Navbar({user}: {user: Pick<User, 'admin'> | null}) {
 			type: 'link' as const,
 		},
 		{
-			text: 'CRM',
+			text: 'Contacts',
 			to: '/contacts',
 			Icon: UserMultipleIcon,
 			type: 'link' as const,

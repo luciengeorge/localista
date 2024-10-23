@@ -23,6 +23,7 @@ import {useBreakpoint} from '~/hooks/use_breakpoint'
 import {type EventFormSchema} from '~/routes/events+/__event_form'
 import {cn} from '~/utils/misc'
 import {ErrorList} from '../forms'
+import {InputErrorWrapper} from '../input_error_wrapper'
 import {Label} from '../label'
 import {Popover, PopoverContent, PopoverTrigger} from './popover'
 import {
@@ -378,7 +379,7 @@ export function DateTimePicker(props: DateTimePickerProps) {
 						</div>
 					</PopoverContent>
 				</Popover>
-				<div className={cn('min-h-[32px] px-4 pb-3 pt-1')}>
+				<InputErrorWrapper>
 					<ErrorList
 						id={
 							startDate.errors
@@ -392,7 +393,7 @@ export function DateTimePicker(props: DateTimePickerProps) {
 							...(endDate.errors && setIsSingleDay ? endDate.errors : []),
 						]}
 					/>
-				</div>
+				</InputErrorWrapper>
 			</div>
 		</>
 	)

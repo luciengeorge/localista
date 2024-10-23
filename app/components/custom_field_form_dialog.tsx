@@ -20,6 +20,7 @@ import {
 } from '~/routes/customFields+/index'
 import {currencies, useIsPending} from '~/utils/misc'
 import {ComboboxField, ErrorList, Field} from './forms'
+import {InputErrorWrapper} from './input_error_wrapper'
 import {Label} from './label'
 import {PhoneInput} from './phone_input'
 import {PossibleValuesFieldset} from './possible_values_fieldset'
@@ -140,9 +141,9 @@ export function CustomFieldFormDialog({
 							</SelectContent>
 						</Select>
 					</div>
-					<div className="min-h-[32px] px-4 pb-3 pt-1">
+					<InputErrorWrapper>
 						<ErrorList errors={fields.datatype.errors} />
-					</div>
+					</InputErrorWrapper>
 					<fieldset {...getFieldsetProps(fields.customField)}>
 						{match(datatypeField.value)
 							.with(CustomFieldDataType.SELECT, () => (
@@ -196,9 +197,9 @@ export function CustomFieldFormDialog({
 										placeholder="+1 (702) 123-4567"
 										className="mt-2"
 									/>
-									<div className="min-h-[32px]">
+									<InputErrorWrapper>
 										<ErrorList errors={customFieldFieldset.value.errors} />
-									</div>
+									</InputErrorWrapper>
 								</div>
 							))
 							.with(CustomFieldDataType.MONEY, () => (
@@ -232,9 +233,9 @@ export function CustomFieldFormDialog({
 											comboBoxProps={{immediate: true}}
 										/>
 									</div>
-									<div className="min-h-[32px]">
+									<InputErrorWrapper>
 										<ErrorList errors={customFieldFieldset.value.errors} />
-									</div>
+									</InputErrorWrapper>
 								</>
 							))
 							.otherwise(() => {

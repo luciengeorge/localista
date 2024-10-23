@@ -10,9 +10,10 @@ import {type Channel, type TemplateType} from '@prisma/client'
 import {useLoaderData} from '@remix-run/react'
 import {useSpinDelay} from 'spin-delay'
 import {TemplateSelectionFormSchema} from '~/routes/api+/templates+/select'
-import {type loader as templateLoader} from '~/routes/events+/$id_+/_setup+/templates+/$slug'
+import {type loader as templateLoader} from '~/routes/events+/$id_+/campaign+/$slug'
 import {cn, useIsPending} from '~/utils/misc'
 import {ErrorList, Form} from './forms'
+import {InputErrorWrapper} from './input_error_wrapper'
 import {Label} from './label'
 import {Spinner} from './spinner'
 import {AspectRatio} from './ui/aspect-ratio'
@@ -124,12 +125,12 @@ export function TemplateSelectionForm({
 					) : null}
 				</div>
 			</div>
-			<div className="min-h-[32px] px-4 pb-3 pt-1">
+			<InputErrorWrapper>
 				<ErrorList
 					id={fields.templateId.errorId}
 					errors={fields.templateId.errors}
 				/>
-			</div>
+			</InputErrorWrapper>
 			<div className="flex items-center gap-3 justify-end">
 				<Button
 					variant="default"

@@ -291,10 +291,10 @@ export default function Guests() {
 				</Link>
 
 				<Link
-					to={`/events/${eventId}/templates`}
+					to={`/events/${eventId}/campaign`}
 					className={buttonVariants({variant: 'primary'})}
 				>
-					Next
+					Go to campaign
 				</Link>
 			</div>
 			<H1 className="mb-10">Your guests</H1>

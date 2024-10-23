@@ -9,13 +9,13 @@ import {useFetcher, useLoaderData} from '@remix-run/react'
 import {useState} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
-import {z} from 'zod'
+import {type z} from 'zod'
+import {useNavbarExpanded, type loader as rootLoader} from '~/root'
 import {
 	navbarFetcherKey,
-	useNavbarExpanded,
-	type action as rootAction,
-	type loader as rootLoader,
-} from '~/root'
+	NavbarSchema,
+	type action as navAction,
+} from '~/routes/api+/nav'
 import {cn} from '~/utils/misc'
 import {Form} from './forms'
 import {NavItem} from './nav_item'
@@ -27,34 +27,29 @@ import {
 	TooltipTrigger,
 } from './ui/tooltip'
 
-export const NavbarSchema = z.object({
-	expanded: z.literal('true').or(z.literal('false')),
-})
-
 export function NavbarDesktop({
 	links,
 }: {
 	links: z.infer<typeof NavLinksSchema>
 }) {
 	const {user} = useLoaderData<typeof rootLoader>()
-	const fetcher = useFetcher<typeof rootAction>({key: navbarFetcherKey})
+	const fetcher = useFetcher<typeof navAction>({key: navbarFetcherKey})
 	const [showTooltip, setShowTooltip] = useState(false)
 	const navbarExpanded = useNavbarExpanded()
 	const [form, fields] = useForm({
+		id: 'nav-form',
 		constraint: getZodConstraint(NavbarSchema),
 		defaultValue: {
 			expanded: `${!navbarExpanded}`,
 		},
 		lastResult: fetcher.data?.result ?? null,
 	})
+	const expandedInputProps = getInputProps(fields.expanded, {type: 'hidden'})
 
 	if (!user) {
 		return null
 	}
 
-	const expandedFieldProps = getInputProps(fields.expanded, {
-		type: 'hidden',
-	})
 	const DoubleArrowIcon = navbarExpanded
 		? ArrowLeftDoubleIcon
 		: ArrowRightDoubleIcon
@@ -94,15 +89,16 @@ export function NavbarDesktop({
 					</li>
 				)}
 				<li>
-					<fetcher.Form {...getFormProps(form)} method="POST" action="/">
+					<fetcher.Form {...getFormProps(form)} method="POST" action="/api/nav">
 						<AuthenticityTokenInput />
 						<HoneypotInputs />
-						<input {...expandedFieldProps} key={expandedFieldProps.key} />
+						<input {...expandedInputProps} key={expandedInputProps.key} />
 						<div className="group">
 							<div className="ml-8 flex items-center justify-center">
 								<button
 									className="flex items-center justify-center size-8"
 									type="submit"
+									form={form.id}
 								>
 									<span className="sr-only">Expand navbar</span>
 									<DoubleArrowIcon
@@ -128,6 +124,7 @@ export function NavbarDesktop({
 						method="POST"
 						action="/logout"
 						className="flex items-center gap-3 group px-8"
+						id="logout-desktop"
 					>
 						<TooltipProvider>
 							<Tooltip open={showTooltip}>
@@ -141,6 +138,7 @@ export function NavbarDesktop({
 									<button
 										type="submit"
 										className="group text-sm text-secondary-700 hover:text-primary-600 w-full flex items-center gap-3 group rounded-full"
+										form="logout-desktop"
 									>
 										<div className="flex items-center justify-center">
 											<div

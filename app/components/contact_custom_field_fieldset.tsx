@@ -11,6 +11,7 @@ import {type CustomFieldSchema} from '~/routes/contacts+/__contact_form'
 import {currencies} from '~/utils/misc'
 import {getDefaultInputType} from './custom_field_form_dialog'
 import {ComboboxField, ErrorList, Field} from './forms'
+import {InputErrorWrapper} from './input_error_wrapper'
 import {Label} from './label'
 import {PhoneInput} from './phone_input'
 import {
@@ -105,9 +106,9 @@ export function ContactCustomFieldFieldset({
 								</SelectContent>
 							</Select>
 						</div>
-						<div className="min-h-[32px]">
+						<InputErrorWrapper>
 							<ErrorList errors={contactCustomField.value.errors} />
-						</div>
+						</InputErrorWrapper>
 					</>
 				))
 				.with(CustomFieldDataType.PHONE, () => (
@@ -122,9 +123,9 @@ export function ContactCustomFieldFieldset({
 							className="mt-2"
 							key={contactCustomField.value.key}
 						/>
-						<div className="min-h-[32px]">
+						<InputErrorWrapper>
 							<ErrorList errors={contactCustomField.value.errors} />
-						</div>
+						</InputErrorWrapper>
 					</div>
 				))
 				.with(CustomFieldDataType.MONEY, () => (
@@ -157,9 +158,9 @@ export function ContactCustomFieldFieldset({
 								comboBoxProps={{immediate: true}}
 							/>
 						</div>
-						<div className="min-h-[32px]">
+						<InputErrorWrapper>
 							<ErrorList errors={contactCustomField.value.errors} />
-						</div>
+						</InputErrorWrapper>
 					</>
 				))
 				.otherwise(() => (
