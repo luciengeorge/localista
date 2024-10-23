@@ -25,7 +25,7 @@ const viteDevServer = IS_PROD
 	? undefined
 	: await import('vite').then(vite =>
 			vite.createServer({
-				server: {middlewareMode: true, http: true},
+				server: {middlewareMode: true},
 			}),
 		)
 
@@ -39,7 +39,7 @@ app.set('trust proxy', true)
 app.use((req, res, next) => {
 	const proto = req.get('X-Forwarded-Proto')
 	const host = getHost(req)
-	if (proto === 'http' && !IS_DEV) {
+	if (proto === 'http') {
 		res.set('X-Forwarded-Proto', 'https')
 		res.redirect(`https://${host}${req.originalUrl}`)
 		return
@@ -108,8 +108,6 @@ app.use(
 		xPoweredBy: false,
 		referrerPolicy: {policy: 'same-origin'},
 		crossOriginEmbedderPolicy: false,
-		crossOriginOpenerPolicy: IS_DEV ? false : {policy: 'same-origin'},
-		originAgentCluster: IS_DEV ? false : true,
 		strictTransportSecurity: {
 			maxAge: 60 * 60 * 24 * 365 * 100,
 			includeSubDomains: true,
