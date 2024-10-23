@@ -5,16 +5,15 @@ import {
 } from '@hugeicons/react'
 import {Link} from '@remix-run/react'
 import pluralize from 'pluralize'
+import {cn} from '~/utils/misc'
 import {Badge} from './ui/badge'
-import {buttonVariants} from './ui/button'
+import {Button, buttonVariants} from './ui/button'
 import {Card, CardContent, CardFooter, CardHeader} from './ui/card'
 
 export function EventActions({
-	eventId,
 	guestCount,
 	templateCount,
 }: {
-	eventId: string
 	guestCount: number
 	templateCount: number
 }) {
@@ -23,7 +22,7 @@ export function EventActions({
 			<h3 className="shrink-0">Actions</h3>
 			<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
 				<Card className="flex flex-col justify-between transition-shadow relative">
-					<span className="absolute top-0 flex items-center justify-center right-6 text-[200px] h-3/4 text-primary-600/70">
+					<span className="absolute top-0 flex items-center justify-center right-6 text-9xl h-3/4 text-primary-600/70">
 						1
 					</span>
 					<CardHeader className="items-end">
@@ -54,15 +53,27 @@ export function EventActions({
 					<CardFooter className="bg-secondary-50 rounded-b-xl items-center justify-center pt-6 text-center">
 						<Link
 							to={`./guests`}
-							className={buttonVariants({variant: 'primary'})}
+							className={cn(buttonVariants({variant: 'primary'}), 'w-full')}
 						>
 							Start building
 						</Link>
 					</CardFooter>
 				</Card>
 
-				<Card className="flex flex-col justify-between transition-shadow relative">
-					<span className="absolute top-0 flex items-center justify-center right-6 text-[200px] h-3/4 text-primary-600/70">
+				<Card
+					className={cn(
+						'flex flex-col justify-between transition-shadow relative',
+						{grayscale: guestCount === 0},
+					)}
+				>
+					<span
+						className={cn(
+							'absolute top-0 flex items-center justify-center right-6 text-9xl h-3/4',
+							guestCount === 0
+								? 'text-secondary-600/30'
+								: 'text-primary-600/70',
+						)}
+					>
 						2
 					</span>
 					<CardHeader className="items-end">
@@ -89,17 +100,35 @@ export function EventActions({
 						</div>
 					</CardContent>
 					<CardFooter className="bg-secondary-50 rounded-b-xl items-center justify-center pt-6 text-center">
-						<Link
-							to={`./campaign`}
-							className={buttonVariants({variant: 'primary'})}
-						>
-							Start designing
-						</Link>
+						{guestCount === 0 ? (
+							<Button disabled className="w-full">
+								Start designing
+							</Button>
+						) : (
+							<Link
+								to={`./campaign`}
+								className={cn(buttonVariants({variant: 'primary'}), 'w-full')}
+							>
+								Start designing
+							</Link>
+						)}
 					</CardFooter>
 				</Card>
 
-				<Card className="flex flex-col justify-between transition-shadow relative">
-					<span className="absolute top-0 flex items-center justify-center right-6 text-[200px] h-3/4 text-primary-600/70">
+				<Card
+					className={cn(
+						'flex flex-col justify-between transition-shadow relative',
+						{grayscale: templateCount === 0},
+					)}
+				>
+					<span
+						className={cn(
+							'absolute top-0 flex items-center justify-center right-6 text-9xl h-3/4 text-primary-600/70',
+							templateCount === 0
+								? 'text-secondary-600/30'
+								: 'text-primary-600/70',
+						)}
+					>
 						3
 					</span>
 					<CardHeader className="items-end min-h-[68px]" />
@@ -118,12 +147,18 @@ export function EventActions({
 						</div>
 					</CardContent>
 					<CardFooter className="bg-secondary-50 rounded-b-xl items-center justify-center pt-6 text-center">
-						<Link
-							to={`./campaign/summary`}
-							className={buttonVariants({variant: 'primary'})}
-						>
-							View dashboard
-						</Link>
+						{templateCount === 0 ? (
+							<Button disabled className="w-full">
+								View dashboard
+							</Button>
+						) : (
+							<Link
+								to={`./campaign/summary`}
+								className={cn(buttonVariants({variant: 'primary'}), 'w-full')}
+							>
+								View dashboard
+							</Link>
+						)}
 					</CardFooter>
 				</Card>
 			</div>

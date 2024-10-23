@@ -409,7 +409,6 @@ export default function EventDetails() {
 					</div>
 				</div>
 				<EventActions
-					eventId={event.id}
 					guestCount={event._count.guests}
 					templateCount={event._count.templates}
 				/>
