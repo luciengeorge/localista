@@ -2,6 +2,7 @@ import chalk from 'chalk'
 import ky from 'ky'
 import {z} from 'zod'
 import {prisma} from '~/utils/db.server'
+const args = process.argv
 
 const FamiliesResponseSchema = z.record(z.string(), z.string())
 
@@ -39,36 +40,48 @@ async function getFontSourceFontInfo(fontName: string) {
 	return FontResponseSchema.parse(fontInfo)
 }
 
-export async function seedFonts() {
-	const fontFamilyNames = Object.values(
+export async function updateFontInfos() {
+	const fontSourceFontFamilies = Object.values(
 		await ky
 			.get('https://api.fontsource.org/fontlist?family')
 			.json<z.infer<typeof FamiliesResponseSchema>>(),
 	)
-	const existingFontFamilyNames = (
+	const localFontFamilies = (
 		await prisma.fontInfo.findMany({
 			select: {family: true},
 		})
 	).map(fontObj => fontObj.family)
 
-	const newFontFamilyNames = fontFamilyNames.filter(
+	const newFontFamilies = fontSourceFontFamilies.filter(
 		fontName =>
-			!existingFontFamilyNames.find(
-				existingFontName => existingFontName === fontName,
+			!localFontFamilies.find(localFamilyName => localFamilyName === fontName),
+	)
+
+	const outdatedFontFamilies = localFontFamilies.filter(
+		fontName =>
+			!fontSourceFontFamilies.find(
+				fontSourceName => fontName === fontSourceName,
 			),
 	)
 
 	const requestInterval = 50 // ? ms interval between FontSource API Calls
 	const estimatedSeconds = Math.round(
-		(newFontFamilyNames.length * requestInterval) / 1000,
+		(newFontFamilies.length * requestInterval) / 1000,
 	)
 	const estimatedMinutes = Math.round(estimatedSeconds / 60)
-	console.log(
-		`Checking and seeding ${chalk.blue(newFontFamilyNames.length)} fonts from FontSource, this should take ⌛: ${chalk.yellow(`${estimatedMinutes} mins (${estimatedSeconds}s)`)}`,
-	)
+
+	if (newFontFamilies.length > 0) {
+		console.log(
+			`Grabbing ${chalk.blue(newFontFamilies.length)} fonts from FontSource, this should take ⌛: ${chalk.yellow(`${estimatedMinutes} mins (${estimatedSeconds}s)`)}`,
+		)
+	}
+
+	if (outdatedFontFamilies.length > 0) {
+		console.log(`Removing ${chalk.red(newFontFamilies.length)} outdated fonts`)
+	}
 
 	const fontInfos = []
-	for (const fontName of newFontFamilyNames) {
+	for (const fontName of newFontFamilies) {
 		await new Promise(res => setTimeout(res, requestInterval))
 		const fontInfo = await getFontSourceFontInfo(fontName)
 		if (isFontValid(fontInfo)) fontInfos.push(fontInfo)
@@ -80,19 +93,30 @@ export async function seedFonts() {
 				data: {...fontInfo, version: fontInfo.version ?? 'latest'},
 			}),
 		),
+		prisma.fontInfo.deleteMany({
+			where: {family: {in: outdatedFontFamilies}},
+		}),
 	])
 
+	if (newFontFamilies.length + outdatedFontFamilies.length == 0) {
+		console.log(chalk.green('Fonts already up to date!'))
+	}
+
 	console.log(
-		chalk.green(`${fontFamilyNames.length} fonts succesfully seeded 🌱`),
+		chalk.green(
+			`${newFontFamilies.length} fonts seeded, ${chalk.red(`${outdatedFontFamilies.length} outdated fonts removed`)} 🌱`,
+		),
 	)
 }
 
-// ? manual invokation
-// seedFonts()
-// 	.catch(e => {
-// 		console.error(e)
-// 		process.exit(1)
-// 	})
-// 	.finally(async () => {
-// 		await prisma.$disconnect()
-// 	})
+// ? manual invocation
+if (args.includes('-m')) {
+	updateFontInfos()
+		.catch(e => {
+			console.error(e)
+			process.exit(1)
+		})
+		.finally(async () => {
+			await prisma.$disconnect()
+		})
+}
