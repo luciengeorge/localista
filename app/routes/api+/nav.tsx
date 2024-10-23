@@ -15,7 +15,7 @@ import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {validatePostRequest} from '~/utils/forms.server'
 
 export const NavbarSchema = z.object({
-	expanded: z.enum(['true', 'false']).pipe(z.coerce.boolean()),
+	expanded: z.enum(['true', 'false']).transform(value => value === 'true'),
 })
 
 export const navbarFetcherKey = 'navbarExpanded'
