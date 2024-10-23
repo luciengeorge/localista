@@ -21,6 +21,7 @@ import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
 import mailAssetUrl from '~/assets/images/mail.svg'
 import {ErrorList, Form} from '~/components/forms.tsx'
+import {InputErrorWrapper} from '~/components/input_error_wrapper.tsx'
 import {Label} from '~/components/label.tsx'
 import {Spinner} from '~/components/spinner.tsx'
 import {Button} from '~/components/ui/button.tsx'
@@ -337,9 +338,9 @@ export default function Verify() {
 							</InputOTPGroup>
 						</InputOTP>
 					</div>
-					<div className="min-h-[32px] px-4 pb-3 pt-1">
+					<InputErrorWrapper>
 						<ErrorList errors={fields[codeQueryParam].errors} />
-					</div>
+					</InputErrorWrapper>
 					<ErrorList errors={form.errors} />
 					<input
 						{...getInputProps(fields[targetQueryParam], {type: 'hidden'})}

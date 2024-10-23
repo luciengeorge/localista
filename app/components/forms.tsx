@@ -182,9 +182,9 @@ export const TipTapEditorField = React.forwardRef<
 						field={field}
 					/>
 				</div>
-				<div className="min-h-[32px] px-4 pb-3 pt-1">
+				<InputErrorWrapper>
 					{errorId ? <ErrorList id={errorId} errors={errors} /> : null}
-				</div>
+				</InputErrorWrapper>
 			</div>
 		)
 	},
@@ -413,11 +413,9 @@ export function ComboboxField({
 					</>
 				)}
 			</Combobox>
-			<div
-				className={cn('px-4 pb-3 pt-1 min-h-[32px]', errorsClassNameWrapper)}
-			>
+			<InputErrorWrapper className={errorsClassNameWrapper}>
 				{errorId ? <ErrorList id={errorId} errors={errors} /> : null}
-			</div>
+			</InputErrorWrapper>
 		</div>
 	)
 }

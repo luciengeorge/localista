@@ -33,6 +33,7 @@ import {z} from 'zod'
 import {ContactAvatar} from '~/components/contact_avatar'
 import {ContactCustomFieldFieldset} from '~/components/contact_custom_field_fieldset'
 import {ErrorList, Field, TextareaField} from '~/components/forms'
+import {InputErrorWrapper} from '~/components/input_error_wrapper'
 import {Label} from '~/components/label'
 import {PhoneInput} from '~/components/phone_input'
 import {Spinner} from '~/components/spinner'
@@ -470,11 +471,11 @@ export function ContactForm({
 										</SelectContent>
 									</Select>
 								</div>
-								<div className="min-h-[32px] px-4 pb-3 pt-1">
+								<InputErrorWrapper>
 									<ErrorList
 										errors={fields.preferredCommunicationChannel.errors}
 									/>
-								</div>
+								</InputErrorWrapper>
 							</div>
 							<div className="flex items-center justify-center">
 								{contact ? (
@@ -557,9 +558,9 @@ export function ContactForm({
 									placeholder="+1 (702) 123-4567"
 									className="mt-2"
 								/>
-								<div className="min-h-[32px] px-4 pb-3 pt-1">
+								<InputErrorWrapper>
 									<ErrorList errors={fields.phone.errors} />
-								</div>
+								</InputErrorWrapper>
 							</div>
 						</div>
 						<TextareaField

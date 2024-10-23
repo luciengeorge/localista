@@ -47,6 +47,7 @@ import {
 	type ComboboxRecord,
 } from '~/components/forms.tsx'
 import {LocalistaEnvelope} from '~/components/icons/localista_envelope'
+import {InputErrorWrapper} from '~/components/input_error_wrapper'
 import {Label} from '~/components/label'
 import {Spinner} from '~/components/spinner.tsx'
 import {AspectRatio} from '~/components/ui/aspect-ratio'
@@ -563,12 +564,12 @@ export function EventForm({
 										: '123 Main st, New York, NY'}
 									<UnfoldMoreIcon className="ml-2 h-4 w-4 shrink-0 opacity-50" />
 								</PopoverTrigger>
-								<div className={cn('min-h-[32px] px-4 pb-3 pt-1')}>
+								<InputErrorWrapper>
 									<ErrorList
 										id={address.street.id}
 										errors={address.street.errors}
 									/>
-								</div>
+								</InputErrorWrapper>
 								<PopoverContent className="w-[var(--radix-popover-trigger-width)] max-w-full">
 									<Command shouldFilter={false}>
 										<CommandInput
@@ -855,12 +856,12 @@ export function EventForm({
 											/>
 										</label>
 									</div>
-									<div className="min-h-[32px] px-4 pb-3 pt-1">
+									<InputErrorWrapper>
 										<ErrorList
 											id={imageField.file.errorId}
 											errors={imageField.file.errors}
 										/>
-									</div>
+									</InputErrorWrapper>
 								</div>
 							</div>
 						</fieldset>
