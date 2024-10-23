@@ -1,9 +1,9 @@
 import {createCookieSessionStorage} from '@remix-run/node'
 
 export const navCookieKey = 'nav'
-export const CRM_EXPIRATION_TIME = 1000 * 60 * 60 * 24 * 365 // 365 days
-export const getCrmExpirationDate = () =>
-	new Date(Date.now() + CRM_EXPIRATION_TIME)
+export const NAVBAR_EXPIRATION_TIME = 1000 * 60 * 60 * 24 * 365 // 365 days
+export const getNavbarExpirationDate = () =>
+	new Date(Date.now() + NAVBAR_EXPIRATION_TIME)
 
 export const navbarStorage = createCookieSessionStorage({
 	cookie: {

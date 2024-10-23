@@ -1,7 +1,5 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {
-	AlarmClockIcon,
-	ArrowDown01Icon,
 	Delete02Icon,
 	PencilEdit01Icon,
 	PinLocation03Icon,
@@ -15,23 +13,17 @@ import {
 } from '@remix-run/node'
 import {Link, Outlet, useLoaderData} from '@remix-run/react'
 import {google, ics, office365, outlook, yahoo} from 'calendar-link'
-import confetti from 'canvas-confetti'
 import {createMapLink} from 'create-map-link'
-import {
-	format,
-	formatISO,
-	isAfter,
-	isBefore,
-	isEqual,
-	startOfDay,
-} from 'date-fns'
+import {format, formatISO, isEqual, startOfDay} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import {convert} from 'html-to-text'
-import {useEffect, useRef, useState} from 'react'
+import {useState} from 'react'
 import calendarStylesheetUrl from '~/assets/stylesheets/calendar.css?url'
 import {Calendar} from '~/components/calendar'
+import {CalendarDropdown} from '~/components/calendar_dropdown'
 import {ConfirmDeleteDialog} from '~/components/confirm_delete_dialog'
 import {EventActions} from '~/components/event_actions'
+import {EventCountdown} from '~/components/event_countdown'
 import {H1} from '~/components/h1'
 import {AppleIcon} from '~/components/icons/apple_icon'
 import {GoogleCalendarIcon} from '~/components/icons/google_calendar_icon'
@@ -41,7 +33,6 @@ import {OutlookIcon} from '~/components/icons/outlook_icon'
 import {YahooIcon} from '~/components/icons/yahoo_icon'
 import {AspectRatio} from '~/components/ui/aspect-ratio'
 import {Button, buttonVariants} from '~/components/ui/button'
-import {Popover, PopoverContent, PopoverTrigger} from '~/components/ui/popover'
 import {
 	Tooltip,
 	TooltipContent,
@@ -196,20 +187,7 @@ export default function EventDetails() {
 	const formatString = 'iiii, MMM do'
 	const formattedStartDate = format(startDate, formatString)
 	const formattedEndDate = format(endDate, formatString)
-	const now = toZonedTime(new Date(), event.timezone)
-	const running = isAfter(now, startDate) && isBefore(now, endDate)
-	const past = isAfter(now, endDate)
-	const countdown = startDate.getTime() - now.getTime()
-	const ref = useRef<HTMLDivElement>(null)
-	const days = Math.max(0, Math.floor(countdown / (1000 * 60 * 60 * 24)))
-		.toString()
-		.padStart(2, '0')
-	const hours = Math.max(
-		0,
-		Math.floor((countdown % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)),
-	)
-		.toString()
-		.padStart(2, '0')
+
 	const mapLink = createMapLink('search', {
 		provider: 'google',
 		query:
@@ -261,73 +239,13 @@ export default function EventDetails() {
 		},
 	]
 
-	useEffect(() => {
-		if (running && ref.current) {
-			const rect = ref.current.getBoundingClientRect()
-			confetti({
-				particleCount: 200,
-				origin: {
-					x: (rect.left + rect.width) / window.innerWidth,
-					y: (rect.top + rect.height * 4) / window.innerHeight,
-				},
-			})
-		}
-	}, [running])
-
 	return (
 		<>
 			<div className="flex flex-col gap-10 mb-10">
-				<div className="border p-6 rounded-lg flex flex-col gap-10">
+				<div className="border p-6 rounded-xl flex flex-col gap-10">
 					<div className="flex items-center justify-between">
 						<H1 className="shrink-0">{event.title}</H1>
 						<div className="flex items-center w-full justify-end gap-3">
-							<Popover>
-								<PopoverTrigger
-									className={cn(
-										buttonVariants({variant: 'default'}),
-										'w-max gap-3',
-									)}
-								>
-									Add to Calendar <ArrowDown01Icon className="size-4" />
-								</PopoverTrigger>
-								<PopoverContent className="min-w-[180px]">
-									{calendarLinks.map(({name, to, Icon}) => (
-										<Link
-											key={to}
-											to={to}
-											target="_blank"
-											className={cn(
-												buttonVariants({variant: 'link'}),
-												'flex items-center gap-3 w-full text-left justify-start text-secondary-950 group hover:bg-background transition-all',
-											)}
-											download={name === 'Apple'}
-										>
-											<Icon className="size-4 group-hover:fill-primary group-hover:scale-110 transition-all" />
-											<span className="group-hover:text-primary transition-all">
-												{name}
-											</span>
-										</Link>
-									))}
-								</PopoverContent>
-							</Popover>
-							<TooltipProvider>
-								<Tooltip>
-									<TooltipTrigger asChild>
-										<Link
-											to={`/events/p/${event.id}`}
-											className={cn(
-												buttonVariants({variant: 'link', size: 'icon'}),
-												'px-0 bg-white/50 text-secondary-700 hover:text-primary',
-											)}
-											target="_blank"
-										>
-											<span className="sr-only">See event page</span>
-											<SquareArrowUpRightIcon />
-										</Link>
-									</TooltipTrigger>
-									<TooltipContent>View event page</TooltipContent>
-								</Tooltip>
-							</TooltipProvider>
 							<TooltipProvider>
 								<Tooltip>
 									<TooltipTrigger asChild>
@@ -374,108 +292,78 @@ export default function EventDetails() {
 					</div>
 					<div className="grid grid-cols-1 md:grid-cols-5 gap-10">
 						<div className="flex flex-col md:col-span-3 gap-10 order-2 sm:order-1">
-							{past ? null : (
-								<div className="space-y-2">
-									<div className="flex items-center gap-3" ref={ref}>
-										<AlarmClockIcon className="size-6 sm:size-8 md:size-10" />
-										<h3>Countdown</h3>
-									</div>
-									<div className="max-w-3xl overflow-hidden">
-										<div className="flex items-end gap-2">
-											{days.split('').map((day, index) => (
-												<div key={`${day}-${index}`} className="grow">
-													<AspectRatio ratio={1 / 2}>
-														<div
-															className="bg-white/50 h-full rounded-md flex items-center justify-center"
-															key={`${day}-${index}`}
-														>
-															<span className="text-5xl sm:text-7xl md:text-mega">
-																{day}
-															</span>
-														</div>
-													</AspectRatio>
-												</div>
-											))}
-											<div className="grow">
-												<AspectRatio ratio={1 / 2}>
-													<div className="flex items-end justify-center h-full">
-														<span className="text-lg sm:text-2xl md:text-3xl">
-															Days
-														</span>
-													</div>
-												</AspectRatio>
-											</div>
-											{hours.split('').map((hour, index) => (
-												<div className="grow" key={`${hour}-${index}`}>
-													<AspectRatio ratio={1 / 2}>
-														<div
-															className="bg-white/50 h-full rounded-md grow flex items-center justify-center"
-															key={`${hour}-${index}`}
-														>
-															<span className="text-5xl sm:text-7xl md:text-mega">
-																{hour}
-															</span>
-														</div>
-													</AspectRatio>
-												</div>
-											))}
-											<div className="grow">
-												<AspectRatio ratio={1 / 2}>
-													<div className="flex items-end justify-center h-full">
-														<span className="text-lg sm:text-2xl md:text-3xl">
-															Hours
-														</span>
-													</div>
-												</AspectRatio>
-											</div>
+							<EventCountdown
+								startDate={startDate}
+								endDate={endDate}
+								timezone={event.timezone}
+							/>
+							<div className="space-y-3">
+								<div className="flex flex-col lg:flex-row lg:items-center gap-3 lg:gap-10">
+									<div className="flex items-center gap-3">
+										<Calendar date={event.startDate} tz={event.timezone} />
+										<div className="flex flex-col justify-center">
+											<p className="text-base font-semibold">
+												{sameDay
+													? formattedStartDate
+													: `${formattedStartDate} - ${formattedEndDate}`}
+											</p>
+											<p className="text-base font-semibold">
+												{formatTime(startDate, locale)} -{' '}
+												{formatTime(endDate, locale)}{' '}
+												{getAbbreviation(event.timezone)}
+											</p>
 										</div>
 									</div>
-								</div>
-							)}
-							<div className="flex flex-col lg:flex-row lg:items-center gap-3 lg:gap-10">
-								<div className="flex flex-col sm:flex-row sm:items-center gap-3">
-									<Calendar date={event.startDate} tz={event.timezone} />
-									<div className="flex flex-col justify-center">
-										<p className="text-base font-semibold">
-											{sameDay
-												? formattedStartDate
-												: `${formattedStartDate} - ${formattedEndDate}`}
-										</p>
-										<p className="text-base font-semibold">
-											{formatTime(startDate, locale)} -{' '}
-											{formatTime(endDate, locale)}{' '}
-											{getAbbreviation(event.timezone)}
-										</p>
-									</div>
-								</div>
-								<div className="group">
-									{address ? (
-										<Link
-											target="_blank"
-											className="group-hover:text-primary flex flex-col sm:flex-row sm:items-center gap-3"
-											to={mapLink}
-										>
-											<div className="flex items-center justify-center size-11 shrink-0 bg-white/50 border border-primary rounded-lg">
-												<PinLocation03Icon
-													className="size-5 text-primary"
-													variant="solid"
-												/>
-											</div>
-											<div className="flex flex-col">
-												<div className="flex items-center gap-3">
+									<div className="group">
+										{address ? (
+											<Link
+												target="_blank"
+												className="group-hover:text-primary flex items-center gap-3"
+												to={mapLink}
+											>
+												<div className="flex items-center justify-center size-11 shrink-0 bg-white/50 border border-primary rounded-lg">
+													<PinLocation03Icon
+														className="size-5 text-primary"
+														variant="solid"
+													/>
+												</div>
+												<div className="flex flex-col">
+													<div className="flex items-center gap-3">
+														<span className="font-semibold text-base">
+															{address}
+														</span>
+													</div>
 													<span className="font-semibold text-base">
-														{address}
+														{cityAndCountry}{' '}
+														<SquareArrowUpRightIcon className="size-5 inline-block" />
 													</span>
 												</div>
-												<span className="font-semibold text-base">
-													{cityAndCountry}{' '}
-													<SquareArrowUpRightIcon className="size-5 inline-block" />
-												</span>
-											</div>
-										</Link>
-									) : (
-										<p className="italic">No address provided</p>
-									)}
+											</Link>
+										) : (
+											<p className="italic">No address provided</p>
+										)}
+									</div>
+								</div>
+								<div className="flex items-center gap-3">
+									<TooltipProvider>
+										<Tooltip>
+											<TooltipTrigger asChild>
+												<Link
+													to={`/events/p/${event.id}`}
+													className={cn(
+														buttonVariants({variant: 'default'}),
+														'gap-3',
+													)}
+													target="_blank"
+												>
+													View event page
+													<SquareArrowUpRightIcon className="size-4" />
+												</Link>
+											</TooltipTrigger>
+											<TooltipContent>View event page</TooltipContent>
+										</Tooltip>
+									</TooltipProvider>
+									<CalendarDropdown calendarLinks={calendarLinks} />
 								</div>
 							</div>
 							<div className="w-full border-b" />
@@ -521,7 +409,6 @@ export default function EventDetails() {
 					</div>
 				</div>
 				<EventActions
-					eventId={event.id}
 					guestCount={event._count.guests}
 					templateCount={event._count.templates}
 				/>

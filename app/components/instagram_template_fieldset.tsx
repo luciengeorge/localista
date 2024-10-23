@@ -13,7 +13,7 @@ import {useSupportedCss} from '~/hooks/use_supported_css'
 import {
 	sampleData,
 	type TemplateFormSchema,
-} from '~/routes/events+/$id_+/_setup+/templates+/$slug'
+} from '~/routes/events+/$id_+/campaign+/$slug'
 import {Mustache} from '~/utils/mustache'
 import {TextareaField} from './forms'
 import {InstagramScreen} from './instagram_screen'

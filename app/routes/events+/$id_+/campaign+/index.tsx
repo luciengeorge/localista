@@ -4,7 +4,7 @@ import {buttonVariants} from '~/components/ui/button'
 import {Card, CardContent, CardHeader} from '~/components/ui/card'
 import {requireUser} from '~/utils/auth.server'
 import {cn} from '~/utils/misc'
-import {channels} from '../templates'
+import {channels} from '../campaign'
 
 export async function loader({request}: LoaderFunctionArgs) {
 	await requireUser(request)

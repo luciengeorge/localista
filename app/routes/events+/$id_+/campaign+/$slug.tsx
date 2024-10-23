@@ -478,7 +478,7 @@ export default function Template() {
 		[setSearchParams],
 	)
 	return (
-		<>
+		<div className="border-2 p-6 rounded-xl">
 			<Tabs
 				defaultValue={tab || tabs[0]}
 				onValueChange={onValueChange}
@@ -510,6 +510,6 @@ export default function Template() {
 						))}
 				</TabsContent>
 			</Tabs>
-		</>
+		</div>
 	)
 }

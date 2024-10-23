@@ -259,7 +259,7 @@ export default function Campaign() {
 								disabled={!emailAccount?.email}
 								className="gap-2"
 							>
-								Launch{' '}
+								Launch Campaign{' '}
 								{emailAccount?.email ? (
 									<SentIcon className="size-4" />
 								) : (

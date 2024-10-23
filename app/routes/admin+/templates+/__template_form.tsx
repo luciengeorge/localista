@@ -21,10 +21,11 @@ import {useActionData} from '@remix-run/react'
 import {useSpinDelay} from 'spin-delay'
 import {serverOnly$} from 'vite-env-only/macros'
 import {GrapejsEditor} from '~/components/grapejs_editor'
+import {InputErrorWrapper} from '~/components/input_error_wrapper'
 import {Label} from '~/components/label'
 import {Spinner} from '~/components/spinner'
 import {Button} from '~/components/ui/button'
-import {sampleData} from '~/routes/events+/$id_+/_setup+/templates+/$slug'
+import {sampleData} from '~/routes/events+/$id_+/campaign+/$slug'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
@@ -130,14 +131,14 @@ export function TemplateForm({
 							))}
 						</SelectContent>
 					</Select>
-					<div className="min-h-[32px] px-4 pb-3 pt-1">
+					<InputErrorWrapper>
 						{fields.channel.errorId ? (
 							<ErrorList
 								id={fields.channel.errorId}
 								errors={fields.channel.errors}
 							/>
 						) : null}
-					</div>
+					</InputErrorWrapper>
 				</div>
 			</div>
 			<div>
@@ -148,11 +149,11 @@ export function TemplateForm({
 					changeRawBodyValue={rawBody.change}
 					data={sampleData}
 				/>
-				<div className="min-h-[32px] px-4 pb-3 pt-1">
+				<InputErrorWrapper>
 					{fields.body.errorId ? (
 						<ErrorList id={fields.body.errorId} errors={fields.body.errors} />
 					) : null}
-				</div>
+				</InputErrorWrapper>
 			</div>
 			<div className="flex flex-col items-end">
 				<Button className="gap-3" disabled={isPending}>

@@ -11,6 +11,7 @@ import {
 	type OnboardingFormSchema,
 } from '~/utils/auth_schemas'
 import {ErrorList, Field} from './forms'
+import {InputErrorWrapper} from './input_error_wrapper'
 import {Label} from './label'
 import {CarouselItem} from './ui/carousel'
 import {RadioGroup, RadioGroupItem} from './ui/radio-group'
@@ -91,9 +92,9 @@ export function OnboardingStep1({
 						</Label>
 					</div>
 				</RadioGroup>
-				<div className="min-h-[32px] px-4 pb-3 pt-1">
+				<InputErrorWrapper>
 					<ErrorList id={fields.usage.errorId} errors={fields.usage.errors} />
-				</div>
+				</InputErrorWrapper>
 				<Label htmlFor={fields.teamSize.id}>How big is your team?</Label>
 				<RadioGroup
 					defaultValue={teamSize.value}
@@ -140,12 +141,12 @@ export function OnboardingStep1({
 						</Label>
 					</div>
 				</RadioGroup>
-				<div className="min-h-[32px] px-4 pb-3 pt-1">
+				<InputErrorWrapper>
 					<ErrorList
 						id={fields.teamSize.errorId}
 						errors={fields.teamSize.errors}
 					/>
-				</div>
+				</InputErrorWrapper>
 				<Label htmlFor={fields.numberOfEvents.id}>
 					How many events do you host every year?
 				</Label>
@@ -207,12 +208,12 @@ export function OnboardingStep1({
 						</Label>
 					</div>
 				</RadioGroup>
-				<div className="min-h-[32px] px-4 pb-3 pt-1">
+				<InputErrorWrapper>
 					<ErrorList
 						id={fields.teamSize.errorId}
 						errors={fields.teamSize.errors}
 					/>
-				</div>
+				</InputErrorWrapper>
 			</div>
 		</CarouselItem>
 	)

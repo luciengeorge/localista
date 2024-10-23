@@ -18,12 +18,13 @@ import {
 	type TemplateFormSchema,
 	type loader as templateLoader,
 	type action as templatesAction,
-} from '~/routes/events+/$id_+/_setup+/templates+/$slug'
+} from '~/routes/events+/$id_+/campaign+/$slug'
 import {formatAddress} from '~/utils/event_address'
 import {getEventPublicUrl} from '~/utils/misc'
 import {templatesFetcherKey} from './email_template'
 import {ErrorList, Field} from './forms'
 import {GrapejsEditor} from './grapejs_editor'
+import {InputErrorWrapper} from './input_error_wrapper'
 import {Label} from './label'
 import {Spinner} from './spinner'
 import {TemplateVariables} from './template_variables'
@@ -177,9 +178,9 @@ export function EmailTemplateFieldset({
 								))}
 							</SelectContent>
 						</Select>
-						<div className="min-h-[32px] px-4 pb-3 pt-1">
+						<InputErrorWrapper>
 							<ErrorList errors={fields.relativeness.errors} />
-						</div>
+						</InputErrorWrapper>
 					</div>
 					{match(relativeness.value)
 						.with(Relativeness.NOW, () => null)
@@ -215,9 +216,9 @@ export function EmailTemplateFieldset({
 											))}
 										</SelectContent>
 									</Select>
-									<div className="min-h-[32px] px-4 pb-3 pt-1">
+									<InputErrorWrapper>
 										<ErrorList errors={fields.timeRelation.errors} />
-									</div>
+									</InputErrorWrapper>
 								</div>
 								<div>
 									<Select
@@ -235,9 +236,9 @@ export function EmailTemplateFieldset({
 											))}
 										</SelectContent>
 									</Select>
-									<div className="min-h-[32px] px-4 pb-3 pt-1">
+									<InputErrorWrapper>
 										<ErrorList errors={fields.reference.errors} />
-									</div>
+									</InputErrorWrapper>
 								</div>
 							</>
 						))
