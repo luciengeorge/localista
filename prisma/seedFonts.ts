@@ -19,6 +19,10 @@ const FontResponseSchema = z.object({
 	type: z.string(),
 })
 
+function isFontValid(fontInfo: z.infer<typeof FontResponseSchema>) {
+	return fontInfo.defSubset === 'latin' && fontInfo.styles.includes('normal')
+}
+
 async function getFontSourceFontInfo(fontName: string) {
 	const response = await fetch(
 		`https://api.fontsource.org/v1/fonts?family=${fontName}`,
@@ -60,13 +64,14 @@ export async function seedFonts() {
 	)
 	const estimatedMinutes = Math.round(estimatedSeconds / 60)
 	console.log(
-		`Seeding ${chalk.blue(newFontFamilyNames.length)} fonts from FontSource, this should take ⌛: ${chalk.yellow(`${estimatedMinutes} mins (${estimatedSeconds}s)`)}`,
+		`Checking and seeding ${chalk.blue(newFontFamilyNames.length)} fonts from FontSource, this should take ⌛: ${chalk.yellow(`${estimatedMinutes} mins (${estimatedSeconds}s)`)}`,
 	)
 
 	const fontInfos = []
 	for (const fontName of newFontFamilyNames) {
 		await new Promise(res => setTimeout(res, requestInterval))
-		fontInfos.push(await getFontSourceFontInfo(fontName))
+		const fontInfo = await getFontSourceFontInfo(fontName)
+		if (isFontValid(fontInfo)) fontInfos.push(fontInfo)
 	}
 
 	await prisma.$transaction([

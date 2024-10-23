@@ -1,14 +1,14 @@
 import {type FontInfo} from '@prisma/client'
 
 function getFontCDNLink(font: FontInfo) {
-	const {id, defSubset, version, weights} = font
+	const {id, version, weights} = font
 
 	let weight = weights.reduce(
 		(maxWeight, w) => (w > maxWeight ? w : maxWeight),
 		400,
 	)
 
-	return `https://cdn.jsdelivr.net/fontsource/fonts/${id}@${version}/${defSubset}-${weight}-normal.woff2`
+	return `https://cdn.jsdelivr.net/fontsource/fonts/${id}@${version}/latin-${weight}-normal.woff2`
 }
 
 export function getFontStyleTagContents(
