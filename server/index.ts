@@ -117,6 +117,7 @@ app.use(
 		xXssProtection: true,
 		contentSecurityPolicy: {
 			directives: {
+				upgradeInsecureRequests: IS_DEV ? null : [],
 				'connect-src': [
 					...(MODE === 'development' ? ['ws:'] : []),
 					"'self'",
