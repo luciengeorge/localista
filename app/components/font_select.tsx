@@ -53,7 +53,6 @@ export default function FontSelect({
 	)
 	useEffect(() => {
 		if (fontFetcher.data) {
-			console.log('updating temp fonts', fontFetcher.data.results.slice(0, 5))
 			const fonts = [
 				...(recommendedFonts || []),
 				...(fontFetcher.data.results.slice(0, 5) || []),
