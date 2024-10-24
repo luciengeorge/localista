@@ -217,9 +217,12 @@ export async function action({request, params}: ActionFunctionArgs) {
 
 	const redirectTo = formData.get('redirectTo')
 	const toast = {
-		status: 'success',
-		title: 'Guests added',
-		description: `${guests.length} guest${guests.length === 1 ? '' : 's'} added to your ${event.title} event`,
+		status: guests.length === 0 ? 'info' : 'success',
+		title: guests.length === 0 ? 'No contacts added' : 'Contacts added',
+		description:
+			guests.length === 0
+				? `Contacts are already on the guest list`
+				: `${guests.length} guest${guests.length === 1 ? '' : 's'} added to your ${event.title} event`,
 	} as const
 
 	if (redirectTo && safeRedirect(redirectTo)) {
@@ -230,7 +233,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 		})
 	}
 
-	return await redirectWithToast(`/events/${eventId}/guests`, toast)
+	return await redirectWithToast(`/contacts`, toast)
 }
 
 export default function Guests() {

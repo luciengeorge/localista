@@ -147,9 +147,9 @@ export function ContactsTable({
 
 	return (
 		<>
-			<div className="md:flex md:items-center justify-between my-2 gap-10">
+			<div className="lg:flex lg:items-center justify-between my-2 gap-10 md:space-y-3 lg:space-y-0">
 				<div className="flex flex-col md:flex-row items-start md:items-center grow gap-3">
-					<div className="max-w-lg w-full md:w-auto grow">
+					<div className="md:max-w-sm lg:max-w-md xl:max-w-lg w-full md:w-auto grow">
 						<SearchForm />
 					</div>
 
@@ -200,7 +200,10 @@ export function ContactsTable({
 					) : null}
 					<Popover>
 						<PopoverTrigger
-							className={cn(buttonVariants({variant: 'outline'}), 'gap-3')}
+							className={cn(
+								buttonVariants({variant: 'outline'}),
+								'gap-3 hidden md:flex',
+							)}
 						>
 							<FilterHorizontalIcon className="size-4" aria-hidden="true" />
 							View
