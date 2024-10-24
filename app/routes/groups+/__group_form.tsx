@@ -10,14 +10,17 @@ import {type ActionFunctionArgs, type SerializeFrom} from '@remix-run/node'
 import {Form, data, useActionData} from '@remix-run/react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
+import {useSpinDelay} from 'spin-delay'
 import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
 import {Field} from '~/components/forms'
+import {Spinner} from '~/components/spinner'
 import {Button} from '~/components/ui/button'
 import {requireUser} from '~/utils/auth.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
+import {useIsPending} from '~/utils/misc'
 
 export const NewGroupFormSchema = z.object({
 	id: z.string().optional(),
@@ -110,6 +113,8 @@ export function GroupForm({
 			name: group?.name ?? '',
 		},
 	})
+	const isPending = useIsPending()
+	const isLoading = useSpinDelay(isPending)
 
 	return (
 		<div className="w-full">
@@ -146,8 +151,13 @@ export function GroupForm({
 				</div>
 			</div>
 			<div className="mt-5 sm:mt-4 sm:flex sm:flex-row-reverse gap-3">
-				<Button type="submit" form={form.id}>
-					Save
+				<Button
+					type="submit"
+					form={form.id}
+					disabled={isPending}
+					className="items-center gap-3"
+				>
+					Save <Spinner active={isLoading} />
 				</Button>
 			</div>
 		</div>
