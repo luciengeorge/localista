@@ -1,6 +1,5 @@
 import {type ActionFunctionArgs, type LoaderFunctionArgs} from '@remix-run/node'
 import {requireUser} from '~/utils/auth.server'
-import {contactsCookieKey, contactsStorage} from '~/utils/cookies/crm.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 
@@ -26,14 +25,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 export async function action({request}: ActionFunctionArgs) {
 	await requireUser(request)
 
-	const contactsSession = await contactsStorage.getSession(
-		request.headers.get('cookie'),
-	)
-	const contactIds = (
-		contactsSession.get(contactsCookieKey)
-			? JSON.parse(contactsSession.get(contactsCookieKey))
-			: []
-	) as Array<string>
+	const contactIds: string[] = []
 
 	const result = await prisma.contact
 		.deleteMany({
@@ -50,19 +42,11 @@ export async function action({request}: ActionFunctionArgs) {
 				description: 'Something went wrong while deleting your contacts',
 			})
 		})
-	return await redirectWithToast(
-		'/contacts',
-		{
-			status: 'success',
-			title: 'Contacts deleted',
-			description: `${result.count} contact${
-				result.count === 1 ? '' : 's'
-			} deleted`,
-		},
-		{
-			headers: {
-				'set-cookie': await contactsStorage.destroySession(contactsSession),
-			},
-		},
-	)
+	return await redirectWithToast('/contacts', {
+		status: 'success',
+		title: 'Contacts deleted',
+		description: `${result.count} contact${
+			result.count === 1 ? '' : 's'
+		} deleted`,
+	})
 }

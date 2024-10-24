@@ -1,14 +1,16 @@
 import {
 	type ActionFunctionArgs,
+	data,
 	type LoaderFunctionArgs,
 	redirect,
 } from '@remix-run/node'
 import {requireUser} from '~/utils/auth.server'
 import {combineHeaders, getReferrerRoute} from '~/utils/misc'
 
+import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
 import {safeRedirect} from 'remix-utils/safe-redirect'
-import {contactsCookieKey, contactsStorage} from '~/utils/cookies/crm.server'
+import {AddContactsSchema} from '~/components/contacts_bulk_actions'
 import {
 	createToastHeaders,
 	redirectWithToast,
@@ -28,59 +30,73 @@ export async function action({request, params}: ActionFunctionArgs) {
 	invariantResponse(id, 'Group ID is required', {status: 400})
 
 	const formData = await validatePostRequest(request)
+	const submission = parseWithZod(formData, {schema: AddContactsSchema})
 
+	if (submission.status !== 'success') {
+		return data({status: 'error', result: submission.reply()} as const, {
+			status: submission.status === 'error' ? 400 : 200,
+		})
+	}
+
+	const {ids, redirectTo} = submission.value
 	const group = await prisma.group.findUnique({
 		where: {id, clientId: client.id},
 		select: {id: true, name: true},
 	})
 	invariantResponse(group, 'Group not found', {status: 404})
-
-	const contactsSession = await contactsStorage.getSession(
-		request.headers.get('cookie'),
-	)
-	const contactIds = (
-		contactsSession.get(contactsCookieKey)
-			? JSON.parse(contactsSession.get(contactsCookieKey))
-			: []
-	) as Array<string>
-
-	const referrer = getReferrerRoute(request)
-	const result = await prisma.groupMember
-		.createMany({
-			data: contactIds.map(contactId => ({
-				groupId: group.id,
-				contactId: contactId,
-			})),
-		})
-		.catch(async () => {
-			throw await redirectWithToast(
-				safeRedirect(referrer, `/groups/${group.id}`),
-				{
-					status: 'error',
-					title: 'Error',
-					description:
-						'Something went wrong while adding your contacts to your group',
-				},
+	const searchParams =
+		redirectTo && safeRedirect(redirectTo)
+			? new URLSearchParams({redirectTo})
+			: undefined
+	const path = ['/contacts', searchParams?.toString()].filter(Boolean).join('?')
+	const result = await prisma
+		.$transaction(async () => {
+			return await Promise.all(
+				ids.map(contactId => {
+					return prisma.groupMember.upsert({
+						where: {
+							groupId_contactId: {
+								groupId: group.id,
+								contactId,
+							},
+						},
+						create: {
+							groupId: group.id,
+							contactId,
+						},
+						update: {
+							groupId: group.id,
+							contactId,
+						},
+					})
+				}),
 			)
 		})
-	const redirectTo = formData.get('redirectTo')
+		.catch(async () => {
+			throw await redirectWithToast(safeRedirect(path, `/groups/${group.id}`), {
+				status: 'error',
+				title: 'Error',
+				description:
+					'Something went wrong while adding your contacts to your group',
+			})
+		})
+
 	const toast = {
 		status: 'success',
 		title: 'Contacts added to group',
-		description: `${result.count} contact${result.count === 1 ? '' : 's'} added to your ${group.name} group`,
+		description: `${result.length} contact${result.length === 1 ? '' : 's'} added to your ${group.name} group`,
 	} as const
 
-	if (redirectTo && safeRedirect(redirectTo)) {
-		return await redirectWithToast(safeRedirect(redirectTo), toast, {
-			headers: {
-				'set-cookie': await contactsStorage.destroySession(contactsSession),
-			},
-		})
+	const groupPath = new RegExp(/^\/groups\/(?<groupId>\w+)\/?$/)
+	const groupMatch = redirectTo?.match(groupPath)
+	const isGroupPath = Boolean(groupMatch)
+	if (redirectTo && isGroupPath) {
+		return await redirectWithToast(`/groups/${id}`, toast)
+	} else if (redirectTo && safeRedirect(redirectTo)) {
+		return await redirectWithToast(safeRedirect(redirectTo), toast)
 	}
 
-	return redirect(safeRedirect(referrer, `/groups/${group.id}`), {
-		headers: combineHeaders(await createToastHeaders(toast), {
-			'set-cookie': await contactsStorage.destroySession(contactsSession),
-		}),
+	return redirect(safeRedirect(path, `/groups/${group.id}`), {
+		headers: combineHeaders(await createToastHeaders(toast)),
 	})
 }

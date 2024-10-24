@@ -6,16 +6,11 @@ import {
 	ViewOffIcon,
 } from '@hugeicons/react'
 import {CustomFieldDataType, type CustomField} from '@prisma/client'
-import {Link, useFetcher} from '@remix-run/react'
+import {Link} from '@remix-run/react'
 import diff from 'arr-diff'
 import {capitalCase} from 'change-case'
 import {useCallback, useEffect, useRef, useState} from 'react'
 import {match} from 'ts-pattern'
-import {
-	SELECT_CONTACTS_INTENT,
-	TOGGLE_COLUMN_INTENT,
-	type action,
-} from '~/routes/contacts'
 import {type EditableContact} from '~/routes/contacts+/__contact_form'
 import {cn, computeNewIds, isEmpty} from '~/utils/misc'
 import {ContactHeader} from './contact_header'
@@ -49,7 +44,6 @@ export function ContactsTable({
 	visibleCustomFields,
 	children,
 	actions = [],
-	ids,
 }: {
 	visibleColumns: Array<string>
 	hiddenColumns: Array<string>
@@ -64,22 +58,15 @@ export function ContactsTable({
 	>
 	children?: React.ReactNode
 	actions?: Array<Action>
-	ids: Set<string>
 }) {
 	const [contactId, setContactId] = useState<string | null>(null)
 	const [indeterminate, setIndeterminate] = useState(false)
 	const [checked, setChecked] = useState(false)
-	const [selectedContactIds, setSelectedContactIds] = useState<Set<string>>(
-		new Set(ids),
-	)
+	const [selectedContactIds, setSelectedContactIds] = useState<string[]>([])
 	const [customFieldDialogOpen, setCustomFieldDialogOpen] = useState(false)
 	const [selectedColumns, setSelectedColumns] = useState(hiddenColumns)
-	const fetcher = useFetcher<typeof action>({
-		key: TOGGLE_COLUMN_INTENT,
-	})
 	const checkbox = useRef<HTMLInputElement>(null)
 	const contactIds = contacts.map(contact => contact.id)
-	const contactsFetcher = useFetcher<typeof action>({key: TOGGLE_COLUMN_INTENT})
 
 	const handleOnClick = useCallback(
 		(event: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
@@ -94,20 +81,8 @@ export function ContactsTable({
 				}
 				return prev
 			})
-
-			fetcher.submit(
-				{
-					columns: selectedColumns,
-					intent: TOGGLE_COLUMN_INTENT,
-				},
-				{
-					method: 'POST',
-					encType: 'application/json',
-					action: '/contacts',
-				},
-			)
 		},
-		[fetcher, selectedColumns],
+		[],
 	)
 
 	function toggleAll() {
@@ -119,18 +94,6 @@ export function ContactsTable({
 		})
 		setSelectedContactIds(newIds)
 
-		contactsFetcher.submit(
-			{
-				contactIds: [...newIds],
-				intent: SELECT_CONTACTS_INTENT,
-			},
-			{
-				method: 'POST',
-				encType: 'application/json',
-				action: '/contacts',
-			},
-		)
-
 		setChecked(!checked && !indeterminate)
 		setIndeterminate(false)
 	}
@@ -139,7 +102,8 @@ export function ContactsTable({
 		if (!checkbox.current) return
 
 		const isIndeterminate =
-			selectedContactIds.size > 0 && selectedContactIds.size < contacts.length
+			selectedContactIds.length > 0 &&
+			selectedContactIds.length < contacts.length
 		setChecked(diff(contactIds, [...selectedContactIds])?.length === 0)
 		setIndeterminate(isIndeterminate)
 		checkbox.current.indeterminate = isIndeterminate
@@ -339,8 +303,8 @@ export function ContactsTable({
 					</div>
 					<div className="flex items-center justify-between w-full py-8">
 						<span className="shrink-0">
-							{selectedContactIds.size > 0
-								? `${selectedContactIds.size} contact${selectedContactIds.size === 1 ? '' : 's'} selected`
+							{selectedContactIds.length > 0
+								? `${selectedContactIds.length} contact${selectedContactIds.length === 1 ? '' : 's'} selected`
 								: null}
 						</span>
 						<Pagination pagination={pagination} base="/contacts" />

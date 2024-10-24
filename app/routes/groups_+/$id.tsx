@@ -1,11 +1,6 @@
 import {invariantResponse} from '@epic-web/invariant'
+import {Delete02Icon, PencilEdit01Icon, UserGroupIcon} from '@hugeicons/react'
 import {
-	Delete02Icon,
-	PencilEdit01Icon,
-	UserRemove02Icon,
-} from '@hugeicons/react'
-import {
-	CustomFieldType,
 	type Contact,
 	type ContactImage,
 	type ContactImageVariant,
@@ -13,35 +8,23 @@ import {
 } from '@prisma/client'
 import {
 	data,
-	redirect,
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
 	type MetaFunction,
 } from '@remix-run/node'
-import {Link, Outlet, useFetcher, useLoaderData} from '@remix-run/react'
+import {Link, Outlet, useLoaderData} from '@remix-run/react'
+import {capitalCase} from 'change-case'
 import {useState} from 'react'
 import {ConfirmDeleteDialog} from '~/components/confirm_delete_dialog'
-import {ContactsTable, EmptyState} from '~/components/contacts_table'
+import {GroupMemberCard} from '~/components/group_member_card'
 import {H1} from '~/components/h1'
 import {buttonVariants} from '~/components/ui/button'
-import {
-	BASE,
-	SELECT_CONTACTS_INTENT,
-	TOGGLE_COLUMN_INTENT,
-	type action as contactsAction,
-} from '~/routes/contacts'
+import {Card, CardContent, CardFooter, CardHeader} from '~/components/ui/card'
 import {requireUser} from '~/utils/auth.server'
-import {fetchContacts} from '~/utils/contacts.server'
-import {
-	contactsStorage,
-	crmCookieKey,
-	crmStorage,
-} from '~/utils/cookies/crm.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {cn} from '~/utils/misc'
-import {ContactSchema} from '../contacts_+/import'
 
 export type Member = Pick<GroupMember, 'id'> & {
 	contact: Pick<Contact, 'id' | 'firstName' | 'lastName' | 'email'> & {
@@ -53,38 +36,7 @@ export type Member = Pick<GroupMember, 'id'> & {
 	}
 }
 
-function useHiddenColumns() {
-	const data = useLoaderData<typeof loader>()
-	const fetcher = useFetcher<typeof contactsAction>({key: TOGGLE_COLUMN_INTENT})
-	if (fetcher.data?.intent === TOGGLE_COLUMN_INTENT) return fetcher.data.columns
-
-	return data.hiddenColumns
-}
-
-function useVisibleColumns() {
-	const data = useLoaderData<typeof loader>()
-	const hiddenColumns = useHiddenColumns()
-	const columns = [
-		...Object.keys(ContactSchema.shape),
-		...data.customFields.map(cf => cf.name),
-	].filter(col => col !== 'photoUrl')
-	return columns.filter(
-		col =>
-			!hiddenColumns.includes(col) &&
-			!data.customFields.some(cf => cf.name === col),
-	)
-}
-
-function useSelectedContactIds() {
-	const data = useLoaderData<typeof loader>()
-	const fetcher = useFetcher<typeof contactsAction>({
-		key: SELECT_CONTACTS_INTENT,
-	})
-	if (fetcher.data?.intent === SELECT_CONTACTS_INTENT)
-		return fetcher.data.contactIds
-
-	return data.selectedContactIds
-}
+export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 
 export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 	const parentMeta = matches
@@ -113,7 +65,7 @@ export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 }
 
 export async function loader({request, params}: LoaderFunctionArgs) {
-	const {client} = await requireUser(request)
+	const {user, client} = await requireUser(request)
 
 	const id = params.id
 	invariantResponse(id, 'Group ID is required', {status: 400})
@@ -123,77 +75,38 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		select: {
 			id: true,
 			name: true,
+			members: {
+				select: {
+					id: true,
+					contact: {
+						select: {
+							id: true,
+							firstName: true,
+							lastName: true,
+							preferredCommunicationChannel: true,
+							image: {
+								select: {
+									id: true,
+									variants: {
+										select: {
+											id: true,
+											url: true,
+										},
+									},
+								},
+							},
+						},
+					},
+				},
+			},
 		},
 	})
 	invariantResponse(group, 'Not Found', {status: 404})
 
-	const url = new URL(request.url)
-	const searchParams = url.searchParams
-	const page = searchParams.get('page') || '1'
-	const pageNumber = parseInt(page, BASE)
-	const crmSession = await crmStorage.getSession(request.headers.get('cookie'))
-	const hiddenColumns = (
-		crmSession.get(crmCookieKey) ? JSON.parse(crmSession.get(crmCookieKey)) : []
-	) as Array<string>
-
-	const customFields = await prisma.customField.findMany({
-		where: {
-			clientId: client.id,
-			type: CustomFieldType.CONTACT,
-		},
-		select: {
-			id: true,
-			name: true,
-			label: true,
-			datatype: true,
-		},
-		orderBy: {createdAt: 'asc'},
+	return data({
+		group,
+		user,
 	})
-	const columns = [
-		...Object.keys(ContactSchema.shape),
-		...customFields.map(cf => cf.name),
-	].filter(col => col !== 'photoUrl')
-	const visibleCustomFields = customFields.filter(
-		cf => !hiddenColumns.includes(cf.name),
-	)
-	const visibleColumns = columns.filter(
-		col =>
-			!hiddenColumns.includes(col) && !customFields.some(cf => cf.name === col),
-	)
-
-	const {contacts, totalPages, selectedContactIds, contactsSession} =
-		await fetchContacts(request, params, visibleCustomFields)
-
-	if (contacts.length === 0) {
-		const redirectTo = new URLSearchParams({
-			redirectTo: `/groups/${id}`,
-			groupId: id,
-		})
-		const contactsLink = ['/contacts', redirectTo].join('?')
-		throw redirect(contactsLink)
-	}
-
-	return data(
-		{
-			group,
-			contacts,
-			pagination: {
-				currentPage: pageNumber,
-				totalPages,
-			},
-			visibleCustomFields,
-			columns,
-			visibleColumns,
-			hiddenColumns,
-			customFields,
-			selectedContactIds,
-		},
-		{
-			headers: {
-				'set-cookie': await contactsStorage.commitSession(contactsSession),
-			},
-		},
-	)
 }
 
 export async function action({request, params}: ActionFunctionArgs) {
@@ -217,18 +130,26 @@ export async function action({request, params}: ActionFunctionArgs) {
 }
 
 export default function Group() {
-	const {group, contacts, columns, pagination, visibleCustomFields} =
-		useLoaderData<typeof loader>()
+	const {group, user} = useLoaderData<typeof loader>()
 
-	const hiddenColumns = useHiddenColumns()
-	const visibleColumns = useVisibleColumns()
-	const selectedContactIds = useSelectedContactIds()
 	const [open, setOpen] = useState(false)
+	const redirectTo = new URLSearchParams({
+		redirectTo: `/groups/${group.id}`,
+	})
+	const flows = [
+		{
+			id: 'sample-contacts',
+			title: 'Add from CRM',
+			icon: UserGroupIcon,
+			to: ['/contacts', redirectTo].join('?'),
+			cta: 'Add contacts',
+		},
+	]
 
 	return (
 		<>
-			<div className="flex flex-col h-[calc(100dvh-172px)]">
-				<div className="flex items-center justify-between mb-10">
+			<div className="flex flex-col">
+				<div className="flex items-center justify-between mb-10 grow">
 					<H1>{group.name}</H1>
 					<div className="flex items-center justify-end">
 						<Link
@@ -256,42 +177,45 @@ export default function Group() {
 						/>
 					</div>
 				</div>
-				<ContactsTable
-					contacts={contacts}
-					visibleColumns={visibleColumns}
-					hiddenColumns={hiddenColumns}
-					visibleCustomFields={visibleCustomFields}
-					columns={columns}
-					pagination={pagination}
-					ids={selectedContactIds}
-				>
-					<EmptyState>
-						<div className="flex flex-col items-center justify-center gap-3">
-							<UserRemove02Icon className="size-24" />
-							<h3>You have no contacts</h3>
-							<span className="text-center">
-								But you're in the right place! Start by building your CRM
-							</span>
-							<Link
-								to="/contacts/import"
-								className={buttonVariants({variant: 'primary', size: 'xl'})}
-							>
-								Let's do it
-							</Link>
-							<div className="flex flex-col gap-1">
-								<span className="text-center">
-									Or add a single contact{' '}
-									<Link
-										to="/contacts/new"
-										className="text-primary hover:text-primary-700"
-									>
-										here
-									</Link>
-								</span>
-							</div>
+				{group.members.length === 0 ? (
+					<div className="flex flex-col grow mx-auto items-center justify-center gap-10">
+						<h2>
+							Welcome {capitalCase(user.firstName)} 👋 Let's add contacts to
+							your group
+						</h2>
+						<div className="grid grid-cols-1 w-full gap-6">
+							{flows.map(flow => (
+								<Card key={flow.id}>
+									<CardHeader className="items-center">
+										<div className="mx-auto flex size-20 flex-shrink-0 items-center justify-center rounded-full bg-background sm:mx-0">
+											<flow.icon
+												className="size-10 text-primary"
+												aria-hidden="true"
+											/>
+										</div>
+									</CardHeader>
+									<CardContent className="flex flex-col gap-10 items-center justify-center">
+										<span>{flow.title}</span>
+									</CardContent>
+									<CardFooter>
+										<Link
+											to={flow.to}
+											className={cn(buttonVariants(), 'w-full')}
+										>
+											{flow.cta}
+										</Link>
+									</CardFooter>
+								</Card>
+							))}
 						</div>
-					</EmptyState>
-				</ContactsTable>
+					</div>
+				) : (
+					<div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 gap-3">
+						{group.members.map(member => (
+							<GroupMemberCard key={member.id} member={member} />
+						))}
+					</div>
+				)}
 			</div>
 			<Outlet />
 		</>

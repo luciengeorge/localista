@@ -25,8 +25,8 @@ export function GuestRow({
 	setSelectedGuestIds,
 }: {
 	guest: LoaderReturnType['guests'][number]
-	selectedGuestIds: Set<string>
-	setSelectedGuestIds: React.Dispatch<React.SetStateAction<Set<string>>>
+	selectedGuestIds: string[]
+	setSelectedGuestIds: React.Dispatch<React.SetStateAction<string[]>>
 }) {
 	const [open, setOpen] = useState(false)
 	const contact = guest.contact
@@ -59,9 +59,10 @@ export function GuestRow({
 	const onChange = useCallback(
 		(e: React.ChangeEvent<HTMLInputElement>) => {
 			setSelectedGuestIds(prev => {
-				const newIds = new Set(prev)
-				e.target.checked ? newIds.add(guest.id) : newIds.delete(guest.id)
-				return newIds
+				if (e.target.checked) {
+					return [...prev, guest.id]
+				}
+				return prev.filter(id => id !== guest.id)
 			})
 		},
 		[guest.id, setSelectedGuestIds],
@@ -70,7 +71,7 @@ export function GuestRow({
 	return (
 		<TableRow key={guest.id}>
 			<TableCell className="td relative px-7 sm:w-12 sm:px-6" scope="row">
-				{selectedGuestIds.has(guest.id) ? (
+				{selectedGuestIds.includes(guest.id) ? (
 					<div className="absolute inset-y-0 left-0 w-0.5 bg-primary-600" />
 				) : null}
 				<label htmlFor="select" className="sr-only">
@@ -81,7 +82,7 @@ export function GuestRow({
 					type="checkbox"
 					className="absolute left-4 top-1/2 -mt-2 h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-600"
 					value={guest.id}
-					checked={selectedGuestIds.has(guest.id)}
+					checked={selectedGuestIds.includes(guest.id)}
 					onChange={onChange}
 					placeholder={`select guest`}
 				/>
