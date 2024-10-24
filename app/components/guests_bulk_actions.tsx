@@ -1,91 +1,61 @@
-import {
-	getFormProps,
-	getInputProps,
-	useForm,
-	useInputControl,
-} from '@conform-to/react'
-import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {UserMinus01Icon} from '@hugeicons/react'
-import {useFetcher} from '@remix-run/react'
-import {useCallback, useEffect, useRef} from 'react'
-import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
-import {HoneypotInputs} from 'remix-utils/honeypot/react'
-import {
-	BulkDeleteGuestsSchema,
-	type action as guestsAction,
-} from '~/routes/guests+/index'
-import {
-	Menubar,
-	MenubarContent,
-	MenubarItem,
-	MenubarMenu,
-	MenubarTrigger,
-} from './ui/menubar'
+import {UserAdd01Icon, UserMinus01Icon} from '@hugeicons/react'
+import {Link, useFetcher} from '@remix-run/react'
+import {useCallback} from 'react'
+import {useAuthenticityToken} from 'remix-utils/csrf/react'
+import {type action as guestsAction} from '~/routes/guests+/index'
+import {Menubar, MenubarMenu, MenubarTrigger} from './ui/menubar'
 
 export function GuestsBulkActions({
 	selectedGuestIds,
 	eventId,
 }: {
-	selectedGuestIds: Set<string>
+	selectedGuestIds: string[]
 	eventId: string
 }) {
-	const guestIds = Array.from(selectedGuestIds)
-	const [form, fields] = useForm({
-		constraint: getZodConstraint(BulkDeleteGuestsSchema),
-		defaultValue: {
-			selectedGuestIds: '[]',
-			eventId,
-		},
-		onValidate({formData}) {
-			return parseWithZod(formData, {schema: BulkDeleteGuestsSchema})
-		},
-	})
 	const fetcher = useFetcher<typeof guestsAction>()
-	const selectedGuestIdsFields = useInputControl(fields.selectedGuestIds)
-	const ref = useRef<HTMLFormElement>(null)
-	const handleOnClick = useCallback(() => {
-		if (ref.current) {
-			fetcher.submit(ref.current)
-		}
-	}, [fetcher])
-
-	useEffect(() => {
-		selectedGuestIdsFields.change(JSON.stringify(guestIds))
-	}, [guestIds, selectedGuestIdsFields])
-
-	if (selectedGuestIds.size === 0) {
-		return null
-	}
+	const csrfToken = useAuthenticityToken()
+	const handleOnClick = useCallback(
+		(e: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
+			e.preventDefault()
+			const formData = new FormData()
+			formData.append('csrf', csrfToken)
+			formData.append('eventId', eventId)
+			for (const id of selectedGuestIds) {
+				formData.append('ids', id)
+			}
+			fetcher.submit(formData, {
+				method: 'POST',
+				action: '/guests',
+			})
+		},
+		[csrfToken, eventId, fetcher, selectedGuestIds],
+	)
+	const searchParams = new URLSearchParams({
+		redirectTo: `/events/${eventId}/guests`,
+	})
+	const contactsPath = ['/contacts', searchParams.toString()].join('?')
 
 	return (
 		<div className="flex items-center justify-center h-9">
 			<Menubar>
 				<MenubarMenu>
-					<MenubarTrigger className="cursor-pointer">
-						Bulk Actions
+					<MenubarTrigger className="cursor-pointer" asChild>
+						<Link to={contactsPath}>
+							<UserAdd01Icon className="size-4 mr-2" /> <span>Add guests</span>
+						</Link>
 					</MenubarTrigger>
-					<MenubarContent>
-						<MenubarItem className="pointer-cursor" onClick={handleOnClick}>
-							<fetcher.Form
-								{...getFormProps(form)}
-								action="/guests"
-								method="POST"
-								ref={ref}
-							>
-								<AuthenticityTokenInput />
-								<HoneypotInputs />
-								<input {...getInputProps(fields.eventId, {type: 'hidden'})} />
-								<input
-									{...getInputProps(fields.selectedGuestIds, {type: 'hidden'})}
-									defaultValue={selectedGuestIdsFields.value}
-								/>
-								<button type="submit" className="flex items-center gap-2">
-									<UserMinus01Icon className="size-4" />{' '}
-									<span>Remove guests</span>
-								</button>
-							</fetcher.Form>
-						</MenubarItem>
-					</MenubarContent>
+					<MenubarTrigger className="cursor-pointer" asChild>
+						<button
+							type="button"
+							onClick={handleOnClick}
+							disabled={
+								selectedGuestIds.length === 0 || fetcher.state !== 'idle'
+							}
+						>
+							<UserMinus01Icon className="size-4 mr-2" />{' '}
+							<span>Remove guests</span>
+						</button>
+					</MenubarTrigger>
 				</MenubarMenu>
 			</Menubar>
 		</div>

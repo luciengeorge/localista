@@ -16,14 +16,3 @@ export const crmStorage = createCookieSessionStorage({
 		secure: process.env.NODE_ENV === 'production',
 	},
 })
-
-export const contactsStorage = createCookieSessionStorage({
-	cookie: {
-		name: 'lo_contacts',
-		sameSite: 'lax',
-		path: '/',
-		httpOnly: true,
-		secrets: [process.env.CONTACTS_SECRET],
-		secure: process.env.NODE_ENV === 'production',
-	},
-})

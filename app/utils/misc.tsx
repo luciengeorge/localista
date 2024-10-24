@@ -409,15 +409,13 @@ export function computeNewIds({
 }: {
 	checked: boolean
 	indeterminate: boolean
-	selectedIds: Set<string>
-	ids: Array<string>
+	selectedIds: string[]
+	ids: string[]
 }) {
 	if (checked || indeterminate) {
-		const newIds = diff([...selectedIds], ids)
-		return new Set(newIds)
+		return diff(selectedIds, ids)
 	} else {
-		const newIds = [...selectedIds, ...ids]
-		return new Set(newIds)
+		return [...selectedIds, ...ids]
 	}
 }
 

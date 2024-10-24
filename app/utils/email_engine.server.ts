@@ -309,7 +309,6 @@ export async function generateAuthenticationLink() {
 			},
 			body: JSON.stringify({redirectUrl: REDIRECT_URL}),
 		})
-		console.log(response)
 
 		if (!response.ok) {
 			captureException(response)
@@ -317,7 +316,6 @@ export async function generateAuthenticationLink() {
 		}
 
 		const data = await response.json()
-		console.log(data)
 		const result = AuthenticationFormLinkSchema.safeParse(data)
 		if (result.success) {
 			return result.data

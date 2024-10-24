@@ -23,8 +23,6 @@ import {Card, CardContent, CardFooter, CardHeader} from '~/components/ui/card'
 import {requireUser} from '~/utils/auth.server.ts'
 import {fetchContacts} from '~/utils/contacts.server'
 import {
-	contactsCookieKey,
-	contactsStorage,
 	crmCookieKey,
 	crmStorage,
 	getCrmExpirationDate,
@@ -37,19 +35,11 @@ import {ContactSchema} from './contacts_+/import'
 export const PAGE_SIZE = 30
 export const BASE = 10
 export const TOGGLE_COLUMN_INTENT = 'toggle-columns'
-export const SELECT_CONTACTS_INTENT = 'select-contacts'
 
-export const ContactsActionSchema = z
-	.object({
-		intent: z.literal(TOGGLE_COLUMN_INTENT),
-		columns: z.array(z.string()),
-	})
-	.or(
-		z.object({
-			intent: z.literal(SELECT_CONTACTS_INTENT),
-			contactIds: z.array(z.string()),
-		}),
-	)
+export const ContactsActionSchema = z.object({
+	intent: z.literal(TOGGLE_COLUMN_INTENT),
+	columns: z.array(z.string()),
+})
 
 function useHiddenColumns() {
 	const data = useLoaderData<typeof loader>()
@@ -71,15 +61,6 @@ function useVisibleColumns() {
 			!hiddenColumns.includes(col) &&
 			!data.customFields.some(cf => cf.name === col),
 	)
-}
-
-function useSelectedContactIds() {
-	const data = useLoaderData<typeof loader>()
-	const fetcher = useFetcher<typeof action>({key: SELECT_CONTACTS_INTENT})
-	if (fetcher.data?.intent === SELECT_CONTACTS_INTENT)
-		return fetcher.data.contactIds
-
-	return data.selectedContactIds
 }
 
 export const meta: MetaFunction<typeof loader> = ({matches}) => {
@@ -144,7 +125,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			!hiddenColumns.includes(col) && !customFields.some(cf => cf.name === col),
 	)
 
-	const {contacts, totalPages, selectedContactIds} = await fetchContacts(
+	const {contacts, totalPages} = await fetchContacts(
 		request,
 		params,
 		visibleCustomFields,
@@ -162,7 +143,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		columns,
 		visibleColumns,
 		hiddenColumns,
-		selectedContactIds,
 	}
 }
 
@@ -181,43 +161,17 @@ export async function action({request}: ActionFunctionArgs) {
 		})
 	}
 
-	switch (parsedBody.data.intent) {
-		case TOGGLE_COLUMN_INTENT:
-			const columns = parsedBody.data.columns
-			const crmSession = await crmStorage.getSession(
-				request.headers.get('cookie'),
-			)
-			crmSession.set(crmCookieKey, JSON.stringify(columns))
+	const columns = parsedBody.data.columns
+	const crmSession = await crmStorage.getSession(request.headers.get('cookie'))
+	crmSession.set(crmCookieKey, JSON.stringify(columns))
 
-			return data({intent: TOGGLE_COLUMN_INTENT, columns} as const, {
-				headers: {
-					'set-cookie': await crmStorage.commitSession(crmSession, {
-						expires: getCrmExpirationDate(),
-					}),
-				},
-			})
-		case SELECT_CONTACTS_INTENT:
-			const contactIds = parsedBody.data.contactIds
-			const contactsSession = await contactsStorage.getSession(
-				request.headers.get('cookie'),
-			)
-			contactsSession.set(contactsCookieKey, JSON.stringify(contactIds))
-			return data({intent: SELECT_CONTACTS_INTENT, contactIds} as const, {
-				headers: {
-					'set-cookie': await contactsStorage.commitSession(contactsSession, {
-						expires: getCrmExpirationDate(),
-					}),
-				},
-			})
-		default:
-			throw data({status: 'error', error: null} as const, {
-				headers: await createToastHeaders({
-					status: 'error',
-					title: 'Error',
-					description: 'Action not supported',
-				}),
-			})
-	}
+	return data({intent: TOGGLE_COLUMN_INTENT, columns} as const, {
+		headers: {
+			'set-cookie': await crmStorage.commitSession(crmSession, {
+				expires: getCrmExpirationDate(),
+			}),
+		},
+	})
 }
 
 export default function Contacts() {
@@ -225,7 +179,6 @@ export default function Contacts() {
 		useLoaderData<typeof loader>()
 	const hiddenColumns = useHiddenColumns()
 	const visibleColumns = useVisibleColumns()
-	const selectedContactIds = useSelectedContactIds()
 	const isPending = useIsPending()
 	const isLoading = useSpinDelay(isPending)
 	const actions = [
@@ -282,7 +235,6 @@ export default function Contacts() {
 				columns={columns}
 				pagination={pagination}
 				visibleCustomFields={visibleCustomFields}
-				ids={selectedContactIds}
 				actions={actions}
 			>
 				<EmptyState>
