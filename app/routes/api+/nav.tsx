@@ -15,18 +15,18 @@ import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {validatePostRequest} from '~/utils/forms.server'
 
 export const NavbarSchema = z.object({
-	expanded: z.enum(['true', 'false']).transform(value => value === 'true'),
+	collapsed: z.enum(['true', 'false']).transform(value => value === 'true'),
 })
 
-export const navbarFetcherKey = 'navbarExpanded'
+export const navbarFetcherKey = 'navbarCollapsed'
 
 export async function loader({request}: LoaderFunctionArgs) {
 	await requireUser(request)
 	const navbarSession = await navbarStorage.getSession(
 		request.headers.get('cookie'),
 	)
-	const navbarExpanded = navbarSession.get(navCookieKey) as boolean
-	return {navbarExpanded}
+	const navbarCollapsed = navbarSession.get(navCookieKey) as boolean
+	return {navbarCollapsed}
 }
 
 export async function action({request}: ActionFunctionArgs) {
@@ -49,11 +49,11 @@ export async function action({request}: ActionFunctionArgs) {
 			},
 		)
 	}
-	const {expanded} = submission.value
+	const {collapsed} = submission.value
 	const navbarSession = await navbarStorage.getSession(
 		request.headers.get('cookie'),
 	)
-	navbarSession.set(navCookieKey, expanded)
+	navbarSession.set(navCookieKey, collapsed)
 	return data(
 		{
 			status: 'success',
