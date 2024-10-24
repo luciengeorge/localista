@@ -118,7 +118,7 @@ export default function ColorInput({
 				<ScrollArea
 					id={`${iid}-color-pallete`}
 					className={cn(
-						'!absolute bottom-0 right-0 translate-y-[calc(100%+8px)] z-[2] w-[125px] max-h-[200px] overflow-y-auto h-fit flex flex-col bg-white rounded-lg border border-secondary-200',
+						'!absolute bottom-0 right-0 translate-y-[calc(100%+8px)] z-[2] w-[125px] h-[200px] overflow-y-auto flex flex-col bg-white rounded-lg border border-secondary-200',
 						{
 							'opacity-0 pointer-events-none touch-none': !colorPalleteOpen,
 						},

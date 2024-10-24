@@ -13,6 +13,7 @@ import FontSizeSelect from '~/components/font_size_select'
 import {ErrorList, Form} from '~/components/forms'
 import {Button} from '~/components/ui/button'
 
+import {ScrollArea} from '~/components/ui/scroll-area'
 import {Switch} from '~/components/ui/switch'
 import {EventConfigSchema} from './$id.eventConfig'
 import {
@@ -178,8 +179,9 @@ export default function EventConfigForm({setOpen, previewEventConfig}: Props) {
 			method="POST"
 			action={`/events/${eventId}/eventConfig`}
 			{...getFormProps(form)}
+			className="flex flex-col h-full max-h-[90svh]"
 		>
-			<div className=" my-4">
+			<ScrollArea className="flex-shrink my-4">
 				<div className="mb-4">
 					<h3>Title</h3>
 					<div className="flex flex-col sm:flex-row sm:items-center gap-2">
@@ -325,7 +327,7 @@ export default function EventConfigForm({setOpen, previewEventConfig}: Props) {
 						}
 					/>
 				</div>
-			</div>
+			</ScrollArea>
 
 			<div className="flex flex-col sm:flex-row sm:items-center gap-2 border-t border-secondary-200 pt-4">
 				<Button type="submit">Save Changes</Button>
