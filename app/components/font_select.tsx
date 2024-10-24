@@ -52,13 +52,15 @@ export default function FontSelect({
 		[fontFetcher, csrfToken],
 	)
 	useEffect(() => {
-		const fonts = [
-			...(recommendedFonts || []),
-			...(fontFetcher.data?.results.slice(0, 5) || []),
-		]
+		if (fontFetcher.data) {
+			const fonts = [
+				...(recommendedFonts || []),
+				...(fontFetcher.data.results.slice(0, 5) || []),
+			]
 
-		updateTemporaryFontStyleTags(fonts)
-	}, [open, fontFetcher.data?.results, recommendedFonts])
+			updateTemporaryFontStyleTags(fonts)
+		}
+	}, [open, fontFetcher.data, recommendedFonts])
 
 	return (
 		<Popover open={open} onOpenChange={setOpen}>
