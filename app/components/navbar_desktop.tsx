@@ -10,7 +10,7 @@ import {useState} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {type z} from 'zod'
-import {useNavbarExpanded, type loader as rootLoader} from '~/root'
+import {useNavbarCollapsed, type loader as rootLoader} from '~/root'
 import {
 	navbarFetcherKey,
 	NavbarSchema,
@@ -35,37 +35,43 @@ export function NavbarDesktop({
 	const {user} = useLoaderData<typeof rootLoader>()
 	const fetcher = useFetcher<typeof navAction>({key: navbarFetcherKey})
 	const [showTooltip, setShowTooltip] = useState(false)
-	const navbarExpanded = useNavbarExpanded()
+	const navbarCollapsed = useNavbarCollapsed()
 	const [form, fields] = useForm({
 		id: 'nav-form',
 		constraint: getZodConstraint(NavbarSchema),
 		defaultValue: {
-			expanded: `${!navbarExpanded}`,
+			collapsed: `${!navbarCollapsed}`,
 		},
 		lastResult: fetcher.data?.result ?? null,
 	})
-	const expandedInputProps = getInputProps(fields.expanded, {type: 'hidden'})
+	const collapsedInputProps = getInputProps(fields.collapsed, {type: 'hidden'})
 
 	if (!user) {
 		return null
 	}
 
-	const DoubleArrowIcon = navbarExpanded
-		? ArrowLeftDoubleIcon
-		: ArrowRightDoubleIcon
+	const DoubleArrowIcon = navbarCollapsed
+		? ArrowRightDoubleIcon
+		: ArrowLeftDoubleIcon
 
 	return (
 		<nav
 			className={cn(
 				'py-4 px-0 border-r transform-gpu transition-all overflow-hidden hidden md:flex flex-col justify-between h-dvh shrink-0',
 				{
-					'w-24': !navbarExpanded,
-					'w-64': navbarExpanded,
+					'w-24': navbarCollapsed,
+					'w-64': !navbarCollapsed,
 				},
 			)}
 		>
 			<ul className="grow flex flex-col transform-gpu transition-all items-start justify-start gap-4">
-				{navbarExpanded ? (
+				{navbarCollapsed ? (
+					<li>
+						<div className="ml-8 size-8 rounded-full bg-secondary-100 font-semibold flex items-center justify-center border">
+							{user.firstName[0].toUpperCase()}
+						</div>
+					</li>
+				) : (
 					<li>
 						<div className="whitespace-nowrap overflow-hidden ml-8 font-semibold flex items-center justify-center gap-3">
 							<div className="size-8 rounded-full bg-secondary-100 text-xs flex items-center justify-center border">
@@ -81,18 +87,12 @@ export function NavbarDesktop({
 							</span>
 						</div>
 					</li>
-				) : (
-					<li>
-						<div className="ml-8 size-8 rounded-full bg-secondary-100 font-semibold flex items-center justify-center border">
-							{user.firstName[0].toUpperCase()}
-						</div>
-					</li>
 				)}
 				<li>
 					<fetcher.Form {...getFormProps(form)} method="POST" action="/api/nav">
 						<AuthenticityTokenInput />
 						<HoneypotInputs />
-						<input {...expandedInputProps} key={expandedInputProps.key} />
+						<input {...collapsedInputProps} key={collapsedInputProps.key} />
 						<div className="group">
 							<div className="ml-8 flex items-center justify-center">
 								<button
@@ -101,14 +101,7 @@ export function NavbarDesktop({
 									form={form.id}
 								>
 									<span className="sr-only">Expand navbar</span>
-									<DoubleArrowIcon
-										className={cn(
-											'size-6 text-secondary-950 group-hover:text-primary',
-											{
-												'text-primary': navbarExpanded,
-											},
-										)}
-									/>
+									<DoubleArrowIcon className="size-6 text-secondary-950 group-hover:text-primary" />
 								</button>
 							</div>
 						</div>
@@ -129,7 +122,7 @@ export function NavbarDesktop({
 						<TooltipProvider>
 							<Tooltip open={showTooltip}>
 								<TooltipTrigger
-									onMouseEnter={() => setShowTooltip(!navbarExpanded)}
+									onMouseEnter={() => setShowTooltip(navbarCollapsed)}
 									onMouseLeave={() => setShowTooltip(false)}
 									className="rounded-full"
 									tabIndex={-1}
@@ -145,7 +138,7 @@ export function NavbarDesktop({
 												className={cn(
 													'rounded-full size-8 flex items-center justify-center',
 													{
-														'bg-secondary-100': !navbarExpanded,
+														'bg-secondary-100': navbarCollapsed,
 													},
 												)}
 											>
@@ -156,7 +149,7 @@ export function NavbarDesktop({
 											className={cn(
 												'text-secondary-700 group-hover:text-primary',
 												{
-													'scale-0': !navbarExpanded,
+													'scale-0': navbarCollapsed,
 												},
 											)}
 										>

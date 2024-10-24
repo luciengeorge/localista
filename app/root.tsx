@@ -42,20 +42,24 @@ import * as Sentry from '@sentry/browser'
 import posthog from 'posthog-js'
 import {useEffect} from 'react'
 import {useCurrentBreakpoint} from './hooks/use_breakpoint'
-import {navbarFetcherKey, type action as navAction} from './routes/api+/nav'
+import {
+	navbarFetcherKey,
+	type action as navAction,
+	type loader as navLoader,
+} from './routes/api+/nav'
 import {navbarStorage, navCookieKey} from './utils/cookies/navbar.server'
 import {prisma} from './utils/db.server'
 import {getFontStyleTagContents} from './utils/fonts'
 
 const PROD_DOMAIN = 'https://app.localista.ai'
 
-export function useNavbarExpanded() {
-	const data = useLoaderData<typeof loader>()
+export function useNavbarCollapsed() {
+	const data = useLoaderData<typeof navLoader>()
 	const fetcher = useFetcher<typeof navAction>({key: navbarFetcherKey})
-	const expanded = fetcher?.formData?.get('expanded')
-	if (expanded === 'true' || expanded === 'false') return expanded === 'true'
+	const collapsed = fetcher?.formData?.get('collapsed')
+	if (collapsed !== null && collapsed !== undefined) return collapsed === 'true'
 
-	return data.navbarExpanded || false
+	return data.navbarCollapsed ?? false
 }
 
 export const links: LinksFunction = () => {
@@ -218,7 +222,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 	const navbarSession = await navbarStorage.getSession(
 		request.headers.get('cookie'),
 	)
-	const navbarExpanded = navbarSession.get(navCookieKey) as boolean
+	const navbarCollapsed = navbarSession.get(navCookieKey) as boolean
 	const pathWithSearchParams = [path, searchParams.toString()]
 		.filter(Boolean)
 		.join('?')
@@ -267,7 +271,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 			user,
 			isPublicEventPage,
 			isEventsIndexPage,
-			navbarExpanded,
+			navbarCollapsed,
 			isAuthRoute,
 			bodyBgColor,
 			fontStyleTagContents,
