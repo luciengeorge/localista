@@ -2,7 +2,7 @@ import {NavLink} from '@remix-run/react'
 import {useState} from 'react'
 import {match} from 'ts-pattern'
 import {type z} from 'zod'
-import {useNavbarExpanded} from '~/root'
+import {useNavbarCollapsed} from '~/root'
 import {cn} from '~/utils/misc'
 import {CommandMenu} from './command_menu'
 import {type NavLinksSchema} from './navbar_mobile'
@@ -18,7 +18,7 @@ export function NavItem({
 }: {
 	item: z.infer<typeof NavLinksSchema>[number]
 }) {
-	const navbarExpanded = useNavbarExpanded()
+	const navbarCollapsed = useNavbarCollapsed()
 	const [open, setOpen] = useState(false)
 	const [showTooltip, setShowTooltip] = useState(false)
 
@@ -31,7 +31,7 @@ export function NavItem({
 						prefetch="intent"
 						className={({isActive}) =>
 							cn('flex items-center gap-3 group px-8 relative rounded-md', {
-								'text-primary bg-white shadow-sm': isActive && navbarExpanded,
+								'text-primary bg-white shadow-sm': isActive && !navbarCollapsed,
 								'before:content[""] before:w-[4px] before:h-full before:bg-primary before:absolute before:left-0 before:top-0':
 									isActive,
 							})
@@ -43,7 +43,7 @@ export function NavItem({
 									<TooltipProvider>
 										<Tooltip open={showTooltip}>
 											<TooltipTrigger
-												onMouseEnter={() => setShowTooltip(!navbarExpanded)}
+												onMouseEnter={() => setShowTooltip(navbarCollapsed)}
 												onMouseLeave={() => setShowTooltip(false)}
 												className="rounded-full"
 												tabIndex={-1}
@@ -52,9 +52,9 @@ export function NavItem({
 													className={cn(
 														'rounded-full size-8 flex items-center justify-center border border-transparent',
 														{
-															'bg-secondary-100': !navbarExpanded,
+															'bg-secondary-100': navbarCollapsed,
 															'border-primary bg-white':
-																isActive && !navbarExpanded,
+																isActive && navbarCollapsed,
 														},
 													)}
 												>
@@ -75,7 +75,7 @@ export function NavItem({
 								</div>
 								<span
 									className={cn({
-										'scale-0': !navbarExpanded,
+										'scale-0': navbarCollapsed,
 									})}
 								>
 									{item.text}
@@ -95,9 +95,7 @@ export function NavItem({
 								<TooltipProvider>
 									<Tooltip open={showTooltip}>
 										<TooltipTrigger
-											onMouseEnter={() =>
-												setShowTooltip(!navbarExpanded && true)
-											}
+											onMouseEnter={() => setShowTooltip(navbarCollapsed)}
 											onMouseLeave={() => setShowTooltip(false)}
 											asChild
 										>
@@ -105,7 +103,7 @@ export function NavItem({
 												className={cn(
 													'rounded-full text-secondary-950 size-8 flex items-center justify-center',
 													{
-														'bg-secondary-100': !navbarExpanded,
+														'bg-secondary-100': navbarCollapsed,
 													},
 												)}
 											>
@@ -122,7 +120,7 @@ export function NavItem({
 							</div>
 							<span
 								className={cn('text-secondary-700 group-hover:!text-primary', {
-									'opacity-0': !navbarExpanded,
+									'opacity-0': navbarCollapsed,
 								})}
 							>
 								{btn.text}

@@ -55,14 +55,14 @@
 
 .td {
 	&:first-child {
-		@apply whitespace-nowrap border-gray-200 py-4 pl-4 pr-3 text-sm font-medium text-secondary-950 sm:pl-6 lg:pl-8;
+		@apply whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-secondary-950 sm:pl-6 lg:pl-8;
 	}
 	&:not(:first-child) {
-		@apply whitespace-nowrap border-gray-200 px-3 py-4 text-center text-sm text-secondary-700;
+		@apply whitespace-nowrap px-3 py-4 text-center text-sm text-secondary-700;
 	}
 
 	&:last-child {
-		@apply sticky-col sticky-col-right relative whitespace-nowrap border-gray-200 bg-background py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-8 lg:pr-8;
+		@apply sticky-col sticky-col-right relative whitespace-nowrap bg-background py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-8 lg:pr-8;
 	}
 }
 
