@@ -17,9 +17,6 @@ export default defineConfig({
 		port: 3000,
 	},
 	clearScreen: false,
-	optimizeDeps: {
-		exclude: ['@appsignal/nodejs'],
-	},
 	plugins: [
 		remix({
 			ignoredRouteFiles: ['**/*.css'],
