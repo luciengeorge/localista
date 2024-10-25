@@ -22,7 +22,6 @@ export function GeneralErrorBoundary({
 	unexpectedErrorHandler?: (error: unknown) => JSX.Element | null
 }) {
 	const error = useRouteError()
-	console.log(error)
 	const params = useParams()
 
 	captureError(error)

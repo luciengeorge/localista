@@ -1,7 +1,7 @@
 import Appsignal from '@appsignal/javascript'
 
 export const appsignal = new Appsignal({
-	key: process.env.APPSIGNAL_FRONTEND_KEY,
+	key: window.ENV?.APPSIGNAL_FRONTEND_KEY,
 })
 
 export function captureError(error: unknown) {
