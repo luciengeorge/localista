@@ -5,6 +5,12 @@ import {Link, Outlet, useLoaderData} from '@remix-run/react'
 import {H1} from '~/components/h1'
 import {Button} from '~/components/ui/button'
 import {Tabs, TabsContent, TabsList, TabsTrigger} from '~/components/ui/tabs'
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipProvider,
+	TooltipTrigger,
+} from '~/components/ui/tooltip'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 
@@ -70,9 +76,16 @@ export default function GuestList() {
 					<span>back to event</span>
 				</Link>
 				<div className="flex items-center justify-end gap-3">
-					<Button type="button" variant="ghost">
-						<QrCodeIcon className="text-primary" />
-					</Button>
+					<TooltipProvider>
+						<Tooltip>
+							<TooltipTrigger asChild>
+								<Button type="button" variant="ghost">
+									<QrCodeIcon className="text-primary" />
+								</Button>
+							</TooltipTrigger>
+							<TooltipContent>Use Guest Pass Scanner</TooltipContent>
+						</Tooltip>
+					</TooltipProvider>
 				</div>
 			</div>
 			<H1 className="mb-3">
