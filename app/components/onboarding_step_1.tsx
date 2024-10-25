@@ -37,6 +37,7 @@ export function OnboardingStep1({
 						...getInputProps(fields.firstName, {type: 'text'}),
 						placeholder: 'Enter your firstname',
 						autoComplete: 'given-name',
+						autoFocus: true,
 						onChange: e => firstName.change(e.target.value),
 					}}
 					labelProps={{

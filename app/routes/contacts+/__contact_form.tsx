@@ -487,32 +487,6 @@ export function ContactForm({
 						<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
 							<Field
 								inputProps={{
-									...getInputProps(fields.email, {type: 'text'}),
-									placeholder: 'John@gmail.com',
-								}}
-								labelProps={{
-									htmlFor: fields.email.id,
-									children: 'Email',
-								}}
-								errors={fields.email.errors}
-							/>
-							<Field
-								inputProps={{
-									...getInputProps(fields.instagramHandle, {
-										type: 'text',
-									}),
-								}}
-								labelProps={{
-									htmlFor: fields.instagramHandle.id,
-									children: 'Instagram Handle',
-								}}
-								errors={fields.instagramHandle.errors}
-								prefix={<AtIcon className="size-5 text-primary" />}
-							/>
-						</div>
-						<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
-							<Field
-								inputProps={{
 									...getInputProps(fields.firstName, {
 										type: 'text',
 									}),
@@ -534,6 +508,33 @@ export function ContactForm({
 									children: 'Last name',
 								}}
 								errors={fields.lastName.errors}
+							/>
+						</div>
+						<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
+							<Field
+								inputProps={{
+									...getInputProps(fields.email, {type: 'text'}),
+									placeholder: 'John@gmail.com',
+									required: true,
+								}}
+								labelProps={{
+									htmlFor: fields.email.id,
+									children: 'Email',
+								}}
+								errors={fields.email.errors}
+							/>
+							<Field
+								inputProps={{
+									...getInputProps(fields.instagramHandle, {
+										type: 'text',
+									}),
+								}}
+								labelProps={{
+									htmlFor: fields.instagramHandle.id,
+									children: 'Instagram Handle',
+								}}
+								errors={fields.instagramHandle.errors}
+								prefix={<AtIcon className="size-5 text-primary" />}
 							/>
 						</div>
 						<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">

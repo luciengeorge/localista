@@ -100,6 +100,7 @@ export async function signup({
 	clientId: Client['id'] | null
 }) {
 	const hashedPassword = await getPasswordHash(data.password)
+	const companyName = data.companyName.trim()
 	const client = clientId
 		? await prisma.client.findUnique({
 				where: {id: clientId},
@@ -107,8 +108,8 @@ export async function signup({
 			})
 		: await prisma.client.create({
 				data: {
-					name: data.companyName,
-					slug: kebabCase(data.companyName.trim()),
+					name: companyName,
+					slug: kebabCase(companyName),
 					usage: data.usage,
 					teamSize: data.teamSize,
 					numberOfEvents: data.numberOfEvents,
