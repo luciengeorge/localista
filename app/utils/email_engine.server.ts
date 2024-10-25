@@ -2,6 +2,7 @@ import {EmailAccountType} from '@prisma/client'
 import {captureException} from '@sentry/remix'
 import {parse} from 'date-fns'
 import {z} from 'zod'
+import {captureError} from './appsignal'
 const BASE_URL =
 	process.env.NODE_ENV === 'production'
 		? 'https://email.localista.ai'
@@ -311,6 +312,7 @@ export async function generateAuthenticationLink() {
 		})
 
 		if (!response.ok) {
+			captureError(response)
 			captureException(response)
 			throw new Error(`HTTP error! status: ${response.status}`)
 		}
@@ -320,9 +322,11 @@ export async function generateAuthenticationLink() {
 		if (result.success) {
 			return result.data
 		}
+		captureError(result.error)
 		captureException(result.error)
 		return {url: null}
 	} catch (error) {
+		captureError(error)
 		captureException(error)
 		return {url: null}
 	}
@@ -342,7 +346,7 @@ export async function fetchAccount(accountId: string) {
 	if (result.success) {
 		return result.data
 	}
-
+	captureError(result.error)
 	captureException(result.error)
 	return null
 }
@@ -392,6 +396,7 @@ export async function sendEmail({
 
 		return result
 	} catch (error) {
+		captureError(error)
 		captureException(error)
 		return {
 			error: 'Something went wrong',
@@ -415,6 +420,7 @@ export async function deleteAccount(providerId: string) {
 	if (result.success) {
 		return result.data
 	}
+	captureError(result.error)
 	captureException(result.error)
 	return {account: providerId, deleted: false}
 }
@@ -448,6 +454,7 @@ export async function getEmailInfo({
 		const data = await response.json()
 		return MessageSearchSchema.parse(data)
 	} catch (error) {
+		captureError(error)
 		captureException(error)
 		return {messages: [], total: 0, page: 0, pages: 0}
 	}

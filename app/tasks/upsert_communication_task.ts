@@ -2,6 +2,7 @@ import {type Channel, type Template} from '@prisma/client'
 import {captureException} from '@sentry/remix'
 import {runs, task} from '@trigger.dev/sdk/v3'
 import {isEqual} from 'date-fns'
+import {captureError} from '~/utils/appsignal'
 import {computeSendAt} from '~/utils/campaign.server'
 import {prisma} from '~/utils/db.server'
 
@@ -93,9 +94,11 @@ export const upsertCommunicationTask = task({
 					})
 				: null
 			if ('error' in run) {
+				captureError(run.error)
 				captureException(run.error)
 				return
 			}
+
 			if (run.delayedUntil && event) {
 				const sendAt = await computeSendAt({
 					template,

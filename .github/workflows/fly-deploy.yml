@@ -27,3 +27,15 @@ jobs:
           SLACK_COLOR: ${{ job.status }}
           SLACK_USERNAME: Localista
           SLACK_ICON: https://res.cloudinary.com/dkslekzyh/image/upload/v1729669509/Group_427321454_s4miad.png
+      - name: Send deploy marker to AppSignal
+        env:
+          APPSIGNAL_API_KEY: ${{ secrets.APPSIGNAL_API_KEY }}
+          GIT_REVISION: ${{ github.sha }}
+          DEPLOY_USER: ${{ github.actor }}
+        run: |
+          curl -X POST "https://push.appsignal.com/1/markers?api_key=${APPSIGNAL_API_KEY}&name=Localista&environment=production" \
+          -H "Content-Type: application/json" \
+          -d '{
+            "revision": "'"${GIT_REVISION}"'",
+            "user": "'"${DEPLOY_USER}"'"
+          }'
