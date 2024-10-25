@@ -98,7 +98,7 @@ export default function GuestList() {
 	type GuestType = LoaderDataType['guests'][number]
 
 	const {event, eventId, guests} = useLoaderData<typeof loader>()
-	const [detailedGuest, setDetailedGuest] = useState<GuestType | null>(null)
+	const [focusedGuest, setFocusedGuest] = useState<GuestType | null>(null)
 
 	const tabs = [
 		{value: 'overview', label: 'Overview', guests: guests},
@@ -122,23 +122,32 @@ export default function GuestList() {
 	return (
 		<>
 			<Sheet
-				open={Boolean(detailedGuest)}
-				onOpenChange={() => {
+				open={Boolean(focusedGuest)}
+				onOpenChange={open => {
 					if (!open) {
-						setDetailedGuest(null)
+						setFocusedGuest(null)
 					}
 				}}
 			>
 				<SheetContent
-					className="sm:max-w-[400px] bg-white"
+					className="bg-white max-h-[80vh]"
+					side={'bottom'}
 					overlay={false}
 					forceMount={true}
 				>
-					<SheetHeader>
-						<SheetTitle>Customise Event Page</SheetTitle>
-					</SheetHeader>
-					{/* pane goes here... */}
-					test
+					{focusedGuest ? (
+						<SheetHeader className="flex items-center gap-x-2">
+							<img
+								src={
+									focusedGuest.contact.image?.variants[0]?.url ??
+									placeholderImage
+								}
+								alt={`${focusedGuest.contact.firstName} ${focusedGuest.contact.lastName} profile`}
+								className="w-[26px] h-auto aspect-square rounded-full border border-gray-500"
+							/>
+							<SheetTitle>{`${focusedGuest.contact.firstName} ${focusedGuest.contact.lastName}`}</SheetTitle>
+						</SheetHeader>
+					) : null}
 				</SheetContent>
 			</Sheet>
 			<div className="space-y-3">
@@ -189,7 +198,7 @@ export default function GuestList() {
 									{tab.guests.map(guest => (
 										<button
 											key={`guest-${guest.id}`}
-											onClick={() => setDetailedGuest(guest)}
+											onClick={() => setFocusedGuest(guest)}
 											className="w-full h-fit bg-white shadow rounded-lg p-2 px-4 hover:opacity-75 transition-opacity
                                flex items-start gap-x-2"
 										>
@@ -203,9 +212,7 @@ export default function GuestList() {
 											/>
 											<div className="flex items-center gap-x-2 w-full">
 												<p className="text-sm w-fit">
-													{guest.contact.firstName +
-														' ' +
-														guest.contact.lastName}
+													{`${guest.contact.firstName} ${guest.contact.lastName}`}
 												</p>
 												<div className="flex gap-x-1">
 													{guest.pending ? (
