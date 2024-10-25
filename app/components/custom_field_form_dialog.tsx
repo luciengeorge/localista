@@ -125,10 +125,12 @@ export function CustomFieldFormDialog({
 						labelProps={{children: 'Name', htmlFor: fields.label.id}}
 						errors={fields.label.errors}
 					/>
-
 					<Label>Type</Label>
 					<div className="mt-2">
-						<Select onValueChange={onValueChange}>
+						<Select
+							onValueChange={onValueChange}
+							defaultValue={datatypeField.value}
+						>
 							<SelectTrigger>
 								<SelectValue placeholder="Select a type" />
 							</SelectTrigger>
@@ -193,7 +195,7 @@ export function CustomFieldFormDialog({
 											type: 'text',
 										})}
 										onChange={defaultDataField.change}
-										value={defaultDataField.value}
+										defaultValue={defaultDataField.value}
 										placeholder="+1 (702) 123-4567"
 										className="mt-2"
 									/>

@@ -10,7 +10,7 @@ import {
 	type LoaderFunctionArgs,
 	type MetaFunction,
 } from '@remix-run/node'
-import {Link, data, useFetcher, useLoaderData} from '@remix-run/react'
+import {Link, data, useFetcher} from '@remix-run/react'
 import {camelCase, capitalCase} from 'change-case'
 import parsecurrency from 'parsecurrency'
 
@@ -139,10 +139,7 @@ export const meta: MetaFunction<typeof loader> = ({matches}) => {
 export async function loader({request}: LoaderFunctionArgs) {
 	await requireUser(request)
 
-	const url = new URL(request.url)
-	const searchParams = url.searchParams
-	const redirectTo = searchParams.get('redirectTo')
-	return {redirectTo}
+	return {}
 }
 
 export async function action({request}: ActionFunctionArgs) {
@@ -154,6 +151,20 @@ export async function action({request}: ActionFunctionArgs) {
 			const rows = JSON.parse(data.rows || '[]')
 			const parsedMatches = MatchesSchema.safeParse(matches)
 			const parsedRows = RowsSchema.safeParse(rows)
+			if (data.eventId) {
+				const event = await prisma.event.findUnique({
+					where: {id: data.eventId, clientId: client.id},
+					select: {id: true},
+				})
+				if (!event?.id) {
+					ctx.addIssue({
+						code: z.ZodIssueCode.custom,
+						message: 'You are not allowed to perform this action',
+						path: [''],
+					})
+					return z.NEVER
+				}
+			}
 			if (!parsedMatches.success) {
 				ctx.addIssue({
 					code: z.ZodIssueCode.custom,
@@ -212,7 +223,11 @@ export async function action({request}: ActionFunctionArgs) {
 				})
 				return z.NEVER
 			}
-			return {contacts: parsedContacts.data, redirectTo: data.redirectTo}
+			return {
+				contacts: parsedContacts.data,
+				redirectTo: data.redirectTo,
+				eventId: data.eventId,
+			}
 		}),
 		async: true,
 	})
@@ -228,7 +243,7 @@ export async function action({request}: ActionFunctionArgs) {
 		)
 	}
 
-	const {contacts, redirectTo} = submission.value
+	const {contacts, redirectTo, eventId} = submission.value
 	const imagesToUpload = new Array<z.infer<typeof ImageToUploadSchema>>()
 
 	try {
@@ -268,13 +283,34 @@ export async function action({request}: ActionFunctionArgs) {
 						},
 						create: data,
 						update: data,
-						select: {id: true},
+						select: {id: true, preferredCommunicationChannel: true},
 					})
 
 					if (dbContact.id) {
 						imagesToUpload.push({
 							contactId: dbContact.id,
 							photoUrl: photoUrl || undefined,
+						})
+					}
+
+					if (dbContact.id && eventId) {
+						await prisma.guest.upsert({
+							where: {
+								eventId_contactId: {
+									eventId,
+									contactId: dbContact.id,
+								},
+							},
+							create: {
+								eventId,
+								contactId: dbContact.id,
+								channel: dbContact.preferredCommunicationChannel,
+							},
+							update: {
+								eventId,
+								contactId: dbContact.id,
+								channel: dbContact.preferredCommunicationChannel,
+							},
 						})
 					}
 
@@ -357,16 +393,23 @@ export async function action({request}: ActionFunctionArgs) {
 		imagesToUpload: imagesToUpload,
 	})
 
+	if (eventId) {
+		return await redirectWithToast(`/events/${eventId}/guests`, {
+			status: 'success',
+			title: 'Your guests were successfully imported',
+			description: 'You can now invite them to your event',
+		})
+	}
+
 	const safeRedirectTo = safeRedirect(redirectTo, '/contacts')
 	return await redirectWithToast(safeRedirectTo, {
 		status: 'success',
 		title: 'Your contacts are being imported',
-		description: `We're importing your contacts. This may take a few minutes.`,
+		description: "We're importing your contacts. This may take a few minutes.",
 	})
 }
 
 export default function ContactImport() {
-	const {redirectTo} = useLoaderData<typeof loader>()
 	const [files, setFiles] = useState<Array<File>>([])
 	const fetcher = useFetcher<typeof parseAction>()
 	const ref = useRef<HTMLFormElement>(null)
@@ -581,7 +624,6 @@ export default function ContactImport() {
 							records={rows}
 							matches={matches}
 							columns={columns}
-							redirectTo={redirectTo}
 						/>
 					</div>
 				</>

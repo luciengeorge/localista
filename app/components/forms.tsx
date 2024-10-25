@@ -71,13 +71,13 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 		const fallbackId = useId()
 		const id = inputProps.id ?? fallbackId
 		const errorId = errors?.length ? `${id}-error` : undefined
-		const {className: inputClassName, required} = inputProps
+		const {className: inputClassName, required, type} = inputProps
 
 		return (
 			<div className={className}>
 				<div>
 					<Label htmlFor={id} {...labelProps} />
-					{required ? (
+					{required && type !== 'hidden' ? (
 						<abbr
 							title="required"
 							className="no-underline ml-1 text-primary text-lg"

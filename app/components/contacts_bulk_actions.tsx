@@ -172,7 +172,7 @@ export function ContactsBulkActions({
 								? 'cursor-not-allowed'
 								: 'cursor-pointer',
 						)}
-						asChild={selectedContactIds.length > 0}
+						asChild
 						disabled={selectedContactIds.length === 0}
 					>
 						<Form method="POST" action="/api/contacts">

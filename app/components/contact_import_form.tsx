@@ -5,7 +5,7 @@ import {
 	useInputControl,
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {Form, useActionData} from '@remix-run/react'
+import {Form, useActionData, useSearchParams} from '@remix-run/react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
@@ -43,6 +43,7 @@ export const ImportContactSchema = z.object({
 		}
 	}, 'Invalid match between rows and fields'),
 	redirectTo: z.string().optional().nullable(),
+	eventId: z.string().optional(),
 })
 
 export type MatchesControl = {
@@ -56,20 +57,22 @@ export function ContactImportForm({
 	records,
 	matches,
 	columns,
-	redirectTo,
 }: {
 	records: CsvParserResult['records']
 	matches: z.infer<typeof MatchesSchema>
 	columns: string[]
-	redirectTo: string | null
 }) {
 	const actionData = useActionData<typeof action>()
+	const [searchParams] = useSearchParams()
+	const eventId = searchParams.get('eventId')
+	const redirectTo = searchParams.get('redirectTo')
 	const [form, fields] = useForm({
 		id: 'import-contacts',
 		constraint: getZodConstraint(ImportContactSchema),
 		lastResult: actionData?.result,
 		defaultValue: {
 			redirectTo,
+			eventId,
 			rows: JSON.stringify(records),
 			matches: JSON.stringify(matches),
 		},
@@ -90,6 +93,7 @@ export function ContactImportForm({
 			/>
 			<Form {...getFormProps(form)} method="POST">
 				<input {...getInputProps(fields.redirectTo, {type: 'hidden'})} />
+				<input {...getInputProps(fields.eventId, {type: 'hidden'})} />
 				<AuthenticityTokenInput />
 				<HoneypotInputs />
 				<Field
