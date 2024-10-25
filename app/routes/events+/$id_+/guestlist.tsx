@@ -1,11 +1,16 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {ArrowLeft01Icon, QrCodeIcon} from '@hugeicons/react'
+import {
+	ArrowLeft01Icon,
+	Logout01Icon,
+	QrCodeIcon,
+	UserCheck02Icon,
+	UserQuestion01Icon,
+} from '@hugeicons/react'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {Link, Outlet, useLoaderData} from '@remix-run/react'
-import {useState} from 'react'
 import {H1} from '~/components/h1'
 import {Button} from '~/components/ui/button'
-import {Tabs, TabsList, TabsTrigger} from '~/components/ui/tabs'
+import {Tabs, TabsContent, TabsList, TabsTrigger} from '~/components/ui/tabs'
 import {
 	Tooltip,
 	TooltipContent,
@@ -66,28 +71,17 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 
 export default function GuestList() {
 	const {event, eventId, guests} = useLoaderData<typeof loader>()
-	type LoaderDataType = Awaited<ReturnType<typeof loader>>
-	type GuestsType = LoaderDataType['guests']
 
-	const [filteredGuests, setFilteredGuests] = useState<GuestsType>(guests)
-
-	function onTabChange(target: string) {
-		switch (target) {
-			case 'overview':
-				setFilteredGuests(guests)
-				break
-			case 'checkedIn':
-				setFilteredGuests(
-					[...guests].filter(guest =>
-						guest.eventCheckIns.some(checkIn => Boolean(checkIn.checkedIn)),
-					),
-				)
-				break
-			default:
-				setFilteredGuests(guests)
-				break
-		}
-	}
+	const tabs = [
+		{value: 'overview', label: 'Overview', guests: guests},
+		{
+			value: 'checkedIn',
+			label: 'Checked-In',
+			guests: [...guests].filter(guest =>
+				guest.eventCheckIns.some(checkIn => Boolean(checkIn.checkedIn)),
+			),
+		},
+	]
 
 	return (
 		<div className="space-y-3">
@@ -118,14 +112,10 @@ export default function GuestList() {
 			</h2>
 			<Tabs
 				defaultValue={'overview'}
-				onValueChange={onTabChange}
 				className="mx-aut flex flex-col gap-4 w-full"
 			>
 				<TabsList className="bg-background justify-start gap-10">
-					{[
-						{value: 'overview', label: 'Overview'},
-						{value: 'checkedIn', label: 'Checked-In'},
-					].map(tab => (
+					{tabs.map(tab => (
 						<TabsTrigger
 							key={`${tab.value}-tab`}
 							value={tab.value}
@@ -135,16 +125,43 @@ export default function GuestList() {
 						</TabsTrigger>
 					))}
 				</TabsList>
-				<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-					{filteredGuests.map(guest => (
-						<div
-							key={`guest-${guest.id}`}
-							className="w-full bg-secondary rounded p-2"
-						>
-							{guest.contact.firstName}
-						</div>
-					))}
-				</div>
+				{tabs.map(tab => (
+					<TabsContent value={tab.value} key={`${tab.value}-tab-content`}>
+						{tab.guests.length > 0 ? (
+							<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+								{tab.guests.map(guest => (
+									<div
+										key={`guest-${guest.id}`}
+										className="w-full bg-white border border-secondary rounded p-2 px-4"
+									>
+										<p className="flex items-center gap-x-2">
+											<div className="flex gap-x-1">
+												{guest.eventCheckIns[0]?.checkedIn ? (
+													<UserCheck02Icon className="w-[28px] h-auto aspect-square" />
+												) : (
+													<UserQuestion01Icon className="w-[28px] h-auto aspect-square" />
+												)}
+												{guest.eventCheckIns[0]?.checkedOut ? (
+													<Logout01Icon className="w-[28px] h-auto aspect-square" />
+												) : null}
+											</div>
+											<span>
+												{guest.contact.firstName + ' ' + guest.contact.lastName}
+											</span>
+										</p>
+									</div>
+								))}
+							</div>
+						) : (
+							<p
+								className="w-full rounded-lg p-2 mx-auto border border-secondary
+                        text-xl text-secondary  text-center font-medium opacity-50"
+							>
+								No guests found
+							</p>
+						)}
+					</TabsContent>
+				))}
 			</Tabs>
 			<Outlet />
 		</div>
