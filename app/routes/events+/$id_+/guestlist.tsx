@@ -2,9 +2,10 @@ import {invariantResponse} from '@epic-web/invariant'
 import {ArrowLeft01Icon, QrCodeIcon} from '@hugeicons/react'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {Link, Outlet, useLoaderData} from '@remix-run/react'
+import {useState} from 'react'
 import {H1} from '~/components/h1'
 import {Button} from '~/components/ui/button'
-import {Tabs, TabsContent, TabsList, TabsTrigger} from '~/components/ui/tabs'
+import {Tabs, TabsList, TabsTrigger} from '~/components/ui/tabs'
 import {
 	Tooltip,
 	TooltipContent,
@@ -39,6 +40,15 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		where: {eventId: eventId},
 		select: {
 			id: true,
+			eventCheckIns: {
+				where: {
+					eventId: eventId,
+				},
+				select: {
+					checkedIn: true,
+					checkedOut: true,
+				},
+			},
 			contact: {
 				select: {
 					id: true,
@@ -55,15 +65,26 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 }
 
 export default function GuestList() {
-	const {event, eventId} = useLoaderData<typeof loader>()
+	const {event, eventId, guests} = useLoaderData<typeof loader>()
+	type LoaderDataType = Awaited<ReturnType<typeof loader>>
+	type GuestsType = LoaderDataType['guests']
+
+	const [filteredGuests, setFilteredGuests] = useState<GuestsType>(guests)
+
 	function onTabChange(target: string) {
-		// ....
 		switch (target) {
 			case 'overview':
-				// navigate to guest list overview
+				setFilteredGuests(guests)
+				break
+			case 'checkedIn':
+				setFilteredGuests(
+					[...guests].filter(guest =>
+						guest.eventCheckIns.some(checkIn => Boolean(checkIn.checkedIn)),
+					),
+				)
 				break
 			default:
-				// navigate to guest list overview
+				setFilteredGuests(guests)
 				break
 		}
 	}
@@ -101,17 +122,29 @@ export default function GuestList() {
 				className="mx-aut flex flex-col gap-4 w-full"
 			>
 				<TabsList className="bg-background justify-start gap-10">
-					<TabsTrigger
-						key={'overview-tab'}
-						value={'overview'}
-						className="border-b-4 pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:border-b-primary-500 data-[state=active]:font-semibold rounded-none outline-none"
-					>
-						Overview
-					</TabsTrigger>
+					{[
+						{value: 'overview', label: 'Overview'},
+						{value: 'checkedIn', label: 'Checked-In'},
+					].map(tab => (
+						<TabsTrigger
+							key={`${tab.value}-tab`}
+							value={tab.value}
+							className="border-b-4 pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:border-b-primary-500 data-[state=active]:font-semibold rounded-none outline-none"
+						>
+							{tab.label}
+						</TabsTrigger>
+					))}
 				</TabsList>
-				<TabsContent value={'overview'} className="outline-none" tabIndex={-1}>
-					Overview goes here
-				</TabsContent>
+				<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+					{filteredGuests.map(guest => (
+						<div
+							key={`guest-${guest.id}`}
+							className="w-full bg-secondary rounded p-2"
+						>
+							{guest.contact.firstName}
+						</div>
+					))}
+				</div>
 			</Tabs>
 			<Outlet />
 		</div>
