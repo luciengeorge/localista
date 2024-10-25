@@ -6,6 +6,7 @@ import {
 	CursorInWindowIcon,
 	File02Icon,
 } from '@hugeicons/react'
+import {CampaignStatus} from '@prisma/client'
 import {
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
@@ -144,7 +145,11 @@ export async function action({request, params}: ActionFunctionArgs) {
 	invariantResponse(eventId, 'No event id provided', {status: 400})
 
 	const event = await prisma.event.findUnique({
-		where: {id: eventId, clientId: client.id},
+		where: {
+			id: eventId,
+			clientId: client.id,
+			campaignStatus: CampaignStatus.DRAFT,
+		},
 		select: {
 			id: true,
 			title: true,

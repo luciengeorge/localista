@@ -143,14 +143,20 @@ export default function Campaign() {
 					<ArrowLeft01Icon className="size-4" />
 					<span>back to event</span>
 				</Link>
-				<div className="flex items-center justify-end gap-3">
-					<Link
-						to={`/events/${eventId}/guests`}
-						className={buttonVariants({variant: 'outline'})}
-					>
-						Back to guests
-					</Link>
-				</div>
+			</div>
+			<div className="flex items-center justify-between gap-3">
+				<Link
+					to={`/events/${eventId}/guests`}
+					className={buttonVariants({variant: 'outline'})}
+				>
+					Back to guests
+				</Link>
+				<Link
+					to={`/events/${eventId}/campaign/summary`}
+					className={buttonVariants({variant: 'primary'})}
+				>
+					Go to summary
+				</Link>
 			</div>
 			<H1 className="mb-3">Build your campaign</H1>
 			{slug ? null : (

@@ -35,6 +35,50 @@ export const PAGE_SIZE = 30
 export const BASE = 10
 export const TOGGLE_COLUMN_INTENT = 'toggle-columns'
 
+const actions = [
+	{
+		type: 'link',
+		to: '/contacts/new',
+		text: 'Add contact',
+		id: 'add-contact',
+	},
+	{
+		type: 'link',
+		to: '/contacts/import',
+		text: 'Import contacts',
+		id: 'import-contacts',
+	},
+	{
+		type: 'link',
+		to: '/groups/new',
+		text: 'New Group',
+		id: 'new-group',
+	},
+] as Array<Action>
+const createFlows = [
+	{
+		id: 'sample-contacts',
+		title: 'Start with 10 sample contacts',
+		icon: UserGroupIcon,
+		to: '/api/contacts/sample',
+		cta: 'Start',
+	},
+	{
+		id: 'add-contact',
+		title: 'Add a contact manually',
+		icon: UserAdd02Icon,
+		to: '/contacts/new',
+		cta: 'Add contact',
+	},
+	{
+		id: 'import-contacts',
+		title: 'Import contacts from a CSV file',
+		icon: File02Icon,
+		to: '/contacts/import',
+		cta: 'Import',
+	},
+]
+
 export const ContactsActionSchema = z.object({
 	intent: z.literal(TOGGLE_COLUMN_INTENT),
 	columns: z.array(z.string()),
@@ -179,49 +223,6 @@ export default function Contacts() {
 	const visibleColumns = useVisibleColumns()
 	const isPending = useIsPending()
 	const isLoading = useSpinDelay(isPending)
-	const actions = [
-		{
-			type: 'link',
-			to: '/contacts/new',
-			text: 'Add contact',
-			id: 'add-contact',
-		},
-		{
-			type: 'link',
-			to: '/contacts/import',
-			text: 'Import contacts',
-			id: 'import-contacts',
-		},
-		{
-			type: 'link',
-			to: '/groups/new',
-			text: 'New Group',
-			id: 'new-group',
-		},
-	] as Array<Action>
-	const createFlows = [
-		{
-			id: 'sample-contacts',
-			title: 'Start with 10 sample contacts',
-			icon: UserGroupIcon,
-			to: '/api/contacts/sample',
-			cta: 'Start',
-		},
-		{
-			id: 'add-contact',
-			title: 'Add a contact manually',
-			icon: UserAdd02Icon,
-			to: '/contacts/new',
-			cta: 'Add contact',
-		},
-		{
-			id: 'import-contacts',
-			title: 'Import contacts from a CSV file',
-			icon: File02Icon,
-			to: '/contacts/import',
-			cta: 'Import',
-		},
-	]
 
 	return (
 		<div className="flex flex-col h-[calc(100dvh-172px)]">

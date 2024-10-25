@@ -4,7 +4,7 @@ import {
 	useForm,
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {Channel, CustomFieldDataType} from '@prisma/client'
+import {CampaignStatus, Channel, CustomFieldDataType} from '@prisma/client'
 import {
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
@@ -153,7 +153,11 @@ export async function action({request}: ActionFunctionArgs) {
 			const parsedRows = RowsSchema.safeParse(rows)
 			if (data.eventId) {
 				const event = await prisma.event.findUnique({
-					where: {id: data.eventId, clientId: client.id},
+					where: {
+						id: data.eventId,
+						clientId: client.id,
+						campaignStatus: CampaignStatus.DRAFT,
+					},
 					select: {id: true},
 				})
 				if (!event?.id) {
