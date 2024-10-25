@@ -40,7 +40,7 @@ export function GroupMenuBarItem({
 			className="cursor-pointer"
 			key={group.id}
 			onClick={handleOnClick}
-			disabled={selectedContactIds.length === 0}
+			disabled={selectedContactIds.length === 0 || fetcher.state !== 'idle'}
 		>
 			Add to {group.name}
 		</MenubarItem>

@@ -1,5 +1,4 @@
 import {File02Icon, UserAdd02Icon, UserGroupIcon} from '@hugeicons/react'
-import {CustomFieldType} from '@prisma/client'
 import {
 	data,
 	type ActionFunctionArgs,
@@ -103,7 +102,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const customFields = await prisma.customField.findMany({
 		where: {
 			clientId: client.id,
-			type: CustomFieldType.CONTACT,
 		},
 		select: {
 			id: true,
