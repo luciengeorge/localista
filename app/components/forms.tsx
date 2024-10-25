@@ -72,7 +72,6 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 		const id = inputProps.id ?? fallbackId
 		const errorId = errors?.length ? `${id}-error` : undefined
 		const {className: inputClassName, required} = inputProps
-		console.log(required, inputProps.name)
 
 		return (
 			<div className={className}>
