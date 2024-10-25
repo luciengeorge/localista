@@ -202,10 +202,6 @@ export async function loader({request}: LoaderFunctionArgs) {
 	const user = await getUser(request)
 	const client = await getClient(request)
 	if (user || client) {
-		setSessionData({
-			userId: user?.id,
-			clientId: client?.id,
-		})
 		Sentry.setUser({id: user?.id, email: user?.email})
 	}
 	const {toast, headers: toastHeaders} = await getToast(request)
@@ -382,6 +378,10 @@ function App() {
 
 	useEffect(() => {
 		if (user && env.MODE === 'production') {
+			setSessionData({
+				userId: user?.id,
+				clientId: client?.id,
+			})
 			posthog?.identify(user.id, {
 				userId: user.id,
 				email: user.email,

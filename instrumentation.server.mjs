@@ -39,7 +39,7 @@ export function init() {
 	})
 
 	new Appsignal({
-		active: true,
+		active: process.env.NODE_ENV === 'production',
 		name: 'Localista',
 		pushApiKey: process.env.APPSIGNAL_PUSH_API_KEY,
 		additionalInstrumentations: [new RemixInstrumentation()],

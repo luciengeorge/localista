@@ -1,6 +1,6 @@
 import {captureException} from '@sentry/remix'
 import {task} from '@trigger.dev/sdk/v3'
-import {captureError} from '~/utils/appsignal'
+import {setAppsignalError} from '~/utils/appsignal.server'
 import {EmailEngineWebhookSchema} from '~/utils/email_engine.server'
 import {handleMessageNewEmailWebhookTask} from './handle_message_new_email_webhook_task'
 import {handleMessageUpdatedEmailWebhookTask} from './handle_message_updated_email_webhook'
@@ -11,7 +11,7 @@ export const handleEmailWebhookTask = task({
 	run: async ({data}: any) => {
 		const result = EmailEngineWebhookSchema.safeParse(data)
 		if (!result.success) {
-			captureError(result.error)
+			setAppsignalError(result.error)
 			captureException(result.error)
 			return
 		}

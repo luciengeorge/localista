@@ -12,7 +12,7 @@ import {captureException} from '@sentry/remix'
 import {task} from '@trigger.dev/sdk/v3'
 import {format, getTime} from 'date-fns'
 import {convert} from 'html-to-text'
-import {captureError} from '~/utils/appsignal'
+import {setAppsignalError} from '~/utils/appsignal.server'
 import {prisma} from '~/utils/db.server'
 import {sendEmail} from '~/utils/email_engine.server'
 import {formatAddress} from '~/utils/event_address'
@@ -103,7 +103,7 @@ export const sendEmailTask = task({
 				accountId: user.emailAccount.accountId,
 			})
 			if ('error' in response) {
-				captureError(response.error)
+				setAppsignalError(response.error)
 				captureException(response.error)
 				return
 			}
@@ -131,11 +131,11 @@ export const sendEmailTask = task({
 					},
 				})
 				.catch(e => {
-					captureError(e)
+					setAppsignalError(e)
 					captureException(e)
 				})
 		} catch (e) {
-			captureError(e)
+			setAppsignalError(e)
 			captureException(e)
 		}
 	},
