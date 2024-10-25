@@ -176,7 +176,6 @@ export default function Login() {
 							autoFocus: true,
 							placeholder: 'hello@example.com',
 							autoComplete: 'email',
-							required: true,
 						}}
 						labelProps={{
 							htmlFor: fields.email.id,
