@@ -20,7 +20,6 @@ import {
 	CloudUploadIcon,
 	File01Icon,
 } from '@hugeicons/react'
-import {captureException} from '@sentry/remix'
 import {useCallback, useMemo, useRef, useState} from 'react'
 import {useDropzone} from 'react-dropzone-esm'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
@@ -182,9 +181,8 @@ export async function action({request}: ActionFunctionArgs) {
 			const diff = parsedRowsKeys.filter(
 				key => !parsedMatchesKeys.includes(key),
 			)
-			console.log({diff, parsedRowsKeys, parsedMatchesKeys})
+
 			if (diff.length > 0) {
-				captureException(diff)
 				ctx.addIssue({
 					path: [''],
 					code: z.ZodIssueCode.custom,
@@ -192,6 +190,7 @@ export async function action({request}: ActionFunctionArgs) {
 				})
 				return z.NEVER
 			}
+
 			const contacts = convertRowKeys!(rows, matches)
 			const parsedContacts = ContactsSchema.safeParse(contacts)
 			if (!parsedContacts.success) {

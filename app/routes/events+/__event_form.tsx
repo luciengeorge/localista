@@ -173,6 +173,12 @@ export const action = serverOnly$(async function ({
 
 			const startDateUtc = fromZonedTime(data.startDate, data.timezone)
 			const endDateUtc = fromZonedTime(data.endDate, data.timezone)
+			console.log({
+				startDate: data.startDate,
+				startDateUtc,
+				endDate: data.endDate,
+				endDateUtc,
+			})
 
 			const file = data.image.file
 			let imageData
@@ -531,6 +537,7 @@ export function EventForm({
 								isSingleDay={isSingleDay}
 								setIsSingleDay={setIsSingleDay}
 								label="Event Date"
+								required
 							/>
 							<ComboboxField
 								inputProps={{
@@ -539,11 +546,7 @@ export function EventForm({
 								}}
 								labelProps={{
 									htmlFor: fields.timezone.id,
-									children: (
-										<div>
-											<span>Timezone</span>
-										</div>
-									),
+									children: 'Timezone',
 								}}
 								errors={fields.timezone.errors}
 								records={timezones}
@@ -552,7 +555,15 @@ export function EventForm({
 						</div>
 						<fieldset {...getFieldsetProps(fields.address)}>
 							<Popover open={open} onOpenChange={setOpen}>
-								<Label>Address</Label>
+								<div>
+									<Label>Address</Label>
+									<abbr
+										title="required"
+										className="no-underline text-lg text-primary ml-1"
+									>
+										*
+									</abbr>
+								</div>
 								<PopoverTrigger
 									className={cn(
 										'w-full flex items-center justify-between h-9 rounded-md border border-input bg-white/50 px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-gray-400 focus:!border-input focus:!outline-none focus:!ring-1 focus:!ring-ring focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 mt-2',

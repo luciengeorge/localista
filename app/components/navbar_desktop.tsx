@@ -5,7 +5,7 @@ import {
 	ArrowRightDoubleIcon,
 	Logout03Icon,
 } from '@hugeicons/react'
-import {useFetcher, useLoaderData} from '@remix-run/react'
+import {Link, useFetcher, useLoaderData} from '@remix-run/react'
 import {useState} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
@@ -18,6 +18,8 @@ import {
 } from '~/routes/api+/nav'
 import {cn} from '~/utils/misc'
 import {Form} from './forms'
+import {Logo} from './icons/logo'
+import {Localista} from './localista'
 import {NavItem} from './nav_item'
 import {type NavLinksSchema} from './navbar_mobile'
 import {
@@ -65,6 +67,15 @@ export function NavbarDesktop({
 			)}
 		>
 			<ul className="grow flex flex-col transform-gpu transition-all items-start justify-start gap-4">
+				<li className="max-w-full">
+					<div className="ml-8">
+						<Link to="/" className="flex items-center gap-3">
+							<span className="sr-only">Home</span>
+							<Logo className="size-8 shrink-0" />
+							{navbarCollapsed ? null : <Localista className="grow mr-8" />}
+						</Link>
+					</div>
+				</li>
 				{navbarCollapsed ? (
 					<li>
 						<div className="ml-8 size-8 rounded-full bg-secondary-100 font-semibold flex items-center justify-center border">

@@ -33,6 +33,8 @@ export const schema = z.object({
 	RSVP_SECRET: z.string(),
 	POSTHGOG_PROJECT_ID: z.string(),
 	TEMPLATE_SECRET: z.string(),
+	APPSIGNAL_PUSH_API_KEY: z.string(),
+	APPSIGNAL_FRONTEND_KEY: z.string(),
 })
 
 declare global {

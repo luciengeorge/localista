@@ -107,6 +107,7 @@ type DateTimePickerProps = CalendarProps & {
 	isSingleDay: boolean
 	setIsSingleDay?: React.Dispatch<React.SetStateAction<boolean>>
 	label?: string
+	required?: boolean
 }
 
 const timeOptions = Array.from({length: 24 * 4}, (_, i) => {
@@ -125,6 +126,7 @@ export function DateTimePicker(props: DateTimePickerProps) {
 		changeStartDateValue: changeStartDate,
 		changeEndDateValue: changeEndDate,
 		setIsSingleDay,
+		required,
 	} = props
 	const dateFormat = 'LLL dd, y'
 	const breakpoint = useBreakpoint()
@@ -240,23 +242,26 @@ export function DateTimePicker(props: DateTimePickerProps) {
 	return (
 		<>
 			<div className="flex flex-col">
-				{props.label ? (
-					<Label
-						children={
-							<div>
-								<span>{props.label}</span>
-							</div>
-						}
-						className="mb-2"
-					/>
-				) : null}
+				<div>
+					{props.label ? (
+						<Label children={props.label} className="mb-2" />
+					) : null}
+					{required ? (
+						<abbr
+							title="required"
+							className="no-underline text-lg text-primary ml-1"
+						>
+							*
+						</abbr>
+					) : null}
+				</div>
 				<Popover>
 					<PopoverTrigger asChild>
 						<Button
 							id="date"
 							variant={'outline'}
 							className={cn(
-								'justify-start text-left font-normal bg-white/50 !text-foreground overflow-hidden',
+								'justify-start text-left font-normal bg-white/50 !text-foreground overflow-hidden mt-2',
 								{'text-muted-foreground': !startDateValue},
 							)}
 						>

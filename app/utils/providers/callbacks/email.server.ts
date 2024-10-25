@@ -1,4 +1,5 @@
 import {captureException} from '@sentry/remix'
+import {setAppsignalError} from '~/utils/appsignal.server'
 import {type CurrentUser} from '~/utils/auth.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
@@ -50,7 +51,7 @@ export async function handleEmailCallback({
 			},
 		})
 		.catch(async e => {
-			console.error(e)
+			setAppsignalError(e)
 			captureException(e)
 			throw await redirectWithToast('/settings', {
 				status: 'error',
