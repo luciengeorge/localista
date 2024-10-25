@@ -363,6 +363,15 @@ export default function EventDetails() {
 											<TooltipContent>View event page</TooltipContent>
 										</Tooltip>
 									</TooltipProvider>
+									<Link
+										to={`/events/${event.id}/guestlist`}
+										className={cn(
+											buttonVariants({variant: 'default'}),
+											'gap-3',
+										)}
+									>
+										Manage GuestList
+									</Link>
 									<CalendarDropdown calendarLinks={calendarLinks} />
 								</div>
 							</div>
