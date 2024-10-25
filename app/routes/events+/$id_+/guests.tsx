@@ -77,6 +77,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		select: {
 			id: true,
 			title: true,
+			campaignStatus: true,
 		},
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
@@ -131,7 +132,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 
 	return {
 		guests,
-		eventId,
 		event,
 		user,
 	}
@@ -258,14 +258,14 @@ export async function action({request, params}: ActionFunctionArgs) {
 }
 
 export default function Guests() {
-	const {guests, eventId, user} = useLoaderData<typeof loader>()
+	const {guests, event, user} = useLoaderData<typeof loader>()
 	const [indeterminate, setIndeterminate] = useState(false)
 	const [checked, setChecked] = useState(false)
 	const [selectedGuestIds, setSelectedGuestIds] = useState<string[]>([])
 	const checkbox = useRef<HTMLInputElement>(null)
 	const guestIds = guests.map(guest => guest.id)
 	const searchParams = new URLSearchParams({
-		redirectTo: `/events/${eventId}/guests`,
+		redirectTo: `/events/${event.id}/guests`,
 	})
 
 	const flows = [
@@ -330,13 +330,13 @@ export default function Guests() {
 	return (
 		<div className="flex flex-col h-full grow">
 			<div className="flex items-center justify-between">
-				<Link to={`/events/${eventId}`} className="flex items-center gap-1">
+				<Link to={`/events/${event.id}`} className="flex items-center gap-1">
 					<ArrowLeft01Icon className="size-4" />
 					<span>back to event</span>
 				</Link>
 
 				<Link
-					to={`/events/${eventId}/campaign`}
+					to={`/events/${event.id}/campaign`}
 					className={buttonVariants({variant: 'primary'})}
 				>
 					Go to campaign
@@ -348,10 +348,12 @@ export default function Guests() {
 					<SearchForm />
 				</div>
 
-				<GuestsBulkActions
-					selectedGuestIds={selectedGuestIds}
-					eventId={eventId}
-				/>
+				{event.campaignStatus === CampaignStatus.DRAFT ? (
+					<GuestsBulkActions
+						selectedGuestIds={selectedGuestIds}
+						eventId={event.id}
+					/>
+				) : null}
 			</div>
 			<div className="my-8 relative flex flex-col grow">
 				{guests.length > 0 ? (
@@ -360,19 +362,21 @@ export default function Guests() {
 							<Table className="table-spacing w-full border-collapse">
 								<TableHeader>
 									<TableRow>
-										<TableHead className="th" scope="col">
-											<label htmlFor="bulk-select" className="sr-only">
-												Select all
-											</label>
-											<input
-												id="bulk-select"
-												type="checkbox"
-												className="absolute left-4 top-1/2 -mt-2 h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-600"
-												ref={checkbox}
-												checked={checked}
-												onChange={toggleAll}
-											/>
-										</TableHead>
+										{event.campaignStatus === CampaignStatus.DRAFT ? (
+											<TableHead className="th" scope="col">
+												<label htmlFor="bulk-select" className="sr-only">
+													Select all
+												</label>
+												<input
+													id="bulk-select"
+													type="checkbox"
+													className="absolute left-4 top-1/2 -mt-2 h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-600"
+													ref={checkbox}
+													checked={checked}
+													onChange={toggleAll}
+												/>
+											</TableHead>
+										) : null}
 										<TableHead className="th" scope="col">
 											<span className="sr-only">Photo</span>
 										</TableHead>
@@ -397,9 +401,11 @@ export default function Guests() {
 										<TableHead className="th" scope="col">
 											RSVP
 										</TableHead>
-										<TableHead className="th" scope="col">
-											<span className="sr-only">actions</span>
-										</TableHead>
+										{event.campaignStatus === CampaignStatus.DRAFT ? (
+											<TableHead className="th" scope="col">
+												<span className="sr-only">actions</span>
+											</TableHead>
+										) : null}
 									</TableRow>
 								</TableHeader>
 								<TableBody>

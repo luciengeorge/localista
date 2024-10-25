@@ -6,7 +6,8 @@ import {
 	MailRemove02Icon,
 	MinusSignIcon,
 } from '@hugeicons/react'
-import {Link} from '@remix-run/react'
+import {CampaignStatus} from '@prisma/client'
+import {Link, useLoaderData} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {useCallback, useState} from 'react'
 import {parsePhoneNumber} from 'react-phone-number-input'
@@ -28,6 +29,7 @@ export function GuestRow({
 	selectedGuestIds: string[]
 	setSelectedGuestIds: React.Dispatch<React.SetStateAction<string[]>>
 }) {
+	const {event} = useLoaderData<typeof guestsLoader>()
 	const [open, setOpen] = useState(false)
 	const contact = guest.contact
 
@@ -70,23 +72,25 @@ export function GuestRow({
 
 	return (
 		<TableRow key={guest.id}>
-			<TableCell className="td relative px-7 sm:w-12 sm:px-6" scope="row">
-				{selectedGuestIds.includes(guest.id) ? (
-					<div className="absolute inset-y-0 left-0 w-0.5 bg-primary-600" />
-				) : null}
-				<label htmlFor="select" className="sr-only">
-					select {capitalCase(`${contact.firstName} ${contact.lastName}`)}
-				</label>
-				<input
-					id={`select-${guest.id}`}
-					type="checkbox"
-					className="absolute left-4 top-1/2 -mt-2 h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-600"
-					value={guest.id}
-					checked={selectedGuestIds.includes(guest.id)}
-					onChange={onChange}
-					placeholder={`select guest`}
-				/>
-			</TableCell>
+			{event.campaignStatus === CampaignStatus.DRAFT ? (
+				<TableCell className="td relative px-7 sm:w-12 sm:px-6" scope="row">
+					{selectedGuestIds.includes(guest.id) ? (
+						<div className="absolute inset-y-0 left-0 w-0.5 bg-primary-600" />
+					) : null}
+					<label htmlFor="select" className="sr-only">
+						select {capitalCase(`${contact.firstName} ${contact.lastName}`)}
+					</label>
+					<input
+						id={`select-${guest.id}`}
+						type="checkbox"
+						className="absolute left-4 top-1/2 -mt-2 h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-600"
+						value={guest.id}
+						checked={selectedGuestIds.includes(guest.id)}
+						onChange={onChange}
+						placeholder={`select guest`}
+					/>
+				</TableCell>
+			) : null}
 			<TableCell className="td" data-label="Avatar" scope="row">
 				<ContactAvatar contact={contact} />
 			</TableCell>
@@ -128,23 +132,25 @@ export function GuestRow({
 					{guest.rsvp}
 				</Badge>
 			</TableCell>
-			<TableCell className="td !text-center">
-				<Button
-					type="button"
-					variant="link"
-					onClick={() => setOpen(true)}
-					className="size-5 !p-0 items-center justify-center text-destructive group focus:outline-none"
-				>
-					<MailRemove02Icon className="w-full h-full group-hover:text-red-700" />
-					<span className="sr-only">Delete</span>
-				</Button>
-				<ConfirmDeleteDialog
-					id={guest.id}
-					open={open}
-					setOpen={setOpen}
-					resource="guest"
-				/>
-			</TableCell>
+			{event.campaignStatus === CampaignStatus.DRAFT ? (
+				<TableCell className="td !text-center">
+					<Button
+						type="button"
+						variant="link"
+						onClick={() => setOpen(true)}
+						className="size-5 !p-0 items-center justify-center text-destructive group focus:outline-none"
+					>
+						<MailRemove02Icon className="w-full h-full group-hover:text-red-700" />
+						<span className="sr-only">Delete</span>
+					</Button>
+					<ConfirmDeleteDialog
+						id={guest.id}
+						open={open}
+						setOpen={setOpen}
+						resource="guest"
+					/>
+				</TableCell>
+			) : null}
 		</TableRow>
 	)
 }
