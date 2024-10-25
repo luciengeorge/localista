@@ -8,6 +8,7 @@ import {
 } from '@hugeicons/react'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {Link, Outlet, useLoaderData} from '@remix-run/react'
+import placeholderImage from '~/assets/images/avatar-instagram.webp'
 import {H1} from '~/components/h1'
 import {Button} from '~/components/ui/button'
 import {Tabs, TabsContent, TabsList, TabsTrigger} from '~/components/ui/tabs'
@@ -41,6 +42,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		select: {id: true, title: true},
 	})
 
+	invariantResponse(event, 'Event not found', {status: 404})
+
 	const guests = await prisma.guest.findMany({
 		where: {eventId: eventId},
 		select: {
@@ -59,15 +62,32 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 					id: true,
 					firstName: true,
 					lastName: true,
+					image: {
+						select: {
+							variants: true,
+						},
+					},
 				},
 			},
 		},
 	})
 
-	invariantResponse(event, 'Event not found', {status: 404})
+	const mappedGuests = guests.map(guest => {
+		const checkedIn = Boolean(guest.eventCheckIns[0]?.checkedIn)
+		const checkedOut = Boolean(guest.eventCheckIns[0]?.checkedOut)
+		return {
+			...guest,
+			pending: !checkedIn && !checkedOut,
+			checkedIn,
+			checkedOut,
+		}
+	})
 
-	return {eventId, event, guests}
+	return {eventId, event, guests: mappedGuests}
 }
+
+// type LoaderDataType = Awaited<ReturnType<typeof loader>>
+// type GuestType = LoaderDataType['guests'][number]
 
 export default function GuestList() {
 	const {event, eventId, guests} = useLoaderData<typeof loader>()
@@ -75,11 +95,19 @@ export default function GuestList() {
 	const tabs = [
 		{value: 'overview', label: 'Overview', guests: guests},
 		{
+			value: 'pending',
+			label: 'Pending',
+			guests: [...guests].filter(guest => guest.pending),
+		},
+		{
 			value: 'checkedIn',
 			label: 'Checked-In',
-			guests: [...guests].filter(guest =>
-				guest.eventCheckIns.some(checkIn => Boolean(checkIn.checkedIn)),
-			),
+			guests: [...guests].filter(guest => guest.checkedIn),
+		},
+		{
+			value: 'checkedOut',
+			label: 'Checked-Out',
+			guests: [...guests].filter(guest => guest.checkedOut),
 		},
 	]
 
@@ -132,23 +160,33 @@ export default function GuestList() {
 								{tab.guests.map(guest => (
 									<div
 										key={`guest-${guest.id}`}
-										className="w-full bg-white border border-secondary rounded p-2 px-4"
+										className="w-full bg-white border border-secondary rounded p-2 px-4
+                               flex items-center gap-x-2"
 									>
-										<p className="flex items-center gap-x-2">
+										<img
+											src={
+												guest.contact.image?.variants[0]?.url ??
+												placeholderImage
+											}
+											alt={`${guest.contact.firstName} ${guest.contact.lastName} profile`}
+											className="w-[30px] h-auto aspect-square rounded-full border border-secondary"
+										/>
+										<div className="flex items-center gap-x-4">
+											<p className="text-lg">
+												{guest.contact.firstName + ' ' + guest.contact.lastName}
+											</p>
 											<div className="flex gap-x-1">
-												{guest.eventCheckIns[0]?.checkedIn ? (
-													<UserCheck02Icon className="w-[28px] h-auto aspect-square" />
-												) : (
-													<UserQuestion01Icon className="w-[28px] h-auto aspect-square" />
-												)}
-												{guest.eventCheckIns[0]?.checkedOut ? (
-													<Logout01Icon className="w-[28px] h-auto aspect-square" />
+												{guest.pending ? (
+													<UserQuestion01Icon className="w-[22px] h-auto aspect-square" />
+												) : null}
+												{guest.checkedIn ? (
+													<UserCheck02Icon className="w-[22px] h-auto aspect-square" />
+												) : null}
+												{guest.checkedOut ? (
+													<Logout01Icon className="w-[22px] h-auto aspect-square" />
 												) : null}
 											</div>
-											<span>
-												{guest.contact.firstName + ' ' + guest.contact.lastName}
-											</span>
-										</p>
+										</div>
 									</div>
 								))}
 							</div>
@@ -157,7 +195,9 @@ export default function GuestList() {
 								className="w-full rounded-lg p-2 mx-auto border border-secondary
                         text-xl text-secondary  text-center font-medium opacity-50"
 							>
-								No guests found
+								{tab.value === 'overview'
+									? 'No guests found'
+									: `0 guests ${tab.label.toLowerCase()}`}
 							</p>
 						)}
 					</TabsContent>
