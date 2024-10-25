@@ -176,6 +176,7 @@ export default function Login() {
 							autoFocus: true,
 							placeholder: 'hello@example.com',
 							autoComplete: 'email',
+							required: true,
 						}}
 						labelProps={{
 							htmlFor: fields.email.id,
@@ -189,12 +190,21 @@ export default function Login() {
 							placeholder: 'Enter your password',
 							type: 'password',
 							autoComplete: 'current-password',
+							required: false,
 						}}
 						labelProps={{
 							htmlFor: fields.password.id,
 							children: (
 								<div className="flex items-center justify-between">
-									Password
+									<span>
+										Password{' '}
+										<abbr
+											title="required"
+											className="no-underline text-primary text-lg"
+										>
+											*
+										</abbr>
+									</span>
 									<Link
 										to="/forgot-password"
 										className="underline-offset-4 text-sm font-medium"
