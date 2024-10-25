@@ -4,7 +4,7 @@ import {
 	useForm,
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {Channel, CustomFieldDataType, CustomFieldType} from '@prisma/client'
+import {Channel, CustomFieldDataType} from '@prisma/client'
 import {
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
@@ -287,24 +287,21 @@ export async function action({request}: ActionFunctionArgs) {
 								const label = capitalCase(customFieldName)
 								const customField = await prisma.customField.upsert({
 									where: {
-										clientId_type_name: {
+										clientId_name: {
 											name,
 											clientId: client.id,
-											type: CustomFieldType.CONTACT,
 										},
 									},
 									create: {
 										name,
 										label,
 										clientId: client.id,
-										type: CustomFieldType.CONTACT,
 										datatype: properties.type,
 									},
 									update: {
 										name,
 										label,
 										clientId: client.id,
-										type: CustomFieldType.CONTACT,
 										datatype: properties.type,
 									},
 									select: {id: true, datatype: true},
