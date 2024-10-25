@@ -3,7 +3,13 @@ import {Link, useFetcher} from '@remix-run/react'
 import {useCallback} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {type action as guestsAction} from '~/routes/guests+/index'
-import {Menubar, MenubarMenu, MenubarTrigger} from './ui/menubar'
+import {
+	Menubar,
+	MenubarContent,
+	MenubarItem,
+	MenubarMenu,
+	MenubarTrigger,
+} from './ui/menubar'
 
 export function GuestsBulkActions({
 	selectedGuestIds,
@@ -39,11 +45,21 @@ export function GuestsBulkActions({
 		<div className="flex items-center justify-center h-9">
 			<Menubar>
 				<MenubarMenu>
-					<MenubarTrigger className="cursor-pointer" asChild>
-						<Link to={contactsPath}>
-							<UserAdd01Icon className="size-4 mr-2" /> <span>Add guests</span>
-						</Link>
+					<MenubarTrigger className="cursor-pointer">
+						<UserAdd01Icon className="size-4 mr-2" /> <span>Add guests</span>
 					</MenubarTrigger>
+					<MenubarContent>
+						<MenubarItem asChild className="cursor-pointer">
+							<Link to={contactsPath}>From CRM</Link>
+						</MenubarItem>
+						<MenubarItem asChild className="cursor-pointer">
+							<Link to={`/contacts/import?eventId=${eventId}`}>
+								From CSV File
+							</Link>
+						</MenubarItem>
+					</MenubarContent>
+				</MenubarMenu>
+				<MenubarMenu>
 					<MenubarTrigger className="cursor-pointer" asChild>
 						<button
 							type="button"
@@ -52,7 +68,7 @@ export function GuestsBulkActions({
 								selectedGuestIds.length === 0 || fetcher.state !== 'idle'
 							}
 						>
-							<UserMinus01Icon className="size-4 mr-2" />{' '}
+							<UserMinus01Icon className="size-4 mr-2" />
 							<span>Remove guests</span>
 						</button>
 					</MenubarTrigger>

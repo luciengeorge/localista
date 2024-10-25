@@ -35,6 +35,14 @@ import {cn} from '~/utils/misc'
 import {type MatchesControl} from './contact_import_form'
 import {Button} from './ui/button'
 import {Popover, PopoverContent, PopoverTrigger} from './ui/popover'
+import {
+	Table,
+	TableBody,
+	TableCell,
+	TableHead,
+	TableHeader,
+	TableRow,
+} from './ui/table'
 
 function adjustTableHeight(
 	tableRef: RefObject<HTMLTableElement>,
@@ -156,16 +164,16 @@ export function ImportContactTable({
 				ref={scrollableRef}
 				style={{height: `${virtualizer.getTotalSize() + 65}px`}}
 			>
-				<table
+				<Table
 					className="border-separate border-spacing-0 w-full after:contents[''] after:block after:h-[var(--pseudo-height)]"
 					ref={tableRef}
 				>
-					<thead>
+					<TableHeader>
 						{headerGroups.map(headerGroup => (
-							<tr key={headerGroup.id}>
-								<th className="border-b border-secondary-50 bg-secondary-50 bg-opacity-75 py-3.5 text-left text-sm font-semibold text-secondary-900 backdrop-blur backdrop-filter whitespace-nowrap px-3">
+							<TableRow key={headerGroup.id}>
+								<TableHead className="border-b border-secondary-50 bg-secondary-50 bg-opacity-75 py-3.5 text-left text-sm font-semibold text-secondary-900 backdrop-blur backdrop-filter whitespace-nowrap px-3">
 									<span className="sr-only">row</span>
-								</th>
+								</TableHead>
 								{headerGroup.headers.map(header => (
 									<Header
 										header={header}
@@ -173,16 +181,16 @@ export function ImportContactTable({
 										matchesControl={matches}
 									/>
 								))}
-							</tr>
+							</TableRow>
 						))}
-					</thead>
-					<tbody>
+					</TableHeader>
+					<TableBody>
 						{virtualItems.map((virtualRow, index) => {
 							const row = tableRows[virtualRow.index] as Row<
 								z.infer<typeof ContactSchema>
 							>
 							return (
-								<tr
+								<TableRow
 									key={row.id}
 									style={{
 										height: `${virtualRow.size}px`,
@@ -192,7 +200,7 @@ export function ImportContactTable({
 									}}
 									className="transform-gpu"
 								>
-									<td
+									<TableCell
 										className={cn(
 											index !== tableRows.length - 1
 												? 'border-b border-gray-200'
@@ -201,10 +209,10 @@ export function ImportContactTable({
 										)}
 									>
 										{virtualRow.index + 1}
-									</td>
+									</TableCell>
 									{row.getVisibleCells().map(cell => {
 										return (
-											<td
+											<TableCell
 												key={cell.id}
 												className={cn(
 													index !== tableRows.length - 1
@@ -217,14 +225,14 @@ export function ImportContactTable({
 													cell.column.columnDef.cell,
 													cell.getContext(),
 												)}
-											</td>
+											</TableCell>
 										)
 									})}
-								</tr>
+								</TableRow>
 							)
 						})}
-					</tbody>
-				</table>
+					</TableBody>
+				</Table>
 			</div>
 		</div>
 	)
@@ -249,7 +257,7 @@ function Header({
 		<th
 			scope="col"
 			className={cn(
-				'border-b border-secondary-50 bg-secondary-50 bg-opacity-75 py-3.5 text-left text-sm font-semibold text-secondary-900 backdrop-blur backdrop-filter whitespace-nowrap px-3',
+				'border-b bg-white/50 bg-opacity-75 py-3.5 text-left text-sm font-semibold text-secondary-900 backdrop-blur backdrop-filter whitespace-nowrap px-3',
 			)}
 			key={header.id}
 			colSpan={header.colSpan}
