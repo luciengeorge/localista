@@ -16,6 +16,7 @@ import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {GuestCard} from './__guest_card'
 import {GuestDetailsSheet} from './__guest_details_sheet'
+import {GuestQRScanner} from './__guest_qr_scanner'
 
 export const meta: MetaFunction<typeof loader> = ({data}) => {
 	return [
@@ -89,6 +90,7 @@ export type GuestType = LoaderDataType['guests'][number]
 
 export default function GuestList() {
 	const {event, eventId, guests} = useLoaderData<typeof loader>()
+	const [qrScannerOpen, setQrScannerOpen] = useState(false)
 	const [focusedGuest, setFocusedGuest] = useState<GuestType | null>(null)
 
 	const tabs = [
@@ -112,6 +114,10 @@ export default function GuestList() {
 
 	return (
 		<>
+			<GuestQRScanner
+				open={qrScannerOpen}
+				close={() => setQrScannerOpen(false)}
+			/>
 			<GuestDetailsSheet
 				guest={focusedGuest}
 				close={() => setFocusedGuest(null)}
@@ -126,7 +132,11 @@ export default function GuestList() {
 						<TooltipProvider>
 							<Tooltip>
 								<TooltipTrigger asChild>
-									<Button type="button" variant="ghost">
+									<Button
+										type="button"
+										variant="ghost"
+										onClick={() => setQrScannerOpen(true)}
+									>
 										<QrCodeIcon className="text-primary" />
 									</Button>
 								</TooltipTrigger>
