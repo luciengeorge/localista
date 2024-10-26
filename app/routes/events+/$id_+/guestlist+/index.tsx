@@ -166,6 +166,7 @@ export default function GuestList() {
 											key={`guest-card-${guest.id}`}
 											guest={guest}
 											focus={() => setFocusedGuest(guest)}
+											showIcons={tab.value === 'overview'}
 										/>
 									))}
 								</div>
