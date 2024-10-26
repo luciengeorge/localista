@@ -1,23 +1,10 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {
-	ArrowLeft01Icon,
-	Logout01Icon,
-	QrCodeIcon,
-	UserCheck02Icon,
-	UserQuestion01Icon,
-} from '@hugeicons/react'
+import {ArrowLeft01Icon, QrCodeIcon} from '@hugeicons/react'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {Link, Outlet, useLoaderData} from '@remix-run/react'
 import {useState} from 'react'
-import placeholderImage from '~/assets/images/avatar-instagram.webp'
 import {H1} from '~/components/h1'
 import {Button} from '~/components/ui/button'
-import {
-	Sheet,
-	SheetContent,
-	SheetHeader,
-	SheetTitle,
-} from '~/components/ui/sheet'
 import {Tabs, TabsContent, TabsList, TabsTrigger} from '~/components/ui/tabs'
 import {
 	Tooltip,
@@ -27,6 +14,8 @@ import {
 } from '~/components/ui/tooltip'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
+import {GuestCard} from './__guest_card'
+import {GuestDetailsSheet} from './__guest_details_sheet'
 
 export const meta: MetaFunction<typeof loader> = ({data}) => {
 	return [
@@ -69,6 +58,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 					id: true,
 					firstName: true,
 					lastName: true,
+					email: true,
+					phone: true,
 					image: {
 						select: {
 							variants: true,
@@ -93,10 +84,10 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	return {eventId, event, guests: mappedGuests}
 }
 
-export default function GuestList() {
-	type LoaderDataType = Awaited<ReturnType<typeof loader>>
-	type GuestType = LoaderDataType['guests'][number]
+type LoaderDataType = Awaited<ReturnType<typeof loader>>
+export type GuestType = LoaderDataType['guests'][number]
 
+export default function GuestList() {
 	const {event, eventId, guests} = useLoaderData<typeof loader>()
 	const [focusedGuest, setFocusedGuest] = useState<GuestType | null>(null)
 
@@ -121,35 +112,10 @@ export default function GuestList() {
 
 	return (
 		<>
-			<Sheet
-				open={Boolean(focusedGuest)}
-				onOpenChange={open => {
-					if (!open) {
-						setFocusedGuest(null)
-					}
-				}}
-			>
-				<SheetContent
-					className="bg-white max-h-[80vh]"
-					side={'bottom'}
-					overlay={false}
-					forceMount={true}
-				>
-					{focusedGuest ? (
-						<SheetHeader className="flex items-center gap-x-2">
-							<img
-								src={
-									focusedGuest.contact.image?.variants[0]?.url ??
-									placeholderImage
-								}
-								alt={`${focusedGuest.contact.firstName} ${focusedGuest.contact.lastName} profile`}
-								className="w-[26px] h-auto aspect-square rounded-full border border-gray-500"
-							/>
-							<SheetTitle>{`${focusedGuest.contact.firstName} ${focusedGuest.contact.lastName}`}</SheetTitle>
-						</SheetHeader>
-					) : null}
-				</SheetContent>
-			</Sheet>
+			<GuestDetailsSheet
+				guest={focusedGuest}
+				close={() => setFocusedGuest(null)}
+			/>
 			<div className="space-y-3">
 				<div className="flex items-center justify-between mt-3">
 					<Link to={`/events/${eventId}`} className="flex items-center gap-1">
@@ -180,7 +146,7 @@ export default function GuestList() {
 					defaultValue={'overview'}
 					className="mx-aut flex flex-col gap-4 w-full"
 				>
-					<TabsList className="bg-background justify-start gap-10">
+					<TabsList className="w-full h-fit overflow-x-scroll bg-background justify-start gap-6 sm:gap-10">
 						{tabs.map(tab => (
 							<TabsTrigger
 								key={`${tab.value}-tab`}
@@ -196,64 +162,11 @@ export default function GuestList() {
 							{tab.guests.length > 0 ? (
 								<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
 									{tab.guests.map(guest => (
-										<button
-											key={`guest-${guest.id}`}
-											onClick={() => setFocusedGuest(guest)}
-											className="w-full h-fit bg-white shadow rounded-lg p-2 px-4 hover:opacity-75 transition-opacity
-                               flex items-start gap-x-2"
-										>
-											<img
-												src={
-													guest.contact.image?.variants[0]?.url ??
-													placeholderImage
-												}
-												alt={`${guest.contact.firstName} ${guest.contact.lastName} profile`}
-												className="w-[26px] h-auto aspect-square rounded-full border border-gray-500"
-											/>
-											<div className="flex items-center gap-x-2 w-full">
-												<p className="text-sm w-fit">
-													{`${guest.contact.firstName} ${guest.contact.lastName}`}
-												</p>
-												<div className="flex gap-x-1">
-													{guest.pending ? (
-														<TooltipProvider>
-															<Tooltip>
-																<TooltipTrigger asChild>
-																	<UserQuestion01Icon className="w-[12px] h-auto aspect-square text-primary" />
-																</TooltipTrigger>
-																<TooltipContent className="shadow">
-																	Pending
-																</TooltipContent>
-															</Tooltip>
-														</TooltipProvider>
-													) : null}
-													{guest.checkedIn ? (
-														<TooltipProvider>
-															<Tooltip>
-																<TooltipTrigger asChild>
-																	<UserCheck02Icon className="w-[12px] h-auto aspect-square text-primary" />
-																</TooltipTrigger>
-																<TooltipContent className="shadow">
-																	Checked-In
-																</TooltipContent>
-															</Tooltip>
-														</TooltipProvider>
-													) : null}
-													{guest.checkedOut ? (
-														<TooltipProvider>
-															<Tooltip>
-																<TooltipTrigger asChild>
-																	<Logout01Icon className="w-[12px] h-auto aspect-square text-primary" />
-																</TooltipTrigger>
-																<TooltipContent className="shadow">
-																	Checked-Out
-																</TooltipContent>
-															</Tooltip>
-														</TooltipProvider>
-													) : null}
-												</div>
-											</div>
-										</button>
+										<GuestCard
+											key={`guest-card-${guest.id}`}
+											guest={guest}
+											focus={() => setFocusedGuest(guest)}
+										/>
 									))}
 								</div>
 							) : (
