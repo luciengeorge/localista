@@ -120,6 +120,7 @@ export default function GuestList() {
 			/>
 			<GuestDetailsSheet
 				guest={focusedGuest}
+				eventId={eventId}
 				close={() => setFocusedGuest(null)}
 			/>
 			<div className="space-y-3">

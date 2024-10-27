@@ -1,6 +1,14 @@
+import {
+	getFormProps,
+	getInputProps,
+	useForm,
+	useInputControl,
+} from '@conform-to/react'
+import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {Logout01Icon, UserCheck02Icon} from '@hugeicons/react'
-import {useState} from 'react'
+import {useEffect, useState} from 'react'
 import placeholderImage from '~/assets/images/avatar-instagram.webp'
+import {Form} from '~/components/forms'
 import {Button} from '~/components/ui/button'
 import {
 	Dialog,
@@ -9,6 +17,7 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from '~/components/ui/dialog'
+import {Input} from '~/components/ui/input'
 import {
 	Sheet,
 	SheetContent,
@@ -16,15 +25,40 @@ import {
 	SheetTitle,
 } from '~/components/ui/sheet'
 import {type GuestType} from '.'
+import {CheckInRequestSchema} from './checkIn'
 
 export function GuestDetailsSheet({
 	guest,
+	eventId,
 	close,
 }: {
 	guest: GuestType | null
+	eventId: string
 	close: () => void
 }) {
 	const [confirmMarkNotGoingOpen, setConfirmMarkNotGoingOpen] = useState(false)
+
+	const [checkInForm, checkInFields] = useForm({
+		id: 'check-in-form',
+		defaultValue: {
+			guestId: guest?.id ?? '',
+			eventId: eventId,
+		},
+		constraint: getZodConstraint(CheckInRequestSchema),
+		onValidate({formData}) {
+			return parseWithZod(formData, {schema: CheckInRequestSchema})
+		},
+	})
+
+	const guestIdControl = useInputControl(checkInFields.eventId)
+
+	useEffect(() => {
+		if (guest) {
+			guestIdControl.change(guest.id)
+		}
+	}, [guest, guestIdControl])
+
+	console.log(checkInFields.guestId.errors, checkInFields.eventId.errors)
 
 	return (
 		<Sheet
@@ -70,14 +104,33 @@ export function GuestDetailsSheet({
 								<div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:mx-auto mt-4">
 									{!guest.checkedIn ? (
 										<>
-											<Button
-												type="button"
-												variant="primary"
-												className="flex items-center gap-x-2"
+											<Form
+												method="POST"
+												action={`/events/${eventId}/guestlist/checkin`}
+												{...getFormProps(checkInForm)}
+												className="flex flex-col h-full max-h-[90svh]"
 											>
-												<span>Check In</span>
-												<UserCheck02Icon className="w-[16px] h-auto aspect-square" />
-											</Button>
+												<Input
+													{...getInputProps(checkInFields.guestId, {
+														type: 'hidden',
+													})}
+													value={guestIdControl.value}
+												/>
+												<Input
+													{...getInputProps(checkInFields.eventId, {
+														type: 'hidden',
+													})}
+													value={eventId}
+												/>
+												<Button
+													type="submit"
+													variant="primary"
+													className="flex items-center gap-x-2"
+												>
+													<span>Check In</span>
+													<UserCheck02Icon className="w-[16px] h-auto aspect-square" />
+												</Button>
+											</Form>
 											<Button
 												type="button"
 												variant="outline"
@@ -97,16 +150,20 @@ export function GuestDetailsSheet({
 															Marking guest as not going will remove them from
 															this guest management list
 														</DialogDescription>
-														<Button type="button" variant={'destructive'}>
-															Confirm
-														</Button>
-														<Button
-															type="button"
-															variant={'outline'}
-															onClick={() => setConfirmMarkNotGoingOpen(false)}
-														>
-															Cancel
-														</Button>
+														<div className="flex items-center gap-x-2 w-fit mx-auto mt-4">
+															<Button type="button" variant={'destructive'}>
+																Confirm
+															</Button>
+															<Button
+																type="button"
+																variant={'outline'}
+																onClick={() =>
+																	setConfirmMarkNotGoingOpen(false)
+																}
+															>
+																Cancel
+															</Button>
+														</div>
 													</DialogHeader>
 												</DialogContent>
 											</Dialog>
