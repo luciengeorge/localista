@@ -7,6 +7,7 @@ import {format} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
+import {useSpinDelay} from 'spin-delay'
 import {useHydrated} from '~/hooks/use_hydrated'
 import {
 	getCommunicationChannel,
@@ -15,9 +16,11 @@ import {
 	type action as templatesAction,
 } from '~/routes/events+/$id_+/campaign+/$slug'
 import {DATE_FORMAT} from '~/routes/events+/__event_form'
+import {useIsPending} from '~/utils/misc'
 import {EmailTemplateFieldset} from './email_template_fieldset'
 import {Spinner} from './spinner'
 import {TemplateSelectionForm} from './template_selection_form'
+import {Button} from './ui/button'
 
 export const templatesFetcherKey = 'templates'
 
@@ -49,6 +52,8 @@ export function EmailTemplate({type}: {type: TemplateType}) {
 		},
 	})
 	const isHydrated = useHydrated()
+	const isFormPending = useIsPending()
+	const isFormLoading = useSpinDelay(isFormPending)
 
 	if (!isHydrated) {
 		return (
@@ -68,6 +73,13 @@ export function EmailTemplate({type}: {type: TemplateType}) {
 						<div className="flex flex-col gap-6">
 							<EmailTemplateFieldset fields={fields} />
 						</div>
+						<Button
+							type="submit"
+							disabled={isFormPending}
+							className="absolute top-0 right-0 items-center justify-center gap-3"
+						>
+							Save <Spinner active={isFormLoading} />
+						</Button>
 					</fetcher.Form>
 				) : (
 					<TemplateSelectionForm

@@ -57,7 +57,7 @@ export function CampaignGuest({
 					<div className="relative">
 						<ContactAvatar
 							contact={contact}
-							className="size-14 text-secondary-700"
+							className="size-10 text-secondary-700"
 						/>
 						<div className="absolute -bottom-1 left-1">
 							{match(contact.preferredCommunicationChannel)
@@ -81,12 +81,12 @@ export function CampaignGuest({
 								.exhaustive()}
 						</div>
 					</div>
-					<div className="flex flex-col items-start">
-						<span>
+					<div className="flex flex-col items-start my-4">
+						<span className="text-left">
 							{contact.firstName} {contact.lastName}
 						</span>
 						<span
-							className={cn('text-gray-400 text-xs  italic', {
+							className={cn('text-gray-400 text-xs italic text-left', {
 								'text-gray-200': isSelected,
 							})}
 						>

@@ -54,6 +54,7 @@ export function EventActions({
 						<Link
 							to={`./guests`}
 							className={cn(buttonVariants({variant: 'primary'}), 'w-full')}
+							prefetch="intent"
 						>
 							Start building
 						</Link>
@@ -108,6 +109,7 @@ export function EventActions({
 							<Link
 								to={`./campaign`}
 								className={cn(buttonVariants({variant: 'primary'}), 'w-full')}
+								prefetch="intent"
 							>
 								Start designing
 							</Link>
@@ -155,6 +157,7 @@ export function EventActions({
 							<Link
 								to={`./campaign/summary`}
 								className={cn(buttonVariants({variant: 'primary'}), 'w-full')}
+								prefetch="intent"
 							>
 								View summary
 							</Link>

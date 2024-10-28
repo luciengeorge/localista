@@ -1,13 +1,14 @@
 import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
+import {Reference, Relativeness, TemplateType} from '@prisma/client'
 import {
 	type ActionFunctionArgs,
 	data,
 	type LoaderFunctionArgs,
-	redirect,
 } from '@remix-run/node'
 import {z} from 'zod'
 import {requireUser} from '~/utils/auth.server'
+import {computeSendAt} from '~/utils/campaign.server'
 import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
@@ -30,16 +31,79 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		where: {id: communicationId},
 		select: {
 			id: true,
+			messageId: true,
+			template: {
+				select: {
+					type: true,
+					relativeness: true,
+					timeRelation: true,
+					reference: true,
+					days: true,
+					sendAt: true,
+				},
+			},
 			guest: {
 				select: {
-					eventId: true,
+					event: {
+						select: {
+							id: true,
+							startDate: true,
+							endDate: true,
+						},
+					},
+					communications: {
+						select: {
+							id: true,
+							messageId: true,
+							template: {
+								select: {
+									type: true,
+								},
+							},
+						},
+					},
 				},
 			},
 		},
 	})
 	invariantResponse(communication, 'Communication not found', {status: 404})
 
-	return redirect(`/events/${communication.guest.eventId}/campaign`)
+	const template = communication.template
+	const invitationCommunication =
+		communication.template.type !== TemplateType.INVITATION &&
+		communication.template.relativeness === Relativeness.IN &&
+		communication.template.reference === Reference.INVITATION_EMAIL
+			? communication.guest.communications.find(
+					c => c.template.type === TemplateType.INVITATION,
+				)
+			: undefined
+
+	const followUpCommunication =
+		communication.template.type !== TemplateType.INVITATION &&
+		communication.template.relativeness === Relativeness.IN &&
+		communication.template.reference === Reference.FOLLOW_UP_EMAIL
+			? communication.guest.communications.find(
+					c => c.template.type === TemplateType.FOLLOW_UP,
+				)
+			: undefined
+
+	const email = communication.messageId
+		? await prisma.email.findUnique({
+				where: {
+					id: communication.messageId,
+				},
+				select: {sentAt: true, id: true},
+			})
+		: null
+
+	const sendAt = await computeSendAt({
+		template,
+		event: communication.guest.event,
+		invitationCommunication,
+		followUpCommunication,
+	})
+
+	return {communication: {...communication, sendAt}, email}
 }
 export async function action({request, params}: ActionFunctionArgs) {
 	await requireUser(request)

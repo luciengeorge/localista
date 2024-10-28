@@ -337,7 +337,7 @@ export default function Guests() {
 
 					<Link
 						to={`/events/${event.id}/campaign`}
-						className={buttonVariants({variant: 'primary'})}
+						className={buttonVariants({variant: 'default'})}
 					>
 						Go to campaign
 					</Link>

@@ -20,6 +20,7 @@ export function SelectedCampaignGuest() {
 					onClick={() =>
 						setSearchParams(prev => {
 							prev.delete('guestId')
+							prev.set('override', '1')
 							return prev
 						})
 					}
@@ -37,15 +38,15 @@ export function SelectedCampaignGuest() {
 			<span className="font-semibold text-secondary-500">
 				About the contact
 			</span>
-			<div className="flex flex-col xl:flex-row xl:items-center justify-between gap-x-3">
+			<div className="flex flex-col">
 				<span className="font-semibold">Email</span>
 				<span>{contact.email}</span>
 			</div>
-			<div className="flex flex-col xl:flex-row xl:items-center justify-between gap-x-3">
+			<div className="flex flex-col">
 				<span className="font-semibold">Phone Number</span>
 				<span>{contact.phone || 'N/A'}</span>
 			</div>
-			<div className="flex flex-col xl:flex-row xl:items-center justify-between gap-x-3">
+			<div className="flex flex-col">
 				<span className="font-semibold">Instagram</span>
 				{contact.instagramHandle ? (
 					<Link
@@ -64,7 +65,7 @@ export function SelectedCampaignGuest() {
 					<span>N/A</span>
 				)}
 			</div>
-			<div className="flex flex-col xl:flex-row xl:items-center justify-between gap-x-3">
+			<div className="flex flex-col">
 				<span className="font-semibold">Preferred Channel</span>
 				<span>{contact.preferredCommunicationChannel}</span>
 			</div>

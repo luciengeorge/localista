@@ -15,12 +15,14 @@ import {
 	type LoaderFunctionArgs,
 	type MetaFunction,
 } from '@remix-run/node'
-import {Link, useLoaderData, useSearchParams} from '@remix-run/react'
+import {Link, redirect, useLoaderData, useSearchParams} from '@remix-run/react'
 import {useEffect} from 'react'
+import {useSpinDelay} from 'spin-delay'
 import {CampaignGuest} from '~/components/campaign_guest'
 import {Form} from '~/components/forms'
 import {GuestTemplatePreview} from '~/components/guest_template_preview'
 import {SelectedCampaignGuest} from '~/components/selected_campaign_guest'
+import {Spinner} from '~/components/spinner'
 import {Alert, AlertDescription, AlertTitle} from '~/components/ui/alert'
 import {Button, buttonVariants} from '~/components/ui/button'
 import {
@@ -34,7 +36,7 @@ import {requireUser} from '~/utils/auth.server'
 import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
-import {cn} from '~/utils/misc'
+import {useIsPending} from '~/utils/misc'
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 
@@ -69,6 +71,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const eventId = params.id
 	const url = new URL(request.url)
 	const guestId = url.searchParams.get('guestId')
+	const override = url.searchParams.get('override') === '1'
 	invariantResponse(eventId, 'No event id provided', {status: 400})
 
 	const event = await prisma.event.findUnique({
@@ -161,6 +164,12 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
 
+	if (!guestId && !override && event.guests[0]) {
+		throw redirect(
+			`/events/${eventId}/campaign/summary?guestId=${event.guests[0].id}&override=1`,
+		)
+	}
+
 	const emailAccount = await prisma.emailAccount.findUnique({
 		where: {userId: user.id},
 		select: {email: true},
@@ -227,12 +236,16 @@ export async function action({request, params}: ActionFunctionArgs) {
 export default function Campaign() {
 	const {event, selectedGuest, emailAccount} = useLoaderData<typeof loader>()
 	const [, setSearchParams] = useSearchParams()
+	const formAction = '/auth/email'
+	const isPending = useIsPending({formAction})
+	const isLoading = useSpinDelay(isPending)
 
 	useEffect(() => {
 		const handleEscape = (e: KeyboardEvent) => {
 			if (e.key === 'Escape') {
 				setSearchParams(prev => {
 					prev.delete('guestId')
+					prev.set('override', '1')
 					return prev
 				})
 			}
@@ -260,13 +273,6 @@ export default function Campaign() {
 			<div className="flex items-center justify-between">
 				<H1>Review the campaign</H1>
 				<div className="flex items-center justify-end gap-3">
-					<Link
-						to="./../templates"
-						className={buttonVariants({variant: 'default'})}
-					>
-						Edit templates
-					</Link>
-
 					{emailAccount?.email ? (
 						event.campaignSentAt ? (
 							<Button variant="primary" disabled>
@@ -292,16 +298,23 @@ export default function Campaign() {
 						<TooltipProvider>
 							<Tooltip>
 								<TooltipTrigger asChild>
-									<Link
-										to="/settings"
-										prefetch="intent"
-										className={cn(
-											buttonVariants({variant: 'primary'}),
-											'gap-2',
-										)}
-									>
-										Connect account <Link01Icon className="size-4" />
-									</Link>
+									<Form method="POST" action={formAction}>
+										<input
+											type="hidden"
+											name="redirectTo"
+											value={`/events/${event.id}/campaign/summary`}
+										/>
+										<Button
+											type="submit"
+											className="w-full flex gap-3"
+											disabled={isPending}
+										>
+											<span className="inline-flex items-center gap-1.5">
+												Connect account <Link01Icon className="size-4" />
+											</span>
+											<Spinner active={isLoading} />
+										</Button>
+									</Form>
 								</TooltipTrigger>
 								<TooltipContent className="max-w-40 text-center">
 									Connect an email account to launch the campaign
