@@ -15,7 +15,7 @@ import {
 	type LoaderFunctionArgs,
 	type MetaFunction,
 } from '@remix-run/node'
-import {Link, useLoaderData, useSearchParams} from '@remix-run/react'
+import {Link, redirect, useLoaderData, useSearchParams} from '@remix-run/react'
 import {useEffect} from 'react'
 import {CampaignGuest} from '~/components/campaign_guest'
 import {Form} from '~/components/forms'
@@ -69,6 +69,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const eventId = params.id
 	const url = new URL(request.url)
 	const guestId = url.searchParams.get('guestId')
+	const override = url.searchParams.get('override') === '1'
 	invariantResponse(eventId, 'No event id provided', {status: 400})
 
 	const event = await prisma.event.findUnique({
@@ -161,6 +162,12 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
 
+	if (!guestId && !override) {
+		throw redirect(
+			`/events/${eventId}/campaign/summary?guestId=${event.guests[0].id}&override=1`,
+		)
+	}
+
 	const emailAccount = await prisma.emailAccount.findUnique({
 		where: {userId: user.id},
 		select: {email: true},
@@ -227,12 +234,17 @@ export async function action({request, params}: ActionFunctionArgs) {
 export default function Campaign() {
 	const {event, selectedGuest, emailAccount} = useLoaderData<typeof loader>()
 	const [, setSearchParams] = useSearchParams()
+	const redirectTo = new URLSearchParams({
+		redirectTo: `/events/${event.id}/campaign/summary`,
+	})
+	const settingsPath = ['/settings', redirectTo.toString()].join('?')
 
 	useEffect(() => {
 		const handleEscape = (e: KeyboardEvent) => {
 			if (e.key === 'Escape') {
 				setSearchParams(prev => {
 					prev.delete('guestId')
+					prev.set('override', '1')
 					return prev
 				})
 			}
@@ -293,7 +305,7 @@ export default function Campaign() {
 							<Tooltip>
 								<TooltipTrigger asChild>
 									<Link
-										to="/settings"
+										to={settingsPath}
 										prefetch="intent"
 										className={cn(
 											buttonVariants({variant: 'primary'}),

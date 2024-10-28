@@ -156,7 +156,6 @@
     "remix-flat-routes": "^0.6.4",
     "remix-sitemap": "^3.2.0",
     "remix-utils": "^7.6.0",
-    "sharp": "^0.33.4",
     "sonner": "^1.4.41",
     "source-map-support": "^0.5.21",
     "spin-delay": "^2.0.0",

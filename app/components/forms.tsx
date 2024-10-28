@@ -478,7 +478,7 @@ export const Form = forwardRef<HTMLFormElement, RemixFormProps>(
 	({method, children, ...props}, ref) => {
 		return (
 			<RemixForm {...props} method={method} ref={ref}>
-				{method === 'POST' ? (
+				{method?.match(/post/i) ? (
 					<>
 						<AuthenticityTokenInput />
 						<HoneypotInputs />

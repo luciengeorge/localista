@@ -21,7 +21,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 	await validatePostRequest(request)
 
 	const providerName = ProviderNameSchema.parse(params.provider)
-	if (params.provider === 'email') {
+	if (providerName === ProviderNameSchema.Values.email) {
 		const emailAccount = await prisma.emailAccount.findUnique({
 			where: {
 				userId: user.id,
