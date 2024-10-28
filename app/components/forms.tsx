@@ -476,9 +476,10 @@ export function ComboboxField({
 
 export const Form = forwardRef<HTMLFormElement, RemixFormProps>(
 	({method, children, ...props}, ref) => {
+		const postMethodRegex = /^post$/i
 		return (
 			<RemixForm {...props} method={method} ref={ref}>
-				{method?.match(/post/i) ? (
+				{method?.match(postMethodRegex) ? (
 					<>
 						<AuthenticityTokenInput />
 						<HoneypotInputs />
