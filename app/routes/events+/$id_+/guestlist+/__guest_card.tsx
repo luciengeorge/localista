@@ -12,7 +12,7 @@ import {
 	TooltipTrigger,
 } from '~/components/ui/tooltip'
 import {cn} from '~/utils/misc'
-import {type GuestType} from '.'
+import {type GuestType} from './route'
 
 export function GuestCard({
 	guest,
@@ -29,7 +29,7 @@ export function GuestCard({
 			onClick={focus}
 			className="flex items-center gap-x-2 p-3 cursor-pointer hover:opacity-85 transition-opacity"
 		>
-			<div className="relative w-[50px] h-auto aspect-square">
+			<div className="relative w-[44px] h-auto aspect-square">
 				<img
 					src={guest.contact.image?.variants[0]?.url ?? placeholderImage}
 					alt={`${guest.contact.firstName} ${guest.contact.lastName} profile`}

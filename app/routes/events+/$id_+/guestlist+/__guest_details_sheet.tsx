@@ -19,8 +19,8 @@ import {
 	SheetHeader,
 	SheetTitle,
 } from '~/components/ui/sheet'
-import {type GuestType} from '.'
 import {CheckInRequestSchema} from './check-in'
+import {type GuestType} from './route'
 
 export function GuestDetailsSheet({
 	guest,
@@ -37,6 +37,9 @@ export function GuestDetailsSheet({
 	const [checkInForm, checkInFields] = useForm({
 		id: 'check-in-form',
 		constraint: getZodConstraint(CheckInRequestSchema),
+		onSubmit() {
+			close()
+		},
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: CheckInRequestSchema})
 		},
@@ -45,13 +48,16 @@ export function GuestDetailsSheet({
 	const [notGoingForm, notGoingFields] = useForm({
 		id: 'mark-not-going-form',
 		constraint: getZodConstraint(CheckInRequestSchema),
+		onSubmit() {
+			close()
+		},
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: CheckInRequestSchema})
 		},
 	})
 
-	async function markNotGoing() {
-		await markNotGoingFormRef.current?.submit()
+	function markNotGoing() {
+		markNotGoingFormRef.current?.submit()
 	}
 
 	return (
@@ -119,7 +125,6 @@ export function GuestDetailsSheet({
 												type="submit"
 												variant="primary"
 												className="flex items-center gap-x-2"
-												onClick={close}
 											>
 												<span>Check In{guest.checkedOut ? ' Again' : ''}</span>
 												<UserCheck02Icon className="w-[16px] h-auto aspect-square" />
@@ -129,7 +134,6 @@ export function GuestDetailsSheet({
 												type="submit"
 												variant="primary"
 												className="flex items-center gap-x-2"
-												onClick={close}
 											>
 												<span>Check Out</span>
 												<Logout01Icon className="w-[16px] h-auto aspect-square" />
@@ -179,10 +183,7 @@ export function GuestDetailsSheet({
 															<Button
 																type="submit"
 																variant={'destructive'}
-																onClick={() => {
-																	markNotGoing()
-																	close()
-																}}
+																onClick={markNotGoing}
 															>
 																Confirm
 															</Button>
