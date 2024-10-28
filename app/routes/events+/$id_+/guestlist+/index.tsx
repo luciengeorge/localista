@@ -14,6 +14,7 @@ import {
 } from '~/components/ui/tooltip'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
+import {cn} from '~/utils/misc'
 import {GuestCard} from './__guest_card'
 import {GuestDetailsSheet} from './__guest_details_sheet'
 import {GuestQRScanner} from './__guest_qr_scanner'
@@ -42,6 +43,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	invariantResponse(event, 'Event not found', {status: 404})
 
 	const guests = await prisma.guest.findMany({
+		// ! swap the wheres for prod, no rsvp check for dev testing simplicity
+		// where: {eventId: eventId, rsvp: {in: [Rsvp.MAYBE, Rsvp.YES]}},
 		where: {eventId: eventId},
 		select: {
 			id: true,
@@ -72,8 +75,16 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	})
 
 	const mappedGuests = guests.map(guest => {
-		const checkedIn = Boolean(guest.eventCheckIns[0]?.checkedIn)
-		const checkedOut = Boolean(guest.eventCheckIns[0]?.checkedOut)
+		const checkedIn = Boolean(
+			guest.eventCheckIns.find(
+				checkIn => checkIn.checkedIn && !checkIn.checkedOut,
+			),
+		)
+		const checkedOut = Boolean(
+			guest.eventCheckIns.find(
+				checkIn => checkIn.checkedIn && checkIn.checkedOut,
+			),
+		)
 		return {
 			...guest,
 			pending: !checkedIn && !checkedOut,
@@ -162,9 +173,23 @@ export default function GuestList() {
 							<TabsTrigger
 								key={`${tab.value}-tab`}
 								value={tab.value}
-								className="border-b-4 pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:border-b-primary-500 data-[state=active]:font-semibold rounded-none outline-none"
+								className="border-b-4 pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:border-b-primary-500 data-[state=active]:font-semibold rounded-none outline-none
+                           flex items-center gap-x-2"
 							>
-								{tab.label}
+								<span>{tab.label}</span>
+								<span
+									className={cn(
+										tab.guests.length > 0
+											? {
+													'text-primary': tab.value === 'overview',
+													'text-green-700': tab.value === 'checkedIn',
+													'text-yellow-600': tab.value === 'pending',
+												}
+											: 'text-gray-500',
+									)}
+								>
+									( {tab.guests.length} )
+								</span>
 							</TabsTrigger>
 						))}
 					</TabsList>

@@ -1,12 +1,7 @@
-import {
-	getFormProps,
-	getInputProps,
-	useForm,
-	useInputControl,
-} from '@conform-to/react'
+import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {Logout01Icon, UserCheck02Icon} from '@hugeicons/react'
-import {useEffect, useState} from 'react'
+import {useRef, useState} from 'react'
 import placeholderImage from '~/assets/images/avatar-instagram.webp'
 import {Form} from '~/components/forms'
 import {Button} from '~/components/ui/button'
@@ -36,29 +31,28 @@ export function GuestDetailsSheet({
 	eventId: string
 	close: () => void
 }) {
+	const markNotGoingFormRef = useRef<HTMLFormElement | null>(null)
 	const [confirmMarkNotGoingOpen, setConfirmMarkNotGoingOpen] = useState(false)
 
 	const [checkInForm, checkInFields] = useForm({
 		id: 'check-in-form',
-		defaultValue: {
-			guestId: guest?.id ?? '',
-			eventId: eventId,
-		},
 		constraint: getZodConstraint(CheckInRequestSchema),
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: CheckInRequestSchema})
 		},
 	})
 
-	const guestIdControl = useInputControl(checkInFields.eventId)
+	const [notGoingForm, notGoingFields] = useForm({
+		id: 'mark-not-going-form',
+		constraint: getZodConstraint(CheckInRequestSchema),
+		onValidate({formData}) {
+			return parseWithZod(formData, {schema: CheckInRequestSchema})
+		},
+	})
 
-	useEffect(() => {
-		if (guest) {
-			guestIdControl.change(guest.id)
-		}
-	}, [guest, guestIdControl])
-
-	console.log(checkInFields.guestId.errors, checkInFields.eventId.errors)
+	async function markNotGoing() {
+		await markNotGoingFormRef.current?.submit()
+	}
 
 	return (
 		<Sheet
@@ -102,35 +96,64 @@ export function GuestDetailsSheet({
 								</div>
 
 								<div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:mx-auto mt-4">
-									{!guest.checkedIn ? (
-										<>
-											<Form
-												method="POST"
-												action={`/events/${eventId}/guestlist/checkin`}
-												{...getFormProps(checkInForm)}
-												className="flex flex-col h-full max-h-[90svh]"
+									<Form
+										method="POST"
+										action={`/events/${eventId}/guestlist/checkin`}
+										{...getFormProps(checkInForm)}
+										className="flex flex-col h-full max-h-[90svh]"
+									>
+										<Input
+											{...getInputProps(checkInFields.guestId, {
+												type: 'hidden',
+											})}
+											value={guest.id}
+										/>
+										<Input
+											{...getInputProps(checkInFields.eventId, {
+												type: 'hidden',
+											})}
+											value={eventId}
+										/>
+										{!guest.checkedIn ? (
+											<Button
+												type="submit"
+												variant="primary"
+												className="flex items-center gap-x-2"
 											>
-												<Input
-													{...getInputProps(checkInFields.guestId, {
-														type: 'hidden',
-													})}
-													value={guestIdControl.value}
-												/>
-												<Input
-													{...getInputProps(checkInFields.eventId, {
-														type: 'hidden',
-													})}
-													value={eventId}
-												/>
-												<Button
-													type="submit"
-													variant="primary"
-													className="flex items-center gap-x-2"
-												>
-													<span>Check In</span>
-													<UserCheck02Icon className="w-[16px] h-auto aspect-square" />
-												</Button>
-											</Form>
+												<span>Check In{guest.checkedOut ? ' Again' : ''}</span>
+												<UserCheck02Icon className="w-[16px] h-auto aspect-square" />
+											</Button>
+										) : !guest.checkedOut ? (
+											<Button
+												type="submit"
+												variant="primary"
+												className="flex items-center gap-x-2"
+											>
+												<span>Check Out</span>
+												<Logout01Icon className="w-[16px] h-auto aspect-square" />
+											</Button>
+										) : null}
+									</Form>
+									{!guest.checkedIn && !guest.checkedOut ? (
+										<Form
+											ref={markNotGoingFormRef}
+											method="POST"
+											action={`/events/${eventId}/guestlist/notGoing`}
+											{...getFormProps(notGoingForm)}
+											className="flex flex-col h-full max-h-[90svh]"
+										>
+											<Input
+												{...getInputProps(notGoingFields.guestId, {
+													type: 'hidden',
+												})}
+												value={guest.id}
+											/>
+											<Input
+												{...getInputProps(notGoingFields.eventId, {
+													type: 'hidden',
+												})}
+												value={eventId}
+											/>
 											<Button
 												type="button"
 												variant="outline"
@@ -151,7 +174,11 @@ export function GuestDetailsSheet({
 															this guest management list
 														</DialogDescription>
 														<div className="flex items-center gap-x-2 w-fit mx-auto mt-4">
-															<Button type="button" variant={'destructive'}>
+															<Button
+																type="submit"
+																variant={'destructive'}
+																onClick={markNotGoing}
+															>
 																Confirm
 															</Button>
 															<Button
@@ -167,17 +194,7 @@ export function GuestDetailsSheet({
 													</DialogHeader>
 												</DialogContent>
 											</Dialog>
-										</>
-									) : !guest.checkedOut ? (
-										<Button
-											type="button"
-											variant="primary"
-											className="flex items-center gap-x-2"
-											onClick={() => false}
-										>
-											<span>Check Out</span>
-											<Logout01Icon className="w-[16px] h-auto aspect-square" />
-										</Button>
+										</Form>
 									) : null}
 								</div>
 							</div>

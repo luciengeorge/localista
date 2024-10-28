@@ -1,7 +1,7 @@
 import {
+	CheckmarkCircle01Icon,
 	Logout01Icon,
-	UserCheck02Icon,
-	UserQuestion01Icon,
+	UserQuestion02Icon,
 } from '@hugeicons/react'
 import placeholderImage from '~/assets/images/avatar-instagram.webp'
 import {
@@ -43,7 +43,7 @@ export function GuestCard({
 						<TooltipProvider>
 							<Tooltip>
 								<TooltipTrigger asChild>
-									<UserQuestion01Icon className="w-[12px] h-auto aspect-square text-primary" />
+									<UserQuestion02Icon className="w-[18px] h-auto aspect-square text-primary" />
 								</TooltipTrigger>
 								<TooltipContent className="shadow">Pending</TooltipContent>
 							</Tooltip>
@@ -53,7 +53,7 @@ export function GuestCard({
 						<TooltipProvider>
 							<Tooltip>
 								<TooltipTrigger asChild>
-									<UserCheck02Icon className="w-[12px] h-auto aspect-square text-primary" />
+									<CheckmarkCircle01Icon className="w-[18px] h-auto aspect-square text-primary" />
 								</TooltipTrigger>
 								<TooltipContent className="shadow">Checked-In</TooltipContent>
 							</Tooltip>
@@ -63,7 +63,7 @@ export function GuestCard({
 						<TooltipProvider>
 							<Tooltip>
 								<TooltipTrigger asChild>
-									<Logout01Icon className="w-[12px] h-auto aspect-square text-primary" />
+									<Logout01Icon className="w-[18px] h-auto aspect-square text-primary" />
 								</TooltipTrigger>
 								<TooltipContent className="shadow">Checked-Out</TooltipContent>
 							</Tooltip>

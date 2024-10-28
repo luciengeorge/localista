@@ -56,14 +56,27 @@ export async function action({request}: ActionFunctionArgs) {
 	)
 
 	if (existingCheckIn) {
-		// update existing checkin
+		const existingCheckInId = existingCheckIn.id
+		await prisma.eventCheckIn.update({
+			where: {
+				id: existingCheckInId,
+			},
+			data: {
+				checkedOut: new Date(),
+			},
+		})
 	} else {
-		// create checkin
+		await prisma.eventCheckIn.create({
+			data: {
+				guestId: guestId,
+				eventId: eventId,
+				checkedIn: new Date(),
+				checkedOut: null,
+			},
+		})
 	}
 
-	redirectWithToast('/', {
+	return await redirectWithToast(`/events/${eventId}/guestlist`, {
 		description: `${guest.contact.firstName} ${guest.contact.lastName} checked ${existingCheckIn ? 'out' : 'in'}!`,
 	})
-
-	invariantResponse(eventId, 'Event ID Required', {status: 400})
 }
