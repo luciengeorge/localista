@@ -6,6 +6,7 @@ import qrCodeScannerFrame from '~/assets/images/qr-code-scanner-frame.png'
 import {
 	Sheet,
 	SheetContent,
+	SheetDescription,
 	SheetHeader,
 	SheetTitle,
 } from '~/components/ui/sheet'
@@ -44,14 +45,11 @@ export function GuestQRScanner({
 					action: `/events/${eventId}/guestlist/check-in`,
 					encType: 'multipart/form-data',
 				})
+				close()
 			}
 		},
-		[checkInFetcher, csrfToken, eventId],
+		[checkInFetcher, csrfToken, eventId, close],
 	)
-
-	useEffect(() => {
-		if (checkInFetcher.state === 'submitting') close()
-	}, [checkInFetcher.state, close])
 
 	function disconnectQrScanner() {
 		if (qrScanner.current) qrScanner.current.destroy()
@@ -64,13 +62,12 @@ export function GuestQRScanner({
 
 	const startVideoFeed = useCallback(
 		async function () {
+			disconnectQrScanner()
+			// ? given the mounting behaviour of <Sheet> contents the video element isnt...
+			// ? ... mounted when this component renders, wait before getting it
 			await new Promise(function (res) {
 				setTimeout(res, 100)
 			})
-
-			if (qrScanner.current) {
-				qrScanner.current.stop()
-			}
 
 			const videoEl = document.getElementById(id) as HTMLVideoElement | null
 			if (videoEl) {
@@ -119,8 +116,11 @@ export function GuestQRScanner({
 			>
 				<SheetHeader className="flex items-center gap-x-2">
 					<SheetTitle>Scan Guest Pass</SheetTitle>
+					<SheetDescription>
+						Scan QR code on a guest pass to check them in/out
+					</SheetDescription>
 				</SheetHeader>
-				<div className="relative w-4/5 mt-4 mx-auto max-w-[500px] h-auto aspect-square rounded-3xl overflow-hidden">
+				<div className="relative w-4/5 mt-4 mx-auto max-w-[300px] h-auto aspect-square rounded-3xl overflow-hidden">
 					<img
 						src={qrCodeScannerFrame}
 						alt="qr code scanner"
