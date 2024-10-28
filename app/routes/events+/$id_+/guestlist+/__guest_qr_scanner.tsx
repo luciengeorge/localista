@@ -11,7 +11,6 @@ import {
 	SheetTitle,
 } from '~/components/ui/sheet'
 import {getDeviceMediaStream} from '~/utils/media'
-import {cn} from '~/utils/misc'
 import {type action} from './check-in'
 
 export function GuestQRScanner({
@@ -131,7 +130,7 @@ export function GuestQRScanner({
 						id={id}
 						autoPlay
 						playsInline
-						className={cn('w-full h-full object-cover bg-pulse')}
+						className="w-full h-full object-cover animate-bg-pulse"
 					></video>
 				</div>
 			</SheetContent>
