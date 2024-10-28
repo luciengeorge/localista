@@ -153,7 +153,11 @@ export async function action({request}: ActionFunctionArgs) {
 			const parsedRows = RowsSchema.safeParse(rows)
 			if (data.eventId) {
 				const event = await prisma.event.findUnique({
-					where: {id: data.eventId, clientId: client.id},
+					where: {
+						id: data.eventId,
+						clientId: client.id,
+						campaignSentAt: null,
+					},
 					select: {id: true},
 				})
 				if (!event?.id) {

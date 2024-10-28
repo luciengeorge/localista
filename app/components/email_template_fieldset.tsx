@@ -7,7 +7,7 @@ import {Reference, Relativeness, TimeRelation} from '@prisma/client'
 import {useFetcher, useLoaderData} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {format} from 'date-fns'
-import {useCallback, useEffect, useRef, useState} from 'react'
+import {useCallback, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {useSpinDelay} from 'spin-delay'
 import {match} from 'ts-pattern'
@@ -80,7 +80,6 @@ export function EmailTemplateFieldset({
 	const [previewText, setPreviewText] = useState(
 		fields.previewText.initialValue,
 	)
-	const ref = useRef<HTMLIFrameElement>(null)
 	const sendTestEmail = useCallback(() => {
 		const formData = new FormData()
 		formData.append('csrf', csrfToken)
@@ -99,12 +98,6 @@ export function EmailTemplateFieldset({
 		})
 	}, [body.value, csrfToken, eventId, fetcher, previewText, subject])
 
-	const adjustSize = useCallback(() => {
-		if (!ref.current) return
-
-		ref.current.style.height =
-			ref.current.contentWindow?.document.documentElement.scrollHeight + 'px'
-	}, [])
 	const data = {
 		...sampleData,
 		eventName: event.title,
@@ -118,10 +111,6 @@ export function EmailTemplateFieldset({
 		eventStartTime: format(event.startDate, 'hh:mm aaa'),
 		eventEndTime: format(event.endDate, 'hh:mm aaa'),
 	}
-
-	useEffect(() => {
-		adjustSize()
-	}, [adjustSize])
 
 	return (
 		<div className="grow">

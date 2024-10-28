@@ -141,22 +141,22 @@ export function EventActions({
 								/>
 							</div>
 							<div>
-								<h4 className="text-center">Overview</h4>
-								<p className="text-center">View your campaign dashboard here</p>
+								<h4 className="text-center">Campaign summary</h4>
+								<p className="text-center">View your campaign summary here</p>
 							</div>
 						</div>
 					</CardContent>
 					<CardFooter className="bg-secondary-50 rounded-b-xl items-center justify-center pt-6 text-center">
 						{templateCount === 0 ? (
 							<Button disabled className="w-full">
-								View dashboard
+								View summary
 							</Button>
 						) : (
 							<Link
 								to={`./campaign/summary`}
 								className={cn(buttonVariants({variant: 'primary'}), 'w-full')}
 							>
-								View dashboard
+								View summary
 							</Link>
 						)}
 					</CardFooter>

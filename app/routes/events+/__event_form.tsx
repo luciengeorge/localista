@@ -518,6 +518,7 @@ export function EventForm({
 							inputProps={{
 								...getInputProps(fields.title, {type: 'text'}),
 								placeholder: 'Event title',
+								autoFocus: true,
 							}}
 							labelProps={{
 								htmlFor: fields.title.id,

@@ -50,11 +50,14 @@ export function GuestsBulkActions({
 					</MenubarTrigger>
 					<MenubarContent>
 						<MenubarItem asChild className="cursor-pointer">
-							<Link to={contactsPath}>From CRM</Link>
+							<Link to={`/events/${eventId}/guests/new`}>Add Manually</Link>
+						</MenubarItem>
+						<MenubarItem asChild className="cursor-pointer">
+							<Link to={contactsPath}>Add from CRM</Link>
 						</MenubarItem>
 						<MenubarItem asChild className="cursor-pointer">
 							<Link to={`/contacts/import?eventId=${eventId}`}>
-								From CSV File
+								Add from CSV File
 							</Link>
 						</MenubarItem>
 					</MenubarContent>
