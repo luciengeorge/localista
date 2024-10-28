@@ -411,9 +411,7 @@ export function EventForm({
 	const [imageLoaded, setImageLoaded] = useState(false)
 	const aspectRatio = useRef<HTMLDivElement>(null)
 	const [height, setHeight] = useState(400)
-	const [showDescription, setShowDescription] = useState(
-		Boolean(event?.description),
-	)
+	const [showDescription, setShowDescription] = useState(true)
 	const [isSingleDay, setIsSingleDay] = useState(
 		Boolean(
 			event?.startDate && event?.endDate
