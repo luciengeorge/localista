@@ -313,8 +313,6 @@ model EventCheckIn {
   eventId        String
   guest          Guest @relation(fields: [guestId], references: [id])
   guestId        String
-
-  @@unique([eventId])
 }
 
 model Event {

@@ -1,6 +1,7 @@
 import {useFetcher} from '@remix-run/react'
 import QrScanner from 'qr-scanner'
 import {useCallback, useEffect, useId, useRef, useState} from 'react'
+import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import qrCodeScannerFrame from '~/assets/images/qr-code-scanner-frame.png'
 import {
 	Sheet,
@@ -20,26 +21,27 @@ export function GuestQRScanner({
 	close: () => void
 	eventId: string
 }) {
+	const csrfToken = useAuthenticityToken()
 	const checkInFetcher = useFetcher<typeof action>()
 	const id = useId().replaceAll(':', '')
 	const [stream, setStream] = useState<MediaStream | null>(null)
 	const qrScanner = useRef<QrScanner | null>(null)
+	const hasScanned = useRef(false)
 
 	function processGuestIdScan(guestId: string | null) {
 		const guestIdRegexp = /^c[0-9a-zA-Z]{24}$/ // ? Prisma cuid() regexp
-		console.log(guestId, guestIdRegexp.test(guestId ?? ''))
-		if (guestId && guestIdRegexp.test(guestId)) {
-			checkInFetcher.submit(
-				{
-					eventId,
-					guestId,
-				},
-				{
-					method: 'POST',
-					encType: 'application/json',
-					action: `/events/${eventId}/guestlist/check-in`,
-				},
-			)
+
+		if (guestId && guestIdRegexp.test(guestId) && !hasScanned.current) {
+			hasScanned.current = true
+			const formData = new FormData()
+			formData.append('eventId', eventId)
+			formData.append('guestId', guestId)
+			formData.append('csrf', csrfToken)
+			checkInFetcher.submit(formData, {
+				method: 'POST',
+				action: `/events/${eventId}/guestlist/check-in`,
+				encType: 'multipart/form-data',
+			})
 		}
 	}
 
@@ -51,7 +53,7 @@ export function GuestQRScanner({
 	}, [checkInFetcher.data])
 
 	function disconnectQrScanner(scanner: QrScanner | null) {
-		if (scanner) scanner.stop()
+		if (scanner) scanner.destroy()
 	}
 
 	function disconnectMediaStream(stream: MediaStream | null) {
