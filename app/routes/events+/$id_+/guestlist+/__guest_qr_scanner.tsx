@@ -1,6 +1,6 @@
 import {useFetcher} from '@remix-run/react'
 import QrScanner from 'qr-scanner'
-import {useCallback, useEffect, useId, useRef, useState} from 'react'
+import {useCallback, useEffect, useId, useRef} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import qrCodeScannerFrame from '~/assets/images/qr-code-scanner-frame.png'
 import {
@@ -24,40 +24,42 @@ export function GuestQRScanner({
 	const csrfToken = useAuthenticityToken()
 	const checkInFetcher = useFetcher<typeof action>()
 	const id = useId().replaceAll(':', '')
-	const [stream, setStream] = useState<MediaStream | null>(null)
+
+	const stream = useRef<MediaStream | null>(null)
 	const qrScanner = useRef<QrScanner | null>(null)
 	const hasScanned = useRef(false)
 
-	function processGuestIdScan(guestId: string | null) {
-		const guestIdRegexp = /^c[0-9a-zA-Z]{24}$/ // ? Prisma cuid() regexp
+	const processGuestIdScan = useCallback(
+		function (guestId: string | null) {
+			const guestIdRegexp = /^c[0-9a-zA-Z]{24}$/ // ? Prisma cuid() regexp
 
-		if (guestId && guestIdRegexp.test(guestId) && !hasScanned.current) {
-			hasScanned.current = true
-			const formData = new FormData()
-			formData.append('eventId', eventId)
-			formData.append('guestId', guestId)
-			formData.append('csrf', csrfToken)
-			checkInFetcher.submit(formData, {
-				method: 'POST',
-				action: `/events/${eventId}/guestlist/check-in`,
-				encType: 'multipart/form-data',
-			})
-		}
-	}
+			if (guestId && guestIdRegexp.test(guestId) && !hasScanned.current) {
+				hasScanned.current = true
+				const formData = new FormData()
+				formData.append('eventId', eventId)
+				formData.append('guestId', guestId)
+				formData.append('csrf', csrfToken)
+				checkInFetcher.submit(formData, {
+					method: 'POST',
+					action: `/events/${eventId}/guestlist/check-in`,
+					encType: 'multipart/form-data',
+				})
+			}
+		},
+		[checkInFetcher, csrfToken, eventId],
+	)
 
 	useEffect(() => {
-		if (checkInFetcher.data) {
-			console.log(checkInFetcher.data)
-			disconnectQrScanner(qrScanner.current)
-		}
-	}, [checkInFetcher.data])
+		if (checkInFetcher.state === 'submitting') close()
+	}, [checkInFetcher.state, close])
 
-	function disconnectQrScanner(scanner: QrScanner | null) {
-		if (scanner) scanner.destroy()
+	function disconnectQrScanner() {
+		if (qrScanner.current) qrScanner.current.destroy()
 	}
 
-	function disconnectMediaStream(stream: MediaStream | null) {
-		if (stream) stream.getTracks().forEach(track => track.stop())
+	function disconnectMediaStream() {
+		if (stream.current)
+			stream.current.getTracks().forEach(track => track.stop())
 	}
 
 	const startVideoFeed = useCallback(
@@ -72,8 +74,13 @@ export function GuestQRScanner({
 
 			const videoEl = document.getElementById(id) as HTMLVideoElement | null
 			if (videoEl) {
-				const deviceStream = await getDeviceMediaStream({audio: false})
-				setStream(deviceStream)
+				const isMobile = /Mobi|Android/i.test(navigator.userAgent)
+
+				const deviceStream = await getDeviceMediaStream({
+					mobile: isMobile,
+					audio: false,
+				})
+				stream.current = deviceStream
 				videoEl.srcObject = deviceStream
 
 				const newScanner = new QrScanner(videoEl, processGuestIdScan)
@@ -81,16 +88,18 @@ export function GuestQRScanner({
 				qrScanner.current = newScanner
 			}
 		},
-		[id, setStream],
+		[id, processGuestIdScan],
 	)
 
 	useEffect(() => {
-		if (open && !stream) {
-			console.log('starting feed')
+		const streamObj = stream.current
+
+		if (open && !streamObj) {
 			startVideoFeed()
-		} else if (!open && stream) {
-			disconnectMediaStream(stream)
-			setStream(null)
+		} else if (!open && streamObj) {
+			disconnectQrScanner()
+			disconnectMediaStream()
+			stream.current = null
 		}
 	}, [open, stream, startVideoFeed])
 

@@ -10,7 +10,6 @@ import {
 	TooltipProvider,
 	TooltipTrigger,
 } from '~/components/ui/tooltip'
-import {cn} from '~/utils/misc'
 import {type GuestType} from '.'
 
 export function GuestCard({
@@ -26,24 +25,21 @@ export function GuestCard({
 		<button
 			key={`guest-${guest.id}`}
 			onClick={focus}
-			className="w-full h-fit bg-white/50 border border-gray-400 shadow rounded p-2 px-4 hover:opacity-75 transition-opacity
-             flex items-start gap-x-2"
+			className="w-full h-fit bg-white/50 border border-gray-500 shadow rounded-lg p-4 hover:opacity-75 transition-opacity
+             flex items-center gap-x-2"
 		>
-			<img
-				src={guest.contact.image?.variants[0]?.url ?? placeholderImage}
-				alt={`${guest.contact.firstName} ${guest.contact.lastName} profile`}
-				className="w-[36px] h-auto aspect-square rounded-full border border-gray-500"
-			/>
-			<div className="flex items-center gap-x-2 w-full">
-				<p className="text-sm w-fit">
-					{`${guest.contact.firstName} ${guest.contact.lastName}`}
-				</p>
-				<div className={cn(showIcons ? 'flex' : 'hidden', 'gap-x-1')}>
+			<div className="relative w-[50px] h-auto aspect-square">
+				<img
+					src={guest.contact.image?.variants[0]?.url ?? placeholderImage}
+					alt={`${guest.contact.firstName} ${guest.contact.lastName} profile`}
+					className="w-full h-full rounded-full border shadow border-gray-500"
+				/>
+				<div className="bg-white border border-gray-500 p-1 rounded-full absolute bottom-2 left-2 -translate-x-1/2 translate-y-1/2">
 					{guest.pending ? (
 						<TooltipProvider>
 							<Tooltip>
 								<TooltipTrigger asChild>
-									<UserQuestion02Icon className="w-[18px] h-auto aspect-square text-primary" />
+									<UserQuestion02Icon className="w-[16px] h-auto aspect-square text-primary" />
 								</TooltipTrigger>
 								<TooltipContent className="shadow">Pending</TooltipContent>
 							</Tooltip>
@@ -53,7 +49,7 @@ export function GuestCard({
 						<TooltipProvider>
 							<Tooltip>
 								<TooltipTrigger asChild>
-									<CheckmarkCircle01Icon className="w-[18px] h-auto aspect-square text-primary" />
+									<CheckmarkCircle01Icon className="w-[16px] h-auto aspect-square text-primary" />
 								</TooltipTrigger>
 								<TooltipContent className="shadow">Checked-In</TooltipContent>
 							</Tooltip>
@@ -63,7 +59,7 @@ export function GuestCard({
 						<TooltipProvider>
 							<Tooltip>
 								<TooltipTrigger asChild>
-									<Logout01Icon className="w-[18px] h-auto aspect-square text-primary" />
+									<Logout01Icon className="w-[16px] h-auto aspect-square text-primary" />
 								</TooltipTrigger>
 								<TooltipContent className="shadow">Checked-Out</TooltipContent>
 							</Tooltip>
@@ -71,6 +67,7 @@ export function GuestCard({
 					) : null}
 				</div>
 			</div>
+			<p className="text-lg">{`${guest.contact.firstName} ${guest.contact.lastName}`}</p>
 		</button>
 	)
 }
