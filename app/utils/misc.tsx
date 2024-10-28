@@ -412,10 +412,11 @@ export function computeNewIds({
 	selectedIds: string[]
 	ids: string[]
 }) {
+	const filteredIds = selectedIds.filter(id => ids.includes(id))
 	if (checked || indeterminate) {
-		return diff(selectedIds, ids)
+		return diff(filteredIds, ids)
 	} else {
-		return [...selectedIds, ...ids]
+		return [...filteredIds, ...ids]
 	}
 }
 
