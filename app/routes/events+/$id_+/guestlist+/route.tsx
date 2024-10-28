@@ -1,7 +1,7 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {ArrowLeft01Icon, QrCodeIcon} from '@hugeicons/react'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
-import {Link, Outlet, useLoaderData} from '@remix-run/react'
+import {Link, useLoaderData} from '@remix-run/react'
 import {useState} from 'react'
 import {H1} from '~/components/h1'
 import {Button} from '~/components/ui/button'
@@ -220,7 +220,6 @@ export default function GuestList() {
 						</TabsContent>
 					))}
 				</Tabs>
-				<Outlet />
 			</div>
 		</>
 	)
