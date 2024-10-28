@@ -6,7 +6,6 @@ import {
 	MailRemove02Icon,
 	MinusSignIcon,
 } from '@hugeicons/react'
-import {CampaignStatus} from '@prisma/client'
 import {Link, useLoaderData} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {useCallback, useState} from 'react'
@@ -72,7 +71,7 @@ export function GuestRow({
 
 	return (
 		<TableRow key={guest.id}>
-			{event.campaignStatus === CampaignStatus.DRAFT ? (
+			{event.campaignSentAt ? null : (
 				<TableCell className="td relative px-7 sm:w-12 sm:px-6" scope="row">
 					{selectedGuestIds.includes(guest.id) ? (
 						<div className="absolute inset-y-0 left-0 w-0.5 bg-primary-600" />
@@ -90,7 +89,7 @@ export function GuestRow({
 						placeholder={`select guest`}
 					/>
 				</TableCell>
-			) : null}
+			)}
 			<TableCell className="td" data-label="Avatar" scope="row">
 				<ContactAvatar contact={contact} />
 			</TableCell>
@@ -132,7 +131,7 @@ export function GuestRow({
 					{guest.rsvp}
 				</Badge>
 			</TableCell>
-			{event.campaignStatus === CampaignStatus.DRAFT ? (
+			{event.campaignSentAt ? null : (
 				<TableCell className="td !text-center">
 					<Button
 						type="button"
@@ -150,7 +149,7 @@ export function GuestRow({
 						resource="guest"
 					/>
 				</TableCell>
-			) : null}
+			)}
 		</TableRow>
 	)
 }

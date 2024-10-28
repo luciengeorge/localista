@@ -6,7 +6,6 @@ import {
 	CursorInWindowIcon,
 	File02Icon,
 } from '@hugeicons/react'
-import {CampaignStatus} from '@prisma/client'
 import {
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
@@ -77,7 +76,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		select: {
 			id: true,
 			title: true,
-			campaignStatus: true,
+			campaignSentAt: true,
 		},
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
@@ -148,7 +147,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 		where: {
 			id: eventId,
 			clientId: client.id,
-			campaignStatus: CampaignStatus.DRAFT,
+			campaignSentAt: null,
 		},
 		select: {
 			id: true,
@@ -348,12 +347,12 @@ export default function Guests() {
 					<SearchForm />
 				</div>
 
-				{event.campaignStatus === CampaignStatus.DRAFT ? (
+				{event.campaignSentAt ? null : (
 					<GuestsBulkActions
 						selectedGuestIds={selectedGuestIds}
 						eventId={event.id}
 					/>
-				) : null}
+				)}
 			</div>
 			<div className="my-8 relative flex flex-col grow">
 				{guests.length > 0 ? (
@@ -362,7 +361,7 @@ export default function Guests() {
 							<Table className="table-spacing w-full border-collapse">
 								<TableHeader>
 									<TableRow>
-										{event.campaignStatus === CampaignStatus.DRAFT ? (
+										{event.campaignSentAt ? null : (
 											<TableHead className="th" scope="col">
 												<label htmlFor="bulk-select" className="sr-only">
 													Select all
@@ -376,7 +375,7 @@ export default function Guests() {
 													onChange={toggleAll}
 												/>
 											</TableHead>
-										) : null}
+										)}
 										<TableHead className="th" scope="col">
 											<span className="sr-only">Photo</span>
 										</TableHead>
@@ -401,11 +400,11 @@ export default function Guests() {
 										<TableHead className="th" scope="col">
 											RSVP
 										</TableHead>
-										{event.campaignStatus === CampaignStatus.DRAFT ? (
+										{event.campaignSentAt ? null : (
 											<TableHead className="th" scope="col">
 												<span className="sr-only">actions</span>
 											</TableHead>
-										) : null}
+										)}
 									</TableRow>
 								</TableHeader>
 								<TableBody>

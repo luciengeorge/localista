@@ -4,7 +4,7 @@ import {
 	useForm,
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {CampaignStatus, Channel, CustomFieldDataType} from '@prisma/client'
+import {Channel, CustomFieldDataType} from '@prisma/client'
 import {
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
@@ -156,7 +156,7 @@ export async function action({request}: ActionFunctionArgs) {
 					where: {
 						id: data.eventId,
 						clientId: client.id,
-						campaignStatus: CampaignStatus.DRAFT,
+						NOT: {campaignSentAt: null},
 					},
 					select: {id: true},
 				})

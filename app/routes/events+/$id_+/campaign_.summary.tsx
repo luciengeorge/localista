@@ -9,7 +9,6 @@ import {
 	TextFirstlineLeftIcon,
 	UnavailableIcon,
 } from '@hugeicons/react'
-import {CampaignStatus} from '@prisma/client'
 import {
 	type ActionFunctionArgs,
 	data,
@@ -76,7 +75,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		where: {id: eventId},
 		select: {
 			id: true,
-			campaignStatus: true,
+			campaignSentAt: true,
 			title: true,
 			description: true,
 			startDate: true,
@@ -182,7 +181,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 	invariantResponse(eventId, 'No event id provided', {status: 400})
 
 	const event = await prisma.event.findUnique({
-		where: {id: eventId, campaignStatus: CampaignStatus.DRAFT},
+		where: {id: eventId, NOT: {campaignSentAt: null}},
 		select: {id: true},
 	})
 	invariantResponse(event, 'You are not authorized', {status: 401})
@@ -207,7 +206,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 	await prisma.event.update({
 		where: {id: eventId},
 		data: {
-			campaignStatus: CampaignStatus.SENT,
+			campaignSentAt: new Date(),
 		},
 	})
 
@@ -269,7 +268,11 @@ export default function Campaign() {
 					</Link>
 
 					{emailAccount?.email ? (
-						event.campaignStatus === CampaignStatus.DRAFT ? (
+						event.campaignSentAt ? (
+							<Button variant="primary" disabled>
+								Campaign launched
+							</Button>
+						) : (
 							<Form method="POST">
 								<Button
 									variant="primary"
@@ -284,10 +287,6 @@ export default function Campaign() {
 									)}
 								</Button>
 							</Form>
-						) : (
-							<Button variant="primary" disabled>
-								Campaign launched
-							</Button>
 						)
 					) : (
 						<TooltipProvider>

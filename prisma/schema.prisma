@@ -303,20 +303,20 @@ model EventConfig {
 }
 
 model Event {
-  id             String         @id @default(cuid())
+  id             String    @id @default(cuid())
   title          String
   startDate      DateTime
   endDate        DateTime
   timezone       String
   capacity       Int?
   description    String?
-  draft          Boolean        @default(false)
-  client         Client         @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  draft          Boolean   @default(false)
+  client         Client    @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   clientId       String
-  user           User           @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   userId         String
-  isPublic       Boolean        @default(false)
-  campaignStatus CampaignStatus @default(DRAFT)
+  isPublic       Boolean   @default(false)
+  campaignSentAt DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -617,9 +617,4 @@ enum TimeRelation {
 enum Usage {
   PERSONAL
   TEAM
-}
-
-enum CampaignStatus {
-  DRAFT
-  SENT
 }

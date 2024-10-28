@@ -1,5 +1,4 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {CampaignStatus} from '@prisma/client'
 import {
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
@@ -33,7 +32,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 
 	await prisma.guest
 		.delete({
-			where: {id: guestId, event: {campaignStatus: CampaignStatus.DRAFT}},
+			where: {id: guestId, event: {campaignSentAt: null}},
 			select: {id: true},
 		})
 		.catch(async () => {
