@@ -181,7 +181,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 	invariantResponse(eventId, 'No event id provided', {status: 400})
 
 	const event = await prisma.event.findUnique({
-		where: {id: eventId, NOT: {campaignSentAt: null}},
+		where: {id: eventId, campaignSentAt: null},
 		select: {id: true},
 	})
 	invariantResponse(event, 'You are not authorized', {status: 401})
