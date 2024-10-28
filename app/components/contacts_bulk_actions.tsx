@@ -6,16 +6,19 @@ import {
 } from '@hugeicons/react'
 import {Link, useFetcher} from '@remix-run/react'
 import {useCallback, useEffect, useRef} from 'react'
-import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
+import {
+	AuthenticityTokenInput,
+	useAuthenticityToken,
+} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {z} from 'zod'
 import {type action as sampleContactsAction} from '~/routes/api+/contacts+/sample'
 import {type loader as eventsLoader} from '~/routes/api+/events+/index'
 
+import {type action as contactsAction} from '~/routes/api+/contacts+/index'
 import {type loader as groupsLoader} from '~/routes/api+/groups+/index'
 import {cn, useIsPending} from '~/utils/misc'
 import {EventMenuBarItem} from './event_menu_bar_item'
-import {Form} from './forms'
 import {GroupMenuBarItem} from './group_menu_bar_item'
 import {
 	Menubar,
@@ -41,14 +44,32 @@ export function ContactsBulkActions({
 	const eventsFetcher = useFetcher<typeof eventsLoader>()
 	const fetcher = useFetcher<typeof sampleContactsAction>()
 	const groupsFetcher = useFetcher<typeof groupsLoader>()
+	const deleteFetcher = useFetcher<typeof contactsAction>()
 	const isPending = useIsPending({formAction: '/contacts/sample'})
 	const formRef = useRef<HTMLFormElement>(null)
+	const csrfToken = useAuthenticityToken()
 
 	const handleOnClick = useCallback(() => {
 		if (formRef.current) {
 			fetcher.submit(formRef.current)
 		}
 	}, [fetcher])
+
+	const handleOnDeleteClick = useCallback(
+		(e: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
+			e.preventDefault()
+			const formData = new FormData()
+			formData.append('csrf', csrfToken)
+			for (const id of selectedContactIds) {
+				formData.append('ids', id)
+			}
+			deleteFetcher.submit(formData, {
+				method: 'POST',
+				action: '/api/contacts',
+			})
+		},
+		[csrfToken, deleteFetcher, selectedContactIds],
+	)
 
 	useEffect(() => {
 		if (eventsFetcher.state === 'idle' && !eventsFetcher.data) {
@@ -173,20 +194,18 @@ export function ContactsBulkActions({
 								: 'cursor-pointer',
 						)}
 						asChild
-						disabled={selectedContactIds.length === 0}
 					>
-						<Form method="POST" action="/api/contacts">
-							<button
-								type="submit"
-								className={cn(
-									'size-full text-left',
-									selectedContactIds.length === 0 ? 'cursor-not-allowed' : '',
-								)}
-								disabled={selectedContactIds.length === 0}
-							>
-								Delete
-							</button>
-						</Form>
+						<button
+							type="submit"
+							className={cn(
+								'size-full text-left',
+								selectedContactIds.length === 0 ? 'cursor-not-allowed' : '',
+							)}
+							disabled={selectedContactIds.length === 0}
+							onClick={handleOnDeleteClick}
+						>
+							Delete
+						</button>
 					</MenubarTrigger>
 				</MenubarMenu>
 			</Menubar>
