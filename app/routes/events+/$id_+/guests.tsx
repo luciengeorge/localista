@@ -285,7 +285,7 @@ export default function Guests() {
 		{
 			id: 'upload-csv',
 			title: 'Upload a CSV file',
-			to: '/guests/import',
+			to: `/contacts/import?eventId=${event.id}`,
 			cta: 'Upload your CSV now',
 			icon: File02Icon,
 		},
