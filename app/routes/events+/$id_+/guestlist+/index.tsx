@@ -150,7 +150,7 @@ export default function GuestList() {
 										variant="ghost"
 										onClick={() => setQrScannerOpen(true)}
 									>
-										<QrCodeIcon className="text-primary" />
+										<QrCodeIcon className="w-[32px] h-auto aspect-square text-primary" />
 									</Button>
 								</TooltipTrigger>
 								<TooltipContent>Use Guest Pass Scanner</TooltipContent>
