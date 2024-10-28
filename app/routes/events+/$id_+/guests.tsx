@@ -11,7 +11,7 @@ import {
 	type LoaderFunctionArgs,
 	type MetaFunction,
 } from '@remix-run/node'
-import {data, Link, useLoaderData} from '@remix-run/react'
+import {data, Link, Outlet, useLoaderData} from '@remix-run/react'
 import diff from 'arr-diff'
 import {capitalCase} from 'change-case'
 import {useEffect, useRef, useState} from 'react'
@@ -278,7 +278,7 @@ export default function Guests() {
 		{
 			id: 'add-from-email',
 			title: 'Add manually',
-			to: '/guests/new',
+			to: './new',
 			cta: 'Add your first guest',
 			icon: CursorInWindowIcon,
 		},
@@ -327,133 +327,136 @@ export default function Guests() {
 	}, [guests, selectedGuestIds])
 
 	return (
-		<div className="flex flex-col h-full grow">
-			<div className="flex items-center justify-between">
-				<Link to={`/events/${event.id}`} className="flex items-center gap-1">
-					<ArrowLeft01Icon className="size-4" />
-					<span>back to event</span>
-				</Link>
+		<>
+			<div className="flex flex-col h-full grow">
+				<div className="flex items-center justify-between">
+					<Link to={`/events/${event.id}`} className="flex items-center gap-1">
+						<ArrowLeft01Icon className="size-4" />
+						<span>back to event</span>
+					</Link>
 
-				<Link
-					to={`/events/${event.id}/campaign`}
-					className={buttonVariants({variant: 'primary'})}
-				>
-					Go to campaign
-				</Link>
-			</div>
-			<H1 className="mb-10">Your guests</H1>
-			<div className="flex items-center gap-3">
-				<div className="max-w-lg grow">
-					<SearchForm />
+					<Link
+						to={`/events/${event.id}/campaign`}
+						className={buttonVariants({variant: 'primary'})}
+					>
+						Go to campaign
+					</Link>
 				</div>
+				<H1 className="mb-10">Your guests</H1>
+				<div className="flex items-center gap-3">
+					<div className="max-w-lg grow">
+						<SearchForm />
+					</div>
 
-				{event.campaignSentAt ? null : (
-					<GuestsBulkActions
-						selectedGuestIds={selectedGuestIds}
-						eventId={event.id}
-					/>
-				)}
-			</div>
-			<div className="my-8 relative flex flex-col grow">
-				{guests.length > 0 ? (
-					<div className="flow-root">
-						<div className="inline-block min-w-full align-middle table-wrapper h-full">
-							<Table className="table-spacing w-full border-collapse">
-								<TableHeader>
-									<TableRow>
-										{event.campaignSentAt ? null : (
+					{event.campaignSentAt ? null : (
+						<GuestsBulkActions
+							selectedGuestIds={selectedGuestIds}
+							eventId={event.id}
+						/>
+					)}
+				</div>
+				<div className="my-8 relative flex flex-col grow">
+					{guests.length > 0 ? (
+						<div className="flow-root">
+							<div className="inline-block min-w-full align-middle table-wrapper h-full">
+								<Table className="table-spacing w-full border-collapse">
+									<TableHeader>
+										<TableRow>
+											{event.campaignSentAt ? null : (
+												<TableHead className="th" scope="col">
+													<label htmlFor="bulk-select" className="sr-only">
+														Select all
+													</label>
+													<input
+														id="bulk-select"
+														type="checkbox"
+														className="absolute left-4 top-1/2 -mt-2 h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-600"
+														ref={checkbox}
+														checked={checked}
+														onChange={toggleAll}
+													/>
+												</TableHead>
+											)}
 											<TableHead className="th" scope="col">
-												<label htmlFor="bulk-select" className="sr-only">
-													Select all
-												</label>
-												<input
-													id="bulk-select"
-													type="checkbox"
-													className="absolute left-4 top-1/2 -mt-2 h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-600"
-													ref={checkbox}
-													checked={checked}
-													onChange={toggleAll}
-												/>
+												<span className="sr-only">Photo</span>
 											</TableHead>
-										)}
-										<TableHead className="th" scope="col">
-											<span className="sr-only">Photo</span>
-										</TableHead>
-										<TableHead className="th" scope="col">
-											Channel
-										</TableHead>
-										<TableHead className="th" scope="col">
-											First Name
-										</TableHead>
-										<TableHead className="th" scope="col">
-											Last Name
-										</TableHead>
-										<TableHead className="th" scope="col">
-											Email
-										</TableHead>
-										<TableHead className="th" scope="col">
-											Instagram
-										</TableHead>
-										<TableHead className="th" scope="col">
-											Phone
-										</TableHead>
-										<TableHead className="th" scope="col">
-											RSVP
-										</TableHead>
-										{event.campaignSentAt ? null : (
 											<TableHead className="th" scope="col">
-												<span className="sr-only">actions</span>
+												Channel
 											</TableHead>
-										)}
-									</TableRow>
-								</TableHeader>
-								<TableBody>
-									{guests.map(guest => (
-										<GuestRow
-											key={guest.id}
-											guest={guest}
-											selectedGuestIds={selectedGuestIds}
-											setSelectedGuestIds={setSelectedGuestIds}
-										/>
-									))}
-								</TableBody>
-							</Table>
-						</div>
-					</div>
-				) : (
-					<div className="flex flex-col items-center justify-center gap-10 grow">
-						<h2>
-							Welcome {capitalCase(user.firstName)} 👋 Let's add people to your
-							guest list
-						</h2>
-						<div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-							{flows.map(flow => (
-								<Card key={flow.id}>
-									<CardHeader className="items-center">
-										<div className="mx-auto flex size-20 flex-shrink-0 items-center justify-center rounded-full bg-background sm:mx-0">
-											<flow.icon
-												className="size-10 text-primary"
-												aria-hidden="true"
+											<TableHead className="th" scope="col">
+												First Name
+											</TableHead>
+											<TableHead className="th" scope="col">
+												Last Name
+											</TableHead>
+											<TableHead className="th" scope="col">
+												Email
+											</TableHead>
+											<TableHead className="th" scope="col">
+												Instagram
+											</TableHead>
+											<TableHead className="th" scope="col">
+												Phone
+											</TableHead>
+											<TableHead className="th" scope="col">
+												RSVP
+											</TableHead>
+											{event.campaignSentAt ? null : (
+												<TableHead className="th" scope="col">
+													<span className="sr-only">actions</span>
+												</TableHead>
+											)}
+										</TableRow>
+									</TableHeader>
+									<TableBody>
+										{guests.map(guest => (
+											<GuestRow
+												key={guest.id}
+												guest={guest}
+												selectedGuestIds={selectedGuestIds}
+												setSelectedGuestIds={setSelectedGuestIds}
 											/>
-										</div>
-									</CardHeader>
-									<CardContent className="flex flex-col gap-10 items-center justify-center">
-										<span>{flow.title}</span>
-									</CardContent>
-									<CardFooter>
-										<Link
-											to={flow.to}
-											className={cn(buttonVariants(), 'w-full')}
-										>
-											{flow.cta}
-										</Link>
-									</CardFooter>
-								</Card>
-							))}
+										))}
+									</TableBody>
+								</Table>
+							</div>
 						</div>
-					</div>
-				)}
+					) : (
+						<div className="flex flex-col items-center justify-center gap-10 grow">
+							<h2>
+								Welcome {capitalCase(user.firstName)} 👋 Let's add people to
+								your guest list
+							</h2>
+							<div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+								{flows.map(flow => (
+									<Card key={flow.id}>
+										<CardHeader className="items-center">
+											<div className="mx-auto flex size-20 flex-shrink-0 items-center justify-center rounded-full bg-background sm:mx-0">
+												<flow.icon
+													className="size-10 text-primary"
+													aria-hidden="true"
+												/>
+											</div>
+										</CardHeader>
+										<CardContent className="flex flex-col gap-10 items-center justify-center">
+											<span>{flow.title}</span>
+										</CardContent>
+										<CardFooter>
+											<Link
+												to={flow.to}
+												className={cn(buttonVariants(), 'w-full')}
+											>
+												{flow.cta}
+											</Link>
+										</CardFooter>
+									</Card>
+								))}
+							</div>
+						</div>
+					)}
+				</div>
 			</div>
-		</div>
+			<Outlet />
+		</>
 	)
 }

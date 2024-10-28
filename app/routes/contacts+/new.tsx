@@ -36,12 +36,13 @@ export const meta: MetaFunction<typeof loader> = ({matches}) => {
 }
 
 export async function loader({request}: LoaderFunctionArgs) {
-	await requireUser(request)
+	const {client} = await requireUser(request)
 
 	const referrer = getReferrerRoute(request).includes('new')
 		? '/contacts'
 		: getReferrerRoute(request)
 	const customFields = await prisma.customField.findMany({
+		where: {clientId: client.id},
 		select: {
 			id: true,
 			label: true,

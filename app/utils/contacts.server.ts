@@ -61,10 +61,6 @@ export async function fetchContacts(
 					}
 				: {}),
 		},
-		cacheStrategy: {
-			ttl: 60,
-			swr: 0,
-		},
 	})
 	const totalPages = Math.ceil(totalContactCount / PAGE_SIZE)
 	const contacts = await prisma.contact.findMany({
@@ -128,10 +124,6 @@ export async function fetchContacts(
 			},
 		},
 		orderBy: {[parsedSortBy]: parsedDirection},
-		cacheStrategy: {
-			ttl: 60,
-			swr: 0,
-		},
 	})
 
 	return {contacts, totalPages}

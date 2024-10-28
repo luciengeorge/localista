@@ -238,9 +238,9 @@ export default function Contacts() {
 			>
 				<EmptyState>
 					<div className="flex flex-col items-center justify-center gap-10">
-						<h2>
-							Welcome {capitalCase(user.firstName)} 👋 Let's add your first
-							contacts
+						<h2 className="text-center">
+							Welcome {capitalCase(user.firstName)} 👋 <br />
+							Let's add your first contacts
 						</h2>
 						<div className="grid grid-cols-1 md:grid-cols-3 gap-6">
 							{createFlows.map(flow => (
