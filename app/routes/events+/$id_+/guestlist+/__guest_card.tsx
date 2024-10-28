@@ -4,12 +4,14 @@ import {
 	UserQuestion02Icon,
 } from '@hugeicons/react'
 import placeholderImage from '~/assets/images/avatar-instagram.webp'
+import {Card} from '~/components/ui/card'
 import {
 	Tooltip,
 	TooltipContent,
 	TooltipProvider,
 	TooltipTrigger,
 } from '~/components/ui/tooltip'
+import {cn} from '~/utils/misc'
 import {type GuestType} from '.'
 
 export function GuestCard({
@@ -22,11 +24,10 @@ export function GuestCard({
 	showIcons: boolean
 }) {
 	return (
-		<button
+		<Card
 			key={`guest-${guest.id}`}
 			onClick={focus}
-			className="w-full h-fit bg-white/50 border border-gray-500 shadow rounded-lg p-4 hover:opacity-75 transition-opacity
-             flex items-center gap-x-2"
+			className="flex items-center gap-x-2 p-3 cursor-pointer hover:opacity-85 transition-opacity"
 		>
 			<div className="relative w-[50px] h-auto aspect-square">
 				<img
@@ -34,7 +35,12 @@ export function GuestCard({
 					alt={`${guest.contact.firstName} ${guest.contact.lastName} profile`}
 					className="w-full h-full rounded-full border shadow border-gray-500"
 				/>
-				<div className="bg-white border border-gray-500 p-1 rounded-full absolute bottom-2 left-2 -translate-x-1/2 translate-y-1/2">
+				<div
+					className={cn(
+						'bg-white border border-gray-500 p-1 rounded-full absolute bottom-2 left-2 -translate-x-1/2 translate-y-1/2',
+						showIcons ? '' : 'hidden',
+					)}
+				>
 					{guest.pending ? (
 						<TooltipProvider>
 							<Tooltip>
@@ -68,6 +74,6 @@ export function GuestCard({
 				</div>
 			</div>
 			<p className="text-lg">{`${guest.contact.firstName} ${guest.contact.lastName}`}</p>
-		</button>
+		</Card>
 	)
 }

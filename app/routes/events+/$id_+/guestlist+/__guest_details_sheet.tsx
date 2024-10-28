@@ -119,6 +119,7 @@ export function GuestDetailsSheet({
 												type="submit"
 												variant="primary"
 												className="flex items-center gap-x-2"
+												onClick={close}
 											>
 												<span>Check In{guest.checkedOut ? ' Again' : ''}</span>
 												<UserCheck02Icon className="w-[16px] h-auto aspect-square" />
@@ -128,6 +129,7 @@ export function GuestDetailsSheet({
 												type="submit"
 												variant="primary"
 												className="flex items-center gap-x-2"
+												onClick={close}
 											>
 												<span>Check Out</span>
 												<Logout01Icon className="w-[16px] h-auto aspect-square" />
@@ -177,7 +179,10 @@ export function GuestDetailsSheet({
 															<Button
 																type="submit"
 																variant={'destructive'}
-																onClick={markNotGoing}
+																onClick={() => {
+																	markNotGoing()
+																	close()
+																}}
 															>
 																Confirm
 															</Button>
