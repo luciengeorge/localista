@@ -20,7 +20,7 @@ import {
 	SheetTitle,
 } from '~/components/ui/sheet'
 import {type GuestType} from '.'
-import {CheckInRequestSchema} from './checkIn'
+import {CheckInRequestSchema} from './check-in'
 
 export function GuestDetailsSheet({
 	guest,
@@ -98,7 +98,7 @@ export function GuestDetailsSheet({
 								<div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:mx-auto mt-4">
 									<Form
 										method="POST"
-										action={`/events/${eventId}/guestlist/checkin`}
+										action={`/events/${eventId}/guestlist/check-in`}
 										{...getFormProps(checkInForm)}
 										className="flex flex-col h-full max-h-[90svh]"
 									>
@@ -138,7 +138,7 @@ export function GuestDetailsSheet({
 										<Form
 											ref={markNotGoingFormRef}
 											method="POST"
-											action={`/events/${eventId}/guestlist/notGoing`}
+											action={`/events/${eventId}/guestlist/not-going`}
 											{...getFormProps(notGoingForm)}
 											className="flex flex-col h-full max-h-[90svh]"
 										>

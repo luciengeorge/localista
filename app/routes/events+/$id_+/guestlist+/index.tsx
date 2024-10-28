@@ -128,6 +128,7 @@ export default function GuestList() {
 			<GuestQRScanner
 				open={qrScannerOpen}
 				close={() => setQrScannerOpen(false)}
+				eventId={eventId}
 			/>
 			<GuestDetailsSheet
 				guest={focusedGuest}

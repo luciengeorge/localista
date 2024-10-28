@@ -1,4 +1,7 @@
-import {useEffect, useId, useState} from 'react'
+import {useFetcher} from '@remix-run/react'
+import QrScanner from 'qr-scanner'
+import {useCallback, useEffect, useId, useRef, useState} from 'react'
+import qrCodeScannerFrame from '~/assets/images/qr-code-scanner-frame.png'
 import {
 	Sheet,
 	SheetContent,
@@ -6,43 +9,88 @@ import {
 	SheetTitle,
 } from '~/components/ui/sheet'
 import {getDeviceMediaStream} from '~/utils/media'
+import {type action} from './check-in'
 
 export function GuestQRScanner({
 	open,
 	close,
+	eventId,
 }: {
 	open: boolean
 	close: () => void
+	eventId: string
 }) {
+	const checkInFetcher = useFetcher<typeof action>()
 	const id = useId().replaceAll(':', '')
 	const [stream, setStream] = useState<MediaStream | null>(null)
+	const qrScanner = useRef<QrScanner | null>(null)
 
-	async function startVideoFeed() {
-		await new Promise(res => setTimeout(res, 100))
-
-		// ? useRef isnt working likely with the timing of <Sheet/> renders on dom
-		const videoEl = document.getElementById(id) as HTMLVideoElement | null
-
-		if (videoEl) {
-			const deviceStream = await getDeviceMediaStream({audio: false})
-
-			setStream(deviceStream)
-			videoEl.srcObject = stream
-
-			console.log(videoEl, stream)
+	function processGuestIdScan(guestId: string | null) {
+		const guestIdRegexp = /^c[0-9a-zA-Z]{24}$/ // ? Prisma cuid() regexp
+		console.log(guestId, guestIdRegexp.test(guestId ?? ''))
+		if (guestId && guestIdRegexp.test(guestId)) {
+			checkInFetcher.submit(
+				{
+					eventId,
+					guestId,
+				},
+				{
+					method: 'POST',
+					encType: 'application/json',
+					action: `/events/${eventId}/guestlist/check-in`,
+				},
+			)
 		}
 	}
+
+	useEffect(() => {
+		if (checkInFetcher.data) {
+			console.log(checkInFetcher.data)
+			disconnectQrScanner(qrScanner.current)
+		}
+	}, [checkInFetcher.data])
+
+	function disconnectQrScanner(scanner: QrScanner | null) {
+		if (scanner) scanner.stop()
+	}
+
+	function disconnectMediaStream(stream: MediaStream | null) {
+		if (stream) stream.getTracks().forEach(track => track.stop())
+	}
+
+	const startVideoFeed = useCallback(
+		async function () {
+			await new Promise(function (res) {
+				setTimeout(res, 100)
+			})
+
+			if (qrScanner.current) {
+				qrScanner.current.stop()
+			}
+
+			const videoEl = document.getElementById(id) as HTMLVideoElement | null
+			if (videoEl) {
+				const deviceStream = await getDeviceMediaStream({audio: false})
+				setStream(deviceStream)
+				videoEl.srcObject = deviceStream
+
+				const newScanner = new QrScanner(videoEl, processGuestIdScan)
+				newScanner.start()
+				qrScanner.current = newScanner
+			}
+		},
+		[id, setStream],
+	)
 
 	useEffect(() => {
 		if (open && !stream) {
 			console.log('starting feed')
 			startVideoFeed()
 		} else if (!open && stream) {
-			console.log('stopping feed')
-			stream.getTracks().forEach(track => track.stop())
+			disconnectMediaStream(stream)
 			setStream(null)
 		}
-	}, [open, stream])
+	}, [open, stream, startVideoFeed])
 
 	return (
 		<Sheet
@@ -61,12 +109,19 @@ export function GuestQRScanner({
 				<SheetHeader className="flex items-center gap-x-2">
 					<SheetTitle>Scan Guest Pass</SheetTitle>
 				</SheetHeader>
-				<video
-					id={id}
-					autoPlay
-					playsInline
-					className="w-[200px] h-auto aspect-square"
-				></video>
+				<div className="relative w-4/5 mt-4 mx-auto max-w-[500px] h-auto aspect-square rounded-3xl overflow-hidden">
+					<img
+						src={qrCodeScannerFrame}
+						alt="qr code scanner"
+						className="absolute left-1/2 top-1/2 w-3/4 h-3/4 -translate-x-1/2 -translate-y-1/2 opacity-75"
+					/>
+					<video
+						id={id}
+						autoPlay
+						playsInline
+						className="w-full h-full object-cover"
+					></video>
+				</div>
 			</SheetContent>
 		</Sheet>
 	)
