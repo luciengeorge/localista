@@ -16,7 +16,7 @@ export default function TemplatesIndex() {
 	return (
 		<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
 			{channels.map(channel => (
-				<Card key={channel.handle}>
+				<Card key={channel.handle} className="flex flex-col justify-between">
 					<CardHeader>
 						<div className="flex items-center gap-3">
 							<div

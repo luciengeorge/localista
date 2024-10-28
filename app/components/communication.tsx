@@ -3,9 +3,9 @@ import {
 	ArrowRight01Icon,
 	EyeIcon,
 	Mail02Icon,
+	MailOpenIcon,
 	SentIcon,
 	UserIcon,
-	WebDesign01Icon,
 } from '@hugeicons/react'
 import {
 	type Communication as CommunicationType,
@@ -79,7 +79,7 @@ export function Communication({
 					<div className="space-y-2">
 						{communication.template.type ? (
 							<Badge variant="primary" className="gap-1">
-								<WebDesign01Icon className="h-5 w-5 text-white" />
+								<MailOpenIcon className="h-5 w-5 text-white" />
 								<span>{capitalCase(communication.template.type)}</span>
 							</Badge>
 						) : null}

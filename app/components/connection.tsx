@@ -1,10 +1,8 @@
 import {CheckmarkBadge01Icon, type HugeiconsProps} from '@hugeicons/react'
-import {Form} from '@remix-run/react'
-import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
-import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
 import {icons, type LoaderReturnType} from '~/routes/settings+/index'
 import {cn, useIsPending} from '~/utils/misc'
+import {Form} from './forms'
 import {ProviderNameSchema} from './provider_connection_form'
 import {Spinner} from './spinner'
 import {Button} from './ui/button'
@@ -46,7 +44,7 @@ export function Connection({
 					<div>
 						<h3 className="text-lg font-semibold">{connection.providerName}</h3>
 						<p className="text-sm text-emerald-600 flex items-center gap-1">
-							Connected{' '}
+							Connected
 							<CheckmarkBadge01Icon className="size-4 fill-emerald-600 text-white" />
 						</p>
 					</div>
@@ -54,8 +52,6 @@ export function Connection({
 			</CardHeader>
 			<CardContent className="flex items-center justify-end">
 				<Form method="post" action={`/auth/${connection.providerName}/delete`}>
-					<AuthenticityTokenInput />
-					<HoneypotInputs />
 					<Button
 						type="submit"
 						className="button flex gap-3 items-center"
