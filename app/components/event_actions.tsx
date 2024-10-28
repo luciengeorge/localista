@@ -118,13 +118,13 @@ export function EventActions({
 				<Card
 					className={cn(
 						'flex flex-col justify-between transition-shadow relative',
-						{grayscale: templateCount === 0},
+						{grayscale: guestCount === 0 || templateCount === 0},
 					)}
 				>
 					<span
 						className={cn(
 							'absolute top-0 flex items-center justify-center right-6 text-9xl h-3/4 text-primary-600/70',
-							templateCount === 0
+							guestCount === 0 || templateCount === 0
 								? 'text-secondary-600/30'
 								: 'text-primary-600/70',
 						)}
@@ -147,7 +147,7 @@ export function EventActions({
 						</div>
 					</CardContent>
 					<CardFooter className="bg-secondary-50 rounded-b-xl items-center justify-center pt-6 text-center">
-						{templateCount === 0 ? (
+						{guestCount === 0 || templateCount === 0 ? (
 							<Button disabled className="w-full">
 								View summary
 							</Button>
