@@ -44,6 +44,8 @@ RUN npm prune --omit=dev
 # Final stage for app image
 FROM base
 
+ENV PORT=8080
+
 # Install packages needed for deployment
 RUN apt-get update -qq && \
     apt-get install --no-install-recommends -y openssl && \
@@ -53,5 +55,5 @@ RUN apt-get update -qq && \
 COPY --from=build /app /app
 
 # Start the server by default, this can be overwritten at runtime
-EXPOSE 3000
+EXPOSE 8080
 CMD [ "npm", "run", "start" ]
