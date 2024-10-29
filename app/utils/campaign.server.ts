@@ -53,10 +53,6 @@ export async function computeSendAt({
 	})
 	if (!communication) return undefined
 
-	const log =
-		communication.guest.id === 'cm2tbm4he0004qpscv8m21mx1' &&
-		communication.template.type === 'FOLLOW_UP'
-
 	const {
 		template,
 		guest: {event},
