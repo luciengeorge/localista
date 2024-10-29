@@ -78,10 +78,14 @@ const convertRowKeys = serverOnly$(
 	(
 		rows: z.infer<typeof RowsSchema>,
 		matches: z.infer<typeof MatchesSchema>,
+		ignoredColumns: string[],
 	) => {
 		return rows.map(row => {
 			const newRow: {[key: string]: any} = {}
 			for (const [header, value] of Object.entries(row)) {
+				if (ignoredColumns.includes(header)) {
+					continue
+				}
 				const field = matches[header]
 				if (field && field in ContactSchema.shape) {
 					newRow[field] = value
@@ -185,18 +189,30 @@ export async function action({request}: ActionFunctionArgs) {
 				})
 				return z.NEVER
 			}
+
 			if (parsedRows.data.length === 0) {
 				throw await redirectWithToast('/contacts/import', {
 					status: 'error',
 					description: 'Nothing to import',
 				})
 			}
+			const contactsSchemaKeys = Object.keys(ContactSchema.shape)
+			const parsedMatchesValues = Object.values(parsedMatches.data).filter(
+				value => value && contactsSchemaKeys.includes(value),
+			)
+			if (parsedMatchesValues.length !== new Set(parsedMatchesValues).size) {
+				ctx.addIssue({
+					path: [''],
+					code: z.ZodIssueCode.custom,
+					message: 'You have duplicate columns',
+				})
+				return z.NEVER
+			}
 			const parsedMatchesKeys = Object.keys(parsedMatches.data)
 			const parsedRowsKeys = Object.keys(parsedRows.data[0])
 			const diff = parsedRowsKeys.filter(
 				key => !parsedMatchesKeys.includes(key),
 			)
-
 			if (diff.length > 0) {
 				ctx.addIssue({
 					path: [''],
@@ -206,7 +222,7 @@ export async function action({request}: ActionFunctionArgs) {
 				return z.NEVER
 			}
 
-			const contacts = convertRowKeys!(rows, matches)
+			const contacts = convertRowKeys!(rows, matches, data.ignoredColumns)
 			const parsedContacts = ContactsSchema.safeParse(contacts)
 			if (!parsedContacts.success) {
 				const errors = parsedContacts.error.errors.map(error => {
@@ -214,7 +230,7 @@ export async function action({request}: ActionFunctionArgs) {
 						typeof error.path[0] === 'string'
 							? parseInt(error.path[0], 10) + 1
 							: error.path[0] + 1
-					return `${error.message} at row ${row} for field ${error.path[1]}`
+					return `${error.path[1]} ${error.message} at row ${row}`
 				})
 				const message =
 					errors.length > 3
@@ -417,6 +433,7 @@ export default function ContactImport() {
 	const [files, setFiles] = useState<Array<File>>([])
 	const fetcher = useFetcher<typeof parseAction>()
 	const ref = useRef<HTMLFormElement>(null)
+	const [ignoredColumns, setIgnoredColumns] = useState<string[]>([])
 	const [form, fields] = useForm({
 		id: 'upload-csv-file',
 		lastResult:
@@ -438,7 +455,7 @@ export default function ContactImport() {
 		if (fetcher.data?.result.info.columns instanceof Array) {
 			return fetcher.data.result.info.columns
 				.map(column => ('name' in column ? column.name : undefined))
-				.filter(Boolean) as Array<string>
+				.filter(Boolean) as string[]
 		}
 		return []
 	}, [fetcher.data?.result, fetcher.data?.status])
@@ -476,6 +493,7 @@ export default function ContactImport() {
 	}
 	const resetState = useCallback(() => {
 		setFiles([])
+		setIgnoredColumns([])
 		form?.reset()
 		fetcher.data = undefined
 	}, [fetcher, form])
@@ -628,6 +646,8 @@ export default function ContactImport() {
 							records={rows}
 							matches={matches}
 							columns={columns}
+							ignoredColumns={ignoredColumns}
+							setIgnoredColumns={setIgnoredColumns}
 						/>
 					</div>
 				</>
