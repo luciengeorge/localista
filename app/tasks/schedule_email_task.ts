@@ -1,7 +1,4 @@
 import {
-	Reference,
-	Relativeness,
-	TemplateType,
 	type Address,
 	type Client,
 	type Contact,
@@ -66,28 +63,8 @@ export const scheduleEmailTask = task({
 
 		for (const communication of guest.communications) {
 			const template = communication.template
-			const invitationCommunication =
-				communication.template.type !== TemplateType.INVITATION &&
-				communication.template.relativeness === Relativeness.IN &&
-				communication.template.reference === Reference.INVITATION_EMAIL
-					? guest.communications.find(
-							c => c.template.type === TemplateType.INVITATION,
-						)
-					: undefined
-
-			const followUpCommunication =
-				communication.template.type !== TemplateType.INVITATION &&
-				communication.template.relativeness === Relativeness.IN &&
-				communication.template.reference === Reference.FOLLOW_UP_EMAIL
-					? guest.communications.find(
-							c => c.template.type === TemplateType.FOLLOW_UP,
-						)
-					: undefined
 			const sendAt = await computeSendAt({
-				template,
-				event,
-				invitationCommunication,
-				followUpCommunication,
+				communicationId: communication.id,
 			})
 			if (!sendAt) {
 				void sendEmailTask.trigger({

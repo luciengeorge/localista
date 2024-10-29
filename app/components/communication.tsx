@@ -1,6 +1,7 @@
 import {
 	ArrowLeft01Icon,
 	ArrowRight01Icon,
+	CheckmarkBadge01Icon,
 	Clock01Icon,
 	EyeIcon,
 	Mail02Icon,
@@ -19,7 +20,7 @@ import {
 	type LoaderReturnType,
 } from '~/routes/events+/$id_+/campaign_.summary'
 import {formatAddress} from '~/utils/event_address'
-import {getEventPublicUrl} from '~/utils/misc'
+import {cn, getEventPublicUrl} from '~/utils/misc'
 import {Mustache} from '~/utils/mustache'
 import {EditGuestCommunicationForm} from './edit_guest_communication_form'
 import {Badge} from './ui/badge'
@@ -77,7 +78,14 @@ export function Communication({
 
 	return (
 		<div className="space-y-4" key={communication.id}>
-			<div className="bg-white p-3 rounded-lg flex flex-col gap-3 h-full">
+			<div
+				className={cn(
+					'bg-white p-3 border-2 border-transparent rounded-lg flex flex-col gap-3 h-full',
+					{
+						'border-emerald-500': fetcher.data?.email?.sentAt,
+					},
+				)}
+			>
 				<div className="flex items-start justify-between">
 					<div className="space-y-2">
 						{communication.template.type ? (
@@ -125,9 +133,9 @@ export function Communication({
 									communication.template.previewText}
 							</span>
 						</div>
-						<div className="flex items-center space-x-2">
+						<div className="flex items-center space-x-2 min-h-6">
 							{isLoading ? (
-								<Skeleton className="h-5 w-48" />
+								<Skeleton className="h-6 w-48" />
 							) : fetcher.data ? (
 								<Badge
 									variant={fetcher.data.email?.sentAt ? 'success' : 'warning'}
@@ -151,7 +159,12 @@ export function Communication({
 							) : null}
 						</div>
 					</div>
-					{communication.messageId ? null : (
+					{communication.messageId ? (
+						<CheckmarkBadge01Icon
+							className="size-6 text-emerald-600"
+							variant="solid"
+						/>
+					) : (
 						<EditGuestCommunicationForm communication={communication} />
 					)}
 				</div>

@@ -27,7 +27,6 @@ export const templatesFetcherKey = 'templates'
 export function EmailTemplate({type}: {type: TemplateType}) {
 	const {template, event, slug, templates, skippedTemplateSelection} =
 		useLoaderData<typeof templateLoader>()
-	console.log(template)
 
 	const fetcher = useFetcher<typeof templatesAction>({key: templatesFetcherKey})
 	const [form, fields] = useForm({
@@ -47,7 +46,6 @@ export function EmailTemplate({type}: {type: TemplateType}) {
 			rawBody: template?.rawBody ? JSON.stringify(template.rawBody) : undefined,
 		},
 		onValidate({formData}) {
-			console.log(parseWithZod(formData, {schema: TemplateFormSchema}))
 			return parseWithZod(formData, {schema: TemplateFormSchema})
 		},
 	})

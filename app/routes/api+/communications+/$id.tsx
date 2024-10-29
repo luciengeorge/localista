@@ -1,6 +1,5 @@
 import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
-import {Reference, Relativeness, TemplateType} from '@prisma/client'
 import {
 	type ActionFunctionArgs,
 	data,
@@ -68,25 +67,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	})
 	invariantResponse(communication, 'Communication not found', {status: 404})
 
-	const template = communication.template
-	const invitationCommunication =
-		communication.template.type !== TemplateType.INVITATION &&
-		communication.template.relativeness === Relativeness.IN &&
-		communication.template.reference === Reference.INVITATION_EMAIL
-			? communication.guest.communications.find(
-					c => c.template.type === TemplateType.INVITATION,
-				)
-			: undefined
-
-	const followUpCommunication =
-		communication.template.type !== TemplateType.INVITATION &&
-		communication.template.relativeness === Relativeness.IN &&
-		communication.template.reference === Reference.FOLLOW_UP_EMAIL
-			? communication.guest.communications.find(
-					c => c.template.type === TemplateType.FOLLOW_UP,
-				)
-			: undefined
-
 	const email = communication.messageId
 		? await prisma.email.findUnique({
 				where: {
@@ -97,10 +77,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		: null
 
 	const sendAt = await computeSendAt({
-		template,
-		event: communication.guest.event,
-		invitationCommunication,
-		followUpCommunication,
+		communicationId: communication.id,
 	})
 
 	return {communication: {...communication, sendAt}, email}
@@ -149,8 +126,4 @@ export async function action({request, params}: ActionFunctionArgs) {
 			description: 'The communication has been updated',
 		}),
 	})
-}
-
-export default function Communication() {
-	return null
 }

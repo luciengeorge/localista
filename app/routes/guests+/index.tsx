@@ -29,7 +29,6 @@ export async function action({request}: ActionFunctionArgs) {
 	await requireUser(request)
 	const formData = await validatePostRequest(request)
 	const submission = parseWithZod(formData, {schema: BulkDeleteGuestsSchema})
-	console.log(submission.reply())
 	if (submission.status !== 'success') {
 		return data(
 			{

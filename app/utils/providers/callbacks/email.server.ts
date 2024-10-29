@@ -21,7 +21,6 @@ export async function handleEmailCallback({
 	const accountId = params.get('account')
 	const account = accountId ? await fetchAccount(accountId) : null
 	const redirectTo = getRedirectCookieValue(request)
-	console.log({redirectTo})
 	const searchParams = redirectTo ? new URLSearchParams({redirectTo}) : null
 	if (!account) {
 		throw await redirectWithToast(

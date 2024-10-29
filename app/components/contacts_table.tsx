@@ -112,10 +112,6 @@ export function ContactsTable({
 		[fetcher, selectedColumns],
 	)
 
-	useEffect(() => {
-		console.log(selectedColumns)
-	}, [selectedColumns])
-
 	function toggleAll() {
 		const newIds = computeNewIds({
 			checked,
