@@ -740,6 +740,133 @@ export default function PublicEvent() {
 									)}
 								</AspectRatio>
 							</div>
+							<Dialog open={rsvpOpen} onOpenChange={setRsvpOpen}>
+								<DialogTrigger
+									className={buttonVariants({
+										variant:
+											rsvped === Rsvp.YES
+												? 'success'
+												: rsvped === Rsvp.NO
+													? 'destructive'
+													: 'primary',
+									})}
+									style={
+										eventConfig
+											? {
+													fontFamily:
+														eventConfig.textFont !== 'default'
+															? `'${eventConfig.textFont.split('#')[0]}', ${eventConfig.textFont.split('#')[1]}`
+															: '',
+													backgroundColor: `${eventConfig.btnColor} !important`,
+													color: `${isHighLuminance(eventConfig.btnColor) ? '#000000' : '#FFFFFF'} !important`,
+												}
+											: {}
+									}
+								>
+									{rsvped === Rsvp.YES ? (
+										<>
+											GOING <CheckmarkCircle02Icon className="ml-2 size-4" />
+										</>
+									) : rsvped === Rsvp.NO ? (
+										<>
+											NOT GOING <CancelCircleIcon className="ml-2 size-4" />
+										</>
+									) : (
+										<>RSVP</>
+									)}
+								</DialogTrigger>
+								<DialogContent>
+									<DialogHeader className="flex-row items-center gap-3">
+										<div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-primary-100 sm:mx-0 sm:h-10 sm:w-10">
+											<Calendar03Icon
+												className="size-6 text-primary-600"
+												aria-hidden="true"
+											/>
+										</div>
+										<DialogTitle className="!m-0">Are you going?</DialogTitle>
+									</DialogHeader>
+									<Form {...getFormProps(form)} method="POST">
+										{fields.token.initialValue ? (
+											<input
+												{...getInputProps(fields.token, {type: 'hidden'})}
+											/>
+										) : null}
+										<input
+											{...getInputProps(fields.eventId, {type: 'hidden'})}
+										/>
+										<Field
+											inputProps={{
+												...getInputProps(fields.email, {type: 'text'}),
+												placeholder: 'Email',
+												autoFocus: true,
+											}}
+											labelProps={{
+												children: 'Email',
+												htmlFor: fields.email.id,
+											}}
+											errors={fields.email.errors}
+										/>
+										<div className="grid grid-cols-2 gap-3">
+											<Field
+												inputProps={{
+													...getInputProps(fields.firstName, {type: 'text'}),
+													placeholder: 'First name',
+												}}
+												labelProps={{
+													children: 'First name',
+													htmlFor: fields.firstName.id,
+												}}
+												errors={fields.firstName.errors}
+												className="col-span-2 sm:col-span-1"
+											/>
+											<Field
+												inputProps={{
+													...getInputProps(fields.lastName, {type: 'text'}),
+													placeholder: 'Last name',
+												}}
+												labelProps={{
+													children: 'Last name',
+													htmlFor: fields.lastName.id,
+												}}
+												errors={fields.lastName.errors}
+												className="col-span-2 sm:col-span-1"
+											/>
+										</div>
+										<div className="grid grid-cols-3 gap-3 place-items-center">
+											<Button
+												type="submit"
+												name="intent"
+												value={Rsvp.YES}
+												className="bg-transparent !text-emerald-600 hover:!text-white hover:bg-emerald-600 border border-emerald-600 size-16 rounded-full outline-emerald-600"
+											>
+												<span className="sr-only">going</span>
+												<Tick02Icon />
+											</Button>
+											<Button
+												type="submit"
+												name="intent"
+												value={Rsvp.MAYBE}
+												variant="default"
+												className="size-16 rounded-full !text-gray-300 hover:!text-gray-900 outline-gray-300"
+											>
+												<span className="sr-only">maybe</span>
+												<UserQuestion02Icon />
+											</Button>
+											<Button
+												type="submit"
+												name="intent"
+												value={Rsvp.NO}
+												variant="link"
+												className="text-destructive hover:bg-destructive-600 hover:text-white size-16 rounded-full border border-destructive outline-destructive"
+											>
+												<span className="sr-only">not going</span>
+												<Cancel01Icon />
+											</Button>
+										</div>
+										<ErrorList errors={form.errors} />
+									</Form>
+								</DialogContent>
+							</Dialog>
 							{event.description ? (
 								<div>
 									<h2
@@ -1116,133 +1243,6 @@ export default function PublicEvent() {
 									</div>
 								) : null}
 							</div>
-							<Dialog open={rsvpOpen} onOpenChange={setRsvpOpen}>
-								<DialogTrigger
-									className={buttonVariants({
-										variant:
-											rsvped === Rsvp.YES
-												? 'success'
-												: rsvped === Rsvp.NO
-													? 'destructive'
-													: 'primary',
-									})}
-									style={
-										eventConfig
-											? {
-													fontFamily:
-														eventConfig.textFont !== 'default'
-															? `'${eventConfig.textFont.split('#')[0]}', ${eventConfig.textFont.split('#')[1]}`
-															: '',
-													backgroundColor: `${eventConfig.btnColor} !important`,
-													color: `${isHighLuminance(eventConfig.btnColor) ? '#000000' : '#FFFFFF'} !important`,
-												}
-											: {}
-									}
-								>
-									{rsvped === Rsvp.YES ? (
-										<>
-											GOING <CheckmarkCircle02Icon className="ml-2 size-4" />
-										</>
-									) : rsvped === Rsvp.NO ? (
-										<>
-											NOT GOING <CancelCircleIcon className="ml-2 size-4" />
-										</>
-									) : (
-										<>RSVP</>
-									)}
-								</DialogTrigger>
-								<DialogContent>
-									<DialogHeader className="flex-row items-center gap-3">
-										<div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-primary-100 sm:mx-0 sm:h-10 sm:w-10">
-											<Calendar03Icon
-												className="size-6 text-primary-600"
-												aria-hidden="true"
-											/>
-										</div>
-										<DialogTitle className="!m-0">Are you going?</DialogTitle>
-									</DialogHeader>
-									<Form {...getFormProps(form)} method="POST">
-										{fields.token.initialValue ? (
-											<input
-												{...getInputProps(fields.token, {type: 'hidden'})}
-											/>
-										) : null}
-										<input
-											{...getInputProps(fields.eventId, {type: 'hidden'})}
-										/>
-										<Field
-											inputProps={{
-												...getInputProps(fields.email, {type: 'text'}),
-												placeholder: 'Email',
-												autoFocus: true,
-											}}
-											labelProps={{
-												children: 'Email',
-												htmlFor: fields.email.id,
-											}}
-											errors={fields.email.errors}
-										/>
-										<div className="grid grid-cols-2 gap-3">
-											<Field
-												inputProps={{
-													...getInputProps(fields.firstName, {type: 'text'}),
-													placeholder: 'First name',
-												}}
-												labelProps={{
-													children: 'First name',
-													htmlFor: fields.firstName.id,
-												}}
-												errors={fields.firstName.errors}
-												className="col-span-2 sm:col-span-1"
-											/>
-											<Field
-												inputProps={{
-													...getInputProps(fields.lastName, {type: 'text'}),
-													placeholder: 'Last name',
-												}}
-												labelProps={{
-													children: 'Last name',
-													htmlFor: fields.lastName.id,
-												}}
-												errors={fields.lastName.errors}
-												className="col-span-2 sm:col-span-1"
-											/>
-										</div>
-										<div className="grid grid-cols-3 gap-3 place-items-center">
-											<Button
-												type="submit"
-												name="intent"
-												value={Rsvp.YES}
-												className="bg-transparent !text-emerald-600 hover:!text-white hover:bg-emerald-600 border border-emerald-600 size-16 rounded-full outline-emerald-600"
-											>
-												<span className="sr-only">going</span>
-												<Tick02Icon />
-											</Button>
-											<Button
-												type="submit"
-												name="intent"
-												value={Rsvp.MAYBE}
-												variant="default"
-												className="size-16 rounded-full !text-gray-300 hover:!text-gray-900 outline-gray-300"
-											>
-												<span className="sr-only">maybe</span>
-												<UserQuestion02Icon />
-											</Button>
-											<Button
-												type="submit"
-												name="intent"
-												value={Rsvp.NO}
-												variant="link"
-												className="text-destructive hover:bg-destructive-600 hover:text-white size-16 rounded-full border border-destructive outline-destructive"
-											>
-												<span className="sr-only">not going</span>
-												<Cancel01Icon />
-											</Button>
-										</div>
-										<ErrorList errors={form.errors} />
-									</Form>
-								</DialogContent>
-							</Dialog>
 						</div>
 					</div>
 				</div>
