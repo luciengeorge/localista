@@ -1,5 +1,6 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {ArrowLeft01Icon, QrCodeIcon} from '@hugeicons/react'
+import {Rsvp} from '@prisma/client'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {Link, useLoaderData} from '@remix-run/react'
 import {useState} from 'react'
@@ -43,9 +44,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	invariantResponse(event, 'Event not found', {status: 404})
 
 	const guests = await prisma.guest.findMany({
-		// ! swap the wheres for prod, no rsvp check for dev testing simplicity
-		// where: {eventId: eventId, rsvp: {in: [Rsvp.MAYBE, Rsvp.YES]}},
-		where: {eventId: eventId},
+		where: {eventId: eventId, rsvp: {in: [Rsvp.MAYBE, Rsvp.YES]}},
 		select: {
 			id: true,
 			eventCheckIns: {
