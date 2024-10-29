@@ -22,7 +22,7 @@ jobs:
         if: always()
         env:
           SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK_URL }}
-          SLACK_TITLE: Localista Deploy Status
+          SLACK_TITLE: Deploy Status
           SLACK_MESSAGE: ${{ job.status }}
           SLACK_COLOR: ${{ job.status }}
           SLACK_USERNAME: Localista
