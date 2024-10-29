@@ -1,7 +1,7 @@
 import {getFormProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {LaptopIcon} from '@hugeicons/react'
-import {type TemplateType} from '@prisma/client'
+import {Relativeness, type TemplateType} from '@prisma/client'
 import {useFetcher, useLoaderData} from '@remix-run/react'
 import {format} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
@@ -24,6 +24,7 @@ export const templatesFetcherKey = 'templates'
 export function EmailTemplate({type}: {type: TemplateType}) {
 	const {template, event, slug, templates, skippedTemplateSelection} =
 		useLoaderData<typeof templateLoader>()
+	console.log(template)
 
 	const fetcher = useFetcher<typeof templatesAction>({key: templatesFetcherKey})
 	const [form, fields] = useForm({
@@ -33,12 +34,17 @@ export function EmailTemplate({type}: {type: TemplateType}) {
 			fetcher.data?.status === 'error' ? fetcher.data?.result : undefined,
 		defaultValue: {
 			...template,
+			type: template?.type ?? type,
+			channel: template?.channel ?? getCommunicationChannel(slug),
+			eventId: template?.eventId ?? event.id,
+			relativeness: template?.relativeness ?? Relativeness.NOW,
 			sendAt: template?.sendAt
 				? format(toZonedTime(template.sendAt, event.timezone), DATE_FORMAT)
 				: undefined,
 			rawBody: template?.rawBody ? JSON.stringify(template.rawBody) : undefined,
 		},
 		onValidate({formData}) {
+			console.log(parseWithZod(formData, {schema: TemplateFormSchema}))
 			return parseWithZod(formData, {schema: TemplateFormSchema})
 		},
 	})

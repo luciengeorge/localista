@@ -33,6 +33,8 @@ export const schema = z.object({
 	RSVP_SECRET: z.string(),
 	POSTHGOG_PROJECT_ID: z.string(),
 	TEMPLATE_SECRET: z.string(),
+	APPSIGNAL_PUSH_API_KEY: z.string(),
+	APPSIGNAL_FRONTEND_KEY: z.string(),
 })
 
 declare global {
@@ -68,6 +70,7 @@ export function getEnv() {
 		MODE: process.env.NODE_ENV,
 		SENTRY_DSN: process.env.SENTRY_DSN,
 		POSTHGOG_PROJECT_ID: process.env.POSTHGOG_PROJECT_ID,
+		APPSIGNAL_FRONTEND_KEY: process.env.APPSIGNAL_FRONTEND_KEY,
 	}
 }
 

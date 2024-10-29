@@ -93,10 +93,7 @@ export default function EventConfigForm({setOpen, previewEventConfig}: Props) {
 			showAttendance: eventConfig?.showAttendance ? 'on' : 'off',
 		},
 		onValidate({formData}) {
-			const parse = parseWithZod(formData, {schema: EventConfigSchema})
-			// ? below for validating the validation 😉
-			// console.log('zod parse client', parse)
-			return parse
+			return parseWithZod(formData, {schema: EventConfigSchema})
 		},
 	})
 

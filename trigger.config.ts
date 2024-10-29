@@ -22,5 +22,6 @@ export default defineConfig({
 				migrate: true,
 			}),
 		],
+		external: ['@appsignal/nodejs'],
 	},
 })

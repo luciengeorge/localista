@@ -1,5 +1,5 @@
 import {parseWithZod} from '@conform-to/zod'
-import {CustomFieldDataType, CustomFieldType} from '@prisma/client'
+import {CustomFieldDataType} from '@prisma/client'
 import {
 	type ActionFunctionArgs,
 	data,
@@ -80,10 +80,12 @@ export async function action({request}: ActionFunctionArgs) {
 	const submission = await parseWithZod(formData, {
 		schema: CustomFieldFormSchema.transform(async (data, ctx) => {
 			const customFieldData = data.customField
+			const label = capitalCase(data.label.trim())
+			const name = camelCase(label)
 			const existingCustomField = await prisma.customField.findFirst({
 				where: {
 					clientId: client.id,
-					OR: [{label: capitalCase(data.label)}, {name: camelCase(data.label)}],
+					OR: [{label}, {name}],
 				},
 				select: {id: true},
 			})
@@ -150,7 +152,6 @@ export async function action({request}: ActionFunctionArgs) {
 				defaultData,
 				label: capitalCase(data.label),
 				name: camelCase(data.label),
-				type: CustomFieldType.CONTACT,
 				clientId: client.id,
 			}
 		}),

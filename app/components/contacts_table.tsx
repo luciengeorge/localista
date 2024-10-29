@@ -12,9 +12,8 @@ import {capitalCase} from 'change-case'
 import {useCallback, useEffect, useRef, useState} from 'react'
 import {match} from 'ts-pattern'
 import {
-	SELECT_CONTACTS_INTENT,
 	TOGGLE_COLUMN_INTENT,
-	type action,
+	type action as contactsAction,
 } from '~/routes/contacts'
 import {type EditableContact} from '~/routes/contacts+/__contact_form'
 import {cn, computeNewIds, isEmpty} from '~/utils/misc'
@@ -26,7 +25,14 @@ import {CustomFieldFormDialog} from './custom_field_form_dialog'
 import {Pagination} from './pagination'
 import {SearchForm} from './search_form'
 import {Button, buttonVariants} from './ui/button'
-import {Popover, PopoverContent, PopoverTrigger} from './ui/popover'
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuLabel,
+	DropdownMenuSeparator,
+	DropdownMenuTrigger,
+} from './ui/dropdown-menu'
 import {Table, TableBody, TableHead, TableHeader, TableRow} from './ui/table'
 
 export const CONTACT_IDS_KEY = 'ids[]'
@@ -49,7 +55,6 @@ export function ContactsTable({
 	visibleCustomFields,
 	children,
 	actions = [],
-	ids,
 }: {
 	visibleColumns: Array<string>
 	hiddenColumns: Array<string>
@@ -64,27 +69,24 @@ export function ContactsTable({
 	>
 	children?: React.ReactNode
 	actions?: Array<Action>
-	ids: Set<string>
 }) {
 	const [contactId, setContactId] = useState<string | null>(null)
 	const [indeterminate, setIndeterminate] = useState(false)
 	const [checked, setChecked] = useState(false)
-	const [selectedContactIds, setSelectedContactIds] = useState<Set<string>>(
-		new Set(ids),
-	)
+	const [selectedContactIds, setSelectedContactIds] = useState<string[]>([])
 	const [customFieldDialogOpen, setCustomFieldDialogOpen] = useState(false)
 	const [selectedColumns, setSelectedColumns] = useState(hiddenColumns)
-	const fetcher = useFetcher<typeof action>({
-		key: TOGGLE_COLUMN_INTENT,
-	})
 	const checkbox = useRef<HTMLInputElement>(null)
 	const contactIds = contacts.map(contact => contact.id)
-	const contactsFetcher = useFetcher<typeof action>({key: TOGGLE_COLUMN_INTENT})
+	const fetcher = useFetcher<typeof contactsAction>({
+		key: TOGGLE_COLUMN_INTENT,
+	})
 
 	const handleOnClick = useCallback(
-		(event: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
+		(event: Event) => {
 			event.preventDefault()
-			const value = event.currentTarget.dataset.value as string
+			const element = event.target as HTMLButtonElement
+			const value = element.dataset.value as string
 			setSelectedColumns(prev => {
 				if (prev.includes(value)) {
 					const index = prev.indexOf(value)
@@ -110,6 +112,10 @@ export function ContactsTable({
 		[fetcher, selectedColumns],
 	)
 
+	useEffect(() => {
+		console.log(selectedColumns)
+	}, [selectedColumns])
+
 	function toggleAll() {
 		const newIds = computeNewIds({
 			checked,
@@ -119,18 +125,6 @@ export function ContactsTable({
 		})
 		setSelectedContactIds(newIds)
 
-		contactsFetcher.submit(
-			{
-				contactIds: [...newIds],
-				intent: SELECT_CONTACTS_INTENT,
-			},
-			{
-				method: 'POST',
-				encType: 'application/json',
-				action: '/contacts',
-			},
-		)
-
 		setChecked(!checked && !indeterminate)
 		setIndeterminate(false)
 	}
@@ -139,7 +133,8 @@ export function ContactsTable({
 		if (!checkbox.current) return
 
 		const isIndeterminate =
-			selectedContactIds.size > 0 && selectedContactIds.size < contacts.length
+			selectedContactIds.length > 0 &&
+			selectedContactIds.length < contacts.length
 		setChecked(diff(contactIds, [...selectedContactIds])?.length === 0)
 		setIndeterminate(isIndeterminate)
 		checkbox.current.indeterminate = isIndeterminate
@@ -157,49 +152,36 @@ export function ContactsTable({
 				</div>
 				<div className="mt-4 md:mt-0 flex gap-3 shrink-0 justify-end">
 					{actions.length > 0 ? (
-						<Popover>
-							<PopoverTrigger
+						<DropdownMenu>
+							<DropdownMenuTrigger
 								className={cn(buttonVariants({variant: 'default'}), 'gap-3')}
 							>
 								<span>More</span> <ArrowDown01Icon className="size-3" />
-							</PopoverTrigger>
-							<PopoverContent>
-								{actions.map((action, index) =>
-									match(action)
-										.with({type: 'link'}, ({to, text, id}) => (
-											<Link
-												to={to}
-												key={id}
-												className={cn(
-													'block px-4 py-2 text-sm hover:bg-gray-100 hover:text-gray-900 text-gray-700',
-													{'rounded-t-md': index === 0},
-													{'rounded-b-md': index === actions.length - 1},
-												)}
-											>
-												{text}
-											</Link>
-										))
-										.with({type: 'button'}, ({text, onClick, id}) => (
-											<button
-												type="button"
-												onClick={onClick}
-												key={id}
-												className={cn(
-													'block w-full px-4 py-2 text-sm text-left hover:bg-gray-100 hover:text-gray-900 text-gray-700 ring-0 outline-0',
-													{'rounded-t-md': index === 0},
-													{'rounded-b-md': index === actions.length - 1},
-												)}
-											>
-												{text}
-											</button>
-										))
-										.exhaustive(),
-								)}
-							</PopoverContent>
-						</Popover>
+							</DropdownMenuTrigger>
+							<DropdownMenuContent>
+								{actions.map((action, index) => (
+									<DropdownMenuItem
+										key={action.id}
+										asChild
+										className="cursor-pointer"
+									>
+										{match(action)
+											.with({type: 'link'}, ({to, text, id}) => (
+												<Link to={to}>{text}</Link>
+											))
+											.with({type: 'button'}, ({text, onClick, id}) => (
+												<button type="button" onClick={onClick}>
+													{text}
+												</button>
+											))
+											.exhaustive()}
+									</DropdownMenuItem>
+								))}
+							</DropdownMenuContent>
+						</DropdownMenu>
 					) : null}
-					<Popover>
-						<PopoverTrigger
+					<DropdownMenu>
+						<DropdownMenuTrigger
 							className={cn(
 								buttonVariants({variant: 'outline'}),
 								'gap-3 hidden md:flex',
@@ -207,27 +189,19 @@ export function ContactsTable({
 						>
 							<FilterHorizontalIcon className="size-4" aria-hidden="true" />
 							View
-						</PopoverTrigger>
+						</DropdownMenuTrigger>
 
-						<PopoverContent align="end">
-							<div className="px-4 py-3 bg-gray-100 rounded-t-lg">
-								<p className="text-sm">Toggle columns</p>
-							</div>
-							<div className="py-1">
-								{columns.map(column => (
-									<button
-										key={column}
-										type="button"
-										onClick={handleOnClick}
-										data-value={column}
-										className={cn(
-											'flex justify-between w-full px-4 py-2 text-sm text-left hover:bg-gray-100 hover:text-gray-900 text-gray-700 gap-3',
-											{
-												'!line-through !text-gray-500':
-													hiddenColumns.includes(column),
-											},
-										)}
-									>
+						<DropdownMenuContent align="end">
+							<DropdownMenuLabel>Toggle columns</DropdownMenuLabel>
+							<DropdownMenuSeparator />
+							{columns.map(column => (
+								<DropdownMenuItem
+									asChild
+									key={column}
+									className="justify-between w-full gap-3"
+									onSelect={handleOnClick}
+								>
+									<button type="button" data-value={column}>
 										{capitalCase(column)}
 										{hiddenColumns.includes(column) ? (
 											<ViewOffIcon className="size-4" />
@@ -235,10 +209,10 @@ export function ContactsTable({
 											<ViewIcon className="size-4 text-primary" />
 										)}
 									</button>
-								))}
-							</div>
-						</PopoverContent>
-					</Popover>
+								</DropdownMenuItem>
+							))}
+						</DropdownMenuContent>
+					</DropdownMenu>
 				</div>
 			</div>
 			{isEmpty(contacts) ? (
@@ -339,8 +313,8 @@ export function ContactsTable({
 					</div>
 					<div className="flex items-center justify-between w-full py-8">
 						<span className="shrink-0">
-							{selectedContactIds.size > 0
-								? `${selectedContactIds.size} contact${selectedContactIds.size === 1 ? '' : 's'} selected`
+							{selectedContactIds.length > 0
+								? `${selectedContactIds.length} contact${selectedContactIds.length === 1 ? '' : 's'} selected`
 								: null}
 						</span>
 						<Pagination pagination={pagination} base="/contacts" />

@@ -50,6 +50,13 @@ import {Carousel} from '~/components/ui/carousel.tsx'
 import {validatePostRequest} from '~/utils/forms.server.ts'
 import {useIsPending} from '~/utils/misc.tsx'
 
+export const NOT_ALLOWED_COMPANY_NAMES = [
+	/.*localista.*/i,
+	/.*www.*/i,
+	/.*app.*/,
+	/.*email.*/,
+]
+
 export const meta: MetaFunction = ({matches}) => {
 	const parentMeta = matches
 		.flatMap(match => match.meta ?? [])
@@ -138,16 +145,28 @@ export async function action({request}: ActionFunctionArgs) {
 				where: {email: data.email},
 				select: {email: true, id: true},
 			})
-
+			const companyName = data.companyName.trim()
+			const notAllowedName = NOT_ALLOWED_COMPANY_NAMES.some(name =>
+				companyName.match(name),
+			)
+			if (notAllowedName) {
+				ctx.addIssue({
+					path: ['companyName'],
+					code: z.ZodIssueCode.custom,
+					message: 'Company name is not allowed',
+				})
+				return z.NEVER
+			}
 			if (existingUser) {
 				ctx.addIssue({
 					path: [''],
 					code: z.ZodIssueCode.custom,
-					message: 'Email is already takecookies/n',
+					message: 'Email is already taken',
 				})
 				return z.NEVER
 			}
-			const clientSlug = kebabCase(data.companyName.trim())
+
+			const clientSlug = kebabCase(companyName)
 			const existingClient = await prisma.client.findUnique({
 				where: {slug: clientSlug},
 				select: {id: true},
@@ -155,7 +174,7 @@ export async function action({request}: ActionFunctionArgs) {
 			if (existingClient && !clientId) {
 				ctx.addIssue({
 					path: ['companyName'],
-					message: 'Company name is already exists',
+					message: 'Company name is already taken',
 					code: z.ZodIssueCode.custom,
 				})
 				return z.NEVER
@@ -280,6 +299,7 @@ export default function Onboarding() {
 										...getInputProps(fields.firstName, {type: 'text'}),
 										placeholder: 'Enter your firstname',
 										autoComplete: 'given-name',
+										autoFocus: true,
 									}}
 									labelProps={{
 										htmlFor: fields.firstName.id,

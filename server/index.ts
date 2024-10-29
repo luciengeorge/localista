@@ -17,7 +17,7 @@ const MODE = process.env.NODE_ENV ?? 'development'
 const IS_PROD = MODE === 'production'
 const IS_DEV = MODE === 'development'
 
-if (IS_PROD && process.env.SENTRY_DSN) {
+if (IS_PROD) {
 	void import('../instrumentation.server.mjs').then(({init}) => init())
 }
 

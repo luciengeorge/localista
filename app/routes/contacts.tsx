@@ -1,5 +1,4 @@
 import {File02Icon, UserAdd02Icon, UserGroupIcon} from '@hugeicons/react'
-import {CustomFieldType} from '@prisma/client'
 import {
 	data,
 	type ActionFunctionArgs,
@@ -23,8 +22,6 @@ import {Card, CardContent, CardFooter, CardHeader} from '~/components/ui/card'
 import {requireUser} from '~/utils/auth.server.ts'
 import {fetchContacts} from '~/utils/contacts.server'
 import {
-	contactsCookieKey,
-	contactsStorage,
 	crmCookieKey,
 	crmStorage,
 	getCrmExpirationDate,
@@ -37,19 +34,55 @@ import {ContactSchema} from './contacts_+/import'
 export const PAGE_SIZE = 30
 export const BASE = 10
 export const TOGGLE_COLUMN_INTENT = 'toggle-columns'
-export const SELECT_CONTACTS_INTENT = 'select-contacts'
 
-export const ContactsActionSchema = z
-	.object({
-		intent: z.literal(TOGGLE_COLUMN_INTENT),
-		columns: z.array(z.string()),
-	})
-	.or(
-		z.object({
-			intent: z.literal(SELECT_CONTACTS_INTENT),
-			contactIds: z.array(z.string()),
-		}),
-	)
+const actions = [
+	{
+		type: 'link',
+		to: '/contacts/new',
+		text: 'Add contact',
+		id: 'add-contact',
+	},
+	{
+		type: 'link',
+		to: '/contacts/import',
+		text: 'Import contacts',
+		id: 'import-contacts',
+	},
+	{
+		type: 'link',
+		to: '/groups/new',
+		text: 'New Group',
+		id: 'new-group',
+	},
+] as Array<Action>
+const createFlows = [
+	{
+		id: 'sample-contacts',
+		title: 'Start with 10 sample contacts',
+		icon: UserGroupIcon,
+		to: '/api/contacts/sample',
+		cta: 'Start',
+	},
+	{
+		id: 'add-contact',
+		title: 'Add a contact manually',
+		icon: UserAdd02Icon,
+		to: '/contacts/new',
+		cta: 'Add contact',
+	},
+	{
+		id: 'import-contacts',
+		title: 'Import contacts from a CSV file',
+		icon: File02Icon,
+		to: '/contacts/import',
+		cta: 'Import',
+	},
+]
+
+export const ContactsActionSchema = z.object({
+	intent: z.literal(TOGGLE_COLUMN_INTENT),
+	columns: z.array(z.string()),
+})
 
 function useHiddenColumns() {
 	const data = useLoaderData<typeof loader>()
@@ -71,15 +104,6 @@ function useVisibleColumns() {
 			!hiddenColumns.includes(col) &&
 			!data.customFields.some(cf => cf.name === col),
 	)
-}
-
-function useSelectedContactIds() {
-	const data = useLoaderData<typeof loader>()
-	const fetcher = useFetcher<typeof action>({key: SELECT_CONTACTS_INTENT})
-	if (fetcher.data?.intent === SELECT_CONTACTS_INTENT)
-		return fetcher.data.contactIds
-
-	return data.selectedContactIds
 }
 
 export const meta: MetaFunction<typeof loader> = ({matches}) => {
@@ -122,7 +146,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const customFields = await prisma.customField.findMany({
 		where: {
 			clientId: client.id,
-			type: CustomFieldType.CONTACT,
 		},
 		select: {
 			id: true,
@@ -144,7 +167,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			!hiddenColumns.includes(col) && !customFields.some(cf => cf.name === col),
 	)
 
-	const {contacts, totalPages, selectedContactIds} = await fetchContacts(
+	const {contacts, totalPages} = await fetchContacts(
 		request,
 		params,
 		visibleCustomFields,
@@ -162,7 +185,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		columns,
 		visibleColumns,
 		hiddenColumns,
-		selectedContactIds,
 	}
 }
 
@@ -181,43 +203,17 @@ export async function action({request}: ActionFunctionArgs) {
 		})
 	}
 
-	switch (parsedBody.data.intent) {
-		case TOGGLE_COLUMN_INTENT:
-			const columns = parsedBody.data.columns
-			const crmSession = await crmStorage.getSession(
-				request.headers.get('cookie'),
-			)
-			crmSession.set(crmCookieKey, JSON.stringify(columns))
+	const columns = parsedBody.data.columns
+	const crmSession = await crmStorage.getSession(request.headers.get('cookie'))
+	crmSession.set(crmCookieKey, JSON.stringify(columns))
 
-			return data({intent: TOGGLE_COLUMN_INTENT, columns} as const, {
-				headers: {
-					'set-cookie': await crmStorage.commitSession(crmSession, {
-						expires: getCrmExpirationDate(),
-					}),
-				},
-			})
-		case SELECT_CONTACTS_INTENT:
-			const contactIds = parsedBody.data.contactIds
-			const contactsSession = await contactsStorage.getSession(
-				request.headers.get('cookie'),
-			)
-			contactsSession.set(contactsCookieKey, JSON.stringify(contactIds))
-			return data({intent: SELECT_CONTACTS_INTENT, contactIds} as const, {
-				headers: {
-					'set-cookie': await contactsStorage.commitSession(contactsSession, {
-						expires: getCrmExpirationDate(),
-					}),
-				},
-			})
-		default:
-			throw data({status: 'error', error: null} as const, {
-				headers: await createToastHeaders({
-					status: 'error',
-					title: 'Error',
-					description: 'Action not supported',
-				}),
-			})
-	}
+	return data({intent: TOGGLE_COLUMN_INTENT, columns} as const, {
+		headers: {
+			'set-cookie': await crmStorage.commitSession(crmSession, {
+				expires: getCrmExpirationDate(),
+			}),
+		},
+	})
 }
 
 export default function Contacts() {
@@ -225,52 +221,8 @@ export default function Contacts() {
 		useLoaderData<typeof loader>()
 	const hiddenColumns = useHiddenColumns()
 	const visibleColumns = useVisibleColumns()
-	const selectedContactIds = useSelectedContactIds()
 	const isPending = useIsPending()
 	const isLoading = useSpinDelay(isPending)
-	const actions = [
-		{
-			type: 'link',
-			to: '/contacts/new',
-			text: 'Add contact',
-			id: 'add-contact',
-		},
-		{
-			type: 'link',
-			to: '/contacts/import',
-			text: 'Import contacts',
-			id: 'import-contacts',
-		},
-		{
-			type: 'link',
-			to: '/groups/new',
-			text: 'New Group',
-			id: 'new-group',
-		},
-	] as Array<Action>
-	const createFlows = [
-		{
-			id: 'sample-contacts',
-			title: 'Start with 10 sample contacts',
-			icon: UserGroupIcon,
-			to: '/api/contacts/sample',
-			cta: 'Start',
-		},
-		{
-			id: 'add-contact',
-			title: 'Add a contact manually',
-			icon: UserAdd02Icon,
-			to: '/contacts/new',
-			cta: 'Add contact',
-		},
-		{
-			id: 'import-contacts',
-			title: 'Import contacts from a CSV file',
-			icon: File02Icon,
-			to: '/contacts/import',
-			cta: 'Import',
-		},
-	]
 
 	return (
 		<div className="flex flex-col h-[calc(100dvh-172px)]">
@@ -282,14 +234,13 @@ export default function Contacts() {
 				columns={columns}
 				pagination={pagination}
 				visibleCustomFields={visibleCustomFields}
-				ids={selectedContactIds}
 				actions={actions}
 			>
 				<EmptyState>
 					<div className="flex flex-col items-center justify-center gap-10">
-						<h2>
-							Welcome {capitalCase(user.firstName)} 👋 Let's add your first
-							contacts
+						<h2 className="text-center">
+							Welcome {capitalCase(user.firstName)} 👋 <br />
+							Let's add your first contacts
 						</h2>
 						<div className="grid grid-cols-1 md:grid-cols-3 gap-6">
 							{createFlows.map(flow => (

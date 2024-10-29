@@ -71,11 +71,21 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 		const fallbackId = useId()
 		const id = inputProps.id ?? fallbackId
 		const errorId = errors?.length ? `${id}-error` : undefined
-		const {className: inputClassName} = inputProps
+		const {className: inputClassName, required, type} = inputProps
 
 		return (
 			<div className={className}>
-				<Label htmlFor={id} {...labelProps} />
+				<div>
+					<Label htmlFor={id} {...labelProps} />
+					{required && type !== 'hidden' ? (
+						<abbr
+							title="required"
+							className="no-underline ml-1 text-primary text-lg"
+						>
+							*
+						</abbr>
+					) : null}
+				</div>
 				<div className={cn('mt-2 relative', labelWrapperClassName)}>
 					{prefix ? (
 						<div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
@@ -130,10 +140,21 @@ export const TextareaField = React.forwardRef<
 	const fallbackId = useId()
 	const id = textareaProps.id ?? textareaProps.name ?? fallbackId
 	const errorId = errors?.length ? `${id}-error` : undefined
+	const required = textareaProps.required
 
 	return (
 		<div className={className}>
-			<Label htmlFor={id} {...labelProps} />
+			<div>
+				<Label htmlFor={id} {...labelProps} />
+				{required ? (
+					<abbr
+						title="required"
+						className="no-underline ml-1 text-primary text-lg"
+					>
+						*
+					</abbr>
+				) : null}
+			</div>
 			<div className={cn('mt-2', wrapperClassName)}>
 				<Textarea
 					id={id}
@@ -170,9 +191,21 @@ export const TipTapEditorField = React.forwardRef<
 		const fallbackId = useId()
 		const id = textareaProps.id ?? textareaProps.name ?? fallbackId
 		const errorId = errors?.length ? `${id}-error` : undefined
+		const required = textareaProps.required
+
 		return (
 			<div className={className}>
-				<Label htmlFor={id} {...labelProps} />
+				<div>
+					<Label htmlFor={id} {...labelProps} />
+					{required ? (
+						<abbr
+							title="required"
+							className="no-underline ml-1 text-primary text-lg"
+						>
+							*
+						</abbr>
+					) : null}
+				</div>
 				<div className={cn('mt-2', wrapperClassName)}>
 					<TipTapEditor
 						aria-invalid={errorId ? true : undefined}
@@ -213,7 +246,7 @@ export function CheckboxField({
 	errorsClassName?: string
 }) {
 	const fallbackId = useId()
-	const {key, defaultChecked, ...checkboxProps} = buttonProps
+	const {key, defaultChecked, required, ...checkboxProps} = buttonProps
 	const checkedValue = buttonProps.value ?? 'on'
 	const input = useInputControl({
 		key,
@@ -226,7 +259,7 @@ export function CheckboxField({
 
 	return (
 		<div className={className}>
-			<div className={cn('flex gap-2', wrapper?.className)}>
+			<div className={cn('flex items-center gap-2', wrapper?.className)}>
 				<Checkbox
 					id={id}
 					{...checkboxProps}
@@ -249,11 +282,21 @@ export function CheckboxField({
 					}}
 					type="button"
 				/>
-				<Label
-					htmlFor={id}
-					{...labelProps}
-					className="self-center text-body-xs text-muted-foreground"
-				/>
+				<div>
+					<Label
+						htmlFor={id}
+						{...labelProps}
+						className="self-center text-body-xs text-muted-foreground"
+					/>
+					{required ? (
+						<abbr
+							title="required"
+							className="no-underline ml-1 text-primary text-lg"
+						>
+							*
+						</abbr>
+					) : null}
+				</div>
 			</div>
 			<div className={cn('px-4 pb-3 pt-1', errorsClassName)}>
 				{errorId ? <ErrorList id={errorId} errors={errors} /> : null}
@@ -281,6 +324,7 @@ export function ComboboxField({
 }) {
 	const fallbackId = useId()
 	const id = inputProps.id ?? fallbackId
+	const required = inputProps.required
 	const errorId = errors?.length ? `${id}-error` : undefined
 	const [selected, setSelected] = useState<Array<ComboboxRecord>>([])
 	const {onChange, ...comboProps} = comboBoxProps
@@ -339,7 +383,17 @@ export function ComboboxField({
 			>
 				{({activeOption}) => (
 					<>
-						<Label htmlFor={id} {...labelProps} />
+						<div>
+							<Label htmlFor={id} {...labelProps} />
+							{required ? (
+								<abbr
+									title="required"
+									className="no-underline ml-1 text-primary text-lg"
+								>
+									*
+								</abbr>
+							) : null}
+						</div>
 						<div className="relative mt-2">
 							<ComboboxInput<ComboboxRecord[]>
 								id={id}

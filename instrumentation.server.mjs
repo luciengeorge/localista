@@ -1,4 +1,6 @@
+import {Appsignal} from '@appsignal/nodejs'
 import * as Sentry from '@sentry/remix'
+import {RemixInstrumentation} from 'opentelemetry-instrumentation-remix'
 
 export function init() {
 	Sentry.init({
@@ -34,5 +36,12 @@ export function init() {
 			}
 			return event
 		},
+	})
+
+	new Appsignal({
+		active: process.env.NODE_ENV === 'production',
+		name: 'Localista',
+		pushApiKey: process.env.APPSIGNAL_PUSH_API_KEY,
+		additionalInstrumentations: [new RemixInstrumentation()],
 	})
 }

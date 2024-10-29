@@ -75,6 +75,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		where: {id: eventId},
 		select: {
 			id: true,
+			campaignSentAt: true,
 			title: true,
 			description: true,
 			startDate: true,
@@ -179,6 +180,12 @@ export async function action({request, params}: ActionFunctionArgs) {
 	const eventId = params.id
 	invariantResponse(eventId, 'No event id provided', {status: 400})
 
+	const event = await prisma.event.findUnique({
+		where: {id: eventId, campaignSentAt: null},
+		select: {id: true},
+	})
+	invariantResponse(event, 'You are not authorized', {status: 401})
+
 	const emailAccount = await prisma.emailAccount.findUnique({
 		where: {
 			userId: user.id,
@@ -195,6 +202,13 @@ export async function action({request, params}: ActionFunctionArgs) {
 			}),
 		})
 	}
+
+	await prisma.event.update({
+		where: {id: eventId},
+		data: {
+			campaignSentAt: new Date(),
+		},
+	})
 
 	void launchCampaignTask.trigger({
 		eventId,
@@ -234,14 +248,15 @@ export default function Campaign() {
 					<ArrowLeft01Icon className="size-4" />
 					<span>back to event</span>
 				</Link>
+			</div>
+			<div>
 				<Link
-					to={`/events/${event.id}/templates`}
+					to={`/events/${event.id}/campaign`}
 					className={buttonVariants({variant: 'outline'})}
 				>
-					Previous
+					Back to campaign
 				</Link>
 			</div>
-
 			<div className="flex items-center justify-between">
 				<H1>Review the campaign</H1>
 				<div className="flex items-center justify-end gap-3">
@@ -253,20 +268,26 @@ export default function Campaign() {
 					</Link>
 
 					{emailAccount?.email ? (
-						<Form method="POST">
-							<Button
-								variant="primary"
-								disabled={!emailAccount?.email}
-								className="gap-2"
-							>
-								Launch Campaign{' '}
-								{emailAccount?.email ? (
-									<SentIcon className="size-4" />
-								) : (
-									<UnavailableIcon className="size-4" />
-								)}
+						event.campaignSentAt ? (
+							<Button variant="primary" disabled>
+								Campaign launched
 							</Button>
-						</Form>
+						) : (
+							<Form method="POST">
+								<Button
+									variant="primary"
+									disabled={!emailAccount?.email}
+									className="gap-2"
+								>
+									Launch Campaign{' '}
+									{emailAccount?.email ? (
+										<SentIcon className="size-4" />
+									) : (
+										<UnavailableIcon className="size-4" />
+									)}
+								</Button>
+							</Form>
+						)
 					) : (
 						<TooltipProvider>
 							<Tooltip>
