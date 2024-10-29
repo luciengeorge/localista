@@ -271,11 +271,12 @@ function Header({
 	const headerId = header.column.columnDef.id || undefined
 	const matched = headerId ? Boolean(matches[headerId]) : false
 	const headerValue = matched && headerId ? matches[headerId] : 'Select Field'
+	const allowHide = !['channel', 'firstName', 'lastName', 'email'].includes(
+		headerValue,
+	)
 	const [open, setOpen] = useState(false)
 
-	const isIgnored = headerId
-		? ignoredColumns.includes(headerId)
-		: true
+	const isIgnored = headerId ? ignoredColumns.includes(headerId) : true
 
 	if (isIgnored) return null
 
@@ -291,22 +292,24 @@ function Header({
 				<div className="flex items-center justify-center gap-3">
 					<div className="flex items-center gap-1">
 						{flexRender(header.column.columnDef.header, header.getContext())}
-						<button
-							type="button"
-							className="text-xs text-destructive"
-							onClick={() => {
-								setIgnoredColumns(prev => {
-									if (headerId) {
-										return [...prev, headerId]
-									} else {
-										return prev
-									}
-								})
-							}}
-						>
-							<span className="sr-only">ignore column</span>
-							<Cancel01Icon className="size-3" variant="solid" />
-						</button>
+						{allowHide ? (
+							<button
+								type="button"
+								className="text-xs text-destructive"
+								onClick={() => {
+									setIgnoredColumns(prev => {
+										if (headerId) {
+											return [...prev, headerId]
+										} else {
+											return prev
+										}
+									})
+								}}
+							>
+								<span className="sr-only">ignore column</span>
+								<Cancel01Icon className="size-3" variant="solid" />
+							</button>
+						) : null}
 					</div>
 					<ArrowRight02Icon className="size-3 shrink-0" />
 					<DropdownMenu open={open} onOpenChange={setOpen}>
