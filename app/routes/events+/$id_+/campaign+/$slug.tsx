@@ -433,7 +433,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 		})
 
 		if (template && guests.length > 0) {
-			void upsertCommunicationTask.batchTrigger(
+			await upsertCommunicationTask.batchTrigger(
 				guests
 					.filter(guest => guest.channel === template.channel)
 					.map(guest => ({

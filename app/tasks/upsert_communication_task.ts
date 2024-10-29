@@ -26,7 +26,7 @@ export const upsertCommunicationTask = task({
 		const communication = await prisma.communication.upsert({
 			where: {
 				guestId_templateId: {
-					guestId: guestId,
+					guestId,
 					templateId: template.id,
 				},
 			},
