@@ -16,7 +16,6 @@ import {
 	type action as templatesAction,
 } from '~/routes/events+/$id_+/campaign+/$slug'
 import {DATE_FORMAT} from '~/routes/events+/__event_form'
-import {useIsPending} from '~/utils/misc'
 import {EmailTemplateFieldset} from './email_template_fieldset'
 import {Spinner} from './spinner'
 import {TemplateSelectionForm} from './template_selection_form'
@@ -50,7 +49,7 @@ export function EmailTemplate({type}: {type: TemplateType}) {
 		},
 	})
 	const isHydrated = useHydrated()
-	const isFormPending = useIsPending()
+	const isFormPending = fetcher.state !== 'idle'
 	const isFormLoading = useSpinDelay(isFormPending)
 
 	if (!isHydrated) {

@@ -112,48 +112,12 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 					id: true,
 					channel: true,
 					rsvp: true,
-					communications: {
-						select: {
-							id: true,
-							channel: true,
-							messageId: true,
-							body: true,
-							rawBody: true,
-							subject: true,
-							previewText: true,
-							template: {
-								select: {
-									id: true,
-									channel: true,
-									body: true,
-									rawBody: true,
-									subject: true,
-									previewText: true,
-									type: true,
-								},
-							},
-						},
-						orderBy: {template: {type: 'asc'}},
-					},
+					communications: {select: {id: true}, where: {NOT: {messageId: null}}},
 					contact: {
 						select: {
 							id: true,
 							firstName: true,
 							lastName: true,
-							email: true,
-							preferredCommunicationChannel: true,
-							phone: true,
-							instagramHandle: true,
-							contactTags: {
-								select: {
-									id: true,
-									tag: {
-										select: {
-											name: true,
-										},
-									},
-								},
-							},
 							image: {
 								select: {
 									id: true,
@@ -161,6 +125,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 										select: {
 											url: true,
 										},
+										take: 1,
 									},
 								},
 							},
@@ -203,7 +168,81 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		? event.guests.find(guest => guest.id === guestId)
 		: null
 
-	return {event, emailAccount, user, selectedGuest}
+	const communications = selectedGuest?.id
+		? prisma.communication
+				.findMany({
+					where: {
+						guestId: selectedGuest.id,
+					},
+					select: {
+						id: true,
+						channel: true,
+						messageId: true,
+						body: true,
+						rawBody: true,
+						subject: true,
+						previewText: true,
+						template: {
+							select: {
+								id: true,
+								channel: true,
+								body: true,
+								rawBody: true,
+								subject: true,
+								previewText: true,
+								type: true,
+							},
+						},
+					},
+					orderBy: {template: {type: 'asc'}},
+				})
+				.then(res => res)
+		: []
+	const selectedContact = selectedGuest?.id
+		? prisma.contact
+				.findUnique({
+					where: {id: selectedGuest.contact.id},
+					select: {
+						email: true,
+						firstName: true,
+						lastName: true,
+						instagramHandle: true,
+						phone: true,
+						preferredCommunicationChannel: true,
+						image: {
+							select: {
+								id: true,
+								variants: {
+									select: {
+										url: true,
+									},
+									take: 1,
+								},
+							},
+						},
+						contactTags: {
+							select: {
+								id: true,
+								tag: {
+									select: {
+										name: true,
+									},
+								},
+							},
+						},
+					},
+				})
+				.then(res => res)
+		: null
+
+	return {
+		event,
+		emailAccount,
+		user,
+		communications,
+		selectedGuest,
+		selectedContact,
+	}
 }
 
 export async function action({request, params}: ActionFunctionArgs) {

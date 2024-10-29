@@ -28,13 +28,14 @@ import {Skeleton} from './ui/skeleton'
 
 export function Communication({
 	communication,
+	contact,
 }: {
-	communication: LoaderReturnType['event']['guests'][number]['communications'][number]
+	communication: Awaited<LoaderReturnType['communications']>[number]
+	contact: Awaited<LoaderReturnType['selectedContact']>
 }) {
-	const {event, selectedGuest, user, emailAccount} =
-		useLoaderData<typeof campaignLoader>()
+	const {event, user, emailAccount} = useLoaderData<typeof campaignLoader>()
+
 	const fetcher = useFetcher<typeof communicationLoader>()
-	const contact = selectedGuest?.contact
 	const ref = useRef<HTMLIFrameElement>(null)
 	const adjustSize = useCallback(() => {
 		if (!ref.current) return
