@@ -1,7 +1,7 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {ArrowLeft01Icon} from '@hugeicons/react'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
-import {Link, Outlet, useLoaderData} from '@remix-run/react'
+import {Link, useLoaderData} from '@remix-run/react'
 import {H1} from '~/components/h1'
 import {requireUser} from '~/utils/auth.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
@@ -55,7 +55,7 @@ export default function Dashbaord() {
 				</Link>
 			</div>
 			<H1 className="mb-3">Dashboard</H1>
-			<Outlet />
+			{/* <Outlet /> */}
 		</div>
 	)
 }
