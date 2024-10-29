@@ -220,8 +220,6 @@ export const action = serverOnly$(async function ({
 				}
 			}
 
-			console.log(data.description)
-
 			return {
 				...data,
 				id: eventId || '__new_event__',
