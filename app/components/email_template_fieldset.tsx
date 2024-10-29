@@ -74,10 +74,8 @@ export function EmailTemplateFieldset({
 	const formFetcher = useFetcher<typeof templatesAction>({
 		key: templatesFetcherKey,
 	})
-	const isPending =
-		fetcher.state === 'loading' || fetcher.state === 'submitting'
-	const isFormPending =
-		formFetcher.state === 'loading' || formFetcher.state === 'submitting'
+	const isPending = fetcher.state !== 'idle'
+	const isFormPending = formFetcher.state !== 'idle'
 	const isFormLoading = useSpinDelay(isFormPending)
 	const isLoading = useSpinDelay(isPending)
 	const label = fields.type.initialValue
