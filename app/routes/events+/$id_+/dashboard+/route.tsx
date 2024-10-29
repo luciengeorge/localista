@@ -56,6 +56,7 @@ export default function Dashbaord() {
 			</div>
 			<H1 className="mb-3">Dashboard</H1>
 			{/* <Outlet /> */}
+			<div className="grid grid-cols-1 md:grid-cols-6"></div>
 		</div>
 	)
 }
