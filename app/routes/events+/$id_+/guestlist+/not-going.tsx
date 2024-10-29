@@ -62,6 +62,7 @@ export async function action({request}: ActionFunctionArgs) {
 	})
 
 	return await redirectWithToast(`/events/${eventId}/guestlist`, {
+		status: 'success',
 		description: `${guest.contact.firstName} ${guest.contact.lastName} marked as not going.`,
 	})
 }
