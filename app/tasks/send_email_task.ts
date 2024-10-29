@@ -107,12 +107,12 @@ export const sendEmailTask = task({
 				captureException(response.error)
 				return
 			}
-			const email = await saveEmailToDbTask.triggerAndWait({
+			const result = await saveEmailToDbTask.triggerAndWait({
 				messageId: response.messageId,
 				accountId: user.emailAccount.accountId,
 				userId: user.id,
 			})
-			if (!email) return
+			if (!result.ok || !result.output) return
 
 			await prisma.communication
 				.update({
@@ -123,7 +123,7 @@ export const sendEmailTask = task({
 						},
 					},
 					data: {
-						messageId: email.id,
+						messageId: result.output.id,
 						body: renderedHtml,
 						rawBody: template.rawBody || undefined,
 						subject: template.subject,

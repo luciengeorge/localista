@@ -201,7 +201,7 @@ export async function action({request}: ActionFunctionArgs) {
 				ctx.addIssue({
 					path: [''],
 					code: z.ZodIssueCode.custom,
-					message: 'Please match all columns',
+					message: `Please match all columns: ${diff.join(', ')} ${diff.length === 1 ? 'was' : 'were'} not selected`,
 				})
 				return z.NEVER
 			}

@@ -62,7 +62,7 @@
 	}
 
 	&:last-child {
-		@apply sticky-col sticky-col-right relative whitespace-nowrap bg-background py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-8 lg:pr-8;
+		@apply sticky-col sticky-col-right relative whitespace-nowrap bg-background py-4 pl-3 pr-4 text-right text-sm font-medium backdrop-blur backdrop-filter sm:pr-8 lg:pr-8;
 	}
 }
 

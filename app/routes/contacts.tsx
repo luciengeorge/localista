@@ -5,7 +5,13 @@ import {
 	type LoaderFunctionArgs,
 	type MetaFunction,
 } from '@remix-run/node'
-import {Link, Outlet, useFetcher, useLoaderData} from '@remix-run/react'
+import {
+	Link,
+	Outlet,
+	useFetcher,
+	useLoaderData,
+	useSearchParams,
+} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
@@ -55,29 +61,6 @@ const actions = [
 		id: 'new-group',
 	},
 ] as Array<Action>
-const createFlows = [
-	{
-		id: 'sample-contacts',
-		title: 'Start with 10 sample contacts',
-		icon: UserGroupIcon,
-		to: '/api/contacts/sample',
-		cta: 'Start',
-	},
-	{
-		id: 'add-contact',
-		title: 'Add a contact manually',
-		icon: UserAdd02Icon,
-		to: '/contacts/new',
-		cta: 'Add contact',
-	},
-	{
-		id: 'import-contacts',
-		title: 'Import contacts from a CSV file',
-		icon: File02Icon,
-		to: '/contacts/import',
-		cta: 'Import',
-	},
-]
 
 export const ContactsActionSchema = z.object({
 	intent: z.literal(TOGGLE_COLUMN_INTENT),
@@ -221,8 +204,44 @@ export default function Contacts() {
 		useLoaderData<typeof loader>()
 	const hiddenColumns = useHiddenColumns()
 	const visibleColumns = useVisibleColumns()
+	const [searchParams] = useSearchParams()
+	const redirectTo = searchParams.get('redirectTo')
+	const redirectToSearchParams = redirectTo
+		? new URLSearchParams({
+				redirectTo,
+			})
+		: null
 	const isPending = useIsPending()
 	const isLoading = useSpinDelay(isPending)
+	const flows = [
+		{
+			id: 'sample-contacts',
+			title: 'Start with 10 sample contacts',
+			icon: UserGroupIcon,
+			to: ['/api/contacts/sample', redirectToSearchParams?.toString]
+				.filter(Boolean)
+				.join('?'),
+			cta: 'Start',
+		},
+		{
+			id: 'add-contact',
+			title: 'Add a contact manually',
+			icon: UserAdd02Icon,
+			to: ['/contacts/new', redirectToSearchParams?.toString]
+				.filter(Boolean)
+				.join('?'),
+			cta: 'Add contact',
+		},
+		{
+			id: 'import-contacts',
+			title: 'Import contacts from a CSV file',
+			icon: File02Icon,
+			to: ['/contacts/import', redirectToSearchParams?.toString]
+				.filter(Boolean)
+				.join('?'),
+			cta: 'Import',
+		},
+	]
 
 	return (
 		<div className="flex flex-col h-[calc(100dvh-172px)]">
@@ -243,7 +262,7 @@ export default function Contacts() {
 							Let's add your first contacts
 						</h2>
 						<div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-							{createFlows.map(flow => (
+							{flows.map(flow => (
 								<Card key={flow.id}>
 									<CardHeader className="items-center">
 										<div className="mx-auto flex size-20 flex-shrink-0 items-center justify-center rounded-full bg-background sm:mx-0">
@@ -259,6 +278,13 @@ export default function Contacts() {
 									<CardFooter>
 										{flow.id === 'sample-contacts' ? (
 											<Form action={flow.to} method="POST" className="w-full">
+												{redirectTo ? (
+													<input
+														type="hidden"
+														name="redirectTo"
+														value={redirectTo}
+													/>
+												) : null}
 												<Button
 													className="w-full gap-3 relative"
 													disabled={isPending}

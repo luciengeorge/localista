@@ -3,8 +3,14 @@ import {
 	useInputControl,
 	type FieldMetadata,
 } from '@conform-to/react'
-import {Reference, Relativeness, TimeRelation} from '@prisma/client'
-import {useFetcher, useLoaderData} from '@remix-run/react'
+import {Link01Icon} from '@hugeicons/react'
+import {
+	Reference,
+	Relativeness,
+	TimeRelation,
+	type TemplateType,
+} from '@prisma/client'
+import {Link, useFetcher, useLoaderData} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {format} from 'date-fns'
 import {useCallback, useState} from 'react'
@@ -20,7 +26,7 @@ import {
 	type action as templatesAction,
 } from '~/routes/events+/$id_+/campaign+/$slug'
 import {formatAddress} from '~/utils/event_address'
-import {getEventPublicUrl} from '~/utils/misc'
+import {cn, getEventPublicUrl} from '~/utils/misc'
 import {templatesFetcherKey} from './email_template'
 import {ErrorList, Field} from './forms'
 import {GrapejsEditor} from './grapejs_editor'
@@ -28,7 +34,7 @@ import {InputErrorWrapper} from './input_error_wrapper'
 import {Label} from './label'
 import {Spinner} from './spinner'
 import {TemplateVariables} from './template_variables'
-import {Button} from './ui/button'
+import {Button, buttonVariants} from './ui/button'
 import {DateTimePicker} from './ui/calendar'
 import {
 	Select,
@@ -37,6 +43,12 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from './ui/select'
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipProvider,
+	TooltipTrigger,
+} from './ui/tooltip'
 
 export const css = `
   .animate-spin {animation: spin 1s linear infinite;}
@@ -48,12 +60,14 @@ export const css = `
 
 export function EmailTemplateFieldset({
 	fields,
+	type,
 }: {
 	fields: ReturnType<
 		FieldMetadata<z.infer<typeof TemplateFormSchema>>['getFieldset']
 	>
+	type: TemplateType
 }) {
-	const {event} = useLoaderData<typeof templateLoader>()
+	const {event, emailAccount} = useLoaderData<typeof templateLoader>()
 	const eventId = event.id
 	const csrfToken = useAuthenticityToken()
 	const fetcher = useFetcher<typeof testEmailAction>()
@@ -69,6 +83,10 @@ export function EmailTemplateFieldset({
 	const label = fields.type.initialValue
 		? capitalCase(`${fields.type.initialValue} template`)
 		: capitalCase('template')
+	const redirectTo = new URLSearchParams({
+		redirectTo: `/events/${event.id}/campaign/email?tab=${type}`,
+	})
+	const settingsPath = ['/settings', redirectTo.toString()].join('?')
 
 	const body = useInputControl(fields.body)
 	const rawBody = useInputControl(fields.rawBody)
@@ -291,19 +309,40 @@ export function EmailTemplateFieldset({
 			/>
 
 			<div className="mt-3 flex gap-3 justify-end">
-				<Button
-					type="button"
-					variant="default"
-					onClick={sendTestEmail}
-					disabled={isPending}
-					className="items-center gap-2"
-				>
-					<span>Send test email</span>
-					<Spinner
-						active={isLoading}
-						className="[&>path]:fill-gray-400 size-4"
-					/>
-				</Button>
+				{emailAccount?.id ? (
+					<Button
+						type="button"
+						variant="default"
+						onClick={sendTestEmail}
+						disabled={isPending}
+						className="items-center gap-2"
+					>
+						<span>Send test email</span>
+						<Spinner
+							active={isLoading}
+							className="[&>path]:fill-gray-400 size-4"
+						/>
+					</Button>
+				) : (
+					<TooltipProvider>
+						<Tooltip>
+							<TooltipTrigger asChild>
+								<Link
+									to={settingsPath}
+									className={cn(
+										buttonVariants({variant: 'default'}),
+										'flex gap-3',
+									)}
+								>
+									Connect account <Link01Icon className="size-4" />
+								</Link>
+							</TooltipTrigger>
+							<TooltipContent className="max-w-40 text-center">
+								Connect an email account to send test emails
+							</TooltipContent>
+						</Tooltip>
+					</TooltipProvider>
+				)}
 				<Button
 					type="submit"
 					disabled={isFormPending}

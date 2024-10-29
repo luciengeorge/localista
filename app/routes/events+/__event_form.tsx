@@ -173,12 +173,6 @@ export const action = serverOnly$(async function ({
 
 			const startDateUtc = fromZonedTime(data.startDate, data.timezone)
 			const endDateUtc = fromZonedTime(data.endDate, data.timezone)
-			console.log({
-				startDate: data.startDate,
-				startDateUtc,
-				endDate: data.endDate,
-				endDateUtc,
-			})
 
 			const file = data.image.file
 			let imageData
@@ -728,19 +722,6 @@ export function EventForm({
 								/>
 							</div>
 						</fieldset>
-
-						{/* <Field
-							inputProps={{
-								...getInputProps(fields.capacity, {type: 'number'}),
-								placeholder: 'Maximum capacity',
-							}}
-							labelProps={{
-								htmlFor: fields.capacity.id,
-								children: 'Capacity',
-								className: 'text-secondary-700',
-							}}
-							errors={fields.capacity.errors}
-						/> */}
 
 						<TipTapEditorField
 							textareaProps={{...getTextareaProps(fields.description)}}

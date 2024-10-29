@@ -24,7 +24,7 @@ import {z} from 'zod'
 import {EmailTemplate} from '~/components/email_template'
 import {Tabs, TabsContent, TabsList, TabsTrigger} from '~/components/ui/tabs'
 import {upsertCommunicationTask} from '~/tasks/upsert_communication_task'
-import {captureError} from '~/utils/appsignal.client'
+import {setAppsignalError} from '~/utils/appsignal.server'
 import {requireUser} from '~/utils/auth.server'
 import {
 	channelKey,
@@ -225,6 +225,11 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		templateSession.get(channelKey) === getCommunicationChannel(result.data) &&
 		templateSession.get(typeKey) === tabResult.data
 
+	const emailAccount = await prisma.emailAccount.findUnique({
+		where: {userId: user.id},
+		select: {id: true},
+	})
+
 	return {
 		slug: result.data,
 		template,
@@ -233,6 +238,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		tab: tabResult.data,
 		templates,
 		skippedTemplateSelection,
+		emailAccount,
 	}
 }
 
@@ -441,7 +447,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 			)
 		}
 	} catch (e) {
-		captureError(e)
+		setAppsignalError(e)
 		captureException(e)
 		return data(
 			{
@@ -484,7 +490,7 @@ export default function Template() {
 			<Tabs
 				defaultValue={tab || tabs[0]}
 				onValueChange={onValueChange}
-				className="mx-aut flex flex-col gap-4 w-full"
+				className="flex flex-col gap-4 w-full relative"
 			>
 				<TabsList className="bg-background justify-start gap-10">
 					{tabs.map(tab => (
