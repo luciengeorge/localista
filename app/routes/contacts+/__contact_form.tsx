@@ -45,7 +45,6 @@ import {
 	SelectValue,
 } from '~/components/ui/select'
 import {Separator} from '~/components/ui/separator'
-import {captureError} from '~/utils/appsignal.client'
 import {requireUser} from '~/utils/auth.server'
 import {
 	createToastHeaders,
@@ -128,7 +127,6 @@ function getParsedPhoneNumber(phone?: string | null) {
 		if (error instanceof ParseError) {
 			return null
 		}
-		captureError(error)
 		captureException(error)
 		throw error
 	}

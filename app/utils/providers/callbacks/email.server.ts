@@ -1,5 +1,4 @@
 import {captureException} from '@sentry/remix'
-import {setAppsignalError} from '~/utils/appsignal.server'
 import {type CurrentUser} from '~/utils/auth.server'
 import {
 	destroyRedirectToHeader,
@@ -63,7 +62,6 @@ export async function handleEmailCallback({
 			},
 		})
 		.catch(async e => {
-			setAppsignalError(e)
 			captureException(e)
 			throw await redirectWithToast(
 				['/settings', searchParams?.toString()].filter(Boolean).join('?'),

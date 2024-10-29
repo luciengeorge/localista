@@ -1,6 +1,5 @@
 import {isRouteErrorResponse, useParams, useRouteError} from '@remix-run/react'
 import {type ErrorResponse} from '@remix-run/router'
-import {captureError} from '~/utils/appsignal.client'
 import {getErrorMessage} from '~/utils/misc'
 
 type StatusHandler = (info: {
@@ -28,7 +27,6 @@ export function GeneralErrorBoundary({
 		typeof document !== 'undefined' &&
 		process.env.NODE_ENV === 'development'
 	) {
-		captureError(error)
 		console.error(error)
 	}
 
