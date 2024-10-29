@@ -31,6 +31,7 @@ import {
 	TooltipTrigger,
 } from '~/components/ui/tooltip'
 import {requireUser} from '~/utils/auth.server'
+import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {cn} from '~/utils/misc'
 
@@ -92,7 +93,7 @@ export const channels = [
 	},
 ]
 
-export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
+export const meta: MetaFunction<typeof loader> = ({data}) => {
 	return [
 		{
 			title: `${data?.event ? 'Templates for  ' + data.event.title : 'Not Found'} | Localista`,
@@ -118,9 +119,22 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 
 	const event = await prisma.event.findUnique({
 		where: {id: eventId},
-		select: {id: true, title: true, templates: {select: {_count: true}}},
+		select: {
+			id: true,
+			title: true,
+			templates: {select: {id: true}},
+			guests: {select: {id: true}},
+		},
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
+
+	if (event.guests.length === 0) {
+		throw await redirectWithToast(`/events/${event.id}/guests`, {
+			status: 'info',
+			title: 'No guests found',
+			description: 'Add guests to your event before creating a campaign',
+		})
+	}
 
 	return {event, slug}
 }

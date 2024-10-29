@@ -33,7 +33,10 @@ import {
 } from '~/components/ui/tooltip'
 import {launchCampaignTask} from '~/tasks/launch_campaign_task'
 import {requireUser} from '~/utils/auth.server'
-import {createToastHeaders} from '~/utils/cookies/toast.server'
+import {
+	createToastHeaders,
+	redirectWithToast,
+} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {useIsPending} from '~/utils/misc'
@@ -97,6 +100,11 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 				select: {
 					id: true,
 					slug: true,
+				},
+			},
+			templates: {
+				select: {
+					id: true,
 				},
 			},
 			guests: {
@@ -163,6 +171,22 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		},
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
+
+	if (event.guests.length === 0) {
+		throw await redirectWithToast(`/events/${event.id}/guests`, {
+			status: 'info',
+			title: 'No guests found',
+			description: 'Add guests to your event before creating a campaign',
+		})
+	}
+
+	if (event.templates.length === 0) {
+		throw await redirectWithToast(`/events/${event.id}/campaign`, {
+			status: 'info',
+			title: 'No templates found',
+			description: 'Create a template before creating a campaign',
+		})
+	}
 
 	if (!guestId && !override && event.guests[0]) {
 		throw redirect(
