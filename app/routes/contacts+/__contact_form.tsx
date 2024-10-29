@@ -45,7 +45,7 @@ import {
 	SelectValue,
 } from '~/components/ui/select'
 import {Separator} from '~/components/ui/separator'
-import {setAppsignalError} from '~/utils/appsignal.server'
+import {captureError} from '~/utils/appsignal.client'
 import {requireUser} from '~/utils/auth.server'
 import {
 	createToastHeaders,
@@ -128,7 +128,7 @@ function getParsedPhoneNumber(phone?: string | null) {
 		if (error instanceof ParseError) {
 			return null
 		}
-		setAppsignalError(error)
+		captureError(error)
 		captureException(error)
 		throw error
 	}
@@ -147,13 +147,13 @@ export const action = serverOnly$(async function ({
 		schema: ContactFormSchema.transform(async (data, ctx) => {
 			const event = data.eventId
 				? await prisma.event.findUnique({
-						where: {id: data.eventId},
+						where: {id: data.eventId, campaignSentAt: null},
 						select: {id: true, clientId: true},
 					})
 				: null
 			if (event && event.clientId !== client.id) {
 				ctx.addIssue({
-					path: ['eventId'],
+					path: [''],
 					message: 'Event not found',
 					code: z.ZodIssueCode.custom,
 				})
@@ -238,6 +238,7 @@ export const action = serverOnly$(async function ({
 
 			return {
 				...data,
+				event,
 				description: data.description || '',
 				instagramHandle: data.instagramHandle?.startsWith('@')
 					? data.instagramHandle.substring(1)
@@ -271,7 +272,8 @@ export const action = serverOnly$(async function ({
 			},
 		)
 	}
-	const {id, customFields, eventId, contactId, ...rest} = submission.value
+	const {id, customFields, eventId, contactId, event, ...rest} =
+		submission.value
 
 	await prisma
 		.$transaction(async () => {
@@ -302,17 +304,17 @@ export const action = serverOnly$(async function ({
 					)
 				})
 
-			if (contact?.id && eventId) {
+			if (contact?.id && event?.id) {
 				await prisma.guest.upsert({
 					where: {
 						eventId_contactId: {
-							eventId,
+							eventId: event.id,
 							contactId: contact.id,
 						},
 					},
 					create: {
 						contactId: contact.id,
-						eventId,
+						eventId: event.id,
 						channel: contact.preferredCommunicationChannel,
 					},
 					update: {
@@ -356,7 +358,7 @@ export const action = serverOnly$(async function ({
 			)
 		})
 
-	if (eventId) {
+	if (event?.id) {
 		return await redirectWithToast(`/events/${eventId}/guests`, {
 			description: `Guest added successfully`,
 			status: 'success',
