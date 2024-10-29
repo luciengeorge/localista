@@ -69,7 +69,7 @@ export function EmailTemplate({type}: {type: TemplateType}) {
 						<AuthenticityTokenInput />
 						<HoneypotInputs />
 						<div className="flex flex-col gap-6">
-							<EmailTemplateFieldset fields={fields} />
+							<EmailTemplateFieldset fields={fields} type={type} />
 						</div>
 						<Button
 							type="submit"

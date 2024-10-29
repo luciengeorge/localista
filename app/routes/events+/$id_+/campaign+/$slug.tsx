@@ -225,6 +225,11 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		templateSession.get(channelKey) === getCommunicationChannel(result.data) &&
 		templateSession.get(typeKey) === tabResult.data
 
+	const emailAccount = await prisma.emailAccount.findUnique({
+		where: {userId: user.id},
+		select: {id: true},
+	})
+
 	return {
 		slug: result.data,
 		template,
@@ -233,6 +238,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		tab: tabResult.data,
 		templates,
 		skippedTemplateSelection,
+		emailAccount,
 	}
 }
 

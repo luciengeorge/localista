@@ -46,65 +46,15 @@ export const upsertCommunicationTask = task({
 
 		if (communication.triggerTaskId) {
 			const run = await runs.retrieve(communication.triggerTaskId)
-			const invitationCommunication =
-				(await prisma.communication.findUnique({
-					where: {
-						guestId_templateId: {
-							guestId,
-							templateId: template.id,
-						},
-					},
-					select: {
-						id: true,
-						messageId: true,
-						template: {
-							select: {
-								type: true,
-							},
-						},
-					},
-				})) || undefined
-			const followUpCommunication =
-				(await prisma.communication.findUnique({
-					where: {
-						guestId_templateId: {
-							guestId,
-							templateId: template.id,
-						},
-					},
-					select: {
-						id: true,
-						messageId: true,
-						template: {
-							select: {
-								type: true,
-							},
-						},
-					},
-				})) || undefined
-			const event = communication.template.eventId
-				? await prisma.event.findUnique({
-						where: {
-							id: communication.template.eventId,
-						},
-						select: {
-							startDate: true,
-							endDate: true,
-						},
-					})
-				: null
 			if ('error' in run) {
 				setAppsignalError(run.error)
 				captureException(run.error)
 				return
 			}
 
-			if (run.delayedUntil && event) {
+			if (run.delayedUntil) {
 				const sendAt = await computeSendAt({
-					template,
-					event,
-					invitationCommunication,
-					followUpCommunication,
+					communicationId: communication.id,
 				})
 				const shouldReschedule = sendAt
 					? !isEqual(run.delayedUntil, sendAt) && run.isQueued
