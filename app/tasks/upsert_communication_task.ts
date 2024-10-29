@@ -2,7 +2,6 @@ import {type Channel, type Template} from '@prisma/client'
 import {captureException} from '@sentry/remix'
 import {runs, task} from '@trigger.dev/sdk/v3'
 import {isEqual} from 'date-fns'
-import {setAppsignalError} from '~/utils/appsignal.server'
 import {computeSendAt} from '~/utils/campaign.server'
 import {prisma} from '~/utils/db.server'
 
@@ -47,7 +46,6 @@ export const upsertCommunicationTask = task({
 		if (communication.triggerTaskId) {
 			const run = await runs.retrieve(communication.triggerTaskId)
 			if ('error' in run) {
-				setAppsignalError(run.error)
 				captureException(run.error)
 				return
 			}

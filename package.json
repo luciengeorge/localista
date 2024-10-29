@@ -34,7 +34,6 @@
     "/server-build"
   ],
   "dependencies": {
-    "@appsignal/javascript": "^1.4.0",
     "@appsignal/nodejs": "^3.5.1",
     "@conform-to/react": "^1.2.2",
     "@conform-to/zod": "^1.2.2",
