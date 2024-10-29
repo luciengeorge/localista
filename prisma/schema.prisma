@@ -302,6 +302,18 @@ model EventConfig {
   @@unique([eventId])
 }
 
+model EventCheckIn {
+  id             String   @id @default(cuid())
+
+  checkedIn     DateTime?
+  checkedOut    DateTime?
+
+  event          Event @relation(fields: [eventId], references: [id])
+  eventId        String
+  guest          Guest @relation(fields: [guestId], references: [id])
+  guestId        String
+}
+
 model Event {
   id             String    @id @default(cuid())
   title          String
@@ -326,6 +338,7 @@ model Event {
   guests      Guest[]
   templates   Template[]
   eventConfig EventConfig?
+  eventCheckIns EventCheckIn[]
 
   @@index([clientId])
 }
@@ -345,6 +358,7 @@ model Guest {
   updatedAt DateTime @default(now()) @updatedAt
 
   communications Communication[]
+  eventCheckIns EventCheckIn[]
 
   @@unique([eventId, contactId])
 }
