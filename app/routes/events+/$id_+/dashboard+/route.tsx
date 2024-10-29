@@ -27,6 +27,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		where: {id: eventId},
 		select: {id: true, title: true, clientId: true},
 	})
+
 	invariantResponse(event, 'Event not found', {status: 404})
 
 	if (user.client.id !== event.clientId) {
