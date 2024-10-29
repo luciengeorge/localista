@@ -1,4 +1,3 @@
-import {type ActionFunctionArgs} from '@remix-run/node'
 import {Form} from '~/components/forms'
 import {Button} from '~/components/ui/button'
 
@@ -6,7 +5,8 @@ export async function loader() {
 	return {}
 }
 
-export async function action({request}: ActionFunctionArgs) {
+export async function action() {
+	// @ts-expect-error
 	throw new Error('This is a test error')
 	return {}
 }
