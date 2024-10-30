@@ -12,6 +12,8 @@ import {cn, getLocaleFromRequest, isEmpty} from '~/utils/misc'
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 
+export const EVENTS_PATH_REGEX = /^\/events\/?$/
+
 export const meta: MetaFunction<typeof loader> = ({matches}) => {
 	const parentMeta = matches
 		.flatMap(match => match.meta ?? [])

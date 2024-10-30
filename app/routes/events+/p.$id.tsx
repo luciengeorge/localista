@@ -86,7 +86,8 @@ export interface RelativeFontSizeValues {
 	larger: RelativeFontSizeValue
 }
 
-// ? Edit these to change how the 'smaller'/'normal'/'larger' font size options  oaffect the associated conent on event page
+export const EVENT_PUBLIC_PATH_REGEX = /^\/events\/p\/(?<eventId>\w+)\/?$/
+
 export const RelativeFontSizeValuesByType: Record<
 	'title' | 'accent' | 'text',
 	RelativeFontSizeValues

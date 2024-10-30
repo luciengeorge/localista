@@ -1,6 +1,7 @@
 import {faker} from '@faker-js/faker'
 import {redirect, type ActionFunctionArgs} from '@remix-run/node'
 import {safeRedirect} from 'remix-utils/safe-redirect'
+import {EVENT_PATH_REGEX} from '~/routes/events+/$id'
 import {requireUser} from '~/utils/auth.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
@@ -16,9 +17,8 @@ export async function action({request}: ActionFunctionArgs) {
 
 	const rawRedirectTo = formData.get('redirectTo')
 	const redirectTo = typeof rawRedirectTo === 'string' ? rawRedirectTo : null
-	const eventPathRegex = /\/events\/(?<eventId>[^/]+)\/?.*/
 	const eventId = redirectTo
-		? redirectTo.match(eventPathRegex)?.groups?.eventId
+		? redirectTo.match(EVENT_PATH_REGEX)?.groups?.eventId
 		: null
 	const event = eventId
 		? await prisma.event.findUnique({

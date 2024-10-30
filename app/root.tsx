@@ -48,6 +48,8 @@ import {
 	type action as navAction,
 	type loader as navLoader,
 } from './routes/api+/nav'
+import {EVENTS_PATH_REGEX} from './routes/events+'
+import {EVENT_PUBLIC_PATH_REGEX} from './routes/events+/p.$id'
 import {getClient} from './utils/client.server'
 import {navbarStorage, navCookieKey} from './utils/cookies/navbar.server'
 import {prisma} from './utils/db.server'
@@ -215,8 +217,8 @@ export async function loader({request}: LoaderFunctionArgs) {
 	const path = url.pathname
 	const subdomain = url.hostname.split('.')[0]
 	const searchParams = url.searchParams
-	const eventPublicPath = new RegExp(/^\/events\/p\/(?<eventId>\w+)\/?$/)
-	const eventsIndexPath = new RegExp(/^\/events\/?$/)
+	const eventPublicPath = new RegExp(EVENT_PUBLIC_PATH_REGEX)
+	const eventsIndexPath = new RegExp(EVENTS_PATH_REGEX)
 	const eventsPublicMatch = path.match(eventPublicPath)
 	const eventsIndexMatch = path.match(eventsIndexPath)
 	const isPublicEventPage = Boolean(eventsPublicMatch)
