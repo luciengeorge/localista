@@ -341,7 +341,7 @@ export default function Guests() {
 						Go to campaign
 					</Link>
 				</div>
-				<H1 className="mb-10">Your guests</H1>
+				<H1 className="mb-3">Your guests</H1>
 				<div className="flex flex-col sm:flex-row sm:items-center gap-3">
 					<div className="max-w-lg grow">
 						<SearchForm />

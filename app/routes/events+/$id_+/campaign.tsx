@@ -48,11 +48,7 @@ const BreadcrumbHandleMatch = BreadcrumFunction.or(
 )
 
 export const handle = {
-	breadcrumb: (
-		<div className="flex items-center gap-1">
-			<span>All channels</span>
-		</div>
-	),
+	breadcrumb: <span>All channels</span>,
 }
 
 export const channels = [
@@ -211,28 +207,30 @@ export default function Campaign() {
 					Choose the channel for which you want to build out a template.
 				</h2>
 			)}
-			<div className="!mb-10">
-				<Breadcrumb>
-					<BreadcrumbList>
-						{breadcrumbs.map(({id, to, children}, index) => (
-							<Fragment key={id}>
-								{index > 0 ? <BreadcrumbSeparator /> : null}
-								<BreadcrumbItem>
-									{index === breadcrumbs.length - 1 ? (
-										<BreadcrumbPage>{children}</BreadcrumbPage>
-									) : (
-										<BreadcrumbLink asChild>
-											<Link to={to} prefetch="intent">
-												{children}
-											</Link>
-										</BreadcrumbLink>
-									)}
-								</BreadcrumbItem>
-							</Fragment>
-						))}
-					</BreadcrumbList>
-				</Breadcrumb>
-			</div>
+			{breadcrumbs.length === 1 ? null : (
+				<div className="mb-3">
+					<Breadcrumb>
+						<BreadcrumbList>
+							{breadcrumbs.map(({id, to, children}, index) => (
+								<Fragment key={id}>
+									{index > 0 ? <BreadcrumbSeparator /> : null}
+									<BreadcrumbItem>
+										{index === breadcrumbs.length - 1 ? (
+											<BreadcrumbPage>{children}</BreadcrumbPage>
+										) : (
+											<BreadcrumbLink asChild>
+												<Link to={to} prefetch="intent">
+													{children}
+												</Link>
+											</BreadcrumbLink>
+										)}
+									</BreadcrumbItem>
+								</Fragment>
+							))}
+						</BreadcrumbList>
+					</Breadcrumb>
+				</div>
+			)}
 			<Outlet />
 		</div>
 	)
