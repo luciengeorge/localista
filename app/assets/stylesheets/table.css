@@ -12,6 +12,12 @@
 		& td {
 			@apply border-b;
 		}
+
+		&:last-child {
+			& td {
+				@apply border-b-0;
+			}
+		}
 	}
 }
 
