@@ -24,7 +24,10 @@ export const saveEmailToDbTask = task({
 				{messageId, accountId, userId, test, retries: retries + 1},
 				{delay: `${(retries + 1) * 3}s`},
 			)
-		} else if (!email) {
+			return
+		}
+
+		if (!email) {
 			return
 		}
 
