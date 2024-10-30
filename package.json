@@ -232,7 +232,7 @@
     "@rollup/rollup-linux-x64-gnu": "4.22.2"
   },
   "engines": {
-    "node": "20"
+    "node": "23"
   },
   "prisma": {
     "seed": "npx tsx prisma/seed.ts"
