@@ -1,5 +1,12 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {ArrowLeft01Icon, PlugSocketIcon, SentIcon} from '@hugeicons/react'
+import {
+	ArrowLeft01Icon,
+	HourglassIcon,
+	MailReply01Icon,
+	PieChartIcon,
+	UserGroupIcon,
+	UserRemove01Icon,
+} from '@hugeicons/react'
 import {Rsvp} from '@prisma/client'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {Link, useLoaderData} from '@remix-run/react'
@@ -96,6 +103,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		noShowNumber,
 		noShowRate,
 		eventFinished,
+		invitedNumber: guests.length,
 	}
 }
 
@@ -110,6 +118,7 @@ export default function Dashbaord() {
 		noShowRate,
 		rsvpNumber,
 		attendedNumber,
+		invitedNumber,
 	} = useLoaderData<typeof loader>()
 
 	return (
@@ -126,46 +135,100 @@ export default function Dashbaord() {
 				Dashboard
 			</H1>
 
-			<div className="grid grid-cols-12 md:grid-rows-12 md:h-[1200px] gap-2 !mt-6">
+			<div className="grid grid-cols-12 md:grid-rows-6 md:h-[750px] gap-3 !mt-6">
 				<Card
 					className={cn(
-						'shadow border-2 border-transparent transition-opacity',
+						'shadow border-2 border-transparent transition-opacity rounded-tl-3xl',
 						eventFinished ? 'hover:shadow-primary/50' : 'opacity-50',
-						'col-span-5 row-span-2 ',
+						'col-span-6 row-span-2 ',
 					)}
 				>
 					<CardContent className="relative h-full flex flex-col items-center justify-center gap-y-4 !p-4">
 						<h3 className="text-base z-10">Total Attendance</h3>
 						{eventFinished ? (
-							<p className="text-3xl text-primary">{attendedNumber}</p>
+							<p className="text-4xl text-primary">{attendedNumber}</p>
 						) : (
 							<p className="text-gray-500 z-10">Event not finished yet</p>
 						)}
-						<PlugSocketIcon className="absolute z-0 h-3/4 w-auto aspect-square right-3 top-1/2 -translate-y-1/2 text-gray-400 opacity-10" />
+						<UserGroupIcon className="absolute z-0 h-3/4 w-auto max-w-[85%] aspect-square right-3 top-1/2 -translate-y-1/2 text-gray-400 opacity-10" />
 					</CardContent>
 				</Card>
 
 				<Card
 					className={cn(
-						'shadow border-2 border-transparent transition-opacity',
+						'shadow border-2 border-transparent transition-opacity rounded-tr-3xl',
 						eventFinished ? 'hover:shadow-primary/50' : 'opacity-50',
-						'col-span-4',
+						'col-span-6 row-span-2',
+					)}
+				>
+					<CardContent className="relative h-full flex flex-col items-center justify-center gap-y-4 !pt-3">
+						<h3 className="text-base z-10">No Show's</h3>
+						<div className="flex items-center gap-x-8">
+							<div className="flex flex-col items-center">
+								<h4 className="text-base text-foreground/75 font-normal">
+									Total:
+								</h4>
+								<p className="text-4xl text-primary">{noShowNumber}</p>
+							</div>
+
+							<div className="h-[30px] w-[2px] bg-gray-400/20"></div>
+
+							<div className="flex flex-col items-center">
+								<h4 className="text-base text-foreground/75 font-normal">
+									Rate:
+								</h4>
+								<p className="text-4xl text-primary">{noShowRate}%</p>
+							</div>
+						</div>
+						{!eventFinished ? (
+							<p className="text-gray-500 z-10">Event not finished yet</p>
+						) : null}
+						<UserRemove01Icon className="absolute z-0 h-3/4 w-auto max-w-[85%] aspect-square right-3 top-1/2 -translate-y-1/2 text-gray-400 opacity-10" />
+					</CardContent>
+				</Card>
+
+				<Card
+					className={cn(
+						'shadow border-2 border-transparent transition-opacity rounded-bl-3xl',
+						eventFinished ? 'hover:shadow-primary/50' : 'opacity-50',
+						'col-span-3 row-span-2',
 					)}
 				>
 					<CardContent className="relative h-full flex flex-col items-center justify-center gap-y-4 !p-4">
-						<h3 className="text-base z-10">No Show Number</h3>
+						<h3 className="text-base z-10">Invited / RSVP'ed</h3>
 						{eventFinished ? (
-							<p className="text-3xl text-primary">{noShowNumber}</p>
+							<p className="text-4xl text-primary">
+								{invitedNumber}{' '}
+								<span className="text-foreground text-4xl">/</span> {rsvpNumber}
+							</p>
 						) : (
 							<p className="text-gray-500 z-10">Event not finished yet</p>
 						)}
-						<PlugSocketIcon className="absolute z-0 h-3/4 w-auto aspect-square right-3 top-1/2 -translate-y-1/2 text-gray-400 opacity-10" />
+						<PieChartIcon className="absolute z-0 h-3/4 w-auto max-w-[85%] aspect-square right-3 top-1/2 -translate-y-1/2 text-gray-400 opacity-10" />
 					</CardContent>
 				</Card>
 
 				<Card
 					className={cn(
 						'shadow border-2 border-transparent transition-opacity',
+						event.campaignSentAt ? 'hover:shadow-primary/50' : 'opacity-50',
+						'col-span-2 row-span-2',
+					)}
+				>
+					<CardContent className="relative h-full flex flex-col items-center justify-center gap-y-4 !p-4">
+						<h3 className="text-base z-10">RSVP Rate</h3>
+						{event.campaignSentAt ? (
+							<p className="text-4xl text-primary">{rsvpRate}%</p>
+						) : (
+							<p className="text-gray-500 z-10">Campaign not sent out yet</p>
+						)}
+						<MailReply01Icon className="absolute z-0 h-3/4 w-auto max-w-[85%] aspect-square right-3 top-1/2 -translate-y-1/2 text-gray-400 opacity-10" />
+					</CardContent>
+				</Card>
+
+				<Card
+					className={cn(
+						'shadow border-2 border-transparent transition-opacity rounded-bl-3xl',
 						eventFinished ? 'hover:shadow-primary/50' : 'opacity-50',
 						'col-span-3 row-span-2',
 					)}
@@ -173,69 +236,34 @@ export default function Dashbaord() {
 					<CardContent className="relative h-full flex flex-col items-center justify-center gap-y-4 !p-4">
 						<h3 className="text-base z-10">Rsvp'ed / Attended</h3>
 						{eventFinished ? (
-							<p className="text-3xl text-primary">
-								{rsvpNumber} / {attendedNumber}
+							<p className="text-4xl text-primary">
+								{rsvpNumber} <span className="text-foreground text-4xl">/</span>{' '}
+								{attendedNumber}
 							</p>
 						) : (
 							<p className="text-gray-500 z-10">Event not finished yet</p>
 						)}
-						<PlugSocketIcon className="absolute z-0 h-3/4 w-auto aspect-square right-3 top-1/2 -translate-y-1/2 text-gray-400 opacity-10" />
+						<PieChartIcon className="absolute z-0 h-3/4 w-auto max-w-[85%] aspect-square right-3 top-1/2 -translate-y-1/2 text-gray-400 opacity-10" />
 					</CardContent>
 				</Card>
 
 				<Card
 					className={cn(
-						'shadow border-2 border-transparent transition-opacity',
-						eventFinished ? 'hover:shadow-primary/50' : 'opacity-50',
-						'col-span-4',
-					)}
-				>
-					<CardContent className="relative h-full flex flex-col items-center justify-center gap-y-4 !p-4">
-						<h3 className="text-base z-10">No Show Rate</h3>
-						{eventFinished ? (
-							<p className="text-3xl text-primary">{noShowRate}%</p>
-						) : (
-							<p className="text-gray-500 z-10">Event not finished yet</p>
-						)}
-						<PlugSocketIcon className="absolute z-0 h-3/4 w-auto aspect-square right-3 top-1/2 -translate-y-1/2 text-gray-400 opacity-10" />
-					</CardContent>
-				</Card>
-
-				<Card
-					className={cn(
-						'shadow border-2 border-transparent transition-opacity',
+						'shadow border-2 border-transparent transition-opacity rounded-br-3xl',
 						event.campaignSentAt ? 'hover:shadow-primary/50' : 'opacity-50',
-						'col-span-5 row-span-2',
-					)}
-				>
-					<CardContent className="relative h-full flex flex-col items-center justify-center gap-y-4 !p-4">
-						<h3 className="text-base z-10">RSVP Rate</h3>
-						{event.campaignSentAt ? (
-							<p className="text-3xl text-primary">{rsvpRate}%</p>
-						) : (
-							<p className="text-gray-500 z-10">Campaign not sent out yet</p>
-						)}
-						<SentIcon className="absolute z-0 h-3/4 w-auto aspect-square right-3 top-1/2 -translate-y-1/2 text-gray-400 opacity-10" />
-					</CardContent>
-				</Card>
-
-				<Card
-					className={cn(
-						'shadow border-2 border-transparent transition-opacity',
-						event.campaignSentAt ? 'hover:shadow-primary/50' : 'opacity-50',
-						'col-span-3 row-span-2',
+						'col-span-4 row-span-2',
 					)}
 				>
 					<CardContent className="relative h-full flex flex-col items-center justify-center gap-y-4 !p-4">
 						<h3 className="text-base z-10">Average Time To RSVP</h3>
 						{event.campaignSentAt ? (
-							<p className="text-3xl text-primary">
+							<p className="text-4xl text-primary">
 								{formatTimeDuration(averageTimeToRsvp) || 'N/A'}
 							</p>
 						) : (
 							<p className="text-gray-500 z-10">Campaign not sent out yet</p>
 						)}
-						<SentIcon className="absolute z-0 h-3/4 w-auto aspect-square right-3 top-1/2 -translate-y-1/2 text-gray-400 opacity-10" />
+						<HourglassIcon className="absolute z-0 h-3/4 w-auto max-w-[85%] aspect-square right-3 top-1/2 -translate-y-1/2 text-gray-400 opacity-10" />
 					</CardContent>
 				</Card>
 			</div>
