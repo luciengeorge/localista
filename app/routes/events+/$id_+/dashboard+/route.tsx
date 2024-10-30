@@ -28,6 +28,26 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		select: {id: true, title: true, clientId: true},
 	})
 
+	const guests = await prisma.guest.findMany({
+		where: {eventId: eventId},
+		select: {
+			rsvp: true,
+			rsvpedAt: true,
+			eventCheckIns: true,
+		},
+	})
+
+	const inviteSendoutDate = new Date()
+	const rsvpedGuests = guests.filter(guest => Boolean(guest.rsvpedAt))
+	const averageRsvpDate = new Date(
+		Math.round(
+			rsvpedGuests.reduce((acc, curr) => acc + curr.rsvpedAt!.getTime(), 0) /
+				rsvpedGuests.length,
+		),
+	)
+	const averageTimeToRsvp =
+		averageRsvpDate.getTime() - inviteSendoutDate.getTime() // ? ms
+
 	invariantResponse(event, 'Event not found', {status: 404})
 
 	if (user.client.id !== event.clientId) {
