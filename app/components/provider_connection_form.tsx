@@ -7,6 +7,7 @@ import {useIsPending} from '../utils/misc'
 
 export const INSTAGRAM_PROVIDER_NAME = 'instagram'
 export const EMAIL_PROVIDER_NAME = 'email'
+export const FRAMER_PROVIDER_NAME = 'framer'
 
 export const providerNames = [
 	INSTAGRAM_PROVIDER_NAME,
