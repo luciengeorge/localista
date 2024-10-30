@@ -44,21 +44,9 @@ export const TOGGLE_COLUMN_INTENT = 'toggle-columns'
 const actions = [
 	{
 		type: 'link',
-		to: '/contacts/new',
-		text: 'Add contact',
-		id: 'add-contact',
-	},
-	{
-		type: 'link',
-		to: '/contacts/import',
-		text: 'Import contacts',
-		id: 'import-contacts',
-	},
-	{
-		type: 'link',
 		to: '/groups/new',
-		text: 'New Group',
-		id: 'new-group',
+		text: 'Create Group',
+		id: 'create-group',
 	},
 ] as Array<Action>
 
