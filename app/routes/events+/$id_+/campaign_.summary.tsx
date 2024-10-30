@@ -3,7 +3,6 @@ import {H1} from '~/components/h1'
 import {invariantResponse} from '@epic-web/invariant'
 import {
 	Alert01Icon,
-	ArrowLeft01Icon,
 	Link01Icon,
 	SentIcon,
 	TextFirstlineLeftIcon,
@@ -319,12 +318,14 @@ export default function Campaign() {
 
 	return (
 		<div className="flex flex-col grow gap-6 overflow-hidden">
-			<div className="flex items-center justify-between">
-				<Link to={`/events/${event.id}`} className="flex items-center gap-1">
-					<ArrowLeft01Icon className="size-4" />
-					<span>back to event</span>
+			<h3 className="text-lg sm:text-xl">
+				<Link
+					to={`/events/${event.id}`}
+					className="flex items-center gap-1 font-semibold text-lg"
+				>
+					{event.title}
 				</Link>
-			</div>
+			</h3>
 			<div>
 				<Link
 					to={`/events/${event.id}/campaign`}

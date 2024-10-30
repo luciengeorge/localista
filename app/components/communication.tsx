@@ -87,7 +87,7 @@ export function Communication({
 					},
 				)}
 			>
-				<div className="flex items-start justify-between">
+				<div className="flex items-start justify-between relative">
 					<div className="space-y-2">
 						{communication.template.type ? (
 							<Badge variant="primary" className="gap-1">
@@ -95,40 +95,50 @@ export function Communication({
 								<span>{capitalCase(communication.template.type)}</span>
 							</Badge>
 						) : null}
-						<div className="flex items-center space-x-2">
-							<Mail02Icon className="size-5 text-gray-400" />
-							<span className="font-semibold">Subject:</span>
+						<div className="flex flex-col sm:flex-row sm:items-center space-x-2">
+							<div className="flex items-center gap-2">
+								<Mail02Icon className="size-5 text-gray-400" />
+								<span className="font-semibold">Subject</span>
+							</div>
 							<span>
 								{communication.subject || communication.template.subject}
 							</span>
 						</div>
-						<div className="flex items-center space-x-2">
-							<SentIcon className="size-5 text-gray-400" />
-							<span className="font-semibold">from:</span>
-							<span className="flex items-center">
-								{`${user.firstName} ${user.lastName}`}
+						<div className="flex flex-col sm:flex-row sm:items-center space-x-2">
+							<div className="flex items-center gap-2">
+								<SentIcon className="size-5 text-gray-400" />
+								<span className="font-semibold">from</span>
+							</div>
+							<div className="flex items-center overflow-scroll">
+								<span className="shrink-0">{`${user.firstName} ${user.lastName}`}</span>
 								{emailAccount?.email ? (
-									<>
+									<div className="shrink-0 flex items-center text-sm">
 										<ArrowLeft01Icon className="size-4" type="standard" />
 										{emailAccount.email}
 										<ArrowRight01Icon className="size-4" type="standard" />
-									</>
+									</div>
 								) : null}
+							</div>
+						</div>
+						<div className="flex flex-col sm:flex-row sm:items-center space-x-2">
+							<div className="flex items-center gap-2">
+								<UserIcon className="size-5 text-gray-400" />
+								<span className="font-semibold">To</span>
+							</div>
+							<span className="flex items-center  overflow-scroll">
+								<span className="shrink-0">{`${contact.firstName} ${contact.lastName}`}</span>
+								<div className="flex items-center text-sm">
+									<ArrowLeft01Icon className="size-4" type="standard" />
+									{`${contact.email}`}
+									<ArrowRight01Icon className="size-4" type="standard" />
+								</div>
 							</span>
 						</div>
-						<div className="flex items-center space-x-2">
-							<UserIcon className="size-5 text-gray-400" />
-							<span className="font-semibold">To:</span>
-							<span className="flex items-center">
-								{`${contact.firstName} ${contact.lastName}`}
-								<ArrowLeft01Icon className="size-4" type="standard" />
-								{`${contact.email}`}
-								<ArrowRight01Icon className="size-4" type="standard" />
-							</span>
-						</div>
-						<div className="flex items-center space-x-2">
-							<EyeIcon className="size-5 text-gray-400" />
-							<span className="font-semibold">Preview:</span>
+						<div className="flex flex-col sm:flex-row sm:items-center space-x-2">
+							<div className="flex items-center gap-2">
+								<EyeIcon className="size-5 text-gray-400" />
+								<span className="font-semibold">Preview</span>
+							</div>
 							<span>
 								{communication.previewText ||
 									communication.template.previewText}

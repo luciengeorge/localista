@@ -163,19 +163,15 @@ export default function Campaign() {
 
 	return (
 		<div className="space-y-3">
-			<div className="flex items-center justify-between mt-3">
-				<Link to={`/events/${event.id}`} className="flex items-center gap-1">
-					<ArrowLeft01Icon className="size-4" />
-					<span>back to event</span>
-				</Link>
-			</div>
-			<div className="flex items-center justify-between gap-3">
-				<Link
-					to={`/events/${event.id}/guests`}
-					className={buttonVariants({variant: 'outline'})}
-				>
-					Back to guests
-				</Link>
+			<div className="flex items-center justify-between">
+				<h3 className="text-lg sm:text-xl">
+					<Link
+						to={`/events/${event.id}`}
+						className="flex items-center gap-1 font-semibold text-lg"
+					>
+						{event.title}
+					</Link>
+				</h3>
 				{event.templates.length > 0 ? (
 					<Link
 						to={`/events/${event.id}/campaign/summary`}
@@ -200,6 +196,14 @@ export default function Campaign() {
 						</Tooltip>
 					</TooltipProvider>
 				)}
+			</div>
+			<div className="flex items-center justify-between gap-3">
+				<Link
+					to={`/events/${event.id}/guests`}
+					className="flex items-center gap-1"
+				>
+					<ArrowLeft01Icon className="size-4" /> Back to guests
+				</Link>
 			</div>
 			<H1 className="mb-3">Build your campaign</H1>
 			{slug ? null : (
