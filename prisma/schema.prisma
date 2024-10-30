@@ -3,7 +3,7 @@
 
 generator client {
   provider        = "prisma-client-js"
-  previewFeatures = ["omitApi", "fullTextSearch", "relationJoins", "tracing"]
+  previewFeatures = ["omitApi", "fullTextSearch", "relationJoins", "tracing", "driverAdapters"]
 }
 
 datasource db {
