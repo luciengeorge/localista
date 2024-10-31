@@ -168,8 +168,13 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const selectedGuest = guestId
 		? event.guests.find(guest => guest.id === guestId)
 		: null
+	const guestCommunications = selectedGuest?.id
+		? await prisma.communication.count({
+				where: {guestId: selectedGuest.id},
+			})
+		: 0
 
-	if (selectedGuest?.communications.length === 0) {
+	if (selectedGuest?.id && guestCommunications === 0) {
 		await Promise.all(
 			event.templates.map(template =>
 				upsertCommunicationTask.trigger({

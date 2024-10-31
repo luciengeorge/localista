@@ -102,7 +102,12 @@ export const sendEmailTask = task({
 				previewText: template.previewText || undefined,
 				accountId: user.emailAccount.accountId,
 			})
+
 			if ('error' in response) {
+				await prisma.event.update({
+					where: {id: event.id},
+					data: {campaignSentAt: null},
+				})
 				setAppsignalError(response.error)
 				captureException(response.error)
 				return

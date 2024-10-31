@@ -18,6 +18,7 @@ export const saveEmailToDbTask = task({
 		retries?: number
 	}) => {
 		const response = await getEmailInfo({messageId, accountId})
+
 		const email = response.messages[0]
 		if (!email && retries <= 3) {
 			void saveEmailToDbTask.trigger(

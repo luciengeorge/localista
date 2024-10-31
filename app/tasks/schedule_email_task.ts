@@ -9,6 +9,7 @@ import {
 	type User,
 } from '@prisma/client'
 import {task} from '@trigger.dev/sdk/v3'
+import {differenceInSeconds} from 'date-fns'
 import {computeSendAt} from '~/utils/campaign.server'
 import {prisma} from '~/utils/db.server'
 import {sendEmailTask} from './send_email_task'
@@ -66,8 +67,9 @@ export const scheduleEmailTask = task({
 			const sendAt = await computeSendAt({
 				communicationId: communication.id,
 			})
+
 			if (!sendAt) {
-				void sendEmailTask.trigger({
+				await sendEmailTask.trigger({
 					guest,
 					event,
 					template,
@@ -83,6 +85,8 @@ export const scheduleEmailTask = task({
 					},
 					{
 						delay: sendAt,
+						ttl:
+							Math.abs(differenceInSeconds(sendAt, new Date())) + 60 * 60 * 24,
 					},
 				)
 				if (result.id) {
