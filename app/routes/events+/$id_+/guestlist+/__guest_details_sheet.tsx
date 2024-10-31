@@ -120,18 +120,16 @@ export function GuestDetailsSheet({
 											})}
 											value={eventId}
 										/>
-										{!guest.checkedInAt ? (
+										{!guest.checkedIn ? (
 											<Button
 												type="submit"
 												variant="primary"
 												className="flex items-center gap-x-2"
 											>
-												<span>
-													Check In{guest.checkedOutAt ? ' Again' : ''}
-												</span>
+												<span>Check In{guest.checkedOut ? ' Again' : ''}</span>
 												<UserCheck02Icon className="w-4 h-auto aspect-square" />
 											</Button>
-										) : !guest.checkedOutAt ? (
+										) : !guest.checkedOut ? (
 											<Button
 												type="submit"
 												variant="primary"
@@ -142,7 +140,7 @@ export function GuestDetailsSheet({
 											</Button>
 										) : null}
 									</Form>
-									{!guest.checkedInAt && !guest.checkedOutAt ? (
+									{!guest.checkedIn && !guest.checkedOut ? (
 										<Form
 											ref={markNotGoingFormRef}
 											method="POST"

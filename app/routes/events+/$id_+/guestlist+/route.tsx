@@ -55,8 +55,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 					eventId: eventId,
 				},
 				select: {
-					checkedIn: true,
-					checkedOut: true,
+					checkedInAt: true,
+					checkedOutAt: true,
 				},
 			},
 			contact: {
@@ -118,7 +118,7 @@ export default function GuestList() {
 		{
 			value: 'checkedOut',
 			label: 'Checked-Out',
-			guests: [...guests].filter(guest => guest.checkedOutAt),
+			guests: [...guests].filter(guest => guest.checkedOut),
 		},
 	]
 

@@ -52,7 +52,7 @@ export function GuestCard({
 							</Tooltip>
 						</TooltipProvider>
 					) : null}
-					{guest.checkedInAt ? (
+					{guest.checkedIn ? (
 						<TooltipProvider>
 							<Tooltip>
 								<TooltipTrigger asChild>
@@ -62,7 +62,7 @@ export function GuestCard({
 							</Tooltip>
 						</TooltipProvider>
 					) : null}
-					{guest.checkedOutAt ? (
+					{guest.checkedOut ? (
 						<TooltipProvider>
 							<Tooltip>
 								<TooltipTrigger asChild>
