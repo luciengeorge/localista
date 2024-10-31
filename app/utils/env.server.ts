@@ -22,6 +22,7 @@ export const schema = z.object({
 	NAVBAR_SECRET: z.string(),
 	INSTAGRAM_APP_ID: z.string(),
 	INSTAGRAM_APP_SECRET: z.string(),
+	INSTAGRAM_CALLBACK_VERIFICATION_TOKEN: z.string(),
 	GOOGLE_CLIENT_ID: z.string(),
 	GOOGLE_CLIENT_SECRET: z.string(),
 	EMAIL_ENGINE_TOKEN: z.string(),
@@ -33,6 +34,9 @@ export const schema = z.object({
 	RSVP_SECRET: z.string(),
 	POSTHGOG_PROJECT_ID: z.string(),
 	TEMPLATE_SECRET: z.string(),
+	APPSIGNAL_PUSH_API_KEY: z.string(),
+	APPSIGNAL_FRONTEND_KEY: z.string(),
+	EMAIL_ENGINE_WEBHOOK_SECRET: z.string(),
 })
 
 declare global {
@@ -68,6 +72,7 @@ export function getEnv() {
 		MODE: process.env.NODE_ENV,
 		SENTRY_DSN: process.env.SENTRY_DSN,
 		POSTHGOG_PROJECT_ID: process.env.POSTHGOG_PROJECT_ID,
+		APPSIGNAL_FRONTEND_KEY: process.env.APPSIGNAL_FRONTEND_KEY,
 	}
 }
 

@@ -224,6 +224,11 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		templateSession.get(channelKey) === getCommunicationChannel(result.data) &&
 		templateSession.get(typeKey) === tabResult.data
 
+	const emailAccount = await prisma.emailAccount.findUnique({
+		where: {userId: user.id},
+		select: {id: true},
+	})
+
 	return {
 		slug: result.data,
 		template,
@@ -232,6 +237,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		tab: tabResult.data,
 		templates,
 		skippedTemplateSelection,
+		emailAccount,
 	}
 }
 
@@ -417,24 +423,17 @@ export async function action({request, params}: ActionFunctionArgs) {
 			select: {
 				id: true,
 				channel: true,
-				type: true,
-				relativeness: true,
-				days: true,
-				timeRelation: true,
-				reference: true,
-				sendAt: true,
 			},
 		})
 
 		if (template && guests.length > 0) {
-			void upsertCommunicationTask.batchTrigger(
+			await upsertCommunicationTask.batchTrigger(
 				guests
 					.filter(guest => guest.channel === template.channel)
 					.map(guest => ({
 						payload: {
 							guestId: guest.id,
-							template,
-							channel: template.channel,
+							templateId: template.id,
 						},
 					})),
 			)
@@ -482,7 +481,7 @@ export default function Template() {
 			<Tabs
 				defaultValue={tab || tabs[0]}
 				onValueChange={onValueChange}
-				className="mx-aut flex flex-col gap-4 w-full"
+				className="flex flex-col gap-4 w-full relative"
 			>
 				<TabsList className="bg-background justify-start gap-10">
 					{tabs.map(tab => (

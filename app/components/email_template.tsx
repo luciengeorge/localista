@@ -1,12 +1,13 @@
 import {getFormProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {LaptopIcon} from '@hugeicons/react'
-import {type TemplateType} from '@prisma/client'
+import {Relativeness, type TemplateType} from '@prisma/client'
 import {useFetcher, useLoaderData} from '@remix-run/react'
 import {format} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
+import {useSpinDelay} from 'spin-delay'
 import {useHydrated} from '~/hooks/use_hydrated'
 import {
 	getCommunicationChannel,
@@ -18,6 +19,7 @@ import {DATE_FORMAT} from '~/routes/events+/__event_form'
 import {EmailTemplateFieldset} from './email_template_fieldset'
 import {Spinner} from './spinner'
 import {TemplateSelectionForm} from './template_selection_form'
+import {Button} from './ui/button'
 
 export const templatesFetcherKey = 'templates'
 
@@ -33,6 +35,10 @@ export function EmailTemplate({type}: {type: TemplateType}) {
 			fetcher.data?.status === 'error' ? fetcher.data?.result : undefined,
 		defaultValue: {
 			...template,
+			type: template?.type ?? type,
+			channel: template?.channel ?? getCommunicationChannel(slug),
+			eventId: template?.eventId ?? event.id,
+			relativeness: template?.relativeness ?? Relativeness.NOW,
 			sendAt: template?.sendAt
 				? format(toZonedTime(template.sendAt, event.timezone), DATE_FORMAT)
 				: undefined,
@@ -43,6 +49,8 @@ export function EmailTemplate({type}: {type: TemplateType}) {
 		},
 	})
 	const isHydrated = useHydrated()
+	const isFormPending = fetcher.state !== 'idle'
+	const isFormLoading = useSpinDelay(isFormPending)
 
 	if (!isHydrated) {
 		return (
@@ -60,8 +68,15 @@ export function EmailTemplate({type}: {type: TemplateType}) {
 						<AuthenticityTokenInput />
 						<HoneypotInputs />
 						<div className="flex flex-col gap-6">
-							<EmailTemplateFieldset fields={fields} />
+							<EmailTemplateFieldset fields={fields} type={type} />
 						</div>
+						<Button
+							type="submit"
+							disabled={isFormPending}
+							className="absolute top-0 right-0 items-center justify-center gap-3"
+						>
+							Save <Spinner active={isFormLoading} />
+						</Button>
 					</fetcher.Form>
 				) : (
 					<TemplateSelectionForm

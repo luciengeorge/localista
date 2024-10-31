@@ -1,6 +1,7 @@
 import {
-	ArrowDown02Icon,
+	ArrowDown01Icon,
 	ArrowRight02Icon,
+	Cancel01Icon,
 	MinusSignIcon,
 	Tick02Icon,
 } from '@hugeicons/react'
@@ -16,14 +17,7 @@ import {
 } from '@tanstack/react-table'
 import {useVirtualizer} from '@tanstack/react-virtual'
 import {capitalCase} from 'change-case'
-import {
-	useCallback,
-	useEffect,
-	useMemo,
-	useRef,
-	useState,
-	type RefObject,
-} from 'react'
+import {useMemo, useRef, useState} from 'react'
 import {parsePhoneNumber} from 'react-phone-number-input'
 import {type z} from 'zod'
 import {
@@ -34,36 +28,34 @@ import {
 import {cn} from '~/utils/misc'
 import {type MatchesControl} from './contact_import_form'
 import {Button} from './ui/button'
-import {Popover, PopoverContent, PopoverTrigger} from './ui/popover'
-
-function adjustTableHeight(
-	tableRef: RefObject<HTMLTableElement>,
-	virtualHeight: number,
-) {
-	if (!tableRef.current) return
-
-	const existingPseudoElement = window.getComputedStyle(
-		tableRef.current,
-		'::after',
-	)
-	const existingPseudoHeight = parseFloat(existingPseudoElement.height) || 0
-	const tableHeight = tableRef.current.clientHeight - existingPseudoHeight
-	const pseudoHeight = Math.max(virtualHeight - tableHeight, 0)
-	document.documentElement.style.setProperty(
-		'--pseudo-height',
-		`${pseudoHeight}px`,
-	)
-	return pseudoHeight
-}
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuLabel,
+	DropdownMenuSeparator,
+	DropdownMenuTrigger,
+} from './ui/dropdown-menu'
+import {
+	Table,
+	TableBody,
+	TableCell,
+	TableHead,
+	TableHeader,
+	TableRow,
+} from './ui/table'
 
 export function ImportContactTable({
 	rows,
 	matches,
 	columns,
+	ignoredColumns,
+	setIgnoredColumns,
 }: {
 	rows: z.infer<typeof RowsSchema>
 	matches: MatchesControl
 	columns: string[]
+	ignoredColumns: string[]
+	setIgnoredColumns: React.Dispatch<React.SetStateAction<string[]>>
 }) {
 	const tableColumns = useMemo<ColumnDef<z.infer<typeof RowSchema>>[]>(
 		() =>
@@ -109,9 +101,7 @@ export function ImportContactTable({
 
 	const {rows: tableRows} = table.getRowModel()
 	const parentRef = useRef<HTMLDivElement>(null)
-	const scrollableRef = useRef<HTMLDivElement>(null)
 	const tableRef = useRef<HTMLTableElement>(null)
-	const [isScrollNearBottom, setIsScrollNearBottom] = useState(false)
 
 	const virtualizer = useVirtualizer({
 		count: tableRows.length,
@@ -120,111 +110,89 @@ export function ImportContactTable({
 		overscan: 20,
 	})
 	const virtualItems = virtualizer.getVirtualItems()
-	const virtualSize = virtualizer.getTotalSize()
 	const headerGroups = table.getHeaderGroups()
 
-	const handlePseudoResize = useCallback(() => {
-		return adjustTableHeight(tableRef, virtualSize)
-	}, [tableRef, virtualSize])
-
-	const handleScroll = useCallback(() => {
-		if (parentRef.current) {
-			const scrollPosition = parentRef.current?.scrollTop
-			const visibleHeight = parentRef.current?.clientHeight
-			setIsScrollNearBottom(scrollPosition > virtualSize * 0.95 - visibleHeight)
-		}
-	}, [parentRef, virtualSize])
-
-	useEffect(() => {
-		const scrollable = parentRef.current
-		if (scrollable) scrollable.addEventListener('scroll', handleScroll)
-		handlePseudoResize()
-
-		return () => {
-			if (scrollable) scrollable.removeEventListener('scroll', handleScroll)
-		}
-	}, [rows, handleScroll, handlePseudoResize])
-
-	useEffect(() => {
-		if (isScrollNearBottom) handlePseudoResize()
-	}, [isScrollNearBottom, virtualItems.length, handlePseudoResize])
-
 	return (
-		<div className="flow-root max-h-[600px] overflow-scroll" ref={parentRef}>
-			<div
-				className="inline-block w-full align-middle relative"
-				ref={scrollableRef}
-				style={{height: `${virtualizer.getTotalSize() + 65}px`}}
-			>
-				<table
-					className="border-separate border-spacing-0 w-full after:contents[''] after:block after:h-[var(--pseudo-height)]"
-					ref={tableRef}
+		<div>
+			<div className="flow-root max-h-[600px] overflow-scroll">
+				<div
+					className="inline-block w-full align-middle relative table-wrapper"
+					ref={parentRef}
+					style={{height: `${virtualizer.getTotalSize() + 65}px`}}
 				>
-					<thead>
-						{headerGroups.map(headerGroup => (
-							<tr key={headerGroup.id}>
-								<th className="border-b border-secondary-50 bg-secondary-50 bg-opacity-75 py-3.5 text-left text-sm font-semibold text-secondary-900 backdrop-blur backdrop-filter whitespace-nowrap px-3">
-									<span className="sr-only">row</span>
-								</th>
-								{headerGroup.headers.map(header => (
-									<Header
-										header={header}
-										key={header.id}
-										matchesControl={matches}
-									/>
-								))}
-							</tr>
-						))}
-					</thead>
-					<tbody>
-						{virtualItems.map((virtualRow, index) => {
-							const row = tableRows[virtualRow.index] as Row<
-								z.infer<typeof ContactSchema>
-							>
-							return (
-								<tr
-									key={row.id}
-									style={{
-										height: `${virtualRow.size}px`,
-										transform: `translateY(${
-											virtualRow.start - index * virtualRow.size
-										}px)`,
-									}}
-									className="transform-gpu"
+					<Table
+						className="border-separate border-spacing-0 w-full"
+						ref={tableRef}
+					>
+						<TableHeader>
+							{headerGroups.map(headerGroup => (
+								<TableRow key={headerGroup.id}>
+									<TableHead className="th" scope="col">
+										<span className="sr-only">row</span>
+									</TableHead>
+									{headerGroup.headers.map(header => (
+										<Header
+											header={header}
+											key={header.id}
+											matchesControl={matches}
+											ignoredColumns={ignoredColumns}
+											setIgnoredColumns={setIgnoredColumns}
+										/>
+									))}
+									<TableHead className="th" scope="col">
+										<span className="sr-only">ignore</span>
+									</TableHead>
+								</TableRow>
+							))}
+						</TableHeader>
+						<TableBody>
+							{virtualItems.map((virtualRow, index) => {
+								const row = tableRows[virtualRow.index] as Row<
+									z.infer<typeof ContactSchema>
 								>
-									<td
-										className={cn(
-											index !== tableRows.length - 1
-												? 'border-b border-gray-200'
-												: '',
-											'whitespace-nowrap px-3 py-4 text-sm text-gray-500 font-semibold',
-										)}
+								return (
+									<TableRow
+										key={row.id}
+										style={{
+											height: `${virtualRow.size}px`,
+											transform: `translateY(${
+												virtualRow.start - index * virtualRow.size
+											}px)`,
+										}}
+										className="transform-gpu"
 									>
-										{virtualRow.index + 1}
-									</td>
-									{row.getVisibleCells().map(cell => {
-										return (
-											<td
-												key={cell.id}
-												className={cn(
-													index !== tableRows.length - 1
-														? 'border-b border-gray-200'
-														: '',
-													'whitespace-nowrap px-3 py-4 text-sm text-gray-500',
-												)}
-											>
-												{flexRender(
-													cell.column.columnDef.cell,
-													cell.getContext(),
-												)}
-											</td>
-										)
-									})}
-								</tr>
-							)
-						})}
-					</tbody>
-				</table>
+										<TableCell
+											className="td relative px-7 sm:w-12 sm:px-6"
+											scope="row"
+										>
+											{virtualRow.index + 1}
+										</TableCell>
+										{row.getVisibleCells().map(cell => {
+											const isIgnored = cell.column.columnDef.id
+												? ignoredColumns.includes(cell.column.columnDef.id)
+												: true
+											if (isIgnored) return null
+
+											return (
+												<TableCell
+													key={cell.id}
+													className="td relative px-7 sm:w-12 sm:px-6"
+													scope="row"
+												>
+													{flexRender(
+														cell.column.columnDef.cell,
+														cell.getContext(),
+													)}
+												</TableCell>
+											)
+										})}
+										<TableCell />
+									</TableRow>
+								)
+							})}
+						</TableBody>
+					</Table>
+				</div>
 			</div>
 		</div>
 	)
@@ -233,9 +201,13 @@ export function ImportContactTable({
 function Header({
 	header,
 	matchesControl,
+	ignoredColumns,
+	setIgnoredColumns,
 }: {
 	header: TanstaskHeader<z.infer<typeof RowSchema>, any>
 	matchesControl: MatchesControl
+	ignoredColumns: string[]
+	setIgnoredColumns: React.Dispatch<React.SetStateAction<string[]>>
 }) {
 	const fields = useMemo(() => Object.keys(ContactSchema.shape), [])
 	const customDataTypes = Object.keys(CustomFieldDataType)
@@ -243,24 +215,49 @@ function Header({
 	const headerId = header.column.columnDef.id || undefined
 	const matched = headerId ? Boolean(matches[headerId]) : false
 	const headerValue = matched && headerId ? matches[headerId] : 'Select Field'
+	const allowHide = !['channel', 'firstName', 'lastName', 'email'].includes(
+		headerValue,
+	)
 	const [open, setOpen] = useState(false)
 
+	const isIgnored = headerId ? ignoredColumns.includes(headerId) : true
+
+	if (isIgnored) return null
+
 	return (
-		<th
+		<TableHead
 			scope="col"
-			className={cn(
-				'border-b border-secondary-50 bg-secondary-50 bg-opacity-75 py-3.5 text-left text-sm font-semibold text-secondary-900 backdrop-blur backdrop-filter whitespace-nowrap px-3',
-			)}
+			className="th"
 			key={header.id}
 			colSpan={header.colSpan}
 			style={{width: header.getSize()}}
 		>
 			{header.isPlaceholder ? null : (
 				<div className="flex items-center justify-center gap-3">
-					{flexRender(header.column.columnDef.header, header.getContext())}
+					<div className="flex items-center gap-1">
+						{flexRender(header.column.columnDef.header, header.getContext())}
+						{allowHide ? (
+							<button
+								type="button"
+								className="text-xs text-destructive"
+								onClick={() => {
+									setIgnoredColumns(prev => {
+										if (headerId) {
+											return [...prev, headerId]
+										} else {
+											return prev
+										}
+									})
+								}}
+							>
+								<span className="sr-only">ignore column</span>
+								<Cancel01Icon className="size-3" variant="solid" />
+							</button>
+						) : null}
+					</div>
 					<ArrowRight02Icon className="size-3 shrink-0" />
-					<Popover open={open}>
-						<PopoverTrigger
+					<DropdownMenu open={open} onOpenChange={setOpen}>
+						<DropdownMenuTrigger
 							className={cn(
 								'inline-flex w-full justify-between items-center gap-3 rounded-md bg-secondary-50 px-3 py-2 text-sm font-semibold text-secondary-900 shadow-sm ring-1 ring-inset ring-secondary-400 hover:bg-secondary-100',
 								{
@@ -270,13 +267,18 @@ function Header({
 							onClick={() => setOpen(prev => !prev)}
 						>
 							{headerValue}
-							<ArrowDown02Icon
-								className="-mr-1 size-3 text-secondary-400"
+							<ArrowDown01Icon
+								className="-mr-1 size-3 text-secondary-900"
 								aria-hidden="true"
 							/>
-						</PopoverTrigger>
+						</DropdownMenuTrigger>
 
-						<PopoverContent align="end" className="max-h-96 overflow-scroll">
+						<DropdownMenuContent
+							align="end"
+							className="max-h-96 max-w-56 overflow-scroll"
+						>
+							<DropdownMenuLabel>Columns</DropdownMenuLabel>
+							<DropdownMenuSeparator />
 							{fields.map(field => (
 								<Button
 									key={field}
@@ -301,11 +303,8 @@ function Header({
 									) : null}
 								</Button>
 							))}
-							<div className="px-4 py-3 bg-gray-100">
-								<p className="text-sm">
-									If this is a custom field, choose the approriate data type
-								</p>
-							</div>
+							<DropdownMenuLabel>Custom Field</DropdownMenuLabel>
+							<DropdownMenuSeparator />
 							{customDataTypes.map(customDataType => (
 								<Button
 									key={customDataType}
@@ -330,10 +329,10 @@ function Header({
 									) : null}
 								</Button>
 							))}
-						</PopoverContent>
-					</Popover>
+						</DropdownMenuContent>
+					</DropdownMenu>
 				</div>
 			)}
-		</th>
+		</TableHead>
 	)
 }

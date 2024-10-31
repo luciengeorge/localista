@@ -17,8 +17,8 @@ const MODE = process.env.NODE_ENV ?? 'development'
 const IS_PROD = MODE === 'production'
 const IS_DEV = MODE === 'development'
 
-if (IS_PROD && process.env.SENTRY_DSN) {
-	void import('../instrumentation.server.mjs').then(({init}) => init())
+if (IS_PROD) {
+	void import('../instrumentation.mjs').then(({init}) => init())
 }
 
 const viteDevServer = IS_PROD

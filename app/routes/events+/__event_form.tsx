@@ -76,6 +76,8 @@ import {cn, useIsPending} from '~/utils/misc'
 
 export const MAX_FILE_SIZE = 1024 * 1024 * 5 // 5MB
 export const DATE_FORMAT = "yyyy-MM-dd'T'HH:mm"
+const DEFAULT_DESCRIPTION =
+	'<p>Secure your spot by <strong>[[RSVP deadline]]</strong> to ensure you receive personalized event details and further information about our agenda. Don’t miss out on this exclusive opportunity to be part of <strong>[[Event Name]].</strong></p><p></p><h4>Insightful Sessions</h4><p>Hear from leading experts on <strong>[[relevant topics]],</strong> offering fresh perspectives and actionable strategies tailored to <strong>[industry or focus area]</strong>. Participate in interactive sessions, from <strong>[[mention key activities, e.g., roundtable discussions, live demos, or team-building exercises]]</strong>, designed to deepen your connection with fellow attendees.</p><p></p><h4>Personalized Networking</h4><p>Connect with peers and influencers in a relaxed atmosphere. Our team ensures personalized introductions to make every interaction meaningful.</p><p></p><h4>Drinks and Bites</h4><p>Savor a curated selection of drinks and bites throughout the event, giving you the perfect opportunity to unwind and enjoy casual conversations with fellow attendees. From refreshing beverages to delicious appetizers, every moment is designed to elevate your experience.</p>'
 
 export const ImageFieldsetSchema = z.object({
 	id: z.string().optional(),
@@ -368,11 +370,11 @@ export function EventForm({
 		constraint: getZodConstraint(EventFormSchema),
 		lastResult: actionData?.result,
 		defaultValue: {
-			id: event?.id,
+			...(event ? event : {}),
 			startDate: defaultStartDate,
 			endDate: defaultEndDate,
 			timezone: event?.timezone ?? localTimezone,
-			...(event ? event : {}),
+			description: event?.id ? event?.description : DEFAULT_DESCRIPTION,
 			image: event?.image,
 			address: event?.address,
 		},
@@ -405,9 +407,7 @@ export function EventForm({
 	const [imageLoaded, setImageLoaded] = useState(false)
 	const aspectRatio = useRef<HTMLDivElement>(null)
 	const [height, setHeight] = useState(400)
-	const [showDescription, setShowDescription] = useState(
-		Boolean(event?.description),
-	)
+	const [showDescription, setShowDescription] = useState(true)
 	const [isSingleDay, setIsSingleDay] = useState(
 		Boolean(
 			event?.startDate && event?.endDate
@@ -506,12 +506,17 @@ export function EventForm({
 					{...getInputProps(fields.endDate, {type: 'hidden'})}
 					defaultValue={endDate.value}
 				/>
+				<input
+					{...getInputProps(fields.description, {type: 'hidden'})}
+					defaultValue={description.value}
+				/>
 				<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
 					<div className="order-2 md:order-1">
 						<Field
 							inputProps={{
 								...getInputProps(fields.title, {type: 'text'}),
 								placeholder: 'Event title',
+								autoFocus: true,
 							}}
 							labelProps={{
 								htmlFor: fields.title.id,
@@ -531,6 +536,7 @@ export function EventForm({
 								isSingleDay={isSingleDay}
 								setIsSingleDay={setIsSingleDay}
 								label="Event Date"
+								required
 							/>
 							<ComboboxField
 								inputProps={{
@@ -539,11 +545,7 @@ export function EventForm({
 								}}
 								labelProps={{
 									htmlFor: fields.timezone.id,
-									children: (
-										<div>
-											<span>Timezone</span>
-										</div>
-									),
+									children: 'Timezone',
 								}}
 								errors={fields.timezone.errors}
 								records={timezones}
@@ -552,7 +554,15 @@ export function EventForm({
 						</div>
 						<fieldset {...getFieldsetProps(fields.address)}>
 							<Popover open={open} onOpenChange={setOpen}>
-								<Label>Address</Label>
+								<div>
+									<Label>Address</Label>
+									<abbr
+										title="required"
+										className="no-underline text-lg text-primary ml-1"
+									>
+										*
+									</abbr>
+								</div>
 								<PopoverTrigger
 									className={cn(
 										'w-full flex items-center justify-between h-9 rounded-md border border-input bg-white/50 px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-gray-400 focus:!border-input focus:!outline-none focus:!ring-1 focus:!ring-ring focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 mt-2',
@@ -718,19 +728,6 @@ export function EventForm({
 								/>
 							</div>
 						</fieldset>
-
-						{/* <Field
-							inputProps={{
-								...getInputProps(fields.capacity, {type: 'number'}),
-								placeholder: 'Maximum capacity',
-							}}
-							labelProps={{
-								htmlFor: fields.capacity.id,
-								children: 'Capacity',
-								className: 'text-secondary-700',
-							}}
-							errors={fields.capacity.errors}
-						/> */}
 
 						<TipTapEditorField
 							textareaProps={{...getTextareaProps(fields.description)}}

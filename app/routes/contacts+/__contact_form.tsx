@@ -19,20 +19,18 @@ import {
 	type Tag,
 } from '@prisma/client'
 import {type ActionFunctionArgs} from '@remix-run/node'
-import {Form, Link, data, useActionData} from '@remix-run/react'
+import {Link, data, useActionData} from '@remix-run/react'
 import {captureException} from '@sentry/remix'
 import {AnimatePresence, motion} from 'framer-motion'
 import {ParseError, parsePhoneNumber} from 'libphonenumber-js/min'
 import {isValidPhoneNumber} from 'react-phone-number-input'
 import 'react-phone-number-input/style.css'
-import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
-import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
 import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
 import {ContactAvatar} from '~/components/contact_avatar'
 import {ContactCustomFieldFieldset} from '~/components/contact_custom_field_fieldset'
-import {ErrorList, Field, TextareaField} from '~/components/forms'
+import {ErrorList, Field, Form, TextareaField} from '~/components/forms'
 import {InputErrorWrapper} from '~/components/input_error_wrapper'
 import {Label} from '~/components/label'
 import {PhoneInput} from '~/components/phone_input'
@@ -83,6 +81,8 @@ export const ContactFormSchema = z.object({
 	instagramHandle: z.string().optional(),
 	description: z.string().optional(),
 	customFields: z.array(CustomFieldSchema),
+	eventId: z.string().optional(),
+	contactId: z.string().optional(),
 })
 
 export type EditableContact = Omit<
@@ -138,20 +138,45 @@ export const action = serverOnly$(async function ({
 }: ActionFunctionArgs) {
 	const {client} = await requireUser(request)
 	const formData = await validatePostRequest(request)
-	const contactId = params.id
 
 	const referrer = getReferrerRoute(request)
 
 	const submission = await parseWithZod(formData, {
 		schema: ContactFormSchema.transform(async (data, ctx) => {
-			const existingContact = await prisma.contact.findFirst({
-				where: {
-					OR: [{email: data.email}, {instagramHandle: data.instagramHandle}],
-				},
-				select: {
-					id: true,
-				},
-			})
+			const event = data.eventId
+				? await prisma.event.findUnique({
+						where: {id: data.eventId, campaignSentAt: null},
+						select: {id: true, clientId: true},
+					})
+				: null
+			if (event && event.clientId !== client.id) {
+				ctx.addIssue({
+					path: [''],
+					message: 'Event not found',
+					code: z.ZodIssueCode.custom,
+				})
+				return z.NEVER
+			}
+			const existingContact = data.contactId
+				? await prisma.contact.findUnique({
+						where: {id: data.contactId, clientId: client.id},
+						select: {id: true},
+					})
+				: await prisma.contact.findFirst({
+						where: {
+							OR: [
+								{email: data.email, clientId: client.id},
+								{
+									instagramHandle: data.instagramHandle,
+									clientId: client.id,
+									NOT: {instagramHandle: null},
+								},
+							],
+						},
+						select: {
+							id: true,
+						},
+					})
 			if (data.phone && !isValidPhoneNumber(data.phone)) {
 				ctx.addIssue({
 					path: ['phone'],
@@ -211,11 +236,12 @@ export const action = serverOnly$(async function ({
 
 			return {
 				...data,
+				event,
 				description: data.description || '',
 				instagramHandle: data.instagramHandle?.startsWith('@')
 					? data.instagramHandle.substring(1)
 					: data.instagramHandle,
-				id: contactId || existingContact?.id || '__new_contact__',
+				id: existingContact?.id || '__new_contact__',
 				customFields: data.customFields
 					.map(customField => {
 						const customFieldData = mapCustomFieldData(customField.customField)
@@ -244,11 +270,12 @@ export const action = serverOnly$(async function ({
 			},
 		)
 	}
-	const {id, customFields, ...rest} = submission.value
+	const {id, customFields, eventId, contactId, event, ...rest} =
+		submission.value
 
 	await prisma
 		.$transaction(async () => {
-			await prisma.contact
+			const contact = await prisma.contact
 				.upsert({
 					where: {id},
 					create: {
@@ -274,6 +301,25 @@ export const action = serverOnly$(async function ({
 						},
 					)
 				})
+
+			if (contact?.id && event?.id) {
+				await prisma.guest.upsert({
+					where: {
+						eventId_contactId: {
+							eventId: event.id,
+							contactId: contact.id,
+						},
+					},
+					create: {
+						contactId: contact.id,
+						eventId: event.id,
+						channel: contact.preferredCommunicationChannel,
+					},
+					update: {
+						channel: contact.preferredCommunicationChannel,
+					},
+				})
+			}
 
 			await Promise.all(
 				customFields.map(customField => {
@@ -310,6 +356,13 @@ export const action = serverOnly$(async function ({
 			)
 		})
 
+	if (event?.id) {
+		return await redirectWithToast(`/events/${eventId}/guests`, {
+			description: `Guest added successfully`,
+			status: 'success',
+		})
+	}
+
 	return await redirectWithToast(
 		referrer.includes('groups') ? '/groups' : '/contacts',
 		{
@@ -323,10 +376,12 @@ export function ContactForm({
 	contact,
 	clientCustomFields,
 	referrer,
+	eventId,
 }: {
 	contact?: EditableContact
 	clientCustomFields?: EditableContact['client']['customFields']
 	referrer: string
+	eventId?: string
 }) {
 	const actionData = useActionData<typeof action>()
 	const phone = getParsedPhoneNumber(contact?.phone)
@@ -337,6 +392,7 @@ export function ContactForm({
 		},
 		lastResult: actionData?.result,
 		defaultValue: {
+			contactId: contact?.id,
 			preferredCommunicationChannel:
 				contact?.preferredCommunicationChannel || Channel.EMAIL,
 			email: contact?.email,
@@ -381,6 +437,7 @@ export function ContactForm({
 						}
 					},
 				) || [],
+			eventId,
 		},
 	})
 
@@ -407,14 +464,23 @@ export function ContactForm({
 				</DialogHeader>
 				<div className="mt-2">
 					<Form method="POST" {...getFormProps(form)}>
-						<AuthenticityTokenInput />
-						<HoneypotInputs />
 						<input
 							{...getInputProps(fields.preferredCommunicationChannel, {
 								type: 'hidden',
 							})}
 						/>
-
+						{eventId ? (
+							<input
+								{...getInputProps(fields.eventId, {type: 'hidden'})}
+								defaultValue={eventId}
+							/>
+						) : null}
+						{contact?.id ? (
+							<input
+								{...getInputProps(fields.contactId, {type: 'hidden'})}
+								defaultValue={contact.id}
+							/>
+						) : null}
 						<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
 							<div>
 								<Label htmlFor={fields.preferredCommunicationChannel.id}>
@@ -487,32 +553,6 @@ export function ContactForm({
 						<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
 							<Field
 								inputProps={{
-									...getInputProps(fields.email, {type: 'text'}),
-									placeholder: 'John@gmail.com',
-								}}
-								labelProps={{
-									htmlFor: fields.email.id,
-									children: 'Email',
-								}}
-								errors={fields.email.errors}
-							/>
-							<Field
-								inputProps={{
-									...getInputProps(fields.instagramHandle, {
-										type: 'text',
-									}),
-								}}
-								labelProps={{
-									htmlFor: fields.instagramHandle.id,
-									children: 'Instagram Handle',
-								}}
-								errors={fields.instagramHandle.errors}
-								prefix={<AtIcon className="size-5 text-primary" />}
-							/>
-						</div>
-						<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
-							<Field
-								inputProps={{
 									...getInputProps(fields.firstName, {
 										type: 'text',
 									}),
@@ -534,6 +574,33 @@ export function ContactForm({
 									children: 'Last name',
 								}}
 								errors={fields.lastName.errors}
+							/>
+						</div>
+						<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
+							<Field
+								inputProps={{
+									...getInputProps(fields.email, {type: 'text'}),
+									placeholder: 'John@gmail.com',
+									required: true,
+								}}
+								labelProps={{
+									htmlFor: fields.email.id,
+									children: 'Email',
+								}}
+								errors={fields.email.errors}
+							/>
+							<Field
+								inputProps={{
+									...getInputProps(fields.instagramHandle, {
+										type: 'text',
+									}),
+								}}
+								labelProps={{
+									htmlFor: fields.instagramHandle.id,
+									children: 'Instagram Handle',
+								}}
+								errors={fields.instagramHandle.errors}
+								prefix={<AtIcon className="size-5 text-primary" />}
 							/>
 						</div>
 						<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">

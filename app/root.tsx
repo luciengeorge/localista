@@ -38,6 +38,7 @@ import {getEnv} from '~/utils/env.server.ts'
 import {honeypot} from '~/utils/honeypot.server.ts'
 import {cn, combineHeaders} from '~/utils/misc'
 
+import {setSessionData} from '@appsignal/nodejs'
 import * as Sentry from '@sentry/browser'
 import posthog from 'posthog-js'
 import {useEffect} from 'react'
@@ -47,6 +48,9 @@ import {
 	type action as navAction,
 	type loader as navLoader,
 } from './routes/api+/nav'
+import {EVENTS_PATH_REGEX} from './routes/events+'
+import {EVENT_PUBLIC_PATH_REGEX} from './routes/events+/p.$id'
+import {getClient} from './utils/client.server'
 import {navbarStorage, navCookieKey} from './utils/cookies/navbar.server'
 import {prisma} from './utils/db.server'
 import {getFontStyleTagContents} from './utils/fonts'
@@ -198,7 +202,14 @@ export const meta: MetaFunction<typeof loader> = ({data}) => {
 export async function loader({request}: LoaderFunctionArgs) {
 	const ENV = getEnv()
 	const user = await getUser(request)
-	Sentry.setUser({id: user?.id, email: user?.email})
+	const client = await getClient(request)
+	if (user || client) {
+		setSessionData({
+			userId: user?.id,
+			clientId: client?.id,
+		})
+		Sentry.setUser({id: user?.id, email: user?.email})
+	}
 	const {toast, headers: toastHeaders} = await getToast(request)
 	const [csrfToken, csrfCookieHeader] = await csrf.commitToken(request)
 	const honeyProps = honeypot.getInputProps()
@@ -206,8 +217,8 @@ export async function loader({request}: LoaderFunctionArgs) {
 	const path = url.pathname
 	const subdomain = url.hostname.split('.')[0]
 	const searchParams = url.searchParams
-	const eventPublicPath = new RegExp(/^\/events\/p\/(?<eventId>\w+)\/?$/)
-	const eventsIndexPath = new RegExp(/^\/events\/?$/)
+	const eventPublicPath = new RegExp(EVENT_PUBLIC_PATH_REGEX)
+	const eventsIndexPath = new RegExp(EVENTS_PATH_REGEX)
 	const eventsPublicMatch = path.match(eventPublicPath)
 	const eventsIndexMatch = path.match(eventsIndexPath)
 	const isPublicEventPage = Boolean(eventsPublicMatch)
@@ -269,6 +280,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 			},
 			csrfToken,
 			user,
+			client,
 			isPublicEventPage,
 			isEventsIndexPage,
 			navbarCollapsed,
@@ -361,6 +373,7 @@ function App() {
 		isAuthRoute,
 		fontStyleTagContents,
 		bodyBgColor,
+		client,
 	} = useLoaderData<typeof loader>()
 	const breakpoint = useCurrentBreakpoint()
 	const location = useLocation()
@@ -377,7 +390,7 @@ function App() {
 			})
 			posthog?.group('company', user.client?.id)
 		}
-	}, [env.MODE, user])
+	}, [client?.id, env.MODE, user])
 
 	return (
 		<Document

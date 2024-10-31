@@ -24,7 +24,6 @@ The `.env` file should contain the following environment variables:
 
 ```plaintext
 DATABASE_URL=''
-ACCELERATE_DATABASE_URL=''
 TOAST_SECRET=''
 SESSION_SECRET=''
 CSRF_SECRET=''

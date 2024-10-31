@@ -3,7 +3,6 @@ import {type Params} from '@remix-run/react'
 import {BASE, PAGE_SIZE} from '~/routes/contacts'
 import {ContactFormSchema} from '~/routes/contacts+/__contact_form'
 import {requireUser} from './auth.server'
-import {contactsCookieKey, contactsStorage} from './cookies/crm.server'
 import {prisma} from './db.server'
 
 export async function fetchContacts(
@@ -61,10 +60,6 @@ export async function fetchContacts(
 						},
 					}
 				: {}),
-		},
-		cacheStrategy: {
-			ttl: 60,
-			swr: 0,
 		},
 	})
 	const totalPages = Math.ceil(totalContactCount / PAGE_SIZE)
@@ -129,18 +124,7 @@ export async function fetchContacts(
 			},
 		},
 		orderBy: {[parsedSortBy]: parsedDirection},
-		cacheStrategy: {
-			ttl: 60,
-			swr: 0,
-		},
 	})
 
-	const contactsSession = await contactsStorage.getSession(
-		request.headers.get('cookie'),
-	)
-	const selectedContactIds = contactsSession.get(contactsCookieKey)
-		? JSON.parse(contactsSession.get(contactsCookieKey))
-		: []
-
-	return {contacts, totalPages, selectedContactIds, contactsSession}
+	return {contacts, totalPages}
 }

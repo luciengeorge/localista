@@ -1,6 +1,7 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {type ActionFunctionArgs, type LoaderFunctionArgs} from '@remix-run/node'
 import {Outlet} from '@remix-run/react'
+import {deleteCloudflareImageTask} from '~/tasks/delete_cloudflare_image_task'
 import {requireUser} from '~/utils/auth.server'
 import {validateCSRF} from '~/utils/cookies/csrf.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
@@ -64,14 +65,21 @@ export async function action({request, params}: ActionFunctionArgs) {
 	await validateCSRF(formData, request.headers)
 	checkHoneypot(formData)
 
-	await prisma.contact
-		.delete({where: {id, clientId: client.id}})
+	const contact = await prisma.contact
+		.delete({
+			where: {id, clientId: client.id},
+			select: {image: {select: {cloudflareId: true}}},
+		})
 		.catch(async () => {
 			throw await redirectWithToast('/contacts', {
 				status: 'error',
 				description: 'Failed to delete the contact',
 			})
 		})
+
+	void deleteCloudflareImageTask.trigger({
+		cloudflareImageId: contact.image?.cloudflareId,
+	})
 
 	return await redirectWithToast('/contacts', {
 		status: 'success',

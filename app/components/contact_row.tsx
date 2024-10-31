@@ -10,7 +10,6 @@ import {capitalCase} from 'change-case'
 import {useCallback, useState} from 'react'
 import {parsePhoneNumber} from 'react-phone-number-input'
 import {match} from 'ts-pattern'
-import {SELECT_CONTACTS_INTENT, type action} from '~/routes/contacts'
 import {type action as createCustomTagAction} from '~/routes/contacts+/$id+/contactTags'
 import {type EditableContact} from '~/routes/contacts+/__contact_form'
 import {cn} from '~/utils/misc'
@@ -49,14 +48,11 @@ export function ContactRow({
 	contact: SerializeFrom<EditableContact>
 	page?: number
 	setContactId: React.Dispatch<React.SetStateAction<string | null>>
-	visibleColumns: Array<string>
-	selectedContactIds: Set<string>
-	setSelectedContactIds: React.Dispatch<React.SetStateAction<Set<string>>>
+	visibleColumns: string[]
+	selectedContactIds: string[]
+	setSelectedContactIds: React.Dispatch<React.SetStateAction<string[]>>
 }) {
 	const customFields = contact.client.customFields
-	const contactsFetcher = useFetcher<typeof action>({
-		key: SELECT_CONTACTS_INTENT,
-	})
 	const [open, setOpen] = useState(false)
 	const birthdate = contact.birthdate ? (
 		new Date(contact.birthdate).toLocaleDateString('en-US', {
@@ -76,46 +72,36 @@ export function ContactRow({
 	const contactTags = useOptimisticTags({contact})
 	const onChange = useCallback(
 		(e: React.ChangeEvent<HTMLInputElement>) => {
-			setSelectedContactIds(() => {
-				const newIds = new Set(selectedContactIds)
-				e.target.checked ? newIds.add(contact.id) : newIds.delete(contact.id)
-				contactsFetcher.submit(
-					{
-						contactIds: [...newIds],
-						intent: SELECT_CONTACTS_INTENT,
-					},
-					{
-						method: 'POST',
-						encType: 'application/json',
-						action: '/contacts',
-					},
-				)
-				return newIds
+			setSelectedContactIds(prev => {
+				if (e.target.checked) {
+					return [...prev, contact.id]
+				} else {
+					return prev.filter(id => id !== contact.id)
+				}
 			})
 		},
-		[contact.id, contactsFetcher, selectedContactIds, setSelectedContactIds],
+		[contact.id, setSelectedContactIds],
 	)
 
 	return (
 		<TableRow>
-			{selectedContactIds ? (
-				<TableCell className="td relative px-7 sm:w-12 sm:px-6" scope="row">
-					{selectedContactIds.has(contact.id) ? (
-						<div className="absolute inset-y-0 left-0 w-0.5 bg-primary-600" />
-					) : null}
-					<label htmlFor="select" className="sr-only">
-						select {capitalCase(`${contact.firstName} ${contact.lastName}`)}
-					</label>
-					<input
-						id="select"
-						type="checkbox"
-						className="absolute left-4 top-1/2 -mt-2 h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-600"
-						value={contact.id}
-						checked={selectedContactIds.has(contact.id)}
-						onChange={onChange}
-					/>
-				</TableCell>
-			) : null}
+			<TableCell className="td relative px-7 sm:w-12 sm:px-6" scope="row">
+				{selectedContactIds.includes(contact.id) ? (
+					<div className="absolute inset-y-0 left-0 w-0.5 bg-primary-600" />
+				) : null}
+				<label htmlFor="select" className="sr-only">
+					select {capitalCase(`${contact.firstName} ${contact.lastName}`)}
+				</label>
+				<input
+					id="select"
+					type="checkbox"
+					className="absolute left-4 top-1/2 -mt-2 h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-600"
+					value={contact.id}
+					checked={selectedContactIds.includes(contact.id)}
+					onChange={onChange}
+				/>
+			</TableCell>
+
 			<TableCell className="td" data-label="Avatar" scope="row">
 				<ContactAvatar contact={contact} />
 			</TableCell>

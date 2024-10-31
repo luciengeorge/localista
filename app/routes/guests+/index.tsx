@@ -14,11 +14,10 @@ import {
 } from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
-import {StringToJSONSchema} from '~/utils/zod'
 
 export const BulkDeleteGuestsSchema = z.object({
 	eventId: z.string(),
-	selectedGuestIds: StringToJSONSchema.pipe(z.array(z.string())),
+	ids: z.array(z.string()),
 })
 
 export async function loader({request}: LoaderFunctionArgs) {
@@ -45,13 +44,13 @@ export async function action({request}: ActionFunctionArgs) {
 			},
 		)
 	}
-	const {selectedGuestIds, eventId} = submission.value
+	const {ids, eventId} = submission.value
 
 	await prisma.guest
 		.deleteMany({
 			where: {
 				id: {
-					in: selectedGuestIds,
+					in: ids,
 				},
 			},
 		})

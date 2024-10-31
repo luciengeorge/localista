@@ -6,6 +6,7 @@ import {
 import {useFormAction, useNavigation} from '@remix-run/react'
 import diff from 'arr-diff'
 import clsx, {type ClassValue} from 'clsx'
+import {isValid, parse} from 'date-fns'
 import {parseAcceptLanguage} from 'intl-parse-accept-language'
 // import {type FieldType} from 'jsforce'
 import moment from 'moment-timezone'
@@ -21,6 +22,28 @@ import {
 	CustomFieldUrlSchema,
 } from '~/components/custom_field'
 import {type CustomFieldFormSchema} from '~/routes/customFields+'
+
+const formats = [
+	'MM/dd/yyyy',
+	'M/d/yyyy',
+	'dd/MM/yyyy',
+	'd/M/yyyy',
+	'yyyy-MM-dd',
+	'yyyy/MM/dd',
+	'dd-MM-yyyy',
+	'MM-dd-yyyy',
+	'd MMM yyyy',
+	'MMM d, yyyy',
+	'MMMM d, yyyy',
+	'd MMMM yyyy',
+	'yyyyMMdd',
+	'ddMMyyyy',
+	'MMddyyyy',
+	'dd.MM.yyyy',
+	'yyyy.MM.dd',
+	'dd MMM yyyy',
+	'EEE, MMM d, yyyy',
+]
 
 export const currencies = Intl.supportedValuesOf('currency').map(currency => ({
 	id: currency,
@@ -198,9 +221,12 @@ export function castValue(value: string) {
 		return Number(value)
 	}
 
-	const date = new Date(value)
-	if (!isNaN(date.getTime())) {
-		return date
+	for (let format of formats) {
+		const parsedDate = parse(value, format, new Date())
+
+		if (isValid(parsedDate)) {
+			return parsedDate
+		}
 	}
 
 	return value
@@ -409,15 +435,14 @@ export function computeNewIds({
 }: {
 	checked: boolean
 	indeterminate: boolean
-	selectedIds: Set<string>
-	ids: Array<string>
+	selectedIds: string[]
+	ids: string[]
 }) {
+	const filteredIds = selectedIds.filter(id => ids.includes(id))
 	if (checked || indeterminate) {
-		const newIds = diff([...selectedIds], ids)
-		return new Set(newIds)
+		return diff(filteredIds, ids)
 	} else {
-		const newIds = [...selectedIds, ...ids]
-		return new Set(newIds)
+		return [...filteredIds, ...ids]
 	}
 }
 

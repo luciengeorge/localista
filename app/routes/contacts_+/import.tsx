@@ -4,13 +4,13 @@ import {
 	useForm,
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {Channel, CustomFieldDataType, CustomFieldType} from '@prisma/client'
+import {Channel, CustomFieldDataType} from '@prisma/client'
 import {
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
 	type MetaFunction,
 } from '@remix-run/node'
-import {Link, data, useFetcher, useLoaderData} from '@remix-run/react'
+import {Link, data, useFetcher} from '@remix-run/react'
 import {camelCase, capitalCase} from 'change-case'
 import parsecurrency from 'parsecurrency'
 
@@ -20,7 +20,6 @@ import {
 	CloudUploadIcon,
 	File01Icon,
 } from '@hugeicons/react'
-import {captureException} from '@sentry/remix'
 import {useCallback, useMemo, useRef, useState} from 'react'
 import {useDropzone} from 'react-dropzone-esm'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
@@ -79,10 +78,14 @@ const convertRowKeys = serverOnly$(
 	(
 		rows: z.infer<typeof RowsSchema>,
 		matches: z.infer<typeof MatchesSchema>,
+		ignoredColumns: string[],
 	) => {
 		return rows.map(row => {
 			const newRow: {[key: string]: any} = {}
 			for (const [header, value] of Object.entries(row)) {
+				if (ignoredColumns.includes(header)) {
+					continue
+				}
 				const field = matches[header]
 				if (field && field in ContactSchema.shape) {
 					newRow[field] = value
@@ -140,10 +143,7 @@ export const meta: MetaFunction<typeof loader> = ({matches}) => {
 export async function loader({request}: LoaderFunctionArgs) {
 	await requireUser(request)
 
-	const url = new URL(request.url)
-	const searchParams = url.searchParams
-	const redirectTo = searchParams.get('redirectTo')
-	return {redirectTo}
+	return {}
 }
 
 export async function action({request}: ActionFunctionArgs) {
@@ -155,6 +155,24 @@ export async function action({request}: ActionFunctionArgs) {
 			const rows = JSON.parse(data.rows || '[]')
 			const parsedMatches = MatchesSchema.safeParse(matches)
 			const parsedRows = RowsSchema.safeParse(rows)
+			if (data.eventId) {
+				const event = await prisma.event.findUnique({
+					where: {
+						id: data.eventId,
+						clientId: client.id,
+						campaignSentAt: null,
+					},
+					select: {id: true},
+				})
+				if (!event?.id) {
+					ctx.addIssue({
+						code: z.ZodIssueCode.custom,
+						message: 'You are not allowed to perform this action',
+						path: [''],
+					})
+					return z.NEVER
+				}
+			}
 			if (!parsedMatches.success) {
 				ctx.addIssue({
 					code: z.ZodIssueCode.custom,
@@ -171,28 +189,42 @@ export async function action({request}: ActionFunctionArgs) {
 				})
 				return z.NEVER
 			}
+
 			if (parsedRows.data.length === 0) {
 				throw await redirectWithToast('/contacts/import', {
 					status: 'error',
 					description: 'Nothing to import',
 				})
 			}
-			const parsedMatchesKeys = Object.keys(parsedMatches.data)
-			const parsedRowsKeys = Object.keys(parsedRows.data[0])
-			const diff = parsedRowsKeys.filter(
-				key => !parsedMatchesKeys.includes(key),
+			const contactsSchemaKeys = Object.keys(ContactSchema.shape)
+			const parsedMatchesValues = Object.values(parsedMatches.data).filter(
+				value => value && contactsSchemaKeys.includes(value),
 			)
-			console.log({diff, parsedRowsKeys, parsedMatchesKeys})
-			if (diff.length > 0) {
-				captureException(diff)
+			if (parsedMatchesValues.length !== new Set(parsedMatchesValues).size) {
 				ctx.addIssue({
 					path: [''],
 					code: z.ZodIssueCode.custom,
-					message: 'Please match all columns',
+					message: 'You have duplicate columns',
 				})
 				return z.NEVER
 			}
-			const contacts = convertRowKeys!(rows, matches)
+			const parsedMatchesKeys = Object.keys(parsedMatches.data)
+			const parsedRowsKeys = Object.keys(parsedRows.data[0]).filter(
+				key => !data.ignoredColumns.includes(key),
+			)
+			const diff = parsedRowsKeys.filter(
+				key => !parsedMatchesKeys.includes(key),
+			)
+			if (diff.length > 0) {
+				ctx.addIssue({
+					path: [''],
+					code: z.ZodIssueCode.custom,
+					message: `Please match all columns: ${diff.join(', ')} ${diff.length === 1 ? 'was' : 'were'} not selected`,
+				})
+				return z.NEVER
+			}
+
+			const contacts = convertRowKeys!(rows, matches, data.ignoredColumns)
 			const parsedContacts = ContactsSchema.safeParse(contacts)
 			if (!parsedContacts.success) {
 				const errors = parsedContacts.error.errors.map(error => {
@@ -200,7 +232,7 @@ export async function action({request}: ActionFunctionArgs) {
 						typeof error.path[0] === 'string'
 							? parseInt(error.path[0], 10) + 1
 							: error.path[0] + 1
-					return `${error.message} at row ${row} for field ${error.path[1]}`
+					return `${error.path[1]} ${error.message} at row ${row}`
 				})
 				const message =
 					errors.length > 3
@@ -213,7 +245,11 @@ export async function action({request}: ActionFunctionArgs) {
 				})
 				return z.NEVER
 			}
-			return {contacts: parsedContacts.data, redirectTo: data.redirectTo}
+			return {
+				contacts: parsedContacts.data,
+				redirectTo: data.redirectTo,
+				eventId: data.eventId,
+			}
 		}),
 		async: true,
 	})
@@ -229,7 +265,7 @@ export async function action({request}: ActionFunctionArgs) {
 		)
 	}
 
-	const {contacts, redirectTo} = submission.value
+	const {contacts, redirectTo, eventId} = submission.value
 	const imagesToUpload = new Array<z.infer<typeof ImageToUploadSchema>>()
 
 	try {
@@ -269,13 +305,34 @@ export async function action({request}: ActionFunctionArgs) {
 						},
 						create: data,
 						update: data,
-						select: {id: true},
+						select: {id: true, preferredCommunicationChannel: true},
 					})
 
 					if (dbContact.id) {
 						imagesToUpload.push({
 							contactId: dbContact.id,
 							photoUrl: photoUrl || undefined,
+						})
+					}
+
+					if (dbContact.id && eventId) {
+						await prisma.guest.upsert({
+							where: {
+								eventId_contactId: {
+									eventId,
+									contactId: dbContact.id,
+								},
+							},
+							create: {
+								eventId,
+								contactId: dbContact.id,
+								channel: dbContact.preferredCommunicationChannel,
+							},
+							update: {
+								eventId,
+								contactId: dbContact.id,
+								channel: dbContact.preferredCommunicationChannel,
+							},
 						})
 					}
 
@@ -287,24 +344,21 @@ export async function action({request}: ActionFunctionArgs) {
 								const label = capitalCase(customFieldName)
 								const customField = await prisma.customField.upsert({
 									where: {
-										clientId_type_name: {
+										clientId_name: {
 											name,
 											clientId: client.id,
-											type: CustomFieldType.CONTACT,
 										},
 									},
 									create: {
 										name,
 										label,
 										clientId: client.id,
-										type: CustomFieldType.CONTACT,
 										datatype: properties.type,
 									},
 									update: {
 										name,
 										label,
 										clientId: client.id,
-										type: CustomFieldType.CONTACT,
 										datatype: properties.type,
 									},
 									select: {id: true, datatype: true},
@@ -361,19 +415,27 @@ export async function action({request}: ActionFunctionArgs) {
 		imagesToUpload: imagesToUpload,
 	})
 
+	if (eventId) {
+		return await redirectWithToast(`/events/${eventId}/guests`, {
+			status: 'success',
+			title: 'Your guests were successfully imported',
+			description: 'You can now invite them to your event',
+		})
+	}
+
 	const safeRedirectTo = safeRedirect(redirectTo, '/contacts')
 	return await redirectWithToast(safeRedirectTo, {
 		status: 'success',
 		title: 'Your contacts are being imported',
-		description: `We're importing your contacts. This may take a few minutes.`,
+		description: "We're importing your contacts. This may take a few minutes.",
 	})
 }
 
 export default function ContactImport() {
-	const {redirectTo} = useLoaderData<typeof loader>()
 	const [files, setFiles] = useState<Array<File>>([])
 	const fetcher = useFetcher<typeof parseAction>()
 	const ref = useRef<HTMLFormElement>(null)
+	const [ignoredColumns, setIgnoredColumns] = useState<string[]>([])
 	const [form, fields] = useForm({
 		id: 'upload-csv-file',
 		lastResult:
@@ -395,7 +457,7 @@ export default function ContactImport() {
 		if (fetcher.data?.result.info.columns instanceof Array) {
 			return fetcher.data.result.info.columns
 				.map(column => ('name' in column ? column.name : undefined))
-				.filter(Boolean) as Array<string>
+				.filter(Boolean) as string[]
 		}
 		return []
 	}, [fetcher.data?.result, fetcher.data?.status])
@@ -433,6 +495,7 @@ export default function ContactImport() {
 	}
 	const resetState = useCallback(() => {
 		setFiles([])
+		setIgnoredColumns([])
 		form?.reset()
 		fetcher.data = undefined
 	}, [fetcher, form])
@@ -585,7 +648,8 @@ export default function ContactImport() {
 							records={rows}
 							matches={matches}
 							columns={columns}
-							redirectTo={redirectTo}
+							ignoredColumns={ignoredColumns}
+							setIgnoredColumns={setIgnoredColumns}
 						/>
 					</div>
 				</>

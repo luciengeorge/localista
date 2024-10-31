@@ -34,6 +34,7 @@
     "/server-build"
   ],
   "dependencies": {
+    "@appsignal/nodejs": "^3.5.1",
     "@conform-to/react": "^1.2.2",
     "@conform-to/zod": "^1.2.2",
     "@epic-web/invariant": "^1.0.0",
@@ -45,9 +46,10 @@
     "@hugeicons/react": "^0.6.2",
     "@internationalized/date": "^3.5.3",
     "@mapbox/search-js-react": "^1.0.0-beta.21",
+    "@neondatabase/serverless": "^0.9.5",
     "@paralleldrive/cuid2": "^2.2.2",
+    "@prisma/adapter-neon": "^5.21.1",
     "@prisma/client": "^5.21.1",
-    "@prisma/extension-accelerate": "^1.0.0",
     "@radix-ui/react-accordion": "^1.2.0",
     "@radix-ui/react-aspect-ratio": "^1.1.0",
     "@radix-ui/react-avatar": "^1.1.0",
@@ -87,7 +89,8 @@
     "@tiptap/pm": "^2.5.8",
     "@tiptap/react": "^2.5.8",
     "@tiptap/starter-kit": "^2.5.8",
-    "@trigger.dev/sdk": "3.0.13",
+    "@trigger.dev/react-hooks": "^3.1.0",
+    "@trigger.dev/sdk": "3.1.0",
     "address": "^2.0.3",
     "ansi-styles": "^6.2.1",
     "arr-diff": "^4.0.0",
@@ -138,6 +141,7 @@
     "npm-run-all": "^4.1.5",
     "number-to-words": "^1.2.4",
     "open-graph-scraper": "^6.8.0",
+    "opentelemetry-instrumentation-remix": "^0.8.0",
     "parsecurrency": "^1.1.0",
     "pluralize": "^8.0.0",
     "posthog-js": "^1.170.1",
@@ -155,7 +159,6 @@
     "remix-flat-routes": "^0.6.4",
     "remix-sitemap": "^3.2.0",
     "remix-utils": "^7.6.0",
-    "sharp": "^0.33.4",
     "sonner": "^1.4.41",
     "source-map-support": "^0.5.21",
     "spin-delay": "^2.0.0",
@@ -167,6 +170,7 @@
     "underscore": "^1.13.7",
     "use-debounce": "^10.0.3",
     "vite-env-only": "^3.0.3",
+    "ws": "^8.18.0",
     "zod": "^3.22.4"
   },
   "devDependencies": {
@@ -177,7 +181,7 @@
     "@tailwindcss/forms": "^0.5.7",
     "@tailwindcss/nesting": "^0.0.0-insiders.565cd3e",
     "@tailwindcss/typography": "^0.5.12",
-    "@trigger.dev/build": "3.0.13",
+    "@trigger.dev/build": "3.1.0",
     "@types/arr-diff": "^4.0.3",
     "@types/autosize": "^4.0.3",
     "@types/bcryptjs": "^2.4.6",
@@ -194,10 +198,13 @@
     "@types/pluralize": "^0.0.33",
     "@types/react": "^18.2.73",
     "@types/react-dom": "^18.2.23",
+    "@types/source-map-support": "^0.5.10",
     "@types/string-similarity": "^4.0.2",
+    "@types/ws": "^8.5.12",
     "@typescript-eslint/eslint-plugin": "^7.4.0",
     "@typescript-eslint/parser": "^7.4.0",
     "autoprefixer": "^10.4.19",
+    "bufferutil": "^4.0.8",
     "cssnano": "^6.1.2",
     "eslint": "^8.57.0",
     "eslint-config-prettier": "^9.1.0",
@@ -227,7 +234,7 @@
     "@rollup/rollup-linux-x64-gnu": "4.22.2"
   },
   "engines": {
-    "node": "20"
+    "node": "23"
   },
   "prisma": {
     "seed": "npx tsx prisma/seed.ts"

@@ -40,7 +40,7 @@ export async function action({request}: ActionFunctionArgs) {
 	}
 
 	const templateData = submission.value
-	const eventTemplateFormPath = `/events/${templateData.eventId}/templates/${templateData.channel.toLowerCase()}?tab=${templateData.type}`
+	const eventTemplateFormPath = `/events/${templateData.eventId}/campaign/${templateData.channel.toLowerCase()}?tab=${templateData.type}`
 	const templateSession = await templateSessionStorage.getSession(
 		request.headers.get('cookie'),
 	)

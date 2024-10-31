@@ -1,15 +1,40 @@
 import {remember} from '@epic-web/remember'
+import {Pool, neonConfig} from '@neondatabase/serverless'
+import {PrismaNeon} from '@prisma/adapter-neon'
 import {PrismaClient} from '@prisma/client'
-import {withAccelerate} from '@prisma/extension-accelerate'
+import chalk from 'chalk'
+import ws from 'ws'
 
 const prisma = remember('prisma', () => {
+	const logThreshold = 20
+	neonConfig.webSocketConstructor = ws
+	const connectionString = `${process.env.DATABASE_URL}`
+
+	const pool = new Pool({connectionString})
+	const adapter = new PrismaNeon(pool)
 	const client = new PrismaClient({
+		adapter,
 		log: [
 			{level: 'query', emit: 'event'},
 			{level: 'error', emit: 'stdout'},
 			{level: 'warn', emit: 'stdout'},
 		],
-	}).$extends(withAccelerate())
+	})
+	client.$on('query', async e => {
+		if (e.duration < logThreshold) return
+		const color =
+			e.duration < logThreshold * 1.1
+				? 'green'
+				: e.duration < logThreshold * 1.2
+					? 'blue'
+					: e.duration < logThreshold * 1.3
+						? 'yellow'
+						: e.duration < logThreshold * 1.4
+							? 'redBright'
+							: 'red'
+		const dur = chalk[color](`${e.duration}ms`)
+		console.info(`prisma:query - ${dur} - ${e.query}`)
+	})
 
 	client.$connect()
 	return client
