@@ -51,7 +51,7 @@ import {
 } from './routes/api+/nav'
 import {EVENTS_PATH_REGEX} from './routes/events+'
 import {EVENT_PUBLIC_PATH_REGEX} from './routes/events+/p.$id'
-import {appsignal} from './utils/appsignal.client'
+import {appsignal, captureError} from './utils/appsignal.client'
 import {getClient} from './utils/client.server'
 import {navbarStorage, navCookieKey} from './utils/cookies/navbar.server'
 import {prisma} from './utils/db.server'
@@ -449,6 +449,7 @@ export default withSentry(AppWithProviders)
 
 export function ErrorBoundary() {
 	const error = useRouteError()
+	captureError(error)
 	captureRemixErrorBoundaryError(error)
 	return (
 		<Document>
