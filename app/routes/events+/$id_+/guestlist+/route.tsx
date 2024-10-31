@@ -2,8 +2,8 @@ import {invariantResponse} from '@epic-web/invariant'
 import {ArrowLeft01Icon, QrCodeIcon} from '@hugeicons/react'
 import {Rsvp} from '@prisma/client'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
-import {Link, useLoaderData} from '@remix-run/react'
-import {useState} from 'react'
+import {Link, useLoaderData, useSearchParams} from '@remix-run/react'
+import {useEffect, useState} from 'react'
 import {H1} from '~/components/h1'
 import {Button} from '~/components/ui/button'
 import {Tabs, TabsContent, TabsList, TabsTrigger} from '~/components/ui/tabs'
@@ -100,8 +100,25 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 
 export default function GuestList() {
 	const {event, eventId, guests} = useLoaderData<typeof loader>()
+	const [searchParams, setSearchParams] = useSearchParams()
 	const [qrScannerOpen, setQrScannerOpen] = useState(false)
-	const [focusedGuest, setFocusedGuest] = useState<GuestType | null>(null)
+
+	const paramsGuestId = searchParams.get('guest')
+	const initialFocusedGuest =
+		guests.find(guest => guest.id === paramsGuestId) ?? null
+
+	const [focusedGuest, setFocusedGuest] = useState<GuestType | null>(
+		initialFocusedGuest,
+	)
+
+	useEffect(() => {
+		if (focusedGuest) {
+			setSearchParams({guest: focusedGuest.id})
+		} else {
+			searchParams.delete('guest')
+			setSearchParams(searchParams)
+		}
+	}, [focusedGuest, searchParams, setSearchParams])
 
 	const tabs = [
 		{value: 'overview', label: 'Overview', guests: guests},
@@ -121,6 +138,20 @@ export default function GuestList() {
 			guests: [...guests].filter(guest => guest.checkedOut),
 		},
 	]
+
+	const paramsTab = searchParams.get('tab')
+	const initialTab =
+		tabs.find(tab => tab.value === paramsTab)?.value ?? 'overview'
+	const [currentTab, setCurrentTab] = useState(initialTab)
+
+	useEffect(() => {
+		if (currentTab) {
+			setSearchParams({tab: currentTab})
+		} else {
+			searchParams.delete('tab')
+			setSearchParams(searchParams)
+		}
+	}, [currentTab, searchParams, setSearchParams])
 
 	return (
 		<>
@@ -163,6 +194,8 @@ export default function GuestList() {
 					View your guestlist for the event, check in guests & more
 				</h2>
 				<Tabs
+					value={currentTab}
+					onValueChange={setCurrentTab}
 					defaultValue="overview"
 					className="mx-aut flex flex-col gap-4 w-full"
 				>
