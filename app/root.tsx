@@ -39,9 +39,10 @@ import {honeypot} from '~/utils/honeypot.server.ts'
 import {cn, combineHeaders} from '~/utils/misc'
 
 import {setSessionData} from '@appsignal/nodejs'
+import {ErrorBoundary as AppsignalErrorBoundary} from '@appsignal/react'
 import * as Sentry from '@sentry/browser'
 import posthog from 'posthog-js'
-import {useEffect} from 'react'
+import {useCallback, useEffect} from 'react'
 import {useCurrentBreakpoint} from './hooks/use_breakpoint'
 import {
 	navbarFetcherKey,
@@ -50,6 +51,7 @@ import {
 } from './routes/api+/nav'
 import {EVENTS_PATH_REGEX} from './routes/events+'
 import {EVENT_PUBLIC_PATH_REGEX} from './routes/events+/p.$id'
+import {appsignal} from './utils/appsignal.client'
 import {getClient} from './utils/client.server'
 import {navbarStorage, navCookieKey} from './utils/cookies/navbar.server'
 import {prisma} from './utils/db.server'
@@ -431,12 +433,15 @@ function App() {
 
 function AppWithProviders() {
 	const data = useLoaderData<typeof loader>()
+	const fallback = useCallback(() => <ErrorBoundary />, [])
 	return (
-		<HoneypotProvider {...data.honeyProps}>
-			<AuthenticityTokenProvider token={data.csrfToken}>
-				<App />
-			</AuthenticityTokenProvider>
-		</HoneypotProvider>
+		<AppsignalErrorBoundary instance={appsignal} fallback={fallback}>
+			<HoneypotProvider {...data.honeyProps}>
+				<AuthenticityTokenProvider token={data.csrfToken}>
+					<App />
+				</AuthenticityTokenProvider>
+			</HoneypotProvider>
+		</AppsignalErrorBoundary>
 	)
 }
 

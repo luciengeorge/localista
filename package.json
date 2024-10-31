@@ -17,7 +17,7 @@
     "format": "prettier --write .",
     "lint": "eslint --ignore-path .gitignore --cache --cache-location ./node_modules/.cache/eslint .",
     "setup": "npm run build && prisma generate && prisma migrate deploy",
-    "start": "cross-env NODE_ENV=production node .",
+    "start": "cross-env NODE_ENV=production NODE_OPTIONS='--require ./appsignal.cjs' node .",
     "start:mocks": "cross-env NODE_ENV=production MOCKS=true tsx .",
     "typecheck": "tsc"
   },
@@ -34,7 +34,9 @@
     "/server-build"
   ],
   "dependencies": {
+    "@appsignal/javascript": "^1.4.0",
     "@appsignal/nodejs": "^3.5.1",
+    "@appsignal/react": "^1.0.27",
     "@conform-to/react": "^1.2.2",
     "@conform-to/zod": "^1.2.2",
     "@epic-web/invariant": "^1.0.0",

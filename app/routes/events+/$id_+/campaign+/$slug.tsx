@@ -24,6 +24,7 @@ import {z} from 'zod'
 import {EmailTemplate} from '~/components/email_template'
 import {Tabs, TabsContent, TabsList, TabsTrigger} from '~/components/ui/tabs'
 import {upsertCommunicationTask} from '~/tasks/upsert_communication_task'
+import {setAppsignalError} from '~/utils/appsignal.server'
 import {requireUser} from '~/utils/auth.server'
 import {
 	channelKey,
@@ -439,6 +440,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 			)
 		}
 	} catch (e) {
+		setAppsignalError(e)
 		captureException(e)
 		return data(
 			{
