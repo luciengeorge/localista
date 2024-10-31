@@ -16,9 +16,9 @@ import {
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {cn} from '~/utils/misc'
-import {GuestCard} from './__guest_card'
-import {GuestDetailsSheet} from './__guest_details_sheet'
-import {GuestQRScanner} from './__guest_qr_scanner'
+import {GuestCard} from '../../../../components/guest_card'
+import {GuestDetailsSheet} from '../../../../components/guest_details_sheet'
+import {GuestQRScanner} from '../../../../components/guest_qr_scanner'
 
 type LoaderDataType = Awaited<ReturnType<typeof loader>>
 export type GuestType = LoaderDataType['guests'][number]
@@ -127,11 +127,9 @@ export default function GuestList() {
 			<GuestQRScanner
 				open={qrScannerOpen}
 				close={() => setQrScannerOpen(false)}
-				eventId={eventId}
 			/>
 			<GuestDetailsSheet
 				guest={focusedGuest}
-				eventId={eventId}
 				close={() => setFocusedGuest(null)}
 			/>
 			<div className="space-y-3">

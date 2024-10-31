@@ -12,7 +12,7 @@ import {
 	TooltipTrigger,
 } from '~/components/ui/tooltip'
 import {cn} from '~/utils/misc'
-import {type GuestType} from './route'
+import {type GuestType} from '../routes/events+/$id_+/guestlist+/route'
 
 export function GuestCard({
 	guest,

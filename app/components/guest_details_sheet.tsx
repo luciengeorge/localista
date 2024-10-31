@@ -1,6 +1,7 @@
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {Logout01Icon, UserCheck02Icon} from '@hugeicons/react'
+import {useParams} from '@remix-run/react'
 import {useRef, useState} from 'react'
 import placeholderImage from '~/assets/images/avatar-instagram.webp'
 import {Form} from '~/components/forms'
@@ -19,18 +20,17 @@ import {
 	SheetHeader,
 	SheetTitle,
 } from '~/components/ui/sheet'
-import {CheckInRequestSchema} from '../../../api+/guestlist+/check-in'
-import {type GuestType} from './route'
+import {CheckInRequestSchema} from '../routes/api+/guestlist+/check-in'
+import {type GuestType} from '../routes/events+/$id_+/guestlist+/route'
 
 export function GuestDetailsSheet({
 	guest,
-	eventId,
 	close,
 }: {
 	guest: GuestType | null
-	eventId: string
 	close: () => void
 }) {
+	const {eventId} = useParams()
 	const markNotGoingFormRef = useRef<HTMLFormElement | null>(null)
 	const [confirmMarkNotGoingOpen, setConfirmMarkNotGoingOpen] = useState(false)
 

@@ -1,4 +1,4 @@
-import {useFetcher} from '@remix-run/react'
+import {useFetcher, useParams} from '@remix-run/react'
 import QrScanner from 'qr-scanner'
 import {useCallback, useEffect, useId, useRef} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
@@ -11,17 +11,16 @@ import {
 	SheetTitle,
 } from '~/components/ui/sheet'
 import {getDeviceMediaStream} from '~/utils/media'
-import {type action} from '../../../api+/guestlist+/check-in'
+import {type action} from '../routes/api+/guestlist+/check-in'
 
 export function GuestQRScanner({
 	open,
 	close,
-	eventId,
 }: {
 	open: boolean
 	close: () => void
-	eventId: string
 }) {
+	const {eventId} = useParams()
 	const csrfToken = useAuthenticityToken()
 	const checkInFetcher = useFetcher<typeof action>()
 	const id = useId().replaceAll(':', '')
@@ -37,7 +36,7 @@ export function GuestQRScanner({
 			if (guestId && guestIdRegexp.test(guestId) && !hasScanned.current) {
 				hasScanned.current = true
 				const formData = new FormData()
-				formData.append('eventId', eventId)
+				formData.append('eventId', eventId ?? '')
 				formData.append('guestId', guestId)
 				formData.append('csrf', csrfToken)
 				checkInFetcher.submit(formData, {
