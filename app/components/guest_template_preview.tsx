@@ -86,7 +86,6 @@ export function GuestTemplatePreview() {
 								</div>
 								<div className="p-3 rounded-lg grow space-y-3">
 									{match(selectedGuest.channel)
-										.with(Channel.WHATSAPP, () => <div>Whatsapp</div>)
 										.with(Channel.EMAIL, () => (
 											<EmailCampaignPreview contact={contact} />
 										))

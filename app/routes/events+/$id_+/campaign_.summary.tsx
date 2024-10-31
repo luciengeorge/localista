@@ -32,6 +32,7 @@ import {
 	TooltipTrigger,
 } from '~/components/ui/tooltip'
 import {launchCampaignTask} from '~/tasks/launch_campaign_task'
+import {upsertCommunicationTask} from '~/tasks/upsert_communication_task'
 import {requireUser} from '~/utils/auth.server'
 import {
 	createToastHeaders,
@@ -167,6 +168,17 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const selectedGuest = guestId
 		? event.guests.find(guest => guest.id === guestId)
 		: null
+
+	if (selectedGuest?.communications.length === 0) {
+		await Promise.all(
+			event.templates.map(template =>
+				upsertCommunicationTask.trigger({
+					guestId: selectedGuest.id,
+					templateId: template.id,
+				}),
+			),
+		)
+	}
 
 	const communications = selectedGuest?.id
 		? prisma.communication
