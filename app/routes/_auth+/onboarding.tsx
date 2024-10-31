@@ -40,7 +40,6 @@ import {prisma} from '~/utils/db.server.ts'
 import {type VerifyFunctionArgs} from './verify.tsx'
 
 import {Usage} from '@prisma/client'
-import {kebabCase} from 'change-case'
 import {useSpinDelay} from 'spin-delay'
 import {Logo} from '~/components/icons/logo.tsx'
 import {OnboardingCarouselContent} from '~/components/onboarding_carousel_content.tsx'
@@ -149,7 +148,7 @@ export async function action({request}: ActionFunctionArgs) {
 			const notAllowedName = NOT_ALLOWED_COMPANY_NAMES.some(name =>
 				companyName.match(name),
 			)
-			if (notAllowedName) {
+			if (!data.clientId && notAllowedName) {
 				ctx.addIssue({
 					path: ['companyName'],
 					code: z.ZodIssueCode.custom,
@@ -166,11 +165,12 @@ export async function action({request}: ActionFunctionArgs) {
 				return z.NEVER
 			}
 
-			const clientSlug = kebabCase(companyName)
-			const existingClient = await prisma.client.findUnique({
-				where: {slug: clientSlug},
-				select: {id: true},
-			})
+			const existingClient = data.clientId
+				? await prisma.client.findUnique({
+						where: {id: clientId},
+						select: {id: true},
+					})
+				: null
 			if (existingClient && !clientId) {
 				ctx.addIssue({
 					path: ['companyName'],
@@ -270,10 +270,8 @@ export default function Onboarding() {
 						<input {...getInputProps(fields.redirectTo, {type: 'hidden'})} />
 					) : null}
 					{fields.clientId.initialValue ? (
-						<input {...getInputProps(fields.clientId, {type: 'hidden'})} />
-					) : null}
-					{fields.clientId.initialValue ? (
 						<>
+							<input {...getInputProps(fields.clientId, {type: 'hidden'})} />
 							{fields.companyName.initialValue ? (
 								<input
 									{...getInputProps(fields.companyName, {type: 'hidden'})}

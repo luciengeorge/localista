@@ -120,6 +120,7 @@ app.use(
 					'https://*.amplitude.com',
 					'https://*.ingest.de.sentry.io',
 					'https://eu.i.posthog.com/',
+					'https://appsignal-endpoint.net/collect',
 					...(MODE === 'development'
 						? [
 								'ws:',
