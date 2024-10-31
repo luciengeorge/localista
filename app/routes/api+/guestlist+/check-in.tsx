@@ -72,7 +72,7 @@ export async function action({request}: ActionFunctionArgs) {
 				id: existingCheckInId,
 			},
 			data: {
-				checkedOut: new Date(),
+				checkedOutAt: new Date(),
 			},
 		})
 	} else {
@@ -80,8 +80,8 @@ export async function action({request}: ActionFunctionArgs) {
 			data: {
 				guestId: guestId,
 				eventId: eventId,
-				checkedIn: new Date(),
-				checkedOut: null,
+				checkedInAt: new Date(),
+				checkedOutAt: null,
 			},
 		})
 	}

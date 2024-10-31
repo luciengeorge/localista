@@ -173,8 +173,7 @@ export default function GuestList() {
 							<TabsTrigger
 								key={`${tab.value}-tab`}
 								value={tab.value}
-								className="border-b-4 pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:border-b-primary-500 data-[state=active]:font-semibold rounded-none outline-none
-                           flex items-center gap-x-2"
+								className="border-b-4 pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:border-b-primary-500 data-[state=active]:font-semibold rounded-none outline-none flex items-center gap-x-2"
 							>
 								<span>{tab.label}</span>
 								<span

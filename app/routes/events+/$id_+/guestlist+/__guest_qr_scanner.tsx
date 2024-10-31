@@ -11,7 +11,7 @@ import {
 	SheetTitle,
 } from '~/components/ui/sheet'
 import {getDeviceMediaStream} from '~/utils/media'
-import {type action} from './check-in'
+import {type action} from '../../../api+/guestlist+/check-in'
 
 export function GuestQRScanner({
 	open,

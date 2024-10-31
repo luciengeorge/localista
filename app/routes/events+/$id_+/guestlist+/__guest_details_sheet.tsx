@@ -19,7 +19,7 @@ import {
 	SheetHeader,
 	SheetTitle,
 } from '~/components/ui/sheet'
-import {CheckInRequestSchema} from './check-in'
+import {CheckInRequestSchema} from '../../../api+/guestlist+/check-in'
 import {type GuestType} from './route'
 
 export function GuestDetailsSheet({
