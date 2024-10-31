@@ -35,7 +35,6 @@ export function GuestCard({
 					alt={`${guest.contact.firstName} ${guest.contact.lastName} profile`}
 					loading="lazy"
 					className="w-full h-full rounded-full border shadow border-gray-500"
-					loading="lazy"
 				/>
 				<div
 					className={cn(
@@ -53,7 +52,7 @@ export function GuestCard({
 							</Tooltip>
 						</TooltipProvider>
 					) : null}
-					{guest.checkedIn ? (
+					{guest.checkedInAt ? (
 						<TooltipProvider>
 							<Tooltip>
 								<TooltipTrigger asChild>
@@ -63,7 +62,7 @@ export function GuestCard({
 							</Tooltip>
 						</TooltipProvider>
 					) : null}
-					{guest.checkedOut ? (
+					{guest.checkedOutAt ? (
 						<TooltipProvider>
 							<Tooltip>
 								<TooltipTrigger asChild>

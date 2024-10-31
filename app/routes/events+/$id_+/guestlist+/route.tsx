@@ -79,12 +79,12 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const mappedGuests = guests.map(guest => {
 		const checkedIn = Boolean(
 			guest.eventCheckIns.find(
-				checkIn => checkIn.checkedIn && !checkIn.checkedOut,
+				checkIn => checkIn.checkedInAt && !checkIn.checkedOutAt,
 			),
 		)
 		const checkedOut = Boolean(
 			guest.eventCheckIns.find(
-				checkIn => checkIn.checkedIn && checkIn.checkedOut,
+				checkIn => checkIn.checkedInAt && checkIn.checkedOutAt,
 			),
 		)
 		return {
@@ -118,7 +118,7 @@ export default function GuestList() {
 		{
 			value: 'checkedOut',
 			label: 'Checked-Out',
-			guests: [...guests].filter(guest => guest.checkedOut),
+			guests: [...guests].filter(guest => guest.checkedOutAt),
 		},
 	]
 

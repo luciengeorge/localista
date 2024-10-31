@@ -62,7 +62,7 @@ export async function action({request}: ActionFunctionArgs) {
 	}
 
 	const existingCheckIn = guest.eventCheckIns.find(
-		checkIn => checkIn.checkedIn && !checkIn.checkedOut,
+		checkIn => checkIn.checkedInAt && !checkIn.checkedOutAt,
 	)
 
 	if (existingCheckIn) {
