@@ -370,7 +370,7 @@ export default function EventDetails() {
 											'gap-3',
 										)}
 									>
-										Manage GuestList
+										Manage Guestlist
 									</Link>
 									<CalendarDropdown calendarLinks={calendarLinks} />
 								</div>
