@@ -182,6 +182,7 @@ async function handleBrowserRequest(
 					// errors encountered during initial shell rendering since they'll
 					// reject and get logged in handleDocumentRequest.
 					if (shellRendered) {
+						setAppsignalError(error)
 						console.error(error)
 					}
 				},
