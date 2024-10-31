@@ -127,7 +127,7 @@ export function GuestDetailsSheet({
 												className="flex items-center gap-x-2"
 											>
 												<span>Check In{guest.checkedOut ? ' Again' : ''}</span>
-												<UserCheck02Icon className="w-[16px] h-auto aspect-square" />
+												<UserCheck02Icon className="w-4 h-auto aspect-square" />
 											</Button>
 										) : !guest.checkedOut ? (
 											<Button
@@ -136,7 +136,7 @@ export function GuestDetailsSheet({
 												className="flex items-center gap-x-2"
 											>
 												<span>Check Out</span>
-												<Logout01Icon className="w-[16px] h-auto aspect-square" />
+												<Logout01Icon className="w-4 h-auto aspect-square" />
 											</Button>
 										) : null}
 									</Form>
