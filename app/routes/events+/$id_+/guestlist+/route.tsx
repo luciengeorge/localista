@@ -20,6 +20,9 @@ import {GuestCard} from './__guest_card'
 import {GuestDetailsSheet} from './__guest_details_sheet'
 import {GuestQRScanner} from './__guest_qr_scanner'
 
+type LoaderDataType = Awaited<ReturnType<typeof loader>>
+export type GuestType = LoaderDataType['guests'][number]
+
 export const meta: MetaFunction<typeof loader> = ({data}) => {
 	return [
 		{
@@ -94,9 +97,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 
 	return {eventId, event, guests: mappedGuests}
 }
-
-type LoaderDataType = Awaited<ReturnType<typeof loader>>
-export type GuestType = LoaderDataType['guests'][number]
 
 export default function GuestList() {
 	const {event, eventId, guests} = useLoaderData<typeof loader>()
