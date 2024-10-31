@@ -56,7 +56,7 @@ export function GuestCard({
 						<TooltipProvider>
 							<Tooltip>
 								<TooltipTrigger asChild>
-									<CheckmarkCircle01Icon className="w-[16px] h-auto aspect-square text-primary" />
+									<CheckmarkCircle01Icon className="w-4 h-auto aspect-square text-primary" />
 								</TooltipTrigger>
 								<TooltipContent className="shadow">Checked-In</TooltipContent>
 							</Tooltip>
