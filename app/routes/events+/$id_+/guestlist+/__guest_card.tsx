@@ -33,6 +33,7 @@ export function GuestCard({
 				<img
 					src={guest.contact.image?.variants[0]?.url ?? placeholderImage}
 					alt={`${guest.contact.firstName} ${guest.contact.lastName} profile`}
+					loading="lazy"
 					className="w-full h-full rounded-full border shadow border-gray-500"
 				/>
 				<div

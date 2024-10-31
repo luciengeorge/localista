@@ -182,7 +182,7 @@ export function GuestDetailsSheet({
 														<div className="flex items-center gap-x-2 w-fit mx-auto mt-4">
 															<Button
 																type="submit"
-																variant={'destructive'}
+																variant="destructive"
 																onClick={markNotGoing}
 															>
 																Confirm
