@@ -138,8 +138,10 @@ export default function Dashbaord() {
 			<div className="grid grid-cols-12 grid-rows-6 md:h-[1000px] lg:h-[750px] max-w-[1200px] gap-3 !mt-6">
 				<Card
 					className={cn(
-						'shadow border-2 border-transparent transition-opacity rounded-tl-3xl max-sm:rounded-tr-3xl',
-						eventFinished ? 'hover:shadow-primary/50' : 'opacity-50',
+						'shadow transition-opacity rounded-tl-3xl max-sm:rounded-tr-3xl',
+						eventFinished
+							? 'hover:shadow-primary/50'
+							: 'opacity-50 border-2 border-gray-300',
 						'col-span-12 sm:col-span-7 lg:col-span-6 lg:row-span-2',
 					)}
 				>
@@ -158,45 +160,50 @@ export default function Dashbaord() {
 
 				<Card
 					className={cn(
-						'shadow border-2 border-transparent transition-opacity sm:rounded-tr-3xl',
-						eventFinished ? 'hover:shadow-primary/50' : 'opacity-50',
+						'shadow transition-opacity sm:rounded-tr-3xl',
+						eventFinished
+							? 'hover:shadow-primary/50'
+							: 'opacity-50 border-2 border-gray-300',
 						'col-span-12 sm:col-span-5 lg:col-span-6 lg:row-span-2',
 					)}
 				>
 					<CardContent className="relative h-full flex flex-col items-center justify-center gap-y-4 !pt-3">
 						<h3 className="text-sm lg:text-base z-10">No Show's</h3>
-						<div className="flex items-center gap-x-8">
-							<div className="flex flex-col items-center">
-								<h4 className="text-base text-foreground/75 font-normal">
-									Total:
-								</h4>
-								<p className="text-xl sm:text-2xl lg:text-4xl text-primary">
-									{noShowNumber}
-								</p>
-							</div>
+						{eventFinished ? (
+							<div className="flex items-center gap-x-8">
+								<div className="flex flex-col items-center">
+									<h4 className="text-base text-foreground/75 font-normal">
+										Total:
+									</h4>
+									<p className="text-xl sm:text-2xl lg:text-4xl text-primary">
+										{noShowNumber}
+									</p>
+								</div>
 
-							<div className="h-[30px] w-[2px] bg-gray-400/20"></div>
+								<div className="h-[30px] w-[2px] bg-gray-400/20"></div>
 
-							<div className="flex flex-col items-center">
-								<h4 className="text-base text-foreground/75 font-normal">
-									Rate:
-								</h4>
-								<p className="text-xl sm:text-2xl lg:text-4xl text-primary">
-									{noShowRate}%
-								</p>
+								<div className="flex flex-col items-center">
+									<h4 className="text-base text-foreground/75 font-normal">
+										Rate:
+									</h4>
+									<p className="text-xl sm:text-2xl lg:text-4xl text-primary">
+										{noShowRate}%
+									</p>
+								</div>
 							</div>
-						</div>
-						{!eventFinished ? (
+						) : (
 							<p className="text-gray-500 z-10">Event not finished yet</p>
-						) : null}
+						)}
 						<UserRemove01Icon className="absolute z-0 h-3/4 w-auto max-w-[85%] aspect-square right-3 top-1/2 -translate-y-1/2 text-gray-400 opacity-10" />
 					</CardContent>
 				</Card>
 
 				<Card
 					className={cn(
-						'shadow border-2 border-transparent transition-opacity lg:rounded-bl-3xl',
-						eventFinished ? 'hover:shadow-primary/50' : 'opacity-50',
+						'shadow transition-opacity lg:rounded-bl-3xl',
+						eventFinished
+							? 'hover:shadow-primary/50'
+							: 'opacity-50 border-2 border-gray-300',
 						'col-span-12 sm:col-span-5 lg:col-span-3 lg:row-span-2',
 					)}
 				>
@@ -219,8 +226,10 @@ export default function Dashbaord() {
 
 				<Card
 					className={cn(
-						'shadow border-2 border-transparent transition-opacity',
-						event.campaignSentAt ? 'hover:shadow-primary/50' : 'opacity-50',
+						'shadow transition-opacity',
+						event.campaignSentAt
+							? 'hover:shadow-primary/50'
+							: 'opacity-50 border-2 border-gray-300',
 						'col-span-12 sm:col-span-7 lg:col-span-2 lg:row-span-2',
 					)}
 				>
@@ -239,8 +248,10 @@ export default function Dashbaord() {
 
 				<Card
 					className={cn(
-						'shadow border-2 border-transparent transition-opacity sm:max-lg:rounded-bl-3xl',
-						eventFinished ? 'hover:shadow-primary/50' : 'opacity-50',
+						'shadow transition-opacity sm:max-lg:rounded-bl-3xl',
+						eventFinished
+							? 'hover:shadow-primary/50'
+							: 'opacity-50 border-2 border-gray-300',
 						'col-span-12 sm:col-span-7 lg:col-span-3 lg:row-span-2',
 					)}
 				>
@@ -263,8 +274,10 @@ export default function Dashbaord() {
 
 				<Card
 					className={cn(
-						'shadow border-2 border-transparent transition-opacity rounded-br-3xl max-sm:rounded-bl-3xl',
-						event.campaignSentAt ? 'hover:shadow-primary/50' : 'opacity-50',
+						'shadow transition-opacity rounded-br-3xl max-sm:rounded-bl-3xl',
+						event.campaignSentAt
+							? 'hover:shadow-primary/50'
+							: 'opacity-50 border-2 border-gray-300',
 						'col-span-12 sm:col-span-5 lg:col-span-4 lg:row-span-2',
 					)}
 				>
