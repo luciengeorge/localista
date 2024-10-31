@@ -66,7 +66,7 @@ export function GuestCard({
 						<TooltipProvider>
 							<Tooltip>
 								<TooltipTrigger asChild>
-									<Logout01Icon className="w-[16px] h-auto aspect-square text-primary" />
+									<Logout01Icon className="w-4 h-auto aspect-square text-primary" />
 								</TooltipTrigger>
 								<TooltipContent className="shadow">Checked-Out</TooltipContent>
 							</Tooltip>
