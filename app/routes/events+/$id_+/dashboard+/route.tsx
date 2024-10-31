@@ -46,6 +46,17 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 
 	invariantResponse(event, 'Event not found', {status: 404})
 
+	if (user.client.id !== event.clientId) {
+		return await redirectWithToast(
+			`events/p/${eventId}`,
+			{
+				status: 'error',
+				description: 'No Permission',
+			},
+			{status: 403},
+		)
+	}
+
 	const eventFinished = new Date() > event.endDate
 
 	const guests = await prisma.guest.findMany({
@@ -81,17 +92,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const noShowRate = Math.round((noShowNumber / guests.length) * 100)
 
 	invariantResponse(event, 'Event not found', {status: 404})
-
-	if (user.client.id !== event.clientId) {
-		return await redirectWithToast(
-			`events/p/${eventId}`,
-			{
-				status: 'error',
-				description: 'No Permission',
-			},
-			{status: 403},
-		)
-	}
 
 	return {
 		eventId,
