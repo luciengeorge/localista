@@ -410,12 +410,16 @@ export function ContactForm({
 			customFields:
 				(contact?.client?.customFields || clientCustomFields)?.map(
 					customField => {
-						const contactCustomField = customField.contactCustomFields?.[0]
+						const contactCustomField = customField.contactCustomFields?.find(
+							contactCustomFieldData =>
+								contactCustomFieldData.contactId === contact?.id,
+						)
 						const contactCustomFieldData = parseCustomFieldData({
 							datatype: customField.datatype,
-							defaultData: isObjectEmpty(contactCustomField?.data)
-								? customField.defaultData
-								: contactCustomField!.data,
+							defaultData:
+								isObjectEmpty(contactCustomField?.data) && contact?.id
+									? customField.defaultData
+									: contactCustomField?.data || {},
 						})
 						const customFieldData = parseCustomFieldData(customField)
 						return {
