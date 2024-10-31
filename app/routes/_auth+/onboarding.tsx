@@ -40,6 +40,7 @@ import {prisma} from '~/utils/db.server.ts'
 import {type VerifyFunctionArgs} from './verify.tsx'
 
 import {Usage} from '@prisma/client'
+import {kebabCase} from 'change-case'
 import {useSpinDelay} from 'spin-delay'
 import {Logo} from '~/components/icons/logo.tsx'
 import {OnboardingCarouselContent} from '~/components/onboarding_carousel_content.tsx'
@@ -165,12 +166,11 @@ export async function action({request}: ActionFunctionArgs) {
 				return z.NEVER
 			}
 
-			const existingClient = data.clientId
-				? await prisma.client.findUnique({
-						where: {id: clientId},
-						select: {id: true},
-					})
-				: null
+			const clientSlug = kebabCase(companyName)
+			const existingClient = await prisma.client.findUnique({
+				where: {slug: clientSlug},
+				select: {id: true},
+			})
 			if (existingClient && !clientId) {
 				ctx.addIssue({
 					path: ['companyName'],
