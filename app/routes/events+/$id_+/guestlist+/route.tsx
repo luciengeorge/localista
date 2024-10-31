@@ -165,7 +165,7 @@ export default function GuestList() {
 					View your guestlist for the event, check in guests & more
 				</h2>
 				<Tabs
-					defaultValue={'overview'}
+					defaultValue="overview"
 					className="mx-aut flex flex-col gap-4 w-full"
 				>
 					<TabsList className="w-full h-fit overflow-x-scroll bg-background justify-start gap-6 sm:gap-10">
