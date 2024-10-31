@@ -35,6 +35,7 @@ export function GuestCard({
 					alt={`${guest.contact.firstName} ${guest.contact.lastName} profile`}
 					loading="lazy"
 					className="w-full h-full rounded-full border shadow border-gray-500"
+					loading="lazy"
 				/>
 				<div
 					className={cn(
