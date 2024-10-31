@@ -89,6 +89,7 @@
     "@tiptap/pm": "^2.5.8",
     "@tiptap/react": "^2.5.8",
     "@tiptap/starter-kit": "^2.5.8",
+    "@trigger.dev/react-hooks": "^3.1.0",
     "@trigger.dev/sdk": "3.1.0",
     "address": "^2.0.3",
     "ansi-styles": "^6.2.1",

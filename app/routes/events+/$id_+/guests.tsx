@@ -1,6 +1,7 @@
 import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
 import {Contact01Icon, CursorInWindowIcon, File02Icon} from '@hugeicons/react'
+import {Channel} from '@prisma/client'
 import {
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
@@ -151,12 +152,6 @@ export async function action({request, params}: ActionFunctionArgs) {
 				select: {
 					id: true,
 					channel: true,
-					type: true,
-					relativeness: true,
-					days: true,
-					timeRelation: true,
-					reference: true,
-					sendAt: true,
 				},
 			},
 		},
@@ -198,7 +193,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 			data: contacts.map(contact => ({
 				contactId: contact.id,
 				eventId,
-				channel: contact.preferredCommunicationChannel,
+				channel: Channel.EMAIL, // TODO: contact.preferredCommunicationChannel (when we support other channels),
 			})),
 			select: {
 				id: true,
@@ -216,7 +211,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 		})
 
 	if (event.templates.length > 0 && guests.length > 0) {
-		await Promise.all(
+		void Promise.all(
 			event.templates.map(template => {
 				return upsertCommunicationTask.batchTrigger(
 					guests
@@ -224,9 +219,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 						.map(guest => ({
 							payload: {
 								guestId: guest.id,
-								template,
-								channel: template.channel,
-								type: template.type,
+								templateId: template.id,
 							},
 						})),
 				)

@@ -423,12 +423,6 @@ export async function action({request, params}: ActionFunctionArgs) {
 			select: {
 				id: true,
 				channel: true,
-				type: true,
-				relativeness: true,
-				days: true,
-				timeRelation: true,
-				reference: true,
-				sendAt: true,
 			},
 		})
 
@@ -439,8 +433,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 					.map(guest => ({
 						payload: {
 							guestId: guest.id,
-							template,
-							channel: template.channel,
+							templateId: template.id,
 						},
 					})),
 			)
