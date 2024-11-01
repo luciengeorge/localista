@@ -1,5 +1,4 @@
 import {parseWithZod} from '@conform-to/zod'
-import {invariantResponse} from '@epic-web/invariant'
 import {data, type ActionFunctionArgs} from '@remix-run/node'
 import {z} from 'zod'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
@@ -67,7 +66,13 @@ export async function action({request}: ActionFunctionArgs) {
 			},
 		},
 	})
-	invariantResponse(guest, 'Guest not found', {status: 404})
+
+	if (!guest) {
+		return await redirectWithToast(`/events/${eventId}/guestlist`, {
+			status: 'error',
+			description: `Guest not found`,
+		})
+	}
 
 	const existingCheckIn = guest.eventCheckIns.find(
 		checkIn => checkIn.checkedInAt && !checkIn.checkedOutAt,
