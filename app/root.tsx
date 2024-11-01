@@ -78,13 +78,19 @@ export const links: LinksFunction = () => {
 		},
 		{
 			rel: 'icon',
-			sizes: '32x32',
-			href: '/favicon-32x32.png',
+			sizes: '96x96',
+			type: 'image/png',
+			href: '/favicon-96x96.png',
+		},
+		{
+			rel: 'shortcut icon',
+			sizes: '48x48',
+			href: '/favicon.ico',
 		},
 		{
 			rel: 'icon',
-			sizes: '16x16',
-			href: '/favicon-16x16.png',
+			type: 'image/svg+xml',
+			href: '/favicon.svg',
 		},
 		{
 			rel: 'manifest',
@@ -198,6 +204,11 @@ export const meta: MetaFunction<typeof loader> = ({data}) => {
 			name: 'fb:app_id',
 			property: 'fb:app_id',
 			content: '1026203992531623',
+		},
+		{
+			name: 'apple-mobile-web-app-title',
+			property: 'apple-mobile-web-app-title',
+			content: 'Localista',
 		},
 	]
 }
