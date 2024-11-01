@@ -40,7 +40,8 @@ export function GuestDetailsSheet({
 		id: 'check-in-form',
 		constraint: getZodConstraint(CheckInRequestSchema),
 		onSubmit() {
-			setTimeout(close, 250)
+			// ? TEMP - We want to swap these out with closing on response, but closing prior to redirect for some reason causes toast to not appear
+			setTimeout(close, 350)
 		},
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: CheckInRequestSchema})
@@ -58,7 +59,7 @@ export function GuestDetailsSheet({
 	function submitMarkNotGoing() {
 		submit(markNotGoingFormRef.current)
 		setConfirmMarkNotGoingOpen(false)
-		setTimeout(close, 250)
+		setTimeout(close, 350)
 	}
 
 	return (
