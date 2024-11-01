@@ -43,7 +43,12 @@ type ScheduleEmailTaskPayload = {
 	guest: GuestType
 	event: Pick<
 		Event,
-		'id' | 'title' | 'description' | 'startDate' | 'endDate'
+		| 'id'
+		| 'title'
+		| 'description'
+		| 'startDate'
+		| 'endDate'
+		| 'externalLandingPageUrl'
 	> & {
 		address: Pick<
 			Address,

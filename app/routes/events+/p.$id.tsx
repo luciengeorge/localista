@@ -230,6 +230,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			endDate: true,
 			timezone: true,
 			description: true,
+			externalLandingPageUrl: true,
 			address: {
 				select: {
 					street: true,
@@ -319,7 +320,13 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		process.env.NODE_ENV === 'production' &&
 		subdomain !== event.client.slug
 	) {
-		throw redirect(getEventPublicUrl(event.id, event.client.slug))
+		throw redirect(
+			getEventPublicUrl({
+				eventId: event.id,
+				clientSlug: event.client.slug,
+				externalUrl: event.externalLandingPageUrl,
+			}),
+		)
 	}
 
 	return {
@@ -361,6 +368,7 @@ export async function action({request}: ActionFunctionArgs) {
 				select: {
 					id: true,
 					title: true,
+					externalLandingPageUrl: true,
 					client: {select: {id: true, slug: true}},
 				},
 			})

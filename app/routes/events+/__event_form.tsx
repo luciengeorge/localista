@@ -117,6 +117,8 @@ export const EventFormSchema = z
 			.int({message: 'Capacity must be a whole number'})
 			.optional(),
 		image: ImageFieldsetSchema,
+		externalLandingPageUrl: z.string().url().optional(),
+		externalRsvpUrl: z.string().url().optional(),
 		submit: SubmitSchema,
 	})
 	.superRefine((data, ctx) => {
@@ -408,6 +410,12 @@ export function EventForm({
 	const aspectRatio = useRef<HTMLDivElement>(null)
 	const [height, setHeight] = useState(400)
 	const [showDescription, setShowDescription] = useState(true)
+	const [showExternalLandingPageUrl, setShowExternalLandingPageUrl] = useState(
+		Boolean(event?.externalLandingPageUrl),
+	)
+	const [showExternalRsvpUrl, setShowExternalRsvpUrl] = useState(
+		Boolean(event?.externalRsvpUrl),
+	)
 	const [isSingleDay, setIsSingleDay] = useState(
 		Boolean(
 			event?.startDate && event?.endDate
@@ -745,17 +753,14 @@ export function EventForm({
 								className: 'text-secondary-700',
 							}}
 							errors={fields.description.errors}
-							wrapperClassName={cn(
-								'wrapper',
-								cn({
-									'opacity-0': !showDescription,
-								}),
-							)}
+							wrapperClassName={cn('wrapper', {
+								'opacity-0': !showDescription,
+							})}
 							field={description}
 						/>
 					</div>
 					<div className="order-1 md:order-2">
-						<fieldset {...getFieldsetProps(fields.image)} className="h-full">
+						<fieldset {...getFieldsetProps(fields.image)}>
 							<div className="flex flex-col h-full">
 								<div className="w-full h-full">
 									<div
@@ -862,6 +867,48 @@ export function EventForm({
 								</div>
 							</div>
 						</fieldset>
+						<Field
+							inputProps={{
+								...getInputProps(fields.externalLandingPageUrl, {type: 'url'}),
+							}}
+							inputWrapperClassName={cn({
+								hidden: !showExternalLandingPageUrl,
+							})}
+							labelProps={{
+								htmlFor: fields.externalLandingPageUrl.id,
+								children: (
+									<div className="flex items-center justify-between">
+										External Landing Page URL
+										<Switch
+											checked={showExternalLandingPageUrl}
+											onCheckedChange={setShowExternalLandingPageUrl}
+										/>
+									</div>
+								),
+							}}
+							errors={fields.externalLandingPageUrl.errors}
+						/>
+						<Field
+							inputProps={{
+								...getInputProps(fields.externalRsvpUrl, {type: 'url'}),
+							}}
+							inputWrapperClassName={cn({
+								hidden: !showExternalRsvpUrl,
+							})}
+							labelProps={{
+								htmlFor: fields.externalRsvpUrl.id,
+								children: (
+									<div className="flex items-center justify-between">
+										External RSVP Page URL
+										<Switch
+											checked={showExternalRsvpUrl}
+											onCheckedChange={setShowExternalRsvpUrl}
+										/>
+									</div>
+								),
+							}}
+							errors={fields.externalLandingPageUrl.errors}
+						/>
 					</div>
 				</div>
 			</div>

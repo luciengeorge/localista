@@ -461,11 +461,21 @@ export function computeNewIds({
 	}
 }
 
-export function getEventPublicUrl(
-	eventId: string,
-	clientSlug: string,
-	token?: string,
-) {
+export function getEventPublicUrl({
+	eventId,
+	clientSlug,
+	externalUrl,
+	token,
+}: {
+	eventId: string
+	clientSlug: string
+	externalUrl: string | null
+	token?: string
+}) {
+	if (externalUrl) {
+		return externalUrl
+	}
+
 	const domain =
 		process.env.NODE_ENV === 'development'
 			? `http://localhost:3001/events/p/${eventId}`
