@@ -3,7 +3,7 @@
 
 generator client {
   provider        = "prisma-client-js"
-  previewFeatures = ["omitApi", "fullTextSearch", "relationJoins"]
+  previewFeatures = ["omitApi", "fullTextSearch", "relationJoins", "tracing", "driverAdapters"]
 }
 
 datasource db {
@@ -305,8 +305,8 @@ model EventConfig {
 model EventCheckIn {
   id             String   @id @default(cuid())
 
-  checkedIn     DateTime?
-  checkedOut    DateTime?
+  checkedInAt     DateTime?
+  checkedOutAt    DateTime?
 
   event          Event @relation(fields: [eventId], references: [id])
   eventId        String

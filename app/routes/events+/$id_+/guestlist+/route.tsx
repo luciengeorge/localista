@@ -2,8 +2,8 @@ import {invariantResponse} from '@epic-web/invariant'
 import {ArrowLeft01Icon, QrCodeIcon} from '@hugeicons/react'
 import {Rsvp} from '@prisma/client'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
-import {Link, useLoaderData} from '@remix-run/react'
-import {useState} from 'react'
+import {Link, useLoaderData, useSearchParams} from '@remix-run/react'
+import {useEffect, useState} from 'react'
 import {H1} from '~/components/h1'
 import {Button} from '~/components/ui/button'
 import {ScrollArea} from '~/components/ui/scroll-area'
@@ -17,9 +17,12 @@ import {
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {cn} from '~/utils/misc'
-import {GuestCard} from './__guest_card'
-import {GuestDetailsSheet} from './__guest_details_sheet'
-import {GuestQRScanner} from './__guest_qr_scanner'
+import {GuestCard} from '../../../../components/guest_card'
+import {GuestDetailsSheet} from '../../../../components/guest_details_sheet'
+import {GuestQRScanner} from '../../../../components/guest_qr_scanner'
+
+type LoaderDataType = Awaited<ReturnType<typeof loader>>
+export type GuestType = LoaderDataType['guests'][number]
 
 export const meta: MetaFunction<typeof loader> = ({data}) => {
 	return [
@@ -53,8 +56,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 					eventId: eventId,
 				},
 				select: {
-					checkedIn: true,
-					checkedOut: true,
+					checkedInAt: true,
+					checkedOutAt: true,
 				},
 			},
 			contact: {
@@ -77,12 +80,12 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const mappedGuests = guests.map(guest => {
 		const checkedIn = Boolean(
 			guest.eventCheckIns.find(
-				checkIn => checkIn.checkedIn && !checkIn.checkedOut,
+				checkIn => checkIn.checkedInAt && !checkIn.checkedOutAt,
 			),
 		)
 		const checkedOut = Boolean(
 			guest.eventCheckIns.find(
-				checkIn => checkIn.checkedIn && checkIn.checkedOut,
+				checkIn => checkIn.checkedInAt && checkIn.checkedOutAt,
 			),
 		)
 		return {
@@ -96,13 +99,18 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	return {eventId, event, guests: mappedGuests}
 }
 
-type LoaderDataType = Awaited<ReturnType<typeof loader>>
-export type GuestType = LoaderDataType['guests'][number]
-
 export default function GuestList() {
 	const {event, eventId, guests} = useLoaderData<typeof loader>()
+	const [searchParams, setSearchParams] = useSearchParams()
 	const [qrScannerOpen, setQrScannerOpen] = useState(false)
-	const [focusedGuest, setFocusedGuest] = useState<GuestType | null>(null)
+
+	const paramsGuestId = searchParams.get('guest')
+	const initialFocusedGuest =
+		guests.find(guest => guest.id === paramsGuestId) ?? null
+
+	const [focusedGuest, setFocusedGuest] = useState<GuestType | null>(
+		initialFocusedGuest,
+	)
 
 	const tabs = [
 		{value: 'overview', label: 'Overview', guests: guests},
@@ -123,16 +131,37 @@ export default function GuestList() {
 		},
 	]
 
+	const paramsTab = searchParams.get('tab')
+	const initialTab =
+		tabs.find(tab => tab.value === paramsTab)?.value ?? 'overview'
+	const [currentTab, setCurrentTab] = useState(initialTab)
+
+	useEffect(() => {
+		const newSearchParams = new URLSearchParams(searchParams.toString())
+
+		if (currentTab !== 'overview') {
+			newSearchParams.set('tab', currentTab)
+		} else {
+			newSearchParams.delete('tab')
+		}
+
+		if (focusedGuest) {
+			newSearchParams.set('guest', focusedGuest.id)
+		} else {
+			newSearchParams.delete('guest')
+		}
+
+		setSearchParams(newSearchParams)
+	}, [currentTab, focusedGuest, searchParams, setSearchParams])
+
 	return (
 		<>
 			<GuestQRScanner
 				open={qrScannerOpen}
 				close={() => setQrScannerOpen(false)}
-				eventId={eventId}
 			/>
 			<GuestDetailsSheet
 				guest={focusedGuest}
-				eventId={eventId}
 				close={() => setFocusedGuest(null)}
 			/>
 			<div className="space-y-3">
@@ -166,7 +195,9 @@ export default function GuestList() {
 					View your guestlist for the event, check in guests & more
 				</h2>
 				<Tabs
-					defaultValue={'overview'}
+					value={currentTab}
+					onValueChange={setCurrentTab}
+					defaultValue="overview"
 					className="mx-aut flex flex-col gap-4 w-full"
 				>
 					<TabsList className="w-full h-fit overflow-x-scroll bg-background justify-start gap-6 sm:gap-10">
@@ -174,8 +205,7 @@ export default function GuestList() {
 							<TabsTrigger
 								key={`${tab.value}-tab`}
 								value={tab.value}
-								className="border-b-4 pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:border-b-primary-500 data-[state=active]:font-semibold rounded-none outline-none
-                           flex items-center gap-x-2"
+								className="border-b-4 pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:border-b-primary-500 data-[state=active]:font-semibold rounded-none outline-none flex items-center gap-x-2"
 							>
 								<span>{tab.label}</span>
 								<span

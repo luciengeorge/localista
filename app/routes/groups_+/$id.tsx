@@ -18,7 +18,7 @@ import {useState} from 'react'
 import {ConfirmDeleteDialog} from '~/components/confirm_delete_dialog'
 import {GroupMemberCard} from '~/components/group_member_card'
 import {H1} from '~/components/h1'
-import {buttonVariants} from '~/components/ui/button'
+import {Button, buttonVariants} from '~/components/ui/button'
 import {Card, CardContent, CardFooter, CardHeader} from '~/components/ui/card'
 import {requireUser} from '~/utils/auth.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
@@ -151,24 +151,26 @@ export default function Group() {
 			<div className="flex flex-col">
 				<div className="flex items-center justify-between mb-10 grow">
 					<H1>{group.name}</H1>
-					<div className="flex items-center justify-end">
+					<div className="flex items-center justify-end gap-3">
 						<Link
 							to="./edit"
 							className={cn(
-								buttonVariants({variant: 'link'}),
-								'group flex flex-col items-center justify-center h-auto',
+								buttonVariants({variant: 'link', size: 'icon'}),
+								'px-0 bg-white/50 text-secondary-700 hover:text-primary',
 							)}
 						>
 							<PencilEdit01Icon className="size-6" />
 						</Link>
-						<button
+						<Button
 							type="button"
+							variant="linkDestructive"
+							size="icon"
 							onClick={() => setOpen(true)}
-							className="p-0 flex items-center justify-center text-destructive group focus:outline-none text-xs"
+							className="p-0 bg-white/50 flex items-center justify-center text-destructive group focus:outline-none text-xs"
 						>
 							<span className="sr-only">delete group</span>
 							<Delete02Icon className="size-6" />
-						</button>
+						</Button>
 						<ConfirmDeleteDialog
 							id={group.id}
 							open={open}

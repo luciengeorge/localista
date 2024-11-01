@@ -18,7 +18,7 @@ const IS_PROD = MODE === 'production'
 const IS_DEV = MODE === 'development'
 
 if (IS_PROD) {
-	void import('../instrumentation.server.mjs').then(({init}) => init())
+	void import('../instrumentation.mjs').then(({init}) => init())
 }
 
 const viteDevServer = IS_PROD

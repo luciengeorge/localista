@@ -12,7 +12,7 @@ import {
 	TooltipTrigger,
 } from '~/components/ui/tooltip'
 import {cn} from '~/utils/misc'
-import {type GuestType} from './route'
+import {type GuestType} from '../routes/events+/$id_+/guestlist+/route'
 
 export function GuestCard({
 	guest,
@@ -33,6 +33,7 @@ export function GuestCard({
 				<img
 					src={guest.contact.image?.variants[0]?.url ?? placeholderImage}
 					alt={`${guest.contact.firstName} ${guest.contact.lastName} profile`}
+					loading="lazy"
 					className="w-full h-full rounded-full border shadow border-gray-500"
 				/>
 				<div
@@ -45,17 +46,18 @@ export function GuestCard({
 						<TooltipProvider>
 							<Tooltip>
 								<TooltipTrigger asChild>
-									<UserQuestion02Icon className="w-[16px] h-auto aspect-square text-primary" />
+									<UserQuestion02Icon className="w-4 h-auto aspect-square text-primary" />
 								</TooltipTrigger>
 								<TooltipContent className="shadow">Pending</TooltipContent>
 							</Tooltip>
 						</TooltipProvider>
 					) : null}
-					{guest.checkedIn ? (
+					{/* // ? dont show 'checked in' icon on guests thare are checked in again after being checked out */}
+					{guest.checkedIn && !guest.checkedOut ? (
 						<TooltipProvider>
 							<Tooltip>
 								<TooltipTrigger asChild>
-									<CheckmarkCircle01Icon className="w-[16px] h-auto aspect-square text-primary" />
+									<CheckmarkCircle01Icon className="w-4 h-auto aspect-square text-primary" />
 								</TooltipTrigger>
 								<TooltipContent className="shadow">Checked-In</TooltipContent>
 							</Tooltip>
@@ -65,7 +67,7 @@ export function GuestCard({
 						<TooltipProvider>
 							<Tooltip>
 								<TooltipTrigger asChild>
-									<Logout01Icon className="w-[16px] h-auto aspect-square text-primary" />
+									<Logout01Icon className="w-4 h-auto aspect-square text-primary" />
 								</TooltipTrigger>
 								<TooltipContent className="shadow">Checked-Out</TooltipContent>
 							</Tooltip>

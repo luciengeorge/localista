@@ -9,15 +9,27 @@ export const saveEmailToDbTask = task({
 		accountId,
 		userId,
 		test = false,
+		retries = 0,
 	}: {
 		messageId: string
 		accountId: string
 		userId: string
 		test?: boolean
+		retries?: number
 	}) => {
 		const response = await getEmailInfo({messageId, accountId})
 		const email = response.messages[0]
-		if (!email) return
+		if (!email && retries <= 3) {
+			void saveEmailToDbTask.trigger(
+				{messageId, accountId, userId, test, retries: retries + 1},
+				{delay: `${(retries + 1) * 3}s`},
+			)
+			return
+		}
+
+		if (!email) {
+			return
+		}
 
 		let emailAccount = await prisma.emailAccount.findUnique({
 			where: {
