@@ -209,7 +209,9 @@ export async function action({request}: ActionFunctionArgs) {
 				return z.NEVER
 			}
 			const parsedMatchesKeys = Object.keys(parsedMatches.data)
-			const parsedRowsKeys = Object.keys(parsedRows.data[0])
+			const parsedRowsKeys = Object.keys(parsedRows.data[0]).filter(
+				key => !data.ignoredColumns.includes(key),
+			)
 			const diff = parsedRowsKeys.filter(
 				key => !parsedMatchesKeys.includes(key),
 			)

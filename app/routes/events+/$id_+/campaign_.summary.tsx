@@ -24,7 +24,7 @@ import {GuestTemplatePreview} from '~/components/guest_template_preview'
 import {SelectedCampaignGuest} from '~/components/selected_campaign_guest'
 import {Spinner} from '~/components/spinner'
 import {Alert, AlertDescription, AlertTitle} from '~/components/ui/alert'
-import {Button, buttonVariants} from '~/components/ui/button'
+import {Button} from '~/components/ui/button'
 import {
 	Tooltip,
 	TooltipContent,
@@ -32,6 +32,7 @@ import {
 	TooltipTrigger,
 } from '~/components/ui/tooltip'
 import {launchCampaignTask} from '~/tasks/launch_campaign_task'
+import {upsertCommunicationTask} from '~/tasks/upsert_communication_task'
 import {requireUser} from '~/utils/auth.server'
 import {
 	createToastHeaders,
@@ -112,48 +113,12 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 					id: true,
 					channel: true,
 					rsvp: true,
-					communications: {
-						select: {
-							id: true,
-							channel: true,
-							messageId: true,
-							body: true,
-							rawBody: true,
-							subject: true,
-							previewText: true,
-							template: {
-								select: {
-									id: true,
-									channel: true,
-									body: true,
-									rawBody: true,
-									subject: true,
-									previewText: true,
-									type: true,
-								},
-							},
-						},
-						orderBy: {template: {type: 'asc'}},
-					},
+					communications: {select: {id: true}, where: {NOT: {messageId: null}}},
 					contact: {
 						select: {
 							id: true,
 							firstName: true,
 							lastName: true,
-							email: true,
-							preferredCommunicationChannel: true,
-							phone: true,
-							instagramHandle: true,
-							contactTags: {
-								select: {
-									id: true,
-									tag: {
-										select: {
-											name: true,
-										},
-									},
-								},
-							},
 							image: {
 								select: {
 									id: true,
@@ -161,6 +126,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 										select: {
 											url: true,
 										},
+										take: 1,
 									},
 								},
 							},
@@ -202,8 +168,98 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const selectedGuest = guestId
 		? event.guests.find(guest => guest.id === guestId)
 		: null
+	const guestCommunications = selectedGuest?.id
+		? await prisma.communication.count({
+				where: {guestId: selectedGuest.id},
+			})
+		: 0
 
-	return {event, emailAccount, user, selectedGuest}
+	if (selectedGuest?.id && guestCommunications === 0) {
+		await Promise.all(
+			event.templates.map(template =>
+				upsertCommunicationTask.trigger({
+					guestId: selectedGuest.id,
+					templateId: template.id,
+				}),
+			),
+		)
+	}
+
+	const communications = selectedGuest?.id
+		? prisma.communication
+				.findMany({
+					where: {
+						guestId: selectedGuest.id,
+					},
+					select: {
+						id: true,
+						channel: true,
+						messageId: true,
+						body: true,
+						rawBody: true,
+						subject: true,
+						previewText: true,
+						template: {
+							select: {
+								id: true,
+								channel: true,
+								body: true,
+								rawBody: true,
+								subject: true,
+								previewText: true,
+								type: true,
+							},
+						},
+					},
+					orderBy: {template: {type: 'asc'}},
+				})
+				.then(res => res)
+		: []
+	const selectedContact = selectedGuest?.id
+		? prisma.contact
+				.findUnique({
+					where: {id: selectedGuest.contact.id},
+					select: {
+						email: true,
+						firstName: true,
+						lastName: true,
+						instagramHandle: true,
+						phone: true,
+						preferredCommunicationChannel: true,
+						image: {
+							select: {
+								id: true,
+								variants: {
+									select: {
+										url: true,
+									},
+									take: 1,
+								},
+							},
+						},
+						contactTags: {
+							select: {
+								id: true,
+								tag: {
+									select: {
+										name: true,
+									},
+								},
+							},
+						},
+					},
+				})
+				.then(res => res)
+		: null
+
+	return {
+		event,
+		emailAccount,
+		user,
+		communications,
+		selectedGuest,
+		selectedContact,
+	}
 }
 
 export async function action({request, params}: ActionFunctionArgs) {
@@ -279,23 +335,16 @@ export default function Campaign() {
 	}, [setSearchParams])
 
 	return (
-		<div className="flex flex-col grow gap-6 overflow-hidden">
+		<div className="flex flex-col grow gap-3 overflow-hidden">
 			<div className="flex items-center justify-between">
-				<Link to={`/events/${event.id}`} className="flex items-center gap-1">
-					<ArrowLeft01Icon className="size-4" />
-					<span>back to event</span>
-				</Link>
-			</div>
-			<div>
-				<Link
-					to={`/events/${event.id}/campaign`}
-					className={buttonVariants({variant: 'outline'})}
-				>
-					Back to campaign
-				</Link>
-			</div>
-			<div className="flex items-center justify-between">
-				<H1>Review the campaign</H1>
+				<h3 className="text-lg sm:text-xl">
+					<Link
+						to={`/events/${event.id}`}
+						className="flex items-center gap-1 font-semibold text-lg"
+					>
+						{event.title}
+					</Link>
+				</h3>
 				<div className="flex items-center justify-end gap-3">
 					{emailAccount?.email ? (
 						event.campaignSentAt ? (
@@ -309,7 +358,7 @@ export default function Campaign() {
 									disabled={!emailAccount?.email}
 									className="gap-2"
 								>
-									Launch Campaign{' '}
+									Launch Campaign
 									{emailAccount?.email ? (
 										<SentIcon className="size-4" />
 									) : (
@@ -347,6 +396,18 @@ export default function Campaign() {
 						</TooltipProvider>
 					)}
 				</div>
+			</div>
+			<div>
+				<Link
+					to={`/events/${event.id}/campaign`}
+					className="flex items-center gap-1"
+				>
+					<ArrowLeft01Icon className="size-4" />
+					Back to campaign
+				</Link>
+			</div>
+			<div className="flex items-center justify-between">
+				<H1>Review the campaign</H1>
 			</div>
 			{emailAccount?.email ? null : (
 				<Alert variant="warning">

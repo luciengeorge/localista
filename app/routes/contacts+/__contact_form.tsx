@@ -45,6 +45,7 @@ import {
 	SelectValue,
 } from '~/components/ui/select'
 import {Separator} from '~/components/ui/separator'
+import {captureError} from '~/utils/appsignal.client'
 import {requireUser} from '~/utils/auth.server'
 import {
 	createToastHeaders,
@@ -124,10 +125,12 @@ function getParsedPhoneNumber(phone?: string | null) {
 	try {
 		return parsePhoneNumber(phone)
 	} catch (error) {
+		captureError(error)
+		captureException(error)
 		if (error instanceof ParseError) {
 			return null
 		}
-		captureException(error)
+
 		throw error
 	}
 }
@@ -407,12 +410,16 @@ export function ContactForm({
 			customFields:
 				(contact?.client?.customFields || clientCustomFields)?.map(
 					customField => {
-						const contactCustomField = customField.contactCustomFields?.[0]
+						const contactCustomField = customField.contactCustomFields?.find(
+							contactCustomFieldData =>
+								contactCustomFieldData.contactId === contact?.id,
+						)
 						const contactCustomFieldData = parseCustomFieldData({
 							datatype: customField.datatype,
-							defaultData: isObjectEmpty(contactCustomField?.data)
-								? customField.defaultData
-								: contactCustomField!.data,
+							defaultData:
+								isObjectEmpty(contactCustomField?.data) && contact?.id
+									? customField.defaultData
+									: contactCustomField?.data || {},
 						})
 						const customFieldData = parseCustomFieldData(customField)
 						return {

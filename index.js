@@ -26,12 +26,9 @@ closeWithGrace(async ({err}) => {
 	}
 })
 
-if (process.env.NODE_ENV === 'development') {
-	await import('./tests/mocks/index.ts')
-}
-
 if (process.env.NODE_ENV === 'production') {
 	await import('./server-build/index.js')
 } else {
+	// await import('./tests/mocks/index.ts')
 	await import('./server/index.ts')
 }

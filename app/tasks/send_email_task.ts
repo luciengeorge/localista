@@ -12,6 +12,7 @@ import {captureException} from '@sentry/remix'
 import {task} from '@trigger.dev/sdk/v3'
 import {format, getTime} from 'date-fns'
 import {convert} from 'html-to-text'
+import {setAppsignalError} from '~/utils/appsignal.server'
 import {prisma} from '~/utils/db.server'
 import {sendEmail} from '~/utils/email_engine.server'
 import {formatAddress} from '~/utils/event_address'
@@ -101,7 +102,13 @@ export const sendEmailTask = task({
 				previewText: template.previewText || undefined,
 				accountId: user.emailAccount.accountId,
 			})
+
 			if ('error' in response) {
+				await prisma.event.update({
+					where: {id: event.id},
+					data: {campaignSentAt: null},
+				})
+				setAppsignalError(response.error)
 				captureException(response.error)
 				return
 			}
@@ -129,9 +136,11 @@ export const sendEmailTask = task({
 					},
 				})
 				.catch(e => {
+					setAppsignalError(e)
 					captureException(e)
 				})
 		} catch (e) {
+			setAppsignalError(e)
 			captureException(e)
 		}
 	},

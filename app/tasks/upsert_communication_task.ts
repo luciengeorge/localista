@@ -1,32 +1,34 @@
-import {type Channel, type Template} from '@prisma/client'
 import {captureException} from '@sentry/remix'
 import {runs, task} from '@trigger.dev/sdk/v3'
 import {isEqual} from 'date-fns'
+import {setAppsignalError} from '~/utils/appsignal.server'
 import {computeSendAt} from '~/utils/campaign.server'
 import {prisma} from '~/utils/db.server'
 
-type TemplateType = Pick<
-	Template,
-	'id' | 'reference' | 'relativeness' | 'timeRelation' | 'days' | 'sendAt'
->
 type UpsertCommunicationTaskParams = {
 	guestId: string
-	channel: Channel
-	template: TemplateType
+	templateId: string
 }
 
+export const UPSERT_COMMUNICATION_TASK_ID = 'upsert-communication-task'
+
 export const upsertCommunicationTask = task({
-	id: 'upsert-communication-task',
-	run: async ({guestId, channel, template}: UpsertCommunicationTaskParams) => {
+	id: UPSERT_COMMUNICATION_TASK_ID,
+	run: async ({guestId, templateId}: UpsertCommunicationTaskParams) => {
+		const template = await prisma.template.findUniqueOrThrow({
+			where: {id: templateId},
+			select: {id: true, channel: true},
+		})
+
 		const payload = {
 			guestId,
 			templateId: template.id,
-			channel,
+			channel: template.channel,
 		}
 		const communication = await prisma.communication.upsert({
 			where: {
 				guestId_templateId: {
-					guestId: guestId,
+					guestId,
 					templateId: template.id,
 				},
 			},
@@ -46,6 +48,7 @@ export const upsertCommunicationTask = task({
 		if (communication.triggerTaskId) {
 			const run = await runs.retrieve(communication.triggerTaskId)
 			if ('error' in run) {
+				setAppsignalError(run.error)
 				captureException(run.error)
 				return
 			}

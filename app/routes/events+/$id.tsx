@@ -50,6 +50,8 @@ import {cn, formatTime, getAbbreviation} from '~/utils/misc'
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 
+export const EVENT_PATH_REGEX = /\/events\/(?<eventId>\w+)\/?.*/
+
 export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 	const parentMeta = matches
 		.flatMap(match => match.meta ?? [])
@@ -273,7 +275,7 @@ export default function EventDetails() {
 											type="button"
 											variant="linkDestructive"
 											size="icon"
-											className="px-0 bg-white/50 text-secondary-700 hover:text-destructive"
+											className="p-0 bg-white/50 flex items-center justify-center text-destructive group focus:outline-none text-xs"
 											onClick={() => setOpen(true)}
 										>
 											<span className="sr-only">Delete</span>

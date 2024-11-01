@@ -62,6 +62,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 									data: true,
 									contactId: true,
 								},
+								where: {contactId: id},
 							},
 						},
 					},

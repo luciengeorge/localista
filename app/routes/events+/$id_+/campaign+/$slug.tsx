@@ -24,6 +24,7 @@ import {z} from 'zod'
 import {EmailTemplate} from '~/components/email_template'
 import {Tabs, TabsContent, TabsList, TabsTrigger} from '~/components/ui/tabs'
 import {upsertCommunicationTask} from '~/tasks/upsert_communication_task'
+import {setAppsignalError} from '~/utils/appsignal.server'
 import {requireUser} from '~/utils/auth.server'
 import {
 	channelKey,
@@ -423,29 +424,23 @@ export async function action({request, params}: ActionFunctionArgs) {
 			select: {
 				id: true,
 				channel: true,
-				type: true,
-				relativeness: true,
-				days: true,
-				timeRelation: true,
-				reference: true,
-				sendAt: true,
 			},
 		})
 
 		if (template && guests.length > 0) {
-			void upsertCommunicationTask.batchTrigger(
+			await upsertCommunicationTask.batchTrigger(
 				guests
 					.filter(guest => guest.channel === template.channel)
 					.map(guest => ({
 						payload: {
 							guestId: guest.id,
-							template,
-							channel: template.channel,
+							templateId: template.id,
 						},
 					})),
 			)
 		}
 	} catch (e) {
+		setAppsignalError(e)
 		captureException(e)
 		return data(
 			{

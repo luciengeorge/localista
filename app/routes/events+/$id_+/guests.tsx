@@ -1,11 +1,7 @@
 import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
-import {
-	ArrowLeft01Icon,
-	Contact01Icon,
-	CursorInWindowIcon,
-	File02Icon,
-} from '@hugeicons/react'
+import {Contact01Icon, CursorInWindowIcon, File02Icon} from '@hugeicons/react'
+import {Channel} from '@prisma/client'
 import {
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
@@ -156,12 +152,6 @@ export async function action({request, params}: ActionFunctionArgs) {
 				select: {
 					id: true,
 					channel: true,
-					type: true,
-					relativeness: true,
-					days: true,
-					timeRelation: true,
-					reference: true,
-					sendAt: true,
 				},
 			},
 		},
@@ -203,7 +193,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 			data: contacts.map(contact => ({
 				contactId: contact.id,
 				eventId,
-				channel: contact.preferredCommunicationChannel,
+				channel: Channel.EMAIL, // TODO: contact.preferredCommunicationChannel (when we support other channels),
 			})),
 			select: {
 				id: true,
@@ -221,7 +211,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 		})
 
 	if (event.templates.length > 0 && guests.length > 0) {
-		await Promise.all(
+		void Promise.all(
 			event.templates.map(template => {
 				return upsertCommunicationTask.batchTrigger(
 					guests
@@ -229,9 +219,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 						.map(guest => ({
 							payload: {
 								guestId: guest.id,
-								template,
-								channel: template.channel,
-								type: template.type,
+								templateId: template.id,
 							},
 						})),
 				)
@@ -330,10 +318,14 @@ export default function Guests() {
 		<>
 			<div className="flex flex-col h-full grow">
 				<div className="flex items-center justify-between">
-					<Link to={`/events/${event.id}`} className="flex items-center gap-1">
-						<ArrowLeft01Icon className="size-4" />
-						<span>back to event</span>
-					</Link>
+					<h3 className="text-lg sm:text-xl">
+						<Link
+							to={`/events/${event.id}`}
+							className="flex items-center gap-1 font-semibold text-lg"
+						>
+							{event.title}
+						</Link>
+					</h3>
 
 					<Link
 						to={`/events/${event.id}/campaign`}
@@ -342,8 +334,8 @@ export default function Guests() {
 						Go to campaign
 					</Link>
 				</div>
-				<H1 className="mb-10">Your guests</H1>
-				<div className="flex items-center gap-3">
+				<H1 className="mb-3">Your guests</H1>
+				<div className="flex flex-col sm:flex-row sm:items-center gap-3">
 					<div className="max-w-lg grow">
 						<SearchForm />
 					</div>

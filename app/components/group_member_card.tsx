@@ -17,11 +17,11 @@ export function GroupMemberCard({
 
 	return (
 		<Card key={id}>
-			<CardHeader className="items-center">
+			<CardHeader className="items-center gap-2">
 				<ContactAvatar contact={contact} />
 				{contact.firstName} {contact.lastName}
 			</CardHeader>
-			<CardFooter className="justify-between">
+			<CardFooter className="justify-between bg-secondary-50 rounded-b-xl p-3">
 				<Badge variant="default">{contact.preferredCommunicationChannel}</Badge>
 				<Button
 					type="button"
@@ -29,7 +29,7 @@ export function GroupMemberCard({
 					onClick={() => setOpen(true)}
 				>
 					<span className="sr-only">remove from group</span>
-					<Delete02Icon />
+					<Delete02Icon className="size-5" />
 				</Button>
 				<ConfirmDeleteDialog
 					id={id}

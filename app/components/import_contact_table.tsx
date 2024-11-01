@@ -17,14 +17,7 @@ import {
 } from '@tanstack/react-table'
 import {useVirtualizer} from '@tanstack/react-virtual'
 import {capitalCase} from 'change-case'
-import {
-	useCallback,
-	useEffect,
-	useMemo,
-	useRef,
-	useState,
-	type RefObject,
-} from 'react'
+import {useMemo, useRef, useState} from 'react'
 import {parsePhoneNumber} from 'react-phone-number-input'
 import {type z} from 'zod'
 import {
@@ -50,26 +43,6 @@ import {
 	TableHeader,
 	TableRow,
 } from './ui/table'
-
-function adjustTableHeight(
-	tableRef: RefObject<HTMLTableElement>,
-	virtualHeight: number,
-) {
-	if (!tableRef.current) return
-
-	const existingPseudoElement = window.getComputedStyle(
-		tableRef.current,
-		'::after',
-	)
-	const existingPseudoHeight = parseFloat(existingPseudoElement.height) || 0
-	const tableHeight = tableRef.current.clientHeight - existingPseudoHeight
-	const pseudoHeight = Math.max(virtualHeight - tableHeight, 0)
-	document.documentElement.style.setProperty(
-		'--pseudo-height',
-		`${pseudoHeight}px`,
-	)
-	return pseudoHeight
-}
 
 export function ImportContactTable({
 	rows,
@@ -128,9 +101,7 @@ export function ImportContactTable({
 
 	const {rows: tableRows} = table.getRowModel()
 	const parentRef = useRef<HTMLDivElement>(null)
-	const scrollableRef = useRef<HTMLDivElement>(null)
 	const tableRef = useRef<HTMLTableElement>(null)
-	const [isScrollNearBottom, setIsScrollNearBottom] = useState(false)
 
 	const virtualizer = useVirtualizer({
 		count: tableRows.length,
@@ -139,45 +110,18 @@ export function ImportContactTable({
 		overscan: 20,
 	})
 	const virtualItems = virtualizer.getVirtualItems()
-	const virtualSize = virtualizer.getTotalSize()
 	const headerGroups = table.getHeaderGroups()
 
-	const handlePseudoResize = useCallback(() => {
-		return adjustTableHeight(tableRef, virtualSize)
-	}, [tableRef, virtualSize])
-
-	const handleScroll = useCallback(() => {
-		if (parentRef.current) {
-			const scrollPosition = parentRef.current?.scrollTop
-			const visibleHeight = parentRef.current?.clientHeight
-			setIsScrollNearBottom(scrollPosition > virtualSize * 0.95 - visibleHeight)
-		}
-	}, [parentRef, virtualSize])
-
-	useEffect(() => {
-		const scrollable = parentRef.current
-		if (scrollable) scrollable.addEventListener('scroll', handleScroll)
-		handlePseudoResize()
-
-		return () => {
-			if (scrollable) scrollable.removeEventListener('scroll', handleScroll)
-		}
-	}, [rows, handleScroll, handlePseudoResize])
-
-	useEffect(() => {
-		if (isScrollNearBottom) handlePseudoResize()
-	}, [isScrollNearBottom, virtualItems.length, handlePseudoResize])
-
 	return (
-		<div className="flow-root max-h-[600px] overflow-scroll" ref={parentRef}>
-			<div className="flow-root">
+		<div>
+			<div className="flow-root max-h-[600px] overflow-scroll">
 				<div
 					className="inline-block w-full align-middle relative table-wrapper"
-					ref={scrollableRef}
+					ref={parentRef}
 					style={{height: `${virtualizer.getTotalSize() + 65}px`}}
 				>
 					<Table
-						className="border-separate border-spacing-0 w-full after:contents[''] after:block after:h-[var(--pseudo-height)]"
+						className="border-separate border-spacing-0 w-full"
 						ref={tableRef}
 					>
 						<TableHeader>

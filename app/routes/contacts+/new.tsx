@@ -10,15 +10,7 @@ import {ContactForm, action} from './__contact_form'
 export {action}
 
 export const meta: MetaFunction<typeof loader> = ({matches}) => {
-	const parentMeta = matches
-		.flatMap(match => match.meta ?? [])
-		.filter(meta => !('title' in meta))
-		.filter(
-			meta =>
-				'name' in meta && !['og:title', 'og:url'].includes(meta.name as string),
-		)
 	return [
-		...parentMeta,
 		{
 			title: 'New Contact | Localista',
 		},

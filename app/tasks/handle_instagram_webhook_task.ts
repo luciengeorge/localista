@@ -12,12 +12,16 @@ import {
 
 export const handleInstagramWebhookTask = task({
 	id: 'handle-instagram-webhook',
-	run: async ({request}: {request: Request}) => {
-		const body = await request.json()
-		const connectionSession = await connectionSessionStorage.getSession(
-			request.headers.get('cookie'),
-		)
-		const payload = InstagramWebhookSchema.safeParse(body)
+	run: async ({
+		cookieHeader,
+		data,
+	}: {
+		cookieHeader: string | null
+		data: any
+	}) => {
+		const connectionSession =
+			await connectionSessionStorage.getSession(cookieHeader)
+		const payload = InstagramWebhookSchema.safeParse(data)
 		if (!payload.success) {
 			return
 		}
