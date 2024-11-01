@@ -10,6 +10,7 @@ import {
 	INSTAGRAM_PROVIDER_NAME,
 } from '~/components/provider_connection_form'
 import {handleEmailWebhookTask} from '~/tasks/handle_email_webhook_task'
+import {handleFramerSubmissionTask} from '~/tasks/handle_framer_submission_task'
 import {handleInstagramWebhookTask} from '~/tasks/handle_instagram_webhook_task'
 
 async function verifyInstagramSignature(request: Request) {
@@ -84,13 +85,13 @@ export async function action({request, params}: ActionFunctionArgs) {
 		case FRAMER_PROVIDER_NAME:
 			const json = await request.json()
 			const eventId = json.eventId
-			console.log(json)
 			if (!eventId) {
 				throw data(
 					{status: 'error', error: 'Event ID missing' as const},
 					{status: 400},
 				)
 			}
+			await handleFramerSubmissionTask.trigger({data: json})
 			return data({status: 'success'}, {status: 200})
 		default:
 			return data({status: 'error'}, {status: 400})

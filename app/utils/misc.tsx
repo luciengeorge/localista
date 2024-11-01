@@ -13,6 +13,7 @@ import moment from 'moment-timezone'
 import {twMerge} from 'tailwind-merge'
 import {type z} from 'zod'
 import {
+	CustomFieldBooleanSchema,
 	CustomFieldDateTimeSchema,
 	CustomFieldDefaultSchema,
 	CustomFieldEmailSchema,
@@ -23,7 +24,7 @@ import {
 } from '~/components/custom_field'
 import {type CustomFieldFormSchema} from '~/routes/customFields+'
 
-const formats = [
+export const formats = [
 	'MM/dd/yyyy',
 	'M/d/yyyy',
 	'dd/MM/yyyy',
@@ -202,6 +203,17 @@ export function isNotEmpty(array: Array<any>) {
 	return array.length > 0
 }
 
+export function castDate(value: string) {
+	for (let format of formats) {
+		const parsedDate = parse(value, format, new Date())
+
+		if (isValid(parsedDate)) {
+			return parsedDate
+		}
+	}
+	return undefined
+}
+
 export function castValue(value: string) {
 	const lowerCaseValue = value.toLowerCase()
 	if (lowerCaseValue === 'true' || lowerCaseValue === 'false') {
@@ -221,12 +233,9 @@ export function castValue(value: string) {
 		return Number(value)
 	}
 
-	for (let format of formats) {
-		const parsedDate = parse(value, format, new Date())
-
-		if (isValid(parsedDate)) {
-			return parsedDate
-		}
+	const parsedDate = castDate(value)
+	if (parsedDate) {
+		return parsedDate
 	}
 
 	return value
@@ -269,6 +278,7 @@ export function mapCustomFieldData(
 		case CustomFieldDataType.URL:
 		case CustomFieldDataType.NUMBER:
 		case CustomFieldDataType.TEXT:
+		case CustomFieldDataType.BOOLEAN:
 		case CustomFieldDataType.PHONE:
 			return {
 				value: data.value,
@@ -284,6 +294,11 @@ export function parseCustomFieldData(
 	}
 
 	switch (customField.datatype) {
+		case CustomFieldDataType.BOOLEAN:
+			return {
+				datatype: CustomFieldDataType.BOOLEAN,
+				...CustomFieldBooleanSchema.parse(customField.defaultData),
+			}
 		case CustomFieldDataType.MONEY:
 			return {
 				datatype: CustomFieldDataType.MONEY,

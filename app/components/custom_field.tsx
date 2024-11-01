@@ -21,6 +21,10 @@ export const CustomFieldDefaultSchema = z.object({
 	value: z.string().optional(),
 })
 
+export const CustomFieldBooleanSchema = z.object({
+	value: z.boolean().optional(),
+})
+
 export const CustomFieldMoneySchema = z.object({
 	value: z.number().optional(),
 	currency: z.string().optional(),

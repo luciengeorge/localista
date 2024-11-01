@@ -52,6 +52,10 @@ export const CustomFieldFormDataSchema = z.union(
 				.or(z.literal(CustomFieldDataType.PHONE)),
 			value: z.string().optional(),
 		}),
+		z.object({
+			datatype: z.literal(CustomFieldDataType.BOOLEAN),
+			value: z.boolean().optional(),
+		}),
 	],
 	{
 		errorMap: () => {

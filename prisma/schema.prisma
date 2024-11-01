@@ -565,6 +565,7 @@ enum CustomFieldDataType {
   SELECT
   TEXT
   URL
+  BOOLEAN
 }
 
 enum Rsvp {

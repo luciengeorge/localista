@@ -15,10 +15,15 @@ declare module '@remix-run/server-runtime' {
 export default defineConfig({
 	server: {
 		port: 3000,
+		// warmup: {
+		// 	clientFiles: ['app/routes/**/*.tsx', 'app/root.tsx'],
+		// 	ssrFiles: ['app/entry.server.tsx', 'app/routes/**/*.tsx', 'app/root.tsx'],
+		// },
 	},
 	clearScreen: false,
 	optimizeDeps: {
 		exclude: ['@appsignal/nodejs'],
+		entries: [],
 	},
 	plugins: [
 		remix({
