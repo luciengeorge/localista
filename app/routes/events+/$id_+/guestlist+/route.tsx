@@ -96,17 +96,35 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		}
 	})
 
-	return {eventId, event, guests: mappedGuests}
+	const pendingGuests = [...mappedGuests].filter(guest => guest.pending)
+	const checkedInGuests = [...mappedGuests].filter(guest => guest.checkedIn)
+	const checkedOutGuests = [...mappedGuests].filter(guest => guest.checkedOut)
+
+	return {
+		eventId,
+		event,
+		allGuests: mappedGuests,
+		pendingGuests,
+		checkedInGuests,
+		checkedOutGuests,
+	}
 }
 
 export default function GuestList() {
-	const {event, eventId, guests} = useLoaderData<typeof loader>()
+	const {
+		event,
+		eventId,
+		allGuests,
+		pendingGuests,
+		checkedInGuests,
+		checkedOutGuests,
+	} = useLoaderData<typeof loader>()
 	const [searchParams, setSearchParams] = useSearchParams()
 	const [qrScannerOpen, setQrScannerOpen] = useState(false)
 
 	const paramsGuestId = searchParams.get('guest')
 	const initialFocusedGuest =
-		guests.find(guest => guest.id === paramsGuestId) ?? null
+		allGuests.find(guest => guest.id === paramsGuestId) ?? null
 
 	const [focusedGuest, setFocusedGuest] = useState<GuestType | null>(
 		initialFocusedGuest,
@@ -117,17 +135,17 @@ export default function GuestList() {
 		{
 			value: 'pending',
 			label: 'Pending',
-			guests: [...guests].filter(guest => guest.pending),
+			guests: pendingGuests,
 		},
 		{
 			value: 'checkedIn',
 			label: 'Checked-In',
-			guests: [...guests].filter(guest => guest.checkedIn),
+			guests: checkedInGuests,
 		},
 		{
 			value: 'checkedOut',
 			label: 'Checked-Out',
-			guests: [...guests].filter(guest => guest.checkedOut),
+			guests: checkedOutGuests,
 		},
 	]
 
