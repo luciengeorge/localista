@@ -29,6 +29,7 @@ export async function action({request}: ActionFunctionArgs) {
 					message: 'Guest not found',
 					code: z.ZodIssueCode.custom,
 				})
+				return z.NEVER
 			}
 		}),
 		async: true,

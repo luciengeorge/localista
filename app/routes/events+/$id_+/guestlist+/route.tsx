@@ -4,6 +4,9 @@ import {Rsvp} from '@prisma/client'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {Link, useLoaderData, useSearchParams} from '@remix-run/react'
 import {useEffect, useState} from 'react'
+import {GuestCard} from '~/components/guest_card'
+import {GuestDetailsSheet} from '~/components/guest_details_sheet'
+import {GuestQRScanner} from '~/components/guest_qr_scanner'
 import {H1} from '~/components/h1'
 import {Button} from '~/components/ui/button'
 import {ScrollArea} from '~/components/ui/scroll-area'
@@ -17,9 +20,6 @@ import {
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {cn} from '~/utils/misc'
-import {GuestCard} from '../../../../components/guest_card'
-import {GuestDetailsSheet} from '../../../../components/guest_details_sheet'
-import {GuestQRScanner} from '../../../../components/guest_qr_scanner'
 
 type LoaderDataType = Awaited<ReturnType<typeof loader>>
 export type GuestType = LoaderDataType['guests'][number]
