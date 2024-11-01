@@ -9,6 +9,7 @@ import {GuestDetailsSheet} from '~/components/guest_details_sheet'
 import {GuestQRScanner} from '~/components/guest_qr_scanner'
 import {H1} from '~/components/h1'
 import {Button} from '~/components/ui/button'
+import {ScrollArea} from '~/components/ui/scroll-area'
 import {Tabs, TabsContent, TabsList, TabsTrigger} from '~/components/ui/tabs'
 import {
 	Tooltip,
@@ -244,16 +245,18 @@ export default function GuestList() {
 					{tabs.map(tab => (
 						<TabsContent value={tab.value} key={`${tab.value}-tab-content`}>
 							{tab.guests.length > 0 ? (
-								<div className="max-h-[800px] overflow-y-scroll !grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-									{tab.guests.map(guest => (
-										<GuestCard
-											key={`guest-card-${guest.id}`}
-											guest={guest}
-											focus={() => setFocusedGuest(guest)}
-											showIcons={tab.value === 'overview'}
-										/>
-									))}
-								</div>
+								<ScrollArea className="max-h-[800px] w-full h-full">
+									<div className="!grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+										{tab.guests.map(guest => (
+											<GuestCard
+												key={`guest-card-${guest.id}`}
+												guest={guest}
+												focus={() => setFocusedGuest(guest)}
+												showIcons={tab.value === 'overview'}
+											/>
+										))}
+									</div>
+								</ScrollArea>
 							) : (
 								<p
 									className="w-full rounded-lg p-2 mx-auto border border-secondary
