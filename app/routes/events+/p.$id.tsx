@@ -785,7 +785,7 @@ export default function PublicEvent() {
 							<div>
 								<h2
 									className={cn(
-										'text-base font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3',
+										'text-base font-semibold leading-7 text-primary mb-3',
 										RelativeFontSizeValuesByType.accent[
 											(eventConfig?.accentFontSize ??
 												'normal') as keyof RelativeFontSizeValues
@@ -830,7 +830,7 @@ export default function PublicEvent() {
 							</div>
 							{eventConfig && !eventConfig.showAttendance ? null : (
 								<div>
-									<div className="flex w-full items-center justify-between border-b border-secondary-200 pb-2 mb-3">
+									<div className="flex w-full items-center justify-between mb-3">
 										<h2
 											className={cn(
 												'text-base font-semibold leading-7 text-primary',
@@ -870,7 +870,7 @@ export default function PublicEvent() {
 								<div>
 									<h2
 										className={cn(
-											'font-semibold leading-7 text-primary border-b border-secondary-200 pb-2 mb-3 text-base',
+											'font-semibold leading-7 text-primary mb-3 text-base',
 											RelativeFontSizeValuesByType.accent[
 												(eventConfig?.accentFontSize ??
 													'normal') as keyof RelativeFontSizeValues
