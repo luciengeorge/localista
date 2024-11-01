@@ -58,6 +58,7 @@ import {prisma} from './utils/db.server'
 import {getFontStyleTagContents} from './utils/fonts'
 
 const PROD_DOMAIN = 'https://app.localista.ai'
+const BLOG_DOMAIN = 'https://localista.ai/blog'
 
 export function useNavbarCollapsed() {
 	const data = useLoaderData<typeof navLoader>()
@@ -244,6 +245,9 @@ export async function loader({request}: LoaderFunctionArgs) {
 		subdomain !== 'app' &&
 		process.env.NODE_ENV === 'production'
 	) {
+		if (subdomain === 'blog') {
+			throw redirect(BLOG_DOMAIN)
+		}
 		throw redirect(`${PROD_DOMAIN}${pathWithSearchParams}`)
 	}
 
