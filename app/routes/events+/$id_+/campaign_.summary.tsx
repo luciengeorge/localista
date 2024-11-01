@@ -16,9 +16,12 @@ import {
 	type MetaFunction,
 } from '@remix-run/node'
 import {Link, redirect, useLoaderData, useSearchParams} from '@remix-run/react'
+import {TriggerAuthContext} from '@trigger.dev/react-hooks'
+import {auth} from '@trigger.dev/sdk/v3'
 import {useEffect} from 'react'
 import {useSpinDelay} from 'spin-delay'
 import {CampaignGuest} from '~/components/campaign_guest'
+import {CampaignLaunchProgress} from '~/components/campaign_launch_progress'
 import {Form} from '~/components/forms'
 import {GuestTemplatePreview} from '~/components/guest_template_preview'
 import {SelectedCampaignGuest} from '~/components/selected_campaign_guest'
@@ -76,6 +79,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const url = new URL(request.url)
 	const guestId = url.searchParams.get('guestId')
 	const override = url.searchParams.get('override') === '1'
+	const accessToken = url.searchParams.get('accessToken')
+	const runId = url.searchParams.get('runId')
 	invariantResponse(eventId, 'No event id provided', {status: 400})
 
 	const event = await prisma.event.findUnique({
@@ -155,9 +160,18 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	}
 
 	if (!guestId && !override && event.guests[0]) {
-		throw redirect(
-			`/events/${eventId}/campaign/summary?guestId=${event.guests[0].id}&override=1`,
-		)
+		const searchParams = new URLSearchParams({
+			guestId: event.guests[0].id,
+		})
+		if (accessToken && runId) {
+			searchParams.set('accessToken', accessToken)
+			searchParams.set('runId', runId)
+		}
+		const redirectUrl = [
+			`/events/${eventId}/campaign/summary`,
+			searchParams.toString(),
+		].join('?')
+		throw redirect(redirectUrl)
 	}
 
 	const emailAccount = await prisma.emailAccount.findUnique({
@@ -259,6 +273,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		communications,
 		selectedGuest,
 		selectedContact,
+		accessToken,
+		runId,
 	}
 }
 
@@ -299,22 +315,27 @@ export async function action({request, params}: ActionFunctionArgs) {
 		},
 	})
 
-	void launchCampaignTask.trigger({
+	const result = await launchCampaignTask.trigger({
 		eventId,
 		userId: user.id,
 	})
+	const accessToken = await auth.createPublicToken({
+		scopes: {read: {runs: [result.id]}},
+	})
 
-	return data({status: 'success'} as const, {
-		headers: await createToastHeaders({
+	throw await redirectWithToast(
+		`/events/${eventId}/campaign/summary?accessToken=${accessToken}&runId=${result.id}`,
+		{
 			title: 'Campaign launched',
 			description: 'The campaign has been launched',
 			status: 'success',
-		}),
-	})
+		},
+	)
 }
 
 export default function Campaign() {
-	const {event, selectedGuest, emailAccount} = useLoaderData<typeof loader>()
+	const {event, selectedGuest, emailAccount, accessToken, runId} =
+		useLoaderData<typeof loader>()
 	const [, setSearchParams] = useSearchParams()
 	const formAction = '/auth/email'
 	const isPending = useIsPending({formAction})
@@ -335,7 +356,12 @@ export default function Campaign() {
 	}, [setSearchParams])
 
 	return (
-		<div className="flex flex-col grow gap-3 overflow-hidden">
+		<div className="flex flex-col grow gap-3 overflow-hidden relative">
+			{accessToken && runId ? (
+				<TriggerAuthContext.Provider value={{accessToken}}>
+					<CampaignLaunchProgress runId={runId} />
+				</TriggerAuthContext.Provider>
+			) : null}
 			<div className="flex items-center justify-between">
 				<h3 className="text-lg sm:text-xl">
 					<Link
