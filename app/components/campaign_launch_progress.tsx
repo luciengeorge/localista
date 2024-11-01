@@ -1,9 +1,11 @@
+import {useSearchParams} from '@remix-run/react'
 import {useRealtimeRun} from '@trigger.dev/react-hooks'
 import {useEffect} from 'react'
 import {toast} from 'sonner'
 
 export function CampaignLaunchProgress({runId}: {runId: string}) {
 	const {run, error} = useRealtimeRun(runId)
+	const [, setSearchParams] = useSearchParams()
 	useEffect(() => {
 		const promise = new Promise((resolve, reject) => {
 			if (error) {
@@ -35,8 +37,22 @@ export function CampaignLaunchProgress({runId}: {runId: string}) {
 				},
 				error: 'Something went wrong',
 				position: 'bottom-right',
+				onAutoClose: () => {
+					setSearchParams(prev => {
+						prev.delete('runId')
+						prev.delete('accessToken')
+						return prev
+					})
+				},
+				onDismiss: () => {
+					setSearchParams(prev => {
+						prev.delete('runId')
+						prev.delete('accessToken')
+						return prev
+					})
+				},
 			})
 		}, 0)
-	}, [error, run?.status, runId])
+	}, [error, run?.status, runId, setSearchParams])
 	return null
 }

@@ -96,7 +96,7 @@ export const launchCampaignTask = task({
 		if (!event) return
 		if (!user) return
 
-		await scheduleEmailTask.batchTrigger(
+		await scheduleEmailTask.batchTriggerAndWait(
 			event.guests.map(guest => ({
 				payload: {
 					event,
