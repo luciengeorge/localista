@@ -608,7 +608,7 @@ export default function PublicEvent() {
 									className={cn(
 										RelativeFontSizeValuesByType.title[
 											(eventConfig?.titleFontSize ??
-												'normal') as keyof RelativeFontSizeValues
+												'larger') as keyof RelativeFontSizeValues
 										].toTailwindCn,
 									)}
 								>
@@ -788,7 +788,7 @@ export default function PublicEvent() {
 										'text-base font-semibold leading-7 text-primary mb-3',
 										RelativeFontSizeValuesByType.accent[
 											(eventConfig?.accentFontSize ??
-												'normal') as keyof RelativeFontSizeValues
+												'larger') as keyof RelativeFontSizeValues
 										].toTailwindCn,
 									)}
 									style={
@@ -836,7 +836,7 @@ export default function PublicEvent() {
 												'text-base font-semibold leading-7 text-primary',
 												RelativeFontSizeValuesByType.accent[
 													(eventConfig?.accentFontSize ??
-														'normal') as keyof RelativeFontSizeValues
+														'larger') as keyof RelativeFontSizeValues
 												].toTailwindCn,
 											)}
 											style={
@@ -873,7 +873,7 @@ export default function PublicEvent() {
 											'font-semibold leading-7 text-primary mb-3 text-base',
 											RelativeFontSizeValuesByType.accent[
 												(eventConfig?.accentFontSize ??
-													'normal') as keyof RelativeFontSizeValues
+													'larger') as keyof RelativeFontSizeValues
 											].toTailwindCn,
 										)}
 										style={
@@ -940,7 +940,7 @@ export default function PublicEvent() {
 									className={cn(
 										RelativeFontSizeValuesByType.title[
 											(eventConfig?.titleFontSize ??
-												'normal') as keyof RelativeFontSizeValues
+												'larger') as keyof RelativeFontSizeValues
 										].toTailwindCn,
 									)}
 								>
