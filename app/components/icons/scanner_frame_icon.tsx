@@ -6,7 +6,7 @@ export const ScannerFrameIcon = (props: React.SVGProps<SVGSVGElement>) => {
 			viewBox="0 0 520 521"
 			fill="none"
 			xmlns="http://www.w3.org/2000/svg"
-			className={props.className}
+			{...props}
 		>
 			<mask
 				id="mask0"

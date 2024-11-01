@@ -74,7 +74,7 @@ export async function action({request}: ActionFunctionArgs) {
 	)
 
 	await prisma.eventCheckIn.upsert({
-		where: {id: existingCheckIn?.id},
+		where: {id: existingCheckIn?.id ?? 'id'},
 		update: {
 			checkedOutAt: new Date(),
 		},
