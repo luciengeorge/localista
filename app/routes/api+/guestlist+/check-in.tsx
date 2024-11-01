@@ -1,4 +1,5 @@
 import {parseWithZod} from '@conform-to/zod'
+import {invariantResponse} from '@epic-web/invariant'
 import {data, type ActionFunctionArgs} from '@remix-run/node'
 import {z} from 'zod'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
@@ -12,8 +13,25 @@ export const CheckInRequestSchema = z.object({
 
 export async function action({request}: ActionFunctionArgs) {
 	const formData = await validatePostRequest(request)
-	const submission = parseWithZod(formData, {
-		schema: CheckInRequestSchema,
+	const submission = await parseWithZod(formData, {
+		schema: CheckInRequestSchema.superRefine(async (data, ctx) => {
+			const guest = await prisma.guest.findFirst({
+				where: {id: data.guestId},
+				select: {
+					contact: {select: {firstName: true, lastName: true}},
+					eventCheckIns: {where: {eventId: data.eventId}},
+				},
+			})
+
+			if (!guest) {
+				ctx.addIssue({
+					path: ['guestId'],
+					message: 'Guest not found',
+					code: z.ZodIssueCode.custom,
+				})
+			}
+		}),
+		async: true,
 	})
 
 	if (submission.status !== 'success') {
@@ -48,21 +66,10 @@ export async function action({request}: ActionFunctionArgs) {
 			},
 		},
 	})
-
-	// ? guest id could pass regex but be for a different event so guest may be null
-	if (!guest) {
-		return await redirectWithToast(
-			`/events/${eventId}/guestlist`,
-			{
-				status: 'error',
-				description: 'Guest info invalid',
-			},
-			{status: 400},
-		)
-	}
+	invariantResponse(guest, 'Guest not found', {status: 404})
 
 	const existingCheckIn = guest.eventCheckIns.find(
-		checkIn => checkIn.checkedIn && !checkIn.checkedOut,
+		checkIn => checkIn.checkedInAt && !checkIn.checkedOutAt,
 	)
 
 	if (existingCheckIn) {
@@ -72,7 +79,7 @@ export async function action({request}: ActionFunctionArgs) {
 				id: existingCheckInId,
 			},
 			data: {
-				checkedOut: new Date(),
+				checkedOutAt: new Date(),
 			},
 		})
 	} else {
@@ -80,8 +87,8 @@ export async function action({request}: ActionFunctionArgs) {
 			data: {
 				guestId: guestId,
 				eventId: eventId,
-				checkedIn: new Date(),
-				checkedOut: null,
+				checkedInAt: new Date(),
+				checkedOutAt: null,
 			},
 		})
 	}

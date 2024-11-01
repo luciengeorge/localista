@@ -1,8 +1,8 @@
 -- CreateTable
 CREATE TABLE "EventCheckIn" (
     "id" TEXT NOT NULL,
-    "checkedIn" TIMESTAMP(3),
-    "checkedOut" TIMESTAMP(3),
+    "checkedInAt" TIMESTAMP(3),
+    "checkedOutAt" TIMESTAMP(3),
     "eventId" TEXT NOT NULL,
     "guestId" TEXT NOT NULL,
 

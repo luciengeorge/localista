@@ -14,8 +14,25 @@ export const CheckInRequestSchema = z.object({
 
 export async function action({request}: ActionFunctionArgs) {
 	const formData = await validatePostRequest(request)
-	const submission = parseWithZod(formData, {
-		schema: CheckInRequestSchema,
+	const submission = await parseWithZod(formData, {
+		schema: CheckInRequestSchema.superRefine(async (data, ctx) => {
+			const guest = await prisma.guest.findFirst({
+				where: {id: data.guestId},
+				select: {
+					contact: {select: {firstName: true, lastName: true}},
+					eventCheckIns: {where: {eventId: data.eventId}},
+				},
+			})
+
+			if (!guest) {
+				ctx.addIssue({
+					path: ['guestId'],
+					message: 'Guest not found',
+					code: z.ZodIssueCode.custom,
+				})
+			}
+		}),
+		async: true,
 	})
 
 	if (submission.status !== 'success') {
@@ -49,8 +66,7 @@ export async function action({request}: ActionFunctionArgs) {
 			},
 		},
 	})
-
-	invariantResponse(guest, 'Guest not found', {status: 400})
+	invariantResponse(guest, 'Guest not found', {status: 404})
 
 	await prisma.guest.update({
 		where: {

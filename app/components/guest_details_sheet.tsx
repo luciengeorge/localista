@@ -1,6 +1,7 @@
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {Logout01Icon, UserCheck02Icon} from '@hugeicons/react'
+import {useParams, useSubmit} from '@remix-run/react'
 import {useRef, useState} from 'react'
 import placeholderImage from '~/assets/images/avatar-instagram.webp'
 import {Form} from '~/components/forms'
@@ -19,26 +20,27 @@ import {
 	SheetHeader,
 	SheetTitle,
 } from '~/components/ui/sheet'
-import {CheckInRequestSchema} from './check-in'
-import {type GuestType} from './route'
+import {CheckInRequestSchema} from '../routes/api+/guestlist+/check-in'
+import {type GuestType} from '../routes/events+/$id_+/guestlist+/route'
 
 export function GuestDetailsSheet({
 	guest,
-	eventId,
 	close,
 }: {
 	guest: GuestType | null
-	eventId: string
 	close: () => void
 }) {
+	const params = useParams()
+	const eventId = params.id
 	const markNotGoingFormRef = useRef<HTMLFormElement | null>(null)
 	const [confirmMarkNotGoingOpen, setConfirmMarkNotGoingOpen] = useState(false)
+	const submit = useSubmit()
 
 	const [checkInForm, checkInFields] = useForm({
 		id: 'check-in-form',
 		constraint: getZodConstraint(CheckInRequestSchema),
 		onSubmit() {
-			close()
+			setTimeout(close, 250)
 		},
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: CheckInRequestSchema})
@@ -48,16 +50,15 @@ export function GuestDetailsSheet({
 	const [notGoingForm, notGoingFields] = useForm({
 		id: 'mark-not-going-form',
 		constraint: getZodConstraint(CheckInRequestSchema),
-		onSubmit() {
-			close()
-		},
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: CheckInRequestSchema})
 		},
 	})
 
-	function markNotGoing() {
-		markNotGoingFormRef.current?.submit()
+	function submitMarkNotGoing() {
+		submit(markNotGoingFormRef.current)
+		setConfirmMarkNotGoingOpen(false)
+		setTimeout(close, 250)
 	}
 
 	return (
@@ -104,7 +105,7 @@ export function GuestDetailsSheet({
 								<div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:mx-auto mt-4">
 									<Form
 										method="POST"
-										action={`/events/${eventId}/guestlist/check-in`}
+										action={`/api/guestlist/check-in`}
 										{...getFormProps(checkInForm)}
 										className="flex flex-col h-full max-h-[90svh]"
 									>
@@ -127,24 +128,24 @@ export function GuestDetailsSheet({
 												className="flex items-center gap-x-2"
 											>
 												<span>Check In{guest.checkedOut ? ' Again' : ''}</span>
-												<UserCheck02Icon className="w-[16px] h-auto aspect-square" />
+												<UserCheck02Icon className="w-4 h-auto aspect-square" />
 											</Button>
-										) : !guest.checkedOut ? (
+										) : (
 											<Button
 												type="submit"
 												variant="primary"
 												className="flex items-center gap-x-2"
 											>
 												<span>Check Out</span>
-												<Logout01Icon className="w-[16px] h-auto aspect-square" />
+												<Logout01Icon className="w-4 h-auto aspect-square" />
 											</Button>
-										) : null}
+										)}
 									</Form>
 									{!guest.checkedIn && !guest.checkedOut ? (
 										<Form
 											ref={markNotGoingFormRef}
 											method="POST"
-											action={`/events/${eventId}/guestlist/not-going`}
+											action={`/api/guestlist/not-going`}
 											{...getFormProps(notGoingForm)}
 											className="flex flex-col h-full max-h-[90svh]"
 										>
@@ -172,7 +173,7 @@ export function GuestDetailsSheet({
 												open={confirmMarkNotGoingOpen}
 												onOpenChange={setConfirmMarkNotGoingOpen}
 											>
-												<DialogContent>
+												<DialogContent forceMount={true}>
 													<DialogHeader>
 														<DialogTitle>Are you sure?</DialogTitle>
 														<DialogDescription>
@@ -182,8 +183,8 @@ export function GuestDetailsSheet({
 														<div className="flex items-center gap-x-2 w-fit mx-auto mt-4">
 															<Button
 																type="submit"
-																variant={'destructive'}
-																onClick={markNotGoing}
+																variant="destructive"
+																onClick={submitMarkNotGoing}
 															>
 																Confirm
 															</Button>
