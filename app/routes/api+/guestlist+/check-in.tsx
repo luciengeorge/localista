@@ -73,26 +73,18 @@ export async function action({request}: ActionFunctionArgs) {
 		checkIn => checkIn.checkedInAt && !checkIn.checkedOutAt,
 	)
 
-	if (existingCheckIn) {
-		const existingCheckInId = existingCheckIn.id
-		await prisma.eventCheckIn.update({
-			where: {
-				id: existingCheckInId,
-			},
-			data: {
-				checkedOutAt: new Date(),
-			},
-		})
-	} else {
-		await prisma.eventCheckIn.create({
-			data: {
-				guestId: guestId,
-				eventId: eventId,
-				checkedInAt: new Date(),
-				checkedOutAt: null,
-			},
-		})
-	}
+	await prisma.eventCheckIn.upsert({
+		where: {id: existingCheckIn?.id},
+		update: {
+			checkedOutAt: new Date(),
+		},
+		create: {
+			guestId: guestId,
+			eventId: eventId,
+			checkedInAt: new Date(),
+			checkedOutAt: null,
+		},
+	})
 
 	return await redirectWithToast(`/events/${eventId}/guestlist`, {
 		status: 'success',
