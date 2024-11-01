@@ -18,6 +18,17 @@ jobs:
           flyctl deploy --remote-only --build-arg NPM_AUTH_TOKEN=${{ secrets.NPM_AUTH_TOKEN }}
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+      - name: Upload sourcemap to AppSignal
+        if: success()
+        env:
+          APPSIGNAL_API_KEY: ${{ secrets.APPSIGNAL_API_KEY }}
+          GIT_REVISION: ${{ github.sha }}
+        run: |
+          curl -k -X POST -H 'Content-Type: multipart/form-data' \
+            -F "name[]=Localista" \
+            -F "revision=${GIT_REVISION}" \
+            -F "file=@server-build/index.js.map" \
+            "https://appsignal.com/api/sourcemaps?api_key=${APPSIGNAL_API_KEY}&name=Localista&environment=production"
       - uses: rtCamp/action-slack-notify@v2
         if: always()
         env:

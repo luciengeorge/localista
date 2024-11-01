@@ -15,10 +15,10 @@ declare module '@remix-run/server-runtime' {
 export default defineConfig({
 	server: {
 		port: 3000,
-		// warmup: {
-		// 	clientFiles: ['app/routes/**/*.tsx', 'app/root.tsx'],
-		// 	ssrFiles: ['app/entry.server.tsx', 'app/routes/**/*.tsx', 'app/root.tsx'],
-		// },
+		warmup: {
+			// 	clientFiles: ['app/routes/**/*.tsx', 'app/root.tsx'],
+			ssrFiles: ['app/entry.server.tsx', 'app/routes/**/*.tsx', 'app/root.tsx'],
+		},
 	},
 	clearScreen: false,
 	optimizeDeps: {
@@ -56,7 +56,7 @@ export default defineConfig({
 		}),
 	],
 	build: {
-		sourcemap: true,
+		sourcemap: process.env.NODE_ENV !== 'production',
 		cssMinify: process.env.NODE_ENV === 'production',
 	},
 	resolve: {
