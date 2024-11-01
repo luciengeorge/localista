@@ -22,7 +22,7 @@ import {prisma} from '~/utils/db.server'
 import {cn} from '~/utils/misc'
 
 type LoaderDataType = Awaited<ReturnType<typeof loader>>
-export type GuestType = LoaderDataType['guests'][number]
+export type GuestType = LoaderDataType['allGuests'][number]
 
 export const meta: MetaFunction<typeof loader> = ({data}) => {
 	return [
@@ -131,7 +131,7 @@ export default function GuestList() {
 	)
 
 	const tabs = [
-		{value: 'overview', label: 'Overview', guests: guests},
+		{value: 'overview', label: 'Overview', guests: allGuests},
 		{
 			value: 'pending',
 			label: 'Pending',
