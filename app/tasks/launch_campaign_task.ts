@@ -2,8 +2,10 @@ import {task} from '@trigger.dev/sdk/v3'
 import {prisma} from '~/utils/db.server'
 import {scheduleEmailTask} from './schedule_email_task'
 
+export const LAUNCH_CAMPAIGN_TASK_ID = 'launch-campaign'
+
 export const launchCampaignTask = task({
-	id: 'launch-campaign',
+	id: LAUNCH_CAMPAIGN_TASK_ID,
 	run: async ({eventId, userId}: {eventId: string; userId: string}) => {
 		const event = await prisma.event.findUnique({
 			where: {id: eventId},

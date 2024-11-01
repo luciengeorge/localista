@@ -33,7 +33,9 @@ const prisma = remember('prisma', () => {
 							? 'redBright'
 							: 'red'
 		const dur = chalk[color](`${e.duration}ms`)
-		console.info(`prisma:query - ${dur} - ${e.query}`)
+		console.info(
+			`${chalk.blue('prisma:query')} - ${dur} - ${chalk.yellow(e.query)}`,
+		)
 	})
 
 	client.$connect()
