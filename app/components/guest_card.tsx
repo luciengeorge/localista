@@ -52,7 +52,8 @@ export function GuestCard({
 							</Tooltip>
 						</TooltipProvider>
 					) : null}
-					{guest.checkedIn ? (
+					{/* // ? dont show 'checked in' icon on guests thare are checked in again after being checked out */}
+					{guest.checkedIn && !guest.checkedOut ? (
 						<TooltipProvider>
 							<Tooltip>
 								<TooltipTrigger asChild>

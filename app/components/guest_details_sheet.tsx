@@ -1,7 +1,7 @@
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {Logout01Icon, UserCheck02Icon} from '@hugeicons/react'
-import {useParams} from '@remix-run/react'
+import {useParams, useSubmit} from '@remix-run/react'
 import {useRef, useState} from 'react'
 import placeholderImage from '~/assets/images/avatar-instagram.webp'
 import {Form} from '~/components/forms'
@@ -30,15 +30,17 @@ export function GuestDetailsSheet({
 	guest: GuestType | null
 	close: () => void
 }) {
-	const {eventId} = useParams()
+	const params = useParams()
+	const eventId = params.id
 	const markNotGoingFormRef = useRef<HTMLFormElement | null>(null)
 	const [confirmMarkNotGoingOpen, setConfirmMarkNotGoingOpen] = useState(false)
+	const submit = useSubmit()
 
 	const [checkInForm, checkInFields] = useForm({
 		id: 'check-in-form',
 		constraint: getZodConstraint(CheckInRequestSchema),
 		onSubmit() {
-			close()
+			setTimeout(close, 250)
 		},
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: CheckInRequestSchema})
@@ -48,16 +50,15 @@ export function GuestDetailsSheet({
 	const [notGoingForm, notGoingFields] = useForm({
 		id: 'mark-not-going-form',
 		constraint: getZodConstraint(CheckInRequestSchema),
-		onSubmit() {
-			close()
-		},
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: CheckInRequestSchema})
 		},
 	})
 
-	function markNotGoing() {
-		markNotGoingFormRef.current?.submit()
+	function submitMarkNotGoing() {
+		submit(markNotGoingFormRef.current)
+		setConfirmMarkNotGoingOpen(false)
+		setTimeout(close, 250)
 	}
 
 	return (
@@ -104,7 +105,7 @@ export function GuestDetailsSheet({
 								<div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:mx-auto mt-4">
 									<Form
 										method="POST"
-										action={`/events/${eventId}/guestlist/check-in`}
+										action={`/api/guestlist/check-in`}
 										{...getFormProps(checkInForm)}
 										className="flex flex-col h-full max-h-[90svh]"
 									>
@@ -129,7 +130,7 @@ export function GuestDetailsSheet({
 												<span>Check In{guest.checkedOut ? ' Again' : ''}</span>
 												<UserCheck02Icon className="w-4 h-auto aspect-square" />
 											</Button>
-										) : !guest.checkedOut ? (
+										) : (
 											<Button
 												type="submit"
 												variant="primary"
@@ -138,13 +139,13 @@ export function GuestDetailsSheet({
 												<span>Check Out</span>
 												<Logout01Icon className="w-4 h-auto aspect-square" />
 											</Button>
-										) : null}
+										)}
 									</Form>
 									{!guest.checkedIn && !guest.checkedOut ? (
 										<Form
 											ref={markNotGoingFormRef}
 											method="POST"
-											action={`/events/${eventId}/guestlist/not-going`}
+											action={`/api/guestlist/not-going`}
 											{...getFormProps(notGoingForm)}
 											className="flex flex-col h-full max-h-[90svh]"
 										>
@@ -172,7 +173,7 @@ export function GuestDetailsSheet({
 												open={confirmMarkNotGoingOpen}
 												onOpenChange={setConfirmMarkNotGoingOpen}
 											>
-												<DialogContent>
+												<DialogContent forceMount={true}>
 													<DialogHeader>
 														<DialogTitle>Are you sure?</DialogTitle>
 														<DialogDescription>
@@ -183,7 +184,7 @@ export function GuestDetailsSheet({
 															<Button
 																type="submit"
 																variant="destructive"
-																onClick={markNotGoing}
+																onClick={submitMarkNotGoing}
 															>
 																Confirm
 															</Button>

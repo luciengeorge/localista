@@ -111,15 +111,6 @@ export default function GuestList() {
 		initialFocusedGuest,
 	)
 
-	useEffect(() => {
-		if (focusedGuest) {
-			setSearchParams({guest: focusedGuest.id})
-		} else {
-			searchParams.delete('guest')
-			setSearchParams(searchParams)
-		}
-	}, [focusedGuest, searchParams, setSearchParams])
-
 	const tabs = [
 		{value: 'overview', label: 'Overview', guests: guests},
 		{
@@ -145,13 +136,22 @@ export default function GuestList() {
 	const [currentTab, setCurrentTab] = useState(initialTab)
 
 	useEffect(() => {
-		if (currentTab) {
-			setSearchParams({tab: currentTab})
+		const newSearchParams = new URLSearchParams(searchParams.toString())
+
+		if (currentTab !== 'overview') {
+			newSearchParams.set('tab', currentTab)
 		} else {
-			searchParams.delete('tab')
-			setSearchParams(searchParams)
+			newSearchParams.delete('tab')
 		}
-	}, [currentTab, searchParams, setSearchParams])
+
+		if (focusedGuest) {
+			newSearchParams.set('guest', focusedGuest.id)
+		} else {
+			newSearchParams.delete('guest')
+		}
+
+		setSearchParams(newSearchParams)
+	}, [currentTab, focusedGuest, searchParams, setSearchParams])
 
 	return (
 		<>

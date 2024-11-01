@@ -1,4 +1,5 @@
 import {parseWithZod} from '@conform-to/zod'
+import {invariantResponse} from '@epic-web/invariant'
 import {data, type ActionFunctionArgs} from '@remix-run/node'
 import {z} from 'zod'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
@@ -12,7 +13,7 @@ export const CheckInRequestSchema = z.object({
 
 export async function action({request}: ActionFunctionArgs) {
 	const formData = await validatePostRequest(request)
-	const submission = parseWithZod(formData, {
+	const submission = await parseWithZod(formData, {
 		schema: CheckInRequestSchema.superRefine(async (data, ctx) => {
 			const guest = await prisma.guest.findFirst({
 				where: {id: data.guestId},
@@ -30,6 +31,7 @@ export async function action({request}: ActionFunctionArgs) {
 				})
 			}
 		}),
+		async: true,
 	})
 
 	if (submission.status !== 'success') {
@@ -64,18 +66,7 @@ export async function action({request}: ActionFunctionArgs) {
 			},
 		},
 	})
-
-	// ? guest id could pass regex but be for a different event so guest may be null
-	if (!guest) {
-		return await redirectWithToast(
-			`/events/${eventId}/guestlist`,
-			{
-				status: 'error',
-				description: 'Guest info invalid',
-			},
-			{status: 400},
-		)
-	}
+	invariantResponse(guest, 'Guest not found', {status: 404})
 
 	const existingCheckIn = guest.eventCheckIns.find(
 		checkIn => checkIn.checkedInAt && !checkIn.checkedOutAt,
