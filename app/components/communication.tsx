@@ -69,7 +69,11 @@ export function Communication({
 			eventLocation: event.address
 				? formatAddress(event.address)
 				: 'No location provided',
-			eventLink: getEventPublicUrl(event.id, event.client.slug),
+			eventLink: getEventPublicUrl({
+				eventId: event.id,
+				externalUrl: event.externalLandingPageUrl,
+				clientSlug: event.client.slug,
+			}),
 			eventStartDate: format(event.startDate, 'EEEE, MMMM d, yyyy'),
 			eventEndDate: format(event.endDate, 'EEEE, MMMM d, yyyy'),
 			eventStartTime: format(event.startDate, 'hh:mm aaa'),

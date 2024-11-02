@@ -45,7 +45,7 @@ interface FieldProps {
 	suffix?: string | React.ReactNode
 	prefix?: string | React.ReactNode
 	errorWrapperClassName?: string
-	labelWrapperClassName?: string
+	inputWrapperClassName?: string
 }
 
 export interface ComboboxRecord {
@@ -64,7 +64,7 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 			suffix,
 			prefix,
 			errorWrapperClassName,
-			labelWrapperClassName,
+			inputWrapperClassName,
 		},
 		ref,
 	) => {
@@ -86,7 +86,7 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 						</abbr>
 					) : null}
 				</div>
-				<div className={cn('mt-2 relative', labelWrapperClassName)}>
+				<div className={cn('mt-2 relative', inputWrapperClassName)}>
 					{prefix ? (
 						<div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
 							{prefix}

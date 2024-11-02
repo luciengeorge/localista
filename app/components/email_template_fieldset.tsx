@@ -121,7 +121,11 @@ export function EmailTemplateFieldset({
 		eventLocation: event.address
 			? formatAddress(event.address)
 			: 'No location provided',
-		eventLink: getEventPublicUrl(event.id, event.client.slug),
+		eventLink: getEventPublicUrl({
+			eventId: event.id,
+			clientSlug: event.client.slug,
+			externalUrl: event.externalLandingPageUrl,
+		}),
 		eventStartDate: format(event.startDate, 'EEEE, MMMM d, yyyy'),
 		eventEndDate: format(event.endDate, 'EEEE, MMMM d, yyyy'),
 		eventStartTime: format(event.startDate, 'hh:mm aaa'),
@@ -201,7 +205,7 @@ export function EmailTemplateFieldset({
 									labelProps={{
 										htmlFor: fields.days.id,
 									}}
-									labelWrapperClassName="px-1 mt-0 flex"
+									inputWrapperClassName="px-1 mt-0 flex"
 									suffix="days"
 									errors={fields.days.errors}
 								/>
@@ -278,7 +282,7 @@ export function EmailTemplateFieldset({
 					children: 'Subject',
 					htmlFor: fields.subject.id,
 				}}
-				labelWrapperClassName="flex"
+				inputWrapperClassName="flex"
 				errors={fields.subject.errors}
 			/>
 			<Field
@@ -294,7 +298,7 @@ export function EmailTemplateFieldset({
 					children: 'Preview text',
 					htmlFor: fields.previewText.id,
 				}}
-				labelWrapperClassName="flex"
+				inputWrapperClassName="flex"
 				errors={fields.previewText.errors}
 			/>
 

@@ -47,6 +47,7 @@ import {
 import {Separator} from '~/components/ui/separator'
 import {captureError} from '~/utils/appsignal.client'
 import {requireUser} from '~/utils/auth.server'
+import {EmailSchema} from '~/utils/auth_schemas'
 import {
 	createToastHeaders,
 	redirectWithToast,
@@ -74,7 +75,7 @@ export const CustomFieldSchema = z.object({
 
 export const ContactFormSchema = z.object({
 	preferredCommunicationChannel: z.nativeEnum(Channel),
-	email: z.string().email(),
+	email: EmailSchema,
 	firstName: z.string(),
 	lastName: z.string(),
 	birthdate: z.string().optional(),
@@ -431,7 +432,7 @@ export function ContactForm({
 									contactCustomFieldData.datatype ===
 									CustomFieldDataType.DATETIME
 										? contactCustomFieldData.value?.slice(0, 16)
-										: contactCustomFieldData.value,
+										: contactCustomFieldData.value?.toString(),
 								datatype: customField.datatype,
 								...(contactCustomFieldData.datatype ===
 								CustomFieldDataType.MONEY

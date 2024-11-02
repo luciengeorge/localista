@@ -76,7 +76,7 @@ export function CreateContactTagForm({contactId}: {contactId: string}) {
 				}}
 				labelProps={{htmlFor: fields.name.id}}
 				errorWrapperClassName="!h-0 min-h-0 p-0"
-				labelWrapperClassName="mt-0"
+				inputWrapperClassName="mt-0"
 			/>
 			<Button variant="primary" className="hidden">
 				<div className="sr-only">add tag</div>

@@ -152,6 +152,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			startDate: true,
 			endDate: true,
 			timezone: true,
+			externalLandingPageUrl: true,
 			address: {
 				select: {
 					street: true,

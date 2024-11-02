@@ -23,7 +23,12 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 
 	const slugResult = SlugSchema.parse(slug)
 	const event = await prisma.event.findFirst({
-		select: {id: true, title: true, client: {select: {slug: true}}},
+		select: {
+			id: true,
+			title: true,
+			client: {select: {slug: true}},
+			externalLandingPageUrl: true,
+		},
 	})
 	if (!event) {
 		throw new Error('Event not found')
