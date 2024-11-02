@@ -133,6 +133,7 @@ export function GuestDetailsSheet({
 											<Button
 												type="submit"
 												variant="primary"
+												disabled={submitting}
 												className="flex items-center gap-x-2"
 											>
 												<span>Check In{guest.checkedOut ? ' Again' : ''}</span>
@@ -142,6 +143,7 @@ export function GuestDetailsSheet({
 											<Button
 												type="submit"
 												variant="primary"
+												disabled={submitting}
 												className="flex items-center gap-x-2"
 											>
 												<span>Check Out</span>
@@ -191,6 +193,7 @@ export function GuestDetailsSheet({
 														<div className="flex items-center gap-x-2 w-fit mx-auto mt-4">
 															<Button
 																type="submit"
+																disabled={submitting}
 																variant="destructive"
 																onClick={submitMarkNotGoing}
 															>
