@@ -19,6 +19,8 @@ import {
 	redirect,
 } from '@remix-run/node'
 import {data, Link, useActionData, useLoaderData} from '@remix-run/react'
+import {isAfter} from 'date-fns'
+import {toZonedTime} from 'date-fns-tz'
 import {convert} from 'html-to-text'
 import {useEffect, useState} from 'react'
 import {z} from 'zod'
@@ -369,6 +371,8 @@ export async function action({request}: ActionFunctionArgs) {
 				select: {
 					id: true,
 					title: true,
+					endDate: true,
+					timezone: true,
 					externalLandingPageUrl: true,
 					client: {select: {id: true, slug: true}},
 				},
@@ -378,6 +382,17 @@ export async function action({request}: ActionFunctionArgs) {
 					path: [''],
 					code: z.ZodIssueCode.custom,
 					message: "Event doesn't exist",
+				})
+				return z.NEVER
+			}
+			const now = toZonedTime(new Date(), event.timezone)
+			const endDate = toZonedTime(event.endDate, event.timezone)
+			const past = isAfter(now, endDate)
+			if (past) {
+				ctx.addIssue({
+					path: [''],
+					code: z.ZodIssueCode.custom,
+					message: 'Event has already ended',
 				})
 				return z.NEVER
 			}
@@ -513,6 +528,9 @@ export default function PublicEvent() {
 	const [eventConfig, setEventConfig] = useState<EventConfigWithoutId | null>(
 		event.eventConfig,
 	)
+	const now = toZonedTime(new Date(), event.timezone)
+	const endDate = toZonedTime(event.endDate, event.timezone)
+	const past = isAfter(now, endDate)
 
 	const bgColor = eventConfig?.bgColor
 	useEffect(() => {
@@ -671,7 +689,7 @@ export default function PublicEvent() {
 								>
 									RSVP
 								</Link>
-							) : (
+							) : past ? null : (
 								<Dialog open={rsvpOpen} onOpenChange={setRsvpOpen}>
 									<DialogTrigger
 										className={buttonVariants({
