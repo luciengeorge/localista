@@ -1,8 +1,8 @@
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {Logout01Icon, UserCheck02Icon} from '@hugeicons/react'
-import {useParams, useSubmit} from '@remix-run/react'
-import {useRef, useState} from 'react'
+import {useNavigation, useParams, useSubmit} from '@remix-run/react'
+import {useEffect, useRef, useState} from 'react'
 import placeholderImage from '~/assets/images/avatar-instagram.webp'
 import {Form} from '~/components/forms'
 import {Button} from '~/components/ui/button'
@@ -32,16 +32,16 @@ export function GuestDetailsSheet({
 }) {
 	const params = useParams()
 	const eventId = params.id
+	const [submitting, setSubmitting] = useState(false)
 	const markNotGoingFormRef = useRef<HTMLFormElement | null>(null)
 	const [confirmMarkNotGoingOpen, setConfirmMarkNotGoingOpen] = useState(false)
 	const submit = useSubmit()
 
+	const navigation = useNavigation()
+
 	const [checkInForm, checkInFields] = useForm({
 		id: 'check-in-form',
 		constraint: getZodConstraint(CheckInRequestSchema),
-		onSubmit() {
-			setTimeout(close, 250)
-		},
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: CheckInRequestSchema})
 		},
@@ -58,8 +58,16 @@ export function GuestDetailsSheet({
 	function submitMarkNotGoing() {
 		submit(markNotGoingFormRef.current)
 		setConfirmMarkNotGoingOpen(false)
-		setTimeout(close, 250)
 	}
+
+	useEffect(() => {
+		if (submitting && navigation.state === 'loading') {
+			setSubmitting(false)
+			close()
+		} else if (navigation.state === 'submitting') {
+			setSubmitting(true)
+		}
+	}, [submitting, close, navigation])
 
 	return (
 		<Sheet
@@ -125,6 +133,7 @@ export function GuestDetailsSheet({
 											<Button
 												type="submit"
 												variant="primary"
+												disabled={submitting}
 												className="flex items-center gap-x-2"
 											>
 												<span>Check In{guest.checkedOut ? ' Again' : ''}</span>
@@ -134,6 +143,7 @@ export function GuestDetailsSheet({
 											<Button
 												type="submit"
 												variant="primary"
+												disabled={submitting}
 												className="flex items-center gap-x-2"
 											>
 												<span>Check Out</span>
@@ -183,6 +193,7 @@ export function GuestDetailsSheet({
 														<div className="flex items-center gap-x-2 w-fit mx-auto mt-4">
 															<Button
 																type="submit"
+																disabled={submitting}
 																variant="destructive"
 																onClick={submitMarkNotGoing}
 															>

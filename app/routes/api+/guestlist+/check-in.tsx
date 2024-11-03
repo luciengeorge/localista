@@ -1,5 +1,4 @@
 import {parseWithZod} from '@conform-to/zod'
-import {invariantResponse} from '@epic-web/invariant'
 import {data, type ActionFunctionArgs} from '@remix-run/node'
 import {z} from 'zod'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
@@ -29,6 +28,7 @@ export async function action({request}: ActionFunctionArgs) {
 					message: 'Guest not found',
 					code: z.ZodIssueCode.custom,
 				})
+				return z.NEVER
 			}
 		}),
 		async: true,
@@ -66,32 +66,30 @@ export async function action({request}: ActionFunctionArgs) {
 			},
 		},
 	})
-	invariantResponse(guest, 'Guest not found', {status: 404})
+
+	if (!guest) {
+		return await redirectWithToast(`/events/${eventId}/guestlist`, {
+			status: 'error',
+			description: `Guest not found`,
+		})
+	}
 
 	const existingCheckIn = guest.eventCheckIns.find(
 		checkIn => checkIn.checkedInAt && !checkIn.checkedOutAt,
 	)
 
-	if (existingCheckIn) {
-		const existingCheckInId = existingCheckIn.id
-		await prisma.eventCheckIn.update({
-			where: {
-				id: existingCheckInId,
-			},
-			data: {
-				checkedOutAt: new Date(),
-			},
-		})
-	} else {
-		await prisma.eventCheckIn.create({
-			data: {
-				guestId: guestId,
-				eventId: eventId,
-				checkedInAt: new Date(),
-				checkedOutAt: null,
-			},
-		})
-	}
+	await prisma.eventCheckIn.upsert({
+		where: {id: existingCheckIn?.id ?? 'id'},
+		update: {
+			checkedOutAt: new Date(),
+		},
+		create: {
+			guestId: guestId,
+			eventId: eventId,
+			checkedInAt: new Date(),
+			checkedOutAt: null,
+		},
+	})
 
 	return await redirectWithToast(`/events/${eventId}/guestlist`, {
 		status: 'success',

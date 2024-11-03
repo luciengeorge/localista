@@ -4,8 +4,12 @@ import {Rsvp} from '@prisma/client'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {Link, useLoaderData, useSearchParams} from '@remix-run/react'
 import {useEffect, useState} from 'react'
+import {GuestCard} from '~/components/guest_card'
+import {GuestDetailsSheet} from '~/components/guest_details_sheet'
+import {GuestQRScanner} from '~/components/guest_qr_scanner'
 import {H1} from '~/components/h1'
 import {Button} from '~/components/ui/button'
+import {ScrollArea} from '~/components/ui/scroll-area'
 import {Tabs, TabsContent, TabsList, TabsTrigger} from '~/components/ui/tabs'
 import {
 	Tooltip,
@@ -16,12 +20,9 @@ import {
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {cn} from '~/utils/misc'
-import {GuestCard} from '../../../../components/guest_card'
-import {GuestDetailsSheet} from '../../../../components/guest_details_sheet'
-import {GuestQRScanner} from '../../../../components/guest_qr_scanner'
 
 type LoaderDataType = Awaited<ReturnType<typeof loader>>
-export type GuestType = LoaderDataType['guests'][number]
+export type GuestType = LoaderDataType['allGuests'][number]
 
 export const meta: MetaFunction<typeof loader> = ({data}) => {
 	return [
@@ -95,38 +96,56 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		}
 	})
 
-	return {eventId, event, guests: mappedGuests}
+	const pendingGuests = [...mappedGuests].filter(guest => guest.pending)
+	const checkedInGuests = [...mappedGuests].filter(guest => guest.checkedIn)
+	const checkedOutGuests = [...mappedGuests].filter(guest => guest.checkedOut)
+
+	return {
+		eventId,
+		event,
+		allGuests: mappedGuests,
+		pendingGuests,
+		checkedInGuests,
+		checkedOutGuests,
+	}
 }
 
 export default function GuestList() {
-	const {event, eventId, guests} = useLoaderData<typeof loader>()
+	const {
+		event,
+		eventId,
+		allGuests,
+		pendingGuests,
+		checkedInGuests,
+		checkedOutGuests,
+	} = useLoaderData<typeof loader>()
 	const [searchParams, setSearchParams] = useSearchParams()
 	const [qrScannerOpen, setQrScannerOpen] = useState(false)
 
 	const paramsGuestId = searchParams.get('guest')
 	const initialFocusedGuest =
-		guests.find(guest => guest.id === paramsGuestId) ?? null
+		allGuests.find(guest => guest.id === paramsGuestId) ?? null
 
 	const [focusedGuest, setFocusedGuest] = useState<GuestType | null>(
 		initialFocusedGuest,
 	)
 
 	const tabs = [
-		{value: 'overview', label: 'Overview', guests: guests},
+		{value: 'overview', label: 'Overview', guests: allGuests},
 		{
 			value: 'pending',
 			label: 'Pending',
-			guests: [...guests].filter(guest => guest.pending),
+			guests: pendingGuests,
 		},
 		{
 			value: 'checkedIn',
 			label: 'Checked-In',
-			guests: [...guests].filter(guest => guest.checkedIn),
+			guests: checkedInGuests,
 		},
 		{
 			value: 'checkedOut',
 			label: 'Checked-Out',
-			guests: [...guests].filter(guest => guest.checkedOut),
+			guests: checkedOutGuests,
 		},
 	]
 
@@ -226,16 +245,18 @@ export default function GuestList() {
 					{tabs.map(tab => (
 						<TabsContent value={tab.value} key={`${tab.value}-tab-content`}>
 							{tab.guests.length > 0 ? (
-								<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-									{tab.guests.map(guest => (
-										<GuestCard
-											key={`guest-card-${guest.id}`}
-											guest={guest}
-											focus={() => setFocusedGuest(guest)}
-											showIcons={tab.value === 'overview'}
-										/>
-									))}
-								</div>
+								<ScrollArea className="max-h-[800px] w-full h-full">
+									<div className="!grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+										{tab.guests.map(guest => (
+											<GuestCard
+												key={`guest-card-${guest.id}`}
+												guest={guest}
+												focus={() => setFocusedGuest(guest)}
+												showIcons={tab.value === 'overview'}
+											/>
+										))}
+									</div>
+								</ScrollArea>
 							) : (
 								<p
 									className="w-full rounded-lg p-2 mx-auto border border-secondary
