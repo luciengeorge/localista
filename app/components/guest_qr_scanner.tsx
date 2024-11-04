@@ -33,7 +33,6 @@ export function GuestQRScanner({
 	const processGuestIdScan = useCallback(
 		function (guestId: string | null) {
 			const guestIdRegexp = /^c[0-9a-zA-Z]{24}$/ // ? Prisma cuid() regexp
-			console.log(checkInFetcher.state)
 
 			if (
 				guestId &&

@@ -24,7 +24,6 @@ export function EventMenuBarItem({
 	const eventId = redirectTo?.match(EVENT_PATH_REGEX)?.groups?.eventId
 	const csrfToken = useAuthenticityToken()
 	const fetcher = useFetcher<typeof guestsAction>()
-	console.log(redirectTo?.match(EVENT_PATH_REGEX)?.groups?.eventId, event.id)
 
 	const handleOnClick = useCallback(
 		(e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
