@@ -2,6 +2,7 @@ import {useFetcher, useParams} from '@remix-run/react'
 import QrScanner from 'qr-scanner'
 import {useCallback, useEffect, useId, useRef} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
+import {toast} from 'sonner'
 import {
 	Sheet,
 	SheetContent,
@@ -45,11 +46,29 @@ export function GuestQRScanner({
 					action: `/api/guestlist/check-in`,
 					encType: 'multipart/form-data',
 				})
-				close()
 			}
 		},
-		[checkInFetcher, csrfToken, eventId, close],
+		[checkInFetcher, csrfToken, eventId],
 	)
+
+	useEffect(() => {
+		if (
+			checkInFetcher.state === 'loading' &&
+			checkInFetcher.data?.status === 'success'
+		) {
+			toast.success('', {
+				description: `${checkInFetcher.data.guestName} checked-in!`,
+			})
+			close()
+		} else if (
+			checkInFetcher.state === 'loading' &&
+			checkInFetcher.data?.status === 'error'
+		) {
+			toast.error('', {
+				description: `Error checking in guest.`,
+			})
+		}
+	}, [close, checkInFetcher])
 
 	function disconnectQrScanner() {
 		if (qrScanner.current) qrScanner.current.destroy()

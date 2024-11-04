@@ -81,5 +81,9 @@ export async function action({request}: ActionFunctionArgs) {
 		},
 	})
 
-	return {status: 'success', result: submission} as const
+	return {
+		status: 'success',
+		result: submission,
+		guestName: `${guest.contact.firstName} ${guest.contact.lastName}`,
+	} as const
 }
