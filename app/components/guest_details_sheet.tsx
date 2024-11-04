@@ -1,10 +1,9 @@
-import {getFormProps, getInputProps, useForm} from '@conform-to/react'
-import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {Logout01Icon, UserCheck02Icon} from '@hugeicons/react'
-import {useParams, useSubmit} from '@remix-run/react'
-import {useRef, useState} from 'react'
+import {useFetcher, useParams, useSearchParams} from '@remix-run/react'
+import {useCallback, useEffect, useRef, useState} from 'react'
+import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
+import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import placeholderImage from '~/assets/images/avatar-instagram.webp'
-import {Form} from '~/components/forms'
 import {Button} from '~/components/ui/button'
 import {
 	Dialog,
@@ -13,53 +12,81 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from '~/components/ui/dialog'
-import {Input} from '~/components/ui/input'
 import {
 	Sheet,
 	SheetContent,
 	SheetHeader,
 	SheetTitle,
 } from '~/components/ui/sheet'
-import {CheckInRequestSchema} from '../routes/api+/guestlist+/check-in'
+import {type action as CheckInAction} from '~/routes/api+/guestlist+/check-in'
+import {type action as NotGoingAction} from '~/routes/api+/guestlist+/not-going'
 import {type GuestType} from '../routes/events+/$id_+/guestlist+/route'
 
-export function GuestDetailsSheet({
-	guest,
-	close,
-}: {
-	guest: GuestType | null
-	close: () => void
-}) {
+export function GuestDetailsSheet({guest}: {guest: GuestType | null}) {
 	const params = useParams()
 	const eventId = params.id
-	const markNotGoingFormRef = useRef<HTMLFormElement | null>(null)
+	const [, setSearchParams] = useSearchParams()
+
 	const [confirmMarkNotGoingOpen, setConfirmMarkNotGoingOpen] = useState(false)
-	const submit = useSubmit()
 
-	const [checkInForm, checkInFields] = useForm({
-		id: 'check-in-form',
-		constraint: getZodConstraint(CheckInRequestSchema),
-		onSubmit() {
-			setTimeout(close, 250)
-		},
-		onValidate({formData}) {
-			return parseWithZod(formData, {schema: CheckInRequestSchema})
-		},
+	const checkInFormRef = useRef<HTMLFormElement | null>(null)
+	const checkInFetcher = useFetcher<typeof CheckInAction>({
+		key: `guest-${guest?.id}`,
 	})
 
-	const [notGoingForm, notGoingFields] = useForm({
-		id: 'mark-not-going-form',
-		constraint: getZodConstraint(CheckInRequestSchema),
-		onValidate({formData}) {
-			return parseWithZod(formData, {schema: CheckInRequestSchema})
-		},
-	})
+	const notGoingFormRef = useRef<HTMLFormElement | null>(null)
+	const notGoingFetcher = useFetcher<typeof NotGoingAction>()
 
-	function submitMarkNotGoing() {
-		submit(markNotGoingFormRef.current)
-		setConfirmMarkNotGoingOpen(false)
-		setTimeout(close, 250)
+	const close = useCallback(
+		function () {
+			setSearchParams(prev => {
+				prev.delete('guestId')
+				return prev
+			})
+		},
+		[setSearchParams],
+	)
+
+	function checkInSubmit() {
+		if (
+			!guest ||
+			!eventId ||
+			checkInFetcher.state !== 'idle' ||
+			!checkInFormRef.current
+		)
+			return
+		checkInFetcher.submit(checkInFormRef.current)
 	}
+
+	function notGoingSubmit() {
+		if (
+			!guest ||
+			!eventId ||
+			notGoingFetcher.state !== 'idle' ||
+			!notGoingFormRef.current
+		)
+			return
+		setConfirmMarkNotGoingOpen(false)
+		notGoingFetcher.submit(notGoingFormRef.current)
+	}
+
+	useEffect(() => {
+		if (
+			notGoingFetcher.state === 'idle' &&
+			notGoingFetcher.data?.status === 'success'
+		) {
+			close()
+		}
+	}, [close, notGoingFetcher])
+
+	useEffect(() => {
+		if (
+			checkInFetcher.state === 'idle' &&
+			checkInFetcher.data?.status === 'success'
+		) {
+			close()
+		}
+	}, [close, checkInFetcher])
 
 	return (
 		<Sheet
@@ -103,28 +130,21 @@ export function GuestDetailsSheet({
 								</div>
 
 								<div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:mx-auto mt-4">
-									<Form
+									<checkInFetcher.Form
+										ref={checkInFormRef}
+										action="/api/guestlist/check-in"
 										method="POST"
-										action={`/api/guestlist/check-in`}
-										{...getFormProps(checkInForm)}
-										className="flex flex-col h-full max-h-[90svh]"
 									>
-										<Input
-											{...getInputProps(checkInFields.guestId, {
-												type: 'hidden',
-											})}
-											value={guest.id}
-										/>
-										<Input
-											{...getInputProps(checkInFields.eventId, {
-												type: 'hidden',
-											})}
-											value={eventId}
-										/>
+										<AuthenticityTokenInput />
+										<HoneypotInputs />
+										<input name="guestId" value={guest.id} type="hidden" />
+										<input name="eventId" value={eventId} type="hidden" />
 										{!guest.checkedIn ? (
 											<Button
 												type="submit"
 												variant="primary"
+												disabled={checkInFetcher.state !== 'idle'}
+												onClick={checkInSubmit}
 												className="flex items-center gap-x-2"
 											>
 												<span>Check In{guest.checkedOut ? ' Again' : ''}</span>
@@ -134,33 +154,17 @@ export function GuestDetailsSheet({
 											<Button
 												type="submit"
 												variant="primary"
+												disabled={checkInFetcher.state !== 'idle'}
+												onClick={checkInSubmit}
 												className="flex items-center gap-x-2"
 											>
 												<span>Check Out</span>
 												<Logout01Icon className="w-4 h-auto aspect-square" />
 											</Button>
 										)}
-									</Form>
+									</checkInFetcher.Form>
 									{!guest.checkedIn && !guest.checkedOut ? (
-										<Form
-											ref={markNotGoingFormRef}
-											method="POST"
-											action={`/api/guestlist/not-going`}
-											{...getFormProps(notGoingForm)}
-											className="flex flex-col h-full max-h-[90svh]"
-										>
-											<Input
-												{...getInputProps(notGoingFields.guestId, {
-													type: 'hidden',
-												})}
-												value={guest.id}
-											/>
-											<Input
-												{...getInputProps(notGoingFields.eventId, {
-													type: 'hidden',
-												})}
-												value={eventId}
-											/>
+										<>
 											<Button
 												type="button"
 												variant="outline"
@@ -181,27 +185,46 @@ export function GuestDetailsSheet({
 															this guest management list
 														</DialogDescription>
 														<div className="flex items-center gap-x-2 w-fit mx-auto mt-4">
-															<Button
-																type="submit"
-																variant="destructive"
-																onClick={submitMarkNotGoing}
+															<notGoingFetcher.Form
+																ref={notGoingFormRef}
+																action="/api/guestlist/not-going"
+																method="POST"
 															>
-																Confirm
-															</Button>
-															<Button
-																type="button"
-																variant={'outline'}
-																onClick={() =>
-																	setConfirmMarkNotGoingOpen(false)
-																}
-															>
-																Cancel
-															</Button>
+																<AuthenticityTokenInput />
+																<HoneypotInputs />
+																<input
+																	name="guestId"
+																	value={guest.id}
+																	type="hidden"
+																/>
+																<input
+																	name="eventId"
+																	value={eventId}
+																	type="hidden"
+																/>
+																<Button
+																	type="submit"
+																	disabled={notGoingFetcher.state !== 'idle'}
+																	variant="destructive"
+																	onClick={notGoingSubmit}
+																>
+																	Confirm
+																</Button>
+																<Button
+																	type="button"
+																	variant={'outline'}
+																	onClick={() =>
+																		setConfirmMarkNotGoingOpen(false)
+																	}
+																>
+																	Cancel
+																</Button>
+															</notGoingFetcher.Form>
 														</div>
 													</DialogHeader>
 												</DialogContent>
 											</Dialog>
-										</Form>
+										</>
 									) : null}
 								</div>
 							</div>

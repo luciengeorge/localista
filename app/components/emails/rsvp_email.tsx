@@ -17,7 +17,9 @@ import {getEventPublicUrl} from '~/utils/misc'
 
 type RsvpEmailProps = {
 	rsvp: Rsvp
-	event: Pick<Event, 'id' | 'title'> & {client: {slug: string}}
+	event: Pick<Event, 'id' | 'title' | 'externalLandingPageUrl'> & {
+		client: {slug: string}
+	}
 	token?: string
 }
 
@@ -27,7 +29,11 @@ export function RsvpEmail({rsvp, event, token}: RsvpEmailProps) {
 		token: token || '',
 	})
 	const eventUrl = [
-		getEventPublicUrl(event.id, event.client.slug),
+		getEventPublicUrl({
+			eventId: event.id,
+			clientSlug: event.client.slug,
+			externalUrl: event.externalLandingPageUrl,
+		}),
 		searchParams.toString(),
 	].join('?')
 

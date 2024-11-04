@@ -1,8 +1,7 @@
 import {parseWithZod} from '@conform-to/zod'
-import {invariantResponse} from '@epic-web/invariant'
 import {data, type ActionFunctionArgs} from '@remix-run/node'
 import {z} from 'zod'
-import {redirectWithToast} from '~/utils/cookies/toast.server'
+import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 
@@ -12,9 +11,10 @@ export const CheckInRequestSchema = z.object({
 })
 
 export async function action({request}: ActionFunctionArgs) {
+	console.log('check-in/out request')
 	const formData = await validatePostRequest(request)
 	const submission = await parseWithZod(formData, {
-		schema: CheckInRequestSchema.superRefine(async (data, ctx) => {
+		schema: CheckInRequestSchema.transform(async (data, ctx) => {
 			const guest = await prisma.guest.findFirst({
 				where: {id: data.guestId},
 				select: {
@@ -29,7 +29,10 @@ export async function action({request}: ActionFunctionArgs) {
 					message: 'Guest not found',
 					code: z.ZodIssueCode.custom,
 				})
+				return z.NEVER
 			}
+
+			return {...data, guest}
 		}),
 		async: true,
 	})
@@ -37,64 +40,48 @@ export async function action({request}: ActionFunctionArgs) {
 	if (submission.status !== 'success') {
 		return data(
 			{
+				status: 'error',
 				result: submission.reply(),
-			},
+			} as const,
 			{
-				status: submission.status === 'error' ? 400 : 200,
+				headers: await createToastHeaders({
+					status: 'error',
+					description: `Error checking in/out guest`,
+				}),
 			},
 		)
 	}
 
-	const {eventId, guestId} = submission.value
-
-	const guest = await prisma.guest.findFirst({
-		where: {
-			id: guestId,
-			eventId: eventId,
-		},
-		select: {
-			contact: {
-				select: {
-					firstName: true,
-					lastName: true,
-				},
-			},
-			eventCheckIns: {
-				where: {
-					eventId: eventId,
-				},
-			},
-		},
-	})
-	invariantResponse(guest, 'Guest not found', {status: 404})
+	const {eventId, guestId, guest} = submission.value
 
 	const existingCheckIn = guest.eventCheckIns.find(
 		checkIn => checkIn.checkedInAt && !checkIn.checkedOutAt,
 	)
 
-	if (existingCheckIn) {
-		const existingCheckInId = existingCheckIn.id
-		await prisma.eventCheckIn.update({
-			where: {
-				id: existingCheckInId,
-			},
-			data: {
-				checkedOutAt: new Date(),
-			},
-		})
-	} else {
-		await prisma.eventCheckIn.create({
-			data: {
-				guestId: guestId,
-				eventId: eventId,
-				checkedInAt: new Date(),
-				checkedOutAt: null,
-			},
-		})
-	}
-
-	return await redirectWithToast(`/events/${eventId}/guestlist`, {
-		status: 'success',
-		description: `${guest.contact.firstName} ${guest.contact.lastName} checked ${existingCheckIn ? 'out' : 'in'}!`,
+	await prisma.eventCheckIn.upsert({
+		where: {id: existingCheckIn?.id ?? 'id'},
+		update: {
+			checkedOutAt: new Date(),
+		},
+		create: {
+			guestId: guestId,
+			eventId: eventId,
+			checkedInAt: new Date(),
+			checkedOutAt: null,
+		},
 	})
+
+	return data(
+		{
+			status: 'success',
+			result: submission,
+			guestName: `${guest.contact.firstName} ${guest.contact.lastName}`,
+		} as const,
+		{
+			headers: await createToastHeaders({
+				status: 'success',
+				description: `${guest.contact.firstName} ${guest.contact.lastName} was checked ${existingCheckIn ? 'out' : 'in'}.`,
+			}),
+		},
+	)
 }

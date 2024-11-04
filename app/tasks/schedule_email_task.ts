@@ -43,7 +43,12 @@ type ScheduleEmailTaskPayload = {
 	guest: GuestType
 	event: Pick<
 		Event,
-		'id' | 'title' | 'description' | 'startDate' | 'endDate'
+		| 'id'
+		| 'title'
+		| 'description'
+		| 'startDate'
+		| 'endDate'
+		| 'externalLandingPageUrl'
 	> & {
 		address: Pick<
 			Address,
@@ -76,7 +81,7 @@ export const scheduleEmailTask = task({
 					user,
 				})
 			} else {
-				const result = await sendEmailTask.trigger(
+				const result = await sendEmailTask.triggerAndWait(
 					{
 						guest,
 						event,
@@ -89,7 +94,7 @@ export const scheduleEmailTask = task({
 							Math.abs(differenceInSeconds(sendAt, new Date())) + 60 * 60 * 24,
 					},
 				)
-				if (result.id) {
+				if (result.id && result.ok) {
 					await prisma.communication.update({
 						where: {
 							id: communication.id,

@@ -55,6 +55,7 @@ export const NOT_ALLOWED_COMPANY_NAMES = [
 	/.*www.*/i,
 	/.*app.*/,
 	/.*email.*/,
+	/.*blog.*/,
 ]
 
 export const meta: MetaFunction = ({matches}) => {

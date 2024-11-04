@@ -49,7 +49,12 @@ type SendEmailTaskPayload = {
 	guest: GuestType
 	event: Pick<
 		Event,
-		'id' | 'title' | 'description' | 'startDate' | 'endDate'
+		| 'id'
+		| 'title'
+		| 'description'
+		| 'startDate'
+		| 'endDate'
+		| 'externalLandingPageUrl'
 	> & {
 		address: Pick<
 			Address,
@@ -83,7 +88,12 @@ export const sendEmailTask = task({
 				eventStartTime: getTime(event.startDate),
 				eventEndTime: getTime(event.endDate),
 				eventLocation: event.address ? formatAddress(event.address) : 'TBD',
-				eventLink: getEventPublicUrl(event.id, event.client.slug, guest.token),
+				eventLink: getEventPublicUrl({
+					eventId: event.id,
+					clientSlug: event.client.slug,
+					token: guest.token,
+					externalUrl: event.externalLandingPageUrl,
+				}),
 			})
 
 			const name = `${user.firstName} ${user.lastName}`

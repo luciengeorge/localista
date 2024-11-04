@@ -2,6 +2,7 @@ import {useFetcher, useParams} from '@remix-run/react'
 import QrScanner from 'qr-scanner'
 import {useCallback, useEffect, useId, useRef} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
+import {toast} from 'sonner'
 import {
 	Sheet,
 	SheetContent,
@@ -11,42 +12,7 @@ import {
 } from '~/components/ui/sheet'
 import {getDeviceMediaStream} from '~/utils/media'
 import {type action} from '../routes/api+/guestlist+/check-in'
-
-const ScannerFrameIcon = ({className}: {className: string}) => {
-	return (
-		<svg
-			width="100%"
-			height="100%"
-			viewBox="0 0 520 521"
-			fill="none"
-			xmlns="http://www.w3.org/2000/svg"
-			className={className}
-		>
-			<mask
-				id="mask0"
-				style={{maskType: 'alpha'}}
-				maskUnits="userSpaceOnUse"
-				x="0"
-				y="0"
-				width="520"
-				height="521"
-			>
-				<rect x="0.5" y="0.5" width="137" height="131" fill="#D25100" />
-				<rect x="374.5" y="0.5" width="145" height="131" fill="#D25100" />
-				<rect x="374.5" y="387.5" width="145" height="133" fill="#D25100" />
-				<rect x="0.5" y="386.5" width="137" height="134" fill="#D25100" />
-			</mask>
-			<g mask="url(#mask0)">
-				<path
-					d="M9.5 132C9.5 13.2 9.50003 9.99999 138.5 10H375C487.4 10 510 10 510 132V386.5C510 493.7 510 511.5 375 511.5H138.5C12.5 511.5 9.49943 511.5 9.5 386.5C9.50057 261.5 9.5 250.8 9.5 132Z"
-					stroke="#D25100"
-					className="stroke-inherit"
-					strokeWidth="19"
-				/>
-			</g>
-		</svg>
-	)
-}
+import {ScannerFrameIcon} from './icons/scanner_frame_icon'
 
 export function GuestQRScanner({
 	open,
@@ -63,14 +29,17 @@ export function GuestQRScanner({
 
 	const stream = useRef<MediaStream | null>(null)
 	const qrScanner = useRef<QrScanner | null>(null)
-	const hasScanned = useRef(false)
 
 	const processGuestIdScan = useCallback(
 		function (guestId: string | null) {
 			const guestIdRegexp = /^c[0-9a-zA-Z]{24}$/ // ? Prisma cuid() regexp
+			console.log(checkInFetcher.state)
 
-			if (guestId && guestIdRegexp.test(guestId) && !hasScanned.current) {
-				hasScanned.current = true
+			if (
+				guestId &&
+				guestIdRegexp.test(guestId) &&
+				checkInFetcher.state === 'idle'
+			) {
 				const formData = new FormData()
 				formData.append('eventId', eventId ?? '')
 				formData.append('guestId', guestId)
@@ -80,11 +49,29 @@ export function GuestQRScanner({
 					action: `/api/guestlist/check-in`,
 					encType: 'multipart/form-data',
 				})
-				close()
 			}
 		},
-		[checkInFetcher, csrfToken, eventId, close],
+		[checkInFetcher, csrfToken, eventId],
 	)
+
+	useEffect(() => {
+		if (
+			checkInFetcher.state === 'loading' &&
+			checkInFetcher.data?.status === 'success'
+		) {
+			toast.success('', {
+				description: `${checkInFetcher.data.guestName} checked-in!`,
+			})
+			close()
+		} else if (
+			checkInFetcher.state === 'loading' &&
+			checkInFetcher.data?.status === 'error'
+		) {
+			toast.error('', {
+				description: `Error checking in guest.`,
+			})
+		}
+	}, [close, checkInFetcher])
 
 	function disconnectQrScanner() {
 		if (qrScanner.current) qrScanner.current.destroy()
@@ -162,7 +149,7 @@ export function GuestQRScanner({
 						autoPlay
 						playsInline
 						className="w-full h-full object-cover animate-bg-pulse z-0"
-					></video>
+					/>
 				</div>
 			</SheetContent>
 		</Sheet>

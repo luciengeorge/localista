@@ -173,7 +173,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 	})
 }
 
-export default function EventDetails() {
+export default function EventPDP() {
 	const {event, locale} = useLoaderData<typeof loader>()
 	const [open, setOpen] = useState(false)
 	const [imageLoaded, setImageLoaded] = useState(false)
@@ -353,7 +353,10 @@ export default function EventDetails() {
 										<Tooltip>
 											<TooltipTrigger asChild>
 												<Link
-													to={`/events/p/${event.id}`}
+													to={
+														event.externalLandingPageUrl ??
+														`/events/p/${event.id}`
+													}
 													className={cn(
 														buttonVariants({variant: 'default'}),
 														'gap-3',

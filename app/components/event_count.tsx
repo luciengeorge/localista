@@ -1,0 +1,15 @@
+import {Await} from '@remix-run/react'
+import {Suspense} from 'react'
+import {Skeleton} from './ui/skeleton'
+
+export function EventCount({promise}: {promise: Promise<number>}) {
+	return (
+		<Suspense fallback={<Skeleton className="w-4 h-6" />}>
+			<Await resolve={promise}>
+				{(count: number) => (
+					<div className="bg-secondary-100 px-1 py-1 rounded">{count}</div>
+				)}
+			</Await>
+		</Suspense>
+	)
+}

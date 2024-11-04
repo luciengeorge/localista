@@ -3,6 +3,7 @@ import {
 	Logout01Icon,
 	UserQuestion02Icon,
 } from '@hugeicons/react'
+import {useSearchParams} from '@remix-run/react'
 import placeholderImage from '~/assets/images/avatar-instagram.webp'
 import {Card} from '~/components/ui/card'
 import {
@@ -16,17 +17,22 @@ import {type GuestType} from '../routes/events+/$id_+/guestlist+/route'
 
 export function GuestCard({
 	guest,
-	focus,
 	showIcons,
 }: {
 	guest: GuestType
-	focus: () => void
 	showIcons: boolean
 }) {
+	const [, setSearchParams] = useSearchParams()
+
 	return (
 		<Card
 			key={`guest-${guest.id}`}
-			onClick={focus}
+			onClick={() => {
+				setSearchParams(prev => {
+					prev.set('guestId', guest.id)
+					return prev
+				})
+			}}
 			className="flex items-center gap-x-2 p-3 cursor-pointer hover:opacity-85 transition-opacity"
 		>
 			<div className="relative w-[44px] h-auto aspect-square">
@@ -53,7 +59,7 @@ export function GuestCard({
 						</TooltipProvider>
 					) : null}
 					{/* // ? dont show 'checked in' icon on guests thare are checked in again after being checked out */}
-					{guest.checkedIn && !guest.checkedOut ? (
+					{guest.checkedIn ? (
 						<TooltipProvider>
 							<Tooltip>
 								<TooltipTrigger asChild>
@@ -63,7 +69,7 @@ export function GuestCard({
 							</Tooltip>
 						</TooltipProvider>
 					) : null}
-					{guest.checkedOut ? (
+					{guest.checkedOut && !guest.checkedIn ? (
 						<TooltipProvider>
 							<Tooltip>
 								<TooltipTrigger asChild>

@@ -1,3 +1,5 @@
+import {setSessionData} from '@appsignal/nodejs'
+import {ErrorBoundary as AppsignalErrorBoundary} from '@appsignal/react'
 import {
 	type LinksFunction,
 	type LoaderFunctionArgs,
@@ -16,7 +18,11 @@ import {
 	useLocation,
 	useRouteError,
 } from '@remix-run/react'
+import * as Sentry from '@sentry/browser'
 import {captureRemixErrorBoundaryError, withSentry} from '@sentry/remix'
+import {NuqsAdapter} from 'nuqs/adapters/remix'
+import posthog from 'posthog-js'
+import {useCallback, useEffect} from 'react'
 import {AuthenticityTokenProvider} from 'remix-utils/csrf/react'
 import {HoneypotProvider} from 'remix-utils/honeypot/react'
 import {Toaster} from 'sonner'
@@ -37,12 +43,6 @@ import {getToast} from '~/utils/cookies/toast.server.ts'
 import {getEnv} from '~/utils/env.server.ts'
 import {honeypot} from '~/utils/honeypot.server.ts'
 import {cn, combineHeaders} from '~/utils/misc'
-
-import {setSessionData} from '@appsignal/nodejs'
-import {ErrorBoundary as AppsignalErrorBoundary} from '@appsignal/react'
-import * as Sentry from '@sentry/browser'
-import posthog from 'posthog-js'
-import {useCallback, useEffect} from 'react'
 import {useCurrentBreakpoint} from './hooks/use_breakpoint'
 import {
 	navbarFetcherKey,
@@ -58,6 +58,7 @@ import {prisma} from './utils/db.server'
 import {getFontStyleTagContents} from './utils/fonts'
 
 const PROD_DOMAIN = 'https://app.localista.ai'
+const BLOG_DOMAIN = 'https://localista.ai/blog'
 
 export function useNavbarCollapsed() {
 	const data = useLoaderData<typeof navLoader>()
@@ -77,13 +78,19 @@ export const links: LinksFunction = () => {
 		},
 		{
 			rel: 'icon',
-			sizes: '32x32',
-			href: '/favicon-32x32.png',
+			sizes: '96x96',
+			type: 'image/png',
+			href: '/favicon-96x96.png',
+		},
+		{
+			rel: 'shortcut icon',
+			sizes: '48x48',
+			href: '/favicon.ico',
 		},
 		{
 			rel: 'icon',
-			sizes: '16x16',
-			href: '/favicon-16x16.png',
+			type: 'image/svg+xml',
+			href: '/favicon.svg',
 		},
 		{
 			rel: 'manifest',
@@ -198,6 +205,11 @@ export const meta: MetaFunction<typeof loader> = ({data}) => {
 			property: 'fb:app_id',
 			content: '1026203992531623',
 		},
+		{
+			name: 'apple-mobile-web-app-title',
+			property: 'apple-mobile-web-app-title',
+			content: 'Localista',
+		},
 	]
 }
 
@@ -244,6 +256,9 @@ export async function loader({request}: LoaderFunctionArgs) {
 		subdomain !== 'app' &&
 		process.env.NODE_ENV === 'production'
 	) {
+		if (subdomain === 'blog') {
+			throw redirect(BLOG_DOMAIN)
+		}
 		throw redirect(`${PROD_DOMAIN}${pathWithSearchParams}`)
 	}
 
@@ -436,11 +451,13 @@ function AppWithProviders() {
 	const fallback = useCallback(() => <ErrorBoundary />, [])
 	return (
 		<AppsignalErrorBoundary instance={appsignal} fallback={fallback}>
-			<HoneypotProvider {...data.honeyProps}>
-				<AuthenticityTokenProvider token={data.csrfToken}>
-					<App />
-				</AuthenticityTokenProvider>
-			</HoneypotProvider>
+			<NuqsAdapter>
+				<HoneypotProvider {...data.honeyProps}>
+					<AuthenticityTokenProvider token={data.csrfToken}>
+						<App />
+					</AuthenticityTokenProvider>
+				</HoneypotProvider>
+			</NuqsAdapter>
 		</AppsignalErrorBoundary>
 	)
 }

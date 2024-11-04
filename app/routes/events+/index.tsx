@@ -1,11 +1,16 @@
 import {Add01Icon, CalendarAdd01Icon} from '@hugeicons/react'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {Link, useLoaderData} from '@remix-run/react'
+import {capitalCase} from 'change-case'
+import {useQueryState} from 'nuqs'
+import {z} from 'zod'
 import homebgAssetUrl from '~/assets/images/home_bg.svg?url'
 import {EventCard} from '~/components/event_card'
+import {EventCount} from '~/components/event_count'
 import {H1} from '~/components/h1'
 import {Logo} from '~/components/icons/logo'
 import {buttonVariants} from '~/components/ui/button'
+import {Tabs, TabsContent, TabsList, TabsTrigger} from '~/components/ui/tabs'
 import {requireUser} from '~/utils/auth.server.ts'
 import {prisma} from '~/utils/db.server.ts'
 import {cn, getLocaleFromRequest, isEmpty} from '~/utils/misc'
@@ -13,6 +18,8 @@ import {cn, getLocaleFromRequest, isEmpty} from '~/utils/misc'
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 
 export const EVENTS_PATH_REGEX = /^\/events\/?$/
+
+const TabsSchema = z.enum(['current', 'past', 'draft'])
 
 export const meta: MetaFunction<typeof loader> = ({matches}) => {
 	const parentMeta = matches
@@ -43,14 +50,25 @@ export const meta: MetaFunction<typeof loader> = ({matches}) => {
 export async function loader({request}: LoaderFunctionArgs) {
 	const {client} = await requireUser(request)
 	const locale = getLocaleFromRequest(request)
+	const url = new URL(request.url)
+	const tab = url.searchParams.get('tab') ?? TabsSchema.Values.current
+	const currentTab = TabsSchema.parse(tab)
+
 	const events = await prisma.event.findMany({
-		where: {clientId: client.id},
-		omit: {
-			createdAt: true,
-			updatedAt: true,
-			clientId: true,
+		where: {
+			clientId: client.id,
+			...(currentTab === TabsSchema.Values.past
+				? {endDate: {lte: new Date()}}
+				: currentTab === TabsSchema.Values.current
+					? {endDate: {gt: new Date()}}
+					: {draft: true}),
 		},
-		include: {
+		select: {
+			id: true,
+			title: true,
+			startDate: true,
+			endDate: true,
+			timezone: true,
 			address: {
 				select: {
 					id: true,
@@ -73,49 +91,59 @@ export async function loader({request}: LoaderFunctionArgs) {
 			},
 		},
 	})
+	const currentEventCount = prisma.event
+		.count({
+			where: {clientId: client.id, endDate: {gt: new Date()}},
+		})
+		.then(res => res)
+	const pastEventCount = prisma.event
+		.count({
+			where: {clientId: client.id, endDate: {lte: new Date()}},
+		})
+		.then(res => res)
+	const draftEventCount = prisma.event
+		.count({
+			where: {clientId: client.id, draft: true},
+		})
+		.then(res => res)
 
-	return {events, locale}
+	return {
+		events,
+		locale,
+		tab: currentTab,
+		currentEventCount,
+		pastEventCount,
+		draftEventCount,
+	}
 }
 
 export default function Events() {
-	const {events, locale} = useLoaderData<typeof loader>()
-
-	if (isEmpty(events)) {
-		return (
-			<>
-				<div className="absolute inset-0 -z-10">
-					<img
-						src={homebgAssetUrl}
-						alt=""
-						className="size-full object-cover object-center"
-					/>
-				</div>
-				<div className="grow flex flex-col items-center justify-center gap-10 h-full">
-					<Logo className="size-28 [&>path.fill-secondary-300]:fill-primary" />
-					<h1 className="text-3xl md:text-6xl text-center">
-						Welcome to Localista
-					</h1>
-					<p className="text-xl md:text-2xl max-w-lg text-center">
-						Communicate with your guests authentically at scale.
-					</p>
-					<Link
-						to="./new"
-						className={cn(
-							buttonVariants({variant: 'primary', size: 'xl'}),
-							'gap-3',
-						)}
-					>
-						<CalendarAdd01Icon className="mx-auto size-6" />
-						Create event
-					</Link>
-				</div>
-			</>
-		)
-	}
+	const {
+		events,
+		locale,
+		tab,
+		currentEventCount,
+		pastEventCount,
+		draftEventCount,
+	} = useLoaderData<typeof loader>()
+	const [, setCurrentTab] = useQueryState('tab', {
+		defaultValue: tab,
+	})
+	const tabs = TabsSchema.options.map(tab => ({
+		name: tab,
+		count:
+			tab === TabsSchema.Values.current ? (
+				<EventCount promise={currentEventCount} />
+			) : tab === TabsSchema.Values.past ? (
+				<EventCount promise={pastEventCount} />
+			) : (
+				<EventCount promise={draftEventCount} />
+			),
+	}))
 
 	return (
 		<div className="flex flex-col h-full text-h1">
-			<div className="flex items-center justify-between mb-10">
+			<div className="flex items-center justify-between">
 				<div className="sm:flex-auto">
 					<H1>Events</H1>
 				</div>
@@ -128,11 +156,61 @@ export default function Events() {
 					</span>
 				</Link>
 			</div>
-			<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-10">
-				{events.map(event => (
-					<EventCard key={event.id} event={event} locale={locale} />
-				))}
-			</div>
+			<Tabs
+				defaultValue={tab}
+				onValueChange={(value: string) => setCurrentTab(value)}
+				className="mb-6"
+			>
+				<TabsList className="bg-transparent justify-start gap-10">
+					{tabs.map(tab => (
+						<TabsTrigger
+							key={tab.name}
+							value={tab.name}
+							className="border-b-4 pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:border-b-primary-500 data-[state=active]:font-semibold rounded-none outline-none gap-3"
+						>
+							<span>{capitalCase(tab.name)}</span> {tab.count}
+						</TabsTrigger>
+					))}
+				</TabsList>
+				<TabsContent value={tab} className="outline-none" tabIndex={-1}>
+					{isEmpty(events) ? (
+						<>
+							<div className="absolute inset-0 -z-10">
+								<img
+									src={homebgAssetUrl}
+									alt=""
+									className="size-full object-cover object-center"
+								/>
+							</div>
+							<div className="grow flex flex-col items-center justify-center gap-10 h-full">
+								<Logo className="size-28 [&>path.fill-secondary-300]:fill-primary" />
+								<h1 className="text-3xl md:text-6xl text-center">
+									Welcome to Localista
+								</h1>
+								<p className="text-xl md:text-2xl max-w-lg text-center">
+									Communicate with your guests authentically at scale.
+								</p>
+								<Link
+									to="./new"
+									className={cn(
+										buttonVariants({variant: 'primary', size: 'xl'}),
+										'gap-3',
+									)}
+								>
+									<CalendarAdd01Icon className="mx-auto size-6" />
+									Create event
+								</Link>
+							</div>
+						</>
+					) : (
+						<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-10">
+							{events.map(event => (
+								<EventCard key={event.id} event={event} locale={locale} />
+							))}
+						</div>
+					)}
+				</TabsContent>
+			</Tabs>
 		</div>
 	)
 }
