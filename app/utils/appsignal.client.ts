@@ -8,7 +8,7 @@ export const appsignal = remember('appsignal', () => {
 })
 
 export function captureError(error: unknown) {
-	if (window.ENV.MODE === 'development') return
+	if (window.ENV?.MODE !== 'production') return
 
 	if (error instanceof Error || error instanceof ErrorEvent) {
 		appsignal.sendError(error)
