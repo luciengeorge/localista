@@ -243,7 +243,11 @@ export default function GuestList() {
 						))}
 					</TabsList>
 					{tabs.map(tab => (
-						<TabsContent value={tab.value} key={`${tab.value}-tab-content`}>
+						<TabsContent
+							key={`${tab.value}-tab-content`}
+							value={tab.value}
+							className="outline-none"
+						>
 							{tab.guests.length > 0 ? (
 								<ScrollArea className="max-h-[800px] w-full h-full">
 									<div className="!grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
