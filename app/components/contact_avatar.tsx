@@ -16,7 +16,11 @@ export function ContactAvatar({
 
 	return (
 		<Avatar className={className}>
-			<AvatarImage src={contact.image?.variants[0].url} alt={fullName} />
+			<AvatarImage
+				src={contact.image?.variants[0].url}
+				alt={fullName}
+				loading="lazy"
+			/>
 			<AvatarFallback
 				className={cn(
 					'bg-secondary-100 shrink-0 rounded-full size-full',

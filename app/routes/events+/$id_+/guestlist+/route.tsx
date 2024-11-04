@@ -81,7 +81,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			},
 		},
 	})
-	console.log(guests.length)
 
 	const mappedGuests = guests.map(guest => {
 		const checkedIn = Boolean(
@@ -90,7 +89,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			),
 		)
 		const checkedOut = Boolean(
-			guest.eventCheckIns.find(
+			guest.eventCheckIns.every(
 				checkIn => checkIn.checkedInAt && checkIn.checkedOutAt,
 			),
 		)
@@ -107,12 +106,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const checkedInGuests = [...mappedGuests].filter(guest => guest.checkedIn)
 	const checkedOutGuests = [...mappedGuests].filter(guest => guest.checkedOut)
 
-	const url = new URL(request.url)
-	const searchParams = url.searchParams
-	const selectedGuestId = searchParams.get('guestId')
-	const selectedGuest =
-		mappedGuests.find(guest => guest.id === selectedGuestId) ?? null
-
 	return {
 		eventId,
 		event,
@@ -120,19 +113,12 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		pendingGuests,
 		checkedInGuests,
 		checkedOutGuests,
-		selectedGuest,
 	}
 }
 
 export default function GuestList() {
-	const {
-		event,
-		allGuests,
-		pendingGuests,
-		checkedInGuests,
-		checkedOutGuests,
-		selectedGuest,
-	} = useLoaderData<typeof loader>()
+	const {event, allGuests, pendingGuests, checkedInGuests, checkedOutGuests} =
+		useLoaderData<typeof loader>()
 	const [searchParams, setSearchParams] = useSearchParams()
 	const [qrScannerOpen, setQrScannerOpen] = useState(false)
 
@@ -177,7 +163,7 @@ export default function GuestList() {
 				open={qrScannerOpen}
 				close={() => setQrScannerOpen(false)}
 			/>
-			<GuestDetailsSheet guest={selectedGuest} />
+			<GuestDetailsSheet />
 			<div className="space-y-3">
 				<div className="flex items-center justify-between mt-3">
 					<h3 className="text-lg sm:text-xl">
