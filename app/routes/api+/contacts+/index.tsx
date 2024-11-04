@@ -64,7 +64,8 @@ export async function action({request}: ActionFunctionArgs) {
 				},
 			},
 		})
-		.catch(async () => {
+		.catch(async e => {
+			console.log(e)
 			throw await redirectWithToast(`/contacts`, {
 				status: 'error',
 				title: 'Error',

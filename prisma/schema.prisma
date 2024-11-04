@@ -303,15 +303,15 @@ model EventConfig {
 }
 
 model EventCheckIn {
-  id             String   @id @default(cuid())
+  id String @id @default(cuid())
 
-  checkedInAt     DateTime?
-  checkedOutAt    DateTime?
+  checkedInAt  DateTime?
+  checkedOutAt DateTime?
 
-  event          Event @relation(fields: [eventId], references: [id])
-  eventId        String
-  guest          Guest @relation(fields: [guestId], references: [id])
-  guestId        String
+  event   Event  @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  eventId String
+  guest   Guest  @relation(fields: [guestId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  guestId String
 }
 
 model Event {
@@ -335,32 +335,32 @@ model Event {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  address     Address?
-  image       EventImage?
-  guests      Guest[]
-  templates   Template[]
-  eventConfig EventConfig?
+  address       Address?
+  image         EventImage?
+  guests        Guest[]
+  templates     Template[]
+  eventConfig   EventConfig?
   eventCheckIns EventCheckIn[]
 
   @@index([clientId])
 }
 
 model Guest {
-  id        String  @id @default(cuid())
+  id        String    @id @default(cuid())
   contactId String
-  contact   Contact @relation(fields: [contactId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  contact   Contact   @relation(fields: [contactId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   eventId   String
-  event     Event   @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  channel   Channel @default(EMAIL)
-  rsvp      Rsvp    @default(PENDING)
+  event     Event     @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  channel   Channel   @default(EMAIL)
+  rsvp      Rsvp      @default(PENDING)
   rsvpedAt  DateTime?
-  token     String  @unique @default(cuid())
+  token     String    @unique @default(cuid())
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now()) @updatedAt
 
   communications Communication[]
-  eventCheckIns EventCheckIn[]
+  eventCheckIns  EventCheckIn[]
 
   @@unique([eventId, contactId])
 }

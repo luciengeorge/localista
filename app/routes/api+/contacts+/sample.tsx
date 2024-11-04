@@ -34,10 +34,13 @@ export async function action({request}: ActionFunctionArgs) {
 		return {
 			firstName,
 			lastName,
-			email: faker.internet.email({
-				allowSpecialCharacters: false,
-				provider: 'gmail.com',
-			}),
+			email: faker.internet
+				.email({
+					allowSpecialCharacters: false,
+					provider: 'gmail.com',
+				})
+				.trim()
+				.toLowerCase(),
 			phone: faker.phone.number({style: 'international'}),
 			instagramHandle: faker.internet.userName({firstName, lastName}),
 			birthdate: faker.date
