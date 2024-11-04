@@ -58,11 +58,11 @@ export default function EventConfigForm({setOpen, previewEventConfig}: Props) {
 
 		titleColor: '#ea560c',
 		titleFont: 'default',
-		titleFontSize: 'normal',
+		titleFontSize: 'larger',
 
 		accentColor: '#ea560c',
 		accentFont: 'default',
-		accentFontSize: 'normal',
+		accentFontSize: 'larger',
 
 		btnColor: '#ea560c',
 		bgColor: '#F5EDE5',
