@@ -123,6 +123,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 				},
 			},
 		},
+		orderBy: [{rsvp: 'asc'}, {contact: {firstName: 'asc'}}],
 	})
 
 	return {

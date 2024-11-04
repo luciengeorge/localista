@@ -1,6 +1,5 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {
-	ArrowLeft01Icon,
 	HourglassIcon,
 	MailReply01Icon,
 	PieChartIcon,
@@ -107,10 +106,9 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	}
 }
 
-export default function Dashbaord() {
+export default function Dashboard() {
 	const {
 		event,
-		eventId,
 		averageTimeToRsvp,
 		rsvpRate,
 		eventFinished,
@@ -123,17 +121,15 @@ export default function Dashbaord() {
 
 	return (
 		<div className="space-y-3">
-			<div className="flex items-center justify-between mt-3">
-				<Link to={`/events/${eventId}`} className="flex items-center gap-1">
-					<ArrowLeft01Icon className="size-4" />
-					<span>back to event</span>
+			<h3 className="text-lg sm:text-xl">
+				<Link
+					to={`/events/${event.id}`}
+					className="flex items-center gap-1 font-semibold text-lg"
+				>
+					{event.title}
 				</Link>
-			</div>
-
-			<H1>
-				<div className="text-primary inline-block">{event.title}</div> |
-				Dashboard
-			</H1>
+			</h3>
+			<H1 className="mb-3">Dashboard</H1>
 
 			<div className="grid grid-cols-12 grid-rows-6 md:h-[1000px] lg:h-[750px] max-w-[1200px] gap-3 !mt-6">
 				<Card

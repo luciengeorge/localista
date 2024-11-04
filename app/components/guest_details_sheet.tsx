@@ -1,9 +1,8 @@
 import {Logout01Icon, UserCheck02Icon} from '@hugeicons/react'
-import {useFetcher, useParams, useSearchParams} from '@remix-run/react'
+import {Link, useFetcher, useParams, useSearchParams} from '@remix-run/react'
 import {useCallback, useEffect, useRef, useState} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
-import placeholderImage from '~/assets/images/avatar-instagram.webp'
 import {Button} from '~/components/ui/button'
 import {
 	Dialog,
@@ -18,9 +17,12 @@ import {
 	SheetHeader,
 	SheetTitle,
 } from '~/components/ui/sheet'
+import {useBreakpoint} from '~/hooks/use_breakpoint'
 import {type action as CheckInAction} from '~/routes/api+/guestlist+/check-in'
 import {type action as NotGoingAction} from '~/routes/api+/guestlist+/not-going'
+import {cn} from '~/utils/misc'
 import {type GuestType} from '../routes/events+/$id_+/guestlist+/route'
+import {ContactAvatar} from './contact_avatar'
 
 export function GuestDetailsSheet({guest}: {guest: GuestType | null}) {
 	const params = useParams()
@@ -36,6 +38,7 @@ export function GuestDetailsSheet({guest}: {guest: GuestType | null}) {
 
 	const notGoingFormRef = useRef<HTMLFormElement | null>(null)
 	const notGoingFetcher = useFetcher<typeof NotGoingAction>()
+	const breakpoint = useBreakpoint()
 
 	const close = useCallback(
 		function () {
@@ -98,28 +101,24 @@ export function GuestDetailsSheet({guest}: {guest: GuestType | null}) {
 			}}
 		>
 			<SheetContent
-				className="bg-white max-h-[80vh]"
-				side={'bottom'}
-				forceMount={true}
+				className="bg-white"
+				side={breakpoint.lg ? 'right' : 'bottom'}
+				forceMount
 			>
 				{guest ? (
 					<>
 						<SheetHeader className="flex items-center gap-x-2">
-							<img
-								src={guest.contact.image?.variants[0]?.url ?? placeholderImage}
-								alt={`${guest.contact.firstName} ${guest.contact.lastName} profile`}
-								className="w-[50px] h-auto aspect-square rounded-full border border-gray-500"
-							/>
+							<ContactAvatar contact={guest.contact} className="size-12" />
 							<SheetTitle>{`${guest.contact.firstName} ${guest.contact.lastName}`}</SheetTitle>
 						</SheetHeader>
 						<div className="mt-4 max-w-[600px] mx-auto">
-							<h3 className="text-sm font-thin">About this contact:</h3>
+							<h3 className="text-sm font-thin">About this contact</h3>
 							<div className="flex flex-col gap-y-2 mt-2">
 								<div className="flex items-center justify-between">
 									<p>E-Mail</p>
-									<a href={`mailto:${guest.contact.email}`}>
+									<Link to={`mailto:${guest.contact.email}`}>
 										{guest.contact.email}
-									</a>
+									</Link>
 								</div>
 
 								<div className="flex items-center justify-between">
@@ -129,7 +128,14 @@ export function GuestDetailsSheet({guest}: {guest: GuestType | null}) {
 									</a>
 								</div>
 
-								<div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:mx-auto mt-4">
+								<div
+									className={cn(
+										'grid gap-2 items-center mt-4',
+										!guest.checkedIn && !guest.checkedOut
+											? 'grid-cols-2'
+											: 'grid-cols-1',
+									)}
+								>
 									<checkInFetcher.Form
 										ref={checkInFormRef}
 										action="/api/guestlist/check-in"
@@ -145,7 +151,7 @@ export function GuestDetailsSheet({guest}: {guest: GuestType | null}) {
 												variant="primary"
 												disabled={checkInFetcher.state !== 'idle'}
 												onClick={checkInSubmit}
-												className="flex items-center gap-x-2"
+												className="flex items-center gap-x-2 w-full"
 											>
 												<span>Check In{guest.checkedOut ? ' Again' : ''}</span>
 												<UserCheck02Icon className="w-4 h-auto aspect-square" />
@@ -156,7 +162,7 @@ export function GuestDetailsSheet({guest}: {guest: GuestType | null}) {
 												variant="primary"
 												disabled={checkInFetcher.state !== 'idle'}
 												onClick={checkInSubmit}
-												className="flex items-center gap-x-2"
+												className="flex items-center gap-x-2 w-full"
 											>
 												<span>Check Out</span>
 												<Logout01Icon className="w-4 h-auto aspect-square" />
@@ -167,8 +173,7 @@ export function GuestDetailsSheet({guest}: {guest: GuestType | null}) {
 										<>
 											<Button
 												type="button"
-												variant="outline"
-												className="border-red-500 !text-red-500"
+												variant="default"
 												onClick={() => setConfirmMarkNotGoingOpen(true)}
 											>
 												Mark as not going
@@ -177,7 +182,7 @@ export function GuestDetailsSheet({guest}: {guest: GuestType | null}) {
 												open={confirmMarkNotGoingOpen}
 												onOpenChange={setConfirmMarkNotGoingOpen}
 											>
-												<DialogContent forceMount={true}>
+												<DialogContent forceMount>
 													<DialogHeader>
 														<DialogTitle>Are you sure?</DialogTitle>
 														<DialogDescription>
@@ -202,23 +207,25 @@ export function GuestDetailsSheet({guest}: {guest: GuestType | null}) {
 																	value={eventId}
 																	type="hidden"
 																/>
-																<Button
-																	type="submit"
-																	disabled={notGoingFetcher.state !== 'idle'}
-																	variant="destructive"
-																	onClick={notGoingSubmit}
-																>
-																	Confirm
-																</Button>
-																<Button
-																	type="button"
-																	variant={'outline'}
-																	onClick={() =>
-																		setConfirmMarkNotGoingOpen(false)
-																	}
-																>
-																	Cancel
-																</Button>
+																<div className="flex items-center gap-2">
+																	<Button
+																		type="submit"
+																		disabled={notGoingFetcher.state !== 'idle'}
+																		variant="destructive"
+																		onClick={notGoingSubmit}
+																	>
+																		Confirm
+																	</Button>
+																	<Button
+																		type="button"
+																		variant="default"
+																		onClick={() =>
+																			setConfirmMarkNotGoingOpen(false)
+																		}
+																	>
+																		Cancel
+																	</Button>
+																</div>
 															</notGoingFetcher.Form>
 														</div>
 													</DialogHeader>
