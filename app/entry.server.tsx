@@ -12,6 +12,7 @@ import type {
 } from '@remix-run/node'
 import {createReadableStreamFromReadable} from '@remix-run/node'
 import {RemixServer} from '@remix-run/react'
+import chalk from 'chalk'
 import {isbot} from 'isbot'
 import {PassThrough} from 'node:stream'
 import {renderToPipeableStream} from 'react-dom/server'
@@ -27,8 +28,16 @@ export function handleError(
 	{request}: LoaderFunctionArgs | ActionFunctionArgs,
 ) {
 	if (!request.signal.aborted) {
-		setAppsignalError(error)
-		console.error(JSON.stringify(error, null, 2))
+		setAppsignalError?.(error)
+		if (error instanceof Error) {
+			if (process.env.NODE_ENV === 'production') {
+				console.error(chalk.red(error.message))
+			} else {
+				console.error(chalk.red(error.stack))
+			}
+		} else {
+			console.error(chalk.red(JSON.stringify(error, null, 2)))
+		}
 	}
 }
 
@@ -123,8 +132,8 @@ async function handleBotRequest(
 					// errors encountered during initial shell rendering since they'll
 					// reject and get logged in handleDocumentRequest.
 					if (shellRendered) {
-						setAppsignalError(error)
-						console.error(error)
+						setAppsignalError?.(error)
+						console.error(chalk.red(error))
 					}
 				},
 			},
@@ -183,8 +192,8 @@ async function handleBrowserRequest(
 					// errors encountered during initial shell rendering since they'll
 					// reject and get logged in handleDocumentRequest.
 					if (shellRendered) {
-						setAppsignalError(error)
-						console.error(error)
+						setAppsignalError?.(error)
+						console.error(chalk.red(error))
 					}
 				},
 			},

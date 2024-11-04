@@ -142,7 +142,7 @@ export default function Events() {
 	}))
 
 	return (
-		<div className="flex flex-col h-full text-h1">
+		<div className="flex flex-col grow gap-3">
 			<div className="flex items-center justify-between">
 				<div className="sm:flex-auto">
 					<H1>Events</H1>
@@ -159,9 +159,9 @@ export default function Events() {
 			<Tabs
 				defaultValue={tab}
 				onValueChange={(value: string) => setCurrentTab(value)}
-				className="mb-6"
+				className="mb-6 flex flex-col grow"
 			>
-				<TabsList className="bg-transparent justify-start gap-10">
+				<TabsList className="bg-transparent justify-start gap-10 mb-6">
 					{tabs.map(tab => (
 						<TabsTrigger
 							key={tab.name}
@@ -172,7 +172,11 @@ export default function Events() {
 						</TabsTrigger>
 					))}
 				</TabsList>
-				<TabsContent value={tab} className="outline-none" tabIndex={-1}>
+				<TabsContent
+					value={tab}
+					className="outline-none grow flex flex-col"
+					tabIndex={-1}
+				>
 					{isEmpty(events) ? (
 						<>
 							<div className="absolute inset-0 -z-10">

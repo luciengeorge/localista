@@ -17,7 +17,7 @@ export function TemplateCard({
 	const [open, setOpen] = useState(false)
 
 	return (
-		<Card className="relative w-full">
+		<Card className="relative w-full flex flex-col">
 			<Badge
 				className="absolute top-2 left-2 z-50"
 				variant="primary"
@@ -33,9 +33,11 @@ export function TemplateCard({
 				/>
 			</AspectRatio>
 			{user?.admin ? (
-				<CardFooter className="pt-6 justify-between gap-3">
-					<h3>{template.name}</h3>
-					<div className="flex items-center justify-end gap-3">
+				<CardFooter className="pt-6 flex-col items-start grow justify-between gap-3">
+					<div className="grow">
+						<h3>{template.name}</h3>
+					</div>
+					<div className="flex items-center w-full justify-end gap-3">
 						<Link
 							to={`/admin/templates/${template.id}/edit`}
 							className={buttonVariants({variant: 'primary'})}

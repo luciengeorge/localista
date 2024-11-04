@@ -466,7 +466,8 @@ export default withSentry(AppWithProviders)
 
 export function ErrorBoundary() {
 	const error = useRouteError()
-	captureError(error)
+
+	captureError?.(error)
 	captureRemixErrorBoundaryError(error)
 	return (
 		<Document>

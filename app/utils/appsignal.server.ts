@@ -10,7 +10,7 @@ export function setAppsignalError(error: unknown) {
 	}
 }
 export function sendAppsignalError(error: unknown) {
-	if (process.env.NODE_ENV === 'development') return
+	if (process.env.NODE_ENV !== 'production') return
 
 	if (error instanceof Error) {
 		sendError(error)
