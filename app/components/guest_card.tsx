@@ -16,11 +16,9 @@ import {type GuestType} from '../routes/events+/$id_+/guestlist+/route'
 
 export function GuestCard({
 	guest,
-	focus,
 	showIcons,
 }: {
 	guest: GuestType
-	focus: () => void
 	showIcons: boolean
 }) {
 	return (

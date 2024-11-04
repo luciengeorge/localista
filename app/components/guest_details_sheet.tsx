@@ -21,13 +21,7 @@ import {type action as CheckInAction} from '~/routes/api+/guestlist+/check-in'
 import {type action as NotGoingAction} from '~/routes/api+/guestlist+/not-going'
 import {type GuestType} from '../routes/events+/$id_+/guestlist+/route'
 
-export function GuestDetailsSheet({
-	guest,
-	close,
-}: {
-	guest: GuestType | null
-	close: () => void
-}) {
+export function GuestDetailsSheet({guest}: {guest: GuestType | null}) {
 	const params = useParams()
 	const eventId = params.id
 	const csrfToken = useAuthenticityToken()

@@ -1,9 +1,7 @@
 import {parseWithZod} from '@conform-to/zod'
-import {invariantResponse} from '@epic-web/invariant'
 import {Rsvp} from '@prisma/client'
-import {data, type ActionFunctionArgs} from '@remix-run/node'
+import {type ActionFunctionArgs} from '@remix-run/node'
 import {z} from 'zod'
-import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 
@@ -36,14 +34,10 @@ export async function action({request}: ActionFunctionArgs) {
 	})
 
 	if (submission.status !== 'success') {
-		return data(
-			{
-				result: submission.reply(),
-			},
-			{
-				status: submission.status === 'error' ? 400 : 200,
-			},
-		)
+		return {
+			status: 'error',
+			result: submission.reply(),
+		} as const
 	}
 
 	const {eventId, guestId} = submission.value
@@ -66,7 +60,8 @@ export async function action({request}: ActionFunctionArgs) {
 			},
 		},
 	})
-	invariantResponse(guest, 'Guest not found', {status: 404})
+
+	if (!guest) return {status: 'error', result: submission.reply()} as const
 
 	await prisma.guest.update({
 		where: {
@@ -77,8 +72,5 @@ export async function action({request}: ActionFunctionArgs) {
 		},
 	})
 
-	return await redirectWithToast(`/events/${eventId}/guestlist`, {
-		status: 'success',
-		description: `${guest.contact.firstName} ${guest.contact.lastName} marked as not going.`,
-	})
+	return {status: 'success', result: submission} as const
 }

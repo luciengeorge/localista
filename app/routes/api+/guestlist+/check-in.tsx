@@ -1,7 +1,6 @@
 import {parseWithZod} from '@conform-to/zod'
-import {data, type ActionFunctionArgs} from '@remix-run/node'
+import {type ActionFunctionArgs} from '@remix-run/node'
 import {z} from 'zod'
-import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 
@@ -35,14 +34,10 @@ export async function action({request}: ActionFunctionArgs) {
 	})
 
 	if (submission.status !== 'success') {
-		return data(
-			{
-				result: submission.reply(),
-			},
-			{
-				status: submission.status === 'error' ? 400 : 200,
-			},
-		)
+		return {
+			status: 'error',
+			result: submission.reply(),
+		} as const
 	}
 
 	const {eventId, guestId} = submission.value
@@ -67,12 +62,7 @@ export async function action({request}: ActionFunctionArgs) {
 		},
 	})
 
-	if (!guest) {
-		return await redirectWithToast(`/events/${eventId}/guestlist`, {
-			status: 'error',
-			description: `Guest not found`,
-		})
-	}
+	if (!guest) return {status: 'error', result: submission.reply()} as const
 
 	const existingCheckIn = guest.eventCheckIns.find(
 		checkIn => checkIn.checkedInAt && !checkIn.checkedOutAt,
@@ -91,8 +81,5 @@ export async function action({request}: ActionFunctionArgs) {
 		},
 	})
 
-	return await redirectWithToast(`/events/${eventId}/guestlist`, {
-		status: 'success',
-		description: `${guest.contact.firstName} ${guest.contact.lastName} checked ${existingCheckIn ? 'out' : 'in'}!`,
-	})
+	return {status: 'success', result: submission} as const
 }

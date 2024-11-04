@@ -88,6 +88,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 				checkIn => checkIn.checkedInAt && checkIn.checkedOutAt,
 			),
 		)
+
 		return {
 			...guest,
 			pending: !checkedIn && !checkedOut,
@@ -100,6 +101,12 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const checkedInGuests = [...mappedGuests].filter(guest => guest.checkedIn)
 	const checkedOutGuests = [...mappedGuests].filter(guest => guest.checkedOut)
 
+	const url = new URL(request.url)
+	const searchParams = url.searchParams
+	const selectedGuestId = searchParams.get('guestId')
+	const selectedGuest =
+		mappedGuests.find(guest => guest.id === selectedGuestId) ?? null
+
 	return {
 		eventId,
 		event,
@@ -107,6 +114,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		pendingGuests,
 		checkedInGuests,
 		checkedOutGuests,
+		selectedGuest,
 	}
 }
 
@@ -118,17 +126,10 @@ export default function GuestList() {
 		pendingGuests,
 		checkedInGuests,
 		checkedOutGuests,
+		selectedGuest,
 	} = useLoaderData<typeof loader>()
 	const [searchParams, setSearchParams] = useSearchParams()
 	const [qrScannerOpen, setQrScannerOpen] = useState(false)
-
-	const paramsGuestId = searchParams.get('guest')
-	const initialFocusedGuest =
-		allGuests.find(guest => guest.id === paramsGuestId) ?? null
-
-	const [focusedGuest, setFocusedGuest] = useState<GuestType | null>(
-		initialFocusedGuest,
-	)
 
 	const tabs = [
 		{value: 'overview', label: 'Overview', guests: allGuests},
@@ -162,15 +163,7 @@ export default function GuestList() {
 		} else {
 			newSearchParams.delete('tab')
 		}
-
-		if (focusedGuest) {
-			newSearchParams.set('guest', focusedGuest.id)
-		} else {
-			newSearchParams.delete('guest')
-		}
-
-		setSearchParams(newSearchParams)
-	}, [currentTab, focusedGuest, searchParams, setSearchParams])
+	}, [currentTab, searchParams, setSearchParams])
 
 	return (
 		<>
@@ -178,10 +171,7 @@ export default function GuestList() {
 				open={qrScannerOpen}
 				close={() => setQrScannerOpen(false)}
 			/>
-			<GuestDetailsSheet
-				guest={focusedGuest}
-				close={() => setFocusedGuest(null)}
-			/>
+			<GuestDetailsSheet guest={selectedGuest} />
 			<div className="space-y-3">
 				<div className="flex items-center justify-between mt-3">
 					<Link to={`/events/${eventId}`} className="flex items-center gap-1">
@@ -255,7 +245,6 @@ export default function GuestList() {
 											<GuestCard
 												key={`guest-card-${guest.id}`}
 												guest={guest}
-												focus={() => setFocusedGuest(guest)}
 												showIcons={tab.value === 'overview'}
 											/>
 										))}
