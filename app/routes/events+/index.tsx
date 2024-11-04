@@ -68,6 +68,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 			title: true,
 			startDate: true,
 			endDate: true,
+			timezone: true,
 			address: {
 				select: {
 					id: true,
