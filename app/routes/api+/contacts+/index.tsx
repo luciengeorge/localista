@@ -5,6 +5,7 @@ import {
 	type LoaderFunctionArgs,
 } from '@remix-run/node'
 import {z} from 'zod'
+import {setAppsignalError} from '~/utils/appsignal.server'
 import {requireUser} from '~/utils/auth.server'
 import {validateCSRF} from '~/utils/cookies/csrf.server'
 import {
@@ -64,7 +65,8 @@ export async function action({request}: ActionFunctionArgs) {
 				},
 			},
 		})
-		.catch(async () => {
+		.catch(async e => {
+			setAppsignalError(e)
 			throw await redirectWithToast(`/contacts`, {
 				status: 'error',
 				title: 'Error',

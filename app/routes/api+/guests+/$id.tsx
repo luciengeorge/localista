@@ -1,0 +1,96 @@
+import {data, type LoaderFunctionArgs} from '@remix-run/node'
+import {requireUser} from '~/utils/auth.server'
+import {prisma} from '~/utils/db.server'
+
+export async function loader({request, params}: LoaderFunctionArgs) {
+	const {client} = await requireUser(request)
+
+	const id = params.id
+	if (!id) {
+		return data({status: 'error', message: 'Guest ID is required'} as const, {
+			status: 400,
+		})
+	}
+
+	const guest = await prisma.guest.findUnique({
+		where: {id, contact: {clientId: client.id}},
+		select: {
+			id: true,
+			contact: {
+				omit: {createdAt: true, updatedAt: true, clientId: true},
+				include: {
+					client: {
+						select: {
+							customFields: {
+								select: {
+									id: true,
+									label: true,
+									name: true,
+									datatype: true,
+									defaultData: true,
+									contactCustomFields: {
+										where: {contactId: id},
+										select: {
+											id: true,
+											data: true,
+											customFieldId: true,
+											contactId: true,
+										},
+									},
+								},
+							},
+						},
+					},
+					image: {
+						select: {
+							id: true,
+							variants: {
+								select: {url: true},
+							},
+						},
+					},
+					contactTags: {
+						select: {
+							id: true,
+							tag: {
+								select: {
+									id: true,
+									name: true,
+								},
+							},
+						},
+					},
+				},
+			},
+			eventCheckIns: {
+				select: {
+					id: true,
+					checkedInAt: true,
+					checkedOutAt: true,
+				},
+			},
+		},
+	})
+	if (!guest) {
+		return data({status: 'error', message: 'Guest not found'} as const, {
+			status: 404,
+		})
+	}
+
+	const checkedIn = guest.eventCheckIns.find(
+		checkIn => checkIn.checkedInAt && !checkIn.checkedOutAt,
+	)
+	const checkedOut = guest.eventCheckIns.find(
+		checkIn => checkIn.checkedInAt && checkIn.checkedOutAt,
+	)
+
+	return data({
+		status: 'success',
+		guest: {
+			...guest,
+			checkedIn,
+			checkedOut,
+			pending: !checkedIn && !checkedOut,
+		},
+	} as const)
+}

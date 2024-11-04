@@ -11,7 +11,6 @@ export const CheckInRequestSchema = z.object({
 })
 
 export async function action({request}: ActionFunctionArgs) {
-	console.log('check-in/out request')
 	const formData = await validatePostRequest(request)
 	const submission = await parseWithZod(formData, {
 		schema: CheckInRequestSchema.transform(async (data, ctx) => {

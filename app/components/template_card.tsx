@@ -47,7 +47,7 @@ export function TemplateCard({
 						<Button
 							type="button"
 							onClick={() => setOpen(true)}
-							variant="destructive"
+							variant="default"
 						>
 							delete
 						</Button>

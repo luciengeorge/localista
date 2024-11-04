@@ -1,5 +1,5 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {ArrowLeft01Icon, QrCodeIcon} from '@hugeicons/react'
+import {QrCodeIcon} from '@hugeicons/react'
 import {Rsvp} from '@prisma/client'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {Link, useLoaderData, useSearchParams} from '@remix-run/react'
@@ -69,7 +69,12 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 					phone: true,
 					image: {
 						select: {
-							variants: true,
+							id: true,
+							variants: {
+								select: {
+									url: true,
+								},
+							},
 						},
 					},
 				},
@@ -84,7 +89,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			),
 		)
 		const checkedOut = Boolean(
-			guest.eventCheckIns.find(
+			guest.eventCheckIns.every(
 				checkIn => checkIn.checkedInAt && checkIn.checkedOutAt,
 			),
 		)
@@ -101,12 +106,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const checkedInGuests = [...mappedGuests].filter(guest => guest.checkedIn)
 	const checkedOutGuests = [...mappedGuests].filter(guest => guest.checkedOut)
 
-	const url = new URL(request.url)
-	const searchParams = url.searchParams
-	const selectedGuestId = searchParams.get('guestId')
-	const selectedGuest =
-		mappedGuests.find(guest => guest.id === selectedGuestId) ?? null
-
 	return {
 		eventId,
 		event,
@@ -114,20 +113,12 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		pendingGuests,
 		checkedInGuests,
 		checkedOutGuests,
-		selectedGuest,
 	}
 }
 
 export default function GuestList() {
-	const {
-		event,
-		eventId,
-		allGuests,
-		pendingGuests,
-		checkedInGuests,
-		checkedOutGuests,
-		selectedGuest,
-	} = useLoaderData<typeof loader>()
+	const {event, allGuests, pendingGuests, checkedInGuests, checkedOutGuests} =
+		useLoaderData<typeof loader>()
 	const [searchParams, setSearchParams] = useSearchParams()
 	const [qrScannerOpen, setQrScannerOpen] = useState(false)
 
@@ -172,13 +163,17 @@ export default function GuestList() {
 				open={qrScannerOpen}
 				close={() => setQrScannerOpen(false)}
 			/>
-			<GuestDetailsSheet guest={selectedGuest} />
+			<GuestDetailsSheet />
 			<div className="space-y-3">
 				<div className="flex items-center justify-between mt-3">
-					<Link to={`/events/${eventId}`} className="flex items-center gap-1">
-						<ArrowLeft01Icon className="size-4" />
-						<span>back to event</span>
-					</Link>
+					<h3 className="text-lg sm:text-xl">
+						<Link
+							to={`/events/${event.id}`}
+							className="flex items-center gap-1 font-semibold text-lg"
+						>
+							{event.title}
+						</Link>
+					</h3>
 					<div className="flex items-center justify-end gap-3">
 						<TooltipProvider>
 							<Tooltip>
@@ -196,10 +191,7 @@ export default function GuestList() {
 						</TooltipProvider>
 					</div>
 				</div>
-				<H1 className="mb-3">
-					<div className="text-primary inline-block">{event.title}</div> | Guest
-					List
-				</H1>
+				<H1 className="mb-3">Guestlist</H1>
 				<h2 className="text-sm font-semibold !mt-2">
 					View your guestlist for the event, check in guests & more
 				</h2>
@@ -228,7 +220,9 @@ export default function GuestList() {
 											: 'text-gray-500',
 									)}
 								>
-									( {tab.guests.length} )
+									<div className="bg-secondary-100 shrink-0 min-w-5 px-1 py-1 rounded">
+										{tab.guests.length}
+									</div>
 								</span>
 							</TabsTrigger>
 						))}

@@ -9,7 +9,11 @@ export async function loader({request}: LoaderFunctionArgs) {
 	if (eventId) {
 		const [selectedEvent, otherEvents] = await Promise.all([
 			prisma.event.findUnique({
-				where: {id: eventId, clientId: client.id, campaignSentAt: null},
+				where: {
+					id: eventId,
+					clientId: client.id,
+					campaignSentAt: null,
+				},
 				select: {id: true, title: true},
 			}),
 			prisma.event.findMany({
@@ -17,6 +21,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 					clientId: client.id,
 					campaignSentAt: null,
 					id: {not: eventId},
+					OR: [{endDate: {gt: new Date()}}, {draft: true}],
 				},
 				select: {id: true, title: true},
 				orderBy: {startDate: 'desc'},

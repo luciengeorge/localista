@@ -4,7 +4,6 @@ import {
 	UserQuestion02Icon,
 } from '@hugeicons/react'
 import {useSearchParams} from '@remix-run/react'
-import placeholderImage from '~/assets/images/avatar-instagram.webp'
 import {Card} from '~/components/ui/card'
 import {
 	Tooltip,
@@ -14,6 +13,7 @@ import {
 } from '~/components/ui/tooltip'
 import {cn} from '~/utils/misc'
 import {type GuestType} from '../routes/events+/$id_+/guestlist+/route'
+import {ContactAvatar} from './contact_avatar'
 
 export function GuestCard({
 	guest,
@@ -36,15 +36,10 @@ export function GuestCard({
 			className="flex items-center gap-x-2 p-3 cursor-pointer hover:opacity-85 transition-opacity"
 		>
 			<div className="relative w-[44px] h-auto aspect-square">
-				<img
-					src={guest.contact.image?.variants[0]?.url ?? placeholderImage}
-					alt={`${guest.contact.firstName} ${guest.contact.lastName} profile`}
-					loading="lazy"
-					className="w-full h-full rounded-full border shadow border-gray-500"
-				/>
+				<ContactAvatar contact={guest.contact} />
 				<div
 					className={cn(
-						'bg-white border border-gray-500 p-1 rounded-full absolute bottom-2 left-2 -translate-x-1/2 translate-y-1/2',
+						'bg-white border p-1 rounded-full absolute bottom-2 left-2 -translate-x-1/2 translate-y-1/2',
 						showIcons ? '' : 'hidden',
 					)}
 				>

@@ -68,7 +68,6 @@ export function ContactsTable({
 	children?: React.ReactNode
 	actions: Action[]
 }) {
-	const [contactId, setContactId] = useState<string | null>(null)
 	const [indeterminate, setIndeterminate] = useState(false)
 	const [checked, setChecked] = useState(false)
 	const [selectedContactIds, setSelectedContactIds] = useState<string[]>([])
@@ -269,7 +268,6 @@ export function ContactsTable({
 											key={contact.id}
 											contact={contact}
 											page={pagination.currentPage}
-											setContactId={setContactId}
 											visibleColumns={visibleColumns}
 											selectedContactIds={selectedContactIds}
 											setSelectedContactIds={setSelectedContactIds}
@@ -289,7 +287,7 @@ export function ContactsTable({
 					</div>
 				</div>
 			)}
-			<ContactPanel contactId={contactId} setContactId={setContactId} />
+			<ContactPanel />
 			<CustomFieldFormDialog
 				open={customFieldDialogOpen}
 				setOpen={setCustomFieldDialogOpen}

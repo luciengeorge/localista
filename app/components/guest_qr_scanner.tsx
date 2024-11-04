@@ -33,7 +33,6 @@ export function GuestQRScanner({
 	const processGuestIdScan = useCallback(
 		function (guestId: string | null) {
 			const guestIdRegexp = /^c[0-9a-zA-Z]{24}$/ // ? Prisma cuid() regexp
-			console.log(checkInFetcher.state)
 
 			if (
 				guestId &&
@@ -134,7 +133,7 @@ export function GuestQRScanner({
 			<SheetContent
 				className="bg-white max-h-[80vh]"
 				side={'bottom'}
-				forceMount={true}
+				forceMount
 			>
 				<SheetHeader className="flex items-center gap-x-2">
 					<SheetTitle>Scan Guest Pass</SheetTitle>

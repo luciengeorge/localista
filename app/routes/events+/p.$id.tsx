@@ -48,6 +48,7 @@ import {
 	SheetTitle,
 } from '~/components/ui/sheet'
 import {getUser} from '~/utils/auth.server'
+import {EmailSchema} from '~/utils/auth_schemas'
 import {isHighLuminance, isLowContrast} from '~/utils/colors'
 import {rsvpKey, rsvpStorage} from '~/utils/cookies/rsvp.server'
 import {createToastHeaders} from '~/utils/cookies/toast.server'
@@ -127,11 +128,7 @@ export const RsvpSchema = z.object({
 	token: z.string().optional(),
 	firstName: z.string(),
 	lastName: z.string(),
-	email: z
-		.string()
-		.email()
-		.trim()
-		.transform(v => v.toLowerCase()),
+	email: EmailSchema,
 	intent: z.enum([Rsvp.YES, Rsvp.MAYBE, Rsvp.NO]),
 	eventId: z.string(),
 })
@@ -347,6 +344,7 @@ export async function action({request}: ActionFunctionArgs) {
 	const formData = await validatePostRequest(request)
 	const submission = await parseWithZod(formData, {
 		schema: RsvpSchema.transform(async (data, ctx) => {
+			const email = data.email.trim().toLowerCase()
 			const guest = data.token
 				? await prisma.guest.findFirst({
 						where: {token: data.token, eventId: data.eventId},
@@ -356,9 +354,9 @@ export async function action({request}: ActionFunctionArgs) {
 							contact: {select: {firstName: true}},
 						},
 					})
-				: data.email
+				: email
 					? await prisma.guest.findFirst({
-							where: {contact: {email: data.email}, eventId: data.eventId},
+							where: {contact: {email}, eventId: data.eventId},
 							select: {
 								id: true,
 								token: true,
@@ -398,6 +396,7 @@ export async function action({request}: ActionFunctionArgs) {
 			}
 			return {
 				...data,
+				email,
 				guest,
 				event,
 			}
@@ -421,6 +420,7 @@ export async function action({request}: ActionFunctionArgs) {
 				where: {id: guest.id, eventId: event.id},
 				data: {
 					rsvp: rest.intent,
+					rsvpedAt: new Date(),
 				},
 			})
 			.catch(async () => {
@@ -480,6 +480,7 @@ export async function action({request}: ActionFunctionArgs) {
 					eventId: event.id,
 					rsvp: rest.intent,
 					channel: Channel.EMAIL,
+					rsvpedAt: new Date(),
 				},
 			},
 		},
@@ -588,7 +589,7 @@ export default function PublicEvent() {
 			<SheetContent
 				className="sm:max-w-[400px] bg-white"
 				overlay={false}
-				forceMount={true}
+				forceMount
 			>
 				<SheetHeader>
 					<SheetTitle>Customise Event Page</SheetTitle>
