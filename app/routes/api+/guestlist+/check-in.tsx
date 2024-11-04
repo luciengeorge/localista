@@ -1,6 +1,7 @@
 import {parseWithZod} from '@conform-to/zod'
-import {type ActionFunctionArgs} from '@remix-run/node'
+import {data, type ActionFunctionArgs} from '@remix-run/node'
 import {z} from 'zod'
+import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 
@@ -10,9 +11,10 @@ export const CheckInRequestSchema = z.object({
 })
 
 export async function action({request}: ActionFunctionArgs) {
+	console.log('check-in/out request')
 	const formData = await validatePostRequest(request)
 	const submission = await parseWithZod(formData, {
-		schema: CheckInRequestSchema.superRefine(async (data, ctx) => {
+		schema: CheckInRequestSchema.transform(async (data, ctx) => {
 			const guest = await prisma.guest.findFirst({
 				where: {id: data.guestId},
 				select: {
@@ -29,40 +31,28 @@ export async function action({request}: ActionFunctionArgs) {
 				})
 				return z.NEVER
 			}
+
+			return {...data, guest}
 		}),
 		async: true,
 	})
 
 	if (submission.status !== 'success') {
-		return {
-			status: 'error',
-			result: submission.reply(),
-		} as const
+		return data(
+			{
+				status: 'error',
+				result: submission.reply(),
+			} as const,
+			{
+				headers: await createToastHeaders({
+					status: 'error',
+					description: `Error checking in/out guest`,
+				}),
+			},
+		)
 	}
 
-	const {eventId, guestId} = submission.value
-
-	const guest = await prisma.guest.findFirst({
-		where: {
-			id: guestId,
-			eventId: eventId,
-		},
-		select: {
-			contact: {
-				select: {
-					firstName: true,
-					lastName: true,
-				},
-			},
-			eventCheckIns: {
-				where: {
-					eventId: eventId,
-				},
-			},
-		},
-	})
-
-	if (!guest) return {status: 'error', result: submission.reply()} as const
+	const {eventId, guestId, guest} = submission.value
 
 	const existingCheckIn = guest.eventCheckIns.find(
 		checkIn => checkIn.checkedInAt && !checkIn.checkedOutAt,
@@ -81,9 +71,17 @@ export async function action({request}: ActionFunctionArgs) {
 		},
 	})
 
-	return {
-		status: 'success',
-		result: submission,
-		guestName: `${guest.contact.firstName} ${guest.contact.lastName}`,
-	} as const
+	return data(
+		{
+			status: 'success',
+			result: submission,
+			guestName: `${guest.contact.firstName} ${guest.contact.lastName}`,
+		} as const,
+		{
+			headers: await createToastHeaders({
+				status: 'success',
+				description: `${guest.contact.firstName} ${guest.contact.lastName} was checked ${existingCheckIn ? 'out' : 'in'}.`,
+			}),
+		},
+	)
 }

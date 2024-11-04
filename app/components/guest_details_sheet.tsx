@@ -1,8 +1,8 @@
 import {Logout01Icon, UserCheck02Icon} from '@hugeicons/react'
 import {useFetcher, useParams, useSearchParams} from '@remix-run/react'
-import {useCallback, useEffect, useState} from 'react'
-import {useAuthenticityToken} from 'remix-utils/csrf/react'
-import {toast} from 'sonner'
+import {useCallback, useEffect, useRef, useState} from 'react'
+import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
+import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import placeholderImage from '~/assets/images/avatar-instagram.webp'
 import {Button} from '~/components/ui/button'
 import {
@@ -25,12 +25,16 @@ import {type GuestType} from '../routes/events+/$id_+/guestlist+/route'
 export function GuestDetailsSheet({guest}: {guest: GuestType | null}) {
 	const params = useParams()
 	const eventId = params.id
-	const csrfToken = useAuthenticityToken()
 	const [, setSearchParams] = useSearchParams()
 
 	const [confirmMarkNotGoingOpen, setConfirmMarkNotGoingOpen] = useState(false)
 
-	const checkInFetcher = useFetcher<typeof CheckInAction>()
+	const checkInFormRef = useRef<HTMLFormElement | null>(null)
+	const checkInFetcher = useFetcher<typeof CheckInAction>({
+		key: `guest-${guest?.id}`,
+	})
+
+	const notGoingFormRef = useRef<HTMLFormElement | null>(null)
 	const notGoingFetcher = useFetcher<typeof NotGoingAction>()
 
 	const close = useCallback(
@@ -44,74 +48,45 @@ export function GuestDetailsSheet({guest}: {guest: GuestType | null}) {
 	)
 
 	function checkInSubmit() {
-		if (!guest || !eventId) return
-		const formData = new FormData()
-		formData.set('guestId', guest.id)
-		formData.set('eventId', eventId)
-		formData.append('csrf', csrfToken)
-		checkInFetcher.submit(formData, {
-			method: 'POST',
-			action: '/api/guestlist/check-in',
-			encType: 'multipart/form-data',
-		})
+		if (
+			!guest ||
+			!eventId ||
+			checkInFetcher.state !== 'idle' ||
+			!checkInFormRef.current
+		)
+			return
+		checkInFetcher.submit(checkInFormRef.current)
 	}
 
 	function notGoingSubmit() {
-		if (!guest || !eventId) return
+		if (
+			!guest ||
+			!eventId ||
+			notGoingFetcher.state !== 'idle' ||
+			!notGoingFormRef.current
+		)
+			return
 		setConfirmMarkNotGoingOpen(false)
-
-		const formData = new FormData()
-		formData.set('guestId', guest.id)
-		formData.set('eventId', eventId)
-		formData.append('csrf', csrfToken)
-		notGoingFetcher.submit(formData, {
-			method: 'POST',
-			action: '/api/guestlist/not-going',
-			encType: 'multipart/form-data',
-		})
+		notGoingFetcher.submit(notGoingFormRef.current)
 	}
 
 	useEffect(() => {
-		if (!guest) return
-
 		if (
-			notGoingFetcher.state === 'loading' &&
+			notGoingFetcher.state === 'idle' &&
 			notGoingFetcher.data?.status === 'success'
 		) {
-			toast.success('', {
-				description: `${guest?.contact.firstName} ${guest.contact.lastName} marked as not going.`,
-			})
 			close()
-		} else if (
-			notGoingFetcher.state === 'loading' &&
-			notGoingFetcher.data?.status === 'error'
-		) {
-			toast.error('', {
-				description: `Error marking ${guest?.contact.firstName} ${guest.contact.lastName} as not going.`,
-			})
 		}
-	}, [guest, close, notGoingFetcher, setSearchParams])
+	}, [close, notGoingFetcher])
 
 	useEffect(() => {
-		if (!guest) return
-
 		if (
-			checkInFetcher.state === 'loading' &&
+			checkInFetcher.state === 'idle' &&
 			checkInFetcher.data?.status === 'success'
 		) {
-			toast.success('', {
-				description: `${guest?.contact.firstName} ${guest.contact.lastName} checked-in!`,
-			})
 			close()
-		} else if (
-			checkInFetcher.state === 'loading' &&
-			checkInFetcher.data?.status === 'error'
-		) {
-			toast.error('', {
-				description: `Error checking in ${guest?.contact.firstName} ${guest.contact.lastName}.`,
-			})
 		}
-	}, [guest, close, checkInFetcher, setSearchParams])
+	}, [close, checkInFetcher])
 
 	return (
 		<Sheet
@@ -155,29 +130,39 @@ export function GuestDetailsSheet({guest}: {guest: GuestType | null}) {
 								</div>
 
 								<div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:mx-auto mt-4">
-									{!guest.checkedIn ? (
-										<Button
-											type="submit"
-											variant="primary"
-											disabled={checkInFetcher.state !== 'idle'}
-											onClick={checkInSubmit}
-											className="flex items-center gap-x-2"
-										>
-											<span>Check In{guest.checkedOut ? ' Again' : ''}</span>
-											<UserCheck02Icon className="w-4 h-auto aspect-square" />
-										</Button>
-									) : (
-										<Button
-											type="submit"
-											variant="primary"
-											disabled={checkInFetcher.state !== 'idle'}
-											onClick={checkInSubmit}
-											className="flex items-center gap-x-2"
-										>
-											<span>Check Out</span>
-											<Logout01Icon className="w-4 h-auto aspect-square" />
-										</Button>
-									)}
+									<checkInFetcher.Form
+										ref={checkInFormRef}
+										action="/api/guestlist/check-in"
+										method="POST"
+									>
+										<AuthenticityTokenInput />
+										<HoneypotInputs />
+										<input name="guestId" value={guest.id} type="hidden" />
+										<input name="eventId" value={eventId} type="hidden" />
+										{!guest.checkedIn ? (
+											<Button
+												type="submit"
+												variant="primary"
+												disabled={checkInFetcher.state !== 'idle'}
+												onClick={checkInSubmit}
+												className="flex items-center gap-x-2"
+											>
+												<span>Check In{guest.checkedOut ? ' Again' : ''}</span>
+												<UserCheck02Icon className="w-4 h-auto aspect-square" />
+											</Button>
+										) : (
+											<Button
+												type="submit"
+												variant="primary"
+												disabled={checkInFetcher.state !== 'idle'}
+												onClick={checkInSubmit}
+												className="flex items-center gap-x-2"
+											>
+												<span>Check Out</span>
+												<Logout01Icon className="w-4 h-auto aspect-square" />
+											</Button>
+										)}
+									</checkInFetcher.Form>
 									{!guest.checkedIn && !guest.checkedOut ? (
 										<>
 											<Button
@@ -200,23 +185,41 @@ export function GuestDetailsSheet({guest}: {guest: GuestType | null}) {
 															this guest management list
 														</DialogDescription>
 														<div className="flex items-center gap-x-2 w-fit mx-auto mt-4">
-															<Button
-																type="submit"
-																disabled={notGoingFetcher.state !== 'idle'}
-																variant="destructive"
-																onClick={notGoingSubmit}
+															<notGoingFetcher.Form
+																ref={notGoingFormRef}
+																action="/api/guestlist/not-going"
+																method="POST"
 															>
-																Confirm
-															</Button>
-															<Button
-																type="button"
-																variant={'outline'}
-																onClick={() =>
-																	setConfirmMarkNotGoingOpen(false)
-																}
-															>
-																Cancel
-															</Button>
+																<AuthenticityTokenInput />
+																<HoneypotInputs />
+																<input
+																	name="guestId"
+																	value={guest.id}
+																	type="hidden"
+																/>
+																<input
+																	name="eventId"
+																	value={eventId}
+																	type="hidden"
+																/>
+																<Button
+																	type="submit"
+																	disabled={notGoingFetcher.state !== 'idle'}
+																	variant="destructive"
+																	onClick={notGoingSubmit}
+																>
+																	Confirm
+																</Button>
+																<Button
+																	type="button"
+																	variant={'outline'}
+																	onClick={() =>
+																		setConfirmMarkNotGoingOpen(false)
+																	}
+																>
+																	Cancel
+																</Button>
+															</notGoingFetcher.Form>
 														</div>
 													</DialogHeader>
 												</DialogContent>

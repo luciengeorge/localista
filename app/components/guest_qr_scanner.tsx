@@ -29,14 +29,17 @@ export function GuestQRScanner({
 
 	const stream = useRef<MediaStream | null>(null)
 	const qrScanner = useRef<QrScanner | null>(null)
-	const hasScanned = useRef(false)
 
 	const processGuestIdScan = useCallback(
 		function (guestId: string | null) {
 			const guestIdRegexp = /^c[0-9a-zA-Z]{24}$/ // ? Prisma cuid() regexp
+			console.log(checkInFetcher.state)
 
-			if (guestId && guestIdRegexp.test(guestId) && !hasScanned.current) {
-				hasScanned.current = true
+			if (
+				guestId &&
+				guestIdRegexp.test(guestId) &&
+				checkInFetcher.state === 'idle'
+			) {
 				const formData = new FormData()
 				formData.append('eventId', eventId ?? '')
 				formData.append('guestId', guestId)

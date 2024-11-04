@@ -106,7 +106,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const selectedGuestId = searchParams.get('guestId')
 	const selectedGuest =
 		mappedGuests.find(guest => guest.id === selectedGuestId) ?? null
-	console.log('SELECTED GUEST', selectedGuest)
 
 	return {
 		eventId,
