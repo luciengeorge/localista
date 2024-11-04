@@ -1,9 +1,11 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {
+	DashboardBrowsingIcon,
 	Delete02Icon,
 	PencilEdit01Icon,
 	PinLocation03Icon,
 	SquareArrowUpRightIcon,
+	UserGroupIcon,
 } from '@hugeicons/react'
 import {
 	type ActionFunctionArgs,
@@ -375,7 +377,18 @@ export default function EventPDP() {
 											'gap-3',
 										)}
 									>
-										Manage Guestlist
+										<span>Manage GuestList</span>
+										<UserGroupIcon className="size-4" />
+									</Link>
+									<Link
+										to={`/events/${event.id}/dashboard`}
+										className={cn(
+											buttonVariants({variant: 'default'}),
+											'gap-3',
+										)}
+									>
+										<span>View Dashboard</span>
+										<DashboardBrowsingIcon className="size-4" />
 									</Link>
 									<CalendarDropdown calendarLinks={calendarLinks} />
 								</div>

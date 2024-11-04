@@ -195,6 +195,29 @@ export function formatDateTime(date: string | Date, locale = 'en-US') {
 	})
 }
 
+export function formatTimeDuration(duration: number): string {
+	if (duration > 0) {
+		const days = Math.floor(duration / (1000 * 60 * 60 * 24))
+		const hours = Math.floor(
+			(duration % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60),
+		)
+		const minutes = Math.floor((duration % (1000 * 60 * 60)) / (1000 * 60))
+		let timeDurationString = ''
+		if (days > 0) {
+			timeDurationString = `${days} days `
+		} else if (hours > 0) {
+			timeDurationString = `${hours} hours `
+		} else if (minutes > 0) {
+			timeDurationString = `${minutes} mins `
+		} else {
+			timeDurationString = `Just now`
+		}
+		return timeDurationString
+	} else {
+		return ''
+	}
+}
+
 export function isEmpty(array: Array<any>) {
 	return array.length === 0
 }
