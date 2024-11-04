@@ -106,6 +106,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const selectedGuestId = searchParams.get('guestId')
 	const selectedGuest =
 		mappedGuests.find(guest => guest.id === selectedGuestId) ?? null
+	console.log('SELECTED GUEST', selectedGuest)
 
 	return {
 		eventId,
@@ -163,6 +164,7 @@ export default function GuestList() {
 		} else {
 			newSearchParams.delete('tab')
 		}
+		setSearchParams(newSearchParams)
 	}, [currentTab, searchParams, setSearchParams])
 
 	return (

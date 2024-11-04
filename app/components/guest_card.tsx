@@ -3,6 +3,7 @@ import {
 	Logout01Icon,
 	UserQuestion02Icon,
 } from '@hugeicons/react'
+import {useSearchParams} from '@remix-run/react'
 import placeholderImage from '~/assets/images/avatar-instagram.webp'
 import {Card} from '~/components/ui/card'
 import {
@@ -21,10 +22,17 @@ export function GuestCard({
 	guest: GuestType
 	showIcons: boolean
 }) {
+	const [, setSearchParams] = useSearchParams()
+
 	return (
 		<Card
 			key={`guest-${guest.id}`}
-			onClick={focus}
+			onClick={() => {
+				setSearchParams(prev => {
+					prev.set('guestId', guest.id)
+					return prev
+				})
+			}}
 			className="flex items-center gap-x-2 p-3 cursor-pointer hover:opacity-85 transition-opacity"
 		>
 			<div className="relative w-[44px] h-auto aspect-square">

@@ -1,7 +1,8 @@
 import {Logout01Icon, UserCheck02Icon} from '@hugeicons/react'
-import {useFetcher, useParams} from '@remix-run/react'
-import {useEffect, useState} from 'react'
+import {useFetcher, useParams, useSearchParams} from '@remix-run/react'
+import {useCallback, useEffect, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
+import {toast} from 'sonner'
 import placeholderImage from '~/assets/images/avatar-instagram.webp'
 import {Button} from '~/components/ui/button'
 import {
@@ -25,11 +26,22 @@ export function GuestDetailsSheet({guest}: {guest: GuestType | null}) {
 	const params = useParams()
 	const eventId = params.id
 	const csrfToken = useAuthenticityToken()
+	const [, setSearchParams] = useSearchParams()
 
 	const [confirmMarkNotGoingOpen, setConfirmMarkNotGoingOpen] = useState(false)
 
 	const checkInFetcher = useFetcher<typeof CheckInAction>()
 	const notGoingFetcher = useFetcher<typeof NotGoingAction>()
+
+	const close = useCallback(
+		function () {
+			setSearchParams(prev => {
+				prev.delete('guestId')
+				return prev
+			})
+		},
+		[setSearchParams],
+	)
 
 	function checkInSubmit() {
 		if (!guest || !eventId) return
@@ -60,32 +72,46 @@ export function GuestDetailsSheet({guest}: {guest: GuestType | null}) {
 	}
 
 	useEffect(() => {
+		if (!guest) return
+
 		if (
-			notGoingFetcher.state === 'idle' &&
+			notGoingFetcher.state === 'loading' &&
 			notGoingFetcher.data?.status === 'success'
 		) {
-			// submission was successful and we can close the sheet by unsetting the `guestId` search param
+			toast.success('', {
+				description: `${guest?.contact.firstName} ${guest.contact.lastName} marked as not going.`,
+			})
+			close()
 		} else if (
-			notGoingFetcher.state === 'idle' &&
+			notGoingFetcher.state === 'loading' &&
 			notGoingFetcher.data?.status === 'error'
 		) {
-			// submission was *not* successful and we can show an error toast message
+			toast.error('', {
+				description: `Error marking ${guest?.contact.firstName} ${guest.contact.lastName} as not going.`,
+			})
 		}
-	}, [notGoingFetcher])
+	}, [guest, close, notGoingFetcher, setSearchParams])
 
 	useEffect(() => {
+		if (!guest) return
+
 		if (
-			checkInFetcher.state === 'idle' &&
+			checkInFetcher.state === 'loading' &&
 			checkInFetcher.data?.status === 'success'
 		) {
-			// submission was successful and we can close the sheet by unsetting the `guestId` search param
+			toast.success('', {
+				description: `${guest?.contact.firstName} ${guest.contact.lastName} checked-in!`,
+			})
+			close()
 		} else if (
-			checkInFetcher.state === 'idle' &&
+			checkInFetcher.state === 'loading' &&
 			checkInFetcher.data?.status === 'error'
 		) {
-			// submission was *not* successful and we can show an error toast message
+			toast.error('', {
+				description: `Error checking in ${guest?.contact.firstName} ${guest.contact.lastName}.`,
+			})
 		}
-	}, [checkInFetcher])
+	}, [guest, close, checkInFetcher, setSearchParams])
 
 	return (
 		<Sheet
