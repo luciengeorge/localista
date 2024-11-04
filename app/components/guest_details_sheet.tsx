@@ -1,10 +1,8 @@
-import {getFormProps, getInputProps, useForm} from '@conform-to/react'
-import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {Logout01Icon, UserCheck02Icon} from '@hugeicons/react'
-import {useNavigation, useParams, useSubmit} from '@remix-run/react'
-import {useEffect, useRef, useState} from 'react'
+import {useFetcher, useParams} from '@remix-run/react'
+import {useEffect, useState} from 'react'
+import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import placeholderImage from '~/assets/images/avatar-instagram.webp'
-import {Form} from '~/components/forms'
 import {Button} from '~/components/ui/button'
 import {
 	Dialog,
@@ -13,14 +11,14 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from '~/components/ui/dialog'
-import {Input} from '~/components/ui/input'
 import {
 	Sheet,
 	SheetContent,
 	SheetHeader,
 	SheetTitle,
 } from '~/components/ui/sheet'
-import {CheckInRequestSchema} from '../routes/api+/guestlist+/check-in'
+import {type action as CheckInAction} from '~/routes/api+/guestlist+/check-in'
+import {type action as NotGoingAction} from '~/routes/api+/guestlist+/not-going'
 import {type GuestType} from '../routes/events+/$id_+/guestlist+/route'
 
 export function GuestDetailsSheet({
@@ -32,42 +30,68 @@ export function GuestDetailsSheet({
 }) {
 	const params = useParams()
 	const eventId = params.id
-	const [submitting, setSubmitting] = useState(false)
-	const markNotGoingFormRef = useRef<HTMLFormElement | null>(null)
+	const csrfToken = useAuthenticityToken()
+
 	const [confirmMarkNotGoingOpen, setConfirmMarkNotGoingOpen] = useState(false)
-	const submit = useSubmit()
 
-	const navigation = useNavigation()
+	const checkInFetcher = useFetcher<typeof CheckInAction>()
+	const notGoingFetcher = useFetcher<typeof NotGoingAction>()
 
-	const [checkInForm, checkInFields] = useForm({
-		id: 'check-in-form',
-		constraint: getZodConstraint(CheckInRequestSchema),
-		onValidate({formData}) {
-			return parseWithZod(formData, {schema: CheckInRequestSchema})
-		},
-	})
+	function checkInSubmit() {
+		if (!guest || !eventId) return
+		const formData = new FormData()
+		formData.set('guestId', guest.id)
+		formData.set('eventId', eventId)
+		formData.append('csrf', csrfToken)
+		checkInFetcher.submit(formData, {
+			method: 'POST',
+			action: '/api/guestlist/check-in',
+			encType: 'multipart/form-data',
+		})
+	}
 
-	const [notGoingForm, notGoingFields] = useForm({
-		id: 'mark-not-going-form',
-		constraint: getZodConstraint(CheckInRequestSchema),
-		onValidate({formData}) {
-			return parseWithZod(formData, {schema: CheckInRequestSchema})
-		},
-	})
-
-	function submitMarkNotGoing() {
-		submit(markNotGoingFormRef.current)
+	function notGoingSubmit() {
+		if (!guest || !eventId) return
 		setConfirmMarkNotGoingOpen(false)
+
+		const formData = new FormData()
+		formData.set('guestId', guest.id)
+		formData.set('eventId', eventId)
+		formData.append('csrf', csrfToken)
+		notGoingFetcher.submit(formData, {
+			method: 'POST',
+			action: '/api/guestlist/not-going',
+			encType: 'multipart/form-data',
+		})
 	}
 
 	useEffect(() => {
-		if (submitting && navigation.state === 'loading') {
-			setSubmitting(false)
-			close()
-		} else if (navigation.state === 'submitting') {
-			setSubmitting(true)
+		if (
+			notGoingFetcher.state === 'idle' &&
+			notGoingFetcher.data?.status === 'success'
+		) {
+			// submission was successful and we can close the sheet by unsetting the `guestId` search param
+		} else if (
+			notGoingFetcher.state === 'idle' &&
+			notGoingFetcher.data?.status === 'error'
+		) {
+			// submission was *not* successful and we can show an error toast message
 		}
-	}, [submitting, close, navigation])
+	}, [notGoingFetcher])
+
+	useEffect(() => {
+		if (
+			checkInFetcher.state === 'idle' &&
+			checkInFetcher.data?.status === 'success'
+		) {
+			// submission was successful and we can close the sheet by unsetting the `guestId` search param
+		} else if (
+			checkInFetcher.state === 'idle' &&
+			checkInFetcher.data?.status === 'error'
+		) {
+			// submission was *not* successful and we can show an error toast message
+		}
+	}, [checkInFetcher])
 
 	return (
 		<Sheet
@@ -111,66 +135,31 @@ export function GuestDetailsSheet({
 								</div>
 
 								<div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:mx-auto mt-4">
-									<Form
-										method="POST"
-										action={`/api/guestlist/check-in`}
-										{...getFormProps(checkInForm)}
-										className="flex flex-col h-full max-h-[90svh]"
-									>
-										<Input
-											{...getInputProps(checkInFields.guestId, {
-												type: 'hidden',
-											})}
-											value={guest.id}
-										/>
-										<Input
-											{...getInputProps(checkInFields.eventId, {
-												type: 'hidden',
-											})}
-											value={eventId}
-										/>
-										{!guest.checkedIn ? (
-											<Button
-												type="submit"
-												variant="primary"
-												disabled={submitting}
-												className="flex items-center gap-x-2"
-											>
-												<span>Check In{guest.checkedOut ? ' Again' : ''}</span>
-												<UserCheck02Icon className="w-4 h-auto aspect-square" />
-											</Button>
-										) : (
-											<Button
-												type="submit"
-												variant="primary"
-												disabled={submitting}
-												className="flex items-center gap-x-2"
-											>
-												<span>Check Out</span>
-												<Logout01Icon className="w-4 h-auto aspect-square" />
-											</Button>
-										)}
-									</Form>
-									{!guest.checkedIn && !guest.checkedOut ? (
-										<Form
-											ref={markNotGoingFormRef}
-											method="POST"
-											action={`/api/guestlist/not-going`}
-											{...getFormProps(notGoingForm)}
-											className="flex flex-col h-full max-h-[90svh]"
+									{!guest.checkedIn ? (
+										<Button
+											type="submit"
+											variant="primary"
+											disabled={checkInFetcher.state !== 'idle'}
+											onClick={checkInSubmit}
+											className="flex items-center gap-x-2"
 										>
-											<Input
-												{...getInputProps(notGoingFields.guestId, {
-													type: 'hidden',
-												})}
-												value={guest.id}
-											/>
-											<Input
-												{...getInputProps(notGoingFields.eventId, {
-													type: 'hidden',
-												})}
-												value={eventId}
-											/>
+											<span>Check In{guest.checkedOut ? ' Again' : ''}</span>
+											<UserCheck02Icon className="w-4 h-auto aspect-square" />
+										</Button>
+									) : (
+										<Button
+											type="submit"
+											variant="primary"
+											disabled={checkInFetcher.state !== 'idle'}
+											onClick={checkInSubmit}
+											className="flex items-center gap-x-2"
+										>
+											<span>Check Out</span>
+											<Logout01Icon className="w-4 h-auto aspect-square" />
+										</Button>
+									)}
+									{!guest.checkedIn && !guest.checkedOut ? (
+										<>
 											<Button
 												type="button"
 												variant="outline"
@@ -193,9 +182,9 @@ export function GuestDetailsSheet({
 														<div className="flex items-center gap-x-2 w-fit mx-auto mt-4">
 															<Button
 																type="submit"
-																disabled={submitting}
+																disabled={notGoingFetcher.state !== 'idle'}
 																variant="destructive"
-																onClick={submitMarkNotGoing}
+																onClick={notGoingSubmit}
 															>
 																Confirm
 															</Button>
@@ -212,7 +201,7 @@ export function GuestDetailsSheet({
 													</DialogHeader>
 												</DialogContent>
 											</Dialog>
-										</Form>
+										</>
 									) : null}
 								</div>
 							</div>
