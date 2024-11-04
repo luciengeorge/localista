@@ -346,7 +346,7 @@ export default function EventPDP() {
 										)}
 									</div>
 								</div>
-								<div className="flex items-center gap-3">
+								<div className="flex flex-wrap items-center gap-3">
 									<TooltipProvider>
 										<Tooltip>
 											<TooltipTrigger asChild>
@@ -368,6 +368,15 @@ export default function EventPDP() {
 											<TooltipContent>View event page</TooltipContent>
 										</Tooltip>
 									</TooltipProvider>
+									<Link
+										to={`/events/${event.id}/guestlist`}
+										className={cn(
+											buttonVariants({variant: 'default'}),
+											'gap-3',
+										)}
+									>
+										Manage Guestlist
+									</Link>
 									<CalendarDropdown calendarLinks={calendarLinks} />
 								</div>
 							</div>
