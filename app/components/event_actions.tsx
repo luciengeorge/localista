@@ -45,7 +45,8 @@ export function EventActions({
 							<div>
 								<h4 className="text-center">Guest List</h4>
 								<p className="text-center">
-									Start building your guest list now
+									{guestCount === 0 ? 'Start' : 'Continue'} building your guest
+									list now
 								</p>
 							</div>
 						</div>
@@ -56,7 +57,7 @@ export function EventActions({
 							className={cn(buttonVariants({variant: 'primary'}), 'w-full')}
 							prefetch="intent"
 						>
-							Start building
+							{guestCount === 0 ? 'Start' : 'Continue'} building
 						</Link>
 					</CardFooter>
 				</Card>
@@ -96,14 +97,17 @@ export function EventActions({
 							</div>
 							<div>
 								<h4 className="text-center">Campaign</h4>
-								<p className="text-center">Start building your campaign now</p>
+								<p className="text-center">
+									{templateCount === 0 ? 'Start' : 'Continue'} building your
+									campaign now
+								</p>
 							</div>
 						</div>
 					</CardContent>
 					<CardFooter className="bg-secondary-50 rounded-b-xl items-center justify-center pt-6 text-center">
 						{guestCount === 0 ? (
 							<Button disabled className="w-full">
-								Start designing
+								{templateCount === 0 ? 'Start' : 'Continue'} designing
 							</Button>
 						) : (
 							<Link
@@ -111,7 +115,7 @@ export function EventActions({
 								className={cn(buttonVariants({variant: 'primary'}), 'w-full')}
 								prefetch="intent"
 							>
-								Start designing
+								{templateCount === 0 ? 'Start' : 'Continue'} designing
 							</Link>
 						)}
 					</CardFooter>
