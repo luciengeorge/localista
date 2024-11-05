@@ -16,15 +16,6 @@ jobs:
       - name: Deploy to Fly.io
         run: |
           flyctl deploy --remote-only --build-arg NPM_AUTH_TOKEN=${{ secrets.NPM_AUTH_TOKEN }}
-          echo "---"
-          ls ./
-          echo "---"
-          ls ./build
-          echo "---"
-          ls ./build/server
-          echo "---"
-          ls ./server-build
-          echo "---"
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
       - uses: rtCamp/action-slack-notify@v2
@@ -57,11 +48,7 @@ jobs:
         run: |
           ls ./
           echo "---"
-          ls ./build
-          echo "---"
-          ls ./build/server
-          echo "---"
-          ls ./server-build
+          ls ./server
           echo "---"
           curl -k -X POST -H 'Content-Type: multipart/form-data' \
             -F 'name[]=/app/build/server/index.js' \
