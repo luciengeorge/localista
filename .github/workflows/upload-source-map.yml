@@ -1,0 +1,43 @@
+name: Fly.io Environment Variables
+
+on:
+  push:
+    branches:
+      - main
+  pull_request: {}
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: ⬇️ Checkout repo
+        uses: actions/checkout@v4
+
+      - name: ⎔ Setup node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 23
+
+      - name: Authenticate to npm
+        run: |
+          echo "//registry.npmjs.org/:_authToken=${{ secrets.NPM_AUTH_TOKEN }}" > ~/.npmrc
+
+      - name: 📥 Download deps
+        uses: bahmutov/npm-install@v1
+
+      - name: Install Fly.io CLI
+        uses: superfly/flyctl-actions/setup-flyctl@master
+
+      - name: Upload sourcemap to AppSignal
+        run: |
+          fly sftp get /app/server-build/index.js.map
+          curl -k -X POST -H 'Content-Type: multipart/form-data' \
+            -F 'name[]=/app/build/server/index.js' \
+            -F "revision=${GIT_REVISION}" \
+            -F 'file=@./index.js.map' \
+            "https://appsignal.com/api/sourcemaps?api_key=${APPSIGNAL_API_KEY}&name=Localista&environment=production"
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+          FLY_APP_NAME: ${{ secrets.FLY_APP_NAME }}
+          APPSIGNAL_API_KEY: ${{ secrets.APPSIGNAL_API_KEY }}
+          GIT_REVISION: ${{ github.sha }}
