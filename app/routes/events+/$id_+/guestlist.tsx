@@ -18,16 +18,11 @@ import {
 	TooltipTrigger,
 } from '~/components/ui/tooltip'
 import {requireUser} from '~/utils/auth.server'
-import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {cn} from '~/utils/misc'
 
 type LoaderDataType = Awaited<ReturnType<typeof loader>>
-// ? we assert that allGuests exists on LoaderDataType (response) by the time we use it (if not redirect)
-export type GuestType = Extract<
-	LoaderDataType,
-	{allGuests: any[]}
->['allGuests'][number]
+export type GuestType = LoaderDataType['allGuests'][number]
 
 export const meta: MetaFunction<typeof loader> = ({data}) => {
 	return [
@@ -41,27 +36,16 @@ export const meta: MetaFunction<typeof loader> = ({data}) => {
 }
 
 export async function loader({request, params}: LoaderFunctionArgs) {
-	const user = await requireUser(request)
+	const {client} = await requireUser(request)
 	const eventId = params.id
 	invariantResponse(eventId, 'Event ID is required', {status: 400})
 
 	const event = await prisma.event.findUnique({
-		where: {id: eventId},
-		select: {id: true, title: true, clientId: true},
+		where: {id: eventId, clientId: client.id},
+		select: {id: true, title: true},
 	})
 
 	invariantResponse(event, 'Event not found', {status: 404})
-
-	if (user.client.id !== event.clientId) {
-		return await redirectWithToast(
-			`events/p/${eventId}`,
-			{
-				status: 'error',
-				description: 'No Permission',
-			},
-			{status: 403},
-		)
-	}
 
 	const guests = await prisma.guest.findMany({
 		where: {eventId: eventId, rsvp: {in: [Rsvp.MAYBE, Rsvp.YES]}},
