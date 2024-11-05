@@ -11,8 +11,8 @@ import {
 	TooltipProvider,
 	TooltipTrigger,
 } from '~/components/ui/tooltip'
+import {type GuestType} from '~/routes/events+/$id_+/guestlist'
 import {cn} from '~/utils/misc'
-import {type GuestType} from '../routes/events+/$id_+/guestlist+/route'
 import {ContactAvatar} from './contact_avatar'
 
 export function GuestCard({
