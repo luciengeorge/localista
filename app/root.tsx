@@ -386,7 +386,6 @@ function App() {
 		toast,
 		user,
 		isPublicEventPage,
-		isEventsIndexPage,
 		isAuthRoute,
 		fontStyleTagContents,
 		bodyBgColor,
@@ -416,17 +415,13 @@ function App() {
 			fontStyleTagContents={fontStyleTagContents}
 		>
 			{toast ? <ShowToast toast={toast} /> : null}
-			<div className="flex flex-col md:flex-row w-dvw">
+			<div className="flex w-dvw">
 				{!isPublicEventPage ? <Navbar user={user} /> : null}
-				<div className="grow h-dvh overflow-scroll">
-					<main
-						className={cn('flex flex-col mx-auto min-h-full overflow-scroll', {
-							'max-w-screen-3xl': !isEventsIndexPage,
-						})}
-					>
+				<div className="w-full h-dvh overflow-scroll">
+					<main className="flex flex-col mx-auto max-w-screen-3xl min-h-full">
 						<div
 							className={cn(
-								'p-4 sm:p-6 lg:p-8 relative flex flex-col grow max-h-full overflow-scroll',
+								'p-4 sm:p-6 lg:p-8 relative flex flex-col grow min-h-full',
 								{
 									'items-center justify-center': isAuthRoute,
 								},

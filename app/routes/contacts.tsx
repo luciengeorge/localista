@@ -1,4 +1,9 @@
-import {File02Icon, UserAdd02Icon, UserGroupIcon} from '@hugeicons/react'
+import {
+	File02Icon,
+	UserAdd02Icon,
+	UserGroupIcon,
+	type HugeiconsProps,
+} from '@hugeicons/react'
 import {
 	data,
 	type ActionFunctionArgs,
@@ -40,6 +45,16 @@ import {ContactSchema} from './contacts_+/import'
 export const PAGE_SIZE = 30
 export const BASE = 10
 export const TOGGLE_COLUMN_INTENT = 'toggle-columns'
+
+type Flow = {
+	id: string
+	title: string
+	icon: React.FC<
+		Omit<HugeiconsProps, 'ref'> & React.RefAttributes<SVGSVGElement>
+	>
+	to: string
+	cta: string
+}
 
 const actions = [
 	{
@@ -138,7 +153,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			!hiddenColumns.includes(col) && !customFields.some(cf => cf.name === col),
 	)
 
-	const {contacts, totalPages} = await fetchContacts(
+	const {contacts, totalPages, searchQuery} = await fetchContacts(
 		request,
 		params,
 		visibleCustomFields,
@@ -156,6 +171,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		columns,
 		visibleColumns,
 		hiddenColumns,
+		searchQuery,
 	}
 }
 
@@ -188,8 +204,14 @@ export async function action({request}: ActionFunctionArgs) {
 }
 
 export default function Contacts() {
-	const {contacts, visibleCustomFields, pagination, columns, user} =
-		useLoaderData<typeof loader>()
+	const {
+		contacts,
+		visibleCustomFields,
+		pagination,
+		columns,
+		user,
+		searchQuery,
+	} = useLoaderData<typeof loader>()
 	const hiddenColumns = useHiddenColumns()
 	const visibleColumns = useVisibleColumns()
 	const [searchParams] = useSearchParams()
@@ -202,15 +224,17 @@ export default function Contacts() {
 	const isPending = useIsPending()
 	const isLoading = useSpinDelay(isPending)
 	const flows = [
-		{
-			id: 'sample-contacts',
-			title: 'Start with 10 sample contacts',
-			icon: UserGroupIcon,
-			to: ['/api/contacts/sample', redirectToSearchParams?.toString]
-				.filter(Boolean)
-				.join('?'),
-			cta: 'Start',
-		},
+		searchQuery
+			? null
+			: {
+					id: 'sample-contacts',
+					title: 'Start with 10 sample contacts',
+					icon: UserGroupIcon,
+					to: ['/api/contacts/sample', redirectToSearchParams?.toString]
+						.filter(Boolean)
+						.join('?'),
+					cta: 'Start',
+				},
 		{
 			id: 'add-contact',
 			title: 'Add a contact manually',
@@ -229,10 +253,10 @@ export default function Contacts() {
 				.join('?'),
 			cta: 'Import',
 		},
-	]
+	].filter(Boolean) as Flow[]
 
 	return (
-		<div className="flex flex-col h-[calc(100dvh-172px)]">
+		<div className="flex flex-col">
 			<H1 className="mb-10">Contacts</H1>
 			<ContactsTable
 				contacts={contacts}
@@ -246,10 +270,24 @@ export default function Contacts() {
 				<EmptyState>
 					<div className="flex flex-col items-center justify-center gap-10">
 						<h2 className="text-center">
-							Welcome {capitalCase(user.firstName)} 👋 <br />
-							Let's add your first contacts
+							{searchQuery ? (
+								<>
+									No contacts found <br />
+									Add more contacts
+								</>
+							) : (
+								<>
+									Welcome {capitalCase(user.firstName)} 👋 <br />
+									Let's add your first contacts
+								</>
+							)}
 						</h2>
-						<div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+						<div
+							className={cn(
+								'grid grid-cols-1 gap-6',
+								searchQuery ? 'md:grid-cols-2' : 'md:grid-cols-3',
+							)}
+						>
 							{flows.map(flow => (
 								<Card key={flow.id}>
 									<CardHeader className="items-center">

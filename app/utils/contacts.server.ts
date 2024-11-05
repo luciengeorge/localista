@@ -126,5 +126,5 @@ export async function fetchContacts(
 		orderBy: {[parsedSortBy]: parsedDirection},
 	})
 
-	return {contacts, totalPages}
+	return {contacts, totalPages, searchQuery}
 }
