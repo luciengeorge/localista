@@ -12,7 +12,6 @@ import {Link, useLoaderData} from '@remix-run/react'
 import {H1} from '~/components/h1'
 import {Card, CardContent} from '~/components/ui/card'
 import {requireUser} from '~/utils/auth.server'
-import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {cn, formatTimeDuration} from '~/utils/misc'
 
@@ -28,12 +27,12 @@ export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 }
 
 export async function loader({request, params}: LoaderFunctionArgs) {
-	const user = await requireUser(request)
+	const {client} = await requireUser(request)
 	const eventId = params.id
 	invariantResponse(eventId, 'Event ID is required', {status: 400})
 
 	const event = await prisma.event.findUnique({
-		where: {id: eventId},
+		where: {id: eventId, clientId: client.id},
 		select: {
 			id: true,
 			title: true,
@@ -44,17 +43,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	})
 
 	invariantResponse(event, 'Event not found', {status: 404})
-
-	if (user.client.id !== event.clientId) {
-		return await redirectWithToast(
-			`events/p/${eventId}`,
-			{
-				status: 'error',
-				description: 'No Permission',
-			},
-			{status: 403},
-		)
-	}
 
 	const eventFinished = new Date() > event.endDate
 
