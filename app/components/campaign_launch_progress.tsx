@@ -8,7 +8,6 @@ export function CampaignLaunchProgress({runId}: {runId: string}) {
 	const [, setSearchParams] = useSearchParams()
 
 	useEffect(() => {
-		console.log({status: run?.status})
 		const promise = new Promise((resolve, reject) => {
 			if (error) {
 				return reject(error)
