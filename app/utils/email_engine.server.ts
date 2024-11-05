@@ -454,7 +454,7 @@ export async function getEmailInfo({
 		if (!response.ok) {
 			setAppsignalError(response)
 			captureException(response)
-			throw new Error(`HTTP error! status: ${response.status}`)
+			return {messages: [], total: 0, page: 0, pages: 0}
 		}
 		const data = await response.json()
 		return MessageSearchSchema.parse(data)
