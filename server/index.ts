@@ -122,6 +122,7 @@ app.use(
 					'https://*.ingest.de.sentry.io',
 					'https://eu.i.posthog.com/',
 					'https://appsignal-endpoint.net/collect',
+					'https://api.trigger.dev/realtime/',
 					...(MODE === 'development'
 						? [
 								'ws:',
