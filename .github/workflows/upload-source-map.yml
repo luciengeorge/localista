@@ -31,7 +31,7 @@ jobs:
       - name: Upload
         run: |
           flyctl sftp get /app/server-build/index.js.map
-          curl -k -X POST -H 'Content-Type: multipart/form-data' \
+          curl -k -X POST -v -H 'Content-Type: multipart/form-data' \
             -F 'name[]=/app/build/server/index.js' \
             -F "revision=${GIT_REVISION}" \
             -F 'file=@./index.js.map' \
