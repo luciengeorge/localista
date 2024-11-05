@@ -451,6 +451,11 @@ export async function getEmailInfo({
 				}),
 			},
 		)
+		if (!response.ok) {
+			setAppsignalError(response)
+			captureException(response)
+			throw new Error(`HTTP error! status: ${response.status}`)
+		}
 		const data = await response.json()
 		return MessageSearchSchema.parse(data)
 	} catch (error) {
