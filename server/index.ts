@@ -1,3 +1,4 @@
+import {expressErrorHandler} from '@appsignal/nodejs'
 import {createRequestHandler} from '@remix-run/express'
 import {installGlobals, type ServerBuild} from '@remix-run/node'
 import {ip as ipAddress} from 'address'
@@ -268,6 +269,8 @@ app.all(
 		build: getBuild,
 	}),
 )
+
+app.use(expressErrorHandler())
 
 const desiredPort = Number(process.env.PORT || 3000)
 const portToUse = await getPort({
