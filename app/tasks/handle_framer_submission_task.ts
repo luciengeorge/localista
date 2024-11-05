@@ -1,4 +1,4 @@
-import {type CustomField, CustomFieldDataType} from '@prisma/client'
+import {type CustomField, CustomFieldDataType, Rsvp} from '@prisma/client'
 import {type InputJsonValue} from '@prisma/client/runtime/library'
 import {task} from '@trigger.dev/sdk/v3'
 import {camelCase, capitalCase} from 'change-case'
@@ -260,8 +260,11 @@ export const handleFramerSubmissionTask = task({
 			create: {
 				eventId,
 				contactId: newContact.id,
+				rsvp: Rsvp.YES,
 			},
-			update: {},
+			update: {
+				rsvp: Rsvp.YES,
+			},
 		})
 	},
 })

@@ -33,13 +33,21 @@ export function CampaignGuest({
 				type="button"
 				onClick={() => setSearchParams({guestId: guest.id})}
 			>
-				<Badge
-					className="absolute top-1 right-1"
-					variant={badgeVariant}
-					size="sm"
-				>
-					{guest.rsvp}
-				</Badge>
+				{invitationsSent.length > 0 ? (
+					<Badge
+						className="absolute top-1 right-1 uppercase"
+						variant={badgeVariant}
+						size="sm"
+					>
+						{guest.rsvp === Rsvp.YES
+							? 'going'
+							: guest.rsvp === Rsvp.MAYBE
+								? 'maybe'
+								: Rsvp.NO
+									? 'not going'
+									: 'invited'}
+					</Badge>
+				) : null}
 				<span className="sr-only">
 					Select {contact.firstName} {contact.lastName}
 				</span>

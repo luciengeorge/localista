@@ -86,15 +86,14 @@ export async function action({request, params}: ActionFunctionArgs) {
 			const json = await request.json()
 			const eventId = json.eventId
 			if (!eventId) {
-				throw data(
-					{status: 'error', error: 'Event ID missing' as const},
-					{status: 400},
-				)
+				throw data({status: 'error', error: 'Event ID missing'} as const, {
+					status: 400,
+				})
 			}
 			await handleFramerSubmissionTask.trigger({data: json})
-			return data({status: 'success'}, {status: 200})
+			return data({status: 'success'} as const, {status: 200})
 		default:
-			return data({status: 'error'}, {status: 400})
+			return data({status: 'error'} as const, {status: 400})
 	}
-	return data({status: 'success'}, {status: 200})
+	return data({status: 'success'} as const, {status: 200})
 }
