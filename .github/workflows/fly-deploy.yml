@@ -28,6 +28,7 @@ jobs:
           SLACK_USERNAME: Localista
           SLACK_ICON: https://res.cloudinary.com/dkslekzyh/image/upload/v1729669509/Group_427321454_s4miad.png
       - name: Send deploy marker to AppSignal
+        if: success()
         env:
           APPSIGNAL_API_KEY: ${{ secrets.APPSIGNAL_API_KEY }}
           GIT_REVISION: ${{ github.sha }}
@@ -39,3 +40,14 @@ jobs:
             "revision": "'"${GIT_REVISION}"'",
             "user": "'"${DEPLOY_USER}"'"
           }'
+      - name: Upload sourcemap to AppSignal
+        if: success()
+        env:
+          APPSIGNAL_API_KEY: ${{ secrets.APPSIGNAL_API_KEY }}
+          GIT_REVISION: ${{ github.sha }}
+        run: |
+          curl -k -X POST -H 'Content-Type: multipart/form-data' \
+            -F 'name[]=/app/build/server/index.js' \
+            -F "revision=${GIT_REVISION}" \
+            -F 'file=@./build/server/index.js.map' \
+            "https://appsignal.com/api/sourcemaps?api_key=${APPSIGNAL_API_KEY}&name=Localista&environment=production"
