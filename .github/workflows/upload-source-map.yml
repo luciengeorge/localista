@@ -1,4 +1,4 @@
-name: Fly.io Environment Variables
+name: Upload sourcemap to AppSignal
 
 on:
   push:
@@ -28,9 +28,9 @@ jobs:
       - name: Install Fly.io CLI
         uses: superfly/flyctl-actions/setup-flyctl@master
 
-      - name: Upload sourcemap to AppSignal
+      - name: Upload
         run: |
-          fly sftp get /app/server-build/index.js.map
+          flyctl sftp get /app/server-build/index.js.map
           curl -k -X POST -H 'Content-Type: multipart/form-data' \
             -F 'name[]=/app/build/server/index.js' \
             -F "revision=${GIT_REVISION}" \
