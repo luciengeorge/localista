@@ -91,10 +91,25 @@ export async function sendEmail({
 		}
 	} catch (error) {
 		setAppsignalError(error)
-		return {
-			status: 'error',
-			error,
-		} as const
+		if (error instanceof Error) {
+			return {
+				status: 'error',
+				error: {
+					name: error.name,
+					message: error.message,
+					statusCode: 500,
+				} satisfies ResendError,
+			} as const
+		} else {
+			return {
+				status: 'error',
+				error: {
+					name: 'UnknownError',
+					message: 'Unknown Error',
+					statusCode: 500,
+				} satisfies ResendError,
+			} as const
+		}
 	}
 }
 
