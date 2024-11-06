@@ -253,7 +253,7 @@ export function ContactsTable({
 										<TableHead className="th" scope="col">
 											<Button
 												variant="link"
-												className="gap-2 px-0"
+												className="gap-2 px-0 font-affect"
 												onClick={() => setCustomFieldDialogOpen(true)}
 											>
 												<span className="">Add column</span>{' '}

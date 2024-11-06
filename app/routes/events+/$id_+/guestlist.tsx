@@ -24,13 +24,28 @@ import {cn} from '~/utils/misc'
 type LoaderDataType = Awaited<ReturnType<typeof loader>>
 export type GuestType = LoaderDataType['allGuests'][number]
 
-export const meta: MetaFunction<typeof loader> = ({data}) => {
+export const meta: MetaFunction<typeof loader> = ({data, matches}) => {
+	const parentMeta = matches
+		.flatMap(match => match.meta ?? [])
+		.filter(meta => !('title' in meta))
+		.filter(
+			meta =>
+				'name' in meta && !['og:title', 'og:url'].includes(meta.name as string),
+		)
 	return [
+		...parentMeta,
 		{
 			title: `${data?.event ? data.event.title + ' guestlist' : 'Not Found'} | Localista`,
+		},
+		{
+			name: 'og:title',
+			property: 'og:title',
+			content: `${data?.event ? data.event.title + ' guestlist' : 'Not Found'} | Localista`,
+		},
+		{
 			name: 'og:url',
 			property: 'og:url',
-			content: `https://app.localista.ai/events/${data?.event.id}`,
+			content: `https://app.localista.ai/events/${data?.event.id}/guestlist`,
 		},
 	]
 }

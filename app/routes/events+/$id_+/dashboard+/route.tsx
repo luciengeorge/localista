@@ -15,10 +15,25 @@ import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {cn, formatTimeDuration} from '~/utils/misc'
 
-export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
+export const meta: MetaFunction<typeof loader> = ({data, matches}) => {
+	const parentMeta = matches
+		.flatMap(match => match.meta ?? [])
+		.filter(meta => !('title' in meta))
+		.filter(
+			meta =>
+				'name' in meta && !['og:title', 'og:url'].includes(meta.name as string),
+		)
 	return [
+		...parentMeta,
 		{
-			title: `${data?.event ? data.event.title + ' Dashboard' : 'Not Found'} | Localista`,
+			title: `${data?.event ? data.event.title + ' dashboard' : 'Not Found'} | Localista`,
+		},
+		{
+			name: 'og:title',
+			property: 'og:title',
+			content: `${data?.event ? data.event.title + ' dashboard' : 'Not Found'} | Localista`,
+		},
+		{
 			name: 'og:url',
 			property: 'og:url',
 			content: `https://app.localista.ai/events/${data?.event.id}/dashboard`,

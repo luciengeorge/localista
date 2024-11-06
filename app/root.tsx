@@ -197,8 +197,7 @@ export const meta: MetaFunction<typeof loader> = ({data}) => {
 		{
 			name: 'viewport',
 			property: 'viewport',
-			content:
-				'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no',
+			content: 'width=device-width, initial-scale=1, shrink-to-fit=no',
 		},
 		{
 			name: 'fb:app_id',
@@ -417,7 +416,7 @@ function App() {
 			{toast ? <ShowToast toast={toast} /> : null}
 			<div className="flex w-dvw">
 				{!isPublicEventPage ? <Navbar user={user} /> : null}
-				<div className="w-full h-dvh overflow-scroll">
+				<div className="w-full md:h-dvh overflow-scroll mt-16 md:mt-0">
 					<main className="flex flex-col mx-auto max-w-screen-3xl min-h-full">
 						<div
 							className={cn(

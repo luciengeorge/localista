@@ -74,7 +74,7 @@ export function ContactHeader({
 	return (
 		<>
 			<DropdownMenu>
-				<DropdownMenuTrigger className="flex items-center gap-3 !outline-0 !ring-0">
+				<DropdownMenuTrigger className="flex items-center gap-3 !outline-0 !ring-0 font-affect">
 					{capitalCase(column)}
 					{sortBy === sorting && direction === 'asc' ? (
 						<ArrowUp01Icon className="size-4" />
@@ -92,7 +92,7 @@ export function ContactHeader({
 									to={`/contacts${createPageLink(searchParams, {sortBy: sorting, direction: 'asc'})}`}
 									className="flex items-center gap-3 group-hover:text-primary w-full"
 								>
-									<ArrowUp01Icon className="size-4" /> ASC
+									<ArrowUp01Icon className="size-4" /> Asc
 								</Link>
 							</DropdownMenuItem>
 							<DropdownMenuItem className="group" asChild>
@@ -100,7 +100,7 @@ export function ContactHeader({
 									to={`/contacts${createPageLink(searchParams, {sortBy: sorting, direction: 'desc'})}`}
 									className="flex items-center gap-3 group-hover:text-primary w-full"
 								>
-									<ArrowDown01Icon className="size-4" /> DESC
+									<ArrowDown01Icon className="size-4" /> Desc
 								</Link>
 							</DropdownMenuItem>
 							<DropdownMenuSeparator />
