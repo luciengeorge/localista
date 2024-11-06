@@ -12,14 +12,12 @@ export async function loader({request}: LoaderFunctionArgs) {
 				where: {
 					id: eventId,
 					clientId: client.id,
-					campaignSentAt: null,
 				},
 				select: {id: true, title: true},
 			}),
 			prisma.event.findMany({
 				where: {
 					clientId: client.id,
-					campaignSentAt: null,
 					id: {not: eventId},
 					OR: [{endDate: {gt: new Date()}}, {draft: true}],
 				},
@@ -34,7 +32,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 	}
 
 	const events = await prisma.event.findMany({
-		where: {clientId: client.id, campaignSentAt: null},
+		where: {clientId: client.id},
 		select: {id: true, title: true},
 		orderBy: {startDate: 'desc'},
 	})

@@ -160,7 +160,6 @@ export async function action({request}: ActionFunctionArgs) {
 					where: {
 						id: data.eventId,
 						clientId: client.id,
-						campaignSentAt: null,
 					},
 					select: {id: true},
 				})

@@ -22,7 +22,7 @@ export async function action({request}: ActionFunctionArgs) {
 		: null
 	const event = eventId
 		? await prisma.event.findUnique({
-				where: {id: eventId, campaignSentAt: null},
+				where: {id: eventId},
 				select: {id: true},
 			})
 		: null
