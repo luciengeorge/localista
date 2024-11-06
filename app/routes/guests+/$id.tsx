@@ -32,7 +32,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 
 	await prisma.guest
 		.delete({
-			where: {id: guestId, event: {campaignSentAt: null}},
+			where: {id: guestId},
 			select: {id: true},
 		})
 		.catch(async () => {

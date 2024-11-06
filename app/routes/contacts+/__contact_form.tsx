@@ -149,7 +149,7 @@ export const action = serverOnly$(async function ({
 		schema: ContactFormSchema.transform(async (data, ctx) => {
 			const event = data.eventId
 				? await prisma.event.findUnique({
-						where: {id: data.eventId, campaignSentAt: null},
+						where: {id: data.eventId},
 						select: {id: true, clientId: true},
 					})
 				: null
