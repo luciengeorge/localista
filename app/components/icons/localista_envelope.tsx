@@ -1,20 +1,12 @@
-export function LocalistaEnvelope({
-	width = 179,
-	height = 128,
-	className,
-}: {
-	width?: number
-	height?: number
-	className?: string
-}) {
+export function LocalistaEnvelope(props: React.SVGProps<SVGSVGElement>) {
 	return (
 		<svg
-			width={width}
-			height={height}
 			viewBox="0 0 179 128"
 			fill="none"
-			className={className}
 			xmlns="http://www.w3.org/2000/svg"
+			{...props}
+			width={props.width || 179}
+			height={props.height || 128}
 		>
 			<g clipPath="url(#clip0_436_869)">
 				<path

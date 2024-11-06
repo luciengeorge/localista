@@ -22,6 +22,7 @@ import {data, Link, useActionData, useLoaderData} from '@remix-run/react'
 import {isAfter} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import {convert} from 'html-to-text'
+import * as QrCode from 'qrcode'
 import {useEffect, useState} from 'react'
 import {z} from 'zod'
 import coverAssetUrl from '~/assets/images/cover.png?url'
@@ -369,10 +370,21 @@ export async function action({request}: ActionFunctionArgs) {
 				select: {
 					id: true,
 					title: true,
+					startDate: true,
 					endDate: true,
 					timezone: true,
 					externalLandingPageUrl: true,
 					client: {select: {id: true, slug: true}},
+					image: {
+						select: {
+							id: true,
+							variants: {
+								select: {
+									url: true,
+								},
+							},
+						},
+					},
 				},
 			})
 			if (!event) {
@@ -443,10 +455,19 @@ export async function action({request}: ActionFunctionArgs) {
 			})
 		rsvpSession.set(rsvpKey, guest.id)
 
+		const qrcode =
+			rest.intent === Rsvp.YES ? await QrCode.toDataURL(guest.id) : null
 		await sendEmail({
 			to: rest.email,
 			subject: 'RSVP Confirmation',
-			react: <RsvpEmail rsvp={rest.intent} event={event} token={guest.token} />,
+			react: (
+				<RsvpEmail
+					rsvp={rest.intent}
+					event={event}
+					token={guest.token}
+					qrCodeUrl={qrcode}
+				/>
+			),
 		})
 
 		return data({status: 'success', result: submission.value} as const, {
@@ -489,7 +510,10 @@ export async function action({request}: ActionFunctionArgs) {
 		},
 	})
 
-	rsvpSession.set(rsvpKey, result.guests[0]?.id)
+	const newGuest = result.guests[0]
+	rsvpSession.set(rsvpKey, newGuest?.id)
+	const qrcode =
+		rest.intent === Rsvp.YES ? await QrCode.toDataURL(newGuest?.id) : null
 	await sendEmail({
 		to: rest.email,
 		subject: 'RSVP Confirmation',
@@ -497,7 +521,8 @@ export async function action({request}: ActionFunctionArgs) {
 			<RsvpEmail
 				rsvp={rest.intent}
 				event={event}
-				token={result.guests[0]?.token}
+				token={newGuest?.token}
+				qrCodeUrl={qrcode}
 			/>
 		),
 	})
@@ -788,30 +813,26 @@ export default function PublicEvent() {
 													type="submit"
 													name="intent"
 													value={Rsvp.YES}
-													className="bg-transparent !text-emerald-600 hover:!text-white hover:bg-emerald-600 border border-emerald-600 size-16 rounded-full outline-emerald-600"
+													className="uppercase bg-transparent !text-emerald-600 hover:!text-white hover:bg-emerald-600 border border-emerald-600 outline-emerald-600 w-full"
 												>
-													<span className="sr-only">going</span>
-													<Tick02Icon />
+													going <Tick02Icon className="ml-2 size-4" />
 												</Button>
 												<Button
 													type="submit"
 													name="intent"
 													value={Rsvp.MAYBE}
 													variant="default"
-													className="size-16 rounded-full !text-gray-300 hover:!text-gray-900 outline-gray-300"
+													className="uppercase !text-gray-300 hover:!text-gray-900 outline-gray-300 w-full"
 												>
-													<span className="sr-only">maybe</span>
-													<UserQuestion02Icon />
+													maybe <UserQuestion02Icon className="ml-2 size-4" />
 												</Button>
 												<Button
 													type="submit"
 													name="intent"
 													value={Rsvp.NO}
-													variant="link"
-													className="text-destructive hover:bg-destructive-600 hover:text-white size-16 rounded-full border border-destructive outline-destructive"
+													className="uppercase bg-transparent !text-destructive hover:bg-destructive hover:!text-white border !border-destructive w-full"
 												>
-													<span className="sr-only">not going</span>
-													<Cancel01Icon />
+													not going <Cancel01Icon className="ml-2 size-4" />
 												</Button>
 											</div>
 											<ErrorList errors={form.errors} />
