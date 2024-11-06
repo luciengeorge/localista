@@ -65,7 +65,7 @@ export default function EventConfigForm({setOpen, previewEventConfig}: Props) {
 		accentFontSize: 'larger',
 
 		btnColor: '#ea560c',
-		bgColor: '#F5EDE5',
+		bgColor: '#ffffff',
 		showAttendance: 'on',
 	}
 

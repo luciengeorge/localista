@@ -575,15 +575,15 @@ export default function PublicEvent() {
 	const lowContrastStatusByField = {
 		title: isLowContrast(
 			eventConfig?.titleColor ?? '#ea560c',
-			eventConfig?.bgColor ?? '#F5EDE5',
+			eventConfig?.bgColor ?? '#ffffff',
 		),
 		accent: isLowContrast(
 			eventConfig?.accentColor ?? '#ea560c',
-			eventConfig?.bgColor ?? '#F5EDE5',
+			eventConfig?.bgColor ?? '#ffffff',
 		),
 		text: isLowContrast(
 			eventConfig?.textColor ?? '#000000',
-			eventConfig?.bgColor ?? '#F5EDE5',
+			eventConfig?.bgColor ?? '#ffffff',
 		),
 	}
 

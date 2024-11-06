@@ -187,7 +187,7 @@ export const meta: MetaFunction<typeof loader> = ({data}) => {
 		{
 			name: 'theme-color',
 			property: 'theme-color',
-			content: '#F5EDE5',
+			content: '#FFFFFF',
 		},
 		{
 			name: 'msapplication-TileColor',
