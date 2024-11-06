@@ -115,7 +115,7 @@ export function CommandMenu({
 	return (
 		<>
 			{children}
-			<CommandDialog open={open} onOpenChange={setOpen} command>
+			<CommandDialog open={open} onOpenChange={setOpen} center>
 				<DialogTitle className="sr-only">Search for anything</DialogTitle>
 				<CommandInput placeholder="Type a command or search..." />
 				<CommandList className="max-h-96 overflow-scroll">

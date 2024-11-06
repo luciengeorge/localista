@@ -21,15 +21,15 @@ const Command = React.forwardRef<
 Command.displayName = CommandPrimitive.displayName
 
 interface CommandDialogProps extends DialogProps {
-	command?: boolean
+	center?: boolean
 }
 
-const CommandDialog = ({children, command, ...props}: CommandDialogProps) => {
+const CommandDialog = ({children, center, ...props}: CommandDialogProps) => {
 	return (
 		<Dialog {...props}>
 			<DialogContent
 				className="outline-0 p-0 rounded-md max-w-xl"
-				command={command}
+				center={center}
 			>
 				<Command className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-muted-foreground [&_[cmdk-group]:not([hidden])_~[cmdk-group]]:pt-0 [&_[cmdk-group]]:px-2 [&_[cmdk-input-wrapper]_svg]:size-5 [&_[cmdk-input]]:h-9 [&_[cmdk-item]]:px-2 [&_[cmdk-item]]:py-3 [&_[cmdk-item]_svg]:size-5">
 					{children}

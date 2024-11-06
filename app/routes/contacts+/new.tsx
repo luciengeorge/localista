@@ -74,7 +74,7 @@ export default function NewContact() {
 
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogContent className="max-h-[90%] overflow-scroll max-w-4xl">
+			<DialogContent className="max-h-[90%] overflow-scroll max-w-4xl" center>
 				<ContactForm referrer={referrer} clientCustomFields={customFields} />
 			</DialogContent>
 		</Dialog>
