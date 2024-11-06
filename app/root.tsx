@@ -431,11 +431,11 @@ function App() {
 			{toast ? <ShowToast toast={toast} /> : null}
 			<div className="flex w-dvw">
 				{!isPublicEventPage ? <Navbar user={user} /> : null}
-				<div className="w-full fullscreen overflow-scroll mt-16 md:mt-0">
+				<div className="w-full mt-16 md:mt-0">
 					<main className="flex flex-col mx-auto max-w-screen-3xl min-h-full">
 						<div
 							className={cn(
-								'p-4 sm:p-6 lg:p-8 relative flex flex-col grow min-h-full',
+								'p-4 sm:p-6 lg:p-8 relative flex flex-col grow min-fullscreen',
 								{
 									'items-center justify-center': isAuthRoute,
 								},
