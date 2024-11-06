@@ -119,7 +119,7 @@ export function GuestDetailsSheet() {
 			}}
 		>
 			<SheetContent
-				className="bg-white rounded-t-3xl md:rounded-none h-[85dvh] md:h-dvh flex flex-col p-0"
+				className="bg-white rounded-t-3xl md:rounded-none h-[85dvh] md:fullscreen flex flex-col p-0"
 				side={breakpoint.md ? 'right' : 'bottom'}
 				forceMount
 			>

@@ -59,7 +59,7 @@ export function NavbarDesktop({
 	return (
 		<nav
 			className={cn(
-				'py-4 px-0 border-r transform-gpu transition-all overflow-hidden hidden md:flex flex-col justify-between h-dvh shrink-0',
+				'py-4 px-0 border-r transform-gpu transition-all overflow-hidden hidden md:flex flex-col justify-between fullscreen shrink-0',
 				{
 					'w-24': navbarCollapsed,
 					'w-64': !navbarCollapsed,

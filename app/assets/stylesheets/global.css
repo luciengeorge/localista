@@ -37,3 +37,35 @@ textarea {
 .font-aeonik {
 	font-family: 'Aeonik';
 }
+
+@supports (height: 100dvh) {
+	.fullscreen {
+		height: 100dvh;
+	}
+
+	.min-fullscreen {
+		min-height: 100dvh;
+	}
+
+	@media (min-width: 768px) {
+		.md\:fullscreen {
+			height: 100dvh;
+		}
+	}
+}
+
+@supports not (height: 100dvh) {
+	.fullscreen {
+		height: calc(var(--vh, 1vh) * 100);
+	}
+
+	.min-fullscreen {
+		min-height: calc(var(--vh, 1vh) * 100);
+	}
+
+	@media (min-width: 768px) {
+		.md\:fullscreen {
+			height: calc(var(--vh, 1vh) * 100);
+		}
+	}
+}
