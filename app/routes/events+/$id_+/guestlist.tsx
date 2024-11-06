@@ -235,7 +235,7 @@ export default function GuestList() {
 											: 'text-gray-500',
 									)}
 								>
-									<div className="bg-secondary-100 shrink-0 min-w-5 px-1 py-1 rounded">
+									<div className="bg-secondary-100 shrink-0 min-w-5 px-1 py-1 rounded tabular-nums">
 										{tab.guests.length}
 									</div>
 								</span>

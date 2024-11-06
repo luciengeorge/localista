@@ -74,7 +74,7 @@ export function OnboardingStep1({
 						/>
 						<Label
 							htmlFor={Usage.TEAM}
-							className="capitalize inline-flex items-center justify-center px-4 py-2 h-9 border border-primary whitespace-nowrap rounded-md text-sm font-medium transition-colors text-primary bg-white/50 group-has-[:checked]:text-white group-has-[:checked]:bg-primary !ml-0 cursor-pointer"
+							className="capitalize inline-flex items-center justify-center px-4 py-2 h-9 border border-primary whitespace-nowrap rounded-md text-sm font-medium transition-colors text-primary bg-accent group-has-[:checked]:text-white group-has-[:checked]:bg-primary !ml-0 cursor-pointer"
 						>
 							with my team
 						</Label>
@@ -87,7 +87,7 @@ export function OnboardingStep1({
 						/>
 						<Label
 							htmlFor={Usage.PERSONAL}
-							className="capitalize inline-flex items-center justify-center px-4 py-2 h-9 border border-primary whitespace-nowrap rounded-md text-sm font-medium transition-colors text-primary bg-white/50 group-has-[:checked]:text-white group-has-[:checked]:bg-primary cursor-pointer"
+							className="capitalize inline-flex items-center justify-center px-4 py-2 h-9 border border-primary whitespace-nowrap rounded-md text-sm font-medium transition-colors text-primary bg-accent group-has-[:checked]:text-white group-has-[:checked]:bg-primary cursor-pointer"
 						>
 							personal use
 						</Label>
@@ -110,7 +110,7 @@ export function OnboardingStep1({
 						/>
 						<Label
 							htmlFor={TeamSizeSchema.Values['1-3']}
-							className="capitalize inline-flex items-center justify-center px-4 py-2 h-9 border border-primary whitespace-nowrap rounded-md text-sm font-medium transition-colors text-primary bg-white/50 group-has-[:checked]:text-white group-has-[:checked]:bg-primary !ml-0 cursor-pointer"
+							className="capitalize inline-flex items-center justify-center px-4 py-2 h-9 border border-primary whitespace-nowrap rounded-md text-sm font-medium transition-colors text-primary bg-accent group-has-[:checked]:text-white group-has-[:checked]:bg-primary !ml-0 cursor-pointer"
 						>
 							{TeamSizeSchema.Values['1-3']}
 						</Label>
@@ -123,7 +123,7 @@ export function OnboardingStep1({
 						/>
 						<Label
 							htmlFor={TeamSizeSchema.Values['4-10']}
-							className="capitalize inline-flex items-center justify-center px-4 py-2 h-9 border border-primary whitespace-nowrap rounded-md text-sm font-medium transition-colors text-primary bg-white/50 group-has-[:checked]:text-white group-has-[:checked]:bg-primary cursor-pointer"
+							className="capitalize inline-flex items-center justify-center px-4 py-2 h-9 border border-primary whitespace-nowrap rounded-md text-sm font-medium transition-colors text-primary bg-accent group-has-[:checked]:text-white group-has-[:checked]:bg-primary cursor-pointer"
 						>
 							{TeamSizeSchema.Values['4-10']}
 						</Label>
@@ -136,7 +136,7 @@ export function OnboardingStep1({
 						/>
 						<Label
 							htmlFor={TeamSizeSchema.Values['More than 10']}
-							className="capitalize inline-flex items-center justify-center px-4 py-2 h-9 border border-primary whitespace-nowrap rounded-md text-sm font-medium transition-colors text-primary bg-white/50 group-has-[:checked]:text-white group-has-[:checked]:bg-primary cursor-pointer"
+							className="capitalize inline-flex items-center justify-center px-4 py-2 h-9 border border-primary whitespace-nowrap rounded-md text-sm font-medium transition-colors text-primary bg-accent group-has-[:checked]:text-white group-has-[:checked]:bg-primary cursor-pointer"
 						>
 							{TeamSizeSchema.Values['More than 10']}
 						</Label>
@@ -164,7 +164,7 @@ export function OnboardingStep1({
 						/>
 						<Label
 							htmlFor={NumberOfEventsSchema.Values['1-5']}
-							className="capitalize inline-flex items-center justify-center px-4 py-2 h-9 border border-primary whitespace-nowrap rounded-md text-sm font-medium transition-colors text-primary bg-white/50 group-has-[:checked]:text-white group-has-[:checked]:bg-primary !ml-0 cursor-pointer"
+							className="capitalize inline-flex items-center justify-center px-4 py-2 h-9 border border-primary whitespace-nowrap rounded-md text-sm font-medium transition-colors text-primary bg-accent group-has-[:checked]:text-white group-has-[:checked]:bg-primary !ml-0 cursor-pointer"
 						>
 							{NumberOfEventsSchema.Values['1-5']}
 						</Label>
@@ -177,7 +177,7 @@ export function OnboardingStep1({
 						/>
 						<Label
 							htmlFor={NumberOfEventsSchema.Values['6-10']}
-							className="capitalize inline-flex items-center justify-center px-4 py-2 h-9 border border-primary whitespace-nowrap rounded-md text-sm font-medium transition-colors text-primary bg-white/50 group-has-[:checked]:text-white group-has-[:checked]:bg-primary cursor-pointer"
+							className="capitalize inline-flex items-center justify-center px-4 py-2 h-9 border border-primary whitespace-nowrap rounded-md text-sm font-medium transition-colors text-primary bg-accent group-has-[:checked]:text-white group-has-[:checked]:bg-primary cursor-pointer"
 						>
 							{NumberOfEventsSchema.Values['6-10']}
 						</Label>
@@ -190,7 +190,7 @@ export function OnboardingStep1({
 						/>
 						<Label
 							htmlFor={NumberOfEventsSchema.Values['11-20']}
-							className="capitalize inline-flex items-center justify-center px-4 py-2 h-9 border border-primary whitespace-nowrap rounded-md text-sm font-medium transition-colors text-primary bg-white/50 group-has-[:checked]:text-white group-has-[:checked]:bg-primary cursor-pointer"
+							className="capitalize inline-flex items-center justify-center px-4 py-2 h-9 border border-primary whitespace-nowrap rounded-md text-sm font-medium transition-colors text-primary bg-accent group-has-[:checked]:text-white group-has-[:checked]:bg-primary cursor-pointer"
 						>
 							{NumberOfEventsSchema.Values['11-20']}
 						</Label>
@@ -203,7 +203,7 @@ export function OnboardingStep1({
 						/>
 						<Label
 							htmlFor={NumberOfEventsSchema.Values['More than 20']}
-							className="capitalize inline-flex items-center justify-center px-4 py-2 h-9 border border-primary whitespace-nowrap rounded-md text-sm font-medium transition-colors text-primary bg-white/50 group-has-[:checked]:text-white group-has-[:checked]:bg-primary cursor-pointer"
+							className="capitalize inline-flex items-center justify-center px-4 py-2 h-9 border border-primary whitespace-nowrap rounded-md text-sm font-medium transition-colors text-primary bg-accent group-has-[:checked]:text-white group-has-[:checked]:bg-primary cursor-pointer"
 						>
 							{NumberOfEventsSchema.Values['More than 20']}
 						</Label>

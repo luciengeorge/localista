@@ -446,7 +446,7 @@ export default function Campaign() {
 				</Alert>
 			)}
 			<div className="grid grid-cols-5 grow">
-				<ul className="hidden lg:block lg:col-span-1 space-y-1 overflow-y-scroll max-h-full p-2 bg-white/50 rounded-l-md">
+				<ul className="hidden lg:block lg:col-span-1 space-y-1 overflow-y-scroll max-h-full p-2 bg-accent rounded-l-md">
 					{event?.guests.map(guest => (
 						<CampaignGuest key={guest.id} guest={guest} />
 					))}
@@ -461,7 +461,7 @@ export default function Campaign() {
 								<h4>Select a guest to preview the messages you'll send</h4>
 								<TextFirstlineLeftIcon className="size-20 text-secondary-500" />
 							</div>
-							<ul className="lg:hidden space-y-1 overflow-y-scroll max-h-full p-2 bg-white/50 rounded-l-md">
+							<ul className="lg:hidden space-y-1 overflow-y-scroll max-h-full p-2 bg-accent rounded-l-md">
 								{event?.guests.map(guest => (
 									<CampaignGuest key={guest.id} guest={guest} />
 								))}
@@ -469,7 +469,7 @@ export default function Campaign() {
 						</>
 					)}
 				</div>
-				<div className="hidden lg:block col-span-0 lg:col-span-1 bg-white/50 rounded-r-md p-4">
+				<div className="hidden lg:block col-span-0 lg:col-span-1 bg-accent rounded-r-md p-4">
 					<SelectedCampaignGuest />
 				</div>
 			</div>

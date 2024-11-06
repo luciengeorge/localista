@@ -156,7 +156,7 @@ export default function Group() {
 							to="./edit"
 							className={cn(
 								buttonVariants({variant: 'link', size: 'icon'}),
-								'px-0 bg-white/50 text-secondary-700 hover:text-primary',
+								'px-0 bg-accent text-secondary-700 hover:text-primary',
 							)}
 						>
 							<PencilEdit01Icon className="size-6" />
@@ -166,7 +166,7 @@ export default function Group() {
 							variant="linkDestructive"
 							size="icon"
 							onClick={() => setOpen(true)}
-							className="p-0 bg-white/50 flex items-center justify-center text-destructive group focus:outline-none text-xs"
+							className="p-0 bg-accent flex items-center justify-center text-destructive group focus:outline-none text-xs"
 						>
 							<span className="sr-only">delete group</span>
 							<Delete02Icon className="size-6" />

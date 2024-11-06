@@ -5,7 +5,7 @@
 	overflow-x: auto;
 
 	& th {
-		@apply bg-white/50;
+		@apply bg-accent;
 	}
 
 	& tr {
@@ -45,7 +45,7 @@
 	}
 
 	td:first-child {
-		@apply bg-white/50;
+		@apply bg-accent;
 	}
 
 	th {

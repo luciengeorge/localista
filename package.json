@@ -10,7 +10,7 @@
     "c": "npx @prismatools/console@latest",
     "console": "npx @prismatools/console@latest",
     "dev": "run-p dev:*",
-    "dev:server": "NODE_OPTIONS='--require ./appsignal.cjs' node ./server/dev-server.js",
+    "dev:server": "node ./server/dev-server.js",
     "dev:worker": "npx trigger.dev@latest dev",
     "emailengine": "emailengine --dbs.redis='redis://127.0.0.1:6379/0'",
     "prisma:studio": "prisma studio",
