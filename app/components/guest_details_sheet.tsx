@@ -119,11 +119,11 @@ export function GuestDetailsSheet() {
 			}}
 		>
 			<SheetContent
-				className="bg-white rounded-t-3xl md:rounded-none flex flex-col p-0"
+				className="bg-white rounded-t-3xl md:rounded-none h-[85dvh] md:h-dvh flex flex-col p-0"
 				side={breakpoint.md ? 'right' : 'bottom'}
 				forceMount
 			>
-				<div className="relative h-[80dvh] md:h-dvh flex-flex-col p-6">
+				<div className="relative flex flex-col grow w-full h-full gap-4 p-6">
 					{error ? (
 						<SheetHeader>
 							<SheetTitle>
@@ -146,7 +146,7 @@ export function GuestDetailsSheet() {
 									)}
 								</SheetTitle>
 							</SheetHeader>
-							<div className="mt-4 mx-auto h-full overflow-scroll">
+							<div className="mx-auto w-full grow overflow-scroll">
 								<h3 className="text-sm font-thin">About this contact</h3>
 								<div className="flex flex-col gap-y-2 mt-2">
 									<div className="py-5 sm:px-0 sm:py-0">
@@ -274,124 +274,123 @@ export function GuestDetailsSheet() {
 											))}
 										</dl>
 									</div>
-
-									{guest ? (
-										<SheetFooter
-											className={cn(
-												'grid gap-2 items-center mt-4 absolute bottom-0 left-0 w-full p-6 bg-white',
-												!guest.checkedIn && !guest.checkedOut
-													? 'grid-cols-2'
-													: 'grid-cols-1',
-											)}
-										>
-											<checkInFetcher.Form
-												ref={checkInFormRef}
-												action="/api/guestlist/check-in"
-												method="POST"
-											>
-												<AuthenticityTokenInput />
-												<HoneypotInputs />
-												<input name="guestId" value={guest.id} type="hidden" />
-												<input name="eventId" value={eventId} type="hidden" />
-												{!guest.checkedIn ? (
-													<Button
-														type="submit"
-														variant="primary"
-														disabled={checkInFetcher.state !== 'idle'}
-														onClick={checkInSubmit}
-														className="flex items-center gap-x-2 w-full"
-													>
-														<span>
-															Check In
-															{guest.checkedOut ? ' Again' : ''}
-														</span>
-														<UserCheck02Icon className="w-4 h-auto aspect-square" />
-													</Button>
-												) : (
-													<Button
-														type="submit"
-														variant="primary"
-														disabled={checkInFetcher.state !== 'idle'}
-														onClick={checkInSubmit}
-														className="flex items-center gap-x-2 w-full"
-													>
-														<span>Check Out</span>
-														<Logout01Icon className="w-4 h-auto aspect-square" />
-													</Button>
-												)}
-											</checkInFetcher.Form>
-											{!guest.checkedIn && !guest.checkedOut ? (
-												<>
-													<Button
-														type="button"
-														variant="default"
-														onClick={() => setConfirmMarkNotGoingOpen(true)}
-													>
-														Mark as not going
-													</Button>
-													<Dialog
-														open={confirmMarkNotGoingOpen}
-														onOpenChange={setConfirmMarkNotGoingOpen}
-													>
-														<DialogContent forceMount>
-															<DialogHeader>
-																<DialogTitle>Are you sure?</DialogTitle>
-																<DialogDescription>
-																	Marking guest as not going will remove them
-																	from this guest management list
-																</DialogDescription>
-																<div className="flex items-center gap-x-2 w-fit mx-auto mt-4">
-																	<notGoingFetcher.Form
-																		ref={notGoingFormRef}
-																		action="/api/guestlist/not-going"
-																		method="POST"
-																	>
-																		<AuthenticityTokenInput />
-																		<HoneypotInputs />
-																		<input
-																			name="guestId"
-																			value={guest.id}
-																			type="hidden"
-																		/>
-																		<input
-																			name="eventId"
-																			value={eventId}
-																			type="hidden"
-																		/>
-																		<div className="flex items-center gap-2">
-																			<Button
-																				type="submit"
-																				disabled={
-																					notGoingFetcher.state !== 'idle'
-																				}
-																				variant="destructive"
-																				onClick={notGoingSubmit}
-																			>
-																				Confirm
-																			</Button>
-																			<Button
-																				type="button"
-																				variant="default"
-																				onClick={() =>
-																					setConfirmMarkNotGoingOpen(false)
-																				}
-																			>
-																				Cancel
-																			</Button>
-																		</div>
-																	</notGoingFetcher.Form>
-																</div>
-															</DialogHeader>
-														</DialogContent>
-													</Dialog>
-												</>
-											) : null}
-										</SheetFooter>
-									) : null}
 								</div>
 							</div>
 						</>
 					)}
+					{!error && guest ? (
+						<>
+							<SheetFooter
+								className={cn(
+									'grid gap-2 items-center w-full bg-white',
+									!guest.checkedIn && !guest.checkedOut
+										? 'grid-cols-2'
+										: 'grid-cols-1',
+								)}
+							>
+								<checkInFetcher.Form
+									ref={checkInFormRef}
+									action="/api/guestlist/check-in"
+									method="POST"
+								>
+									<AuthenticityTokenInput />
+									<HoneypotInputs />
+									<input name="guestId" value={guest.id} type="hidden" />
+									<input name="eventId" value={eventId} type="hidden" />
+									{!guest.checkedIn ? (
+										<Button
+											type="submit"
+											variant="primary"
+											disabled={checkInFetcher.state !== 'idle'}
+											onClick={checkInSubmit}
+											className="flex items-center gap-x-2 w-full"
+										>
+											<span>
+												Check In
+												{guest.checkedOut ? ' Again' : ''}
+											</span>
+											<UserCheck02Icon className="w-4 h-auto aspect-square" />
+										</Button>
+									) : (
+										<Button
+											type="submit"
+											variant="primary"
+											disabled={checkInFetcher.state !== 'idle'}
+											onClick={checkInSubmit}
+											className="flex items-center gap-x-2 w-full"
+										>
+											<span>Check Out</span>
+											<Logout01Icon className="w-4 h-auto aspect-square" />
+										</Button>
+									)}
+								</checkInFetcher.Form>
+								{!guest.checkedIn && !guest.checkedOut ? (
+									<>
+										<Button
+											type="button"
+											variant="default"
+											onClick={() => setConfirmMarkNotGoingOpen(true)}
+										>
+											Mark as not going
+										</Button>
+										<Dialog
+											open={confirmMarkNotGoingOpen}
+											onOpenChange={setConfirmMarkNotGoingOpen}
+										>
+											<DialogContent forceMount>
+												<DialogHeader>
+													<DialogTitle>Are you sure?</DialogTitle>
+													<DialogDescription>
+														Marking guest as not going will remove them from
+														this guest management list
+													</DialogDescription>
+													<div className="flex items-center gap-x-2 w-fit mx-auto mt-4">
+														<notGoingFetcher.Form
+															ref={notGoingFormRef}
+															action="/api/guestlist/not-going"
+															method="POST"
+														>
+															<AuthenticityTokenInput />
+															<HoneypotInputs />
+															<input
+																name="guestId"
+																value={guest.id}
+																type="hidden"
+															/>
+															<input
+																name="eventId"
+																value={eventId}
+																type="hidden"
+															/>
+															<div className="flex items-center gap-2">
+																<Button
+																	type="submit"
+																	disabled={notGoingFetcher.state !== 'idle'}
+																	variant="destructive"
+																	onClick={notGoingSubmit}
+																>
+																	Confirm
+																</Button>
+																<Button
+																	type="button"
+																	variant="default"
+																	onClick={() =>
+																		setConfirmMarkNotGoingOpen(false)
+																	}
+																>
+																	Cancel
+																</Button>
+															</div>
+														</notGoingFetcher.Form>
+													</div>
+												</DialogHeader>
+											</DialogContent>
+										</Dialog>
+									</>
+								) : null}
+							</SheetFooter>
+						</>
+					) : null}
 				</div>
 			</SheetContent>
 		</Sheet>
