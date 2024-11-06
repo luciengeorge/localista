@@ -141,8 +141,8 @@ export function ContactRow({
 									<CreateContactTagForm contactId={contact.id} />
 								</div>
 							) : (
-								<div className="flex w-full h-full items-center gap-1">
-									<MinusSignIcon className="w-6 h-auto text-gray-400" />
+								<div className="flex w-full h-full items-center justify-end md:justify-start gap-1">
+									<MinusSignIcon className="w-6 h-auto text-gray-400 order-2 md:order-1" />
 									<CreateContactTagForm contactId={contact.id} />
 								</div>
 							),
@@ -151,7 +151,7 @@ export function ContactRow({
 							() =>
 								// @ts-ignore
 								contact[column] || (
-									<MinusSignIcon className="w-6 h-auto text-gray-400 mx-auto" />
+									<MinusSignIcon className="w-6 h-auto text-gray-400 ml:auto md:mx-auto" />
 								),
 						)}
 				</TableCell>
