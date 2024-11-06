@@ -1,5 +1,5 @@
 import fs from 'fs'
-import {schema} from './app/utils/env.server.ts'
+import {schema} from '../app/utils/env.server.ts'
 
 const content = fs.readFileSync('./fly_config.txt', 'utf8')
 const vars = content
