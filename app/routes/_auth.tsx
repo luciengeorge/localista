@@ -10,7 +10,7 @@ export default function Auth() {
 			<div className="flex min-h-full w-full flex-col items-center justify-center">
 				<main
 					className={cn(
-						'flex flex-col max-w-full items-center rounded-md p-5 border bg-white/50 gap-6 w-full md:w-1/2 lg:w-2/5 xl:w-1/3 2xl:w-1/4',
+						'flex flex-col max-w-full items-center rounded-md p-5 border bg-accent gap-6 w-full md:w-1/2 lg:w-2/5 xl:w-1/3 2xl:w-1/4',
 					)}
 				>
 					<Outlet />

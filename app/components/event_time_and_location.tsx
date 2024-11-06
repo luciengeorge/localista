@@ -159,7 +159,7 @@ export function EventTimeAndLocation({className}: {className?: string}) {
 						to={mapLink}
 					>
 						<div
-							className="flex items-center justify-center size-11 bg-white/50 border border-primary rounded-lg"
+							className="flex items-center justify-center size-11 bg-accent border border-primary rounded-lg"
 							style={{
 								borderColor: eventConfig?.accentColor ?? '',
 							}}

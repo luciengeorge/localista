@@ -63,7 +63,7 @@ export function TemplateSelectionForm({
 				<RadioGroup
 					defaultValue={templateId.value}
 					onValueChange={templateId.change}
-					className="w-full bg-white/50 p-6 rounded-l-xl"
+					className="w-full bg-accent p-6 rounded-l-xl"
 				>
 					<Label htmlFor={fields.templateId.id} className="text-lg">
 						Pick a template

@@ -40,7 +40,7 @@ export function GuestTemplatePreview() {
 					!contact || !selectedGuest ? null : (
 						<Sheet open={open} onOpenChange={setOpen}>
 							<div className="flex flex-col h-full">
-								<div className="bg-white/50 p-3 rounded-t-lg relative">
+								<div className="bg-accent p-3 rounded-t-lg relative">
 									<button
 										type="button"
 										className="absolute lg:hidden top-3 right-3"

@@ -247,8 +247,8 @@ export default function EventPDP() {
 		<>
 			<div className="flex flex-col gap-10 mb-10">
 				<div className="border p-6 rounded-xl flex flex-col gap-10">
-					<div className="flex items-center justify-between">
-						<H1 className="shrink-0">{event.title}</H1>
+					<div className="flex flex-col md:flex-row gap-y-2 items-center justify-between">
+						<H1 className="shrink-0 order-2 md:order-1">{event.title}</H1>
 						<div className="flex items-center w-full justify-end gap-3">
 							<TooltipProvider>
 								<Tooltip>
@@ -257,7 +257,7 @@ export default function EventPDP() {
 											to="./edit"
 											className={cn(
 												buttonVariants({variant: 'link', size: 'icon'}),
-												'px-0 bg-white/50 text-secondary-700 hover:text-primary',
+												'px-0 bg-accent text-secondary-700 hover:text-primary',
 											)}
 										>
 											<span className="sr-only">Edit</span>
@@ -275,7 +275,7 @@ export default function EventPDP() {
 											type="button"
 											variant="linkDestructive"
 											size="icon"
-											className="p-0 bg-white/50 flex items-center justify-center text-destructive group focus:outline-none text-xs"
+											className="p-0 bg-accent flex items-center justify-center text-destructive group focus:outline-none text-xs"
 											onClick={() => setOpen(true)}
 										>
 											<span className="sr-only">Delete</span>
@@ -325,7 +325,7 @@ export default function EventPDP() {
 												className="group-hover:text-primary flex items-center gap-3"
 												to={mapLink}
 											>
-												<div className="flex items-center justify-center size-11 shrink-0 bg-white/50 border border-primary rounded-lg">
+												<div className="flex items-center justify-center size-11 shrink-0 bg-accent border border-primary rounded-lg">
 													<PinLocation03Icon
 														className="size-5 text-primary"
 														variant="solid"

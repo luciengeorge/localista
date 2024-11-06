@@ -261,7 +261,7 @@ export function DateTimePicker(props: DateTimePickerProps) {
 							id="date"
 							variant={'outline'}
 							className={cn(
-								'justify-start text-left font-normal bg-white/50 !text-foreground overflow-hidden',
+								'justify-start text-left font-normal bg-accent !text-foreground overflow-hidden',
 								{'text-muted-foreground': !startDateValue},
 								{'mt-2': props.label},
 							)}
