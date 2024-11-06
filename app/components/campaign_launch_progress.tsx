@@ -6,6 +6,7 @@ import {toast} from 'sonner'
 export function CampaignLaunchProgress({runId}: {runId: string}) {
 	const {run, error} = useRealtimeRun(runId)
 	const [, setSearchParams] = useSearchParams()
+
 	useEffect(() => {
 		const promise = new Promise((resolve, reject) => {
 			if (error) {

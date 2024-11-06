@@ -1,5 +1,6 @@
 import {
 	CalendarLove01Icon,
+	DashboardSquare01Icon,
 	LockComputerIcon,
 	Search02Icon,
 	Settings01Icon,
@@ -18,15 +19,15 @@ export function Navbar({user}: {user: Pick<User, 'admin'> | null}) {
 			type: 'button' as const,
 		},
 		{
-			text: 'Settings',
-			to: '/settings',
-			Icon: Settings01Icon,
-			type: 'link' as const,
-		},
-		{
 			text: 'Events',
 			to: '/events',
 			Icon: CalendarLove01Icon,
+			type: 'link' as const,
+		},
+		{
+			text: 'Dashboard',
+			to: '/dashboard',
+			Icon: DashboardSquare01Icon,
 			type: 'link' as const,
 		},
 		{
@@ -39,6 +40,12 @@ export function Navbar({user}: {user: Pick<User, 'admin'> | null}) {
 			text: 'Groups',
 			to: '/groups',
 			Icon: UserGroupIcon,
+			type: 'link' as const,
+		},
+		{
+			text: 'Settings',
+			to: '/settings',
+			Icon: Settings01Icon,
 			type: 'link' as const,
 		},
 	]

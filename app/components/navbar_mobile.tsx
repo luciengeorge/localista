@@ -1,5 +1,5 @@
 import {Logout03Icon, Menu02Icon, type HugeiconsProps} from '@hugeicons/react'
-import {Form, NavLink, useLoaderData} from '@remix-run/react'
+import {Form, Link, NavLink, useLoaderData} from '@remix-run/react'
 import {useState} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
@@ -8,6 +8,8 @@ import {z} from 'zod'
 import {type loader as rootLoader} from '~/root'
 import {cn} from '~/utils/misc'
 import {CommandMenu} from './command_menu'
+import {Logo} from './icons/logo'
+import {Localista} from './localista'
 import {
 	Sheet,
 	SheetContent,
@@ -55,12 +57,21 @@ export function NavbarMobile({links}: {links: z.infer<typeof NavLinksSchema>}) {
 	}
 
 	return (
-		<div className="md:hidden">
+		<div className="md:hidden fixed top-0 left-0 bg-background z-50 w-full">
 			<Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
 				<SheetTrigger className="p-6">
 					<Menu02Icon />
 				</SheetTrigger>
 				<SheetContent className="bg-white flex flex-col h-full" side={SIDE}>
+					<Link
+						to="/"
+						className="flex items-center gap-3"
+						onClick={() => setSheetOpen(false)}
+					>
+						<span className="sr-only">Home</span>
+						<Logo className="size-8 shrink-0" />
+						<Localista className="w-1/3 mr-8" />
+					</Link>
 					<SheetHeader className="items-start">
 						<SheetTitle className="text-left">
 							<div className="whitespace-nowrap overflow-hidden font-semibold flex items-center justify-center gap-3">
@@ -86,7 +97,6 @@ export function NavbarMobile({links}: {links: z.infer<typeof NavLinksSchema>}) {
 										<li key={link.to}>
 											<NavLink
 												to={link.to}
-												prefetch="intent"
 												onClick={() => setSheetOpen(false)}
 												className={({isActive}) =>
 													cn('flex items-center justify-center gap-3 group', {

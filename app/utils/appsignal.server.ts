@@ -2,8 +2,7 @@ import {sendError, setError} from '@appsignal/nodejs'
 import {type Span} from '@opentelemetry/api'
 
 export function setAppsignalError(error: unknown, span?: Span) {
-	if (process.env.NODE_ENV === 'development') return
-
+	// if (process.env.NODE_ENV !== 'production') return
 	if (error instanceof Error) {
 		setError(error, span)
 	} else {

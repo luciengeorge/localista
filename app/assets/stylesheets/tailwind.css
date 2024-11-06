@@ -81,30 +81,37 @@
 	}
 	body {
 		@apply bg-background text-foreground;
+		font-family: 'Aeonik';
 	}
 
 	h1 {
 		@apply text-2xl sm:text-3xl;
+		font-family: 'Affect';
 	}
 
 	h2 {
 		@apply text-lg sm:text-2xl;
+		font-family: 'Affect';
 	}
 
 	h3 {
 		@apply text-lg sm:text-xl;
+		font-family: 'Affect';
 	}
 
 	h4 {
 		@apply text-base font-bold sm:text-lg;
+		font-family: 'Affect';
 	}
 
 	h5 {
 		@apply text-base font-semibold sm:text-lg;
+		font-family: 'Affect';
 	}
 
 	h6 {
 		@apply text-base sm:text-lg;
+		font-family: 'Affect';
 	}
 
 	p,

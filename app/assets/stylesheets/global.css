@@ -29,3 +29,11 @@ textarea {
 	content: '';
 	scroll-snap-align: end;
 }
+
+.font-affect {
+	font-family: 'Affect';
+}
+
+.font-aeonik {
+	font-family: 'Aeonik';
+}
