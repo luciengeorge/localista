@@ -249,7 +249,7 @@ export default function EventPDP() {
 				<div className="border p-6 rounded-xl flex flex-col gap-10">
 					<div className="flex flex-col md:flex-row gap-y-2 items-center justify-between">
 						<H1 className="shrink-0 order-2 md:order-1">{event.title}</H1>
-						<div className="flex items-center w-full justify-end gap-3">
+						<div className="flex items-center w-full justify-end gap-3 order-1 md:order-2">
 							<TooltipProvider>
 								<Tooltip>
 									<TooltipTrigger asChild>
