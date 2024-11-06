@@ -340,7 +340,7 @@ export function Document({
 				))}
 			</head>
 			<body
-				className="min-h-dvh flex flex-col justify-start relative isolate"
+				className="min-fullscreen flex flex-col justify-start relative isolate"
 				style={bodyBgColor ? {backgroundColor: bodyBgColor} : {}}
 			>
 				<GlobalLoading />
@@ -407,6 +407,21 @@ function App() {
 		}
 	}, [client?.id, env.MODE, user])
 
+	useEffect(() => {
+		function updateVhVariable() {
+			const vh = window.innerHeight * 0.01
+			document.documentElement.style.setProperty('--vh', `${vh}px`)
+		}
+
+		updateVhVariable()
+		window.addEventListener('resize', updateVhVariable)
+		window.addEventListener('orientationchange', updateVhVariable)
+		return () => {
+			window.removeEventListener('resize', updateVhVariable)
+			window.removeEventListener('orientationchange', updateVhVariable)
+		}
+	}, [])
+
 	return (
 		<Document
 			env={env}
@@ -416,7 +431,7 @@ function App() {
 			{toast ? <ShowToast toast={toast} /> : null}
 			<div className="flex w-dvw">
 				{!isPublicEventPage ? <Navbar user={user} /> : null}
-				<div className="w-full md:h-dvh overflow-scroll mt-16 md:mt-0">
+				<div className="w-full fullscreen overflow-scroll mt-16 md:mt-0">
 					<main className="flex flex-col mx-auto max-w-screen-3xl min-h-full">
 						<div
 							className={cn(
