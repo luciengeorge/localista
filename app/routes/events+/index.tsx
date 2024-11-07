@@ -1,4 +1,4 @@
-import {Add01Icon, CalendarAdd01Icon} from '@hugeicons/react'
+import {CalendarAdd01Icon} from '@hugeicons/react'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {Link, useLoaderData} from '@remix-run/react'
 import {capitalCase} from 'change-case'
@@ -149,11 +149,7 @@ export default function Events() {
 				</div>
 
 				<Link to="./new" className={buttonVariants({variant: 'primary'})}>
-					<span className="hidden sm:inline">Add event</span>
-					<span className="sm:hidden">
-						<div className="sr-only">add event</div>
-						<Add01Icon />
-					</span>
+					Add event
 				</Link>
 			</div>
 			<Tabs
@@ -207,7 +203,7 @@ export default function Events() {
 							</div>
 						</>
 					) : (
-						<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-10">
+						<div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-10">
 							{events.map(event => (
 								<EventCard key={event.id} event={event} locale={locale} />
 							))}
