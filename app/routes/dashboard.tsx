@@ -171,7 +171,7 @@ export default function Dashboard() {
 						</ResponsiveContainer>
 					</CardContent>
 				</Card>
-				<Card className="col-span-3">
+				<Card className="col-span-4 lg:col-span-3">
 					<CardHeader>
 						<CardTitle>Recent Events</CardTitle>
 						<CardDescription>
