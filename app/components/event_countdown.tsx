@@ -2,7 +2,7 @@ import {AlarmClockIcon} from '@hugeicons/react'
 import confetti from 'canvas-confetti'
 import {isAfter, isBefore} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
-import {useEffect, useRef} from 'react'
+import {useEffect} from 'react'
 import {AspectRatio} from './ui/aspect-ratio'
 
 export function EventCountdown({
@@ -18,7 +18,6 @@ export function EventCountdown({
 	const running = isAfter(now, startDate) && isBefore(now, endDate)
 	const past = isAfter(now, endDate)
 	const countdown = startDate.getTime() - now.getTime()
-	const ref = useRef<HTMLDivElement>(null)
 	const days = Math.max(0, Math.floor(countdown / (1000 * 60 * 60 * 24)))
 		.toString()
 		.padStart(2, '0')
@@ -30,13 +29,12 @@ export function EventCountdown({
 		.padStart(2, '0')
 
 	useEffect(() => {
-		if (running && ref.current) {
-			const rect = ref.current.getBoundingClientRect()
+		if (running) {
 			confetti({
 				particleCount: 200,
 				origin: {
-					x: (rect.left + rect.width) / window.innerWidth,
-					y: (rect.top + rect.height * 4) / window.innerHeight,
+					x: 0.5,
+					y: 0.25,
 				},
 			})
 		}
@@ -47,7 +45,7 @@ export function EventCountdown({
 
 	return (
 		<div className="space-y-2">
-			<div className="flex items-center gap-3" ref={ref}>
+			<div className="flex items-center gap-3">
 				<AlarmClockIcon className="size-6 sm:size-8 md:size-10" />
 				<h3>Countdown</h3>
 			</div>

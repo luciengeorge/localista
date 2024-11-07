@@ -59,9 +59,9 @@ export function NavbarDesktop({
 	return (
 		<>
 			<div
-				className={cn('hidden md:block mr-4 sm:mr-6 lg:mr-8', {
+				className={cn('hidden md:block transform-gpu transition-all', {
 					'w-24': navbarCollapsed,
-					'w-64': !navbarCollapsed,
+					'w-64 mr-4 sm:mr-6 lg:mr-8': !navbarCollapsed,
 				})}
 			/>
 			<nav
