@@ -119,7 +119,6 @@ app.use(
 					...(MODE === 'development' ? ['ws:'] : []),
 					"'self'",
 					'https://*.amplitude.com',
-					'https://*.ingest.de.sentry.io',
 					'https://eu.i.posthog.com/',
 					'https://appsignal-endpoint.net/collect',
 					'https://api.trigger.dev/realtime/',

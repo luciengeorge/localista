@@ -14,7 +14,6 @@ import {
 	type MetaFunction,
 } from '@remix-run/node'
 import {useLoaderData, useSearchParams} from '@remix-run/react'
-import {captureException} from '@sentry/remix'
 import {capitalCase} from 'change-case'
 import {isBefore} from 'date-fns'
 import {fromZonedTime} from 'date-fns-tz'
@@ -442,7 +441,6 @@ export async function action({request, params}: ActionFunctionArgs) {
 		}
 	} catch (e) {
 		setAppsignalError(e)
-		captureException(e)
 		return data(
 			{
 				status: 'error',

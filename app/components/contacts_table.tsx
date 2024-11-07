@@ -165,7 +165,7 @@ export function ContactsTable({
 								<DropdownMenuItem
 									asChild
 									key={column}
-									className="justify-between w-full gap-3"
+									className="justify-between w-full gap-3 hover:bg-secondary-100"
 									onSelect={handleOnClick}
 								>
 									<button type="button" data-value={column}>

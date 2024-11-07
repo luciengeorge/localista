@@ -1,4 +1,3 @@
-import {captureException} from '@sentry/remix'
 import {runs, task} from '@trigger.dev/sdk/v3'
 import {isEqual} from 'date-fns'
 import {setAppsignalError} from '~/utils/appsignal.server'
@@ -49,7 +48,6 @@ export const upsertCommunicationTask = task({
 			const run = await runs.retrieve(communication.triggerTaskId)
 			if ('error' in run) {
 				setAppsignalError(run.error)
-				captureException(run.error)
 				return
 			}
 

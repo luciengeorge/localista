@@ -1,6 +1,5 @@
 import {vitePlugin as remix} from '@remix-run/dev'
 import dsv from '@rollup/plugin-dsv'
-import {sentryVitePlugin} from '@sentry/vite-plugin'
 import {flatRoutes} from 'remix-flat-routes'
 import {defineConfig} from 'vite'
 import {envOnlyMacros} from 'vite-env-only'
@@ -49,11 +48,6 @@ export default defineConfig({
 		tsconfigPaths(),
 		envOnlyMacros(),
 		dsv(),
-		sentryVitePlugin({
-			authToken: process.env.SENTRY_AUTH_TOKEN,
-			org: 'localista-ak',
-			project: 'localista',
-		}),
 	],
 	build: {
 		sourcemap: process.env.NODE_ENV !== 'production',

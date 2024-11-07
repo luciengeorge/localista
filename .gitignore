@@ -21,7 +21,5 @@ server.key
 .cache
 .npmrc
 
-.env.sentry-build-plugin
-
 # to ignore folder for personal md notes
 /notes
