@@ -104,7 +104,7 @@ export function Navbar() {
 								tooltip="Home"
 								asChild
 								size="lg"
-								className="aspect-square w-12 shrink-0 flex items-center justify-center"
+								className="aspect-square w-12 shrink-0 flex items-center justify-center group/logo"
 							>
 								<NavLink
 									to="/"
