@@ -203,7 +203,7 @@ export default function Events() {
 							</div>
 						</>
 					) : (
-						<div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-10">
+						<div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6 md:gap-10">
 							{events.map(event => (
 								<EventCard key={event.id} event={event} locale={locale} />
 							))}
