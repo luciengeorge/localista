@@ -24,21 +24,21 @@ import {
 	CommandList,
 } from './ui/command'
 import {DialogTitle} from './ui/dialog'
+import {useSidebar} from './ui/sidebar'
 
 export function CommandMenu({
 	open,
 	setOpen,
-	setSheetOpen,
 }: {
 	open: boolean
 	setOpen: React.Dispatch<React.SetStateAction<boolean>>
-	setSheetOpen?: React.Dispatch<React.SetStateAction<boolean>>
 }) {
 	const eventsFetcher = useFetcher<typeof eventsLoader>()
 	const groupsFetcher = useFetcher<typeof groupsLoader>()
 	const loading =
 		eventsFetcher.state === 'loading' || groupsFetcher.state === 'loading'
 	const navigate = useNavigate()
+	const {isMobile, setOpenMobile} = useSidebar()
 	const groups = [
 		{
 			name: 'Pages',
@@ -80,11 +80,13 @@ export function CommandMenu({
 
 	const handleOnClick = useCallback(
 		(to: string) => {
-			setSheetOpen?.(false)
+			if (isMobile) {
+				setOpenMobile(false)
+			}
 			setOpen(false)
 			navigate(to)
 		},
-		[navigate, setOpen, setSheetOpen],
+		[isMobile, navigate, setOpen, setOpenMobile],
 	)
 
 	useEffect(() => {
