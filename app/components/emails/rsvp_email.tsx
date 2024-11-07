@@ -110,11 +110,12 @@ export function RsvpEmail({rsvp, event, token, qrCodeUrl}: RsvpEmailProps) {
 							<Img src={qrCodeUrl} style={qrCode} />
 						</Section>
 					) : null}
-					<Text>
+
+					<Section style={eventLinkContainer}>
 						<Link href={eventUrl} style={buttonStyle}>
 							Click here to view the event details.
 						</Link>
-					</Text>
+					</Section>
 
 					<Section>
 						<Row style={footerLogos}>
@@ -249,7 +250,12 @@ const main = {
 		"-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif",
 }
 
-// inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:!outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary !text-white shadow hover:bg-primary/90
+const eventLinkContainer = {
+	display: 'flex',
+	alignItems: 'center',
+	justifyContent: 'center',
+}
+
 const buttonStyle = {
 	display: 'inline-flex',
 	alignItems: 'center',
@@ -260,7 +266,6 @@ const buttonStyle = {
 	background: '#EA570C',
 	color: '#ffffff',
 	padding: '0.5rem 1rem',
-	width: '100%',
 }
 
 const container = {
