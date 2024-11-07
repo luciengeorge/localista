@@ -1,4 +1,3 @@
-import {captureException} from '@sentry/remix'
 import {task} from '@trigger.dev/sdk/v3'
 import {setAppsignalError} from '~/utils/appsignal.server'
 import {prisma} from '~/utils/db.server'
@@ -80,7 +79,6 @@ export const saveEmailToDbTask = task({
 			return emailRecord
 		} catch (error) {
 			setAppsignalError(error)
-			captureException(error)
 			if (retries <= 3) {
 				void saveEmailToDbTask.trigger(
 					{messageId, accountId, userId, test, retries: retries + 1},

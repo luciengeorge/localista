@@ -23,7 +23,7 @@ export function ContactAvatar({
 			/>
 			<AvatarFallback
 				className={cn(
-					'bg-secondary-100 shrink-0 rounded-full size-full font-affect',
+					'bg-secondary-100 shrink-0 rounded-full size-full font-heading',
 					fallbackClassName,
 				)}
 			>

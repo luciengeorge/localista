@@ -20,7 +20,6 @@ import {
 } from '@prisma/client'
 import {type ActionFunctionArgs} from '@remix-run/node'
 import {Link, data, useActionData} from '@remix-run/react'
-import {captureException} from '@sentry/remix'
 import {AnimatePresence, motion} from 'framer-motion'
 import {ParseError, parsePhoneNumber} from 'libphonenumber-js/min'
 import {isValidPhoneNumber} from 'react-phone-number-input'
@@ -127,7 +126,6 @@ function getParsedPhoneNumber(phone?: string | null) {
 		return parsePhoneNumber(phone)
 	} catch (error) {
 		captureError(error)
-		captureException(error)
 		if (error instanceof ParseError) {
 			return null
 		}

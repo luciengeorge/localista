@@ -13,13 +13,10 @@ import {
 	redirect,
 	Scripts,
 	ScrollRestoration,
-	useFetcher,
 	useLoaderData,
 	useLocation,
 	useRouteError,
 } from '@remix-run/react'
-import * as Sentry from '@sentry/browser'
-import {captureRemixErrorBoundaryError, withSentry} from '@sentry/remix'
 import {NuqsAdapter} from 'nuqs/adapters/remix'
 import posthog from 'posthog-js'
 import {useCallback, useEffect} from 'react'
@@ -27,7 +24,6 @@ import {AuthenticityTokenProvider} from 'remix-utils/csrf/react'
 import {HoneypotProvider} from 'remix-utils/honeypot/react'
 import {Toaster} from 'sonner'
 import coverAssetUrl from '~/assets/images/cover.png?url'
-import fontAssetUrl from '~/assets/stylesheets/font.css?url'
 import globalStylesheetUrl from '~/assets/stylesheets/global.css?url'
 import tableAssetUrl from '~/assets/stylesheets/table.css?url'
 import tailwindStylesheetUrl from '~/assets/stylesheets/tailwind.css?url'
@@ -43,31 +39,18 @@ import {getToast} from '~/utils/cookies/toast.server.ts'
 import {getEnv} from '~/utils/env.server.ts'
 import {honeypot} from '~/utils/honeypot.server.ts'
 import {cn, combineHeaders} from '~/utils/misc'
+import {SidebarProvider, SidebarTrigger} from './components/ui/sidebar'
 import {useCurrentBreakpoint} from './hooks/use_breakpoint'
-import {
-	navbarFetcherKey,
-	type action as navAction,
-	type loader as navLoader,
-} from './routes/api+/nav'
 import {EVENTS_PATH_REGEX} from './routes/events+'
 import {EVENT_PUBLIC_PATH_REGEX} from './routes/events+/p.$id'
 import {appsignal, captureError} from './utils/appsignal.client'
 import {getClient} from './utils/client.server'
-import {navbarStorage, navCookieKey} from './utils/cookies/navbar.server'
+import {getNavbarCookieValue} from './utils/cookies/navbar.server'
 import {prisma} from './utils/db.server'
 import {getFontStyleTagContents} from './utils/fonts'
 
 const PROD_DOMAIN = 'https://app.localista.ai'
 const BLOG_DOMAIN = 'https://localista.ai/blog'
-
-export function useNavbarCollapsed() {
-	const data = useLoaderData<typeof navLoader>()
-	const fetcher = useFetcher<typeof navAction>({key: navbarFetcherKey})
-	const collapsed = fetcher?.formData?.get('collapsed')
-	if (collapsed !== null && collapsed !== undefined) return collapsed === 'true'
-
-	return data.navbarCollapsed ?? false
-}
 
 export const links: LinksFunction = () => {
 	return [
@@ -103,10 +86,6 @@ export const links: LinksFunction = () => {
 			color: '#d25001',
 		},
 		{rel: 'stylesheet', href: tailwindStylesheetUrl},
-		{
-			rel: 'stylesheet',
-			href: fontAssetUrl,
-		},
 		{
 			rel: 'stylesheet',
 			href: globalStylesheetUrl,
@@ -221,7 +200,6 @@ export async function loader({request}: LoaderFunctionArgs) {
 			userId: user?.id,
 			clientId: client?.id,
 		})
-		Sentry.setUser({id: user?.id, email: user?.email})
 	}
 	const {toast, headers: toastHeaders} = await getToast(request)
 	const [csrfToken, csrfCookieHeader] = await csrf.commitToken(request)
@@ -243,10 +221,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 		path.includes('onboarding') ||
 		path.includes('verify')
 	const isEventsIndexPage = Boolean(eventsIndexMatch)
-	const navbarSession = await navbarStorage.getSession(
-		request.headers.get('cookie'),
-	)
-	const navbarCollapsed = navbarSession.get(navCookieKey) as boolean
+	const navbarCollapsed = getNavbarCookieValue(request)
 	const pathWithSearchParams = [path, searchParams.toString()]
 		.filter(Boolean)
 		.join('?')
@@ -389,6 +364,7 @@ function App() {
 		fontStyleTagContents,
 		bodyBgColor,
 		client,
+		navbarCollapsed,
 	} = useLoaderData<typeof loader>()
 	const breakpoint = useCurrentBreakpoint()
 	const location = useLocation()
@@ -429,23 +405,28 @@ function App() {
 			fontStyleTagContents={fontStyleTagContents}
 		>
 			{toast ? <ShowToast toast={toast} /> : null}
-			<div className="flex w-dvw">
-				{!isPublicEventPage ? <Navbar user={user} /> : null}
-				<div className="w-full mt-16 md:mt-0">
-					<main className="flex flex-col mx-auto max-w-screen-3xl min-h-full">
-						<div
-							className={cn(
-								'p-4 sm:p-6 lg:p-8 relative flex flex-col grow min-fullscreen',
-								{
-									'items-center justify-center': isAuthRoute,
-								},
-							)}
-						>
-							<Outlet />
-						</div>
-					</main>
+			<SidebarProvider defaultOpen={navbarCollapsed}>
+				<div className="flex w-dvw">
+					{!isPublicEventPage ? <Navbar /> : null}
+					<div className="w-full">
+						<main className="flex flex-col mx-auto max-w-screen-3xl min-h-full relative">
+							{user ? (
+								<SidebarTrigger className="absolute top-3 left-3 z-50" />
+							) : null}
+							<div
+								className={cn(
+									'p-4 sm:p-6 lg:p-8 relative flex flex-col grow min-fullscreen mt-6',
+									{
+										'items-center justify-center': isAuthRoute,
+									},
+								)}
+							>
+								<Outlet />
+							</div>
+						</main>
+					</div>
 				</div>
-			</div>
+			</SidebarProvider>
 			{env.MODE === 'development' && breakpoint ? (
 				<div className="fixed z-[100] bottom-2 right-2 size-8 text-white bg-secondary-800 rounded-full flex items-center justify-center text-xs uppercase">
 					{breakpoint}
@@ -455,7 +436,7 @@ function App() {
 	)
 }
 
-function AppWithProviders() {
+export default function AppWithProviders() {
 	const data = useLoaderData<typeof loader>()
 	const fallback = useCallback(() => <ErrorBoundary />, [])
 	return (
@@ -471,13 +452,10 @@ function AppWithProviders() {
 	)
 }
 
-export default withSentry(AppWithProviders)
-
 export function ErrorBoundary() {
 	const error = useRouteError()
 
 	captureError?.(error)
-	captureRemixErrorBoundaryError(error)
 	return (
 		<Document>
 			<GeneralErrorBoundary

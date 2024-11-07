@@ -26,8 +26,6 @@ export const schema = z.object({
 	GOOGLE_CLIENT_ID: z.string(),
 	GOOGLE_CLIENT_SECRET: z.string(),
 	EMAIL_ENGINE_TOKEN: z.string(),
-	SENTRY_DSN: z.string(),
-	SENTRY_AUTH_TOKEN: z.string(),
 	AWS_ACCESS_KEY: z.string(),
 	AWS_SECRET_ACCESS_KEY: z.string(),
 	PASSCREATOR_API_KEY: z.string(),
@@ -70,7 +68,6 @@ export function init(config?: Record<string, any>) {
 export function getEnv() {
 	return {
 		MODE: process.env.NODE_ENV,
-		SENTRY_DSN: process.env.SENTRY_DSN,
 		POSTHGOG_PROJECT_ID: process.env.POSTHGOG_PROJECT_ID,
 		APPSIGNAL_FRONTEND_KEY: process.env.APPSIGNAL_FRONTEND_KEY,
 	}

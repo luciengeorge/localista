@@ -165,7 +165,7 @@ export function ContactsTable({
 								<DropdownMenuItem
 									asChild
 									key={column}
-									className="justify-between w-full gap-3"
+									className="justify-between w-full gap-3 hover:bg-secondary-100"
 									onSelect={handleOnClick}
 								>
 									<button type="button" data-value={column}>
@@ -253,7 +253,7 @@ export function ContactsTable({
 										<TableHead className="th" scope="col">
 											<Button
 												variant="link"
-												className="gap-2 px-0 font-affect"
+												className="gap-2 px-0"
 												onClick={() => setCustomFieldDialogOpen(true)}
 											>
 												<span className="">Add column</span>{' '}

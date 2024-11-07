@@ -8,7 +8,6 @@ import {
 	type Template,
 	type User,
 } from '@prisma/client'
-import {captureException} from '@sentry/remix'
 import {task} from '@trigger.dev/sdk/v3'
 import {format, getTime} from 'date-fns'
 import {convert} from 'html-to-text'
@@ -120,7 +119,6 @@ export const sendEmailTask = task({
 					data: {campaignSentAt: null},
 				})
 				setAppsignalError(response)
-				captureException(response.error)
 				return
 			}
 			const result = await saveEmailToDbTask.triggerAndWait({
@@ -148,11 +146,9 @@ export const sendEmailTask = task({
 				})
 				.catch(e => {
 					setAppsignalError(e)
-					captureException(e)
 				})
 		} catch (e) {
 			setAppsignalError(e)
-			captureException(e)
 		}
 	},
 })
