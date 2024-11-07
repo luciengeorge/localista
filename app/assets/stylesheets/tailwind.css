@@ -97,7 +97,7 @@
 	}
 
 	h2 {
-		@apply text-lg sm:text-2xl;
+		@apply text-xl sm:text-2xl;
 		font-family: 'Affect';
 	}
 
