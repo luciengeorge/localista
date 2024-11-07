@@ -408,14 +408,14 @@ function App() {
 			<SidebarProvider defaultOpen={navbarCollapsed}>
 				<div className="flex w-dvw">
 					{!isPublicEventPage ? <Navbar /> : null}
-					<div className="w-full">
-						<main className="flex flex-col mx-auto max-w-screen-3xl min-h-full relative">
-							{user ? (
-								<SidebarTrigger className="absolute top-3 left-3 z-50" />
-							) : null}
+					<div className="w-full relative">
+						{user ? (
+							<SidebarTrigger className="absolute top-3 left-3 z-50" />
+						) : null}
+						<main className="flex flex-col mx-auto max-w-screen-3xl min-h-full">
 							<div
 								className={cn(
-									'p-4 sm:p-6 lg:p-8 relative flex flex-col grow min-fullscreen mt-6',
+									'p-4 sm:p-6 lg:p-8 flex flex-col grow min-fullscreen mt-12 sm:mt-10 lg:mt-8',
 									{
 										'items-center justify-center': isAuthRoute,
 									},

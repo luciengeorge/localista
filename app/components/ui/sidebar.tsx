@@ -1,6 +1,7 @@
+import {Menu02Icon} from '@hugeicons/react'
 import {Slot} from '@radix-ui/react-slot'
 import {type VariantProps, cva} from 'class-variance-authority'
-import {PanelLeft} from 'lucide-react'
+import {PanelLeftClose, PanelLeftOpen} from 'lucide-react'
 import * as React from 'react'
 import {Button} from '~/components/ui/button'
 import {Input} from '~/components/ui/input'
@@ -266,7 +267,8 @@ const SidebarTrigger = React.forwardRef<
 	React.ElementRef<typeof Button>,
 	React.ComponentProps<typeof Button>
 >(({className, onClick, ...props}, ref) => {
-	const {toggleSidebar} = useSidebar()
+	const {toggleSidebar, isMobile, state} = useSidebar()
+	const isCollapsed = state === 'collapsed'
 
 	return (
 		<Button
@@ -274,14 +276,24 @@ const SidebarTrigger = React.forwardRef<
 			data-sidebar="trigger"
 			variant="ghost"
 			size="icon"
-			className={cn('h-7 w-7', className)}
+			className={cn(
+				'size-9 p-2',
+				isMobile ? 'bg-secondary-100' : 'hover:bg-secondary-100',
+				className,
+			)}
 			onClick={event => {
 				onClick?.(event)
 				toggleSidebar()
 			}}
 			{...props}
 		>
-			<PanelLeft />
+			{isMobile ? (
+				<Menu02Icon />
+			) : isCollapsed ? (
+				<PanelLeftOpen />
+			) : (
+				<PanelLeftClose />
+			)}
 			<span className="sr-only">Toggle Sidebar</span>
 		</Button>
 	)
