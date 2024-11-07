@@ -8,7 +8,7 @@ export function TeamMember({
 	user,
 	currentUser,
 }: {
-	user: Pick<User, 'id' | 'email' | 'firstName' | 'lastName'>
+	user: Pick<User, 'id' | 'email' | 'firstName' | 'lastName' | 'role'>
 	currentUser: Pick<User, 'id' | 'email'> & {
 		client: Pick<Client, 'id'>
 	}
@@ -21,6 +21,9 @@ export function TeamMember({
 			</TableCell>
 			<TableCell className="td" data-label="Email">
 				{user.email}
+			</TableCell>
+			<TableCell className="td" data-label="Role">
+				{user.role}
 			</TableCell>
 			<TableCell className="td !text-end" data-label="Actions">
 				{user.id === currentUser.id ? null : (

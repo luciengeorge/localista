@@ -5,7 +5,7 @@
 	overflow-x: auto;
 
 	& th {
-		@apply bg-accent;
+		@apply bg-accent font-heading;
 	}
 
 	& tr {

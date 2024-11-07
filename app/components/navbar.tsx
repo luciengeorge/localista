@@ -6,10 +6,11 @@ import {
 	Search02Icon,
 	Settings01Icon,
 	UserGroupIcon,
+	UserIcon,
 	UserMultipleIcon,
 } from '@hugeicons/react'
 import {NavLink, useLoaderData} from '@remix-run/react'
-import {ChevronUp, User2} from 'lucide-react'
+import {ChevronUp} from 'lucide-react'
 import {useState} from 'react'
 import {match} from 'ts-pattern'
 import {type loader as rootLoader} from '~/root'
@@ -96,7 +97,7 @@ export function Navbar() {
 
 	return (
 		<>
-			<Sidebar collapsible="icon">
+			<Sidebar collapsible="icon" variant="floating">
 				<SidebarHeader>
 					<SidebarMenu>
 						<SidebarMenuItem className="flex items-center gap-3 overflow-hidden">
@@ -162,6 +163,7 @@ export function Navbar() {
 											.with({type: 'button'}, item => (
 												<SidebarMenuButton
 													onClick={() => setOpen(prev => !prev)}
+													tooltip="Search ⌘K"
 												>
 													<item.Icon />
 													<span className="font-heading uppercase">
@@ -182,7 +184,7 @@ export function Navbar() {
 							<DropdownMenu>
 								<DropdownMenuTrigger asChild>
 									<SidebarMenuButton className="gap-2" tooltip="Account">
-										<User2 />
+										<UserIcon />
 										<span className="text-ellipsis overflow-hidden text-nowrap font-heading uppercase">
 											{user.firstName}
 											{user.firstName[user.firstName.length - 1] === 's'

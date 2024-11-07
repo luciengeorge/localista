@@ -206,7 +206,7 @@ export default function GuestList() {
 						</TooltipProvider>
 					</div>
 				</div>
-				<H1 className="mb-3">Guestlist</H1>
+				<H1>Guestlist</H1>
 				<h2 className="text-sm font-semibold !mt-2">
 					View your guestlist for the event, check in guests & more
 				</h2>

@@ -44,14 +44,14 @@ const CommandInput = React.forwardRef<
 	React.ComponentPropsWithoutRef<typeof CommandPrimitive.Input>
 >(({className, ...props}, ref) => (
 	<div
-		className="flex items-center focus-within:border-gray-300 border-b border-gray-200 h-12 px-6"
+		className="flex items-center focus-within:border-secondary-300 border-b h-12 px-6"
 		cmdk-input-wrapper=""
 	>
-		<MagnifyingGlassIcon className="mr-2 h-4 w-4 shrink-0 opacity-50" />
+		<MagnifyingGlassIcon className="!size-6 shrink-0" />
 		<CommandPrimitive.Input
 			ref={ref}
 			className={cn(
-				'flex h-9 w-full border-0 bg-accent px-3 py-1 text-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-gray-400 focus:!border-input focus:!outline-none focus:!ring-0 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50',
+				'flex h-9 w-full border-0 bg-white rounded px-3 py-1 text-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium focus:!border-input focus:!outline-none focus:!ring-0 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50',
 				className,
 			)}
 			{...props}

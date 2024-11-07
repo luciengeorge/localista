@@ -20,6 +20,7 @@ export default defineConfig({
 			prismaExtension({
 				schema: 'prisma/schema.prisma',
 				migrate: true,
+				directUrlEnvVarName: 'DIRECT_URL',
 			}),
 		],
 		external: ['@appsignal/nodejs'],
