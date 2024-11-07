@@ -30,14 +30,6 @@ textarea {
 	scroll-snap-align: end;
 }
 
-.font-affect {
-	font-family: 'Affect';
-}
-
-.font-aeonik {
-	font-family: 'Aeonik';
-}
-
 @supports (height: 100dvh) {
 	.fullscreen {
 		height: 100dvh;

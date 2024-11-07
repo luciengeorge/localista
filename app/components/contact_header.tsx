@@ -74,7 +74,7 @@ export function ContactHeader({
 	return (
 		<>
 			<DropdownMenu>
-				<DropdownMenuTrigger className="flex items-center gap-3 !outline-0 !ring-0 font-affect">
+				<DropdownMenuTrigger className="flex items-center gap-3 !outline-0 !ring-0">
 					{capitalCase(column)}
 					{sortBy === sorting && direction === 'asc' ? (
 						<ArrowUp01Icon className="size-4" />
@@ -107,7 +107,10 @@ export function ContactHeader({
 						</>
 					) : null}
 					{hidingEnabled ? (
-						<DropdownMenuItem className="gap-3" onClick={handleOnClick}>
+						<DropdownMenuItem
+							className="gap-3 font-heading"
+							onClick={handleOnClick}
+						>
 							<ViewOffIcon className="size-4" /> Hide
 						</DropdownMenuItem>
 					) : null}

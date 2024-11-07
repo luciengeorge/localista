@@ -27,7 +27,6 @@ import {AuthenticityTokenProvider} from 'remix-utils/csrf/react'
 import {HoneypotProvider} from 'remix-utils/honeypot/react'
 import {Toaster} from 'sonner'
 import coverAssetUrl from '~/assets/images/cover.png?url'
-import fontAssetUrl from '~/assets/stylesheets/font.css?url'
 import globalStylesheetUrl from '~/assets/stylesheets/global.css?url'
 import tableAssetUrl from '~/assets/stylesheets/table.css?url'
 import tailwindStylesheetUrl from '~/assets/stylesheets/tailwind.css?url'
@@ -103,10 +102,6 @@ export const links: LinksFunction = () => {
 			color: '#d25001',
 		},
 		{rel: 'stylesheet', href: tailwindStylesheetUrl},
-		{
-			rel: 'stylesheet',
-			href: fontAssetUrl,
-		},
 		{
 			rel: 'stylesheet',
 			href: globalStylesheetUrl,

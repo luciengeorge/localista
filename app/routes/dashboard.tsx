@@ -70,7 +70,7 @@ export default function Dashboard() {
 			<div className="grid gap-4 grid-cols-2 grid-rows-2 w-full max-w-screen-lg mx-auto">
 				<Card className="relative flex flex-col gap-3 items-center justify-center">
 					<CardContent className="p-6">
-						<h3 className="text-mega tabular-nums font-aeonik">{rsvps}</h3>
+						<h3 className="text-mega tabular-nums font-body">{rsvps}</h3>
 						<span className="absolute bottom-3 left-3 font-semibold text-gray-500 uppercase">
 							Total RSVPs
 						</span>
@@ -78,7 +78,7 @@ export default function Dashboard() {
 				</Card>
 				<Card className="relative flex flex-col gap-3 items-center justify-center">
 					<CardContent className="p-6">
-						<h3 className="text-mega tabular-nums font-aeonik">{checkins}</h3>
+						<h3 className="text-mega tabular-nums font-body">{checkins}</h3>
 						<span className="absolute bottom-3 left-3 font-semibold text-gray-500 uppercase">
 							Event participations
 						</span>
@@ -86,7 +86,7 @@ export default function Dashboard() {
 				</Card>
 				<Card className="relative flex flex-col gap-3 items-center justify-center">
 					<CardContent className="p-6">
-						<h3 className="text-mega tabular-nums font-aeonik">{noshows}</h3>
+						<h3 className="text-mega tabular-nums font-body">{noshows}</h3>
 						<span className="absolute bottom-3 left-3 font-semibold text-gray-500 uppercase">
 							No shows
 						</span>
@@ -94,7 +94,7 @@ export default function Dashboard() {
 				</Card>
 				<Card className="relative flex flex-col gap-3 items-center justify-center">
 					<CardContent className="p-6">
-						<h3 className="text-mega tabular-nums font-aeonik">
+						<h3 className="text-mega tabular-nums font-body">
 							{noShowsPercentage}%
 						</h3>
 						<span className="absolute bottom-3 left-3 font-semibold text-gray-500 uppercase">

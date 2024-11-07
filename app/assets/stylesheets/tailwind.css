@@ -5,6 +5,8 @@
 @layer base {
 	:root {
 		--font-sans: Inter;
+		--font-heading: 'Affect';
+		--font-body: 'Aeonik';
 
 		--foreground-destructive: 345 82.7% 40.8%;
 
@@ -56,10 +58,27 @@
 		--destructive-foreground: 210 40% 98%;
 
 		--ring: 20.3 90.2% 48.2%;
-
 		--radius: 0.5rem;
-
 		--white: 0 0% 100%;
+
+		--sidebar-background: 0 0% 98.4%;
+		--sidebar-foreground: 0 0% 16.1%;
+		--sidebar-primary: 20.3 90.2% 48.2%;
+		--sidebar-primary-foreground: 0 0% 100%;
+		--sidebar-accent: 0 0% 93.7%;
+		--sidebar-accent-foreground: 0 0% 16.1%;
+		--sidebar-border: 0 0% 86.3%;
+		--sidebar-ring: 0 0% 86.3%;
+	}
+	.dark {
+		--sidebar-background: 240 5.9% 10%;
+		--sidebar-foreground: 240 4.8% 95.9%;
+		--sidebar-primary: 224.3 76.3% 48%;
+		--sidebar-primary-foreground: 0 0% 100%;
+		--sidebar-accent: 240 3.7% 15.9%;
+		--sidebar-accent-foreground: 240 4.8% 95.9%;
+		--sidebar-border: 240 3.7% 15.9%;
+		--sidebar-ring: 217.2 91.2% 59.8%;
 	}
 }
 
@@ -109,6 +128,11 @@
 		@apply text-sm;
 	}
 
+	a,
+	button {
+		@apply font-heading;
+	}
+
 	a {
 		@apply font-medium text-secondary-700 hover:text-primary;
 	}
@@ -139,5 +163,146 @@
 
 	*:focus {
 		outline: hsl(var(--primary-600)) auto 1px;
+	}
+}
+
+@layer base {
+	html {
+		font-family:
+			Aeonik,
+			Affect,
+			ui-sans-serif,
+			system-ui,
+			-apple-system,
+			BlinkMacSystemFont,
+			Segoe UI,
+			Roboto,
+			Helvetica Neue,
+			Arial,
+			Noto Sans,
+			sans-serif,
+			'Apple Color Emoji',
+			'Segoe UI Emoji',
+			Segoe UI Symbol,
+			'Noto Color Emoji';
+	}
+
+	@font-face {
+		font-family: 'Affect';
+		src: url('/fonts/affect.otf');
+		font-style: normal;
+		font-weight: 400;
+	}
+
+	@font-face {
+		font-family: 'Affect';
+		src: url('/fonts/affect_light.otf');
+		font-style: normal;
+		font-weight: 300;
+	}
+
+	@font-face {
+		font-family: 'Affect';
+		src: url('/fonts/affect_bold.otf');
+		font-style: normal;
+		font-weight: 700;
+	}
+
+	@font-face {
+		font-family: 'Aeonik';
+		src: url('/fonts/Aeonik-Air.otf');
+		font-style: normal;
+		font-weight: 100;
+	}
+
+	@font-face {
+		font-family: 'Aeonik';
+		src: url('/fonts/Aeonik-AirItalic.otf');
+		font-style: italic;
+		font-weight: 100;
+	}
+
+	@font-face {
+		font-family: 'Aeonik';
+		src: url('/fonts/Aeonik-Black.otf');
+		font-style: italic;
+		font-weight: 900;
+	}
+
+	@font-face {
+		font-family: 'Aeonik';
+		src: url('/fonts/Aeonik-BlackItalic.otf');
+		font-style: italic;
+		font-weight: 900;
+	}
+
+	@font-face {
+		font-family: 'Aeonik';
+		src: url('/fonts/Aeonik-Bold.otf');
+		font-style: normal;
+		font-weight: 700;
+	}
+
+	@font-face {
+		font-family: 'Aeonik';
+		src: url('/fonts/Aeonik-BoldItalic.otf');
+		font-style: italic;
+		font-weight: 700;
+	}
+
+	@font-face {
+		font-family: 'Aeonik';
+		src: url('/fonts/Aeonik-Light.otf');
+		font-style: normal;
+		font-weight: 300;
+	}
+
+	@font-face {
+		font-family: 'Aeonik';
+		src: url('/fonts/Aeonik-LightItalic.otf');
+		font-style: italic;
+		font-weight: 300;
+	}
+
+	@font-face {
+		font-family: 'Aeonik';
+		src: url('/fonts/Aeonik-Medium.otf');
+		font-style: normal;
+		font-weight: 500;
+	}
+
+	@font-face {
+		font-family: 'Aeonik';
+		src: url('/fonts/Aeonik-MediumItalic.otf');
+		font-style: italic;
+		font-weight: 500;
+	}
+
+	@font-face {
+		font-family: 'Aeonik';
+		src: url('/fonts/Aeonik-Regular.otf');
+		font-style: normal;
+		font-weight: 400;
+	}
+
+	@font-face {
+		font-family: 'Aeonik';
+		src: url('/fonts/Aeonik-RegularItalic.otf');
+		font-style: italic;
+		font-weight: 400;
+	}
+
+	@font-face {
+		font-family: 'Aeonik';
+		src: url('/fonts/Aeonik-Thin.otf');
+		font-style: normal;
+		font-weight: 200;
+	}
+
+	@font-face {
+		font-family: 'Aeonik';
+		src: url('/fonts/Aeonik-ThinItalic.otf');
+		font-style: italic;
+		font-weight: 200;
 	}
 }
