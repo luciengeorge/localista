@@ -35,5 +35,8 @@ jobs:
       - name: 🔬 Lint
         run: npm run lint
 
+      - name: Generate Prisma Client and SQL Types
+        run: npx prisma generate --sql
+
       - name: 🔎 Type check
         run: npm run typecheck --if-present
