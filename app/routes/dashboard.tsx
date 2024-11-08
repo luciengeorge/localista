@@ -27,7 +27,6 @@ import {
 	CardHeader,
 	CardTitle,
 } from '~/components/ui/card'
-import {EmptyLabel} from '~/components/ui/chart'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 
@@ -181,7 +180,6 @@ export default function Dashboard() {
 									fill="currentColor"
 									radius={[4, 4, 0, 0]}
 									className="fill-primary"
-									label={<EmptyLabel />}
 								/>
 								<Customized
 									component={() => {
