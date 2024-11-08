@@ -51,11 +51,11 @@ export function ContactPanel() {
 					<div className="divide-y divide-gray-200">
 						<SheetHeader className="mt-6">
 							<div className="pb-6">
-								<div className="h-24 bg-accent sm:h-20 lg:h-28" />
+								<div className="h-24 bg-secondary-100 sm:h-20 lg:h-28" />
 								<div className="-mt-12 flow-root px-4 sm:-mt-8 sm:flex sm:items-end sm:px-6 lg:-mt-16">
 									<div>
 										<div className="-m-1 flex">
-											<div className="inline-flex overflow-hidden rounded-lg border-4 border-accent h-24 w-24 flex-shrink-0 sm:h-40 sm:w-40 lg:h-48 lg:w-48 bg-white items-center justify-center">
+											<div className="inline-flex overflow-hidden rounded-lg border-4 border-secondary-100 h-24 w-24 flex-shrink-0 sm:h-40 sm:w-40 lg:h-48 lg:w-48 bg-white items-center justify-center">
 												{loading ? null : (
 													<ContactAvatar
 														contact={contact}

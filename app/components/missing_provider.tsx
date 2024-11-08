@@ -1,7 +1,11 @@
 import {Alert01Icon} from '@hugeicons/react'
+import {match} from 'ts-pattern'
 import {icons} from '~/routes/settings+'
 import {cn} from '~/utils/misc'
+import {CustomerIoOnboarding} from './customer_io_onboarding'
 import {
+	CUSTOMER_IO_PROVIDER_NAME,
+	EMAIL_PROVIDER_NAME,
 	ProviderConnectionForm,
 	ProviderNameSchema,
 } from './provider_connection_form'
@@ -40,13 +44,19 @@ export function MissingProvider({provider}: {provider: string}) {
 				</div>
 			</CardHeader>
 			<CardContent className="flex items-center justify-end">
-				{providerName === 'email' ? (
-					<ProviderConnectionForm providerName={providerName} type="Connect" />
-				) : (
-					<div className="h-9 px-4 py-2 flex items-center justify-center">
-						<span className="italic text-gray-400">Coming soon...</span>
-					</div>
-				)}
+				{match(providerName)
+					.with(EMAIL_PROVIDER_NAME, () => (
+						<ProviderConnectionForm
+							providerName={providerName}
+							type="Connect"
+						/>
+					))
+					.with(CUSTOMER_IO_PROVIDER_NAME, () => <CustomerIoOnboarding />)
+					.otherwise(() => (
+						<div className="h-9 px-4 py-2 flex items-center justify-center">
+							<span className="italic text-gray-400">Coming soon...</span>
+						</div>
+					))}
 			</CardContent>
 		</Card>
 	)

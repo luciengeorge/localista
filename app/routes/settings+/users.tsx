@@ -199,73 +199,73 @@ export default function UserSettings() {
 					<Button onClick={() => setOpen(true)}>Onboard someone</Button>
 					<Dialog open={open} onOpenChange={setOpen}>
 						<DialogContent>
-							<div>
-								<div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary-100">
+							<div className="sm:flex sm:items-center">
+								<div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-secondary-100 sm:mx-0">
 									<UserAdd01Icon className="size-6 text-primary" />
 								</div>
-								<div className="mt-3 text-center sm:mt-5">
+								<div className="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left">
 									<DialogHeader>
-										<DialogTitle className="text-center">
+										<DialogTitle>
 											Onboard someone to your organization
 										</DialogTitle>
 									</DialogHeader>
-									<Form method="POST" {...getFormProps(form)}>
-										<div className="mt-2 text-left">
-											<AuthenticityTokenInput />
-											<HoneypotInputs />
-											<Field
-												inputProps={{
-													...getInputProps(fields.email, {
-														type: 'email',
-													}),
-													autoFocus: true,
-													placeholder: `john@gmail.com`,
-												}}
-												labelProps={{
-													htmlFor: fields.email.id,
-													children: 'Email',
-												}}
-												errors={fields.email.errors}
-												ref={ref}
-											/>
-											<input
-												{...getInputProps(fields[redirectToQueryParam], {
-													type: 'hidden',
-												})}
-											/>
-
-											<ErrorList errors={form.errors} />
-										</div>
-										<div className="mt-5 sm:mt-6 sm:grid sm:grid-flow-row-dense sm:grid-cols-2 sm:gap-3">
-											<Button
-												type="submit"
-												disabled={isPending}
-												className="gap-3 order-2"
-												variant={
-													Boolean(form.errors?.length) ||
-													Boolean(fields.email.errors?.length)
-														? 'destructive'
-														: 'primary'
-												}
-											>
-												<span className="flex gap-2 items-center justify-center">
-													Onboard
-												</span>
-												{isLoading ? null : <SentIcon className="size-4" />}
-												<Spinner active={isLoading} />
-											</Button>
-											<Button
-												type="button"
-												variant="default"
-												className="order-1"
-												onClick={() => setOpen(false)}
-											>
-												Cancel
-											</Button>
-										</div>
-									</Form>
 								</div>
 							</div>
+							<Form method="POST" {...getFormProps(form)}>
+								<div className="mt-2 text-left">
+									<AuthenticityTokenInput />
+									<HoneypotInputs />
+									<Field
+										inputProps={{
+											...getInputProps(fields.email, {
+												type: 'email',
+											}),
+											autoFocus: true,
+											placeholder: `john@gmail.com`,
+										}}
+										labelProps={{
+											htmlFor: fields.email.id,
+											children: 'Email',
+										}}
+										errors={fields.email.errors}
+										ref={ref}
+									/>
+									<input
+										{...getInputProps(fields[redirectToQueryParam], {
+											type: 'hidden',
+										})}
+									/>
+
+									<ErrorList errors={form.errors} />
+								</div>
+								<div className="mt-5 sm:mt-6 sm:grid sm:grid-flow-row-dense sm:grid-cols-2 sm:gap-3">
+									<Button
+										type="submit"
+										disabled={isPending}
+										className="gap-3 order-2"
+										variant={
+											Boolean(form.errors?.length) ||
+											Boolean(fields.email.errors?.length)
+												? 'destructive'
+												: 'primary'
+										}
+									>
+										<span className="flex gap-2 items-center justify-center">
+											Onboard
+										</span>
+										{isLoading ? null : <SentIcon className="size-4" />}
+										<Spinner active={isLoading} />
+									</Button>
+									<Button
+										type="button"
+										variant="default"
+										className="order-1"
+										onClick={() => setOpen(false)}
+									>
+										Cancel
+									</Button>
+								</div>
+							</Form>
 						</DialogContent>
 					</Dialog>
 				</div>

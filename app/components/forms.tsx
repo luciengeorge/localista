@@ -75,7 +75,7 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 
 		return (
 			<div className={className}>
-				<div>
+				<div className="text-left">
 					<Label htmlFor={id} {...labelProps} />
 					{required && type !== 'hidden' && labelProps.children ? (
 						<abbr

@@ -177,7 +177,7 @@ app.use(
 					'https://www.google.com/',
 					'https://editor.unlayer.com/',
 				],
-				'media-src': ["'self'"],
+				'media-src': ["'self'", 'https://res.cloudinary.com/'],
 				'form-action': ["'self'", 'https://*.instagram.com'],
 				'worker-src': ["'self'", 'blob:'],
 			},

@@ -805,7 +805,7 @@ export default function PublicEvent() {
 									</DialogTrigger>
 									<DialogContent>
 										<DialogHeader className="flex-row items-center gap-3">
-											<div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-primary-100 sm:mx-0 sm:h-10 sm:w-10">
+											<div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-secondary-100">
 												<Calendar03Icon
 													className="size-6 text-primary-600"
 													aria-hidden="true"
