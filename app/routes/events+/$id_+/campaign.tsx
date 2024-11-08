@@ -201,7 +201,7 @@ export default function Campaign() {
 					<ArrowLeft01Icon className="size-4" /> Back to guests
 				</Link>
 			</div>
-			<H1 className="mb-3">Build your campaign</H1>
+			<H1>Build your campaign</H1>
 			{slug ? null : (
 				<h2 className="text-lg font-semibold !mt-2">
 					Choose the channel for which you want to build out a template.

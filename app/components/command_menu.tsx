@@ -133,7 +133,7 @@ export function CommandMenu({
 									>
 										<Link
 											to={item.to}
-											className="w-full h-full px-2 py-3 !text-inherit flex items-center gap-4 hover:bg-accent"
+											className="w-full h-full px-2 py-3 !text-inherit flex items-center gap-4 hover:bg-secondary-100 rounded-lg"
 											prefetch="intent"
 										>
 											<item.Icon className="size-4" />

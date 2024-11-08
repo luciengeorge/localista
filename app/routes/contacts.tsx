@@ -257,7 +257,7 @@ export default function Contacts() {
 
 	return (
 		<div className="flex flex-col">
-			<H1 className="mb-10">Contacts</H1>
+			<H1>Contacts</H1>
 			<ContactsTable
 				contacts={contacts}
 				hiddenColumns={hiddenColumns}

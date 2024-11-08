@@ -1,8 +1,32 @@
+import {
+	InboxDownloadIcon,
+	PercentIcon,
+	UserGroupIcon,
+	UserRemove02Icon,
+} from '@hugeicons/react'
 import {Rsvp} from '@prisma/client'
+import {getCheckinsByCheckedInAtMonth} from '@prisma/client/sql'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {useLoaderData} from '@remix-run/react'
+import {format} from 'date-fns'
+import pluralize from 'pluralize'
+import {
+	Bar,
+	BarChart,
+	Customized,
+	ResponsiveContainer,
+	Text,
+	XAxis,
+	YAxis,
+} from 'recharts'
 import {H1} from '~/components/h1'
-import {Card, CardContent} from '~/components/ui/card'
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+} from '~/components/ui/card'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 
@@ -57,53 +81,161 @@ export async function loader({request}: LoaderFunctionArgs) {
 		},
 	})
 
+	const events = await prisma.event.findMany({
+		where: {clientId: client.id, endDate: {gte: new Date()}},
+		select: {
+			id: true,
+			title: true,
+			user: {select: {id: true, firstName: true, lastName: true}},
+			_count: {select: {guests: true}},
+		},
+		orderBy: {startDate: 'desc'},
+	})
+
+	const checkInsPerMonth = await prisma.$queryRawTyped(
+		getCheckinsByCheckedInAtMonth(),
+	)
+
 	const noShowsPercentage = noshows / rsvps
-	return {rsvps, checkins, noshows, noShowsPercentage}
+	return {rsvps, checkins, noshows, noShowsPercentage, events, checkInsPerMonth}
 }
 
 export default function Dashboard() {
-	const {rsvps, checkins, noshows, noShowsPercentage} =
-		useLoaderData<typeof loader>()
+	const {
+		rsvps,
+		checkins,
+		noshows,
+		noShowsPercentage,
+		events,
+		checkInsPerMonth,
+	} = useLoaderData<typeof loader>()
+
 	return (
-		<div className="flex flex-col justify-between grow">
-			<H1 className="mb-10">Dashboard</H1>
-			<div className="grid gap-4 grid-cols-2 grid-rows-2 w-full max-w-screen-lg mx-auto">
-				<Card className="relative flex flex-col gap-3 items-center justify-center">
-					<CardContent className="p-6">
-						<h3 className="text-mega tabular-nums font-body">{rsvps}</h3>
-						<span className="absolute bottom-3 left-3 font-semibold text-gray-500 uppercase">
-							Total RSVPs
-						</span>
+		<div className="flex flex-col grow gap-4">
+			<H1>Dashboard</H1>
+			<div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+				<Card>
+					<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+						<CardTitle className="text-sm font-medium">Total RSVPs</CardTitle>
+						<InboxDownloadIcon />
+					</CardHeader>
+					<CardContent>
+						<div className="text-2xl font-bold">{rsvps}</div>
 					</CardContent>
 				</Card>
-				<Card className="relative flex flex-col gap-3 items-center justify-center">
-					<CardContent className="p-6">
-						<h3 className="text-mega tabular-nums font-body">{checkins}</h3>
-						<span className="absolute bottom-3 left-3 font-semibold text-gray-500 uppercase">
-							Event participations
-						</span>
+				<Card>
+					<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+						<CardTitle className="text-sm font-medium">
+							Event Participations
+						</CardTitle>
+						<UserGroupIcon />
+					</CardHeader>
+					<CardContent>
+						<div className="text-2xl font-bold">{checkins}</div>
 					</CardContent>
 				</Card>
-				<Card className="relative flex flex-col gap-3 items-center justify-center">
-					<CardContent className="p-6">
-						<h3 className="text-mega tabular-nums font-body">{noshows}</h3>
-						<span className="absolute bottom-3 left-3 font-semibold text-gray-500 uppercase">
-							No shows
-						</span>
+				<Card>
+					<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+						<CardTitle className="text-sm font-medium">No Shows</CardTitle>
+						<UserRemove02Icon />
+					</CardHeader>
+					<CardContent>
+						<div className="text-2xl font-bold">{noshows}</div>
 					</CardContent>
 				</Card>
-				<Card className="relative flex flex-col gap-3 items-center justify-center">
-					<CardContent className="p-6">
-						<h3 className="text-mega tabular-nums font-body">
-							{noShowsPercentage}%
-						</h3>
-						<span className="absolute bottom-3 left-3 font-semibold text-gray-500 uppercase">
-							% of no shows
-						</span>
+				<Card>
+					<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+						<CardTitle className="text-sm font-medium">% of No Shows</CardTitle>
+						<PercentIcon />
+					</CardHeader>
+					<CardContent>
+						<div className="text-2xl font-bold">{noShowsPercentage}%</div>
 					</CardContent>
 				</Card>
 			</div>
-			<div />
+			<div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
+				<Card className="col-span-4">
+					<CardHeader>
+						<CardTitle>Check-ins per month</CardTitle>
+					</CardHeader>
+					<CardContent className="pl-2">
+						<ResponsiveContainer width="100%" height={350}>
+							<BarChart data={checkInsPerMonth}>
+								<XAxis
+									dataKey="month"
+									stroke="#888888"
+									fontSize={12}
+									tickLine={false}
+									axisLine={false}
+									tickFormatter={value => format(value, 'MMM yyyy')}
+								/>
+								<YAxis
+									stroke="#888888"
+									fontSize={12}
+									tickLine={false}
+									axisLine={false}
+								/>
+								<Bar
+									dataKey="total"
+									fill="currentColor"
+									radius={[4, 4, 0, 0]}
+									className="fill-primary"
+								/>
+								<Customized
+									component={() => {
+										return checkInsPerMonth.length === 0 ? (
+											<Text
+												style={{transform: `translate(50%, 50%)`}}
+												x={0}
+												textAnchor="middle"
+												verticalAnchor="middle"
+											>
+												No data available
+											</Text>
+										) : null
+									}}
+								/>
+							</BarChart>
+						</ResponsiveContainer>
+					</CardContent>
+				</Card>
+				<Card className="col-span-4 lg:col-span-3">
+					<CardHeader>
+						<CardTitle>Recent Events</CardTitle>
+						<CardDescription>
+							{events.length === 0 ? (
+								<>You have no upcoming events</>
+							) : (
+								<>You have {events.length} upcoming events</>
+							)}
+						</CardDescription>
+					</CardHeader>
+					<CardContent>
+						<div className="space-y-8">
+							{events.map(event => (
+								<div className="flex items-center" key={event.id}>
+									<div className="size-9 rounded-full bg-secondary-100 flex items-center justify-center text-sm font-heading">
+										{event.user.firstName[0]}
+										{event.user.lastName[0]}
+									</div>
+									<div className="ml-4 space-y-1">
+										<p className="text-sm font-medium leading-none">
+											{event.title}
+										</p>
+										<p className="text-sm text-muted-foreground">
+											Hosted by {event.user.firstName} {event.user.lastName}
+										</p>
+									</div>
+									<div className="ml-auto font-medium">
+										{event._count.guests}{' '}
+										{pluralize('guest', event._count.guests)}
+									</div>
+								</div>
+							))}
+						</div>
+					</CardContent>
+				</Card>
+			</div>
 		</div>
 	)
 }

@@ -80,7 +80,7 @@ export default function NewEvent() {
 		useLoaderData<typeof loader>()
 	return (
 		<>
-			<H1 className="mb-10">Enter your event details</H1>
+			<H1>Enter your event details</H1>
 			<EventForm
 				localTimezone={localTimezone}
 				timezones={timezones}

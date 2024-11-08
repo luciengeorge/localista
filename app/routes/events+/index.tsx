@@ -143,9 +143,9 @@ export default function Events() {
 
 	return (
 		<div className="flex flex-col grow gap-3">
-			<div className="flex items-center justify-between">
+			<div className="flex items-center justify-between mb-3">
 				<div className="sm:flex-auto">
-					<H1>Events</H1>
+					<H1 className="mb-0">Events</H1>
 				</div>
 
 				<Link to="./new" className={buttonVariants({variant: 'primary'})}>

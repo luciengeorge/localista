@@ -132,7 +132,7 @@ export default function Dashboard() {
 					{event.title}
 				</Link>
 			</h3>
-			<H1 className="mb-3">Dashboard</H1>
+			<H1>Dashboard</H1>
 
 			<div className="grid grid-cols-12 grid-rows-6 md:h-[1000px] lg:h-[750px] max-w-[1200px] gap-3 !mt-6">
 				<Card

@@ -87,8 +87,8 @@ export default function Groups() {
 	return (
 		<>
 			<div className="flex flex-col h-full grow">
-				<div className="sm:flex sm:items-center sm:justify-between mb-10">
-					<H1>Groups</H1>
+				<div className="sm:flex sm:items-center sm:justify-between mb-3">
+					<H1 className="mb-0">Groups</H1>
 					<Link to="./new" className={cn(buttonVariants({variant: 'primary'}))}>
 						New Group
 					</Link>

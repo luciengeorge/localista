@@ -35,6 +35,7 @@ export const schema = z.object({
 	APPSIGNAL_PUSH_API_KEY: z.string(),
 	APPSIGNAL_FRONTEND_KEY: z.string(),
 	EMAIL_ENGINE_WEBHOOK_SECRET: z.string(),
+	DIRECT_URL: z.string(),
 })
 
 declare global {
