@@ -5,7 +5,10 @@ import {
 	UserRemove02Icon,
 } from '@hugeicons/react'
 import {Rsvp} from '@prisma/client'
-import {getCheckinsByCheckedInAtMonth} from '@prisma/client/sql'
+import {
+	getCheckinsByCheckedInAtMonth,
+	getRsvpsByResponse,
+} from '@prisma/client/sql'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {useLoaderData} from '@remix-run/react'
 import {format} from 'date-fns'
@@ -14,6 +17,9 @@ import {
 	Bar,
 	BarChart,
 	Customized,
+	Label,
+	Pie,
+	PieChart,
 	ResponsiveContainer,
 	Text,
 	XAxis,
@@ -66,28 +72,37 @@ export async function loader({request}: LoaderFunctionArgs) {
 
 	const rsvps = await prisma.guest.count({
 		where: {
-			event: {clientId: client.id},
+			event: {clientId: client.id, draft: false},
 			OR: [{rsvp: Rsvp.YES}, {rsvp: Rsvp.MAYBE}],
 		},
 	})
 
+	const guestCount = await prisma.guest.count({
+		where: {
+			event: {clientId: client.id, draft: false},
+		},
+	})
+	const rsvpsByResponse = await prisma.$queryRawTyped(
+		getRsvpsByResponse(client.id),
+	)
+
 	const checkins = await prisma.guest.count({
 		where: {
-			event: {clientId: client.id},
+			event: {clientId: client.id, draft: false},
 			eventCheckIns: {some: {NOT: {checkedInAt: null}}},
 		},
 	})
 
 	const noshows = await prisma.guest.count({
 		where: {
-			event: {clientId: client.id},
+			event: {clientId: client.id, draft: false},
 			OR: [{rsvp: Rsvp.YES}, {rsvp: Rsvp.MAYBE}],
 			eventCheckIns: {none: {}},
 		},
 	})
 
 	const events = await prisma.event.findMany({
-		where: {clientId: client.id, endDate: {gte: new Date()}},
+		where: {clientId: client.id, endDate: {gte: new Date()}, draft: false},
 		select: {
 			id: true,
 			title: true,
@@ -98,11 +113,20 @@ export async function loader({request}: LoaderFunctionArgs) {
 	})
 
 	const checkInsPerMonth = await prisma.$queryRawTyped(
-		getCheckinsByCheckedInAtMonth(),
+		getCheckinsByCheckedInAtMonth(client.id),
 	)
 
 	const noShowsPercentage = noshows / rsvps
-	return {rsvps, checkins, noshows, noShowsPercentage, events, checkInsPerMonth}
+	return {
+		rsvps,
+		checkins,
+		noshows,
+		noShowsPercentage,
+		events,
+		checkInsPerMonth,
+		rsvpsByResponse,
+		guestCount,
+	}
 }
 
 export default function Dashboard() {
@@ -113,6 +137,8 @@ export default function Dashboard() {
 		noShowsPercentage,
 		events,
 		checkInsPerMonth,
+		rsvpsByResponse,
+		guestCount,
 	} = useLoaderData<typeof loader>()
 
 	return (
@@ -159,7 +185,7 @@ export default function Dashboard() {
 				</Card>
 			</div>
 			<div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
-				<Card className="col-span-4">
+				<Card className="col-span-4 lg:col-span-4 2xl:col-span-3">
 					<CardHeader>
 						<CardTitle>Check-ins per month</CardTitle>
 					</CardHeader>
@@ -223,7 +249,79 @@ export default function Dashboard() {
 						</ResponsiveContainer>
 					</CardContent>
 				</Card>
-				<Card className="col-span-4 lg:col-span-3">
+				<Card className="flex flex-col col-span-4 lg:col-span-3 2xl:col-span-2">
+					<CardHeader>
+						<CardTitle>RSVPs</CardTitle>
+					</CardHeader>
+					<CardContent className="flex-1 pb-0">
+						<ChartContainer
+							config={{
+								count: {
+									color: 'hsl(var(--primary))',
+								},
+								YES: {
+									label: 'GOING',
+									color: 'hsl(var(--primary))',
+								},
+								NO: {
+									label: 'NOT GOING',
+									color: 'hsl(var(--destructive))',
+								},
+								MAYBE: {
+									label: 'MAYBE',
+									color: 'hsl(var(--amber-600))',
+								},
+							}}
+							className="mx-auto aspect-square max-h-[250px]"
+						>
+							<PieChart>
+								<ChartTooltip
+									cursor={false}
+									content={<ChartTooltipContent hideLabel />}
+								/>
+								<Pie
+									data={rsvpsByResponse}
+									dataKey="count"
+									nameKey="rsvp"
+									fill="hsl(var(--primary))"
+									innerRadius={60}
+									strokeWidth={5}
+								>
+									<Label
+										content={({viewBox}) => {
+											if (viewBox && 'cx' in viewBox && 'cy' in viewBox) {
+												return (
+													<text
+														x={viewBox.cx}
+														y={viewBox.cy}
+														textAnchor="middle"
+														dominantBaseline="middle"
+													>
+														<tspan
+															x={viewBox.cx}
+															y={viewBox.cy}
+															className="fill-foreground text-3xl font-bold"
+														>
+															{guestCount}
+														</tspan>
+														<tspan
+															x={viewBox.cx}
+															y={(viewBox.cy || 0) + 24}
+															className="fill-muted-foreground"
+														>
+															Guests
+														</tspan>
+													</text>
+												)
+											}
+										}}
+									/>
+								</Pie>
+							</PieChart>
+						</ChartContainer>
+					</CardContent>
+				</Card>
+				<Card className="col-span-4 lg:col-span-7 2xl:col-span-2">
 					<CardHeader>
 						<CardTitle>Recent Events</CardTitle>
 						<CardDescription>
