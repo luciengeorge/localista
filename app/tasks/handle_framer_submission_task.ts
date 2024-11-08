@@ -2,6 +2,7 @@ import {type CustomField, CustomFieldDataType, Rsvp} from '@prisma/client'
 import {type InputJsonValue} from '@prisma/client/runtime/library'
 import {task} from '@trigger.dev/sdk/v3'
 import {camelCase, capitalCase} from 'change-case'
+import {RegionEU, TrackClient} from 'customerio-node'
 import stringSimilarity from 'string-similarity'
 import {z} from 'zod'
 import {setAppsignalError} from '~/utils/appsignal.server'
@@ -205,7 +206,7 @@ export const handleFramerSubmissionTask = task({
 
 		const event = await prisma.event.findUniqueOrThrow({
 			where: {id: eventId},
-			select: {id: true, clientId: true},
+			select: {id: true, clientId: true, title: true},
 		})
 
 		const contact = await prisma.contact.findUnique({
@@ -250,7 +251,7 @@ export const handleFramerSubmissionTask = task({
 
 		await handleCustomFields(event.clientId, newContact.id, otherFields)
 
-		await prisma.guest.upsert({
+		const guest = await prisma.guest.upsert({
 			where: {
 				eventId_contactId: {
 					eventId,
@@ -265,6 +266,39 @@ export const handleFramerSubmissionTask = task({
 			update: {
 				rsvp: Rsvp.YES,
 			},
+			select: {
+				id: true,
+				contact: {
+					select: {
+						email: true,
+						firstName: true,
+						lastName: true,
+					},
+				},
+			},
 		})
+		const cio = new TrackClient(
+			'30b80f370b3277191814',
+			'bbae665294c9cb160f62',
+			{
+				region: RegionEU,
+			},
+		)
+		cio
+			.identify(guest.id, {
+				email: guest.contact.email,
+				first_name: guest.contact.firstName,
+				last_name: guest.contact.lastName,
+			})
+			.then(() => {
+				cio.track(guest.id, {
+					name: 'rsvp',
+					data: {
+						event_id: event.id,
+						eventTitle: event.title,
+						rsvp: Rsvp.YES,
+					},
+				})
+			})
 	},
 })
