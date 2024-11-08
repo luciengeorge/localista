@@ -184,7 +184,7 @@ export default function Dashboard() {
 					</CardContent>
 				</Card>
 			</div>
-			<div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
+			<div className="grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-7">
 				<Card className="col-span-4 lg:col-span-4 2xl:col-span-3">
 					<CardHeader>
 						<CardTitle>Check-ins per month</CardTitle>
@@ -249,76 +249,92 @@ export default function Dashboard() {
 						</ResponsiveContainer>
 					</CardContent>
 				</Card>
-				<Card className="flex flex-col col-span-4 lg:col-span-3 2xl:col-span-2">
+				<Card className="col-span-4 lg:col-span-3 2xl:col-span-2">
 					<CardHeader>
 						<CardTitle>RSVPs</CardTitle>
 					</CardHeader>
 					<CardContent className="flex-1 pb-0">
-						<ChartContainer
-							config={{
-								count: {
-									color: 'hsl(var(--primary))',
-								},
-								YES: {
-									label: 'GOING',
-									color: 'hsl(var(--primary))',
-								},
-								NO: {
-									label: 'NOT GOING',
-									color: 'hsl(var(--destructive))',
-								},
-								MAYBE: {
-									label: 'MAYBE',
-									color: 'hsl(var(--amber-600))',
-								},
-							}}
-							className="mx-auto aspect-square max-h-[250px]"
-						>
-							<PieChart>
-								<ChartTooltip
-									cursor={false}
-									content={<ChartTooltipContent hideLabel />}
-								/>
-								<Pie
-									data={rsvpsByResponse}
-									dataKey="count"
-									nameKey="rsvp"
-									fill="hsl(var(--primary))"
-									innerRadius={60}
-									strokeWidth={5}
-								>
-									<Label
-										content={({viewBox}) => {
-											if (viewBox && 'cx' in viewBox && 'cy' in viewBox) {
-												return (
-													<text
-														x={viewBox.cx}
-														y={viewBox.cy}
-														textAnchor="middle"
-														dominantBaseline="middle"
-													>
-														<tspan
+						<ResponsiveContainer width="100%" height={350}>
+							<ChartContainer
+								config={{
+									count: {
+										color: 'hsl(var(--primary))',
+									},
+									YES: {
+										label: 'GOING',
+										color: 'hsl(var(--primary))',
+									},
+									NO: {
+										label: 'NOT GOING',
+										color: 'hsl(var(--destructive))',
+									},
+									MAYBE: {
+										label: 'MAYBE',
+										color: 'hsl(var(--amber-600))',
+									},
+								}}
+								className="mx-auto aspect-square max-h-[250px]"
+							>
+								<PieChart>
+									<ChartTooltip
+										cursor={false}
+										content={<ChartTooltipContent hideLabel />}
+									/>
+									<Pie
+										data={rsvpsByResponse}
+										dataKey="count"
+										nameKey="rsvp"
+										fill="hsl(var(--primary))"
+										innerRadius="50%"
+										strokeWidth={5}
+									>
+										<Label
+											content={({viewBox}) => {
+												if (viewBox && 'cx' in viewBox && 'cy' in viewBox) {
+													return (
+														<text
 															x={viewBox.cx}
 															y={viewBox.cy}
-															className="fill-foreground text-3xl font-bold"
+															textAnchor="middle"
+															dominantBaseline="middle"
 														>
-															{guestCount}
-														</tspan>
-														<tspan
-															x={viewBox.cx}
-															y={(viewBox.cy || 0) + 24}
-															className="fill-muted-foreground"
-														>
-															Guests
-														</tspan>
-													</text>
-												)
-											}
+															<tspan
+																x={viewBox.cx}
+																y={viewBox.cy}
+																className="fill-foreground text-3xl font-bold"
+															>
+																{guestCount}
+															</tspan>
+															<tspan
+																x={viewBox.cx}
+																y={(viewBox.cy || 0) + 24}
+																className="fill-muted-foreground"
+															>
+																Guests
+															</tspan>
+														</text>
+													)
+												}
+											}}
+										/>
+									</Pie>
+									<Customized
+										component={() => {
+											return checkInsPerMonth.length === 0 ? (
+												<Text
+													style={{transform: `translate(50%, 50%)`}}
+													x={0}
+													textAnchor="middle"
+													verticalAnchor="middle"
+												>
+													No data available
+												</Text>
+											) : null
 										}}
 									/>
-								</Pie>
-							</PieChart>
-						</ChartContainer>
+								</PieChart>
+							</ChartContainer>
+						</ResponsiveContainer>
 					</CardContent>
 				</Card>
 				<Card className="col-span-4 lg:col-span-7 2xl:col-span-2">
