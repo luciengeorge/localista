@@ -28,6 +28,7 @@ COPY --link package-lock.json package.json ./
 RUN npm ci --include=dev
 
 # Generate Prisma Client
+ARG DIRECT_URL
 COPY --link prisma .
 RUN npx prisma generate --sql
 
