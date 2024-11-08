@@ -45,15 +45,15 @@ jobs:
           branch_name: |
             gha/pr-${{ github.event.number }}-${{ needs.setup.outputs.branch }}
           api_key: ${{ secrets.NEON_API_KEY }}
-      - run: echo db_url ${{ steps.create_neon_branch.outputs.db_url }}
-      - run: |
-          echo db_url_with_pooler ${{ steps.create_neon_branch.outputs.db_url_with_pooler }}
 
   checks:
     name: ⬣ ESLint / TypeScript
     runs-on: ubuntu-latest
     needs: create_neon_branch
     steps:
+      - run: echo db_url ${{ needs.create_neon_branch.outputs.db_url }}
+      - run: |
+          echo db_url_with_pooler ${{ needs.create_neon_branch.outputs.db_url_with_pooler }}
       - name: ⬇️ Checkout repo
         uses: actions/checkout@v4
 
@@ -84,6 +84,7 @@ jobs:
   delete_neon_branch:
     name: Delete Neon Branch
     needs: [setup, create_neon_branch, checks]
+    if: always()
     runs-on: ubuntu-latest
     steps:
       - name: Delete Neon Branch
