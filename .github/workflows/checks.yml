@@ -45,6 +45,7 @@ jobs:
           branch_name: |
             gha/pr-${{ github.event.number }}-${{ needs.setup.outputs.branch }}
           api_key: ${{ secrets.NEON_API_KEY }}
+      - run: echo db_url ${{ steps.create_branch.outputs }} | jq -c '.'
 
   checks:
     name: ⬣ ESLint / TypeScript
