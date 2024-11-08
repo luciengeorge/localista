@@ -54,6 +54,7 @@ jobs:
         run: |
           echo "DATABASE_URL: ${{ needs.create_neon_branch.outputs.db_url }}"
           echo "DIRECT_URL: ${{ needs.create_neon_branch.outputs.db_url_with_pooler }}"
+          echo "outputs: ${{ needs.create_neon_branch.outputs }}"
 
   checks:
     name: ⬣ ESLint / TypeScript
