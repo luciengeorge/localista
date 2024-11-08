@@ -3,6 +3,7 @@ import {z} from 'zod'
 export const schema = z.object({
 	NODE_ENV: z.enum(['production', 'development', 'test'] as const),
 	DATABASE_URL: z.string(),
+	DIRECT_URL: z.string(),
 	TOAST_SECRET: z.string(),
 	SESSION_SECRET: z.string(),
 	CSRF_SECRET: z.string(),
@@ -35,7 +36,6 @@ export const schema = z.object({
 	APPSIGNAL_PUSH_API_KEY: z.string(),
 	APPSIGNAL_FRONTEND_KEY: z.string(),
 	EMAIL_ENGINE_WEBHOOK_SECRET: z.string(),
-	DIRECT_URL: z.string(),
 })
 
 declare global {
