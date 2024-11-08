@@ -15,9 +15,11 @@ jobs:
       - uses: superfly/flyctl-actions/setup-flyctl@master
       - name: Deploy to Fly.io
         run: |
-          flyctl deploy --remote-only --build-arg NPM_AUTH_TOKEN=${{ secrets.NPM_AUTH_TOKEN }} DIRECT_URL=${{ secrets.PROD_DIRECT_URL }}
+          flyctl deploy --remote-only --build-arg NPM_AUTH_TOKEN=${NPM_AUTH_TOKEN} --build-arg DIRECT_URL=${PROD_DIRECT_URL}
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+          PROD_DIRECT_URL: ${{ secrets.PROD_DIRECT_URL }}
+          NPM_AUTH_TOKEN: ${{ secrets.NPM_AUTH_TOKEN }}
       - uses: rtCamp/action-slack-notify@v2
         if: always()
         env:
