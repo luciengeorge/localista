@@ -27,6 +27,11 @@ import {
 	CardHeader,
 	CardTitle,
 } from '~/components/ui/card'
+import {
+	ChartContainer,
+	ChartTooltip,
+	ChartTooltipContent,
+} from '~/components/ui/chart'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 
@@ -160,42 +165,61 @@ export default function Dashboard() {
 					</CardHeader>
 					<CardContent className="pl-2">
 						<ResponsiveContainer width="100%" height={350}>
-							<BarChart data={checkInsPerMonth}>
-								<XAxis
-									dataKey="month"
-									stroke="#888888"
-									fontSize={12}
-									tickLine={false}
-									axisLine={false}
-									tickFormatter={value => format(value, 'MMM yyyy')}
-								/>
-								<YAxis
-									stroke="#888888"
-									fontSize={12}
-									tickLine={false}
-									axisLine={false}
-								/>
-								<Bar
-									dataKey="total"
-									fill="currentColor"
-									radius={[4, 4, 0, 0]}
-									className="fill-primary"
-								/>
-								<Customized
-									component={() => {
-										return checkInsPerMonth.length === 0 ? (
-											<Text
-												style={{transform: `translate(50%, 50%)`}}
-												x={0}
-												textAnchor="middle"
-												verticalAnchor="middle"
-											>
-												No data available
-											</Text>
-										) : null
-									}}
-								/>
-							</BarChart>
+							<ChartContainer
+								config={{
+									total: {
+										label: 'Check-ins',
+										color: 'hsl(var(--primary))',
+									},
+								}}
+							>
+								<BarChart data={checkInsPerMonth}>
+									<XAxis
+										dataKey="month"
+										stroke="#888888"
+										fontSize={12}
+										tickLine={false}
+										axisLine={false}
+										tickFormatter={value => format(value, 'MMM yyyy')}
+									/>
+									<YAxis
+										stroke="#888888"
+										fontSize={12}
+										tickLine={false}
+										axisLine={false}
+										interval="preserveStartEnd"
+										allowDecimals={false}
+										domain={[
+											0,
+											checkInsPerMonth.reduce(
+												(max, item) => Math.max(max, item.total || 0),
+												0,
+											),
+										]}
+									/>
+									<ChartTooltip content={<ChartTooltipContent />} />
+									<Bar
+										dataKey="total"
+										fill="currentColor"
+										radius={[4, 4, 0, 0]}
+										className="fill-primary"
+									/>
+									<Customized
+										component={() => {
+											return checkInsPerMonth.length === 0 ? (
+												<Text
+													style={{transform: `translate(50%, 50%)`}}
+													x={0}
+													textAnchor="middle"
+													verticalAnchor="middle"
+												>
+													No data available
+												</Text>
+											) : null
+										}}
+									/>
+								</BarChart>
+							</ChartContainer>
 						</ResponsiveContainer>
 					</CardContent>
 				</Card>
@@ -211,7 +235,7 @@ export default function Dashboard() {
 						</CardDescription>
 					</CardHeader>
 					<CardContent>
-						<div className="space-y-8">
+						<div className="space-y-4">
 							{events.map(event => (
 								<div className="flex items-center" key={event.id}>
 									<div className="size-9 rounded-full bg-secondary-100 flex items-center justify-center text-sm font-heading">

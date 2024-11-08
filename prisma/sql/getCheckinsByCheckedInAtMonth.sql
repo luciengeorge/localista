@@ -1,8 +1,10 @@
 SELECT
   DATE_TRUNC('month', ec."checkedInAt") AS month,
-  COUNT(*)::integer AS total
+  ec."guestId" AS guestId,
+  ec."eventId" AS eventId,
+  COUNT(DISTINCT ROW(ec."guestId", ec."eventId"))::integer AS total
 FROM "EventCheckIn" ec
 JOIN "Event" e ON e."id" = ec."eventId"
 WHERE e."startDate" >= DATE_TRUNC('month', NOW() - INTERVAL '1 year')
-GROUP BY month
+GROUP BY month, eventId, guestId
 ORDER BY month ASC
