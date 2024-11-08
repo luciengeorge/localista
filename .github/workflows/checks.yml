@@ -45,7 +45,6 @@ jobs:
           branch_name: |
             gha/pr-${{ github.event.number }}-${{ needs.setup.outputs.branch }}
           api_key: ${{ secrets.NEON_API_KEY }}
-      - run: echo db_url ${{ steps.create_branch.outputs }} | jq -c '.'
 
   checks:
     name: ⬣ ESLint / TypeScript
@@ -54,7 +53,7 @@ jobs:
     steps:
       - run: echo db_url ${{ needs.create_neon_branch.outputs.db_url }}
       - run: |
-          echo db_url_with_pooler ${{ needs.create_neon_branch.outputs.db_url_with_pooler }}
+          echo steps_db_url ${{ steps.create_neon_branch.outputs.db_url_with_pooler }}
       - name: ⬇️ Checkout repo
         uses: actions/checkout@v4
 
