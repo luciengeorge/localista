@@ -37,6 +37,9 @@ jobs:
 
       - name: Generate Prisma Client and SQL Types
         run: npx prisma generate --sql
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DIRECT_URL: ${{ secrets.DIRECT_URL }}
 
       - name: 🔎 Type check
         run: npm run typecheck --if-present
