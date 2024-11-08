@@ -5,12 +5,20 @@ import {
 	UserRemove02Icon,
 } from '@hugeicons/react'
 import {Rsvp} from '@prisma/client'
-import {get_contacts_by_createdAt_month} from '@prisma/client/sql'
+import {getCheckinsByCheckedInAtMonth} from '@prisma/client/sql'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {useLoaderData} from '@remix-run/react'
 import {format} from 'date-fns'
 import pluralize from 'pluralize'
-import {Bar, BarChart, ResponsiveContainer, XAxis, YAxis} from 'recharts'
+import {
+	Bar,
+	BarChart,
+	Customized,
+	ResponsiveContainer,
+	Text,
+	XAxis,
+	YAxis,
+} from 'recharts'
 import {H1} from '~/components/h1'
 import {
 	Card,
@@ -19,6 +27,7 @@ import {
 	CardHeader,
 	CardTitle,
 } from '~/components/ui/card'
+import {EmptyLabel} from '~/components/ui/chart'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 
@@ -84,17 +93,23 @@ export async function loader({request}: LoaderFunctionArgs) {
 		orderBy: {startDate: 'desc'},
 	})
 
-	const contacts = await prisma.$queryRawTyped(
-		get_contacts_by_createdAt_month(),
+	const checkInsPerMonth = await prisma.$queryRawTyped(
+		getCheckinsByCheckedInAtMonth(),
 	)
 
 	const noShowsPercentage = noshows / rsvps
-	return {rsvps, checkins, noshows, noShowsPercentage, events, contacts}
+	return {rsvps, checkins, noshows, noShowsPercentage, events, checkInsPerMonth}
 }
 
 export default function Dashboard() {
-	const {rsvps, checkins, noshows, noShowsPercentage, events, contacts} =
-		useLoaderData<typeof loader>()
+	const {
+		rsvps,
+		checkins,
+		noshows,
+		noShowsPercentage,
+		events,
+		checkInsPerMonth,
+	} = useLoaderData<typeof loader>()
 
 	return (
 		<div className="flex flex-col grow gap-4">
@@ -142,11 +157,11 @@ export default function Dashboard() {
 			<div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
 				<Card className="col-span-4">
 					<CardHeader>
-						<CardTitle>Overview</CardTitle>
+						<CardTitle>Check-ins per month</CardTitle>
 					</CardHeader>
 					<CardContent className="pl-2">
 						<ResponsiveContainer width="100%" height={350}>
-							<BarChart data={contacts}>
+							<BarChart data={checkInsPerMonth}>
 								<XAxis
 									dataKey="month"
 									stroke="#888888"
@@ -166,6 +181,21 @@ export default function Dashboard() {
 									fill="currentColor"
 									radius={[4, 4, 0, 0]}
 									className="fill-primary"
+									label={<EmptyLabel />}
+								/>
+								<Customized
+									component={() => {
+										return checkInsPerMonth.length === 0 ? (
+											<Text
+												style={{transform: `translate(50%, 50%)`}}
+												x={0}
+												textAnchor="middle"
+												verticalAnchor="middle"
+											>
+												No data available
+											</Text>
+										) : null
+									}}
 								/>
 							</BarChart>
 						</ResponsiveContainer>
