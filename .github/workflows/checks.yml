@@ -38,6 +38,8 @@ jobs:
         uses: neondatabase/create-branch-action@v5
         with:
           project_id: ${{ secrets.NEON_PROJECT_ID }}
+          parent: main
+          prisma: true
           database: ${{ secrets.NEON_DATABASE }}
           username: ${{ secrets.NEON_USERNAME }}
           branch_name: |
