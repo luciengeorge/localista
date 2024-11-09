@@ -411,7 +411,7 @@ export default function EventPDP() {
 							<div className="sticky top-0">
 								<AspectRatio ratio={1 / 1}>
 									{event.image?.variants[0]?.url ? (
-										<div className="w-full h-full rounded-lg">
+										<div className="w-full h-full rounded-lg border">
 											<img
 												src={event.image.variants[0].url}
 												alt={event.title}
@@ -426,7 +426,7 @@ export default function EventPDP() {
 											/>
 										</div>
 									) : (
-										<div className="w-full h-full bg-secondary-100 rounded-lg flex items-center justify-center">
+										<div className="w-full h-full bg-secondary-100 border rounded-lg flex items-center justify-center">
 											<LocalistaEnvelope className="size-1/4" />
 										</div>
 									)}
