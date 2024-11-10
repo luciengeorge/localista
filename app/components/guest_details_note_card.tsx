@@ -3,7 +3,7 @@ import {
 	QuoteDownIcon,
 	QuoteUpIcon,
 	Tick01Icon,
-	WasteIcon,
+	Delete02Icon,
 } from '@hugeicons/react'
 import {useFetcher} from '@remix-run/react'
 import {parseAsInteger, useQueryState} from 'nuqs'
@@ -237,7 +237,7 @@ export function NoteCard({note}: {note: NoteType}) {
 								aria-label="Delete note"
 								onClick={() => setConfirmDeleteOpen(true)}
 							>
-								<WasteIcon className="size-4" />
+								<Delete02Icon className="size-4" />
 							</Button>
 						</div>
 					</div>
