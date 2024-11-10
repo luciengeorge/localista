@@ -6,12 +6,14 @@ import {
 import {useFormAction, useNavigation} from '@remix-run/react'
 import diff from 'arr-diff'
 import clsx, {type ClassValue} from 'clsx'
+import {isValid, parse} from 'date-fns'
 import {parseAcceptLanguage} from 'intl-parse-accept-language'
 // import {type FieldType} from 'jsforce'
 import moment from 'moment-timezone'
 import {twMerge} from 'tailwind-merge'
 import {type z} from 'zod'
 import {
+	CustomFieldBooleanSchema,
 	CustomFieldDateTimeSchema,
 	CustomFieldDefaultSchema,
 	CustomFieldEmailSchema,
@@ -21,6 +23,28 @@ import {
 	CustomFieldUrlSchema,
 } from '~/components/custom_field'
 import {type CustomFieldFormSchema} from '~/routes/customFields+'
+
+export const formats = [
+	'MM/dd/yyyy',
+	'M/d/yyyy',
+	'dd/MM/yyyy',
+	'd/M/yyyy',
+	'yyyy-MM-dd',
+	'yyyy/MM/dd',
+	'dd-MM-yyyy',
+	'MM-dd-yyyy',
+	'd MMM yyyy',
+	'MMM d, yyyy',
+	'MMMM d, yyyy',
+	'd MMMM yyyy',
+	'yyyyMMdd',
+	'ddMMyyyy',
+	'MMddyyyy',
+	'dd.MM.yyyy',
+	'yyyy.MM.dd',
+	'dd MMM yyyy',
+	'EEE, MMM d, yyyy',
+]
 
 export const currencies = Intl.supportedValuesOf('currency').map(currency => ({
 	id: currency,
@@ -161,14 +185,41 @@ export function formatTime(date: string | Date, locale = 'en-US') {
 	})
 }
 
-export function formatDateTime(date: string | Date, locale = 'en-US') {
+export function formatDateTime(
+	date: string | Date,
+	options?: {locale?: string; compact?: boolean},
+) {
+	const {locale = 'en-US', compact = false} = options ?? {}
 	return new Date(date).toLocaleString(locale, {
-		month: 'long',
+		month: compact ? 'short' : 'long',
 		day: '2-digit',
 		year: 'numeric',
 		hour: 'numeric',
 		minute: 'numeric',
 	})
+}
+
+export function formatTimeDuration(duration: number): string {
+	if (duration > 0) {
+		const days = Math.floor(duration / (1000 * 60 * 60 * 24))
+		const hours = Math.floor(
+			(duration % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60),
+		)
+		const minutes = Math.floor((duration % (1000 * 60 * 60)) / (1000 * 60))
+		let timeDurationString = ''
+		if (days > 0) {
+			timeDurationString = `${days} days`
+		} else if (hours > 0) {
+			timeDurationString = `${hours} hours`
+		} else if (minutes > 0) {
+			timeDurationString = `${minutes} min${minutes === 1 ? '' : 's'}`
+		} else {
+			timeDurationString = `< 1 min`
+		}
+		return timeDurationString
+	} else {
+		return ''
+	}
 }
 
 export function isEmpty(array: Array<any>) {
@@ -177,6 +228,17 @@ export function isEmpty(array: Array<any>) {
 
 export function isNotEmpty(array: Array<any>) {
 	return array.length > 0
+}
+
+export function castDate(value: string) {
+	for (let format of formats) {
+		const parsedDate = parse(value, format, new Date())
+
+		if (isValid(parsedDate)) {
+			return parsedDate
+		}
+	}
+	return undefined
 }
 
 export function castValue(value: string) {
@@ -198,9 +260,9 @@ export function castValue(value: string) {
 		return Number(value)
 	}
 
-	const date = new Date(value)
-	if (!isNaN(date.getTime())) {
-		return date
+	const parsedDate = castDate(value)
+	if (parsedDate) {
+		return parsedDate
 	}
 
 	return value
@@ -243,6 +305,7 @@ export function mapCustomFieldData(
 		case CustomFieldDataType.URL:
 		case CustomFieldDataType.NUMBER:
 		case CustomFieldDataType.TEXT:
+		case CustomFieldDataType.BOOLEAN:
 		case CustomFieldDataType.PHONE:
 			return {
 				value: data.value,
@@ -258,6 +321,11 @@ export function parseCustomFieldData(
 	}
 
 	switch (customField.datatype) {
+		case CustomFieldDataType.BOOLEAN:
+			return {
+				datatype: CustomFieldDataType.BOOLEAN,
+				...CustomFieldBooleanSchema.parse(customField.defaultData),
+			}
 		case CustomFieldDataType.MONEY:
 			return {
 				datatype: CustomFieldDataType.MONEY,
@@ -420,11 +488,21 @@ export function computeNewIds({
 	}
 }
 
-export function getEventPublicUrl(
-	eventId: string,
-	clientSlug: string,
-	token?: string,
-) {
+export function getEventPublicUrl({
+	eventId,
+	clientSlug,
+	externalUrl,
+	token,
+}: {
+	eventId: string
+	clientSlug: string
+	externalUrl: string | null
+	token?: string
+}) {
+	if (externalUrl) {
+		return externalUrl
+	}
+
 	const domain =
 		process.env.NODE_ENV === 'development'
 			? `http://localhost:3001/events/p/${eventId}`

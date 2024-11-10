@@ -1,0 +1,107 @@
+import {parseWithZod} from '@conform-to/zod'
+import {data, type ActionFunctionArgs} from '@remix-run/node'
+import {z} from 'zod'
+import {requireUser} from '~/utils/auth.server'
+import {createToastHeaders} from '~/utils/cookies/toast.server'
+import {prisma} from '~/utils/db.server'
+import {validatePostRequest} from '~/utils/forms.server'
+
+const ConversationCreateSchema = z.object({
+	eventId: z.string(),
+	guestId: z.string(),
+})
+
+export async function action({request}: ActionFunctionArgs) {
+	const {
+		user: {id, client},
+	} = await requireUser(request)
+	const userId = id
+	const formData = await validatePostRequest(request)
+	const submission = await parseWithZod(formData, {
+		schema: ConversationCreateSchema.transform(async (data, ctx) => {
+			const event = await prisma.event.findFirst({
+				where: {id: data.eventId, clientId: client.id},
+				select: {id: true},
+			})
+
+			const guest = await prisma.guest.findFirst({
+				where: {id: data.guestId},
+				select: {
+					contact: {
+						select: {
+							firstName: true,
+							lastName: true,
+						},
+					},
+				},
+			})
+
+			const highestGuestConversationNumber =
+				(
+					await prisma.guestConversation.findFirst({
+						where: {guestId: data.guestId},
+						orderBy: {number: 'desc'},
+					})
+				)?.number ?? 0
+
+			if (!event) {
+				ctx.addIssue({
+					path: ['eventId'],
+					message: 'Event not found',
+					code: z.ZodIssueCode.custom,
+				})
+				return z.NEVER
+			}
+
+			if (!guest) {
+				ctx.addIssue({
+					path: ['guestId'],
+					message: 'Event not found',
+					code: z.ZodIssueCode.custom,
+				})
+				return z.NEVER
+			}
+
+			return {...data, guest, highestGuestConversationNumber}
+		}),
+		async: true,
+	})
+
+	if (submission.status !== 'success') {
+		return data(
+			{
+				status: 'error',
+				result: submission.reply(),
+			} as const,
+			{
+				headers: await createToastHeaders({
+					status: 'error',
+					description: `Error creating guest conversation`,
+				}),
+			},
+		)
+	}
+
+	const {guestId, guest, highestGuestConversationNumber} = submission.value
+
+	await prisma.guestConversation.create({
+		data: {
+			number: highestGuestConversationNumber + 1,
+			guestId,
+			userId,
+		},
+	})
+
+	return data(
+		{
+			status: 'success',
+			result: submission,
+		} as const,
+		{
+			headers: await createToastHeaders({
+				status: 'success',
+				description: `Conversation with ${guest.contact.firstName} ${guest.contact.lastName} created!`,
+			}),
+		},
+	)
+}

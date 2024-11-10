@@ -7,6 +7,7 @@ import {
 import {type SerializeFrom} from '@remix-run/node'
 import {Link, useFetcher} from '@remix-run/react'
 import {capitalCase} from 'change-case'
+import {useQueryState} from 'nuqs'
 import {useCallback, useState} from 'react'
 import {parsePhoneNumber} from 'react-phone-number-input'
 import {match} from 'ts-pattern'
@@ -40,18 +41,17 @@ function useOptimisticTags({contact}: {contact: EditableContact}) {
 export function ContactRow({
 	contact,
 	page,
-	setContactId,
 	visibleColumns,
 	selectedContactIds,
 	setSelectedContactIds,
 }: {
 	contact: SerializeFrom<EditableContact>
 	page?: number
-	setContactId: React.Dispatch<React.SetStateAction<string | null>>
 	visibleColumns: string[]
 	selectedContactIds: string[]
 	setSelectedContactIds: React.Dispatch<React.SetStateAction<string[]>>
 }) {
+	const [, setContactId] = useQueryState('contactId')
 	const customFields = contact.client.customFields
 	const [open, setOpen] = useState(false)
 	const birthdate = contact.birthdate ? (
@@ -64,7 +64,7 @@ export function ContactRow({
 		<MinusSignIcon className="w-4 h-auto text-gray-500" />
 	)
 	const phoneNumber = contact.phone ? (
-		parsePhoneNumber(contact.phone)?.formatInternational()
+		parsePhoneNumber(contact.phone)?.formatInternational() || contact.phone
 	) : (
 		<MinusSignIcon className="w-4 h-auto text-gray-500" />
 	)
@@ -141,8 +141,8 @@ export function ContactRow({
 									<CreateContactTagForm contactId={contact.id} />
 								</div>
 							) : (
-								<div className="flex w-full h-full items-center gap-1">
-									<MinusSignIcon className="w-6 h-auto text-gray-400" />
+								<div className="flex w-full h-full items-center justify-end md:justify-start gap-1">
+									<MinusSignIcon className="w-6 h-auto text-gray-400 order-2 md:order-1" />
 									<CreateContactTagForm contactId={contact.id} />
 								</div>
 							),
@@ -151,7 +151,7 @@ export function ContactRow({
 							() =>
 								// @ts-ignore
 								contact[column] || (
-									<MinusSignIcon className="w-6 h-auto text-gray-400 mx-auto" />
+									<MinusSignIcon className="w-6 h-auto text-gray-400 ml:auto md:mx-auto" />
 								),
 						)}
 				</TableCell>

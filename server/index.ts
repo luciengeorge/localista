@@ -1,3 +1,4 @@
+import {expressErrorHandler} from '@appsignal/nodejs'
 import {createRequestHandler} from '@remix-run/express'
 import {installGlobals, type ServerBuild} from '@remix-run/node'
 import {ip as ipAddress} from 'address'
@@ -16,10 +17,6 @@ installGlobals({nativeFetch: true})
 const MODE = process.env.NODE_ENV ?? 'development'
 const IS_PROD = MODE === 'production'
 const IS_DEV = MODE === 'development'
-
-if (IS_PROD) {
-	void import('../instrumentation.server.mjs').then(({init}) => init())
-}
 
 const viteDevServer = IS_PROD
 	? undefined
@@ -122,8 +119,9 @@ app.use(
 					...(MODE === 'development' ? ['ws:'] : []),
 					"'self'",
 					'https://*.amplitude.com',
-					'https://*.ingest.de.sentry.io',
 					'https://eu.i.posthog.com/',
+					'https://appsignal-endpoint.net/collect',
+					'https://api.trigger.dev/realtime/',
 					...(MODE === 'development'
 						? [
 								'ws:',
@@ -271,6 +269,8 @@ app.all(
 		build: getBuild,
 	}),
 )
+
+app.use(expressErrorHandler())
 
 const desiredPort = Number(process.env.PORT || 3000)
 const portToUse = await getPort({

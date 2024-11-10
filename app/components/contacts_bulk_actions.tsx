@@ -1,10 +1,11 @@
 import {
 	Add01Icon,
+	ArrowDown01Icon,
 	File02Icon,
 	UserAdd02Icon,
 	UserGroupIcon,
 } from '@hugeicons/react'
-import {Link, useFetcher} from '@remix-run/react'
+import {Link, useFetcher, useSearchParams} from '@remix-run/react'
 import {useCallback, useEffect, useRef} from 'react'
 import {
 	AuthenticityTokenInput,
@@ -15,9 +16,15 @@ import {z} from 'zod'
 import {type action as sampleContactsAction} from '~/routes/api+/contacts+/sample'
 import {type loader as eventsLoader} from '~/routes/api+/events+/index'
 
+import {match} from 'ts-pattern'
 import {type action as contactsAction} from '~/routes/api+/contacts+/index'
-import {type loader as groupsLoader} from '~/routes/api+/groups+/index'
+import {
+	GROUP_PATH_REGEX,
+	type loader as groupsLoader,
+} from '~/routes/api+/groups+/index'
+import {EVENT_PATH_REGEX} from '~/routes/events+/$id'
 import {cn, useIsPending} from '~/utils/misc'
+import {type Action} from './contacts_table'
 import {EventMenuBarItem} from './event_menu_bar_item'
 import {GroupMenuBarItem} from './group_menu_bar_item'
 import {
@@ -31,15 +38,18 @@ import {
 
 interface ContactsBulkActionsProps {
 	selectedContactIds: string[]
+	actions: Action[]
 }
 
 export const AddContactsSchema = z.object({
 	ids: z.array(z.string()),
 	redirectTo: z.string().optional(),
+	eventId: z.string().optional(),
 })
 
 export function ContactsBulkActions({
 	selectedContactIds,
+	actions = [],
 }: ContactsBulkActionsProps) {
 	const eventsFetcher = useFetcher<typeof eventsLoader>()
 	const fetcher = useFetcher<typeof sampleContactsAction>()
@@ -48,6 +58,10 @@ export function ContactsBulkActions({
 	const isPending = useIsPending({formAction: '/contacts/sample'})
 	const formRef = useRef<HTMLFormElement>(null)
 	const csrfToken = useAuthenticityToken()
+	const [searchParams] = useSearchParams()
+	const redirectTo = searchParams.get('redirectTo')
+	const eventId = redirectTo?.match(EVENT_PATH_REGEX)?.groups?.eventId
+	const groupId = redirectTo?.match(GROUP_PATH_REGEX)?.groups?.groupId
 
 	const handleOnClick = useCallback(() => {
 		if (formRef.current) {
@@ -73,22 +87,24 @@ export function ContactsBulkActions({
 
 	useEffect(() => {
 		if (eventsFetcher.state === 'idle' && !eventsFetcher.data) {
-			eventsFetcher.load('/api/events')
+			const path = eventId ? `/api/events?eventId=${eventId}` : '/api/events'
+			eventsFetcher.load(path)
 		}
-	}, [eventsFetcher])
+	}, [eventsFetcher, eventId])
 
 	useEffect(() => {
 		if (groupsFetcher.state === 'idle' && !groupsFetcher.data) {
-			groupsFetcher.load('/api/groups')
+			const path = groupId ? `/api/groups?groupId=${groupId}` : '/api/groups'
+			groupsFetcher.load(path)
 		}
-	}, [groupsFetcher])
+	}, [groupsFetcher, groupId])
 
 	return (
-		<div className="flex items-center justify-center h-9">
-			<Menubar className="overflow-scroll">
+		<div className="flex items-center justify-center">
+			<Menubar className="overflow-x-scroll">
 				<MenubarMenu>
-					<MenubarTrigger className="cursor-pointer shrink-0">
-						Add Contact
+					<MenubarTrigger className="cursor-pointer shrink-0 gap-2">
+						Add Contact <ArrowDown01Icon className="size-3" />
 					</MenubarTrigger>
 					<MenubarContent>
 						<MenubarItem className="cursor-pointer" asChild>
@@ -104,7 +120,7 @@ export function ContactsBulkActions({
 							<fetcher.Form
 								action="/contacts/sample"
 								method="POST"
-								className="w-full p-0"
+								className="w-full !p-0"
 								ref={formRef}
 							>
 								<AuthenticityTokenInput />
@@ -126,8 +142,8 @@ export function ContactsBulkActions({
 					</MenubarContent>
 				</MenubarMenu>
 				<MenubarMenu>
-					<MenubarTrigger className="cursor-pointer shrink-0">
-						Add to event
+					<MenubarTrigger className="cursor-pointer shrink-0 gap-2">
+						Add to event <ArrowDown01Icon className="size-3" />
 					</MenubarTrigger>
 					<MenubarContent>
 						{!eventsFetcher.data ? (
@@ -139,6 +155,7 @@ export function ContactsBulkActions({
 								{eventsFetcher.data.events.map(event => (
 									<EventMenuBarItem
 										event={event}
+										events={eventsFetcher.data!.events}
 										key={event.id}
 										selectedContactIds={selectedContactIds}
 									/>
@@ -156,8 +173,8 @@ export function ContactsBulkActions({
 					</MenubarContent>
 				</MenubarMenu>
 				<MenubarMenu>
-					<MenubarTrigger className="cursor-pointer shrink-0">
-						Add to group
+					<MenubarTrigger className="cursor-pointer shrink-0 gap-2">
+						Add to group <ArrowDown01Icon className="size-3" />
 					</MenubarTrigger>
 					<MenubarContent>
 						{!groupsFetcher.data ? (
@@ -169,6 +186,7 @@ export function ContactsBulkActions({
 								{groupsFetcher.data.groups.map(group => (
 									<GroupMenuBarItem
 										group={group}
+										groups={groupsFetcher.data!.groups}
 										key={group.id}
 										selectedContactIds={selectedContactIds}
 									/>
@@ -186,26 +204,46 @@ export function ContactsBulkActions({
 					</MenubarContent>
 				</MenubarMenu>
 				<MenubarMenu>
-					<MenubarTrigger
-						className={cn(
-							'shrink-0',
-							selectedContactIds.length === 0
-								? 'cursor-not-allowed'
-								: 'cursor-pointer',
-						)}
-						asChild
-					>
-						<button
-							type="submit"
-							className={cn(
-								'size-full text-left',
-								selectedContactIds.length === 0 ? 'cursor-not-allowed' : '',
-							)}
-							disabled={selectedContactIds.length === 0}
-							onClick={handleOnDeleteClick}
-						>
-							Delete
-						</button>
+					<MenubarTrigger className="cursor-pointer shrink-0 gap-2">
+						More <ArrowDown01Icon className="size-3" />
+						<MenubarContent>
+							{actions.map(action => (
+								<MenubarItem key={action.id} asChild className="cursor-pointer">
+									{match(action)
+										.with({type: 'link'}, ({to, text}) => (
+											<Link to={to}>{text}</Link>
+										))
+										.with({type: 'button'}, ({text, onClick}) => (
+											<button type="button" onClick={onClick}>
+												{text}
+											</button>
+										))
+										.exhaustive()}
+								</MenubarItem>
+							))}
+							<MenubarItem
+								asChild
+								className={cn(
+									'shrink-0',
+									selectedContactIds.length === 0
+										? 'cursor-not-allowed'
+										: 'cursor-pointer',
+								)}
+								disabled={selectedContactIds.length === 0}
+							>
+								<button
+									type="submit"
+									className={cn(
+										'size-full text-left',
+										selectedContactIds.length === 0 ? 'cursor-not-allowed' : '',
+									)}
+									disabled={selectedContactIds.length === 0}
+									onClick={handleOnDeleteClick}
+								>
+									Delete selected contacts
+								</button>
+							</MenubarItem>
+						</MenubarContent>
 					</MenubarTrigger>
 				</MenubarMenu>
 			</Menubar>

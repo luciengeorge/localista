@@ -24,8 +24,9 @@ The `.env` file should contain the following environment variables:
 
 ```plaintext
 DATABASE_URL=''
-TOAST_SECRET=''
+DIRECT_URL=''
 SESSION_SECRET=''
+TOAST_SECRET=''
 CSRF_SECRET=''
 CRM_SECRET=''
 VERIFY_SECRET=''
@@ -44,21 +45,19 @@ ANTHROPIC_API_KEY=''
 NAVBAR_SECRET=''
 INSTAGRAM_APP_ID=''
 INSTAGRAM_APP_SECRET=''
+INSTAGRAM_CALLBACK_VERIFICATION_TOKEN=''
 GOOGLE_CLIENT_ID=''
 GOOGLE_CLIENT_SECRET=''
-QUIRREL_ENCRYPTION_SECRET=''
-QUIRREL_BASE_URL=''
-QUIRREL_TOKEN=''
-PRISMA_OPTIMIZE_API_KEY=''
 EMAIL_ENGINE_TOKEN=''
-UNLAYER_PROJECT_ID=''
-UNLAYER_API_KEY=''
-NPM_AUTH_TOKEN=''
-SENTRY_DSN=''
+EMAIL_ENGINE_WEBHOOK_SECRET=''
 AWS_ACCESS_KEY=''
 AWS_SECRET_ACCESS_KEY=''
 PASSCREATOR_API_KEY=''
 RSVP_SECRET=''
+POSTHGOG_PROJECT_ID=''
+TEMPLATE_SECRET=''
+APPSIGNAL_PUSH_API_KEY=''
+APPSIGNAL_FRONTEND_KEY=''
 ```
 
 ### Create a `.npmrc` file
@@ -81,7 +80,7 @@ following command to start the Email Engine server:
 > Make sure to launch the Email Engine server before running the Localista server.
 
 ```bash
-emailengine --dbs.redis="redis://127.0.0.1:6379/0"
+npm run emailengine # or emailengine --dbs.redis="redis://127.0.0.1:6379/0"
 ```
 
 If you are prompted to enter a username and a password, you should be able to

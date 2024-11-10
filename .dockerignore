@@ -19,5 +19,3 @@ server.key
 /prisma/dbml/*
 .vercel
 .cache
-
-.env.sentry-build-plugin

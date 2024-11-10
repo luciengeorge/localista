@@ -45,7 +45,7 @@ interface FieldProps {
 	suffix?: string | React.ReactNode
 	prefix?: string | React.ReactNode
 	errorWrapperClassName?: string
-	labelWrapperClassName?: string
+	inputWrapperClassName?: string
 }
 
 export interface ComboboxRecord {
@@ -64,7 +64,7 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 			suffix,
 			prefix,
 			errorWrapperClassName,
-			labelWrapperClassName,
+			inputWrapperClassName,
 		},
 		ref,
 	) => {
@@ -77,7 +77,7 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 			<div className={className}>
 				<div>
 					<Label htmlFor={id} {...labelProps} />
-					{required && type !== 'hidden' ? (
+					{required && type !== 'hidden' && labelProps.children ? (
 						<abbr
 							title="required"
 							className="no-underline ml-1 text-primary text-lg"
@@ -86,7 +86,7 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 						</abbr>
 					) : null}
 				</div>
-				<div className={cn('mt-2 relative', labelWrapperClassName)}>
+				<div className={cn('mt-2 relative', inputWrapperClassName)}>
 					{prefix ? (
 						<div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
 							{prefix}
@@ -398,7 +398,7 @@ export function ComboboxField({
 							<ComboboxInput<ComboboxRecord[]>
 								id={id}
 								className={cn(
-									'flex min-h-9 w-full rounded-md border border-input bg-white/50 px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-gray-400 focus:!border-input focus:!outline-none focus:!ring-1 focus:!ring-ring focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50',
+									'flex min-h-9 w-full rounded-md border border-input bg-accent px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-gray-400 focus:!border-input focus:!outline-none focus:!ring-1 focus:!ring-ring focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50',
 									inputClassName,
 								)}
 								aria-invalid={errorId ? true : undefined}
@@ -476,9 +476,10 @@ export function ComboboxField({
 
 export const Form = forwardRef<HTMLFormElement, RemixFormProps>(
 	({method, children, ...props}, ref) => {
+		const postMethodRegex = /^post$/i
 		return (
 			<RemixForm {...props} method={method} ref={ref}>
-				{method === 'POST' ? (
+				{method?.match(postMethodRegex) ? (
 					<>
 						<AuthenticityTokenInput />
 						<HoneypotInputs />

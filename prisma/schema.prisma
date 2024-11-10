@@ -3,12 +3,13 @@
 
 generator client {
   provider        = "prisma-client-js"
-  previewFeatures = ["omitApi", "fullTextSearch", "relationJoins"]
+  previewFeatures = ["omitApi", "fullTextSearch", "relationJoins", "tracing", "driverAdapters", "typedSql"]
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 model Client {
@@ -55,6 +56,7 @@ model User {
   clientId     String
   groups       Group[]
   connections  Connection[]
+  conversations GuestConversation[]
   messages     Message[]
   emailAccount EmailAccount?
   events       Event[]
@@ -302,48 +304,95 @@ model EventConfig {
   @@unique([eventId])
 }
 
+model EventCheckIn {
+  id String @id @default(cuid())
+
+  checkedInAt  DateTime?
+  checkedOutAt DateTime?
+
+  event   Event  @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  eventId String
+  guest   Guest  @relation(fields: [guestId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  guestId String
+}
+
 model Event {
-  id             String    @id @default(cuid())
-  title          String
-  startDate      DateTime
-  endDate        DateTime
-  timezone       String
-  capacity       Int?
-  description    String?
-  draft          Boolean   @default(false)
-  client         Client    @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  clientId       String
-  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  userId         String
-  isPublic       Boolean   @default(false)
-  campaignSentAt DateTime?
+  id                     String    @id @default(cuid())
+  title                  String
+  startDate              DateTime
+  endDate                DateTime
+  timezone               String
+  capacity               Int?
+  description            String?
+  draft                  Boolean   @default(false)
+  client                 Client    @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  clientId               String
+  user                   User      @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  userId                 String
+  isPublic               Boolean   @default(false)
+  campaignSentAt         DateTime?
+  externalLandingPageUrl String?
+  externalRsvpUrl        String?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  address     Address?
-  image       EventImage?
-  guests      Guest[]
-  templates   Template[]
-  eventConfig EventConfig?
+  address       Address?
+  image         EventImage?
+  guests        Guest[]
+  templates     Template[]
+  eventConfig   EventConfig?
+  eventCheckIns EventCheckIn[]
 
   @@index([clientId])
 }
 
-model Guest {
+model GuestConversationNote {
   id        String  @id @default(cuid())
+
+  guestConversationId  String
+  guestConversation    GuestConversation  @relation(fields: [guestConversationId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  body      String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+}
+
+model GuestConversation {
+  id        String  @id @default(cuid())
+
+  number    Int @default(autoincrement())
+  startedAt DateTime @default(now())
+  endedAt   DateTime?
+
+  guestId   String
+  guest     Guest   @relation(fields: [guestId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  userId    String
+  user      User  @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  notes     GuestConversationNote[]
+
+  @@unique([guestId, number])
+}
+
+model Guest {
+  id        String    @id @default(cuid())
+
   contactId String
-  contact   Contact @relation(fields: [contactId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  contact   Contact   @relation(fields: [contactId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   eventId   String
-  event     Event   @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  channel   Channel @default(EMAIL)
-  rsvp      Rsvp    @default(PENDING)
-  token     String  @unique @default(cuid())
+  event     Event     @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  channel   Channel   @default(EMAIL)
+  rsvp      Rsvp      @default(PENDING)
+  rsvpedAt  DateTime?
+  token     String    @unique @default(cuid())
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now()) @updatedAt
 
   communications Communication[]
+  conversations GuestConversation[]
+  eventCheckIns EventCheckIn[]
 
   @@unique([eventId, contactId])
 }
@@ -563,6 +612,7 @@ enum CustomFieldDataType {
   SELECT
   TEXT
   URL
+  BOOLEAN
 }
 
 enum Rsvp {

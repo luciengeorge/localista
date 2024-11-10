@@ -21,6 +21,10 @@ export const CustomFieldDefaultSchema = z.object({
 	value: z.string().optional(),
 })
 
+export const CustomFieldBooleanSchema = z.object({
+	value: z.boolean().optional(),
+})
+
 export const CustomFieldMoneySchema = z.object({
 	value: z.number().optional(),
 	currency: z.string().optional(),
@@ -70,7 +74,7 @@ export function CustomField({
 
 	if (!parsedContactData?.value) {
 		return (
-			<MinusSignIcon className={cn('text-gray-400', {'mx-auto': center})} />
+			<MinusSignIcon className={cn('text-gray-400', {'md:mx-auto': center})} />
 		)
 	}
 
@@ -79,13 +83,17 @@ export function CustomField({
 			return value ? (
 				<FormattedNumber value={value} />
 			) : (
-				<MinusSignIcon className={cn('text-gray-400', {'mx-auto': center})} />
+				<MinusSignIcon
+					className={cn('text-gray-400', {'md:mx-auto': center})}
+				/>
 			)
 		})
 		.with({datatype: CustomFieldDataType.TEXT}, ({value}) => {
 			return (
 				value || (
-					<MinusSignIcon className={cn('text-gray-400', {'mx-auto': center})} />
+					<MinusSignIcon
+						className={cn('text-gray-400', {'md:mx-auto': center})}
+					/>
 				)
 			)
 		})
@@ -93,7 +101,9 @@ export function CustomField({
 			return value ? (
 				formatDateTime(value)
 			) : (
-				<MinusSignIcon className={cn('text-gray-400', {'mx-auto': center})} />
+				<MinusSignIcon
+					className={cn('text-gray-400', {'md:mx-auto': center})}
+				/>
 			)
 		})
 		.with(
@@ -104,7 +114,9 @@ export function CustomField({
 						symbol: getSymbol(dataCurrency),
 					})?.format({useVedic: true})
 				) : (
-					<MinusSignIcon className={cn('text-gray-400', {'mx-auto': center})} />
+					<MinusSignIcon
+						className={cn('text-gray-400', {'md:mx-auto': center})}
+					/>
 				)
 			},
 		)
@@ -118,20 +130,26 @@ export function CustomField({
 					{value}
 				</Link>
 			) : (
-				<MinusSignIcon className={cn('text-gray-400', {'mx-auto': center})} />
+				<MinusSignIcon
+					className={cn('text-gray-400', {'md:mx-auto': center})}
+				/>
 			)
 		})
 		.with({datatype: CustomFieldDataType.PHONE}, ({value}) => {
 			return typeof value === 'string' ? (
 				parsePhoneNumber(value)?.formatInternational()
 			) : (
-				<MinusSignIcon className={cn('text-gray-400', {'mx-auto': center})} />
+				<MinusSignIcon
+					className={cn('text-gray-400', {'md:mx-auto': center})}
+				/>
 			)
 		})
 		.otherwise(({value}) => {
 			return (
 				value || (
-					<MinusSignIcon className={cn('text-gray-400', {'mx-auto': center})} />
+					<MinusSignIcon
+						className={cn('text-gray-400', {'md:mx-auto': center})}
+					/>
 				)
 			)
 		})

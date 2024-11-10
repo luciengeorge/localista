@@ -1,4 +1,4 @@
-import {Form} from '@remix-run/react'
+import {Form, useSearchParams} from '@remix-run/react'
 import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
 import {Spinner} from '~/components/spinner.tsx'
@@ -7,6 +7,7 @@ import {useIsPending} from '../utils/misc'
 
 export const INSTAGRAM_PROVIDER_NAME = 'instagram'
 export const EMAIL_PROVIDER_NAME = 'email'
+export const FRAMER_PROVIDER_NAME = 'framer'
 
 export const providerNames = [
 	INSTAGRAM_PROVIDER_NAME,
@@ -21,17 +22,18 @@ export const providerLabels: Record<ProviderName, string> = {
 } as const
 
 export function ProviderConnectionForm({
-	redirectTo,
 	type,
 	providerName,
 }: {
-	redirectTo?: string | null
 	type: 'Connect' | 'Login' | 'Signup'
 	providerName: ProviderName
 }) {
 	const formAction = `/auth/${providerName}`
 	const isPending = useIsPending({formAction})
 	const isLoading = useSpinDelay(isPending)
+	const [searchParams] = useSearchParams()
+	const redirectTo = searchParams.get('redirectTo')
+
 	return (
 		<Form
 			className="flex items-center justify-center gap-2"
@@ -41,11 +43,7 @@ export function ProviderConnectionForm({
 			{redirectTo ? (
 				<input type="hidden" name="redirectTo" value={redirectTo} />
 			) : null}
-			<Button
-				type="submit"
-				className="w-full flex gap-3 mb-2"
-				disabled={isPending}
-			>
+			<Button type="submit" className="w-full flex gap-3" disabled={isPending}>
 				<span className="inline-flex items-center gap-1.5">
 					<span>{type} your account</span>
 				</span>

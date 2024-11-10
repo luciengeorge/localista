@@ -1,5 +1,9 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {ArrowLeft01Icon, Mail01Icon} from '@hugeicons/react'
+import {
+	ArrowLeft01Icon,
+	InformationCircleIcon,
+	Mail01Icon,
+} from '@hugeicons/react'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {Link, Outlet, useLoaderData, useMatches} from '@remix-run/react'
 import {Fragment} from 'react/jsx-runtime'
@@ -20,8 +24,16 @@ import {
 	BreadcrumbSeparator,
 } from '~/components/ui/breadcrumb'
 import {buttonVariants} from '~/components/ui/button'
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipProvider,
+	TooltipTrigger,
+} from '~/components/ui/tooltip'
 import {requireUser} from '~/utils/auth.server'
+import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
+import {cn} from '~/utils/misc'
 
 const BreadcrumFunction = z.object({
 	handle: z.object({
@@ -36,11 +48,7 @@ const BreadcrumbHandleMatch = BreadcrumFunction.or(
 )
 
 export const handle = {
-	breadcrumb: (
-		<div className="flex items-center gap-1">
-			<span>All channels</span>
-		</div>
-	),
+	breadcrumb: <span>All channels</span>,
 }
 
 export const channels = [
@@ -81,7 +89,7 @@ export const channels = [
 	},
 ]
 
-export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
+export const meta: MetaFunction<typeof loader> = ({data}) => {
 	return [
 		{
 			title: `${data?.event ? 'Templates for  ' + data.event.title : 'Not Found'} | Localista`,
@@ -107,15 +115,28 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 
 	const event = await prisma.event.findUnique({
 		where: {id: eventId},
-		select: {id: true, title: true},
+		select: {
+			id: true,
+			title: true,
+			templates: {select: {id: true}},
+			guests: {select: {id: true}},
+		},
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
 
-	return {eventId, event, slug}
+	if (event.guests.length === 0) {
+		throw await redirectWithToast(`/events/${event.id}/guests`, {
+			status: 'info',
+			title: 'No guests found',
+			description: 'Add guests to your event before creating a campaign',
+		})
+	}
+
+	return {event, slug}
 }
 
 export default function Campaign() {
-	const {eventId, slug} = useLoaderData<typeof loader>()
+	const {event, slug} = useLoaderData<typeof loader>()
 	const matches = useMatches()
 	const breadcrumbs = matches
 		.map(m => {
@@ -138,54 +159,78 @@ export default function Campaign() {
 
 	return (
 		<div className="space-y-3">
-			<div className="flex items-center justify-between mt-3">
-				<Link to={`/events/${eventId}`} className="flex items-center gap-1">
-					<ArrowLeft01Icon className="size-4" />
-					<span>back to event</span>
-				</Link>
+			<div className="flex items-center justify-between">
+				<h3 className="text-lg sm:text-xl">
+					<Link
+						to={`/events/${event.id}`}
+						className="flex items-center gap-1 font-semibold text-lg"
+					>
+						{event.title}
+					</Link>
+				</h3>
+				{event.templates.length > 0 ? (
+					<Link
+						to={`/events/${event.id}/campaign/summary`}
+						className={buttonVariants({variant: 'default'})}
+					>
+						Go to summary
+					</Link>
+				) : (
+					<TooltipProvider>
+						<Tooltip>
+							<TooltipTrigger
+								className={cn(
+									buttonVariants({variant: 'default'}),
+									'opacity-50 cursor-default gap-2',
+								)}
+							>
+								Go to summary <InformationCircleIcon className="size-4" />
+							</TooltipTrigger>
+							<TooltipContent>
+								Create a template before going to summary
+							</TooltipContent>
+						</Tooltip>
+					</TooltipProvider>
+				)}
 			</div>
 			<div className="flex items-center justify-between gap-3">
 				<Link
-					to={`/events/${eventId}/guests`}
-					className={buttonVariants({variant: 'outline'})}
+					to={`/events/${event.id}/guests`}
+					className="flex items-center gap-1"
 				>
-					Back to guests
-				</Link>
-				<Link
-					to={`/events/${eventId}/campaign/summary`}
-					className={buttonVariants({variant: 'primary'})}
-				>
-					Go to summary
+					<ArrowLeft01Icon className="size-4" /> Back to guests
 				</Link>
 			</div>
-			<H1 className="mb-3">Build your campaign</H1>
+			<H1>Build your campaign</H1>
 			{slug ? null : (
 				<h2 className="text-lg font-semibold !mt-2">
 					Choose the channel for which you want to build out a template.
 				</h2>
 			)}
-			<div className="!mb-10">
-				<Breadcrumb>
-					<BreadcrumbList>
-						{breadcrumbs.map(({id, to, children}, index) => (
-							<Fragment key={id}>
-								{index > 0 ? <BreadcrumbSeparator /> : null}
-								<BreadcrumbItem>
-									{index === breadcrumbs.length - 1 ? (
-										<BreadcrumbPage>{children}</BreadcrumbPage>
-									) : (
-										<BreadcrumbLink asChild>
-											<Link to={to} prefetch="intent">
-												{children}
-											</Link>
-										</BreadcrumbLink>
-									)}
-								</BreadcrumbItem>
-							</Fragment>
-						))}
-					</BreadcrumbList>
-				</Breadcrumb>
-			</div>
+			{breadcrumbs.length === 1 ? null : (
+				<div className="mb-3">
+					<Breadcrumb>
+						<BreadcrumbList>
+							{breadcrumbs.map(({id, to, children}, index) => (
+								<Fragment key={id}>
+									{index > 0 ? <BreadcrumbSeparator /> : null}
+									<BreadcrumbItem>
+										{index === breadcrumbs.length - 1 ? (
+											<BreadcrumbPage>{children}</BreadcrumbPage>
+										) : (
+											<BreadcrumbLink asChild>
+												<Link to={to} prefetch="intent">
+													{children}
+												</Link>
+											</BreadcrumbLink>
+										)}
+									</BreadcrumbItem>
+								</Fragment>
+							))}
+						</BreadcrumbList>
+					</Breadcrumb>
+				</div>
+			)}
 			<Outlet />
 		</div>
 	)

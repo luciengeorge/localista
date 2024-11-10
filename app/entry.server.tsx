@@ -4,24 +4,48 @@
  * For more information, see https://remix.run/file-conventions/entry.server
  */
 
-import type {AppLoadContext, EntryContext} from '@remix-run/node'
+import {setSessionData} from '@appsignal/nodejs'
+import type {
+	ActionFunctionArgs,
+	AppLoadContext,
+	EntryContext,
+	LoaderFunctionArgs,
+} from '@remix-run/node'
 import {createReadableStreamFromReadable} from '@remix-run/node'
 import {RemixServer} from '@remix-run/react'
-import * as Sentry from '@sentry/remix'
+import chalk from 'chalk'
 import {isbot} from 'isbot'
 import {PassThrough} from 'node:stream'
 import {renderToPipeableStream} from 'react-dom/server'
 import {IntlProvider} from 'react-intl'
 import {createSitemapGenerator} from 'remix-sitemap'
 import {NonceProvider} from './providers/nonce_provider.ts'
+import {setAppsignalError} from './utils/appsignal.server.ts'
+import {getUser} from './utils/auth.server.ts'
+import {getClient} from './utils/client.server.ts'
 import {getEnv, init} from './utils/env.server.ts'
 import {getLocaleFromRequest} from './utils/misc'
 
-export const handleError = Sentry.wrapHandleErrorWithSentry(
-	(error, {request}) => {
-		// Custom handleError implementation
-	},
-)
+export async function handleError(
+	error: unknown,
+	{request}: LoaderFunctionArgs | ActionFunctionArgs,
+) {
+	if (!request.signal.aborted) {
+		const user = await getUser(request)
+		const client = await getClient(request)
+		setSessionData({user, client})
+		setAppsignalError?.(error)
+		if (error instanceof Error) {
+			if (process.env.NODE_ENV === 'production') {
+				console.error(chalk.red(error.message))
+			} else {
+				console.error(chalk.red(error.stack))
+			}
+		} else {
+			console.error(chalk.red(JSON.stringify(error, null, 2)))
+		}
+	}
+}
 
 const ABORT_DELAY = 5_000
 
@@ -114,7 +138,8 @@ async function handleBotRequest(
 					// errors encountered during initial shell rendering since they'll
 					// reject and get logged in handleDocumentRequest.
 					if (shellRendered) {
-						console.error(error)
+						setAppsignalError?.(error)
+						console.error(chalk.red(error))
 					}
 				},
 			},
@@ -173,7 +198,8 @@ async function handleBrowserRequest(
 					// errors encountered during initial shell rendering since they'll
 					// reject and get logged in handleDocumentRequest.
 					if (shellRendered) {
-						console.error(error)
+						setAppsignalError?.(error)
+						console.error(chalk.red(error))
 					}
 				},
 			},

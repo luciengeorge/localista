@@ -15,14 +15,19 @@ import {
 	type LoaderFunctionArgs,
 	type MetaFunction,
 } from '@remix-run/node'
-import {Link, useLoaderData, useSearchParams} from '@remix-run/react'
+import {Link, redirect, useLoaderData, useSearchParams} from '@remix-run/react'
+import {TriggerAuthContext} from '@trigger.dev/react-hooks'
+import {auth} from '@trigger.dev/sdk/v3'
 import {useEffect} from 'react'
+import {useSpinDelay} from 'spin-delay'
 import {CampaignGuest} from '~/components/campaign_guest'
+import {CampaignLaunchProgress} from '~/components/campaign_launch_progress'
 import {Form} from '~/components/forms'
 import {GuestTemplatePreview} from '~/components/guest_template_preview'
 import {SelectedCampaignGuest} from '~/components/selected_campaign_guest'
+import {Spinner} from '~/components/spinner'
 import {Alert, AlertDescription, AlertTitle} from '~/components/ui/alert'
-import {Button, buttonVariants} from '~/components/ui/button'
+import {Button} from '~/components/ui/button'
 import {
 	Tooltip,
 	TooltipContent,
@@ -30,11 +35,15 @@ import {
 	TooltipTrigger,
 } from '~/components/ui/tooltip'
 import {launchCampaignTask} from '~/tasks/launch_campaign_task'
+import {upsertCommunicationTask} from '~/tasks/upsert_communication_task'
 import {requireUser} from '~/utils/auth.server'
-import {createToastHeaders} from '~/utils/cookies/toast.server'
+import {
+	createToastHeaders,
+	redirectWithToast,
+} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
-import {cn} from '~/utils/misc'
+import {useIsPending} from '~/utils/misc'
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 
@@ -69,6 +78,9 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const eventId = params.id
 	const url = new URL(request.url)
 	const guestId = url.searchParams.get('guestId')
+	const override = url.searchParams.get('override') === '1'
+	const accessToken = url.searchParams.get('accessToken')
+	const runId = url.searchParams.get('runId')
 	invariantResponse(eventId, 'No event id provided', {status: 400})
 
 	const event = await prisma.event.findUnique({
@@ -80,6 +92,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			description: true,
 			startDate: true,
 			endDate: true,
+			externalLandingPageUrl: true,
 			address: {
 				select: {
 					street: true,
@@ -96,53 +109,22 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 					slug: true,
 				},
 			},
+			templates: {
+				select: {
+					id: true,
+				},
+			},
 			guests: {
 				select: {
 					id: true,
 					channel: true,
 					rsvp: true,
-					communications: {
-						select: {
-							id: true,
-							channel: true,
-							messageId: true,
-							body: true,
-							rawBody: true,
-							subject: true,
-							previewText: true,
-							template: {
-								select: {
-									id: true,
-									channel: true,
-									body: true,
-									rawBody: true,
-									subject: true,
-									previewText: true,
-									type: true,
-								},
-							},
-						},
-						orderBy: {template: {type: 'asc'}},
-					},
+					communications: {select: {id: true}, where: {NOT: {messageId: null}}},
 					contact: {
 						select: {
 							id: true,
 							firstName: true,
 							lastName: true,
-							email: true,
-							preferredCommunicationChannel: true,
-							phone: true,
-							instagramHandle: true,
-							contactTags: {
-								select: {
-									id: true,
-									tag: {
-										select: {
-											name: true,
-										},
-									},
-								},
-							},
 							image: {
 								select: {
 									id: true,
@@ -150,6 +132,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 										select: {
 											url: true,
 										},
+										take: 1,
 									},
 								},
 							},
@@ -161,6 +144,37 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
 
+	if (event.guests.length === 0) {
+		throw await redirectWithToast(`/events/${event.id}/guests`, {
+			status: 'info',
+			title: 'No guests found',
+			description: 'Add guests to your event before creating a campaign',
+		})
+	}
+
+	if (event.templates.length === 0) {
+		throw await redirectWithToast(`/events/${event.id}/campaign`, {
+			status: 'info',
+			title: 'No templates found',
+			description: 'Create a template before creating a campaign',
+		})
+	}
+
+	if (!guestId && !override && event.guests[0]) {
+		const searchParams = new URLSearchParams({
+			guestId: event.guests[0].id,
+		})
+		if (accessToken && runId) {
+			searchParams.set('accessToken', accessToken)
+			searchParams.set('runId', runId)
+		}
+		const redirectUrl = [
+			`/events/${eventId}/campaign/summary`,
+			searchParams.toString(),
+		].join('?')
+		throw redirect(redirectUrl)
+	}
+
 	const emailAccount = await prisma.emailAccount.findUnique({
 		where: {userId: user.id},
 		select: {email: true},
@@ -169,8 +183,100 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const selectedGuest = guestId
 		? event.guests.find(guest => guest.id === guestId)
 		: null
+	const guestCommunications = selectedGuest?.id
+		? await prisma.communication.count({
+				where: {guestId: selectedGuest.id},
+			})
+		: 0
 
-	return {event, emailAccount, user, selectedGuest}
+	if (selectedGuest?.id && guestCommunications === 0) {
+		await Promise.all(
+			event.templates.map(template =>
+				upsertCommunicationTask.trigger({
+					guestId: selectedGuest.id,
+					templateId: template.id,
+				}),
+			),
+		)
+	}
+
+	const communications = selectedGuest?.id
+		? prisma.communication
+				.findMany({
+					where: {
+						guestId: selectedGuest.id,
+					},
+					select: {
+						id: true,
+						channel: true,
+						messageId: true,
+						body: true,
+						rawBody: true,
+						subject: true,
+						previewText: true,
+						template: {
+							select: {
+								id: true,
+								channel: true,
+								body: true,
+								rawBody: true,
+								subject: true,
+								previewText: true,
+								type: true,
+							},
+						},
+					},
+					orderBy: {template: {type: 'asc'}},
+				})
+				.then(res => res)
+		: []
+	const selectedContact = selectedGuest?.id
+		? prisma.contact
+				.findUnique({
+					where: {id: selectedGuest.contact.id},
+					select: {
+						email: true,
+						firstName: true,
+						lastName: true,
+						instagramHandle: true,
+						phone: true,
+						preferredCommunicationChannel: true,
+						image: {
+							select: {
+								id: true,
+								variants: {
+									select: {
+										url: true,
+									},
+									take: 1,
+								},
+							},
+						},
+						contactTags: {
+							select: {
+								id: true,
+								tag: {
+									select: {
+										name: true,
+									},
+								},
+							},
+						},
+					},
+				})
+				.then(res => res)
+		: null
+
+	return {
+		event,
+		emailAccount,
+		user,
+		communications,
+		selectedGuest,
+		selectedContact,
+		accessToken,
+		runId,
+	}
 }
 
 export async function action({request, params}: ActionFunctionArgs) {
@@ -210,29 +316,38 @@ export async function action({request, params}: ActionFunctionArgs) {
 		},
 	})
 
-	void launchCampaignTask.trigger({
+	const result = await launchCampaignTask.trigger({
 		eventId,
 		userId: user.id,
 	})
+	const accessToken = await auth.createPublicToken({
+		scopes: {read: {runs: [result.id]}},
+	})
 
-	return data({status: 'success'} as const, {
-		headers: await createToastHeaders({
+	throw await redirectWithToast(
+		`/events/${eventId}/campaign/summary?accessToken=${accessToken}&runId=${result.id}`,
+		{
 			title: 'Campaign launched',
 			description: 'The campaign has been launched',
 			status: 'success',
-		}),
-	})
+		},
+	)
 }
 
 export default function Campaign() {
-	const {event, selectedGuest, emailAccount} = useLoaderData<typeof loader>()
+	const {event, selectedGuest, emailAccount, accessToken, runId} =
+		useLoaderData<typeof loader>()
 	const [, setSearchParams] = useSearchParams()
+	const formAction = '/auth/email'
+	const isPending = useIsPending({formAction})
+	const isLoading = useSpinDelay(isPending)
 
 	useEffect(() => {
 		const handleEscape = (e: KeyboardEvent) => {
 			if (e.key === 'Escape') {
 				setSearchParams(prev => {
 					prev.delete('guestId')
+					prev.set('override', '1')
 					return prev
 				})
 			}
@@ -242,31 +357,22 @@ export default function Campaign() {
 	}, [setSearchParams])
 
 	return (
-		<div className="flex flex-col grow gap-6 overflow-hidden">
+		<div className="flex flex-col grow gap-3 overflow-hidden relative">
+			{accessToken && runId ? (
+				<TriggerAuthContext.Provider value={{accessToken}}>
+					<CampaignLaunchProgress runId={runId} />
+				</TriggerAuthContext.Provider>
+			) : null}
 			<div className="flex items-center justify-between">
-				<Link to={`/events/${event.id}`} className="flex items-center gap-1">
-					<ArrowLeft01Icon className="size-4" />
-					<span>back to event</span>
-				</Link>
-			</div>
-			<div>
-				<Link
-					to={`/events/${event.id}/campaign`}
-					className={buttonVariants({variant: 'outline'})}
-				>
-					Back to campaign
-				</Link>
-			</div>
-			<div className="flex items-center justify-between">
-				<H1>Review the campaign</H1>
-				<div className="flex items-center justify-end gap-3">
+				<h3 className="text-lg sm:text-xl">
 					<Link
-						to="./../templates"
-						className={buttonVariants({variant: 'default'})}
+						to={`/events/${event.id}`}
+						className="flex items-center gap-1 font-semibold text-lg"
 					>
-						Edit templates
+						{event.title}
 					</Link>
-
+				</h3>
+				<div className="flex items-center justify-end gap-3">
 					{emailAccount?.email ? (
 						event.campaignSentAt ? (
 							<Button variant="primary" disabled>
@@ -279,7 +385,7 @@ export default function Campaign() {
 									disabled={!emailAccount?.email}
 									className="gap-2"
 								>
-									Launch Campaign{' '}
+									Launch Campaign
 									{emailAccount?.email ? (
 										<SentIcon className="size-4" />
 									) : (
@@ -292,16 +398,23 @@ export default function Campaign() {
 						<TooltipProvider>
 							<Tooltip>
 								<TooltipTrigger asChild>
-									<Link
-										to="/settings"
-										prefetch="intent"
-										className={cn(
-											buttonVariants({variant: 'primary'}),
-											'gap-2',
-										)}
-									>
-										Connect account <Link01Icon className="size-4" />
-									</Link>
+									<Form method="POST" action={formAction}>
+										<input
+											type="hidden"
+											name="redirectTo"
+											value={`/events/${event.id}/campaign/summary`}
+										/>
+										<Button
+											type="submit"
+											className="w-full flex gap-3"
+											disabled={isPending}
+										>
+											<span className="inline-flex items-center gap-1.5">
+												Connect account <Link01Icon className="size-4" />
+											</span>
+											<Spinner active={isLoading} />
+										</Button>
+									</Form>
 								</TooltipTrigger>
 								<TooltipContent className="max-w-40 text-center">
 									Connect an email account to launch the campaign
@@ -310,6 +423,18 @@ export default function Campaign() {
 						</TooltipProvider>
 					)}
 				</div>
+			</div>
+			<div>
+				<Link
+					to={`/events/${event.id}/campaign`}
+					className="flex items-center gap-1"
+				>
+					<ArrowLeft01Icon className="size-4" />
+					Back to campaign
+				</Link>
+			</div>
+			<div className="flex items-center justify-between">
+				<H1>Review the campaign</H1>
 			</div>
 			{emailAccount?.email ? null : (
 				<Alert variant="warning">
@@ -321,7 +446,7 @@ export default function Campaign() {
 				</Alert>
 			)}
 			<div className="grid grid-cols-5 grow">
-				<ul className="hidden lg:block lg:col-span-1 space-y-1 overflow-y-scroll max-h-full p-2 bg-white/50 rounded-l-md">
+				<ul className="hidden lg:block lg:col-span-1 space-y-1 overflow-y-scroll max-h-full p-2 bg-accent rounded-l-md">
 					{event?.guests.map(guest => (
 						<CampaignGuest key={guest.id} guest={guest} />
 					))}
@@ -336,7 +461,7 @@ export default function Campaign() {
 								<h4>Select a guest to preview the messages you'll send</h4>
 								<TextFirstlineLeftIcon className="size-20 text-secondary-500" />
 							</div>
-							<ul className="lg:hidden space-y-1 overflow-y-scroll max-h-full p-2 bg-white/50 rounded-l-md">
+							<ul className="lg:hidden space-y-1 overflow-y-scroll max-h-full p-2 bg-accent rounded-l-md">
 								{event?.guests.map(guest => (
 									<CampaignGuest key={guest.id} guest={guest} />
 								))}
@@ -344,7 +469,7 @@ export default function Campaign() {
 						</>
 					)}
 				</div>
-				<div className="hidden lg:block col-span-0 lg:col-span-1 bg-white/50 rounded-r-md p-4">
+				<div className="hidden lg:block col-span-0 lg:col-span-1 bg-accent rounded-r-md p-4">
 					<SelectedCampaignGuest />
 				</div>
 			</div>

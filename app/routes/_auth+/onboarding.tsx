@@ -55,6 +55,7 @@ export const NOT_ALLOWED_COMPANY_NAMES = [
 	/.*www.*/i,
 	/.*app.*/,
 	/.*email.*/,
+	/.*blog.*/,
 ]
 
 export const meta: MetaFunction = ({matches}) => {
@@ -149,7 +150,7 @@ export async function action({request}: ActionFunctionArgs) {
 			const notAllowedName = NOT_ALLOWED_COMPANY_NAMES.some(name =>
 				companyName.match(name),
 			)
-			if (notAllowedName) {
+			if (!data.clientId && notAllowedName) {
 				ctx.addIssue({
 					path: ['companyName'],
 					code: z.ZodIssueCode.custom,
@@ -270,10 +271,8 @@ export default function Onboarding() {
 						<input {...getInputProps(fields.redirectTo, {type: 'hidden'})} />
 					) : null}
 					{fields.clientId.initialValue ? (
-						<input {...getInputProps(fields.clientId, {type: 'hidden'})} />
-					) : null}
-					{fields.clientId.initialValue ? (
 						<>
+							<input {...getInputProps(fields.clientId, {type: 'hidden'})} />
 							{fields.companyName.initialValue ? (
 								<input
 									{...getInputProps(fields.companyName, {type: 'hidden'})}

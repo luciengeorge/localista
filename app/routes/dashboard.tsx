@@ -1,0 +1,363 @@
+import {
+	InboxDownloadIcon,
+	PercentIcon,
+	UserGroupIcon,
+	UserRemove02Icon,
+} from '@hugeicons/react'
+import {Rsvp} from '@prisma/client'
+import {
+	getCheckinsByCheckedInAtMonth,
+	getRsvpsByResponse,
+} from '@prisma/client/sql'
+import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
+import {useLoaderData} from '@remix-run/react'
+import {format} from 'date-fns'
+import pluralize from 'pluralize'
+import {
+	Bar,
+	BarChart,
+	Customized,
+	Label,
+	Pie,
+	PieChart,
+	ResponsiveContainer,
+	Text,
+	XAxis,
+	YAxis,
+} from 'recharts'
+import {H1} from '~/components/h1'
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+} from '~/components/ui/card'
+import {
+	ChartContainer,
+	ChartTooltip,
+	ChartTooltipContent,
+} from '~/components/ui/chart'
+import {requireUser} from '~/utils/auth.server'
+import {prisma} from '~/utils/db.server'
+
+export const meta: MetaFunction<typeof loader> = ({matches}) => {
+	const parentMeta = matches
+		.flatMap(match => match.meta ?? [])
+		.filter(meta => !('title' in meta))
+		.filter(
+			meta =>
+				'name' in meta && !['og:title', 'og:url'].includes(meta.name as string),
+		)
+	return [
+		...parentMeta,
+		{
+			title: 'Dashboard | Localista',
+		},
+		{
+			name: 'og:title',
+			property: 'og:title',
+			content: 'Dashboard | Localista',
+		},
+		{
+			name: 'og:url',
+			property: 'og:url',
+			content: 'https://app.localista.ai/dashboard',
+		},
+	]
+}
+
+export async function loader({request}: LoaderFunctionArgs) {
+	const {client} = await requireUser(request)
+
+	const rsvps = await prisma.guest.count({
+		where: {
+			event: {clientId: client.id, draft: false},
+			OR: [{rsvp: Rsvp.YES}, {rsvp: Rsvp.MAYBE}],
+		},
+	})
+
+	const guestCount = await prisma.guest.count({
+		where: {
+			event: {clientId: client.id, draft: false},
+		},
+	})
+	const rsvpsByResponse = await prisma.$queryRawTyped(
+		getRsvpsByResponse(client.id),
+	)
+
+	const checkins = await prisma.guest.count({
+		where: {
+			event: {clientId: client.id, draft: false},
+			eventCheckIns: {some: {NOT: {checkedInAt: null}}},
+		},
+	})
+
+	const noshows = await prisma.guest.count({
+		where: {
+			event: {clientId: client.id, draft: false},
+			OR: [{rsvp: Rsvp.YES}, {rsvp: Rsvp.MAYBE}],
+			eventCheckIns: {none: {}},
+		},
+	})
+
+	const events = await prisma.event.findMany({
+		where: {clientId: client.id, endDate: {gte: new Date()}, draft: false},
+		select: {
+			id: true,
+			title: true,
+			user: {select: {id: true, firstName: true, lastName: true}},
+			_count: {select: {guests: true}},
+		},
+		orderBy: {startDate: 'desc'},
+	})
+
+	const checkInsPerMonth = await prisma.$queryRawTyped(
+		getCheckinsByCheckedInAtMonth(client.id),
+	)
+
+	const noShowsPercentage = noshows / rsvps
+	return {
+		rsvps,
+		checkins,
+		noshows,
+		noShowsPercentage,
+		events,
+		checkInsPerMonth,
+		rsvpsByResponse,
+		guestCount,
+	}
+}
+
+export default function Dashboard() {
+	const {
+		rsvps,
+		checkins,
+		noshows,
+		noShowsPercentage,
+		events,
+		checkInsPerMonth,
+		rsvpsByResponse,
+		guestCount,
+	} = useLoaderData<typeof loader>()
+
+	return (
+		<div className="flex flex-col grow gap-4">
+			<H1>Dashboard</H1>
+			<div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+				<Card>
+					<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+						<CardTitle className="text-sm font-medium">Total RSVPs</CardTitle>
+						<InboxDownloadIcon />
+					</CardHeader>
+					<CardContent>
+						<div className="text-2xl font-bold">{rsvps}</div>
+					</CardContent>
+				</Card>
+				<Card>
+					<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+						<CardTitle className="text-sm font-medium">
+							Event Participations
+						</CardTitle>
+						<UserGroupIcon />
+					</CardHeader>
+					<CardContent>
+						<div className="text-2xl font-bold">{checkins}</div>
+					</CardContent>
+				</Card>
+				<Card>
+					<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+						<CardTitle className="text-sm font-medium">No Shows</CardTitle>
+						<UserRemove02Icon />
+					</CardHeader>
+					<CardContent>
+						<div className="text-2xl font-bold">{noshows}</div>
+					</CardContent>
+				</Card>
+				<Card>
+					<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+						<CardTitle className="text-sm font-medium">% of No Shows</CardTitle>
+						<PercentIcon />
+					</CardHeader>
+					<CardContent>
+						<div className="text-2xl font-bold">{noShowsPercentage}%</div>
+					</CardContent>
+				</Card>
+			</div>
+			<div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
+				<Card className="col-span-4 lg:col-span-4 2xl:col-span-3">
+					<CardHeader>
+						<CardTitle>Check-ins per month</CardTitle>
+					</CardHeader>
+					<CardContent className="pl-2">
+						<ResponsiveContainer width="100%" height={350}>
+							<ChartContainer
+								config={{
+									total: {
+										label: 'Check-ins',
+										color: 'hsl(var(--primary))',
+									},
+								}}
+							>
+								<BarChart data={checkInsPerMonth}>
+									<XAxis
+										dataKey="month"
+										stroke="#888888"
+										fontSize={12}
+										tickLine={false}
+										axisLine={false}
+										tickFormatter={value => format(value, 'MMM yyyy')}
+									/>
+									<YAxis
+										stroke="#888888"
+										fontSize={12}
+										tickLine={false}
+										axisLine={false}
+										interval="preserveStartEnd"
+										allowDecimals={false}
+										domain={[
+											0,
+											checkInsPerMonth.reduce(
+												(max, item) => Math.max(max, item.total || 0),
+												0,
+											),
+										]}
+									/>
+									<ChartTooltip content={<ChartTooltipContent />} />
+									<Bar
+										dataKey="total"
+										fill="currentColor"
+										radius={[4, 4, 0, 0]}
+										className="fill-primary"
+									/>
+									<Customized
+										component={() => {
+											return checkInsPerMonth.length === 0 ? (
+												<Text
+													style={{transform: `translate(50%, 50%)`}}
+													x={0}
+													textAnchor="middle"
+													verticalAnchor="middle"
+												>
+													No data available
+												</Text>
+											) : null
+										}}
+									/>
+								</BarChart>
+							</ChartContainer>
+						</ResponsiveContainer>
+					</CardContent>
+				</Card>
+				<Card className="flex flex-col col-span-4 lg:col-span-3 2xl:col-span-2">
+					<CardHeader>
+						<CardTitle>RSVPs</CardTitle>
+					</CardHeader>
+					<CardContent className="flex-1 pb-0">
+						<ChartContainer
+							config={{
+								count: {
+									color: 'hsl(var(--primary))',
+								},
+								YES: {
+									label: 'GOING',
+									color: 'hsl(var(--primary))',
+								},
+								NO: {
+									label: 'NOT GOING',
+									color: 'hsl(var(--destructive))',
+								},
+								MAYBE: {
+									label: 'MAYBE',
+									color: 'hsl(var(--amber-600))',
+								},
+							}}
+							className="mx-auto aspect-square max-h-[250px]"
+						>
+							<PieChart>
+								<ChartTooltip
+									cursor={false}
+									content={<ChartTooltipContent hideLabel />}
+								/>
+								<Pie
+									data={rsvpsByResponse}
+									dataKey="count"
+									nameKey="rsvp"
+									fill="hsl(var(--primary))"
+									innerRadius={60}
+									strokeWidth={5}
+								>
+									<Label
+										content={({viewBox}) => {
+											if (viewBox && 'cx' in viewBox && 'cy' in viewBox) {
+												return (
+													<text
+														x={viewBox.cx}
+														y={viewBox.cy}
+														textAnchor="middle"
+														dominantBaseline="middle"
+													>
+														<tspan
+															x={viewBox.cx}
+															y={viewBox.cy}
+															className="fill-foreground text-3xl font-bold"
+														>
+															{guestCount}
+														</tspan>
+														<tspan
+															x={viewBox.cx}
+															y={(viewBox.cy || 0) + 24}
+															className="fill-muted-foreground"
+														>
+															Guests
+														</tspan>
+													</text>
+												)
+											}
+										}}
+									/>
+								</Pie>
+							</PieChart>
+						</ChartContainer>
+					</CardContent>
+				</Card>
+				<Card className="col-span-4 lg:col-span-7 2xl:col-span-2">
+					<CardHeader>
+						<CardTitle>Recent Events</CardTitle>
+						<CardDescription>
+							{events.length === 0 ? (
+								<>You have no upcoming events</>
+							) : (
+								<>You have {events.length} upcoming events</>
+							)}
+						</CardDescription>
+					</CardHeader>
+					<CardContent>
+						<div className="space-y-4">
+							{events.map(event => (
+								<div className="flex items-center" key={event.id}>
+									<div className="size-9 rounded-full bg-secondary-100 flex items-center justify-center text-sm font-heading">
+										{event.user.firstName[0]}
+										{event.user.lastName[0]}
+									</div>
+									<div className="ml-4 space-y-1">
+										<p className="text-sm font-medium leading-none">
+											{event.title}
+										</p>
+										<p className="text-sm text-muted-foreground">
+											Hosted by {event.user.firstName} {event.user.lastName}
+										</p>
+									</div>
+									<div className="ml-auto font-medium">
+										{event._count.guests}{' '}
+										{pluralize('guest', event._count.guests)}
+									</div>
+								</div>
+							))}
+						</div>
+					</CardContent>
+				</Card>
+			</div>
+		</div>
+	)
+}

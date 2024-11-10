@@ -14,7 +14,6 @@ import {
 	type MetaFunction,
 } from '@remix-run/node'
 import {useLoaderData, useSearchParams} from '@remix-run/react'
-import {captureException} from '@sentry/remix'
 import {capitalCase} from 'change-case'
 import {isBefore} from 'date-fns'
 import {fromZonedTime} from 'date-fns-tz'
@@ -24,7 +23,7 @@ import {z} from 'zod'
 import {EmailTemplate} from '~/components/email_template'
 import {Tabs, TabsContent, TabsList, TabsTrigger} from '~/components/ui/tabs'
 import {upsertCommunicationTask} from '~/tasks/upsert_communication_task'
-import {captureError} from '~/utils/appsignal.client'
+import {setAppsignalError} from '~/utils/appsignal.server'
 import {requireUser} from '~/utils/auth.server'
 import {
 	channelKey,
@@ -152,6 +151,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			startDate: true,
 			endDate: true,
 			timezone: true,
+			externalLandingPageUrl: true,
 			address: {
 				select: {
 					street: true,
@@ -225,6 +225,11 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		templateSession.get(channelKey) === getCommunicationChannel(result.data) &&
 		templateSession.get(typeKey) === tabResult.data
 
+	const emailAccount = await prisma.emailAccount.findUnique({
+		where: {userId: user.id},
+		select: {id: true},
+	})
+
 	return {
 		slug: result.data,
 		template,
@@ -233,6 +238,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		tab: tabResult.data,
 		templates,
 		skippedTemplateSelection,
+		emailAccount,
 	}
 }
 
@@ -418,31 +424,23 @@ export async function action({request, params}: ActionFunctionArgs) {
 			select: {
 				id: true,
 				channel: true,
-				type: true,
-				relativeness: true,
-				days: true,
-				timeRelation: true,
-				reference: true,
-				sendAt: true,
 			},
 		})
 
 		if (template && guests.length > 0) {
-			void upsertCommunicationTask.batchTrigger(
+			await upsertCommunicationTask.batchTrigger(
 				guests
 					.filter(guest => guest.channel === template.channel)
 					.map(guest => ({
 						payload: {
 							guestId: guest.id,
-							template,
-							channel: template.channel,
+							templateId: template.id,
 						},
 					})),
 			)
 		}
 	} catch (e) {
-		captureError(e)
-		captureException(e)
+		setAppsignalError(e)
 		return data(
 			{
 				status: 'error',
@@ -484,7 +482,7 @@ export default function Template() {
 			<Tabs
 				defaultValue={tab || tabs[0]}
 				onValueChange={onValueChange}
-				className="mx-aut flex flex-col gap-4 w-full"
+				className="flex flex-col gap-4 w-full relative"
 			>
 				<TabsList className="bg-background justify-start gap-10">
 					{tabs.map(tab => (

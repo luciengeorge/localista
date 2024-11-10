@@ -28,8 +28,10 @@ COPY --link package-lock.json package.json ./
 RUN npm ci --include=dev
 
 # Generate Prisma Client
+ARG DIRECT_URL
+ARG DATABASE_URL
 COPY --link prisma .
-RUN npx prisma generate
+RUN npx prisma generate --sql
 
 # Copy application code
 COPY --link . .
@@ -44,6 +46,8 @@ RUN npm prune --omit=dev
 # Final stage for app image
 FROM base
 
+ENV PORT=8080
+
 # Install packages needed for deployment
 RUN apt-get update -qq && \
     apt-get install --no-install-recommends -y openssl && \
@@ -53,5 +57,5 @@ RUN apt-get update -qq && \
 COPY --from=build /app /app
 
 # Start the server by default, this can be overwritten at runtime
-EXPOSE 3000
+EXPOSE 8080
 CMD [ "npm", "run", "start" ]

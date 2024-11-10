@@ -1,6 +1,7 @@
 import {renderAsync} from '@react-email/components'
 import {type ReactElement} from 'react'
 import {z} from 'zod'
+import {setAppsignalError} from './appsignal.server'
 
 const resendErrorSchema = z.union([
 	z.object({
@@ -52,28 +53,52 @@ export async function sendEmail({
 		} as const
 	}
 
-	const response = await fetch('https://api.resend.com/emails', {
-		method: 'POST',
-		body: JSON.stringify(email),
-		headers: {
-			Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-			'Content-Type': 'application/json',
-		},
-	})
-	const data = await response.json()
-	const parsedData = resendSuccessSchema.safeParse(data)
+	try {
+		const response = await fetch('https://api.resend.com/emails', {
+			method: 'POST',
+			body: JSON.stringify(email),
+			headers: {
+				Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+				'Content-Type': 'application/json',
+			},
+		})
+		const data = await response.json()
+		const parsedData = resendSuccessSchema.safeParse(data)
 
-	if (response.ok && parsedData.success) {
-		return {
-			status: 'success',
-			data: parsedData,
-		} as const
-	} else {
-		const parseResult = resendErrorSchema.safeParse(data)
-		if (parseResult.success) {
+		if (response.ok && parsedData.success) {
+			return {
+				status: 'success',
+				data: parsedData,
+			} as const
+		} else {
+			const parseResult = resendErrorSchema.safeParse(data)
+			if (parseResult.success) {
+				return {
+					status: 'error',
+					error: parseResult.data,
+				} as const
+			} else {
+				return {
+					status: 'error',
+					error: {
+						name: 'UnknownError',
+						message: 'Unknown Error',
+						statusCode: 500,
+						cause: data,
+					} satisfies ResendError,
+				} as const
+			}
+		}
+	} catch (error) {
+		setAppsignalError(error)
+		if (error instanceof Error) {
 			return {
 				status: 'error',
-				error: parseResult.data,
+				error: {
+					name: error.name,
+					message: error.message,
+					statusCode: 500,
+				} satisfies ResendError,
 			} as const
 		} else {
 			return {
@@ -82,7 +107,6 @@ export async function sendEmail({
 					name: 'UnknownError',
 					message: 'Unknown Error',
 					statusCode: 500,
-					cause: data,
 				} satisfies ResendError,
 			} as const
 		}

@@ -37,7 +37,8 @@ export function EventCard({
 			to={`/events/${event.id}`}
 		>
 			<Card>
-				<AspectRatio ratio={1 / 1}>
+				<AspectRatio ratio={1 / 1} className="relative">
+					<div className="absolute inset-0 bg-black/10 rounded-t-xl sm:hidden" />
 					{event.image?.variants[0]?.url ? (
 						<img
 							src={event.image.variants[0].url}
@@ -56,14 +57,20 @@ export function EventCard({
 							<LocalistaEnvelope className="size-1/4" />
 						</div>
 					)}
+					<Calendar
+						date={event.startDate}
+						tz={event.timezone}
+						className="!mt-0 shrink-0 sm:hidden absolute top-2 right-2"
+						size="sm"
+					/>
 				</AspectRatio>
 				<CardHeader>
 					<div className="flex justify-between items-center gap-2">
 						<div className="flex flex-col grow-0 text-ellipsis overflow-hidden text-nowrap">
-							<CardTitle className="text-ellipsis overflow-hidden text-nowrap">
+							<CardTitle className="text-ellipsis overflow-hidden text-nowrap text-sm font-bold sm:text-lg">
 								{event.title}
 							</CardTitle>
-							<p className="text-base">
+							<p className="text-xs sm:text-base">
 								{formatTime(startDate, locale)} - {formatTime(endDate, locale)}{' '}
 								{getAbbreviation(event.timezone)}
 							</p>
@@ -71,7 +78,7 @@ export function EventCard({
 						<Calendar
 							date={event.startDate}
 							tz={event.timezone}
-							className="!mt-0 shrink-0"
+							className="!mt-0 shrink-0 hidden sm:block"
 							size="sm"
 						/>
 					</div>
@@ -83,7 +90,7 @@ export function EventCard({
 								className="size-5 text-primary shrink-0"
 								variant="solid"
 							/>
-							<span className="text-base text-ellipsis overflow-hidden text-nowrap">
+							<span className="text-xs sm:text-base text-ellipsis overflow-hidden text-nowrap">
 								{address}
 							</span>
 						</div>

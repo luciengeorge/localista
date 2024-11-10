@@ -24,23 +24,21 @@ import {
 	CommandList,
 } from './ui/command'
 import {DialogTitle} from './ui/dialog'
+import {useSidebar} from './ui/sidebar'
 
 export function CommandMenu({
-	children,
 	open,
 	setOpen,
-	setSheetOpen,
 }: {
-	children: React.ButtonHTMLAttributes<HTMLButtonElement>
 	open: boolean
 	setOpen: React.Dispatch<React.SetStateAction<boolean>>
-	setSheetOpen?: React.Dispatch<React.SetStateAction<boolean>>
 }) {
 	const eventsFetcher = useFetcher<typeof eventsLoader>()
 	const groupsFetcher = useFetcher<typeof groupsLoader>()
 	const loading =
 		eventsFetcher.state === 'loading' || groupsFetcher.state === 'loading'
 	const navigate = useNavigate()
+	const {isMobile, setOpenMobile} = useSidebar()
 	const groups = [
 		{
 			name: 'Pages',
@@ -82,11 +80,13 @@ export function CommandMenu({
 
 	const handleOnClick = useCallback(
 		(to: string) => {
-			setSheetOpen?.(false)
+			if (isMobile) {
+				setOpenMobile(false)
+			}
 			setOpen(false)
 			navigate(to)
 		},
-		[navigate, setOpen, setSheetOpen],
+		[isMobile, navigate, setOpen, setOpenMobile],
 	)
 
 	useEffect(() => {
@@ -113,46 +113,43 @@ export function CommandMenu({
 	}, [setOpen])
 
 	return (
-		<>
-			{children}
-			<CommandDialog open={open} onOpenChange={setOpen}>
-				<DialogTitle className="sr-only">Search for anything</DialogTitle>
-				<CommandInput placeholder="Type a command or search..." />
-				<CommandList className="max-h-96 overflow-scroll">
-					<CommandEmpty>No results found.</CommandEmpty>
-					{loading ? (
-						<CommandLoading>Loading...</CommandLoading>
-					) : (
-						groups.map(group => (
-							<CommandGroup key={group.name} heading={group.name}>
-								{group.items.length > 0 ? (
-									group.items.map(item => (
-										<CommandItem
-											key={item.name}
-											onClick={() => handleOnClick(item.to)}
-											onSelect={() => handleOnClick(item.to)}
-											className="w-full cursor-pointer !p-0"
+		<CommandDialog open={open} onOpenChange={setOpen} center>
+			<DialogTitle className="sr-only">Search for anything</DialogTitle>
+			<CommandInput placeholder="Type a command or search..." />
+			<CommandList className="max-h-96 overflow-scroll">
+				<CommandEmpty>No results found.</CommandEmpty>
+				{loading ? (
+					<CommandLoading>Loading...</CommandLoading>
+				) : (
+					groups.map(group => (
+						<CommandGroup key={group.name} heading={group.name}>
+							{group.items.length > 0 ? (
+								group.items.map(item => (
+									<CommandItem
+										key={item.name}
+										onClick={() => handleOnClick(item.to)}
+										onSelect={() => handleOnClick(item.to)}
+										className="w-full cursor-pointer !p-0"
+									>
+										<Link
+											to={item.to}
+											className="w-full h-full px-2 py-3 !text-inherit flex items-center gap-4 hover:bg-secondary-100 rounded-lg"
+											prefetch="intent"
 										>
-											<Link
-												to={item.to}
-												className="w-full h-full px-2 py-3 !text-inherit flex items-center gap-4"
-												prefetch="intent"
-											>
-												<item.Icon className="size-4" />
-												<span>{item.name}</span>
-											</Link>
-										</CommandItem>
-									))
-								) : (
-									<span className="px-2 italic text-gray-500">
-										No {group.name.toLowerCase()} found
-									</span>
-								)}
-							</CommandGroup>
-						))
-					)}
-				</CommandList>
-			</CommandDialog>
-		</>
+											<item.Icon className="size-4" />
+											<span>{item.name}</span>
+										</Link>
+									</CommandItem>
+								))
+							) : (
+								<span className="px-2 italic text-gray-500">
+									No {group.name.toLowerCase()} found
+								</span>
+							)}
+						</CommandGroup>
+					))
+				)}
+			</CommandList>
+		</CommandDialog>
 	)
 }

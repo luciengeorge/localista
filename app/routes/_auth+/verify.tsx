@@ -8,12 +8,11 @@ import {
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {generateTOTP, verifyTOTP} from '@epic-web/totp'
 import {
-	json,
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
 	type MetaFunction,
 } from '@remix-run/node'
-import {useActionData, useSearchParams} from '@remix-run/react'
+import {data, useActionData, useSearchParams} from '@remix-run/react'
 import {REGEXP_ONLY_DIGITS} from 'input-otp'
 import {useRef} from 'react'
 import {useSpinDelay} from 'spin-delay'
@@ -196,7 +195,7 @@ const validateRequest = serverOnly$(
 		})
 
 		if (submission.status !== 'success') {
-			return json(
+			return data(
 				{
 					result: submission.reply(),
 				},

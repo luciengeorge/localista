@@ -16,7 +16,7 @@ export function Group({
 	return (
 		<Link
 			to={`/groups/${group.id}`}
-			className="flex flex-col items-start justify-between gap-x-6 gap-y-4 py-2 sm:flex-nowrap bg-white/50 border rounded-lg px-3 mb-3 hover:bg-white"
+			className="flex flex-col items-start justify-between gap-x-6 gap-y-4 py-2 sm:flex-nowrap bg-accent border rounded-lg px-3 mb-3 hover:bg-white"
 		>
 			<div className="w-full">
 				<div className="flex items-center justify-between w-full">

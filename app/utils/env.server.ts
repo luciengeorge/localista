@@ -3,6 +3,7 @@ import {z} from 'zod'
 export const schema = z.object({
 	NODE_ENV: z.enum(['production', 'development', 'test'] as const),
 	DATABASE_URL: z.string(),
+	DIRECT_URL: z.string(),
 	TOAST_SECRET: z.string(),
 	SESSION_SECRET: z.string(),
 	CSRF_SECRET: z.string(),
@@ -22,11 +23,10 @@ export const schema = z.object({
 	NAVBAR_SECRET: z.string(),
 	INSTAGRAM_APP_ID: z.string(),
 	INSTAGRAM_APP_SECRET: z.string(),
+	INSTAGRAM_CALLBACK_VERIFICATION_TOKEN: z.string(),
 	GOOGLE_CLIENT_ID: z.string(),
 	GOOGLE_CLIENT_SECRET: z.string(),
 	EMAIL_ENGINE_TOKEN: z.string(),
-	SENTRY_DSN: z.string(),
-	SENTRY_AUTH_TOKEN: z.string(),
 	AWS_ACCESS_KEY: z.string(),
 	AWS_SECRET_ACCESS_KEY: z.string(),
 	PASSCREATOR_API_KEY: z.string(),
@@ -35,6 +35,7 @@ export const schema = z.object({
 	TEMPLATE_SECRET: z.string(),
 	APPSIGNAL_PUSH_API_KEY: z.string(),
 	APPSIGNAL_FRONTEND_KEY: z.string(),
+	EMAIL_ENGINE_WEBHOOK_SECRET: z.string(),
 })
 
 declare global {
@@ -68,7 +69,6 @@ export function init(config?: Record<string, any>) {
 export function getEnv() {
 	return {
 		MODE: process.env.NODE_ENV,
-		SENTRY_DSN: process.env.SENTRY_DSN,
 		POSTHGOG_PROJECT_ID: process.env.POSTHGOG_PROJECT_ID,
 		APPSIGNAL_FRONTEND_KEY: process.env.APPSIGNAL_FRONTEND_KEY,
 	}

@@ -134,7 +134,9 @@ export function ChannelForm({
 										'bg-red-600': channel === Channel.SMS,
 									})}
 								/>{' '}
-								<span className="text-secondary-950">{channel}</span>
+								<span className="text-secondary-950 font-heading">
+									{channel}
+								</span>
 							</div>
 						</SelectItem>
 					))}

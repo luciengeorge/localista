@@ -23,6 +23,14 @@ export async function loader({request}: LoaderFunctionArgs) {
 export async function action({request, params}: ActionFunctionArgs) {
 	await requireUser(request)
 	const providerName = ProviderNameSchema.parse(params.provider)
+	const formData = await request.formData()
+	const rawRedirectTo = formData.get('redirectTo')
+	const redirectTo =
+		typeof rawRedirectTo === 'string'
+			? rawRedirectTo
+			: getReferrerRoute(request)
+	const redirectToCookie = getRedirectCookieHeader(redirectTo)
+
 	if (providerName === EMAIL_PROVIDER_NAME) {
 		const authenticationLink = await generateAuthenticationLink()
 		if (!authenticationLink.url) {
@@ -32,20 +40,19 @@ export async function action({request, params}: ActionFunctionArgs) {
 				status: 'error',
 			})
 		}
-		throw redirect(authenticationLink.url)
+		const headers = new Headers()
+		if (redirectToCookie) {
+			headers.append('set-cookie', redirectToCookie)
+		}
+		throw redirect(authenticationLink.url, {
+			headers,
+		})
 	}
 
 	try {
 		return await authenticator.authenticate(providerName, request)
 	} catch (error: unknown) {
 		if (error instanceof Response) {
-			const formData = await request.formData()
-			const rawRedirectTo = formData.get('redirectTo')
-			const redirectTo =
-				typeof rawRedirectTo === 'string'
-					? rawRedirectTo
-					: getReferrerRoute(request)
-			const redirectToCookie = getRedirectCookieHeader(redirectTo)
 			if (redirectToCookie) {
 				error.headers.append('set-cookie', redirectToCookie)
 			}

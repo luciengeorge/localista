@@ -92,7 +92,7 @@ export function ContactHeader({
 									to={`/contacts${createPageLink(searchParams, {sortBy: sorting, direction: 'asc'})}`}
 									className="flex items-center gap-3 group-hover:text-primary w-full"
 								>
-									<ArrowUp01Icon className="size-4" /> ASC
+									<ArrowUp01Icon className="size-4" /> Asc
 								</Link>
 							</DropdownMenuItem>
 							<DropdownMenuItem className="group" asChild>
@@ -100,14 +100,17 @@ export function ContactHeader({
 									to={`/contacts${createPageLink(searchParams, {sortBy: sorting, direction: 'desc'})}`}
 									className="flex items-center gap-3 group-hover:text-primary w-full"
 								>
-									<ArrowDown01Icon className="size-4" /> DESC
+									<ArrowDown01Icon className="size-4" /> Desc
 								</Link>
 							</DropdownMenuItem>
 							<DropdownMenuSeparator />
 						</>
 					) : null}
 					{hidingEnabled ? (
-						<DropdownMenuItem className="gap-3" onClick={handleOnClick}>
+						<DropdownMenuItem
+							className="gap-3 font-heading"
+							onClick={handleOnClick}
+						>
 							<ViewOffIcon className="size-4" /> Hide
 						</DropdownMenuItem>
 					) : null}

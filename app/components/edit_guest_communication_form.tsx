@@ -5,6 +5,7 @@ import {
 	useInputControl,
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
+import {PencilEdit01Icon} from '@hugeicons/react'
 import {type Communication, type Template} from '@prisma/client'
 import {useLoaderData} from '@remix-run/react'
 import {format} from 'date-fns'
@@ -12,7 +13,7 @@ import {CommunicationSchema} from '~/routes/api+/communications+/$id'
 import {sampleData} from '~/routes/events+/$id_+/campaign+/$slug'
 import {type loader as campaignLoader} from '~/routes/events+/$id_+/campaign_.summary'
 import {formatAddress} from '~/utils/event_address'
-import {getEventPublicUrl} from '~/utils/misc'
+import {cn, getEventPublicUrl} from '~/utils/misc'
 import {Field, Form} from './forms'
 import {GrapejsEditor} from './grapejs_editor'
 import {Button, buttonVariants} from './ui/button'
@@ -54,7 +55,11 @@ export function EditGuestCommunicationForm({
 		eventLocation: event.address
 			? formatAddress(event.address)
 			: 'No location provided',
-		eventLink: getEventPublicUrl(event.id, event.client.slug),
+		eventLink: getEventPublicUrl({
+			eventId: event.id,
+			clientSlug: event.client.slug,
+			externalUrl: event.externalLandingPageUrl,
+		}),
 		eventStartDate: format(event.startDate, 'EEEE, MMMM d, yyyy'),
 		eventEndDate: format(event.endDate, 'EEEE, MMMM d, yyyy'),
 		eventStartTime: format(event.startDate, 'hh:mm aaa'),
@@ -63,8 +68,14 @@ export function EditGuestCommunicationForm({
 
 	return (
 		<Dialog>
-			<DialogTrigger className={buttonVariants({variant: 'default'})}>
-				Edit guest template
+			<DialogTrigger
+				className={cn(
+					buttonVariants({variant: 'default'}),
+					'absolute top-0 right-0',
+				)}
+			>
+				<span className="sr-only sm:not-sr-only">Edit guest template</span>
+				<PencilEdit01Icon className="size-4 sm:hidden" />
 			</DialogTrigger>
 			<DialogContent className="max-w-screen-2xl max-h-full">
 				<Form
@@ -89,7 +100,7 @@ export function EditGuestCommunicationForm({
 							children: <span className="px-1">Subject</span>,
 							htmlFor: fields.subject.id,
 						}}
-						labelWrapperClassName="px-1 flex"
+						inputWrapperClassName="px-1 flex"
 						errors={fields.subject.errors}
 					/>
 					<Field
@@ -101,7 +112,7 @@ export function EditGuestCommunicationForm({
 							children: <span className="px-1">Preview text</span>,
 							htmlFor: fields.previewText.id,
 						}}
-						labelWrapperClassName="px-1 flex"
+						inputWrapperClassName="px-1 flex"
 						errors={fields.previewText.errors}
 					/>
 					<GrapejsEditor

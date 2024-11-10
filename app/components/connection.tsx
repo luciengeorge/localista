@@ -51,7 +51,7 @@ export function Connection({
 				</div>
 			</CardHeader>
 			<CardContent className="flex items-center justify-end">
-				<Form method="post" action={`/auth/${connection.providerName}/delete`}>
+				<Form method="POST" action={`/auth/${connection.providerName}/delete`}>
 					<Button
 						type="submit"
 						className="button flex gap-3 items-center"

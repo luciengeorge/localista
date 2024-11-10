@@ -1,17 +1,11 @@
-import {createCookieSessionStorage} from '@remix-run/node'
+import * as cookie from 'cookie'
+import {SIDEBAR_COOKIE_NAME} from '~/components/ui/sidebar'
 
-export const navCookieKey = 'nav'
-export const NAVBAR_EXPIRATION_TIME = 1000 * 60 * 60 * 24 * 365 // 365 days
-export const getNavbarExpirationDate = () =>
-	new Date(Date.now() + NAVBAR_EXPIRATION_TIME)
-
-export const navbarStorage = createCookieSessionStorage({
-	cookie: {
-		name: 'lo_navbar',
-		sameSite: 'lax',
-		path: '/',
-		httpOnly: true,
-		secrets: [process.env.NAVBAR_SECRET],
-		secure: process.env.NODE_ENV === 'production',
-	},
-})
+export function getNavbarCookieValue(request: Request) {
+	const rawCookie = request.headers.get('cookie')
+	const parsedCookies = rawCookie ? cookie.parse(rawCookie) : {}
+	const navbarCookie = parsedCookies[SIDEBAR_COOKIE_NAME]
+		? parsedCookies[SIDEBAR_COOKIE_NAME] === 'true'
+		: true
+	return navbarCookie
+}

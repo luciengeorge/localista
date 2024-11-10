@@ -1,43 +1,63 @@
 import {
-	type Communication,
-	type Event,
 	type Guest,
 	Reference,
 	Relativeness,
 	Rsvp,
 	Segment,
-	type Template,
+	TemplateType,
 	TimeRelation,
 } from '@prisma/client'
 import {add, sub} from 'date-fns'
 import {prisma} from './db.server'
 
-type TemplateType = Pick<
-	Template,
-	'reference' | 'relativeness' | 'timeRelation' | 'days' | 'sendAt'
->
-
 type ComputeSendAtPayload = {
-	template: TemplateType
-	event: Pick<Event, 'startDate' | 'endDate'>
-	invitationCommunication:
-		| (Pick<Communication, 'id' | 'messageId'> & {
-				template: Pick<Template, 'type'>
-		  })
-		| undefined
-	followUpCommunication:
-		| (Pick<Communication, 'id' | 'messageId'> & {
-				template: Pick<Template, 'type'>
-		  })
-		| undefined
+	communicationId: string
+	processedCommunicationIds?: Set<string>
 }
 
 export async function computeSendAt({
-	template,
-	event,
-	invitationCommunication,
-	followUpCommunication,
-}: ComputeSendAtPayload) {
+	communicationId,
+	processedCommunicationIds = new Set(),
+}: ComputeSendAtPayload): Promise<Date | undefined> {
+	if (processedCommunicationIds.has(communicationId)) {
+		return undefined
+	}
+	processedCommunicationIds.add(communicationId)
+
+	const communication = await prisma.communication.findUnique({
+		where: {id: communicationId},
+		select: {
+			id: true,
+			template: {
+				select: {
+					relativeness: true,
+					sendAt: true,
+					reference: true,
+					timeRelation: true,
+					days: true,
+					type: true,
+				},
+			},
+			guest: {
+				select: {
+					id: true,
+					event: {
+						select: {
+							startDate: true,
+							endDate: true,
+						},
+					},
+				},
+			},
+		},
+	})
+	if (!communication) return undefined
+
+	const {
+		template,
+		guest: {event},
+	} = communication
+
 	if (template.relativeness === Relativeness.NOW) {
 		return undefined
 	}
@@ -58,45 +78,59 @@ export async function computeSendAt({
 			: sub(event.endDate, {days: template.days ?? 0})
 	}
 
-	if (template.reference === Reference.INVITATION_EMAIL) {
-		const email = invitationCommunication?.messageId
-			? await prisma.email.findUnique({
-					where: {
-						id: invitationCommunication.messageId,
-					},
-					select: {
-						sentAt: true,
-					},
-				})
-			: undefined
-		if (!email) return undefined
+	if (
+		template.reference === Reference.INVITATION_EMAIL ||
+		template.reference === Reference.FOLLOW_UP_EMAIL
+	) {
+		const referencedTemplateType =
+			template.reference === Reference.INVITATION_EMAIL
+				? TemplateType.INVITATION
+				: TemplateType.FOLLOW_UP
+		const referencedCommunication = await prisma.communication.findFirst({
+			where: {
+				guestId: communication.guest.id,
+				template: {
+					type: referencedTemplateType,
+				},
+			},
+			select: {
+				id: true,
+				messageId: true,
+			},
+		})
 
-		const sentAt = email.sentAt
+		if (!referencedCommunication) {
+			return undefined
+		}
+
+		let referenceSentAt
+		if (referencedCommunication.messageId) {
+			const email = await prisma.email.findUnique({
+				where: {id: referencedCommunication.messageId},
+				select: {sentAt: true},
+			})
+			if (email) {
+				referenceSentAt = email.sentAt
+			}
+		} else {
+			referenceSentAt = await computeSendAt({
+				communicationId: referencedCommunication.id,
+				processedCommunicationIds,
+			})
+		}
+
+		if (!referenceSentAt) {
+			return template.timeRelation === TimeRelation.AFTER
+				? add(new Date(), {days: template.days ?? 0})
+				: sub(new Date(), {days: template.days ?? 0})
+		}
 
 		return template.timeRelation === TimeRelation.AFTER
-			? add(sentAt, {days: template.days ?? 0})
-			: sub(sentAt, {days: template.days ?? 0})
+			? add(referenceSentAt, {days: template.days ?? 0})
+			: sub(referenceSentAt, {days: template.days ?? 0})
 	}
 
-	if (template.reference === Reference.FOLLOW_UP_EMAIL) {
-		const email = followUpCommunication?.messageId
-			? await prisma.email.findUnique({
-					where: {
-						id: followUpCommunication.messageId,
-					},
-					select: {
-						sentAt: true,
-					},
-				})
-			: undefined
-		if (!email) return undefined
-
-		const sentAt = email.sentAt
-
-		return template.timeRelation === TimeRelation.AFTER
-			? add(sentAt, {days: template.days ?? 0})
-			: sub(sentAt, {days: template.days ?? 0})
-	}
+	return undefined
 }
 
 type DetermineIfCommunicationShouldSendPayload = {
@@ -109,6 +143,7 @@ type DetermineIfCommunicationShouldSendPayload = {
 	}
 }
 
+// NOT USED YET
 export function determineIfCommunicationShouldSend({
 	segments,
 	guest,

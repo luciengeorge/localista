@@ -4,6 +4,7 @@ import {Link, Outlet, useLoaderData} from '@remix-run/react'
 import {Group} from '~/components/group'
 import {H1} from '~/components/h1'
 import {buttonVariants} from '~/components/ui/button'
+import {Card, CardContent, CardFooter, CardHeader} from '~/components/ui/card'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {cn} from '~/utils/misc'
@@ -85,9 +86,9 @@ export default function Groups() {
 
 	return (
 		<>
-			<div className="flex flex-col h-full">
-				<div className="sm:flex sm:items-center sm:justify-between mb-10">
-					<H1>Groups</H1>
+			<div className="flex flex-col h-full grow">
+				<div className="sm:flex sm:items-center sm:justify-between mb-3">
+					<H1 className="mb-0">Groups</H1>
 					<Link to="./new" className={cn(buttonVariants({variant: 'primary'}))}>
 						New Group
 					</Link>
@@ -99,15 +100,25 @@ export default function Groups() {
 						))}
 					</div>
 				) : (
-					<div className="w-full h-full flex flex-col items-center justify-center gap-3">
-						<UserGroupIcon className="size-24" />
-						<h3>You don't have any groups yet</h3>
-						<Link
-							to="./new"
-							className={buttonVariants({variant: 'primary', size: 'xl'})}
-						>
-							<span className="text-center">Create your first group now</span>
-						</Link>
+					<div className="size-full grow flex flex-col items-center justify-center gap-3">
+						<Card>
+							<CardHeader className="items-center">
+								<div className="mx-auto flex size-20 flex-shrink-0 items-center justify-center rounded-full bg-background sm:mx-0">
+									<UserGroupIcon
+										className="size-10 text-primary"
+										aria-hidden="true"
+									/>
+								</div>
+							</CardHeader>
+							<CardContent className="flex flex-col gap-10 items-center justify-center">
+								<span>You don't have any groups yet</span>
+							</CardContent>
+							<CardFooter>
+								<Link to="./new" className={cn(buttonVariants(), 'w-full')}>
+									Create your first group now
+								</Link>
+							</CardFooter>
+						</Card>
 					</div>
 				)}
 			</div>
