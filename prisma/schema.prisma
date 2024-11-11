@@ -307,7 +307,7 @@ model EventConfig {
 model EventCheckIn {
   id String @id @default(cuid())
 
-  checkedInAt  DateTime?
+  checkedInAt  DateTime
   checkedOutAt DateTime?
 
   event   Event  @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
