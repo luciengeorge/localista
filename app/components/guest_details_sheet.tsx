@@ -9,7 +9,7 @@ import {
 } from '@hugeicons/react'
 import {Link, useFetcher, useLoaderData} from '@remix-run/react'
 import {parseAsBoolean, parseAsInteger, useQueryState} from 'nuqs'
-import {useCallback, useEffect, useRef, useState} from 'react'
+import {useEffect, useRef, useState} from 'react'
 import {parsePhoneNumber} from 'react-phone-number-input'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
@@ -164,21 +164,12 @@ export function GuestDetailsSheet() {
 		conversationEndFetcher.submit(conversationEndFormRef.current)
 	}
 
-	const loadGuest = useCallback(
-		function () {
-			if (
-				fetcher.state === 'idle' &&
-				(!fetcher.data || guest?.id !== guestId)
-			) {
-				fetcher.load(`/api/guests/${guestId}`)
-			}
-		},
-		[guestId, guest, fetcher],
-	)
-
 	useEffect(() => {
-		loadGuest()
-	}, [guest?.id, guestId, fetcher, loadGuest, error])
+		if (!guestId) return
+		if (fetcher.state === 'idle' && (!fetcher.data || guest?.id !== guestId)) {
+			fetcher.load(`/api/guests/${guestId}`)
+		}
+	}, [guest?.id, guestId, fetcher, error])
 
 	useEffect(() => {
 		if (
@@ -735,7 +726,7 @@ export function GuestDetailsSheet() {
 											) : !noteCreateMode ? (
 												<div>
 													<p className="text-center">No notes found</p>
-													<p className="text-center text-xs font-thin text-secondary mt-1">
+													<p className="text-center text-xs font-light text-secondary mt-1">
 														add notes to a{' '}
 														<button
 															type="button"
@@ -797,7 +788,7 @@ export function GuestDetailsSheet() {
 												<div>
 													<p className="text-center">No conversations found</p>
 													{guest?.checkedIn ? (
-														<p className="text-center text-xs font-thin text-secondary mb-4">
+														<p className="text-center text-xs font-light text-secondary mb-4">
 															get started by creating a conversation
 														</p>
 													) : null}

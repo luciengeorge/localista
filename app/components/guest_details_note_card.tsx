@@ -1,9 +1,9 @@
 import {
+	Delete02Icon,
 	PencilEdit02Icon,
 	QuoteDownIcon,
 	QuoteUpIcon,
 	Tick01Icon,
-	Delete02Icon,
 } from '@hugeicons/react'
 import {useFetcher} from '@remix-run/react'
 import {parseAsInteger, useQueryState} from 'nuqs'
@@ -195,11 +195,11 @@ export function NoteCard({note}: {note: NoteType}) {
 									)}
 								</>
 							) : null}
-							<QuoteUpIcon className="absolute z-1 top-0 left-1 size-12 text-gray-200" />
+							<QuoteUpIcon className="absolute z-1 top-0 left-1 size-12 text-gray-100" />
 							<Textarea
 								ref={textAreaRef}
 								id={`${note.id}-text-area`}
-								className="py-4 relative z-10"
+								className="py-4 relative z-10 bg-transparent"
 								locked={!editing}
 								name="body"
 								defaultValue={note.body}
@@ -208,7 +208,7 @@ export function NoteCard({note}: {note: NoteType}) {
 									debouncedEditSubmit()
 								}}
 							/>
-							<QuoteDownIcon className="absolute z-1 bottom-0 right-1 size-12 text-gray-200" />
+							<QuoteDownIcon className="absolute z-1 bottom-0 right-1 size-12 text-gray-100" />
 						</div>
 						<div className="flex items-center gap-x-2">
 							<div id={`${note.id}-edit-button`}>
