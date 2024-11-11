@@ -409,7 +409,7 @@ function App() {
 				<div className="flex w-dvw">
 					{!isPublicEventPage ? <Navbar /> : null}
 					<div className="w-full relative">
-						{user ? (
+						{user && !isPublicEventPage ? (
 							<SidebarTrigger className="absolute top-3 left-3 z-50" />
 						) : null}
 						<main className="flex flex-col mx-auto max-w-screen-3xl min-h-full">

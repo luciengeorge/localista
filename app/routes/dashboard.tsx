@@ -10,7 +10,7 @@ import {
 	getRsvpsByResponse,
 } from '@prisma/client/sql'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
-import {useLoaderData} from '@remix-run/react'
+import {Link, useLoaderData} from '@remix-run/react'
 import {format} from 'date-fns'
 import pluralize from 'pluralize'
 import {
@@ -30,6 +30,7 @@ import {
 	Card,
 	CardContent,
 	CardDescription,
+	CardFooter,
 	CardHeader,
 	CardTitle,
 } from '~/components/ui/card'
@@ -337,7 +338,7 @@ export default function Dashboard() {
 						</ResponsiveContainer>
 					</CardContent>
 				</Card>
-				<Card className="col-span-4 lg:col-span-7 2xl:col-span-2">
+				<Card className="col-span-4 lg:col-span-7 2xl:col-span-2 flex flex-col">
 					<CardHeader>
 						<CardTitle>Recent Events</CardTitle>
 						<CardDescription>
@@ -348,11 +349,15 @@ export default function Dashboard() {
 							)}
 						</CardDescription>
 					</CardHeader>
-					<CardContent>
+					<CardContent className="grow p-1 sm:p-4">
 						<div className="space-y-4">
 							{events.map(event => (
-								<div className="flex items-center" key={event.id}>
-									<div className="size-9 rounded-full bg-secondary-100 flex items-center justify-center text-sm font-heading">
+								<Link
+									to={`/events/${event.id}`}
+									className="flex items-center font-body !text-foreground hover:bg-secondary-100 rounded-md p-2"
+									key={event.id}
+								>
+									<div className="size-9 rounded-full bg-secondary-100 flex items-center justify-center text-sm font-heading text-foreground">
 										{event.user.firstName[0]}
 										{event.user.lastName[0]}
 									</div>
@@ -364,14 +369,17 @@ export default function Dashboard() {
 											Hosted by {event.user.firstName} {event.user.lastName}
 										</p>
 									</div>
-									<div className="ml-auto font-medium">
+									<div className="ml-auto font-medium text-foreground">
 										{event._count.guests}{' '}
 										{pluralize('guest', event._count.guests)}
 									</div>
-								</div>
+								</Link>
 							))}
 						</div>
 					</CardContent>
+					<CardFooter className="justify-end">
+						<Link to="/events">View all events</Link>
+					</CardFooter>
 				</Card>
 			</div>
 		</div>
