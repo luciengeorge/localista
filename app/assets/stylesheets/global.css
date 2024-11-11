@@ -30,6 +30,10 @@ textarea {
 	scroll-snap-align: end;
 }
 
+.border-debug {
+	@apply border border-dashed border-red-400;
+}
+
 .scrollbar-none::-webkit-scrollbar {
 	display: none;
 }

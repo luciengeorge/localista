@@ -13,6 +13,12 @@ import {useEffect, useRef, useState} from 'react'
 import {parsePhoneNumber} from 'react-phone-number-input'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
+import {ContactAvatar} from '~/components/contact_avatar'
+import {CustomContactPanelData} from '~/components/custom_contact_panel_data'
+import {ConversationCard} from '~/components/guest_details_sheet/conversation_card'
+import {NewNoteCard} from '~/components/guest_details_sheet/new_note_card'
+import {NoteCard} from '~/components/guest_details_sheet/note_card'
+import {Badge} from '~/components/ui/badge'
 import {Button} from '~/components/ui/button'
 import {
 	Dialog,
@@ -21,12 +27,14 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from '~/components/ui/dialog'
+import {ScrollArea} from '~/components/ui/scroll-area'
 import {
 	Sheet,
 	SheetContent,
 	SheetHeader,
 	SheetTitle,
 } from '~/components/ui/sheet'
+import {Skeleton} from '~/components/ui/skeleton'
 import {Tabs, TabsContent, TabsList, TabsTrigger} from '~/components/ui/tabs'
 import {useBreakpoint} from '~/hooks/use_breakpoint'
 import {type action as EndConversationAction} from '~/routes/api+/conversations+/$id.end'
@@ -35,16 +43,7 @@ import {type action as checkInAction} from '~/routes/api+/guestlist+/check-in'
 import {type action as notGoingAction} from '~/routes/api+/guestlist+/not-going'
 import {type loader as guestLoader} from '~/routes/api+/guests+/$id'
 import {type loader as guestlistLoader} from '~/routes/events+/$id_+/guestlist'
-
 import {cn, formatDate} from '~/utils/misc'
-import {ContactAvatar} from './contact_avatar'
-import {CustomContactPanelData} from './custom_contact_panel_data'
-import {ConversationCard} from './guest_details_conversation_card'
-import {NewNoteForm} from './guest_details_new_note_form'
-import {NoteCard} from './guest_details_note_card'
-import {Badge} from './ui/badge'
-import {ScrollArea} from './ui/scroll-area'
-import {Skeleton} from './ui/skeleton'
 
 export function GuestDetailsSheet() {
 	const {userId, event} = useLoaderData<typeof guestlistLoader>()
@@ -120,6 +119,12 @@ export function GuestDetailsSheet() {
 	const allNotes = (
 		conversations.map(conversation => conversation.notes).flat() ?? []
 	).sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+
+	function reset() {
+		setConfirmCheckOutOpen(false)
+		setConfirmMarkNotGoingOpen(false)
+		setConfirmEndOpen(false)
+	}
 
 	function checkInSubmit() {
 		if (
@@ -199,7 +204,7 @@ export function GuestDetailsSheet() {
 			onOpenChange={open => {
 				if (!open) {
 					setGuestId(null)
-					setCurrentTab('about')
+					reset()
 				}
 			}}
 		>
@@ -208,79 +213,82 @@ export function GuestDetailsSheet() {
 				side={breakpoint.md ? 'right' : 'bottom'}
 				forceMount
 			>
-				<div className="relative flex flex-col grow w-full h-full gap-4 p-6">
-					{error ? (
-						<SheetHeader>
-							<SheetTitle>
-								Error loading guest details. Please try again.
-							</SheetTitle>
-						</SheetHeader>
-					) : (
-						<>
-							<SheetHeader className="flex items-center gap-x-2">
-								{loading ? (
-									<Skeleton className="size-12 rounded-full" />
-								) : (
-									<ContactAvatar contact={contact} className="size-12" />
-								)}
+				<Tabs
+					value={currentTab ?? 'about'}
+					onValueChange={setCurrentTab}
+					defaultValue="about"
+					className="mx-auto flex flex-col gap-4 w-full h-full flex-1 overflow-hidden"
+				>
+					<div className="relative flex flex-col grow w-full h-full gap-4 p-6">
+						{error ? (
+							<SheetHeader>
 								<SheetTitle>
-									{loading ? (
-										<Skeleton className="w-full h-9" />
-									) : (
-										`${contact.firstName} ${contact.lastName}`
-									)}
+									Error loading guest details. Please try again.
 								</SheetTitle>
 							</SheetHeader>
-							<Tabs
-								value={currentTab ?? 'about'}
-								onValueChange={setCurrentTab}
-								defaultValue="about"
-								className="mx-auto flex flex-col gap-4 w-full h-full flex-1 overflow-hidden"
-							>
-								<TabsList className="bg-transparent w-full h-fit overflow-x-scroll justify-start gap-3 flex-shrink-0">
-									{tabs.map(tab => (
-										<TabsTrigger
-											key={`${tab.value}-tab`}
-											value={tab.value}
-											className="!bg-transparent border-b-4 pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:border-b-primary-500 data-[state=active]:font-medium rounded-none outline-none text-sm font-thin flex items-center gap-x-2"
-										>
-											<span>{tab.label}</span>
-											{tab.value === 'notes' ? (
-												<span
-													className={cn(
-														allNotes.length > 0
-															? 'text-primary'
-															: 'text-gray-500',
-													)}
+						) : (
+							<>
+								<SheetHeader className="flex items-center gap-x-2">
+									{loading ? (
+										<Skeleton className="size-12 rounded-full" />
+									) : (
+										<ContactAvatar contact={contact} className="size-12" />
+									)}
+									<SheetTitle>
+										{loading ? (
+											<Skeleton className="w-full h-9" />
+										) : (
+											`${contact.firstName} ${contact.lastName}`
+										)}
+									</SheetTitle>
+									<ScrollArea className="w-full border-debug" dir="ltr">
+										<TabsList className="!flex bg-transparent w-max h-fit justify-start gap-3 flex-shrink-0">
+											{tabs.map(tab => (
+												<TabsTrigger
+													key={`${tab.value}-tab`}
+													value={tab.value}
+													className="!bg-transparent border-b-4 pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:border-b-primary-500 data-[state=active]:font-medium rounded-none outline-none text-sm font-thin flex items-center gap-x-2"
 												>
-													<div className="bg-secondary-100 shrink-0 min-w-5 px-1 py-1 rounded">
-														{allNotes.length}
-													</div>
-												</span>
-											) : tab.value === 'conversations' ? (
-												<span
-													className={cn(
-														'relative',
-														conversations.length > 0
-															? 'text-primary'
-															: 'text-gray-500',
-													)}
-												>
-													{activeConversations.length > 0 ? (
-														<div className="size-2 bg-green-500 rounded-full absolute top-0 right-0 translate-x-1/2 -translate-y-1/2" />
+													<span>{tab.label}</span>
+													{tab.value === 'notes' ? (
+														<span
+															className={cn(
+																allNotes.length > 0
+																	? 'text-primary'
+																	: 'text-gray-500',
+															)}
+														>
+															<div className="bg-secondary-100 shrink-0 min-w-5 px-1 py-1 rounded">
+																{allNotes.length}
+															</div>
+														</span>
+													) : tab.value === 'conversations' ? (
+														<span
+															className={cn(
+																'relative',
+																conversations.length > 0
+																	? 'text-primary'
+																	: 'text-gray-500',
+															)}
+														>
+															{activeConversations.length > 0 ? (
+																<div className="size-2 bg-green-500 rounded-full absolute top-0 right-0 translate-x-1/2 -translate-y-1/2" />
+															) : null}
+															<div className="bg-secondary-100 shrink-0 min-w-5 px-1 py-1 rounded">
+																{conversations.length}
+															</div>
+														</span>
 													) : null}
-													<div className="bg-secondary-100 shrink-0 min-w-5 px-1 py-1 rounded">
-														{conversations.length}
-													</div>
-												</span>
-											) : null}
-										</TabsTrigger>
-									))}
-								</TabsList>
+												</TabsTrigger>
+											))}
+										</TabsList>
+									</ScrollArea>
+								</SheetHeader>
+
 								<TabsContent
 									key="about-tab-content"
 									value="about"
-									className="outline-none h-[50svh] flex-1 !flex-shrink"
+									className="outline-none grow"
 								>
 									<ScrollArea className="w-full h-full overflow-y-scroll">
 										<div className="flex flex-col gap-y-2 mt-2">
@@ -702,7 +710,7 @@ export function GuestDetailsSheet() {
 									<ScrollArea className="w-full h-full overflow-y-scroll">
 										<div className="flex flex-col gap-y-2">
 											{noteCreateMode ? (
-												<NewNoteForm conversation={userActiveConversation!} />
+												<NewNoteCard conversation={userActiveConversation!} />
 											) : null}
 											{highlightedConversation ? (
 												<button
@@ -825,10 +833,10 @@ export function GuestDetailsSheet() {
 										</div>
 									</ScrollArea>
 								</TabsContent>
-							</Tabs>
-						</>
-					)}
-				</div>
+							</>
+						)}
+					</div>
+				</Tabs>
 			</SheetContent>
 		</Sheet>
 	)

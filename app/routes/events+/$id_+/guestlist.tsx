@@ -12,7 +12,7 @@ import {useQueryState} from 'nuqs'
 
 import {useEffect, useState} from 'react'
 import {GuestCard} from '~/components/guest_card'
-import {GuestDetailsSheet} from '~/components/guest_details_sheet'
+import {GuestDetailsSheet} from '~/components/guest_details_sheet/guest_details_sheet'
 import {GuestQRScanner} from '~/components/guest_qr_scanner'
 import {H1} from '~/components/h1'
 import {SearchForm} from '~/components/search_form'

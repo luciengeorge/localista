@@ -10,9 +10,9 @@ import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {type action as CreateNoteAction} from '~/routes/api+/conversations+/$id.notes'
 import {type loader as guestLoader} from '~/routes/api+/guests+/$id'
-import {Button} from './ui/button'
-import {Card} from './ui/card'
-import {Textarea} from './ui/textarea'
+import {Button} from '../ui/button'
+import {Card} from '../ui/card'
+import {Textarea} from '../ui/textarea'
 
 type guestLoaderReturnType = Awaited<ReturnType<typeof guestLoader>>
 type ConversationType = Extract<
@@ -20,7 +20,7 @@ type ConversationType = Extract<
 	{status: 'success'}
 >['guest']['conversations'][number]
 
-export function NewNoteForm({conversation}: {conversation: ConversationType}) {
+export function NewNoteCard({conversation}: {conversation: ConversationType}) {
 	const [, setSearchParams] = useSearchParams()
 
 	const createFetcher = useFetcher<typeof CreateNoteAction>()

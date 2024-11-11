@@ -20,7 +20,7 @@ import {
 import {type action as EndConversationAction} from '~/routes/api+/conversations+/$id.end'
 import type {loader as guestLoader} from '~/routes/api+/guests+/$id'
 import {formatDateTime, formatTimeDuration} from '~/utils/misc'
-import {Card} from './ui/card'
+import {Card} from '../ui/card'
 
 type loaderReturnType = Awaited<ReturnType<typeof guestLoader>>
 type ConversationType = Extract<
