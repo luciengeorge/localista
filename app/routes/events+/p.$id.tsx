@@ -489,6 +489,7 @@ export async function action({request}: ActionFunctionArgs) {
 					name: 'rsvp',
 					data: {
 						event_id: event.id,
+						event_name: event.title,
 						rsvp: rest.intent,
 					},
 				})
@@ -596,6 +597,7 @@ export async function action({request}: ActionFunctionArgs) {
 				name: 'rsvp',
 				data: {
 					event_id: event.id,
+					event_name: event.title,
 					rsvp: rest.intent,
 				},
 			})

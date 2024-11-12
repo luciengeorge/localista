@@ -318,7 +318,7 @@ export const handleFramerSubmissionTask = task({
 					name: 'rsvp',
 					data: {
 						event_id: event.id,
-						eventTitle: event.title,
+						event_name: event.title,
 						rsvp: Rsvp.YES,
 					},
 				})
