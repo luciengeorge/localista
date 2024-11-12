@@ -9,7 +9,7 @@ export default {
 	darkMode: ['class', 'class'],
 	theme: {
 		container: {
-			center: 'true',
+			center: true,
 			padding: '2rem',
 		},
 		extend: {
