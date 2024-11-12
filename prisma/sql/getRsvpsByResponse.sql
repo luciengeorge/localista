@@ -5,7 +5,7 @@ SELECT
   CASE
     WHEN g."rsvp" = 'NO' THEN '#ef4444'
     WHEN g."rsvp" = 'YES' THEN '#34d399'
-    WHEN g."rsvp" = 'MAYBE' THEN '#fbbf24'
+    WHEN g."rsvp" = 'MAYBE' THEN '#DCDCDC'
     ELSE '#9ca3af'
   END AS fill
 FROM

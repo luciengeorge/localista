@@ -36,6 +36,7 @@ import {
 	SidebarMenu,
 	SidebarMenuButton,
 	SidebarMenuItem,
+	SidebarTrigger,
 	useSidebar,
 } from './ui/sidebar'
 
@@ -100,6 +101,13 @@ export function Navbar() {
 			<Sidebar collapsible="icon" variant="floating">
 				<SidebarHeader>
 					<SidebarMenu>
+						{isMobile ? null : (
+							<SidebarMenuItem className="flex items-center gap-3 overflow-hidden">
+								<SidebarMenuButton asChild className="justify-start w-fit">
+									<SidebarTrigger />
+								</SidebarMenuButton>
+							</SidebarMenuItem>
+						)}
 						<SidebarMenuItem className="flex items-center gap-3 overflow-hidden">
 							<SidebarMenuButton
 								tooltip="Home"

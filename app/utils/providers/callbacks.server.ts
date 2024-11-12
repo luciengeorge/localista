@@ -25,7 +25,10 @@ export async function handleConnectionsCallback({
 	user,
 }: {
 	request: Request
-	providerName: Exclude<z.infer<typeof ProviderNameSchema>, 'email'>
+	providerName: Exclude<
+		z.infer<typeof ProviderNameSchema>,
+		'email' | 'customerio'
+	>
 	label: string
 	user: CurrentUser
 }) {

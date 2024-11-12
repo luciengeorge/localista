@@ -7,12 +7,8 @@ import {
 } from '@remix-run/node'
 import {
 	data,
-	Links,
-	Meta,
 	Outlet,
 	redirect,
-	Scripts,
-	ScrollRestoration,
 	useLoaderData,
 	useLocation,
 	useRouteError,
@@ -22,24 +18,22 @@ import posthog from 'posthog-js'
 import {useCallback, useEffect} from 'react'
 import {AuthenticityTokenProvider} from 'remix-utils/csrf/react'
 import {HoneypotProvider} from 'remix-utils/honeypot/react'
-import {Toaster} from 'sonner'
 import coverAssetUrl from '~/assets/images/cover.png?url'
 import globalStylesheetUrl from '~/assets/stylesheets/global.css?url'
 import tableAssetUrl from '~/assets/stylesheets/table.css?url'
 import tailwindStylesheetUrl from '~/assets/stylesheets/tailwind.css?url'
 import {Error} from '~/components/error.tsx'
 import {GeneralErrorBoundary} from '~/components/general_error_boundary.tsx'
-import {GlobalLoading} from '~/components/global_loading.tsx'
-import {Navbar} from '~/components/navbar.tsx'
 import {ShowToast} from '~/components/show_toast.tsx'
-import {useNonce} from '~/providers/nonce_provider.ts'
 import {getUser} from '~/utils/auth.server.ts'
 import {csrf} from '~/utils/cookies/csrf.server.ts'
 import {getToast} from '~/utils/cookies/toast.server.ts'
 import {getEnv} from '~/utils/env.server.ts'
 import {honeypot} from '~/utils/honeypot.server.ts'
-import {cn, combineHeaders} from '~/utils/misc'
-import {SidebarProvider, SidebarTrigger} from './components/ui/sidebar'
+import {combineHeaders} from '~/utils/misc'
+import {BreakpointDebugger} from './components/breakpoint_debugger'
+import {Document} from './components/document'
+import {MainLayout} from './components/main_layout'
 import {useCurrentBreakpoint} from './hooks/use_breakpoint'
 import {EVENTS_PATH_REGEX} from './routes/events+'
 import {EVENT_PUBLIC_PATH_REGEX} from './routes/events+/p.$id'
@@ -288,84 +282,9 @@ export async function loader({request}: LoaderFunctionArgs) {
 	)
 }
 
-export function Document({
-	children,
-	env,
-	bodyBgColor,
-	fontStyleTagContents,
-}: {
-	children: React.ReactNode
-	env?: Record<string, string>
-	bodyBgColor?: string
-	fontStyleTagContents?: string[]
-}) {
-	const nonce = useNonce()
-
-	return (
-		<html lang="en">
-			<head>
-				<meta charSet="utf-8" />
-				<Meta />
-				<Links />
-				{fontStyleTagContents?.map((fontSyleTagContent, index) => (
-					<style
-						key={`font-style-tag-${index}`}
-						dangerouslySetInnerHTML={{__html: fontSyleTagContent}}
-					/>
-				))}
-			</head>
-			<body
-				className="min-fullscreen flex flex-col justify-start relative isolate"
-				style={bodyBgColor ? {backgroundColor: bodyBgColor} : {}}
-			>
-				<GlobalLoading />
-				<Toaster
-					position="top-center"
-					richColors
-					closeButton
-					cn={cn}
-					className="toasts-wrapper"
-				/>
-				{children}
-				<ScrollRestoration nonce={nonce} />
-				<Scripts nonce={nonce} />
-				<script
-					nonce={nonce}
-					dangerouslySetInnerHTML={{
-						__html: `window.ENV = ${JSON.stringify(env)}`,
-					}}
-				/>
-				<script
-					src="https://cdn.amplitude.com/libs/analytics-browser-2.11.1-min.js.gz"
-					nonce={nonce}
-				/>
-				<script
-					src="https://cdn.amplitude.com/libs/plugin-session-replay-browser-1.6.22-min.js.gz"
-					nonce={nonce}
-				/>
-				<script
-					nonce={nonce}
-					dangerouslySetInnerHTML={{
-						__html: `window.amplitude.add(window.sessionReplay.plugin({sampleRate: 1}));window.amplitude.init('a5b2eb988556cf44183920d235bfbc93', {"autocapture":{"elementInteractions":true}});`,
-					}}
-				/>
-			</body>
-		</html>
-	)
-}
-
 function App() {
-	const {
-		env,
-		toast,
-		user,
-		isPublicEventPage,
-		isAuthRoute,
-		fontStyleTagContents,
-		bodyBgColor,
-		client,
-		navbarCollapsed,
-	} = useLoaderData<typeof loader>()
+	const {env, toast, user, fontStyleTagContents, bodyBgColor, client} =
+		useLoaderData<typeof loader>()
 	const breakpoint = useCurrentBreakpoint()
 	const location = useLocation()
 
@@ -405,32 +324,11 @@ function App() {
 			fontStyleTagContents={fontStyleTagContents}
 		>
 			{toast ? <ShowToast toast={toast} /> : null}
-			<SidebarProvider defaultOpen={navbarCollapsed}>
-				<div className="flex w-dvw">
-					{!isPublicEventPage ? <Navbar /> : null}
-					<div className="w-full relative">
-						{user ? (
-							<SidebarTrigger className="absolute top-3 left-3 z-50" />
-						) : null}
-						<main className="flex flex-col mx-auto max-w-screen-3xl min-h-full">
-							<div
-								className={cn(
-									'p-4 sm:p-6 lg:p-8 flex flex-col grow min-fullscreen mt-12 sm:mt-10 lg:mt-8',
-									{
-										'items-center justify-center': isAuthRoute,
-									},
-								)}
-							>
-								<Outlet />
-							</div>
-						</main>
-					</div>
-				</div>
-			</SidebarProvider>
+			<MainLayout>
+				<Outlet />
+			</MainLayout>
 			{env.MODE === 'development' && breakpoint ? (
-				<div className="fixed z-[100] bottom-2 right-2 size-8 text-white bg-secondary-800 rounded-full flex items-center justify-center text-xs uppercase">
-					{breakpoint}
-				</div>
+				<BreakpointDebugger breakpoint={breakpoint} />
 			) : null}
 		</Document>
 	)

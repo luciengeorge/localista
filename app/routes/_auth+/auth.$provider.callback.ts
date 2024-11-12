@@ -1,5 +1,6 @@
 import {type LoaderFunctionArgs} from '@remix-run/node'
 import {
+	CUSTOMER_IO_PROVIDER_NAME,
 	EMAIL_PROVIDER_NAME,
 	ProviderNameSchema,
 	providerLabels,
@@ -16,6 +17,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	switch (providerName) {
 		case EMAIL_PROVIDER_NAME:
 			return await handleEmailCallback({request, user})
+		case CUSTOMER_IO_PROVIDER_NAME:
+			break
 		default:
 			return await handleConnectionsCallback({
 				request,

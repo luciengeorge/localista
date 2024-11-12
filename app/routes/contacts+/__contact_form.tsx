@@ -460,14 +460,19 @@ export function ContactForm({
 	return (
 		<div className="flex items-start w-full">
 			<div className="mt-3 sm:mt-0 text-left w-full">
-				<DialogHeader className="flex-row items-center gap-3 mb-3">
-					<div className="flex size-12 flex-shrink-0 items-center justify-center rounded-full bg-primary-100 sm:mx-0 sm:h-10 sm:w-10">
+				<div className="sm:flex sm:items-center">
+					<div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-secondary-100 sm:mx-0">
 						<Icon className="size-6 text-primary-600" aria-hidden="true" />
 					</div>
-					<DialogTitle className="!m-0">
-						{contact ? 'Edit your contact info' : 'Add a contact'}
-					</DialogTitle>
-				</DialogHeader>
+					<div className="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left">
+						<DialogHeader>
+							<DialogTitle>
+								{contact ? 'Edit your contact info' : 'Add a contact'}
+							</DialogTitle>
+						</DialogHeader>
+					</div>
+				</div>
+
 				<div className="mt-2">
 					<Form method="POST" {...getFormProps(form)}>
 						<input
@@ -488,7 +493,7 @@ export function ContactForm({
 							/>
 						) : null}
 						<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
-							<div>
+							<div className="order-2 md:order-1">
 								<Label htmlFor={fields.preferredCommunicationChannel.id}>
 									Preferred Communication Channel
 								</Label>
@@ -550,7 +555,7 @@ export function ContactForm({
 									/>
 								</InputErrorWrapper>
 							</div>
-							<div className="flex items-center justify-center">
+							<div className="flex items-center justify-center order-1 md:order-2">
 								{contact ? (
 									<ContactAvatar contact={contact} className="size-20" />
 								) : null}

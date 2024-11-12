@@ -11,7 +11,7 @@ import {
 	Tick02Icon,
 	UserQuestion02Icon,
 } from '@hugeicons/react'
-import {Channel, type EventConfig, Rsvp} from '@prisma/client'
+import {Channel, CustomerIoRegion, type EventConfig, Rsvp} from '@prisma/client'
 import {
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
@@ -19,6 +19,7 @@ import {
 	redirect,
 } from '@remix-run/node'
 import {data, Link, useActionData, useLoaderData} from '@remix-run/react'
+import {RegionEU, RegionUS, TrackClient} from 'customerio-node'
 import {isAfter} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import {convert} from 'html-to-text'
@@ -76,6 +77,7 @@ export interface RelativeFontSizeValues {
 }
 
 export const EVENT_PUBLIC_PATH_REGEX = /^\/events\/p\/(?<eventId>\w+)\/?$/
+export type EventConfigWithoutId = Omit<EventConfig, 'id' | 'eventId'>
 
 export const RelativeFontSizeValuesByType: Record<
 	'title' | 'accent' | 'text',
@@ -374,7 +376,16 @@ export async function action({request}: ActionFunctionArgs) {
 					endDate: true,
 					timezone: true,
 					externalLandingPageUrl: true,
-					client: {select: {id: true, slug: true}},
+					client: {
+						select: {
+							id: true,
+							slug: true,
+							customerIoApiKey: true,
+							customerIoSiteId: true,
+							customerIoRegion: true,
+							customerIoEnabled: true,
+						},
+					},
 					image: {
 						select: {
 							id: true,
@@ -426,6 +437,19 @@ export async function action({request}: ActionFunctionArgs) {
 		request.headers.get('cookie'),
 	)
 	const {guest, event, ...rest} = submission.value
+	const {client} = event
+	const cio =
+		client.customerIoApiKey &&
+		client.customerIoSiteId &&
+		client.customerIoRegion &&
+		client.customerIoEnabled
+			? new TrackClient(client.customerIoSiteId, client.customerIoApiKey, {
+					region:
+						client.customerIoRegion === CustomerIoRegion.EU
+							? RegionEU
+							: RegionUS,
+				})
+			: null
 	if (guest?.id) {
 		await prisma.guest
 			.update({
@@ -454,6 +478,22 @@ export async function action({request}: ActionFunctionArgs) {
 				)
 			})
 		rsvpSession.set(rsvpKey, guest.id)
+		cio
+			?.identify(guest.id, {
+				email: rest.email,
+				first_name: rest.firstName,
+				last_name: rest.lastName,
+			})
+			.then(() => {
+				cio?.track(guest.id, {
+					name: 'rsvp',
+					data: {
+						event_id: event.id,
+						event_name: event.title,
+						rsvp: rest.intent,
+					},
+				})
+			})
 
 		const qrcode =
 			rest.intent === Rsvp.YES ? await QrCode.toDataURL(guest.id) : null
@@ -490,25 +530,44 @@ export async function action({request}: ActionFunctionArgs) {
 		})
 	}
 
-	const result = await prisma.contact.create({
-		data: {
-			firstName: rest.firstName,
-			lastName: rest.lastName,
-			email: rest.email,
-			clientId: event?.client.id,
-			guests: {
-				create: {
-					eventId: event.id,
-					rsvp: rest.intent,
-					channel: Channel.EMAIL,
-					rsvpedAt: new Date(),
+	const result = await prisma.contact
+		.create({
+			data: {
+				firstName: rest.firstName,
+				lastName: rest.lastName,
+				email: rest.email,
+				clientId: event?.client.id,
+				guests: {
+					create: {
+						eventId: event.id,
+						rsvp: rest.intent,
+						channel: Channel.EMAIL,
+						rsvpedAt: new Date(),
+					},
 				},
 			},
-		},
-		select: {
-			guests: {select: {id: true, token: true}},
-		},
-	})
+			select: {
+				guests: {select: {id: true, token: true}},
+			},
+		})
+		.catch(async () => {
+			throw data(
+				{
+					status: 'error',
+					result: submission.reply({
+						formErrors: ['Something went wrong'],
+					}),
+				} as const,
+				{
+					status: 400,
+					headers: await createToastHeaders({
+						status: 'error',
+						title: 'Something went wrong',
+						description: "We couldn't save your RSVP",
+					}),
+				},
+			)
+		})
 
 	const newGuest = result.guests[0]
 	rsvpSession.set(rsvpKey, newGuest?.id)
@@ -527,6 +586,22 @@ export async function action({request}: ActionFunctionArgs) {
 		),
 	})
 
+	cio
+		?.identify(newGuest.id, {
+			email: rest.email,
+			first_name: rest.firstName,
+			last_name: rest.lastName,
+		})
+		.then(() => {
+			cio?.track(newGuest.id, {
+				name: 'rsvp',
+				data: {
+					event_id: event.id,
+					event_name: event.title,
+					rsvp: rest.intent,
+				},
+			})
+		})
 	return data({status: 'success', result: submission.value} as const, {
 		status: 201,
 		headers: combineHeaders(
@@ -546,8 +621,6 @@ export async function action({request}: ActionFunctionArgs) {
 		),
 	})
 }
-
-export type EventConfigWithoutId = Omit<EventConfig, 'id' | 'eventId'>
 
 export default function PublicEvent() {
 	const {user, event, guest} = useLoaderData<typeof loader>()
@@ -753,7 +826,7 @@ export default function PublicEvent() {
 									</DialogTrigger>
 									<DialogContent>
 										<DialogHeader className="flex-row items-center gap-3">
-											<div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-primary-100 sm:mx-0 sm:h-10 sm:w-10">
+											<div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-secondary-100">
 												<Calendar03Icon
 													className="size-6 text-primary-600"
 													aria-hidden="true"
