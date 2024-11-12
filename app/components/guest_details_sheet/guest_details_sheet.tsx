@@ -241,8 +241,8 @@ export function GuestDetailsSheet() {
 											`${contact.firstName} ${contact.lastName}`
 										)}
 									</SheetTitle>
-									<ScrollArea className="w-full border-debug" dir="ltr">
-										<TabsList className="!flex bg-transparent w-max h-fit justify-start gap-3 flex-shrink-0">
+									<ScrollArea dir="ltr" className="w-full">
+										<TabsList className="bg-transparent flex items-center justify-start flex-nowrap h-auto space-y-1">
 											{tabs.map(tab => (
 												<TabsTrigger
 													key={`${tab.value}-tab`}
@@ -290,7 +290,7 @@ export function GuestDetailsSheet() {
 									value="about"
 									className="outline-none grow"
 								>
-									<ScrollArea className="w-full h-full overflow-y-scroll">
+									<ScrollArea className="w-full h-full">
 										<div className="flex flex-col gap-y-2 mt-2">
 											<div className="py-5 sm:px-0 sm:py-0">
 												<dl className="space-y-8 sm:space-y-0 sm:divide-y sm:divide-gray-200">
@@ -707,7 +707,7 @@ export function GuestDetailsSheet() {
 									value="notes"
 									className="outline-none h-full flex-shrink"
 								>
-									<ScrollArea className="w-full h-full overflow-y-scroll">
+									<ScrollArea className="w-full h-full">
 										<div className="flex flex-col gap-y-2">
 											{noteCreateMode ? (
 												<NewNoteCard conversation={userActiveConversation!} />
@@ -755,7 +755,7 @@ export function GuestDetailsSheet() {
 									value="conversations"
 									className="outline-none h-full flex-shrink"
 								>
-									<ScrollArea className="w-full h-full overflow-y-scroll">
+									<ScrollArea className="w-full h-full">
 										<div className="flex flex-col gap-y-2">
 											{conversations.length > 0 ? (
 												<>
