@@ -117,7 +117,8 @@ export async function loader({request}: LoaderFunctionArgs) {
 		getCheckinsByCheckedInAtMonth(client.id),
 	)
 
-	const noShowsPercentage = noshows / rsvps
+	const noShowsPercentage =
+		rsvps === 0 ? 0 : Math.round((noshows / rsvps) * 100)
 	return {
 		rsvps,
 		checkins,
@@ -196,21 +197,21 @@ export default function Dashboard() {
 								config={{
 									total: {
 										label: 'Check-ins',
-										color: 'hsl(var(--primary))',
+										color: 'hsl(var(--secondary-100))',
 									},
 								}}
 							>
 								<BarChart data={checkInsPerMonth}>
 									<XAxis
 										dataKey="month"
-										stroke="#888888"
+										stroke="#292929"
 										fontSize={12}
 										tickLine={false}
 										axisLine={false}
 										tickFormatter={value => format(value, 'MMM yyyy')}
 									/>
 									<YAxis
-										stroke="#888888"
+										stroke="#292929"
 										fontSize={12}
 										tickLine={false}
 										axisLine={false}
@@ -258,20 +259,14 @@ export default function Dashboard() {
 						<ResponsiveContainer width="100%" height={350}>
 							<ChartContainer
 								config={{
-									count: {
-										color: 'hsl(var(--primary))',
-									},
 									YES: {
-										label: 'GOING',
-										color: 'hsl(var(--primary))',
+										label: 'Going',
 									},
 									NO: {
-										label: 'NOT GOING',
-										color: 'hsl(var(--destructive))',
+										label: 'Not going',
 									},
 									MAYBE: {
-										label: 'MAYBE',
-										color: 'hsl(var(--amber-600))',
+										label: 'Maybe',
 									},
 								}}
 								className="mx-auto aspect-square max-h-[250px]"
@@ -285,7 +280,6 @@ export default function Dashboard() {
 										data={rsvpsByResponse}
 										dataKey="count"
 										nameKey="rsvp"
-										fill="hsl(var(--primary))"
 										innerRadius="50%"
 										strokeWidth={5}
 									>
