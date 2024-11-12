@@ -17,53 +17,77 @@ export async function loader({request}: LoaderFunctionArgs) {
 }
 
 export async function action({request, params}: ActionFunctionArgs) {
-	const {user} = await requireUser(request)
+	const {user, client} = await requireUser(request)
 	await validatePostRequest(request)
 
 	const providerName = ProviderNameSchema.parse(params.provider)
-	if (providerName === ProviderNameSchema.Values.email) {
-		const emailAccount = await prisma.emailAccount.findUnique({
-			where: {
-				userId: user.id,
-			},
-			select: {
-				id: true,
-				accountId: true,
-			},
-		})
-		if (emailAccount?.accountId) {
-			await deleteAccount(emailAccount.accountId)
-			await prisma.emailAccount
-				.delete({
-					where: {
-						id: emailAccount.id,
+	console.log(providerName)
+	switch (providerName) {
+		case ProviderNameSchema.Values.email:
+			const emailAccount = await prisma.emailAccount.findUnique({
+				where: {
+					userId: user.id,
+				},
+				select: {
+					id: true,
+					accountId: true,
+				},
+			})
+			if (emailAccount?.accountId) {
+				await deleteAccount(emailAccount.accountId)
+				await prisma.emailAccount
+					.delete({
+						where: {
+							id: emailAccount.id,
+						},
+					})
+					.catch(async () => {
+						throw await redirectWithToast('/settings', {
+							status: 'error',
+							title: 'Error',
+							description: `Error disconnecting from ${providerName}`,
+						})
+					})
+			}
+			break
+		case ProviderNameSchema.Values.customerio:
+			await prisma.client
+				.update({
+					where: {id: client.id},
+					data: {
+						customerIoApiKey: null,
+						customerIoSiteId: null,
+						customerIoRegion: null,
+						customerIoEnabled: false,
 					},
 				})
 				.catch(async () => {
+					console.log('catch')
 					throw await redirectWithToast('/settings', {
 						status: 'error',
 						title: 'Error',
 						description: `Error disconnecting from ${providerName}`,
 					})
 				})
-		}
-	} else {
-		await prisma.connection
-			.delete({
-				where: {
-					userId_providerName: {
-						providerName,
-						userId: user.id,
+			break
+		default:
+			await prisma.connection
+				.delete({
+					where: {
+						userId_providerName: {
+							providerName,
+							userId: user.id,
+						},
 					},
-				},
-			})
-			.catch(async error => {
-				throw await redirectWithToast('/settings', {
-					status: 'error',
-					title: 'Error',
-					description: `Error disconnecting from ${providerName}`,
 				})
-			})
+				.catch(async () => {
+					console.log('here')
+					throw await redirectWithToast('/settings', {
+						status: 'error',
+						title: 'Error',
+						description: `Error disconnecting from ${providerName}`,
+					})
+				})
 	}
 
 	return await redirectWithToast('/settings', {

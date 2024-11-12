@@ -11,7 +11,7 @@ import {
 	Tick02Icon,
 	UserQuestion02Icon,
 } from '@hugeicons/react'
-import {Channel, type EventConfig, Rsvp} from '@prisma/client'
+import {Channel, CustomerIoRegion, type EventConfig, Rsvp} from '@prisma/client'
 import {
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
@@ -19,7 +19,7 @@ import {
 	redirect,
 } from '@remix-run/node'
 import {data, Link, useActionData, useLoaderData} from '@remix-run/react'
-import {RegionEU, TrackClient} from 'customerio-node'
+import {RegionEU, RegionUS, TrackClient} from 'customerio-node'
 import {isAfter} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import {convert} from 'html-to-text'
@@ -376,7 +376,16 @@ export async function action({request}: ActionFunctionArgs) {
 					endDate: true,
 					timezone: true,
 					externalLandingPageUrl: true,
-					client: {select: {id: true, slug: true}},
+					client: {
+						select: {
+							id: true,
+							slug: true,
+							customerIoApiKey: true,
+							customerIoSiteId: true,
+							customerIoRegion: true,
+							customerIoEnabled: true,
+						},
+					},
 					image: {
 						select: {
 							id: true,
@@ -428,9 +437,19 @@ export async function action({request}: ActionFunctionArgs) {
 		request.headers.get('cookie'),
 	)
 	const {guest, event, ...rest} = submission.value
-	const cio = new TrackClient('30b80f370b3277191814', 'bbae665294c9cb160f62', {
-		region: RegionEU,
-	})
+	const {client} = event
+	const cio =
+		client.customerIoApiKey &&
+		client.customerIoSiteId &&
+		client.customerIoRegion &&
+		client.customerIoEnabled
+			? new TrackClient(client.customerIoSiteId, client.customerIoApiKey, {
+					region:
+						client.customerIoRegion === CustomerIoRegion.EU
+							? RegionEU
+							: RegionUS,
+				})
+			: null
 	if (guest?.id) {
 		await prisma.guest
 			.update({
@@ -460,13 +479,13 @@ export async function action({request}: ActionFunctionArgs) {
 			})
 		rsvpSession.set(rsvpKey, guest.id)
 		cio
-			.identify(guest.id, {
+			?.identify(guest.id, {
 				email: rest.email,
 				first_name: rest.firstName,
 				last_name: rest.lastName,
 			})
 			.then(() => {
-				cio.track(guest.id, {
+				cio?.track(guest.id, {
 					name: 'rsvp',
 					data: {
 						event_id: event.id,
@@ -567,13 +586,13 @@ export async function action({request}: ActionFunctionArgs) {
 	})
 
 	cio
-		.identify(newGuest.id, {
+		?.identify(newGuest.id, {
 			email: rest.email,
 			first_name: rest.firstName,
 			last_name: rest.lastName,
 		})
 		.then(() => {
-			cio.track(newGuest.id, {
+			cio?.track(newGuest.id, {
 				name: 'rsvp',
 				data: {
 					event_id: event.id,
