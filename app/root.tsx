@@ -40,6 +40,7 @@ import {getEnv} from '~/utils/env.server.ts'
 import {honeypot} from '~/utils/honeypot.server.ts'
 import {cn, combineHeaders} from '~/utils/misc'
 import {SidebarProvider, SidebarTrigger} from './components/ui/sidebar'
+import {useIsMobile} from './hooks/use-mobile'
 import {useCurrentBreakpoint} from './hooks/use_breakpoint'
 import {EVENTS_PATH_REGEX} from './routes/events+'
 import {EVENT_PUBLIC_PATH_REGEX} from './routes/events+/p.$id'
@@ -368,6 +369,7 @@ function App() {
 	} = useLoaderData<typeof loader>()
 	const breakpoint = useCurrentBreakpoint()
 	const location = useLocation()
+	const isMobile = useIsMobile()
 
 	useEffect(() => {
 		posthog.capture('$pageview')
@@ -409,13 +411,14 @@ function App() {
 				<div className="flex w-dvw">
 					{!isPublicEventPage ? <Navbar /> : null}
 					<div className="w-full relative">
-						{user && !isPublicEventPage ? (
+						{user && !isPublicEventPage && isMobile ? (
 							<SidebarTrigger className="absolute top-3 left-3 z-50" />
 						) : null}
 						<main className="flex flex-col mx-auto max-w-screen-3xl min-h-full">
 							<div
 								className={cn(
-									'p-4 sm:p-6 lg:p-8 flex flex-col grow min-fullscreen mt-12 sm:mt-10 lg:mt-8',
+									'p-4 sm:p-6 lg:p-8 flex flex-col grow',
+									isMobile ? 'mt-12' : 'mt-0',
 									{
 										'items-center justify-center': isAuthRoute,
 									},
