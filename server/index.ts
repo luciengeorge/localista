@@ -118,7 +118,6 @@ app.use(
 				'connect-src': [
 					...(MODE === 'development' ? ['ws:'] : []),
 					"'self'",
-					'https://*.amplitude.com',
 					'https://eu.i.posthog.com/',
 					'https://appsignal-endpoint.net/collect',
 					'https://api.trigger.dev/realtime/',
@@ -136,7 +135,6 @@ app.use(
 				'default-src': ["'self'"],
 				'script-src': [
 					"'self'",
-					'https://*.amplitude.com',
 					...(MODE === 'development' ? ["'unsafe-eval'"] : []),
 					// @ts-expect-error
 					(_req, res) => `'nonce-${res.locals.cspNonce}'`,
