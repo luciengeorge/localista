@@ -1,0 +1,59 @@
+import {Links, Meta, Scripts, ScrollRestoration} from '@remix-run/react'
+import {Toaster} from 'sonner'
+import {useNonce} from '~/providers/nonce_provider'
+import {cn} from '~/utils/misc'
+import {GlobalLoading} from './global_loading'
+
+interface DocumentProps {
+	children: React.ReactNode
+	env?: Record<string, string>
+	bodyBgColor?: string
+	fontStyleTagContents?: string[]
+}
+
+export function Document({
+	children,
+	env,
+	bodyBgColor,
+	fontStyleTagContents,
+}: DocumentProps) {
+	const nonce = useNonce()
+
+	return (
+		<html lang="en">
+			<head>
+				<meta charSet="utf-8" />
+				<Meta />
+				<Links />
+				{fontStyleTagContents?.map((fontStyleTagContent, index) => (
+					<style
+						key={`font-style-tag-${index}`}
+						dangerouslySetInnerHTML={{__html: fontStyleTagContent}}
+					/>
+				))}
+			</head>
+			<body
+				className="min-fullscreen flex flex-col justify-start relative isolate"
+				style={bodyBgColor ? {backgroundColor: bodyBgColor} : {}}
+			>
+				<GlobalLoading />
+				<Toaster
+					position="top-center"
+					richColors
+					closeButton
+					cn={cn}
+					className="toasts-wrapper"
+				/>
+				{children}
+				<ScrollRestoration nonce={nonce} />
+				<Scripts nonce={nonce} />
+				<script
+					nonce={nonce}
+					dangerouslySetInnerHTML={{
+						__html: `window.ENV = ${JSON.stringify(env)}`,
+					}}
+				/>
+			</body>
+		</html>
+	)
+}

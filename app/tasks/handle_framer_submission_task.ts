@@ -1,7 +1,13 @@
-import {type CustomField, CustomFieldDataType, Rsvp} from '@prisma/client'
+import {
+	CustomerIoRegion,
+	type CustomField,
+	CustomFieldDataType,
+	Rsvp,
+} from '@prisma/client'
 import {type InputJsonValue} from '@prisma/client/runtime/library'
 import {task} from '@trigger.dev/sdk/v3'
 import {camelCase, capitalCase} from 'change-case'
+import {RegionEU, RegionUS, TrackClient} from 'customerio-node'
 import stringSimilarity from 'string-similarity'
 import {z} from 'zod'
 import {setAppsignalError} from '~/utils/appsignal.server'
@@ -205,11 +211,23 @@ export const handleFramerSubmissionTask = task({
 
 		const event = await prisma.event.findUniqueOrThrow({
 			where: {id: eventId},
-			select: {id: true, clientId: true},
+			select: {
+				id: true,
+				title: true,
+				client: {
+					select: {
+						id: true,
+						customerIoApiKey: true,
+						customerIoSiteId: true,
+						customerIoRegion: true,
+						customerIoEnabled: true,
+					},
+				},
+			},
 		})
-
+		const {client} = event
 		const contact = await prisma.contact.findUnique({
-			where: {clientId_email: {email, clientId: event.clientId}},
+			where: {clientId_email: {email, clientId: client.id}},
 			select: {
 				id: true,
 				email: true,
@@ -232,7 +250,7 @@ export const handleFramerSubmissionTask = task({
 				phone: phone || contact?.phone,
 				birthdate: birthdate || contact?.birthdate,
 				instagramHandle: instagramHandle || contact?.instagramHandle,
-				clientId: event.clientId,
+				clientId: client.id,
 			},
 			update: {
 				firstName,
@@ -248,9 +266,9 @@ export const handleFramerSubmissionTask = task({
 			},
 		})
 
-		await handleCustomFields(event.clientId, newContact.id, otherFields)
+		await handleCustomFields(client.id, newContact.id, otherFields)
 
-		await prisma.guest.upsert({
+		const guest = await prisma.guest.upsert({
 			where: {
 				eventId_contactId: {
 					eventId,
@@ -265,6 +283,45 @@ export const handleFramerSubmissionTask = task({
 			update: {
 				rsvp: Rsvp.YES,
 			},
+			select: {
+				id: true,
+				contact: {
+					select: {
+						email: true,
+						firstName: true,
+						lastName: true,
+					},
+				},
+			},
 		})
+
+		const cio =
+			client.customerIoApiKey &&
+			client.customerIoSiteId &&
+			client.customerIoRegion &&
+			client.customerIoEnabled
+				? new TrackClient(client.customerIoSiteId, client.customerIoApiKey, {
+						region:
+							client.customerIoRegion === CustomerIoRegion.EU
+								? RegionEU
+								: RegionUS,
+					})
+				: null
+		cio
+			?.identify(guest.id, {
+				email: guest.contact.email,
+				first_name: guest.contact.firstName,
+				last_name: guest.contact.lastName,
+			})
+			.then(() => {
+				cio?.track(guest.id, {
+					name: 'rsvp',
+					data: {
+						event_id: event.id,
+						event_name: event.title,
+						rsvp: Rsvp.YES,
+					},
+				})
+			})
 	},
 })

@@ -3,12 +3,14 @@ import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {useLoaderData} from '@remix-run/react'
 import {Connection} from '~/components/connection'
 import {H1} from '~/components/h1'
+import {CustomerIoIcon} from '~/components/icons/customer_io_icon'
 import {InstagramIcon} from '~/components/icons/instagram_icon'
 import {LinkedinIcon} from '~/components/icons/linkedin_icon'
 import {TelegramIcon} from '~/components/icons/telegram_icon'
 import {WhatsappIcon} from '~/components/icons/whatsapp_icon'
 import {MissingProvider} from '~/components/missing_provider'
 import {
+	CUSTOMER_IO_PROVIDER_NAME,
 	EMAIL_PROVIDER_NAME,
 	providerNames,
 } from '~/components/provider_connection_form.tsx'
@@ -21,6 +23,7 @@ export const icons = {
 	whatsapp: WhatsappIcon,
 	linkedin: LinkedinIcon,
 	telegram: TelegramIcon,
+	customerio: CustomerIoIcon,
 }
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
@@ -52,13 +55,24 @@ export const meta: MetaFunction<typeof loader> = ({matches}) => {
 }
 
 export async function loader({request}: LoaderFunctionArgs) {
-	const {user} = await requireUser(request)
+	const {client, user} = await requireUser(request)
+
+	const clientWithCustomerIo = await prisma.client.findUnique({
+		where: {id: client.id},
+		select: {
+			id: true,
+			customerIoApiKey: true,
+			customerIoRegion: true,
+			customerIoSiteId: true,
+			customerIoEnabled: true,
+		},
+	})
 
 	const connections = await prisma.connection.findMany({
 		where: {userId: user.id},
 		select: {providerName: true, id: true},
 	})
-	const missingProviders = providerNames.filter(
+	let missingProviders = providerNames.filter(
 		providerName => !connections.some(c => c.providerName === providerName),
 	)
 	const emailAccount = await prisma.emailAccount.findUnique({
@@ -67,17 +81,33 @@ export async function loader({request}: LoaderFunctionArgs) {
 		},
 		select: {id: true},
 	})
+	if (clientWithCustomerIo?.customerIoEnabled) {
+		missingProviders = missingProviders.filter(
+			p => p !== CUSTOMER_IO_PROVIDER_NAME,
+		)
+	}
+
+	if (emailAccount?.id) {
+		missingProviders = missingProviders.filter(p => p !== EMAIL_PROVIDER_NAME)
+	}
 
 	return {
+		clientWithCustomerIo,
 		connections: [
 			...connections,
 			...(emailAccount?.id
 				? [{id: emailAccount.id, providerName: EMAIL_PROVIDER_NAME}]
 				: []),
+			...(clientWithCustomerIo?.customerIoEnabled
+				? [
+						{
+							id: clientWithCustomerIo.id,
+							providerName: CUSTOMER_IO_PROVIDER_NAME,
+						},
+					]
+				: []),
 		],
-		missingProviders: emailAccount?.id
-			? missingProviders.filter(p => p !== EMAIL_PROVIDER_NAME)
-			: missingProviders,
+		missingProviders,
 	}
 }
 

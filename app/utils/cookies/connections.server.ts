@@ -15,6 +15,9 @@ export const connectionSessionStorage = createCookieSessionStorage({
 	},
 })
 
-export const providers: Record<Exclude<ProviderName, 'email'>, AuthProvider> = {
+export const providers: Record<
+	Exclude<ProviderName, 'email' | 'customerio'>,
+	AuthProvider
+> = {
 	instagram: new InstagramProvider(),
 }

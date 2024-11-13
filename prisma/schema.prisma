@@ -13,21 +13,25 @@ datasource db {
 }
 
 model Client {
-  id             String         @id @default(cuid())
-  name           String
-  slug           String         @unique
-  urls           Url[]
-  users          User[]
-  events         Event[]
-  domains        Domain[]
-  customFields   CustomField[]
-  contacts       Contact[]
-  groups         Group[]
-  tags           Tag[]
-  verifications  Verification[]
-  usage          Usage
-  teamSize       String
-  numberOfEvents String
+  id                String            @id @default(cuid())
+  name              String
+  slug              String            @unique
+  urls              Url[]
+  users             User[]
+  events            Event[]
+  domains           Domain[]
+  customFields      CustomField[]
+  contacts          Contact[]
+  groups            Group[]
+  tags              Tag[]
+  verifications     Verification[]
+  usage             Usage
+  teamSize          String
+  numberOfEvents    String
+  customerIoSiteId  String?
+  customerIoApiKey  String?
+  customerIoRegion  CustomerIoRegion?
+  customerIoEnabled Boolean?          @default(false)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -667,4 +671,9 @@ enum TimeRelation {
 enum Usage {
   PERSONAL
   TEAM
+}
+
+enum CustomerIoRegion {
+  EU
+  US
 }

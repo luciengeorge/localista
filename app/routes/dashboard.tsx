@@ -10,7 +10,7 @@ import {
 	getRsvpsByResponse,
 } from '@prisma/client/sql'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
-import {useLoaderData} from '@remix-run/react'
+import {Link, useLoaderData} from '@remix-run/react'
 import {format} from 'date-fns'
 import pluralize from 'pluralize'
 import {
@@ -30,6 +30,7 @@ import {
 	Card,
 	CardContent,
 	CardDescription,
+	CardFooter,
 	CardHeader,
 	CardTitle,
 } from '~/components/ui/card'
@@ -116,7 +117,8 @@ export async function loader({request}: LoaderFunctionArgs) {
 		getCheckinsByCheckedInAtMonth(client.id),
 	)
 
-	const noShowsPercentage = noshows / rsvps
+	const noShowsPercentage =
+		rsvps === 0 ? 0 : Math.round((noshows / rsvps) * 100)
 	return {
 		rsvps,
 		checkins,
@@ -184,7 +186,7 @@ export default function Dashboard() {
 					</CardContent>
 				</Card>
 			</div>
-			<div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
+			<div className="grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-7">
 				<Card className="col-span-4 lg:col-span-4 2xl:col-span-3">
 					<CardHeader>
 						<CardTitle>Check-ins per month</CardTitle>
@@ -195,21 +197,21 @@ export default function Dashboard() {
 								config={{
 									total: {
 										label: 'Check-ins',
-										color: 'hsl(var(--primary))',
+										color: 'hsl(var(--secondary-100))',
 									},
 								}}
 							>
 								<BarChart data={checkInsPerMonth}>
 									<XAxis
 										dataKey="month"
-										stroke="#888888"
+										stroke="#292929"
 										fontSize={12}
 										tickLine={false}
 										axisLine={false}
 										tickFormatter={value => format(value, 'MMM yyyy')}
 									/>
 									<YAxis
-										stroke="#888888"
+										stroke="#292929"
 										fontSize={12}
 										tickLine={false}
 										axisLine={false}
@@ -249,79 +251,88 @@ export default function Dashboard() {
 						</ResponsiveContainer>
 					</CardContent>
 				</Card>
-				<Card className="flex flex-col col-span-4 lg:col-span-3 2xl:col-span-2">
+				<Card className="col-span-4 lg:col-span-3 2xl:col-span-2">
 					<CardHeader>
 						<CardTitle>RSVPs</CardTitle>
 					</CardHeader>
 					<CardContent className="flex-1 pb-0">
-						<ChartContainer
-							config={{
-								count: {
-									color: 'hsl(var(--primary))',
-								},
-								YES: {
-									label: 'GOING',
-									color: 'hsl(var(--primary))',
-								},
-								NO: {
-									label: 'NOT GOING',
-									color: 'hsl(var(--destructive))',
-								},
-								MAYBE: {
-									label: 'MAYBE',
-									color: 'hsl(var(--amber-600))',
-								},
-							}}
-							className="mx-auto aspect-square max-h-[250px]"
-						>
-							<PieChart>
-								<ChartTooltip
-									cursor={false}
-									content={<ChartTooltipContent hideLabel />}
-								/>
-								<Pie
-									data={rsvpsByResponse}
-									dataKey="count"
-									nameKey="rsvp"
-									fill="hsl(var(--primary))"
-									innerRadius={60}
-									strokeWidth={5}
-								>
-									<Label
-										content={({viewBox}) => {
-											if (viewBox && 'cx' in viewBox && 'cy' in viewBox) {
-												return (
-													<text
-														x={viewBox.cx}
-														y={viewBox.cy}
-														textAnchor="middle"
-														dominantBaseline="middle"
-													>
-														<tspan
+						<ResponsiveContainer width="100%" height={350}>
+							<ChartContainer
+								config={{
+									YES: {
+										label: 'Going',
+									},
+									NO: {
+										label: 'Not going',
+									},
+									MAYBE: {
+										label: 'Maybe',
+									},
+								}}
+								className="mx-auto aspect-square max-h-[250px]"
+							>
+								<PieChart>
+									<ChartTooltip
+										cursor={false}
+										content={<ChartTooltipContent hideLabel />}
+									/>
+									<Pie
+										data={rsvpsByResponse}
+										dataKey="count"
+										nameKey="rsvp"
+										innerRadius="50%"
+										strokeWidth={5}
+									>
+										<Label
+											content={({viewBox}) => {
+												if (viewBox && 'cx' in viewBox && 'cy' in viewBox) {
+													return (
+														<text
 															x={viewBox.cx}
 															y={viewBox.cy}
-															className="fill-foreground text-3xl font-bold"
+															textAnchor="middle"
+															dominantBaseline="middle"
 														>
-															{guestCount}
-														</tspan>
-														<tspan
-															x={viewBox.cx}
-															y={(viewBox.cy || 0) + 24}
-															className="fill-muted-foreground"
-														>
-															Guests
-														</tspan>
-													</text>
-												)
-											}
+															<tspan
+																x={viewBox.cx}
+																y={viewBox.cy}
+																className="fill-foreground text-3xl font-bold"
+															>
+																{guestCount}
+															</tspan>
+															<tspan
+																x={viewBox.cx}
+																y={(viewBox.cy || 0) + 24}
+																className="fill-muted-foreground"
+															>
+																Guests
+															</tspan>
+														</text>
+													)
+												}
+											}}
+										/>
+									</Pie>
+									<Customized
+										component={() => {
+											return checkInsPerMonth.length === 0 ? (
+												<Text
+													style={{transform: `translate(50%, 50%)`}}
+													x={0}
+													textAnchor="middle"
+													verticalAnchor="middle"
+												>
+													No data available
+												</Text>
+											) : null
 										}}
 									/>
-								</Pie>
-							</PieChart>
-						</ChartContainer>
+								</PieChart>
+							</ChartContainer>
+						</ResponsiveContainer>
 					</CardContent>
 				</Card>
-				<Card className="col-span-4 lg:col-span-7 2xl:col-span-2">
+				<Card className="col-span-4 lg:col-span-7 2xl:col-span-2 flex flex-col">
 					<CardHeader>
 						<CardTitle>Recent Events</CardTitle>
 						<CardDescription>
@@ -332,11 +343,15 @@ export default function Dashboard() {
 							)}
 						</CardDescription>
 					</CardHeader>
-					<CardContent>
+					<CardContent className="grow p-1 sm:p-4">
 						<div className="space-y-4">
 							{events.map(event => (
-								<div className="flex items-center" key={event.id}>
-									<div className="size-9 rounded-full bg-secondary-100 flex items-center justify-center text-sm font-heading">
+								<Link
+									to={`/events/${event.id}`}
+									className="flex items-center font-body !text-foreground hover:bg-secondary-100 rounded-md p-2"
+									key={event.id}
+								>
+									<div className="size-9 rounded-full bg-secondary-100 flex items-center justify-center text-sm font-heading text-foreground">
 										{event.user.firstName[0]}
 										{event.user.lastName[0]}
 									</div>
@@ -348,14 +363,17 @@ export default function Dashboard() {
 											Hosted by {event.user.firstName} {event.user.lastName}
 										</p>
 									</div>
-									<div className="ml-auto font-medium">
+									<div className="ml-auto font-medium text-foreground">
 										{event._count.guests}{' '}
 										{pluralize('guest', event._count.guests)}
 									</div>
-								</div>
+								</Link>
 							))}
 						</div>
 					</CardContent>
+					<CardFooter className="justify-end">
+						<Link to="/events">View all events</Link>
+					</CardFooter>
 				</Card>
 			</div>
 		</div>
