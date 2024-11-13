@@ -103,7 +103,11 @@ export function Navbar() {
 					<SidebarMenu>
 						{isMobile ? null : (
 							<SidebarMenuItem className="flex items-center gap-3 overflow-hidden">
-								<SidebarMenuButton asChild className="justify-start w-fit">
+								<SidebarMenuButton
+									asChild
+									className="justify-start w-fit"
+									tooltip="Toggle sidebar ⌘B"
+								>
 									<SidebarTrigger />
 								</SidebarMenuButton>
 							</SidebarMenuItem>

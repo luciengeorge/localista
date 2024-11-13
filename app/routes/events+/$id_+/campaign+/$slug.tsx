@@ -10,6 +10,7 @@ import {
 import {
 	type ActionFunctionArgs,
 	data,
+	type LinksFunction,
 	type LoaderFunctionArgs,
 	type MetaFunction,
 } from '@remix-run/node'
@@ -20,6 +21,7 @@ import {fromZonedTime} from 'date-fns-tz'
 import {useCallback} from 'react'
 import {match} from 'ts-pattern'
 import {z} from 'zod'
+import campaignFormStylesheetUrl from '~/assets/stylesheets/campaigns/form.css?url'
 import {EmailTemplate} from '~/components/email_template'
 import {Tabs, TabsContent, TabsList, TabsTrigger} from '~/components/ui/tabs'
 import {upsertCommunicationTask} from '~/tasks/upsert_communication_task'
@@ -132,6 +134,10 @@ export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 			content: `https://app.localista.ai/events/${data?.event.id}/templates/${data?.slug}`,
 		},
 	]
+}
+
+export const links: LinksFunction = () => {
+	return [{rel: 'stylesheet', href: campaignFormStylesheetUrl}]
 }
 
 export async function loader({request, params}: LoaderFunctionArgs) {
@@ -479,7 +485,6 @@ export default function Template() {
 		},
 		[setSearchParams],
 	)
-	console.log(templates)
 	return (
 		<div className="border p-6 rounded-xl">
 			<Tabs

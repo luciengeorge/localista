@@ -82,7 +82,11 @@
     "@remix-run/react": "^2.14.0",
     "@tanstack/react-table": "^8.17.3",
     "@tanstack/react-virtual": "^3.8.3",
+    "@tiptap-pro/extension-drag-handle": "^2.14.0",
+    "@tiptap-pro/extension-drag-handle-react": "^2.14.0",
+    "@tiptap-pro/extension-node-range": "^2.14.0",
     "@tiptap/core": "^2.9.1",
+    "@tiptap/extension-collaboration": "^2.9.1",
     "@tiptap/extension-color": "^2.5.8",
     "@tiptap/extension-link": "^2.5.8",
     "@tiptap/extension-list-item": "^2.5.8",
@@ -178,6 +182,9 @@
     "use-debounce": "^10.0.3",
     "vite-env-only": "^3.0.3",
     "ws": "^8.18.0",
+    "y-prosemirror": "^1.2.12",
+    "y-protocols": "^1.0.6",
+    "yjs": "^13.6.20",
     "zod": "^3.22.4"
   },
   "devDependencies": {

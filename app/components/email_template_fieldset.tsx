@@ -12,6 +12,7 @@ import {
 	type TemplateType,
 } from '@prisma/client'
 import {Link, useFetcher, useLoaderData} from '@remix-run/react'
+import DragHandle from '@tiptap-pro/extension-drag-handle'
 import {type Editor as TiptapEditor} from '@tiptap/core'
 import {capitalCase} from 'change-case'
 import {format} from 'date-fns'
@@ -337,11 +338,12 @@ export function EmailTemplateFieldset({
 					errorWrapperClassName="!min-h-0 !p-0"
 				/>
 			</div>
-
 			<Editor
 				contentJson={{}}
+				extensions={[DragHandle]}
 				onCreate={setEditor}
 				onUpdate={setEditor}
+				data-id="hi"
 				config={{
 					hasMenuBar: false,
 					wrapClassName:

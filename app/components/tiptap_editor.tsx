@@ -35,6 +35,7 @@ import {
 	DialogTitle,
 } from './ui/dialog'
 import {Input} from './ui/input'
+import {Skeleton} from './ui/skeleton'
 import {ToggleGroup, ToggleGroupItem} from './ui/toggle-group'
 
 export interface EditorProps extends React.ComponentProps<'div'> {
@@ -132,7 +133,7 @@ function TipTapMenuBar({editor}: {editor: Editor}) {
 	)
 
 	if (!editor) {
-		return null
+		return <Skeleton className="w-full h-20" />
 	}
 
 	return (
