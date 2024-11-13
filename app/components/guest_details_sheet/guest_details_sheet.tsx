@@ -59,6 +59,10 @@ export function GuestDetailsSheet() {
 	const [noteCreateMode] = useQueryState('noteCreateMode', parseAsBoolean)
 
 	const fetcher = useFetcher<typeof guestLoader>()
+	const [revalidateGuest, setRevalidateGuest] = useQueryState(
+		'revalidateGuest',
+		parseAsBoolean,
+	)
 
 	const tabs = [
 		{
@@ -172,28 +176,32 @@ export function GuestDetailsSheet() {
 
 	useEffect(() => {
 		if (!guestId) return
-		if (fetcher.state === 'idle' && (!fetcher.data || guest?.id !== guestId)) {
+		if (
+			fetcher.state === 'idle' &&
+			(!fetcher.data || guest?.id !== guestId || revalidateGuest)
+		) {
 			fetcher.load(`/api/guests/${guestId}`)
+			setRevalidateGuest(false)
 		}
-	}, [guest?.id, guestId, fetcher, error])
+	}, [guest?.id, guestId, fetcher, error, revalidateGuest, setRevalidateGuest])
 
 	useEffect(() => {
 		if (
 			notGoingFetcher.state === 'idle' &&
 			notGoingFetcher.data?.status === 'success'
 		) {
-			// workaround to reset fetcher
-			checkInFetcher.submit({}, {action: '/api/fetcher/reset', method: 'POST'})
+			// TODO workaround to reset fetcher
+			notGoingFetcher.submit({}, {action: '/api/fetcher/reset', method: 'POST'})
 			setGuestId(null)
 		}
-	}, [checkInFetcher, notGoingFetcher, setGuestId])
+	}, [notGoingFetcher, setGuestId])
 
 	useEffect(() => {
 		if (
 			checkInFetcher.state === 'idle' &&
 			checkInFetcher.data?.status === 'success'
 		) {
-			// workaround to reset fetcher
+			// TODO workaround to reset fetcher
 			checkInFetcher.submit({}, {action: '/api/fetcher/reset', method: 'POST'})
 			setGuestId(null)
 		}

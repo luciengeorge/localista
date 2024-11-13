@@ -4,8 +4,9 @@ import {
 	QuoteUpIcon,
 	Tick01Icon,
 } from '@hugeicons/react'
-import {useFetcher, useSearchParams} from '@remix-run/react'
-import {useRef} from 'react'
+import {useFetcher} from '@remix-run/react'
+import {parseAsBoolean, useQueryState} from 'nuqs'
+import {useEffect, useRef} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {type action as CreateNoteAction} from '~/routes/api+/conversations+/$id.notes'
@@ -21,7 +22,11 @@ type ConversationType = Extract<
 >['guest']['conversations'][number]
 
 export function NewNoteCard({conversation}: {conversation: ConversationType}) {
-	const [, setSearchParams] = useSearchParams()
+	const [, setRevalidateGuest] = useQueryState(
+		'revalidateGuest',
+		parseAsBoolean,
+	)
+	const [, setNoteCreateMode] = useQueryState('noteCreateMode')
 
 	const createFetcher = useFetcher<typeof CreateNoteAction>()
 	const createFormRef = useRef<HTMLFormElement | null>(null)
@@ -34,11 +39,17 @@ export function NewNoteCard({conversation}: {conversation: ConversationType}) {
 		)
 			return
 		createFetcher.submit(createFormRef.current)
-		setSearchParams(prev => {
-			prev.delete('noteCreateMode')
-			return prev
-		})
+		setNoteCreateMode(null)
 	}
+
+	useEffect(() => {
+		if (
+			createFetcher.state === 'idle' &&
+			createFetcher.data?.status === 'success'
+		) {
+			setRevalidateGuest(true)
+		}
+	}, [createFetcher, setRevalidateGuest])
 
 	return (
 		<createFetcher.Form
@@ -80,12 +91,7 @@ export function NewNoteCard({conversation}: {conversation: ConversationType}) {
 							variant="destructive"
 							className="flex items-center gap-x-2 w-fit"
 							aria-label="Cancel note creation"
-							onClick={() =>
-								setSearchParams(prev => {
-									prev.delete('noteCreateMode')
-									return prev
-								})
-							}
+							onClick={() => setNoteCreateMode(null)}
 						>
 							<MultiplicationSignIcon className="size-4" />
 						</Button>
