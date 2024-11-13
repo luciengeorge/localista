@@ -73,49 +73,55 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 
 	invariantResponse(event, 'Event not found', {status: 404})
 
-	const guests = (
-		await prisma.guest.findMany({
-			where: {eventId: eventId},
-			select: {
-				id: true,
-				rsvp: true,
-				eventCheckIns: {
-					where: {
-						eventId: eventId,
-					},
-					select: {
-						checkedInAt: true,
-						checkedOutAt: true,
-					},
+	const guests = await prisma.guest.findMany({
+		where: {
+			eventId: eventId,
+		},
+		select: {
+			id: true,
+			rsvp: true,
+			eventCheckIns: {
+				where: {
+					eventId: eventId,
 				},
-				contact: {
-					select: {
-						id: true,
-						firstName: true,
-						lastName: true,
-						email: true,
-						phone: true,
-						image: {
-							select: {
-								id: true,
-								variants: {
-									select: {
-										url: true,
-									},
+				select: {
+					checkedInAt: true,
+					checkedOutAt: true,
+				},
+			},
+			contact: {
+				select: {
+					id: true,
+					firstName: true,
+					lastName: true,
+					email: true,
+					phone: true,
+					image: {
+						select: {
+							id: true,
+							variants: {
+								select: {
+									url: true,
 								},
 							},
 						},
 					},
 				},
 			},
-		})
-	).sort((a, b) =>
-		`${a.contact.firstName}${a.contact.lastName}`
-			.toLowerCase()
-			.localeCompare(
-				`${b.contact.firstName}${a.contact.lastName}`.toLowerCase(),
-			),
-	)
+		},
+		orderBy: [
+			{
+				contact: {
+					firstName: 'asc',
+				},
+			},
+			{
+				contact: {
+					lastName: 'asc',
+				},
+			},
+		],
+	})
 
 	const mappedGuests = guests.map(guest => {
 		const checkedIn = Boolean(
