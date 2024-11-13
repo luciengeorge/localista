@@ -1,0 +1,6 @@
+-- CreateExtension
+CREATE EXTENSION IF NOT EXISTS "citext";
+
+-- AlterTable
+ALTER TABLE "Contact" ALTER COLUMN "firstName" SET DATA TYPE CITEXT,
+ALTER COLUMN "lastName" SET DATA TYPE CITEXT;
