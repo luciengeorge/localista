@@ -1,4 +1,5 @@
 import {parseWithZod} from '@conform-to/zod'
+import {invariantResponse} from '@epic-web/invariant'
 import {data, type ActionFunctionArgs} from '@remix-run/node'
 import {z} from 'zod'
 import {requireUser} from '~/utils/auth.server'
@@ -17,7 +18,11 @@ export async function action({request, params}: ActionFunctionArgs) {
 	await validatePostRequest(request)
 
 	const formData = new FormData()
-	formData.set('guestConversationId', params.id || '')
+	const guestConversationId = params.id
+	invariantResponse(guestConversationId, 'conversation id is required', {
+		status: 400,
+	})
+	formData.set('guestConversationId', guestConversationId)
 
 	const submission = await parseWithZod(formData, {
 		schema: ConversationCreateSchema.transform(async (data, ctx) => {
@@ -55,7 +60,6 @@ export async function action({request, params}: ActionFunctionArgs) {
 	})
 
 	if (submission.status !== 'success') {
-		console.log('END ERROR', submission.error)
 		return data(
 			{
 				status: 'error',
@@ -70,7 +74,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 		)
 	}
 
-	const {guestContact, guestConversationId} = submission.value
+	const {guestContact} = submission.value
 
 	await prisma.guestConversation.update({
 		where: {
