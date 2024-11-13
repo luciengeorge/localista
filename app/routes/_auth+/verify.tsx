@@ -350,7 +350,7 @@ export default function Verify() {
 					/>
 					<div className="flex items-center justify-between gap-6 pt-3">
 						<Button
-							className={`w-full gap-3`}
+							className="w-full"
 							type="submit"
 							disabled={isPending}
 							variant={

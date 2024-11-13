@@ -294,7 +294,7 @@ function Header({
 										setOpen(false)
 									}}
 									className={cn(
-										'w-full hover:no-underline hover:bg-gray-100 hover:text-gray-900 text-gray-700 text-left flex items-center justify-between gap-3 focus:!ring-0 !px-4 !py-2',
+										'w-full hover:no-underline hover:bg-gray-100 hover:text-gray-900 text-gray-700 text-left justify-between focus:!ring-0 !px-4 !py-2',
 									)}
 								>
 									{field}
@@ -320,7 +320,7 @@ function Header({
 										setOpen(false)
 									}}
 									className={cn(
-										'w-full hover:no-underline text-left flex items-center justify-between gap-3 hover:bg-gray-100 hover:text-gray-900 text-gray-700',
+										'w-full hover:no-underline text-left justify-between hover:bg-gray-100 hover:text-gray-900 text-gray-700',
 									)}
 								>
 									{capitalCase(customDataType)}

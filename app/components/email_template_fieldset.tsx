@@ -3,8 +3,9 @@ import {
 	useInputControl,
 	type FieldMetadata,
 } from '@conform-to/react'
-import {InformationCircleIcon, Link01Icon} from '@hugeicons/react'
+import {InformationCircleIcon, Link01Icon, ViewIcon} from '@hugeicons/react'
 import {Editor} from '@maily-to/core'
+import {Maily} from '@maily-to/render'
 import {
 	Reference,
 	Relativeness,
@@ -16,7 +17,7 @@ import DragHandle from '@tiptap-pro/extension-drag-handle'
 import {type Editor as TiptapEditor} from '@tiptap/core'
 import {capitalCase} from 'change-case'
 import {format} from 'date-fns'
-import {useCallback, useState} from 'react'
+import {useCallback, useEffect, useMemo, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {useSpinDelay} from 'spin-delay'
 import {match} from 'ts-pattern'
@@ -38,6 +39,14 @@ import {Spinner} from './spinner'
 import {TemplateVariables} from './template_variables'
 import {Button, buttonVariants} from './ui/button'
 import {DateTimePicker} from './ui/calendar'
+import {
+	Dialog,
+	DialogContent,
+	DialogDescription,
+	DialogHeader,
+	DialogTitle,
+	DialogTrigger,
+} from './ui/dialog'
 import {Input} from './ui/input'
 import {
 	Select,
@@ -100,12 +109,13 @@ export function EmailTemplateFieldset({
 	const [previewText, setPreviewText] = useState(
 		fields.previewText.initialValue,
 	)
+	const [previewHtml, setPreviewHtml] = useState<string>()
 	const [editor, setEditor] = useState<TiptapEditor>()
 	const sendTestEmail = useCallback(() => {
 		const formData = new FormData()
 		formData.append('csrf', csrfToken)
 		formData.append('eventId', eventId)
-		formData.append('html', body.value || '')
+		formData.append('json', rawBody.value || '{}')
 		if (subject) {
 			formData.append('subject', subject)
 		}
@@ -117,25 +127,43 @@ export function EmailTemplateFieldset({
 			action: '/api/emails/test',
 			encType: 'multipart/form-data',
 		})
-	}, [body.value, csrfToken, eventId, fetcher, previewText, subject])
+	}, [csrfToken, eventId, fetcher, previewText, rawBody.value, subject])
 
-	const data = {
-		...sampleData,
-		eventName: event.title,
-		eventDescription: event.description || '',
-		eventLocation: event.address
-			? formatAddress(event.address)
-			: 'No location provided',
-		eventLink: getEventPublicUrl({
-			eventId: event.id,
-			clientSlug: event.client.slug,
-			externalUrl: event.externalLandingPageUrl,
+	const data = useMemo(
+		() => ({
+			...sampleData,
+			eventName: event.title,
+			eventDescription: event.description || '',
+			eventLocation: event.address
+				? formatAddress(event.address)
+				: 'No location provided',
+			eventLink: getEventPublicUrl({
+				eventId: event.id,
+				clientSlug: event.client.slug,
+				externalUrl: event.externalLandingPageUrl,
+			}),
+			eventStartDate: format(event.startDate, 'EEEE, MMMM d, yyyy'),
+			eventEndDate: format(event.endDate, 'EEEE, MMMM d, yyyy'),
+			eventStartTime: format(event.startDate, 'hh:mm aaa'),
+			eventEndTime: format(event.endDate, 'hh:mm aaa'),
 		}),
-		eventStartDate: format(event.startDate, 'EEEE, MMMM d, yyyy'),
-		eventEndDate: format(event.endDate, 'EEEE, MMMM d, yyyy'),
-		eventStartTime: format(event.startDate, 'hh:mm aaa'),
-		eventEndTime: format(event.endDate, 'hh:mm aaa'),
-	}
+		[
+			event.address,
+			event.client.slug,
+			event.description,
+			event.endDate,
+			event.externalLandingPageUrl,
+			event.id,
+			event.startDate,
+			event.title,
+		],
+	)
+
+	useEffect(() => {
+		const maily = new Maily(JSON.parse(rawBody.value ?? '{}'))
+		maily.setVariableValues(data)
+		maily.render().then(setPreviewHtml)
+	}, [data, rawBody.value])
 
 	return (
 		<div className="grow">
@@ -169,7 +197,27 @@ export function EmailTemplateFieldset({
 			/>
 
 			<div className="flex flex-col">
-				<span className="text-xl font-semibold">{label}</span>
+				<div className="flex items-center justify-between">
+					<span className="text-xl font-semibold">{label}</span>
+					<Dialog>
+						<DialogTrigger className={cn(buttonVariants({variant: 'ghost'}))}>
+							preview <ViewIcon />
+						</DialogTrigger>
+						<DialogContent className="max-w-screen-md">
+							<DialogHeader>
+								<DialogTitle>Preview</DialogTitle>
+								<DialogDescription>
+									Preview your email template to see how it looks in your inbox.
+								</DialogDescription>
+							</DialogHeader>
+							<iframe
+								srcDoc={previewHtml}
+								className="w-full h-full border rounded-lg"
+								title="preview-html"
+							/>
+						</DialogContent>
+					</Dialog>
+				</div>
 				<TemplateVariables variables={sampleData} />
 			</div>
 
@@ -339,10 +387,13 @@ export function EmailTemplateFieldset({
 				/>
 			</div>
 			<Editor
-				contentJson={{}}
+				contentJson={JSON.parse(rawBody.value ?? '{}')}
 				extensions={[DragHandle]}
 				onCreate={setEditor}
-				onUpdate={setEditor}
+				onUpdate={editor => {
+					body.change(editor?.getHTML() ?? '')
+					rawBody.change(JSON.stringify(editor?.getJSON() ?? {}))
+				}}
 				data-id="hi"
 				config={{
 					hasMenuBar: false,
@@ -363,7 +414,6 @@ export function EmailTemplateFieldset({
 						variant="default"
 						onClick={sendTestEmail}
 						disabled={isPending}
-						className="items-center gap-2"
 					>
 						<span>Send test email</span>
 						<Spinner
@@ -391,11 +441,7 @@ export function EmailTemplateFieldset({
 						</Tooltip>
 					</TooltipProvider>
 				)}
-				<Button
-					type="submit"
-					disabled={isFormPending}
-					className="flex items-center justify-center gap-3"
-				>
+				<Button type="submit" disabled={isFormPending}>
 					Save <Spinner active={isFormLoading} />
 				</Button>
 			</div>

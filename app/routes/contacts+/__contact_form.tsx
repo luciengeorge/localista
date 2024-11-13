@@ -678,7 +678,7 @@ export function ContactForm({
 								</Link>
 								<Button
 									disabled={isPending}
-									className="flex items-center gap-3 transition-all"
+									className="transition-all"
 									variant={
 										Boolean(form.errors?.length) ||
 										Boolean(fields.firstName.errors?.length) ||

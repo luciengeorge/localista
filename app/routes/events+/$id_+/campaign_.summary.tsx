@@ -380,11 +380,7 @@ export default function Campaign() {
 							</Button>
 						) : (
 							<Form method="POST">
-								<Button
-									variant="primary"
-									disabled={!emailAccount?.email}
-									className="gap-2"
-								>
+								<Button variant="primary" disabled={!emailAccount?.email}>
 									Launch Campaign
 									{emailAccount?.email ? (
 										<SentIcon className="size-4" />
@@ -406,7 +402,7 @@ export default function Campaign() {
 										/>
 										<Button
 											type="submit"
-											className="w-full flex gap-3"
+											className="w-full"
 											disabled={isPending}
 										>
 											<span className="inline-flex items-center gap-1.5">

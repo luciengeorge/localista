@@ -156,7 +156,7 @@ export function TemplateForm({
 				</InputErrorWrapper>
 			</div>
 			<div className="flex flex-col items-end">
-				<Button className="gap-3" disabled={isPending}>
+				<Button disabled={isPending}>
 					Save <Spinner active={isLoading} />
 				</Button>
 			</div>

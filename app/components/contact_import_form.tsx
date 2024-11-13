@@ -130,11 +130,7 @@ export function ContactImportForm({
 					<ErrorList errors={form.errors} />
 				</InputErrorWrapper>
 				<div className="flex justify-end w-full">
-					<Button
-						type="submit"
-						disabled={isPending}
-						className="flex gap-3 items-center"
-					>
+					<Button type="submit" disabled={isPending}>
 						Import <Spinner active={isLoading} />
 					</Button>
 				</div>

@@ -303,7 +303,7 @@ export function GuestDetailsSheet() {
 											variant="primary"
 											disabled={checkInFetcher.state !== 'idle'}
 											onClick={checkInSubmit}
-											className="flex items-center gap-x-2 w-full"
+											className="w-full"
 										>
 											<span>
 												Check In
@@ -317,7 +317,7 @@ export function GuestDetailsSheet() {
 											variant="primary"
 											disabled={checkInFetcher.state !== 'idle'}
 											onClick={checkInSubmit}
-											className="flex items-center gap-x-2 w-full"
+											className="w-full"
 										>
 											<span>Check Out</span>
 											<Logout01Icon className="w-4 h-auto aspect-square" />

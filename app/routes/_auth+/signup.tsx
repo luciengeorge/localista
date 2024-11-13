@@ -146,7 +146,7 @@ export default function Signup() {
 					<ErrorList errors={form.errors} />
 					<Button
 						type="submit"
-						className="w-full flex gap-3 relative mb-1"
+						className="w-full relative mb-1"
 						disabled={isPending}
 						variant={
 							Boolean(form.errors?.length) ||

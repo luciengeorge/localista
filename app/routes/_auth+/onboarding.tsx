@@ -388,7 +388,7 @@ export default function Onboarding() {
 								/>
 								<ErrorList errors={form.errors} id={form.errorId} />
 								<Button
-									className="flex items-center gap-3 w-full"
+									className="w-full"
 									variant={
 										Boolean(fields.email.errors?.length) ||
 										Boolean(fields.firstName.errors?.length) ||

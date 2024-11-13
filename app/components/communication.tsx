@@ -9,10 +9,11 @@ import {
 	SentIcon,
 	UserIcon,
 } from '@hugeicons/react'
+import {type JSONContent, Maily} from '@maily-to/render'
 import {useFetcher, useLoaderData} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {format} from 'date-fns'
-import {useCallback, useEffect, useRef} from 'react'
+import {useCallback, useEffect, useMemo, useRef, useState} from 'react'
 import {useSpinDelay} from 'spin-delay'
 import {type loader as communicationLoader} from '~/routes/api+/communications+/$id'
 import {
@@ -21,7 +22,6 @@ import {
 } from '~/routes/events+/$id_+/campaign_.summary'
 import {formatAddress} from '~/utils/event_address'
 import {cn, getEventPublicUrl} from '~/utils/misc'
-import {Mustache} from '~/utils/mustache'
 import {EditGuestCommunicationForm} from './edit_guest_communication_form'
 import {Badge} from './ui/badge'
 import {Skeleton} from './ui/skeleton'
@@ -34,7 +34,7 @@ export function Communication({
 	contact: Awaited<LoaderReturnType['selectedContact']>
 }) {
 	const {event, user, emailAccount} = useLoaderData<typeof campaignLoader>()
-
+	const [previewHtml, setPreviewHtml] = useState<string>()
 	const fetcher = useFetcher<typeof communicationLoader>()
 	const ref = useRef<HTMLIFrameElement>(null)
 	const adjustSize = useCallback(() => {
@@ -44,28 +44,12 @@ export function Communication({
 			ref.current.contentWindow?.document.documentElement.scrollHeight + 'px'
 	}, [])
 	const isLoading = useSpinDelay(fetcher.state !== 'idle')
-
-	useEffect(() => {
-		adjustSize()
-	}, [adjustSize])
-
-	useEffect(() => {
-		if (fetcher.state === 'idle' && !fetcher.data) {
-			fetcher.load(`/api/communications/${communication.id}`)
-		}
-	}, [communication.id, fetcher])
-
-	if (!contact) {
-		return null
-	}
-
-	const html = Mustache.render(
-		communication.body || communication.template.body,
-		{
-			firstName: contact.firstName,
-			lastName: contact.lastName,
+	const data = useMemo(
+		() => ({
+			firstName: contact?.firstName ?? '',
+			lastName: contact?.lastName ?? '',
 			eventName: event.title,
-			eventDescription: event.description,
+			eventDescription: event.description ?? '',
 			eventLocation: event.address
 				? formatAddress(event.address)
 				: 'No location provided',
@@ -78,8 +62,44 @@ export function Communication({
 			eventEndDate: format(event.endDate, 'EEEE, MMMM d, yyyy'),
 			eventStartTime: format(event.startDate, 'hh:mm aaa'),
 			eventEndTime: format(event.endDate, 'hh:mm aaa'),
-		},
+		}),
+		[
+			contact?.firstName,
+			contact?.lastName,
+			event.address,
+			event.client.slug,
+			event.description,
+			event.endDate,
+			event.externalLandingPageUrl,
+			event.id,
+			event.startDate,
+			event.title,
+		],
 	)
+
+	useEffect(() => {
+		adjustSize()
+	}, [adjustSize])
+
+	useEffect(() => {
+		if (fetcher.state === 'idle' && !fetcher.data) {
+			fetcher.load(`/api/communications/${communication.id}`)
+		}
+	}, [communication.id, fetcher])
+
+	useEffect(() => {
+		const maily = new Maily(
+			(communication.rawBody ||
+				communication.template.rawBody ||
+				{}) as JSONContent,
+		)
+		maily.setVariableValues(data)
+		maily.render().then(setPreviewHtml)
+	}, [communication.rawBody, communication.template.rawBody, data])
+
+	if (!contact) {
+		return null
+	}
 
 	return (
 		<div className="space-y-4" key={communication.id}>
@@ -185,7 +205,7 @@ export function Communication({
 				</div>
 				<iframe
 					title="Email Preview"
-					srcDoc={html}
+					srcDoc={previewHtml}
 					style={{width: '100%', border: 'none'}}
 					className="grow shrink-0"
 					sandbox="allow-same-origin allow-scripts"

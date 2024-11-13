@@ -409,13 +409,18 @@ export async function deleteAccount(providerId: string) {
 			Accept: 'application/json',
 		},
 	})
-	const data = await response.json()
-	const result = DeleteAccountSchema.safeParse(data)
-	if (result.success) {
-		return result.data
+	try {
+		const data = await response.json()
+		const result = DeleteAccountSchema.safeParse(data)
+		if (result.success) {
+			return result.data
+		}
+		setAppsignalError(result.error)
+		return {account: providerId, deleted: false}
+	} catch (error) {
+		setAppsignalError(error)
+		return {account: providerId, deleted: false}
 	}
-	setAppsignalError(result.error)
-	return {account: providerId, deleted: false}
 }
 
 export async function getEmailInfo({
