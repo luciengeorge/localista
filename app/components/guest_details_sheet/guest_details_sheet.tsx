@@ -181,7 +181,7 @@ export function GuestDetailsSheet() {
 			(!fetcher.data || guest?.id !== guestId || revalidateGuest)
 		) {
 			fetcher.load(`/api/guests/${guestId}`)
-			setRevalidateGuest(false)
+			setRevalidateGuest(null)
 		}
 	}, [guest?.id, guestId, fetcher, error, revalidateGuest, setRevalidateGuest])
 
