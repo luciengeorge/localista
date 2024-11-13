@@ -288,35 +288,37 @@ export default function GuestList() {
 					defaultValue="invited"
 					className="mx-auto flex flex-col gap-4 w-full h-full"
 				>
-					<TabsList className="w-full h-fit overflow-x-scroll scrollbar-none bg-background justify-start gap-6 sm:gap-10">
-						{tabs.map(tab => (
-							<TabsTrigger
-								key={`${tab.value}-tab`}
-								value={tab.value}
-								className="border-b-4 pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:border-b-primary-500 data-[state=active]:font-semibold rounded-none outline-none flex items-center gap-x-2"
-							>
-								<span>{tab.label}</span>
-								<span
-									className={cn(
-										tab.guests.length > 0
-											? {
-													'text-primary': tab.value === 'invited',
-													'text-green-600':
-														tab.value === 'going' ||
-														tab.value === 'checkedIn' ||
-														tab.value === 'checkedOut',
-													'text-red-500': tab.value === 'notGoing',
-												}
-											: 'text-gray-500',
-									)}
+					<ScrollArea dir="ltr" className="w-full">
+						<TabsList className="bg-transparent flex items-center justify-start flex-nowrap h-auto space-y-1 gap-6 sm:gap-10">
+							{tabs.map(tab => (
+								<TabsTrigger
+									key={`${tab.value}-tab`}
+									value={tab.value}
+									className="border-b-4 pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:border-b-primary-500 data-[state=active]:font-semibold rounded-none outline-none flex items-center gap-x-2"
 								>
-									<div className="bg-secondary-100 shrink-0 min-w-5 px-1 py-1 rounded tabular-nums">
-										{tab.guests.length}
-									</div>
-								</span>
-							</TabsTrigger>
-						))}
-					</TabsList>
+									<span>{tab.label}</span>
+									<span
+										className={cn(
+											tab.guests.length > 0
+												? {
+														'text-primary': tab.value === 'invited',
+														'text-green-600':
+															tab.value === 'going' ||
+															tab.value === 'checkedIn' ||
+															tab.value === 'checkedOut',
+														'text-red-500': tab.value === 'notGoing',
+													}
+												: 'text-gray-500',
+										)}
+									>
+										<div className="bg-secondary-100 shrink-0 min-w-5 px-1 py-1 rounded tabular-nums">
+											{tab.guests.length}
+										</div>
+									</span>
+								</TabsTrigger>
+							))}
+						</TabsList>
+					</ScrollArea>
 					{tabs.map(tab => (
 						<TabsContent
 							key={`${tab.value}-tab-content`}
