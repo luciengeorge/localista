@@ -218,7 +218,7 @@ export function GuestDetailsSheet() {
 					value={currentTab ?? 'about'}
 					onValueChange={setCurrentTab}
 					defaultValue="about"
-					className="mx-auto flex flex-col gap-2 w-full h-full grow p-6 overflow-hidden"
+					className="mx-auto flex flex-col gap-2 w-full h-full grow p-6 overflow-hidden border border-green-500"
 				>
 					{error ? (
 						<SheetHeader>
@@ -288,10 +288,10 @@ export function GuestDetailsSheet() {
 							<TabsContent
 								key="about-tab-content"
 								value="about"
-								className="flex flex-col justify-between outline-none h-1/2 grow"
+								className="flex flex-col justify-between outline-none data-[state=active]:h-1/2 data-[state=active]:grow"
 							>
 								<>
-									<ScrollArea className="w-full h-1/2 flex-grow overflow-auto">
+									<ScrollArea className="w-full h-1/2 flex-grow">
 										<div className="flex flex-col gap-y-2">
 											<div className="py-5 sm:px-0 sm:py-0">
 												<dl className="space-y-8 sm:space-y-0 sm:divide-y sm:divide-gray-200">
@@ -705,57 +705,59 @@ export function GuestDetailsSheet() {
 							<TabsContent
 								key="notes-tab-content"
 								value="notes"
-								className="outline-none h-full flex-shrink"
+								className="flex flex-col justify-between outline-none data-[state=active]:h-1/2 data-[state=active]:grow"
 							>
-								<ScrollArea className="w-full h-full">
-									<div className="flex flex-col gap-y-2">
-										{noteCreateMode ? (
-											<NewNoteCard conversation={userActiveConversation!} />
-										) : null}
-										{highlightedConversation ? (
-											<button
-												type="button"
-												aria-label={`Unhighlight conversation ${highlightedConversation}`}
-												onClick={() => setHighlightedConversation(null)}
-												className="flex items-center gap-x-1 mx-auto !outline-none"
-											>
-												<span className="text-xs text-primary">
-													Conversation #{highlightedConversation} Highlighted
-												</span>
-												<MultiplicationSignIcon className="size-4 text-primary" />
-											</button>
-										) : null}
-										{allNotes.length > 0 ? (
-											<>
-												{allNotes.map(note => (
-													<NoteCard key={`note-${note.id}`} note={note} />
-												))}
-											</>
-										) : !noteCreateMode ? (
-											<div>
-												<p className="text-center">No notes found</p>
-												<p className="text-center text-xs font-light text-secondary mt-1">
-													add notes to a{' '}
-													<button
-														type="button"
-														className="text-xs inline text-primary hover:opacity-85 transition-opacity"
-														onClick={() => setCurrentTab('conversations')}
-													>
-														conversation
-													</button>{' '}
-													to see them here
-												</p>
-											</div>
-										) : null}
-									</div>
-								</ScrollArea>
+								<>
+									<ScrollArea className="w-full h-1/2 flex-grow">
+										<div className="flex flex-col gap-y-2">
+											{noteCreateMode ? (
+												<NewNoteCard conversation={userActiveConversation!} />
+											) : null}
+											{highlightedConversation ? (
+												<button
+													type="button"
+													aria-label={`Unhighlight conversation ${highlightedConversation}`}
+													onClick={() => setHighlightedConversation(null)}
+													className="flex items-center gap-x-1 mx-auto !outline-none"
+												>
+													<span className="text-xs text-primary">
+														Conversation #{highlightedConversation} Highlighted
+													</span>
+													<MultiplicationSignIcon className="size-4 text-primary" />
+												</button>
+											) : null}
+											{allNotes.length > 0 ? (
+												<>
+													{allNotes.map(note => (
+														<NoteCard key={`note-${note.id}`} note={note} />
+													))}
+												</>
+											) : !noteCreateMode ? (
+												<div>
+													<p className="text-center">No notes found</p>
+													<p className="text-center text-xs font-light text-secondary mt-1">
+														add notes to a{' '}
+														<button
+															type="button"
+															className="text-xs inline text-primary hover:opacity-85 transition-opacity"
+															onClick={() => setCurrentTab('conversations')}
+														>
+															conversation
+														</button>{' '}
+														to see them here
+													</p>
+												</div>
+											) : null}
+										</div>
+									</ScrollArea>
+								</>
 							</TabsContent>
 							<TabsContent
 								key="conversations-tab-content"
 								value="conversations"
-								className="outline-none h-full flex-shrink"
+								className="flex flex-col justify-between outline-none data-[state=active]:h-1/2 data-[state=active]:grow"
 							>
-								<ScrollArea className="w-full h-full">
+								<ScrollArea className="w-full h-1/2 flex-grow">
 									<div className="flex flex-col gap-y-2">
 										{conversations.length > 0 ? (
 											<>
