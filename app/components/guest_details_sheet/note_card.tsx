@@ -200,7 +200,7 @@ export function NoteCard({note}: {note: NoteType}) {
 								ref={textAreaRef}
 								id={`${note.id}-text-area`}
 								className="py-4 relative z-10 bg-transparent"
-								locked={!editing}
+								data-locked={!editing}
 								name="body"
 								defaultValue={note.body}
 								onChange={() => {
