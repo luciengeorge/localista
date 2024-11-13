@@ -13,9 +13,8 @@ const ConversationCreateSchema = z.object({
 
 export async function action({request}: ActionFunctionArgs) {
 	const {
-		user: {id, client},
+		user: {id: userId, client},
 	} = await requireUser(request)
-	const userId = id
 	const formData = await validatePostRequest(request)
 	const submission = await parseWithZod(formData, {
 		schema: ConversationCreateSchema.transform(async (data, ctx) => {

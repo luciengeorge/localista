@@ -60,10 +60,9 @@ export const meta: MetaFunction<typeof loader> = ({data, matches}) => {
 
 export async function loader({request, params}: LoaderFunctionArgs) {
 	const {
-		user: {id},
+		user: {id: userId},
 		client,
 	} = await requireUser(request)
-	const userId = id
 	const eventId = params.id
 	invariantResponse(eventId, 'Event ID is required', {status: 400})
 
