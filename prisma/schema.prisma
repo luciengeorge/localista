@@ -3,13 +3,14 @@
 
 generator client {
   provider        = "prisma-client-js"
-  previewFeatures = ["omitApi", "fullTextSearch", "relationJoins", "tracing", "driverAdapters", "typedSql"]
+  previewFeatures = ["omitApi", "fullTextSearch", "relationJoins", "tracing", "driverAdapters", "typedSql", "postgresqlExtensions"]
 }
 
 datasource db {
   provider  = "postgresql"
   url       = env("DATABASE_URL")
   directUrl = env("DIRECT_URL")
+  extensions = [citext]
 }
 
 model Client {
@@ -207,8 +208,8 @@ model ContactCustomField {
 model Contact {
   id              String  @id @default(cuid())
   email           String
-  firstName       String
-  lastName        String
+  firstName       String @db.Citext
+  lastName        String @db.Citext
   birthdate       String?
   description     String?
   phone           String?
