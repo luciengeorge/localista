@@ -1,10 +1,15 @@
 import {CalendarAdd01Icon} from '@hugeicons/react'
-import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
+import {
+	type LinksFunction,
+	type LoaderFunctionArgs,
+	type MetaFunction,
+} from '@remix-run/node'
 import {Link, useLoaderData} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {useQueryState} from 'nuqs'
+import {useEffect, useRef} from 'react'
 import {z} from 'zod'
-import homebgAssetUrl from '~/assets/images/home_bg.svg?url'
+import eventsStylesheetUrl from '~/assets/stylesheets/events/index.css?url'
 import {EventCard} from '~/components/event_card'
 import {EventCount} from '~/components/event_count'
 import {H1} from '~/components/h1'
@@ -20,6 +25,10 @@ export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 export const EVENTS_PATH_REGEX = /^\/events\/?$/
 
 const TabsSchema = z.enum(['current', 'past', 'draft'])
+
+export const links: LinksFunction = () => {
+	return [{rel: 'stylesheet', href: eventsStylesheetUrl}]
+}
 
 export const meta: MetaFunction<typeof loader> = ({matches}) => {
 	const parentMeta = matches
@@ -126,9 +135,11 @@ export default function Events() {
 		pastEventCount,
 		draftEventCount,
 	} = useLoaderData<typeof loader>()
-	const [, setCurrentTab] = useQueryState('tab', {
+	const [currentTab, setCurrentTab] = useQueryState('tab', {
 		defaultValue: tab,
 	})
+	const containerRef = useRef<HTMLDivElement>(null)
+	const activeTabRef = useRef<HTMLButtonElement>(null)
 	const tabs = TabsSchema.options.map(tab => ({
 		name: tab,
 		count:
@@ -140,6 +151,22 @@ export default function Events() {
 				<EventCount promise={draftEventCount} />
 			),
 	}))
+
+	useEffect(() => {
+		const container = containerRef.current
+
+		if (currentTab && container) {
+			const activeTabElement = activeTabRef.current
+
+			if (activeTabElement) {
+				const {offsetLeft, offsetWidth} = activeTabElement
+
+				const clipLeft = offsetLeft
+				const clipRight = offsetLeft + offsetWidth
+				container.style.clipPath = `inset(0 ${Number(100 - (clipRight / container.offsetWidth) * 100).toFixed()}% 0 ${Number((clipLeft / container.offsetWidth) * 100).toFixed()}% round 50px)`
+			}
+		}
+	}, [containerRef, currentTab])
 
 	return (
 		<div className="flex flex-col grow gap-3">
@@ -155,34 +182,60 @@ export default function Events() {
 			<Tabs
 				defaultValue={tab}
 				onValueChange={(value: string) => setCurrentTab(value)}
-				className="mb-6 flex flex-col grow"
+				className="flex flex-col grow relative items-start w-full"
 			>
-				<TabsList className="bg-transparent justify-start gap-10 mb-6">
-					{tabs.map(tab => (
-						<TabsTrigger
-							key={tab.name}
-							value={tab.name}
-							className="border-b-4 pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:border-b-primary-500 data-[state=active]:font-semibold rounded-none outline-none gap-3"
-						>
-							<span>{capitalCase(tab.name)}</span> {tab.count}
-						</TabsTrigger>
-					))}
-				</TabsList>
+				<div className="relative w-fit">
+					<TabsList className="bg-transparent relative w-fit justify-start gap-2">
+						{tabs.map(tab => (
+							<TabsTrigger
+								key={tab.name}
+								value={tab.name}
+								className="flex items-center !bg-transparent justify-around data-[state=active]:shadow-none !rounded-full outline-none gap-3 text-foreground px-6"
+								ref={tab.name === currentTab ? activeTabRef : null}
+							>
+								<span>{capitalCase(tab.name)}</span>{' '}
+								<span className="text-foreground rounded bg-secondary-100">
+									{tab.count}
+								</span>
+							</TabsTrigger>
+						))}
+					</TabsList>
+					<div
+						className="clip-path-container"
+						ref={containerRef}
+						style={{
+							clipPath:
+								currentTab === TabsSchema.Values.current
+									? 'inset(0px 64% 0px 1% round 50px)'
+									: currentTab === TabsSchema.Values.past
+										? 'inset(0px 33% 0px 38% round 50px)'
+										: 'inset(0px 1% 0px 69% round 50px)',
+						}}
+					>
+						<TabsList className="bg-primary relative w-full justify-start gap-2">
+							{tabs.map(tab => (
+								<TabsTrigger
+									value={tab.name}
+									key={tab.name}
+									className="flex items-center !bg-transparent justify-around data-[state=active]:shadow-none !rounded-full outline-none gap-3 !text-white px-6"
+								>
+									<span>{capitalCase(tab.name)}</span>{' '}
+									<span className="text-foreground rounded bg-white">
+										{tab.count}
+									</span>
+								</TabsTrigger>
+							))}
+						</TabsList>
+					</div>
+				</div>
 				<TabsContent
 					value={tab}
-					className="outline-none grow flex flex-col"
+					className="outline-none grow flex flex-col mt-6 w-full"
 					tabIndex={-1}
 				>
 					{isEmpty(events) ? (
 						<>
-							<div className="absolute inset-0 -z-10">
-								<img
-									src={homebgAssetUrl}
-									alt=""
-									className="size-full object-cover object-center"
-								/>
-							</div>
-							<div className="grow flex flex-col items-center justify-center gap-10 h-full">
+							<div className="grow flex flex-col items-center justify-center w-full gap-10 h-full">
 								<Logo className="size-28 [&>path.fill-secondary-300]:fill-primary" />
 								<h1 className="text-3xl md:text-6xl text-center">
 									Welcome to Localista

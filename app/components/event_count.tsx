@@ -7,9 +7,7 @@ export function EventCount({promise}: {promise: Promise<number>}) {
 		<Suspense fallback={<Skeleton className="w-4 h-6" />}>
 			<Await resolve={promise}>
 				{(count: number) => (
-					<div className="bg-secondary-100 min-w-5 px-1 py-1 rounded tabular-nums">
-						{count}
-					</div>
+					<div className="min-w-5 px-1 py-1 rounded tabular-nums">{count}</div>
 				)}
 			</Await>
 		</Suspense>
