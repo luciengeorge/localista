@@ -31,6 +31,7 @@ import {ScrollArea} from '~/components/ui/scroll-area'
 import {
 	Sheet,
 	SheetContent,
+	SheetFooter,
 	SheetHeader,
 	SheetTitle,
 } from '~/components/ui/sheet'
@@ -217,81 +218,81 @@ export function GuestDetailsSheet() {
 					value={currentTab ?? 'about'}
 					onValueChange={setCurrentTab}
 					defaultValue="about"
-					className="mx-auto flex flex-col gap-4 w-full h-full flex-1 overflow-hidden"
+					className="mx-auto flex flex-col gap-2 w-full h-full grow p-6 overflow-hidden"
 				>
-					<div className="relative flex flex-col grow w-full h-full gap-4 p-6">
-						{error ? (
-							<SheetHeader>
+					{error ? (
+						<SheetHeader>
+							<SheetTitle>
+								Error loading guest details. Please try again.
+							</SheetTitle>
+						</SheetHeader>
+					) : (
+						<>
+							<SheetHeader className="flex items-center gap-x-2">
+								{loading ? (
+									<Skeleton className="size-12 rounded-full" />
+								) : (
+									<ContactAvatar contact={contact} className="size-12" />
+								)}
 								<SheetTitle>
-									Error loading guest details. Please try again.
-								</SheetTitle>
-							</SheetHeader>
-						) : (
-							<>
-								<SheetHeader className="flex items-center gap-x-2">
 									{loading ? (
-										<Skeleton className="size-12 rounded-full" />
+										<Skeleton className="w-full h-9" />
 									) : (
-										<ContactAvatar contact={contact} className="size-12" />
+										`${contact.firstName} ${contact.lastName}`
 									)}
-									<SheetTitle>
-										{loading ? (
-											<Skeleton className="w-full h-9" />
-										) : (
-											`${contact.firstName} ${contact.lastName}`
-										)}
-									</SheetTitle>
-									<ScrollArea dir="ltr" className="w-full">
-										<TabsList className="bg-transparent flex items-center justify-start flex-nowrap h-auto space-y-1">
-											{tabs.map(tab => (
-												<TabsTrigger
-													key={`${tab.value}-tab`}
-													value={tab.value}
-													className="!bg-transparent border-b-4 pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:border-b-primary-500 data-[state=active]:font-medium rounded-none outline-none text-sm font-thin flex items-center gap-x-2"
-												>
-													<span>{tab.label}</span>
-													{tab.value === 'notes' ? (
-														<span
-															className={cn(
-																allNotes.length > 0
-																	? 'text-primary'
-																	: 'text-gray-500',
-															)}
-														>
-															<div className="bg-secondary-100 shrink-0 min-w-5 px-1 py-1 rounded">
-																{allNotes.length}
-															</div>
-														</span>
-													) : tab.value === 'conversations' ? (
-														<span
-															className={cn(
-																'relative',
-																conversations.length > 0
-																	? 'text-primary'
-																	: 'text-gray-500',
-															)}
-														>
-															{activeConversations.length > 0 ? (
-																<div className="size-2 bg-green-500 rounded-full absolute top-0 right-0 translate-x-1/2 -translate-y-1/2" />
-															) : null}
-															<div className="bg-secondary-100 shrink-0 min-w-5 px-1 py-1 rounded">
-																{conversations.length}
-															</div>
-														</span>
-													) : null}
-												</TabsTrigger>
-											))}
-										</TabsList>
-									</ScrollArea>
-								</SheetHeader>
+								</SheetTitle>
+								<ScrollArea dir="ltr" className="w-full">
+									<TabsList className="bg-transparent flex items-center justify-start flex-nowrap h-auto space-y-1">
+										{tabs.map(tab => (
+											<TabsTrigger
+												key={`${tab.value}-tab`}
+												value={tab.value}
+												className="!bg-transparent border-b-4 pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:border-b-primary-500 data-[state=active]:font-medium rounded-none outline-none text-sm font-thin flex items-center gap-x-2"
+											>
+												<span>{tab.label}</span>
+												{tab.value === 'notes' ? (
+													<span
+														className={cn(
+															allNotes.length > 0
+																? 'text-primary'
+																: 'text-gray-500',
+														)}
+													>
+														<div className="bg-secondary-100 shrink-0 min-w-5 px-1 py-1 rounded">
+															{allNotes.length}
+														</div>
+													</span>
+												) : tab.value === 'conversations' ? (
+													<span
+														className={cn(
+															'relative',
+															conversations.length > 0
+																? 'text-primary'
+																: 'text-gray-500',
+														)}
+													>
+														{activeConversations.length > 0 ? (
+															<div className="size-2 bg-green-500 rounded-full absolute top-0 right-0 translate-x-1/2 -translate-y-1/2" />
+														) : null}
+														<div className="bg-secondary-100 shrink-0 min-w-5 px-1 py-1 rounded">
+															{conversations.length}
+														</div>
+													</span>
+												) : null}
+											</TabsTrigger>
+										))}
+									</TabsList>
+								</ScrollArea>
+							</SheetHeader>
 
-								<TabsContent
-									key="about-tab-content"
-									value="about"
-									className="outline-none grow"
-								>
-									<ScrollArea className="w-full h-full">
-										<div className="flex flex-col gap-y-2 mt-2">
+							<TabsContent
+								key="about-tab-content"
+								value="about"
+								className="flex flex-col justify-between outline-none h-1/2 grow"
+							>
+								<>
+									<ScrollArea className="w-full h-1/2 flex-grow overflow-auto">
+										<div className="flex flex-col gap-y-2">
 											<div className="py-5 sm:px-0 sm:py-0">
 												<dl className="space-y-8 sm:space-y-0 sm:divide-y sm:divide-gray-200">
 													<div className="sm:flex sm:px-6 sm:py-5 items-center">
@@ -417,263 +418,78 @@ export function GuestDetailsSheet() {
 													))}
 												</dl>
 											</div>
-
-											{guest ? (
-												<>
-													{guest.checkedIn ? (
-														<>
-															{!userActiveConversation ? (
-																<conversationCreateFetcher.Form
-																	ref={conversationCreateFormRef}
-																	action="/api/conversations"
-																	method="POST"
-																>
-																	<AuthenticityTokenInput />
-																	<HoneypotInputs />
-																	<input
-																		type="hidden"
-																		name="eventId"
-																		value={eventId}
-																	/>
-																	<input
-																		type="hidden"
-																		name="guestId"
-																		value={guest.id}
-																	/>
-																	<Button
-																		type="button"
-																		disabled={
-																			conversationCreateFetcher.state !== 'idle'
-																		}
-																		variant="primary"
-																		className="w-full"
-																		onClick={conversationCreateSubmit}
-																	>
-																		<span>New Conversation</span>
-																		<PlusSignIcon />
-																	</Button>
-																</conversationCreateFetcher.Form>
-															) : (
-																<>
-																	<Dialog
-																		open={confirmEndOpen}
-																		onOpenChange={setConfirmEndOpen}
-																	>
-																		<DialogContent forceMount>
-																			<DialogHeader>
-																				<DialogTitle>
-																					End this Conversation?
-																				</DialogTitle>
-																				<DialogDescription>
-																					Are you sure you want to end this
-																					conversation? <br /> This action is
-																					permanent and cannot be undone.
-																				</DialogDescription>
-																				<div className="flex items-center gap-x-2 w-fit mx-auto mt-4">
-																					<conversationEndFetcher.Form
-																						ref={conversationEndFormRef}
-																						action={`/api/conversations/${userActiveConversation.id}/end`}
-																						method="POST"
-																					>
-																						<AuthenticityTokenInput />
-																						<HoneypotInputs />
-																						<div className="flex items-center gap-2">
-																							<Button
-																								type="button"
-																								disabled={
-																									conversationEndFetcher.state !==
-																									'idle'
-																								}
-																								variant="destructive"
-																								onClick={conversationEndSubmit}
-																							>
-																								Confirm
-																							</Button>
-																							<Button
-																								type="button"
-																								variant="default"
-																								onClick={() =>
-																									setConfirmEndOpen(false)
-																								}
-																							>
-																								Cancel
-																							</Button>
-																						</div>
-																					</conversationEndFetcher.Form>
-																				</div>
-																			</DialogHeader>
-																		</DialogContent>
-																	</Dialog>
-																	<div className="flex items-center gap-x-2">
-																		<Button
-																			type="button"
-																			variant="primary"
-																			className="flex-grow flex items-center gap-x-2"
-																			onClick={() =>
-																				setCurrentTab('conversations')
-																			}
-																		>
-																			<span>View Active Conversation</span>
-																			<EyeIcon className="size-4" />
-																		</Button>
-																		<Button
-																			type="button"
-																			variant="destructive"
-																			className="flex items-center gap-x-2 w-fit bg-red-500"
-																			onClick={() => setConfirmEndOpen(true)}
-																		>
-																			<span>End</span>
-																			<CallEnd01Icon className="size-4" />
-																		</Button>
-																	</div>
-																</>
-															)}
-														</>
-													) : null}
-													<div
-														className={cn(
-															'grid gap-2 items-center',
-															!guest.checkedIn && !guest.checkedOut
-																? 'grid-cols-2'
-																: 'grid-cols-1',
-														)}
-													>
-														<checkInFetcher.Form
-															ref={checkInFormRef}
-															action="/api/guestlist/check-in"
-															method="POST"
-														>
-															<AuthenticityTokenInput />
-															<HoneypotInputs />
-															<input
-																name="guestId"
-																value={guest.id}
-																type="hidden"
-															/>
-															<input
-																name="eventId"
-																value={eventId}
-																type="hidden"
-															/>
-															{!guest.checkedIn ? (
+										</div>
+									</ScrollArea>
+									<SheetFooter className="pt-2 border-t border-muted !flex-col gap-y-2">
+										{guest ? (
+											<>
+												{guest.checkedIn ? (
+													<div className="w-full flex items-center gap-x-2">
+														{!userActiveConversation ? (
+															<conversationCreateFetcher.Form
+																ref={conversationCreateFormRef}
+																action="/api/conversations"
+																method="POST"
+																className="w-full"
+															>
+																<AuthenticityTokenInput />
+																<HoneypotInputs />
+																<input
+																	type="hidden"
+																	name="eventId"
+																	value={eventId}
+																/>
+																<input
+																	type="hidden"
+																	name="guestId"
+																	value={guest.id}
+																/>
 																<Button
 																	type="button"
-																	variant="primary"
-																	disabled={checkInFetcher.state !== 'idle'}
-																	onClick={checkInSubmit}
-																	className="flex items-center gap-x-2 w-full"
-																>
-																	<span>
-																		Check In
-																		{guest.checkedOut ? ' Again' : ''}
-																	</span>
-																	<UserCheck02Icon className="w-4 h-auto aspect-square" />
-																</Button>
-															) : (
-																<>
-																	<Dialog
-																		open={confirmCheckOutOpen}
-																		onOpenChange={setConfirmCheckOutOpen}
-																	>
-																		<DialogContent forceMount>
-																			<DialogHeader>
-																				<DialogTitle>
-																					Check-Out{' '}
-																					{guest.contact.firstName +
-																						' ' +
-																						guest.contact.lastName}
-																					?
-																				</DialogTitle>
-																				<DialogDescription>
-																					Are you sure you want to check out
-																					this guest? <br /> This action is
-																					permanent and cannot be undone.
-																				</DialogDescription>
-																				<div className="flex items-center gap-2 mt-4">
-																					<Button
-																						type="button"
-																						disabled={
-																							checkInFetcher.state !== 'idle'
-																						}
-																						variant="destructive"
-																						onClick={checkInSubmit}
-																					>
-																						Confirm
-																					</Button>
-																					<Button
-																						type="button"
-																						variant="default"
-																						onClick={() =>
-																							setConfirmCheckOutOpen(false)
-																						}
-																					>
-																						Cancel
-																					</Button>
-																				</div>
-																			</DialogHeader>
-																		</DialogContent>
-																	</Dialog>
-																	<Button
-																		type="button"
-																		variant="outline"
-																		disabled={checkInFetcher.state !== 'idle'}
-																		onClick={() => setConfirmCheckOutOpen(true)}
-																		className="flex items-center gap-x-2 w-full"
-																	>
-																		<span>Check Out</span>
-																		<Logout01Icon className="w-4 h-auto aspect-square" />
-																	</Button>
-																</>
-															)}
-														</checkInFetcher.Form>
-														{!guest.checkedIn && !guest.checkedOut ? (
-															<>
-																<Button
-																	type="button"
-																	variant="default"
-																	onClick={() =>
-																		setConfirmMarkNotGoingOpen(true)
+																	disabled={
+																		conversationCreateFetcher.state !== 'idle'
 																	}
+																	variant="primary"
+																	className="w-full"
+																	onClick={conversationCreateSubmit}
 																>
-																	Mark as not going
+																	<span>New Conversation</span>
+																	<PlusSignIcon />
 																</Button>
+															</conversationCreateFetcher.Form>
+														) : (
+															<>
 																<Dialog
-																	open={confirmMarkNotGoingOpen}
-																	onOpenChange={setConfirmMarkNotGoingOpen}
+																	open={confirmEndOpen}
+																	onOpenChange={setConfirmEndOpen}
 																>
 																	<DialogContent forceMount>
 																		<DialogHeader>
-																			<DialogTitle>Are you sure?</DialogTitle>
+																			<DialogTitle>
+																				End this Conversation?
+																			</DialogTitle>
 																			<DialogDescription>
-																				Marking guest as not going will remove
-																				them from this guest management list
+																				Are you sure you want to end this
+																				conversation? <br /> This action is
+																				permanent and cannot be undone.
 																			</DialogDescription>
 																			<div className="flex items-center gap-x-2 w-fit mx-auto mt-4">
-																				<notGoingFetcher.Form
-																					ref={notGoingFormRef}
-																					action="/api/guestlist/not-going"
+																				<conversationEndFetcher.Form
+																					ref={conversationEndFormRef}
+																					action={`/api/conversations/${userActiveConversation.id}/end`}
 																					method="POST"
 																				>
 																					<AuthenticityTokenInput />
 																					<HoneypotInputs />
-																					<input
-																						name="guestId"
-																						value={guest.id}
-																						type="hidden"
-																					/>
-																					<input
-																						name="eventId"
-																						value={eventId}
-																						type="hidden"
-																					/>
 																					<div className="flex items-center gap-2">
 																						<Button
 																							type="button"
 																							disabled={
-																								notGoingFetcher.state !== 'idle'
+																								conversationEndFetcher.state !==
+																								'idle'
 																							}
 																							variant="destructive"
-																							onClick={notGoingSubmit}
+																							onClick={conversationEndSubmit}
 																						>
 																							Confirm
 																						</Button>
@@ -681,161 +497,338 @@ export function GuestDetailsSheet() {
 																							type="button"
 																							variant="default"
 																							onClick={() =>
-																								setConfirmMarkNotGoingOpen(
-																									false,
-																								)
+																								setConfirmEndOpen(false)
 																							}
 																						>
 																							Cancel
 																						</Button>
 																					</div>
-																				</notGoingFetcher.Form>
+																				</conversationEndFetcher.Form>
 																			</div>
 																		</DialogHeader>
 																	</DialogContent>
 																</Dialog>
+																<div className="w-full flex items-center gap-x-2">
+																	<Button
+																		type="button"
+																		variant="primary"
+																		className="grow flex items-center gap-x-2"
+																		onClick={() =>
+																			setCurrentTab('conversations')
+																		}
+																	>
+																		<span>View Active Conversation</span>
+																		<EyeIcon className="size-4" />
+																	</Button>
+																	<Button
+																		type="button"
+																		variant="destructive"
+																		className="flex items-center gap-x-2 w-fit bg-red-500"
+																		onClick={() => setConfirmEndOpen(true)}
+																	>
+																		<span>End</span>
+																		<CallEnd01Icon className="size-4" />
+																	</Button>
+																</div>
 															</>
-														) : null}
+														)}
 													</div>
-												</>
-											) : null}
-										</div>
-									</ScrollArea>
-								</TabsContent>
-								<TabsContent
-									key="notes-tab-content"
-									value="notes"
-									className="outline-none h-full flex-shrink"
-								>
-									<ScrollArea className="w-full h-full">
-										<div className="flex flex-col gap-y-2">
-											{noteCreateMode ? (
-												<NewNoteCard conversation={userActiveConversation!} />
-											) : null}
-											{highlightedConversation ? (
-												<button
-													type="button"
-													aria-label={`Unhighlight conversation ${highlightedConversation}`}
-													onClick={() => setHighlightedConversation(null)}
-													className="flex items-center gap-x-1 mx-auto !outline-none"
+												) : null}
+												<div
+													className={cn(
+														'w-full !ml-0 grid gap-2 items-center',
+														!guest.checkedIn && !guest.checkedOut
+															? 'grid-cols-2'
+															: 'grid-cols-1',
+													)}
 												>
-													<span className="text-xs text-primary">
-														Conversation #{highlightedConversation} Highlighted
-													</span>
-													<MultiplicationSignIcon className="size-4 text-primary" />
-												</button>
-											) : null}
-											{allNotes.length > 0 ? (
-												<>
-													{allNotes.map(note => (
-														<NoteCard key={`note-${note.id}`} note={note} />
-													))}
-												</>
-											) : !noteCreateMode ? (
-												<div>
-													<p className="text-center">No notes found</p>
-													<p className="text-center text-xs font-light text-secondary mt-1">
-														add notes to a{' '}
-														<button
-															type="button"
-															className="text-xs inline text-primary hover:opacity-85 transition-opacity"
-															onClick={() => setCurrentTab('conversations')}
-														>
-															conversation
-														</button>{' '}
-														to see them here
-													</p>
-												</div>
-											) : null}
-										</div>
-									</ScrollArea>
-								</TabsContent>
-								<TabsContent
-									key="conversations-tab-content"
-									value="conversations"
-									className="outline-none h-full flex-shrink"
-								>
-									<ScrollArea className="w-full h-full">
-										<div className="flex flex-col gap-y-2">
-											{conversations.length > 0 ? (
-												<>
-													<p>Active</p>
-													{activeConversations.length > 0 ? (
+													<checkInFetcher.Form
+														ref={checkInFormRef}
+														action="/api/guestlist/check-in"
+														method="POST"
+													>
+														<AuthenticityTokenInput />
+														<HoneypotInputs />
+														<input
+															name="guestId"
+															value={guest.id}
+															type="hidden"
+														/>
+														<input
+															name="eventId"
+															value={eventId}
+															type="hidden"
+														/>
+														{!guest.checkedIn ? (
+															<Button
+																type="button"
+																variant="primary"
+																disabled={checkInFetcher.state !== 'idle'}
+																onClick={checkInSubmit}
+																className="flex items-center gap-x-2 w-full"
+															>
+																<span>
+																	Check In
+																	{guest.checkedOut ? ' Again' : ''}
+																</span>
+																<UserCheck02Icon className="w-4 h-auto aspect-square" />
+															</Button>
+														) : (
+															<>
+																<Dialog
+																	open={confirmCheckOutOpen}
+																	onOpenChange={setConfirmCheckOutOpen}
+																>
+																	<DialogContent forceMount>
+																		<DialogHeader>
+																			<DialogTitle>
+																				Check-Out{' '}
+																				{guest.contact.firstName +
+																					' ' +
+																					guest.contact.lastName}
+																				?
+																			</DialogTitle>
+																			<DialogDescription>
+																				Are you sure you want to check out this
+																				guest? <br /> This action is permanent
+																				and cannot be undone.
+																			</DialogDescription>
+																			<div className="flex items-center gap-2 mt-4">
+																				<Button
+																					type="button"
+																					disabled={
+																						checkInFetcher.state !== 'idle'
+																					}
+																					variant="destructive"
+																					onClick={checkInSubmit}
+																				>
+																					Confirm
+																				</Button>
+																				<Button
+																					type="button"
+																					variant="default"
+																					onClick={() =>
+																						setConfirmCheckOutOpen(false)
+																					}
+																				>
+																					Cancel
+																				</Button>
+																			</div>
+																		</DialogHeader>
+																	</DialogContent>
+																</Dialog>
+																<Button
+																	type="button"
+																	variant="outline"
+																	disabled={checkInFetcher.state !== 'idle'}
+																	onClick={() => setConfirmCheckOutOpen(true)}
+																	className="flex items-center gap-x-2 w-full"
+																>
+																	<span>Check Out</span>
+																	<Logout01Icon className="w-4 h-auto aspect-square" />
+																</Button>
+															</>
+														)}
+													</checkInFetcher.Form>
+													{!guest.checkedIn && !guest.checkedOut ? (
 														<>
-															{activeConversations.map(conversation => (
-																<ConversationCard
-																	key={`conversation-${conversation.id}`}
-																	userId={userId}
-																	conversation={conversation}
-																/>
-															))}
+															<Button
+																type="button"
+																variant="default"
+																onClick={() => setConfirmMarkNotGoingOpen(true)}
+															>
+																Mark as not going
+															</Button>
+															<Dialog
+																open={confirmMarkNotGoingOpen}
+																onOpenChange={setConfirmMarkNotGoingOpen}
+															>
+																<DialogContent forceMount>
+																	<DialogHeader>
+																		<DialogTitle>Are you sure?</DialogTitle>
+																		<DialogDescription>
+																			Marking guest as not going will remove
+																			them from this guest management list
+																		</DialogDescription>
+																		<div className="flex items-center gap-x-2 w-fit mx-auto mt-4">
+																			<notGoingFetcher.Form
+																				ref={notGoingFormRef}
+																				action="/api/guestlist/not-going"
+																				method="POST"
+																			>
+																				<AuthenticityTokenInput />
+																				<HoneypotInputs />
+																				<input
+																					name="guestId"
+																					value={guest.id}
+																					type="hidden"
+																				/>
+																				<input
+																					name="eventId"
+																					value={eventId}
+																					type="hidden"
+																				/>
+																				<div className="flex items-center gap-2">
+																					<Button
+																						type="button"
+																						disabled={
+																							notGoingFetcher.state !== 'idle'
+																						}
+																						variant="destructive"
+																						onClick={notGoingSubmit}
+																					>
+																						Confirm
+																					</Button>
+																					<Button
+																						type="button"
+																						variant="default"
+																						onClick={() =>
+																							setConfirmMarkNotGoingOpen(false)
+																						}
+																					>
+																						Cancel
+																					</Button>
+																				</div>
+																			</notGoingFetcher.Form>
+																		</div>
+																	</DialogHeader>
+																</DialogContent>
+															</Dialog>
 														</>
-													) : (
-														<p className="my-2 text-secondary">
-															No active conversations
-														</p>
-													)}
-													<p>Past</p>
-													{pastConversations.length > 0 ? (
-														<>
-															{pastConversations.map(conversation => (
-																<ConversationCard
-																	key={`conversation-${conversation.id}`}
-																	userId={userId}
-																	conversation={conversation}
-																/>
-															))}
-														</>
-													) : (
-														<p className="my-2 text-secondary">
-															No past conversations
-														</p>
-													)}
-												</>
-											) : (
-												<div>
-													<p className="text-center">No conversations found</p>
-													{guest?.checkedIn ? (
-														<p className="text-center text-xs font-light text-secondary mb-4">
-															get started by creating a conversation
-														</p>
 													) : null}
 												</div>
-											)}
-											{guest?.checkedIn && !userActiveConversation ? (
-												<conversationCreateFetcher.Form
-													ref={conversationCreateFormRef}
-													action="/api/conversations"
-													method="POST"
-												>
-													<AuthenticityTokenInput />
-													<HoneypotInputs />
-													<input type="hidden" name="eventId" value={eventId} />
-													<input
-														type="hidden"
-														name="guestId"
-														value={guest.id}
-													/>
-													<Button
+											</>
+										) : null}
+									</SheetFooter>
+								</>
+							</TabsContent>
+							<TabsContent
+								key="notes-tab-content"
+								value="notes"
+								className="outline-none h-full flex-shrink"
+							>
+								<ScrollArea className="w-full h-full">
+									<div className="flex flex-col gap-y-2">
+										{noteCreateMode ? (
+											<NewNoteCard conversation={userActiveConversation!} />
+										) : null}
+										{highlightedConversation ? (
+											<button
+												type="button"
+												aria-label={`Unhighlight conversation ${highlightedConversation}`}
+												onClick={() => setHighlightedConversation(null)}
+												className="flex items-center gap-x-1 mx-auto !outline-none"
+											>
+												<span className="text-xs text-primary">
+													Conversation #{highlightedConversation} Highlighted
+												</span>
+												<MultiplicationSignIcon className="size-4 text-primary" />
+											</button>
+										) : null}
+										{allNotes.length > 0 ? (
+											<>
+												{allNotes.map(note => (
+													<NoteCard key={`note-${note.id}`} note={note} />
+												))}
+											</>
+										) : !noteCreateMode ? (
+											<div>
+												<p className="text-center">No notes found</p>
+												<p className="text-center text-xs font-light text-secondary mt-1">
+													add notes to a{' '}
+													<button
 														type="button"
-														disabled={
-															conversationCreateFetcher.state !== 'idle'
-														}
-														variant="outline"
-														className="w-full"
-														onClick={conversationCreateSubmit}
+														className="text-xs inline text-primary hover:opacity-85 transition-opacity"
+														onClick={() => setCurrentTab('conversations')}
 													>
-														<span>New Conversation</span>
-														<PlusSignIcon />
-													</Button>
-												</conversationCreateFetcher.Form>
-											) : null}
-										</div>
-									</ScrollArea>
-								</TabsContent>
-							</>
-						)}
-					</div>
+														conversation
+													</button>{' '}
+													to see them here
+												</p>
+											</div>
+										) : null}
+									</div>
+								</ScrollArea>
+							</TabsContent>
+							<TabsContent
+								key="conversations-tab-content"
+								value="conversations"
+								className="outline-none h-full flex-shrink"
+							>
+								<ScrollArea className="w-full h-full">
+									<div className="flex flex-col gap-y-2">
+										{conversations.length > 0 ? (
+											<>
+												<p>Active</p>
+												{activeConversations.length > 0 ? (
+													<>
+														{activeConversations.map(conversation => (
+															<ConversationCard
+																key={`conversation-${conversation.id}`}
+																userId={userId}
+																conversation={conversation}
+															/>
+														))}
+													</>
+												) : (
+													<p className="my-2 text-secondary">
+														No active conversations
+													</p>
+												)}
+												<p>Past</p>
+												{pastConversations.length > 0 ? (
+													<>
+														{pastConversations.map(conversation => (
+															<ConversationCard
+																key={`conversation-${conversation.id}`}
+																userId={userId}
+																conversation={conversation}
+															/>
+														))}
+													</>
+												) : (
+													<p className="my-2 text-secondary">
+														No past conversations
+													</p>
+												)}
+											</>
+										) : (
+											<div>
+												<p className="text-center">No conversations found</p>
+												{guest?.checkedIn ? (
+													<p className="text-center text-xs font-light text-secondary mb-4">
+														get started by creating a conversation
+													</p>
+												) : null}
+											</div>
+										)}
+										{guest?.checkedIn && !userActiveConversation ? (
+											<conversationCreateFetcher.Form
+												ref={conversationCreateFormRef}
+												action="/api/conversations"
+												method="POST"
+											>
+												<AuthenticityTokenInput />
+												<HoneypotInputs />
+												<input type="hidden" name="eventId" value={eventId} />
+												<input type="hidden" name="guestId" value={guest.id} />
+												<Button
+													type="button"
+													disabled={conversationCreateFetcher.state !== 'idle'}
+													variant="outline"
+													className="w-full"
+													onClick={conversationCreateSubmit}
+												>
+													<span>New Conversation</span>
+													<PlusSignIcon />
+												</Button>
+											</conversationCreateFetcher.Form>
+										) : null}
+									</div>
+								</ScrollArea>
+							</TabsContent>
+						</>
+					)}
 				</Tabs>
 			</SheetContent>
 		</Sheet>
