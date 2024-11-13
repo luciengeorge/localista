@@ -340,12 +340,10 @@ export default function Guests() {
 						<SearchForm />
 					</div>
 
-					{event.campaignSentAt ? null : (
-						<GuestsBulkActions
-							selectedGuestIds={selectedGuestIds}
-							eventId={event.id}
-						/>
-					)}
+					<GuestsBulkActions
+						selectedGuestIds={selectedGuestIds}
+						eventId={event.id}
+					/>
 				</div>
 				<div className="my-8 relative flex flex-col grow">
 					{guests.length > 0 ? (
