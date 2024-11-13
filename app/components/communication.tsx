@@ -24,6 +24,7 @@ import {formatAddress} from '~/utils/event_address'
 import {cn, getEventPublicUrl} from '~/utils/misc'
 import {EditGuestCommunicationForm} from './edit_guest_communication_form'
 import {Badge} from './ui/badge'
+import {Button} from './ui/button'
 import {Skeleton} from './ui/skeleton'
 
 export function Communication({
@@ -34,6 +35,7 @@ export function Communication({
 	contact: Awaited<LoaderReturnType['selectedContact']>
 }) {
 	const {event, user, emailAccount} = useLoaderData<typeof campaignLoader>()
+	const [isEditing, setIsEditing] = useState(false)
 	const [previewHtml, setPreviewHtml] = useState<string>()
 	const fetcher = useFetcher<typeof communicationLoader>()
 	const ref = useRef<HTMLIFrameElement>(null)
@@ -200,18 +202,28 @@ export function Communication({
 							variant="solid"
 						/>
 					) : (
-						<EditGuestCommunicationForm communication={communication} />
+						<Button
+							variant="default"
+							type="button"
+							onClick={() => setIsEditing(prev => !prev)}
+						>
+							Edit email for {contact.firstName}
+						</Button>
 					)}
 				</div>
-				<iframe
-					title="Email Preview"
-					srcDoc={previewHtml}
-					style={{width: '100%', border: 'none'}}
-					className="grow shrink-0"
-					sandbox="allow-same-origin allow-scripts"
-					ref={ref}
-					onLoad={adjustSize}
-				/>
+				{isEditing ? (
+					<EditGuestCommunicationForm communication={communication} />
+				) : (
+					<iframe
+						title="Email Preview"
+						srcDoc={previewHtml}
+						style={{width: '100%', border: 'none'}}
+						className="grow shrink-0"
+						sandbox="allow-same-origin allow-scripts"
+						ref={ref}
+						onLoad={adjustSize}
+					/>
+				)}
 			</div>
 		</div>
 	)

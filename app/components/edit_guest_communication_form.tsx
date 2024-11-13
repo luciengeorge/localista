@@ -5,23 +5,26 @@ import {
 	useInputControl,
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {PencilEdit01Icon} from '@hugeicons/react'
+import {InformationCircleIcon} from '@hugeicons/react'
 import {Editor} from '@maily-to/core'
 import {type Communication, type Template} from '@prisma/client'
 import {useLoaderData} from '@remix-run/react'
 import DragHandle from '@tiptap-pro/extension-drag-handle'
 import {type Editor as TiptapEditor} from '@tiptap/core'
+import {capitalCase} from 'change-case'
 import {format} from 'date-fns'
 import {useState} from 'react'
 import {CommunicationSchema} from '~/routes/api+/communications+/$id'
 import {sampleData} from '~/routes/events+/$id_+/campaign+/$slug'
 import {type loader as campaignLoader} from '~/routes/events+/$id_+/campaign_.summary'
 import {formatAddress} from '~/utils/event_address'
-import {cn, getEventPublicUrl} from '~/utils/misc'
+import {getEventPublicUrl} from '~/utils/misc'
 import {Field, Form} from './forms'
-import {Button, buttonVariants} from './ui/button'
-import {Dialog, DialogContent, DialogTrigger} from './ui/dialog'
+import {Label} from './label'
+import {Button} from './ui/button'
+import {Input} from './ui/input'
 import {Skeleton} from './ui/skeleton'
+import {Tooltip, TooltipContent, TooltipTrigger} from './ui/tooltip'
 
 export function EditGuestCommunicationForm({
 	communication,
@@ -31,7 +34,7 @@ export function EditGuestCommunicationForm({
 		'id' | 'body' | 'rawBody' | 'subject' | 'previewText'
 	> & {template: Pick<Template, 'body' | 'rawBody' | 'subject' | 'previewText'>}
 }) {
-	const {event} = useLoaderData<typeof campaignLoader>()
+	const {event, user, emailAccount} = useLoaderData<typeof campaignLoader>()
 	const [editor, setEditor] = useState<TiptapEditor>()
 	const [form, fields] = useForm({
 		constraint: getZodConstraint(CommunicationSchema),
@@ -72,79 +75,105 @@ export function EditGuestCommunicationForm({
 	}
 
 	return (
-		<Dialog>
-			<DialogTrigger
-				className={cn(
-					buttonVariants({variant: 'default'}),
-					'absolute top-0 right-0',
-				)}
-			>
-				<span className="sr-only sm:not-sr-only">Edit guest template</span>
-				<PencilEdit01Icon className="size-4 sm:hidden" />
-			</DialogTrigger>
-			<DialogContent className="max-w-screen-2xl max-h-full">
-				<Form
-					{...getFormProps(form)}
-					method="POST"
-					action={`/api/communications/${communication.id}`}
-				>
-					<input
-						{...getInputProps(fields.body, {type: 'hidden'})}
-						defaultValue={body.value}
+		<Form
+			{...getFormProps(form)}
+			method="POST"
+			action={`/api/communications/${communication.id}`}
+		>
+			<input
+				{...getInputProps(fields.body, {type: 'hidden'})}
+				defaultValue={body.value}
+			/>
+			<input
+				{...getInputProps(fields.rawBody, {type: 'hidden'})}
+				defaultValue={rawBody.value}
+			/>
+			<div className="grid grid-cols-[auto_1fr]">
+				<Field
+					inputProps={{
+						...getInputProps(fields.subject, {
+							type: 'text',
+						}),
+						className: 'bg-white focus:bg-accent border-0 shadow-none',
+						placeholder: 'Subject line',
+					}}
+					labelProps={{
+						children: 'Subject',
+						htmlFor: fields.subject.id,
+					}}
+					className="grid grid-cols-subgrid col-span-full gap-x-3 justify-start align-baseline mb-1"
+					labelWrapperClassName="flex items-baseline"
+					inputWrapperClassName="flex mt-0"
+					errorWrapperClassName="!min-h-0 !p-0"
+					errors={fields.subject.errors}
+				/>
+
+				<div className="grid grid-cols-subgrid col-span-full gap-3 justify-start align-baseline">
+					<Label>
+						From <abbr className="text-lg text-primary">*</abbr>
+					</Label>
+					<Input
+						type="text"
+						value={`${capitalCase(user.firstName)} ${capitalCase(user.lastName)} <${emailAccount?.email || user.email}>`}
+						disabled
+						className="border-0"
 					/>
-					<input
-						{...getInputProps(fields.rawBody, {type: 'hidden'})}
-						defaultValue={rawBody.value}
-					/>
-					<Field
-						inputProps={{
-							...getInputProps(fields.subject, {type: 'text'}),
-							placeholder: 'Subject line',
-						}}
-						labelProps={{
-							children: <span className="px-1">Subject</span>,
-							htmlFor: fields.subject.id,
-						}}
-						inputWrapperClassName="px-1 flex"
-						errors={fields.subject.errors}
-					/>
-					<Field
-						inputProps={{
-							...getInputProps(fields.previewText, {type: 'text'}),
-							placeholder: 'Pre header',
-						}}
-						labelProps={{
-							children: <span className="px-1">Preview text</span>,
-							htmlFor: fields.previewText.id,
-						}}
-						inputWrapperClassName="px-1 flex"
-						errors={fields.previewText.errors}
-					/>
-					<Editor
-						contentJson={JSON.parse(rawBody.value ?? '{}')}
-						extensions={[DragHandle]}
-						onCreate={setEditor}
-						onUpdate={editor => {
-							body.change(editor?.getHTML() ?? '')
-							rawBody.change(JSON.stringify(editor?.getJSON() ?? {}))
-						}}
-						data-id="hi"
-						config={{
-							hasMenuBar: false,
-							wrapClassName:
-								'w-full min-h-20 [&>div]:h-full [&>div]:border-0 [&>div]:px-0',
-						}}
-						variables={Object.keys(data).map(name => ({
-							name,
-							required: name === 'eventLink',
-						}))}
-					/>
-					{!editor ? <Skeleton className="w-full h-20 mt-4" /> : null}
-					<div className="flex items-center justify-end gap-2 my-4">
-						<Button type="submit">Save</Button>
-					</div>
-				</Form>
-			</DialogContent>
-		</Dialog>
+				</div>
+
+				<Field
+					inputProps={{
+						...getInputProps(fields.previewText, {
+							type: 'text',
+						}),
+						className: 'bg-white focus:bg-accent border-0 shadow-none',
+						placeholder: 'Preview text',
+					}}
+					labelProps={{
+						children: 'Preview text',
+						htmlFor: fields.previewText.id,
+					}}
+					suffix={
+						<Tooltip>
+							<TooltipTrigger asChild>
+								<InformationCircleIcon className="size-4" />
+							</TooltipTrigger>
+							<TooltipContent className="max-w-64">
+								Preview text is a short summary that appears next to the subject
+								line in your inbox, giving you a quick glimpse of what the email
+								is about before opening it.
+							</TooltipContent>
+						</Tooltip>
+					}
+					className="grid grid-cols-subgrid col-span-full gap-3 justify-start align-baseline border-t border-b py-2"
+					labelWrapperClassName="flex items-baseline"
+					inputWrapperClassName="flex mt-0"
+					errors={fields.previewText.errors}
+					errorWrapperClassName="!min-h-0 !p-0"
+				/>
+			</div>
+			<Editor
+				contentJson={JSON.parse(rawBody.value ?? '{}')}
+				extensions={[DragHandle]}
+				onCreate={setEditor}
+				onUpdate={editor => {
+					body.change(editor?.getHTML() ?? '')
+					rawBody.change(JSON.stringify(editor?.getJSON() ?? {}))
+				}}
+				data-id="hi"
+				config={{
+					hasMenuBar: false,
+					wrapClassName:
+						'w-full min-h-20 [&>div]:h-full [&>div]:border-0 [&>div]:px-0',
+				}}
+				variables={Object.keys(data).map(name => ({
+					name,
+					required: name === 'eventLink',
+				}))}
+			/>
+			{!editor ? <Skeleton className="w-full h-20 mt-4" /> : null}
+			<div className="flex items-center justify-end gap-2 my-4">
+				<Button type="submit">Save</Button>
+			</div>
+		</Form>
 	)
 }

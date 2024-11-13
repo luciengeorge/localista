@@ -335,7 +335,7 @@ export function EmailTemplateFieldset({
 						children: 'Subject',
 						htmlFor: fields.subject.id,
 					}}
-					className="grid grid-cols-subgrid col-span-full gap-x-3 justify-start align-baseline"
+					className="grid grid-cols-subgrid col-span-full gap-x-3 justify-start align-baseline mb-1"
 					labelWrapperClassName="flex items-baseline"
 					inputWrapperClassName="flex mt-0"
 					errorWrapperClassName="!min-h-0 !p-0"
@@ -379,7 +379,7 @@ export function EmailTemplateFieldset({
 							</TooltipContent>
 						</Tooltip>
 					}
-					className="grid grid-cols-subgrid col-span-full gap-3 justify-start align-baseline border-t border-b"
+					className="grid grid-cols-subgrid col-span-full gap-3 justify-start align-baseline border-t border-b py-2"
 					labelWrapperClassName="flex items-baseline"
 					inputWrapperClassName="flex mt-0"
 					errors={fields.previewText.errors}
