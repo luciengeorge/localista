@@ -3,7 +3,8 @@ import {
 	useInputControl,
 	type FieldMetadata,
 } from '@conform-to/react'
-import {Link01Icon} from '@hugeicons/react'
+import {InformationCircleIcon, Link01Icon} from '@hugeicons/react'
+import {Editor} from '@maily-to/core'
 import {
 	Reference,
 	Relativeness,
@@ -11,6 +12,7 @@ import {
 	type TemplateType,
 } from '@prisma/client'
 import {Link, useFetcher, useLoaderData} from '@remix-run/react'
+import {type Editor as TiptapEditor} from '@tiptap/core'
 import {capitalCase} from 'change-case'
 import {format} from 'date-fns'
 import {useCallback, useState} from 'react'
@@ -29,13 +31,13 @@ import {formatAddress} from '~/utils/event_address'
 import {cn, getEventPublicUrl} from '~/utils/misc'
 import {templatesFetcherKey} from './email_template'
 import {ErrorList, Field} from './forms'
-import {GrapejsEditor} from './grapejs_editor'
 import {InputErrorWrapper} from './input_error_wrapper'
 import {Label} from './label'
 import {Spinner} from './spinner'
 import {TemplateVariables} from './template_variables'
 import {Button, buttonVariants} from './ui/button'
 import {DateTimePicker} from './ui/calendar'
+import {Input} from './ui/input'
 import {
 	Select,
 	SelectContent,
@@ -43,6 +45,7 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from './ui/select'
+import {Skeleton} from './ui/skeleton'
 import {
 	Tooltip,
 	TooltipContent,
@@ -67,7 +70,7 @@ export function EmailTemplateFieldset({
 	>
 	type: TemplateType
 }) {
-	const {event, emailAccount} = useLoaderData<typeof templateLoader>()
+	const {event, emailAccount, user} = useLoaderData<typeof templateLoader>()
 	const eventId = event.id
 	const csrfToken = useAuthenticityToken()
 	const fetcher = useFetcher<typeof testEmailAction>()
@@ -96,6 +99,7 @@ export function EmailTemplateFieldset({
 	const [previewText, setPreviewText] = useState(
 		fields.previewText.initialValue,
 	)
+	const [editor, setEditor] = useState<TiptapEditor>()
 	const sendTestEmail = useCallback(() => {
 		const formData = new FormData()
 		formData.append('csrf', csrfToken)
@@ -170,7 +174,7 @@ export function EmailTemplateFieldset({
 
 			<div className="mt-3">
 				<Label>Schedule email</Label>
-				<div className="flex items-start gap-3 mt-2">
+				<div className="flex items-start flex-wrap gap-3 mt-2">
 					<div>
 						<Select
 							value={relativeness.value}
@@ -268,47 +272,87 @@ export function EmailTemplateFieldset({
 						.otherwise(() => null)}
 				</div>
 			</div>
+			<div className="grid grid-cols-[auto_1fr]">
+				<Field
+					inputProps={{
+						...getInputProps(fields.subject, {
+							type: 'text',
+						}),
+						className: 'bg-white focus:bg-accent border-0 shadow-none',
+						placeholder: 'Subject line',
+						onChange: e => setSubject(e.target.value),
+					}}
+					labelProps={{
+						children: 'Subject',
+						htmlFor: fields.subject.id,
+					}}
+					className="grid grid-cols-subgrid col-span-full gap-x-3 justify-start align-baseline"
+					labelWrapperClassName="flex items-baseline"
+					inputWrapperClassName="flex mt-0"
+					errorWrapperClassName="!min-h-0 !p-0"
+					errors={fields.subject.errors}
+				/>
 
-			<Field
-				inputProps={{
-					...getInputProps(fields.subject, {
-						type: 'text',
-					}),
-					placeholder: 'Subject line',
-					onChange: e => setSubject(e.target.value),
-					className: 'max-w-screen-sm',
-				}}
-				labelProps={{
-					children: 'Subject',
-					htmlFor: fields.subject.id,
-				}}
-				inputWrapperClassName="flex"
-				errors={fields.subject.errors}
-			/>
-			<Field
-				inputProps={{
-					...getInputProps(fields.previewText, {
-						type: 'text',
-					}),
-					placeholder: 'Pre header',
-					onChange: e => setPreviewText(e.target.value),
-					className: 'max-w-screen-sm',
-				}}
-				labelProps={{
-					children: 'Preview text',
-					htmlFor: fields.previewText.id,
-				}}
-				inputWrapperClassName="flex"
-				errors={fields.previewText.errors}
-			/>
+				<div className="grid grid-cols-subgrid col-span-full gap-3 justify-start align-baseline">
+					<Label>
+						From <abbr className="text-lg text-primary">*</abbr>
+					</Label>
+					<Input
+						type="text"
+						value={`${capitalCase(user.firstName)} ${capitalCase(user.lastName)} <${emailAccount?.email || user.email}>`}
+						disabled
+						className="border-0"
+					/>
+				</div>
 
-			<GrapejsEditor
-				data={data}
-				bodyValue={body.value}
-				changeBodyValue={body.change}
-				rawBodyValue={rawBody.value}
-				changeRawBodyValue={rawBody.change}
+				<Field
+					inputProps={{
+						...getInputProps(fields.previewText, {
+							type: 'text',
+						}),
+						className: 'bg-white focus:bg-accent border-0 shadow-none',
+						placeholder: 'Preview text',
+						onChange: e => setPreviewText(e.target.value),
+					}}
+					labelProps={{
+						children: 'Preview text',
+						htmlFor: fields.previewText.id,
+					}}
+					suffix={
+						<Tooltip>
+							<TooltipTrigger asChild>
+								<InformationCircleIcon className="size-4" />
+							</TooltipTrigger>
+							<TooltipContent className="max-w-64">
+								Preview text is a short summary that appears next to the subject
+								line in your inbox, giving you a quick glimpse of what the email
+								is about before opening it.
+							</TooltipContent>
+						</Tooltip>
+					}
+					className="grid grid-cols-subgrid col-span-full gap-3 justify-start align-baseline border-t border-b"
+					labelWrapperClassName="flex items-baseline"
+					inputWrapperClassName="flex mt-0"
+					errors={fields.previewText.errors}
+					errorWrapperClassName="!min-h-0 !p-0"
+				/>
+			</div>
+
+			<Editor
+				contentJson={{}}
+				onCreate={setEditor}
+				onUpdate={setEditor}
+				config={{
+					hasMenuBar: false,
+					wrapClassName:
+						'w-full min-h-20 [&>div]:h-full [&>div]:border-0 [&>div]:px-0',
+				}}
+				variables={Object.keys(data).map(name => ({
+					name,
+					required: name === 'eventLink',
+				}))}
 			/>
+			{!editor ? <Skeleton className="w-full h-20 mt-4" /> : null}
 
 			<div className="mt-3 flex gap-3 justify-end">
 				{emailAccount?.id ? (

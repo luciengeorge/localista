@@ -46,6 +46,7 @@ interface FieldProps {
 	prefix?: string | React.ReactNode
 	errorWrapperClassName?: string
 	inputWrapperClassName?: string
+	labelWrapperClassName?: string
 }
 
 export interface ComboboxRecord {
@@ -65,6 +66,7 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 			prefix,
 			errorWrapperClassName,
 			inputWrapperClassName,
+			labelWrapperClassName,
 		},
 		ref,
 	) => {
@@ -75,7 +77,7 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 
 		return (
 			<div className={className}>
-				<div className="text-left">
+				<div className={cn('text-left', labelWrapperClassName)}>
 					<Label htmlFor={id} {...labelProps} />
 					{required && type !== 'hidden' && labelProps.children ? (
 						<abbr
@@ -86,36 +88,38 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 						</abbr>
 					) : null}
 				</div>
-				<div className={cn('mt-2 relative', inputWrapperClassName)}>
-					{prefix ? (
-						<div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
-							{prefix}
-						</div>
-					) : null}
-					<Input
-						id={id}
-						aria-invalid={errorId ? true : undefined}
-						aria-describedby={errorId}
-						ref={ref}
-						{...inputProps}
-						key={inputProps.key || id}
-						className={cn(
-							{
-								'pl-10': prefix,
-							},
-							inputClassName,
-						)}
-					/>
-					{suffix ? (
-						<div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
-							<span className="text-gray-500 sm:text-sm">{suffix}</span>
-						</div>
-					) : null}
-				</div>
-				<div
-					className={cn('min-h-[24px] px-4 pb-1 pt-1', errorWrapperClassName)}
-				>
-					{errorId ? <ErrorList id={errorId} errors={errors} /> : null}
+				<div>
+					<div className={cn('mt-2 relative', inputWrapperClassName)}>
+						{prefix ? (
+							<div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+								{prefix}
+							</div>
+						) : null}
+						<Input
+							id={id}
+							aria-invalid={errorId ? true : undefined}
+							aria-describedby={errorId}
+							ref={ref}
+							{...inputProps}
+							key={inputProps.key || id}
+							className={cn(
+								{
+									'pl-10': prefix,
+								},
+								inputClassName,
+							)}
+						/>
+						{suffix ? (
+							<div className="absolute inset-y-0 right-0 flex items-center pr-3 z-10">
+								<span className="text-gray-500 sm:text-sm">{suffix}</span>
+							</div>
+						) : null}
+					</div>
+					<div
+						className={cn('min-h-[24px] px-4 pb-1 pt-1', errorWrapperClassName)}
+					>
+						{errorId ? <ErrorList id={errorId} errors={errors} /> : null}
+					</div>
 				</div>
 			</div>
 		)

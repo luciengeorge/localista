@@ -35,6 +35,7 @@ import {
 import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
+import {cn} from '~/utils/misc'
 
 export const sampleData = {
 	firstName: 'Austin',
@@ -227,7 +228,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 
 	const emailAccount = await prisma.emailAccount.findUnique({
 		where: {userId: user.id},
-		select: {id: true},
+		select: {id: true, email: true},
 	})
 
 	return {
@@ -468,7 +469,8 @@ export async function action({request, params}: ActionFunctionArgs) {
 }
 
 export default function Template() {
-	const {slug, tab} = useLoaderData<typeof loader>()
+	const {slug, tab, templates, template, skippedTemplateSelection} =
+		useLoaderData<typeof loader>()
 	const tabs = Object.values(TemplateType)
 	const [, setSearchParams] = useSearchParams()
 	const onValueChange = useCallback(
@@ -477,14 +479,15 @@ export default function Template() {
 		},
 		[setSearchParams],
 	)
+	console.log(templates)
 	return (
-		<div className="border-2 p-6 rounded-xl">
+		<div className="border p-6 rounded-xl">
 			<Tabs
 				defaultValue={tab || tabs[0]}
 				onValueChange={onValueChange}
 				className="flex flex-col gap-4 w-full relative"
 			>
-				<TabsList className="bg-background justify-start gap-10">
+				<TabsList className="justify-center gap-10 overflow-x-auto">
 					{tabs.map(tab => (
 						<TabsTrigger
 							key={tab}
@@ -497,18 +500,37 @@ export default function Template() {
 						</TabsTrigger>
 					))}
 				</TabsList>
-				<TabsContent value={tab} className="outline-none" tabIndex={-1}>
-					{match(slug)
-						// .with(SlugSchema.Enum.instagram, () => (
-						// 	<InstagramTemplates slug={slug} eventId={eventId} templates={templates} type={tab} timezone={event.timezone} />
-						// ))
-						.with(SlugSchema.Enum.email, () => <EmailTemplate type={tab} />)
-						.otherwise(slug => (
-							<div className="flex justify-center items-center grow">
-								<h1>{slug} templates are not supported yet 🚧</h1>
-							</div>
-						))}
-				</TabsContent>
+				<div
+					className={cn({
+						'grid grid-cols-1 lg:grid-cols-5':
+							template?.id ||
+							templates.length === 0 ||
+							skippedTemplateSelection,
+					})}
+				>
+					<div className="col-span-1 lg:col-start-2 lg:col-end-5">
+						<div className="flex flex-col items-center w-full">
+							<TabsContent
+								value={tab}
+								className="outline-none w-full"
+								tabIndex={-1}
+							>
+								{match(slug)
+									// .with(SlugSchema.Enum.instagram, () => (
+									// 	<InstagramTemplates slug={slug} eventId={eventId} templates={templates} type={tab} timezone={event.timezone} />
+									// ))
+									.with(SlugSchema.Enum.email, () => (
+										<EmailTemplate type={tab} />
+									))
+									.otherwise(slug => (
+										<div className="flex justify-center items-center grow">
+											<h1>{slug} templates are not supported yet 🚧</h1>
+										</div>
+									))}
+							</TabsContent>
+						</div>
+					</div>
+				</div>
 			</Tabs>
 		</div>
 	)
