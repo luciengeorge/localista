@@ -341,7 +341,7 @@ export default function GuestList() {
 									{guestsQuery ? (
 										<div>
 											<p className="text-center">No guests found</p>
-											<p className="text-center text-xs font-light text-secondary mt-1">
+											<p className="text-center text-xs text-secondary mt-1">
 												try adjusting or clearing your search query
 											</p>
 										</div>
@@ -350,7 +350,7 @@ export default function GuestList() {
 											<p className="text-center">
 												No guests {tab.label.toLowerCase()}
 											</p>
-											<p className="text-center text-xs font-light text-secondary mt-1">
+											<p className="text-center text-xs text-secondary mt-1">
 												there are currently 0 '{tab.label.toLowerCase()}' guests
 											</p>
 										</div>

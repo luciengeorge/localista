@@ -218,7 +218,7 @@ export function GuestDetailsSheet() {
 					value={currentTab ?? 'about'}
 					onValueChange={setCurrentTab}
 					defaultValue="about"
-					className="mx-auto flex flex-col gap-2 w-full h-full grow p-6 overflow-hidden border border-green-500"
+					className="mx-auto flex flex-col w-full h-full grow p-6 overflow-hidden"
 				>
 					{error ? (
 						<SheetHeader>
@@ -288,7 +288,7 @@ export function GuestDetailsSheet() {
 							<TabsContent
 								key="about-tab-content"
 								value="about"
-								className="flex flex-col justify-between outline-none data-[state=active]:h-1/2 data-[state=active]:grow"
+								className="flex flex-col justify-between outline-none !h-[0px] data-[state=active]:h-1/2 data-[state=active]:grow"
 							>
 								<>
 									<ScrollArea className="w-full h-1/2 flex-grow">
@@ -705,7 +705,7 @@ export function GuestDetailsSheet() {
 							<TabsContent
 								key="notes-tab-content"
 								value="notes"
-								className="flex flex-col justify-between outline-none data-[state=active]:h-1/2 data-[state=active]:grow"
+								className="flex flex-col justify-between outline-none !h-[0px] data-[state=active]:h-1/2 data-[state=active]:grow"
 							>
 								<>
 									<ScrollArea className="w-full h-1/2 flex-grow">
@@ -735,11 +735,11 @@ export function GuestDetailsSheet() {
 											) : !noteCreateMode ? (
 												<div>
 													<p className="text-center">No notes found</p>
-													<p className="text-center text-xs font-light text-secondary mt-1">
+													<p className="text-center text-xs text-secondary mt-1">
 														add notes to a{' '}
 														<button
 															type="button"
-															className="text-xs inline text-primary hover:opacity-85 transition-opacity"
+															className="outline-none text-xs inline text-primary hover:opacity-85 transition-opacity"
 															onClick={() => setCurrentTab('conversations')}
 														>
 															conversation
@@ -755,7 +755,7 @@ export function GuestDetailsSheet() {
 							<TabsContent
 								key="conversations-tab-content"
 								value="conversations"
-								className="flex flex-col justify-between outline-none data-[state=active]:h-1/2 data-[state=active]:grow"
+								className="flex flex-col justify-between outline-none !h-[0px] data-[state=active]:h-1/2 data-[state=active]:grow"
 							>
 								<ScrollArea className="w-full h-1/2 flex-grow">
 									<div className="flex flex-col gap-y-2">
@@ -804,30 +804,32 @@ export function GuestDetailsSheet() {
 												) : null}
 											</div>
 										)}
-										{guest?.checkedIn && !userActiveConversation ? (
-											<conversationCreateFetcher.Form
-												ref={conversationCreateFormRef}
-												action="/api/conversations"
-												method="POST"
-											>
-												<AuthenticityTokenInput />
-												<HoneypotInputs />
-												<input type="hidden" name="eventId" value={eventId} />
-												<input type="hidden" name="guestId" value={guest.id} />
-												<Button
-													type="button"
-													disabled={conversationCreateFetcher.state !== 'idle'}
-													variant="outline"
-													className="w-full"
-													onClick={conversationCreateSubmit}
-												>
-													<span>New Conversation</span>
-													<PlusSignIcon />
-												</Button>
-											</conversationCreateFetcher.Form>
-										) : null}
 									</div>
 								</ScrollArea>
+								{guest?.checkedIn && !userActiveConversation ? (
+									<SheetFooter className="pt-2 border-t border-muted !flex-col gap-y-2">
+										<conversationCreateFetcher.Form
+											ref={conversationCreateFormRef}
+											action="/api/conversations"
+											method="POST"
+										>
+											<AuthenticityTokenInput />
+											<HoneypotInputs />
+											<input type="hidden" name="eventId" value={eventId} />
+											<input type="hidden" name="guestId" value={guest.id} />
+											<Button
+												type="button"
+												disabled={conversationCreateFetcher.state !== 'idle'}
+												variant="outline"
+												className="w-full"
+												onClick={conversationCreateSubmit}
+											>
+												<span>New Conversation</span>
+												<PlusSignIcon />
+											</Button>
+										</conversationCreateFetcher.Form>
+									</SheetFooter>
+								) : null}
 							</TabsContent>
 						</>
 					)}
