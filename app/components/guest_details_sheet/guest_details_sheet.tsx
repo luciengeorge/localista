@@ -508,7 +508,7 @@ export function GuestDetailsSheet() {
 																		</DialogHeader>
 																	</DialogContent>
 																</Dialog>
-																<div className="w-full flex items-center gap-x-2">
+																<div className="w-full flex flex-col sm:flex-row sm:items-center gap-2">
 																	<Button
 																		type="button"
 																		variant="primary"
@@ -523,7 +523,7 @@ export function GuestDetailsSheet() {
 																	<Button
 																		type="button"
 																		variant="destructive"
-																		className="flex items-center gap-x-2 w-fit bg-red-500"
+																		className="flex items-center gap-x-2 w-full sm:w-fit bg-red-500"
 																		onClick={() => setConfirmEndOpen(true)}
 																	>
 																		<span>End</span>
