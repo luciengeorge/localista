@@ -267,7 +267,8 @@ export const action = serverOnly$(async function ({
 		)
 	}
 
-	const {id, submit, address, image, userId, ...eventData} = submission.value
+	const {id, submit, address, image, userId, clientId, ...eventData} =
+		submission.value
 
 	const imageData = image
 		? {
@@ -285,6 +286,7 @@ export const action = serverOnly$(async function ({
 		where: {id, ...(user.admin ? {} : {clientId: client.id})},
 		create: {
 			...eventData,
+			clientId,
 			userId,
 			image: {
 				create: imageData,
