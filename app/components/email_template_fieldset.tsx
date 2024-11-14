@@ -32,13 +32,12 @@ import {
 import {formatAddress} from '~/utils/event_address'
 import {cn, getEventPublicUrl} from '~/utils/misc'
 import {templatesFetcherKey} from './email_template'
-import {ErrorList, Field} from './forms'
+import {CalendarField, ErrorList, Field} from './forms'
 import {InputErrorWrapper} from './input_error_wrapper'
 import {Label} from './label'
 import {Spinner} from './spinner'
 import {TemplateVariables} from './template_variables'
 import {Button, buttonVariants} from './ui/button'
-import {DateTimePicker} from './ui/calendar'
 import {
 	Dialog,
 	DialogContent,
@@ -191,10 +190,6 @@ export function EmailTemplateFieldset({
 				defaultValue={reference.value}
 			/>
 			<input {...getInputProps(fields.days, {type: 'hidden'})} />
-			<input
-				{...getInputProps(fields.sendAt, {type: 'hidden'})}
-				defaultValue={sendAt.value}
-			/>
 
 			<div className="flex flex-col">
 				<div className="flex items-center justify-between">
@@ -317,20 +312,31 @@ export function EmailTemplateFieldset({
 						))
 						.with(Relativeness.ON, () => (
 							<>
-								<DateTimePicker
-									startDateValue={sendAt.value}
-									changeStartDateValue={sendAt.change}
-									startDate={fields.sendAt}
-									endDate={fields.sendAt}
-									endDateValue={sendAt.value}
-									changeEndDateValue={sendAt.change}
-									isSingleDay
+								<CalendarField
+									inputProps={{
+										...getInputProps(fields.sendAt, {type: 'hidden'}),
+										defaultValue: sendAt.value,
+									}}
+									calendarProps={{
+										mode: 'single',
+										selected: sendAt.value ? new Date(sendAt.value) : undefined,
+										onSelect: date => {
+											sendAt.change(date ? date.toISOString() : undefined)
+										},
+										dateField: sendAt,
+									}}
+									labelProps={{
+										htmlFor: fields.sendAt.id,
+									}}
 								/>
 								<span className="h-9 flex items-center">{event.timezone}</span>
 							</>
 						))
 						.otherwise(() => null)}
 				</div>
+				{relativeness.value === Relativeness.ON && fields.sendAt.errors ? (
+					<ErrorList errors={fields.sendAt.errors} />
+				) : null}
 			</div>
 			<div className="grid grid-cols-[auto_1fr]">
 				<Field
