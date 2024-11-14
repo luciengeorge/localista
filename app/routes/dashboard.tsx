@@ -90,7 +90,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 	const checkins = await prisma.guest.count({
 		where: {
 			event: {clientId: client.id, draft: false},
-			eventCheckIns: {some: {NOT: {checkedInAt: null}}},
+			eventCheckIns: {some: {}},
 		},
 	})
 

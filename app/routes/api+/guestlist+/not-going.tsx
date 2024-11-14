@@ -67,7 +67,6 @@ export async function action({request}: ActionFunctionArgs) {
 		{
 			status: 'success',
 			result: submission,
-			guestName: `${guest.contact.firstName} ${guest.contact.lastName}`,
 		} as const,
 		{
 			headers: await createToastHeaders({

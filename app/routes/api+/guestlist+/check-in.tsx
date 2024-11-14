@@ -70,11 +70,21 @@ export async function action({request}: ActionFunctionArgs) {
 		},
 	})
 
+	if (existingCheckIn) {
+		await prisma.guestConversation.updateMany({
+			where: {
+				guestId: guestId,
+			},
+			data: {
+				endedAt: new Date(),
+			},
+		})
+	}
+
 	return data(
 		{
 			status: 'success',
 			result: submission,
-			guestName: `${guest.contact.firstName} ${guest.contact.lastName}`,
 		} as const,
 		{
 			headers: await createToastHeaders({

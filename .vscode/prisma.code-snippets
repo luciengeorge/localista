@@ -1,0 +1,7 @@
+{
+	"id": {
+		"prefix": "/id",
+		"scope": "prisma",
+		"body": ["id        String  @id @default(cuid())"],
+	},
+}

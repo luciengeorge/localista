@@ -1,26 +1,18 @@
-import {
-	CheckmarkCircle01Icon,
-	Logout01Icon,
-	UserQuestion02Icon,
-} from '@hugeicons/react'
+import {Rsvp} from '@prisma/client'
 import {useSearchParams} from '@remix-run/react'
 import {Card} from '~/components/ui/card'
-import {
-	Tooltip,
-	TooltipContent,
-	TooltipProvider,
-	TooltipTrigger,
-} from '~/components/ui/tooltip'
 import {type GuestType} from '~/routes/events+/$id_+/guestlist'
-import {cn} from '~/utils/misc'
 import {ContactAvatar} from './contact_avatar'
+import {Badge} from './ui/badge'
 
 export function GuestCard({
 	guest,
-	showIcons,
+	showIcons = false,
+	showBadges = true,
 }: {
 	guest: GuestType
-	showIcons: boolean
+	showIcons?: boolean
+	showBadges?: boolean
 }) {
 	const [, setSearchParams] = useSearchParams()
 
@@ -33,50 +25,32 @@ export function GuestCard({
 					return prev
 				})
 			}}
-			className="flex items-center gap-x-2 p-3 cursor-pointer hover:opacity-85 transition-opacity"
+			className="flex flex-col gap-y-2 p-3 cursor-pointer hover:opacity-85 transition-opacity"
 		>
-			<div className="relative w-[44px] h-auto aspect-square">
+			<div className="flex items-center gap-x-2">
 				<ContactAvatar contact={guest.contact} />
-				<div
-					className={cn(
-						'bg-white border p-1 rounded-full absolute bottom-2 left-2 -translate-x-1/2 translate-y-1/2',
-						showIcons ? '' : 'hidden',
-					)}
-				>
-					{guest.pending ? (
-						<TooltipProvider>
-							<Tooltip>
-								<TooltipTrigger asChild>
-									<UserQuestion02Icon className="w-4 h-auto aspect-square text-primary" />
-								</TooltipTrigger>
-								<TooltipContent className="shadow">Pending</TooltipContent>
-							</Tooltip>
-						</TooltipProvider>
-					) : null}
-					{/* // ? dont show 'checked in' icon on guests thare are checked in again after being checked out */}
-					{guest.checkedIn ? (
-						<TooltipProvider>
-							<Tooltip>
-								<TooltipTrigger asChild>
-									<CheckmarkCircle01Icon className="w-4 h-auto aspect-square text-primary" />
-								</TooltipTrigger>
-								<TooltipContent className="shadow">Checked-In</TooltipContent>
-							</Tooltip>
-						</TooltipProvider>
-					) : null}
-					{guest.checkedOut && !guest.checkedIn ? (
-						<TooltipProvider>
-							<Tooltip>
-								<TooltipTrigger asChild>
-									<Logout01Icon className="w-4 h-auto aspect-square text-primary" />
-								</TooltipTrigger>
-								<TooltipContent className="shadow">Checked-Out</TooltipContent>
-							</Tooltip>
-						</TooltipProvider>
-					) : null}
-				</div>
+				<p className="text-lg">{`${guest.contact.firstName} ${guest.contact.lastName}`}</p>
 			</div>
-			<p className="text-lg">{`${guest.contact.firstName} ${guest.contact.lastName}`}</p>
+			<div className="flex items-center gap-x-2 overflow-x-scroll scrollbar-none">
+				{showBadges ? (
+					<>
+						{guest.rsvp === Rsvp.YES ? (
+							<Badge className="bg-green-200">Going</Badge>
+						) : guest.rsvp === Rsvp.MAYBE ? (
+							<Badge className="bg-orange-200">Maybe</Badge>
+						) : guest.rsvp === Rsvp.NO ? (
+							<Badge className="bg-red-200">Not Going</Badge>
+						) : (
+							<Badge>Invited</Badge>
+						)}
+						{guest.checkedIn ? (
+							<Badge>Checked-In</Badge>
+						) : guest.checkedOut ? (
+							<Badge>Checked-Out</Badge>
+						) : null}
+					</>
+				) : null}
+			</div>
 		</Card>
 	)
 }

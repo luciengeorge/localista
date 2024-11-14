@@ -2,14 +2,22 @@ import {invariantResponse} from '@epic-web/invariant'
 import {QrCodeIcon} from '@hugeicons/react'
 import {Rsvp} from '@prisma/client'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
-import {Link, useLoaderData, useSearchParams} from '@remix-run/react'
+import {
+	Link,
+	type ShouldRevalidateFunctionArgs,
+	useLoaderData,
+	useSearchParams,
+} from '@remix-run/react'
+import {useQueryState} from 'nuqs'
+
 import {useEffect, useState} from 'react'
 import {GuestCard} from '~/components/guest_card'
-import {GuestDetailsSheet} from '~/components/guest_details_sheet'
+import {GuestDetailsSheet} from '~/components/guest_details_sheet/guest_details_sheet'
 import {GuestQRScanner} from '~/components/guest_qr_scanner'
 import {H1} from '~/components/h1'
+import {SearchForm} from '~/components/search_form'
 import {Button} from '~/components/ui/button'
-import {ScrollArea} from '~/components/ui/scroll-area'
+import {ScrollArea, ScrollBar} from '~/components/ui/scroll-area'
 import {Tabs, TabsContent, TabsList, TabsTrigger} from '~/components/ui/tabs'
 import {
 	Tooltip,
@@ -51,7 +59,10 @@ export const meta: MetaFunction<typeof loader> = ({data, matches}) => {
 }
 
 export async function loader({request, params}: LoaderFunctionArgs) {
-	const {client} = await requireUser(request)
+	const {
+		user: {id: userId},
+		client,
+	} = await requireUser(request)
 	const eventId = params.id
 	invariantResponse(eventId, 'Event ID is required', {status: 400})
 
@@ -63,9 +74,12 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	invariantResponse(event, 'Event not found', {status: 404})
 
 	const guests = await prisma.guest.findMany({
-		where: {eventId: eventId, rsvp: {in: [Rsvp.MAYBE, Rsvp.YES]}},
+		where: {
+			eventId: eventId,
+		},
 		select: {
 			id: true,
+			rsvp: true,
 			eventCheckIns: {
 				where: {
 					eventId: eventId,
@@ -95,6 +109,18 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 				},
 			},
 		},
+		orderBy: [
+			{
+				contact: {
+					firstName: 'asc',
+				},
+			},
+			{
+				contact: {
+					lastName: 'asc',
+				},
+			},
+		],
 	})
 
 	const mappedGuests = guests.map(guest => {
@@ -104,67 +130,112 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			),
 		)
 		const checkedOut = Boolean(
-			guest.eventCheckIns.every(
-				checkIn => checkIn.checkedInAt && checkIn.checkedOutAt,
-			),
+			guest.eventCheckIns.length > 0 &&
+				guest.eventCheckIns.every(
+					checkIn => checkIn.checkedInAt && checkIn.checkedOutAt,
+				),
 		)
 
 		return {
 			...guest,
-			pending: !checkedIn && !checkedOut,
 			checkedIn,
 			checkedOut,
 		}
 	})
 
-	const pendingGuests = [...mappedGuests].filter(guest => guest.pending)
+	const goingGuests = [...mappedGuests].filter(guest => guest.rsvp === Rsvp.YES)
+	const notGoingGuests = [...mappedGuests].filter(
+		guest => guest.rsvp === Rsvp.NO,
+	)
 	const checkedInGuests = [...mappedGuests].filter(guest => guest.checkedIn)
 	const checkedOutGuests = [...mappedGuests].filter(guest => guest.checkedOut)
 
 	return {
+		userId,
 		eventId,
 		event,
 		allGuests: mappedGuests,
-		pendingGuests,
+		goingGuests,
+		notGoingGuests,
 		checkedInGuests,
 		checkedOutGuests,
 	}
 }
 
+export function shouldRevalidate({
+	currentParams,
+	nextParams,
+	formMethod,
+	defaultShouldRevalidate,
+}: ShouldRevalidateFunctionArgs) {
+	if (currentParams.id === nextParams.id && formMethod === undefined) {
+		return false
+	}
+
+	return defaultShouldRevalidate
+}
+
 export default function GuestList() {
-	const {event, allGuests, pendingGuests, checkedInGuests, checkedOutGuests} =
-		useLoaderData<typeof loader>()
+	const {
+		event,
+		allGuests,
+		goingGuests,
+		notGoingGuests,
+		checkedInGuests,
+		checkedOutGuests,
+	} = useLoaderData<typeof loader>()
+	const [guestsQuery] = useQueryState('q')
 	const [searchParams, setSearchParams] = useSearchParams()
 	const [qrScannerOpen, setQrScannerOpen] = useState(false)
 
+	type Guest = (typeof allGuests)[number]
+	function filterGuests(guests: Guest[], query?: string | null) {
+		if (!query) return guests
+
+		return guests.filter(guest =>
+			`${guest.contact.firstName} ${guest.contact.lastName}`
+				.toLowerCase()
+				.includes(query.toLowerCase()),
+		)
+	}
+
 	const tabs = [
-		{value: 'overview', label: 'Overview', guests: allGuests},
 		{
-			value: 'pending',
-			label: 'Pending',
-			guests: pendingGuests,
+			value: 'invited',
+			label: 'Invited',
+			guests: filterGuests(allGuests, guestsQuery),
+		},
+		{
+			value: 'going',
+			label: 'Going',
+			guests: filterGuests(goingGuests, guestsQuery),
+		},
+		{
+			value: 'notGoing',
+			label: 'Not Going',
+			guests: filterGuests(notGoingGuests, guestsQuery),
 		},
 		{
 			value: 'checkedIn',
 			label: 'Checked-In',
-			guests: checkedInGuests,
+			guests: filterGuests(checkedInGuests, guestsQuery),
 		},
 		{
 			value: 'checkedOut',
 			label: 'Checked-Out',
-			guests: checkedOutGuests,
+			guests: filterGuests(checkedOutGuests, guestsQuery),
 		},
 	]
 
 	const paramsTab = searchParams.get('tab')
 	const initialTab =
-		tabs.find(tab => tab.value === paramsTab)?.value ?? 'overview'
+		tabs.find(tab => tab.value === paramsTab)?.value ?? 'invited'
 	const [currentTab, setCurrentTab] = useState(initialTab)
 
 	useEffect(() => {
 		const newSearchParams = new URLSearchParams(searchParams.toString())
 
-		if (currentTab !== 'overview') {
+		if (currentTab !== 'invited') {
 			newSearchParams.set('tab', currentTab)
 		} else {
 			newSearchParams.delete('tab')
@@ -210,65 +281,83 @@ export default function GuestList() {
 				<h2 className="text-sm font-semibold !mt-2">
 					View your guestlist for the event, check in guests & more
 				</h2>
+				<SearchForm />
 				<Tabs
 					value={currentTab}
 					onValueChange={setCurrentTab}
-					defaultValue="overview"
-					className="mx-aut flex flex-col gap-4 w-full"
+					defaultValue="invited"
+					className="mx-auto flex flex-col gap-4 w-full h-full"
 				>
-					<TabsList className="w-full h-fit overflow-x-scroll bg-background justify-start gap-6 sm:gap-10">
-						{tabs.map(tab => (
-							<TabsTrigger
-								key={`${tab.value}-tab`}
-								value={tab.value}
-								className="border-b-4 pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:border-b-primary-500 data-[state=active]:font-semibold rounded-none outline-none flex items-center gap-x-2"
-							>
-								<span>{tab.label}</span>
-								<span
-									className={cn(
-										tab.guests.length > 0
-											? {
-													'text-primary': tab.value === 'overview',
-													'text-green-700': tab.value === 'checkedIn',
-													'text-yellow-600': tab.value === 'pending',
-												}
-											: 'text-gray-500',
-									)}
+					<ScrollArea dir="ltr" className="w-full">
+						<TabsList className="bg-transparent flex items-center justify-start flex-nowrap h-auto space-y-1 gap-6 sm:gap-10">
+							{tabs.map(tab => (
+								<TabsTrigger
+									key={`${tab.value}-tab`}
+									value={tab.value}
+									className="border-b-4 pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:border-b-primary-500 data-[state=active]:font-semibold rounded-none outline-none flex items-center gap-x-2"
 								>
-									<div className="bg-secondary-100 shrink-0 min-w-5 px-1 py-1 rounded tabular-nums">
-										{tab.guests.length}
-									</div>
-								</span>
-							</TabsTrigger>
-						))}
-					</TabsList>
+									<span>{tab.label}</span>
+									<span
+										className={cn(
+											tab.guests.length > 0
+												? {
+														'text-primary': tab.value === 'invited',
+														'text-green-600':
+															tab.value === 'going' ||
+															tab.value === 'checkedIn' ||
+															tab.value === 'checkedOut',
+														'text-red-500': tab.value === 'notGoing',
+													}
+												: 'text-gray-500',
+										)}
+									>
+										<div className="bg-secondary-100 shrink-0 min-w-5 px-1 py-1 rounded tabular-nums">
+											{tab.guests.length}
+										</div>
+									</span>
+								</TabsTrigger>
+							))}
+						</TabsList>
+					</ScrollArea>
 					{tabs.map(tab => (
 						<TabsContent
 							key={`${tab.value}-tab-content`}
 							value={tab.value}
-							className="outline-none"
+							className="outline-none h-[800px]"
 						>
 							{tab.guests.length > 0 ? (
-								<ScrollArea className="max-h-[800px] w-full h-full">
+								<ScrollArea className="w-full h-full overflow-y-scroll scrollbar-none">
+									<ScrollBar />
 									<div className="!grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
 										{tab.guests.map(guest => (
 											<GuestCard
 												key={`guest-card-${guest.id}`}
 												guest={guest}
-												showIcons={tab.value === 'overview'}
+												showIcons={tab.value === 'invited'}
 											/>
 										))}
 									</div>
 								</ScrollArea>
 							) : (
-								<p
-									className="w-full rounded-lg p-2 mx-auto border border-secondary
-                        text-xl text-secondary  text-center font-medium opacity-50"
-								>
-									{tab.value === 'overview'
-										? 'No guests found'
-										: `0 guests ${tab.label.toLowerCase()}`}
-								</p>
+								<>
+									{guestsQuery ? (
+										<div>
+											<p className="text-center">No guests found</p>
+											<p className="text-center text-xs text-secondary mt-1">
+												try adjusting or clearing your search query
+											</p>
+										</div>
+									) : (
+										<div>
+											<p className="text-center">
+												No guests {tab.label.toLowerCase()}
+											</p>
+											<p className="text-center text-xs text-secondary mt-1">
+												there are currently 0 '{tab.label.toLowerCase()}' guests
+											</p>
+										</div>
+									)}
+								</>
 							)}
 						</TabsContent>
 					))}

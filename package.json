@@ -14,6 +14,7 @@
     "dev:worker": "npx trigger.dev@latest dev",
     "emailengine": "emailengine --dbs.redis='redis://127.0.0.1:6379/0'",
     "prisma:studio": "prisma studio",
+    "prisma:generate-formatted-schema": "chmod +rwx ./other/generate-formatted-prisma-schema.sh && ./other/generate-formatted-prisma-schema.sh",
     "format": "prettier --write .",
     "lint": "eslint --ignore-path .gitignore --cache --cache-location ./node_modules/.cache/eslint .",
     "setup": "npm run build && prisma generate && prisma migrate deploy",

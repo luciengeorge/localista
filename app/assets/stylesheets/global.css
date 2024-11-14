@@ -30,6 +30,19 @@ textarea {
 	scroll-snap-align: end;
 }
 
+.border-debug {
+	@apply border-2 border-dashed border-red-500;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+	display: none;
+}
+
+.scrollbar-none {
+	-ms-overflow-style: none;
+	scrollbar-width: none;
+}
+
 @supports (height: 100dvh) {
 	.fullscreen {
 		height: 100dvh;

@@ -180,12 +180,21 @@ export default {
 								backgroundColor: 'hsl(var(--secondary-100))',
 							},
 						},
+						'border-pulse': {
+							'0%': {
+								borderColor: 'hsl(var(--primary-500))',
+							},
+							'100%': {
+								borderColor: 'hsl(var(--primary-300))',
+							},
+						},
 					},
 					animation: {
 						'roll-reveal': 'roll-reveal 0.4s cubic-bezier(.22,1.28,.54,.99)',
 						'slide-left': 'slide-left 0.3s ease-out',
 						'slide-top': 'slide-top 0.3s ease-out',
 						'bg-pulse': 'bg-pulse 1.5s infinite alternate',
+						'border-pulse': 'border-pulse 1s infinite alternate',
 					},
 				},
 			},

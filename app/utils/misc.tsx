@@ -185,9 +185,13 @@ export function formatTime(date: string | Date, locale = 'en-US') {
 	})
 }
 
-export function formatDateTime(date: string | Date, locale = 'en-US') {
+export function formatDateTime(
+	date: string | Date,
+	options?: {locale?: string; compact?: boolean},
+) {
+	const {locale = 'en-US', compact = false} = options ?? {}
 	return new Date(date).toLocaleString(locale, {
-		month: 'long',
+		month: compact ? 'short' : 'long',
 		day: '2-digit',
 		year: 'numeric',
 		hour: 'numeric',
@@ -204,13 +208,13 @@ export function formatTimeDuration(duration: number): string {
 		const minutes = Math.floor((duration % (1000 * 60 * 60)) / (1000 * 60))
 		let timeDurationString = ''
 		if (days > 0) {
-			timeDurationString = `${days} days `
+			timeDurationString = `${days} days`
 		} else if (hours > 0) {
-			timeDurationString = `${hours} hours `
+			timeDurationString = `${hours} hours`
 		} else if (minutes > 0) {
-			timeDurationString = `${minutes} mins `
+			timeDurationString = `${minutes} min${minutes === 1 ? '' : 's'}`
 		} else {
-			timeDurationString = `Just now`
+			timeDurationString = `< 1 min`
 		}
 		return timeDurationString
 	} else {

@@ -16,6 +16,42 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		where: {id, contact: {clientId: client.id}},
 		select: {
 			id: true,
+			conversations: {
+				select: {
+					id: true,
+					user: {
+						select: {
+							id: true,
+							firstName: true,
+							lastName: true,
+						},
+					},
+					number: true,
+					startedAt: true,
+					endedAt: true,
+					notes: {
+						select: {
+							id: true,
+							createdAt: true,
+							updatedAt: true,
+							body: true,
+							guestConversation: {
+								select: {
+									id: true,
+									number: true,
+									user: {
+										select: {
+											id: true,
+											firstName: true,
+											lastName: true,
+										},
+									},
+								},
+							},
+						},
+					},
+				},
+			},
 			contact: {
 				omit: {createdAt: true, updatedAt: true, clientId: true},
 				include: {
@@ -84,7 +120,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		checkIn => checkIn.checkedInAt && checkIn.checkedOutAt,
 	)
 
-	return data({
+	return {
 		status: 'success',
 		guest: {
 			...guest,
@@ -92,5 +128,5 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			checkedOut,
 			pending: !checkedIn && !checkedOut,
 		},
-	} as const)
+	} as const
 }
