@@ -172,9 +172,20 @@ export const action = serverOnly$(async function ({
 				})
 				return z.NEVER
 			}
+			console.log('==========TIME===========')
 
 			const startDateUtc = fromZonedTime(data.startDate, data.timezone)
 			const endDateUtc = fromZonedTime(data.endDate, data.timezone)
+			console.log({
+				startDate: data.startDate,
+				endDate: data.endDate,
+				timezone: data.timezone,
+				startDateUtc,
+				endDateUtc,
+				startDatezone: toZonedTime(startDateUtc, event.timezone),
+				endDatezone: toZonedTime(endDateUtc, data.timezone),
+			})
+			console.log('==========TIME===========')
 
 			const file = data.image.file
 			let imageData
