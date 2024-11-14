@@ -173,7 +173,6 @@ export const action = serverOnly$(async function ({
 				return z.NEVER
 			}
 			console.log('==========TIME===========')
-
 			const startDateUtc = fromZonedTime(data.startDate, data.timezone)
 			const endDateUtc = fromZonedTime(data.endDate, data.timezone)
 			console.log({
@@ -182,7 +181,7 @@ export const action = serverOnly$(async function ({
 				timezone: data.timezone,
 				startDateUtc,
 				endDateUtc,
-				startDatezone: toZonedTime(startDateUtc, event.timezone),
+				startDatezone: toZonedTime(startDateUtc, data.timezone),
 				endDatezone: toZonedTime(endDateUtc, data.timezone),
 			})
 			console.log('==========TIME===========')
