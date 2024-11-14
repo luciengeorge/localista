@@ -21,7 +21,10 @@ RUN apt-get update -qq && \
     apt-get install --no-install-recommends -y build-essential node-gyp openssl pkg-config python-is-python3
 
 ARG NPM_AUTH_TOKEN
+ARG TIPTAP_REGISTERY_TOKEN
 RUN echo "//registry.npmjs.org/:_authToken=${NPM_AUTH_TOKEN}" > ./.npmrc
+RUN echo "@tiptap-pro:registry=https://registry.tiptap.dev/" >> ./.npmrc
+RUN echo "//registry.tiptap.dev/:_authToken=${TIPTAP_REGISTERY_TOKEN}" >> ./.npmrc
 
 # Install node modules
 COPY --link package-lock.json package.json ./
