@@ -223,6 +223,7 @@ export const action = serverOnly$(async function ({
 			return {
 				...data,
 				id: eventId || '__new_event__',
+				title: data.title.trim(),
 				startDate: startDateUtc,
 				endDate: endDateUtc,
 				clientId: client.id,
@@ -266,7 +267,7 @@ export const action = serverOnly$(async function ({
 		)
 	}
 
-	const {id, submit, address, image, ...eventData} = submission.value
+	const {id, submit, address, image, userId, ...eventData} = submission.value
 
 	const imageData = image
 		? {
@@ -284,6 +285,7 @@ export const action = serverOnly$(async function ({
 		where: {id, ...(user.admin ? {} : {clientId: client.id})},
 		create: {
 			...eventData,
+			userId,
 			image: {
 				create: imageData,
 			},
