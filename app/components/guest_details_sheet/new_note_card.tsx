@@ -11,6 +11,7 @@ import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {type action as CreateNoteAction} from '~/routes/api+/conversations+/$id.notes'
 import {type loader as guestLoader} from '~/routes/api+/guests+/$id'
+import {Spinner} from '../spinner'
 import {Button} from '../ui/button'
 import {Card} from '../ui/card'
 import {Textarea} from '../ui/textarea'
@@ -82,9 +83,14 @@ export function NewNoteCard({conversation}: {conversation: ConversationType}) {
 							variant="primary"
 							className="flex items-center gap-x-2 w-fit"
 							aria-label="Create note"
+							disabled={createFetcher.state !== 'idle'}
 							onClick={createSubmit}
 						>
-							<Tick01Icon className="size-4" />
+							{createFetcher.state === 'submitting' ? (
+								<Spinner className="size-4" active={true} />
+							) : (
+								<Tick01Icon className="size-4" />
+							)}
 						</Button>
 						<Button
 							type="button"

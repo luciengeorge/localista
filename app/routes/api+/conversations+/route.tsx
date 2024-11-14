@@ -94,7 +94,7 @@ export async function action({request}: ActionFunctionArgs) {
 	return data(
 		{
 			status: 'success',
-			result: submission,
+			result: submission.value,
 		} as const,
 		{
 			headers: await createToastHeaders({

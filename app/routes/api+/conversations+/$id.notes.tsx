@@ -40,7 +40,7 @@ export async function action({request}: ActionFunctionArgs) {
 		})
 
 		return data(
-			{status: 'success', result: {error: 'Note created'}},
+			{status: 'success', result: {success: 'Note created'}},
 			{
 				headers: await createToastHeaders({
 					status: 'success',
@@ -50,7 +50,10 @@ export async function action({request}: ActionFunctionArgs) {
 		)
 	} catch (e) {
 		throw data(
-			{status: 'error', result: {error: 'Error saving note'}},
+			{
+				status: 'error',
+				result: submission.reply({formErrors: ['Error saving note']}),
+			},
 			{
 				status: 500,
 				headers: await createToastHeaders({
