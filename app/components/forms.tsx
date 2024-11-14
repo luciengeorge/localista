@@ -521,6 +521,9 @@ export function CalendarField({
 	labelProps,
 	wrapperProps,
 }: CalendarFieldProps) {
+	useEffect(() => {
+		console.log('calendarProps.dateField.value', calendarProps.dateField.value)
+	}, [calendarProps.dateField.value])
 	return (
 		<div {...wrapperProps}>
 			<Label {...labelProps} />
