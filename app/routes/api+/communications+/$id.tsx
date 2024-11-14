@@ -118,7 +118,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 			previewText,
 		},
 	})
-	return data({status: 'success', result: submission.reply()} as const, {
+	return data({status: 'success', result: submission.value} as const, {
 		status: 200,
 		headers: await createToastHeaders({
 			status: 'success',

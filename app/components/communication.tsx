@@ -15,7 +15,10 @@ import {capitalCase} from 'change-case'
 import {format} from 'date-fns'
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react'
 import {useSpinDelay} from 'spin-delay'
-import {type loader as communicationLoader} from '~/routes/api+/communications+/$id'
+import {
+	type action as communicationAction,
+	type loader as communicationLoader,
+} from '~/routes/api+/communications+/$id'
 import {
 	type loader as campaignLoader,
 	type LoaderReturnType,
@@ -45,6 +48,9 @@ export function Communication({
 		ref.current.style.height =
 			ref.current.contentWindow?.document.documentElement.scrollHeight + 'px'
 	}, [])
+	const fetcherAction = useFetcher<typeof communicationAction>({
+		key: `edit-communication-${communication.id}`,
+	})
 	const isLoading = useSpinDelay(fetcher.state !== 'idle')
 	const data = useMemo(
 		() => ({
@@ -99,6 +105,16 @@ export function Communication({
 		maily.render().then(setPreviewHtml)
 	}, [communication.rawBody, communication.template.rawBody, data])
 
+	useEffect(() => {
+		console.log(fetcherAction.state, fetcherAction.data)
+		if (
+			fetcherAction.state === 'idle' &&
+			fetcherAction.data?.status === 'success'
+		) {
+			setIsEditing(false)
+		}
+	}, [communication.id, fetcherAction])
+
 	if (!contact) {
 		return null
 	}
@@ -121,80 +137,6 @@ export function Communication({
 								<span>{capitalCase(communication.template.type)}</span>
 							</Badge>
 						) : null}
-						<div className="flex flex-col sm:flex-row sm:items-center space-x-2">
-							<div className="flex items-center gap-2">
-								<Mail02Icon className="size-5 text-gray-400" />
-								<span className="font-semibold">Subject</span>
-							</div>
-							<span>
-								{communication.subject || communication.template.subject}
-							</span>
-						</div>
-						<div className="flex flex-col sm:flex-row sm:items-center space-x-2">
-							<div className="flex items-center gap-2">
-								<SentIcon className="size-5 text-gray-400" />
-								<span className="font-semibold">from</span>
-							</div>
-							<div className="flex items-center overflow-scroll">
-								<span className="shrink-0">{`${user.firstName} ${user.lastName}`}</span>
-								{emailAccount?.email ? (
-									<div className="shrink-0 flex items-center text-sm">
-										<ArrowLeft01Icon className="size-4" type="standard" />
-										{emailAccount.email}
-										<ArrowRight01Icon className="size-4" type="standard" />
-									</div>
-								) : null}
-							</div>
-						</div>
-						<div className="flex flex-col sm:flex-row sm:items-center space-x-2">
-							<div className="flex items-center gap-2">
-								<UserIcon className="size-5 text-gray-400" />
-								<span className="font-semibold">To</span>
-							</div>
-							<span className="flex items-center  overflow-scroll">
-								<span className="shrink-0">{`${contact.firstName} ${contact.lastName}`}</span>
-								<div className="flex items-center text-sm">
-									<ArrowLeft01Icon className="size-4" type="standard" />
-									{`${contact.email}`}
-									<ArrowRight01Icon className="size-4" type="standard" />
-								</div>
-							</span>
-						</div>
-						<div className="flex flex-col sm:flex-row sm:items-center space-x-2">
-							<div className="flex items-center gap-2">
-								<EyeIcon className="size-5 text-gray-400" />
-								<span className="font-semibold">Preview</span>
-							</div>
-							<span>
-								{communication.previewText ||
-									communication.template.previewText}
-							</span>
-						</div>
-						<div className="flex items-center space-x-2 min-h-6">
-							{isLoading ? (
-								<Skeleton className="h-6 w-48" />
-							) : fetcher.data ? (
-								<Badge
-									variant={fetcher.data.email?.sentAt ? 'success' : 'warning'}
-									className="gap-1"
-								>
-									{fetcher.data.email?.sentAt ? (
-										<SentIcon className="size-5" />
-									) : (
-										<Clock01Icon className="size-5" />
-									)}
-									{fetcher.data.email?.sentAt ||
-									fetcher.data.communication.sendAt
-										? format(
-												fetcher.data.email?.sentAt ||
-													fetcher.data.communication?.sendAt ||
-													new Date(),
-												"MMM d, yyyy 'at' h:mm aaa",
-											)
-										: 'now'}
-								</Badge>
-							) : null}
-						</div>
 					</div>
 					{communication.messageId ? (
 						<CheckmarkBadge01Icon
@@ -207,22 +149,101 @@ export function Communication({
 							type="button"
 							onClick={() => setIsEditing(prev => !prev)}
 						>
-							Edit email for {contact.firstName}
+							{isEditing ? 'Cancel' : `Edit email for ${contact.firstName}`}
 						</Button>
 					)}
 				</div>
 				{isEditing ? (
 					<EditGuestCommunicationForm communication={communication} />
 				) : (
-					<iframe
-						title="Email Preview"
-						srcDoc={previewHtml}
-						style={{width: '100%', border: 'none'}}
-						className="grow shrink-0"
-						sandbox="allow-same-origin allow-scripts"
-						ref={ref}
-						onLoad={adjustSize}
-					/>
+					<>
+						<div className="grid grid-cols-[auto_1fr]">
+							<div className="grid grid-cols-subgrid gap-x-3 col-span-full justify-start align-baseline mb-1">
+								<div className="flex items-center gap-2">
+									<Mail02Icon className="size-5 text-gray-400" />
+									<span className="font-semibold">Subject</span>
+								</div>
+								<span>
+									{communication.subject || communication.template.subject}
+								</span>
+							</div>
+							<div className="grid grid-cols-subgrid gap-x-3 col-span-full justify-start align-baseline mb-1">
+								<div className="flex items-center gap-2">
+									<SentIcon className="size-5 text-gray-400" />
+									<span className="font-semibold">from</span>
+								</div>
+								<div className="flex items-center overflow-scroll">
+									<span className="shrink-0">{`${user.firstName} ${user.lastName}`}</span>
+									{emailAccount?.email ? (
+										<div className="shrink-0 flex items-center text-sm">
+											<ArrowLeft01Icon className="size-4" type="standard" />
+											{emailAccount.email}
+											<ArrowRight01Icon className="size-4" type="standard" />
+										</div>
+									) : null}
+								</div>
+							</div>
+							<div className="grid grid-cols-subgrid gap-x-3 col-span-full justify-start align-baseline mb-1">
+								<div className="flex items-center gap-2">
+									<UserIcon className="size-5 text-gray-400" />
+									<span className="font-semibold">To</span>
+								</div>
+								<span className="flex items-center  overflow-scroll">
+									<span className="shrink-0">{`${contact.firstName} ${contact.lastName}`}</span>
+									<div className="flex items-center text-sm">
+										<ArrowLeft01Icon className="size-4" type="standard" />
+										{`${contact.email}`}
+										<ArrowRight01Icon className="size-4" type="standard" />
+									</div>
+								</span>
+							</div>
+							<div className="grid grid-cols-subgrid gap-x-3 col-span-full justify-start align-baseline mb-2">
+								<div className="flex items-center gap-2">
+									<EyeIcon className="size-5 text-gray-400" />
+									<span className="font-semibold">Preview</span>
+								</div>
+								<span>
+									{communication.previewText ||
+										communication.template.previewText}
+								</span>
+							</div>
+							<div className="flex items-center space-x-2 min-h-6">
+								{isLoading ? (
+									<Skeleton className="h-6 w-48" />
+								) : fetcher.data ? (
+									<Badge
+										variant={fetcher.data.email?.sentAt ? 'success' : 'warning'}
+										className="gap-1"
+									>
+										{fetcher.data.email?.sentAt ? (
+											<SentIcon className="size-5" />
+										) : (
+											<Clock01Icon className="size-5" />
+										)}
+										{fetcher.data.email?.sentAt ||
+										fetcher.data.communication.sendAt
+											? format(
+													fetcher.data.email?.sentAt ||
+														fetcher.data.communication?.sendAt ||
+														new Date(),
+													"MMM d, yyyy 'at' h:mm aaa",
+												)
+											: 'now'}
+									</Badge>
+								) : null}
+							</div>
+						</div>
+						<div className="rounded-lg bg-accent">
+							<iframe
+								title="Email Preview"
+								srcDoc={previewHtml}
+								className="grow shrink-0 mx-auto border my-2 rounded-lg bg-white"
+								sandbox="allow-same-origin allow-scripts"
+								ref={ref}
+								onLoad={adjustSize}
+							/>
+						</div>
+					</>
 				)}
 			</div>
 		</div>

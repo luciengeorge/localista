@@ -8,19 +8,26 @@ import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {InformationCircleIcon} from '@hugeicons/react'
 import {Editor} from '@maily-to/core'
 import {type Communication, type Template} from '@prisma/client'
-import {useLoaderData} from '@remix-run/react'
+import {useFetcher, useLoaderData} from '@remix-run/react'
 import DragHandle from '@tiptap-pro/extension-drag-handle'
 import {type Editor as TiptapEditor} from '@tiptap/core'
 import {capitalCase} from 'change-case'
 import {format} from 'date-fns'
 import {useState} from 'react'
+import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
+import {HoneypotInputs} from 'remix-utils/honeypot/react'
+import {useSpinDelay} from 'spin-delay'
 import {CommunicationSchema} from '~/routes/api+/communications+/$id'
 import {sampleData} from '~/routes/events+/$id_+/campaign+/$slug'
-import {type loader as campaignLoader} from '~/routes/events+/$id_+/campaign_.summary'
+import {
+	type action as campaignAction,
+	type loader as campaignLoader,
+} from '~/routes/events+/$id_+/campaign_.summary'
 import {formatAddress} from '~/utils/event_address'
 import {getEventPublicUrl} from '~/utils/misc'
-import {Field, Form} from './forms'
+import {Field} from './forms'
 import {Label} from './label'
+import {Spinner} from './spinner'
 import {Button} from './ui/button'
 import {Input} from './ui/input'
 import {Skeleton} from './ui/skeleton'
@@ -35,6 +42,9 @@ export function EditGuestCommunicationForm({
 	> & {template: Pick<Template, 'body' | 'rawBody' | 'subject' | 'previewText'>}
 }) {
 	const {event, user, emailAccount} = useLoaderData<typeof campaignLoader>()
+	const fetcher = useFetcher<typeof campaignAction>({
+		key: `edit-communication-${communication.id}`,
+	})
 	const [editor, setEditor] = useState<TiptapEditor>()
 	const [form, fields] = useForm({
 		constraint: getZodConstraint(CommunicationSchema),
@@ -56,6 +66,8 @@ export function EditGuestCommunicationForm({
 	})
 	const body = useInputControl(fields.body)
 	const rawBody = useInputControl(fields.rawBody)
+	const isSubmitting = fetcher.state !== 'idle'
+	const isLoading = useSpinDelay(isSubmitting)
 	const data = {
 		...sampleData,
 		eventName: event.title,
@@ -75,11 +87,13 @@ export function EditGuestCommunicationForm({
 	}
 
 	return (
-		<Form
+		<fetcher.Form
 			{...getFormProps(form)}
 			method="POST"
 			action={`/api/communications/${communication.id}`}
 		>
+			<AuthenticityTokenInput />
+			<HoneypotInputs />
 			<input
 				{...getInputProps(fields.body, {type: 'hidden'})}
 				defaultValue={body.value}
@@ -159,7 +173,6 @@ export function EditGuestCommunicationForm({
 					body.change(editor?.getHTML() ?? '')
 					rawBody.change(JSON.stringify(editor?.getJSON() ?? {}))
 				}}
-				data-id="hi"
 				config={{
 					hasMenuBar: false,
 					wrapClassName:
@@ -172,8 +185,10 @@ export function EditGuestCommunicationForm({
 			/>
 			{!editor ? <Skeleton className="w-full h-20 mt-4" /> : null}
 			<div className="flex items-center justify-end gap-2 my-4">
-				<Button type="submit">Save</Button>
+				<Button type="submit" disabled={isSubmitting}>
+					Save <Spinner className="size-4" active={isLoading} />
+				</Button>
 			</div>
-		</Form>
+		</fetcher.Form>
 	)
 }

@@ -204,12 +204,23 @@ export function EmailTemplateFieldset({
 							preview <ViewIcon />
 						</DialogTrigger>
 						<DialogContent className="max-w-screen-md">
-							<DialogHeader>
-								<DialogTitle>Preview</DialogTitle>
-								<DialogDescription>
-									Preview your email template to see how it looks in your inbox.
-								</DialogDescription>
-							</DialogHeader>
+							<div className="sm:flex sm:items-center">
+								<div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-secondary-100 sm:mx-0">
+									<ViewIcon
+										className="h-6 w-6 text-primary-600"
+										aria-hidden="true"
+									/>
+								</div>
+								<div className="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left">
+									<DialogHeader>
+										<DialogTitle>Preview email template</DialogTitle>
+										<DialogDescription>
+											Preview your email template to see how it looks in your
+											inbox.
+										</DialogDescription>
+									</DialogHeader>
+								</div>
+							</div>
 							<iframe
 								srcDoc={previewHtml}
 								className="w-full h-full border rounded-lg"

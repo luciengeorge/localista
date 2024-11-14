@@ -169,6 +169,7 @@ app.use(
 					'https://fonts.gstatic.com',
 					'https://cdn.jsdelivr.net/fontsource/',
 					'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/',
+					'https://rsms.me/inter/font-files/',
 				],
 				'frame-src': [
 					"'self'",
