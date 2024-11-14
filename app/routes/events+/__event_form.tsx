@@ -281,7 +281,7 @@ export const action = serverOnly$(async function ({
 		: undefined
 
 	const event = await prisma.event.upsert({
-		where: {id},
+		where: {id, ...(user.admin ? {} : {clientId: client.id})},
 		create: {
 			...eventData,
 			image: {
