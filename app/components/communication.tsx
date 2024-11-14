@@ -106,7 +106,6 @@ export function Communication({
 	}, [communication.rawBody, communication.template.rawBody, data])
 
 	useEffect(() => {
-		console.log(fetcherAction.state, fetcherAction.data)
 		if (
 			fetcherAction.state === 'idle' &&
 			fetcherAction.data?.status === 'success'

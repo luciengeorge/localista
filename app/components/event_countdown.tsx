@@ -55,7 +55,7 @@ export function EventCountdown({
 						<div key={`${day}-${index}`} className="grow">
 							<AspectRatio ratio={1 / 2}>
 								<div
-									className="bg-accent h-full rounded-md flex items-center justify-center"
+									className="bg-secondary-100 h-full rounded-md flex items-center justify-center"
 									key={`${day}-${index}`}
 								>
 									<span className="text-5xl sm:text-7xl md:text-mega tabular-nums">
@@ -76,7 +76,7 @@ export function EventCountdown({
 						<div className="grow" key={`${hour}-${index}`}>
 							<AspectRatio ratio={1 / 2}>
 								<div
-									className="bg-accent h-full rounded-md grow flex items-center justify-center"
+									className="bg-secondary-100 h-full rounded-md grow flex items-center justify-center"
 									key={`${hour}-${index}`}
 								>
 									<span className="text-5xl sm:text-7xl md:text-mega tabular-nums">
