@@ -1,5 +1,5 @@
 import {
-	MultiplicationSignIcon,
+	Cancel01Icon,
 	QuoteDownIcon,
 	QuoteUpIcon,
 	Tick01Icon,
@@ -93,7 +93,7 @@ export function NewNoteCard({conversation}: {conversation: ConversationType}) {
 							aria-label="Cancel note creation"
 							onClick={() => setNoteCreateMode(null)}
 						>
-							<MultiplicationSignIcon className="size-4" />
+							<Cancel01Icon className="size-4" />
 						</Button>
 					</div>
 				</div>

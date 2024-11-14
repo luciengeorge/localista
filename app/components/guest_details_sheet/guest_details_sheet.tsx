@@ -1,9 +1,9 @@
 import {
 	CallEnd01Icon,
+	Cancel01Icon,
 	EyeIcon,
 	Logout01Icon,
 	MinusSignIcon,
-	MultiplicationSignIcon,
 	PlusSignIcon,
 	UserCheck02Icon,
 } from '@hugeicons/react'
@@ -731,7 +731,7 @@ export function GuestDetailsSheet() {
 													<span className="text-xs text-primary">
 														Conversation #{highlightedConversation} Highlighted
 													</span>
-													<MultiplicationSignIcon className="size-4 text-primary" />
+													<Cancel01Icon className="size-4 text-primary" />
 												</button>
 											) : null}
 											{allNotes.length > 0 ? (
