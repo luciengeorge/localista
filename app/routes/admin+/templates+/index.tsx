@@ -10,7 +10,7 @@ import {prisma} from '~/utils/db.server'
 export async function loader() {
 	const templates = await prisma.template.findMany({
 		where: {eventId: null, type: null},
-		select: {id: true, body: true, channel: true, name: true},
+		select: {id: true, rawBody: true, channel: true, name: true},
 	})
 	return {templates}
 }

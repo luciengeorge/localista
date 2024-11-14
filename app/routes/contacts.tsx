@@ -312,7 +312,7 @@ export default function Contacts() {
 													/>
 												) : null}
 												<Button
-													className="w-full gap-3 relative"
+													className="w-full relative"
 													disabled={isPending}
 												>
 													{flow.cta}{' '}

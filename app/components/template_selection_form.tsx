@@ -136,7 +136,6 @@ export function TemplateSelectionForm({
 					variant="default"
 					name="intent"
 					value="skip"
-					className="gap-2"
 					disabled={isPending}
 				>
 					Skip <Spinner active={isLoading} />
@@ -145,7 +144,6 @@ export function TemplateSelectionForm({
 					variant="primary"
 					name="intent"
 					value="save"
-					className="gap-2"
 					disabled={isPending}
 				>
 					Use template <Spinner active={isLoading} />

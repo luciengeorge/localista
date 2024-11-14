@@ -52,12 +52,7 @@ export function Connection({
 			</CardHeader>
 			<CardContent className="flex items-center justify-end">
 				<Form method="POST" action={`/auth/${connection.providerName}/delete`}>
-					<Button
-						type="submit"
-						className="button flex gap-3 items-center"
-						variant="linkDestructive"
-						disabled={isPending}
-					>
+					<Button type="submit" variant="linkDestructive" disabled={isPending}>
 						Disconnect <Spinner active={isLoading} />
 					</Button>
 				</Form>

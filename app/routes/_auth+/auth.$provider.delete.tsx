@@ -21,7 +21,6 @@ export async function action({request, params}: ActionFunctionArgs) {
 	await validatePostRequest(request)
 
 	const providerName = ProviderNameSchema.parse(params.provider)
-	console.log(providerName)
 	switch (providerName) {
 		case ProviderNameSchema.Values.email:
 			const emailAccount = await prisma.emailAccount.findUnique({
@@ -62,7 +61,6 @@ export async function action({request, params}: ActionFunctionArgs) {
 					},
 				})
 				.catch(async () => {
-					console.log('catch')
 					throw await redirectWithToast('/settings', {
 						status: 'error',
 						title: 'Error',
@@ -81,7 +79,6 @@ export async function action({request, params}: ActionFunctionArgs) {
 					},
 				})
 				.catch(async () => {
-					console.log('here')
 					throw await redirectWithToast('/settings', {
 						status: 'error',
 						title: 'Error',

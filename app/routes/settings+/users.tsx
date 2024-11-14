@@ -242,7 +242,7 @@ export default function UserSettings() {
 									<Button
 										type="submit"
 										disabled={isPending}
-										className="gap-3 order-2"
+										className="order-2"
 										variant={
 											Boolean(form.errors?.length) ||
 											Boolean(fields.email.errors?.length)

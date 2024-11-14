@@ -385,6 +385,15 @@ export function ErrorBoundary() {
 							<Error.CTA to="/">Go back home</Error.CTA>
 						</Error>
 					),
+					405: () => (
+						<Error statusCode={405}>
+							<Error.Title>Method not allowed</Error.Title>
+							<Error.Message>
+								The method you're using is not allowed for this route
+							</Error.Message>
+							<Error.CTA to="/">Go back home</Error.CTA>
+						</Error>
+					),
 					429: () => (
 						<Error statusCode={429}>
 							<Error.Title>Too many requests</Error.Title>

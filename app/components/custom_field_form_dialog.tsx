@@ -269,7 +269,7 @@ export function CustomFieldFormDialog({
 						>
 							Cancel
 						</Button>
-						<Button disabled={isPending} className="gap-3 items-center">
+						<Button disabled={isPending}>
 							<span>Save</span> <Spinner active={isLoading} />
 						</Button>
 					</div>

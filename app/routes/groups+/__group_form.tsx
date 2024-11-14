@@ -151,12 +151,7 @@ export function GroupForm({
 				</div>
 			</div>
 			<div className="mt-5 sm:mt-4 sm:flex sm:flex-row-reverse gap-3">
-				<Button
-					type="submit"
-					form={form.id}
-					disabled={isPending}
-					className="items-center gap-3"
-				>
+				<Button type="submit" form={form.id} disabled={isPending}>
 					Save <Spinner active={isLoading} />
 				</Button>
 			</div>

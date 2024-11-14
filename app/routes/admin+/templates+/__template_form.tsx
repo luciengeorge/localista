@@ -5,9 +5,31 @@ import {
 	useInputControl,
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
+import {ViewIcon} from '@hugeicons/react'
+import {Editor} from '@maily-to/core'
+import {Maily} from '@maily-to/render'
 import {Channel, type Template} from '@prisma/client'
+import {data, type ActionFunctionArgs} from '@remix-run/node'
+import {useActionData} from '@remix-run/react'
+import DragHandle from '@tiptap-pro/extension-drag-handle'
+import {type Editor as TiptapEditor} from '@tiptap/core'
+import {useEffect, useState} from 'react'
+import {useSpinDelay} from 'spin-delay'
+import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
 import {ErrorList, Field, Form} from '~/components/forms'
+import {InputErrorWrapper} from '~/components/input_error_wrapper'
+import {Label} from '~/components/label'
+import {Spinner} from '~/components/spinner'
+import {Button, buttonVariants} from '~/components/ui/button'
+import {
+	Dialog,
+	DialogContent,
+	DialogDescription,
+	DialogHeader,
+	DialogTitle,
+	DialogTrigger,
+} from '~/components/ui/dialog'
 import {
 	Select,
 	SelectContent,
@@ -15,21 +37,12 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from '~/components/ui/select'
-
-import {data, type ActionFunctionArgs} from '@remix-run/node'
-import {useActionData} from '@remix-run/react'
-import {useSpinDelay} from 'spin-delay'
-import {serverOnly$} from 'vite-env-only/macros'
-import {GrapejsEditor} from '~/components/grapejs_editor'
-import {InputErrorWrapper} from '~/components/input_error_wrapper'
-import {Label} from '~/components/label'
-import {Spinner} from '~/components/spinner'
-import {Button} from '~/components/ui/button'
+import {Skeleton} from '~/components/ui/skeleton'
 import {sampleData} from '~/routes/events+/$id_+/campaign+/$slug'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
-import {useIsPending} from '~/utils/misc'
+import {cn, useIsPending} from '~/utils/misc'
 
 const TemplateSchema = z.object({
 	name: z.string(),
@@ -88,7 +101,7 @@ export function TemplateForm({
 			name: template?.name,
 			body: template?.body,
 			rawBody: template?.rawBody ? JSON.stringify(template.rawBody) : undefined,
-			channel: template?.channel,
+			channel: template?.channel ?? Channel.EMAIL,
 		},
 		lastResult: actionData?.result,
 		onValidate({formData}) {
@@ -100,66 +113,119 @@ export function TemplateForm({
 	const rawBody = useInputControl(fields.rawBody)
 	const isPending = useIsPending()
 	const isLoading = useSpinDelay(isPending)
+	const [editor, setEditor] = useState<TiptapEditor>()
+	const [previewHtml, setPreviewHtml] = useState<string>()
+	useEffect(() => {
+		const maily = new Maily(JSON.parse(rawBody.value ?? '{}'))
+		maily.setVariableValues(sampleData)
+		maily.render().then(setPreviewHtml)
+	}, [rawBody.value])
 
 	return (
-		<Form {...getFormProps(form)} method="POST" className="flex flex-col gap-3">
-			<input {...getInputProps(fields.channel, {type: 'hidden'})} />
-			<input {...getInputProps(fields.body, {type: 'hidden'})} />
-			<input {...getInputProps(fields.rawBody, {type: 'hidden'})} />
+		<div className="grid grid-cols-1 lg:grid-cols-5">
+			<Form
+				{...getFormProps(form)}
+				method="POST"
+				className="flex flex-col gap-3 col-span-1 lg:col-start-2 lg:col-end-5 border p-6 rounded-lg"
+			>
+				<input {...getInputProps(fields.channel, {type: 'hidden'})} />
+				<input {...getInputProps(fields.body, {type: 'hidden'})} />
+				<input {...getInputProps(fields.rawBody, {type: 'hidden'})} />
 
-			<div>
-				<Field
-					inputProps={{
-						...getInputProps(fields.name, {type: 'text'}),
-						placeholder: 'Invitation template',
-					}}
-					className="max-w-screen-sm"
-					labelProps={{htmlFor: fields.name.id, children: 'Name'}}
-					errors={fields.name.errors}
-				/>
-				<div className="flex flex-col items-start justify-start">
-					<Label className="mb-2">Channel</Label>
-					<Select value={channel.value} onValueChange={channel.change}>
-						<SelectTrigger className="w-auto gap-1 min-w-[180px]">
-							<SelectValue placeholder="Select a channel" />
-						</SelectTrigger>
-						<SelectContent>
-							{Object.values(Channel).map(channel => (
-								<SelectItem key={channel} value={channel}>
-									{channel}
-								</SelectItem>
-							))}
-						</SelectContent>
-					</Select>
+				<div>
+					<Field
+						inputProps={{
+							...getInputProps(fields.name, {type: 'text'}),
+							placeholder: 'Invitation template',
+						}}
+						labelProps={{htmlFor: fields.name.id, children: 'Name'}}
+						errors={fields.name.errors}
+					/>
+					<div className="flex flex-col items-start justify-start">
+						<Label className="mb-2">Channel</Label>
+						<Select value={channel.value} onValueChange={channel.change}>
+							<SelectTrigger className="w-auto gap-1 min-w-[180px]">
+								<SelectValue placeholder="Select a channel" />
+							</SelectTrigger>
+							<SelectContent>
+								{Object.values(Channel).map(channel => (
+									<SelectItem key={channel} value={channel}>
+										{channel}
+									</SelectItem>
+								))}
+							</SelectContent>
+						</Select>
+						<InputErrorWrapper>
+							{fields.channel.errorId ? (
+								<ErrorList
+									id={fields.channel.errorId}
+									errors={fields.channel.errors}
+								/>
+							) : null}
+						</InputErrorWrapper>
+					</div>
+				</div>
+				<div>
+					<Editor
+						contentJson={JSON.parse(rawBody.value ?? '{}')}
+						extensions={[DragHandle]}
+						onCreate={setEditor}
+						onUpdate={editor => {
+							body.change(editor?.getHTML() ?? '')
+							rawBody.change(JSON.stringify(editor?.getJSON() ?? {}))
+						}}
+						config={{
+							hasMenuBar: false,
+							wrapClassName:
+								'w-full min-h-20 [&>div]:h-full [&>div]:border-0 [&>div]:px-0',
+						}}
+						variables={Object.keys(sampleData).map(name => ({
+							name,
+							required: name === 'eventLink',
+						}))}
+					/>
+					{!editor ? <Skeleton className="w-full h-20 mt-4" /> : null}
 					<InputErrorWrapper>
-						{fields.channel.errorId ? (
-							<ErrorList
-								id={fields.channel.errorId}
-								errors={fields.channel.errors}
-							/>
+						{fields.body.errorId ? (
+							<ErrorList id={fields.body.errorId} errors={fields.body.errors} />
 						) : null}
 					</InputErrorWrapper>
 				</div>
-			</div>
-			<div>
-				<GrapejsEditor
-					bodyValue={body.value}
-					changeBodyValue={body.change}
-					rawBodyValue={rawBody.value}
-					changeRawBodyValue={rawBody.change}
-					data={sampleData}
-				/>
-				<InputErrorWrapper>
-					{fields.body.errorId ? (
-						<ErrorList id={fields.body.errorId} errors={fields.body.errors} />
-					) : null}
-				</InputErrorWrapper>
-			</div>
-			<div className="flex flex-col items-end">
-				<Button className="gap-3" disabled={isPending}>
-					Save <Spinner active={isLoading} />
-				</Button>
-			</div>
-		</Form>
+				<div className="flex gap-3 justify-end">
+					<Dialog>
+						<DialogTrigger className={cn(buttonVariants({variant: 'ghost'}))}>
+							preview <ViewIcon />
+						</DialogTrigger>
+						<DialogContent className="max-w-screen-md">
+							<div className="sm:flex sm:items-center">
+								<div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-secondary-100 sm:mx-0">
+									<ViewIcon
+										className="h-6 w-6 text-primary-600"
+										aria-hidden="true"
+									/>
+								</div>
+								<div className="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left">
+									<DialogHeader>
+										<DialogTitle>Preview email template</DialogTitle>
+										<DialogDescription>
+											Preview your email template to see how it looks in your
+											inbox.
+										</DialogDescription>
+									</DialogHeader>
+								</div>
+							</div>
+							<iframe
+								srcDoc={previewHtml}
+								className="w-full h-full border rounded-lg"
+								title="preview-html"
+							/>
+						</DialogContent>
+					</Dialog>
+					<Button disabled={isPending}>
+						Save <Spinner active={isLoading} />
+					</Button>
+				</div>
+			</Form>
+		</div>
 	)
 }

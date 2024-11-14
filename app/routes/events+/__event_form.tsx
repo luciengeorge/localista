@@ -916,7 +916,6 @@ export function EventForm({
 			<div className="flex flex-row-reverse justify-start items-center gap-3">
 				<Button
 					type="submit"
-					className="flex gap-3 items-center justify-center"
 					value="submit"
 					name="submit"
 					disabled={isPending}
@@ -946,7 +945,6 @@ export function EventForm({
 					value="draft"
 					name="submit"
 					disabled={isPending}
-					className="flex gap-3 items-center justify-center"
 				>
 					<span>Save as draft</span>
 					<Spinner active={isLoading} />

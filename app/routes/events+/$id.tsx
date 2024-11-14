@@ -275,7 +275,7 @@ export default function EventPDP() {
 											type="button"
 											variant="linkDestructive"
 											size="icon"
-											className="p-0 bg-accent flex items-center justify-center text-destructive group focus:outline-none text-xs"
+											className="p-0 bg-accent text-destructive group focus:outline-none text-xs"
 											onClick={() => setOpen(true)}
 										>
 											<span className="sr-only">Delete</span>

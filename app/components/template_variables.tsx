@@ -18,12 +18,12 @@ export function TemplateVariables({
 			<PopoverTrigger asChild className="flex items-center gap-1">
 				<span role="button" onClick={handleOnClick}>
 					Personalise with variables
-					<InformationCircleIcon className="text-gray-400 transition-colors hover:text-primary" />
+					<InformationCircleIcon className="text-gray-400 size-4 transition-colors hover:text-primary" />
 				</span>
 			</PopoverTrigger>
 			<PopoverContent className="pb-3 !max-w-full">
 				<h6 className="text-sm font-bold bg-gray-100 p-3 rounded-t">
-					Variables (e.g. {`[[firstName]]`})
+					Variables (e.g. {`@firstName`})
 				</h6>
 				<ul className="list-disc list-inside mt-2 space-y-1 px-3">
 					{Object.entries(variables).map(([key, value]) => (

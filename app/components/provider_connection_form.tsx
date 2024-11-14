@@ -46,7 +46,7 @@ export function ProviderConnectionForm({
 			{redirectTo ? (
 				<input type="hidden" name="redirectTo" value={redirectTo} />
 			) : null}
-			<Button type="submit" className="w-full flex gap-3" disabled={isPending}>
+			<Button type="submit" className="w-full" disabled={isPending}>
 				<span className="inline-flex items-center gap-1.5">
 					<span>{type} your account</span>
 				</span>

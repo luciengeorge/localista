@@ -175,7 +175,7 @@ export function ContactRow({
 					<Button
 						type="button"
 						variant="link"
-						className="size-5 !p-0 text-secondary-700 hover:text-primary items-center justify-center"
+						className="size-5 !p-0 text-secondary-700 hover:text-primary justify-center"
 						onClick={() => setContactId(contact.id)}
 					>
 						<span className="sr-only">View</span>
@@ -196,7 +196,7 @@ export function ContactRow({
 						type="button"
 						variant="link"
 						onClick={() => setOpen(true)}
-						className="size-5 !p-0 items-center justify-center text-destructive group focus:outline-none"
+						className="size-5 !p-0 justify-center text-destructive group focus:outline-none"
 					>
 						<Delete02Icon className="w-full h-full group-hover:text-red-700" />
 						<span className="sr-only">Delete</span>
