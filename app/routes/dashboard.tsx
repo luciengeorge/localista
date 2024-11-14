@@ -217,13 +217,17 @@ export default function Dashboard() {
 										axisLine={false}
 										interval="preserveStartEnd"
 										allowDecimals={false}
-										domain={[
-											0,
-											checkInsPerMonth.reduce(
-												(max, item) => Math.max(max, item.total || 0),
-												0,
-											),
-										]}
+										domain={
+											checkInsPerMonth.length === 0
+												? undefined
+												: [
+														0,
+														checkInsPerMonth.reduce(
+															(max, item) => Math.max(max, item.total || 0),
+															0,
+														),
+													]
+										}
 									/>
 									<ChartTooltip content={<ChartTooltipContent />} />
 									<Bar
