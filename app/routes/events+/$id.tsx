@@ -105,12 +105,12 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const id = params.id
 	invariantResponse(id, 'Event ID is required', {status: 400})
 
-	const {client} = await requireUser(request)
+	const {client, user} = await requireUser(request)
 	const acceptLanguage = request.headers.get('accept-language')
 	const locale = acceptLanguage ? acceptLanguage.split(',')[0] : 'en-US'
 
 	const event = await prisma.event.findUnique({
-		where: {id: id, clientId: client.id},
+		where: {id: id, ...(user.admin ? {} : {clientId: client.id})},
 		omit: {
 			createdAt: true,
 			updatedAt: true,
