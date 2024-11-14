@@ -84,9 +84,6 @@
 }
 
 @layer base {
-	* {
-		@apply border-border;
-	}
 	body {
 		@apply bg-background text-foreground;
 		font-family: 'Aeonik';
@@ -162,8 +159,14 @@
 		outline: none;
 	}
 
-	*:focus {
-		outline: hsl(var(--primary-600)) auto 1px;
+	input::-webkit-outer-spin-button,
+	input::-webkit-inner-spin-button {
+		-webkit-appearance: none;
+		margin: 0;
+	}
+
+	input[type='number'] {
+		-moz-appearance: textfield;
 	}
 }
 

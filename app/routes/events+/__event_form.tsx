@@ -9,6 +9,7 @@ import {
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {
 	Cancel01Icon,
+	Globe02Icon,
 	PencilEdit01Icon,
 	Tick02Icon,
 	UnfoldMoreIcon,
@@ -26,7 +27,7 @@ import {
 	type ActionFunctionArgs,
 } from '@remix-run/node'
 import {Form, Link, data, useActionData, useFetcher} from '@remix-run/react'
-import {add, format, isAfter, isEqual, startOfDay} from 'date-fns'
+import {addHours, format, isAfter, setMinutes} from 'date-fns'
 import {fromZonedTime, toZonedTime} from 'date-fns-tz'
 import DomPurify from 'isomorphic-dompurify'
 import moment from 'moment-timezone'
@@ -40,6 +41,7 @@ import {useSpinDelay} from 'spin-delay'
 import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
 import {
+	CalendarField,
 	ComboboxField,
 	ErrorList,
 	Field,
@@ -52,7 +54,6 @@ import {Label} from '~/components/label'
 import {Spinner} from '~/components/spinner.tsx'
 import {AspectRatio} from '~/components/ui/aspect-ratio'
 import {Button, buttonVariants} from '~/components/ui/button.tsx'
-import {DateTimePicker} from '~/components/ui/calendar'
 import {
 	Command,
 	CommandEmpty,
@@ -76,8 +77,6 @@ import {cn, useIsPending} from '~/utils/misc'
 
 export const MAX_FILE_SIZE = 1024 * 1024 * 5 // 5MB
 export const DATE_FORMAT = "yyyy-MM-dd'T'HH:mm"
-const DEFAULT_DESCRIPTION =
-	'<p>Secure your spot by <strong>[[RSVP deadline]]</strong> to ensure you receive personalized event details and further information about our agenda. Don’t miss out on this exclusive opportunity to be part of <strong>[[Event Name]].</strong></p><p></p><h4>Insightful Sessions</h4><p>Hear from leading experts on <strong>[[relevant topics]],</strong> offering fresh perspectives and actionable strategies tailored to <strong>[industry or focus area]</strong>. Participate in interactive sessions, from <strong>[[mention key activities, e.g., roundtable discussions, live demos, or team-building exercises]]</strong>, designed to deepen your connection with fellow attendees.</p><p></p><h4>Personalized Networking</h4><p>Connect with peers and influencers in a relaxed atmosphere. Our team ensures personalized introductions to make every interaction meaningful.</p><p></p><h4>Drinks and Bites</h4><p>Savor a curated selection of drinks and bites throughout the event, giving you the perfect opportunity to unwind and enjoy casual conversations with fellow attendees. From refreshing beverages to delicious appetizers, every moment is designed to elevate your experience.</p>'
 
 export const ImageFieldsetSchema = z.object({
 	id: z.string().optional(),
@@ -118,7 +117,6 @@ export const EventFormSchema = z
 			.optional(),
 		image: ImageFieldsetSchema,
 		externalLandingPageUrl: z.string().url().optional(),
-		externalRsvpUrl: z.string().url().optional(),
 		submit: SubmitSchema,
 	})
 	.superRefine((data, ctx) => {
@@ -126,7 +124,7 @@ export const EventFormSchema = z
 			ctx.addIssue({
 				path: ['endDate'],
 				code: z.ZodIssueCode.custom,
-				message: 'End time must be after start time',
+				message: 'End date must be after start date',
 			})
 			return z.NEVER
 		}
@@ -258,6 +256,7 @@ export const action = serverOnly$(async function ({
 	})
 
 	if (submission.status !== 'success') {
+		console.log(submission.reply())
 		return data(
 			{
 				result: submission.reply(),
@@ -357,14 +356,11 @@ export function EventForm({
 	const [open, setOpen] = useState(false)
 	const actionData = useActionData<typeof action>()
 	const csrfToken = useAuthenticityToken()
-	const defaultStartDate = event
-		? format(toZonedTime(event.startDate, event.timezone), DATE_FORMAT)
-		: format(
-				add(toZonedTime(new Date(), localTimezone), {hours: 1}),
-				DATE_FORMAT,
-			)
+	const defaultStartDate = event?.startDate
+		? toZonedTime(event.startDate, event.timezone)
+		: setMinutes(addHours(new Date(), 1), 0)
 	const defaultEndDate = event?.endDate
-		? format(toZonedTime(event.endDate, event.timezone), DATE_FORMAT)
+		? toZonedTime(event.endDate, event.timezone)
 		: undefined
 	const addressFetcher = useFetcher<typeof addressAction>()
 	const placeDetailsFetcher = useFetcher<typeof placeDetailsAction>()
@@ -376,7 +372,7 @@ export function EventForm({
 			startDate: defaultStartDate,
 			endDate: defaultEndDate,
 			timezone: event?.timezone ?? localTimezone,
-			description: event?.id ? event?.description : DEFAULT_DESCRIPTION,
+			description: event?.description,
 			image: event?.image,
 			address: event?.address,
 		},
@@ -412,16 +408,6 @@ export function EventForm({
 	const [showDescription, setShowDescription] = useState(true)
 	const [showExternalLandingPageUrl, setShowExternalLandingPageUrl] = useState(
 		Boolean(event?.externalLandingPageUrl),
-	)
-	const [showExternalRsvpUrl, setShowExternalRsvpUrl] = useState(
-		Boolean(event?.externalRsvpUrl),
-	)
-	const [isSingleDay, setIsSingleDay] = useState(
-		Boolean(
-			event?.startDate && event?.endDate
-				? isEqual(startOfDay(event.startDate), startOfDay(event.endDate))
-				: true,
-		),
 	)
 	const onAddressChange = useCallback(
 		(query: string) => {
@@ -507,14 +493,6 @@ export function EventForm({
 					submit
 				</button>
 				<input
-					{...getInputProps(fields.startDate, {type: 'hidden'})}
-					defaultValue={startDate.value}
-				/>
-				<input
-					{...getInputProps(fields.endDate, {type: 'hidden'})}
-					defaultValue={endDate.value}
-				/>
-				<input
 					{...getInputProps(fields.description, {type: 'hidden'})}
 					defaultValue={description.value}
 				/>
@@ -533,33 +511,100 @@ export function EventForm({
 							}}
 							errors={fields.title.errors}
 						/>
-						<div className={cn('grid grid-cols-1 md:grid-cols-2 gap-x-6')}>
-							<DateTimePicker
-								startDate={fields.startDate}
-								endDate={fields.endDate}
-								startDateValue={startDate.value}
-								changeStartDateValue={startDate.change}
-								endDateValue={endDate.value}
-								changeEndDateValue={endDate.change}
-								isSingleDay={isSingleDay}
-								setIsSingleDay={setIsSingleDay}
-								label="Event Date"
-								required
-							/>
-							<ComboboxField
-								inputProps={{
-									...getInputProps(fields.timezone, {type: 'text'}),
-									placeholder: 'Select a timezone',
-								}}
-								labelProps={{
-									htmlFor: fields.timezone.id,
-									children: 'Timezone',
-								}}
-								errors={fields.timezone.errors}
-								records={timezones}
-								comboBoxProps={{immediate: true}}
-							/>
+						<div className="bg-accent border p-3 rounded-md">
+							<div className="relative flex items-center gap-x-4">
+								<div className="-bottom-6 absolute left-0 top-8 flex w-6 justify-center">
+									<div className="w-px bg-secondary-200" />
+								</div>
+
+								<div className="relative flex size-6 flex-none items-center justify-center bg-accent">
+									<div className="size-1.5 rounded-full bg-secondary-100 ring-1 ring-secondary-300" />
+								</div>
+								<CalendarField
+									inputProps={{
+										...getInputProps(fields.startDate, {type: 'hidden'}),
+										defaultValue: startDate.value,
+									}}
+									calendarProps={{
+										mode: 'single',
+										selected: startDate.value
+											? new Date(startDate.value)
+											: new Date(),
+										onSelect: date => {
+											startDate.change(date ? date.toISOString() : undefined)
+										},
+										dateField: startDate,
+									}}
+									labelProps={{
+										htmlFor: fields.startDate.id,
+										children: 'Starts at',
+									}}
+									wrapperProps={{className: 'flex items-center gap-3'}}
+								/>
+								<div className="flex items-center gap-2">
+									<Globe02Icon className="size-4" />
+									<ComboboxField
+										inputProps={{
+											...getInputProps(fields.timezone, {type: 'text'}),
+											placeholder: 'Select a timezone',
+											className: 'bg-accent border-0 shadow-none',
+										}}
+										labelProps={{
+											htmlFor: fields.timezone.id,
+										}}
+										records={timezones}
+										comboBoxProps={{immediate: true}}
+										errorsClassNameWrapper="min-h-0 p-0"
+										className="flex items-center"
+									/>
+								</div>
+							</div>
+							<div className="relative flex items-center gap-x-4">
+								<div className="h-6 absolute left-0 top-0 flex w-6 justify-center">
+									<div className="w-px bg-secondary-200" />
+								</div>
+
+								<div className="relative flex size-6 flex-none items-center justify-center bg-accent">
+									<div className="size-1.5 rounded-full bg-secondary-100 ring-1 ring-secondary-300" />
+								</div>
+								<CalendarField
+									inputProps={{
+										...getInputProps(fields.endDate, {type: 'hidden'}),
+										defaultValue: endDate.value,
+									}}
+									calendarProps={{
+										mode: 'single',
+										selected: endDate.value
+											? new Date(endDate.value)
+											: undefined,
+										onSelect: date => {
+											endDate.change(date ? date.toISOString() : undefined)
+										},
+										dateField: endDate,
+									}}
+									labelProps={{
+										htmlFor: fields.endDate.id,
+										children: 'Ends at',
+									}}
+									wrapperProps={{className: 'flex items-center gap-3'}}
+								/>
+							</div>
 						</div>
+						<InputErrorWrapper>
+							{fields.startDate.errors ? (
+								<ErrorList
+									id={fields.startDate.id}
+									errors={fields.startDate.errors}
+								/>
+							) : null}
+							{fields.endDate.errors ? (
+								<ErrorList
+									id={fields.endDate.id}
+									errors={fields.endDate.errors}
+								/>
+							) : null}
+						</InputErrorWrapper>
+
 						<fieldset {...getFieldsetProps(fields.address)}>
 							<Popover open={open} onOpenChange={setOpen}>
 								<div>
@@ -738,7 +783,10 @@ export function EventForm({
 						</fieldset>
 
 						<TipTapEditorField
-							textareaProps={{...getTextareaProps(fields.description)}}
+							textareaProps={{
+								...getTextareaProps(fields.description),
+								defaultValue: description.value,
+							}}
 							labelProps={{
 								htmlFor: fields.description.id,
 								children: (
@@ -870,6 +918,7 @@ export function EventForm({
 						<Field
 							inputProps={{
 								...getInputProps(fields.externalLandingPageUrl, {type: 'url'}),
+								placeholder: 'https://landing.com',
 							}}
 							inputWrapperClassName={cn({
 								hidden: !showExternalLandingPageUrl,
@@ -878,31 +927,10 @@ export function EventForm({
 								htmlFor: fields.externalLandingPageUrl.id,
 								children: (
 									<div className="flex items-center justify-between">
-										External Landing Page URL
+										Got a landing page?
 										<Switch
 											checked={showExternalLandingPageUrl}
 											onCheckedChange={setShowExternalLandingPageUrl}
-										/>
-									</div>
-								),
-							}}
-							errors={fields.externalLandingPageUrl.errors}
-						/>
-						<Field
-							inputProps={{
-								...getInputProps(fields.externalRsvpUrl, {type: 'url'}),
-							}}
-							inputWrapperClassName={cn({
-								hidden: !showExternalRsvpUrl,
-							})}
-							labelProps={{
-								htmlFor: fields.externalRsvpUrl.id,
-								children: (
-									<div className="flex items-center justify-between">
-										External RSVP Page URL
-										<Switch
-											checked={showExternalRsvpUrl}
-											onCheckedChange={setShowExternalRsvpUrl}
 										/>
 									</div>
 								),
@@ -925,6 +953,8 @@ export function EventForm({
 						Boolean(fields.startDate.errors?.length) ||
 						Boolean(fields.endDate.errors?.length) ||
 						Boolean(fields.description.errors?.length) ||
+						Boolean(fields.image.errors?.length) ||
+						Boolean(fields.externalLandingPageUrl.errors?.length) ||
 						Boolean(address.street.errors?.length) ||
 						Boolean(address.street2.errors?.length) ||
 						Boolean(address.city.errors?.length) ||

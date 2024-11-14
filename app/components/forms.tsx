@@ -7,9 +7,10 @@ import {
 	ComboboxOptions,
 	type ComboboxProps,
 } from '@headlessui/react'
-import {Tick02Icon, UnfoldMoreIcon} from '@hugeicons/react'
+import {Calendar02Icon, Tick02Icon, UnfoldMoreIcon} from '@hugeicons/react'
 import {Form as RemixForm} from '@remix-run/react'
 import {type RemixFormProps} from '@remix-run/react/dist/components'
+import {format} from 'date-fns'
 import React, {forwardRef, useEffect, useId, useMemo, useState} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
@@ -17,8 +18,13 @@ import {cn} from '~/utils/misc'
 import {Checkbox, type CheckboxProps} from './checkbox.tsx'
 import {InputErrorWrapper} from './input_error_wrapper.tsx'
 import {Label} from './label.tsx'
+import {TimePicker} from './timepicker.tsx'
 import {TipTapEditor} from './tiptap_editor.tsx'
+import {Button} from './ui/button.tsx'
+import {Calendar, dateFormat, type CalendarProps} from './ui/calendar.tsx'
 import {Input} from './ui/input.tsx'
+import {Popover, PopoverContent, PopoverTrigger} from './ui/popover.tsx'
+import {Separator} from './ui/separator.tsx'
 import {Textarea} from './ui/textarea.tsx'
 
 export type ListOfErrors = Array<string | null | undefined> | null | undefined
@@ -177,15 +183,16 @@ export const TextareaField = React.forwardRef<
 })
 TextareaField.displayName = 'TextareaField'
 
+type InputControlFieldProps<T> = {
+	value: T | undefined
+	change: React.Dispatch<React.SetStateAction<T | undefined>>
+	focus: () => void
+	blur: () => void
+}
 export const TipTapEditorField = React.forwardRef<
 	HTMLDivElement,
 	TextAreaFieldProps & {
-		field: {
-			value: string | undefined
-			change: React.Dispatch<React.SetStateAction<string | undefined>>
-			focus: () => void
-			blur: () => void
-		}
+		field: InputControlFieldProps<string>
 	}
 >(
 	(
@@ -387,9 +394,9 @@ export function ComboboxField({
 			>
 				{({activeOption}) => (
 					<>
-						<div>
+						<div className={cn(labelProps.children ? null : 'sr-only')}>
 							<Label htmlFor={id} {...labelProps} />
-							{required ? (
+							{required && labelProps.children ? (
 								<abbr
 									title="required"
 									className="no-underline ml-1 text-primary text-lg"
@@ -398,7 +405,9 @@ export function ComboboxField({
 								</abbr>
 							) : null}
 						</div>
-						<div className="relative mt-2">
+						<div
+							className={cn('relative', labelProps.children ? 'mt-2' : null)}
+						>
 							<ComboboxInput<ComboboxRecord[]>
 								id={id}
 								className={cn(
@@ -495,3 +504,56 @@ export const Form = forwardRef<HTMLFormElement, RemixFormProps>(
 	},
 )
 Form.displayName = 'Form'
+
+interface CalendarFieldProps {
+	calendarProps: CalendarProps & {
+		dateField: InputControlFieldProps<string>
+	}
+	labelProps: React.LabelHTMLAttributes<HTMLLabelElement>
+	wrapperProps?: React.HTMLAttributes<HTMLDivElement>
+	inputProps: React.InputHTMLAttributes<HTMLInputElement>
+	errors?: ListOfErrors
+}
+
+export function CalendarField({
+	calendarProps,
+	inputProps,
+	labelProps,
+	wrapperProps,
+}: CalendarFieldProps) {
+	console.log('calendarProps.dateField.value', calendarProps.dateField.value)
+	return (
+		<div {...wrapperProps}>
+			<Label {...labelProps} />
+			<input {...inputProps} />
+			<Popover>
+				<PopoverTrigger asChild>
+					<Button
+						id="date"
+						variant="ghost"
+						className={cn({
+							'text-muted-foreground': !calendarProps.dateField.value,
+						})}
+					>
+						<Calendar02Icon className="mr-2 h-4 w-4 shrink-0" />
+						{calendarProps.dateField.value ? (
+							format(new Date(calendarProps.dateField.value), dateFormat)
+						) : (
+							<span>Pick a date</span>
+						)}
+					</Button>
+				</PopoverTrigger>
+				<PopoverContent>
+					<Calendar {...calendarProps} />
+					<Separator />
+					<div className="p-4 flex items-center justify-center">
+						<TimePicker
+							date={calendarProps.dateField.value}
+							setDate={calendarProps.dateField.change}
+						/>
+					</div>
+				</PopoverContent>
+			</Popover>
+		</div>
+	)
+}
