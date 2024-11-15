@@ -20,6 +20,8 @@ const buttonVariants = cva(
 					'border border-destructive text-destructive shadow-sm hover:bg-destructive hover:text-destructive-foreground',
 				outline:
 					'border border-input bg-background !text-primary shadow-sm hover:bg-accent',
+				outlineMuted:
+					'border border-gray-500 bg-transparent !text-secondary shadow-sm hover:bg-accent',
 				secondary:
 					'bg-secondary text-secondary-100 shadow-sm hover:bg-secondary-900 hover:text-white',
 				ghost: 'hover:bg-accent hover:text-accent-foreground',
