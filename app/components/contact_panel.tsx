@@ -10,6 +10,7 @@ import {ContactAvatar} from './contact_avatar'
 import {CustomContactPanelData} from './custom_contact_panel_data'
 import {Badge} from './ui/badge'
 import {Sheet, SheetContent, SheetHeader, SheetTitle} from './ui/sheet'
+import {Skeleton} from './ui/skeleton'
 
 export function ContactPanel() {
 	const fetcher = useFetcher<typeof loader>()
@@ -43,61 +44,45 @@ export function ContactPanel() {
 
 	return (
 		<Sheet open={!!contactId} onOpenChange={onOpenChange}>
-			<SheetContent className="overflow-scroll bg-white">
+			<SheetContent className="overflow-scroll">
 				<SheetTitle className="sr-only">
 					{contact?.firstName} {contact?.lastName}
 				</SheetTitle>
 				<div className="pb-1 sm:pb-6">
-					<div className="divide-y divide-gray-200">
-						<SheetHeader className="mt-6">
-							<div className="pb-6">
-								<div className="h-24 bg-secondary-100 sm:h-20 lg:h-28" />
-								<div className="-mt-12 flow-root px-4 sm:-mt-8 sm:flex sm:items-end sm:px-6 lg:-mt-16">
-									<div>
-										<div className="-m-1 flex">
-											<div className="inline-flex overflow-hidden rounded-lg border-4 border-secondary-100 h-24 w-24 flex-shrink-0 sm:h-40 sm:w-40 lg:h-48 lg:w-48 bg-white items-center justify-center">
-												{loading ? null : (
-													<ContactAvatar
-														contact={contact}
-														className={cn(
-															'bg-transparent font-semibold text-secondary',
-															contact.image?.variants[0].url
-																? 'size-full rounded-none'
-																: 'size-10',
-														)}
-													/>
-												)}
-											</div>
-										</div>
-									</div>
-									<div className="mt-6 sm:ml-6 sm:flex-1">
-										<div className="text-left">
-											<div className="flex items-center">
-												{loading ? (
-													<div className="h-5 grow bg-secondary-300 rounded-full animate-pulse mb-3" />
-												) : (
-													<h3
-														id="slide-over-heading"
-														className="text-xl font-bold text-gray-900 sm:text-2xl"
-													>
-														{capitalCase(
-															`${contact.firstName} ${contact.lastName || ''}`,
-														).trim()}
-													</h3>
-												)}
-											</div>
-											{loading ? (
-												<div className="h-3 grow bg-secondary-300 rounded-full animate-pulse" />
-											) : (
-												<Link
-													to={`mailto:${contact.email}`}
-													className="text-sm text-gray-500"
-												>
-													{contact.email}
-												</Link>
-											)}
-										</div>
-									</div>
+					<div>
+						<SheetHeader>
+							<div className="flex items-center gap-3">
+								{loading ? (
+									<Skeleton className="size-20" />
+								) : (
+									<ContactAvatar
+										contact={contact}
+										className={cn('font-semibold text-secondary size-20')}
+									/>
+								)}
+								<div className="flex flex-col">
+									{loading ? (
+										<div className="h-5 grow bg-secondary-300 rounded-full animate-pulse mb-3" />
+									) : (
+										<h3
+											id="slide-over-heading"
+											className="text-xl font-bold text-gray-900 sm:text-2xl"
+										>
+											{capitalCase(
+												`${contact.firstName} ${contact.lastName || ''}`,
+											).trim()}
+										</h3>
+									)}
+									{loading ? (
+										<div className="h-3 grow bg-secondary-300 rounded-full animate-pulse" />
+									) : (
+										<Link
+											to={`mailto:${contact.email}`}
+											className="text-sm text-gray-500"
+										>
+											{contact.email}
+										</Link>
+									)}
 								</div>
 							</div>
 						</SheetHeader>
