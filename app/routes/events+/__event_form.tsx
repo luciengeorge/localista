@@ -48,6 +48,7 @@ import {
 	Field,
 	TipTapEditorField,
 	type ComboboxRecord,
+	type InputControlFieldProps,
 } from '~/components/forms.tsx'
 import {LocalistaEnvelope} from '~/components/icons/localista_envelope'
 import {InputErrorWrapper} from '~/components/input_error_wrapper'
@@ -75,7 +76,7 @@ import {redirectWithToast} from '~/utils/cookies/toast.server.ts'
 import {prisma} from '~/utils/db.server.ts'
 import {checkHoneypot} from '~/utils/honeypot.server.ts'
 import {cn, useIsPending} from '~/utils/misc'
-import {initializeDate} from '~/utils/timepicker'
+import {initializeDate, preserveTime} from '~/utils/timepicker'
 
 export const MAX_FILE_SIZE = 1024 * 1024 * 5 // 5MB
 export const DATE_FORMAT = "yyyy-MM-dd'T'HH:mm"
@@ -455,6 +456,29 @@ export function EventForm({
 		[csrfToken, placeDetailsFetcher],
 	)
 
+	const onSelectedDate = useCallback(
+		(
+			selectedDate: Date | undefined,
+			dateField: InputControlFieldProps<string>,
+		) => {
+			if (selectedDate) {
+				const existingDate = dateField.value
+					? new Date(dateField.value)
+					: undefined
+
+				const dateWithPreservedTime = preserveTime(
+					selectedDate,
+					existingDate,
+					timezone,
+				)
+				dateField.change(dateWithPreservedTime?.toISOString())
+			} else {
+				dateField.change(undefined)
+			}
+		},
+		[timezone],
+	)
+
 	useEffect(() => {
 		if (
 			placeDetailsFetcher.data?.status === 'success' &&
@@ -529,13 +553,8 @@ export function EventForm({
 										selected: startDate.value
 											? toZonedTime(new Date(startDate.value), timezone)
 											: toZonedTime(new Date(), timezone),
-										onSelect: date => {
-											if (date) {
-												const utcDate = fromZonedTime(date, timezone)
-												startDate.change(utcDate.toISOString())
-											} else {
-												startDate.change(undefined)
-											}
+										onSelect: selectedDate => {
+											onSelectedDate(selectedDate, startDate)
 										},
 										dateField: startDate,
 										timezone,
@@ -589,8 +608,8 @@ export function EventForm({
 										selected: endDate.value
 											? new TZDate(endDate.value, timezone || 'UTC')
 											: undefined,
-										onSelect: date => {
-											endDate.change(date ? date.toISOString() : undefined)
+										onSelect: selectedDate => {
+											onSelectedDate(selectedDate, endDate)
 										},
 										dateField: endDate,
 										timezone,

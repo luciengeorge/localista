@@ -1,5 +1,5 @@
 import {addHours} from 'date-fns'
-import {toZonedTime} from 'date-fns-tz'
+import {fromZonedTime, toZonedTime} from 'date-fns-tz'
 
 /**
  * regular expression to check for valid hour format (01-23)
@@ -221,4 +221,21 @@ export function initializeDate(
 		return defaultDate
 	}
 	return null
+}
+
+export function preserveTime(
+	newDate: Date | undefined,
+	existingDate: Date | undefined,
+	timezone: string,
+) {
+	if (!newDate) return undefined
+	if (!existingDate) return newDate
+
+	const zonedNewDate = toZonedTime(newDate, timezone)
+	const zonedExistingDate = toZonedTime(existingDate, timezone)
+
+	zonedNewDate.setHours(zonedExistingDate.getHours())
+	zonedNewDate.setMinutes(zonedExistingDate.getMinutes())
+
+	return fromZonedTime(zonedNewDate, timezone)
 }

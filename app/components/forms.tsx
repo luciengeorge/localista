@@ -184,7 +184,7 @@ export const TextareaField = React.forwardRef<
 })
 TextareaField.displayName = 'TextareaField'
 
-type InputControlFieldProps<T> = {
+export type InputControlFieldProps<T> = {
 	value: T | undefined
 	change: React.Dispatch<React.SetStateAction<T | undefined>>
 	focus: () => void
