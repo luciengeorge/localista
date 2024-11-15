@@ -120,7 +120,10 @@ export function ContactRow({
 							contact.instagramHandle ? (
 								<Link
 									to={`https://instagram.com/${contact.instagramHandle?.startsWith('@') ? contact.instagramHandle.substring(1) : contact.instagramHandle}`}
-									className={buttonVariants({variant: 'link', shape: 'sharp'})}
+									className={cn(
+										buttonVariants({variant: 'link', shape: 'sharp'}),
+										'px-0',
+									)}
 									target="_blank"
 								>
 									{contact.instagramHandle}
@@ -141,7 +144,7 @@ export function ContactRow({
 									<CreateContactTagForm contactId={contact.id} />
 								</div>
 							) : (
-								<div className="flex w-full h-full items-center justify-end md:justify-start gap-1">
+								<div className="flex w-full h-full items-center justify-start gap-1">
 									<MinusSignIcon className="w-6 h-auto text-gray-400 order-2 md:order-1" />
 									<CreateContactTagForm contactId={contact.id} />
 								</div>

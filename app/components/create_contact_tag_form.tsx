@@ -52,7 +52,7 @@ export function CreateContactTagForm({contactId}: {contactId: string}) {
 				onClick={() => setShowForm(true)}
 				variant="link"
 				size="icon"
-				className="size-6 opacity-0 group-hover:!opacity-100 transition-all"
+				className="size-6 md:opacity-0 group-hover:!opacity-100 transition-all"
 			>
 				<span className="sr-only">Add tag</span>
 				<AddCircleIcon />
