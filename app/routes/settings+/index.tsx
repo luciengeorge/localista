@@ -194,7 +194,7 @@ export default function AccountSettings() {
 
 			<div className="border p-6 border-destructive rounded-xl">
 				<h2 className="mb-3">Danger zone</h2>
-				<div className="flex items-center justify-between">
+				<div className="flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
 					<div>
 						<p className="font-semibold">Delete my account</p>
 						<p>
@@ -216,12 +216,13 @@ export default function AccountSettings() {
 						variant="destructive-outline"
 						onClick={() => setAccountOpen(true)}
 						type="button"
+						className="w-fit ml-auto"
 					>
 						Delete account
 					</Button>
 				</div>
 				<Separator className="my-6" />
-				<div className="flex items-center justify-between">
+				<div className="flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
 					<div>
 						<p className="font-semibold">Delete this organization</p>
 						<p>
@@ -243,6 +244,7 @@ export default function AccountSettings() {
 						variant="destructive-outline"
 						onClick={() => setClientOpen(true)}
 						type="button"
+						className="w-fit ml-auto"
 					>
 						Delete organization
 					</Button>

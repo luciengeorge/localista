@@ -12,7 +12,7 @@ import {validatePostRequest} from '~/utils/forms.server'
 
 export async function loader({request}: LoaderFunctionArgs) {
 	await requireUser(request)
-	return redirect('/settings/users')
+	return redirect('/settings/members')
 }
 
 export async function action({request, params}: ActionFunctionArgs) {
@@ -28,13 +28,13 @@ export async function action({request, params}: ActionFunctionArgs) {
 			where: {id: verificationId},
 		})
 		.catch(async () => {
-			throw await redirectWithToast('/settings/users', {
+			throw await redirectWithToast('/settings/members', {
 				title: 'Invitation not found',
 				description: 'Could not delete invitation',
 				status: 'error',
 			})
 		})
-	return await redirectWithToast('/settings/users', {
+	return await redirectWithToast('/settings/members', {
 		description: 'Invitation successfully deleted',
 		status: 'success',
 	})
