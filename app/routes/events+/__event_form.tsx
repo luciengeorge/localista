@@ -866,7 +866,7 @@ export function EventForm({
 													loading="lazy"
 													onLoad={() => setImageLoaded(true)}
 													className={cn(
-														'w-full h-auto md:mx-auto rounded-lg object-contain object-center',
+														'w-full h-auto md:mx-auto rounded-lg object-contain object-center border',
 														{
 															'animate-bg-pulse': !imageLoaded,
 														},
