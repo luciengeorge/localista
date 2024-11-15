@@ -32,7 +32,7 @@
 	}
 }
 
-@container table (max-width: 400px) {
+/* @container table (max-width: 400px) {
 	td::before {
 		content: attr(data-label);
 	}
@@ -51,7 +51,7 @@
 	th {
 		display: none;
 	}
-}
+} */
 
 .td {
 	&:first-child {

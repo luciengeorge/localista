@@ -1,4 +1,4 @@
-import {CalendarAdd01Icon} from '@hugeicons/react'
+import {CalendarAdd01Icon, CalendarAdd02Icon} from '@hugeicons/react'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {Link, useLoaderData} from '@remix-run/react'
 import {capitalCase} from 'change-case'
@@ -10,6 +10,7 @@ import {EventCount} from '~/components/event_count'
 import {H1} from '~/components/h1'
 import {Logo} from '~/components/icons/logo'
 import {buttonVariants} from '~/components/ui/button'
+import {Card} from '~/components/ui/card'
 import {Tabs, TabsContent, TabsList, TabsTrigger} from '~/components/ui/tabs'
 import {requireUser} from '~/utils/auth.server.ts'
 import {prisma} from '~/utils/db.server.ts'
@@ -174,39 +175,55 @@ export default function Events() {
 					tabIndex={-1}
 				>
 					{isEmpty(events) ? (
-						<>
-							<div className="absolute inset-0 -z-10">
-								<img
-									src={homebgAssetUrl}
-									alt=""
-									className="size-full object-cover object-center"
-								/>
-							</div>
-							<div className="grow flex flex-col items-center justify-center gap-10 h-full">
-								<Logo className="size-28 [&>path.fill-secondary-300]:fill-primary" />
-								<h1 className="text-3xl md:text-6xl text-center">
-									Welcome to Localista
-								</h1>
-								<p className="text-xl md:text-2xl max-w-lg text-center">
-									Communicate with your guests authentically at scale.
-								</p>
-								<Link
-									to="./new"
-									className={cn(
-										buttonVariants({variant: 'primary', size: 'xl'}),
-										'gap-3',
-									)}
-								>
-									<CalendarAdd01Icon className="mx-auto size-6" />
-									Create event
-								</Link>
-							</div>
-						</>
+						tab === TabsSchema.Values.current ? (
+							<>
+								<div className="absolute inset-0 -z-10">
+									<img
+										src={homebgAssetUrl}
+										alt=""
+										className="size-full object-cover object-center"
+									/>
+								</div>
+								<div className="grow flex flex-col items-center justify-center gap-10 h-full">
+									<Logo className="size-28 [&>path.fill-secondary-300]:fill-primary" />
+									<h1 className="text-3xl md:text-6xl text-center">
+										Welcome to Localista
+									</h1>
+									<p className="text-xl md:text-2xl max-w-lg text-center">
+										Communicate with your guests authentically at scale.
+									</p>
+									<Link
+										to="./new"
+										className={cn(
+											buttonVariants({variant: 'primary', size: 'xl'}),
+											'gap-3',
+										)}
+									>
+										<CalendarAdd01Icon className="mx-auto size-6" />
+										Create event
+									</Link>
+								</div>
+							</>
+						) : (
+							<h4 className="text-gray-400 italic font-normal">
+								No {tab} events found
+							</h4>
+						)
 					) : (
 						<div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6 md:gap-10">
 							{events.map(event => (
 								<EventCard key={event.id} event={event} locale={locale} />
 							))}
+							<Link
+								to="/events/new"
+								className="text-left hover:shadow rounded-xl transition-shadow"
+							>
+								<Card className="h-full">
+									<div className="w-full h-full bg-primary-50 rounded-t-xl flex items-center justify-center">
+										<CalendarAdd02Icon className="size-1/4 text-primary" />
+									</div>
+								</Card>
+							</Link>
 						</div>
 					)}
 				</TabsContent>
