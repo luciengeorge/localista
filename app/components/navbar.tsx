@@ -1,6 +1,6 @@
 import {
+	Analytics01Icon,
 	CalendarLove01Icon,
-	DashboardSquare01Icon,
 	LockComputerIcon,
 	Logout03Icon,
 	Search02Icon,
@@ -61,7 +61,7 @@ export function Navbar() {
 		{
 			text: 'Dashboard',
 			to: '/dashboard',
-			Icon: DashboardSquare01Icon,
+			Icon: Analytics01Icon,
 			type: 'link' as const,
 		},
 		{
