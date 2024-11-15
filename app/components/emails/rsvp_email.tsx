@@ -13,23 +13,54 @@ import {
 	Section,
 	Text,
 } from '@react-email/components'
+import {format, isSameDay} from 'date-fns'
+import {toZonedTime} from 'date-fns-tz'
 import {getEventPublicUrl} from '~/utils/misc'
+import {LocalistaEnvelope} from '../icons/localista_envelope'
 
 type RsvpEmailProps = {
 	rsvp: Rsvp
-	event: Pick<Event, 'id' | 'title'> & {client: {slug: string}}
+	event: Pick<
+		Event,
+		| 'id'
+		| 'title'
+		| 'externalLandingPageUrl'
+		| 'startDate'
+		| 'endDate'
+		| 'timezone'
+	> & {
+		client: {slug: string}
+	} & {
+		image: {
+			id: string
+			variants: {url: string}[]
+		} | null
+	}
+	qrCodeUrl: string | null
 	token?: string
 }
 
-export function RsvpEmail({rsvp, event, token}: RsvpEmailProps) {
+export function RsvpEmail({rsvp, event, token, qrCodeUrl}: RsvpEmailProps) {
 	const year = new Date().getFullYear()
 	const searchParams = new URLSearchParams({
 		token: token || '',
 	})
 	const eventUrl = [
-		getEventPublicUrl(event.id, event.client.slug),
+		getEventPublicUrl({
+			eventId: event.id,
+			clientSlug: event.client.slug,
+			externalUrl: event.externalLandingPageUrl,
+		}),
 		searchParams.toString(),
 	].join('?')
+	const startDate = toZonedTime(event.startDate, event.timezone)
+	const startDateString = format(startDate, 'MMMM d, yyyy h:mm a')
+	const endDate = toZonedTime(event.endDate, event.timezone)
+	const sameDay = isSameDay(startDate, endDate)
+	const endDateString = format(
+		endDate,
+		sameDay ? 'h:mm a' : 'MMMM d, yyyy h:mm a',
+	)
 
 	return (
 		<Html>
@@ -45,7 +76,7 @@ export function RsvpEmail({rsvp, event, token}: RsvpEmailProps) {
 				<Container style={container}>
 					<Section style={logoContainer}>
 						<Img
-							src="https://res.cloudinary.com/dkslekzyh/image/upload/v1722619915/localista_hmri6z.jpg"
+							src="https://res.cloudinary.com/dkslekzyh/image/upload/v1730997819/localista_xlot2m.png"
 							width="256"
 							alt="Localista"
 						/>
@@ -57,24 +88,43 @@ export function RsvpEmail({rsvp, event, token}: RsvpEmailProps) {
 								? `We're sorry you can't make it to ${event.title}...`
 								: `We hope you can make it to ${event.title}!`}
 					</Heading>
+					{event.image?.variants[0]?.url ? (
+						<Img src={event.image.variants[0].url} alt={event.title} />
+					) : (
+						<Section style={imageContainer}>
+							<LocalistaEnvelope />
+						</Section>
+					)}
+					<Text>
+						{startDateString} - {endDateString}
+					</Text>
 					<Text style={heroText}>
 						{rsvp === Rsvp.YES
-							? 'We are excited to have you at our event.'
+							? 'We are excited to have you at our event. Please present the QR code below to the host.'
 							: rsvp === Rsvp.NO
 								? "We are sorry you can't make it to our event."
 								: 'Please RSVP to our event when you get a chance.'}
 					</Text>
-					<Text>
-						<Link href={eventUrl}>Click here to view the event details.</Link>
-					</Text>
+					{qrCodeUrl ? (
+						<Section style={qrCodeContainer}>
+							<Img src={qrCodeUrl} style={qrCode} />
+						</Section>
+					) : null}
+
+					<Section style={eventLinkContainer}>
+						<Link href={eventUrl} style={buttonStyle}>
+							Click here to view the event details.
+						</Link>
+					</Section>
 
 					<Section>
 						<Row style={footerLogos}>
 							<Column style={{width: '66%'}}>
 								<Img
-									src="https://res.cloudinary.com/dkslekzyh/image/upload/v1722619915/localista_hmri6z.jpg"
+									src="https://res.cloudinary.com/dkslekzyh/image/upload/v1730997819/localista_xlot2m.png"
 									width="256"
 									alt="Localista"
+									style={{marginTop: '32px'}}
 								/>
 							</Column>
 						</Row>
@@ -171,11 +221,52 @@ const footerLogos = {
 	width: '100%',
 }
 
+const qrCodeContainer = {
+	display: 'flex',
+	alignItems: 'center',
+	justifyContent: 'center',
+	flexDirection: 'column' as const,
+	width: '100%',
+}
+
+const qrCode = {
+	width: '300px',
+	height: '300px',
+}
+
+const imageContainer = {
+	width: '100%',
+	height: '300px',
+	background: '#f5f5f5',
+	borderRadius: '8px',
+	display: 'flex',
+	alignItems: 'center',
+	justifyContent: 'center',
+}
+
 const main = {
 	background: '#ffffff',
 	margin: '0 auto',
 	fontFamily:
 		"-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif",
+}
+
+const eventLinkContainer = {
+	display: 'flex',
+	alignItems: 'center',
+	justifyContent: 'center',
+}
+
+const buttonStyle = {
+	display: 'inline-flex',
+	alignItems: 'center',
+	justifyContent: 'center',
+	borderRadius: '0.375rem',
+	fontSize: '1.25rem',
+	fontWeight: '600',
+	background: '#EA570C',
+	color: '#ffffff',
+	padding: '0.5rem 1rem',
 }
 
 const container = {

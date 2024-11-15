@@ -39,9 +39,10 @@ export async function action({request}: ActionFunctionArgs) {
 	const formData = await validatePostRequest(request)
 
 	const submission = await parseWithZod(formData, {
-		schema: SignupSchema.superRefine(async (data, ctx) => {
+		schema: SignupSchema.transform(async (data, ctx) => {
+			const email = data.email.trim().toLowerCase()
 			const existingUser = await prisma.user.findUnique({
-				where: {email: data.email},
+				where: {email},
 				select: {id: true},
 			})
 			if (existingUser) {
@@ -52,6 +53,7 @@ export async function action({request}: ActionFunctionArgs) {
 				})
 				return z.NEVER
 			}
+			return {...data, email}
 		}),
 		async: true,
 	})
@@ -144,7 +146,7 @@ export default function Signup() {
 					<ErrorList errors={form.errors} />
 					<Button
 						type="submit"
-						className="w-full flex gap-3 relative mb-1"
+						className="w-full relative mb-1"
 						disabled={isPending}
 						variant={
 							Boolean(form.errors?.length) ||

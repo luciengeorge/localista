@@ -45,7 +45,8 @@ export function EventActions({
 							<div>
 								<h4 className="text-center">Guest List</h4>
 								<p className="text-center">
-									Start building your guest list now
+									{guestCount === 0 ? 'Start' : 'Continue'} building your guest
+									list now
 								</p>
 							</div>
 						</div>
@@ -54,8 +55,9 @@ export function EventActions({
 						<Link
 							to={`./guests`}
 							className={cn(buttonVariants({variant: 'primary'}), 'w-full')}
+							prefetch="intent"
 						>
-							Start building
+							{guestCount === 0 ? 'Start' : 'Continue'} building
 						</Link>
 					</CardFooter>
 				</Card>
@@ -95,21 +97,25 @@ export function EventActions({
 							</div>
 							<div>
 								<h4 className="text-center">Campaign</h4>
-								<p className="text-center">Start building your campaign now</p>
+								<p className="text-center">
+									{templateCount === 0 ? 'Start' : 'Continue'} building your
+									campaign now
+								</p>
 							</div>
 						</div>
 					</CardContent>
 					<CardFooter className="bg-secondary-50 rounded-b-xl items-center justify-center pt-6 text-center">
 						{guestCount === 0 ? (
 							<Button disabled className="w-full">
-								Start designing
+								{templateCount === 0 ? 'Start' : 'Continue'} designing
 							</Button>
 						) : (
 							<Link
 								to={`./campaign`}
 								className={cn(buttonVariants({variant: 'primary'}), 'w-full')}
+								prefetch="intent"
 							>
-								Start designing
+								{templateCount === 0 ? 'Start' : 'Continue'} designing
 							</Link>
 						)}
 					</CardFooter>
@@ -118,13 +124,13 @@ export function EventActions({
 				<Card
 					className={cn(
 						'flex flex-col justify-between transition-shadow relative',
-						{grayscale: templateCount === 0},
+						{grayscale: guestCount === 0 || templateCount === 0},
 					)}
 				>
 					<span
 						className={cn(
 							'absolute top-0 flex items-center justify-center right-6 text-9xl h-3/4 text-primary-600/70',
-							templateCount === 0
+							guestCount === 0 || templateCount === 0
 								? 'text-secondary-600/30'
 								: 'text-primary-600/70',
 						)}
@@ -147,7 +153,7 @@ export function EventActions({
 						</div>
 					</CardContent>
 					<CardFooter className="bg-secondary-50 rounded-b-xl items-center justify-center pt-6 text-center">
-						{templateCount === 0 ? (
+						{guestCount === 0 || templateCount === 0 ? (
 							<Button disabled className="w-full">
 								View summary
 							</Button>
@@ -155,6 +161,7 @@ export function EventActions({
 							<Link
 								to={`./campaign/summary`}
 								className={cn(buttonVariants({variant: 'primary'}), 'w-full')}
+								prefetch="intent"
 							>
 								View summary
 							</Link>

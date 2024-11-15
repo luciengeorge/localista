@@ -29,7 +29,7 @@ export function ForgotPasswordEmail({
 				<Container style={container}>
 					<Section style={logoContainer}>
 						<Img
-							src="https://res.cloudinary.com/dkslekzyh/image/upload/v1722619915/localista_hmri6z.jpg"
+							src="https://res.cloudinary.com/dkslekzyh/image/upload/v1730997819/localista_xlot2m.png"
 							width="256"
 							alt="Localista"
 						/>
@@ -58,9 +58,10 @@ export function ForgotPasswordEmail({
 						<Row style={footerLogos}>
 							<Column style={{width: '66%'}}>
 								<Img
-									src="https://res.cloudinary.com/dkslekzyh/image/upload/v1722619915/localista_hmri6z.jpg"
+									src="https://res.cloudinary.com/dkslekzyh/image/upload/v1730997819/localista_xlot2m.png"
 									width="256"
 									alt="Localista"
+									style={{marginTop: '32px'}}
 								/>
 							</Column>
 						</Row>

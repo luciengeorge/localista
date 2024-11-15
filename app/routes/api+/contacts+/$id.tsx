@@ -9,13 +9,13 @@ import {prisma} from '~/utils/db.server'
 import {checkHoneypot} from '~/utils/honeypot.server'
 
 export async function loader({request, params}: LoaderFunctionArgs) {
+	const {client} = await requireUser(request)
+
 	const id = params.id
 	invariantResponse(id, 'Contact ID is required', {status: 400})
 
-	await requireUser(request)
-
 	const contact = await prisma.contact.findUnique({
-		where: {id},
+		where: {id, clientId: client.id},
 		omit: {createdAt: true, updatedAt: true, clientId: true},
 		include: {
 			client: {
@@ -45,6 +45,17 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 					id: true,
 					variants: {
 						select: {url: true},
+					},
+				},
+			},
+			contactTags: {
+				select: {
+					id: true,
+					tag: {
+						select: {
+							id: true,
+							name: true,
+						},
 					},
 				},
 			},

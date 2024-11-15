@@ -45,7 +45,7 @@ export function Calendar({
 					{format(parsedDate, 'MMM').toUpperCase()}
 				</span>
 			</div>
-			<div className="flex items-center justify-center grow bg-white/50 rounded-b-lg">
+			<div className="flex items-center justify-center grow bg-accent rounded-b-lg">
 				<span
 					className={cn('text-primary font-semibold', {
 						'!text-xs': size === 'sm',

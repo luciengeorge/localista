@@ -7,7 +7,6 @@ import {format} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
-import {useHydrated} from '~/hooks/use_hydrated'
 import {
 	getCommunicationChannel,
 	TemplateFormSchema,
@@ -16,7 +15,6 @@ import {
 } from '~/routes/events+/$id_+/campaign+/$slug'
 import {DATE_FORMAT} from '~/routes/events+/__event_form'
 import {EmailTemplateFieldset} from './email_template_fieldset'
-import {Spinner} from './spinner'
 import {TemplateSelectionForm} from './template_selection_form'
 
 export const templatesFetcherKey = 'templates'
@@ -24,7 +22,6 @@ export const templatesFetcherKey = 'templates'
 export function EmailTemplate({type}: {type: TemplateType}) {
 	const {template, event, slug, templates, skippedTemplateSelection} =
 		useLoaderData<typeof templateLoader>()
-	console.log(template)
 
 	const fetcher = useFetcher<typeof templatesAction>({key: templatesFetcherKey})
 	const [form, fields] = useForm({
@@ -44,19 +41,9 @@ export function EmailTemplate({type}: {type: TemplateType}) {
 			rawBody: template?.rawBody ? JSON.stringify(template.rawBody) : undefined,
 		},
 		onValidate({formData}) {
-			console.log(parseWithZod(formData, {schema: TemplateFormSchema}))
 			return parseWithZod(formData, {schema: TemplateFormSchema})
 		},
 	})
-	const isHydrated = useHydrated()
-
-	if (!isHydrated) {
-		return (
-			<div className="grow flex items-center justify-center">
-				<Spinner active className="size-10 [&>path]:fill-primary" />
-			</div>
-		)
-	}
 
 	return (
 		<>
@@ -66,7 +53,7 @@ export function EmailTemplate({type}: {type: TemplateType}) {
 						<AuthenticityTokenInput />
 						<HoneypotInputs />
 						<div className="flex flex-col gap-6">
-							<EmailTemplateFieldset fields={fields} />
+							<EmailTemplateFieldset fields={fields} type={type} />
 						</div>
 					</fetcher.Form>
 				) : (

@@ -1,10 +1,15 @@
 import Appsignal from '@appsignal/javascript'
+import {remember} from '@epic-web/remember'
 
-export const appsignal = new Appsignal({
-	key: window.ENV?.APPSIGNAL_FRONTEND_KEY,
+export const appsignal = remember('appsignal', () => {
+	return new Appsignal({
+		key: window.ENV?.APPSIGNAL_FRONTEND_KEY,
+	})
 })
 
 export function captureError(error: unknown) {
+	if (window.ENV?.MODE !== 'production') return
+
 	if (error instanceof Error || error instanceof ErrorEvent) {
 		appsignal.sendError(error)
 	} else {

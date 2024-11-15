@@ -71,7 +71,13 @@ export async function loader({request}: LoaderFunctionArgs) {
 	const {user: currentUser, client} = await requireUser(request)
 	const users = await prisma.user.findMany({
 		where: {client: {id: client.id}},
-		select: {id: true, email: true, firstName: true, lastName: true},
+		select: {
+			id: true,
+			email: true,
+			firstName: true,
+			lastName: true,
+			role: true,
+		},
 	})
 	const verifications = await prisma.verification.findMany({
 		where: {
@@ -80,7 +86,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 		select: {id: true, target: true},
 	})
 
-	return {users, verifications, /*domain,*/ currentUser}
+	return {users, verifications, currentUser}
 }
 
 export async function action({request}: ActionFunctionArgs) {
@@ -185,86 +191,81 @@ export default function UserSettings() {
 
 	return (
 		<div>
-			<div className="sm:flex sm:items-center">
-				<div className="sm:flex-auto">
-					<H1 className="mb-10">Your team</H1>
+			<div className="flex items-center justify-between mb-3">
+				<div className="flex-auto">
+					<H1 className="mb-0">Your team</H1>
 				</div>
-				<div className="mt-4 sm:ml-16 sm:mt-0 sm:flex-none">
-					<button
-						type="button"
-						className="block rounded-md bg-primary-600 px-3 py-2 text-center text-sm font-semibold text-white shadow-sm hover:bg-primary-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
-						onClick={() => setOpen(true)}
-					>
-						Onboard someone
-					</button>
+				<div>
+					<Button onClick={() => setOpen(true)}>Onboard someone</Button>
 					<Dialog open={open} onOpenChange={setOpen}>
 						<DialogContent>
-							<div>
-								<div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary-100">
+							<div className="sm:flex sm:items-center">
+								<div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-secondary-100 sm:mx-0">
 									<UserAdd01Icon className="size-6 text-primary" />
 								</div>
-								<div className="mt-3 text-center sm:mt-5">
+								<div className="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left">
 									<DialogHeader>
-										<DialogTitle className="text-center">
+										<DialogTitle>
 											Onboard someone to your organization
 										</DialogTitle>
 									</DialogHeader>
-									<Form method="POST" {...getFormProps(form)}>
-										<div className="mt-2 text-left">
-											<AuthenticityTokenInput />
-											<HoneypotInputs />
-											<Field
-												inputProps={{
-													...getInputProps(fields.email, {
-														type: 'email',
-													}),
-													autoFocus: true,
-													placeholder: `john@gmail.com`,
-												}}
-												labelProps={{
-													htmlFor: fields.email.id,
-													children: 'Email',
-												}}
-												errors={fields.email.errors}
-												ref={ref}
-											/>
-											<input
-												{...getInputProps(fields[redirectToQueryParam], {
-													type: 'hidden',
-												})}
-											/>
-
-											<ErrorList errors={form.errors} />
-										</div>
-										<div className="mt-5 sm:mt-6 sm:grid sm:grid-flow-row-dense sm:grid-cols-2 sm:gap-3">
-											<Button
-												className="gap-3 inline-flex w-full justify-center rounded-md px-3 py-2 text-sm font-semibold text-white shadow-sm sm:col-start-2 sm:mt-0"
-												type="submit"
-												disabled={isPending}
-												variant={
-													Boolean(form.errors?.length) ||
-													Boolean(fields.email.errors?.length)
-														? 'destructive'
-														: 'primary'
-												}
-											>
-												<span className="flex gap-2 items-center justify-center">
-													Onboard
-												</span>
-												{isLoading ? null : <SentIcon className="size-4" />}
-												<Spinner active={isLoading} />
-											</Button>
-											<button
-												type="button"
-												className="mt-3 inline-flex w-full justify-center items-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:col-start-1 sm:mt-0"
-												onClick={() => setOpen(false)}
-											>
-												Cancel
-											</button>
-										</div>
-									</Form>
 								</div>
 							</div>
+							<Form method="POST" {...getFormProps(form)}>
+								<div className="mt-2 text-left">
+									<AuthenticityTokenInput />
+									<HoneypotInputs />
+									<Field
+										inputProps={{
+											...getInputProps(fields.email, {
+												type: 'email',
+											}),
+											autoFocus: true,
+											placeholder: `john@gmail.com`,
+										}}
+										labelProps={{
+											htmlFor: fields.email.id,
+											children: 'Email',
+										}}
+										errors={fields.email.errors}
+										ref={ref}
+									/>
+									<input
+										{...getInputProps(fields[redirectToQueryParam], {
+											type: 'hidden',
+										})}
+									/>
+
+									<ErrorList errors={form.errors} />
+								</div>
+								<div className="mt-5 sm:mt-6 sm:grid sm:grid-flow-row-dense sm:grid-cols-2 sm:gap-3">
+									<Button
+										type="submit"
+										disabled={isPending}
+										className="order-2"
+										variant={
+											Boolean(form.errors?.length) ||
+											Boolean(fields.email.errors?.length)
+												? 'destructive'
+												: 'primary'
+										}
+									>
+										<span className="flex gap-2 items-center justify-center">
+											Onboard
+										</span>
+										{isLoading ? null : <SentIcon className="size-4" />}
+										<Spinner active={isLoading} />
+									</Button>
+									<Button
+										type="button"
+										variant="default"
+										className="order-1"
+										onClick={() => setOpen(false)}
+									>
+										Cancel
+									</Button>
+								</div>
+							</Form>
 						</DialogContent>
 					</Dialog>
 				</div>
@@ -275,11 +276,14 @@ export default function UserSettings() {
 						<Table className="table-spacing w-full border-collapse">
 							<TableHeader>
 								<TableRow>
-									<TableHead scope="col" className="th">
-										Name
+									<TableHead scope="col" className="th uppercase">
+										name
 									</TableHead>
-									<TableHead scope="col" className="th">
-										EMAIL
+									<TableHead scope="col" className="th uppercase">
+										email
+									</TableHead>
+									<TableHead scope="col" className="th uppercase">
+										role
 									</TableHead>
 									<TableHead scope="col" className="th">
 										<span className="sr-only">Revoke</span>
@@ -308,10 +312,10 @@ export default function UserSettings() {
 								<Table className="table-spacing w-full border-collapse">
 									<TableHeader>
 										<TableRow>
-											<TableHead scope="col" className="th">
-												EMAIL
+											<TableHead scope="col" className="th uppercase">
+												email
 											</TableHead>
-											<TableHead scope="col" className="th">
+											<TableHead scope="col" className="th uppercase">
 												<span className="sr-only">Revoke</span>
 											</TableHead>
 										</TableRow>

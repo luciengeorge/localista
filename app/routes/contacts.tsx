@@ -1,11 +1,22 @@
-import {File02Icon, UserAdd02Icon, UserGroupIcon} from '@hugeicons/react'
+import {
+	File02Icon,
+	UserAdd02Icon,
+	UserGroupIcon,
+	type HugeiconsProps,
+} from '@hugeicons/react'
 import {
 	data,
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
 	type MetaFunction,
 } from '@remix-run/node'
-import {Link, Outlet, useFetcher, useLoaderData} from '@remix-run/react'
+import {
+	Link,
+	Outlet,
+	useFetcher,
+	useLoaderData,
+	useSearchParams,
+} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
@@ -35,49 +46,24 @@ export const PAGE_SIZE = 30
 export const BASE = 10
 export const TOGGLE_COLUMN_INTENT = 'toggle-columns'
 
+type Flow = {
+	id: string
+	title: string
+	icon: React.FC<
+		Omit<HugeiconsProps, 'ref'> & React.RefAttributes<SVGSVGElement>
+	>
+	to: string
+	cta: string
+}
+
 const actions = [
 	{
 		type: 'link',
-		to: '/contacts/new',
-		text: 'Add contact',
-		id: 'add-contact',
-	},
-	{
-		type: 'link',
-		to: '/contacts/import',
-		text: 'Import contacts',
-		id: 'import-contacts',
-	},
-	{
-		type: 'link',
 		to: '/groups/new',
-		text: 'New Group',
-		id: 'new-group',
+		text: 'Create Group',
+		id: 'create-group',
 	},
 ] as Array<Action>
-const createFlows = [
-	{
-		id: 'sample-contacts',
-		title: 'Start with 10 sample contacts',
-		icon: UserGroupIcon,
-		to: '/api/contacts/sample',
-		cta: 'Start',
-	},
-	{
-		id: 'add-contact',
-		title: 'Add a contact manually',
-		icon: UserAdd02Icon,
-		to: '/contacts/new',
-		cta: 'Add contact',
-	},
-	{
-		id: 'import-contacts',
-		title: 'Import contacts from a CSV file',
-		icon: File02Icon,
-		to: '/contacts/import',
-		cta: 'Import',
-	},
-]
 
 export const ContactsActionSchema = z.object({
 	intent: z.literal(TOGGLE_COLUMN_INTENT),
@@ -167,7 +153,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			!hiddenColumns.includes(col) && !customFields.some(cf => cf.name === col),
 	)
 
-	const {contacts, totalPages} = await fetchContacts(
+	const {contacts, totalPages, searchQuery} = await fetchContacts(
 		request,
 		params,
 		visibleCustomFields,
@@ -185,6 +171,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		columns,
 		visibleColumns,
 		hiddenColumns,
+		searchQuery,
 	}
 }
 
@@ -217,16 +204,60 @@ export async function action({request}: ActionFunctionArgs) {
 }
 
 export default function Contacts() {
-	const {contacts, visibleCustomFields, pagination, columns, user} =
-		useLoaderData<typeof loader>()
+	const {
+		contacts,
+		visibleCustomFields,
+		pagination,
+		columns,
+		user,
+		searchQuery,
+	} = useLoaderData<typeof loader>()
 	const hiddenColumns = useHiddenColumns()
 	const visibleColumns = useVisibleColumns()
+	const [searchParams] = useSearchParams()
+	const redirectTo = searchParams.get('redirectTo')
+	const redirectToSearchParams = redirectTo
+		? new URLSearchParams({
+				redirectTo,
+			})
+		: null
 	const isPending = useIsPending()
 	const isLoading = useSpinDelay(isPending)
+	const flows = [
+		searchQuery
+			? null
+			: {
+					id: 'sample-contacts',
+					title: 'Start with 10 sample contacts',
+					icon: UserGroupIcon,
+					to: ['/api/contacts/sample', redirectToSearchParams?.toString]
+						.filter(Boolean)
+						.join('?'),
+					cta: 'Start',
+				},
+		{
+			id: 'add-contact',
+			title: 'Add a contact manually',
+			icon: UserAdd02Icon,
+			to: ['/contacts/new', redirectToSearchParams?.toString]
+				.filter(Boolean)
+				.join('?'),
+			cta: 'Add contact',
+		},
+		{
+			id: 'import-contacts',
+			title: 'Import contacts from a CSV file',
+			icon: File02Icon,
+			to: ['/contacts/import', redirectToSearchParams?.toString]
+				.filter(Boolean)
+				.join('?'),
+			cta: 'Import',
+		},
+	].filter(Boolean) as Flow[]
 
 	return (
-		<div className="flex flex-col h-[calc(100dvh-172px)]">
-			<H1 className="mb-10">Contacts</H1>
+		<div className="flex flex-col">
+			<H1>Contacts</H1>
 			<ContactsTable
 				contacts={contacts}
 				hiddenColumns={hiddenColumns}
@@ -239,11 +270,25 @@ export default function Contacts() {
 				<EmptyState>
 					<div className="flex flex-col items-center justify-center gap-10">
 						<h2 className="text-center">
-							Welcome {capitalCase(user.firstName)} 👋 <br />
-							Let's add your first contacts
+							{searchQuery ? (
+								<>
+									No contacts found <br />
+									Add more contacts
+								</>
+							) : (
+								<>
+									Welcome {capitalCase(user.firstName)} 👋 <br />
+									Let's add your first contacts
+								</>
+							)}
 						</h2>
-						<div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-							{createFlows.map(flow => (
+						<div
+							className={cn(
+								'grid grid-cols-1 gap-6',
+								searchQuery ? 'md:grid-cols-2' : 'md:grid-cols-3',
+							)}
+						>
+							{flows.map(flow => (
 								<Card key={flow.id}>
 									<CardHeader className="items-center">
 										<div className="mx-auto flex size-20 flex-shrink-0 items-center justify-center rounded-full bg-background sm:mx-0">
@@ -259,8 +304,15 @@ export default function Contacts() {
 									<CardFooter>
 										{flow.id === 'sample-contacts' ? (
 											<Form action={flow.to} method="POST" className="w-full">
+												{redirectTo ? (
+													<input
+														type="hidden"
+														name="redirectTo"
+														value={redirectTo}
+													/>
+												) : null}
 												<Button
-													className="w-full gap-3 relative"
+													className="w-full relative"
 													disabled={isPending}
 												>
 													{flow.cta}{' '}

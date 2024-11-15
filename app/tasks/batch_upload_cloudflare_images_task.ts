@@ -18,7 +18,7 @@ export const batchUploadCloudflareImagesTask = task({
 	}: {
 		imagesToUpload: z.infer<typeof ImagesToUploadSchema>
 	}) => {
-		// if (process.env.NODE_ENV !== 'production') return
+		if (process.env.NODE_ENV !== 'production') return
 		const chunks = chunk<z.infer<typeof ImageToUploadSchema>>(
 			imagesToUpload,
 			CHUNK_SIZE,

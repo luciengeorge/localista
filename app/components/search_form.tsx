@@ -36,7 +36,7 @@ export function SearchForm() {
 				}}
 				className="flex-1"
 				errorWrapperClassName="!min-h-0 !pb-0 !pt-0"
-				labelWrapperClassName="!mt-0"
+				inputWrapperClassName="!mt-0"
 				suffix={
 					<Spinner
 						active={isLoading}

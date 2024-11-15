@@ -1,6 +1,5 @@
 import {vitePlugin as remix} from '@remix-run/dev'
 import dsv from '@rollup/plugin-dsv'
-import {sentryVitePlugin} from '@sentry/vite-plugin'
 import {flatRoutes} from 'remix-flat-routes'
 import {defineConfig} from 'vite'
 import {envOnlyMacros} from 'vite-env-only'
@@ -15,10 +14,15 @@ declare module '@remix-run/server-runtime' {
 export default defineConfig({
 	server: {
 		port: 3000,
+		warmup: {
+			// 	clientFiles: ['app/routes/**/*.tsx', 'app/root.tsx'],
+			ssrFiles: ['app/entry.server.tsx', 'app/routes/**/*.tsx', 'app/root.tsx'],
+		},
 	},
 	clearScreen: false,
 	optimizeDeps: {
 		exclude: ['@appsignal/nodejs'],
+		entries: [],
 	},
 	plugins: [
 		remix({
@@ -44,14 +48,9 @@ export default defineConfig({
 		tsconfigPaths(),
 		envOnlyMacros(),
 		dsv(),
-		sentryVitePlugin({
-			authToken: process.env.SENTRY_AUTH_TOKEN,
-			org: 'localista-ak',
-			project: 'localista',
-		}),
 	],
 	build: {
-		sourcemap: true,
+		sourcemap: process.env.NODE_ENV !== 'production',
 		cssMinify: process.env.NODE_ENV === 'production',
 	},
 	resolve: {

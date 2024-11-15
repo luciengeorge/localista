@@ -1,3 +1,4 @@
+import {expressErrorHandler} from '@appsignal/nodejs'
 import {createRequestHandler} from '@remix-run/express'
 import {installGlobals, type ServerBuild} from '@remix-run/node'
 import {ip as ipAddress} from 'address'
@@ -16,10 +17,6 @@ installGlobals({nativeFetch: true})
 const MODE = process.env.NODE_ENV ?? 'development'
 const IS_PROD = MODE === 'production'
 const IS_DEV = MODE === 'development'
-
-if (IS_PROD) {
-	void import('../instrumentation.server.mjs').then(({init}) => init())
-}
 
 const viteDevServer = IS_PROD
 	? undefined
@@ -121,9 +118,9 @@ app.use(
 				'connect-src': [
 					...(MODE === 'development' ? ['ws:'] : []),
 					"'self'",
-					'https://*.amplitude.com',
-					'https://*.ingest.de.sentry.io',
 					'https://eu.i.posthog.com/',
+					'https://appsignal-endpoint.net/collect',
+					'https://api.trigger.dev/realtime/',
 					...(MODE === 'development'
 						? [
 								'ws:',
@@ -138,7 +135,6 @@ app.use(
 				'default-src': ["'self'"],
 				'script-src': [
 					"'self'",
-					'https://*.amplitude.com',
 					...(MODE === 'development' ? ["'unsafe-eval'"] : []),
 					// @ts-expect-error
 					(_req, res) => `'nonce-${res.locals.cspNonce}'`,
@@ -173,13 +169,14 @@ app.use(
 					'https://fonts.gstatic.com',
 					'https://cdn.jsdelivr.net/fontsource/',
 					'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/',
+					'https://rsms.me/inter/font-files/',
 				],
 				'frame-src': [
 					"'self'",
 					'https://www.google.com/',
 					'https://editor.unlayer.com/',
 				],
-				'media-src': ["'self'"],
+				'media-src': ["'self'", 'https://res.cloudinary.com/'],
 				'form-action': ["'self'", 'https://*.instagram.com'],
 				'worker-src': ["'self'", 'blob:'],
 			},
@@ -271,6 +268,8 @@ app.all(
 		build: getBuild,
 	}),
 )
+
+app.use(expressErrorHandler())
 
 const desiredPort = Number(process.env.PORT || 3000)
 const portToUse = await getPort({

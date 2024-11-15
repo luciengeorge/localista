@@ -63,7 +63,7 @@ export function TemplateSelectionForm({
 				<RadioGroup
 					defaultValue={templateId.value}
 					onValueChange={templateId.change}
-					className="w-full bg-white/50 p-6 rounded-l-xl"
+					className="w-full bg-accent p-6 rounded-l-xl"
 				>
 					<Label htmlFor={fields.templateId.id} className="text-lg">
 						Pick a template
@@ -136,7 +136,6 @@ export function TemplateSelectionForm({
 					variant="default"
 					name="intent"
 					value="skip"
-					className="gap-2"
 					disabled={isPending}
 				>
 					Skip <Spinner active={isLoading} />
@@ -145,7 +144,6 @@ export function TemplateSelectionForm({
 					variant="primary"
 					name="intent"
 					value="save"
-					className="gap-2"
 					disabled={isPending}
 				>
 					Use template <Spinner active={isLoading} />

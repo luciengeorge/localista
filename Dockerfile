@@ -21,15 +21,20 @@ RUN apt-get update -qq && \
     apt-get install --no-install-recommends -y build-essential node-gyp openssl pkg-config python-is-python3
 
 ARG NPM_AUTH_TOKEN
+ARG TIPTAP_REGISTERY_TOKEN
 RUN echo "//registry.npmjs.org/:_authToken=${NPM_AUTH_TOKEN}" > ./.npmrc
+RUN echo "@tiptap-pro:registry=https://registry.tiptap.dev/" >> ./.npmrc
+RUN echo "//registry.tiptap.dev/:_authToken=${TIPTAP_REGISTERY_TOKEN}" >> ./.npmrc
 
 # Install node modules
 COPY --link package-lock.json package.json ./
 RUN npm ci --include=dev
 
 # Generate Prisma Client
+ARG DIRECT_URL
+ARG DATABASE_URL
 COPY --link prisma .
-RUN npx prisma generate
+RUN npx prisma generate --sql
 
 # Copy application code
 COPY --link . .
@@ -44,6 +49,8 @@ RUN npm prune --omit=dev
 # Final stage for app image
 FROM base
 
+ENV PORT=8080
+
 # Install packages needed for deployment
 RUN apt-get update -qq && \
     apt-get install --no-install-recommends -y openssl && \
@@ -53,5 +60,5 @@ RUN apt-get update -qq && \
 COPY --from=build /app /app
 
 # Start the server by default, this can be overwritten at runtime
-EXPOSE 3000
+EXPOSE 8080
 CMD [ "npm", "run", "start" ]

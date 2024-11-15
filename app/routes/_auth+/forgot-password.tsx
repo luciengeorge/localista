@@ -157,7 +157,7 @@ export default function ForgotPassword() {
 					/>
 					<ErrorList errors={form.errors} id={form.errorId} />
 					<Button
-						className="w-full flex gap-3 mb-1 relative"
+						className="w-full mb-1 relative"
 						disabled={isPending}
 						variant={
 							Boolean(form.errors?.length) ||

@@ -136,8 +136,8 @@ export default function EditEvent() {
 		useLoaderData<typeof loader>()
 
 	return (
-		<>
-			<H1 className="mb-10">Edit your event details</H1>
+		<div className="max-w-screen-2xl mx-auto">
+			<H1>Edit your event details</H1>
 			<EventForm
 				event={event}
 				localTimezone={localTimezone}
@@ -145,6 +145,6 @@ export default function EditEvent() {
 				countries={countries}
 				referrerRoute={referrerRoute}
 			/>
-		</>
+		</div>
 	)
 }

@@ -3,7 +3,7 @@ import {Calendar02Icon} from '@hugeicons/react'
 import {ChevronLeftIcon, ChevronRightIcon} from '@radix-ui/react-icons'
 import {
 	add,
-	differenceInSeconds,
+	differenceInHours,
 	format,
 	getHours,
 	getMinutes,
@@ -36,6 +36,7 @@ import {
 import {Switch} from './switch'
 
 export type CalendarProps = React.ComponentProps<typeof DayPicker>
+export const dateFormat = 'LLL dd, y - HH:mm'
 
 function Calendar({
 	className,
@@ -128,7 +129,6 @@ export function DateTimePicker(props: DateTimePickerProps) {
 		setIsSingleDay,
 		required,
 	} = props
-	const dateFormat = 'LLL dd, y'
 	const breakpoint = useBreakpoint()
 	const startHour = (startDateValue ? getHours(startDateValue) : 12)
 		.toString()
@@ -197,16 +197,18 @@ export function DateTimePicker(props: DateTimePickerProps) {
 	const onStartTimeChange = useCallback(
 		(value: string) => {
 			const [hours, minutes] = value.split(':').map(Number)
-			if (!startDateValue) return
+			if (!startDateValue) {
+				changeStartDate(new Date().toISOString())
+			}
 
 			const diff = endDateValue
-				? differenceInSeconds(endDateValue, startDateValue)
+				? differenceInHours(endDateValue, startDateValue!)
 				: 0
-			const newDate = new Date(startDateValue)
+			const newDate = new Date(startDateValue!)
 			newDate.setHours(hours, minutes, 0, 0)
 			changeStartDate(newDate.toISOString())
 			if (endDateValue) {
-				const newEndDate = add(newDate, {seconds: diff})
+				const newEndDate = add(newDate, {hours: diff})
 				changeEndDate(newEndDate.toISOString())
 			}
 		},
@@ -261,7 +263,7 @@ export function DateTimePicker(props: DateTimePickerProps) {
 							id="date"
 							variant={'outline'}
 							className={cn(
-								'justify-start text-left font-normal bg-white/50 !text-foreground overflow-hidden',
+								'justify-start text-left font-normal bg-accent !text-foreground overflow-hidden',
 								{'text-muted-foreground': !startDateValue},
 								{'mt-2': props.label},
 							)}

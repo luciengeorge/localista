@@ -196,7 +196,7 @@ export default function ResetPassword() {
 					/>
 					<ErrorList errors={form.errors} />
 					<Button
-						className="w-full flex gap-3"
+						className="w-full"
 						disabled={isPending}
 						variant={
 							Boolean(form.errors?.length) ||

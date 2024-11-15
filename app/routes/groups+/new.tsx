@@ -63,15 +63,19 @@ export default function GroupNew() {
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
 			<DialogContent>
-				<DialogHeader className="flex-row gap-3 items-center">
-					<div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-primary-100 sm:mx-0 sm:h-10 sm:w-10">
+				<div className="sm:flex sm:items-center">
+					<div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-secondary-100 sm:mx-0">
 						<UserGroupIcon
 							className="h-6 w-6 text-primary-600"
 							aria-hidden="true"
 						/>
 					</div>
-					<DialogTitle>Create a new group</DialogTitle>
-				</DialogHeader>
+					<div className="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left">
+						<DialogHeader>
+							<DialogTitle>Create a new group</DialogTitle>
+						</DialogHeader>
+					</div>
+				</div>
 				<GroupForm />
 			</DialogContent>
 		</Dialog>

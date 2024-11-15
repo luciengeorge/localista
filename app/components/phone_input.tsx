@@ -94,7 +94,7 @@ const CountrySelect = ({
 					type="button"
 					variant={'default'}
 					className={cn(
-						'flex gap-1 rounded-e-none rounded-s-lg !px-3 !py-2 border border-input hover:!ring-primary hover:!border-input',
+						'gap-1 rounded-e-none rounded-s-lg !px-3 !py-2 border border-input hover:!ring-primary hover:!border-input',
 					)}
 					disabled={disabled}
 				>

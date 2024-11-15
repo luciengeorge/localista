@@ -7,9 +7,11 @@ import {
 	ComboboxOptions,
 	type ComboboxProps,
 } from '@headlessui/react'
-import {Tick02Icon, UnfoldMoreIcon} from '@hugeicons/react'
+import {Calendar02Icon, Tick02Icon, UnfoldMoreIcon} from '@hugeicons/react'
 import {Form as RemixForm} from '@remix-run/react'
 import {type RemixFormProps} from '@remix-run/react/dist/components'
+import {format} from 'date-fns'
+import {toZonedTime} from 'date-fns-tz'
 import React, {forwardRef, useEffect, useId, useMemo, useState} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
@@ -17,8 +19,13 @@ import {cn} from '~/utils/misc'
 import {Checkbox, type CheckboxProps} from './checkbox.tsx'
 import {InputErrorWrapper} from './input_error_wrapper.tsx'
 import {Label} from './label.tsx'
+import {TimePicker} from './timepicker.tsx'
 import {TipTapEditor} from './tiptap_editor.tsx'
+import {Button} from './ui/button.tsx'
+import {Calendar, dateFormat, type CalendarProps} from './ui/calendar.tsx'
 import {Input} from './ui/input.tsx'
+import {Popover, PopoverContent, PopoverTrigger} from './ui/popover.tsx'
+import {Separator} from './ui/separator.tsx'
 import {Textarea} from './ui/textarea.tsx'
 
 export type ListOfErrors = Array<string | null | undefined> | null | undefined
@@ -45,6 +52,7 @@ interface FieldProps {
 	suffix?: string | React.ReactNode
 	prefix?: string | React.ReactNode
 	errorWrapperClassName?: string
+	inputWrapperClassName?: string
 	labelWrapperClassName?: string
 }
 
@@ -64,6 +72,7 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 			suffix,
 			prefix,
 			errorWrapperClassName,
+			inputWrapperClassName,
 			labelWrapperClassName,
 		},
 		ref,
@@ -75,9 +84,9 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 
 		return (
 			<div className={className}>
-				<div>
+				<div className={cn('text-left', labelWrapperClassName)}>
 					<Label htmlFor={id} {...labelProps} />
-					{required && type !== 'hidden' ? (
+					{required && type !== 'hidden' && labelProps.children ? (
 						<abbr
 							title="required"
 							className="no-underline ml-1 text-primary text-lg"
@@ -86,36 +95,38 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 						</abbr>
 					) : null}
 				</div>
-				<div className={cn('mt-2 relative', labelWrapperClassName)}>
-					{prefix ? (
-						<div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
-							{prefix}
-						</div>
-					) : null}
-					<Input
-						id={id}
-						aria-invalid={errorId ? true : undefined}
-						aria-describedby={errorId}
-						ref={ref}
-						{...inputProps}
-						key={inputProps.key || id}
-						className={cn(
-							{
-								'pl-10': prefix,
-							},
-							inputClassName,
-						)}
-					/>
-					{suffix ? (
-						<div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
-							<span className="text-gray-500 sm:text-sm">{suffix}</span>
-						</div>
-					) : null}
-				</div>
-				<div
-					className={cn('min-h-[24px] px-4 pb-1 pt-1', errorWrapperClassName)}
-				>
-					{errorId ? <ErrorList id={errorId} errors={errors} /> : null}
+				<div>
+					<div className={cn('mt-2 relative', inputWrapperClassName)}>
+						{prefix ? (
+							<div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+								{prefix}
+							</div>
+						) : null}
+						<Input
+							id={id}
+							aria-invalid={errorId ? true : undefined}
+							aria-describedby={errorId}
+							ref={ref}
+							{...inputProps}
+							key={inputProps.key || id}
+							className={cn(
+								{
+									'pl-10': prefix,
+								},
+								inputClassName,
+							)}
+						/>
+						{suffix ? (
+							<div className="absolute inset-y-0 right-0 flex items-center pr-3 z-10">
+								<span className="text-gray-500 sm:text-sm">{suffix}</span>
+							</div>
+						) : null}
+					</div>
+					<div
+						className={cn('min-h-[24px] px-4 pb-1 pt-1', errorWrapperClassName)}
+					>
+						{errorId ? <ErrorList id={errorId} errors={errors} /> : null}
+					</div>
 				</div>
 			</div>
 		)
@@ -173,15 +184,16 @@ export const TextareaField = React.forwardRef<
 })
 TextareaField.displayName = 'TextareaField'
 
+export type InputControlFieldProps<T> = {
+	value: T | undefined
+	change: React.Dispatch<React.SetStateAction<T | undefined>>
+	focus: () => void
+	blur: () => void
+}
 export const TipTapEditorField = React.forwardRef<
 	HTMLDivElement,
 	TextAreaFieldProps & {
-		field: {
-			value: string | undefined
-			change: React.Dispatch<React.SetStateAction<string | undefined>>
-			focus: () => void
-			blur: () => void
-		}
+		field: InputControlFieldProps<string>
 	}
 >(
 	(
@@ -383,9 +395,9 @@ export function ComboboxField({
 			>
 				{({activeOption}) => (
 					<>
-						<div>
+						<div className={cn(labelProps.children ? null : 'sr-only')}>
 							<Label htmlFor={id} {...labelProps} />
-							{required ? (
+							{required && labelProps.children ? (
 								<abbr
 									title="required"
 									className="no-underline ml-1 text-primary text-lg"
@@ -394,11 +406,13 @@ export function ComboboxField({
 								</abbr>
 							) : null}
 						</div>
-						<div className="relative mt-2">
+						<div
+							className={cn('relative', labelProps.children ? 'mt-2' : null)}
+						>
 							<ComboboxInput<ComboboxRecord[]>
 								id={id}
 								className={cn(
-									'flex min-h-9 w-full rounded-md border border-input bg-white/50 px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-gray-400 focus:!border-input focus:!outline-none focus:!ring-1 focus:!ring-ring focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50',
+									'flex min-h-9 w-full rounded-md border border-border bg-accent px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-gray-400 focus:!border-input focus:!outline-none focus:!ring-1 focus:!ring-ring focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50',
 									inputClassName,
 								)}
 								aria-invalid={errorId ? true : undefined}
@@ -476,9 +490,10 @@ export function ComboboxField({
 
 export const Form = forwardRef<HTMLFormElement, RemixFormProps>(
 	({method, children, ...props}, ref) => {
+		const postMethodRegex = /^post$/i
 		return (
 			<RemixForm {...props} method={method} ref={ref}>
-				{method === 'POST' ? (
+				{method?.match(postMethodRegex) ? (
 					<>
 						<AuthenticityTokenInput />
 						<HoneypotInputs />
@@ -490,3 +505,64 @@ export const Form = forwardRef<HTMLFormElement, RemixFormProps>(
 	},
 )
 Form.displayName = 'Form'
+
+interface CalendarFieldProps {
+	calendarProps: CalendarProps & {
+		dateField: InputControlFieldProps<string>
+		timezone?: string
+	}
+	labelProps: React.LabelHTMLAttributes<HTMLLabelElement>
+	wrapperProps?: React.HTMLAttributes<HTMLDivElement>
+	inputProps: React.InputHTMLAttributes<HTMLInputElement>
+	errors?: ListOfErrors
+}
+
+export function CalendarField({
+	calendarProps,
+	inputProps,
+	labelProps,
+	wrapperProps,
+}: CalendarFieldProps) {
+	const {dateField} = calendarProps
+	const timezone = calendarProps.timezone || 'UTC'
+
+	const displayDate = dateField.value
+		? toZonedTime(new Date(dateField.value), timezone)
+		: undefined
+
+	return (
+		<div {...wrapperProps}>
+			<Label {...labelProps} />
+			<input {...inputProps} />
+			<Popover>
+				<PopoverTrigger asChild>
+					<Button
+						id="date"
+						variant="ghost"
+						className={cn({
+							'text-muted-foreground': !displayDate,
+						})}
+					>
+						<Calendar02Icon className="mr-2 h-4 w-4 shrink-0" />
+						{displayDate ? (
+							format(displayDate, dateFormat)
+						) : (
+							<span>Pick a date</span>
+						)}
+					</Button>
+				</PopoverTrigger>
+				<PopoverContent>
+					<Calendar {...calendarProps} />
+					<Separator />
+					<div className="p-4 flex items-center justify-center">
+						<TimePicker
+							date={dateField.value}
+							setDate={dateField.change}
+							timezone={timezone}
+						/>
+					</div>
+				</PopoverContent>
+			</Popover>
+		</div>
+	)
+}

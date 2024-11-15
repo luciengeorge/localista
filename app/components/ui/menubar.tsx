@@ -21,7 +21,7 @@ const Menubar = React.forwardRef<
 	<MenubarPrimitive.Root
 		ref={ref}
 		className={cn(
-			'flex h-9 items-center space-x-1 rounded-md border bg-white/50 p-1 shadow-sm',
+			'flex min-h-9 items-center space-x-1 rounded-md border bg-accent p-1 shadow-sm',
 			className,
 		)}
 		{...props}
@@ -36,7 +36,7 @@ const MenubarTrigger = React.forwardRef<
 	<MenubarPrimitive.Trigger
 		ref={ref}
 		className={cn(
-			'flex cursor-default select-none items-center rounded-sm px-3 py-1 text-sm font-medium outline-none focus:bg-white focus:text-accent-foreground data-[state=open]:bg-white data-[state=open]:text-accent-foreground',
+			'flex cursor-default select-none items-center rounded-sm px-3 py-1 text-sm font-medium outline-none focus:bg-white focus:text-accent-foreground hover:bg-white data-[state=open]:bg-white data-[state=open]:text-accent-foreground',
 			className,
 		)}
 		{...props}
@@ -114,7 +114,7 @@ const MenubarItem = React.forwardRef<
 	<MenubarPrimitive.Item
 		ref={ref}
 		className={cn(
-			'relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none focus:bg-white focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
+			'relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none hover:bg-secondary-50 hover:text-primary focus:bg-white focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
 			inset && 'pl-8',
 			className,
 		)}

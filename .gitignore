@@ -1,5 +1,6 @@
 node_modules
 
+/tmp
 /build
 /public/build
 .env
@@ -20,8 +21,6 @@ server.key
 .vercel
 .cache
 .npmrc
-
-.env.sentry-build-plugin
 
 # to ignore folder for personal md notes
 /notes

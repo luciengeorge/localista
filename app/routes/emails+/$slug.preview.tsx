@@ -1,8 +1,10 @@
 import {invariantResponse} from '@epic-web/invariant'
+import {createId} from '@paralleldrive/cuid2'
 import {Rsvp} from '@prisma/client'
 import {type LoaderFunctionArgs} from '@remix-run/node'
 import {data, useLoaderData} from '@remix-run/react'
 import {capitalCase} from 'change-case'
+import * as QrCode from 'qrcode'
 import {renderToString} from 'react-dom/server'
 import {match} from 'ts-pattern'
 import {z} from 'zod'
@@ -23,7 +25,25 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 
 	const slugResult = SlugSchema.parse(slug)
 	const event = await prisma.event.findFirst({
-		select: {id: true, title: true, client: {select: {slug: true}}},
+		select: {
+			id: true,
+			title: true,
+			startDate: true,
+			endDate: true,
+			timezone: true,
+			client: {select: {slug: true}},
+			externalLandingPageUrl: true,
+			image: {
+				select: {
+					id: true,
+					variants: {
+						select: {
+							url: true,
+						},
+					},
+				},
+			},
+		},
 	})
 	if (!event) {
 		throw new Error('Event not found')
@@ -34,12 +54,13 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		url.searchParams.get('type') ?? VerificationTypeSchema.Values.signup
 	const typeResult = VerificationTypeSchema.safeParse(type)
 	invariantResponse(typeResult.success, 'Type is invalid', {status: 400})
+	const qrcode = await QrCode.toDataURL(createId())
 
-	return data({slug: slugResult, event, type: typeResult.data})
+	return data({slug: slugResult, event, type: typeResult.data, qrcode})
 }
 
 export default function PreviewEmail() {
-	const {slug, event, type} = useLoaderData<typeof loader>()
+	const {slug, event, type, qrcode} = useLoaderData<typeof loader>()
 	const iframeHtml = match(slug)
 		.with(SlugSchema.Values.forgot_password, () =>
 			renderToString(
@@ -59,7 +80,9 @@ export default function PreviewEmail() {
 			),
 		)
 		.with(SlugSchema.Values.rsvp, () =>
-			renderToString(<RsvpEmail rsvp={Rsvp.YES} event={event} />),
+			renderToString(
+				<RsvpEmail rsvp={Rsvp.YES} event={event} qrCodeUrl={qrcode} />,
+			),
 		)
 		.run()
 

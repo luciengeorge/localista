@@ -1,5 +1,4 @@
 import {EmailAccountType} from '@prisma/client'
-import {captureException} from '@sentry/remix'
 import {parse} from 'date-fns'
 import {z} from 'zod'
 import {setAppsignalError} from './appsignal.server'
@@ -313,7 +312,6 @@ export async function generateAuthenticationLink() {
 
 		if (!response.ok) {
 			setAppsignalError(response)
-			captureException(response)
 			throw new Error(`HTTP error! status: ${response.status}`)
 		}
 
@@ -323,11 +321,9 @@ export async function generateAuthenticationLink() {
 			return result.data
 		}
 		setAppsignalError(result.error)
-		captureException(result.error)
 		return {url: null}
 	} catch (error) {
 		setAppsignalError(error)
-		captureException(error)
 		return {url: null}
 	}
 }
@@ -347,7 +343,6 @@ export async function fetchAccount(accountId: string) {
 		return result.data
 	}
 	setAppsignalError(result.error)
-	captureException(result.error)
 	return null
 }
 
@@ -397,7 +392,6 @@ export async function sendEmail({
 		return result
 	} catch (error) {
 		setAppsignalError(error)
-		captureException(error)
 		return {
 			error: 'Something went wrong',
 			message: 'Failed to send email',
@@ -415,14 +409,18 @@ export async function deleteAccount(providerId: string) {
 			Accept: 'application/json',
 		},
 	})
-	const data = await response.json()
-	const result = DeleteAccountSchema.safeParse(data)
-	if (result.success) {
-		return result.data
+	try {
+		const data = await response.json()
+		const result = DeleteAccountSchema.safeParse(data)
+		if (result.success) {
+			return result.data
+		}
+		setAppsignalError(result.error)
+		return {account: providerId, deleted: false}
+	} catch (error) {
+		setAppsignalError(error)
+		return {account: providerId, deleted: false}
 	}
-	setAppsignalError(result.error)
-	captureException(result.error)
-	return {account: providerId, deleted: false}
 }
 
 export async function getEmailInfo({
@@ -451,11 +449,14 @@ export async function getEmailInfo({
 				}),
 			},
 		)
+		if (!response.ok) {
+			setAppsignalError(response)
+			return {messages: [], total: 0, page: 0, pages: 0}
+		}
 		const data = await response.json()
 		return MessageSearchSchema.parse(data)
 	} catch (error) {
 		setAppsignalError(error)
-		captureException(error)
 		return {messages: [], total: 0, page: 0, pages: 0}
 	}
 }

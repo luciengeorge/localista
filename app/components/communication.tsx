@@ -1,43 +1,46 @@
 import {
 	ArrowLeft01Icon,
 	ArrowRight01Icon,
+	CheckmarkBadge01Icon,
+	Clock01Icon,
 	EyeIcon,
 	Mail02Icon,
 	MailOpenIcon,
 	SentIcon,
 	UserIcon,
 } from '@hugeicons/react'
-import {
-	type Communication as CommunicationType,
-	type Template,
-} from '@prisma/client'
-import {useLoaderData} from '@remix-run/react'
+import {type JSONContent, Maily} from '@maily-to/render'
+import {useFetcher, useLoaderData} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {format} from 'date-fns'
-import {useCallback, useEffect, useRef} from 'react'
-import {type loader as campaignLoader} from '~/routes/events+/$id_+/campaign_.summary'
+import {useCallback, useEffect, useMemo, useRef, useState} from 'react'
+import {useSpinDelay} from 'spin-delay'
+import {
+	type action as communicationAction,
+	type loader as communicationLoader,
+} from '~/routes/api+/communications+/$id'
+import {
+	type loader as campaignLoader,
+	type LoaderReturnType,
+} from '~/routes/events+/$id_+/campaign_.summary'
 import {formatAddress} from '~/utils/event_address'
-import {getEventPublicUrl} from '~/utils/misc'
-import {Mustache} from '~/utils/mustache'
+import {cn, getEventPublicUrl} from '~/utils/misc'
 import {EditGuestCommunicationForm} from './edit_guest_communication_form'
 import {Badge} from './ui/badge'
+import {Button} from './ui/button'
+import {Skeleton} from './ui/skeleton'
 
 export function Communication({
 	communication,
+	contact,
 }: {
-	communication: Pick<
-		CommunicationType,
-		'id' | 'body' | 'rawBody' | 'subject' | 'previewText'
-	> & {
-		template: Pick<
-			Template,
-			'body' | 'rawBody' | 'subject' | 'previewText' | 'type'
-		>
-	}
+	communication: Awaited<LoaderReturnType['communications']>[number]
+	contact: Awaited<LoaderReturnType['selectedContact']>
 }) {
-	const {event, selectedGuest, user, emailAccount} =
-		useLoaderData<typeof campaignLoader>()
-	const contact = selectedGuest?.contact
+	const {event, user, emailAccount} = useLoaderData<typeof campaignLoader>()
+	const [isEditing, setIsEditing] = useState(false)
+	const [previewHtml, setPreviewHtml] = useState<string>()
+	const fetcher = useFetcher<typeof communicationLoader>()
 	const ref = useRef<HTMLIFrameElement>(null)
 	const adjustSize = useCallback(() => {
 		if (!ref.current) return
@@ -45,95 +48,202 @@ export function Communication({
 		ref.current.style.height =
 			ref.current.contentWindow?.document.documentElement.scrollHeight + 'px'
 	}, [])
+	const fetcherAction = useFetcher<typeof communicationAction>({
+		key: `edit-communication-${communication.id}`,
+	})
+	const isLoading = useSpinDelay(fetcher.state !== 'idle')
+	const data = useMemo(
+		() => ({
+			firstName: contact?.firstName ?? '',
+			lastName: contact?.lastName ?? '',
+			eventName: event.title,
+			eventDescription: event.description ?? '',
+			eventLocation: event.address
+				? formatAddress(event.address)
+				: 'No location provided',
+			eventLink: getEventPublicUrl({
+				eventId: event.id,
+				externalUrl: event.externalLandingPageUrl,
+				clientSlug: event.client.slug,
+			}),
+			eventStartDate: format(event.startDate, 'EEEE, MMMM d, yyyy'),
+			eventEndDate: format(event.endDate, 'EEEE, MMMM d, yyyy'),
+			eventStartTime: format(event.startDate, 'hh:mm aaa'),
+			eventEndTime: format(event.endDate, 'hh:mm aaa'),
+		}),
+		[
+			contact?.firstName,
+			contact?.lastName,
+			event.address,
+			event.client.slug,
+			event.description,
+			event.endDate,
+			event.externalLandingPageUrl,
+			event.id,
+			event.startDate,
+			event.title,
+		],
+	)
 
 	useEffect(() => {
 		adjustSize()
 	}, [adjustSize])
 
+	useEffect(() => {
+		if (fetcher.state === 'idle' && !fetcher.data) {
+			fetcher.load(`/api/communications/${communication.id}`)
+		}
+	}, [communication.id, fetcher])
+
+	useEffect(() => {
+		const maily = new Maily(
+			(communication.rawBody ||
+				communication.template.rawBody ||
+				{}) as JSONContent,
+		)
+		maily.setVariableValues(data)
+		maily.render().then(setPreviewHtml)
+	}, [communication.rawBody, communication.template.rawBody, data])
+
+	useEffect(() => {
+		if (
+			fetcherAction.state === 'idle' &&
+			fetcherAction.data?.status === 'success'
+		) {
+			setIsEditing(false)
+		}
+	}, [communication.id, fetcherAction])
+
 	if (!contact) {
 		return null
 	}
 
-	const html = Mustache.render(
-		communication.body || communication.template.body,
-		{
-			firstName: contact.firstName,
-			lastName: contact.lastName,
-			eventName: event.title,
-			eventDescription: event.description,
-			eventLocation: event.address
-				? formatAddress(event.address)
-				: 'No location provided',
-			eventLink: getEventPublicUrl(event.id, event.client.slug),
-			eventStartDate: format(event.startDate, 'EEEE, MMMM d, yyyy'),
-			eventEndDate: format(event.endDate, 'EEEE, MMMM d, yyyy'),
-			eventStartTime: format(event.startDate, 'hh:mm aaa'),
-			eventEndTime: format(event.endDate, 'hh:mm aaa'),
-		},
-	)
-
 	return (
 		<div className="space-y-4" key={communication.id}>
-			<div className="bg-white p-3 rounded-lg flex flex-col gap-3 h-full">
-				<div className="flex items-start justify-between">
+			<div
+				className={cn(
+					'bg-white p-3 border-2 border-transparent rounded-lg flex flex-col gap-3 h-full',
+					{
+						'border-emerald-500': fetcher.data?.email?.sentAt,
+					},
+				)}
+			>
+				<div className="flex items-start justify-between relative">
 					<div className="space-y-2">
 						{communication.template.type ? (
 							<Badge variant="primary" className="gap-1">
-								<MailOpenIcon className="h-5 w-5 text-white" />
+								<MailOpenIcon className="size-5 text-white" />
 								<span>{capitalCase(communication.template.type)}</span>
 							</Badge>
 						) : null}
-						<div className="flex items-center space-x-2">
-							<Mail02Icon className="h-5 w-5 text-gray-400" />
-							<span className="font-semibold">Subject:</span>
-							<span>
-								{communication.subject || communication.template.subject}
-							</span>
-						</div>
-						<div className="flex items-center space-x-2">
-							<SentIcon className="h-5 w-5 text-gray-400" />
-							<span className="font-semibold">from:</span>
-							<span className="flex items-center">
-								{`${user.firstName} ${user.lastName}`}
-								{emailAccount?.email ? (
-									<>
-										<ArrowLeft01Icon className="size-4" type="standard" />
-										{emailAccount.email}
-										<ArrowRight01Icon className="size-4" type="standard" />
-									</>
-								) : null}
-							</span>
-						</div>
-						<div className="flex items-center space-x-2">
-							<UserIcon className="h-5 w-5 text-gray-400" />
-							<span className="font-semibold">To:</span>
-							<span className="flex items-center">
-								{`${contact.firstName} ${contact.lastName}`}
-								<ArrowLeft01Icon className="size-4" type="standard" />
-								{`${contact.email}`}
-								<ArrowRight01Icon className="size-4" type="standard" />
-							</span>
-						</div>
-						<div className="flex items-center space-x-2">
-							<EyeIcon className="h-5 w-5 text-gray-400" />
-							<span className="font-semibold">Preview:</span>
-							<span>
-								{communication.previewText ||
-									communication.template.previewText}
-							</span>
-						</div>
 					</div>
-					<EditGuestCommunicationForm communication={communication} />
+					{communication.messageId ? (
+						<CheckmarkBadge01Icon
+							className="size-6 text-emerald-600"
+							variant="solid"
+						/>
+					) : (
+						<Button
+							variant="default"
+							type="button"
+							onClick={() => setIsEditing(prev => !prev)}
+						>
+							{isEditing ? 'Cancel' : `Edit email for ${contact.firstName}`}
+						</Button>
+					)}
 				</div>
-				<iframe
-					title="Email Preview"
-					srcDoc={html}
-					style={{width: '100%', border: 'none'}}
-					className="grow shrink-0"
-					sandbox="allow-same-origin allow-scripts"
-					ref={ref}
-					onLoad={adjustSize}
-				/>
+				{isEditing ? (
+					<EditGuestCommunicationForm communication={communication} />
+				) : (
+					<>
+						<div className="grid grid-cols-[auto_1fr]">
+							<div className="grid grid-cols-subgrid gap-x-3 col-span-full justify-start align-baseline mb-1">
+								<div className="flex items-center gap-2">
+									<Mail02Icon className="size-5 text-gray-400" />
+									<span className="font-semibold">Subject</span>
+								</div>
+								<span>
+									{communication.subject || communication.template.subject}
+								</span>
+							</div>
+							<div className="grid grid-cols-subgrid gap-x-3 col-span-full justify-start align-baseline mb-1">
+								<div className="flex items-center gap-2">
+									<SentIcon className="size-5 text-gray-400" />
+									<span className="font-semibold">from</span>
+								</div>
+								<div className="flex items-center overflow-scroll">
+									<span className="shrink-0">{`${user.firstName} ${user.lastName}`}</span>
+									{emailAccount?.email ? (
+										<div className="shrink-0 flex items-center text-sm">
+											<ArrowLeft01Icon className="size-4" type="standard" />
+											{emailAccount.email}
+											<ArrowRight01Icon className="size-4" type="standard" />
+										</div>
+									) : null}
+								</div>
+							</div>
+							<div className="grid grid-cols-subgrid gap-x-3 col-span-full justify-start align-baseline mb-1">
+								<div className="flex items-center gap-2">
+									<UserIcon className="size-5 text-gray-400" />
+									<span className="font-semibold">To</span>
+								</div>
+								<span className="flex items-center  overflow-scroll">
+									<span className="shrink-0">{`${contact.firstName} ${contact.lastName}`}</span>
+									<div className="flex items-center text-sm">
+										<ArrowLeft01Icon className="size-4" type="standard" />
+										{`${contact.email}`}
+										<ArrowRight01Icon className="size-4" type="standard" />
+									</div>
+								</span>
+							</div>
+							<div className="grid grid-cols-subgrid gap-x-3 col-span-full justify-start align-baseline mb-2">
+								<div className="flex items-center gap-2">
+									<EyeIcon className="size-5 text-gray-400" />
+									<span className="font-semibold">Preview</span>
+								</div>
+								<span>
+									{communication.previewText ||
+										communication.template.previewText}
+								</span>
+							</div>
+							<div className="flex items-center space-x-2 min-h-6">
+								{isLoading ? (
+									<Skeleton className="h-6 w-48" />
+								) : fetcher.data ? (
+									<Badge
+										variant={fetcher.data.email?.sentAt ? 'success' : 'warning'}
+										className="gap-1"
+									>
+										{fetcher.data.email?.sentAt ? (
+											<SentIcon className="size-5" />
+										) : (
+											<Clock01Icon className="size-5" />
+										)}
+										{fetcher.data.email?.sentAt ||
+										fetcher.data.communication.sendAt
+											? format(
+													fetcher.data.email?.sentAt ||
+														fetcher.data.communication?.sendAt ||
+														new Date(),
+													"MMM d, yyyy 'at' h:mm aaa",
+												)
+											: 'now'}
+									</Badge>
+								) : null}
+							</div>
+						</div>
+						<div className="rounded-lg bg-accent">
+							<iframe
+								title="Email Preview"
+								srcDoc={previewHtml}
+								className="grow shrink-0 mx-auto border my-2 rounded-lg bg-white"
+								sandbox="allow-same-origin allow-scripts"
+								ref={ref}
+								onLoad={adjustSize}
+							/>
+						</div>
+					</>
+				)}
 			</div>
 		</div>
 	)

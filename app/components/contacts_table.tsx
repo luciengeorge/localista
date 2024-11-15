@@ -1,16 +1,14 @@
 import {
 	AddCircleIcon,
-	ArrowDown01Icon,
 	FilterHorizontalIcon,
 	ViewIcon,
 	ViewOffIcon,
 } from '@hugeicons/react'
 import {CustomFieldDataType, type CustomField} from '@prisma/client'
-import {Link, useFetcher} from '@remix-run/react'
+import {useFetcher} from '@remix-run/react'
 import diff from 'arr-diff'
 import {capitalCase} from 'change-case'
 import {useCallback, useEffect, useRef, useState} from 'react'
-import {match} from 'ts-pattern'
 import {
 	TOGGLE_COLUMN_INTENT,
 	type action as contactsAction,
@@ -68,9 +66,8 @@ export function ContactsTable({
 		Pick<CustomField, 'id' | 'name' | 'label' | 'datatype'>
 	>
 	children?: React.ReactNode
-	actions?: Array<Action>
+	actions: Action[]
 }) {
-	const [contactId, setContactId] = useState<string | null>(null)
 	const [indeterminate, setIndeterminate] = useState(false)
 	const [checked, setChecked] = useState(false)
 	const [selectedContactIds, setSelectedContactIds] = useState<string[]>([])
@@ -112,10 +109,6 @@ export function ContactsTable({
 		[fetcher, selectedColumns],
 	)
 
-	useEffect(() => {
-		console.log(selectedColumns)
-	}, [selectedColumns])
-
 	function toggleAll() {
 		const newIds = computeNewIds({
 			checked,
@@ -142,48 +135,22 @@ export function ContactsTable({
 
 	return (
 		<>
-			<div className="lg:flex lg:items-center justify-between my-2 gap-10 md:space-y-3 lg:space-y-0">
-				<div className="flex flex-col md:flex-row items-start md:items-center grow gap-3">
-					<div className="md:max-w-sm lg:max-w-md xl:max-w-lg w-full md:w-auto grow">
+			<div className="lg:flex lg:items-center justify-between my-2 gap-10 space-y-3 lg:space-y-0">
+				<div className="flex flex-col lg:flex-row items-start lg:items-center grow gap-3">
+					<div className="lg:max-w-md xl:max-w-lg w-full lg:w-auto grow shrink-0">
 						<SearchForm />
 					</div>
 
-					<ContactsBulkActions selectedContactIds={selectedContactIds} />
+					<ContactsBulkActions
+						selectedContactIds={selectedContactIds}
+						actions={actions}
+					/>
 				</div>
-				<div className="mt-4 md:mt-0 flex gap-3 shrink-0 justify-end">
-					{actions.length > 0 ? (
-						<DropdownMenu>
-							<DropdownMenuTrigger
-								className={cn(buttonVariants({variant: 'default'}), 'gap-3')}
-							>
-								<span>More</span> <ArrowDown01Icon className="size-3" />
-							</DropdownMenuTrigger>
-							<DropdownMenuContent>
-								{actions.map((action, index) => (
-									<DropdownMenuItem
-										key={action.id}
-										asChild
-										className="cursor-pointer"
-									>
-										{match(action)
-											.with({type: 'link'}, ({to, text, id}) => (
-												<Link to={to}>{text}</Link>
-											))
-											.with({type: 'button'}, ({text, onClick, id}) => (
-												<button type="button" onClick={onClick}>
-													{text}
-												</button>
-											))
-											.exhaustive()}
-									</DropdownMenuItem>
-								))}
-							</DropdownMenuContent>
-						</DropdownMenu>
-					) : null}
+				<div className="mt-4 lg:mt-0 flex gap-3 shrink-0 justify-end">
 					<DropdownMenu>
 						<DropdownMenuTrigger
 							className={cn(
-								buttonVariants({variant: 'outline'}),
+								buttonVariants({variant: 'default'}),
 								'gap-3 hidden md:flex',
 							)}
 						>
@@ -198,7 +165,7 @@ export function ContactsTable({
 								<DropdownMenuItem
 									asChild
 									key={column}
-									className="justify-between w-full gap-3"
+									className="justify-between w-full gap-3 hover:bg-secondary-100"
 									onSelect={handleOnClick}
 								>
 									<button type="button" data-value={column}>
@@ -286,7 +253,7 @@ export function ContactsTable({
 										<TableHead className="th" scope="col">
 											<Button
 												variant="link"
-												className="gap-2 px-0"
+												className="px-0"
 												onClick={() => setCustomFieldDialogOpen(true)}
 											>
 												<span className="">Add column</span>{' '}
@@ -301,7 +268,6 @@ export function ContactsTable({
 											key={contact.id}
 											contact={contact}
 											page={pagination.currentPage}
-											setContactId={setContactId}
 											visibleColumns={visibleColumns}
 											selectedContactIds={selectedContactIds}
 											setSelectedContactIds={setSelectedContactIds}
@@ -321,7 +287,7 @@ export function ContactsTable({
 					</div>
 				</div>
 			)}
-			<ContactPanel contactId={contactId} setContactId={setContactId} />
+			<ContactPanel />
 			<CustomFieldFormDialog
 				open={customFieldDialogOpen}
 				setOpen={setCustomFieldDialogOpen}

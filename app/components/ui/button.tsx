@@ -5,7 +5,7 @@ import * as React from 'react'
 import {cn} from '~/utils/misc.tsx'
 
 const buttonVariants = cva(
-	'inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:!outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50',
+	'inline-flex gap-3 items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:!outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50',
 	{
 		variants: {
 			variant: {
@@ -17,11 +17,13 @@ const buttonVariants = cva(
 				destructive:
 					'bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90',
 				outline:
-					'border border-input bg-background !text-primary shadow-sm hover:bg-white/50',
+					'border border-input bg-background !text-primary shadow-sm hover:bg-accent',
+				outlineMuted:
+					'border border-gray-500 bg-transparent !text-secondary shadow-sm hover:bg-accent',
 				secondary:
-					'bg-white/50 text-secondary-700 shadow-sm hover:bg-primary hover:text-white',
-				ghost: 'hover:bg-white/50 hover:text-accent-foreground',
-				link: 'text-primary hover:text-primary-700',
+					'bg-secondary text-secondary-100 shadow-sm hover:bg-secondary-900 hover:text-white',
+				ghost: 'hover:bg-accent hover:text-accent-foreground',
+				link: 'text-secondary-700 hover:text-primary',
 				linkDestructive: 'text-destructive hover:text-destructive-700',
 			},
 			size: {

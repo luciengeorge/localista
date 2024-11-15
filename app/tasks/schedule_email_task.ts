@@ -1,7 +1,4 @@
 import {
-	Reference,
-	Relativeness,
-	TemplateType,
 	type Address,
 	type Client,
 	type Contact,
@@ -12,6 +9,7 @@ import {
 	type User,
 } from '@prisma/client'
 import {task} from '@trigger.dev/sdk/v3'
+import {differenceInSeconds} from 'date-fns'
 import {computeSendAt} from '~/utils/campaign.server'
 import {prisma} from '~/utils/db.server'
 import {sendEmailTask} from './send_email_task'
@@ -45,7 +43,12 @@ type ScheduleEmailTaskPayload = {
 	guest: GuestType
 	event: Pick<
 		Event,
-		'id' | 'title' | 'description' | 'startDate' | 'endDate'
+		| 'id'
+		| 'title'
+		| 'description'
+		| 'startDate'
+		| 'endDate'
+		| 'externalLandingPageUrl'
 	> & {
 		address: Pick<
 			Address,
@@ -66,38 +69,19 @@ export const scheduleEmailTask = task({
 
 		for (const communication of guest.communications) {
 			const template = communication.template
-			const invitationCommunication =
-				communication.template.type !== TemplateType.INVITATION &&
-				communication.template.relativeness === Relativeness.IN &&
-				communication.template.reference === Reference.INVITATION_EMAIL
-					? guest.communications.find(
-							c => c.template.type === TemplateType.INVITATION,
-						)
-					: undefined
-
-			const followUpCommunication =
-				communication.template.type !== TemplateType.INVITATION &&
-				communication.template.relativeness === Relativeness.IN &&
-				communication.template.reference === Reference.FOLLOW_UP_EMAIL
-					? guest.communications.find(
-							c => c.template.type === TemplateType.FOLLOW_UP,
-						)
-					: undefined
 			const sendAt = await computeSendAt({
-				template,
-				event,
-				invitationCommunication,
-				followUpCommunication,
+				communicationId: communication.id,
 			})
+
 			if (!sendAt) {
-				void sendEmailTask.trigger({
+				await sendEmailTask.trigger({
 					guest,
 					event,
 					template,
 					user,
 				})
 			} else {
-				const result = await sendEmailTask.trigger(
+				const result = await sendEmailTask.triggerAndWait(
 					{
 						guest,
 						event,
@@ -106,9 +90,11 @@ export const scheduleEmailTask = task({
 					},
 					{
 						delay: sendAt,
+						ttl:
+							Math.abs(differenceInSeconds(sendAt, new Date())) + 60 * 60 * 24,
 					},
 				)
-				if (result.id) {
+				if (result.id && result.ok) {
 					await prisma.communication.update({
 						where: {
 							id: communication.id,

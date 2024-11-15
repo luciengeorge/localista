@@ -5,7 +5,7 @@
 	overflow-x: auto;
 
 	& th {
-		@apply bg-white/50;
+		@apply bg-accent font-heading;
 	}
 
 	& tr {
@@ -32,26 +32,43 @@
 	}
 }
 
-@container table (max-width: 400px) {
+/* @container table (max-width: 400px) {
+	table,
+	thead,
+	tbody,
+	th,
+	td,
+	tr {
+		@apply !block;
+	}
+	table {
+		@apply !border-separate border-spacing-3;
+	}
 	td::before {
 		content: attr(data-label);
 	}
 
 	td {
 		display: flex;
-		align-items: center;
+		flex-direction: column;
+		align-items: start;
 		justify-content: space-between;
 		border-bottom: none;
+		@apply bg-accent;
 	}
 
 	td:first-child {
-		@apply bg-white/50;
+		@apply rounded-t-lg bg-secondary-100;
+	}
+
+	td:last-child {
+		@apply rounded-b-lg !bg-accent;
 	}
 
 	th {
 		display: none;
 	}
-}
+} */
 
 .td {
 	&:first-child {
@@ -62,7 +79,7 @@
 	}
 
 	&:last-child {
-		@apply sticky-col sticky-col-right relative whitespace-nowrap bg-background py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-8 lg:pr-8;
+		@apply sticky-col sticky-col-right relative whitespace-nowrap bg-background py-4 pl-3 pr-4 text-right text-sm font-medium backdrop-blur backdrop-filter sm:pr-8 lg:pr-8;
 	}
 }
 

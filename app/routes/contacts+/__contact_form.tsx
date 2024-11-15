@@ -20,7 +20,6 @@ import {
 } from '@prisma/client'
 import {type ActionFunctionArgs} from '@remix-run/node'
 import {Link, data, useActionData} from '@remix-run/react'
-import {captureException} from '@sentry/remix'
 import {AnimatePresence, motion} from 'framer-motion'
 import {ParseError, parsePhoneNumber} from 'libphonenumber-js/min'
 import {isValidPhoneNumber} from 'react-phone-number-input'
@@ -47,6 +46,7 @@ import {
 import {Separator} from '~/components/ui/separator'
 import {captureError} from '~/utils/appsignal.client'
 import {requireUser} from '~/utils/auth.server'
+import {EmailSchema} from '~/utils/auth_schemas'
 import {
 	createToastHeaders,
 	redirectWithToast,
@@ -74,7 +74,7 @@ export const CustomFieldSchema = z.object({
 
 export const ContactFormSchema = z.object({
 	preferredCommunicationChannel: z.nativeEnum(Channel),
-	email: z.string().email(),
+	email: EmailSchema,
 	firstName: z.string(),
 	lastName: z.string(),
 	birthdate: z.string().optional(),
@@ -125,11 +125,11 @@ function getParsedPhoneNumber(phone?: string | null) {
 	try {
 		return parsePhoneNumber(phone)
 	} catch (error) {
+		captureError(error)
 		if (error instanceof ParseError) {
 			return null
 		}
-		captureError(error)
-		captureException(error)
+
 		throw error
 	}
 }
@@ -153,7 +153,7 @@ export const action = serverOnly$(async function ({
 				: null
 			if (event && event.clientId !== client.id) {
 				ctx.addIssue({
-					path: ['eventId'],
+					path: [''],
 					message: 'Event not found',
 					code: z.ZodIssueCode.custom,
 				})
@@ -238,6 +238,7 @@ export const action = serverOnly$(async function ({
 
 			return {
 				...data,
+				event,
 				description: data.description || '',
 				instagramHandle: data.instagramHandle?.startsWith('@')
 					? data.instagramHandle.substring(1)
@@ -271,7 +272,8 @@ export const action = serverOnly$(async function ({
 			},
 		)
 	}
-	const {id, customFields, eventId, contactId, ...rest} = submission.value
+	const {id, customFields, eventId, contactId, event, ...rest} =
+		submission.value
 
 	await prisma
 		.$transaction(async () => {
@@ -302,17 +304,17 @@ export const action = serverOnly$(async function ({
 					)
 				})
 
-			if (contact?.id && eventId) {
+			if (contact?.id && event?.id) {
 				await prisma.guest.upsert({
 					where: {
 						eventId_contactId: {
-							eventId,
+							eventId: event.id,
 							contactId: contact.id,
 						},
 					},
 					create: {
 						contactId: contact.id,
-						eventId,
+						eventId: event.id,
 						channel: contact.preferredCommunicationChannel,
 					},
 					update: {
@@ -356,7 +358,7 @@ export const action = serverOnly$(async function ({
 			)
 		})
 
-	if (eventId) {
+	if (event?.id) {
 		return await redirectWithToast(`/events/${eventId}/guests`, {
 			description: `Guest added successfully`,
 			status: 'success',
@@ -407,12 +409,16 @@ export function ContactForm({
 			customFields:
 				(contact?.client?.customFields || clientCustomFields)?.map(
 					customField => {
-						const contactCustomField = customField.contactCustomFields?.[0]
+						const contactCustomField = customField.contactCustomFields?.find(
+							contactCustomFieldData =>
+								contactCustomFieldData.contactId === contact?.id,
+						)
 						const contactCustomFieldData = parseCustomFieldData({
 							datatype: customField.datatype,
-							defaultData: isObjectEmpty(contactCustomField?.data)
-								? customField.defaultData
-								: contactCustomField!.data,
+							defaultData:
+								isObjectEmpty(contactCustomField?.data) && contact?.id
+									? customField.defaultData
+									: contactCustomField?.data || {},
 						})
 						const customFieldData = parseCustomFieldData(customField)
 						return {
@@ -424,7 +430,7 @@ export function ContactForm({
 									contactCustomFieldData.datatype ===
 									CustomFieldDataType.DATETIME
 										? contactCustomFieldData.value?.slice(0, 16)
-										: contactCustomFieldData.value,
+										: contactCustomFieldData.value?.toString(),
 								datatype: customField.datatype,
 								...(contactCustomFieldData.datatype ===
 								CustomFieldDataType.MONEY
@@ -454,14 +460,19 @@ export function ContactForm({
 	return (
 		<div className="flex items-start w-full">
 			<div className="mt-3 sm:mt-0 text-left w-full">
-				<DialogHeader className="flex-row items-center gap-3 mb-3">
-					<div className="flex size-12 flex-shrink-0 items-center justify-center rounded-full bg-primary-100 sm:mx-0 sm:h-10 sm:w-10">
+				<div className="sm:flex sm:items-center">
+					<div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-secondary-100 sm:mx-0">
 						<Icon className="size-6 text-primary-600" aria-hidden="true" />
 					</div>
-					<DialogTitle className="!m-0">
-						{contact ? 'Edit your contact info' : 'Add a contact'}
-					</DialogTitle>
-				</DialogHeader>
+					<div className="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left">
+						<DialogHeader>
+							<DialogTitle>
+								{contact ? 'Edit your contact info' : 'Add a contact'}
+							</DialogTitle>
+						</DialogHeader>
+					</div>
+				</div>
+
 				<div className="mt-2">
 					<Form method="POST" {...getFormProps(form)}>
 						<input
@@ -482,7 +493,7 @@ export function ContactForm({
 							/>
 						) : null}
 						<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
-							<div>
+							<div className="order-2 md:order-1">
 								<Label htmlFor={fields.preferredCommunicationChannel.id}>
 									Preferred Communication Channel
 								</Label>
@@ -544,7 +555,7 @@ export function ContactForm({
 									/>
 								</InputErrorWrapper>
 							</div>
-							<div className="flex items-center justify-center">
+							<div className="flex items-center justify-center order-1 md:order-2">
 								{contact ? (
 									<ContactAvatar contact={contact} className="size-20" />
 								) : null}
@@ -660,14 +671,14 @@ export function ContactForm({
 						<DialogFooter className="mt-3">
 							<div className="flex justify-end gap-3">
 								<Link
-									className="mt-3 inline-flex justify-center items-center rounded-md bg-white px-3 py-2 text-sm font-semibold !text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:col-start-1 sm:mt-0"
+									className="inline-flex justify-center items-center rounded-md bg-white px-3 py-2 text-sm font-semibold !text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:col-start-1 sm:mt-0"
 									to={referrer}
 								>
 									Cancel
 								</Link>
 								<Button
 									disabled={isPending}
-									className="flex items-center gap-3 transition-all"
+									className="transition-all"
 									variant={
 										Boolean(form.errors?.length) ||
 										Boolean(fields.firstName.errors?.length) ||

@@ -8,7 +8,6 @@ import {
 	type Template,
 	type User,
 } from '@prisma/client'
-import {captureException} from '@sentry/remix'
 import {task} from '@trigger.dev/sdk/v3'
 import {format, getTime} from 'date-fns'
 import {convert} from 'html-to-text'
@@ -49,7 +48,12 @@ type SendEmailTaskPayload = {
 	guest: GuestType
 	event: Pick<
 		Event,
-		'id' | 'title' | 'description' | 'startDate' | 'endDate'
+		| 'id'
+		| 'title'
+		| 'description'
+		| 'startDate'
+		| 'endDate'
+		| 'externalLandingPageUrl'
 	> & {
 		address: Pick<
 			Address,
@@ -83,7 +87,12 @@ export const sendEmailTask = task({
 				eventStartTime: getTime(event.startDate),
 				eventEndTime: getTime(event.endDate),
 				eventLocation: event.address ? formatAddress(event.address) : 'TBD',
-				eventLink: getEventPublicUrl(event.id, event.client.slug, guest.token),
+				eventLink: getEventPublicUrl({
+					eventId: event.id,
+					clientSlug: event.client.slug,
+					token: guest.token,
+					externalUrl: event.externalLandingPageUrl,
+				}),
 			})
 
 			const name = `${user.firstName} ${user.lastName}`
@@ -102,17 +111,21 @@ export const sendEmailTask = task({
 				previewText: template.previewText || undefined,
 				accountId: user.emailAccount.accountId,
 			})
+
 			if ('error' in response) {
-				setAppsignalError(response.error)
-				captureException(response.error)
+				await prisma.event.update({
+					where: {id: event.id},
+					data: {campaignSentAt: null},
+				})
+				setAppsignalError(response)
 				return
 			}
-			const email = await saveEmailToDbTask.triggerAndWait({
+			const result = await saveEmailToDbTask.triggerAndWait({
 				messageId: response.messageId,
 				accountId: user.emailAccount.accountId,
 				userId: user.id,
 			})
-			if (!email) return
+			if (!result.ok || !result.output) return
 
 			await prisma.communication
 				.update({
@@ -123,7 +136,7 @@ export const sendEmailTask = task({
 						},
 					},
 					data: {
-						messageId: email.id,
+						messageId: result.output.id,
 						body: renderedHtml,
 						rawBody: template.rawBody || undefined,
 						subject: template.subject,
@@ -132,11 +145,9 @@ export const sendEmailTask = task({
 				})
 				.catch(e => {
 					setAppsignalError(e)
-					captureException(e)
 				})
 		} catch (e) {
 			setAppsignalError(e)
-			captureException(e)
 		}
 	},
 })

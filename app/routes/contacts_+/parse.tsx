@@ -45,7 +45,6 @@ async function parseCSV(content: string): Promise<CsvParserResult> {
 			) {
 				return value
 			}
-
 			return castValue(value)
 		},
 		encoding: 'utf-8' as BufferEncoding,

@@ -100,7 +100,7 @@ export function CustomFieldFormDialog({
 		<Dialog open={open} onOpenChange={setOpen}>
 			<DialogContent>
 				<div className="sm:flex sm:items-center">
-					<div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-background sm:mx-0 sm:h-10 sm:w-10">
+					<div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-secondary-100 sm:mx-0">
 						<ColumnInsertIcon
 							className="h-6 w-6 text-primary"
 							aria-hidden="true"
@@ -269,7 +269,7 @@ export function CustomFieldFormDialog({
 						>
 							Cancel
 						</Button>
-						<Button disabled={isPending} className="gap-3 items-center">
+						<Button disabled={isPending}>
 							<span>Save</span> <Spinner active={isLoading} />
 						</Button>
 					</div>

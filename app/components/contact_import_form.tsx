@@ -44,6 +44,7 @@ export const ImportContactSchema = z.object({
 	}, 'Invalid match between rows and fields'),
 	redirectTo: z.string().optional().nullable(),
 	eventId: z.string().optional(),
+	ignoredColumns: z.array(z.string()),
 })
 
 export type MatchesControl = {
@@ -57,10 +58,14 @@ export function ContactImportForm({
 	records,
 	matches,
 	columns,
+	ignoredColumns,
+	setIgnoredColumns,
 }: {
 	records: CsvParserResult['records']
 	matches: z.infer<typeof MatchesSchema>
 	columns: string[]
+	ignoredColumns: string[]
+	setIgnoredColumns: React.Dispatch<React.SetStateAction<string[]>>
 }) {
 	const actionData = useActionData<typeof action>()
 	const [searchParams] = useSearchParams()
@@ -90,12 +95,22 @@ export function ContactImportForm({
 				rows={records}
 				matches={matchesControl}
 				columns={columns}
+				ignoredColumns={ignoredColumns}
+				setIgnoredColumns={setIgnoredColumns}
 			/>
 			<Form {...getFormProps(form)} method="POST">
 				<input {...getInputProps(fields.redirectTo, {type: 'hidden'})} />
 				<input {...getInputProps(fields.eventId, {type: 'hidden'})} />
 				<AuthenticityTokenInput />
 				<HoneypotInputs />
+				{ignoredColumns.map((column, index) => (
+					<input
+						type="hidden"
+						value={column}
+						key={column}
+						name={`ignoredColumns[${index}]`}
+					/>
+				))}
 				<Field
 					inputProps={{...getInputProps(fields.rows, {type: 'hidden'})}}
 					labelProps={{htmlFor: fields.rows.id}}
@@ -103,7 +118,10 @@ export function ContactImportForm({
 					errorWrapperClassName="min-h-0 !p-0"
 				/>
 				<Field
-					inputProps={{...getInputProps(fields.matches, {type: 'hidden'})}}
+					inputProps={{
+						...getInputProps(fields.matches, {type: 'hidden'}),
+						defaultValue: matchesControl.value,
+					}}
 					labelProps={{htmlFor: fields.matches.id}}
 					errors={fields.matches.errors}
 					errorWrapperClassName="min-h-0 !p-0"
@@ -112,11 +130,7 @@ export function ContactImportForm({
 					<ErrorList errors={form.errors} />
 				</InputErrorWrapper>
 				<div className="flex justify-end w-full">
-					<Button
-						type="submit"
-						disabled={isPending}
-						className="flex gap-3 items-center"
-					>
+					<Button type="submit" disabled={isPending}>
 						Import <Spinner active={isLoading} />
 					</Button>
 				</div>

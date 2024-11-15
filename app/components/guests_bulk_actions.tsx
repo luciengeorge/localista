@@ -42,7 +42,7 @@ export function GuestsBulkActions({
 	const contactsPath = ['/contacts', searchParams.toString()].join('?')
 
 	return (
-		<div className="flex items-center justify-center h-9">
+		<div className="flex items-center sm:justify-center h-9">
 			<Menubar>
 				<MenubarMenu>
 					<MenubarTrigger className="cursor-pointer">

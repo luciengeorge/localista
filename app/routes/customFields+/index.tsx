@@ -52,6 +52,10 @@ export const CustomFieldFormDataSchema = z.union(
 				.or(z.literal(CustomFieldDataType.PHONE)),
 			value: z.string().optional(),
 		}),
+		z.object({
+			datatype: z.literal(CustomFieldDataType.BOOLEAN),
+			value: z.boolean().optional(),
+		}),
 	],
 	{
 		errorMap: () => {
@@ -109,7 +113,11 @@ export async function action({request}: ActionFunctionArgs) {
 						})
 						return z.NEVER
 					}
-					if (!customFieldData.value && customFieldData.currency) {
+					if (
+						customFieldData.value !== 0 &&
+						!customFieldData.value &&
+						customFieldData.currency
+					) {
 						ctx.addIssue({
 							path: ['customField', 'value'],
 							message: 'Default value is required for money fields.',
