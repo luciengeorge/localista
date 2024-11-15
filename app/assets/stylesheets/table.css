@@ -32,7 +32,15 @@
 	}
 }
 
-@container table (max-width: 400px) {
+/* @container table (max-width: 400px) {
+	table,
+	thead,
+	tbody,
+	th,
+	td,
+	tr {
+		@apply !block;
+	}
 	table {
 		@apply !border-separate border-spacing-3;
 	}
@@ -60,7 +68,7 @@
 	th {
 		display: none;
 	}
-}
+} */
 
 .td {
 	&:first-child {
