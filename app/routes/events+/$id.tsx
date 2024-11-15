@@ -46,7 +46,12 @@ import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {formatAddress} from '~/utils/event_address'
 import {validatePostRequest} from '~/utils/forms.server'
-import {cn, formatTime, getAbbreviation} from '~/utils/misc'
+import {
+	cn,
+	formatTime,
+	getAbbreviation,
+	getLocaleFromRequest,
+} from '~/utils/misc'
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 
@@ -106,11 +111,9 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	invariantResponse(id, 'Event ID is required', {status: 400})
 
 	const {client, user} = await requireUser(request)
-	const acceptLanguage = request.headers.get('accept-language')
-	const locale = acceptLanguage ? acceptLanguage.split(',')[0] : 'en-US'
-
+	const locale = getLocaleFromRequest(request)
 	const event = await prisma.event.findUnique({
-		where: {id: id, ...(user.admin ? {} : {clientId: client.id})},
+		where: {id, ...(user.admin ? {} : {clientId: client.id})},
 		omit: {
 			createdAt: true,
 			updatedAt: true,
@@ -417,7 +420,7 @@ export default function EventPDP() {
 											onLoad={() => setImageLoaded(true)}
 											loading="lazy"
 											className={cn(
-												'w-full h-full object-contain object-center rounded-lg',
+												'w-full h-full object-cover object-center rounded-lg',
 												{
 													'animate-bg-pulse': !imageLoaded,
 												},

@@ -5,19 +5,15 @@
 SCRIPT_PATH=$(pwd)
 SCHEMA_RELATIVE_PATH="prisma/schema.prisma"
 OUTPUT_FOLDER_RELATIVE_PATH="tmp"
-OUTPUT_BASE_FILE_NAME="schema-formatted"
-OUTPUT_FILE_NAME_EXT=".prisma"
+OUTPUT_BASE_FILE_NAME="schema-formatted.prisma"
 
-# Copy the contents of the prisma schema and modify it
-formatted_schema=$(cat "$SCRIPT_PATH/$SCHEMA_RELATIVE_PATH" | grep -v '^@@index' | \
-grep -v 'previewFeatures = \[.*\]')
+OUTPUT_PATH="$SCRIPT_PATH/${OUTPUT_FOLDER_RELATIVE_PATH}/schema-formatted.prisma"
 
-counter=0
-OUTPUT_PATH="$SCRIPT_PATH/$OUTPUT_FOLDER_RELATIVE_PATH/$OUTPUT_BASE_FILE_NAME$OUTPUT_FILE_NAME_EXT"
-while [ -e "$OUTPUT_PATH" ]; do
-    OUTPUT_PATH="$SCRIPT_PATH/$OUTPUT_FOLDER_RELATIVE_PATH/$OUTPUT_BASE_FILE_NAME-$counter$OUTPUT_FILE_NAME_EXT"
-    ((counter++))
-done
+formatted_schema=$(cat "$SCRIPT_PATH/$SCHEMA_RELATIVE_PATH" | grep -v '^\s*@@index' | \
+grep -v 'previewFeatures = \[.*\]' | grep -v 'extensions = \[.*\]' | grep -v '^//')
 
+rm -f "$OUTPUT_PATH"
 echo "$formatted_schema" > "$OUTPUT_PATH"
-echo "Formatted schema saved to $OUTPUT_PATH"
+
+xclip -sel clip < "$OUTPUT_PATH"
+echo "Formatted schema saved to $OUTPUT_PATH and copied to clipboard!"
