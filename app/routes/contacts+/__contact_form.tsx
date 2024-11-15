@@ -276,8 +276,8 @@ export const action = serverOnly$(async function ({
 		submission.value
 
 	await prisma
-		.$transaction(async () => {
-			const contact = await prisma.contact
+		.$transaction(async tx => {
+			const contact = await tx.contact
 				.upsert({
 					where: {id},
 					create: {
@@ -305,7 +305,7 @@ export const action = serverOnly$(async function ({
 				})
 
 			if (contact?.id && event?.id) {
-				await prisma.guest.upsert({
+				await tx.guest.upsert({
 					where: {
 						eventId_contactId: {
 							eventId: event.id,
@@ -325,7 +325,7 @@ export const action = serverOnly$(async function ({
 
 			await Promise.all(
 				customFields.map(customField => {
-					return prisma.contactCustomField.upsert({
+					return tx.contactCustomField.upsert({
 						where: {
 							id:
 								customField.contactCustomFieldId ||

@@ -1,6 +1,6 @@
 import {CheckmarkBadge01Icon, type HugeiconsProps} from '@hugeicons/react'
 import {useSpinDelay} from 'spin-delay'
-import {icons, type LoaderReturnType} from '~/routes/settings+/index'
+import {icons, type LoaderReturnType} from '~/routes/settings+/integrations'
 import {cn, useIsPending} from '~/utils/misc'
 import {Form} from './forms'
 import {ProviderNameSchema} from './provider_connection_form'
@@ -22,7 +22,7 @@ export function Connection({
 	const isLoading = useSpinDelay(isPending)
 
 	return (
-		<Card>
+		<Card className="flex items-center justify-between">
 			<CardHeader>
 				<div className="flex items-center gap-3">
 					<div
@@ -50,7 +50,7 @@ export function Connection({
 					</div>
 				</div>
 			</CardHeader>
-			<CardContent className="flex items-center justify-end">
+			<CardContent className="flex items-end justify-end h-full !p-2 sm:!p-6">
 				<Form method="POST" action={`/auth/${connection.providerName}/delete`}>
 					<Button type="submit" variant="linkDestructive" disabled={isPending}>
 						Disconnect <Spinner active={isLoading} />

@@ -12,7 +12,7 @@ import {validatePostRequest} from '~/utils/forms.server'
 
 export async function loader({request}: LoaderFunctionArgs) {
 	await requireUser(request)
-	return redirect('/settings/users')
+	return redirect('/settings/members')
 }
 
 export async function action({request, params}: ActionFunctionArgs) {
@@ -26,13 +26,13 @@ export async function action({request, params}: ActionFunctionArgs) {
 			where: {id: userId},
 		})
 		.catch(async () => {
-			throw await redirectWithToast('/settings/users', {
+			throw await redirectWithToast('/settings/members', {
 				title: 'User not found',
 				description: 'Could not delete user',
 				status: 'error',
 			})
 		})
-	return await redirectWithToast('/settings/users', {
+	return await redirectWithToast('/settings/members', {
 		description: 'User successfully deleted',
 		status: 'success',
 	})

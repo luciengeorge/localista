@@ -1,6 +1,6 @@
 import {Alert01Icon} from '@hugeicons/react'
 import {match} from 'ts-pattern'
-import {icons} from '~/routes/settings+'
+import {icons} from '~/routes/settings+/integrations'
 import {cn} from '~/utils/misc'
 import {CustomerIoOnboarding} from './customer_io_onboarding'
 import {
@@ -18,7 +18,7 @@ export function MissingProvider({provider}: {provider: string}) {
 	>
 
 	return (
-		<Card className="justify-between flex flex-col">
+		<Card className="flex items-center justify-between">
 			<CardHeader>
 				<div className="flex items-center gap-3">
 					<div
@@ -43,7 +43,7 @@ export function MissingProvider({provider}: {provider: string}) {
 					</div>
 				</div>
 			</CardHeader>
-			<CardContent className="flex items-center justify-end">
+			<CardContent className="flex items-end justify-end h-full !p-2 sm:!p-6">
 				{match(providerName)
 					.with(EMAIL_PROVIDER_NAME, () => (
 						<ProviderConnectionForm

@@ -296,7 +296,7 @@ export function GuestDetailsSheet() {
 							<TabsContent
 								key="about-tab-content"
 								value="about"
-								className="flex flex-col justify-between outline-none !h-[0px] data-[state=active]:h-1/2 data-[state=active]:grow"
+								className="flex flex-col justify-between outline-none mt-0 !h-[0px] data-[state=active]:mt-2 data-[state=active]:h-1/2 data-[state=active]:grow"
 							>
 								<>
 									<ScrollArea className="w-full h-1/2 flex-grow">
@@ -713,7 +713,7 @@ export function GuestDetailsSheet() {
 							<TabsContent
 								key="notes-tab-content"
 								value="notes"
-								className="flex flex-col justify-between outline-none !h-[0px] data-[state=active]:h-1/2 data-[state=active]:grow"
+								className="flex flex-col justify-between outline-none mt-0 !h-[0px] data-[state=active]:mt-2 data-[state=active]:h-1/2 data-[state=active]:grow"
 							>
 								<>
 									<ScrollArea className="w-full h-1/2 flex-grow">
@@ -763,7 +763,7 @@ export function GuestDetailsSheet() {
 							<TabsContent
 								key="conversations-tab-content"
 								value="conversations"
-								className="flex flex-col justify-between outline-none !h-[0px] data-[state=active]:h-1/2 data-[state=active]:grow"
+								className="flex flex-col justify-between outline-none mt-0 !h-[0px] data-[state=active]:mt-2 data-[state=active]:h-1/2 data-[state=active]:grow"
 							>
 								<ScrollArea className="w-full h-1/2 flex-grow">
 									<div className="flex flex-col gap-y-2">
@@ -807,9 +807,31 @@ export function GuestDetailsSheet() {
 												<p className="text-center">No conversations found</p>
 												{guest?.checkedIn ? (
 													<p className="text-center text-xs font-light text-secondary mb-4">
-														get started by creating a conversation
+														get started by creating a{' '}
+														<button
+															type="button"
+															disabled={
+																conversationCreateFetcher.state !== 'idle'
+															}
+															className="outline-none text-xs inline text-primary hover:opacity-85 transition-opacity"
+															onClick={conversationCreateSubmit}
+														>
+															new
+														</button>{' '}
+														conversation
 													</p>
-												) : null}
+												) : (
+													<p className="text-center text-xs text-secondary mt-1">
+														<button
+															type="button"
+															className="outline-none text-xs inline text-primary hover:opacity-85 transition-opacity"
+															onClick={() => setCurrentTab('about')}
+														>
+															check-in
+														</button>{' '}
+														this guest before creating a conversation
+													</p>
+												)}
 											</div>
 										)}
 									</div>

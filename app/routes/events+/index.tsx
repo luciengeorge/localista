@@ -216,14 +216,22 @@ export default function Events() {
 							))}
 							<Link
 								to="/events/new"
-								className="text-left hover:shadow rounded-xl transition-shadow"
+								className="text-left rounded-xl hover:scale-105 hover:shadow-xl group transition-all transform-gpu"
 							>
 								<Card className="h-full">
-									<div className="w-full h-full bg-gradient-to-br from-secondary-100 to-secondary-50 rounded-xl flex items-center justify-center">
+									<div className="w-full h-full bg-gradient-to-br from-secondary-100 to-secondary-50 rounded-xl flex flex-col items-center justify-center transition-all transform-gpu">
 										<CalendarAdd02Icon
-											className="size-1/4 text-primary"
+											className="size-1/4 text-secondary-700 group-hover:text-primary transition-all transform-gpu"
 											variant="solid"
 										/>
+										<span
+											className={cn(
+												buttonVariants({variant: 'link'}),
+												'text-xl font-semibold !p-0 group-hover:text-primary transition-all transform-gpu',
+											)}
+										>
+											Create event
+										</span>
 									</div>
 								</Card>
 							</Link>
