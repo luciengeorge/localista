@@ -33,19 +33,28 @@
 }
 
 @container table (max-width: 400px) {
+	table {
+		@apply !border-separate border-spacing-3;
+	}
 	td::before {
 		content: attr(data-label);
 	}
 
 	td {
 		display: flex;
-		align-items: center;
+		flex-direction: column;
+		align-items: start;
 		justify-content: space-between;
 		border-bottom: none;
+		@apply bg-accent;
 	}
 
 	td:first-child {
-		@apply bg-accent;
+		@apply rounded-t-lg bg-secondary-100;
+	}
+
+	td:last-child {
+		@apply rounded-b-lg !bg-accent;
 	}
 
 	th {

@@ -100,7 +100,7 @@ export function ContactsBulkActions({
 	}, [groupsFetcher, groupId])
 
 	return (
-		<div className="flex items-center justify-center">
+		<div className="flex items-center justify-start w-full xl:w-auto">
 			<Menubar className="overflow-x-scroll">
 				<MenubarMenu>
 					<MenubarTrigger className="cursor-pointer shrink-0 gap-2">

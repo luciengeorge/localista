@@ -135,9 +135,9 @@ export function ContactsTable({
 
 	return (
 		<>
-			<div className="lg:flex lg:items-center justify-between my-2 gap-10 md:space-y-3 lg:space-y-0">
-				<div className="flex flex-col md:flex-row items-start md:items-center grow gap-3">
-					<div className="md:max-w-sm lg:max-w-md xl:max-w-lg w-full md:w-auto grow">
+			<div className="lg:flex lg:items-center justify-between my-2 gap-10 space-y-3 lg:space-y-0">
+				<div className="flex flex-col lg:flex-row items-start lg:items-center grow gap-3">
+					<div className="lg:max-w-md xl:max-w-lg w-full lg:w-auto grow shrink-0">
 						<SearchForm />
 					</div>
 
@@ -146,7 +146,7 @@ export function ContactsTable({
 						actions={actions}
 					/>
 				</div>
-				<div className="mt-4 md:mt-0 flex gap-3 shrink-0 justify-end">
+				<div className="mt-4 lg:mt-0 flex gap-3 shrink-0 justify-end">
 					<DropdownMenu>
 						<DropdownMenuTrigger
 							className={cn(
