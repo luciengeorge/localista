@@ -446,7 +446,7 @@ export const TipTapEditor = React.forwardRef<HTMLDivElement, EditorProps>(
 			<>
 				<div
 					className={cn(
-						'flex flex-col gap-4 min-h-[240px] rounded-md border border-input bg-accent text-sm shadow-sm placeholder:text-gray-400 has-[.ProseMirror-focused]:!border-input has-[.ProseMirror-focused]:!outline-none has-[.ProseMirror-focused]:!ring-1 has-[.ProseMirror-focused]:!ring-ring disabled:cursor-not-allowed disabled:opacity-50 px-3 py-2',
+						'flex flex-col gap-4 min-h-[240px] rounded-md border border-border bg-accent text-sm shadow-sm placeholder:text-gray-400 has-[.ProseMirror-focused]:!border-input has-[.ProseMirror-focused]:!outline-none has-[.ProseMirror-focused]:!ring-1 has-[.ProseMirror-focused]:!ring-ring disabled:cursor-not-allowed disabled:opacity-50 px-3 py-2',
 						className,
 					)}
 					{...props}
@@ -469,7 +469,7 @@ export const TipTapEditor = React.forwardRef<HTMLDivElement, EditorProps>(
 				<Button
 					type="button"
 					variant="link"
-					className="outline-none ring-0"
+					className="outline-none ring-0 text-xs px-0"
 					onClick={() => editor.commands.setContent(DEFAULT_DESCRIPTION)}
 				>
 					Prefill with our template

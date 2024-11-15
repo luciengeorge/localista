@@ -11,6 +11,7 @@ import {Calendar02Icon, Tick02Icon, UnfoldMoreIcon} from '@hugeicons/react'
 import {Form as RemixForm} from '@remix-run/react'
 import {type RemixFormProps} from '@remix-run/react/dist/components'
 import {format} from 'date-fns'
+import {toZonedTime} from 'date-fns-tz'
 import React, {forwardRef, useEffect, useId, useMemo, useState} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
@@ -411,7 +412,7 @@ export function ComboboxField({
 							<ComboboxInput<ComboboxRecord[]>
 								id={id}
 								className={cn(
-									'flex min-h-9 w-full rounded-md border border-input bg-accent px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-gray-400 focus:!border-input focus:!outline-none focus:!ring-1 focus:!ring-ring focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50',
+									'flex min-h-9 w-full rounded-md border border-border bg-accent px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-gray-400 focus:!border-input focus:!outline-none focus:!ring-1 focus:!ring-ring focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50',
 									inputClassName,
 								)}
 								aria-invalid={errorId ? true : undefined}
@@ -508,6 +509,7 @@ Form.displayName = 'Form'
 interface CalendarFieldProps {
 	calendarProps: CalendarProps & {
 		dateField: InputControlFieldProps<string>
+		timezone?: string
 	}
 	labelProps: React.LabelHTMLAttributes<HTMLLabelElement>
 	wrapperProps?: React.HTMLAttributes<HTMLDivElement>
@@ -521,9 +523,13 @@ export function CalendarField({
 	labelProps,
 	wrapperProps,
 }: CalendarFieldProps) {
-	useEffect(() => {
-		console.log('calendarProps.dateField.value', calendarProps.dateField.value)
-	}, [calendarProps.dateField.value])
+	const {dateField} = calendarProps
+	const timezone = calendarProps.timezone || 'UTC'
+
+	const displayDate = dateField.value
+		? toZonedTime(new Date(dateField.value), timezone)
+		: undefined
+
 	return (
 		<div {...wrapperProps}>
 			<Label {...labelProps} />
@@ -534,12 +540,12 @@ export function CalendarField({
 						id="date"
 						variant="ghost"
 						className={cn({
-							'text-muted-foreground': !calendarProps.dateField.value,
+							'text-muted-foreground': !displayDate,
 						})}
 					>
 						<Calendar02Icon className="mr-2 h-4 w-4 shrink-0" />
-						{calendarProps.dateField.value ? (
-							format(new Date(calendarProps.dateField.value), dateFormat)
+						{displayDate ? (
+							format(displayDate, dateFormat)
 						) : (
 							<span>Pick a date</span>
 						)}
@@ -550,8 +556,9 @@ export function CalendarField({
 					<Separator />
 					<div className="p-4 flex items-center justify-center">
 						<TimePicker
-							date={calendarProps.dateField.value}
-							setDate={calendarProps.dateField.change}
+							date={dateField.value}
+							setDate={dateField.change}
+							timezone={timezone}
 						/>
 					</div>
 				</PopoverContent>

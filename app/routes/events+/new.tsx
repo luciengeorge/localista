@@ -79,7 +79,7 @@ export default function NewEvent() {
 	const {localTimezone, timezones, countries, referrerRoute} =
 		useLoaderData<typeof loader>()
 	return (
-		<>
+		<div className="max-w-screen-2xl mx-auto">
 			<H1>Enter your event details</H1>
 			<EventForm
 				localTimezone={localTimezone}
@@ -87,6 +87,6 @@ export default function NewEvent() {
 				countries={countries}
 				referrerRoute={referrerRoute}
 			/>
-		</>
+		</div>
 	)
 }

@@ -112,7 +112,6 @@ export const sendEmailTask = task({
 				accountId: user.emailAccount.accountId,
 			})
 
-			console.log('SEND_EMAIL_RESPONSE', JSON.stringify(response))
 			if ('error' in response) {
 				await prisma.event.update({
 					where: {id: event.id},

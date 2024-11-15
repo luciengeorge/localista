@@ -7,6 +7,7 @@ import {
 	useInputControl,
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
+import {TZDate} from '@date-fns/tz'
 import {
 	Cancel01Icon,
 	Globe02Icon,
@@ -27,11 +28,11 @@ import {
 	type ActionFunctionArgs,
 } from '@remix-run/node'
 import {Form, Link, data, useActionData, useFetcher} from '@remix-run/react'
-import {addHours, format, isAfter, setMinutes} from 'date-fns'
+import {format, isAfter} from 'date-fns'
 import {fromZonedTime, toZonedTime} from 'date-fns-tz'
 import DomPurify from 'isomorphic-dompurify'
 import moment from 'moment-timezone'
-import {useCallback, useEffect, useRef, useState} from 'react'
+import {useCallback, useEffect, useState} from 'react'
 import {
 	AuthenticityTokenInput,
 	useAuthenticityToken,
@@ -74,6 +75,7 @@ import {redirectWithToast} from '~/utils/cookies/toast.server.ts'
 import {prisma} from '~/utils/db.server.ts'
 import {checkHoneypot} from '~/utils/honeypot.server.ts'
 import {cn, useIsPending} from '~/utils/misc'
+import {initializeDate} from '~/utils/timepicker'
 
 export const MAX_FILE_SIZE = 1024 * 1024 * 5 // 5MB
 export const DATE_FORMAT = "yyyy-MM-dd'T'HH:mm"
@@ -106,8 +108,12 @@ export const EventFormSchema = z
 	.object({
 		title: z.string({message: 'Please enter a title'}),
 		description: z.string().optional(),
-		startDate: z.date({message: 'Start date must be a valid date'}),
-		endDate: z.date({message: 'End date must be a valid date'}),
+		startDate: z
+			.string({message: 'Start date must be a valid date'})
+			.datetime({offset: true}),
+		endDate: z
+			.string({message: 'End date must be a valid date'})
+			.datetime({offset: true}),
 		timezone: z.string({message: 'Please select a timezone'}),
 		address: AddressSchema,
 		capacity: z
@@ -172,19 +178,10 @@ export const action = serverOnly$(async function ({
 				})
 				return z.NEVER
 			}
-			console.log('==========TIME===========')
-			const startDateUtc = fromZonedTime(data.startDate, data.timezone)
-			const endDateUtc = fromZonedTime(data.endDate, data.timezone)
-			console.log({
-				startDate: data.startDate,
-				endDate: data.endDate,
-				timezone: data.timezone,
-				startDateUtc,
-				endDateUtc,
-				startDatezone: toZonedTime(startDateUtc, data.timezone),
-				endDatezone: toZonedTime(endDateUtc, data.timezone),
-			})
-			console.log('==========TIME===========')
+			const startDateTz = new TZDate(data.startDate, data.timezone)
+			const endDateTz = new TZDate(data.endDate, data.timezone)
+			const startDateUtc = new Date(startDateTz.toUTCString())
+			const endDateUtc = new Date(endDateTz.toUTCString())
 
 			const file = data.image.file
 			let imageData
@@ -369,12 +366,14 @@ export function EventForm({
 	const [open, setOpen] = useState(false)
 	const actionData = useActionData<typeof action>()
 	const csrfToken = useAuthenticityToken()
-	const defaultStartDate = event?.startDate
-		? toZonedTime(event.startDate, event.timezone)
-		: setMinutes(addHours(new Date(), 1), 0)
-	const defaultEndDate = event?.endDate
-		? toZonedTime(event.endDate, event.timezone)
-		: undefined
+	const initialTimezone = event?.timezone || localTimezone
+	const defaultStartDate = initializeDate(
+		event?.startDate,
+		initialTimezone,
+		true,
+	)
+
+	const defaultEndDate = initializeDate(event?.endDate, initialTimezone, false)
 	const addressFetcher = useFetcher<typeof addressAction>()
 	const placeDetailsFetcher = useFetcher<typeof placeDetailsAction>()
 	const [form, fields] = useForm({
@@ -382,9 +381,13 @@ export function EventForm({
 		lastResult: actionData?.result,
 		defaultValue: {
 			...(event ? event : {}),
-			startDate: defaultStartDate,
-			endDate: defaultEndDate,
-			timezone: event?.timezone ?? localTimezone,
+			startDate: defaultStartDate
+				? fromZonedTime(defaultStartDate, initialTimezone).toISOString()
+				: null,
+			endDate: defaultEndDate
+				? fromZonedTime(defaultEndDate, initialTimezone).toISOString()
+				: null,
+			timezone: initialTimezone,
 			description: event?.description,
 			image: event?.image,
 			address: event?.address,
@@ -409,6 +412,7 @@ export function EventForm({
 	const longitude = useInputControl(address.longitude)
 	const placeId = useInputControl(address.placeId)
 	const [country, setCountry] = useState(address.country.value)
+	const [timezone, setTimezone] = useState(initialTimezone)
 
 	const imageField = fields.image.getFieldset()
 	const existingImage = Boolean(imageField.id.initialValue)
@@ -416,8 +420,6 @@ export function EventForm({
 		event?.image?.variants?.[0].url || null,
 	)
 	const [imageLoaded, setImageLoaded] = useState(false)
-	const aspectRatio = useRef<HTMLDivElement>(null)
-	const [height, setHeight] = useState(400)
 	const [showDescription, setShowDescription] = useState(true)
 	const [showExternalLandingPageUrl, setShowExternalLandingPageUrl] = useState(
 		Boolean(event?.externalLandingPageUrl),
@@ -452,22 +454,6 @@ export function EventForm({
 		},
 		[csrfToken, placeDetailsFetcher],
 	)
-
-	useEffect(() => {
-		function handleResize() {
-			if (!aspectRatio.current) return
-
-			const dimensions = aspectRatio.current.getBoundingClientRect()
-			setHeight(dimensions.height)
-		}
-
-		handleResize()
-		window.addEventListener('resize', handleResize)
-
-		return () => {
-			window.removeEventListener('resize', handleResize)
-		}
-	}, [])
 
 	useEffect(() => {
 		if (
@@ -509,8 +495,8 @@ export function EventForm({
 					{...getInputProps(fields.description, {type: 'hidden'})}
 					defaultValue={description.value}
 				/>
-				<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
-					<div className="order-2 md:order-1">
+				<div className="grid grid-cols-1 lg:grid-cols-5 xl:grid-cols-2 gap-x-10">
+					<div className="order-2 lg:order-1 lg:col-span-3 xl:col-span-1">
 						<Field
 							inputProps={{
 								...getInputProps(fields.title, {type: 'text'}),
@@ -541,21 +527,28 @@ export function EventForm({
 									calendarProps={{
 										mode: 'single',
 										selected: startDate.value
-											? new Date(startDate.value)
-											: new Date(),
+											? toZonedTime(new Date(startDate.value), timezone)
+											: toZonedTime(new Date(), timezone),
 										onSelect: date => {
-											startDate.change(date ? date.toISOString() : undefined)
+											if (date) {
+												const utcDate = fromZonedTime(date, timezone)
+												startDate.change(utcDate.toISOString())
+											} else {
+												startDate.change(undefined)
+											}
 										},
 										dateField: startDate,
+										timezone,
 									}}
 									labelProps={{
 										htmlFor: fields.startDate.id,
 										children: 'Starts at',
+										className: 'shrink-0',
 									}}
 									wrapperProps={{className: 'flex items-center gap-3'}}
 								/>
-								<div className="flex items-center gap-2">
-									<Globe02Icon className="size-4" />
+								<div className="flex items-center justify-end grow gap-2">
+									<Globe02Icon className="size-4 shrink-0" />
 									<ComboboxField
 										inputProps={{
 											...getInputProps(fields.timezone, {type: 'text'}),
@@ -566,7 +559,13 @@ export function EventForm({
 											htmlFor: fields.timezone.id,
 										}}
 										records={timezones}
-										comboBoxProps={{immediate: true}}
+										comboBoxProps={{
+											immediate: true,
+											onChange: selectedValue =>
+												Array.isArray(selectedValue)
+													? setTimezone(selectedValue[0].value)
+													: setTimezone(selectedValue?.value ?? localTimezone),
+										}}
 										errorsClassNameWrapper="min-h-0 p-0"
 										className="flex items-center"
 									/>
@@ -588,16 +587,18 @@ export function EventForm({
 									calendarProps={{
 										mode: 'single',
 										selected: endDate.value
-											? new Date(endDate.value)
+											? new TZDate(endDate.value, timezone || 'UTC')
 											: undefined,
 										onSelect: date => {
 											endDate.change(date ? date.toISOString() : undefined)
 										},
 										dateField: endDate,
+										timezone,
 									}}
 									labelProps={{
 										htmlFor: fields.endDate.id,
 										children: 'Ends at',
+										className: 'shrink-0',
 									}}
 									wrapperProps={{className: 'flex items-center gap-3'}}
 								/>
@@ -631,7 +632,7 @@ export function EventForm({
 								</div>
 								<PopoverTrigger
 									className={cn(
-										'w-full flex items-center justify-between h-9 rounded-md border border-input bg-accent px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-gray-400 focus:!border-input focus:!outline-none focus:!ring-1 focus:!ring-ring focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 mt-2',
+										'w-full flex items-center justify-between h-9 rounded-md border border-border bg-accent px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-gray-400 focus:!border-input focus:!outline-none focus:!ring-1 focus:!ring-ring focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 mt-2',
 										{'!text-gray-400': !placeId.value && !street.value},
 									)}
 								>
@@ -820,14 +821,11 @@ export function EventForm({
 							field={description}
 						/>
 					</div>
-					<div className="order-1 md:order-2">
+					<div className="order-1 lg:order-2 lg:col-span-2 xl:col-span-1">
 						<fieldset {...getFieldsetProps(fields.image)}>
 							<div className="flex flex-col h-full">
 								<div className="w-full h-full">
-									<div
-										className="relative w-full h-full sm:mx-auto"
-										style={{minHeight: `${height}px`}}
-									>
+									<div className="relative w-full h-full sm:mx-auto">
 										<label
 											htmlFor={fields.image.id}
 											className={cn(
@@ -839,85 +837,77 @@ export function EventForm({
 												},
 											)}
 										>
-											{previewImage ? (
-												<div className="relative w-full h-full focus:ring-primary">
-													<AspectRatio
-														ratio={16 / 9}
-														ref={aspectRatio}
-														className="w-full h-full"
-													>
-														<img
-															src={previewImage}
-															alt={event?.title ?? 'Event Image'}
-															loading="lazy"
-															onLoad={() => setImageLoaded(true)}
-															className={cn(
-																'w-full h-full md:mx-auto rounded-lg object-cover object-center',
-																{
-																	'animate-bg-pulse': !imageLoaded,
-																},
-															)}
-														/>
-													</AspectRatio>
-													{existingImage ? (
-														<div className="pointer-events-none absolute right-3 top-3 rounded-sm bg-background px-2 py-1 text-sm text-secondary-foreground shadow-md">
-															<PencilEdit01Icon />
-														</div>
-													) : (
-														<div className="pointer-events-none absolute -right-0.5 -top-0.5 rotate-12 rounded-sm bg-secondary-100 px-2 py-1 text-sm text-secondary-foreground shadow-md">
-															new
-														</div>
-													)}
-												</div>
-											) : (
-												<div className="w-full h-full focus:ring-primary">
-													<AspectRatio
-														ratio={16 / 9}
-														ref={aspectRatio}
-														className="w-full h-full"
-													>
-														<div
-															className={cn(
-																'flex flex-col gap-10 h-full w-full md:w-full md:mx-auto items-center justify-center rounded-lg border text-4xl text-muted-foreground',
-																fields.image.errors?.length
-																	? 'border-foreground-destructive'
-																	: 'border-foreground-muted',
-															)}
-														>
-															<LocalistaEnvelope className="size-1/4" />
-															<span className="font-bold text-xl">
-																<Upload04Icon className="size-8 inline-block" />{' '}
-																Upload your image
-															</span>
-														</div>
-													</AspectRatio>
-												</div>
-											)}
-											{existingImage ? (
-												<input
-													{...getInputProps(imageField.id, {type: 'hidden'})}
-												/>
-											) : null}
-											<input
-												aria-label="Image"
-												className="absolute inset-0 z-0 cursor-pointer opacity-0 w-full"
-												onChange={event => {
-													const file = event.target.files?.[0]
-
-													if (file) {
-														const reader = new FileReader()
-														reader.onloadend = () => {
-															setPreviewImage(reader.result as string)
-														}
-														reader.readAsDataURL(file)
-													} else {
-														setPreviewImage(null)
-													}
-												}}
-												accept=".png,.gif,.jpeg,.jpg,.webp,.svg"
-												{...getInputProps(imageField.file, {type: 'file'})}
-											/>
+											<span className="sr-only">Image</span>
 										</label>
+										{previewImage ? (
+											<div className="relative w-full h-full focus:ring-primary">
+												<img
+													src={previewImage}
+													alt={event?.title ?? 'Event Image'}
+													loading="lazy"
+													onLoad={() => setImageLoaded(true)}
+													className={cn(
+														'w-full h-auto md:mx-auto rounded-lg object-contain object-center',
+														{
+															'animate-bg-pulse': !imageLoaded,
+														},
+													)}
+												/>
+
+												{existingImage ? (
+													<div className="pointer-events-none absolute right-3 top-3 rounded-sm bg-background px-2 py-1 text-sm text-secondary-foreground shadow-md">
+														<PencilEdit01Icon />
+													</div>
+												) : (
+													<div className="pointer-events-none absolute -right-0.5 -top-0.5 rotate-12 rounded-sm bg-secondary-100 px-2 py-1 text-sm text-secondary-foreground shadow-md">
+														new
+													</div>
+												)}
+											</div>
+										) : (
+											<div className="w-full h-full focus:ring-primary">
+												<AspectRatio ratio={16 / 9} className="w-full h-full">
+													<div
+														className={cn(
+															'flex flex-col gap-10 h-full w-full md:w-full md:mx-auto items-center justify-center rounded-lg border text-4xl text-muted-foreground',
+															fields.image.errors?.length
+																? 'border-foreground-destructive'
+																: 'border-foreground-muted',
+														)}
+													>
+														<LocalistaEnvelope className="size-1/4" />
+														<span className="font-bold text-xl">
+															<Upload04Icon className="size-8 inline-block" />{' '}
+															Upload your image
+														</span>
+													</div>
+												</AspectRatio>
+											</div>
+										)}
+										{existingImage ? (
+											<input
+												{...getInputProps(imageField.id, {type: 'hidden'})}
+											/>
+										) : null}
+										<input
+											aria-label="Image"
+											className="absolute inset-0 z-0 cursor-pointer opacity-0 w-full"
+											onChange={event => {
+												const file = event.target.files?.[0]
+
+												if (file) {
+													const reader = new FileReader()
+													reader.onloadend = () => {
+														setPreviewImage(reader.result as string)
+													}
+													reader.readAsDataURL(file)
+												} else {
+													setPreviewImage(null)
+												}
+											}}
+											accept=".png,.gif,.jpeg,.jpg,.webp,.svg"
+											{...getInputProps(imageField.file, {type: 'file'})}
+										/>
 									</div>
 									<InputErrorWrapper>
 										<ErrorList

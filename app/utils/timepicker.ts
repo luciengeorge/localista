@@ -1,3 +1,6 @@
+import {addHours} from 'date-fns'
+import {toZonedTime} from 'date-fns-tz'
+
 /**
  * regular expression to check for valid hour format (01-23)
  */
@@ -200,4 +203,22 @@ export function display12HourValue(hours: number) {
 	if (hours >= 22) return `${hours - 12}`
 	if (hours % 12 > 9) return `${hours}`
 	return `0${hours % 12}`
+}
+
+export function initializeDate(
+	date: Date | null | undefined,
+	timezone: string,
+	isNewEvent: boolean = false,
+) {
+	if (date) {
+		// For existing events, convert stored UTC date to zoned time
+		return toZonedTime(date, timezone)
+	} else if (isNewEvent) {
+		// For new events, create date in the target timezone
+		const now = new Date()
+		const zonedNow = toZonedTime(now, timezone)
+		const defaultDate = setMinutes(addHours(zonedNow, 1), '00')
+		return defaultDate
+	}
+	return null
 }

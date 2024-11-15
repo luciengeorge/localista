@@ -409,28 +409,28 @@ export default function EventPDP() {
 						</div>
 						<div className="order-1 sm:order-2 md:col-span-2">
 							<div className="sticky top-0">
-								<AspectRatio ratio={1 / 1}>
-									{event.image?.variants[0]?.url ? (
-										<div className="w-full h-full rounded-lg border">
-											<img
-												src={event.image.variants[0].url}
-												alt={event.title}
-												onLoad={() => setImageLoaded(true)}
-												loading="lazy"
-												className={cn(
-													'w-full h-full object-cover object-center rounded-lg',
-													{
-														'animate-bg-pulse': !imageLoaded,
-													},
-												)}
-											/>
-										</div>
-									) : (
+								{event.image?.variants[0]?.url ? (
+									<div className="w-full h-auto rounded-lg border">
+										<img
+											src={event.image.variants[0].url}
+											alt={event.title}
+											onLoad={() => setImageLoaded(true)}
+											loading="lazy"
+											className={cn(
+												'w-full h-full object-contain object-center rounded-lg',
+												{
+													'animate-bg-pulse': !imageLoaded,
+												},
+											)}
+										/>
+									</div>
+								) : (
+									<AspectRatio ratio={1 / 1}>
 										<div className="w-full h-full bg-secondary-100 border rounded-lg flex items-center justify-center">
 											<LocalistaEnvelope className="size-1/4" />
 										</div>
-									)}
-								</AspectRatio>
+									</AspectRatio>
+								)}
 							</div>
 						</div>
 					</div>
