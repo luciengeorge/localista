@@ -50,10 +50,10 @@ export async function action({request, params}: ActionFunctionArgs) {
 			: undefined
 	const path = ['/contacts', searchParams?.toString()].filter(Boolean).join('?')
 	const result = await prisma
-		.$transaction(async () => {
+		.$transaction(async tx => {
 			return await Promise.all(
 				ids.map(contactId => {
-					return prisma.groupMember.upsert({
+					return tx.groupMember.upsert({
 						where: {
 							groupId_contactId: {
 								groupId: group.id,

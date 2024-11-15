@@ -1,130 +1,253 @@
-import {Mail02Icon} from '@hugeicons/react'
-import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
-import {useLoaderData} from '@remix-run/react'
-import {Connection} from '~/components/connection'
-import {H1} from '~/components/h1'
-import {CustomerIoIcon} from '~/components/icons/customer_io_icon'
-import {InstagramIcon} from '~/components/icons/instagram_icon'
-import {LinkedinIcon} from '~/components/icons/linkedin_icon'
-import {TelegramIcon} from '~/components/icons/telegram_icon'
-import {WhatsappIcon} from '~/components/icons/whatsapp_icon'
-import {MissingProvider} from '~/components/missing_provider'
 import {
-	CUSTOMER_IO_PROVIDER_NAME,
-	EMAIL_PROVIDER_NAME,
-	providerNames,
-} from '~/components/provider_connection_form.tsx'
-import {requireUser} from '~/utils/auth.server.ts'
-import {prisma} from '~/utils/db.server.ts'
+	getFieldsetProps,
+	getFormProps,
+	getInputProps,
+	useForm,
+} from '@conform-to/react'
+import {getZodConstraint, parseWithZod} from '@conform-to/zod'
+import {z} from 'zod'
+import {NameSchema} from '~/utils/auth_schemas'
 
-export const icons = {
-	instagram: InstagramIcon,
-	email: Mail02Icon,
-	whatsapp: WhatsappIcon,
-	linkedin: LinkedinIcon,
-	telegram: TelegramIcon,
-	customerio: CustomerIoIcon,
-}
+import {type ActionFunctionArgs, type LoaderFunctionArgs} from '@remix-run/node'
+import {data, useActionData, useLoaderData} from '@remix-run/react'
+import {kebabCase} from 'change-case'
+import {useState} from 'react'
+import {useSpinDelay} from 'spin-delay'
+import {ConfirmDeleteDialog} from '~/components/confirm_delete_dialog'
+import {Field, Form} from '~/components/forms'
+import {H1} from '~/components/h1'
+import {Spinner} from '~/components/spinner'
+import {Button} from '~/components/ui/button'
+import {Separator} from '~/components/ui/separator'
+import {setAppsignalError} from '~/utils/appsignal.server'
+import {requireUser} from '~/utils/auth.server'
+import {createToastHeaders} from '~/utils/cookies/toast.server'
+import {prisma} from '~/utils/db.server'
+import {validatePostRequest} from '~/utils/forms.server'
+import {useIsPending} from '~/utils/misc'
+import {NOT_ALLOWED_COMPANY_NAMES} from '../_auth+/onboarding'
 
-export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
+const ClientSchema = z.object({
+	name: z.string(),
+})
 
-export const meta: MetaFunction<typeof loader> = ({matches}) => {
-	const parentMeta = matches
-		.flatMap(match => match.meta ?? [])
-		.filter(meta => !('title' in meta))
-		.filter(
-			meta =>
-				'name' in meta && !['og:title', 'og:url'].includes(meta.name as string),
-		)
-	return [
-		...parentMeta,
-		{
-			title: 'Integrations | Localista',
-		},
-		{
-			name: 'og:title',
-			property: 'og:title',
-			content: 'Integrations | Localista',
-		},
-		{
-			name: 'og:url',
-			property: 'og:url',
-			content: 'https://app.localista.ai/settings',
-		},
-	]
-}
+const AccountSettingsSchema = z.object({
+	firstName: NameSchema,
+	lastName: NameSchema,
+	role: z.string().transform(value => value.trim()),
+	client: ClientSchema,
+})
 
 export async function loader({request}: LoaderFunctionArgs) {
-	const {client, user} = await requireUser(request)
-
-	const clientWithCustomerIo = await prisma.client.findUnique({
-		where: {id: client.id},
+	const {
+		client,
+		user: {id},
+	} = await requireUser(request)
+	const user = await prisma.user.findUniqueOrThrow({
+		where: {id},
 		select: {
 			id: true,
-			customerIoApiKey: true,
-			customerIoRegion: true,
-			customerIoSiteId: true,
-			customerIoEnabled: true,
+			email: true,
+			firstName: true,
+			lastName: true,
+			role: true,
 		},
 	})
+	return {client, user}
+}
+export async function action({request}: ActionFunctionArgs) {
+	const {client, user} = await requireUser(request)
+	const formData = await validatePostRequest(request)
 
-	const connections = await prisma.connection.findMany({
-		where: {userId: user.id},
-		select: {providerName: true, id: true},
+	const submission = await parseWithZod(formData, {
+		schema: AccountSettingsSchema.superRefine(async (data, ctx) => {
+			const companyName = data.client.name.trim()
+			const notAllowedName = NOT_ALLOWED_COMPANY_NAMES.some(name =>
+				companyName.match(name),
+			)
+			if (notAllowedName && client.slug !== 'localista') {
+				ctx.addIssue({
+					code: z.ZodIssueCode.custom,
+					message: 'Company name is not allowed',
+					path: ['client', 'name'],
+				})
+				return z.NEVER
+			}
+			const clientSlug = kebabCase(companyName)
+			const existingClient = await prisma.client.findUnique({
+				where: {slug: clientSlug, NOT: {id: client.id}},
+				select: {id: true},
+			})
+			if (existingClient) {
+				ctx.addIssue({
+					code: z.ZodIssueCode.custom,
+					message: 'Company name is already taken',
+					path: ['client', 'name'],
+				})
+				return z.NEVER
+			}
+		}),
+		async: true,
 	})
-	let missingProviders = providerNames.filter(
-		providerName => !connections.some(c => c.providerName === providerName),
-	)
-	const emailAccount = await prisma.emailAccount.findUnique({
-		where: {
-			userId: user.id,
-		},
-		select: {id: true},
+
+	if (submission.status !== 'success') {
+		return data({status: 'error', result: submission.reply()} as const, {
+			status: submission.status === 'error' ? 400 : 200,
+			headers: await createToastHeaders({
+				status: 'error',
+				title: 'Account update failed',
+				description: 'Something went wrong. Please try again.',
+			}),
+		})
+	}
+
+	const {client: clientData, ...userData} = submission.value
+
+	await prisma
+		.$transaction(async tx => {
+			await tx.user.update({where: {id: user.id}, data: userData})
+			await tx.client.update({where: {id: client.id}, data: clientData})
+		})
+		.catch(async e => {
+			setAppsignalError(e)
+			return data({status: 'error', result: submission.reply()} as const, {
+				status: 500,
+				headers: await createToastHeaders({
+					status: 'error',
+					title: 'Account update failed',
+					description: 'Something went wrong. Please try again.',
+				}),
+			})
+		})
+
+	return data({status: 'success', result: submission.value} as const, {
+		headers: await createToastHeaders({
+			status: 'success',
+			title: 'Account updated',
+			description: 'Your account has been updated successfully.',
+		}),
 	})
-	if (clientWithCustomerIo?.customerIoEnabled) {
-		missingProviders = missingProviders.filter(
-			p => p !== CUSTOMER_IO_PROVIDER_NAME,
-		)
-	}
-
-	if (emailAccount?.id) {
-		missingProviders = missingProviders.filter(p => p !== EMAIL_PROVIDER_NAME)
-	}
-
-	return {
-		clientWithCustomerIo,
-		connections: [
-			...connections,
-			...(emailAccount?.id
-				? [{id: emailAccount.id, providerName: EMAIL_PROVIDER_NAME}]
-				: []),
-			...(clientWithCustomerIo?.customerIoEnabled
-				? [
-						{
-							id: clientWithCustomerIo.id,
-							providerName: CUSTOMER_IO_PROVIDER_NAME,
-						},
-					]
-				: []),
-		],
-		missingProviders,
-	}
 }
 
-export default function SettingsIndex() {
-	const {connections, missingProviders} = useLoaderData<typeof loader>()
+export default function AccountSettings() {
+	const {client, user} = useLoaderData<typeof loader>()
+	const actionData = useActionData<typeof action>()
+	const [form, fields] = useForm({
+		constraint: getZodConstraint(AccountSettingsSchema),
+		lastResult: actionData?.status === 'error' ? actionData?.result : undefined,
+		defaultValue: {
+			firstName: user.firstName,
+			lastName: user.lastName,
+			role: user.role,
+			client: {
+				name: client.name,
+			},
+		},
+		onValidate({formData}) {
+			const result = parseWithZod(formData, {schema: AccountSettingsSchema})
+			return result
+		},
+	})
+	const clientFieldset = fields.client.getFieldset()
+	const isPending = useIsPending()
+	const isLoading = useSpinDelay(isPending)
+	const [accountOpen, setAccountOpen] = useState(false)
+	const [clientOpen, setClientOpen] = useState(false)
 
 	return (
-		<>
-			<H1>Integrations</H1>
-			<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
-				{connections.map(connection => (
-					<Connection key={connection.id} connection={connection} />
-				))}
-				{missingProviders.map(providerName => (
-					<MissingProvider key={providerName} provider={providerName} />
-				))}
+		<div>
+			<H1>Account Settings</H1>
+			<h2>Profile</h2>
+			<Form method="POST" {...getFormProps(form)} className="mb-6">
+				<div className="grid grid-cols-2 gap-3">
+					<Field
+						inputProps={{...getInputProps(fields.firstName, {type: 'text'})}}
+						labelProps={{children: 'First name'}}
+						errors={fields.firstName.errors}
+					/>
+					<Field
+						inputProps={{...getInputProps(fields.lastName, {type: 'text'})}}
+						labelProps={{children: 'Last name'}}
+						errors={fields.lastName.errors}
+					/>
+				</div>
+				<Field
+					inputProps={{...getInputProps(fields.role, {type: 'text'})}}
+					labelProps={{children: 'Role'}}
+					errors={fields.role.errors}
+				/>
+				<Separator className="my-6" />
+				<h2>Organization</h2>
+				<fieldset {...getFieldsetProps(fields.client)}>
+					<Field
+						inputProps={{...getInputProps(clientFieldset.name, {type: 'text'})}}
+						labelProps={{children: 'Name'}}
+						errors={clientFieldset.name.errors}
+					/>
+				</fieldset>
+				<div className="flex items-center justify-end">
+					<Button disabled={isPending}>
+						Update profile <Spinner active={isLoading} />
+					</Button>
+				</div>
+			</Form>
+
+			<div className="border p-6 border-destructive rounded-xl">
+				<h2 className="mb-3">Danger zone</h2>
+				<div className="flex items-center justify-between">
+					<div>
+						<p className="font-semibold">Delete my account</p>
+						<p>
+							Once you delete your account, there is no going back. Please be
+							certain.
+						</p>
+					</div>
+					<ConfirmDeleteDialog
+						resource="user"
+						id={user.id}
+						path={`/api/users/${user.id}`}
+						open={accountOpen}
+						setOpen={setAccountOpen}
+						longPress
+						title="Are you sure?"
+						description="This action is irreversible and will remove all of your information from our systems. This action cannot be undone. A long press will delete the account after 3 seconds."
+					/>
+					<Button
+						variant="destructive-outline"
+						onClick={() => setAccountOpen(true)}
+						type="button"
+					>
+						Delete account
+					</Button>
+				</div>
+				<Separator className="my-6" />
+				<div className="flex items-center justify-between">
+					<div>
+						<p className="font-semibold">Delete this organization</p>
+						<p>
+							Once you delete this organization, there is no going back. Please
+							be certain.
+						</p>
+					</div>
+					<ConfirmDeleteDialog
+						resource="client"
+						id={client.id}
+						path={`/api/clients/${user.id}`}
+						open={clientOpen}
+						setOpen={setClientOpen}
+						longPress
+						title="Are you sure?"
+						description="This action is irreversible and will remove all of your information from our systems. This action cannot be undone. A long press will delete the organization after 3 seconds."
+					/>
+					<Button
+						variant="destructive-outline"
+						onClick={() => setClientOpen(true)}
+						type="button"
+					>
+						Delete organization
+					</Button>
+				</div>
 			</div>
-		</>
+		</div>
 	)
 }

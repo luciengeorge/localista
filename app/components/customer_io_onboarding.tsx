@@ -15,7 +15,7 @@ import {
 	type action as customerIoAction,
 	CustomerIoFormSchema,
 } from '~/routes/api+/clients+/customerio'
-import {type loader as settingsLoader} from '~/routes/settings+/index'
+import {type loader as settingsLoader} from '~/routes/settings+/integrations'
 import {ErrorList, Field} from './forms'
 import {CustomerIoIcon} from './icons/customer_io_icon'
 import {InputErrorWrapper} from './input_error_wrapper'

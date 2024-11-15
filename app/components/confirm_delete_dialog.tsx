@@ -1,8 +1,12 @@
 import {Alert01Icon} from '@hugeicons/react'
 import {Form} from '@remix-run/react'
 import {capitalCase, sentenceCase} from 'change-case'
+import {AnimatePresence, motion, useAnimation} from 'framer-motion'
+import {useRef, useState} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
+import {CircularProgress} from './circular_progress'
+import {Button} from './ui/button'
 import {
 	Dialog,
 	DialogContent,
@@ -18,6 +22,9 @@ export function ConfirmDeleteDialog({
 	resource,
 	action = 'delete',
 	path,
+	longPress,
+	title,
+	description,
 }: {
 	id: string
 	open: boolean
@@ -33,9 +40,53 @@ export function ConfirmDeleteDialog({
 		| 'user'
 		| 'verification'
 		| 'template'
+		| 'client'
 	action?: string
 	path?: string
+	longPress?: boolean
+	title?: string
+	description?: string
 }) {
+	const [isPressing, setIsPressing] = useState(false)
+	const [count, setCount] = useState(3)
+	const pressTimer = useRef<NodeJS.Timeout | null>(null)
+	const controls = useAnimation()
+	const formRef = useRef<HTMLFormElement>(null)
+	const handlePressStart = () => {
+		setIsPressing(true)
+		setCount(3)
+
+		controls.start({
+			width: '100%',
+			transition: {duration: 3, ease: 'linear'},
+		})
+
+		pressTimer.current = setInterval(() => {
+			setCount(prev => {
+				if (prev <= 1) {
+					if (pressTimer.current) {
+						clearInterval(pressTimer.current)
+					}
+					formRef.current?.submit()
+					return 0
+				}
+				return prev - 1
+			})
+		}, 1000)
+	}
+
+	const handlePressEnd = () => {
+		setIsPressing(false)
+		setCount(3)
+		if (pressTimer.current) {
+			clearInterval(pressTimer.current)
+		}
+		controls.start({
+			width: '0%',
+			transition: {duration: 0.1},
+		})
+	}
+
 	return (
 		<Dialog open={open} onOpenChange={setOpen}>
 			<DialogContent>
@@ -46,38 +97,72 @@ export function ConfirmDeleteDialog({
 					<div className="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left space-y-3">
 						<DialogHeader>
 							<DialogTitle>
-								{capitalCase(action)} this {sentenceCase(resource)}?
+								{title ||
+									`${capitalCase(action)} this ${sentenceCase(resource)}?`}
 							</DialogTitle>
 						</DialogHeader>
 						<DialogDescription>
-							Are you sure you want to {action} this {sentenceCase(resource)}?
-							This action is permanent and cannot be undone.
+							{description ||
+								`Are you sure you want to ${action} this ${sentenceCase(resource)}? This action is permanent and cannot be undone.`}
 						</DialogDescription>
 					</div>
 				</div>
-				<div className="mt-5 sm:mt-4 sm:flex sm:flex-row-reverse">
+				<div className="mt-5 sm:mt-4 sm:flex sm:flex-row-reverse gap-3">
 					<Form
 						method="POST"
 						action={path || `/${resource}s/${id}`}
 						id={`delete-${resource}-${id}`}
+						ref={formRef}
 					>
 						<AuthenticityTokenInput />
 						<HoneypotInputs />
-						<button
-							type="submit"
-							className="inline-flex w-full justify-center rounded-md bg-red-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-red-500 sm:ml-3 sm:w-auto"
-							onClick={() => setOpen(false)}
+						<Button
+							type={longPress ? 'button' : 'submit'}
+							variant="destructive"
+							onClick={() => {
+								if (longPress) return
+								setOpen(false)
+							}}
+							className="relative gap-0"
+							{...(longPress
+								? {
+										onPointerDown: handlePressStart,
+										onPointerUp: handlePressEnd,
+										onPointerLeave: handlePressEnd,
+									}
+								: {})}
 						>
 							{capitalCase(action)}
-						</button>
+							<AnimatePresence>
+								{longPress ? (
+									<motion.div
+										className="inline-flex items-center"
+										initial={{width: 0, opacity: 0, marginLeft: 0}}
+										animate={{
+											width: isPressing ? 'auto' : 0,
+											opacity: isPressing ? 1 : 0,
+											marginLeft: isPressing ? '0.75rem' : 0,
+										}}
+										transition={{duration: 0.2, ease: 'easeOut'}}
+									>
+										<div className="relative flex items-center justify-center size-8">
+											{isPressing ? <CircularProgress /> : null}
+											<span className="absolute font-mono font-semibold text-sm">
+												{count}
+											</span>
+										</div>
+									</motion.div>
+								) : null}
+							</AnimatePresence>
+						</Button>
 					</Form>
-					<button
+					<Button
 						type="button"
-						className="mt-3 inline-flex w-full justify-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:mt-0 sm:w-auto focus:outline-gray-500"
+						variant="default"
 						onClick={() => setOpen(false)}
 					>
 						Cancel
-					</button>
+					</Button>
 				</div>
 			</DialogContent>
 		</Dialog>

@@ -9,7 +9,7 @@ import {
 	UserIcon,
 	UserMultipleIcon,
 } from '@hugeicons/react'
-import {NavLink, useLoaderData} from '@remix-run/react'
+import {Link, NavLink, useLoaderData} from '@remix-run/react'
 import {ChevronUp} from 'lucide-react'
 import {useState} from 'react'
 import {match} from 'ts-pattern'
@@ -47,7 +47,8 @@ export function Navbar() {
 
 	const items = [
 		{
-			text: 'Search',
+			text: 'Search anything',
+			secondaryText: '⌘K',
 			Icon: Search02Icon,
 			type: 'button' as const,
 		},
@@ -73,12 +74,6 @@ export function Navbar() {
 			text: 'Groups',
 			to: '/groups',
 			Icon: UserGroupIcon,
-			type: 'link' as const,
-		},
-		{
-			text: 'Settings',
-			to: '/settings',
-			Icon: Settings01Icon,
 			type: 'link' as const,
 		},
 	]
@@ -175,12 +170,18 @@ export function Navbar() {
 											.with({type: 'button'}, item => (
 												<SidebarMenuButton
 													onClick={() => setOpen(prev => !prev)}
-													tooltip="Search ⌘K"
+													tooltip="Search anything ⌘K"
+													className="bg-secondary-100 text-secondary-500"
 												>
 													<item.Icon />
-													<span className="font-heading uppercase">
-														{item.text}
-													</span>
+													<div className="flex items-center justify-between grow">
+														<span className="font-heading uppercase">
+															{item.text}
+														</span>
+														<span className="text-heading">
+															{item.secondaryText}
+														</span>
+													</div>
 												</SidebarMenuButton>
 											))
 											.exhaustive()}
@@ -211,6 +212,16 @@ export function Navbar() {
 									side="top"
 									className="w-[--radix-popper-anchor-width]"
 								>
+									<DropdownMenuItem className="p-0">
+										<SidebarMenuButton asChild>
+											<Link to="/settings">
+												<Settings01Icon className="size-4" />
+												<span className="font-heading uppercase">
+													Account settings
+												</span>
+											</Link>
+										</SidebarMenuButton>
+									</DropdownMenuItem>
 									<DropdownMenuItem asChild>
 										<Form
 											method="POST"
@@ -219,14 +230,8 @@ export function Navbar() {
 											className="!p-0"
 										>
 											<SidebarMenuButton type="submit" form="logout-desktop">
-												<div className="flex items-center justify-center">
-													<div className="rounded-full size-8 flex items-center justify-center">
-														<Logout03Icon className="size-5 text-secondary-950 group-hover:text-primary" />
-													</div>
-												</div>
-												<span className="text-secondary-700 group-hover:text-primary font-heading uppercase">
-													Logout
-												</span>
+												<Logout03Icon className="size-4" />
+												<span className="font-heading uppercase">Logout</span>
 											</SidebarMenuButton>
 										</Form>
 									</DropdownMenuItem>
