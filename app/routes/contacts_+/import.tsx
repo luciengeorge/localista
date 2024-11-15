@@ -268,7 +268,7 @@ export async function action({request}: ActionFunctionArgs) {
 	const imagesToUpload = new Array<z.infer<typeof ImageToUploadSchema>>()
 
 	try {
-		await prisma.$transaction(async _tx => {
+		await prisma.$transaction(async tx => {
 			await Promise.all(
 				contacts.map(async contact => {
 					const {
@@ -295,7 +295,7 @@ export async function action({request}: ActionFunctionArgs) {
 						clientId: client.id,
 					}
 
-					const dbContact = await prisma.contact.upsert({
+					const dbContact = await tx.contact.upsert({
 						where: {
 							clientId_email: {
 								clientId: client.id,
@@ -315,7 +315,7 @@ export async function action({request}: ActionFunctionArgs) {
 					}
 
 					if (dbContact.id && eventId) {
-						await prisma.guest.upsert({
+						await tx.guest.upsert({
 							where: {
 								eventId_contactId: {
 									eventId,
@@ -341,7 +341,7 @@ export async function action({request}: ActionFunctionArgs) {
 							async ([customFieldName, properties]) => {
 								const name = camelCase(customFieldName)
 								const label = capitalCase(customFieldName)
-								const customField = await prisma.customField.upsert({
+								const customField = await tx.customField.upsert({
 									where: {
 										clientId_name: {
 											name,
@@ -381,7 +381,7 @@ export async function action({request}: ActionFunctionArgs) {
 												currency: currency,
 											}
 										: {value: properties.value}
-									await prisma.contactCustomField.upsert({
+									await tx.contactCustomField.upsert({
 										where: {
 											customFieldId_contactId: {
 												contactId: dbContact.id,

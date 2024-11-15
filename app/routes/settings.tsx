@@ -1,4 +1,8 @@
-import {SourceCodeIcon, UserMultipleIcon} from '@hugeicons/react'
+import {
+	SourceCodeIcon,
+	UserAccountIcon,
+	UserMultipleIcon,
+} from '@hugeicons/react'
 import {NavLink, Outlet, useLocation} from '@remix-run/react'
 import {cn} from '~/utils/misc'
 
@@ -11,13 +15,18 @@ export default function Settings() {
 	const pathName = location.pathname
 	const tabs = [
 		{
-			name: 'Integrations',
+			name: 'Account settings',
 			href: '/settings',
+			icon: UserAccountIcon,
+		},
+		{
+			name: 'Integrations',
+			href: '/settings/integrations',
 			icon: SourceCodeIcon,
 		},
 		{
-			name: 'Users',
-			href: '/settings/users',
+			name: 'Member access',
+			href: '/settings/members',
 			icon: UserMultipleIcon,
 		},
 	]
@@ -25,16 +34,19 @@ export default function Settings() {
 	return (
 		<>
 			<div className="block">
-				<nav className="mb-8 flex gap-8 w-full" aria-label="Tabs">
+				<nav
+					className="flex gap-x-8 w-full items-center justify-center"
+					aria-label="Tabs"
+				>
 					{tabs.map(tab => (
 						<NavLink
 							key={tab.name}
 							to={tab.href}
 							className={cn(
-								'group inline-flex items-center border-b-2 py-4 px-1 text-sm font-medium shrink-0',
-								{
-									'border-primary-600 text-primary-600': pathName === tab.href,
-								},
+								'group inline-flex items-center border-b-2 py-4 px-1 text-sm font-medium shrink-0 z-10',
+								pathName === tab.href
+									? 'border-primary text-primary'
+									: 'border-transparent text-secondary-500 hover:text-primary',
 							)}
 						>
 							<tab.icon
@@ -46,7 +58,9 @@ export default function Settings() {
 					))}
 				</nav>
 			</div>
-			<Outlet />
+			<div className="border p-6 rounded-xl -mt-px max-w-screen-md mx-auto w-full">
+				<Outlet />
+			</div>
 		</>
 	)
 }

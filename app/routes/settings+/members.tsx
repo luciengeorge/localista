@@ -6,7 +6,7 @@ import {
 	type MetaFunction,
 } from '@remix-run/node'
 import {Form, data, useActionData, useLoaderData} from '@remix-run/react'
-import {useRef, useState} from 'react'
+import {useRef} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
@@ -16,12 +16,6 @@ import {ErrorList, Field} from '~/components/forms.tsx'
 import {Spinner} from '~/components/spinner.tsx'
 import {TeamMember} from '~/components/team_member.tsx'
 import {Button} from '~/components/ui/button.tsx'
-import {
-	Dialog,
-	DialogContent,
-	DialogHeader,
-	DialogTitle,
-} from '~/components/ui/dialog.tsx'
 import {requireUser} from '~/utils/auth.server.ts'
 import {UserSchema, redirectToQueryParam} from '~/utils/auth_schemas.ts'
 import {requireClient} from '~/utils/client.server.ts'
@@ -32,8 +26,9 @@ import {validatePostRequest} from '~/utils/forms.server.ts'
 import {useIsPending} from '~/utils/misc'
 import {prepareVerification} from '../_auth+/verify.tsx'
 
-import {SentIcon, UserAdd01Icon} from '@hugeicons/react'
+import {SentIcon} from '@hugeicons/react'
 import {H1} from '~/components/h1.tsx'
+import {InputErrorWrapper} from '~/components/input_error_wrapper.tsx'
 import {
 	Table,
 	TableBody,
@@ -153,7 +148,8 @@ export async function action({request}: ActionFunctionArgs) {
 			{
 				headers: await createToastHeaders({
 					status: 'success',
-					description: 'Verification email sent',
+					title: 'Verification email sent',
+					description: `We've sent a verification email to ${email}`,
 				}),
 			},
 		)
@@ -172,7 +168,7 @@ export async function action({request}: ActionFunctionArgs) {
 	}
 }
 
-export default function UserSettings() {
+export default function MembersSettings() {
 	const {users, currentUser, verifications} = useLoaderData<typeof loader>()
 	const actionData = useActionData<typeof action>()
 	const [form, fields] = useForm({
@@ -186,90 +182,60 @@ export default function UserSettings() {
 	})
 	const isPending = useIsPending()
 	const isLoading = useSpinDelay(isPending)
-	const [open, setOpen] = useState(false)
 	const ref = useRef<HTMLInputElement>(null)
 
 	return (
 		<div>
-			<div className="flex items-center justify-between mb-3">
-				<div className="flex-auto">
-					<H1 className="mb-0">Your team</H1>
-				</div>
-				<div>
-					<Button onClick={() => setOpen(true)}>Onboard someone</Button>
-					<Dialog open={open} onOpenChange={setOpen}>
-						<DialogContent>
-							<div className="sm:flex sm:items-center">
-								<div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-secondary-100 sm:mx-0">
-									<UserAdd01Icon className="size-6 text-primary" />
-								</div>
-								<div className="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left">
-									<DialogHeader>
-										<DialogTitle>
-											Onboard someone to your organization
-										</DialogTitle>
-									</DialogHeader>
-								</div>
-							</div>
-							<Form method="POST" {...getFormProps(form)}>
-								<div className="mt-2 text-left">
-									<AuthenticityTokenInput />
-									<HoneypotInputs />
-									<Field
-										inputProps={{
-											...getInputProps(fields.email, {
-												type: 'email',
-											}),
-											autoFocus: true,
-											placeholder: `john@gmail.com`,
-										}}
-										labelProps={{
-											htmlFor: fields.email.id,
-											children: 'Email',
-										}}
-										errors={fields.email.errors}
-										ref={ref}
-									/>
-									<input
-										{...getInputProps(fields[redirectToQueryParam], {
-											type: 'hidden',
-										})}
-									/>
+			<H1>Your team</H1>
+			<Form method="POST" {...getFormProps(form)}>
+				<AuthenticityTokenInput />
+				<HoneypotInputs />
+				<div className="flex items-end justify-between gap-3">
+					<div className="grow">
+						<Field
+							inputProps={{
+								...getInputProps(fields.email, {
+									type: 'email',
+								}),
+								autoFocus: true,
+								placeholder: 'Use their email address',
+							}}
+							labelProps={{
+								htmlFor: fields.email.id,
+								children: 'Onboard someone on your team',
+							}}
+							ref={ref}
+							errorWrapperClassName="!h-0 !p-0 hidden"
+						/>
+						<input
+							{...getInputProps(fields[redirectToQueryParam], {
+								type: 'hidden',
+							})}
+						/>
+					</div>
 
-									<ErrorList errors={form.errors} />
-								</div>
-								<div className="mt-5 sm:mt-6 sm:grid sm:grid-flow-row-dense sm:grid-cols-2 sm:gap-3">
-									<Button
-										type="submit"
-										disabled={isPending}
-										className="order-2"
-										variant={
-											Boolean(form.errors?.length) ||
-											Boolean(fields.email.errors?.length)
-												? 'destructive'
-												: 'primary'
-										}
-									>
-										<span className="flex gap-2 items-center justify-center">
-											Onboard
-										</span>
-										{isLoading ? null : <SentIcon className="size-4" />}
-										<Spinner active={isLoading} />
-									</Button>
-									<Button
-										type="button"
-										variant="default"
-										className="order-1"
-										onClick={() => setOpen(false)}
-									>
-										Cancel
-									</Button>
-								</div>
-							</Form>
-						</DialogContent>
-					</Dialog>
+					<Button
+						type="submit"
+						disabled={isPending}
+						className="order-2"
+						variant={
+							Boolean(form.errors?.length) ||
+							Boolean(fields.email.errors?.length)
+								? 'destructive'
+								: 'primary'
+						}
+					>
+						Onboard
+						{isLoading ? null : <SentIcon className="size-4" />}
+						<Spinner active={isLoading} />
+					</Button>
 				</div>
-			</div>
+				<InputErrorWrapper>
+					<ErrorList errors={fields.email.errors} />
+				</InputErrorWrapper>
+				<ErrorList errors={form.errors} />
+			</Form>
+
 			<div className="my-8 relative flex flex-col">
 				<div className="flow-root">
 					<div className="inline-block min-w-full align-middle table-wrapper">

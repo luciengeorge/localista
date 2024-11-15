@@ -7,9 +7,9 @@ generator client {
 }
 
 datasource db {
-  provider  = "postgresql"
-  url       = env("DATABASE_URL")
-  directUrl = env("DIRECT_URL")
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+  directUrl  = env("DIRECT_URL")
   extensions = [citext]
 }
 
@@ -50,22 +50,22 @@ model Domain {
 }
 
 model User {
-  id           String        @id @default(cuid())
-  email        String        @unique
-  firstName    String
-  lastName     String
-  role         String
-  password     Password?
-  sessions     Session[]
-  client       Client        @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  clientId     String
-  groups       Group[]
-  connections  Connection[]
+  id            String              @id @default(cuid())
+  email         String              @unique
+  firstName     String
+  lastName      String
+  role          String
+  password      Password?
+  sessions      Session[]
+  client        Client              @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  clientId      String
+  groups        Group[]
+  connections   Connection[]
   conversations GuestConversation[]
-  messages     Message[]
-  emailAccount EmailAccount?
-  events       Event[]
-  admin        Boolean       @default(false)
+  messages      Message[]
+  emailAccount  EmailAccount?
+  events        Event[]
+  admin         Boolean             @default(false)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -208,8 +208,8 @@ model ContactCustomField {
 model Contact {
   id              String  @id @default(cuid())
   email           String
-  firstName       String @db.Citext
-  lastName        String @db.Citext
+  firstName       String  @db.Citext
+  lastName        String  @db.Citext
   birthdate       String?
   description     String?
   phone           String?
@@ -303,7 +303,7 @@ model EventConfig {
   bgColor  String
 
   showAttendance Boolean
-  event          Event   @relation(fields: [eventId], references: [id])
+  event          Event   @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   eventId        String
 
   @@unique([eventId])
@@ -353,35 +353,35 @@ model Event {
 }
 
 model GuestConversationNote {
-  id        String  @id @default(cuid())
+  id String @id @default(cuid())
 
-  guestConversationId  String
-  guestConversation    GuestConversation  @relation(fields: [guestConversationId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  body      String
+  guestConversationId String
+  guestConversation   GuestConversation @relation(fields: [guestConversationId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  body                String
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now()) @updatedAt
 }
 
 model GuestConversation {
-  id        String  @id @default(cuid())
+  id String @id @default(cuid())
 
-  number    Int @default(autoincrement())
-  startedAt DateTime @default(now())
+  number    Int       @default(autoincrement())
+  startedAt DateTime  @default(now())
   endedAt   DateTime?
 
-  guestId   String
-  guest     Guest   @relation(fields: [guestId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  userId    String
-  user      User  @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  guestId String
+  guest   Guest  @relation(fields: [guestId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  userId  String
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
-  notes     GuestConversationNote[]
+  notes GuestConversationNote[]
 
   @@unique([guestId, number])
 }
 
 model Guest {
-  id        String    @id @default(cuid())
+  id String @id @default(cuid())
 
   contactId String
   contact   Contact   @relation(fields: [contactId], references: [id], onDelete: Cascade, onUpdate: Cascade)
@@ -396,8 +396,8 @@ model Guest {
   updatedAt DateTime @default(now()) @updatedAt
 
   communications Communication[]
-  conversations GuestConversation[]
-  eventCheckIns EventCheckIn[]
+  conversations  GuestConversation[]
+  eventCheckIns  EventCheckIn[]
 
   @@unique([eventId, contactId])
 }
