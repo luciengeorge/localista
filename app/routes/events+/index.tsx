@@ -219,7 +219,7 @@ export default function Events() {
 								className="text-left hover:shadow rounded-xl transition-shadow"
 							>
 								<Card className="h-full">
-									<div className="w-full h-full bg-primary-50 rounded-t-xl flex items-center justify-center">
+									<div className="w-full h-full bg-primary-50 rounded-xl flex items-center justify-center">
 										<CalendarAdd02Icon className="size-1/4 text-primary" />
 									</div>
 								</Card>
