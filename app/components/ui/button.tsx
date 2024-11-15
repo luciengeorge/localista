@@ -21,7 +21,7 @@ const buttonVariants = cva(
 				secondary:
 					'bg-secondary text-secondary-100 shadow-sm hover:bg-secondary-900 hover:text-white',
 				ghost: 'hover:bg-accent hover:text-accent-foreground',
-				link: 'text-primary hover:text-primary-700',
+				link: 'text-secondary-700 hover:text-primary',
 				linkDestructive: 'text-destructive hover:text-destructive-700',
 			},
 			size: {

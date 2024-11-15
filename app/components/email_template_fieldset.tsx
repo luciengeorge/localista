@@ -324,6 +324,7 @@ export function EmailTemplateFieldset({
 											sendAt.change(date ? date.toISOString() : undefined)
 										},
 										dateField: sendAt,
+										timezone: event.timezone,
 									}}
 									labelProps={{
 										htmlFor: fields.sendAt.id,

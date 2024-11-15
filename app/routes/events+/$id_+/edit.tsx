@@ -136,7 +136,7 @@ export default function EditEvent() {
 		useLoaderData<typeof loader>()
 
 	return (
-		<>
+		<div className="max-w-screen-2xl mx-auto">
 			<H1>Edit your event details</H1>
 			<EventForm
 				event={event}
@@ -145,6 +145,6 @@ export default function EditEvent() {
 				countries={countries}
 				referrerRoute={referrerRoute}
 			/>
-		</>
+		</div>
 	)
 }
