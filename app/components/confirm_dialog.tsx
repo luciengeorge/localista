@@ -102,7 +102,7 @@ export function ConfirmDialog({
 				</div>
 				<div className="mt-5 sm:mt-4 sm:flex sm:flex-row-reverse gap-3">
 					<Button
-						type={longPress ? 'button' : 'submit'}
+						type="button"
 						variant={
 							severity === 2
 								? 'destructive'
@@ -112,7 +112,7 @@ export function ConfirmDialog({
 						}
 						onClick={() => {
 							if (longPress) return
-							setOpen(false)
+							onConfirm()
 						}}
 						className="relative gap-0"
 						{...(longPress
