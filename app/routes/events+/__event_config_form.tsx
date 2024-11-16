@@ -366,7 +366,7 @@ export default function EventConfigForm({
 						<Button
 							type="button"
 							disabled={resetFetcher.state !== 'idle'}
-							variant="semi-destructive"
+							variant="warning"
 							onClick={() => setConfirmResetOpen(true)}
 						>
 							Reset
