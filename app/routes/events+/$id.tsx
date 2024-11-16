@@ -276,7 +276,7 @@ export default function EventPDP() {
 									<TooltipTrigger asChild>
 										<Button
 											type="button"
-											variant="linkDestructive"
+											variant="link-destructive"
 											size="icon"
 											className="p-0 bg-accent text-destructive group focus:outline-none text-xs"
 											onClick={() => setOpen(true)}

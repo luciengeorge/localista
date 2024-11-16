@@ -163,7 +163,7 @@ export default function Group() {
 						</Link>
 						<Button
 							type="button"
-							variant="linkDestructive"
+							variant="link-destructive"
 							size="icon"
 							onClick={() => setOpen(true)}
 							className="p-0 bg-accent flex items-center justify-center text-destructive group focus:outline-none text-xs"

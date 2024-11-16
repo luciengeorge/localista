@@ -2,6 +2,7 @@ import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
 import {type ActionFunctionArgs, data} from '@remix-run/node'
 import {z} from 'zod'
+import {requireUser} from '~/utils/auth.server'
 import {
 	createToastHeaders,
 	redirectWithToast,
@@ -31,9 +32,36 @@ export const EventConfigSchema = z.object({
 })
 
 export async function action({request, params}: ActionFunctionArgs) {
-	const formData = await validatePostRequest(request)
 	const eventId = params.id
 	invariantResponse(eventId, 'Event ID Required', {status: 400})
+
+	const formData = await validatePostRequest(request)
+	const {
+		client: {id: clientId},
+	} = await requireUser(request)
+
+	const event = prisma.event.findFirst({
+		where: {
+			id: eventId,
+			clientId,
+		},
+		select: {
+			id: true,
+		},
+	})
+
+	if (!event) {
+		return data(
+			{status: 'error', result: 'Event not found'},
+			{
+				status: 400,
+				headers: await createToastHeaders({
+					status: 'error',
+					description: 'Event not found',
+				}),
+			},
+		)
+	}
 
 	const submission = parseWithZod(formData, {
 		schema: EventConfigSchema,

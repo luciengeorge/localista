@@ -16,17 +16,15 @@ import {type action as fontAction} from '~/routes/api+/fonts+/searchMany'
 import {updateTemporaryFontStyleTags} from '~/utils/fonts'
 import {cn} from '~/utils/misc'
 
-interface Props {
-	fontSelection: string
-	onFontSelectionChange: (newValue: string) => void
-	recommendedFonts?: FontInfo[]
-}
-
 export default function FontSelect({
 	fontSelection,
 	onFontSelectionChange,
 	recommendedFonts,
-}: Props) {
+}: {
+	fontSelection: string
+	onFontSelectionChange: (newValue: string) => void
+	recommendedFonts?: FontInfo[]
+}) {
 	const fontFetcher = useFetcher<typeof fontAction>()
 	const csrfToken = useAuthenticityToken()
 
@@ -57,10 +55,18 @@ export default function FontSelect({
 				...(recommendedFonts || []),
 				...(fontFetcher.data.results.slice(0, 5) || []),
 			]
-
 			updateTemporaryFontStyleTags(fonts)
 		}
 	}, [open, fontFetcher.data, recommendedFonts])
+
+	const [fontsInitiallyLoaded, setFontsInitiallyLoaded] = useState(false)
+
+	useEffect(() => {
+		if (!fontsInitiallyLoaded) {
+			updateTemporaryFontStyleTags(recommendedFonts || [])
+			setFontsInitiallyLoaded(true)
+		}
+	}, [recommendedFonts, fontsInitiallyLoaded])
 
 	return (
 		<Popover open={open} onOpenChange={setOpen}>
