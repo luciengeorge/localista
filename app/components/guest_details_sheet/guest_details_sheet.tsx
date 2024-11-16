@@ -9,7 +9,7 @@ import {
 } from '@hugeicons/react'
 import {Link, useFetcher, useLoaderData} from '@remix-run/react'
 import {parseAsBoolean, parseAsInteger, useQueryState} from 'nuqs'
-import {useEffect, useRef, useState} from 'react'
+import {useEffect, useRef} from 'react'
 import {parsePhoneNumber} from 'react-phone-number-input'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
@@ -20,13 +20,6 @@ import {NewNoteCard} from '~/components/guest_details_sheet/new_note_card'
 import {NoteCard} from '~/components/guest_details_sheet/note_card'
 import {Badge} from '~/components/ui/badge'
 import {Button} from '~/components/ui/button'
-import {
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	DialogHeader,
-	DialogTitle,
-} from '~/components/ui/dialog'
 import {ScrollArea} from '~/components/ui/scroll-area'
 import {
 	Sheet,
@@ -45,6 +38,7 @@ import {type action as notGoingAction} from '~/routes/api+/guestlist+/not-going'
 import {type loader as guestLoader} from '~/routes/api+/guests+/$id'
 import {type loader as guestlistLoader} from '~/routes/events+/$id_+/guestlist'
 import {cn, formatDate} from '~/utils/misc'
+import {ConfirmDialog} from '../confirm_dialog'
 
 export function GuestDetailsSheet() {
 	const {userId, event} = useLoaderData<typeof guestlistLoader>()
@@ -79,13 +73,11 @@ export function GuestDetailsSheet() {
 		},
 	]
 
-	const [confirmCheckOutOpen, setConfirmCheckOutOpen] = useState(false)
 	const checkInFormRef = useRef<HTMLFormElement | null>(null)
 	const checkInFetcher = useFetcher<typeof checkInAction>({
 		key: `check-in-guest-${guestId}`,
 	})
 
-	const [confirmMarkNotGoingOpen, setConfirmMarkNotGoingOpen] = useState(false)
 	const notGoingFormRef = useRef<HTMLFormElement | null>(null)
 	const notGoingFetcher = useFetcher<typeof notGoingAction>({
 		key: `not-going-guest-${guestId}`,
@@ -95,7 +87,6 @@ export function GuestDetailsSheet() {
 	const conversationCreateFetcher =
 		useFetcher<typeof CreateConversationAction>()
 
-	const [confirmEndOpen, setConfirmEndOpen] = useState(false)
 	const conversationEndFormRef = useRef<HTMLFormElement | null>(null)
 	const conversationEndFetcher = useFetcher<typeof EndConversationAction>()
 
@@ -125,12 +116,6 @@ export function GuestDetailsSheet() {
 		conversations.map(conversation => conversation.notes).flat() ?? []
 	).sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
 
-	function reset() {
-		setConfirmCheckOutOpen(false)
-		setConfirmMarkNotGoingOpen(false)
-		setConfirmEndOpen(false)
-	}
-
 	function checkInSubmit() {
 		if (
 			!guest ||
@@ -150,7 +135,6 @@ export function GuestDetailsSheet() {
 			!notGoingFormRef.current
 		)
 			return
-		setConfirmMarkNotGoingOpen(false)
 		notGoingFetcher.submit(notGoingFormRef.current)
 	}
 
@@ -213,7 +197,6 @@ export function GuestDetailsSheet() {
 			onOpenChange={open => {
 				if (!open) {
 					setGuestId(null)
-					reset()
 				}
 			}}
 		>
@@ -466,79 +449,42 @@ export function GuestDetailsSheet() {
 																</Button>
 															</conversationCreateFetcher.Form>
 														) : (
-															<>
-																<Dialog
-																	open={confirmEndOpen}
-																	onOpenChange={setConfirmEndOpen}
+															<div className="w-full flex flex-col sm:flex-row sm:items-center gap-2">
+																<Button
+																	type="button"
+																	variant="primary"
+																	className="grow flex items-center gap-x-2"
+																	onClick={() => setCurrentTab('conversations')}
 																>
-																	<DialogContent forceMount>
-																		<DialogHeader>
-																			<DialogTitle>
-																				End this Conversation?
-																			</DialogTitle>
-																			<DialogDescription>
-																				Are you sure you want to end this
-																				conversation? <br /> This action is
-																				permanent and cannot be undone.
-																			</DialogDescription>
-																			<div className="flex items-center gap-x-2 w-fit mx-auto mt-4">
-																				<conversationEndFetcher.Form
-																					ref={conversationEndFormRef}
-																					action={`/api/conversations/${userActiveConversation.id}/end`}
-																					method="POST"
-																				>
-																					<AuthenticityTokenInput />
-																					<HoneypotInputs />
-																					<div className="flex items-center gap-2">
-																						<Button
-																							type="button"
-																							disabled={
-																								conversationEndFetcher.state !==
-																								'idle'
-																							}
-																							variant="destructive"
-																							onClick={conversationEndSubmit}
-																						>
-																							Confirm
-																						</Button>
-																						<Button
-																							type="button"
-																							variant="default"
-																							onClick={() =>
-																								setConfirmEndOpen(false)
-																							}
-																						>
-																							Cancel
-																						</Button>
-																					</div>
-																				</conversationEndFetcher.Form>
-																			</div>
-																		</DialogHeader>
-																	</DialogContent>
-																</Dialog>
-																<div className="w-full flex flex-col sm:flex-row sm:items-center gap-2">
-																	<Button
-																		type="button"
-																		variant="primary"
-																		className="grow flex items-center gap-x-2"
-																		onClick={() =>
-																			setCurrentTab('conversations')
-																		}
+																	<span>View Active Conversation</span>
+																	<EyeIcon className="size-4" />
+																</Button>
+																<ConfirmDialog
+																	title="End this Conversation?"
+																	description="Are you sure you want to end this
+																				conversation? This action is
+																				permanent and cannot be undone."
+																	variant="warning"
+																	onConfirm={conversationEndSubmit}
+																>
+																	<conversationEndFetcher.Form
+																		ref={conversationEndFormRef}
+																		action={`/api/conversations/${userActiveConversation.id}/end`}
+																		method="POST"
 																	>
-																		<span>View Active Conversation</span>
-																		<EyeIcon className="size-4" />
-																	</Button>
-																	<Button
-																		type="button"
-																		variant="destructive"
-																		className="flex items-center gap-x-2 w-full sm:w-fit bg-red-500"
-																		onClick={() => setConfirmEndOpen(true)}
-																	>
-																		<span>End</span>
-																		<CallEnd01Icon className="size-4" />
-																	</Button>
-																</div>
-															</>
+																		<AuthenticityTokenInput />
+																		<HoneypotInputs />
+																		<Button
+																			type="button"
+																			variant="warning"
+																			className="flex items-center gap-x-2 w-full sm:w-fit"
+																		>
+																			<span>End</span>
+																			<CallEnd01Icon className="size-4" />
+																		</Button>
+																	</conversationEndFetcher.Form>
+																</ConfirmDialog>
+															</div>
 														)}
 													</div>
 												) : null}
@@ -582,127 +528,62 @@ export function GuestDetailsSheet() {
 																<UserCheck02Icon className="w-4 h-auto aspect-square" />
 															</Button>
 														) : (
-															<>
-																<Dialog
-																	open={confirmCheckOutOpen}
-																	onOpenChange={setConfirmCheckOutOpen}
-																>
-																	<DialogContent forceMount>
-																		<DialogHeader>
-																			<DialogTitle>
-																				Check-Out{' '}
-																				{guest.contact.firstName +
-																					' ' +
-																					guest.contact.lastName}
-																				?
-																			</DialogTitle>
-																			<DialogDescription>
-																				Are you sure you want to check out this
-																				guest? <br /> This action is permanent
-																				and cannot be undone.
-																			</DialogDescription>
-																			<div className="flex items-center gap-2 mt-4">
-																				<Button
-																					type="button"
-																					disabled={
-																						checkInFetcher.state !== 'idle'
-																					}
-																					variant="destructive"
-																					onClick={checkInSubmit}
-																				>
-																					Confirm
-																				</Button>
-																				<Button
-																					type="button"
-																					variant="default"
-																					onClick={() =>
-																						setConfirmCheckOutOpen(false)
-																					}
-																				>
-																					Cancel
-																				</Button>
-																			</div>
-																		</DialogHeader>
-																	</DialogContent>
-																</Dialog>
+															<ConfirmDialog
+																title={`Check-Out ${guest.contact.firstName} ${guest.contact.lastName}?`}
+																description="Are you sure you want to check out this
+                                          guest? This action is permanent
+                                          and cannot be undone."
+																variant="warning"
+																onConfirm={checkInSubmit}
+																triggerClassName="w-full"
+															>
 																<Button
 																	type="button"
 																	variant="outline"
 																	disabled={checkInFetcher.state !== 'idle'}
-																	onClick={() => setConfirmCheckOutOpen(true)}
 																	className="flex items-center gap-x-2 w-full"
 																>
 																	<span>Check Out</span>
 																	<Logout01Icon className="w-4 h-auto aspect-square" />
 																</Button>
-															</>
+															</ConfirmDialog>
 														)}
 													</checkInFetcher.Form>
 													{!guest.checkedIn && !guest.checkedOut ? (
-														<>
-															<Button
-																type="button"
-																variant="default"
-																onClick={() => setConfirmMarkNotGoingOpen(true)}
+														<notGoingFetcher.Form
+															ref={notGoingFormRef}
+															action="/api/guestlist/not-going"
+															method="POST"
+														>
+															<AuthenticityTokenInput />
+															<HoneypotInputs />
+															<input
+																name="guestId"
+																value={guest.id}
+																type="hidden"
+															/>
+															<input
+																name="eventId"
+																value={eventId}
+																type="hidden"
+															/>
+															<ConfirmDialog
+																title="Are you sure?"
+																description="Marking guest as not going will remove
+                                  them from this guest management list."
+																variant="destructive"
+																onConfirm={notGoingSubmit}
+																triggerClassName="w-full"
 															>
-																Mark as not going
-															</Button>
-															<Dialog
-																open={confirmMarkNotGoingOpen}
-																onOpenChange={setConfirmMarkNotGoingOpen}
-															>
-																<DialogContent forceMount>
-																	<DialogHeader>
-																		<DialogTitle>Are you sure?</DialogTitle>
-																		<DialogDescription>
-																			Marking guest as not going will remove
-																			them from this guest management list
-																		</DialogDescription>
-																		<div className="flex items-center gap-x-2 w-fit mx-auto mt-4">
-																			<notGoingFetcher.Form
-																				ref={notGoingFormRef}
-																				action="/api/guestlist/not-going"
-																				method="POST"
-																			>
-																				<AuthenticityTokenInput />
-																				<HoneypotInputs />
-																				<input
-																					name="guestId"
-																					value={guest.id}
-																					type="hidden"
-																				/>
-																				<input
-																					name="eventId"
-																					value={eventId}
-																					type="hidden"
-																				/>
-																				<div className="flex items-center gap-2">
-																					<Button
-																						type="button"
-																						disabled={
-																							notGoingFetcher.state !== 'idle'
-																						}
-																						variant="destructive"
-																						onClick={notGoingSubmit}
-																					>
-																						Confirm
-																					</Button>
-																					<Button
-																						type="button"
-																						variant="default"
-																						onClick={() =>
-																							setConfirmMarkNotGoingOpen(false)
-																						}
-																					>
-																						Cancel
-																					</Button>
-																				</div>
-																			</notGoingFetcher.Form>
-																		</div>
-																	</DialogHeader>
-																</DialogContent>
-															</Dialog>
-														</>
+																<Button
+																	className="w-full"
+																	type="button"
+																	variant="destructive"
+																>
+																	Mark as not going
+																</Button>
+															</ConfirmDialog>
+														</notGoingFetcher.Form>
 													) : null}
 												</div>
 											</>

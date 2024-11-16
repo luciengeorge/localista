@@ -18,8 +18,8 @@ const buttonVariants = cva(
 					'bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90',
 				'destructive-outline':
 					'border border-destructive text-destructive shadow-sm hover:bg-destructive hover:text-destructive-foreground',
-				'semi-destructive':
-					'bg-semi-destructive/10 text-semi-destructive border border-semi-destructive shadow-sm hover:bg-semi-destructive/90 hover:text-white',
+				warning:
+					'bg-warning/10 text-warning border border-warning shadow-sm hover:bg-warning/90 hover:text-white',
 				outline:
 					'border border-input bg-background !text-primary shadow-sm hover:bg-accent',
 				'outline-muted':

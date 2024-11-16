@@ -63,10 +63,10 @@ export default {
 					DEFAULT: 'hsl(var(--destructive))',
 					foreground: 'hsl(var(--destructive-foreground))',
 				},
-				'semi-destructive': {
-					'600': 'hsl(var(--semi-destructive-600))',
-					DEFAULT: 'hsl(var(--semi-destructive))',
-					foreground: 'hsl(var(--semi-destructive-foreground))',
+				warning: {
+					'600': 'hsl(var(--warning-600))',
+					DEFAULT: 'hsl(var(--warning))',
+					foreground: 'hsl(var(--warning-foreground))',
 				},
 				muted: {
 					DEFAULT: 'hsl(var(--muted))',

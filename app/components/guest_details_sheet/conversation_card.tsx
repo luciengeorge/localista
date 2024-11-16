@@ -6,20 +6,14 @@ import {
 	PlusSignIcon,
 } from '@hugeicons/react'
 import {useFetcher, useSearchParams} from '@remix-run/react'
-import {useRef, useState} from 'react'
+import {useRef} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {Button} from '~/components/ui/button'
-import {
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	DialogHeader,
-	DialogTitle,
-} from '~/components/ui/dialog'
 import {type action as EndConversationAction} from '~/routes/api+/conversations+/$id.end'
 import type {loader as guestLoader} from '~/routes/api+/guests+/$id'
 import {formatDateTime, formatTimeDuration} from '~/utils/misc'
+import {ConfirmDialog} from '../confirm_dialog'
 import {Card} from '../ui/card'
 
 type loaderReturnType = Awaited<ReturnType<typeof guestLoader>>
@@ -37,7 +31,6 @@ export function ConversationCard({
 }) {
 	const [, setSearchParams] = useSearchParams()
 
-	const [confirmEndOpen, setConfirmEndOpen] = useState(false)
 	const conversationEndFormRef = useRef<HTMLFormElement | null>(null)
 	const conversationEndFetcher = useFetcher<typeof EndConversationAction>()
 
@@ -53,44 +46,14 @@ export function ConversationCard({
 
 	return (
 		<>
-			<Dialog open={confirmEndOpen} onOpenChange={setConfirmEndOpen}>
-				<DialogContent forceMount>
-					<DialogHeader>
-						<DialogTitle>End this Conversation?</DialogTitle>
-						<DialogDescription>
-							Are you sure you want to end this conversation? <br /> This action
-							is permanent and cannot be undone.
-						</DialogDescription>
-						<div className="flex items-center gap-x-2 w-fit mx-auto mt-4">
-							<conversationEndFetcher.Form
-								ref={conversationEndFormRef}
-								action={`/api/conversations/${conversation.id}/end`}
-								method="POST"
-							>
-								<AuthenticityTokenInput />
-								<HoneypotInputs />
-								<div className="flex items-center gap-2">
-									<Button
-										type="button"
-										disabled={conversationEndFetcher.state !== 'idle'}
-										variant="destructive"
-										onClick={conversationEndSubmit}
-									>
-										Confirm
-									</Button>
-									<Button
-										type="button"
-										variant="default"
-										onClick={() => setConfirmEndOpen(false)}
-									>
-										Cancel
-									</Button>
-								</div>
-							</conversationEndFetcher.Form>
-						</div>
-					</DialogHeader>
-				</DialogContent>
-			</Dialog>
+			<conversationEndFetcher.Form
+				ref={conversationEndFormRef}
+				action={`/api/conversations/${conversation.id}/end`}
+				method="POST"
+			>
+				<AuthenticityTokenInput />
+				<HoneypotInputs />
+			</conversationEndFetcher.Form>
 			<Card
 				key={`conversation-${conversation.id}`}
 				className="relative flex flex-col gap-y-2 p-3"
@@ -174,16 +137,24 @@ export function ConversationCard({
 							</Button>
 						) : null}
 					</div>
-					{!conversation.endedAt && userId === conversation.user.id ? (
-						<Button
-							type="button"
-							variant="destructive"
-							className="flex items-center gap-x-2 w-fit bg-red-500"
-							onClick={() => setConfirmEndOpen(true)}
+					{(!conversation.endedAt && userId === conversation.user.id) ||
+					conversationEndFetcher.state === 'submitting' ? (
+						<ConfirmDialog
+							title="End this Conversation?"
+							description="Are you sure you want to end this conversation? This action
+                is permanent and cannot be undone."
+							variant="warning"
+							onConfirm={conversationEndSubmit}
 						>
-							<span>End</span>
-							<CallEnd01Icon className="size-4" />
-						</Button>
+							<Button
+								type="button"
+								variant="warning"
+								className="flex items-center gap-x-2 w-fit"
+							>
+								<span>End</span>
+								<CallEnd01Icon className="size-4" />
+							</Button>
+						</ConfirmDialog>
 					) : null}
 				</div>
 			</Card>
