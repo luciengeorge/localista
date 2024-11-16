@@ -352,14 +352,16 @@ export default function EventConfigForm({
 					>
 						Cancel
 					</Button>
-					<Button
-						type="button"
-						disabled={resetFetcher.state !== 'idle'}
-						variant="destructive"
-						onClick={resetSubmit}
-					>
-						Reset
-					</Button>
+					{eventConfig ? (
+						<Button
+							type="button"
+							disabled={resetFetcher.state !== 'idle'}
+							variant="destructive"
+							onClick={resetSubmit}
+						>
+							Reset
+						</Button>
+					) : null}
 				</div>
 			</Form>
 		</>
