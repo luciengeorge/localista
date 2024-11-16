@@ -113,6 +113,7 @@ export function ConfirmDialog({
 						onClick={() => {
 							if (longPress) return
 							onConfirm()
+							setOpen(false)
 						}}
 						className="relative gap-0"
 						{...(longPress
