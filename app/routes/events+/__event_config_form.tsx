@@ -6,7 +6,7 @@ import {
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {useFetcher, useLoaderData} from '@remix-run/react'
-import {useEffect, useRef} from 'react'
+import {useEffect, useRef, useState} from 'react'
 import ColorInput from '~/components/color_input'
 import FontSelect from '~/components/font_select'
 import FontSizeSelect from '~/components/font_size_select'
@@ -16,6 +16,7 @@ import {type action as createEditAction} from './$id.eventConfig'
 import {type action as resetAction} from './$id.eventConfig.reset'
 
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
+import {ConfirmDialog} from '~/components/confirm_dialog'
 import {ScrollArea} from '~/components/ui/scroll-area'
 import {Switch} from '~/components/ui/switch'
 import {EventConfigSchema} from './$id.eventConfig'
@@ -58,6 +59,7 @@ export default function EventConfigForm({
 
 	const csrfToken = useAuthenticityToken()
 	const resetFetcher = useFetcher<typeof resetAction>()
+	const [confirmResetOpen, setConfirmResetOpen] = useState(false)
 
 	function createEditSubmit() {
 		if (createEditFormRef.current) {
@@ -182,6 +184,14 @@ export default function EventConfigForm({
 
 	return (
 		<>
+			<ConfirmDialog
+				open={confirmResetOpen}
+				setOpen={setConfirmResetOpen}
+				title="Reset changes?"
+				description="Your event page will return to return to defaults, this action can not be reversed."
+				severity={2}
+				onConfirm={resetSubmit}
+			/>
 			<Form
 				ref={createEditFormRef}
 				method="POST"
@@ -356,8 +366,8 @@ export default function EventConfigForm({
 						<Button
 							type="button"
 							disabled={resetFetcher.state !== 'idle'}
-							variant="destructive"
-							onClick={resetSubmit}
+							variant="semi-destructive"
+							onClick={() => setConfirmResetOpen(true)}
 						>
 							Reset
 						</Button>

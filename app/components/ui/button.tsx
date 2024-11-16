@@ -18,15 +18,17 @@ const buttonVariants = cva(
 					'bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90',
 				'destructive-outline':
 					'border border-destructive text-destructive shadow-sm hover:bg-destructive hover:text-destructive-foreground',
+				'semi-destructive':
+					'bg-semi-destructive text-semi-destructive-foreground shadow-sm hover:bg-semi-destructive/90',
 				outline:
 					'border border-input bg-background !text-primary shadow-sm hover:bg-accent',
-				outlineMuted:
+				'outline-muted':
 					'border border-gray-500 bg-transparent !text-secondary shadow-sm hover:bg-accent',
 				secondary:
 					'bg-secondary text-secondary-100 shadow-sm hover:bg-secondary-900 hover:text-white',
 				ghost: 'hover:bg-accent hover:text-accent-foreground',
 				link: 'text-secondary-700 hover:text-primary',
-				linkDestructive: 'text-destructive hover:text-destructive-700',
+				'link-destructive': 'text-destructive hover:text-destructive-700',
 			},
 			size: {
 				default: 'h-9 px-4 py-2',

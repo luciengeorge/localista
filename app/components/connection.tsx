@@ -52,7 +52,7 @@ export function Connection({
 			</CardHeader>
 			<CardContent className="flex items-end justify-end h-full !p-2 sm:!p-6">
 				<Form method="POST" action={`/auth/${connection.providerName}/delete`}>
-					<Button type="submit" variant="linkDestructive" disabled={isPending}>
+					<Button type="submit" variant="link-destructive" disabled={isPending}>
 						Disconnect <Spinner active={isLoading} />
 					</Button>
 				</Form>

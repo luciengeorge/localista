@@ -1,0 +1,160 @@
+import {Alert01Icon} from '@hugeicons/react'
+import {AnimatePresence, motion, useAnimation} from 'framer-motion'
+import {useRef, useState} from 'react'
+import {cn} from '~/utils/misc'
+import {CircularProgress} from './circular_progress'
+import {Button} from './ui/button'
+import {
+	Dialog,
+	DialogContent,
+	DialogDescription,
+	DialogHeader,
+	DialogTitle,
+} from './ui/dialog'
+
+export function ConfirmDialog({
+	open,
+	setOpen,
+	title,
+	description,
+	onConfirm,
+	longPress,
+	severity = 2,
+}: {
+	open: boolean
+	setOpen: React.Dispatch<React.SetStateAction<boolean>>
+	title: string
+	description?: string
+	onConfirm: () => void
+	longPress?: boolean
+	severity: 0 | 1 | 2
+}) {
+	const [isPressing, setIsPressing] = useState(false)
+	const [count, setCount] = useState(3)
+	const pressTimer = useRef<NodeJS.Timeout | null>(null)
+	const controls = useAnimation()
+	const handlePressStart = () => {
+		setIsPressing(true)
+		setCount(3)
+
+		controls.start({
+			width: '100%',
+			transition: {duration: 3, ease: 'linear'},
+		})
+
+		pressTimer.current = setInterval(() => {
+			setCount(prev => {
+				if (prev <= 1) {
+					if (pressTimer.current) {
+						clearInterval(pressTimer.current)
+					}
+					onConfirm()
+					return 0
+				}
+				return prev - 1
+			})
+		}, 1000)
+	}
+
+	const handlePressEnd = () => {
+		setIsPressing(false)
+		setCount(3)
+		if (pressTimer.current) {
+			clearInterval(pressTimer.current)
+		}
+		controls.start({
+			width: '0%',
+			transition: {duration: 0.1},
+		})
+	}
+
+	return (
+		<Dialog open={open} onOpenChange={setOpen}>
+			<DialogContent>
+				<div className="sm:flex sm:items-start">
+					<div
+						className={cn(
+							'mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full sm:mx-0',
+							{
+								'bg-red-100': severity === 2,
+								'bg-orange-100': severity === 1,
+								'bg-gray-100': severity === 0,
+							},
+						)}
+					>
+						<Alert01Icon
+							className={cn('size-6', {
+								'text-red-600': severity === 2,
+								'text-orange-600': severity === 1,
+								'text-gray-600': severity === 0,
+							})}
+							aria-hidden="true"
+						/>
+					</div>
+					<div className="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left space-y-3">
+						<DialogHeader>
+							<DialogTitle>{title}</DialogTitle>
+						</DialogHeader>
+						{description ? (
+							<DialogDescription>{description}</DialogDescription>
+						) : null}
+					</div>
+				</div>
+				<div className="mt-5 sm:mt-4 sm:flex sm:flex-row-reverse gap-3">
+					<Button
+						type={longPress ? 'button' : 'submit'}
+						variant={
+							severity === 2
+								? 'destructive'
+								: severity === 1
+									? 'semi-destructive'
+									: 'secondary'
+						}
+						onClick={() => {
+							if (longPress) return
+							setOpen(false)
+						}}
+						className="relative gap-0"
+						{...(longPress
+							? {
+									onPointerDown: handlePressStart,
+									onPointerUp: handlePressEnd,
+									onPointerLeave: handlePressEnd,
+								}
+							: {})}
+					>
+						Confirm
+						<AnimatePresence>
+							{longPress ? (
+								<motion.div
+									className="inline-flex items-center"
+									initial={{width: 0, opacity: 0, marginLeft: 0}}
+									animate={{
+										width: isPressing ? 'auto' : 0,
+										opacity: isPressing ? 1 : 0,
+										marginLeft: isPressing ? '0.75rem' : 0,
+									}}
+									transition={{duration: 0.2, ease: 'easeOut'}}
+								>
+									<div className="relative flex items-center justify-center size-8">
+										{isPressing ? <CircularProgress /> : null}
+										<span className="absolute font-mono font-semibold text-sm">
+											{count}
+										</span>
+									</div>
+								</motion.div>
+							) : null}
+						</AnimatePresence>
+					</Button>
+					<Button
+						type="button"
+						variant="default"
+						onClick={() => setOpen(false)}
+					>
+						Cancel
+					</Button>
+				</div>
+			</DialogContent>
+		</Dialog>
+	)
+}

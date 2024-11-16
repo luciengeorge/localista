@@ -25,7 +25,7 @@ export function GroupMemberCard({
 				<Badge variant="default">{contact.preferredCommunicationChannel}</Badge>
 				<Button
 					type="button"
-					variant="linkDestructive"
+					variant="link-destructive"
 					onClick={() => setOpen(true)}
 				>
 					<span className="sr-only">remove from group</span>
