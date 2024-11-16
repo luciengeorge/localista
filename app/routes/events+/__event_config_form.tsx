@@ -5,14 +5,17 @@ import {
 	useInputControl,
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {useLoaderData} from '@remix-run/react'
-import {useEffect} from 'react'
+import {useFetcher, useLoaderData} from '@remix-run/react'
+import {useEffect, useRef} from 'react'
 import ColorInput from '~/components/color_input'
 import FontSelect from '~/components/font_select'
 import FontSizeSelect from '~/components/font_size_select'
 import {ErrorList, Form} from '~/components/forms'
 import {Button} from '~/components/ui/button'
+import {type action as createEditAction} from './$id.eventConfig'
+import {type action as resetAction} from './$id.eventConfig.reset'
 
+import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {ScrollArea} from '~/components/ui/scroll-area'
 import {Switch} from '~/components/ui/switch'
 import {EventConfigSchema} from './$id.eventConfig'
@@ -41,28 +44,49 @@ const presetColors = [
 	'#646464',
 ]
 
-interface Props {
+export default function EventConfigForm({
+	setOpen,
+	previewEventConfig,
+}: {
 	setOpen: (open: boolean) => void
 	previewEventConfig: (eventConfig: EventConfigWithoutId) => void
-}
+}) {
+	const {id: eventId, event, recommendedFonts} = useLoaderData<typeof loader>()
 
-export default function EventConfigForm({setOpen, previewEventConfig}: Props) {
-	const {id, event, recommendedFonts} = useLoaderData<typeof loader>()
-	const eventId = id
+	const createEditFormRef = useRef<HTMLFormElement | null>(null)
+	const createEditFetcher = useFetcher<typeof createEditAction>()
+
+	const csrfToken = useAuthenticityToken()
+	const resetFetcher = useFetcher<typeof resetAction>()
+
+	function createEditSubmit() {
+		if (createEditFormRef.current) {
+			createEditFetcher.submit(createEditFormRef.current)
+		}
+	}
+
+	function resetSubmit() {
+		const formData = new FormData()
+		formData.append('csrf', csrfToken)
+		resetFetcher.submit(formData, {
+			action: `/events/${eventId}/eventConfig/reset`,
+			method: 'POST',
+		})
+	}
 
 	const eventConfig = event.eventConfig
 	const defaultEventConfig = {
-		textColor: '#000000',
-		textFont: 'default',
-		textFontSize: 'normal',
-
-		titleColor: '#ea560c',
+		titleColor: '#000000',
 		titleFont: 'default',
 		titleFontSize: 'larger',
 
 		accentColor: '#ea560c',
 		accentFont: 'default',
 		accentFontSize: 'larger',
+
+		textColor: '#000000',
+		textFont: 'default',
+		textFontSize: 'normal',
 
 		btnColor: '#ea560c',
 		bgColor: '#ffffff',
@@ -90,7 +114,11 @@ export default function EventConfigForm({setOpen, previewEventConfig}: Props) {
 
 			btnColor: eventConfig?.btnColor ?? defaultEventConfig.btnColor,
 			bgColor: eventConfig?.bgColor ?? defaultEventConfig.bgColor,
-			showAttendance: eventConfig?.showAttendance ? 'on' : 'off',
+			showAttendance: eventConfig
+				? eventConfig.showAttendance
+					? 'on'
+					: 'off'
+				: defaultEventConfig.showAttendance,
 		},
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: EventConfigSchema})
@@ -152,189 +180,188 @@ export default function EventConfigForm({setOpen, previewEventConfig}: Props) {
 		previewEventConfig,
 	])
 
-	function reset() {
-		textColorControl.change(defaultEventConfig.textColor)
-		textFontControl.change(defaultEventConfig.textFont)
-		textFontSizeControl.change(defaultEventConfig.textFontSize)
-
-		titleColorControl.change(defaultEventConfig.titleColor)
-		titleFontControl.change(defaultEventConfig.titleFont)
-		titleFontSizeControl.change(defaultEventConfig.titleFontSize)
-
-		accentColorControl.change(defaultEventConfig.accentColor)
-		accentFontControl.change(defaultEventConfig.accentFont)
-		accentFontSizeControl.change(defaultEventConfig.accentFontSize)
-
-		btnColorControl.change(defaultEventConfig.btnColor)
-		bgColorControl.change(defaultEventConfig.bgColor)
-
-		showAttendanceControl.change(defaultEventConfig.showAttendance)
-	}
-
 	return (
-		<Form
-			method="POST"
-			action={`/events/${eventId}/eventConfig`}
-			{...getFormProps(form)}
-			className="flex flex-col h-full max-h-[90svh]"
-		>
-			<ScrollArea className="flex-shrink my-4">
-				<div className="mb-4">
-					<h3>Title</h3>
-					<div className="flex flex-col sm:flex-row sm:items-center gap-2">
-						<div>
-							<ColorInput
-								inputProps={getInputProps(fields.titleColor, {
-									type: 'text',
-								})}
-								value={titleColorControl.value ?? ''}
-								onValueChange={titleColorControl.change}
-								colorSuggestions={presetColors}
-							/>
-						</div>
-						<div className="flex items-center gap-x-2">
-							<FontSelect
-								fontSelection={titleFontControl.value ?? ''}
-								onFontSelectionChange={titleFontControl.change}
-								recommendedFonts={recommendedFonts}
-							/>
+		<>
+			<Form
+				ref={createEditFormRef}
+				method="POST"
+				action={`/events/${eventId}/eventConfig`}
+				{...getFormProps(form)}
+				className="flex flex-col h-full max-h-[90svh]"
+			>
+				<ScrollArea className="flex-shrink my-4">
+					<div className="mb-4">
+						<h3>Title</h3>
+						<div className="flex flex-col sm:flex-row sm:items-center gap-2">
+							<div>
+								<ColorInput
+									inputProps={getInputProps(fields.titleColor, {
+										type: 'text',
+									})}
+									value={titleColorControl.value ?? ''}
+									onValueChange={titleColorControl.change}
+									colorSuggestions={presetColors}
+								/>
+							</div>
+							<div className="flex items-center gap-x-2">
+								<FontSelect
+									fontSelection={titleFontControl.value ?? ''}
+									onFontSelectionChange={titleFontControl.change}
+									recommendedFonts={recommendedFonts}
+								/>
 
-							<FontSizeSelect
-								value={titleFontSizeControl.value ?? ''}
-								onValueChange={titleFontSizeControl.change}
-								valueOptions={RelativeFontSizeValuesByType.title}
-							/>
+								<FontSizeSelect
+									value={titleFontSizeControl.value ?? ''}
+									onValueChange={titleFontSizeControl.change}
+									valueOptions={RelativeFontSizeValuesByType.title}
+								/>
+							</div>
+						</div>
+						<ErrorList
+							errors={[
+								...(fields.titleColor.errors ?? []),
+								...(fields.titleFont.errors ?? []),
+								...(fields.textFontSize.errors ?? []),
+							]}
+						/>
+					</div>
+
+					<div className="mb-4">
+						<h3>Header</h3>
+						<div className="flex flex-col sm:flex-row sm:items-center gap-2">
+							<div>
+								<ColorInput
+									inputProps={getInputProps(fields.accentColor, {
+										type: 'text',
+									})}
+									value={accentColorControl.value ?? ''}
+									onValueChange={accentColorControl.change}
+									colorSuggestions={presetColors}
+								/>
+							</div>
+							<div className="flex items-center gap-x-2">
+								<FontSelect
+									fontSelection={accentFontControl.value ?? ''}
+									onFontSelectionChange={accentFontControl.change}
+									recommendedFonts={recommendedFonts}
+								/>
+
+								<FontSizeSelect
+									value={accentFontSizeControl.value ?? ''}
+									onValueChange={accentFontSizeControl.change}
+									valueOptions={RelativeFontSizeValuesByType.accent}
+								/>
+							</div>
+						</div>
+						<ErrorList
+							errors={[
+								...(fields.accentColor.errors ?? []),
+								...(fields.accentFont.errors ?? []),
+								...(fields.accentFontSize.errors ?? []),
+							]}
+						/>
+					</div>
+
+					<div className="mb-4">
+						<h3>Text</h3>
+						<div className="flex flex-col sm:flex-row sm:items-center gap-2">
+							<div>
+								<ColorInput
+									inputProps={getInputProps(fields.textColor, {type: 'text'})}
+									value={textColorControl.value ?? ''}
+									onValueChange={textColorControl.change}
+									colorSuggestions={presetColors}
+								/>
+								<ErrorList errors={fields.textColor.errors} />
+							</div>
+							<div className="flex items-center gap-x-2">
+								<FontSelect
+									fontSelection={textFontControl.value ?? ''}
+									onFontSelectionChange={textFontControl.change}
+									recommendedFonts={recommendedFonts}
+								/>
+
+								<FontSizeSelect
+									value={textFontSizeControl.value ?? ''}
+									onValueChange={textFontSizeControl.change}
+									valueOptions={RelativeFontSizeValuesByType.text}
+								/>
+							</div>
+						</div>
+						<ErrorList
+							errors={[
+								...(fields.textColor.errors ?? []),
+								...(fields.textFont.errors ?? []),
+								...(fields.textFontSize.errors ?? []),
+							]}
+						/>
+					</div>
+
+					<div className="mb-4">
+						<h2>Misc</h2>
+						<div className="flex flex-col sm:flex-row sm:items-center gap-2">
+							<div>
+								<label htmlFor={fields.btnColor.id}>Button Color</label>
+								<ColorInput
+									inputProps={getInputProps(fields.btnColor, {type: 'text'})}
+									value={btnColorControl.value ?? ''}
+									onValueChange={btnColorControl.change}
+									colorSuggestions={presetColors}
+								/>
+								<ErrorList errors={fields.btnColor.errors} />
+							</div>
+
+							<div>
+								<label htmlFor={fields.bgColor.id}>Background Color</label>
+								<ColorInput
+									inputProps={getInputProps(fields.bgColor, {type: 'text'})}
+									value={bgColorControl.value ?? ''}
+									onValueChange={bgColorControl.change}
+									colorSuggestions={presetColors}
+								/>
+								<ErrorList errors={fields.bgColor.errors} />
+							</div>
 						</div>
 					</div>
-					<ErrorList
-						errors={[
-							...(fields.titleColor.errors ?? []),
-							...(fields.titleFont.errors ?? []),
-							...(fields.textFontSize.errors ?? []),
-						]}
-					/>
-				</div>
 
-				<div className="mb-4">
-					<h3>Header</h3>
-					<div className="flex flex-col sm:flex-row sm:items-center gap-2">
-						<div>
-							<ColorInput
-								inputProps={getInputProps(fields.accentColor, {
-									type: 'text',
-								})}
-								value={accentColorControl.value ?? ''}
-								onValueChange={accentColorControl.change}
-								colorSuggestions={presetColors}
-							/>
-						</div>
-						<div className="flex items-center gap-x-2">
-							<FontSelect
-								fontSelection={accentFontControl.value ?? ''}
-								onFontSelectionChange={accentFontControl.change}
-								recommendedFonts={recommendedFonts}
-							/>
-
-							<FontSizeSelect
-								value={accentFontSizeControl.value ?? ''}
-								onValueChange={accentFontSizeControl.change}
-								valueOptions={RelativeFontSizeValuesByType.accent}
-							/>
-						</div>
+					<div className="flex flex-col mb-4">
+						<label htmlFor={fields.showAttendance.id}>
+							Show Attendance Count
+						</label>
+						<Switch
+							checked={showAttendanceControl.value === 'on'}
+							onCheckedChange={(checked: boolean) =>
+								showAttendanceControl.change(checked ? 'on' : 'off')
+							}
+						/>
 					</div>
-					<ErrorList
-						errors={[
-							...(fields.accentColor.errors ?? []),
-							...(fields.accentFont.errors ?? []),
-							...(fields.accentFontSize.errors ?? []),
-						]}
-					/>
+				</ScrollArea>
+
+				<div className="flex flex-col sm:flex-row sm:items-center gap-2 border-t border-secondary-200 pt-4">
+					<Button
+						type="button"
+						disabled={createEditFetcher.state !== 'idle'}
+						onClick={createEditSubmit}
+					>
+						Save Changes
+					</Button>
+					<Button
+						type="button"
+						variant="default"
+						onClick={() => setOpen(false)}
+					>
+						Cancel
+					</Button>
+					<Button
+						type="button"
+						disabled={resetFetcher.state !== 'idle'}
+						variant="destructive"
+						onClick={resetSubmit}
+					>
+						Reset
+					</Button>
 				</div>
-
-				<div className="mb-4">
-					<h3>Text</h3>
-					<div className="flex flex-col sm:flex-row sm:items-center gap-2">
-						<div>
-							<ColorInput
-								inputProps={getInputProps(fields.textColor, {type: 'text'})}
-								value={textColorControl.value ?? ''}
-								onValueChange={textColorControl.change}
-								colorSuggestions={presetColors}
-							/>
-							<ErrorList errors={fields.textColor.errors} />
-						</div>
-						<div className="flex items-center gap-x-2">
-							<FontSelect
-								fontSelection={textFontControl.value ?? ''}
-								onFontSelectionChange={textFontControl.change}
-								recommendedFonts={recommendedFonts}
-							/>
-
-							<FontSizeSelect
-								value={textFontSizeControl.value ?? ''}
-								onValueChange={textFontSizeControl.change}
-								valueOptions={RelativeFontSizeValuesByType.text}
-							/>
-						</div>
-					</div>
-					<ErrorList
-						errors={[
-							...(fields.textColor.errors ?? []),
-							...(fields.textFont.errors ?? []),
-							...(fields.textFontSize.errors ?? []),
-						]}
-					/>
-				</div>
-
-				<div className="mb-4">
-					<h2>Misc</h2>
-					<div className="flex flex-col sm:flex-row sm:items-center gap-2">
-						<div>
-							<label htmlFor={fields.btnColor.id}>Button Color</label>
-							<ColorInput
-								inputProps={getInputProps(fields.btnColor, {type: 'text'})}
-								value={btnColorControl.value ?? ''}
-								onValueChange={btnColorControl.change}
-								colorSuggestions={presetColors}
-							/>
-							<ErrorList errors={fields.btnColor.errors} />
-						</div>
-
-						<div>
-							<label htmlFor={fields.bgColor.id}>Background Color</label>
-							<ColorInput
-								inputProps={getInputProps(fields.bgColor, {type: 'text'})}
-								value={bgColorControl.value ?? ''}
-								onValueChange={bgColorControl.change}
-								colorSuggestions={presetColors}
-							/>
-							<ErrorList errors={fields.bgColor.errors} />
-						</div>
-					</div>
-				</div>
-
-				<div className="flex flex-col mb-4">
-					<label htmlFor={fields.showAttendance.id}>
-						Show Attendance Count
-					</label>
-					<Switch
-						checked={showAttendanceControl.value === 'on'}
-						onCheckedChange={(checked: boolean) =>
-							showAttendanceControl.change(checked ? 'on' : 'off')
-						}
-					/>
-				</div>
-			</ScrollArea>
-
-			<div className="flex flex-col sm:flex-row sm:items-center gap-2 border-t border-secondary-200 pt-4">
-				<Button type="submit">Save Changes</Button>
-				<Button type="button" variant="default" onClick={() => setOpen(false)}>
-					Cancel
-				</Button>
-				<Button type="button" variant="destructive" onClick={reset}>
-					Reset
-				</Button>
-			</div>
-		</Form>
+			</Form>
+		</>
 	)
 }
