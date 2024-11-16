@@ -1,4 +1,4 @@
-import {Alert01Icon} from '@hugeicons/react'
+import {Alert01Icon, HelpSquareIcon} from '@hugeicons/react'
 import {AnimatePresence, motion, useAnimation} from 'framer-motion'
 import {useRef, useState} from 'react'
 import {cn} from '~/utils/misc'
@@ -82,14 +82,20 @@ export function ConfirmDialog({
 							},
 						)}
 					>
-						<Alert01Icon
-							className={cn('size-6', {
-								'text-red-600': severity === 2,
-								'text-orange-600': severity === 1,
-								'text-gray-600': severity === 0,
-							})}
-							aria-hidden="true"
-						/>
+						{severity === 0 ? (
+							<HelpSquareIcon
+								className="size-6 text-primary-600"
+								aria-hidden="true"
+							/>
+						) : (
+							<Alert01Icon
+								className={cn('size-6', {
+									'text-red-600': severity === 2,
+									'text-orange-600': severity === 1,
+								})}
+								aria-hidden="true"
+							/>
+						)}
 					</div>
 					<div className="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left space-y-3">
 						<DialogHeader>
@@ -108,7 +114,7 @@ export function ConfirmDialog({
 								? 'destructive'
 								: severity === 1
 									? 'semi-destructive'
-									: 'secondary'
+									: 'primary'
 						}
 						onClick={() => {
 							if (longPress) return

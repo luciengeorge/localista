@@ -189,7 +189,7 @@ export default function EventConfigForm({
 				setOpen={setConfirmResetOpen}
 				title="Reset changes?"
 				description="Your event page will return to return to defaults, this action can not be reversed."
-				severity={1}
+				severity={0}
 				onConfirm={resetSubmit}
 			/>
 			<Form
