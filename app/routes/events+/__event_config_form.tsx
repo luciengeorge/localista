@@ -189,7 +189,7 @@ export default function EventConfigForm({
 				setOpen={setConfirmResetOpen}
 				title="Reset changes?"
 				description="Your event page will return to return to defaults, this action can not be reversed."
-				severity={1}
+				variant="warning"
 				onConfirm={resetSubmit}
 			/>
 			<Form
@@ -366,7 +366,7 @@ export default function EventConfigForm({
 						<Button
 							type="button"
 							disabled={resetFetcher.state !== 'idle'}
-							variant="semi-destructive"
+							variant="warning"
 							onClick={() => setConfirmResetOpen(true)}
 						>
 							Reset

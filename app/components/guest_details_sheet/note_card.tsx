@@ -11,16 +11,10 @@ import {useCallback, useEffect, useRef, useState} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useDebouncedCallback} from 'use-debounce'
-import {
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	DialogHeader,
-	DialogTitle,
-} from '~/components/ui/dialog'
 import {type action as EditNoteAction} from '~/routes/api+/conversations+/$id.notes.$noteId.edit'
 import {type loader as guestLoader} from '~/routes/api+/guests+/$id'
 import {cn, formatDateTime} from '~/utils/misc'
+import {ConfirmDialog} from '../confirm_dialog'
 import {Spinner} from '../spinner'
 import {Button} from '../ui/button'
 import {Card} from '../ui/card'
@@ -45,7 +39,6 @@ export function NoteCard({note}: {note: NoteType}) {
 	const editFetcher = useFetcher<typeof EditNoteAction>()
 	const editFormRef = useRef<HTMLFormElement | null>(null)
 
-	const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
 	const deleteFetcher = useFetcher()
 	const deleteFormRef = useRef<HTMLFormElement | null>(null)
 
@@ -97,44 +90,14 @@ export function NoteCard({note}: {note: NoteType}) {
 
 	return (
 		<>
-			<Dialog open={confirmDeleteOpen} onOpenChange={setConfirmDeleteOpen}>
-				<DialogContent forceMount>
-					<DialogHeader>
-						<DialogTitle>Delete this Note?</DialogTitle>
-						<DialogDescription>
-							Are you sure you want to delete this note? <br /> This action is
-							permanent and cannot be undone.
-						</DialogDescription>
-						<div className="flex items-center gap-x-2 w-fit mx-auto mt-4">
-							<deleteFetcher.Form
-								ref={deleteFormRef}
-								action={`/api/conversations/${note.guestConversation.id}/notes/${note.id}`}
-								method="POST"
-							>
-								<AuthenticityTokenInput />
-								<HoneypotInputs />
-								<div className="flex items-center gap-2">
-									<Button
-										type="button"
-										disabled={deleteFetcher.state !== 'idle'}
-										variant="destructive"
-										onClick={deleteSubmit}
-									>
-										Confirm
-									</Button>
-									<Button
-										type="button"
-										variant="default"
-										onClick={() => setConfirmDeleteOpen(false)}
-									>
-										Cancel
-									</Button>
-								</div>
-							</deleteFetcher.Form>
-						</div>
-					</DialogHeader>
-				</DialogContent>
-			</Dialog>
+			<deleteFetcher.Form
+				ref={deleteFormRef}
+				action={`/api/conversations/${note.guestConversation.id}/notes/${note.id}`}
+				method="POST"
+			>
+				<AuthenticityTokenInput />
+				<HoneypotInputs />
+			</deleteFetcher.Form>
 			<Card
 				key={`note-${note.id}`}
 				className={cn('relative flex flex-col gap-y-2 p-3', {
@@ -229,16 +192,23 @@ export function NoteCard({note}: {note: NoteType}) {
 									<PencilEdit02Icon className="size-4" />
 								</Button>
 							</div>
-							<Button
-								type="button"
-								disabled={editing}
+							<ConfirmDialog
+								title="Delete this Note?"
+								description="Are you sure you want to delete this note? This action is
+							permanent and cannot be undone."
 								variant="destructive"
-								className="flex items-center gap-x-2 w-fit bg-red-500"
-								aria-label="Delete note"
-								onClick={() => setConfirmDeleteOpen(true)}
+								onConfirm={deleteSubmit}
 							>
-								<Delete02Icon className="size-4" />
-							</Button>
+								<Button
+									type="button"
+									disabled={editing}
+									variant="destructive"
+									className="flex items-center gap-x-2 w-fit bg-red-500"
+									aria-label="Delete note"
+								>
+									<Delete02Icon className="size-4" />
+								</Button>
+							</ConfirmDialog>
 						</div>
 					</div>
 				</editFetcher.Form>

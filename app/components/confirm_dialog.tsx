@@ -1,34 +1,56 @@
 import {Alert01Icon, HelpSquareIcon} from '@hugeicons/react'
 import {AnimatePresence, motion, useAnimation} from 'framer-motion'
-import {useRef, useState} from 'react'
+import {type ReactNode, useRef, useState} from 'react'
 import {cn} from '~/utils/misc'
 import {CircularProgress} from './circular_progress'
 import {Button} from './ui/button'
 import {
 	Dialog,
+	DialogClose,
 	DialogContent,
 	DialogDescription,
 	DialogHeader,
 	DialogTitle,
+	DialogTrigger,
 } from './ui/dialog'
+
+type BaseProps = {
+	title?: string
+	description?: string
+	longPress?: boolean
+	variant: 'primary' | 'warning' | 'destructive'
+	onConfirm: () => void
+}
+
+type ControlledProps = BaseProps & {
+	open: boolean
+	setOpen: React.Dispatch<React.SetStateAction<boolean>>
+	children?: never
+	triggerClassName?: never
+}
+
+type UncontrolledProps = BaseProps & {
+	open?: never
+	setOpen?: never
+	children: ReactNode
+	triggerClassName?: string
+}
+
+type Props = ControlledProps | UncontrolledProps
 
 export function ConfirmDialog({
 	open,
 	setOpen,
-	title,
+	title = 'Are you sure?',
 	description,
 	onConfirm,
 	longPress,
-	severity = 2,
-}: {
-	open: boolean
-	setOpen: React.Dispatch<React.SetStateAction<boolean>>
-	title: string
-	description?: string
-	onConfirm: () => void
-	longPress?: boolean
-	severity: 0 | 1 | 2
-}) {
+	variant = 'primary',
+	children,
+	triggerClassName,
+}: Props) {
+	const isControlled = open !== undefined && setOpen !== undefined && !children
+
 	const [isPressing, setIsPressing] = useState(false)
 	const [count, setCount] = useState(3)
 	const pressTimer = useRef<NodeJS.Timeout | null>(null)
@@ -70,28 +92,31 @@ export function ConfirmDialog({
 
 	return (
 		<Dialog open={open} onOpenChange={setOpen}>
+			{!isControlled ? (
+				<DialogTrigger className={triggerClassName}>{children}</DialogTrigger>
+			) : null}
 			<DialogContent>
 				<div className="sm:flex sm:items-start">
 					<div
 						className={cn(
 							'mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full sm:mx-0',
 							{
-								'bg-red-100': severity === 2,
-								'bg-orange-100': severity === 1,
-								'bg-gray-100': severity === 0,
+								'bg-red-100': variant === 'destructive',
+								'bg-orange-100': variant === 'warning',
+								'bg-gray-100': variant === 'primary',
 							},
 						)}
 					>
-						{severity === 0 ? (
+						{variant === 'primary' ? (
 							<HelpSquareIcon
-								className="size-6 text-primary-600"
+								className="size-6 text-gray-600"
 								aria-hidden="true"
 							/>
 						) : (
 							<Alert01Icon
 								className={cn('size-6', {
-									'text-red-600': severity === 2,
-									'text-orange-600': severity === 1,
+									'text-red-600': variant === 'destructive',
+									'text-orange-600': variant === 'warning',
 								})}
 								aria-hidden="true"
 							/>
@@ -102,26 +127,31 @@ export function ConfirmDialog({
 							<DialogTitle>{title}</DialogTitle>
 						</DialogHeader>
 						{description ? (
-							<DialogDescription>{description}</DialogDescription>
+							<DialogDescription>
+								{description}{' '}
+								{longPress ? (
+									<span>A long press will confirm after 3 seconds.</span>
+								) : null}
+							</DialogDescription>
 						) : null}
 					</div>
 				</div>
-				<div className="mt-5 sm:mt-4 sm:flex sm:flex-row-reverse gap-3">
+				<div className="mt-5 sm:mt-4 flex flex-col sm:flex-row-reverse gap-x-3 gap-y-2">
 					<Button
 						type="button"
 						variant={
-							severity === 2
+							variant === 'destructive'
 								? 'destructive'
-								: severity === 1
-									? 'semi-destructive'
+								: variant === 'warning'
+									? 'warning'
 									: 'primary'
 						}
 						onClick={() => {
 							if (longPress) return
 							onConfirm()
-							setOpen(false)
+							if (isControlled) setOpen!(false)
 						}}
-						className="relative gap-0"
+						className="w-full sm:w-fit relative gap-0"
 						{...(longPress
 							? {
 									onPointerDown: handlePressStart,
@@ -153,13 +183,25 @@ export function ConfirmDialog({
 							) : null}
 						</AnimatePresence>
 					</Button>
-					<Button
-						type="button"
-						variant="default"
-						onClick={() => setOpen(false)}
-					>
-						Cancel
-					</Button>
+					{isControlled ? (
+						<Button
+							type="button"
+							variant="default"
+							onClick={() => setOpen!(false)}
+						>
+							Cancel
+						</Button>
+					) : (
+						<DialogClose className="block w-full sm:w-fit">
+							<Button
+								type="button"
+								variant="default"
+								className="w-full sm:w-fit"
+							>
+								Cancel
+							</Button>
+						</DialogClose>
+					)}
 				</div>
 			</DialogContent>
 		</Dialog>
