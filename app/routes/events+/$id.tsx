@@ -246,8 +246,8 @@ export default function EventPDP() {
 
 	return (
 		<>
-			<div className="grid grid-cols-1 md:grid-cols-5 gap-10">
-				<div className="flex flex-col gap-3 col-span-1 md:col-span-3 order-2 sm:order-1 border p-6 rounded-xl ">
+			<div className="grid grid-cols-1 md:grid-cols-8 gap-10">
+				<div className="flex flex-col gap-3 col-span-1 md:col-span-5 order-2 sm:order-1 border p-6 rounded-xl ">
 					<div className="flex flex-col gap-3">
 						<div className="flex items-center justify-between">
 							<H1 className="mb-0 shrink-0">{event.title}</H1>
@@ -396,17 +396,73 @@ export default function EventPDP() {
 						</article>
 					)}
 				</div>
-				<div className="order-1 sm:order-2 col-span-1 md:col-span-2">
-					<Card>
-						<EnvelopePlus className="fill-primary" />
-						<Link
-							to={event.externalLandingPageUrl ?? `/events/p/${event.id}`}
-							className={cn(buttonVariants({variant: 'ghost'}), 'px-6 py-8')}
-							target="_blank"
-						>
-							View event page
-							<SquareArrowUpRightIcon className="size-4" />
-						</Link>
+				<div className="order-1 sm:order-2 col-span-1 md:col-span-3">
+					<Card
+						className="relative
+            after:absolute after:-z-[2] after:top-2 after:left-2 after:right-[-8px]
+            after:bottom-[-8px] after:bg-accent after:border after:rounded-xl"
+					>
+						<div className="px-6 py-8 flex items-center gap-3 w-full h-full relative hover:bg-secondary-100 rounded-t-xl">
+							<Link
+								to={event.externalLandingPageUrl ?? `/events/p/${event.id}`}
+								className="p-0 w-full absolute inset-0"
+								prefetch="intent"
+								target="_blank"
+							>
+								<span className="sr-only">view event page</span>
+							</Link>
+							<EnvelopePlus className="fill-primary size-12" />
+							<div className="flex flex-col justify-center">
+								<span className="text-primary font-semibold">
+									View event page
+								</span>
+								<span className="text-secondary-700">
+									This is the landing page for your event.
+								</span>
+							</div>
+						</div>
+						<Separator />
+
+						<div className="px-6 py-8 flex items-center gap-3 w-full h-full relative hover:bg-secondary-100">
+							<Link
+								to={event.externalLandingPageUrl ?? `/events/p/${event.id}`}
+								className="p-0 w-full absolute inset-0"
+								prefetch="intent"
+								target="_blank"
+							>
+								<span className="sr-only">view event page</span>
+							</Link>
+							<EnvelopePlus className="fill-primary size-12" />
+							<div className="flex flex-col justify-center">
+								<span className="text-primary font-semibold">
+									View event page
+								</span>
+								<span className="text-secondary-700">
+									This is the landing page for your event.
+								</span>
+							</div>
+						</div>
+
+						<Separator />
+						<div className="px-6 py-8 flex items-center gap-3 w-full h-full relative hover:bg-secondary-100 rounded-b-xl">
+							<Link
+								to={event.externalLandingPageUrl ?? `/events/p/${event.id}`}
+								className="p-0 w-full absolute inset-0"
+								prefetch="intent"
+								target="_blank"
+							>
+								<span className="sr-only">view event page</span>
+							</Link>
+							<EnvelopePlus className="fill-primary size-12" />
+							<div className="flex flex-col justify-center">
+								<span className="text-primary font-semibold">
+									View event page
+								</span>
+								<span className="text-secondary-700">
+									This is the landing page for your event.
+								</span>
+							</div>
+						</div>
 					</Card>
 				</div>
 			</div>

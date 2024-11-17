@@ -28,7 +28,7 @@ export function CalendarDropdown({
 						target="_blank"
 						className={cn(
 							buttonVariants({variant: 'link'}),
-							'flex items-center gap-3 w-full text-left justify-start text-secondary-950 group hover:bg-background transition-all',
+							'flex items-center gap-3 w-full text-left justify-start text-secondary-950 group hover:bg-secondary-100 transition-all',
 						)}
 						download={name === 'Apple'}
 					>
