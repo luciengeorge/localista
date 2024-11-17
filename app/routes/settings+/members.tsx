@@ -239,7 +239,7 @@ export default function MembersSettings() {
 			<div className="my-8 relative flex flex-col">
 				<div className="flow-root">
 					<div className="inline-block min-w-full align-middle table-wrapper">
-						<Table className="table-spacing w-full border-collapse">
+						<Table>
 							<TableHeader>
 								<TableRow>
 									<TableHead scope="col" className="th uppercase">
@@ -275,7 +275,7 @@ export default function MembersSettings() {
 					<div className="my-8 relative flex flex-col">
 						<div className="flow-root">
 							<div className="inline-block min-w-full align-middle table-wrapper">
-								<Table className="table-spacing w-full border-collapse">
+								<Table>
 									<TableHeader>
 										<TableRow>
 											<TableHead scope="col" className="th uppercase">

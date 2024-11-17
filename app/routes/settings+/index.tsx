@@ -8,7 +8,11 @@ import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {z} from 'zod'
 import {NameSchema} from '~/utils/auth_schemas'
 
-import {type ActionFunctionArgs, type LoaderFunctionArgs} from '@remix-run/node'
+import {
+	type ActionFunctionArgs,
+	type LoaderFunctionArgs,
+	type MetaFunction,
+} from '@remix-run/node'
 import {data, useActionData, useLoaderData} from '@remix-run/react'
 import {kebabCase} from 'change-case'
 import {useState} from 'react'
@@ -37,6 +41,32 @@ const AccountSettingsSchema = z.object({
 	role: z.string().transform(value => value.trim()),
 	client: ClientSchema,
 })
+
+export const meta: MetaFunction<typeof loader> = ({matches}) => {
+	const parentMeta = matches
+		.flatMap(match => match.meta ?? [])
+		.filter(meta => !('title' in meta))
+		.filter(
+			meta =>
+				'name' in meta && !['og:title', 'og:url'].includes(meta.name as string),
+		)
+	return [
+		...parentMeta,
+		{
+			title: 'Account Settings | Localista',
+		},
+		{
+			name: 'og:title',
+			property: 'og:title',
+			content: 'Account Settings | Localista',
+		},
+		{
+			name: 'og:url',
+			property: 'og:url',
+			content: 'https://app.localista.ai/settings',
+		},
+	]
+}
 
 export async function loader({request}: LoaderFunctionArgs) {
 	const {
@@ -157,7 +187,7 @@ export default function AccountSettings() {
 	return (
 		<div>
 			<H1>Account Settings</H1>
-			<h2>Profile</h2>
+			<h3 className="text-sm text-secondary-500 font-semibold">Profile</h3>
 			<Form method="POST" {...getFormProps(form)} className="mb-6">
 				<div className="grid grid-cols-2 gap-3">
 					<Field
@@ -177,7 +207,7 @@ export default function AccountSettings() {
 					errors={fields.role.errors}
 				/>
 				<Separator className="my-6" />
-				<h2>Organization</h2>
+				<h3 className="text-sm text-secondary-500 font-semibold">Workspace</h3>
 				<fieldset {...getFieldsetProps(fields.client)}>
 					<Field
 						inputProps={{...getInputProps(clientFieldset.name, {type: 'text'})}}
@@ -224,10 +254,10 @@ export default function AccountSettings() {
 				<Separator className="my-6" />
 				<div className="flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
 					<div>
-						<p className="font-semibold">Delete this organization</p>
+						<p className="font-semibold">Delete this workspace</p>
 						<p>
-							Once you delete this organization, there is no going back. Please
-							be certain.
+							Once you delete this workspace, there is no going back. Please be
+							certain.
 						</p>
 					</div>
 					<ConfirmDeleteDialog
@@ -238,7 +268,7 @@ export default function AccountSettings() {
 						setOpen={setClientOpen}
 						longPress
 						title="Are you sure?"
-						description="This action is irreversible and will remove all of your information from our systems. This action cannot be undone. A long press will delete the organization after 3 seconds."
+						description="This action is irreversible and will remove all of your information from our systems. This action cannot be undone. A long press will delete the workspace after 3 seconds."
 					/>
 					<Button
 						variant="destructive-outline"
@@ -246,7 +276,7 @@ export default function AccountSettings() {
 						type="button"
 						className="w-fit ml-auto"
 					>
-						Delete organization
+						Delete workspace
 					</Button>
 				</div>
 			</div>

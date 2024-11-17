@@ -657,9 +657,9 @@ export function ContactForm({
 						{customFields.length > 0 ? (
 							<>
 								<Separator className="mb-3" />
-								<span className="text-gray-500 font-bold mb-3">
+								<h3 className="text-sm text-secondary-500 font-semibold">
 									Custom fields
-								</span>
+								</h3>
 								{customFields.map(customField => (
 									<ContactCustomFieldFieldset
 										key={customField.key}
