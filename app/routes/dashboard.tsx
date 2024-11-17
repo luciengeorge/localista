@@ -195,7 +195,7 @@ export default function Dashboard() {
 						<ResponsiveContainer width="100%" height={350}>
 							<ChartContainer
 								config={{
-									total: {
+									total_checkins: {
 										label: 'Check-ins',
 										color: 'hsl(var(--secondary-100))',
 									},
@@ -223,7 +223,8 @@ export default function Dashboard() {
 												: [
 														0,
 														checkInsPerMonth.reduce(
-															(max, item) => Math.max(max, item.total || 0),
+															(max, item) =>
+																Math.max(max, item.total_checkins || 0),
 															0,
 														),
 													]
@@ -231,7 +232,7 @@ export default function Dashboard() {
 									/>
 									<ChartTooltip content={<ChartTooltipContent />} />
 									<Bar
-										dataKey="total"
+										dataKey="total_checkins"
 										fill="currentColor"
 										radius={[4, 4, 0, 0]}
 										className="fill-primary"
@@ -319,7 +320,7 @@ export default function Dashboard() {
 									</Pie>
 									<Customized
 										component={() => {
-											return checkInsPerMonth.length === 0 ? (
+											return rsvpsByResponse.length === 0 ? (
 												<Text
 													style={{transform: `translate(50%, 50%)`}}
 													x={0}
