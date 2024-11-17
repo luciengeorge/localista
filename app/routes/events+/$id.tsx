@@ -308,7 +308,11 @@ export default function EventPDP() {
 									timezone={event.timezone}
 								/>
 								<div className="flex items-center gap-3">
-									<Calendar date={event.startDate} tz={event.timezone} />
+									<Calendar
+										date={event.startDate}
+										tz={event.timezone}
+										className="shrink-0"
+									/>
 									<div className="flex flex-col justify-center">
 										<p className="text-base font-semibold">
 											{sameDay

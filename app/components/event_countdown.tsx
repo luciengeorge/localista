@@ -72,7 +72,7 @@ export function EventCountdown({
 
 	return (
 		<div className="space-y-2">
-			<div className="grid grid-cols-4 gap-4 text-center w-max">
+			<div className="grid grid-cols-4 gap-1 lg:gap-4 text-center w-max">
 				<div className="w-max">
 					<div className="text-sm text-muted-foreground">Days</div>
 					<div className="text-2xl font-bold tabular-nums text-primary">
