@@ -22,6 +22,7 @@ import calendarStylesheetUrl from '~/assets/stylesheets/calendar.css?url'
 import {Calendar} from '~/components/calendar'
 import {CalendarDropdown} from '~/components/calendar_dropdown'
 import {ConfirmDeleteDialog} from '~/components/confirm_delete_dialog'
+import {EnvelopePlus} from '~/components/envelope_plus'
 import {EventCountdown} from '~/components/event_countdown'
 import {H1} from '~/components/h1'
 import {AppleIcon} from '~/components/icons/apple_icon'
@@ -30,6 +31,7 @@ import {MicrosoftIcon} from '~/components/icons/microsoft_icon'
 import {OutlookIcon} from '~/components/icons/outlook_icon'
 import {YahooIcon} from '~/components/icons/yahoo_icon'
 import {Button, buttonVariants} from '~/components/ui/button'
+import {Card} from '~/components/ui/card'
 import {Separator} from '~/components/ui/separator'
 import {
 	Tooltip,
@@ -395,23 +397,17 @@ export default function EventPDP() {
 					)}
 				</div>
 				<div className="order-1 sm:order-2 col-span-1 md:col-span-2">
-					<div className="flex items-center justify-end">
-						<TooltipProvider>
-							<Tooltip>
-								<TooltipTrigger asChild>
-									<Link
-										to={event.externalLandingPageUrl ?? `/events/p/${event.id}`}
-										className={cn(buttonVariants({variant: 'default'}))}
-										target="_blank"
-									>
-										View event page
-										<SquareArrowUpRightIcon className="size-4" />
-									</Link>
-								</TooltipTrigger>
-								<TooltipContent>View event page</TooltipContent>
-							</Tooltip>
-						</TooltipProvider>
-					</div>
+					<Card>
+						<EnvelopePlus className="fill-primary" />
+						<Link
+							to={event.externalLandingPageUrl ?? `/events/p/${event.id}`}
+							className={cn(buttonVariants({variant: 'ghost'}), 'px-6 py-8')}
+							target="_blank"
+						>
+							View event page
+							<SquareArrowUpRightIcon className="size-4" />
+						</Link>
+					</Card>
 				</div>
 			</div>
 		</>
