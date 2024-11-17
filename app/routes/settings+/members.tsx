@@ -46,7 +46,8 @@ export const meta: MetaFunction = ({matches}) => {
 		.flatMap(match => match.meta ?? [])
 		.filter(meta => !('title' in meta))
 		.filter(
-			meta => 'name' in meta && !['og:title'].includes(meta.name as string),
+			meta =>
+				'name' in meta && !['og:title', 'og:url'].includes(meta.name as string),
 		)
 
 	return [
@@ -58,6 +59,11 @@ export const meta: MetaFunction = ({matches}) => {
 			name: 'og:title',
 			property: 'og:title',
 			content: 'Users | Localista',
+		},
+		{
+			name: 'og:url',
+			property: 'og:url',
+			content: 'https://app.localista.ai/settings/members',
 		},
 	]
 }
