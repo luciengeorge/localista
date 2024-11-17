@@ -7,7 +7,6 @@ import {
 import {type SerializeFrom} from '@remix-run/node'
 import {Link, useFetcher} from '@remix-run/react'
 import {capitalCase} from 'change-case'
-import {useQueryState} from 'nuqs'
 import {useCallback, useState} from 'react'
 import {parsePhoneNumber} from 'react-phone-number-input'
 import {match} from 'ts-pattern'
@@ -51,7 +50,6 @@ export function ContactRow({
 	selectedContactIds: string[]
 	setSelectedContactIds: React.Dispatch<React.SetStateAction<string[]>>
 }) {
-	const [, setContactId] = useQueryState('contactId')
 	const customFields = contact.client.customFields
 	const [open, setOpen] = useState(false)
 	const birthdate = contact.birthdate ? (
@@ -175,15 +173,18 @@ export function ContactRow({
 			))}
 			<TableCell className="td" scope="row" data-label="Actions">
 				<div className="flex items-center justify-end gap-3">
-					<Button
-						type="button"
-						variant="link"
-						className="size-5 !p-0 text-secondary-700 hover:text-primary justify-center"
-						onClick={() => setContactId(contact.id)}
+					<Link
+						className={cn(
+							buttonVariants({variant: 'link'}),
+							'size-5 !p-0 text-secondary-700 hover:text-primary justify-center',
+						)}
+						prefetch="intent"
+						to={`/contacts?contactId=${contact.id}`}
+						preventScrollReset
 					>
 						<span className="sr-only">View</span>
 						<ArrowExpandIcon className="w-full h-full" />
-					</Button>
+					</Link>
 					<Link
 						to={
 							page
