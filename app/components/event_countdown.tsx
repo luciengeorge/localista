@@ -31,7 +31,6 @@ export function EventCountdown({
 	useEffect(() => {
 		if (running) {
 			confetti({
-				colors: ['#efefef', '#00000', '#ea570c'],
 				particleCount: 200,
 				origin: {
 					x: 0.5,
