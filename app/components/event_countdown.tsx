@@ -1,9 +1,14 @@
-import {AlarmClockIcon} from '@hugeicons/react'
 import confetti from 'canvas-confetti'
 import {isAfter, isBefore} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
-import {useEffect} from 'react'
-import {AspectRatio} from './ui/aspect-ratio'
+import {useEffect, useState} from 'react'
+
+type TimeLeft = {
+	days: number
+	hours: number
+	minutes: number
+	seconds: number
+}
 
 export function EventCountdown({
 	timezone,
@@ -17,16 +22,12 @@ export function EventCountdown({
 	const now = toZonedTime(new Date(), timezone)
 	const running = isAfter(now, startDate) && isBefore(now, endDate)
 	const past = isAfter(now, endDate)
-	const countdown = startDate.getTime() - now.getTime()
-	const days = Math.max(0, Math.floor(countdown / (1000 * 60 * 60 * 24)))
-		.toString()
-		.padStart(2, '0')
-	const hours = Math.max(
-		0,
-		Math.floor((countdown % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)),
-	)
-		.toString()
-		.padStart(2, '0')
+	const [timeLeft, setTimeLeft] = useState<TimeLeft>({
+		days: 0,
+		hours: 0,
+		minutes: 0,
+		seconds: 0,
+	})
 
 	useEffect(() => {
 		if (running) {
@@ -40,59 +41,60 @@ export function EventCountdown({
 			})
 		}
 	}, [running])
+
+	useEffect(() => {
+		const timer = setInterval(() => {
+			const now = new Date()
+			const difference = startDate.getTime() - now.getTime()
+
+			if (difference > 0) {
+				const days = Math.floor(difference / (1000 * 60 * 60 * 24))
+				const hours = Math.floor(
+					(difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60),
+				)
+				const minutes = Math.floor(
+					(difference % (1000 * 60 * 60)) / (1000 * 60),
+				)
+				const seconds = Math.floor((difference % (1000 * 60)) / 1000)
+
+				setTimeLeft({days, hours, minutes, seconds})
+			} else {
+				setTimeLeft({days: 0, hours: 0, minutes: 0, seconds: 0})
+			}
+		}, 1000)
+
+		return () => clearInterval(timer)
+	}, [startDate])
+
 	if (past) {
 		return null
 	}
 
 	return (
 		<div className="space-y-2">
-			<div className="flex items-center gap-3">
-				<AlarmClockIcon className="size-6 sm:size-8 md:size-10" />
-				<h3>Countdown</h3>
-			</div>
-			<div className="max-w-3xl overflow-hidden">
-				<div className="flex items-end gap-2">
-					{days.split('').map((day, index) => (
-						<div key={`${day}-${index}`} className="grow">
-							<AspectRatio ratio={1 / 2}>
-								<div
-									className="bg-secondary-100 h-full rounded-md flex items-center justify-center"
-									key={`${day}-${index}`}
-								>
-									<span className="text-5xl sm:text-7xl md:text-mega tabular-nums">
-										{day}
-									</span>
-								</div>
-							</AspectRatio>
-						</div>
-					))}
-					<div className="grow">
-						<AspectRatio ratio={1 / 2}>
-							<div className="flex items-end justify-center h-full">
-								<span className="text-lg sm:text-2xl md:text-3xl">Days</span>
-							</div>
-						</AspectRatio>
+			<div className="grid grid-cols-4 gap-4 text-center w-max">
+				<div className="w-max">
+					<div className="text-sm text-muted-foreground">Days</div>
+					<div className="text-2xl font-bold tabular-nums text-primary">
+						{timeLeft.days}
 					</div>
-					{hours.split('').map((hour, index) => (
-						<div className="grow" key={`${hour}-${index}`}>
-							<AspectRatio ratio={1 / 2}>
-								<div
-									className="bg-secondary-100 h-full rounded-md grow flex items-center justify-center"
-									key={`${hour}-${index}`}
-								>
-									<span className="text-5xl sm:text-7xl md:text-mega tabular-nums">
-										{hour}
-									</span>
-								</div>
-							</AspectRatio>
-						</div>
-					))}
-					<div className="grow">
-						<AspectRatio ratio={1 / 2}>
-							<div className="flex items-end justify-center h-full">
-								<span className="text-lg sm:text-2xl md:text-3xl">Hours</span>
-							</div>
-						</AspectRatio>
+				</div>
+				<div className="w-max">
+					<div className="text-sm text-muted-foreground">Hours</div>
+					<div className="text-2xl font-bold tabular-nums text-primary">
+						{timeLeft.hours}
+					</div>
+				</div>
+				<div className="w-max">
+					<div className="text-sm text-muted-foreground">Minutes</div>
+					<div className="text-2xl font-bold tabular-nums text-primary">
+						{timeLeft.minutes}
+					</div>
+				</div>
+				<div className="w-max">
+					<div className="text-sm text-muted-foreground">Seconds</div>
+					<div className="text-2xl font-bold tabular-nums text-primary">
+						{timeLeft.seconds}
 					</div>
 				</div>
 			</div>

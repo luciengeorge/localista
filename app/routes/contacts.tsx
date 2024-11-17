@@ -256,7 +256,7 @@ export default function Contacts() {
 	].filter(Boolean) as Flow[]
 
 	return (
-		<div className="flex flex-col">
+		<div className="flex flex-col grow">
 			<H1>Contacts</H1>
 			<ContactsTable
 				contacts={contacts}

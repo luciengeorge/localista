@@ -413,9 +413,9 @@ export default function Guests() {
 						</div>
 					) : (
 						<div className="flex flex-col items-center justify-center gap-10 grow">
-							<h2>
-								Welcome {capitalCase(user.firstName)} 👋 Let's add people to
-								your guest list
+							<h2 className="text-center">
+								Welcome {capitalCase(user.firstName)} 👋 <br /> Let's add people
+								to your guest list
 							</h2>
 							<div className="grid grid-cols-1 md:grid-cols-3 gap-6">
 								{flows.map(flow => (
