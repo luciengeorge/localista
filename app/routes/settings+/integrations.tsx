@@ -49,7 +49,7 @@ export const meta: MetaFunction<typeof loader> = ({matches}) => {
 		{
 			name: 'og:url',
 			property: 'og:url',
-			content: 'https://app.localista.ai/settings',
+			content: 'https://app.localista.ai/settings/integrations',
 		},
 	]
 }

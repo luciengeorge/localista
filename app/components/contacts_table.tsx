@@ -188,7 +188,7 @@ export function ContactsTable({
 				<div className="mt-8 relative flex flex-col">
 					<div className="flow-root">
 						<div className="inline-block min-w-full align-middle table-wrapper">
-							<Table className="table-spacing w-full border-collapse">
+							<Table>
 								<TableHeader>
 									<TableRow>
 										<TableHead className="th" scope="col">

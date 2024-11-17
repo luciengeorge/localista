@@ -349,7 +349,7 @@ export default function Guests() {
 					{guests.length > 0 ? (
 						<div className="flow-root">
 							<div className="inline-block min-w-full align-middle table-wrapper h-full">
-								<Table className="table-spacing w-full border-collapse">
+								<Table>
 									<TableHeader>
 										<TableRow>
 											{event.campaignSentAt ? null : (

@@ -46,7 +46,8 @@ export const meta: MetaFunction = ({matches}) => {
 		.flatMap(match => match.meta ?? [])
 		.filter(meta => !('title' in meta))
 		.filter(
-			meta => 'name' in meta && !['og:title'].includes(meta.name as string),
+			meta =>
+				'name' in meta && !['og:title', 'og:url'].includes(meta.name as string),
 		)
 
 	return [
@@ -58,6 +59,11 @@ export const meta: MetaFunction = ({matches}) => {
 			name: 'og:title',
 			property: 'og:title',
 			content: 'Users | Localista',
+		},
+		{
+			name: 'og:url',
+			property: 'og:url',
+			content: 'https://app.localista.ai/settings/members',
 		},
 	]
 }
@@ -239,7 +245,7 @@ export default function MembersSettings() {
 			<div className="my-8 relative flex flex-col">
 				<div className="flow-root">
 					<div className="inline-block min-w-full align-middle table-wrapper">
-						<Table className="table-spacing w-full border-collapse">
+						<Table>
 							<TableHeader>
 								<TableRow>
 									<TableHead scope="col" className="th uppercase">
@@ -275,7 +281,7 @@ export default function MembersSettings() {
 					<div className="my-8 relative flex flex-col">
 						<div className="flow-root">
 							<div className="inline-block min-w-full align-middle table-wrapper">
-								<Table className="table-spacing w-full border-collapse">
+								<Table>
 									<TableHeader>
 										<TableRow>
 											<TableHead scope="col" className="th uppercase">
