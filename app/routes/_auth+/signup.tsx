@@ -22,7 +22,7 @@ import {prisma} from '~/utils/db.server'
 import {sendEmail} from '~/utils/email.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {useIsPending} from '~/utils/misc'
-import {VerificationTypeSchema} from '../emails+/$slug.preview'
+import {OnboardingTypeSchema} from '../emails+/$slug.preview'
 import {prepareVerification} from './verify'
 
 const SignupSchema = z.object({
@@ -92,7 +92,7 @@ export async function action({request}: ActionFunctionArgs) {
 			<VerificationEmail
 				verificationCode={otp}
 				onboardingUrl={verifyUrl.toString()}
-				type={VerificationTypeSchema.Values.signup}
+				type={OnboardingTypeSchema.Values.signup}
 			/>
 		),
 	})
