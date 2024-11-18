@@ -5,10 +5,10 @@ import {capitalCase} from 'change-case'
 import {useQueryState} from 'nuqs'
 import {z} from 'zod'
 import homebgAssetUrl from '~/assets/images/home_bg.svg?url'
-import {EnvelopePlus} from '~/components/envelope_plus'
 import {EventCard} from '~/components/event_card'
 import {EventCount} from '~/components/event_count'
 import {H1} from '~/components/h1'
+import {EnvelopePlusIcon} from '~/components/icons/envelope_plus_icon'
 import {Logo} from '~/components/icons/logo'
 import {buttonVariants} from '~/components/ui/button'
 import {Card} from '~/components/ui/card'
@@ -221,7 +221,7 @@ export default function Events() {
 							>
 								<Card className="h-full">
 									<div className="w-full h-full bg-gradient-to-br from-secondary-100 to-secondary-50 rounded-xl flex flex-col items-center justify-center transition-all transform-gpu">
-										<EnvelopePlus className="size-1/4 fill-secondary-500 group-hover:fill-primary transition-all transform-gpu" />
+										<EnvelopePlusIcon className="size-1/4 fill-secondary-500 group-hover:fill-primary transition-all transform-gpu" />
 										<span
 											className={cn(
 												buttonVariants({variant: 'link'}),

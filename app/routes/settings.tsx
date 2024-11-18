@@ -50,7 +50,7 @@ export default function Settings() {
 							)}
 						>
 							<tab.icon
-								className={cn('-ml-0.5 mr-2 shrink-0 size-5')}
+								className={cn('-ml-0.5 sm:mr-2 shrink-0 size-5')}
 								aria-hidden="true"
 							/>
 							<span className="shrink-0 sr-only sm:not-sr-only">

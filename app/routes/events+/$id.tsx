@@ -3,6 +3,7 @@ import {
 	Delete02Icon,
 	PencilEdit01Icon,
 	PinLocation03Icon,
+	SentIcon,
 	SquareArrowUpRightIcon,
 } from '@hugeicons/react'
 import {
@@ -17,21 +18,31 @@ import {createMapLink} from 'create-map-link'
 import {format, formatISO, isEqual, startOfDay} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import {convert} from 'html-to-text'
-import {useState} from 'react'
+import {useCallback, useEffect, useRef, useState} from 'react'
 import calendarStylesheetUrl from '~/assets/stylesheets/calendar.css?url'
 import {Calendar} from '~/components/calendar'
 import {CalendarDropdown} from '~/components/calendar_dropdown'
 import {ConfirmDeleteDialog} from '~/components/confirm_delete_dialog'
-import {EnvelopePlus} from '~/components/envelope_plus'
 import {EventCountdown} from '~/components/event_countdown'
 import {H1} from '~/components/h1'
 import {AppleIcon} from '~/components/icons/apple_icon'
+import {BroadcastIcon} from '~/components/icons/broadcast_icon'
+import {EnvelopePlusIcon} from '~/components/icons/envelope_plus_icon'
 import {GoogleCalendarIcon} from '~/components/icons/google_calendar_icon'
 import {MicrosoftIcon} from '~/components/icons/microsoft_icon'
 import {OutlookIcon} from '~/components/icons/outlook_icon'
+import {RocketIcon} from '~/components/icons/rocket_icon'
 import {YahooIcon} from '~/components/icons/yahoo_icon'
 import {Button, buttonVariants} from '~/components/ui/button'
 import {Card} from '~/components/ui/card'
+import {
+	Dialog,
+	DialogContent,
+	DialogHeader,
+	DialogTitle,
+	DialogTrigger,
+} from '~/components/ui/dialog'
+import {Input} from '~/components/ui/input'
 import {Separator} from '~/components/ui/separator'
 import {
 	Tooltip,
@@ -48,6 +59,7 @@ import {
 	cn,
 	formatTime,
 	getAbbreviation,
+	getEventPublicUrl,
 	getLocaleFromRequest,
 } from '~/utils/misc'
 
@@ -147,7 +159,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
 
-	return {event, locale, apiKey: process.env.GOOGLE_MAPS_API_KEY}
+	return {event, locale, client, apiKey: process.env.GOOGLE_MAPS_API_KEY}
 }
 
 export async function action({request, params}: ActionFunctionArgs) {
@@ -175,9 +187,10 @@ export async function action({request, params}: ActionFunctionArgs) {
 }
 
 export default function EventPDP() {
-	const {event, locale} = useLoaderData<typeof loader>()
+	const {event, locale, client} = useLoaderData<typeof loader>()
 	const [open, setOpen] = useState(false)
 	const [imageLoaded, setImageLoaded] = useState(false)
+	const [copied, setCopied] = useState(false)
 	const address = event.address
 		? formatAddress(event.address, {street: true})
 		: null
@@ -216,6 +229,7 @@ export default function EventPDP() {
 	const outlookCalendarLink = outlook(calendarEvent)
 	const office365CalendarLink = office365(calendarEvent)
 	const yahooCalendarLink = yahoo(calendarEvent)
+	const inputRef = useRef<HTMLInputElement>(null)
 	const calendarLinks = [
 		{
 			name: 'Google',
@@ -243,6 +257,21 @@ export default function EventPDP() {
 			Icon: YahooIcon,
 		},
 	]
+
+	const copyToClipboard = useCallback(() => {
+		if (inputRef.current) {
+			inputRef.current.select()
+			inputRef.current.setSelectionRange(0, 99999)
+			navigator.clipboard.writeText(inputRef.current.value)
+			setCopied(true)
+		}
+	}, [])
+
+	useEffect(() => {
+		if (copied) {
+			setTimeout(() => setCopied(false), 1000)
+		}
+	}, [copied])
 
 	return (
 		<>
@@ -402,64 +431,96 @@ export default function EventPDP() {
             after:absolute after:-z-[2] after:top-2 after:left-2 after:right-[-8px]
             after:bottom-[-8px] after:bg-accent after:border after:rounded-xl"
 					>
-						<div className="px-6 py-8 flex items-center gap-3 w-full h-full relative hover:bg-secondary-100 rounded-t-xl">
+						<Dialog>
+							<DialogTrigger asChild>
+								<div className="px-6 py-8 flex items-center gap-3 w-full h-full relative group hover:bg-secondary-100 rounded-t-xl cursor-pointer">
+									<BroadcastIcon className="fill-secondary-200 group-hover:fill-primary size-12" />
+									<div className="flex flex-col justify-center">
+										<span className="group-hover:text-primary font-semibold">
+											Share event
+										</span>
+										<span className="text-secondary-700">
+											Tell your audience about your event
+										</span>
+									</div>
+								</div>
+							</DialogTrigger>
+							<DialogContent>
+								<div className="sm:flex sm:items-center">
+									<div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-secondary-100 sm:mx-0">
+										<SentIcon
+											className="h-6 w-6 text-primary"
+											aria-hidden="true"
+										/>
+									</div>
+									<div className="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left">
+										<DialogHeader>
+											<DialogTitle>Share event</DialogTitle>
+										</DialogHeader>
+									</div>
+								</div>
+								<div className="flex items-center gap-3">
+									<Input
+										value={getEventPublicUrl({
+											eventId: event.id,
+											clientSlug: client.slug,
+											externalUrl: event.externalLandingPageUrl,
+										})}
+										readOnly
+										ref={inputRef}
+									/>
+									<TooltipProvider>
+										<Tooltip open={copied}>
+											<TooltipTrigger asChild>
+												<Button type="button" onClick={copyToClipboard}>
+													Copy
+												</Button>
+											</TooltipTrigger>
+											<TooltipContent>Copied</TooltipContent>
+										</Tooltip>
+									</TooltipProvider>
+								</div>
+							</DialogContent>
+						</Dialog>
+
+						<Separator />
+
+						<div className="px-6 py-8 flex items-center gap-3 w-full h-full relative group hover:bg-secondary-100">
 							<Link
-								to={event.externalLandingPageUrl ?? `/events/p/${event.id}`}
+								to={`/events/${event.id}/guests`}
 								className="p-0 w-full absolute inset-0"
 								prefetch="intent"
-								target="_blank"
 							>
-								<span className="sr-only">view event page</span>
+								<span className="sr-only">Manage guest list</span>
 							</Link>
-							<EnvelopePlus className="fill-primary size-12" />
+							<EnvelopePlusIcon className="fill-secondary-200 group-hover:fill-primary [&>path#letter]:fill-secondary-200 group-hover:[&>path#letter]:fill-secondary-500 size-12" />
 							<div className="flex flex-col justify-center">
-								<span className="text-primary font-semibold">
-									View event page
+								<span className="group-hover:text-primary font-semibold">
+									Manage guest list
 								</span>
 								<span className="text-secondary-700">
-									This is the landing page for your event.
+									Optimize your guest list
 								</span>
 							</div>
 						</div>
-						<Separator />
-
-						<div className="px-6 py-8 flex items-center gap-3 w-full h-full relative hover:bg-secondary-100">
-							<Link
-								to={event.externalLandingPageUrl ?? `/events/p/${event.id}`}
-								className="p-0 w-full absolute inset-0"
-								prefetch="intent"
-								target="_blank"
-							>
-								<span className="sr-only">view event page</span>
-							</Link>
-							<EnvelopePlus className="fill-primary size-12" />
-							<div className="flex flex-col justify-center">
-								<span className="text-primary font-semibold">
-									View event page
-								</span>
-								<span className="text-secondary-700">
-									This is the landing page for your event.
-								</span>
-							</div>
-						</div>
 
 						<Separator />
-						<div className="px-6 py-8 flex items-center gap-3 w-full h-full relative hover:bg-secondary-100 rounded-b-xl">
+
+						<div className="px-6 py-8 flex items-center gap-3 w-full h-full relative group hover:bg-secondary-100 rounded-b-xl">
 							<Link
-								to={event.externalLandingPageUrl ?? `/events/p/${event.id}`}
+								to={`/events/${event.id}/campaigns`}
 								className="p-0 w-full absolute inset-0"
 								prefetch="intent"
-								target="_blank"
 							>
-								<span className="sr-only">view event page</span>
+								<span className="sr-only">Setup campaign</span>
 							</Link>
-							<EnvelopePlus className="fill-primary size-12" />
+							<RocketIcon className="[&>path#fire]:fill-secondary-200 group-hover:[&>path#fire]:fill-primary size-12" />
 							<div className="flex flex-col justify-center">
-								<span className="text-primary font-semibold">
-									View event page
+								<span className="group-hover:text-primary font-semibold">
+									Setup campaign
 								</span>
 								<span className="text-secondary-700">
-									This is the landing page for your event.
+									Create a campaign to promote your event
 								</span>
 							</div>
 						</div>
