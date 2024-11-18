@@ -12,9 +12,16 @@ import {
 	type LoaderFunctionArgs,
 	type MetaFunction,
 } from '@remix-run/node'
-import {data, useActionData, useSearchParams} from '@remix-run/react'
+import {
+	data,
+	useActionData,
+	useFetcher,
+	useSearchParams,
+} from '@remix-run/react'
 import {REGEXP_ONLY_DIGITS} from 'input-otp'
 import {useRef} from 'react'
+import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
+import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
 import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
@@ -39,7 +46,10 @@ import {
 	typeQueryParam,
 	type VerificationTypes,
 } from '~/utils/auth_schemas.ts'
-import {redirectWithToast} from '~/utils/cookies/toast.server.ts'
+import {
+	createToastHeaders,
+	redirectWithToast,
+} from '~/utils/cookies/toast.server.ts'
 import {prisma} from '~/utils/db.server.ts'
 import {validatePostRequest} from '~/utils/forms.server.ts'
 import {getDomainUrl, useIsPending} from '~/utils/misc'
@@ -186,7 +196,7 @@ const validateRequest = serverOnly$(
 					ctx.addIssue({
 						path: ['code'],
 						code: z.ZodIssueCode.custom,
-						message: `Invalid code`,
+						message: 'Code is either expired or invalid',
 					})
 					return z.NEVER
 				}
@@ -195,12 +205,23 @@ const validateRequest = serverOnly$(
 		})
 
 		if (submission.status !== 'success') {
+			console.log(submission.reply())
 			return data(
 				{
 					result: submission.reply(),
 				},
 				{
 					status: submission.status === 'error' ? 400 : 200,
+					headers:
+						submission.status === 'error'
+							? await createToastHeaders({
+									status: 'error',
+									title: 'Error',
+									description:
+										submission.reply().error?.['code']?.[0] ||
+										'An error occurred',
+								})
+							: {},
 				},
 			)
 		}
@@ -296,6 +317,7 @@ export default function Verify() {
 	})
 	const code = useInputControl(fields[codeQueryParam])
 	const formRef = useRef<HTMLFormElement>(null)
+	const fetcher = useFetcher()
 
 	return (
 		<>
@@ -314,7 +336,11 @@ export default function Verify() {
 
 			<div className="w-full">
 				<Form method="POST" {...getFormProps(form)} ref={formRef}>
-					<Label htmlFor={fields[codeQueryParam].id}>Enter your code</Label>
+					<div className="flex items-center justify-center">
+						<Label className="text-center" htmlFor={fields[codeQueryParam].id}>
+							Enter your code
+						</Label>
+					</div>
 					<div className="flex items-center justify-center mt-2">
 						<InputOTP
 							autoFocus
@@ -367,6 +393,16 @@ export default function Verify() {
 						</Button>
 					</div>
 				</Form>
+				<div className="flex items-center justify-between gap-1">
+					<span>Didn't receive a code?</span>
+					<fetcher.Form method="POST">
+						<AuthenticityTokenInput />
+						<HoneypotInputs />
+						<Button type="submit" variant="link" className="p-0">
+							receive a new code
+						</Button>
+					</fetcher.Form>
+				</div>
 			</div>
 		</>
 	)
