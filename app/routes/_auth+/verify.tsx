@@ -37,6 +37,10 @@ import {
 	InputOTPSeparator,
 	InputOTPSlot,
 } from '~/components/ui/input-otp.tsx'
+import {
+	NewCodeSchema,
+	type action as newCodeAction,
+} from '~/routes/api+/verifications+/code.tsx'
 import {requireAnonymous} from '~/utils/auth.server.ts'
 import {
 	VerifySchema,
@@ -53,7 +57,6 @@ import {
 import {prisma} from '~/utils/db.server.ts'
 import {validatePostRequest} from '~/utils/forms.server.ts'
 import {getDomainUrl, useIsPending} from '~/utils/misc'
-import {NewCodeSchema} from '../api+/verifications+/code.tsx'
 import {handleVerification as handleOnboardingVerification} from './onboarding.tsx'
 import {handleVerification as handleResetPasswordVerification} from './reset-password.tsx'
 
@@ -326,7 +329,7 @@ export default function Verify() {
 	})
 	const code = useInputControl(fields[codeQueryParam])
 	const formRef = useRef<HTMLFormElement>(null)
-	const fetcher = useFetcher()
+	const fetcher = useFetcher<typeof newCodeAction>()
 
 	return (
 		<>
