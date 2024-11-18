@@ -17,6 +17,7 @@ import {Spinner} from '~/components/spinner'
 import {Button} from '~/components/ui/button'
 import {requireAnonymous} from '~/utils/auth.server'
 import {EmailSchema} from '~/utils/auth_schemas'
+import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {sendEmail} from '~/utils/email.server'
 import {validatePostRequest} from '~/utils/forms.server'
@@ -24,7 +25,7 @@ import {useIsPending} from '~/utils/misc'
 import {VerificationTypeSchema} from '../emails+/$slug.preview'
 import {prepareVerification} from './verify'
 
-const SignupSchema = z.object({
+export const SignupSchema = z.object({
 	email: EmailSchema,
 	redirectTo: z.string().optional(),
 })
@@ -61,6 +62,17 @@ export async function action({request}: ActionFunctionArgs) {
 	if (submission.status !== 'success') {
 		return data({status: 'error', result: submission.reply()} as const, {
 			status: submission.status === 'error' ? 400 : 200,
+			headers:
+				submission.status === 'error'
+					? await createToastHeaders({
+							status: 'error',
+							title: 'Error',
+							description:
+								Object.values(submission.reply().error || {})
+									.filter(Boolean)
+									.join(',') || 'An error occurred',
+						})
+					: {},
 		})
 	}
 
@@ -97,6 +109,11 @@ export async function action({request}: ActionFunctionArgs) {
 			} as const,
 			{
 				status: 500,
+				headers: await createToastHeaders({
+					status: 'error',
+					title: 'Error',
+					description: 'Failed to send verification email',
+				}),
 			},
 		)
 	}

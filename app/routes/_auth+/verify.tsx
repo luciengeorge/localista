@@ -53,6 +53,7 @@ import {
 import {prisma} from '~/utils/db.server.ts'
 import {validatePostRequest} from '~/utils/forms.server.ts'
 import {getDomainUrl, useIsPending} from '~/utils/misc'
+import {NewCodeSchema} from '../api+/verifications+/code.tsx'
 import {handleVerification as handleOnboardingVerification} from './onboarding.tsx'
 import {handleVerification as handleResetPasswordVerification} from './reset-password.tsx'
 
@@ -218,8 +219,9 @@ const validateRequest = serverOnly$(
 									status: 'error',
 									title: 'Error',
 									description:
-										submission.reply().error?.['code']?.[0] ||
-										'An error occurred',
+										Object.values(submission.reply().error || {})
+											.filter(Boolean)
+											.join(',') || 'An error occurred',
 								})
 							: {},
 				},
@@ -315,6 +317,14 @@ export default function Verify() {
 			[typeQueryParam]: searchParams.get(typeQueryParam) ?? '',
 		},
 	})
+	const [newCodeForm, newCodeFields] = useForm({
+		id: 'new-code-form',
+		constraint: getZodConstraint(NewCodeSchema),
+		defaultValue: {
+			target: target,
+			type: searchParams.get(typeQueryParam) ?? '',
+		},
+	})
 	const code = useInputControl(fields[codeQueryParam])
 	const formRef = useRef<HTMLFormElement>(null)
 	const fetcher = useFetcher()
@@ -395,9 +405,15 @@ export default function Verify() {
 				</Form>
 				<div className="flex items-center justify-between gap-1">
 					<span>Didn't receive a code?</span>
-					<fetcher.Form method="POST">
+					<fetcher.Form
+						{...getFormProps(newCodeForm)}
+						method="POST"
+						action="/api/verifications/code"
+					>
 						<AuthenticityTokenInput />
 						<HoneypotInputs />
+						<input {...getInputProps(newCodeFields.target, {type: 'hidden'})} />
+						<input {...getInputProps(newCodeFields.type, {type: 'hidden'})} />
 						<Button type="submit" variant="link" className="p-0">
 							receive a new code
 						</Button>
