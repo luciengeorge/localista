@@ -25,7 +25,7 @@ import {useIsPending} from '~/utils/misc'
 import {VerificationTypeSchema} from '../emails+/$slug.preview'
 import {prepareVerification} from './verify'
 
-export const SignupSchema = z.object({
+const SignupSchema = z.object({
 	email: EmailSchema,
 	redirectTo: z.string().optional(),
 })
