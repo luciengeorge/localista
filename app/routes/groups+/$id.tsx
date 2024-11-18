@@ -149,7 +149,7 @@ export default function Group() {
 	return (
 		<>
 			<div className="flex flex-col">
-				<div className="flex items-center justify-between mb-10 grow">
+				<div className="flex items-center justify-between mb-3 grow">
 					<H1>{group.name}</H1>
 					<div className="flex items-center justify-end gap-3">
 						<Link

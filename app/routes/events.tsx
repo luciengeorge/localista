@@ -5,6 +5,12 @@ import {requireUser} from '~/utils/auth.server'
 
 export const handle = {
 	breadcrumb: 'Events',
+	actions: () => [
+		{
+			label: 'Create event',
+			to: '/events/new',
+		},
+	],
 }
 
 export const meta = () => []

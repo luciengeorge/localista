@@ -1,3 +1,4 @@
+import {MoreVerticalCircle01Icon} from '@hugeicons/react'
 import {Link, useLocation, useMatches} from '@remix-run/react'
 import {Fragment} from 'react/jsx-runtime'
 import {z} from 'zod'
@@ -10,6 +11,12 @@ import {
 	BreadcrumbSeparator,
 } from './ui/breadcrumb'
 import {buttonVariants} from './ui/button'
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuTrigger,
+} from './ui/dropdown-menu'
 import {Separator} from './ui/separator'
 import {SidebarTrigger} from './ui/sidebar'
 
@@ -106,17 +113,35 @@ export function Header() {
 					</BreadcrumbList>
 				</Breadcrumb>
 			</div>
-			<div className="flex items-center gap-2">
-				{actions.map(action => (
-					<Link
-						key={action.to}
-						to={action.to}
-						className={buttonVariants({variant: action.variant})}
-					>
-						{action.label}
-					</Link>
-				))}
-			</div>
+			{actions.length > 0 ? (
+				<>
+					<div className="hidden md:flex items-center gap-2">
+						{actions.map(action => (
+							<Link
+								key={action.to}
+								to={action.to}
+								className={buttonVariants({variant: action.variant})}
+							>
+								{action.label}
+							</Link>
+						))}
+					</div>
+					<div className="md:hidden">
+						<DropdownMenu>
+							<DropdownMenuTrigger>
+								<MoreVerticalCircle01Icon />
+								<DropdownMenuContent>
+									{actions.map(action => (
+										<DropdownMenuItem key={action.to} asChild>
+											<Link to={action.to}>{action.label}</Link>
+										</DropdownMenuItem>
+									))}
+								</DropdownMenuContent>
+							</DropdownMenuTrigger>
+						</DropdownMenu>
+					</div>
+				</>
+			) : null}
 		</header>
 	)
 }

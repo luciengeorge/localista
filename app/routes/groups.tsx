@@ -4,6 +4,12 @@ import {requireUser} from '~/utils/auth.server'
 
 export const handle = {
 	breadcrumb: 'Groups',
+	actions: () => [
+		{
+			label: 'Create group',
+			to: '/groups/new',
+		},
+	],
 }
 
 export async function loader({request}: LoaderFunctionArgs) {

@@ -145,15 +145,8 @@ export default function Events() {
 
 	return (
 		<div className="flex flex-col grow gap-3">
-			<div className="flex items-center justify-between mb-3">
-				<div className="sm:flex-auto">
-					<H1 className="mb-0">Events</H1>
-				</div>
+			<H1>Events</H1>
 
-				<Link to="./new" className={buttonVariants({variant: 'primary'})}>
-					Add event
-				</Link>
-			</div>
 			<Tabs
 				defaultValue={tab}
 				onValueChange={(value: string) => setCurrentTab(value)}

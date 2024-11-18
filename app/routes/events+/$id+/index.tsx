@@ -354,33 +354,33 @@ export default function EventPDP() {
 			<div className="grid grid-cols-1 md:grid-cols-8 gap-10">
 				<div className="flex flex-col gap-3 col-span-1 md:col-span-5 order-2 sm:order-1 border p-6 rounded-xl ">
 					<div className="flex flex-col gap-3">
-						<div className="flex items-center justify-between max-w-full overflow-hidden">
-							<H1 className="mb-0 shrink-0 font-unbounded text-3xl text-wrap break-word w-full">
-								{event.title}{' '}
-								<TooltipProvider>
-									<Tooltip>
-										<TooltipTrigger asChild>
-											<Button
-												type="button"
-												variant="link-destructive"
-												size="icon"
-												className="p-0 bg-accent text-destructive group focus:outline-none text-xs"
-												onClick={() => setOpen(true)}
-											>
-												<span className="sr-only">Delete</span>
-												<Delete02Icon className="size-6" />
-											</Button>
-										</TooltipTrigger>
-										<TooltipContent>Delete event</TooltipContent>
-									</Tooltip>
-								</TooltipProvider>
-								<ConfirmDeleteDialog
-									id={event.id}
-									open={open}
-									setOpen={setOpen}
-									resource="event"
-								/>
+						<div className="flex items-center justify-between max-w-full overflow-hidden text-ellipsis gap-3">
+							<H1 className="mb-0 font-unbounded text-5xl text-ellipsis overflow-hidden text-nowrap">
+								{event.title}
 							</H1>
+							<TooltipProvider>
+								<Tooltip>
+									<TooltipTrigger asChild>
+										<Button
+											type="button"
+											variant="link-destructive"
+											size="icon"
+											className="p-0 bg-accent text-destructive group focus:outline-none text-xs shrink-0"
+											onClick={() => setOpen(true)}
+										>
+											<span className="sr-only">Delete</span>
+											<Delete02Icon className="size-6" />
+										</Button>
+									</TooltipTrigger>
+									<TooltipContent>Delete event</TooltipContent>
+								</Tooltip>
+							</TooltipProvider>
+							<ConfirmDeleteDialog
+								id={event.id}
+								open={open}
+								setOpen={setOpen}
+								resource="event"
+							/>
 						</div>
 
 						<div className="grid grid-cols-8 gap-3 h-min">
