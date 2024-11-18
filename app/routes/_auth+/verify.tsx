@@ -206,7 +206,6 @@ const validateRequest = serverOnly$(
 		})
 
 		if (submission.status !== 'success') {
-			console.log(submission.reply())
 			return data(
 				{
 					result: submission.reply(),
