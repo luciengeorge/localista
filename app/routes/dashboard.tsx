@@ -209,6 +209,7 @@ export default function Dashboard() {
 										tickLine={false}
 										axisLine={false}
 										tickFormatter={value => format(value, 'MMM yyyy')}
+										className="!font-heading"
 									/>
 									<YAxis
 										stroke="#292929"
@@ -233,7 +234,6 @@ export default function Dashboard() {
 									<ChartTooltip content={<ChartTooltipContent />} />
 									<Bar
 										dataKey="total_checkins"
-										fill="currentColor"
 										radius={[4, 4, 0, 0]}
 										className="fill-primary"
 									/>
@@ -245,6 +245,7 @@ export default function Dashboard() {
 													x={0}
 													textAnchor="middle"
 													verticalAnchor="middle"
+													fontSize={14}
 												>
 													No data available
 												</Text>
@@ -326,6 +327,7 @@ export default function Dashboard() {
 													x={0}
 													textAnchor="middle"
 													verticalAnchor="middle"
+													fontSize={14}
 												>
 													No data available
 												</Text>
@@ -364,11 +366,11 @@ export default function Dashboard() {
 										<p className="text-sm font-medium leading-none">
 											{event.title}
 										</p>
-										<p className="text-sm text-muted-foreground">
+										<p className="text-sm text-muted font-normal font-body !normal-case">
 											Hosted by {event.user.firstName} {event.user.lastName}
 										</p>
 									</div>
-									<div className="ml-auto font-medium text-foreground">
+									<div className="ml-auto font-medium text-foreground font-heading uppercase">
 										{event._count.guests}{' '}
 										{pluralize('guest', event._count.guests)}
 									</div>

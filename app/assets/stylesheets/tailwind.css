@@ -7,7 +7,7 @@
 		--font-sans: Inter;
 		--font-heading: 'Affect';
 		--font-body: 'Aeonik';
-
+		--font-unbounded: 'Unbounded';
 		--foreground-destructive: 345 82.7% 40.8%;
 
 		--background: 0 0% 100%;
@@ -312,5 +312,54 @@
 		src: url('/fonts/Aeonik-ThinItalic.otf');
 		font-style: italic;
 		font-weight: 200;
+	}
+
+	@font-face {
+		font-family: 'Unbounded';
+		src: url('/fonts/Unbounded-ExtraLight.ttf');
+		font-style: normal;
+		font-weight: 100;
+	}
+
+	@font-face {
+		font-family: 'Unbounded';
+		src: url('/fonts/Unbounded-Light.ttf');
+		font-style: normal;
+		font-weight: 300;
+	}
+
+	@font-face {
+		font-family: 'Unbounded';
+		src: url('/fonts/Unbounded-Regular.ttf');
+		font-style: normal;
+		font-weight: 400;
+	}
+
+	@font-face {
+		font-family: 'Unbounded';
+		src: url('/fonts/Unbounded-Medium.ttf');
+		font-style: normal;
+		font-weight: 500;
+	}
+
+	@font-face {
+		font-family: 'Unbounded';
+		src: url('/fonts/Unbounded-Bold.ttf');
+		font-style: normal;
+		font-weight: 700;
+	}
+
+	@font-face {
+		font-family: 'Unbounded';
+		src: url('/fonts/Unbounded-ExtraBold.ttf');
+		font-style: normal;
+		font-weight: 800;
+	}
+
+	@font-face {
+		font-family: 'Unbounded';
+		src: url('/fonts/Unbounded-Black.ttf');
+		font-style: normal;
+		font-weight: 900;
 	}
 }

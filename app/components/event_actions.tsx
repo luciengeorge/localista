@@ -1,174 +1,218 @@
-import {
-	DashboardSquare01Icon,
-	MailOpenIcon,
-	UserMultipleIcon,
-} from '@hugeicons/react'
+import {Alert01Icon} from '@hugeicons/react'
 import {Link} from '@remix-run/react'
-import pluralize from 'pluralize'
 import {cn} from '~/utils/misc'
-import {Badge} from './ui/badge'
-import {Button, buttonVariants} from './ui/button'
-import {Card, CardContent, CardFooter, CardHeader} from './ui/card'
+import {DashboardIcon} from './icons/dashboard_icon'
+import {EnvelopePlusIcon} from './icons/envelope_plus_icon'
+import {LockIcon} from './icons/lock_icon'
+import {MoreIcon} from './icons/more_icon'
+import {PageIcon} from './icons/page_icon'
+import {RocketIcon} from './icons/rocket_icon'
+import {Card} from './ui/card'
+import {Separator} from './ui/separator'
 
 export function EventActions({
+	eventId,
 	guestCount,
-	templateCount,
 }: {
+	eventId: string
 	guestCount: number
-	templateCount: number
 }) {
 	return (
-		<div className="border p-6 rounded-xl flex flex-col gap-10">
-			<h3 className="shrink-0">Actions</h3>
-			<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
-				<Card className="flex flex-col justify-between transition-shadow relative">
-					<span className="absolute top-0 flex items-center justify-center right-6 text-9xl h-3/4 text-primary-600/70">
-						1
+		<Card
+			className="relative
+            after:absolute after:-z-[2] after:top-2 after:left-2 after:right-[-8px]
+            after:bottom-[-8px] after:bg-accent after:border after:rounded-xl"
+		>
+			<div className="px-6 py-8 flex items-center gap-3 w-full h-full relative group rounded-t-xl hover:bg-secondary-100">
+				<Link
+					to={`/events/p/${eventId}`}
+					className="p-0 w-full absolute inset-0"
+					prefetch="intent"
+					target="_blank"
+				>
+					<span className="sr-only">Preview RSVP page</span>
+				</Link>
+				<PageIcon className="fill-primary size-12" />
+				<div className="flex flex-col justify-center">
+					<h6 className="group-hover:text-primary mb-0 !leading-4 !text-base font-semibold">
+						Preview RSVP page
+					</h6>
+					<span className="text-secondary-700">
+						See how your event page looks to your guests
 					</span>
-					<CardHeader className="items-end">
-						{guestCount === 0 ? (
-							<Badge variant="default">Not started</Badge>
-						) : (
-							<Badge variant="success">
-								{pluralize('guest', guestCount, true)}
-							</Badge>
-						)}
-					</CardHeader>
-					<CardContent className="flex flex-col items-center justify-center gap-10 relative z-10">
-						<div className="flex w-full flex-col items-center justify-center gap-6">
-							<div className="mx-auto flex size-20 flex-shrink-0 items-center justify-center rounded-full bg-background sm:mx-0">
-								<UserMultipleIcon
-									className="size-10 text-primary"
-									aria-hidden="true"
-								/>
-							</div>
-							<div>
-								<h4 className="text-center">Guest List</h4>
-								<p className="text-center">
-									{guestCount === 0 ? 'Start' : 'Continue'} building your guest
-									list now
-								</p>
-							</div>
-						</div>
-					</CardContent>
-					<CardFooter className="bg-secondary-50 rounded-b-xl items-center justify-center pt-6 text-center">
+				</div>
+			</div>
+
+			<Separator />
+
+			<div className="px-6 py-8 flex items-center gap-3 w-full h-full relative group hover:bg-secondary-100">
+				<Link
+					to={`/events/${eventId}/guests`}
+					className="p-0 w-full absolute inset-0"
+					prefetch="intent"
+				>
+					<span className="sr-only">Manage guest list</span>
+				</Link>
+				<EnvelopePlusIcon className="fill-primary size-12" />
+				<div className="flex flex-col justify-center">
+					<h6 className="group-hover:text-primary mb-0 !leading-4 !text-base font-semibold">
+						Manage guest list
+					</h6>
+					<span className="text-secondary-700">Optimize your guest list</span>
+				</div>
+			</div>
+
+			<Separator />
+
+			<div className="relative">
+				<div
+					className={cn(
+						'px-6 py-8 flex items-center justify-between gap-3 w-full h-full relative group',
+						guestCount > 0
+							? 'hover:bg-secondary-100'
+							: 'cursor-not-allowed opacity-50',
+					)}
+				>
+					{guestCount > 0 ? (
 						<Link
-							to={`./guests`}
-							className={cn(buttonVariants({variant: 'primary'}), 'w-full')}
+							to={`/events/${eventId}/campaign`}
+							className="p-0 w-full absolute inset-0"
 							prefetch="intent"
 						>
-							{guestCount === 0 ? 'Start' : 'Continue'} building
+							<span className="sr-only">Send invitations</span>
 						</Link>
-					</CardFooter>
-				</Card>
-
-				<Card
-					className={cn(
-						'flex flex-col justify-between transition-shadow relative',
-						{grayscale: guestCount === 0},
-					)}
-				>
-					<span
-						className={cn(
-							'absolute top-0 flex items-center justify-center right-6 text-9xl h-3/4',
-							guestCount === 0
-								? 'text-secondary-600/30'
-								: 'text-primary-600/70',
-						)}
-					>
-						2
-					</span>
-					<CardHeader className="items-end">
-						{templateCount === 0 ? (
-							<Badge variant="default">Not started</Badge>
-						) : (
-							<Badge variant="success">
-								{pluralize('template', templateCount, true)}
-							</Badge>
-						)}
-					</CardHeader>
-					<CardContent className="flex flex-col items-center justify-center gap-10 relative z-10">
-						<div className="flex w-full flex-col items-center justify-center gap-6">
-							<div className="mx-auto flex size-20 flex-shrink-0 items-center justify-center rounded-full bg-background sm:mx-0">
-								<MailOpenIcon
-									className="size-10 text-primary"
-									aria-hidden="true"
-								/>
-							</div>
-							<div>
-								<h4 className="text-center">Campaign</h4>
-								<p className="text-center">
-									{templateCount === 0 ? 'Start' : 'Continue'} building your
-									campaign now
-								</p>
-							</div>
-						</div>
-					</CardContent>
-					<CardFooter className="bg-secondary-50 rounded-b-xl items-center justify-center pt-6 text-center">
-						{guestCount === 0 ? (
-							<Button disabled className="w-full">
-								{templateCount === 0 ? 'Start' : 'Continue'} designing
-							</Button>
-						) : (
-							<Link
-								to={`./campaign`}
-								className={cn(buttonVariants({variant: 'primary'}), 'w-full')}
-								prefetch="intent"
+					) : null}
+					<div className="flex items-center gap-3">
+						<RocketIcon
+							className={cn(
+								'[&>path#fire]:fill-secondary-200 size-12',
+								guestCount > 0 ? '[&>path#fire]:fill-primary' : null,
+							)}
+						/>
+						<div className="flex flex-col justify-center">
+							<h6
+								className={cn(
+									'mb-0 !leading-4 !text-base font-semibold',
+									guestCount > 0 ? 'group-hover:text-primary' : null,
+								)}
 							>
-								{templateCount === 0 ? 'Start' : 'Continue'} designing
-							</Link>
-						)}
-					</CardFooter>
-				</Card>
-
-				<Card
-					className={cn(
-						'flex flex-col justify-between transition-shadow relative',
-						{grayscale: guestCount === 0 || templateCount === 0},
-					)}
-				>
-					<span
-						className={cn(
-							'absolute top-0 flex items-center justify-center right-6 text-9xl h-3/4 text-primary-600/70',
-							guestCount === 0 || templateCount === 0
-								? 'text-secondary-600/30'
-								: 'text-primary-600/70',
-						)}
-					>
-						3
-					</span>
-					<CardHeader className="items-end min-h-[68px]" />
-					<CardContent className="flex flex-col items-center justify-center gap-10 grow relative z-10">
-						<div className="flex w-full flex-col items-center justify-center gap-6">
-							<div className="mx-auto flex size-20 flex-shrink-0 items-center justify-center rounded-full bg-background sm:mx-0">
-								<DashboardSquare01Icon
-									className="size-10 text-primary"
-									aria-hidden="true"
-								/>
-							</div>
-							<div>
-								<h4 className="text-center">Campaign summary</h4>
-								<p className="text-center">View your campaign summary here</p>
-							</div>
+								Send invitations
+							</h6>
+							<span className="text-secondary-700">
+								Create a campaign to promote your event
+							</span>
 						</div>
-					</CardContent>
-					<CardFooter className="bg-secondary-50 rounded-b-xl items-center justify-center pt-6 text-center">
-						{guestCount === 0 || templateCount === 0 ? (
-							<Button disabled className="w-full">
-								View summary
-							</Button>
-						) : (
-							<Link
-								to={`./campaign/summary`}
-								className={cn(buttonVariants({variant: 'primary'}), 'w-full')}
-								prefetch="intent"
-							>
-								View summary
-							</Link>
-						)}
-					</CardFooter>
-				</Card>
+					</div>
+					{guestCount === 0 ? <LockIcon className="size-8" /> : null}
+				</div>
+				{guestCount === 0 ? (
+					<span className="text-warning bottom-2 left-2 absolute z-50 flex items-center gap-2">
+						<Alert01Icon /> Add guests to your event to create a campaign
+					</span>
+				) : null}
 			</div>
-		</div>
+
+			<Separator />
+			<div className="relative">
+				<div
+					className={cn(
+						'px-6 py-8 flex items-center justify-between gap-3 w-full h-full relative group rounded-b-xl',
+						guestCount > 0
+							? 'hover:bg-secondary-100'
+							: 'cursor-not-allowed opacity-50',
+					)}
+				>
+					{guestCount > 0 ? (
+						<Link
+							to={`/events/${eventId}/guestlist`}
+							className="p-0 w-full absolute inset-0"
+							prefetch="intent"
+						>
+							<span className="sr-only">In-event & check-ins</span>
+						</Link>
+					) : null}
+					<div className="flex items-center gap-3">
+						<MoreIcon
+							className={cn(
+								'fill-secondary-200 size-12',
+								guestCount > 0 ? 'fill-primary' : null,
+							)}
+						/>
+						<div className="flex flex-col justify-center">
+							<h6
+								className={cn(
+									'mb-0 !leading-4 !text-base font-semibold',
+									guestCount > 0 ? 'group-hover:text-primary' : null,
+								)}
+							>
+								In-event & check-ins
+							</h6>
+							<span className="text-secondary-700">
+								Capture your guests' interactions
+							</span>
+						</div>
+					</div>
+					{guestCount === 0 ? <LockIcon className="size-8" /> : null}
+				</div>
+				{guestCount === 0 ? (
+					<span className="text-warning bottom-2 left-2 absolute z-50 flex items-center gap-2">
+						<Alert01Icon /> Add guests to your event to access the in-event
+						tools
+					</span>
+				) : null}
+			</div>
+
+			<Separator />
+			<div className="relative">
+				<div
+					className={cn(
+						'px-6 py-8 flex items-center justify-between gap-3 w-full h-full relative group rounded-b-xl',
+						guestCount > 0
+							? 'hover:bg-secondary-100'
+							: 'cursor-not-allowed opacity-50',
+					)}
+				>
+					{guestCount > 0 ? (
+						<Link
+							to={`/events/${eventId}/dashboard`}
+							className="p-0 w-full absolute inset-0"
+							prefetch="intent"
+						>
+							<span className="sr-only">Analytics Dashboard</span>
+						</Link>
+					) : null}
+					<div className="flex items-center gap-3">
+						<DashboardIcon
+							className={cn(
+								'[&>path.graphLine]:stroke-white [&>path#background]:fill-secondary-200 size-12',
+								guestCount > 0
+									? '[&>path.graphLine]:stroke-white [&>path#background]:fill-primary'
+									: null,
+							)}
+							data-active={guestCount > 0}
+						/>
+						<div className="flex flex-col justify-center">
+							<h6
+								className={cn(
+									'mb-0 !leading-4 !text-base font-semibold',
+									guestCount > 0 ? 'group-hover:text-primary' : null,
+								)}
+							>
+								Analytics Dashboard
+							</h6>
+							<span className="text-secondary-700">
+								View analytics for your event
+							</span>
+						</div>
+					</div>
+					{guestCount === 0 ? <LockIcon className="size-8" /> : null}
+				</div>
+				{guestCount === 0 ? (
+					<span className="text-warning bottom-2 left-2 absolute z-50 flex items-center gap-2">
+						<Alert01Icon /> Add guests to your event to access the dashboard
+					</span>
+				) : null}
+			</div>
+		</Card>
 	)
 }
