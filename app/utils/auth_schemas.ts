@@ -75,7 +75,7 @@ export const LoginSchema = z.object({
 	remember: z.boolean().optional(),
 })
 
-const VerificationTypeSchema = z.enum(['onboarding', 'reset_password'])
+export const VerificationTypeSchema = z.enum(['onboarding', 'reset_password'])
 export type VerificationTypes = z.infer<typeof VerificationTypeSchema>
 export const VerifySchema = z.object({
 	[codeQueryParam]: z

@@ -14,7 +14,7 @@ import {VerificationEmail} from '~/components/emails/verification_email'
 import {prisma} from '~/utils/db.server'
 
 const SlugSchema = z.enum(['forgot_password', 'verification', 'rsvp'])
-export const VerificationTypeSchema = z.enum(['onboarding', 'signup'])
+export const OnboardingTypeSchema = z.enum(['onboarding', 'signup'])
 
 export async function loader({request, params}: LoaderFunctionArgs) {
 	if (process.env.NODE_ENV === 'production') {
@@ -51,8 +51,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 
 	const url = new URL(request.url)
 	const type =
-		url.searchParams.get('type') ?? VerificationTypeSchema.Values.signup
-	const typeResult = VerificationTypeSchema.safeParse(type)
+		url.searchParams.get('type') ?? OnboardingTypeSchema.Values.signup
+	const typeResult = OnboardingTypeSchema.safeParse(type)
 	invariantResponse(typeResult.success, 'Type is invalid', {status: 400})
 	const qrcode = await QrCode.toDataURL(createId())
 

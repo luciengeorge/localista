@@ -38,7 +38,7 @@ import {
 } from '~/components/ui/table.tsx'
 import {VerificationRow} from '~/components/verification_row.tsx'
 
-export const tenMinutes = 10 * 60 // 10 minutes in seconds
+export const oneHour = 60 * 60 // 1 hour in seconds
 
 export const meta: MetaFunction = ({matches}) => {
 	const parentMeta = matches
@@ -125,7 +125,7 @@ export async function action({request}: ActionFunctionArgs) {
 
 	const {email, redirectTo: postVerificationRedirectTo} = submission.value
 	const {verifyUrl, otp} = await prepareVerification!({
-		period: tenMinutes,
+		period: oneHour,
 		request,
 		type: 'onboarding',
 		target: email,
