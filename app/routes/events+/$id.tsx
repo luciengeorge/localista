@@ -1,6 +1,8 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {
+	Alert01Icon,
 	Delete02Icon,
+	Message01Icon,
 	PencilEdit01Icon,
 	PinLocation03Icon,
 	SentIcon,
@@ -27,17 +29,21 @@ import {EventCountdown} from '~/components/event_countdown'
 import {H1} from '~/components/h1'
 import {AppleIcon} from '~/components/icons/apple_icon'
 import {BroadcastIcon} from '~/components/icons/broadcast_icon'
+import {DashboardIcon} from '~/components/icons/dashboard_icon'
 import {EnvelopePlusIcon} from '~/components/icons/envelope_plus_icon'
 import {GoogleCalendarIcon} from '~/components/icons/google_calendar_icon'
+import {LockIcon} from '~/components/icons/lock_icon'
 import {MicrosoftIcon} from '~/components/icons/microsoft_icon'
 import {OutlookIcon} from '~/components/icons/outlook_icon'
 import {RocketIcon} from '~/components/icons/rocket_icon'
+import {WhatsappIcon} from '~/components/icons/whatsapp_icon'
 import {YahooIcon} from '~/components/icons/yahoo_icon'
 import {Button, buttonVariants} from '~/components/ui/button'
 import {Card} from '~/components/ui/card'
 import {
 	Dialog,
 	DialogContent,
+	DialogFooter,
 	DialogHeader,
 	DialogTitle,
 	DialogTrigger,
@@ -257,6 +263,15 @@ export default function EventPDP() {
 			Icon: YahooIcon,
 		},
 	]
+	const prefilledText = encodeURIComponent(
+		`Join me at ${event.title}\n\n${convert(event.description || '')}${event.description ? '\n\n' : ''}${getEventPublicUrl(
+			{
+				eventId: event.id,
+				clientSlug: client.slug,
+				externalUrl: event.externalLandingPageUrl,
+			},
+		)}`,
+	)
 
 	const copyToClipboard = useCallback(() => {
 		if (inputRef.current) {
@@ -269,7 +284,7 @@ export default function EventPDP() {
 
 	useEffect(() => {
 		if (copied) {
-			setTimeout(() => setCopied(false), 1000)
+			setTimeout(() => setCopied(false), 1_500)
 		}
 	}, [copied])
 
@@ -480,6 +495,36 @@ export default function EventPDP() {
 										</Tooltip>
 									</TooltipProvider>
 								</div>
+								<DialogFooter className="!flex-row !justify-start items-center gap-1">
+									<TooltipProvider>
+										<Tooltip>
+											<TooltipTrigger asChild>
+												<Link
+													to={`https://wa.me/?text=${prefilledText}`}
+													target="_blank"
+												>
+													<WhatsappIcon className="size-12" />
+												</Link>
+											</TooltipTrigger>
+											<TooltipContent>Share on WhatsApp</TooltipContent>
+										</Tooltip>
+									</TooltipProvider>
+									<TooltipProvider>
+										<Tooltip>
+											<TooltipTrigger asChild>
+												<Link to={`sms:?body=${prefilledText}`} target="_blank">
+													<div className="bg-gradient-to-b from-[#70F258] to-[#2BD122] rounded-xl p-1.5 size-10">
+														<Message01Icon
+															className="size-full text-white"
+															variant="solid"
+														/>
+													</div>
+												</Link>
+											</TooltipTrigger>
+											<TooltipContent>Share via SMS</TooltipContent>
+										</Tooltip>
+									</TooltipProvider>
+								</DialogFooter>
 							</DialogContent>
 						</Dialog>
 
@@ -506,23 +551,114 @@ export default function EventPDP() {
 
 						<Separator />
 
-						<div className="px-6 py-8 flex items-center gap-3 w-full h-full relative group hover:bg-secondary-100 rounded-b-xl">
-							<Link
-								to={`/events/${event.id}/campaigns`}
-								className="p-0 w-full absolute inset-0"
-								prefetch="intent"
+						<div className="relative">
+							<div
+								className={cn(
+									'px-6 py-8 flex items-center justify-between gap-3 w-full h-full relative group rounded-b-xl',
+									event._count.guests > 0
+										? 'hover:bg-secondary-100'
+										: 'cursor-not-allowed opacity-50',
+								)}
 							>
-								<span className="sr-only">Setup campaign</span>
-							</Link>
-							<RocketIcon className="[&>path#fire]:fill-secondary-200 group-hover:[&>path#fire]:fill-primary size-12" />
-							<div className="flex flex-col justify-center">
-								<span className="group-hover:text-primary font-semibold">
-									Setup campaign
-								</span>
-								<span className="text-secondary-700">
-									Create a campaign to promote your event
-								</span>
+								{event._count.guests > 0 ? (
+									<Link
+										to={`/events/${event.id}/campaign`}
+										className="p-0 w-full absolute inset-0"
+										prefetch="intent"
+									>
+										<span className="sr-only">Setup campaign</span>
+									</Link>
+								) : null}
+								<div className="flex items-center gap-3">
+									<RocketIcon
+										className={cn(
+											'[&>path#fire]:fill-secondary-200 size-12',
+											event._count.guests > 0
+												? 'group-hover:[&>path#fire]:fill-primary'
+												: null,
+										)}
+									/>
+									<div className="flex flex-col justify-center">
+										<span
+											className={cn(
+												'font-semibold',
+												event._count.guests > 0
+													? 'group-hover:text-primary'
+													: null,
+											)}
+										>
+											Setup campaign
+										</span>
+										<span className="text-secondary-700">
+											Create a campaign to promote your event
+										</span>
+									</div>
+								</div>
+								{event._count.guests === 0 ? (
+									<LockIcon className="size-8" />
+								) : null}
 							</div>
+							{event._count.guests === 0 ? (
+								<span className="text-warning bottom-2 left-2 absolute z-50 flex items-center gap-2">
+									<Alert01Icon /> Add guests to your event to create a campaign
+								</span>
+							) : null}
+						</div>
+
+						<Separator />
+						<div className="relative">
+							<div
+								className={cn(
+									'px-6 py-8 flex items-center justify-between gap-3 w-full h-full relative group rounded-b-xl',
+									event._count.guests > 0
+										? 'hover:bg-secondary-100'
+										: 'cursor-not-allowed opacity-50',
+								)}
+							>
+								{event._count.guests > 0 ? (
+									<Link
+										to={`/events/${event.id}/dashboard`}
+										className="p-0 w-full absolute inset-0"
+										prefetch="intent"
+									>
+										<span className="sr-only">Analytics Dashboard</span>
+									</Link>
+								) : null}
+								<div className="flex items-center gap-3">
+									<DashboardIcon
+										className={cn(
+											'[&>path.graphLine]:stroke-white size-12',
+											event._count.guests > 0
+												? 'group-hover:[&>path.graphLine]:stroke-primary'
+												: null,
+										)}
+									/>
+									<div className="flex flex-col justify-center">
+										<span
+											className={cn(
+												'font-semibold',
+												event._count.guests > 0
+													? 'group-hover:text-primary'
+													: null,
+											)}
+										>
+											Analytics Dashboard
+										</span>
+										<span className="text-secondary-700">
+											View analytics for your event
+										</span>
+									</div>
+								</div>
+								{event._count.guests === 0 ? (
+									<LockIcon className="size-8" />
+								) : null}
+							</div>
+							{event._count.guests === 0 ? (
+								<span className="text-warning bottom-2 left-2 absolute z-50 flex items-center gap-2">
+									<Alert01Icon /> Add guests to your event to access the
+									dashboard
+								</span>
+							) : null}
 						</div>
 					</Card>
 				</div>
