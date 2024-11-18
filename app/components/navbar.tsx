@@ -171,7 +171,7 @@ export function Navbar() {
 												<SidebarMenuButton
 													onClick={() => setOpen(prev => !prev)}
 													tooltip="Search anything ⌘K"
-													className="bg-secondary-100 text-secondary-500"
+													className="bg-secondary-100 text-muted"
 												>
 													<item.Icon />
 													<div className="flex items-center justify-between grow">

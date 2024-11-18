@@ -225,7 +225,7 @@ export default function Events() {
 										<span
 											className={cn(
 												buttonVariants({variant: 'link'}),
-												'text-xl font-semibold !p-0 text-secondary-500 group-hover:text-primary transition-all transform-gpu',
+												'text-xl font-semibold !p-0 text-muted group-hover:text-primary transition-all transform-gpu',
 											)}
 										>
 											Create event

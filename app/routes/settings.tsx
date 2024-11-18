@@ -46,7 +46,7 @@ export default function Settings() {
 								'group inline-flex items-center border-b-2 py-4 px-1 text-sm font-medium shrink-0 z-10',
 								pathName === tab.href
 									? 'border-primary text-primary'
-									: 'border-transparent text-secondary-500 hover:text-primary',
+									: 'border-transparent text-muted hover:text-primary',
 							)}
 						>
 							<tab.icon

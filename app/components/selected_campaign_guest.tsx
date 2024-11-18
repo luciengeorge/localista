@@ -36,7 +36,7 @@ export function SelectedCampaignGuest() {
 									{contact.firstName} {contact.lastName}
 								</span>
 							</div>
-							<span className="font-semibold text-secondary-500">
+							<span className="font-semibold text-muted">
 								About the contact
 							</span>
 							<div className="flex flex-col">

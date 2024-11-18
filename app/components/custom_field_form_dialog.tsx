@@ -150,7 +150,7 @@ export function CustomFieldFormDialog({
 						{match(datatypeField.value)
 							.with(CustomFieldDataType.SELECT, () => (
 								<>
-									<span className="text-secondary-500 italic">
+									<span className="text-muted italic">
 										Enter all possible selectable values
 									</span>
 									{possibleValuesField.map((config, index) => (

@@ -13,7 +13,7 @@
 		--background: 0 0% 100%;
 		--foreground: 0 0% 16.1%;
 
-		--muted: 210 40% 93%;
+		--muted: 0 0% 48.6%;
 		--muted-foreground: 215.4 16.3% 30%;
 
 		--popover: 0 0% 100%;
@@ -94,32 +94,32 @@
 	}
 
 	h1 {
-		@apply text-2xl sm:text-3xl;
+		@apply text-2xl uppercase sm:text-3xl;
 		font-family: 'Affect';
 	}
 
 	h2 {
-		@apply text-xl sm:text-2xl;
+		@apply text-xl uppercase sm:text-2xl;
 		font-family: 'Affect';
 	}
 
 	h3 {
-		@apply text-lg sm:text-xl;
+		@apply text-lg uppercase sm:text-xl;
 		font-family: 'Affect';
 	}
 
 	h4 {
-		@apply text-base font-bold sm:text-lg;
+		@apply text-base font-bold uppercase sm:text-lg;
 		font-family: 'Affect';
 	}
 
 	h5 {
-		@apply text-base font-semibold sm:text-lg;
+		@apply text-base font-semibold uppercase sm:text-lg;
 		font-family: 'Affect';
 	}
 
 	h6 {
-		@apply text-base sm:text-lg;
+		@apply text-base uppercase sm:text-lg;
 		font-family: 'Affect';
 	}
 
@@ -132,7 +132,7 @@
 
 	a,
 	button {
-		@apply font-heading;
+		@apply font-heading uppercase;
 	}
 
 	a {

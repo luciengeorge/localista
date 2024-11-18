@@ -895,7 +895,7 @@ export function EventForm({
 														)}
 													>
 														<LocalistaEnvelope className="size-1/4" />
-														<span className="font-bold text-xl">
+														<span className="font-heading uppercase text-xl">
 															<Upload04Icon className="size-8 inline-block" />{' '}
 															Upload your image
 														</span>
@@ -948,12 +948,18 @@ export function EventForm({
 							labelProps={{
 								htmlFor: fields.externalLandingPageUrl.id,
 								children: (
-									<div className="flex items-center justify-between">
-										Got a landing page?
-										<Switch
-											checked={showExternalLandingPageUrl}
-											onCheckedChange={setShowExternalLandingPageUrl}
-										/>
+									<div className="flex flex-col">
+										<div className="flex items-center justify-between">
+											Already got an RSVP page?
+											<Switch
+												checked={showExternalLandingPageUrl}
+												onCheckedChange={setShowExternalLandingPageUrl}
+											/>
+										</div>
+										<span className="text-xs text-muted font-body !normal-case">
+											We’ll whip up a snazzy, custom-branded landing page for
+											your RSVPs. Got one already? Slide it in here!
+										</span>
 									</div>
 								),
 							}}

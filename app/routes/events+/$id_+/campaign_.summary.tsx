@@ -455,7 +455,7 @@ export default function Campaign() {
 						<>
 							<div className="hidden lg:flex flex-col items-center justify-center h-full gap-10 py-10">
 								<h4>Select a guest to preview the messages you'll send</h4>
-								<TextFirstlineLeftIcon className="size-20 text-secondary-500" />
+								<TextFirstlineLeftIcon className="size-20 text-muted" />
 							</div>
 							<ul className="lg:hidden space-y-1 overflow-y-scroll max-h-full p-2 bg-accent rounded-l-md">
 								{event?.guests.map(guest => (
