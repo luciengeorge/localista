@@ -42,6 +42,10 @@ const AccountSettingsSchema = z.object({
 	client: ClientSchema,
 })
 
+export const handle = {
+	breadcrumb: 'Account',
+}
+
 export const meta: MetaFunction<typeof loader> = ({matches}) => {
 	const parentMeta = matches
 		.flatMap(match => match.meta ?? [])

@@ -9,6 +9,10 @@ import {ContactForm, action} from './__contact_form'
 
 export {action}
 
+export const handle = {
+	breadcrumb: 'New',
+}
+
 export const meta: MetaFunction<typeof loader> = ({matches}) => {
 	return [
 		{

@@ -42,6 +42,10 @@ import {
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 
+export const handle = {
+	breadcrumb: 'Dashboard',
+}
+
 export const meta: MetaFunction<typeof loader> = ({matches}) => {
 	const parentMeta = matches
 		.flatMap(match => match.meta ?? [])

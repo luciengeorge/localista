@@ -18,11 +18,11 @@ import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
 import {CommunicationSchema} from '~/routes/api+/communications+/$id'
-import {sampleData} from '~/routes/events+/$id_+/campaign+/$slug'
+import {sampleData} from '~/routes/events+/$id+/campaign+/$slug'
 import {
 	type action as campaignAction,
 	type loader as campaignLoader,
-} from '~/routes/events+/$id_+/campaign_.summary'
+} from '~/routes/events+/$id+/campaign+/summary'
 import {formatAddress} from '~/utils/event_address'
 import {getEventPublicUrl} from '~/utils/misc'
 import {Field} from './forms'

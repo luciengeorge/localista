@@ -36,7 +36,7 @@ import {type action as CreateConversationAction} from '~/routes/api+/conversatio
 import {type action as checkInAction} from '~/routes/api+/guestlist+/check-in'
 import {type action as notGoingAction} from '~/routes/api+/guestlist+/not-going'
 import {type loader as guestLoader} from '~/routes/api+/guests+/$id'
-import {type loader as guestlistLoader} from '~/routes/events+/$id_+/guestlist'
+import {type loader as guestlistLoader} from '~/routes/events+/$id+/guestlist'
 import {cn, formatDate} from '~/utils/misc'
 import {ConfirmDialog} from '../confirm_dialog'
 

@@ -4,6 +4,10 @@ import {requireAdmin} from '~/utils/auth.server'
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 
+export const handle = {
+	breadcrumb: 'Admin',
+}
+
 export async function loader({request}: LoaderFunctionArgs) {
 	const {user} = await requireAdmin(request)
 

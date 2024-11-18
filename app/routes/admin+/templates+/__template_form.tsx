@@ -38,7 +38,7 @@ import {
 	SelectValue,
 } from '~/components/ui/select'
 import {Skeleton} from '~/components/ui/skeleton'
-import {sampleData} from '~/routes/events+/$id_+/campaign+/$slug'
+import {sampleData} from '~/routes/events+/$id+/campaign+/$slug'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'

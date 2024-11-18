@@ -14,7 +14,7 @@ import {
 	type SlugSchema,
 	TemplateFormSchema,
 	type action as templatesAction,
-} from '~/routes/events+/$id_+/campaign+/$slug'
+} from '~/routes/events+/$id+/campaign+/$slug'
 import {DATE_FORMAT} from '~/routes/events+/__event_form'
 import {useIsPending} from '~/utils/misc'
 import {InstagramTemplateFieldset} from './instagram_template_fieldset'

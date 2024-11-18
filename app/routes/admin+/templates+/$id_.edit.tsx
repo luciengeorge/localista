@@ -8,6 +8,12 @@ import {TemplateForm, action} from './__template_form'
 
 export {action}
 
+export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
+
+export const handle = {
+	breadcrumb: (data: LoaderReturnType) => data.template?.name,
+}
+
 export async function loader({params}: LoaderFunctionArgs) {
 	const templateId = params.id
 	invariantResponse(templateId, 'Template ID is required', {status: 400})

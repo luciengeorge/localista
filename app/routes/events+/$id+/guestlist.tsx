@@ -29,8 +29,12 @@ import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {cn} from '~/utils/misc'
 
-type LoaderDataType = Awaited<ReturnType<typeof loader>>
-export type GuestType = LoaderDataType['allGuests'][number]
+type LoaderReturnType = Awaited<ReturnType<typeof loader>>
+export type GuestType = LoaderReturnType['allGuests'][number]
+
+export const handle = {
+	breadcrumb: 'guestlist',
+}
 
 export const meta: MetaFunction<typeof loader> = ({data, matches}) => {
 	const parentMeta = matches
@@ -330,11 +334,7 @@ export default function GuestList() {
 									<ScrollBar />
 									<div className="!grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
 										{tab.guests.map(guest => (
-											<GuestCard
-												key={`guest-card-${guest.id}`}
-												guest={guest}
-												showIcons={tab.value === 'invited'}
-											/>
+											<GuestCard key={`guest-card-${guest.id}`} guest={guest} />
 										))}
 									</div>
 								</ScrollArea>

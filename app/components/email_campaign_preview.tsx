@@ -3,7 +3,7 @@ import {Suspense} from 'react'
 import {
 	type LoaderReturnType,
 	type loader as campaignLoader,
-} from '~/routes/events+/$id_+/campaign_.summary'
+} from '~/routes/events+/$id+/campaign+/summary'
 import {Communication} from './communication'
 
 export function EmailCampaignPreview({

@@ -5,6 +5,10 @@ import {TemplateForm, action} from './__template_form'
 
 export {action}
 
+export const handle = {
+	breadcrumb: 'New',
+}
+
 export async function loader() {
 	return {}
 }

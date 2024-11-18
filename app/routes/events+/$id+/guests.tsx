@@ -36,6 +36,20 @@ import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {cn, computeNewIds} from '~/utils/misc'
 
+type LoaderReturnType = Awaited<ReturnType<typeof loader>>
+
+export const handle = {
+	breadcrumb: 'guests',
+	actions: (data: LoaderReturnType) => [
+		{
+			method: 'GET',
+			to: `/events/${data.event.id}/campaign`,
+			label: 'Go to campaign',
+			variant: 'default',
+		},
+	],
+}
+
 export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 	const parentMeta = matches
 		.flatMap(match => match.meta ?? [])
@@ -317,23 +331,6 @@ export default function Guests() {
 	return (
 		<>
 			<div className="flex flex-col h-full grow">
-				<div className="flex items-center justify-between">
-					<h3 className="text-lg sm:text-xl">
-						<Link
-							to={`/events/${event.id}`}
-							className="flex items-center gap-1 font-semibold text-lg"
-						>
-							{event.title}
-						</Link>
-					</h3>
-
-					<Link
-						to={`/events/${event.id}/campaign`}
-						className={buttonVariants({variant: 'default'})}
-					>
-						Go to campaign
-					</Link>
-				</div>
 				<H1 className="mb-3">Your guests</H1>
 				<div className="flex flex-col sm:flex-row sm:items-center gap-3">
 					<div className="max-w-lg grow">

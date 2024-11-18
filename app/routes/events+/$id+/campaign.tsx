@@ -1,0 +1,105 @@
+import {invariantResponse} from '@epic-web/invariant'
+import {Mail01Icon} from '@hugeicons/react'
+import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
+import {Outlet} from '@remix-run/react'
+import {InstagramIcon} from '~/components/icons/instagram_icon'
+import {LinkedinIcon} from '~/components/icons/linkedin_icon'
+import {SmsIcon} from '~/components/icons/sms_icon'
+import {TelegramIcon} from '~/components/icons/telegram_icon'
+import {TwitterIcon} from '~/components/icons/twitter_icon'
+import {WhatsappIcon} from '~/components/icons/whatsapp_icon'
+import {} from '~/components/main_layout'
+import {requireUser} from '~/utils/auth.server'
+import {redirectWithToast} from '~/utils/cookies/toast.server'
+import {prisma} from '~/utils/db.server'
+
+export const handle = {
+	breadcrumb: 'campaign',
+}
+
+export const channels = [
+	{
+		handle: 'email',
+		name: 'Email',
+		Icon: Mail01Icon,
+	},
+	{
+		handle: 'instagram',
+		name: 'Instagram DM',
+		Icon: InstagramIcon,
+	},
+	{
+		handle: 'whatsapp',
+		name: 'WhatsApp',
+		Icon: WhatsappIcon,
+	},
+	{
+		handle: 'linkedin',
+		name: 'LinkedIn',
+		Icon: LinkedinIcon,
+	},
+	{
+		handle: 'telegram',
+		name: 'Telegram',
+		Icon: TelegramIcon,
+	},
+	{
+		handle: 'twitter',
+		name: 'Twitter',
+		Icon: TwitterIcon,
+	},
+	{
+		handle: 'sms',
+		name: 'SMS',
+		Icon: SmsIcon,
+	},
+]
+
+export const meta: MetaFunction<typeof loader> = ({data}) => {
+	return [
+		{
+			title: `${data?.event ? 'Templates for  ' + data.event.title : 'Not Found'} | Localista`,
+		},
+		{
+			name: 'og:title',
+			property: 'og:title',
+			content: `${data?.event ? 'Templates for  ' + data.event.title : 'Not Found'} | Localista`,
+		},
+		{
+			name: 'og:url',
+			property: 'og:url',
+			content: `https://app.localista.ai/events/${data?.event.id}/templates`,
+		},
+	]
+}
+
+export async function loader({request, params}: LoaderFunctionArgs) {
+	await requireUser(request)
+	const eventId = params.id
+	const slug = params.slug
+	invariantResponse(eventId, 'Event ID is required', {status: 400})
+
+	const event = await prisma.event.findUnique({
+		where: {id: eventId},
+		select: {
+			id: true,
+			title: true,
+			_count: {select: {guests: true}},
+		},
+	})
+	invariantResponse(event, 'Event not found', {status: 404})
+
+	if (event._count.guests === 0) {
+		throw await redirectWithToast(`/events/${event.id}/guests`, {
+			status: 'info',
+			title: 'No guests found',
+			description: 'Add guests to your event before creating a campaign',
+		})
+	}
+
+	return {event, slug}
+}
+
+export default function Campaign() {
+	return <Outlet />
+}

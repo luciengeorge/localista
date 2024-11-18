@@ -8,6 +8,10 @@ import {cn} from '~/utils/misc'
 
 import type {MetaFunction} from '@remix-run/node'
 
+export const handle = {
+	breadcrumb: 'Settings',
+}
+
 export const meta: MetaFunction = () => []
 
 export default function Settings() {

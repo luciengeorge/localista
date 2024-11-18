@@ -47,6 +47,10 @@ import {useIsPending} from '~/utils/misc'
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 
+export const handle = {
+	breadcrumb: 'summary',
+}
+
 export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 	const parentMeta = matches
 		.flatMap(match => match.meta ?? [])

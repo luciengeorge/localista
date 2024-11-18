@@ -22,7 +22,7 @@ import {
 	GROUP_PATH_REGEX,
 	type loader as groupsLoader,
 } from '~/routes/api+/groups+/index'
-import {EVENT_PATH_REGEX} from '~/routes/events+/$id'
+import {EVENT_PATH_REGEX} from '~/routes/events+/$id+/index'
 import {cn, useIsPending} from '~/utils/misc'
 import {type Action} from './contacts_table'
 import {EventMenuBarItem} from './event_menu_bar_item'

@@ -4,6 +4,10 @@ import {prisma} from '~/utils/db.server'
 
 export const GROUP_PATH_REGEX = /\/groups\/(?<groupId>\w+)/
 
+export const handle = {
+	breadcrumb: 'Groups',
+}
+
 export async function loader({request}: LoaderFunctionArgs) {
 	const {client} = await requireUser(request)
 	const groupId = new URL(request.url).searchParams.get('groupId')

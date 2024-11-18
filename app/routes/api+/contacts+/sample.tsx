@@ -1,7 +1,7 @@
 import {faker} from '@faker-js/faker'
 import {redirect, type ActionFunctionArgs} from '@remix-run/node'
 import {safeRedirect} from 'remix-utils/safe-redirect'
-import {EVENT_PATH_REGEX} from '~/routes/events+/$id'
+import {EVENT_PATH_REGEX} from '~/routes/events+/$id+/index'
 import {requireUser} from '~/utils/auth.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
