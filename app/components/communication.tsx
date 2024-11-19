@@ -22,7 +22,7 @@ import {
 import {
 	type loader as campaignLoader,
 	type LoaderReturnType,
-} from '~/routes/events+/$id_+/campaign_.summary'
+} from '~/routes/events+/$id+/campaign+/summary'
 import {formatAddress} from '~/utils/event_address'
 import {cn, getEventPublicUrl} from '~/utils/misc'
 import {EditGuestCommunicationForm} from './edit_guest_communication_form'

@@ -28,6 +28,10 @@ export const icons = {
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 
+export const handle = {
+	breadcrumb: 'Integrations',
+}
+
 export const meta: MetaFunction<typeof loader> = ({matches}) => {
 	const parentMeta = matches
 		.flatMap(match => match.meta ?? [])

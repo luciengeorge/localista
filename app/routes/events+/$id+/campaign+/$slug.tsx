@@ -14,16 +14,15 @@ import {
 	type LoaderFunctionArgs,
 	type MetaFunction,
 } from '@remix-run/node'
-import {useLoaderData, useSearchParams} from '@remix-run/react'
+import {Link, useLoaderData} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {isBefore} from 'date-fns'
 import {fromZonedTime} from 'date-fns-tz'
-import {useCallback} from 'react'
+import {useQueryState} from 'nuqs'
 import {match} from 'ts-pattern'
 import {z} from 'zod'
 import campaignFormStylesheetUrl from '~/assets/stylesheets/campaigns/form.css?url'
 import {EmailTemplate} from '~/components/email_template'
-import {Tabs, TabsContent, TabsList, TabsTrigger} from '~/components/ui/tabs'
 import {upsertCommunicationTask} from '~/tasks/upsert_communication_task'
 import {setAppsignalError} from '~/utils/appsignal.server'
 import {requireUser} from '~/utils/auth.server'
@@ -65,7 +64,13 @@ export const SlugSchema = z.enum([
 export const TemplateTypeSchema = z.nativeEnum(TemplateType)
 
 export const handle = {
-	breadcrumb: ({slug}: {slug: string}) => <span>{slug}</span>,
+	breadcrumb: (data: LoaderReturnType) => data.slug,
+	actions: (data: LoaderReturnType) => [
+		{
+			label: 'Campaign summary',
+			to: `/events/${data.event.id}/campaign/summary`,
+		},
+	],
 }
 
 export const TemplateFormSchema = z.object({
@@ -475,36 +480,33 @@ export async function action({request, params}: ActionFunctionArgs) {
 }
 
 export default function Template() {
-	const {slug, tab, templates, template, skippedTemplateSelection} =
+	const {slug, templates, template, skippedTemplateSelection} =
 		useLoaderData<typeof loader>()
 	const tabs = Object.values(TemplateType)
-	const [, setSearchParams] = useSearchParams()
-	const onValueChange = useCallback(
-		(value: string) => {
-			setSearchParams({tab: value})
-		},
-		[setSearchParams],
-	)
+	const [currentTab] = useQueryState('tab', {defaultValue: tabs[0]})
+	const currentTabEnum = TemplateTypeSchema.safeParse(currentTab)
+	const result = currentTabEnum.success ? currentTabEnum.data : tabs[0]
+
 	return (
-		<div className="border p-6 rounded-xl">
-			<Tabs
-				defaultValue={tab || tabs[0]}
-				onValueChange={onValueChange}
-				className="flex flex-col gap-4 w-full relative"
-			>
-				<TabsList className="justify-center gap-10 overflow-x-auto">
-					{tabs.map(tab => (
-						<TabsTrigger
-							key={tab}
-							value={tab}
-							className="border-b-4 pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:border-b-primary-500 data-[state=active]:font-semibold rounded-none outline-none"
-						>
-							{capitalCase(
-								tab === TemplateType.POST_EVENT ? 'post event follow up' : tab,
-							)}
-						</TabsTrigger>
-					))}
-				</TabsList>
+		<div className="grow">
+			<nav className="flex gap-x-8 w-full items-center justify-center relative">
+				{tabs.map(tab => (
+					<Link
+						key={tab}
+						to={`?tab=${tab}`}
+						reloadDocument
+						className={cn(
+							'group inline-flex items-center border-b-2 py-4 px-1 text-sm font-medium shrink-0 z-10',
+							tab === result
+								? 'border-primary text-primary'
+								: 'border-transparent text-muted-foreground hover:text-primary',
+						)}
+					>
+						{tab === TemplateType.POST_EVENT ? 'post event follow up' : tab}
+					</Link>
+				))}
+			</nav>
+			<div className="border p-6 rounded-xl -mt-px">
 				<div
 					className={cn({
 						'grid grid-cols-1 lg:grid-cols-5':
@@ -513,30 +515,24 @@ export default function Template() {
 							skippedTemplateSelection,
 					})}
 				>
-					<div className="col-span-1 lg:col-start-2 lg:col-end-5">
+					<div className="col-span-1 lg:col-span-3 lg:col-start-2">
 						<div className="flex flex-col items-center w-full">
-							<TabsContent
-								value={tab}
-								className="outline-none w-full"
-								tabIndex={-1}
-							>
-								{match(slug)
-									// .with(SlugSchema.Enum.instagram, () => (
-									// 	<InstagramTemplates slug={slug} eventId={eventId} templates={templates} type={tab} timezone={event.timezone} />
-									// ))
-									.with(SlugSchema.Enum.email, () => (
-										<EmailTemplate type={tab} />
-									))
-									.otherwise(slug => (
-										<div className="flex justify-center items-center grow">
-											<h1>{slug} templates are not supported yet 🚧</h1>
-										</div>
-									))}
-							</TabsContent>
+							{match(slug)
+								// .with(SlugSchema.Enum.instagram, () => (
+								// 	<InstagramTemplates slug={slug} eventId={eventId} templates={templates} type={tab} timezone={event.timezone} />
+								// ))
+								.with(SlugSchema.Enum.email, () => (
+									<EmailTemplate type={result} />
+								))
+								.otherwise(slug => (
+									<div className="flex justify-center items-center grow">
+										<h1>{slug} templates are not supported yet 🚧</h1>
+									</div>
+								))}
 						</div>
 					</div>
 				</div>
-			</Tabs>
+			</div>
 		</div>
 	)
 }

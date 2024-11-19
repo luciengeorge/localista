@@ -20,6 +20,10 @@ export const links: LinksFunction = () => {
 	return [{rel: 'stylesheet', href: eventFormStylesheetUrl}]
 }
 
+export const handle = {
+	breadcrumb: 'New Event',
+}
+
 export const meta: MetaFunction<typeof loader> = ({matches}) => {
 	const parentMeta = matches
 		.flatMap(match => match.meta ?? [])

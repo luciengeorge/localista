@@ -1,7 +1,7 @@
 import {Cancel01Icon} from '@hugeicons/react'
 import {Await, Link, useLoaderData, useSearchParams} from '@remix-run/react'
 import {Suspense} from 'react'
-import {type loader as campaignLoader} from '~/routes/events+/$id_+/campaign_.summary'
+import {type loader as campaignLoader} from '~/routes/events+/$id+/campaign+/summary'
 import {ContactAvatar} from './contact_avatar'
 // import {Badge} from './ui/badge'
 
@@ -36,7 +36,7 @@ export function SelectedCampaignGuest() {
 									{contact.firstName} {contact.lastName}
 								</span>
 							</div>
-							<span className="font-semibold text-secondary-500">
+							<span className="font-semibold text-muted">
 								About the contact
 							</span>
 							<div className="flex flex-col">

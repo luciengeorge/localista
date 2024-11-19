@@ -42,6 +42,10 @@ import {
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 
+export const handle = {
+	breadcrumb: 'Dashboard',
+}
+
 export const meta: MetaFunction<typeof loader> = ({matches}) => {
 	const parentMeta = matches
 		.flatMap(match => match.meta ?? [])
@@ -195,7 +199,7 @@ export default function Dashboard() {
 						<ResponsiveContainer width="100%" height={350}>
 							<ChartContainer
 								config={{
-									total: {
+									total_checkins: {
 										label: 'Check-ins',
 										color: 'hsl(var(--secondary-100))',
 									},
@@ -209,6 +213,7 @@ export default function Dashboard() {
 										tickLine={false}
 										axisLine={false}
 										tickFormatter={value => format(value, 'MMM yyyy')}
+										className="!font-heading"
 									/>
 									<YAxis
 										stroke="#292929"
@@ -223,7 +228,8 @@ export default function Dashboard() {
 												: [
 														0,
 														checkInsPerMonth.reduce(
-															(max, item) => Math.max(max, item.total || 0),
+															(max, item) =>
+																Math.max(max, item.total_checkins || 0),
 															0,
 														),
 													]
@@ -231,8 +237,7 @@ export default function Dashboard() {
 									/>
 									<ChartTooltip content={<ChartTooltipContent />} />
 									<Bar
-										dataKey="total"
-										fill="currentColor"
+										dataKey="total_checkins"
 										radius={[4, 4, 0, 0]}
 										className="fill-primary"
 									/>
@@ -244,6 +249,7 @@ export default function Dashboard() {
 													x={0}
 													textAnchor="middle"
 													verticalAnchor="middle"
+													fontSize={14}
 												>
 													No data available
 												</Text>
@@ -319,12 +325,13 @@ export default function Dashboard() {
 									</Pie>
 									<Customized
 										component={() => {
-											return checkInsPerMonth.length === 0 ? (
+											return rsvpsByResponse.length === 0 ? (
 												<Text
 													style={{transform: `translate(50%, 50%)`}}
 													x={0}
 													textAnchor="middle"
 													verticalAnchor="middle"
+													fontSize={14}
 												>
 													No data available
 												</Text>
@@ -363,11 +370,11 @@ export default function Dashboard() {
 										<p className="text-sm font-medium leading-none">
 											{event.title}
 										</p>
-										<p className="text-sm text-muted-foreground">
+										<p className="text-sm text-muted-foreground font-normal font-body !normal-case">
 											Hosted by {event.user.firstName} {event.user.lastName}
 										</p>
 									</div>
-									<div className="ml-auto font-medium text-foreground">
+									<div className="ml-auto font-medium text-foreground font-heading uppercase">
 										{event._count.guests}{' '}
 										{pluralize('guest', event._count.guests)}
 									</div>

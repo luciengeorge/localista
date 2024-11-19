@@ -9,11 +9,11 @@ import {useFetcher} from '@remix-run/react'
 import diff from 'arr-diff'
 import {capitalCase} from 'change-case'
 import {useCallback, useEffect, useRef, useState} from 'react'
+import {type EditableContact} from '~/routes/contacts+/__contact_form'
 import {
 	TOGGLE_COLUMN_INTENT,
 	type action as contactsAction,
-} from '~/routes/contacts'
-import {type EditableContact} from '~/routes/contacts+/__contact_form'
+} from '~/routes/contacts+/index'
 import {cn, computeNewIds, isEmpty} from '~/utils/misc'
 import {ContactHeader} from './contact_header'
 import {ContactPanel} from './contact_panel'
@@ -165,7 +165,7 @@ export function ContactsTable({
 								<DropdownMenuItem
 									asChild
 									key={column}
-									className="justify-between w-full gap-3 hover:bg-secondary-100"
+									className="justify-between w-full gap-3"
 									onSelect={handleOnClick}
 								>
 									<button type="button" data-value={column}>

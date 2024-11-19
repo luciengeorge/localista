@@ -1,7 +1,7 @@
 import {Rsvp} from '@prisma/client'
 import {useSearchParams} from '@remix-run/react'
 import pluralize from 'pluralize'
-import {type LoaderReturnType} from '~/routes/events+/$id_+/campaign_.summary'
+import {type LoaderReturnType} from '~/routes/events+/$id+/campaign+/summary'
 import {cn} from '~/utils/misc'
 import {ContactAvatar} from './contact_avatar'
 import {Badge} from './ui/badge'

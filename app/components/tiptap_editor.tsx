@@ -470,7 +470,10 @@ export const TipTapEditor = React.forwardRef<HTMLDivElement, EditorProps>(
 					type="button"
 					variant="link"
 					className="outline-none ring-0 text-xs px-0"
-					onClick={() => editor.commands.setContent(DEFAULT_DESCRIPTION)}
+					onClick={() => {
+						editor.commands.setContent(DEFAULT_DESCRIPTION)
+						field.change(DEFAULT_DESCRIPTION)
+					}}
 				>
 					Prefill with our template
 				</Button>

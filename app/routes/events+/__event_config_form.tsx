@@ -12,14 +12,14 @@ import FontSelect from '~/components/font_select'
 import FontSizeSelect from '~/components/font_size_select'
 import {ErrorList, Form} from '~/components/forms'
 import {Button} from '~/components/ui/button'
-import {type action as createEditAction} from './$id.eventConfig'
-import {type action as resetAction} from './$id.eventConfig.reset'
+import {type action as createEditAction} from '../api+/events+/$id+/eventConfig'
+import {type action as resetAction} from '../api+/events+/$id+/eventConfig.reset'
 
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {ConfirmDialog} from '~/components/confirm_dialog'
 import {ScrollArea} from '~/components/ui/scroll-area'
 import {Switch} from '~/components/ui/switch'
-import {EventConfigSchema} from './$id.eventConfig'
+import {EventConfigSchema} from '../api+/events+/$id+/eventConfig'
 import {
 	RelativeFontSizeValuesByType,
 	type EventConfigWithoutId,
@@ -71,7 +71,7 @@ export default function EventConfigForm({
 		const formData = new FormData()
 		formData.append('csrf', csrfToken)
 		resetFetcher.submit(formData, {
-			action: `/events/${eventId}/eventConfig/reset`,
+			action: `/api/events/${eventId}/eventConfig/reset`,
 			method: 'POST',
 		})
 	}
@@ -195,7 +195,7 @@ export default function EventConfigForm({
 			<Form
 				ref={createEditFormRef}
 				method="POST"
-				action={`/events/${eventId}/eventConfig`}
+				action={`/api/events/${eventId}/eventConfig`}
 				{...getFormProps(form)}
 				className="flex flex-col h-full max-h-[90svh]"
 			>

@@ -13,6 +13,7 @@ import {capitalCase} from 'change-case'
 import {useEffect, useRef, useState} from 'react'
 import {safeRedirect} from 'remix-utils/safe-redirect'
 import {AddContactsSchema} from '~/components/contacts_bulk_actions'
+import {EventFloatingMenu} from '~/components/event_floating_menu'
 import {GuestRow} from '~/components/guest_row'
 import {GuestsBulkActions} from '~/components/guests_bulk_actions'
 import {H1} from '~/components/h1'
@@ -35,6 +36,20 @@ import {
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {cn, computeNewIds} from '~/utils/misc'
+
+type LoaderReturnType = Awaited<ReturnType<typeof loader>>
+
+export const handle = {
+	breadcrumb: 'guests',
+	actions: (data: LoaderReturnType) => [
+		{
+			method: 'GET',
+			to: `/events/${data.event.id}/campaign`,
+			label: 'Go to campaign',
+			variant: 'default',
+		},
+	],
+}
 
 export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 	const parentMeta = matches
@@ -317,23 +332,6 @@ export default function Guests() {
 	return (
 		<>
 			<div className="flex flex-col h-full grow">
-				<div className="flex items-center justify-between">
-					<h3 className="text-lg sm:text-xl">
-						<Link
-							to={`/events/${event.id}`}
-							className="flex items-center gap-1 font-semibold text-lg"
-						>
-							{event.title}
-						</Link>
-					</h3>
-
-					<Link
-						to={`/events/${event.id}/campaign`}
-						className={buttonVariants({variant: 'default'})}
-					>
-						Go to campaign
-					</Link>
-				</div>
 				<H1 className="mb-3">Your guests</H1>
 				<div className="flex flex-col sm:flex-row sm:items-center gap-3">
 					<div className="max-w-lg grow">
@@ -413,9 +411,9 @@ export default function Guests() {
 						</div>
 					) : (
 						<div className="flex flex-col items-center justify-center gap-10 grow">
-							<h2>
-								Welcome {capitalCase(user.firstName)} 👋 Let's add people to
-								your guest list
+							<h2 className="text-center">
+								Welcome {capitalCase(user.firstName)} 👋 <br /> Let's add people
+								to your guest list
 							</h2>
 							<div className="grid grid-cols-1 md:grid-cols-3 gap-6">
 								{flows.map(flow => (
@@ -446,6 +444,7 @@ export default function Guests() {
 					)}
 				</div>
 			</div>
+			<EventFloatingMenu eventId={event.id} guestCount={guests.length} />
 			<Outlet />
 		</>
 	)

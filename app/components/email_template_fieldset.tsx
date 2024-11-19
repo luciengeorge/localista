@@ -28,7 +28,7 @@ import {
 	type TemplateFormSchema,
 	type loader as templateLoader,
 	type action as templatesAction,
-} from '~/routes/events+/$id_+/campaign+/$slug'
+} from '~/routes/events+/$id+/campaign+/$slug'
 import {formatAddress} from '~/utils/event_address'
 import {cn, getEventPublicUrl} from '~/utils/misc'
 import {templatesFetcherKey} from './email_template'

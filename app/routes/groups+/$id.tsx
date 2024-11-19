@@ -7,7 +7,6 @@ import {
 	type GroupMember,
 } from '@prisma/client'
 import {
-	data,
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
 	type MetaFunction,
@@ -37,6 +36,10 @@ export type Member = Pick<GroupMember, 'id'> & {
 }
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
+
+export const handle = {
+	breadcrumb: (data: LoaderReturnType) => data.group?.name,
+}
 
 export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 	const parentMeta = matches
@@ -103,10 +106,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	})
 	invariantResponse(group, 'Not Found', {status: 404})
 
-	return data({
-		group,
-		user,
-	})
+	return {group, user}
 }
 
 export async function action({request, params}: ActionFunctionArgs) {
@@ -149,7 +149,7 @@ export default function Group() {
 	return (
 		<>
 			<div className="flex flex-col">
-				<div className="flex items-center justify-between mb-10 grow">
+				<div className="flex items-center justify-between mb-3 grow">
 					<H1>{group.name}</H1>
 					<div className="flex items-center justify-end gap-3">
 						<Link

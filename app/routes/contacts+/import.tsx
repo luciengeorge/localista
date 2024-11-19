@@ -39,7 +39,7 @@ import {
 	UPLOAD_FILE_INTENT,
 	UploadFileSchema,
 	type action as parseAction,
-} from '~/routes/contacts_+/parse'
+} from '~/routes/api+/contacts+/parse'
 import {
 	batchUploadCloudflareImagesTask,
 	type ImageToUploadSchema,
@@ -112,6 +112,10 @@ export function matchFields(
 		}
 	})
 	return matches
+}
+
+export const handle = {
+	breadcrumb: 'import',
 }
 
 export const meta: MetaFunction<typeof loader> = ({matches}) => {
@@ -488,7 +492,7 @@ export default function ContactImport() {
 			fetcher.submit(ref.current, {
 				method: 'POST',
 				encType: 'multipart/form-data',
-				action: '/contacts/parse',
+				action: '/api/contacts/parse',
 			})
 		}
 	}
@@ -542,7 +546,7 @@ export default function ContactImport() {
 					method="POST"
 					encType="multipart/form-data"
 					ref={ref}
-					action="/contacts/parse"
+					action="/api/contacts/parse"
 					{...getFormProps(form)}
 				>
 					<AuthenticityTokenInput />

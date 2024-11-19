@@ -3,7 +3,6 @@ import {QrCodeIcon} from '@hugeicons/react'
 import {Rsvp} from '@prisma/client'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {
-	Link,
 	type ShouldRevalidateFunctionArgs,
 	useLoaderData,
 	useSearchParams,
@@ -11,6 +10,7 @@ import {
 import {useQueryState} from 'nuqs'
 
 import {useEffect, useState} from 'react'
+import {EventFloatingMenu} from '~/components/event_floating_menu'
 import {GuestCard} from '~/components/guest_card'
 import {GuestDetailsSheet} from '~/components/guest_details_sheet/guest_details_sheet'
 import {GuestQRScanner} from '~/components/guest_qr_scanner'
@@ -29,8 +29,12 @@ import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {cn} from '~/utils/misc'
 
-type LoaderDataType = Awaited<ReturnType<typeof loader>>
-export type GuestType = LoaderDataType['allGuests'][number]
+type LoaderReturnType = Awaited<ReturnType<typeof loader>>
+export type GuestType = LoaderReturnType['allGuests'][number]
+
+export const handle = {
+	breadcrumb: 'guestlist',
+}
 
 export const meta: MetaFunction<typeof loader> = ({data, matches}) => {
 	const parentMeta = matches
@@ -68,7 +72,13 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 
 	const event = await prisma.event.findUnique({
 		where: {id: eventId, clientId: client.id},
-		select: {id: true, title: true},
+		select: {
+			id: true,
+			title: true,
+			_count: {
+				select: {guests: true},
+			},
+		},
 	})
 
 	invariantResponse(event, 'Event not found', {status: 404})
@@ -250,16 +260,9 @@ export default function GuestList() {
 				close={() => setQrScannerOpen(false)}
 			/>
 			<GuestDetailsSheet />
-			<div className="space-y-3">
-				<div className="flex items-center justify-between mt-3">
-					<h3 className="text-lg sm:text-xl">
-						<Link
-							to={`/events/${event.id}`}
-							className="flex items-center gap-1 font-semibold text-lg"
-						>
-							{event.title}
-						</Link>
-					</h3>
+			<div className="space-y-3 grow">
+				<div className="flex items-center justify-between mb-3">
+					<H1 className="mb-0">Guestlist</H1>
 					<div className="flex items-center justify-end gap-3">
 						<TooltipProvider>
 							<Tooltip>
@@ -277,7 +280,6 @@ export default function GuestList() {
 						</TooltipProvider>
 					</div>
 				</div>
-				<H1>Guestlist</H1>
 				<h2 className="text-sm font-semibold !mt-2">
 					View your guestlist for the event, check in guests & more
 				</h2>
@@ -330,11 +332,7 @@ export default function GuestList() {
 									<ScrollBar />
 									<div className="!grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
 										{tab.guests.map(guest => (
-											<GuestCard
-												key={`guest-card-${guest.id}`}
-												guest={guest}
-												showIcons={tab.value === 'invited'}
-											/>
+											<GuestCard key={`guest-card-${guest.id}`} guest={guest} />
 										))}
 									</div>
 								</ScrollArea>
@@ -363,6 +361,7 @@ export default function GuestList() {
 					))}
 				</Tabs>
 			</div>
+			<EventFloatingMenu eventId={event.id} guestCount={event._count.guests} />
 		</>
 	)
 }

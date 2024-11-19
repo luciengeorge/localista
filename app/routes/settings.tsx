@@ -8,6 +8,10 @@ import {cn} from '~/utils/misc'
 
 import type {MetaFunction} from '@remix-run/node'
 
+export const handle = {
+	breadcrumb: 'Settings',
+}
+
 export const meta: MetaFunction = () => []
 
 export default function Settings() {
@@ -46,11 +50,11 @@ export default function Settings() {
 								'group inline-flex items-center border-b-2 py-4 px-1 text-sm font-medium shrink-0 z-10',
 								pathName === tab.href
 									? 'border-primary text-primary'
-									: 'border-transparent text-secondary-500 hover:text-primary',
+									: 'border-transparent text-muted-foreground hover:text-primary',
 							)}
 						>
 							<tab.icon
-								className={cn('-ml-0.5 mr-2 shrink-0 size-5')}
+								className={cn('-ml-0.5 sm:mr-2 shrink-0 size-5')}
 								aria-hidden="true"
 							/>
 							<span className="shrink-0 sr-only sm:not-sr-only">

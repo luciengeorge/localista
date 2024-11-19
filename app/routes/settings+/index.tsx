@@ -42,6 +42,10 @@ const AccountSettingsSchema = z.object({
 	client: ClientSchema,
 })
 
+export const handle = {
+	breadcrumb: 'Account',
+}
+
 export const meta: MetaFunction<typeof loader> = ({matches}) => {
 	const parentMeta = matches
 		.flatMap(match => match.meta ?? [])
@@ -187,7 +191,7 @@ export default function AccountSettings() {
 	return (
 		<div>
 			<H1>Account Settings</H1>
-			<h3 className="text-sm text-secondary-500 font-semibold">Profile</h3>
+			<h3 className="text-sm text-muted-foreground font-semibold">Profile</h3>
 			<Form method="POST" {...getFormProps(form)} className="mb-6">
 				<div className="grid grid-cols-2 gap-3">
 					<Field
@@ -207,7 +211,9 @@ export default function AccountSettings() {
 					errors={fields.role.errors}
 				/>
 				<Separator className="my-6" />
-				<h3 className="text-sm text-secondary-500 font-semibold">Workspace</h3>
+				<h3 className="text-sm text-muted-foreground font-semibold">
+					Workspace
+				</h3>
 				<fieldset {...getFieldsetProps(fields.client)}>
 					<Field
 						inputProps={{...getInputProps(clientFieldset.name, {type: 'text'})}}

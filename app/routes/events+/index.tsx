@@ -1,4 +1,4 @@
-import {CalendarAdd01Icon, CalendarAdd02Icon} from '@hugeicons/react'
+import {CalendarAdd01Icon} from '@hugeicons/react'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {Link, useLoaderData} from '@remix-run/react'
 import {capitalCase} from 'change-case'
@@ -8,6 +8,7 @@ import homebgAssetUrl from '~/assets/images/home_bg.svg?url'
 import {EventCard} from '~/components/event_card'
 import {EventCount} from '~/components/event_count'
 import {H1} from '~/components/h1'
+import {EnvelopePlusIcon} from '~/components/icons/envelope_plus_icon'
 import {Logo} from '~/components/icons/logo'
 import {buttonVariants} from '~/components/ui/button'
 import {Card} from '~/components/ui/card'
@@ -144,15 +145,8 @@ export default function Events() {
 
 	return (
 		<div className="flex flex-col grow gap-3">
-			<div className="flex items-center justify-between mb-3">
-				<div className="sm:flex-auto">
-					<H1 className="mb-0">Events</H1>
-				</div>
+			<H1>Events</H1>
 
-				<Link to="./new" className={buttonVariants({variant: 'primary'})}>
-					Add event
-				</Link>
-			</div>
 			<Tabs
 				defaultValue={tab}
 				onValueChange={(value: string) => setCurrentTab(value)}
@@ -210,7 +204,7 @@ export default function Events() {
 							</h4>
 						)
 					) : (
-						<div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 auto-rows-fr gap-3 sm:gap-6 md:gap-10">
+						<div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 auto-rows-fr gap-3 sm:gap-6">
 							{events.map(event => (
 								<EventCard key={event.id} event={event} locale={locale} />
 							))}
@@ -220,14 +214,11 @@ export default function Events() {
 							>
 								<Card className="h-full">
 									<div className="w-full h-full bg-gradient-to-br from-secondary-100 to-secondary-50 rounded-xl flex flex-col items-center justify-center transition-all transform-gpu">
-										<CalendarAdd02Icon
-											className="size-1/4 text-secondary-700 group-hover:text-primary transition-all transform-gpu"
-											variant="solid"
-										/>
+										<EnvelopePlusIcon className="size-1/4 fill-secondary-500 group-hover:fill-primary transition-all transform-gpu" />
 										<span
 											className={cn(
 												buttonVariants({variant: 'link'}),
-												'text-xl font-semibold !p-0 group-hover:text-primary transition-all transform-gpu',
+												'text-xl font-semibold !p-0 text-muted-foreground group-hover:text-primary transition-all transform-gpu',
 											)}
 										>
 											Create event

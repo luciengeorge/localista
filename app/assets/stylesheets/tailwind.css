@@ -7,14 +7,14 @@
 		--font-sans: Inter;
 		--font-heading: 'Affect';
 		--font-body: 'Aeonik';
-
+		--font-unbounded: 'Unbounded';
 		--foreground-destructive: 345 82.7% 40.8%;
 
 		--background: 0 0% 100%;
 		--foreground: 0 0% 16.1%;
 
-		--muted: 210 40% 93%;
-		--muted-foreground: 215.4 16.3% 30%;
+		--muted: 0 0% 86.3%;
+		--muted-foreground: 0 0% 48.6%;
 
 		--popover: 0 0% 100%;
 		--popover-foreground: 0 0% 16.1%;
@@ -94,32 +94,32 @@
 	}
 
 	h1 {
-		@apply text-2xl sm:text-3xl;
+		@apply text-2xl uppercase sm:text-3xl;
 		font-family: 'Affect';
 	}
 
 	h2 {
-		@apply text-xl sm:text-2xl;
+		@apply text-xl uppercase sm:text-2xl;
 		font-family: 'Affect';
 	}
 
 	h3 {
-		@apply text-lg sm:text-xl;
+		@apply text-lg uppercase sm:text-xl;
 		font-family: 'Affect';
 	}
 
 	h4 {
-		@apply text-base font-bold sm:text-lg;
+		@apply text-base font-bold uppercase sm:text-lg;
 		font-family: 'Affect';
 	}
 
 	h5 {
-		@apply text-base font-semibold sm:text-lg;
+		@apply text-base font-semibold uppercase sm:text-lg;
 		font-family: 'Affect';
 	}
 
 	h6 {
-		@apply text-base sm:text-lg;
+		@apply text-base uppercase sm:text-lg;
 		font-family: 'Affect';
 	}
 
@@ -132,7 +132,7 @@
 
 	a,
 	button {
-		@apply font-heading;
+		@apply font-heading uppercase;
 	}
 
 	a {
@@ -312,5 +312,54 @@
 		src: url('/fonts/Aeonik-ThinItalic.otf');
 		font-style: italic;
 		font-weight: 200;
+	}
+
+	@font-face {
+		font-family: 'Unbounded';
+		src: url('/fonts/Unbounded-ExtraLight.ttf');
+		font-style: normal;
+		font-weight: 100;
+	}
+
+	@font-face {
+		font-family: 'Unbounded';
+		src: url('/fonts/Unbounded-Light.ttf');
+		font-style: normal;
+		font-weight: 300;
+	}
+
+	@font-face {
+		font-family: 'Unbounded';
+		src: url('/fonts/Unbounded-Regular.ttf');
+		font-style: normal;
+		font-weight: 400;
+	}
+
+	@font-face {
+		font-family: 'Unbounded';
+		src: url('/fonts/Unbounded-Medium.ttf');
+		font-style: normal;
+		font-weight: 500;
+	}
+
+	@font-face {
+		font-family: 'Unbounded';
+		src: url('/fonts/Unbounded-Bold.ttf');
+		font-style: normal;
+		font-weight: 700;
+	}
+
+	@font-face {
+		font-family: 'Unbounded';
+		src: url('/fonts/Unbounded-ExtraBold.ttf');
+		font-style: normal;
+		font-weight: 800;
+	}
+
+	@font-face {
+		font-family: 'Unbounded';
+		src: url('/fonts/Unbounded-Black.ttf');
+		font-style: normal;
+		font-weight: 900;
 	}
 }

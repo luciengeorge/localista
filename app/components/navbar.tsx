@@ -36,7 +36,6 @@ import {
 	SidebarMenu,
 	SidebarMenuButton,
 	SidebarMenuItem,
-	SidebarTrigger,
 	useSidebar,
 } from './ui/sidebar'
 
@@ -96,17 +95,6 @@ export function Navbar() {
 			<Sidebar collapsible="icon" variant="floating">
 				<SidebarHeader>
 					<SidebarMenu>
-						{isMobile ? null : (
-							<SidebarMenuItem className="flex items-center gap-3 overflow-hidden">
-								<SidebarMenuButton
-									asChild
-									className="justify-start w-fit"
-									tooltip="Toggle sidebar ⌘B"
-								>
-									<SidebarTrigger />
-								</SidebarMenuButton>
-							</SidebarMenuItem>
-						)}
 						<SidebarMenuItem className="flex items-center gap-3 overflow-hidden">
 							<SidebarMenuButton
 								tooltip="Home"
@@ -171,7 +159,7 @@ export function Navbar() {
 												<SidebarMenuButton
 													onClick={() => setOpen(prev => !prev)}
 													tooltip="Search anything ⌘K"
-													className="bg-secondary-100 text-secondary-500"
+													className="bg-secondary-100 text-muted"
 												>
 													<item.Icon />
 													<div className="flex items-center justify-between grow">

@@ -1,6 +1,6 @@
 import {Delete02Icon} from '@hugeicons/react'
 import {useState} from 'react'
-import {type LoaderReturnType} from '~/routes/groups_+/$id'
+import {type LoaderReturnType} from '~/routes/groups+/$id'
 import {ConfirmDeleteDialog} from './confirm_delete_dialog'
 import {ContactAvatar} from './contact_avatar'
 import {Badge} from './ui/badge'
@@ -10,7 +10,7 @@ import {Card, CardFooter, CardHeader} from './ui/card'
 export function GroupMemberCard({
 	member,
 }: {
-	member: LoaderReturnType['data']['group']['members'][number]
+	member: LoaderReturnType['group']['members'][number]
 }) {
 	const {id, contact} = member
 	const [open, setOpen] = useState(false)

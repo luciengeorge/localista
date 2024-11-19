@@ -40,6 +40,10 @@ import {VerificationRow} from '~/components/verification_row.tsx'
 
 export const oneHour = 60 * 60 // 1 hour in seconds
 
+export const handle = {
+	breadcrumb: 'Member Access',
+}
+
 export const meta: MetaFunction = ({matches}) => {
 	const parentMeta = matches
 		.filter(match => match.id === 'root')

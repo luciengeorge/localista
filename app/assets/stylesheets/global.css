@@ -7,10 +7,6 @@ section:has(ol.toasts-wrapper) {
 	z-index: 1000000;
 }
 
-.heading {
-	@apply text-base font-semibold leading-6 text-secondary-900;
-}
-
 :root {
 	--pseudo-height: 0px;
 }

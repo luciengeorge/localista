@@ -9,11 +9,11 @@ import {
 } from '@remix-run/node'
 import {CsvError, type Info, type Options, parse} from 'csv-parse'
 import {z} from 'zod'
+import {MAX_FILE_SIZE} from '~/routes/events+/__event_form'
 import {requireUser} from '~/utils/auth.server'
 import {validateCSRF} from '~/utils/cookies/csrf.server'
 import {checkHoneypot} from '~/utils/honeypot.server'
 import {castValue} from '~/utils/misc'
-import {MAX_FILE_SIZE} from '../events+/__event_form'
 
 export const UPLOAD_FILE_INTENT = 'UPLOAD_FILE'
 

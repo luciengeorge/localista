@@ -104,6 +104,7 @@ export default {
 				sans: ['var(--font-sans)', ...defaultTheme.fontFamily.sans],
 				heading: ['var(--font-heading)', ...defaultTheme.fontFamily.sans],
 				body: ['var(--font-body)', ...defaultTheme.fontFamily.sans],
+				unbounded: ['var(--font-unbounded)', ...defaultTheme.fontFamily.sans],
 			},
 			fontSize: {
 				mega: ['5rem', {lineHeight: '5.25rem', fontWeight: '700'}],

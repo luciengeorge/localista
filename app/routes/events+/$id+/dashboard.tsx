@@ -3,6 +3,7 @@ import {
 	Chatting01Icon,
 	HourglassIcon,
 	InboxDownloadIcon,
+	PercentIcon,
 	PieChartIcon,
 	SaleTag01Icon,
 	UserRemove02Icon,
@@ -20,6 +21,7 @@ import {
 	ResponsiveContainer,
 	Text,
 } from 'recharts'
+import {EventFloatingMenu} from '~/components/event_floating_menu'
 import {H1} from '~/components/h1'
 import {Button} from '~/components/ui/button'
 import {
@@ -52,6 +54,10 @@ import {
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {formatTimeDuration} from '~/utils/misc'
+
+export const handle = {
+	breadcrumb: 'dashboard',
+}
 
 export const meta: MetaFunction<typeof loader> = ({data, matches}) => {
 	const parentMeta = matches
@@ -108,6 +114,9 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			clientId: true,
 			campaignSentAt: true,
 			endDate: true,
+			_count: {
+				select: {guests: true},
+			},
 		},
 	})
 
@@ -284,7 +293,8 @@ export default function Dashboard() {
 	} = useLoaderData<typeof loader>()
 
 	return (
-		<div className="space-y-3">
+		<div className="space-y-3 grow">
+			<EventFloatingMenu eventId={event.id} guestCount={event._count.guests} />
 			<h3 className="text-lg sm:text-xl">
 				<Link
 					to={`/events/${event.id}`}
@@ -334,7 +344,7 @@ export default function Dashboard() {
 				<Card className="lg:col-span-3 xl:col-span-1 flex flex-col justify-between">
 					<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
 						<CardTitle className="text-sm font-medium">% No Shows</CardTitle>
-						<UserRemove02Icon />
+						<PercentIcon />
 					</CardHeader>
 					<CardContent>
 						<div className="text-2xl font-bold">{noShowRate}%</div>
@@ -432,12 +442,13 @@ export default function Dashboard() {
 									</Pie>
 									<Customized
 										component={() => {
-											return guestCount === 0 ? (
+											return rsvpCount === 0 ? (
 												<Text
 													style={{transform: `translate(50%, 50%)`}}
 													x={0}
 													textAnchor="middle"
 													verticalAnchor="middle"
+													fontSize={14}
 												>
 													No data available
 												</Text>

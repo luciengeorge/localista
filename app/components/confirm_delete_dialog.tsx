@@ -147,7 +147,7 @@ export function ConfirmDeleteDialog({
 									>
 										<div className="relative flex items-center justify-center size-8">
 											{isPressing ? <CircularProgress /> : null}
-											<span className="absolute font-mono font-semibold text-sm">
+											<span className="absolute tabular-nums font-semibold text-sm">
 												{count}
 											</span>
 										</div>

@@ -46,53 +46,54 @@ export function EventCountdown({
 
 	return (
 		<div className="space-y-2">
-			<div className="flex items-center gap-3">
-				<AlarmClockIcon className="size-6 sm:size-8 md:size-10" />
-				<h3>Countdown</h3>
-			</div>
 			<div className="max-w-3xl overflow-hidden">
-				<div className="flex items-end gap-2">
-					{days.split('').map((day, index) => (
-						<div key={`${day}-${index}`} className="grow">
-							<AspectRatio ratio={1 / 2}>
-								<div
-									className="bg-secondary-100 h-full rounded-md flex items-center justify-center"
-									key={`${day}-${index}`}
-								>
-									<span className="text-5xl sm:text-7xl md:text-mega tabular-nums">
-										{day}
-									</span>
-								</div>
-							</AspectRatio>
-						</div>
-					))}
-					<div className="grow">
-						<AspectRatio ratio={1 / 2}>
-							<div className="flex items-end justify-center h-full">
-								<span className="text-lg sm:text-2xl md:text-3xl">Days</span>
+				<div className="grid grid-cols-2 gap-8 relative">
+					<AlarmClockIcon className="size-6 sm:size-8 md:size-10 absolute top-3 left-3 z-30" />
+					<div className="grid grid-cols-2 gap-2">
+						{days.split('').map((day, index) => (
+							<div key={`${day}-${index}`} className="col-span-1">
+								<AspectRatio ratio={1 / 2}>
+									<div
+										className="bg-secondary-100 h-full rounded-md flex items-center justify-center"
+										key={`${day}-${index}`}
+									>
+										<span className="text-5xl sm:text-7xl md:text-mega tabular-nums">
+											{day}
+										</span>
+									</div>
+								</AspectRatio>
 							</div>
-						</AspectRatio>
+						))}
+						<div className="col-span-2">
+							<div className="flex items-center justify-center h-full">
+								<span className="text-lg sm:text-2xl md:text-3xl font-heading uppercase">
+									Days
+								</span>
+							</div>
+						</div>
 					</div>
-					{hours.split('').map((hour, index) => (
-						<div className="grow" key={`${hour}-${index}`}>
-							<AspectRatio ratio={1 / 2}>
-								<div
-									className="bg-secondary-100 h-full rounded-md grow flex items-center justify-center"
-									key={`${hour}-${index}`}
-								>
-									<span className="text-5xl sm:text-7xl md:text-mega tabular-nums">
-										{hour}
-									</span>
-								</div>
-							</AspectRatio>
-						</div>
-					))}
-					<div className="grow">
-						<AspectRatio ratio={1 / 2}>
-							<div className="flex items-end justify-center h-full">
-								<span className="text-lg sm:text-2xl md:text-3xl">Hours</span>
+					<div className="grid grid-cols-2 gap-2">
+						{hours.split('').map((hour, index) => (
+							<div key={`${hour}-${index}`} className="col-span-1">
+								<AspectRatio ratio={1 / 2}>
+									<div
+										className="bg-secondary-100 h-full rounded-md flex items-center justify-center"
+										key={`${hour}-${index}`}
+									>
+										<span className="text-5xl sm:text-7xl md:text-mega tabular-nums">
+											{hour}
+										</span>
+									</div>
+								</AspectRatio>
 							</div>
-						</AspectRatio>
+						))}
+						<div className="col-span-2">
+							<div className="flex items-center justify-center h-full">
+								<span className="text-lg sm:text-2xl md:text-3xl font-heading uppercase">
+									Hours
+								</span>
+							</div>
+						</div>
 					</div>
 				</div>
 			</div>
