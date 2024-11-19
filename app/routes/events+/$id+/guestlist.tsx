@@ -236,11 +236,9 @@ export default function GuestList() {
 			guests: filterGuests(checkedOutGuests, guestsQuery),
 		},
 	]
-
-	const paramsTab = searchParams.get('tab')
-	const initialTab =
-		tabs.find(tab => tab.value === paramsTab)?.value ?? 'invited'
-	const [currentTab, setCurrentTab] = useState(initialTab)
+	const [currentTab, setCurrentTab] = useQueryState('tab', {
+		defaultValue: tabs[0].value,
+	})
 
 	useEffect(() => {
 		const newSearchParams = new URLSearchParams(searchParams.toString())

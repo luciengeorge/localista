@@ -30,9 +30,9 @@ export function EventActions({
 			<TooltipProvider>
 				<Tooltip open={guestCount === 0}>
 					<TooltipTrigger asChild>
-						<div>
+						<div className="relative z-10">
 							<Card
-								className="relative hidden lg:block
+								className="hidden lg:block
             after:absolute after:-z-[2] after:top-2 after:left-2 after:right-[-8px]
             after:bottom-[-8px] after:bg-accent after:border after:rounded-xl"
 							>
@@ -126,7 +126,7 @@ export function EventActions({
 								<div className="relative">
 									<div
 										className={cn(
-											'px-6 py-8 flex items-center justify-between gap-3 w-full h-full relative group rounded-b-xl',
+											'px-6 py-8 flex items-center justify-between gap-3 w-full h-full relative group',
 											guestCount > 0
 												? 'hover:bg-secondary-100'
 												: 'cursor-not-allowed opacity-50',

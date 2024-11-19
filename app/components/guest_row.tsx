@@ -131,25 +131,24 @@ export function GuestRow({
 					{guest.rsvp}
 				</Badge>
 			</TableCell>
-			{event.campaignSentAt ? null : (
-				<TableCell className="td !text-center">
-					<Button
-						type="button"
-						variant="link"
-						onClick={() => setOpen(true)}
-						className="size-5 !p-0 items-center justify-center text-destructive group focus:outline-none"
-					>
-						<MailRemove02Icon className="w-full h-full group-hover:text-red-700" />
-						<span className="sr-only">Delete</span>
-					</Button>
-					<ConfirmDeleteDialog
-						id={guest.id}
-						open={open}
-						setOpen={setOpen}
-						resource="guest"
-					/>
-				</TableCell>
-			)}
+
+			<TableCell className="td !text-center">
+				<Button
+					type="button"
+					variant="link"
+					onClick={() => setOpen(true)}
+					className="size-5 !p-0 items-center justify-center text-destructive group focus:outline-none"
+				>
+					<MailRemove02Icon className="w-full h-full group-hover:text-red-700" />
+					<span className="sr-only">Delete</span>
+				</Button>
+				<ConfirmDeleteDialog
+					id={guest.id}
+					open={open}
+					setOpen={setOpen}
+					resource="guest"
+				/>
+			</TableCell>
 		</TableRow>
 	)
 }

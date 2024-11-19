@@ -110,7 +110,7 @@ app.use(
 			includeSubDomains: true,
 			preload: true,
 		},
-		xContentTypeOptions: true,
+		noSniff: true,
 		xXssProtection: true,
 		contentSecurityPolicy: {
 			directives: {

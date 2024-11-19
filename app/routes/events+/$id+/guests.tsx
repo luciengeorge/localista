@@ -1,6 +1,11 @@
 import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
-import {Contact01Icon, CursorInWindowIcon, File02Icon} from '@hugeicons/react'
+import {
+	Contact01Icon,
+	CursorInWindowIcon,
+	File02Icon,
+	QrCodeIcon,
+} from '@hugeicons/react'
 import {Channel} from '@prisma/client'
 import {
 	type ActionFunctionArgs,
@@ -14,11 +19,12 @@ import {useEffect, useRef, useState} from 'react'
 import {safeRedirect} from 'remix-utils/safe-redirect'
 import {AddContactsSchema} from '~/components/contacts_bulk_actions'
 import {EventFloatingMenu} from '~/components/event_floating_menu'
+import {GuestQRScanner} from '~/components/guest_qr_scanner'
 import {GuestRow} from '~/components/guest_row'
 import {GuestsBulkActions} from '~/components/guests_bulk_actions'
 import {H1} from '~/components/h1'
 import {SearchForm} from '~/components/search_form'
-import {buttonVariants} from '~/components/ui/button'
+import {Button, buttonVariants} from '~/components/ui/button'
 import {Card, CardContent, CardFooter, CardHeader} from '~/components/ui/card'
 import {
 	Table,
@@ -27,6 +33,12 @@ import {
 	TableHeader,
 	TableRow,
 } from '~/components/ui/table'
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipProvider,
+	TooltipTrigger,
+} from '~/components/ui/tooltip'
 import {upsertCommunicationTask} from '~/tasks/upsert_communication_task'
 import {requireUser} from '~/utils/auth.server'
 import {
@@ -263,6 +275,7 @@ export default function Guests() {
 	const {guests, event, user} = useLoaderData<typeof loader>()
 	const [indeterminate, setIndeterminate] = useState(false)
 	const [checked, setChecked] = useState(false)
+	const [qrScannerOpen, setQrScannerOpen] = useState(false)
 	const [selectedGuestIds, setSelectedGuestIds] = useState<string[]>([])
 	const checkbox = useRef<HTMLInputElement>(null)
 	const guestIds = guests.map(guest => guest.id)
@@ -333,14 +346,34 @@ export default function Guests() {
 		<>
 			<div className="flex flex-col h-full grow">
 				<H1 className="mb-3">Your guests</H1>
-				<div className="flex flex-col sm:flex-row sm:items-center gap-3">
-					<div className="max-w-lg grow">
-						<SearchForm />
-					</div>
+				<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+					<div className="flex flex-col sm:flex-row sm:items-center gap-3 grow">
+						<div className="max-w-lg grow">
+							<SearchForm />
+						</div>
 
-					<GuestsBulkActions
-						selectedGuestIds={selectedGuestIds}
-						eventId={event.id}
+						<GuestsBulkActions
+							selectedGuestIds={selectedGuestIds}
+							eventId={event.id}
+						/>
+					</div>
+					<TooltipProvider>
+						<Tooltip>
+							<TooltipTrigger asChild>
+								<Button
+									type="button"
+									variant="ghost"
+									onClick={() => setQrScannerOpen(true)}
+								>
+									<QrCodeIcon className="w-[32px] h-auto aspect-square text-primary" />
+								</Button>
+							</TooltipTrigger>
+							<TooltipContent>Use Guest Pass Scanner</TooltipContent>
+						</Tooltip>
+					</TooltipProvider>
+					<GuestQRScanner
+						open={qrScannerOpen}
+						close={() => setQrScannerOpen(false)}
 					/>
 				</div>
 				<div className="my-8 relative flex flex-col grow">
@@ -389,11 +422,10 @@ export default function Guests() {
 											<TableHead className="th" scope="col">
 												RSVP
 											</TableHead>
-											{event.campaignSentAt ? null : (
-												<TableHead className="th" scope="col">
-													<span className="sr-only">actions</span>
-												</TableHead>
-											)}
+
+											<TableHead className="th" scope="col">
+												<span className="sr-only">actions</span>
+											</TableHead>
 										</TableRow>
 									</TableHeader>
 									<TableBody>
