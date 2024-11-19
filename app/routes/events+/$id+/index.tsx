@@ -23,20 +23,15 @@ import {CalendarDropdown} from '~/components/calendar_dropdown'
 import {ConfirmDeleteDialog} from '~/components/confirm_delete_dialog'
 import {EventActions} from '~/components/event_actions'
 import {EventCountdown} from '~/components/event_countdown'
+import {EventFloatingMenu} from '~/components/event_floating_menu'
 import {H1} from '~/components/h1'
 import {AppleIcon} from '~/components/icons/apple_icon'
-import {DashboardIcon} from '~/components/icons/dashboard_icon'
-import {EnvelopePlusIcon} from '~/components/icons/envelope_plus_icon'
 import {GoogleCalendarIcon} from '~/components/icons/google_calendar_icon'
 import {MicrosoftIcon} from '~/components/icons/microsoft_icon'
-import {MoreIcon} from '~/components/icons/more_icon'
 import {OutlookIcon} from '~/components/icons/outlook_icon'
-import {PageIcon} from '~/components/icons/page_icon'
-import {RocketIcon} from '~/components/icons/rocket_icon'
 import {YahooIcon} from '~/components/icons/yahoo_icon'
 import {ShareEventDialog} from '~/components/share_event_dialog'
 import {Button} from '~/components/ui/button'
-import {Menubar, MenubarMenu, MenubarTrigger} from '~/components/ui/menubar'
 import {Separator} from '~/components/ui/separator'
 import {
 	Tooltip,
@@ -383,169 +378,14 @@ export default function EventPDP() {
 						</article>
 					)}
 				</div>
-				<div className="order-1 sm:order-2 hidden lg:block lg:col-span-3">
+				<div className="order-1 sm:order-2 lg:col-span-3">
 					<EventActions eventId={event.id} guestCount={event._count.guests} />
 				</div>
+				<EventFloatingMenu
+					eventId={event.id}
+					guestCount={event._count.guests}
+				/>
 			</div>
-			<Menubar className="sticky lg:hidden bottom-10 w-fit mx-auto items-start sm:space-x-3 shadow-xl">
-				<MenubarMenu>
-					<MenubarTrigger asChild className="px-0">
-						<Link
-							to={`/events/p/${event.id}`}
-							prefetch="intent"
-							target="_blank"
-							className="flex flex-col items-center justify-center gap-1 text-center"
-						>
-							<PageIcon className="fill-primary size-10" />
-							<span className="text-xs">
-								Preview <br /> RSVP
-							</span>
-						</Link>
-					</MenubarTrigger>
-				</MenubarMenu>
-				<MenubarMenu>
-					<MenubarTrigger asChild className="px-0">
-						<Link
-							to={`/events/${event.id}/guests`}
-							prefetch="intent"
-							className="flex flex-col items-center justify-center gap-1 text-center"
-						>
-							<EnvelopePlusIcon className="fill-primary size-10" />
-							<span className="text-xs">
-								Guest <br /> List
-							</span>
-						</Link>
-					</MenubarTrigger>
-				</MenubarMenu>
-				<MenubarMenu>
-					<MenubarTrigger
-						asChild
-						className="px-0"
-						disabled={event._count.guests === 0}
-					>
-						<div
-							className={cn(
-								'relative flex flex-col justify-center items-center gap-1 text-center',
-								{
-									'cursor-not-allowed !opacity-50': event._count.guests === 0,
-								},
-							)}
-						>
-							{event._count.guests > 0 ? (
-								<Link
-									to={`/events/${event.id}/guests`}
-									prefetch="intent"
-									className="p-0 w-full absolute inset-0"
-								>
-									<span className="sr-only">Send invitations</span>
-								</Link>
-							) : null}
-							<RocketIcon
-								className={cn(
-									'[&>path#fire]:fill-secondary-200 size-10',
-									event._count.guests > 0 ? '[&>path#fire]:fill-primary' : null,
-								)}
-							/>
-							<div className="flex flex-col justify-center">
-								<span
-									className={cn(
-										'text-xs font-normal font-heading uppercase',
-										event._count.guests > 0 ? 'group-hover:text-primary' : null,
-									)}
-								>
-									Send <br /> invitations
-								</span>
-							</div>
-						</div>
-					</MenubarTrigger>
-				</MenubarMenu>
-				<MenubarMenu>
-					<MenubarTrigger
-						asChild
-						className="px-0"
-						disabled={event._count.guests === 0}
-					>
-						<div
-							className={cn(
-								'relative flex flex-col justify-center items-center gap-1 text-center',
-								{
-									'cursor-not-allowed !opacity-50': event._count.guests === 0,
-								},
-							)}
-						>
-							{event._count.guests > 0 ? (
-								<Link
-									to={`/events/${event.id}/guestlist`}
-									prefetch="intent"
-									className="p-0 w-full absolute inset-0"
-								>
-									<span className="sr-only">In-Event tools</span>
-								</Link>
-							) : null}
-							<MoreIcon
-								className={cn(
-									'fill-secondary-200 size-10',
-									event._count.guests > 0 ? 'fill-primary' : null,
-								)}
-							/>
-							<div className="flex flex-col justify-center">
-								<span
-									className={cn(
-										'text-xs font-normal font-heading uppercase',
-										event._count.guests > 0 ? 'group-hover:text-primary' : null,
-									)}
-								>
-									In-event <br /> tools
-								</span>
-							</div>
-						</div>
-					</MenubarTrigger>
-				</MenubarMenu>
-				<MenubarMenu>
-					<MenubarTrigger
-						asChild
-						className="px-0"
-						disabled={event._count.guests === 0}
-					>
-						<div
-							className={cn(
-								'relative flex flex-col justify-center items-center gap-1 text-center',
-								{
-									'cursor-not-allowed !opacity-50': event._count.guests === 0,
-								},
-							)}
-						>
-							{event._count.guests > 0 ? (
-								<Link
-									to={`/events/${event.id}/dashboard`}
-									prefetch="intent"
-									className="p-0 w-full absolute inset-0"
-								>
-									<span className="sr-only">In-Event tools</span>
-								</Link>
-							) : null}
-							<DashboardIcon
-								className={cn(
-									'[&>path.graphLine]:stroke-white [&>path#background]:fill-secondary-200 size-10',
-									event._count.guests > 0
-										? '[&>path.graphLine]:stroke-white [&>path#background]:fill-primary'
-										: null,
-								)}
-							/>
-							<div className="flex flex-col justify-center">
-								<span
-									className={cn(
-										'text-xs font-normal font-heading uppercase',
-										event._count.guests > 0 ? 'group-hover:text-primary' : null,
-									)}
-								>
-									Analytics <br /> Dashboard
-								</span>
-							</div>
-						</div>
-					</MenubarTrigger>
-				</MenubarMenu>
-			</Menubar>
 		</>
 	)
 }
