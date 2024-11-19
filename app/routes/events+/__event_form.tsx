@@ -956,7 +956,7 @@ export function EventForm({
 												onCheckedChange={setShowExternalLandingPageUrl}
 											/>
 										</div>
-										<span className="text-xs text-muted font-body !normal-case">
+										<span className="text-xs text-muted-foreground font-body !normal-case">
 											We’ll whip up a snazzy, custom-branded landing page for
 											your RSVPs. Got one already? Slide it in here!
 										</span>

@@ -1,9 +1,7 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {
 	Delete02Icon,
-	Message01Icon,
 	PinLocation03Icon,
-	SentIcon,
 	SquareArrowUpRightIcon,
 } from '@hugeicons/react'
 import {
@@ -18,8 +16,7 @@ import {createMapLink} from 'create-map-link'
 import {format, formatISO, isEqual, startOfDay} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import {convert} from 'html-to-text'
-import {parseAsBoolean, useQueryState} from 'nuqs'
-import {useCallback, useEffect, useRef, useState} from 'react'
+import {useState} from 'react'
 import calendarStylesheetUrl from '~/assets/stylesheets/calendar.css?url'
 import {Calendar} from '~/components/calendar'
 import {CalendarDropdown} from '~/components/calendar_dropdown'
@@ -28,20 +25,18 @@ import {EventActions} from '~/components/event_actions'
 import {EventCountdown} from '~/components/event_countdown'
 import {H1} from '~/components/h1'
 import {AppleIcon} from '~/components/icons/apple_icon'
+import {DashboardIcon} from '~/components/icons/dashboard_icon'
+import {EnvelopePlusIcon} from '~/components/icons/envelope_plus_icon'
 import {GoogleCalendarIcon} from '~/components/icons/google_calendar_icon'
 import {MicrosoftIcon} from '~/components/icons/microsoft_icon'
+import {MoreIcon} from '~/components/icons/more_icon'
 import {OutlookIcon} from '~/components/icons/outlook_icon'
-import {WhatsappIcon} from '~/components/icons/whatsapp_icon'
+import {PageIcon} from '~/components/icons/page_icon'
+import {RocketIcon} from '~/components/icons/rocket_icon'
 import {YahooIcon} from '~/components/icons/yahoo_icon'
+import {ShareEventDialog} from '~/components/share_event_dialog'
 import {Button} from '~/components/ui/button'
-import {
-	Dialog,
-	DialogContent,
-	DialogFooter,
-	DialogHeader,
-	DialogTitle,
-} from '~/components/ui/dialog'
-import {Input} from '~/components/ui/input'
+import {Menubar, MenubarMenu, MenubarTrigger} from '~/components/ui/menubar'
 import {Separator} from '~/components/ui/separator'
 import {
 	Tooltip,
@@ -58,7 +53,6 @@ import {
 	cn,
 	formatTime,
 	getAbbreviation,
-	getEventPublicUrl,
 	getLocaleFromRequest,
 } from '~/utils/misc'
 
@@ -185,14 +179,10 @@ export async function action({request, params}: ActionFunctionArgs) {
 }
 
 export default function EventPDP() {
-	const {event, locale, client} = useLoaderData<typeof loader>()
-	const [shareDialogOpen, setShareDialogOpen] = useQueryState(
-		'share',
-		parseAsBoolean.withDefault(false),
-	)
+	const {event, locale} = useLoaderData<typeof loader>()
 	const [imageLoaded, setImageLoaded] = useState(false)
 	const [open, setOpen] = useState(false)
-	const [copied, setCopied] = useState(false)
+
 	const address = event.address
 		? formatAddress(event.address, {street: true})
 		: null
@@ -231,7 +221,6 @@ export default function EventPDP() {
 	const outlookCalendarLink = outlook(calendarEvent)
 	const office365CalendarLink = office365(calendarEvent)
 	const yahooCalendarLink = yahoo(calendarEvent)
-	const inputRef = useRef<HTMLInputElement>(null)
 	const calendarLinks = [
 		{
 			name: 'Google',
@@ -259,100 +248,12 @@ export default function EventPDP() {
 			Icon: YahooIcon,
 		},
 	]
-	const prefilledText = encodeURIComponent(
-		`Join me at ${event.title}\n\n${convert(event.description || '')}${event.description ? '\n\n' : ''}${getEventPublicUrl(
-			{
-				eventId: event.id,
-				clientSlug: client.slug,
-				externalUrl: event.externalLandingPageUrl,
-			},
-		)}`,
-	)
-
-	const copyToClipboard = useCallback(() => {
-		if (inputRef.current) {
-			inputRef.current.select()
-			inputRef.current.setSelectionRange(0, 99999)
-			navigator.clipboard.writeText(inputRef.current.value)
-			setCopied(true)
-		}
-	}, [])
-
-	useEffect(() => {
-		if (copied) {
-			setTimeout(() => setCopied(false), 1_500)
-		}
-	}, [copied])
 
 	return (
 		<>
-			<Dialog open={shareDialogOpen} onOpenChange={setShareDialogOpen}>
-				<DialogContent>
-					<div className="sm:flex sm:items-center">
-						<div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-secondary-100 sm:mx-0">
-							<SentIcon className="h-6 w-6 text-primary" aria-hidden="true" />
-						</div>
-						<div className="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left">
-							<DialogHeader>
-								<DialogTitle>Share event</DialogTitle>
-							</DialogHeader>
-						</div>
-					</div>
-					<div className="flex items-center gap-3">
-						<Input
-							value={getEventPublicUrl({
-								eventId: event.id,
-								clientSlug: client.slug,
-								externalUrl: event.externalLandingPageUrl,
-							})}
-							readOnly
-							ref={inputRef}
-						/>
-						<TooltipProvider>
-							<Tooltip open={copied}>
-								<TooltipTrigger asChild>
-									<Button type="button" onClick={copyToClipboard}>
-										Copy
-									</Button>
-								</TooltipTrigger>
-								<TooltipContent>Copied</TooltipContent>
-							</Tooltip>
-						</TooltipProvider>
-					</div>
-					<DialogFooter className="!flex-row !justify-start items-center gap-1">
-						<TooltipProvider>
-							<Tooltip>
-								<TooltipTrigger asChild>
-									<Link
-										to={`https://wa.me/?text=${prefilledText}`}
-										target="_blank"
-									>
-										<WhatsappIcon className="size-12" />
-									</Link>
-								</TooltipTrigger>
-								<TooltipContent>Share on WhatsApp</TooltipContent>
-							</Tooltip>
-						</TooltipProvider>
-						<TooltipProvider>
-							<Tooltip>
-								<TooltipTrigger asChild>
-									<Link to={`sms:?body=${prefilledText}`} target="_blank">
-										<div className="bg-gradient-to-b from-[#70F258] to-[#2BD122] rounded-xl p-1.5 size-10">
-											<Message01Icon
-												className="size-full text-white"
-												variant="solid"
-											/>
-										</div>
-									</Link>
-								</TooltipTrigger>
-								<TooltipContent>Share via SMS</TooltipContent>
-							</Tooltip>
-						</TooltipProvider>
-					</DialogFooter>
-				</DialogContent>
-			</Dialog>
-			<div className="grid grid-cols-1 md:grid-cols-8 gap-10">
-				<div className="flex flex-col gap-3 col-span-1 md:col-span-5 order-2 sm:order-1 border p-6 rounded-xl ">
+			<ShareEventDialog />
+			<div className="grid grid-cols-1 lg:grid-cols-8 gap-10">
+				<div className="flex flex-col gap-3 col-span-1 lg:col-span-5 border p-6 rounded-xl ">
 					<div className="flex flex-col gap-3">
 						<div className="flex items-center justify-between max-w-full overflow-hidden text-ellipsis gap-3">
 							<H1 className="mb-0 font-unbounded text-5xl text-ellipsis overflow-hidden text-nowrap">
@@ -482,10 +383,169 @@ export default function EventPDP() {
 						</article>
 					)}
 				</div>
-				<div className="order-1 sm:order-2 col-span-1 md:col-span-3">
+				<div className="order-1 sm:order-2 hidden lg:block lg:col-span-3">
 					<EventActions eventId={event.id} guestCount={event._count.guests} />
 				</div>
 			</div>
+			<Menubar className="sticky lg:hidden bottom-10 w-fit mx-auto items-start sm:space-x-3 shadow-xl">
+				<MenubarMenu>
+					<MenubarTrigger asChild className="px-0">
+						<Link
+							to={`/events/p/${event.id}`}
+							prefetch="intent"
+							target="_blank"
+							className="flex flex-col items-center justify-center gap-1 text-center"
+						>
+							<PageIcon className="fill-primary size-10" />
+							<span className="text-xs">
+								Preview <br /> RSVP
+							</span>
+						</Link>
+					</MenubarTrigger>
+				</MenubarMenu>
+				<MenubarMenu>
+					<MenubarTrigger asChild className="px-0">
+						<Link
+							to={`/events/${event.id}/guests`}
+							prefetch="intent"
+							className="flex flex-col items-center justify-center gap-1 text-center"
+						>
+							<EnvelopePlusIcon className="fill-primary size-10" />
+							<span className="text-xs">
+								Guest <br /> List
+							</span>
+						</Link>
+					</MenubarTrigger>
+				</MenubarMenu>
+				<MenubarMenu>
+					<MenubarTrigger
+						asChild
+						className="px-0"
+						disabled={event._count.guests === 0}
+					>
+						<div
+							className={cn(
+								'relative flex flex-col justify-center items-center gap-1 text-center',
+								{
+									'cursor-not-allowed !opacity-50': event._count.guests === 0,
+								},
+							)}
+						>
+							{event._count.guests > 0 ? (
+								<Link
+									to={`/events/${event.id}/guests`}
+									prefetch="intent"
+									className="p-0 w-full absolute inset-0"
+								>
+									<span className="sr-only">Send invitations</span>
+								</Link>
+							) : null}
+							<RocketIcon
+								className={cn(
+									'[&>path#fire]:fill-secondary-200 size-10',
+									event._count.guests > 0 ? '[&>path#fire]:fill-primary' : null,
+								)}
+							/>
+							<div className="flex flex-col justify-center">
+								<span
+									className={cn(
+										'text-xs font-normal font-heading uppercase',
+										event._count.guests > 0 ? 'group-hover:text-primary' : null,
+									)}
+								>
+									Send <br /> invitations
+								</span>
+							</div>
+						</div>
+					</MenubarTrigger>
+				</MenubarMenu>
+				<MenubarMenu>
+					<MenubarTrigger
+						asChild
+						className="px-0"
+						disabled={event._count.guests === 0}
+					>
+						<div
+							className={cn(
+								'relative flex flex-col justify-center items-center gap-1 text-center',
+								{
+									'cursor-not-allowed !opacity-50': event._count.guests === 0,
+								},
+							)}
+						>
+							{event._count.guests > 0 ? (
+								<Link
+									to={`/events/${event.id}/guestlist`}
+									prefetch="intent"
+									className="p-0 w-full absolute inset-0"
+								>
+									<span className="sr-only">In-Event tools</span>
+								</Link>
+							) : null}
+							<MoreIcon
+								className={cn(
+									'fill-secondary-200 size-10',
+									event._count.guests > 0 ? 'fill-primary' : null,
+								)}
+							/>
+							<div className="flex flex-col justify-center">
+								<span
+									className={cn(
+										'text-xs font-normal font-heading uppercase',
+										event._count.guests > 0 ? 'group-hover:text-primary' : null,
+									)}
+								>
+									In-event <br /> tools
+								</span>
+							</div>
+						</div>
+					</MenubarTrigger>
+				</MenubarMenu>
+				<MenubarMenu>
+					<MenubarTrigger
+						asChild
+						className="px-0"
+						disabled={event._count.guests === 0}
+					>
+						<div
+							className={cn(
+								'relative flex flex-col justify-center items-center gap-1 text-center',
+								{
+									'cursor-not-allowed !opacity-50': event._count.guests === 0,
+								},
+							)}
+						>
+							{event._count.guests > 0 ? (
+								<Link
+									to={`/events/${event.id}/dashboard`}
+									prefetch="intent"
+									className="p-0 w-full absolute inset-0"
+								>
+									<span className="sr-only">In-Event tools</span>
+								</Link>
+							) : null}
+							<DashboardIcon
+								className={cn(
+									'[&>path.graphLine]:stroke-white [&>path#background]:fill-secondary-200 size-10',
+									event._count.guests > 0
+										? '[&>path.graphLine]:stroke-white [&>path#background]:fill-primary'
+										: null,
+								)}
+							/>
+							<div className="flex flex-col justify-center">
+								<span
+									className={cn(
+										'text-xs font-normal font-heading uppercase',
+										event._count.guests > 0 ? 'group-hover:text-primary' : null,
+									)}
+								>
+									Analytics <br /> Dashboard
+								</span>
+							</div>
+						</div>
+					</MenubarTrigger>
+				</MenubarMenu>
+			</Menubar>
 		</>
 	)
 }

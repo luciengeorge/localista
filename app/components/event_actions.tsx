@@ -213,7 +213,7 @@ export function EventActions({
 
 				<TooltipContent
 					side="bottom"
-					className="border-black flex items-center gap-2"
+					className="border-black hidden lg:flex items-center gap-2"
 				>
 					<TooltipArrow className="fill-black" width={20} height={10} />
 					<LockIcon /> Add guests to your event to access the analytics

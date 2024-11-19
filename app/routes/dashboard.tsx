@@ -370,7 +370,7 @@ export default function Dashboard() {
 										<p className="text-sm font-medium leading-none">
 											{event.title}
 										</p>
-										<p className="text-sm text-muted font-normal font-body !normal-case">
+										<p className="text-sm text-muted-foreground font-normal font-body !normal-case">
 											Hosted by {event.user.firstName} {event.user.lastName}
 										</p>
 									</div>
