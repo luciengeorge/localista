@@ -1,5 +1,6 @@
 import {
 	AlertCircleIcon,
+	ArrowExpandIcon,
 	CancelCircleIcon,
 	CheckmarkCircle01Icon,
 	Clock01Icon,
@@ -8,16 +9,20 @@ import {
 } from '@hugeicons/react'
 import {Link, useLoaderData} from '@remix-run/react'
 import {capitalCase} from 'change-case'
+import {useQueryState} from 'nuqs'
 import {useCallback, useState} from 'react'
 import {parsePhoneNumber} from 'react-phone-number-input'
-import {type loader as guestsLoader} from '~/routes/events+/$id+/guests'
+import {
+	serialize,
+	TabsSchema,
+	type loader as guestsLoader,
+	type LoaderReturnType,
+} from '~/routes/events+/$id+/guests'
 import {ConfirmDeleteDialog} from './confirm_delete_dialog'
 import {ContactAvatar} from './contact_avatar'
 import {Badge} from './ui/badge'
 import {Button, buttonVariants} from './ui/button'
 import {TableCell, TableRow} from './ui/table'
-
-type LoaderReturnType = Awaited<ReturnType<typeof guestsLoader>>
 
 export function GuestRow({
 	guest,
@@ -31,7 +36,7 @@ export function GuestRow({
 	const {event} = useLoaderData<typeof guestsLoader>()
 	const [open, setOpen] = useState(false)
 	const contact = guest.contact
-
+	const [tab] = useQueryState('tab', {defaultValue: TabsSchema.Values.invited})
 	const rsvpMapping = {
 		PENDING: {
 			Icon: Clock01Icon,
@@ -133,21 +138,31 @@ export function GuestRow({
 			</TableCell>
 
 			<TableCell className="td !text-center">
-				<Button
-					type="button"
-					variant="link"
-					onClick={() => setOpen(true)}
-					className="size-5 !p-0 items-center justify-center text-destructive group focus:outline-none"
-				>
-					<MailRemove02Icon className="w-full h-full group-hover:text-red-700" />
-					<span className="sr-only">Delete</span>
-				</Button>
-				<ConfirmDeleteDialog
-					id={guest.id}
-					open={open}
-					setOpen={setOpen}
-					resource="guest"
-				/>
+				<div className="flex items-center justify-end gap-3">
+					<Link
+						to={serialize({tab, guestId: guest.id})}
+						preventScrollReset
+						prefetch="intent"
+					>
+						<span className="sr-only">view guest details</span>
+						<ArrowExpandIcon className="size-5" />
+					</Link>
+					<Button
+						type="button"
+						variant="link"
+						onClick={() => setOpen(true)}
+						className="size-5 !p-0 items-center justify-center text-destructive group focus:outline-none"
+					>
+						<MailRemove02Icon className="w-full h-full group-hover:text-red-700" />
+						<span className="sr-only">Delete</span>
+					</Button>
+					<ConfirmDeleteDialog
+						id={guest.id}
+						open={open}
+						setOpen={setOpen}
+						resource="guest"
+					/>
+				</div>
 			</TableCell>
 		</TableRow>
 	)

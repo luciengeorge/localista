@@ -4,7 +4,6 @@ import {cn} from '~/utils/misc'
 import {DashboardIcon} from './icons/dashboard_icon'
 import {EnvelopePlusIcon} from './icons/envelope_plus_icon'
 import {LockIcon} from './icons/lock_icon'
-import {MoreIcon} from './icons/more_icon'
 import {PageIcon} from './icons/page_icon'
 import {RocketIcon} from './icons/rocket_icon'
 import {Card} from './ui/card'
@@ -123,50 +122,7 @@ export function EventActions({
 								</div>
 
 								<Separator />
-								<div className="relative">
-									<div
-										className={cn(
-											'px-6 py-8 flex items-center justify-between gap-3 w-full h-full relative group',
-											guestCount > 0
-												? 'hover:bg-secondary-100'
-												: 'cursor-not-allowed opacity-50',
-										)}
-									>
-										{guestCount > 0 ? (
-											<Link
-												to={`/events/${eventId}/guestlist`}
-												className="p-0 w-full absolute inset-0"
-												prefetch="intent"
-											>
-												<span className="sr-only">In-event & check-ins</span>
-											</Link>
-										) : null}
-										<div className="flex items-center gap-3">
-											<MoreIcon
-												className={cn(
-													'fill-secondary-200 size-12',
-													guestCount > 0 ? 'fill-primary' : null,
-												)}
-											/>
-											<div className="flex flex-col justify-center">
-												<h6
-													className={cn(
-														'mb-0 !leading-4 !text-base font-semibold',
-														guestCount > 0 ? 'group-hover:text-primary' : null,
-													)}
-												>
-													In-event & check-ins
-												</h6>
-												<span className="text-secondary-700">
-													Capture your guests' interactions
-												</span>
-											</div>
-										</div>
-										{guestCount === 0 ? <LockIcon className="size-8" /> : null}
-									</div>
-								</div>
 
-								<Separator />
 								<div className="relative">
 									<div
 										className={cn(

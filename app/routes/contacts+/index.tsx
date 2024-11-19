@@ -33,7 +33,7 @@ import {Card, CardContent, CardFooter, CardHeader} from '~/components/ui/card'
 import {requireUser} from '~/utils/auth.server.ts'
 import {fetchContacts} from '~/utils/contacts.server'
 import {
-	crmCookieKey,
+	CRM_COOKIE_KEY,
 	crmStorage,
 	getCrmExpirationDate,
 } from '~/utils/cookies/crm.server'
@@ -126,7 +126,9 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const pageNumber = parseInt(page, BASE)
 	const crmSession = await crmStorage.getSession(request.headers.get('cookie'))
 	const hiddenColumns = (
-		crmSession.get(crmCookieKey) ? JSON.parse(crmSession.get(crmCookieKey)) : []
+		crmSession.get(CRM_COOKIE_KEY)
+			? JSON.parse(crmSession.get(CRM_COOKIE_KEY))
+			: []
 	) as Array<string>
 
 	const customFields = await prisma.customField.findMany({
@@ -192,7 +194,7 @@ export async function action({request}: ActionFunctionArgs) {
 
 	const columns = parsedBody.data.columns
 	const crmSession = await crmStorage.getSession(request.headers.get('cookie'))
-	crmSession.set(crmCookieKey, JSON.stringify(columns))
+	crmSession.set(CRM_COOKIE_KEY, JSON.stringify(columns))
 
 	return data({intent: TOGGLE_COLUMN_INTENT, columns} as const, {
 		headers: {

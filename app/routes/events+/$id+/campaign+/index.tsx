@@ -18,18 +18,19 @@ export default function TemplatesIndex() {
 					{channels.map(channel => (
 						<Card
 							key={channel.handle}
-							className="flex items-center justify-between"
+							className="flex flex-col sm:flex-row sm:items-center sm:justify-between"
 						>
 							<CardHeader>
 								<div className="flex items-center gap-3">
 									<div
 										className={cn({
-											'bg-red-500 rounded-full size-12 flex items-center justify-center':
+											'bg-red-500 rounded-full size-12 flex items-center justify-center shrink-0':
 												channel.handle === 'email',
 										})}
 									>
 										<channel.Icon
 											className={cn(
+												'shrink-0',
 												channel.handle === 'email'
 													? 'size-8 text-white'
 													: 'size-12',
@@ -44,7 +45,7 @@ export default function TemplatesIndex() {
 									</div>
 								</div>
 							</CardHeader>
-							<CardContent className="flex items-center justify-center !p-2 sm:!p-6">
+							<CardContent className="flex items-center justify-end sm:justify-center !p-2 sm:!p-6">
 								{channel.handle === 'email' ? (
 									<Link
 										to={`./${channel.handle}`}

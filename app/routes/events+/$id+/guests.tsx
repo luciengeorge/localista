@@ -4,6 +4,7 @@ import {
 	Contact01Icon,
 	CursorInWindowIcon,
 	File02Icon,
+	ListViewIcon,
 	QrCodeIcon,
 } from '@hugeicons/react'
 import {Channel} from '@prisma/client'
@@ -12,27 +13,26 @@ import {
 	type LoaderFunctionArgs,
 	type MetaFunction,
 } from '@remix-run/node'
-import {data, Link, Outlet, useLoaderData} from '@remix-run/react'
-import diff from 'arr-diff'
+import {data, Link, Outlet, redirect, useLoaderData} from '@remix-run/react'
 import {capitalCase} from 'change-case'
-import {useEffect, useRef, useState} from 'react'
+import {LayoutGridIcon} from 'lucide-react'
+import {createSerializer, parseAsString, useQueryState} from 'nuqs'
+import {useCallback, useState} from 'react'
 import {safeRedirect} from 'remix-utils/safe-redirect'
+import {z} from 'zod'
 import {AddContactsSchema} from '~/components/contacts_bulk_actions'
+import {CountAsync} from '~/components/count_async'
 import {EventFloatingMenu} from '~/components/event_floating_menu'
+import {GuestCard} from '~/components/guest_card'
+import {GuestDetailsSheet} from '~/components/guest_details_sheet/guest_details_sheet'
 import {GuestQRScanner} from '~/components/guest_qr_scanner'
-import {GuestRow} from '~/components/guest_row'
 import {GuestsBulkActions} from '~/components/guests_bulk_actions'
+import {GuestsTable} from '~/components/guests_table'
 import {H1} from '~/components/h1'
 import {SearchForm} from '~/components/search_form'
 import {Button, buttonVariants} from '~/components/ui/button'
 import {Card, CardContent, CardFooter, CardHeader} from '~/components/ui/card'
-import {
-	Table,
-	TableBody,
-	TableHead,
-	TableHeader,
-	TableRow,
-} from '~/components/ui/table'
+import {ToggleGroup, ToggleGroupItem} from '~/components/ui/toggle-group'
 import {
 	Tooltip,
 	TooltipContent,
@@ -40,16 +40,36 @@ import {
 	TooltipTrigger,
 } from '~/components/ui/tooltip'
 import {upsertCommunicationTask} from '~/tasks/upsert_communication_task'
+import {setAppsignalError} from '~/utils/appsignal.server'
 import {requireUser} from '~/utils/auth.server'
+import {
+	CRM_VIEW_COOKIE_KEY,
+	CRM_VIEW_COOKIE_MAX_AGE,
+	getCrmViewCookieValue,
+} from '~/utils/cookies/crmView.server'
 import {
 	createToastHeaders,
 	redirectWithToast,
 } from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
-import {cn, computeNewIds} from '~/utils/misc'
+import {getGuests} from '~/utils/guests.server'
+import {cn} from '~/utils/misc'
 
-type LoaderReturnType = Awaited<ReturnType<typeof loader>>
+export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
+
+export const TabsSchema = z.enum([
+	'invited',
+	'going',
+	'notGoing',
+	'checkedIn',
+	'checkedOut',
+])
+
+export const serialize = createSerializer({
+	tab: parseAsString,
+	guestId: parseAsString,
+})
 
 export const handle = {
 	breadcrumb: 'guests',
@@ -107,56 +127,39 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const url = new URL(request.url)
 	const searchParams = url.searchParams
 	const searchQuery = searchParams.get('q')
-	const filter = searchQuery
-		? {
-				contact: {
-					OR: [
-						{firstName: {search: searchQuery}},
-						{lastName: {search: searchQuery}},
-						{email: {search: searchQuery}},
-						{instagramHandle: {search: searchQuery}},
-					],
-				},
-			}
-		: {}
-	const guests = await prisma.guest.findMany({
-		where: {
-			eventId: eventId,
-			...filter,
-		},
-		select: {
-			id: true,
-			rsvp: true,
-			channel: true,
-			contact: {
-				select: {
-					id: true,
-					firstName: true,
-					lastName: true,
-					email: true,
-					instagramHandle: true,
-					phone: true,
-					preferredCommunicationChannel: true,
-					image: {
-						select: {
-							id: true,
-							variants: {
-								select: {
-									url: true,
-								},
-							},
-						},
-					},
-				},
-			},
-		},
-		orderBy: [{rsvp: 'asc'}, {contact: {firstName: 'asc'}}],
+	const tab = searchParams.get('tab') ?? TabsSchema.Values.invited
+	const currentTab = TabsSchema.safeParse(tab)
+	if (!currentTab.success) {
+		throw redirect(`/events/${eventId}/guests?tab=invited`)
+	}
+
+	const {
+		guests,
+		invitedCount,
+		goingCount,
+		notGoingCount,
+		checkedInCount,
+		checkedOutCount,
+	} = await getGuests({
+		eventId,
+		searchQuery,
+		tab: currentTab.data,
 	})
+
+	const crmView = getCrmViewCookieValue!(request)
 
 	return {
 		guests,
+		invitedCount,
+		goingCount,
+		notGoingCount,
+		checkedInCount,
+		checkedOutCount,
 		event,
 		user,
+		crmView,
+		crmViewMaxAge: CRM_VIEW_COOKIE_MAX_AGE,
+		crmViewCookieKey: CRM_VIEW_COOKIE_KEY,
 	}
 }
 
@@ -229,7 +232,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 			skipDuplicates: true,
 		})
 		.catch(async e => {
-			console.error(e)
+			setAppsignalError(e)
 			throw await redirectWithToast('/contacts', {
 				status: 'error',
 				title: 'Error',
@@ -272,16 +275,26 @@ export async function action({request, params}: ActionFunctionArgs) {
 }
 
 export default function Guests() {
-	const {guests, event, user} = useLoaderData<typeof loader>()
-	const [indeterminate, setIndeterminate] = useState(false)
-	const [checked, setChecked] = useState(false)
+	const {
+		guests,
+		event,
+		invitedCount,
+		goingCount,
+		notGoingCount,
+		checkedInCount,
+		checkedOutCount,
+		user,
+		crmView,
+		crmViewMaxAge,
+		crmViewCookieKey,
+	} = useLoaderData<typeof loader>()
 	const [qrScannerOpen, setQrScannerOpen] = useState(false)
 	const [selectedGuestIds, setSelectedGuestIds] = useState<string[]>([])
-	const checkbox = useRef<HTMLInputElement>(null)
-	const guestIds = guests.map(guest => guest.id)
+
 	const searchParams = new URLSearchParams({
 		redirectTo: `/events/${event.id}/guests`,
 	})
+	const [view, setView] = useState(crmView)
 
 	const flows = [
 		{
@@ -307,140 +320,143 @@ export default function Guests() {
 		},
 	]
 
-	function toggleAll() {
-		const newIds = computeNewIds({
-			checked,
-			indeterminate,
-			selectedIds: selectedGuestIds,
-			ids: guestIds,
-		})
-		setSelectedGuestIds(newIds)
-		setChecked(!checked && !indeterminate)
-		setIndeterminate(false)
-	}
+	const tabs = [
+		{
+			value: 'invited',
+			label: 'Invited',
+		},
+		{
+			value: 'going',
+			label: 'Going',
+		},
+		{
+			value: 'notGoing',
+			label: 'Not Going',
+		},
+		{
+			value: 'checkedIn',
+			label: 'Checked-In',
+		},
+		{
+			value: 'checkedOut',
+			label: 'Checked-Out',
+		},
+	]
+	const [currentTab] = useQueryState('tab', {
+		defaultValue: tabs[0].value,
+	})
 
-	useEffect(() => {
-		if (!checkbox.current) return
-
-		const isIndeterminate =
-			selectedGuestIds.length > 0 && selectedGuestIds.length < guests.length
-		setChecked(
-			diff(guestIds, [...selectedGuestIds])?.length === 0 && guests.length > 0,
-		)
-		setIndeterminate(isIndeterminate)
-		checkbox.current.indeterminate = isIndeterminate
-	}, [guestIds, guests.length, selectedGuestIds])
-
-	useEffect(() => {
-		const allSelectedInGuests = selectedGuestIds.every(id =>
-			guests.some(guest => guest.id === id),
-		)
-		if (!allSelectedInGuests) {
-			setSelectedGuestIds(prev => {
-				return prev.filter(id => guests.some(guest => guest.id === id))
-			})
-		}
-	}, [guests, selectedGuestIds])
+	const onValueChange = useCallback(
+		(value: string) => {
+			document.cookie = `${crmViewCookieKey}=${value}; path=/; max-age=${crmViewMaxAge}`
+			setView(value)
+		},
+		[crmViewCookieKey, crmViewMaxAge],
+	)
 
 	return (
 		<>
 			<div className="flex flex-col h-full grow">
 				<H1 className="mb-3">Your guests</H1>
 				<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-					<div className="flex flex-col sm:flex-row sm:items-center gap-3 grow">
-						<div className="max-w-lg grow">
-							<SearchForm />
-						</div>
+					<div className="max-w-lg grow">
+						<SearchForm />
+					</div>
 
+					<div className="flex items-center justify-between gap-3 grow">
 						<GuestsBulkActions
 							selectedGuestIds={selectedGuestIds}
 							eventId={event.id}
 						/>
+						<TooltipProvider>
+							<Tooltip>
+								<TooltipTrigger asChild>
+									<Button
+										type="button"
+										variant="ghost"
+										className="px-0"
+										onClick={() => setQrScannerOpen(true)}
+									>
+										<QrCodeIcon className="w-[32px] h-auto aspect-square text-primary" />
+									</Button>
+								</TooltipTrigger>
+								<TooltipContent>Use Guest Pass Scanner</TooltipContent>
+							</Tooltip>
+						</TooltipProvider>
 					</div>
-					<TooltipProvider>
-						<Tooltip>
-							<TooltipTrigger asChild>
-								<Button
-									type="button"
-									variant="ghost"
-									onClick={() => setQrScannerOpen(true)}
-								>
-									<QrCodeIcon className="w-[32px] h-auto aspect-square text-primary" />
-								</Button>
-							</TooltipTrigger>
-							<TooltipContent>Use Guest Pass Scanner</TooltipContent>
-						</Tooltip>
-					</TooltipProvider>
 					<GuestQRScanner
 						open={qrScannerOpen}
 						close={() => setQrScannerOpen(false)}
 					/>
 				</div>
 				<div className="my-8 relative flex flex-col grow">
+					<div className="flex items-center justify-between">
+						<nav className="flex gap-x-8 w-full items-center relative mb-3">
+							{tabs.map(tab => (
+								<Link
+									key={tab.value}
+									to={`?tab=${tab.value}`}
+									className={cn(
+										'group inline-flex items-center border-b-2 py-4 px-1 text-sm font-medium shrink-0 z-10 gap-3',
+										tab.value === currentTab
+											? 'border-primary text-primary'
+											: 'border-transparent text-muted-foreground hover:text-primary',
+									)}
+								>
+									{tab.label}
+									<CountAsync
+										promise={
+											tab.value === TabsSchema.Values.invited
+												? invitedCount
+												: tab.value === TabsSchema.Values.going
+													? goingCount
+													: tab.value === TabsSchema.Values.notGoing
+														? notGoingCount
+														: tab.value === TabsSchema.Values.checkedIn
+															? checkedInCount
+															: tab.value === TabsSchema.Values.checkedOut
+																? checkedOutCount
+																: null
+										}
+									/>
+								</Link>
+							))}
+						</nav>
+						<ToggleGroup
+							type="single"
+							className="shrink-0 border rounded-lg"
+							value={view}
+							onValueChange={onValueChange}
+						>
+							<ToggleGroupItem
+								value="list"
+								className={cn({'bg-secondary-100': view === 'list'})}
+							>
+								<ListViewIcon />
+							</ToggleGroupItem>
+							<ToggleGroupItem
+								value="grid"
+								className={cn({'bg-secondary-100': view === 'grid'})}
+							>
+								<LayoutGridIcon />
+							</ToggleGroupItem>
+						</ToggleGroup>
+					</div>
 					{guests.length > 0 ? (
-						<div className="flow-root">
-							<div className="inline-block min-w-full align-middle table-wrapper h-full">
-								<Table>
-									<TableHeader>
-										<TableRow>
-											{event.campaignSentAt ? null : (
-												<TableHead className="th" scope="col">
-													<label htmlFor="bulk-select" className="sr-only">
-														Select all
-													</label>
-													<input
-														id="bulk-select"
-														type="checkbox"
-														className="absolute left-4 top-1/2 -mt-2 h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-600"
-														ref={checkbox}
-														checked={checked}
-														onChange={toggleAll}
-													/>
-												</TableHead>
-											)}
-											<TableHead className="th" scope="col">
-												<span className="sr-only">Photo</span>
-											</TableHead>
-											<TableHead className="th" scope="col">
-												Channel
-											</TableHead>
-											<TableHead className="th" scope="col">
-												First Name
-											</TableHead>
-											<TableHead className="th" scope="col">
-												Last Name
-											</TableHead>
-											<TableHead className="th" scope="col">
-												Email
-											</TableHead>
-											<TableHead className="th" scope="col">
-												Instagram
-											</TableHead>
-											<TableHead className="th" scope="col">
-												Phone
-											</TableHead>
-											<TableHead className="th" scope="col">
-												RSVP
-											</TableHead>
-
-											<TableHead className="th" scope="col">
-												<span className="sr-only">actions</span>
-											</TableHead>
-										</TableRow>
-									</TableHeader>
-									<TableBody>
-										{guests.map(guest => (
-											<GuestRow
-												key={guest.id}
-												guest={guest}
-												selectedGuestIds={selectedGuestIds}
-												setSelectedGuestIds={setSelectedGuestIds}
-											/>
-										))}
-									</TableBody>
-								</Table>
-							</div>
-						</div>
+						<>
+							{view === 'list' ? (
+								<GuestsTable
+									selectedGuestIds={selectedGuestIds}
+									setSelectedGuestIds={setSelectedGuestIds}
+								/>
+							) : (
+								<div className="!grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+									{guests.map(guest => (
+										<GuestCard key={`guest-card-${guest.id}`} guest={guest} />
+									))}
+								</div>
+							)}
+						</>
 					) : (
 						<div className="flex flex-col items-center justify-center gap-10 grow">
 							<h2 className="text-center">
@@ -477,6 +493,7 @@ export default function Guests() {
 				</div>
 			</div>
 			<EventFloatingMenu eventId={event.id} guestCount={guests.length} />
+			<GuestDetailsSheet />
 			<Outlet />
 		</>
 	)

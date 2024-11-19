@@ -227,9 +227,8 @@ app.use((req, res, next) => {
 		'/onboarding',
 		'/forgot-password',
 		'/reset-password',
-		'/settings/profile',
-		'/resources/login',
-		'/resources/verify',
+		'/settings',
+		'/api',
 	]
 	if (req.method !== 'GET' && req.method !== 'HEAD') {
 		if (strongPaths.some(p => req.path.includes(p))) {

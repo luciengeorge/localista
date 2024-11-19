@@ -9,8 +9,8 @@ import {
 	SheetHeader,
 	SheetTitle,
 } from '~/components/ui/sheet'
+import {type action} from '~/routes/api+/guests+/check-in'
 import {getDeviceMediaStream} from '~/utils/media'
-import {type action} from '../routes/api+/guestlist+/check-in'
 import {ScannerFrameIcon} from './icons/scanner_frame_icon'
 
 export function GuestQRScanner({
@@ -44,7 +44,7 @@ export function GuestQRScanner({
 				formData.append('csrf', csrfToken)
 				checkInFetcher.submit(formData, {
 					method: 'POST',
-					action: `/api/guestlist/check-in`,
+					action: `/api/guests/check-in`,
 					encType: 'multipart/form-data',
 				})
 			}

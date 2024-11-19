@@ -3,19 +3,28 @@ import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 
 export async function loader({request, params}: LoaderFunctionArgs) {
-	const {client} = await requireUser(request)
+	const {client, user} = await requireUser(request)
 
 	const id = params.id
 	if (!id) {
-		return data({status: 'error', message: 'Guest ID is required'} as const, {
-			status: 400,
-		})
+		return data(
+			{
+				status: 'error',
+				message: 'Guest ID is required',
+				guest: null,
+				user,
+			} as const,
+			{
+				status: 400,
+			},
+		)
 	}
 
 	const guest = await prisma.guest.findUnique({
 		where: {id, contact: {clientId: client.id}},
 		select: {
 			id: true,
+			eventId: true,
 			conversations: {
 				select: {
 					id: true,
@@ -108,9 +117,12 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		},
 	})
 	if (!guest) {
-		return data({status: 'error', message: 'Guest not found'} as const, {
-			status: 404,
-		})
+		return data(
+			{status: 'error', message: 'Guest not found', guest: null, user} as const,
+			{
+				status: 404,
+			},
+		)
 	}
 
 	const checkedIn = guest.eventCheckIns.find(
@@ -128,5 +140,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			checkedOut,
 			pending: !checkedIn && !checkedOut,
 		},
+		user,
 	} as const
 }
