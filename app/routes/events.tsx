@@ -1,8 +1,5 @@
 import {Outlet} from '@remix-run/react'
 
-import {type LoaderFunctionArgs} from '@remix-run/node'
-import {requireUser} from '~/utils/auth.server'
-
 export const handle = {
 	breadcrumb: 'Events',
 	actions: () => [
@@ -15,8 +12,7 @@ export const handle = {
 
 export const meta = () => []
 
-export async function loader({request}: LoaderFunctionArgs) {
-	await requireUser(request)
+export async function loader() {
 	return {}
 }
 

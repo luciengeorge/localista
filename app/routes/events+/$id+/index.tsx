@@ -247,11 +247,11 @@ export default function EventPDP() {
 	return (
 		<>
 			<ShareEventDialog />
-			<div className="grid grid-cols-1 lg:grid-cols-8 gap-10">
+			<div className="grid grid-cols-1 lg:grid-cols-8 gap-8">
 				<div className="flex flex-col gap-3 col-span-1 lg:col-span-5 border p-6 rounded-xl ">
 					<div className="flex flex-col gap-3">
-						<div className="flex items-center justify-between max-w-full overflow-hidden text-ellipsis gap-3">
-							<H1 className="mb-0 font-unbounded text-5xl text-ellipsis overflow-hidden text-nowrap">
+						<div className="flex items-start justify-between max-w-full overflow-hidden text-ellipsis gap-3">
+							<H1 className="mb-0 font-unbounded text-5xl text-ellipsis overflow-hidden text-wrap">
 								{event.title}
 							</H1>
 							<TooltipProvider>
@@ -384,6 +384,7 @@ export default function EventPDP() {
 				<EventFloatingMenu
 					eventId={event.id}
 					guestCount={event._count.guests}
+					className="lg:hidden"
 				/>
 			</div>
 		</>

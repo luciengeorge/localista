@@ -1,10 +1,11 @@
-import {Message01Icon, SentIcon} from '@hugeicons/react'
+import {SentIcon} from '@hugeicons/react'
 import {Link, useLoaderData} from '@remix-run/react'
 import {convert} from 'html-to-text'
 import {parseAsBoolean, useQueryState} from 'nuqs'
 import {useCallback, useEffect, useRef, useState} from 'react'
 import {type loader as eventLoader} from '~/routes/events+/$id+/index'
 import {getEventPublicUrl} from '~/utils/misc'
+import {SmsIcon} from './icons/sms_icon'
 import {WhatsappIcon} from './icons/whatsapp_icon'
 import {Button} from './ui/button'
 import {
@@ -89,35 +90,46 @@ export function ShareEventDialog() {
 						</Tooltip>
 					</TooltipProvider>
 				</div>
-				<DialogFooter className="!flex-row !justify-start items-center gap-1">
-					<TooltipProvider>
-						<Tooltip>
-							<TooltipTrigger asChild>
-								<Link
-									to={`https://wa.me/?text=${prefilledText}`}
-									target="_blank"
-								>
-									<WhatsappIcon className="size-12" />
-								</Link>
-							</TooltipTrigger>
-							<TooltipContent>Share on WhatsApp</TooltipContent>
-						</Tooltip>
-					</TooltipProvider>
-					<TooltipProvider>
-						<Tooltip>
-							<TooltipTrigger asChild>
-								<Link to={`sms:?body=${prefilledText}`} target="_blank">
-									<div className="bg-gradient-to-b from-[#70F258] to-[#2BD122] rounded-xl p-1.5 size-10">
+				<DialogFooter className="!flex-col gap-1">
+					<h5 className="text-sm">or share on</h5>
+					<div className="flex gap-1 !ml-0">
+						<TooltipProvider>
+							<Tooltip>
+								<TooltipTrigger asChild>
+									<Link
+										to={`https://wa.me/?text=${prefilledText}`}
+										target="_blank"
+										className="flex flex-col items-center justify-between gap-1 h-full"
+									>
+										<WhatsappIcon className="size-12" />
+										<span className="text-sm">WhatsApp</span>
+									</Link>
+								</TooltipTrigger>
+								<TooltipContent>Share on WhatsApp</TooltipContent>
+							</Tooltip>
+						</TooltipProvider>
+						<TooltipProvider>
+							<Tooltip>
+								<TooltipTrigger asChild>
+									<Link
+										to={`sms:?body=${prefilledText}`}
+										target="_blank"
+										className="flex flex-col items-center justify-between gap-1 h-full"
+									>
+										{/* <div className="bg-gradient-to-b from-[#70F258] to-[#2BD122] rounded-xl p-1.5 size-10">
 										<Message01Icon
 											className="size-full text-white"
 											variant="solid"
 										/>
-									</div>
-								</Link>
-							</TooltipTrigger>
-							<TooltipContent>Share via SMS</TooltipContent>
-						</Tooltip>
-					</TooltipProvider>
+									</div> */}
+										<SmsIcon className="size-12" />
+										<span className="text-sm">SMS</span>
+									</Link>
+								</TooltipTrigger>
+								<TooltipContent>Share via SMS</TooltipContent>
+							</Tooltip>
+						</TooltipProvider>
+					</div>
 				</DialogFooter>
 			</DialogContent>
 		</Dialog>

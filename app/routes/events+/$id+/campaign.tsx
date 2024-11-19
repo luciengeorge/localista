@@ -1,7 +1,8 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {Mail01Icon} from '@hugeicons/react'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
-import {Outlet} from '@remix-run/react'
+import {Outlet, useLoaderData} from '@remix-run/react'
+import {EventFloatingMenu} from '~/components/event_floating_menu'
 import {InstagramIcon} from '~/components/icons/instagram_icon'
 import {LinkedinIcon} from '~/components/icons/linkedin_icon'
 import {SmsIcon} from '~/components/icons/sms_icon'
@@ -13,8 +14,16 @@ import {requireUser} from '~/utils/auth.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 
+type LoaderReturnType = Awaited<ReturnType<typeof loader>>
+
 export const handle = {
 	breadcrumb: 'campaign',
+	actions: (data: LoaderReturnType) => [
+		{
+			label: 'Campaign summary',
+			to: `/events/${data.event.id}/campaign/summary`,
+		},
+	],
 }
 
 export const channels = [
@@ -101,5 +110,11 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 }
 
 export default function Campaign() {
-	return <Outlet />
+	const {event} = useLoaderData<typeof loader>()
+	return (
+		<>
+			<Outlet />
+			<EventFloatingMenu eventId={event.id} guestCount={event._count.guests} />
+		</>
+	)
 }

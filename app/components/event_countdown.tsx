@@ -1,14 +1,9 @@
+import {AlarmClockIcon} from '@hugeicons/react'
 import confetti from 'canvas-confetti'
 import {isAfter, isBefore} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
-import {useEffect, useState} from 'react'
-
-type TimeLeft = {
-	days: number
-	hours: number
-	minutes: number
-	seconds: number
-}
+import {useEffect} from 'react'
+import {AspectRatio} from './ui/aspect-ratio'
 
 export function EventCountdown({
 	timezone,
@@ -22,12 +17,16 @@ export function EventCountdown({
 	const now = toZonedTime(new Date(), timezone)
 	const running = isAfter(now, startDate) && isBefore(now, endDate)
 	const past = isAfter(now, endDate)
-	const [timeLeft, setTimeLeft] = useState<TimeLeft>({
-		days: 0,
-		hours: 0,
-		minutes: 0,
-		seconds: 0,
-	})
+	const countdown = startDate.getTime() - now.getTime()
+	const days = Math.max(0, Math.floor(countdown / (1000 * 60 * 60 * 24)))
+		.toString()
+		.padStart(2, '0')
+	const hours = Math.max(
+		0,
+		Math.floor((countdown % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)),
+	)
+		.toString()
+		.padStart(2, '0')
 
 	useEffect(() => {
 		if (running) {
@@ -41,60 +40,60 @@ export function EventCountdown({
 			})
 		}
 	}, [running])
-
-	useEffect(() => {
-		const timer = setInterval(() => {
-			const now = new Date()
-			const difference = startDate.getTime() - now.getTime()
-
-			if (difference > 0) {
-				const days = Math.floor(difference / (1000 * 60 * 60 * 24))
-				const hours = Math.floor(
-					(difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60),
-				)
-				const minutes = Math.floor(
-					(difference % (1000 * 60 * 60)) / (1000 * 60),
-				)
-				const seconds = Math.floor((difference % (1000 * 60)) / 1000)
-
-				setTimeLeft({days, hours, minutes, seconds})
-			} else {
-				setTimeLeft({days: 0, hours: 0, minutes: 0, seconds: 0})
-			}
-		}, 1000)
-
-		return () => clearInterval(timer)
-	}, [startDate])
-
 	if (past) {
 		return null
 	}
 
 	return (
 		<div className="space-y-2">
-			<div className="grid grid-cols-4 gap-1 lg:gap-4 text-center w-max">
-				<div className="w-max">
-					<div className="text-sm text-muted-foreground">Days</div>
-					<div className="text-2xl font-bold tabular-nums text-primary">
-						{timeLeft.days}
+			<div className="max-w-3xl overflow-hidden">
+				<div className="grid grid-cols-2 gap-8 relative">
+					<AlarmClockIcon className="size-6 sm:size-8 md:size-10 absolute top-3 left-3 z-30" />
+					<div className="grid grid-cols-2 gap-2">
+						{days.split('').map((day, index) => (
+							<div key={`${day}-${index}`} className="col-span-1">
+								<AspectRatio ratio={1 / 2}>
+									<div
+										className="bg-secondary-100 h-full rounded-md flex items-center justify-center"
+										key={`${day}-${index}`}
+									>
+										<span className="text-5xl sm:text-7xl md:text-mega tabular-nums">
+											{day}
+										</span>
+									</div>
+								</AspectRatio>
+							</div>
+						))}
+						<div className="col-span-2">
+							<div className="flex items-center justify-center h-full">
+								<span className="text-lg sm:text-2xl md:text-3xl font-heading uppercase">
+									Days
+								</span>
+							</div>
+						</div>
 					</div>
-				</div>
-				<div className="w-max">
-					<div className="text-sm text-muted-foreground">Hours</div>
-					<div className="text-2xl font-bold tabular-nums text-primary">
-						{timeLeft.hours}
-					</div>
-				</div>
-				<div className="w-max">
-					<div className="text-sm text-muted-foreground">Minutes</div>
-					<div className="text-2xl font-bold tabular-nums text-primary">
-						{timeLeft.minutes}
-					</div>
-				</div>
-				<div className="w-max">
-					<div className="text-sm text-muted-foreground">Seconds</div>
-					<div className="text-2xl font-bold tabular-nums text-primary">
-						{timeLeft.seconds}
+					<div className="grid grid-cols-2 gap-2">
+						{hours.split('').map((hour, index) => (
+							<div key={`${hour}-${index}`} className="col-span-1">
+								<AspectRatio ratio={1 / 2}>
+									<div
+										className="bg-secondary-100 h-full rounded-md flex items-center justify-center"
+										key={`${hour}-${index}`}
+									>
+										<span className="text-5xl sm:text-7xl md:text-mega tabular-nums">
+											{hour}
+										</span>
+									</div>
+								</AspectRatio>
+							</div>
+						))}
+						<div className="col-span-2">
+							<div className="flex items-center justify-center h-full">
+								<span className="text-lg sm:text-2xl md:text-3xl font-heading uppercase">
+									Hours
+								</span>
+							</div>
+						</div>
 					</div>
 				</div>
 			</div>

@@ -65,6 +65,12 @@ export const TemplateTypeSchema = z.nativeEnum(TemplateType)
 
 export const handle = {
 	breadcrumb: (data: LoaderReturnType) => data.slug,
+	actions: (data: LoaderReturnType) => [
+		{
+			label: 'Campaign summary',
+			to: `/events/${data.event.id}/campaign/summary`,
+		},
+	],
 }
 
 export const TemplateFormSchema = z.object({
@@ -482,7 +488,7 @@ export default function Template() {
 	const result = currentTabEnum.success ? currentTabEnum.data : tabs[0]
 
 	return (
-		<>
+		<div className="grow">
 			<nav className="flex gap-x-8 w-full items-center justify-center relative">
 				{tabs.map(tab => (
 					<Link
@@ -527,6 +533,6 @@ export default function Template() {
 					</div>
 				</div>
 			</div>
-		</>
+		</div>
 	)
 }

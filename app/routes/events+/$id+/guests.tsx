@@ -13,6 +13,7 @@ import {capitalCase} from 'change-case'
 import {useEffect, useRef, useState} from 'react'
 import {safeRedirect} from 'remix-utils/safe-redirect'
 import {AddContactsSchema} from '~/components/contacts_bulk_actions'
+import {EventFloatingMenu} from '~/components/event_floating_menu'
 import {GuestRow} from '~/components/guest_row'
 import {GuestsBulkActions} from '~/components/guests_bulk_actions'
 import {H1} from '~/components/h1'
@@ -443,6 +444,7 @@ export default function Guests() {
 					)}
 				</div>
 			</div>
+			<EventFloatingMenu eventId={event.id} guestCount={guests.length} />
 			<Outlet />
 		</>
 	)
