@@ -50,7 +50,7 @@ export async function getGuests({
 							}
 						: {}),
 	}
-	console.log(filter)
+
 	const guests = await prisma.guest.findMany({
 		where: {
 			eventId,
@@ -105,7 +105,6 @@ export async function getGuests({
 			},
 		],
 	})
-	console.log(guests)
 
 	const invitedCount = prisma.guest
 		.count({
@@ -114,8 +113,6 @@ export async function getGuests({
 			},
 		})
 		.then(res => res)
-
-	invitedCount.then(count => console.log('invitedCount', count))
 
 	const goingCount = prisma.guest
 		.count({
