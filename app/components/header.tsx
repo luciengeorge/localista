@@ -2,6 +2,7 @@ import {MoreVerticalCircle01Icon} from '@hugeicons/react'
 import {Link, useLocation, useMatches} from '@remix-run/react'
 import {Fragment} from 'react/jsx-runtime'
 import {z} from 'zod'
+import {useIsMobile} from '~/hooks/use-mobile'
 import {
 	Breadcrumb,
 	BreadcrumbItem,
@@ -58,7 +59,8 @@ const BreadcrumbSchema = z.object({
 export function Header() {
 	const matches = useMatches()
 	const {pathname} = useLocation()
-	const breadcrumbs = matches
+	const isMobile = useIsMobile()
+	let breadcrumbs = matches
 		.map(match => {
 			const breadcrumbFunction = BreadcrumbSchema.safeParse(match)
 			const breadcrumb = breadcrumbFunction.success
@@ -84,6 +86,19 @@ export function Header() {
 			? parsedHandle.data.handle.actions(parsedHandle.data.data)
 			: parsedHandle.data.handle.actions
 		: []
+	if (isMobile && breadcrumbs.length > 2) {
+		const first = breadcrumbs[0]
+		const last = breadcrumbs[breadcrumbs.length - 1]
+		breadcrumbs = [
+			first,
+			{
+				id: 'ellipsis',
+				to: breadcrumbs[breadcrumbs.length - 2].to,
+				children: '...',
+			},
+			last,
+		]
+	}
 
 	return (
 		<header className="flex sticky top-0 bg-background h-16 shrink-0 items-center justify-between gap-2 border-b px-4 z-20">
