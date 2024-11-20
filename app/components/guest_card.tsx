@@ -1,17 +1,37 @@
 import {Rsvp} from '@prisma/client'
 import {Link} from '@remix-run/react'
 import {Card} from '~/components/ui/card'
-import {type GuestType} from '~/routes/events+/$id+/guestlist'
+import {type LoaderReturnType} from '~/routes/events+/$id+/guests'
 import {ContactAvatar} from './contact_avatar'
 import {Badge} from './ui/badge'
 
-export function GuestCard({guest}: {guest: GuestType}) {
+export function GuestCard({
+	guest,
+}: {
+	guest: Awaited<LoaderReturnType['guests']>[number]
+}) {
+	const checkedIn = Boolean(
+		guest.eventCheckIns.find(
+			checkIn => checkIn.checkedInAt && !checkIn.checkedOutAt,
+		),
+	)
+	const checkedOut = Boolean(
+		guest.eventCheckIns.length > 0 &&
+			guest.eventCheckIns.every(
+				checkIn => checkIn.checkedInAt && checkIn.checkedOutAt,
+			),
+	)
 	return (
 		<Card
 			key={`guest-${guest.id}`}
 			className="flex flex-col gap-y-2 p-3 cursor-pointer hover:opacity-85 transition-opacity relative"
 		>
-			<Link to={`.?guestId=${guest.id}`} className="absolute inset-0">
+			<Link
+				to={`.?guestId=${guest.id}`}
+				className="absolute inset-0"
+				prefetch="intent"
+				preventScrollReset
+			>
 				<span className="sr-only">view guest details</span>
 			</Link>
 			<div className="flex items-center gap-x-2">
@@ -28,9 +48,9 @@ export function GuestCard({guest}: {guest: GuestType}) {
 				) : (
 					<Badge>Invited</Badge>
 				)}
-				{guest.checkedIn ? (
+				{checkedIn ? (
 					<Badge>Checked-In</Badge>
-				) : guest.checkedOut ? (
+				) : checkedOut ? (
 					<Badge>Checked-Out</Badge>
 				) : null}
 			</div>

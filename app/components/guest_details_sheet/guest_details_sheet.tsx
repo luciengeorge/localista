@@ -7,7 +7,7 @@ import {
 	PlusSignIcon,
 	UserCheck02Icon,
 } from '@hugeicons/react'
-import {Link, useFetcher, useLoaderData} from '@remix-run/react'
+import {Link, useFetcher, useLoaderData, useNavigate} from '@remix-run/react'
 import {parseAsBoolean, parseAsInteger, useQueryState} from 'nuqs'
 import {useEffect, useRef} from 'react'
 import {parsePhoneNumber} from 'react-phone-number-input'
@@ -33,16 +33,19 @@ import {Tabs, TabsContent, TabsList, TabsTrigger} from '~/components/ui/tabs'
 import {useBreakpoint} from '~/hooks/use_breakpoint'
 import {type action as EndConversationAction} from '~/routes/api+/conversations+/$id.end'
 import {type action as CreateConversationAction} from '~/routes/api+/conversations+/route'
-import {type action as checkInAction} from '~/routes/api+/guestlist+/check-in'
-import {type action as notGoingAction} from '~/routes/api+/guestlist+/not-going'
 import {type loader as guestLoader} from '~/routes/api+/guests+/$id'
-import {type loader as guestlistLoader} from '~/routes/events+/$id+/guestlist'
+import {type action as checkInAction} from '~/routes/api+/guests+/check-in'
+import {type action as notGoingAction} from '~/routes/api+/guests+/not-going'
+import {serialize, TabsSchema} from '~/routes/events+/$id+/guests'
 import {cn, formatDate} from '~/utils/misc'
 import {ConfirmDialog} from '../confirm_dialog'
 
 export function GuestDetailsSheet() {
-	const {userId, event} = useLoaderData<typeof guestlistLoader>()
-	const eventId = event.id
+	const {
+		user: {id: userId},
+		guest: loaderGuest,
+	} = useLoaderData<typeof guestLoader>()
+	const eventId = loaderGuest?.eventId
 
 	const [highlightedConversation, setHighlightedConversation] = useQueryState(
 		'highlightedConversation',
@@ -50,7 +53,9 @@ export function GuestDetailsSheet() {
 	)
 	const [currentTab, setCurrentTab] = useQueryState('detailsTab')
 	const [guestId, setGuestId] = useQueryState('guestId')
+	const [tab] = useQueryState('tab', {defaultValue: TabsSchema.Values.invited})
 	const [noteCreateMode] = useQueryState('noteCreateMode', parseAsBoolean)
+	const navigate = useNavigate()
 
 	const fetcher = useFetcher<typeof guestLoader>()
 	const [revalidateGuest, setRevalidateGuest] = useQueryState(
@@ -196,7 +201,7 @@ export function GuestDetailsSheet() {
 			open={Boolean(guestId)}
 			onOpenChange={open => {
 				if (!open) {
-					setGuestId(null)
+					navigate(serialize({tab, guestId: null}))
 				}
 			}}
 		>
@@ -498,7 +503,7 @@ export function GuestDetailsSheet() {
 												>
 													<checkInFetcher.Form
 														ref={checkInFormRef}
-														action="/api/guestlist/check-in"
+														action="/api/guests/check-in"
 														method="POST"
 													>
 														<AuthenticityTokenInput />
@@ -552,7 +557,7 @@ export function GuestDetailsSheet() {
 													{!guest.checkedIn && !guest.checkedOut ? (
 														<notGoingFetcher.Form
 															ref={notGoingFormRef}
-															action="/api/guestlist/not-going"
+															action="/api/guests/not-going"
 															method="POST"
 														>
 															<AuthenticityTokenInput />
@@ -578,7 +583,7 @@ export function GuestDetailsSheet() {
 																<Button
 																	className="w-full"
 																	type="button"
-																	variant="destructive"
+																	variant="default"
 																>
 																	Mark as not going
 																</Button>

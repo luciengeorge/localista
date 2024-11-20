@@ -248,137 +248,139 @@ export default function EventPDP() {
 		<>
 			<ShareEventDialog />
 			<div className="grid grid-cols-1 lg:grid-cols-8 gap-8">
-				<div className="flex flex-col gap-3 col-span-1 lg:col-span-5 border p-6 rounded-xl ">
-					<div className="flex flex-col gap-3">
-						<div className="flex items-start justify-between max-w-full overflow-hidden text-ellipsis gap-3">
-							<H1 className="mb-0 font-unbounded text-5xl text-ellipsis overflow-hidden text-wrap">
-								{event.title}
-							</H1>
-							<TooltipProvider>
-								<Tooltip>
-									<TooltipTrigger asChild>
-										<Button
-											type="button"
-											variant="link-destructive"
-											size="icon"
-											className="p-0 bg-accent text-destructive group focus:outline-none text-xs shrink-0"
-											onClick={() => setOpen(true)}
-										>
-											<span className="sr-only">Delete</span>
-											<Delete02Icon className="size-6" />
-										</Button>
-									</TooltipTrigger>
-									<TooltipContent>Delete event</TooltipContent>
-								</Tooltip>
-							</TooltipProvider>
-							<ConfirmDeleteDialog
-								id={event.id}
-								open={open}
-								setOpen={setOpen}
-								resource="event"
-							/>
-						</div>
-
-						<div className="grid grid-cols-8 gap-3 h-min">
-							<div
-								className={cn(
-									'flex flex-col gap-3 order-2 lg:order-1 col-span-8',
-									{'lg:col-span-6': event.image?.variants[0].url},
-								)}
-							>
-								<EventCountdown
-									startDate={startDate}
-									endDate={endDate}
-									timezone={event.timezone}
+				<div className="col-span-1 lg:col-span-5">
+					<div className="border p-6 rounded-xl flex flex-col gap-3 ">
+						<div className="flex flex-col gap-3">
+							<div className="flex items-start justify-between max-w-full overflow-hidden text-ellipsis gap-3">
+								<H1 className="mb-0 font-unbounded text-5xl text-ellipsis overflow-hidden text-wrap">
+									{event.title}
+								</H1>
+								<TooltipProvider>
+									<Tooltip>
+										<TooltipTrigger asChild>
+											<Button
+												type="button"
+												variant="link-destructive"
+												size="icon"
+												className="p-0 bg-accent text-destructive group focus:outline-none text-xs shrink-0"
+												onClick={() => setOpen(true)}
+											>
+												<span className="sr-only">Delete</span>
+												<Delete02Icon className="size-6" />
+											</Button>
+										</TooltipTrigger>
+										<TooltipContent>Delete event</TooltipContent>
+									</Tooltip>
+								</TooltipProvider>
+								<ConfirmDeleteDialog
+									id={event.id}
+									open={open}
+									setOpen={setOpen}
+									resource="event"
 								/>
-								<div className="flex items-center gap-3">
-									<Calendar
-										date={event.startDate}
-										tz={event.timezone}
-										className="shrink-0"
+							</div>
+
+							<div className="grid grid-cols-8 gap-3 h-min">
+								<div
+									className={cn(
+										'flex flex-col gap-3 order-2 lg:order-1 col-span-8',
+										{'lg:col-span-6': event.image?.variants[0].url},
+									)}
+								>
+									<EventCountdown
+										startDate={startDate}
+										endDate={endDate}
+										timezone={event.timezone}
 									/>
-									<div className="flex flex-col justify-center">
-										<p className="text-base font-heading uppercase font-semibold">
-											{sameDay
-												? formattedStartDate
-												: `${formattedStartDate} - ${formattedEndDate}`}
-										</p>
-										<p className="text-sm font-heading uppercase font-semibold">
-											{formatTime(startDate, locale)} -{' '}
-											{formatTime(endDate, locale)}{' '}
-											{getAbbreviation(event.timezone)}
-										</p>
+									<div className="flex items-center gap-3">
+										<Calendar
+											date={event.startDate}
+											tz={event.timezone}
+											className="shrink-0"
+										/>
+										<div className="flex flex-col justify-center">
+											<p className="text-base font-heading uppercase font-semibold">
+												{sameDay
+													? formattedStartDate
+													: `${formattedStartDate} - ${formattedEndDate}`}
+											</p>
+											<p className="text-sm font-heading uppercase font-semibold">
+												{formatTime(startDate, locale)} -{' '}
+												{formatTime(endDate, locale)}{' '}
+												{getAbbreviation(event.timezone)}
+											</p>
+										</div>
 									</div>
-								</div>
-								<div className="group">
-									{address ? (
-										<Link
-											target="_blank"
-											className="text-foreground group-hover:text-primary flex items-center gap-3"
-											to={mapLink}
-										>
-											<div className="flex items-center justify-center size-11 shrink-0 bg-accent border border-primary rounded-lg">
-												<PinLocation03Icon
-													className="size-5 text-primary"
-													variant="solid"
-												/>
-											</div>
-											<div className="flex flex-col">
-												<div className="flex items-center gap-3">
-													<span className="font-semibold text-base">
-														{address}
+									<div className="group">
+										{address ? (
+											<Link
+												target="_blank"
+												className="text-foreground group-hover:text-primary flex items-center gap-3"
+												to={mapLink}
+											>
+												<div className="flex items-center justify-center size-11 shrink-0 bg-accent border border-primary rounded-lg">
+													<PinLocation03Icon
+														className="size-5 text-primary"
+														variant="solid"
+													/>
+												</div>
+												<div className="flex flex-col">
+													<div className="flex items-center gap-3">
+														<span className="font-semibold text-base">
+															{address}
+														</span>
+													</div>
+													<span className="font-semibold text-sm">
+														{cityAndCountry}{' '}
+														<SquareArrowUpRightIcon className="size-5 inline-block" />
 													</span>
 												</div>
-												<span className="font-semibold text-sm">
-													{cityAndCountry}{' '}
-													<SquareArrowUpRightIcon className="size-5 inline-block" />
-												</span>
-											</div>
-										</Link>
-									) : (
-										<p className="italic">No address provided</p>
-									)}
+											</Link>
+										) : (
+											<p className="italic">No address provided</p>
+										)}
+									</div>
+									<CalendarDropdown calendarLinks={calendarLinks} />
 								</div>
-								<CalendarDropdown calendarLinks={calendarLinks} />
+								{event.image?.variants[0].url ? (
+									<img
+										src={event.image.variants[0].url}
+										alt={event.title}
+										onLoad={() => setImageLoaded(true)}
+										loading="lazy"
+										className={cn(
+											'mx-auto border object-cover object-center rounded-lg col-span-8 lg:col-span-2 order-1 lg:order-2',
+											{
+												'animate-bg-pulse': !imageLoaded,
+											},
+										)}
+									/>
+								) : null}
 							</div>
-							{event.image?.variants[0].url ? (
-								<img
-									src={event.image.variants[0].url}
-									alt={event.title}
-									onLoad={() => setImageLoaded(true)}
-									loading="lazy"
-									className={cn(
-										'mx-auto border object-cover object-center rounded-lg col-span-8 lg:col-span-2 order-1 lg:order-2',
-										{
-											'animate-bg-pulse': !imageLoaded,
-										},
-									)}
-								/>
-							) : null}
 						</div>
-					</div>
 
-					<div>
-						<h2 className="font-semibold leading-7 text-primary mb-3 text-base">
-							Description
-						</h2>
-						<Separator />
-					</div>
+						<div>
+							<h2 className="font-semibold leading-7 text-primary mb-3 text-base">
+								Description
+							</h2>
+							<Separator />
+						</div>
 
-					{event.description && convert(event.description) ? (
-						<article
-							className="prose prose-body lg:prose-xl [&>p]:leading-6 float-left"
-							dangerouslySetInnerHTML={{
-								__html: event.description,
-							}}
-						/>
-					) : (
-						<article className="italic text-secondary-700">
-							No description provided
-						</article>
-					)}
+						{event.description && convert(event.description) ? (
+							<article
+								className="prose prose-body lg:prose-xl [&>p]:leading-6 float-left"
+								dangerouslySetInnerHTML={{
+									__html: event.description,
+								}}
+							/>
+						) : (
+							<article className="italic text-secondary-700">
+								No description provided
+							</article>
+						)}
+					</div>
 				</div>
-				<div className="order-1 sm:order-2 lg:col-span-3">
+				<div className="lg:col-span-3">
 					<EventActions eventId={event.id} guestCount={event._count.guests} />
 				</div>
 				<EventFloatingMenu
