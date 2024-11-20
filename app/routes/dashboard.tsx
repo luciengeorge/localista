@@ -191,12 +191,12 @@ export default function Dashboard() {
 				</Card>
 			</div>
 			<div className="grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-7">
-				<Card className="col-span-4 lg:col-span-4 2xl:col-span-3">
+				<Card className="col-span-4 lg:col-span-4 2xl:col-span-3 flex flex-col">
 					<CardHeader>
 						<CardTitle>Check-ins per month</CardTitle>
 					</CardHeader>
-					<CardContent className="pl-2">
-						<ResponsiveContainer width="100%" height={350}>
+					<CardContent className="grow">
+						<ResponsiveContainer width="100%">
 							<ChartContainer
 								config={{
 									total_checkins: {
@@ -261,12 +261,12 @@ export default function Dashboard() {
 						</ResponsiveContainer>
 					</CardContent>
 				</Card>
-				<Card className="col-span-4 lg:col-span-3 2xl:col-span-2">
+				<Card className="col-span-4 lg:col-span-3 2xl:col-span-2 flex flex-col">
 					<CardHeader>
 						<CardTitle>RSVPs</CardTitle>
 					</CardHeader>
-					<CardContent className="flex-1 pb-0">
-						<ResponsiveContainer width="100%" height={350}>
+					<CardContent className="grow pb-0">
+						<ResponsiveContainer width="100%">
 							<ChartContainer
 								config={{
 									YES: {
@@ -355,7 +355,7 @@ export default function Dashboard() {
 						</CardDescription>
 					</CardHeader>
 					<CardContent className="grow p-1 sm:p-4">
-						<div className="space-y-4">
+						<div className="space-y-4 max-h-96 overflow-y-auto">
 							{events.map(event => (
 								<Link
 									to={`/events/${event.id}`}
