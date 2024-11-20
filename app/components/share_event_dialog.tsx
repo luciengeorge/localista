@@ -26,7 +26,7 @@ import {
 export function ShareEventDialog() {
 	const {event, client} = useLoaderData<typeof eventLoader>()
 	const [copied, setCopied] = useState(false)
-	const [shareDialogOpen, setShareDialogOpen] = useQueryState(
+	const [open, setOpen] = useQueryState(
 		'share',
 		parseAsBoolean.withDefault(false),
 	)
@@ -57,7 +57,7 @@ export function ShareEventDialog() {
 	}, [copied])
 
 	return (
-		<Dialog open={shareDialogOpen} onOpenChange={setShareDialogOpen}>
+		<Dialog open={open} onOpenChange={setOpen}>
 			<DialogContent>
 				<div className="sm:flex sm:items-center">
 					<div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-secondary-100 sm:mx-0">
