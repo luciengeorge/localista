@@ -136,7 +136,6 @@ function getParsedPhoneNumber(phone?: string | null) {
 
 export const action = serverOnly$(async function ({
 	request,
-	params,
 }: ActionFunctionArgs) {
 	const {client} = await requireUser(request)
 	const formData = await validatePostRequest(request)
