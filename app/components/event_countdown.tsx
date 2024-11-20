@@ -1,4 +1,3 @@
-import {AlarmClockIcon} from '@hugeicons/react'
 import confetti from 'canvas-confetti'
 import {isAfter, isBefore} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
@@ -48,7 +47,6 @@ export function EventCountdown({
 		<div className="space-y-2">
 			<div className="max-w-3xl overflow-hidden">
 				<div className="grid grid-cols-2 gap-8 relative">
-					<AlarmClockIcon className="size-6 sm:size-8 md:size-10 absolute top-3 left-3 z-30" />
 					<div className="grid grid-cols-2 gap-2">
 						{days.split('').map((day, index) => (
 							<div key={`${day}-${index}`} className="col-span-1">

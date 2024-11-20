@@ -390,8 +390,8 @@ export default function Guests() {
 					/>
 				</div>
 				<div className="my-8 relative flex flex-col grow">
-					<div className="flex items-center justify-between">
-						<nav className="flex gap-x-8 w-full items-center relative mb-3">
+					<div className="flex items-center justify-between gap-6">
+						<nav className="flex gap-x-8 w-full items-center relative mb-3 overflow-x-auto">
 							{tabs.map(tab => (
 								<Link
 									key={tab.value}

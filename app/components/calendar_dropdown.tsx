@@ -16,7 +16,10 @@ export function CalendarDropdown({
 	return (
 		<Popover>
 			<PopoverTrigger
-				className={cn(buttonVariants({variant: 'default'}), 'w-max gap-3')}
+				className={cn(
+					buttonVariants({variant: 'default'}),
+					'w-max gap-3 flex-1 md:flex-none',
+				)}
 			>
 				Add to Calendar <ArrowDown01Icon className="size-4" />
 			</PopoverTrigger>

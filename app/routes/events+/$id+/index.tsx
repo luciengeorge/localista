@@ -31,7 +31,7 @@ import {MicrosoftIcon} from '~/components/icons/microsoft_icon'
 import {OutlookIcon} from '~/components/icons/outlook_icon'
 import {YahooIcon} from '~/components/icons/yahoo_icon'
 import {ShareEventDialog} from '~/components/share_event_dialog'
-import {Button} from '~/components/ui/button'
+import {Button, buttonVariants} from '~/components/ui/button'
 import {Separator} from '~/components/ui/separator'
 import {
 	Tooltip,
@@ -177,7 +177,6 @@ export default function EventPDP() {
 	const {event, locale} = useLoaderData<typeof loader>()
 	const [imageLoaded, setImageLoaded] = useState(false)
 	const [open, setOpen] = useState(false)
-
 	const address = event.address
 		? formatAddress(event.address, {street: true})
 		: null
@@ -252,7 +251,7 @@ export default function EventPDP() {
 					<div className="border p-6 rounded-xl flex flex-col gap-3 ">
 						<div className="flex flex-col gap-3">
 							<div className="flex items-start justify-between max-w-full overflow-hidden text-ellipsis gap-3">
-								<H1 className="mb-0 font-unbounded text-5xl text-ellipsis overflow-hidden text-wrap">
+								<H1 className="mb-0 font-unbounded text-3xl sm:text-4xl md:text-5xl text-ellipsis overflow-hidden text-wrap">
 									{event.title}
 								</H1>
 								<TooltipProvider>
@@ -340,7 +339,18 @@ export default function EventPDP() {
 											<p className="italic">No address provided</p>
 										)}
 									</div>
-									<CalendarDropdown calendarLinks={calendarLinks} />
+									<div className="flex items-center justify-between gap-3">
+										<CalendarDropdown calendarLinks={calendarLinks} />
+										<Link
+											to=".?share=true"
+											className={cn(
+												buttonVariants({variant: 'primary'}),
+												'flex-1 md:hidden',
+											)}
+										>
+											Share event
+										</Link>
+									</div>
 								</div>
 								{event.image?.variants[0].url ? (
 									<img
