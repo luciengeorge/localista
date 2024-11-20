@@ -196,7 +196,7 @@ export function Navbar() {
 								</DropdownMenuTrigger>
 								<DropdownMenuContent
 									side="top"
-									className="w-[--radix-popper-anchor-width]"
+									className="min-w-[--radix-popper-anchor-width]"
 								>
 									<DropdownMenuItem className="p-0">
 										<SidebarMenuButton asChild>

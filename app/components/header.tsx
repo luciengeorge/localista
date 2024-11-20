@@ -86,16 +86,17 @@ export function Header() {
 			? parsedHandle.data.handle.actions(parsedHandle.data.data)
 			: parsedHandle.data.handle.actions
 		: []
-	if (isMobile && breadcrumbs.length > 2) {
+	if (isMobile && breadcrumbs.length > 3) {
 		const first = breadcrumbs[0]
 		const last = breadcrumbs[breadcrumbs.length - 1]
 		breadcrumbs = [
 			first,
 			{
 				id: 'ellipsis',
-				to: breadcrumbs[breadcrumbs.length - 2].to,
+				to: breadcrumbs[breadcrumbs.length - 3].to,
 				children: '...',
 			},
+			breadcrumbs[breadcrumbs.length - 2],
 			last,
 		]
 	}
