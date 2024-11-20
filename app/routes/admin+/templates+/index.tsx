@@ -4,7 +4,7 @@ import {TemplateCard} from '~/components/template_card'
 import {Alert, AlertDescription, AlertTitle} from '~/components/ui/alert'
 import {buttonVariants} from '~/components/ui/button'
 import {useRouteData} from '~/hooks/use_route_data'
-import {type LoaderReturnType} from '~/routes/admin+/route'
+import {type LoaderReturnType} from '~/routes/admin'
 import {prisma} from '~/utils/db.server'
 
 export async function loader() {
