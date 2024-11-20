@@ -112,9 +112,11 @@ app.use(
 		},
 		noSniff: true,
 		xXssProtection: true,
+		crossOriginOpenerPolicy: {policy: 'same-origin'},
+		crossOriginResourcePolicy: {policy: 'same-origin'},
 		contentSecurityPolicy: {
 			directives: {
-				upgradeInsecureRequests: IS_DEV ? null : [],
+				upgradeInsecureRequests: IS_PROD ? [] : null,
 				'connect-src': [
 					...(MODE === 'development' ? ['ws:'] : []),
 					"'self'",
@@ -150,9 +152,7 @@ app.use(
 					"'self'",
 					"'unsafe-inline'",
 					'https://fonts.googleapis.com',
-					'https://unpkg.com/grapesjs/',
 					'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/',
-					'https://unpkg.com/grapesjs-project-manager@2.0.5/',
 				],
 				'img-src': [
 					"'self'",
@@ -171,13 +171,10 @@ app.use(
 					'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/',
 					'https://rsms.me/inter/font-files/',
 				],
-				'frame-src': [
-					"'self'",
-					'https://www.google.com/',
-					'https://editor.unlayer.com/',
-				],
+				'frame-src': ["'self'", 'https://www.google.com/'],
+				'base-uri': ["'self'"],
 				'media-src': ["'self'", 'https://res.cloudinary.com/'],
-				'form-action': ["'self'", 'https://*.instagram.com'],
+				'form-action': ["'self'"],
 				'worker-src': ["'self'", 'blob:'],
 			},
 		},

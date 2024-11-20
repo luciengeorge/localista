@@ -37,7 +37,7 @@ export async function getGuests({
 								},
 							},
 						}
-					: TabsSchema.Values.checkedOut
+					: tab === TabsSchema.Values.checkedOut
 						? {
 								eventCheckIns: {
 									some: {},
@@ -50,10 +50,10 @@ export async function getGuests({
 							}
 						: {}),
 	}
-
+	console.log(filter)
 	const guests = await prisma.guest.findMany({
 		where: {
-			eventId: eventId,
+			eventId,
 			...filter,
 		},
 		select: {
@@ -62,7 +62,7 @@ export async function getGuests({
 			channel: true,
 			eventCheckIns: {
 				where: {
-					eventId: eventId,
+					eventId,
 				},
 				select: {
 					checkedInAt: true,
@@ -105,19 +105,22 @@ export async function getGuests({
 			},
 		],
 	})
+	console.log(guests)
 
 	const invitedCount = prisma.guest
 		.count({
 			where: {
-				eventId: eventId,
+				eventId,
 			},
 		})
 		.then(res => res)
 
+	invitedCount.then(count => console.log('invitedCount', count))
+
 	const goingCount = prisma.guest
 		.count({
 			where: {
-				eventId: eventId,
+				eventId,
 				rsvp: Rsvp.YES,
 			},
 		})
@@ -126,7 +129,7 @@ export async function getGuests({
 	const notGoingCount = prisma.guest
 		.count({
 			where: {
-				eventId: eventId,
+				eventId,
 				rsvp: Rsvp.NO,
 			},
 		})
@@ -135,7 +138,7 @@ export async function getGuests({
 	const checkedInCount = prisma.guest
 		.count({
 			where: {
-				eventId: eventId,
+				eventId,
 				eventCheckIns: {
 					some: {
 						checkedOutAt: null,
@@ -148,7 +151,7 @@ export async function getGuests({
 	const checkedOutCount = prisma.guest
 		.count({
 			where: {
-				eventId: eventId,
+				eventId,
 				eventCheckIns: {
 					some: {},
 					every: {
