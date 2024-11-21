@@ -17,7 +17,7 @@ export function MainLayout({children}: {children: React.ReactNode}) {
 						<Navbar />
 					</>
 				) : null}
-				<div className="w-full relative">
+				<div className="w-full relative overflow-x-hidden">
 					<SidebarInset className="w-full">
 						{user && !isPublicEventPage ? <Header /> : null}
 						<main className="flex flex-col mx-auto max-w-screen-3xl w-full grow">

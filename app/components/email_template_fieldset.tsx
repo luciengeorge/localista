@@ -3,7 +3,12 @@ import {
 	useInputControl,
 	type FieldMetadata,
 } from '@conform-to/react'
-import {InformationCircleIcon, Link01Icon, ViewIcon} from '@hugeicons/react'
+import {
+	InformationCircleIcon,
+	Link01Icon,
+	QrCodeIcon,
+	ViewIcon,
+} from '@hugeicons/react'
 import {Editor} from '@maily-to/core'
 import {Maily} from '@maily-to/render'
 import {
@@ -14,7 +19,7 @@ import {
 } from '@prisma/client'
 import {Link, useFetcher, useLoaderData} from '@remix-run/react'
 import DragHandle from '@tiptap-pro/extension-drag-handle'
-import {Node, type Editor as TiptapEditor} from '@tiptap/core'
+import {type Editor as TiptapEditor} from '@tiptap/core'
 import {capitalCase} from 'change-case'
 import {format} from 'date-fns'
 import {useCallback, useEffect, useMemo, useState} from 'react'
@@ -158,12 +163,11 @@ export function EmailTemplateFieldset({
 			event.title,
 		],
 	)
-
 	useEffect(() => {
 		const maily = new Maily(JSON.parse(rawBody.value ?? '{}'))
 		maily.setVariableValues(data)
 		maily.render().then(setPreviewHtml)
-	}, [data, rawBody.value])
+	}, [data, editor?.commands, rawBody.value])
 
 	return (
 		<div className="grow">
@@ -407,7 +411,24 @@ export function EmailTemplateFieldset({
 			</div>
 			<Editor
 				contentJson={JSON.parse(rawBody.value ?? '{}')}
-				extensions={[DragHandle, Node.create(QrPlaceholder)]}
+				extensions={[
+					DragHandle,
+					QrPlaceholder.configure({
+						initialData:
+							'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIQAAACECAYAAABRRIOnAAAAAklEQVR4AewaftIAAAOWSURBVO3BO45rCRYDwcwD7X/LnGe0QesCglTVn2GE+YOZvxwz5Zgpx0w5ZsoxU46ZcsyUY6YcM+WYKcdMOWbKMVOOmXLMlBcfUvlNSXii8o4kNJWWhCcqLQlN5Tcl4RPHTDlmyjFTXnxZEr5J5RNJaCpPkvBEpSXhHUn4JpVvOmbKMVOOmfLih6m8IwnvUGlJaCpPVFoSmsoTlZaEd6i8Iwk/6Zgpx0w5ZsqL/3NJaCpPkvBfdsyUY6YcM+XFf4xKS0JTeZKEpvJEpSXh3+yYKcdMOWbKix+WhL+TyjtUWhKayjcl4Z/kmCnHTDlmyosvU/k7JaGptCQ0lZaEptKS0FTeofJPdsyUY6YcM8X8wb+YyieS8ETlSRL+S46ZcsyUY6a8+JBKS0JT+aYktCQ8UWlJaCo/SeWbkvCTjplyzJRjprz4YUl4ovIkCe9QaUl4RxKaSktCU3mShKbSkvAOlZaEbzpmyjFTjpny4kNJaCotCU2lJaGpNJWWhG9KwjtUniShqbxDpSXhiUpLwieOmXLMlGOmmD/4gEpLQlP5RBKayieS8JtUWhK+SaUl4RPHTDlmyjFTXnwoCU+S8AmVdyShqbxD5R1JaCrvUGlJaCq/6Zgpx0w5ZsqLD6n8pCQ8UfmESkvCO1SeJKGptCQ0lZaEptKS8E3HTDlmyjFTXnxZEprKkyQ0labSktCS8IkkvEPlSRKayhOVT6i0JHzimCnHTDlmyosfloQnKk+S8ESlJeEdKi0JTaUloal8UxKeJKGpfNMxU46ZcsyUFz9M5RMqLQlPVFoS3qHSkvAOlW9SaUloSfimY6YcM+WYKeYP/sVU3pGEJyotCU3lSRLeofIkCb/pmCnHTDlmyosPqfymJLQkPFFpKu9QaUloKk9UWhKeJKGpvCMJnzhmyjFTjpny4suS8E0qT1RaEloSmkpLwk9KwjtUWhKeqHzTMVOOmXLMlBc/TOUdSfhNKt+k8okkNJWWhJaEbzpmyjFTjpny4j9OpSWhqbQkPFFpSXii0pLQVJrKE5UnSfjEMVOOmXLMlBf/55LwjiQ0lZaEloQnSWgqT5LQVL7pmCnHTDlmyosfloSflIQnSXii0pLQVN6h0pLQVN6RhN90zJRjphwz5cWXqfwmlZaEJypPVJ4k4Tep/KZjphwz5Zgp5g9m/nLMlGOmHDPlmCnHTDlmyjFTjplyzJRjphwz5Zgpx0w5ZsoxU/4HswyJNGeJsZEAAAAASUVORK5CYII=',
+					}),
+				]}
+				slashCommands={[
+					{
+						title: 'QR Code',
+						description: 'Insert a QR code into the email',
+						searchTerms: ['qr', 'code', 'qrcode'],
+						icon: <QrCodeIcon className="size-4" />,
+						command({editor}) {
+							editor.commands.insertQrPlaceholder()
+						},
+					},
+				]}
 				onCreate={setEditor}
 				onUpdate={editor => {
 					body.change(editor?.getHTML() ?? '')

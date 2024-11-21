@@ -1,161 +1,88 @@
-import {type CommandProps, Node} from '@tiptap/core'
-import {type Node as ProseMirrorNode} from 'prosemirror-model'
-import {type Transaction} from 'prosemirror-state'
+import {type CommandProps, type Extension} from '@tiptap/core'
+import {Image} from '@tiptap/extension-image'
 
 interface QrPlaceholderOptions {
-	HTMLAttributes: Record<string, any>
+	initialData?: string
 }
 
-interface QrPlaceholderStorage {
-	options: QrPlaceholderOptions
-}
+export const PLACEHOLDER_QR =
+	'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIQAAACECAYAAABRRIOnAAAAAklEQVR4AewaftIAAAOeSURBVO3BQY7kSAIDQfdA/v/L3DrMgScBgpQ1Pb00Mz+Y+cdhphxmymGmHGbKYaYcZsphphxmymGmHGbKYaYcZsphphxmymGmfHhI5Tcl4Q6VloSmciUJV1RaEprKb0rCE4eZcpgph5ny4WVJeJPKHSp3JOEOlZaEO5LwJpU3HWbKYaYcZsqHL1O5Iwl3qLQk3KHSktBUrqi0JNyhckcSvukwUw4z5TBTPvxlVJ5QuZKEv9lhphxmymGmfPjLJOGKSkvCFZUrKi0J/2WHmXKYKYeZ8uHLkvAnSUJTuZKEpvKmJPxJDjPlMFMOM+XDy1T+JCotCVeS0FRaEprKHSp/ssNMOcyUw0wxP/gPU7mShKbSknBF5UoS/iaHmXKYKYeZ8uEhlZaEpvKmJLQkXFFpSbii8iaVNyXhmw4z5TBTDjPF/OBFKi0JTaUl4QmVloQrKi0JV1RaEprKlSQ0lZaEO1RaEt50mCmHmXKYKeYHD6i0JNyh0pLQVFoSnlC5koSm8m9KQlO5koQnDjPlMFMOM8X84EUqV5LwTSp3JOFNKi0JTaUl4QmVloQnDjPlMFMOM+XDQypXkvCESktCU2lJaCp3qNyRhCsqV1RaEprKbzrMlMNMOcyUD79M5Y4kNJWWhDuS0FRaEu5QuZKEptKS0FRaEppKS8KbDjPlMFMOM+XDy5LQVO5IQlNpSWgqLQl3JOEOlTtUrqg8odKS8MRhphxmymGmfPiyJNyh0pLQVO5IwhWVloSm0pLQVK4koalcScKVJDSVNx1mymGmHGbKhy9TeUKlJaGpNJWWhDtUWhKeUHlCpSWhJeFNh5lymCmHmWJ+8B+m0pLwhEpLQlO5koQ7VK4k4TcdZsphphxmyoeHVH5TEloSmkpLQlO5Q6UloalcUWlJuJKEpnJHEp44zJTDTDnMlA8vS8KbVK6otCTckYRvSsIdKi0JV1TedJgph5lymCkfvkzljiS8SeWKyptUnkhCU2lJaEl402GmHGbKYaZ8+D+ThKbSknBFpSXhikpLQlNpKldUriThicNMOcyUw0z58JdRaUm4koQ7ktBUWhJaEq4koalcSUJTedNhphxmymGmfPiyJHxTEq6otCQ0lZaEpnKHSktCU7kjCb/pMFMOM+UwUz68TOU3qbQkXFG5onIlCb9J5TcdZsphphxmivnBzD8OM+UwUw4z5TBTDjPlMFMOM+UwUw4z5TBTDjPlMFMOM+UwUw4z5X/4mZEvHggbagAAAABJRU5ErkJggg=='
 
 declare module '@tiptap/core' {
 	interface Commands<ReturnType> {
 		qrPlaceholder: {
-			insertQrPlaceholder: (id: string) => ReturnType
-			setQrData: (id: string, data: string) => ReturnType
+			insertQrPlaceholder: () => ReturnType
+			setQrData: (data: string) => ReturnType
 		}
 	}
 }
 
-type NodeViewProps = {
-	node: ProseMirrorNode
-	HTMLAttributes: Record<string, any>
-}
-
-export const QrPlaceholder = Node.create<
-	QrPlaceholderOptions,
-	QrPlaceholderStorage
->({
-	name: 'qrPlaceholder',
-
-	group: 'block',
-
-	atom: true,
+export const QrPlaceholder = Image.extend<QrPlaceholderOptions>({
+	name: 'image',
+	draggable: true,
 
 	addOptions() {
 		return {
-			HTMLAttributes: {},
+			...this.parent?.(),
+			initialData: undefined,
 		}
 	},
 
 	addAttributes() {
 		return {
-			id: {
-				default: null,
-				parseHTML: element => element.getAttribute('data-qr-id'),
-				renderHTML: attributes => ({
-					'data-qr-id': attributes.id,
-				}),
+			...this.parent?.(),
+			'data-type': {
+				default: 'qr-placeholder',
 			},
-			data: {
-				default: null,
-				parseHTML: element => element.getAttribute('data-qr-value'),
-				renderHTML: attributes => ({
-					'data-qr-value': attributes.data,
-				}),
+			src: {
+				default: this.options.initialData || PLACEHOLDER_QR,
 			},
-		}
-	},
-
-	parseHTML() {
-		return [
-			{
-				tag: 'div[data-type="qr-placeholder"]',
-			},
-		]
-	},
-
-	renderHTML({HTMLAttributes}) {
-		const container: [string, Record<string, any>, ...any[]] = [
-			'div',
-			{
-				'data-type': 'qr-placeholder',
-				class: 'qr-placeholder',
-				...HTMLAttributes,
-			},
-		]
-
-		if (HTMLAttributes['data-qr-value']) {
-			container.push([
-				'div',
-				{class: 'qr-actual'},
-				HTMLAttributes['data-qr-value'],
-			])
-		} else {
-			container.push([
-				'div',
-				{class: 'qr-placeholder-content'},
-				['span', {}, '[[QR Code Placeholder]]'],
-				['br'],
-				[
-					'span',
-					{class: 'qr-id'},
-					`ID: ${HTMLAttributes['data-qr-id'] || 'undefined'}`,
-				],
-			])
-		}
-
-		return container
-	},
-
-	addNodeView() {
-		return ({node, HTMLAttributes}: NodeViewProps) => {
-			const container = document.createElement('div')
-			container.setAttribute('data-type', 'qr-placeholder')
-
-			const update = (node: ProseMirrorNode) => {
-				const value = node.attrs.data
-				container.innerHTML = ''
-
-				if (value) {
-					const qrDiv = document.createElement('div')
-					qrDiv.className = 'qr-actual'
-					qrDiv.textContent = value
-					container.appendChild(qrDiv)
-				} else {
-					const placeholder = document.createElement('div')
-					placeholder.className = 'qr-placeholder-content'
-					placeholder.innerHTML = `
-            <span>[[QR Code Placeholder]]</span><br>
-            <span class="qr-id">ID: ${node.attrs.id || 'undefined'}</span>
-          `
-					container.appendChild(placeholder)
-				}
-			}
-
-			update(node)
-
-			return {
-				dom: container,
-				update: (node: ProseMirrorNode) => {
-					update(node)
-					return true
-				},
-			}
 		}
 	},
 
 	addCommands() {
+		const parentCommands = this.parent?.() || {}
+
 		return {
+			...parentCommands,
 			insertQrPlaceholder:
-				(id: string) =>
-				({commands}: CommandProps) => {
-					return commands.insertContent({
-						type: this.name,
-						attrs: {id},
-					})
+				() =>
+				({chain, state}: CommandProps) => {
+					const {$from} = state.selection
+					const pos = $from.before()
+
+					return chain()
+						.command(({tr}) => {
+							tr.delete(pos, pos + $from.node().nodeSize)
+							return true
+						})
+						.insertContent([
+							{
+								type: this.name,
+								attrs: {
+									src: this.options.initialData || PLACEHOLDER_QR,
+									'data-type': 'qr-placeholder',
+									alt: 'QR Code',
+									width: '128',
+									height: '128',
+								},
+							},
+							{type: 'paragraph'},
+						])
+						.run()
 				},
 
 			setQrData:
-				(id: string, data: string) =>
-				({tr, state}: {tr: Transaction; state: any}) => {
+				(data: string) =>
+				({tr, state}: CommandProps) => {
 					const {doc} = state
 					let pos = -1
 
-					doc.descendants((node: ProseMirrorNode, position: number) => {
-						if (node.type.name === this.name && node.attrs.id === id) {
+					doc.descendants((node, position) => {
+						if (
+							node.type.name === this.name &&
+							node.attrs['data-type'] === 'qr-placeholder'
+						) {
 							pos = position
 							return false
 						}
@@ -163,14 +90,16 @@ export const QrPlaceholder = Node.create<
 
 					if (pos >= 0) {
 						tr.setNodeMarkup(pos, undefined, {
-							...doc.nodeAt(pos)?.attrs,
-							data,
+							src: data,
+							'data-type': 'qr-placeholder',
+							alt: 'QR Code',
+							width: '128',
+							height: '128',
 						})
-						return true
 					}
 
-					return false
+					return true
 				},
 		}
 	},
-})
+}) as Extension

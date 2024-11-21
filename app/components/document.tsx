@@ -33,7 +33,7 @@ export function Document({
 				))}
 			</head>
 			<body
-				className="min-fullscreen flex flex-col justify-start relative isolate"
+				className="min-height-100 flex flex-col justify-start relative isolate"
 				style={bodyBgColor ? {backgroundColor: bodyBgColor} : {}}
 			>
 				<GlobalLoading />
