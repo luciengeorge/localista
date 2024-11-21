@@ -561,7 +561,6 @@ export function CalendarField({
 								dateField.change(undefined)
 								return
 							}
-							// Convert back to UTC for storage
 							const utcDate = fromZonedTime(newDate, timezone)
 							dateField.change(utcDate.toISOString())
 						}}
