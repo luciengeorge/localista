@@ -965,6 +965,14 @@ export function EventForm({
 							}}
 							errors={fields.externalLandingPageUrl.errors}
 						/>
+						<Field
+							inputProps={{
+								...getInputProps(fields.capacity, {type: 'number'}),
+								placeholder: 'Is there a limit to the number of guests?',
+							}}
+							labelProps={{htmlFor: fields.capacity.id, children: 'Capacity'}}
+							errors={fields.capacity.errors}
+						/>
 					</div>
 				</div>
 			</div>
