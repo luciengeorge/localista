@@ -5,15 +5,15 @@ import * as React from 'react'
 import {cn} from '~/utils/misc.tsx'
 
 const buttonVariants = cva(
-	'inline-flex gap-3 items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:!outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50',
+	'inline-flex gap-3 items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50',
 	{
 		variants: {
 			variant: {
-				primary: 'bg-primary !text-white shadow hover:bg-primary/90',
+				primary: 'bg-primary text-white shadow hover:bg-primary/90',
 				success:
-					'bg-emerald-600 !text-white shadow hover:bg-emerald-700 focus-visible:!ring-emerald-600',
+					'bg-emerald-600 text-white shadow hover:bg-emerald-700 focus-visible:ring-emerald-600',
 				default:
-					'bg-white !text-gray-900 !ring-gray-300 hover:bg-gray-50 border border-gray-300',
+					'bg-white text-gray-900 ring-gray-300 hover:bg-gray-50 border border-gray-300',
 				destructive:
 					'bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90',
 				'destructive-outline':
@@ -21,9 +21,9 @@ const buttonVariants = cva(
 				warning:
 					'bg-warning/10 text-warning border border-warning shadow-sm hover:bg-warning/90 hover:text-white',
 				outline:
-					'border border-input bg-background !text-primary shadow-sm hover:bg-accent',
+					'border border-input bg-background text-primary shadow-sm hover:bg-accent',
 				'outline-muted':
-					'border border-gray-500 bg-transparent !text-secondary shadow-sm hover:bg-accent',
+					'border border-gray-500 bg-transparent text-secondary shadow-sm hover:bg-accent',
 				secondary:
 					'bg-secondary text-secondary-100 shadow-sm hover:bg-secondary-900 hover:text-white',
 				ghost: 'hover:bg-accent hover:text-accent-foreground',
@@ -35,7 +35,7 @@ const buttonVariants = cva(
 				xs: 'h-6 px-2.5',
 				sm: 'h-8 px-3 text-xs',
 				lg: 'h-10 px-8 text-base',
-				xl: 'h-12 px-10 !text-xl',
+				xl: 'h-12 px-10 text-xl',
 				icon: 'h-9 w-9',
 			},
 			shape: {
