@@ -14,7 +14,7 @@ import {
 } from '@prisma/client'
 import {Link, useFetcher, useLoaderData} from '@remix-run/react'
 import DragHandle from '@tiptap-pro/extension-drag-handle'
-import {type Editor as TiptapEditor} from '@tiptap/core'
+import {Node, type Editor as TiptapEditor} from '@tiptap/core'
 import {capitalCase} from 'change-case'
 import {format} from 'date-fns'
 import {useCallback, useEffect, useMemo, useState} from 'react'
@@ -31,6 +31,7 @@ import {
 } from '~/routes/events+/$id+/campaign+/$slug'
 import {formatAddress} from '~/utils/event_address'
 import {cn, getEventPublicUrl} from '~/utils/misc'
+import {QrPlaceholder} from '~/utils/tiptap/qrcode_extension'
 import {templatesFetcherKey} from './email_template'
 import {CalendarField, ErrorList, Field} from './forms'
 import {InputErrorWrapper} from './input_error_wrapper'
@@ -406,13 +407,12 @@ export function EmailTemplateFieldset({
 			</div>
 			<Editor
 				contentJson={JSON.parse(rawBody.value ?? '{}')}
-				extensions={[DragHandle]}
+				extensions={[DragHandle, Node.create(QrPlaceholder)]}
 				onCreate={setEditor}
 				onUpdate={editor => {
 					body.change(editor?.getHTML() ?? '')
 					rawBody.change(JSON.stringify(editor?.getJSON() ?? {}))
 				}}
-				data-id="hi"
 				config={{
 					hasMenuBar: false,
 					wrapClassName:
