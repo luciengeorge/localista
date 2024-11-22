@@ -42,12 +42,12 @@ export function EventActions({
 										prefetch="intent"
 										target="_blank"
 									>
-										<span className="sr-only">Preview RSVP page</span>
+										<span className="sr-only">Edit RSVP page</span>
 									</Link>
 									<PageIcon className="fill-primary size-12" />
 									<div className="flex flex-col justify-center">
 										<h6 className="group-hover:text-primary mb-0 !leading-4 !text-base font-semibold">
-											Preview RSVP page
+											Edit RSVP page
 										</h6>
 										<span className="text-secondary-700">
 											See how your event page looks to your guests

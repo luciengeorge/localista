@@ -10,13 +10,16 @@ import {handleConnectionsCallback} from '~/utils/providers/callbacks.server'
 import {handleEmailCallback} from '~/utils/providers/callbacks/email.server'
 
 export async function loader({request, params}: LoaderFunctionArgs) {
-	const {user} = await requireUser(request)
+	const {
+		user,
+		client: {id: clientId},
+	} = await requireUser(request)
 
 	const providerName = ProviderNameSchema.parse(params.provider)
 	const label = providerLabels[providerName]
 	switch (providerName) {
 		case EMAIL_PROVIDER_NAME:
-			return await handleEmailCallback({request, user})
+			return await handleEmailCallback({request, user, clientId})
 		case CUSTOMER_IO_PROVIDER_NAME:
 			break
 		default:

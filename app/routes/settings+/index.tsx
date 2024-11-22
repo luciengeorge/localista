@@ -1,13 +1,9 @@
-import {
-	getFieldsetProps,
-	getFormProps,
-	getInputProps,
-	useForm,
-} from '@conform-to/react'
+import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {z} from 'zod'
 import {NameSchema} from '~/utils/auth_schemas'
 
+import {invariantResponse} from '@epic-web/invariant'
 import {
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
@@ -17,6 +13,7 @@ import {data, useActionData, useLoaderData} from '@remix-run/react'
 import {kebabCase} from 'change-case'
 import {useState} from 'react'
 import {useSpinDelay} from 'spin-delay'
+import {ClientFieldset} from '~/components/client_fieldset'
 import {ConfirmDeleteDialog} from '~/components/confirm_delete_dialog'
 import {Field, Form} from '~/components/forms'
 import {H1} from '~/components/h1'
@@ -31,8 +28,9 @@ import {validatePostRequest} from '~/utils/forms.server'
 import {useIsPending} from '~/utils/misc'
 import {NOT_ALLOWED_COMPANY_NAMES} from '../_auth+/onboarding'
 
-const ClientSchema = z.object({
+export const ClientSchema = z.object({
 	name: z.string(),
+	emailAccountId: z.string().optional(),
 })
 
 const AccountSettingsSchema = z.object({
@@ -74,7 +72,7 @@ export const meta: MetaFunction<typeof loader> = ({matches}) => {
 
 export async function loader({request}: LoaderFunctionArgs) {
 	const {
-		client,
+		client: {id: clientId},
 		user: {id},
 	} = await requireUser(request)
 	const user = await prisma.user.findUniqueOrThrow({
@@ -87,7 +85,36 @@ export async function loader({request}: LoaderFunctionArgs) {
 			role: true,
 		},
 	})
-	return {client, user}
+	const emailAccounts = await prisma.emailAccount.findMany({
+		where: {
+			user: {
+				clientId,
+			},
+		},
+		select: {
+			id: true,
+			email: true,
+			user: {
+				select: {
+					firstName: true,
+					lastName: true,
+				},
+			},
+		},
+	})
+	const client = await prisma.client.findUnique({
+		where: {
+			id: clientId,
+		},
+		select: {
+			id: true,
+			name: true,
+			defaultEmailAccountId: true,
+		},
+	})
+	invariantResponse(client, 'Client not found', {status: 404})
+
+	return {client, user, emailAccounts}
 }
 export async function action({request}: ActionFunctionArgs) {
 	const {client, user} = await requireUser(request)
@@ -120,6 +147,27 @@ export async function action({request}: ActionFunctionArgs) {
 				})
 				return z.NEVER
 			}
+			const emailAccount = data.client.emailAccountId
+				? await prisma.emailAccount.findFirst({
+						where: {
+							id: data.client.emailAccountId,
+							user: {
+								clientId: client.id,
+							},
+						},
+						select: {
+							id: true,
+						},
+					})
+				: null
+			if (data.client.emailAccountId && !emailAccount) {
+				ctx.addIssue({
+					code: z.ZodIssueCode.custom,
+					message: 'Email account not found',
+					path: ['client', 'emailAccountId'],
+				})
+				return z.NEVER
+			}
 		}),
 		async: true,
 	})
@@ -135,12 +183,21 @@ export async function action({request}: ActionFunctionArgs) {
 		})
 	}
 
-	const {client: clientData, ...userData} = submission.value
+	const {
+		client: {name, emailAccountId},
+		...userData
+	} = submission.value
 
 	await prisma
 		.$transaction(async tx => {
 			await tx.user.update({where: {id: user.id}, data: userData})
-			await tx.client.update({where: {id: client.id}, data: clientData})
+			await tx.client.update({
+				where: {id: client.id},
+				data: {
+					name,
+					defaultEmailAccountId: emailAccountId,
+				},
+			})
 		})
 		.catch(async e => {
 			setAppsignalError(e)
@@ -175,6 +232,7 @@ export default function AccountSettings() {
 			role: user.role,
 			client: {
 				name: client.name,
+				emailAccountId: client.defaultEmailAccountId,
 			},
 		},
 		onValidate({formData}) {
@@ -182,7 +240,6 @@ export default function AccountSettings() {
 			return result
 		},
 	})
-	const clientFieldset = fields.client.getFieldset()
 	const isPending = useIsPending()
 	const isLoading = useSpinDelay(isPending)
 	const [accountOpen, setAccountOpen] = useState(false)
@@ -214,13 +271,7 @@ export default function AccountSettings() {
 				<h3 className="text-sm text-muted-foreground font-semibold">
 					Workspace
 				</h3>
-				<fieldset {...getFieldsetProps(fields.client)}>
-					<Field
-						inputProps={{...getInputProps(clientFieldset.name, {type: 'text'})}}
-						labelProps={{children: 'Name'}}
-						errors={clientFieldset.name.errors}
-					/>
-				</fieldset>
+				<ClientFieldset config={fields.client} />
 				<div className="flex items-center justify-end">
 					<Button disabled={isPending}>
 						Update profile <Spinner active={isLoading} />

@@ -14,6 +14,7 @@ import {
 	UserQuestion02Icon,
 } from '@hugeicons/react'
 import {Channel, CustomerIoRegion, Rsvp} from '@prisma/client'
+import {render} from '@react-email/render'
 import {type ActionFunctionArgs} from '@remix-run/node'
 import {data, useActionData, useLoaderData} from '@remix-run/react'
 import {RegionEU, RegionUS, TrackClient} from 'customerio-node'
@@ -45,6 +46,7 @@ import {rsvpKey, rsvpStorage} from '~/utils/cookies/rsvp.server'
 import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {sendEmail} from '~/utils/email.server'
+import {sendEmail as sendEmailEngine} from '~/utils/email_engine.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {cn, combineHeaders} from '~/utils/misc'
 
@@ -97,6 +99,18 @@ export const action = serverOnly$(async function ({
 					client: {
 						select: {
 							id: true,
+							defaultEmailAccount: {
+								select: {
+									accountId: true,
+									email: true,
+									user: {
+										select: {
+											firstName: true,
+											lastName: true,
+										},
+									},
+								},
+							},
 							slug: true,
 							customerIoApiKey: true,
 							customerIoSiteId: true,
@@ -177,6 +191,7 @@ export const action = serverOnly$(async function ({
 							: RegionUS,
 				})
 			: null
+
 	if (guest?.id) {
 		await prisma.guest
 			.update({
@@ -224,18 +239,52 @@ export const action = serverOnly$(async function ({
 
 		const qrcode =
 			rest.intent === Rsvp.YES ? await QrCode.toDataURL(guest.id) : null
-		await sendEmail({
-			to: rest.email,
-			subject: 'RSVP Confirmation',
-			react: (
+		if (client.defaultEmailAccount?.email) {
+			const html = render(
 				<RsvpEmail
 					rsvp={rest.intent}
 					event={event}
 					token={guest.token}
 					qrCodeUrl={qrcode}
-				/>
-			),
-		})
+				/>,
+			)
+			const text = render(
+				<RsvpEmail
+					rsvp={rest.intent}
+					event={event}
+					token={guest.token}
+					qrCodeUrl={qrcode}
+				/>,
+				{plainText: true},
+			)
+			await sendEmailEngine({
+				accountId: client.defaultEmailAccount.accountId,
+				from: {
+					name: `${client.defaultEmailAccount.user.firstName} ${client.defaultEmailAccount.user.lastName}`,
+					address: client.defaultEmailAccount.email,
+				},
+				to: {
+					name: `${rest.firstName} ${rest.lastName}`,
+					address: rest.email,
+				},
+				subject: 'RSVP Confirmation',
+				html,
+				text,
+			})
+		} else {
+			await sendEmail({
+				to: rest.email,
+				subject: 'RSVP Confirmation',
+				react: (
+					<RsvpEmail
+						rsvp={rest.intent}
+						event={event}
+						token={guest.token}
+						qrCodeUrl={qrcode}
+					/>
+				),
+			})
+		}
 
 		return data({status: 'success', result: submission.value} as const, {
 			status: 200,
@@ -258,12 +307,25 @@ export const action = serverOnly$(async function ({
 	}
 
 	const result = await prisma.contact
-		.create({
-			data: {
+		.upsert({
+			where: {clientId_email: {clientId: event?.client.id, email: rest.email}},
+			create: {
 				firstName: rest.firstName,
 				lastName: rest.lastName,
 				email: rest.email,
 				clientId: event?.client.id,
+				guests: {
+					create: {
+						eventId: event.id,
+						rsvp: rest.intent,
+						channel: Channel.EMAIL,
+						rsvpedAt: new Date(),
+					},
+				},
+			},
+			update: {
+				firstName: rest.firstName,
+				lastName: rest.lastName,
 				guests: {
 					create: {
 						eventId: event.id,
@@ -300,18 +362,52 @@ export const action = serverOnly$(async function ({
 	rsvpSession.set(rsvpKey, newGuest?.id)
 	const qrcode =
 		rest.intent === Rsvp.YES ? await QrCode.toDataURL(newGuest?.id) : null
-	await sendEmail({
-		to: rest.email,
-		subject: 'RSVP Confirmation',
-		react: (
+	if (client.defaultEmailAccount?.email) {
+		const html = render(
 			<RsvpEmail
 				rsvp={rest.intent}
 				event={event}
 				token={newGuest?.token}
 				qrCodeUrl={qrcode}
-			/>
-		),
-	})
+			/>,
+		)
+		const text = render(
+			<RsvpEmail
+				rsvp={rest.intent}
+				event={event}
+				token={newGuest?.token}
+				qrCodeUrl={qrcode}
+			/>,
+			{plainText: true},
+		)
+		await sendEmailEngine({
+			accountId: client.defaultEmailAccount.accountId,
+			from: {
+				name: `${client.defaultEmailAccount.user.firstName} ${client.defaultEmailAccount.user.lastName}`,
+				address: client.defaultEmailAccount.email,
+			},
+			to: {
+				name: `${rest.firstName} ${rest.lastName}`,
+				address: rest.email,
+			},
+			subject: 'RSVP Confirmation',
+			html,
+			text,
+		})
+	} else {
+		await sendEmail({
+			to: rest.email,
+			subject: 'RSVP Confirmation',
+			react: (
+				<RsvpEmail
+					rsvp={rest.intent}
+					event={event}
+					token={newGuest?.token}
+					qrCodeUrl={qrcode}
+				/>
+			),
+		})
+	}
 
 	cio
 		?.identify(newGuest.id, {

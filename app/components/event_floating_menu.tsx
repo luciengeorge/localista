@@ -53,7 +53,7 @@ export function EventFloatingMenu({
 							>
 								<PageIcon className="fill-primary size-10 sm:size-12" />
 								<span className="text-xs sm:text-sm">
-									Preview <br /> RSVP
+									Edit <br /> RSVP
 								</span>
 							</Link>
 						</MenubarTrigger>
