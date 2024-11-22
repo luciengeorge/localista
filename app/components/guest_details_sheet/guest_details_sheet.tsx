@@ -206,7 +206,7 @@ export function GuestDetailsSheet() {
 			}}
 		>
 			<SheetContent
-				className="bg-white rounded-t-3xl md:rounded-none h-[85dvh] md:fullscreen flex flex-col p-0"
+				className="bg-white rounded-t-3xl md:rounded-none height-85 md:fullscreen flex flex-col p-0"
 				side={breakpoint.md ? 'right' : 'bottom'}
 				forceMount
 			>
@@ -237,6 +237,15 @@ export function GuestDetailsSheet() {
 										`${contact.firstName} ${contact.lastName}`
 									)}
 								</SheetTitle>
+								{loading ? (
+									<Skeleton className="size-32" />
+								) : (
+									<img
+										src={guest?.qrCodeUrl}
+										alt="Guest QR code"
+										className="size-32"
+									/>
+								)}
 								<ScrollArea dir="ltr" className="w-full">
 									<TabsList className="bg-transparent flex items-center justify-start flex-nowrap h-auto space-y-1">
 										{tabs.map(tab => (

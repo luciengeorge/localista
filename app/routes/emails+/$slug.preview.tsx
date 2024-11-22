@@ -87,17 +87,12 @@ export default function PreviewEmail() {
 		.run()
 
 	return (
-		<div className="space-y-4 container">
+		<div className="space-y-4 container flex flex-col grow">
 			<h1>Email Preview for: {capitalCase(slug)}</h1>
 			<iframe
 				title="Email Preview"
 				srcDoc={iframeHtml}
-				style={{
-					width: '100%',
-					height: '700px',
-					border: '1px solid #ccc',
-					borderRadius: '0.5rem',
-				}}
+				className="grow w-full border rounded-lg overflow-y-auto"
 			/>
 		</div>
 	)

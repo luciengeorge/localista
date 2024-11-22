@@ -40,6 +40,10 @@ textarea {
 }
 
 @supports (height: 100dvh) {
+	.height-85 {
+		height: 85dvh;
+	}
+
 	.fullscreen {
 		height: 100dvh;
 	}
@@ -56,6 +60,10 @@ textarea {
 }
 
 @supports not (height: 100dvh) {
+	.height-85 {
+		height: calc(var(--vh, 1vh) * 85);
+	}
+
 	.fullscreen {
 		height: calc(var(--vh, 1vh) * 100);
 	}

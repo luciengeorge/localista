@@ -1,8 +1,10 @@
-import {MoreVerticalCircle01Icon} from '@hugeicons/react'
+import {type HugeiconsProps, MoreVerticalCircle01Icon} from '@hugeicons/react'
 import {Link, useLocation, useMatches} from '@remix-run/react'
+import React from 'react'
 import {Fragment} from 'react/jsx-runtime'
 import {z} from 'zod'
 import {useIsMobile} from '~/hooks/use-mobile'
+import {cn} from '~/utils/misc'
 import {
 	Breadcrumb,
 	BreadcrumbItem,
@@ -25,6 +27,13 @@ const ActionsArraySchema = z.array(
 	z.object({
 		to: z.string(),
 		label: z.string(),
+		icon: z
+			.custom<
+				React.FC<
+					Omit<HugeiconsProps, 'ref'> & React.RefAttributes<SVGSVGElement>
+				>
+			>()
+			.optional(),
 		variant: z
 			.enum([
 				'primary',
@@ -136,8 +145,34 @@ export function Header() {
 							<Link
 								key={action.to}
 								to={action.to}
-								className={buttonVariants({variant: action.variant})}
+								className={cn(
+									buttonVariants({variant: action.variant}),
+									'group',
+								)}
 							>
+								{action.icon ? (
+									<action.icon
+										className={cn('size-4', {
+											'fill-white transition-colors duration-150':
+												!action.variant ||
+												action.variant === 'primary' ||
+												action.variant === 'success' ||
+												action.variant === 'warning' ||
+												action.variant === 'destructive' ||
+												action.variant === 'secondary',
+											'fill-primary':
+												action.variant === 'outline' ||
+												action.variant === 'default',
+											'fill-secondary group-hover:fill-foreground':
+												action.variant === 'outline-muted',
+											'fill-foreground': action.variant === 'ghost',
+											'fill-secondary-700 group-hover:fill-primary':
+												action.variant === 'link',
+											'fill-destructive group-hover:fill-destructive/90':
+												action.variant === 'link-destructive',
+										})}
+									/>
+								) : null}
 								{action.label}
 							</Link>
 						))}

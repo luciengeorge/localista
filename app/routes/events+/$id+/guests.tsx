@@ -389,9 +389,9 @@ export default function Guests() {
 						close={() => setQrScannerOpen(false)}
 					/>
 				</div>
-				<div className="my-8 relative flex flex-col grow">
-					<div className="flex items-center justify-between gap-6">
-						<nav className="flex gap-x-8 w-full items-center relative mb-3 overflow-x-auto">
+				<div className="my-8 relative flex flex-col grow max-w-full">
+					<div className="flex items-center justify-between gap-6 max-w-full mb-3">
+						<nav className="flex gap-x-8 grow items-center relative overflow-x-auto">
 							{tabs.map(tab => (
 								<Link
 									key={tab.value}

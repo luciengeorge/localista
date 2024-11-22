@@ -1,4 +1,5 @@
 import {data, type LoaderFunctionArgs} from '@remix-run/node'
+import * as QrCode from 'qrcode'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 
@@ -131,11 +132,13 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const checkedOut = guest.eventCheckIns.find(
 		checkIn => checkIn.checkedInAt && checkIn.checkedOutAt,
 	)
+	const qrCodeUrl = await QrCode.toDataURL(guest.id)
 
 	return {
 		status: 'success',
 		guest: {
 			...guest,
+			qrCodeUrl,
 			checkedIn,
 			checkedOut,
 			pending: !checkedIn && !checkedOut,

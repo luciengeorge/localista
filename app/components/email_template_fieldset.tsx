@@ -157,12 +157,11 @@ export function EmailTemplateFieldset({
 			event.title,
 		],
 	)
-
 	useEffect(() => {
 		const maily = new Maily(JSON.parse(rawBody.value ?? '{}'))
 		maily.setVariableValues(data)
 		maily.render().then(setPreviewHtml)
-	}, [data, rawBody.value])
+	}, [data, editor?.commands, rawBody.value])
 
 	return (
 		<div className="grow">
@@ -406,13 +405,13 @@ export function EmailTemplateFieldset({
 			</div>
 			<Editor
 				contentJson={JSON.parse(rawBody.value ?? '{}')}
-				extensions={[DragHandle]}
+				extensions={[DragHandle /* QrPlaceholder */]}
+				// slashCommands={[QR_CODE_SLASH_COMMAND]}
 				onCreate={setEditor}
 				onUpdate={editor => {
 					body.change(editor?.getHTML() ?? '')
 					rawBody.change(JSON.stringify(editor?.getJSON() ?? {}))
 				}}
-				data-id="hi"
 				config={{
 					hasMenuBar: false,
 					wrapClassName:

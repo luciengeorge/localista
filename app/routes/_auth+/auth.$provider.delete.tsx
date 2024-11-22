@@ -13,7 +13,7 @@ import {validatePostRequest} from '~/utils/forms.server'
 export async function loader({request}: LoaderFunctionArgs) {
 	await requireUser(request)
 
-	return redirect('/settings')
+	return redirect('/settings/integrations')
 }
 
 export async function action({request, params}: ActionFunctionArgs) {
@@ -61,7 +61,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 					},
 				})
 				.catch(async () => {
-					throw await redirectWithToast('/settings', {
+					throw await redirectWithToast('/settings/integrations', {
 						status: 'error',
 						title: 'Error',
 						description: `Error disconnecting from ${providerName}`,
@@ -79,7 +79,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 					},
 				})
 				.catch(async () => {
-					throw await redirectWithToast('/settings', {
+					throw await redirectWithToast('/settings/integrations', {
 						status: 'error',
 						title: 'Error',
 						description: `Error disconnecting from ${providerName}`,
@@ -87,7 +87,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 				})
 	}
 
-	return await redirectWithToast('/settings', {
+	return await redirectWithToast('/settings/integrations', {
 		status: 'success',
 		title: 'Disconnected',
 		description: `You have disconnected from ${providerName}`,
