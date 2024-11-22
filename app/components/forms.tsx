@@ -122,11 +122,9 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 							</div>
 						) : null}
 					</div>
-					<div
-						className={cn('min-h-[24px] px-4 pb-1 pt-1', errorWrapperClassName)}
-					>
+					<InputErrorWrapper className={errorWrapperClassName}>
 						{errorId ? <ErrorList id={errorId} errors={errors} /> : null}
-					</div>
+					</InputErrorWrapper>
 				</div>
 			</div>
 		)
@@ -539,7 +537,7 @@ export function CalendarField({
 					<Button
 						id="date"
 						variant="ghost"
-						className={cn({
+						className={cn('items-center justify-start', {
 							'text-muted-foreground': !displayDate,
 						})}
 					>

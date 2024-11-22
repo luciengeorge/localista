@@ -457,7 +457,7 @@ export default function Guests() {
 								</div>
 							)}
 						</>
-					) : (
+					) : currentTab === TabsSchema.Values.invited ? (
 						<div className="flex flex-col items-center justify-center gap-10 grow">
 							<h2 className="text-center">
 								Welcome {capitalCase(user.firstName)} 👋 <br /> Let's add people
@@ -489,6 +489,10 @@ export default function Guests() {
 								))}
 							</div>
 						</div>
+					) : (
+						<h4 className="text-gray-400 italic font-normal">
+							No guests found
+						</h4>
 					)}
 				</div>
 			</div>
