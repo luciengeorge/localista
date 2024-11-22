@@ -9,11 +9,12 @@ const buttonVariants = cva(
 	{
 		variants: {
 			variant: {
-				primary: 'bg-primary text-white shadow hover:bg-primary/90',
+				primary:
+					'bg-primary text-white shadow hover:bg-primary/90 hover:text-white',
 				success:
-					'bg-emerald-600 text-white shadow hover:bg-emerald-700 focus-visible:ring-emerald-600',
+					'bg-emerald-600 text-white shadow hover:bg-emerald-600/90 focus-visible:ring-emerald-600',
 				default:
-					'bg-white text-gray-900 ring-gray-300 hover:bg-gray-50 border border-gray-300',
+					'bg-white text-secondary-900 ring-gray-300 hover:bg-gray-50 hover:text-foreground border border-gray-300',
 				destructive:
 					'bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90 hover:text-destructive-foreground',
 				'destructive-outline':

@@ -5,9 +5,10 @@ import {parseAsBoolean, useQueryState} from 'nuqs'
 import {useCallback, useEffect, useRef, useState} from 'react'
 import {type loader as eventLoader} from '~/routes/events+/$id+/index'
 import {getEventPublicUrl} from '~/utils/misc'
+import {EnvelopePlusIcon} from './icons/envelope_plus_icon'
 import {SmsIcon} from './icons/sms_icon'
 import {WhatsappIcon} from './icons/whatsapp_icon'
-import {Button} from './ui/button'
+import {Button, buttonVariants} from './ui/button'
 import {
 	Dialog,
 	DialogContent,
@@ -91,7 +92,16 @@ export function ShareEventDialog() {
 					</TooltipProvider>
 				</div>
 				<DialogFooter className="!flex-col gap-1">
-					<h5 className="text-sm">or share on</h5>
+					<div className="flex items-center justify-between">
+						<h5 className="text-sm">or share on</h5>
+						<Link
+							to={`/events/p/${event.id}`}
+							className={buttonVariants({variant: 'default'})}
+							target="_blank"
+						>
+							preview rsvp
+						</Link>
+					</div>
 					<div className="flex gap-1 !ml-0">
 						<TooltipProvider>
 							<Tooltip>
@@ -116,12 +126,6 @@ export function ShareEventDialog() {
 										target="_blank"
 										className="flex flex-col items-center justify-between gap-1 h-full"
 									>
-										{/* <div className="bg-gradient-to-b from-[#70F258] to-[#2BD122] rounded-xl p-1.5 size-10">
-										<Message01Icon
-											className="size-full text-white"
-											variant="solid"
-										/>
-									</div> */}
 										<SmsIcon className="size-12" />
 										<span className="text-sm">SMS</span>
 									</Link>
@@ -130,6 +134,13 @@ export function ShareEventDialog() {
 							</Tooltip>
 						</TooltipProvider>
 					</div>
+					<h5 className="text-sm !ml-0">
+						Or send automated follow ups via email.
+					</h5>
+					<Link to={`/events/${event.id}/campaign`}>
+						<span className="sr-only">Create email campaign</span>
+						<EnvelopePlusIcon className="size-12" />
+					</Link>
 				</DialogFooter>
 			</DialogContent>
 		</Dialog>

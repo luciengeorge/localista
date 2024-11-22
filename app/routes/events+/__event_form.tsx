@@ -1006,7 +1006,7 @@ export function EventForm({
 					<Spinner active={isLoading} />
 				</Button>
 				<Button
-					variant="outline"
+					variant="default"
 					type="submit"
 					value="draft"
 					name="submit"

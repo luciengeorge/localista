@@ -11,9 +11,11 @@ import {fetchAccount} from '~/utils/email_engine.server'
 export async function handleEmailCallback({
 	request,
 	user,
+	clientId,
 }: {
 	request: Request
 	user: CurrentUser
+	clientId: string
 }) {
 	const url = new URL(request.url)
 	const params = url.searchParams
@@ -52,13 +54,16 @@ export async function handleEmailCallback({
 		)
 	}
 
-	await prisma.emailAccount
+	const emailAccount = await prisma.emailAccount
 		.create({
 			data: {
 				accountId: account.account,
 				email: account.email,
 				type: account.type,
 				userId: user.id,
+			},
+			select: {
+				id: true,
 			},
 		})
 		.catch(async e => {
@@ -72,6 +77,24 @@ export async function handleEmailCallback({
 				},
 			)
 		})
+	const client = await prisma.client.findUnique({
+		where: {
+			id: clientId,
+		},
+		select: {
+			defaultEmailAccount: {
+				select: {id: true},
+			},
+		},
+	})
+	if (client && !client.defaultEmailAccount?.id) {
+		await prisma.client.update({
+			where: {id: clientId},
+			data: {
+				defaultEmailAccountId: emailAccount.id,
+			},
+		})
+	}
 
 	return await redirectWithToast(
 		redirectTo ?? '/settings',

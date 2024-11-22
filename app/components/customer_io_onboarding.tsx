@@ -66,7 +66,9 @@ export function CustomerIoOnboarding() {
 
 	return (
 		<Dialog>
-			<DialogTrigger className={buttonVariants()}>connect</DialogTrigger>
+			<DialogTrigger className={buttonVariants({variant: 'default'})}>
+				connect your account
+			</DialogTrigger>
 			<DialogContent className="max-w-screen-xl max-h-[90dvh] flex flex-col gap-2 overflow-visible">
 				<div className="sm:flex sm:items-center">
 					<div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-secondary-100 sm:mx-0">
@@ -91,7 +93,7 @@ export function CustomerIoOnboarding() {
 							<Link
 								to="https://fly.customer.io/workspaces"
 								target="_blank"
-								className="flex items-center gap-1 font-body text-base"
+								className="flex items-center gap-1 font-body text-base normal-case"
 							>
 								Go to your workspace on Customer.io
 								<SquareArrowUpRightIcon className="size-4" />
@@ -152,7 +154,7 @@ export function CustomerIoOnboarding() {
 							<Link
 								to="https://fly.customer.io/settings/privacy"
 								target="_blank"
-								className="flex items-center gap-1 font-body text-base"
+								className="flex items-center gap-1 font-body text-base normal-case"
 							>
 								Finally navigate to your account's settings and find the region
 								of your data center{' '}
