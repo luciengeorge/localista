@@ -34,7 +34,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 	if (providerName === EMAIL_PROVIDER_NAME) {
 		const authenticationLink = await generateAuthenticationLink()
 		if (!authenticationLink.url) {
-			throw await redirectWithToast('/settings', {
+			throw await redirectWithToast('/settings/integrations', {
 				title: 'Error',
 				description: 'Failed to generate authentication link',
 				status: 'error',

@@ -1,5 +1,16 @@
-import {type CommandProps, type Extension} from '@tiptap/core'
+import {QrCodeIcon} from '@hugeicons/react'
+import {type CommandProps, type Editor, type Extension} from '@tiptap/core'
 import {Image} from '@tiptap/extension-image'
+
+export const QR_CODE_SLASH_COMMAND = {
+	title: 'QR Code',
+	description: "Insert your guest's QR code",
+	searchTerms: ['qr', 'code', 'qrcode'],
+	icon: <QrCodeIcon className="size-4" />,
+	command({editor}: {editor: Editor}) {
+		editor.commands.insertQrPlaceholder()
+	},
+}
 
 interface QrPlaceholderOptions {
 	initialData?: string
@@ -20,7 +31,6 @@ declare module '@tiptap/core' {
 export const QrPlaceholder = Image.extend<QrPlaceholderOptions>({
 	name: 'image',
 	draggable: true,
-
 	addOptions() {
 		return {
 			...this.parent?.(),
@@ -63,8 +73,6 @@ export const QrPlaceholder = Image.extend<QrPlaceholderOptions>({
 									src: this.options.initialData || PLACEHOLDER_QR,
 									'data-type': 'qr-placeholder',
 									alt: 'QR Code',
-									width: '128',
-									height: '128',
 								},
 							},
 							{type: 'paragraph'},
@@ -93,8 +101,6 @@ export const QrPlaceholder = Image.extend<QrPlaceholderOptions>({
 							src: data,
 							'data-type': 'qr-placeholder',
 							alt: 'QR Code',
-							width: '128',
-							height: '128',
 						})
 					}
 

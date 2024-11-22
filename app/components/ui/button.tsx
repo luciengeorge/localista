@@ -15,20 +15,20 @@ const buttonVariants = cva(
 				default:
 					'bg-white text-gray-900 ring-gray-300 hover:bg-gray-50 border border-gray-300',
 				destructive:
-					'bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90',
+					'bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90 hover:text-destructive-foreground',
 				'destructive-outline':
 					'border border-destructive text-destructive shadow-sm hover:bg-destructive hover:text-destructive-foreground',
 				warning:
-					'bg-warning/10 text-warning border border-warning shadow-sm hover:bg-warning/90 hover:text-white',
+					'bg-warning text-white border border-warning shadow-sm hover:bg-warning/90 hover:text-white',
 				outline:
 					'border border-input bg-background text-primary shadow-sm hover:bg-accent',
 				'outline-muted':
-					'border border-gray-500 bg-transparent text-secondary shadow-sm hover:bg-accent',
+					'border border-gray-500 bg-transparent text-secondary hover:text-foreground shadow-sm hover:bg-accent',
 				secondary:
-					'bg-secondary text-secondary-100 shadow-sm hover:bg-secondary-900 hover:text-white',
+					'bg-secondary-400 text-white shadow-sm hover:bg-secondary-900 hover:text-white',
 				ghost: 'hover:bg-accent hover:text-accent-foreground',
 				link: 'text-secondary-700 hover:text-primary',
-				'link-destructive': 'text-destructive hover:text-destructive-700',
+				'link-destructive': 'text-destructive hover:text-destructive/90',
 			},
 			size: {
 				default: 'h-9 px-4 py-2',
