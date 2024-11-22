@@ -31,10 +31,6 @@ import {
 } from '~/routes/events+/$id+/campaign+/$slug'
 import {formatAddress} from '~/utils/event_address'
 import {cn, getEventPublicUrl} from '~/utils/misc'
-import {
-	QR_CODE_SLASH_COMMAND,
-	QrPlaceholder,
-} from '~/utils/tiptap/qrcode_extension'
 import {templatesFetcherKey} from './email_template'
 import {CalendarField, ErrorList, Field} from './forms'
 import {InputErrorWrapper} from './input_error_wrapper'

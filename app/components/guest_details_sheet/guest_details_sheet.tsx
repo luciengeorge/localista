@@ -237,6 +237,15 @@ export function GuestDetailsSheet() {
 										`${contact.firstName} ${contact.lastName}`
 									)}
 								</SheetTitle>
+								{loading ? (
+									<Skeleton className="size-32" />
+								) : (
+									<img
+										src={guest?.qrCodeUrl}
+										alt="Guest QR code"
+										className="size-32"
+									/>
+								)}
 								<ScrollArea dir="ltr" className="w-full">
 									<TabsList className="bg-transparent flex items-center justify-start flex-nowrap h-auto space-y-1">
 										{tabs.map(tab => (
