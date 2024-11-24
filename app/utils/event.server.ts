@@ -42,9 +42,7 @@ export async function createCalendarEvent({
 			if (error) {
 				reject(error)
 			}
-			console.log('Raw ICS:', value)
 			const base64Content = Buffer.from(value).toString('base64')
-			console.log('Base64 ICS:', base64Content)
 			resolve(base64Content)
 		})
 	})
