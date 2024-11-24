@@ -3,6 +3,7 @@ import {invariantResponse} from '@epic-web/invariant'
 import {
 	Contact01Icon,
 	CursorInWindowIcon,
+	Download04Icon,
 	File02Icon,
 	ListViewIcon,
 	QrCodeIcon,
@@ -290,7 +291,6 @@ export default function Guests() {
 	} = useLoaderData<typeof loader>()
 	const [qrScannerOpen, setQrScannerOpen] = useState(false)
 	const [selectedGuestIds, setSelectedGuestIds] = useState<string[]>([])
-
 	const searchParams = new URLSearchParams({
 		redirectTo: `/events/${event.id}/guests`,
 	})
@@ -422,24 +422,55 @@ export default function Guests() {
 								</Link>
 							))}
 						</nav>
+						<TooltipProvider>
+							<Tooltip>
+								<TooltipTrigger>
+									<Link
+										to={`/api/events/${event.id}/guests/download.csv`}
+										className={buttonVariants({
+											variant: 'default',
+											size: 'icon',
+										})}
+										reloadDocument
+									>
+										<Download04Icon />
+									</Link>
+								</TooltipTrigger>
+								<TooltipContent>Download guests</TooltipContent>
+							</Tooltip>
+						</TooltipProvider>
 						<ToggleGroup
 							type="single"
 							className="shrink-0 border rounded-lg"
 							value={view}
 							onValueChange={onValueChange}
 						>
-							<ToggleGroupItem
-								value="list"
-								className={cn({'bg-secondary-100': view === 'list'})}
-							>
-								<ListViewIcon />
-							</ToggleGroupItem>
-							<ToggleGroupItem
-								value="grid"
-								className={cn({'bg-secondary-100': view === 'grid'})}
-							>
-								<LayoutGridIcon />
-							</ToggleGroupItem>
+							<TooltipProvider>
+								<Tooltip>
+									<TooltipTrigger asChild>
+										<ToggleGroupItem
+											value="list"
+											className={cn({'bg-secondary-100': view === 'list'})}
+										>
+											<ListViewIcon />
+										</ToggleGroupItem>
+									</TooltipTrigger>
+									<TooltipContent>List view</TooltipContent>
+								</Tooltip>
+							</TooltipProvider>
+							<TooltipProvider>
+								<Tooltip>
+									<TooltipTrigger asChild>
+										<ToggleGroupItem
+											value="grid"
+											className={cn({'bg-secondary-100': view === 'grid'})}
+										>
+											<LayoutGridIcon />
+										</ToggleGroupItem>
+									</TooltipTrigger>
+									<TooltipContent>Grid view</TooltipContent>
+								</Tooltip>
+							</TooltipProvider>
 						</ToggleGroup>
 					</div>
 					{guests.length > 0 ? (

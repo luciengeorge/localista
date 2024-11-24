@@ -29,8 +29,24 @@ export async function sendEmail({
 	to: string
 	subject: string
 } & (
-	| {html: string; text: string; react?: never}
-	| {react: ReactElement; html?: never; text?: never}
+	| {
+			html: string
+			text: string
+			react?: never
+			attachments?: {
+				content: string
+				filename: string
+			}[]
+	  }
+	| {
+			react: ReactElement
+			html?: never
+			text?: never
+			attachments?: {
+				content: string
+				filename: string
+			}[]
+	  }
 )) {
 	const from = 'lucien@localista.club' // TODO: CHANGE ME
 
@@ -38,6 +54,11 @@ export async function sendEmail({
 		from,
 		...options,
 		...(react ? await renderReactEmail(react) : null),
+		headers: {
+			...(options.attachments && options.attachments.length > 0
+				? {'Content-Type': 'text/calendar; method=REQUEST; charset=UTF-8'}
+				: {}),
+		},
 	}
 
 	// feel free to remove this condition once you've set up resend

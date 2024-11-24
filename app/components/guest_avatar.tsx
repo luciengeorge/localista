@@ -29,7 +29,10 @@ export function GuestAvatar({contact, index}: GuestAvatarType) {
 				>
 					<ContactAvatar
 						contact={contact}
-						className={cn('size-8', index === 0 ? '' : '-ml-2')}
+						className={cn(
+							'size-8 border-2 border-white',
+							index === 0 ? '' : '-ml-2',
+						)}
 					/>
 				</TooltipTrigger>
 				<TooltipContent>{fullName}</TooltipContent>
