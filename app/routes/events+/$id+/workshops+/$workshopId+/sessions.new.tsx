@@ -12,7 +12,7 @@ import {
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
 } from '@remix-run/node'
-import {useLoaderData, useNavigate, useRouteLoaderData} from '@remix-run/react'
+import {useLoaderData, useNavigate} from '@remix-run/react'
 import {useState} from 'react'
 import {z} from 'zod'
 import {CalendarField, Form} from '~/components/forms'
@@ -38,7 +38,6 @@ import {
 } from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
-import {type loader as workshopsLoader} from '../index+/route2'
 
 export const WorkshopSessionCreateSchema = z.object({
 	workshopId: z.string(),
@@ -132,13 +131,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 
 export default function NewSessionRoute() {
 	const navigate = useNavigate()
-	const parentData = useRouteLoaderData<typeof workshopsLoader>(
-		'routes/events+/$id+/workshops+/route',
-	)
-	if (!parentData) throw new Error('Parent loader data not found')
-	const {clientUsers} = parentData
-
-	const {workshop} = useLoaderData<typeof loader>()
+	const {workshop, clientUsers} = useLoaderData<typeof loader>()
 
 	const [open, setOpen] = useState(true)
 
