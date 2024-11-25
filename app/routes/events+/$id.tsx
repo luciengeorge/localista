@@ -2,8 +2,11 @@ import {Outlet} from '@remix-run/react'
 
 import {invariantResponse} from '@epic-web/invariant'
 import {type LoaderFunctionArgs} from '@remix-run/node'
+import {action} from '~/routes/events+/$id+/index'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
+
+export {action}
 
 type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 
