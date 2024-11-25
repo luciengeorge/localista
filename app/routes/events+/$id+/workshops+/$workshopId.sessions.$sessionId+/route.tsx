@@ -256,6 +256,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 }
 
 export default function SessionRoute() {
+	const [searchQuery] = useQueryState('q')
 	const [tab, setTab] = useQueryState('tab')
 	const [filter, setFilter] = useQueryState('filter')
 	const {
@@ -548,21 +549,29 @@ export default function SessionRoute() {
 						) : (
 							<div>
 								<p className="text-center">
-									No guests {filter === 'attending' ? 'attending' : 'found'}
+									No guests{' '}
+									{filter === 'attending'
+										? sessionEnded
+											? 'attended'
+											: 'attending'
+										: 'found'}
 								</p>
 								{filter === 'attending' ? (
 									<p className="text-center text-xs text-secondary mt-1">
+										{searchQuery ? 'try adjusting your search or ' : ''}
 										<button
 											type="button"
 											className="outline-none text-xs inline text-primary hover:opacity-85 transition-opacity"
 											onClick={() => setFilter(null)}
 										>
-											mark some guests as attending
+											mark some guests as{' '}
+											{sessionEnded ? 'attended' : 'attending'}
 										</button>{' '}
 										to see them here
 									</p>
 								) : (
 									<p className="text-center text-xs text-secondary mt-1">
+										{searchQuery ? 'try adjusting your search or ' : ''}
 										<Link
 											to={`/events/${session.workshop.event.id}/guests`}
 											className="outline-none text-xs inline text-primary hover:opacity-85 transition-opacity"

@@ -62,7 +62,7 @@ const BreadcrumbSchema = z.object({
 		breadcrumb: z.function().args(z.any()).or(z.string()).optional(),
 		actions: ActionsSchema.optional().default([]),
 	}),
-	data: z.record(z.string(), z.any()).optional(),
+	data: z.record(z.string(), z.any()).optional().nullable(),
 })
 
 export function Header() {
