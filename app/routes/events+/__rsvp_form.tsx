@@ -225,6 +225,7 @@ export const action = serverOnly$(async function ({
 			name: `${event.user.firstName} ${event.user.lastName}`,
 			email: event.user.email,
 		},
+		status: 'CONFIRMED',
 		geo:
 			event.address?.latitude && event.address?.longitude
 				? {

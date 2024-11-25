@@ -331,6 +331,7 @@ export function parseCustomFieldData(
 				...CustomFieldMoneySchema.parse(customField.defaultData),
 			}
 		case CustomFieldDataType.SELECT:
+			console.log(customField)
 			return {
 				datatype: CustomFieldDataType.SELECT,
 				...CustomFieldSelectSchema.parse(customField.defaultData),

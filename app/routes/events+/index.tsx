@@ -18,7 +18,7 @@ export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 
 export const EVENTS_PATH_REGEX = /^\/events\/?$/
 
-const TabsSchema = z.enum(['current', 'past', 'draft'])
+const TabsSchema = z.enum(['current', 'past', 'draft', 'cancelled'])
 
 export const meta: MetaFunction<typeof loader> = ({matches}) => {
 	const parentMeta = matches
@@ -56,11 +56,13 @@ export async function loader({request}: LoaderFunctionArgs) {
 	const events = await prisma.event.findMany({
 		where: {
 			clientId: client.id,
-			...(currentTab === TabsSchema.Values.past
-				? {endDate: {lte: new Date()}}
-				: currentTab === TabsSchema.Values.current
-					? {endDate: {gt: new Date()}}
-					: {draft: true}),
+			...(currentTab === TabsSchema.Values.cancelled
+				? {cancelledAt: {not: null}}
+				: currentTab === TabsSchema.Values.past
+					? {endDate: {lte: new Date()}}
+					: currentTab === TabsSchema.Values.current
+						? {endDate: {gt: new Date()}}
+						: {draft: true}),
 		},
 		select: {
 			id: true,
@@ -90,6 +92,11 @@ export async function loader({request}: LoaderFunctionArgs) {
 			},
 		},
 	})
+	const cancelledEventCount = prisma.event
+		.count({
+			where: {clientId: client.id, cancelledAt: {not: null}},
+		})
+		.then(res => res)
 	const currentEventCount = prisma.event
 		.count({
 			where: {clientId: client.id, endDate: {gt: new Date()}},
@@ -113,6 +120,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 		currentEventCount,
 		pastEventCount,
 		draftEventCount,
+		cancelledEventCount,
 	}
 }
 
@@ -124,6 +132,7 @@ export default function Events() {
 		currentEventCount,
 		pastEventCount,
 		draftEventCount,
+		cancelledEventCount,
 	} = useLoaderData<typeof loader>()
 	const [currentTab] = useQueryState('tab', {
 		defaultValue: tab,
@@ -135,6 +144,8 @@ export default function Events() {
 				<CountAsync promise={currentEventCount} />
 			) : tab === TabsSchema.Values.past ? (
 				<CountAsync promise={pastEventCount} />
+			) : tab === TabsSchema.Values.cancelled ? (
+				<CountAsync promise={cancelledEventCount} />
 			) : (
 				<CountAsync promise={draftEventCount} />
 			),

@@ -9,6 +9,7 @@ export async function createCalendarEvent({
 	endTime,
 	organizer,
 	geo,
+	status,
 }: {
 	id: string
 	title: string
@@ -18,6 +19,7 @@ export async function createCalendarEvent({
 	endTime: Date
 	organizer: {name: string; email: string}
 	geo?: GeoCoordinates
+	status: 'CONFIRMED' | 'CANCELLED' | 'TENTATIVE'
 }) {
 	const event: EventAttributes = {
 		start: formatDate(startTime),
@@ -27,13 +29,13 @@ export async function createCalendarEvent({
 		endInputType: 'utc',
 		endOutputType: 'utc',
 		uid: id,
+		busyStatus: 'BUSY',
+		method: 'REQUEST',
 		title,
 		description,
 		location,
 		organizer,
-		status: 'CONFIRMED',
-		busyStatus: 'BUSY',
-		method: 'REQUEST',
+		status,
 		geo,
 	}
 
