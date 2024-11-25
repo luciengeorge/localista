@@ -1,7 +1,5 @@
-import {useFetcher, useParams} from '@remix-run/react'
 import QrScanner from 'qr-scanner'
 import {useCallback, useEffect, useId, useRef} from 'react'
-import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {
 	Sheet,
 	SheetContent,
@@ -9,57 +7,22 @@ import {
 	SheetHeader,
 	SheetTitle,
 } from '~/components/ui/sheet'
-import {type action} from '~/routes/api+/guests+/check-in'
 import {getDeviceMediaStream} from '~/utils/media'
 import {ScannerFrameIcon} from './icons/scanner_frame_icon'
 
 export function GuestQRScanner({
 	open,
 	close,
+	onScan,
 }: {
 	open: boolean
 	close: () => void
+	onScan: (scanData: string) => void
 }) {
-	const params = useParams()
-	const eventId = params.id
-	const csrfToken = useAuthenticityToken()
-	const checkInFetcher = useFetcher<typeof action>()
 	const id = useId().replaceAll(':', '')
 
 	const stream = useRef<MediaStream | null>(null)
 	const qrScanner = useRef<QrScanner | null>(null)
-
-	const processGuestIdScan = useCallback(
-		function (guestId: string | null) {
-			const guestIdRegexp = /^c[0-9a-zA-Z]{24}$/ // ? Prisma cuid() regexp
-
-			if (
-				guestId &&
-				guestIdRegexp.test(guestId) &&
-				checkInFetcher.state === 'idle'
-			) {
-				const formData = new FormData()
-				formData.append('eventId', eventId ?? '')
-				formData.append('guestId', guestId)
-				formData.append('csrf', csrfToken)
-				checkInFetcher.submit(formData, {
-					method: 'POST',
-					action: `/api/guests/check-in`,
-					encType: 'multipart/form-data',
-				})
-			}
-		},
-		[checkInFetcher, csrfToken, eventId],
-	)
-
-	useEffect(() => {
-		if (
-			checkInFetcher.state === 'loading' &&
-			checkInFetcher.data?.status === 'success'
-		) {
-			close()
-		}
-	}, [close, checkInFetcher])
 
 	function disconnectQrScanner() {
 		if (qrScanner.current) qrScanner.current.destroy()
@@ -90,12 +53,15 @@ export function GuestQRScanner({
 				stream.current = deviceStream
 				videoEl.srcObject = deviceStream
 
-				const newScanner = new QrScanner(videoEl, processGuestIdScan)
+				const newScanner = new QrScanner(videoEl, (data: string) => {
+					onScan(data)
+					close()
+				})
 				newScanner.start()
 				qrScanner.current = newScanner
 			}
 		},
-		[id, processGuestIdScan],
+		[id, onScan, close],
 	)
 
 	useEffect(() => {

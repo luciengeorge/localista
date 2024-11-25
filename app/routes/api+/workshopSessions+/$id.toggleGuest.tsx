@@ -10,6 +10,10 @@ import {validatePostRequest} from '~/utils/forms.server'
 
 export const WorkshopSessionGuestToggleSchema = z.object({
 	guestId: z.string(),
+	scan: z
+		.string()
+		.optional()
+		.transform(v => v === 'true'),
 })
 
 export async function action({request, params}: ActionFunctionArgs) {
@@ -77,7 +81,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 		return data({status: 'error', result: submission.reply()}, {status: 400})
 	}
 
-	const {guestId, guest} = submission.value
+	const {guestId, guest, scan} = submission.value
 
 	const existingAttendance = await prisma.workshopSessionAttendance.findFirst({
 		where: {
@@ -88,11 +92,26 @@ export async function action({request, params}: ActionFunctionArgs) {
 
 	try {
 		if (existingAttendance) {
-			await prisma.workshopSessionAttendance.delete({
-				where: {
-					id: existingAttendance.id,
-				},
-			})
+			if (scan) {
+				return data(
+					{
+						status: 'success',
+						result: `Guest already in session`,
+					},
+					{
+						headers: await createToastHeaders({
+							status: 'success',
+							description: `${guest.contact.firstName} ${guest.contact.lastName} already in session`,
+						}),
+					},
+				)
+			} else {
+				await prisma.workshopSessionAttendance.delete({
+					where: {
+						id: existingAttendance.id,
+					},
+				})
+			}
 		} else {
 			await prisma.workshopSessionAttendance.create({
 				data: {

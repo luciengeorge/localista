@@ -17,10 +17,11 @@ import {
 } from '@remix-run/node'
 import {Link, Outlet, useFetcher, useLoaderData} from '@remix-run/react'
 import {useQueryState} from 'nuqs'
-import {useEffect, useRef} from 'react'
+import {useCallback, useEffect, useRef, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {z} from 'zod'
 import {ConfirmDialog} from '~/components/confirm_dialog'
+import {GuestQRScanner} from '~/components/guest_qr_scanner'
 import {H1} from '~/components/h1'
 import {SearchForm} from '~/components/search_form'
 import {Button} from '~/components/ui/button'
@@ -268,8 +269,10 @@ export default function SessionRoute() {
 		sessionNumber,
 		sessionDuration,
 	} = useLoaderData<typeof loader>()
-
 	const sessionDurationLive = useRef(sessionDuration)
+	const csrfToken = useAuthenticityToken()
+
+	const [qrScannerOpen, setQrScannerOpen] = useState(false)
 
 	useEffect(() => {
 		if (sessionInProgress) {
@@ -293,9 +296,7 @@ export default function SessionRoute() {
 		}
 	}
 
-	const csrfToken = useAuthenticityToken()
 	const deleteFetcher = useFetcher<typeof action>()
-
 	const guestAttendanceFetcher = useFetcher<typeof toggleGuestAction>()
 
 	async function toggleGuestAttendance(guestId: string) {
@@ -309,6 +310,27 @@ export default function SessionRoute() {
 			})
 		}
 	}
+
+	const processGuestIdScan = useCallback(
+		function (guestId: string | null) {
+			const guestIdRegexp = /^c[0-9a-zA-Z]{24}$/ // ? Prisma cuid() regexp
+			if (
+				guestId &&
+				guestIdRegexp.test(guestId) &&
+				guestAttendanceFetcher.state === 'idle'
+			) {
+				const formData = new FormData()
+				formData.append('csrf', csrfToken)
+				formData.append('guestId', guestId)
+				formData.append('scan', 'true')
+				guestAttendanceFetcher.submit(formData, {
+					action: `/api/workshopSessions/${session.id}/toggleGuest`,
+					method: 'POST',
+				})
+			}
+		},
+		[guestAttendanceFetcher, csrfToken, session.id],
+	)
 
 	async function deleteSubmit() {
 		if (deleteFetcher.state === 'idle') {
@@ -614,6 +636,11 @@ export default function SessionRoute() {
 					</TabsContent>
 				</ScrollArea>
 			</Tabs>
+			<GuestQRScanner
+				open={qrScannerOpen}
+				close={() => setQrScannerOpen(false)}
+				onScan={processGuestIdScan}
+			/>
 			<Outlet />
 		</>
 	)
