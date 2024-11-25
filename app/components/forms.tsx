@@ -540,7 +540,6 @@ export function CalendarField({
 			<Label {...labelProps} />
 			<input {...inputProps} />
 			<Popover>
-<<<<<<< HEAD
 				<div className="w-fit flex items-center gap-x-2">
 					<PopoverTrigger asChild>
 						<Button
@@ -564,24 +563,6 @@ export function CalendarField({
 						</button>
 					) : null}
 				</div>
-=======
-				<PopoverTrigger asChild>
-					<Button
-						id="date"
-						variant="ghost"
-						className={cn('items-center justify-start', {
-							'text-muted-foreground': !displayDate,
-						})}
-					>
-						<Calendar02Icon className="mr-2 h-4 w-4 shrink-0" />
-						{displayDate ? (
-							format(displayDate, dateFormat)
-						) : (
-							<span>Pick a date</span>
-						)}
-					</Button>
-				</PopoverTrigger>
->>>>>>> main
 				<PopoverContent>
 					<Calendar
 						{...otherCalendarProps}
