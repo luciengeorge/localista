@@ -110,7 +110,9 @@ export default function GuestDetails() {
 			open={open}
 			onOpenChange={open => {
 				if (!open) {
-					navigate('../')
+					navigate('../', {
+						preventScrollReset: true,
+					})
 					setOpen(false)
 				}
 			}}

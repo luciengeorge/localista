@@ -28,11 +28,18 @@ export function WorkshopGuestCard({
 	toggleGuestAttendance: (guestId: string) => void
 }) {
 	return (
-		<Link
-			to={`/events/${eventId}/workshops/${workshopId}/sessions/${sessionId}/guest/${guest.id}`}
+		<div
 			key={guest.id}
-			className="w-full flex items-center justify-between gap-x-3 hover:bg-accent p-4"
+			className="relative w-full flex items-center justify-between gap-x-3 hover:bg-accent p-4"
 		>
+			<Link
+				to={`/events/${eventId}/workshops/${workshopId}/sessions/${sessionId}/guest/${guest.id}`}
+				key={guest.id}
+				preventScrollReset
+				className="absolute w-full h-full"
+			>
+				<span className="sr-only">View</span>
+			</Link>
 			<div className="flex items-center gap-x-2">
 				<ContactAvatar contact={guest.contact} className="max-sm:size-10" />
 				<p className="text-lg">{`${guest.contact.firstName} ${guest.contact.lastName}`}</p>
@@ -45,7 +52,7 @@ export function WorkshopGuestCard({
 					disabled={disabled}
 					onClick={() => toggleGuestAttendance(guest.id)}
 					className={cn(
-						'group flex items-center gap-x-2 !text-xs',
+						'relative z-10 group flex items-center gap-x-2 !text-xs',
 						attending
 							? '!text-green-600 !bg-green-100 !border-green-600'
 							: 'border border-primary',
@@ -64,6 +71,6 @@ export function WorkshopGuestCard({
 					)}
 				</Button>
 			</div>
-		</Link>
+		</div>
 	)
 }
