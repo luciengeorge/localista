@@ -130,8 +130,6 @@ export function GuestDetailsSheet() {
 	).sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
 
 	function checkInSubmit() {
-		console.log('check in submit')
-		console.dir({guest, eventId, checkInFetcher, checkInFormRef})
 		if (
 			!guest ||
 			!eventId ||
