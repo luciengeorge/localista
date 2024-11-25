@@ -192,34 +192,9 @@ export default function Events() {
 						</div>
 					</>
 				) : (
-					<>
-						<div className="absolute inset-0 -z-10">
-							<img
-								src={homebgAssetUrl}
-								alt=""
-								className="size-full object-cover object-center"
-							/>
-						</div>
-						<div className="grow flex flex-col items-center justify-center gap-10 h-full">
-							<Logo className="size-28 [&>path.fill-secondary-300]:fill-primary" />
-							<h1 className="text-3xl md:text-6xl text-center">
-								Welcome to Localista
-							</h1>
-							<p className="text-xl md:text-2xl max-w-lg text-center">
-								Communicate with your guests authentically at scale.
-							</p>
-							<Link
-								to="./new"
-								className={cn(
-									buttonVariants({variant: 'primary', size: 'xl'}),
-									'gap-3',
-								)}
-							>
-								<EnvelopePlusIcon className="mx-auto size-6  fill-white" />
-								Create event
-							</Link>
-						</div>
-					</>
+					<h4 className="text-gray-400 italic font-normal">
+						No {tab} events found
+					</h4>
 				)
 			) : (
 				<div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 auto-rows-fr gap-3 sm:gap-6">

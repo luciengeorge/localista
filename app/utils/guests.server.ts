@@ -60,6 +60,7 @@ export async function getGuests({
 			id: true,
 			rsvp: true,
 			channel: true,
+			eventId: true,
 			eventCheckIns: {
 				where: {
 					eventId,

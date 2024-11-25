@@ -1,6 +1,7 @@
 import {Link} from '@remix-run/react'
 import {useIsMobile} from '~/hooks/use-mobile'
 import {cn} from '~/utils/misc'
+import {BroadcastIcon} from './icons/broadcast_icon'
 import {DashboardIcon} from './icons/dashboard_icon'
 import {EnvelopePlusIcon} from './icons/envelope_plus_icon'
 import {LockIcon} from './icons/lock_icon'
@@ -73,6 +74,31 @@ export function EventActions({
 										<span className="text-secondary-700">
 											Optimize your guest list
 										</span>
+									</div>
+								</div>
+
+								<Separator />
+
+								<div className="relative">
+									<div className="px-6 py-8 flex items-center justify-between gap-3 w-full h-full relative group rounded-b-xl hover:bg-secondary-100">
+										<Link
+											to={`/events/${eventId}/workshops`}
+											className="p-0 w-full absolute inset-0"
+											prefetch="intent"
+										>
+											<span className="sr-only">Manage Workshops</span>
+										</Link>
+										<div className="flex items-center gap-3">
+											<BroadcastIcon className="size-12 [&>path]:fill-primary" />
+											<div className="flex flex-col justify-center">
+												<h6 className="mb-0 !leading-4 !text-base font-semibold group-hover:text-primary">
+													Manage Workshops
+												</h6>
+												<span className="text-secondary-700">
+													Create and manage workshops for your event
+												</span>
+											</div>
+										</div>
 									</div>
 								</div>
 

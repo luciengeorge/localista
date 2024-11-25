@@ -524,55 +524,95 @@ export function EventForm({
 						<Field
 							inputProps={{
 								...getInputProps(fields.title, {type: 'text'}),
-								placeholder: 'Event title',
+								placeholder: 'Event name',
 								autoFocus: true,
 							}}
 							labelProps={{
 								htmlFor: fields.title.id,
-								children: 'Title',
+								children: 'Name',
 								className: 'text-secondary-700',
 							}}
 							errors={fields.title.errors}
 						/>
 						<div className="bg-accent border p-3 rounded-md">
-							<div className="relative flex items-center gap-x-4">
-								<div className="-bottom-6 absolute left-0 top-8 flex w-6 justify-center">
-									<div className="w-px bg-secondary-200" />
+							<div className="flex w-full">
+								<div className="relative flex flex-col items-center justify-around py-1.5">
+									<div className="relative flex size-6 flex-none items-center justify-center bg-accent">
+										<div className="size-1.5 rounded-full bg-secondary-100 ring-1 ring-secondary-300" />
+									</div>
+									<div className="grow flex w-6 justify-center">
+										<div className="w-px bg-secondary-200" />
+									</div>
+
+									<div className="relative flex size-6 flex-none items-center justify-center bg-accent">
+										<div className="size-1.5 rounded-full bg-secondary-100 ring-1 ring-secondary-300" />
+									</div>
 								</div>
 
-								<div className="relative flex size-6 flex-none items-center justify-center bg-accent">
-									<div className="size-1.5 rounded-full bg-secondary-100 ring-1 ring-secondary-300" />
+								<div className="grow grid grid-cols-[auto_1fr]">
+									<CalendarField
+										inputProps={{
+											...getInputProps(fields.startDate, {type: 'hidden'}),
+											defaultValue: startDate.value,
+										}}
+										calendarProps={{
+											mode: 'single',
+											selected: startDate.value
+												? toZonedTime(new Date(startDate.value), timezone)
+												: toZonedTime(new Date(), timezone),
+											onSelect: selectedDate => {
+												onSelectedDate(selectedDate, startDate)
+											},
+											dateField: startDate,
+											timezone,
+										}}
+										labelProps={{
+											htmlFor: fields.startDate.id,
+											children: 'Starts at',
+											className: '!shrink-0 flex items-center',
+										}}
+										wrapperProps={{
+											className:
+												'grid grid-cols-subgrid col-span-full justify-start align-baseline gap-x-4',
+										}}
+									/>
+
+									<CalendarField
+										inputProps={{
+											...getInputProps(fields.endDate, {type: 'hidden'}),
+											defaultValue: endDate.value,
+										}}
+										calendarProps={{
+											mode: 'single',
+											selected: endDate.value
+												? new TZDate(endDate.value, timezone || 'UTC')
+												: undefined,
+											onSelect: selectedDate => {
+												onSelectedDate(selectedDate, endDate)
+											},
+											dateField: endDate,
+											timezone,
+										}}
+										labelProps={{
+											htmlFor: fields.endDate.id,
+											children: 'Ends at',
+											className: '!shrink-0 flex items-center',
+										}}
+										wrapperProps={{
+											className:
+												'grid grid-cols-subgrid col-span-full justify-start align-baseline gap-x-4',
+										}}
+									/>
 								</div>
-								<CalendarField
-									inputProps={{
-										...getInputProps(fields.startDate, {type: 'hidden'}),
-										defaultValue: startDate.value,
-									}}
-									calendarProps={{
-										mode: 'single',
-										selected: startDate.value
-											? toZonedTime(new Date(startDate.value), timezone)
-											: toZonedTime(new Date(), timezone),
-										onSelect: selectedDate => {
-											onSelectedDate(selectedDate, startDate)
-										},
-										dateField: startDate,
-										timezone,
-									}}
-									labelProps={{
-										htmlFor: fields.startDate.id,
-										children: 'Starts at',
-										className: 'shrink-0',
-									}}
-									wrapperProps={{className: 'flex items-center gap-3'}}
-								/>
-								<div className="flex items-center justify-end grow gap-2">
+							</div>
+							<div className="items-start justify-end grow flex">
+								<div className="flex items-center justify-end">
 									<Globe02Icon className="size-4 shrink-0" />
 									<ComboboxField
 										inputProps={{
 											...getInputProps(fields.timezone, {type: 'text'}),
 											placeholder: 'Select a timezone',
-											className: 'bg-accent border-0 shadow-none',
+											className: 'bg-accent border-0 shadow-none shrink',
 										}}
 										labelProps={{
 											htmlFor: fields.timezone.id,
@@ -589,38 +629,6 @@ export function EventForm({
 										className="flex items-center"
 									/>
 								</div>
-							</div>
-							<div className="relative flex items-center gap-x-4">
-								<div className="h-6 absolute left-0 top-0 flex w-6 justify-center">
-									<div className="w-px bg-secondary-200" />
-								</div>
-
-								<div className="relative flex size-6 flex-none items-center justify-center bg-accent">
-									<div className="size-1.5 rounded-full bg-secondary-100 ring-1 ring-secondary-300" />
-								</div>
-								<CalendarField
-									inputProps={{
-										...getInputProps(fields.endDate, {type: 'hidden'}),
-										defaultValue: endDate.value,
-									}}
-									calendarProps={{
-										mode: 'single',
-										selected: endDate.value
-											? new TZDate(endDate.value, timezone || 'UTC')
-											: undefined,
-										onSelect: selectedDate => {
-											onSelectedDate(selectedDate, endDate)
-										},
-										dateField: endDate,
-										timezone,
-									}}
-									labelProps={{
-										htmlFor: fields.endDate.id,
-										children: 'Ends at',
-										className: 'shrink-0',
-									}}
-									wrapperProps={{className: 'flex items-center gap-3'}}
-								/>
 							</div>
 						</div>
 						<InputErrorWrapper>

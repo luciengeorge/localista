@@ -274,7 +274,7 @@ export default function AccountSettings() {
 				<ClientFieldset config={fields.client} />
 				<div className="flex items-center justify-end">
 					<Button disabled={isPending}>
-						Update profile <Spinner active={isLoading} />
+						Update settings <Spinner active={isLoading} />
 					</Button>
 				</div>
 			</Form>

@@ -7,7 +7,12 @@ import {
 	ComboboxOptions,
 	type ComboboxProps,
 } from '@headlessui/react'
-import {Calendar02Icon, Tick02Icon, UnfoldMoreIcon} from '@hugeicons/react'
+import {
+	Calendar02Icon,
+	MultiplicationSignIcon,
+	Tick02Icon,
+	UnfoldMoreIcon,
+} from '@hugeicons/react'
 import {Form as RemixForm} from '@remix-run/react'
 import {type RemixFormProps} from '@remix-run/react/dist/components'
 import {format} from 'date-fns'
@@ -122,11 +127,9 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 							</div>
 						) : null}
 					</div>
-					<div
-						className={cn('min-h-[24px] px-4 pb-1 pt-1', errorWrapperClassName)}
-					>
+					<InputErrorWrapper className={errorWrapperClassName}>
 						{errorId ? <ErrorList id={errorId} errors={errors} /> : null}
-					</div>
+					</InputErrorWrapper>
 				</div>
 			</div>
 		)
@@ -515,6 +518,7 @@ interface CalendarFieldProps {
 	wrapperProps?: React.HTMLAttributes<HTMLDivElement>
 	inputProps: React.InputHTMLAttributes<HTMLInputElement>
 	errors?: ListOfErrors
+	showClearButton?: boolean
 }
 
 export function CalendarField({
@@ -522,6 +526,7 @@ export function CalendarField({
 	inputProps,
 	labelProps,
 	wrapperProps,
+	showClearButton,
 }: CalendarFieldProps) {
 	const {dateField, timezone = 'UTC', ...otherCalendarProps} = calendarProps
 
@@ -535,22 +540,29 @@ export function CalendarField({
 			<Label {...labelProps} />
 			<input {...inputProps} />
 			<Popover>
-				<PopoverTrigger asChild>
-					<Button
-						id="date"
-						variant="ghost"
-						className={cn({
-							'text-muted-foreground': !displayDate,
-						})}
-					>
-						<Calendar02Icon className="mr-2 h-4 w-4 shrink-0" />
-						{displayDate ? (
-							format(displayDate, dateFormat)
-						) : (
-							<span>Pick a date</span>
-						)}
-					</Button>
-				</PopoverTrigger>
+				<div className="w-fit flex items-center gap-x-2">
+					<PopoverTrigger asChild>
+						<Button
+							id="date"
+							variant="ghost"
+							className={cn('items-center justify-start', {
+								'text-muted-foreground': !displayDate,
+							})}
+						>
+							<Calendar02Icon className="mr-2 h-4 w-4 shrink-0" />
+							{displayDate ? (
+								format(displayDate, dateFormat)
+							) : (
+								<span>Pick a date</span>
+							)}
+						</Button>
+					</PopoverTrigger>
+					{dateField.value && showClearButton ? (
+						<button type="button" onClick={() => dateField.change(undefined)}>
+							<MultiplicationSignIcon className="size-4 text-muted hover:text-destructive transition-colors" />
+						</button>
+					) : null}
+				</div>
 				<PopoverContent>
 					<Calendar
 						{...otherCalendarProps}

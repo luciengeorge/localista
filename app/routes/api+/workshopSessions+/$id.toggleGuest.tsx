@@ -1,0 +1,131 @@
+import {parseWithZod} from '@conform-to/zod'
+import {invariantResponse} from '@epic-web/invariant'
+import {data, type ActionFunctionArgs} from '@remix-run/node'
+import {z} from 'zod'
+
+import {requireUser} from '~/utils/auth.server'
+import {createToastHeaders} from '~/utils/cookies/toast.server'
+import {prisma} from '~/utils/db.server'
+import {validatePostRequest} from '~/utils/forms.server'
+
+export const WorkshopSessionGuestToggleSchema = z.object({
+	guestId: z.string(),
+})
+
+export async function action({request, params}: ActionFunctionArgs) {
+	const {
+		client: {id: clientId},
+	} = await requireUser(request)
+	const formData = await validatePostRequest(request)
+
+	const {id: sessionId} = params
+
+	invariantResponse(sessionId, 'Session ID is required', {status: 400})
+
+	const session = await prisma.workshopSession.findUnique({
+		where: {
+			id: sessionId,
+			workshop: {event: {clientId}},
+		},
+		select: {
+			workshop: {
+				select: {
+					event: {
+						select: {
+							id: true,
+						},
+					},
+				},
+			},
+		},
+	})
+
+	invariantResponse(session, 'Session not found', {status: 404})
+
+	const submission = await parseWithZod(formData, {
+		schema: WorkshopSessionGuestToggleSchema.transform(async (data, ctx) => {
+			const guest = await prisma.guest.findFirst({
+				where: {
+					id: data.guestId,
+					eventId: session.workshop.event.id,
+				},
+				select: {
+					contact: {
+						select: {
+							firstName: true,
+							lastName: true,
+						},
+					},
+				},
+			})
+
+			if (!guest) {
+				ctx.addIssue({
+					path: ['guestId'],
+					code: z.ZodIssueCode.custom,
+					message: 'No event guest found with id',
+				})
+				return z.NEVER
+			}
+
+			return {...data, guest}
+		}),
+		async: true,
+	})
+
+	if (submission.status !== 'success') {
+		return data({status: 'error', result: submission.reply()}, {status: 400})
+	}
+
+	const {guestId, guest} = submission.value
+
+	const existingAttendance = await prisma.workshopSessionAttendance.findFirst({
+		where: {
+			guestId: guestId,
+			sessionId: sessionId,
+		},
+	})
+
+	try {
+		if (existingAttendance) {
+			await prisma.workshopSessionAttendance.delete({
+				where: {
+					id: existingAttendance.id,
+				},
+			})
+		} else {
+			await prisma.workshopSessionAttendance.create({
+				data: {
+					guestId: guestId,
+					sessionId: sessionId,
+				},
+			})
+		}
+	} catch (err) {
+		return data(
+			{
+				status: 'error',
+				result: 'Error updating guest attendance',
+			},
+			{
+				headers: await createToastHeaders({
+					status: 'error',
+					description: `Error updating guest attendance`,
+				}),
+			},
+		)
+	}
+
+	return data(
+		{
+			status: 'success',
+			result: `Guest ${existingAttendance ? 'removed from' : 'added to'} session`,
+		},
+		{
+			headers: await createToastHeaders({
+				status: 'success',
+				description: `${guest.contact.firstName} ${guest.contact.lastName} ${existingAttendance ? 'removed from' : 'added to'} session`,
+			}),
+		},
+	)
+}

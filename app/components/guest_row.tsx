@@ -98,7 +98,7 @@ export function GuestRow({
 			<TableCell className="td" data-label="Avatar" scope="row">
 				<ContactAvatar contact={contact} />
 			</TableCell>
-			<TableCell className="td" data-label="Channel">
+			<TableCell className="td font-heading" data-label="Channel">
 				{guest.channel}
 			</TableCell>
 			<TableCell

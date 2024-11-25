@@ -6,7 +6,7 @@ export function InputErrorWrapper({
 	...props
 }: React.HTMLAttributes<HTMLDivElement>) {
 	return (
-		<div className={cn('min-h-[24px] px-4 pb-3 pt-1', className)} {...props}>
+		<div className={cn('min-h-[24px] pb-3 pt-1', className)} {...props}>
 			{children}
 		</div>
 	)

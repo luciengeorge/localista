@@ -354,6 +354,7 @@ export async function sendEmail({
 	text,
 	html,
 	previewText,
+	attachments,
 }: {
 	accountId: string
 	from: z.infer<typeof EmailParticipantSchema>
@@ -362,8 +363,37 @@ export async function sendEmail({
 	text: string
 	html: string
 	previewText?: string
+	attachments?: {
+		filename?: string
+		content: string
+		contentType?: string
+		contentDisposition?: 'attachment' | 'inline'
+		cid?: string
+		encoding?: 'base64'
+		reference?: boolean
+	}[]
 }) {
 	try {
+		const hasCalendarAttachment = attachments?.some(att =>
+			att.contentType?.includes('text/calendar'),
+		)
+
+		const emailHeaders = {
+			'X-Auto-Response-Suppress': 'OOF',
+			...(hasCalendarAttachment
+				? {
+						'Content-Type': 'multipart/mixed; boundary="----=_Part_0"',
+						'Content-Class': 'urn:content-classes:calendarmessage',
+						'X-MS-Exchange-CalendarItemType': 'IPM.Schedule.Meeting.Request',
+						'X-Microsoft-CDO-TotalWork': '0',
+						'X-Microsoft-CDO-BusyStatus': 'BUSY',
+						'X-Microsoft-CDO-Importance': '1',
+						'X-Microsoft-CDO-InstType': '0',
+						'X-Microsoft-Disallow-Counter': 'TRUE',
+					}
+				: {}),
+		}
+
 		const response = await fetch(`${BASE_URL}/v1/account/${accountId}/submit`, {
 			method: 'POST',
 			headers: {
@@ -380,9 +410,13 @@ export async function sendEmail({
 				previewText,
 				trackOpens: true,
 				trackClicks: true,
-				headers: {
-					'X-Auto-Response-Suppress': 'OOF', // do not send auto-replies
-				},
+				attachments: attachments?.map(att => ({
+					...att,
+					contentType: att.contentType?.includes('text/calendar')
+						? 'text/calendar; method=REQUEST; charset=UTF-8'
+						: att.contentType,
+				})),
+				headers: emailHeaders,
 			}),
 		})
 

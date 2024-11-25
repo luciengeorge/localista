@@ -1,6 +1,6 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {
-	Delete02Icon,
+	Cancel01Icon,
 	PinLocation03Icon,
 	SquareArrowUpRightIcon,
 } from '@hugeicons/react'
@@ -44,12 +44,7 @@ import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {formatAddress} from '~/utils/event_address'
 import {validatePostRequest} from '~/utils/forms.server'
-import {
-	cn,
-	formatTime,
-	getAbbreviation,
-	getLocaleFromRequest,
-} from '~/utils/misc'
+import {cn, getAbbreviation, getLocaleFromRequest} from '~/utils/misc'
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 
@@ -174,7 +169,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 }
 
 export default function EventPDP() {
-	const {event, locale} = useLoaderData<typeof loader>()
+	const {event} = useLoaderData<typeof loader>()
 	const [imageLoaded, setImageLoaded] = useState(false)
 	const [open, setOpen] = useState(false)
 	const address = event.address
@@ -188,7 +183,7 @@ export default function EventPDP() {
 	const beginningStartDate = startOfDay(startDate)
 	const beginningEndDate = startOfDay(endDate)
 	const sameDay = isEqual(beginningStartDate, beginningEndDate)
-	const formatString = 'iiii, MMM do'
+	const formatString = "MMM do 'at' h:mm a"
 	const formattedStartDate = format(startDate, formatString)
 	const formattedEndDate = format(endDate, formatString)
 
@@ -264,11 +259,11 @@ export default function EventPDP() {
 												className="p-0 bg-accent text-destructive group focus:outline-none text-xs shrink-0"
 												onClick={() => setOpen(true)}
 											>
-												<span className="sr-only">Delete</span>
-												<Delete02Icon className="size-6" />
+												<span className="sr-only">Cancel event</span>
+												<Cancel01Icon className="size-6" />
 											</Button>
 										</TooltipTrigger>
-										<TooltipContent>Delete event</TooltipContent>
+										<TooltipContent>Cancel event</TooltipContent>
 									</Tooltip>
 								</TooltipProvider>
 								<ConfirmDeleteDialog
@@ -298,16 +293,16 @@ export default function EventPDP() {
 											className="shrink-0"
 										/>
 										<div className="flex flex-col justify-center">
-											<p className="text-base font-heading uppercase font-semibold">
-												{sameDay
-													? formattedStartDate
-													: `${formattedStartDate} - ${formattedEndDate}`}
-											</p>
-											<p className="text-sm font-heading uppercase font-semibold">
-												{formatTime(startDate, locale)} -{' '}
-												{formatTime(endDate, locale)}{' '}
-												{getAbbreviation(event.timezone)}
-											</p>
+											{sameDay ? (
+												<p className="text-base font-heading uppercase font-semibold">{`${formattedStartDate} ${getAbbreviation(event.timezone)}`}</p>
+											) : (
+												<>
+													<p className="text-base font-heading uppercase font-semibold">
+														{`${formattedStartDate} ${getAbbreviation(event.timezone)}`}
+													</p>
+													<p className="text-base font-heading uppercase font-semibold">{`${formattedEndDate} ${getAbbreviation(event.timezone)}`}</p>
+												</>
+											)}
 										</div>
 									</div>
 									<div className="group">

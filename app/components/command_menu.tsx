@@ -11,21 +11,28 @@ import {
 	UserGroupIcon,
 	UserMultipleIcon,
 } from '@hugeicons/react'
-import {Link, useFetcher, useNavigate} from '@remix-run/react'
+import {useFetcher} from '@remix-run/react'
 import {CommandLoading} from 'cmdk'
-import {useCallback, useEffect} from 'react'
+import {useEffect} from 'react'
 import {type loader as eventsLoader} from '~/routes/api+/events+/index'
 import {type loader as groupsLoader} from '~/routes/api+/groups+/index'
+import {CommandMenuGroup} from './command_menu_group'
 import {
 	CommandDialog,
 	CommandEmpty,
-	CommandGroup,
 	CommandInput,
-	CommandItem,
 	CommandList,
 } from './ui/command'
 import {DialogTitle} from './ui/dialog'
-import {useSidebar} from './ui/sidebar'
+
+export type CommandMenuGroupType = {
+	name: string
+	items: {
+		name: string
+		to: string
+		Icon: React.ElementType
+	}[]
+}
 
 export function CommandMenu({
 	open,
@@ -38,8 +45,6 @@ export function CommandMenu({
 	const groupsFetcher = useFetcher<typeof groupsLoader>()
 	const loading =
 		eventsFetcher.state === 'loading' || groupsFetcher.state === 'loading'
-	const navigate = useNavigate()
-	const {isMobile, setOpenMobile} = useSidebar()
 	const groups = [
 		{
 			name: 'Pages',
@@ -87,17 +92,7 @@ export function CommandMenu({
 				})) ?? [],
 		},
 	]
-
-	const handleOnClick = useCallback(
-		(to: string) => {
-			if (isMobile) {
-				setOpenMobile(false)
-			}
-			setOpen(false)
-			navigate(to)
-		},
-		[isMobile, navigate, setOpen, setOpenMobile],
-	)
+	const firstGroup = groups[0]
 
 	useEffect(() => {
 		if (open && eventsFetcher.state === 'idle' && !eventsFetcher.data) {
@@ -128,36 +123,20 @@ export function CommandMenu({
 			<CommandInput placeholder="Type a command or search..." />
 			<CommandList className="h-96 overflow-scroll">
 				<CommandEmpty>No results found.</CommandEmpty>
+				<CommandMenuGroup group={firstGroup} open={open} setOpen={setOpen} />
 				{loading ? (
 					<CommandLoading>Loading...</CommandLoading>
 				) : (
-					groups.map(group => (
-						<CommandGroup key={group.name} heading={group.name}>
-							{group.items.length > 0 ? (
-								group.items.map(item => (
-									<CommandItem
-										key={item.name}
-										onClick={() => handleOnClick(item.to)}
-										onSelect={() => handleOnClick(item.to)}
-										className="w-full cursor-pointer !p-0"
-									>
-										<Link
-											to={item.to}
-											className="w-full h-full px-2 py-3 !text-inherit flex items-center gap-4 hover:bg-secondary-100 rounded-lg"
-											prefetch="intent"
-										>
-											<item.Icon className="size-4" />
-											<span>{item.name}</span>
-										</Link>
-									</CommandItem>
-								))
-							) : (
-								<span className="px-2 italic text-gray-500">
-									No {group.name.toLowerCase()} found
-								</span>
-							)}
-						</CommandGroup>
-					))
+					groups
+						.slice(1)
+						.map(group => (
+							<CommandMenuGroup
+								group={group}
+								open={open}
+								setOpen={setOpen}
+								key={group.name}
+							/>
+						))
 				)}
 			</CommandList>
 		</CommandDialog>

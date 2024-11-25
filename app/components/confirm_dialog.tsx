@@ -26,14 +26,12 @@ type ControlledProps = BaseProps & {
 	open: boolean
 	setOpen: React.Dispatch<React.SetStateAction<boolean>>
 	children?: never
-	triggerClassName?: never
 }
 
 type UncontrolledProps = BaseProps & {
 	open?: never
 	setOpen?: never
 	children: ReactNode
-	triggerClassName?: string
 }
 
 type Props = ControlledProps | UncontrolledProps
@@ -47,7 +45,6 @@ export function ConfirmDialog({
 	longPress,
 	variant = 'primary',
 	children,
-	triggerClassName,
 }: Props) {
 	const isControlled = open !== undefined && setOpen !== undefined && !children
 
@@ -92,9 +89,7 @@ export function ConfirmDialog({
 
 	return (
 		<Dialog open={open} onOpenChange={setOpen}>
-			{!isControlled ? (
-				<DialogTrigger className={triggerClassName}>{children}</DialogTrigger>
-			) : null}
+			{!isControlled ? <DialogTrigger asChild>{children}</DialogTrigger> : null}
 			<DialogContent>
 				<div className="sm:flex sm:items-start">
 					<div

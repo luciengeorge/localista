@@ -47,6 +47,8 @@ import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {sendEmail} from '~/utils/email.server'
 import {sendEmail as sendEmailEngine} from '~/utils/email_engine.server'
+import {createCalendarEvent} from '~/utils/event.server'
+import {formatAddress} from '~/utils/event_address'
 import {validatePostRequest} from '~/utils/forms.server'
 import {cn, combineHeaders} from '~/utils/misc'
 
@@ -90,11 +92,31 @@ export const action = serverOnly$(async function ({
 				select: {
 					id: true,
 					title: true,
+					description: true,
 					startDate: true,
 					endDate: true,
 					timezone: true,
 					capacity: true,
 					externalLandingPageUrl: true,
+					user: {
+						select: {
+							firstName: true,
+							lastName: true,
+							email: true,
+						},
+					},
+					address: {
+						select: {
+							street: true,
+							street2: true,
+							city: true,
+							state: true,
+							postalCode: true,
+							country: true,
+							latitude: true,
+							longitude: true,
+						},
+					},
 					_count: {select: {guests: true}},
 					client: {
 						select: {
@@ -192,6 +214,26 @@ export const action = serverOnly$(async function ({
 				})
 			: null
 
+	const eventContent = await createCalendarEvent({
+		id: event.id,
+		title: event.title,
+		description: event.description || '',
+		location: event.address ? formatAddress(event.address) : '',
+		startTime: event.startDate,
+		endTime: event.endDate,
+		organizer: {
+			name: `${event.user.firstName} ${event.user.lastName}`,
+			email: event.user.email,
+		},
+		geo:
+			event.address?.latitude && event.address?.longitude
+				? {
+						lat: event.address.latitude,
+						lon: event.address.longitude,
+					}
+				: undefined,
+	})
+
 	if (guest?.id) {
 		await prisma.guest
 			.update({
@@ -239,6 +281,7 @@ export const action = serverOnly$(async function ({
 
 		const qrcode =
 			rest.intent === Rsvp.YES ? await QrCode.toDataURL(guest.id) : null
+
 		if (client.defaultEmailAccount?.email) {
 			const html = render(
 				<RsvpEmail
@@ -270,11 +313,31 @@ export const action = serverOnly$(async function ({
 				subject: 'RSVP Confirmation',
 				html,
 				text,
+				attachments:
+					rest.intent === Rsvp.YES
+						? [
+								{
+									filename: 'event.ics',
+									content: eventContent,
+									contentType: 'text/calendar',
+									contentDisposition: 'attachment',
+								},
+							]
+						: [],
 			})
 		} else {
 			await sendEmail({
 				to: rest.email,
 				subject: 'RSVP Confirmation',
+				attachments:
+					rest.intent === Rsvp.YES
+						? [
+								{
+									filename: 'event.ics',
+									content: eventContent,
+								},
+							]
+						: [],
 				react: (
 					<RsvpEmail
 						rsvp={rest.intent}
@@ -306,143 +369,169 @@ export const action = serverOnly$(async function ({
 		})
 	}
 
-	const result = await prisma.contact
-		.upsert({
-			where: {clientId_email: {clientId: event?.client.id, email: rest.email}},
+	try {
+		const contact = await prisma.contact.upsert({
+			where: {
+				clientId_email: {clientId: event?.client.id, email: rest.email},
+			},
 			create: {
 				firstName: rest.firstName,
 				lastName: rest.lastName,
 				email: rest.email,
 				clientId: event?.client.id,
-				guests: {
-					create: {
-						eventId: event.id,
-						rsvp: rest.intent,
-						channel: Channel.EMAIL,
-						rsvpedAt: new Date(),
-					},
-				},
 			},
 			update: {
 				firstName: rest.firstName,
 				lastName: rest.lastName,
-				guests: {
-					create: {
-						eventId: event.id,
-						rsvp: rest.intent,
-						channel: Channel.EMAIL,
-						rsvpedAt: new Date(),
-					},
-				},
 			},
 			select: {
-				guests: {select: {id: true, token: true}},
+				id: true,
 			},
 		})
-		.catch(async () => {
-			throw data(
-				{
-					status: 'error',
-					result: submission.reply({
-						formErrors: ['Something went wrong'],
-					}),
-				} as const,
-				{
-					status: 400,
-					headers: await createToastHeaders({
-						status: 'error',
-						title: 'Something went wrong',
-						description: "We couldn't save your RSVP",
-					}),
+		const guest = await prisma.guest.upsert({
+			where: {
+				eventId_contactId: {
+					eventId: event.id,
+					contactId: contact.id,
 				},
-			)
+			},
+			create: {
+				eventId: event.id,
+				contactId: contact.id,
+				rsvp: rest.intent,
+				channel: Channel.EMAIL,
+				rsvpedAt: new Date(),
+			},
+			update: {
+				rsvp: rest.intent,
+				channel: Channel.EMAIL,
+				rsvpedAt: new Date(),
+			},
+			select: {id: true, token: true},
 		})
+		rsvpSession.set(rsvpKey, guest.id)
+		const qrcode =
+			rest.intent === Rsvp.YES ? await QrCode.toDataURL(guest.id) : null
 
-	const newGuest = result.guests[0]
-	rsvpSession.set(rsvpKey, newGuest?.id)
-	const qrcode =
-		rest.intent === Rsvp.YES ? await QrCode.toDataURL(newGuest?.id) : null
-	if (client.defaultEmailAccount?.email) {
-		const html = render(
-			<RsvpEmail
-				rsvp={rest.intent}
-				event={event}
-				token={newGuest?.token}
-				qrCodeUrl={qrcode}
-			/>,
-		)
-		const text = render(
-			<RsvpEmail
-				rsvp={rest.intent}
-				event={event}
-				token={newGuest?.token}
-				qrCodeUrl={qrcode}
-			/>,
-			{plainText: true},
-		)
-		await sendEmailEngine({
-			accountId: client.defaultEmailAccount.accountId,
-			from: {
-				name: `${client.defaultEmailAccount.user.firstName} ${client.defaultEmailAccount.user.lastName}`,
-				address: client.defaultEmailAccount.email,
-			},
-			to: {
-				name: `${rest.firstName} ${rest.lastName}`,
-				address: rest.email,
-			},
-			subject: 'RSVP Confirmation',
-			html,
-			text,
-		})
-	} else {
-		await sendEmail({
-			to: rest.email,
-			subject: 'RSVP Confirmation',
-			react: (
+		if (client.defaultEmailAccount?.email) {
+			const html = render(
 				<RsvpEmail
 					rsvp={rest.intent}
 					event={event}
-					token={newGuest?.token}
+					token={guest.token}
 					qrCodeUrl={qrcode}
-				/>
+				/>,
+			)
+			const text = render(
+				<RsvpEmail
+					rsvp={rest.intent}
+					event={event}
+					token={guest.token}
+					qrCodeUrl={qrcode}
+				/>,
+				{plainText: true},
+			)
+			await sendEmailEngine({
+				accountId: client.defaultEmailAccount.accountId,
+				from: {
+					name: `${client.defaultEmailAccount.user.firstName} ${client.defaultEmailAccount.user.lastName}`,
+					address: client.defaultEmailAccount.email,
+				},
+				to: {
+					name: `${rest.firstName} ${rest.lastName}`,
+					address: rest.email,
+				},
+				subject: 'RSVP Confirmation',
+				html,
+				text,
+				attachments:
+					rest.intent === Rsvp.YES
+						? [
+								{
+									filename: 'event.ics',
+									content: eventContent,
+									contentType: 'text/calendar',
+									contentDisposition: 'attachment',
+								},
+							]
+						: [],
+			})
+		} else {
+			await sendEmail({
+				to: rest.email,
+				subject: 'RSVP Confirmation',
+				attachments:
+					rest.intent === Rsvp.YES
+						? [
+								{
+									filename: 'event.ics',
+									content: eventContent,
+								},
+							]
+						: [],
+				react: (
+					<RsvpEmail
+						rsvp={rest.intent}
+						event={event}
+						token={guest.token}
+						qrCodeUrl={qrcode}
+					/>
+				),
+			})
+		}
+
+		cio
+			?.identify(guest.id, {
+				email: rest.email,
+				first_name: rest.firstName,
+				last_name: rest.lastName,
+			})
+			.then(() => {
+				cio?.track(guest.id, {
+					name: 'rsvp',
+					data: {
+						event_id: event.id,
+						event_name: event.title,
+						rsvp: rest.intent,
+					},
+				})
+			})
+		return data({status: 'success', result: submission.value} as const, {
+			status: 201,
+			headers: combineHeaders(
+				await createToastHeaders({
+					status: 'success',
+					title: 'Thank you for your RSVP',
+					description:
+						rest.intent === Rsvp.YES
+							? "We can't wait to see you at the event!"
+							: Rsvp.MAYBE
+								? 'We hope to see you at the event'
+								: "We're sorry you can't make it to the event",
+				}),
+				{
+					'set-cookie': await rsvpStorage.commitSession(rsvpSession),
+				},
 			),
 		})
-	}
-
-	cio
-		?.identify(newGuest.id, {
-			email: rest.email,
-			first_name: rest.firstName,
-			last_name: rest.lastName,
-		})
-		.then(() => {
-			cio?.track(newGuest.id, {
-				name: 'rsvp',
-				data: {
-					event_id: event.id,
-					event_name: event.title,
-					rsvp: rest.intent,
-				},
-			})
-		})
-	return data({status: 'success', result: submission.value} as const, {
-		status: 201,
-		headers: combineHeaders(
-			await createToastHeaders({
-				status: 'success',
-				title: 'Thank you for your RSVP',
-				description:
-					rest.intent === Rsvp.YES
-						? "We can't wait to see you at the event!"
-						: Rsvp.MAYBE
-							? 'We hope to see you at the event'
-							: "We're sorry you can't make it to the event",
-			}),
+	} catch {
+		throw data(
 			{
-				'set-cookie': await rsvpStorage.commitSession(rsvpSession),
+				status: 'error',
+				result: submission.reply({
+					formErrors: ['Something went wrong'],
+				}),
+			} as const,
+			{
+				status: 400,
+				headers: await createToastHeaders({
+					status: 'error',
+					title: 'Something went wrong',
+					description: "We couldn't save your RSVP",
+				}),
 			},
-		),
-	})
+		)
+	}
 })
 
 export function RsvpForm({
