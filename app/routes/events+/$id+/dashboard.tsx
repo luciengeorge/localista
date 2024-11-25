@@ -54,6 +54,7 @@ import {
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {formatTimeDuration} from '~/utils/misc'
+import {handleNaN} from '~/utils/numbers.server'
 
 export const handle = {
 	breadcrumb: 'dashboard',
@@ -155,7 +156,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		averageRsvpDate.getTime() -
 		(event.campaignSentAt?.getTime() ?? new Date().getTime()) // ? ms
 
-	const rsvpRate = Math.round((rsvpCount / guests.length) * 100)
+	const rsvpRate = Math.round(handleNaN(rsvpCount / guests.length) * 100)
 
 	const attendedNumber = guests.filter(
 		guest => guest.eventCheckIns.length > 0,
@@ -164,7 +165,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const noShowNumber = guests.filter(
 		guest => guest.rsvp === Rsvp.YES && guest.eventCheckIns.length === 0,
 	).length
-	const noShowRate = Math.round((noShowNumber / guests.length) * 100)
+	const noShowRate = Math.round(handleNaN(noShowNumber / guests.length) * 100)
 
 	const guestConversations = await prisma.guestConversation.findMany({
 		where: {

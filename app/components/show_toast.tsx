@@ -5,12 +5,14 @@ import {type Toast} from '~/utils/cookies/toast.server.ts'
 export function ShowToast({toast}: {toast: Toast}) {
 	const {id, status, title, description} = toast
 	useEffect(() => {
-		setTimeout(() => {
+		if (showToast[status]) {
 			showToast[status](title, {
 				id,
 				description,
 			})
-		}, 0)
+		} else {
+			console.error(`Invalid toast status: ${status}`)
+		}
 	}, [id, description, title, status])
 	return null
 }

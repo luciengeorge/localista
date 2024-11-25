@@ -2,6 +2,7 @@ import {Link, NavLink, useLocation} from '@remix-run/react'
 import {useRef} from 'react'
 import {useIsMobile} from '~/hooks/use-mobile'
 import {cn} from '~/utils/misc'
+import {BroadcastIcon} from './icons/broadcast_icon'
 import {DashboardIcon} from './icons/dashboard_icon'
 import {EnvelopePlusIcon} from './icons/envelope_plus_icon'
 import {PageIcon} from './icons/page_icon'
@@ -39,7 +40,7 @@ export function EventFloatingMenu({
 			>
 				<Menubar
 					className={cn(
-						'w-full sm:w-fit overflow-x-auto grid grid-cols-4 align-middle gap-2 sm:gap-8 shadow-xl px-1 sm:px-6',
+						'w-full sm:w-fit overflow-x-auto grid grid-cols-5 align-middle gap-2 sm:gap-8 shadow-xl px-1 sm:px-6',
 						className,
 					)}
 				>
@@ -77,6 +78,33 @@ export function EventFloatingMenu({
 									Guest <br /> List
 								</span>
 							</NavLink>
+						</MenubarTrigger>
+					</MenubarMenu>
+					<MenubarMenu>
+						<MenubarTrigger asChild>
+							<div
+								className={cn(
+									'relative flex flex-col justify-center items-center gap-1 text-center group border rounded-sm border-transparent flex-1',
+									{
+										'after:bg-primary after:absolute after:-bottom-1 after:inset-x-0 after:h-1 after:rounded-full':
+											pathname.includes('/workshops'),
+									},
+								)}
+							>
+								<Link
+									to={`/events/${eventId}/workshops`}
+									prefetch="intent"
+									className="p-0 w-full absolute inset-0"
+								>
+									<span className="sr-only">Manage Workshops</span>
+								</Link>
+								<BroadcastIcon className="size-10 sm:size-12 [&>path]:fill-primary" />
+								<div className="flex flex-col justify-center">
+									<span className="text-xs sm:text-sm font-normal font-heading uppercase group-hover:text-primary">
+										Manage <br /> Workshops
+									</span>
+								</div>
+							</div>
 						</MenubarTrigger>
 					</MenubarMenu>
 					<MenubarMenu>
@@ -137,7 +165,7 @@ export function EventFloatingMenu({
 										prefetch="intent"
 										className="p-0 w-full absolute inset-0"
 									>
-										<span className="sr-only">In-Event tools</span>
+										<span className="sr-only">Analytics Dashboard</span>
 									</Link>
 								) : null}
 								<DashboardIcon

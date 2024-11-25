@@ -14,11 +14,19 @@ import {
 	type LoaderFunctionArgs,
 	type MetaFunction,
 } from '@remix-run/node'
-import {data, Link, Outlet, redirect, useLoaderData} from '@remix-run/react'
+import {
+	data,
+	Link,
+	Outlet,
+	redirect,
+	useFetcher,
+	useLoaderData,
+} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {LayoutGridIcon} from 'lucide-react'
 import {createSerializer, parseAsString, useQueryState} from 'nuqs'
 import {useCallback, useState} from 'react'
+import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {safeRedirect} from 'remix-utils/safe-redirect'
 import {z} from 'zod'
 import {AddContactsSchema} from '~/components/contacts_bulk_actions'
@@ -40,6 +48,7 @@ import {
 	TooltipProvider,
 	TooltipTrigger,
 } from '~/components/ui/tooltip'
+import {type action as checkInAction} from '~/routes/api+/guests+/check-in'
 import {upsertCommunicationTask} from '~/tasks/upsert_communication_task'
 import {setAppsignalError} from '~/utils/appsignal.server'
 import {requireUser} from '~/utils/auth.server'
@@ -289,12 +298,37 @@ export default function Guests() {
 		crmViewMaxAge,
 		crmViewCookieKey,
 	} = useLoaderData<typeof loader>()
-	const [qrScannerOpen, setQrScannerOpen] = useState(false)
 	const [selectedGuestIds, setSelectedGuestIds] = useState<string[]>([])
 	const searchParams = new URLSearchParams({
 		redirectTo: `/events/${event.id}/guests`,
 	})
 	const [view, setView] = useState(crmView)
+
+	const [qrScannerOpen, setQrScannerOpen] = useState(false)
+	const checkInFetcher = useFetcher<typeof checkInAction>()
+	const csrfToken = useAuthenticityToken()
+	const processGuestIdScan = useCallback(
+		function (guestId: string | null) {
+			const guestIdRegexp = /^c[0-9a-zA-Z]{24}$/ // ? Prisma cuid() regexp
+
+			if (
+				guestId &&
+				guestIdRegexp.test(guestId) &&
+				checkInFetcher.state === 'idle'
+			) {
+				const formData = new FormData()
+				formData.append('eventId', event.id ?? '')
+				formData.append('guestId', guestId)
+				formData.append('csrf', csrfToken)
+				checkInFetcher.submit(formData, {
+					method: 'POST',
+					action: `/api/guests/check-in`,
+					encType: 'multipart/form-data',
+				})
+			}
+		},
+		[checkInFetcher, csrfToken, event],
+	)
 
 	const flows = [
 		{
@@ -387,6 +421,7 @@ export default function Guests() {
 					<GuestQRScanner
 						open={qrScannerOpen}
 						close={() => setQrScannerOpen(false)}
+						onScan={processGuestIdScan}
 					/>
 				</div>
 				<div className="my-8 relative flex flex-col grow max-w-full">

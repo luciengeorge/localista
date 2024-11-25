@@ -67,6 +67,7 @@ model User {
   messages      Message[]
   emailAccount  EmailAccount?
   events        Event[]
+  workshopSessions WorkshopSession[]
   admin         Boolean             @default(false)
 
   createdAt DateTime @default(now())
@@ -287,6 +288,46 @@ model FontInfo {
   type         String
 }
 
+model Workshop {
+  id        String  @id @default(cuid())
+
+  title     String
+  description String?
+
+  event          Event   @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  eventId        String
+
+  sessions WorkshopSession[]
+}
+
+model WorkshopSession {
+  id        String  @id @default(cuid())
+
+  plannedStartTime DateTime?
+  plannedEndTime  DateTime?
+
+  startedAt DateTime?
+  endedAt   DateTime?
+
+  host   User? @relation(fields: [hostId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  hostId String?
+
+  workshop Workshop @relation(fields: [workshopId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  workshopId String
+
+  attendances WorkshopSessionAttendance[]
+}
+
+model WorkshopSessionAttendance {
+  id        String  @id @default(cuid())
+
+  session       WorkshopSession @relation(fields: [sessionId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  sessionId     String
+
+  guest          Guest @relation(fields: [guestId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  guestId        String
+}
+
 model EventConfig {
   id String @id @default(cuid())
 
@@ -351,6 +392,7 @@ model Event {
   templates     Template[]
   eventConfig   EventConfig?
   eventCheckIns EventCheckIn[]
+  eventWorkshops Workshop[]
 
   @@index([clientId])
 }
@@ -400,6 +442,7 @@ model Guest {
 
   communications Communication[]
   conversations  GuestConversation[]
+  workshopAttendances WorkshopSessionAttendance[]
   eventCheckIns  EventCheckIn[]
 
   @@unique([eventId, contactId])

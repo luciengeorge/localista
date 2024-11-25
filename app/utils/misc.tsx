@@ -10,6 +10,7 @@ import {isValid, parse} from 'date-fns'
 import {parseAcceptLanguage} from 'intl-parse-accept-language'
 // import {type FieldType} from 'jsforce'
 import moment from 'moment-timezone'
+import pluralize from 'pluralize'
 import {twMerge} from 'tailwind-merge'
 import {type z} from 'zod'
 import {
@@ -200,26 +201,24 @@ export function formatDateTime(
 }
 
 export function formatTimeDuration(duration: number): string {
-	if (duration > 0) {
+	let timeDurationString = '< 1 min'
+	if (duration >= 0) {
 		const days = Math.floor(duration / (1000 * 60 * 60 * 24))
 		const hours = Math.floor(
 			(duration % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60),
 		)
 		const minutes = Math.floor((duration % (1000 * 60 * 60)) / (1000 * 60))
-		let timeDurationString = ''
 		if (days > 0) {
-			timeDurationString = `${days} days`
+			timeDurationString = `${days} ${pluralize('day', days)}`
 		} else if (hours > 0) {
-			timeDurationString = `${hours} hours`
+			timeDurationString = `${hours} ${pluralize('hour', hours)}`
 		} else if (minutes > 0) {
-			timeDurationString = `${minutes} min${minutes === 1 ? '' : 's'}`
-		} else {
-			timeDurationString = `< 1 min`
+			timeDurationString = `${minutes} ${pluralize('min', minutes)}`
 		}
-		return timeDurationString
 	} else {
-		return ''
+		timeDurationString = 'n/a'
 	}
+	return timeDurationString
 }
 
 export function isEmpty(array: Array<any>) {

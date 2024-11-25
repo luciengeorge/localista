@@ -549,7 +549,6 @@ export function GuestDetailsSheet() {
                                           and cannot be undone."
 																variant="warning"
 																onConfirm={checkInSubmit}
-																triggerClassName="w-full"
 															>
 																<Button
 																	type="button"
@@ -587,7 +586,6 @@ export function GuestDetailsSheet() {
                                   them from this guest management list."
 																variant="destructive"
 																onConfirm={notGoingSubmit}
-																triggerClassName="w-full"
 															>
 																<Button
 																	className="w-full"
