@@ -163,6 +163,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 					event: {
 						select: {
 							id: true,
+							endDate: true,
 						},
 					},
 				},
@@ -209,6 +210,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 
 	const sessionStarted = session.startedAt !== null
 	const sessionEnded = session.endedAt !== null
+	const eventEnded =
+		new Date().getTime() > new Date(session.workshop.event.endDate).getTime()
 	const sessionInProgress = sessionStarted && !sessionEnded
 	const sessionDuration = session.startedAt
 		? session.endedAt
@@ -253,6 +256,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		sessionStarted,
 		sessionInProgress,
 		sessionEnded,
+		eventEnded,
 		sessionDuration,
 	}
 }
@@ -266,6 +270,7 @@ export default function SessionRoute() {
 		sessionStarted,
 		sessionInProgress,
 		sessionEnded,
+		eventEnded,
 		guests,
 		sessionNumber,
 		sessionDuration,
@@ -504,7 +509,7 @@ export default function SessionRoute() {
 						<Button
 							type="button"
 							variant="primary"
-							disabled={sessionStartEndFetcher.state !== 'idle'}
+							disabled={sessionStartEndFetcher.state !== 'idle' || eventEnded}
 							className="w-full max-w-md"
 						>
 							<span>Start Session</span>
