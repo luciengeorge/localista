@@ -7,7 +7,12 @@ import {
 	PlusSignIcon,
 	UserCheck02Icon,
 } from '@hugeicons/react'
-import {Link, useFetcher, useLoaderData, useNavigate} from '@remix-run/react'
+import {
+	Link,
+	useFetcher,
+	useNavigate,
+	useRouteLoaderData,
+} from '@remix-run/react'
 import {parseAsBoolean, parseAsInteger, useQueryState} from 'nuqs'
 import {useEffect, useRef} from 'react'
 import {parsePhoneNumber} from 'react-phone-number-input'
@@ -36,17 +41,20 @@ import {type action as CreateConversationAction} from '~/routes/api+/conversatio
 import {type loader as guestLoader} from '~/routes/api+/guests+/$id'
 import {type action as checkInAction} from '~/routes/api+/guests+/check-in'
 import {type action as notGoingAction} from '~/routes/api+/guests+/not-going'
-import {serialize, TabsSchema} from '~/routes/events+/$id+/guests'
+import {
+	serialize,
+	TabsSchema,
+	type loader as guestsLoader,
+} from '~/routes/events+/$id+/guests'
 import {cn, formatDate} from '~/utils/misc'
 import {ConfirmDialog} from '../confirm_dialog'
 
 export function GuestDetailsSheet() {
-	const {
-		user: {id: userId},
-		guest: loaderGuest,
-	} = useLoaderData<typeof guestLoader>()
-	const eventId = loaderGuest?.eventId
-
+	const parentData = useRouteLoaderData<typeof guestsLoader>(
+		'routes/events+/$id+/guests',
+	)
+	if (!parentData) throw new Error('missing guests loader data')
+	const {userId, eventId} = parentData
 	const [highlightedConversation, setHighlightedConversation] = useQueryState(
 		'highlightedConversation',
 		parseAsInteger,
@@ -122,6 +130,8 @@ export function GuestDetailsSheet() {
 	).sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
 
 	function checkInSubmit() {
+		console.log('check in submit')
+		console.dir({guest, eventId, checkInFetcher, checkInFormRef})
 		if (
 			!guest ||
 			!eventId ||
