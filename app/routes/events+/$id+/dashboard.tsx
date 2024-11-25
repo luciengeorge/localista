@@ -258,6 +258,61 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		}
 	})
 
+	const eventWorkshops = await prisma.workshop.findMany({
+		where: {eventId},
+		select: {
+			id: true,
+			title: true,
+			description: true,
+			sessions: {
+				select: {
+					id: true,
+					host: {
+						select: {
+							id: true,
+							firstName: true,
+							lastName: true,
+						},
+					},
+					attendances: {
+						select: {
+							id: true,
+							guest: {
+								select: {
+									contact: {
+										select: {
+											id: true,
+											firstName: true,
+											lastName: true,
+										},
+									},
+								},
+							},
+						},
+					},
+				},
+			},
+		},
+	})
+
+	type SessionHost = {userId: string; firstName: string; lastName: string}
+	type Guest = {id: string; firstName: string; lastName: string}
+
+	const WorkshopInfos: {
+		id: string
+		title: string
+		hosts: SessionHost[]
+		avgSessionDuration: number
+		avgSessionAttendance: number
+		totalUniqueAttendees: number
+		sessions: {
+			id: string
+			host: SessionHost
+			duration: number
+			attendees: Guest[]
+		}[]
+	}[] = []
+
 	return {
 		eventId,
 		event,
