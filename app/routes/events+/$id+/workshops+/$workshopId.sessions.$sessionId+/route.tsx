@@ -6,6 +6,7 @@ import {
 	MoreVerticalCircle01Icon,
 	PencilEdit01Icon,
 	PlayIcon,
+	QrCodeIcon,
 	StopIcon,
 	Tick01Icon,
 	UserIcon,
@@ -348,55 +349,72 @@ export default function SessionRoute() {
 				<H1>
 					{session.workshop.title} - Session {sessionNumber}
 				</H1>
-				<TooltipProvider>
-					<Tooltip>
-						<TooltipTrigger>
-							<DropdownMenu>
-								<DropdownMenuTrigger>
-									<Button
-										type="button"
-										variant="ghost"
-										size="icon"
-										className="p-0 hover:bg-accent group focus:outline-none text-xs"
-									>
-										<span className="sr-only">options</span>
-										<MoreVerticalCircle01Icon className="size-6" />
-									</Button>
-								</DropdownMenuTrigger>
-								<DropdownMenuContent>
-									<DropdownMenuItem asChild>
-										<Link
-											to={`/events/${session.workshop.event.id}/workshops/${session.workshop.id}/sessions/${session.id}/edit?number=${sessionNumber}&workshop=${session.workshop.id}&tab=${tab}`}
-											className="w-full p-0 hover:bg-secondary-100 flex items-center gap-x-2 justify-center group focus:outline-none text-xs"
+				<div className="flex items-center gap-x-2">
+					<TooltipProvider>
+						<Tooltip>
+							<TooltipTrigger asChild>
+								<Button
+									type="button"
+									variant="ghost"
+									className="px-0"
+									onClick={() => setQrScannerOpen(true)}
+								>
+									<QrCodeIcon className="w-[32px] h-auto aspect-square text-primary" />
+								</Button>
+							</TooltipTrigger>
+							<TooltipContent>Use Guest Pass Scanner</TooltipContent>
+						</Tooltip>
+					</TooltipProvider>
+					<TooltipProvider>
+						<Tooltip>
+							<TooltipTrigger>
+								<DropdownMenu>
+									<DropdownMenuTrigger>
+										<Button
+											type="button"
+											variant="ghost"
+											size="icon"
+											className="p-0 hover:bg-accent group focus:outline-none text-xs"
 										>
-											<span>Edit</span>
-											<PencilEdit01Icon className="size-4" />
-										</Link>
-									</DropdownMenuItem>
-									<DropdownMenuItem asChild>
-										<ConfirmDialog
-											title="Delete Session?"
-											description="Are you sure you want to delete this workshop session? This action
-                  is permanent and cannot be undone."
-											variant="destructive"
-											onConfirm={deleteSubmit}
-										>
-											<Button
-												type="button"
-												variant="link-destructive"
-												className="w-full p-0 hover:bg-secondary-100 flex items-center justify-center text-destructive group focus:outline-none text-xs"
+											<span className="sr-only">options</span>
+											<MoreVerticalCircle01Icon className="size-6" />
+										</Button>
+									</DropdownMenuTrigger>
+									<DropdownMenuContent>
+										<DropdownMenuItem asChild>
+											<Link
+												to={`/events/${session.workshop.event.id}/workshops/${session.workshop.id}/sessions/${session.id}/edit?number=${sessionNumber}&workshop=${session.workshop.id}&tab=${tab}`}
+												className="w-full p-0 hover:bg-secondary-100 flex items-center gap-x-2 justify-center group focus:outline-none text-xs"
 											>
-												<span>Delete</span>
-												<Delete02Icon className="size-4" />
-											</Button>
-										</ConfirmDialog>
-									</DropdownMenuItem>
-								</DropdownMenuContent>
-							</DropdownMenu>
-						</TooltipTrigger>
-						<TooltipContent align="start">View options</TooltipContent>
-					</Tooltip>
-				</TooltipProvider>
+												<span>Edit</span>
+												<PencilEdit01Icon className="size-4" />
+											</Link>
+										</DropdownMenuItem>
+										<DropdownMenuItem asChild>
+											<ConfirmDialog
+												title="Delete Session?"
+												description="Are you sure you want to delete this workshop session? This action
+                  is permanent and cannot be undone."
+												variant="destructive"
+												onConfirm={deleteSubmit}
+											>
+												<Button
+													type="button"
+													variant="link-destructive"
+													className="w-full p-0 hover:bg-secondary-100 flex items-center justify-center text-destructive group focus:outline-none text-xs"
+												>
+													<span>Delete</span>
+													<Delete02Icon className="size-4" />
+												</Button>
+											</ConfirmDialog>
+										</DropdownMenuItem>
+									</DropdownMenuContent>
+								</DropdownMenu>
+							</TooltipTrigger>
+							<TooltipContent align="start">View options</TooltipContent>
+						</Tooltip>
+					</TooltipProvider>
+				</div>
 			</div>
 
 			<div className="flex flex-col md:flex-row md:items-center gap-y-2 gap-x-4">
