@@ -383,7 +383,7 @@ export default function SessionRoute() {
 									<DropdownMenuContent>
 										<DropdownMenuItem asChild>
 											<Link
-												to={`/events/${session.workshop.event.id}/workshops/${session.workshop.id}/sessions/${session.id}/edit?number=${sessionNumber}&workshop=${session.workshop.id}&tab=${tab}`}
+												to={`/events/${session.workshop.event.id}/workshops/${session.workshop.id}/sessions/${session.id}/edit?number=${sessionNumber}&workshop=${session.workshop.id}&tab=${tab ?? 'guests'}`}
 												className="w-full p-0 hover:bg-secondary-100 flex items-center gap-x-2 justify-center group focus:outline-none text-xs"
 											>
 												<span>Edit</span>
@@ -442,7 +442,7 @@ export default function SessionRoute() {
 									<span className="text-xs text-secondary">Started: </span>
 									{formatDateTime(session.startedAt, {compact: true})}
 								</p>
-								{' - '}
+								<span className="hidden sm:block"> - </span>
 								<p className="text-xs text-foreground">
 									<span className="text-xs text-secondary">Ended: </span>
 									{formatDateTime(session.endedAt, {compact: true})} (

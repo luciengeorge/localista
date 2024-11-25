@@ -186,7 +186,11 @@ export default function Workshops() {
 				<div className="w-full sm:flex items-center justify-between">
 					<H1 className="mb-1">Your Workshops</H1>
 				</div>
-				<p>Add workshops to your event</p>
+				<p>
+					{workshops.length > 0
+						? "Manage your event's workshops"
+						: 'Add workshops to your event'}
+				</p>
 				<div className="flex flex-col">
 					<>
 						<Accordion

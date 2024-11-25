@@ -59,8 +59,38 @@ export async function action({request}: ActionFunctionArgs) {
 		},
 	})
 
-	if (!workshop) {
-		throw new Response('Workshop not found', {status: 404})
+	invariantResponse(workshop, 'Workshop not found', {status: 404})
+
+	const event = await prisma.event.findUnique({
+		where: {
+			id: workshop.eventId,
+			clientId,
+		},
+		select: {
+			startDate: true,
+			endDate: true,
+		},
+	})
+
+	invariantResponse(event, 'Event not found', {status: 404})
+
+	const plannedStartTime = new Date(
+		formData.get('plannedStartTime')?.toString() ?? '',
+	)
+	const plannedEndTime = new Date(
+		formData.get('plannedEndTime')?.toString() ?? '',
+	)
+
+	if (
+		plannedEndTime < new Date(event.startDate) ||
+		plannedEndTime > new Date(event.endDate) ||
+		plannedStartTime < new Date(event.startDate) ||
+		plannedStartTime > new Date(event.endDate)
+	) {
+		return {
+			status: 'error',
+			result: 'Planned session time is out of event bounds',
+		}
 	}
 
 	const submission = parseWithZod(formData, {
