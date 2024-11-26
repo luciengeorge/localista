@@ -9,10 +9,14 @@ import {
 	getCheckinsByCheckedInAtMonth,
 	getRsvpsByResponse,
 } from '@prisma/client/sql'
-import {Link, useLoaderData} from '@remix-run/react'
 import {format} from 'date-fns'
 import pluralize from 'pluralize'
-import {type LoaderFunctionArgs, type MetaFunction} from 'react-router'
+import {
+	Link,
+	useLoaderData,
+	type LoaderFunctionArgs,
+	type MetaFunction,
+} from 'react-router'
 import {
 	Bar,
 	BarChart,

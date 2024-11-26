@@ -1,5 +1,4 @@
-import {Outlet} from '@remix-run/react'
-import {type LoaderFunctionArgs} from 'react-router'
+import {Outlet, type LoaderFunctionArgs} from 'react-router'
 import {requireAdmin} from '~/utils/auth.server'
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>

@@ -1,6 +1,6 @@
 import {CameraOff01Icon} from '@hugeicons/react'
-import {Link, useFetcher} from '@remix-run/react'
 import {useEffect} from 'react'
+import {Link, useFetcher} from 'react-router'
 import {useDebounce} from 'use-debounce'
 import {type loader as linksLoader} from '~/routes/api+/links'
 import {type LinkType} from './instagram_template_fieldset'

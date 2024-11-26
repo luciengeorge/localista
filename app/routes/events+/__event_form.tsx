@@ -27,12 +27,12 @@ import {
 	unstable_parseMultipartFormData as parseMultipartFormData,
 	type ActionFunctionArgs,
 } from '@remix-run/node'
-import {Form, Link, data, useActionData, useFetcher} from '@remix-run/react'
 import {format, isAfter} from 'date-fns'
 import {fromZonedTime, toZonedTime} from 'date-fns-tz'
 import DomPurify from 'isomorphic-dompurify'
 import moment from 'moment-timezone'
 import {useCallback, useEffect, useState} from 'react'
+import {Form, Link, data, useActionData, useFetcher} from 'react-router'
 import {
 	AuthenticityTokenInput,
 	useAuthenticityToken,
@@ -268,8 +268,9 @@ export const action = serverOnly$(async function ({
 	if (submission.status !== 'success') {
 		return data(
 			{
+				status: 'error',
 				result: submission.reply(),
-			},
+			} as const,
 			{
 				status: submission.status === 'error' ? 400 : 200,
 			},
@@ -380,7 +381,7 @@ export function EventForm({
 	const placeDetailsFetcher = useFetcher<typeof placeDetailsAction>()
 	const [form, fields] = useForm({
 		constraint: getZodConstraint(EventFormSchema),
-		lastResult: actionData?.result,
+		lastResult: actionData?.status === 'error' ? actionData?.result : undefined,
 		defaultValue: {
 			...(event ? event : {}),
 			startDate: defaultStartDate

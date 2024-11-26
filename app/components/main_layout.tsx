@@ -1,4 +1,4 @@
-import {useLoaderData} from '@remix-run/react'
+import {useLoaderData} from 'react-router'
 import {type loader as rootLoader} from '~/root'
 import {cn} from '~/utils/misc'
 import {Header} from './header'

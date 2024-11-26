@@ -1,9 +1,9 @@
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint} from '@conform-to/zod'
 import {MultiplicationSignIcon} from '@hugeicons/react'
-import {Form, useNavigate} from '@remix-run/react'
 import {useQueryState} from 'nuqs'
 import {useRef} from 'react'
+import {Form, useNavigate} from 'react-router'
 import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
 import {useIsPending} from '~/utils/misc'
@@ -91,6 +91,7 @@ export function SearchForm({
 						className="z-10 absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-destructive transition-colors"
 						onClick={clearSearch}
 					>
+						<span className="sr-only">clear fields</span>
 						<MultiplicationSignIcon className="size-4" />
 					</button>
 				) : null}

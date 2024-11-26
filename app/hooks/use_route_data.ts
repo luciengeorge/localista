@@ -1,4 +1,4 @@
-import {useMatches} from '@remix-run/react'
+import {useMatches} from 'react-router'
 
 export const useRouteData = <T>(routeId: string): T | undefined => {
 	const matches = useMatches()

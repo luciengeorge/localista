@@ -1,5 +1,4 @@
-import {Outlet} from '@remix-run/react'
-import {type MetaFunction} from 'react-router'
+import {Outlet, type MetaFunction} from 'react-router'
 import {cn} from '~/utils/misc'
 
 export const meta: MetaFunction = () => []

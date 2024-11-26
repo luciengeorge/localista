@@ -1,6 +1,6 @@
-import {useLoaderData} from '@remix-run/react'
 import diff from 'arr-diff'
 import {useEffect, useRef, useState} from 'react'
+import {useLoaderData} from 'react-router'
 import {type loader as guestsLoader} from '~/routes/events+/$id+/guests'
 import {computeNewIds} from '~/utils/misc'
 import {GuestRow} from './guest_row'

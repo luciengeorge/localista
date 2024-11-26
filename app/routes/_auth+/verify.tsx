@@ -7,15 +7,13 @@ import {
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {generateTOTP, verifyTOTP} from '@epic-web/totp'
+import {REGEXP_ONLY_DIGITS} from 'input-otp'
+import {useRef} from 'react'
 import {
 	data,
 	useActionData,
 	useFetcher,
 	useSearchParams,
-} from '@remix-run/react'
-import {REGEXP_ONLY_DIGITS} from 'input-otp'
-import {useRef} from 'react'
-import {
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
 	type MetaFunction,
@@ -211,8 +209,9 @@ const validateRequest = serverOnly$(
 		if (submission.status !== 'success') {
 			return data(
 				{
+					status: 'error',
 					result: submission.reply(),
-				},
+				} as const,
 				{
 					status: submission.status === 'error' ? 400 : 200,
 					headers:
@@ -287,7 +286,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 				payload: Object.fromEntries(params) as Record<string, string>,
 				error: {} as Record<string, Array<string>>,
 			},
-		}
+		} as const
 	}
 	return validateRequest!(request, params)
 }
@@ -309,7 +308,7 @@ export default function Verify() {
 	const [form, fields] = useForm({
 		id: 'verify-form',
 		constraint: getZodConstraint(VerifySchema),
-		lastResult: actionData?.result,
+		lastResult: actionData?.status === 'error' ? actionData?.result : undefined,
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: VerifySchema})
 		},

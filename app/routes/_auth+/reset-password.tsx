@@ -1,10 +1,11 @@
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
-import {Form, useActionData} from '@remix-run/react'
 import {
 	data,
+	Form,
 	redirect,
+	useActionData,
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
 	type MetaFunction,
@@ -66,10 +67,11 @@ export const handleVerification = serverOnly$(
 		if (!user) {
 			return data(
 				{
+					status: 'error',
 					result: submission.reply({
 						formErrors: ['invalid code'],
 					}),
-				},
+				} as const,
 				{
 					status: 400,
 				},
@@ -120,8 +122,9 @@ export async function action({request}: ActionFunctionArgs) {
 	if (submission.status !== 'success') {
 		return data(
 			{
+				status: 'error',
 				result: submission.reply(),
-			},
+			} as const,
 			{
 				status: submission.status === 'error' ? 400 : 200,
 			},
@@ -153,7 +156,7 @@ export default function ResetPassword() {
 	const [form, fields] = useForm({
 		id: 'reset_password_form',
 		constraint: getZodConstraint(ResetPasswordSchema),
-		lastResult: actionData?.result,
+		lastResult: actionData?.status === 'error' ? actionData?.result : undefined,
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: ResetPasswordSchema})
 		},

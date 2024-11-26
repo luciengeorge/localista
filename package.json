@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "run-s build:*",
-    "build:remix": "remix vite:build",
+    "build:remix": "react-router build",
     "build:server": "tsx ./other/build-server.ts",
     "c": "npx @prismatools/console@latest",
     "console": "npx @prismatools/console@latest",
@@ -167,6 +167,7 @@
     "react-intl": "^6.6.8",
     "react-phone-number-input": "^3.4.3",
     "react-router": "^7.0.1",
+    "react-router-dom": "^7.0.1",
     "recharts": "^2.13.3",
     "remix-auth": "^3.7.0",
     "remix-auth-oauth2": "^2.3.0",

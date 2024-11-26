@@ -6,8 +6,9 @@ import {
 	redirect,
 	useActionData,
 	useSearchParams,
-} from '@remix-run/react'
-import {type ActionFunctionArgs, type LoaderFunctionArgs} from 'react-router'
+	type ActionFunctionArgs,
+	type LoaderFunctionArgs,
+} from 'react-router'
 import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
 import {VerificationEmail} from '~/components/emails/verification_email'
@@ -123,7 +124,7 @@ export default function Signup() {
 	const actionData = useActionData<typeof action>()
 	const [form, fields] = useForm({
 		constraint: getZodConstraint(SignupSchema),
-		lastResult: actionData?.result,
+		lastResult: actionData?.status === 'error' ? actionData?.result : undefined,
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: SignupSchema})
 		},

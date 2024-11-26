@@ -1,5 +1,8 @@
 import {setSessionData} from '@appsignal/nodejs'
 import {ErrorBoundary as AppsignalErrorBoundary} from '@appsignal/react'
+import {NuqsAdapter} from 'nuqs/adapters/remix'
+import posthog from 'posthog-js'
+import {useCallback, useEffect} from 'react'
 import {
 	data,
 	Outlet,
@@ -7,11 +10,6 @@ import {
 	useLoaderData,
 	useLocation,
 	useRouteError,
-} from '@remix-run/react'
-import {NuqsAdapter} from 'nuqs/adapters/remix'
-import posthog from 'posthog-js'
-import {useCallback, useEffect} from 'react'
-import {
 	type LinksFunction,
 	type LoaderFunctionArgs,
 	type MetaFunction,

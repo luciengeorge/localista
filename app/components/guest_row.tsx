@@ -7,11 +7,11 @@ import {
 	MailRemove02Icon,
 	MinusSignIcon,
 } from '@hugeicons/react'
-import {Link, useLoaderData} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {useQueryState} from 'nuqs'
 import {useCallback, useState} from 'react'
 import {parsePhoneNumber} from 'react-phone-number-input'
+import {Link, useLoaderData} from 'react-router'
 import {
 	serialize,
 	TabsSchema,

@@ -1,5 +1,5 @@
 import {Rsvp} from '@prisma/client'
-import {Link} from '@remix-run/react'
+import {Link} from 'react-router'
 import {Card} from '~/components/ui/card'
 import {type LoaderReturnType} from '~/routes/events+/$id+/guests'
 import {ContactAvatar} from './contact_avatar'

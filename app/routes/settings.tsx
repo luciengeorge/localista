@@ -3,7 +3,7 @@ import {
 	UserAccountIcon,
 	UserMultipleIcon,
 } from '@hugeicons/react'
-import {NavLink, Outlet, useLocation} from '@remix-run/react'
+import {NavLink, Outlet, useLocation} from 'react-router'
 import {cn} from '~/utils/misc'
 
 import type {MetaFunction} from 'react-router'
