@@ -1,5 +1,10 @@
 import {parseWithZod} from '@conform-to/zod'
-import { data, redirect, type ActionFunctionArgs, type LoaderFunctionArgs } from 'react-router';
+import {
+	data,
+	redirect,
+	type ActionFunctionArgs,
+	type LoaderFunctionArgs,
+} from 'react-router'
 import {z} from 'zod'
 import {VerificationEmail} from '~/components/emails/verification_email'
 import {prepareVerification} from '~/routes/_auth+/verify'

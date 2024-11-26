@@ -7,18 +7,19 @@ import {
 	TemplateType,
 	TimeRelation,
 } from '@prisma/client'
-import {
-    type ActionFunctionArgs,
-    data,
-    type LinksFunction,
-    type LoaderFunctionArgs,
-    type MetaFunction,
-} from 'react-router';
-import { Link, useLoaderData } from 'react-router';
 import {capitalCase} from 'change-case'
 import {isBefore} from 'date-fns'
 import {fromZonedTime} from 'date-fns-tz'
 import {useQueryState} from 'nuqs'
+import {
+	type ActionFunctionArgs,
+	data,
+	Link,
+	type LinksFunction,
+	type LoaderFunctionArgs,
+	type MetaFunction,
+	useLoaderData,
+} from 'react-router'
 import {match} from 'ts-pattern'
 import {z} from 'zod'
 import campaignFormStylesheetUrl from '~/assets/stylesheets/campaigns/form.css?url'

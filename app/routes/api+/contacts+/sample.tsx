@@ -1,5 +1,5 @@
 import {faker} from '@faker-js/faker'
-import { redirect, type ActionFunctionArgs } from 'react-router';
+import {redirect, type ActionFunctionArgs} from 'react-router'
 import {safeRedirect} from 'remix-utils/safe-redirect'
 import {EVENT_PATH_REGEX} from '~/routes/events+/$id+/index'
 import {requireUser} from '~/utils/auth.server'

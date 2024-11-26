@@ -1,9 +1,9 @@
 import {MinusSignIcon} from '@hugeicons/react'
 import {CustomFieldDataType} from '@prisma/client'
-import { Link } from 'react-router';
 import currency from 'currency.js'
 import {FormattedNumber} from 'react-intl'
 import {parsePhoneNumber} from 'react-phone-number-input'
+import {Link} from 'react-router'
 import {match} from 'ts-pattern'
 import {z} from 'zod'
 import {type EditableContact} from '~/routes/contacts+/__contact_form'

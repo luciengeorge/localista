@@ -1,5 +1,5 @@
-import { Link, useNavigate } from 'react-router';
 import {useCallback} from 'react'
+import {Link, useNavigate} from 'react-router'
 import {type CommandMenuGroupType} from './command_menu'
 import {CommandGroup, CommandItem} from './ui/command'
 import {useSidebar} from './ui/sidebar'

@@ -1,6 +1,6 @@
 import {parseWithZod} from '@conform-to/zod'
 import {Rsvp} from '@prisma/client'
-import { data, type ActionFunctionArgs } from 'react-router';
+import {data, type ActionFunctionArgs} from 'react-router'
 import {z} from 'zod'
 import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'

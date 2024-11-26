@@ -1,5 +1,5 @@
 import {invariantResponse} from '@epic-web/invariant'
-import { type ActionFunctionArgs } from 'react-router';
+import {type ActionFunctionArgs} from 'react-router'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 

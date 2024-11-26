@@ -1,5 +1,5 @@
-import { Await } from 'react-router';
 import {Suspense} from 'react'
+import {Await} from 'react-router'
 import {Skeleton} from './ui/skeleton'
 
 export function CountAsync({promise}: {promise: Promise<number> | null}) {

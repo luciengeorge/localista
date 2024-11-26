@@ -1,6 +1,6 @@
 import {invariantResponse} from '@epic-web/invariant'
-import { type ActionFunctionArgs } from 'react-router';
 import {capitalCase} from 'change-case'
+import {type ActionFunctionArgs} from 'react-router'
 import {safeRedirect} from 'remix-utils/safe-redirect'
 import {requireUser} from '~/utils/auth.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server'

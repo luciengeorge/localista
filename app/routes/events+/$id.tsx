@@ -1,7 +1,7 @@
-import { Outlet } from 'react-router';
+import {Outlet} from 'react-router'
 
 import {invariantResponse} from '@epic-web/invariant'
-import { type LoaderFunctionArgs } from 'react-router';
+import {type LoaderFunctionArgs} from 'react-router'
 import {action} from '~/routes/events+/$id+/index'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'

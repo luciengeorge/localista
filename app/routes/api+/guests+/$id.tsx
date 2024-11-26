@@ -1,5 +1,5 @@
-import { data, type LoaderFunctionArgs } from 'react-router';
 import * as QrCode from 'qrcode'
+import {data, type LoaderFunctionArgs} from 'react-router'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 

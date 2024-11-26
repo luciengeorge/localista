@@ -6,9 +6,9 @@ import {
 	ViewOffIcon,
 } from '@hugeicons/react'
 import {type CustomFieldDataType} from '@prisma/client'
-import { Link, useFetcher, useSearchParams } from 'react-router';
 import {capitalCase} from 'change-case'
 import {useCallback, useState} from 'react'
+import {Link, useFetcher, useSearchParams} from 'react-router'
 import {
 	TOGGLE_COLUMN_INTENT,
 	type action as contactsAction,

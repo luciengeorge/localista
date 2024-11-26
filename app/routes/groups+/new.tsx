@@ -1,10 +1,10 @@
-import { useNavigate } from 'react-router';
+import {useNavigate} from 'react-router'
 import {GroupForm, action} from '~/routes/groups+/__group_form'
 import {requireUser} from '~/utils/auth.server'
 
 import {UserGroupIcon} from '@hugeicons/react'
-import { type LoaderFunctionArgs, type MetaFunction } from 'react-router';
 import {useEffect, useState} from 'react'
+import {type LoaderFunctionArgs, type MetaFunction} from 'react-router'
 import {
 	Dialog,
 	DialogContent,

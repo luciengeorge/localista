@@ -1,4 +1,4 @@
-import { Links, Meta, Scripts, ScrollRestoration } from 'react-router';
+import {Links, Meta, Scripts, ScrollRestoration} from 'react-router'
 import {Toaster} from 'sonner'
 import {useNonce} from '~/providers/nonce_provider'
 import {cn} from '~/utils/misc'

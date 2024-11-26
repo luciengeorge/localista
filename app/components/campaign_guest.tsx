@@ -1,6 +1,6 @@
 import {Rsvp} from '@prisma/client'
-import { useSearchParams } from 'react-router';
 import pluralize from 'pluralize'
+import {useSearchParams} from 'react-router'
 import {type LoaderReturnType} from '~/routes/events+/$id+/campaign+/summary'
 import {cn} from '~/utils/misc'
 import {ContactAvatar} from './contact_avatar'

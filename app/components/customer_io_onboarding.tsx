@@ -7,7 +7,7 @@ import {
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {ArrowRight01Icon, SquareArrowUpRightIcon} from '@hugeicons/react'
 import {CustomerIoRegion} from '@prisma/client'
-import { Link, useFetcher, useLoaderData } from 'react-router';
+import {Link, useFetcher, useLoaderData} from 'react-router'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'

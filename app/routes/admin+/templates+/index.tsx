@@ -1,5 +1,5 @@
 import {Alert01Icon} from '@hugeicons/react'
-import { Link, useLoaderData } from 'react-router';
+import {Link, useLoaderData} from 'react-router'
 import {TemplateCard} from '~/components/template_card'
 import {Alert, AlertDescription, AlertTitle} from '~/components/ui/alert'
 import {buttonVariants} from '~/components/ui/button'

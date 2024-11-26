@@ -1,4 +1,4 @@
-import { createCookie } from 'react-router';
+import {createCookie} from 'react-router'
 import {CSRF, CSRFError} from 'remix-utils/csrf/server'
 
 const cookie = createCookie('csrf', {

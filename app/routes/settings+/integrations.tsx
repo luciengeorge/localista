@@ -1,6 +1,9 @@
 import {Mail02Icon} from '@hugeicons/react'
-import { type LoaderFunctionArgs, type MetaFunction } from 'react-router';
-import { useLoaderData } from 'react-router';
+import {
+	useLoaderData,
+	type LoaderFunctionArgs,
+	type MetaFunction,
+} from 'react-router'
 import {Connection} from '~/components/connection'
 import {H1} from '~/components/h1'
 import {CustomerIoIcon} from '~/components/icons/customer_io_icon'

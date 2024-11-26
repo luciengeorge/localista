@@ -1,4 +1,4 @@
-import { createCookieSessionStorage } from 'react-router';
+import {createCookieSessionStorage} from 'react-router'
 
 export const CRM_COOKIE_KEY = 'columns'
 export const CONTACTS_COOKIE_KEY = 'contactIds'

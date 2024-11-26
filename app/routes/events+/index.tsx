@@ -1,6 +1,10 @@
-import { type LoaderFunctionArgs, type MetaFunction } from 'react-router';
-import { Link, useLoaderData } from 'react-router';
 import {useQueryState} from 'nuqs'
+import {
+	Link,
+	useLoaderData,
+	type LoaderFunctionArgs,
+	type MetaFunction,
+} from 'react-router'
 import {z} from 'zod'
 import homebgAssetUrl from '~/assets/images/home_bg.svg?url'
 import {CountAsync} from '~/components/count_async'

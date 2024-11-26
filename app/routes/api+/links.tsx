@@ -1,5 +1,5 @@
-import { data, type LoaderFunctionArgs } from 'react-router';
 import ogs from 'open-graph-scraper'
+import {data, type LoaderFunctionArgs} from 'react-router'
 import {z} from 'zod'
 import {requireUser} from '~/utils/auth.server'
 

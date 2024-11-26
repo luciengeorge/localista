@@ -1,4 +1,9 @@
-import { type ActionFunctionArgs, data, type LoaderFunctionArgs, redirect } from 'react-router';
+import {
+	type ActionFunctionArgs,
+	data,
+	type LoaderFunctionArgs,
+	redirect,
+} from 'react-router'
 import {requireUser} from '~/utils/auth.server'
 import {combineHeaders, getReferrerRoute} from '~/utils/misc'
 

@@ -1,8 +1,8 @@
-import { useLoaderData, useNavigate } from 'react-router';
+import {useLoaderData, useNavigate} from 'react-router'
 
 import {invariantResponse} from '@epic-web/invariant'
-import { type LoaderFunctionArgs } from 'react-router';
 import {useCallback, useEffect, useState} from 'react'
+import {type LoaderFunctionArgs} from 'react-router'
 import {Dialog, DialogContent} from '~/components/ui/dialog'
 import {ContactForm, action} from '~/routes/contacts+/__contact_form'
 import {requireUser} from '~/utils/auth.server'

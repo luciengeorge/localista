@@ -1,6 +1,11 @@
 import {UserGroupIcon} from '@hugeicons/react'
-import { type LoaderFunctionArgs, type MetaFunction } from 'react-router';
-import { Link, Outlet, useLoaderData } from 'react-router';
+import {
+	Link,
+	Outlet,
+	useLoaderData,
+	type LoaderFunctionArgs,
+	type MetaFunction,
+} from 'react-router'
 import {Group} from '~/components/group'
 import {H1} from '~/components/h1'
 import {buttonVariants} from '~/components/ui/button'

@@ -1,8 +1,12 @@
 import {getLocalTimeZone} from '@internationalized/date'
-import { type LinksFunction, type LoaderFunctionArgs, type MetaFunction } from 'react-router';
-import { useLoaderData } from 'react-router';
 import {countries as countriesList} from 'countries-list'
 import moment from 'moment-timezone'
+import {
+	useLoaderData,
+	type LinksFunction,
+	type LoaderFunctionArgs,
+	type MetaFunction,
+} from 'react-router'
 import eventFormStylesheetUrl from '~/assets/stylesheets/events/form.css?url'
 import {requireUser} from '~/utils/auth.server.ts'
 import {getReferrerRoute} from '~/utils/misc.tsx'

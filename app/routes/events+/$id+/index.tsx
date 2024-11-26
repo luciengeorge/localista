@@ -4,19 +4,20 @@ import {
 	PinLocation03Icon,
 	SquareArrowUpRightIcon,
 } from '@hugeicons/react'
-import {
-    type ActionFunctionArgs,
-    type LinksFunction,
-    type LoaderFunctionArgs,
-    type MetaFunction,
-} from 'react-router';
-import { Link, useLoaderData } from 'react-router';
 import {google, ics, office365, outlook, yahoo} from 'calendar-link'
 import {createMapLink} from 'create-map-link'
 import {format, formatISO, isEqual, startOfDay} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import {convert} from 'html-to-text'
 import {useState} from 'react'
+import {
+	Link,
+	useLoaderData,
+	type ActionFunctionArgs,
+	type LinksFunction,
+	type LoaderFunctionArgs,
+	type MetaFunction,
+} from 'react-router'
 import calendarStylesheetUrl from '~/assets/stylesheets/calendar.css?url'
 import {Calendar} from '~/components/calendar'
 import {CalendarDropdown} from '~/components/calendar_dropdown'

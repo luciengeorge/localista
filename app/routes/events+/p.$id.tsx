@@ -1,12 +1,17 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {Alert01Icon, Settings02Icon, UnavailableIcon} from '@hugeicons/react'
 import {type EventConfig, Rsvp} from '@prisma/client'
-import { type LoaderFunctionArgs, type MetaFunction, redirect } from 'react-router';
-import { Link, useLoaderData } from 'react-router';
 import {isAfter} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import {convert} from 'html-to-text'
 import {useEffect, useState} from 'react'
+import {
+	Link,
+	type LoaderFunctionArgs,
+	type MetaFunction,
+	redirect,
+	useLoaderData,
+} from 'react-router'
 import coverAssetUrl from '~/assets/images/cover.png?url'
 import {EventTimeAndLocation} from '~/components/event_time_and_location'
 import {GuestAvatar} from '~/components/guest_avatar'

@@ -1,6 +1,6 @@
 import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
-import { type ActionFunctionArgs, data } from 'react-router';
+import {type ActionFunctionArgs, data} from 'react-router'
 import {z} from 'zod'
 import {requireUser} from '~/utils/auth.server'
 import {

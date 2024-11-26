@@ -1,7 +1,12 @@
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import { data, type ActionFunctionArgs, type MetaFunction } from 'react-router';
-import { Link, useActionData } from 'react-router';
+import {
+	data,
+	Link,
+	useActionData,
+	type ActionFunctionArgs,
+	type MetaFunction,
+} from 'react-router'
 import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
 import {ForgotPasswordEmail} from '~/components/emails/forgot_password_email.tsx'

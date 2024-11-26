@@ -1,4 +1,4 @@
-import { createCookieSessionStorage } from 'react-router';
+import {createCookieSessionStorage} from 'react-router'
 
 export const rsvpKey = 'rsvp'
 export const rsvpStorage = createCookieSessionStorage({

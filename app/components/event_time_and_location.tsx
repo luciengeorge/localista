@@ -1,10 +1,10 @@
 import {PinLocation03Icon, SquareArrowUpRightIcon} from '@hugeicons/react'
-import { Link, useLoaderData } from 'react-router';
 import {google, ics, office365, outlook, yahoo} from 'calendar-link'
 import {createMapLink} from 'create-map-link'
 import {format, formatISO, isEqual, startOfDay} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import {useState} from 'react'
+import {Link, useLoaderData} from 'react-router'
 import {
 	type RelativeFontSizeValues,
 	RelativeFontSizeValuesByType,

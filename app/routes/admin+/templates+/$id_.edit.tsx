@@ -1,7 +1,6 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {ArrowLeft01Icon} from '@hugeicons/react'
-import { type LoaderFunctionArgs } from 'react-router';
-import { Link, useLoaderData } from 'react-router';
+import {Link, useLoaderData, type LoaderFunctionArgs} from 'react-router'
 import {H1} from '~/components/h1'
 import {prisma} from '~/utils/db.server'
 import {TemplateForm, action} from './__template_form'

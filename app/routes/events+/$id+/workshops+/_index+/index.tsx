@@ -6,8 +6,14 @@ import {
 	PencilEdit01Icon,
 	PlusSignSquareIcon,
 } from '@hugeicons/react'
-import { type LoaderFunctionArgs, type MetaFunction } from 'react-router';
-import { Link, Outlet, useFetcher, useLoaderData } from 'react-router';
+import {
+	Link,
+	Outlet,
+	useFetcher,
+	useLoaderData,
+	type LoaderFunctionArgs,
+	type MetaFunction,
+} from 'react-router'
 import {EventFloatingMenu} from '~/components/event_floating_menu'
 import {H1} from '~/components/h1'
 import {

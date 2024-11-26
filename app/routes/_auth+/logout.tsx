@@ -1,4 +1,4 @@
-import { type ActionFunctionArgs, redirect } from 'react-router';
+import {type ActionFunctionArgs, redirect} from 'react-router'
 import {logout} from '~/utils/auth.server.ts'
 import {validatePostRequest} from '~/utils/forms.server'
 

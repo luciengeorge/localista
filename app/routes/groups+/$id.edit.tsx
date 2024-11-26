@@ -1,8 +1,12 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {UserGroupIcon} from '@hugeicons/react'
-import { type LoaderFunctionArgs, type MetaFunction } from 'react-router';
-import { useLoaderData, useNavigate } from 'react-router';
 import {useEffect, useState} from 'react'
+import {
+	useLoaderData,
+	useNavigate,
+	type LoaderFunctionArgs,
+	type MetaFunction,
+} from 'react-router'
 import {
 	Dialog,
 	DialogContent,

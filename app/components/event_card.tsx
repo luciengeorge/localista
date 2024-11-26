@@ -1,7 +1,7 @@
 import {PinLocation03Icon} from '@hugeicons/react'
-import { Link } from 'react-router';
 import {toZonedTime} from 'date-fns-tz'
 import {useState} from 'react'
+import {Link} from 'react-router'
 import {type LoaderReturnType} from '~/routes/events+/index.tsx'
 import {formatAddress} from '~/utils/event_address.ts'
 import {cn, formatTime, getAbbreviation} from '~/utils/misc.tsx'

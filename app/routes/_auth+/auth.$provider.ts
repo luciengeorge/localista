@@ -6,7 +6,11 @@ import {authenticator, requireUser} from '~/utils/auth.server.ts'
 import {getRedirectCookieHeader} from '~/utils/cookies/redirect-cookie.server.ts'
 import {getReferrerRoute} from '~/utils/misc'
 
-import { type ActionFunctionArgs, type LoaderFunctionArgs, redirect } from 'react-router';
+import {
+	type ActionFunctionArgs,
+	type LoaderFunctionArgs,
+	redirect,
+} from 'react-router'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {generateAuthenticationLink} from '~/utils/email_engine.server'
 

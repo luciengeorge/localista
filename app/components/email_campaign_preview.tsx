@@ -1,5 +1,5 @@
-import { Await, useLoaderData } from 'react-router';
 import {Suspense} from 'react'
+import {Await, useLoaderData} from 'react-router'
 import {
 	type LoaderReturnType,
 	type loader as campaignLoader,

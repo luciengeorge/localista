@@ -5,10 +5,10 @@ import {
 	ViewOffIcon,
 } from '@hugeicons/react'
 import {CustomFieldDataType, type CustomField} from '@prisma/client'
-import { useFetcher } from 'react-router';
 import diff from 'arr-diff'
 import {capitalCase} from 'change-case'
 import {useCallback, useEffect, useRef, useState} from 'react'
+import {useFetcher} from 'react-router'
 import {type EditableContact} from '~/routes/contacts+/__contact_form'
 import {
 	TOGGLE_COLUMN_INTENT,

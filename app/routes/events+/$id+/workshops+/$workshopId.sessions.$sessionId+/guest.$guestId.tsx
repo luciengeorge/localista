@@ -3,9 +3,9 @@ import {
 	MinusSignIcon,
 	MultiplicationSignIcon,
 } from '@hugeicons/react'
-import { Link, useFetcher, useLoaderData, useNavigate } from 'react-router';
 import {useEffect, useState} from 'react'
 import {parsePhoneNumber} from 'react-phone-number-input'
+import {Link, useFetcher, useLoaderData, useNavigate} from 'react-router'
 
 import {CustomContactPanelData} from '~/components/custom_contact_panel_data'
 import {Badge} from '~/components/ui/badge'
@@ -21,7 +21,7 @@ import {useBreakpoint} from '~/hooks/use_breakpoint'
 import {cn, formatDate} from '~/utils/misc'
 
 import {invariantResponse} from '@epic-web/invariant'
-import { type LoaderFunctionArgs } from 'react-router';
+import {type LoaderFunctionArgs} from 'react-router'
 import {ContactAvatar} from '~/components/contact_avatar'
 
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
