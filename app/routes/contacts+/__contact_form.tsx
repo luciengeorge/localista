@@ -146,11 +146,11 @@ export const action = serverOnly$(async function ({
 		schema: ContactFormSchema.transform(async (data, ctx) => {
 			const event = data.eventId
 				? await prisma.event.findUnique({
-						where: {id: data.eventId},
+						where: {id: data.eventId, clientId: client.id},
 						select: {id: true, clientId: true},
 					})
 				: null
-			if (event && event.clientId !== client.id) {
+			if (data.eventId && !event) {
 				ctx.addIssue({
 					path: [''],
 					message: 'Event not found',
@@ -161,23 +161,28 @@ export const action = serverOnly$(async function ({
 			const existingContact = data.contactId
 				? await prisma.contact.findUnique({
 						where: {id: data.contactId, clientId: client.id},
-						select: {id: true},
+						select: {id: true, email: true, instagramHandle: true},
 					})
 				: await prisma.contact.findFirst({
 						where: {
+							clientId: client.id,
 							OR: [
-								{email: data.email, clientId: client.id},
+								{email: data.email},
 								{
-									instagramHandle: data.instagramHandle,
-									clientId: client.id,
+									instagramHandle: data.instagramHandle || null,
 									NOT: {instagramHandle: null},
 								},
 							],
 						},
 						select: {
 							id: true,
+							email: true,
+							instagramHandle: true,
 						},
 					})
+			console.log(client)
+			console.log(data)
+			console.log(existingContact)
 			if (data.phone && !isValidPhoneNumber(data.phone)) {
 				ctx.addIssue({
 					path: ['phone'],
@@ -267,8 +272,9 @@ export const action = serverOnly$(async function ({
 	if (submission.status !== 'success') {
 		return data(
 			{
+				status: 'error',
 				result: submission.reply(),
-			},
+			} as const,
 			{
 				status: submission.status === 'error' ? 400 : 200,
 			},
@@ -276,7 +282,6 @@ export const action = serverOnly$(async function ({
 	}
 	const {id, customFields, eventId, contactId, event, ...rest} =
 		submission.value
-
 	await prisma
 		.$transaction(async tx => {
 			const contact = await tx.contact
@@ -296,17 +301,14 @@ export const action = serverOnly$(async function ({
 					},
 				})
 				.catch(async e => {
-					throw data(
-						{status: 'error', result: submission.reply()},
-						{
-							status: 500,
-							headers: await createToastHeaders({
-								status: 'error',
-								description: e.message,
-								title: 'Error',
-							}),
-						},
-					)
+					throw data({status: 'error', result: submission.reply()} as const, {
+						status: 500,
+						headers: await createToastHeaders({
+							status: 'error',
+							description: e.message,
+							title: 'Error',
+						}),
+					})
 				})
 
 			if (contact?.id && event?.id) {
@@ -350,22 +352,20 @@ export const action = serverOnly$(async function ({
 			)
 		})
 		.catch(async e => {
-			throw data(
-				{status: 'error', result: submission.reply()},
-				{
-					status: 500,
-					headers: await createToastHeaders({
-						status: 'error',
-						description: e.message,
-						title: 'Error',
-					}),
-				},
-			)
+			console.error(e)
+			throw data({status: 'error', result: submission.reply()} as const, {
+				status: 500,
+				headers: await createToastHeaders({
+					status: 'error',
+					description: e.message || 'An error occurred',
+					title: 'Error',
+				}),
+			})
 		})
 
 	if (event?.id) {
 		return await redirectWithToast(`/events/${eventId}/guests`, {
-			description: `Guest added successfully`,
+			description: 'Guest added successfully',
 			status: 'success',
 		})
 	}
