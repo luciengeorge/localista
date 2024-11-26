@@ -3,6 +3,7 @@ import {
 	Chatting01Icon,
 	HourglassIcon,
 	InboxDownloadIcon,
+	InformationCircleIcon,
 	PercentIcon,
 	PieChartIcon,
 	SaleTag01Icon,
@@ -14,6 +15,7 @@ import {Rsvp} from '@prisma/client'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {Link, useLoaderData} from '@remix-run/react'
 import {UsersIcon} from 'lucide-react'
+import pluralize from 'pluralize'
 import {
 	Customized,
 	Label,
@@ -307,7 +309,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		avgSessionDuration: number
 		avgSessionAttendance: number
 		totalUniqueAttendees: number
-		combinedSessionTime: number
+		combinedSessionDuration: number
 		sessions: {
 			id: string
 			host: SessionHost | null
@@ -356,7 +358,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 				})),
 			)
 			.unique().length,
-		combinedSessionTime: workshop.sessions.reduce(
+		combinedSessionDuration: workshop.sessions.reduce(
 			(acc, curr) =>
 				acc +
 				(curr.startedAt && curr.endedAt
@@ -401,7 +403,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		0,
 	)
 	const totalWorkshopSessionsDuration = workshopInfos.reduce(
-		(acc, curr) => acc + curr.combinedSessionTime,
+		(acc, curr) => acc + curr.combinedSessionDuration,
 		0,
 	)
 	const totalUniqueWorkshopAttendees = workshopInfos
@@ -814,12 +816,85 @@ export default function Dashboard() {
 								{workshopInfos.map(workshopInfo => (
 									<div
 										key={`workshop-${workshopInfo.id}`}
-										className="w-full flex items-center justify-between border bg-white rounded-md p-2"
+										className="group w-full flex items-center justify-between border bg-white rounded-md p-2"
 									>
 										<p className="font-heading text-foreground text-xl">
 											{workshopInfo.title}
 										</p>
-										<div className="flex items-center gap-x-3"></div>
+										<div className="flex items-center gap-x-3">
+											<Dialog>
+												<DialogTrigger className="w-fit outline-none">
+													<TooltipProvider>
+														<Tooltip>
+															<TooltipTrigger>
+																<Button
+																	type="button"
+																	variant="ghost"
+																	className="w-fit !text-sm !font-body !font-medium group-hover:!text-primary flex items-center gap-x-2"
+																>
+																	<InformationCircleIcon className="size-5" />
+																</Button>
+															</TooltipTrigger>
+															<TooltipContent>See workshop info</TooltipContent>
+														</Tooltip>
+													</TooltipProvider>
+												</DialogTrigger>
+												<DialogContent>
+													<DialogHeader>
+														<DialogTitle className="flex items-center gap-x-2">
+															Workshop - {workshopInfo.title}
+														</DialogTitle>
+														<DialogDescription>
+															{workshopInfo.sessions.length}{' '}
+															{pluralize(
+																'session',
+																workshopInfo.sessions.length,
+															)}
+														</DialogDescription>
+													</DialogHeader>
+													<ScrollArea className="max-h-[200px]">
+														<div className="grid grid-cols-2 gap-2">
+															<div className="p-2 rounded-lg bg-background border">
+																<p className="text-xs">
+																	Average Session Duration
+																</p>
+																<p className="text-lg font-medium">
+																	{formatTimeDuration(
+																		workshopInfo.avgSessionDuration,
+																	)}
+																</p>
+															</div>
+															<div className="p-2 rounded-lg bg-background border">
+																<p className="text-xs">
+																	Average Session Attendance
+																</p>
+																<p className="text-lg font-medium">
+																	{workshopInfo.avgSessionAttendance}
+																</p>
+															</div>
+															<div className="p-2 rounded-lg bg-background border">
+																<p className="text-xs">
+																	Combined Session Duration
+																</p>
+																<p className="text-lg font-medium">
+																	{formatTimeDuration(
+																		workshopInfo.combinedSessionDuration,
+																	)}
+																</p>
+															</div>
+															<div className="p-2 rounded-lg bg-background border">
+																<p className="text-xs">
+																	Total Unique Attendees
+																</p>
+																<p className="text-lg font-medium">
+																	{workshopInfo.totalUniqueAttendees}
+																</p>
+															</div>
+														</div>
+													</ScrollArea>
+												</DialogContent>
+											</Dialog>
+										</div>
 									</div>
 								))}
 							</div>
