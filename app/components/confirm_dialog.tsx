@@ -110,8 +110,8 @@ export function ConfirmDialog({
 						) : (
 							<Alert01Icon
 								className={cn('size-6', {
-									'text-red-600': variant === 'destructive',
-									'text-orange-600': variant === 'warning',
+									'text-destructive': variant === 'destructive',
+									'text-warning': variant === 'warning',
 								})}
 								aria-hidden="true"
 							/>

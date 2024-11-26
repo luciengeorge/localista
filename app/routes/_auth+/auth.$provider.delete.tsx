@@ -41,7 +41,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 						},
 					})
 					.catch(async () => {
-						throw await redirectWithToast('/settings', {
+						throw await redirectWithToast('/settings/integrations', {
 							status: 'error',
 							title: 'Error',
 							description: `Error disconnecting from ${providerName}`,

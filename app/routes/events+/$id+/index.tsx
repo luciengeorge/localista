@@ -31,6 +31,7 @@ import {MicrosoftIcon} from '~/components/icons/microsoft_icon'
 import {OutlookIcon} from '~/components/icons/outlook_icon'
 import {YahooIcon} from '~/components/icons/yahoo_icon'
 import {ShareEventDialog} from '~/components/share_event_dialog'
+import {Badge} from '~/components/ui/badge'
 import {Button, buttonVariants} from '~/components/ui/button'
 import {Separator} from '~/components/ui/separator'
 import {
@@ -39,6 +40,7 @@ import {
 	TooltipProvider,
 	TooltipTrigger,
 } from '~/components/ui/tooltip'
+import {sendEventCancelledEmailTask} from '~/tasks/send_event_cancelled_email_task'
 import {requireUser} from '~/utils/auth.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
@@ -151,20 +153,96 @@ export async function action({request, params}: ActionFunctionArgs) {
 	const {client} = await requireUser(request)
 	await validatePostRequest(request)
 
-	await prisma.event
-		.delete({
+	const event = await prisma.event
+		.update({
 			where: {id, clientId: client.id},
+			data: {cancelledAt: new Date()},
+			select: {
+				id: true,
+				startDate: true,
+				endDate: true,
+				title: true,
+				description: true,
+				externalLandingPageUrl: true,
+				timezone: true,
+				client: {
+					select: {
+						id: true,
+						slug: true,
+						defaultEmailAccount: {
+							select: {
+								email: true,
+								accountId: true,
+								user: {
+									select: {
+										firstName: true,
+										lastName: true,
+									},
+								},
+							},
+						},
+					},
+				},
+				user: {
+					select: {
+						firstName: true,
+						lastName: true,
+						email: true,
+					},
+				},
+				address: {
+					select: {
+						street: true,
+						street2: true,
+						city: true,
+						state: true,
+						postalCode: true,
+						country: true,
+						latitude: true,
+						longitude: true,
+					},
+				},
+				guests: {
+					select: {
+						id: true,
+						contact: {
+							select: {
+								email: true,
+								firstName: true,
+								lastName: true,
+							},
+						},
+					},
+				},
+				image: {
+					select: {
+						id: true,
+						variants: {
+							select: {url: true},
+						},
+					},
+				},
+			},
 		})
 		.catch(async () => {
 			throw await redirectWithToast('/events', {
 				status: 'error',
-				description: 'Failed to delete the event',
+				description: 'Failed to cancel the event',
 			})
 		})
 
+	await sendEventCancelledEmailTask.batchTrigger(
+		event.guests.map(guest => ({
+			payload: {
+				guest,
+				event,
+			},
+		})),
+	)
+
 	return await redirectWithToast('/events', {
 		status: 'success',
-		description: 'The event has been successfully deleted',
+		description: 'The event has been successfully cancelled',
 	})
 }
 
@@ -183,9 +261,10 @@ export default function EventPDP() {
 	const beginningStartDate = startOfDay(startDate)
 	const beginningEndDate = startOfDay(endDate)
 	const sameDay = isEqual(beginningStartDate, beginningEndDate)
-	const formatString = "MMM do 'at' h:mm a"
-	const formattedStartDate = format(startDate, formatString)
-	const formattedEndDate = format(endDate, formatString)
+	const formattedStartDate = format(startDate, 'iiii, MMM do')
+	const formattedEndDate = format(endDate, 'MMM do')
+	const formattedStartTime = format(startDate, 'h:mm a')
+	const formattedEndTime = format(endDate, 'h:mm a')
 
 	const mapLink = createMapLink('search', {
 		provider: 'google',
@@ -249,30 +328,54 @@ export default function EventPDP() {
 								<H1 className="mb-0 font-unbounded text-3xl sm:text-4xl md:text-5xl text-ellipsis overflow-hidden text-wrap">
 									{event.title}
 								</H1>
-								<TooltipProvider>
-									<Tooltip>
-										<TooltipTrigger asChild>
-											<Button
-												type="button"
-												variant="link-destructive"
-												size="icon"
-												className="p-0 bg-accent text-destructive group focus:outline-none text-xs shrink-0"
-												onClick={() => setOpen(true)}
-											>
-												<span className="sr-only">Cancel event</span>
-												<Cancel01Icon className="size-6" />
-											</Button>
-										</TooltipTrigger>
-										<TooltipContent>Cancel event</TooltipContent>
-									</Tooltip>
-								</TooltipProvider>
-								<ConfirmDeleteDialog
-									id={event.id}
-									open={open}
-									setOpen={setOpen}
-									resource="event"
-								/>
+								{event.cancelledAt ? null : (
+									<>
+										<TooltipProvider>
+											<Tooltip>
+												<TooltipTrigger asChild>
+													<Button
+														type="button"
+														variant="link-destructive"
+														size="icon"
+														className="p-0 bg-accent text-destructive group focus:outline-none text-xs shrink-0"
+														onClick={() => setOpen(true)}
+													>
+														<span className="sr-only">Cancel event</span>
+														<Cancel01Icon className="size-6" />
+													</Button>
+												</TooltipTrigger>
+												<TooltipContent>Cancel event</TooltipContent>
+											</Tooltip>
+										</TooltipProvider>
+										<ConfirmDeleteDialog
+											id={event.id}
+											open={open}
+											setOpen={setOpen}
+											resource="event"
+											title="Cancel this event?"
+											description="Are you sure you want to cancel this event? This action is irreversible and will notify all guests of the cancellation."
+											action="Cancel event"
+											cancelText="Keep event"
+										/>
+									</>
+								)}
 							</div>
+							<Badge
+								className="w-fit"
+								variant={
+									event.cancelledAt
+										? 'destructive'
+										: event.draft
+											? 'secondary'
+											: 'success'
+								}
+							>
+								{event.cancelledAt
+									? 'cancelled'
+									: event.draft
+										? 'draft'
+										: 'live'}
+							</Badge>
 
 							<div className="grid grid-cols-8 gap-3 h-min">
 								<div
@@ -294,13 +397,18 @@ export default function EventPDP() {
 										/>
 										<div className="flex flex-col justify-center">
 											{sameDay ? (
-												<p className="text-base font-heading uppercase font-semibold">{`${formattedStartDate} ${getAbbreviation(event.timezone)}`}</p>
+												<>
+													<p className="text-base font-heading uppercase font-semibold">
+														{formattedStartDate}
+													</p>
+													<p className="text-sm text-muted-foreground font-heading uppercase font-semibold">{`${formattedStartTime} - ${formattedEndTime} ${getAbbreviation(event.timezone)}`}</p>
+												</>
 											) : (
 												<>
 													<p className="text-base font-heading uppercase font-semibold">
-														{`${formattedStartDate} ${getAbbreviation(event.timezone)}`}
+														{formattedStartDate}
 													</p>
-													<p className="text-base font-heading uppercase font-semibold">{`${formattedEndDate} ${getAbbreviation(event.timezone)}`}</p>
+													<p className="text-sm text-muted-foreground font-heading uppercase font-semibold">{`${formattedStartTime} - ${formattedEndDate}, ${formattedEndTime} ${getAbbreviation(event.timezone)}`}</p>
 												</>
 											)}
 										</div>
@@ -386,7 +494,7 @@ export default function EventPDP() {
 					</div>
 				</div>
 				<div className="lg:col-span-3">
-					<EventActions eventId={event.id} guestCount={event._count.guests} />
+					<EventActions />
 				</div>
 				<EventFloatingMenu
 					eventId={event.id}

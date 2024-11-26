@@ -49,6 +49,7 @@ type ScheduleEmailTaskPayload = {
 		| 'startDate'
 		| 'endDate'
 		| 'externalLandingPageUrl'
+		| 'cancelledAt'
 	> & {
 		address: Pick<
 			Address,
@@ -66,7 +67,7 @@ export const scheduleEmailTask = task({
 	id: 'schedule-email',
 	run: async ({guest, event, user}: ScheduleEmailTaskPayload) => {
 		if (!guest.contact.email) return
-
+		if (event.cancelledAt) return
 		for (const communication of guest.communications) {
 			const template = communication.template
 			const sendAt = await computeSendAt({

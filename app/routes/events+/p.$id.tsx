@@ -1,5 +1,5 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {Alert01Icon, Settings02Icon} from '@hugeicons/react'
+import {Alert01Icon, Settings02Icon, UnavailableIcon} from '@hugeicons/react'
 import {type EventConfig, Rsvp} from '@prisma/client'
 import {
 	type LoaderFunctionArgs,
@@ -196,6 +196,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			description: true,
 			externalLandingPageUrl: true,
 			externalRsvpUrl: true,
+			cancelledAt: true,
 			address: {
 				select: {
 					street: true,
@@ -438,7 +439,16 @@ export default function PublicEvent() {
 									)}
 								</AspectRatio>
 							</div>
-							{event.externalRsvpUrl ? (
+							{event.cancelledAt ? (
+								<Button variant="secondary" disabled type="button">
+									Event cancelled <UnavailableIcon />
+								</Button>
+							) : past ? null : event.capacity &&
+							  event.guests.length >= event.capacity ? (
+								<Button variant="primary" disabled>
+									event sold out
+								</Button>
+							) : event.externalRsvpUrl ? (
 								<Link
 									to={event.externalRsvpUrl}
 									target="_blank"
@@ -446,11 +456,6 @@ export default function PublicEvent() {
 								>
 									RSVP
 								</Link>
-							) : past ? null : event.capacity &&
-							  event.guests.length >= event.capacity ? (
-								<Button variant="primary" disabled>
-									event sold out
-								</Button>
 							) : (
 								<RsvpForm eventConfig={eventConfig} />
 							)}
