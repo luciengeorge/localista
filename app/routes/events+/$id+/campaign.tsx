@@ -93,6 +93,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		select: {
 			id: true,
 			title: true,
+			cancelledAt: true,
 			_count: {select: {guests: true}},
 		},
 	})
@@ -114,7 +115,11 @@ export default function Campaign() {
 	return (
 		<>
 			<Outlet />
-			<EventFloatingMenu eventId={event.id} guestCount={event._count.guests} />
+			<EventFloatingMenu
+				eventId={event.id}
+				guestCount={event._count.guests}
+				cancelled={!!event.cancelledAt}
+			/>
 		</>
 	)
 }

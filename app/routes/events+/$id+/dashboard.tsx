@@ -115,6 +115,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			clientId: true,
 			campaignSentAt: true,
 			endDate: true,
+			cancelledAt: true,
 			_count: {
 				select: {guests: true},
 			},
@@ -295,7 +296,11 @@ export default function Dashboard() {
 
 	return (
 		<div className="space-y-3 grow">
-			<EventFloatingMenu eventId={event.id} guestCount={event._count.guests} />
+			<EventFloatingMenu
+				eventId={event.id}
+				guestCount={event._count.guests}
+				cancelled={!!event.cancelledAt}
+			/>
 			<h3 className="text-lg sm:text-xl">
 				<Link
 					to={`/events/${event.id}`}

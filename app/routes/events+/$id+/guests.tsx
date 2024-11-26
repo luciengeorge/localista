@@ -130,6 +130,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			id: true,
 			title: true,
 			campaignSentAt: true,
+			cancelledAt: true,
 		},
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
@@ -567,7 +568,11 @@ export default function Guests() {
 					)}
 				</div>
 			</div>
-			<EventFloatingMenu eventId={event.id} guestCount={guests.length} />
+			<EventFloatingMenu
+				eventId={event.id}
+				guestCount={guests.length}
+				cancelled={!!event.cancelledAt}
+			/>
 			<GuestDetailsSheet />
 			<Outlet />
 		</>
