@@ -228,6 +228,10 @@ app.use((req, res, next) => {
 		'/api',
 	]
 	if (req.method !== 'GET' && req.method !== 'HEAD') {
+		if (req.path.includes('/api/webhooks')) {
+			return generalRateLimit(req, res, next)
+		}
+
 		if (strongPaths.some(p => req.path.includes(p))) {
 			return strongestRateLimit(req, res, next)
 		}
