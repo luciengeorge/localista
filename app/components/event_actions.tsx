@@ -1,5 +1,4 @@
 import {Link, useLoaderData} from '@remix-run/react'
-import {useIsMobile} from '~/hooks/use-mobile'
 import {type loader as eventLoader} from '~/routes/events+/$id+/index'
 import {cn} from '~/utils/misc'
 import {BroadcastIcon} from './icons/broadcast_icon'
@@ -19,7 +18,6 @@ import {
 } from './ui/tooltip'
 
 export function EventActions() {
-	const isMobile = useIsMobile()
 	const {event} = useLoaderData<typeof eventLoader>()
 	const eventId = event.id
 	const guestCount = event._count.guests
@@ -105,7 +103,7 @@ export function EventActions() {
 										<h6
 											className={cn(
 												'mb-0 !leading-4 !text-base font-semibold',
-												!event.cancelledAt ? 'group-hover:text-primary' : null,
+												{'group-hover:text-primary': !event.cancelledAt},
 											)}
 										>
 											Manage guest list
@@ -119,18 +117,39 @@ export function EventActions() {
 								<Separator />
 
 								<div className="relative">
-									<div className="px-6 py-8 flex items-center justify-between gap-3 w-full h-full relative group rounded-b-xl hover:bg-secondary-100">
-										<Link
-											to={`/events/${eventId}/workshops`}
-											className="p-0 w-full absolute inset-0"
-											prefetch="intent"
-										>
-											<span className="sr-only">Manage Workshops</span>
-										</Link>
+									<div
+										className={cn(
+											'px-6 py-8 flex items-center gap-3 w-full h-full relative group',
+											event.cancelledAt
+												? 'cursor-not-allowed opacity-50'
+												: 'hover:bg-secondary-100',
+										)}
+									>
+										{event.cancelledAt ? null : (
+											<Link
+												to={`/events/${eventId}/workshops`}
+												className="p-0 w-full absolute inset-0"
+												prefetch="intent"
+											>
+												<span className="sr-only">Manage Workshops</span>
+											</Link>
+										)}
 										<div className="flex items-center gap-3">
-											<BroadcastIcon className="size-12 [&>path]:fill-primary" />
+											<BroadcastIcon
+												className={cn(
+													'size-12',
+													event.cancelledAt
+														? '[&>path]:fill-secondary-200'
+														: '[&>path]:fill-primary',
+												)}
+											/>
 											<div className="flex flex-col justify-center">
-												<h6 className="mb-0 !leading-4 !text-base font-semibold group-hover:text-primary">
+												<h6
+													className={cn(
+														'mb-0 !leading-4 !text-base font-semibold',
+														{'group-hover:text-primary': !event.cancelledAt},
+													)}
+												>
 													Manage Workshops
 												</h6>
 												<span className="text-secondary-700">
@@ -165,18 +184,20 @@ export function EventActions() {
 											<RocketIcon
 												className={cn(
 													'[&>path#fire]:fill-secondary-200 size-12',
-													guestCount > 0 && !event.cancelledAt
-														? '[&>path#fire]:fill-primary'
-														: null,
+													{
+														'[&>path#fire]:fill-primary':
+															guestCount > 0 && !event.cancelledAt,
+													},
 												)}
 											/>
 											<div className="flex flex-col justify-center">
 												<h6
 													className={cn(
 														'mb-0 !leading-4 !text-base font-semibold',
-														guestCount > 0 && !event.cancelledAt
-															? 'group-hover:text-primary'
-															: null,
+														{
+															'group-hover:text-primary':
+																guestCount > 0 && !event.cancelledAt,
+														},
 													)}
 												>
 													Send invitations
@@ -214,18 +235,20 @@ export function EventActions() {
 											<DashboardIcon
 												className={cn(
 													'[&>path.graphLine]:stroke-white [&>path#background]:fill-secondary-200 size-12',
-													guestCount > 0 && !event.cancelledAt
-														? '[&>path.graphLine]:stroke-white [&>path#background]:fill-primary'
-														: null,
+													{
+														'[&>path.graphLine]:stroke-white [&>path#background]:fill-primary':
+															guestCount > 0 && !event.cancelledAt,
+													},
 												)}
 											/>
 											<div className="flex flex-col justify-center">
 												<h6
 													className={cn(
 														'mb-0 !leading-4 !text-base font-semibold',
-														guestCount > 0 && !event.cancelledAt
-															? 'group-hover:text-primary'
-															: null,
+														{
+															'group-hover:text-primary':
+																guestCount > 0 && !event.cancelledAt,
+														},
 													)}
 												>
 													Analytics Dashboard
@@ -243,7 +266,7 @@ export function EventActions() {
 					</TooltipTrigger>
 
 					<TooltipContent
-						side={isMobile ? 'top' : 'bottom'}
+						side="bottom"
 						className="border-black hidden lg:flex items-center gap-2"
 					>
 						<TooltipArrow className="fill-black" width={20} height={10} />
