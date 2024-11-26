@@ -8,6 +8,7 @@ import posthog from 'posthog-js'
 import {startTransition, StrictMode, useEffect} from 'react'
 import {hydrateRoot} from 'react-dom/client'
 import {IntlProvider} from 'react-intl'
+import '~/utils/globals'
 
 function PosthogInit() {
 	useEffect(() => {

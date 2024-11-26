@@ -22,6 +22,7 @@ import {useCallback, useEffect, useRef, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {z} from 'zod'
 import {ConfirmDialog} from '~/components/confirm_dialog'
+import {EventFloatingMenu} from '~/components/event_floating_menu'
 import {GuestQRScanner} from '~/components/guest_qr_scanner'
 import {H1} from '~/components/h1'
 import {SearchForm} from '~/components/search_form'
@@ -164,6 +165,12 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 						select: {
 							id: true,
 							endDate: true,
+							cancelledAt: true,
+							_count: {
+								select: {
+									guests: true,
+								},
+							},
 						},
 					},
 				},
@@ -207,6 +214,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	})
 
 	invariantResponse(session, 'Session not found', {status: 404})
+
+	const eventCancelled = session.workshop.event.cancelledAt !== null
 
 	const sessionStarted = session.startedAt !== null
 	const sessionEnded = session.endedAt !== null
@@ -258,6 +267,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		sessionEnded,
 		eventEnded,
 		sessionDuration,
+		eventCancelled,
 	}
 }
 
@@ -274,6 +284,7 @@ export default function SessionRoute() {
 		guests,
 		sessionNumber,
 		sessionDuration,
+		eventCancelled,
 	} = useLoaderData<typeof loader>()
 	const sessionDurationLive = useRef(sessionDuration)
 	const csrfToken = useAuthenticityToken()
@@ -665,6 +676,11 @@ export default function SessionRoute() {
 				onScan={processGuestIdScan}
 			/>
 			<Outlet />
+			<EventFloatingMenu
+				eventId={session.workshop.event.id}
+				guestCount={session.workshop.event._count.guests}
+				cancelled={eventCancelled}
+			/>
 		</>
 	)
 }
