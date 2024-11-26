@@ -54,6 +54,7 @@ import {
 	TooltipProvider,
 	TooltipTrigger,
 } from '~/components/ui/tooltip'
+import {present, unique} from '~/utils/array'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {formatTimeDuration} from '~/utils/misc'
@@ -324,18 +325,19 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const workshopInfos: WorkshopInfo[] = eventWorkshops.map(workshop => ({
 		id: workshop.id,
 		title: workshop.title,
-		hosts: workshop.sessions
-			.map(s =>
-				s.host
-					? {
-							userId: s.host.id,
-							firstName: s.host.firstName,
-							lastName: s.host.lastName,
-						}
-					: null,
-			)
-			.present()
-			.unique(),
+		hosts: unique(
+			present(
+				workshop.sessions.map(s =>
+					s.host
+						? {
+								userId: s.host.id,
+								firstName: s.host.firstName,
+								lastName: s.host.lastName,
+							}
+						: null,
+				),
+			),
+		),
 		avgSessionDuration: Math.round(
 			workshop.sessions.reduce(
 				(acc, curr) =>
@@ -352,15 +354,15 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 				0,
 			) / workshop.sessions.length,
 		),
-		totalUniqueAttendees: workshop.sessions
-			.map(s =>
+		totalUniqueAttendees: unique(
+			workshop.sessions.map(s =>
 				s.attendances.map(a => ({
 					id: a.guest.contact.id,
 					firstName: a.guest.contact.firstName,
 					lastName: a.guest.contact.lastName,
 				})),
-			)
-			.unique().length,
+			),
+		).length,
 		combinedSessionDuration: workshop.sessions.reduce(
 			(acc, curr) =>
 				acc +
@@ -409,10 +411,11 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		(acc, curr) => acc + curr.combinedSessionDuration,
 		0,
 	)
-	const totalUniqueWorkshopAttendees = workshopInfos
-		.map(workshop => workshop.sessions.map(s => s.attendees))
-		.flat(3)
-		.unique().length
+	const totalUniqueWorkshopAttendees = unique(
+		workshopInfos
+			.map(workshop => workshop.sessions.map(s => s.attendees))
+			.flat(3),
+	).length
 
 	const workshopEngagementRate = handleNaN(
 		Math.round((totalUniqueWorkshopAttendees / attendedNumber) * 100),
