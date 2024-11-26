@@ -281,7 +281,10 @@ export const action = serverOnly$(async function ({
 		.$transaction(async tx => {
 			const contact = await tx.contact
 				.upsert({
-					where: {clientId_email: {clientId: client.id, email: rest.email}},
+					where:
+						id === '__new_contact__'
+							? {clientId_email: {clientId: client.id, email: rest.email}}
+							: {id},
 					create: {
 						...rest,
 						client: {connect: {id: client.id}},

@@ -91,6 +91,9 @@ export async function loader({request}: LoaderFunctionArgs) {
 				},
 			},
 		},
+		orderBy: {
+			startDate: 'desc',
+		},
 	})
 	const cancelledEventCount = prisma.event
 		.count({

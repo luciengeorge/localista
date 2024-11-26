@@ -350,7 +350,7 @@ export default function EventPDP() {
 									setOpen={setOpen}
 									resource="event"
 									title="Cancel this event?"
-									description="Are you sure you want to cancel this event? This action will notify all guests of the cancellation."
+									description="Are you sure you want to cancel this event? This action is irreversible and will notify all guests of the cancellation."
 									action="Cancel event"
 									cancelText="Keep event"
 								/>

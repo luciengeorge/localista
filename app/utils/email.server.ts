@@ -85,7 +85,7 @@ export async function sendEmail({
 		})
 		const data = await response.json()
 		const parsedData = resendSuccessSchema.safeParse(data)
-
+		console.log('resend', parsedData)
 		if (response.ok && parsedData.success) {
 			return {
 				status: 'success',
