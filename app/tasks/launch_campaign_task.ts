@@ -17,6 +17,7 @@ export const launchCampaignTask = task({
 				endDate: true,
 				externalLandingPageUrl: true,
 				cancelledAt: true,
+				timezone: true,
 				client: {
 					select: {
 						slug: true,
