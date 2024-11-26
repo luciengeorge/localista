@@ -127,6 +127,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 
 	invariantResponse(event, 'Event not found', {status: 404})
 
+	const eventCancelled = event.cancelledAt !== null
+
 	const eventFinished = new Date() > event.endDate
 
 	const guests = await prisma.guest.findMany({
@@ -438,6 +440,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		totalWorkshopSessionsDuration,
 		totalUniqueWorkshopAttendees,
 		workshopEngagementRate,
+		eventCancelled,
 	}
 }
 
@@ -463,6 +466,7 @@ export default function Dashboard() {
 		totalWorkshopSessionsDuration,
 		totalUniqueWorkshopAttendees,
 		workshopEngagementRate,
+		eventCancelled,
 	} = useLoaderData<typeof loader>()
 
 	return (
@@ -904,7 +908,11 @@ export default function Dashboard() {
 				</div>
 			</div>
 
-			<EventFloatingMenu eventId={event.id} guestCount={event._count.guests} />
+			<EventFloatingMenu
+				eventId={event.id}
+				guestCount={event._count.guests}
+				cancelled={eventCancelled}
+			/>
 		</>
 	)
 }
