@@ -12,7 +12,7 @@ export type BadgeVariant =
 	| 'destructive'
 
 const badgeVariants = cva(
-	'inline-flex items-center rounded-md font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2',
+	'inline-flex items-center rounded-md font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 font-heading uppercase',
 	{
 		variants: {
 			variant: {
