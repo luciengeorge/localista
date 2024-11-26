@@ -9,7 +9,8 @@
     "remix.env.d.ts",
     "trigger.config.ts",
     "vite.config.ts",
-    "validate-env.ts"
+    "validate-env.ts",
+    "types/array.d.ts"
   ],
   "compilerOptions": {
     "lib": ["DOM", "DOM.Iterable", "ES2022"],
