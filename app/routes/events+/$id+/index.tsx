@@ -31,6 +31,7 @@ import {MicrosoftIcon} from '~/components/icons/microsoft_icon'
 import {OutlookIcon} from '~/components/icons/outlook_icon'
 import {YahooIcon} from '~/components/icons/yahoo_icon'
 import {ShareEventDialog} from '~/components/share_event_dialog'
+import {Badge} from '~/components/ui/badge'
 import {Button, buttonVariants} from '~/components/ui/button'
 import {Separator} from '~/components/ui/separator'
 import {
@@ -354,6 +355,22 @@ export default function EventPDP() {
 									cancelText="Keep event"
 								/>
 							</div>
+							<Badge
+								className="w-fit"
+								variant={
+									event.cancelledAt
+										? 'destructive'
+										: event.draft
+											? 'secondary'
+											: 'success'
+								}
+							>
+								{event.cancelledAt
+									? 'cancelled'
+									: event.draft
+										? 'draft'
+										: 'live'}
+							</Badge>
 
 							<div className="grid grid-cols-8 gap-3 h-min">
 								<div
@@ -472,7 +489,7 @@ export default function EventPDP() {
 					</div>
 				</div>
 				<div className="lg:col-span-3">
-					<EventActions eventId={event.id} guestCount={event._count.guests} />
+					<EventActions />
 				</div>
 				<EventFloatingMenu
 					eventId={event.id}

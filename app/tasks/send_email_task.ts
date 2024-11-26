@@ -54,6 +54,7 @@ type SendEmailTaskPayload = {
 		| 'startDate'
 		| 'endDate'
 		| 'externalLandingPageUrl'
+		| 'cancelledAt'
 	> & {
 		address: Pick<
 			Address,
@@ -75,6 +76,7 @@ export const sendEmailTask = task({
 	id: 'send-email',
 	run: async ({guest, event, template, user}: SendEmailTaskPayload) => {
 		if (!user?.emailAccount) return
+		if (event.cancelledAt) return
 
 		try {
 			const renderedHtml = Mustache.render(template.body, {

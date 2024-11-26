@@ -16,6 +16,7 @@ export const launchCampaignTask = task({
 				startDate: true,
 				endDate: true,
 				externalLandingPageUrl: true,
+				cancelledAt: true,
 				client: {
 					select: {
 						slug: true,
@@ -94,7 +95,7 @@ export const launchCampaignTask = task({
 			},
 		})
 
-		if (!event) return
+		if (!event || event.cancelledAt) return
 		if (!user) return
 
 		await scheduleEmailTask.batchTriggerAndWait(

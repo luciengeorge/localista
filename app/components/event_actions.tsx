@@ -1,5 +1,6 @@
-import {Link} from '@remix-run/react'
+import {Link, useLoaderData} from '@remix-run/react'
 import {useIsMobile} from '~/hooks/use-mobile'
+import {type loader as eventLoader} from '~/routes/events+/$id+/index'
 import {cn} from '~/utils/misc'
 import {BroadcastIcon} from './icons/broadcast_icon'
 import {DashboardIcon} from './icons/dashboard_icon'
@@ -17,18 +18,16 @@ import {
 	TooltipTrigger,
 } from './ui/tooltip'
 
-export function EventActions({
-	eventId,
-	guestCount,
-}: {
-	eventId: string
-	guestCount: number
-}) {
+export function EventActions() {
 	const isMobile = useIsMobile()
+	const {event} = useLoaderData<typeof eventLoader>()
+	const eventId = event.id
+	const guestCount = event._count.guests
+
 	return (
 		<>
 			<TooltipProvider>
-				<Tooltip open={guestCount === 0}>
+				<Tooltip open={guestCount === 0 || Boolean(event.cancelledAt)}>
 					<TooltipTrigger asChild>
 						<div className="relative z-10">
 							<Card
@@ -36,18 +35,37 @@ export function EventActions({
             after:absolute after:-z-[2] after:top-2 after:left-2 after:right-[-8px]
             after:bottom-[-8px] after:bg-accent after:border after:rounded-xl"
 							>
-								<div className="px-6 py-8 flex items-center gap-3 w-full h-full relative group rounded-t-xl hover:bg-secondary-100">
-									<Link
-										to={`/events/p/${eventId}`}
-										className="p-0 w-full absolute inset-0"
-										prefetch="intent"
-										target="_blank"
-									>
-										<span className="sr-only">Edit RSVP page</span>
-									</Link>
-									<PageIcon className="fill-primary size-12" />
+								<div
+									className={cn(
+										'px-6 py-8 flex items-center gap-3 w-full h-full relative group rounded-t-xl',
+										event.cancelledAt
+											? 'cursor-not-allowed opacity-50'
+											: 'hover:bg-secondary-100',
+									)}
+								>
+									{event.cancelledAt ? null : (
+										<Link
+											to={`/events/p/${eventId}`}
+											className="p-0 w-full absolute inset-0"
+											prefetch="intent"
+											target="_blank"
+										>
+											<span className="sr-only">Edit RSVP page</span>
+										</Link>
+									)}
+									<PageIcon
+										className={cn(
+											'size-12',
+											event.cancelledAt ? 'fill-secondary-200' : 'fill-primary',
+										)}
+									/>
 									<div className="flex flex-col justify-center">
-										<h6 className="group-hover:text-primary mb-0 !leading-4 !text-base font-semibold">
+										<h6
+											className={cn(
+												'mb-0 !leading-4 !text-base font-semibold',
+												{'group-hover:text-primary': !event.cancelledAt},
+											)}
+										>
 											Edit RSVP page
 										</h6>
 										<span className="text-secondary-700">
@@ -58,17 +76,38 @@ export function EventActions({
 
 								<Separator />
 
-								<div className="px-6 py-8 flex items-center gap-3 w-full h-full relative group hover:bg-secondary-100">
-									<Link
-										to={`/events/${eventId}/guests`}
-										className="p-0 w-full absolute inset-0"
-										prefetch="intent"
-									>
-										<span className="sr-only">Manage guest list</span>
-									</Link>
-									<EnvelopePlusIcon className="fill-primary size-12" />
+								<div
+									className={cn(
+										'px-6 py-8 flex items-center gap-3 w-full h-full relative group',
+										event.cancelledAt
+											? 'cursor-not-allowed opacity-50'
+											: 'hover:bg-secondary-100',
+									)}
+								>
+									{event.cancelledAt ? null : (
+										<Link
+											to={`/events/${eventId}/guests`}
+											className="p-0 w-full absolute inset-0"
+											prefetch="intent"
+										>
+											<span className="sr-only">Manage guest list</span>
+										</Link>
+									)}
+									<EnvelopePlusIcon
+										className={cn(
+											'size-12',
+											!event.cancelledAt
+												? 'fill-primary'
+												: 'fill-secondary-200',
+										)}
+									/>
 									<div className="flex flex-col justify-center">
-										<h6 className="group-hover:text-primary mb-0 !leading-4 !text-base font-semibold">
+										<h6
+											className={cn(
+												'mb-0 !leading-4 !text-base font-semibold',
+												!event.cancelledAt ? 'group-hover:text-primary' : null,
+											)}
+										>
 											Manage guest list
 										</h6>
 										<span className="text-secondary-700">
@@ -108,12 +147,12 @@ export function EventActions({
 									<div
 										className={cn(
 											'px-6 py-8 flex items-center justify-between gap-3 w-full h-full relative group',
-											guestCount > 0
+											guestCount > 0 && !event.cancelledAt
 												? 'hover:bg-secondary-100'
 												: 'cursor-not-allowed opacity-50',
 										)}
 									>
-										{guestCount > 0 ? (
+										{guestCount > 0 && !event.cancelledAt ? (
 											<Link
 												to={`/events/${eventId}/campaign`}
 												className="p-0 w-full absolute inset-0"
@@ -126,14 +165,18 @@ export function EventActions({
 											<RocketIcon
 												className={cn(
 													'[&>path#fire]:fill-secondary-200 size-12',
-													guestCount > 0 ? '[&>path#fire]:fill-primary' : null,
+													guestCount > 0 && !event.cancelledAt
+														? '[&>path#fire]:fill-primary'
+														: null,
 												)}
 											/>
 											<div className="flex flex-col justify-center">
 												<h6
 													className={cn(
 														'mb-0 !leading-4 !text-base font-semibold',
-														guestCount > 0 ? 'group-hover:text-primary' : null,
+														guestCount > 0 && !event.cancelledAt
+															? 'group-hover:text-primary'
+															: null,
 													)}
 												>
 													Send invitations
@@ -153,12 +196,12 @@ export function EventActions({
 									<div
 										className={cn(
 											'px-6 py-8 flex items-center justify-between gap-3 w-full h-full relative group rounded-b-xl',
-											guestCount > 0
+											guestCount > 0 && !event.cancelledAt
 												? 'hover:bg-secondary-100'
 												: 'cursor-not-allowed opacity-50',
 										)}
 									>
-										{guestCount > 0 ? (
+										{guestCount > 0 && !event.cancelledAt ? (
 											<Link
 												to={`/events/${eventId}/dashboard`}
 												className="p-0 w-full absolute inset-0"
@@ -171,7 +214,7 @@ export function EventActions({
 											<DashboardIcon
 												className={cn(
 													'[&>path.graphLine]:stroke-white [&>path#background]:fill-secondary-200 size-12',
-													guestCount > 0
+													guestCount > 0 && !event.cancelledAt
 														? '[&>path.graphLine]:stroke-white [&>path#background]:fill-primary'
 														: null,
 												)}
@@ -180,7 +223,9 @@ export function EventActions({
 												<h6
 													className={cn(
 														'mb-0 !leading-4 !text-base font-semibold',
-														guestCount > 0 ? 'group-hover:text-primary' : null,
+														guestCount > 0 && !event.cancelledAt
+															? 'group-hover:text-primary'
+															: null,
 													)}
 												>
 													Analytics Dashboard
@@ -202,8 +247,10 @@ export function EventActions({
 						className="border-black hidden lg:flex items-center gap-2"
 					>
 						<TooltipArrow className="fill-black" width={20} height={10} />
-						<LockIcon /> Add guests to your event to access the analytics
-						dashboard
+						<LockIcon />{' '}
+						{event.cancelledAt
+							? 'Event cancelled'
+							: 'Add guests to your event to access the analytics dashboard'}
 					</TooltipContent>
 				</Tooltip>
 			</TooltipProvider>

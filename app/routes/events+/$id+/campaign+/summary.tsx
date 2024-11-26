@@ -78,7 +78,7 @@ export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 }
 
 export async function loader({request, params}: LoaderFunctionArgs) {
-	const {user} = await requireUser(request)
+	const {user, client} = await requireUser(request)
 	const eventId = params.id
 	const url = new URL(request.url)
 	const guestId = url.searchParams.get('guestId')
@@ -88,7 +88,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	invariantResponse(eventId, 'No event id provided', {status: 400})
 
 	const event = await prisma.event.findUnique({
-		where: {id: eventId},
+		where: {id: eventId, clientId: client.id, cancelledAt: null},
 		select: {
 			id: true,
 			campaignSentAt: true,
@@ -291,7 +291,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 	invariantResponse(eventId, 'No event id provided', {status: 400})
 
 	const event = await prisma.event.findUnique({
-		where: {id: eventId, campaignSentAt: null},
+		where: {id: eventId, campaignSentAt: null, cancelledAt: null},
 		select: {id: true},
 	})
 	invariantResponse(event, 'You are not authorized', {status: 401})
