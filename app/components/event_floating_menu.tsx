@@ -208,7 +208,7 @@ export function EventFloatingMenu({
 						</TooltipTrigger>
 						<TooltipContent
 							side="top"
-							className="border-black flex items-center gap-2"
+							className="border-black lg:hidden flex items-center gap-2"
 						>
 							<TooltipArrow className="fill-black" width={20} height={10} />
 							<LockIcon /> Event cancelled
