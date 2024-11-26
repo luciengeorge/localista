@@ -408,309 +408,306 @@ export default function Dashboard() {
 	} = useLoaderData<typeof loader>()
 
 	return (
-		<div className="space-y-3 grow">
-			<EventFloatingMenu eventId={event.id} guestCount={event._count.guests} />
-			<h3 className="text-lg sm:text-xl">
-				<Link
-					to={`/events/${event.id}`}
-					className="flex items-center gap-1 font-semibold text-lg"
-				>
-					{event.title}
-				</Link>
-			</h3>
-			<H1>Dashboard</H1>
+		<>
+			<div className="flex flex-col gap-y-4">
+				<H1>Dashboard</H1>
 
-			{!eventFinished ? <></> : null}
+				{!eventFinished ? <></> : null}
 
-			<div className="grid gap-4 md:grid-cols-2 lg:grid-cols-6 xl:grid-cols-5">
-				<Card className="lg:col-span-2 xl:col-span-1 flex flex-col justify-between">
-					<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-						<CardTitle className="text-sm font-medium">
-							Total Attendance
-						</CardTitle>
-						<UsersIcon />
-					</CardHeader>
-					<CardContent>
-						<div className="text-2xl font-bold">{attendedNumber}</div>
-					</CardContent>
-				</Card>
-				<Card className="lg:col-span-2 xl:col-span-1 flex flex-col justify-between">
-					<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-						<CardTitle className="text-sm font-medium">% RSVP'd</CardTitle>
-						<InboxDownloadIcon />
-					</CardHeader>
-					<CardContent>
-						<div className="text-2xl font-bold">{rsvpRate}%</div>
-					</CardContent>
-				</Card>
-				<Card className="md:col-span-2 xl:col-span-1 flex flex-col justify-between">
-					<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-						<CardTitle className="text-sm font-medium">
-							Average time to RSVP
-						</CardTitle>
-						<Watch01Icon />
-					</CardHeader>
-					<CardContent>
-						<div className="text-2xl font-bold">
-							{formatTimeDuration(averageTimeToRsvp) || 'N/A'}
-						</div>
-					</CardContent>
-				</Card>
-				<Card className="lg:col-span-3 xl:col-span-1 flex flex-col justify-between">
-					<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-						<CardTitle className="text-sm font-medium">% No Shows</CardTitle>
-						<PercentIcon />
-					</CardHeader>
-					<CardContent>
-						<div className="text-2xl font-bold">{noShowRate}%</div>
-					</CardContent>
-				</Card>
-				<Card className="lg:col-span-3 xl:col-span-1 flex flex-col justify-between">
-					<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-						<CardTitle className="text-sm font-medium">No Shows</CardTitle>
-						<UserRemove02Icon />
-					</CardHeader>
-					<CardContent>
-						<div className="text-2xl font-bold">{noShowNumber}</div>
-					</CardContent>
-				</Card>
-			</div>
-			<div className="grid gap-4 grid-cols-7">
-				<Card className="col-span-7 lg:col-span-3 xl:col-span-2">
-					<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-						<CardTitle>RSVP's</CardTitle>
-						<PieChartIcon />
-					</CardHeader>
-					<CardContent className="flex-1 pb-0">
-						<ResponsiveContainer width="100%" height={350}>
-							<ChartContainer
-								config={{
-									YES: {
-										label: 'Going',
-									},
-									MAYBE: {
-										label: 'Maybe',
-									},
-									NO: {
-										label: 'Not Going',
-									},
-								}}
-								className="mx-auto aspect-square max-h-[250px]"
-							>
-								<PieChart>
-									<ChartTooltip
-										cursor={false}
-										content={<ChartTooltipContent hideLabel />}
-									/>
-									<Pie
-										data={[
-											{
-												rsvped: 'YES',
-												count: rsvpedYesCount,
-												fill: '#34d399',
-											},
-											{
-												rsvped: 'MAYBE',
-												count: rsvpedMaybeCount,
-												fill: '#9ca3af',
-											},
-											{
-												rsvped: 'NO',
-												count: rsvpedNoCount,
-												fill: '#ef4444',
-											},
-										]}
-										dataKey="count"
-										nameKey="rsvped"
-										innerRadius="50%"
-										strokeWidth={5}
-									>
-										<Label
-											content={({viewBox}) => {
-												if (viewBox && 'cx' in viewBox && 'cy' in viewBox) {
-													return (
-														<text
-															x={viewBox.cx}
-															y={viewBox.cy}
-															textAnchor="middle"
-															dominantBaseline="middle"
-														>
-															<tspan
+				<div className="grid gap-4 md:grid-cols-2 lg:grid-cols-6 xl:grid-cols-5">
+					<Card className="lg:col-span-2 xl:col-span-1 flex flex-col justify-between">
+						<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+							<CardTitle className="text-sm font-medium">
+								Total Attendance
+							</CardTitle>
+							<UsersIcon />
+						</CardHeader>
+						<CardContent>
+							<div className="text-2xl font-bold">{attendedNumber}</div>
+						</CardContent>
+					</Card>
+					<Card className="lg:col-span-2 xl:col-span-1 flex flex-col justify-between">
+						<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+							<CardTitle className="text-sm font-medium">% RSVP'd</CardTitle>
+							<InboxDownloadIcon />
+						</CardHeader>
+						<CardContent>
+							<div className="text-2xl font-bold">{rsvpRate}%</div>
+						</CardContent>
+					</Card>
+					<Card className="md:col-span-2 xl:col-span-1 flex flex-col justify-between">
+						<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+							<CardTitle className="text-sm font-medium">
+								Average time to RSVP
+							</CardTitle>
+							<Watch01Icon />
+						</CardHeader>
+						<CardContent>
+							<div className="text-2xl font-bold">
+								{formatTimeDuration(averageTimeToRsvp) || 'N/A'}
+							</div>
+						</CardContent>
+					</Card>
+					<Card className="lg:col-span-3 xl:col-span-1 flex flex-col justify-between">
+						<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+							<CardTitle className="text-sm font-medium">% No Shows</CardTitle>
+							<PercentIcon />
+						</CardHeader>
+						<CardContent>
+							<div className="text-2xl font-bold">{noShowRate}%</div>
+						</CardContent>
+					</Card>
+					<Card className="lg:col-span-3 xl:col-span-1 flex flex-col justify-between">
+						<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+							<CardTitle className="text-sm font-medium">No Shows</CardTitle>
+							<UserRemove02Icon />
+						</CardHeader>
+						<CardContent>
+							<div className="text-2xl font-bold">{noShowNumber}</div>
+						</CardContent>
+					</Card>
+				</div>
+				<div className="grid gap-4 grid-cols-7">
+					<Card className="col-span-7 lg:col-span-3 xl:col-span-2">
+						<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+							<CardTitle>RSVP's</CardTitle>
+							<PieChartIcon />
+						</CardHeader>
+						<CardContent className="flex-1 pb-0">
+							<ResponsiveContainer width="100%" height={350}>
+								<ChartContainer
+									config={{
+										YES: {
+											label: 'Going',
+										},
+										MAYBE: {
+											label: 'Maybe',
+										},
+										NO: {
+											label: 'Not Going',
+										},
+									}}
+									className="mx-auto aspect-square max-h-[250px]"
+								>
+									<PieChart>
+										<ChartTooltip
+											cursor={false}
+											content={<ChartTooltipContent hideLabel />}
+										/>
+										<Pie
+											data={[
+												{
+													rsvped: 'YES',
+													count: rsvpedYesCount,
+													fill: '#34d399',
+												},
+												{
+													rsvped: 'MAYBE',
+													count: rsvpedMaybeCount,
+													fill: '#9ca3af',
+												},
+												{
+													rsvped: 'NO',
+													count: rsvpedNoCount,
+													fill: '#ef4444',
+												},
+											]}
+											dataKey="count"
+											nameKey="rsvped"
+											innerRadius="50%"
+											strokeWidth={5}
+										>
+											<Label
+												content={({viewBox}) => {
+													if (viewBox && 'cx' in viewBox && 'cy' in viewBox) {
+														return (
+															<text
 																x={viewBox.cx}
 																y={viewBox.cy}
-																className="fill-foreground text-3xl font-bold"
+																textAnchor="middle"
+																dominantBaseline="middle"
 															>
-																{rsvpCount}/{guestCount}
-															</tspan>
-															<tspan
-																x={viewBox.cx}
-																y={(viewBox.cy || 0) + 24}
-																className="fill-muted-foreground"
-															>
-																Guests RSVP'd
-															</tspan>
-														</text>
-													)
-												}
+																<tspan
+																	x={viewBox.cx}
+																	y={viewBox.cy}
+																	className="fill-foreground text-3xl font-bold"
+																>
+																	{rsvpCount}/{guestCount}
+																</tspan>
+																<tspan
+																	x={viewBox.cx}
+																	y={(viewBox.cy || 0) + 24}
+																	className="fill-muted-foreground"
+																>
+																	Guests RSVP'd
+																</tspan>
+															</text>
+														)
+													}
+												}}
+											/>
+										</Pie>
+										<Customized
+											component={() => {
+												return rsvpCount === 0 ? (
+													<Text
+														style={{transform: `translate(50%, 50%)`}}
+														x={0}
+														textAnchor="middle"
+														verticalAnchor="middle"
+														fontSize={14}
+													>
+														No data available
+													</Text>
+												) : null
 											}}
 										/>
-									</Pie>
-									<Customized
-										component={() => {
-											return rsvpCount === 0 ? (
-												<Text
-													style={{transform: `translate(50%, 50%)`}}
-													x={0}
-													textAnchor="middle"
-													verticalAnchor="middle"
-													fontSize={14}
-												>
-													No data available
-												</Text>
-											) : null
-										}}
-									/>
-								</PieChart>
-							</ChartContainer>
-						</ResponsiveContainer>
-					</CardContent>
-				</Card>
-				<Card className="col-span-7 lg:col-span-4 xl:col-span-5">
-					<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-						<div>
-							<CardTitle>Conversations</CardTitle>
-							<CardDescription>
-								{salesPersonsInfos.length > 0 ? (
-									<>See conversation info by salesperson below</>
-								) : (
-									<>No conversations found</>
-								)}
-							</CardDescription>
-						</div>
-						<SaleTag01Icon />
-					</CardHeader>
-					<CardContent>
-						{salesPersonsInfos.map(salesPersonInfo => (
-							<div
-								key={`salesperson-${salesPersonInfo.id}`}
-								className="group w-full flex items-center justify-between border bg-white rounded-md p-2"
-							>
-								<p className="font-heading text-foreground">
-									{salesPersonInfo.firstName + ' ' + salesPersonInfo.lastName}
-								</p>
-								<div className="flex items-center gap-x-3">
+									</PieChart>
+								</ChartContainer>
+							</ResponsiveContainer>
+						</CardContent>
+					</Card>
+					<Card className="col-span-7 lg:col-span-4 xl:col-span-5">
+						<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+							<div>
+								<CardTitle>Conversations</CardTitle>
+								<CardDescription>
+									{salesPersonsInfos.length > 0 ? (
+										<>See conversation info by salesperson below</>
+									) : (
+										<>No conversations found</>
+									)}
+								</CardDescription>
+							</div>
+							<SaleTag01Icon />
+						</CardHeader>
+						<CardContent>
+							{salesPersonsInfos.map(salesPersonInfo => (
+								<div
+									key={`salesperson-${salesPersonInfo.id}`}
+									className="group w-full flex items-center justify-between border bg-white rounded-md p-2"
+								>
+									<p className="font-heading text-foreground">
+										{salesPersonInfo.firstName + ' ' + salesPersonInfo.lastName}
+									</p>
 									<div className="flex items-center gap-x-3">
-										<TooltipProvider>
-											<Tooltip>
-												<TooltipTrigger>
-													<HourglassIcon className="size-5" />
-												</TooltipTrigger>
-												<TooltipContent>
-													Average conversation duration
-												</TooltipContent>
-											</Tooltip>
-										</TooltipProvider>
-										<p className="text-sm font-medium min-w-[50px]">
-											{formatTimeDuration(
-												salesPersonInfo.avgConversationDuration,
-											)}
-										</p>
-									</div>
-
-									<Dialog>
-										<DialogTrigger className="w-fit outline-none">
+										<div className="flex items-center gap-x-3">
 											<TooltipProvider>
 												<Tooltip>
 													<TooltipTrigger>
-														<Button
-															type="button"
-															variant="ghost"
-															className="w-fit !text-sm !font-body !font-medium group-hover:!text-primary flex items-center gap-x-2"
-														>
-															{salesPersonInfo.conversationCount}
-															<Chatting01Icon className="size-5" />
-														</Button>
+														<HourglassIcon className="size-5" />
 													</TooltipTrigger>
-													<TooltipContent>See conversations</TooltipContent>
+													<TooltipContent>
+														Average conversation duration
+													</TooltipContent>
 												</Tooltip>
 											</TooltipProvider>
-										</DialogTrigger>
-										<DialogContent>
-											<DialogHeader>
-												<DialogTitle className="flex items-center gap-x-2">
-													{salesPersonInfo.firstName +
-														' ' +
-														salesPersonInfo.lastName}
-													{"'s "}
-													Conversations
-												</DialogTitle>
-												<DialogDescription>
-													See conversation info by guest below
-												</DialogDescription>
-											</DialogHeader>
-											<ScrollArea className="max-h-[200px]">
-												<div className="w-full flex flex-col">
-													{salesPersonInfo.guestConversationsInfos.map(
-														guestConversationInfo => (
-															<Link
-																to={`/contacts?contactId=${guestConversationInfo.contactId}`}
-																target="_blank"
-																key={`guest-${guestConversationInfo.guestId}`}
-																className="group flex items-center justify-between font-body !text-foreground hover:bg-secondary-100 rounded-md p-2"
-															>
-																<p className="font-heading text-foreground group-hover:text-primary">
-																	{guestConversationInfo.firstName +
-																		' ' +
-																		guestConversationInfo.lastName}
-																</p>
-																<div className="flex items-center gap-x-3">
-																	<div className="flex items-center gap-x-3">
-																		<TooltipProvider>
-																			<Tooltip>
-																				<TooltipTrigger>
-																					<Chatting01Icon className="size-5" />
-																				</TooltipTrigger>
-																				<TooltipContent>
-																					Total conversations with guest
-																				</TooltipContent>
-																			</Tooltip>
-																		</TooltipProvider>
-																		<p className="font-medium w-[25px]">
-																			{guestConversationInfo.conversationCount}
-																		</p>
-																	</div>
+											<p className="text-sm font-medium min-w-[50px]">
+												{formatTimeDuration(
+													salesPersonInfo.avgConversationDuration,
+												)}
+											</p>
+										</div>
 
+										<Dialog>
+											<DialogTrigger className="w-fit outline-none">
+												<TooltipProvider>
+													<Tooltip>
+														<TooltipTrigger>
+															<Button
+																type="button"
+																variant="ghost"
+																className="w-fit !text-sm !font-body !font-medium group-hover:!text-primary flex items-center gap-x-2"
+															>
+																{salesPersonInfo.conversationCount}
+																<Chatting01Icon className="size-5" />
+															</Button>
+														</TooltipTrigger>
+														<TooltipContent>See conversations</TooltipContent>
+													</Tooltip>
+												</TooltipProvider>
+											</DialogTrigger>
+											<DialogContent>
+												<DialogHeader>
+													<DialogTitle className="flex items-center gap-x-2">
+														{salesPersonInfo.firstName +
+															' ' +
+															salesPersonInfo.lastName}
+														{"'s "}
+														Conversations
+													</DialogTitle>
+													<DialogDescription>
+														See conversation info by guest below
+													</DialogDescription>
+												</DialogHeader>
+												<ScrollArea className="max-h-[200px]">
+													<div className="w-full flex flex-col">
+														{salesPersonInfo.guestConversationsInfos.map(
+															guestConversationInfo => (
+																<Link
+																	to={`/contacts?contactId=${guestConversationInfo.contactId}`}
+																	target="_blank"
+																	key={`guest-${guestConversationInfo.guestId}`}
+																	className="group flex items-center justify-between font-body !text-foreground hover:bg-secondary-100 rounded-md p-2"
+																>
+																	<p className="font-heading text-foreground group-hover:text-primary">
+																		{guestConversationInfo.firstName +
+																			' ' +
+																			guestConversationInfo.lastName}
+																	</p>
 																	<div className="flex items-center gap-x-3">
-																		<TooltipProvider>
-																			<Tooltip>
-																				<TooltipTrigger>
-																					<HourglassIcon className="size-5" />
-																				</TooltipTrigger>
-																				<TooltipContent>
-																					Combined conversation duration
-																				</TooltipContent>
-																			</Tooltip>
-																		</TooltipProvider>
-																		<p className="font-medium min-w-[50px]">
-																			{formatTimeDuration(
-																				guestConversationInfo.totalConversationDuration,
-																			)}
-																		</p>
+																		<div className="flex items-center gap-x-3">
+																			<TooltipProvider>
+																				<Tooltip>
+																					<TooltipTrigger>
+																						<Chatting01Icon className="size-5" />
+																					</TooltipTrigger>
+																					<TooltipContent>
+																						Total conversations with guest
+																					</TooltipContent>
+																				</Tooltip>
+																			</TooltipProvider>
+																			<p className="font-medium w-[25px]">
+																				{
+																					guestConversationInfo.conversationCount
+																				}
+																			</p>
+																		</div>
+
+																		<div className="flex items-center gap-x-3">
+																			<TooltipProvider>
+																				<Tooltip>
+																					<TooltipTrigger>
+																						<HourglassIcon className="size-5" />
+																					</TooltipTrigger>
+																					<TooltipContent>
+																						Combined conversation duration
+																					</TooltipContent>
+																				</Tooltip>
+																			</TooltipProvider>
+																			<p className="font-medium min-w-[50px]">
+																				{formatTimeDuration(
+																					guestConversationInfo.totalConversationDuration,
+																				)}
+																			</p>
+																		</div>
 																	</div>
-																</div>
-															</Link>
-														),
-													)}
-												</div>
-											</ScrollArea>
-										</DialogContent>
-									</Dialog>
+																</Link>
+															),
+														)}
+													</div>
+												</ScrollArea>
+											</DialogContent>
+										</Dialog>
+									</div>
 								</div>
-							</div>
-						))}
-					</CardContent>
-				</Card>
+							))}
+						</CardContent>
+					</Card>
+				</div>
 			</div>
-		</div>
+
+			<EventFloatingMenu eventId={event.id} guestCount={event._count.guests} />
+		</>
 	)
 }
