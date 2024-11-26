@@ -1,4 +1,4 @@
-import {data, type LoaderFunctionArgs} from '@remix-run/node'
+import { data, type LoaderFunctionArgs } from 'react-router';
 import * as QrCode from 'qrcode'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'

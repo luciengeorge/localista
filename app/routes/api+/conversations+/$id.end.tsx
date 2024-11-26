@@ -1,5 +1,5 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {data, type ActionFunctionArgs} from '@remix-run/node'
+import { data, type ActionFunctionArgs } from 'react-router';
 import {requireUser} from '~/utils/auth.server'
 import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'

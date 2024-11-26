@@ -4,7 +4,7 @@ import {
 	QuoteUpIcon,
 	Tick01Icon,
 } from '@hugeicons/react'
-import {useFetcher} from '@remix-run/react'
+import { useFetcher } from 'react-router';
 import {parseAsBoolean, useQueryState} from 'nuqs'
 import {useEffect, useRef} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'

@@ -1,7 +1,7 @@
 import {getFormProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {Relativeness, type TemplateType} from '@prisma/client'
-import {useFetcher, useLoaderData} from '@remix-run/react'
+import { useFetcher, useLoaderData } from 'react-router';
 import {format} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'

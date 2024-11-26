@@ -1,8 +1,4 @@
-import {
-	type ActionFunctionArgs,
-	data,
-	type LoaderFunctionArgs,
-} from '@remix-run/node'
+import { type ActionFunctionArgs, data, type LoaderFunctionArgs } from 'react-router';
 import {createHmac, timingSafeEqual} from 'crypto'
 import {
 	EMAIL_PROVIDER_NAME,

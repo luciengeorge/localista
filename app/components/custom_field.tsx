@@ -1,6 +1,6 @@
 import {MinusSignIcon} from '@hugeicons/react'
 import {CustomFieldDataType} from '@prisma/client'
-import {Link} from '@remix-run/react'
+import { Link } from 'react-router';
 import currency from 'currency.js'
 import {FormattedNumber} from 'react-intl'
 import {parsePhoneNumber} from 'react-phone-number-input'

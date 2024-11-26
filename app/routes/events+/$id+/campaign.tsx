@@ -1,7 +1,7 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {Mail01Icon} from '@hugeicons/react'
-import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
-import {Outlet, useLoaderData} from '@remix-run/react'
+import { type LoaderFunctionArgs, type MetaFunction } from 'react-router';
+import { Outlet, useLoaderData } from 'react-router';
 import {EventFloatingMenu} from '~/components/event_floating_menu'
 import {InstagramIcon} from '~/components/icons/instagram_icon'
 import {LinkedinIcon} from '~/components/icons/linkedin_icon'

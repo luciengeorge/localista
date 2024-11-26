@@ -18,12 +18,11 @@ import {
 	type CustomField,
 	type Tag,
 } from '@prisma/client'
-import {type ActionFunctionArgs} from '@remix-run/node'
-import {Link, data, useActionData} from '@remix-run/react'
 import {AnimatePresence, motion} from 'framer-motion'
 import {ParseError, parsePhoneNumber} from 'libphonenumber-js/min'
 import {isValidPhoneNumber} from 'react-phone-number-input'
 import 'react-phone-number-input/style.css'
+import {Link, data, useActionData, type ActionFunctionArgs} from 'react-router'
 import {useSpinDelay} from 'spin-delay'
 import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
@@ -267,8 +266,9 @@ export const action = serverOnly$(async function ({
 	if (submission.status !== 'success') {
 		return data(
 			{
+				status: 'error',
 				result: submission.reply(),
-			},
+			} as const,
 			{
 				status: submission.status === 'error' ? 400 : 200,
 			},
@@ -397,7 +397,7 @@ export function ContactForm({
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: ContactFormSchema})
 		},
-		lastResult: actionData?.result,
+		lastResult: actionData?.status === 'error' ? actionData.result : undefined,
 		defaultValue: {
 			contactId: contact?.id,
 			preferredCommunicationChannel:

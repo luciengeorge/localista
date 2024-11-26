@@ -8,7 +8,7 @@ import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {InformationCircleIcon} from '@hugeicons/react'
 import {Editor} from '@maily-to/core'
 import {type Communication, type Template} from '@prisma/client'
-import {useFetcher, useLoaderData} from '@remix-run/react'
+import { useFetcher, useLoaderData } from 'react-router';
 import DragHandle from '@tiptap-pro/extension-drag-handle'
 import {type Editor as TiptapEditor} from '@tiptap/core'
 import {capitalCase} from 'change-case'

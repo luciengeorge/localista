@@ -1,4 +1,4 @@
-import {Link, useNavigate} from '@remix-run/react'
+import { Link, useNavigate } from 'react-router';
 import {useCallback} from 'react'
 import {type CommandMenuGroupType} from './command_menu'
 import {CommandGroup, CommandItem} from './ui/command'

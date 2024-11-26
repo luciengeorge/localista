@@ -1,5 +1,5 @@
 import {Alert01Icon} from '@hugeicons/react'
-import {Form} from '@remix-run/react'
+import { Form } from 'react-router';
 import {capitalCase, sentenceCase} from 'change-case'
 import {AnimatePresence, motion, useAnimation} from 'framer-motion'
 import {useId, useRef, useState} from 'react'

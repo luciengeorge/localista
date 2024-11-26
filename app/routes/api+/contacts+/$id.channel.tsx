@@ -1,12 +1,7 @@
 import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
 import {Channel} from '@prisma/client'
-import {
-	type ActionFunctionArgs,
-	data,
-	type LoaderFunctionArgs,
-	redirect,
-} from '@remix-run/node'
+import { type ActionFunctionArgs, data, type LoaderFunctionArgs, redirect } from 'react-router';
 import {z} from 'zod'
 import {requireUser} from '~/utils/auth.server'
 import {createToastHeaders} from '~/utils/cookies/toast.server'

@@ -6,12 +6,8 @@ import {
 	type ContactImageVariant,
 	type GroupMember,
 } from '@prisma/client'
-import {
-	type ActionFunctionArgs,
-	type LoaderFunctionArgs,
-	type MetaFunction,
-} from '@remix-run/node'
-import {Link, Outlet, useLoaderData} from '@remix-run/react'
+import { type ActionFunctionArgs, type LoaderFunctionArgs, type MetaFunction } from 'react-router';
+import { Link, Outlet, useLoaderData } from 'react-router';
 import {capitalCase} from 'change-case'
 import {useState} from 'react'
 import {ConfirmDeleteDialog} from '~/components/confirm_delete_dialog'

@@ -9,13 +9,8 @@ import {
 	TextFirstlineLeftIcon,
 	UnavailableIcon,
 } from '@hugeicons/react'
-import {
-	type ActionFunctionArgs,
-	data,
-	type LoaderFunctionArgs,
-	type MetaFunction,
-} from '@remix-run/node'
-import {Link, redirect, useLoaderData, useSearchParams} from '@remix-run/react'
+import { type ActionFunctionArgs, data, type LoaderFunctionArgs, type MetaFunction } from 'react-router';
+import { Link, redirect, useLoaderData, useSearchParams } from 'react-router';
 import {TriggerAuthContext} from '@trigger.dev/react-hooks'
 import {auth} from '@trigger.dev/sdk/v3'
 import {useEffect} from 'react'

@@ -1,4 +1,4 @@
-import {Link} from '@remix-run/react'
+import { Link } from 'react-router';
 import {H1} from '~/components/h1'
 import {buttonVariants} from '~/components/ui/button'
 import {Card, CardContent, CardHeader} from '~/components/ui/card'

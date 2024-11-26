@@ -5,8 +5,7 @@ import {
 } from '@radix-ui/react-icons'
 import * as React from 'react'
 
-import {Link} from '@remix-run/react'
-import {type RemixLinkProps} from '@remix-run/react/dist/components'
+import {Link, type LinkProps} from 'react-router'
 import {buttonVariants, type ButtonProps} from '~/components/ui/button'
 import {cn} from '~/utils/misc.tsx'
 
@@ -43,7 +42,7 @@ PaginationItem.displayName = 'PaginationItem'
 type PaginationLinkProps = {
 	isActive?: boolean
 } & Pick<ButtonProps, 'size'> &
-	RemixLinkProps
+	LinkProps
 
 const PaginationLink = ({
 	className,

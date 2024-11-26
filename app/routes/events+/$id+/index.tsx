@@ -5,12 +5,12 @@ import {
 	SquareArrowUpRightIcon,
 } from '@hugeicons/react'
 import {
-	type ActionFunctionArgs,
-	type LinksFunction,
-	type LoaderFunctionArgs,
-	type MetaFunction,
-} from '@remix-run/node'
-import {Link, useLoaderData} from '@remix-run/react'
+    type ActionFunctionArgs,
+    type LinksFunction,
+    type LoaderFunctionArgs,
+    type MetaFunction,
+} from 'react-router';
+import { Link, useLoaderData } from 'react-router';
 import {google, ics, office365, outlook, yahoo} from 'calendar-link'
 import {createMapLink} from 'create-map-link'
 import {format, formatISO, isEqual, startOfDay} from 'date-fns'

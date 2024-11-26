@@ -1,5 +1,5 @@
 import {ArrowDown01Icon} from '@hugeicons/react'
-import {Link} from '@remix-run/react'
+import { Link } from 'react-router';
 import {cn} from '~/utils/misc'
 import {buttonVariants} from './ui/button'
 import {Popover, PopoverContent, PopoverTrigger} from './ui/popover'

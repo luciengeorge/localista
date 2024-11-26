@@ -6,7 +6,7 @@ import {
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {Channel, type Contact} from '@prisma/client'
-import {useFetcher} from '@remix-run/react'
+import { useFetcher } from 'react-router';
 import {useCallback, useEffect, useRef, useState} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'

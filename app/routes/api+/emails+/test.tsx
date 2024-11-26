@@ -1,6 +1,6 @@
 import {parseWithZod} from '@conform-to/zod'
 import {Maily} from '@maily-to/render'
-import {type ActionFunctionArgs, data} from '@remix-run/node'
+import { type ActionFunctionArgs, data } from 'react-router';
 import {format} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import {convert} from 'html-to-text'

@@ -1,5 +1,5 @@
-import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
-import {useLoaderData, useNavigate} from '@remix-run/react'
+import { type LoaderFunctionArgs, type MetaFunction } from 'react-router';
+import { useLoaderData, useNavigate } from 'react-router';
 import {useCallback, useEffect, useState} from 'react'
 import {Dialog, DialogContent} from '~/components/ui/dialog'
 import {requireUser} from '~/utils/auth.server'

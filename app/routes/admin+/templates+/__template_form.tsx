@@ -9,8 +9,8 @@ import {ViewIcon} from '@hugeicons/react'
 import {Editor} from '@maily-to/core'
 import {Maily} from '@maily-to/render'
 import {Channel, type Template} from '@prisma/client'
-import {data, type ActionFunctionArgs} from '@remix-run/node'
-import {useActionData} from '@remix-run/react'
+import { data, type ActionFunctionArgs } from 'react-router';
+import { useActionData } from 'react-router';
 import DragHandle from '@tiptap-pro/extension-drag-handle'
 import {type Editor as TiptapEditor} from '@tiptap/core'
 import {useEffect, useState} from 'react'

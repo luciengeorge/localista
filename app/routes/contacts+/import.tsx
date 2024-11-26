@@ -5,12 +5,8 @@ import {
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {Channel, CustomFieldDataType} from '@prisma/client'
-import {
-	type ActionFunctionArgs,
-	type LoaderFunctionArgs,
-	type MetaFunction,
-} from '@remix-run/node'
-import {Link, data, useFetcher} from '@remix-run/react'
+import { type ActionFunctionArgs, type LoaderFunctionArgs, type MetaFunction } from 'react-router';
+import { Link, data, useFetcher } from 'react-router';
 import {camelCase, capitalCase} from 'change-case'
 import parsecurrency from 'parsecurrency'
 

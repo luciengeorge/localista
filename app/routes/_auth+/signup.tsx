@@ -1,6 +1,5 @@
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {type ActionFunctionArgs, type LoaderFunctionArgs} from '@remix-run/node'
 import {
 	data,
 	Link,
@@ -8,6 +7,7 @@ import {
 	useActionData,
 	useSearchParams,
 } from '@remix-run/react'
+import {type ActionFunctionArgs, type LoaderFunctionArgs} from 'react-router'
 import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
 import {VerificationEmail} from '~/components/emails/verification_email'

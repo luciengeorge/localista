@@ -1,4 +1,4 @@
-import {data, type ActionFunctionArgs} from '@remix-run/node'
+import { data, type ActionFunctionArgs } from 'react-router';
 import {requireUser} from '~/utils/auth.server'
 
 import {parseWithZod} from '@conform-to/zod'

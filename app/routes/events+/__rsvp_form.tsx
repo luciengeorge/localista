@@ -15,8 +15,8 @@ import {
 } from '@hugeicons/react'
 import {Channel, CustomerIoRegion, Rsvp} from '@prisma/client'
 import {render} from '@react-email/render'
-import {type ActionFunctionArgs} from '@remix-run/node'
-import {data, useActionData, useLoaderData} from '@remix-run/react'
+import { type ActionFunctionArgs } from 'react-router';
+import { data, useActionData, useLoaderData } from 'react-router';
 import {RegionEU, RegionUS, TrackClient} from 'customerio-node'
 import {isAfter} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'

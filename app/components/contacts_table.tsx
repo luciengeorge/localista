@@ -5,7 +5,7 @@ import {
 	ViewOffIcon,
 } from '@hugeicons/react'
 import {CustomFieldDataType, type CustomField} from '@prisma/client'
-import {useFetcher} from '@remix-run/react'
+import { useFetcher } from 'react-router';
 import diff from 'arr-diff'
 import {capitalCase} from 'change-case'
 import {useCallback, useEffect, useRef, useState} from 'react'

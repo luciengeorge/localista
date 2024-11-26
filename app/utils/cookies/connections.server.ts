@@ -1,4 +1,4 @@
-import {createCookieSessionStorage} from '@remix-run/node'
+import { createCookieSessionStorage } from 'react-router';
 import {type ProviderName} from '../../components/provider_connection_form.tsx'
 import {InstagramProvider} from '../providers/instagram.server.ts'
 import {type AuthProvider} from '../providers/provider.ts'

@@ -10,8 +10,8 @@ import {
 	Watch01Icon,
 } from '@hugeicons/react'
 import {Rsvp} from '@prisma/client'
-import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
-import {Link, useLoaderData} from '@remix-run/react'
+import { type LoaderFunctionArgs, type MetaFunction } from 'react-router';
+import { Link, useLoaderData } from 'react-router';
 import {UsersIcon} from 'lucide-react'
 import {
 	Customized,

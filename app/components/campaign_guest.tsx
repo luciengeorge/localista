@@ -1,5 +1,5 @@
 import {Rsvp} from '@prisma/client'
-import {useSearchParams} from '@remix-run/react'
+import { useSearchParams } from 'react-router';
 import pluralize from 'pluralize'
 import {type LoaderReturnType} from '~/routes/events+/$id+/campaign+/summary'
 import {cn} from '~/utils/misc'

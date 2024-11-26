@@ -10,7 +10,7 @@ import {
 	UserIcon,
 } from '@hugeicons/react'
 import {type JSONContent, Maily} from '@maily-to/render'
-import {useFetcher, useLoaderData} from '@remix-run/react'
+import { useFetcher, useLoaderData } from 'react-router';
 import {capitalCase} from 'change-case'
 import {format} from 'date-fns'
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react'

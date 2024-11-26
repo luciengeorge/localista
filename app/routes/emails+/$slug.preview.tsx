@@ -2,8 +2,8 @@ import {invariantResponse} from '@epic-web/invariant'
 import {createId} from '@paralleldrive/cuid2'
 import {Rsvp} from '@prisma/client'
 import {render} from '@react-email/render'
-import {type LoaderFunctionArgs} from '@remix-run/node'
-import {data, useLoaderData} from '@remix-run/react'
+import { type LoaderFunctionArgs } from 'react-router';
+import { data, useLoaderData } from 'react-router';
 import {capitalCase} from 'change-case'
 import * as QrCode from 'qrcode'
 import {match} from 'ts-pattern'

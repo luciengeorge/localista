@@ -1,6 +1,6 @@
 import {UserGroupIcon} from '@hugeicons/react'
-import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
-import {Link, Outlet, useLoaderData} from '@remix-run/react'
+import { type LoaderFunctionArgs, type MetaFunction } from 'react-router';
+import { Link, Outlet, useLoaderData } from 'react-router';
 import {Group} from '~/components/group'
 import {H1} from '~/components/h1'
 import {buttonVariants} from '~/components/ui/button'

@@ -4,19 +4,8 @@ import {
 	UserGroupIcon,
 	type HugeiconsProps,
 } from '@hugeicons/react'
-import {
-	data,
-	type ActionFunctionArgs,
-	type LoaderFunctionArgs,
-	type MetaFunction,
-} from '@remix-run/node'
-import {
-	Link,
-	Outlet,
-	useFetcher,
-	useLoaderData,
-	useSearchParams,
-} from '@remix-run/react'
+import { data, type ActionFunctionArgs, type LoaderFunctionArgs, type MetaFunction } from 'react-router';
+import { Link, Outlet, useFetcher, useLoaderData, useSearchParams } from 'react-router';
 import {capitalCase} from 'change-case'
 import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'

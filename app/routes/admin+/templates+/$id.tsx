@@ -1,7 +1,7 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {redirect} from '@remix-run/node'
+import { redirect } from 'react-router';
 
-import {type ActionFunctionArgs} from '@remix-run/node'
+import { type ActionFunctionArgs } from 'react-router';
 import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 

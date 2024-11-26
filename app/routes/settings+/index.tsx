@@ -4,12 +4,8 @@ import {z} from 'zod'
 import {NameSchema} from '~/utils/auth_schemas'
 
 import {invariantResponse} from '@epic-web/invariant'
-import {
-	type ActionFunctionArgs,
-	type LoaderFunctionArgs,
-	type MetaFunction,
-} from '@remix-run/node'
-import {data, useActionData, useLoaderData} from '@remix-run/react'
+import { type ActionFunctionArgs, type LoaderFunctionArgs, type MetaFunction } from 'react-router';
+import { data, useActionData, useLoaderData } from 'react-router';
 import {kebabCase} from 'change-case'
 import {useState} from 'react'
 import {useSpinDelay} from 'spin-delay'

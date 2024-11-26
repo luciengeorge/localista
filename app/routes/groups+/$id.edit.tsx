@@ -1,7 +1,7 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {UserGroupIcon} from '@hugeicons/react'
-import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
-import {useLoaderData, useNavigate} from '@remix-run/react'
+import { type LoaderFunctionArgs, type MetaFunction } from 'react-router';
+import { useLoaderData, useNavigate } from 'react-router';
 import {useEffect, useState} from 'react'
 import {
 	Dialog,

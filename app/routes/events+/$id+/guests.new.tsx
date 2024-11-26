@@ -1,7 +1,7 @@
-import {useLoaderData, useNavigate} from '@remix-run/react'
+import { useLoaderData, useNavigate } from 'react-router';
 
 import {invariantResponse} from '@epic-web/invariant'
-import {type LoaderFunctionArgs} from '@remix-run/node'
+import { type LoaderFunctionArgs } from 'react-router';
 import {useCallback, useEffect, useState} from 'react'
 import {Dialog, DialogContent} from '~/components/ui/dialog'
 import {ContactForm, action} from '~/routes/contacts+/__contact_form'

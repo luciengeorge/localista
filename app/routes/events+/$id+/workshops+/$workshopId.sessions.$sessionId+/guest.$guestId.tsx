@@ -3,7 +3,7 @@ import {
 	MinusSignIcon,
 	MultiplicationSignIcon,
 } from '@hugeicons/react'
-import {Link, useFetcher, useLoaderData, useNavigate} from '@remix-run/react'
+import { Link, useFetcher, useLoaderData, useNavigate } from 'react-router';
 import {useEffect, useState} from 'react'
 import {parsePhoneNumber} from 'react-phone-number-input'
 
@@ -21,7 +21,7 @@ import {useBreakpoint} from '~/hooks/use_breakpoint'
 import {cn, formatDate} from '~/utils/misc'
 
 import {invariantResponse} from '@epic-web/invariant'
-import {type LoaderFunctionArgs} from '@remix-run/node'
+import { type LoaderFunctionArgs } from 'react-router';
 import {ContactAvatar} from '~/components/contact_avatar'
 
 import {useAuthenticityToken} from 'remix-utils/csrf/react'

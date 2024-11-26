@@ -3,7 +3,7 @@
 		"prefix": "/loader",
 		"scope": "typescriptreact,javascriptreact,typescript,javascript",
 		"body": [
-			"import { type LoaderFunctionArgs } from \"@remix-run/node\"",
+			"import { type LoaderFunctionArgs } from \"react-router\"",
 			"",
 			"export async function loader({request}: LoaderFunctionArgs) {",
 			"  $0",
@@ -15,7 +15,7 @@
 		"prefix": "/action",
 		"scope": "typescriptreact,javascriptreact,typescript,javascript",
 		"body": [
-			"import { type ActionFunctionArgs } from \"@remix-run/node\"",
+			"import { type ActionFunctionArgs } from \"react-router\"",
 			"",
 			"export async function action({request}: ActionFunctionArgs) {",
 			"  $0",
@@ -27,7 +27,7 @@
 		"prefix": "/data",
 		"scope": "typescriptreact,javascriptreact,typescript,javascript",
 		"body": [
-			"import { unstable_defineData as data } from \"@remix-run/node\"",
+			"import { unstable_defineData as data } from \"react-router\"",
 			"",
 			"data($0)",
 		],
@@ -49,7 +49,7 @@
 		"prefix": "/headers",
 		"scope": "typescriptreact,javascriptreact,typescript,javascript",
 		"body": [
-			"import type { HeadersFunction } from '@remix-run/node'",
+			"import type { HeadersFunction } from 'react-router'",
 			"",
 			"export const headers: HeadersFunction = ({ loaderHeaders }) => ({",
 			"  'Cache-Control': loaderHeaders.get('Cache-Control') ?? '',",
@@ -60,7 +60,7 @@
 		"prefix": "/links",
 		"scope": "typescriptreact,javascriptreact,typescript,javascript",
 		"body": [
-			"import type { LinksFunction } from '@remix-run/node'",
+			"import type { LinksFunction } from 'react-router'",
 			"",
 			"export const links: LinksFunction = () => {",
 			"  return []",
@@ -71,7 +71,7 @@
 		"prefix": "/meta",
 		"scope": "typescriptreact,javascriptreact,typescript,javascript",
 		"body": [
-			"import type { MetaFunction } from '@remix-run/node'",
+			"import type { MetaFunction } from 'react-router'",
 			"",
 			"export const meta: MetaFunction<typeof loader> = ({ data }) => [{",
 			"  title: 'Title',",

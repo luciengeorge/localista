@@ -1,11 +1,6 @@
 import {setSessionData} from '@appsignal/nodejs'
 import {ErrorBoundary as AppsignalErrorBoundary} from '@appsignal/react'
 import {
-	type LinksFunction,
-	type LoaderFunctionArgs,
-	type MetaFunction,
-} from '@remix-run/node'
-import {
 	data,
 	Outlet,
 	redirect,
@@ -16,6 +11,11 @@ import {
 import {NuqsAdapter} from 'nuqs/adapters/remix'
 import posthog from 'posthog-js'
 import {useCallback, useEffect} from 'react'
+import {
+	type LinksFunction,
+	type LoaderFunctionArgs,
+	type MetaFunction,
+} from 'react-router'
 import {AuthenticityTokenProvider} from 'remix-utils/csrf/react'
 import {HoneypotProvider} from 'remix-utils/honeypot/react'
 import coverAssetUrl from '~/assets/images/cover.png?url'

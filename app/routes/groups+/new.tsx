@@ -1,9 +1,9 @@
-import {useNavigate} from '@remix-run/react'
+import { useNavigate } from 'react-router';
 import {GroupForm, action} from '~/routes/groups+/__group_form'
 import {requireUser} from '~/utils/auth.server'
 
 import {UserGroupIcon} from '@hugeicons/react'
-import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
+import { type LoaderFunctionArgs, type MetaFunction } from 'react-router';
 import {useEffect, useState} from 'react'
 import {
 	Dialog,

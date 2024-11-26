@@ -1,4 +1,4 @@
-import {type LoaderFunctionArgs} from '@remix-run/node'
+import { type LoaderFunctionArgs } from 'react-router';
 import {
 	CUSTOMER_IO_PROVIDER_NAME,
 	EMAIL_PROVIDER_NAME,

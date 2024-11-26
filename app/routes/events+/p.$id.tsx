@@ -1,12 +1,8 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {Alert01Icon, Settings02Icon, UnavailableIcon} from '@hugeicons/react'
 import {type EventConfig, Rsvp} from '@prisma/client'
-import {
-	type LoaderFunctionArgs,
-	type MetaFunction,
-	redirect,
-} from '@remix-run/node'
-import {Link, useLoaderData} from '@remix-run/react'
+import { type LoaderFunctionArgs, type MetaFunction, redirect } from 'react-router';
+import { Link, useLoaderData } from 'react-router';
 import {isAfter} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import {convert} from 'html-to-text'

@@ -5,7 +5,7 @@ import {
 	LicenseDraftIcon,
 	PlusSignIcon,
 } from '@hugeicons/react'
-import {useFetcher, useSearchParams} from '@remix-run/react'
+import { useFetcher, useSearchParams } from 'react-router';
 import {useRef} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'

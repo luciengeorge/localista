@@ -1,6 +1,6 @@
 import {Bookmark02Icon} from '@hugeicons/react'
 import {type Event} from '@prisma/client'
-import {useFetcher, useSearchParams} from '@remix-run/react'
+import { useFetcher, useSearchParams } from 'react-router';
 import {useCallback} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {type action as guestsAction} from '~/routes/events+/$id+/guests'

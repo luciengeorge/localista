@@ -1,6 +1,6 @@
 import {TextFontIcon, Tick02Icon} from '@hugeicons/react'
 import {type FontInfo} from '@prisma/client'
-import {useFetcher} from '@remix-run/react'
+import { useFetcher } from 'react-router';
 import {useCallback, useEffect, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {

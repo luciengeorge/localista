@@ -1,4 +1,4 @@
-import {Link, useLoaderData} from '@remix-run/react'
+import { Link, useLoaderData } from 'react-router';
 import {type loader as eventLoader} from '~/routes/events+/$id+/index'
 import {cn} from '~/utils/misc'
 import {BroadcastIcon} from './icons/broadcast_icon'

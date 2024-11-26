@@ -11,7 +11,7 @@ import {
 	UserGroupIcon,
 	UserMultipleIcon,
 } from '@hugeicons/react'
-import {useFetcher} from '@remix-run/react'
+import { useFetcher } from 'react-router';
 import {CommandLoading} from 'cmdk'
 import {useEffect} from 'react'
 import {type loader as eventsLoader} from '~/routes/api+/events+/index'

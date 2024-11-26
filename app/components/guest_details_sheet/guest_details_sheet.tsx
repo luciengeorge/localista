@@ -7,12 +7,7 @@ import {
 	PlusSignIcon,
 	UserCheck02Icon,
 } from '@hugeicons/react'
-import {
-	Link,
-	useFetcher,
-	useNavigate,
-	useRouteLoaderData,
-} from '@remix-run/react'
+import { Link, useFetcher, useNavigate, useRouteLoaderData } from 'react-router';
 import {parseAsBoolean, parseAsInteger, useQueryState} from 'nuqs'
 import {useEffect, useRef} from 'react'
 import {parsePhoneNumber} from 'react-phone-number-input'

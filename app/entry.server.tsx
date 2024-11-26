@@ -5,19 +5,19 @@
  */
 
 import {setSessionData} from '@appsignal/nodejs'
-import type {
-	ActionFunctionArgs,
-	AppLoadContext,
-	EntryContext,
-	LoaderFunctionArgs,
-} from '@remix-run/node'
-import {createReadableStreamFromReadable} from '@remix-run/node'
-import {RemixServer} from '@remix-run/react'
+import {createReadableStreamFromReadable} from '@react-router/node'
 import chalk from 'chalk'
 import {isbot} from 'isbot'
 import {PassThrough} from 'node:stream'
 import {renderToPipeableStream} from 'react-dom/server'
 import {IntlProvider} from 'react-intl'
+import type {
+	ActionFunctionArgs,
+	AppLoadContext,
+	EntryContext,
+	LoaderFunctionArgs,
+} from 'react-router'
+import {ServerRouter} from 'react-router'
 import {createSitemapGenerator} from 'remix-sitemap'
 import {NonceProvider} from './providers/nonce_provider.ts'
 import {setAppsignalError} from './utils/appsignal.server.ts'
@@ -103,7 +103,11 @@ async function handleBotRequest(
 		const {pipe, abort} = renderToPipeableStream(
 			<NonceProvider value={nonce}>
 				<IntlProvider locale={locale}>
-					<RemixServer context={remixContext} url={request.url} nonce={nonce} />
+					<ServerRouter
+						context={remixContext}
+						url={request.url}
+						nonce={nonce}
+					/>
 				</IntlProvider>
 			</NonceProvider>,
 			{
@@ -158,7 +162,11 @@ async function handleBrowserRequest(
 		const {pipe, abort} = renderToPipeableStream(
 			<NonceProvider value={nonce}>
 				<IntlProvider locale={locale}>
-					<RemixServer context={remixContext} url={request.url} nonce={nonce} />
+					<ServerRouter
+						context={remixContext}
+						url={request.url}
+						nonce={nonce}
+					/>
 				</IntlProvider>
 			</NonceProvider>,
 			{

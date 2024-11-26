@@ -1,6 +1,6 @@
 import {ArrowExpandIcon, Delete02Icon} from '@hugeicons/react'
-import {type SerializeFrom} from '@remix-run/node'
 import {useState} from 'react'
+import {type SerializeFrom} from 'react-router'
 import {type Member} from '~/routes/groups+/$id'
 import {cn} from '~/utils/misc'
 import {ConfirmDeleteDialog} from './confirm_delete_dialog'

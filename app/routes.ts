@@ -1,14 +1,4 @@
-import {type RouteConfig} from '@remix-run/route-config'
-import {remixRoutesOptionAdapter} from '@remix-run/routes-option-adapter'
-import {flatRoutes} from 'remix-flat-routes'
+import {type RouteConfig} from '@react-router/dev/routes'
+import {flatRoutes} from '@react-router/fs-routes'
 
-export default remixRoutesOptionAdapter(defineRoutes =>
-	flatRoutes('routes', defineRoutes, {
-		ignoredRouteFiles: [
-			'.*',
-			'**/*.css',
-			'**/*.test.{js,jsx,ts,tsx}',
-			'**/__*.*',
-		],
-	}),
-) satisfies RouteConfig
+export default flatRoutes() satisfies RouteConfig

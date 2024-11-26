@@ -1,4 +1,4 @@
-import {vitePlugin as remix} from '@remix-run/dev'
+import {reactRouter} from '@react-router/dev/vite'
 import dsv from '@rollup/plugin-dsv'
 import {defineConfig} from 'vite'
 import {envOnlyMacros} from 'vite-env-only'
@@ -22,23 +22,7 @@ export default defineConfig({
 		exclude: ['@appsignal/nodejs'],
 		entries: [],
 	},
-	plugins: [
-		remix({
-			ignoredRouteFiles: ['**/*.css'],
-			future: {
-				v3_singleFetch: true,
-				v3_lazyRouteDiscovery: true,
-				v3_throwAbortReason: true,
-				v3_fetcherPersist: true,
-				v3_relativeSplatPath: true,
-				unstable_optimizeDeps: true,
-				v3_routeConfig: true,
-			},
-		}),
-		tsconfigPaths(),
-		envOnlyMacros(),
-		dsv(),
-	],
+	plugins: [reactRouter(), tsconfigPaths(), envOnlyMacros(), dsv()],
 	build: {
 		sourcemap: process.env.NODE_ENV !== 'production',
 		cssMinify: process.env.NODE_ENV === 'production',

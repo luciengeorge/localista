@@ -1,5 +1,5 @@
 import {ArrowLeft01Icon} from '@hugeicons/react'
-import {Link} from '@remix-run/react'
+import { Link } from 'react-router';
 import {H1} from '~/components/h1'
 import {TemplateForm, action} from './__template_form'
 

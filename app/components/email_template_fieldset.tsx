@@ -12,7 +12,7 @@ import {
 	TimeRelation,
 	type TemplateType,
 } from '@prisma/client'
-import {Link, useFetcher, useLoaderData} from '@remix-run/react'
+import { Link, useFetcher, useLoaderData } from 'react-router';
 import DragHandle from '@tiptap-pro/extension-drag-handle'
 import {type Editor as TiptapEditor} from '@tiptap/core'
 import {capitalCase} from 'change-case'

@@ -8,13 +8,13 @@ import {
 	TimeRelation,
 } from '@prisma/client'
 import {
-	type ActionFunctionArgs,
-	data,
-	type LinksFunction,
-	type LoaderFunctionArgs,
-	type MetaFunction,
-} from '@remix-run/node'
-import {Link, useLoaderData} from '@remix-run/react'
+    type ActionFunctionArgs,
+    data,
+    type LinksFunction,
+    type LoaderFunctionArgs,
+    type MetaFunction,
+} from 'react-router';
+import { Link, useLoaderData } from 'react-router';
 import {capitalCase} from 'change-case'
 import {isBefore} from 'date-fns'
 import {fromZonedTime} from 'date-fns-tz'

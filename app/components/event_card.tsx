@@ -1,5 +1,5 @@
 import {PinLocation03Icon} from '@hugeicons/react'
-import {Link} from '@remix-run/react'
+import { Link } from 'react-router';
 import {toZonedTime} from 'date-fns-tz'
 import {useState} from 'react'
 import {type LoaderReturnType} from '~/routes/events+/index.tsx'

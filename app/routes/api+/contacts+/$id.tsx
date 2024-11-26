@@ -1,6 +1,6 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {type ActionFunctionArgs, type LoaderFunctionArgs} from '@remix-run/node'
-import {Outlet} from '@remix-run/react'
+import { type ActionFunctionArgs, type LoaderFunctionArgs } from 'react-router';
+import { Outlet } from 'react-router';
 import {deleteCloudflareImageTask} from '~/tasks/delete_cloudflare_image_task'
 import {requireUser} from '~/utils/auth.server'
 import {validateCSRF} from '~/utils/cookies/csrf.server'

@@ -9,19 +9,8 @@ import {
 	QrCodeIcon,
 } from '@hugeicons/react'
 import {Channel} from '@prisma/client'
-import {
-	type ActionFunctionArgs,
-	type LoaderFunctionArgs,
-	type MetaFunction,
-} from '@remix-run/node'
-import {
-	data,
-	Link,
-	Outlet,
-	redirect,
-	useFetcher,
-	useLoaderData,
-} from '@remix-run/react'
+import { type ActionFunctionArgs, type LoaderFunctionArgs, type MetaFunction } from 'react-router';
+import { data, Link, Outlet, redirect, useFetcher, useLoaderData } from 'react-router';
 import {capitalCase} from 'change-case'
 import {LayoutGridIcon} from 'lucide-react'
 import {createSerializer, parseAsString, useQueryState} from 'nuqs'
