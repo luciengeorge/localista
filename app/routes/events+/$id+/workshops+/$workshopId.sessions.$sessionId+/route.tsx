@@ -22,6 +22,7 @@ import {useCallback, useEffect, useRef, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {z} from 'zod'
 import {ConfirmDialog} from '~/components/confirm_dialog'
+import {EventFloatingMenu} from '~/components/event_floating_menu'
 import {GuestQRScanner} from '~/components/guest_qr_scanner'
 import {H1} from '~/components/h1'
 import {SearchForm} from '~/components/search_form'
@@ -164,6 +165,11 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 						select: {
 							id: true,
 							endDate: true,
+							_count: {
+								select: {
+									guests: true,
+								},
+							},
 						},
 					},
 				},
@@ -665,6 +671,10 @@ export default function SessionRoute() {
 				onScan={processGuestIdScan}
 			/>
 			<Outlet />
+			<EventFloatingMenu
+				eventId={session.workshop.event.id}
+				guestCount={session.workshop.event._count.guests}
+			/>
 		</>
 	)
 }

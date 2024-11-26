@@ -400,13 +400,13 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		(acc, curr) => acc + curr.sessions.length,
 		0,
 	)
-	const totalWorkshopSessionsTime = workshopInfos.reduce(
+	const totalWorkshopSessionsDuration = workshopInfos.reduce(
 		(acc, curr) => acc + curr.combinedSessionTime,
 		0,
 	)
 	const totalUniqueWorkshopAttendees = workshopInfos
 		.map(workshop => workshop.sessions.map(s => s.attendees))
-		.flat()
+		.flat(3)
 		.unique().length
 
 	const workshopEngagementRate = handleNaN(
@@ -432,7 +432,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		mostAttendedWorkshop,
 		avgWorkshopSessionDuration,
 		totalWorkshopSessionsRun,
-		totalWorkshopSessionsTime,
+		totalWorkshopSessionsDuration,
 		totalUniqueWorkshopAttendees,
 		workshopEngagementRate,
 	}
@@ -454,6 +454,12 @@ export default function Dashboard() {
 		attendedNumber,
 		salesPersonsInfos,
 		workshopInfos,
+		mostAttendedWorkshop,
+		avgWorkshopSessionDuration,
+		totalWorkshopSessionsRun,
+		totalWorkshopSessionsDuration,
+		totalUniqueWorkshopAttendees,
+		workshopEngagementRate,
 	} = useLoaderData<typeof loader>()
 
 	return (
@@ -753,7 +759,7 @@ export default function Dashboard() {
 							))}
 						</CardContent>
 					</Card>
-					<Card className="col-span-7 lg:col-span-4 xl:col-span-5">
+					<Card className="col-span-7 lg:col-span-5">
 						<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
 							<div>
 								<CardTitle>Workshops</CardTitle>
@@ -767,13 +773,56 @@ export default function Dashboard() {
 							</div>
 							<TeacherIcon />
 						</CardHeader>
-						<CardContent>
-							{workshopInfos.map(workshopInfo => (
-								<div
-									key={`workshop-${workshopInfo.id}`}
-									className="group w-full flex items-center justify-between border bg-white rounded-md p-2"
-								></div>
-							))}
+						<CardContent className="flex flex-col gap-y-3 min-h-[350px]">
+							<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
+								<div className="p-2 rounded-lg bg-background border">
+									<p className="text-xs">Most Attended Workshop</p>
+									<p className="text-lg font-medium">{mostAttendedWorkshop}</p>
+								</div>
+								<div className="p-2 rounded-lg bg-background border">
+									<p className="text-xs">Average Session Duration</p>
+									<p className="text-lg font-medium">
+										{formatTimeDuration(avgWorkshopSessionDuration)}
+									</p>
+								</div>
+								<div className="p-2 rounded-lg bg-background border">
+									<p className="text-xs">Total Sessions Run</p>
+									<p className="text-lg font-medium">
+										{totalWorkshopSessionsRun}
+									</p>
+								</div>
+								<div className="p-2 rounded-lg bg-background border">
+									<p className="text-xs">Total Session Duration</p>
+									<p className="text-lg font-medium">
+										{formatTimeDuration(totalWorkshopSessionsDuration)}
+									</p>
+								</div>
+								<div className="p-2 rounded-lg bg-background border">
+									<p className="text-xs">Total Unique Attendees</p>
+									<p className="text-lg font-medium">
+										{totalUniqueWorkshopAttendees}
+									</p>
+								</div>
+								<div className="p-2 rounded-lg bg-background border">
+									<p className="text-xs">Workshop Engagement Rate</p>
+									<p className="text-lg font-medium">
+										{workshopEngagementRate}%
+									</p>
+								</div>
+							</div>
+							<div className="grid grid-cols-1 md:grid-cols-2 gap-2 pt-4 border-t">
+								{workshopInfos.map(workshopInfo => (
+									<div
+										key={`workshop-${workshopInfo.id}`}
+										className="w-full flex items-center justify-between border bg-white rounded-md p-2"
+									>
+										<p className="font-heading text-foreground text-xl">
+											{workshopInfo.title}
+										</p>
+										<div className="flex items-center gap-x-3"></div>
+									</div>
+								))}
+							</div>
 						</CardContent>
 					</Card>
 				</div>
