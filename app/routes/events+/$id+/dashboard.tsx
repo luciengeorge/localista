@@ -6,6 +6,7 @@ import {
 	PercentIcon,
 	PieChartIcon,
 	SaleTag01Icon,
+	TeacherIcon,
 	UserRemove02Icon,
 	Watch01Icon,
 } from '@hugeicons/react'
@@ -299,21 +300,23 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 
 	type SessionHost = {userId: string; firstName: string; lastName: string}
 	type Guest = {id: string; firstName: string; lastName: string}
-
-	const workshopInfos: {
+	type WorkshopInfo = {
 		id: string
 		title: string
 		hosts: SessionHost[]
 		avgSessionDuration: number
 		avgSessionAttendance: number
 		totalUniqueAttendees: number
+		combinedSessionTime: number
 		sessions: {
 			id: string
 			host: SessionHost | null
 			duration: number
 			attendees: Guest[]
 		}[]
-	}[] = eventWorkshops.map(workshop => ({
+	}
+
+	const workshopInfos: WorkshopInfo[] = eventWorkshops.map(workshop => ({
 		id: workshop.id,
 		title: workshop.title,
 		hosts: workshop.sessions
@@ -353,6 +356,14 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 				})),
 			)
 			.unique().length,
+		combinedSessionTime: workshop.sessions.reduce(
+			(acc, curr) =>
+				acc +
+				(curr.startedAt && curr.endedAt
+					? curr.endedAt.getTime() - curr.startedAt.getTime()
+					: 0),
+			0,
+		),
 		sessions: workshop.sessions.map(s => ({
 			id: s.id,
 			host: s.host
@@ -371,6 +382,37 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		})),
 	}))
 
+	const mostAttendedWorkshop =
+		workshopInfos.reduce<WorkshopInfo | null>((acc, curr) => {
+			if (!acc || curr.totalUniqueAttendees > acc.totalUniqueAttendees)
+				return curr
+			return acc
+		}, null)?.title ?? 'N/A'
+
+	const avgWorkshopSessionDuration = handleNaN(
+		Math.round(
+			workshopInfos.reduce((acc, curr) => acc + curr.avgSessionDuration, 0) /
+				workshopInfos.length,
+		),
+	)
+
+	const totalWorkshopSessionsRun = workshopInfos.reduce(
+		(acc, curr) => acc + curr.sessions.length,
+		0,
+	)
+	const totalWorkshopSessionsTime = workshopInfos.reduce(
+		(acc, curr) => acc + curr.combinedSessionTime,
+		0,
+	)
+	const totalUniqueWorkshopAttendees = workshopInfos
+		.map(workshop => workshop.sessions.map(s => s.attendees))
+		.flat()
+		.unique().length
+
+	const workshopEngagementRate = handleNaN(
+		Math.round((totalUniqueWorkshopAttendees / attendedNumber) * 100),
+	)
+
 	return {
 		eventId,
 		event,
@@ -387,6 +429,12 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		eventFinished,
 		salesPersonsInfos,
 		workshopInfos,
+		mostAttendedWorkshop,
+		avgWorkshopSessionDuration,
+		totalWorkshopSessionsRun,
+		totalWorkshopSessionsTime,
+		totalUniqueWorkshopAttendees,
+		workshopEngagementRate,
 	}
 }
 
@@ -405,6 +453,7 @@ export default function Dashboard() {
 		rsvpedMaybeCount,
 		attendedNumber,
 		salesPersonsInfos,
+		workshopInfos,
 	} = useLoaderData<typeof loader>()
 
 	return (
@@ -701,6 +750,29 @@ export default function Dashboard() {
 										</Dialog>
 									</div>
 								</div>
+							))}
+						</CardContent>
+					</Card>
+					<Card className="col-span-7 lg:col-span-4 xl:col-span-5">
+						<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+							<div>
+								<CardTitle>Workshops</CardTitle>
+								<CardDescription>
+									{workshopInfos.length > 0 ? (
+										<>See workshop info below</>
+									) : (
+										<>No workshops found</>
+									)}
+								</CardDescription>
+							</div>
+							<TeacherIcon />
+						</CardHeader>
+						<CardContent>
+							{workshopInfos.map(workshopInfo => (
+								<div
+									key={`workshop-${workshopInfo.id}`}
+									className="group w-full flex items-center justify-between border bg-white rounded-md p-2"
+								></div>
 							))}
 						</CardContent>
 					</Card>
