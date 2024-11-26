@@ -2,7 +2,7 @@ import {Alert01Icon} from '@hugeicons/react'
 import {Form} from '@remix-run/react'
 import {capitalCase, sentenceCase} from 'change-case'
 import {AnimatePresence, motion, useAnimation} from 'framer-motion'
-import {useRef, useState} from 'react'
+import {useId, useRef, useState} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {CircularProgress} from './circular_progress'
@@ -23,8 +23,9 @@ export function ConfirmDeleteDialog({
 	action = 'delete',
 	path,
 	longPress,
-	title,
-	description,
+	title = `${capitalCase(action)} this ${sentenceCase(resource)}?`,
+	description = `Are you sure you want to ${action} this ${sentenceCase(resource)}? This action is permanent and cannot be undone.`,
+	cancelText = 'Cancel',
 }: {
 	id: string
 	open: boolean
@@ -42,6 +43,7 @@ export function ConfirmDeleteDialog({
 		| 'template'
 		| 'client'
 	action?: string
+	cancelText?: string
 	path?: string
 	longPress?: boolean
 	title?: string
@@ -52,6 +54,7 @@ export function ConfirmDeleteDialog({
 	const pressTimer = useRef<NodeJS.Timeout | null>(null)
 	const controls = useAnimation()
 	const formRef = useRef<HTMLFormElement>(null)
+	const formId = useId()
 	const handlePressStart = () => {
 		setIsPressing(true)
 		setCount(3)
@@ -96,22 +99,16 @@ export function ConfirmDeleteDialog({
 					</div>
 					<div className="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left space-y-3">
 						<DialogHeader>
-							<DialogTitle>
-								{title ||
-									`${capitalCase(action)} this ${sentenceCase(resource)}?`}
-							</DialogTitle>
+							<DialogTitle>{title}</DialogTitle>
 						</DialogHeader>
-						<DialogDescription>
-							{description ||
-								`Are you sure you want to ${action} this ${sentenceCase(resource)}? This action is permanent and cannot be undone.`}
-						</DialogDescription>
+						<DialogDescription>{description}</DialogDescription>
 					</div>
 				</div>
 				<div className="mt-5 sm:mt-4 sm:flex sm:flex-row-reverse gap-3">
 					<Form
 						method="POST"
 						action={path || `/${resource}s/${id}`}
-						id={`delete-${resource}-${id}`}
+						id={formId}
 						ref={formRef}
 					>
 						<AuthenticityTokenInput />
@@ -161,7 +158,7 @@ export function ConfirmDeleteDialog({
 						variant="default"
 						onClick={() => setOpen(false)}
 					>
-						Cancel
+						{cancelText}
 					</Button>
 				</div>
 			</DialogContent>

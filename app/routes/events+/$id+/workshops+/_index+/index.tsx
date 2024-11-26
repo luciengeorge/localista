@@ -78,6 +78,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			clientId: true,
 			campaignSentAt: true,
 			endDate: true,
+			cancelledAt: true,
 			_count: {
 				select: {guests: true},
 			},
@@ -298,7 +299,11 @@ export default function Workshops() {
 					</>
 				</div>
 			</div>
-			<EventFloatingMenu eventId={event.id} guestCount={event._count.guests} />
+			<EventFloatingMenu
+				eventId={event.id}
+				guestCount={event._count.guests}
+				cancelled={!!event.cancelledAt}
+			/>
 			<Outlet />
 		</>
 	)

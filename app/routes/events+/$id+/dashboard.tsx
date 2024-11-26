@@ -118,6 +118,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			clientId: true,
 			campaignSentAt: true,
 			endDate: true,
+			cancelledAt: true,
 			_count: {
 				select: {guests: true},
 			},

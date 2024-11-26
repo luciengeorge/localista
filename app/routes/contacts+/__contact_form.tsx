@@ -208,17 +208,20 @@ export const action = serverOnly$(async function ({
 						break
 					}
 					case CustomFieldDataType.SELECT: {
-						if (customField.possibleValues.length < 2) {
+						if (
+							customField.possibleValues &&
+							customField.possibleValues.length < 1
+						) {
 							ctx.addIssue({
 								path: ['customFields', index, 'customField', 'possibleValues'],
-								message: 'Select fields require at least two possible values.',
+								message: 'Select fields require at least one possible value.',
 								code: z.ZodIssueCode.custom,
 							})
 							return z.NEVER
 						}
 						if (
 							customField.value &&
-							!customField.possibleValues.find(
+							!customField.possibleValues?.find(
 								pv => pv.value === customField.value,
 							)
 						) {
@@ -278,7 +281,10 @@ export const action = serverOnly$(async function ({
 		.$transaction(async tx => {
 			const contact = await tx.contact
 				.upsert({
-					where: {id},
+					where:
+						id === '__new_contact__'
+							? {clientId_email: {clientId: client.id, email: rest.email}}
+							: {id},
 					create: {
 						...rest,
 						client: {connect: {id: client.id}},
@@ -414,10 +420,11 @@ export function ContactForm({
 						)
 						const contactCustomFieldData = parseCustomFieldData({
 							datatype: customField.datatype,
-							defaultData:
-								isObjectEmpty(contactCustomField?.data) && contact?.id
+							defaultData: contact?.id
+								? isObjectEmpty(contactCustomField?.data)
 									? customField.defaultData
-									: contactCustomField?.data || {},
+									: contactCustomField?.data || {}
+								: customField.defaultData,
 						})
 						const customFieldData = parseCustomFieldData(customField)
 						return {

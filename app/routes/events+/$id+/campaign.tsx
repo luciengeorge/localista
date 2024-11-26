@@ -83,16 +83,17 @@ export const meta: MetaFunction<typeof loader> = ({data}) => {
 }
 
 export async function loader({request, params}: LoaderFunctionArgs) {
-	await requireUser(request)
+	const {client} = await requireUser(request)
 	const eventId = params.id
 	const slug = params.slug
 	invariantResponse(eventId, 'Event ID is required', {status: 400})
 
 	const event = await prisma.event.findUnique({
-		where: {id: eventId},
+		where: {id: eventId, clientId: client.id, cancelledAt: null},
 		select: {
 			id: true,
 			title: true,
+			cancelledAt: true,
 			_count: {select: {guests: true}},
 		},
 	})
@@ -114,7 +115,11 @@ export default function Campaign() {
 	return (
 		<>
 			<Outlet />
-			<EventFloatingMenu eventId={event.id} guestCount={event._count.guests} />
+			<EventFloatingMenu
+				eventId={event.id}
+				guestCount={event._count.guests}
+				cancelled={!!event.cancelledAt}
+			/>
 		</>
 	)
 }

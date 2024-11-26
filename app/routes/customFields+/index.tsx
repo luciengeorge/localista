@@ -128,17 +128,20 @@ export async function action({request}: ActionFunctionArgs) {
 					break
 				}
 				case CustomFieldDataType.SELECT: {
-					if (customFieldData.possibleValues.length < 2) {
+					if (
+						customFieldData.possibleValues &&
+						customFieldData.possibleValues.length < 1
+					) {
 						ctx.addIssue({
 							path: ['customField', 'possibleValues'],
-							message: 'Select fields require at least two possible values.',
+							message: 'Select fields require at least one possible value.',
 							code: z.ZodIssueCode.custom,
 						})
 						return z.NEVER
 					}
 					if (
 						customFieldData.value &&
-						!customFieldData.possibleValues.find(
+						!customFieldData.possibleValues?.find(
 							pv => pv.value === customFieldData.value,
 						)
 					) {

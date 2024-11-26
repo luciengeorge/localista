@@ -6,7 +6,7 @@
 app = 'localista'
 primary_region = 'cdg'
 kill_signal = "SIGINT"
-kill_timeout = "5s"
+kill_timeout = "30s"
 swap_size_mb = 512
 
 [experimental]
@@ -20,10 +20,9 @@ swap_size_mb = 512
   release_command = 'npx prisma migrate deploy'
 
 [[services]]
-  internal_port = 8_080
-  processes = [ "app" ]
+  internal_port = 8080
+  processes = ["app"]
   protocol = "tcp"
-  script_checks = [ ]
 
   [services.concurrency]
   hard_limit = 100
@@ -31,26 +30,25 @@ swap_size_mb = 512
   type = "requests"
 
   [[services.ports]]
-    handlers = [ "http" ]
+    handlers = ["http"]
     port = 80
     force_https = true
 
   [[services.ports]]
-    handlers = [ "tls", "http" ]
+    handlers = ["tls", "http"]
     port = 443
 
   [[services.tcp_checks]]
-    grace_period = "10s"
+    grace_period = "15s"
     interval = "30s"
     restart_limit = 0
-    timeout = "5s"
+    timeout = "15s"
 
   [[services.http_checks]]
-    interval = "10s"
-    grace_period = "5s"
-    method = "get"
+    interval = "30s"
+    grace_period = "15s"
+    method = "GET"
     path = "/api/healthcheck"
     protocol = "http"
-    timeout = "5s"
+    timeout = "15s"
     tls_skip_verify = false
-    headers = { }

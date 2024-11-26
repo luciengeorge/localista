@@ -1,19 +1,25 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {createId} from '@paralleldrive/cuid2'
 import {Rsvp} from '@prisma/client'
+import {render} from '@react-email/render'
 import {type LoaderFunctionArgs} from '@remix-run/node'
 import {data, useLoaderData} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import * as QrCode from 'qrcode'
-import {renderToString} from 'react-dom/server'
 import {match} from 'ts-pattern'
 import {z} from 'zod'
+import {EventCancelledEmail} from '~/components/emails/event_cancelled_email'
 import {ForgotPasswordEmail} from '~/components/emails/forgot_password_email'
 import {RsvpEmail} from '~/components/emails/rsvp_email'
 import {VerificationEmail} from '~/components/emails/verification_email'
 import {prisma} from '~/utils/db.server'
 
-const SlugSchema = z.enum(['forgot_password', 'verification', 'rsvp'])
+const SlugSchema = z.enum([
+	'forgot_password',
+	'verification',
+	'rsvp',
+	'event_cancelled',
+])
 export const OnboardingTypeSchema = z.enum(['onboarding', 'signup'])
 
 export async function loader({request, params}: LoaderFunctionArgs) {
@@ -63,7 +69,7 @@ export default function PreviewEmail() {
 	const {slug, event, type, qrcode} = useLoaderData<typeof loader>()
 	const iframeHtml = match(slug)
 		.with(SlugSchema.Values.forgot_password, () =>
-			renderToString(
+			render(
 				<ForgotPasswordEmail
 					verificationCode="123456"
 					onboardingUrl="http://localhost:3000/onboarding"
@@ -71,7 +77,7 @@ export default function PreviewEmail() {
 			),
 		)
 		.with(SlugSchema.Values.verification, () =>
-			renderToString(
+			render(
 				<VerificationEmail
 					verificationCode="123456"
 					onboardingUrl="http://localhost:3000/onboarding"
@@ -80,9 +86,10 @@ export default function PreviewEmail() {
 			),
 		)
 		.with(SlugSchema.Values.rsvp, () =>
-			renderToString(
-				<RsvpEmail rsvp={Rsvp.YES} event={event} qrCodeUrl={qrcode} />,
-			),
+			render(<RsvpEmail rsvp={Rsvp.YES} event={event} qrCodeUrl={qrcode} />),
+		)
+		.with(SlugSchema.Values.event_cancelled, () =>
+			render(<EventCancelledEmail event={event} />),
 		)
 		.run()
 
