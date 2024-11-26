@@ -1,25 +1,25 @@
 /* eslint-disable no-extend-native */
-declare global {
-	interface Array<T> {
-		unique(): Array<T>
-		present(): Array<T>
+declare module 'global' {
+	global {
+		interface Array<T> {
+			unique(): Array<T>
+			present(): Array<NonNullable<T>>
+		}
 	}
 }
 
 Array.prototype.unique = function <T>(this: Array<T>): Array<T> {
-	const uniq: {item: T; serialized: string}[] = []
-
-	this.forEach(i => {
-		if (!uniq.some(ui => ui.serialized === JSON.stringify(i))) {
-			uniq.push({item: i, serialized: JSON.stringify(i)})
+	const seen = new Set<string>()
+	return this.filter(item => {
+		const serialized = JSON.stringify(item)
+		if (seen.has(serialized)) {
+			return false
 		}
+		seen.add(serialized)
+		return true
 	})
-
-	return uniq.map(ui => ui.item)
 }
 
-Array.prototype.present = function <T>(this: Array<T>): Array<T> {
-	return this.filter(i => Boolean(i))
+Array.prototype.present = function <T>(this: Array<T>): Array<NonNullable<T>> {
+	return this.filter((i): i is NonNullable<T> => i !== null && i !== undefined)
 }
-
-export {}

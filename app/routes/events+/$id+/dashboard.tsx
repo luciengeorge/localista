@@ -267,6 +267,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			sessions: {
 				select: {
 					id: true,
+					startedAt: true,
+					endedAt: true,
 					host: {
 						select: {
 							id: true,
@@ -298,7 +300,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	type SessionHost = {userId: string; firstName: string; lastName: string}
 	type Guest = {id: string; firstName: string; lastName: string}
 
-	const WorkshopInfos: {
+	const workshopInfos: {
 		id: string
 		title: string
 		hosts: SessionHost[]
@@ -307,11 +309,67 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		totalUniqueAttendees: number
 		sessions: {
 			id: string
-			host: SessionHost
+			host: SessionHost | null
 			duration: number
 			attendees: Guest[]
 		}[]
-	}[] = []
+	}[] = eventWorkshops.map(workshop => ({
+		id: workshop.id,
+		title: workshop.title,
+		hosts: workshop.sessions
+			.map(s =>
+				s.host
+					? {
+							userId: s.host.id,
+							firstName: s.host.firstName,
+							lastName: s.host.lastName,
+						}
+					: null,
+			)
+			.present()
+			.unique(),
+		avgSessionDuration: Math.round(
+			workshop.sessions.reduce(
+				(acc, curr) =>
+					acc +
+					(curr.startedAt && curr.endedAt
+						? curr.endedAt.getTime() - curr.startedAt.getTime()
+						: 0),
+				0,
+			) / workshop.sessions.length,
+		),
+		avgSessionAttendance: Math.round(
+			workshop.sessions.reduce(
+				(acc, curr) => acc + curr.attendances.length,
+				0,
+			) / workshop.sessions.length,
+		),
+		totalUniqueAttendees: workshop.sessions
+			.map(s =>
+				s.attendances.map(a => ({
+					id: a.guest.contact.id,
+					firstName: a.guest.contact.firstName,
+					lastName: a.guest.contact.lastName,
+				})),
+			)
+			.unique().length,
+		sessions: workshop.sessions.map(s => ({
+			id: s.id,
+			host: s.host
+				? {
+						userId: s.host.id,
+						firstName: s.host.firstName,
+						lastName: s.host.lastName,
+					}
+				: null,
+			duration: 0,
+			attendees: s.attendances.map(a => ({
+				id: a.guest.contact.id,
+				firstName: a.guest.contact.firstName,
+				lastName: a.guest.contact.lastName,
+			})),
+		})),
+	}))
 
 	return {
 		eventId,
@@ -328,6 +386,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		noShowRate,
 		eventFinished,
 		salesPersonsInfos,
+		workshopInfos,
 	}
 }
 
