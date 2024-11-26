@@ -102,7 +102,7 @@ export function TemplateForm({
 			rawBody: template?.rawBody ? JSON.stringify(template.rawBody) : undefined,
 			channel: template?.channel ?? Channel.EMAIL,
 		},
-		lastResult: actionData?.result,
+		lastResult: actionData?.status === 'error' ? actionData.result : undefined,
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: TemplateSchema})
 		},

@@ -7,7 +7,7 @@ import {
 import {capitalCase} from 'change-case'
 import {useCallback, useState} from 'react'
 import {parsePhoneNumber} from 'react-phone-number-input'
-import {Link, useFetcher, type SerializeFrom} from 'react-router'
+import {Link, useFetcher} from 'react-router'
 import {match} from 'ts-pattern'
 import {type action as createCustomTagAction} from '~/routes/contacts+/$id+/contactTags'
 import {type EditableContact} from '~/routes/contacts+/__contact_form'
@@ -43,7 +43,7 @@ export function ContactRow({
 	selectedContactIds,
 	setSelectedContactIds,
 }: {
-	contact: SerializeFrom<EditableContact>
+	contact: EditableContact
 	page?: number
 	visibleColumns: string[]
 	selectedContactIds: string[]

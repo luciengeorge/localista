@@ -1,6 +1,5 @@
 import {ArrowExpandIcon, Delete02Icon} from '@hugeicons/react'
 import {useState} from 'react'
-import {type SerializeFrom} from 'react-router'
 import {type Member} from '~/routes/groups+/$id'
 import {cn} from '~/utils/misc'
 import {ConfirmDeleteDialog} from './confirm_delete_dialog'
@@ -12,7 +11,7 @@ export function MemberRow({
 	total,
 	setContactId,
 }: {
-	member: SerializeFrom<Member>
+	member: Member
 	index: number
 	total: number
 	setContactId: React.Dispatch<React.SetStateAction<string | null>>

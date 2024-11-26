@@ -262,8 +262,9 @@ export async function action({request}: ActionFunctionArgs) {
 	if (submission.status !== 'success') {
 		return data(
 			{
+				status: 'error',
 				result: submission.reply(),
-			},
+			} as const,
 			{
 				status: submission.status === 'error' ? 400 : 200,
 			},

@@ -188,10 +188,11 @@ export async function action({request}: ActionFunctionArgs) {
 	if (submission.status !== 'success' || !submission.value.session) {
 		return data(
 			{
+				status: 'error',
 				result: submission.reply({
 					hideFields: ['password', 'confirmPassword'],
 				}),
-			},
+			} as const,
 			{
 				status: submission.status === 'error' ? 400 : 200,
 			},
@@ -248,7 +249,7 @@ export default function Onboarding() {
 			companyName: client?.name,
 			clientId: client?.id,
 		},
-		lastResult: actionData?.result,
+		lastResult: actionData?.status === 'error' ? actionData.result : undefined,
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: OnboardingFormSchema})
 		},

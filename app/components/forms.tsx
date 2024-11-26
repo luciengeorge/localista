@@ -13,11 +13,10 @@ import {
 	Tick02Icon,
 	UnfoldMoreIcon,
 } from '@hugeicons/react'
-import {type RemixFormProps} from '@react-router/react/dist/components'
 import {format} from 'date-fns'
 import {fromZonedTime, toZonedTime} from 'date-fns-tz'
 import React, {forwardRef, useEffect, useId, useMemo, useState} from 'react'
-import {Form as RemixForm} from 'react-router'
+import {Form as RemixForm, FormProps as RemixFormProps} from 'react-router'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {cn} from '~/utils/misc'
@@ -559,6 +558,7 @@ export function CalendarField({
 					</PopoverTrigger>
 					{dateField.value && showClearButton ? (
 						<button type="button" onClick={() => dateField.change(undefined)}>
+							<span className="sr-only">Clear date</span>
 							<MultiplicationSignIcon className="size-4 text-muted hover:text-destructive transition-colors" />
 						</button>
 					) : null}

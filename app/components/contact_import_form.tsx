@@ -70,7 +70,7 @@ export function ContactImportForm({
 	const [form, fields] = useForm({
 		id: 'import-contacts',
 		constraint: getZodConstraint(ImportContactSchema),
-		lastResult: actionData?.result,
+		lastResult: actionData?.status === 'error' ? actionData.result : undefined,
 		defaultValue: {
 			redirectTo,
 			eventId,
