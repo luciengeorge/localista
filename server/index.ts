@@ -251,7 +251,6 @@ async function getBuild() {
 		: // @ts-ignore this should exist before running the server
 			// but it may not exist just yet.
 			await import('../build/server/index.js')
-	// not sure how to make this happy 🤷‍♂️
 	return build as unknown as ServerBuild
 }
 

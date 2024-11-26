@@ -32,9 +32,5 @@ export default defineConfig({
 			'.prisma/client/index-browser':
 				'./node_modules/.prisma/client/index-browser.js',
 		},
-		dedupe: ['react', 'react-dom', 'react-router-dom', 'react-router'],
-	},
-	ssr: {
-		noExternal: ['react-router', 'react-router-dom'],
 	},
 })
