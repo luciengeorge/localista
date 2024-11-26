@@ -422,7 +422,6 @@ export async function sendEmail({
 
 		const data = await response.json()
 		const result = SendEmailSchema.parse(data)
-		console.log('emailengine', result)
 
 		return result
 	} catch (error) {
