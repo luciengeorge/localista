@@ -172,6 +172,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 						defaultEmailAccount: {
 							select: {
 								email: true,
+								accountId: true,
 								user: {
 									select: {
 										firstName: true,
@@ -327,33 +328,37 @@ export default function EventPDP() {
 								<H1 className="mb-0 font-unbounded text-3xl sm:text-4xl md:text-5xl text-ellipsis overflow-hidden text-wrap">
 									{event.title}
 								</H1>
-								<TooltipProvider>
-									<Tooltip>
-										<TooltipTrigger asChild>
-											<Button
-												type="button"
-												variant="link-destructive"
-												size="icon"
-												className="p-0 bg-accent text-destructive group focus:outline-none text-xs shrink-0"
-												onClick={() => setOpen(true)}
-											>
-												<span className="sr-only">Cancel event</span>
-												<Cancel01Icon className="size-6" />
-											</Button>
-										</TooltipTrigger>
-										<TooltipContent>Cancel event</TooltipContent>
-									</Tooltip>
-								</TooltipProvider>
-								<ConfirmDeleteDialog
-									id={event.id}
-									open={open}
-									setOpen={setOpen}
-									resource="event"
-									title="Cancel this event?"
-									description="Are you sure you want to cancel this event? This action is irreversible and will notify all guests of the cancellation."
-									action="Cancel event"
-									cancelText="Keep event"
-								/>
+								{event.cancelledAt ? null : (
+									<>
+										<TooltipProvider>
+											<Tooltip>
+												<TooltipTrigger asChild>
+													<Button
+														type="button"
+														variant="link-destructive"
+														size="icon"
+														className="p-0 bg-accent text-destructive group focus:outline-none text-xs shrink-0"
+														onClick={() => setOpen(true)}
+													>
+														<span className="sr-only">Cancel event</span>
+														<Cancel01Icon className="size-6" />
+													</Button>
+												</TooltipTrigger>
+												<TooltipContent>Cancel event</TooltipContent>
+											</Tooltip>
+										</TooltipProvider>
+										<ConfirmDeleteDialog
+											id={event.id}
+											open={open}
+											setOpen={setOpen}
+											resource="event"
+											title="Cancel this event?"
+											description="Are you sure you want to cancel this event? This action is irreversible and will notify all guests of the cancellation."
+											action="Cancel event"
+											cancelText="Keep event"
+										/>
+									</>
+								)}
 							</div>
 							<Badge
 								className="w-fit"

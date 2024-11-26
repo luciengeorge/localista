@@ -47,7 +47,7 @@ export const sendEventCancelledEmailTask = task({
 		} & {
 			client: Pick<Client, 'id' | 'slug'> & {
 				defaultEmailAccount:
-					| (Pick<EmailAccount, 'email'> & {
+					| (Pick<EmailAccount, 'email' | 'accountId'> & {
 							user: Pick<User, 'firstName' | 'lastName'>
 					  })
 					| null
@@ -93,7 +93,7 @@ export const sendEventCancelledEmailTask = task({
 			})
 
 			await sendEmailEngine({
-				accountId: event.client.defaultEmailAccount.email,
+				accountId: event.client.defaultEmailAccount.accountId,
 				from: {
 					name: `${event.client.defaultEmailAccount.user.firstName} ${event.client.defaultEmailAccount.user.lastName}`,
 					address: event.client.defaultEmailAccount.email,
