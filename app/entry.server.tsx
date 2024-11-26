@@ -47,7 +47,7 @@ export async function handleError(
 	}
 }
 
-const ABORT_DELAY = 5_000
+export const streamTimeout = 5000
 
 init()
 global.ENV = getEnv()
@@ -103,12 +103,7 @@ async function handleBotRequest(
 		const {pipe, abort} = renderToPipeableStream(
 			<NonceProvider value={nonce}>
 				<IntlProvider locale={locale}>
-					<RemixServer
-						context={remixContext}
-						url={request.url}
-						abortDelay={ABORT_DELAY}
-						nonce={nonce}
-					/>
+					<RemixServer context={remixContext} url={request.url} nonce={nonce} />
 				</IntlProvider>
 			</NonceProvider>,
 			{
@@ -145,7 +140,7 @@ async function handleBotRequest(
 			},
 		)
 
-		setTimeout(abort, ABORT_DELAY)
+		setTimeout(abort, streamTimeout + 1000)
 	})
 }
 
@@ -163,12 +158,7 @@ async function handleBrowserRequest(
 		const {pipe, abort} = renderToPipeableStream(
 			<NonceProvider value={nonce}>
 				<IntlProvider locale={locale}>
-					<RemixServer
-						context={remixContext}
-						url={request.url}
-						abortDelay={ABORT_DELAY}
-						nonce={nonce}
-					/>
+					<RemixServer context={remixContext} url={request.url} nonce={nonce} />
 				</IntlProvider>
 			</NonceProvider>,
 			{
@@ -205,6 +195,6 @@ async function handleBrowserRequest(
 			},
 		)
 
-		setTimeout(abort, ABORT_DELAY)
+		setTimeout(abort, streamTimeout + 1000)
 	})
 }

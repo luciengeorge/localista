@@ -1,6 +1,6 @@
 import {expressErrorHandler} from '@appsignal/nodejs'
 import {createRequestHandler} from '@remix-run/express'
-import {installGlobals, type ServerBuild} from '@remix-run/node'
+import {type ServerBuild} from '@remix-run/node'
 import {ip as ipAddress} from 'address'
 import chalk from 'chalk'
 import closeWithGrace from 'close-with-grace'
@@ -11,8 +11,6 @@ import rateLimit from 'express-rate-limit'
 import getPort, {portNumbers} from 'get-port'
 import helmet from 'helmet'
 import morgan from 'morgan'
-
-installGlobals({nativeFetch: true})
 
 const MODE = process.env.NODE_ENV ?? 'development'
 const IS_PROD = MODE === 'production'
