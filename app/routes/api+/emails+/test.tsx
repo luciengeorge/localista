@@ -2,6 +2,7 @@ import {parseWithZod} from '@conform-to/zod'
 import {Maily} from '@maily-to/render'
 import {type ActionFunctionArgs, data} from '@remix-run/node'
 import {format} from 'date-fns'
+import {toZonedTime} from 'date-fns-tz'
 import {convert} from 'html-to-text'
 import {z} from 'zod'
 import {saveEmailToDbTask} from '~/tasks/save_email_to_db_task'
@@ -57,6 +58,7 @@ export async function action({request}: ActionFunctionArgs) {
 					description: true,
 					startDate: true,
 					endDate: true,
+					timezone: true,
 					address: {
 						select: {
 							street: true,
@@ -87,7 +89,7 @@ export async function action({request}: ActionFunctionArgs) {
 		async: true,
 	})
 	if (submission.status !== 'success') {
-		return data(submission, {
+		return data({status: 'error', result: submission} as const, {
 			status: 400,
 			headers: await createToastHeaders({
 				title: 'Error',
@@ -99,15 +101,17 @@ export async function action({request}: ActionFunctionArgs) {
 
 	const {json, subject, previewText, event} = submission.value
 	const maily = new Maily(JSON.parse(json || '{}'))
+	const startDate = toZonedTime(event.startDate, event.timezone)
+	const endDate = toZonedTime(event.endDate, event.timezone)
 	maily.setVariableValues({
 		firstName: user.firstName,
 		lastName: user.lastName,
 		eventName: event.title,
 		eventDescription: event.description || '',
-		eventStartDate: format(event.startDate, 'EEEE, MMMM d, yyyy'),
-		eventEndDate: format(event.endDate, 'EEEE, MMMM d, yyyy'),
-		eventStartTime: format(event.startDate, 'hh:mm aaa'),
-		eventEndTime: format(event.endDate, 'hh:mm aaa'),
+		eventStartDate: format(startDate, 'EEEE, MMMM d, yyyy'),
+		eventEndDate: format(endDate, 'EEEE, MMMM d, yyyy'),
+		eventStartTime: format(startDate, 'hh:mm aaa'),
+		eventEndTime: format(endDate, 'hh:mm aaa'),
 		eventLocation: event.address ? formatAddress(event.address) : 'TBD',
 		eventLink: `${getDomainUrl(request)}/events/p/${event.id}`,
 	})

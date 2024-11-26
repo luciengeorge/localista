@@ -50,6 +50,7 @@ type ScheduleEmailTaskPayload = {
 		| 'endDate'
 		| 'externalLandingPageUrl'
 		| 'cancelledAt'
+		| 'timezone'
 	> & {
 		address: Pick<
 			Address,

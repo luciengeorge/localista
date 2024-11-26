@@ -1,3 +1,4 @@
+import {type JSONContent, Maily} from '@maily-to/render'
 import {
 	type Address,
 	type Client,
@@ -9,14 +10,13 @@ import {
 	type User,
 } from '@prisma/client'
 import {task} from '@trigger.dev/sdk/v3'
-import {format, getTime} from 'date-fns'
-import {convert} from 'html-to-text'
+import {format} from 'date-fns'
+import {toZonedTime} from 'date-fns-tz'
 import {setAppsignalError} from '~/utils/appsignal.server'
 import {prisma} from '~/utils/db.server'
 import {sendEmail} from '~/utils/email_engine.server'
 import {formatAddress} from '~/utils/event_address'
 import {getEventPublicUrl} from '~/utils/misc'
-import {Mustache} from '~/utils/mustache'
 import {saveEmailToDbTask} from './save_email_to_db_task'
 
 type GuestType = Pick<Guest, 'id' | 'channel' | 'rsvp' | 'token'> & {
@@ -55,6 +55,7 @@ type SendEmailTaskPayload = {
 		| 'endDate'
 		| 'externalLandingPageUrl'
 		| 'cancelledAt'
+		| 'timezone'
 	> & {
 		address: Pick<
 			Address,
@@ -79,15 +80,19 @@ export const sendEmailTask = task({
 		if (event.cancelledAt) return
 
 		try {
-			const renderedHtml = Mustache.render(template.body, {
+			const templateBody = (template.rawBody || {}) as JSONContent
+			const maily = new Maily(templateBody)
+			const startDate = toZonedTime(event.startDate, event.timezone)
+			const endDate = toZonedTime(event.endDate, event.timezone)
+			maily.setVariableValues({
 				firstName: guest.contact.firstName,
 				lastName: guest.contact.lastName,
 				eventName: event.title,
-				eventDescription: event.description,
-				eventStartDate: format(event.startDate, 'EEEE, MMMM d, yyyy'),
-				eventEndDate: format(event.endDate, 'EEEE, MMMM d, yyyy'),
-				eventStartTime: getTime(event.startDate),
-				eventEndTime: getTime(event.endDate),
+				eventDescription: event.description || '',
+				eventStartDate: format(startDate, 'EEEE, MMMM d, yyyy'),
+				eventEndDate: format(endDate, 'EEEE, MMMM d, yyyy'),
+				eventStartTime: format(startDate, 'hh:mm aaa'),
+				eventEndTime: format(endDate, 'hh:mm aaa'),
 				eventLocation: event.address ? formatAddress(event.address) : 'TBD',
 				eventLink: getEventPublicUrl({
 					eventId: event.id,
@@ -96,6 +101,8 @@ export const sendEmailTask = task({
 					externalUrl: event.externalLandingPageUrl,
 				}),
 			})
+			const renderedHtml = await maily.render()
+			const renderedText = await maily.render({plainText: true})
 
 			const name = `${user.firstName} ${user.lastName}`
 			const response = await sendEmail({
@@ -108,7 +115,7 @@ export const sendEmailTask = task({
 					address: user.emailAccount.email,
 				},
 				subject: template.subject || undefined,
-				text: convert(renderedHtml),
+				text: renderedText,
 				html: renderedHtml,
 				previewText: template.previewText || undefined,
 				accountId: user.emailAccount.accountId,
