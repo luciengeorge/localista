@@ -43,14 +43,14 @@ swap_size_mb = 512
     grace_period = "10s"
     interval = "30s"
     restart_limit = 0
-    timeout = "5s"
+    timeout = "10s"
 
   [[services.http_checks]]
-    interval = "10s"
-    grace_period = "5s"
+    interval = "60s"
+    grace_period = "10s"
     method = "get"
     path = "/api/healthcheck"
     protocol = "http"
-    timeout = "5s"
+    timeout = "10s"
     tls_skip_verify = false
     headers = { }
