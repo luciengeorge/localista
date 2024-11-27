@@ -235,7 +235,9 @@ function Header({
 		[],
 	)
 	const customDataTypes = Object.keys(CustomFieldDataType)
-	const matches = matchesControl.value ? JSON.parse(matchesControl.value) : {}
+	const matches = (
+		matchesControl.value ? JSON.parse(matchesControl.value) : {}
+	) as Record<string, string>
 	const headerId = header.column.columnDef.id || undefined
 	const matched = headerId ? Boolean(matches[headerId]) : false
 	const headerValue = matched && headerId ? matches[headerId] : 'Select Field'
@@ -243,6 +245,8 @@ function Header({
 		headerValue,
 	)
 	const [open, setOpen] = useState(false)
+	const usedColumns = Object.values(matches).filter(col => fields.includes(col))
+	console.log(usedColumns)
 
 	const isIgnored = headerId ? ignoredColumns.includes(headerId) : true
 
@@ -308,6 +312,7 @@ function Header({
 									key={field}
 									variant="link"
 									shape="sharp"
+									disabled={usedColumns.includes(field)}
 									onClick={() => {
 										matchesControl.change(
 											JSON.stringify({

@@ -107,12 +107,17 @@ export function matchFields(
 	columns: string[],
 ): {[key: string]: string | undefined} {
 	const matches: {[key: string]: string | undefined} = {}
+	let columnsLeft = [...columns]
 	fields.forEach(field => {
-		const bestMatch = stringSimilarity.findBestMatch(field, columns).bestMatch
+		const bestMatch = stringSimilarity.findBestMatch(
+			field,
+			columnsLeft,
+		).bestMatch
 		if (bestMatch.rating < 0.25) {
 			matches[field] = undefined
 		} else {
 			matches[field] = bestMatch.target
+			columnsLeft = columnsLeft.filter(column => column !== bestMatch.target)
 		}
 	})
 	return matches
@@ -201,6 +206,7 @@ export async function action({request}: ActionFunctionArgs) {
 			) as string[]
 
 			const duplicates = getDuplicates(parsedMatchesValues)
+			console.log(parsedMatchesValues)
 			if (duplicates.length > 0) {
 				ctx.addIssue({
 					path: [''],
@@ -270,189 +276,188 @@ export async function action({request}: ActionFunctionArgs) {
 	const {contacts, redirectTo, eventId} = submission.value
 	const imagesToUpload = new Array<z.infer<typeof ImageToUploadSchema>>()
 	try {
-		await prisma.$transaction(
-			async tx => {
-				const selectCustomFieldValues = getSelectCustomFieldValues(contacts)
-				await Promise.all(
-					contacts.map(async contact => {
-						const {
-							channel,
-							firstName,
-							lastName,
-							email,
-							phone,
-							description,
-							instagramHandle,
-							birthdate,
-							photoUrl,
-							...customFields
-						} = contact
-						const data = {
-							preferredCommunicationChannel: channel,
-							firstName,
-							lastName,
-							email,
-							phone,
-							description,
-							instagramHandle,
-							birthdate,
+		const selectCustomFieldValues = getSelectCustomFieldValues(contacts)
+		await Promise.all(
+			contacts.map(async contact => {
+				const {
+					channel,
+					firstName,
+					lastName,
+					email,
+					phone,
+					description,
+					instagramHandle,
+					birthdate,
+					photoUrl,
+					...customFields
+				} = contact
+				const data = {
+					preferredCommunicationChannel: channel,
+					firstName,
+					lastName,
+					email,
+					phone,
+					description,
+					instagramHandle,
+					birthdate,
+					clientId: client.id,
+				}
+
+				const dbContact = await prisma.contact.upsert({
+					where: {
+						clientId_email: {
 							clientId: client.id,
-						}
+							email,
+						},
+					},
+					create: data,
+					update: data,
+					select: {id: true, preferredCommunicationChannel: true},
+				})
 
-						const dbContact = await tx.contact.upsert({
-							where: {
-								clientId_email: {
-									clientId: client.id,
-									email,
-								},
-							},
-							create: data,
-							update: data,
-							select: {id: true, preferredCommunicationChannel: true},
-						})
+				if (dbContact.id) {
+					imagesToUpload.push({
+						contactId: dbContact.id,
+						photoUrl: photoUrl || undefined,
+					})
+				}
 
-						if (dbContact.id) {
-							imagesToUpload.push({
+				if (dbContact.id && eventId) {
+					await prisma.guest.upsert({
+						where: {
+							eventId_contactId: {
+								eventId,
 								contactId: dbContact.id,
-								photoUrl: photoUrl || undefined,
-							})
-						}
+							},
+						},
+						create: {
+							eventId,
+							contactId: dbContact.id,
+							channel: dbContact.preferredCommunicationChannel,
+						},
+						update: {
+							eventId,
+							contactId: dbContact.id,
+							channel: dbContact.preferredCommunicationChannel,
+						},
+					})
+				}
 
-						if (dbContact.id && eventId) {
-							await tx.guest.upsert({
+				const parsedCustomFields = CustomFieldSchema.parse(customFields)
+				await Promise.all(
+					Object.entries(parsedCustomFields).map(
+						async ([customFieldName, properties]) => {
+							const name = camelCase(customFieldName)
+							const label = capitalCase(customFieldName)
+							const dbCustomField = await prisma.customField.findUnique({
 								where: {
-									eventId_contactId: {
-										eventId,
-										contactId: dbContact.id,
+									clientId_name: {
+										name,
+										clientId: client.id,
+									},
+								},
+								select: {
+									defaultData: true,
+								},
+							})
+							const currentPossibleValues = ((dbCustomField?.defaultData as any)
+								?.possibleValues || []) as z.infer<typeof PossibleValueSchema>[]
+
+							const mergedValues = [
+								...new Set([
+									...currentPossibleValues.map(pv => pv.value),
+									...(selectCustomFieldValues.get(customFieldName) ?? []),
+								]),
+							].map(value => ({value}))
+							const customField = await prisma.customField.upsert({
+								where: {
+									clientId_name: {
+										name,
+										clientId: client.id,
 									},
 								},
 								create: {
-									eventId,
-									contactId: dbContact.id,
-									channel: dbContact.preferredCommunicationChannel,
+									name,
+									label,
+									clientId: client.id,
+									datatype: properties.datatype,
+									...(properties.datatype === CustomFieldDataType.SELECT
+										? {
+												defaultData: {
+													possibleValues: mergedValues,
+												},
+											}
+										: {}),
 								},
 								update: {
-									eventId,
-									contactId: dbContact.id,
-									channel: dbContact.preferredCommunicationChannel,
-								},
-							})
-						}
-
-						const parsedCustomFields = CustomFieldSchema.parse(customFields)
-						await Promise.all(
-							Object.entries(parsedCustomFields).map(
-								async ([customFieldName, properties]) => {
-									const name = camelCase(customFieldName)
-									const label = capitalCase(customFieldName)
-									const dbCustomField = await tx.customField.findUnique({
-										where: {
-											clientId_name: {
-												name,
-												clientId: client.id,
-											},
-										},
-										select: {
-											defaultData: true,
-										},
-									})
-									const currentPossibleValues = ((
-										dbCustomField?.defaultData as any
-									)?.possibleValues || []) as z.infer<
-										typeof PossibleValueSchema
-									>[]
-
-									const mergedValues = [
-										...new Set([
-											...currentPossibleValues.map(pv => pv.value),
-											...(selectCustomFieldValues.get(customFieldName) ?? []),
-										]),
-									].map(value => ({value}))
-									const customField = await tx.customField.upsert({
-										where: {
-											clientId_name: {
-												name,
-												clientId: client.id,
-											},
-										},
-										create: {
-											name,
-											label,
-											clientId: client.id,
-											datatype: properties.datatype,
-											...(properties.datatype === CustomFieldDataType.SELECT
-												? {
-														defaultData: {
-															possibleValues: mergedValues,
-														},
-													}
-												: {}),
-										},
-										update: {
-											name,
-											label,
-											clientId: client.id,
-											datatype: properties.datatype,
-											...(properties.datatype === CustomFieldDataType.SELECT
-												? {
-														defaultData: {
-															possibleValues: mergedValues,
-														},
-													}
-												: {}),
-										},
-										select: {id: true, datatype: true},
-									})
-									if (customField) {
-										const money =
-											customField.datatype === CustomFieldDataType.MONEY
-												? parsecurrency(properties.value?.toString())
-												: undefined
-
-										const currency =
-											money && Boolean(money.symbol)
-												? getCode(money.symbol)
-												: money && Boolean(money.currency)
-													? money.currency
-													: 'USD'
-										const select =
-											customField.datatype === CustomFieldDataType.SELECT
-										const data = money
-											? {
-													value: money.value,
-													currency: currency,
-												}
-											: select
-												? {
-														value: properties.value,
-														possibleValues: mergedValues,
-													}
-												: {value: properties.value}
-										await tx.contactCustomField.upsert({
-											where: {
-												customFieldId_contactId: {
-													contactId: dbContact.id,
-													customFieldId: customField.id,
+									name,
+									label,
+									clientId: client.id,
+									datatype: properties.datatype,
+									...(properties.datatype === CustomFieldDataType.SELECT
+										? {
+												defaultData: {
+													possibleValues: mergedValues,
 												},
-											},
-											create: {
-												contactId: dbContact.id,
-												customFieldId: customField.id,
-												data,
-											},
-											update: {data},
-										})
-									}
+											}
+										: {}),
 								},
-							),
-						)
-					}),
+								select: {id: true, datatype: true},
+							})
+							if (customField) {
+								const money =
+									customField.datatype === CustomFieldDataType.MONEY
+										? parsecurrency(properties.value?.toString())
+										: undefined
+
+								const currency =
+									money && Boolean(money.symbol)
+										? getCode(money.symbol)
+										: money && Boolean(money.currency)
+											? money.currency
+											: 'USD'
+								const select =
+									customField.datatype === CustomFieldDataType.SELECT
+								const data = money
+									? {
+											value: money.value,
+											currency: currency,
+										}
+									: select
+										? {
+												value: properties.value,
+												possibleValues: mergedValues,
+											}
+										: customField.datatype === CustomFieldDataType.NUMBER
+											? {
+													value: isNaN(Number(properties.value))
+														? 0
+														: Number(properties.value),
+												}
+											: {value: String(properties.value)}
+								await prisma.contactCustomField.upsert({
+									where: {
+										customFieldId_contactId: {
+											contactId: dbContact.id,
+											customFieldId: customField.id,
+										},
+									},
+									create: {
+										contactId: dbContact.id,
+										customFieldId: customField.id,
+										data,
+									},
+									update: {data},
+								})
+							}
+						},
+					),
 				)
-			},
-			{timeout: 10_000},
+			}),
 		)
 	} catch (e) {
 		setAppsignalError(e)
+		console.error(e)
 		throw await redirectWithToast('.', {
 			status: 'error',
 			title: 'Failed to import contacts',
@@ -510,7 +515,10 @@ export default function ContactImport() {
 		}
 		return []
 	}, [fetcher.data?.result, fetcher.data?.status])
-	const columnFields = useMemo(() => Object.keys(ContactSchema.shape), [])
+	const columnFields = useMemo(
+		() => Object.keys(ContactSchema.shape).filter(field => field !== 'tags'),
+		[],
+	)
 	const matches = useMemo(() => {
 		if (fetcher.data?.status === 'success') {
 			return matchFields(columns, columnFields)
