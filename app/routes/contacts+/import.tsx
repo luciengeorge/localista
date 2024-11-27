@@ -44,6 +44,7 @@ import {
 	batchUploadCloudflareImagesTask,
 	type ImageToUploadSchema,
 } from '~/tasks/batch_upload_cloudflare_images_task'
+import {getDuplicates, toSentence} from '~/utils/array'
 import {requireUser} from '~/utils/auth.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {getCode} from '~/utils/currencies'
@@ -194,13 +195,14 @@ export async function action({request}: ActionFunctionArgs) {
 			const contactsSchemaKeys = Object.keys(ContactSchema.shape)
 			const parsedMatchesValues = Object.values(parsedMatches.data).filter(
 				value => value && contactsSchemaKeys.includes(value),
-			)
+			) as string[]
 
-			if (parsedMatchesValues.length !== new Set(parsedMatchesValues).size) {
+			const duplicates = getDuplicates(parsedMatchesValues)
+			if (duplicates.length > 0) {
 				ctx.addIssue({
 					path: [''],
 					code: z.ZodIssueCode.custom,
-					message: 'You have duplicate columns',
+					message: `You have duplicate columns: ${toSentence(duplicates)}`,
 				})
 				return z.NEVER
 			}
@@ -215,7 +217,7 @@ export async function action({request}: ActionFunctionArgs) {
 				ctx.addIssue({
 					path: [''],
 					code: z.ZodIssueCode.custom,
-					message: `Please match all columns: ${diff.join(', ')} ${diff.length === 1 ? 'was' : 'were'} not selected`,
+					message: `Please match all columns: ${toSentence(diff)} ${diff.length === 1 ? 'was' : 'were'} not selected`,
 				})
 				return z.NEVER
 			}
