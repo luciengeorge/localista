@@ -86,6 +86,7 @@ export async function action({request}: ActionFunctionArgs) {
 			const fileContent = await data.file.text()
 			try {
 				const result = await parseCSV(fileContent)
+				console.log(JSON.stringify(result))
 				return result
 			} catch (error) {
 				if (error instanceof CsvError) {
