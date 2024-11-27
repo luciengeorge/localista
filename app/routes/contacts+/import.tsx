@@ -383,11 +383,7 @@ export async function action({request}: ActionFunctionArgs) {
 											...(properties.datatype === CustomFieldDataType.SELECT
 												? {
 														defaultData: {
-															possibleValues: [
-																...(selectCustomFieldValues.get(
-																	customFieldName,
-																) || []),
-															],
+															possibleValues: mergedValues,
 														},
 													}
 												: {}),
