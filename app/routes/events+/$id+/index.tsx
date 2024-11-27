@@ -165,6 +165,9 @@ export async function action({request, params}: ActionFunctionArgs) {
 				description: true,
 				externalLandingPageUrl: true,
 				timezone: true,
+				cancelledAt: true,
+				draft: true,
+				campaignSentAt: true,
 				client: {
 					select: {
 						id: true,

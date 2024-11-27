@@ -66,28 +66,49 @@ export function ImportContactTable({
 				size: 53,
 				accessorFn: row => {
 					const value = row[column]
-					switch (column) {
-						case 'Phone Number':
-							return value ? (
-								parsePhoneNumber(value)?.formatInternational()
-							) : (
-								<MinusSignIcon />
-							)
-						case 'Birthdate':
-							return value ? (
-								new Date(value).toLocaleDateString('en-US', {
-									month: 'long',
-									day: 'numeric',
-									year: 'numeric',
-								})
-							) : (
-								<MinusSignIcon />
-							)
-						default:
-							return typeof value === 'string' && value.length > 50
-								? value.slice(0, 47).padEnd(50, '.')
-								: value || <MinusSignIcon />
+
+					if (value === null || value === undefined || value === '') {
+						return null
 					}
+
+					switch (true) {
+						case /(phone|tel|mobile|cell|fax)/i.test(column):
+							return value
+								? parsePhoneNumber(value)?.formatInternational() || value
+								: null
+
+						case value instanceof Date:
+							return value.toLocaleDateString('fr-FR', {
+								year: 'numeric',
+								month: 'numeric',
+								day: 'numeric',
+								hour: '2-digit',
+								minute: '2-digit',
+							})
+
+						case typeof value === 'boolean':
+							return value ? 'Yes' : 'No'
+
+						case typeof value === 'number':
+							return value.toString()
+
+						case typeof value === 'string':
+							return value.length > 50
+								? value.slice(0, 47).padEnd(50, '.')
+								: value
+
+						default:
+							if (typeof value === 'object' && value !== null) {
+								return JSON.stringify(value)
+							}
+							return String(value)
+					}
+				},
+				cell: ({getValue}) => {
+					const value = getValue()
+					return (
+						value || <MinusSignIcon className="mx-auto text-muted-foreground" />
+					)
 				},
 			})),
 		[columns],
@@ -209,7 +230,10 @@ function Header({
 	ignoredColumns: string[]
 	setIgnoredColumns: React.Dispatch<React.SetStateAction<string[]>>
 }) {
-	const fields = useMemo(() => Object.keys(ContactSchema.shape), [])
+	const fields = useMemo(
+		() => Object.keys(ContactSchema.shape).filter(field => field !== 'tags'),
+		[],
+	)
 	const customDataTypes = Object.keys(CustomFieldDataType)
 	const matches = matchesControl.value ? JSON.parse(matchesControl.value) : {}
 	const headerId = header.column.columnDef.id || undefined

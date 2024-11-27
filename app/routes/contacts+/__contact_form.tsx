@@ -180,9 +180,6 @@ export const action = serverOnly$(async function ({
 							instagramHandle: true,
 						},
 					})
-			console.log(client)
-			console.log(data)
-			console.log(existingContact)
 			if (data.phone && !isValidPhoneNumber(data.phone)) {
 				ctx.addIssue({
 					path: ['phone'],

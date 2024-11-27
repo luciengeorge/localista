@@ -32,6 +32,9 @@ export const sendEventCancelledEmailTask = task({
 			| 'description'
 			| 'externalLandingPageUrl'
 			| 'timezone'
+			| 'cancelledAt'
+			| 'draft'
+			| 'campaignSentAt'
 		> & {
 			address: Pick<
 				Address,
@@ -65,6 +68,10 @@ export const sendEventCancelledEmailTask = task({
 			contact: Pick<Contact, 'email' | 'firstName' | 'lastName'>
 		}
 	}) => {
+		if (!event.cancelledAt || event.draft || !event.campaignSentAt) {
+			return
+		}
+
 		const eventContent = await createCalendarEvent({
 			id: event.id,
 			title: event.title,
