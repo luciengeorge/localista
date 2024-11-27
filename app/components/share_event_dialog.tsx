@@ -8,7 +8,7 @@ import {getEventPublicUrl} from '~/utils/misc'
 import {EnvelopePlusIcon} from './icons/envelope_plus_icon'
 import {SmsIcon} from './icons/sms_icon'
 import {WhatsappIcon} from './icons/whatsapp_icon'
-import {Button, buttonVariants} from './ui/button'
+import {Button} from './ui/button'
 import {
 	Dialog,
 	DialogContent,
@@ -92,16 +92,7 @@ export function ShareEventDialog() {
 					</TooltipProvider>
 				</div>
 				<DialogFooter className="!flex-col gap-1">
-					<div className="flex items-center justify-between">
-						<h5 className="text-sm">or share on</h5>
-						<Link
-							to={`/events/p/${event.id}`}
-							className={buttonVariants({variant: 'default'})}
-							target="_blank"
-						>
-							preview rsvp
-						</Link>
-					</div>
+					<h5 className="text-sm">or share on</h5>
 					<div className="flex gap-1 !ml-0">
 						<TooltipProvider>
 							<Tooltip>
@@ -135,7 +126,7 @@ export function ShareEventDialog() {
 						</TooltipProvider>
 					</div>
 					<h5 className="text-sm !ml-0">
-						Or send automated follow ups via email.
+						Or send automated follow ups via email
 					</h5>
 					<Link to={`/events/${event.id}/campaign`}>
 						<span className="sr-only">Create email campaign</span>

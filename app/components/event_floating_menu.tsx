@@ -40,7 +40,7 @@ export function EventFloatingMenu({
 			<div
 				ref={ref}
 				className={cn(
-					'fixed z-10 bottom-0 sm:bottom-4 inset-x-0 flex justify-center',
+					'fixed z-10 bottom-0 md:bottom-4 inset-x-0 flex justify-center',
 					isMobile
 						? null
 						: state === 'collapsed'

@@ -347,14 +347,17 @@ export default function EventConfigForm({
 					</div>
 				</ScrollArea>
 
-				<div className="flex flex-col sm:flex-row sm:items-center gap-2 border-t border-secondary-200 pt-4">
-					<Button
-						type="button"
-						disabled={createEditFetcher.state !== 'idle'}
-						onClick={createEditSubmit}
-					>
-						Save Changes
-					</Button>
+				<div className="flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-2 border-t border-secondary-200 pt-4">
+					{eventConfig ? (
+						<Button
+							type="button"
+							disabled={resetFetcher.state !== 'idle'}
+							variant="ghost"
+							onClick={() => setConfirmResetOpen(true)}
+						>
+							Reset
+						</Button>
+					) : null}
 					<Button
 						type="button"
 						variant="default"
@@ -362,16 +365,13 @@ export default function EventConfigForm({
 					>
 						Cancel
 					</Button>
-					{eventConfig ? (
-						<Button
-							type="button"
-							disabled={resetFetcher.state !== 'idle'}
-							variant="warning"
-							onClick={() => setConfirmResetOpen(true)}
-						>
-							Reset
-						</Button>
-					) : null}
+					<Button
+						type="button"
+						disabled={createEditFetcher.state !== 'idle'}
+						onClick={createEditSubmit}
+					>
+						Save Changes
+					</Button>
 				</div>
 			</Form>
 		</>

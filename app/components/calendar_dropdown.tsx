@@ -1,27 +1,132 @@
 import {ArrowDown01Icon} from '@hugeicons/react'
+import {type Address, type Event} from '@prisma/client'
 import {Link} from '@remix-run/react'
-import {cn} from '~/utils/misc'
+import {google, ics, office365, outlook, yahoo} from 'calendar-link'
+import {format, formatISO, isEqual, startOfDay} from 'date-fns'
+import {toZonedTime} from 'date-fns-tz'
+import {convert} from 'html-to-text'
+import {formatAddress} from '~/utils/event_address'
+import {cn, getAbbreviation} from '~/utils/misc'
+import {Calendar} from './calendar'
+import {AppleIcon} from './icons/apple_icon'
+import {GoogleCalendarIcon} from './icons/google_calendar_icon'
+import {MicrosoftIcon} from './icons/microsoft_icon'
+import {OutlookIcon} from './icons/outlook_icon'
+import {YahooIcon} from './icons/yahoo_icon'
 import {buttonVariants} from './ui/button'
 import {Popover, PopoverContent, PopoverTrigger} from './ui/popover'
 
-export function CalendarDropdown({
-	calendarLinks,
-}: {
-	calendarLinks: {
-		name: string
-		to: string
-		Icon: (props: React.SVGProps<SVGSVGElement>) => JSX.Element
-	}[]
-}) {
+interface CalendarDropdownProps {
+	event: Pick<
+		Event,
+		'id' | 'title' | 'startDate' | 'endDate' | 'timezone' | 'description'
+	> & {
+		address: Pick<
+			Address,
+			'street' | 'street2' | 'city' | 'state' | 'postalCode' | 'country'
+		> | null
+	}
+}
+
+export function CalendarDropdown({event}: CalendarDropdownProps) {
+	const startDate = toZonedTime(event.startDate, event.timezone)
+	const endDate = toZonedTime(event.endDate, event.timezone)
+	const beginningStartDate = startOfDay(startDate)
+	const beginningEndDate = startOfDay(endDate)
+	const sameDay = isEqual(beginningStartDate, beginningEndDate)
+	const formattedStartDate = format(startDate, 'iiii, MMM do')
+	const formattedEndDate = format(endDate, 'MMM do')
+	const formattedStartTime = format(startDate, 'h:mm a')
+	const formattedEndTime = format(endDate, 'h:mm a')
+	const description = convert(event.description || '')
+	const address = event.address
+		? formatAddress(event.address, {street: true})
+		: null
+	const calendarEvent = {
+		title: event.title,
+		description: description,
+		start: formatISO(event.startDate),
+		end: formatISO(event.endDate),
+		location: address || '',
+	}
+	const googleCalendarLink = google(calendarEvent)
+	const appleCalendarLink = ics(calendarEvent)
+	const outlookCalendarLink = outlook(calendarEvent)
+	const office365CalendarLink = office365(calendarEvent)
+	const yahooCalendarLink = yahoo(calendarEvent)
+	const calendarLinks = [
+		{
+			name: 'Google',
+			to: googleCalendarLink,
+			Icon: GoogleCalendarIcon,
+		},
+		{
+			name: 'Apple',
+			to: appleCalendarLink,
+			Icon: AppleIcon,
+		},
+		{
+			name: 'Outlook',
+			to: outlookCalendarLink,
+			Icon: OutlookIcon,
+		},
+		{
+			name: 'Microsoft',
+			to: office365CalendarLink,
+			Icon: MicrosoftIcon,
+		},
+		{
+			name: 'Yahoo',
+			to: yahooCalendarLink,
+			Icon: YahooIcon,
+		},
+	]
 	return (
 		<Popover>
 			<PopoverTrigger
 				className={cn(
-					buttonVariants({variant: 'default'}),
-					'w-max gap-3 flex-1 md:flex-none',
+					buttonVariants({variant: 'ghost'}),
+					'w-max gap-3 flex-1 md:flex-none h-auto px-0',
 				)}
 			>
-				Add to Calendar <ArrowDown01Icon className="size-4" />
+				<div className="flex items-center gap-3">
+					<Calendar
+						date={event.startDate}
+						tz={event.timezone}
+						className="shrink-0"
+					/>
+					<div className="flex flex-col justify-start">
+						{sameDay ? (
+							<>
+								<p className="text-base font-heading uppercase font-semibold text-left">
+									{formattedStartDate}
+								</p>
+								<div className="flex items-center gap-1">
+									<p className="text-sm text-muted-foreground font-heading uppercase font-semibold text-left">{`${formattedStartTime} - ${formattedEndTime} ${getAbbreviation(event.timezone)}`}</p>
+									<ArrowDown01Icon
+										className="size-4 text-muted-foreground"
+										stroke="standard"
+										variant="solid"
+									/>
+								</div>
+							</>
+						) : (
+							<>
+								<p className="text-base font-heading uppercase font-semibold">
+									{formattedStartDate}
+								</p>
+								<div className="flex items-center gap-1">
+									<p className="text-sm text-muted-foreground font-heading uppercase font-semibold text-left">{`${formattedStartTime} - ${formattedEndDate}, ${formattedEndTime} ${getAbbreviation(event.timezone)}`}</p>
+									<ArrowDown01Icon
+										className="size-4 text-muted-foreground"
+										stroke="standard"
+										variant="solid"
+									/>
+								</div>
+							</>
+						)}
+					</div>
+				</div>
 			</PopoverTrigger>
 			<PopoverContent className="min-w-[180px]">
 				{calendarLinks.map(({name, to, Icon}) => (
