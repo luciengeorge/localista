@@ -7,12 +7,7 @@ import {
 	PlusSignIcon,
 	UserCheck02Icon,
 } from '@hugeicons/react'
-import {
-	Link,
-	useFetcher,
-	useNavigate,
-	useRouteLoaderData,
-} from '@remix-run/react'
+import {Link, useFetcher, useNavigate} from '@remix-run/react'
 import {parseAsBoolean, parseAsInteger, useQueryState} from 'nuqs'
 import {useEffect, useRef} from 'react'
 import {parsePhoneNumber} from 'react-phone-number-input'
@@ -36,25 +31,22 @@ import {
 import {Skeleton} from '~/components/ui/skeleton'
 import {Tabs, TabsContent, TabsList, TabsTrigger} from '~/components/ui/tabs'
 import {useBreakpoint} from '~/hooks/use_breakpoint'
-import {type action as EndConversationAction} from '~/routes/api+/conversations+/$id.end'
-import {type action as CreateConversationAction} from '~/routes/api+/conversations+/route'
+import {type action as endConversationAction} from '~/routes/api+/conversations+/$id.end'
+import {type action as createConversationAction} from '~/routes/api+/conversations+/route'
 import {type loader as guestLoader} from '~/routes/api+/guests+/$id'
 import {type action as checkInAction} from '~/routes/api+/guests+/check-in'
 import {type action as notGoingAction} from '~/routes/api+/guests+/not-going'
-import {
-	serialize,
-	TabsSchema,
-	type loader as guestsLoader,
-} from '~/routes/events+/$id+/guests'
+import {serialize, TabsSchema} from '~/routes/events+/$id+/guests'
 import {cn, formatDate} from '~/utils/misc'
 import {ConfirmDialog} from '../confirm_dialog'
 
-export function GuestDetailsSheet() {
-	const parentData = useRouteLoaderData<typeof guestsLoader>(
-		'routes/events+/$id+/guests',
-	)
-	if (!parentData) throw new Error('missing guests loader data')
-	const {userId, eventId} = parentData
+export function GuestDetailsSheet({
+	userId,
+	eventId,
+}: {
+	userId: string
+	eventId: string
+}) {
 	const [highlightedConversation, setHighlightedConversation] = useQueryState(
 		'highlightedConversation',
 		parseAsInteger,
@@ -73,7 +65,7 @@ export function GuestDetailsSheet() {
 
 	const tabs = [
 		{
-			value: 'about', // default,
+			value: 'about',
 			label: 'About this contact',
 		},
 		{
@@ -98,10 +90,10 @@ export function GuestDetailsSheet() {
 
 	const conversationCreateFormRef = useRef<HTMLFormElement | null>(null)
 	const conversationCreateFetcher =
-		useFetcher<typeof CreateConversationAction>()
+		useFetcher<typeof createConversationAction>()
 
 	const conversationEndFormRef = useRef<HTMLFormElement | null>(null)
-	const conversationEndFetcher = useFetcher<typeof EndConversationAction>()
+	const conversationEndFetcher = useFetcher<typeof endConversationAction>()
 
 	const breakpoint = useBreakpoint()
 	const guest =
@@ -110,7 +102,7 @@ export function GuestDetailsSheet() {
 	const loading =
 		(fetcher.state !== 'idle' && (!fetcher.data || guest?.id !== guestId)) ||
 		!contact
-	const error = fetcher.data?.status && fetcher.data.status === 'error'
+	const error = fetcher.data && fetcher.data.status === 'error'
 
 	const conversations =
 		guest?.conversations.sort(
@@ -173,6 +165,7 @@ export function GuestDetailsSheet() {
 
 	useEffect(() => {
 		if (!guestId) return
+		if (error) return
 		if (
 			fetcher.state === 'idle' &&
 			(!fetcher.data || guest?.id !== guestId || revalidateGuest)

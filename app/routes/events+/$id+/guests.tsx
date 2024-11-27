@@ -125,7 +125,11 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	invariantResponse(eventId, 'No event id provided', {status: 400})
 
 	const event = await prisma.event.findUnique({
-		where: {id: eventId, clientId: client.id, cancelledAt: null},
+		where: {
+			id: eventId,
+			...(user.admin ? {} : {clientId: client.id}),
+			cancelledAt: null,
+		},
 		select: {
 			id: true,
 			title: true,
@@ -177,9 +181,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 }
 
 export async function action({request, params}: ActionFunctionArgs) {
-	const {
-		client: {id: clientId},
-	} = await requireUser(request)
+	const {client, user} = await requireUser(request)
 	const formData = await validatePostRequest(request)
 
 	const eventId = params.id
@@ -188,7 +190,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 	const event = await prisma.event.findUnique({
 		where: {
 			id: eventId,
-			clientId,
+			...(user.admin ? {} : {clientId: client.id}),
 			cancelledAt: {not: null},
 		},
 		select: {
@@ -573,7 +575,7 @@ export default function Guests() {
 				guestCount={guests.length}
 				cancelled={!!event.cancelledAt}
 			/>
-			<GuestDetailsSheet />
+			<GuestDetailsSheet userId={user.id} eventId={event.id} />
 			<Outlet />
 		</>
 	)
