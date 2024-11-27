@@ -17,7 +17,7 @@ import {type action as sampleContactsAction} from '~/routes/api+/contacts+/sampl
 import {type loader as eventsLoader} from '~/routes/api+/events+/index'
 
 import {match} from 'ts-pattern'
-import {type action as contactsAction} from '~/routes/api+/contacts+/index'
+import {type action as contactsAction} from '~/routes/api+/contacts+/route'
 import {
 	GROUP_PATH_REGEX,
 	type loader as groupsLoader,
