@@ -453,7 +453,6 @@ export async function action({request}: ActionFunctionArgs) {
 		)
 	} catch (e) {
 		setAppsignalError(e)
-		console.error(e)
 		throw await redirectWithToast('.', {
 			status: 'error',
 			title: 'Failed to import contacts',
