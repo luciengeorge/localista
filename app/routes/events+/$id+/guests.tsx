@@ -191,7 +191,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 		where: {
 			id: eventId,
 			...(user.admin ? {} : {clientId: client.id}),
-			cancelledAt: {not: null},
+			cancelledAt: null,
 		},
 		select: {
 			id: true,
