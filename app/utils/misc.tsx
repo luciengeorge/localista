@@ -45,6 +45,17 @@ export const formats = [
 	'yyyy.MM.dd',
 	'dd MMM yyyy',
 	'EEE, MMM d, yyyy',
+	'MMM d, yyyy',
+	'MMMM d, yyyy',
+	'd MMMM yyyy',
+	'MM/dd/yyyy HH:mm',
+	'M/d/yyyy HH:mm',
+	'MM/dd/yyyy hh:mm a',
+	'M/d/yyyy hh:mm a',
+	'MM/dd/yyyy HH:mm:ss',
+	'M/d/yyyy HH:mm:ss',
+	'MM/dd/yyyy hh:mm a',
+	'M/d/yyyy hh:mm a',
 ]
 
 export const currencies = Intl.supportedValuesOf('currency').map(currency => ({
@@ -230,6 +241,11 @@ export function isNotEmpty(array: Array<any>) {
 }
 
 export function castDate(value: string) {
+	const isoDate = new Date(value)
+	if (!isNaN(isoDate.getTime())) {
+		return isoDate.toISOString()
+	}
+
 	for (let format of formats) {
 		const parsedDate = parse(value, format, new Date())
 
@@ -241,18 +257,19 @@ export function castDate(value: string) {
 }
 
 export function castValue(value: string) {
-	const lowerCaseValue = value.toLowerCase()
-	if (lowerCaseValue === 'true' || lowerCaseValue === 'false') {
-		return lowerCaseValue === 'true'
-	}
-
 	if (
 		value.match(/^null$/i) ||
 		value.match(/^undefined$/i) ||
 		value.match(/^nil$/i) ||
+		value.match(/^\s*$/i) ||
 		value === ''
 	) {
 		return ''
+	}
+
+	const lowerCaseValue = value.toLowerCase()
+	if (lowerCaseValue === 'true' || lowerCaseValue === 'false') {
+		return lowerCaseValue === 'true'
 	}
 
 	if (!isNaN(Number(value)) && value.trim() !== '' && !value.startsWith('+')) {
@@ -331,7 +348,6 @@ export function parseCustomFieldData(
 				...CustomFieldMoneySchema.parse(customField.defaultData),
 			}
 		case CustomFieldDataType.SELECT:
-			console.log(customField)
 			return {
 				datatype: CustomFieldDataType.SELECT,
 				...CustomFieldSelectSchema.parse(customField.defaultData),

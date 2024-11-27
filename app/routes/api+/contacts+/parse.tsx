@@ -41,7 +41,7 @@ async function parseCSV(content: string): Promise<CsvParserResult> {
 
 			if (
 				typeof context.column === 'string' &&
-				context.column.match(/phone/i)
+				context.column.match(/(phone|tel|mobile|cell|fax)/i)
 			) {
 				return value
 			}

@@ -119,15 +119,7 @@ export const handle = {
 }
 
 export const meta: MetaFunction<typeof loader> = ({matches}) => {
-	const parentMeta = matches
-		.flatMap(match => match.meta ?? [])
-		.filter(meta => !('title' in meta))
-		.filter(
-			meta =>
-				'name' in meta && !['og:title', 'og:url'].includes(meta.name as string),
-		)
 	return [
-		...parentMeta,
 		{
 			title: 'Import Contacts | Localista',
 		},
@@ -203,6 +195,7 @@ export async function action({request}: ActionFunctionArgs) {
 			const parsedMatchesValues = Object.values(parsedMatches.data).filter(
 				value => value && contactsSchemaKeys.includes(value),
 			)
+
 			if (parsedMatchesValues.length !== new Set(parsedMatchesValues).size) {
 				ctx.addIssue({
 					path: [''],
@@ -260,8 +253,9 @@ export async function action({request}: ActionFunctionArgs) {
 	if (submission.status !== 'success') {
 		return data(
 			{
+				status: 'error',
 				result: submission.reply(),
-			},
+			} as const,
 			{
 				status: submission.status === 'error' ? 400 : 200,
 			},
@@ -272,140 +266,143 @@ export async function action({request}: ActionFunctionArgs) {
 	const imagesToUpload = new Array<z.infer<typeof ImageToUploadSchema>>()
 
 	try {
-		await prisma.$transaction(async tx => {
-			await Promise.all(
-				contacts.map(async contact => {
-					const {
-						channel,
-						firstName,
-						lastName,
-						email,
-						phone,
-						description,
-						instagramHandle,
-						birthdate,
-						photoUrl,
-						...customFields
-					} = contact
-					const data = {
-						preferredCommunicationChannel: channel,
-						firstName,
-						lastName,
-						email,
-						phone,
-						description,
-						instagramHandle,
-						birthdate,
-						clientId: client.id,
-					}
+		await prisma.$transaction(
+			async tx => {
+				await Promise.all(
+					contacts.map(async contact => {
+						const {
+							channel,
+							firstName,
+							lastName,
+							email,
+							phone,
+							description,
+							instagramHandle,
+							birthdate,
+							photoUrl,
+							...customFields
+						} = contact
+						const data = {
+							preferredCommunicationChannel: channel,
+							firstName,
+							lastName,
+							email,
+							phone,
+							description,
+							instagramHandle,
+							birthdate,
+							clientId: client.id,
+						}
 
-					const dbContact = await tx.contact.upsert({
-						where: {
-							clientId_email: {
-								clientId: client.id,
-								email,
-							},
-						},
-						create: data,
-						update: data,
-						select: {id: true, preferredCommunicationChannel: true},
-					})
-
-					if (dbContact.id) {
-						imagesToUpload.push({
-							contactId: dbContact.id,
-							photoUrl: photoUrl || undefined,
-						})
-					}
-
-					if (dbContact.id && eventId) {
-						await tx.guest.upsert({
+						const dbContact = await tx.contact.upsert({
 							where: {
-								eventId_contactId: {
-									eventId,
-									contactId: dbContact.id,
+								clientId_email: {
+									clientId: client.id,
+									email,
 								},
 							},
-							create: {
-								eventId,
-								contactId: dbContact.id,
-								channel: dbContact.preferredCommunicationChannel,
-							},
-							update: {
-								eventId,
-								contactId: dbContact.id,
-								channel: dbContact.preferredCommunicationChannel,
-							},
+							create: data,
+							update: data,
+							select: {id: true, preferredCommunicationChannel: true},
 						})
-					}
 
-					const parsedCustomFields = CustomFieldSchema.parse(customFields)
-					await Promise.all(
-						Object.entries(parsedCustomFields).map(
-							async ([customFieldName, properties]) => {
-								const name = camelCase(customFieldName)
-								const label = capitalCase(customFieldName)
-								const customField = await tx.customField.upsert({
-									where: {
-										clientId_name: {
-											name,
-											clientId: client.id,
-										},
-									},
-									create: {
-										name,
-										label,
-										clientId: client.id,
-										datatype: properties.type,
-									},
-									update: {
-										name,
-										label,
-										clientId: client.id,
-										datatype: properties.type,
-									},
-									select: {id: true, datatype: true},
-								})
-								if (customField) {
-									const money =
-										customField.datatype === CustomFieldDataType.MONEY
-											? parsecurrency(properties.value?.toString())
-											: undefined
+						if (dbContact.id) {
+							imagesToUpload.push({
+								contactId: dbContact.id,
+								photoUrl: photoUrl || undefined,
+							})
+						}
 
-									const currency =
-										money && Boolean(money.symbol)
-											? getCode(money.symbol)
-											: money && Boolean(money.currency)
-												? money.currency
-												: 'USD'
+						if (dbContact.id && eventId) {
+							await tx.guest.upsert({
+								where: {
+									eventId_contactId: {
+										eventId,
+										contactId: dbContact.id,
+									},
+								},
+								create: {
+									eventId,
+									contactId: dbContact.id,
+									channel: dbContact.preferredCommunicationChannel,
+								},
+								update: {
+									eventId,
+									contactId: dbContact.id,
+									channel: dbContact.preferredCommunicationChannel,
+								},
+							})
+						}
 
-									const data = money
-										? {
-												value: money.value,
-												currency: currency,
-											}
-										: {value: properties.value}
-									await tx.contactCustomField.upsert({
+						const parsedCustomFields = CustomFieldSchema.parse(customFields)
+						await Promise.all(
+							Object.entries(parsedCustomFields).map(
+								async ([customFieldName, properties]) => {
+									const name = camelCase(customFieldName)
+									const label = capitalCase(customFieldName)
+									const customField = await tx.customField.upsert({
 										where: {
-											customFieldId_contactId: {
-												contactId: dbContact.id,
-												customFieldId: customField.id,
+											clientId_name: {
+												name,
+												clientId: client.id,
 											},
 										},
 										create: {
-											contactId: dbContact.id,
-											customFieldId: customField.id,
-											data,
+											name,
+											label,
+											clientId: client.id,
+											datatype: properties.type,
 										},
-										update: {data},
+										update: {
+											name,
+											label,
+											clientId: client.id,
+											datatype: properties.type,
+										},
+										select: {id: true, datatype: true},
 									})
-								}
-							},
-						),
-					)
-				}),
-			)
-		})
+									if (customField) {
+										const money =
+											customField.datatype === CustomFieldDataType.MONEY
+												? parsecurrency(properties.value?.toString())
+												: undefined
+
+										const currency =
+											money && Boolean(money.symbol)
+												? getCode(money.symbol)
+												: money && Boolean(money.currency)
+													? money.currency
+													: 'USD'
+
+										const data = money
+											? {
+													value: money.value,
+													currency: currency,
+												}
+											: {value: properties.value}
+										await tx.contactCustomField.upsert({
+											where: {
+												customFieldId_contactId: {
+													contactId: dbContact.id,
+													customFieldId: customField.id,
+												},
+											},
+											create: {
+												contactId: dbContact.id,
+												customFieldId: customField.id,
+												data,
+											},
+											update: {data},
+										})
+									}
+								},
+							),
+						)
+					}),
+				)
+			},
+			{timeout: 10_000},
+		)
 	} catch {
 		throw await redirectWithToast('.', {
 			status: 'error',
