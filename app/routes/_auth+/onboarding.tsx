@@ -416,7 +416,7 @@ export default function Onboarding() {
 							</div>
 						</>
 					) : (
-						<Carousel className="flex flex-col gap-6">
+						<Carousel className="flex flex-col gap-6" opts={{watchDrag: false}}>
 							<OnboardingCarouselContent
 								form={form}
 								fields={fields}
