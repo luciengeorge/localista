@@ -44,13 +44,16 @@ import {
 	batchUploadCloudflareImagesTask,
 	type ImageToUploadSchema,
 } from '~/tasks/batch_upload_cloudflare_images_task'
+import {setAppsignalError} from '~/utils/appsignal.server'
 import {getDuplicates, toSentence} from '~/utils/array'
 import {requireUser} from '~/utils/auth.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {getCode} from '~/utils/currencies'
+import {getSelectCustomFieldValues} from '~/utils/custom_field.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {cn, isEmpty, isNotEmpty} from '~/utils/misc'
+import {type PossibleValueSchema} from '../customFields+'
 
 export const MatchesSchema = z.record(z.string(), z.string().optional())
 export const RowSchema = z.record(z.string(), z.any().optional())
@@ -71,7 +74,7 @@ export const ContactSchema = z
 	.passthrough()
 const CustomFieldSchema = z.record(
 	z.string(),
-	z.object({type: z.nativeEnum(CustomFieldDataType), value: z.any()}),
+	z.object({datatype: z.nativeEnum(CustomFieldDataType), value: z.any()}),
 )
 
 export const ContactsSchema = z.array(ContactSchema)
@@ -91,7 +94,7 @@ const convertRowKeys = serverOnly$(
 				if (field && field in ContactSchema.shape) {
 					newRow[field] = value
 				} else if (field && value) {
-					newRow[header] = {type: field, value}
+					newRow[header] = {datatype: field, value}
 				}
 			}
 			return newRow
@@ -266,10 +269,10 @@ export async function action({request}: ActionFunctionArgs) {
 
 	const {contacts, redirectTo, eventId} = submission.value
 	const imagesToUpload = new Array<z.infer<typeof ImageToUploadSchema>>()
-
 	try {
 		await prisma.$transaction(
 			async tx => {
+				const selectCustomFieldValues = getSelectCustomFieldValues(contacts)
 				await Promise.all(
 					contacts.map(async contact => {
 						const {
@@ -342,6 +345,29 @@ export async function action({request}: ActionFunctionArgs) {
 								async ([customFieldName, properties]) => {
 									const name = camelCase(customFieldName)
 									const label = capitalCase(customFieldName)
+									const dbCustomField = await tx.customField.findUnique({
+										where: {
+											clientId_name: {
+												name,
+												clientId: client.id,
+											},
+										},
+										select: {
+											defaultData: true,
+										},
+									})
+									const currentPossibleValues = ((
+										dbCustomField?.defaultData as any
+									)?.possibleValues || []) as z.infer<
+										typeof PossibleValueSchema
+									>[]
+
+									const mergedValues = [
+										...new Set([
+											...currentPossibleValues.map(pv => pv.value),
+											...(selectCustomFieldValues.get(customFieldName) ?? []),
+										]),
+									].map(value => ({value}))
 									const customField = await tx.customField.upsert({
 										where: {
 											clientId_name: {
@@ -353,13 +379,27 @@ export async function action({request}: ActionFunctionArgs) {
 											name,
 											label,
 											clientId: client.id,
-											datatype: properties.type,
+											datatype: properties.datatype,
+											...(properties.datatype === CustomFieldDataType.SELECT
+												? {
+														defaultData: {
+															possibleValues: mergedValues,
+														},
+													}
+												: {}),
 										},
 										update: {
 											name,
 											label,
 											clientId: client.id,
-											datatype: properties.type,
+											datatype: properties.datatype,
+											...(properties.datatype === CustomFieldDataType.SELECT
+												? {
+														defaultData: {
+															possibleValues: mergedValues,
+														},
+													}
+												: {}),
 										},
 										select: {id: true, datatype: true},
 									})
@@ -375,13 +415,19 @@ export async function action({request}: ActionFunctionArgs) {
 												: money && Boolean(money.currency)
 													? money.currency
 													: 'USD'
-
+										const select =
+											customField.datatype === CustomFieldDataType.SELECT
 										const data = money
 											? {
 													value: money.value,
 													currency: currency,
 												}
-											: {value: properties.value}
+											: select
+												? {
+														value: properties.value,
+														possibleValues: mergedValues,
+													}
+												: {value: properties.value}
 										await tx.contactCustomField.upsert({
 											where: {
 												customFieldId_contactId: {
@@ -405,7 +451,8 @@ export async function action({request}: ActionFunctionArgs) {
 			},
 			{timeout: 10_000},
 		)
-	} catch {
+	} catch (e) {
+		setAppsignalError(e)
 		throw await redirectWithToast('.', {
 			status: 'error',
 			title: 'Failed to import contacts',

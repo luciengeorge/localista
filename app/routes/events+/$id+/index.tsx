@@ -150,12 +150,12 @@ export async function action({request, params}: ActionFunctionArgs) {
 	const id = params.id
 	invariantResponse(id, 'Event ID is required', {status: 400})
 
-	const {client} = await requireUser(request)
+	const {client, user} = await requireUser(request)
 	await validatePostRequest(request)
 
 	const event = await prisma.event
 		.update({
-			where: {id, clientId: client.id},
+			where: {id, ...(user.admin ? {} : {clientId: client.id})},
 			data: {cancelledAt: new Date()},
 			select: {
 				id: true,

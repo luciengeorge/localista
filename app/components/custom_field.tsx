@@ -67,6 +67,7 @@ export function CustomField({
 	const data = isObjectEmpty(contactCustomField?.data)
 		? customField.defaultData
 		: contactCustomField!.data
+
 	const parsedContactData = parseCustomFieldData({
 		datatype: customField.datatype,
 		defaultData: data,
