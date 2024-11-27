@@ -109,10 +109,10 @@ export function matchFields(
 	const matches: {[key: string]: string | undefined} = {}
 	let columnsLeft = [...columns]
 	fields.forEach(field => {
-		const bestMatch = stringSimilarity.findBestMatch(
-			field,
-			columnsLeft,
-		).bestMatch
+		const bestMatch =
+			columnsLeft.length > 0
+				? stringSimilarity.findBestMatch(field, columnsLeft).bestMatch
+				: {rating: 0, target: undefined}
 		if (bestMatch.rating < 0.25) {
 			matches[field] = undefined
 		} else {
