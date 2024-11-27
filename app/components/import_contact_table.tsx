@@ -246,7 +246,6 @@ function Header({
 	)
 	const [open, setOpen] = useState(false)
 	const usedColumns = Object.values(matches).filter(col => fields.includes(col))
-	console.log(usedColumns)
 
 	const isIgnored = headerId ? ignoredColumns.includes(headerId) : true
 

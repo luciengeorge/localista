@@ -206,7 +206,6 @@ export async function action({request}: ActionFunctionArgs) {
 			) as string[]
 
 			const duplicates = getDuplicates(parsedMatchesValues)
-			console.log(parsedMatchesValues)
 			if (duplicates.length > 0) {
 				ctx.addIssue({
 					path: [''],
