@@ -2,19 +2,23 @@ import {invariantResponse} from '@epic-web/invariant'
 import {UserEdit01Icon} from '@hugeicons/react'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {useLoaderData, useNavigate} from '@remix-run/react'
-import {useCallback, useEffect, useState} from 'react'
+import {useCallback, useState} from 'react'
 import {
-	Dialog,
-	DialogContent,
-	DialogHeader,
-	DialogTitle,
-} from '~/components/ui/dialog'
+	Sheet,
+	SheetContent,
+	SheetHeader,
+	SheetTitle,
+} from '~/components/ui/sheet'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {getReferrerRoute} from '~/utils/misc'
 import {ContactForm, action} from '../__contact_form'
 
 export {action}
+
+export const handle = {
+	breadcrumb: 'edit',
+}
 
 export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 	const parentMeta = matches
@@ -107,25 +111,21 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 
 export default function EditContact() {
 	const {contact, referrer} = useLoaderData<typeof loader>()
-	const [open, setOpen] = useState(false)
+	const [open, setOpen] = useState(true)
 	const navigate = useNavigate()
 	const onOpenChange = useCallback(
 		(value: boolean) => {
 			setOpen(value)
 			if (!value) {
-				setTimeout(() => navigate(referrer), 200)
+				setTimeout(() => navigate(referrer), 300)
 			}
 		},
 		[navigate, referrer],
 	)
 
-	useEffect(() => {
-		setOpen(true)
-	}, [])
-
 	return (
-		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogContent className="max-h-[90%] overflow-scroll max-w-4xl" center>
+		<Sheet open={open} onOpenChange={onOpenChange}>
+			<SheetContent className="overflow-y-auto">
 				<div className="flex items-start w-full">
 					<div className="mt-3 sm:mt-0 text-left w-full">
 						<div className="sm:flex sm:items-center">
@@ -136,15 +136,15 @@ export default function EditContact() {
 								/>
 							</div>
 							<div className="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left">
-								<DialogHeader>
-									<DialogTitle>
+								<SheetHeader>
+									<SheetTitle>
 										Edit {contact.firstName}
 										{contact.firstName[contact.firstName.length - 1] === 's'
 											? "'"
 											: "s'"}{' '}
 										info
-									</DialogTitle>
-								</DialogHeader>
+									</SheetTitle>
+								</SheetHeader>
 							</div>
 						</div>
 
@@ -153,7 +153,7 @@ export default function EditContact() {
 						</div>
 					</div>
 				</div>
-			</DialogContent>
-		</Dialog>
+			</SheetContent>
+		</Sheet>
 	)
 }

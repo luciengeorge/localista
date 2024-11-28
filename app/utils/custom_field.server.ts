@@ -1,6 +1,6 @@
 import {CustomFieldDataType} from '@prisma/client'
 import {z} from 'zod'
-import {type ContactsSchema} from '~/routes/contacts+/import'
+import {type ContactsSchema} from '~/routes/_contacts+/contacts_.import'
 
 const FieldSchema = z.object({
 	datatype: z.nativeEnum(CustomFieldDataType),

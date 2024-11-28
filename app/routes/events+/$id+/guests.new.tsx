@@ -10,7 +10,7 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from '~/components/ui/dialog'
-import {ContactForm, action} from '~/routes/contacts+/__contact_form'
+import {ContactForm, action} from '~/routes/_contacts+/__contact_form'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 

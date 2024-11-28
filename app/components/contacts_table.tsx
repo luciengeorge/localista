@@ -9,14 +9,13 @@ import {useFetcher} from '@remix-run/react'
 import diff from 'arr-diff'
 import {capitalCase} from 'change-case'
 import {useCallback, useEffect, useRef, useState} from 'react'
-import {type EditableContact} from '~/routes/contacts+/__contact_form'
+import {type EditableContact} from '~/routes/_contacts+/__contact_form'
 import {
 	TOGGLE_COLUMN_INTENT,
 	type action as contactsAction,
-} from '~/routes/contacts+/index'
+} from '~/routes/_contacts+/contacts'
 import {cn, computeNewIds, isEmpty} from '~/utils/misc'
 import {ContactHeader} from './contact_header'
-import {ContactPanel} from './contact_panel'
 import {ContactRow} from './contact_row'
 import {ContactsBulkActions} from './contacts_bulk_actions'
 import {CustomFieldFormDialog} from './custom_field_form_dialog'
@@ -287,7 +286,6 @@ export function ContactsTable({
 					</div>
 				</div>
 			)}
-			<ContactPanel />
 			<CustomFieldFormDialog
 				open={customFieldDialogOpen}
 				setOpen={setCustomFieldDialogOpen}

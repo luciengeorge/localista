@@ -6,7 +6,7 @@ import {
 	type ContactImageVariant,
 	type Group,
 } from '@prisma/client'
-import {type ActionFunctionArgs, type SerializeFrom} from '@remix-run/node'
+import {type ActionFunctionArgs} from '@remix-run/node'
 import {Form, data, useActionData} from '@remix-run/react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
@@ -85,20 +85,18 @@ export const action = serverOnly$(async function ({
 export function GroupForm({
 	group,
 }: {
-	group?: SerializeFrom<
-		Pick<Group, 'id' | 'name'> & {
-			_count: {members: number}
-			members: Array<{
-				contact: Pick<Contact, 'id' | 'firstName' | 'lastName' | 'email'> & {
-					image:
-						| (Pick<ContactImage, 'id'> & {
-								variants: Array<Pick<ContactImageVariant, 'url'>>
-						  })
-						| null
-				}
-			}>
-		}
-	>
+	group?: Pick<Group, 'id' | 'name'> & {
+		_count: {members: number}
+		members: Array<{
+			contact: Pick<Contact, 'id' | 'firstName' | 'lastName' | 'email'> & {
+				image:
+					| (Pick<ContactImage, 'id'> & {
+							variants: Array<Pick<ContactImageVariant, 'url'>>
+					  })
+					| null
+			}
+		}>
+	}
 }) {
 	const actionData = useActionData<typeof action>()
 	const [form, fields] = useForm({

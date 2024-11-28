@@ -4,14 +4,13 @@ import {
 	MinusSignIcon,
 	PencilEdit02Icon,
 } from '@hugeicons/react'
-import {type SerializeFrom} from '@remix-run/node'
 import {Link, useFetcher} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {useCallback, useState} from 'react'
 import {parsePhoneNumber} from 'react-phone-number-input'
 import {match} from 'ts-pattern'
-import {type action as createCustomTagAction} from '~/routes/contacts+/$id+/contactTags'
-import {type EditableContact} from '~/routes/contacts+/__contact_form'
+import {type EditableContact} from '~/routes/_contacts+/__contact_form'
+import {type action as createCustomTagAction} from '~/routes/api+/contacts+/$id.contactTags'
 import {cn} from '~/utils/misc'
 import {ChannelForm} from './channel_form'
 import {ConfirmDeleteDialog} from './confirm_delete_dialog'
@@ -44,7 +43,7 @@ export function ContactRow({
 	selectedContactIds,
 	setSelectedContactIds,
 }: {
-	contact: SerializeFrom<EditableContact>
+	contact: EditableContact
 	page?: number
 	visibleColumns: string[]
 	selectedContactIds: string[]
@@ -179,7 +178,7 @@ export function ContactRow({
 							'size-5 !p-0 text-secondary-700 hover:text-primary justify-center',
 						)}
 						prefetch="intent"
-						to={`/contacts?contactId=${contact.id}`}
+						to={`/contacts/${contact.id}`}
 						preventScrollReset
 					>
 						<span className="sr-only">View</span>
@@ -192,6 +191,7 @@ export function ContactRow({
 								: `/contacts/${contact.id}/edit`
 						}
 						prefetch="intent"
+            preventScrollReset
 					>
 						<PencilEdit02Icon className="size-5" />
 						<span className="sr-only">Edit {fullName}</span>

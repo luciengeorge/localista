@@ -10,8 +10,12 @@ import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
+import {
+	MatchesSchema,
+	RowsSchema,
+	type action,
+} from '~/routes/_contacts+/contacts_.import'
 import {type CsvParserResult} from '~/routes/api+/contacts+/parse'
-import {MatchesSchema, RowsSchema, type action} from '~/routes/contacts+/import'
 import {useIsPending} from '~/utils/misc'
 import {ErrorList, Field} from './forms'
 import {ImportContactTable} from './import_contact_table'

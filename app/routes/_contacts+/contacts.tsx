@@ -40,7 +40,7 @@ import {
 import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server.ts'
 import {cn, useIsPending} from '~/utils/misc'
-import {ContactSchema} from './import'
+import {ContactSchema} from './contacts_.import'
 
 export const PAGE_SIZE = 30
 export const BASE = 10
@@ -257,7 +257,6 @@ export default function Contacts() {
 			cta: 'Import',
 		},
 	].filter(Boolean) as Flow[]
-	console.log('_contacts')
 
 	return (
 		<div className="flex flex-col grow">

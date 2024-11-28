@@ -1,5 +1,5 @@
 import {useState} from 'react'
-import {type EditableContact} from '~/routes/contacts+/__contact_form'
+import {type EditableContact} from '~/routes/_contacts+/__contact_form'
 import {cn} from '~/utils/misc'
 import {ContactAvatar} from './contact_avatar'
 import {

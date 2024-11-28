@@ -35,7 +35,6 @@ import {Label} from '~/components/label'
 import {PhoneInput} from '~/components/phone_input'
 import {Spinner} from '~/components/spinner'
 import {Button} from '~/components/ui/button'
-import {DialogFooter} from '~/components/ui/dialog'
 import {
 	Select,
 	SelectContent,
@@ -44,6 +43,7 @@ import {
 	SelectValue,
 } from '~/components/ui/select'
 import {Separator} from '~/components/ui/separator'
+import {SheetFooter} from '~/components/ui/sheet'
 import {captureError} from '~/utils/appsignal.client'
 import {requireUser} from '~/utils/auth.server'
 import {EmailSchema} from '~/utils/auth_schemas'
@@ -649,7 +649,7 @@ export function ContactForm({
 					))}
 				</>
 			) : null}
-			<DialogFooter className="mt-3">
+			<SheetFooter className="mt-3">
 				<div className="flex justify-end gap-3">
 					<Link
 						className="inline-flex justify-center items-center rounded-md bg-white px-3 py-2 text-sm font-semibold !text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:col-start-1 sm:mt-0"
@@ -683,7 +683,7 @@ export function ContactForm({
 						</AnimatePresence>
 					</Button>
 				</div>
-			</DialogFooter>
+			</SheetFooter>
 		</Form>
 	)
 }
