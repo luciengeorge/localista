@@ -5,9 +5,7 @@ import {
 	Alert01Icon,
 	ArrowLeft01Icon,
 	Link01Icon,
-	SentIcon,
 	TextFirstlineLeftIcon,
-	UnavailableIcon,
 } from '@hugeicons/react'
 import {
 	type ActionFunctionArgs,
@@ -24,6 +22,7 @@ import {CampaignGuest} from '~/components/campaign_guest'
 import {CampaignLaunchProgress} from '~/components/campaign_launch_progress'
 import {Form} from '~/components/forms'
 import {GuestTemplatePreview} from '~/components/guest_template_preview'
+import {LaunchCampaignForm} from '~/components/launch_campaign_form'
 import {SelectedCampaignGuest} from '~/components/selected_campaign_guest'
 import {Spinner} from '~/components/spinner'
 import {Alert, AlertDescription, AlertTitle} from '~/components/ui/alert'
@@ -111,6 +110,13 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 				select: {
 					id: true,
 					slug: true,
+					defaultEmailAccount: {
+						select: {
+							id: true,
+							email: true,
+							user: {select: {firstName: true, lastName: true}},
+						},
+					},
 				},
 			},
 			templates: {
@@ -143,6 +149,18 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 						},
 					},
 				},
+				orderBy: [
+					{
+						contact: {
+							firstName: 'asc',
+						},
+					},
+					{
+						contact: {
+							lastName: 'asc',
+						},
+					},
+				],
 			},
 		},
 	})
@@ -179,10 +197,16 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		throw redirect(redirectUrl)
 	}
 
-	const emailAccount = await prisma.emailAccount.findUnique({
-		where: {userId: user.id},
-		select: {email: true},
-	})
+	const emailAccount =
+		event.client.defaultEmailAccount ||
+		(await prisma.emailAccount.findUnique({
+			where: {userId: user.id},
+			select: {
+				id: true,
+				email: true,
+				user: {select: {firstName: true, lastName: true}},
+			},
+		}))
 
 	const selectedGuest = guestId
 		? event.guests.find(guest => guest.id === guestId)
@@ -284,24 +308,43 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 }
 
 export async function action({request, params}: ActionFunctionArgs) {
-	const {user} = await requireUser(request)
+	const {
+		user,
+		client: {id: clientId},
+	} = await requireUser(request)
 	await validatePostRequest(request)
 
 	const eventId = params.id
 	invariantResponse(eventId, 'No event id provided', {status: 400})
 
 	const event = await prisma.event.findUnique({
-		where: {id: eventId, campaignSentAt: null, cancelledAt: null},
-		select: {id: true},
+		where: {id: eventId, campaignSentAt: null, cancelledAt: null, clientId},
+		select: {
+			id: true,
+			client: {
+				select: {
+					id: true,
+					defaultEmailAccount: {
+						select: {
+							id: true,
+							email: true,
+							user: {select: {firstName: true, lastName: true}},
+						},
+					},
+				},
+			},
+		},
 	})
 	invariantResponse(event, 'You are not authorized', {status: 401})
 
-	const emailAccount = await prisma.emailAccount.findUnique({
-		where: {
-			userId: user.id,
-		},
-		select: {id: true},
-	})
+	const emailAccount =
+		event.client.defaultEmailAccount ||
+		(await prisma.emailAccount.findUnique({
+			where: {
+				userId: user.id,
+			},
+			select: {id: true},
+		}))
 	if (!emailAccount?.id) {
 		return data({status: 'error', error: 'No email account found'} as const, {
 			status: 400,
@@ -378,22 +421,7 @@ export default function Campaign() {
 				</h3>
 				<div className="flex items-center justify-end gap-3">
 					{emailAccount?.email ? (
-						event.campaignSentAt ? (
-							<Button variant="primary" disabled>
-								Campaign launched
-							</Button>
-						) : (
-							<Form method="POST">
-								<Button variant="primary" disabled={!emailAccount?.email}>
-									Launch Campaign
-									{emailAccount?.email ? (
-										<SentIcon className="size-4" />
-									) : (
-										<UnavailableIcon className="size-4" />
-									)}
-								</Button>
-							</Form>
-						)
+						<LaunchCampaignForm event={event} emailAccount={emailAccount} />
 					) : (
 						<TooltipProvider>
 							<Tooltip>

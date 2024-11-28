@@ -21,6 +21,14 @@ export const launchCampaignTask = task({
 				client: {
 					select: {
 						slug: true,
+						defaultEmailAccount: {
+							select: {
+								id: true,
+								accountId: true,
+								email: true,
+								user: {select: {firstName: true, lastName: true}},
+							},
+						},
 					},
 				},
 				address: {

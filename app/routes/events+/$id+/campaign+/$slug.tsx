@@ -177,6 +177,18 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			client: {
 				select: {
 					slug: true,
+					defaultEmailAccount: {
+						select: {
+							id: true,
+							email: true,
+							user: {
+								select: {
+									firstName: true,
+									lastName: true,
+								},
+							},
+						},
+					},
 				},
 			},
 		},
@@ -237,10 +249,21 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		templateSession.get(channelKey) === getCommunicationChannel(result.data) &&
 		templateSession.get(typeKey) === tabResult.data
 
-	const emailAccount = await prisma.emailAccount.findUnique({
-		where: {userId: user.id},
-		select: {id: true, email: true},
-	})
+	const emailAccount =
+		event.client.defaultEmailAccount ||
+		(await prisma.emailAccount.findUnique({
+			where: {userId: user.id},
+			select: {
+				id: true,
+				email: true,
+				user: {
+					select: {
+						firstName: true,
+						lastName: true,
+					},
+				},
+			},
+		}))
 
 	return {
 		slug: result.data,

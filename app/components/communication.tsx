@@ -37,7 +37,7 @@ export function Communication({
 	communication: Awaited<LoaderReturnType['communications']>[number]
 	contact: Awaited<LoaderReturnType['selectedContact']>
 }) {
-	const {event, user, emailAccount} = useLoaderData<typeof campaignLoader>()
+	const {event, emailAccount} = useLoaderData<typeof campaignLoader>()
 	const [isEditing, setIsEditing] = useState(false)
 	const [previewHtml, setPreviewHtml] = useState<string>()
 	const fetcher = useFetcher<typeof communicationLoader>()
@@ -171,15 +171,21 @@ export function Communication({
 									<SentIcon className="size-5 text-gray-400" />
 									<span className="font-semibold">from</span>
 								</div>
-								<div className="flex items-center overflow-scroll">
-									<span className="shrink-0">{`${user.firstName} ${user.lastName}`}</span>
+								<div className="flex items-center overflow-auto">
 									{emailAccount?.email ? (
-										<div className="shrink-0 flex items-center text-sm">
-											<ArrowLeft01Icon className="size-4" type="standard" />
-											{emailAccount.email}
-											<ArrowRight01Icon className="size-4" type="standard" />
-										</div>
-									) : null}
+										<>
+											<span className="shrink-0">{`${emailAccount.user.firstName} ${emailAccount.user.lastName}`}</span>
+											<div className="shrink-0 flex items-center text-sm">
+												<ArrowLeft01Icon className="size-4" type="standard" />
+												{emailAccount.email}
+												<ArrowRight01Icon className="size-4" type="standard" />
+											</div>
+										</>
+									) : (
+										<span className="shrink-0 text-destructive">
+											Please connect an email account to send emails
+										</span>
+									)}
 								</div>
 							</div>
 							<div className="grid grid-cols-subgrid gap-x-3 col-span-full justify-start align-baseline mb-1">

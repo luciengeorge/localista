@@ -79,7 +79,7 @@ export function EmailTemplateFieldset({
 	>
 	type: TemplateType
 }) {
-	const {event, emailAccount, user} = useLoaderData<typeof templateLoader>()
+	const {event, emailAccount} = useLoaderData<typeof templateLoader>()
 	const eventId = event.id
 	const csrfToken = useAuthenticityToken()
 	const fetcher = useFetcher<typeof testEmailAction>()
@@ -365,7 +365,11 @@ export function EmailTemplateFieldset({
 					</Label>
 					<Input
 						type="text"
-						value={`${capitalCase(user.firstName)} ${capitalCase(user.lastName)} <${emailAccount?.email || user.email}>`}
+						value={
+							emailAccount
+								? `${capitalCase(emailAccount.user.firstName)} ${capitalCase(emailAccount.user.lastName)} <${emailAccount.email}>`
+								: 'Please connect an email account'
+						}
 						disabled
 						className="border-0"
 					/>
