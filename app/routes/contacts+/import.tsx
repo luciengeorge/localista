@@ -332,12 +332,12 @@ export async function action({request}: ActionFunctionArgs) {
 						create: {
 							eventId,
 							contactId: dbContact.id,
-							channel: dbContact.preferredCommunicationChannel,
+							channel: Channel.EMAIL,
 						},
 						update: {
 							eventId,
 							contactId: dbContact.id,
-							channel: dbContact.preferredCommunicationChannel,
+							channel: Channel.EMAIL,
 						},
 					})
 				}

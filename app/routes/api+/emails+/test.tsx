@@ -22,19 +22,39 @@ const SendEmailSchema = z.object({
 })
 
 export async function action({request}: ActionFunctionArgs) {
-	const {user} = await requireUser(request)
+	const {
+		user,
+		client: {id: clientId},
+	} = await requireUser(request)
 	const formData = await request.formData()
 	await validateCSRF(formData, request.headers)
-	const emailAccount = await prisma.emailAccount.findUnique({
+	const client = await prisma.client.findUnique({
 		where: {
-			userId: user.id,
+			id: clientId,
 		},
 		select: {
 			id: true,
-			accountId: true,
-			email: true,
+			defaultEmailAccount: {
+				select: {
+					id: true,
+					accountId: true,
+					email: true,
+				},
+			},
 		},
 	})
+	const emailAccount =
+		client?.defaultEmailAccount ||
+		(await prisma.emailAccount.findUnique({
+			where: {
+				userId: user.id,
+			},
+			select: {
+				id: true,
+				accountId: true,
+				email: true,
+			},
+		}))
 	if (!emailAccount?.accountId) {
 		return data({status: 'error', message: 'No email account found'} as const, {
 			status: 400,

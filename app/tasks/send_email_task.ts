@@ -62,7 +62,13 @@ type SendEmailTaskPayload = {
 			'street' | 'street2' | 'city' | 'state' | 'postalCode' | 'country'
 		> | null
 	} & {
-		client: Pick<Client, 'slug'>
+		client: Pick<Client, 'slug'> & {
+			defaultEmailAccount:
+				| (Pick<EmailAccount, 'id' | 'email' | 'accountId'> & {
+						user: Pick<User, 'firstName' | 'lastName'>
+				  })
+				| null
+		}
 	}
 	user: Pick<User, 'id' | 'firstName' | 'lastName'> & {
 		emailAccount: Pick<EmailAccount, 'email' | 'accountId'> | null
@@ -78,6 +84,7 @@ export const sendEmailTask = task({
 	run: async ({guest, event, template, user}: SendEmailTaskPayload) => {
 		if (!user?.emailAccount) return
 		if (event.cancelledAt) return
+		if (!event.client.defaultEmailAccount) return
 
 		try {
 			const templateBody = (template.rawBody || {}) as JSONContent
@@ -104,7 +111,7 @@ export const sendEmailTask = task({
 			const renderedHtml = await maily.render()
 			const renderedText = await maily.render({plainText: true})
 
-			const name = `${user.firstName} ${user.lastName}`
+			const name = `${event.client.defaultEmailAccount.user.firstName} ${event.client.defaultEmailAccount.user.lastName}`
 			const response = await sendEmail({
 				to: {
 					name: `${guest.contact.firstName} ${guest.contact.lastName || ''}`.trim(),
@@ -112,13 +119,13 @@ export const sendEmailTask = task({
 				},
 				from: {
 					name,
-					address: user.emailAccount.email,
+					address: event.client.defaultEmailAccount.email,
 				},
 				subject: template.subject || undefined,
 				text: renderedText,
 				html: renderedHtml,
 				previewText: template.previewText || undefined,
-				accountId: user.emailAccount.accountId,
+				accountId: event.client.defaultEmailAccount.accountId,
 			})
 
 			if ('error' in response) {
@@ -131,7 +138,7 @@ export const sendEmailTask = task({
 			}
 			const result = await saveEmailToDbTask.triggerAndWait({
 				messageId: response.messageId,
-				accountId: user.emailAccount.accountId,
+				accountId: event.client.defaultEmailAccount.accountId,
 				userId: user.id,
 			})
 			if (!result.ok || !result.output) return

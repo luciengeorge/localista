@@ -57,7 +57,13 @@ type ScheduleEmailTaskPayload = {
 			'street' | 'street2' | 'city' | 'state' | 'postalCode' | 'country'
 		> | null
 	} & {
-		client: Pick<Client, 'slug'>
+		client: Pick<Client, 'slug'> & {
+			defaultEmailAccount:
+				| (Pick<EmailAccount, 'id' | 'email' | 'accountId'> & {
+						user: Pick<User, 'firstName' | 'lastName'>
+				  })
+				| null
+		}
 	}
 	user: Pick<User, 'id' | 'firstName' | 'lastName'> & {
 		emailAccount: Pick<EmailAccount, 'email' | 'accountId'> | null
@@ -69,6 +75,7 @@ export const scheduleEmailTask = task({
 	run: async ({guest, event, user}: ScheduleEmailTaskPayload) => {
 		if (!guest.contact.email) return
 		if (event.cancelledAt) return
+
 		for (const communication of guest.communications) {
 			const template = communication.template
 			const sendAt = await computeSendAt({

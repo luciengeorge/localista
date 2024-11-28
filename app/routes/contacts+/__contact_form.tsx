@@ -319,10 +319,10 @@ export const action = serverOnly$(async function ({
 					create: {
 						contactId: contact.id,
 						eventId: event.id,
-						channel: contact.preferredCommunicationChannel,
+						channel: Channel.EMAIL,
 					},
 					update: {
-						channel: contact.preferredCommunicationChannel,
+						channel: Channel.EMAIL,
 					},
 				})
 			}
