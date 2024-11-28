@@ -1,9 +1,15 @@
 import {useLoaderData, useNavigate} from '@remix-run/react'
 
 import {invariantResponse} from '@epic-web/invariant'
+import {UserAdd01Icon} from '@hugeicons/react'
 import {type LoaderFunctionArgs} from '@remix-run/node'
 import {useCallback, useEffect, useState} from 'react'
-import {Dialog, DialogContent} from '~/components/ui/dialog'
+import {
+	Dialog,
+	DialogContent,
+	DialogHeader,
+	DialogTitle,
+} from '~/components/ui/dialog'
 import {ContactForm, action} from '~/routes/contacts+/__contact_form'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
@@ -63,12 +69,32 @@ export default function GuestsNew() {
 
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogContent className="max-h-[90%] overflow-scroll max-w-4xl">
-				<ContactForm
-					referrer={referrer}
-					clientCustomFields={customFields}
-					eventId={event.id}
-				/>
+			<DialogContent className="max-h-[90%] overflow-scroll max-w-4xl" center>
+				<div className="flex items-start w-full">
+					<div className="mt-3 sm:mt-0 text-left w-full">
+						<div className="sm:flex sm:items-center">
+							<div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-secondary-100 sm:mx-0">
+								<UserAdd01Icon
+									className="size-6 text-primary-600"
+									aria-hidden="true"
+								/>
+							</div>
+							<div className="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left">
+								<DialogHeader>
+									<DialogTitle>Add a Guest</DialogTitle>
+								</DialogHeader>
+							</div>
+						</div>
+
+						<div className="mt-2">
+							<ContactForm
+								referrer={referrer}
+								clientCustomFields={customFields}
+								eventId={event.id}
+							/>
+						</div>
+					</div>
+				</div>
 			</DialogContent>
 		</Dialog>
 	)

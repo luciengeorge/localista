@@ -257,6 +257,7 @@ export default function Contacts() {
 			cta: 'Import',
 		},
 	].filter(Boolean) as Flow[]
+	console.log('_contacts')
 
 	return (
 		<div className="flex flex-col grow">
@@ -318,7 +319,7 @@ export default function Contacts() {
 													className="w-full relative"
 													disabled={isPending}
 												>
-													{flow.cta}{' '}
+													{flow.cta}
 													<Spinner
 														active={isLoading}
 														className="absolute right-3"

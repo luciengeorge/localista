@@ -6,7 +6,7 @@ import {
 	useInputControl,
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {AtIcon, UserAdd01Icon, UserEdit01Icon} from '@hugeicons/react'
+import {AtIcon} from '@hugeicons/react'
 import {
 	Channel,
 	CustomFieldDataType,
@@ -35,7 +35,7 @@ import {Label} from '~/components/label'
 import {PhoneInput} from '~/components/phone_input'
 import {Spinner} from '~/components/spinner'
 import {Button} from '~/components/ui/button'
-import {DialogFooter, DialogHeader, DialogTitle} from '~/components/ui/dialog'
+import {DialogFooter} from '~/components/ui/dialog'
 import {
 	Select,
 	SelectContent,
@@ -458,257 +458,232 @@ export function ContactForm({
 		fields.preferredCommunicationChannel,
 	)
 	const customFields = fields.customFields.getFieldList()
-	const Icon = contact ? UserEdit01Icon : UserAdd01Icon
 
 	return (
-		<div className="flex items-start w-full">
-			<div className="mt-3 sm:mt-0 text-left w-full">
-				<div className="sm:flex sm:items-center">
-					<div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-secondary-100 sm:mx-0">
-						<Icon className="size-6 text-primary-600" aria-hidden="true" />
-					</div>
-					<div className="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left">
-						<DialogHeader>
-							<DialogTitle>
-								{contact ? 'Edit your contact info' : 'Add a contact'}
-							</DialogTitle>
-						</DialogHeader>
-					</div>
-				</div>
-
-				<div className="mt-2">
-					<Form method="POST" {...getFormProps(form)}>
-						<input
-							{...getInputProps(fields.preferredCommunicationChannel, {
-								type: 'hidden',
-							})}
-						/>
-						{eventId ? (
-							<input
-								{...getInputProps(fields.eventId, {type: 'hidden'})}
-								defaultValue={eventId}
-							/>
-						) : null}
-						{contact?.id ? (
-							<input
-								{...getInputProps(fields.contactId, {type: 'hidden'})}
-								defaultValue={contact.id}
-							/>
-						) : null}
-						<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
-							<div className="order-2 md:order-1">
-								<Label htmlFor={fields.preferredCommunicationChannel.id}>
-									Preferred Communication Channel
-								</Label>
-								<div className="mt-2">
-									<Select
-										onValueChange={preferredCommunicationChannelField.change}
-										value={preferredCommunicationChannelField.value}
+		<Form method="POST" {...getFormProps(form)}>
+			<input
+				{...getInputProps(fields.preferredCommunicationChannel, {
+					type: 'hidden',
+				})}
+			/>
+			{eventId ? (
+				<input
+					{...getInputProps(fields.eventId, {type: 'hidden'})}
+					defaultValue={eventId}
+				/>
+			) : null}
+			{contact?.id ? (
+				<input
+					{...getInputProps(fields.contactId, {type: 'hidden'})}
+					defaultValue={contact.id}
+				/>
+			) : null}
+			<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
+				<div className="order-2 md:order-1">
+					<Label htmlFor={fields.preferredCommunicationChannel.id}>
+						Preferred Communication Channel
+					</Label>
+					<div className="mt-2">
+						<Select
+							onValueChange={preferredCommunicationChannelField.change}
+							value={preferredCommunicationChannelField.value}
+						>
+							<SelectTrigger
+								className={cn({
+									'!bg-[#b1d599] !border-[#62b02f] !outline-none !ring-0':
+										preferredCommunicationChannelField.value ===
+										Channel.WHATSAPP,
+									'!bg-[#f1ad93] !border-[#d25000] !outline-none !ring-0':
+										preferredCommunicationChannelField.value === Channel.EMAIL,
+									'!bg-[#eaaccd] !border-[#ca87b4] !outline-none !ring-0':
+										preferredCommunicationChannelField.value ===
+										Channel.INSTAGRAM,
+									'!bg-[#2aa8eb] !border-[#2a54eb] !outline-none !ring-0':
+										preferredCommunicationChannelField.value ===
+										Channel.TELEGRAM,
+									'!bg-[#6faed9] !border-[#0b66c2] !outline-none !ring-0':
+										preferredCommunicationChannelField.value ===
+										Channel.LINKEDIN,
+								})}
+							>
+								<SelectValue placeholder="Select a verified email to display" />
+							</SelectTrigger>
+							<SelectContent>
+								{channelValues.map(channel => (
+									<SelectItem
+										className="text-secondary-950 group"
+										value={channel}
+										key={channel}
 									>
-										<SelectTrigger
-											className={cn({
-												'!bg-[#b1d599] !border-[#62b02f] !outline-none !ring-0':
-													preferredCommunicationChannelField.value ===
-													Channel.WHATSAPP,
-												'!bg-[#f1ad93] !border-[#d25000] !outline-none !ring-0':
-													preferredCommunicationChannelField.value ===
-													Channel.EMAIL,
-												'!bg-[#eaaccd] !border-[#ca87b4] !outline-none !ring-0':
-													preferredCommunicationChannelField.value ===
-													Channel.INSTAGRAM,
-												'!bg-[#2aa8eb] !border-[#2a54eb] !outline-none !ring-0':
-													preferredCommunicationChannelField.value ===
-													Channel.TELEGRAM,
-												'!bg-[#6faed9] !border-[#0b66c2] !outline-none !ring-0':
-													preferredCommunicationChannelField.value ===
-													Channel.LINKEDIN,
-											})}
-										>
-											<SelectValue placeholder="Select a verified email to display" />
-										</SelectTrigger>
-										<SelectContent>
-											{channelValues.map(channel => (
-												<SelectItem
-													className="text-secondary-950 group"
-													value={channel}
-													key={channel}
-												>
-													<div className="flex items-center gap-4">
-														<div
-															className={cn('size-4 rounded-full', {
-																'bg-[#62b02f]': channel === Channel.WHATSAPP,
-																'bg-[#d25000]': channel === Channel.EMAIL,
-																'bg-[#ca87b4]': channel === Channel.INSTAGRAM,
-																'bg-[#2a54eb]': channel === Channel.TELEGRAM,
-																'bg-[#0b66c2]': channel === Channel.LINKEDIN,
-															})}
-														/>{' '}
-														<span className="text-secondary-950">
-															{channel}
-														</span>
-													</div>
-												</SelectItem>
-											))}
-										</SelectContent>
-									</Select>
-								</div>
-								<InputErrorWrapper>
-									<ErrorList
-										errors={fields.preferredCommunicationChannel.errors}
-									/>
-								</InputErrorWrapper>
-							</div>
-							<div className="flex items-center justify-center order-1 md:order-2">
-								{contact ? (
-									<ContactAvatar contact={contact} className="size-20" />
-								) : null}
-							</div>
-						</div>
-						<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
-							<Field
-								inputProps={{
-									...getInputProps(fields.firstName, {
-										type: 'text',
-									}),
-									placeholder: 'John',
-								}}
-								labelProps={{
-									htmlFor: fields.firstName.id,
-									children: 'First name',
-								}}
-								errors={fields.firstName.errors}
-							/>
-							<Field
-								inputProps={{
-									...getInputProps(fields.lastName, {type: 'text'}),
-									placeholder: 'Smith',
-								}}
-								labelProps={{
-									htmlFor: fields.lastName.id,
-									children: 'Last name',
-								}}
-								errors={fields.lastName.errors}
-							/>
-						</div>
-						<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
-							<Field
-								inputProps={{
-									...getInputProps(fields.email, {type: 'text'}),
-									placeholder: 'John@gmail.com',
-									required: true,
-								}}
-								labelProps={{
-									htmlFor: fields.email.id,
-									children: 'Email',
-								}}
-								errors={fields.email.errors}
-							/>
-							<Field
-								inputProps={{
-									...getInputProps(fields.instagramHandle, {
-										type: 'text',
-									}),
-								}}
-								labelProps={{
-									htmlFor: fields.instagramHandle.id,
-									children: 'Instagram Handle',
-								}}
-								errors={fields.instagramHandle.errors}
-								prefix={<AtIcon className="size-5 text-primary" />}
-							/>
-						</div>
-						<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
-							<Field
-								inputProps={{
-									...getInputProps(fields.birthdate, {
-										type: 'date',
-									}),
-									placeholder: '1999-01-01',
-								}}
-								labelProps={{
-									htmlFor: fields.birthdate.id,
-									children: 'Birthdate',
-								}}
-								errors={fields.birthdate.errors}
-							/>
-							<div>
-								<Label htmlFor={fields.phone.id}>Phone</Label>
-								<PhoneInput
-									{...getInputProps(fields.phone, {type: 'text'})}
-									onChange={phoneField.change}
-									value={phone?.number}
-									placeholder="+1 (702) 123-4567"
-									className="mt-2"
-								/>
-								<InputErrorWrapper>
-									<ErrorList errors={fields.phone.errors} />
-								</InputErrorWrapper>
-							</div>
-						</div>
-						<TextareaField
-							textareaProps={{
-								...getTextareaProps(fields.description),
-								className: 'resize-none',
-								placeholder: 'Jot something down here...',
-							}}
-							labelProps={{
-								htmlFor: fields.description.id,
-								children: 'Bio',
-							}}
-							errors={fields.description.errors}
-						/>
-						{customFields.length > 0 ? (
-							<>
-								<Separator className="mb-3" />
-								<h3 className="text-sm text-muted-foreground font-semibold">
-									Custom fields
-								</h3>
-								{customFields.map(customField => (
-									<ContactCustomFieldFieldset
-										key={customField.key}
-										config={customField}
-									/>
+										<div className="flex items-center gap-4">
+											<div
+												className={cn('size-4 rounded-full', {
+													'bg-[#62b02f]': channel === Channel.WHATSAPP,
+													'bg-[#d25000]': channel === Channel.EMAIL,
+													'bg-[#ca87b4]': channel === Channel.INSTAGRAM,
+													'bg-[#2a54eb]': channel === Channel.TELEGRAM,
+													'bg-[#0b66c2]': channel === Channel.LINKEDIN,
+												})}
+											/>{' '}
+											<span className="text-secondary-950">{channel}</span>
+										</div>
+									</SelectItem>
 								))}
-							</>
-						) : null}
-						<DialogFooter className="mt-3">
-							<div className="flex justify-end gap-3">
-								<Link
-									className="inline-flex justify-center items-center rounded-md bg-white px-3 py-2 text-sm font-semibold !text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:col-start-1 sm:mt-0"
-									to={referrer}
-								>
-									Cancel
-								</Link>
-								<Button
-									disabled={isPending}
-									className="transition-all"
-									variant={
-										Boolean(form.errors?.length) ||
-										Boolean(fields.firstName.errors?.length) ||
-										Boolean(fields.lastName.errors?.length) ||
-										Boolean(fields.birthdate.errors?.length)
-											? 'destructive'
-											: 'primary'
-									}
-								>
-									{contact ? 'Save' : 'Add'}{' '}
-									<AnimatePresence>
-										{isLoading ? (
-											<motion.div
-												initial={{scale: 0}}
-												animate={{scale: 1}}
-												exit={{scale: 0}}
-											>
-												<Spinner active={isLoading} />
-											</motion.div>
-										) : null}
-									</AnimatePresence>
-								</Button>
-							</div>
-						</DialogFooter>
-					</Form>
+							</SelectContent>
+						</Select>
+					</div>
+					<InputErrorWrapper>
+						<ErrorList errors={fields.preferredCommunicationChannel.errors} />
+					</InputErrorWrapper>
+				</div>
+				<div className="flex items-center justify-center order-1 md:order-2">
+					{contact ? (
+						<ContactAvatar contact={contact} className="size-20" />
+					) : null}
 				</div>
 			</div>
-		</div>
+			<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
+				<Field
+					inputProps={{
+						...getInputProps(fields.firstName, {
+							type: 'text',
+						}),
+						placeholder: 'John',
+					}}
+					labelProps={{
+						htmlFor: fields.firstName.id,
+						children: 'First name',
+					}}
+					errors={fields.firstName.errors}
+				/>
+				<Field
+					inputProps={{
+						...getInputProps(fields.lastName, {type: 'text'}),
+						placeholder: 'Smith',
+					}}
+					labelProps={{
+						htmlFor: fields.lastName.id,
+						children: 'Last name',
+					}}
+					errors={fields.lastName.errors}
+				/>
+			</div>
+			<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
+				<Field
+					inputProps={{
+						...getInputProps(fields.email, {type: 'text'}),
+						placeholder: 'John@gmail.com',
+						required: true,
+					}}
+					labelProps={{
+						htmlFor: fields.email.id,
+						children: 'Email',
+					}}
+					errors={fields.email.errors}
+				/>
+				<Field
+					inputProps={{
+						...getInputProps(fields.instagramHandle, {
+							type: 'text',
+						}),
+					}}
+					labelProps={{
+						htmlFor: fields.instagramHandle.id,
+						children: 'Instagram Handle',
+					}}
+					errors={fields.instagramHandle.errors}
+					prefix={<AtIcon className="size-5 text-primary" />}
+				/>
+			</div>
+			<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
+				<Field
+					inputProps={{
+						...getInputProps(fields.birthdate, {
+							type: 'date',
+						}),
+						placeholder: '1999-01-01',
+					}}
+					labelProps={{
+						htmlFor: fields.birthdate.id,
+						children: 'Birthdate',
+					}}
+					errors={fields.birthdate.errors}
+				/>
+				<div>
+					<Label htmlFor={fields.phone.id}>Phone</Label>
+					<PhoneInput
+						{...getInputProps(fields.phone, {type: 'text'})}
+						onChange={phoneField.change}
+						value={phone?.number}
+						placeholder="+1 (702) 123-4567"
+						className="mt-2"
+					/>
+					<InputErrorWrapper>
+						<ErrorList errors={fields.phone.errors} />
+					</InputErrorWrapper>
+				</div>
+			</div>
+			<TextareaField
+				textareaProps={{
+					...getTextareaProps(fields.description),
+					className: 'resize-none',
+					placeholder: 'Jot something down here...',
+				}}
+				labelProps={{
+					htmlFor: fields.description.id,
+					children: 'Bio',
+				}}
+				errors={fields.description.errors}
+			/>
+			{customFields.length > 0 ? (
+				<>
+					<Separator className="mb-3" />
+					<h3 className="text-sm text-muted-foreground font-semibold">
+						Custom fields
+					</h3>
+					{customFields.map(customField => (
+						<ContactCustomFieldFieldset
+							key={customField.key}
+							config={customField}
+						/>
+					))}
+				</>
+			) : null}
+			<DialogFooter className="mt-3">
+				<div className="flex justify-end gap-3">
+					<Link
+						className="inline-flex justify-center items-center rounded-md bg-white px-3 py-2 text-sm font-semibold !text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:col-start-1 sm:mt-0"
+						to={referrer}
+					>
+						Cancel
+					</Link>
+					<Button
+						disabled={isPending}
+						className="transition-all"
+						variant={
+							Boolean(form.errors?.length) ||
+							Boolean(fields.firstName.errors?.length) ||
+							Boolean(fields.lastName.errors?.length) ||
+							Boolean(fields.birthdate.errors?.length)
+								? 'destructive'
+								: 'primary'
+						}
+					>
+						{contact ? 'Save' : 'Add'}{' '}
+						<AnimatePresence>
+							{isLoading ? (
+								<motion.div
+									initial={{scale: 0}}
+									animate={{scale: 1}}
+									exit={{scale: 0}}
+								>
+									<Spinner active={isLoading} />
+								</motion.div>
+							) : null}
+						</AnimatePresence>
+					</Button>
+				</div>
+			</DialogFooter>
+		</Form>
 	)
 }
