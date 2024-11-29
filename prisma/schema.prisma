@@ -138,12 +138,13 @@ model Connection {
 }
 
 model EmailAccount {
-  id        String           @id @default(cuid())
+  id        String             @id @default(cuid())
   accountId String
   email     String
   type      EmailAccountType
-  userId    String           @unique
-  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  userId    String             @unique
+  user      User               @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  state     EmailAccountState?
 
   emails Email[]
 
@@ -724,4 +725,15 @@ enum Usage {
 enum CustomerIoRegion {
   EU
   US
+}
+
+enum EmailAccountState {
+  init
+  syncing
+  connecting
+  connected
+  authenticationError
+  connectError
+  unset
+  disconnected
 }

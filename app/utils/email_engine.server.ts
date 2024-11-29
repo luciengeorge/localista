@@ -91,9 +91,25 @@ const AccountInfoImapSchema = AccountInfoSchema.extend({
 	}),
 }).passthrough()
 
+const AccountInfoOutlookSchema = AccountInfoSchema.extend({
+	type: z.literal(EmailAccountType.outlook),
+	oauth2: z.object({
+		provider: z.string(),
+		accessToken: z.string(),
+		refreshToken: z.string(),
+		expires: z.string().datetime(),
+		scope: z.array(z.string()),
+		tokenType: z.string(),
+		auth: z.object({
+			user: z.string().email(),
+		}),
+	}),
+}).passthrough()
+
 export const FullAccountInfoSchema = z.discriminatedUnion('type', [
 	AccountInfoGmailSchema,
 	AccountInfoImapSchema,
+	AccountInfoOutlookSchema,
 ])
 
 const EmailParticipantSchema = z.object({
@@ -337,11 +353,13 @@ export async function fetchAccount(accountId: string) {
 		},
 	})
 	const data = await response.json()
+	console.log(data)
 	const result = FullAccountInfoSchema.safeParse(data)
 
 	if (result.success) {
 		return result.data
 	}
+	console.log(result.error.errors)
 	setAppsignalError(result.error)
 	return null
 }

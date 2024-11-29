@@ -85,7 +85,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 		where: {
 			userId: user.id,
 		},
-		select: {id: true},
+		select: {id: true, state: true},
 	})
 	if (clientWithCustomerIo?.customerIoEnabled) {
 		missingProviders = missingProviders.filter(
@@ -102,7 +102,13 @@ export async function loader({request}: LoaderFunctionArgs) {
 		connections: [
 			...connections,
 			...(emailAccount?.id
-				? [{id: emailAccount.id, providerName: EMAIL_PROVIDER_NAME}]
+				? [
+						{
+							id: emailAccount.id,
+							providerName: EMAIL_PROVIDER_NAME,
+							state: emailAccount.state,
+						},
+					]
 				: []),
 			...(clientWithCustomerIo?.customerIoEnabled
 				? [
