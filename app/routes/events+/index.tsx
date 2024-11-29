@@ -29,7 +29,6 @@ export const meta: MetaFunction<typeof loader> = ({matches}) => {
 				'name' in meta &&
 				!['og:title', 'og:url'].includes(meta.name as string),
 		)
-	console.log(parentMeta)
 
 	return [
 		...parentMeta,
