@@ -65,7 +65,7 @@ export default function NewValueForm({
 							}
 						}}
 						placeholder="New Option"
-						className="m-2 mt-0 grow border !border-muted focus:!border-muted !ring-transparent focus:!ring-transparent !outline-none !ring-0"
+						className="m-2 mt-0 grow bg-secondary-100 rounded-none !border-0 focus:!border-muted !ring-transparent focus:!ring-transparent !outline-none !ring-0"
 					/>
 					<Button
 						type="button"
