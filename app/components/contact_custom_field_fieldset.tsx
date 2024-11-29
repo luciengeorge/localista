@@ -5,6 +5,7 @@ import {
 	type FieldMetadata,
 } from '@conform-to/react'
 import {CustomFieldDataType} from '@prisma/client'
+import {useState} from 'react'
 import {match} from 'ts-pattern'
 import {type z} from 'zod'
 import {type CustomFieldSchema} from '~/routes/contacts+/__contact_form'
@@ -41,6 +42,11 @@ export function ContactCustomFieldFieldset({
 	const datatypeField = useInputControl(contactCustomField.datatype)
 	const defaultDataField = useInputControl(contactCustomField.value)
 	const possibleValues = contactCustomField.possibleValues.getFieldList()
+
+	const [newPossibleValues, setNewPossibleValues] = useState<string[]>([])
+	function addNewValueToSelectOptions(newValue: string) {
+		setNewPossibleValues(prev => [...prev, newValue])
+	}
 
 	return (
 		<fieldset {...getFieldsetProps(config)}>
@@ -87,7 +93,7 @@ export function ContactCustomFieldFieldset({
 						<div className="mt-2">
 							<Select
 								onValueChange={defaultDataField.change}
-								value={contactCustomField.value.initialValue}
+								value={defaultDataField.value}
 							>
 								<SelectTrigger>
 									<SelectValue
@@ -105,8 +111,16 @@ export function ContactCustomFieldFieldset({
 											</SelectItem>
 										) : null,
 									)}
+									{newPossibleValues.map(newValue => (
+										<SelectItem key={newValue} value={newValue}>
+											{newValue}
+										</SelectItem>
+									))}
 									{customField.id.initialValue ? (
-										<NewValueForm customFieldId={customField.id.initialValue} />
+										<NewValueForm
+											customFieldId={customField.id.initialValue}
+											announceNewValue={addNewValueToSelectOptions}
+										/>
 									) : null}
 								</SelectContent>
 							</Select>

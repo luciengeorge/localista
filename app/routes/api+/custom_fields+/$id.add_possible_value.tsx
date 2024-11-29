@@ -1,12 +1,12 @@
 import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
-import {JsonArray, JsonObject} from '@prisma/client/runtime/library'
 import {data, type ActionFunctionArgs} from '@remix-run/node'
 import {z} from 'zod'
 import {requireUser} from '~/utils/auth.server'
 import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
+import {parseCustomFieldData} from '~/utils/misc'
 
 const AddPossibleValueSchema = z.object({
 	value: z.string(),
@@ -21,7 +21,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 
 	const customField = await prisma.customField.findUnique({
 		where: {id: customFieldId, clientId},
-		select: {id: true, defaultData: true},
+		select: {id: true, datatype: true, defaultData: true},
 	})
 
 	invariantResponse(customField, 'Custom Field not found', {status: 404})
@@ -43,18 +43,25 @@ export async function action({request, params}: ActionFunctionArgs) {
 	}
 
 	const {value} = submission.value
-	const existingPossibleValues =
-		((customField.defaultData as JsonObject).possibleValues as JsonArray) ?? []
-	const newPossibleValues = [...existingPossibleValues, {value}]
-	const newDefaultData = {
-		...(customField.defaultData as JsonObject),
-		possibleValues: newPossibleValues,
+	const fieldData = parseCustomFieldData(customField)
+	if (fieldData.datatype !== 'SELECT') {
+		throw data(
+			{status: 'error', result: 'Custom Field is not a select field'},
+			{
+				headers: await createToastHeaders({
+					status: 'error',
+					description: 'Custom Field is not a select field',
+				}),
+				status: 400,
+			},
+		)
 	}
+	fieldData.possibleValues.push({value})
 
 	await prisma.customField
 		.update({
 			where: {id: customFieldId},
-			data: {defaultData: newDefaultData},
+			data: {defaultData: {possibleValues: fieldData.possibleValues}},
 		})
 		.catch(async err => {
 			throw data(
@@ -70,7 +77,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 		})
 
 	return data(
-		{status: 'success', result: 'Succesfully added new option'},
+		{status: 'success', result: value},
 		{
 			headers: await createToastHeaders({
 				status: 'success',

@@ -1,33 +1,48 @@
 import {MultiplicationSignIcon, PlusSignIcon} from '@hugeicons/react'
 import {useFetcher} from '@remix-run/react'
-import {useRef, useState} from 'react'
+import {useEffect, useRef, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {type action as addPossibleValueAction} from '~/routes/api+/custom_fields+/$id.add_possible_value'
 import {Button} from './ui/button'
 import {Input} from './ui/input'
 
-export default function NewValueForm({customFieldId}: {customFieldId: string}) {
+export default function NewValueForm({
+	customFieldId,
+	announceNewValue,
+}: {
+	customFieldId: string
+	announceNewValue: (newValue: string) => void
+}) {
 	const [open, setOpen] = useState(false)
 
 	const csrfToken = useAuthenticityToken()
-	const [newValue, setNewValue] = useState({value: ''})
+	const [newValue, setNewValue] = useState('')
 	const newValueInputRef = useRef<HTMLInputElement | null>(null)
 	const createPossibleValueFetcher = useFetcher<typeof addPossibleValueAction>()
 
 	async function createPossibleValue() {
-		if (
-			createPossibleValueFetcher.state === 'idle' &&
-			newValue.value.trim().length > 0
-		) {
+		if (createPossibleValueFetcher.state === 'idle' && newValue) {
 			const formData = new FormData()
 			formData.append('csrf', csrfToken)
-			formData.append('value', newValue.value)
+			formData.append('value', newValue)
 			createPossibleValueFetcher.submit(formData, {
 				action: `/api/custom_fields/${customFieldId}/add_possible_value`,
 				method: 'POST',
 			})
 		}
 	}
+
+	useEffect(() => {
+		if (
+			createPossibleValueFetcher.state === 'idle' &&
+			createPossibleValueFetcher.data?.status === 'success' &&
+			createPossibleValueFetcher.data.result &&
+			newValue
+		) {
+			announceNewValue(newValue)
+			setNewValue('')
+		}
+	}, [newValue, announceNewValue, createPossibleValueFetcher])
 
 	return (
 		<>
@@ -36,8 +51,8 @@ export default function NewValueForm({customFieldId}: {customFieldId: string}) {
 					<Input
 						ref={newValueInputRef}
 						type="text"
-						value={newValue.value}
-						onChange={e => setNewValue({value: e.target.value})}
+						value={newValue}
+						onChange={e => setNewValue(e.target.value)}
 						onKeyDown={e => {
 							if (e.key === 'Enter') {
 								createPossibleValue()
@@ -46,10 +61,11 @@ export default function NewValueForm({customFieldId}: {customFieldId: string}) {
 
 							if (e.key === 'Escape') {
 								setOpen(false)
-								setNewValue({value: ''})
+								setNewValue('')
 							}
 						}}
-						className="grow border !border-muted !ring-transparent !outline-none !ring-0"
+						placeholder="New Option"
+						className="m-2 mt-0 grow border !border-muted focus:!border-muted !ring-transparent focus:!ring-transparent !outline-none !ring-0"
 					/>
 					<Button
 						type="button"
@@ -59,7 +75,7 @@ export default function NewValueForm({customFieldId}: {customFieldId: string}) {
 						disabled={createPossibleValueFetcher.state === 'loading'}
 						onClick={() => {
 							setOpen(false)
-							setNewValue({value: ''})
+							setNewValue('')
 						}}
 					>
 						<MultiplicationSignIcon className="size-4" />
