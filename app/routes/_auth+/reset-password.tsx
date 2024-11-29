@@ -31,7 +31,7 @@ const resetPasswordUsernameSessionKey = 'resetPasswordUsername'
 
 export const meta: MetaFunction = ({matches}) => {
 	const parentMeta = matches
-		.flatMap(match => (match.id === 'root' ? [] : (match.meta ?? [])))
+		.flatMap(match => (match.id === 'root' ? (match.meta ?? []) : []))
 		.filter(
 			meta =>
 				!('title' in meta) &&
