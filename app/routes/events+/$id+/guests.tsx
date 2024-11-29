@@ -24,12 +24,16 @@ import {
 } from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {LayoutGridIcon} from 'lucide-react'
-import {createSerializer, parseAsString, useQueryState} from 'nuqs'
+import {
+	createSerializer,
+	parseAsBoolean,
+	parseAsString,
+	useQueryState,
+} from 'nuqs'
 import {useCallback, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {safeRedirect} from 'remix-utils/safe-redirect'
 import {z} from 'zod'
-import {ContactPanel} from '~/components/contact_panel'
 import {AddContactsSchema} from '~/components/contacts_bulk_actions'
 import {CountAsync} from '~/components/count_async'
 import {EventFloatingMenu} from '~/components/event_floating_menu'
@@ -80,6 +84,8 @@ export const TabsSchema = z.enum([
 export const serialize = createSerializer({
 	tab: parseAsString,
 	guestId: parseAsString,
+	edit: parseAsBoolean,
+	detailsTab: parseAsString,
 })
 
 export const handle = {
@@ -126,6 +132,9 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const {user, client} = await requireUser(request)
 	const eventId = params.id
 	invariantResponse(eventId, 'No event id provided', {status: 400})
+	const url = new URL(request.url)
+	const searchParams = url.searchParams
+	const guestId = searchParams.get('guestId')
 
 	const event = await prisma.event.findUnique({
 		where: {
@@ -142,14 +151,72 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
 
-	const url = new URL(request.url)
-	const searchParams = url.searchParams
 	const searchQuery = searchParams.get('q')
 	const tab = searchParams.get('tab') ?? TabsSchema.Values.invited
 	const currentTab = TabsSchema.safeParse(tab)
 	if (!currentTab.success) {
 		throw redirect(`/events/${eventId}/guests?tab=invited`)
 	}
+
+	const guest = guestId
+		? await prisma.guest.findUnique({
+				where: {id: guestId},
+				select: {contactId: true},
+			})
+		: null
+
+	const contact = guest?.contactId
+		? prisma.contact
+				.findFirst({
+					where: {id: guest.contactId},
+					omit: {createdAt: true, updatedAt: true},
+					include: {
+						client: {
+							select: {
+								customFields: {
+									select: {
+										id: true,
+										label: true,
+										name: true,
+										datatype: true,
+										defaultData: true,
+										contactCustomFields: {
+											select: {
+												id: true,
+												customFieldId: true,
+												data: true,
+												contactId: true,
+											},
+											where: {contactId: guest.contactId},
+										},
+									},
+								},
+							},
+						},
+						image: {
+							select: {
+								id: true,
+								variants: {
+									select: {
+										url: true,
+									},
+								},
+							},
+						},
+						contactTags: {
+							select: {
+								id: true,
+								tag: {
+									select: {
+										name: true,
+									},
+								},
+							},
+						},
+					},
+				})
+				.then(res => res)
+		: null
 
 	const {
 		guests,
@@ -178,6 +245,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		event,
 		user,
 		crmView,
+		contact,
 		crmViewMaxAge: CRM_VIEW_COOKIE_MAX_AGE,
 		crmViewCookieKey: CRM_VIEW_COOKIE_KEY,
 	}
@@ -308,6 +376,7 @@ export default function Guests() {
 		crmView,
 		crmViewMaxAge,
 		crmViewCookieKey,
+		contact,
 	} = useLoaderData<typeof loader>()
 	const [selectedGuestIds, setSelectedGuestIds] = useState<string[]>([])
 	const searchParams = new URLSearchParams({
@@ -578,8 +647,11 @@ export default function Guests() {
 				guestCount={guests.length}
 				cancelled={!!event.cancelledAt}
 			/>
-			<GuestDetailsSheet userId={user.id} eventId={event.id} />
-			<ContactPanel />
+			<GuestDetailsSheet
+				userId={user.id}
+				eventId={event.id}
+				contact={contact}
+			/>
 			<Outlet />
 		</>
 	)

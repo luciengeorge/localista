@@ -1,18 +1,22 @@
-import {useLoaderData, useNavigate} from '@remix-run/react'
+import {useNavigate} from '@remix-run/react'
 import {parseAsBoolean, parseAsInteger, useQueryState} from 'nuqs'
 import {useCallback} from 'react'
-import {serialize} from '~/routes/contacts+'
-import {type loader as contactLoader} from '~/routes/contacts+/index'
+import {serialize, type LoaderReturnType} from '~/routes/contacts+'
 import {Contact} from './contact'
 import {ContactEdit} from './contact_edit'
 import {ContactNew} from './contact_new'
 import {Sheet, SheetContent} from './ui/sheet'
-export function ContactPanel() {
+export function ContactPanel({
+	contact,
+	formCustomFields,
+}: {
+	contact: LoaderReturnType['contact']
+	formCustomFields: LoaderReturnType['formCustomFields']
+}) {
 	const [contactIdParam] = useQueryState('contactId')
 	const [editParam] = useQueryState('edit', parseAsBoolean)
 	const [newParam] = useQueryState('new', parseAsBoolean)
 	const [page] = useQueryState('page', parseAsInteger.withDefault(1))
-	const {contact, formCustomFields} = useLoaderData<typeof contactLoader>()
 	const navigate = useNavigate()
 
 	const onOpenChange = useCallback(

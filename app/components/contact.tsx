@@ -11,7 +11,13 @@ import {CustomContactPanelData} from './custom_contact_panel_data'
 import {buttonVariants} from './ui/button'
 import {SheetHeader, SheetTitle} from './ui/sheet'
 
-export function Contact({contact}: {contact: LoaderReturnType['contact']}) {
+export function Contact({
+	contact,
+	noHeader,
+}: {
+	contact: LoaderReturnType['contact']
+	noHeader?: boolean
+}) {
 	if (!contact) return null
 
 	return (
@@ -20,45 +26,46 @@ export function Contact({contact}: {contact: LoaderReturnType['contact']}) {
 				{contact =>
 					contact ? (
 						<>
-							<SheetTitle className="sr-only">
-								{contact?.firstName} {contact?.lastName}
-							</SheetTitle>
 							<div className="pb-1 sm:pb-6">
 								<div>
-									<SheetHeader>
-										<div className="flex items-center justify-between gap-3">
-											<div className="flex items-center gap-3">
-												<ContactAvatar
-													contact={contact}
-													className={cn('font-semibold text-secondary size-20')}
-												/>
-												<div className="flex flex-col">
-													<h3
-														id="slide-over-heading"
-														className="text-xl font-bold text-gray-900 sm:text-2xl"
-													>
-														{capitalCase(
-															`${contact.firstName} ${contact.lastName || ''}`,
-														).trim()}
-													</h3>
-													<Link
-														to={`mailto:${contact.email}`}
-														className="text-sm text-gray-500"
-													>
-														{contact.email}
-													</Link>
+									{noHeader ? null : (
+										<SheetHeader>
+											<div className="flex items-center justify-between gap-3">
+												<div className="flex items-center gap-3">
+													<ContactAvatar
+														contact={contact}
+														className={cn(
+															'font-semibold text-secondary size-20',
+														)}
+													/>
+													<div className="flex flex-col">
+														<SheetTitle
+															id="slide-over-heading"
+															className="text-xl font-bold text-gray-900 sm:text-2xl"
+														>
+															{capitalCase(
+																`${contact.firstName} ${contact.lastName || ''}`,
+															).trim()}
+														</SheetTitle>
+														<Link
+															to={`mailto:${contact.email}`}
+															className="text-sm text-gray-500"
+														>
+															{contact.email}
+														</Link>
+													</div>
 												</div>
+												<Link
+													to={serialize({contactId: contact.id, edit: true})}
+													prefetch="intent"
+													preventScrollReset
+													className={buttonVariants({variant: 'default'})}
+												>
+													Edit
+												</Link>
 											</div>
-											<Link
-												to={serialize({contactId: contact.id, edit: true})}
-												prefetch="intent"
-												preventScrollReset
-												className={buttonVariants({variant: 'default'})}
-											>
-												Edit
-											</Link>
-										</div>
-									</SheetHeader>
+										</SheetHeader>
+									)}
 									<div className="px-4 py-5 sm:px-0 sm:py-0">
 										<dl className="space-y-8 sm:space-y-0 sm:divide-y sm:divide-gray-200">
 											<div className="sm:flex sm:px-6 sm:py-5 items-center">

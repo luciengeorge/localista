@@ -330,6 +330,8 @@ export default function Contacts() {
 		columns,
 		user,
 		searchQuery,
+		contact,
+		formCustomFields,
 	} = useLoaderData<typeof loader>()
 	const hiddenColumns = useHiddenColumns()
 	const visibleColumns = useVisibleColumns()
@@ -456,7 +458,7 @@ export default function Contacts() {
 					</div>
 				</EmptyState>
 			</ContactsTable>
-			<ContactPanel />
+			<ContactPanel contact={contact} formCustomFields={formCustomFields} />
 			<Outlet />
 		</div>
 	)

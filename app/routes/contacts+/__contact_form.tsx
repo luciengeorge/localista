@@ -19,7 +19,14 @@ import {
 	type Tag,
 } from '@prisma/client'
 import {type ActionFunctionArgs} from '@remix-run/node'
-import {Link, data, useFetcher, useNavigate, useParams} from '@remix-run/react'
+import {
+	Link,
+	data,
+	useFetcher,
+	useLocation,
+	useNavigate,
+	useParams,
+} from '@remix-run/react'
 import {AnimatePresence, motion} from 'framer-motion'
 import {ParseError, parsePhoneNumber} from 'libphonenumber-js/min'
 import {parseAsBoolean, useQueryState} from 'nuqs'
@@ -49,6 +56,7 @@ import {
 import {Separator} from '~/components/ui/separator'
 import {SheetFooter} from '~/components/ui/sheet'
 import {CustomFieldFormDataSchema} from '~/routes/customFields+'
+import {serialize as guestSerialize} from '~/routes/events+/$id+/guests'
 import {captureError} from '~/utils/appsignal.client'
 import {setAppsignalError} from '~/utils/appsignal.server'
 import {requireUser} from '~/utils/auth.server'
@@ -384,10 +392,15 @@ export function ContactForm({
 	const key = useId()
 	const fetcher = useFetcher<typeof action>({key})
 	const phone = getParsedPhoneNumber(contact?.phone)
+	const {pathname} = useLocation()
+	const isGuest = pathname.includes('guests')
 	const params = useParams()
 	const eventId = params.id
 	const [newParam] = useQueryState('new', parseAsBoolean)
+	const [guestIdParam] = useQueryState('guestId')
+	const [tabParam] = useQueryState('tab')
 	const [contactIdParam] = useQueryState('contactId')
+	const [detailsTabParam] = useQueryState('detailsTab')
 	const [form, fields] = useForm({
 		constraint: getZodConstraint(ContactFormSchema),
 		onValidate({formData}) {
@@ -465,20 +478,34 @@ export function ContactForm({
 
 	useEffect(() => {
 		if (fetcher.state === 'idle' && fetcher.data?.status === 'success') {
-			navigate(
-				newParam
-					? serialize({})
-					: serialize({contactId: contactIdParam, edit: null}),
-			)
+			if (isGuest) {
+				navigate(
+					guestSerialize({
+						tab: tabParam,
+						guestId: guestIdParam,
+						detailsTab: detailsTabParam,
+					}),
+				)
+			} else {
+				navigate(
+					newParam
+						? serialize({})
+						: serialize({contactId: contactIdParam, edit: null}),
+				)
+			}
 			fetcher.submit({}, {action: '/api/fetcher/reset', method: 'POST'})
 		}
 	}, [
 		contactIdParam,
+		detailsTabParam,
 		fetcher,
 		fetcher.data?.status,
 		fetcher.state,
+		guestIdParam,
+		isGuest,
 		navigate,
 		newParam,
+		tabParam,
 	])
 
 	return (
@@ -684,9 +711,15 @@ export function ContactForm({
 					<Link
 						className="inline-flex justify-center items-center rounded-md bg-white px-3 py-2 text-sm font-semibold !text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:col-start-1 sm:mt-0"
 						to={
-							newParam
-								? serialize({})
-								: serialize({contactId: contactIdParam, edit: null})
+							isGuest
+								? guestSerialize({
+										tab: tabParam,
+										guestId: guestIdParam,
+										detailsTab: detailsTabParam,
+									})
+								: newParam
+									? serialize({})
+									: serialize({contactId: contactIdParam})
 						}
 					>
 						Cancel
