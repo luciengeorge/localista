@@ -228,20 +228,20 @@ export const action = serverOnly$(async function ({
 							})
 							return z.NEVER
 						}
-						if (
-							customField.value &&
-							!customField.possibleValues?.find(
-								pv => pv.value === customField.value,
-							)
-						) {
-							ctx.addIssue({
-								path: ['customFields', index, 'customField', 'value'],
-								message:
-									'The default value must be one of the possible values.',
-								code: z.ZodIssueCode.custom,
-							})
-							return z.NEVER
-						}
+						// if (
+						// 	customField.value &&
+						// 	!customField.possibleValues?.find(
+						// 		pv => pv.value === customField.value,
+						// 	)
+						// ) {
+						// 	ctx.addIssue({
+						// 		path: ['customFields', index, 'customField', 'value'],
+						// 		message:
+						// 			'The default value must be one of the possible values.',
+						// 		code: z.ZodIssueCode.custom,
+						// 	})
+						// 	return z.NEVER
+						// }
 						break
 					}
 				}
