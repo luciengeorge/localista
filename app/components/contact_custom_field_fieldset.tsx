@@ -9,6 +9,7 @@ import {match} from 'ts-pattern'
 import {type z} from 'zod'
 import {type CustomFieldSchema} from '~/routes/contacts+/__contact_form'
 import {currencies} from '~/utils/misc'
+import NewValueForm from './contact_custom_field_new_value'
 import {getDefaultInputType} from './custom_field_form_dialog'
 import {ComboboxField, ErrorList, Field} from './forms'
 import {InputErrorWrapper} from './input_error_wrapper'
@@ -41,6 +42,8 @@ export function ContactCustomFieldFieldset({
 	const defaultDataField = useInputControl(contactCustomField.value)
 	const possibleValues = contactCustomField.possibleValues.getFieldList()
 
+	const customFieldId = config.id
+
 	return (
 		<fieldset {...getFieldsetProps(config)}>
 			{existingCustomField ? (
@@ -60,6 +63,7 @@ export function ContactCustomFieldFieldset({
 			) : null}
 			{match(datatypeField.value)
 				.with(CustomFieldDataType.SELECT, () => (
+					// TODO - Add ability to add a new option to the select inline
 					<>
 						<input
 							{...getInputProps(contactCustomField.value, {type: 'hidden'})}
@@ -103,6 +107,7 @@ export function ContactCustomFieldFieldset({
 											</SelectItem>
 										) : null,
 									)}
+									<NewValueForm customFieldId={customFieldId} />
 								</SelectContent>
 							</Select>
 						</div>
