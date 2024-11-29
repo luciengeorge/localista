@@ -1,18 +1,9 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {UserEdit01Icon} from '@hugeicons/react'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
-import {useLoaderData, useNavigate} from '@remix-run/react'
-import {useCallback, useState} from 'react'
-import {
-	Sheet,
-	SheetContent,
-	SheetHeader,
-	SheetTitle,
-} from '~/components/ui/sheet'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {getReferrerRoute} from '~/utils/misc'
-import {ContactForm, action} from '../__contact_form'
+import {action} from '../../contacts+/__contact_form'
 
 export {action}
 
@@ -22,12 +13,14 @@ export const handle = {
 
 export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 	const parentMeta = matches
-		.flatMap(match => match.meta ?? [])
-		.filter(meta => !('title' in meta))
+		.flatMap(match => (match.id === 'root' ? [] : (match.meta ?? [])))
 		.filter(
 			meta =>
-				'name' in meta && !['og:title', 'og:url'].includes(meta.name as string),
+				!('title' in meta) &&
+				'name' in meta &&
+				!['og:title', 'og:url'].includes(meta.name as string),
 		)
+
 	return [
 		...parentMeta,
 		{
@@ -107,53 +100,4 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		: getReferrerRoute(request)
 
 	return {contact, referrer}
-}
-
-export default function EditContact() {
-	const {contact, referrer} = useLoaderData<typeof loader>()
-	const [open, setOpen] = useState(true)
-	const navigate = useNavigate()
-	const onOpenChange = useCallback(
-		(value: boolean) => {
-			setOpen(value)
-			if (!value) {
-				setTimeout(() => navigate(referrer), 300)
-			}
-		},
-		[navigate, referrer],
-	)
-
-	return (
-		<Sheet open={open} onOpenChange={onOpenChange}>
-			<SheetContent className="overflow-y-auto">
-				<div className="flex items-start w-full">
-					<div className="mt-3 sm:mt-0 text-left w-full">
-						<div className="sm:flex sm:items-center">
-							<div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-secondary-100 sm:mx-0">
-								<UserEdit01Icon
-									className="size-6 text-primary-600"
-									aria-hidden="true"
-								/>
-							</div>
-							<div className="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left">
-								<SheetHeader>
-									<SheetTitle>
-										Edit {contact.firstName}
-										{contact.firstName[contact.firstName.length - 1] === 's'
-											? "'"
-											: "s'"}{' '}
-										info
-									</SheetTitle>
-								</SheetHeader>
-							</div>
-						</div>
-
-						<div className="mt-2">
-							<ContactForm referrer={referrer} contact={contact} />
-						</div>
-					</div>
-				</div>
-			</SheetContent>
-		</Sheet>
-	)
 }

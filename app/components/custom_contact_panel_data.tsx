@@ -1,4 +1,4 @@
-import {type EditableContact} from '~/routes/_contacts+/__contact_form'
+import {type EditableContact} from '~/routes/contacts+/__contact_form'
 import {CustomField} from './custom_field'
 import {Skeleton} from './ui/skeleton'
 

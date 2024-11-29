@@ -5,7 +5,6 @@ export const meta: MetaFunction = () => []
 
 export const handle = {
 	breadcrumb: 'contacts',
-	to: '/contacts',
 }
 
 export async function loader() {

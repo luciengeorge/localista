@@ -12,7 +12,7 @@ import {useCallback, useState} from 'react'
 import {
 	TOGGLE_COLUMN_INTENT,
 	type action as contactsAction,
-} from '~/routes/_contacts+/contacts'
+} from '~/routes/contacts+/index'
 import {createPageLink} from '~/utils/misc'
 import {ConfirmDeleteDialog} from './confirm_delete_dialog'
 import {Button} from './ui/button'

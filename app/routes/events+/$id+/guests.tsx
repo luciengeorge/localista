@@ -29,6 +29,7 @@ import {useCallback, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {safeRedirect} from 'remix-utils/safe-redirect'
 import {z} from 'zod'
+import {ContactPanel} from '~/components/contact_panel'
 import {AddContactsSchema} from '~/components/contacts_bulk_actions'
 import {CountAsync} from '~/components/count_async'
 import {EventFloatingMenu} from '~/components/event_floating_menu'
@@ -95,12 +96,14 @@ export const handle = {
 
 export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 	const parentMeta = matches
-		.flatMap(match => match.meta ?? [])
-		.filter(meta => !('title' in meta))
+		.flatMap(match => (match.id === 'root' ? [] : (match.meta ?? [])))
 		.filter(
 			meta =>
-				'name' in meta && !['og:title', 'og:url'].includes(meta.name as string),
+				!('title' in meta) &&
+				'name' in meta &&
+				!['og:title', 'og:url'].includes(meta.name as string),
 		)
+
 	return [
 		...parentMeta,
 		{
@@ -576,6 +579,7 @@ export default function Guests() {
 				cancelled={!!event.cancelledAt}
 			/>
 			<GuestDetailsSheet userId={user.id} eventId={event.id} />
+			<ContactPanel />
 			<Outlet />
 		</>
 	)

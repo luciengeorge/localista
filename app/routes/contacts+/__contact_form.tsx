@@ -19,17 +19,21 @@ import {
 	type Tag,
 } from '@prisma/client'
 import {type ActionFunctionArgs} from '@remix-run/node'
-import {Link, data, useActionData} from '@remix-run/react'
+import {Link, data, useFetcher, useNavigate, useParams} from '@remix-run/react'
 import {AnimatePresence, motion} from 'framer-motion'
 import {ParseError, parsePhoneNumber} from 'libphonenumber-js/min'
+import {parseAsBoolean, useQueryState} from 'nuqs'
+import {useEffect, useId} from 'react'
 import {isValidPhoneNumber} from 'react-phone-number-input'
 import 'react-phone-number-input/style.css'
+import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
+import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
 import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
 import {ContactAvatar} from '~/components/contact_avatar'
 import {ContactCustomFieldFieldset} from '~/components/contact_custom_field_fieldset'
-import {ErrorList, Field, Form, TextareaField} from '~/components/forms'
+import {ErrorList, Field, TextareaField} from '~/components/forms'
 import {InputErrorWrapper} from '~/components/input_error_wrapper'
 import {Label} from '~/components/label'
 import {PhoneInput} from '~/components/phone_input'
@@ -44,26 +48,23 @@ import {
 } from '~/components/ui/select'
 import {Separator} from '~/components/ui/separator'
 import {SheetFooter} from '~/components/ui/sheet'
+import {CustomFieldFormDataSchema} from '~/routes/customFields+'
 import {captureError} from '~/utils/appsignal.client'
+import {setAppsignalError} from '~/utils/appsignal.server'
 import {requireUser} from '~/utils/auth.server'
 import {EmailSchema} from '~/utils/auth_schemas'
-import {
-	createToastHeaders,
-	redirectWithToast,
-} from '~/utils/cookies/toast.server'
+import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {
 	cn,
 	formatDateString,
 	getEnumValues,
-	getReferrerRoute,
 	isObjectEmpty,
 	mapCustomFieldData,
 	parseCustomFieldData,
-	useIsPending,
 } from '~/utils/misc'
-import {CustomFieldFormDataSchema} from '../customFields+'
+import {serialize} from '.'
 
 export const CustomFieldSchema = z.object({
 	id: z.string(),
@@ -139,8 +140,6 @@ export const action = serverOnly$(async function ({
 }: ActionFunctionArgs) {
 	const {client} = await requireUser(request)
 	const formData = await validatePostRequest(request)
-
-	const referrer = getReferrerRoute(request)
 
 	const submission = await parseWithZod(formData, {
 		schema: ContactFormSchema.transform(async (data, ctx) => {
@@ -349,7 +348,7 @@ export const action = serverOnly$(async function ({
 			)
 		})
 		.catch(async e => {
-			console.error(e)
+			setAppsignalError(e)
 			throw data({status: 'error', result: submission.reply()} as const, {
 				status: 500,
 				headers: await createToastHeaders({
@@ -360,18 +359,17 @@ export const action = serverOnly$(async function ({
 			})
 		})
 
-	if (event?.id) {
-		return await redirectWithToast(`/events/${eventId}/guests`, {
-			description: 'Guest added successfully',
-			status: 'success',
-		})
-	}
-
-	return await redirectWithToast(
-		referrer.includes('groups') ? '/groups' : '/contacts',
+	return data(
 		{
-			description: `Contact ${id === '__new_contact__' ? 'created' : 'updated'}  successfully`,
 			status: 'success',
+			result: submission.value,
+		} as const,
+		{
+			status: 200,
+			headers: await createToastHeaders({
+				status: 'success',
+				description: `${event?.id ? 'Guest' : 'Contact'} ${id === '__new_contact__' ? 'created' : 'updated'}  successfully`,
+			}),
 		},
 	)
 })
@@ -379,22 +377,24 @@ export const action = serverOnly$(async function ({
 export function ContactForm({
 	contact,
 	clientCustomFields,
-	referrer,
-	eventId,
 }: {
 	contact?: EditableContact
 	clientCustomFields?: EditableContact['client']['customFields']
-	referrer: string
-	eventId?: string
 }) {
-	const actionData = useActionData<typeof action>()
+	const key = useId()
+	const fetcher = useFetcher<typeof action>({key})
 	const phone = getParsedPhoneNumber(contact?.phone)
+	const params = useParams()
+	const eventId = params.id
+	const [newParam] = useQueryState('new', parseAsBoolean)
+	const [contactIdParam] = useQueryState('contactId')
 	const [form, fields] = useForm({
 		constraint: getZodConstraint(ContactFormSchema),
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: ContactFormSchema})
 		},
-		lastResult: actionData?.result,
+		lastResult:
+			fetcher.data?.status === 'error' ? fetcher.data.result : undefined,
 		defaultValue: {
 			contactId: contact?.id,
 			preferredCommunicationChannel:
@@ -450,8 +450,12 @@ export function ContactForm({
 		},
 	})
 
-	const isPending = useIsPending()
+	const isPending =
+		(fetcher.state !== 'idle' && fetcher.formAction === '/api/contacts/new') ||
+		(fetcher.state !== 'idle' &&
+			fetcher.formAction === `/api/contacts/${contact?.id}/edit`)
 	const isLoading = useSpinDelay(isPending)
+	const navigate = useNavigate()
 	const channelValues = getEnumValues(Channel)
 	const phoneField = useInputControl(fields.phone)
 	const preferredCommunicationChannelField = useInputControl(
@@ -459,8 +463,34 @@ export function ContactForm({
 	)
 	const customFields = fields.customFields.getFieldList()
 
+	useEffect(() => {
+		if (fetcher.state === 'idle' && fetcher.data?.status === 'success') {
+			navigate(
+				newParam
+					? serialize({})
+					: serialize({contactId: contactIdParam, edit: null}),
+			)
+			fetcher.submit({}, {action: '/api/fetcher/reset', method: 'POST'})
+		}
+	}, [
+		contactIdParam,
+		fetcher,
+		fetcher.data?.status,
+		fetcher.state,
+		navigate,
+		newParam,
+	])
+
 	return (
-		<Form method="POST" {...getFormProps(form)}>
+		<fetcher.Form
+			method="POST"
+			action={
+				contact?.id ? `/api/contacts/${contact.id}/edit` : '/api/contacts/new'
+			}
+			{...getFormProps(form)}
+		>
+			<AuthenticityTokenInput />
+			<HoneypotInputs />
 			<input
 				{...getInputProps(fields.preferredCommunicationChannel, {
 					type: 'hidden',
@@ -653,7 +683,11 @@ export function ContactForm({
 				<div className="flex justify-end gap-3">
 					<Link
 						className="inline-flex justify-center items-center rounded-md bg-white px-3 py-2 text-sm font-semibold !text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:col-start-1 sm:mt-0"
-						to={referrer}
+						to={
+							newParam
+								? serialize({})
+								: serialize({contactId: contactIdParam, edit: null})
+						}
 					>
 						Cancel
 					</Link>
@@ -684,6 +718,6 @@ export function ContactForm({
 					</Button>
 				</div>
 			</SheetFooter>
-		</Form>
+		</fetcher.Form>
 	)
 }

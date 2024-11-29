@@ -24,7 +24,7 @@ import {
 	ContactSchema,
 	type RowSchema,
 	type RowsSchema,
-} from '~/routes/_contacts+/contacts_.import'
+} from '~/routes/contacts+/import'
 import {cn} from '~/utils/misc'
 import {type MatchesControl} from './contact_import_form'
 import {Button} from './ui/button'

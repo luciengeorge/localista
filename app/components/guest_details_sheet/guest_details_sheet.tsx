@@ -52,11 +52,10 @@ export function GuestDetailsSheet({
 		parseAsInteger,
 	)
 	const [currentTab, setCurrentTab] = useQueryState('detailsTab')
-	const [guestId, setGuestId] = useQueryState('guestId')
+	const [guestId] = useQueryState('guestId')
 	const [tab] = useQueryState('tab', {defaultValue: TabsSchema.Values.invited})
 	const [noteCreateMode] = useQueryState('noteCreateMode', parseAsBoolean)
 	const navigate = useNavigate()
-
 	const fetcher = useFetcher<typeof guestLoader>()
 	const [revalidateGuest, setRevalidateGuest] = useQueryState(
 		'revalidateGuest',
@@ -182,9 +181,9 @@ export function GuestDetailsSheet({
 		) {
 			// TODO workaround to reset fetcher
 			notGoingFetcher.submit({}, {action: '/api/fetcher/reset', method: 'POST'})
-			setGuestId(null)
+			serialize({guestId: null, tab})
 		}
-	}, [notGoingFetcher, setGuestId])
+	}, [notGoingFetcher, tab])
 
 	useEffect(() => {
 		if (
@@ -193,9 +192,9 @@ export function GuestDetailsSheet({
 		) {
 			// TODO workaround to reset fetcher
 			checkInFetcher.submit({}, {action: '/api/fetcher/reset', method: 'POST'})
-			setGuestId(null)
+			serialize({guestId: null, tab})
 		}
-	}, [checkInFetcher, guestId, setGuestId])
+	}, [checkInFetcher, guestId, tab])
 
 	return (
 		<Sheet
@@ -307,7 +306,7 @@ export function GuestDetailsSheet({
 														</dt>
 														<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full">
 															{loading ? (
-																<Skeleton className="h-3 grow rounded-full animate-pulse" />
+																<Skeleton className="h-3 grow rounded-full " />
 															) : (
 																<Link
 																	to={`mailto:${contact.email}`}
@@ -325,7 +324,7 @@ export function GuestDetailsSheet({
 														<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full">
 															{loading ? (
 																<div className="flex flex-col gap-2">
-																	<Skeleton className="h-3 grow rounded-full animate-pulse" />
+																	<Skeleton className="h-3 grow rounded-full " />
 																</div>
 															) : (
 																<p>
@@ -342,7 +341,7 @@ export function GuestDetailsSheet({
 														</dt>
 														<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full">
 															{loading ? (
-																<Skeleton className="h-3 grow rounded-full animate-pulse" />
+																<Skeleton className="h-3 grow rounded-full " />
 															) : (
 																<span>
 																	{contact.phone ? (
@@ -364,7 +363,7 @@ export function GuestDetailsSheet({
 														</dt>
 														<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full">
 															{loading ? (
-																<Skeleton className="h-3 grow rounded-full animate-pulse" />
+																<Skeleton className="h-3 grow rounded-full " />
 															) : (
 																<span>
 																	{contact.birthdate ? (
@@ -384,7 +383,7 @@ export function GuestDetailsSheet({
 														</dt>
 														<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full">
 															{loading ? (
-																<Skeleton className="h-3 grow rounded-full animate-pulse" />
+																<Skeleton className="h-3 grow rounded-full " />
 															) : (
 																<span>
 																	{contact.instagramHandle || (
@@ -400,7 +399,7 @@ export function GuestDetailsSheet({
 														</dt>
 														<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full">
 															{loading ? (
-																<Skeleton className="h-3 grow rounded-full animate-pulse" />
+																<Skeleton className="h-3 grow rounded-full " />
 															) : contact.contactTags.length === 0 ? (
 																<MinusSignIcon className="text-gray-400" />
 															) : (

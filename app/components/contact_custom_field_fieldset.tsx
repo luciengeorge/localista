@@ -7,7 +7,7 @@ import {
 import {CustomFieldDataType} from '@prisma/client'
 import {match} from 'ts-pattern'
 import {type z} from 'zod'
-import {type CustomFieldSchema} from '~/routes/_contacts+/__contact_form'
+import {type CustomFieldSchema} from '~/routes/contacts+/__contact_form'
 import {currencies} from '~/utils/misc'
 import {getDefaultInputType} from './custom_field_form_dialog'
 import {ComboboxField, ErrorList, Field} from './forms'

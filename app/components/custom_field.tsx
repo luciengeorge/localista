@@ -6,7 +6,7 @@ import {FormattedNumber} from 'react-intl'
 import {parsePhoneNumber} from 'react-phone-number-input'
 import {match} from 'ts-pattern'
 import {z} from 'zod'
-import {type EditableContact} from '~/routes/_contacts+/__contact_form'
+import {type EditableContact} from '~/routes/contacts+/__contact_form'
 import {PossibleValueSchema} from '~/routes/customFields+'
 import {getSymbol} from '~/utils/currencies'
 import {

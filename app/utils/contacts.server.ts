@@ -1,7 +1,7 @@
 import {type CustomField} from '@prisma/client'
 import {type Params} from '@remix-run/react'
-import {ContactFormSchema} from '~/routes/_contacts+/__contact_form'
-import {BASE, PAGE_SIZE} from '~/routes/_contacts+/contacts'
+import {ContactFormSchema} from '~/routes/contacts+/__contact_form'
+import {BASE, PAGE_SIZE} from '~/routes/contacts+/index'
 import {requireUser} from './auth.server'
 import {prisma} from './db.server'
 

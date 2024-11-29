@@ -1,11 +1,14 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {type ActionFunctionArgs, type LoaderFunctionArgs} from '@remix-run/node'
+import type {ShouldRevalidateFunction} from '@remix-run/react'
 import {Outlet} from '@remix-run/react'
 import {deleteCloudflareImageTask} from '~/tasks/delete_cloudflare_image_task'
 import {requireUser} from '~/utils/auth.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
+
+export const shouldRevalidate: ShouldRevalidateFunction = () => true
 
 export async function loader({request, params}: LoaderFunctionArgs) {
 	const {client} = await requireUser(request)

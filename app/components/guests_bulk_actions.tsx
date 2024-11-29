@@ -2,6 +2,7 @@ import {UserAdd01Icon, UserMinus01Icon} from '@hugeicons/react'
 import {Link, useFetcher} from '@remix-run/react'
 import {useCallback} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
+import {serialize} from '~/routes/contacts+'
 import {type action as guestsAction} from '~/routes/guests+/index'
 import {
 	Menubar,
@@ -50,7 +51,7 @@ export function GuestsBulkActions({
 					</MenubarTrigger>
 					<MenubarContent>
 						<MenubarItem asChild className="cursor-pointer">
-							<Link to={`/events/${eventId}/guests/new`}>Add Manually</Link>
+							<Link to={serialize({new: true})}>Add Manually</Link>
 						</MenubarItem>
 						<MenubarItem asChild className="cursor-pointer">
 							<Link to={contactsPath}>Add from CRM</Link>
