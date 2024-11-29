@@ -353,13 +353,11 @@ export async function fetchAccount(accountId: string) {
 		},
 	})
 	const data = await response.json()
-	console.log(data)
 	const result = FullAccountInfoSchema.safeParse(data)
 
 	if (result.success) {
 		return result.data
 	}
-	console.log(result.error.errors)
 	setAppsignalError(result.error)
 	return null
 }
