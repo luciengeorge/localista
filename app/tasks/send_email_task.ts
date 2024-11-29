@@ -1,5 +1,7 @@
-import {type JSONContent, Maily} from '@maily-to/render'
+import {Maily, type JSONContent} from '@maily-to/render'
 import {
+	Rsvp,
+	TemplateType,
 	type Address,
 	type Client,
 	type Contact,
@@ -85,6 +87,12 @@ export const sendEmailTask = task({
 		if (!user?.emailAccount) return
 		if (event.cancelledAt) return
 		if (!event.client.defaultEmailAccount) return
+		if (template.type === TemplateType.FOLLOW_UP && guest.rsvp !== Rsvp.PENDING)
+			return
+		if (template.type === TemplateType.POST_EVENT && guest.rsvp !== Rsvp.YES)
+			return
+		if (template.type === TemplateType.REMINDER && guest.rsvp !== Rsvp.YES)
+			return
 
 		try {
 			const templateBody = (template.rawBody || {}) as JSONContent
