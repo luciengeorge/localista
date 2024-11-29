@@ -239,34 +239,40 @@ export function GuestDetailsSheet({
 									{contact =>
 										contact ? (
 											<>
-												<SheetHeader className="flex items-center gap-x-2">
-													{loading ? (
-														<Skeleton className="size-12 rounded-full" />
-													) : (
-														<ContactAvatar
-															contact={contact}
-															className="size-12"
-														/>
-													)}
-													<SheetTitle>
-														{`${contact.firstName} ${contact.lastName}`}
-													</SheetTitle>
-													<img
-														src={guest?.qrCodeUrl}
-														alt="Guest QR code"
-														className="size-32"
-													/>
-													<Link
-														to={serialize({
-															edit: true,
-															guestId: guest?.id,
-															detailsTab: currentTab,
-															tab,
-														})}
-														className={buttonVariants({variant: 'default'})}
-													>
-														Edit
-													</Link>
+												<SheetHeader className="items-center gap-x-2">
+													<div className="flex md:flex-col items-center justify-between w-full">
+														<div className="flex items-center gap-x-2 md:flex-col">
+															{loading ? (
+																<Skeleton className="size-12 rounded-full" />
+															) : (
+																<ContactAvatar
+																	contact={contact}
+																	className="size-12"
+																/>
+															)}
+															<SheetTitle>
+																{`${contact.firstName} ${contact.lastName}`}
+															</SheetTitle>
+														</div>
+														<div className="flex md:flex-col items-center gap-x-2">
+															<img
+																src={guest?.qrCodeUrl}
+																alt="Guest QR code"
+																className="size-16 md:size-32"
+															/>
+															<Link
+																to={serialize({
+																	edit: true,
+																	guestId: guest?.id,
+																	detailsTab: currentTab,
+																	tab,
+																})}
+																className={buttonVariants({variant: 'default'})}
+															>
+																Edit
+															</Link>
+														</div>
+													</div>
 													<ScrollArea dir="ltr" className="w-full">
 														<TabsList className="bg-transparent flex items-center justify-start flex-nowrap h-auto space-y-1">
 															{tabs.map(tab => (
