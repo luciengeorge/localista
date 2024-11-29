@@ -101,7 +101,7 @@ export function ContactsTable({
 				{
 					method: 'POST',
 					encType: 'application/json',
-					action: '/contacts',
+					action: '/contacts?index',
 				},
 			)
 		},
