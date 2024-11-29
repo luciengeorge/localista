@@ -23,7 +23,7 @@ export default function NewValueForm({customFieldId}: {customFieldId: string}) {
 			formData.append('csrf', csrfToken)
 			formData.append('value', newValue.value)
 			createPossibleValueFetcher.submit(formData, {
-				action: `custom_fields/${customFieldId}/add_possible_value`,
+				action: `/api/custom_fields/${customFieldId}/add_possible_value`,
 				method: 'POST',
 			})
 		}

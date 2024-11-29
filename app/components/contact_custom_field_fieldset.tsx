@@ -42,8 +42,6 @@ export function ContactCustomFieldFieldset({
 	const defaultDataField = useInputControl(contactCustomField.value)
 	const possibleValues = contactCustomField.possibleValues.getFieldList()
 
-	const customFieldId = config.id
-
 	return (
 		<fieldset {...getFieldsetProps(config)}>
 			{existingCustomField ? (
@@ -107,7 +105,9 @@ export function ContactCustomFieldFieldset({
 											</SelectItem>
 										) : null,
 									)}
-									<NewValueForm customFieldId={customFieldId} />
+									{customField.id.initialValue ? (
+										<NewValueForm customFieldId={customField.id.initialValue} />
+									) : null}
 								</SelectContent>
 							</Select>
 						</div>

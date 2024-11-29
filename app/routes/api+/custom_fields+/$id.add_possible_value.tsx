@@ -45,11 +45,11 @@ export async function action({request, params}: ActionFunctionArgs) {
 	const {value} = submission.value
 	const existingPossibleValues =
 		((customField.defaultData as JsonObject).possibleValues as JsonArray) ?? []
-	const newPossibleValues = [...existingPossibleValues, {value: value}]
-	const newDefaultData = JSON.stringify({
+	const newPossibleValues = [...existingPossibleValues, {value}]
+	const newDefaultData = {
 		...(customField.defaultData as JsonObject),
 		possibleValues: newPossibleValues,
-	})
+	}
 
 	await prisma.customField
 		.update({
