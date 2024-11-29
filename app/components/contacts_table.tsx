@@ -16,7 +16,6 @@ import {
 } from '~/routes/contacts+/index'
 import {cn, computeNewIds, isEmpty} from '~/utils/misc'
 import {ContactHeader} from './contact_header'
-import {ContactPanel} from './contact_panel'
 import {ContactRow} from './contact_row'
 import {ContactsBulkActions} from './contacts_bulk_actions'
 import {CustomFieldFormDialog} from './custom_field_form_dialog'
@@ -287,7 +286,6 @@ export function ContactsTable({
 					</div>
 				</div>
 			)}
-			<ContactPanel />
 			<CustomFieldFormDialog
 				open={customFieldDialogOpen}
 				setOpen={setCustomFieldDialogOpen}

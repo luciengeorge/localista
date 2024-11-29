@@ -6,7 +6,7 @@ import {
 	useInputControl,
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {AtIcon, UserAdd01Icon, UserEdit01Icon} from '@hugeicons/react'
+import {AtIcon} from '@hugeicons/react'
 import {
 	Channel,
 	CustomFieldDataType,
@@ -19,23 +19,33 @@ import {
 	type Tag,
 } from '@prisma/client'
 import {type ActionFunctionArgs} from '@remix-run/node'
-import {Link, data, useActionData} from '@remix-run/react'
+import {
+	Link,
+	data,
+	useFetcher,
+	useLocation,
+	useNavigate,
+	useParams,
+} from '@remix-run/react'
 import {AnimatePresence, motion} from 'framer-motion'
 import {ParseError, parsePhoneNumber} from 'libphonenumber-js/min'
+import {parseAsBoolean, useQueryState} from 'nuqs'
+import {useEffect, useId} from 'react'
 import {isValidPhoneNumber} from 'react-phone-number-input'
 import 'react-phone-number-input/style.css'
+import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
+import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
 import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
 import {ContactAvatar} from '~/components/contact_avatar'
 import {ContactCustomFieldFieldset} from '~/components/contact_custom_field_fieldset'
-import {ErrorList, Field, Form, TextareaField} from '~/components/forms'
+import {ErrorList, Field, TextareaField} from '~/components/forms'
 import {InputErrorWrapper} from '~/components/input_error_wrapper'
 import {Label} from '~/components/label'
 import {PhoneInput} from '~/components/phone_input'
 import {Spinner} from '~/components/spinner'
 import {Button} from '~/components/ui/button'
-import {DialogFooter, DialogHeader, DialogTitle} from '~/components/ui/dialog'
 import {
 	Select,
 	SelectContent,
@@ -44,26 +54,25 @@ import {
 	SelectValue,
 } from '~/components/ui/select'
 import {Separator} from '~/components/ui/separator'
+import {SheetFooter} from '~/components/ui/sheet'
+import {CustomFieldFormDataSchema} from '~/routes/customFields+'
+import {serialize as guestSerialize} from '~/routes/events+/$id+/guests'
 import {captureError} from '~/utils/appsignal.client'
+import {setAppsignalError} from '~/utils/appsignal.server'
 import {requireUser} from '~/utils/auth.server'
 import {EmailSchema} from '~/utils/auth_schemas'
-import {
-	createToastHeaders,
-	redirectWithToast,
-} from '~/utils/cookies/toast.server'
+import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {
 	cn,
 	formatDateString,
 	getEnumValues,
-	getReferrerRoute,
 	isObjectEmpty,
 	mapCustomFieldData,
 	parseCustomFieldData,
-	useIsPending,
 } from '~/utils/misc'
-import {CustomFieldFormDataSchema} from '../customFields+'
+import {serialize} from '.'
 
 export const CustomFieldSchema = z.object({
 	id: z.string(),
@@ -139,8 +148,6 @@ export const action = serverOnly$(async function ({
 }: ActionFunctionArgs) {
 	const {client} = await requireUser(request)
 	const formData = await validatePostRequest(request)
-
-	const referrer = getReferrerRoute(request)
 
 	const submission = await parseWithZod(formData, {
 		schema: ContactFormSchema.transform(async (data, ctx) => {
@@ -349,7 +356,7 @@ export const action = serverOnly$(async function ({
 			)
 		})
 		.catch(async e => {
-			console.error(e)
+			setAppsignalError(e)
 			throw data({status: 'error', result: submission.reply()} as const, {
 				status: 500,
 				headers: await createToastHeaders({
@@ -360,18 +367,17 @@ export const action = serverOnly$(async function ({
 			})
 		})
 
-	if (event?.id) {
-		return await redirectWithToast(`/events/${eventId}/guests`, {
-			description: 'Guest added successfully',
-			status: 'success',
-		})
-	}
-
-	return await redirectWithToast(
-		referrer.includes('groups') ? '/groups' : '/contacts',
+	return data(
 		{
-			description: `Contact ${id === '__new_contact__' ? 'created' : 'updated'}  successfully`,
 			status: 'success',
+			result: submission.value,
+		} as const,
+		{
+			status: 200,
+			headers: await createToastHeaders({
+				status: 'success',
+				description: `${event?.id ? 'Guest' : 'Contact'} ${id === '__new_contact__' ? 'created' : 'updated'}  successfully`,
+			}),
 		},
 	)
 })
@@ -379,22 +385,29 @@ export const action = serverOnly$(async function ({
 export function ContactForm({
 	contact,
 	clientCustomFields,
-	referrer,
-	eventId,
 }: {
 	contact?: EditableContact
 	clientCustomFields?: EditableContact['client']['customFields']
-	referrer: string
-	eventId?: string
 }) {
-	const actionData = useActionData<typeof action>()
+	const key = useId()
+	const fetcher = useFetcher<typeof action>({key})
 	const phone = getParsedPhoneNumber(contact?.phone)
+	const {pathname} = useLocation()
+	const isGuest = pathname.includes('guests')
+	const params = useParams()
+	const eventId = params.id
+	const [newParam] = useQueryState('new', parseAsBoolean)
+	const [guestIdParam] = useQueryState('guestId')
+	const [tabParam] = useQueryState('tab')
+	const [contactIdParam] = useQueryState('contactId')
+	const [detailsTabParam] = useQueryState('detailsTab')
 	const [form, fields] = useForm({
 		constraint: getZodConstraint(ContactFormSchema),
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: ContactFormSchema})
 		},
-		lastResult: actionData?.result,
+		lastResult:
+			fetcher.data?.status === 'error' ? fetcher.data.result : undefined,
 		defaultValue: {
 			contactId: contact?.id,
 			preferredCommunicationChannel:
@@ -450,265 +463,298 @@ export function ContactForm({
 		},
 	})
 
-	const isPending = useIsPending()
+	const isPending =
+		(fetcher.state !== 'idle' && fetcher.formAction === '/api/contacts/new') ||
+		(fetcher.state !== 'idle' &&
+			fetcher.formAction === `/api/contacts/${contact?.id}/edit`)
 	const isLoading = useSpinDelay(isPending)
+	const navigate = useNavigate()
 	const channelValues = getEnumValues(Channel)
 	const phoneField = useInputControl(fields.phone)
 	const preferredCommunicationChannelField = useInputControl(
 		fields.preferredCommunicationChannel,
 	)
 	const customFields = fields.customFields.getFieldList()
-	const Icon = contact ? UserEdit01Icon : UserAdd01Icon
+
+	useEffect(() => {
+		if (fetcher.state === 'idle' && fetcher.data?.status === 'success') {
+			if (isGuest) {
+				navigate(
+					guestSerialize({
+						tab: tabParam,
+						guestId: guestIdParam,
+						detailsTab: detailsTabParam,
+					}),
+				)
+			} else {
+				navigate(
+					newParam
+						? serialize({})
+						: serialize({contactId: contactIdParam, edit: null}),
+				)
+			}
+			fetcher.submit({}, {action: '/api/fetcher/reset', method: 'POST'})
+		}
+	}, [
+		contactIdParam,
+		detailsTabParam,
+		fetcher,
+		fetcher.data?.status,
+		fetcher.state,
+		guestIdParam,
+		isGuest,
+		navigate,
+		newParam,
+		tabParam,
+	])
 
 	return (
-		<div className="flex items-start w-full">
-			<div className="mt-3 sm:mt-0 text-left w-full">
-				<div className="sm:flex sm:items-center">
-					<div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-secondary-100 sm:mx-0">
-						<Icon className="size-6 text-primary-600" aria-hidden="true" />
-					</div>
-					<div className="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left">
-						<DialogHeader>
-							<DialogTitle>
-								{contact ? 'Edit your contact info' : 'Add a contact'}
-							</DialogTitle>
-						</DialogHeader>
-					</div>
-				</div>
-
-				<div className="mt-2">
-					<Form method="POST" {...getFormProps(form)}>
-						<input
-							{...getInputProps(fields.preferredCommunicationChannel, {
-								type: 'hidden',
-							})}
-						/>
-						{eventId ? (
-							<input
-								{...getInputProps(fields.eventId, {type: 'hidden'})}
-								defaultValue={eventId}
-							/>
-						) : null}
-						{contact?.id ? (
-							<input
-								{...getInputProps(fields.contactId, {type: 'hidden'})}
-								defaultValue={contact.id}
-							/>
-						) : null}
-						<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
-							<div className="order-2 md:order-1">
-								<Label htmlFor={fields.preferredCommunicationChannel.id}>
-									Preferred Communication Channel
-								</Label>
-								<div className="mt-2">
-									<Select
-										onValueChange={preferredCommunicationChannelField.change}
-										value={preferredCommunicationChannelField.value}
-									>
-										<SelectTrigger
-											className={cn({
-												'!bg-[#b1d599] !border-[#62b02f] !outline-none !ring-0':
-													preferredCommunicationChannelField.value ===
-													Channel.WHATSAPP,
-												'!bg-[#f1ad93] !border-[#d25000] !outline-none !ring-0':
-													preferredCommunicationChannelField.value ===
-													Channel.EMAIL,
-												'!bg-[#eaaccd] !border-[#ca87b4] !outline-none !ring-0':
-													preferredCommunicationChannelField.value ===
-													Channel.INSTAGRAM,
-												'!bg-[#2aa8eb] !border-[#2a54eb] !outline-none !ring-0':
-													preferredCommunicationChannelField.value ===
-													Channel.TELEGRAM,
-												'!bg-[#6faed9] !border-[#0b66c2] !outline-none !ring-0':
-													preferredCommunicationChannelField.value ===
-													Channel.LINKEDIN,
-											})}
+		<fetcher.Form
+			method="POST"
+			action={
+				contact?.id ? `/api/contacts/${contact.id}/edit` : '/api/contacts/new'
+			}
+			{...getFormProps(form)}
+			className="flex flex-col h-full"
+		>
+			<div className="grow overflow-y-auto">
+				<AuthenticityTokenInput />
+				<HoneypotInputs />
+				<input
+					{...getInputProps(fields.preferredCommunicationChannel, {
+						type: 'hidden',
+					})}
+				/>
+				{eventId ? (
+					<input
+						{...getInputProps(fields.eventId, {type: 'hidden'})}
+						defaultValue={eventId}
+					/>
+				) : null}
+				{contact?.id ? (
+					<input
+						{...getInputProps(fields.contactId, {type: 'hidden'})}
+						defaultValue={contact.id}
+					/>
+				) : null}
+				<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
+					<div className="order-2 md:order-1">
+						<Label htmlFor={fields.preferredCommunicationChannel.id}>
+							Preferred Communication Channel
+						</Label>
+						<div className="mt-2">
+							<Select
+								onValueChange={preferredCommunicationChannelField.change}
+								value={preferredCommunicationChannelField.value}
+							>
+								<SelectTrigger
+									className={cn({
+										'!bg-[#b1d599] !border-[#62b02f] !outline-none !ring-0':
+											preferredCommunicationChannelField.value ===
+											Channel.WHATSAPP,
+										'!bg-[#f1ad93] !border-[#d25000] !outline-none !ring-0':
+											preferredCommunicationChannelField.value ===
+											Channel.EMAIL,
+										'!bg-[#eaaccd] !border-[#ca87b4] !outline-none !ring-0':
+											preferredCommunicationChannelField.value ===
+											Channel.INSTAGRAM,
+										'!bg-[#2aa8eb] !border-[#2a54eb] !outline-none !ring-0':
+											preferredCommunicationChannelField.value ===
+											Channel.TELEGRAM,
+										'!bg-[#6faed9] !border-[#0b66c2] !outline-none !ring-0':
+											preferredCommunicationChannelField.value ===
+											Channel.LINKEDIN,
+									})}
+								>
+									<SelectValue placeholder="Select a verified email to display" />
+								</SelectTrigger>
+								<SelectContent>
+									{channelValues.map(channel => (
+										<SelectItem
+											className="text-secondary-950 group"
+											value={channel}
+											key={channel}
 										>
-											<SelectValue placeholder="Select a verified email to display" />
-										</SelectTrigger>
-										<SelectContent>
-											{channelValues.map(channel => (
-												<SelectItem
-													className="text-secondary-950 group"
-													value={channel}
-													key={channel}
-												>
-													<div className="flex items-center gap-4">
-														<div
-															className={cn('size-4 rounded-full', {
-																'bg-[#62b02f]': channel === Channel.WHATSAPP,
-																'bg-[#d25000]': channel === Channel.EMAIL,
-																'bg-[#ca87b4]': channel === Channel.INSTAGRAM,
-																'bg-[#2a54eb]': channel === Channel.TELEGRAM,
-																'bg-[#0b66c2]': channel === Channel.LINKEDIN,
-															})}
-														/>{' '}
-														<span className="text-secondary-950">
-															{channel}
-														</span>
-													</div>
-												</SelectItem>
-											))}
-										</SelectContent>
-									</Select>
-								</div>
-								<InputErrorWrapper>
-									<ErrorList
-										errors={fields.preferredCommunicationChannel.errors}
-									/>
-								</InputErrorWrapper>
-							</div>
-							<div className="flex items-center justify-center order-1 md:order-2">
-								{contact ? (
-									<ContactAvatar contact={contact} className="size-20" />
-								) : null}
-							</div>
+											<div className="flex items-center gap-4">
+												<div
+													className={cn('size-4 rounded-full', {
+														'bg-[#62b02f]': channel === Channel.WHATSAPP,
+														'bg-[#d25000]': channel === Channel.EMAIL,
+														'bg-[#ca87b4]': channel === Channel.INSTAGRAM,
+														'bg-[#2a54eb]': channel === Channel.TELEGRAM,
+														'bg-[#0b66c2]': channel === Channel.LINKEDIN,
+													})}
+												/>{' '}
+												<span className="text-secondary-950">{channel}</span>
+											</div>
+										</SelectItem>
+									))}
+								</SelectContent>
+							</Select>
 						</div>
-						<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
-							<Field
-								inputProps={{
-									...getInputProps(fields.firstName, {
-										type: 'text',
-									}),
-									placeholder: 'John',
-								}}
-								labelProps={{
-									htmlFor: fields.firstName.id,
-									children: 'First name',
-								}}
-								errors={fields.firstName.errors}
-							/>
-							<Field
-								inputProps={{
-									...getInputProps(fields.lastName, {type: 'text'}),
-									placeholder: 'Smith',
-								}}
-								labelProps={{
-									htmlFor: fields.lastName.id,
-									children: 'Last name',
-								}}
-								errors={fields.lastName.errors}
-							/>
-						</div>
-						<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
-							<Field
-								inputProps={{
-									...getInputProps(fields.email, {type: 'text'}),
-									placeholder: 'John@gmail.com',
-									required: true,
-								}}
-								labelProps={{
-									htmlFor: fields.email.id,
-									children: 'Email',
-								}}
-								errors={fields.email.errors}
-							/>
-							<Field
-								inputProps={{
-									...getInputProps(fields.instagramHandle, {
-										type: 'text',
-									}),
-								}}
-								labelProps={{
-									htmlFor: fields.instagramHandle.id,
-									children: 'Instagram Handle',
-								}}
-								errors={fields.instagramHandle.errors}
-								prefix={<AtIcon className="size-5 text-primary" />}
-							/>
-						</div>
-						<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
-							<Field
-								inputProps={{
-									...getInputProps(fields.birthdate, {
-										type: 'date',
-									}),
-									placeholder: '1999-01-01',
-								}}
-								labelProps={{
-									htmlFor: fields.birthdate.id,
-									children: 'Birthdate',
-								}}
-								errors={fields.birthdate.errors}
-							/>
-							<div>
-								<Label htmlFor={fields.phone.id}>Phone</Label>
-								<PhoneInput
-									{...getInputProps(fields.phone, {type: 'text'})}
-									onChange={phoneField.change}
-									value={phone?.number}
-									placeholder="+1 (702) 123-4567"
-									className="mt-2"
-								/>
-								<InputErrorWrapper>
-									<ErrorList errors={fields.phone.errors} />
-								</InputErrorWrapper>
-							</div>
-						</div>
-						<TextareaField
-							textareaProps={{
-								...getTextareaProps(fields.description),
-								className: 'resize-none',
-								placeholder: 'Jot something down here...',
-							}}
-							labelProps={{
-								htmlFor: fields.description.id,
-								children: 'Bio',
-							}}
-							errors={fields.description.errors}
-						/>
-						{customFields.length > 0 ? (
-							<>
-								<Separator className="mb-3" />
-								<h3 className="text-sm text-muted-foreground font-semibold">
-									Custom fields
-								</h3>
-								{customFields.map(customField => (
-									<ContactCustomFieldFieldset
-										key={customField.key}
-										config={customField}
-									/>
-								))}
-							</>
+						<InputErrorWrapper>
+							<ErrorList errors={fields.preferredCommunicationChannel.errors} />
+						</InputErrorWrapper>
+					</div>
+					<div className="flex items-center justify-center order-1 md:order-2">
+						{contact ? (
+							<ContactAvatar contact={contact} className="size-20" />
 						) : null}
-						<DialogFooter className="mt-3">
-							<div className="flex justify-end gap-3">
-								<Link
-									className="inline-flex justify-center items-center rounded-md bg-white px-3 py-2 text-sm font-semibold !text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:col-start-1 sm:mt-0"
-									to={referrer}
-								>
-									Cancel
-								</Link>
-								<Button
-									disabled={isPending}
-									className="transition-all"
-									variant={
-										Boolean(form.errors?.length) ||
-										Boolean(fields.firstName.errors?.length) ||
-										Boolean(fields.lastName.errors?.length) ||
-										Boolean(fields.birthdate.errors?.length)
-											? 'destructive'
-											: 'primary'
-									}
-								>
-									{contact ? 'Save' : 'Add'}{' '}
-									<AnimatePresence>
-										{isLoading ? (
-											<motion.div
-												initial={{scale: 0}}
-												animate={{scale: 1}}
-												exit={{scale: 0}}
-											>
-												<Spinner active={isLoading} />
-											</motion.div>
-										) : null}
-									</AnimatePresence>
-								</Button>
-							</div>
-						</DialogFooter>
-					</Form>
+					</div>
 				</div>
+				<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
+					<Field
+						inputProps={{
+							...getInputProps(fields.firstName, {
+								type: 'text',
+							}),
+							placeholder: 'John',
+						}}
+						labelProps={{
+							htmlFor: fields.firstName.id,
+							children: 'First name',
+						}}
+						errors={fields.firstName.errors}
+					/>
+					<Field
+						inputProps={{
+							...getInputProps(fields.lastName, {type: 'text'}),
+							placeholder: 'Smith',
+						}}
+						labelProps={{
+							htmlFor: fields.lastName.id,
+							children: 'Last name',
+						}}
+						errors={fields.lastName.errors}
+					/>
+				</div>
+				<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
+					<Field
+						inputProps={{
+							...getInputProps(fields.email, {type: 'text'}),
+							placeholder: 'John@gmail.com',
+							required: true,
+						}}
+						labelProps={{
+							htmlFor: fields.email.id,
+							children: 'Email',
+						}}
+						errors={fields.email.errors}
+					/>
+					<Field
+						inputProps={{
+							...getInputProps(fields.instagramHandle, {
+								type: 'text',
+							}),
+						}}
+						labelProps={{
+							htmlFor: fields.instagramHandle.id,
+							children: 'Instagram Handle',
+						}}
+						errors={fields.instagramHandle.errors}
+						prefix={<AtIcon className="size-5 text-primary" />}
+					/>
+				</div>
+				<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
+					<Field
+						inputProps={{
+							...getInputProps(fields.birthdate, {
+								type: 'date',
+							}),
+							placeholder: '1999-01-01',
+						}}
+						labelProps={{
+							htmlFor: fields.birthdate.id,
+							children: 'Birthdate',
+						}}
+						errors={fields.birthdate.errors}
+					/>
+					<div>
+						<Label htmlFor={fields.phone.id}>Phone</Label>
+						<PhoneInput
+							{...getInputProps(fields.phone, {type: 'text'})}
+							onChange={phoneField.change}
+							value={phone?.number}
+							placeholder="+1 (702) 123-4567"
+							className="mt-2"
+						/>
+						<InputErrorWrapper>
+							<ErrorList errors={fields.phone.errors} />
+						</InputErrorWrapper>
+					</div>
+				</div>
+				<TextareaField
+					textareaProps={{
+						...getTextareaProps(fields.description),
+						className: 'resize-none',
+						placeholder: 'Jot something down here...',
+					}}
+					labelProps={{
+						htmlFor: fields.description.id,
+						children: 'Bio',
+					}}
+					errors={fields.description.errors}
+				/>
+				{customFields.length > 0 ? (
+					<>
+						<Separator className="mb-3" />
+						<h3 className="text-sm text-muted-foreground font-semibold">
+							Custom fields
+						</h3>
+						{customFields.map(customField => (
+							<ContactCustomFieldFieldset
+								key={customField.key}
+								config={customField}
+							/>
+						))}
+					</>
+				) : null}
 			</div>
-		</div>
+			<SheetFooter className="mt-3 shrink-0">
+				<div className="flex justify-end gap-3">
+					<Link
+						className="inline-flex justify-center items-center rounded-md bg-white px-3 py-2 text-sm font-semibold !text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:col-start-1 sm:mt-0"
+						to={
+							isGuest
+								? guestSerialize({
+										tab: tabParam,
+										guestId: guestIdParam,
+										detailsTab: detailsTabParam,
+									})
+								: newParam
+									? serialize({})
+									: serialize({contactId: contactIdParam})
+						}
+					>
+						Cancel
+					</Link>
+					<Button
+						disabled={isPending}
+						className="transition-all"
+						variant={
+							Boolean(form.errors?.length) ||
+							Boolean(fields.firstName.errors?.length) ||
+							Boolean(fields.lastName.errors?.length) ||
+							Boolean(fields.birthdate.errors?.length)
+								? 'destructive'
+								: 'primary'
+						}
+					>
+						{contact ? 'Save' : 'Add'}{' '}
+						<AnimatePresence>
+							{isLoading ? (
+								<motion.div
+									initial={{scale: 0}}
+									animate={{scale: 1}}
+									exit={{scale: 0}}
+								>
+									<Spinner active={isLoading} />
+								</motion.div>
+							) : null}
+						</AnimatePresence>
+					</Button>
+				</div>
+			</SheetFooter>
+		</fetcher.Form>
 	)
 }

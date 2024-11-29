@@ -37,7 +37,8 @@ export function Communication({
 	communication: Awaited<LoaderReturnType['communications']>[number]
 	contact: Awaited<LoaderReturnType['selectedContact']>
 }) {
-	const {event, emailAccount} = useLoaderData<typeof campaignLoader>()
+	const {event, emailAccount, selectedGuest} =
+		useLoaderData<typeof campaignLoader>()
 	const [isEditing, setIsEditing] = useState(false)
 	const [previewHtml, setPreviewHtml] = useState<string>()
 	const fetcher = useFetcher<typeof communicationLoader>()
@@ -65,6 +66,7 @@ export function Communication({
 				eventId: event.id,
 				externalUrl: event.externalLandingPageUrl,
 				clientSlug: event.client.slug,
+				token: selectedGuest?.token,
 			}),
 			eventStartDate: format(event.startDate, 'EEEE, MMMM d, yyyy'),
 			eventEndDate: format(event.endDate, 'EEEE, MMMM d, yyyy'),
@@ -82,6 +84,7 @@ export function Communication({
 			event.id,
 			event.startDate,
 			event.title,
+			selectedGuest?.token,
 		],
 	)
 

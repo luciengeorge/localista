@@ -1,23 +1,26 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
-import {useLoaderData, useNavigate} from '@remix-run/react'
-import {useCallback, useEffect, useState} from 'react'
-import {Dialog, DialogContent} from '~/components/ui/dialog'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {getReferrerRoute} from '~/utils/misc'
-import {ContactForm, action} from './__contact_form'
+import {action} from '../../contacts+/__contact_form'
 
 export {action}
 
+export const handle = {
+	breadcrumb: 'edit',
+}
+
 export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 	const parentMeta = matches
-		.flatMap(match => match.meta ?? [])
-		.filter(meta => !('title' in meta))
+		.flatMap(match => (match.id === 'root' ? [] : (match.meta ?? [])))
 		.filter(
 			meta =>
-				'name' in meta && !['og:title', 'og:url'].includes(meta.name as string),
+				!('title' in meta) &&
+				'name' in meta &&
+				!['og:title', 'og:url'].includes(meta.name as string),
 		)
+
 	return [
 		...parentMeta,
 		{
@@ -97,34 +100,4 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		: getReferrerRoute(request)
 
 	return {contact, referrer}
-}
-
-export default function EditContact() {
-	const {contact, referrer} = useLoaderData<typeof loader>()
-	const [open, setOpen] = useState(false)
-	const navigate = useNavigate()
-	const onOpenChange = useCallback(
-		(value: boolean) => {
-			setOpen(value)
-			if (!value) {
-				setTimeout(() => navigate(referrer), 200)
-			}
-		},
-		[navigate, referrer],
-	)
-
-	useEffect(() => {
-		setOpen(true)
-	}, [])
-
-	return (
-		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogContent
-				className="max-h-[90%] overflow-scroll max-w-screen-lg"
-				center
-			>
-				<ContactForm contact={contact} referrer={referrer} />
-			</DialogContent>
-		</Dialog>
-	)
 }

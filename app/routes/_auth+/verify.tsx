@@ -62,10 +62,12 @@ import {handleVerification as handleResetPasswordVerification} from './reset-pas
 
 export const meta: MetaFunction = ({matches}) => {
 	const parentMeta = matches
-		.flatMap(match => match.meta ?? [])
-		.filter(meta => !('title' in meta))
+		.flatMap(match => (match.id === 'root' ? [] : (match.meta ?? [])))
 		.filter(
-			meta => 'name' in meta && !['og:title'].includes(meta.name as string),
+			meta =>
+				!('title' in meta) &&
+				'name' in meta &&
+				!['og:title', 'og:url'].includes(meta.name as string),
 		)
 
 	return [
@@ -77,6 +79,11 @@ export const meta: MetaFunction = ({matches}) => {
 			name: 'og:title',
 			property: 'og:title',
 			content: 'Verify your Email | Localista',
+		},
+		{
+			name: 'og:url',
+			property: 'og:url',
+			content: 'https://app.localista.ai/verify',
 		},
 	]
 }

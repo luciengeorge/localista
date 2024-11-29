@@ -52,12 +52,14 @@ export const handle = {
 
 export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 	const parentMeta = matches
-		.flatMap(match => match.meta ?? [])
-		.filter(meta => !('title' in meta))
+		.flatMap(match => (match.id === 'root' ? [] : (match.meta ?? [])))
 		.filter(
 			meta =>
-				'name' in meta && !['og:title', 'og:url'].includes(meta.name as string),
+				!('title' in meta) &&
+				'name' in meta &&
+				!['og:title', 'og:url'].includes(meta.name as string),
 		)
+
 	return [
 		...parentMeta,
 		{
@@ -71,7 +73,7 @@ export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 		{
 			name: 'og:url',
 			property: 'og:url',
-			content: `https://app.localista.ai/events/${data?.event.id}/campaign`,
+			content: `https://app.localista.ai/events/${data?.event.id}/campaign/summary`,
 		},
 	]
 }
@@ -129,6 +131,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 					id: true,
 					channel: true,
 					rsvp: true,
+					token: true,
 					communications: {select: {id: true}, where: {NOT: {messageId: null}}},
 					contact: {
 						select: {

@@ -54,15 +54,16 @@ export const EVENT_PATH_REGEX = /\/events\/(?<eventId>\w+)\/?.*/
 
 export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 	const parentMeta = matches
-		.flatMap(match => match.meta ?? [])
-		.filter(meta => !('title' in meta))
+		.flatMap(match => (match.id === 'root' ? [] : (match.meta ?? [])))
 		.filter(
 			meta =>
+				!('title' in meta) &&
 				'name' in meta &&
-				!['og:title', 'description', 'og:description', 'og:url'].includes(
+				!['og:title', 'og:url', 'description', 'og:description'].includes(
 					meta.name as string,
 				),
 		)
+
 	return [
 		...parentMeta,
 		{

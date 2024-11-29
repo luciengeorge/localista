@@ -22,6 +22,7 @@ import {
 	GROUP_PATH_REGEX,
 	type loader as groupsLoader,
 } from '~/routes/api+/groups+/index'
+import {serialize} from '~/routes/contacts+'
 import {EVENT_PATH_REGEX} from '~/routes/events+/$id+/index'
 import {cn, useIsPending} from '~/utils/misc'
 import {type Action} from './contacts_table'
@@ -108,7 +109,10 @@ export function ContactsBulkActions({
 					</MenubarTrigger>
 					<MenubarContent>
 						<MenubarItem className="cursor-pointer" asChild>
-							<Link to="/contacts/new" className="flex items-center gap-3">
+							<Link
+								to={serialize({new: true})}
+								className="flex items-center gap-3"
+							>
 								<UserAdd02Icon className="size-4" /> Add contact manually
 							</Link>
 						</MenubarItem>
@@ -118,7 +122,7 @@ export function ContactsBulkActions({
 							onClick={handleOnClick}
 						>
 							<fetcher.Form
-								action="/contacts/sample"
+								action="/api/contacts/sample"
 								method="POST"
 								className="w-full !p-0"
 								ref={formRef}
