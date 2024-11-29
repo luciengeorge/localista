@@ -46,6 +46,7 @@ export function ContactCustomFieldFieldset({
 	const [newPossibleValues, setNewPossibleValues] = useState<string[]>([])
 	function addNewValueToSelectOptions(newValue: string) {
 		setNewPossibleValues(prev => [...prev, newValue])
+		defaultDataField.change(newValue)
 	}
 
 	return (
