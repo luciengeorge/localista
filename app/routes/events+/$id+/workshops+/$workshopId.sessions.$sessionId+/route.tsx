@@ -77,7 +77,8 @@ export const handle = {
 	}: {
 		session: LoaderReturnType['session']
 		sessionNumber: LoaderReturnType['sessionNumber']
-	}) => `${session.workshop.title} - Session ${sessionNumber}`,
+	}) =>
+		`${session.workshop.title.length > 15 ? session.workshop.title.slice(0, 15) + '...' : session.workshop.title} - Session ${sessionNumber}`,
 }
 
 export async function loader({request, params}: LoaderFunctionArgs) {
