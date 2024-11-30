@@ -57,7 +57,6 @@ export const launchCampaignTask = task({
 									select: {
 										id: true,
 										subject: true,
-										body: true,
 										rawBody: true,
 										previewText: true,
 										type: true,

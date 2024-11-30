@@ -29,7 +29,6 @@ type GuestType = Pick<Guest, 'id' | 'channel' | 'rsvp' | 'token'> & {
 			Template,
 			| 'id'
 			| 'subject'
-			| 'body'
 			| 'rawBody'
 			| 'previewText'
 			| 'type'
@@ -77,7 +76,7 @@ type SendEmailTaskPayload = {
 	}
 	template: Pick<
 		Template,
-		'id' | 'subject' | 'body' | 'rawBody' | 'previewText' | 'type'
+		'id' | 'subject' | 'rawBody' | 'previewText' | 'type'
 	>
 }
 
