@@ -60,7 +60,7 @@ import {
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {getGuests} from '~/utils/guests.server'
-import {formatDateTime, formatTimeDuration} from '~/utils/misc'
+import {cn, formatDateTime, formatTimeDuration} from '~/utils/misc'
 
 export const WorkshopSessionCreateSchema = z.object({
 	workshopId: z.string(),
@@ -666,7 +666,11 @@ export default function SessionRoute() {
 									<Clock01Icon />
 								</CardHeader>
 								<CardContent>
-									<div className="text-2xl font-bold">
+									<div
+										className={cn('text-2xl font-bold', {
+											'text-muted-foreground': !sessionEnded,
+										})}
+									>
 										{sessionEnded ? formatTimeDuration(sessionDuration) : 'N/A'}
 									</div>
 								</CardContent>

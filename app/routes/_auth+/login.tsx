@@ -213,7 +213,7 @@ export default function Login() {
 									</span>
 									<Link
 										to="/forgot-password"
-										className="underline-offset-4 text-sm font-medium"
+										className="underline-offset-4 text-sm font-medium focus-visible:outline-primary"
 									>
 										Forgot your password?
 									</Link>
