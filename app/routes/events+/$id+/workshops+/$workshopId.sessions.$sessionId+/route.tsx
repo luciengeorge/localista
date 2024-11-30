@@ -400,10 +400,12 @@ export default function SessionRoute() {
 										</Button>
 									</DropdownMenuTrigger>
 									<DropdownMenuContent>
-										<DropdownMenuItem asChild>
+										<DropdownMenuItem
+											asChild
+											className="w-full flex items-center justify-between"
+										>
 											<Link
 												to={`/events/${session.workshop.event.id}/workshops/${session.workshop.id}/sessions/${session.id}/edit?number=${sessionNumber}&workshop=${session.workshop.id}&tab=${tab ?? 'guests'}`}
-												className="w-full p-0 hover:bg-secondary-100 flex items-center gap-x-2 justify-center group focus:outline-none text-xs"
 											>
 												<span>Edit</span>
 												<PencilEdit01Icon className="size-4" />
@@ -418,9 +420,9 @@ export default function SessionRoute() {
 												onConfirm={deleteSubmit}
 											>
 												<Button
+													variant="ghost"
 													type="button"
-													variant="link-destructive"
-													className="w-full p-0 hover:bg-secondary-100 flex items-center justify-center text-destructive group focus:outline-none text-xs"
+													className="!text-destructive w-full flex items-center justify-between px-2 py-1.5"
 												>
 													<span>Delete</span>
 													<Delete02Icon className="size-4" />
