@@ -17,6 +17,7 @@ import {
 	type LoaderFunctionArgs,
 } from '@remix-run/node'
 import {Link, Outlet, useFetcher, useLoaderData} from '@remix-run/react'
+import {UsersIcon} from 'lucide-react'
 import {useQueryState} from 'nuqs'
 import {useCallback, useEffect, useRef, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
@@ -286,6 +287,7 @@ export default function SessionRoute() {
 		sessionNumber,
 		sessionDuration,
 		eventCancelled,
+		attendingGuests,
 	} = useLoaderData<typeof loader>()
 	const sessionDurationLive = useRef(sessionDuration)
 	const csrfToken = useAuthenticityToken()
@@ -664,6 +666,19 @@ export default function SessionRoute() {
 								<CardContent>
 									<div className="text-2xl font-bold">
 										{sessionEnded ? formatTimeDuration(sessionDuration) : 'N/A'}
+									</div>
+								</CardContent>
+							</Card>
+							<Card className="lg:col-span-2 xl:col-span-1 flex flex-col justify-between">
+								<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+									<CardTitle className="text-sm font-medium">
+										Attendance
+									</CardTitle>
+									<UsersIcon />
+								</CardHeader>
+								<CardContent>
+									<div className="text-2xl font-bold">
+										{attendingGuests.length}
 									</div>
 								</CardContent>
 							</Card>
