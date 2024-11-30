@@ -197,7 +197,7 @@ export default function Dashboard() {
 						<CardTitle>Check-ins per month</CardTitle>
 					</CardHeader>
 					<CardContent className="grow">
-						<ResponsiveContainer width="100%">
+						<ResponsiveContainer width="100%" className="min-h-[300px]">
 							<ChartContainer
 								config={{
 									total_checkins: {
