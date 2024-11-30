@@ -62,6 +62,9 @@ export function VerificationEmail({
 						))
 						.with('onboarding', () => (
 							<Text>
+								<Section style={codeContainer}>
+									<Text style={code}>{verificationCode}</Text>
+								</Section>
 								<Link href={onboardingUrl} style={primaryCta}>
 									Verify my email
 								</Link>
