@@ -27,17 +27,13 @@ import {
 	unstable_parseMultipartFormData as parseMultipartFormData,
 	type ActionFunctionArgs,
 } from '@remix-run/node'
-import {Form, Link, data, useActionData, useFetcher} from '@remix-run/react'
+import {Link, data, useActionData, useFetcher} from '@remix-run/react'
 import {format, isAfter} from 'date-fns'
 import {fromZonedTime, toZonedTime} from 'date-fns-tz'
 import DomPurify from 'isomorphic-dompurify'
 import moment from 'moment-timezone'
 import {useCallback, useEffect, useState} from 'react'
-import {
-	AuthenticityTokenInput,
-	useAuthenticityToken,
-} from 'remix-utils/csrf/react'
-import {HoneypotInputs} from 'remix-utils/honeypot/react'
+import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {useSpinDelay} from 'spin-delay'
 import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
@@ -46,6 +42,7 @@ import {
 	ComboboxField,
 	ErrorList,
 	Field,
+	Form,
 	TipTapEditorField,
 	type ComboboxRecord,
 	type InputControlFieldProps,
@@ -76,7 +73,7 @@ import {validateCSRF} from '~/utils/cookies/csrf.server.ts'
 import {redirectWithToast} from '~/utils/cookies/toast.server.ts'
 import {prisma} from '~/utils/db.server.ts'
 import {checkHoneypot} from '~/utils/honeypot.server.ts'
-import {cn, useIsPending} from '~/utils/misc'
+import {cn, sanitizeFilename, useIsPending} from '~/utils/misc'
 import {initializeDate, preserveTime} from '~/utils/timepicker'
 
 export const MAX_FILE_SIZE = 1024 * 1024 * 5 // 5MB
@@ -149,6 +146,7 @@ export const action = serverOnly$(async function ({
 	const eventId = params.id
 
 	const formData = await parseMultipartFormData(request, uploadHandler)
+	console.log(formData.get('csrf'))
 	await validateCSRF(formData, request.headers)
 	checkHoneypot(formData)
 
@@ -188,10 +186,10 @@ export const action = serverOnly$(async function ({
 			const file = data.image.file
 			let imageData
 			if (file && file.size > 0) {
-				const body = new FormData()
-				body.append('file', file)
 				try {
-					const result = await uploadToCloudflare(body)
+					const formData = new FormData()
+					formData.append('file', file)
+					const result = await uploadToCloudflare(formData)
 					if (!result.success) {
 						ctx.addIssue({
 							path: ['image', 'file'],
@@ -268,8 +266,9 @@ export const action = serverOnly$(async function ({
 	if (submission.status !== 'success') {
 		return data(
 			{
+				status: 'error',
 				result: submission.reply(),
-			},
+			} as const,
 			{
 				status: submission.status === 'error' ? 400 : 200,
 			},
@@ -511,8 +510,6 @@ export function EventForm({
 	return (
 		<Form method="POST" {...getFormProps(form)} encType="multipart/form-data">
 			<div>
-				<AuthenticityTokenInput />
-				<HoneypotInputs />
 				<button type="submit" className="sr-only" value="submit" name="submit">
 					submit
 				</button>
@@ -925,11 +922,25 @@ export function EventForm({
 												const file = event.target.files?.[0]
 
 												if (file) {
+													const sanitizedFilename = sanitizeFilename(file.name)
+													const sanitizedFile = new File(
+														[file],
+														sanitizedFilename,
+														{
+															type: file.type,
+															lastModified: file.lastModified,
+														},
+													)
+
+													const dataTransfer = new DataTransfer()
+													dataTransfer.items.add(sanitizedFile)
+													event.target.files = dataTransfer.files
+
 													const reader = new FileReader()
 													reader.onloadend = () => {
 														setPreviewImage(reader.result as string)
 													}
-													reader.readAsDataURL(file)
+													reader.readAsDataURL(sanitizedFile)
 												} else {
 													setPreviewImage(null)
 												}

@@ -527,3 +527,10 @@ export function getEventPublicUrl({
 	const tokenParams = token ? new URLSearchParams({token}) : null
 	return [domain, tokenParams?.toString()].filter(Boolean).join('?')
 }
+
+export function sanitizeFilename(filename: string): string {
+	return filename
+		.replace(/[^a-zA-Z0-9._-]/g, '_')
+		.replace(/\s+/g, '_')
+		.toLowerCase()
+}
