@@ -43,7 +43,7 @@ export function CampaignGuest({
 							? 'going'
 							: guest.rsvp === Rsvp.MAYBE
 								? 'maybe'
-								: Rsvp.NO
+								: guest.rsvp === Rsvp.NO
 									? 'not going'
 									: 'invited'}
 					</Badge>
