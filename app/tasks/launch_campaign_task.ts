@@ -11,80 +11,8 @@ export const launchCampaignTask = task({
 			where: {id: eventId},
 			select: {
 				id: true,
-				title: true,
-				description: true,
-				startDate: true,
-				endDate: true,
-				externalLandingPageUrl: true,
 				cancelledAt: true,
-				timezone: true,
-				client: {
-					select: {
-						slug: true,
-						defaultEmailAccount: {
-							select: {
-								id: true,
-								accountId: true,
-								email: true,
-								user: {select: {firstName: true, lastName: true}},
-							},
-						},
-					},
-				},
-				address: {
-					select: {
-						street: true,
-						street2: true,
-						city: true,
-						state: true,
-						postalCode: true,
-						country: true,
-					},
-				},
-				guests: {
-					select: {
-						id: true,
-						channel: true,
-						rsvp: true,
-						token: true,
-						communications: {
-							select: {
-								id: true,
-								channel: true,
-								messageId: true,
-								clickedAt: true,
-								template: {
-									select: {
-										id: true,
-										subject: true,
-										rawBody: true,
-										previewText: true,
-										type: true,
-										segments: true,
-										reference: true,
-										relativeness: true,
-										timeRelation: true,
-										days: true,
-										sendAt: true,
-									},
-								},
-							},
-							orderBy: {
-								template: {
-									type: 'asc',
-								},
-							},
-						},
-						contact: {
-							select: {
-								id: true,
-								firstName: true,
-								lastName: true,
-								email: true,
-							},
-						},
-					},
-				},
+				guests: {select: {id: true}},
 			},
 		})
 
@@ -109,9 +37,9 @@ export const launchCampaignTask = task({
 		await scheduleEmailTask.batchTriggerAndWait(
 			event.guests.map(guest => ({
 				payload: {
-					event,
-					guest,
-					user,
+					eventId: event.id,
+					guestId: guest.id,
+					userId: user.id,
 				},
 			})),
 		)

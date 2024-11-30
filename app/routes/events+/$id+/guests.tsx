@@ -34,6 +34,7 @@ import {useCallback, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {safeRedirect} from 'remix-utils/safe-redirect'
 import {z} from 'zod'
+import {ContactPanel} from '~/components/contact_panel'
 import {AddContactsSchema} from '~/components/contacts_bulk_actions'
 import {CountAsync} from '~/components/count_async'
 import {EventFloatingMenu} from '~/components/event_floating_menu'
@@ -218,6 +219,29 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 				.then(res => res)
 		: null
 
+	const formCustomFields = searchParams.get('new')
+		? prisma.customField
+				.findMany({
+					where: {clientId: client.id},
+					select: {
+						id: true,
+						label: true,
+						name: true,
+						datatype: true,
+						defaultData: true,
+						contactCustomFields: {
+							select: {
+								id: true,
+								customFieldId: true,
+								data: true,
+								contactId: true,
+							},
+						},
+					},
+				})
+				.then(res => res)
+		: []
+
 	const {
 		guests,
 		invitedCount,
@@ -246,6 +270,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		user,
 		crmView,
 		contact,
+		formCustomFields,
 		crmViewMaxAge: CRM_VIEW_COOKIE_MAX_AGE,
 		crmViewCookieKey: CRM_VIEW_COOKIE_KEY,
 	}
@@ -377,6 +402,7 @@ export default function Guests() {
 		crmViewMaxAge,
 		crmViewCookieKey,
 		contact,
+		formCustomFields,
 	} = useLoaderData<typeof loader>()
 	const [selectedGuestIds, setSelectedGuestIds] = useState<string[]>([])
 	const searchParams = new URLSearchParams({
@@ -421,7 +447,7 @@ export default function Guests() {
 		{
 			id: 'add-from-email',
 			title: 'Add manually',
-			to: './new',
+			to: '?new=true',
 			cta: 'Add your first guest',
 			icon: CursorInWindowIcon,
 		},
@@ -652,6 +678,7 @@ export default function Guests() {
 				eventId={event.id}
 				contact={contact}
 			/>
+			<ContactPanel contact={contact} formCustomFields={formCustomFields} />
 			<Outlet />
 		</>
 	)

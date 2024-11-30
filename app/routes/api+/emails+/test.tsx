@@ -127,7 +127,7 @@ export async function action({request}: ActionFunctionArgs) {
 		firstName: user.firstName,
 		lastName: user.lastName,
 		eventName: event.title,
-		eventDescription: event.description || '',
+		eventDescription: convert(event.description || ''),
 		eventStartDate: format(startDate, 'EEEE, MMMM d, yyyy'),
 		eventEndDate: format(endDate, 'EEEE, MMMM d, yyyy'),
 		eventStartTime: format(startDate, 'hh:mm aaa'),
@@ -136,6 +136,7 @@ export async function action({request}: ActionFunctionArgs) {
 		eventLink: `${getDomainUrl(request)}/events/p/${event.id}`,
 	})
 	const renderedHtml = await maily.render()
+	const renderedText = await maily.render({plainText: true})
 	const name = `${user.firstName} ${user.lastName}`
 
 	const response = await sendEmail({
@@ -149,7 +150,7 @@ export async function action({request}: ActionFunctionArgs) {
 		},
 		subject,
 		html: renderedHtml,
-		text: convert(renderedHtml),
+		text: renderedText,
 		previewText,
 		accountId: emailAccount.accountId,
 	})

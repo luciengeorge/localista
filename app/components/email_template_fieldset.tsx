@@ -17,6 +17,7 @@ import DragHandle from '@tiptap-pro/extension-drag-handle'
 import {type Editor as TiptapEditor} from '@tiptap/core'
 import {capitalCase} from 'change-case'
 import {format} from 'date-fns'
+import {convert} from 'html-to-text'
 import {useCallback, useEffect, useMemo, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {useSpinDelay} from 'spin-delay'
@@ -132,7 +133,7 @@ export function EmailTemplateFieldset({
 		() => ({
 			...sampleData,
 			eventName: event.title,
-			eventDescription: event.description || '',
+			eventDescription: convert(event.description || ''),
 			eventLocation: event.address
 				? formatAddress(event.address)
 				: 'No location provided',

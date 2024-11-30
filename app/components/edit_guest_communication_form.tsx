@@ -13,6 +13,7 @@ import DragHandle from '@tiptap-pro/extension-drag-handle'
 import {type Editor as TiptapEditor} from '@tiptap/core'
 import {capitalCase} from 'change-case'
 import {format} from 'date-fns'
+import {convert} from 'html-to-text'
 import {useState} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
@@ -71,7 +72,7 @@ export function EditGuestCommunicationForm({
 	const data = {
 		...sampleData,
 		eventName: event.title,
-		eventDescription: event.description || '',
+		eventDescription: convert(event.description || ''),
 		eventLocation: event.address
 			? formatAddress(event.address)
 			: 'No location provided',

@@ -1,100 +1,93 @@
-import {
-	type Address,
-	type Client,
-	type Contact,
-	type EmailAccount,
-	type Event,
-	type Guest,
-	type Template,
-	type User,
-} from '@prisma/client'
 import {task} from '@trigger.dev/sdk/v3'
 import {differenceInSeconds} from 'date-fns'
 import {computeSendAt} from '~/utils/campaign.server'
 import {prisma} from '~/utils/db.server'
 import {sendEmailTask} from './send_email_task'
 
-type GuestType = Pick<Guest, 'id' | 'channel' | 'rsvp' | 'token'> & {
-	contact: Pick<Contact, 'id' | 'firstName' | 'lastName' | 'email'>
-} & {
-	communications: {
-		template: Pick<
-			Template,
-			| 'id'
-			| 'subject'
-			| 'rawBody'
-			| 'previewText'
-			| 'type'
-			| 'segments'
-			| 'reference'
-			| 'relativeness'
-			| 'timeRelation'
-			| 'days'
-			| 'sendAt'
-		>
-		messageId: string | null
-		id: string
-		clickedAt: Date | null
-	}[]
-}
-
 type ScheduleEmailTaskPayload = {
-	guest: GuestType
-	event: Pick<
-		Event,
-		| 'id'
-		| 'title'
-		| 'description'
-		| 'startDate'
-		| 'endDate'
-		| 'externalLandingPageUrl'
-		| 'cancelledAt'
-		| 'timezone'
-	> & {
-		address: Pick<
-			Address,
-			'street' | 'street2' | 'city' | 'state' | 'postalCode' | 'country'
-		> | null
-	} & {
-		client: Pick<Client, 'slug'> & {
-			defaultEmailAccount:
-				| (Pick<EmailAccount, 'id' | 'email' | 'accountId'> & {
-						user: Pick<User, 'firstName' | 'lastName'>
-				  })
-				| null
-		}
-	}
-	user: Pick<User, 'id' | 'firstName' | 'lastName'> & {
-		emailAccount: Pick<EmailAccount, 'email' | 'accountId'> | null
-	}
+	guestId: string
+	eventId: string
+	userId: string
 }
 
 export const scheduleEmailTask = task({
 	id: 'schedule-email',
-	run: async ({guest, event, user}: ScheduleEmailTaskPayload) => {
-		if (!guest.contact.email) return
-		if (event.cancelledAt) return
+	run: async ({guestId, eventId, userId}: ScheduleEmailTaskPayload) => {
+		const event = await prisma.event.findUnique({
+			where: {id: eventId},
+			select: {
+				id: true,
+				// title: true,
+				// description: true,
+				// startDate: true,
+				// endDate: true,
+				// externalLandingPageUrl: true,
+				// cancelledAt: true,
+				// timezone: true,
+				// client: {
+				// 	select: {
+				// 		slug: true,
+				// 		defaultEmailAccount: {
+				// 			select: {
+				// 				id: true,
+				// 				accountId: true,
+				// 				email: true,
+				// 				user: {select: {firstName: true, lastName: true}},
+				// 			},
+				// 		},
+				// 	},
+				// },
+				// address: {
+				// 	select: {
+				// 		street: true,
+				// 		street2: true,
+				// 		city: true,
+				// 		state: true,
+				// 		postalCode: true,
+				// 		country: true,
+				// 	},
+				// },
+			},
+		})
+		const guest = await prisma.guest.findUnique({
+			where: {id: guestId},
+			select: {
+				id: true,
+				communications: {
+					select: {
+						id: true,
+					},
+					orderBy: {
+						template: {
+							type: 'asc',
+						},
+					},
+				},
+			},
+		})
+		if (!userId) return
+		if (!guest) return
+		if (!event) return
 
 		for (const communication of guest.communications) {
-			const template = communication.template
 			const sendAt = await computeSendAt({
 				communicationId: communication.id,
 			})
 
 			if (!sendAt) {
 				await sendEmailTask.trigger({
-					guest,
-					event,
-					template,
-					user,
+					guestId,
+					eventId,
+					communicationId: communication.id,
+					userId,
 				})
 			} else {
 				const result = await sendEmailTask.triggerAndWait(
 					{
-						guest,
-						event,
-						template,
-						user,
+						guestId,
+						eventId,
+						communicationId: communication.id,
+						userId,
 					},
 					{
 						delay: sendAt,
