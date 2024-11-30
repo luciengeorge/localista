@@ -4,7 +4,7 @@ import {type ContactsSchema} from '~/routes/contacts+/import'
 
 const FieldSchema = z.object({
 	datatype: z.nativeEnum(CustomFieldDataType),
-	value: z.any().optional(),
+	value: z.any().optional().nullable(),
 })
 
 export function getSelectCustomFieldValues(

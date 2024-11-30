@@ -60,6 +60,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 							lastName: true,
 						},
 					},
+					eventCheckIns: {where: {eventId: session.workshop.event.id}},
 				},
 			})
 
@@ -119,6 +120,19 @@ export async function action({request, params}: ActionFunctionArgs) {
 					sessionId: sessionId,
 				},
 			})
+			const existingCheckIn = guest.eventCheckIns.find(
+				checkIn => checkIn.checkedInAt && !checkIn.checkedOutAt,
+			)
+			if (!existingCheckIn) {
+				await prisma.eventCheckIn.create({
+					data: {
+						guestId: guestId,
+						eventId: session.workshop.event.id,
+						checkedInAt: new Date(),
+						checkedOutAt: null,
+					},
+				})
+			}
 		}
 	} catch (err) {
 		return data(

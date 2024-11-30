@@ -214,9 +214,6 @@ export default function Events() {
 				)
 			) : (
 				<div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 auto-rows-fr gap-3 sm:gap-6">
-					{events.map(event => (
-						<EventCard key={event.id} event={event} locale={locale} />
-					))}
 					<Link
 						to="/events/new"
 						className="text-left rounded-xl hover:scale-105 hover:shadow-xl group transition-all transform-gpu"
@@ -235,6 +232,9 @@ export default function Events() {
 							</div>
 						</Card>
 					</Link>
+					{events.map(event => (
+						<EventCard key={event.id} event={event} locale={locale} />
+					))}
 				</div>
 			)}
 		</div>

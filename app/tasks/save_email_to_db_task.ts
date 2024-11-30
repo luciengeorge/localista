@@ -22,7 +22,7 @@ export const saveEmailToDbTask = task({
 			const response = await getEmailInfo({messageId, accountId})
 			const email = response.messages[0]
 			if (!email && retries <= 3) {
-				void saveEmailToDbTask.trigger(
+				await saveEmailToDbTask.triggerAndWait(
 					{messageId, accountId, userId, test, retries: retries + 1},
 					{delay: `${(retries + 1) * 5}s`},
 				)
@@ -78,7 +78,7 @@ export const saveEmailToDbTask = task({
 		} catch (error) {
 			setAppsignalError(error)
 			if (retries <= 3) {
-				void saveEmailToDbTask.trigger(
+				await saveEmailToDbTask.triggerAndWait(
 					{messageId, accountId, userId, test, retries: retries + 1},
 					{delay: `${(retries + 1) * 5}s`},
 				)
