@@ -80,61 +80,6 @@ export const handle = {
 	}) => `${session.workshop.title} - Session ${sessionNumber}`,
 }
 
-export async function action({request, params}: ActionFunctionArgs) {
-	const {
-		client: {id: clientId},
-	} = await requireUser(request)
-	await validatePostRequest(request)
-	const {sessionId} = params
-
-	const session = await prisma.workshopSession.findUnique({
-		where: {
-			id: sessionId,
-			workshop: {event: {clientId}},
-		},
-		select: {
-			workshop: {
-				select: {
-					id: true,
-					event: {
-						select: {
-							id: true,
-						},
-					},
-				},
-			},
-		},
-	})
-
-	invariantResponse(session, 'Session not found', {status: 404})
-
-	await prisma.workshopSession
-		.delete({where: {id: sessionId}})
-		.catch(async () => {
-			throw data(
-				{status: 'error', result: 'Error deleting session'},
-				{
-					status: 500,
-					headers: await createToastHeaders({
-						status: 'error',
-						description: 'Error deleting session',
-					}),
-				},
-			)
-		})
-
-	const eventId = session.workshop.event.id
-	const workshopId = session.workshop.id
-
-	return await redirectWithToast(
-		`/events/${eventId}/workshops?workshop=${workshopId}`,
-		{
-			status: 'success',
-			description: `Session deleted`,
-		},
-	)
-}
-
 export async function loader({request, params}: LoaderFunctionArgs) {
 	const {
 		client: {id: clientId},
@@ -269,6 +214,61 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		sessionDuration,
 		eventCancelled,
 	}
+}
+
+export async function action({request, params}: ActionFunctionArgs) {
+	const {
+		client: {id: clientId},
+	} = await requireUser(request)
+	await validatePostRequest(request)
+	const {sessionId} = params
+
+	const session = await prisma.workshopSession.findUnique({
+		where: {
+			id: sessionId,
+			workshop: {event: {clientId}},
+		},
+		select: {
+			workshop: {
+				select: {
+					id: true,
+					event: {
+						select: {
+							id: true,
+						},
+					},
+				},
+			},
+		},
+	})
+
+	invariantResponse(session, 'Session not found', {status: 404})
+
+	await prisma.workshopSession
+		.delete({where: {id: sessionId}})
+		.catch(async () => {
+			throw data(
+				{status: 'error', result: 'Error deleting session'},
+				{
+					status: 500,
+					headers: await createToastHeaders({
+						status: 'error',
+						description: 'Error deleting session',
+					}),
+				},
+			)
+		})
+
+	const eventId = session.workshop.event.id
+	const workshopId = session.workshop.id
+
+	return await redirectWithToast(
+		`/events/${eventId}/workshops?workshop=${workshopId}`,
+		{
+			status: 'success',
+			description: `Session deleted`,
+		},
+	)
 }
 
 export default function SessionRoute() {
