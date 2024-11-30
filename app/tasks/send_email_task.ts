@@ -30,22 +30,8 @@ export const sendEmailTask = task({
 			where: {id: guestId},
 			select: {
 				id: true,
-				channel: true,
 				rsvp: true,
 				token: true,
-				communications: {
-					select: {
-						id: true,
-						channel: true,
-						messageId: true,
-						clickedAt: true,
-					},
-					orderBy: {
-						template: {
-							type: 'asc',
-						},
-					},
-				},
 				contact: {
 					select: {
 						id: true,

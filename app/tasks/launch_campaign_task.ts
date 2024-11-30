@@ -20,19 +20,12 @@ export const launchCampaignTask = task({
 			where: {id: userId},
 			select: {
 				id: true,
-				firstName: true,
-				lastName: true,
-				emailAccount: {
-					select: {
-						email: true,
-						accountId: true,
-					},
-				},
 			},
 		})
 
 		if (!event || event.cancelledAt) return
 		if (!user) return
+		if (event.guests.length === 0) return
 
 		await scheduleEmailTask.batchTriggerAndWait(
 			event.guests.map(guest => ({

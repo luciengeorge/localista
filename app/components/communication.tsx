@@ -241,11 +241,11 @@ export function Communication({
 								) : null}
 							</div>
 						</div>
-						<div className="rounded-lg bg-accent">
+						<div className="rounded-lg">
 							<iframe
 								title="Email Preview"
 								srcDoc={previewHtml}
-								className="grow shrink-0 mx-auto border my-2 rounded-lg bg-white"
+								className="grow shrink-0 mx-auto border my-2 rounded-lg bg-white w-full"
 								sandbox="allow-same-origin allow-scripts"
 								ref={ref}
 								onLoad={adjustSize}

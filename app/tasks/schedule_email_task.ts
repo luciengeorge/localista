@@ -13,42 +13,6 @@ type ScheduleEmailTaskPayload = {
 export const scheduleEmailTask = task({
 	id: 'schedule-email',
 	run: async ({guestId, eventId, userId}: ScheduleEmailTaskPayload) => {
-		const event = await prisma.event.findUnique({
-			where: {id: eventId},
-			select: {
-				id: true,
-				// title: true,
-				// description: true,
-				// startDate: true,
-				// endDate: true,
-				// externalLandingPageUrl: true,
-				// cancelledAt: true,
-				// timezone: true,
-				// client: {
-				// 	select: {
-				// 		slug: true,
-				// 		defaultEmailAccount: {
-				// 			select: {
-				// 				id: true,
-				// 				accountId: true,
-				// 				email: true,
-				// 				user: {select: {firstName: true, lastName: true}},
-				// 			},
-				// 		},
-				// 	},
-				// },
-				// address: {
-				// 	select: {
-				// 		street: true,
-				// 		street2: true,
-				// 		city: true,
-				// 		state: true,
-				// 		postalCode: true,
-				// 		country: true,
-				// 	},
-				// },
-			},
-		})
 		const guest = await prisma.guest.findUnique({
 			where: {id: guestId},
 			select: {
@@ -67,7 +31,7 @@ export const scheduleEmailTask = task({
 		})
 		if (!userId) return
 		if (!guest) return
-		if (!event) return
+		if (!eventId) return
 
 		for (const communication of guest.communications) {
 			const sendAt = await computeSendAt({

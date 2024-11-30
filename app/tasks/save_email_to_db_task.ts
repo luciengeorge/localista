@@ -20,7 +20,6 @@ export const saveEmailToDbTask = task({
 	}) => {
 		try {
 			const response = await getEmailInfo({messageId, accountId})
-
 			const email = response.messages[0]
 			if (!email && retries <= 3) {
 				void saveEmailToDbTask.trigger(
@@ -29,7 +28,6 @@ export const saveEmailToDbTask = task({
 				)
 				return
 			}
-
 			if (!email) {
 				return
 			}
