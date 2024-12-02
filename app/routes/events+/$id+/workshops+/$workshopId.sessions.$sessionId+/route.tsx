@@ -570,7 +570,6 @@ export default function SessionRoute() {
 								<SearchForm showClearButton placeholder="Search for a guest" />
 							</div>
 							<div className="flex-[1] flex flex-col sm:flex-row sm:items-center gap-y-2 gap-x-4 mb-4">
-								{/* <p>Show</p> */}
 								<Select
 									value={filter ?? 'all'}
 									onValueChange={newValue =>
