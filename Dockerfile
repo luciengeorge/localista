@@ -1,17 +1,12 @@
 # syntax = docker/dockerfile:1
 
-# Adjust NODE_VERSION as desired
 ARG NODE_VERSION=20.16.0
 FROM node:${NODE_VERSION}-slim as base
 
 LABEL fly_launch_runtime="Remix/Prisma"
 
-# Remix/Prisma app lives here
 WORKDIR /app
-
-# Set production environment
 ENV NODE_ENV="production"
-
 
 # Throw-away build stage to reduce size of final image
 FROM base as build
@@ -43,23 +38,25 @@ COPY --link . .
 # Build application
 RUN npm run build
 
-# Remove development dependencies
-RUN npm prune --omit=dev
-
+# Remove development dependencies but KEEP native modules
+RUN npm prune --omit=dev --omit=optional=false
 
 # Final stage for app image
 FROM base
 
 ENV PORT=8080
 
-# Install packages needed for deployment
+# Install packages needed for running native modules
 RUN apt-get update -qq && \
-    apt-get install --no-install-recommends -y openssl util-linux && \
+    apt-get install --no-install-recommends -y openssl util-linux build-essential python-is-python3 && \
     rm -rf /var/lib/apt/lists /var/cache/apt/archives
 
-# Copy built application
+# Copy built application, including node_modules with native extensions
 COPY --from=build /app /app
 
-# Start the server by default, this can be overwritten at runtime
+# Set NODE_OPTIONS for production
+ENV NODE_OPTIONS="--require ./appsignal.cjs"
+
+# Start the server
 EXPOSE 8080
 CMD [ "npm", "run", "start" ]

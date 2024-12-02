@@ -18,7 +18,7 @@
     "format": "prettier --write .",
     "lint": "eslint --ignore-path .gitignore --cache --cache-location ./node_modules/.cache/eslint .",
     "setup": "npm run build && prisma generate && prisma migrate deploy",
-    "start": "cross-env NODE_ENV=production NODE_OPTIONS='--require ./appsignal.cjs' node .",
+    "start": "cross-env NODE_ENV=production node .",
     "start:mocks": "cross-env NODE_ENV=production MOCKS=true tsx .",
     "typecheck": "tsc"
   },
