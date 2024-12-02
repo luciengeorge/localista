@@ -36,15 +36,6 @@ jobs:
           DIRECT_URL: ${{ secrets.DIRECT_URL }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
 
-      # Save client sourcemaps as an artifact
-      - name: Upload client sourcemaps
-        uses: actions/upload-artifact@v4
-        with:
-          name: client-sourcemaps
-          path: build/client/**/*.map
-          # We only need these temporarily during the workflow
-          retention-days: 1
-
       # Save server sourcemaps as an artifact
       - name: Upload server sourcemaps
         uses: actions/upload-artifact@v4
@@ -54,87 +45,60 @@ jobs:
           retention-days: 1
 
       # Deploy to Fly.io
-      - uses: superfly/flyctl-actions/setup-flyctl@master
-      - name: Deploy to Fly.io
-        id: deploy
+      # - uses: superfly/flyctl-actions/setup-flyctl@master
+      # - name: Deploy to Fly.io
+      #   id: deploy
+      #   run: |
+      #     flyctl deploy --remote-only --build-arg NPM_AUTH_TOKEN=${NPM_AUTH_TOKEN} --build-arg DIRECT_URL=${DIRECT_URL} --build-arg DATABASE_URL=${DATABASE_URL} --build-arg TIPTAP_REGISTERY_TOKEN=${TIPTAP_REGISTERY_TOKEN}
+      #   env:
+      #     FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+      #     DIRECT_URL: ${{ secrets.DIRECT_URL }}
+      #     DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      #     NPM_AUTH_TOKEN: ${{ secrets.NPM_AUTH_TOKEN }}
+      #     TIPTAP_REGISTERY_TOKEN: ${{ secrets.TIPTAP_REGISTERY_TOKEN }}
+
+      - name: Download artifacts and upload server sourcemaps to AppSignal
+        if: success()
+        uses: actions/download-artifact@v4
+        with:
+          name: server-sourcemaps
+      - shell: bash
         run: |
-          flyctl deploy --remote-only --build-arg NPM_AUTH_TOKEN=${NPM_AUTH_TOKEN} --build-arg DIRECT_URL=${DIRECT_URL} --build-arg DATABASE_URL=${DATABASE_URL} --build-arg TIPTAP_REGISTERY_TOKEN=${TIPTAP_REGISTERY_TOKEN}
-        env:
-          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
-          DIRECT_URL: ${{ secrets.DIRECT_URL }}
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
-          NPM_AUTH_TOKEN: ${{ secrets.NPM_AUTH_TOKEN }}
-          TIPTAP_REGISTERY_TOKEN: ${{ secrets.TIPTAP_REGISTERY_TOKEN }}
-
-      # Upload sourcemaps to AppSignal after successful deployment
-      - name: Download artifacts and upload to AppSignal
-        if: success() && steps.deploy.outcome == 'success'
-        run: |
-          # Create directories for our downloaded artifacts
-          mkdir -p client-maps
-          mkdir -p server-maps
-
-          # Download the sourcemap artifacts we saved earlier
-          echo "Downloading sourcemaps..."
-
-          # Download client sourcemaps
-          - uses: actions/download-artifact@v4
-            with:
-              name: client-sourcemaps
-              path: client-maps
-
-          # Download server sourcemaps
-          - uses: actions/download-artifact@v4
-            with:
-              name: server-sourcemaps
-              path: server-maps
-
-          echo "Uploading client sourcemaps to AppSignal..."
-          find client-maps -name "*.map" -type f -exec \
-            sh -c 'js_file="${1%.map}"; js_file="${js_file#client-maps/}"; \
-            public_path="https://app.localista.ai/$js_file"; \
-            echo "Uploading sourcemap for $public_path"; \
-            curl -k -X POST -H "Content-Type: multipart/form-data" \
-              -F "name[]=$public_path" \
-              -F "revision=${{ github.sha }}" \
-              -F "file=@$1" \
-              "https://appsignal.com/api/sourcemaps?push_api_key=${{ secrets.APPSIGNAL_API_KEY }}&app_name=Localista&environment=production"' \
-            sh {} \;
-
           echo "Uploading server sourcemaps to AppSignal..."
-          find server-maps -name "*.map" -type f -exec \
+          find server-build -name "*.map" -type f -exec \
             sh -c 'js_file="${1%.map}"; js_file="${js_file#server-maps/}"; \
             server_path="server/$js_file"; \
             echo "Uploading sourcemap for $server_path"; \
             curl -k -X POST -H "Content-Type: multipart/form-data" \
               -F "name[]=$server_path" \
-              -F "revision=${{ github.sha }}" \
+              -F "revision=${GIT_REVISION}" \
               -F "file=@$1" \
-              "https://appsignal.com/api/sourcemaps?push_api_key=${{ secrets.APPSIGNAL_API_KEY }}&app_name=Localista&environment=production"' \
+              "https://appsignal.com/api/sourcemaps?push_api_key=${APPSIGNAL_API_KEY}&app_name=Localista&environment=production"' \
             sh {} \;
         env:
           APPSIGNAL_API_KEY: ${{ secrets.APPSIGNAL_API_KEY }}
-
-      - uses: rtCamp/action-slack-notify@v2
-        if: always()
-        env:
-          SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK_URL }}
-          SLACK_TITLE: Deploy Status
-          SLACK_MESSAGE: ${{ job.status }}
-          SLACK_COLOR: ${{ job.status }}
-          SLACK_USERNAME: Localista
-          SLACK_ICON: https://res.cloudinary.com/dkslekzyh/image/upload/v1729669509/Group_427321454_s4miad.png
-
-      - name: Send deploy marker to AppSignal
-        if: success()
-        env:
-          APPSIGNAL_API_KEY: ${{ secrets.APPSIGNAL_API_KEY }}
           GIT_REVISION: ${{ github.sha }}
-          DEPLOY_USER: ${{ github.actor }}
-        run: |
-          curl -X POST "https://push.appsignal.com/1/markers?api_key=${APPSIGNAL_API_KEY}&name=Localista&environment=production" \
-          -H "Content-Type: application/json" \
-          -d '{
-            "revision": "'"${GIT_REVISION}"'",
-            "user": "'"${DEPLOY_USER}"'"
-          }'
+
+      # - uses: rtCamp/action-slack-notify@v2
+      #   if: always()
+      #   env:
+      #     SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK_URL }}
+      #     SLACK_TITLE: Deploy Status
+      #     SLACK_MESSAGE: ${{ job.status }}
+      #     SLACK_COLOR: ${{ job.status }}
+      #     SLACK_USERNAME: Localista
+      #     SLACK_ICON: https://res.cloudinary.com/dkslekzyh/image/upload/v1729669509/Group_427321454_s4miad.png
+
+      # - name: Send deploy marker to AppSignal
+      #   if: success()
+      #   env:
+      #     APPSIGNAL_API_KEY: ${{ secrets.APPSIGNAL_API_KEY }}
+      #     GIT_REVISION: ${{ github.sha }}
+      #     DEPLOY_USER: ${{ github.actor }}
+      #   run: |
+      #     curl -X POST "https://push.appsignal.com/1/markers?api_key=${APPSIGNAL_API_KEY}&name=Localista&environment=production" \
+      #     -H "Content-Type: application/json" \
+      #     -d '{
+      #       "revision": "'"${GIT_REVISION}"'",
+      #       "user": "'"${DEPLOY_USER}"'"
+      #     }'
