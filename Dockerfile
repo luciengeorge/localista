@@ -15,6 +15,7 @@ ENV NODE_ENV="production"
 
 # Throw-away build stage to reduce size of final image
 FROM base as build
+ENV NODE_OPTIONS="--max-old-space-size=8192"
 
 # Install packages needed to build node modules
 RUN apt-get update -qq && \
