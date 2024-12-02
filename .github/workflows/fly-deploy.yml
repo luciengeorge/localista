@@ -5,6 +5,8 @@ on:
   push:
     branches:
       - main
+  pull_request: {}
+
 jobs:
   deploy:
     name: Deploy app
@@ -22,6 +24,38 @@ jobs:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           NPM_AUTH_TOKEN: ${{ secrets.NPM_AUTH_TOKEN }}
           TIPTAP_REGISTERY_TOKEN: ${{ secrets.TIPTAP_REGISTERY_TOKEN }}
+      - name: Upload sourcemaps to AppSignal
+        if: success()
+        run: |
+          # First, find and upload client-side sourcemaps
+          for map in build/client/**/*.map; do
+            js_file="${map%.map}"
+            public_path="https://app.localista.ai/${js_file#build/client/}"
+
+            echo "Uploading sourcemap for $public_path"
+
+            curl -k -X POST -H 'Content-Type: multipart/form-data' \
+              -F "name[]=$public_path" \
+              -F "revision=${{ github.sha }}" \
+              -F "file=@$map" \
+              "https://appsignal.com/api/sourcemaps?push_api_key=${{ secrets.APPSIGNAL_API_KEY }}&app_name=Localista&environment=production"
+          done
+
+          # Then, upload server-side sourcemaps
+          for map in server-build/**/*.map; do
+            js_file="${map%.map}"
+            server_path="server/${js_file#server-build/}"
+
+            echo "Uploading sourcemap for $server_path"
+
+            curl -k -X POST -H 'Content-Type: multipart/form-data' \
+              -F "name[]=$server_path" \
+              -F "revision=${{ github.sha }}" \
+              -F "file=@$map" \
+              "https://appsignal.com/api/sourcemaps?push_api_key=${{ secrets.APPSIGNAL_API_KEY }}&app_name=Localista&environment=production"
+          done
+        env:
+          APPSIGNAL_API_KEY: ${{ secrets.APPSIGNAL_API_KEY }}
       - uses: rtCamp/action-slack-notify@v2
         if: always()
         env:
