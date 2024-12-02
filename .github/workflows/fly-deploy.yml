@@ -31,6 +31,7 @@ jobs:
 
       # Build application to generate sourcemaps
       - name: Build application
+        id: build
         run: |
           export NODE_OPTIONS="--max-old-space-size=8192"
           npm run build
@@ -40,6 +41,7 @@ jobs:
 
       # Save server sourcemaps as an artifact
       - name: Upload server sourcemaps
+        if: success() && steps.build.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: server-sourcemaps
@@ -47,6 +49,7 @@ jobs:
           retention-days: 1
 
       - name: Upload client sourcemaps
+        if: success() && steps.build.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: client-sourcemaps
@@ -54,20 +57,22 @@ jobs:
           retention-days: 1
 
       # Deploy to Fly.io
-      # - uses: superfly/flyctl-actions/setup-flyctl@master
-      # - name: Deploy to Fly.io
-      #   id: deploy
-      #   run: |
-      #     flyctl deploy --remote-only --build-arg NPM_AUTH_TOKEN=${NPM_AUTH_TOKEN} --build-arg DIRECT_URL=${DIRECT_URL} --build-arg DATABASE_URL=${DATABASE_URL} --build-arg TIPTAP_REGISTERY_TOKEN=${TIPTAP_REGISTERY_TOKEN}
-      #   env:
-      #     FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
-      #     DIRECT_URL: ${{ secrets.DIRECT_URL }}
-      #     DATABASE_URL: ${{ secrets.DATABASE_URL }}
-      #     NPM_AUTH_TOKEN: ${{ secrets.NPM_AUTH_TOKEN }}
-      #     TIPTAP_REGISTERY_TOKEN: ${{ secrets.TIPTAP_REGISTERY_TOKEN }}
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - name: Deploy to Fly.io
+        id: deploy
+        run: |
+          flyctl deploy --remote-only --build-arg NPM_AUTH_TOKEN=${NPM_AUTH_TOKEN} --build-arg DIRECT_URL=${DIRECT_URL} --build-arg DATABASE_URL=${DATABASE_URL} --build-arg TIPTAP_REGISTERY_TOKEN=${TIPTAP_REGISTERY_TOKEN}
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+          DIRECT_URL: ${{ secrets.DIRECT_URL }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          NPM_AUTH_TOKEN: ${{ secrets.NPM_AUTH_TOKEN }}
+          TIPTAP_REGISTERY_TOKEN: ${{ secrets.TIPTAP_REGISTERY_TOKEN }}
 
       - name: Download artifacts and upload server sourcemaps to AppSignal
-        if: success()
+        if:
+          success() && steps.build.outcome == 'success' && steps.deploy.outcome
+          == 'success'
         uses: actions/download-artifact@v4
         with:
           name: server-sourcemaps
@@ -89,7 +94,9 @@ jobs:
           GIT_REVISION: ${{ github.sha }}
 
       - name: Download and upload client sourcemaps to AppSignal
-        if: success()
+        if:
+          success() && steps.build.outcome == 'success' && steps.deploy.outcome
+          == 'success'
         uses: actions/download-artifact@v4
         with:
           name: client-sourcemaps
@@ -113,26 +120,26 @@ jobs:
           APPSIGNAL_API_KEY: ${{ secrets.APPSIGNAL_API_KEY }}
           GIT_REVISION: ${{ github.sha }}
 
-      # - uses: rtCamp/action-slack-notify@v2
-      #   if: always()
-      #   env:
-      #     SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK_URL }}
-      #     SLACK_TITLE: Deploy Status
-      #     SLACK_MESSAGE: ${{ job.status }}
-      #     SLACK_COLOR: ${{ job.status }}
-      #     SLACK_USERNAME: Localista
-      #     SLACK_ICON: https://res.cloudinary.com/dkslekzyh/image/upload/v1729669509/Group_427321454_s4miad.png
+      - uses: rtCamp/action-slack-notify@v2
+        if: always()
+        env:
+          SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK_URL }}
+          SLACK_TITLE: Deploy Status
+          SLACK_MESSAGE: ${{ job.status }}
+          SLACK_COLOR: ${{ job.status }}
+          SLACK_USERNAME: Localista
+          SLACK_ICON: https://res.cloudinary.com/dkslekzyh/image/upload/v1729669509/Group_427321454_s4miad.png
 
-      # - name: Send deploy marker to AppSignal
-      #   if: success()
-      #   env:
-      #     APPSIGNAL_API_KEY: ${{ secrets.APPSIGNAL_API_KEY }}
-      #     GIT_REVISION: ${{ github.sha }}
-      #     DEPLOY_USER: ${{ github.actor }}
-      #   run: |
-      #     curl -X POST "https://push.appsignal.com/1/markers?api_key=${APPSIGNAL_API_KEY}&name=Localista&environment=production" \
-      #     -H "Content-Type: application/json" \
-      #     -d '{
-      #       "revision": "'"${GIT_REVISION}"'",
-      #       "user": "'"${DEPLOY_USER}"'"
-      #     }'
+      - name: Send deploy marker to AppSignal
+        if: success() && steps.deploy.outcome == 'success'
+        env:
+          APPSIGNAL_API_KEY: ${{ secrets.APPSIGNAL_API_KEY }}
+          GIT_REVISION: ${{ github.sha }}
+          DEPLOY_USER: ${{ github.actor }}
+        run: |
+          curl -X POST "https://push.appsignal.com/1/markers?api_key=${APPSIGNAL_API_KEY}&name=Localista&environment=production" \
+          -H "Content-Type: application/json" \
+          -d '{
+            "revision": "'"${GIT_REVISION}"'",
+            "user": "'"${DEPLOY_USER}"'"
+          }'
