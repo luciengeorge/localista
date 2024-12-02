@@ -54,7 +54,6 @@ import {
 	TooltipProvider,
 	TooltipTrigger,
 } from '~/components/ui/tooltip'
-import {PROD_DOMAIN} from '~/root'
 import {type action as checkInAction} from '~/routes/api+/guests+/check-in'
 import {upsertCommunicationTask} from '~/tasks/upsert_communication_task'
 import {setAppsignalError} from '~/utils/appsignal.server'
@@ -125,7 +124,7 @@ export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 		{
 			name: 'og:url',
 			property: 'og:url',
-			content: `${PROD_DOMAIN}/events/${data?.event.id}/guests`,
+			content: `https://app.localista.ai/events/${data?.event.id}/guests`,
 		},
 	]
 }

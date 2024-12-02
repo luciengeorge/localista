@@ -54,7 +54,6 @@ import {
 	TooltipProvider,
 	TooltipTrigger,
 } from '~/components/ui/tooltip'
-import {PROD_DOMAIN} from '~/root'
 import {present, unique} from '~/utils/array'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
@@ -88,7 +87,7 @@ export const meta: MetaFunction<typeof loader> = ({data, matches}) => {
 		{
 			name: 'og:url',
 			property: 'og:url',
-			content: `${PROD_DOMAIN}/events/${data?.event.id}/dashboard`,
+			content: `https://app.localista.ai/events/${data?.event.id}/dashboard`,
 		},
 	]
 }

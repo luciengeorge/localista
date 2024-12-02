@@ -5,7 +5,6 @@ import {Group} from '~/components/group'
 import {H1} from '~/components/h1'
 import {buttonVariants} from '~/components/ui/button'
 import {Card, CardContent, CardFooter, CardHeader} from '~/components/ui/card'
-import {PROD_DOMAIN} from '~/root'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {cn} from '~/utils/misc'
@@ -33,7 +32,7 @@ export const meta: MetaFunction = ({matches}) => {
 		{
 			name: 'og:url',
 			property: 'og:url',
-			content: `${PROD_DOMAIN}/groups`,
+			content: `https://app.localista.ai/groups`,
 		},
 	]
 }

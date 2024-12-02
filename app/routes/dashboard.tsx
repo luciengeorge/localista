@@ -39,7 +39,6 @@ import {
 	ChartTooltip,
 	ChartTooltipContent,
 } from '~/components/ui/chart'
-import {PROD_DOMAIN} from '~/root'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 
@@ -69,7 +68,7 @@ export const meta: MetaFunction<typeof loader> = ({matches}) => {
 		{
 			name: 'og:url',
 			property: 'og:url',
-			content: `${PROD_DOMAIN}/dashboard`,
+			content: `https://app.localista.ai/dashboard`,
 		},
 	]
 }

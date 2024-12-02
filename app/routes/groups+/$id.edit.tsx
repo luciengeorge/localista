@@ -9,7 +9,6 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from '~/components/ui/dialog'
-import {PROD_DOMAIN} from '~/root'
 import {GroupForm, action} from '~/routes/groups+/__group_form'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
@@ -39,7 +38,7 @@ export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 		{
 			name: 'og:url',
 			property: 'og:url',
-			content: `${PROD_DOMAIN}/groups/${data?.group.id}/edit`,
+			content: `https://app.localista.ai/groups/${data?.group.id}/edit`,
 		},
 	]
 }

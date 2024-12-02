@@ -25,7 +25,6 @@ import {
 	SheetHeader,
 	SheetTitle,
 } from '~/components/ui/sheet'
-import {PROD_DOMAIN} from '~/root'
 import {getUser} from '~/utils/auth.server'
 import {isLowContrast} from '~/utils/colors'
 import {rsvpKey, rsvpStorage} from '~/utils/cookies/rsvp.server'
@@ -143,7 +142,7 @@ export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 		{
 			name: 'og:url',
 			property: 'og:url',
-			content: `${data?.event.client.slug ? `${data.event.client.slug}.localista.ai` : PROD_DOMAIN}/events/p/${data?.event.id}`,
+			content: `${data?.event.client.slug ? `https://${data.event.client.slug}.localista.ai` : 'https://app.localista.ai'}/events/p/${data?.event.id}`,
 		},
 		{
 			name: 'og:image',

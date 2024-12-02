@@ -227,7 +227,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 		if (subdomain === 'blog') {
 			throw redirect(BLOG_DOMAIN)
 		}
-		throw redirect(`${PROD_DOMAIN}${pathWithSearchParams}`)
+		throw redirect(`https://app.localista.ai${pathWithSearchParams}`)
 	}
 
 	const eventId = eventsPublicMatch?.groups!['eventId'] ?? ''

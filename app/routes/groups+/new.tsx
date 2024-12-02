@@ -11,7 +11,6 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from '~/components/ui/dialog'
-import {PROD_DOMAIN} from '~/root'
 
 export {action}
 
@@ -38,7 +37,7 @@ export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 		{
 			name: 'og:url',
 			property: 'og:url',
-			content: `${PROD_DOMAIN}/groups/new`,
+			content: `https://app.localista.ai/groups/new`,
 		},
 	]
 }

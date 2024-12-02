@@ -20,7 +20,6 @@ import {H1} from '~/components/h1'
 import {Spinner} from '~/components/spinner'
 import {Button} from '~/components/ui/button'
 import {Separator} from '~/components/ui/separator'
-import {PROD_DOMAIN} from '~/root'
 import {setAppsignalError} from '~/utils/appsignal.server'
 import {requireUser} from '~/utils/auth.server'
 import {createToastHeaders} from '~/utils/cookies/toast.server'
@@ -68,7 +67,7 @@ export const meta: MetaFunction<typeof loader> = ({matches}) => {
 		{
 			name: 'og:url',
 			property: 'og:url',
-			content: `${PROD_DOMAIN}/settings`,
+			content: `https://app.localista.ai/settings`,
 		},
 	]
 }

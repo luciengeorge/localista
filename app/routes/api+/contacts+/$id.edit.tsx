@@ -1,6 +1,5 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
-import {PROD_DOMAIN} from '~/root'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {getReferrerRoute} from '~/utils/misc'
@@ -35,7 +34,7 @@ export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 		{
 			name: 'og:url',
 			property: 'og:url',
-			content: `${PROD_DOMAIN}/contacts/${data?.contact.id}/edit`,
+			content: `https://app.localista.ai/contacts/${data?.contact.id}/edit`,
 		},
 	]
 }

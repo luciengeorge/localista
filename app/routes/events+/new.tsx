@@ -13,7 +13,6 @@ import {getReferrerRoute} from '~/utils/misc.tsx'
 import {EventForm, action} from './__event_form.tsx'
 
 import {H1} from '~/components/h1.tsx'
-import {PROD_DOMAIN} from '~/root.tsx'
 
 export {action}
 
@@ -48,7 +47,7 @@ export const meta: MetaFunction<typeof loader> = ({matches}) => {
 		{
 			name: 'og:url',
 			property: 'og:url',
-			content: `${PROD_DOMAIN}/events/new`,
+			content: `https://app.localista.ai/events/new`,
 		},
 	]
 }

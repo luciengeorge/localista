@@ -47,7 +47,6 @@ import {OnboardingCarouselContent} from '~/components/onboarding_carousel_conten
 import {Spinner} from '~/components/spinner.tsx'
 import {Button} from '~/components/ui/button.tsx'
 import {Carousel} from '~/components/ui/carousel.tsx'
-import {PROD_DOMAIN} from '~/root.tsx'
 import {validatePostRequest} from '~/utils/forms.server.ts'
 import {useIsPending} from '~/utils/misc.tsx'
 
@@ -82,7 +81,7 @@ export const meta: MetaFunction = ({matches}) => {
 		{
 			name: 'og:url',
 			property: 'og:url',
-			content: `${PROD_DOMAIN}/onboarding`,
+			content: `https://app.localista.ai/onboarding`,
 		},
 	]
 }

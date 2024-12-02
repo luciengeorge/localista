@@ -14,7 +14,6 @@ import {
 	EMAIL_PROVIDER_NAME,
 	providerNames,
 } from '~/components/provider_connection_form.tsx'
-import {PROD_DOMAIN} from '~/root'
 import {requireUser} from '~/utils/auth.server.ts'
 import {prisma} from '~/utils/db.server.ts'
 
@@ -56,7 +55,7 @@ export const meta: MetaFunction<typeof loader> = ({matches}) => {
 		{
 			name: 'og:url',
 			property: 'og:url',
-			content: `${PROD_DOMAIN}/settings/integrations`,
+			content: `https://app.localista.ai/settings/integrations`,
 		},
 	]
 }

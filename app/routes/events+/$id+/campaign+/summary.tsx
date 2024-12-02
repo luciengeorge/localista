@@ -33,7 +33,6 @@ import {
 	TooltipProvider,
 	TooltipTrigger,
 } from '~/components/ui/tooltip'
-import {PROD_DOMAIN} from '~/root'
 import {launchCampaignTask} from '~/tasks/launch_campaign_task'
 import {upsertCommunicationTask} from '~/tasks/upsert_communication_task'
 import {requireUser} from '~/utils/auth.server'
@@ -74,7 +73,7 @@ export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 		{
 			name: 'og:url',
 			property: 'og:url',
-			content: `${PROD_DOMAIN}/events/${data?.event.id}/campaign/summary`,
+			content: `https://app.localista.ai/events/${data?.event.id}/campaign/summary`,
 		},
 	]
 }

@@ -37,7 +37,6 @@ import {
 	InputOTPSeparator,
 	InputOTPSlot,
 } from '~/components/ui/input-otp.tsx'
-import {PROD_DOMAIN} from '~/root.tsx'
 import {
 	NewCodeSchema,
 	type action as newCodeAction,
@@ -84,7 +83,7 @@ export const meta: MetaFunction = ({matches}) => {
 		{
 			name: 'og:url',
 			property: 'og:url',
-			content: `${PROD_DOMAIN}/verify`,
+			content: `https://app.localista.ai/verify`,
 		},
 	]
 }
