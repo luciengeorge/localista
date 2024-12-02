@@ -60,10 +60,6 @@ RUN apt-get update -qq && \
 # Copy built application
 COPY --from=build /app /app
 
-# Copy and set up entrypoint script
-COPY other/docker-entrypoint.sh /usr/local/bin/
-RUN chmod +x /usr/local/bin/docker-entrypoint.sh
-
 # Start the server by default, this can be overwritten at runtime
 EXPOSE 8080
 CMD [ "npm", "run", "start" ]
