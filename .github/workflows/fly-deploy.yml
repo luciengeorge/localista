@@ -44,6 +44,13 @@ jobs:
           path: server-build/**/*.map
           retention-days: 1
 
+      - name: Upload client sourcemaps
+        uses: actions/upload-artifact@v4
+        with:
+          name: client-sourcemaps
+          path: build/client/assets/**/*.map
+          retention-days: 1
+
       # Deploy to Fly.io
       # - uses: superfly/flyctl-actions/setup-flyctl@master
       # - name: Deploy to Fly.io
@@ -67,10 +74,35 @@ jobs:
           echo "Uploading server sourcemaps to AppSignal..."
           find server-build -name "*.map" -type f -exec \
             sh -c 'js_file="${1%.map}"; js_file="${js_file#server-maps/}"; \
-            server_path="server/$js_file"; \
+            server_path="/app/build/server/$js_file"; \
             echo "Uploading sourcemap for $server_path"; \
             curl -k -X POST -H "Content-Type: multipart/form-data" \
               -F "name[]=$server_path" \
+              -F "revision=${GIT_REVISION}" \
+              -F "file=@$1" \
+              "https://appsignal.com/api/sourcemaps?push_api_key=${APPSIGNAL_API_KEY}&app_name=Localista&environment=production"' \
+            sh {} \;
+        env:
+          APPSIGNAL_API_KEY: ${{ secrets.APPSIGNAL_API_KEY }}
+          GIT_REVISION: ${{ github.sha }}
+
+      - name: Download and upload client sourcemaps to AppSignal
+        if: success()
+        uses: actions/download-artifact@v4
+        with:
+          name: client-sourcemaps
+      - shell: bash
+        run: |
+          echo "Uploading client sourcemaps to AppSignal..."
+          find build/client/assets -name "*.map" -type f -exec \
+            sh -c 'js_file="${1%.map}"; \
+            # Extract the base filename without the path
+            base_name=$(basename "$js_file"); \
+            # The URL should match how the asset is served in production
+            public_path="https://app.localista.ai/assets/$base_name"; \
+            echo "Uploading sourcemap for $public_path"; \
+            curl -k -X POST -H "Content-Type: multipart/form-data" \
+              -F "name[]=$public_path" \
               -F "revision=${GIT_REVISION}" \
               -F "file=@$1" \
               "https://appsignal.com/api/sourcemaps?push_api_key=${APPSIGNAL_API_KEY}&app_name=Localista&environment=production"' \

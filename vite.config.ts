@@ -45,8 +45,14 @@ export default defineConfig({
 		dsv(),
 	],
 	build: {
-		sourcemap: process.env.NODE_ENV !== 'production',
+		sourcemap: 'hidden',
 		cssMinify: process.env.NODE_ENV === 'production',
+		rollupOptions: {
+			output: {
+				sourcemap: 'hidden',
+				sourcemapBaseUrl: 'https://app.localista.ai',
+			},
+		},
 	},
 	resolve: {
 		alias: {
