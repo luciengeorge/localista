@@ -10,6 +10,7 @@ import {TelegramIcon} from '~/components/icons/telegram_icon'
 import {TwitterIcon} from '~/components/icons/twitter_icon'
 import {WhatsappIcon} from '~/components/icons/whatsapp_icon'
 import {} from '~/components/main_layout'
+import {PROD_DOMAIN} from '~/root'
 import {requireUser} from '~/utils/auth.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
@@ -87,7 +88,7 @@ export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 		{
 			name: 'og:url',
 			property: 'og:url',
-			content: `https://app.localista.ai/events/${data?.event.id}/templates`,
+			content: `${PROD_DOMAIN}/events/${data?.event.id}/templates`,
 		},
 	]
 }

@@ -43,7 +43,7 @@ import {getNavbarCookieValue} from './utils/cookies/navbar.server'
 import {prisma} from './utils/db.server'
 import {getFontStyleTagContents} from './utils/fonts'
 
-const PROD_DOMAIN = 'https://app.localista.ai'
+export const PROD_DOMAIN = 'https://app.localista.ai'
 const BLOG_DOMAIN = 'https://localista.ai/blog'
 
 export const links: LinksFunction = () => {

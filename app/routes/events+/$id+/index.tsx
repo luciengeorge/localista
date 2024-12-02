@@ -40,6 +40,7 @@ import {
 	TooltipProvider,
 	TooltipTrigger,
 } from '~/components/ui/tooltip'
+import {PROD_DOMAIN} from '~/root'
 import {sendEventCancelledEmailTask} from '~/tasks/send_event_cancelled_email_task'
 import {requireUser} from '~/utils/auth.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
@@ -93,7 +94,7 @@ export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 		{
 			name: 'og:url',
 			property: 'og:url',
-			content: `https://app.localista.ai/events/${data?.event.id}`,
+			content: `${PROD_DOMAIN}/events/${data?.event.id}`,
 		},
 	]
 }

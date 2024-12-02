@@ -37,6 +37,7 @@ import {H1} from '~/components/h1'
 import {Spinner} from '~/components/spinner'
 import {Button, buttonVariants} from '~/components/ui/button'
 import {Card, CardContent, CardFooter, CardHeader} from '~/components/ui/card'
+import {PROD_DOMAIN} from '~/root'
 import {requireUser} from '~/utils/auth.server.ts'
 import {fetchContacts} from '~/utils/contacts.server'
 import {
@@ -149,7 +150,7 @@ export const meta: MetaFunction<typeof loader> = ({matches}) => {
 		{
 			name: 'og:url',
 			property: 'og:url',
-			content: 'https://app.localista.ai/contacts',
+			content: `${PROD_DOMAIN}/contacts`,
 		},
 	]
 }

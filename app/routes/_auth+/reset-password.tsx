@@ -25,6 +25,7 @@ import {useIsPending} from '~/utils/misc'
 import {type VerifyFunctionArgs} from './verify.tsx'
 
 import {Logo} from '~/components/icons/logo.tsx'
+import {PROD_DOMAIN} from '~/root.tsx'
 import {validatePostRequest} from '~/utils/forms.server.ts'
 
 const resetPasswordUsernameSessionKey = 'resetPasswordUsername'
@@ -52,7 +53,7 @@ export const meta: MetaFunction = ({matches}) => {
 		{
 			name: 'og:url',
 			property: 'og:url',
-			content: 'https://app.localista.ai/reset-password',
+			content: `${PROD_DOMAIN}/reset-password`,
 		},
 	]
 }

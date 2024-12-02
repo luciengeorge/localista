@@ -9,6 +9,7 @@ import {ErrorList, Field, Form} from '~/components/forms.tsx'
 import {Logo} from '~/components/icons/logo.tsx'
 import {Spinner} from '~/components/spinner.tsx'
 import {Button} from '~/components/ui/button.tsx'
+import {PROD_DOMAIN} from '~/root.tsx'
 import {requireAnonymous} from '~/utils/auth.server.ts'
 import {ForgotPasswordSchema} from '~/utils/auth_schemas.ts'
 import {validateCSRF} from '~/utils/cookies/csrf.server.ts'
@@ -44,7 +45,7 @@ export const meta: MetaFunction = ({matches}) => {
 		{
 			name: 'og:url',
 			property: 'og:url',
-			content: 'https://app.localista.ai/forgot-password',
+			content: `${PROD_DOMAIN}/forgot-password`,
 		},
 	]
 }

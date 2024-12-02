@@ -6,10 +6,11 @@ import {
 	type OAuth2StrategyVerifyParams,
 } from 'remix-auth-oauth2'
 import {EMAIL_PROVIDER_NAME} from '~/components/provider_connection_form'
+import {PROD_DOMAIN} from '~/root'
 
 export const GOOGLE_REDIRECT_URI =
 	process.env.NODE_ENV === 'production'
-		? 'https://app.localista.ai/auth/google/callback'
+		? `${PROD_DOMAIN}/auth/google/callback`
 		: 'https://localista.ngrok.app/auth/google/callback'
 
 /**

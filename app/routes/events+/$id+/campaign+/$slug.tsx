@@ -23,6 +23,7 @@ import {match} from 'ts-pattern'
 import {z} from 'zod'
 import campaignFormStylesheetUrl from '~/assets/stylesheets/campaigns/form.css?url'
 import {EmailTemplate} from '~/components/email_template'
+import {PROD_DOMAIN} from '~/root'
 import {upsertCommunicationTask} from '~/tasks/upsert_communication_task'
 import {setAppsignalError} from '~/utils/appsignal.server'
 import {requireUser} from '~/utils/auth.server'
@@ -44,7 +45,7 @@ export const sampleData = {
 	eventName: 'Localista Launch Party',
 	eventDescription: 'Localista is excited to announce...',
 	eventLocation: '123 Main St, Anytown, USA',
-	eventLink: 'https://app.localista.ai/events/p/<eventId>',
+	eventLink: `${PROD_DOMAIN}/events/p/<eventId>`,
 	eventStartDate: 'Wednesday, June 12, 2024',
 	eventEndDate: 'Wednesday, June 12, 2024',
 	eventStartTime: '7:00 PM',
@@ -137,7 +138,7 @@ export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 		{
 			name: 'og:url',
 			property: 'og:url',
-			content: `https://app.localista.ai/events/${data?.event.id}/campaign/${data?.slug}`,
+			content: `${PROD_DOMAIN}/events/${data?.event.id}/campaign/${data?.slug}`,
 		},
 	]
 }

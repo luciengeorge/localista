@@ -3,6 +3,7 @@ import dsv from '@rollup/plugin-dsv'
 import {defineConfig} from 'vite'
 import {envOnlyMacros} from 'vite-env-only'
 import tsconfigPaths from 'vite-tsconfig-paths'
+import {PROD_DOMAIN} from '~/root'
 
 declare module '@remix-run/server-runtime' {
 	interface Future {
@@ -50,7 +51,7 @@ export default defineConfig({
 		rollupOptions: {
 			output: {
 				sourcemap: 'hidden',
-				sourcemapBaseUrl: 'https://app.localista.ai',
+				sourcemapBaseUrl: PROD_DOMAIN,
 			},
 		},
 	},

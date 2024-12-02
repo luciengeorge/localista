@@ -10,6 +10,7 @@ import {EnvelopePlusIcon} from '~/components/icons/envelope_plus_icon'
 import {Logo} from '~/components/icons/logo'
 import {buttonVariants} from '~/components/ui/button'
 import {Card} from '~/components/ui/card'
+import {PROD_DOMAIN} from '~/root'
 import {requireUser} from '~/utils/auth.server.ts'
 import {prisma} from '~/utils/db.server.ts'
 import {cn, getLocaleFromRequest, isEmpty} from '~/utils/misc'
@@ -43,7 +44,7 @@ export const meta: MetaFunction<typeof loader> = ({matches}) => {
 		{
 			name: 'og:url',
 			property: 'og:url',
-			content: 'https://app.localista.ai/events',
+			content: `${PROD_DOMAIN}/events`,
 		},
 	]
 }
