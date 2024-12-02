@@ -202,7 +202,7 @@ export default function Events() {
 									'gap-3',
 								)}
 							>
-								<EnvelopePlusIcon className="mx-auto size-6" />
+								<EnvelopePlusIcon className="fill-white mx-auto size-6" />
 								Create event
 							</Link>
 						</div>
