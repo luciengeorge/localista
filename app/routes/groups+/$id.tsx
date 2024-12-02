@@ -19,6 +19,7 @@ import {GroupMemberCard} from '~/components/group_member_card'
 import {H1} from '~/components/h1'
 import {Button, buttonVariants} from '~/components/ui/button'
 import {Card, CardContent, CardFooter, CardHeader} from '~/components/ui/card'
+import {PROD_DOMAIN} from '~/root'
 import {requireUser} from '~/utils/auth.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
@@ -64,7 +65,7 @@ export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 		{
 			name: 'og:url',
 			property: 'og:url',
-			content: `https://app.localista.ai/groups/${data?.group.id}`,
+			content: `${PROD_DOMAIN}/groups/${data?.group.id}`,
 		},
 	]
 }

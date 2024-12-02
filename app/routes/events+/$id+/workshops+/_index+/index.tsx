@@ -35,6 +35,7 @@ import {
 	TooltipProvider,
 	TooltipTrigger,
 } from '~/components/ui/tooltip'
+import {PROD_DOMAIN} from '~/root'
 import {type action as workshopDeleteAction} from '~/routes/api+/workshops+/$id'
 
 export const meta: MetaFunction<typeof loader> = ({data, matches}) => {
@@ -60,7 +61,7 @@ export const meta: MetaFunction<typeof loader> = ({data, matches}) => {
 		{
 			name: 'og:url',
 			property: 'og:url',
-			content: `https://app.localista.ai/events/${data?.event.id}/workshops`,
+			content: `${PROD_DOMAIN}/events/${data?.event.id}/workshops`,
 		},
 	]
 }

@@ -21,6 +21,7 @@ import {redirectWithToast} from '~/utils/cookies/toast.server.ts'
 import {combineResponseInits, useIsPending} from '~/utils/misc'
 
 import {Logo} from '~/components/icons/logo'
+import {PROD_DOMAIN} from '~/root'
 import {validatePostRequest} from '~/utils/forms.server'
 
 export const meta: MetaFunction = ({matches}) => {
@@ -46,7 +47,7 @@ export const meta: MetaFunction = ({matches}) => {
 		{
 			name: 'og:url',
 			property: 'og:url',
-			content: 'https://app.localista.ai/login',
+			content: `${PROD_DOMAIN}/login`,
 		},
 	]
 }

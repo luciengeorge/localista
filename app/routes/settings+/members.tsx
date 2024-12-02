@@ -37,6 +37,7 @@ import {
 	TableRow,
 } from '~/components/ui/table.tsx'
 import {VerificationRow} from '~/components/verification_row.tsx'
+import {PROD_DOMAIN} from '~/root.tsx'
 
 export const oneHour = 60 * 60 // 1 hour in seconds
 
@@ -67,7 +68,7 @@ export const meta: MetaFunction = ({matches}) => {
 		{
 			name: 'og:url',
 			property: 'og:url',
-			content: 'https://app.localista.ai/settings/members',
+			content: `${PROD_DOMAIN}/settings/members`,
 		},
 	]
 }

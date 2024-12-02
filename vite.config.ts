@@ -3,6 +3,7 @@ import dsv from '@rollup/plugin-dsv'
 import {defineConfig} from 'vite'
 import {envOnlyMacros} from 'vite-env-only'
 import tsconfigPaths from 'vite-tsconfig-paths'
+import {PROD_DOMAIN} from '~/root'
 
 declare module '@remix-run/server-runtime' {
 	interface Future {
@@ -45,8 +46,14 @@ export default defineConfig({
 		dsv(),
 	],
 	build: {
-		sourcemap: process.env.NODE_ENV !== 'production',
+		sourcemap: 'hidden',
 		cssMinify: process.env.NODE_ENV === 'production',
+		rollupOptions: {
+			output: {
+				sourcemap: 'hidden',
+				sourcemapBaseUrl: PROD_DOMAIN,
+			},
+		},
 	},
 	resolve: {
 		alias: {

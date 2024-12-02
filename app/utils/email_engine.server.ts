@@ -1,6 +1,7 @@
 import {EmailAccountType} from '@prisma/client'
 import {parse} from 'date-fns'
 import {z} from 'zod'
+import {PROD_DOMAIN} from '~/root'
 import {setAppsignalError} from './appsignal.server'
 const BASE_URL =
 	process.env.NODE_ENV === 'production'
@@ -8,7 +9,7 @@ const BASE_URL =
 		: 'http://localhost:3000'
 const REDIRECT_URL =
 	process.env.NODE_ENV === 'production'
-		? 'https://app.localista.ai/auth/email/callback'
+		? `${PROD_DOMAIN}/auth/email/callback`
 		: 'http://localhost:3001/auth/email/callback'
 
 const AuthenticationFormLinkSchema = z.object({

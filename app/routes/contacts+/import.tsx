@@ -35,6 +35,7 @@ import {
 import {ErrorList} from '~/components/forms'
 import {Spinner} from '~/components/spinner'
 import {Button, buttonVariants} from '~/components/ui/button'
+import {PROD_DOMAIN} from '~/root'
 import {
 	UPLOAD_FILE_INTENT,
 	UploadFileSchema,
@@ -150,7 +151,7 @@ export const meta: MetaFunction<typeof loader> = ({matches}) => {
 		{
 			name: 'og:url',
 			property: 'og:url',
-			content: 'https://app.localista.ai/contacts/import',
+			content: `${PROD_DOMAIN}/contacts/import`,
 		},
 	]
 }
