@@ -31,7 +31,9 @@ jobs:
 
       # Build application to generate sourcemaps
       - name: Build application
-        run: npm run build
+        run: |
+          export NODE_OPTIONS="--max-old-space-size=8192"
+          npm run build
         env:
           DIRECT_URL: ${{ secrets.DIRECT_URL }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
