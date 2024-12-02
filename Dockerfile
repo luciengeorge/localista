@@ -66,5 +66,4 @@ RUN chmod +x /usr/local/bin/docker-entrypoint.sh
 
 # Start the server by default, this can be overwritten at runtime
 EXPOSE 8080
-ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
 CMD [ "npm", "run", "start" ]
