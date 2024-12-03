@@ -14,7 +14,6 @@ import {
 	Tooltip,
 	TooltipArrow,
 	TooltipContent,
-	TooltipProvider,
 	TooltipTrigger,
 } from './ui/tooltip'
 
@@ -48,137 +47,135 @@ export function EventFloatingMenu({
 							: 'left-[calc(var(--sidebar-width)_+_theme(spacing.4))] right-[theme(spacing.4)]',
 				)}
 			>
-				<TooltipProvider>
-					<Tooltip open={cancelled}>
-						<TooltipTrigger asChild>
-							<Menubar
-								className={cn(
-									'w-full sm:w-fit overflow-x-auto grid grid-cols-5 align-middle gap-2 sm:gap-8 shadow-xl px-1 sm:px-6',
-									className,
-									{'opacity-50': cancelled},
-								)}
-							>
-								{cancelled ? <div className="absolute inset-0 z-30" /> : null}
-								<MenubarMenu>
-									<MenubarTrigger asChild>
-										<Link
-											to={`/events/p/${eventId}`}
-											prefetch="intent"
-											target="_blank"
-											className="flex flex-col items-center justify-center gap-1 text-center cursor-pointer flex-1"
-										>
-											<PageIcon className="fill-primary size-10 sm:size-12" />
-											<span className="text-xs sm:text-sm">
-												Edit <br /> RSVP
-											</span>
-										</Link>
-									</MenubarTrigger>
-								</MenubarMenu>
-								<MenubarMenu>
-									<MenubarTrigger className="p-0 flex-1">
-										<NavLink
-											to={`/events/${eventId}/guests`}
-											prefetch="intent"
-											className={({isActive}) =>
-												cn(
-													'px-3 py-1 flex flex-col items-center justify-center gap-1 text-center cursor-pointer border rounded-sm border-transparent relative w-full',
-													isActive
-														? 'after:bg-primary after:absolute after:-bottom-1 after:inset-x-0 after:h-1 after:rounded-full'
-														: null,
-												)
-											}
-										>
-											<EnvelopePlusIcon className="fill-primary size-10 sm:size-12" />
-											<span className="text-xs sm:text-sm">
-												Guest <br /> List
-											</span>
-										</NavLink>
-									</MenubarTrigger>
-								</MenubarMenu>
-								<MenubarMenu>
-									<MenubarTrigger asChild>
-										<Link
-											to={`/events/${eventId}/workshops`}
-											prefetch="intent"
-											className={cn(
+				<Tooltip open={cancelled}>
+					<TooltipTrigger asChild>
+						<Menubar
+							className={cn(
+								'w-full sm:w-fit overflow-x-auto grid grid-cols-5 align-middle gap-2 sm:gap-8 shadow-xl px-1 sm:px-6',
+								className,
+								{'opacity-50': cancelled},
+							)}
+						>
+							{cancelled ? <div className="absolute inset-0 z-30" /> : null}
+							<MenubarMenu>
+								<MenubarTrigger asChild>
+									<Link
+										to={`/events/p/${eventId}`}
+										prefetch="intent"
+										target="_blank"
+										className="flex flex-col items-center justify-center gap-1 text-center cursor-pointer flex-1"
+									>
+										<PageIcon className="fill-primary size-10 sm:size-12" />
+										<span className="text-xs sm:text-sm">
+											Edit <br /> RSVP
+										</span>
+									</Link>
+								</MenubarTrigger>
+							</MenubarMenu>
+							<MenubarMenu>
+								<MenubarTrigger className="p-0 flex-1">
+									<NavLink
+										to={`/events/${eventId}/guests`}
+										prefetch="intent"
+										className={({isActive}) =>
+											cn(
 												'px-3 py-1 flex flex-col items-center justify-center gap-1 text-center cursor-pointer border rounded-sm border-transparent relative w-full',
-												pathname.includes('/workshops')
+												isActive
 													? 'after:bg-primary after:absolute after:-bottom-1 after:inset-x-0 after:h-1 after:rounded-full'
 													: null,
-											)}
-										>
-											<BroadcastIcon className="fill-primary size-10 sm:size-12" />
-											<span className="text-xs sm:text-sm">
-												Manage <br /> Workshops
-											</span>
-										</Link>
-									</MenubarTrigger>
-								</MenubarMenu>
-								<MenubarMenu>
-									<MenubarTrigger asChild disabled={guestCount === 0}>
-										<Link
-											to={`/events/${eventId}/campaign`}
-											prefetch="intent"
+											)
+										}
+									>
+										<EnvelopePlusIcon className="fill-primary size-10 sm:size-12" />
+										<span className="text-xs sm:text-sm">
+											Guest <br /> List
+										</span>
+									</NavLink>
+								</MenubarTrigger>
+							</MenubarMenu>
+							<MenubarMenu>
+								<MenubarTrigger asChild>
+									<Link
+										to={`/events/${eventId}/workshops`}
+										prefetch="intent"
+										className={cn(
+											'px-3 py-1 flex flex-col items-center justify-center gap-1 text-center cursor-pointer border rounded-sm border-transparent relative w-full',
+											pathname.includes('/workshops')
+												? 'after:bg-primary after:absolute after:-bottom-1 after:inset-x-0 after:h-1 after:rounded-full'
+												: null,
+										)}
+									>
+										<BroadcastIcon className="fill-primary size-10 sm:size-12" />
+										<span className="text-xs sm:text-sm">
+											Manage <br /> Workshops
+										</span>
+									</Link>
+								</MenubarTrigger>
+							</MenubarMenu>
+							<MenubarMenu>
+								<MenubarTrigger asChild disabled={guestCount === 0}>
+									<Link
+										to={`/events/${eventId}/campaign`}
+										prefetch="intent"
+										className={cn(
+											'px-3 py-1 flex flex-col items-center justify-center gap-1 text-center cursor-pointer border rounded-sm border-transparent relative w-full',
+											{
+												'cursor-not-allowed !opacity-50': guestCount === 0,
+												'after:bg-primary after:absolute after:-bottom-1 after:inset-x-0 after:h-1 after:rounded-full':
+													pathname.includes('/campaign'),
+											},
+										)}
+									>
+										<RocketIcon
 											className={cn(
-												'px-3 py-1 flex flex-col items-center justify-center gap-1 text-center cursor-pointer border rounded-sm border-transparent relative w-full',
-												{
-													'cursor-not-allowed !opacity-50': guestCount === 0,
-													'after:bg-primary after:absolute after:-bottom-1 after:inset-x-0 after:h-1 after:rounded-full':
-														pathname.includes('/campaign'),
-												},
+												'[&>path#fire]:fill-secondary-200 size-10 sm:size-12',
+												guestCount > 0 ? '[&>path#fire]:fill-primary' : null,
 											)}
-										>
-											<RocketIcon
-												className={cn(
-													'[&>path#fire]:fill-secondary-200 size-10 sm:size-12',
-													guestCount > 0 ? '[&>path#fire]:fill-primary' : null,
-												)}
-											/>
-											<span className="text-xs sm:text-sm">
-												Send <br /> invitations
-											</span>
-										</Link>
-									</MenubarTrigger>
-								</MenubarMenu>
-								<MenubarMenu>
-									<MenubarTrigger asChild disabled={guestCount === 0}>
-										<Link
-											to={`/events/${eventId}/dashboard`}
-											prefetch="intent"
+										/>
+										<span className="text-xs sm:text-sm">
+											Send <br /> invitations
+										</span>
+									</Link>
+								</MenubarTrigger>
+							</MenubarMenu>
+							<MenubarMenu>
+								<MenubarTrigger asChild disabled={guestCount === 0}>
+									<Link
+										to={`/events/${eventId}/dashboard`}
+										prefetch="intent"
+										className={cn(
+											'px-3 py-1 flex flex-col items-center justify-center gap-1 text-center cursor-pointer border rounded-sm border-transparent relative w-full',
+											{
+												'cursor-not-allowed !opacity-50': guestCount === 0,
+												'after:bg-primary after:absolute after:-bottom-1 after:inset-x-0 after:h-1 after:rounded-full':
+													pathname.includes('/dashboard'),
+											},
+										)}
+									>
+										<DashboardIcon
 											className={cn(
-												'px-3 py-1 flex flex-col items-center justify-center gap-1 text-center cursor-pointer border rounded-sm border-transparent relative w-full',
-												{
-													'cursor-not-allowed !opacity-50': guestCount === 0,
-													'after:bg-primary after:absolute after:-bottom-1 after:inset-x-0 after:h-1 after:rounded-full':
-														pathname.includes('/dashboard'),
-												},
+												'[&>path.graphLine]:stroke-white [&>path#background]:fill-secondary-200 size-10 sm:size-12',
+												guestCount > 0
+													? '[&>path.graphLine]:stroke-white [&>path#background]:fill-primary'
+													: null,
 											)}
-										>
-											<DashboardIcon
-												className={cn(
-													'[&>path.graphLine]:stroke-white [&>path#background]:fill-secondary-200 size-10 sm:size-12',
-													guestCount > 0
-														? '[&>path.graphLine]:stroke-white [&>path#background]:fill-primary'
-														: null,
-												)}
-											/>
-											<span className="text-xs sm:text-sm">
-												Analytics <br /> Dashboard
-											</span>
-										</Link>
-									</MenubarTrigger>
-								</MenubarMenu>
-							</Menubar>
-						</TooltipTrigger>
-						<TooltipContent
-							side="top"
-							className="border-black lg:hidden flex items-center gap-2"
-						>
-							<TooltipArrow className="fill-black" width={20} height={10} />
-							<LockIcon /> Event cancelled
-						</TooltipContent>
-					</Tooltip>
-				</TooltipProvider>
+										/>
+										<span className="text-xs sm:text-sm">
+											Analytics <br /> Dashboard
+										</span>
+									</Link>
+								</MenubarTrigger>
+							</MenubarMenu>
+						</Menubar>
+					</TooltipTrigger>
+					<TooltipContent
+						side="top"
+						className="border-black lg:hidden flex items-center gap-2"
+					>
+						<TooltipArrow className="fill-black" width={20} height={10} />
+						<LockIcon /> Event cancelled
+					</TooltipContent>
+				</Tooltip>
 			</div>
 		</>
 	)

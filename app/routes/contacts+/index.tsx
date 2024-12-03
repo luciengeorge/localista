@@ -79,6 +79,7 @@ export const serialize = createSerializer({
 	contactId: parseAsString,
 	edit: parseAsBoolean.withDefault(false),
 	new: parseAsBoolean.withDefault(false),
+	q: parseAsString,
 })
 
 export const ContactsActionSchema = z.object({

@@ -1,10 +1,5 @@
 import {parseWithZod} from '@conform-to/zod'
-import {
-	type ActionFunctionArgs,
-	data,
-	type LoaderFunctionArgs,
-	redirect,
-} from '@remix-run/node'
+import {type ActionFunctionArgs, data} from '@remix-run/node'
 import {z} from 'zod'
 
 import {requireUser} from '~/utils/auth.server'
@@ -19,11 +14,6 @@ export const BulkDeleteGuestsSchema = z.object({
 	eventId: z.string(),
 	ids: z.array(z.string()),
 })
-
-export async function loader({request}: LoaderFunctionArgs) {
-	await requireUser(request)
-	return redirect('/events')
-}
 
 export async function action({request}: ActionFunctionArgs) {
 	await requireUser(request)

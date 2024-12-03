@@ -14,8 +14,8 @@ export function ContactNew({
 	const {pathname} = useLocation()
 
 	return (
-		<div className="flex items-start w-full">
-			<div className="mt-3 sm:mt-0 text-left w-full">
+		<div className="w-full h-full flex flex-col">
+			<div className="text-left w-full h-full flex flex-col">
 				<div className="sm:flex sm:items-center">
 					<div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-secondary-100 sm:mx-0">
 						<UserAdd01Icon
@@ -32,7 +32,7 @@ export function ContactNew({
 					</div>
 				</div>
 
-				<div className="mt-2">
+				<div className="mt-2 grow overflow-y-auto">
 					<Suspense
 						fallback={
 							<div className="grid grid-cols-1 md:grid-cols-2 gap-10">

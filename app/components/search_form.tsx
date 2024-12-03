@@ -1,6 +1,6 @@
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint} from '@conform-to/zod'
-import {MultiplicationSignIcon} from '@hugeicons/react'
+import {Cancel01Icon} from '@hugeicons/react'
 import {Form, useNavigate} from '@remix-run/react'
 import {useQueryState} from 'nuqs'
 import {useRef} from 'react'
@@ -91,7 +91,8 @@ export function SearchForm({
 						className="z-10 absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-destructive transition-colors"
 						onClick={clearSearch}
 					>
-						<MultiplicationSignIcon className="size-4" />
+						<span className="sr-only">Clear search</span>
+						<Cancel01Icon className="size-4" />
 					</button>
 				) : null}
 			</div>

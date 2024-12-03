@@ -33,7 +33,7 @@ export function EventCard({
 
 	return (
 		<Link
-			className="text-left hover:scale-105 hover:shadow-xl rounded-xl transition-transform transform-gpu"
+			className="text-left hover:shadow rounded-xl transition-transform transform-gpu"
 			to={`/events/${event.id}`}
 		>
 			<Card>

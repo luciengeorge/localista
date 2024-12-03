@@ -9,7 +9,7 @@ import {
 } from '@headlessui/react'
 import {
 	Calendar02Icon,
-	MultiplicationSignIcon,
+	Cancel01Icon,
 	Tick02Icon,
 	UnfoldMoreIcon,
 } from '@hugeicons/react'
@@ -559,7 +559,8 @@ export function CalendarField({
 					</PopoverTrigger>
 					{dateField.value && showClearButton ? (
 						<button type="button" onClick={() => dateField.change(undefined)}>
-							<MultiplicationSignIcon className="size-4 text-muted hover:text-destructive transition-colors" />
+							<span className="sr-only">clear date</span>
+							<Cancel01Icon className="size-4 text-muted hover:text-destructive transition-colors" />
 						</button>
 					) : null}
 				</div>
