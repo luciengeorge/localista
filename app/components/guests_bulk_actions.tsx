@@ -1,9 +1,10 @@
 import {UserAdd01Icon, UserMinus01Icon} from '@hugeicons/react'
 import {Link, useFetcher} from '@remix-run/react'
+import {useQueryState} from 'nuqs'
 import {useCallback} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
+import {type action as guestsAction} from '~/routes/api+/guests+/route'
 import {serialize} from '~/routes/contacts+'
-import {type action as guestsAction} from '~/routes/guests+/index'
 import {
 	Menubar,
 	MenubarContent,
@@ -32,7 +33,7 @@ export function GuestsBulkActions({
 			}
 			fetcher.submit(formData, {
 				method: 'POST',
-				action: '/guests',
+				action: '/api/guests',
 			})
 		},
 		[csrfToken, eventId, fetcher, selectedGuestIds],
@@ -41,6 +42,7 @@ export function GuestsBulkActions({
 		redirectTo: `/events/${eventId}/guests`,
 	})
 	const contactsPath = ['/contacts', searchParams.toString()].join('?')
+	const [query] = useQueryState('q')
 
 	return (
 		<div className="flex items-center sm:justify-center h-9">
@@ -51,7 +53,7 @@ export function GuestsBulkActions({
 					</MenubarTrigger>
 					<MenubarContent>
 						<MenubarItem asChild className="cursor-pointer">
-							<Link to={serialize({new: true})}>Add Manually</Link>
+							<Link to={serialize({new: true, q: query})}>Add Manually</Link>
 						</MenubarItem>
 						<MenubarItem asChild className="cursor-pointer">
 							<Link to={contactsPath}>Add from CRM</Link>

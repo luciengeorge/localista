@@ -62,6 +62,7 @@ export function GuestDetailsSheet({
 	const [guestId] = useQueryState('guestId')
 	const [editParam] = useQueryState('edit', parseAsBoolean)
 	const [tab] = useQueryState('tab', {defaultValue: TabsSchema.Values.invited})
+	const [query] = useQueryState('q')
 	const [noteCreateMode] = useQueryState('noteCreateMode', parseAsBoolean)
 	const navigate = useNavigate()
 	const fetcher = useFetcher<typeof guestLoader>()
@@ -189,9 +190,9 @@ export function GuestDetailsSheet({
 		) {
 			// TODO workaround to reset fetcher
 			notGoingFetcher.submit({}, {action: '/api/fetcher/reset', method: 'POST'})
-			serialize({guestId: null, tab})
+			serialize({guestId: null, tab, q: query})
 		}
-	}, [notGoingFetcher, tab])
+	}, [notGoingFetcher, query, tab])
 
 	useEffect(() => {
 		if (
@@ -200,16 +201,16 @@ export function GuestDetailsSheet({
 		) {
 			// TODO workaround to reset fetcher
 			checkInFetcher.submit({}, {action: '/api/fetcher/reset', method: 'POST'})
-			serialize({guestId: null, tab})
+			serialize({guestId: null, tab, q: query})
 		}
-	}, [checkInFetcher, guestId, tab])
+	}, [checkInFetcher, guestId, query, tab])
 
 	return (
 		<Sheet
 			open={Boolean(guestId)}
 			onOpenChange={open => {
 				if (!open) {
-					navigate(serialize({tab}))
+					navigate(serialize({tab, q: query}))
 				}
 			}}
 		>
@@ -266,6 +267,7 @@ export function GuestDetailsSheet({
 																	guestId: guest?.id,
 																	detailsTab: currentTab,
 																	tab,
+																	q: query,
 																})}
 																className={buttonVariants({variant: 'default'})}
 															>

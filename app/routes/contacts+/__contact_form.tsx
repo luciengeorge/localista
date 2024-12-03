@@ -55,6 +55,7 @@ import {
 } from '~/components/ui/select'
 import {Separator} from '~/components/ui/separator'
 import {SheetFooter} from '~/components/ui/sheet'
+import {Switch} from '~/components/ui/switch'
 import {CustomFieldFormDataSchema} from '~/routes/customFields+'
 import {serialize as guestSerialize} from '~/routes/events+/$id+/guests'
 import {captureError} from '~/utils/appsignal.client'
@@ -82,7 +83,10 @@ export const CustomFieldSchema = z.object({
 })
 
 export const ContactFormSchema = z.object({
-	preferredCommunicationChannel: z.nativeEnum(Channel),
+	preferredCommunicationChannel: z
+		.nativeEnum(Channel)
+		.optional()
+		.default(Channel.EMAIL),
 	email: EmailSchema,
 	firstName: z.string(),
 	lastName: z.string(),
@@ -93,6 +97,10 @@ export const ContactFormSchema = z.object({
 	customFields: z.array(CustomFieldSchema),
 	eventId: z.string().optional(),
 	contactId: z.string().optional(),
+	checkIn: z
+		.string()
+		.optional()
+		.transform(value => value === 'true'),
 })
 
 export type EditableContact = Omit<
@@ -284,8 +292,15 @@ export const action = serverOnly$(async function ({
 			},
 		)
 	}
-	const {id, customFields, eventId, contactId, event, ...rest} =
-		submission.value
+	const {
+		id,
+		customFields,
+		eventId,
+		contactId,
+		event,
+		checkIn: shouldCheckIn,
+		...rest
+	} = submission.value
 	await prisma
 		.$transaction(async tx => {
 			const contact = await tx.contact
@@ -315,8 +330,9 @@ export const action = serverOnly$(async function ({
 					})
 				})
 
+			console.log({checkIn: shouldCheckIn})
 			if (contact?.id && event?.id) {
-				await tx.guest.upsert({
+				const guest = await tx.guest.upsert({
 					where: {
 						eventId_contactId: {
 							eventId: event.id,
@@ -331,7 +347,26 @@ export const action = serverOnly$(async function ({
 					update: {
 						channel: Channel.EMAIL,
 					},
+					select: {
+						id: true,
+						eventCheckIns: {select: {checkedInAt: true, checkedOutAt: true}},
+					},
 				})
+				const existingCheckIn = shouldCheckIn
+					? guest.eventCheckIns.find(
+							checkIn => checkIn.checkedInAt && !checkIn.checkedOutAt,
+						)
+					: null
+				if (shouldCheckIn && !existingCheckIn) {
+					await prisma.eventCheckIn.create({
+						data: {
+							guestId: guest.id,
+							eventId: event.id,
+							checkedInAt: new Date(),
+							checkedOutAt: null,
+						},
+					})
+				}
 			}
 
 			await Promise.all(
@@ -385,9 +420,11 @@ export const action = serverOnly$(async function ({
 export function ContactForm({
 	contact,
 	clientCustomFields,
+	minimal = false,
 }: {
 	contact?: EditableContact
 	clientCustomFields?: EditableContact['client']['customFields']
+	minimal?: boolean
 }) {
 	const key = useId()
 	const fetcher = useFetcher<typeof action>({key})
@@ -401,7 +438,9 @@ export function ContactForm({
 	const [tabParam] = useQueryState('tab')
 	const [contactIdParam] = useQueryState('contactId')
 	const [detailsTabParam] = useQueryState('detailsTab')
+	const [query] = useQueryState('q')
 	const [form, fields] = useForm({
+		id: contact?.id ? `contact-${contact.id}` : 'contact-new',
 		constraint: getZodConstraint(ContactFormSchema),
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: ContactFormSchema})
@@ -464,8 +503,8 @@ export function ContactForm({
 	})
 
 	const isPending =
-		(fetcher.state !== 'idle' && fetcher.formAction === '/api/contacts/new') ||
-		(fetcher.state !== 'idle' &&
+		fetcher.state !== 'idle' &&
+		(fetcher.formAction === '/api/contacts/new' ||
 			fetcher.formAction === `/api/contacts/${contact?.id}/edit`)
 	const isLoading = useSpinDelay(isPending)
 	const navigate = useNavigate()
@@ -474,6 +513,7 @@ export function ContactForm({
 	const preferredCommunicationChannelField = useInputControl(
 		fields.preferredCommunicationChannel,
 	)
+	const checkInField = useInputControl(fields.checkIn)
 	const customFields = fields.customFields.getFieldList()
 
 	useEffect(() => {
@@ -484,6 +524,7 @@ export function ContactForm({
 						tab: tabParam,
 						guestId: guestIdParam,
 						detailsTab: detailsTabParam,
+						q: query,
 					}),
 				)
 			} else {
@@ -505,6 +546,7 @@ export function ContactForm({
 		isGuest,
 		navigate,
 		newParam,
+		query,
 		tabParam,
 	])
 
@@ -517,7 +559,7 @@ export function ContactForm({
 			{...getFormProps(form)}
 			className="flex flex-col h-full"
 		>
-			<div className="grow overflow-y-auto">
+			<div className="grow overflow-y-auto px-1">
 				<AuthenticityTokenInput />
 				<HoneypotInputs />
 				<input
@@ -537,71 +579,75 @@ export function ContactForm({
 						defaultValue={contact.id}
 					/>
 				) : null}
-				<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
-					<div className="order-2 md:order-1">
-						<Label htmlFor={fields.preferredCommunicationChannel.id}>
-							Preferred Communication Channel
-						</Label>
-						<div className="mt-2">
-							<Select
-								onValueChange={preferredCommunicationChannelField.change}
-								value={preferredCommunicationChannelField.value}
-							>
-								<SelectTrigger
-									className={cn({
-										'!bg-[#b1d599] !border-[#62b02f] !outline-none !ring-0':
-											preferredCommunicationChannelField.value ===
-											Channel.WHATSAPP,
-										'!bg-[#f1ad93] !border-[#d25000] !outline-none !ring-0':
-											preferredCommunicationChannelField.value ===
-											Channel.EMAIL,
-										'!bg-[#eaaccd] !border-[#ca87b4] !outline-none !ring-0':
-											preferredCommunicationChannelField.value ===
-											Channel.INSTAGRAM,
-										'!bg-[#2aa8eb] !border-[#2a54eb] !outline-none !ring-0':
-											preferredCommunicationChannelField.value ===
-											Channel.TELEGRAM,
-										'!bg-[#6faed9] !border-[#0b66c2] !outline-none !ring-0':
-											preferredCommunicationChannelField.value ===
-											Channel.LINKEDIN,
-									})}
+				{minimal ? null : (
+					<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
+						<div className="order-2 md:order-1">
+							<Label htmlFor={fields.preferredCommunicationChannel.id}>
+								Preferred Communication Channel
+							</Label>
+							<div className="mt-2">
+								<Select
+									onValueChange={preferredCommunicationChannelField.change}
+									value={preferredCommunicationChannelField.value}
 								>
-									<SelectValue placeholder="Select a verified email to display" />
-								</SelectTrigger>
-								<SelectContent>
-									{channelValues.map(channel => (
-										<SelectItem
-											className="text-secondary-950 group"
-											value={channel}
-											key={channel}
-										>
-											<div className="flex items-center gap-4">
-												<div
-													className={cn('size-4 rounded-full', {
-														'bg-[#62b02f]': channel === Channel.WHATSAPP,
-														'bg-[#d25000]': channel === Channel.EMAIL,
-														'bg-[#ca87b4]': channel === Channel.INSTAGRAM,
-														'bg-[#2a54eb]': channel === Channel.TELEGRAM,
-														'bg-[#0b66c2]': channel === Channel.LINKEDIN,
-													})}
-												/>{' '}
-												<span className="text-secondary-950">{channel}</span>
-											</div>
-										</SelectItem>
-									))}
-								</SelectContent>
-							</Select>
+									<SelectTrigger
+										className={cn({
+											'!bg-[#b1d599] !border-[#62b02f] !outline-none !ring-0':
+												preferredCommunicationChannelField.value ===
+												Channel.WHATSAPP,
+											'!bg-[#f1ad93] !border-[#d25000] !outline-none !ring-0':
+												preferredCommunicationChannelField.value ===
+												Channel.EMAIL,
+											'!bg-[#eaaccd] !border-[#ca87b4] !outline-none !ring-0':
+												preferredCommunicationChannelField.value ===
+												Channel.INSTAGRAM,
+											'!bg-[#2aa8eb] !border-[#2a54eb] !outline-none !ring-0':
+												preferredCommunicationChannelField.value ===
+												Channel.TELEGRAM,
+											'!bg-[#6faed9] !border-[#0b66c2] !outline-none !ring-0':
+												preferredCommunicationChannelField.value ===
+												Channel.LINKEDIN,
+										})}
+									>
+										<SelectValue placeholder="Select a verified email to display" />
+									</SelectTrigger>
+									<SelectContent>
+										{channelValues.map(channel => (
+											<SelectItem
+												className="text-secondary-950 group"
+												value={channel}
+												key={channel}
+											>
+												<div className="flex items-center gap-4">
+													<div
+														className={cn('size-4 rounded-full', {
+															'bg-[#62b02f]': channel === Channel.WHATSAPP,
+															'bg-[#d25000]': channel === Channel.EMAIL,
+															'bg-[#ca87b4]': channel === Channel.INSTAGRAM,
+															'bg-[#2a54eb]': channel === Channel.TELEGRAM,
+															'bg-[#0b66c2]': channel === Channel.LINKEDIN,
+														})}
+													/>{' '}
+													<span className="text-secondary-950">{channel}</span>
+												</div>
+											</SelectItem>
+										))}
+									</SelectContent>
+								</Select>
+							</div>
+							<InputErrorWrapper>
+								<ErrorList
+									errors={fields.preferredCommunicationChannel.errors}
+								/>
+							</InputErrorWrapper>
 						</div>
-						<InputErrorWrapper>
-							<ErrorList errors={fields.preferredCommunicationChannel.errors} />
-						</InputErrorWrapper>
+						<div className="flex items-center justify-center order-1 md:order-2">
+							{contact ? (
+								<ContactAvatar contact={contact} className="size-20" />
+							) : null}
+						</div>
 					</div>
-					<div className="flex items-center justify-center order-1 md:order-2">
-						{contact ? (
-							<ContactAvatar contact={contact} className="size-20" />
-						) : null}
-					</div>
-				</div>
+				)}
 				<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
 					<Field
 						inputProps={{
@@ -641,36 +687,10 @@ export function ContactForm({
 						}}
 						errors={fields.email.errors}
 					/>
-					<Field
-						inputProps={{
-							...getInputProps(fields.instagramHandle, {
-								type: 'text',
-							}),
-						}}
-						labelProps={{
-							htmlFor: fields.instagramHandle.id,
-							children: 'Instagram Handle',
-						}}
-						errors={fields.instagramHandle.errors}
-						prefix={<AtIcon className="size-5 text-primary" />}
-					/>
-				</div>
-				<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
-					<Field
-						inputProps={{
-							...getInputProps(fields.birthdate, {
-								type: 'date',
-							}),
-							placeholder: '1999-01-01',
-						}}
-						labelProps={{
-							htmlFor: fields.birthdate.id,
-							children: 'Birthdate',
-						}}
-						errors={fields.birthdate.errors}
-					/>
 					<div>
-						<Label htmlFor={fields.phone.id}>Phone</Label>
+						<div className="min-h-7">
+							<Label htmlFor={fields.phone.id}>Phone</Label>
+						</div>
 						<PhoneInput
 							{...getInputProps(fields.phone, {type: 'text'})}
 							onChange={phoneField.change}
@@ -683,51 +703,104 @@ export function ContactForm({
 						</InputErrorWrapper>
 					</div>
 				</div>
-				<TextareaField
-					textareaProps={{
-						...getTextareaProps(fields.description),
-						className: 'resize-none',
-						placeholder: 'Jot something down here...',
-					}}
-					labelProps={{
-						htmlFor: fields.description.id,
-						children: 'Bio',
-					}}
-					errors={fields.description.errors}
-				/>
-				{customFields.length > 0 ? (
+				{minimal ? null : (
 					<>
-						<Separator className="mb-3" />
-						<h3 className="text-sm text-muted-foreground font-semibold">
-							Custom fields
-						</h3>
-						{customFields.map(customField => (
-							<ContactCustomFieldFieldset
-								key={customField.key}
-								config={customField}
+						<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
+							<Field
+								inputProps={{
+									...getInputProps(fields.birthdate, {
+										type: 'date',
+									}),
+									placeholder: '1999-01-01',
+								}}
+								labelProps={{
+									htmlFor: fields.birthdate.id,
+									children: 'Birthdate',
+								}}
+								errors={fields.birthdate.errors}
 							/>
-						))}
+							<Field
+								inputProps={{
+									...getInputProps(fields.instagramHandle, {
+										type: 'text',
+									}),
+								}}
+								labelProps={{
+									htmlFor: fields.instagramHandle.id,
+									children: 'Instagram Handle',
+								}}
+								errors={fields.instagramHandle.errors}
+								prefix={<AtIcon className="size-5 text-primary" />}
+							/>
+						</div>
+						<TextareaField
+							textareaProps={{
+								...getTextareaProps(fields.description),
+								className: 'resize-none',
+								placeholder: 'Jot something down here...',
+							}}
+							labelProps={{
+								htmlFor: fields.description.id,
+								children: 'Bio',
+							}}
+							errors={fields.description.errors}
+						/>
+						{customFields.length > 0 ? (
+							<>
+								<Separator className="mb-3" />
+								<h3 className="text-sm text-muted-foreground font-semibold">
+									Custom fields
+								</h3>
+								{customFields.map(customField => (
+									<ContactCustomFieldFieldset
+										key={customField.key}
+										config={customField}
+									/>
+								))}
+							</>
+						) : null}
+					</>
+				)}
+				{!contact?.id && eventId ? (
+					<>
+						<div className="flex items-center gap-2">
+							<input
+								{...getInputProps(fields.checkIn, {type: 'hidden'})}
+								defaultValue={checkInField.value}
+							/>
+							<Switch
+								checked={checkInField.value === 'true'}
+								onCheckedChange={value => checkInField.change(value.toString())}
+							/>
+							<Label>Check them in?</Label>
+						</div>
+						<InputErrorWrapper>
+							<ErrorList errors={fields.checkIn.errors} />
+						</InputErrorWrapper>
 					</>
 				) : null}
 			</div>
-			<SheetFooter className="mt-3 shrink-0">
+			<SheetFooter className="mt-3 shrink-0 px-1">
 				<div className="flex justify-end gap-3">
-					<Link
-						className="inline-flex justify-center items-center rounded-md bg-white px-3 py-2 text-sm font-semibold !text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:col-start-1 sm:mt-0"
-						to={
-							isGuest
-								? guestSerialize({
-										tab: tabParam,
-										guestId: guestIdParam,
-										detailsTab: detailsTabParam,
-									})
-								: newParam
-									? serialize({})
-									: serialize({contactId: contactIdParam})
-						}
-					>
-						Cancel
-					</Link>
+					{minimal ? null : (
+						<Link
+							className="inline-flex justify-center items-center rounded-md bg-white px-3 py-2 text-sm font-semibold !text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:col-start-1 sm:mt-0"
+							to={
+								isGuest
+									? guestSerialize({
+											tab: tabParam,
+											guestId: guestIdParam,
+											detailsTab: detailsTabParam,
+											q: query,
+										})
+									: newParam
+										? serialize({q: query})
+										: serialize({contactId: contactIdParam, q: query})
+							}
+						>
+							Cancel
+						</Link>
+					)}
 					<Button
 						disabled={isPending}
 						className="transition-all"
@@ -740,7 +813,7 @@ export function ContactForm({
 								: 'primary'
 						}
 					>
-						{contact ? 'Save' : 'Add'}{' '}
+						{contact ? 'Save' : 'Add'} {eventId ? 'guest' : 'contact'}
 						<AnimatePresence>
 							{isLoading ? (
 								<motion.div

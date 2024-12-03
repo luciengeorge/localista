@@ -44,12 +44,7 @@ import {
 	SelectValue,
 } from '~/components/ui/select'
 import {Tabs, TabsContent, TabsList, TabsTrigger} from '~/components/ui/tabs'
-import {
-	Tooltip,
-	TooltipContent,
-	TooltipProvider,
-	TooltipTrigger,
-} from '~/components/ui/tooltip'
+import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {WorkshopGuestCard} from '~/components/workshop_guest_card'
 import {type action as toggleGuestAction} from '~/routes/api+/workshopSessions+/$id.toggleGuest'
 import {requireUser} from '~/utils/auth.server'
@@ -369,72 +364,69 @@ export default function SessionRoute() {
 					{session.workshop.title} - Session {sessionNumber}
 				</H1>
 				<div className="flex items-center gap-x-2">
-					<TooltipProvider>
-						<Tooltip>
-							<TooltipTrigger asChild>
-								<Button
-									type="button"
-									variant="ghost"
-									className="px-0"
-									onClick={() => setQrScannerOpen(true)}
-								>
-									<QrCodeIcon className="w-[32px] h-auto aspect-square text-primary" />
-								</Button>
-							</TooltipTrigger>
-							<TooltipContent>Use Guest Pass Scanner</TooltipContent>
-						</Tooltip>
-					</TooltipProvider>
-					<TooltipProvider>
-						<Tooltip>
-							<TooltipTrigger>
-								<DropdownMenu>
-									<DropdownMenuTrigger>
-										<Button
-											type="button"
-											variant="ghost"
-											size="icon"
-											className="p-0 hover:bg-accent group focus:outline-none text-xs"
+					<Tooltip>
+						<TooltipTrigger asChild>
+							<Button
+								type="button"
+								variant="ghost"
+								className="px-0"
+								onClick={() => setQrScannerOpen(true)}
+							>
+								<QrCodeIcon className="w-[32px] h-auto aspect-square text-primary" />
+							</Button>
+						</TooltipTrigger>
+						<TooltipContent>Use Guest Pass Scanner</TooltipContent>
+					</Tooltip>
+
+					<Tooltip>
+						<TooltipTrigger>
+							<DropdownMenu>
+								<DropdownMenuTrigger>
+									<Button
+										type="button"
+										variant="ghost"
+										size="icon"
+										className="p-0 hover:bg-accent group focus:outline-none text-xs"
+									>
+										<span className="sr-only">options</span>
+										<MoreVerticalCircle01Icon className="size-6" />
+									</Button>
+								</DropdownMenuTrigger>
+								<DropdownMenuContent>
+									<DropdownMenuItem
+										asChild
+										className="w-full flex items-center justify-between"
+									>
+										<Link
+											to={`/events/${session.workshop.event.id}/workshops/${session.workshop.id}/sessions/${session.id}/edit?number=${sessionNumber}&workshop=${session.workshop.id}&tab=${tab ?? 'guests'}`}
 										>
-											<span className="sr-only">options</span>
-											<MoreVerticalCircle01Icon className="size-6" />
-										</Button>
-									</DropdownMenuTrigger>
-									<DropdownMenuContent>
-										<DropdownMenuItem
-											asChild
-											className="w-full flex items-center justify-between"
-										>
-											<Link
-												to={`/events/${session.workshop.event.id}/workshops/${session.workshop.id}/sessions/${session.id}/edit?number=${sessionNumber}&workshop=${session.workshop.id}&tab=${tab ?? 'guests'}`}
-											>
-												<span>Edit</span>
-												<PencilEdit01Icon className="size-4" />
-											</Link>
-										</DropdownMenuItem>
-										<DropdownMenuItem asChild>
-											<ConfirmDialog
-												title="Delete Session?"
-												description="Are you sure you want to delete this workshop session? This action
+											<span>Edit</span>
+											<PencilEdit01Icon className="size-4" />
+										</Link>
+									</DropdownMenuItem>
+									<DropdownMenuItem asChild>
+										<ConfirmDialog
+											title="Delete Session?"
+											description="Are you sure you want to delete this workshop session? This action
                   is permanent and cannot be undone."
-												variant="destructive"
-												onConfirm={deleteSubmit}
+											variant="destructive"
+											onConfirm={deleteSubmit}
+										>
+											<Button
+												variant="ghost"
+												type="button"
+												className="!text-destructive w-full flex items-center justify-between px-2 py-1.5"
 											>
-												<Button
-													variant="ghost"
-													type="button"
-													className="!text-destructive w-full flex items-center justify-between px-2 py-1.5"
-												>
-													<span>Delete</span>
-													<Delete02Icon className="size-4" />
-												</Button>
-											</ConfirmDialog>
-										</DropdownMenuItem>
-									</DropdownMenuContent>
-								</DropdownMenu>
-							</TooltipTrigger>
-							<TooltipContent align="start">View options</TooltipContent>
-						</Tooltip>
-					</TooltipProvider>
+												<span>Delete</span>
+												<Delete02Icon className="size-4" />
+											</Button>
+										</ConfirmDialog>
+									</DropdownMenuItem>
+								</DropdownMenuContent>
+							</DropdownMenu>
+						</TooltipTrigger>
+						<TooltipContent align="start">View options</TooltipContent>
+					</Tooltip>
 				</div>
 			</div>
 

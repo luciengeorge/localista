@@ -17,12 +17,7 @@ import {
 	DialogTitle,
 } from './ui/dialog'
 import {Input} from './ui/input'
-import {
-	Tooltip,
-	TooltipContent,
-	TooltipProvider,
-	TooltipTrigger,
-} from './ui/tooltip'
+import {Tooltip, TooltipContent, TooltipTrigger} from './ui/tooltip'
 
 export function ShareEventDialog() {
 	const {event, client} = useLoaderData<typeof eventLoader>()
@@ -80,16 +75,15 @@ export function ShareEventDialog() {
 						readOnly
 						ref={inputRef}
 					/>
-					<TooltipProvider>
-						<Tooltip open={copied}>
-							<TooltipTrigger asChild>
-								<Button type="button" onClick={copyToClipboard}>
-									Copy
-								</Button>
-							</TooltipTrigger>
-							<TooltipContent>Copied</TooltipContent>
-						</Tooltip>
-					</TooltipProvider>
+
+					<Tooltip open={copied}>
+						<TooltipTrigger asChild>
+							<Button type="button" onClick={copyToClipboard}>
+								Copy
+							</Button>
+						</TooltipTrigger>
+						<TooltipContent>Copied</TooltipContent>
+					</Tooltip>
 				</div>
 				<DialogFooter className="!flex-col gap-1">
 					<div className="flex items-center justify-between">
@@ -103,36 +97,33 @@ export function ShareEventDialog() {
 						</Link>
 					</div>
 					<div className="flex gap-1 !ml-0">
-						<TooltipProvider>
-							<Tooltip>
-								<TooltipTrigger asChild>
-									<Link
-										to={`https://wa.me/?text=${prefilledText}`}
-										target="_blank"
-										className="flex flex-col items-center justify-between gap-1 h-full"
-									>
-										<WhatsappIcon className="size-12" />
-										<span className="text-sm">WhatsApp</span>
-									</Link>
-								</TooltipTrigger>
-								<TooltipContent>Share on WhatsApp</TooltipContent>
-							</Tooltip>
-						</TooltipProvider>
-						<TooltipProvider>
-							<Tooltip>
-								<TooltipTrigger asChild>
-									<Link
-										to={`sms:?body=${prefilledText}`}
-										target="_blank"
-										className="flex flex-col items-center justify-between gap-1 h-full"
-									>
-										<SmsIcon className="size-12" />
-										<span className="text-sm">SMS</span>
-									</Link>
-								</TooltipTrigger>
-								<TooltipContent>Share via SMS</TooltipContent>
-							</Tooltip>
-						</TooltipProvider>
+						<Tooltip>
+							<TooltipTrigger asChild>
+								<Link
+									to={`https://wa.me/?text=${prefilledText}`}
+									target="_blank"
+									className="flex flex-col items-center justify-between gap-1 h-full"
+								>
+									<WhatsappIcon className="size-12" />
+									<span className="text-sm">WhatsApp</span>
+								</Link>
+							</TooltipTrigger>
+							<TooltipContent>Share on WhatsApp</TooltipContent>
+						</Tooltip>
+
+						<Tooltip>
+							<TooltipTrigger asChild>
+								<Link
+									to={`sms:?body=${prefilledText}`}
+									target="_blank"
+									className="flex flex-col items-center justify-between gap-1 h-full"
+								>
+									<SmsIcon className="size-12" />
+									<span className="text-sm">SMS</span>
+								</Link>
+							</TooltipTrigger>
+							<TooltipContent>Share via SMS</TooltipContent>
+						</Tooltip>
 					</div>
 					<h5 className="text-sm !ml-0">
 						Or send automated follow ups via email.

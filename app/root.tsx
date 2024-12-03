@@ -34,6 +34,7 @@ import {combineHeaders} from '~/utils/misc'
 import {BreakpointDebugger} from './components/breakpoint_debugger'
 import {Document} from './components/document'
 import {MainLayout} from './components/main_layout'
+import {TooltipProvider} from './components/ui/tooltip'
 import {useCurrentBreakpoint} from './hooks/use_breakpoint'
 import {EVENTS_PATH_REGEX} from './routes/events+/index'
 import {EVENT_PUBLIC_PATH_REGEX} from './routes/events+/p.$id'
@@ -340,11 +341,13 @@ export default function AppWithProviders() {
 	return (
 		<AppsignalErrorBoundary instance={appsignal} fallback={fallback}>
 			<NuqsAdapter>
-				<HoneypotProvider {...data.honeyProps}>
-					<AuthenticityTokenProvider token={data.csrfToken}>
-						<App />
-					</AuthenticityTokenProvider>
-				</HoneypotProvider>
+				<TooltipProvider delayDuration={0}>
+					<HoneypotProvider {...data.honeyProps}>
+						<AuthenticityTokenProvider token={data.csrfToken}>
+							<App />
+						</AuthenticityTokenProvider>
+					</HoneypotProvider>
+				</TooltipProvider>
 			</NuqsAdapter>
 		</AppsignalErrorBoundary>
 	)

@@ -27,12 +27,7 @@ import {SelectedCampaignGuest} from '~/components/selected_campaign_guest'
 import {Spinner} from '~/components/spinner'
 import {Alert, AlertDescription, AlertTitle} from '~/components/ui/alert'
 import {Button} from '~/components/ui/button'
-import {
-	Tooltip,
-	TooltipContent,
-	TooltipProvider,
-	TooltipTrigger,
-} from '~/components/ui/tooltip'
+import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {launchCampaignTask} from '~/tasks/launch_campaign_task'
 import {upsertCommunicationTask} from '~/tasks/upsert_communication_task'
 import {requireUser} from '~/utils/auth.server'
@@ -426,32 +421,26 @@ export default function Campaign() {
 					{emailAccount?.email ? (
 						<LaunchCampaignForm event={event} emailAccount={emailAccount} />
 					) : (
-						<TooltipProvider>
-							<Tooltip>
-								<TooltipTrigger asChild>
-									<Form method="POST" action={formAction}>
-										<input
-											type="hidden"
-											name="redirectTo"
-											value={`/events/${event.id}/campaign/summary`}
-										/>
-										<Button
-											type="submit"
-											className="w-full"
-											disabled={isPending}
-										>
-											<span className="inline-flex items-center gap-1.5">
-												Connect account <Link01Icon className="size-4" />
-											</span>
-											<Spinner active={isLoading} />
-										</Button>
-									</Form>
-								</TooltipTrigger>
-								<TooltipContent className="max-w-40 text-center">
-									Connect an email account to launch the campaign
-								</TooltipContent>
-							</Tooltip>
-						</TooltipProvider>
+						<Tooltip>
+							<TooltipTrigger asChild>
+								<Form method="POST" action={formAction}>
+									<input
+										type="hidden"
+										name="redirectTo"
+										value={`/events/${event.id}/campaign/summary`}
+									/>
+									<Button type="submit" className="w-full" disabled={isPending}>
+										<span className="inline-flex items-center gap-1.5">
+											Connect account <Link01Icon className="size-4" />
+										</span>
+										<Spinner active={isLoading} />
+									</Button>
+								</Form>
+							</TooltipTrigger>
+							<TooltipContent className="max-w-40 text-center">
+								Connect an email account to launch the campaign
+							</TooltipContent>
+						</Tooltip>
 					)}
 				</div>
 			</div>

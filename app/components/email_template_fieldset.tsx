@@ -56,12 +56,7 @@ import {
 	SelectValue,
 } from './ui/select'
 import {Skeleton} from './ui/skeleton'
-import {
-	Tooltip,
-	TooltipContent,
-	TooltipProvider,
-	TooltipTrigger,
-} from './ui/tooltip'
+import {Tooltip, TooltipContent, TooltipTrigger} from './ui/tooltip'
 
 export const css = `
   .animate-spin {animation: spin 1s linear infinite;}
@@ -444,24 +439,22 @@ export function EmailTemplateFieldset({
 						/>
 					</Button>
 				) : (
-					<TooltipProvider>
-						<Tooltip>
-							<TooltipTrigger asChild>
-								<Link
-									to={settingsPath}
-									className={cn(
-										buttonVariants({variant: 'default'}),
-										'flex gap-3',
-									)}
-								>
-									Connect account <Link01Icon className="size-4" />
-								</Link>
-							</TooltipTrigger>
-							<TooltipContent className="max-w-40 text-center">
-								Connect an email account to send test emails
-							</TooltipContent>
-						</Tooltip>
-					</TooltipProvider>
+					<Tooltip>
+						<TooltipTrigger asChild>
+							<Link
+								to={settingsPath}
+								className={cn(
+									buttonVariants({variant: 'default'}),
+									'flex gap-3',
+								)}
+							>
+								Connect account <Link01Icon className="size-4" />
+							</Link>
+						</TooltipTrigger>
+						<TooltipContent className="max-w-40 text-center">
+							Connect an email account to send test emails
+						</TooltipContent>
+					</Tooltip>
 				)}
 				<Button type="submit" disabled={isFormPending}>
 					Save <Spinner active={isFormLoading} />

@@ -34,12 +34,7 @@ import {ShareEventDialog} from '~/components/share_event_dialog'
 import {Badge} from '~/components/ui/badge'
 import {Button, buttonVariants} from '~/components/ui/button'
 import {Separator} from '~/components/ui/separator'
-import {
-	Tooltip,
-	TooltipContent,
-	TooltipProvider,
-	TooltipTrigger,
-} from '~/components/ui/tooltip'
+import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {sendEventCancelledEmailTask} from '~/tasks/send_event_cancelled_email_task'
 import {requireUser} from '~/utils/auth.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
@@ -334,23 +329,22 @@ export default function EventPDP() {
 								</H1>
 								{event.cancelledAt ? null : (
 									<>
-										<TooltipProvider>
-											<Tooltip>
-												<TooltipTrigger asChild>
-													<Button
-														type="button"
-														variant="link-destructive"
-														size="icon"
-														className="p-0 bg-accent text-destructive group focus:outline-none text-xs shrink-0"
-														onClick={() => setOpen(true)}
-													>
-														<span className="sr-only">Cancel event</span>
-														<Cancel01Icon className="size-6" />
-													</Button>
-												</TooltipTrigger>
-												<TooltipContent>Cancel event</TooltipContent>
-											</Tooltip>
-										</TooltipProvider>
+										<Tooltip>
+											<TooltipTrigger asChild>
+												<Button
+													type="button"
+													variant="link-destructive"
+													size="icon"
+													className="p-0 bg-accent text-destructive group focus:outline-none text-xs shrink-0"
+													onClick={() => setOpen(true)}
+												>
+													<span className="sr-only">Cancel event</span>
+													<Cancel01Icon className="size-6" />
+												</Button>
+											</TooltipTrigger>
+											<TooltipContent>Cancel event</TooltipContent>
+										</Tooltip>
+
 										<ConfirmDeleteDialog
 											id={event.id}
 											open={open}

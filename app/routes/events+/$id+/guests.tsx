@@ -46,15 +46,17 @@ import {GuestsTable} from '~/components/guests_table'
 import {H1} from '~/components/h1'
 import {SearchForm} from '~/components/search_form'
 import {Button, buttonVariants} from '~/components/ui/button'
-import {Card, CardContent, CardFooter, CardHeader} from '~/components/ui/card'
-import {ToggleGroup, ToggleGroupItem} from '~/components/ui/toggle-group'
 import {
-	Tooltip,
-	TooltipContent,
-	TooltipProvider,
-	TooltipTrigger,
-} from '~/components/ui/tooltip'
+	Card,
+	CardContent,
+	CardFooter,
+	CardHeader,
+	CardTitle,
+} from '~/components/ui/card'
+import {ToggleGroup, ToggleGroupItem} from '~/components/ui/toggle-group'
+import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {type action as checkInAction} from '~/routes/api+/guests+/check-in'
+import {ContactForm} from '~/routes/contacts+/__contact_form'
 import {upsertCommunicationTask} from '~/tasks/upsert_communication_task'
 import {setAppsignalError} from '~/utils/appsignal.server'
 import {requireUser} from '~/utils/auth.server'
@@ -62,7 +64,8 @@ import {
 	CRM_VIEW_COOKIE_KEY,
 	CRM_VIEW_COOKIE_MAX_AGE,
 	getCrmViewCookieValue,
-} from '~/utils/cookies/crmView.server'
+	ViewSchema,
+} from '~/utils/cookies/crmView'
 import {
 	createToastHeaders,
 	redirectWithToast,
@@ -87,6 +90,7 @@ export const serialize = createSerializer({
 	guestId: parseAsString,
 	edit: parseAsBoolean,
 	detailsTab: parseAsString,
+	q: parseAsString,
 })
 
 export const handle = {
@@ -255,7 +259,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		tab: currentTab.data,
 	})
 
-	const crmView = getCrmViewCookieValue!(request)
+	const crmView = getCrmViewCookieValue?.(request)
 
 	return {
 		userId: user.id,
@@ -409,7 +413,7 @@ export default function Guests() {
 		redirectTo: `/events/${event.id}/guests`,
 	})
 	const [view, setView] = useState(crmView)
-
+	const [query] = useQueryState('q')
 	const [qrScannerOpen, setQrScannerOpen] = useState(false)
 	const checkInFetcher = useFetcher<typeof checkInAction>()
 	const csrfToken = useAuthenticityToken()
@@ -489,7 +493,12 @@ export default function Guests() {
 	const onValueChange = useCallback(
 		(value: string) => {
 			document.cookie = `${crmViewCookieKey}=${value}; path=/; max-age=${crmViewMaxAge}`
-			setView(value)
+			const parsedValue = ViewSchema.safeParse(value)
+			if (parsedValue.success) {
+				setView(parsedValue.data)
+			} else {
+				setView(ViewSchema.Values.list)
+			}
 		},
 		[crmViewCookieKey, crmViewMaxAge],
 	)
@@ -508,21 +517,20 @@ export default function Guests() {
 							selectedGuestIds={selectedGuestIds}
 							eventId={event.id}
 						/>
-						<TooltipProvider>
-							<Tooltip>
-								<TooltipTrigger asChild>
-									<Button
-										type="button"
-										variant="ghost"
-										className="px-0"
-										onClick={() => setQrScannerOpen(true)}
-									>
-										<QrCodeIcon className="w-[32px] h-auto aspect-square text-primary" />
-									</Button>
-								</TooltipTrigger>
-								<TooltipContent>Use Guest Pass Scanner</TooltipContent>
-							</Tooltip>
-						</TooltipProvider>
+
+						<Tooltip>
+							<TooltipTrigger asChild>
+								<Button
+									type="button"
+									variant="ghost"
+									className="px-0"
+									onClick={() => setQrScannerOpen(true)}
+								>
+									<QrCodeIcon className="w-[32px] h-auto aspect-square text-primary" />
+								</Button>
+							</TooltipTrigger>
+							<TooltipContent>Use Guest Pass Scanner</TooltipContent>
+						</Tooltip>
 					</div>
 					<GuestQRScanner
 						open={qrScannerOpen}
@@ -563,60 +571,61 @@ export default function Guests() {
 								</Link>
 							))}
 						</nav>
-						<TooltipProvider>
-							<Tooltip>
-								<TooltipTrigger>
-									<Link
-										to={`/api/events/${event.id}/guests/download.csv`}
-										className={buttonVariants({
-											variant: 'default',
-											size: 'icon',
-										})}
-										reloadDocument
-									>
-										<Download04Icon />
-									</Link>
-								</TooltipTrigger>
-								<TooltipContent>Download guests</TooltipContent>
-							</Tooltip>
-						</TooltipProvider>
+
+						<Tooltip>
+							<TooltipTrigger>
+								<Link
+									to={`/api/events/${event.id}/guests/download.csv`}
+									className={buttonVariants({
+										variant: 'default',
+										size: 'icon',
+									})}
+									reloadDocument
+								>
+									<Download04Icon />
+								</Link>
+							</TooltipTrigger>
+							<TooltipContent>Download guests</TooltipContent>
+						</Tooltip>
+
 						<ToggleGroup
 							type="single"
 							className="shrink-0 border rounded-lg"
 							value={view}
 							onValueChange={onValueChange}
 						>
-							<TooltipProvider>
-								<Tooltip>
-									<TooltipTrigger asChild>
-										<ToggleGroupItem
-											value="list"
-											className={cn({'bg-secondary-100': view === 'list'})}
-										>
-											<ListViewIcon />
-										</ToggleGroupItem>
-									</TooltipTrigger>
-									<TooltipContent>List view</TooltipContent>
-								</Tooltip>
-							</TooltipProvider>
-							<TooltipProvider>
-								<Tooltip>
-									<TooltipTrigger asChild>
-										<ToggleGroupItem
-											value="grid"
-											className={cn({'bg-secondary-100': view === 'grid'})}
-										>
-											<LayoutGridIcon />
-										</ToggleGroupItem>
-									</TooltipTrigger>
-									<TooltipContent>Grid view</TooltipContent>
-								</Tooltip>
-							</TooltipProvider>
+							<Tooltip>
+								<TooltipTrigger asChild>
+									<ToggleGroupItem
+										value={ViewSchema.Values.list}
+										className={cn({
+											'bg-secondary-100': view === ViewSchema.Values.list,
+										})}
+									>
+										<ListViewIcon />
+									</ToggleGroupItem>
+								</TooltipTrigger>
+								<TooltipContent>List view</TooltipContent>
+							</Tooltip>
+
+							<Tooltip>
+								<TooltipTrigger asChild>
+									<ToggleGroupItem
+										value={ViewSchema.Values.grid}
+										className={cn({
+											'bg-secondary-100': view === ViewSchema.Values.grid,
+										})}
+									>
+										<LayoutGridIcon />
+									</ToggleGroupItem>
+								</TooltipTrigger>
+								<TooltipContent>Grid view</TooltipContent>
+							</Tooltip>
 						</ToggleGroup>
 					</div>
 					{guests.length > 0 ? (
 						<>
-							{view === 'list' ? (
+							{view === ViewSchema.Values.list ? (
 								<GuestsTable
 									selectedGuestIds={selectedGuestIds}
 									setSelectedGuestIds={setSelectedGuestIds}
@@ -629,7 +638,7 @@ export default function Guests() {
 								</div>
 							)}
 						</>
-					) : currentTab === TabsSchema.Values.invited ? (
+					) : currentTab === TabsSchema.Values.invited && !query ? (
 						<div className="flex flex-col items-center justify-center gap-10 grow">
 							<h2 className="text-center">
 								Welcome {capitalCase(user.firstName)} 👋 <br /> Let's add people
@@ -661,8 +670,19 @@ export default function Guests() {
 								))}
 							</div>
 						</div>
+					) : currentTab === TabsSchema.Values.invited && query ? (
+						<div className="grid grid-cols-1 xl:grid-cols-12">
+							<Card className="col-span-1 xl:col-span-6 xl:col-start-4">
+								<CardHeader>
+									<CardTitle className="px-1">Add a guest</CardTitle>
+								</CardHeader>
+								<CardContent>
+									<ContactForm minimal />
+								</CardContent>
+							</Card>
+						</div>
 					) : (
-						<h4 className="text-gray-400 italic font-normal">
+						<h4 className="text-muted-foreground italic font-normal">
 							No guests found
 						</h4>
 					)}
