@@ -3,7 +3,7 @@ import {
 	EyeIcon,
 	Logout01Icon,
 	MinusSignIcon,
-	PlusSignIcon,
+	PlusSignCircleIcon,
 	UserCheck02Icon,
 } from '@hugeicons/react'
 import {Link, useFetcher} from '@remix-run/react'
@@ -256,7 +256,7 @@ export function GuestAbout({
 					</div>
 				</div>
 			</ScrollArea>
-			<SheetFooter className="pt-2 border-t border-muted !flex-col gap-y-2">
+			<SheetFooter className="pt-2 flex-col gap-y-2">
 				{guest ? (
 					<>
 						{guest.checkedIn ? (
@@ -280,7 +280,7 @@ export function GuestAbout({
 											onClick={conversationCreateSubmit}
 										>
 											<span>New Conversation</span>
-											<PlusSignIcon />
+											<PlusSignCircleIcon className="size-4" variant="solid" />
 										</Button>
 									</conversationCreateFetcher.Form>
 								) : (

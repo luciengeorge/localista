@@ -26,7 +26,7 @@ model Client {
   groups                Group[]
   tags                  Tag[]
   verifications         Verification[]
-  eventGuestViews       EventGuestView[]
+  guestViews            GuestView[]
   usage                 Usage
   teamSize              String
   numberOfEvents        String
@@ -248,7 +248,7 @@ model CustomField {
   defaultData         Json?                @default("{}")
   clientId            String
   contactCustomFields ContactCustomField[]
-  eventGuestViews     EventGuestView[]
+  guestViews          GuestView[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -401,7 +401,7 @@ model Event {
   @@index([clientId])
 }
 
-model EventGuestView {
+model GuestView {
   id String @id @default(cuid())
 
   name         String

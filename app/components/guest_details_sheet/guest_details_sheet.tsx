@@ -1,3 +1,4 @@
+import {PlusSignIcon} from '@hugeicons/react'
 import {Await, Link, useFetcher, useNavigate} from '@remix-run/react'
 import {parseAsBoolean, useQueryState} from 'nuqs'
 import {Suspense, useCallback, useEffect, useRef} from 'react'
@@ -22,6 +23,8 @@ import {
 } from '~/routes/events+/$id+/guests'
 import {cn} from '~/utils/misc'
 import {ContactEdit} from '../contact_edit'
+import {EventViewForm} from '../event_view_form'
+import {Tooltip, TooltipContent, TooltipTrigger} from '../ui/tooltip'
 import {GuestAbout} from './guest_about'
 import {GuestConversations} from './guest_conversations'
 import {GuestNotes} from './guest_notes'
@@ -170,7 +173,7 @@ export function GuestDetailsSheet({
 															<img
 																src={guest?.qrCodeUrl}
 																alt="Guest QR code"
-																className="size-16 md:size-32"
+																className="size-16 md:size-32 order-2 md:order-1"
 															/>
 															<Link
 																to={serialize({
@@ -180,19 +183,22 @@ export function GuestDetailsSheet({
 																	tab,
 																	q: query,
 																})}
-																className={buttonVariants({variant: 'default'})}
+																className={cn(
+																	buttonVariants({variant: 'default'}),
+																	'order-1 md:order-2',
+																)}
 															>
 																Edit
 															</Link>
 														</div>
 													</div>
 													<ScrollArea dir="ltr" className="w-full">
-														<TabsList className="bg-transparent flex items-center justify-start flex-nowrap h-auto space-y-1">
+														<TabsList className="bg-transparent flex items-center justify-start flex-nowrap h-auto">
 															{tabs.map(tab => (
 																<TabsTrigger
 																	key={`${tab.value}-tab`}
 																	value={tab.value}
-																	className="!bg-transparent border-b-4 pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:border-b-primary-500 data-[state=active]:font-medium rounded-none outline-none text-sm font-thin flex items-center gap-x-2"
+																	className="!bg-transparent border-b-4 pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:border-b-primary-500 data-[state=active]:font-medium rounded-none outline-none text-sm font-thin flex items-center gap-x-2 min-h-12"
 																>
 																	<span>{tab.label}</span>
 																	{tab.value === 'notes' ? (
@@ -226,6 +232,20 @@ export function GuestDetailsSheet({
 																	) : null}
 																</TabsTrigger>
 															))}
+															<TabsTrigger
+																value="newView"
+																className="!bg-transparent border-b-4 pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:font-medium rounded-none outline-none text-sm font-thin flex items-center gap-x-2 min-h-12"
+															>
+																<Tooltip>
+																	<TooltipTrigger>
+																		<PlusSignIcon
+																			className="size-4 text-primary"
+																			variant="solid"
+																		/>
+																	</TooltipTrigger>
+																	<TooltipContent>Add new view</TooltipContent>
+																</Tooltip>
+															</TabsTrigger>
 														</TabsList>
 													</ScrollArea>
 												</SheetHeader>
@@ -274,6 +294,13 @@ export function GuestDetailsSheet({
 														userActiveConversation={userActiveConversation}
 														conversationCreateSubmit={conversationCreateSubmit}
 													/>
+												</TabsContent>
+												<TabsContent
+													key="newView-tab-content"
+													value="newView"
+													className="flex flex-col justify-between outline-none mt-0 !h-[0px] data-[state=active]:mt-2 data-[state=active]:h-1/2 data-[state=active]:grow"
+												>
+													<EventViewForm />
 												</TabsContent>
 											</>
 										) : null
