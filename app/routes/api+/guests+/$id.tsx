@@ -10,6 +10,8 @@ import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {getReferrerRoute} from '~/utils/misc'
 
+export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
+
 export async function loader({request, params}: LoaderFunctionArgs) {
 	const {client, user} = await requireUser(request)
 
@@ -69,8 +71,10 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 								},
 							},
 						},
+						orderBy: {createdAt: 'desc'},
 					},
 				},
+				orderBy: {startedAt: 'desc'},
 			},
 			contact: {
 				omit: {createdAt: true, updatedAt: true, clientId: true},
@@ -144,7 +148,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	)
 	const qrCodeUrl = await QrCode.toDataURL(guest.id)
 
-	return {
+	return data({
 		status: 'success',
 		guest: {
 			...guest,
@@ -154,7 +158,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			pending: !checkedIn && !checkedOut,
 		},
 		user,
-	} as const
+	} as const)
 }
 
 export async function action({request, params}: ActionFunctionArgs) {

@@ -10,15 +10,14 @@ import {useEffect, useRef} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {type action as CreateNoteAction} from '~/routes/api+/conversations+/$id.notes'
-import {type loader as guestLoader} from '~/routes/api+/guests+/$id'
+import {type LoaderReturnType} from '~/routes/api+/guests+/$id'
 import {Spinner} from '../spinner'
 import {Button} from '../ui/button'
 import {Card} from '../ui/card'
 import {Textarea} from '../ui/textarea'
 
-type guestLoaderReturnType = Awaited<ReturnType<typeof guestLoader>>
 type ConversationType = Extract<
-	guestLoaderReturnType,
+	LoaderReturnType['data'],
 	{status: 'success'}
 >['guest']['conversations'][number]
 

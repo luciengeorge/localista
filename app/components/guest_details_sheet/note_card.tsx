@@ -12,7 +12,7 @@ import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useDebouncedCallback} from 'use-debounce'
 import {type action as EditNoteAction} from '~/routes/api+/conversations+/$id.notes.$noteId.edit'
-import {type loader as guestLoader} from '~/routes/api+/guests+/$id'
+import {type LoaderReturnType} from '~/routes/api+/guests+/$id'
 import {cn, formatDateTime} from '~/utils/misc'
 import {ConfirmDialog} from '../confirm_dialog'
 import {Spinner} from '../spinner'
@@ -20,9 +20,8 @@ import {Button} from '../ui/button'
 import {Card} from '../ui/card'
 import {Textarea} from '../ui/textarea'
 
-type loaderReturnType = Awaited<ReturnType<typeof guestLoader>>
 type NoteType = Extract<
-	loaderReturnType,
+	LoaderReturnType['data'],
 	{status: 'success'}
 >['guest']['conversations'][number]['notes'][number]
 
