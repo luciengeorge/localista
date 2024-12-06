@@ -42,6 +42,7 @@ export function ConfirmDeleteDialog({
 		| 'verification'
 		| 'template'
 		| 'client'
+		| 'guestView'
 	action?: string
 	cancelText?: string
 	path?: string

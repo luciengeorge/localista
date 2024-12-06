@@ -1,0 +1,129 @@
+import {
+	type FieldMetadata,
+	type FormMetadata,
+	getFieldsetProps,
+	useInputControl,
+} from '@conform-to/react'
+import {Cancel01Icon} from '@hugeicons/react'
+import {ContactCoreField, ViewFieldType} from '@prisma/client'
+import {capitalCase} from 'change-case'
+import converter from 'number-to-words'
+import {type z} from 'zod'
+import {
+	type GuestViewSchema,
+	type ViewFieldSchema,
+	type loader as guestViewLoader,
+} from '~/routes/api+/guestViews+/route'
+import {Label} from './label'
+import {RadioGroup, RadioGroupItem} from './ui/radio-group'
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from './ui/select'
+
+interface ViewFieldFieldsetProps {
+	config: FieldMetadata<z.infer<typeof ViewFieldSchema>>
+	form: FormMetadata<z.infer<typeof GuestViewSchema>>
+	fields: ReturnType<
+		FormMetadata<z.infer<typeof GuestViewSchema>, string[]>['getFieldset']
+	>
+	index: number
+	customFields: Awaited<ReturnType<typeof guestViewLoader>>['customFields']
+}
+
+export function ViewFieldFieldset({
+	config,
+	form,
+	fields,
+	index,
+	customFields,
+}: ViewFieldFieldsetProps) {
+	const fieldset = config.getFieldset()
+	const fieldTypeControl = useInputControl(fieldset.fieldType)
+	const coreFieldControl = useInputControl(fieldset.coreField)
+	const customFieldControl = useInputControl(fieldset.customFieldId)
+
+	return (
+		<fieldset {...getFieldsetProps(config)}>
+			<div className="flex items-center justify-between">
+				<Label>
+					<span>{converter.toOrdinal(index + 1)} field</span>
+				</Label>
+				<button
+					{...form.remove.getButtonProps({
+						name: fields.fields.name,
+						index,
+					})}
+					className="group"
+				>
+					<div className="sr-only">Delete field number {index}</div>
+					<Cancel01Icon className="text-secondary-950 group-hover:text-primary-600 size-4" />
+				</button>
+			</div>
+
+			<RadioGroup
+				className="mt-2"
+				value={fieldTypeControl.value}
+				onValueChange={fieldTypeControl.change}
+			>
+				<div className="flex gap-4">
+					<div className="flex items-center space-x-2">
+						<RadioGroupItem
+							value={ViewFieldType.CORE}
+							id={`${config.key}-${ViewFieldType.CORE}`}
+						/>
+						<Label htmlFor={`${config.key}-${ViewFieldType.CORE}`}>
+							Core Field
+						</Label>
+					</div>
+					<div className="flex items-center space-x-2">
+						<RadioGroupItem
+							value={ViewFieldType.CUSTOM}
+							id={`${config.key}-${ViewFieldType.CUSTOM}`}
+						/>
+						<Label htmlFor={`${config.key}-${ViewFieldType.CUSTOM}`}>
+							Custom Field
+						</Label>
+					</div>
+				</div>
+			</RadioGroup>
+
+			{fieldTypeControl.value === ViewFieldType.CORE ? (
+				<Select
+					value={coreFieldControl.value}
+					onValueChange={coreFieldControl.change}
+				>
+					<SelectTrigger className="mt-2">
+						<SelectValue placeholder="Select a core field" />
+					</SelectTrigger>
+					<SelectContent>
+						{Object.values(ContactCoreField).map(coreField => (
+							<SelectItem value={coreField} key={coreField}>
+								{capitalCase(coreField)}
+							</SelectItem>
+						))}
+					</SelectContent>
+				</Select>
+			) : (
+				<Select
+					value={customFieldControl.value}
+					onValueChange={customFieldControl.change}
+				>
+					<SelectTrigger className="mt-2">
+						<SelectValue placeholder="Select a custom field" />
+					</SelectTrigger>
+					<SelectContent>
+						{customFields.map(customField => (
+							<SelectItem key={customField.id} value={customField.id}>
+								{customField.label}
+							</SelectItem>
+						))}
+					</SelectContent>
+				</Select>
+			)}
+		</fieldset>
+	)
+}

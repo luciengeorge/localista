@@ -330,7 +330,6 @@ export const action = serverOnly$(async function ({
 					})
 				})
 
-			console.log({checkIn: shouldCheckIn})
 			if (contact?.id && event?.id) {
 				const guest = await tx.guest.upsert({
 					where: {

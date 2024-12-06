@@ -20,9 +20,9 @@ export function CustomContactPanelData({
 				{loading ? (
 					<Skeleton className="h-3 grow rounded-full" />
 				) : (
-					<span>
+					<div className="flex items-center sm:justify-end gap-2">
 						<CustomField customField={customField} contactId={contactId} />
-					</span>
+					</div>
 				)}
 			</dd>
 		</div>

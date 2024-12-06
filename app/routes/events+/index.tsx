@@ -179,7 +179,7 @@ export default function Events() {
 
 			{isEmpty(events) ? (
 				tab === TabsSchema.Values.current ? (
-					<div className="grow flex flex-col items-center justify-center gap-10 h-full">
+					<div className="grow flex flex-col items-center gap-10 h-full">
 						<Card>
 							<CardHeader className="items-center justify-center">
 								<Logo className="size-28 [&>path.fill-secondary-300]:fill-primary" />

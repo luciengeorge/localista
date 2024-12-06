@@ -3,7 +3,7 @@
 
 generator client {
   provider        = "prisma-client-js"
-  previewFeatures = ["omitApi", "fullTextSearch", "relationJoins", "tracing", "driverAdapters", "typedSql", "postgresqlExtensions"]
+  previewFeatures = ["omitApi", "fullTextSearchPostgres", "relationJoins", "tracing", "driverAdapters", "typedSql", "postgresqlExtensions"]
 }
 
 datasource db {
@@ -26,6 +26,7 @@ model Client {
   groups                Group[]
   tags                  Tag[]
   verifications         Verification[]
+  guestViews            GuestView[]
   usage                 Usage
   teamSize              String
   numberOfEvents        String
@@ -247,6 +248,7 @@ model CustomField {
   defaultData         Json?                @default("{}")
   clientId            String
   contactCustomFields ContactCustomField[]
+  guestViewFields     GuestViewField[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -397,6 +399,36 @@ model Event {
   eventWorkshops Workshop[]
 
   @@index([clientId])
+}
+
+model GuestViewField {
+  id String @id @default(cuid())
+
+  fieldType     ViewFieldType
+  coreField     ContactCoreField?
+  customFieldId String?
+  customField   CustomField?      @relation(fields: [customFieldId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  guestViewId String
+  guestView   GuestView @relation(fields: [guestViewId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([guestViewId, coreField])
+  @@unique([guestViewId, customFieldId])
+}
+
+model GuestView {
+  id String @id @default(cuid())
+
+  name            String
+  clientId        String
+  client          Client           @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  guestViewFields GuestViewField[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model GuestConversationNote {
@@ -736,4 +768,19 @@ enum EmailAccountState {
   connectError
   unset
   disconnected
+}
+
+enum ViewFieldType {
+  CORE
+  CUSTOM
+}
+
+enum ContactCoreField {
+  EMAIL
+  FIRST_NAME
+  LAST_NAME
+  BIRTHDATE
+  DESCRIPTION
+  PHONE
+  INSTAGRAM_HANDLE
 }

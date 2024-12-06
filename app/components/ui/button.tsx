@@ -22,7 +22,7 @@ const buttonVariants = cva(
 				warning:
 					'bg-warning text-white border border-warning shadow-sm hover:bg-warning/90 hover:text-white',
 				outline:
-					'border border-input bg-background text-primary shadow-sm hover:bg-accent',
+					'border border-input bg-background text-primary shadow-sm hover:text-primary/90 hover:border-primary/90',
 				'outline-muted':
 					'border border-gray-500 bg-transparent text-secondary hover:text-foreground shadow-sm hover:bg-accent',
 				secondary:

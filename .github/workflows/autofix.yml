@@ -1,8 +1,10 @@
 name: autofix.ci
+
 on:
-  pull_request:
   push:
-    branches: ['main']
+    branches:
+      - main
+  pull_request: {types: [ready_for_review, review_requested]}
 permissions:
   contents: read
 

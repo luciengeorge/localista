@@ -147,7 +147,6 @@ export const action = serverOnly$(async function ({
 	const eventId = params.id
 
 	const formData = await parseMultipartFormData(request, uploadHandler)
-	console.log(formData.get('csrf'))
 	await validateCSRF(formData, request.headers)
 	checkHoneypot(formData)
 
