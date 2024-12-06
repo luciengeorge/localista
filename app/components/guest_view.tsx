@@ -20,7 +20,6 @@ export function GuestView({guestViewId, contactId}: GuestViewProps) {
 
 	useEffect(() => {
 		if (fetcher.state === 'idle' && !fetcher.data && contactId) {
-			console.log('here')
 			fetcher.load(`/api/guestViews/${guestViewId}?contactId=${contactId}`)
 		}
 	}, [contactId, fetcher, guestViewId])
