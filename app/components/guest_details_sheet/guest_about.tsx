@@ -137,7 +137,7 @@ export function GuestAbout({
 								<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
 									Email
 								</dt>
-								<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full">
+								<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center sm:justify-end">
 									{loading ? (
 										<Skeleton className="h-3 grow rounded-full " />
 									) : (
@@ -154,7 +154,7 @@ export function GuestAbout({
 								<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
 									Bio
 								</dt>
-								<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full">
+								<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center sm:justify-end">
 									{loading ? (
 										<div className="flex flex-col gap-2">
 											<Skeleton className="h-3 grow rounded-full " />
@@ -172,7 +172,7 @@ export function GuestAbout({
 								<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
 									Phone
 								</dt>
-								<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full">
+								<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center sm:justify-end">
 									{loading ? (
 										<Skeleton className="h-3 grow rounded-full " />
 									) : (
@@ -194,7 +194,7 @@ export function GuestAbout({
 								<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
 									Birthday
 								</dt>
-								<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full">
+								<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center sm:justify-end">
 									{loading ? (
 										<Skeleton className="h-3 grow rounded-full " />
 									) : (
@@ -214,7 +214,7 @@ export function GuestAbout({
 								<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
 									Instagram Handle
 								</dt>
-								<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full">
+								<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center sm:justify-end">
 									{loading ? (
 										<Skeleton className="h-3 grow rounded-full " />
 									) : (
@@ -230,7 +230,7 @@ export function GuestAbout({
 								<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
 									Tags
 								</dt>
-								<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full">
+								<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center sm:justify-end">
 									{loading ? (
 										<Skeleton className="h-3 grow rounded-full " />
 									) : contact.contactTags.length === 0 ? (

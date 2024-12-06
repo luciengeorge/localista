@@ -72,7 +72,7 @@ export function Contact({
 												<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
 													Bio
 												</dt>
-												<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full">
+												<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center">
 													<p>
 														{contact.description || (
 															<MinusSignIcon className="text-gray-400" />

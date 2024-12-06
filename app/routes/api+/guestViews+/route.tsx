@@ -6,7 +6,12 @@ import {
 	type LoaderFunctionArgs,
 } from '@remix-run/node'
 import {z} from 'zod'
+import {toSentence} from '~/utils/array'
 import {requireUser} from '~/utils/auth.server'
+import {
+	createToastHeaders,
+	redirectWithToast,
+} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 
@@ -25,6 +30,8 @@ export const ViewFieldSchema = z.discriminatedUnion('fieldType', [
 
 export const GuestViewSchema = z.object({
 	name: z.string().min(1, 'Name is required'),
+	eventId: z.string(),
+	guestId: z.string(),
 	fields: z.array(ViewFieldSchema).min(1, 'At least one field is required'),
 })
 
@@ -117,16 +124,26 @@ export async function action({request}: ActionFunctionArgs) {
 	})
 
 	if (submission.status !== 'success') {
+		const reply = submission.reply()
 		return data(
 			{
 				status: 'error',
-				result: submission.reply(),
+				result: reply,
 			} as const,
-			{status: submission.status === 'error' ? 400 : 200},
+			{
+				status: submission.status === 'error' ? 400 : 200,
+				headers: await createToastHeaders({
+					status: 'error',
+					title: 'Error',
+					description: toSentence(
+						reply.error?.errors || ['Something went wrong'],
+					),
+				}),
+			},
 		)
 	}
 
-	const {name, fields} = submission.value
+	const {name, eventId, guestId, fields} = submission.value
 
 	try {
 		await prisma.$transaction(async tx => {
@@ -137,7 +154,6 @@ export async function action({request}: ActionFunctionArgs) {
 				},
 			})
 
-			// Create all the view fields
 			await tx.guestViewField.createMany({
 				data: fields.map(field => {
 					if (field.fieldType === 'CORE') {
@@ -157,7 +173,13 @@ export async function action({request}: ActionFunctionArgs) {
 			})
 		})
 
-		return data({status: 'success', result: submission.value} as const)
+		return await redirectWithToast(
+			`/events/${eventId}/guests?guestId=${guestId}&detailsTab=${name}`,
+			{
+				status: 'success',
+				description: 'New view created successfully',
+			},
+		)
 	} catch (error) {
 		console.error('Failed to create guest view:', error)
 		return data(
@@ -168,7 +190,13 @@ export async function action({request}: ActionFunctionArgs) {
 					errors: [{message: 'Failed to create guest view'}],
 				},
 			} as const,
-			{status: 500},
+			{
+				status: 500,
+				headers: await createToastHeaders({
+					status: 'error',
+					description: 'Something went wrong',
+				}),
+			},
 		)
 	}
 }

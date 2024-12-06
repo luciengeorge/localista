@@ -20,7 +20,7 @@ export function CustomContactPanelData({
 				{loading ? (
 					<Skeleton className="h-3 grow rounded-full" />
 				) : (
-					<div className="flex items-center md:justify-end gap-2">
+					<div className="flex items-center sm:justify-end gap-2">
 						<CustomField customField={customField} contactId={contactId} />
 					</div>
 				)}
