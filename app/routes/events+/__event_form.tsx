@@ -32,7 +32,7 @@ import {format, isAfter} from 'date-fns'
 import {fromZonedTime, toZonedTime} from 'date-fns-tz'
 import DomPurify from 'isomorphic-dompurify'
 import moment from 'moment-timezone'
-import {useCallback, useEffect, useState} from 'react'
+import {useCallback, useEffect, useRef, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {useSpinDelay} from 'spin-delay'
 import {useDebouncedCallback} from 'use-debounce'
@@ -427,9 +427,11 @@ export function EventForm({
 		Boolean(event?.externalLandingPageUrl),
 	)
 
+	const addressSearchQueued = useRef(false)
 	const [addressQuery, setAddressQuery] = useState('')
 	const onAddressChange = useCallback(
 		(query: string) => {
+			addressSearchQueued.current = false
 			if (query === event?.address?.street) return
 			addressFetcher.submit(
 				{query, csrf: csrfToken},
@@ -682,6 +684,7 @@ export function EventForm({
 											placeholder="Search for an address"
 											value={addressQuery}
 											onValueChange={newQuery => {
+												addressSearchQueued.current = true
 												setAddressQuery(newQuery)
 												debouncedOnAddressChange(newQuery)
 											}}
@@ -692,25 +695,36 @@ export function EventForm({
 													? 'No results found.'
 													: 'Search for an address.'}
 											</CommandEmpty>
-											<CommandGroup>
-												{addressFetcher.data?.predictions?.map(prediction => (
-													<CommandItem
-														key={prediction.value}
-														value={prediction.value}
-														onSelect={onSelectValue}
-													>
-														<Tick02Icon
-															className={cn(
-																'mr-2 h-4 w-4',
-																placeId.value === prediction.value
-																	? 'opacity-100'
-																	: 'opacity-0',
-															)}
+											{addressSearchQueued.current ? (
+												<CommandGroup>
+													<CommandItem value="searching" onSelect={() => {}}>
+														<Spinner
+															active={true}
+															className="mx-auto text-muted size-10 animate-spin"
 														/>
-														{prediction.name}
 													</CommandItem>
-												))}
-											</CommandGroup>
+												</CommandGroup>
+											) : (
+												<CommandGroup>
+													{addressFetcher.data?.predictions?.map(prediction => (
+														<CommandItem
+															key={prediction.value}
+															value={prediction.value}
+															onSelect={onSelectValue}
+														>
+															<Tick02Icon
+																className={cn(
+																	'mr-2 h-4 w-4',
+																	placeId.value === prediction.value
+																		? 'opacity-100'
+																		: 'opacity-0',
+																)}
+															/>
+															{prediction.name}
+														</CommandItem>
+													))}
+												</CommandGroup>
+											)}
 										</CommandList>
 									</Command>
 								</PopoverContent>
