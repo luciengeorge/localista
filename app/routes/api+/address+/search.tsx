@@ -53,7 +53,7 @@ async function getPredictions(query?: string) {
 				name: prediction.description,
 			})),
 		}
-	} catch (err) {
+	} catch {
 		return {
 			status: 'error',
 			predictions: [],
