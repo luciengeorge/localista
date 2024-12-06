@@ -1,22 +1,121 @@
 import {parseWithZod} from '@conform-to/zod'
-import {data, type ActionFunctionArgs} from '@remix-run/node'
+import {ContactCoreField} from '@prisma/client'
+import {
+	data,
+	type ActionFunctionArgs,
+	type LoaderFunctionArgs,
+} from '@remix-run/node'
 import {z} from 'zod'
 import {requireUser} from '~/utils/auth.server'
+import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 
-export const CustomFieldIdSchema = z.object({
-	id: z.string(),
-})
+export const CoreFieldSchema = z.nativeEnum(ContactCoreField)
+
+export const ViewFieldSchema = z.discriminatedUnion('fieldType', [
+	z.object({
+		fieldType: z.literal('CORE'),
+		coreField: CoreFieldSchema,
+	}),
+	z.object({
+		fieldType: z.literal('CUSTOM'),
+		customFieldId: z.string(),
+	}),
+])
 
 export const GuestViewSchema = z.object({
-	name: z.string(),
-	customFields: z.array(CustomFieldIdSchema),
+	name: z.string().min(1, 'Name is required'),
+	fields: z.array(ViewFieldSchema).min(1, 'At least one field is required'),
 })
 
+export async function loader({request}: LoaderFunctionArgs) {
+	const {client} = await requireUser(request)
+	const customFields = await prisma.customField.findMany({
+		where: {
+			clientId: client.id,
+		},
+	})
+	return {customFields}
+}
+
 export async function action({request}: ActionFunctionArgs) {
-	await requireUser(request)
+	const {client} = await requireUser(request)
 	const formData = await validatePostRequest(request)
-	const submission = parseWithZod(formData, {schema: GuestViewSchema})
+
+	const submission = await parseWithZod(formData, {
+		schema: GuestViewSchema.superRefine(async (data, ctx) => {
+			const existingGuestView = await prisma.guestView.findFirst({
+				where: {name: data.name, clientId: client.id},
+				select: {id: true},
+			})
+			if (existingGuestView?.id) {
+				ctx.addIssue({
+					code: z.ZodIssueCode.custom,
+					message: 'name already taken',
+					path: ['name'],
+				})
+				return z.NEVER
+			}
+
+			const customFieldIds = data.fields
+				.filter(
+					(field): field is {fieldType: 'CUSTOM'; customFieldId: string} =>
+						field.fieldType === 'CUSTOM',
+				)
+				.map(field => field.customFieldId)
+
+			if (customFieldIds.length > 0) {
+				const existingCustomFields = await prisma.customField.findMany({
+					where: {
+						id: {in: customFieldIds},
+						clientId: client.id,
+					},
+					select: {id: true},
+				})
+
+				const existingIds = new Set(existingCustomFields.map(cf => cf.id))
+				const invalidIds = customFieldIds.filter(id => !existingIds.has(id))
+
+				if (invalidIds.length > 0) {
+					ctx.addIssue({
+						code: z.ZodIssueCode.custom,
+						message: 'One or more custom fields do not exist',
+						path: ['fields'],
+					})
+					return z.NEVER
+				}
+			}
+
+			const coreFields = new Set<string>()
+			const customFields = new Set<string>()
+
+			for (const field of data.fields) {
+				if (field.fieldType === 'CORE') {
+					if (coreFields.has(field.coreField)) {
+						ctx.addIssue({
+							code: z.ZodIssueCode.custom,
+							message: 'Duplicate core field selected',
+							path: ['fields'],
+						})
+						return z.NEVER
+					}
+					coreFields.add(field.coreField)
+				} else {
+					if (customFields.has(field.customFieldId)) {
+						ctx.addIssue({
+							code: z.ZodIssueCode.custom,
+							message: 'Duplicate custom field selected',
+							path: ['fields'],
+						})
+						return z.NEVER
+					}
+					customFields.add(field.customFieldId)
+				}
+			}
+		}),
+		async: true,
+	})
+
 	if (submission.status !== 'success') {
 		return data(
 			{
@@ -26,5 +125,50 @@ export async function action({request}: ActionFunctionArgs) {
 			{status: submission.status === 'error' ? 400 : 200},
 		)
 	}
-	return data({status: 'success', result: submission.value} as const)
+
+	const {name, fields} = submission.value
+
+	try {
+		await prisma.$transaction(async tx => {
+			const guestView = await tx.guestView.create({
+				data: {
+					name,
+					clientId: client.id,
+				},
+			})
+
+			// Create all the view fields
+			await tx.guestViewField.createMany({
+				data: fields.map(field => {
+					if (field.fieldType === 'CORE') {
+						return {
+							guestViewId: guestView.id,
+							fieldType: 'CORE',
+							coreField: field.coreField,
+						}
+					} else {
+						return {
+							guestViewId: guestView.id,
+							fieldType: 'CUSTOM',
+							customFieldId: field.customFieldId,
+						}
+					}
+				}),
+			})
+		})
+
+		return data({status: 'success', result: submission.value} as const)
+	} catch (error) {
+		console.error('Failed to create guest view:', error)
+		return data(
+			{
+				status: 'error',
+				result: {
+					status: 'error',
+					errors: [{message: 'Failed to create guest view'}],
+				},
+			} as const,
+			{status: 500},
+		)
+	}
 }

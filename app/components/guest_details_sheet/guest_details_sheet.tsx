@@ -23,7 +23,8 @@ import {
 } from '~/routes/events+/$id+/guests'
 import {cn} from '~/utils/misc'
 import {ContactEdit} from '../contact_edit'
-import {EventViewForm} from '../event_view_form'
+import {GuestView} from '../guest_view'
+import {GuestViewForm} from '../guest_view_form'
 import {Tooltip, TooltipContent, TooltipTrigger} from '../ui/tooltip'
 import {GuestAbout} from './guest_about'
 import {GuestConversations} from './guest_conversations'
@@ -35,10 +36,12 @@ export function GuestDetailsSheet({
 	userId,
 	eventId,
 	contact,
+	guestViews,
 }: {
 	userId: string
 	eventId: string
 	contact: LoaderReturnType['contact']
+	guestViews: LoaderReturnType['guestViews']
 }) {
 	const [currentTab, setCurrentTab] = useQueryState('detailsTab')
 	const [guestId] = useQueryState('guestId')
@@ -232,6 +235,23 @@ export function GuestDetailsSheet({
 																	) : null}
 																</TabsTrigger>
 															))}
+															<Suspense>
+																<Await resolve={guestViews}>
+																	{guestViews =>
+																		guestViews && guestViews.length > 0
+																			? guestViews.map(guestView => (
+																					<TabsTrigger
+																						key={guestView.id}
+																						value={guestView.name}
+																						className="!bg-transparent border-b-4 pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:border-b-primary-500 data-[state=active]:font-medium rounded-none outline-none text-sm font-thin flex items-center gap-x-2 min-h-12"
+																					>
+																						{guestView.name}
+																					</TabsTrigger>
+																				))
+																			: null
+																	}
+																</Await>
+															</Suspense>
 															<TabsTrigger
 																value="newView"
 																className="!bg-transparent border-b-4 pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:font-medium rounded-none outline-none text-sm font-thin flex items-center gap-x-2 min-h-12"
@@ -295,12 +315,31 @@ export function GuestDetailsSheet({
 														conversationCreateSubmit={conversationCreateSubmit}
 													/>
 												</TabsContent>
+												<Suspense>
+													<Await resolve={guestViews}>
+														{guestViews =>
+															guestViews && guestViews.length > 0
+																? guestViews.map(guestView => (
+																		<TabsContent
+																			value={guestView.name}
+																			key={guestView.id}
+																		>
+																			<GuestView
+																				guestViewId={guestView.id}
+																				contactId={guest?.contact.id}
+																			/>
+																		</TabsContent>
+																	))
+																: null
+														}
+													</Await>
+												</Suspense>
 												<TabsContent
 													key="newView-tab-content"
 													value="newView"
 													className="flex flex-col justify-between outline-none mt-0 !h-[0px] data-[state=active]:mt-2 data-[state=active]:h-1/2 data-[state=active]:grow"
 												>
-													<EventViewForm />
+													<GuestViewForm />
 												</TabsContent>
 											</>
 										) : null

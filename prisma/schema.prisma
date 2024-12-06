@@ -248,7 +248,7 @@ model CustomField {
   defaultData         Json?                @default("{}")
   clientId            String
   contactCustomFields ContactCustomField[]
-  guestViews          GuestView[]
+  guestViewFields     GuestViewField[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -401,13 +401,31 @@ model Event {
   @@index([clientId])
 }
 
+model GuestViewField {
+  id String @id @default(cuid())
+
+  fieldType     ViewFieldType
+  coreField     ContactCoreField?
+  customFieldId String?
+  customField   CustomField?      @relation(fields: [customFieldId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  guestViewId String
+  guestView   GuestView @relation(fields: [guestViewId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([guestViewId, coreField])
+  @@unique([guestViewId, customFieldId])
+}
+
 model GuestView {
   id String @id @default(cuid())
 
-  name         String
-  customFields CustomField[]
-  clientId     String
-  client       Client        @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  name            String
+  clientId        String
+  client          Client           @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  guestViewFields GuestViewField[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -750,4 +768,19 @@ enum EmailAccountState {
   connectError
   unset
   disconnected
+}
+
+enum ViewFieldType {
+  CORE
+  CUSTOM
+}
+
+enum ContactCoreField {
+  EMAIL
+  FIRST_NAME
+  LAST_NAME
+  BIRTHDATE
+  DESCRIPTION
+  PHONE
+  INSTAGRAM_HANDLE
 }

@@ -226,7 +226,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 		process.env.NODE_ENV === 'production'
 	) {
 		if (subdomain === 'blog') {
-			throw redirect(BLOG_DOMAIN)
+			throw redirect(`${BLOG_DOMAIN}${pathWithSearchParams}`)
 		}
 		throw redirect(`${PROD_DOMAIN}${pathWithSearchParams}`)
 	}

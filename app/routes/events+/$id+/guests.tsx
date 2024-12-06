@@ -246,6 +246,18 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 				.then(res => res)
 		: []
 
+	const guestViews = guest
+		? prisma.guestView
+				.findMany({
+					where: {clientId: client.id},
+					select: {
+						id: true,
+						name: true,
+					},
+				})
+				.then(res => res)
+		: null
+
 	const {
 		guests,
 		invitedCount,
@@ -275,6 +287,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		crmView,
 		contact,
 		formCustomFields,
+		guestViews,
 		crmViewMaxAge: CRM_VIEW_COOKIE_MAX_AGE,
 		crmViewCookieKey: CRM_VIEW_COOKIE_KEY,
 	}
@@ -407,6 +420,7 @@ export default function Guests() {
 		crmViewCookieKey,
 		contact,
 		formCustomFields,
+		guestViews,
 	} = useLoaderData<typeof loader>()
 	const [selectedGuestIds, setSelectedGuestIds] = useState<string[]>([])
 	const searchParams = new URLSearchParams({
@@ -697,6 +711,7 @@ export default function Guests() {
 				userId={user.id}
 				eventId={event.id}
 				contact={contact}
+				guestViews={guestViews}
 			/>
 			<ContactPanel contact={contact} formCustomFields={formCustomFields} />
 			<Outlet />
