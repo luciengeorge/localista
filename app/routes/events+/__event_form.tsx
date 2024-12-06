@@ -425,6 +425,8 @@ export function EventForm({
 	const [showExternalLandingPageUrl, setShowExternalLandingPageUrl] = useState(
 		Boolean(event?.externalLandingPageUrl),
 	)
+
+	const [addressQuery, setAddressQuery] = useState('')
 	const onAddressChange = useCallback(
 		(query: string) => {
 			if (query === event?.address?.street) return
@@ -440,6 +442,10 @@ export function EventForm({
 		},
 		[addressFetcher, csrfToken, event?.address?.street],
 	)
+
+	useEffect(() => {
+		onAddressChange(addressQuery)
+	}, [addressQuery, onAddressChange])
 
 	const onSelectValue = useCallback(
 		(value: string) => {
@@ -677,10 +683,15 @@ export function EventForm({
 									<Command shouldFilter={false}>
 										<CommandInput
 											placeholder="Search for an address"
-											onValueChange={onAddressChange}
+											value={addressQuery}
+											onValueChange={setAddressQuery}
 										/>
 										<CommandList className="w-full">
-											<CommandEmpty>No results found.</CommandEmpty>
+											<CommandEmpty>
+												{addressQuery
+													? 'No results found.'
+													: 'Search for an address.'}
+											</CommandEmpty>
 											<CommandGroup>
 												{addressFetcher.data?.predictions?.map(prediction => (
 													<CommandItem
