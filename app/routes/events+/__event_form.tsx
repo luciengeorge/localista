@@ -35,6 +35,7 @@ import moment from 'moment-timezone'
 import {useCallback, useEffect, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {useSpinDelay} from 'spin-delay'
+import {useDebouncedCallback} from 'use-debounce'
 import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
 import {
@@ -430,22 +431,18 @@ export function EventForm({
 	const onAddressChange = useCallback(
 		(query: string) => {
 			if (query === event?.address?.street) return
-
-			const formData = new FormData()
-			formData.append('query', query)
-			formData.append('csrf', csrfToken)
-			addressFetcher.submit(formData, {
-				method: 'POST',
-				action: '/api/address/search',
-				encType: 'multipart/form-data',
-			})
+			addressFetcher.submit(
+				{query, csrf: csrfToken},
+				{
+					method: 'POST',
+					action: '/api/address/search',
+					encType: 'multipart/form-data',
+				},
+			)
 		},
 		[addressFetcher, csrfToken, event?.address?.street],
 	)
-
-	useEffect(() => {
-		onAddressChange(addressQuery)
-	}, [addressQuery, onAddressChange])
+	const debouncedOnAddressChange = useDebouncedCallback(onAddressChange, 500)
 
 	const onSelectValue = useCallback(
 		(value: string) => {
@@ -684,7 +681,10 @@ export function EventForm({
 										<CommandInput
 											placeholder="Search for an address"
 											value={addressQuery}
-											onValueChange={setAddressQuery}
+											onValueChange={newQuery => {
+												setAddressQuery(newQuery)
+												debouncedOnAddressChange(newQuery)
+											}}
 										/>
 										<CommandList className="w-full">
 											<CommandEmpty>
