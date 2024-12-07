@@ -68,6 +68,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			id: contactId,
 		},
 		select: {
+			id: true,
 			...guestView.guestViewFields
 				.filter(field => field.fieldType === ViewFieldType.CORE)
 				.reduce(
