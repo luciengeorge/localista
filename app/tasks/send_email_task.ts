@@ -1,6 +1,6 @@
 import {Maily, type JSONContent} from '@maily-to/render'
 import {Rsvp, TemplateType} from '@prisma/client'
-import {task} from '@trigger.dev/sdk/v3'
+import {logger, task} from '@trigger.dev/sdk/v3'
 import {format} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import {convert} from 'html-to-text'
@@ -26,104 +26,142 @@ export const sendEmailTask = task({
 		communicationId,
 		userId,
 	}: SendEmailTaskPayload) => {
-		const guest = await prisma.guest.findUnique({
-			where: {id: guestId},
-			select: {
-				id: true,
-				rsvp: true,
-				token: true,
-				contact: {
+		try {
+			const user = await logger.trace('fetch-user', async function (span) {
+				return await prisma.user.findUnique({
+					where: {id: userId},
 					select: {
 						id: true,
 						firstName: true,
 						lastName: true,
-						email: true,
-					},
-				},
-			},
-		})
-		const user = await prisma.user.findUnique({
-			where: {id: userId},
-			select: {
-				id: true,
-				firstName: true,
-				lastName: true,
-				emailAccount: {
-					select: {
-						email: true,
-						accountId: true,
-					},
-				},
-			},
-		})
-		const event = await prisma.event.findUnique({
-			where: {id: eventId},
-			select: {
-				id: true,
-				title: true,
-				description: true,
-				startDate: true,
-				endDate: true,
-				externalLandingPageUrl: true,
-				cancelledAt: true,
-				timezone: true,
-				client: {
-					select: {
-						slug: true,
-						defaultEmailAccount: {
+						emailAccount: {
 							select: {
-								id: true,
-								accountId: true,
 								email: true,
-								user: {select: {firstName: true, lastName: true}},
+								accountId: true,
 							},
 						},
 					},
-				},
-				address: {
-					select: {
-						street: true,
-						street2: true,
-						city: true,
-						state: true,
-						postalCode: true,
-						country: true,
-					},
-				},
-			},
-		})
-		const communication = await prisma.communication.findUnique({
-			where: {id: communicationId},
-			select: {
-				id: true,
-				rawBody: true,
-				subject: true,
-				previewText: true,
-				template: {
+				})
+			})
+			if (!user) throw new Error('User not found')
+
+			const guest = await logger.trace('fetch-guest', async function (span) {
+				span.setAttribute('guest.id', guestId)
+				return await prisma.guest.findUnique({
+					where: {id: guestId},
 					select: {
 						id: true,
-						type: true,
-						subject: true,
-						previewText: true,
-						rawBody: true,
+						rsvp: true,
+						token: true,
+						contact: {
+							select: {
+								id: true,
+								firstName: true,
+								lastName: true,
+								email: true,
+							},
+						},
 					},
-				},
-			},
-		})
-		const template = communication?.template
-		if (!template) return
-		if (!guest) return
-		if (!user?.emailAccount) return
-		if (event?.cancelledAt) return
-		if (!event?.client.defaultEmailAccount) return
-		if (template.type === TemplateType.FOLLOW_UP && guest.rsvp !== Rsvp.PENDING)
-			return
-		if (template.type === TemplateType.POST_EVENT && guest.rsvp !== Rsvp.YES)
-			return
-		if (template.type === TemplateType.REMINDER && guest.rsvp !== Rsvp.YES)
-			return
+				})
+			})
+			if (!guest) throw new Error('Guest not found')
 
-		try {
+			const event = await logger.trace('fetch-event', async function (span) {
+				span.setAttribute('event.id', eventId)
+				return await prisma.event.findUnique({
+					where: {id: eventId},
+					select: {
+						id: true,
+						title: true,
+						description: true,
+						startDate: true,
+						endDate: true,
+						externalLandingPageUrl: true,
+						cancelledAt: true,
+						timezone: true,
+						client: {
+							select: {
+								slug: true,
+								defaultEmailAccount: {
+									select: {
+										id: true,
+										accountId: true,
+										email: true,
+										user: {select: {firstName: true, lastName: true}},
+									},
+								},
+							},
+						},
+						address: {
+							select: {
+								street: true,
+								street2: true,
+								city: true,
+								state: true,
+								postalCode: true,
+								country: true,
+							},
+						},
+					},
+				})
+			})
+			if (!event) throw new Error('Event not found')
+			if (!event.client.defaultEmailAccount)
+				throw new Error('No default email account found for event client')
+
+			const communication = await logger.trace(
+				'fetch-communication',
+				async function (span) {
+					span.setAttribute('communication.id', communicationId)
+					return await prisma.communication.findUnique({
+						where: {id: communicationId},
+						select: {
+							id: true,
+							rawBody: true,
+							subject: true,
+							previewText: true,
+							template: {
+								select: {
+									id: true,
+									type: true,
+									subject: true,
+									previewText: true,
+									rawBody: true,
+								},
+							},
+						},
+					})
+				},
+			)
+			if (!communication) throw new Error('Communication not found')
+			const template = communication?.template
+			if (!template) throw new Error('Template not found')
+
+			if (event?.cancelledAt) {
+				logger.info('Event is cancelled, skipping email')
+				return
+			}
+			if (
+				template.type === TemplateType.FOLLOW_UP &&
+				guest.rsvp !== Rsvp.PENDING
+			) {
+				logger.info('Guest already RSVPed, skipping follow-up email')
+				return
+			}
+			if (template.type === TemplateType.REMINDER && guest.rsvp !== Rsvp.YES) {
+				logger.info('Guest is not attending, skipping reminder email')
+				return
+			}
+			if (
+				template.type === TemplateType.POST_EVENT &&
+				guest.rsvp !== Rsvp.YES
+			) {
+				logger.info('Guest did not attend, skipping post-event email', {
+					guestId: guest.id,
+				})
+				return
+			}
+
 			const templateBody = (communication.rawBody ||
 				template.rawBody ||
 				{}) as JSONContent
@@ -173,37 +211,45 @@ export const sendEmailTask = task({
 					where: {id: event.id},
 					data: {campaignSentAt: null},
 				})
-				setAppsignalError(response)
-				return
+				throw new Error(
+					`email-engine sendEmail() responded with an error: ${response.error}`,
+				)
 			}
 			const result = await saveEmailToDbTask.triggerAndWait({
 				messageId: response.messageId,
 				accountId: event.client.defaultEmailAccount.accountId,
 				userId: user.id,
 			})
-			if (!result.ok || !result.output) return
+			if (!result.ok || !result.output) {
+				throw new Error(
+					`child task save-email-to-db failed: ${JSON.stringify(result)}`,
+				)
+			}
 
-			await prisma.communication
-				.update({
-					where: {
-						guestId_templateId: {
-							guestId: guest.id,
-							templateId: template.id,
-						},
+			await prisma.communication.update({
+				where: {
+					guestId_templateId: {
+						guestId: guest.id,
+						templateId: template.id,
 					},
-					data: {
-						messageId: result.output.id,
-						body: renderedHtml,
-						rawBody: template.rawBody || undefined,
-						subject: template.subject,
-						previewText: template.previewText,
-					},
-				})
-				.catch(e => {
-					setAppsignalError(e)
-				})
+				},
+				data: {
+					messageId: result.output.id,
+					body: renderedHtml,
+					rawBody: template.rawBody || undefined,
+					subject: template.subject,
+					previewText: template.previewText,
+				},
+			})
 		} catch (e) {
-			setAppsignalError(e)
+			setAppsignalError({
+				message: 'send-email task error',
+				category: 'trigger.dev/email',
+				error: e,
+				taskId: 'send-email',
+				payload: {guestId, eventId, communicationId, userId},
+			})
+			logger.error('Error:', {error: e})
 		}
 	},
 })
