@@ -222,7 +222,7 @@ export const sendEmailTask = task({
 			})
 			if (!result.ok || !result.output) {
 				throw new Error(
-					`child task save-email-to-db failed: ${JSON.stringify(result)}`,
+					`child task save-email-to-db failed, result: ${JSON.stringify(result)}`,
 				)
 			}
 
@@ -241,15 +241,17 @@ export const sendEmailTask = task({
 					previewText: template.previewText,
 				},
 			})
-		} catch (e) {
+		} catch (error) {
+			const appSignalUid = `send-email-${new Date().getTime()}`
 			setAppsignalError({
+				uid: appSignalUid,
 				message: 'send-email task error',
 				category: 'trigger.dev/email',
-				error: e,
+				error,
 				taskId: 'send-email',
 				payload: {guestId, eventId, communicationId, userId},
 			})
-			logger.error('Error:', {error: e})
+			logger.error('Error:', {error, appSignalUid})
 		}
 	},
 })
