@@ -242,7 +242,7 @@ export const sendEmailTask = task({
 				},
 			})
 		} catch (error) {
-			const appSignalUid = `send-email-${new Date().getTime()}`
+			const appSignalUid = `send-email-${new Date().getTime()}-${Math.random().toString(36).substr(2)}`
 			setAppsignalError({
 				uid: appSignalUid,
 				message: 'send-email task error',
