@@ -84,6 +84,7 @@ export async function action({request}: ActionFunctionArgs) {
 	const submission = await parseWithZod(formData, {
 		schema: UploadFileSchema.transform(async (data, ctx) => {
 			const fileContent = await data.file.text()
+			console.log(fileContent)
 			try {
 				const result = await parseCSV(fileContent)
 				console.log(JSON.stringify(result))

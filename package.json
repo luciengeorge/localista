@@ -38,6 +38,7 @@
     "@appsignal/javascript": "^1.5.0",
     "@appsignal/nodejs": "^3.5.4",
     "@appsignal/react": "^1.0.28",
+    "@anthropic-ai/sdk": "^0.32.1",
     "@conform-to/react": "^1.2.2",
     "@conform-to/zod": "^1.2.2",
     "@date-fns/tz": "^1.2.0",
