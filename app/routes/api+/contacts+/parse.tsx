@@ -96,7 +96,6 @@ export async function action({request}: ActionFunctionArgs) {
 			const fileContent = await data.file.text()
 			try {
 				const aiParse = await aiParseCSV(fileContent.split('\n')[0])
-				console.log(aiParse)
 				const result = await parseCSV(fileContent, aiParse)
 				const columns = result.info.columns
 				return {
