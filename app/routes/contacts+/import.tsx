@@ -11,8 +11,6 @@ import {
 	type MetaFunction,
 } from '@remix-run/node'
 import {Link, data, useFetcher} from '@remix-run/react'
-import {camelCase, capitalCase} from 'change-case'
-import parsecurrency from 'parsecurrency'
 
 import {
 	Cancel01Icon,
@@ -44,16 +42,18 @@ import {
 	batchUploadCloudflareImagesTask,
 	type ImageToUploadSchema,
 } from '~/tasks/batch_upload_cloudflare_images_task'
+import {
+	upsertCustomFieldsTask,
+	type RunProps,
+} from '~/tasks/upsert_custom_fields_task'
 import {setAppsignalError} from '~/utils/appsignal.server'
 import {getDuplicates, toSentence} from '~/utils/array'
 import {requireUser} from '~/utils/auth.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
-import {getCode} from '~/utils/currencies'
 import {getSelectCustomFieldValues} from '~/utils/custom_field.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {cn, isEmpty, isNotEmpty} from '~/utils/misc'
-import {type PossibleValueSchema} from '../customFields+'
 
 export const MatchesSchema = z.record(z.string(), z.string().optional())
 export const RowSchema = z.record(z.string(), z.any().optional())
@@ -72,7 +72,7 @@ export const ContactSchema = z
 		tags: z.string().optional().nullable(),
 	})
 	.passthrough()
-const CustomFieldSchema = z.record(
+export const CustomFieldSchema = z.record(
 	z.string(),
 	z.object({datatype: z.nativeEnum(CustomFieldDataType), value: z.any()}),
 )
@@ -102,10 +102,12 @@ const convertRowKeys = serverOnly$(
 	},
 )
 
-export function matchFields(
-	fields: string[],
-	columns: string[],
-): {[key: string]: string | undefined} {
+export function matchFields(fields: string[]): {
+	[key: string]: string | undefined
+} {
+	const columns = Object.keys(ContactSchema.shape).filter(
+		field => field !== 'tags',
+	)
 	const matches: {[key: string]: string | undefined} = {}
 	let columnsLeft = [...columns]
 	fields.forEach(field => {
@@ -284,6 +286,7 @@ export async function action({request}: ActionFunctionArgs) {
 
 	const {contacts, redirectTo, eventId} = submission.value
 	const imagesToUpload = new Array<z.infer<typeof ImageToUploadSchema>>()
+	const customFieldsToUpsert = new Array<RunProps>()
 	try {
 		const selectCustomFieldValues = getSelectCustomFieldValues(contacts)
 		await Promise.all(
@@ -353,115 +356,12 @@ export async function action({request}: ActionFunctionArgs) {
 				}
 
 				const parsedCustomFields = CustomFieldSchema.parse(customFields)
-				await Promise.all(
-					Object.entries(parsedCustomFields).map(
-						async ([customFieldName, properties]) => {
-							const name = camelCase(customFieldName)
-							const label = capitalCase(customFieldName)
-							const dbCustomField = await prisma.customField.findUnique({
-								where: {
-									clientId_name: {
-										name,
-										clientId: client.id,
-									},
-								},
-								select: {
-									defaultData: true,
-								},
-							})
-							const currentPossibleValues = ((dbCustomField?.defaultData as any)
-								?.possibleValues || []) as z.infer<typeof PossibleValueSchema>[]
-
-							const mergedValues = [
-								...new Set([
-									...currentPossibleValues.map(pv => pv.value),
-									...(selectCustomFieldValues.get(customFieldName) ?? []),
-								]),
-							].map(value => ({value}))
-							const customField = await prisma.customField.upsert({
-								where: {
-									clientId_name: {
-										name,
-										clientId: client.id,
-									},
-								},
-								create: {
-									name,
-									label,
-									clientId: client.id,
-									datatype: properties.datatype,
-									...(properties.datatype === CustomFieldDataType.SELECT
-										? {
-												defaultData: {
-													possibleValues: mergedValues,
-												},
-											}
-										: {}),
-								},
-								update: {
-									name,
-									label,
-									clientId: client.id,
-									datatype: properties.datatype,
-									...(properties.datatype === CustomFieldDataType.SELECT
-										? {
-												defaultData: {
-													possibleValues: mergedValues,
-												},
-											}
-										: {}),
-								},
-								select: {id: true, datatype: true},
-							})
-							if (customField) {
-								const money =
-									customField.datatype === CustomFieldDataType.MONEY
-										? parsecurrency(properties.value?.toString())
-										: undefined
-
-								const currency =
-									money && Boolean(money.symbol)
-										? getCode(money.symbol)
-										: money && Boolean(money.currency)
-											? money.currency
-											: 'USD'
-								const select =
-									customField.datatype === CustomFieldDataType.SELECT
-								const data = money
-									? {
-											value: money.value,
-											currency: currency,
-										}
-									: select
-										? {
-												value: properties.value,
-												possibleValues: mergedValues,
-											}
-										: customField.datatype === CustomFieldDataType.NUMBER
-											? {
-													value: isNaN(Number(properties.value))
-														? 0
-														: Number(properties.value),
-												}
-											: {value: String(properties.value)}
-								await prisma.contactCustomField.upsert({
-									where: {
-										customFieldId_contactId: {
-											contactId: dbContact.id,
-											customFieldId: customField.id,
-										},
-									},
-									create: {
-										contactId: dbContact.id,
-										customFieldId: customField.id,
-										data,
-									},
-									update: {data},
-								})
-							}
-						},
-					),
-				)
+				customFieldsToUpsert.push({
+					customFields: parsedCustomFields || {},
+					clientId: client.id,
+					selectCustomFieldValues,
+					dbContactId: dbContact.id,
+				})
 			}),
 		)
 	} catch (e) {
@@ -477,12 +377,14 @@ export async function action({request}: ActionFunctionArgs) {
 	void batchUploadCloudflareImagesTask.trigger({
 		imagesToUpload: imagesToUpload,
 	})
+	void upsertCustomFieldsTask.trigger(customFieldsToUpsert)
 
 	if (eventId) {
 		return await redirectWithToast(`/events/${eventId}/guests`, {
 			status: 'success',
 			title: 'Your guests were successfully imported',
-			description: 'You can now invite them to your event',
+			description:
+				"We're still ironing out the last details but you can already invite them to your event",
 		})
 	}
 
@@ -517,23 +419,14 @@ export default function ContactImport() {
 			return []
 		}
 
-		if (fetcher.data?.result.info.columns instanceof Array) {
-			return fetcher.data.result.info.columns
-				.map(column => ('name' in column ? column.name : undefined))
-				.filter(Boolean) as string[]
-		}
-		return []
+		return fetcher.data?.result.columns ?? []
 	}, [fetcher.data?.result, fetcher.data?.status])
-	const columnFields = useMemo(
-		() => Object.keys(ContactSchema.shape).filter(field => field !== 'tags'),
-		[],
-	)
 	const matches = useMemo(() => {
 		if (fetcher.data?.status === 'success') {
-			return matchFields(columns, columnFields)
+			return fetcher.data.result.matches
 		}
 		return {}
-	}, [columnFields, columns, fetcher.data?.status])
+	}, [fetcher.data?.result, fetcher.data?.status])
 
 	const showRows = fetcher.data?.status === 'success' && files.length > 0
 	const rows =
