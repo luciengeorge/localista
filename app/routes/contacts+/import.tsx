@@ -534,7 +534,6 @@ export default function ContactImport() {
 		}
 		return {}
 	}, [columnFields, columns, fetcher.data?.status])
-	console.log(matches)
 
 	const showRows = fetcher.data?.status === 'success' && files.length > 0
 	const rows =

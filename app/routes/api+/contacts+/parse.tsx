@@ -10,11 +10,6 @@ import {
 import {CsvError, type Info, type Options, parse} from 'csv-parse'
 import {z} from 'zod'
 import {MAX_FILE_SIZE} from '~/routes/events+/__event_form'
-import {
-	countTokens,
-	MAX_TOKENS,
-	parseCSV as parseCSVWithAI,
-} from '~/utils/anthropic.server'
 import {requireUser} from '~/utils/auth.server'
 import {validateCSRF} from '~/utils/cookies/csrf.server'
 import {checkHoneypot} from '~/utils/honeypot.server'
@@ -89,20 +84,8 @@ export async function action({request}: ActionFunctionArgs) {
 	const submission = await parseWithZod(formData, {
 		schema: UploadFileSchema.transform(async (data, ctx) => {
 			const fileContent = await data.file.text()
-			const tokenCount = await countTokens(fileContent)
-			if (tokenCount > MAX_TOKENS) {
-				ctx.addIssue({
-					path: ['file'],
-					code: z.ZodIssueCode.custom,
-					message: 'File is too large',
-				})
-				return z.NEVER
-			}
-			const msg = await parseCSVWithAI(fileContent)
-			console.log(msg)
 			try {
 				const result = await parseCSV(fileContent)
-				console.log(JSON.stringify(result))
 				return result
 			} catch (error) {
 				if (error instanceof CsvError) {

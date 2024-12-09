@@ -1,6 +1,6 @@
-import {Channel, CustomFieldDataType} from '@prisma/client'
-
 import Anthropic from '@anthropic-ai/sdk'
+import {type MessageCreateParamsBase} from '@anthropic-ai/sdk/resources/messages.mjs'
+import {Channel, CustomFieldDataType} from '@prisma/client'
 
 const SYSTEM_PROMPT =
 	'You are an expert at reading, understanding, and analyzing CSV, XLS, and XLSX files'
@@ -8,11 +8,17 @@ const SYSTEM_PROMPT =
 export const MAX_TOKENS = 200_000
 
 export function generatePrompt(csvContent: string) {
-	return `You are an expert at reading, understanding, and analyzing CSV, XLS, and XLSX files. Your task is to parse a given CSV file and match its columns to specific fields or custom field types. Follow these instructions carefully:
+	return `You are an expert system designed to parse, analyze, and process CSV data. Your task is to interpret the provided CSV content, match its columns to specific fields or custom field types, and then process the data according to a set of rules. Please follow these instructions carefully:
 
-1. Read and analyze the CSV content provided in the {{CSV_CONTENT}} variable.
+Here is the CSV content you need to analyze:
 
-2. Match the columns from the CSV to the following core fields (each field can be matched only once):
+<csv_content>
+${csvContent}
+</csv_content>
+
+Your task involves several steps:
+
+1. Analyze the CSV content and match columns to core fields:
    - firstName (String)
    - channel (${Object.values(Channel).join(', ')})
    - lastName (String)
@@ -22,45 +28,34 @@ export function generatePrompt(csvContent: string) {
    - instagramHandle (String)
    - tags (String)
 
-3. For columns that don't match any core fields, categorize them as custom fields with one of these types:
-   - ${Object.values(CustomFieldDataType).join('\n -')}
+2. For any columns that don't match core fields, categorize them as custom fields with one of these types:
+   - ${Object.values(CustomFieldDataType).join('\n - ')}
 
-   Note: You can assign multiple custom fields to the same datatype.
+3. Create a "matches" object mapping column names to assigned fields or datatypes.
 
-4. Create a "matches" object where keys are column names and values are assigned fields or datatypes. Use null for unmatched columns. Example:
-   {
-     "Channel": "channel",
-     "First Name": "firstName",
-     "Custom field": null
-   }
+4. Parse the rows in the CSV according to these rules:
+   - Keep firstName, lastName, description, instagramHandle, and custom TEXT as is
+   - Ensure channel is formatted correctly (use EMAIL if invalid or not provided)
+   - Convert birthdate to ISOString
+   - Validate phone or custom PHONE format
+   - Ensure tags is a comma-separated string
+   - Convert custom DATETIME to ISOString
+   - Keep custom EMAIL as is
+   - Format custom MONEY as "<CURRENCY_CODE> <AMOUNT>"
+   - Parse custom NUMBER as number (null if invalid)
+   - Keep custom SELECT, URL as is
+   - Convert custom BOOLEAN to equivalent true or false value
 
-5. Parse the rows in the CSV according to these rules:
-   - firstName, lastName, description, instagramHandle, custom TEXT: Keep as is
-   - channel: make sure it is formatted correctly according to the possible values listed above. If a channel is invalid or not provided, replace it with ${Channel.EMAIL}
-   - birthdate: Convert to ISOString
-   - phone or custom PHONE: Validate format (any country, with/without country code)
-   - tags: Ensure it's a comma-separated string
-   - custom DATETIME: Convert to ISOString
-   - custom EMAIL: Keep as is
-   - custom MONEY: Format as "<CURRENCY_CODE> <AMOUNT>"
-   - custom NUMBER: Parse as number, return null if invalid
-   - custom SELECT: Keep as is
-   - custom URL: Keep as is
-   - custom BOOLEAN: Return equivalent true or false value
+5. Keep empty values, but ensure all records have all columns present.
 
-6. Some rows may have empty values. That is okay, keep them empty.
+6. Discard invalid rows (those not adhering to CSV parsing rules or missing required fields: firstName, lastName, and email).
 
-7. Discard any invalid rows.
+7. Do not translate content in different languages.
 
-8. Do not translate content in different languages, but match columns and custom fields to the best of your ability.
-
-9. Return the final result as a JSON object with this structure:
+8. Prepare the final result as a JSON object with this structure:
    {
      "records": [
-       {
-         // Parsed row data
-       },
-       // More rows...
+       // List of ALL valid parsed rows
      ],
      "columns": [
        // List of column names
@@ -72,17 +67,21 @@ export function generatePrompt(csvContent: string) {
      "discarded": <NUMBER_OF_DISCARDED_ROWS>
    }
 
-10. the final result should contain all valid rows in the "records" array
+9. All rows from the CSV file SHOULD be present in the final JSON object, except invalid rows.
 
-11. Do not add any explanations around the final JSON result.
+10. DO NOT abbreviate the actual records output for brevity. ALL VALID ROWS MUST BE PRESENT.
 
-12. Return only the JSON result. Nothing else.
+11. DO NOT truncate the actual records output for brevity. ALL VALID ROWS MUST BE PRESENT.
 
-Now, parse the following CSV content and return the result according to these instructions:
+12. The JSON output SHOULD IMPERATIVELY be COMPLETE and VALID.
 
-<csv_content>
-${csvContent}
-</csv_content>`
+13. DO NOT wait for further instructions. DO NOT wait for a confirmation to proceed with the full JSON output.
+
+14. DO NOT include any additional text or comments in the JSON output.
+
+Think thoroughly about each step but do not include any additional text or comments. The only output should be the final JSON result.
+
+After completing all steps, present only the final JSON result without any additional explanations.`
 }
 
 export async function parseCSV(csvContent: string) {
@@ -90,47 +89,83 @@ export async function parseCSV(csvContent: string) {
 		apiKey: process.env.ANTHROPIC_API_KEY,
 	})
 
-	const stream = await anthropic.messages.create({
-		stream: true,
-		model: 'claude-3-5-sonnet-20241022',
-		max_tokens: 1000,
-		temperature: 0,
-		system: SYSTEM_PROMPT,
-		messages: [
-			{
-				role: 'user',
-				content: [
-					{
-						type: 'text',
-						text: generatePrompt(csvContent),
-					},
-				],
-			},
-		],
-	})
+	let completeResponse = ''
+	let attemptCount = 0
+	const MAX_ATTEMPTS = 3
 
-	let response = ''
-	for await (const messageStreamEvent of stream) {
-		console.log(messageStreamEvent)
-		if (
-			messageStreamEvent.type === 'content_block_delta' &&
-			messageStreamEvent.delta.type === 'text_delta'
-		) {
-			response += messageStreamEvent.delta.text
-		} else if (
-			messageStreamEvent.type === 'content_block_start' &&
-			messageStreamEvent.content_block.type === 'text'
-		) {
-			response += messageStreamEvent.content_block.text
+	while (attemptCount < MAX_ATTEMPTS) {
+		attemptCount++
+
+		const messages = [] as MessageCreateParamsBase['messages']
+		if (completeResponse) {
+			messages.push(
+				{
+					role: 'user',
+					content: [{type: 'text', text: generatePrompt(csvContent)}],
+				},
+				{role: 'assistant', content: completeResponse},
+				{
+					role: 'user',
+					content: [
+						{
+							type: 'text',
+							text: 'The response was cut off. Please continue exactly where you left off, ensuring the JSON is complete and valid. Do not repeat any information already provided.',
+						},
+					],
+				},
+			)
+		} else {
+			messages.push({
+				role: 'user',
+				content: [{type: 'text', text: generatePrompt(csvContent)}],
+			})
+		}
+
+		const stream = await anthropic.messages.create({
+			stream: true,
+			model: 'claude-3-5-sonnet-20241022',
+			max_tokens: 8_192,
+			temperature: 0,
+			system: SYSTEM_PROMPT,
+			messages,
+		})
+
+		let currentResponse = ''
+		let isMaxTokens = false
+
+		for await (const messageStreamEvent of stream) {
+			console.log(messageStreamEvent)
+			if (
+				messageStreamEvent.type === 'content_block_delta' &&
+				messageStreamEvent.delta.type === 'text_delta'
+			) {
+				currentResponse += messageStreamEvent.delta.text
+			} else if (
+				messageStreamEvent.type === 'content_block_start' &&
+				messageStreamEvent.content_block.type === 'text'
+			) {
+				currentResponse += messageStreamEvent.content_block.text
+			} else if (
+				messageStreamEvent.type === 'message_delta' &&
+				messageStreamEvent.delta.stop_reason === 'max_tokens'
+			) {
+				isMaxTokens = true
+			}
+		}
+
+		completeResponse += currentResponse
+
+		try {
+			const parsedResponse = JSON.parse(completeResponse.replace('\n', ''))
+			return parsedResponse
+		} catch (error) {
+			if (isMaxTokens && attemptCount < MAX_ATTEMPTS) {
+				continue
+			}
+			return null
 		}
 	}
-	console.log(response)
-	try {
-		return JSON.parse(response)
-	} catch (error) {
-		console.error(error)
-		return null
-	}
+	return null
 }
 
 export async function countTokens(content: string) {
