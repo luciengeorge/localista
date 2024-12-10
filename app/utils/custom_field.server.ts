@@ -23,10 +23,16 @@ export function getSelectCustomFieldValues(
 			instagramHandle,
 			birthdate,
 			photoUrl,
+			tags,
 			...customFields
 		} = contact
 
 		Object.entries(customFields).forEach(([fieldName, field]) => {
+			const safeParse = FieldSchema.safeParse(field)
+			if (!safeParse.success) {
+				console.log(customFields)
+				console.log(field)
+			}
 			const parsedField = FieldSchema.parse(field)
 			if (parsedField.datatype === 'SELECT') {
 				if (!selectFieldValues.has(fieldName)) {

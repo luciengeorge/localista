@@ -43,6 +43,10 @@ import {
 	type ImageToUploadSchema,
 } from '~/tasks/batch_upload_cloudflare_images_task'
 import {
+	upsertContactTagsTask,
+	type UpsertContactTagsTaskProps,
+} from '~/tasks/upsert_contact_tags_task'
+import {
 	upsertCustomFieldsTask,
 	type RunProps,
 } from '~/tasks/upsert_custom_fields_task'
@@ -287,6 +291,7 @@ export async function action({request}: ActionFunctionArgs) {
 	const {contacts, redirectTo, eventId} = submission.value
 	const imagesToUpload = new Array<z.infer<typeof ImageToUploadSchema>>()
 	const customFieldsToUpsert = new Array<RunProps>()
+	const tagsToUpsert = new Array<UpsertContactTagsTaskProps>()
 	try {
 		const selectCustomFieldValues = getSelectCustomFieldValues(contacts)
 		await Promise.all(
@@ -301,6 +306,7 @@ export async function action({request}: ActionFunctionArgs) {
 					instagramHandle,
 					birthdate,
 					photoUrl,
+					tags,
 					...customFields
 				} = contact
 				const data = {
@@ -332,6 +338,13 @@ export async function action({request}: ActionFunctionArgs) {
 						contactId: dbContact.id,
 						photoUrl: photoUrl || undefined,
 					})
+					if (tags) {
+						tagsToUpsert.push({
+							clientId: client.id,
+							contactId: dbContact.id,
+							tags: tags.split(',').map(tag => tag.trim().toLowerCase()),
+						})
+					}
 				}
 
 				if (dbContact.id && eventId) {
@@ -378,6 +391,7 @@ export async function action({request}: ActionFunctionArgs) {
 		imagesToUpload: imagesToUpload,
 	})
 	void upsertCustomFieldsTask.trigger(customFieldsToUpsert)
+	void upsertContactTagsTask.trigger(tagsToUpsert)
 
 	if (eventId) {
 		return await redirectWithToast(`/events/${eventId}/guests`, {
