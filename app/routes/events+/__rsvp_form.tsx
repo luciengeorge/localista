@@ -22,11 +22,13 @@ import {isAfter} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import * as QrCode from 'qrcode'
 import {useEffect, useState} from 'react'
+import {useSpinDelay} from 'spin-delay'
 import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
 import {RsvpEmail} from '~/components/emails/rsvp_email'
 import {ErrorList, Field, Form} from '~/components/forms'
 import {Label} from '~/components/label'
+import {Spinner} from '~/components/spinner'
 import {Button, buttonVariants} from '~/components/ui/button'
 import {
 	Dialog,
@@ -50,7 +52,7 @@ import {sendEmail as sendEmailEngine} from '~/utils/email_engine.server'
 import {createCalendarEvent} from '~/utils/event.server'
 import {formatAddress} from '~/utils/event_address'
 import {validatePostRequest} from '~/utils/forms.server'
-import {cn, combineHeaders} from '~/utils/misc'
+import {cn, combineHeaders, useIsPending} from '~/utils/misc'
 
 const RsvpSchema = z.object({
 	token: z.string().optional(),
@@ -559,6 +561,8 @@ export function RsvpForm({
 		},
 	})
 	const intent = useInputControl(fields.intent)
+	const isPending = useIsPending()
+	const isLoading = useSpinDelay(isPending)
 
 	useEffect(() => {
 		if (actionData?.status === 'success') {
@@ -716,8 +720,8 @@ export function RsvpForm({
 							</div>
 						</div>
 					</RadioGroup>
-					<Button type="submit" className="w-full mt-4">
-						RSVP
+					<Button type="submit" className="w-full mt-4" disabled={isPending}>
+						RSVP <Spinner className="size-4" active={isLoading} />
 					</Button>
 					<ErrorList errors={form.errors} />
 				</Form>
