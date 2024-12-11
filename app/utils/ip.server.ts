@@ -13,8 +13,8 @@ const ResponseSchema = z.object({
 
 export async function getClientTimezone(request: Request) {
 	const ipAddress = (
-		request.headers.get('X-Forwarded-For') ||
-		request.headers.get('Fly-Client-IP')
+		request.headers.get('Fly-Client-IP') ||
+		request.headers.get('X-Forwarded-For')
 	)?.split(',')[0]
 
 	if (ipAddress) {
