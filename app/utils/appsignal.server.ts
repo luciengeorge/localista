@@ -1,6 +1,6 @@
 import {sendError, setCustomData, setError} from '@appsignal/nodejs'
 
-function uid() {
+function getUid() {
 	return `${new Date().getTime()}-${Math.random().toString(36).slice(2)}`
 }
 
@@ -9,14 +9,21 @@ function processAppSignalError(error: unknown) {
 }
 
 export function setAppsignalError(error: unknown, info?: Record<string, any>) {
+	const uid = getUid()
+
 	setError(processAppSignalError(error))
-	setCustomData({uid: uid(), ...info})
+	setCustomData({uid, ...info})
+
+	return uid
 }
 
 export function sendAppsignalError(error: unknown, info?: Record<string, any>) {
 	if (process.env.NODE_ENV !== 'production') return
+	const uid = getUid()
 
 	sendError(processAppSignalError(error), () => {
-		setCustomData({uid: uid(), ...info})
+		setCustomData({uid, ...info})
 	})
+
+	return uid
 }
