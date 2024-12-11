@@ -1,20 +1,22 @@
-import {sendError, setError} from '@appsignal/nodejs'
-import {type Span} from '@opentelemetry/api'
+import {sendError, setCustomData, setError} from '@appsignal/nodejs'
 
-export function setAppsignalError(error: unknown, span?: Span) {
-	// if (process.env.NODE_ENV !== 'production') return
-	if (error instanceof Error) {
-		setError(error, span)
-	} else {
-		setError(new Error(JSON.stringify(error)), span)
-	}
+function uid() {
+	return `${new Date().getTime()}-${Math.random().toString(36).slice(2)}`
 }
-export function sendAppsignalError(error: unknown, fn?: () => void) {
+
+function processAppSignalError(error: unknown) {
+	return error instanceof Error ? error : new Error(JSON.stringify(error))
+}
+
+export function setAppsignalError(error: unknown, info?: Record<string, any>) {
+	setError(processAppSignalError(error))
+	setCustomData({uid: uid(), ...info})
+}
+
+export function sendAppsignalError(error: unknown, info?: Record<string, any>) {
 	if (process.env.NODE_ENV !== 'production') return
 
-	if (error instanceof Error) {
-		sendError(error, fn)
-	} else {
-		sendError(new Error(JSON.stringify(error)), fn)
-	}
+	sendError(processAppSignalError(error), () => {
+		setCustomData({uid: uid(), ...info})
+	})
 }

@@ -5,6 +5,7 @@ import {
 	useInputControl,
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
+import {invariantResponse} from '@epic-web/invariant'
 import {
 	Calendar03Icon,
 	Cancel01Icon,
@@ -42,6 +43,7 @@ import {
 	type EventConfigWithoutId,
 	type loader as publicEventLoader,
 } from '~/routes/events+/p.$id'
+import {setAppsignalError} from '~/utils/appsignal.server'
 import {EmailSchema} from '~/utils/auth_schemas'
 import {isHighLuminance} from '~/utils/colors'
 import {rsvpKey, rsvpStorage} from '~/utils/cookies/rsvp.server'
@@ -53,6 +55,7 @@ import {createCalendarEvent} from '~/utils/event.server'
 import {formatAddress} from '~/utils/event_address'
 import {validatePostRequest} from '~/utils/forms.server'
 import {cn, combineHeaders, useIsPending} from '~/utils/misc'
+import {getData} from '~/utils/response.server'
 
 const RsvpSchema = z.object({
 	token: z.string().optional(),
@@ -66,313 +69,306 @@ const RsvpSchema = z.object({
 export const action = serverOnly$(async function ({
 	request,
 }: ActionFunctionArgs) {
-	const formData = await validatePostRequest(request)
-	const submission = await parseWithZod(formData, {
-		schema: RsvpSchema.transform(async (data, ctx) => {
-			const email = data.email.trim().toLowerCase()
-			const guest = data.token
-				? await prisma.guest.findFirst({
-						where: {token: data.token, eventId: data.eventId},
-						select: {
-							id: true,
-							token: true,
-							contact: {select: {firstName: true}},
-						},
-					})
-				: email
+	try {
+		const formData = await validatePostRequest(request)
+		const submission = await parseWithZod(formData, {
+			schema: RsvpSchema.transform(async data => {
+				const email = data.email.trim().toLowerCase()
+				const guest = data.token
 					? await prisma.guest.findFirst({
-							where: {contact: {email}, eventId: data.eventId},
+							where: {token: data.token, eventId: data.eventId},
 							select: {
 								id: true,
 								token: true,
 								contact: {select: {firstName: true}},
 							},
 						})
-					: null
-			const event = await prisma.event.findUnique({
-				where: {id: data.eventId},
-				select: {
-					id: true,
-					title: true,
-					description: true,
-					startDate: true,
-					endDate: true,
-					timezone: true,
-					capacity: true,
-					externalLandingPageUrl: true,
-					user: {
-						select: {
-							firstName: true,
-							lastName: true,
-							email: true,
-						},
-					},
-					address: {
-						select: {
-							street: true,
-							street2: true,
-							city: true,
-							state: true,
-							postalCode: true,
-							country: true,
-							latitude: true,
-							longitude: true,
-						},
-					},
-					_count: {select: {guests: true}},
-					client: {
-						select: {
-							id: true,
-							defaultEmailAccount: {
+					: email
+						? await prisma.guest.findFirst({
+								where: {contact: {email}, eventId: data.eventId},
 								select: {
-									accountId: true,
-									email: true,
-									user: {
-										select: {
-											firstName: true,
-											lastName: true,
+									id: true,
+									token: true,
+									contact: {select: {firstName: true}},
+								},
+							})
+						: null
+				const event = await prisma.event.findUnique({
+					where: {id: data.eventId},
+					select: {
+						id: true,
+						title: true,
+						description: true,
+						startDate: true,
+						endDate: true,
+						timezone: true,
+						capacity: true,
+						externalLandingPageUrl: true,
+						user: {
+							select: {
+								firstName: true,
+								lastName: true,
+								email: true,
+							},
+						},
+						address: {
+							select: {
+								street: true,
+								street2: true,
+								city: true,
+								state: true,
+								postalCode: true,
+								country: true,
+								latitude: true,
+								longitude: true,
+							},
+						},
+						_count: {select: {guests: true}},
+						client: {
+							select: {
+								id: true,
+								defaultEmailAccount: {
+									select: {
+										accountId: true,
+										email: true,
+										user: {
+											select: {
+												firstName: true,
+												lastName: true,
+											},
 										},
 									},
 								},
+								slug: true,
+								customerIoApiKey: true,
+								customerIoSiteId: true,
+								customerIoRegion: true,
+								customerIoEnabled: true,
 							},
-							slug: true,
-							customerIoApiKey: true,
-							customerIoSiteId: true,
-							customerIoRegion: true,
-							customerIoEnabled: true,
 						},
-					},
-					image: {
-						select: {
-							id: true,
-							variants: {
-								select: {
-									url: true,
+						image: {
+							select: {
+								id: true,
+								variants: {
+									select: {
+										url: true,
+									},
 								},
 							},
 						},
 					},
+				})
+				return {
+					...data,
+					email,
+					guest,
+					event,
+				}
+			}),
+			async: true,
+		})
+
+		if (submission.status !== 'success') {
+			return await getData({
+				status: 'error',
+				statusCode: 400,
+				result: submission.reply(),
+				toast: {
+					description: 'Invalid form submission',
 				},
 			})
-			if (!event) {
-				ctx.addIssue({
-					path: [''],
-					code: z.ZodIssueCode.custom,
-					message: "Event doesn't exist",
-				})
-				return z.NEVER
-			}
-			if (event.capacity && event._count.guests >= event.capacity) {
-				ctx.addIssue({
-					path: [''],
-					code: z.ZodIssueCode.custom,
-					message: 'Event is sold out',
-				})
-				return z.NEVER
-			}
+		}
 
-			const now = toZonedTime(new Date(), event.timezone)
-			const endDate = toZonedTime(event.endDate, event.timezone)
-			const past = isAfter(now, endDate)
-			if (past) {
-				ctx.addIssue({
-					path: [''],
-					code: z.ZodIssueCode.custom,
-					message: 'Event has already ended',
-				})
-				return z.NEVER
-			}
-			return {
-				...data,
-				email,
-				guest,
-				event,
-			}
-		}),
-		async: true,
-	})
+		const {guest: initialGuest, event, ...rest} = submission.value
 
-	if (submission.status !== 'success') {
-		return data({status: 'error', result: submission.reply()} as const, {
-			status: submission.status === 'error' ? 400 : 200,
+		invariantResponse(event, 'Event not found', {status: 404})
+
+		const soldOut =
+			!initialGuest &&
+			event.capacity !== null &&
+			event._count.guests >= event.capacity
+		if (soldOut)
+			return data(
+				{status: 'success', result: submission.reply()},
+				{
+					headers: await createToastHeaders({
+						status: 'error',
+						description: 'This event is sold out',
+					}),
+					status: 403,
+				},
+			)
+
+		const now = toZonedTime(new Date(), event.timezone)
+		const endDate = toZonedTime(event.endDate, event.timezone)
+		const past = isAfter(now, endDate)
+		if (past)
+			return await getData({
+				status: 'error',
+				statusCode: 403,
+				toast: {
+					description: 'This event has ended',
+				},
+			})
+
+		const rsvpSession = await rsvpStorage.getSession(
+			request.headers.get('cookie'),
+		)
+
+		const {client} = event
+		const cio =
+			client.customerIoApiKey &&
+			client.customerIoSiteId &&
+			client.customerIoRegion &&
+			client.customerIoEnabled
+				? new TrackClient(client.customerIoSiteId, client.customerIoApiKey, {
+						region:
+							client.customerIoRegion === CustomerIoRegion.EU
+								? RegionEU
+								: RegionUS,
+					})
+				: null
+
+		const eventContent = await createCalendarEvent({
+			id: event.id,
+			title: event.title,
+			description: event.description || '',
+			location: event.address ? formatAddress(event.address) : '',
+			startTime: event.startDate,
+			endTime: event.endDate,
+			organizer: {
+				name: `${event.user.firstName} ${event.user.lastName}`,
+				email: event.user.email,
+			},
+			status: 'CONFIRMED',
+			geo:
+				event.address?.latitude && event.address?.longitude
+					? {
+							lat: event.address.latitude,
+							lon: event.address.longitude,
+						}
+					: undefined,
 		})
-	}
 
-	const rsvpSession = await rsvpStorage.getSession(
-		request.headers.get('cookie'),
-	)
-	const {guest, event, ...rest} = submission.value
-	const {client} = event
-	const cio =
-		client.customerIoApiKey &&
-		client.customerIoSiteId &&
-		client.customerIoRegion &&
-		client.customerIoEnabled
-			? new TrackClient(client.customerIoSiteId, client.customerIoApiKey, {
-					region:
-						client.customerIoRegion === CustomerIoRegion.EU
-							? RegionEU
-							: RegionUS,
-				})
-			: null
-
-	const eventContent = await createCalendarEvent({
-		id: event.id,
-		title: event.title,
-		description: event.description || '',
-		location: event.address ? formatAddress(event.address) : '',
-		startTime: event.startDate,
-		endTime: event.endDate,
-		organizer: {
-			name: `${event.user.firstName} ${event.user.lastName}`,
-			email: event.user.email,
-		},
-		status: 'CONFIRMED',
-		geo:
-			event.address?.latitude && event.address?.longitude
-				? {
-						lat: event.address.latitude,
-						lon: event.address.longitude,
-					}
-				: undefined,
-	})
-
-	if (guest?.id) {
-		await prisma.guest
-			.update({
-				where: {id: guest.id, eventId: event.id},
+		if (initialGuest?.id) {
+			await prisma.guest.update({
+				where: {id: initialGuest.id, eventId: event.id},
 				data: {
 					rsvp: rest.intent,
 					rsvpedAt: new Date(),
 				},
 			})
-			.catch(async () => {
-				throw data(
-					{
-						status: 'error',
-						result: submission.reply({
-							formErrors: ['Something went wrong'],
-						}),
-					} as const,
-					{
-						status: 400,
-						headers: await createToastHeaders({
-							status: 'error',
-							title: 'Something went wrong',
-							description: "We couldn't save your RSVP",
-						}),
-					},
-				)
-			})
-		rsvpSession.set(rsvpKey, guest.id)
-		cio
-			?.identify(guest.id, {
-				email: rest.email,
-				first_name: rest.firstName,
-				last_name: rest.lastName,
-			})
-			.then(() => {
-				cio?.track(guest.id, {
-					name: 'rsvp',
-					data: {
-						event_id: event.id,
-						event_name: event.title,
-						rsvp: rest.intent,
-					},
+
+			rsvpSession.set(rsvpKey, initialGuest.id)
+			cio
+				?.identify(initialGuest.id, {
+					email: rest.email,
+					first_name: rest.firstName,
+					last_name: rest.lastName,
 				})
-			})
+				.then(() => {
+					cio?.track(initialGuest.id, {
+						name: 'rsvp',
+						data: {
+							event_id: event.id,
+							event_name: event.title,
+							rsvp: rest.intent,
+						},
+					})
+				})
 
-		const qrcode =
-			rest.intent === Rsvp.YES ? await QrCode.toDataURL(guest.id) : null
+			const qrcode =
+				rest.intent === Rsvp.YES
+					? await QrCode.toDataURL(initialGuest.id)
+					: null
 
-		if (client.defaultEmailAccount?.email) {
-			const html = render(
-				<RsvpEmail
-					rsvp={rest.intent}
-					event={event}
-					token={guest.token}
-					qrCodeUrl={qrcode}
-				/>,
-			)
-			const text = render(
-				<RsvpEmail
-					rsvp={rest.intent}
-					event={event}
-					token={guest.token}
-					qrCodeUrl={qrcode}
-				/>,
-				{plainText: true},
-			)
-			await sendEmailEngine({
-				accountId: client.defaultEmailAccount.accountId,
-				from: {
-					name: `${client.defaultEmailAccount.user.firstName} ${client.defaultEmailAccount.user.lastName}`,
-					address: client.defaultEmailAccount.email,
-				},
-				to: {
-					name: `${rest.firstName} ${rest.lastName}`,
-					address: rest.email,
-				},
-				subject: 'RSVP Confirmation',
-				html,
-				text,
-				attachments:
-					rest.intent === Rsvp.YES
-						? [
-								{
-									filename: 'event.ics',
-									content: eventContent,
-									contentType: 'text/calendar',
-									contentDisposition: 'attachment',
-								},
-							]
-						: [],
-			})
-		} else {
-			await sendEmail({
-				to: rest.email,
-				subject: 'RSVP Confirmation',
-				attachments:
-					rest.intent === Rsvp.YES
-						? [
-								{
-									filename: 'event.ics',
-									content: eventContent,
-								},
-							]
-						: [],
-				react: (
+			if (client.defaultEmailAccount?.email) {
+				const html = render(
 					<RsvpEmail
 						rsvp={rest.intent}
 						event={event}
-						token={guest.token}
+						token={initialGuest.token}
 						qrCodeUrl={qrcode}
-					/>
+					/>,
+				)
+				const text = render(
+					<RsvpEmail
+						rsvp={rest.intent}
+						event={event}
+						token={initialGuest.token}
+						qrCodeUrl={qrcode}
+					/>,
+					{plainText: true},
+				)
+				await sendEmailEngine({
+					accountId: client.defaultEmailAccount.accountId,
+					from: {
+						name: `${client.defaultEmailAccount.user.firstName} ${client.defaultEmailAccount.user.lastName}`,
+						address: client.defaultEmailAccount.email,
+					},
+					to: {
+						name: `${rest.firstName} ${rest.lastName}`,
+						address: rest.email,
+					},
+					subject: 'RSVP Confirmation',
+					html,
+					text,
+					attachments:
+						rest.intent === Rsvp.YES
+							? [
+									{
+										filename: 'event.ics',
+										content: eventContent,
+										contentType: 'text/calendar',
+										contentDisposition: 'attachment',
+									},
+								]
+							: [],
+				})
+			} else {
+				await sendEmail({
+					to: rest.email,
+					subject: 'RSVP Confirmation',
+					attachments:
+						rest.intent === Rsvp.YES
+							? [
+									{
+										filename: 'event.ics',
+										content: eventContent,
+									},
+								]
+							: [],
+					react: (
+						<RsvpEmail
+							rsvp={rest.intent}
+							event={event}
+							token={initialGuest.token}
+							qrCodeUrl={qrcode}
+						/>
+					),
+				})
+			}
+
+			return data({status: 'success', result: submission.reply()} as const, {
+				status: 200,
+				headers: combineHeaders(
+					await createToastHeaders({
+						status: 'success',
+						title: 'Thank you for your RSVP',
+						description:
+							rest.intent === Rsvp.YES
+								? "We can't wait to see you at the event!"
+								: Rsvp.MAYBE
+									? 'We hope to see you at the event'
+									: "We're sorry you can't make it to the event",
+					}),
+					{
+						'set-cookie': await rsvpStorage.commitSession(rsvpSession),
+					},
 				),
 			})
 		}
 
-		return data({status: 'success', result: submission.value} as const, {
-			status: 200,
-			headers: combineHeaders(
-				await createToastHeaders({
-					status: 'success',
-					title: 'Thank you for your RSVP',
-					description:
-						rest.intent === Rsvp.YES
-							? "We can't wait to see you at the event!"
-							: Rsvp.MAYBE
-								? 'We hope to see you at the event'
-								: "We're sorry you can't make it to the event",
-				}),
-				{
-					'set-cookie': await rsvpStorage.commitSession(rsvpSession),
-				},
-			),
-		})
-	}
-
-	try {
 		const contact = await prisma.contact.upsert({
 			where: {
 				clientId_email: {clientId: event?.client.id, email: rest.email},
@@ -499,41 +495,36 @@ export const action = serverOnly$(async function ({
 					},
 				})
 			})
-		return data({status: 'success', result: submission.value} as const, {
-			status: 201,
-			headers: combineHeaders(
-				await createToastHeaders({
-					status: 'success',
-					title: 'Thank you for your RSVP',
-					description:
-						rest.intent === Rsvp.YES
-							? "We can't wait to see you at the event!"
-							: Rsvp.MAYBE
-								? 'We hope to see you at the event'
-								: "We're sorry you can't make it to the event",
-				}),
-				{
-					'set-cookie': await rsvpStorage.commitSession(rsvpSession),
-				},
-			),
-		})
-	} catch {
-		throw data(
-			{
-				status: 'error',
-				result: submission.reply({
-					formErrors: ['Something went wrong'],
-				}),
-			} as const,
-			{
-				status: 400,
-				headers: await createToastHeaders({
-					status: 'error',
-					title: 'Something went wrong',
-					description: "We couldn't save your RSVP",
-				}),
+		return await getData({
+			status: 'success',
+			result: submission.reply(),
+			toast: {
+				title: 'Thank you for your RSVP',
+				description:
+					rest.intent === Rsvp.YES
+						? "We can't wait to see you at the event!"
+						: Rsvp.MAYBE
+							? 'We hope to see you at the event'
+							: "We're sorry you can't make it to the event",
 			},
-		)
+			headers: [
+				{
+					'Set-cookie': await rsvpStorage.commitSession(rsvpSession),
+				},
+			],
+		})
+	} catch (error) {
+		setAppsignalError(error, {
+			message: 'rsvp_form action error',
+			category: 'rsvp_form',
+		})
+		return await getData({
+			status: 'error',
+			toast: {
+				title: 'Something went wrong',
+				description: "We couldn't save your RSVP",
+			},
+		})
 	}
 })
 
@@ -543,12 +534,13 @@ export function RsvpForm({
 	eventConfig: EventConfigWithoutId | null
 }) {
 	const {event, guest} = useLoaderData<typeof publicEventLoader>()
-	const [open, setOpen] = useState(false)
-	const actionData = useActionData<typeof action>()
 	const rsvped = guest?.rsvp
+	const actionData = useActionData<typeof action>()
+
+	const [open, setOpen] = useState(false)
 	const [form, fields] = useForm({
 		constraint: getZodConstraint(RsvpSchema),
-		lastResult: actionData?.status === 'error' ? actionData : undefined,
+		lastResult: actionData?.status === 'error' ? actionData.result : undefined,
 		defaultValue: {
 			firstName: guest?.contact?.firstName,
 			lastName: guest?.contact?.lastName,
@@ -560,6 +552,7 @@ export function RsvpForm({
 			return parseWithZod(formData, {schema: RsvpSchema})
 		},
 	})
+
 	const intent = useInputControl(fields.intent)
 	const isPending = useIsPending()
 	const isLoading = useSpinDelay(isPending)
@@ -569,6 +562,7 @@ export function RsvpForm({
 			setOpen(false)
 		}
 	}, [actionData])
+
 	return (
 		<Dialog open={open} onOpenChange={setOpen}>
 			<DialogTrigger
@@ -721,7 +715,8 @@ export function RsvpForm({
 						</div>
 					</RadioGroup>
 					<Button type="submit" className="w-full mt-4" disabled={isPending}>
-						RSVP <Spinner className="size-4" active={isLoading} />
+						{rsvped ? 'UPDATE ' : ''}RSVP{' '}
+						<Spinner className="size-4" active={isLoading} />
 					</Button>
 					<ErrorList errors={form.errors} />
 				</Form>
