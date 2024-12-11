@@ -161,7 +161,7 @@ export function GuestRow({
 						open={open}
 						setOpen={setOpen}
 						resource="guest"
-						action={`/api/guests/${guest.id}`}
+						path={`/api/guests/${guest.id}`}
 					/>
 				</div>
 			</TableCell>

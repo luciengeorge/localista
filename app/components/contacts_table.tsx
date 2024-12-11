@@ -157,7 +157,10 @@ export function ContactsTable({
 							View
 						</DropdownMenuTrigger>
 
-						<DropdownMenuContent align="end">
+						<DropdownMenuContent
+							align="end"
+							className="max-h-96 overflow-y-auto"
+						>
 							<DropdownMenuLabel>Toggle columns</DropdownMenuLabel>
 							<DropdownMenuSeparator />
 							{columns.map(column => (

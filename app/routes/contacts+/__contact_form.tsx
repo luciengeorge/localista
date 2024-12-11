@@ -357,7 +357,8 @@ export const action = serverOnly$(async function ({
 						)
 					: null
 				if (shouldCheckIn && !existingCheckIn) {
-					await prisma.eventCheckIn.create({
+					console.log({guestId: guest.id, eventId: event.id})
+					await tx.eventCheckIn.create({
 						data: {
 							guestId: guest.id,
 							eventId: event.id,

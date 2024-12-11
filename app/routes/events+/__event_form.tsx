@@ -608,7 +608,7 @@ export function EventForm({
 								</div>
 							</div>
 							<div className="items-start justify-end grow flex">
-								<div className="flex items-center justify-end">
+								<div className="flex items-center justify-end gap-2">
 									<Globe02Icon className="size-4 shrink-0" />
 									<ComboboxField
 										inputProps={{
