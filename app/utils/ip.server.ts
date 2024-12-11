@@ -18,9 +18,11 @@ export async function getClientTimezone(request: Request) {
 	)?.split(',')[0]
 	console.log({
 		ipAddress,
+		HTTP_FLY_CLIENT_IP: request.headers.get('HTTP_FLY_CLIENT_IP'),
 		'X-Forwarded-For': request.headers.get('X-Forwarded-For'),
 		FlyClientIP: request.headers.get('Fly-Client-IP'),
 	})
+	console.log(request)
 
 	if (ipAddress) {
 		const response = await ky
