@@ -120,7 +120,7 @@ export const sendEmailTask = task({
 			return
 		if (template.type === TemplateType.POST_EVENT && guest.rsvp !== Rsvp.YES)
 			return
-		if (template.type === TemplateType.REMINDER && guest.rsvp !== Rsvp.YES)
+		if (template.type === TemplateType.REMINDER && guest.rsvp !== Rsvp.PENDING)
 			return
 
 		try {
