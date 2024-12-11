@@ -102,7 +102,7 @@ export function ContactsBulkActions({
 
 	return (
 		<div className="flex items-center justify-start w-full xl:w-auto">
-			<Menubar className="overflow-x-scroll">
+			<Menubar className="overflow-x-auto">
 				<MenubarMenu>
 					<MenubarTrigger className="cursor-pointer shrink-0 gap-2">
 						Add Contact <ArrowDown01Icon className="size-3" />
