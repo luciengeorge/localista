@@ -168,7 +168,7 @@ export const action = serverOnly$(async function ({
 		})
 
 		if (submission.status !== 'success') {
-			throw await getData({
+			return await getData({
 				status: 'error',
 				statusCode: 400,
 				result: submission.reply(),
@@ -183,21 +183,26 @@ export const action = serverOnly$(async function ({
 		invariantResponse(event, 'Event not found', {status: 404})
 
 		const soldOut =
-			event.capacity !== null && event._count.guests >= event.capacity
+			!initialGuest &&
+			event.capacity !== null &&
+			event._count.guests >= event.capacity
 		if (soldOut)
-			throw await getData({
-				status: 'error',
-				statusCode: 403,
-				toast: {
-					description: 'This event is sold out',
+			return data(
+				{status: 'success', result: submission.reply()},
+				{
+					headers: await createToastHeaders({
+						status: 'error',
+						description: 'This event is sold out',
+					}),
+					status: 403,
 				},
-			})
+			)
 
 		const now = toZonedTime(new Date(), event.timezone)
 		const endDate = toZonedTime(event.endDate, event.timezone)
 		const past = isAfter(now, endDate)
 		if (past)
-			throw await getData({
+			return await getData({
 				status: 'error',
 				statusCode: 403,
 				toast: {
@@ -508,7 +513,7 @@ export const action = serverOnly$(async function ({
 			],
 		})
 	} catch (err) {
-		throw await getData({
+		return await getData({
 			status: 'error',
 			toast: {
 				title: 'Something went wrong',
@@ -530,7 +535,7 @@ export function RsvpForm({
 	const [open, setOpen] = useState(false)
 	const [form, fields] = useForm({
 		constraint: getZodConstraint(RsvpSchema),
-		lastResult: actionData?.status === 'error' ? actionData : undefined,
+		lastResult: actionData?.status === 'error' ? actionData.result : undefined,
 		defaultValue: {
 			firstName: guest?.contact?.firstName,
 			lastName: guest?.contact?.lastName,
@@ -705,7 +710,8 @@ export function RsvpForm({
 						</div>
 					</RadioGroup>
 					<Button type="submit" className="w-full mt-4" disabled={isPending}>
-						RSVP <Spinner className="size-4" active={isLoading} />
+						{rsvped ? 'UPDATE ' : ''}RSVP{' '}
+						<Spinner className="size-4" active={isLoading} />
 					</Button>
 					<ErrorList errors={form.errors} />
 				</Form>

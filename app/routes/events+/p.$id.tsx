@@ -164,7 +164,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const rsvpSession = await rsvpStorage.getSession(
 		request.headers.get('cookie'),
 	)
-	const rsvped = rsvpSession.get(rsvpKey)
+	const rsvped = rsvpSession.get(rsvpKey) as string | undefined
 	const guest = rsvped
 		? await prisma.guest.findUnique({
 				where: {id: rsvped},
@@ -267,6 +267,17 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 					showAttendance: true,
 				},
 			},
+			_count: {
+				select: {
+					guests: {
+						where: {
+							rsvpedAt: {
+								not: null,
+							},
+						},
+					},
+				},
+			},
 		},
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
@@ -302,13 +313,15 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		event,
 		locale,
 		guest,
+		rsvpedGuests: event._count.guests,
 		apiKey: process.env.GOOGLE_MAPS_API_KEY,
+		rsvped: !!rsvped,
 		recommendedFonts,
 	}
 }
 
 export default function PublicEvent() {
-	const {user, event} = useLoaderData<typeof loader>()
+	const {user, event, rsvpedGuests, rsvped} = useLoaderData<typeof loader>()
 	const [eventConfig, setEventConfig] = useState<EventConfigWithoutId | null>(
 		event.eventConfig,
 	)
@@ -444,10 +457,11 @@ export default function PublicEvent() {
 								<Button variant="secondary" disabled type="button">
 									Event cancelled <UnavailableIcon />
 								</Button>
-							) : past ? null : event.capacity &&
-							  event.guests.length >= event.capacity ? (
+							) : past ? null : !rsvped &&
+							  event.capacity &&
+							  rsvpedGuests >= event.capacity ? (
 								<Button variant="primary" disabled>
-									event sold out
+									Event Sold Out
 								</Button>
 							) : event.externalRsvpUrl ? (
 								<Link

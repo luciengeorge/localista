@@ -13,7 +13,7 @@ export async function getData({
 }: {
 	status?: 'success' | 'error'
 	error?: unknown
-	result?: string | string[] | SubmissionResult<string[]>
+	result?: SubmissionResult<string[]>
 	toast?: {
 		hidden?: boolean
 		title?: string
@@ -38,7 +38,7 @@ export async function getData({
 	return data(
 		{
 			status: 'error',
-			result: result || 'An error as occured',
+			result,
 			error: status === 'success' ? undefined : error || 'An error as occured',
 		},
 		{
