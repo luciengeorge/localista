@@ -4,6 +4,7 @@ import {
 	PinLocation03Icon,
 	SquareArrowUpRightIcon,
 } from '@hugeicons/react'
+import {Rsvp} from '@prisma/client'
 import {
 	type ActionFunctionArgs,
 	type LinksFunction,
@@ -212,6 +213,9 @@ export async function action({request, params}: ActionFunctionArgs) {
 							},
 						},
 					},
+					where: {
+						OR: [{rsvp: Rsvp.YES}, {rsvp: Rsvp.MAYBE}],
+					},
 				},
 				image: {
 					select: {
@@ -230,14 +234,16 @@ export async function action({request, params}: ActionFunctionArgs) {
 			})
 		})
 
-	await sendEventCancelledEmailTask.batchTrigger(
-		event.guests.map(guest => ({
-			payload: {
-				guest,
-				event,
-			},
-		})),
-	)
+	if (event.guests.length > 0) {
+		await sendEventCancelledEmailTask.batchTrigger(
+			event.guests.map(guest => ({
+				payload: {
+					guest,
+					event,
+				},
+			})),
+		)
+	}
 
 	return await redirectWithToast('/events', {
 		status: 'success',

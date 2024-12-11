@@ -1,5 +1,6 @@
 import {PinLocation03Icon} from '@hugeicons/react'
 import {Link} from '@remix-run/react'
+import {formatDistance, isAfter, isBefore} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import {useState} from 'react'
 import {type LoaderReturnType} from '~/routes/events+/index.tsx'
@@ -8,6 +9,7 @@ import {cn, formatTime, getAbbreviation} from '~/utils/misc.tsx'
 import {Calendar} from './calendar.tsx'
 import {LocalistaEnvelope} from './icons/localista_envelope.tsx'
 import {AspectRatio} from './ui/aspect-ratio.tsx'
+import {Badge} from './ui/badge.tsx'
 import {Card, CardContent, CardHeader, CardTitle} from './ui/card.tsx'
 
 export function EventCard({
@@ -20,7 +22,9 @@ export function EventCard({
 }) {
 	const [imageLoaded, setImageLoaded] = useState(false)
 	const startDate = toZonedTime(event.startDate, event.timezone)
+	const now = toZonedTime(new Date(), event.timezone)
 	const endDate = toZonedTime(event.endDate, event.timezone)
+	const isRunning = isAfter(now, startDate) && isBefore(now, endDate)
 	const address = event.address
 		? formatAddress(event.address, {
 				street: true,
@@ -39,6 +43,35 @@ export function EventCard({
 			<Card>
 				<AspectRatio ratio={1 / 1} className="relative">
 					<div className="absolute inset-0 bg-black/10 rounded-t-xl sm:hidden" />
+					<Badge
+						className="absolute top-2 right-2 gap-2"
+						variant={
+							event.cancelledAt
+								? 'destructive'
+								: isRunning
+									? 'success'
+									: 'default'
+						}
+					>
+						{event.cancelledAt ? (
+							'canceled'
+						) : event.draft ? (
+							'draft'
+						) : isRunning ? (
+							<>
+								<span className="relative flex size-2">
+									<span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+									<span className="relative inline-flex rounded-full size-2 bg-emerald-500"></span>
+								</span>
+								Running
+							</>
+						) : (
+							formatDistance(startDate, now, {
+								addSuffix: true,
+								includeSeconds: false,
+							})
+						)}
+					</Badge>
 					{event.image?.variants[0]?.url ? (
 						<img
 							src={event.image.variants[0].url}
