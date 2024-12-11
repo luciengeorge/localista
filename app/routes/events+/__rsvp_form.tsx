@@ -43,6 +43,7 @@ import {
 	type EventConfigWithoutId,
 	type loader as publicEventLoader,
 } from '~/routes/events+/p.$id'
+import {setAppsignalError} from '~/utils/appsignal.server'
 import {EmailSchema} from '~/utils/auth_schemas'
 import {isHighLuminance} from '~/utils/colors'
 import {rsvpKey, rsvpStorage} from '~/utils/cookies/rsvp.server'
@@ -512,7 +513,11 @@ export const action = serverOnly$(async function ({
 				},
 			],
 		})
-	} catch (err) {
+	} catch (error) {
+		setAppsignalError(error, {
+			message: 'rsvp_form action error',
+			category: 'rsvp_form',
+		})
 		return await getData({
 			status: 'error',
 			toast: {
