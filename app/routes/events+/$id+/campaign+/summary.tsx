@@ -409,14 +409,13 @@ export default function Campaign() {
 				</TriggerAuthContext.Provider>
 			) : null}
 			<div className="flex items-center justify-between">
-				<h3 className="text-lg sm:text-xl">
-					<Link
-						to={`/events/${event.id}`}
-						className="flex items-center gap-1 font-semibold text-lg"
-					>
-						{event.title}
-					</Link>
-				</h3>
+				<Link
+					to={`/events/${event.id}/campaign`}
+					className="flex items-center gap-1"
+				>
+					<ArrowLeft01Icon className="size-4" />
+					Back to campaign
+				</Link>
 				<div className="flex items-center justify-end gap-3">
 					{emailAccount?.email ? (
 						<LaunchCampaignForm event={event} emailAccount={emailAccount} />
@@ -443,15 +442,6 @@ export default function Campaign() {
 						</Tooltip>
 					)}
 				</div>
-			</div>
-			<div>
-				<Link
-					to={`/events/${event.id}/campaign`}
-					className="flex items-center gap-1"
-				>
-					<ArrowLeft01Icon className="size-4" />
-					Back to campaign
-				</Link>
 			</div>
 			<div className="flex items-center justify-between">
 				<H1>Review the campaign</H1>

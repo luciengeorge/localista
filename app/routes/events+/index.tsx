@@ -72,6 +72,8 @@ export async function loader({request}: LoaderFunctionArgs) {
 			startDate: true,
 			endDate: true,
 			timezone: true,
+			cancelledAt: true,
+			draft: true,
 			address: {
 				select: {
 					id: true,
@@ -94,7 +96,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 			},
 		},
 		orderBy: {
-			startDate: 'desc',
+			startDate: currentTab === TabsSchema.Values.past ? 'desc' : 'asc',
 		},
 	})
 	const cancelledEventCount = prisma.event
