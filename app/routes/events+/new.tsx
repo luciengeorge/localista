@@ -13,6 +13,7 @@ import {getReferrerRoute} from '~/utils/misc.tsx'
 import {EventForm, action} from './__event_form.tsx'
 
 import {H1} from '~/components/h1.tsx'
+import {getClientTimezone} from '~/utils/ip.server.ts'
 
 export {action}
 
@@ -55,7 +56,8 @@ export const meta: MetaFunction<typeof loader> = ({matches}) => {
 export async function loader({request}: LoaderFunctionArgs) {
 	await requireUser(request)
 
-	const localTimezone = getLocalTimeZone()
+	const response = await getClientTimezone(request)
+	const localTimezone = response?.time_zone.id || getLocalTimeZone()
 	const timezones = moment.tz.names().map(timezone => ({
 		id: timezone,
 		value: timezone,

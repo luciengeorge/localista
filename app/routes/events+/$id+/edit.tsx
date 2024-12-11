@@ -16,6 +16,7 @@ import {getReferrerRoute} from '~/utils/misc.tsx'
 
 import {convert} from 'html-to-text'
 import {H1} from '~/components/h1'
+import {getClientTimezone} from '~/utils/ip.server'
 
 export {action}
 
@@ -111,7 +112,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
 
-	const localTimezone = getLocalTimeZone()
+	const response = await getClientTimezone(request)
+	const localTimezone = response?.time_zone.id || getLocalTimeZone()
 	const timezones = moment.tz.names().map(timezone => ({
 		id: timezone,
 		value: timezone,

@@ -38,6 +38,7 @@ export const schema = z.object({
 	EMAIL_ENGINE_WEBHOOK_SECRET: z.string(),
 	MICROSOFT_APPLICATION_ID: z.string(),
 	ANTHROPIC_API_KEY: z.string(),
+	IPSTACK_API_KEY: z.string(),
 })
 
 declare global {
