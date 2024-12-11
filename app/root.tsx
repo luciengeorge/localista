@@ -189,8 +189,6 @@ export const meta: MetaFunction<typeof loader> = ({data}) => {
 export async function loader({request}: LoaderFunctionArgs) {
 	const ENV = getEnv()
 	const user = await getUser(request)
-	console.log('X-Forwarded-For', request.headers.get('X-Forwarded-For'))
-	console.log('Fly-Client-IP', request.headers.get('Fly-Client-IP'))
 	const client = await getClient(request)
 	if (user || client) {
 		setSessionData({
