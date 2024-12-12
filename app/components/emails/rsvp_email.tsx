@@ -104,7 +104,11 @@ export function RsvpEmail({rsvp, event, token, qrCodeUrl}: RsvpEmailProps) {
 									: `We hope you can make it to ${event.title}!`}
 					</Heading>
 					{event.image?.variants[0]?.url ? (
-						<Img src={event.image.variants[0].url} alt={event.title} />
+						<Img
+							src={event.image.variants[0].url}
+							alt={event.title}
+							style={imageStyle}
+						/>
 					) : (
 						<Section style={imageContainer}>
 							<LocalistaEnvelope />
@@ -297,4 +301,10 @@ const heroText = {
 const socialMediaIcon = {
 	display: 'inline',
 	marginLeft: '32px',
+}
+
+const imageStyle = {
+	width: '60%',
+	margin: '0 auto',
+	height: 'auto',
 }
