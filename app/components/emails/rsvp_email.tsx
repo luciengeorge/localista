@@ -1,4 +1,4 @@
-import {type Event, Rsvp} from '@prisma/client'
+import {type Client, type Event, Rsvp} from '@prisma/client'
 import {
 	Body,
 	Column,
@@ -15,6 +15,7 @@ import {
 } from '@react-email/components'
 import {format, isSameDay} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
+import {fr} from 'date-fns/locale'
 import {getEventPublicUrl} from '~/utils/misc'
 import {LocalistaEnvelope} from '../icons/localista_envelope'
 
@@ -29,7 +30,7 @@ type RsvpEmailProps = {
 		| 'endDate'
 		| 'timezone'
 	> & {
-		client: {slug: string}
+		client: Pick<Client, 'id' | 'slug'>
 	} & {
 		image: {
 			id: string
@@ -39,6 +40,9 @@ type RsvpEmailProps = {
 	qrCodeUrl: string | null
 	token?: string
 }
+
+const HARMONY_HOME_CLIENT_ID = 'cm4cw7v4k000nryg9ivwowqiz'
+const HARMONY_HOME_TEST_EVENT_ID = 'cm4l67y6201bbmxacw2gfhgrz'
 
 export function RsvpEmail({rsvp, event, token, qrCodeUrl}: RsvpEmailProps) {
 	const year = new Date().getFullYear()
@@ -54,12 +58,18 @@ export function RsvpEmail({rsvp, event, token, qrCodeUrl}: RsvpEmailProps) {
 		searchParams.toString(),
 	].join('?')
 	const startDate = toZonedTime(event.startDate, event.timezone)
-	const startDateString = format(startDate, 'MMMM d, yyyy h:mm a')
+	const french =
+		event.client.id === HARMONY_HOME_CLIENT_ID ||
+		event.id === HARMONY_HOME_TEST_EVENT_ID
+	const startDateString = format(startDate, 'MMMM d, yyyy h:mm a', {
+		locale: french ? fr : undefined,
+	})
 	const endDate = toZonedTime(event.endDate, event.timezone)
 	const sameDay = isSameDay(startDate, endDate)
 	const endDateString = format(
 		endDate,
 		sameDay ? 'h:mm a' : 'MMMM d, yyyy h:mm a',
+		{locale: french ? fr : undefined},
 	)
 
 	return (
@@ -67,26 +77,31 @@ export function RsvpEmail({rsvp, event, token, qrCodeUrl}: RsvpEmailProps) {
 			<Head />
 			<Preview>
 				{rsvp === Rsvp.YES
-					? "We can't wait to see you!"
+					? french
+						? "Nous avons hâte de vous voir à l'événement!"
+						: "We can't wait to see you!"
 					: rsvp === Rsvp.NO
-						? "We're sorry you can't make it..."
-						: 'We hope you can make it!'}
+						? french
+							? "Nous sommes désolés que vous ne puissiez pas assister à l'évènement..."
+							: "We're sorry you can't make it..."
+						: french
+							? "Nous espérons que vous pourrez venir à l'événement"
+							: 'We hope you can make it!'}
 			</Preview>
 			<Body style={main}>
 				<Container style={container}>
-					<Section style={logoContainer}>
-						<Img
-							src="https://res.cloudinary.com/dkslekzyh/image/upload/v1730997819/localista_xlot2m.png"
-							width="256"
-							alt="Localista"
-						/>
-					</Section>
 					<Heading style={h1}>
 						{rsvp === Rsvp.YES
-							? `We can't wait to see you at ${event.title}!`
+							? french
+								? `Nous avons hâte de vous voir à l'événement ${event.title}!`
+								: `We can't wait to see you at ${event.title}!`
 							: rsvp === Rsvp.NO
-								? `We're sorry you can't make it to ${event.title}...`
-								: `We hope you can make it to ${event.title}!`}
+								? french
+									? `Nous sommes désolés que vous ne puissiez pas assister à l'évènement ${event.title}...`
+									: `We're sorry you can't make it to ${event.title}...`
+								: french
+									? `Nous espérons que vous pourrez assister à l'événement ${event.title}!`
+									: `We hope you can make it to ${event.title}!`}
 					</Heading>
 					{event.image?.variants[0]?.url ? (
 						<Img src={event.image.variants[0].url} alt={event.title} />
@@ -100,37 +115,32 @@ export function RsvpEmail({rsvp, event, token, qrCodeUrl}: RsvpEmailProps) {
 					</Text>
 					<Text style={heroText}>
 						{rsvp === Rsvp.YES
-							? 'We are excited to have you at our event. Please present the QR code below to the host.'
+							? french
+								? 'Nous sommes ravis de vous compter parmi nous lors de notre événement. Veuillez présenter le code QR ci-dessous à l’hôte quand vous arrivez.'
+								: 'We are excited to have you at our event. Please present the QR code below to the host.'
 							: rsvp === Rsvp.NO
-								? "We are sorry you can't make it to our event."
-								: 'Please RSVP to our event when you get a chance.'}
+								? french
+									? "Nous sommes désolés que vous ne puissiez pas être présent à notre événement. Vous pouvez mettre à jour votre statut directement sur la page de l'événement à tout moment."
+									: "We are sorry you can't make it to our event."
+								: french
+									? "Vous pouvez mettre à jour votre statut directement sur la page de l'événement à tout moment."
+									: 'Please RSVP to our event when you get a chance.'}
 					</Text>
-					{qrCodeUrl ? (
+					{qrCodeUrl && rsvp === Rsvp.YES ? (
 						<Section style={qrCodeContainer}>
 							<Img src={qrCodeUrl} style={qrCode} />
 						</Section>
 					) : null}
 
 					<Section style={eventLinkContainer}>
-						<Link href={eventUrl} style={buttonStyle}>
-							Click here to view the event details.
+						<Link href={eventUrl} style={{...buttonStyle, textAlign: 'center'}}>
+							{french
+								? "Cliquez ici pour voir les détails de l'événement."
+								: 'Click here to view the event details'}
 						</Link>
 					</Section>
 
-					<Section>
-						<Row style={footerLogos}>
-							<Column style={{width: '66%'}}>
-								<Img
-									src="https://res.cloudinary.com/dkslekzyh/image/upload/v1730997819/localista_xlot2m.png"
-									width="256"
-									alt="Localista"
-									style={{marginTop: '32px'}}
-								/>
-							</Column>
-						</Row>
-					</Section>
-
-					<Section>
+					<Section style={{marginTop: '32px'}}>
 						<Row>
 							<Column>
 								<Link
@@ -139,7 +149,7 @@ export function RsvpEmail({rsvp, event, token, qrCodeUrl}: RsvpEmailProps) {
 									target="_blank"
 									rel="noopener noreferrer"
 								>
-									Our Website
+									{french ? 'Notre site web' : 'Our Website'}
 								</Link>
 								&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
 								<Link
@@ -148,7 +158,7 @@ export function RsvpEmail({rsvp, event, token, qrCodeUrl}: RsvpEmailProps) {
 									target="_blank"
 									rel="noopener noreferrer"
 								>
-									Contact Us
+									{french ? 'Contactez-nous' : 'Contact Us'}
 								</Link>
 							</Column>
 							<Column>
@@ -192,7 +202,8 @@ export function RsvpEmail({rsvp, event, token, qrCodeUrl}: RsvpEmailProps) {
 							</Column>
 						</Row>
 						<Text style={footerText}>
-							©{year} Localista, All rights reserved.
+							©{year} Localista,{' '}
+							{french ? 'Tous droits réservés' : 'All rights reserved'}
 						</Text>
 					</Section>
 				</Container>
@@ -212,13 +223,6 @@ const footerText = {
 const footerLink = {
 	color: '#b7b7b7',
 	textDecoration: 'underline',
-}
-
-const footerLogos = {
-	marginBottom: '32px',
-	paddingLeft: '8px',
-	paddingRight: '8px',
-	width: '100%',
 }
 
 const qrCodeContainer = {
@@ -262,9 +266,9 @@ const buttonStyle = {
 	alignItems: 'center',
 	justifyContent: 'center',
 	borderRadius: '0.375rem',
-	fontSize: '1.25rem',
+	fontSize: '16px',
 	fontWeight: '600',
-	background: '#EA570C',
+	background: '#000000',
 	color: '#ffffff',
 	padding: '0.5rem 1rem',
 }
@@ -275,13 +279,9 @@ const container = {
 	padding: '0px 20px',
 }
 
-const logoContainer = {
-	marginTop: '32px',
-}
-
 const h1 = {
 	color: '#1d1c1d',
-	fontSize: '36px',
+	fontSize: '28px',
 	fontWeight: '700',
 	margin: '30px 0',
 	padding: '0',
@@ -289,7 +289,7 @@ const h1 = {
 }
 
 const heroText = {
-	fontSize: '20px',
+	fontSize: '16px',
 	lineHeight: '28px',
 	marginBottom: '30px',
 }

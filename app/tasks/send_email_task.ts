@@ -148,7 +148,10 @@ export const sendEmailTask = task({
 				logger.info('Guest already RSVPed, skipping follow-up email')
 				return
 			}
-			if (template.type === TemplateType.REMINDER && guest.rsvp !== Rsvp.YES) {
+			if (
+				template.type === TemplateType.REMINDER &&
+				(guest.rsvp === Rsvp.NO || guest.rsvp === Rsvp.PENDING)
+			) {
 				logger.info('Guest is not attending, skipping reminder email')
 				return
 			}

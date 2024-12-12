@@ -205,7 +205,7 @@ const logoContainer = {
 
 const h1 = {
 	color: '#1d1c1d',
-	fontSize: '36px',
+	fontSize: '28px',
 	fontWeight: '700',
 	margin: '30px 0',
 	padding: '0',
@@ -213,7 +213,7 @@ const h1 = {
 }
 
 const heroText = {
-	fontSize: '20px',
+	fontSize: '16px',
 	lineHeight: '28px',
 	marginBottom: '30px',
 }
