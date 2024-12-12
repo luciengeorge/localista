@@ -98,10 +98,6 @@ export default function EventConfigForm({
 		id: 'event-config-form',
 		constraint: getZodConstraint(EventConfigSchema),
 		defaultValue: mergedDefaultValue,
-		onSubmit(e, {formData}) {
-			console.log('Submit Event: ', e)
-			console.log('Form Data on submit: ', formData)
-		},
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: EventConfigSchema})
 		},

@@ -2,7 +2,6 @@ import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
 import {type ActionFunctionArgs, data} from '@remix-run/node'
 import {z} from 'zod'
-import {sendAppsignalError} from '~/utils/appsignal.server'
 import {requireUser} from '~/utils/auth.server'
 import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
@@ -61,11 +60,8 @@ export async function action({request, params}: ActionFunctionArgs) {
 		)
 	}
 
-	sendAppsignalError({message: 'This is a debug error'}, {formData: formData})
-	console.log('recieved data', formData)
 	const submission = parseWithZod(formData, {
 		schema: EventConfigSchema.transform(data => {
-			sendAppsignalError({message: 'This is a debug error'}, {parsedData: data})
 			return {...data, showAttendance: data.showAttendance === 'on'}
 		}),
 	})
