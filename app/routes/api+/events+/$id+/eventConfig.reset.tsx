@@ -1,10 +1,7 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {type ActionFunctionArgs, data} from '@remix-run/node'
 import {requireUser} from '~/utils/auth.server'
-import {
-	createToastHeaders,
-	redirectWithToast,
-} from '~/utils/cookies/toast.server'
+import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 
@@ -57,9 +54,14 @@ export async function action({request, params}: ActionFunctionArgs) {
 			)
 		})
 
-	return await redirectWithToast(`/events/p/${eventId}`, {
-		status: 'success',
-		title: 'Your event configuration was successfully reset!',
-		description: 'Sometimes its best to start from scratch!',
-	})
+	return data(
+		{status: 'success'},
+		{
+			status: 200,
+			headers: await createToastHeaders({
+				status: 'success',
+				description: 'Event page reset to defaults.',
+			}),
+		},
+	)
 }

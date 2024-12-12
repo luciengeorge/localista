@@ -3,10 +3,7 @@ import {invariantResponse} from '@epic-web/invariant'
 import {type ActionFunctionArgs, data} from '@remix-run/node'
 import {z} from 'zod'
 import {requireUser} from '~/utils/auth.server'
-import {
-	createToastHeaders,
-	redirectWithToast,
-} from '~/utils/cookies/toast.server'
+import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 
@@ -108,9 +105,14 @@ export async function action({request, params}: ActionFunctionArgs) {
 			)
 		})
 
-	return await redirectWithToast(`/events/p/${eventId}`, {
-		title: 'Your event configuration was successfully saved!',
-		description: 'Looking good 👌',
-		status: 'success',
-	})
+	return data(
+		{status: 'success', result: submission.reply()},
+		{
+			status: 200,
+			headers: await createToastHeaders({
+				status: 'success',
+				description: 'Event page has been updated',
+			}),
+		},
+	)
 }

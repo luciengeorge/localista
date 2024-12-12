@@ -62,11 +62,18 @@ export default function EventConfigForm({
 	const resetFetcher = useAsyncFetcher<typeof resetAction>()
 	const [confirmResetOpen, setConfirmResetOpen] = useState(false)
 
+	function reloadAfterDelay(delay?: number) {
+		setTimeout(() => {
+			window.location.reload()
+		}, delay ?? 1000)
+	}
+
 	async function createEditSubmit() {
 		if (createEditFormRef.current) {
 			const data = await createEditFetcher.submit(createEditFormRef.current)
 			if (data?.status === 'success') {
 				setOpen(false)
+				reloadAfterDelay(1000)
 			}
 		}
 	}
@@ -79,7 +86,9 @@ export default function EventConfigForm({
 			method: 'POST',
 		})
 		if (data?.status === 'success') {
+			setOpen(false)
 			setConfirmResetOpen(false)
+			reloadAfterDelay(1000)
 		}
 	}
 
@@ -170,6 +179,11 @@ export default function EventConfigForm({
 			bgColor: bgColorControl.value,
 			showAttendance: showAttendanceControl.value === 'on',
 		} as PreviewEventConfig
+
+		console.log(
+			'Preview config being sent to public event page: ',
+			updatedConfig,
+		)
 		setPreviewEventConfig(updatedConfig)
 	}, [
 		showAttendanceControl.value,

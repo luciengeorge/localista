@@ -336,14 +336,15 @@ export type PreviewEventConfig = {
 
 export default function PublicEvent() {
 	const {user, event, rsvpedGuests, rsvped} = useLoaderData<typeof loader>()
-	let eventConfig = event.eventConfig
+	const [eventConfig, setEventConfig] = useState(event.eventConfig)
 	const [previewEventConfig, setPreviewEventConfig] =
 		useState<PreviewEventConfig | null>(null)
-	if (eventConfig && previewEventConfig) {
-		eventConfig = {
-			...eventConfig,
+
+	useEffect(() => {
+		if (previewEventConfig) {
+			setEventConfig(previewEventConfig)
 		}
-	}
+	}, [previewEventConfig])
 
 	const now = toZonedTime(new Date(), event.timezone)
 	const endDate = toZonedTime(event.endDate, event.timezone)
