@@ -17,6 +17,7 @@ import DragHandle from '@tiptap-pro/extension-drag-handle'
 import {type Editor as TiptapEditor} from '@tiptap/core'
 import {capitalCase} from 'change-case'
 import {format} from 'date-fns'
+import {toZonedTime} from 'date-fns-tz'
 import {convert} from 'html-to-text'
 import {useCallback, useEffect, useMemo, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
@@ -32,8 +33,14 @@ import {
 } from '~/routes/events+/$id+/campaign+/$slug'
 import {formatAddress} from '~/utils/event_address'
 import {cn, getEventPublicUrl} from '~/utils/misc'
+import {preserveTime} from '~/utils/timepicker'
 import {templatesFetcherKey} from './email_template'
-import {CalendarField, ErrorList, Field} from './forms'
+import {
+	CalendarField,
+	ErrorList,
+	Field,
+	type InputControlFieldProps,
+} from './forms'
 import {InputErrorWrapper} from './input_error_wrapper'
 import {Label} from './label'
 import {Spinner} from './spinner'
@@ -153,6 +160,30 @@ export function EmailTemplateFieldset({
 			event.title,
 		],
 	)
+
+	const onSelectedDate = useCallback(
+		(
+			selectedDate: Date | undefined,
+			dateField: InputControlFieldProps<string>,
+		) => {
+			if (selectedDate) {
+				const existingDate = dateField.value
+					? new Date(dateField.value)
+					: undefined
+
+				const dateWithPreservedTime = preserveTime(
+					selectedDate,
+					existingDate,
+					event.timezone,
+				)
+				dateField.change(dateWithPreservedTime?.toISOString())
+			} else {
+				dateField.change(undefined)
+			}
+		},
+		[event.timezone],
+	)
+
 	useEffect(() => {
 		const maily = new Maily(JSON.parse(rawBody.value ?? '{}'))
 		maily.setVariableValues(data)
@@ -314,9 +345,11 @@ export function EmailTemplateFieldset({
 									}}
 									calendarProps={{
 										mode: 'single',
-										selected: sendAt.value ? new Date(sendAt.value) : undefined,
+										selected: sendAt.value
+											? toZonedTime(new Date(sendAt.value), event.timezone)
+											: undefined,
 										onSelect: date => {
-											sendAt.change(date ? date.toISOString() : undefined)
+											onSelectedDate(date, sendAt)
 										},
 										dateField: sendAt,
 										timezone: event.timezone,
