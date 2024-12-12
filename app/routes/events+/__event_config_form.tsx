@@ -46,6 +46,43 @@ const presetColors = [
 	'#646464',
 ]
 
+const defaultEventConfig = {
+	titleColor: '#000000',
+	titleFont: 'default',
+	titleFontSize: 'larger',
+
+	accentColor: '#ea560c',
+	accentFont: 'default',
+	accentFontSize: 'larger',
+
+	textColor: '#000000',
+	textFont: 'default',
+	textFontSize: 'normal',
+
+	btnColor: '#ea560c',
+	bgColor: '#ffffff',
+	showAttendance: 'on',
+}
+
+function mergeDefaultConfig(
+	eventConfig: EventConfig,
+	defaultConfig = defaultEventConfig,
+) {
+	return {
+		...defaultConfig,
+		...eventConfig,
+		showAttendance: eventConfig
+			? eventConfig.showAttendance
+				? 'on'
+				: 'off'
+			: 'on',
+	}
+}
+
+type EventConfig = NonNullable<
+	Awaited<ReturnType<typeof loader>>['event']
+>['eventConfig']
+
 export default function EventConfigForm({
 	setOpen,
 	setPreviewEventConfig,
@@ -54,6 +91,38 @@ export default function EventConfigForm({
 	setPreviewEventConfig: (config: PreviewEventConfig) => void
 }) {
 	const {id: eventId, event, recommendedFonts} = useLoaderData<typeof loader>()
+	const eventConfig = event.eventConfig
+	const mergedDefaultValue = mergeDefaultConfig(event.eventConfig)
+
+	const [form, fields] = useForm({
+		id: 'event-config-form',
+		constraint: getZodConstraint(EventConfigSchema),
+		defaultValue: mergedDefaultValue,
+		onSubmit(e, {formData}) {
+			console.log('Submit Event: ', e)
+			console.log('Form Data on submit: ', formData)
+		},
+		onValidate({formData}) {
+			return parseWithZod(formData, {schema: EventConfigSchema})
+		},
+	})
+
+	const titleColorControl = useInputControl(fields.titleColor)
+	const titleFontControl = useInputControl(fields.titleFont)
+	const titleFontSizeControl = useInputControl(fields.titleFontSize)
+
+	const accentColorControl = useInputControl(fields.accentColor)
+	const accentFontControl = useInputControl(fields.accentFont)
+	const accentFontSizeControl = useInputControl(fields.accentFontSize)
+
+	const textColorControl = useInputControl(fields.textColor)
+	const textFontControl = useInputControl(fields.textFont)
+	const textFontSizeControl = useInputControl(fields.textFontSize)
+
+	const btnColorControl = useInputControl(fields.btnColor)
+	const bgColorControl = useInputControl(fields.bgColor)
+
+	const showAttendanceControl = useInputControl(fields.showAttendance)
 
 	const createEditFormRef = useRef<HTMLFormElement | null>(null)
 	const createEditFetcher = useAsyncFetcher<typeof createEditAction>()
@@ -92,78 +161,6 @@ export default function EventConfigForm({
 		}
 	}
 
-	const eventConfig = event.eventConfig
-	const defaultEventConfig = {
-		titleColor: '#000000',
-		titleFont: 'default',
-		titleFontSize: 'larger',
-
-		accentColor: '#ea560c',
-		accentFont: 'default',
-		accentFontSize: 'larger',
-
-		textColor: '#000000',
-		textFont: 'default',
-		textFontSize: 'normal',
-
-		btnColor: '#ea560c',
-		bgColor: '#ffffff',
-		showAttendance: 'on',
-	}
-
-	const [form, fields] = useForm({
-		id: 'event-config-form',
-		constraint: getZodConstraint(EventConfigSchema),
-		defaultValue: {
-			textColor: eventConfig?.textColor ?? defaultEventConfig.textColor,
-			textFont: eventConfig?.textFont ?? defaultEventConfig.textFont,
-			textFontSize:
-				eventConfig?.textFontSize ?? defaultEventConfig.textFontSize,
-
-			titleColor: eventConfig?.titleColor ?? defaultEventConfig.titleColor,
-			titleFont: eventConfig?.titleFont ?? defaultEventConfig.titleFont,
-			titleFontSize:
-				eventConfig?.titleFontSize ?? defaultEventConfig.titleFontSize,
-
-			accentColor: eventConfig?.accentColor ?? defaultEventConfig.accentColor,
-			accentFont: eventConfig?.accentFont ?? defaultEventConfig.accentFont,
-			accentFontSize:
-				eventConfig?.accentFontSize ?? defaultEventConfig.accentFontSize,
-
-			btnColor: eventConfig?.btnColor ?? defaultEventConfig.btnColor,
-			bgColor: eventConfig?.bgColor ?? defaultEventConfig.bgColor,
-			showAttendance: eventConfig
-				? eventConfig.showAttendance
-					? 'on'
-					: 'off'
-				: 'on',
-		},
-		onSubmit(e, {formData}) {
-			console.log('Submit Event: ', e)
-			console.log('Form Data on submit: ', formData)
-		},
-		onValidate({formData}) {
-			return parseWithZod(formData, {schema: EventConfigSchema})
-		},
-	})
-
-	const titleColorControl = useInputControl(fields.titleColor)
-	const titleFontControl = useInputControl(fields.titleFont)
-	const titleFontSizeControl = useInputControl(fields.titleFontSize)
-
-	const accentColorControl = useInputControl(fields.accentColor)
-	const accentFontControl = useInputControl(fields.accentFont)
-	const accentFontSizeControl = useInputControl(fields.accentFontSize)
-
-	const textColorControl = useInputControl(fields.textColor)
-	const textFontControl = useInputControl(fields.textFont)
-	const textFontSizeControl = useInputControl(fields.textFontSize)
-
-	const btnColorControl = useInputControl(fields.btnColor)
-	const bgColorControl = useInputControl(fields.bgColor)
-
-	const showAttendanceControl = useInputControl(fields.showAttendance)
-
 	useEffect(() => {
 		const updatedConfig = {
 			textColor: textColorControl.value,
@@ -179,11 +176,6 @@ export default function EventConfigForm({
 			bgColor: bgColorControl.value,
 			showAttendance: showAttendanceControl.value === 'on',
 		} as PreviewEventConfig
-
-		console.log(
-			'Preview config being sent to public event page: ',
-			updatedConfig,
-		)
 		setPreviewEventConfig(updatedConfig)
 	}, [
 		showAttendanceControl.value,
