@@ -46,17 +46,13 @@ const HARMONY_HOME_TEST_EVENT_ID = 'cm4l67y6201bbmxacw2gfhgrz'
 
 export function RsvpEmail({rsvp, event, token, qrCodeUrl}: RsvpEmailProps) {
 	const year = new Date().getFullYear()
-	const searchParams = new URLSearchParams({
-		token: token || '',
+	const eventUrl = getEventPublicUrl({
+		eventId: event.id,
+		clientSlug: event.client.slug,
+		externalUrl: event.externalLandingPageUrl,
+		token,
 	})
-	const eventUrl = [
-		getEventPublicUrl({
-			eventId: event.id,
-			clientSlug: event.client.slug,
-			externalUrl: event.externalLandingPageUrl,
-		}),
-		searchParams.toString(),
-	].join('?')
+	console.log('eventUrl', eventUrl)
 	const startDate = toZonedTime(event.startDate, event.timezone)
 	const french =
 		event.client.id === HARMONY_HOME_CLIENT_ID ||
