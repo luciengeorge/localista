@@ -50,7 +50,7 @@ import {
 import {setAppsignalError} from '~/utils/appsignal.server'
 import {EmailSchema} from '~/utils/auth_schemas'
 import {isHighLuminance} from '~/utils/colors'
-import {rsvpKey, rsvpStorage} from '~/utils/cookies/rsvp.server'
+import {RSVP_KEY, rsvpStorage} from '~/utils/cookies/rsvp.server'
 import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {sendEmail} from '~/utils/email.server'
@@ -278,7 +278,7 @@ export const action = serverOnly$(async function ({
 				},
 			})
 
-			rsvpSession.set(rsvpKey, initialGuest.id)
+			rsvpSession.set(RSVP_KEY, initialGuest.id)
 			cio
 				?.identify(initialGuest.id, {
 					email: rest.email,
@@ -427,7 +427,7 @@ export const action = serverOnly$(async function ({
 			},
 			select: {id: true, token: true},
 		})
-		rsvpSession.set(rsvpKey, guest.id)
+		rsvpSession.set(RSVP_KEY, guest.id)
 		const qrcode =
 			rest.intent === Rsvp.YES ? await QrCode.toDataURL(guest.id) : null
 
@@ -613,6 +613,10 @@ export function RsvpForm({
 				) : rsvped === Rsvp.NO ? (
 					<>
 						NOT GOING <CancelCircleIcon className="size-4" />
+					</>
+				) : rsvped === Rsvp.MAYBE ? (
+					<>
+						MAYBE <UserQuestion02Icon className="size-4" />
 					</>
 				) : (
 					<>RSVP</>

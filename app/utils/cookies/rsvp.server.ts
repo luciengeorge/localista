@@ -1,6 +1,6 @@
 import {createCookieSessionStorage} from '@remix-run/node'
 
-export const rsvpKey = 'rsvp'
+export const RSVP_KEY = 'rsvp'
 export const rsvpStorage = createCookieSessionStorage({
 	cookie: {
 		name: 'lo_rsvp',
