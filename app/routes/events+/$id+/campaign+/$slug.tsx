@@ -526,7 +526,9 @@ export default function Template() {
 								: 'border-transparent text-muted-foreground hover:text-primary',
 						)}
 					>
-						{tab === TemplateType.POST_EVENT ? 'post event follow up' : tab}
+						{tab === TemplateType.POST_EVENT
+							? 'post event follow up'
+							: capitalCase(tab)}
 					</Link>
 				))}
 			</nav>

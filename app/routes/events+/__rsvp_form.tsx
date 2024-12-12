@@ -310,7 +310,12 @@ export const action = serverOnly$(async function ({
 						name: `${rest.firstName} ${rest.lastName}`,
 						address: rest.email,
 					},
-					subject: 'RSVP Confirmation',
+					subject:
+						rest.intent === Rsvp.YES
+							? 'RSVP Confirmation'
+							: rest.intent === Rsvp.NO
+								? 'Sorry you can’t make it'
+								: 'Maybe you can make it',
 					html,
 					text,
 					attachments:
@@ -328,7 +333,12 @@ export const action = serverOnly$(async function ({
 			} else {
 				await sendEmail({
 					to: rest.email,
-					subject: 'RSVP Confirmation',
+					subject:
+						rest.intent === Rsvp.YES
+							? 'RSVP Confirmation'
+							: rest.intent === Rsvp.NO
+								? 'Sorry you can’t make it'
+								: 'Maybe you can make it',
 					attachments:
 						rest.intent === Rsvp.YES
 							? [
