@@ -42,6 +42,7 @@ type RsvpEmailProps = {
 }
 
 const HARMONY_HOME_CLIENT_ID = 'cm4cw7v4k000nryg9ivwowqiz'
+const HARMONY_HOME_TEST_EVENT_ID = 'cm4jv6frg0001ssaboi7v9x2m'
 
 export function RsvpEmail({rsvp, event, token, qrCodeUrl}: RsvpEmailProps) {
 	const year = new Date().getFullYear()
@@ -57,7 +58,9 @@ export function RsvpEmail({rsvp, event, token, qrCodeUrl}: RsvpEmailProps) {
 		searchParams.toString(),
 	].join('?')
 	const startDate = toZonedTime(event.startDate, event.timezone)
-	const french = event.client.id === HARMONY_HOME_CLIENT_ID || true
+	const french =
+		event.client.id === HARMONY_HOME_CLIENT_ID ||
+		event.id === HARMONY_HOME_TEST_EVENT_ID
 	const startDateString = format(startDate, 'MMMM d, yyyy h:mm a', {
 		locale: french ? fr : undefined,
 	})
