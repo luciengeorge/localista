@@ -87,9 +87,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 	await prisma.eventConfig
 		.upsert({
 			where: {eventId},
-			update: {
-				...configData,
-			},
+			update: configData,
 			create: {
 				...configData,
 				eventId,
