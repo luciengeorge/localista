@@ -42,7 +42,7 @@ type RsvpEmailProps = {
 }
 
 const HARMONY_HOME_CLIENT_ID = 'cm4cw7v4k000nryg9ivwowqiz'
-const HARMONY_HOME_TEST_EVENT_ID = 'cm4l67y6201bbmxacw2gfhgrz'
+const HARMONY_HOME_TEST_EVENT_ID = 'cm4l91iqo0001pqab6y3ulc2i'
 
 export function RsvpEmail({rsvp, event, token, qrCodeUrl}: RsvpEmailProps) {
 	const year = new Date().getFullYear()
