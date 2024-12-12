@@ -27,7 +27,7 @@ import {
 } from '~/components/ui/sheet'
 import {getUser} from '~/utils/auth.server'
 import {isLowContrast} from '~/utils/colors'
-import {rsvpKey, rsvpStorage} from '~/utils/cookies/rsvp.server'
+import {RSVP_KEY, rsvpStorage} from '~/utils/cookies/rsvp.server'
 import {prisma} from '~/utils/db.server'
 import {cn, getEventPublicUrl, getLocaleFromRequest} from '~/utils/misc'
 import EventConfigForm from './__event_config_form'
@@ -152,21 +152,21 @@ export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 }
 
 export async function loader({request, params}: LoaderFunctionArgs) {
-	const id = params.id
+	const eventId = params.id
 	const user = await getUser(request)
 	const locale = getLocaleFromRequest(request)
 	const url = new URL(request.url)
 	const subdomain = url.hostname.split('.')[0]
 	const token = url.searchParams.get('token')
-	invariantResponse(id, 'Invalid event ID', {status: 400})
+	invariantResponse(eventId, 'Invalid event ID', {status: 400})
 
 	const rsvpSession = await rsvpStorage.getSession(
 		request.headers.get('cookie'),
 	)
-	const rsvped = rsvpSession.get(rsvpKey) as string | undefined
-	const guest = rsvped
+	const rsvpedId = rsvpSession.get(RSVP_KEY) as string | undefined
+	const guest = rsvpedId
 		? await prisma.guest.findUnique({
-				where: {id: rsvped},
+				where: {id: rsvpedId, eventId},
 				select: {
 					token: true,
 					rsvp: true,
@@ -185,7 +185,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			: null
 
 	const event = await prisma.event.findUnique({
-		where: {id, ...(user ? {} : {draft: false})},
+		where: {id: eventId, ...(user ? {} : {draft: false})},
 		select: {
 			id: true,
 			title: true,
@@ -307,14 +307,14 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	}
 
 	return {
-		id,
+		id: eventId,
 		user,
 		event,
 		locale,
 		guest,
 		rsvpedGuests: event._count.guests,
 		apiKey: process.env.GOOGLE_MAPS_API_KEY,
-		rsvped: !!rsvped,
+		rsvped: !!rsvpedId,
 		recommendedFonts,
 	}
 }

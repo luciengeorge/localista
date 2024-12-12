@@ -26,7 +26,11 @@ import {useEffect, useState} from 'react'
 import {useSpinDelay} from 'spin-delay'
 import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
-import {RsvpEmail} from '~/components/emails/rsvp_email'
+import {
+	HARMONY_HOME_CLIENT_ID,
+	HARMONY_HOME_TEST_EVENT_ID,
+	RsvpEmail,
+} from '~/components/emails/rsvp_email'
 import {ErrorList, Field, Form} from '~/components/forms'
 import {Label} from '~/components/label'
 import {Spinner} from '~/components/spinner'
@@ -46,7 +50,7 @@ import {
 import {setAppsignalError} from '~/utils/appsignal.server'
 import {EmailSchema} from '~/utils/auth_schemas'
 import {isHighLuminance} from '~/utils/colors'
-import {rsvpKey, rsvpStorage} from '~/utils/cookies/rsvp.server'
+import {RSVP_KEY, rsvpStorage} from '~/utils/cookies/rsvp.server'
 import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {sendEmail} from '~/utils/email.server'
@@ -249,7 +253,22 @@ export const action = serverOnly$(async function ({
 						}
 					: undefined,
 		})
+		const french =
+			event.client.id === HARMONY_HOME_CLIENT_ID ||
+			event.id === HARMONY_HOME_TEST_EVENT_ID
 
+		const subject =
+			rest.intent === Rsvp.YES
+				? french
+					? 'Confirmation de votre RSVP'
+					: 'RSVP Confirmation'
+				: rest.intent === Rsvp.NO
+					? french
+						? 'Désolé de votre absence'
+						: "We're sorry you can't make it"
+					: french
+						? 'Nous espérons vous recevoir'
+						: 'Hope you can make it'
 		if (initialGuest?.id) {
 			await prisma.guest.update({
 				where: {id: initialGuest.id, eventId: event.id},
@@ -259,7 +278,7 @@ export const action = serverOnly$(async function ({
 				},
 			})
 
-			rsvpSession.set(rsvpKey, initialGuest.id)
+			rsvpSession.set(RSVP_KEY, initialGuest.id)
 			cio
 				?.identify(initialGuest.id, {
 					email: rest.email,
@@ -310,12 +329,7 @@ export const action = serverOnly$(async function ({
 						name: `${rest.firstName} ${rest.lastName}`,
 						address: rest.email,
 					},
-					subject:
-						rest.intent === Rsvp.YES
-							? 'RSVP Confirmation'
-							: rest.intent === Rsvp.NO
-								? 'Sorry you can’t make it'
-								: 'Maybe you can make it',
+					subject,
 					html,
 					text,
 					attachments:
@@ -333,12 +347,7 @@ export const action = serverOnly$(async function ({
 			} else {
 				await sendEmail({
 					to: rest.email,
-					subject:
-						rest.intent === Rsvp.YES
-							? 'RSVP Confirmation'
-							: rest.intent === Rsvp.NO
-								? 'Sorry you can’t make it'
-								: 'Maybe you can make it',
+					subject,
 					attachments:
 						rest.intent === Rsvp.YES
 							? [
@@ -418,7 +427,7 @@ export const action = serverOnly$(async function ({
 			},
 			select: {id: true, token: true},
 		})
-		rsvpSession.set(rsvpKey, guest.id)
+		rsvpSession.set(RSVP_KEY, guest.id)
 		const qrcode =
 			rest.intent === Rsvp.YES ? await QrCode.toDataURL(guest.id) : null
 
@@ -604,6 +613,10 @@ export function RsvpForm({
 				) : rsvped === Rsvp.NO ? (
 					<>
 						NOT GOING <CancelCircleIcon className="size-4" />
+					</>
+				) : rsvped === Rsvp.MAYBE ? (
+					<>
+						MAYBE <UserQuestion02Icon className="size-4" />
 					</>
 				) : (
 					<>RSVP</>

@@ -12,6 +12,7 @@ import {
 	Section,
 	Text,
 } from '@react-email/components'
+import {EmailFooter} from './email_footer'
 
 export function ForgotPasswordEmail({
 	verificationCode,
@@ -20,7 +21,6 @@ export function ForgotPasswordEmail({
 	verificationCode: string
 	onboardingUrl: string
 }) {
-	const year = new Date().getFullYear()
 	return (
 		<Html>
 			<Head />
@@ -67,88 +67,11 @@ export function ForgotPasswordEmail({
 						</Row>
 					</Section>
 
-					<Section>
-						<Row>
-							<Column>
-								<Link
-									style={footerLink}
-									href="https://www.localista.ai"
-									target="_blank"
-									rel="noopener noreferrer"
-								>
-									Our Website
-								</Link>
-								&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
-								<Link
-									style={footerLink}
-									href="mailto:lucien@localista.club"
-									target="_blank"
-									rel="noopener noreferrer"
-								>
-									Contact Us
-								</Link>
-							</Column>
-							<Column>
-								<Section>
-									<Row>
-										<Column>
-											<Link href="https://www.instagram.com/localista.club/">
-												<Img
-													src="https://res.cloudinary.com/dkslekzyh/image/upload/v1728936564/nubr0b8netlwerciz54i.png"
-													width="32"
-													height="32"
-													alt="icon"
-													style={socialMediaIcon}
-												/>
-											</Link>
-										</Column>
-										<Column>
-											<Link href="https://www.linkedin.com/company/localista-club">
-												<Img
-													src="https://res.cloudinary.com/dkslekzyh/image/upload/v1728936615/x7dmr1yynk96djbweiot.png"
-													width="32"
-													height="32"
-													alt="icon"
-													style={socialMediaIcon}
-												/>
-											</Link>
-										</Column>
-										<Column>
-											<Link href="https://x.com/localista_club">
-												<Img
-													src="https://res.cloudinary.com/dkslekzyh/image/upload/v1728936655/egtjctaz2prvjxaa20qo.png"
-													width="32"
-													height="32"
-													alt="icon"
-													style={socialMediaIcon}
-												/>
-											</Link>
-										</Column>
-									</Row>
-								</Section>
-							</Column>
-						</Row>
-						<Text style={footerText}>
-							©{year} Localista, All rights reserved.
-						</Text>
-					</Section>
+					<EmailFooter />
 				</Container>
 			</Body>
 		</Html>
 	)
-}
-
-const footerText = {
-	fontSize: '12px',
-	color: '#b7b7b7',
-	lineHeight: '15px',
-	textAlign: 'left' as const,
-	marginBottom: '50px',
-}
-
-const footerLink = {
-	color: '#b7b7b7',
-	textDecoration: 'underline',
 }
 
 const footerLogos = {
@@ -156,11 +79,6 @@ const footerLogos = {
 	paddingLeft: '8px',
 	paddingRight: '8px',
 	width: '100%',
-}
-
-const socialMediaIcon = {
-	display: 'inline',
-	marginLeft: '32px',
 }
 
 const codeContainer = {

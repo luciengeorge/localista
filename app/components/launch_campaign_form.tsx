@@ -1,6 +1,9 @@
 import {SentIcon, UnavailableIcon} from '@hugeicons/react'
+import {useSpinDelay} from 'spin-delay'
 import {type LoaderReturnType} from '~/routes/events+/$id+/campaign+/summary'
+import {useIsPending} from '~/utils/misc'
 import {Form} from './forms'
+import {Spinner} from './spinner'
 import {Button, buttonVariants} from './ui/button'
 import {
 	Dialog,
@@ -21,6 +24,9 @@ export function LaunchCampaignForm({
 	event,
 	emailAccount,
 }: LaunchCampaignFormProps) {
+	const isPending = useIsPending()
+	const isLoading = useSpinDelay(isPending)
+
 	return event.campaignSentAt ? (
 		<Button variant="primary" disabled>
 			Campaign launched
@@ -51,10 +57,16 @@ export function LaunchCampaignForm({
 						Cancel
 					</DialogTrigger>
 					<Form method="POST" className="flex flex-col items-end justify-end">
-						<Button variant="primary" disabled={!emailAccount?.email}>
+						<Button
+							variant="primary"
+							disabled={!emailAccount?.email || isPending}
+						>
 							Launch Campaign
 							{emailAccount?.email ? (
-								<SentIcon className="size-4" />
+								<>
+									<SentIcon className="size-4" />
+									<Spinner active={isLoading} />
+								</>
 							) : (
 								<UnavailableIcon className="size-4" />
 							)}

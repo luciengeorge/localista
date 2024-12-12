@@ -142,6 +142,10 @@ export default function EventConfigForm({
 			console.log('Submit Event: ', e)
 			console.log('Form Data on submit: ', formData)
 		},
+		onSubmit(e, {formData}) {
+			console.log('Submit Event: ', e)
+			console.log('Form Data on submit: ', formData)
+		},
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: EventConfigSchema})
 		},
