@@ -1,4 +1,5 @@
 import {parseWithZod} from '@conform-to/zod'
+import {TZDate} from '@date-fns/tz'
 import {invariantResponse} from '@epic-web/invariant'
 import {
 	Channel,
@@ -17,7 +18,6 @@ import {
 import {Link, useLoaderData} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {isBefore} from 'date-fns'
-import {fromZonedTime} from 'date-fns-tz'
 import {useQueryState} from 'nuqs'
 import {match} from 'ts-pattern'
 import {z} from 'zod'
@@ -409,10 +409,14 @@ export async function action({request, params}: ActionFunctionArgs) {
 
 			const rawBody = data.rawBody ? JSON.parse(data.rawBody) : undefined
 			const body = data.body?.trim().replace(/\n/g, '')
+			const sendAtTz = data.sendAt
+				? new TZDate(data.sendAt, event.timezone)
+				: null
+			const sendAtUtc = sendAtTz ? new Date(sendAtTz.toUTCString()) : null
 			return {
 				...data,
 				id: existingTemplate?.id,
-				sendAt: data.sendAt ? fromZonedTime(data.sendAt, event.timezone) : null,
+				sendAt: sendAtUtc,
 				body,
 				rawBody: {...rawBody, html: body},
 			}
