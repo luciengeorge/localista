@@ -213,7 +213,7 @@ const h1 = {
 }
 
 const heroText = {
-	fontSize: '18px',
+	fontSize: '16px',
 	lineHeight: '28px',
 	marginBottom: '30px',
 }

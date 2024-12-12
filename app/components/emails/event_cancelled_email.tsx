@@ -83,7 +83,7 @@ export function EventCancelledEmail({event}: EventCancelledProps) {
 					</Text>
 
 					<Section style={eventLinkContainer}>
-						<Link href={eventUrl} style={buttonStyle}>
+						<Link href={eventUrl} style={{...buttonStyle, textAlign: 'center'}}>
 							Click here to view the event details.
 						</Link>
 					</Section>
@@ -220,8 +220,9 @@ const buttonStyle = {
 	alignItems: 'center',
 	justifyContent: 'center',
 	borderRadius: '0.375rem',
-	fontSize: '1.25rem',
-	background: '#EA570C',
+	fontSize: '16px',
+	fontWeight: '600',
+	background: '#000000',
 	color: '#ffffff',
 	padding: '0.5rem 1rem',
 }
@@ -246,7 +247,7 @@ const h1 = {
 }
 
 const heroText = {
-	fontSize: '18px',
+	fontSize: '16px',
 	lineHeight: '28px',
 	marginBottom: '30px',
 }

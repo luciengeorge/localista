@@ -21,6 +21,7 @@ const SlugSchema = z.enum([
 	'event_cancelled',
 ])
 export const OnboardingTypeSchema = z.enum(['onboarding', 'signup'])
+export const RsvpSchema = z.nativeEnum(Rsvp)
 
 export async function loader({request, params}: LoaderFunctionArgs) {
 	if (process.env.NODE_ENV === 'production') {
@@ -37,7 +38,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			startDate: true,
 			endDate: true,
 			timezone: true,
-			client: {select: {slug: true}},
+			client: {select: {slug: true, id: true}},
 			externalLandingPageUrl: true,
 			image: {
 				select: {
@@ -58,15 +59,22 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const url = new URL(request.url)
 	const type =
 		url.searchParams.get('type') ?? OnboardingTypeSchema.Values.signup
+	const rsvp = url.searchParams.get('rsvp') || Rsvp.YES
 	const typeResult = OnboardingTypeSchema.safeParse(type)
 	invariantResponse(typeResult.success, 'Type is invalid', {status: 400})
 	const qrcode = await QrCode.toDataURL(createId())
 
-	return data({slug: slugResult, event, type: typeResult.data, qrcode})
+	return data({
+		slug: slugResult,
+		event,
+		type: typeResult.data,
+		qrcode,
+		rsvp: RsvpSchema.parse(rsvp),
+	})
 }
 
 export default function PreviewEmail() {
-	const {slug, event, type, qrcode} = useLoaderData<typeof loader>()
+	const {slug, event, type, qrcode, rsvp} = useLoaderData<typeof loader>()
 	const iframeHtml = match(slug)
 		.with(SlugSchema.Values.forgot_password, () =>
 			render(
@@ -86,7 +94,7 @@ export default function PreviewEmail() {
 			),
 		)
 		.with(SlugSchema.Values.rsvp, () =>
-			render(<RsvpEmail rsvp={Rsvp.YES} event={event} qrCodeUrl={qrcode} />),
+			render(<RsvpEmail rsvp={rsvp} event={event} qrCodeUrl={qrcode} />),
 		)
 		.with(SlugSchema.Values.event_cancelled, () =>
 			render(<EventCancelledEmail event={event} />),

@@ -84,6 +84,7 @@ export const saveEmailToDbTask = task({
 				)
 				return
 			}
+			throw new Error('Failed to save email to database', {cause: error})
 		}
 	},
 })
