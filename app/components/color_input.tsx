@@ -78,7 +78,6 @@ export default function ColorInput({
 			<Input
 				{...inputProps}
 				id={iid}
-				defaultValue={'#ea560c'}
 				onChange={e => onValueChange(e.target.value)}
 				className="border-secondary-200"
 				style={{
