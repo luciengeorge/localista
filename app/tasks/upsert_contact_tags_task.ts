@@ -10,34 +10,44 @@ export interface UpsertContactTagsTaskProps {
 export const upsertContactTagsTask = task({
 	id: 'upsert-contact-tags',
 	run: async (values: UpsertContactTagsTaskProps[]) => {
-		await Promise.all(
-			values.map(async ({contactId, clientId, tags}) => {
-				const dbTags = await Promise.all(
-					tags.map(name =>
-						prisma.tag.upsert({
-							where: {
-								clientId_name: {
-									clientId,
-									name,
-								},
-							},
-							create: {
+		for (const {contactId, clientId, tags} of values) {
+			await Promise.all(
+				tags.map(name =>
+					prisma.tag.upsert({
+						where: {
+							clientId_name: {
 								clientId,
 								name,
 							},
-							update: {},
-						}),
-					),
-				)
-
-				return prisma.contactTag.createMany({
-					data: dbTags.map(tag => ({
-						contactId,
-						tagId: tag.id,
-					})),
-					skipDuplicates: true,
-				})
-			}),
-		)
+						},
+						create: {
+							clientId,
+							name,
+							contactTags: {
+								createMany: {
+									data: {
+										contactId,
+									},
+									skipDuplicates: true,
+								},
+							},
+						},
+						update: {
+							contactTags: {
+								createMany: {
+									data: {
+										contactId,
+									},
+									skipDuplicates: true,
+								},
+							},
+						},
+						select: {
+							id: true,
+						},
+					}),
+				),
+			)
+		}
 	},
 })
