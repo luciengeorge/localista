@@ -136,7 +136,7 @@ export default function EventConfigForm({
 				? eventConfig.showAttendance
 					? 'on'
 					: 'off'
-				: defaultEventConfig.showAttendance,
+				: 'on',
 		},
 		onSubmit(e, {formData}) {
 			console.log('Submit Event: ', e)
