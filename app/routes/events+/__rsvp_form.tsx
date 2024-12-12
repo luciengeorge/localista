@@ -40,7 +40,7 @@ import {
 } from '~/components/ui/dialog'
 import {RadioGroup, RadioGroupItem} from '~/components/ui/radio-group'
 import {
-	type EventConfigWithoutId,
+	type PreviewEventConfig,
 	type loader as publicEventLoader,
 } from '~/routes/events+/p.$id'
 import {setAppsignalError} from '~/utils/appsignal.server'
@@ -541,7 +541,7 @@ export const action = serverOnly$(async function ({
 export function RsvpForm({
 	eventConfig,
 }: {
-	eventConfig: EventConfigWithoutId | null
+	eventConfig: PreviewEventConfig | null
 }) {
 	const {event, guest} = useLoaderData<typeof publicEventLoader>()
 	const rsvped = guest?.rsvp

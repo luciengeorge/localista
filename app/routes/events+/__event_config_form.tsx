@@ -5,7 +5,7 @@ import {
 	useInputControl,
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {useFetcher, useLoaderData} from '@remix-run/react'
+import {useLoaderData} from '@remix-run/react'
 import {useEffect, useRef, useState} from 'react'
 import ColorInput from '~/components/color_input'
 import FontSelect from '~/components/font_select'
@@ -19,10 +19,11 @@ import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {ConfirmDialog} from '~/components/confirm_dialog'
 import {ScrollArea} from '~/components/ui/scroll-area'
 import {Switch} from '~/components/ui/switch'
+import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
 import {EventConfigSchema} from '../api+/events+/$id+/eventConfig'
 import {
 	RelativeFontSizeValuesByType,
-	type EventConfigWithoutId,
+	type PreviewEventConfig,
 	type loader,
 } from './p.$id'
 
@@ -47,33 +48,48 @@ const presetColors = [
 
 export default function EventConfigForm({
 	setOpen,
-	previewEventConfig,
+	setPreviewEventConfig,
 }: {
 	setOpen: (open: boolean) => void
-	previewEventConfig: (eventConfig: EventConfigWithoutId) => void
+	setPreviewEventConfig: (config: PreviewEventConfig) => void
 }) {
 	const {id: eventId, event, recommendedFonts} = useLoaderData<typeof loader>()
 
 	const createEditFormRef = useRef<HTMLFormElement | null>(null)
-	const createEditFetcher = useFetcher<typeof createEditAction>()
+	const createEditFetcher = useAsyncFetcher<typeof createEditAction>()
 
 	const csrfToken = useAuthenticityToken()
-	const resetFetcher = useFetcher<typeof resetAction>()
+	const resetFetcher = useAsyncFetcher<typeof resetAction>()
 	const [confirmResetOpen, setConfirmResetOpen] = useState(false)
 
-	function createEditSubmit() {
+	function reloadAfterDelay(delay?: number) {
+		setTimeout(() => {
+			window.location.reload()
+		}, delay ?? 1000)
+	}
+
+	async function createEditSubmit() {
 		if (createEditFormRef.current) {
-			createEditFetcher.submit(createEditFormRef.current)
+			const data = await createEditFetcher.submit(createEditFormRef.current)
+			if (data?.status === 'success') {
+				setOpen(false)
+				reloadAfterDelay(1000)
+			}
 		}
 	}
 
-	function resetSubmit() {
+	async function resetSubmit() {
 		const formData = new FormData()
 		formData.append('csrf', csrfToken)
-		resetFetcher.submit(formData, {
+		const data = await resetFetcher.submit(formData, {
 			action: `/api/events/${eventId}/eventConfig/reset`,
 			method: 'POST',
 		})
+		if (data?.status === 'success') {
+			setOpen(false)
+			setConfirmResetOpen(false)
+			reloadAfterDelay(1000)
+		}
 	}
 
 	const eventConfig = event.eventConfig
@@ -122,6 +138,10 @@ export default function EventConfigForm({
 					: 'off'
 				: defaultEventConfig.showAttendance,
 		},
+		onSubmit(e, {formData}) {
+			console.log('Submit Event: ', e)
+			console.log('Form Data on submit: ', formData)
+		},
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: EventConfigSchema})
 		},
@@ -158,13 +178,13 @@ export default function EventConfigForm({
 			btnColor: btnColorControl.value,
 			bgColor: bgColorControl.value,
 			showAttendance: showAttendanceControl.value === 'on',
-		} as EventConfigWithoutId
+		} as PreviewEventConfig
 
-		previewEventConfig(updatedConfig)
-
-		return () => {
-			if (eventConfig) previewEventConfig(eventConfig)
-		}
+		console.log(
+			'Preview config being sent to public event page: ',
+			updatedConfig,
+		)
+		setPreviewEventConfig(updatedConfig)
 	}, [
 		showAttendanceControl.value,
 		textColorControl.value,
@@ -179,7 +199,7 @@ export default function EventConfigForm({
 		btnColorControl.value,
 		bgColorControl.value,
 		eventConfig,
-		previewEventConfig,
+		setPreviewEventConfig,
 	])
 
 	return (

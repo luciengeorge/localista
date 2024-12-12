@@ -1,6 +1,6 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {Alert01Icon, Settings02Icon, UnavailableIcon} from '@hugeicons/react'
-import {type EventConfig, Rsvp} from '@prisma/client'
+import {Rsvp} from '@prisma/client'
 import {
 	type LoaderFunctionArgs,
 	type MetaFunction,
@@ -47,7 +47,6 @@ export interface RelativeFontSizeValues {
 }
 
 export const EVENT_PUBLIC_PATH_REGEX = /^\/events\/p\/(?<eventId>\w+)\/?$/
-export type EventConfigWithoutId = Omit<EventConfig, 'id' | 'eventId'>
 
 export const RelativeFontSizeValuesByType: Record<
 	'title' | 'accent' | 'text',
@@ -320,11 +319,33 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	}
 }
 
+export type PreviewEventConfig = {
+	titleColor: string
+	titleFont: string
+	titleFontSize: string
+	accentColor: string
+	accentFont: string
+	accentFontSize: string
+	textColor: string
+	textFont: string
+	textFontSize: string
+	btnColor: string
+	bgColor: string
+	showAttendance: boolean
+}
+
 export default function PublicEvent() {
 	const {user, event, rsvpedGuests, rsvped} = useLoaderData<typeof loader>()
-	const [eventConfig, setEventConfig] = useState<EventConfigWithoutId | null>(
-		event.eventConfig,
-	)
+	const [eventConfig, setEventConfig] = useState(event.eventConfig)
+	const [previewEventConfig, setPreviewEventConfig] =
+		useState<PreviewEventConfig | null>(null)
+
+	useEffect(() => {
+		if (previewEventConfig) {
+			setEventConfig(previewEventConfig)
+		}
+	}, [previewEventConfig])
+
 	const now = toZonedTime(new Date(), event.timezone)
 	const endDate = toZonedTime(event.endDate, event.timezone)
 	const past = isAfter(now, endDate)
@@ -368,7 +389,7 @@ export default function PublicEvent() {
 
 				<EventConfigForm
 					setOpen={setConfigFormOpen}
-					previewEventConfig={setEventConfig}
+					setPreviewEventConfig={setPreviewEventConfig}
 				/>
 				{Object.values(lowContrastStatusByField).some(Boolean) ? (
 					<Alert variant="warning" className="mt-4">

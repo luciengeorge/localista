@@ -3,10 +3,7 @@ import {invariantResponse} from '@epic-web/invariant'
 import {type ActionFunctionArgs, data} from '@remix-run/node'
 import {z} from 'zod'
 import {requireUser} from '~/utils/auth.server'
-import {
-	createToastHeaders,
-	redirectWithToast,
-} from '~/utils/cookies/toast.server'
+import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 
@@ -28,7 +25,7 @@ export const EventConfigSchema = z.object({
 	bgColor: z.string().regex(hexColorRegexp, 'Invalid color format'),
 	btnColor: z.string().regex(hexColorRegexp, 'Invalid color format'),
 
-	showAttendance: z.string().transform(val => val === 'on'),
+	showAttendance: z.string(),
 })
 
 export async function action({request, params}: ActionFunctionArgs) {
@@ -64,12 +61,15 @@ export async function action({request, params}: ActionFunctionArgs) {
 	}
 
 	const submission = parseWithZod(formData, {
-		schema: EventConfigSchema,
+		schema: EventConfigSchema.transform(data => {
+			return {...data, showAttendance: data.showAttendance === 'on'}
+		}),
 	})
 
 	if (submission.status !== 'success') {
 		return data(
 			{
+				status: 'error',
 				result: submission.reply(),
 			},
 			{
@@ -105,9 +105,14 @@ export async function action({request, params}: ActionFunctionArgs) {
 			)
 		})
 
-	return await redirectWithToast(`/events/p/${eventId}`, {
-		title: 'Your event configuration was successfully saved!',
-		description: 'Looking good 👌',
-		status: 'success',
-	})
+	return data(
+		{status: 'success', result: submission.reply()},
+		{
+			status: 200,
+			headers: await createToastHeaders({
+				status: 'success',
+				description: 'Event page has been updated',
+			}),
+		},
+	)
 }
