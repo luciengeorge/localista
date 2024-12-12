@@ -41,8 +41,8 @@ type RsvpEmailProps = {
 	token?: string
 }
 
-const HARMONY_HOME_CLIENT_ID = 'cm4cw7v4k000nryg9ivwowqiz'
-const HARMONY_HOME_TEST_EVENT_ID = 'cm4l91iqo0001pqab6y3ulc2i'
+export const HARMONY_HOME_CLIENT_ID = 'cm4cw7v4k000nryg9ivwowqiz'
+export const HARMONY_HOME_TEST_EVENT_ID = 'cm4l91iqo0001pqab6y3ulc2i'
 
 export function RsvpEmail({rsvp, event, token, qrCodeUrl}: RsvpEmailProps) {
 	const year = new Date().getFullYear()
@@ -89,15 +89,15 @@ export function RsvpEmail({rsvp, event, token, qrCodeUrl}: RsvpEmailProps) {
 					<Heading style={h1}>
 						{rsvp === Rsvp.YES
 							? french
-								? `Nous avons hâte de vous voir à l'événement ${event.title}!`
-								: `We can't wait to see you at ${event.title}!`
+								? "Nous avons hâte de vous voir à l'événement"
+								: "We can't wait to see you!"
 							: rsvp === Rsvp.NO
 								? french
-									? `Nous sommes désolés que vous ne puissiez pas assister à l'évènement ${event.title}...`
-									: `We're sorry you can't make it to ${event.title}...`
+									? "Nous sommes désolés que vous ne puissiez pas assister à l'évènement.."
+									: "We're sorry you can't make it to.."
 								: french
-									? `Nous espérons que vous pourrez assister à l'événement ${event.title}!`
-									: `We hope you can make it to ${event.title}!`}
+									? "Nous espérons que vous pourrez assister à l'événement"
+									: 'We hope you can make it!'}
 					</Heading>
 					{event.image?.variants[0]?.url ? (
 						<Img
@@ -285,7 +285,6 @@ const h1 = {
 	fontWeight: '700',
 	margin: '30px 0',
 	padding: '0',
-	lineHeight: '42px',
 }
 
 const heroText = {
@@ -300,7 +299,7 @@ const socialMediaIcon = {
 }
 
 const imageStyle = {
-	width: '60%',
+	width: '80%',
 	margin: '0 auto',
 	height: 'auto',
 }
