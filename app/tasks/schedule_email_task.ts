@@ -21,6 +21,7 @@ export const scheduleEmailTask = task({
 					select: {
 						id: true,
 					},
+					where: {messageId: null},
 					orderBy: {
 						template: {
 							type: 'asc',

@@ -1,35 +1,31 @@
 import {task} from '@trigger.dev/sdk/v3'
-import {setAppsignalError} from '~/utils/appsignal.server'
+import {sendAppsignalError} from '~/utils/appsignal.server'
 import {prisma} from '~/utils/db.server'
 import {fetchAccount, getEmailInfo} from '~/utils/email_engine.server'
 
 export const saveEmailToDbTask = task({
 	id: 'save-email-to-db',
+	retry: {
+		maxAttempts: 10,
+		factor: 1.8,
+	},
 	run: async ({
 		messageId,
 		accountId,
 		userId,
 		test = false,
-		retries = 0,
 	}: {
 		messageId: string
 		accountId: string
 		userId: string
 		test?: boolean
-		retries?: number
 	}) => {
 		try {
 			const response = await getEmailInfo({messageId, accountId})
 			const email = response.messages[0]
-			if (!email && retries <= 3) {
-				await saveEmailToDbTask.triggerAndWait(
-					{messageId, accountId, userId, test, retries: retries + 1},
-					{delay: `${(retries + 1) * 5}s`},
-				)
-				return
-			}
+
 			if (!email) {
-				return
+				throw new Error(`Failed retrieving email with id ${messageId}`)
 			}
 
 			let emailAccount = await prisma.emailAccount.findUnique({
@@ -51,7 +47,9 @@ export const saveEmailToDbTask = task({
 						})
 					: null
 			}
-			if (!emailAccount) return
+			if (!emailAccount) {
+				throw new Error(`Failed retrieving email account with id ${accountId}`)
+			}
 
 			const emailRecord = await prisma.email.create({
 				data: {
@@ -76,14 +74,7 @@ export const saveEmailToDbTask = task({
 
 			return emailRecord
 		} catch (error) {
-			setAppsignalError(error)
-			if (retries <= 3) {
-				await saveEmailToDbTask.triggerAndWait(
-					{messageId, accountId, userId, test, retries: retries + 1},
-					{delay: `${(retries + 1) * 5}s`},
-				)
-				return
-			}
+			sendAppsignalError(error)
 			throw new Error('Failed to save email to database', {cause: error})
 		}
 	},

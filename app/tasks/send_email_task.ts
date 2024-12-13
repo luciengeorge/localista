@@ -27,7 +27,7 @@ export const sendEmailTask = task({
 		userId,
 	}: SendEmailTaskPayload) => {
 		try {
-			const user = await logger.trace('fetch-user', async function (span) {
+			const user = await logger.trace('fetch-user', async function () {
 				return await prisma.user.findUnique({
 					where: {id: userId},
 					select: {
@@ -152,7 +152,9 @@ export const sendEmailTask = task({
 				template.type === TemplateType.REMINDER &&
 				(guest.rsvp === Rsvp.NO || guest.rsvp === Rsvp.PENDING)
 			) {
-				logger.info('Guest is not attending, skipping reminder email')
+				logger.info(
+					'Guest is not attending or has not RSVPed, skipping reminder email',
+				)
 				return
 			}
 			if (

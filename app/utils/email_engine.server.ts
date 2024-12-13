@@ -481,8 +481,11 @@ export async function getEmailInfo({
 	messageId: string
 }) {
 	try {
+		const searchParams = new URLSearchParams({
+			path: '\\All',
+		})
 		const response = await fetch(
-			`${BASE_URL}/v1/account/${accountId}/search?path=\\All`,
+			`${BASE_URL}/v1/account/${accountId}/search?${searchParams.toString()}`,
 			{
 				method: 'POST',
 				headers: {
