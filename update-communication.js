@@ -12,7 +12,7 @@ import {formatAddress} from '~/utils/event_address'
 import {getEventPublicUrl} from '~/utils/misc'
 
 configure({
-	accessToken: 'tr_prod_LZzq2X68dVVYoBPKcXPn',
+	accessToken: process.env.TRIGGER_SECRET_KEY,
 })
 
 const AccountInfoSchema = z.object({
