@@ -1,13 +1,8 @@
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {type ActionFunctionArgs, type LoaderFunctionArgs} from '@remix-run/node'
-import {
-	data,
-	Link,
-	redirect,
-	useActionData,
-	useSearchParams,
-} from '@remix-run/react'
+import {data, Link, redirect, useActionData} from '@remix-run/react'
+import {useQueryState} from 'nuqs'
 import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
 import {VerificationEmail} from '~/components/emails/verification_email'
@@ -121,17 +116,19 @@ export async function action({request}: ActionFunctionArgs) {
 
 export default function Signup() {
 	const actionData = useActionData<typeof action>()
+	const [redirectTo] = useQueryState('redirectTo')
 	const [form, fields] = useForm({
 		constraint: getZodConstraint(SignupSchema),
 		lastResult: actionData?.result,
+		defaultValue: {
+			redirectTo,
+		},
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: SignupSchema})
 		},
 	})
 	const isPending = useIsPending()
 	const isLoading = useSpinDelay(isPending)
-	const [searchParams] = useSearchParams()
-	const redirectTo = searchParams.get('redirectTo')
 
 	return (
 		<div className="w-full p-5">

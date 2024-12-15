@@ -73,6 +73,7 @@ export const LoginSchema = z.object({
 	email: z.string({required_error: 'Please enter an email address'}),
 	password: PasswordSchema,
 	remember: z.boolean().optional(),
+	redirectTo: z.string().optional(),
 })
 
 export const VerificationTypeSchema = z.enum(['onboarding', 'reset_password'])

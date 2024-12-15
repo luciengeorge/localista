@@ -51,24 +51,30 @@ export const saveEmailToDbTask = task({
 				throw new Error(`Failed retrieving email account with id ${accountId}`)
 			}
 
-			const emailRecord = await prisma.email.create({
-				data: {
-					emailEngineId: email.id,
-					uid: email.uid,
-					emailId: email.emailId,
-					threadId: email.threadId,
-					sentAt: email.date,
-					subject: email.subject,
-					from: email.from,
-					replyTo: email.replyTo,
-					to: email.to,
-					cc: email.cc,
-					bcc: email.bcc,
+			const data = {
+				emailEngineId: email.id,
+				uid: email.uid,
+				emailId: email.emailId,
+				threadId: email.threadId,
+				sentAt: email.date,
+				subject: email.subject,
+				from: email.from,
+				replyTo: email.replyTo,
+				to: email.to,
+				cc: email.cc,
+				bcc: email.bcc,
+				messageId: email.messageId,
+				textId: email.text.id,
+				emailAccountId: emailAccount.id,
+				test,
+			}
+
+			const emailRecord = await prisma.email.upsert({
+				where: {
 					messageId: email.messageId,
-					textId: email.text.id,
-					emailAccountId: emailAccount.id,
-					test,
 				},
+				create: data,
+				update: data,
 				select: {id: true},
 			})
 

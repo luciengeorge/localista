@@ -84,7 +84,11 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	invariantResponse(eventId, 'No event id provided', {status: 400})
 
 	const event = await prisma.event.findUnique({
-		where: {id: eventId, clientId: client.id, cancelledAt: null},
+		where: {
+			id: eventId,
+			...(user.admin ? {} : {clientId: client.id}),
+			cancelledAt: null,
+		},
 		select: {
 			id: true,
 			campaignSentAt: true,

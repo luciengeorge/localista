@@ -25,7 +25,7 @@ export function GeneralErrorBoundary({
 
 	if (
 		typeof document !== 'undefined' &&
-		process.env.NODE_ENV === 'development'
+		process.env.NODE_ENV !== 'production'
 	) {
 		console.error(error)
 	}

@@ -120,6 +120,7 @@ export const sendEmailTask = task({
 							rawBody: true,
 							subject: true,
 							previewText: true,
+							messageId: true,
 							template: {
 								select: {
 									id: true,
@@ -134,6 +135,10 @@ export const sendEmailTask = task({
 				},
 			)
 			if (!communication) throw new Error('Communication not found')
+			if (communication.messageId) {
+				logger.info('Communication already has a messageId, skipping email')
+				return
+			}
 			const template = communication?.template
 			if (!template) throw new Error('Template not found')
 
@@ -192,7 +197,10 @@ export const sendEmailTask = task({
 			})
 			const renderedHtml = await maily.render()
 			const renderedText = await maily.render({plainText: true})
-
+			const subject = communication.subject || template.subject || undefined
+			const previewText =
+				communication.previewText || template.previewText || undefined
+			const rawBody = communication.rawBody || template.rawBody || undefined
 			const name = `${event.client.defaultEmailAccount.user.firstName} ${event.client.defaultEmailAccount.user.lastName}`
 			const response = await sendEmail({
 				to: {
@@ -203,11 +211,10 @@ export const sendEmailTask = task({
 					name,
 					address: event.client.defaultEmailAccount.email,
 				},
-				subject: communication.subject || template.subject || undefined,
+				subject,
 				text: renderedText,
 				html: renderedHtml,
-				previewText:
-					communication.previewText || template.previewText || undefined,
+				previewText,
 				accountId: event.client.defaultEmailAccount.accountId,
 			})
 
@@ -233,17 +240,14 @@ export const sendEmailTask = task({
 
 			await prisma.communication.update({
 				where: {
-					guestId_templateId: {
-						guestId: guest.id,
-						templateId: template.id,
-					},
+					id: communication.id,
 				},
 				data: {
 					messageId: result.output.id,
 					body: renderedHtml,
-					rawBody: template.rawBody || undefined,
-					subject: template.subject,
-					previewText: template.previewText,
+					rawBody,
+					subject,
+					previewText,
 				},
 			})
 		} catch (error) {
