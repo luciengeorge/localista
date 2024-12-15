@@ -1,5 +1,5 @@
 // import {configure, runs} from '@trigger.dev/sdk/v3'
-import {Maily} from '@maily-to/render'
+import {type JSONContent, Maily} from '@maily-to/render'
 import {EmailAccountType, TemplateType} from '@prisma/client'
 import {configure} from '@trigger.dev/sdk/v3'
 import {format, parse} from 'date-fns'
@@ -333,7 +333,13 @@ const ResponseSchema = z.object({
 	messages: MessagesSchema,
 })
 
-async function fetchMessages({cursor = null, messages = []}) {
+async function fetchMessages({
+	cursor = null,
+	messages = [],
+}: {
+	cursor?: string | null
+	messages?: z.infer<typeof ResponseSchema>['messages']
+}) {
 	const searchParams = new URLSearchParams({
 		path: '\\All',
 	})
@@ -345,7 +351,7 @@ async function fetchMessages({cursor = null, messages = []}) {
 		{
 			method: 'POST',
 			headers: {
-				Authorization: `Bearer ${process.env.EMAIL_ENGINE_TOKEN}`,
+				Authorization: `Bearer 88b1dd8afa712f0346a324598dd08ca768aa9a3667203c5645f641308ca03c53`,
 				'Content-Type': 'application/json',
 				Accept: 'application/json',
 			},
@@ -377,7 +383,13 @@ async function fetchMessages({cursor = null, messages = []}) {
 	return results
 }
 
-export async function getEmailInfo({accountId, messageId}) {
+export async function getEmailInfo({
+	accountId,
+	messageId,
+}: {
+	accountId: string
+	messageId: string
+}) {
 	try {
 		const searchParams = new URLSearchParams({
 			path: '\\All',
@@ -387,7 +399,7 @@ export async function getEmailInfo({accountId, messageId}) {
 			{
 				method: 'POST',
 				headers: {
-					Authorization: `Bearer ${process.env.EMAIL_ENGINE_TOKEN}`,
+					Authorization: `Bearer 88b1dd8afa712f0346a324598dd08ca768aa9a3667203c5645f641308ca03c53`,
 					'Content-Type': 'application/json',
 					Accept: 'application/json',
 				},
@@ -410,12 +422,12 @@ export async function getEmailInfo({accountId, messageId}) {
 	}
 }
 
-export async function fetchAccount(accountId) {
+export async function fetchAccount(accountId: string) {
 	const response = await fetch(
 		`https://email.localista.ai/v1/account/${accountId}`,
 		{
 			headers: {
-				Authorization: `Bearer ${process.env.EMAIL_ENGINE_TOKEN}`,
+				Authorization: `Bearer 88b1dd8afa712f0346a324598dd08ca768aa9a3667203c5645f641308ca03c53`,
 				'Content-Type': 'application/json',
 				Accept: 'application/json',
 			},
@@ -430,7 +442,17 @@ export async function fetchAccount(accountId) {
 	return null
 }
 
-async function saveEmailToDb({messageId, accountId, userId, test = false}) {
+async function saveEmailToDb({
+	messageId,
+	accountId,
+	userId,
+	test = false,
+}: {
+	messageId: string
+	accountId: string
+	userId: string
+	test?: boolean
+}) {
 	try {
 		const response = await getEmailInfo({messageId, accountId})
 		const email = response.messages[0]
@@ -624,8 +646,9 @@ async function updateCommunications() {
 			console.log('no template found')
 			continue
 		}
-		const templateBody =
-			communication.rawBody || communicationTemplate.rawBody || {}
+		const templateBody = (communication.rawBody ||
+			communicationTemplate.rawBody ||
+			{}) as JSONContent
 		const maily = new Maily(templateBody)
 		const startDate = toZonedTime(event.startDate, event.timezone)
 		const endDate = toZonedTime(event.endDate, event.timezone)
