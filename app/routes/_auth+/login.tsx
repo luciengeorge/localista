@@ -5,7 +5,7 @@ import {
 	type LoaderFunctionArgs,
 	type MetaFunction,
 } from '@remix-run/node'
-import {Link, data, useActionData, useSearchParams} from '@remix-run/react'
+import {Link, data, useActionData} from '@remix-run/react'
 import {safeRedirect} from 'remix-utils/safe-redirect'
 import {useSpinDelay} from 'spin-delay'
 import {parse} from 'tldts'
@@ -20,6 +20,7 @@ import {sessionStorage} from '~/utils/cookies/session.server.ts'
 import {redirectWithToast} from '~/utils/cookies/toast.server.ts'
 import {combineResponseInits, useIsPending} from '~/utils/misc'
 
+import {useQueryState} from 'nuqs'
 import {Logo} from '~/components/icons/logo'
 import {validatePostRequest} from '~/utils/forms.server'
 
@@ -148,15 +149,19 @@ export async function action({request}: ActionFunctionArgs) {
 		)
 	}
 
-	const {session, remember} = submission.value
-	return await handleNewSession!({session, remember, request})
+	const {session, remember, redirectTo} = submission.value
+	return await handleNewSession!({session, remember, request, redirectTo})
 }
 
 export default function Login() {
 	const actionData = useActionData<typeof action>()
+	const [redirectTo] = useQueryState('redirectTo')
 	const [form, fields] = useForm({
 		id: 'login-form',
 		constraint: getZodConstraint(LoginSchema),
+		defaultValue: {
+			redirectTo,
+		},
 		lastResult: actionData?.result,
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: LoginSchema})
@@ -164,8 +169,6 @@ export default function Login() {
 	})
 	const isPending = useIsPending()
 	const isLoading = useSpinDelay(isPending)
-	const [searchParams] = useSearchParams()
-	const redirectTo = searchParams.get('redirectTo')
 
 	return (
 		<div className="w-full p-5">
@@ -177,6 +180,7 @@ export default function Login() {
 			</div>
 			<div className="w-full">
 				<Form method="POST" {...getFormProps(form)}>
+					<input {...getInputProps(fields.redirectTo, {type: 'hidden'})} />
 					<Field
 						inputProps={{
 							...getInputProps(fields.email, {type: 'email'}),

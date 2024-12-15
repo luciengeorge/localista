@@ -161,7 +161,7 @@ model EmailAccount {
 model Email {
   id            String   @id @default(cuid())
   emailEngineId String   @unique
-  uid           Int      @unique
+  uid           Int
   emailId       String   @unique
   threadId      String
   sentAt        DateTime
@@ -172,7 +172,7 @@ model Email {
   to            Json
   cc            Json?
   bcc           Json?
-  messageId     String
+  messageId     String   @unique
   textId        String
   test          Boolean  @default(false)
 

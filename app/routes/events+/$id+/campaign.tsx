@@ -93,13 +93,17 @@ export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 }
 
 export async function loader({request, params}: LoaderFunctionArgs) {
-	const {client} = await requireUser(request)
+	const {client, user} = await requireUser(request)
 	const eventId = params.id
 	const slug = params.slug
 	invariantResponse(eventId, 'Event ID is required', {status: 400})
 
 	const event = await prisma.event.findUnique({
-		where: {id: eventId, clientId: client.id, cancelledAt: null},
+		where: {
+			id: eventId,
+			...(user.admin ? {} : {clientId: client.id}),
+			cancelledAt: null,
+		},
 		select: {
 			id: true,
 			title: true,
