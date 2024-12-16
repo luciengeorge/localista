@@ -47,7 +47,7 @@ export const scheduleEmailTask = task({
 					userId,
 				})
 			} else {
-				const result = await sendEmailTask.triggerAndWait(
+				const result = await sendEmailTask.trigger(
 					{
 						guestId,
 						eventId,
@@ -60,16 +60,15 @@ export const scheduleEmailTask = task({
 							Math.abs(differenceInSeconds(sendAt, new Date())) + 60 * 60 * 24,
 					},
 				)
-				if (result.id && result.ok) {
-					await prisma.communication.update({
-						where: {
-							id: communication.id,
-						},
-						data: {
-							triggerTaskId: result.id,
-						},
-					})
-				}
+
+				await prisma.communication.update({
+					where: {
+						id: communication.id,
+					},
+					data: {
+						triggerTaskId: result.id,
+					},
+				})
 			}
 		}
 	},

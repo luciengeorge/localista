@@ -135,10 +135,10 @@ export const sendEmailTask = task({
 				},
 			)
 			if (!communication) throw new Error('Communication not found')
-			// if (communication.messageId) {
-			// 	logger.info('Communication already has a messageId, skipping email')
-			// 	return
-			// }
+			if (communication.messageId) {
+				logger.info('Communication already has a messageId, skipping email')
+				return
+			}
 			const template = communication?.template
 			if (!template) throw new Error('Template not found')
 
@@ -258,6 +258,7 @@ export const sendEmailTask = task({
 				payload: {guestId, eventId, communicationId, userId},
 			})
 			logger.error('Error:', {error, appSignalUID})
+			throw error
 		}
 	},
 })
