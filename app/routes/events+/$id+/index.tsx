@@ -360,6 +360,7 @@ export default function EventPDP() {
 											description="Are you sure you want to cancel this event? This action is irreversible and will notify all guests of the cancellation."
 											action="Cancel event"
 											cancelText="Keep event"
+											longPress
 										/>
 									</>
 								)}

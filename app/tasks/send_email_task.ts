@@ -137,6 +137,11 @@ export const sendEmailTask = task({
 			if (!communication) throw new Error('Communication not found')
 			if (communication.messageId) {
 				logger.info('Communication already has a messageId, skipping email')
+				await saveEmailToDbTask.trigger({
+					messageId: communication.messageId,
+					accountId: event.client.defaultEmailAccount.accountId,
+					userId: user.id,
+				})
 				return
 			}
 			const template = communication?.template

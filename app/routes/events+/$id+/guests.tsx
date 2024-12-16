@@ -100,7 +100,6 @@ export const handle = {
 			method: 'GET',
 			to: `/events/${data.event.id}/campaign`,
 			label: 'Go to campaign',
-			variant: 'default',
 		},
 	],
 }

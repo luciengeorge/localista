@@ -61,7 +61,7 @@ import {serialize as guestSerialize} from '~/routes/events+/$id+/guests'
 import {captureError} from '~/utils/appsignal.client'
 import {setAppsignalError} from '~/utils/appsignal.server'
 import {requireUser} from '~/utils/auth.server'
-import {EmailSchema} from '~/utils/auth_schemas'
+import {EmailSchema, NameSchema} from '~/utils/auth_schemas'
 import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
@@ -88,8 +88,8 @@ export const ContactFormSchema = z.object({
 		.optional()
 		.default(Channel.EMAIL),
 	email: EmailSchema,
-	firstName: z.string(),
-	lastName: z.string(),
+	firstName: NameSchema,
+	lastName: NameSchema,
 	birthdate: z.string().optional(),
 	phone: z.string().optional(),
 	instagramHandle: z.string().optional(),
