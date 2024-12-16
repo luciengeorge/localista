@@ -2,10 +2,7 @@ import fs from 'fs'
 import {schema} from '../app/utils/env.server.ts'
 
 const content = fs.readFileSync('./fly_config.txt', 'utf8')
-const vars = content
-	.split('\n')
-	.slice(2, -5)
-	.map(line => line.split(/\s+/)[0])
+const vars = content.split('\n').map(line => line.split('=')[0])
 
 const diff = Object.keys(schema.shape).filter(key => !vars.includes(key))
 if (diff.length > 0) {
