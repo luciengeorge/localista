@@ -292,8 +292,8 @@ const MessageInfoSchema = z.object({
 	text: z.object({
 		id: z.string(),
 		encodedSize: z.object({
-			plain: z.number().nonnegative(),
-			html: z.number().nonnegative(),
+			plain: z.number().nonnegative().optional(),
+			html: z.number().nonnegative().optional(),
 		}),
 	}),
 })
