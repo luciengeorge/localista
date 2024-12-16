@@ -39,7 +39,7 @@ export const schema = z.object({
 	MICROSOFT_APPLICATION_ID: z.string(),
 	ANTHROPIC_API_KEY: z.string(),
 	IPSTACK_API_KEY: z.string(),
-	FLY_IMAGE_REF: z.string().optional(),
+	FLY_IMAGE_REF: z.string(),
 })
 
 declare global {
