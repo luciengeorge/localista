@@ -39,7 +39,6 @@ export const schema = z.object({
 	MICROSOFT_APPLICATION_ID: z.string(),
 	ANTHROPIC_API_KEY: z.string(),
 	IPSTACK_API_KEY: z.string(),
-	REVISION: z.string(),
 })
 
 declare global {
@@ -75,7 +74,6 @@ export function getEnv() {
 		MODE: process.env.NODE_ENV,
 		POSTHGOG_PROJECT_ID: process.env.POSTHGOG_PROJECT_ID,
 		APPSIGNAL_FRONTEND_KEY: process.env.APPSIGNAL_FRONTEND_KEY,
-		REVISION: process.env.REVISION,
 	}
 }
 
