@@ -1,4 +1,4 @@
-import {task} from '@trigger.dev/sdk/v3'
+import {logger, task} from '@trigger.dev/sdk/v3'
 import {differenceInSeconds} from 'date-fns'
 import {computeSendAt} from '~/utils/campaign.server'
 import {prisma} from '~/utils/db.server'
@@ -30,9 +30,10 @@ export const scheduleEmailTask = task({
 				},
 			},
 		})
-		if (!userId) return
-		if (!guest) return
-		if (!eventId) return
+		if (!guest) {
+			logger.error('Guest not found', {guestId})
+			throw new Error('Guest not found')
+		}
 
 		for (const communication of guest.communications) {
 			const sendAt = await computeSendAt({
