@@ -81,7 +81,7 @@ export const saveEmailToDbTask = task({
 			return emailRecord
 		} catch (error) {
 			sendAppsignalError(error)
-			throw new Error('Failed to save email to database', {cause: error})
+			throw error
 		}
 	},
 })
