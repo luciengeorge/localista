@@ -378,8 +378,17 @@ async function fetchMessages({
 				email.subject === 'Invitation - Harmony Night ',
 		)
 		.flat(Infinity)
+		.map(
+			message =>
+				`${message.id},${message.date},${message.to[0].name},${message.to[0].address},${message.flags.join(',')}`,
+		)
 	// save the results in a json file
-	fs.writeFileSync('messages.json', JSON.stringify(results, null, 2))
+	// fs.writeFileSync('messages.json', JSON.stringify(results, null, 2))
+	// save results to csv file
+	fs.writeFileSync(
+		'guests.csv',
+		['id,date,name,address,flags', ...results].join('\n'),
+	)
 	return results
 }
 
@@ -562,7 +571,6 @@ async function updateCommunications() {
 	const messages = MessagesSchema.parse(
 		JSON.parse(fs.readFileSync('messages.json', 'utf8')),
 	)
-	console.log(messages)
 	for (const [index, message] of messages.entries()) {
 		console.log(`============ ${index + 1} of ${messages.length} ============`)
 		console.log(message.messageId)
