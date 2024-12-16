@@ -1,6 +1,6 @@
 const {Appsignal} = require('@appsignal/nodejs')
 const {RemixInstrumentation} = require('opentelemetry-instrumentation-remix')
-console.log(process.env)
+
 new Appsignal({
 	active: process.env.NODE_ENV === 'production',
 	name: 'Localista',
