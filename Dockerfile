@@ -55,7 +55,7 @@ RUN apt-get update -qq && \
 COPY --from=build /app /app
 
 # Set NODE_OPTIONS for production
-ENV NODE_OPTIONS="--require ./appsignal.cjs"
+ENV NODE_OPTIONS="--max-old-space-size=8192 --require ./appsignal.cjs"
 
 # Start the server
 EXPOSE 8080
