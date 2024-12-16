@@ -80,7 +80,8 @@ jobs:
         run: |
           echo "Uploading server sourcemaps to AppSignal..."
           find server-build -name "*.map" -type f -exec \
-            sh -c 'js_file="${1%.map}"; js_file="${js_file#server-maps/}"; \
+            sh -c 'js_file="${1%.map}"; js_file="${js_file#server-build/}"; \
+            echo "js_file: $js_file"; \
             server_path="/app/build/server/$js_file"; \
             echo "Uploading sourcemap for $server_path"; \
             curl -k -X POST -H "Content-Type: multipart/form-data" \
@@ -107,6 +108,7 @@ jobs:
             sh -c 'js_file="${1%.map}"; \
             # Extract the base filename without the path
             base_name=$(basename "$js_file"); \
+            echo "base_name: $base_name"; \
             # The URL should match how the asset is served in production
             public_path="https://app.localista.ai/assets/$base_name"; \
             echo "Uploading sourcemap for $public_path"; \
