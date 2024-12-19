@@ -13,6 +13,7 @@ import {getReferrerRoute} from '~/utils/misc.tsx'
 import {EventForm, action} from './__event_form.tsx'
 
 import {H1} from '~/components/h1.tsx'
+import {getClientTimezone} from '~/utils/ip.server.ts'
 
 export {action}
 
@@ -26,12 +27,14 @@ export const handle = {
 
 export const meta: MetaFunction<typeof loader> = ({matches}) => {
 	const parentMeta = matches
-		.flatMap(match => match.meta ?? [])
-		.filter(meta => !('title' in meta))
+		.flatMap(match => (match.id === 'root' ? (match.meta ?? []) : []))
 		.filter(
 			meta =>
-				'name' in meta && !['og:title', 'og:url'].includes(meta.name as string),
+				!('title' in meta) &&
+				'name' in meta &&
+				!['og:title', 'og:url'].includes(meta.name as string),
 		)
+
 	return [
 		...parentMeta,
 		{
@@ -45,7 +48,7 @@ export const meta: MetaFunction<typeof loader> = ({matches}) => {
 		{
 			name: 'og:url',
 			property: 'og:url',
-			content: 'https://app.localista.ai/events/new',
+			content: `https://app.localista.ai/events/new`,
 		},
 	]
 }
@@ -53,7 +56,8 @@ export const meta: MetaFunction<typeof loader> = ({matches}) => {
 export async function loader({request}: LoaderFunctionArgs) {
 	await requireUser(request)
 
-	const localTimezone = getLocalTimeZone()
+	const response = await getClientTimezone(request)
+	const localTimezone = response?.time_zone.id || getLocalTimeZone()
 	const timezones = moment.tz.names().map(timezone => ({
 		id: timezone,
 		value: timezone,

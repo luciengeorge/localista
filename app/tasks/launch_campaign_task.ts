@@ -1,4 +1,4 @@
-import {task} from '@trigger.dev/sdk/v3'
+import {logger, task} from '@trigger.dev/sdk/v3'
 import {prisma} from '~/utils/db.server'
 import {scheduleEmailTask} from './schedule_email_task'
 
@@ -11,73 +11,8 @@ export const launchCampaignTask = task({
 			where: {id: eventId},
 			select: {
 				id: true,
-				title: true,
-				description: true,
-				startDate: true,
-				endDate: true,
-				externalLandingPageUrl: true,
 				cancelledAt: true,
-				timezone: true,
-				client: {
-					select: {
-						slug: true,
-					},
-				},
-				address: {
-					select: {
-						street: true,
-						street2: true,
-						city: true,
-						state: true,
-						postalCode: true,
-						country: true,
-					},
-				},
-				guests: {
-					select: {
-						id: true,
-						channel: true,
-						rsvp: true,
-						token: true,
-						communications: {
-							select: {
-								id: true,
-								channel: true,
-								messageId: true,
-								clickedAt: true,
-								template: {
-									select: {
-										id: true,
-										subject: true,
-										body: true,
-										rawBody: true,
-										previewText: true,
-										type: true,
-										segments: true,
-										reference: true,
-										relativeness: true,
-										timeRelation: true,
-										days: true,
-										sendAt: true,
-									},
-								},
-							},
-							orderBy: {
-								template: {
-									type: 'asc',
-								},
-							},
-						},
-						contact: {
-							select: {
-								id: true,
-								firstName: true,
-								lastName: true,
-								email: true,
-							},
-						},
-					},
-				},
+				guests: {select: {id: true}},
 			},
 		})
 
@@ -85,26 +20,35 @@ export const launchCampaignTask = task({
 			where: {id: userId},
 			select: {
 				id: true,
-				firstName: true,
-				lastName: true,
-				emailAccount: {
-					select: {
-						email: true,
-						accountId: true,
-					},
-				},
 			},
 		})
 
-		if (!event || event.cancelledAt) return
-		if (!user) return
+		if (!event) {
+			logger.error('Event not found', {eventId})
+			throw new Error('Event not found')
+		}
 
-		await scheduleEmailTask.batchTriggerAndWait(
+		if (!user) {
+			logger.error('User not found', {userId})
+			throw new Error('User not found')
+		}
+
+		if (event.cancelledAt) {
+			logger.warn('Event cancelled', {eventId})
+			return
+		}
+
+		if (event.guests.length === 0) {
+			logger.warn('No guests found', {eventId})
+			return
+		}
+
+		await scheduleEmailTask.batchTrigger(
 			event.guests.map(guest => ({
 				payload: {
-					event,
-					guest,
-					user,
+					eventId: event.id,
+					guestId: guest.id,
+					userId: user.id,
 				},
 			})),
 		)

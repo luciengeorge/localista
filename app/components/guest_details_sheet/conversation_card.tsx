@@ -11,14 +11,13 @@ import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {Button} from '~/components/ui/button'
 import {type action as EndConversationAction} from '~/routes/api+/conversations+/$id.end'
-import type {loader as guestLoader} from '~/routes/api+/guests+/$id'
+import type {LoaderReturnType} from '~/routes/api+/guests+/$id'
 import {formatDateTime, formatTimeDuration} from '~/utils/misc'
 import {ConfirmDialog} from '../confirm_dialog'
 import {Card} from '../ui/card'
 
-type loaderReturnType = Awaited<ReturnType<typeof guestLoader>>
 type ConversationType = Extract<
-	loaderReturnType,
+	LoaderReturnType['data'],
 	{status: 'success'}
 >['guest']['conversations'][number]
 

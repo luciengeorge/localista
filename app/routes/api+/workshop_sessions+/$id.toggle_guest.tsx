@@ -60,6 +60,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 							lastName: true,
 						},
 					},
+					eventCheckIns: {where: {eventId: session.workshop.event.id}},
 				},
 			})
 
@@ -67,7 +68,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 				ctx.addIssue({
 					path: ['guestId'],
 					code: z.ZodIssueCode.custom,
-					message: 'No event guest found with id',
+					message: 'No guest found',
 				})
 				return z.NEVER
 			}
@@ -78,7 +79,19 @@ export async function action({request, params}: ActionFunctionArgs) {
 	})
 
 	if (submission.status !== 'success') {
-		return data({status: 'error', result: submission.reply()}, {status: 400})
+		const reply = submission.reply()
+		return data(
+			{status: 'error', result: reply},
+			{
+				status: submission.status === 'error' ? 400 : 200,
+				headers: await createToastHeaders({
+					status: 'error',
+					title: 'Error',
+					description:
+						reply.error?.['guestId']?.[0] || 'Could not check-in guest',
+				}),
+			},
+		)
 	}
 
 	const {guestId, guest, scan} = submission.value
@@ -119,6 +132,19 @@ export async function action({request, params}: ActionFunctionArgs) {
 					sessionId: sessionId,
 				},
 			})
+			const existingCheckIn = guest.eventCheckIns.find(
+				checkIn => checkIn.checkedInAt && !checkIn.checkedOutAt,
+			)
+			if (!existingCheckIn) {
+				await prisma.eventCheckIn.create({
+					data: {
+						guestId: guestId,
+						eventId: session.workshop.event.id,
+						checkedInAt: new Date(),
+						checkedOutAt: null,
+					},
+				})
+			}
 		}
 	} catch (err) {
 		return data(

@@ -17,6 +17,7 @@ import {
 	type LoaderFunctionArgs,
 } from '@remix-run/node'
 import {Link, Outlet, useFetcher, useLoaderData} from '@remix-run/react'
+import {UsersIcon} from 'lucide-react'
 import {useQueryState} from 'nuqs'
 import {useCallback, useEffect, useRef, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
@@ -43,14 +44,9 @@ import {
 	SelectValue,
 } from '~/components/ui/select'
 import {Tabs, TabsContent, TabsList, TabsTrigger} from '~/components/ui/tabs'
-import {
-	Tooltip,
-	TooltipContent,
-	TooltipProvider,
-	TooltipTrigger,
-} from '~/components/ui/tooltip'
+import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {WorkshopGuestCard} from '~/components/workshop_guest_card'
-import {type action as toggleGuestAction} from '~/routes/api+/workshopSessions+/$id.toggleGuest'
+import {type action as toggleGuestAction} from '~/routes/api+/workshop_sessions+/$id.toggle_guest'
 import {requireUser} from '~/utils/auth.server'
 import {
 	createToastHeaders,
@@ -59,7 +55,7 @@ import {
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {getGuests} from '~/utils/guests.server'
-import {formatDateTime, formatTimeDuration} from '~/utils/misc'
+import {cn, formatDateTime, formatTimeDuration} from '~/utils/misc'
 
 export const WorkshopSessionCreateSchema = z.object({
 	workshopId: z.string(),
@@ -77,62 +73,8 @@ export const handle = {
 	}: {
 		session: LoaderReturnType['session']
 		sessionNumber: LoaderReturnType['sessionNumber']
-	}) => `${session.workshop.title} - Session ${sessionNumber}`,
-}
-
-export async function action({request, params}: ActionFunctionArgs) {
-	const {
-		client: {id: clientId},
-	} = await requireUser(request)
-	await validatePostRequest(request)
-	const {sessionId} = params
-
-	const session = await prisma.workshopSession.findUnique({
-		where: {
-			id: sessionId,
-			workshop: {event: {clientId}},
-		},
-		select: {
-			workshop: {
-				select: {
-					id: true,
-					event: {
-						select: {
-							id: true,
-						},
-					},
-				},
-			},
-		},
-	})
-
-	invariantResponse(session, 'Session not found', {status: 404})
-
-	await prisma.workshopSession
-		.delete({where: {id: sessionId}})
-		.catch(async () => {
-			throw data(
-				{status: 'error', result: 'Error deleting session'},
-				{
-					status: 500,
-					headers: await createToastHeaders({
-						status: 'error',
-						description: 'Error deleting session',
-					}),
-				},
-			)
-		})
-
-	const eventId = session.workshop.event.id
-	const workshopId = session.workshop.id
-
-	return await redirectWithToast(
-		`/events/${eventId}/workshops?workshop=${workshopId}`,
-		{
-			status: 'success',
-			description: `Session deleted`,
-		},
-	)
+	}) =>
+		`${session.workshop.title.length > 15 ? session.workshop.title.slice(0, 15) + '...' : session.workshop.title} - Session ${sessionNumber}`,
 }
 
 export async function loader({request, params}: LoaderFunctionArgs) {
@@ -271,6 +213,61 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	}
 }
 
+export async function action({request, params}: ActionFunctionArgs) {
+	const {
+		client: {id: clientId},
+	} = await requireUser(request)
+	await validatePostRequest(request)
+	const {sessionId} = params
+
+	const session = await prisma.workshopSession.findUnique({
+		where: {
+			id: sessionId,
+			workshop: {event: {clientId}},
+		},
+		select: {
+			workshop: {
+				select: {
+					id: true,
+					event: {
+						select: {
+							id: true,
+						},
+					},
+				},
+			},
+		},
+	})
+
+	invariantResponse(session, 'Session not found', {status: 404})
+
+	await prisma.workshopSession
+		.delete({where: {id: sessionId}})
+		.catch(async () => {
+			throw data(
+				{status: 'error', result: 'Error deleting session'},
+				{
+					status: 500,
+					headers: await createToastHeaders({
+						status: 'error',
+						description: 'Error deleting session',
+					}),
+				},
+			)
+		})
+
+	const eventId = session.workshop.event.id
+	const workshopId = session.workshop.id
+
+	return await redirectWithToast(
+		`/events/${eventId}/workshops?workshop=${workshopId}`,
+		{
+			status: 'success',
+			description: `Session deleted`,
+		},
+	)
+}
+
 export default function SessionRoute() {
 	const [searchQuery] = useQueryState('q')
 	const [tab, setTab] = useQueryState('tab')
@@ -285,6 +282,7 @@ export default function SessionRoute() {
 		sessionNumber,
 		sessionDuration,
 		eventCancelled,
+		attendingGuests,
 	} = useLoaderData<typeof loader>()
 	const sessionDurationLive = useRef(sessionDuration)
 	const csrfToken = useAuthenticityToken()
@@ -307,7 +305,7 @@ export default function SessionRoute() {
 			const formData = new FormData()
 			formData.append('csrf', csrfToken)
 			sessionStartEndFetcher.submit(formData, {
-				action: `/api/workshopSessions/${session.id}/startEnd`,
+				action: `/api/workshop_sessions/${session.id}/start_end`,
 				method: 'POST',
 			})
 		}
@@ -322,7 +320,7 @@ export default function SessionRoute() {
 			formData.append('csrf', csrfToken)
 			formData.append('guestId', guestId)
 			guestAttendanceFetcher.submit(formData, {
-				action: `/api/workshopSessions/${session.id}/toggleGuest`,
+				action: `/api/workshop_sessions/${session.id}/toggle_guest`,
 				method: 'POST',
 			})
 		}
@@ -341,7 +339,7 @@ export default function SessionRoute() {
 				formData.append('guestId', guestId)
 				formData.append('scan', 'true')
 				guestAttendanceFetcher.submit(formData, {
-					action: `/api/workshopSessions/${session.id}/toggleGuest`,
+					action: `/api/workshop_sessions/${session.id}/toggle_guest`,
 					method: 'POST',
 				})
 			}
@@ -366,70 +364,69 @@ export default function SessionRoute() {
 					{session.workshop.title} - Session {sessionNumber}
 				</H1>
 				<div className="flex items-center gap-x-2">
-					<TooltipProvider>
-						<Tooltip>
-							<TooltipTrigger asChild>
-								<Button
-									type="button"
-									variant="ghost"
-									className="px-0"
-									onClick={() => setQrScannerOpen(true)}
-								>
-									<QrCodeIcon className="w-[32px] h-auto aspect-square text-primary" />
-								</Button>
-							</TooltipTrigger>
-							<TooltipContent>Use Guest Pass Scanner</TooltipContent>
-						</Tooltip>
-					</TooltipProvider>
-					<TooltipProvider>
-						<Tooltip>
-							<TooltipTrigger>
-								<DropdownMenu>
-									<DropdownMenuTrigger>
-										<Button
-											type="button"
-											variant="ghost"
-											size="icon"
-											className="p-0 hover:bg-accent group focus:outline-none text-xs"
+					<Tooltip>
+						<TooltipTrigger asChild>
+							<Button
+								type="button"
+								variant="ghost"
+								className="px-0"
+								onClick={() => setQrScannerOpen(true)}
+							>
+								<QrCodeIcon className="w-[32px] h-auto aspect-square text-primary" />
+							</Button>
+						</TooltipTrigger>
+						<TooltipContent>Use Guest Pass Scanner</TooltipContent>
+					</Tooltip>
+
+					<Tooltip>
+						<TooltipTrigger>
+							<DropdownMenu>
+								<DropdownMenuTrigger>
+									<Button
+										type="button"
+										variant="ghost"
+										size="icon"
+										className="p-0 hover:bg-accent group focus:outline-none text-xs"
+									>
+										<span className="sr-only">options</span>
+										<MoreVerticalCircle01Icon className="size-6" />
+									</Button>
+								</DropdownMenuTrigger>
+								<DropdownMenuContent>
+									<DropdownMenuItem
+										asChild
+										className="w-full flex items-center justify-between"
+									>
+										<Link
+											to={`/events/${session.workshop.event.id}/workshops/${session.workshop.id}/sessions/${session.id}/edit?number=${sessionNumber}&workshop=${session.workshop.id}&tab=${tab ?? 'guests'}`}
 										>
-											<span className="sr-only">options</span>
-											<MoreVerticalCircle01Icon className="size-6" />
-										</Button>
-									</DropdownMenuTrigger>
-									<DropdownMenuContent>
-										<DropdownMenuItem asChild>
-											<Link
-												to={`/events/${session.workshop.event.id}/workshops/${session.workshop.id}/sessions/${session.id}/edit?number=${sessionNumber}&workshop=${session.workshop.id}&tab=${tab ?? 'guests'}`}
-												className="w-full p-0 hover:bg-secondary-100 flex items-center gap-x-2 justify-center group focus:outline-none text-xs"
-											>
-												<span>Edit</span>
-												<PencilEdit01Icon className="size-4" />
-											</Link>
-										</DropdownMenuItem>
-										<DropdownMenuItem asChild>
-											<ConfirmDialog
-												title="Delete Session?"
-												description="Are you sure you want to delete this workshop session? This action
+											<span>Edit</span>
+											<PencilEdit01Icon className="size-4" />
+										</Link>
+									</DropdownMenuItem>
+									<DropdownMenuItem asChild>
+										<ConfirmDialog
+											title="Delete Session?"
+											description="Are you sure you want to delete this workshop session? This action
                   is permanent and cannot be undone."
-												variant="destructive"
-												onConfirm={deleteSubmit}
+											variant="destructive"
+											onConfirm={deleteSubmit}
+										>
+											<Button
+												variant="ghost"
+												type="button"
+												className="!text-destructive w-full flex items-center justify-between px-2 py-1.5"
 											>
-												<Button
-													type="button"
-													variant="link-destructive"
-													className="w-full p-0 hover:bg-secondary-100 flex items-center justify-center text-destructive group focus:outline-none text-xs"
-												>
-													<span>Delete</span>
-													<Delete02Icon className="size-4" />
-												</Button>
-											</ConfirmDialog>
-										</DropdownMenuItem>
-									</DropdownMenuContent>
-								</DropdownMenu>
-							</TooltipTrigger>
-							<TooltipContent align="start">View options</TooltipContent>
-						</Tooltip>
-					</TooltipProvider>
+												<span>Delete</span>
+												<Delete02Icon className="size-4" />
+											</Button>
+										</ConfirmDialog>
+									</DropdownMenuItem>
+								</DropdownMenuContent>
+							</DropdownMenu>
+						</TooltipTrigger>
+						<TooltipContent align="start">View options</TooltipContent>
+					</Tooltip>
 				</div>
 			</div>
 
@@ -545,18 +542,8 @@ export default function SessionRoute() {
 				onValueChange={newTab => setTab(newTab || null)}
 			>
 				<TabsList className="bg-transparent flex items-center justify-start flex-nowrap h-auto">
-					<TabsTrigger
-						value="guests"
-						className="!bg-transparent border-b-4 pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:border-b-primary-500 data-[state=active]:font-medium rounded-none outline-none text-sm font-thin flex items-center gap-x-2"
-					>
-						Guests
-					</TabsTrigger>
-					<TabsTrigger
-						value="overview"
-						className="!bg-transparent border-b-4 pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:border-b-primary-500 data-[state=active]:font-medium rounded-none outline-none text-sm font-thin flex items-center gap-x-2"
-					>
-						Overview
-					</TabsTrigger>
+					<TabsTrigger value="guests">Guests</TabsTrigger>
+					<TabsTrigger value="overview">Overview</TabsTrigger>
 				</TabsList>
 				<ScrollArea className="flex flex-col w-full h-1/2 flex-grow mt-2">
 					<TabsContent value="guests" className="px-2">
@@ -565,7 +552,6 @@ export default function SessionRoute() {
 								<SearchForm showClearButton placeholder="Search for a guest" />
 							</div>
 							<div className="flex-[1] flex flex-col sm:flex-row sm:items-center gap-y-2 gap-x-4 mb-4">
-								{/* <p>Show</p> */}
 								<Select
 									value={filter ?? 'all'}
 									onValueChange={newValue =>
@@ -661,8 +647,25 @@ export default function SessionRoute() {
 									<Clock01Icon />
 								</CardHeader>
 								<CardContent>
-									<div className="text-2xl font-bold">
+									<div
+										className={cn('text-2xl font-bold', {
+											'text-muted-foreground': !sessionEnded,
+										})}
+									>
 										{sessionEnded ? formatTimeDuration(sessionDuration) : 'N/A'}
+									</div>
+								</CardContent>
+							</Card>
+							<Card className="lg:col-span-2 xl:col-span-1 flex flex-col justify-between">
+								<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+									<CardTitle className="text-sm font-medium">
+										Attendance
+									</CardTitle>
+									<UsersIcon />
+								</CardHeader>
+								<CardContent>
+									<div className="text-2xl font-bold">
+										{attendingGuests.length}
 									</div>
 								</CardContent>
 							</Card>

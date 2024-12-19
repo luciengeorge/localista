@@ -64,7 +64,6 @@ export default {
 					foreground: 'hsl(var(--destructive-foreground))',
 				},
 				warning: {
-					'600': 'hsl(var(--warning-600))',
 					DEFAULT: 'hsl(var(--warning))',
 					foreground: 'hsl(var(--warning-foreground))',
 				},

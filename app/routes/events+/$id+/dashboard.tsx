@@ -48,12 +48,7 @@ import {
 	DialogTrigger,
 } from '~/components/ui/dialog'
 import {ScrollArea} from '~/components/ui/scroll-area'
-import {
-	Tooltip,
-	TooltipContent,
-	TooltipProvider,
-	TooltipTrigger,
-} from '~/components/ui/tooltip'
+import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {present, unique} from '~/utils/array'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
@@ -66,12 +61,14 @@ export const handle = {
 
 export const meta: MetaFunction<typeof loader> = ({data, matches}) => {
 	const parentMeta = matches
-		.flatMap(match => match.meta ?? [])
-		.filter(meta => !('title' in meta))
+		.flatMap(match => (match.id === 'root' ? (match.meta ?? []) : []))
 		.filter(
 			meta =>
-				'name' in meta && !['og:title', 'og:url'].includes(meta.name as string),
+				!('title' in meta) &&
+				'name' in meta &&
+				!['og:title', 'og:url'].includes(meta.name as string),
 		)
+
 	return [
 		...parentMeta,
 		{
@@ -657,16 +654,15 @@ export default function Dashboard() {
 									</p>
 									<div className="flex items-center gap-x-3">
 										<div className="flex items-center gap-x-3">
-											<TooltipProvider>
-												<Tooltip>
-													<TooltipTrigger>
-														<HourglassIcon className="size-5" />
-													</TooltipTrigger>
-													<TooltipContent>
-														Average conversation duration
-													</TooltipContent>
-												</Tooltip>
-											</TooltipProvider>
+											<Tooltip>
+												<TooltipTrigger>
+													<HourglassIcon className="size-5" />
+												</TooltipTrigger>
+												<TooltipContent>
+													Average conversation duration
+												</TooltipContent>
+											</Tooltip>
+
 											<p className="text-sm font-medium min-w-[50px]">
 												{formatTimeDuration(
 													salesPersonInfo.avgConversationDuration,
@@ -676,21 +672,19 @@ export default function Dashboard() {
 
 										<Dialog>
 											<DialogTrigger className="w-fit outline-none">
-												<TooltipProvider>
-													<Tooltip>
-														<TooltipTrigger>
-															<Button
-																type="button"
-																variant="ghost"
-																className="w-fit !text-sm !font-body !font-medium group-hover:!text-primary flex items-center gap-x-2"
-															>
-																{salesPersonInfo.conversationCount}
-																<Chatting01Icon className="size-5" />
-															</Button>
-														</TooltipTrigger>
-														<TooltipContent>See conversations</TooltipContent>
-													</Tooltip>
-												</TooltipProvider>
+												<Tooltip>
+													<TooltipTrigger>
+														<Button
+															type="button"
+															variant="ghost"
+															className="w-fit !text-sm !font-body !font-medium group-hover:!text-primary flex items-center gap-x-2"
+														>
+															{salesPersonInfo.conversationCount}
+															<Chatting01Icon className="size-5" />
+														</Button>
+													</TooltipTrigger>
+													<TooltipContent>See conversations</TooltipContent>
+												</Tooltip>
 											</DialogTrigger>
 											<DialogContent>
 												<DialogHeader>
@@ -722,16 +716,15 @@ export default function Dashboard() {
 																	</p>
 																	<div className="flex items-center gap-x-3">
 																		<div className="flex items-center gap-x-3">
-																			<TooltipProvider>
-																				<Tooltip>
-																					<TooltipTrigger>
-																						<Chatting01Icon className="size-5" />
-																					</TooltipTrigger>
-																					<TooltipContent>
-																						Total conversations with guest
-																					</TooltipContent>
-																				</Tooltip>
-																			</TooltipProvider>
+																			<Tooltip>
+																				<TooltipTrigger>
+																					<Chatting01Icon className="size-5" />
+																				</TooltipTrigger>
+																				<TooltipContent>
+																					Total conversations with guest
+																				</TooltipContent>
+																			</Tooltip>
+
 																			<p className="font-medium w-[25px]">
 																				{
 																					guestConversationInfo.conversationCount
@@ -740,16 +733,15 @@ export default function Dashboard() {
 																		</div>
 
 																		<div className="flex items-center gap-x-3">
-																			<TooltipProvider>
-																				<Tooltip>
-																					<TooltipTrigger>
-																						<HourglassIcon className="size-5" />
-																					</TooltipTrigger>
-																					<TooltipContent>
-																						Combined conversation duration
-																					</TooltipContent>
-																				</Tooltip>
-																			</TooltipProvider>
+																			<Tooltip>
+																				<TooltipTrigger>
+																					<HourglassIcon className="size-5" />
+																				</TooltipTrigger>
+																				<TooltipContent>
+																					Combined conversation duration
+																				</TooltipContent>
+																			</Tooltip>
+
 																			<p className="font-medium min-w-[50px]">
 																				{formatTimeDuration(
 																					guestConversationInfo.totalConversationDuration,
@@ -832,20 +824,18 @@ export default function Dashboard() {
 										<div className="flex items-center gap-x-3">
 											<Dialog>
 												<DialogTrigger className="w-fit outline-none">
-													<TooltipProvider>
-														<Tooltip>
-															<TooltipTrigger>
-																<Button
-																	type="button"
-																	variant="ghost"
-																	className="w-fit !text-sm !font-body !font-medium group-hover:!text-primary flex items-center gap-x-2"
-																>
-																	<InformationCircleIcon className="size-5" />
-																</Button>
-															</TooltipTrigger>
-															<TooltipContent>See workshop info</TooltipContent>
-														</Tooltip>
-													</TooltipProvider>
+													<Tooltip>
+														<TooltipTrigger>
+															<Button
+																type="button"
+																variant="ghost"
+																className="w-fit !text-sm !font-body !font-medium group-hover:!text-primary flex items-center gap-x-2"
+															>
+																<InformationCircleIcon className="size-5" />
+															</Button>
+														</TooltipTrigger>
+														<TooltipContent>See workshop info</TooltipContent>
+													</Tooltip>
 												</DialogTrigger>
 												<DialogContent>
 													<DialogHeader>

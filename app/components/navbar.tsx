@@ -5,7 +5,6 @@ import {
 	Logout03Icon,
 	Search02Icon,
 	Settings01Icon,
-	UserGroupIcon,
 	UserIcon,
 	UserMultipleIcon,
 } from '@hugeicons/react'
@@ -69,12 +68,12 @@ export function Navbar() {
 			Icon: UserMultipleIcon,
 			type: 'link' as const,
 		},
-		{
-			text: 'Groups',
-			to: '/groups',
-			Icon: UserGroupIcon,
-			type: 'link' as const,
-		},
+		// {
+		// 	text: 'Groups',
+		// 	to: '/groups',
+		// 	Icon: UserGroupIcon,
+		// 	type: 'link' as const,
+		// },
 	]
 
 	if (user?.admin) {

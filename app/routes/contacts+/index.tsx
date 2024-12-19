@@ -18,8 +18,15 @@ import {
 	useSearchParams,
 } from '@remix-run/react'
 import {capitalCase} from 'change-case'
+import {
+	createSerializer,
+	parseAsBoolean,
+	parseAsInteger,
+	parseAsString,
+} from 'nuqs'
 import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
+import {ContactPanel} from '~/components/contact_panel'
 import {
 	ContactsTable,
 	EmptyState,
@@ -46,6 +53,8 @@ export const PAGE_SIZE = 30
 export const BASE = 10
 export const TOGGLE_COLUMN_INTENT = 'toggle-columns'
 
+export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
+
 type Flow = {
 	id: string
 	title: string
@@ -65,10 +74,36 @@ const actions = [
 	},
 ] as Array<Action>
 
+export const serialize = createSerializer({
+	page: parseAsInteger.withDefault(1),
+	contactId: parseAsString,
+	edit: parseAsBoolean.withDefault(false),
+	new: parseAsBoolean.withDefault(false),
+	q: parseAsString,
+})
+
 export const ContactsActionSchema = z.object({
 	intent: z.literal(TOGGLE_COLUMN_INTENT),
 	columns: z.array(z.string()),
 })
+
+export const SearchParamsSchema = z
+	.object({
+		edit: z
+			.enum(['true', 'false'])
+			.optional()
+			.transform(val => val === 'true'),
+		new: z
+			.enum(['true', 'false'])
+			.optional()
+			.transform(val => val === 'true'),
+		contactId: z.string().optional(),
+		page: z
+			.string()
+			.optional()
+			.transform(val => (val ? parseInt(val, BASE) : 1)),
+	})
+	.passthrough()
 
 function useHiddenColumns() {
 	const data = useLoaderData<typeof loader>()
@@ -94,11 +129,12 @@ function useVisibleColumns() {
 
 export const meta: MetaFunction<typeof loader> = ({matches}) => {
 	const parentMeta = matches
-		.flatMap(match => match.meta ?? [])
-		.filter(meta => !('title' in meta))
+		.flatMap(match => (match.id === 'root' ? (match.meta ?? []) : []))
 		.filter(
 			meta =>
-				'name' in meta && !['og:title', 'og:url'].includes(meta.name as string),
+				!('title' in meta) &&
+				'name' in meta &&
+				!['og:title', 'og:url'].includes(meta.name as string),
 		)
 
 	return [
@@ -114,7 +150,7 @@ export const meta: MetaFunction<typeof loader> = ({matches}) => {
 		{
 			name: 'og:url',
 			property: 'og:url',
-			content: 'https://app.localista.ai/contacts',
+			content: `https://app.localista.ai/contacts`,
 		},
 	]
 }
@@ -123,8 +159,11 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const {client, user} = await requireUser(request)
 	const url = new URL(request.url)
 	const searchParams = url.searchParams
-	const page = searchParams.get('page') || '1'
-	const pageNumber = parseInt(page, BASE)
+	const parsedParams = SearchParamsSchema.parse(
+		Object.fromEntries(searchParams),
+	)
+	const page = parsedParams.page
+
 	const crmSession = await crmStorage.getSession(request.headers.get('cookie'))
 	const hiddenColumns = (
 		crmSession.get(CRM_COOKIE_KEY)
@@ -162,11 +201,87 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		visibleCustomFields,
 	)
 
+	const formCustomFields = parsedParams.new
+		? prisma.customField
+				.findMany({
+					where: {clientId: client.id},
+					select: {
+						id: true,
+						label: true,
+						name: true,
+						datatype: true,
+						defaultData: true,
+						contactCustomFields: {
+							select: {
+								id: true,
+								customFieldId: true,
+								data: true,
+								contactId: true,
+							},
+						},
+					},
+				})
+				.then(res => res)
+		: []
+
+	const contact = parsedParams.contactId
+		? prisma.contact
+				.findUnique({
+					where: {id: parsedParams.contactId},
+					omit: {createdAt: true, updatedAt: true},
+					include: {
+						client: {
+							select: {
+								customFields: {
+									select: {
+										id: true,
+										label: true,
+										name: true,
+										datatype: true,
+										defaultData: true,
+										contactCustomFields: {
+											select: {
+												id: true,
+												customFieldId: true,
+												data: true,
+												contactId: true,
+											},
+											where: {contactId: parsedParams.contactId},
+										},
+									},
+								},
+							},
+						},
+						image: {
+							select: {
+								id: true,
+								variants: {
+									select: {
+										url: true,
+									},
+								},
+							},
+						},
+						contactTags: {
+							select: {
+								id: true,
+								tag: {
+									select: {
+										name: true,
+									},
+								},
+							},
+						},
+					},
+				})
+				.then(res => res)
+		: null
+
 	return {
 		user,
 		contacts,
 		pagination: {
-			currentPage: pageNumber,
+			currentPage: page,
 			totalPages,
 		},
 		visibleCustomFields,
@@ -175,6 +290,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		visibleColumns,
 		hiddenColumns,
 		searchQuery,
+		formCustomFields,
+		contact,
 	}
 }
 
@@ -214,6 +331,8 @@ export default function Contacts() {
 		columns,
 		user,
 		searchQuery,
+		contact,
+		formCustomFields,
 	} = useLoaderData<typeof loader>()
 	const hiddenColumns = useHiddenColumns()
 	const visibleColumns = useVisibleColumns()
@@ -318,7 +437,7 @@ export default function Contacts() {
 													className="w-full relative"
 													disabled={isPending}
 												>
-													{flow.cta}{' '}
+													{flow.cta}
 													<Spinner
 														active={isLoading}
 														className="absolute right-3"
@@ -340,6 +459,7 @@ export default function Contacts() {
 					</div>
 				</EmptyState>
 			</ContactsTable>
+			<ContactPanel contact={contact} formCustomFields={formCustomFields} />
 			<Outlet />
 		</div>
 	)

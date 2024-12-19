@@ -59,7 +59,13 @@ const ActionsSchema = z
 
 const BreadcrumbSchema = z.object({
 	handle: z.object({
-		breadcrumb: z.function().args(z.any()).or(z.string()).optional(),
+		breadcrumb: z
+			.function()
+			.args(z.any())
+			.returns(z.string())
+			.or(z.string())
+			.optional(),
+		to: z.string().optional(),
 		actions: ActionsSchema.optional().default([]),
 	}),
 	data: z.record(z.string(), z.any()).optional().nullable(),
@@ -79,10 +85,13 @@ export function Header() {
 						)
 					: breadcrumbFunction.data.handle.breadcrumb
 				: null
+			const to = breadcrumbFunction.success
+				? (breadcrumbFunction.data.handle.to ?? match.pathname)
+				: match.pathname
 			return breadcrumb
 				? {
 						id: match.id,
-						to: match.pathname,
+						to,
 						children: breadcrumb,
 					}
 				: null

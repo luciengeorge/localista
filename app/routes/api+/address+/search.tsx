@@ -12,7 +12,7 @@ import {requireUser} from '~/utils/auth.server'
 import {validateCSRF} from '~/utils/cookies/csrf.server'
 
 const QuerySchema = z.object({
-	query: z.string(),
+	query: z.string().optional(),
 })
 
 const PredictionSchema = z.object({
@@ -25,8 +25,15 @@ const ResponseSchema = z.object({
 	status: z.string(),
 })
 
-async function getPredictions(query: string) {
+async function getPredictions(query?: string) {
 	try {
+		if (!query) {
+			return {
+				status: 'success',
+				predictions: [],
+			}
+		}
+
 		const response = await ky
 			.get('https://maps.googleapis.com/maps/api/place/autocomplete/json', {
 				searchParams: {
@@ -35,11 +42,13 @@ async function getPredictions(query: string) {
 					fields: 'description,place_id',
 				},
 			})
-			.json<z.infer<typeof ResponseSchema>>()
+			.json()
+
+		const parsedResponse = ResponseSchema.parse(response)
 
 		return {
 			status: 'success',
-			predictions: response.predictions.map(prediction => ({
+			predictions: parsedResponse.predictions.map(prediction => ({
 				value: prediction.place_id,
 				name: prediction.description,
 			})),
@@ -71,7 +80,7 @@ export async function action({request}: ActionFunctionArgs) {
 		)
 	}
 	const predictionsData = await getPredictions(submission.value.query)
-	return data({...predictionsData, status: 'success'} as const, {
+	return data(predictionsData, {
 		status: predictionsData.status === 'success' ? 200 : 500,
 	})
 }

@@ -61,6 +61,7 @@ export async function handleEmailCallback({
 				email: account.email,
 				type: account.type,
 				userId: user.id,
+				state: account.state,
 			},
 			select: {
 				id: true,

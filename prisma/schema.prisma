@@ -1,9 +1,6 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
 generator client {
   provider        = "prisma-client-js"
-  previewFeatures = ["omitApi", "fullTextSearch", "relationJoins", "tracing", "driverAdapters", "typedSql", "postgresqlExtensions"]
+  previewFeatures = ["omitApi", "fullTextSearchPostgres", "relationJoins", "tracing", "driverAdapters", "typedSql", "postgresqlExtensions"]
 }
 
 datasource db {
@@ -26,6 +23,7 @@ model Client {
   groups                Group[]
   tags                  Tag[]
   verifications         Verification[]
+  guestViews            GuestView[]
   usage                 Usage
   teamSize              String
   numberOfEvents        String
@@ -138,12 +136,13 @@ model Connection {
 }
 
 model EmailAccount {
-  id        String           @id @default(cuid())
+  id        String             @id @default(cuid())
   accountId String
   email     String
   type      EmailAccountType
-  userId    String           @unique
-  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  userId    String             @unique
+  user      User               @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  state     EmailAccountState?
 
   emails Email[]
 
@@ -159,7 +158,7 @@ model EmailAccount {
 model Email {
   id            String   @id @default(cuid())
   emailEngineId String   @unique
-  uid           Int      @unique
+  uid           Int
   emailId       String   @unique
   threadId      String
   sentAt        DateTime
@@ -170,7 +169,7 @@ model Email {
   to            Json
   cc            Json?
   bcc           Json?
-  messageId     String
+  messageId     String   @unique
   textId        String
   test          Boolean  @default(false)
 
@@ -246,6 +245,7 @@ model CustomField {
   defaultData         Json?                @default("{}")
   clientId            String
   contactCustomFields ContactCustomField[]
+  guestViewFields     GuestViewField[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -388,6 +388,7 @@ model Event {
   updatedAt DateTime @updatedAt
 
   address        Address?
+  form           RegistrationForm?
   image          EventImage?
   guests         Guest[]
   templates      Template[]
@@ -396,6 +397,85 @@ model Event {
   eventWorkshops Workshop[]
 
   @@index([clientId])
+}
+
+model RegistrationForm {
+  id        String  @id @default(cuid())
+
+  event     Event @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  eventId   String  @unique
+
+  isInitial Boolean @default(true)
+  steps FormStep[]
+  redirectTo String?
+  submitButtonText String?
+}
+
+
+model FormStep {
+  id        String  @id @default(cuid())
+
+  form RegistrationForm @relation(fields: [formId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  formId String
+
+  number Int
+  fields FormField[]
+  title String?
+  subTitle String?
+}
+
+model FormField {
+  id        String  @id @default(cuid())
+
+  step FormStep @relation(fields: [stepId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  stepId String
+
+  order Int
+  type FieldType
+  name String
+  label String
+
+  base Boolean @default(false)
+  labelHidden Boolean @default(false)
+  required Boolean @default(true)
+  placeholder String?
+
+  @@unique([stepId, order])
+}
+
+enum FieldType {
+  CONTACT // to denote a regular contact field
+  CONTACTCUSTOM // to denote a custom contact field
+  RSVP  // to denote the RSVP portion of the form
+}
+model GuestViewField {
+  id String @id @default(cuid())
+
+  fieldType     ViewFieldType
+  coreField     ContactCoreField?
+  customFieldId String?
+  customField   CustomField?      @relation(fields: [customFieldId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  guestViewId String
+  guestView   GuestView @relation(fields: [guestViewId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([guestViewId, coreField])
+  @@unique([guestViewId, customFieldId])
+}
+
+model GuestView {
+  id String @id @default(cuid())
+
+  name            String
+  clientId        String
+  client          Client           @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  guestViewFields GuestViewField[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model GuestConversationNote {
@@ -724,4 +804,30 @@ enum Usage {
 enum CustomerIoRegion {
   EU
   US
+}
+
+enum EmailAccountState {
+  init
+  syncing
+  connecting
+  connected
+  authenticationError
+  connectError
+  unset
+  disconnected
+}
+
+enum ViewFieldType {
+  CORE
+  CUSTOM
+}
+
+enum ContactCoreField {
+  EMAIL
+  FIRST_NAME
+  LAST_NAME
+  BIRTHDATE
+  DESCRIPTION
+  PHONE
+  INSTAGRAM_HANDLE
 }

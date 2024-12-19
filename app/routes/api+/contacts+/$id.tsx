@@ -1,12 +1,14 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {type ActionFunctionArgs, type LoaderFunctionArgs} from '@remix-run/node'
+import type {ShouldRevalidateFunction} from '@remix-run/react'
 import {Outlet} from '@remix-run/react'
 import {deleteCloudflareImageTask} from '~/tasks/delete_cloudflare_image_task'
 import {requireUser} from '~/utils/auth.server'
-import {validateCSRF} from '~/utils/cookies/csrf.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
-import {checkHoneypot} from '~/utils/honeypot.server'
+import {validatePostRequest} from '~/utils/forms.server'
+
+export const shouldRevalidate: ShouldRevalidateFunction = () => true
 
 export async function loader({request, params}: LoaderFunctionArgs) {
 	const {client} = await requireUser(request)
@@ -71,10 +73,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 	invariantResponse(id, 'Contact ID is required', {status: 400})
 
 	const {client} = await requireUser(request)
-
-	const formData = await request.formData()
-	await validateCSRF(formData, request.headers)
-	checkHoneypot(formData)
+	await validatePostRequest(request)
 
 	const contact = await prisma.contact
 		.delete({

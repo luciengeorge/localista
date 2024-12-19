@@ -9,7 +9,7 @@ import {EMAIL_PROVIDER_NAME} from '~/components/provider_connection_form'
 
 export const GOOGLE_REDIRECT_URI =
 	process.env.NODE_ENV === 'production'
-		? 'https://app.localista.ai/auth/google/callback'
+		? `https://app.localista.ai/auth/google/callback`
 		: 'https://localista.ngrok.app/auth/google/callback'
 
 /**

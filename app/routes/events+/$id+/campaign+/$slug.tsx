@@ -1,4 +1,5 @@
 import {parseWithZod} from '@conform-to/zod'
+import {TZDate} from '@date-fns/tz'
 import {invariantResponse} from '@epic-web/invariant'
 import {
 	Channel,
@@ -17,7 +18,6 @@ import {
 import {Link, useLoaderData} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {isBefore} from 'date-fns'
-import {fromZonedTime} from 'date-fns-tz'
 import {useQueryState} from 'nuqs'
 import {match} from 'ts-pattern'
 import {z} from 'zod'
@@ -44,7 +44,7 @@ export const sampleData = {
 	eventName: 'Localista Launch Party',
 	eventDescription: 'Localista is excited to announce...',
 	eventLocation: '123 Main St, Anytown, USA',
-	eventLink: 'https://app.localista.ai/events/p/<eventId>',
+	eventLink: `https://app.localista.ai/events/p/<eventId>`,
 	eventStartDate: 'Wednesday, June 12, 2024',
 	eventEndDate: 'Wednesday, June 12, 2024',
 	eventStartTime: '7:00 PM',
@@ -77,11 +77,10 @@ export const TemplateFormSchema = z.object({
 	type: z.nativeEnum(TemplateType),
 	body: z.string(),
 	rawBody: z.string(),
-	subject: z.string(),
-	previewText: z.string(),
+	subject: z.string().transform(value => value.trim()),
+	previewText: z.string().transform(value => value.trim()),
 	channel: z.nativeEnum(Channel),
 	eventId: z.string(),
-	// segments: z.array(z.nativeEnum(Segment)),
 	relativeness: z.nativeEnum(Relativeness).optional(),
 	days: z.number().optional(),
 	timeRelation: z.nativeEnum(TimeRelation).optional(),
@@ -116,11 +115,12 @@ export function getCommunicationChannel(
 
 export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 	const parentMeta = matches
-		.flatMap(match => match.meta ?? [])
-		.filter(meta => !('title' in meta))
+		.flatMap(match => (match.id === 'root' ? (match.meta ?? []) : []))
 		.filter(
 			meta =>
-				'name' in meta && !['og:title', 'og:url'].includes(meta.name as string),
+				!('title' in meta) &&
+				'name' in meta &&
+				!['og:title', 'og:url'].includes(meta.name as string),
 		)
 
 	return [
@@ -136,7 +136,7 @@ export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 		{
 			name: 'og:url',
 			property: 'og:url',
-			content: `https://app.localista.ai/events/${data?.event.id}/templates/${data?.slug}`,
+			content: `https://app.localista.ai/events/${data?.event.id}/campaign/${data?.slug}`,
 		},
 	]
 }
@@ -177,6 +177,18 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			client: {
 				select: {
 					slug: true,
+					defaultEmailAccount: {
+						select: {
+							id: true,
+							email: true,
+							user: {
+								select: {
+									firstName: true,
+									lastName: true,
+								},
+							},
+						},
+					},
 				},
 			},
 		},
@@ -237,10 +249,21 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		templateSession.get(channelKey) === getCommunicationChannel(result.data) &&
 		templateSession.get(typeKey) === tabResult.data
 
-	const emailAccount = await prisma.emailAccount.findUnique({
-		where: {userId: user.id},
-		select: {id: true, email: true},
-	})
+	const emailAccount =
+		event.client.defaultEmailAccount ||
+		(await prisma.emailAccount.findUnique({
+			where: {userId: user.id},
+			select: {
+				id: true,
+				email: true,
+				user: {
+					select: {
+						firstName: true,
+						lastName: true,
+					},
+				},
+			},
+		}))
 
 	return {
 		slug: result.data,
@@ -385,10 +408,14 @@ export async function action({request, params}: ActionFunctionArgs) {
 
 			const rawBody = data.rawBody ? JSON.parse(data.rawBody) : undefined
 			const body = data.body?.trim().replace(/\n/g, '')
+			const sendAtTz = data.sendAt
+				? new TZDate(data.sendAt, event.timezone)
+				: null
+			const sendAtUtc = sendAtTz ? new Date(sendAtTz.toUTCString()) : null
 			return {
 				...data,
 				id: existingTemplate?.id,
-				sendAt: data.sendAt ? fromZonedTime(data.sendAt, event.timezone) : null,
+				sendAt: sendAtUtc,
 				body,
 				rawBody: {...rawBody, html: body},
 			}
@@ -502,7 +529,9 @@ export default function Template() {
 								: 'border-transparent text-muted-foreground hover:text-primary',
 						)}
 					>
-						{tab === TemplateType.POST_EVENT ? 'post event follow up' : tab}
+						{tab === TemplateType.POST_EVENT
+							? 'post event follow up'
+							: capitalCase(tab)}
 					</Link>
 				))}
 			</nav>

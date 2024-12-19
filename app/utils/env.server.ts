@@ -30,12 +30,16 @@ export const schema = z.object({
 	AWS_ACCESS_KEY: z.string(),
 	AWS_SECRET_ACCESS_KEY: z.string(),
 	PASSCREATOR_API_KEY: z.string(),
-	RSVP_SECRET: z.string(),
+	REGISTRATION_SECRET: z.string(),
 	POSTHGOG_PROJECT_ID: z.string(),
 	TEMPLATE_SECRET: z.string(),
 	APPSIGNAL_PUSH_API_KEY: z.string(),
 	APPSIGNAL_FRONTEND_KEY: z.string(),
 	EMAIL_ENGINE_WEBHOOK_SECRET: z.string(),
+	MICROSOFT_APPLICATION_ID: z.string(),
+	ANTHROPIC_API_KEY: z.string(),
+	IPSTACK_API_KEY: z.string(),
+	FLY_IMAGE_REF: z.string(),
 })
 
 declare global {
@@ -71,6 +75,7 @@ export function getEnv() {
 		MODE: process.env.NODE_ENV,
 		POSTHGOG_PROJECT_ID: process.env.POSTHGOG_PROJECT_ID,
 		APPSIGNAL_FRONTEND_KEY: process.env.APPSIGNAL_FRONTEND_KEY,
+		FLY_IMAGE_REF: process.env.FLY_IMAGE_REF,
 	}
 }
 

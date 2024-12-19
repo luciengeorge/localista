@@ -64,8 +64,18 @@ export const channels = [
 	},
 ]
 
-export const meta: MetaFunction<typeof loader> = ({data}) => {
+export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
+	const parentMeta = matches
+		.flatMap(match => (match.id === 'root' ? (match.meta ?? []) : []))
+		.filter(
+			meta =>
+				!('title' in meta) &&
+				'name' in meta &&
+				!['og:title', 'og:url'].includes(meta.name as string),
+		)
+
 	return [
+		...parentMeta,
 		{
 			title: `${data?.event ? 'Templates for  ' + data.event.title : 'Not Found'} | Localista`,
 		},
@@ -83,13 +93,17 @@ export const meta: MetaFunction<typeof loader> = ({data}) => {
 }
 
 export async function loader({request, params}: LoaderFunctionArgs) {
-	const {client} = await requireUser(request)
+	const {client, user} = await requireUser(request)
 	const eventId = params.id
 	const slug = params.slug
 	invariantResponse(eventId, 'Event ID is required', {status: 400})
 
 	const event = await prisma.event.findUnique({
-		where: {id: eventId, clientId: client.id, cancelledAt: null},
+		where: {
+			id: eventId,
+			...(user.admin ? {} : {clientId: client.id}),
+			cancelledAt: null,
+		},
 		select: {
 			id: true,
 			title: true,

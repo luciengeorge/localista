@@ -29,22 +29,19 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from '~/components/ui/dropdown-menu'
-import {
-	Tooltip,
-	TooltipContent,
-	TooltipProvider,
-	TooltipTrigger,
-} from '~/components/ui/tooltip'
+import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {type action as workshopDeleteAction} from '~/routes/api+/workshops+/$id'
 
 export const meta: MetaFunction<typeof loader> = ({data, matches}) => {
 	const parentMeta = matches
-		.flatMap(match => match.meta ?? [])
-		.filter(meta => !('title' in meta))
+		.flatMap(match => (match.id === 'root' ? (match.meta ?? []) : []))
 		.filter(
 			meta =>
-				'name' in meta && !['og:title', 'og:url'].includes(meta.name as string),
+				!('title' in meta) &&
+				'name' in meta &&
+				!['og:title', 'og:url'].includes(meta.name as string),
 		)
+
 	return [
 		...parentMeta,
 		{
@@ -205,57 +202,56 @@ export default function Workshops() {
 									<AccordionTrigger className="px-0">
 										<div className="flex w-full items-center justify-between">
 											<p className="text-lg font-heading">{workshop.title}</p>
-											<TooltipProvider>
-												<Tooltip>
-													<TooltipTrigger>
-														<DropdownMenu>
-															<DropdownMenuTrigger>
-																<Button
-																	type="button"
-																	variant="ghost"
-																	size="icon"
-																	className="p-0 hover:bg-accent group focus:outline-none text-xs"
+
+											<Tooltip>
+												<TooltipTrigger>
+													<DropdownMenu>
+														<DropdownMenuTrigger>
+															<Button
+																type="button"
+																variant="ghost"
+																size="icon"
+																className="p-0 hover:bg-accent group focus:outline-none text-xs"
+															>
+																<span className="sr-only">more options</span>
+																<MoreVerticalCircle01Icon className="size-4" />
+															</Button>
+														</DropdownMenuTrigger>
+														<DropdownMenuContent align="end">
+															<DropdownMenuItem asChild>
+																<Link
+																	to={`/events/${event.id}/workshops/${workshop.id}/edit?workshop=${workshop.id}`}
+																	className="w-full flex items-center justify-center gap-x-2"
 																>
-																	<span className="sr-only">more options</span>
-																	<MoreVerticalCircle01Icon className="size-4" />
-																</Button>
-															</DropdownMenuTrigger>
-															<DropdownMenuContent align="end">
-																<DropdownMenuItem asChild>
-																	<Link
-																		to={`/events/${event.id}/workshops/${workshop.id}/edit?workshop=${workshop.id}`}
-																		className="w-full flex items-center justify-center gap-x-2"
-																	>
-																		<span>Edit</span>
-																		<PencilEdit01Icon className="size-6" />
-																	</Link>
-																</DropdownMenuItem>
-																<DropdownMenuItem asChild>
-																	<ConfirmDialog
-																		title="Delete Workshop?"
-																		description="Are you sure you want to delete this Workshop? All sessions will also be lost. This action
+																	<span>Edit</span>
+																	<PencilEdit01Icon className="size-6" />
+																</Link>
+															</DropdownMenuItem>
+															<DropdownMenuItem asChild>
+																<ConfirmDialog
+																	title="Delete Workshop?"
+																	description="Are you sure you want to delete this Workshop? All sessions will also be lost. This action
                   is permanent and cannot be undone."
-																		variant="destructive"
-																		onConfirm={() =>
-																			deleteWorkshopSubmit(workshop.id)
-																		}
+																	variant="destructive"
+																	onConfirm={() =>
+																		deleteWorkshopSubmit(workshop.id)
+																	}
+																>
+																	<Button
+																		type="button"
+																		variant="link-destructive"
+																		className="w-full p-0 hover:bg-secondary-100 flex items-center justify-center text-destructive group focus:outline-none text-xs"
 																	>
-																		<Button
-																			type="button"
-																			variant="link-destructive"
-																			className="w-full p-0 hover:bg-secondary-100 flex items-center justify-center text-destructive group focus:outline-none text-xs"
-																		>
-																			<span>Delete</span>
-																			<Delete02Icon className="size-6" />
-																		</Button>
-																	</ConfirmDialog>
-																</DropdownMenuItem>
-															</DropdownMenuContent>
-														</DropdownMenu>
-													</TooltipTrigger>
-													<TooltipContent>View more options</TooltipContent>
-												</Tooltip>
-											</TooltipProvider>
+																		<span>Delete</span>
+																		<Delete02Icon className="size-6" />
+																	</Button>
+																</ConfirmDialog>
+															</DropdownMenuItem>
+														</DropdownMenuContent>
+													</DropdownMenu>
+												</TooltipTrigger>
+												<TooltipContent>View more options</TooltipContent>
+											</Tooltip>
 										</div>
 									</AccordionTrigger>
 									<AccordionContent className="bg-accent p-4 rounded-lg">

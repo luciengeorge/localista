@@ -16,7 +16,7 @@ import {type InstagramFields} from '../strategies/instagram.server'
 
 export const INSTAGRAM_REDIRECT_URI =
 	process.env.NODE_ENV === 'production'
-		? 'https://app.localista.ai/auth/instagram/callback'
+		? `https://app.localista.ai/auth/instagram/callback`
 		: 'https://localista.ngrok.app/auth/instagram/callback'
 export const INSTAGRAM_AUTHORIZATION_ENDPOINT =
 	'https://www.instagram.com/oauth/authorize'

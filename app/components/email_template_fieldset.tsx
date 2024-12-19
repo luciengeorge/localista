@@ -17,6 +17,8 @@ import DragHandle from '@tiptap-pro/extension-drag-handle'
 import {type Editor as TiptapEditor} from '@tiptap/core'
 import {capitalCase} from 'change-case'
 import {format} from 'date-fns'
+import {toZonedTime} from 'date-fns-tz'
+import {convert} from 'html-to-text'
 import {useCallback, useEffect, useMemo, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {useSpinDelay} from 'spin-delay'
@@ -31,8 +33,14 @@ import {
 } from '~/routes/events+/$id+/campaign+/$slug'
 import {formatAddress} from '~/utils/event_address'
 import {cn, getEventPublicUrl} from '~/utils/misc'
+import {preserveTime} from '~/utils/timepicker'
 import {templatesFetcherKey} from './email_template'
-import {CalendarField, ErrorList, Field} from './forms'
+import {
+	CalendarField,
+	ErrorList,
+	Field,
+	type InputControlFieldProps,
+} from './forms'
 import {InputErrorWrapper} from './input_error_wrapper'
 import {Label} from './label'
 import {Spinner} from './spinner'
@@ -55,12 +63,7 @@ import {
 	SelectValue,
 } from './ui/select'
 import {Skeleton} from './ui/skeleton'
-import {
-	Tooltip,
-	TooltipContent,
-	TooltipProvider,
-	TooltipTrigger,
-} from './ui/tooltip'
+import {Tooltip, TooltipContent, TooltipTrigger} from './ui/tooltip'
 
 export const css = `
   .animate-spin {animation: spin 1s linear infinite;}
@@ -79,7 +82,7 @@ export function EmailTemplateFieldset({
 	>
 	type: TemplateType
 }) {
-	const {event, emailAccount, user} = useLoaderData<typeof templateLoader>()
+	const {event, emailAccount} = useLoaderData<typeof templateLoader>()
 	const eventId = event.id
 	const csrfToken = useAuthenticityToken()
 	const fetcher = useFetcher<typeof testEmailAction>()
@@ -132,7 +135,7 @@ export function EmailTemplateFieldset({
 		() => ({
 			...sampleData,
 			eventName: event.title,
-			eventDescription: event.description || '',
+			eventDescription: convert(event.description || ''),
 			eventLocation: event.address
 				? formatAddress(event.address)
 				: 'No location provided',
@@ -157,6 +160,30 @@ export function EmailTemplateFieldset({
 			event.title,
 		],
 	)
+
+	const onSelectedDate = useCallback(
+		(
+			selectedDate: Date | undefined,
+			dateField: InputControlFieldProps<string>,
+		) => {
+			if (selectedDate) {
+				const existingDate = dateField.value
+					? new Date(dateField.value)
+					: undefined
+
+				const dateWithPreservedTime = preserveTime(
+					selectedDate,
+					existingDate,
+					event.timezone,
+				)
+				dateField.change(dateWithPreservedTime?.toISOString())
+			} else {
+				dateField.change(undefined)
+			}
+		},
+		[event.timezone],
+	)
+
 	useEffect(() => {
 		const maily = new Maily(JSON.parse(rawBody.value ?? '{}'))
 		maily.setVariableValues(data)
@@ -318,9 +345,11 @@ export function EmailTemplateFieldset({
 									}}
 									calendarProps={{
 										mode: 'single',
-										selected: sendAt.value ? new Date(sendAt.value) : undefined,
+										selected: sendAt.value
+											? toZonedTime(new Date(sendAt.value), event.timezone)
+											: undefined,
 										onSelect: date => {
-											sendAt.change(date ? date.toISOString() : undefined)
+											onSelectedDate(date, sendAt)
 										},
 										dateField: sendAt,
 										timezone: event.timezone,
@@ -365,7 +394,11 @@ export function EmailTemplateFieldset({
 					</Label>
 					<Input
 						type="text"
-						value={`${capitalCase(user.firstName)} ${capitalCase(user.lastName)} <${emailAccount?.email || user.email}>`}
+						value={
+							emailAccount
+								? `${capitalCase(emailAccount.user.firstName)} ${capitalCase(emailAccount.user.lastName)} <${emailAccount.email}>`
+								: 'Please connect an email account'
+						}
 						disabled
 						className="border-0"
 					/>
@@ -439,24 +472,22 @@ export function EmailTemplateFieldset({
 						/>
 					</Button>
 				) : (
-					<TooltipProvider>
-						<Tooltip>
-							<TooltipTrigger asChild>
-								<Link
-									to={settingsPath}
-									className={cn(
-										buttonVariants({variant: 'default'}),
-										'flex gap-3',
-									)}
-								>
-									Connect account <Link01Icon className="size-4" />
-								</Link>
-							</TooltipTrigger>
-							<TooltipContent className="max-w-40 text-center">
-								Connect an email account to send test emails
-							</TooltipContent>
-						</Tooltip>
-					</TooltipProvider>
+					<Tooltip>
+						<TooltipTrigger asChild>
+							<Link
+								to={settingsPath}
+								className={cn(
+									buttonVariants({variant: 'default'}),
+									'flex gap-3',
+								)}
+							>
+								Connect account <Link01Icon className="size-4" />
+							</Link>
+						</TooltipTrigger>
+						<TooltipContent className="max-w-40 text-center">
+							Connect an email account to send test emails
+						</TooltipContent>
+					</Tooltip>
 				)}
 				<Button type="submit" disabled={isFormPending}>
 					Save <Spinner active={isFormLoading} />

@@ -4,7 +4,7 @@ import {type ContactsSchema} from '~/routes/contacts+/import'
 
 const FieldSchema = z.object({
 	datatype: z.nativeEnum(CustomFieldDataType),
-	value: z.any().optional(),
+	value: z.any().optional().nullable(),
 })
 
 export function getSelectCustomFieldValues(
@@ -23,10 +23,16 @@ export function getSelectCustomFieldValues(
 			instagramHandle,
 			birthdate,
 			photoUrl,
+			tags,
 			...customFields
 		} = contact
 
 		Object.entries(customFields).forEach(([fieldName, field]) => {
+			const safeParse = FieldSchema.safeParse(field)
+			if (!safeParse.success) {
+				console.log(customFields)
+				console.log(field)
+			}
 			const parsedField = FieldSchema.parse(field)
 			if (parsedField.datatype === 'SELECT') {
 				if (!selectFieldValues.has(fieldName)) {

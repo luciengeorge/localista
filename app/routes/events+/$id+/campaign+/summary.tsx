@@ -5,9 +5,7 @@ import {
 	Alert01Icon,
 	ArrowLeft01Icon,
 	Link01Icon,
-	SentIcon,
 	TextFirstlineLeftIcon,
-	UnavailableIcon,
 } from '@hugeicons/react'
 import {
 	type ActionFunctionArgs,
@@ -24,16 +22,12 @@ import {CampaignGuest} from '~/components/campaign_guest'
 import {CampaignLaunchProgress} from '~/components/campaign_launch_progress'
 import {Form} from '~/components/forms'
 import {GuestTemplatePreview} from '~/components/guest_template_preview'
+import {LaunchCampaignForm} from '~/components/launch_campaign_form'
 import {SelectedCampaignGuest} from '~/components/selected_campaign_guest'
 import {Spinner} from '~/components/spinner'
 import {Alert, AlertDescription, AlertTitle} from '~/components/ui/alert'
 import {Button} from '~/components/ui/button'
-import {
-	Tooltip,
-	TooltipContent,
-	TooltipProvider,
-	TooltipTrigger,
-} from '~/components/ui/tooltip'
+import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {launchCampaignTask} from '~/tasks/launch_campaign_task'
 import {upsertCommunicationTask} from '~/tasks/upsert_communication_task'
 import {requireUser} from '~/utils/auth.server'
@@ -53,12 +47,14 @@ export const handle = {
 
 export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 	const parentMeta = matches
-		.flatMap(match => match.meta ?? [])
-		.filter(meta => !('title' in meta))
+		.flatMap(match => (match.id === 'root' ? (match.meta ?? []) : []))
 		.filter(
 			meta =>
-				'name' in meta && !['og:title', 'og:url'].includes(meta.name as string),
+				!('title' in meta) &&
+				'name' in meta &&
+				!['og:title', 'og:url'].includes(meta.name as string),
 		)
+
 	return [
 		...parentMeta,
 		{
@@ -72,7 +68,7 @@ export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 		{
 			name: 'og:url',
 			property: 'og:url',
-			content: `https://app.localista.ai/events/${data?.event.id}/campaign`,
+			content: `https://app.localista.ai/events/${data?.event.id}/campaign/summary`,
 		},
 	]
 }
@@ -88,7 +84,11 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	invariantResponse(eventId, 'No event id provided', {status: 400})
 
 	const event = await prisma.event.findUnique({
-		where: {id: eventId, clientId: client.id, cancelledAt: null},
+		where: {
+			id: eventId,
+			...(user.admin ? {} : {clientId: client.id}),
+			cancelledAt: null,
+		},
 		select: {
 			id: true,
 			campaignSentAt: true,
@@ -111,6 +111,13 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 				select: {
 					id: true,
 					slug: true,
+					defaultEmailAccount: {
+						select: {
+							id: true,
+							email: true,
+							user: {select: {firstName: true, lastName: true}},
+						},
+					},
 				},
 			},
 			templates: {
@@ -123,6 +130,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 					id: true,
 					channel: true,
 					rsvp: true,
+					token: true,
 					communications: {select: {id: true}, where: {NOT: {messageId: null}}},
 					contact: {
 						select: {
@@ -143,6 +151,18 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 						},
 					},
 				},
+				orderBy: [
+					{
+						contact: {
+							firstName: 'asc',
+						},
+					},
+					{
+						contact: {
+							lastName: 'asc',
+						},
+					},
+				],
 			},
 		},
 	})
@@ -179,10 +199,16 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		throw redirect(redirectUrl)
 	}
 
-	const emailAccount = await prisma.emailAccount.findUnique({
-		where: {userId: user.id},
-		select: {email: true},
-	})
+	const emailAccount =
+		event.client.defaultEmailAccount ||
+		(await prisma.emailAccount.findUnique({
+			where: {userId: user.id},
+			select: {
+				id: true,
+				email: true,
+				user: {select: {firstName: true, lastName: true}},
+			},
+		}))
 
 	const selectedGuest = guestId
 		? event.guests.find(guest => guest.id === guestId)
@@ -284,24 +310,48 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 }
 
 export async function action({request, params}: ActionFunctionArgs) {
-	const {user} = await requireUser(request)
+	const {
+		user,
+		client: {id: clientId},
+	} = await requireUser(request)
 	await validatePostRequest(request)
 
 	const eventId = params.id
 	invariantResponse(eventId, 'No event id provided', {status: 400})
 
 	const event = await prisma.event.findUnique({
-		where: {id: eventId, campaignSentAt: null, cancelledAt: null},
-		select: {id: true},
+		where: {
+			id: eventId,
+			campaignSentAt: null,
+			cancelledAt: null,
+			...(user.admin ? {} : {clientId}),
+		},
+		select: {
+			id: true,
+			client: {
+				select: {
+					id: true,
+					defaultEmailAccount: {
+						select: {
+							id: true,
+							email: true,
+							user: {select: {firstName: true, lastName: true}},
+						},
+					},
+				},
+			},
+		},
 	})
 	invariantResponse(event, 'You are not authorized', {status: 401})
 
-	const emailAccount = await prisma.emailAccount.findUnique({
-		where: {
-			userId: user.id,
-		},
-		select: {id: true},
-	})
+	const emailAccount =
+		event.client.defaultEmailAccount ||
+		(await prisma.emailAccount.findUnique({
+			where: {
+				userId: user.id,
+			},
+			select: {id: true},
+		}))
 	if (!emailAccount?.id) {
 		return data({status: 'error', error: 'No email account found'} as const, {
 			status: 400,
@@ -368,63 +418,6 @@ export default function Campaign() {
 				</TriggerAuthContext.Provider>
 			) : null}
 			<div className="flex items-center justify-between">
-				<h3 className="text-lg sm:text-xl">
-					<Link
-						to={`/events/${event.id}`}
-						className="flex items-center gap-1 font-semibold text-lg"
-					>
-						{event.title}
-					</Link>
-				</h3>
-				<div className="flex items-center justify-end gap-3">
-					{emailAccount?.email ? (
-						event.campaignSentAt ? (
-							<Button variant="primary" disabled>
-								Campaign launched
-							</Button>
-						) : (
-							<Form method="POST">
-								<Button variant="primary" disabled={!emailAccount?.email}>
-									Launch Campaign
-									{emailAccount?.email ? (
-										<SentIcon className="size-4" />
-									) : (
-										<UnavailableIcon className="size-4" />
-									)}
-								</Button>
-							</Form>
-						)
-					) : (
-						<TooltipProvider>
-							<Tooltip>
-								<TooltipTrigger asChild>
-									<Form method="POST" action={formAction}>
-										<input
-											type="hidden"
-											name="redirectTo"
-											value={`/events/${event.id}/campaign/summary`}
-										/>
-										<Button
-											type="submit"
-											className="w-full"
-											disabled={isPending}
-										>
-											<span className="inline-flex items-center gap-1.5">
-												Connect account <Link01Icon className="size-4" />
-											</span>
-											<Spinner active={isLoading} />
-										</Button>
-									</Form>
-								</TooltipTrigger>
-								<TooltipContent className="max-w-40 text-center">
-									Connect an email account to launch the campaign
-								</TooltipContent>
-							</Tooltip>
-						</TooltipProvider>
-					)}
-				</div>
-			</div>
-			<div>
 				<Link
 					to={`/events/${event.id}/campaign`}
 					className="flex items-center gap-1"
@@ -432,6 +425,32 @@ export default function Campaign() {
 					<ArrowLeft01Icon className="size-4" />
 					Back to campaign
 				</Link>
+				<div className="flex items-center justify-end gap-3">
+					{emailAccount?.email ? (
+						<LaunchCampaignForm event={event} emailAccount={emailAccount} />
+					) : (
+						<Tooltip>
+							<TooltipTrigger asChild>
+								<Form method="POST" action={formAction}>
+									<input
+										type="hidden"
+										name="redirectTo"
+										value={`/events/${event.id}/campaign/summary`}
+									/>
+									<Button type="submit" className="w-full" disabled={isPending}>
+										<span className="inline-flex items-center gap-1.5">
+											Connect account <Link01Icon className="size-4" />
+										</span>
+										<Spinner active={isLoading} />
+									</Button>
+								</Form>
+							</TooltipTrigger>
+							<TooltipContent className="max-w-40 text-center">
+								Connect an email account to launch the campaign
+							</TooltipContent>
+						</Tooltip>
+					)}
+				</div>
 			</div>
 			<div className="flex items-center justify-between">
 				<H1>Review the campaign</H1>

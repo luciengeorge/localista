@@ -34,12 +34,14 @@ export const handle = {
 
 export const meta: MetaFunction<typeof loader> = ({matches}) => {
 	const parentMeta = matches
-		.flatMap(match => match.meta ?? [])
-		.filter(meta => !('title' in meta))
+		.flatMap(match => (match.id === 'root' ? (match.meta ?? []) : []))
 		.filter(
 			meta =>
-				'name' in meta && !['og:title', 'og:url'].includes(meta.name as string),
+				!('title' in meta) &&
+				'name' in meta &&
+				!['og:title', 'og:url'].includes(meta.name as string),
 		)
+
 	return [
 		...parentMeta,
 		{
@@ -53,7 +55,7 @@ export const meta: MetaFunction<typeof loader> = ({matches}) => {
 		{
 			name: 'og:url',
 			property: 'og:url',
-			content: 'https://app.localista.ai/settings/integrations',
+			content: `https://app.localista.ai/settings/integrations`,
 		},
 	]
 }
@@ -83,7 +85,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 		where: {
 			userId: user.id,
 		},
-		select: {id: true},
+		select: {id: true, state: true},
 	})
 	if (clientWithCustomerIo?.customerIoEnabled) {
 		missingProviders = missingProviders.filter(
@@ -100,7 +102,13 @@ export async function loader({request}: LoaderFunctionArgs) {
 		connections: [
 			...connections,
 			...(emailAccount?.id
-				? [{id: emailAccount.id, providerName: EMAIL_PROVIDER_NAME}]
+				? [
+						{
+							id: emailAccount.id,
+							providerName: EMAIL_PROVIDER_NAME,
+							state: emailAccount.state,
+						},
+					]
 				: []),
 			...(clientWithCustomerIo?.customerIoEnabled
 				? [

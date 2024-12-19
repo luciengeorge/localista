@@ -22,19 +22,39 @@ const SendEmailSchema = z.object({
 })
 
 export async function action({request}: ActionFunctionArgs) {
-	const {user} = await requireUser(request)
+	const {
+		user,
+		client: {id: clientId},
+	} = await requireUser(request)
 	const formData = await request.formData()
 	await validateCSRF(formData, request.headers)
-	const emailAccount = await prisma.emailAccount.findUnique({
+	const client = await prisma.client.findUnique({
 		where: {
-			userId: user.id,
+			id: clientId,
 		},
 		select: {
 			id: true,
-			accountId: true,
-			email: true,
+			defaultEmailAccount: {
+				select: {
+					id: true,
+					accountId: true,
+					email: true,
+				},
+			},
 		},
 	})
+	const emailAccount =
+		client?.defaultEmailAccount ||
+		(await prisma.emailAccount.findUnique({
+			where: {
+				userId: user.id,
+			},
+			select: {
+				id: true,
+				accountId: true,
+				email: true,
+			},
+		}))
 	if (!emailAccount?.accountId) {
 		return data({status: 'error', message: 'No email account found'} as const, {
 			status: 400,
@@ -107,7 +127,7 @@ export async function action({request}: ActionFunctionArgs) {
 		firstName: user.firstName,
 		lastName: user.lastName,
 		eventName: event.title,
-		eventDescription: event.description || '',
+		eventDescription: convert(event.description || ''),
 		eventStartDate: format(startDate, 'EEEE, MMMM d, yyyy'),
 		eventEndDate: format(endDate, 'EEEE, MMMM d, yyyy'),
 		eventStartTime: format(startDate, 'hh:mm aaa'),
@@ -116,6 +136,7 @@ export async function action({request}: ActionFunctionArgs) {
 		eventLink: `${getDomainUrl(request)}/events/p/${event.id}`,
 	})
 	const renderedHtml = await maily.render()
+	const renderedText = await maily.render({plainText: true})
 	const name = `${user.firstName} ${user.lastName}`
 
 	const response = await sendEmail({
@@ -129,7 +150,7 @@ export async function action({request}: ActionFunctionArgs) {
 		},
 		subject,
 		html: renderedHtml,
-		text: convert(renderedHtml),
+		text: renderedText,
 		previewText,
 		accountId: emailAccount.accountId,
 	})

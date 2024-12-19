@@ -4,7 +4,7 @@ import {
 	type RelativeFontSizeValues,
 	RelativeFontSizeValuesByType,
 	type loader as eventLoader,
-} from '~/routes/events+/p.$id'
+} from '~/routes/events+/p.$id+/_index'
 import {formatAddress} from '~/utils/event_address'
 import {cn} from '~/utils/misc'
 import {CalendarDropdown} from './calendar_dropdown'
@@ -33,7 +33,7 @@ export function EventTimeAndLocation({className}: {className?: string}) {
 		<div className={className}>
 			<div>
 				<CalendarDropdown event={event} />
-				<EventAddress event={event} />
+				<EventAddress address={event.address} />
 			</div>
 			{address ? (
 				<div className="flex flex-col gap-3">

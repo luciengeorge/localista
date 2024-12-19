@@ -21,7 +21,6 @@ import {
 import {Popover, PopoverContent, PopoverTrigger} from '~/components/ui/popover'
 
 import {Tick02Icon, UnfoldMoreIcon} from '@hugeicons/react'
-import {ScrollArea} from '~/components/ui/scroll-area'
 import {cn} from '~/utils/misc'
 import {Button} from './ui/button'
 import {Input, type InputProps} from './ui/input'
@@ -94,7 +93,7 @@ const CountrySelect = ({
 					type="button"
 					variant={'default'}
 					className={cn(
-						'gap-1 rounded-e-none rounded-s-lg !px-3 !py-2 border border-input hover:!ring-primary hover:!border-input',
+						'gap-1 rounded-e-none rounded-s-lg !px-3 !py-2 border border-border hover:!ring-primary hover:!border-input',
 					)}
 					disabled={disabled}
 				>
@@ -110,7 +109,7 @@ const CountrySelect = ({
 			<PopoverContent className="w-[300px]">
 				<Command>
 					<CommandList>
-						<ScrollArea className="h-72">
+						<div className="h-72 overflow-y-auto">
 							<CommandInput
 								placeholder="Search country..."
 								className="border-input focus:!border-input m-2 focus:!ring-primary"
@@ -144,7 +143,7 @@ const CountrySelect = ({
 										</CommandItem>
 									))}
 							</CommandGroup>
-						</ScrollArea>
+						</div>
 					</CommandList>
 				</Command>
 			</PopoverContent>

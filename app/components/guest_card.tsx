@@ -1,7 +1,8 @@
 import {Rsvp} from '@prisma/client'
 import {Link} from '@remix-run/react'
+import {useQueryState} from 'nuqs'
 import {Card} from '~/components/ui/card'
-import {type LoaderReturnType} from '~/routes/events+/$id+/guests'
+import {serialize, type LoaderReturnType} from '~/routes/events+/$id+/guests'
 import {ContactAvatar} from './contact_avatar'
 import {Badge} from './ui/badge'
 
@@ -15,6 +16,8 @@ export function GuestCard({
 			checkIn => checkIn.checkedInAt && !checkIn.checkedOutAt,
 		),
 	)
+	const [tab] = useQueryState('tab')
+	const [query] = useQueryState('q')
 	const checkedOut = Boolean(
 		guest.eventCheckIns.length > 0 &&
 			guest.eventCheckIns.every(
@@ -27,7 +30,11 @@ export function GuestCard({
 			className="flex flex-col gap-y-2 p-3 cursor-pointer hover:opacity-85 transition-opacity relative"
 		>
 			<Link
-				to={`.?guestId=${guest.id}`}
+				to={serialize({
+					tab,
+					q: query,
+					guestId: guest.id,
+				})}
 				className="absolute inset-0"
 				prefetch="intent"
 				preventScrollReset

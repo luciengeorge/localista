@@ -1,3 +1,4 @@
+import {type MetaFunction} from '@remix-run/node'
 import {Outlet} from '@remix-run/react'
 import {EnvelopePlusIcon} from '~/components/icons/envelope_plus_icon'
 
@@ -12,7 +13,7 @@ export const handle = {
 	],
 }
 
-export const meta = () => []
+export const meta: MetaFunction = () => []
 
 export async function loader() {
 	return {}

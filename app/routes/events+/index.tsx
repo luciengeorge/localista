@@ -2,32 +2,34 @@ import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {Link, useLoaderData} from '@remix-run/react'
 import {useQueryState} from 'nuqs'
 import {z} from 'zod'
-import homebgAssetUrl from '~/assets/images/home_bg.svg?url'
 import {CountAsync} from '~/components/count_async'
 import {EventCard} from '~/components/event_card'
 import {H1} from '~/components/h1'
 import {EnvelopePlusIcon} from '~/components/icons/envelope_plus_icon'
 import {Logo} from '~/components/icons/logo'
+import {AspectRatio} from '~/components/ui/aspect-ratio'
 import {buttonVariants} from '~/components/ui/button'
-import {Card} from '~/components/ui/card'
+import {Card, CardContent, CardFooter, CardHeader} from '~/components/ui/card'
 import {requireUser} from '~/utils/auth.server.ts'
 import {prisma} from '~/utils/db.server.ts'
 import {cn, getLocaleFromRequest, isEmpty} from '~/utils/misc'
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 
-export const EVENTS_PATH_REGEX = /^\/events\/?$/
+export const EVENTS_INDEX_PATH_REGEX = /^\/events\/?$/
 
 const TabsSchema = z.enum(['current', 'past', 'draft', 'cancelled'])
 
 export const meta: MetaFunction<typeof loader> = ({matches}) => {
 	const parentMeta = matches
-		.flatMap(match => match.meta ?? [])
-		.filter(meta => !('title' in meta))
+		.flatMap(match => (match.id === 'root' ? (match.meta ?? []) : []))
 		.filter(
 			meta =>
-				'name' in meta && !['og:title', 'og:url'].includes(meta.name as string),
+				!('title' in meta) &&
+				'name' in meta &&
+				!['og:title', 'og:url'].includes(meta.name as string),
 		)
+
 	return [
 		...parentMeta,
 		{
@@ -41,7 +43,7 @@ export const meta: MetaFunction<typeof loader> = ({matches}) => {
 		{
 			name: 'og:url',
 			property: 'og:url',
-			content: 'https://app.localista.ai/events',
+			content: `https://app.localista.ai/events`,
 		},
 	]
 }
@@ -70,6 +72,8 @@ export async function loader({request}: LoaderFunctionArgs) {
 			startDate: true,
 			endDate: true,
 			timezone: true,
+			cancelledAt: true,
+			draft: true,
 			address: {
 				select: {
 					id: true,
@@ -92,7 +96,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 			},
 		},
 		orderBy: {
-			startDate: 'desc',
+			startDate: currentTab === TabsSchema.Values.past ? 'desc' : 'asc',
 		},
 	})
 	const cancelledEventCount = prisma.event
@@ -157,7 +161,7 @@ export default function Events() {
 	return (
 		<div className="flex flex-col grow">
 			<H1>Events</H1>
-			<nav className="flex gap-x-8 w-full items-center relative mb-3">
+			<nav className="flex gap-x-8 w-full items-center relative mb-3 overflow-x-auto">
 				{tabs.map(tab => (
 					<Link
 						key={tab.name}
@@ -177,50 +181,69 @@ export default function Events() {
 
 			{isEmpty(events) ? (
 				tab === TabsSchema.Values.current ? (
-					<>
-						<div className="absolute inset-0 -z-10">
-							<img
-								src={homebgAssetUrl}
-								alt=""
-								className="size-full object-cover object-center"
-							/>
-						</div>
-						<div className="grow flex flex-col items-center justify-center gap-10 h-full">
-							<Logo className="size-28 [&>path.fill-secondary-300]:fill-primary" />
-							<h1 className="text-3xl md:text-6xl text-center">
-								Welcome to Localista
-							</h1>
-							<p className="text-xl md:text-2xl max-w-lg text-center">
-								Communicate with your guests authentically at scale.
-							</p>
-							<Link
-								to="./new"
-								className={cn(
-									buttonVariants({variant: 'primary', size: 'xl'}),
-									'gap-3',
-								)}
-							>
-								<EnvelopePlusIcon className="mx-auto size-6" />
-								Create event
-							</Link>
-						</div>
-					</>
+					<div className="grow flex flex-col items-center gap-10 h-full">
+						<Card>
+							<CardHeader className="items-center justify-center">
+								<Logo className="size-28 [&>path.fill-secondary-300]:fill-primary" />
+
+								<h1 className="text-3xl md:text-6xl text-center">
+									Welcome to Localista
+								</h1>
+							</CardHeader>
+							<CardContent className="flex flex-col items-center justify-center">
+								<p className="text-xl md:text-2xl max-w-lg text-center">
+									Communicate with your guests authentically at scale.
+								</p>
+							</CardContent>
+							<CardFooter className="flex items-center justify-center">
+								<Link
+									to="./new"
+									className={cn(
+										buttonVariants({variant: 'primary', size: 'xl'}),
+										'gap-3',
+									)}
+								>
+									<EnvelopePlusIcon className="fill-white mx-auto size-6" />
+									Create event
+								</Link>
+							</CardFooter>
+						</Card>
+					</div>
 				) : (
-					<h4 className="text-gray-400 italic font-normal">
-						No {tab} events found
-					</h4>
+					<div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 auto-rows-fr gap-3 sm:gap-6">
+						<Link
+							to="/events/new"
+							className="text-left rounded-xl hover:shadow group transition-all transform-gpu h-full"
+						>
+							<Card className="h-full">
+								<AspectRatio
+									ratio={17 / 25}
+									className="flex flex-col items-center justify-center"
+								>
+									<div className="w-full h-full rounded-xl flex flex-col items-center justify-center transition-all transform-gpu">
+										<EnvelopePlusIcon className="size-1/4 fill-secondary-500 group-hover:fill-primary transition-all transform-gpu" />
+										<span
+											className={cn(
+												buttonVariants({variant: 'link'}),
+												'text-xl font-semibold !p-0 text-muted-foreground group-hover:text-primary transition-all transform-gpu',
+											)}
+										>
+											Create event
+										</span>
+									</div>
+								</AspectRatio>
+							</Card>
+						</Link>
+					</div>
 				)
 			) : (
 				<div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 auto-rows-fr gap-3 sm:gap-6">
-					{events.map(event => (
-						<EventCard key={event.id} event={event} locale={locale} />
-					))}
 					<Link
 						to="/events/new"
-						className="text-left rounded-xl hover:scale-105 hover:shadow-xl group transition-all transform-gpu"
+						className="text-left rounded-xl hover:shadow group transition-all transform-gpu"
 					>
 						<Card className="h-full">
-							<div className="w-full h-full bg-gradient-to-br from-secondary-100 to-secondary-50 rounded-xl flex flex-col items-center justify-center transition-all transform-gpu">
+							<div className="w-full h-full rounded-xl flex flex-col items-center justify-center transition-all transform-gpu">
 								<EnvelopePlusIcon className="size-1/4 fill-secondary-500 group-hover:fill-primary transition-all transform-gpu" />
 								<span
 									className={cn(
@@ -233,6 +256,9 @@ export default function Events() {
 							</div>
 						</Card>
 					</Link>
+					{events.map(event => (
+						<EventCard key={event.id} event={event} locale={locale} />
+					))}
 				</div>
 			)}
 		</div>

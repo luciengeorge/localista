@@ -1,17 +1,9 @@
-import {type JSONContent, Maily} from '@maily-to/render'
-import {
-	type Address,
-	type Client,
-	type Contact,
-	type EmailAccount,
-	type Event,
-	type Guest,
-	type Template,
-	type User,
-} from '@prisma/client'
-import {task} from '@trigger.dev/sdk/v3'
+import {Maily, type JSONContent} from '@maily-to/render'
+import {Rsvp, TemplateType} from '@prisma/client'
+import {logger, task} from '@trigger.dev/sdk/v3'
 import {format} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
+import {convert} from 'html-to-text'
 import {setAppsignalError} from '~/utils/appsignal.server'
 import {prisma} from '~/utils/db.server'
 import {sendEmail} from '~/utils/email_engine.server'
@@ -19,68 +11,170 @@ import {formatAddress} from '~/utils/event_address'
 import {getEventPublicUrl} from '~/utils/misc'
 import {saveEmailToDbTask} from './save_email_to_db_task'
 
-type GuestType = Pick<Guest, 'id' | 'channel' | 'rsvp' | 'token'> & {
-	contact: Pick<Contact, 'id' | 'firstName' | 'lastName' | 'email'>
-} & {
-	communications: {
-		template: Pick<
-			Template,
-			| 'id'
-			| 'subject'
-			| 'body'
-			| 'rawBody'
-			| 'previewText'
-			| 'type'
-			| 'segments'
-			| 'reference'
-			| 'relativeness'
-			| 'timeRelation'
-			| 'days'
-			| 'sendAt'
-		>
-		messageId: string | null
-		id: string
-		clickedAt: Date | null
-	}[]
-}
-
 type SendEmailTaskPayload = {
-	guest: GuestType
-	event: Pick<
-		Event,
-		| 'id'
-		| 'title'
-		| 'description'
-		| 'startDate'
-		| 'endDate'
-		| 'externalLandingPageUrl'
-		| 'cancelledAt'
-		| 'timezone'
-	> & {
-		address: Pick<
-			Address,
-			'street' | 'street2' | 'city' | 'state' | 'postalCode' | 'country'
-		> | null
-	} & {
-		client: Pick<Client, 'slug'>
-	}
-	user: Pick<User, 'id' | 'firstName' | 'lastName'> & {
-		emailAccount: Pick<EmailAccount, 'email' | 'accountId'> | null
-	}
-	template: Pick<
-		Template,
-		'id' | 'subject' | 'body' | 'rawBody' | 'previewText' | 'type'
-	>
+	guestId: string
+	eventId: string
+	communicationId: string
+	userId: string
 }
 
 export const sendEmailTask = task({
 	id: 'send-email',
-	run: async ({guest, event, template, user}: SendEmailTaskPayload) => {
-		if (!user?.emailAccount) return
-		if (event.cancelledAt) return
-
+	run: async ({
+		guestId,
+		eventId,
+		communicationId,
+		userId,
+	}: SendEmailTaskPayload) => {
 		try {
-			const templateBody = (template.rawBody || {}) as JSONContent
+			const user = await logger.trace('fetch-user', async function () {
+				return await prisma.user.findUnique({
+					where: {id: userId},
+					select: {
+						id: true,
+						firstName: true,
+						lastName: true,
+						emailAccount: {
+							select: {
+								email: true,
+								accountId: true,
+							},
+						},
+					},
+				})
+			})
+			if (!user) throw new Error('User not found')
+
+			const guest = await logger.trace('fetch-guest', async function (span) {
+				span.setAttribute('guest.id', guestId)
+				return await prisma.guest.findUnique({
+					where: {id: guestId},
+					select: {
+						id: true,
+						rsvp: true,
+						token: true,
+						contact: {
+							select: {
+								id: true,
+								firstName: true,
+								lastName: true,
+								email: true,
+							},
+						},
+					},
+				})
+			})
+			if (!guest) throw new Error('Guest not found')
+
+			const event = await logger.trace('fetch-event', async function (span) {
+				span.setAttribute('event.id', eventId)
+				return await prisma.event.findUnique({
+					where: {id: eventId},
+					select: {
+						id: true,
+						title: true,
+						description: true,
+						startDate: true,
+						endDate: true,
+						externalLandingPageUrl: true,
+						cancelledAt: true,
+						timezone: true,
+						client: {
+							select: {
+								slug: true,
+								defaultEmailAccount: {
+									select: {
+										id: true,
+										accountId: true,
+										email: true,
+										user: {select: {firstName: true, lastName: true}},
+									},
+								},
+							},
+						},
+						address: {
+							select: {
+								street: true,
+								street2: true,
+								city: true,
+								state: true,
+								postalCode: true,
+								country: true,
+							},
+						},
+					},
+				})
+			})
+			if (!event) throw new Error('Event not found')
+			if (!event.client.defaultEmailAccount)
+				throw new Error('No default email account found for event client')
+
+			const communication = await logger.trace(
+				'fetch-communication',
+				async function (span) {
+					span.setAttribute('communication.id', communicationId)
+					return await prisma.communication.findUnique({
+						where: {id: communicationId},
+						select: {
+							id: true,
+							rawBody: true,
+							subject: true,
+							previewText: true,
+							messageId: true,
+							template: {
+								select: {
+									id: true,
+									type: true,
+									subject: true,
+									previewText: true,
+									rawBody: true,
+								},
+							},
+						},
+					})
+				},
+			)
+			if (!communication) throw new Error('Communication not found')
+			if (communication.messageId) {
+				logger.info('Communication already has a messageId, skipping email')
+				return
+			}
+			const template = communication?.template
+			if (!template) throw new Error('Template not found')
+
+			if (event?.cancelledAt) {
+				logger.info('Event is cancelled, skipping email')
+				return
+			}
+			if (
+				template.type === TemplateType.FOLLOW_UP &&
+				guest.rsvp !== Rsvp.PENDING
+			) {
+				logger.info('Guest already RSVPed, skipping follow-up email')
+				return
+			}
+			if (
+				template.type === TemplateType.REMINDER &&
+				(guest.rsvp === Rsvp.NO || guest.rsvp === Rsvp.PENDING)
+			) {
+				logger.info(
+					'Guest is not attending or has not RSVPed, skipping reminder email',
+				)
+				return
+			}
+			if (
+				template.type === TemplateType.POST_EVENT &&
+				guest.rsvp !== Rsvp.YES
+			) {
+				logger.info('Guest did not attend, skipping post-event email', {
+					guestId: guest.id,
+				})
+				return
+			}
+
+			const templateBody = (communication.rawBody ||
+				template.rawBody ||
+				{}) as JSONContent
 			const maily = new Maily(templateBody)
 			const startDate = toZonedTime(event.startDate, event.timezone)
 			const endDate = toZonedTime(event.endDate, event.timezone)
@@ -88,7 +182,7 @@ export const sendEmailTask = task({
 				firstName: guest.contact.firstName,
 				lastName: guest.contact.lastName,
 				eventName: event.title,
-				eventDescription: event.description || '',
+				eventDescription: convert(event.description || ''),
 				eventStartDate: format(startDate, 'EEEE, MMMM d, yyyy'),
 				eventEndDate: format(endDate, 'EEEE, MMMM d, yyyy'),
 				eventStartTime: format(startDate, 'hh:mm aaa'),
@@ -103,8 +197,11 @@ export const sendEmailTask = task({
 			})
 			const renderedHtml = await maily.render()
 			const renderedText = await maily.render({plainText: true})
-
-			const name = `${user.firstName} ${user.lastName}`
+			const subject = communication.subject || template.subject || undefined
+			const previewText =
+				communication.previewText || template.previewText || undefined
+			const rawBody = communication.rawBody || template.rawBody || undefined
+			const name = `${event.client.defaultEmailAccount.user.firstName} ${event.client.defaultEmailAccount.user.lastName}`
 			const response = await sendEmail({
 				to: {
 					name: `${guest.contact.firstName} ${guest.contact.lastName || ''}`.trim(),
@@ -112,13 +209,13 @@ export const sendEmailTask = task({
 				},
 				from: {
 					name,
-					address: user.emailAccount.email,
+					address: event.client.defaultEmailAccount.email,
 				},
-				subject: template.subject || undefined,
+				subject,
 				text: renderedText,
 				html: renderedHtml,
-				previewText: template.previewText || undefined,
-				accountId: user.emailAccount.accountId,
+				previewText,
+				accountId: event.client.defaultEmailAccount.accountId,
 			})
 
 			if ('error' in response) {
@@ -126,37 +223,42 @@ export const sendEmailTask = task({
 					where: {id: event.id},
 					data: {campaignSentAt: null},
 				})
-				setAppsignalError(response)
-				return
+				throw new Error(
+					`email-engine sendEmail() responded with an error: ${response.error}`,
+				)
 			}
 			const result = await saveEmailToDbTask.triggerAndWait({
 				messageId: response.messageId,
-				accountId: user.emailAccount.accountId,
+				accountId: event.client.defaultEmailAccount.accountId,
 				userId: user.id,
 			})
-			if (!result.ok || !result.output) return
+			if (!result.ok || !result.output) {
+				throw new Error(
+					`child task save-email-to-db failed, result: ${JSON.stringify(result)}`,
+				)
+			}
 
-			await prisma.communication
-				.update({
-					where: {
-						guestId_templateId: {
-							guestId: guest.id,
-							templateId: template.id,
-						},
-					},
-					data: {
-						messageId: result.output.id,
-						body: renderedHtml,
-						rawBody: template.rawBody || undefined,
-						subject: template.subject,
-						previewText: template.previewText,
-					},
-				})
-				.catch(e => {
-					setAppsignalError(e)
-				})
-		} catch (e) {
-			setAppsignalError(e)
+			await prisma.communication.update({
+				where: {
+					id: communication.id,
+				},
+				data: {
+					messageId: result.output.id,
+					body: renderedHtml,
+					rawBody,
+					subject,
+					previewText,
+				},
+			})
+		} catch (error) {
+			const appSignalUID = setAppsignalError(error, {
+				message: 'send-email task error',
+				category: 'trigger.dev/email',
+				taskId: 'send-email',
+				payload: {guestId, eventId, communicationId, userId},
+			})
+			logger.error('Error:', {error, appSignalUID})
+			throw error
 		}
 	},
 })

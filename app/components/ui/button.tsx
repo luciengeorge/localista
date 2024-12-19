@@ -22,7 +22,7 @@ const buttonVariants = cva(
 				warning:
 					'bg-warning text-white border border-warning shadow-sm hover:bg-warning/90 hover:text-white',
 				outline:
-					'border border-input bg-background text-primary shadow-sm hover:bg-accent',
+					'border border-input bg-background text-primary shadow-sm hover:text-primary/90 hover:border-primary/90',
 				'outline-muted':
 					'border border-gray-500 bg-transparent text-secondary hover:text-foreground shadow-sm hover:bg-accent',
 				secondary:
@@ -30,6 +30,7 @@ const buttonVariants = cva(
 				ghost: 'hover:bg-accent hover:text-accent-foreground',
 				link: 'text-secondary-700 hover:text-primary',
 				'link-destructive': 'text-destructive hover:text-destructive/90',
+				unset: '',
 			},
 			size: {
 				default: 'h-9 px-4 py-2',
@@ -38,11 +39,13 @@ const buttonVariants = cva(
 				lg: 'h-10 px-8 text-base',
 				xl: 'h-12 px-10 text-xl',
 				icon: 'h-9 w-9',
+				unset: '',
 			},
 			shape: {
 				rounded: 'rounded-md',
 				pill: 'rounded-full',
 				sharp: 'rounded-none',
+				unset: '',
 			},
 		},
 		defaultVariants: {

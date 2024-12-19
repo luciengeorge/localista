@@ -29,7 +29,7 @@ import {type loader as guestLoader} from '~/routes/api+/guests+/$id'
 import {prisma} from '~/utils/db.server'
 
 import {Button} from '~/components/ui/button'
-import {type action as toggleGuestAction} from '~/routes/api+/workshopSessions+/$id.toggleGuest'
+import {type action as toggleGuestAction} from '~/routes/api+/workshop_sessions+/$id.toggle_guest'
 
 export async function loader({params}: LoaderFunctionArgs) {
 	const {guestId, workshopId, sessionId} = params
@@ -88,7 +88,7 @@ export default function GuestDetails() {
 			formData.append('csrf', csrfToken)
 			formData.append('guestId', guestId)
 			guestAttendanceFetcher.submit(formData, {
-				action: `/api/workshopSessions/${sessionId}/toggleGuest`,
+				action: `/api/workshop_sessions/${sessionId}/toggle_guest`,
 				method: 'POST',
 			})
 		}

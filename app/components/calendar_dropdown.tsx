@@ -5,6 +5,7 @@ import {google, ics, office365, outlook, yahoo} from 'calendar-link'
 import {format, formatISO, isEqual, startOfDay} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import {convert} from 'html-to-text'
+import {lightenHexColor} from '~/utils/colors'
 import {formatAddress} from '~/utils/event_address'
 import {cn, getAbbreviation} from '~/utils/misc'
 import {Calendar} from './calendar'
@@ -26,9 +27,15 @@ interface CalendarDropdownProps {
 			'street' | 'street2' | 'city' | 'state' | 'postalCode' | 'country'
 		> | null
 	}
+	color?: string
+	bgColor?: string
 }
 
-export function CalendarDropdown({event}: CalendarDropdownProps) {
+export function CalendarDropdown({
+	event,
+	color,
+	bgColor,
+}: CalendarDropdownProps) {
 	const startDate = toZonedTime(event.startDate, event.timezone)
 	const endDate = toZonedTime(event.endDate, event.timezone)
 	const beginningStartDate = startOfDay(startDate)
@@ -87,40 +94,57 @@ export function CalendarDropdown({event}: CalendarDropdownProps) {
 				className={cn(
 					buttonVariants({variant: 'ghost'}),
 					'w-max gap-3 flex-1 md:flex-none h-auto px-0',
+					{'hover:bg-transparent hover:opacity-85': bgColor},
 				)}
 			>
 				<div className="flex items-center gap-3">
 					<Calendar
 						date={event.startDate}
 						tz={event.timezone}
+						color={color}
+						bgColor={bgColor}
 						className="shrink-0"
 					/>
 					<div className="flex flex-col justify-start">
 						{sameDay ? (
 							<>
-								<p className="text-base font-heading uppercase font-semibold text-left">
+								<p
+									className="text-base font-heading uppercase font-semibold text-left"
+									style={{color: color ?? ''}}
+								>
 									{formattedStartDate}
 								</p>
 								<div className="flex items-center gap-1">
-									<p className="text-sm text-muted-foreground font-heading uppercase font-semibold text-left">{`${formattedStartTime} - ${formattedEndTime} ${getAbbreviation(event.timezone)}`}</p>
+									<p
+										className="text-sm text-muted-foreground font-heading uppercase font-semibold text-left"
+										style={{color: color ? lightenHexColor(color, 30) : ''}}
+									>{`${formattedStartTime} - ${formattedEndTime} ${getAbbreviation(event.timezone)}`}</p>
 									<ArrowDown01Icon
 										className="size-4 text-muted-foreground"
 										stroke="standard"
 										variant="solid"
+										style={{color: color ? lightenHexColor(color, 30) : ''}}
 									/>
 								</div>
 							</>
 						) : (
 							<>
-								<p className="text-base font-heading uppercase font-semibold">
+								<p
+									className="text-base font-heading uppercase font-semibold text-left"
+									style={{color: color ?? ''}}
+								>
 									{formattedStartDate}
 								</p>
 								<div className="flex items-center gap-1">
-									<p className="text-sm text-muted-foreground font-heading uppercase font-semibold text-left">{`${formattedStartTime} - ${formattedEndDate}, ${formattedEndTime} ${getAbbreviation(event.timezone)}`}</p>
+									<p
+										className="text-sm text-muted-foreground font-heading uppercase font-semibold text-left"
+										style={{color: color ? lightenHexColor(color, 10) : ''}}
+									>{`${formattedStartTime} - ${formattedEndDate}, ${formattedEndTime} ${getAbbreviation(event.timezone)}`}</p>
 									<ArrowDown01Icon
 										className="size-4 text-muted-foreground"
 										stroke="standard"
 										variant="solid"
+										style={{color: color ? lightenHexColor(color, 10) : ''}}
 									/>
 								</div>
 							</>

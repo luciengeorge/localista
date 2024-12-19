@@ -1,33 +1,22 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {Alert01Icon} from '@hugeicons/react'
 import {type EventConfig, Rsvp} from '@prisma/client'
 import {
 	type LoaderFunctionArgs,
 	type MetaFunction,
 	redirect,
 } from '@remix-run/node'
-import {Link, useLoaderData} from '@remix-run/react'
+import {useLoaderData} from '@remix-run/react'
 import {convert} from 'html-to-text'
 import {useEffect, useState} from 'react'
 import coverAssetUrl from '~/assets/images/cover.png?url'
 import {EventDetails} from '~/components/event_details'
-import {Logo} from '~/components/icons/logo'
-import {Alert, AlertDescription, AlertTitle} from '~/components/ui/alert'
-import {
-	Sheet,
-	SheetContent,
-	SheetHeader,
-	SheetTitle,
-} from '~/components/ui/sheet'
+import CardFrame from '~/components/ui/card_frame'
 import {getUser} from '~/utils/auth.server'
-import {isLowContrast} from '~/utils/colors'
-import {rsvpKey, rsvpStorage} from '~/utils/cookies/rsvp.server'
+import {shiftHexColor} from '~/utils/colors'
+import {registrationStorage} from '~/utils/cookies/registration.server'
 import {prisma} from '~/utils/db.server'
 import {getEventPublicUrl, getLocaleFromRequest} from '~/utils/misc'
 import EventConfigForm from './__event_config_form'
-import {action} from './__rsvp_form'
-
-export {action}
 
 interface RelativeFontSizeValue {
 	toTailwindCn: string
@@ -40,7 +29,6 @@ export interface RelativeFontSizeValues {
 	larger: RelativeFontSizeValue
 }
 
-export const EVENT_PUBLIC_PATH_REGEX = /^\/events\/p\/(?<eventId>\w+)\/?$/
 export type EventConfigWithoutId = Omit<EventConfig, 'id' | 'eventId'>
 
 export const RelativeFontSizeValuesByType: Record<
@@ -93,10 +81,10 @@ export const RelativeFontSizeValuesByType: Record<
 
 export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 	const parentMeta = matches
-		.flatMap(match => match.meta ?? [])
-		.filter(meta => !('title' in meta))
+		.flatMap(match => (match.id === 'root' ? (match.meta ?? []) : []))
 		.filter(
 			meta =>
+				!('title' in meta) &&
 				'name' in meta &&
 				![
 					'og:title',
@@ -106,6 +94,7 @@ export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 					'og:url',
 				].includes(meta.name as string),
 		)
+
 	return [
 		...parentMeta,
 		{
@@ -135,7 +124,7 @@ export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 		{
 			name: 'og:url',
 			property: 'og:url',
-			content: `https://app.localista.ai/events/p/${data?.event.id}`,
+			content: `${data?.event.client.slug ? `https://${data.event.client.slug}.localista.ai` : 'https://app.localista.ai'}/events/p/${data?.event.id}`,
 		},
 		{
 			name: 'og:image',
@@ -151,32 +140,12 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const locale = getLocaleFromRequest(request)
 	const url = new URL(request.url)
 	const subdomain = url.hostname.split('.')[0]
-	const token = url.searchParams.get('token')
 	invariantResponse(id, 'Invalid event ID', {status: 400})
 
-	const rsvpSession = await rsvpStorage.getSession(
+	const registrationSession = await registrationStorage.getSession(
 		request.headers.get('cookie'),
 	)
-	const rsvped = rsvpSession.get(rsvpKey)
-	const guest = rsvped
-		? await prisma.guest.findUnique({
-				where: {id: rsvped},
-				select: {
-					token: true,
-					rsvp: true,
-					contact: {select: {firstName: true, lastName: true, email: true}},
-				},
-			})
-		: token
-			? await prisma.guest.findUnique({
-					where: {token},
-					select: {
-						token: true,
-						rsvp: true,
-						contact: {select: {firstName: true, lastName: true, email: true}},
-					},
-				})
-			: null
+	const registered = registrationSession.get(id) === 'registered'
 
 	const event = await prisma.event.findUnique({
 		where: {id, ...(user ? {} : {draft: false})},
@@ -268,9 +237,17 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 					showAttendance: true,
 				},
 			},
+			form: {
+				select: {
+					id: true,
+				},
+			},
 		},
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
+	const userInOrg = user !== null && event.client.id === user.client.id
+
+	if (event.draft && !userInOrg) throw new Response(null, {status: 404})
 
 	const recommendedFontNames = [
 		'Poppins',
@@ -300,85 +277,69 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	return {
 		id,
 		user,
+		registered,
+		userInOrg,
 		event,
 		locale,
-		guest,
 		apiKey: process.env.GOOGLE_MAPS_API_KEY,
 		recommendedFonts,
 	}
 }
 
+export type PreviewEventConfig = {
+	titleColor: string
+	titleFont: string
+	titleFontSize: string
+	accentColor: string
+	accentFont: string
+	accentFontSize: string
+	textColor: string
+	textFont: string
+	textFontSize: string
+	btnColor: string
+	bgColor: string
+	showAttendance: boolean
+}
+
 export default function PublicEvent() {
-	const {user, event} = useLoaderData<typeof loader>()
-	const [eventConfig, setEventConfig] = useState<EventConfigWithoutId | null>(
-		event.eventConfig,
-	)
+	const {event, userInOrg, recommendedFonts, registered} =
+		useLoaderData<typeof loader>()
+	const [eventConfig, setEventConfig] = useState(event.eventConfig)
+	const [previewEventConfig, setPreviewEventConfig] =
+		useState<PreviewEventConfig | null>(null)
+
+	useEffect(() => {
+		if (previewEventConfig) {
+			setEventConfig(previewEventConfig)
+		}
+	}, [previewEventConfig])
 
 	const bgColor = eventConfig?.bgColor
 	useEffect(() => {
-		if (bgColor) document.body.style.backgroundColor = bgColor
+		if (bgColor) document.body.style.backgroundColor = shiftHexColor(bgColor)
 	}, [bgColor])
-
-	const isUserInOrg = user !== null && user.client.id === event.client.id
-
-	const lowContrastStatusByField = {
-		title: isLowContrast(
-			eventConfig?.titleColor ?? '#ea560c',
-			eventConfig?.bgColor ?? '#ffffff',
-		),
-		accent: isLowContrast(
-			eventConfig?.accentColor ?? '#ea560c',
-			eventConfig?.bgColor ?? '#ffffff',
-		),
-		text: isLowContrast(
-			eventConfig?.textColor ?? '#000000',
-			eventConfig?.bgColor ?? '#ffffff',
-		),
-	}
 
 	const [configFormOpen, setConfigFormOpen] = useState(false)
 
 	return (
-		<Sheet open={configFormOpen} onOpenChange={setConfigFormOpen}>
-			<SheetContent className="sm:max-w-lg bg-white" overlay={false} forceMount>
-				<SheetHeader>
-					<SheetTitle>Customise Your Event Page</SheetTitle>
-				</SheetHeader>
-
-				<EventConfigForm
-					setOpen={setConfigFormOpen}
-					previewEventConfig={setEventConfig}
+		<>
+			<EventConfigForm
+				event={event}
+				recommendedFonts={recommendedFonts}
+				setPreviewEventConfig={setPreviewEventConfig}
+				open={configFormOpen}
+				setOpen={setConfigFormOpen}
+				custom
+			/>
+			<CardFrame bgColor={eventConfig?.bgColor}>
+				<EventDetails
+					event={event}
+					eventConfig={eventConfig}
+					setConfigFormOpen={setConfigFormOpen}
+					userInOrg={userInOrg}
+					registered={registered}
 				/>
-				{Object.values(lowContrastStatusByField).some(Boolean) ? (
-					<Alert variant="warning" className="mt-4">
-						<Alert01Icon className="size-4" />
-						<AlertTitle>Low contrast detected</AlertTitle>
-						<AlertDescription>
-							Low contrast has been detected in the following:{' '}
-							{Object.entries(lowContrastStatusByField)
-								.filter(([, status]) => status)
-								.map(
-									([fieldName]) =>
-										fieldName[0].toUpperCase() + fieldName.slice(1) + ' color',
-								)
-								.join(', ')}
-						</AlertDescription>
-					</Alert>
-				) : null}
-			</SheetContent>
-			<div className="w-full flex justify-center relative">
-				<Link to="https://www.localista.ai" target="_blank">
-					<span className="sr-only">Localista</span>
-					<Logo className="hidden md:block fixed top-6 left-6" />
-				</Link>
-				<div className="max-w-screen-xl grow">
-					<div className="grid grid-cols-1 md:grid-cols-5 xl:grid-cols-12 place-content-center w-full">
-						<div className="col-span-1 md:col-span-3 md:col-start-2 xl:col-span-6 xl:col-start-4 border rounded-xl p-6 bg-accent">
-							<EventDetails event={event} />
-						</div>
-					</div>
-				</div>
-			</div>
-		</Sheet>
+			</CardFrame>
+		</>
 	)
 }

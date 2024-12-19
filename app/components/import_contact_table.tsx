@@ -135,7 +135,7 @@ export function ImportContactTable({
 
 	return (
 		<div>
-			<div className="flow-root max-h-[600px] overflow-scroll">
+			<div className="flow-root max-h-[600px] overflow-auto">
 				<div
 					className="inline-block w-full align-middle relative table-wrapper"
 					ref={parentRef}

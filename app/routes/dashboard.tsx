@@ -48,11 +48,12 @@ export const handle = {
 
 export const meta: MetaFunction<typeof loader> = ({matches}) => {
 	const parentMeta = matches
-		.flatMap(match => match.meta ?? [])
-		.filter(meta => !('title' in meta))
+		.flatMap(match => (match.id === 'root' ? (match.meta ?? []) : []))
 		.filter(
 			meta =>
-				'name' in meta && !['og:title', 'og:url'].includes(meta.name as string),
+				!('title' in meta) &&
+				'name' in meta &&
+				!['og:title', 'og:url'].includes(meta.name as string),
 		)
 	return [
 		...parentMeta,
@@ -67,7 +68,7 @@ export const meta: MetaFunction<typeof loader> = ({matches}) => {
 		{
 			name: 'og:url',
 			property: 'og:url',
-			content: 'https://app.localista.ai/dashboard',
+			content: `https://app.localista.ai/dashboard`,
 		},
 	]
 }
@@ -196,7 +197,7 @@ export default function Dashboard() {
 						<CardTitle>Check-ins per month</CardTitle>
 					</CardHeader>
 					<CardContent className="grow">
-						<ResponsiveContainer width="100%">
+						<ResponsiveContainer width="100%" className="min-h-[300px]">
 							<ChartContainer
 								config={{
 									total_checkins: {

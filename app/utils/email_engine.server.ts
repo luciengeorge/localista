@@ -8,7 +8,7 @@ const BASE_URL =
 		: 'http://localhost:3000'
 const REDIRECT_URL =
 	process.env.NODE_ENV === 'production'
-		? 'https://app.localista.ai/auth/email/callback'
+		? `https://app.localista.ai/auth/email/callback`
 		: 'http://localhost:3001/auth/email/callback'
 
 const AuthenticationFormLinkSchema = z.object({
@@ -91,9 +91,25 @@ const AccountInfoImapSchema = AccountInfoSchema.extend({
 	}),
 }).passthrough()
 
+const AccountInfoOutlookSchema = AccountInfoSchema.extend({
+	type: z.literal(EmailAccountType.outlook),
+	oauth2: z.object({
+		provider: z.string(),
+		accessToken: z.string(),
+		refreshToken: z.string(),
+		expires: z.string().datetime(),
+		scope: z.array(z.string()),
+		tokenType: z.string(),
+		auth: z.object({
+			user: z.string().email(),
+		}),
+	}),
+}).passthrough()
+
 export const FullAccountInfoSchema = z.discriminatedUnion('type', [
 	AccountInfoGmailSchema,
 	AccountInfoImapSchema,
+	AccountInfoOutlookSchema,
 ])
 
 const EmailParticipantSchema = z.object({
@@ -276,8 +292,8 @@ const MessageInfoSchema = z.object({
 	text: z.object({
 		id: z.string(),
 		encodedSize: z.object({
-			plain: z.number().nonnegative(),
-			html: z.number().nonnegative(),
+			plain: z.number().nonnegative().optional(),
+			html: z.number().nonnegative().optional(),
 		}),
 	}),
 })
@@ -465,8 +481,11 @@ export async function getEmailInfo({
 	messageId: string
 }) {
 	try {
+		const searchParams = new URLSearchParams({
+			path: '\\All',
+		})
 		const response = await fetch(
-			`${BASE_URL}/v1/account/${accountId}/search?path=\\All`,
+			`${BASE_URL}/v1/account/${accountId}/search?${searchParams.toString()}`,
 			{
 				method: 'POST',
 				headers: {

@@ -65,8 +65,8 @@ export async function action({request}: ActionFunctionArgs) {
 			status: submission.status === 'error' ? 400 : 200,
 			headers: await createToastHeaders({
 				status: 'error',
-				title: 'Error',
-				description: 'Something went wrong',
+				title: 'Something went wrong',
+				description: 'Please ask for a new invitation',
 			}),
 		})
 	}

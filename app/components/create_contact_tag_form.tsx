@@ -8,7 +8,7 @@ import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {
 	TagSchema,
 	type action as createCustomTagAction,
-} from '~/routes/contacts+/$id+/contactTags'
+} from '~/routes/api+/contacts+/$id.contactTags'
 import {Field} from './forms'
 import {Button} from './ui/button'
 
@@ -28,8 +28,13 @@ export function CreateContactTagForm({contactId}: {contactId: string}) {
 	})
 
 	useEffect(() => {
-		if (fetcher.state === 'idle' && fetcher.data?.status === 'success') {
+		if (
+			(fetcher.state === 'idle' && fetcher.data?.status === 'success') ||
+			fetcher.state !== 'idle'
+		) {
 			setShowForm(false)
+		} else if (fetcher.state === 'idle' && fetcher.data?.status === 'error') {
+			setShowForm(true)
 		}
 	}, [fetcher.data?.status, fetcher.state])
 
@@ -64,7 +69,7 @@ export function CreateContactTagForm({contactId}: {contactId: string}) {
 		<fetcher.Form
 			{...getFormProps(form)}
 			method="POST"
-			action={`/contacts/${contactId}/contactTags`}
+			action={`/api/contacts/${contactId}/contactTags`}
 		>
 			<AuthenticityTokenInput />
 			<HoneypotInputs />

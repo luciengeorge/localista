@@ -21,7 +21,7 @@ const badgeVariants = cva(
 				secondary:
 					'bg-secondary-100 text-secondary-700 [&>svg]:fill-secondary-500',
 				warning: 'bg-yellow-100 text-yellow-800 [&>svg]:fill-yellow-500',
-				success: 'bg-green-100 text-green-700 [&>svg]:fill-green-500',
+				success: 'bg-emerald-100 text-emerald-700 [&>svg]:fill-emerald-500',
 				info: 'bg-blue-100 text-blue-700 [&>svg]:fill-blue-500',
 				destructive: 'bg-red-100 text-red-700 [&>svg]:fill-red-500',
 			},

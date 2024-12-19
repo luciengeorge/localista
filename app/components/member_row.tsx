@@ -1,5 +1,4 @@
 import {ArrowExpandIcon, Delete02Icon} from '@hugeicons/react'
-import {type SerializeFrom} from '@remix-run/node'
 import {useState} from 'react'
 import {type Member} from '~/routes/groups+/$id'
 import {cn} from '~/utils/misc'
@@ -12,7 +11,7 @@ export function MemberRow({
 	total,
 	setContactId,
 }: {
-	member: SerializeFrom<Member>
+	member: Member
 	index: number
 	total: number
 	setContactId: React.Dispatch<React.SetStateAction<string | null>>

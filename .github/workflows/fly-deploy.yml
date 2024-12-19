@@ -1,6 +1,5 @@
-# See https://fly.io/docs/app-guides/continuous-deployment-with-github-actions/
-
 name: Fly Deploy
+
 on:
   push:
     branches:
@@ -12,16 +11,118 @@ jobs:
     concurrency: deploy-group
     steps:
       - uses: actions/checkout@v4
+
+      # Set up Node.js environment
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 23
+          cache: 'npm'
+
+      # Install dependencies
+      - name: Install dependencies
+        run: |
+          echo "//registry.npmjs.org/:_authToken=${NPM_AUTH_TOKEN}" > ./.npmrc
+          echo "@tiptap-pro:registry=https://registry.tiptap.dev/" >> ./.npmrc
+          echo "//registry.tiptap.dev/:_authToken=${TIPTAP_REGISTERY_TOKEN}" >> ./.npmrc
+          npm ci
+        env:
+          NPM_AUTH_TOKEN: ${{ secrets.NPM_AUTH_TOKEN }}
+          TIPTAP_REGISTERY_TOKEN: ${{ secrets.TIPTAP_REGISTERY_TOKEN }}
+
+      # Build application to generate sourcemaps
+      - name: Build application
+        id: build
+        run: |
+          export NODE_OPTIONS="--max-old-space-size=8192"
+          npm run build
+        env:
+          DIRECT_URL: ${{ secrets.DIRECT_URL }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+
+      # Save server sourcemaps as an artifact
+      - name: Upload server sourcemaps
+        if: success() && steps.build.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: server-sourcemaps
+          path: server-build/**/*.map
+          retention-days: 1
+
+      - name: Upload client sourcemaps
+        if: success() && steps.build.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: client-sourcemaps
+          path: build/client/assets/**/*.map
+          retention-days: 1
+
+      # Deploy to Fly.io
       - uses: superfly/flyctl-actions/setup-flyctl@master
       - name: Deploy to Fly.io
+        id: deploy
         run: |
-          flyctl deploy --remote-only --build-arg NPM_AUTH_TOKEN=${NPM_AUTH_TOKEN} --build-arg DIRECT_URL=${DIRECT_URL} --build-arg DATABASE_URL=${DATABASE_URL} --build-arg TIPTAP_REGISTERY_TOKEN=${TIPTAP_REGISTERY_TOKEN}
+          flyctl deploy --remote-only --build-arg NPM_AUTH_TOKEN=${NPM_AUTH_TOKEN} --build-arg DIRECT_URL=${DIRECT_URL} --build-arg DATABASE_URL=${DATABASE_URL} --build-arg TIPTAP_REGISTERY_TOKEN=${TIPTAP_REGISTERY_TOKEN} --build-arg REVISION=${GIT_REVISION} --image-label ${GIT_REVISION}
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
           DIRECT_URL: ${{ secrets.DIRECT_URL }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           NPM_AUTH_TOKEN: ${{ secrets.NPM_AUTH_TOKEN }}
           TIPTAP_REGISTERY_TOKEN: ${{ secrets.TIPTAP_REGISTERY_TOKEN }}
+          GIT_REVISION: ${{ github.sha }}
+
+      - name: Download artifacts and upload server sourcemaps to AppSignal
+        if:
+          success() && steps.build.outcome == 'success' && steps.deploy.outcome
+          == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: server-sourcemaps
+      - shell: bash
+        run: |
+          echo "Uploading server sourcemaps to AppSignal..."
+          find server-build -name "*.map" -type f -exec \
+            sh -c 'js_file="${1%.map}"; js_file="${js_file#server-build/}"; \
+            echo "js_file: $js_file"; \
+            server_path="/app/build/server/$js_file"; \
+            echo "Uploading sourcemap for $server_path"; \
+            curl -k -X POST -H "Content-Type: multipart/form-data" \
+              -F "name[]=$server_path" \
+              -F "revision=${GIT_REVISION}" \
+              -F "file=@$1" \
+              "https://appsignal.com/api/sourcemaps?push_api_key=${APPSIGNAL_API_KEY}&app_name=Localista&environment=production"' \
+            sh {} \;
+        env:
+          APPSIGNAL_API_KEY: ${{ secrets.APPSIGNAL_API_KEY }}
+          GIT_REVISION: ${{ github.sha }}
+
+      - name: Download and upload client sourcemaps to AppSignal
+        if:
+          success() && steps.build.outcome == 'success' && steps.deploy.outcome
+          == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: client-sourcemaps
+      - shell: bash
+        run: |
+          echo "Uploading client sourcemaps to AppSignal..."
+          find build/client/assets -name "*.map" -type f -exec \
+            sh -c 'js_file="${1%.map}"; \
+            # Extract the base filename without the path
+            base_name=$(basename "$js_file"); \
+            echo "base_name: $base_name"; \
+            # The URL should match how the asset is served in production
+            public_path="https://app.localista.ai/assets/$base_name"; \
+            echo "Uploading sourcemap for $public_path"; \
+            curl -k -X POST -H "Content-Type: multipart/form-data" \
+              -F "name[]=$public_path" \
+              -F "revision=${GIT_REVISION}" \
+              -F "file=@$1" \
+              "https://appsignal.com/api/sourcemaps?push_api_key=${APPSIGNAL_API_KEY}&app_name=Localista&environment=production"' \
+            sh {} \;
+        env:
+          APPSIGNAL_API_KEY: ${{ secrets.APPSIGNAL_API_KEY }}
+          GIT_REVISION: ${{ github.sha }}
+
       - uses: rtCamp/action-slack-notify@v2
         if: always()
         env:
@@ -31,8 +132,9 @@ jobs:
           SLACK_COLOR: ${{ job.status }}
           SLACK_USERNAME: Localista
           SLACK_ICON: https://res.cloudinary.com/dkslekzyh/image/upload/v1729669509/Group_427321454_s4miad.png
+
       - name: Send deploy marker to AppSignal
-        if: success()
+        if: success() && steps.deploy.outcome == 'success'
         env:
           APPSIGNAL_API_KEY: ${{ secrets.APPSIGNAL_API_KEY }}
           GIT_REVISION: ${{ github.sha }}

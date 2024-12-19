@@ -1,0 +1,1124 @@
+import {getFormProps, getInputProps, useForm} from '@conform-to/react'
+import {getZodConstraint, parseWithZod} from '@conform-to/zod'
+import {invariantResponse} from '@epic-web/invariant'
+import {Channel, CustomerIoRegion, type EventConfig, Rsvp} from '@prisma/client'
+import {render} from '@react-email/render'
+import {
+	type ActionFunctionArgs,
+	type LoaderFunctionArgs,
+	type MetaFunction,
+	redirect,
+} from '@remix-run/node'
+import {useActionData, useLoaderData} from '@remix-run/react'
+import {RegionEU, RegionUS, TrackClient} from 'customerio-node'
+import {isAfter} from 'date-fns'
+import {toZonedTime} from 'date-fns-tz'
+import {convert} from 'html-to-text'
+import {parseAsInteger, useQueryState} from 'nuqs'
+import * as QrCode from 'qrcode'
+import {useEffect} from 'react'
+import {z, type ZodTypeAny} from 'zod'
+import coverAssetUrl from '~/assets/images/cover.png?url'
+import BackLink from '~/components/backlink'
+import {
+	HARMONY_HOME_CLIENT_ID,
+	HARMONY_HOME_TEST_EVENT_ID,
+	RsvpEmail,
+} from '~/components/emails/rsvp_email'
+import {Form} from '~/components/forms'
+import {H1} from '~/components/h1'
+import {Button} from '~/components/ui/button'
+import CardFrame from '~/components/ui/card_frame'
+import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
+import {setAppsignalError} from '~/utils/appsignal.server'
+import {getUser} from '~/utils/auth.server'
+import {EmailSchema, NameSchema} from '~/utils/auth_schemas'
+import {getContrastingColor, shiftHexColor} from '~/utils/colors'
+import {registrationStorage} from '~/utils/cookies/registration.server'
+import {redirectWithToast} from '~/utils/cookies/toast.server'
+import {prisma} from '~/utils/db.server'
+import {sendEmail} from '~/utils/email.server'
+import {sendEmail as sendEmailEngine} from '~/utils/email_engine.server'
+import {createCalendarEvent} from '~/utils/event.server'
+import {formatAddress} from '~/utils/event_address'
+import {getEventConfigComponentProps} from '~/utils/event_config'
+import {validatePostRequest} from '~/utils/forms.server'
+import {cn, getEventPublicUrl, getLocaleFromRequest} from '~/utils/misc'
+import {getData} from '~/utils/response.server'
+import RegistrationFormField from '../$id+/pages+/__registration_form_builder__+/field'
+
+interface RelativeFontSizeValue {
+	toTailwindCn: string
+	toPX: number
+}
+
+export interface RelativeFontSizeValues {
+	smaller: RelativeFontSizeValue
+	normal: RelativeFontSizeValue
+	larger: RelativeFontSizeValue
+}
+
+export type EventConfigWithoutId = Omit<EventConfig, 'id' | 'eventId'>
+
+export const RelativeFontSizeValuesByType: Record<
+	'title' | 'accent' | 'text',
+	RelativeFontSizeValues
+> = {
+	title: {
+		smaller: {
+			toTailwindCn: '!text-lg',
+			toPX: 18,
+		},
+		normal: {
+			toTailwindCn: '!text-2xl',
+			toPX: 24,
+		},
+		larger: {
+			toTailwindCn: '!text-5xl',
+			toPX: 48,
+		},
+	},
+	accent: {
+		smaller: {
+			toTailwindCn: '!text-sm',
+			toPX: 14,
+		},
+		normal: {
+			toTailwindCn: '!text-base',
+			toPX: 16,
+		},
+		larger: {
+			toTailwindCn: '!text-2xl',
+			toPX: 24,
+		},
+	},
+	text: {
+		smaller: {
+			toTailwindCn: '!text-xs',
+			toPX: 12,
+		},
+		normal: {
+			toTailwindCn: '!text-base',
+			toPX: 16,
+		},
+		larger: {
+			toTailwindCn: '!text-xl',
+			toPX: 20,
+		},
+	},
+}
+
+export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
+	const parentMeta = matches
+		.flatMap(match => (match.id === 'root' ? (match.meta ?? []) : []))
+		.filter(
+			meta =>
+				!('title' in meta) &&
+				'name' in meta &&
+				![
+					'og:title',
+					'og:description',
+					'description',
+					'og:image',
+					'og:url',
+				].includes(meta.name as string),
+		)
+
+	return [
+		...parentMeta,
+		{
+			title: `${data?.event ? data.event.title : 'Not Found'} | Localista`,
+		},
+		{
+			name: 'og:title',
+			property: 'og:title',
+			content: `${data?.event ? data.event.title : 'Not Found'} | Localista`,
+		},
+		{
+			name: 'description',
+			property: 'description',
+			content: convert(
+				data?.event.description ||
+					'Localista is a CDP that combines AI, intelligent automation and proprietary access to data to generate immediate business value and significant ROI improvements for our customers.',
+			),
+		},
+		{
+			name: 'og:description',
+			property: 'og:description',
+			content: convert(
+				data?.event.description ||
+					'Localista is a CDP that combines AI, intelligent automation and proprietary access to data to generate immediate business value and significant ROI improvements for our customers.',
+			),
+		},
+		{
+			name: 'og:url',
+			property: 'og:url',
+			content: `${data?.event.client.slug ? `https://${data.event.client.slug}.localista.ai` : 'https://app.localista.ai'}/events/p/${data?.event.id}`,
+		},
+		{
+			name: 'og:image',
+			property: 'og:image',
+			content: data?.event.image?.variants[0]?.url || coverAssetUrl,
+		},
+	]
+}
+
+type BaseFieldNames = 'firstName' | 'lastName' | 'email' | 'rsvp' | 'token'
+
+type FormFieldPrimitive = {
+	name: BaseFieldNames | string
+	required: boolean
+}
+
+type FormStepPrimitive = {
+	fields: FormFieldPrimitive[]
+}
+
+const mapFieldToZod = (field: FormFieldPrimitive) => {
+	let schema
+
+	switch (field.name) {
+		case 'firstName':
+			schema = NameSchema
+		case 'lastName':
+			schema = NameSchema
+		case 'email':
+			schema = EmailSchema
+			break
+		case 'birthdate':
+			schema = z.string().refine(val => !isNaN(Date.parse(val)), 'Invalid date')
+			break
+		case 'rsvp':
+			schema = z.nativeEnum(Rsvp)
+		default:
+			schema = z.string()
+	}
+
+	return field.required ? schema : schema.optional()
+}
+const BaseSchema = z.object({
+	firstName: NameSchema,
+	lastName: NameSchema,
+	email: z.string().email('Invalid email address'),
+	rsvp: z.nativeEnum(Rsvp),
+	token: z.string().optional(),
+})
+
+function generateSchema(steps?: FormStepPrimitive[]) {
+	const dynamicFields: Record<string, ReturnType<typeof mapFieldToZod>> = {}
+
+	steps?.forEach(step => {
+		step.fields.forEach(field => {
+			dynamicFields[field.name] = mapFieldToZod(field)
+		})
+	})
+
+	return z.object({
+		...dynamicFields,
+		...BaseSchema.shape,
+	}) as z.ZodObject<typeof BaseSchema.shape & {[key: string]: ZodTypeAny}>
+}
+
+export async function action({request, params}: ActionFunctionArgs) {
+	try {
+		const {id} = params
+		invariantResponse(id, 'Event ID missing', {status: 400})
+		const formData = await validatePostRequest(request)
+
+		const event = await prisma.event.findUnique({
+			where: {id},
+			select: {
+				id: true,
+				title: true,
+				description: true,
+				startDate: true,
+				endDate: true,
+				timezone: true,
+				capacity: true,
+				externalLandingPageUrl: true,
+				user: {
+					select: {
+						firstName: true,
+						lastName: true,
+						email: true,
+					},
+				},
+				address: {
+					select: {
+						street: true,
+						street2: true,
+						city: true,
+						state: true,
+						postalCode: true,
+						country: true,
+						latitude: true,
+						longitude: true,
+					},
+				},
+				_count: {select: {guests: true}},
+				client: {
+					select: {
+						id: true,
+						defaultEmailAccount: {
+							select: {
+								accountId: true,
+								email: true,
+								user: {
+									select: {
+										firstName: true,
+										lastName: true,
+									},
+								},
+							},
+						},
+						slug: true,
+						customerIoApiKey: true,
+						customerIoSiteId: true,
+						customerIoRegion: true,
+						customerIoEnabled: true,
+					},
+				},
+				image: {
+					select: {
+						id: true,
+						variants: {
+							select: {
+								url: true,
+							},
+						},
+					},
+				},
+				form: {
+					select: {
+						id: true,
+						submitButtonText: true,
+						redirectTo: true,
+						steps: {
+							select: {
+								id: true,
+								number: true,
+								title: true,
+								subTitle: true,
+								fields: {
+									select: {
+										id: true,
+										order: true,
+										type: true,
+										name: true,
+										placeholder: true,
+										label: true,
+										base: true,
+										labelHidden: true,
+										required: true,
+									},
+								},
+							},
+							orderBy: {
+								number: 'asc',
+							},
+						},
+					},
+				},
+			},
+		})
+		invariantResponse(event, 'Event not found', {status: 404})
+		const redirectUrl = event.form?.redirectTo ?? `/events/p/${event.id}`
+
+		const FormSchema = generateSchema(event.form?.steps)
+		const submission = parseWithZod(formData, {schema: FormSchema})
+
+		if (submission.status !== 'success') {
+			return await getData({
+				status: 'error',
+				result: submission.reply(),
+				toast: {
+					description: 'Please check your submission and try again',
+				},
+			})
+		}
+
+		const data = submission.value as z.infer<typeof BaseSchema> & {
+			[key: string]: string | undefined
+		}
+
+		const email = data.email.trim().toLowerCase()
+		const initialGuest = data.token
+			? await prisma.guest.findFirst({
+					where: {token: data.token, eventId: id},
+					select: {
+						id: true,
+						token: true,
+						contact: {select: {firstName: true}},
+					},
+				})
+			: email
+				? await prisma.guest.findFirst({
+						where: {contact: {email}, eventId: id},
+						select: {
+							id: true,
+							token: true,
+							contact: {select: {firstName: true}},
+						},
+					})
+				: null
+
+		invariantResponse(event, 'Event not found', {status: 404})
+
+		const soldOut =
+			!initialGuest &&
+			event.capacity !== null &&
+			event._count.guests >= event.capacity
+		if (soldOut)
+			return getData({
+				status: 'success',
+				statusCode: 403,
+				result: submission.reply(),
+				toast: {description: 'This event is sold out'},
+			})
+
+		const now = toZonedTime(new Date(), event.timezone)
+		const endDate = toZonedTime(event.endDate, event.timezone)
+		const past = isAfter(now, endDate)
+		if (past)
+			return await getData({
+				status: 'error',
+				statusCode: 403,
+				toast: {
+					description: 'This event has ended',
+				},
+			})
+
+		const registrationSession = await registrationStorage.getSession(
+			request.headers.get('cookie'),
+		)
+
+		const {client} = event
+		const cio =
+			client.customerIoApiKey &&
+			client.customerIoSiteId &&
+			client.customerIoRegion &&
+			client.customerIoEnabled
+				? new TrackClient(client.customerIoSiteId, client.customerIoApiKey, {
+						region:
+							client.customerIoRegion === CustomerIoRegion.EU
+								? RegionEU
+								: RegionUS,
+					})
+				: null
+
+		const eventContent = await createCalendarEvent({
+			id: event.id,
+			title: event.title,
+			description: event.description || '',
+			location: event.address ? formatAddress(event.address) : '',
+			startTime: event.startDate,
+			endTime: event.endDate,
+			organizer: {
+				name: `${event.user.firstName} ${event.user.lastName}`,
+				email: event.user.email,
+			},
+			status: 'CONFIRMED',
+			geo:
+				event.address?.latitude && event.address?.longitude
+					? {
+							lat: event.address.latitude,
+							lon: event.address.longitude,
+						}
+					: undefined,
+		})
+		const french =
+			event.client.id === HARMONY_HOME_CLIENT_ID ||
+			event.id === HARMONY_HOME_TEST_EVENT_ID
+
+		const subject =
+			data.rsvp === Rsvp.YES
+				? french
+					? 'Confirmation de votre RSVP'
+					: 'Registration Confirmation'
+				: french
+					? 'Nous espérons vous recevoir'
+					: 'Hope you can make it'
+		if (initialGuest?.id) {
+			await prisma.guest.update({
+				where: {id: initialGuest.id, eventId: event.id},
+				data: {
+					rsvp: data.rsvp,
+					rsvpedAt: new Date(),
+				},
+			})
+
+			registrationSession.set(event.id, 'registered')
+			cio
+				?.identify(initialGuest.id, {
+					email: data.email,
+					first_name: data.firstName,
+					last_name: data.lastName,
+				})
+				.then(() => {
+					cio?.track(initialGuest.id, {
+						name: 'rsvp',
+						data: {
+							event_id: event.id,
+							event_name: event.title,
+							rsvp: data.rsvp,
+						},
+					})
+				})
+
+			const qrcode =
+				data.rsvp === Rsvp.YES ? await QrCode.toDataURL(initialGuest.id) : null
+
+			if (client.defaultEmailAccount?.email) {
+				const html = render(
+					<RsvpEmail
+						rsvp={data.rsvp}
+						event={event}
+						token={initialGuest.token}
+						qrCodeUrl={qrcode}
+					/>,
+				)
+				const text = render(
+					<RsvpEmail
+						rsvp={data.rsvp}
+						event={event}
+						token={initialGuest.token}
+						qrCodeUrl={qrcode}
+					/>,
+					{plainText: true},
+				)
+				await sendEmailEngine({
+					accountId: client.defaultEmailAccount.accountId,
+					from: {
+						name: `${client.defaultEmailAccount.user.firstName} ${client.defaultEmailAccount.user.lastName}`,
+						address: client.defaultEmailAccount.email,
+					},
+					to: {
+						name: `${data.firstName} ${data.lastName}`,
+						address: data.email,
+					},
+					subject,
+					html,
+					text,
+					attachments:
+						data.rsvp === Rsvp.YES
+							? [
+									{
+										filename: 'event.ics',
+										content: eventContent,
+										contentType: 'text/calendar',
+										contentDisposition: 'attachment',
+									},
+								]
+							: [],
+				})
+			} else {
+				await sendEmail({
+					to: data.email,
+					subject,
+					attachments:
+						data.rsvp === Rsvp.YES
+							? [
+									{
+										filename: 'event.ics',
+										content: eventContent,
+									},
+								]
+							: [],
+					react: (
+						<RsvpEmail
+							rsvp={data.rsvp}
+							event={event}
+							token={initialGuest.token}
+							qrCodeUrl={qrcode}
+						/>
+					),
+				})
+			}
+
+			return await redirectWithToast(
+				redirectUrl,
+				{
+					status: 'success',
+					title: 'Thank you for registering',
+					description:
+						data.rsvp === Rsvp.YES
+							? "We can't wait to see you at the event!"
+							: 'We hope to see you at the event',
+				},
+				{
+					headers: {
+						'Set-cookie':
+							await registrationStorage.commitSession(registrationSession),
+					},
+				},
+			)
+		}
+
+		const contact = await prisma.contact.upsert({
+			where: {
+				clientId_email: {clientId: event?.client.id, email: data.email},
+			},
+			create: {
+				firstName: data.firstName,
+				lastName: data.lastName,
+				email: data.email,
+				clientId: event?.client.id,
+			},
+			update: {
+				firstName: data.firstName,
+				lastName: data.lastName,
+			},
+			select: {
+				id: true,
+			},
+		})
+		const guest = await prisma.guest.upsert({
+			where: {
+				eventId_contactId: {
+					eventId: event.id,
+					contactId: contact.id,
+				},
+			},
+			create: {
+				eventId: event.id,
+				contactId: contact.id,
+				rsvp: data.rsvp,
+				channel: Channel.EMAIL,
+				rsvpedAt: new Date(),
+			},
+			update: {
+				rsvp: data.rsvp,
+				channel: Channel.EMAIL,
+				rsvpedAt: new Date(),
+			},
+			select: {id: true, token: true},
+		})
+		registrationSession.set(event.id, 'registered')
+		const qrcode =
+			data.rsvp === Rsvp.YES ? await QrCode.toDataURL(guest.id) : null
+
+		if (client.defaultEmailAccount?.email) {
+			const html = render(
+				<RsvpEmail
+					rsvp={data.rsvp}
+					event={event}
+					token={guest.token}
+					qrCodeUrl={qrcode}
+				/>,
+			)
+			const text = render(
+				<RsvpEmail
+					rsvp={data.rsvp}
+					event={event}
+					token={guest.token}
+					qrCodeUrl={qrcode}
+				/>,
+				{plainText: true},
+			)
+			await sendEmailEngine({
+				accountId: client.defaultEmailAccount.accountId,
+				from: {
+					name: `${client.defaultEmailAccount.user.firstName} ${client.defaultEmailAccount.user.lastName}`,
+					address: client.defaultEmailAccount.email,
+				},
+				to: {
+					name: `${data.firstName} ${data.lastName}`,
+					address: data.email,
+				},
+				subject: 'Registration Confirmation',
+				html,
+				text,
+				attachments:
+					data.rsvp === Rsvp.YES
+						? [
+								{
+									filename: 'event.ics',
+									content: eventContent,
+									contentType: 'text/calendar',
+									contentDisposition: 'attachment',
+								},
+							]
+						: [],
+			})
+		} else {
+			await sendEmail({
+				to: data.email,
+				subject: 'Registration Confirmation',
+				attachments:
+					data.rsvp === Rsvp.YES
+						? [
+								{
+									filename: 'event.ics',
+									content: eventContent,
+								},
+							]
+						: [],
+				react: (
+					<RsvpEmail
+						rsvp={data.rsvp}
+						event={event}
+						token={guest.token}
+						qrCodeUrl={qrcode}
+					/>
+				),
+			})
+		}
+
+		cio
+			?.identify(guest.id, {
+				email: data.email,
+				first_name: data.firstName,
+				last_name: data.lastName,
+			})
+			.then(() => {
+				cio?.track(guest.id, {
+					name: 'rsvp',
+					data: {
+						event_id: event.id,
+						event_name: event.title,
+						rsvp: data.rsvp,
+					},
+				})
+			})
+
+		return await redirectWithToast(
+			redirectUrl,
+			{
+				status: 'success',
+				title: 'Thank you for registering',
+				description:
+					data.rsvp === Rsvp.YES
+						? "We can't wait to see you at the event!"
+						: 'We hope to see you at the event',
+			},
+			{
+				headers: {
+					'Set-cookie':
+						await registrationStorage.commitSession(registrationSession),
+				},
+			},
+		)
+	} catch (error) {
+		if (error instanceof Response) throw error
+		setAppsignalError(error, {
+			message: 'registration form action error',
+			category: 'registration',
+		})
+		return await getData({
+			status: 'error',
+			toast: {
+				title: 'Something went wrong',
+				description: "We couldn't register you for this event",
+			},
+			headers: [{}],
+		})
+	}
+}
+
+export async function loader({request, params}: LoaderFunctionArgs) {
+	const id = params.id
+	const user = await getUser(request)
+	const locale = getLocaleFromRequest(request)
+	const url = new URL(request.url)
+	const subdomain = url.hostname.split('.')[0]
+	invariantResponse(id, 'Event ID required', {status: 400})
+
+	const event = await prisma.event.findUnique({
+		where: {id, ...(user ? {} : {draft: false})},
+		select: {
+			id: true,
+			title: true,
+			startDate: true,
+			capacity: true,
+			endDate: true,
+			timezone: true,
+			description: true,
+			externalLandingPageUrl: true,
+			externalRsvpUrl: true,
+			draft: true,
+			cancelledAt: true,
+			user: {
+				select: {
+					firstName: true,
+					lastName: true,
+				},
+			},
+			address: {
+				select: {
+					street: true,
+					street2: true,
+					city: true,
+					state: true,
+					postalCode: true,
+					country: true,
+					latitude: true,
+					longitude: true,
+				},
+			},
+			guests: {
+				select: {
+					id: true,
+					rsvp: true,
+					contact: {
+						select: {
+							firstName: true,
+							lastName: true,
+							image: {
+								select: {
+									id: true,
+									variants: {
+										select: {
+											url: true,
+										},
+									},
+								},
+							},
+						},
+					},
+				},
+				where: {
+					rsvp: Rsvp.YES,
+				},
+			},
+			image: {
+				select: {
+					id: true,
+					variants: {
+						select: {
+							url: true,
+						},
+					},
+				},
+			},
+			client: {
+				select: {
+					id: true,
+					name: true,
+					slug: true,
+				},
+			},
+			eventConfig: {
+				select: {
+					titleColor: true,
+					titleFont: true,
+					titleFontSize: true,
+					accentColor: true,
+					accentFont: true,
+					accentFontSize: true,
+					textColor: true,
+					textFont: true,
+					textFontSize: true,
+					btnColor: true,
+					bgColor: true,
+					showAttendance: true,
+				},
+			},
+			form: {
+				select: {
+					id: true,
+					submitButtonText: true,
+					redirectTo: true,
+					steps: {
+						select: {
+							id: true,
+							number: true,
+							title: true,
+							subTitle: true,
+							fields: {
+								select: {
+									id: true,
+									order: true,
+									type: true,
+									name: true,
+									placeholder: true,
+									label: true,
+									base: true,
+									labelHidden: true,
+									required: true,
+								},
+							},
+						},
+						orderBy: {
+							number: 'asc',
+						},
+					},
+				},
+			},
+		},
+	})
+	invariantResponse(event, 'Event not found', {status: 404})
+
+	const registrationSession = await registrationStorage.getSession(
+		request.headers.get('cookie'),
+	)
+	const registered = registrationSession.get(event.id) === 'registered'
+
+	if (registered && !(user && user.client.id === event.client.id)) {
+		return await redirectWithToast(`/events/p/${event.id}`, {
+			status: 'warning',
+			title: 'Already Registered',
+			description: 'You are already registered for this event',
+		})
+	}
+
+	if (
+		process.env.NODE_ENV === 'production' &&
+		subdomain !== event.client.slug
+	) {
+		throw redirect(
+			getEventPublicUrl({
+				eventId: event.id,
+				clientSlug: event.client.slug,
+				externalUrl: event.externalLandingPageUrl,
+			}),
+		)
+	}
+
+	return {
+		id,
+		user,
+		registered,
+		event,
+		locale,
+	}
+}
+
+export default function Register() {
+	const {event, registered} = useLoaderData<typeof loader>()
+	const eventConfig = event.eventConfig
+	const form = event.form
+	const FormSchema = generateSchema(form?.steps)
+	const [formStepNumber, setFormStepNumber] = useQueryState(
+		'step',
+		parseAsInteger,
+	)
+
+	const actionData = useActionData<typeof action>()
+
+	useEffect(() => {
+		if (actionData?.status === 'error') {
+			setFormStepNumber(null)
+		}
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [actionData])
+
+	const [conformForm, conformFields] = useForm({
+		lastResult: actionData?.status === 'error' ? actionData?.result : undefined,
+		constraint: getZodConstraint(FormSchema),
+		onValidate({formData}) {
+			return parseWithZod(formData, {schema: FormSchema})
+		},
+		shouldValidate: 'onBlur',
+		shouldRevalidate: 'onInput',
+	})
+
+	const titleEventConfigProps = getEventConfigComponentProps({
+		type: 'title',
+		eventConfig,
+	})
+
+	const headerEventConfigProps = getEventConfigComponentProps({
+		type: 'header',
+		eventConfig,
+	})
+
+	const buttonEventConfigProps = getEventConfigComponentProps({
+		type: 'button',
+		eventConfig,
+	})
+
+	return form ? (
+		<CardFrame bgColor={eventConfig?.bgColor}>
+			<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-y-2">
+				<BackLink
+					to={`/events/p/${event.id}`}
+					className={cn({'hover:opacity-85': eventConfig?.bgColor})}
+					style={{
+						color: eventConfig?.bgColor
+							? getContrastingColor(eventConfig.bgColor)
+							: '',
+					}}
+				>
+					Back to Event Page
+				</BackLink>
+				<p
+					className="sm:text-center font-heading text-sm text-secondary"
+					style={{
+						color: eventConfig?.bgColor
+							? getContrastingColor(eventConfig.bgColor)
+							: '',
+					}}
+				>
+					{event.title} - Registration
+				</p>
+			</div>
+
+			<Form {...getFormProps(conformForm)} method="POST">
+				{form.steps.length > 1 ? (
+					<div className="w-full flex items-center justify-center gap-x-6 mt-2">
+						{form.steps.map(step => (
+							<Tooltip key={`form-step-button-${step.id}`}>
+								<TooltipTrigger asChild>
+									<button
+										type="button"
+										className={cn(
+											'relative size-6 rounded-full border-2 border-primary after:bg-inherit text-secondary',
+											{
+												"after:content-[''] after:absolute after:w-7 after:h-[2px] after:right-0 after:top-1/2 after:-translate-y-1/2 after:translate-x-full":
+													step.number < form.steps.length,
+												'bg-inherit after:bg-inherit !border-transparent text-white':
+													step.number < (formStepNumber ?? 1),
+											},
+											(formStepNumber ?? 1) === step.number
+												? 'bg-primary !border-transparent text-white'
+												: '',
+										)}
+										onClick={() => setFormStepNumber(step.number)}
+										style={{
+											backgroundColor:
+												(formStepNumber ?? 1) === step.number ||
+												step.number < (formStepNumber ?? 1)
+													? eventConfig?.accentColor
+													: '',
+											borderColor: eventConfig?.accentColor,
+											color:
+												((formStepNumber ?? 1) === step.number ||
+													step.number < (formStepNumber ?? 1)) &&
+												eventConfig?.accentColor
+													? getContrastingColor(eventConfig.accentColor, 'high')
+													: eventConfig?.bgColor
+														? getContrastingColor(eventConfig.bgColor, 'low')
+														: '',
+										}}
+									>
+										{step.number}
+									</button>
+								</TooltipTrigger>
+								<TooltipContent>Go to step {step.number}</TooltipContent>
+							</Tooltip>
+						))}
+					</div>
+				) : null}
+				{form.steps.map(step => (
+					<div
+						key={`step-fields-${step.id}`}
+						className={cn('flex flex-col gap-y-2 my-4', {
+							hidden: step.number !== (formStepNumber ?? 1),
+						})}
+					>
+						<H1
+							className={cn(titleEventConfigProps.className, 'font-unbounded')}
+							{...titleEventConfigProps.props}
+						>
+							{step.title}
+						</H1>
+						<h2
+							className="text-lg font-unbounded"
+							{...titleEventConfigProps.props}
+						>
+							{step.subTitle}
+						</h2>
+						<div id={`step-${step.number}-fields`}>
+							{step.fields
+								.sort((a, b) => a.order - b.order)
+								.map(field => (
+									<RegistrationFormField
+										field={field}
+										errors={conformFields[field.name].errors}
+										key={`field-${field.id}`}
+										inputProps={{
+											style: {
+												color: eventConfig?.textColor,
+												backgroundColor: eventConfig?.bgColor
+													? shiftHexColor(eventConfig.bgColor)
+													: '',
+												borderColor: eventConfig?.bgColor
+													? shiftHexColor(eventConfig.bgColor, 50)
+													: '',
+											},
+											...getInputProps(conformFields[field.name], {
+												type:
+													field.name === 'birthdate'
+														? 'date'
+														: field.name === 'rsvp'
+															? 'hidden'
+															: 'text',
+											}),
+										}}
+										labelProps={{
+											...headerEventConfigProps.props,
+										}}
+										mode="default"
+									/>
+								))}
+						</div>
+						<div className="mt-6">
+							{step.number < form.steps.length ? (
+								<Button
+									type="button"
+									className={cn(
+										buttonEventConfigProps.className,
+										'w-full !mb-0',
+									)}
+									onClick={() => {
+										if ((formStepNumber ?? 1) + 1 <= form.steps.length) {
+											setFormStepNumber((formStepNumber ?? 1) + 1)
+										}
+									}}
+									{...{
+										...buttonEventConfigProps.props,
+										style: {
+											...buttonEventConfigProps.props.style,
+											color: eventConfig?.btnColor
+												? getContrastingColor(eventConfig.btnColor)
+												: '',
+										},
+									}}
+								>
+									Next step
+								</Button>
+							) : step.number === form.steps.length ? (
+								<div className="flex flex-col sm:flex-row sm:items-center gap-2">
+									<Button
+										type="submit"
+										disabled={registered}
+										className={cn(
+											buttonEventConfigProps.className,
+											'flex-1 sm:order-2',
+											{'opacity-50': registered},
+										)}
+										{...{
+											...buttonEventConfigProps.props,
+											style: {
+												...buttonEventConfigProps.props.style,
+												color: eventConfig?.btnColor
+													? getContrastingColor(eventConfig.btnColor)
+													: '',
+											},
+										}}
+									>
+										{registered
+											? 'Already registered 😉'
+											: (form.submitButtonText ?? 'Submit')}
+									</Button>
+									{form.steps.length > 1 ? (
+										<Button
+											type="button"
+											variant="default"
+											className="flex-1"
+											onClick={() => {
+												setFormStepNumber((formStepNumber ?? 1) - 1)
+											}}
+										>
+											Previous step
+										</Button>
+									) : null}
+								</div>
+							) : null}
+						</div>
+					</div>
+				))}
+			</Form>
+		</CardFrame>
+	) : null
+}

@@ -1,4 +1,5 @@
 import {
+	Channel,
 	CustomFieldDataType,
 	type CustomField,
 	type Prisma,
@@ -9,8 +10,10 @@ import clsx, {type ClassValue} from 'clsx'
 import {isValid, parse} from 'date-fns'
 import {parseAcceptLanguage} from 'intl-parse-accept-language'
 // import {type FieldType} from 'jsforce'
+import * as chrono from 'chrono-node'
 import moment from 'moment-timezone'
 import pluralize from 'pluralize'
+import {parsePhoneNumber} from 'react-phone-number-input'
 import {twMerge} from 'tailwind-merge'
 import {type z} from 'zod'
 import {
@@ -256,7 +259,16 @@ export function castDate(value: string) {
 	return undefined
 }
 
-export function castValue(value: string) {
+export function castValue(value: string, type: string | null) {
+	if (
+		type === CustomFieldDataType.TEXT ||
+		type === CustomFieldDataType.EMAIL ||
+		type === CustomFieldDataType.URL ||
+		type === CustomFieldDataType.SELECT
+	) {
+		return value
+	}
+
 	if (
 		value.match(/^null$/i) ||
 		value.match(/^undefined$/i) ||
@@ -267,18 +279,32 @@ export function castValue(value: string) {
 		return ''
 	}
 
+	if (type === CustomFieldDataType.PHONE) {
+		return parsePhoneNumber(value)?.formatInternational() ?? value
+	}
+
 	const lowerCaseValue = value.toLowerCase()
-	if (lowerCaseValue === 'true' || lowerCaseValue === 'false') {
+	if (
+		lowerCaseValue === 'true' ||
+		lowerCaseValue === 'false' ||
+		type === CustomFieldDataType.BOOLEAN
+	) {
 		return lowerCaseValue === 'true'
 	}
 
-	if (!isNaN(Number(value)) && value.trim() !== '' && !value.startsWith('+')) {
+	if (
+		type === CustomFieldDataType.NUMBER &&
+		!isNaN(Number(value)) &&
+		value.trim() !== '' &&
+		!value.startsWith('+')
+	) {
 		return Number(value)
 	}
 
-	const parsedDate = castDate(value)
-	if (parsedDate) {
-		return parsedDate
+	if (type === CustomFieldDataType.DATETIME) {
+		return (
+			chrono.parseDate(value, {timezone: 'UTC'}) || castDate(value) || value
+		)
 	}
 
 	return value
@@ -520,10 +546,21 @@ export function getEventPublicUrl({
 	}
 
 	const domain =
-		process.env.NODE_ENV === 'development'
-			? `http://localhost:3001/events/p/${eventId}`
-			: `https://${clientSlug}.localista.ai/events/p/${eventId}`
+		process.env.NODE_ENV === 'production'
+			? `https://${clientSlug}.localista.ai/events/p/${eventId}`
+			: `http://localhost:3001/events/p/${eventId}`
 
 	const tokenParams = token ? new URLSearchParams({token}) : null
 	return [domain, tokenParams?.toString()].filter(Boolean).join('?')
+}
+
+export function sanitizeFilename(filename: string): string {
+	return filename
+		.replace(/[^a-zA-Z0-9._-]/g, '_')
+		.replace(/\s+/g, '_')
+		.toLowerCase()
+}
+
+export function isChannel(value: string): value is Channel {
+	return Object.values(Channel).includes(value as Channel)
 }

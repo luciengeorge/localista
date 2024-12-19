@@ -13,6 +13,7 @@ import {type JSONContent, Maily} from '@maily-to/render'
 import {useFetcher, useLoaderData} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {format} from 'date-fns'
+import {convert} from 'html-to-text'
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react'
 import {useSpinDelay} from 'spin-delay'
 import {
@@ -37,7 +38,8 @@ export function Communication({
 	communication: Awaited<LoaderReturnType['communications']>[number]
 	contact: Awaited<LoaderReturnType['selectedContact']>
 }) {
-	const {event, user, emailAccount} = useLoaderData<typeof campaignLoader>()
+	const {event, emailAccount, selectedGuest} =
+		useLoaderData<typeof campaignLoader>()
 	const [isEditing, setIsEditing] = useState(false)
 	const [previewHtml, setPreviewHtml] = useState<string>()
 	const fetcher = useFetcher<typeof communicationLoader>()
@@ -57,7 +59,7 @@ export function Communication({
 			firstName: contact?.firstName ?? '',
 			lastName: contact?.lastName ?? '',
 			eventName: event.title,
-			eventDescription: event.description ?? '',
+			eventDescription: convert(event.description ?? ''),
 			eventLocation: event.address
 				? formatAddress(event.address)
 				: 'No location provided',
@@ -65,6 +67,7 @@ export function Communication({
 				eventId: event.id,
 				externalUrl: event.externalLandingPageUrl,
 				clientSlug: event.client.slug,
+				token: selectedGuest?.token,
 			}),
 			eventStartDate: format(event.startDate, 'EEEE, MMMM d, yyyy'),
 			eventEndDate: format(event.endDate, 'EEEE, MMMM d, yyyy'),
@@ -82,6 +85,7 @@ export function Communication({
 			event.id,
 			event.startDate,
 			event.title,
+			selectedGuest?.token,
 		],
 	)
 
@@ -171,15 +175,21 @@ export function Communication({
 									<SentIcon className="size-5 text-gray-400" />
 									<span className="font-semibold">from</span>
 								</div>
-								<div className="flex items-center overflow-scroll">
-									<span className="shrink-0">{`${user.firstName} ${user.lastName}`}</span>
+								<div className="flex items-center overflow-auto">
 									{emailAccount?.email ? (
-										<div className="shrink-0 flex items-center text-sm">
-											<ArrowLeft01Icon className="size-4" type="standard" />
-											{emailAccount.email}
-											<ArrowRight01Icon className="size-4" type="standard" />
-										</div>
-									) : null}
+										<>
+											<span className="shrink-0">{`${emailAccount.user.firstName} ${emailAccount.user.lastName}`}</span>
+											<div className="shrink-0 flex items-center text-sm">
+												<ArrowLeft01Icon className="size-4" type="standard" />
+												{emailAccount.email}
+												<ArrowRight01Icon className="size-4" type="standard" />
+											</div>
+										</>
+									) : (
+										<span className="shrink-0 text-destructive">
+											Please connect an email account to send emails
+										</span>
+									)}
 								</div>
 							</div>
 							<div className="grid grid-cols-subgrid gap-x-3 col-span-full justify-start align-baseline mb-1">
@@ -232,11 +242,11 @@ export function Communication({
 								) : null}
 							</div>
 						</div>
-						<div className="rounded-lg bg-accent">
+						<div className="rounded-lg">
 							<iframe
 								title="Email Preview"
 								srcDoc={previewHtml}
-								className="grow shrink-0 mx-auto border my-2 rounded-lg bg-white"
+								className="grow shrink-0 mx-auto border my-2 rounded-lg bg-white w-full"
 								sandbox="allow-same-origin allow-scripts"
 								ref={ref}
 								onLoad={adjustSize}
