@@ -176,23 +176,17 @@ export async function action({request}: ActionFunctionArgs) {
 			const rows = JSON.parse(data.rows || '[]')
 			const parsedMatches = MatchesSchema.safeParse(matches)
 			const parsedRows = RowsSchema.safeParse(rows)
-			if (data.eventId) {
-				const event = await prisma.event.findUnique({
-					where: {
-						id: data.eventId,
-						clientId: client.id,
-					},
-					select: {id: true},
-				})
-				if (!event?.id) {
-					ctx.addIssue({
-						code: z.ZodIssueCode.custom,
-						message: 'You are not allowed to perform this action',
-						path: [''],
+
+			const event = data.eventId
+				? await prisma.event.findUnique({
+						where: {
+							id: data.eventId,
+							clientId: client.id,
+						},
+						select: {id: true},
 					})
-					return z.NEVER
-				}
-			}
+				: null
+
 			if (!parsedMatches.success) {
 				ctx.addIssue({
 					code: z.ZodIssueCode.custom,
@@ -270,7 +264,7 @@ export async function action({request}: ActionFunctionArgs) {
 			return {
 				contacts: parsedContacts.data,
 				redirectTo: data.redirectTo,
-				eventId: data.eventId,
+				eventId: !event ? undefined : data.eventId,
 			}
 		}),
 		async: true,
