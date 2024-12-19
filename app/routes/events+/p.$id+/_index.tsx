@@ -1,0 +1,345 @@
+import {invariantResponse} from '@epic-web/invariant'
+import {type EventConfig, Rsvp} from '@prisma/client'
+import {
+	type LoaderFunctionArgs,
+	type MetaFunction,
+	redirect,
+} from '@remix-run/node'
+import {useLoaderData} from '@remix-run/react'
+import {convert} from 'html-to-text'
+import {useEffect, useState} from 'react'
+import coverAssetUrl from '~/assets/images/cover.png?url'
+import {EventDetails} from '~/components/event_details'
+import CardFrame from '~/components/ui/card_frame'
+import {getUser} from '~/utils/auth.server'
+import {shiftHexColor} from '~/utils/colors'
+import {registrationStorage} from '~/utils/cookies/registration.server'
+import {prisma} from '~/utils/db.server'
+import {getEventPublicUrl, getLocaleFromRequest} from '~/utils/misc'
+import EventConfigForm from './__event_config_form'
+
+interface RelativeFontSizeValue {
+	toTailwindCn: string
+	toPX: number
+}
+
+export interface RelativeFontSizeValues {
+	smaller: RelativeFontSizeValue
+	normal: RelativeFontSizeValue
+	larger: RelativeFontSizeValue
+}
+
+export type EventConfigWithoutId = Omit<EventConfig, 'id' | 'eventId'>
+
+export const RelativeFontSizeValuesByType: Record<
+	'title' | 'accent' | 'text',
+	RelativeFontSizeValues
+> = {
+	title: {
+		smaller: {
+			toTailwindCn: '!text-lg',
+			toPX: 18,
+		},
+		normal: {
+			toTailwindCn: '!text-2xl',
+			toPX: 24,
+		},
+		larger: {
+			toTailwindCn: '!text-5xl',
+			toPX: 48,
+		},
+	},
+	accent: {
+		smaller: {
+			toTailwindCn: '!text-sm',
+			toPX: 14,
+		},
+		normal: {
+			toTailwindCn: '!text-base',
+			toPX: 16,
+		},
+		larger: {
+			toTailwindCn: '!text-2xl',
+			toPX: 24,
+		},
+	},
+	text: {
+		smaller: {
+			toTailwindCn: '!text-xs',
+			toPX: 12,
+		},
+		normal: {
+			toTailwindCn: '!text-base',
+			toPX: 16,
+		},
+		larger: {
+			toTailwindCn: '!text-xl',
+			toPX: 20,
+		},
+	},
+}
+
+export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
+	const parentMeta = matches
+		.flatMap(match => (match.id === 'root' ? (match.meta ?? []) : []))
+		.filter(
+			meta =>
+				!('title' in meta) &&
+				'name' in meta &&
+				![
+					'og:title',
+					'og:description',
+					'description',
+					'og:image',
+					'og:url',
+				].includes(meta.name as string),
+		)
+
+	return [
+		...parentMeta,
+		{
+			title: `${data?.event ? data.event.title : 'Not Found'} | Localista`,
+		},
+		{
+			name: 'og:title',
+			property: 'og:title',
+			content: `${data?.event ? data.event.title : 'Not Found'} | Localista`,
+		},
+		{
+			name: 'description',
+			property: 'description',
+			content: convert(
+				data?.event.description ||
+					'Localista is a CDP that combines AI, intelligent automation and proprietary access to data to generate immediate business value and significant ROI improvements for our customers.',
+			),
+		},
+		{
+			name: 'og:description',
+			property: 'og:description',
+			content: convert(
+				data?.event.description ||
+					'Localista is a CDP that combines AI, intelligent automation and proprietary access to data to generate immediate business value and significant ROI improvements for our customers.',
+			),
+		},
+		{
+			name: 'og:url',
+			property: 'og:url',
+			content: `${data?.event.client.slug ? `https://${data.event.client.slug}.localista.ai` : 'https://app.localista.ai'}/events/p/${data?.event.id}`,
+		},
+		{
+			name: 'og:image',
+			property: 'og:image',
+			content: data?.event.image?.variants[0]?.url || coverAssetUrl,
+		},
+	]
+}
+
+export async function loader({request, params}: LoaderFunctionArgs) {
+	const id = params.id
+	const user = await getUser(request)
+	const locale = getLocaleFromRequest(request)
+	const url = new URL(request.url)
+	const subdomain = url.hostname.split('.')[0]
+	invariantResponse(id, 'Invalid event ID', {status: 400})
+
+	const registrationSession = await registrationStorage.getSession(
+		request.headers.get('cookie'),
+	)
+	const registered = registrationSession.get(id) === 'registered'
+
+	const event = await prisma.event.findUnique({
+		where: {id, ...(user ? {} : {draft: false})},
+		select: {
+			id: true,
+			title: true,
+			startDate: true,
+			capacity: true,
+			endDate: true,
+			timezone: true,
+			description: true,
+			externalLandingPageUrl: true,
+			externalRsvpUrl: true,
+			draft: true,
+			cancelledAt: true,
+			user: {
+				select: {
+					firstName: true,
+					lastName: true,
+				},
+			},
+			address: {
+				select: {
+					street: true,
+					street2: true,
+					city: true,
+					state: true,
+					postalCode: true,
+					country: true,
+					latitude: true,
+					longitude: true,
+				},
+			},
+			guests: {
+				select: {
+					id: true,
+					rsvp: true,
+					contact: {
+						select: {
+							firstName: true,
+							lastName: true,
+							image: {
+								select: {
+									id: true,
+									variants: {
+										select: {
+											url: true,
+										},
+									},
+								},
+							},
+						},
+					},
+				},
+				where: {
+					rsvp: Rsvp.YES,
+				},
+			},
+			image: {
+				select: {
+					id: true,
+					variants: {
+						select: {
+							url: true,
+						},
+					},
+				},
+			},
+			client: {
+				select: {
+					id: true,
+					name: true,
+					slug: true,
+				},
+			},
+			eventConfig: {
+				select: {
+					titleColor: true,
+					titleFont: true,
+					titleFontSize: true,
+					accentColor: true,
+					accentFont: true,
+					accentFontSize: true,
+					textColor: true,
+					textFont: true,
+					textFontSize: true,
+					btnColor: true,
+					bgColor: true,
+					showAttendance: true,
+				},
+			},
+			form: {
+				select: {
+					id: true,
+				},
+			},
+		},
+	})
+	invariantResponse(event, 'Event not found', {status: 404})
+	const userInOrg = user !== null && event.client.id === user.client.id
+
+	if (event.draft && !userInOrg) throw new Response(null, {status: 404})
+
+	const recommendedFontNames = [
+		'Poppins',
+		'DM Sans',
+		'Roboto',
+		'Raleway',
+		'Urbanist',
+	]
+
+	const recommendedFonts = await prisma.fontInfo.findMany({
+		where: {family: {in: recommendedFontNames}},
+	})
+
+	if (
+		process.env.NODE_ENV === 'production' &&
+		subdomain !== event.client.slug
+	) {
+		throw redirect(
+			getEventPublicUrl({
+				eventId: event.id,
+				clientSlug: event.client.slug,
+				externalUrl: event.externalLandingPageUrl,
+			}),
+		)
+	}
+
+	return {
+		id,
+		user,
+		registered,
+		userInOrg,
+		event,
+		locale,
+		apiKey: process.env.GOOGLE_MAPS_API_KEY,
+		recommendedFonts,
+	}
+}
+
+export type PreviewEventConfig = {
+	titleColor: string
+	titleFont: string
+	titleFontSize: string
+	accentColor: string
+	accentFont: string
+	accentFontSize: string
+	textColor: string
+	textFont: string
+	textFontSize: string
+	btnColor: string
+	bgColor: string
+	showAttendance: boolean
+}
+
+export default function PublicEvent() {
+	const {event, userInOrg, recommendedFonts, registered} =
+		useLoaderData<typeof loader>()
+	const [eventConfig, setEventConfig] = useState(event.eventConfig)
+	const [previewEventConfig, setPreviewEventConfig] =
+		useState<PreviewEventConfig | null>(null)
+
+	useEffect(() => {
+		if (previewEventConfig) {
+			setEventConfig(previewEventConfig)
+		}
+	}, [previewEventConfig])
+
+	const bgColor = eventConfig?.bgColor
+	useEffect(() => {
+		if (bgColor) document.body.style.backgroundColor = shiftHexColor(bgColor)
+	}, [bgColor])
+
+	const [configFormOpen, setConfigFormOpen] = useState(false)
+
+	return (
+		<>
+			<EventConfigForm
+				event={event}
+				recommendedFonts={recommendedFonts}
+				setPreviewEventConfig={setPreviewEventConfig}
+				open={configFormOpen}
+				setOpen={setConfigFormOpen}
+				custom
+			/>
+			<CardFrame bgColor={eventConfig?.bgColor}>
+				<EventDetails
+					event={event}
+					eventConfig={eventConfig}
+					setConfigFormOpen={setConfigFormOpen}
+					userInOrg={userInOrg}
+					registered={registered}
+				/>
+			</CardFrame>
+		</>
+	)
+}

@@ -39,7 +39,7 @@ export function EventFloatingMenu({
 			<div
 				ref={ref}
 				className={cn(
-					'fixed z-10 bottom-0 sm:bottom-4 inset-x-0 flex justify-center',
+					'fixed z-10 bottom-0 md:bottom-4 inset-x-0 flex justify-center',
 					isMobile
 						? null
 						: state === 'collapsed'
@@ -60,14 +60,18 @@ export function EventFloatingMenu({
 							<MenubarMenu>
 								<MenubarTrigger asChild>
 									<Link
-										to={`/events/p/${eventId}`}
+										to={`/events/${eventId}/pages`}
 										prefetch="intent"
-										target="_blank"
-										className="flex flex-col items-center justify-center gap-1 text-center cursor-pointer flex-1"
+										className={cn(
+											'px-3 py-1 flex flex-col items-center justify-center gap-1 text-center cursor-pointer border rounded-sm border-transparent relative w-full',
+											pathname.includes('/pages')
+												? 'after:bg-primary after:absolute after:-bottom-1 after:inset-x-0 after:h-1 after:rounded-full'
+												: null,
+										)}
 									>
 										<PageIcon className="fill-primary size-10 sm:size-12" />
 										<span className="text-xs sm:text-sm">
-											Edit <br /> RSVP
+											Manage <br /> Pages
 										</span>
 									</Link>
 								</MenubarTrigger>

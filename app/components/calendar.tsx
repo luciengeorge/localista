@@ -1,5 +1,6 @@
 import {format} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
+import {shiftHexColor} from '~/utils/colors'
 import {cn} from '~/utils/misc'
 
 interface CalendarProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -7,6 +8,7 @@ interface CalendarProps extends React.HTMLAttributes<HTMLDivElement> {
 	tz: string
 	size?: 'sm' | 'md' | 'lg'
 	color?: string
+	bgColor?: string
 }
 
 export function Calendar({
@@ -15,6 +17,7 @@ export function Calendar({
 	size = 'md',
 	color,
 	className,
+	bgColor,
 	...props
 }: CalendarProps) {
 	const parsedDate = toZonedTime(date, tz)
@@ -29,30 +32,34 @@ export function Calendar({
 				},
 				className,
 			)}
-			style={color ? {borderColor: color} : {}}
+			style={{borderColor: bgColor ? shiftHexColor(bgColor, 30) : ''}}
 			{...props}
 		>
 			<div
 				className="w-full bg-primary rounded-t-md flex items-center justify-center"
-				style={color ? {backgroundColor: color} : {}}
+				style={{backgroundColor: bgColor ? shiftHexColor(bgColor, 30) : ''}}
 			>
 				<span
 					className={cn('font-semibold text-white', {
 						'!text-xs': size === 'sm' || size === 'md',
 						'!text-md': size === 'lg',
 					})}
+					style={{color: color ?? ''}}
 				>
 					{format(parsedDate, 'MMM').toUpperCase()}
 				</span>
 			</div>
-			<div className="flex items-center justify-center grow bg-accent rounded-b-lg">
+			<div
+				className="flex items-center justify-center grow bg-accent rounded-b-lg"
+				style={{backgroundColor: bgColor ? shiftHexColor(bgColor, 10) : ''}}
+			>
 				<span
 					className={cn('text-primary font-semibold', {
 						'!text-xs': size === 'sm',
 						'!text-base': size === 'md',
 						'!text-lg': size === 'lg',
 					})}
-					style={color ? {color: color} : {}}
+					style={{color: color ?? ''}}
 				>
 					{parsedDate.getDate()}
 				</span>

@@ -109,7 +109,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 			status: 200,
 			headers: await createToastHeaders({
 				status: 'success',
-				description: 'Event page has been updated. Refreshing...',
+				description: 'Event page has been updated.',
 			}),
 		},
 	)

@@ -30,7 +30,7 @@ export const schema = z.object({
 	AWS_ACCESS_KEY: z.string(),
 	AWS_SECRET_ACCESS_KEY: z.string(),
 	PASSCREATOR_API_KEY: z.string(),
-	RSVP_SECRET: z.string(),
+	REGISTRATION_SECRET: z.string(),
 	POSTHGOG_PROJECT_ID: z.string(),
 	TEMPLATE_SECRET: z.string(),
 	APPSIGNAL_PUSH_API_KEY: z.string(),

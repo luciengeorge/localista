@@ -1,6 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
 generator client {
   provider        = "prisma-client-js"
   previewFeatures = ["omitApi", "fullTextSearchPostgres", "relationJoins", "tracing", "driverAdapters", "typedSql", "postgresqlExtensions"]
@@ -391,6 +388,7 @@ model Event {
   updatedAt DateTime @updatedAt
 
   address        Address?
+  form           RegistrationForm?
   image          EventImage?
   guests         Guest[]
   templates      Template[]
@@ -401,6 +399,55 @@ model Event {
   @@index([clientId])
 }
 
+model RegistrationForm {
+  id        String  @id @default(cuid())
+
+  event     Event @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  eventId   String  @unique
+
+  isInitial Boolean @default(true)
+  steps FormStep[]
+  redirectTo String?
+  submitButtonText String?
+}
+
+
+model FormStep {
+  id        String  @id @default(cuid())
+
+  form RegistrationForm @relation(fields: [formId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  formId String
+
+  number Int
+  fields FormField[]
+  title String?
+  subTitle String?
+}
+
+model FormField {
+  id        String  @id @default(cuid())
+
+  step FormStep @relation(fields: [stepId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  stepId String
+
+  order Int
+  type FieldType
+  name String
+  label String
+
+  base Boolean @default(false)
+  labelHidden Boolean @default(false)
+  required Boolean @default(true)
+  placeholder String?
+
+  @@unique([stepId, order])
+}
+
+enum FieldType {
+  CONTACT // to denote a regular contact field
+  CONTACTCUSTOM // to denote a custom contact field
+  RSVP  // to denote the RSVP portion of the form
+}
 model GuestViewField {
   id String @id @default(cuid())
 

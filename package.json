@@ -43,6 +43,7 @@
     "@conform-to/zod": "^1.2.2",
     "@date-fns/tz": "^1.2.0",
     "@date-fns/utc": "^2.1.0",
+    "@dnd-kit/sortable": "^10.0.0",
     "@epic-web/invariant": "^1.0.0",
     "@epic-web/remember": "^1.0.2",
     "@epic-web/totp": "^1.1.2",

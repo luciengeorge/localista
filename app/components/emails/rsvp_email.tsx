@@ -50,7 +50,6 @@ export function RsvpEmail({rsvp, event, token, qrCodeUrl}: RsvpEmailProps) {
 		externalUrl: event.externalLandingPageUrl,
 		token,
 	})
-	console.log('eventUrl', eventUrl)
 	const startDate = toZonedTime(event.startDate, event.timezone)
 	const french =
 		event.client.id === HARMONY_HOME_CLIENT_ID ||

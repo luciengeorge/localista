@@ -60,7 +60,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 			status: 200,
 			headers: await createToastHeaders({
 				status: 'success',
-				description: 'Event page reset to defaults. Refreshing...',
+				description: 'Event page reset to defaults.',
 			}),
 		},
 	)
