@@ -2,7 +2,7 @@ import {InformationCircleIcon} from '@hugeicons/react'
 import {useEffect, useRef} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
-import {ErrorList, Field} from '~/components/forms'
+import {ErrorList, Field, SwitchField} from '~/components/forms'
 import {Button} from '~/components/ui/button'
 import {Dialog, DialogContent, DialogTitle} from '~/components/ui/dialog'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
@@ -24,10 +24,8 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from '~/components/ui/select'
-import {Switch} from '~/components/ui/switch'
 import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
 import {FormFieldSchema} from '~/routes/api+/registration_forms+/$id.steps+/$stepId.fields'
-import {booleanToString} from '~/utils/forms'
 import {cn} from '~/utils/misc'
 import {type loader} from '../route'
 
@@ -227,31 +225,27 @@ export default function FieldForm({
 					<div className="flex gap-x-4 items-start">
 						<div className="flex flex-1 flex-col mb-4">
 							<label htmlFor={fieldFormFields.required.id}>Required</label>
-							<Switch
-								id={fieldFormFields.required.id}
+							<SwitchField
 								inputProps={getInputProps(fieldFormFields.required, {
 									type: 'hidden',
 								})}
-								checked={requiredControl.value === 'on'}
-								onCheckedChange={(checked: boolean) =>
-									requiredControl.change(booleanToString(checked))
-								}
+								labelProps={{children: 'Required'}}
+								value={(requiredControl.value as 'on' | 'off') || 'off'}
+								onValueChange={value => requiredControl.change(value)}
 							/>
 						</div>
 
 						<div className="flex flex-1 flex-col mb-4">
 							<label htmlFor={fieldFormFields.labelHidden.id}>Hide Label</label>
 							<div className="flex items-center gap-x-2">
-								<Switch
-									id={fieldFormFields.labelHidden.id}
+								<SwitchField
 									inputProps={getInputProps(fieldFormFields.labelHidden, {
 										type: 'hidden',
 									})}
+									labelProps={{children: 'Hide Label'}}
+									value={(labelHiddenControl.value as 'on' | 'off') || 'off'}
+									onValueChange={value => labelHiddenControl.change(value)}
 									disabled={!placeholderControl.value}
-									checked={labelHiddenControl.value === 'on'}
-									onCheckedChange={(checked: boolean) =>
-										labelHiddenControl.change(booleanToString(checked))
-									}
 								/>
 								{!placeholderControl.value ? (
 									<Tooltip>

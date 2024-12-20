@@ -514,6 +514,7 @@ Form.displayName = 'Form'
 interface SwitchFieldProps {
 	value?: 'on' | 'off'
 	onValueChange?: (value: 'on' | 'off') => void
+	disabled?: boolean
 	inputProps: React.InputHTMLAttributes<HTMLInputElement>
 	labelProps: React.LabelHTMLAttributes<HTMLLabelElement>
 }
@@ -521,10 +522,13 @@ interface SwitchFieldProps {
 export function SwitchField({
 	value,
 	onValueChange,
+	disabled,
 	inputProps,
 	labelProps,
 }: SwitchFieldProps) {
-	const [localValue, setLocalValue] = React.useState<'on' | 'off'>('off')
+	const [localValue, setLocalValue] = React.useState<'on' | 'off'>(
+		value ?? 'off',
+	)
 
 	useEffect(() => {
 		if (onValueChange) onValueChange(localValue)
@@ -532,9 +536,12 @@ export function SwitchField({
 
 	return (
 		<div className="flex flex-col gap-y-2">
-			<input value={value ?? localValue} {...inputProps} type="hidden" />
-			{labelProps ? <Label {...labelProps} /> : null}
+			<input value={localValue} {...inputProps} type="hidden" />
+			{labelProps.children ? (
+				<Label htmlFor={inputProps.id} {...labelProps} />
+			) : null}
 			<Switch
+				disabled={disabled}
 				checked={localValue === 'on'}
 				onCheckedChange={(checked: boolean) => {
 					setLocalValue(booleanToString(checked))
