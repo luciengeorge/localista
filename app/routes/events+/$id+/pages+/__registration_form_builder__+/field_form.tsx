@@ -125,7 +125,6 @@ export default function FieldForm({
 			const data = await createEditFieldFetcher.submit(
 				createEditFormRef.current,
 			)
-			console.log(data)
 			if (data?.status === 'success') {
 				setOpen(false)
 			}

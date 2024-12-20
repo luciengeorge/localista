@@ -50,7 +50,6 @@ export async function action({request, params}: ActionFunctionArgs) {
 		invariantResponse(step, 'Form step not found', {
 			status: 404,
 		})
-		console.log(formData)
 		const submission = parseWithZod(formData, {schema: FormFieldSchema})
 
 		if (submission.status !== 'success')
