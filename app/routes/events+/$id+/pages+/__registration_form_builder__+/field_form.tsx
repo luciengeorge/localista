@@ -113,6 +113,7 @@ export default function FieldForm({
 			requiredControl.change(field.required ? 'on' : 'off')
 			labelHiddenControl.change(field.labelHidden ? 'on' : 'off')
 		}
+		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [field])
 
 	const createEditFieldFetcher = useAsyncFetcher<typeof createStepAction>()
@@ -123,6 +124,7 @@ export default function FieldForm({
 			const data = await createEditFieldFetcher.submit(
 				createEditFormRef.current,
 			)
+			console.log(data)
 			if (data?.status === 'success') {
 				setOpen(false)
 			}
@@ -227,6 +229,9 @@ export default function FieldForm({
 							<label htmlFor={fieldFormFields.required.id}>Required</label>
 							<Switch
 								id={fieldFormFields.required.id}
+								inputProps={getInputProps(fieldFormFields.required, {
+									type: 'hidden',
+								})}
 								checked={requiredControl.value === 'on'}
 								onCheckedChange={(checked: boolean) =>
 									requiredControl.change(checked ? 'on' : 'off')
@@ -239,6 +244,9 @@ export default function FieldForm({
 							<div className="flex items-center gap-x-2">
 								<Switch
 									id={fieldFormFields.labelHidden.id}
+									inputProps={getInputProps(fieldFormFields.required, {
+										type: 'hidden',
+									})}
 									disabled={!placeholderControl.value}
 									checked={labelHiddenControl.value === 'on'}
 									onCheckedChange={(checked: boolean) =>
