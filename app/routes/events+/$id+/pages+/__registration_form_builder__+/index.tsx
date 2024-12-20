@@ -29,8 +29,8 @@ import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {ConfirmDialog} from '~/components/confirm_dialog'
 import {Field} from '~/components/forms'
 import {H1} from '~/components/h1'
+import ArticleContainer from '~/components/ui/article_container'
 import {Button} from '~/components/ui/button'
-import CardFrame from '~/components/ui/card_frame'
 import {Dialog, DialogContent, DialogTitle} from '~/components/ui/dialog'
 import {Tabs, TabsContent} from '~/components/ui/tabs'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
@@ -194,7 +194,7 @@ export default function RegistrationFormBuilder({
 				}
 				className="w-full flex flex-col items-center"
 			>
-				<CardFrame bgColor={eventConfig?.bgColor}>
+				<ArticleContainer>
 					{form.steps.map(step => (
 						<>
 							<Dialog
@@ -646,7 +646,7 @@ export default function RegistrationFormBuilder({
 							</updateFormFetcher.Form>
 						</DialogContent>
 					</Dialog>
-				</CardFrame>
+				</ArticleContainer>
 			</Tabs>
 		</>
 	) : null

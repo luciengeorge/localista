@@ -2,7 +2,7 @@ import {InformationCircleIcon} from '@hugeicons/react'
 import {useEffect, useRef} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
-import {ErrorList, Field} from '~/components/forms'
+import {ErrorList, Field, SwitchField} from '~/components/forms'
 import {Button} from '~/components/ui/button'
 import {Dialog, DialogContent, DialogTitle} from '~/components/ui/dialog'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
@@ -24,7 +24,6 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from '~/components/ui/select'
-import {Switch} from '~/components/ui/switch'
 import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
 import {FormFieldSchema} from '~/routes/api+/registration_forms+/$id.steps+/$stepId.fields'
 import {cn} from '~/utils/misc'
@@ -60,6 +59,30 @@ export default function FieldForm({
 	// ? TODO move to a content file
 	const contactFields: ContactField[] = [
 		{
+			name: 'firstName',
+			label: 'First Name',
+			placeholder: 'First Name',
+			type: FieldType.CONTACT,
+		},
+		{
+			name: 'lastName',
+			label: 'Last Name',
+			placeholder: 'Last Name',
+			type: FieldType.CONTACT,
+		},
+		{
+			name: 'email',
+			label: 'Email',
+			placeholder: 'events@localista.club',
+			type: FieldType.CONTACT,
+		},
+		{
+			name: 'rsvp',
+			label: 'RSVP',
+			placeholder: '',
+			type: FieldType.RSVP,
+		},
+		{
 			name: 'phone',
 			label: 'Phone Number',
 			placeholder: 'Enter your phone number',
@@ -77,7 +100,11 @@ export default function FieldForm({
 			placeholder: 'Enter your instagram handle',
 			type: FieldType.CONTACT,
 		},
-	].filter(field => !existingFieldNames.includes(field.name))
+	]
+
+	const availableContactFields = contactFields.filter(
+		field => !existingFieldNames.includes(field.name),
+	)
 
 	const [fieldForm, fieldFormFields] = useForm({
 		id: `new-field-form`,
@@ -113,6 +140,7 @@ export default function FieldForm({
 			requiredControl.change(field.required ? 'on' : 'off')
 			labelHiddenControl.change(field.labelHidden ? 'on' : 'off')
 		}
+		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [field])
 
 	const createEditFieldFetcher = useAsyncFetcher<typeof createStepAction>()
@@ -130,7 +158,9 @@ export default function FieldForm({
 	}
 	return (
 		<Dialog open={open} onOpenChange={setOpen}>
-			<DialogContent>
+			<DialogContent
+				aria-description={`${field ? 'Edit ' : 'Add '} field form`}
+			>
 				<DialogTitle>{field ? 'Edit ' : 'Add a new '} field</DialogTitle>
 				<createEditFieldFetcher.Form
 					ref={createEditFormRef}
@@ -156,23 +186,28 @@ export default function FieldForm({
 									value={nameControl.value}
 									defaultValue={nameControl.value}
 									onValueChange={newValue => {
-										nameControl.change(newValue)
-										labelControl.change(
-											contactFields.find(field => field.name === newValue)!
-												.label,
+										const contactField = contactFields.find(
+											field => field.name === newValue,
 										)
-										placeholderControl.change(
-											contactFields.find(field => field.name === newValue)!
-												.placeholder,
-										)
-										labelHiddenControl.change('off')
+										if (contactField) {
+											nameControl.change(newValue)
+											labelControl.change(
+												contactFields.find(field => field.name === newValue)!
+													.label,
+											)
+											placeholderControl.change(
+												contactFields.find(field => field.name === newValue)!
+													.placeholder,
+											)
+											labelHiddenControl.change('off')
+										}
 									}}
 								>
 									<SelectTrigger>
 										<SelectValue placeholder="Choose a field to add" />
 									</SelectTrigger>
 									<SelectContent>
-										{contactFields.map(field => (
+										{availableContactFields.map(field => (
 											<SelectItem
 												key={field.name}
 												value={field.name}
@@ -181,7 +216,7 @@ export default function FieldForm({
 												{field.label}
 											</SelectItem>
 										))}
-										{contactFields.length === 0 ? (
+										{availableContactFields.length === 0 ? (
 											<p>No more fields left to add!</p>
 										) : null}
 									</SelectContent>
@@ -224,26 +259,26 @@ export default function FieldForm({
 					</div>
 					<div className="flex gap-x-4 items-start">
 						<div className="flex flex-1 flex-col mb-4">
-							<label htmlFor={fieldFormFields.required.id}>Required</label>
-							<Switch
-								id={fieldFormFields.required.id}
-								checked={requiredControl.value === 'on'}
-								onCheckedChange={(checked: boolean) =>
-									requiredControl.change(checked ? 'on' : 'off')
-								}
+							<SwitchField
+								inputProps={getInputProps(fieldFormFields.required, {
+									type: 'hidden',
+								})}
+								labelProps={{children: 'Required'}}
+								value={requiredControl.value as 'on' | 'off'}
+								onValueChange={requiredControl.change}
 							/>
 						</div>
 
 						<div className="flex flex-1 flex-col mb-4">
-							<label htmlFor={fieldFormFields.labelHidden.id}>Hide Label</label>
 							<div className="flex items-center gap-x-2">
-								<Switch
-									id={fieldFormFields.labelHidden.id}
+								<SwitchField
+									inputProps={getInputProps(fieldFormFields.labelHidden, {
+										type: 'hidden',
+									})}
+									labelProps={{children: 'Hide Label'}}
+									value={labelHiddenControl.value as 'on' | 'off'}
+									onValueChange={labelHiddenControl.change}
 									disabled={!placeholderControl.value}
-									checked={labelHiddenControl.value === 'on'}
-									onCheckedChange={(checked: boolean) =>
-										labelHiddenControl.change(checked ? 'on' : 'off')
-									}
 								/>
 								{!placeholderControl.value ? (
 									<Tooltip>

@@ -10,9 +10,8 @@ import {convert} from 'html-to-text'
 import {useEffect, useState} from 'react'
 import coverAssetUrl from '~/assets/images/cover.png?url'
 import {EventDetails} from '~/components/event_details'
-import CardFrame from '~/components/ui/card_frame'
+import ArticleContainer from '~/components/ui/article_container'
 import {getUser} from '~/utils/auth.server'
-import {shiftHexColor} from '~/utils/colors'
 import {registrationStorage} from '~/utils/cookies/registration.server'
 import {prisma} from '~/utils/db.server'
 import {getEventPublicUrl, getLocaleFromRequest} from '~/utils/misc'
@@ -316,7 +315,7 @@ export default function PublicEvent() {
 
 	const bgColor = eventConfig?.bgColor
 	useEffect(() => {
-		if (bgColor) document.body.style.backgroundColor = shiftHexColor(bgColor)
+		if (bgColor) document.body.style.backgroundColor = bgColor
 	}, [bgColor])
 
 	const [configFormOpen, setConfigFormOpen] = useState(false)
@@ -331,7 +330,7 @@ export default function PublicEvent() {
 				setOpen={setConfigFormOpen}
 				custom
 			/>
-			<CardFrame bgColor={eventConfig?.bgColor}>
+			<ArticleContainer>
 				<EventDetails
 					event={event}
 					eventConfig={eventConfig}
@@ -339,7 +338,7 @@ export default function PublicEvent() {
 					userInOrg={userInOrg}
 					registered={registered}
 				/>
-			</CardFrame>
+			</ArticleContainer>
 		</>
 	)
 }
