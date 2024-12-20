@@ -25,7 +25,6 @@ import {Button, buttonVariants} from '~/components/ui/button'
 import Link from '~/components/ui/link'
 import {Separator} from '~/components/ui/separator'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
-import {sendEventCancelledEmailTask} from '~/tasks/send_event_cancelled_email_task'
 import {requireUser} from '~/utils/auth.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
@@ -222,16 +221,16 @@ export async function action({request, params}: ActionFunctionArgs) {
 			})
 		})
 
-	if (event.guests.length > 0) {
-		await sendEventCancelledEmailTask.batchTrigger(
-			event.guests.map(guest => ({
-				payload: {
-					guest,
-					event,
-				},
-			})),
-		)
-	}
+	// if (event.guests.length > 0) {
+	// 	await sendEventCancelledEmailTask.batchTrigger(
+	// 		event.guests.map(guest => ({
+	// 			payload: {
+	// 				guest,
+	// 				event,
+	// 			},
+	// 		})),
+	// 	)
+	// }
 
 	return await redirectWithToast('/events', {
 		status: 'success',
