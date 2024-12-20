@@ -41,7 +41,6 @@ import {EVENTS_INDEX_PATH_REGEX} from './routes/events+/index'
 import {EVENT_PUBLIC_PATH_REGEX} from './routes/events+/p.$id+/route'
 import {appsignal, captureError} from './utils/appsignal.client'
 import {getClient} from './utils/client.server'
-import {shiftHexColor} from './utils/colors'
 import {getNavbarCookieValue} from './utils/cookies/navbar.server'
 import {prisma} from './utils/db.server'
 import {getFontStyleTagContents} from './utils/fonts'
@@ -257,7 +256,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 			fontStyleTagContents = await Promise.all(
 				fonts.map(font => getFontStyleTagContents(font)),
 			)
-			bodyBgColor = eventPublicMatch ? shiftHexColor(eventConfig.bgColor) : ''
+			bodyBgColor = eventPublicMatch ? eventConfig.bgColor : ''
 		}
 	}
 

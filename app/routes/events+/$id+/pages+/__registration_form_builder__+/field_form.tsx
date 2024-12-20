@@ -140,15 +140,8 @@ export default function FieldForm({
 			requiredControl.change(field.required ? 'on' : 'off')
 			labelHiddenControl.change(field.labelHidden ? 'on' : 'off')
 		}
-	}, [
-		field,
-		labelControl,
-		labelHiddenControl,
-		nameControl,
-		placeholderControl,
-		requiredControl,
-		typeControl,
-	])
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [field])
 
 	const createEditFieldFetcher = useAsyncFetcher<typeof createStepAction>()
 	const createEditFormRef = useRef<HTMLFormElement | null>(null)
@@ -272,7 +265,7 @@ export default function FieldForm({
 								})}
 								labelProps={{children: 'Required'}}
 								value={requiredControl.value as 'on' | 'off'}
-								onValueChange={value => requiredControl.change(value)}
+								onValueChange={requiredControl.change}
 							/>
 						</div>
 
@@ -284,7 +277,7 @@ export default function FieldForm({
 									})}
 									labelProps={{children: 'Hide Label'}}
 									value={labelHiddenControl.value as 'on' | 'off'}
-									onValueChange={value => labelHiddenControl.change(value)}
+									onValueChange={labelHiddenControl.change}
 									disabled={!placeholderControl.value}
 								/>
 								{!placeholderControl.value ? (

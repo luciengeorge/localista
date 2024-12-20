@@ -511,13 +511,25 @@ export const Form = forwardRef<HTMLFormElement, RemixFormProps>(
 )
 Form.displayName = 'Form'
 
-interface SwitchFieldProps {
-	value?: 'on' | 'off'
-	onValueChange?: (value: 'on' | 'off') => void
+type SwitchFieldBaseProps = {
 	disabled?: boolean
 	inputProps: React.InputHTMLAttributes<HTMLInputElement>
 	labelProps: React.LabelHTMLAttributes<HTMLLabelElement>
 }
+
+type SwitchFieldControlledProps = SwitchFieldBaseProps & {
+	value: 'on' | 'off'
+	onValueChange: (value: 'on' | 'off') => void
+}
+
+type SwitchFieldUnControlledProps = SwitchFieldBaseProps & {
+	value?: never
+	onValueChange?: never
+}
+
+type SwitchFieldProps =
+	| SwitchFieldControlledProps
+	| SwitchFieldUnControlledProps
 
 export function SwitchField({
 	value,
@@ -527,30 +539,23 @@ export function SwitchField({
 	labelProps,
 }: SwitchFieldProps) {
 	const [localValue, setLocalValue] = React.useState<'on' | 'off'>(
-		value || 'off',
+		(inputProps.value as 'on' | 'off' | undefined) ?? 'off',
 	)
-
-	useEffect(() => {
-		if (value) {
-			setLocalValue(value)
-		}
-	}, [value])
-
-	useEffect(() => {
-		if (onValueChange) onValueChange(localValue)
-	}, [localValue, onValueChange])
 
 	return (
 		<div className="flex flex-col gap-y-2">
-			<input value={localValue} {...inputProps} type="hidden" />
+			<input value={value ?? localValue} {...inputProps} type="hidden" />
 			{labelProps.children ? (
 				<Label htmlFor={inputProps.id} {...labelProps} />
 			) : null}
 			<Switch
 				disabled={disabled}
-				checked={localValue === 'on'}
-				onCheckedChange={(checked: boolean) => {
-					setLocalValue(booleanToString(checked))
+				checked={value ? value === 'on' : localValue === 'on'}
+				onCheckedChange={checked => {
+					const convertedValue = booleanToString(checked)
+					onValueChange
+						? onValueChange(convertedValue)
+						: setLocalValue(convertedValue)
 				}}
 			/>
 		</div>

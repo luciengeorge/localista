@@ -10,8 +10,8 @@ import {EventDetails} from '~/components/event_details'
 import {EventFloatingMenu} from '~/components/event_floating_menu'
 import {Field} from '~/components/forms'
 import {H1} from '~/components/h1'
+import ArticleContainer from '~/components/ui/article_container.tsx'
 import {Button} from '~/components/ui/button'
-import CardFrame from '~/components/ui/card_frame.tsx'
 import {
 	Dialog,
 	DialogContent,
@@ -300,11 +300,9 @@ export default function ConfigBase() {
 				</div>
 				<TabsContent value="main" className="!my-0">
 					<div
-						className="relative w-full rounded-xl p-4 sm:p-10 border-2"
+						className="relative w-full rounded-xl p-4 sm:p-10 border"
 						style={{
-							backgroundColor: eventConfig?.bgColor
-								? shiftHexColor(eventConfig.bgColor)
-								: '',
+							backgroundColor: eventConfig?.bgColor ? eventConfig.bgColor : '',
 							boxShadow: eventConfig?.bgColor
 								? `inset 0px 0px 10px 5px ${darkenHexColor(eventConfig.bgColor, 5)}`
 								: '0px 0px 4px 2px rgba(0,0,0,.1)',
@@ -330,21 +328,25 @@ export default function ConfigBase() {
 								<TooltipContent>Preview event page</TooltipContent>
 							</Tooltip>
 						</div>
-						<CardFrame bgColor={eventConfig?.bgColor}>
+						<ArticleContainer>
 							<EventDetails
 								event={event}
 								eventConfig={eventConfig}
 								mode="preview"
 							/>
-						</CardFrame>
+						</ArticleContainer>
 					</div>
 				</TabsContent>
 				{form && currentTab?.split('_')[0] === 'step' ? (
 					<div
-						className="relative w-full rounded-xl p-4 sm:p-10"
+						className="relative w-full rounded-xl p-4 sm:p-10 border"
 						style={{
-							backgroundColor: eventConfig?.bgColor
-								? shiftHexColor(eventConfig.bgColor)
+							backgroundColor: eventConfig?.bgColor ? eventConfig.bgColor : '',
+							boxShadow: eventConfig?.bgColor
+								? `inset 0px 0px 10px 5px ${darkenHexColor(eventConfig.bgColor, 5)}`
+								: '0px 0px 4px 2px rgba(0,0,0,.1)',
+							borderColor: eventConfig?.bgColor
+								? shiftHexColor(eventConfig.bgColor, 50)
 								: '',
 						}}
 					>
