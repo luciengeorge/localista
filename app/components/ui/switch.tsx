@@ -1,11 +1,8 @@
 import * as SwitchPrimitives from '@radix-ui/react-switch'
 import * as React from 'react'
+import {booleanToString} from '~/utils/forms'
 
 import {cn} from '~/utils/misc.tsx'
-
-function booleanToString(bool: boolean | undefined) {
-	return bool ? 'on' : 'off'
-}
 
 const Switch = React.forwardRef<
 	React.ElementRef<typeof SwitchPrimitives.Root>,
@@ -23,7 +20,9 @@ const Switch = React.forwardRef<
 			)}
 			{...props}
 			ref={ref}
-			checked={props.checked ?? localChecked === 'on'}
+			checked={
+				props.checked !== undefined ? props.checked : localChecked === 'on'
+			}
 			onCheckedChange={
 				props.onCheckedChange ||
 				(checked => {
@@ -32,7 +31,12 @@ const Switch = React.forwardRef<
 			}
 		>
 			<input
-				value={booleanToString(props.checked) ?? localChecked}
+				name={props.name}
+				value={
+					props.checked !== undefined
+						? booleanToString(props.checked)
+						: localChecked
+				}
 				{...inputProps}
 				type="hidden"
 			/>

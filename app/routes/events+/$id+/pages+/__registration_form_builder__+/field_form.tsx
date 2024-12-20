@@ -27,6 +27,7 @@ import {
 import {Switch} from '~/components/ui/switch'
 import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
 import {FormFieldSchema} from '~/routes/api+/registration_forms+/$id.steps+/$stepId.fields'
+import {booleanToString} from '~/utils/forms'
 import {cn} from '~/utils/misc'
 import {type loader} from '../route'
 
@@ -234,7 +235,7 @@ export default function FieldForm({
 								})}
 								checked={requiredControl.value === 'on'}
 								onCheckedChange={(checked: boolean) =>
-									requiredControl.change(checked ? 'on' : 'off')
+									requiredControl.change(booleanToString(checked))
 								}
 							/>
 						</div>
@@ -244,13 +245,13 @@ export default function FieldForm({
 							<div className="flex items-center gap-x-2">
 								<Switch
 									id={fieldFormFields.labelHidden.id}
-									inputProps={getInputProps(fieldFormFields.required, {
+									inputProps={getInputProps(fieldFormFields.labelHidden, {
 										type: 'hidden',
 									})}
 									disabled={!placeholderControl.value}
 									checked={labelHiddenControl.value === 'on'}
 									onCheckedChange={(checked: boolean) =>
-										labelHiddenControl.change(checked ? 'on' : 'off')
+										labelHiddenControl.change(booleanToString(checked))
 									}
 								/>
 								{!placeholderControl.value ? (
