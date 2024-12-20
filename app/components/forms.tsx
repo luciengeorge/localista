@@ -527,8 +527,14 @@ export function SwitchField({
 	labelProps,
 }: SwitchFieldProps) {
 	const [localValue, setLocalValue] = React.useState<'on' | 'off'>(
-		value ?? 'off',
+		value || 'off',
 	)
+
+	useEffect(() => {
+		if (value) {
+			setLocalValue(value)
+		}
+	}, [value])
 
 	useEffect(() => {
 		if (onValueChange) onValueChange(localValue)

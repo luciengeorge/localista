@@ -4,10 +4,10 @@ import {isHighLuminance} from '~/utils/colors'
 import {cn} from '~/utils/misc'
 import {ScrollArea} from './scroll-area'
 
-export default function CardFrame(
-	props: React.HTMLAttributes<HTMLDivElement> & {bgColor?: string},
-) {
-	const {bgColor} = props
+export default function CardFrame({
+	bgColor,
+	...props
+}: React.HTMLAttributes<HTMLDivElement> & {bgColor?: string}) {
 	const bgDark = bgColor !== undefined && !isHighLuminance(bgColor)
 	return (
 		<Card

@@ -59,6 +59,30 @@ export default function FieldForm({
 	// ? TODO move to a content file
 	const contactFields: ContactField[] = [
 		{
+			name: 'firstName',
+			label: 'First Name',
+			placeholder: 'First Name',
+			type: FieldType.CONTACT,
+		},
+		{
+			name: 'lastName',
+			label: 'Last Name',
+			placeholder: 'Last Name',
+			type: FieldType.CONTACT,
+		},
+		{
+			name: 'email',
+			label: 'Email',
+			placeholder: 'events@localista.club',
+			type: FieldType.CONTACT,
+		},
+		{
+			name: 'rsvp',
+			label: 'RSVP',
+			placeholder: '',
+			type: FieldType.RSVP,
+		},
+		{
 			name: 'phone',
 			label: 'Phone Number',
 			placeholder: 'Enter your phone number',
@@ -76,7 +100,11 @@ export default function FieldForm({
 			placeholder: 'Enter your instagram handle',
 			type: FieldType.CONTACT,
 		},
-	].filter(field => !existingFieldNames.includes(field.name))
+	]
+
+	const availableContactFields = contactFields.filter(
+		field => !existingFieldNames.includes(field.name),
+	)
 
 	const [fieldForm, fieldFormFields] = useForm({
 		id: `new-field-form`,
@@ -112,8 +140,15 @@ export default function FieldForm({
 			requiredControl.change(field.required ? 'on' : 'off')
 			labelHiddenControl.change(field.labelHidden ? 'on' : 'off')
 		}
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [field])
+	}, [
+		field,
+		labelControl,
+		labelHiddenControl,
+		nameControl,
+		placeholderControl,
+		requiredControl,
+		typeControl,
+	])
 
 	const createEditFieldFetcher = useAsyncFetcher<typeof createStepAction>()
 	const createEditFormRef = useRef<HTMLFormElement | null>(null)
@@ -130,7 +165,9 @@ export default function FieldForm({
 	}
 	return (
 		<Dialog open={open} onOpenChange={setOpen}>
-			<DialogContent>
+			<DialogContent
+				aria-description={`${field ? 'Edit ' : 'Add '} field form`}
+			>
 				<DialogTitle>{field ? 'Edit ' : 'Add a new '} field</DialogTitle>
 				<createEditFieldFetcher.Form
 					ref={createEditFormRef}
@@ -156,23 +193,28 @@ export default function FieldForm({
 									value={nameControl.value}
 									defaultValue={nameControl.value}
 									onValueChange={newValue => {
-										nameControl.change(newValue)
-										labelControl.change(
-											contactFields.find(field => field.name === newValue)!
-												.label,
+										const contactField = contactFields.find(
+											field => field.name === newValue,
 										)
-										placeholderControl.change(
-											contactFields.find(field => field.name === newValue)!
-												.placeholder,
-										)
-										labelHiddenControl.change('off')
+										if (contactField) {
+											nameControl.change(newValue)
+											labelControl.change(
+												contactFields.find(field => field.name === newValue)!
+													.label,
+											)
+											placeholderControl.change(
+												contactFields.find(field => field.name === newValue)!
+													.placeholder,
+											)
+											labelHiddenControl.change('off')
+										}
 									}}
 								>
 									<SelectTrigger>
 										<SelectValue placeholder="Choose a field to add" />
 									</SelectTrigger>
 									<SelectContent>
-										{contactFields.map(field => (
+										{availableContactFields.map(field => (
 											<SelectItem
 												key={field.name}
 												value={field.name}
@@ -181,7 +223,7 @@ export default function FieldForm({
 												{field.label}
 											</SelectItem>
 										))}
-										{contactFields.length === 0 ? (
+										{availableContactFields.length === 0 ? (
 											<p>No more fields left to add!</p>
 										) : null}
 									</SelectContent>
@@ -224,26 +266,24 @@ export default function FieldForm({
 					</div>
 					<div className="flex gap-x-4 items-start">
 						<div className="flex flex-1 flex-col mb-4">
-							<label htmlFor={fieldFormFields.required.id}>Required</label>
 							<SwitchField
 								inputProps={getInputProps(fieldFormFields.required, {
 									type: 'hidden',
 								})}
 								labelProps={{children: 'Required'}}
-								value={(requiredControl.value as 'on' | 'off') || 'off'}
+								value={requiredControl.value as 'on' | 'off'}
 								onValueChange={value => requiredControl.change(value)}
 							/>
 						</div>
 
 						<div className="flex flex-1 flex-col mb-4">
-							<label htmlFor={fieldFormFields.labelHidden.id}>Hide Label</label>
 							<div className="flex items-center gap-x-2">
 								<SwitchField
 									inputProps={getInputProps(fieldFormFields.labelHidden, {
 										type: 'hidden',
 									})}
 									labelProps={{children: 'Hide Label'}}
-									value={(labelHiddenControl.value as 'on' | 'off') || 'off'}
+									value={labelHiddenControl.value as 'on' | 'off'}
 									onValueChange={value => labelHiddenControl.change(value)}
 									disabled={!placeholderControl.value}
 								/>
