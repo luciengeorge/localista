@@ -2,16 +2,19 @@ import confetti from 'canvas-confetti'
 import {isAfter, isBefore} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import {useEffect} from 'react'
+import {getContrastingColor, shiftHexColor} from '~/utils/colors'
 import {AspectRatio} from './ui/aspect-ratio'
 
 export function EventCountdown({
 	timezone,
 	startDate,
 	endDate,
+	bgColor,
 }: {
 	timezone: string
 	startDate: Date
 	endDate: Date
+	bgColor?: string
 }) {
 	const now = toZonedTime(new Date(), timezone)
 	const running = isAfter(now, startDate) && isBefore(now, endDate)
@@ -54,8 +57,16 @@ export function EventCountdown({
 									<div
 										className="bg-secondary-100 h-full rounded-md flex items-center justify-center"
 										key={`${day}-${index}`}
+										style={{
+											backgroundColor: bgColor ? shiftHexColor(bgColor) : '',
+										}}
 									>
-										<span className="text-5xl sm:text-7xl md:text-mega tabular-nums">
+										<span
+											className="text-5xl sm:text-7xl md:text-mega tabular-nums"
+											style={{
+												color: bgColor ? getContrastingColor(bgColor) : '',
+											}}
+										>
 											{day}
 										</span>
 									</div>
@@ -64,7 +75,12 @@ export function EventCountdown({
 						))}
 						<div className="col-span-2">
 							<div className="flex items-center justify-center h-full">
-								<span className="text-lg sm:text-2xl md:text-3xl font-heading uppercase">
+								<span
+									className="text-lg sm:text-2xl md:text-3xl font-heading uppercase"
+									style={{
+										color: bgColor ? getContrastingColor(bgColor) : '',
+									}}
+								>
 									Days
 								</span>
 							</div>
@@ -77,8 +93,16 @@ export function EventCountdown({
 									<div
 										className="bg-secondary-100 h-full rounded-md flex items-center justify-center"
 										key={`${hour}-${index}`}
+										style={{
+											backgroundColor: bgColor ? shiftHexColor(bgColor) : '',
+										}}
 									>
-										<span className="text-5xl sm:text-7xl md:text-mega tabular-nums">
+										<span
+											className="text-5xl sm:text-7xl md:text-mega tabular-nums"
+											style={{
+												color: bgColor ? getContrastingColor(bgColor) : '',
+											}}
+										>
 											{hour}
 										</span>
 									</div>
@@ -87,7 +111,12 @@ export function EventCountdown({
 						))}
 						<div className="col-span-2">
 							<div className="flex items-center justify-center h-full">
-								<span className="text-lg sm:text-2xl md:text-3xl font-heading uppercase">
+								<span
+									className="text-lg sm:text-2xl md:text-3xl font-heading uppercase"
+									style={{
+										color: bgColor ? getContrastingColor(bgColor) : '',
+									}}
+								>
 									Hours
 								</span>
 							</div>

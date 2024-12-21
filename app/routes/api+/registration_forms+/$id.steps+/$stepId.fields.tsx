@@ -1,0 +1,94 @@
+import {parseWithZod} from '@conform-to/zod'
+import {invariantResponse} from '@epic-web/invariant'
+import {FieldType} from '@prisma/client'
+import {data, type ActionFunctionArgs} from '@remix-run/node'
+import {string, z} from 'zod'
+import {requireUser} from '~/utils/auth.server'
+import {createToastHeaders} from '~/utils/cookies/toast.server'
+import {prisma} from '~/utils/db.server'
+import {validatePostRequest} from '~/utils/forms.server'
+import {getData} from '~/utils/response.server'
+
+export const FormFieldSchema = z.object({
+	name: string(),
+	type: z.nativeEnum(FieldType),
+	label: z.string(),
+	placeholder: z.string().optional(),
+	required: z.string().transform(val => val === 'on'),
+	labelHidden: z.string().transform(val => val === 'on'),
+})
+
+export async function action({request, params}: ActionFunctionArgs) {
+	try {
+		const {
+			client: {id: clientId},
+		} = await requireUser(request)
+		const {id: registrationFormId, stepId} = params
+		invariantResponse(registrationFormId, 'Registration Form ID is required', {
+			status: 400,
+		})
+		invariantResponse(stepId, 'Step ID is required', {
+			status: 400,
+		})
+		const formData = await validatePostRequest(request)
+
+		const step = await prisma.formStep.findUnique({
+			where: {
+				id: stepId,
+				form: {id: registrationFormId, event: {clientId}},
+			},
+			select: {
+				id: true,
+				fields: {
+					select: {
+						id: true,
+					},
+				},
+			},
+		})
+
+		invariantResponse(step, 'Form step not found', {
+			status: 404,
+		})
+		const submission = parseWithZod(formData, {schema: FormFieldSchema})
+
+		if (submission.status !== 'success')
+			return await getData({
+				status: 'error',
+				statusCode: 400,
+				result: submission.reply(),
+				toast: {description: 'Invalid form data'},
+			})
+
+		const order = step.fields.length + 1
+
+		const fieldData = submission.value
+
+		await prisma.formField.create({
+			data: {
+				stepId: step.id,
+				order: order,
+				...fieldData,
+			},
+		})
+
+		return data(
+			{
+				status: 'success',
+				result: 'Field created successfully',
+			},
+			{
+				headers: await createToastHeaders({
+					status: 'success',
+					description: 'Field created successfully',
+				}),
+			},
+		)
+	} catch (err) {
+		return await getData({
+			status: 'error',
+			error: err,
+			toast: {description: 'Error creating field'},
+		})
+	}
+}

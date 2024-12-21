@@ -39,16 +39,13 @@ export function EventActions() {
 										: 'hover:bg-secondary-100',
 								)}
 							>
-								{event.cancelledAt ? null : (
-									<Link
-										to={`/events/p/${eventId}`}
-										className="p-0 w-full absolute inset-0"
-										prefetch="intent"
-										target="_blank"
-									>
-										<span className="sr-only">Edit RSVP page</span>
-									</Link>
-								)}
+								<Link
+									to={`/events/${eventId}/pages`}
+									className="p-0 w-full absolute inset-0"
+									prefetch="intent"
+								>
+									<span className="sr-only">Manage pages</span>
+								</Link>
 								<PageIcon
 									className={cn(
 										'size-12',
@@ -61,10 +58,10 @@ export function EventActions() {
 											'group-hover:text-primary': !event.cancelledAt,
 										})}
 									>
-										Edit RSVP page
+										Manage Pages
 									</h6>
 									<span className="text-secondary-700">
-										See how your event page looks to your guests
+										Manage your event's pages & forms
 									</span>
 								</div>
 							</div>

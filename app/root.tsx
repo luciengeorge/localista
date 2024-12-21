@@ -36,8 +36,9 @@ import {Document} from './components/document'
 import {MainLayout} from './components/main_layout'
 import {TooltipProvider} from './components/ui/tooltip'
 import {useCurrentBreakpoint} from './hooks/use_breakpoint'
-import {EVENTS_PATH_REGEX} from './routes/events+/index'
-import {EVENT_PUBLIC_PATH_REGEX} from './routes/events+/p.$id'
+import {EVENT_PATH_REGEX} from './routes/events+/$id+'
+import {EVENTS_INDEX_PATH_REGEX} from './routes/events+/index'
+import {EVENT_PUBLIC_PATH_REGEX} from './routes/events+/p.$id+/route'
 import {appsignal, captureError} from './utils/appsignal.client'
 import {getClient} from './utils/client.server'
 import {getNavbarCookieValue} from './utils/cookies/navbar.server'
@@ -203,11 +204,10 @@ export async function loader({request}: LoaderFunctionArgs) {
 	const path = url.pathname
 	const subdomain = url.hostname.split('.')[0]
 	const searchParams = url.searchParams
-	const eventPublicPath = new RegExp(EVENT_PUBLIC_PATH_REGEX)
-	const eventsIndexPath = new RegExp(EVENTS_PATH_REGEX)
-	const eventsPublicMatch = path.match(eventPublicPath)
-	const eventsIndexMatch = path.match(eventsIndexPath)
-	const isPublicEventPage = Boolean(eventsPublicMatch)
+	const eventPathMatch = path.match(EVENT_PATH_REGEX)
+	const eventPublicMatch = path.match(EVENT_PUBLIC_PATH_REGEX)
+	const eventsIndexMatch = path.match(EVENTS_INDEX_PATH_REGEX)
+	const isPublicEventPage = Boolean(eventPublicMatch)
 	const isAuthRoute =
 		path.includes('signup') ||
 		path.includes('login') ||
@@ -231,7 +231,10 @@ export async function loader({request}: LoaderFunctionArgs) {
 		throw redirect(`${PROD_DOMAIN}${pathWithSearchParams}`)
 	}
 
-	const eventId = eventsPublicMatch?.groups!['eventId'] ?? ''
+	const eventId =
+		eventPathMatch?.groups!['eventId'] ??
+		eventPublicMatch?.groups!['eventId'] ??
+		''
 
 	let bodyBgColor = ''
 	let fontStyleTagContents: string[] = []
@@ -253,7 +256,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 			fontStyleTagContents = await Promise.all(
 				fonts.map(font => getFontStyleTagContents(font)),
 			)
-			bodyBgColor = eventConfig.bgColor
+			bodyBgColor = eventPublicMatch ? eventConfig.bgColor : ''
 		}
 	}
 

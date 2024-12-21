@@ -5,27 +5,33 @@ import {
 	useInputControl,
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {useLoaderData} from '@remix-run/react'
 import {useEffect, useRef, useState} from 'react'
 import ColorInput from '~/components/color_input'
 import FontSelect from '~/components/font_select'
 import FontSizeSelect from '~/components/font_size_select'
 import {ErrorList, Form} from '~/components/forms'
 import {Button} from '~/components/ui/button'
-import {type action as createEditAction} from '../api+/events+/$id+/eventConfig'
-import {type action as resetAction} from '../api+/events+/$id+/eventConfig.reset'
+import {type action as createEditAction} from '~/routes/api+/events+/$id+/eventConfig'
+import {type action as resetAction} from '~/routes/api+/events+/$id+/eventConfig.reset'
 
+import {Alert01Icon} from '@hugeicons/react'
+import {type FontInfo} from '@prisma/client'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {ConfirmDialog} from '~/components/confirm_dialog'
+import {Alert, AlertDescription, AlertTitle} from '~/components/ui/alert'
 import {ScrollArea} from '~/components/ui/scroll-area'
+import {
+	Sheet,
+	SheetContent,
+	SheetHeader,
+	SheetTitle,
+} from '~/components/ui/sheet'
 import {Switch} from '~/components/ui/switch'
 import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
-import {EventConfigSchema} from '../api+/events+/$id+/eventConfig'
-import {
-	RelativeFontSizeValuesByType,
-	type PreviewEventConfig,
-	type loader,
-} from './p.$id'
+import {EventConfigSchema} from '~/routes/api+/events+/$id+/eventConfig'
+import {getContrastingColor, isLowContrast, shiftHexColor} from '~/utils/colors'
+import {cn} from '~/utils/misc'
+import {RelativeFontSizeValuesByType, type PreviewEventConfig} from './_index'
 
 const presetColors = [
 	'#000000',
@@ -79,18 +85,39 @@ function mergeDefaultConfig(
 	}
 }
 
-type EventConfig = NonNullable<
-	Awaited<ReturnType<typeof loader>>['event']
->['eventConfig']
+type EventConfig = {
+	titleColor: string
+	titleFont: string
+	titleFontSize: string
+	accentColor: string
+	accentFont: string
+	accentFontSize: string
+	textColor: string
+	textFont: string
+	textFontSize: string
+	btnColor: string
+	bgColor: string
+	showAttendance: boolean
+} | null
 
-export default function EventConfigForm({
+function FormInner({
+	event,
+	custom,
+	recommendedFonts,
 	setOpen,
+	setBgPreviewColor,
 	setPreviewEventConfig,
 }: {
+	event: {
+		id: string
+		eventConfig: EventConfig
+	}
+	custom?: boolean
 	setOpen: (open: boolean) => void
+	setBgPreviewColor: (hex: string | undefined) => void
 	setPreviewEventConfig: (config: PreviewEventConfig) => void
+	recommendedFonts: FontInfo[]
 }) {
-	const {id: eventId, event, recommendedFonts} = useLoaderData<typeof loader>()
 	const eventConfig = event.eventConfig
 	const mergedDefaultValue = mergeDefaultConfig(event.eventConfig)
 
@@ -117,6 +144,9 @@ export default function EventConfigForm({
 
 	const btnColorControl = useInputControl(fields.btnColor)
 	const bgColorControl = useInputControl(fields.bgColor)
+	useEffect(() => {
+		setBgPreviewColor(bgColorControl.value)
+	}, [bgColorControl, setBgPreviewColor])
 
 	const showAttendanceControl = useInputControl(fields.showAttendance)
 
@@ -127,18 +157,11 @@ export default function EventConfigForm({
 	const resetFetcher = useAsyncFetcher<typeof resetAction>()
 	const [confirmResetOpen, setConfirmResetOpen] = useState(false)
 
-	function reloadAfterDelay(delay?: number) {
-		setTimeout(() => {
-			window.location.reload()
-		}, delay ?? 1000)
-	}
-
 	async function createEditSubmit() {
 		if (createEditFormRef.current) {
 			const data = await createEditFetcher.submit(createEditFormRef.current)
 			if (data?.status === 'success') {
 				setOpen(false)
-				reloadAfterDelay(1000)
 			}
 		}
 	}
@@ -147,15 +170,34 @@ export default function EventConfigForm({
 		const formData = new FormData()
 		formData.append('csrf', csrfToken)
 		const data = await resetFetcher.submit(formData, {
-			action: `/api/events/${eventId}/eventConfig/reset`,
+			action: `/api/events/${event.id}/eventConfig/reset`,
 			method: 'POST',
 		})
 		if (data?.status === 'success') {
 			setOpen(false)
 			setConfirmResetOpen(false)
-			reloadAfterDelay(1000)
 		}
 	}
+
+	const lowContrastStatusByField = {
+		title: isLowContrast(
+			titleColorControl.value ?? defaultEventConfig.titleColor,
+			bgColorControl.value ?? defaultEventConfig.bgColor,
+		),
+		accent: isLowContrast(
+			accentColorControl.value ?? defaultEventConfig.accentColor,
+			bgColorControl.value ?? defaultEventConfig.bgColor,
+		),
+		text: isLowContrast(
+			textColorControl.value ?? defaultEventConfig.textColor,
+			bgColorControl.value ?? defaultEventConfig.bgColor,
+		),
+	}
+
+	const contrastingTextColor =
+		bgColorControl.value && custom
+			? getContrastingColor(shiftHexColor(bgColorControl.value), 'high')
+			: undefined
 
 	useEffect(() => {
 		const updatedConfig = {
@@ -203,13 +245,13 @@ export default function EventConfigForm({
 			<Form
 				ref={createEditFormRef}
 				method="POST"
-				action={`/api/events/${eventId}/eventConfig`}
+				action={`/api/events/${event.id}/eventConfig`}
 				{...getFormProps(form)}
-				className="flex flex-col h-full max-h-[90svh]"
+				className="flex flex-col flex-grow"
 			>
-				<ScrollArea className="flex-shrink my-4">
+				<ScrollArea className="h-1/2 flex-grow py-4">
 					<div className="mb-4">
-						<h3>Title</h3>
+						<h3 style={{color: contrastingTextColor ?? ''}}>Title</h3>
 						<div className="flex flex-col sm:flex-row sm:items-center gap-2">
 							<div>
 								<ColorInput
@@ -245,7 +287,7 @@ export default function EventConfigForm({
 					</div>
 
 					<div className="mb-4">
-						<h3>Header</h3>
+						<h3 style={{color: contrastingTextColor ?? ''}}>Header</h3>
 						<div className="flex flex-col sm:flex-row sm:items-center gap-2">
 							<div>
 								<ColorInput
@@ -281,7 +323,7 @@ export default function EventConfigForm({
 					</div>
 
 					<div className="mb-4">
-						<h3>Text</h3>
+						<h3 style={{color: contrastingTextColor ?? ''}}>Text</h3>
 						<div className="flex flex-col sm:flex-row sm:items-center gap-2">
 							<div>
 								<ColorInput
@@ -316,10 +358,15 @@ export default function EventConfigForm({
 					</div>
 
 					<div className="mb-4">
-						<h2>Misc</h2>
+						<h2 style={{color: contrastingTextColor ?? ''}}>Misc</h2>
 						<div className="flex flex-col sm:flex-row sm:items-center gap-2">
 							<div>
-								<label htmlFor={fields.btnColor.id}>Button Color</label>
+								<label
+									htmlFor={fields.btnColor.id}
+									style={{color: contrastingTextColor ?? ''}}
+								>
+									Button Color
+								</label>
 								<ColorInput
 									inputProps={getInputProps(fields.btnColor, {type: 'text'})}
 									value={btnColorControl.value ?? ''}
@@ -330,7 +377,12 @@ export default function EventConfigForm({
 							</div>
 
 							<div>
-								<label htmlFor={fields.bgColor.id}>Background Color</label>
+								<label
+									htmlFor={fields.bgColor.id}
+									style={{color: contrastingTextColor ?? ''}}
+								>
+									Background Color
+								</label>
 								<ColorInput
 									inputProps={getInputProps(fields.bgColor, {type: 'text'})}
 									value={bgColorControl.value ?? ''}
@@ -343,7 +395,10 @@ export default function EventConfigForm({
 					</div>
 
 					<div className="flex flex-col mb-4">
-						<label htmlFor={fields.showAttendance.id}>
+						<label
+							htmlFor={fields.showAttendance.id}
+							style={{color: contrastingTextColor ?? ''}}
+						>
 							Show Attendance Count
 						</label>
 						<Switch
@@ -355,33 +410,132 @@ export default function EventConfigForm({
 					</div>
 				</ScrollArea>
 
-				<div className="flex flex-col sm:flex-row sm:items-center gap-2 border-t border-secondary-200 pt-4">
-					<Button
-						type="button"
-						disabled={createEditFetcher.state !== 'idle'}
-						onClick={createEditSubmit}
-					>
-						Save Changes
-					</Button>
-					<Button
-						type="button"
-						variant="default"
-						onClick={() => setOpen(false)}
-					>
-						Cancel
-					</Button>
-					{eventConfig ? (
+				<div
+					className="flex flex-col gap-y-3 border-t border-secondary-200 py-4 sm:pb-10"
+					style={{
+						borderColor:
+							bgColorControl.value && custom
+								? shiftHexColor(bgColorControl.value, 75)
+								: '',
+					}}
+				>
+					{Object.values(lowContrastStatusByField).some(Boolean) ? (
+						<Alert variant="warning" className="mt-4">
+							<Alert01Icon className="size-4" />
+							<AlertTitle>Low contrast detected</AlertTitle>
+							<AlertDescription>
+								Low contrast has been detected in the following:{' '}
+								{Object.entries(lowContrastStatusByField)
+									.filter(([, status]) => status)
+									.map(
+										([fieldName]) =>
+											fieldName[0].toUpperCase() +
+											fieldName.slice(1) +
+											' color',
+									)
+									.join(', ')}
+							</AlertDescription>
+						</Alert>
+					) : null}
+					<div className="flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-2">
+						{eventConfig ? (
+							<Button
+								type="button"
+								disabled={resetFetcher.state !== 'idle'}
+								variant="ghost"
+								onClick={() => setConfirmResetOpen(true)}
+								className={cn({
+									'hover:bg-transparent hover:opacity-85': contrastingTextColor,
+								})}
+								style={{color: contrastingTextColor ?? ''}}
+							>
+								Reset
+							</Button>
+						) : null}
 						<Button
 							type="button"
-							disabled={resetFetcher.state !== 'idle'}
-							variant="warning"
-							onClick={() => setConfirmResetOpen(true)}
+							variant="default"
+							onClick={() => setOpen(false)}
 						>
-							Reset
+							Cancel
 						</Button>
-					) : null}
+						<Button
+							type="button"
+							disabled={createEditFetcher.state !== 'idle'}
+							onClick={createEditSubmit}
+						>
+							Save Changes
+						</Button>
+					</div>
 				</div>
 			</Form>
 		</>
+	)
+}
+
+export default function EventConfigForm({
+	event,
+	custom,
+	recommendedFonts,
+	open,
+	setOpen,
+	setPreviewEventConfig,
+}: {
+	event: {
+		id: string
+		eventConfig: EventConfig
+	}
+	custom?: boolean
+	open: boolean
+	setOpen: (open: boolean) => void
+	setPreviewEventConfig: (config: PreviewEventConfig) => void
+	recommendedFonts: FontInfo[]
+}) {
+	const [bgPreviewColor, setBgPreviewColor] = useState<string | undefined>(
+		undefined,
+	)
+	const contrastingTextColor =
+		bgPreviewColor && custom
+			? getContrastingColor(shiftHexColor(bgPreviewColor), 'high')
+			: undefined
+	return (
+		<Sheet open={open} onOpenChange={setOpen}>
+			<SheetContent
+				className="sm:max-w-lg bg-white transition-none h-full flex flex-col"
+				overlay={false}
+				forceMount
+				style={{
+					backgroundColor:
+						bgPreviewColor && custom ? shiftHexColor(bgPreviewColor) : '',
+					borderColor:
+						bgPreviewColor && custom ? shiftHexColor(bgPreviewColor, 75) : '',
+				}}
+				closeProps={{style: {color: contrastingTextColor ?? ''}}}
+			>
+				<SheetHeader>
+					<SheetTitle
+						style={{
+							color:
+								bgPreviewColor && custom
+									? getContrastingColor(
+											shiftHexColor(bgPreviewColor),
+											'very high',
+										)
+									: '',
+						}}
+					>
+						Customise Your Event Pages
+					</SheetTitle>
+				</SheetHeader>
+				<FormInner
+					event={event}
+					recommendedFonts={recommendedFonts}
+					setPreviewEventConfig={setPreviewEventConfig}
+					setBgPreviewColor={setBgPreviewColor}
+					setOpen={setOpen}
+					custom={custom}
+				/>
+			</SheetContent>
+		</Sheet>
 	)
 }

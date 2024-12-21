@@ -292,8 +292,8 @@ const MessageInfoSchema = z.object({
 	text: z.object({
 		id: z.string(),
 		encodedSize: z.object({
-			plain: z.number().nonnegative(),
-			html: z.number().nonnegative(),
+			plain: z.number().nonnegative().optional(),
+			html: z.number().nonnegative().optional(),
 		}),
 	}),
 })
@@ -481,8 +481,11 @@ export async function getEmailInfo({
 	messageId: string
 }) {
 	try {
+		const searchParams = new URLSearchParams({
+			path: '\\All',
+		})
 		const response = await fetch(
-			`${BASE_URL}/v1/account/${accountId}/search?path=\\All`,
+			`${BASE_URL}/v1/account/${accountId}/search?${searchParams.toString()}`,
 			{
 				method: 'POST',
 				headers: {

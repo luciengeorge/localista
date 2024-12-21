@@ -29,6 +29,12 @@ const ResponseSchema = z.object({
 	id: z.string(),
 	addressComponents: z.array(AddressComponentSchema),
 	location: LocationSchema,
+	plusCode: z
+		.object({
+			globalCode: z.string(),
+			compoundCode: z.string(),
+		})
+		.optional(),
 })
 
 async function getPlaceDetails(placeId: string) {
@@ -37,13 +43,16 @@ async function getPlaceDetails(placeId: string) {
 			.get(`https://places.googleapis.com/v1/places/${placeId}`, {
 				searchParams: {
 					key: process.env.GOOGLE_MAPS_API_KEY,
-					fields: 'address_components,location,id',
+					fields: 'address_components,location,id,plusCode',
 				},
 			})
 			.json<z.infer<typeof ResponseSchema>>()
+		console.log(JSON.stringify(response, null, 2))
 		const streetNumber = response.addressComponents.find(component =>
 			component.types.includes('street_number'),
 		)?.shortText
+		const compoundCode = response.plusCode?.compoundCode
+		const globalCode = response.plusCode?.globalCode
 		const route = response.addressComponents.find(component =>
 			component.types.includes('route'),
 		)?.shortText
@@ -66,9 +75,11 @@ async function getPlaceDetails(placeId: string) {
 		)?.longText
 
 		const street = (
-			city && country
+			city && country && streetNumber
 				? [streetNumber, route].join(' ').replace(city, '').replace(country, '')
-				: [streetNumber, route].join(' ')
+				: streetNumber
+					? [streetNumber, route].join(' ')
+					: compoundCode || globalCode || ''
 		).trim()
 
 		return data(

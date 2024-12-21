@@ -61,13 +61,14 @@ jobs:
       - name: Deploy to Fly.io
         id: deploy
         run: |
-          flyctl deploy --remote-only --build-arg NPM_AUTH_TOKEN=${NPM_AUTH_TOKEN} --build-arg DIRECT_URL=${DIRECT_URL} --build-arg DATABASE_URL=${DATABASE_URL} --build-arg TIPTAP_REGISTERY_TOKEN=${TIPTAP_REGISTERY_TOKEN}
+          flyctl deploy --remote-only --build-arg NPM_AUTH_TOKEN=${NPM_AUTH_TOKEN} --build-arg DIRECT_URL=${DIRECT_URL} --build-arg DATABASE_URL=${DATABASE_URL} --build-arg TIPTAP_REGISTERY_TOKEN=${TIPTAP_REGISTERY_TOKEN} --build-arg REVISION=${GIT_REVISION} --image-label ${GIT_REVISION}
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
           DIRECT_URL: ${{ secrets.DIRECT_URL }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           NPM_AUTH_TOKEN: ${{ secrets.NPM_AUTH_TOKEN }}
           TIPTAP_REGISTERY_TOKEN: ${{ secrets.TIPTAP_REGISTERY_TOKEN }}
+          GIT_REVISION: ${{ github.sha }}
 
       - name: Download artifacts and upload server sourcemaps to AppSignal
         if:
@@ -80,7 +81,8 @@ jobs:
         run: |
           echo "Uploading server sourcemaps to AppSignal..."
           find server-build -name "*.map" -type f -exec \
-            sh -c 'js_file="${1%.map}"; js_file="${js_file#server-maps/}"; \
+            sh -c 'js_file="${1%.map}"; js_file="${js_file#server-build/}"; \
+            echo "js_file: $js_file"; \
             server_path="/app/build/server/$js_file"; \
             echo "Uploading sourcemap for $server_path"; \
             curl -k -X POST -H "Content-Type: multipart/form-data" \
@@ -107,6 +109,7 @@ jobs:
             sh -c 'js_file="${1%.map}"; \
             # Extract the base filename without the path
             base_name=$(basename "$js_file"); \
+            echo "base_name: $base_name"; \
             # The URL should match how the asset is served in production
             public_path="https://app.localista.ai/assets/$base_name"; \
             echo "Uploading sourcemap for $public_path"; \

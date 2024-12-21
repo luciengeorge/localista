@@ -1,0 +1,80 @@
+import {parseWithZod} from '@conform-to/zod'
+import {invariantResponse} from '@epic-web/invariant'
+import {data, type ActionFunctionArgs} from '@remix-run/node'
+import {requireUser} from '~/utils/auth.server'
+import {createToastHeaders} from '~/utils/cookies/toast.server'
+import {prisma} from '~/utils/db.server'
+import {validatePostRequest} from '~/utils/forms.server'
+import {getData} from '~/utils/response.server'
+import {FormFieldSchema} from './$stepId.fields'
+
+export async function action({request, params}: ActionFunctionArgs) {
+	try {
+		const {
+			client: {id: clientId},
+		} = await requireUser(request)
+		const {id: registrationFormId, stepId, fieldId} = params
+		invariantResponse(registrationFormId, 'Registration Form ID is required', {
+			status: 400,
+		})
+		invariantResponse(stepId, 'Step ID is required', {
+			status: 400,
+		})
+		invariantResponse(fieldId, 'Field ID is required', {
+			status: 400,
+		})
+		const formData = await validatePostRequest(request)
+
+		const submission = parseWithZod(formData, {schema: FormFieldSchema})
+
+		if (submission.status !== 'success')
+			return await getData({
+				status: 'error',
+				statusCode: 400,
+				result: submission.reply(),
+				toast: {description: 'Invalid form data'},
+			})
+
+		const fieldData = submission.value
+
+		const field = await prisma.formField.findUnique({
+			where: {
+				id: fieldId,
+				step: {id: stepId, form: {id: registrationFormId, event: {clientId}}},
+			},
+			select: {
+				id: true,
+			},
+		})
+
+		invariantResponse(field, 'Form field not found', {
+			status: 404,
+		})
+
+		await prisma.formField.update({
+			where: {id: fieldId},
+			data: {
+				...fieldData,
+			},
+		})
+
+		return data(
+			{
+				status: 'success',
+				result: 'Field updated successfully',
+			},
+			{
+				headers: await createToastHeaders({
+					status: 'success',
+					description: 'Field updated successfully',
+				}),
+			},
+		)
+	} catch (err) {
+		return await getData({
+			status: 'error',
+			error: err,
+			toast: {description: 'Error updating field'},
+		})
+	}
+}

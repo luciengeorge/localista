@@ -13,6 +13,7 @@ import {type JSONContent, Maily} from '@maily-to/render'
 import {useFetcher, useLoaderData} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {format} from 'date-fns'
+import {convert} from 'html-to-text'
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react'
 import {useSpinDelay} from 'spin-delay'
 import {
@@ -58,7 +59,7 @@ export function Communication({
 			firstName: contact?.firstName ?? '',
 			lastName: contact?.lastName ?? '',
 			eventName: event.title,
-			eventDescription: event.description ?? '',
+			eventDescription: convert(event.description ?? ''),
 			eventLocation: event.address
 				? formatAddress(event.address)
 				: 'No location provided',

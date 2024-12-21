@@ -1,7 +1,9 @@
 import * as TabsPrimitive from '@radix-ui/react-tabs'
+import {LinkProps} from '@remix-run/react'
 import * as React from 'react'
-
+import {Link} from 'react-router-dom'
 import {cn} from '~/utils/misc'
+import {ScrollArea} from './scroll-area'
 
 const Tabs = TabsPrimitive.Root
 
@@ -9,16 +11,21 @@ const TabsList = React.forwardRef<
 	React.ElementRef<typeof TabsPrimitive.List>,
 	React.ComponentPropsWithoutRef<typeof TabsPrimitive.List>
 >(({className, ...props}, ref) => (
-	<TabsPrimitive.List
-		ref={ref}
-		className={cn(
-			'inline-flex h-9 items-center justify-center rounded-lg bg-background p-1 text-foreground',
-			className,
-		)}
-		{...props}
-	/>
+	<ScrollArea dir="ltr">
+		<TabsPrimitive.List
+			ref={ref}
+			className={cn(
+				'inline-flex h-fit items-center justify-center gap-x-4 rounded-lg bg-background p-1 text-foreground',
+				className,
+			)}
+			{...props}
+		/>
+	</ScrollArea>
 ))
 TabsList.displayName = TabsPrimitive.List.displayName
+
+const TabsTriggerBaseClassName =
+	'justify-center whitespace-nowrap border-b-2 pb-4 text-sm ring-offset-background transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 !bg-transparent pb-3 border-transparent data-[state=active]:shadow-none data-[state=active]:border-primary-500 data-[state=active]:font-medium rounded-none outline-none font-thin gap-x-2 group inline-flex items-center  shrink-0 z-10 gap-3 border-transparent text-muted-foreground hover:text-primary data-[state=active]:border-primary data-[state=active]:text-primary'
 
 const TabsTrigger = React.forwardRef<
 	React.ElementRef<typeof TabsPrimitive.Trigger>,
@@ -26,14 +33,26 @@ const TabsTrigger = React.forwardRef<
 >(({className, ...props}, ref) => (
 	<TabsPrimitive.Trigger
 		ref={ref}
-		className={cn(
-			'inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow',
-			className,
-		)}
+		className={cn(TabsTriggerBaseClassName, className)}
 		{...props}
 	/>
 ))
 TabsTrigger.displayName = TabsPrimitive.Trigger.displayName
+
+const TabsLink = React.forwardRef<
+	HTMLAnchorElement,
+	LinkProps & {active?: boolean}
+>(({className, children, active, ...props}, ref) => (
+	<Link
+		ref={ref}
+		data-state={active ? 'active' : 'inactive'}
+		className={cn(TabsTriggerBaseClassName, className)}
+		{...props}
+	>
+		{children}
+	</Link>
+))
+TabsLink.displayName = 'TabsLink'
 
 const TabsContent = React.forwardRef<
 	React.ElementRef<typeof TabsPrimitive.Content>,
@@ -50,4 +69,4 @@ const TabsContent = React.forwardRef<
 ))
 TabsContent.displayName = TabsPrimitive.Content.displayName
 
-export {Tabs, TabsContent, TabsList, TabsTrigger}
+export {Tabs, TabsContent, TabsLink, TabsList, TabsTrigger}

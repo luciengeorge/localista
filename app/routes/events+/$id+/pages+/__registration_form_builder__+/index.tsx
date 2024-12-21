@@ -1,0 +1,653 @@
+import {
+	closestCenter,
+	DndContext,
+	type DragEndEvent,
+	KeyboardSensor,
+	PointerSensor,
+	useSensor,
+	useSensors,
+} from '@dnd-kit/core'
+import {
+	SortableContext,
+	sortableKeyboardCoordinates,
+	verticalListSortingStrategy,
+} from '@dnd-kit/sortable'
+import {
+	Delete02Icon,
+	LockedIcon,
+	MinusSignIcon,
+	PencilEdit01Icon,
+	PlusSignIcon,
+} from '@hugeicons/react'
+import {useQueryState} from 'nuqs'
+import {useEffect, useRef, useState} from 'react'
+import {
+	AuthenticityTokenInput,
+	useAuthenticityToken,
+} from 'remix-utils/csrf/react'
+import {HoneypotInputs} from 'remix-utils/honeypot/react'
+import {ConfirmDialog} from '~/components/confirm_dialog'
+import {Field} from '~/components/forms'
+import {H1} from '~/components/h1'
+import ArticleContainer from '~/components/ui/article_container'
+import {Button} from '~/components/ui/button'
+import {Dialog, DialogContent, DialogTitle} from '~/components/ui/dialog'
+import {Tabs, TabsContent} from '~/components/ui/tabs'
+import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
+import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
+import {type action as updateStepAction} from '~/routes/api+/registration_forms+/$id.steps+/$stepId.edit.tsx'
+import {type action as swapFieldsAction} from '~/routes/api+/registration_forms+/$id.steps+/$stepId.swap_fields'
+import {type action as deleteStepAction} from '~/routes/api+/registration_forms+/$id.steps+/$stepId.tsx'
+import {type action as updateFormAction} from '~/routes/api+/registration_forms+/$id.tsx'
+import {type PreviewEventConfig} from '~/routes/events+/p.$id+/_index'
+import {getContrastingColor, shiftHexColor} from '~/utils/colors'
+import {getEventConfigComponentProps} from '~/utils/event_config'
+import {cn} from '~/utils/misc'
+import {type loader} from '../route'
+import RegistrationFormField from './field'
+import FieldForm from './field_form'
+type LoaderReturnType = Awaited<ReturnType<typeof loader>>
+type FormType = NonNullable<LoaderReturnType['form']>
+
+export default function RegistrationFormBuilder({
+	form,
+	eventConfig,
+	eventId,
+}: {
+	form: FormType
+	eventConfig?: PreviewEventConfig | null
+	eventId: string
+}) {
+	const sensors = useSensors(
+		useSensor(PointerSensor),
+		useSensor(KeyboardSensor, {
+			coordinateGetter: sortableKeyboardCoordinates,
+		}),
+	)
+
+	const [currentTab, setCurrentTab] = useQueryState('tab')
+	const stepNumber = parseInt(currentTab?.split('_')[1] ?? '1')
+	const [formStepId, setFormStepId] = useState<string>(form.steps[0].id)
+
+	const [editField, setEditField] = useState<string | null>(null)
+	const formFields = form.steps.flatMap(step => step.fields)
+
+	async function setFormStep(step: number | null) {
+		setCurrentTab(step ? `step_${step}` : null)
+	}
+
+	useEffect(() => {
+		setFormStepId(
+			form.steps.find(step => step.number === stepNumber)?.id ??
+				form.steps[0].id,
+		)
+	}, [form, stepNumber])
+
+	const csrf = useAuthenticityToken()
+
+	const [updateFormOpen, setUpdateFormOpen] = useState(false)
+	const updateFormFetcher = useAsyncFetcher<typeof updateFormAction>()
+	const updateFormFormRef = useRef<HTMLFormElement | null>(null)
+	async function updateForm() {
+		if (updateFormFetcher.state === 'idle' && updateFormFormRef.current) {
+			const data = await updateFormFetcher.submit(updateFormFormRef.current)
+			if (data?.status === 'success') {
+				setUpdateFormOpen(false)
+			}
+		}
+	}
+
+	const [editFormId, setEditFormId] = useState<string | null>(null)
+	const editStepFetcher = useAsyncFetcher<typeof updateStepAction>()
+	const editStepFormRef = useRef<HTMLFormElement | null>(null)
+
+	async function editStepSubmit(manualData?: {
+		stepId: string
+		title?: string
+		subTitle?: string
+	}) {
+		if (editStepFetcher.state === 'idle') {
+			let data
+			if (manualData) {
+				data = await editStepFetcher.submit(
+					{...manualData, csrf},
+					{
+						action: `/api/registration_forms/${form.id}/steps/${manualData.stepId}/edit`,
+						method: 'POST',
+					},
+				)
+			} else {
+				data = await editStepFetcher.submit(editStepFormRef.current)
+			}
+			if (data?.status === 'success') {
+				setEditFormId(null)
+			}
+		}
+	}
+
+	const deleteStepFetcher = useAsyncFetcher<typeof deleteStepAction>()
+	async function deleteStep(stepId: string) {
+		if (deleteStepFetcher.state === 'idle') {
+			const data = await deleteStepFetcher.submit(
+				{csrf},
+				{
+					action: `/api/registration_forms/${form.id}/steps/${stepId}`,
+					method: 'POST',
+				},
+			)
+			if (stepNumber > 1 && data?.status === 'success')
+				setFormStep(stepNumber - 1)
+		}
+	}
+
+	const swapFieldsFetcher = useAsyncFetcher<typeof swapFieldsAction>()
+
+	async function handleDragEnd(event: DragEndEvent) {
+		const {active, over} = event
+
+		const formStep = form.steps.find(step => step.id === formStepId)
+		const sourceField = formStep?.fields.find(f => f.id === active.id)
+		const targetField = formStep?.fields.find(f => f.id === over?.id)
+		if (
+			formStep &&
+			sourceField &&
+			targetField &&
+			sourceField.id !== targetField.id
+		) {
+			await swapFieldsFetcher.submit(
+				{csrf, sourceOrder: sourceField.order, targetOrder: targetField.order},
+				{
+					action: `/api/registration_forms/${form.id}/steps/${formStep.id}/swap_fields`,
+					method: 'POST',
+				},
+			)
+		}
+	}
+
+	const [createFieldOpen, setCreateFieldOpen] = useState(false)
+
+	const titleEventConfigProps = getEventConfigComponentProps({
+		type: 'title',
+		eventConfig,
+	})
+
+	const headerEventConfigProps = getEventConfigComponentProps({
+		type: 'header',
+		eventConfig,
+	})
+
+	const buttonEventConfigProps = getEventConfigComponentProps({
+		type: 'button',
+		eventConfig,
+	})
+
+	const contrastingTextColor = eventConfig?.bgColor
+		? getContrastingColor(eventConfig.bgColor, 'high')
+		: undefined
+
+	return form ? (
+		<>
+			<Tabs
+				value={stepNumber ? `${stepNumber}` : '1'}
+				onValueChange={newValue =>
+					setFormStep(newValue !== '1' ? parseInt(newValue) : null)
+				}
+				className="w-full flex flex-col items-center"
+			>
+				<ArticleContainer>
+					{form.steps.map(step => (
+						<>
+							<Dialog
+								open={editFormId === step.id}
+								onOpenChange={open => {
+									if (!open && editFormId === step.id) {
+										setEditFormId(null)
+									}
+								}}
+							>
+								<DialogContent>
+									<DialogTitle>Edit Step {step.number}</DialogTitle>
+									<editStepFetcher.Form
+										ref={editStepFormRef}
+										action={`/api/registration_forms/${form.id}/steps/${step.id}/edit`}
+										method="POST"
+									>
+										<AuthenticityTokenInput />
+										<HoneypotInputs />
+										<Field
+											labelProps={{children: 'Title'}}
+											inputProps={{
+												name: 'title',
+												defaultValue: step.title ?? '',
+											}}
+										/>
+										<Field
+											labelProps={{children: 'Sub-Title'}}
+											inputProps={{
+												name: 'subTitle',
+												defaultValue: step.subTitle ?? '',
+											}}
+										/>
+										<Button
+											type="button"
+											disabled={editStepFetcher.state !== 'idle'}
+											onClick={() => editStepSubmit()}
+										>
+											Save
+										</Button>
+									</editStepFetcher.Form>
+								</DialogContent>
+							</Dialog>
+							<TabsContent
+								key={`step-${step.id}`}
+								value={`${step.number}`}
+								className="relative"
+							>
+								<div className="absolute top-0 right-0">
+									{step.number !== 1 ? (
+										<Tooltip>
+											<TooltipTrigger>
+												<ConfirmDialog
+													variant="destructive"
+													title="Delete this Step?"
+													description="Are you sure you want to delete this step? This action
+                                         is permanent and cannot be undone."
+													onConfirm={() => deleteStep(step.id)}
+												>
+													<Button
+														type="button"
+														variant="link-destructive"
+														size="icon"
+														className="hover:bg-secondary-100 flex items-center justify-center text-muted hover:text-destructive group focus:outline-none text-xs"
+													>
+														<span className="sr-only">Remove Step</span>
+														<Delete02Icon className="size-4" />
+													</Button>
+												</ConfirmDialog>
+											</TooltipTrigger>
+											<TooltipContent>Remove Step</TooltipContent>
+										</Tooltip>
+									) : null}
+								</div>
+								{step.title ? (
+									<div className="flex items-center gap-x-3">
+										<H1
+											className={cn(
+												titleEventConfigProps.className,
+												'text-muted font-unbounded',
+											)}
+											{...titleEventConfigProps.props}
+										>
+											{step.title}
+										</H1>
+										<div className="flex items-center gap-x-2">
+											<Tooltip>
+												<TooltipTrigger>
+													<Button
+														type="button"
+														variant="link"
+														size="icon"
+														className={cn(
+															'text-muted hover:text-primary hover:bg-secondary-100',
+
+															{
+																'hover:bg-transparent hover:opacity-75':
+																	eventConfig?.accentColor,
+															},
+														)}
+														onClick={() => setEditFormId(step.id)}
+														style={{
+															color: eventConfig?.accentColor ?? '',
+														}}
+													>
+														<span className="sr-only">Change Title</span>
+														<PencilEdit01Icon className="size-4" />
+													</Button>
+												</TooltipTrigger>
+												<TooltipContent>Change Title</TooltipContent>
+											</Tooltip>
+											<Tooltip>
+												<TooltipTrigger>
+													<Button
+														type="button"
+														variant="link-destructive"
+														size="icon"
+														className={cn(
+															'hover:bg-secondary-100 flex items-center justify-center text-muted hover:text-destructive group focus:outline-none text-xs',
+															{
+																'hover:bg-transparent hover:opacity-75':
+																	eventConfig?.bgColor,
+															},
+														)}
+														onClick={() =>
+															editStepSubmit({
+																stepId: step.id,
+																title: '',
+															})
+														}
+														style={{
+															color: contrastingTextColor ?? '',
+														}}
+													>
+														<span className="sr-only">Remove Title</span>
+														<MinusSignIcon className="size-4" />
+													</Button>
+												</TooltipTrigger>
+												<TooltipContent>Remove Title</TooltipContent>
+											</Tooltip>
+										</div>
+									</div>
+								) : (
+									<div className="flex items-center gap-x-3">
+										<H1
+											className={cn(
+												titleEventConfigProps.className,
+												'text-muted font-unbounded opacity-25',
+											)}
+											{...titleEventConfigProps.props}
+										>
+											Title
+										</H1>
+										<Tooltip>
+											<TooltipTrigger>
+												<Button
+													type="button"
+													variant="link"
+													size="icon"
+													className={cn(
+														'text-muted hover:text-primary hover:bg-secondary-100',
+														{
+															'hover:bg-transparent hover:opacity-75':
+																eventConfig?.accentColor,
+														},
+													)}
+													onClick={() => setEditFormId(step.id)}
+													style={{
+														color: eventConfig?.accentColor ?? '',
+													}}
+												>
+													<span className="sr-only">Add Title</span>
+													<PlusSignIcon className="size-4" />
+												</Button>
+											</TooltipTrigger>
+											<TooltipContent>Add Title</TooltipContent>
+										</Tooltip>
+									</div>
+								)}
+								{step.subTitle ? (
+									<div className="flex items-center gap-x-3">
+										<p
+											className="text-lg font-unbounded"
+											{...titleEventConfigProps.props}
+										>
+											{step.subTitle}
+										</p>
+										<div className="flex items-center gap-x-2">
+											<Tooltip>
+												<TooltipTrigger>
+													<Button
+														type="button"
+														variant="link"
+														size="icon"
+														className={cn(
+															'text-muted hover:text-primary hover:bg-secondary-100',
+															{
+																'hover:bg-transparent hover:opacity-75':
+																	eventConfig?.accentColor,
+															},
+														)}
+														onClick={() => setEditFormId(step.id)}
+														style={{
+															color: eventConfig?.accentColor ?? '',
+														}}
+													>
+														<span className="sr-only">Change Sub-Title</span>
+														<PencilEdit01Icon className="size-4" />
+													</Button>
+												</TooltipTrigger>
+												<TooltipContent>Change Sub-Title</TooltipContent>
+											</Tooltip>
+											<Tooltip>
+												<TooltipTrigger>
+													<Button
+														type="button"
+														variant="link-destructive"
+														size="icon"
+														className={cn(
+															'hover:bg-secondary-100 flex items-center justify-center text-muted hover:text-destructive group focus:outline-none text-xs',
+															{
+																'hover:bg-transparent hover:opacity-75':
+																	eventConfig?.bgColor,
+															},
+														)}
+														onClick={() =>
+															editStepSubmit({
+																stepId: step.id,
+																subTitle: '',
+															})
+														}
+														style={{
+															color: contrastingTextColor ?? '',
+														}}
+													>
+														<span className="sr-only">Remove Sub-Title</span>
+														<MinusSignIcon className="size-4" />
+													</Button>
+												</TooltipTrigger>
+												<TooltipContent>Remove Sub-Title</TooltipContent>
+											</Tooltip>
+										</div>
+									</div>
+								) : (
+									<div className="flex items-center gap-x-3">
+										<p
+											className="text-lg text-muted font-unbounded opacity-25"
+											{...titleEventConfigProps.props}
+										>
+											Sub-Title
+										</p>
+										<Tooltip>
+											<TooltipTrigger>
+												<Button
+													type="button"
+													variant="link"
+													size="icon"
+													className={cn(
+														'text-muted hover:text-primary hover:bg-secondary-100',
+														{
+															'hover:bg-transparent hover:opacity-75':
+																eventConfig?.accentColor,
+														},
+													)}
+													onClick={() => setEditFormId(step.id)}
+													style={{
+														color: eventConfig?.accentColor ?? '',
+													}}
+												>
+													<span className="sr-only">Add Sub-Title</span>
+													<PlusSignIcon className="size-4" />
+												</Button>
+											</TooltipTrigger>
+											<TooltipContent>Add Sub-Title</TooltipContent>
+										</Tooltip>
+									</div>
+								)}
+								<div className="flex flex-col gap-y-2 my-4 overflow-x-hidden">
+									<DndContext
+										sensors={sensors}
+										collisionDetection={closestCenter}
+										onDragEnd={handleDragEnd}
+									>
+										<SortableContext
+											items={step.fields}
+											strategy={verticalListSortingStrategy}
+										>
+											{step.fields
+												.sort((a, b) => a.order - b.order)
+												.map(field => (
+													<RegistrationFormField
+														id={field.id}
+														key={field.id}
+														inputProps={{
+															style: {
+																color: eventConfig?.textColor,
+																backgroundColor: eventConfig?.bgColor
+																	? shiftHexColor(eventConfig.bgColor)
+																	: '',
+																borderColor: eventConfig?.bgColor
+																	? shiftHexColor(eventConfig.bgColor, 50)
+																	: '',
+															},
+														}}
+														labelProps={{
+															...headerEventConfigProps.props,
+														}}
+														formId={form.id}
+														stepId={step.id}
+														field={field}
+														setEditField={setEditField}
+														mode="edit"
+														color={contrastingTextColor}
+													/>
+												))}
+										</SortableContext>
+									</DndContext>
+									{step.fields.length === 0 ? (
+										<div className="w-full p-2 border rounded-lg flex items-center justify-center">
+											<p className="font-heading text-xl text-muted">
+												No fields added yet
+											</p>
+										</div>
+									) : null}
+									{step.number === form.steps.length ? (
+										<div className="w-full flex items-center gap-x-3">
+											<Tooltip>
+												<TooltipTrigger className="cursor-default w-full">
+													<Button
+														type="button"
+														className={cn(
+															buttonEventConfigProps.className,
+															'w-full',
+														)}
+														disabled={true}
+														{...{
+															...buttonEventConfigProps.props,
+															style: {
+																...buttonEventConfigProps.props.style,
+																color: eventConfig?.btnColor
+																	? getContrastingColor(eventConfig.btnColor)
+																	: '',
+															},
+														}}
+													>
+														{form.submitButtonText ?? 'Submit'}
+													</Button>
+												</TooltipTrigger>
+												<TooltipContent>
+													This a preview, the button does nothing
+												</TooltipContent>
+											</Tooltip>
+
+											<div className="flex items-center gap-x-2">
+												<Tooltip>
+													<TooltipTrigger>
+														<Button
+															type="button"
+															variant="link"
+															size="icon"
+															className="hover:bg-secondary-100"
+															onClick={() => setUpdateFormOpen(true)}
+														>
+															<span className="sr-only">
+																Change submit button text
+															</span>
+															<PencilEdit01Icon className="size-4" />
+														</Button>
+													</TooltipTrigger>
+													<TooltipContent>
+														Change submit button text
+													</TooltipContent>
+												</Tooltip>
+												<Tooltip>
+													<TooltipTrigger>
+														<Button
+															type="button"
+															variant="ghost"
+															className="hover:bg-secondary-100"
+															size="icon"
+															disabled={true}
+														>
+															<span className="sr-only">Move is locked</span>
+															<LockedIcon className="size-4" />
+														</Button>
+													</TooltipTrigger>
+													<TooltipContent>
+														Can't reposition the submit button
+													</TooltipContent>
+												</Tooltip>
+											</div>
+										</div>
+									) : null}
+									<Button
+										type="button"
+										variant="outline"
+										className="w-full mt-2"
+										onClick={() => setCreateFieldOpen(true)}
+									>
+										<PlusSignIcon className="size-4 group-hover:text-primary transition-colors" />
+										Add Field
+									</Button>
+								</div>
+							</TabsContent>
+						</>
+					))}
+					<FieldForm
+						open={createFieldOpen || editField !== null}
+						setOpen={open => {
+							setCreateFieldOpen(open)
+							if (!open) setEditField(null)
+						}}
+						formId={form.id}
+						formStepId={formStepId}
+						existingFieldNames={formFields.map(field => field.name)}
+						field={formFields.find(field => field.id === editField)}
+					/>
+					<Dialog open={updateFormOpen} onOpenChange={setUpdateFormOpen}>
+						<DialogContent>
+							<DialogTitle>Edit Registration Form</DialogTitle>
+							<updateFormFetcher.Form
+								ref={updateFormFormRef}
+								action={`/api/registration_forms/${form.id}`}
+								method="POST"
+							>
+								<AuthenticityTokenInput />
+								<HoneypotInputs />
+								<Field
+									labelProps={{children: 'Redirect To'}}
+									inputProps={{
+										name: 'redirectTo',
+										defaultValue: form.redirectTo ?? '',
+									}}
+								/>
+								<Field
+									labelProps={{children: 'Submit Button Text'}}
+									inputProps={{
+										name: 'submitButtonText',
+										defaultValue: form.submitButtonText ?? '',
+									}}
+								/>
+								<Button
+									type="button"
+									disabled={updateFormFetcher.state !== 'idle'}
+									onClick={updateForm}
+								>
+									Save
+								</Button>
+							</updateFormFetcher.Form>
+						</DialogContent>
+					</Dialog>
+				</ArticleContainer>
+			</Tabs>
+		</>
+	) : null
+}

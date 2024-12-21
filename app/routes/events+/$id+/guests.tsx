@@ -53,6 +53,7 @@ import {
 	CardHeader,
 	CardTitle,
 } from '~/components/ui/card'
+import {TabsLink} from '~/components/ui/tabs'
 import {ToggleGroup, ToggleGroupItem} from '~/components/ui/toggle-group'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {type action as checkInAction} from '~/routes/api+/guests+/check-in'
@@ -100,7 +101,6 @@ export const handle = {
 			method: 'GET',
 			to: `/events/${data.event.id}/campaign`,
 			label: 'Go to campaign',
-			variant: 'default',
 		},
 	],
 }
@@ -556,15 +556,11 @@ export default function Guests() {
 					<div className="flex items-center justify-between gap-6 max-w-full mb-3">
 						<nav className="flex gap-x-8 grow items-center relative overflow-x-auto">
 							{tabs.map(tab => (
-								<Link
+								<TabsLink
 									key={tab.value}
 									to={`?tab=${tab.value}`}
-									className={cn(
-										'group inline-flex items-center border-b-2 py-4 px-1 text-sm font-medium shrink-0 z-10 gap-3',
-										tab.value === currentTab
-											? 'border-primary text-primary'
-											: 'border-transparent text-muted-foreground hover:text-primary',
-									)}
+									prefetch="intent"
+									active={tab.value === currentTab}
 								>
 									{tab.label}
 									<CountAsync
@@ -582,7 +578,7 @@ export default function Guests() {
 																: null
 										}
 									/>
-								</Link>
+								</TabsLink>
 							))}
 						</nav>
 

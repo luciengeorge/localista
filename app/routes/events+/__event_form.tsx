@@ -17,11 +17,15 @@ import {
 	Upload04Icon,
 } from '@hugeicons/react'
 import {
+	FieldType,
+	Prisma,
+	PrismaClient,
 	type Address,
 	type Event,
 	type EventImage,
 	type EventImageVariant,
 } from '@prisma/client'
+import {DefaultArgs} from '@prisma/client/runtime/library'
 import {
 	unstable_createMemoryUploadHandler as createMemoryUploadHandler,
 	unstable_parseMultipartFormData as parseMultipartFormData,
@@ -290,37 +294,126 @@ export const action = serverOnly$(async function ({
 			}
 		: undefined
 
-	const event = await prisma.event.upsert({
-		where: {id, ...(user.admin ? {} : {clientId: client.id})},
-		create: {
-			...eventData,
-			clientId,
-			userId,
-			image: {
-				create: imageData,
+	async function createRegistrationForm(
+		tx: Omit<
+			PrismaClient<Prisma.PrismaClientOptions, never, DefaultArgs>,
+			'$connect' | '$disconnect' | '$on' | '$transaction' | '$use' | '$extends'
+		>,
+		eventId: string,
+	) {
+		const form = await tx.registrationForm.create({
+			data: {
+				eventId: eventId,
+				isInitial: true,
 			},
-			address: {
-				create: address,
+		})
+
+		const step = await tx.formStep.create({
+			data: {
+				formId: form.id,
+				title: 'Are you going?',
+				number: 1,
 			},
-		},
-		update: {
-			...eventData,
-			image: {
-				...(image?.id ? {delete: {id: image.id}} : {}),
-				create: imageData,
+		})
+
+		const formFields: {
+			stepId: string
+			order: number
+			type: FieldType
+			name: string
+			label: string
+			required?: boolean
+			labelHidden?: boolean
+			data?: string
+			placeholder?: string
+			base?: boolean
+		}[] = [
+			{
+				stepId: step.id,
+				order: 1,
+				type: FieldType.CONTACT,
+				name: 'email',
+				label: 'Email',
+				base: true,
 			},
-			address: {
-				update: address,
+			{
+				stepId: step.id,
+				order: 2,
+				type: FieldType.CONTACT,
+				name: 'firstName',
+				label: 'First Name',
+				base: true,
 			},
-		},
-		select: {
-			id: true,
-			title: true,
-			startDate: true,
-			timezone: true,
-			draft: true,
-		},
-	})
+			{
+				stepId: step.id,
+				order: 3,
+				type: FieldType.CONTACT,
+				name: 'lastName',
+				label: 'Last Name',
+				base: true,
+			},
+			{
+				stepId: step.id,
+				order: 4,
+				type: FieldType.RSVP,
+				name: 'rsvp',
+				label: 'RSVP',
+				base: true,
+			},
+		]
+
+		for (const field of formFields) {
+			await tx.formField.create({data: field})
+		}
+	}
+
+	type EventData = typeof eventData
+	const upsertEventWithForm = async (eventData: EventData) => {
+		const event = await prisma.$transaction(async tx => {
+			const latestEvent = await tx.event.upsert({
+				where: {id, ...(user.admin ? {} : {clientId: client.id})},
+				create: {
+					...eventData,
+					clientId,
+					userId,
+					image: {
+						create: imageData,
+					},
+					address: {
+						create: address,
+					},
+				},
+				update: {
+					...eventData,
+					image: {
+						...(image?.id ? {delete: {id: image.id}} : {}),
+						create: imageData,
+					},
+					address: {
+						update: address,
+					},
+				},
+				select: {
+					id: true,
+					title: true,
+					startDate: true,
+					timezone: true,
+					draft: true,
+					form: true,
+				},
+			})
+
+			if (latestEvent && !latestEvent.form) {
+				await createRegistrationForm(tx, latestEvent.id)
+			}
+
+			return latestEvent
+		})
+
+		return event
+	}
+
+	const event = await upsertEventWithForm(eventData)
 
 	const startDate = format(
 		toZonedTime(event.startDate, event.timezone),

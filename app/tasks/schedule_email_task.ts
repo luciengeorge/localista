@@ -1,4 +1,4 @@
-import {task} from '@trigger.dev/sdk/v3'
+import {logger, task} from '@trigger.dev/sdk/v3'
 import {differenceInSeconds} from 'date-fns'
 import {computeSendAt} from '~/utils/campaign.server'
 import {prisma} from '~/utils/db.server'
@@ -21,6 +21,7 @@ export const scheduleEmailTask = task({
 					select: {
 						id: true,
 					},
+					where: {messageId: null},
 					orderBy: {
 						template: {
 							type: 'asc',
@@ -29,9 +30,10 @@ export const scheduleEmailTask = task({
 				},
 			},
 		})
-		if (!userId) return
-		if (!guest) return
-		if (!eventId) return
+		if (!guest) {
+			logger.error('Guest not found', {guestId})
+			throw new Error('Guest not found')
+		}
 
 		for (const communication of guest.communications) {
 			const sendAt = await computeSendAt({
@@ -46,7 +48,7 @@ export const scheduleEmailTask = task({
 					userId,
 				})
 			} else {
-				const result = await sendEmailTask.triggerAndWait(
+				const result = await sendEmailTask.trigger(
 					{
 						guestId,
 						eventId,
@@ -59,16 +61,15 @@ export const scheduleEmailTask = task({
 							Math.abs(differenceInSeconds(sendAt, new Date())) + 60 * 60 * 24,
 					},
 				)
-				if (result.id && result.ok) {
-					await prisma.communication.update({
-						where: {
-							id: communication.id,
-						},
-						data: {
-							triggerTaskId: result.id,
-						},
-					})
-				}
+
+				await prisma.communication.update({
+					where: {
+						id: communication.id,
+					},
+					data: {
+						triggerTaskId: result.id,
+					},
+				})
 			}
 		}
 	},

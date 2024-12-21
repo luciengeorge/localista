@@ -4,6 +4,7 @@ import {remember} from '@epic-web/remember'
 export const appsignal = remember('appsignal', () => {
 	return new Appsignal({
 		key: window.ENV?.APPSIGNAL_FRONTEND_KEY,
+		revision: window.ENV?.FLY_IMAGE_REF?.split(':')[1],
 	})
 })
 

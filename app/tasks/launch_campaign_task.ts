@@ -1,4 +1,4 @@
-import {task} from '@trigger.dev/sdk/v3'
+import {logger, task} from '@trigger.dev/sdk/v3'
 import {prisma} from '~/utils/db.server'
 import {scheduleEmailTask} from './schedule_email_task'
 
@@ -23,11 +23,27 @@ export const launchCampaignTask = task({
 			},
 		})
 
-		if (!event || event.cancelledAt) return
-		if (!user) return
-		if (event.guests.length === 0) return
+		if (!event) {
+			logger.error('Event not found', {eventId})
+			throw new Error('Event not found')
+		}
 
-		await scheduleEmailTask.batchTriggerAndWait(
+		if (!user) {
+			logger.error('User not found', {userId})
+			throw new Error('User not found')
+		}
+
+		if (event.cancelledAt) {
+			logger.warn('Event cancelled', {eventId})
+			return
+		}
+
+		if (event.guests.length === 0) {
+			logger.warn('No guests found', {eventId})
+			return
+		}
+
+		await scheduleEmailTask.batchTrigger(
 			event.guests.map(guest => ({
 				payload: {
 					eventId: event.id,

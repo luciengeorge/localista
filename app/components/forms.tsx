@@ -20,6 +20,7 @@ import {fromZonedTime, toZonedTime} from 'date-fns-tz'
 import React, {forwardRef, useEffect, useId, useMemo, useState} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
+import {booleanToString} from '~/utils/forms.ts'
 import {cn} from '~/utils/misc'
 import {Checkbox, type CheckboxProps} from './checkbox.tsx'
 import {InputErrorWrapper} from './input_error_wrapper.tsx'
@@ -31,6 +32,7 @@ import {Calendar, dateFormat, type CalendarProps} from './ui/calendar.tsx'
 import {Input} from './ui/input.tsx'
 import {Popover, PopoverContent, PopoverTrigger} from './ui/popover.tsx'
 import {Separator} from './ui/separator.tsx'
+import {Switch} from './ui/switch.tsx'
 import {Textarea} from './ui/textarea.tsx'
 
 export type ListOfErrors = Array<string | null | undefined> | null | undefined
@@ -509,14 +511,65 @@ export const Form = forwardRef<HTMLFormElement, RemixFormProps>(
 )
 Form.displayName = 'Form'
 
+type SwitchFieldBaseProps = {
+	disabled?: boolean
+	inputProps: React.InputHTMLAttributes<HTMLInputElement>
+	labelProps: React.LabelHTMLAttributes<HTMLLabelElement>
+}
+
+type SwitchFieldControlledProps = SwitchFieldBaseProps & {
+	value: 'on' | 'off'
+	onValueChange: (value: 'on' | 'off') => void
+}
+
+type SwitchFieldUnControlledProps = SwitchFieldBaseProps & {
+	value?: never
+	onValueChange?: never
+}
+
+type SwitchFieldProps =
+	| SwitchFieldControlledProps
+	| SwitchFieldUnControlledProps
+
+export function SwitchField({
+	value,
+	onValueChange,
+	disabled,
+	inputProps,
+	labelProps,
+}: SwitchFieldProps) {
+	const [localValue, setLocalValue] = React.useState<'on' | 'off'>(
+		(inputProps.value as 'on' | 'off' | undefined) ?? 'off',
+	)
+
+	return (
+		<div className="flex flex-col gap-y-2">
+			<input value={value ?? localValue} {...inputProps} type="hidden" />
+			{labelProps.children ? (
+				<Label htmlFor={inputProps.id} {...labelProps} />
+			) : null}
+			<Switch
+				disabled={disabled}
+				checked={value ? value === 'on' : localValue === 'on'}
+				onCheckedChange={checked => {
+					const convertedValue = booleanToString(checked)
+					onValueChange
+						? onValueChange(convertedValue)
+						: setLocalValue(convertedValue)
+				}}
+			/>
+		</div>
+	)
+}
+
 interface CalendarFieldProps {
 	calendarProps: CalendarProps & {
 		dateField: InputControlFieldProps<string>
 		timezone?: string
 	}
+	inputProps: React.InputHTMLAttributes<HTMLInputElement>
 	labelProps: React.LabelHTMLAttributes<HTMLLabelElement>
 	wrapperProps?: React.HTMLAttributes<HTMLDivElement>
-	inputProps: React.InputHTMLAttributes<HTMLInputElement>
 	errors?: ListOfErrors
 	showClearButton?: boolean
 }

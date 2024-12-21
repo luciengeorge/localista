@@ -16,7 +16,7 @@ import {cn, getLocaleFromRequest, isEmpty} from '~/utils/misc'
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 
-export const EVENTS_PATH_REGEX = /^\/events\/?$/
+export const EVENTS_INDEX_PATH_REGEX = /^\/events\/?$/
 
 const TabsSchema = z.enum(['current', 'past', 'draft', 'cancelled'])
 

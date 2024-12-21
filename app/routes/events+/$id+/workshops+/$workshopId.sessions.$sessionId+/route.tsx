@@ -46,7 +46,7 @@ import {
 import {Tabs, TabsContent, TabsList, TabsTrigger} from '~/components/ui/tabs'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {WorkshopGuestCard} from '~/components/workshop_guest_card'
-import {type action as toggleGuestAction} from '~/routes/api+/workshopSessions+/$id.toggleGuest'
+import {type action as toggleGuestAction} from '~/routes/api+/workshop_sessions+/$id.toggle_guest'
 import {requireUser} from '~/utils/auth.server'
 import {
 	createToastHeaders,
@@ -305,7 +305,7 @@ export default function SessionRoute() {
 			const formData = new FormData()
 			formData.append('csrf', csrfToken)
 			sessionStartEndFetcher.submit(formData, {
-				action: `/api/workshopSessions/${session.id}/startEnd`,
+				action: `/api/workshop_sessions/${session.id}/start_end`,
 				method: 'POST',
 			})
 		}
@@ -320,7 +320,7 @@ export default function SessionRoute() {
 			formData.append('csrf', csrfToken)
 			formData.append('guestId', guestId)
 			guestAttendanceFetcher.submit(formData, {
-				action: `/api/workshopSessions/${session.id}/toggleGuest`,
+				action: `/api/workshop_sessions/${session.id}/toggle_guest`,
 				method: 'POST',
 			})
 		}
@@ -339,7 +339,7 @@ export default function SessionRoute() {
 				formData.append('guestId', guestId)
 				formData.append('scan', 'true')
 				guestAttendanceFetcher.submit(formData, {
-					action: `/api/workshopSessions/${session.id}/toggleGuest`,
+					action: `/api/workshop_sessions/${session.id}/toggle_guest`,
 					method: 'POST',
 				})
 			}
@@ -542,18 +542,8 @@ export default function SessionRoute() {
 				onValueChange={newTab => setTab(newTab || null)}
 			>
 				<TabsList className="bg-transparent flex items-center justify-start flex-nowrap h-auto">
-					<TabsTrigger
-						value="guests"
-						className="!bg-transparent border-b-4 pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:border-b-primary-500 data-[state=active]:font-medium rounded-none outline-none text-sm font-thin flex items-center gap-x-2"
-					>
-						Guests
-					</TabsTrigger>
-					<TabsTrigger
-						value="overview"
-						className="!bg-transparent border-b-4 pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:border-b-primary-500 data-[state=active]:font-medium rounded-none outline-none text-sm font-thin flex items-center gap-x-2"
-					>
-						Overview
-					</TabsTrigger>
+					<TabsTrigger value="guests">Guests</TabsTrigger>
+					<TabsTrigger value="overview">Overview</TabsTrigger>
 				</TabsList>
 				<ScrollArea className="flex flex-col w-full h-1/2 flex-grow mt-2">
 					<TabsContent value="guests" className="px-2">
