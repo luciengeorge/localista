@@ -8,8 +8,8 @@ import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {getData} from '~/utils/response.server'
 
-const ToggleColumnSchema = z.object({
-	column: z.string(),
+const ToggleFieldSchema = z.object({
+	field: z.string(),
 })
 
 export async function loader({params}: LoaderFunctionArgs) {
@@ -28,7 +28,7 @@ export async function loader({params}: LoaderFunctionArgs) {
 		return await getData({
 			status: 'success',
 			hiddenFields: event.guestlistHiddenFields,
-		})
+		} as const)
 	} catch (error) {
 		if (error instanceof Response) throw error
 		setAppsignalError(error)
@@ -42,13 +42,13 @@ export async function loader({params}: LoaderFunctionArgs) {
 	}
 }
 
-export async function action({request}: ActionFunctionArgs) {
+export async function action({request, params}: ActionFunctionArgs) {
 	try {
 		const {
 			client: {id: clientId},
 		} = await requireUser(request)
 
-		const {id: eventId} = await request.json()
+		const {id: eventId} = params
 		invariantResponse(eventId, 'Missing Event ID', {status: 400})
 
 		const event = await prisma.event.findUnique({
@@ -61,28 +61,29 @@ export async function action({request}: ActionFunctionArgs) {
 
 		const formData = await validatePostRequest(request)
 
-		const submission = parseWithZod(formData, {schema: ToggleColumnSchema})
+		const submission = parseWithZod(formData, {schema: ToggleFieldSchema})
 
 		if (submission.status !== 'success') {
 			return await getData({
 				status: 'error',
+				statusCode: 400,
 				result: submission.reply(),
 				toast: {
-					description: 'Error updating column visibility, invalid data',
+					description: 'Error updating row visibility, invalid data',
 				},
 			})
 		}
 
-		const {column} = submission.value
+		const {field} = submission.value
 
 		const hiddenFields = event.guestlistHiddenFields || []
-		const updatedHiddenFields = hiddenFields.includes(column)
-			? hiddenFields.filter(field => field !== column)
-			: [...hiddenFields, column]
+		const updatedHiddenFields = hiddenFields.includes(field)
+			? hiddenFields.filter(f => f !== field)
+			: [...hiddenFields, field]
 
 		await prisma.event.update({
 			where: {id: eventId},
-			data: {guestlistHiddenFields: updatedHiddenFields},
+			data: {guestlistHiddenFields: {set: updatedHiddenFields}},
 		})
 
 		return await getData({
@@ -90,10 +91,11 @@ export async function action({request}: ActionFunctionArgs) {
 			result: submission.reply(),
 			hiddenFields: updatedHiddenFields,
 			toast: {
-				description: 'Column visibility updated',
+				description: 'Row visibility updated',
 			},
 		})
 	} catch (error) {
+		console.error(error)
 		if (error instanceof Response) throw error
 		setAppsignalError(error)
 		return await getData({

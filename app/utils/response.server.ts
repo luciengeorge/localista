@@ -42,7 +42,11 @@ export async function getData<ExtraData extends Record<string, any>>({
 			result,
 			error:
 				status === 'success' ? undefined : error || 'An error has occurred',
-			...data, // Spread extra data into the response
+			...data,
+		} as ExtraData & {
+			status: 'success' | 'error'
+			result?: SubmissionResult<string[]>
+			error?: unknown
 		},
 		{
 			headers: headers

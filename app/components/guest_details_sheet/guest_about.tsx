@@ -4,21 +4,39 @@ import {
 	Logout01Icon,
 	MinusSignIcon,
 	PlusSignCircleIcon,
-	Settings02Icon,
 	UserCheck02Icon,
+	ViewIcon,
+	ViewOffIcon,
 } from '@hugeicons/react'
 import {Link} from '@remix-run/react'
+import {capitalCase} from 'change-case'
 import {useQueryState} from 'nuqs'
-import {useRef} from 'react'
+import {useEffect, useRef, useState} from 'react'
 import {parsePhoneNumber} from 'react-phone-number-input'
-import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
+import {
+	AuthenticityTokenInput,
+	useAuthenticityToken,
+} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuLabel,
+	DropdownMenuSeparator,
+	DropdownMenuTrigger,
+} from '~/components/ui/dropdown-menu'
 import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
 import {type action as endConversationAction} from '~/routes/api+/conversations+/$id.end'
 import {type action as createConversationAction} from '~/routes/api+/conversations+/route'
+import {
+	type action as columnsAction,
+	type loader as columnsLoader,
+} from '~/routes/api+/events+/$id+/guests+/guestlist_fields'
 import {type LoaderReturnType} from '~/routes/api+/guests+/$id'
 import {type action as checkInAction} from '~/routes/api+/guests+/check-in'
 import {type action as notGoingAction} from '~/routes/api+/guests+/not-going'
+import {ContactSchema} from '~/routes/contacts+/import'
 import {
 	serialize,
 	TabsSchema,
@@ -32,6 +50,7 @@ import {Button} from '../ui/button'
 import {ScrollArea} from '../ui/scroll-area'
 import {SheetFooter} from '../ui/sheet'
 import {Skeleton} from '../ui/skeleton'
+import {Tooltip, TooltipContent, TooltipTrigger} from '../ui/tooltip'
 
 interface GuestAboutProps {
 	guest: LoaderReturnType['data']['guest'] | undefined
@@ -68,6 +87,31 @@ export function GuestAbout({
 		useAsyncFetcher<typeof createConversationAction>()
 	const notGoingFormRef = useRef<HTMLFormElement | null>(null)
 	const checkInFormRef = useRef<HTMLFormElement | null>(null)
+	const getHiddenFieldsFetcher = useAsyncFetcher<typeof columnsLoader>()
+	const updateHiddenFieldsFetcher = useAsyncFetcher<typeof columnsAction>()
+
+	const [hiddenFields, setHiddenFields] = useState<string[]>([])
+	const customFields = contact?.client.customFields ?? []
+	const visibileCustomFields = customFields.filter(
+		f => !hiddenFields.includes(f.name),
+	)
+
+	const fields = [
+		...Object.keys(ContactSchema.shape),
+		...customFields.map(f => f.name),
+	].filter(f => !['photoUrl', 'channel', 'firstName', 'lastName'].includes(f))
+
+	async function getHiddenFields() {
+		if (getHiddenFieldsFetcher.state === 'idle') {
+			const data = await getHiddenFieldsFetcher.submit(
+				{},
+				{action: `/api/events/${eventId}/guests/guestlist_fields`},
+			)
+			if (data && data.status === 'success') {
+				setHiddenFields(data.hiddenFields ?? [])
+			}
+		}
+	}
 
 	async function checkInSubmit() {
 		if (guest && checkInFetcher.state === 'idle' && checkInFormRef.current) {
@@ -103,133 +147,202 @@ export function GuestAbout({
 		conversationEndFetcher.submit(conversationEndFormRef.current)
 	}
 
+	const csrfToken = useAuthenticityToken()
+	async function handleFieldToggle(field: string) {
+		if (updateHiddenFieldsFetcher.state === 'idle') {
+			const data = await updateHiddenFieldsFetcher.submit(
+				{field, csrf: csrfToken},
+				{
+					action: `/api/events/${eventId}/guests/guestlist_fields`,
+					method: 'POST',
+				},
+			)
+			if (data && data.status === 'success') {
+				setHiddenFields(data.hiddenFields ?? [])
+			}
+		}
+	}
+
+	useEffect(() => {
+		getHiddenFields()
+	}, [])
+
 	return (
 		<>
-			<div className="flex items-center justify-end">
-				<Button
-					type="button"
-					variant="ghost"
-					className="hover:bg-secondary-100 hover:text-primary"
-				>
-					<Settings02Icon className="size-4" />
-				</Button>
+			<div className="flex items-center justify-end mb-2 -mt-4">
+				<DropdownMenu>
+					<Tooltip>
+						<TooltipTrigger asChild>
+							<DropdownMenuTrigger asChild>
+								<Button
+									type="button"
+									variant="ghost"
+									size="sm"
+									className="hover:bg-secondary-100 hover:text-primary"
+								>
+									<ViewIcon className="size-4" />
+								</Button>
+							</DropdownMenuTrigger>
+						</TooltipTrigger>
+						<TooltipContent>Change row visibility</TooltipContent>
+					</Tooltip>
+
+					<DropdownMenuContent align="end" className="max-h-96 overflow-y-auto">
+						<DropdownMenuLabel>Toggle rows</DropdownMenuLabel>
+						<DropdownMenuSeparator />
+						{fields.map(field => (
+							<DropdownMenuItem
+								asChild
+								key={field}
+								className="justify-between w-full gap-3"
+								onSelect={e => {
+									e.preventDefault()
+									handleFieldToggle(field)
+								}}
+							>
+								<button type="button" data-value={field}>
+									{capitalCase(field)}
+									{hiddenFields.includes(field) ? (
+										<ViewOffIcon className="size-4" />
+									) : (
+										<ViewIcon className="size-4 text-primary" />
+									)}
+								</button>
+							</DropdownMenuItem>
+						))}
+					</DropdownMenuContent>
+				</DropdownMenu>
 			</div>
 			<ScrollArea className="w-full h-1/2 flex-grow">
 				<div className="flex flex-col gap-y-2">
 					<div className="py-5 sm:px-0 sm:py-0">
 						<dl className="space-y-8 sm:space-y-0 sm:divide-y sm:divide-gray-200">
-							<div className="sm:flex sm:px-6 sm:py-5 items-center">
-								<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
-									Email
-								</dt>
-								<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center sm:justify-end">
-									{loading ? (
-										<Skeleton className="h-3 grow rounded-full " />
-									) : (
-										<Link
-											to={`mailto:${contact.email}`}
-											className="text-sm text-gray-500"
-										>
-											{contact.email}
-										</Link>
-									)}
-								</dd>
-							</div>
-							<div className="sm:flex sm:px-6 sm:py-5 items-center">
-								<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
-									Bio
-								</dt>
-								<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center sm:justify-end">
-									{loading ? (
-										<div className="flex flex-col gap-2">
+							{!hiddenFields.includes('email') ? (
+								<div className="sm:flex sm:px-6 sm:py-5 items-center">
+									<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
+										Email
+									</dt>
+									<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center sm:justify-end">
+										{loading ? (
 											<Skeleton className="h-3 grow rounded-full " />
-										</div>
-									) : (
-										<p>
-											{contact.description || (
-												<MinusSignIcon className="text-gray-400" />
-											)}
-										</p>
-									)}
-								</dd>
-							</div>
-							<div className="sm:flex sm:px-6 sm:py-5 items-center">
-								<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
-									Phone
-								</dt>
-								<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center sm:justify-end">
-									{loading ? (
-										<Skeleton className="h-3 grow rounded-full " />
-									) : (
-										<span>
-											{contact.phone ? (
-												<Link to={`tel:${contact.phone}`}>
-													{parsePhoneNumber(
-														contact.phone,
-													)?.formatInternational() || contact.phone}
-												</Link>
-											) : (
-												<MinusSignIcon className="text-gray-400" />
-											)}
-										</span>
-									)}
-								</dd>
-							</div>
-							<div className="sm:flex sm:px-6 sm:py-5 items-center">
-								<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
-									Birthday
-								</dt>
-								<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center sm:justify-end">
-									{loading ? (
-										<Skeleton className="h-3 grow rounded-full " />
-									) : (
-										<span>
-											{contact.birthdate ? (
-												<time dateTime={contact.birthdate}>
-													{formatDate(contact.birthdate)}
-												</time>
-											) : (
-												<MinusSignIcon className="text-gray-400" />
-											)}
-										</span>
-									)}
-								</dd>
-							</div>
-							<div className="sm:flex sm:px-6 sm:py-5 items-center">
-								<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
-									Instagram Handle
-								</dt>
-								<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center sm:justify-end">
-									{loading ? (
-										<Skeleton className="h-3 grow rounded-full " />
-									) : (
-										<span>
-											{contact.instagramHandle || (
-												<MinusSignIcon className="text-gray-400" />
-											)}
-										</span>
-									)}
-								</dd>
-							</div>
-							<div className="sm:flex sm:px-6 sm:py-5 items-center">
-								<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
-									Tags
-								</dt>
-								<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center sm:justify-end">
-									{loading ? (
-										<Skeleton className="h-3 grow rounded-full " />
-									) : contact.contactTags.length === 0 ? (
-										<MinusSignIcon className="text-gray-400" />
-									) : (
-										<div className="flex flex-wrap gap-2">
-											{contact.contactTags.map(contactTag => (
-												<Badge key={contactTag.id}>{contactTag.tag.name}</Badge>
-											))}
-										</div>
-									)}
-								</dd>
-							</div>
-							{contact?.client.customFields.map(customField => (
+										) : (
+											<Link
+												to={`mailto:${contact.email}`}
+												className="text-sm text-gray-500"
+											>
+												{contact.email}
+											</Link>
+										)}
+									</dd>
+								</div>
+							) : null}
+							{!hiddenFields.includes('description') ? (
+								<div className="sm:flex sm:px-6 sm:py-5 items-center">
+									<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
+										Bio
+									</dt>
+									<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center sm:justify-end">
+										{loading ? (
+											<div className="flex flex-col gap-2">
+												<Skeleton className="h-3 grow rounded-full " />
+											</div>
+										) : (
+											<p>
+												{contact.description || (
+													<MinusSignIcon className="text-gray-400" />
+												)}
+											</p>
+										)}
+									</dd>
+								</div>
+							) : null}
+							{!hiddenFields.includes('phone') ? (
+								<div className="sm:flex sm:px-6 sm:py-5 items-center">
+									<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
+										Phone
+									</dt>
+									<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center sm:justify-end">
+										{loading ? (
+											<Skeleton className="h-3 grow rounded-full " />
+										) : (
+											<span>
+												{contact.phone ? (
+													<Link to={`tel:${contact.phone}`}>
+														{parsePhoneNumber(
+															contact.phone,
+														)?.formatInternational() || contact.phone}
+													</Link>
+												) : (
+													<MinusSignIcon className="text-gray-400" />
+												)}
+											</span>
+										)}
+									</dd>
+								</div>
+							) : null}
+							{!hiddenFields.includes('birthdate') ? (
+								<div className="sm:flex sm:px-6 sm:py-5 items-center">
+									<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
+										Birthday
+									</dt>
+									<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center sm:justify-end">
+										{loading ? (
+											<Skeleton className="h-3 grow rounded-full " />
+										) : (
+											<span>
+												{contact.birthdate ? (
+													<time dateTime={contact.birthdate}>
+														{formatDate(contact.birthdate)}
+													</time>
+												) : (
+													<MinusSignIcon className="text-gray-400" />
+												)}
+											</span>
+										)}
+									</dd>
+								</div>
+							) : null}
+							{!hiddenFields.includes('instagramHandle') ? (
+								<div className="sm:flex sm:px-6 sm:py-5 items-center">
+									<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
+										Instagram Handle
+									</dt>
+									<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center sm:justify-end">
+										{loading ? (
+											<Skeleton className="h-3 grow rounded-full " />
+										) : (
+											<span>
+												{contact.instagramHandle || (
+													<MinusSignIcon className="text-gray-400" />
+												)}
+											</span>
+										)}
+									</dd>
+								</div>
+							) : null}
+							{!hiddenFields.includes('contactTags') ? (
+								<div className="sm:flex sm:px-6 sm:py-5 items-center">
+									<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
+										Tags
+									</dt>
+									<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center sm:justify-end">
+										{loading ? (
+											<Skeleton className="h-3 grow rounded-full " />
+										) : contact.contactTags.length === 0 ? (
+											<MinusSignIcon className="text-gray-400" />
+										) : (
+											<div className="flex flex-wrap gap-2">
+												{contact.contactTags.map(contactTag => (
+													<Badge key={contactTag.id}>
+														{contactTag.tag.name}
+													</Badge>
+												))}
+											</div>
+										)}
+									</dd>
+								</div>
+							) : null}
+							{visibileCustomFields.map(customField => (
 								<CustomContactPanelData
 									customField={customField}
 									loading={loading}
