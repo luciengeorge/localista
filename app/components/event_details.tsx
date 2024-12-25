@@ -203,7 +203,7 @@ export function EventDetails({
 													className="!ring-0 !outine-none !border-0"
 												>
 													<Settings02Icon
-														className="w-[18px] h-auto aspect-square"
+														className="size-5"
 														style={{
 															color: eventConfig?.bgColor
 																? getContrastingColor(eventConfig.bgColor)

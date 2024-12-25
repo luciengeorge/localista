@@ -4,14 +4,16 @@ import {
 	Logout01Icon,
 	MinusSignIcon,
 	PlusSignCircleIcon,
+	Settings02Icon,
 	UserCheck02Icon,
 } from '@hugeicons/react'
-import {Link, useFetcher} from '@remix-run/react'
+import {Link} from '@remix-run/react'
 import {useQueryState} from 'nuqs'
-import {useEffect, useRef} from 'react'
+import {useRef} from 'react'
 import {parsePhoneNumber} from 'react-phone-number-input'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
+import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
 import {type action as endConversationAction} from '~/routes/api+/conversations+/$id.end'
 import {type action as createConversationAction} from '~/routes/api+/conversations+/route'
 import {type LoaderReturnType} from '~/routes/api+/guests+/$id'
@@ -30,7 +32,6 @@ import {Button} from '../ui/button'
 import {ScrollArea} from '../ui/scroll-area'
 import {SheetFooter} from '../ui/sheet'
 import {Skeleton} from '../ui/skeleton'
-import {CONVERSATION_CREATE_KEY} from './guest_details_sheet'
 
 interface GuestAboutProps {
 	guest: LoaderReturnType['data']['guest'] | undefined
@@ -57,41 +58,38 @@ export function GuestAbout({
 	conversationCreateSubmit,
 }: GuestAboutProps) {
 	const conversationEndFormRef = useRef<HTMLFormElement | null>(null)
-	const [guestId] = useQueryState('guestId')
 	const [tab] = useQueryState('tab', {defaultValue: TabsSchema.Values.invited})
 	const [curentTab, setCurrentTab] = useQueryState('detailsTab')
 	const [query] = useQueryState('q')
-	const conversationEndFetcher = useFetcher<typeof endConversationAction>()
-	const notGoingFetcher = useFetcher<typeof notGoingAction>({
-		key: `not-going-guest-${guestId}`,
-	})
-	const checkInFetcher = useFetcher<typeof checkInAction>({
-		key: `check-in-guest-${guestId}`,
-	})
-	const conversationCreateFetcher = useFetcher<typeof createConversationAction>(
-		{
-			key: `${CONVERSATION_CREATE_KEY}-${guestId}`,
-		},
-	)
+	const conversationEndFetcher = useAsyncFetcher<typeof endConversationAction>()
+	const notGoingFetcher = useAsyncFetcher<typeof notGoingAction>()
+	const checkInFetcher = useAsyncFetcher<typeof checkInAction>()
+	const conversationCreateFetcher =
+		useAsyncFetcher<typeof createConversationAction>()
 	const notGoingFormRef = useRef<HTMLFormElement | null>(null)
 	const checkInFormRef = useRef<HTMLFormElement | null>(null)
-	function checkInSubmit() {
-		if (!guest || checkInFetcher.state !== 'idle' || !checkInFormRef.current) {
-			return
+
+	async function checkInSubmit() {
+		if (guest && checkInFetcher.state === 'idle' && checkInFormRef.current) {
+			const data = await checkInFetcher.submit(checkInFormRef.current)
+			if (data?.status === 'success') {
+				serialize({guestId: null, tab, detailsTab: curentTab, q: query})
+			}
 		}
-		checkInFetcher.submit(checkInFormRef.current)
 	}
 
-	function notGoingSubmit() {
+	async function notGoingSubmit() {
 		if (
-			!guest ||
-			!eventId ||
-			notGoingFetcher.state !== 'idle' ||
-			!notGoingFormRef.current
+			guest &&
+			eventId &&
+			notGoingFetcher.state === 'idle' &&
+			notGoingFormRef.current
 		) {
-			return
+			const data = await notGoingFetcher.submit(notGoingFormRef.current)
+			if (data?.status === 'success') {
+				serialize({guestId: null, tab, detailsTab: curentTab, q: query})
+			}
 		}
-		notGoingFetcher.submit(notGoingFormRef.current)
 	}
 
 	function conversationEndSubmit() {
@@ -105,30 +103,17 @@ export function GuestAbout({
 		conversationEndFetcher.submit(conversationEndFormRef.current)
 	}
 
-	useEffect(() => {
-		if (
-			checkInFetcher.state === 'idle' &&
-			checkInFetcher.data?.status === 'success'
-		) {
-			// TODO workaround to reset fetcher
-			checkInFetcher.submit({}, {action: '/api/fetcher/reset', method: 'POST'})
-			serialize({guestId: null, tab, detailsTab: curentTab, q: query})
-		}
-	}, [checkInFetcher, curentTab, guestId, query, tab])
-
-	useEffect(() => {
-		if (
-			notGoingFetcher.state === 'idle' &&
-			notGoingFetcher.data?.status === 'success'
-		) {
-			// TODO workaround to reset fetcher
-			notGoingFetcher.submit({}, {action: '/api/fetcher/reset', method: 'POST'})
-			serialize({guestId: null, tab, detailsTab: curentTab, q: query})
-		}
-	}, [notGoingFetcher, curentTab, query, tab])
-
 	return (
 		<>
+			<div className="flex items-center justify-end">
+				<Button
+					type="button"
+					variant="ghost"
+					className="hover:bg-secondary-100 hover:text-primary"
+				>
+					<Settings02Icon className="size-4" />
+				</Button>
+			</div>
 			<ScrollArea className="w-full h-1/2 flex-grow">
 				<div className="flex flex-col gap-y-2">
 					<div className="py-5 sm:px-0 sm:py-0">
