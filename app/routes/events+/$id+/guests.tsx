@@ -607,20 +607,6 @@ export default function Guests() {
 							<Tooltip>
 								<TooltipTrigger asChild>
 									<ToggleGroupItem
-										value={ViewSchema.Values.list}
-										className={cn({
-											'bg-secondary-100': view === ViewSchema.Values.list,
-										})}
-									>
-										<ListViewIcon />
-									</ToggleGroupItem>
-								</TooltipTrigger>
-								<TooltipContent>List view</TooltipContent>
-							</Tooltip>
-
-							<Tooltip>
-								<TooltipTrigger asChild>
-									<ToggleGroupItem
 										value={ViewSchema.Values.grid}
 										className={cn({
 											'bg-secondary-100': view === ViewSchema.Values.grid,
@@ -630,6 +616,20 @@ export default function Guests() {
 									</ToggleGroupItem>
 								</TooltipTrigger>
 								<TooltipContent>Grid view</TooltipContent>
+							</Tooltip>
+
+							<Tooltip>
+								<TooltipTrigger asChild>
+									<ToggleGroupItem
+										value={ViewSchema.Values.list}
+										className={cn({
+											'bg-secondary-100': view === ViewSchema.Values.list,
+										})}
+									>
+										<ListViewIcon />
+									</ToggleGroupItem>
+								</TooltipTrigger>
+								<TooltipContent>List view</TooltipContent>
 							</Tooltip>
 						</ToggleGroup>
 					</div>
