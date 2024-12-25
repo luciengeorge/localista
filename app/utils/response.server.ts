@@ -1,15 +1,16 @@
 import {type SubmissionResult} from '@conform-to/react'
-import {data} from '@remix-run/node'
+import {data as remixData} from '@remix-run/node'
 import {createToastHeaders} from './cookies/toast.server'
 import {combineHeaders} from './misc'
 
-export async function getData({
+export async function getData<ExtraData extends Record<string, any>>({
 	status = 'success',
 	error,
 	result,
 	toast,
 	headers,
 	statusCode,
+	...data
 }: {
 	status?: 'success' | 'error'
 	error?: unknown
@@ -21,7 +22,7 @@ export async function getData({
 	}
 	headers?: Array<ResponseInit['headers'] | null>
 	statusCode?: number
-}) {
+} & ExtraData) {
 	const toastHeaders =
 		!toast?.hidden && (status === 'error' || toast?.title || toast?.description)
 			? await createToastHeaders({
@@ -31,15 +32,17 @@ export async function getData({
 						? toast.description
 						: status === 'success'
 							? ''
-							: 'An error as occured',
+							: 'An error has occurred',
 				})
 			: {}
 
-	return data(
+	return remixData(
 		{
-			status: 'error',
+			status,
 			result,
-			error: status === 'success' ? undefined : error || 'An error as occured',
+			error:
+				status === 'success' ? undefined : error || 'An error has occurred',
+			...data, // Spread extra data into the response
 		},
 		{
 			headers: headers
