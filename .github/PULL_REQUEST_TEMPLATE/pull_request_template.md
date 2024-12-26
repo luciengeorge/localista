@@ -37,10 +37,13 @@ closes [[#1]]
   ![Screenshot](https://www.health.com/thmb/4CdxwkcePxrn-bUOLaKsd1ThRm4=/1500x0/filters:no_upscale():max_bytes(150000):strip_icc()/TypesOfOranges-f95153e786554ba5b6da0370387ee563.jpg)
 </details>
 
-### Uncertainties/Help Request
+## Learnings
+[[The work in this PR highligthed the need for A]]
+
+## Uncertainties / Request Help
 - [[Is there a way to optimize Z?]]
 
-### TODO/WIP
+### TODO / WIP
 
 [[I am aware that the implementation of Y is not optimal, working on a final proposal]]
 
