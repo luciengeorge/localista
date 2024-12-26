@@ -13,7 +13,7 @@ closes [[#1]]
 
 ### Data
 
-- Added [[field]] to [[model]]
+- [[Added FIELD to MODEL]]
 
 ### Routes
 
@@ -32,15 +32,13 @@ closes [[#1]]
 -
 
 ### Screenshots
-
 <details>
   <summary>Look how beautiful these oranges are</summary>
   ![Screenshot](https://www.health.com/thmb/4CdxwkcePxrn-bUOLaKsd1ThRm4=/1500x0/filters:no_upscale():max_bytes(150000):strip_icc()/TypesOfOranges-f95153e786554ba5b6da0370387ee563.jpg)
 </details>
 
 ### Uncertainties/Help Request
-
-- [[Specific area or question needing input]]
+- [[Is there a way to optimize Z?]]
 
 ### TODO/WIP
 
