@@ -5,13 +5,11 @@ _This is a template, `[[]]` aims to escape example text_
 closes [[#1]]
 
 ## Context
-
-This PR addresses issue **[[#1]]**, which
-[[briefly describe the problem and why it matters]].
+[[briefly describe the context if not fully covered/limited to an issue]]
 
 ## Solution / Changes
 
-- [[High level bullet points on changes]]
+- [[Implemented X Y and Z]]
 
 ### Data
 
@@ -46,6 +44,6 @@ This PR addresses issue **[[#1]]**, which
 
 ### TODO/WIP
 
-[[I am aware that the implementation of x is not optimal, working on a final proposal]]
+[[I am aware that the implementation of Y is not optimal, working on a final proposal]]
 
 - [ ] [[Add tests]]
