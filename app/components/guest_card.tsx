@@ -30,13 +30,9 @@ export function GuestCard({
 			className="flex flex-col gap-y-2 p-3 cursor-pointer hover:opacity-85 transition-opacity relative"
 		>
 			<Link
-				to={serialize({
-					tab,
-					q: query,
-					guestId: guest.id,
-				})}
-				className="absolute inset-0"
+				to={`/events/${guest.eventId}/guests/${guest.id}${serialize({tab, q: query})}`}
 				prefetch="intent"
+				className="absolute inset-0"
 				preventScrollReset
 			>
 				<span className="sr-only">view guest details</span>
