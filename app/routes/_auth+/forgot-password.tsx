@@ -14,9 +14,9 @@ import {ForgotPasswordSchema} from '~/utils/auth_schemas.ts'
 import {validateCSRF} from '~/utils/cookies/csrf.server.ts'
 import {redirectWithToast} from '~/utils/cookies/toast.server.ts'
 import {prisma} from '~/utils/db.server.ts'
-import {sendEmail} from '~/utils/email.server.ts'
 import {checkHoneypot} from '~/utils/honeypot.server.ts'
 import {useIsPending} from '~/utils/misc'
+import {sendEmail} from '~/utils/resend.server.ts'
 import {prepareVerification} from './verify.tsx'
 
 export const tenMinutes = 10 * 60 // 10 minutes in seconds

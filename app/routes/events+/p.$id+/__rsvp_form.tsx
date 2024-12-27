@@ -53,7 +53,7 @@
 // import {RSVP_KEY, rsvpStorage} from '~/utils/cookies/rsvp.server'
 // import {createToastHeaders} from '~/utils/cookies/toast.server'
 // import {prisma} from '~/utils/db.server'
-// import {sendEmail} from '~/utils/email.server'
+// import {sendEmail} from '~/utils/resend.server.ts'
 // import {sendEmail as sendEmailEngine} from '~/utils/email_engine.server'
 // import {createCalendarEvent} from '~/utils/event.server'
 // import {formatAddress} from '~/utils/event_address'
