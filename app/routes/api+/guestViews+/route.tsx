@@ -174,7 +174,7 @@ export async function action({request}: ActionFunctionArgs) {
 		})
 
 		return await redirectWithToast(
-			`/events/${eventId}/guests?guestId=${guestId}&detailsTab=${name}`,
+			`/events/${eventId}/guests/${guestId}?detailsTab=${name}`,
 			{
 				status: 'success',
 				description: 'New view created successfully',

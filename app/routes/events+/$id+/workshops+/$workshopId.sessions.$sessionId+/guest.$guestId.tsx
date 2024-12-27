@@ -1,15 +1,8 @@
-import {
-	CheckmarkCircle01Icon,
-	MinusSignIcon,
-	MultiplicationSignIcon,
-} from '@hugeicons/react'
-import {Link, useFetcher, useLoaderData, useNavigate} from '@remix-run/react'
-import {useEffect, useState} from 'react'
-import {parsePhoneNumber} from 'react-phone-number-input'
+import {CheckmarkCircle01Icon, MultiplicationSignIcon} from '@hugeicons/react'
+import {useFetcher, useLoaderData, useNavigate} from '@remix-run/react'
+import {useState} from 'react'
 
-import {CustomContactPanelData} from '~/components/custom_contact_panel_data'
-import {Badge} from '~/components/ui/badge'
-import {ScrollArea} from '~/components/ui/scroll-area'
+import * as QrCode from 'qrcode'
 import {
 	Sheet,
 	SheetContent,
@@ -18,25 +11,134 @@ import {
 	SheetTitle,
 } from '~/components/ui/sheet'
 import {useBreakpoint} from '~/hooks/use_breakpoint'
-import {cn, formatDate} from '~/utils/misc'
+import {cn} from '~/utils/misc'
 
 import {invariantResponse} from '@epic-web/invariant'
 import {type LoaderFunctionArgs} from '@remix-run/node'
 import {ContactAvatar} from '~/components/contact_avatar'
 
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
-import {type loader as guestLoader} from '~/routes/api+/guests+/$id'
 import {prisma} from '~/utils/db.server'
 
+import {GuestAbout} from '~/components/guest_details_sheet/guest_about'
 import {Button} from '~/components/ui/button'
 import {type action as toggleGuestAction} from '~/routes/api+/workshop_sessions+/$id.toggle_guest'
+import {requireUser} from '~/utils/auth.server'
+import {getGuestlistFieldInfos} from '~/utils/guests.server'
 
-export async function loader({params}: LoaderFunctionArgs) {
+export async function loader({request, params}: LoaderFunctionArgs) {
+	const {
+		client: {id: clientId},
+		user,
+	} = await requireUser(request)
 	const {guestId, workshopId, sessionId} = params
 
 	invariantResponse(guestId, 'Guest ID is required', {status: 400})
 	invariantResponse(sessionId, 'Session ID is required', {status: 400})
 	invariantResponse(workshopId, 'Workshop ID is required', {status: 400})
+
+	const guest = await prisma.guest.findUnique({
+		where: {
+			id: guestId,
+			...(user.admin ? {} : {contact: {clientId}}),
+		},
+		select: {
+			id: true,
+			eventId: true,
+			conversations: {
+				select: {
+					id: true,
+					user: {
+						select: {
+							id: true,
+							firstName: true,
+							lastName: true,
+						},
+					},
+					number: true,
+					startedAt: true,
+					endedAt: true,
+					notes: {
+						select: {
+							id: true,
+							createdAt: true,
+							updatedAt: true,
+							body: true,
+							guestConversation: {
+								select: {
+									id: true,
+									number: true,
+									user: {
+										select: {
+											id: true,
+											firstName: true,
+											lastName: true,
+										},
+									},
+								},
+							},
+						},
+						orderBy: {createdAt: 'desc'},
+					},
+				},
+				orderBy: {startedAt: 'desc'},
+			},
+			contact: {
+				omit: {createdAt: true, updatedAt: true, clientId: true},
+				include: {
+					client: {
+						select: {
+							customFields: {
+								select: {
+									id: true,
+									label: true,
+									name: true,
+									datatype: true,
+									defaultData: true,
+									contactCustomFields: {
+										where: {contactId: guestId},
+										select: {
+											id: true,
+											data: true,
+											customFieldId: true,
+											contactId: true,
+										},
+									},
+								},
+							},
+						},
+					},
+					image: {
+						select: {
+							id: true,
+							variants: {
+								select: {url: true},
+							},
+						},
+					},
+					contactTags: {
+						select: {
+							id: true,
+							tag: {
+								select: {
+									id: true,
+									name: true,
+								},
+							},
+						},
+					},
+				},
+			},
+			eventCheckIns: {
+				select: {
+					id: true,
+					checkedInAt: true,
+					checkedOutAt: true,
+				},
+			},
+		},
+	})
+	invariantResponse(guest, 'Guest not found', {status: 404})
 
 	const session = await prisma.workshopSession.findUnique({
 		where: {id: sessionId, workshop: {id: workshopId}},
@@ -60,28 +162,48 @@ export async function loader({params}: LoaderFunctionArgs) {
 	const isAttending = session.attendances.some(
 		attendance => attendance.guest.id === guestId,
 	)
+	const checkedIn = guest.eventCheckIns.find(
+		checkIn => checkIn.checkedInAt && !checkIn.checkedOutAt,
+	)
+	const checkedOut = guest.eventCheckIns.find(
+		checkIn => checkIn.checkedInAt && checkIn.checkedOutAt,
+	)
 
-	return {guestId, sessionId, isAttending, sessionEnded}
+	const qrCodeUrl = await QrCode.toDataURL(guest.id)
+	const guestListFieldInfos = await getGuestlistFieldInfos(guest.eventId)
+
+	return {
+		guest: {
+			...guest,
+			checkedIn,
+			checkedOut,
+			pending: !checkedIn && !checkedOut,
+			qrCodeUrl,
+		},
+		contact: guest.contact,
+		guestListFieldInfos,
+		sessionId,
+		isAttending,
+		sessionEnded,
+	}
 }
 
 export default function GuestDetails() {
 	const navigate = useNavigate()
-	const {guestId, sessionId, isAttending, sessionEnded} =
-		useLoaderData<typeof loader>()
+	const {
+		guest,
+		contact,
+		guestListFieldInfos,
+		sessionId,
+		isAttending,
+		sessionEnded,
+	} = useLoaderData<typeof loader>()
 	const [open, setOpen] = useState(true)
-
-	const guestFetcher = useFetcher<typeof guestLoader>()
-	const guest =
-		guestFetcher.data?.status === 'success'
-			? guestFetcher.data.guest
-			: undefined
-	const contact = guest?.contact
 
 	const breakpoint = useBreakpoint()
 
 	const csrfToken = useAuthenticityToken()
 	const guestAttendanceFetcher = useFetcher<typeof toggleGuestAction>()
-
 	async function toggleGuestAttendance(guestId: string) {
 		if (guestAttendanceFetcher.state === 'idle') {
 			const formData = new FormData()
@@ -94,26 +216,15 @@ export default function GuestDetails() {
 		}
 	}
 
-	useEffect(() => {
-		if (!guestId) return
-
-		if (
-			guestFetcher.state === 'idle' &&
-			(!guestFetcher.data || guest?.id !== guestId)
-		) {
-			guestFetcher.load(`/api/guests/${guestId}`)
-		}
-	}, [guest?.id, guestId, guestFetcher])
-
-	return guest && contact ? (
+	return (
 		<Sheet
 			open={open}
 			onOpenChange={open => {
 				if (!open) {
+					setOpen(false)
 					navigate('../', {
 						preventScrollReset: true,
 					})
-					setOpen(false)
 				}
 			}}
 		>
@@ -127,111 +238,13 @@ export default function GuestDetails() {
 					<SheetTitle>{`${contact.firstName} ${contact.lastName}`}</SheetTitle>
 					<img src={guest.qrCodeUrl} alt="Guest QR code" className="size-32" />
 				</SheetHeader>
-				<ScrollArea className="w-full h-1/2 flex-grow">
-					<div className="flex flex-col gap-y-2">
-						<div className="py-5 sm:px-0 sm:py-0">
-							<dl className="space-y-8 sm:space-y-0 sm:divide-y sm:divide-gray-200">
-								<div className="sm:flex sm:px-6 sm:py-5 items-center">
-									<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
-										Email
-									</dt>
-									<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full">
-										<Link
-											to={`mailto:${contact.email}`}
-											className="text-sm text-gray-500"
-										>
-											{contact.email}
-										</Link>
-									</dd>
-								</div>
-								<div className="sm:flex sm:px-6 sm:py-5 items-center">
-									<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
-										Bio
-									</dt>
-									<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full">
-										<p>
-											{contact.description || (
-												<MinusSignIcon className="text-gray-400" />
-											)}
-										</p>
-									</dd>
-								</div>
-								<div className="sm:flex sm:px-6 sm:py-5 items-center">
-									<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
-										Phone
-									</dt>
-									<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full">
-										<span>
-											{contact.phone ? (
-												<Link to={`tel:${contact.phone}`}>
-													{parsePhoneNumber(
-														contact.phone,
-													)?.formatInternational() || contact.phone}
-												</Link>
-											) : (
-												<MinusSignIcon className="text-gray-400" />
-											)}
-										</span>
-									</dd>
-								</div>
-								<div className="sm:flex sm:px-6 sm:py-5 items-center">
-									<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
-										Birthday
-									</dt>
-									<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full">
-										<span>
-											{contact.birthdate ? (
-												<time dateTime={contact.birthdate}>
-													{formatDate(contact.birthdate)}
-												</time>
-											) : (
-												<MinusSignIcon className="text-gray-400" />
-											)}
-										</span>
-									</dd>
-								</div>
-								<div className="sm:flex sm:px-6 sm:py-5 items-center">
-									<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
-										Instagram Handle
-									</dt>
-									<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full">
-										<span>
-											{contact.instagramHandle || (
-												<MinusSignIcon className="text-gray-400" />
-											)}
-										</span>
-									</dd>
-								</div>
-								<div className="sm:flex sm:px-6 sm:py-5 items-center">
-									<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
-										Tags
-									</dt>
-									<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full">
-										{contact.contactTags.length === 0 ? (
-											<MinusSignIcon className="text-gray-400" />
-										) : (
-											<div className="flex flex-wrap gap-2">
-												{contact.contactTags.map(contactTag => (
-													<Badge key={contactTag.id}>
-														{contactTag.tag.name}
-													</Badge>
-												))}
-											</div>
-										)}
-									</dd>
-								</div>
-								{contact.client.customFields.map(customField => (
-									<CustomContactPanelData
-										key={customField.id}
-										customField={customField}
-										contactId={contact.id}
-										loading={false}
-									/>
-								))}
-							</dl>
-						</div>
-					</div>
-				</ScrollArea>
+				<GuestAbout
+					guest={guest}
+					eventId={guest.eventId}
+					contact={contact}
+					guestListFieldInfos={guestListFieldInfos}
+					hideControls
+				/>
 				<SheetFooter className="pt-2 border-t border-muted !flex-col gap-y-2">
 					<Button
 						variant="outline"
@@ -260,5 +273,5 @@ export default function GuestDetails() {
 				</SheetFooter>
 			</SheetContent>
 		</Sheet>
-	) : null
+	)
 }

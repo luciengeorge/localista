@@ -168,7 +168,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 		})
 
 	return redirectWithToast(
-		`/events/${eventId}/guests?guestId=${guestId}&detailsTab=about`,
+		`/events/${eventId}/guests/${guestId}?detailsTab=about`,
 		{
 			status: 'success',
 			description: 'View successfully deleted',

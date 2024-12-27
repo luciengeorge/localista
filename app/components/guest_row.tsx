@@ -140,9 +140,9 @@ export function GuestRow({
 			<TableCell className="td !text-center">
 				<div className="flex items-center justify-end gap-3">
 					<Link
-						to={serialize({tab, guestId: guest.id})}
-						preventScrollReset
+						to={`/events/${guest.eventId}/guests/${guest.id}${serialize({tab})}`}
 						prefetch="intent"
+						preventScrollReset
 					>
 						<span className="sr-only">view guest details</span>
 						<ArrowExpandIcon className="size-5" />

@@ -9,10 +9,10 @@ export function getCrmViewCookieValue(request: Request) {
 	const rawCookie = request.headers.get('cookie')
 	const parsedCookies = rawCookie ? cookie.parse(rawCookie) : {}
 	const crmViewCookie =
-		parsedCookies[CRM_VIEW_COOKIE_KEY] ?? ViewSchema.Values.list
+		parsedCookies[CRM_VIEW_COOKIE_KEY] ?? ViewSchema.Values.grid
 	const parsedValue = ViewSchema.safeParse(crmViewCookie)
 	if (parsedValue.success) {
 		return parsedValue.data
 	}
-	return ViewSchema.Values.list
+	return ViewSchema.Values.grid
 }
