@@ -48,7 +48,7 @@ export async function sendEmail({
 			}[]
 	  }
 )) {
-	const from = 'lucien@localista.club' // TODO: CHANGE ME
+	const from = 'contact@localista.club' // TODO: CHANGE ME
 
 	const email = {
 		from,

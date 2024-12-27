@@ -13,8 +13,8 @@ import {requireAnonymous} from '~/utils/auth.server'
 import {VerificationTypeSchema} from '~/utils/auth_schemas'
 import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
-import {sendEmail} from '~/utils/email.server'
 import {validatePostRequest} from '~/utils/forms.server'
+import {sendEmail} from '~/utils/resend.server.ts'
 
 export const NewCodeSchema = z.object({
 	target: z.string(),
