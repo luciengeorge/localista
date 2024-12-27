@@ -80,6 +80,7 @@ export const serialize = createSerializer({
 	edit: parseAsBoolean.withDefault(false),
 	new: parseAsBoolean.withDefault(false),
 	q: parseAsString,
+	redirectTo: parseAsString,
 })
 
 export const ContactsActionSchema = z.object({
@@ -361,9 +362,7 @@ export default function Contacts() {
 			id: 'add-contact',
 			title: 'Add a contact manually',
 			icon: UserAdd02Icon,
-			to: ['/contacts/new', redirectToSearchParams?.toString]
-				.filter(Boolean)
-				.join('?'),
+			to: serialize({new: true, redirectTo, q: searchQuery}),
 			cta: 'Add contact',
 		},
 		{
