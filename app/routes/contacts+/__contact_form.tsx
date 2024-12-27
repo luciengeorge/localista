@@ -529,7 +529,7 @@ export function ContactForm({
 			} else {
 				navigate(
 					newParam
-						? serialize({})
+						? serialize({q: query})
 						: serialize({contactId: contactIdParam, edit: null}),
 				)
 			}
