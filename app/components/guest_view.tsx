@@ -1,6 +1,5 @@
 import {useFetcher, useParams} from '@remix-run/react'
 import {capitalCase} from 'change-case'
-import {useQueryState} from 'nuqs'
 import {useEffect} from 'react'
 import {type loader as guestViewLoader} from '~/routes/api+/guestViews+/$id'
 import {useIsPending} from '~/utils/misc'
@@ -16,7 +15,6 @@ interface GuestViewProps {
 export function GuestView({guestViewId, contactId}: GuestViewProps) {
 	const fetcher = useFetcher<typeof guestViewLoader>()
 	const params = useParams()
-	const [guestId] = useQueryState('guestId')
 
 	useEffect(() => {
 		if (fetcher.state === 'idle' && !fetcher.data && contactId) {
@@ -39,9 +37,7 @@ export function GuestView({guestViewId, contactId}: GuestViewProps) {
 				action={formAction}
 				className="flex items-center justify-end"
 			>
-				{guestId ? (
-					<input type="hidden" value={guestId} name="guestId" />
-				) : null}
+				<input type="hidden" value={params.guestId} name="guestId" />
 				<input type="hidden" value={params.id} name="eventId" />
 				<Button variant="link-destructive" disabled={isPending}>
 					delete view

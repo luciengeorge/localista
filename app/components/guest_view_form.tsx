@@ -25,7 +25,6 @@ export function GuestViewForm() {
 	const customFieldsFetcher = useFetcher<typeof guestViewLoader>()
 	const fetcher = useFetcher<typeof guestViewAction>()
 	const params = useParams()
-	const [guestId] = useQueryState('guestId')
 	const [tab] = useQueryState('tab')
 	const [query] = useQueryState('q')
 
@@ -36,7 +35,7 @@ export function GuestViewForm() {
 		defaultValue: {
 			name: '',
 			eventId: params.id,
-			guestId,
+			guestId: params.guestId,
 			fields: [{fieldType: ViewFieldType.CORE}],
 		},
 		onValidate({formData}) {
@@ -50,6 +49,8 @@ export function GuestViewForm() {
 	const isLoading = useSpinDelay(isPending)
 
 	useEffect(() => {
+		console.log(customFieldsFetcher.state)
+
 		if (customFieldsFetcher.state === 'idle' && !customFieldsFetcher.data) {
 			customFieldsFetcher.load('/api/guestViews')
 		}
@@ -111,7 +112,7 @@ export function GuestViewForm() {
 			</div>
 			<SheetFooter className="flex flex-row gap-3 items-center">
 				<Link
-					to={serialize({guestId, tab, q: query, detailsTab: 'about'})}
+					to={serialize({tab, q: query, detailsTab: 'about'})}
 					className={cn(buttonVariants({variant: 'default'}), 'flex-1')}
 				>
 					Cancel
