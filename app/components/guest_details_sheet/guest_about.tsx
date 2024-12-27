@@ -88,11 +88,10 @@ export function GuestAbout({
 	const updateHiddenFieldsFetcher = useAsyncFetcher<typeof columnsAction>()
 
 	const customFields = contact?.client.customFields ?? []
-	const visibileCustomFields = customFields.filter(
-		f =>
-			!guestListFieldInfos.find(
-				fInfo => fInfo.name === f.name && fInfo.custom && !fInfo.hidden,
-			),
+	const visibileCustomFields = customFields.filter(f =>
+		guestListFieldInfos.find(
+			fInfo => fInfo.name === f.name && fInfo.custom && !fInfo.hidden,
+		),
 	)
 
 	const aboutTabAvailableFields = guestListFieldInfos.filter(
