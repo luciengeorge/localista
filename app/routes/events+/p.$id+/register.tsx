@@ -27,8 +27,8 @@ import {
 } from '~/components/emails/rsvp_email'
 import {Form} from '~/components/forms'
 import {H1} from '~/components/h1'
+import ArticleContainer from '~/components/ui/article_container'
 import {Button} from '~/components/ui/button'
-import CardFrame from '~/components/ui/card_frame'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {setAppsignalError} from '~/utils/appsignal.server'
 import {getUser} from '~/utils/auth.server'
@@ -928,7 +928,7 @@ export default function Register() {
 	})
 
 	return form ? (
-		<CardFrame bgColor={eventConfig?.bgColor}>
+		<ArticleContainer>
 			<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-y-2">
 				<BackLink
 					to={`/events/p/${event.id}`}
@@ -1119,6 +1119,6 @@ export default function Register() {
 					</div>
 				))}
 			</Form>
-		</CardFrame>
+		</ArticleContainer>
 	) : null
 }

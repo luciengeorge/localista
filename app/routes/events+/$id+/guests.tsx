@@ -39,7 +39,6 @@ import {AddContactsSchema} from '~/components/contacts_bulk_actions'
 import {CountAsync} from '~/components/count_async'
 import {EventFloatingMenu} from '~/components/event_floating_menu'
 import {GuestCard} from '~/components/guest_card'
-import {GuestDetailsSheet} from '~/components/guest_details_sheet/guest_details_sheet'
 import {GuestQRScanner} from '~/components/guest_qr_scanner'
 import {GuestsBulkActions} from '~/components/guests_bulk_actions'
 import {GuestsTable} from '~/components/guests_table'
@@ -246,18 +245,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 				.then(res => res)
 		: []
 
-	const guestViews = guest
-		? prisma.guestView
-				.findMany({
-					where: {clientId: client.id},
-					select: {
-						id: true,
-						name: true,
-					},
-				})
-				.then(res => res)
-		: null
-
 	const {
 		guests,
 		invitedCount,
@@ -287,7 +274,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		crmView,
 		contact,
 		formCustomFields,
-		guestViews,
 		crmViewMaxAge: CRM_VIEW_COOKIE_MAX_AGE,
 		crmViewCookieKey: CRM_VIEW_COOKIE_KEY,
 	}
@@ -420,7 +406,6 @@ export default function Guests() {
 		crmViewCookieKey,
 		contact,
 		formCustomFields,
-		guestViews,
 	} = useLoaderData<typeof loader>()
 	const [selectedGuestIds, setSelectedGuestIds] = useState<string[]>([])
 	const searchParams = new URLSearchParams({
@@ -607,20 +592,6 @@ export default function Guests() {
 							<Tooltip>
 								<TooltipTrigger asChild>
 									<ToggleGroupItem
-										value={ViewSchema.Values.list}
-										className={cn({
-											'bg-secondary-100': view === ViewSchema.Values.list,
-										})}
-									>
-										<ListViewIcon />
-									</ToggleGroupItem>
-								</TooltipTrigger>
-								<TooltipContent>List view</TooltipContent>
-							</Tooltip>
-
-							<Tooltip>
-								<TooltipTrigger asChild>
-									<ToggleGroupItem
 										value={ViewSchema.Values.grid}
 										className={cn({
 											'bg-secondary-100': view === ViewSchema.Values.grid,
@@ -630,6 +601,20 @@ export default function Guests() {
 									</ToggleGroupItem>
 								</TooltipTrigger>
 								<TooltipContent>Grid view</TooltipContent>
+							</Tooltip>
+
+							<Tooltip>
+								<TooltipTrigger asChild>
+									<ToggleGroupItem
+										value={ViewSchema.Values.list}
+										className={cn({
+											'bg-secondary-100': view === ViewSchema.Values.list,
+										})}
+									>
+										<ListViewIcon />
+									</ToggleGroupItem>
+								</TooltipTrigger>
+								<TooltipContent>List view</TooltipContent>
 							</Tooltip>
 						</ToggleGroup>
 					</div>
@@ -702,12 +687,6 @@ export default function Guests() {
 				eventId={event.id}
 				guestCount={guests.length}
 				cancelled={!!event.cancelledAt}
-			/>
-			<GuestDetailsSheet
-				userId={user.id}
-				eventId={event.id}
-				contact={contact}
-				guestViews={guestViews}
 			/>
 			<ContactPanel contact={contact} formCustomFields={formCustomFields} />
 			<Outlet />

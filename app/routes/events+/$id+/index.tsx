@@ -1,6 +1,5 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {Cancel01Icon, EyeIcon} from '@hugeicons/react'
-import {Rsvp} from '@prisma/client'
 import {
 	type ActionFunctionArgs,
 	type LinksFunction,
@@ -25,7 +24,6 @@ import {Button, buttonVariants} from '~/components/ui/button'
 import Link from '~/components/ui/link'
 import {Separator} from '~/components/ui/separator'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
-import {sendEventCancelledEmailTask} from '~/tasks/send_event_cancelled_email_task'
 import {requireUser} from '~/utils/auth.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
@@ -138,82 +136,10 @@ export async function action({request, params}: ActionFunctionArgs) {
 	const {client, user} = await requireUser(request)
 	await validatePostRequest(request)
 
-	const event = await prisma.event
+	await prisma.event
 		.update({
 			where: {id, ...(user.admin ? {} : {clientId: client.id})},
 			data: {cancelledAt: new Date()},
-			select: {
-				id: true,
-				startDate: true,
-				endDate: true,
-				title: true,
-				description: true,
-				externalLandingPageUrl: true,
-				timezone: true,
-				cancelledAt: true,
-				draft: true,
-				campaignSentAt: true,
-				client: {
-					select: {
-						id: true,
-						slug: true,
-						defaultEmailAccount: {
-							select: {
-								email: true,
-								accountId: true,
-								user: {
-									select: {
-										firstName: true,
-										lastName: true,
-									},
-								},
-							},
-						},
-					},
-				},
-				user: {
-					select: {
-						firstName: true,
-						lastName: true,
-						email: true,
-					},
-				},
-				address: {
-					select: {
-						street: true,
-						street2: true,
-						city: true,
-						state: true,
-						postalCode: true,
-						country: true,
-						latitude: true,
-						longitude: true,
-					},
-				},
-				guests: {
-					select: {
-						id: true,
-						contact: {
-							select: {
-								email: true,
-								firstName: true,
-								lastName: true,
-							},
-						},
-					},
-					where: {
-						OR: [{rsvp: Rsvp.YES}, {rsvp: Rsvp.MAYBE}],
-					},
-				},
-				image: {
-					select: {
-						id: true,
-						variants: {
-							select: {url: true},
-						},
-					},
-				},
-			},
 		})
 		.catch(async () => {
 			throw await redirectWithToast('/events', {
@@ -221,17 +147,6 @@ export async function action({request, params}: ActionFunctionArgs) {
 				description: 'Failed to cancel the event',
 			})
 		})
-
-	if (event.guests.length > 0) {
-		await sendEventCancelledEmailTask.batchTrigger(
-			event.guests.map(guest => ({
-				payload: {
-					guest,
-					event,
-				},
-			})),
-		)
-	}
 
 	return await redirectWithToast('/events', {
 		status: 'success',

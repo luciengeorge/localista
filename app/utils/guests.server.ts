@@ -1,5 +1,6 @@
 import {Rsvp} from '@prisma/client'
 import {type z} from 'zod'
+import {ContactSchema} from '~/routes/contacts+/import'
 import {TabsSchema} from '~/routes/events+/$id+/guests'
 import {prisma} from './db.server'
 
@@ -170,4 +171,38 @@ export async function getGuests({
 		checkedInCount,
 		checkedOutCount,
 	}
+}
+
+export async function getGuestlistFieldInfos(eventId: string) {
+	const event = await prisma.event.findUnique({
+		where: {id: eventId},
+		select: {
+			client: {
+				select: {
+					customFields: true,
+				},
+			},
+			guestlistHiddenFields: true,
+		},
+	})
+
+	if (!event) throw new Error('Event not found')
+
+	const hiddenFieldNames = event.guestlistHiddenFields
+
+	const baseFieldNames = Object.keys(ContactSchema.shape)
+	const baseFields = baseFieldNames.map(f => ({
+		name: f,
+		hidden: hiddenFieldNames.includes(f),
+		custom: false,
+	}))
+
+	const customFieldNames = (event.client.customFields ?? []).map(f => f.name)
+	const customFields = customFieldNames.map(f => ({
+		name: f,
+		hidden: hiddenFieldNames.includes(f),
+		custom: true,
+	}))
+
+	return [...baseFields, ...customFields]
 }

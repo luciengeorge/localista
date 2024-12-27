@@ -148,8 +148,6 @@ export async function action({request, params}: ActionFunctionArgs) {
 		})
 	}
 
-	const {eventId, guestId} = submission.value
-
 	await prisma.guestView
 		.delete({
 			where: {
@@ -167,11 +165,8 @@ export async function action({request, params}: ActionFunctionArgs) {
 			})
 		})
 
-	return redirectWithToast(
-		`/events/${eventId}/guests?guestId=${guestId}&detailsTab=about`,
-		{
-			status: 'success',
-			description: 'View successfully deleted',
-		},
-	)
+	return redirectWithToast(`./&detailsTab=about`, {
+		status: 'success',
+		description: 'View successfully deleted',
+	})
 }
