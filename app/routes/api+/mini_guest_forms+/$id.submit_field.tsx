@@ -43,6 +43,27 @@ export async function action({request, params}: ActionFunctionArgs) {
 			})
 		}
 
+		const {custom, name, value, guestId} = submission.value
+
+		const contactId = (
+			await prisma.guest.findUnique({
+				where: {id: guestId},
+				select: {contactId: true},
+			})
+		)?.contactId
+		invariantResponse(contactId, 'Contact not found', {status: 404})
+
+		if (custom) {
+			// TODO
+		} else {
+			await prisma.contact.update({
+				where: {id: contactId},
+				data: {
+					[name]: value,
+				},
+			})
+		}
+
 		return await getData({
 			status: 'success',
 			toast: {
