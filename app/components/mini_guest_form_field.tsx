@@ -62,12 +62,15 @@ export function MiniGuestFormField({
 		}
 	}
 
-	const [editSubmitQueued, setEditSubmitQueued] = useState(false)
+	const [value, setValue] = useState(initialValue ?? '')
+	const [errors, setErrors] = useState<string[]>([])
+
+	const fieldType = getFieldType(name, customType)
 
 	const inputRef = useRef<HTMLInputElement | null>(null)
 	const editFetcher = useAsyncFetcher<typeof submitMiniGuestFormFieldAction>()
-
 	const csrfToken = useAuthenticityToken()
+	const [editSubmitQueued, setEditSubmitQueued] = useState(false)
 	const editSubmit = useCallback(
 		async function () {
 			const latestValue = inputRef.current?.value ?? ''
@@ -94,15 +97,19 @@ export function MiniGuestFormField({
 			}
 			setEditSubmitQueued(false)
 		},
-		[editFetcher, csrfToken],
+		[
+			constraint,
+			editFetcher,
+			name,
+			value,
+			guestId,
+			customType,
+			csrfToken,
+			miniGuestFormId,
+		],
 	)
 
-	const debouncedEditSubmit = useDebouncedCallback(editSubmit, 500)
-
-	const [value, setValue] = useState(initialValue ?? '')
-	const [errors, setErrors] = useState<string[]>([])
-
-	const fieldType = getFieldType(name, customType)
+	const debouncedEditSubmit = useDebouncedCallback(editSubmit, 1000)
 
 	return (
 		<>
