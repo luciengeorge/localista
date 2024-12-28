@@ -566,36 +566,38 @@ type SwitchFieldProps =
 	| SwitchFieldControlledProps
 	| SwitchFieldUnControlledProps
 
-export function SwitchField({
-	value,
-	onValueChange,
-	disabled,
-	inputProps,
-	labelProps,
-}: SwitchFieldProps) {
-	const [localValue, setLocalValue] = React.useState<'on' | 'off'>(
-		(inputProps.value as 'on' | 'off' | undefined) ?? 'off',
-	)
+export const SwitchField = forwardRef<HTMLInputElement, SwitchFieldProps>(
+	({value, onValueChange, disabled, inputProps, labelProps}, ref) => {
+		const [localValue, setLocalValue] = React.useState<'on' | 'off'>(
+			(inputProps.value as 'on' | 'off' | undefined) ?? 'off',
+		)
 
-	return (
-		<div className="flex flex-col gap-y-2">
-			<input value={value ?? localValue} {...inputProps} type="hidden" />
-			{labelProps.children ? (
-				<Label htmlFor={inputProps.id} {...labelProps} />
-			) : null}
-			<Switch
-				disabled={disabled}
-				checked={value ? value === 'on' : localValue === 'on'}
-				onCheckedChange={checked => {
-					const convertedValue = booleanToString(checked)
-					onValueChange
-						? onValueChange(convertedValue)
-						: setLocalValue(convertedValue)
-				}}
-			/>
-		</div>
-	)
-}
+		return (
+			<div className="flex flex-col gap-y-2">
+				<input
+					ref={ref}
+					value={value ?? localValue}
+					{...inputProps}
+					type="hidden"
+				/>
+				{labelProps.children ? (
+					<Label htmlFor={inputProps.id} {...labelProps} />
+				) : null}
+				<Switch
+					disabled={disabled}
+					checked={value ? value === 'on' : localValue === 'on'}
+					onCheckedChange={checked => {
+						const convertedValue = booleanToString(checked)
+						onValueChange
+							? onValueChange(convertedValue)
+							: setLocalValue(convertedValue)
+					}}
+				/>
+			</div>
+		)
+	},
+)
+SwitchField.displayName = 'SwitchField'
 
 interface CalendarFieldProps {
 	calendarProps: CalendarProps & {

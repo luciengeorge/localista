@@ -1,8 +1,13 @@
 import {CustomFieldDataType} from '@prisma/client'
 import {capitalCase} from 'change-case'
-import {useState} from 'react'
+import {useCallback, useRef, useState} from 'react'
+import {useAuthenticityToken} from 'remix-utils/csrf/react'
+import {useDebouncedCallback} from 'use-debounce'
 import {type ZodTypeAny} from 'zod'
+import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
+import {type action as submitMiniGuestFormFieldAction} from '~/routes/api+/mini_guest_forms+/$id.submit_field'
 import {ErrorList, Field, SwitchField} from './forms'
+import {Spinner} from './spinner'
 
 interface MiniGuestFormFieldProps {
 	guestId: string
@@ -55,6 +60,38 @@ export function MiniGuestFormField({
 		}
 	}
 
+	const [editSubmitQueued, setEditSubmitQueued] = useState(false)
+
+	const inputRef = useRef<HTMLInputElement | null>(null)
+	const editFetcher = useAsyncFetcher<typeof submitMiniGuestFormFieldAction>()
+
+	const csrfToken = useAuthenticityToken()
+	const editSubmit = useCallback(
+		async function () {
+			const latestValue = inputRef.current?.value ?? ''
+			console.log('submission', latestValue)
+			const submission = constraint.safeParse(latestValue)
+			if (!submission.success) {
+				setErrors(submission.error.errors.map(e => e.message))
+				setEditSubmitQueued(false)
+				return
+			}
+
+			if (editFetcher.state === 'idle') {
+				const data = await editFetcher.submit(
+					{name, value, csrf: csrfToken},
+					{action: ``, method: 'POST'},
+				)
+				if (data?.status === 'success') {
+				}
+			}
+			setEditSubmitQueued(false)
+		},
+		[editFetcher, csrfToken],
+	)
+
+	const debouncedEditSubmit = useDebouncedCallback(editSubmit, 500)
+
 	const [value, setValue] = useState(initialValue ?? '')
 	const [errors, setErrors] = useState<string[]>([])
 
@@ -64,6 +101,7 @@ export function MiniGuestFormField({
 		<>
 			{fieldType === 'checkbox' ? (
 				<SwitchField
+					ref={inputRef}
 					value={value as 'on' | 'off'}
 					onValueChange={setValue}
 					inputProps={{name}}
@@ -71,14 +109,17 @@ export function MiniGuestFormField({
 				/>
 			) : (
 				<Field
+					ref={inputRef}
 					inputProps={{
 						name,
 						value,
 						onChange: e => {
 							setValue(e.target.value)
+							debouncedEditSubmit()
 						},
 					}}
 					labelProps={{children: capitalCase(name)}}
+					suffix={<Spinner active={editSubmitQueued} />}
 				/>
 			)}
 			<ErrorList errors={errors} />
