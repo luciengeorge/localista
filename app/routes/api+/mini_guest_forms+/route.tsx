@@ -28,8 +28,8 @@ export const ViewFieldSchema = z.discriminatedUnion('fieldType', [
 	}),
 ])
 
-export const GuestViewSchema = z.object({
-	name: z.string().min(1, 'Name is required'),
+export const MiniGuestFormSchema = z.object({
+	title: z.string().min(1, 'Title is required'),
 	eventId: z.string(),
 	guestId: z.string(),
 	fields: z.array(ViewFieldSchema).min(1, 'At least one field is required'),
@@ -50,16 +50,16 @@ export async function action({request}: ActionFunctionArgs) {
 	const formData = await validatePostRequest(request)
 
 	const submission = await parseWithZod(formData, {
-		schema: GuestViewSchema.superRefine(async (data, ctx) => {
-			const existingGuestView = await prisma.guestView.findFirst({
-				where: {name: data.name, clientId: client.id},
+		schema: MiniGuestFormSchema.superRefine(async (data, ctx) => {
+			const existingGuestView = await prisma.miniGuestForm.findFirst({
+				where: {title: data.title, eventId: data.eventId},
 				select: {id: true},
 			})
 			if (existingGuestView?.id) {
 				ctx.addIssue({
 					code: z.ZodIssueCode.custom,
-					message: 'name already taken',
-					path: ['name'],
+					message: 'Title already taken',
+					path: ['title'],
 				})
 				return z.NEVER
 			}
@@ -143,28 +143,28 @@ export async function action({request}: ActionFunctionArgs) {
 		)
 	}
 
-	const {name, eventId, guestId, fields} = submission.value
+	const {title, eventId, guestId, fields} = submission.value
 
 	try {
 		await prisma.$transaction(async tx => {
-			const guestView = await tx.guestView.create({
+			const miniGuestForm = await tx.miniGuestForm.create({
 				data: {
-					name,
-					clientId: client.id,
+					title,
+					eventId,
 				},
 			})
 
-			await tx.guestViewField.createMany({
+			await tx.miniGuestFormField.createMany({
 				data: fields.map(field => {
 					if (field.fieldType === 'CORE') {
 						return {
-							guestViewId: guestView.id,
+							formId: miniGuestForm.id,
 							fieldType: 'CORE',
 							coreField: field.coreField,
 						}
 					} else {
 						return {
-							guestViewId: guestView.id,
+							formId: miniGuestForm.id,
 							fieldType: 'CUSTOM',
 							customFieldId: field.customFieldId,
 						}

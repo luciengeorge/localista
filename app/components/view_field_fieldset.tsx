@@ -13,7 +13,7 @@ import {
 	type GuestViewSchema,
 	type ViewFieldSchema,
 	type loader as guestViewLoader,
-} from '~/routes/api+/guestViews+/route'
+} from '~/routes/api+/mini_guest_forms+/route'
 import {Label} from './label'
 import {RadioGroup, RadioGroupItem} from './ui/radio-group'
 import {

@@ -9,9 +9,9 @@ import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
 import {
 	GuestViewSchema,
-	type action as guestViewAction,
-	type loader as guestViewLoader,
-} from '~/routes/api+/guestViews+/route'
+	type action as miniGuestFormAction,
+	type loader as miniGuestFormLoader,
+} from '~/routes/api+/mini_guest_forms+/route'
 import {serialize} from '~/routes/events+/$id+/guests'
 import {cn} from '~/utils/misc'
 import {ErrorList, Field} from './forms'
@@ -21,9 +21,9 @@ import {Button, buttonVariants} from './ui/button'
 import {SheetFooter} from './ui/sheet'
 import {ViewFieldFieldset} from './view_field_fieldset'
 
-export function GuestViewForm() {
-	const customFieldsFetcher = useFetcher<typeof guestViewLoader>()
-	const fetcher = useFetcher<typeof guestViewAction>()
+export function NewMiniGuestForm() {
+	const fetcher = useFetcher<typeof miniGuestFormAction>()
+	const customFieldsFetcher = useFetcher<typeof miniGuestFormLoader>()
 	const params = useParams()
 	const [tab] = useQueryState('tab')
 	const [query] = useQueryState('q')

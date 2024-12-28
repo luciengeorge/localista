@@ -4,21 +4,24 @@ import {useParams} from '@remix-run/react'
 import {useEffect, useState} from 'react'
 import {z, type ZodTypeAny} from 'zod'
 import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
-import {type loader as guestViewLoader} from '~/routes/api+/guestViews+/$id'
+import {type loader as guestViewLoader} from '~/routes/api+/mini_guest_forms+/$id'
 import {ContactSchema} from '~/routes/contacts+/import'
 import {parseCustomFieldData} from '~/utils/misc'
 import {Form} from './forms'
-import {GuestViewField} from './guest_form_field'
+import {MiniGuestFormField} from './mini_guest_form_field'
 import {Button} from './ui/button'
 import {Skeleton} from './ui/skeleton'
-interface GuestViewProps {
-	guestViewId: string
+interface MiniGuestFormProps {
+	miniGuestFormId: string
 	contactId: string | undefined
 }
-type GuestViewData = Awaited<ReturnType<typeof guestViewLoader>>['data']
-type CustomField = GuestViewData['customFields'][number]
+type MiniGuestFormData = Awaited<ReturnType<typeof guestViewLoader>>['data']
+type CustomField = MiniGuestFormData['customFields'][number]
 
-export function GuestView({guestViewId, contactId}: GuestViewProps) {
+export function MiniGuestForm({
+	miniGuestFormId,
+	contactId,
+}: MiniGuestFormProps) {
 	const fetcher = useAsyncFetcher<typeof guestViewLoader>()
 	const params = useParams()
 
@@ -75,10 +78,10 @@ export function GuestView({guestViewId, contactId}: GuestViewProps) {
 			: baseFieldSchemaShape[fieldName]
 	}
 
-	async function loadGuestViewData() {
+	async function loadMiniGuestFormData() {
 		if (fetcher.state === 'idle' && contactId) {
 			const data = await fetcher.load(
-				`/api/guestViews/${guestViewId}?contactId=${contactId}`,
+				`/api/mini_guest_forms/${miniGuestFormId}?contactId=${contactId}`,
 			)
 			setContactFields(
 				data ? Object.entries(data.contact).filter(e => e[0] !== 'id') : [],
@@ -88,7 +91,7 @@ export function GuestView({guestViewId, contactId}: GuestViewProps) {
 	}
 
 	useEffect(() => {
-		loadGuestViewData()
+		loadMiniGuestFormData()
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [])
 
@@ -100,7 +103,7 @@ export function GuestView({guestViewId, contactId}: GuestViewProps) {
 		<>
 			<Form
 				method="POST"
-				action={`/api/guestViews/${guestViewId}`}
+				action={`/api/mini_guest_forms/${miniGuestFormId}`}
 				className="flex items-center justify-end"
 			>
 				<input type="hidden" value={params.guestId} name="guestId" />
@@ -115,7 +118,7 @@ export function GuestView({guestViewId, contactId}: GuestViewProps) {
 			</Form>
 			<div className="flex flex-col">
 				{contactFields.map(([name, value]: [string, string]) => (
-					<GuestViewField
+					<MiniGuestFormField
 						key={`base-field-${name}`}
 						guestId={params.guestId || ''}
 						name={name}
@@ -124,7 +127,7 @@ export function GuestView({guestViewId, contactId}: GuestViewProps) {
 					/>
 				))}
 				{customFields.map(customField => (
-					<GuestViewField
+					<MiniGuestFormField
 						key={`base-field-${customField.name}`}
 						guestId={params.guestId || ''}
 						name={customField.name}

@@ -33,8 +33,8 @@ import {ContactEdit} from '../../../components/contact_edit'
 import {GuestAbout} from '../../../components/guest_details_sheet/guest_about'
 import {GuestConversations} from '../../../components/guest_details_sheet/guest_conversations'
 import {GuestNotes} from '../../../components/guest_details_sheet/guest_notes'
-import {GuestView} from '../../../components/guest_form'
-import {GuestViewForm} from '../../../components/guest_form_new'
+import {GuestView} from '../../../components/mini_guest_form'
+import {GuestViewForm} from '../../../components/mini_guest_form_new'
 import {
 	Tooltip,
 	TooltipContent,
@@ -155,12 +155,12 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	})
 	invariantResponse(guest, 'Guest not found', {status: 404})
 
-	const guestViews = guest
-		? await prisma.guestView.findMany({
-				where: {clientId},
+	const miniGuestForms = guest
+		? await prisma.miniGuestForm.findMany({
+				where: {eventId: guest.eventId},
 				select: {
 					id: true,
-					name: true,
+					title: true,
 				},
 			})
 		: null
@@ -188,12 +188,12 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		userId: user.id,
 		eventId: guest.eventId,
 		guestListFieldInfos,
-		guestViews,
+		miniGuestForms,
 	}
 }
 
 export default function GuestPane() {
-	const {guest, contact, guestViews, eventId, userId, guestListFieldInfos} =
+	const {guest, contact, miniGuestForms, eventId, userId, guestListFieldInfos} =
 		useLoaderData<typeof loader>()
 	const [currentTab, setCurrentTab] = useQueryState('detailsTab')
 	const [editParam] = useQueryState('edit', parseAsBoolean)
@@ -342,10 +342,10 @@ export default function GuestPane() {
 										</TabsTrigger>
 									))}
 									<Suspense>
-										<Await resolve={guestViews}>
-											{guestViews =>
-												guestViews && guestViews.length > 0
-													? guestViews.map(guestView => (
+										<Await resolve={miniGuestForms}>
+											{miniGuestForms =>
+												miniGuestForms && miniGuestForms.length > 0
+													? miniGuestForms.map(guestView => (
 															<TabsTrigger
 																key={guestView.id}
 																value={guestView.name}
@@ -418,10 +418,10 @@ export default function GuestPane() {
 							/>
 						</TabsContent>
 						<Suspense>
-							<Await resolve={guestViews}>
-								{guestViews =>
-									guestViews && guestViews.length > 0
-										? guestViews.map(guestView => (
+							<Await resolve={miniGuestForms}>
+								{miniGuestForms =>
+									miniGuestForms && miniGuestForms.length > 0
+										? miniGuestForms.map(guestView => (
 												<TabsContent value={guestView.name} key={guestView.id}>
 													<GuestView
 														guestViewId={guestView.id}

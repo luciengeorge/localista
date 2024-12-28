@@ -4,7 +4,7 @@ import {useState} from 'react'
 import {type ZodTypeAny} from 'zod'
 import {ErrorList, Field, SwitchField} from './forms'
 
-interface GuestViewFieldProps {
+interface MiniGuestFormFieldProps {
 	guestId: string
 	constraint: ZodTypeAny
 	name: string
@@ -12,13 +12,13 @@ interface GuestViewFieldProps {
 	customType?: CustomFieldDataType
 }
 
-export function GuestViewField({
+export function MiniGuestFormField({
 	guestId,
 	name,
 	constraint,
 	initialValue,
 	customType,
-}: GuestViewFieldProps) {
+}: MiniGuestFormFieldProps) {
 	function getFieldType(
 		name: string,
 		customType?: CustomFieldDataType,
