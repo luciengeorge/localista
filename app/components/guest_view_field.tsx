@@ -1,6 +1,8 @@
 import {CustomFieldDataType} from '@prisma/client'
+import {capitalCase} from 'change-case'
+import {useState} from 'react'
 import {type ZodTypeAny} from 'zod'
-import {Field, SwitchField} from './forms'
+import {ErrorList, Field, SwitchField} from './forms'
 
 interface GuestViewFieldProps {
 	guestId: string
@@ -14,6 +16,7 @@ export function GuestViewField({
 	guestId,
 	name,
 	constraint,
+	initialValue,
 	customType,
 }: GuestViewFieldProps) {
 	function getFieldType(
@@ -51,7 +54,34 @@ export function GuestViewField({
 			}
 		}
 	}
+
+	const [value, setValue] = useState(initialValue ?? '')
+	const [errors, setErrors] = useState<string[]>([])
+
 	const fieldType = getFieldType(name, customType)
 
-	return <>{fieldType === 'checkbox' ? <SwitchField /> : <Field />}</>
+	return (
+		<>
+			{fieldType === 'checkbox' ? (
+				<SwitchField
+					value={value as 'on' | 'off'}
+					onValueChange={setValue}
+					inputProps={{name}}
+					labelProps={{children: capitalCase(name)}}
+				/>
+			) : (
+				<Field
+					inputProps={{
+						name,
+						value,
+						onChange: e => {
+							setValue(e.target.value)
+						},
+					}}
+					labelProps={{children: capitalCase(name)}}
+				/>
+			)}
+			<ErrorList errors={errors} />
+		</>
+	)
 }
