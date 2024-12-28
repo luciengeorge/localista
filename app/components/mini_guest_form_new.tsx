@@ -44,7 +44,7 @@ export function NewMiniGuestForm() {
 	})
 
 	const viewFields = fields.fields.getFieldList()
-	const formAction = '/api/guestViews'
+	const formAction = '/api/mini_guest_forms'
 	const isPending = fetcher.state !== 'idle'
 	const isLoading = useSpinDelay(isPending)
 
@@ -52,7 +52,7 @@ export function NewMiniGuestForm() {
 		console.log(customFieldsFetcher.state)
 
 		if (customFieldsFetcher.state === 'idle' && !customFieldsFetcher.data) {
-			customFieldsFetcher.load('/api/guestViews')
+			customFieldsFetcher.load('/api/mini_guest_forms')
 		}
 	}, [customFieldsFetcher])
 

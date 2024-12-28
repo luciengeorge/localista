@@ -61,6 +61,8 @@ interface FieldProps {
 	errorWrapperClassName?: string
 	inputWrapperClassName?: string
 	labelWrapperClassName?: string
+	showClearButton?: boolean
+	onClear?: () => void
 }
 
 export interface ComboboxRecord {
@@ -81,13 +83,28 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 			errorWrapperClassName,
 			inputWrapperClassName,
 			labelWrapperClassName,
+			showClearButton = true,
+			onClear,
 		},
 		ref,
 	) => {
 		const fallbackId = useId()
+		const [valueControl, setValueControl] = useState(inputProps.value)
 		const id = inputProps.id ?? fallbackId
 		const errorId = errors?.length ? `${id}-error` : undefined
 		const {className: inputClassName, required, type} = inputProps
+
+		function clearInput() {
+			setValueControl('')
+			if (inputProps.onChange) {
+				const event = new Event('input', {bubbles: true})
+				Object.defineProperty(event, 'target', {writable: false, value: ''})
+				inputProps.onChange(
+					event as unknown as React.ChangeEvent<HTMLInputElement>,
+				)
+			}
+			onClear?.()
+		}
 
 		return (
 			<div className={className}>
@@ -114,7 +131,15 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 							aria-invalid={errorId ? true : undefined}
 							aria-describedby={errorId}
 							ref={ref}
-							{...inputProps}
+							{...{
+								...inputProps,
+								value: inputProps?.value ?? valueControl,
+								onChange: e => {
+									inputProps?.onChange
+										? inputProps.onChange(e)
+										: setValueControl(e.target.value)
+								},
+							}}
 							key={inputProps.key || id}
 							className={cn(
 								{
@@ -127,6 +152,16 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 							<div className="absolute inset-y-0 right-0 flex items-center pr-3 z-10">
 								<span className="text-gray-500 sm:text-sm">{suffix}</span>
 							</div>
+						) : null}
+						{showClearButton && (inputProps?.value ?? valueControl) ? (
+							<button
+								type="button"
+								className="z-10 absolute right-3 inset-y-0 text-muted hover:text-destructive transition-colors"
+								onClick={clearInput}
+							>
+								<span className="sr-only">Clear field</span>
+								<Cancel01Icon className="size-4" />
+							</button>
 						) : null}
 					</div>
 					<InputErrorWrapper className={errorWrapperClassName}>

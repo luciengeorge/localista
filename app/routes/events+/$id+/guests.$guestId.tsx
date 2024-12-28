@@ -1,4 +1,4 @@
-import {PlusSignIcon} from '@hugeicons/react'
+import {PencilEdit02Icon, PlusSignIcon} from '@hugeicons/react'
 import {
 	Await,
 	Link,
@@ -318,7 +318,7 @@ export default function GuestPane() {
 															: 'text-gray-500',
 													)}
 												>
-													<div className="bg-secondary-100 shrink-0 min-w-5 px-1 py-1 rounded">
+													<div className="bg-secondary-100 shrink-0 min-w-5 px-1 h-6 rounded flex items-center justify-center">
 														{allNotes.length}
 													</div>
 												</span>
@@ -334,32 +334,29 @@ export default function GuestPane() {
 													{activeConversations.length > 0 ? (
 														<div className="size-2 bg-green-500 rounded-full absolute top-0 right-0 translate-x-1/2 -translate-y-1/2" />
 													) : null}
-													<div className="bg-secondary-100 shrink-0 min-w-5 px-1 py-1 rounded">
+													<div className="bg-secondary-100 shrink-0 min-w-5 px-1 h-6 rounded flex items-center justify-center">
 														{conversations.length}
 													</div>
 												</span>
 											) : null}
 										</TabsTrigger>
 									))}
-									<Suspense>
-										<Await resolve={miniGuestForms}>
-											{miniGuestForms =>
-												miniGuestForms && miniGuestForms.length > 0
-													? miniGuestForms.map(miniGuestForm => (
-															<TabsTrigger
-																key={miniGuestForm.id}
-																value={miniGuestForm.title}
-																className="!bg-transparent border-b-4 pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:border-b-primary-500 data-[state=active]:font-medium rounded-none outline-none text-sm font-thin flex items-center gap-x-2 min-h-12"
-															>
-																{miniGuestForm.title}
-															</TabsTrigger>
-														))
-													: null
-											}
-										</Await>
-									</Suspense>
+									{miniGuestForms && miniGuestForms.length > 0
+										? miniGuestForms.map(miniGuestForm => (
+												<TabsTrigger
+													key={miniGuestForm.id}
+													value={miniGuestForm.title}
+													className="!bg-transparent border-b-4 pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:border-b-primary-500 data-[state=active]:font-medium rounded-none outline-none text-sm font-thin flex items-center gap-x-2 min-h-12"
+												>
+													{miniGuestForm.title}
+													<div className="bg-secondary-100 shrink-0 min-w-5 px-1 h-6 rounded flex items-center justify-center">
+														<PencilEdit02Icon className="size-4 text-gray-500" />
+													</div>
+												</TabsTrigger>
+											))
+										: null}
 									<TabsTrigger
-										value="newView"
+										value="newForm"
 										className="!bg-transparent border-b-4 pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:font-medium rounded-none outline-none text-sm font-thin flex items-center gap-x-2 min-h-12"
 									>
 										<Tooltip>
@@ -369,7 +366,7 @@ export default function GuestPane() {
 													variant="solid"
 												/>
 											</TooltipTrigger>
-											<TooltipContent>Add new view</TooltipContent>
+											<TooltipContent>Add a mini form</TooltipContent>
 										</Tooltip>
 									</TabsTrigger>
 								</TabsList>
@@ -437,8 +434,8 @@ export default function GuestPane() {
 							</Await>
 						</Suspense>
 						<TabsContent
-							key="newView-tab-content"
-							value="newView"
+							key="newForm-tab-content"
+							value="newForm"
 							className="flex flex-col justify-between outline-none mt-0 !h-[0px] data-[state=active]:mt-2 data-[state=active]:h-1/2 data-[state=active]:grow"
 						>
 							<NewMiniGuestForm />

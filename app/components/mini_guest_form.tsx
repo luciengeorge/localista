@@ -11,6 +11,7 @@ import {Form} from './forms'
 import {MiniGuestFormField} from './mini_guest_form_field'
 import {Button} from './ui/button'
 import {Skeleton} from './ui/skeleton'
+import {Tooltip, TooltipContent, TooltipTrigger} from './ui/tooltip'
 interface MiniGuestFormProps {
 	miniGuestFormId: string
 	contactId: string | undefined
@@ -108,13 +109,14 @@ export function MiniGuestForm({
 			>
 				<input type="hidden" value={params.guestId} name="guestId" />
 				<input type="hidden" value={params.id} name="eventId" />
-				<Button
-					variant="ghost"
-					className="hover:bg-secondary-100 hover:text-destructive"
-					size="icon"
-				>
-					<Delete02Icon className="size-4" />
-				</Button>
+				<Tooltip>
+					<TooltipTrigger asChild>
+						<Button variant="ghost" size="icon">
+							<Delete02Icon className="size-4" />
+						</Button>
+					</TooltipTrigger>
+					<TooltipContent>Remove this form</TooltipContent>
+				</Tooltip>
 			</Form>
 			<div className="flex flex-col">
 				{contactFields.map(([name, value]: [string, string]) => (
