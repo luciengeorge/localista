@@ -12,6 +12,7 @@ const MiniGuestFormSubmitSchema = z.object({
 	name: z.string(),
 	value: z.string(),
 	guestId: z.string(),
+	custom: z.string().transform(val => val === 'on'),
 })
 
 export async function action({request, params}: ActionFunctionArgs) {

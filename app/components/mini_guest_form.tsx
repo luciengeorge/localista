@@ -123,6 +123,7 @@ export function MiniGuestForm({
 					<MiniGuestFormField
 						key={`base-field-${name}`}
 						guestId={params.guestId || ''}
+						miniGuestFormId={miniGuestFormId}
 						name={name}
 						initialValue={value}
 						constraint={getFieldConstraint(name)}
@@ -130,11 +131,13 @@ export function MiniGuestForm({
 				))}
 				{customFields.map(customField => (
 					<MiniGuestFormField
-						key={`base-field-${customField.name}`}
+						key={`custom-field-${customField.name}`}
 						guestId={params.guestId || ''}
+						miniGuestFormId={miniGuestFormId}
 						name={customField.name}
 						initialValue={getCustomFieldValueAsString(customField)}
 						constraint={getFieldConstraint(customField.name, true)}
+						customType={customField.datatype}
 					/>
 				))}
 			</div>

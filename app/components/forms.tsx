@@ -37,11 +37,19 @@ import {Textarea} from './ui/textarea.tsx'
 
 export type ListOfErrors = Array<string | null | undefined> | null | undefined
 
-export function ErrorList({id, errors}: {errors?: ListOfErrors; id?: string}) {
+export function ErrorList({
+	id,
+	errors,
+	className,
+}: {
+	className?: string
+	errors?: ListOfErrors
+	id?: string
+}) {
 	const errorsToRender = errors?.filter(Boolean)
 	if (!errorsToRender?.length) return null
 	return (
-		<ul id={id} className="flex flex-col gap-1">
+		<ul id={id} className={cn(className, 'flex flex-col gap-1')}>
 			{errorsToRender.map(e => (
 				<li key={e} className="text-[10px] text-foreground-destructive">
 					{e}
@@ -152,8 +160,7 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 							<div className="absolute inset-y-0 right-0 flex items-center pr-3 z-10">
 								<span className="text-gray-500 sm:text-sm">{suffix}</span>
 							</div>
-						) : null}
-						{showClearButton && (inputProps?.value ?? valueControl) ? (
+						) : showClearButton && (inputProps?.value ?? valueControl) ? (
 							<button
 								type="button"
 								className="z-10 absolute right-3 inset-y-0 text-muted hover:text-destructive transition-colors"

@@ -11,6 +11,7 @@ import {Spinner} from './spinner'
 
 interface MiniGuestFormFieldProps {
 	guestId: string
+	miniGuestFormId: string
 	constraint: ZodTypeAny
 	name: string
 	initialValue?: string
@@ -19,6 +20,7 @@ interface MiniGuestFormFieldProps {
 
 export function MiniGuestFormField({
 	guestId,
+	miniGuestFormId,
 	name,
 	constraint,
 	initialValue,
@@ -69,8 +71,8 @@ export function MiniGuestFormField({
 	const editSubmit = useCallback(
 		async function () {
 			const latestValue = inputRef.current?.value ?? ''
-			console.log('submission', latestValue)
 			const submission = constraint.safeParse(latestValue)
+
 			if (!submission.success) {
 				setErrors(submission.error.errors.map(e => e.message))
 				setEditSubmitQueued(false)
@@ -79,10 +81,15 @@ export function MiniGuestFormField({
 
 			if (editFetcher.state === 'idle') {
 				const data = await editFetcher.submit(
-					{name, value, csrf: csrfToken},
-					{action: ``, method: 'POST'},
+					{name, value, guestId, custom: Boolean(customType), csrf: csrfToken},
+					{
+						action: `/api/mini_guest_forms/${miniGuestFormId}/submit_field`,
+						method: 'POST',
+					},
 				)
+				console.log(data)
 				if (data?.status === 'success') {
+					console.log('succesful edit')
 				}
 			}
 			setEditSubmitQueued(false)
@@ -115,14 +122,20 @@ export function MiniGuestFormField({
 						value,
 						onChange: e => {
 							setValue(e.target.value)
+							setEditSubmitQueued(true)
 							debouncedEditSubmit()
 						},
 					}}
 					labelProps={{children: capitalCase(name)}}
-					suffix={<Spinner active={editSubmitQueued} />}
+					suffix={
+						<Spinner
+							active={editSubmitQueued}
+							className="size-4 text-primary"
+						/>
+					}
 				/>
 			)}
-			<ErrorList errors={errors} />
+			<ErrorList errors={errors} className="mt-0" />
 		</>
 	)
 }
