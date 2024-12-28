@@ -33,8 +33,8 @@ import {ContactEdit} from '../../../components/contact_edit'
 import {GuestAbout} from '../../../components/guest_details_sheet/guest_about'
 import {GuestConversations} from '../../../components/guest_details_sheet/guest_conversations'
 import {GuestNotes} from '../../../components/guest_details_sheet/guest_notes'
-import {GuestView} from '../../../components/guest_view'
-import {GuestViewForm} from '../../../components/guest_view_form'
+import {GuestView} from '../../../components/guest_form'
+import {GuestViewForm} from '../../../components/guest_form_new'
 import {
 	Tooltip,
 	TooltipContent,

@@ -8,7 +8,7 @@ import {type loader as guestViewLoader} from '~/routes/api+/guestViews+/$id'
 import {ContactSchema} from '~/routes/contacts+/import'
 import {parseCustomFieldData} from '~/utils/misc'
 import {Form} from './forms'
-import {GuestViewField} from './guest_view_field'
+import {GuestViewField} from './guest_form_field'
 import {Button} from './ui/button'
 import {Skeleton} from './ui/skeleton'
 interface GuestViewProps {
