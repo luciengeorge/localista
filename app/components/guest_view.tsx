@@ -1,11 +1,14 @@
 import {Delete02Icon} from '@hugeicons/react'
+import {CustomFieldDataType} from '@prisma/client'
 import {useParams} from '@remix-run/react'
-import {capitalCase} from 'change-case'
 import {useEffect, useState} from 'react'
+import {z, type ZodTypeAny} from 'zod'
 import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
 import {type loader as guestViewLoader} from '~/routes/api+/guestViews+/$id'
-import {CustomContactPanelData} from './custom_contact_panel_data'
+import {ContactSchema} from '~/routes/contacts+/import'
+import {parseCustomFieldData} from '~/utils/misc'
 import {Form} from './forms'
+import {GuestViewField} from './guest_view_field'
 import {Button} from './ui/button'
 import {Skeleton} from './ui/skeleton'
 interface GuestViewProps {
@@ -13,22 +16,73 @@ interface GuestViewProps {
 	contactId: string | undefined
 }
 type GuestViewData = Awaited<ReturnType<typeof guestViewLoader>>['data']
-type Contact = GuestViewData['contact']
 type CustomField = GuestViewData['customFields'][number]
 
 export function GuestView({guestViewId, contactId}: GuestViewProps) {
 	const fetcher = useAsyncFetcher<typeof guestViewLoader>()
 	const params = useParams()
 
-	const [contact, setContact] = useState<Contact | null>(null)
+	const [contactFields, setContactFields] = useState<[string, string][]>([])
 	const [customFields, setCustomFields] = useState<CustomField[]>([])
+
+	function getCustomFieldValueAsString(customField: CustomField) {
+		const rawValue = parseCustomFieldData({
+			datatype: customField.datatype,
+			defaultData: customField.defaultData,
+		}).value
+		if (customField.datatype === CustomFieldDataType.BOOLEAN) {
+			return rawValue ? 'on' : 'off'
+		}
+		return `${rawValue ?? ''}`
+	}
+
+	function getFieldConstraint(fieldName: string, custom?: boolean) {
+		const baseFieldSchemaShape = ContactSchema.shape as {
+			[k: string]: ZodTypeAny
+		}
+		const customFieldsSchemaShape = Object.fromEntries(
+			customFields.map(f => {
+				const constraint = (() => {
+					switch (f.datatype) {
+						case CustomFieldDataType.BOOLEAN:
+							return z.boolean()
+						case CustomFieldDataType.DATETIME:
+							return z.date()
+						case CustomFieldDataType.EMAIL:
+							return z.string().email()
+						case CustomFieldDataType.MONEY:
+						case CustomFieldDataType.NUMBER:
+							return z.number()
+						case CustomFieldDataType.PHONE:
+							return z.string().regex(/^[+\d][\d\s-]+$/)
+						case CustomFieldDataType.SELECT:
+							return z.string()
+						case CustomFieldDataType.TEXT:
+							return z.string()
+						case CustomFieldDataType.URL:
+							return z.string().url()
+						default:
+							return z.string()
+					}
+				})()
+
+				return [f.name, constraint]
+			}),
+		)
+
+		return custom
+			? customFieldsSchemaShape[fieldName]
+			: baseFieldSchemaShape[fieldName]
+	}
 
 	async function loadGuestViewData() {
 		if (fetcher.state === 'idle' && contactId) {
 			const data = await fetcher.load(
 				`/api/guestViews/${guestViewId}?contactId=${contactId}`,
 			)
-			setContact(data?.contact ?? null)
+			setContactFields(
+				data ? Object.entries(data.contact).filter(e => e[0] !== 'id') : [],
+			)
 			setCustomFields(data?.customFields ?? [])
 		}
 	}
@@ -60,25 +114,22 @@ export function GuestView({guestViewId, contactId}: GuestViewProps) {
 				</Button>
 			</Form>
 			<div className="flex flex-col">
-				{Object.entries(contact || {})
-					.map(([key, value]): [string, string] => [key, value as string])
-					.map(([key, value]: [string, string]) => (
-						<div className="sm:flex sm:px-6 sm:py-5 items-center" key={key}>
-							<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
-								{capitalCase(key)}
-							</dt>
-							<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center sm:justify-end">
-								<div className="flex items-center sm:justify-end gap-2">
-									{value}
-								</div>
-							</dd>
-						</div>
-					))}
+				{contactFields.map(([name, value]: [string, string]) => (
+					<GuestViewField
+						key={`base-field-${name}`}
+						guestId={params.guestId || ''}
+						name={name}
+						initialValue={value}
+						constraint={getFieldConstraint(name)}
+					/>
+				))}
 				{customFields.map(customField => (
-					<CustomContactPanelData
-						customField={customField}
-						contactId={contactId}
-						key={customField.id}
+					<GuestViewField
+						key={`base-field-${customField.name}`}
+						guestId={params.guestId || ''}
+						name={customField.name}
+						initialValue={getCustomFieldValueAsString(customField)}
+						constraint={getFieldConstraint(customField.name, true)}
 					/>
 				))}
 			</div>
