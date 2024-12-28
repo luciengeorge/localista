@@ -33,8 +33,8 @@ import {ContactEdit} from '../../../components/contact_edit'
 import {GuestAbout} from '../../../components/guest_details_sheet/guest_about'
 import {GuestConversations} from '../../../components/guest_details_sheet/guest_conversations'
 import {GuestNotes} from '../../../components/guest_details_sheet/guest_notes'
-import {GuestView} from '../../../components/mini_guest_form'
-import {GuestViewForm} from '../../../components/mini_guest_form_new'
+import {MiniGuestForm} from '../../../components/mini_guest_form'
+import {NewMiniGuestForm} from '../../../components/mini_guest_form_new'
 import {
 	Tooltip,
 	TooltipContent,
@@ -345,13 +345,13 @@ export default function GuestPane() {
 										<Await resolve={miniGuestForms}>
 											{miniGuestForms =>
 												miniGuestForms && miniGuestForms.length > 0
-													? miniGuestForms.map(guestView => (
+													? miniGuestForms.map(miniGuestForm => (
 															<TabsTrigger
-																key={guestView.id}
-																value={guestView.name}
+																key={miniGuestForm.id}
+																value={miniGuestForm.title}
 																className="!bg-transparent border-b-4 pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:border-b-primary-500 data-[state=active]:font-medium rounded-none outline-none text-sm font-thin flex items-center gap-x-2 min-h-12"
 															>
-																{guestView.name}
+																{miniGuestForm.title}
 															</TabsTrigger>
 														))
 													: null
@@ -421,10 +421,13 @@ export default function GuestPane() {
 							<Await resolve={miniGuestForms}>
 								{miniGuestForms =>
 									miniGuestForms && miniGuestForms.length > 0
-										? miniGuestForms.map(guestView => (
-												<TabsContent value={guestView.name} key={guestView.id}>
-													<GuestView
-														guestViewId={guestView.id}
+										? miniGuestForms.map(miniGuestForm => (
+												<TabsContent
+													value={miniGuestForm.title}
+													key={miniGuestForm.id}
+												>
+													<MiniGuestForm
+														miniGuestFormId={miniGuestForm.id}
 														contactId={guest?.contact.id}
 													/>
 												</TabsContent>
@@ -438,7 +441,7 @@ export default function GuestPane() {
 							value="newView"
 							className="flex flex-col justify-between outline-none mt-0 !h-[0px] data-[state=active]:mt-2 data-[state=active]:h-1/2 data-[state=active]:grow"
 						>
-							<GuestViewForm />
+							<NewMiniGuestForm />
 						</TabsContent>
 					</Tabs>
 				)}

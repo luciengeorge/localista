@@ -8,7 +8,7 @@ import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
 import {
-	GuestViewSchema,
+	MiniGuestFormSchema,
 	type action as miniGuestFormAction,
 	type loader as miniGuestFormLoader,
 } from '~/routes/api+/mini_guest_forms+/route'
@@ -16,10 +16,10 @@ import {serialize} from '~/routes/events+/$id+/guests'
 import {cn} from '~/utils/misc'
 import {ErrorList, Field} from './forms'
 import {InputErrorWrapper} from './input_error_wrapper'
+import {MiniguestFormFieldFieldset} from './mini_guest_form_field_fieldset'
 import {Spinner} from './spinner'
 import {Button, buttonVariants} from './ui/button'
 import {SheetFooter} from './ui/sheet'
-import {ViewFieldFieldset} from './view_field_fieldset'
 
 export function NewMiniGuestForm() {
 	const fetcher = useFetcher<typeof miniGuestFormAction>()
@@ -29,17 +29,17 @@ export function NewMiniGuestForm() {
 	const [query] = useQueryState('q')
 
 	const [form, fields] = useForm({
-		constraint: getZodConstraint(GuestViewSchema),
+		constraint: getZodConstraint(MiniGuestFormSchema),
 		lastResult:
 			fetcher.data?.status === 'error' ? fetcher.data.result : undefined,
 		defaultValue: {
-			name: '',
+			title: '',
 			eventId: params.id,
 			guestId: params.guestId,
 			fields: [{fieldType: ViewFieldType.CORE}],
 		},
 		onValidate({formData}) {
-			return parseWithZod(formData, {schema: GuestViewSchema})
+			return parseWithZod(formData, {schema: MiniGuestFormSchema})
 		},
 	})
 
@@ -70,16 +70,16 @@ export function NewMiniGuestForm() {
 			<div>
 				<Field
 					inputProps={{
-						...getInputProps(fields.name, {type: 'text'}),
-						placeholder: 'Enter a name',
+						...getInputProps(fields.title, {type: 'text'}),
+						placeholder: 'Enter a title',
 					}}
-					labelProps={{children: 'Name', htmlFor: fields.name.id}}
-					errors={fields.name.errors}
+					labelProps={{children: 'Title', htmlFor: fields.title.id}}
+					errors={fields.title.errors}
 				/>
 				<ul className="space-y-3">
 					{viewFields.map((field, index) => (
 						<li key={field.key}>
-							<ViewFieldFieldset
+							<MiniguestFormFieldFieldset
 								config={field}
 								form={form}
 								fields={fields}
