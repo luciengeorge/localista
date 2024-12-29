@@ -49,8 +49,6 @@ export function NewMiniGuestForm() {
 	const isLoading = useSpinDelay(isPending)
 
 	useEffect(() => {
-		console.log(customFieldsFetcher.state)
-
 		if (customFieldsFetcher.state === 'idle' && !customFieldsFetcher.data) {
 			customFieldsFetcher.load('/api/mini_guest_forms')
 		}

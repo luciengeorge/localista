@@ -83,17 +83,13 @@ export function MiniGuestFormField({
 			}
 
 			if (editFetcher.state === 'idle') {
-				const data = await editFetcher.submit(
+				await editFetcher.submit(
 					{name, value, guestId, custom: Boolean(customType), csrf: csrfToken},
 					{
 						action: `/api/mini_guest_forms/${miniGuestFormId}/submit_field`,
 						method: 'POST',
 					},
 				)
-				console.log(data)
-				if (data?.status === 'success') {
-					console.log('succesful edit')
-				}
 			}
 			setEditSubmitQueued(false)
 		},
@@ -127,6 +123,7 @@ export function MiniGuestFormField({
 					inputProps={{
 						name,
 						value,
+						type: fieldType,
 						onChange: e => {
 							setValue(e.target.value)
 							setEditSubmitQueued(true)
