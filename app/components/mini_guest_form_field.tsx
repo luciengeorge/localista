@@ -81,6 +81,7 @@ export function MiniGuestFormField({
 				setEditSubmitQueued(false)
 				return
 			}
+			setErrors([])
 
 			if (editFetcher.state === 'idle') {
 				await editFetcher.submit(

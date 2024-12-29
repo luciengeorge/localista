@@ -34,7 +34,7 @@ import {GuestAbout} from '../../../components/guest_details_sheet/guest_about'
 import {GuestConversations} from '../../../components/guest_details_sheet/guest_conversations'
 import {GuestNotes} from '../../../components/guest_details_sheet/guest_notes'
 import {MiniGuestForm} from '../../../components/mini_guest_form'
-import {NewMiniGuestForm} from '../../../components/mini_guest_form_new'
+import {MiniGuestFormForm} from '../../../components/mini_guest_form_form'
 import {
 	Tooltip,
 	TooltipContent,
@@ -195,12 +195,12 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 export default function GuestPane() {
 	const {guest, contact, miniGuestForms, eventId, userId, guestListFieldInfos} =
 		useLoaderData<typeof loader>()
+	const [open, setOpen] = useState(true)
 	const [currentTab, setCurrentTab] = useQueryState('detailsTab')
 	const [editParam] = useQueryState('edit', parseAsBoolean)
 	const [tab] = useQueryState('tab', {defaultValue: TabsSchema.Values.invited})
 	const [query] = useQueryState('q')
 	const navigate = useNavigate()
-	const [open, setOpen] = useState(true)
 
 	const tabs = [
 		{
@@ -366,7 +366,7 @@ export default function GuestPane() {
 													variant="solid"
 												/>
 											</TooltipTrigger>
-											<TooltipContent>Add a mini form</TooltipContent>
+											<TooltipContent>Add a form</TooltipContent>
 										</Tooltip>
 									</TabsTrigger>
 								</TabsList>
@@ -438,7 +438,11 @@ export default function GuestPane() {
 							value="newForm"
 							className="flex flex-col justify-between outline-none mt-0 !h-[0px] data-[state=active]:mt-2 data-[state=active]:h-1/2 data-[state=active]:grow"
 						>
-							<NewMiniGuestForm />
+							<MiniGuestFormForm
+								onClose={() => {
+									navigate(serialize({tab, q: query, detailsTab: 'about'}))
+								}}
+							/>
 						</TabsContent>
 					</Tabs>
 				)}
