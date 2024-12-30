@@ -314,7 +314,7 @@ export function GuestAbout({
 			{!hideControls ? (
 				<SheetFooter className="pt-2 flex-col gap-y-2">
 					{guest ? (
-						<>
+						<div className="w-full flex items-center gap-x-2">
 							{guest.checkedIn ? (
 								<div className="w-full flex items-center gap-x-2">
 									{!userActiveConversation ? (
@@ -462,7 +462,7 @@ export function GuestAbout({
 									</notGoingFetcher.Form>
 								) : null}
 							</div>
-						</>
+						</div>
 					) : null}
 				</SheetFooter>
 			) : null}

@@ -1,7 +1,13 @@
 import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
+import {CustomFieldDataType} from '@prisma/client'
 import {type ActionFunctionArgs} from '@remix-run/node'
 import {z} from 'zod'
+import {CustomFieldSchema} from '~/routes/contacts+/import'
+import {
+	type RunProps,
+	upsertCustomFieldsTask,
+} from '~/tasks/upsert_custom_fields_task'
 import {setAppsignalError} from '~/utils/appsignal.server'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
@@ -12,7 +18,7 @@ const MiniGuestFormSubmitSchema = z.object({
 	name: z.string(),
 	value: z.string(),
 	guestId: z.string(),
-	custom: z.string().transform(val => val === 'on'),
+	customType: z.nativeEnum(CustomFieldDataType).optional(),
 })
 
 export async function action({request, params}: ActionFunctionArgs) {
@@ -43,18 +49,27 @@ export async function action({request, params}: ActionFunctionArgs) {
 			})
 		}
 
-		const {custom, name, value, guestId} = submission.value
+		const {customType, name, value, guestId} = submission.value
 
 		const contactId = (
 			await prisma.guest.findUnique({
-				where: {id: guestId},
+				where: {id: guestId, event: {clientId}},
 				select: {contactId: true},
 			})
 		)?.contactId
 		invariantResponse(contactId, 'Contact not found', {status: 404})
 
-		if (custom) {
-			// TODO
+		if (customType) {
+			const parsedCustomField = CustomFieldSchema.parse({
+				[name]: {datatype: customType, value},
+			})
+			const customFieldRunProp: RunProps = {
+				customFields: parsedCustomField,
+				clientId,
+				dbContactId: contactId,
+				selectCustomFieldValues: new Map(),
+			}
+			void upsertCustomFieldsTask.trigger([customFieldRunProp])
 		} else {
 			await prisma.contact.update({
 				where: {id: contactId},
@@ -71,6 +86,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 			},
 		})
 	} catch (error) {
+		console.error(error)
 		if (error instanceof Response) throw error
 		setAppsignalError(error)
 		return await getData({

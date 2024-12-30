@@ -10,8 +10,8 @@ import {capitalCase} from 'change-case'
 import converter from 'number-to-words'
 import {type z} from 'zod'
 import {
+	type MiniGuestFormFieldSchema,
 	type MiniGuestFormSchema,
-	type ViewFieldSchema,
 	type loader as guestViewLoader,
 } from '~/routes/api+/mini_guest_forms+/route'
 import {Label} from './label'
@@ -25,7 +25,7 @@ import {
 } from './ui/select'
 
 interface MiniguestFormFieldFieldsetProps {
-	config: FieldMetadata<z.infer<typeof ViewFieldSchema>>
+	config: FieldMetadata<z.infer<typeof MiniGuestFormFieldSchema>>
 	form: FormMetadata<z.infer<typeof MiniGuestFormSchema>>
 	fields: ReturnType<
 		FormMetadata<z.infer<typeof MiniGuestFormSchema>, string[]>['getFieldset']
@@ -45,6 +45,8 @@ export function MiniguestFormFieldFieldset({
 	const fieldTypeControl = useInputControl(fieldset.fieldType)
 	const coreFieldControl = useInputControl(fieldset.coreField)
 	const customFieldControl = useInputControl(fieldset.customFieldId)
+
+	console.dir({config, form, fields, index, customFields})
 
 	return (
 		<fieldset {...getFieldsetProps(config)}>

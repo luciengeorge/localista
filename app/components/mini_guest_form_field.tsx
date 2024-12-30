@@ -85,7 +85,7 @@ export function MiniGuestFormField({
 
 			if (editFetcher.state === 'idle') {
 				await editFetcher.submit(
-					{name, value, guestId, custom: Boolean(customType), csrf: csrfToken},
+					{name, value, guestId, customType: customType ?? '', csrf: csrfToken},
 					{
 						action: `/api/mini_guest_forms/${miniGuestFormId}/submit_field`,
 						method: 'POST',

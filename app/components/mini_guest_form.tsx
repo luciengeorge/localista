@@ -6,7 +6,6 @@ import {z, type ZodTypeAny} from 'zod'
 import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
 import {type loader as guestViewLoader} from '~/routes/api+/mini_guest_forms+/$id'
 import {ContactSchema} from '~/routes/contacts+/import'
-import {parseCustomFieldData} from '~/utils/misc'
 import {Form} from './forms'
 import {MiniGuestFormField} from './mini_guest_form_field'
 import {MiniGuestFormForm} from './mini_guest_form_form'
@@ -37,14 +36,11 @@ export function MiniGuestForm({
 	const [customFields, setCustomFields] = useState<CustomField[]>([])
 
 	function getCustomFieldValueAsString(customField: CustomField) {
-		const rawValue = parseCustomFieldData({
-			datatype: customField.datatype,
-			defaultData: customField.defaultData,
-		}).value
-		if (customField.datatype === CustomFieldDataType.BOOLEAN) {
-			return rawValue ? 'on' : 'off'
-		}
-		return `${rawValue ?? ''}`
+		return (
+			customField.contactCustomFields[0].data as unknown as {
+				value: string
+			}
+		).value
 	}
 
 	function getFieldConstraint(fieldName: string, custom?: boolean) {
@@ -110,16 +106,24 @@ export function MiniGuestForm({
 		<>
 			{editMode ? (
 				<MiniGuestFormForm
-					onClose={() => setEditMode(false)}
+					onClose={(reload?: boolean) => {
+						setEditMode(false)
+						if (reload) {
+							loadMiniGuestFormData()
+						}
+					}}
 					existingForm={{
 						id: miniGuestFormId,
 						title,
 						fields: [
 							...coreFields.map(f => ({
-								id: f.fieldId,
+								fieldType: 'CORE' as const,
 								coreField: f.coreField!,
 							})),
-							...customFields.map(f => ({id: f.fieldId, customFieldId: f.id})),
+							...customFields.map(f => ({
+								fieldType: 'CUSTOM' as const,
+								customFieldId: f.id,
+							})),
 						],
 					}}
 				/>

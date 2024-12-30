@@ -1,11 +1,12 @@
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {type ContactCoreField, ViewFieldType} from '@prisma/client'
-import {useFetcher, useParams} from '@remix-run/react'
-import {useEffect} from 'react'
+import {useParams} from '@remix-run/react'
+import {useEffect, useRef} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
+import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
 import {
 	MiniGuestFormSchema,
 	type action as miniGuestFormAction,
@@ -18,11 +19,16 @@ import {Spinner} from './spinner'
 import {Button} from './ui/button'
 import {SheetFooter} from './ui/sheet'
 
-type CoreField = {id: string} & {
+type CoreField = {
+	fieldType: 'CORE'
 	coreField: ContactCoreField
 	customFieldId?: never
 }
-type CustomField = {id: string} & {coreField?: never; customFieldId: string}
+type CustomField = {
+	fieldType: 'CUSTOM'
+	coreField?: never
+	customFieldId: string
+}
 
 type Field = CoreField | CustomField
 
@@ -37,10 +43,10 @@ export function MiniGuestFormForm({
 	onClose,
 }: {
 	existingForm?: MiniGuestForm
-	onClose: () => void
+	onClose: (reload?: boolean) => void
 }) {
-	const fetcher = useFetcher<typeof miniGuestFormAction>()
-	const customFieldsFetcher = useFetcher<typeof miniGuestFormLoader>()
+	const fetcher = useAsyncFetcher<typeof miniGuestFormAction>()
+	const customFieldsFetcher = useAsyncFetcher<typeof miniGuestFormLoader>()
 	const params = useParams()
 
 	const [form, fields] = useForm({
@@ -63,6 +69,16 @@ export function MiniGuestFormForm({
 	const isPending = fetcher.state !== 'idle'
 	const isLoading = useSpinDelay(isPending)
 
+	const formRef = useRef<HTMLFormElement>(null)
+	async function submit() {
+		if (fetcher.state === 'idle' && formRef.current) {
+			const data = await fetcher.submit(formRef.current)
+			if (data?.status !== 'error') {
+				onClose(true)
+			}
+		}
+	}
+
 	useEffect(() => {
 		if (customFieldsFetcher.state === 'idle' && !customFieldsFetcher.data) {
 			customFieldsFetcher.load('/api/mini_guest_forms')
@@ -71,6 +87,7 @@ export function MiniGuestFormForm({
 
 	return (
 		<fetcher.Form
+			ref={formRef}
 			method="post"
 			action={formAction}
 			{...getFormProps(form)}
@@ -128,11 +145,16 @@ export function MiniGuestFormForm({
 					type="button"
 					variant="default"
 					className="flex-1"
-					onClick={onClose}
+					onClick={() => onClose()}
 				>
 					Cancel
 				</Button>
-				<Button type="submit" className="flex-1 relative" disabled={isPending}>
+				<Button
+					type="button"
+					className="flex-1 relative"
+					disabled={isPending}
+					onClick={submit}
+				>
 					{existingForm ? 'Update' : 'Add'}
 					<Spinner
 						className="size-4 absolute inset-y-0 h-full right-3"
