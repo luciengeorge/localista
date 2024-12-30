@@ -97,7 +97,7 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 		ref,
 	) => {
 		const fallbackId = useId()
-		const [valueControl, setValueControl] = useState(inputProps.value)
+		const [valueControl, setValueControl] = useState(inputProps.defaultValue)
 		const id = inputProps.id ?? fallbackId
 		const errorId = errors?.length ? `${id}-error` : undefined
 		const {className: inputClassName, required, type} = inputProps
@@ -113,6 +113,8 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 			}
 			onClear?.()
 		}
+
+		console.log('input props', inputProps)
 
 		return (
 			<div className={className}>
@@ -160,7 +162,7 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 							<div className="absolute inset-y-0 right-0 flex items-center pr-3 z-10">
 								<span className="text-gray-500 sm:text-sm">{suffix}</span>
 							</div>
-						) : showClearButton && (inputProps?.value ?? valueControl) ? (
+						) : showClearButton && (inputProps?.value || valueControl) ? (
 							<button
 								type="button"
 								className="z-10 absolute right-3 inset-y-0 text-muted hover:text-destructive transition-colors"
