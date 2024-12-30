@@ -114,8 +114,6 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 			onClear?.()
 		}
 
-		console.log('input props', inputProps)
-
 		return (
 			<div className={className}>
 				<div className={cn('text-left', labelWrapperClassName)}>
