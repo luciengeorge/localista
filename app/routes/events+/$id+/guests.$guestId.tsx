@@ -1,4 +1,4 @@
-import {PlusSignIcon} from '@hugeicons/react'
+import {PencilEdit02Icon, PlusSignIcon} from '@hugeicons/react'
 import {
 	Await,
 	Link,
@@ -33,8 +33,8 @@ import {ContactEdit} from '../../../components/contact_edit'
 import {GuestAbout} from '../../../components/guest_details_sheet/guest_about'
 import {GuestConversations} from '../../../components/guest_details_sheet/guest_conversations'
 import {GuestNotes} from '../../../components/guest_details_sheet/guest_notes'
-import {GuestView} from '../../../components/guest_view'
-import {GuestViewForm} from '../../../components/guest_view_form'
+import {MiniGuestForm} from '../../../components/mini_guest_form'
+import {MiniGuestFormForm} from '../../../components/mini_guest_form_form'
 import {
 	Tooltip,
 	TooltipContent,
@@ -155,12 +155,12 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	})
 	invariantResponse(guest, 'Guest not found', {status: 404})
 
-	const guestViews = guest
-		? await prisma.guestView.findMany({
-				where: {clientId},
+	const miniGuestForms = guest
+		? await prisma.miniGuestForm.findMany({
+				where: {eventId: guest.eventId},
 				select: {
 					id: true,
-					name: true,
+					title: true,
 				},
 			})
 		: null
@@ -188,19 +188,19 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		userId: user.id,
 		eventId: guest.eventId,
 		guestListFieldInfos,
-		guestViews,
+		miniGuestForms,
 	}
 }
 
 export default function GuestPane() {
-	const {guest, contact, guestViews, eventId, userId, guestListFieldInfos} =
+	const {guest, contact, miniGuestForms, eventId, userId, guestListFieldInfos} =
 		useLoaderData<typeof loader>()
+	const [open, setOpen] = useState(true)
 	const [currentTab, setCurrentTab] = useQueryState('detailsTab')
 	const [editParam] = useQueryState('edit', parseAsBoolean)
 	const [tab] = useQueryState('tab', {defaultValue: TabsSchema.Values.invited})
 	const [query] = useQueryState('q')
 	const navigate = useNavigate()
-	const [open, setOpen] = useState(true)
 
 	const tabs = [
 		{
@@ -318,7 +318,7 @@ export default function GuestPane() {
 															: 'text-gray-500',
 													)}
 												>
-													<div className="bg-secondary-100 shrink-0 min-w-5 px-1 py-1 rounded">
+													<div className="bg-secondary-100 shrink-0 min-w-5 px-1 h-6 rounded flex items-center justify-center">
 														{allNotes.length}
 													</div>
 												</span>
@@ -334,32 +334,29 @@ export default function GuestPane() {
 													{activeConversations.length > 0 ? (
 														<div className="size-2 bg-green-500 rounded-full absolute top-0 right-0 translate-x-1/2 -translate-y-1/2" />
 													) : null}
-													<div className="bg-secondary-100 shrink-0 min-w-5 px-1 py-1 rounded">
+													<div className="bg-secondary-100 shrink-0 min-w-5 px-1 h-6 rounded flex items-center justify-center">
 														{conversations.length}
 													</div>
 												</span>
 											) : null}
 										</TabsTrigger>
 									))}
-									<Suspense>
-										<Await resolve={guestViews}>
-											{guestViews =>
-												guestViews && guestViews.length > 0
-													? guestViews.map(guestView => (
-															<TabsTrigger
-																key={guestView.id}
-																value={guestView.name}
-																className="!bg-transparent border-b-4 pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:border-b-primary-500 data-[state=active]:font-medium rounded-none outline-none text-sm font-thin flex items-center gap-x-2 min-h-12"
-															>
-																{guestView.name}
-															</TabsTrigger>
-														))
-													: null
-											}
-										</Await>
-									</Suspense>
+									{miniGuestForms && miniGuestForms.length > 0
+										? miniGuestForms.map(miniGuestForm => (
+												<TabsTrigger
+													key={miniGuestForm.id}
+													value={miniGuestForm.title}
+													className="!bg-transparent border-b-4 pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:border-b-primary-500 data-[state=active]:font-medium rounded-none outline-none text-sm font-thin flex items-center gap-x-2 min-h-12"
+												>
+													{miniGuestForm.title}
+													<div className="bg-secondary-100 shrink-0 min-w-5 px-1 h-6 rounded flex items-center justify-center">
+														<PencilEdit02Icon className="size-4 text-gray-500" />
+													</div>
+												</TabsTrigger>
+											))
+										: null}
 									<TabsTrigger
-										value="newView"
+										value="newForm"
 										className="!bg-transparent border-b-4 pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:font-medium rounded-none outline-none text-sm font-thin flex items-center gap-x-2 min-h-12"
 									>
 										<Tooltip>
@@ -369,7 +366,7 @@ export default function GuestPane() {
 													variant="solid"
 												/>
 											</TooltipTrigger>
-											<TooltipContent>Add new view</TooltipContent>
+											<TooltipContent>Add a form</TooltipContent>
 										</Tooltip>
 									</TabsTrigger>
 								</TabsList>
@@ -418,13 +415,16 @@ export default function GuestPane() {
 							/>
 						</TabsContent>
 						<Suspense>
-							<Await resolve={guestViews}>
-								{guestViews =>
-									guestViews && guestViews.length > 0
-										? guestViews.map(guestView => (
-												<TabsContent value={guestView.name} key={guestView.id}>
-													<GuestView
-														guestViewId={guestView.id}
+							<Await resolve={miniGuestForms}>
+								{miniGuestForms =>
+									miniGuestForms && miniGuestForms.length > 0
+										? miniGuestForms.map(miniGuestForm => (
+												<TabsContent
+													value={miniGuestForm.title}
+													key={miniGuestForm.id}
+												>
+													<MiniGuestForm
+														miniGuestFormId={miniGuestForm.id}
 														contactId={guest?.contact.id}
 													/>
 												</TabsContent>
@@ -434,11 +434,15 @@ export default function GuestPane() {
 							</Await>
 						</Suspense>
 						<TabsContent
-							key="newView-tab-content"
-							value="newView"
+							key="newForm-tab-content"
+							value="newForm"
 							className="flex flex-col justify-between outline-none mt-0 !h-[0px] data-[state=active]:mt-2 data-[state=active]:h-1/2 data-[state=active]:grow"
 						>
-							<GuestViewForm />
+							<MiniGuestFormForm
+								onClose={() => {
+									navigate(serialize({tab, q: query, detailsTab: 'about'}))
+								}}
+							/>
 						</TabsContent>
 					</Tabs>
 				)}

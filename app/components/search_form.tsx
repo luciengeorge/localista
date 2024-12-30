@@ -1,9 +1,7 @@
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint} from '@conform-to/zod'
-import {Cancel01Icon} from '@hugeicons/react'
 import {Form, useNavigate} from '@remix-run/react'
 import {useQueryState} from 'nuqs'
-import {useRef} from 'react'
 import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
 import {useIsPending} from '~/utils/misc'
@@ -15,16 +13,14 @@ const SearchFormSchema = z.object({
 })
 
 export function SearchForm({
-	showClearButton,
 	placeholder,
+	showClearButton = true,
 }: {
-	showClearButton?: boolean
 	placeholder?: string
+	showClearButton?: boolean
 }) {
 	const navigate = useNavigate()
 	const [q, setQ] = useQueryState('q')
-
-	const fieldRef = useRef<HTMLInputElement | null>(null)
 	const [form, fields] = useForm({
 		id: 'search-form',
 		constraint: getZodConstraint(SearchFormSchema),
@@ -51,13 +47,6 @@ export function SearchForm({
 	const isPending = useIsPending({formMethod: 'GET'})
 	const isLoading = useSpinDelay(isPending)
 
-	function clearSearch() {
-		if (fieldRef.current) {
-			fieldRef.current.value = ''
-			if (q) setQ(null)
-		}
-	}
-
 	return (
 		<Form
 			method="GET"
@@ -66,7 +55,6 @@ export function SearchForm({
 		>
 			<div className="w-full relative">
 				<Field
-					ref={fieldRef}
 					labelProps={{children: 'Search', className: 'sr-only'}}
 					inputProps={{
 						...getInputProps(fields.q, {type: 'text'}),
@@ -81,20 +69,12 @@ export function SearchForm({
 							className="text-primary [&>path]:fill-primary"
 						/>
 					}
+					showClearButton={showClearButton}
+					onClear={() => setQ(null)}
 				/>
 				<button type="submit" className="sr-only">
 					search
 				</button>
-				{showClearButton && fields.q.value ? (
-					<button
-						type="button"
-						className="z-10 absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-destructive transition-colors"
-						onClick={clearSearch}
-					>
-						<span className="sr-only">Clear search</span>
-						<Cancel01Icon className="size-4" />
-					</button>
-				) : null}
 			</div>
 		</Form>
 	)

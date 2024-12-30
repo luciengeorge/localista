@@ -43,11 +43,11 @@ export async function getData<ExtraData extends Record<string, any>>({
 			error:
 				status === 'success' ? undefined : error || 'An error has occurred',
 			...data,
-		} as ExtraData & {
+		} as {
 			status: 'success' | 'error'
 			result?: SubmissionResult<string[]>
 			error?: unknown
-		},
+		} & ExtraData,
 		{
 			headers: headers
 				? combineHeaders(...headers, toastHeaders)

@@ -1,63 +1,93 @@
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {ViewFieldType} from '@prisma/client'
-import {Link, useFetcher, useParams} from '@remix-run/react'
-import {useQueryState} from 'nuqs'
-import {useEffect} from 'react'
+import {type ContactCoreField, ViewFieldType} from '@prisma/client'
+import {useParams} from '@remix-run/react'
+import {useEffect, useRef} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
+import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
 import {
-	GuestViewSchema,
-	type action as guestViewAction,
-	type loader as guestViewLoader,
-} from '~/routes/api+/guestViews+/route'
-import {serialize} from '~/routes/events+/$id+/guests'
-import {cn} from '~/utils/misc'
+	MiniGuestFormSchema,
+	type action as miniGuestFormAction,
+	type loader as miniGuestFormLoader,
+} from '~/routes/api+/mini_guest_forms+/route'
 import {ErrorList, Field} from './forms'
 import {InputErrorWrapper} from './input_error_wrapper'
+import {MiniguestFormFieldFieldset} from './mini_guest_form_field_fieldset'
 import {Spinner} from './spinner'
-import {Button, buttonVariants} from './ui/button'
+import {Button} from './ui/button'
 import {SheetFooter} from './ui/sheet'
-import {ViewFieldFieldset} from './view_field_fieldset'
 
-export function GuestViewForm() {
-	const customFieldsFetcher = useFetcher<typeof guestViewLoader>()
-	const fetcher = useFetcher<typeof guestViewAction>()
+type CoreField = {
+	fieldType: 'CORE'
+	coreField: ContactCoreField
+	customFieldId?: never
+}
+type CustomField = {
+	fieldType: 'CUSTOM'
+	coreField?: never
+	customFieldId: string
+}
+
+type Field = CoreField | CustomField
+
+type MiniGuestForm = {
+	id: string
+	title: string
+	fields: Field[]
+}
+
+export function MiniGuestFormForm({
+	existingForm,
+	onClose,
+}: {
+	existingForm?: MiniGuestForm
+	onClose: (reload?: boolean) => void
+}) {
+	const fetcher = useAsyncFetcher<typeof miniGuestFormAction>()
+	const customFieldsFetcher = useAsyncFetcher<typeof miniGuestFormLoader>()
 	const params = useParams()
-	const [tab] = useQueryState('tab')
-	const [query] = useQueryState('q')
 
 	const [form, fields] = useForm({
-		constraint: getZodConstraint(GuestViewSchema),
+		constraint: getZodConstraint(MiniGuestFormSchema),
 		lastResult:
 			fetcher.data?.status === 'error' ? fetcher.data.result : undefined,
 		defaultValue: {
-			name: '',
+			title: existingForm?.title ?? '',
 			eventId: params.id,
 			guestId: params.guestId,
-			fields: [{fieldType: ViewFieldType.CORE}],
+			fields: existingForm?.fields ?? [{fieldType: ViewFieldType.CORE}],
 		},
 		onValidate({formData}) {
-			return parseWithZod(formData, {schema: GuestViewSchema})
+			return parseWithZod(formData, {schema: MiniGuestFormSchema})
 		},
 	})
 
 	const viewFields = fields.fields.getFieldList()
-	const formAction = '/api/guestViews'
+	const formAction = `/api/mini_guest_forms${existingForm ? `/${existingForm.id}/edit` : ''}`
 	const isPending = fetcher.state !== 'idle'
 	const isLoading = useSpinDelay(isPending)
 
-	useEffect(() => {
-		console.log(customFieldsFetcher.state)
+	const formRef = useRef<HTMLFormElement>(null)
+	async function submit() {
+		if (fetcher.state === 'idle' && formRef.current) {
+			const data = await fetcher.submit(formRef.current)
+			if (data?.status !== 'error') {
+				onClose(true)
+			}
+		}
+	}
 
+	useEffect(() => {
 		if (customFieldsFetcher.state === 'idle' && !customFieldsFetcher.data) {
-			customFieldsFetcher.load('/api/guestViews')
+			customFieldsFetcher.load('/api/mini_guest_forms')
 		}
 	}, [customFieldsFetcher])
 
 	return (
 		<fetcher.Form
+			ref={formRef}
 			method="post"
 			action={formAction}
 			{...getFormProps(form)}
@@ -70,16 +100,16 @@ export function GuestViewForm() {
 			<div>
 				<Field
 					inputProps={{
-						...getInputProps(fields.name, {type: 'text'}),
-						placeholder: 'Enter a name',
+						...getInputProps(fields.title, {type: 'text'}),
+						placeholder: 'Enter a title',
 					}}
-					labelProps={{children: 'Name', htmlFor: fields.name.id}}
-					errors={fields.name.errors}
+					labelProps={{children: 'Title', htmlFor: fields.title.id}}
+					errors={fields.title.errors}
 				/>
 				<ul className="space-y-3">
 					{viewFields.map((field, index) => (
 						<li key={field.key}>
-							<ViewFieldFieldset
+							<MiniguestFormFieldFieldset
 								config={field}
 								form={form}
 								fields={fields}
@@ -111,14 +141,21 @@ export function GuestViewForm() {
 				</InputErrorWrapper>
 			</div>
 			<SheetFooter className="flex flex-row gap-3 items-center">
-				<Link
-					to={serialize({tab, q: query, detailsTab: 'about'})}
-					className={cn(buttonVariants({variant: 'default'}), 'flex-1')}
+				<Button
+					type="button"
+					variant="default"
+					className="flex-1"
+					onClick={() => onClose()}
 				>
 					Cancel
-				</Link>
-				<Button type="submit" className="flex-1 relative" disabled={isPending}>
-					Add
+				</Button>
+				<Button
+					type="button"
+					className="flex-1 relative"
+					disabled={isPending}
+					onClick={submit}
+				>
+					{existingForm ? 'Update' : 'Add'}
 					<Spinner
 						className="size-4 absolute inset-y-0 h-full right-3"
 						active={isLoading}
