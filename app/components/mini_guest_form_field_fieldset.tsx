@@ -46,8 +46,6 @@ export function MiniguestFormFieldFieldset({
 	const coreFieldControl = useInputControl(fieldset.coreField)
 	const customFieldControl = useInputControl(fieldset.customFieldId)
 
-	console.dir({config, form, fields, index, customFields})
-
 	return (
 		<fieldset {...getFieldsetProps(config)}>
 			<div className="flex items-center justify-between">

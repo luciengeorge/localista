@@ -6,6 +6,7 @@ import {
 	type LoaderFunctionArgs,
 } from '@remix-run/node'
 import {z} from 'zod'
+import {serialize} from '~/routes/events+/$id+/guests'
 import {toSentence} from '~/utils/array'
 import {requireUser} from '~/utils/auth.server'
 import {
@@ -14,6 +15,7 @@ import {
 } from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
+import {getSearchParams} from '~/utils/request.server'
 
 export const CoreFieldSchema = z.nativeEnum(ContactCoreField)
 
@@ -50,6 +52,8 @@ export async function loader({request}: LoaderFunctionArgs) {
 export async function action({request}: ActionFunctionArgs) {
 	const {client} = await requireUser(request)
 	const formData = await validatePostRequest(request)
+
+	const {tab, q} = getSearchParams(request)
 
 	const submission = await parseWithZod(formData, {
 		schema: MiniGuestFormSchema.superRefine(async (data, ctx) => {
@@ -176,7 +180,7 @@ export async function action({request}: ActionFunctionArgs) {
 		})
 
 		return await redirectWithToast(
-			`/events/${eventId}/guests/${guestId}?detailsTab=${name}`,
+			`/events/${eventId}/guests/${guestId}${serialize({tab, q, detailsTab: title})}`,
 			{
 				status: 'success',
 				description: 'Form created successfully',
