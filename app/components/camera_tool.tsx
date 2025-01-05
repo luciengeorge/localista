@@ -91,6 +91,12 @@ export function CameraTool({
 		}
 	}, [localOpen, stream, startMediaStream])
 
+	useEffect(() => {
+		if (!imageUrl && stream.current && videoEl.current) {
+			videoEl.current.srcObject = stream.current
+		}
+	}, [stream, imageUrl, videoEl])
+
 	return (
 		<>
 			<Button
@@ -123,13 +129,23 @@ export function CameraTool({
 						)}
 					</SheetHeader>
 					<div className="relative w-4/5 mt-4 mx-auto max-w-[300px] h-auto aspect-square rounded-3xl overflow-hidden">
-						<ScannerFrameIcon className="absolute left-1/2 top-1/2 w-3/4 h-3/4 -translate-x-1/2 -translate-y-1/2 opacity-75 z-10 stroke-primary" />
-						<video
-							ref={videoEl}
-							autoPlay
-							playsInline
-							className="w-full h-full object-cover animate-bg-pulse z-0"
-						/>
+						{imageUrl ? (
+							<img
+								src={imageUrl}
+								alt="preview"
+								className="w-full h-full object-cover animate-bg-pulse z-0"
+							/>
+						) : (
+							<>
+								<ScannerFrameIcon className="absolute left-1/2 top-1/2 w-3/4 h-3/4 -translate-x-1/2 -translate-y-1/2 opacity-75 z-10 stroke-primary" />
+								<video
+									ref={videoEl}
+									autoPlay
+									playsInline
+									className="w-full h-full object-cover animate-bg-pulse z-0"
+								/>
+							</>
+						)}
 					</div>
 					<div className="max-w-md mx-auto grid grid-cols-1 sm:grid-cols-2 gap-2 mt-6">
 						{imageUrl ? (
