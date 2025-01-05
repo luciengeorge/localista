@@ -179,6 +179,7 @@
     "spin-delay": "^2.0.0",
     "string-similarity": "^4.0.4",
     "tailwind-merge": "^2.5.2",
+    "tesseract.js": "^5.1.1",
     "tldts": "^6.1.19",
     "trigger.dev": "^3.3.7",
     "ts-pattern": "^5.2.0",

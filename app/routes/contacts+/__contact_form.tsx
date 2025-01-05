@@ -36,8 +36,10 @@ import 'react-phone-number-input/style.css'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
+import {createWorker} from 'tesseract.js'
 import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
+import {CameraTool} from '~/components/camera_tool'
 import {ContactAvatar} from '~/components/contact_avatar'
 import {ContactCustomFieldFieldset} from '~/components/contact_custom_field_fieldset'
 import {ErrorList, Field, TextareaField} from '~/components/forms'
@@ -515,6 +517,13 @@ export function ContactForm({
 	const checkInField = useInputControl(fields.checkIn)
 	const customFields = fields.customFields.getFieldList()
 
+	async function processDocumentImage(imageUrl: string) {
+		const worker = await createWorker('eng')
+		const ret = await worker.recognize(imageUrl)
+		console.log(ret.data.text)
+		await worker.terminate()
+	}
+
 	useEffect(() => {
 		if (fetcher.state === 'idle' && fetcher.data?.status === 'success') {
 			if (isGuest) {
@@ -578,75 +587,89 @@ export function ContactForm({
 						defaultValue={contact.id}
 					/>
 				) : null}
-				{minimal ? null : (
-					<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
-						<div className="order-2 md:order-1">
-							<Label htmlFor={fields.preferredCommunicationChannel.id}>
-								Preferred Communication Channel
-							</Label>
-							<div className="mt-2">
-								<Select
-									onValueChange={preferredCommunicationChannelField.change}
-									value={preferredCommunicationChannelField.value}
-								>
-									<SelectTrigger
-										className={cn({
-											'!bg-[#b1d599] !border-[#62b02f] !outline-none !ring-0':
-												preferredCommunicationChannelField.value ===
-												Channel.WHATSAPP,
-											'!bg-[#f1ad93] !border-[#d25000] !outline-none !ring-0':
-												preferredCommunicationChannelField.value ===
-												Channel.EMAIL,
-											'!bg-[#eaaccd] !border-[#ca87b4] !outline-none !ring-0':
-												preferredCommunicationChannelField.value ===
-												Channel.INSTAGRAM,
-											'!bg-[#2aa8eb] !border-[#2a54eb] !outline-none !ring-0':
-												preferredCommunicationChannelField.value ===
-												Channel.TELEGRAM,
-											'!bg-[#6faed9] !border-[#0b66c2] !outline-none !ring-0':
-												preferredCommunicationChannelField.value ===
-												Channel.LINKEDIN,
-										})}
+				<div
+					className={cn(
+						'flex w-full items-center',
+						minimal ? 'justify-end' : 'justify-between',
+					)}
+				>
+					{minimal ? null : (
+						<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
+							<div className="order-2 md:order-1">
+								<Label htmlFor={fields.preferredCommunicationChannel.id}>
+									Preferred Communication Channel
+								</Label>
+								<div className="mt-2">
+									<Select
+										onValueChange={preferredCommunicationChannelField.change}
+										value={preferredCommunicationChannelField.value}
 									>
-										<SelectValue placeholder="Select a verified email to display" />
-									</SelectTrigger>
-									<SelectContent>
-										{channelValues.map(channel => (
-											<SelectItem
-												className="text-secondary-950 group"
-												value={channel}
-												key={channel}
-											>
-												<div className="flex items-center gap-4">
-													<div
-														className={cn('size-4 rounded-full', {
-															'bg-[#62b02f]': channel === Channel.WHATSAPP,
-															'bg-[#d25000]': channel === Channel.EMAIL,
-															'bg-[#ca87b4]': channel === Channel.INSTAGRAM,
-															'bg-[#2a54eb]': channel === Channel.TELEGRAM,
-															'bg-[#0b66c2]': channel === Channel.LINKEDIN,
-														})}
-													/>{' '}
-													<span className="text-secondary-950">{channel}</span>
-												</div>
-											</SelectItem>
-										))}
-									</SelectContent>
-								</Select>
+										<SelectTrigger
+											className={cn({
+												'!bg-[#b1d599] !border-[#62b02f] !outline-none !ring-0':
+													preferredCommunicationChannelField.value ===
+													Channel.WHATSAPP,
+												'!bg-[#f1ad93] !border-[#d25000] !outline-none !ring-0':
+													preferredCommunicationChannelField.value ===
+													Channel.EMAIL,
+												'!bg-[#eaaccd] !border-[#ca87b4] !outline-none !ring-0':
+													preferredCommunicationChannelField.value ===
+													Channel.INSTAGRAM,
+												'!bg-[#2aa8eb] !border-[#2a54eb] !outline-none !ring-0':
+													preferredCommunicationChannelField.value ===
+													Channel.TELEGRAM,
+												'!bg-[#6faed9] !border-[#0b66c2] !outline-none !ring-0':
+													preferredCommunicationChannelField.value ===
+													Channel.LINKEDIN,
+											})}
+										>
+											<SelectValue placeholder="Select a verified email to display" />
+										</SelectTrigger>
+										<SelectContent>
+											{channelValues.map(channel => (
+												<SelectItem
+													className="text-secondary-950 group"
+													value={channel}
+													key={channel}
+												>
+													<div className="flex items-center gap-4">
+														<div
+															className={cn('size-4 rounded-full', {
+																'bg-[#62b02f]': channel === Channel.WHATSAPP,
+																'bg-[#d25000]': channel === Channel.EMAIL,
+																'bg-[#ca87b4]': channel === Channel.INSTAGRAM,
+																'bg-[#2a54eb]': channel === Channel.TELEGRAM,
+																'bg-[#0b66c2]': channel === Channel.LINKEDIN,
+															})}
+														/>{' '}
+														<span className="text-secondary-950">
+															{channel}
+														</span>
+													</div>
+												</SelectItem>
+											))}
+										</SelectContent>
+									</Select>
+								</div>
+								<InputErrorWrapper>
+									<ErrorList
+										errors={fields.preferredCommunicationChannel.errors}
+									/>
+								</InputErrorWrapper>
 							</div>
-							<InputErrorWrapper>
-								<ErrorList
-									errors={fields.preferredCommunicationChannel.errors}
-								/>
-							</InputErrorWrapper>
+							<div className="flex items-center justify-center order-1 md:order-2">
+								{contact ? (
+									<ContactAvatar contact={contact} className="size-20" />
+								) : null}
+							</div>
 						</div>
-						<div className="flex items-center justify-center order-1 md:order-2">
-							{contact ? (
-								<ContactAvatar contact={contact} className="size-20" />
-							) : null}
-						</div>
-					</div>
-				)}
+					)}
+					<CameraTool
+						title="Scan a document"
+						description="Scan any text document to prefill contact information from"
+						onAccept={processDocumentImage}
+					/>
+				</div>
 				<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
 					<Field
 						inputProps={{
