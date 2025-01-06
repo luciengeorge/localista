@@ -520,7 +520,10 @@ export function ContactForm({
 	async function processDocumentImage(imageUrl: string) {
 		const worker = await createWorker('eng')
 		const ret = await worker.recognize(imageUrl)
-		console.log(ret.data.text)
+		console.log(ret)
+		const capturedText = ret.data.text
+		console.log(capturedText)
+		alert(capturedText)
 		await worker.terminate()
 	}
 
@@ -667,7 +670,9 @@ export function ContactForm({
 					<CameraTool
 						title="Scan a document"
 						description="Scan any text document to prefill contact information from"
-						onAccept={processDocumentImage}
+						captureMode={{scanner: true}}
+						aspectRatio="3/4"
+						onCapture={processDocumentImage}
 					/>
 				</div>
 				<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
