@@ -30,7 +30,7 @@ export function ContactOCRScanner({
 	const fullResVideoEl = useRef<HTMLVideoElement | null>(null)
 
 	const [open, setOpen] = useState(false)
-	const [loading, setLoading] = useState(false)
+	const [scanning, setScanning] = useState(false)
 	const [imageUrl, setImageUrl] = useState('')
 
 	function disconnectMediaStream() {
@@ -42,7 +42,7 @@ export function ContactOCRScanner({
 	const csrfToken = useAuthenticityToken()
 
 	async function parseText() {
-		setLoading(true)
+		setScanning(true)
 		if (aiParseTextFetcher.state === 'idle') {
 			const parsePromise = new Promise<string>(async (res, rej) => {
 				const worker = await createWorker('eng')
@@ -72,7 +72,7 @@ export function ContactOCRScanner({
 				await worker.terminate()
 			}).catch()
 			toast.promise(parsePromise, {
-				loading: 'Processing...',
+				loading: 'Scanning...',
 				success: msg => {
 					return msg
 				},
@@ -82,7 +82,7 @@ export function ContactOCRScanner({
 			})
 			await parsePromise
 		}
-		setLoading(false)
+		setScanning(false)
 	}
 
 	function captureImage() {
@@ -175,7 +175,7 @@ export function ContactOCRScanner({
 					forceMount
 				>
 					<SheetHeader className="flex items-center gap-x-2">
-						<SheetTitle>Camera</SheetTitle>
+						<SheetTitle>Document Scanner</SheetTitle>
 						<SheetDescription>
 							Scan any text document to prefill contact information from
 						</SheetDescription>
@@ -221,7 +221,7 @@ export function ContactOCRScanner({
 									type="button"
 									variant="default"
 									onClick={() => setImageUrl('')}
-									disabled={loading}
+									disabled={scanning}
 								>
 									Try again
 								</Button>
@@ -229,15 +229,15 @@ export function ContactOCRScanner({
 									type="button"
 									variant="primary"
 									onClick={parseText}
-									disabled={loading}
+									disabled={scanning}
 								>
-									{loading ? (
+									{scanning ? (
 										<>
-											<span className="sr-only">Loading</span>
+											<span className="sr-only">Scanning</span>
 											<Spinner active className="[&>path]:fill-white size-6" />
 										</>
 									) : (
-										'Accept'
+										'Scan'
 									)}
 								</Button>
 							</>

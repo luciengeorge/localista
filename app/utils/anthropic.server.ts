@@ -144,10 +144,11 @@ export async function parseOCRText(rawText: string) {
 
 	const prompt = generateOCRPrompt(rawText)
 
-	return {
-		matches: [],
-		textQuality: 'bad',
-	}
+	// // TESTING
+	// return {
+	// 	matches: [],
+	// 	textQuality: 'bad',
+	// }
 
 	const messages = [
 		{
