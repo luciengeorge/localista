@@ -8,6 +8,16 @@ export const ParseCsvSchema = z.object({
 	matches: z.record(z.string(), z.string()),
 })
 
+export const AiParseTextSchema = z.object({
+	matches: z.array(
+		z.object({
+			value: z.string(),
+			fieldName: z.string(),
+			dataType: z.string(),
+		}),
+	),
+})
+
 const SYSTEM_PROMPT =
 	'You are an expert at reading, understanding, and analyzing CSV, XLS, and XLSX files'
 
@@ -69,7 +79,7 @@ After completing all steps, present only the final JSON result without any addit
 export function generateOCRPrompt(rawText: string) {
 	return `You are an expert system designed to parse, analyze, and process raw text from OCR scans. Your task is to interpret the provided content, identify relevant data patterns, and match them to specific fields or custom field types. Please follow these instructions:
 
-Here is the raw OCR content you need to analyze:
+Here is the raw text content from a scan that you need to analyze:
 
 <ocr_content>
 ${rawText}
@@ -77,7 +87,7 @@ ${rawText}
 
 Your task involves several steps:
 
-1. Analyze the text content and identify text that match core fields:
+1. Analyze the text content and identify and segments/values that might match core fields:
    - email (String)
    - firstName (String)
    - channel (${Object.values(Channel).join(', ')})
@@ -92,21 +102,23 @@ Your task involves several steps:
 2. For any identified data that doesn't match core fields, categorize them as custom fields:
    - ${Object.values(CustomFieldDataType).join('\n - ')}
 
-3. Create a "matches" object mapping identified data patterns to assigned fields or datatypes.
+3. Create an array of MatchObject's for each matched segement, each object should IMPERATIVELY be structured as the following example
 
-4. If identified data doesn't match core or custom fields, default to TEXT.
+<MatchObject type example>
+  {"value": "william@localista.club", "fieldName": "email", "dataType": "TEXT"}
+</MatchObject type example>
+
+If identified data doesn't match core or custom fields, no match object should be created
 
 5. Do not translate content in different languages.
 
 6. Prepare the final result as a JSON object with this structure:
-   {
-     "columns": [
-       // List of column names
-     ],
-     "matches": {
-       // Column name to field/datatype matches
-     },
+    {
+     "matches": MatchObject[],
    }
+
+If no matches are found, the "matches" array should still be present in the JSON object but EMPTY
+
 7. The JSON output SHOULD IMPERATIVELY be COMPLETE and VALID.
 
 8. DO NOT wait for further instructions. DO NOT wait for a confirmation to proceed with the full JSON output.
@@ -143,7 +155,7 @@ export async function parseOCRText(rawText: string) {
 	const content = response.content[0]
 	if (content.type === 'text') {
 		const text = content.text
-		const result = ParseCsvSchema.safeParse(JSON.parse(text))
+		const result = AiParseTextSchema.safeParse(JSON.parse(text))
 		if (result.success) {
 			return result.data
 		} else {

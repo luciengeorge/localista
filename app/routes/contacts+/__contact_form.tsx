@@ -33,18 +33,15 @@ import {parseAsBoolean, useQueryState} from 'nuqs'
 import {useEffect, useId} from 'react'
 import {isValidPhoneNumber} from 'react-phone-number-input'
 import 'react-phone-number-input/style.css'
-import {
-	AuthenticityTokenInput,
-	useAuthenticityToken,
-} from 'remix-utils/csrf/react'
+import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
-import {createWorker} from 'tesseract.js'
+
 import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
-import {CameraTool} from '~/components/camera_tool'
 import {ContactAvatar} from '~/components/contact_avatar'
 import {ContactCustomFieldFieldset} from '~/components/contact_custom_field_fieldset'
+import {ContactOCRScanner} from '~/components/contact_ocr_scanner'
 import {ErrorList, Field, TextareaField} from '~/components/forms'
 import {InputErrorWrapper} from '~/components/input_error_wrapper'
 import {Label} from '~/components/label'
@@ -61,8 +58,6 @@ import {
 import {Separator} from '~/components/ui/separator'
 import {SheetFooter} from '~/components/ui/sheet'
 import {Switch} from '~/components/ui/switch'
-import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
-import {type action as parseOCRAction} from '~/routes/api+/contacts+/parse_ocr'
 import {CustomFieldFormDataSchema} from '~/routes/customFields+'
 import {serialize as guestSerialize} from '~/routes/events+/$id+/guests'
 import {captureError} from '~/utils/appsignal.client'
@@ -522,23 +517,6 @@ export function ContactForm({
 	const checkInField = useInputControl(fields.checkIn)
 	const customFields = fields.customFields.getFieldList()
 
-	const csrfToken = useAuthenticityToken()
-	const parseOCRFetcher = useAsyncFetcher<typeof parseOCRAction>()
-
-	async function processDocumentImage(imageUrl: string) {
-		const worker = await createWorker('eng')
-		const ret = await worker.recognize(imageUrl)
-		const rawText = ret.data.text
-		if (parseOCRFetcher.state === 'idle') {
-			const data = await parseOCRFetcher.submit(
-				{rawText, csrf: csrfToken},
-				{method: 'POST', action: '/api/contacts/parse_ocr'},
-			)
-			console.log(data)
-		}
-		await worker.terminate()
-	}
-
 	useEffect(() => {
 		if (fetcher.state === 'idle' && fetcher.data?.status === 'success') {
 			if (isGuest) {
@@ -679,12 +657,8 @@ export function ContactForm({
 							</div>
 						</div>
 					)}
-					<CameraTool
-						title="Scan a document"
-						description="Scan any text document to prefill contact information from"
-						captureMode={{scanner: true}}
-						aspectRatio="3/4"
-						onCapture={processDocumentImage}
+					<ContactOCRScanner
+						onMatches={matches => console.log('MATCHES', matches)}
 					/>
 				</div>
 				<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">

@@ -1,5 +1,8 @@
 import {Camera01Icon} from '@hugeicons/react'
 import {useCallback, useEffect, useRef, useState} from 'react'
+import {useAuthenticityToken} from 'remix-utils/csrf/react'
+import {createWorker} from 'tesseract.js'
+import {type z} from 'zod'
 import {
 	Sheet,
 	SheetContent,
@@ -7,47 +10,51 @@ import {
 	SheetHeader,
 	SheetTitle,
 } from '~/components/ui/sheet'
+import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
+import {type action as parseContactTextAction} from '~/routes/api+/contacts+/parse_text'
+import {type AiParseTextSchema} from '~/utils/anthropic.server'
 import {getDeviceMediaStream} from '~/utils/media'
 import {ScannerFrameIcon} from './icons/scanner_frame_icon'
+import {Spinner} from './spinner'
 import {Button} from './ui/button'
 
-export function CameraTool({
-	open,
-	onOpenChange,
-	title,
-	description,
-	aspectRatio,
-	onCapture,
-	captureMode,
+export function ContactOCRScanner({
+	onMatches,
 }: {
-	open?: boolean
-	onOpenChange?: (open: boolean) => void
-	onCapture: (imageUrl: string) => void
-	aspectRatio: '1/1' | '3/4' | '2/3' | '9/16' | '16/9'
-	title?: string
-	description?: string
-	captureMode?: {
-		scanner?: boolean
-	}
+	onMatches: (matches: z.infer<typeof AiParseTextSchema>['matches']) => void
 }) {
-	const [imageUrl, setImageUrl] = useState('')
+	const stream = useRef<MediaStream | null>(null)
 	const videoEl = useRef<HTMLVideoElement | null>(null)
 	const fullResVideoEl = useRef<HTMLVideoElement | null>(null)
-	const stream = useRef<MediaStream | null>(null)
 
-	const [localOpen, setLocalOpen] = useState(false)
-
-	useEffect(() => {
-		setLocalOpen(open ?? false)
-	}, [open])
-
-	useEffect(() => {
-		if (onOpenChange) onOpenChange(localOpen)
-	}, [localOpen, onOpenChange])
+	const [open, setOpen] = useState(false)
+	const [loading, setLoading] = useState(false)
+	const [imageUrl, setImageUrl] = useState('')
 
 	function disconnectMediaStream() {
 		if (stream.current)
 			stream.current.getTracks().forEach(track => track.stop())
+	}
+
+	const aiParseTextFetcher = useAsyncFetcher<typeof parseContactTextAction>()
+	const csrfToken = useAuthenticityToken()
+
+	async function parseText() {
+		setLoading(true)
+		const worker = await createWorker('eng')
+		const ret = await worker.recognize(imageUrl)
+		const text = ret.data.text
+		if (aiParseTextFetcher.state === 'idle') {
+			const data = await aiParseTextFetcher.submit(
+				{text, csrf: csrfToken},
+				{method: 'POST', action: '/api/contacts/parse_text'},
+			)
+			if (data && data.status === 'success') {
+				onMatches(data.matches)
+			}
+		}
+		await worker.terminate()
+		setLoading(false)
 	}
 
 	function captureImage() {
@@ -63,10 +70,7 @@ export function CameraTool({
 
 			const ctx = canvas.getContext('2d')
 			if (ctx && fullResVideoEl.current) {
-				let filterString = ''
-				if (captureMode?.scanner)
-					filterString += 'grayscale(100%) contrast(150%) brightness(150%)'
-				ctx.filter = filterString
+				ctx.filter = 'grayscale(100%) contrast(150%) brightness(150%)'
 				ctx.drawImage(fullResVideoEl.current, 0, 0, width, height)
 
 				const imageDataUrl = canvas.toDataURL('image/png')
@@ -99,13 +103,13 @@ export function CameraTool({
 	useEffect(() => {
 		const streamObj = stream.current
 
-		if (localOpen && !streamObj) {
+		if (open && !streamObj) {
 			startMediaStream()
-		} else if (!localOpen && streamObj) {
+		} else if (!open && streamObj) {
 			disconnectMediaStream()
 			stream.current = null
 		}
-	}, [localOpen, stream, startMediaStream])
+	}, [open, stream, startMediaStream])
 
 	useEffect(() => {
 		if (
@@ -125,15 +129,15 @@ export function CameraTool({
 				type="button"
 				variant="ghost"
 				className="px-0"
-				onClick={() => setLocalOpen(true)}
+				onClick={() => setOpen(true)}
 			>
 				<Camera01Icon className="size-6 h-auto aspect-square text-primary" />
 			</Button>
 			<Sheet
-				open={localOpen}
+				open={open}
 				onOpenChange={open => {
 					if (!open) {
-						setLocalOpen(false)
+						setOpen(false)
 					}
 				}}
 			>
@@ -143,16 +147,14 @@ export function CameraTool({
 					forceMount
 				>
 					<SheetHeader className="flex items-center gap-x-2">
-						<SheetTitle>{title ?? 'Camera'}</SheetTitle>
-						{description ? (
-							<SheetDescription>{description}</SheetDescription>
-						) : (
-							''
-						)}
+						<SheetTitle>Camera</SheetTitle>
+						<SheetDescription>
+							Scan any text document to prefill contact information from
+						</SheetDescription>
 					</SheetHeader>
 					<div
 						className="relative w-auto h-auto grow max-w-[300px] mt-4 mx-auto  rounded-3xl overflow-hidden"
-						style={{aspectRatio}}
+						style={{aspectRatio: '3/4'}}
 					>
 						{imageUrl ? (
 							<img
@@ -182,7 +184,7 @@ export function CameraTool({
 						autoPlay
 						playsInline
 						className="absolute w-[100vw] h-auto opacity-0 pointer-events-none touch-none z-[-1]"
-						style={{aspectRatio}}
+						style={{aspectRatio: '3/4'}}
 					/>
 					<div className="max-w-md mx-auto grid grid-cols-2 gap-2 mt-6">
 						{imageUrl ? (
@@ -191,15 +193,27 @@ export function CameraTool({
 									type="button"
 									variant="default"
 									onClick={() => setImageUrl('')}
+									disabled={loading}
 								>
 									Try again
 								</Button>
 								<Button
 									type="button"
 									variant="primary"
-									onClick={() => onCapture(imageUrl)}
+									onClick={parseText}
+									disabled={loading}
 								>
-									Accept
+									{loading ? (
+										<>
+											<span className="sr-only">Loading</span>
+											<Spinner
+												active
+												className="[&>path]:fill-primary size-6"
+											/>
+										</>
+									) : (
+										'Accept'
+									)}
 								</Button>
 							</>
 						) : (

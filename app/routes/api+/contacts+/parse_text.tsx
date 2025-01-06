@@ -6,30 +6,40 @@ import {requireUser} from '~/utils/auth.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {getData} from '~/utils/response.server'
 
-const ParseOCRSchema = z.object({
-	rawText: z.string(),
+const ParseTextActionSchema = z.object({
+	text: z.string(),
 })
 
 export async function action({request}: ActionFunctionArgs) {
 	await requireUser(request)
 	const formData = await validatePostRequest(request)
 
-	const submission = parseWithZod(formData, {schema: ParseOCRSchema})
+	const submission = parseWithZod(formData, {schema: ParseTextActionSchema})
 
 	if (submission.status !== 'success') {
 		return getData({
 			status: 'error',
+			matches: [],
 			result: submission.reply(),
 		})
 	}
 
-	const {rawText} = submission.value
+	const {text} = submission.value
 
-	const parsedJSON = await parseOCRText(rawText)
+	const data = await parseOCRText(text)
 
-	if (parsedJSON) {
-		return await getData({status: 'success', parsedJSON})
+	if (data) {
+		return await getData({
+			status: 'success',
+			result: submission.reply(),
+			matches: data.matches,
+		})
 	} else {
-		return await getData({status: 'error', statusCode: 400})
+		return await getData({
+			status: 'error',
+			statusCode: 400,
+			result: submission.reply(),
+			matches: [],
+		})
 	}
 }
