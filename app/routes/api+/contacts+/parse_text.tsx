@@ -33,6 +33,7 @@ export async function action({request}: ActionFunctionArgs) {
 			status: 'success',
 			result: submission.reply(),
 			matches: data.matches,
+			textQuality: data.textQuality,
 		})
 	} else {
 		return await getData({
@@ -40,6 +41,7 @@ export async function action({request}: ActionFunctionArgs) {
 			statusCode: 400,
 			result: submission.reply(),
 			matches: [],
+			textQuality: 'bad',
 		})
 	}
 }

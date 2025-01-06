@@ -16,6 +16,7 @@ export const AiParseTextSchema = z.object({
 			dataType: z.string(),
 		}),
 	),
+	textQuality: z.union([z.literal('good'), z.literal('bad')]),
 })
 
 const SYSTEM_PROMPT =
@@ -115,9 +116,15 @@ If identified data doesn't match core or custom fields, no match object should b
 6. Prepare the final result as a JSON object with this structure:
     {
      "matches": MatchObject[],
+     "textQuality": 'good' | 'bad'
    }
 
+If the text provided is broken such that NO readable or structured words can be processed for matches, set the 'textQuality' to 'bad'
+
+In ALL other cases, even if 0 matches are found, set the 'textQuality' to 'good'
+
 If no matches are found, the "matches" array should still be present in the JSON object but EMPTY
+
 
 7. The JSON output SHOULD IMPERATIVELY be COMPLETE and VALID.
 
@@ -136,6 +143,11 @@ export async function parseOCRText(rawText: string) {
 	})
 
 	const prompt = generateOCRPrompt(rawText)
+
+	return {
+		matches: [],
+		textQuality: 'bad',
+	}
 
 	const messages = [
 		{

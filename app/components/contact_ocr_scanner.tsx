@@ -1,6 +1,8 @@
 import {Camera01Icon} from '@hugeicons/react'
+import pluralize from 'pluralize'
 import {useCallback, useEffect, useRef, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
+import {toast} from 'sonner'
 import {createWorker} from 'tesseract.js'
 import {type z} from 'zod'
 import {
@@ -41,19 +43,45 @@ export function ContactOCRScanner({
 
 	async function parseText() {
 		setLoading(true)
-		const worker = await createWorker('eng')
-		const ret = await worker.recognize(imageUrl)
-		const text = ret.data.text
 		if (aiParseTextFetcher.state === 'idle') {
-			const data = await aiParseTextFetcher.submit(
-				{text, csrf: csrfToken},
-				{method: 'POST', action: '/api/contacts/parse_text'},
-			)
-			if (data && data.status === 'success') {
-				onMatches(data.matches)
-			}
+			const parsePromise = new Promise<string>(async (res, rej) => {
+				const worker = await createWorker('eng')
+				const ret = await worker.recognize(imageUrl)
+				const text = ret.data.text
+				const data = await aiParseTextFetcher.submit(
+					{text, csrf: csrfToken},
+					{method: 'POST', action: '/api/contacts/parse_text'},
+				)
+				if (data && data.status === 'success') {
+					if (data.textQuality === 'good') {
+						onMatches(data.matches)
+						setImageUrl('')
+						setOpen(false)
+						res(
+							`Document scanned successfully, ${data.matches.length} ${pluralize('field', data.matches.length)} found`,
+						)
+					} else {
+						setImageUrl('')
+						rej(
+							'Insufficient image quality for document scan, please try again',
+						)
+					}
+				}
+				setImageUrl('')
+				rej('Something went wrong, please try again')
+				await worker.terminate()
+			}).catch()
+			toast.promise(parsePromise, {
+				loading: 'Processing...',
+				success: msg => {
+					return msg
+				},
+				error: msg => {
+					return msg
+				},
+			})
+			await parsePromise
 		}
-		await worker.terminate()
 		setLoading(false)
 	}
 
@@ -206,10 +234,7 @@ export function ContactOCRScanner({
 									{loading ? (
 										<>
 											<span className="sr-only">Loading</span>
-											<Spinner
-												active
-												className="[&>path]:fill-primary size-6"
-											/>
+											<Spinner active className="[&>path]:fill-white size-6" />
 										</>
 									) : (
 										'Accept'
