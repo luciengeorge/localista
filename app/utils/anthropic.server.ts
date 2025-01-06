@@ -13,7 +13,7 @@ const SYSTEM_PROMPT =
 
 export const MAX_TOKENS = 200_000
 
-export function generatePrompt(csvContent: string) {
+export function generateCSVPrompt(csvContent: string) {
 	return `You are an expert system designed to parse, analyze, and process CSV data. Your task is to interpret the provided CSV content, match its columns to specific fields or custom field types, and then process the data according to a set of rules. Please follow these instructions carefully:
 
 Here is the headers of the CSV content you need to analyze:
@@ -66,6 +66,94 @@ Think thoroughly about each step but do not include any additional text or comme
 After completing all steps, present only the final JSON result without any additional explanations.`
 }
 
+export function generateOCRPrompt(rawText: string) {
+	return `You are an expert system designed to parse, analyze, and process raw text from OCR scans. Your task is to interpret the provided content, identify relevant data patterns, and match them to specific fields or custom field types. Please follow these instructions:
+
+Here is the raw OCR content you need to analyze:
+
+<ocr_content>
+${rawText}
+</ocr_content>
+
+Your task involves several steps:
+
+1. Analyze the text content and identify text that match core fields:
+   - email (String)
+   - firstName (String)
+   - channel (${Object.values(Channel).join(', ')})
+   - lastName (String)
+   - birthdate (DateTime)
+   - description (String)
+   - phone (String)
+   - photoUrl (String)
+   - instagramHandle (String)
+   - tags (String)
+
+2. For any identified data that doesn't match core fields, categorize them as custom fields:
+   - ${Object.values(CustomFieldDataType).join('\n - ')}
+
+3. Create a "matches" object mapping identified data patterns to assigned fields or datatypes.
+
+4. If identified data doesn't match core or custom fields, default to TEXT.
+
+5. Do not translate content in different languages.
+
+6. Prepare the final result as a JSON object with this structure:
+   {
+     "columns": [
+       // List of column names
+     ],
+     "matches": {
+       // Column name to field/datatype matches
+     },
+   }
+7. The JSON output SHOULD IMPERATIVELY be COMPLETE and VALID.
+
+8. DO NOT wait for further instructions. DO NOT wait for a confirmation to proceed with the full JSON output.
+
+9. DO NOT include any additional text or comments in the JSON output.
+
+Think thoroughly about each step but do not include any additional text or comments. The only output should be the final JSON result.
+
+After completing all steps, present only the final JSON result without any additional explanations.`
+}
+
+export async function parseOCRText(rawText: string) {
+	const anthropic = new Anthropic({
+		apiKey: process.env.ANTHROPIC_API_KEY,
+	})
+
+	const prompt = generateOCRPrompt(rawText)
+
+	const messages = [
+		{
+			role: 'user',
+			content: [{type: 'text', text: prompt}],
+		},
+	] as MessageCreateParamsBase['messages']
+
+	const response = await anthropic.messages.create({
+		model: 'claude-3-5-sonnet-20241022',
+		max_tokens: 8_192,
+		temperature: 0,
+		system: SYSTEM_PROMPT,
+		messages,
+	})
+
+	const content = response.content[0]
+	if (content.type === 'text') {
+		const text = content.text
+		const result = ParseCsvSchema.safeParse(JSON.parse(text))
+		if (result.success) {
+			return result.data
+		} else {
+			return null
+		}
+	}
+
+	return null
+}
+
 export async function parseCSV(csvContent: string) {
 	const anthropic = new Anthropic({
 		apiKey: process.env.ANTHROPIC_API_KEY,
@@ -74,7 +162,7 @@ export async function parseCSV(csvContent: string) {
 	const messages = [
 		{
 			role: 'user',
-			content: [{type: 'text', text: generatePrompt(csvContent)}],
+			content: [{type: 'text', text: generateCSVPrompt(csvContent)}],
 		},
 	] as MessageCreateParamsBase['messages']
 
@@ -112,7 +200,7 @@ export async function countTokens(content: string) {
 		messages: [
 			{
 				role: 'user',
-				content: generatePrompt(content),
+				content: generateCSVPrompt(content),
 			},
 		],
 	})

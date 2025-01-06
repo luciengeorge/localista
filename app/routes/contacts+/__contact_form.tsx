@@ -33,7 +33,10 @@ import {parseAsBoolean, useQueryState} from 'nuqs'
 import {useEffect, useId} from 'react'
 import {isValidPhoneNumber} from 'react-phone-number-input'
 import 'react-phone-number-input/style.css'
-import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
+import {
+	AuthenticityTokenInput,
+	useAuthenticityToken,
+} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
 import {createWorker} from 'tesseract.js'
@@ -58,6 +61,8 @@ import {
 import {Separator} from '~/components/ui/separator'
 import {SheetFooter} from '~/components/ui/sheet'
 import {Switch} from '~/components/ui/switch'
+import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
+import {type action as parseOCRAction} from '~/routes/api+/contacts+/parse_ocr'
 import {CustomFieldFormDataSchema} from '~/routes/customFields+'
 import {serialize as guestSerialize} from '~/routes/events+/$id+/guests'
 import {captureError} from '~/utils/appsignal.client'
@@ -517,13 +522,20 @@ export function ContactForm({
 	const checkInField = useInputControl(fields.checkIn)
 	const customFields = fields.customFields.getFieldList()
 
+	const csrfToken = useAuthenticityToken()
+	const parseOCRFetcher = useAsyncFetcher<typeof parseOCRAction>()
+
 	async function processDocumentImage(imageUrl: string) {
 		const worker = await createWorker('eng')
 		const ret = await worker.recognize(imageUrl)
-		console.log(ret)
-		const capturedText = ret.data.text
-		console.log(capturedText)
-		alert(capturedText)
+		const rawText = ret.data.text
+		if (parseOCRFetcher.state === 'idle') {
+			const data = await parseOCRFetcher.submit(
+				{rawText, csrf: csrfToken},
+				{method: 'POST', action: '/api/contacts/parse_ocr'},
+			)
+			console.log(data)
+		}
 		await worker.terminate()
 	}
 
