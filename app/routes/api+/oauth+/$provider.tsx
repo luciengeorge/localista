@@ -1,0 +1,35 @@
+import {
+	json,
+	redirect,
+	type ActionFunctionArgs,
+	type LoaderFunctionArgs,
+} from '@remix-run/node'
+import { Apideck } from '@apideck/node'
+import { requireUser } from '~/utils/auth.server'
+
+export async function loader({ request }: LoaderFunctionArgs) {
+	await requireUser(request);
+	return redirect('/settings');
+};
+
+export async function action({ request }: ActionFunctionArgs) {
+	const { user, client } = await requireUser(request);
+	const apiDeck = new Apideck({ apiKey: process.env.APIDECK_API_KEY, appId: process.env.APIDECK_APP_ID, consumerId: user.id });
+	const params = {
+		session: {
+			consumer_metadata: {
+				account_name: client.name,
+				user_name: user.firstName + ' ' + user.lastName,
+				email: user.email,
+			},
+			settings: {
+				unified_apis: ['crm'],
+				sandbox_mode: process.env.NODE_ENV === 'development',
+			},
+		},
+	};
+
+	const { data } = await apiDeck.vault.sessionsCreate(params);
+	return json(data);
+};
+
