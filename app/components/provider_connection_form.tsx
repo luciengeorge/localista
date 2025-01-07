@@ -1,19 +1,23 @@
-import {Form, useSearchParams} from '@remix-run/react'
-import {useSpinDelay} from 'spin-delay'
-import {z} from 'zod'
-import {Spinner} from '~/components/spinner.tsx'
-import {Button} from '~/components/ui/button.tsx'
-import {useIsPending} from '../utils/misc'
+import { Form, useSearchParams } from '@remix-run/react'
+import { useSpinDelay } from 'spin-delay'
+import { z } from 'zod'
+import { Spinner } from '~/components/spinner.tsx'
+import { Button } from '~/components/ui/button.tsx'
+import { useIsPending } from '../utils/misc'
 
 export const INSTAGRAM_PROVIDER_NAME = 'instagram'
 export const EMAIL_PROVIDER_NAME = 'email'
 export const FRAMER_PROVIDER_NAME = 'framer'
 export const CUSTOMER_IO_PROVIDER_NAME = 'customerio'
+export const SALEFORCE_PROVIDER_NAME = 'saleforce'
+export const HUBSPOT_PROVIDER_NAME = 'hubspot'
 
 export const providerNames = [
 	INSTAGRAM_PROVIDER_NAME,
 	EMAIL_PROVIDER_NAME,
 	CUSTOMER_IO_PROVIDER_NAME,
+	SALEFORCE_PROVIDER_NAME,
+	HUBSPOT_PROVIDER_NAME,
 ] as const
 export const ProviderNameSchema = z.enum(providerNames)
 export type ProviderName = z.infer<typeof ProviderNameSchema>
@@ -22,6 +26,8 @@ export const providerLabels: Record<ProviderName, string> = {
 	[INSTAGRAM_PROVIDER_NAME]: 'Instagram',
 	[EMAIL_PROVIDER_NAME]: 'Email',
 	[CUSTOMER_IO_PROVIDER_NAME]: 'Customer.io',
+	[SALEFORCE_PROVIDER_NAME]: 'Saleforce',
+	[HUBSPOT_PROVIDER_NAME]: 'Hubspot',
 } as const
 
 export function ProviderConnectionForm({
@@ -32,7 +38,7 @@ export function ProviderConnectionForm({
 	providerName: ProviderName
 }) {
 	const formAction = `/auth/${providerName}`
-	const isPending = useIsPending({formAction})
+	const isPending = useIsPending({ formAction })
 	const isLoading = useSpinDelay(isPending)
 	const [searchParams] = useSearchParams()
 	const redirectTo = searchParams.get('redirectTo')
