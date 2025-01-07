@@ -36,11 +36,13 @@ export function MiniGuestForm({
 	const [customFields, setCustomFields] = useState<CustomField[]>([])
 
 	function getCustomFieldValueAsString(customField: CustomField) {
-		return (
-			customField.contactCustomFields[0].data as unknown as {
-				value: string
-			}
-		).value
+		return customField.contactCustomFields[0]
+			? (
+					customField.contactCustomFields[0].data as unknown as {
+						value: string
+					}
+				).value
+			: ''
 	}
 
 	function getFieldConstraint(fieldName: string, custom?: boolean) {
