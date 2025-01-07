@@ -77,7 +77,63 @@ Think thoroughly about each step but do not include any additional text or comme
 After completing all steps, present only the final JSON result without any additional explanations.`
 }
 
-const parseTextExample = `<examples>\n<example>\n<Channel>\nemail\n</Channel>\n<rawText>\nKIM LOU WAN Managing Director \nto (987)45754567 8365.96864997 \n0 132 Siin Slf401, Lakeymni Lane NY 87903 \ninfopaealivederelopets corn \n\nDEVELOPERS \n\n</rawText>\n<CustomFieldDataType>\nEMAIL , DATETIME , MONEY , NUMBER , PHONE , SELECT , TEXT , URL , BOOLEAN\n</CustomFieldDataType>\n<ideal_output>\n{\n\"matches\": [\n{\n\"value\": \"KIM\",\n\"fieldName\": \"firstName\",\n\"dataType\": \"CORE\"\n},\n{\n\"value\": \"LOU WAN\",\n\"fieldName\": \"lastName\",\n\"dataType\": \"CORE\"\n},\n{\n\"value\": \"Managing Director\",\n\"fieldName\": \"description\",\n\"dataType\": \"CORE\"\n},\n{\n\"value\": \"+98745754567\",\n\"fieldName\": \"phone\",\n\"dataType\": \"CORE\"\n},\n{\n\"value\": \"132 Siin Slf401, Lakeymni Lane NY 87903\",\n\"fieldName\": \"custom_address\",\n\"dataType\": \"TEXT\"\n},\n{\n\"value\": \"info@creativedevelopers.com\",\n\"fieldName\": \"email\",\n\"dataType\": \"CORE\"\n}\n],\n\"textQuality\": \"good\"\n}\n</ideal_output>\n</example>\n</examples>\n\n`
+const parseTextExample = `
+<examples>
+<example>
+<Channel>
+email
+</Channel>
+<rawText>
+KIM LOU WAN Managing Director
+to (987)45754567 8365.96864997
+0 132 Siin Slf401, Lakeymni Lane NY 87903
+infopaealivederelopets corn
+
+DEVELOPERS
+
+</rawText>
+<CustomFieldDataType>
+EMAIL , DATETIME , MONEY , NUMBER , PHONE , SELECT , TEXT , URL , BOOLEAN
+</CustomFieldDataType>
+<ideal_output>
+{
+  "matches": [
+    {
+      "value": "KIM",
+      "fieldName": "firstName",
+      "dataType": "CORE"
+    },
+    {
+      "value": "LOU WAN",
+      "fieldName": "lastName",
+      "dataType": "CORE"
+    },
+    {
+      "value": "Managing Director",
+      "fieldName": "description",
+      "dataType": "CORE"
+    },
+    {
+      "value": "+98745754567",
+      "fieldName": "phone",
+      "dataType": "CORE"
+    },
+    {
+      "value": "132 Siin Slf401, Lakeymni Lane NY 87903",
+      "fieldName": "custom_address",
+      "dataType": "TEXT"
+    },
+    {
+      "value": "info@creativedevelopers.com",
+      "fieldName": "email",
+      "dataType": "CORE"
+    }
+  ],
+  "textQuality": "good"
+}
+</ideal_output>
+</example>
+</examples>`
 
 export function generateParseTextPrompt(rawText: string) {
 	return `You are an expert system designed to parse, analyze, and process raw text from OCR scans. Your task is to interpret the provided content, identify relevant data patterns, and match them to specific fields or custom field types. Please follow these instructions:
