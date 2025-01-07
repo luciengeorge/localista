@@ -3,6 +3,7 @@ import {type ActionFunctionArgs} from '@remix-run/node'
 import {z} from 'zod'
 import {parseText} from '~/utils/anthropic.server'
 import {requireUser} from '~/utils/auth.server'
+import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {getData} from '~/utils/response.server'
 
@@ -11,7 +12,9 @@ const ParseTextActionSchema = z.object({
 })
 
 export async function action({request}: ActionFunctionArgs) {
-	await requireUser(request)
+	const {
+		client: {id: clientId},
+	} = await requireUser(request)
 	const formData = await validatePostRequest(request)
 
 	const submission = parseWithZod(formData, {schema: ParseTextActionSchema})
@@ -26,7 +29,14 @@ export async function action({request}: ActionFunctionArgs) {
 
 	const {text} = submission.value
 
-	const data = await parseText(text)
+	const customFields = (
+		await prisma.customField.findMany({
+			where: {clientId},
+			select: {id: true, name: true, datatype: true},
+		})
+	).map(cf => ({id: cf.id, fieldName: cf.name, dataType: cf.datatype}))
+
+	const data = await parseText(text, customFields)
 
 	if (data) {
 		return await getData({

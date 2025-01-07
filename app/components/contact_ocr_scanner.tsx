@@ -20,10 +20,14 @@ import {ScannerFrameIcon} from './icons/scanner_frame_icon'
 import {Spinner} from './spinner'
 import {Button} from './ui/button'
 
+export type ParseTextMatch = z.infer<
+	typeof AiParseTextSchema
+>['matches'][number]
+
 export function ContactOCRScanner({
 	onMatches,
 }: {
-	onMatches: (matches: z.infer<typeof AiParseTextSchema>['matches']) => void
+	onMatches: (matches: ParseTextMatch[]) => void
 }) {
 	const stream = useRef<MediaStream | null>(null)
 	const videoEl = useRef<HTMLVideoElement | null>(null)

@@ -41,7 +41,10 @@ import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
 import {ContactAvatar} from '~/components/contact_avatar'
 import {ContactCustomFieldFieldset} from '~/components/contact_custom_field_fieldset'
-import {ContactOCRScanner} from '~/components/contact_ocr_scanner'
+import {
+	ContactOCRScanner,
+	ParseTextMatch,
+} from '~/components/contact_ocr_scanner'
 import {ErrorList, Field, TextareaField} from '~/components/forms'
 import {InputErrorWrapper} from '~/components/input_error_wrapper'
 import {Label} from '~/components/label'
@@ -517,6 +520,21 @@ export function ContactForm({
 	const checkInField = useInputControl(fields.checkIn)
 	const customFields = fields.customFields.getFieldList()
 
+	function populateFormFromMatches(matches: ParseTextMatch[]) {
+		matches.forEach(match => {
+			const fieldNameKey = match.fieldName as keyof typeof fields
+			const matchingFieldId = match.customFieldId
+				? customFields.find(cf => cf.name === match.fieldName)?.id
+				: fields[fieldNameKey]?.id
+			if (matchingFieldId) {
+				const input = document.querySelector(`#${matchingFieldId}`) as
+					| (HTMLInputElement | HTMLTextAreaElement)
+					| null
+				if (input) input.value = match.value
+			}
+		})
+	}
+
 	useEffect(() => {
 		if (fetcher.state === 'idle' && fetcher.data?.status === 'success') {
 			if (isGuest) {
@@ -657,9 +675,7 @@ export function ContactForm({
 							</div>
 						</div>
 					)}
-					<ContactOCRScanner
-						onMatches={matches => console.log('MATCHES', matches)}
-					/>
+					<ContactOCRScanner onMatches={populateFormFromMatches} />
 				</div>
 				<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
 					<Field

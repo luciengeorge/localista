@@ -14,6 +14,7 @@ export const AiParseTextSchema = z.object({
 			value: z.string(),
 			fieldName: z.string(),
 			dataType: z.string(),
+			customFieldId: z.string().nullable(),
 		}),
 	),
 	textQuality: z.union([z.literal('good'), z.literal('bad')]),
@@ -92,41 +93,47 @@ infopaealivederelopets corn
 DEVELOPERS
 
 </rawText>
-<CustomFieldDataType>
-EMAIL , DATETIME , MONEY , NUMBER , PHONE , SELECT , TEXT , URL , BOOLEAN
-</CustomFieldDataType>
+<customFields>
+(232342342, address, TEXT)
+</customFields>
 <ideal_output>
 {
   "matches": [
     {
       "value": "KIM",
       "fieldName": "firstName",
-      "dataType": "CORE"
+      "dataType": "CORE",
+      "customFieldId": null
     },
     {
       "value": "LOU WAN",
       "fieldName": "lastName",
-      "dataType": "CORE"
+      "dataType": "CORE",
+      "customFieldId": null
     },
     {
       "value": "Managing Director",
       "fieldName": "description",
-      "dataType": "CORE"
+      "dataType": "CORE",
+      "customFieldId": null
     },
     {
       "value": "+98745754567",
       "fieldName": "phone",
-      "dataType": "CORE"
+      "dataType": "CORE",
+      "customFieldId": null
     },
     {
       "value": "132 Siin Slf401, Lakeymni Lane NY 87903",
-      "fieldName": "custom_address",
-      "dataType": "TEXT"
+      "fieldName": "address",
+      "dataType": "TEXT",
+      "customFieldId": "232342342"
     },
     {
       "value": "info@creativedevelopers.com",
       "fieldName": "email",
-      "dataType": "CORE"
+      "dataType": "CORE",
+      "customFieldId": null
     }
   ],
   "textQuality": "good"
@@ -135,8 +142,17 @@ EMAIL , DATETIME , MONEY , NUMBER , PHONE , SELECT , TEXT , URL , BOOLEAN
 </example>
 </examples>`
 
-export function generateParseTextPrompt(rawText: string) {
-	return `You are an expert system designed to parse, analyze, and process raw text from OCR scans. Your task is to interpret the provided content, identify relevant data patterns, and match them to specific fields or custom field types. Please follow these instructions:
+type CustomField = {
+	id: string
+	fieldName: string
+	dataType: CustomFieldDataType
+}
+
+export function generateParseTextPrompt(
+	rawText: string,
+	customFields: CustomField[],
+) {
+	return `You are an expert system designed to parse, analyze, and process raw text from OCR scans. Your task is to interpret the provided content, identify relevant data patterns, and match them to specific fields or custom field types. Follow these instructions carefully:
 
 Here is the raw text content from a scan that you need to analyze:
 
@@ -144,58 +160,61 @@ Here is the raw text content from a scan that you need to analyze:
 ${rawText}
 </ocr_content>
 
-Your task involves several steps:
+Analyze the text content and identify segments/values that might match the following core fields:
+- email (String)
+- firstName (String)
+- channel (One of: {{Channel}})
+- lastName (String)
+- birthdate (DateTime)
+- description (String)
+- phone (String)
+- photoUrl (String)
+- instagramHandle (String)
+- tags (String)
 
-1. Analyze the text content and identify and segments/values that might match core fields:
-   - email (String)
-   - firstName (String)
-   - channel (${Object.values(Channel).join(', ')})
-   - lastName (String)
-   - birthdate (DateTime)
-   - description (String)
-   - phone (String)
-   - photoUrl (String)
-   - instagramHandle (String)
-   - tags (String)
+For values that match the 'phone' field and have special characters surrounding numerical ones, remove the special characters and prefix the value with a '+'
 
-2. For any identified data that doesn't match core fields, categorize them as custom fields:
-   - ${Object.values(CustomFieldDataType).join('\n - ')}
+For any identified data that DOES match core fields, categorise them as data type: 'CORE'
 
-3. Create an array of MatchObject's for each matched segement, each object should IMPERATIVELY be structured as the following example
+For any identified data that DOESN'T match core fields, match them to any of these custom fields in brackets, where the first value is the fieldName and the second is the data type: ex (id, experience, TEXT)
+${customFields.map(cf => `(${cf.id}, ${cf.fieldName}, ${cf.dataType})`).join(', ')}
 
-<MatchObject type example>
-  {"value": "william@localista.club", "fieldName": "email", "dataType": "TEXT"}
-</MatchObject type example>
+For any other identified data that does not match EITHER a core or custom field, DO NOT include a MatchObject for it
 
-If identified data doesn't match core or custom fields, no match object should be created
+Create an array of MatchObject's for each matched segment. Each MatchObject must be structured exactly as follows, for CORE fields 'customFieldId' should be NULL, for CUSTOM fields 'customFieldId' should be the id in the matches custom field param
 
-5. Do not translate content in different languages.
+example match objects:
 
-6. Prepare the final result as a JSON object with this structure:
-    {
-     "matches": MatchObject[],
-     "textQuality": 'good' | 'bad'
-   }
+CORE field
+<MatchObject>
+{"value": "example@email.com", "fieldName": "email", "dataType": "TEXT", customFieldId: NULL}
+</MatchObject>
 
-If the text provided is broken such that NO readable or structured words can be processed for matches, set the 'textQuality' to 'bad'
+CUSTOM field
+<MatchObject>
+{"value": "louis vuitton", "fieldName": "brand", "dataType": "TEXT", customFieldId: "sdfsdf4we5sdfgsdfs"}
+</MatchObject>
 
-In ALL other cases, even if 0 matches are found, set the 'textQuality' to 'good'
+Do not create a MatchObject for data that doesn't match core or custom fields. Do not translate content in different languages.
 
-If no matches are found, the "matches" array should still be present in the JSON object but EMPTY
-
-
-7. The JSON output SHOULD IMPERATIVELY be COMPLETE and VALID.
-
-8. DO NOT wait for further instructions. DO NOT wait for a confirmation to proceed with the full JSON output.
-
-9. DO NOT include any additional text or comments in the JSON output.
-
-Think thoroughly about each step but do not include any additional text or comments. The only output should be the final JSON result.
-
-After completing all steps, present only the final JSON result without any additional explanations.`
+Prepare the final result as a JSON object with this structure:
+{
+  "matches": MatchObject[],
+  "textQuality": "good" | "bad"
 }
 
-export async function parseText(rawText: string) {
+Allow yourself to your best judement to correct errors that you deem likely, for example in an email value, swap .corn for .com (OCR sometimes confuses 'm' with 'rn')
+
+Some of the custom field's names provided might be in french, use your judgement to match any language values to these, but do not translate or alter the name of the fields under any circumstances
+
+Set the 'textQuality' to 'bad' only if the provided text is so broken that NO readable or structured words can be processed for matches. In all other cases, even if 0 matches are found, set the 'textQuality' to 'good'. If no matches are found, include an empty "matches" array in the JSON object.
+
+The JSON output MUST be complete and valid. Do not wait for further instructions or confirmation. Do not include any additional text or comments in the JSON output.
+
+Think thoroughly about each step, but do not include any explanations or comments. Present only the final JSON result as your output.`
+}
+
+export async function parseText(rawText: string, customFields: CustomField[]) {
 	const anthropic = new Anthropic({
 		apiKey: process.env.ANTHROPIC_API_KEY,
 	})
@@ -207,7 +226,9 @@ export async function parseText(rawText: string) {
 		},
 		{
 			role: 'user',
-			content: [{type: 'text', text: generateParseTextPrompt(rawText)}],
+			content: [
+				{type: 'text', text: generateParseTextPrompt(rawText, customFields)},
+			],
 		},
 	] as MessageCreateParamsBase['messages']
 
