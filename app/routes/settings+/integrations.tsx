@@ -8,6 +8,8 @@ import { InstagramIcon } from '~/components/icons/instagram_icon'
 import { LinkedinIcon } from '~/components/icons/linkedin_icon'
 import { TelegramIcon } from '~/components/icons/telegram_icon'
 import { WhatsappIcon } from '~/components/icons/whatsapp_icon'
+import { SalesforceIcon } from '~/components/icons/salesforce_icon'
+import { HubspotIcon } from '~/components/icons/hubspot_icon';
 import { MissingProvider } from '~/components/missing_provider'
 import {
 	CUSTOMER_IO_PROVIDER_NAME,
@@ -24,8 +26,8 @@ export const icons = {
 	linkedin: LinkedinIcon,
 	telegram: TelegramIcon,
 	customerio: CustomerIoIcon,
-	saleforce: TelegramIcon,
-	hubspot: TelegramIcon,
+	salesforce: SalesforceIcon,
+	hubspot: HubspotIcon,
 }
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
