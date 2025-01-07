@@ -2,57 +2,18 @@ import { Alert01Icon } from '@hugeicons/react'
 import { match } from 'ts-pattern'
 import { icons } from '~/routes/settings+/integrations'
 import { cn } from '~/utils/misc'
-import { ApideckVault } from '@apideck/vault-js'
 import { CustomerIoOnboarding } from './customer_io_onboarding'
+import { OauthApideckIntegration } from './oauth_apideck'
 import {
 	CUSTOMER_IO_PROVIDER_NAME,
 	EMAIL_PROVIDER_NAME,
 	HUBSPOT_PROVIDER_NAME,
 	ProviderConnectionForm,
 	ProviderNameSchema,
-	SALEFORCE_PROVIDER_NAME,
+	SALESFORCE_PROVIDER_NAME,
 } from './provider_connection_form'
 import { Card, CardContent, CardHeader } from './ui/card'
-import { Button } from './ui/button'
-import { useState } from 'react'
-import { Loader2 } from 'lucide-react'
 
-function OauthCRM() {
-	const [isLoading, setIsLoading] = useState(false);
-	const [token, setToken] = useState();
-
-	const { open } = ApideckVault;
-
-	const onModalClose = () => setIsLoading(false);
-
-	const openVault = () => {
-		setIsLoading(true);
-
-		if (token) open({ token, onClose: onModalClose });
-		else {
-			return fetch('https://unify.apideck.com/vault/sessions', {
-				method: 'post',
-				headers: {
-					Authorization: 'Bearer sk_live_ff607ce3-f2d7-426a-81eb-912b0036d5ed-EZAulyICVUy6QCpjAND-46e5caa2-a49a-4dd2-93e3-d323a8bf4111',
-					'x-apideck-app-id': 'Ky0V5AjNhzC4arpuANCP099IBDZSCnT9rVAND',
-					'x-apideck-consumer-id': '3ZaoTOnjam3s4iQ',
-				},
-			})
-				.then(res => res.json())
-				.then(response => {
-					setToken(response.data.session_token);
-					setIsLoading(false);
-					open({ token: response.data.session_token, onClose: onModalClose });
-				})
-				.catch(err => console.error(err));
-		}
-	};
-
-	return <Button disabled={isLoading} onClick={openVault}>
-		{isLoading && <Loader2 className="animate-spin" />}
-		Connect
-	</Button>;
-};
 
 export function MissingProvider({ provider }: { provider: string }) {
 	const providerName = ProviderNameSchema.parse(provider)
@@ -95,8 +56,8 @@ export function MissingProvider({ provider }: { provider: string }) {
 						/>
 					))
 					.with(CUSTOMER_IO_PROVIDER_NAME, () => <CustomerIoOnboarding />)
-					.with(SALEFORCE_PROVIDER_NAME, () => <OauthCRM />)
-					.with(HUBSPOT_PROVIDER_NAME, () => <OauthCRM />)
+					.with(SALESFORCE_PROVIDER_NAME, () => < OauthApideckIntegration provider={SALESFORCE_PROVIDER_NAME} />)
+					.with(HUBSPOT_PROVIDER_NAME, () => <OauthApideckIntegration provider={HUBSPOT_PROVIDER_NAME} />)
 					.otherwise(() => (
 						<div className="h-9 px-4 py-2 flex items-center justify-center">
 							<span className="italic text-gray-400">Coming soon...</span>
