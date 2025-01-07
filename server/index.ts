@@ -1,18 +1,18 @@
-import {expressErrorHandler} from '@appsignal/nodejs'
-import {createRequestHandler} from '@remix-run/express'
-import {installGlobals, type ServerBuild} from '@remix-run/node'
-import {ip as ipAddress} from 'address'
+import { expressErrorHandler } from '@appsignal/nodejs'
+import { createRequestHandler } from '@remix-run/express'
+import { installGlobals, type ServerBuild } from '@remix-run/node'
+import { ip as ipAddress } from 'address'
 import chalk from 'chalk'
 import closeWithGrace from 'close-with-grace'
 import compression from 'compression'
 import crypto from 'crypto'
 import express from 'express'
 import rateLimit from 'express-rate-limit'
-import getPort, {portNumbers} from 'get-port'
+import getPort, { portNumbers } from 'get-port'
 import helmet from 'helmet'
 import morgan from 'morgan'
 
-installGlobals({nativeFetch: true})
+installGlobals({ nativeFetch: true })
 
 const MODE = process.env.NODE_ENV ?? 'development'
 const IS_PROD = MODE === 'production'
@@ -21,14 +21,14 @@ const IS_DEV = MODE === 'development'
 const viteDevServer = IS_PROD
 	? undefined
 	: await import('vite').then(vite =>
-			vite.createServer({
-				server: {middlewareMode: true},
-			}),
-		)
+		vite.createServer({
+			server: { middlewareMode: true },
+		}),
+	)
 
 const app = express()
 
-const getHost = (req: {get: (key: string) => string | undefined}) =>
+const getHost = (req: { get: (key: string) => string | undefined }) =>
 	req.get('X-Forwarded-Host') ?? req.get('host') ?? ''
 
 app.set('trust proxy', true)
@@ -70,12 +70,12 @@ if (viteDevServer) {
 	// Remix fingerprints its assets so we can cache forever.
 	app.use(
 		'/assets',
-		express.static('build/client/assets', {immutable: true, maxAge: '1y'}),
+		express.static('build/client/assets', { immutable: true, maxAge: '1y' }),
 	)
 
 	// Everything else (like favicon.ico) is cached for an hour. You may want to be
 	// more aggressive with this caching.
-	app.use(express.static('build/client', {maxAge: '1h'}))
+	app.use(express.static('build/client', { maxAge: '1h' }))
 }
 
 app.get(['/img/*', '/favicons/*'], (_req, res) => {
@@ -103,7 +103,7 @@ app.use((_, res, next) => {
 app.use(
 	helmet({
 		xPoweredBy: false,
-		referrerPolicy: {policy: 'same-origin'},
+		referrerPolicy: { policy: 'same-origin' },
 		crossOriginEmbedderPolicy: false,
 		strictTransportSecurity: {
 			maxAge: 60 * 60 * 24 * 365 * 100,
@@ -112,8 +112,8 @@ app.use(
 		},
 		noSniff: true,
 		xXssProtection: true,
-		crossOriginOpenerPolicy: {policy: 'same-origin'},
-		crossOriginResourcePolicy: {policy: 'same-origin'},
+		crossOriginOpenerPolicy: { policy: 'same-origin' },
+		crossOriginResourcePolicy: { policy: 'same-origin' },
 		contentSecurityPolicy: {
 			directives: {
 				upgradeInsecureRequests: IS_PROD ? [] : null,
@@ -125,13 +125,13 @@ app.use(
 					'https://api.trigger.dev/realtime/',
 					...(MODE === 'development'
 						? [
-								'ws:',
-								'wss:',
-								'https:',
-								'http:',
-								'https://*.ngrok.app',
-								'wss://*.ngrok.app',
-							]
+							'ws:',
+							'wss:',
+							'https:',
+							'http:',
+							'https://*.ngrok.app',
+							'wss://*.ngrok.app',
+						]
 						: []),
 				].filter(Boolean),
 				'default-src': ["'self'"],
@@ -171,7 +171,7 @@ app.use(
 					'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/',
 					'https://rsms.me/inter/font-files/',
 				],
-				'frame-src': ["'self'", 'https://www.google.com/'],
+				'frame-src': ["'self'", 'https://www.google.com/', 'https://vaultjs.apideck.com/'],
 				'base-uri': ["'self'"],
 				'media-src': ["'self'", 'https://res.cloudinary.com/'],
 				'form-action': ["'self'"],
@@ -191,7 +191,7 @@ const rateLimitDefault = {
 	max: 1000 * maxMultiple,
 	standardHeaders: true,
 	legacyHeaders: false,
-	validate: {trustProxy: false},
+	validate: { trustProxy: false },
 	// Malicious users can spoof their IP address which means we should not deault
 	// to trusting req.ip when hosted on Fly.io. However, users cannot spoof Fly-Client-Ip.
 	// When sitting behind a CDN such as cloudflare, replace fly-client-ip with the CDN
@@ -251,8 +251,8 @@ async function getBuild() {
 	const build = viteDevServer
 		? viteDevServer.ssrLoadModule('virtual:remix/server-build')
 		: // @ts-ignore this should exist before running the server
-			// but it may not exist just yet.
-			await import('../build/server/index.js')
+		// but it may not exist just yet.
+		await import('../build/server/index.js')
 	// not sure how to make this happy 🤷‍♂️
 	return build as unknown as ServerBuild
 }
