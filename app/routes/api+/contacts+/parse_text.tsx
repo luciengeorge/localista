@@ -1,7 +1,7 @@
 import {parseWithZod} from '@conform-to/zod'
 import {type ActionFunctionArgs} from '@remix-run/node'
 import {z} from 'zod'
-import {parseOCRText} from '~/utils/anthropic.server'
+import {parseText} from '~/utils/anthropic.server'
 import {requireUser} from '~/utils/auth.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {getData} from '~/utils/response.server'
@@ -26,7 +26,7 @@ export async function action({request}: ActionFunctionArgs) {
 
 	const {text} = submission.value
 
-	const data = await parseOCRText(text)
+	const data = await parseText(text)
 
 	if (data) {
 		return await getData({

@@ -77,7 +77,9 @@ Think thoroughly about each step but do not include any additional text or comme
 After completing all steps, present only the final JSON result without any additional explanations.`
 }
 
-export function generateOCRPrompt(rawText: string) {
+const parseTextExample = `<examples>\n<example>\n<Channel>\nemail\n</Channel>\n<rawText>\nKIM LOU WAN Managing Director \nto (987)45754567 8365.96864997 \n0 132 Siin Slf401, Lakeymni Lane NY 87903 \ninfopaealivederelopets corn \n\nDEVELOPERS \n\n</rawText>\n<CustomFieldDataType>\nEMAIL , DATETIME , MONEY , NUMBER , PHONE , SELECT , TEXT , URL , BOOLEAN\n</CustomFieldDataType>\n<ideal_output>\n{\n\"matches\": [\n{\n\"value\": \"KIM\",\n\"fieldName\": \"firstName\",\n\"dataType\": \"CORE\"\n},\n{\n\"value\": \"LOU WAN\",\n\"fieldName\": \"lastName\",\n\"dataType\": \"CORE\"\n},\n{\n\"value\": \"Managing Director\",\n\"fieldName\": \"description\",\n\"dataType\": \"CORE\"\n},\n{\n\"value\": \"+98745754567\",\n\"fieldName\": \"phone\",\n\"dataType\": \"CORE\"\n},\n{\n\"value\": \"132 Siin Slf401, Lakeymni Lane NY 87903\",\n\"fieldName\": \"custom_address\",\n\"dataType\": \"TEXT\"\n},\n{\n\"value\": \"info@creativedevelopers.com\",\n\"fieldName\": \"email\",\n\"dataType\": \"CORE\"\n}\n],\n\"textQuality\": \"good\"\n}\n</ideal_output>\n</example>\n</examples>\n\n`
+
+export function generateParseTextPrompt(rawText: string) {
 	return `You are an expert system designed to parse, analyze, and process raw text from OCR scans. Your task is to interpret the provided content, identify relevant data patterns, and match them to specific fields or custom field types. Please follow these instructions:
 
 Here is the raw text content from a scan that you need to analyze:
@@ -137,23 +139,19 @@ Think thoroughly about each step but do not include any additional text or comme
 After completing all steps, present only the final JSON result without any additional explanations.`
 }
 
-export async function parseOCRText(rawText: string) {
+export async function parseText(rawText: string) {
 	const anthropic = new Anthropic({
 		apiKey: process.env.ANTHROPIC_API_KEY,
 	})
 
-	const prompt = generateOCRPrompt(rawText)
-
-	// // TESTING
-	// return {
-	// 	matches: [],
-	// 	textQuality: 'bad',
-	// }
-
 	const messages = [
 		{
 			role: 'user',
-			content: [{type: 'text', text: prompt}],
+			content: [{type: 'text', text: parseTextExample}],
+		},
+		{
+			role: 'user',
+			content: [{type: 'text', text: generateParseTextPrompt(rawText)}],
 		},
 	] as MessageCreateParamsBase['messages']
 
