@@ -120,7 +120,6 @@ app.use(
 				'connect-src': [
 					...(MODE === 'development' ? ['ws:'] : []),
 					"'self'",
-					"'data:'",
 					'https://eu.i.posthog.com/',
 					'https://appsignal-endpoint.net/collect',
 					'https://api.trigger.dev/realtime/',
@@ -176,7 +175,7 @@ app.use(
 				'base-uri': ["'self'"],
 				'media-src': ["'self'", 'https://res.cloudinary.com/'],
 				'form-action': ["'self'"],
-				'worker-src': ["'self'", 'blob:'],
+				'worker-src': ["'self'", 'blob:', 'data:'],
 			},
 		},
 	}),
