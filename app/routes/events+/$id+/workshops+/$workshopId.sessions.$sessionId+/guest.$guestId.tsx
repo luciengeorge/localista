@@ -259,10 +259,10 @@ export default function GuestDetails() {
 						)}
 					>
 						{isAttending ? (
-							<>
+							<span className="flex items-center gap-x-3">
 								{sessionEnded ? 'Attended' : 'Attending'} Workshop
 								<MultiplicationSignIcon className="text-muted group-hover:text-destructive size-4 transition-colors" />
-							</>
+							</span>
 						) : (
 							<span className="flex items-center gap-x-3">
 								Mark as {sessionEnded ? 'Attended' : 'Attending'} Workshop
