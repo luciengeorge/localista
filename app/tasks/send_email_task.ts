@@ -4,7 +4,7 @@ import {logger, task} from '@trigger.dev/sdk/v3'
 import {format} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import {convert} from 'html-to-text'
-import {setAppsignalError} from '~/utils/appsignal.server'
+import {sendAppsignalError} from '~/utils/appsignal.server'
 import {prisma} from '~/utils/db.server'
 import {sendEmail} from '~/utils/email_engine.server'
 import {formatAddress} from '~/utils/event_address'
@@ -258,7 +258,7 @@ export const sendEmailTask = task({
 				},
 			})
 		} catch (error) {
-			const appSignalUID = setAppsignalError(error, {
+			const appSignalUID = sendAppsignalError(error, {
 				message: 'send-email task error',
 				category: 'trigger.dev/email',
 				taskId: 'send-email',
