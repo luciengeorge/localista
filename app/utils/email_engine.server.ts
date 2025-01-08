@@ -508,6 +508,7 @@ export async function getEmailInfo({
 		const data = await response.json()
 		return MessageSearchSchema.parse(data)
 	} catch (error) {
+		console.error('email_engine getEmailInfo() error:', error)
 		sendAppsignalError(error)
 		return {messages: [], total: 0, page: 0, pages: 0}
 	}
