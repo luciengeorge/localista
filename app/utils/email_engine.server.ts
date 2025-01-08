@@ -1,7 +1,7 @@
 import {EmailAccountType} from '@prisma/client'
 import {parse} from 'date-fns'
 import {z} from 'zod'
-import {setAppsignalError} from './appsignal.server'
+import {sendAppsignalError, setAppsignalError} from './appsignal.server'
 const BASE_URL =
 	process.env.NODE_ENV === 'production'
 		? 'https://email.localista.ai'
@@ -484,6 +484,7 @@ export async function getEmailInfo({
 		const searchParams = new URLSearchParams({
 			path: '\\All',
 		})
+
 		const response = await fetch(
 			`${BASE_URL}/v1/account/${accountId}/search?${searchParams.toString()}`,
 			{
@@ -502,14 +503,13 @@ export async function getEmailInfo({
 				}),
 			},
 		)
-		if (!response.ok) {
-			setAppsignalError(response)
-			return {messages: [], total: 0, page: 0, pages: 0}
-		}
+		if (!response.ok) throw new Error(JSON.stringify(response))
+
 		const data = await response.json()
 		return MessageSearchSchema.parse(data)
 	} catch (error) {
-		setAppsignalError(error)
+		console.error('email_engine getEmailInfo() error:', error)
+		sendAppsignalError(error)
 		return {messages: [], total: 0, page: 0, pages: 0}
 	}
 }
