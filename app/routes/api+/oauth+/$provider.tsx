@@ -7,9 +7,9 @@ import {
 import { Apideck } from '@apideck/node'
 import { requireUser } from '~/utils/auth.server'
 
-export async function loader({ request }: LoaderFunctionArgs) {
+export async function loader({ request, params }: LoaderFunctionArgs) {
 	await requireUser(request);
-	return redirect('/settings');
+	return redirect('/settings/integrations');
 };
 
 export async function action({ request }: ActionFunctionArgs) {
