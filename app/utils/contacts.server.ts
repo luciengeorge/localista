@@ -25,14 +25,15 @@ export async function fetchContacts(
 		? direction
 		: 'asc'
 	const pageNumber = parseInt(page, BASE)
-	const filter = searchQuery
+	const query = searchQuery?.split(' ').join(' & ')
+	const filter = query
 		? {
 				OR: [
-					{firstName: {search: searchQuery}},
-					{lastName: {search: searchQuery}},
-					{email: {search: searchQuery}},
-					{instagramHandle: {search: searchQuery}},
-					{description: {search: searchQuery}},
+					{firstName: {search: query}},
+					{lastName: {search: query}},
+					{email: {search: query}},
+					{instagramHandle: {search: query}},
+					{description: {search: query}},
 					{
 						contactCustomFields: {
 							some: {
