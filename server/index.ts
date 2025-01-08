@@ -175,7 +175,7 @@ app.use(
 				'base-uri': ["'self'"],
 				'media-src': ["'self'", 'https://res.cloudinary.com/'],
 				'form-action': ["'self'"],
-				'worker-src': ["'self'", 'blob:', 'data:'],
+				'worker-src': ["'self'", 'blob:'],
 			},
 		},
 	}),

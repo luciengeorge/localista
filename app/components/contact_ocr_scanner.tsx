@@ -52,19 +52,9 @@ export function ContactOCRScanner({
 		if (aiParseTextFetcher.state === 'idle') {
 			const parsePromise = new Promise<string>(async (res, rej) => {
 				const worker = await createWorker('eng')
-				// const ret = await worker.recognize(imageUrl)
-				// const text = ret.data.text
-				// TEMP
-				const text = `
-        willIam neve -- software developr
-        1234 Main St, Apt 1
-        San Francisco, CA 94123
-        +(44)776965247B
-        Establishement - Localista
-        Team: Engineering
-        Role: Software Developer
+				const ret = await worker.recognize(imageUrl)
+				const text = ret.data.text
 
-        `
 				const data = await aiParseTextFetcher.submit(
 					{text, csrf: csrfToken},
 					{method: 'POST', action: '/api/contacts/parse_text'},

@@ -203,6 +203,10 @@ Prepare the final result as a JSON object with this structure:
   "textQuality": "good" | "bad"
 }
 
+Capitalise values where you deem suitable, but UNDER NO CIRCUMSTANCES alter the fieldName in a MatchObject
+
+For Instagram handles do not include, or if present omit, the '@'
+
 Allow yourself to your best judement to correct errors that you deem likely, for example in an email value, swap .corn for .com (OCR sometimes confuses 'm' with 'rn')
 
 Some of the custom field's names provided might be in french, use your judgement to match any language values to these, but do not translate or alter the name of the fields under any circumstances
