@@ -520,8 +520,10 @@ export default function SessionRoute() {
 							disabled={sessionStartEndFetcher.state !== 'idle' || eventEnded}
 							className="w-full max-w-md"
 						>
-							<span>Start Session</span>
-							<PlayIcon />
+							<span className="flex items-center gap-x-3">
+								<span>Start Session</span>
+								<PlayIcon />
+							</span>
 						</Button>
 					</ConfirmDialog>
 				) : (
