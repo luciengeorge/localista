@@ -534,7 +534,6 @@ export function ContactForm({
 			`#${form.id} input, #${form.id} textarea`,
 		)
 
-		console.log(inputs)
 		inputs.forEach(i => {
 			i.addEventListener('change', listener)
 		})
@@ -556,20 +555,27 @@ export function ContactForm({
 			}
 		})
 		matches.forEach(match => {
-			const fieldNameKey = match.fieldName as keyof typeof fields
+			const fieldNameAsKey = match.fieldName as keyof typeof fields
+
 			const matchingFieldId = match.customFieldId
 				? customFieldIdLabels.find(
 						cf => cf.label.toLowerCase() === match.fieldName,
 					)?.id
-				: fields[fieldNameKey]?.id
+				: fields[fieldNameAsKey]?.id
+
 			if (matchingFieldId) {
 				const input = document.getElementById(
 					match.customFieldId
 						? `${matchingFieldId}.customField.value`
 						: matchingFieldId,
 				) as (HTMLInputElement | HTMLTextAreaElement) | null
+
 				if (input) {
-					input.value = match.value
+					if (match.fieldName === 'phone') {
+						phoneField.change(match.value)
+					} else {
+						input.value = match.value
+					}
 					input.classList.add('border', 'animate-border-pulse-green')
 					localFieldAutoFilledCount++
 				}
