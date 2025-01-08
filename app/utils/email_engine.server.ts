@@ -419,7 +419,7 @@ export async function sendEmail({
 			},
 			body: JSON.stringify({
 				from,
-				to,
+				to: [to],
 				subject,
 				text,
 				html,

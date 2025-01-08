@@ -378,9 +378,10 @@ export const action = serverOnly$(async function ({
 				customFields.map(customField => {
 					return tx.contactCustomField.upsert({
 						where: {
-							id:
-								customField.contactCustomFieldId ||
-								'__new_contact_custom_field__',
+							customFieldId_contactId: {
+								customFieldId: customField.id,
+								contactId: id,
+							},
 						},
 						create: {
 							customFieldId: customField.id,
@@ -388,7 +389,6 @@ export const action = serverOnly$(async function ({
 							contactId: id,
 						},
 						update: {
-							customFieldId: customField.id,
 							data: customField.data,
 						},
 					})
