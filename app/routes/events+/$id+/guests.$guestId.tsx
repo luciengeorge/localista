@@ -5,8 +5,9 @@ import {
 	useFetcher,
 	useLoaderData,
 	useNavigate,
+	useSearchParams,
 } from '@remix-run/react'
-import {parseAsBoolean, useQueryState} from 'nuqs'
+import {useQueryState} from 'nuqs'
 import {Suspense, useRef, useState} from 'react'
 import {ContactAvatar} from '~/components/contact_avatar'
 import {buttonVariants} from '~/components/ui/button'
@@ -197,7 +198,8 @@ export default function GuestPane() {
 		useLoaderData<typeof loader>()
 	const [open, setOpen] = useState(true)
 	const [currentTab, setCurrentTab] = useQueryState('detailsTab')
-	const [editParam] = useQueryState('edit', parseAsBoolean)
+	const [searchParams] = useSearchParams()
+	const editParam = searchParams.get('edit') === 'true'
 	const [tab] = useQueryState('tab', {defaultValue: TabsSchema.Values.invited})
 	const [query] = useQueryState('q')
 	const navigate = useNavigate()
@@ -287,7 +289,6 @@ export default function GuestPane() {
 									<Link
 										to={serialize({
 											edit: true,
-											guestId: guest?.id,
 											detailsTab: currentTab,
 											tab,
 											q: query,
@@ -360,7 +361,7 @@ export default function GuestPane() {
 										className="!bg-transparent border-b-4 pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:font-medium rounded-none outline-none text-sm font-thin flex items-center gap-x-2 min-h-12"
 									>
 										<Tooltip>
-											<TooltipTrigger>
+											<TooltipTrigger asChild>
 												<PlusSignIcon
 													className="size-4 text-primary"
 													variant="solid"
