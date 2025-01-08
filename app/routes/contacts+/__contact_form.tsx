@@ -520,17 +520,52 @@ export function ContactForm({
 	const checkInField = useInputControl(fields.checkIn)
 	const customFields = fields.customFields.getFieldList()
 
+	useEffect(() => {
+		const listener = (e: Event) => {
+			const target = e.target as HTMLInputElement | HTMLTextAreaElement
+			target.classList.remove('border', 'animate-border-pulse-green')
+		}
+
+		const inputs = document.querySelectorAll(
+			`#${form.id} input, #${form.id} textarea`,
+		)
+		inputs.forEach(i => {
+			i.addEventListener('change', listener)
+		})
+
+		return () => {
+			inputs.forEach(i => {
+				i.removeEventListener('change', listener)
+			})
+		}
+	}, [form])
+
 	function populateFormFromMatches(matches: ParseTextMatch[]) {
+		console.log('matches', matches)
+		const customFieldIdLabels = customFields.map(cf => {
+			const fieldMeta = cf.getFieldset()
+			return {
+				id: cf.id,
+				label: fieldMeta.label.value ?? '',
+			}
+		})
 		matches.forEach(match => {
 			const fieldNameKey = match.fieldName as keyof typeof fields
 			const matchingFieldId = match.customFieldId
-				? customFields.find(cf => cf.name === match.fieldName)?.id
+				? customFieldIdLabels.find(
+						cf => cf.label.toLowerCase() === match.fieldName,
+					)?.id
 				: fields[fieldNameKey]?.id
 			if (matchingFieldId) {
-				const input = document.querySelector(`#${matchingFieldId}`) as
-					| (HTMLInputElement | HTMLTextAreaElement)
-					| null
-				if (input) input.value = match.value
+				const input = document.getElementById(
+					match.customFieldId
+						? `${matchingFieldId}.customField.value`
+						: matchingFieldId,
+				) as (HTMLInputElement | HTMLTextAreaElement) | null
+				if (input) {
+					input.value = match.value
+					input.classList.add('border', 'animate-border-pulse-green')
+				}
 			}
 		})
 	}

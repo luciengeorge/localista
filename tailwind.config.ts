@@ -58,6 +58,9 @@ export default {
 					DEFAULT: 'hsl(var(--secondary-600))',
 					foreground: 'hsl(var(--foreground))',
 				},
+				success: {
+					DEFAULT: 'hsl(var(--destructive))',
+				},
 				destructive: {
 					'600': 'hsl(var(--destructive-600))',
 					DEFAULT: 'hsl(var(--destructive))',
@@ -191,6 +194,14 @@ export default {
 							},
 							'100%': {
 								borderColor: 'hsl(var(--primary-300))',
+							},
+						},
+						'border-pulse-green': {
+							'0%': {
+								borderColor: 'hsl(var(--primary-300))',
+							},
+							'100%': {
+								borderColor: 'hsl(var(--success))',
 							},
 						},
 					},
