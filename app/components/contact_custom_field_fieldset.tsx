@@ -52,7 +52,12 @@ export function ContactCustomFieldFieldset({
 	return (
 		<fieldset {...getFieldsetProps(config)}>
 			{existingCustomField ? (
-				<input {...getInputProps(customField.id, {type: 'hidden'})} />
+				<input
+					{...getInputProps(customField.id, {
+						type: 'hidden',
+					})}
+					key={customField.id.key}
+				/>
 			) : null}
 			{existingContactCustomField ? (
 				<input

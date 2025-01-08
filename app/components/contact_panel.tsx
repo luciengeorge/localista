@@ -17,15 +17,16 @@ export function ContactPanel({
 	const [editParam] = useQueryState('edit', parseAsBoolean)
 	const [newParam] = useQueryState('new', parseAsBoolean)
 	const [page] = useQueryState('page', parseAsInteger.withDefault(1))
+	const [query] = useQueryState('q')
 	const navigate = useNavigate()
 
 	const onOpenChange = useCallback(
 		(open: boolean) => {
 			if (!open) {
-				navigate(serialize({contactId: null, edit: null, new: null, page}))
+				navigate(serialize({page, q: query}))
 			}
 		},
-		[navigate, page],
+		[navigate, page, query],
 	)
 
 	return (
