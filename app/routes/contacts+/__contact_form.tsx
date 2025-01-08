@@ -396,6 +396,7 @@ export const action = serverOnly$(async function ({
 			)
 		})
 		.catch(async e => {
+			console.log(e)
 			setAppsignalError(e)
 			throw data({status: 'error', result: submission.reply()} as const, {
 				status: 500,
