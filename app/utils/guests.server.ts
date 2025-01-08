@@ -13,15 +13,16 @@ export async function getGuests({
 	searchQuery?: string | null
 	tab?: z.infer<typeof TabsSchema>
 }) {
+	const query = searchQuery?.split(' ').join(' & ')
 	const filter = {
-		...(searchQuery
+		...(query
 			? {
 					contact: {
 						OR: [
-							{firstName: {search: searchQuery}},
-							{lastName: {search: searchQuery}},
-							{email: {search: searchQuery}},
-							{instagramHandle: {search: searchQuery}},
+							{firstName: {search: query}},
+							{lastName: {search: query}},
+							{email: {search: query}},
+							{instagramHandle: {search: query}},
 						],
 					},
 				}
