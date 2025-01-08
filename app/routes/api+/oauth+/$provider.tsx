@@ -9,6 +9,7 @@ import { requireUser } from '~/utils/auth.server'
 
 export async function loader({ request }: LoaderFunctionArgs) {
 	await requireUser(request);
+	console.log(request);
 	return redirect('/settings/integrations');
 };
 
@@ -25,10 +26,10 @@ export async function action({ request }: ActionFunctionArgs) {
 			settings: {
 				unified_apis: ['crm'],
 				sandbox_mode: process.env.NODE_ENV === 'development',
+				isolation_mode: true,
 			},
 		},
 	};
-	console.log(params);
 
 	const { data } = await apiDeck.vault.sessionsCreate(params);
 	return json(data);
