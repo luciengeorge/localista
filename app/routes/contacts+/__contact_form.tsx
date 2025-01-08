@@ -30,13 +30,14 @@ import {
 import {AnimatePresence, motion} from 'framer-motion'
 import {ParseError, parsePhoneNumber} from 'libphonenumber-js/min'
 import {parseAsBoolean, useQueryState} from 'nuqs'
-import {useEffect, useId} from 'react'
+import {useEffect, useId, useState} from 'react'
 import {isValidPhoneNumber} from 'react-phone-number-input'
 import 'react-phone-number-input/style.css'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
 
+import pluralize from 'pluralize'
 import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
 import {ContactAvatar} from '~/components/contact_avatar'
@@ -520,15 +521,20 @@ export function ContactForm({
 	const checkInField = useInputControl(fields.checkIn)
 	const customFields = fields.customFields.getFieldList()
 
+	const [fieldsAutoFilledCount, setFieldsAutoFilledCount] = useState(0)
+
 	useEffect(() => {
 		const listener = (e: Event) => {
 			const target = e.target as HTMLInputElement | HTMLTextAreaElement
 			target.classList.remove('border', 'animate-border-pulse-green')
+			setFieldsAutoFilledCount(count => Math.max(count - 1, 0))
 		}
 
 		const inputs = document.querySelectorAll(
 			`#${form.id} input, #${form.id} textarea`,
 		)
+
+		console.log(inputs)
 		inputs.forEach(i => {
 			i.addEventListener('change', listener)
 		})
@@ -541,7 +547,7 @@ export function ContactForm({
 	}, [form])
 
 	function populateFormFromMatches(matches: ParseTextMatch[]) {
-		console.log('matches', matches)
+		let localFieldAutoFilledCount = 0
 		const customFieldIdLabels = customFields.map(cf => {
 			const fieldMeta = cf.getFieldset()
 			return {
@@ -565,9 +571,11 @@ export function ContactForm({
 				if (input) {
 					input.value = match.value
 					input.classList.add('border', 'animate-border-pulse-green')
+					localFieldAutoFilledCount++
 				}
 			}
 		})
+		setFieldsAutoFilledCount(localFieldAutoFilledCount)
 	}
 
 	useEffect(() => {
@@ -712,6 +720,15 @@ export function ContactForm({
 					)}
 					<ContactOCRScanner onMatches={populateFormFromMatches} />
 				</div>
+				{fieldsAutoFilledCount > 0 ? (
+					<p className="text-sm">
+						<span className="text-success">
+							{fieldsAutoFilledCount}{' '}
+							{pluralize('field', fieldsAutoFilledCount)}
+						</span>{' '}
+						auto filled from scan
+					</p>
+				) : null}
 				<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
 					<Field
 						inputProps={{

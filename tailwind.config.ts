@@ -59,7 +59,7 @@ export default {
 					foreground: 'hsl(var(--foreground))',
 				},
 				success: {
-					DEFAULT: 'hsl(var(--destructive))',
+					DEFAULT: 'hsl(var(--success))',
 				},
 				destructive: {
 					'600': 'hsl(var(--destructive-600))',
@@ -211,6 +211,7 @@ export default {
 						'slide-top': 'slide-top 0.3s ease-out',
 						'bg-pulse': 'bg-pulse 1.5s infinite alternate',
 						'border-pulse': 'border-pulse 1s infinite alternate',
+						'border-pulse-green': 'border-pulse-green 1s infinite alternate',
 					},
 				},
 			},

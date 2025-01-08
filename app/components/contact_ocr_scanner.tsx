@@ -1,4 +1,5 @@
 import {Camera01Icon} from '@hugeicons/react'
+import {ScanLineIcon} from 'lucide-react'
 import pluralize from 'pluralize'
 import {useCallback, useEffect, useRef, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
@@ -174,7 +175,7 @@ export function ContactOCRScanner({
 				className="px-0"
 				onClick={() => setOpen(true)}
 			>
-				<Camera01Icon className="size-6 h-auto aspect-square text-primary" />
+				<ScanLineIcon className="size-8 h-auto aspect-square text-primary" />
 			</Button>
 			<Sheet
 				open={open}
