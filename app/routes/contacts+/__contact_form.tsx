@@ -161,7 +161,6 @@ export const action = serverOnly$(async function ({
 	const formData = await validatePostRequest(request)
 	const referrerRoute = getReferrerRoute(request)
 	const contactId = params.id
-	console.log({contactId})
 	const submission = await parseWithZod(formData, {
 		schema: ContactFormSchema.transform(async (data, ctx) => {
 			const event = data.eventId
