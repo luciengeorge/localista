@@ -7,7 +7,7 @@ import {
 import { Apideck } from '@apideck/node'
 import { requireUser } from '~/utils/auth.server'
 
-export async function loader({ request, params }: LoaderFunctionArgs) {
+export async function loader({ request }: LoaderFunctionArgs) {
 	await requireUser(request);
 	return redirect('/settings/integrations');
 };
@@ -28,6 +28,7 @@ export async function action({ request }: ActionFunctionArgs) {
 			},
 		},
 	};
+	console.log(params);
 
 	const { data } = await apiDeck.vault.sessionsCreate(params);
 	return json(data);

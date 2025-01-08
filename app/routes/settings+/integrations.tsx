@@ -21,6 +21,7 @@ import {
 } from '~/components/provider_connection_form.tsx'
 import { requireUser } from '~/utils/auth.server.ts'
 import { prisma } from '~/utils/db.server.ts'
+import { useState } from 'react'
 
 export const icons = {
 	instagram: InstagramIcon,
@@ -110,9 +111,8 @@ export async function loader({ request }: LoaderFunctionArgs) {
 	if (data.length) {
 		missingProviders = missingProviders.filter(provider => {
 			if (provider !== SALESFORCE_PROVIDER_NAME && provider !== HUBSPOT_PROVIDER_NAME) return true;
-			return !data.some(connexion => connexion.service_id === provider);
+			return !data.some(connexion => connexion.service_id === provider && connexion.state === 'callable');
 		})
-		console.log(missingProviders);
 	}
 
 	const connectionsAsArray = data.map(connection => ({ id: connection.id, providerName: connection.service_id, state: connection.state })).concat([
@@ -135,7 +135,6 @@ export async function loader({ request }: LoaderFunctionArgs) {
 			]
 			: []),
 	])
-	console.log(connectionsAsArray);
 
 	return {
 		clientWithCustomerIo,
@@ -146,16 +145,19 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
 export default function SettingsIndex() {
 	const { connections, missingProviders } = useLoaderData<typeof loader>()
+	const [sessionToken, setIsSessionToken] = useState<string | null>(null);
+
+	const onUpdateSessionToken = (value: string) => setIsSessionToken(value);
 
 	return (
 		<div className="w-full">
 			<H1>Integrations</H1>
 			<div className="flex flex-col w-full gap-3">
 				{connections.map(connection => (
-					<Connection key={connection.id} connection={connection} />
+					<Connection key={connection.id} connection={connection} sessionToken={sessionToken} />
 				))}
 				{missingProviders.map(providerName => (
-					<MissingProvider key={providerName} provider={providerName} />
+					<MissingProvider key={providerName} provider={providerName} sessionToken={sessionToken} onUpdateSessionToken={onUpdateSessionToken} />
 				))}
 			</div>
 		</div>

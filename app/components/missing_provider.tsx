@@ -15,7 +15,7 @@ import {
 import { Card, CardContent, CardHeader } from './ui/card'
 
 
-export function MissingProvider({ provider }: { provider: string }) {
+export function MissingProvider({ provider, sessionToken, onUpdateSessionToken }: { provider: string, sessionToken: string | null, onUpdateSessionToken: () => unknown }) {
 	const providerName = ProviderNameSchema.parse(provider)
 	const Icon = icons[providerName] as React.ComponentType<
 		React.SVGProps<SVGSVGElement>
@@ -56,8 +56,8 @@ export function MissingProvider({ provider }: { provider: string }) {
 						/>
 					))
 					.with(CUSTOMER_IO_PROVIDER_NAME, () => <CustomerIoOnboarding />)
-					.with(SALESFORCE_PROVIDER_NAME, () => < OauthApideckIntegration provider={SALESFORCE_PROVIDER_NAME} />)
-					.with(HUBSPOT_PROVIDER_NAME, () => <OauthApideckIntegration provider={HUBSPOT_PROVIDER_NAME} />)
+					.with(SALESFORCE_PROVIDER_NAME, () => < OauthApideckIntegration provider={SALESFORCE_PROVIDER_NAME} sessionToken={sessionToken} onUpdateSessionToken={onUpdateSessionToken} />)
+					.with(HUBSPOT_PROVIDER_NAME, () => <OauthApideckIntegration provider={HUBSPOT_PROVIDER_NAME} sessionToken={sessionToken} onUpdateSessionToken={onUpdateSessionToken} />)
 					.otherwise(() => (
 						<div className="h-9 px-4 py-2 flex items-center justify-center">
 							<span className="italic text-gray-400">Coming soon...</span>

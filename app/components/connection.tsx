@@ -1,17 +1,21 @@
-import {CheckmarkBadge01Icon, type HugeiconsProps} from '@hugeicons/react'
-import {useSpinDelay} from 'spin-delay'
-import {icons, type LoaderReturnType} from '~/routes/settings+/integrations'
-import {cn, useIsPending} from '~/utils/misc'
-import {Form} from './forms'
-import {ProviderNameSchema} from './provider_connection_form'
-import {Spinner} from './spinner'
-import {Button} from './ui/button'
-import {Card, CardContent, CardHeader} from './ui/card'
+import { CheckmarkBadge01Icon, type HugeiconsProps } from '@hugeicons/react'
+import { ApideckVault } from '@apideck/vault-js';
+import { useSpinDelay } from 'spin-delay'
+import { icons, type LoaderReturnType } from '~/routes/settings+/integrations'
+import { cn, useIsPending } from '~/utils/misc'
+import { Form } from './forms'
+import { HUBSPOT_PROVIDER_NAME, ProviderNameSchema, SALESFORCE_PROVIDER_NAME } from './provider_connection_form'
+import { Spinner } from './spinner'
+import { Button } from './ui/button'
+import { Card, CardContent, CardHeader } from './ui/card'
+import { useMemo } from 'react'
 
 export function Connection({
 	connection,
+	sessionToken,
 }: {
 	connection: LoaderReturnType['connections'][number]
+	sessionToken: string | null
 }) {
 	const providerName = ProviderNameSchema.parse(connection.providerName)
 	const Icon = icons[providerName] as React.ComponentType<
@@ -20,6 +24,19 @@ export function Connection({
 	>
 	const isPending = useIsPending()
 	const isLoading = useSpinDelay(isPending)
+	const isProviderOauth = useMemo(() => connection.providerName === SALESFORCE_PROVIDER_NAME || connection.providerName === HUBSPOT_PROVIDER_NAME, [connection.providerName]);
+	const { open } = ApideckVault;
+
+	const onOpenModalOauth = () => {
+		if (!sessionToken) return;
+
+		const defaultVaultOptions = {
+			showConsumer: true,
+			unifiedApi: 'crm',
+			serviceId: connection.providerName,
+		};
+		open({ ...defaultVaultOptions, token: sessionToken });
+	};
 
 	return (
 		<Card className="flex items-center justify-between">
@@ -51,11 +68,17 @@ export function Connection({
 				</div>
 			</CardHeader>
 			<CardContent className="flex items-end justify-end h-full !p-2 sm:!p-6">
-				<Form method="POST" action={`/auth/${connection.providerName}/delete`}>
-					<Button type="submit" variant="link-destructive" disabled={isPending}>
-						Disconnect <Spinner active={isLoading} />
-					</Button>
-				</Form>
+				{
+					isProviderOauth ? (
+						<Button variant="link-destructive" onClick={onOpenModalOauth}>Disconnect</Button>
+					) : (
+						<Form method="POST" action={`/auth/${connection.providerName}/delete`}>
+							<Button type="submit" variant="link-destructive" disabled={isPending}>
+								Disconnect <Spinner active={isLoading} />
+							</Button>
+						</Form>
+					)
+				}
 			</CardContent>
 		</Card>
 	)
