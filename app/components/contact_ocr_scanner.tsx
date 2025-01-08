@@ -20,6 +20,7 @@ import {getDeviceMediaStream} from '~/utils/media'
 import {ScannerFrameIcon} from './icons/scanner_frame_icon'
 import {Spinner} from './spinner'
 import {Button} from './ui/button'
+import {Tooltip, TooltipContent, TooltipTrigger} from './ui/tooltip'
 
 export type ParseTextMatch = z.infer<
 	typeof AiParseTextSchema
@@ -169,14 +170,19 @@ export function ContactOCRScanner({
 
 	return (
 		<>
-			<Button
-				type="button"
-				variant="ghost"
-				className="px-0"
-				onClick={() => setOpen(true)}
-			>
-				<ScanLineIcon className="size-8 h-auto aspect-square text-primary" />
-			</Button>
+			<Tooltip>
+				<TooltipTrigger asChild>
+					<Button
+						type="button"
+						variant="ghost"
+						className="px-0"
+						onClick={() => setOpen(true)}
+					>
+						<ScanLineIcon className="size-8 h-auto aspect-square text-primary" />
+					</Button>
+				</TooltipTrigger>
+				<TooltipContent>Scan a document</TooltipContent>
+			</Tooltip>
 			<Sheet
 				open={open}
 				onOpenChange={open => {
