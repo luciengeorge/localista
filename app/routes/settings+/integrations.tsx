@@ -1,6 +1,7 @@
 import { Mail02Icon } from '@hugeicons/react'
 import { type LoaderFunctionArgs, type MetaFunction } from '@remix-run/node'
 import { useLoaderData } from '@remix-run/react'
+import { Apideck } from '@apideck/node'
 import { Connection } from '~/components/connection'
 import { H1 } from '~/components/h1'
 import { CustomerIoIcon } from '~/components/icons/customer_io_icon'
@@ -14,6 +15,8 @@ import { MissingProvider } from '~/components/missing_provider'
 import {
 	CUSTOMER_IO_PROVIDER_NAME,
 	EMAIL_PROVIDER_NAME,
+	SALESFORCE_PROVIDER_NAME,
+	HUBSPOT_PROVIDER_NAME,
 	providerNames,
 } from '~/components/provider_connection_form.tsx'
 import { requireUser } from '~/utils/auth.server.ts'
@@ -66,7 +69,10 @@ export const meta: MetaFunction<typeof loader> = ({ matches }) => {
 
 export async function loader({ request }: LoaderFunctionArgs) {
 	const { client, user } = await requireUser(request)
+	const apideck = new Apideck({ apiKey: process.env.APIDECK_API_KEY, appId: process.env.APIDECK_APP_ID, consumerId: user.id });
 
+	const { data } = await apideck.vault.connectionsAll({ configured: true })
+	console.log(data);
 	const clientWithCustomerIo = await prisma.client.findUnique({
 		where: { id: client.id },
 		select: {
@@ -101,28 +107,39 @@ export async function loader({ request }: LoaderFunctionArgs) {
 		missingProviders = missingProviders.filter(p => p !== EMAIL_PROVIDER_NAME)
 	}
 
+	if (data.length) {
+		missingProviders = missingProviders.filter(provider => {
+			if (provider !== SALESFORCE_PROVIDER_NAME && provider !== HUBSPOT_PROVIDER_NAME) return true;
+			return !data.some(connexion => connexion.service_id === provider);
+		})
+		console.log(missingProviders);
+	}
+
+	const connectionsAsArray = data.map(connection => ({ id: connection.id, providerName: connection.service_id, state: connection.state })).concat([
+		...connections,
+		...(emailAccount?.id
+			? [
+				{
+					id: emailAccount.id,
+					providerName: EMAIL_PROVIDER_NAME,
+					state: emailAccount.state,
+				},
+			]
+			: []),
+		...(clientWithCustomerIo?.customerIoEnabled
+			? [
+				{
+					id: clientWithCustomerIo.id,
+					providerName: CUSTOMER_IO_PROVIDER_NAME,
+				},
+			]
+			: []),
+	])
+	console.log(connectionsAsArray);
+
 	return {
 		clientWithCustomerIo,
-		connections: [
-			...connections,
-			...(emailAccount?.id
-				? [
-					{
-						id: emailAccount.id,
-						providerName: EMAIL_PROVIDER_NAME,
-						state: emailAccount.state,
-					},
-				]
-				: []),
-			...(clientWithCustomerIo?.customerIoEnabled
-				? [
-					{
-						id: clientWithCustomerIo.id,
-						providerName: CUSTOMER_IO_PROVIDER_NAME,
-					},
-				]
-				: []),
-		],
+		connections: connectionsAsArray,
 		missingProviders,
 	}
 }
