@@ -58,6 +58,9 @@ export default {
 					DEFAULT: 'hsl(var(--secondary-600))',
 					foreground: 'hsl(var(--foreground))',
 				},
+				success: {
+					DEFAULT: 'hsl(var(--success))',
+				},
 				destructive: {
 					'600': 'hsl(var(--destructive-600))',
 					DEFAULT: 'hsl(var(--destructive))',
@@ -193,6 +196,14 @@ export default {
 								borderColor: 'hsl(var(--primary-300))',
 							},
 						},
+						'border-pulse-green': {
+							'0%': {
+								borderColor: 'hsl(var(--primary-300))',
+							},
+							'100%': {
+								borderColor: 'hsl(var(--success))',
+							},
+						},
 					},
 					animation: {
 						'roll-reveal': 'roll-reveal 0.4s cubic-bezier(.22,1.28,.54,.99)',
@@ -200,6 +211,7 @@ export default {
 						'slide-top': 'slide-top 0.3s ease-out',
 						'bg-pulse': 'bg-pulse 1.5s infinite alternate',
 						'border-pulse': 'border-pulse 1s infinite alternate',
+						'border-pulse-green': 'border-pulse-green 1s infinite alternate',
 					},
 				},
 			},
