@@ -5,11 +5,11 @@ import {sendAppsignalError} from './appsignal.server'
 const BASE_URL =
 	process.env.NODE_ENV === 'production'
 		? 'https://email.localista.ai'
-		: 'http://localhost:3001'
+		: 'http://localhost:3000'
 const REDIRECT_URL =
 	process.env.NODE_ENV === 'production'
 		? `https://app.localista.ai/auth/email/callback`
-		: 'http://localhost:3000/auth/email/callback'
+		: 'http://localhost:3001/auth/email/callback'
 
 const AuthenticationFormLinkSchema = z.object({
 	url: z.string().url(),
