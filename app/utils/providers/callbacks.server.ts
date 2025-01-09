@@ -1,10 +1,10 @@
-import { add } from 'date-fns'
-import { type z } from 'zod'
+import {add} from 'date-fns'
+import {type z} from 'zod'
 import {
 	INSTAGRAM_PROVIDER_NAME,
 	type ProviderNameSchema,
 } from '~/components/provider_connection_form'
-import { authenticator, type CurrentUser } from '../auth.server'
+import {authenticator, type CurrentUser} from '../auth.server'
 import {
 	connectionSessionStorage,
 	type providers,
@@ -13,10 +13,10 @@ import {
 	destroyRedirectToHeader,
 	getRedirectCookieValue,
 } from '../cookies/redirect-cookie.server'
-import { redirectWithToast } from '../cookies/toast.server'
-import { prisma } from '../db.server'
-import { combineHeaders } from '../misc'
-import { getInstagramProfile } from './callbacks/instagram.server'
+import {redirectWithToast} from '../cookies/toast.server'
+import {prisma} from '../db.server'
+import {combineHeaders} from '../misc'
+import {getInstagramProfile} from './callbacks/instagram.server'
 
 export async function handleConnectionsCallback({
 	request,
@@ -34,9 +34,9 @@ export async function handleConnectionsCallback({
 }) {
 	const profile = await getProviderProfile(request, providerName, label)
 	const existingConnection = await prisma.connection.findUnique({
-		select: { userId: true },
+		select: {userId: true},
 		where: {
-			providerName_providerId: { providerName, providerId: profile.id },
+			providerName_providerId: {providerName, providerId: profile.id},
 		},
 	})
 
@@ -67,7 +67,7 @@ export async function handleConnectionsCallback({
 				accessToken: profile.accessToken,
 				refreshToken: profile.refreshToken,
 				tokenType: profile.tokenType,
-				expiresAt: add(new Date(), { seconds: profile.expiresIn }),
+				expiresAt: add(new Date(), {seconds: profile.expiresIn}),
 			},
 			select: {
 				id: true,
@@ -151,10 +151,10 @@ export async function getProviderProfile(
 		}
 		default: {
 			return authenticator
-				.authenticate(providerName, request, { throwOnError: true })
+				.authenticate(providerName, request, {throwOnError: true})
 				.catch(async () => {
 					const redirectToParam = redirectTo
-						? new URLSearchParams({ redirectTo }).toString()
+						? new URLSearchParams({redirectTo}).toString()
 						: ''
 					throw await redirectWithToast(
 						['/settings', redirectToParam].filter(Boolean).join('?'),
