@@ -30,13 +30,20 @@ import {
 import {AnimatePresence, motion} from 'framer-motion'
 import {ParseError, parsePhoneNumber} from 'libphonenumber-js/min'
 import {parseAsBoolean, useQueryState} from 'nuqs'
+import {useEffect, useState} from 'react'
 import {isValidPhoneNumber} from 'react-phone-number-input'
 import 'react-phone-number-input/style.css'
 import {useSpinDelay} from 'spin-delay'
+
+import pluralize from 'pluralize'
 import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
 import {ContactAvatar} from '~/components/contact_avatar'
 import {ContactCustomFieldFieldset} from '~/components/contact_custom_field_fieldset'
+import {
+	ContactTextScanner,
+	type ParseTextMatch,
+} from '~/components/contact_text_scanner'
 import {ErrorList, Field, Form, TextareaField} from '~/components/forms'
 import {InputErrorWrapper} from '~/components/input_error_wrapper'
 import {Label} from '~/components/label'
@@ -510,6 +517,72 @@ export function ContactForm({
 	const checkInField = useInputControl(fields.checkIn)
 	const customFields = fields.customFields.getFieldList()
 
+	const [fieldsAutoFilledCount, setFieldsAutoFilledCount] = useState(0)
+
+	useEffect(() => {
+		const listener = (e: Event) => {
+			const target = e.target as HTMLInputElement | HTMLTextAreaElement
+			target.classList.remove('border', 'animate-border-pulse-green')
+			setFieldsAutoFilledCount(count => Math.max(count - 1, 0))
+		}
+
+		const inputs = document.querySelectorAll(
+			`#${form.id} input, #${form.id} textarea`,
+		)
+
+		inputs.forEach(i => {
+			i.addEventListener('change', listener)
+		})
+
+		return () => {
+			inputs.forEach(i => {
+				i.removeEventListener('change', listener)
+			})
+		}
+	}, [form])
+
+	function populateFormFromMatches(matches: ParseTextMatch[]) {
+		let localFieldAutoFilledCount = fieldsAutoFilledCount
+		const customFieldIdLabels = customFields.map(cf => {
+			const fieldMeta = cf.getFieldset()
+			return {
+				id: cf.id,
+				label: fieldMeta.label.value ?? '',
+			}
+		})
+		matches.forEach(match => {
+			const fieldNameAsKey = match.fieldName as keyof typeof fields
+
+			const matchingFieldId = match.customFieldId
+				? customFieldIdLabels.find(
+						cf => cf.label.toLowerCase() === match.fieldName,
+					)?.id
+				: fields[fieldNameAsKey]?.id
+
+			if (matchingFieldId) {
+				const input = document.getElementById(
+					match.customFieldId
+						? `${matchingFieldId}.customField.value`
+						: matchingFieldId,
+				) as (HTMLInputElement | HTMLTextAreaElement) | null
+
+				if (input) {
+					if (match.fieldName === 'phone') {
+						phoneField.change(match.value)
+					} else {
+						input.value = match.value
+					}
+
+					if (!input.classList.contains('animate-border-pulse-green')) {
+						input.classList.add('border', 'animate-border-pulse-green')
+						localFieldAutoFilledCount++
+					}
+				}
+			}
+		})
+		setFieldsAutoFilledCount(localFieldAutoFilledCount)
+	}
+
 	return (
 		<Form
 			method="POST"
@@ -531,76 +604,94 @@ export function ContactForm({
 						defaultValue={eventId}
 					/>
 				) : null}
-
-				{minimal ? null : (
-					<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
-						<div className="order-2 md:order-1">
-							<Label htmlFor={fields.preferredCommunicationChannel.id}>
-								Preferred Communication Channel
-							</Label>
-							<div className="mt-2">
-								<Select
-									onValueChange={preferredCommunicationChannelField.change}
-									value={preferredCommunicationChannelField.value}
-								>
-									<SelectTrigger
-										className={cn({
-											'!bg-[#b1d599] !border-[#62b02f] !outline-none !ring-0':
-												preferredCommunicationChannelField.value ===
-												Channel.WHATSAPP,
-											'!bg-[#f1ad93] !border-[#d25000] !outline-none !ring-0':
-												preferredCommunicationChannelField.value ===
-												Channel.EMAIL,
-											'!bg-[#eaaccd] !border-[#ca87b4] !outline-none !ring-0':
-												preferredCommunicationChannelField.value ===
-												Channel.INSTAGRAM,
-											'!bg-[#2aa8eb] !border-[#2a54eb] !outline-none !ring-0':
-												preferredCommunicationChannelField.value ===
-												Channel.TELEGRAM,
-											'!bg-[#6faed9] !border-[#0b66c2] !outline-none !ring-0':
-												preferredCommunicationChannelField.value ===
-												Channel.LINKEDIN,
-										})}
+				<div
+					className={cn(
+						'flex w-full items-center',
+						minimal ? 'justify-end' : 'justify-between',
+					)}
+				>
+					{minimal ? null : (
+						<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
+							<div className="order-2 md:order-1">
+								<Label htmlFor={fields.preferredCommunicationChannel.id}>
+									Preferred Communication Channel
+								</Label>
+								<div className="mt-2">
+									<Select
+										onValueChange={preferredCommunicationChannelField.change}
+										value={preferredCommunicationChannelField.value}
 									>
-										<SelectValue placeholder="Select a verified email to display" />
-									</SelectTrigger>
-									<SelectContent>
-										{channelValues.map(channel => (
-											<SelectItem
-												className="text-secondary-950 group"
-												value={channel}
-												key={channel}
-											>
-												<div className="flex items-center gap-4">
-													<div
-														className={cn('size-4 rounded-full', {
-															'bg-[#62b02f]': channel === Channel.WHATSAPP,
-															'bg-[#d25000]': channel === Channel.EMAIL,
-															'bg-[#ca87b4]': channel === Channel.INSTAGRAM,
-															'bg-[#2a54eb]': channel === Channel.TELEGRAM,
-															'bg-[#0b66c2]': channel === Channel.LINKEDIN,
-														})}
-													/>{' '}
-													<span className="text-secondary-950">{channel}</span>
-												</div>
-											</SelectItem>
-										))}
-									</SelectContent>
-								</Select>
+										<SelectTrigger
+											className={cn({
+												'!bg-[#b1d599] !border-[#62b02f] !outline-none !ring-0':
+													preferredCommunicationChannelField.value ===
+													Channel.WHATSAPP,
+												'!bg-[#f1ad93] !border-[#d25000] !outline-none !ring-0':
+													preferredCommunicationChannelField.value ===
+													Channel.EMAIL,
+												'!bg-[#eaaccd] !border-[#ca87b4] !outline-none !ring-0':
+													preferredCommunicationChannelField.value ===
+													Channel.INSTAGRAM,
+												'!bg-[#2aa8eb] !border-[#2a54eb] !outline-none !ring-0':
+													preferredCommunicationChannelField.value ===
+													Channel.TELEGRAM,
+												'!bg-[#6faed9] !border-[#0b66c2] !outline-none !ring-0':
+													preferredCommunicationChannelField.value ===
+													Channel.LINKEDIN,
+											})}
+										>
+											<SelectValue placeholder="Select a verified email to display" />
+										</SelectTrigger>
+										<SelectContent>
+											{channelValues.map(channel => (
+												<SelectItem
+													className="text-secondary-950 group"
+													value={channel}
+													key={channel}
+												>
+													<div className="flex items-center gap-4">
+														<div
+															className={cn('size-4 rounded-full', {
+																'bg-[#62b02f]': channel === Channel.WHATSAPP,
+																'bg-[#d25000]': channel === Channel.EMAIL,
+																'bg-[#ca87b4]': channel === Channel.INSTAGRAM,
+																'bg-[#2a54eb]': channel === Channel.TELEGRAM,
+																'bg-[#0b66c2]': channel === Channel.LINKEDIN,
+															})}
+														/>{' '}
+														<span className="text-secondary-950">
+															{channel}
+														</span>
+													</div>
+												</SelectItem>
+											))}
+										</SelectContent>
+									</Select>
+								</div>
+								<InputErrorWrapper>
+									<ErrorList
+										errors={fields.preferredCommunicationChannel.errors}
+									/>
+								</InputErrorWrapper>
 							</div>
-							<InputErrorWrapper>
-								<ErrorList
-									errors={fields.preferredCommunicationChannel.errors}
-								/>
-							</InputErrorWrapper>
+							<div className="flex items-center justify-center order-1 md:order-2">
+								{contact ? (
+									<ContactAvatar contact={contact} className="size-20" />
+								) : null}
+							</div>
 						</div>
-						<div className="flex items-center justify-center order-1 md:order-2">
-							{contact ? (
-								<ContactAvatar contact={contact} className="size-20" />
-							) : null}
-						</div>
-					</div>
-				)}
+					)}
+					<ContactTextScanner onMatches={populateFormFromMatches} />
+				</div>
+				{fieldsAutoFilledCount > 0 ? (
+					<p className="text-sm">
+						<span className="text-success">
+							{fieldsAutoFilledCount}{' '}
+							{pluralize('field', fieldsAutoFilledCount)}
+						</span>{' '}
+						auto filled from scan
+					</p>
+				) : null}
 				<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
 					<Field
 						inputProps={{
