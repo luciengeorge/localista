@@ -3,10 +3,10 @@ import {useFetcher} from '@remix-run/react'
 import {Loader2} from 'lucide-react'
 import {type FormEvent, useEffect, useRef} from 'react'
 import {
-	HUBSPOT_PROVIDER_NAME,
-	SALESFORCE_PROVIDER_NAME,
+	type HUBSPOT_PROVIDER_NAME,
+	type SALESFORCE_PROVIDER_NAME,
 } from '~/components/provider_connection_form'
-import {action} from '~/routes/api+/oauth+/$provider'
+import {type action} from '~/routes/api+/oauth+/$provider'
 import {Button} from './ui/button'
 
 export const OauthApideckIntegration = ({
@@ -41,6 +41,7 @@ export const OauthApideckIntegration = ({
 			open({...defaultVaultOptions, token: fetcher.data.session_token})
 			return
 		}
+		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [fetcher.data])
 
 	return (

@@ -49,6 +49,7 @@ export function Connection({
 				onClose: () => fetcher.load(`/api/oauth/${connection.providerName}`),
 			})
 		}
+		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [fetcher.data])
 
 	return (

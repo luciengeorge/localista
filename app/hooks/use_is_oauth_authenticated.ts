@@ -1,10 +1,10 @@
 import {useFetcher} from '@remix-run/react'
 import {useEffect, useState} from 'react'
-import {
+import type {
 	HUBSPOT_PROVIDER_NAME,
 	SALESFORCE_PROVIDER_NAME,
 } from '~/components/provider_connection_form'
-import {loader} from '~/routes/api+/oauth+/$provider'
+import {type loader} from '~/routes/api+/oauth+/$provider'
 
 export function useIsOauthAuthenticated(
 	provider: typeof SALESFORCE_PROVIDER_NAME | typeof HUBSPOT_PROVIDER_NAME,
@@ -17,6 +17,7 @@ export function useIsOauthAuthenticated(
 
 		fetcher.load(`/api/oauth/${provider}?returnType=boolean`)
 		setHasBeenFetched(false)
+		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [hasBeenFetched])
 
 	return Boolean(fetcher.data)
