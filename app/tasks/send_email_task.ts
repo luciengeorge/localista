@@ -217,6 +217,7 @@ export const sendEmailTask = task({
 				previewText,
 				accountId: event.client.defaultEmailAccount.accountId,
 			})
+			logger.info('sendEmail() response', {response})
 
 			if ('error' in response) {
 				logger.error('Email engine sendEmail() responded with an error', {

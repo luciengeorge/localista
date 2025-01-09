@@ -434,12 +434,16 @@ export async function sendEmail({
 				headers: emailHeaders,
 			}),
 		})
+		console.log({response})
 
 		const data = await response.json()
+		console.log({data})
 		const result = SendEmailSchema.parse(data)
+		console.log({result})
 
 		return result
 	} catch (error) {
+		console.error({error})
 		sendAppsignalError(error)
 		return {
 			error: 'Something went wrong',
