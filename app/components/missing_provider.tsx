@@ -14,7 +14,6 @@ import {
 } from './provider_connection_form'
 import { Card, CardContent, CardHeader } from './ui/card'
 
-
 export function MissingProvider({ provider }: { provider: string }) {
 	const providerName = ProviderNameSchema.parse(provider)
 	const Icon = icons[providerName] as React.ComponentType<

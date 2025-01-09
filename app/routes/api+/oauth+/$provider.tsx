@@ -7,9 +7,26 @@ import {
 import { Apideck } from '@apideck/node'
 import { requireUser } from '~/utils/auth.server'
 
-export async function loader({ request }: LoaderFunctionArgs) {
-	await requireUser(request);
-	console.log(request);
+export async function loader({ request, params }: LoaderFunctionArgs) {
+	const { user } = await requireUser(request);
+
+	const url = new URL(request.url);
+
+	if (url.searchParams.size) {
+		if (url.searchParams.has('returnType')) {
+			if (url.searchParams.get('returnType') === 'boolean') {
+				const apideck = new Apideck({ apiKey: process.env.APIDECK_API_KEY, appId: process.env.APIDECK_APP_ID, consumerId: user.id });
+				const { data } = await apideck.vault.connectionsOne({ unifiedApi: 'crm', serviceId: params.provider });
+
+				if (data) {
+					if (data.state === 'callable') return true;
+				}
+
+				return false;
+			}
+		}
+	}
+
 	return redirect('/settings/integrations');
 };
 
