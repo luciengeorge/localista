@@ -1,4 +1,4 @@
-export const SalesforceIcon = (props: React.SVGProps<SVGSVGElement>) => {
+export function SalesforceIcon(props: React.SVGProps<SVGSVGElement>) {
 	return (
 		<svg
 			xmlns="http://www.w3.org/2000/svg"
