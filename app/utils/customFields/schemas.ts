@@ -1,0 +1,99 @@
+import {CustomFieldDataType} from '@prisma/client'
+import {z} from 'zod'
+
+export const PossibleValueSchema = z.object({
+	value: z.string(),
+})
+
+export const CustomFieldFormDataSchema = z.union(
+	[
+		z.object({
+			datatype: z.literal(CustomFieldDataType.MONEY),
+			value: z.number().optional(),
+			currency: z.string().optional(),
+		}),
+		z.object({
+			datatype: z.literal(CustomFieldDataType.SELECT),
+			value: z.string().optional(),
+			possibleValues: z.array(PossibleValueSchema),
+		}),
+		z.object({
+			datatype: z.literal(CustomFieldDataType.DATETIME),
+			value: z.string().optional(),
+		}),
+		z.object({
+			datatype: z.literal(CustomFieldDataType.EMAIL),
+			value: z.string().email().optional(),
+		}),
+		z.object({
+			datatype: z.literal(CustomFieldDataType.URL),
+			value: z.string().url().optional(),
+		}),
+		z.object({
+			datatype: z.literal(CustomFieldDataType.NUMBER),
+			value: z.number().optional(),
+		}),
+		z.object({
+			datatype: z
+				.literal(CustomFieldDataType.TEXT)
+				.or(z.literal(CustomFieldDataType.PHONE)),
+			value: z.string().optional(),
+		}),
+		z.object({
+			datatype: z.literal(CustomFieldDataType.BOOLEAN),
+			value: z.boolean().optional(),
+		}),
+	],
+	{
+		errorMap: () => {
+			return {
+				message: 'Something went wrong',
+			}
+		},
+	},
+)
+
+export const CustomFieldFormSchema = z.object({
+	label: z.string(),
+	datatype: z.nativeEnum(CustomFieldDataType),
+	customField: CustomFieldFormDataSchema,
+})
+
+export const CustomFieldSchema = z.record(
+	z.string(),
+	z.object({datatype: z.nativeEnum(CustomFieldDataType), value: z.any()}),
+)
+
+export const CustomFieldDefaultSchema = z.object({
+	value: z.string().optional(),
+})
+
+export const CustomFieldBooleanSchema = z.object({
+	value: z.boolean().optional(),
+})
+
+export const CustomFieldMoneySchema = z.object({
+	value: z.number().optional(),
+	currency: z.string().optional(),
+})
+
+export const CustomFieldSelectSchema = z.object({
+	value: z.string().optional(),
+	possibleValues: z.array(PossibleValueSchema),
+})
+
+export const CustomFieldDateTimeSchema = z.object({
+	value: z.string().optional(),
+})
+
+export const CustomFieldNumberSchema = z.object({
+	value: z.number().optional(),
+})
+
+export const CustomFieldEmailSchema = z.object({
+	value: z.string().email().optional(),
+})
+
+export const CustomFieldUrlSchema = z.object({
+	value: z.string().url().optional(),
+})

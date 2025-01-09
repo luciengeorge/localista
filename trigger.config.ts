@@ -5,7 +5,7 @@ export default defineConfig({
 	project: 'proj_qmsoqachsngckxkmqqiq',
 	logLevel: 'log',
 	retries: {
-		enabledInDev: false,
+		enabledInDev: true,
 		default: {
 			maxAttempts: 3,
 			minTimeoutInMs: 1000,

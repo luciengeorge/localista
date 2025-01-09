@@ -54,7 +54,6 @@ import {Separator} from '~/components/ui/separator'
 import {SheetFooter} from '~/components/ui/sheet'
 import {Switch} from '~/components/ui/switch'
 import {PROD_DOMAIN} from '~/root'
-import {CustomFieldFormDataSchema} from '~/routes/customFields+'
 import {serialize as guestSerialize} from '~/routes/events+/$id+/guests'
 import {captureError} from '~/utils/appsignal.client'
 import {setAppsignalError} from '~/utils/appsignal.server'
@@ -64,6 +63,7 @@ import {
 	createToastHeaders,
 	redirectWithToast,
 } from '~/utils/cookies/toast.server'
+import {CustomFieldFormDataSchema} from '~/utils/customFields/schemas'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {
@@ -278,7 +278,7 @@ export const action = serverOnly$(async function ({
 					})
 					.filter(
 						customField =>
-							!isObjectEmpty(customField.data) && customField.data.value,
+							!isObjectEmpty(customField.data) && customField.data?.value,
 					),
 			}
 		}),
@@ -408,6 +408,7 @@ export const action = serverOnly$(async function ({
 	const pathname = referrerUrl?.pathname
 	const searchParams = referrerUrl?.searchParams
 	searchParams?.delete('edit')
+	searchParams?.delete('new')
 	const redirectUrl = [pathname, searchParams?.toString()]
 		.filter(Boolean)
 		.join('?')

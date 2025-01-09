@@ -4,7 +4,7 @@ import {
 	useForm,
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {Channel, CustomFieldDataType} from '@prisma/client'
+import {Channel} from '@prisma/client'
 import {
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
@@ -55,6 +55,7 @@ import {getDuplicates, toSentence} from '~/utils/array'
 import {requireUser} from '~/utils/auth.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {getSelectCustomFieldValues} from '~/utils/custom_field.server'
+import {CustomFieldSchema} from '~/utils/customFields/schemas'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {cn, isEmpty, isNotEmpty} from '~/utils/misc'
@@ -76,10 +77,6 @@ export const ContactSchema = z
 		tags: z.string().optional().nullable(),
 	})
 	.passthrough()
-export const CustomFieldSchema = z.record(
-	z.string(),
-	z.object({datatype: z.nativeEnum(CustomFieldDataType), value: z.any()}),
-)
 
 export const ContactsSchema = z.array(ContactSchema)
 const convertRowKeys = serverOnly$(
