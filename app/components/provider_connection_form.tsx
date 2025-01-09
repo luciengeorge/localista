@@ -1,9 +1,9 @@
-import { Form, useSearchParams } from '@remix-run/react'
-import { useSpinDelay } from 'spin-delay'
-import { z } from 'zod'
-import { Spinner } from '~/components/spinner.tsx'
-import { Button } from '~/components/ui/button.tsx'
-import { useIsPending } from '../utils/misc'
+import {Form, useSearchParams} from '@remix-run/react'
+import {useSpinDelay} from 'spin-delay'
+import {z} from 'zod'
+import {Spinner} from '~/components/spinner.tsx'
+import {Button} from '~/components/ui/button.tsx'
+import {useIsPending} from '../utils/misc'
 
 export const INSTAGRAM_PROVIDER_NAME = 'instagram'
 export const EMAIL_PROVIDER_NAME = 'email'
@@ -38,7 +38,7 @@ export function ProviderConnectionForm({
 	providerName: ProviderName
 }) {
 	const formAction = `/auth/${providerName}`
-	const isPending = useIsPending({ formAction })
+	const isPending = useIsPending({formAction})
 	const isLoading = useSpinDelay(isPending)
 	const [searchParams] = useSearchParams()
 	const redirectTo = searchParams.get('redirectTo')

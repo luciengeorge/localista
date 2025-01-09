@@ -1,38 +1,49 @@
+import {Apideck} from '@apideck/node'
 import {
 	json,
 	redirect,
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
 } from '@remix-run/node'
-import { Apideck } from '@apideck/node'
-import { requireUser } from '~/utils/auth.server'
+import {requireUser} from '~/utils/auth.server'
 
-export async function loader({ request, params }: LoaderFunctionArgs) {
-	const { user } = await requireUser(request);
+export async function loader({request, params}: LoaderFunctionArgs) {
+	const {user} = await requireUser(request)
 
-	const url = new URL(request.url);
+	const url = new URL(request.url)
 
 	if (url.searchParams.size) {
 		if (url.searchParams.has('returnType')) {
 			if (url.searchParams.get('returnType') === 'boolean') {
-				const apideck = new Apideck({ apiKey: process.env.APIDECK_API_KEY, appId: process.env.APIDECK_APP_ID, consumerId: user.id });
-				const { data } = await apideck.vault.connectionsOne({ unifiedApi: 'crm', serviceId: params.provider });
+				const apideck = new Apideck({
+					apiKey: process.env.APIDECK_API_KEY,
+					appId: process.env.APIDECK_APP_ID,
+					consumerId: user.id,
+				})
+				const {data} = await apideck.vault.connectionsOne({
+					unifiedApi: 'crm',
+					serviceId: params.provider,
+				})
 
 				if (data) {
-					if (data.state === 'callable') return true;
+					if (data.state === 'callable') return true
 				}
 
-				return false;
+				return false
 			}
 		}
 	}
 
-	return redirect('/settings/integrations');
-};
+	return redirect('/settings/integrations')
+}
 
-export async function action({ request }: ActionFunctionArgs) {
-	const { user, client } = await requireUser(request);
-	const apiDeck = new Apideck({ apiKey: process.env.APIDECK_API_KEY, appId: process.env.APIDECK_APP_ID, consumerId: user.id });
+export async function action({request}: ActionFunctionArgs) {
+	const {user, client} = await requireUser(request)
+	const apiDeck = new Apideck({
+		apiKey: process.env.APIDECK_API_KEY,
+		appId: process.env.APIDECK_APP_ID,
+		consumerId: user.id,
+	})
 	const params = {
 		session: {
 			consumer_metadata: {
@@ -46,9 +57,8 @@ export async function action({ request }: ActionFunctionArgs) {
 				isolation_mode: true,
 			},
 		},
-	};
+	}
 
-	const { data } = await apiDeck.vault.sessionsCreate(params);
-	return json(data);
-};
-
+	const {data} = await apiDeck.vault.sessionsCreate(params)
+	return json(data)
+}
