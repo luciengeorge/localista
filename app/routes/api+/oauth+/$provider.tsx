@@ -1,14 +1,15 @@
-import {Apideck} from '@apideck/node'
+import { Apideck, type UnifiedApiId, type SessionSettingsAllowActions } from '@apideck/node'
 import {
 	json,
 	redirect,
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
 } from '@remix-run/node'
-import {requireUser} from '~/utils/auth.server'
+import { requireUser } from '~/utils/auth.server'
 
-export async function loader({request, params}: LoaderFunctionArgs) {
-	const {user} = await requireUser(request)
+
+export async function loader({ request, params }: LoaderFunctionArgs) {
+	const { user } = await requireUser(request)
 
 	const url = new URL(request.url)
 
@@ -20,9 +21,9 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 					appId: process.env.APIDECK_APP_ID,
 					consumerId: user.id,
 				})
-				const {data} = await apideck.vault.connectionsOne({
+				const { data } = await apideck.vault.connectionsOne({
 					unifiedApi: 'crm',
-					serviceId: params.provider,
+					serviceId: params.provider || '',
 				})
 
 				if (data) {
@@ -37,8 +38,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	return redirect('/settings/integrations')
 }
 
-export async function action({request}: ActionFunctionArgs) {
-	const {user, client} = await requireUser(request)
+export async function action({ request }: ActionFunctionArgs) {
+	const { user, client } = await requireUser(request)
 	const apiDeck = new Apideck({
 		apiKey: process.env.APIDECK_API_KEY,
 		appId: process.env.APIDECK_APP_ID,
@@ -52,13 +53,14 @@ export async function action({request}: ActionFunctionArgs) {
 				email: user.email,
 			},
 			settings: {
-				unified_apis: ['crm'],
+				unified_apis: ["crm"] as UnifiedApiId[],
 				sandbox_mode: process.env.NODE_ENV === 'development',
 				isolation_mode: true,
+				allow_actions: ['disconnect', 'reauthorize'] as SessionSettingsAllowActions[],
 			},
 		},
 	}
 
-	const {data} = await apiDeck.vault.sessionsCreate(params)
+	const { data } = await apiDeck.vault.sessionsCreate(params)
 	return json(data)
 }

@@ -1,7 +1,9 @@
-import {z} from 'zod'
+import { z } from 'zod'
 
 export const schema = z.object({
 	NODE_ENV: z.enum(['production', 'development', 'test'] as const),
+	APIDECK_API_KEY: z.string(),
+	APIDECK_APP_ID: z.string(),
 	DATABASE_URL: z.string(),
 	DIRECT_URL: z.string(),
 	TOAST_SECRET: z.string(),
@@ -44,7 +46,7 @@ export const schema = z.object({
 
 declare global {
 	namespace NodeJS {
-		interface ProcessEnv extends z.infer<typeof schema> {}
+		interface ProcessEnv extends z.infer<typeof schema> { }
 	}
 }
 
