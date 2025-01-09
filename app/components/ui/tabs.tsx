@@ -1,5 +1,5 @@
 import * as TabsPrimitive from '@radix-ui/react-tabs'
-import {LinkProps} from '@remix-run/react'
+import {type LinkProps} from '@remix-run/react'
 import * as React from 'react'
 import {Link} from 'react-router-dom'
 import {cn} from '~/utils/misc'

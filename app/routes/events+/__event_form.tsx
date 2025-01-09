@@ -18,14 +18,14 @@ import {
 } from '@hugeicons/react'
 import {
 	FieldType,
-	Prisma,
-	PrismaClient,
 	type Address,
 	type Event,
 	type EventImage,
 	type EventImageVariant,
+	type Prisma,
+	type PrismaClient,
 } from '@prisma/client'
-import {DefaultArgs} from '@prisma/client/runtime/library'
+import {type DefaultArgs} from '@prisma/client/runtime/library'
 import {
 	unstable_createMemoryUploadHandler as createMemoryUploadHandler,
 	unstable_parseMultipartFormData as parseMultipartFormData,
