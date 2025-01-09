@@ -1,20 +1,20 @@
-import { ApideckVault } from '@apideck/vault-js'
-import { CheckmarkBadge01Icon, type HugeiconsProps } from '@hugeicons/react'
-import { useFetcher } from '@remix-run/react'
-import { useEffect, useMemo } from 'react'
-import { useSpinDelay } from 'spin-delay'
-import { type action } from '~/routes/api+/oauth+/$provider'
-import { icons, type LoaderReturnType } from '~/routes/settings+/integrations'
-import { cn, useIsPending } from '~/utils/misc'
-import { Form } from './forms'
+import {ApideckVault} from '@apideck/vault-js'
+import {CheckmarkBadge01Icon, type HugeiconsProps} from '@hugeicons/react'
+import {useFetcher} from '@remix-run/react'
+import {useEffect, useMemo} from 'react'
+import {useSpinDelay} from 'spin-delay'
+import {type action} from '~/routes/api+/oauth+/$provider'
+import {icons, type LoaderReturnType} from '~/routes/settings+/integrations'
+import {cn, useIsPending} from '~/utils/misc'
+import {Form} from './forms'
 import {
 	HUBSPOT_PROVIDER_NAME,
 	ProviderNameSchema,
 	SALESFORCE_PROVIDER_NAME,
 } from './provider_connection_form'
-import { Spinner } from './spinner'
-import { Button } from './ui/button'
-import { Card, CardContent, CardHeader } from './ui/card'
+import {Spinner} from './spinner'
+import {Button} from './ui/button'
+import {Card, CardContent, CardHeader} from './ui/card'
 
 export function Connection({
 	connection,
@@ -37,7 +37,7 @@ export function Connection({
 		[connection.providerName],
 	)
 
-	const { open } = ApideckVault
+	const {open} = ApideckVault
 
 	useEffect(() => {
 		if (fetcher.data) {

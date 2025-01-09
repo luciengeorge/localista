@@ -8,10 +8,10 @@ import {
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
 } from '@remix-run/node'
-import { requireUser } from '~/utils/auth.server'
+import {requireUser} from '~/utils/auth.server'
 
-export async function loader({ request, params }: LoaderFunctionArgs) {
-	const { user } = await requireUser(request)
+export async function loader({request, params}: LoaderFunctionArgs) {
+	const {user} = await requireUser(request)
 
 	const url = new URL(request.url)
 
@@ -23,7 +23,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
 					appId: process.env.APIDECK_APP_ID,
 					consumerId: user.id,
 				})
-				const { data } = await apideck.vault.connectionsOne({
+				const {data} = await apideck.vault.connectionsOne({
 					unifiedApi: 'crm',
 					serviceId: params.provider || '',
 				})
@@ -40,8 +40,8 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
 	return redirect('/settings/integrations')
 }
 
-export async function action({ request }: ActionFunctionArgs) {
-	const { user, client } = await requireUser(request)
+export async function action({request}: ActionFunctionArgs) {
+	const {user, client} = await requireUser(request)
 	const apiDeck = new Apideck({
 		apiKey: process.env.APIDECK_API_KEY,
 		appId: process.env.APIDECK_APP_ID,
@@ -66,6 +66,6 @@ export async function action({ request }: ActionFunctionArgs) {
 		},
 	}
 
-	const { data } = await apiDeck.vault.sessionsCreate(params)
+	const {data} = await apiDeck.vault.sessionsCreate(params)
 	return data
 }

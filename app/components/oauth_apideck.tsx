@@ -1,13 +1,13 @@
-import { ApideckVault } from '@apideck/vault-js'
-import { useFetcher } from '@remix-run/react'
-import { Loader2 } from 'lucide-react'
-import { type FormEvent, useEffect, useRef } from 'react'
+import {ApideckVault} from '@apideck/vault-js'
+import {useFetcher} from '@remix-run/react'
+import {Loader2} from 'lucide-react'
+import {type FormEvent, useEffect, useRef} from 'react'
 import {
 	HUBSPOT_PROVIDER_NAME,
 	SALESFORCE_PROVIDER_NAME,
 } from '~/components/provider_connection_form'
-import { action } from '~/routes/api+/oauth+/$provider'
-import { Button } from './ui/button'
+import {action} from '~/routes/api+/oauth+/$provider'
+import {Button} from './ui/button'
 
 export const OauthApideckIntegration = ({
 	provider,
@@ -17,7 +17,7 @@ export const OauthApideckIntegration = ({
 	const fetcher = useFetcher<typeof action>()
 	const form = useRef(null)
 
-	const { open } = ApideckVault
+	const {open} = ApideckVault
 
 	const defaultVaultOptions = {
 		showConsumer: true,
@@ -29,16 +29,16 @@ export const OauthApideckIntegration = ({
 		evt.preventDefault()
 
 		if (fetcher.data) {
-			open({ ...defaultVaultOptions, token: fetcher.data.session_token })
+			open({...defaultVaultOptions, token: fetcher.data.session_token})
 			return
 		}
 
-		fetcher.submit(form.current, { method: 'POST' })
+		fetcher.submit(form.current, {method: 'POST'})
 	}
 
 	useEffect(() => {
 		if (fetcher.data) {
-			open({ ...defaultVaultOptions, token: fetcher.data.session_token })
+			open({...defaultVaultOptions, token: fetcher.data.session_token})
 			return
 		}
 	}, [fetcher.data])
