@@ -43,12 +43,14 @@ export function ContactRow({
 	visibleColumns,
 	selectedContactIds,
 	setSelectedContactIds,
+	query,
 }: {
 	contact: EditableContact
 	page?: number
 	visibleColumns: string[]
 	selectedContactIds: string[]
 	setSelectedContactIds: React.Dispatch<React.SetStateAction<string[]>>
+	query: string | null
 }) {
 	const customFields = contact.client.customFields
 	const [open, setOpen] = useState(false)
@@ -179,14 +181,14 @@ export function ContactRow({
 							'size-5 !p-0 text-secondary-700 hover:text-primary justify-center',
 						)}
 						prefetch="intent"
-						to={serialize({contactId: contact.id, page})}
+						to={serialize({contactId: contact.id, page, q: query})}
 						preventScrollReset
 					>
 						<span className="sr-only">View</span>
 						<ArrowExpandIcon className="w-full h-full" />
 					</Link>
 					<Link
-						to={serialize({contactId: contact.id, page, edit: true})}
+						to={serialize({contactId: contact.id, page, edit: true, q: query})}
 						prefetch="intent"
 						preventScrollReset
 					>

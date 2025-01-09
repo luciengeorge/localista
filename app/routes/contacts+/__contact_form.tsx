@@ -10,6 +10,7 @@ import {AtIcon} from '@hugeicons/react'
 import {
 	Channel,
 	CustomFieldDataType,
+	Prisma,
 	type Contact,
 	type ContactCustomField,
 	type ContactImage,
@@ -22,19 +23,16 @@ import {type ActionFunctionArgs} from '@remix-run/node'
 import {
 	Link,
 	data,
-	useFetcher,
+	useActionData,
 	useLocation,
-	useNavigate,
 	useParams,
 } from '@remix-run/react'
 import {AnimatePresence, motion} from 'framer-motion'
 import {ParseError, parsePhoneNumber} from 'libphonenumber-js/min'
 import {parseAsBoolean, useQueryState} from 'nuqs'
-import {useEffect, useId, useState} from 'react'
+import {useEffect, useState} from 'react'
 import {isValidPhoneNumber} from 'react-phone-number-input'
 import 'react-phone-number-input/style.css'
-import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
-import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
 
 import pluralize from 'pluralize'
@@ -44,9 +42,9 @@ import {ContactAvatar} from '~/components/contact_avatar'
 import {ContactCustomFieldFieldset} from '~/components/contact_custom_field_fieldset'
 import {
 	ContactOCRScanner,
-	ParseTextMatch,
+	type ParseTextMatch,
 } from '~/components/contact_ocr_scanner'
-import {ErrorList, Field, TextareaField} from '~/components/forms'
+import {ErrorList, Field, Form, TextareaField} from '~/components/forms'
 import {InputErrorWrapper} from '~/components/input_error_wrapper'
 import {Label} from '~/components/label'
 import {PhoneInput} from '~/components/phone_input'
@@ -62,22 +60,28 @@ import {
 import {Separator} from '~/components/ui/separator'
 import {SheetFooter} from '~/components/ui/sheet'
 import {Switch} from '~/components/ui/switch'
+import {PROD_DOMAIN} from '~/root'
 import {CustomFieldFormDataSchema} from '~/routes/customFields+'
 import {serialize as guestSerialize} from '~/routes/events+/$id+/guests'
 import {captureError} from '~/utils/appsignal.client'
 import {setAppsignalError} from '~/utils/appsignal.server'
 import {requireUser} from '~/utils/auth.server'
 import {EmailSchema, NameSchema} from '~/utils/auth_schemas'
-import {createToastHeaders} from '~/utils/cookies/toast.server'
+import {
+	createToastHeaders,
+	redirectWithToast,
+} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {
 	cn,
 	formatDateString,
 	getEnumValues,
+	getReferrerRoute,
 	isObjectEmpty,
 	mapCustomFieldData,
 	parseCustomFieldData,
+	useIsPending,
 } from '~/utils/misc'
 import {serialize} from '.'
 
@@ -102,7 +106,6 @@ export const ContactFormSchema = z.object({
 	description: z.string().optional(),
 	customFields: z.array(CustomFieldSchema),
 	eventId: z.string().optional(),
-	contactId: z.string().optional(),
 	checkIn: z
 		.string()
 		.optional()
@@ -159,10 +162,12 @@ function getParsedPhoneNumber(phone?: string | null) {
 
 export const action = serverOnly$(async function ({
 	request,
+	params,
 }: ActionFunctionArgs) {
 	const {client} = await requireUser(request)
 	const formData = await validatePostRequest(request)
-
+	const referrerRoute = getReferrerRoute(request)
+	const contactId = params.id
 	const submission = await parseWithZod(formData, {
 		schema: ContactFormSchema.transform(async (data, ctx) => {
 			const event = data.eventId
@@ -179,9 +184,9 @@ export const action = serverOnly$(async function ({
 				})
 				return z.NEVER
 			}
-			const existingContact = data.contactId
+			const existingContact = contactId
 				? await prisma.contact.findUnique({
-						where: {id: data.contactId, clientId: client.id},
+						where: {id: contactId, clientId: client.id},
 						select: {id: true, email: true, instagramHandle: true},
 					})
 				: await prisma.contact.findFirst({
@@ -302,39 +307,27 @@ export const action = serverOnly$(async function ({
 		id,
 		customFields,
 		eventId,
-		contactId,
 		event,
 		checkIn: shouldCheckIn,
 		...rest
 	} = submission.value
-	await prisma
-		.$transaction(async tx => {
-			const contact = await tx.contact
-				.upsert({
-					where:
-						id === '__new_contact__'
-							? {clientId_email: {clientId: client.id, email: rest.email}}
-							: {id},
-					create: {
-						...rest,
-						client: {connect: {id: client.id}},
-					},
-					update: rest,
-					select: {
-						id: true,
-						preferredCommunicationChannel: true,
-					},
-				})
-				.catch(async e => {
-					throw data({status: 'error', result: submission.reply()} as const, {
-						status: 500,
-						headers: await createToastHeaders({
-							status: 'error',
-							description: e.message,
-							title: 'Error',
-						}),
-					})
-				})
+	await prisma.$transaction(async tx => {
+		try {
+			const contact = await tx.contact.upsert({
+				where:
+					id === '__new_contact__'
+						? {clientId_email: {clientId: client.id, email: rest.email}}
+						: {id},
+				create: {
+					...rest,
+					client: {connect: {id: client.id}},
+				},
+				update: rest,
+				select: {
+					id: true,
+					preferredCommunicationChannel: true,
+				},
+			})
 
 			if (contact?.id && event?.id) {
 				const guest = await tx.guest.upsert({
@@ -373,7 +366,6 @@ export const action = serverOnly$(async function ({
 					})
 				}
 			}
-
 			await Promise.all(
 				customFields.map(customField => {
 					return tx.contactCustomField.upsert({
@@ -394,33 +386,42 @@ export const action = serverOnly$(async function ({
 					})
 				}),
 			)
-		})
-		.catch(async e => {
-			console.log(e)
-			setAppsignalError(e)
-			throw data({status: 'error', result: submission.reply()} as const, {
-				status: 500,
-				headers: await createToastHeaders({
-					status: 'error',
-					description: e.message || 'An error occurred',
-					title: 'Error',
-				}),
-			})
-		})
-
-	return data(
-		{
-			status: 'success',
-			result: submission.value,
-		} as const,
-		{
-			status: 200,
-			headers: await createToastHeaders({
-				status: 'success',
-				description: `${event?.id ? 'Guest' : 'Contact'} ${id === '__new_contact__' ? 'created' : 'updated'}  successfully`,
-			}),
-		},
-	)
+		} catch (error) {
+			if (
+				error instanceof Prisma.PrismaClientKnownRequestError ||
+				error instanceof Error
+			) {
+				return data({status: 'error', result: submission.reply()} as const, {
+					status: 500,
+					headers: await createToastHeaders({
+						status: 'error',
+						description: error.message,
+						title: 'Error',
+					}),
+				})
+			}
+			setAppsignalError(error)
+			throw error
+		}
+	})
+	const referrerUrl = referrerRoute
+		? new URL(
+				referrerRoute,
+				process.env.NODE_ENV === 'production'
+					? PROD_DOMAIN
+					: 'http://localhost:3000',
+			)
+		: null
+	const pathname = referrerUrl?.pathname
+	const searchParams = referrerUrl?.searchParams
+	searchParams?.delete('edit')
+	const redirectUrl = [pathname, searchParams?.toString()]
+		.filter(Boolean)
+		.join('?')
+	return await redirectWithToast(redirectUrl, {
+		status: 'success',
+		description: `${event?.id ? 'Guest' : 'Contact'} ${id === '__new_contact__' ? 'created' : 'updated'}  successfully`,
+	})
 })
 
 export function ContactForm({
@@ -432,8 +433,7 @@ export function ContactForm({
 	clientCustomFields?: EditableContact['client']['customFields']
 	minimal?: boolean
 }) {
-	const key = useId()
-	const fetcher = useFetcher<typeof action>({key})
+	const actionData = useActionData<typeof action>()
 	const phone = getParsedPhoneNumber(contact?.phone)
 	const {pathname} = useLocation()
 	const isGuest = pathname.includes('guests')
@@ -446,15 +446,13 @@ export function ContactForm({
 	const [detailsTabParam] = useQueryState('detailsTab')
 	const [query] = useQueryState('q')
 	const [form, fields] = useForm({
-		id: contact?.id ? `contact-${contact.id}` : 'contact-new',
+		id: contact?.id ? `edit-contact-${contact.id}` : 'new-contact',
 		constraint: getZodConstraint(ContactFormSchema),
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: ContactFormSchema})
 		},
-		lastResult:
-			fetcher.data?.status === 'error' ? fetcher.data.result : undefined,
+		lastResult: actionData?.status === 'error' ? actionData.result : undefined,
 		defaultValue: {
-			contactId: contact?.id,
 			preferredCommunicationChannel:
 				contact?.preferredCommunicationChannel || Channel.EMAIL,
 			email: contact?.email,
@@ -508,12 +506,8 @@ export function ContactForm({
 		},
 	})
 
-	const isPending =
-		fetcher.state !== 'idle' &&
-		(fetcher.formAction === '/api/contacts/new' ||
-			fetcher.formAction === `/api/contacts/${contact?.id}/edit`)
+	const isPending = useIsPending()
 	const isLoading = useSpinDelay(isPending)
-	const navigate = useNavigate()
 	const channelValues = getEnumValues(Channel)
 	const phoneField = useInputControl(fields.phone)
 	const preferredCommunicationChannelField = useInputControl(
@@ -585,42 +579,8 @@ export function ContactForm({
 		setFieldsAutoFilledCount(localFieldAutoFilledCount)
 	}
 
-	useEffect(() => {
-		if (fetcher.state === 'idle' && fetcher.data?.status === 'success') {
-			if (isGuest) {
-				navigate(
-					guestSerialize({
-						tab: tabParam,
-						guestId: guestIdParam,
-						detailsTab: detailsTabParam,
-						q: query,
-					}),
-				)
-			} else {
-				navigate(
-					newParam
-						? serialize({q: query})
-						: serialize({contactId: contactIdParam, edit: null}),
-				)
-			}
-			fetcher.submit({}, {action: '/api/fetcher/reset', method: 'POST'})
-		}
-	}, [
-		contactIdParam,
-		detailsTabParam,
-		fetcher,
-		fetcher.data?.status,
-		fetcher.state,
-		guestIdParam,
-		isGuest,
-		navigate,
-		newParam,
-		query,
-		tabParam,
-	])
-
 	return (
-		<fetcher.Form
+		<Form
 			method="POST"
 			action={
 				contact?.id ? `/api/contacts/${contact.id}/edit` : '/api/contacts/new'
@@ -629,8 +589,6 @@ export function ContactForm({
 			className="flex flex-col h-full"
 		>
 			<div className="grow overflow-y-auto px-1">
-				<AuthenticityTokenInput />
-				<HoneypotInputs />
 				<input
 					{...getInputProps(fields.preferredCommunicationChannel, {
 						type: 'hidden',
@@ -640,12 +598,6 @@ export function ContactForm({
 					<input
 						{...getInputProps(fields.eventId, {type: 'hidden'})}
 						defaultValue={eventId}
-					/>
-				) : null}
-				{contact?.id ? (
-					<input
-						{...getInputProps(fields.contactId, {type: 'hidden'})}
-						defaultValue={contact.id}
 					/>
 				) : null}
 				<div
@@ -916,6 +868,6 @@ export function ContactForm({
 					</Button>
 				</div>
 			</SheetFooter>
-		</fetcher.Form>
+		</Form>
 	)
 }

@@ -375,7 +375,9 @@ export function ComboboxField({
 }: {
 	className?: string
 	labelProps: React.LabelHTMLAttributes<HTMLLabelElement>
-	inputProps: React.InputHTMLAttributes<HTMLInputElement>
+	inputProps: React.InputHTMLAttributes<HTMLInputElement> & {
+		key?: string
+	}
 	errors?: ListOfErrors
 	records: Array<ComboboxRecord>
 	errorsClassNameWrapper?: string
@@ -471,6 +473,7 @@ export function ComboboxField({
 								defaultValue={defaultValue}
 								displayValue={records => records.map(r => r?.name).join(', ')}
 								{...props}
+								key={props.key}
 							/>
 
 							<ComboboxButton className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none">
