@@ -43,7 +43,7 @@ import {ContactCustomFieldFieldset} from '~/components/contact_custom_field_fiel
 import {
 	ContactOCRScanner,
 	type ParseTextMatch,
-} from '~/components/contact_ocr_scanner'
+} from '~/components/contact_text_scanner'
 import {ErrorList, Field, Form, TextareaField} from '~/components/forms'
 import {InputErrorWrapper} from '~/components/input_error_wrapper'
 import {Label} from '~/components/label'

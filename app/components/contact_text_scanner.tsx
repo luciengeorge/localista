@@ -26,7 +26,7 @@ export type ParseTextMatch = z.infer<
 	typeof AiParseTextSchema
 >['matches'][number]
 
-export function ContactOCRScanner({
+export function ContactTextScanner({
 	onMatches,
 }: {
 	onMatches: (matches: ParseTextMatch[]) => void
