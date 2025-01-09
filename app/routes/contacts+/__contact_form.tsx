@@ -41,7 +41,7 @@ import {z} from 'zod'
 import {ContactAvatar} from '~/components/contact_avatar'
 import {ContactCustomFieldFieldset} from '~/components/contact_custom_field_fieldset'
 import {
-	ContactOCRScanner,
+	ContactTextScanner,
 	type ParseTextMatch,
 } from '~/components/contact_text_scanner'
 import {ErrorList, Field, Form, TextareaField} from '~/components/forms'
@@ -680,7 +680,7 @@ export function ContactForm({
 							</div>
 						</div>
 					)}
-					<ContactOCRScanner onMatches={populateFormFromMatches} />
+					<ContactTextScanner onMatches={populateFormFromMatches} />
 				</div>
 				{fieldsAutoFilledCount > 0 ? (
 					<p className="text-sm">
