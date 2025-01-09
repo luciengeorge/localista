@@ -25,8 +25,8 @@ import {
 	CustomFieldNumberSchema,
 	CustomFieldSelectSchema,
 	CustomFieldUrlSchema,
-} from '~/components/custom_field'
-import {type CustomFieldFormSchema} from '~/routes/customFields+'
+	type CustomFieldFormSchema,
+} from './customFields/schemas'
 
 export const formats = [
 	'MM/dd/yyyy',

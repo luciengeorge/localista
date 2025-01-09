@@ -170,7 +170,6 @@ export async function action({request}: ActionFunctionArgs) {
 	void saveEmailToDbTask.trigger({
 		messageId: response.messageId,
 		accountId: emailAccount.accountId,
-		userId: user.id,
 		test: true,
 	})
 

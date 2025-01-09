@@ -9,7 +9,6 @@ import {prisma} from '~/utils/db.server'
 import {sendEmail} from '~/utils/email_engine.server'
 import {formatAddress} from '~/utils/event_address'
 import {getEventPublicUrl} from '~/utils/misc'
-import {saveEmailToDbTask} from './save_email_to_db_task'
 
 type SendEmailTaskPayload = {
 	guestId: string
@@ -216,6 +215,9 @@ export const sendEmailTask = task({
 				html: renderedHtml,
 				previewText,
 				accountId: event.client.defaultEmailAccount.accountId,
+				headers: {
+					'X-Communication-ID': communication.id,
+				},
 			})
 			logger.info('sendEmail() response', {response})
 
@@ -235,23 +237,13 @@ export const sendEmailTask = task({
 					`email-engine sendEmail() responded with an error: ${response.error}`,
 				)
 			}
-			const result = await saveEmailToDbTask.triggerAndWait({
-				messageId: response.messageId,
-				accountId: event.client.defaultEmailAccount.accountId,
-				userId: user.id,
-			})
-			if (!result.ok || !result.output) {
-				throw new Error(
-					`child task save-email-to-db failed, result: ${JSON.stringify(result)}`,
-				)
-			}
 
 			await prisma.communication.update({
 				where: {
 					id: communication.id,
 				},
 				data: {
-					messageId: result.output.id,
+					messageId: response.messageId,
 					body: renderedHtml,
 					rawBody,
 					subject,

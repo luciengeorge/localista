@@ -117,6 +117,20 @@ const EmailParticipantSchema = z.object({
 	address: z.string(),
 })
 
+const MessageSentWebhookSchema = z.object({
+	account: z.string(),
+	event: z.literal('messageSent'),
+	date: z.string().datetime(),
+	data: z.object({
+		messageId: z.string(),
+		response: z.string(),
+		envelope: z.object({
+			from: z.string(),
+			to: z.array(z.string()),
+		}),
+	}),
+})
+
 export const NewMessageWebhookSchema = z.object({
 	serviceUrl: z.string().url(),
 	account: z.string(),
@@ -147,8 +161,8 @@ export const NewMessageWebhookSchema = z.object({
 		text: z.object({
 			id: z.string(),
 			encodedSize: z.object({
-				plain: z.number().int().positive(),
-				html: z.number().int().positive(),
+				plain: z.number().int().nonnegative().optional(),
+				html: z.number().int().nonnegative().optional(),
 			}),
 			plain: z.string(),
 			html: z.string(),
@@ -292,8 +306,8 @@ const MessageInfoSchema = z.object({
 	text: z.object({
 		id: z.string(),
 		encodedSize: z.object({
-			plain: z.number().nonnegative().optional(),
-			html: z.number().nonnegative().optional(),
+			plain: z.number().int().nonnegative().optional(),
+			html: z.number().int().nonnegative().optional(),
 		}),
 	}),
 })
@@ -307,11 +321,39 @@ const MessageSearchSchema = z.object({
 	messages: z.array(MessageInfoSchema),
 })
 
+const MessageDetailsSchema = z.object({
+	id: z.string(),
+	uid: z.number(),
+	path: z.string(),
+	emailId: z.string(),
+	threadId: z.string(),
+	date: z.string().datetime(),
+	flags: z.array(z.string()),
+	labels: z.array(z.string()),
+	size: z.number(),
+	from: EmailParticipantSchema,
+	replyTo: z.array(EmailParticipantSchema),
+	sender: EmailParticipantSchema,
+	to: z.array(EmailParticipantSchema),
+	messageId: z.string(),
+	headers: z.record(z.string(), z.any()),
+	text: z.object({
+		id: z.string(),
+		encodedSize: z.object({
+			plain: z.number().int().nonnegative().optional(),
+			html: z.number().int().nonnegative().optional(),
+		}),
+	}),
+	specialUse: z.string().optional(),
+	messageSpecialUse: z.string().optional(),
+})
+
 export const EmailEngineWebhookSchema = z.discriminatedUnion('event', [
 	NewMessageWebhookSchema,
 	MessageUpdatedWebhookSchema,
 	MessageDeletedWebhookSchema,
 	TrackOpenWebhookSchema,
+	MessageSentWebhookSchema,
 ])
 
 export async function generateAuthenticationLink() {
@@ -370,6 +412,7 @@ export async function sendEmail({
 	html,
 	previewText,
 	attachments,
+	headers,
 }: {
 	accountId: string
 	from: z.infer<typeof EmailParticipantSchema>
@@ -387,6 +430,7 @@ export async function sendEmail({
 		encoding?: 'base64'
 		reference?: boolean
 	}[]
+	headers?: Record<string, string>
 }) {
 	try {
 		const hasCalendarAttachment = attachments?.some(att =>
@@ -395,6 +439,7 @@ export async function sendEmail({
 
 		const emailHeaders = {
 			'X-Auto-Response-Suppress': 'OOF',
+			...headers,
 			...(hasCalendarAttachment
 				? {
 						'Content-Type': 'multipart/mixed; boundary="----=_Part_0"',
@@ -434,12 +479,9 @@ export async function sendEmail({
 				headers: emailHeaders,
 			}),
 		})
-		console.log({response})
 
 		const data = await response.json()
-		console.log({data})
 		const result = SendEmailSchema.parse(data)
-		console.log({result})
 
 		return result
 	} catch (error) {
@@ -473,7 +515,7 @@ export async function deleteAccount(providerId: string) {
 	}
 }
 
-export async function getEmailInfo({
+export async function searchMessages({
 	accountId,
 	messageId,
 }: {
@@ -510,8 +552,39 @@ export async function getEmailInfo({
 		console.log('getEmailInfo response data:', parsedData)
 		return parsedData
 	} catch (error) {
-		console.error('email_engine getEmailInfo() error:', error)
+		console.error('email_engine searchMessages() error:', error)
 		sendAppsignalError(error)
 		return {messages: [], total: 0, page: 0, pages: 0}
+	}
+}
+
+export async function getEmailInfo({
+	messageId,
+	accountId,
+}: {
+	messageId: string
+	accountId: string
+}) {
+	try {
+		const response = await fetch(
+			`${BASE_URL}/v1/account/${accountId}/message/${messageId}`,
+			{
+				headers: {
+					Authorization: `Bearer ${process.env.EMAIL_ENGINE_TOKEN}`,
+				},
+			},
+		)
+		if (!response.ok) throw new Error(JSON.stringify(response))
+
+		const data = await response.json()
+		const parsedData = MessageDetailsSchema.safeParse(data)
+		if (!parsedData.success) {
+			return null
+		}
+		return parsedData.data
+	} catch (error) {
+		console.error('email_engine searchMessages() error:', error)
+		sendAppsignalError(error)
+		return null
 	}
 }

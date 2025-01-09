@@ -1,7 +1,8 @@
 import {task} from '@trigger.dev/sdk/v3'
+import {z} from 'zod'
 import {sendAppsignalError} from '~/utils/appsignal.server'
 import {prisma} from '~/utils/db.server'
-import {fetchAccount, getEmailInfo} from '~/utils/email_engine.server'
+import {getEmailInfo, searchMessages} from '~/utils/email_engine.server'
 
 export const saveEmailToDbTask = task({
 	id: 'save-email-to-db',
@@ -12,41 +13,26 @@ export const saveEmailToDbTask = task({
 	run: async ({
 		messageId,
 		accountId,
-		userId,
 		test = false,
 	}: {
 		messageId: string
 		accountId: string
-		userId: string
 		test?: boolean
 	}) => {
 		try {
-			const response = await getEmailInfo({messageId, accountId})
+			const response = await searchMessages({messageId, accountId})
 			const email = response.messages[0]
 
 			if (!email) {
 				throw new Error(`Failed retrieving email with id ${messageId}`)
 			}
 
-			let emailAccount = await prisma.emailAccount.findUnique({
+			const emailAccount = await prisma.emailAccount.findUnique({
 				where: {
 					accountId,
 				},
 				select: {id: true},
 			})
-			if (!emailAccount) {
-				const emailEngineAccount = await fetchAccount(accountId)
-				emailAccount = emailEngineAccount
-					? await prisma.emailAccount.create({
-							data: {
-								accountId: emailEngineAccount.account,
-								email: emailEngineAccount.email,
-								type: emailEngineAccount.type,
-								userId,
-							},
-						})
-					: null
-			}
 			if (!emailAccount) {
 				throw new Error(`Failed retrieving email account with id ${accountId}`)
 			}
@@ -78,7 +64,29 @@ export const saveEmailToDbTask = task({
 				select: {id: true},
 			})
 
-			return emailRecord
+			const messageDetails = await getEmailInfo({
+				accountId,
+				messageId: email.id,
+			})
+			const communicationId = messageDetails?.headers['x-communication-id']
+			if (!communicationId) {
+				throw new Error('Communication ID not found')
+			}
+			const parsedCommunicationId = z
+				.array(z.string())
+				.safeParse(communicationId)
+			if (!parsedCommunicationId.success) {
+				throw new Error(parsedCommunicationId.error.errors.join(','))
+			}
+
+			await prisma.communication.update({
+				where: {
+					id: parsedCommunicationId.data[0],
+				},
+				data: {
+					messageId: emailRecord.id,
+				},
+			})
 		} catch (error) {
 			sendAppsignalError(error)
 			throw error

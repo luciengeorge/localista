@@ -3,9 +3,11 @@ import {task} from '@trigger.dev/sdk/v3'
 import {camelCase, capitalCase} from 'change-case'
 import parsecurrency from 'parsecurrency'
 import {type z} from 'zod'
-import {type CustomFieldSchema} from '~/routes/contacts+/import'
-import {type PossibleValueSchema} from '~/routes/customFields+'
 import {getCode} from '~/utils/currencies'
+import {
+	type CustomFieldSchema,
+	type PossibleValueSchema,
+} from '~/utils/customFields/schemas'
 import {prisma} from '~/utils/db.server'
 
 export interface RunProps {

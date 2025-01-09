@@ -10,7 +10,7 @@ import {type z} from 'zod'
 import {
 	type CustomFieldFormSchema,
 	type PossibleValueSchema,
-} from '~/routes/customFields+'
+} from '~/utils/customFields/schemas'
 import {Field} from './forms'
 
 export function PossibleValuesFieldset({
