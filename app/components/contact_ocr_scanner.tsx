@@ -65,7 +65,7 @@ export function ContactOCRScanner({
 						setImageUrl('')
 						setOpen(false)
 						res(
-							`Document scanned successfully, ${data.matches.length} ${pluralize('field', data.matches.length)} found`,
+							`Document scanned successfully, ${data.matches.length} ${pluralize('field', data.matches.length)} auto filled`,
 						)
 					} else {
 						setImageUrl('')

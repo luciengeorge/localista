@@ -541,7 +541,7 @@ export function ContactForm({
 	}, [form])
 
 	function populateFormFromMatches(matches: ParseTextMatch[]) {
-		let localFieldAutoFilledCount = 0
+		let localFieldAutoFilledCount = fieldsAutoFilledCount
 		const customFieldIdLabels = customFields.map(cf => {
 			const fieldMeta = cf.getFieldset()
 			return {
@@ -571,8 +571,11 @@ export function ContactForm({
 					} else {
 						input.value = match.value
 					}
-					input.classList.add('border', 'animate-border-pulse-green')
-					localFieldAutoFilledCount++
+
+					if (!input.classList.contains('animate-border-pulse-green')) {
+						input.classList.add('border', 'animate-border-pulse-green')
+						localFieldAutoFilledCount++
+					}
 				}
 			}
 		})
