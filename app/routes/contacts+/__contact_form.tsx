@@ -82,6 +82,7 @@ import {
 	parseCustomFieldData,
 	useIsPending,
 } from '~/utils/misc'
+import {getData} from '~/utils/response.server'
 import {serialize} from '.'
 
 export const CustomFieldSchema = z.object({
@@ -166,254 +167,6 @@ export const action = serverOnly$(async function ({
 	const {client} = await requireUser(request)
 	const formData = await validatePostRequest(request)
 	const referrerRoute = getReferrerRoute(request)
-	const contactId = params.id
-	const submission = await parseWithZod(formData, {
-		schema: ContactFormSchema.transform(async (data, ctx) => {
-			const event = data.eventId
-				? await prisma.event.findUnique({
-						where: {id: data.eventId, clientId: client.id},
-						select: {id: true, clientId: true},
-					})
-				: null
-			if (data.eventId && !event) {
-				ctx.addIssue({
-					path: [''],
-					message: 'Event not found',
-					code: z.ZodIssueCode.custom,
-				})
-				return z.NEVER
-			}
-			const existingContact = contactId
-				? await prisma.contact.findUnique({
-						where: {id: contactId, clientId: client.id},
-						select: {id: true, email: true, instagramHandle: true},
-					})
-				: await prisma.contact.findFirst({
-						where: {
-							clientId: client.id,
-							OR: [
-								{email: data.email},
-								{
-									instagramHandle: data.instagramHandle || null,
-									NOT: {instagramHandle: null},
-								},
-							],
-						},
-						select: {
-							id: true,
-							email: true,
-							instagramHandle: true,
-						},
-					})
-			if (data.phone && !isValidPhoneNumber(data.phone)) {
-				ctx.addIssue({
-					path: ['phone'],
-					message: 'Invalid phone number',
-					code: z.ZodIssueCode.custom,
-				})
-			}
-			data.customFields.forEach((field, index) => {
-				const customField = field.customField
-				switch (customField.datatype) {
-					case CustomFieldDataType.MONEY: {
-						if (customField.value && !customField.currency) {
-							ctx.addIssue({
-								path: ['customFields', index, 'customField', 'currency'],
-								message: 'Currency is required for money fields.',
-								code: z.ZodIssueCode.custom,
-							})
-							return z.NEVER
-						}
-						if (!customField.value && customField.currency) {
-							ctx.addIssue({
-								path: ['customFields', index, 'customField', 'value'],
-								message: 'Default value is required for money fields.',
-								code: z.ZodIssueCode.custom,
-							})
-							return z.NEVER
-						}
-						break
-					}
-					case CustomFieldDataType.SELECT: {
-						if (
-							customField.possibleValues &&
-							customField.possibleValues.length < 1
-						) {
-							ctx.addIssue({
-								path: ['customFields', index, 'customField', 'possibleValues'],
-								message: 'Select fields require at least one possible value.',
-								code: z.ZodIssueCode.custom,
-							})
-							return z.NEVER
-						}
-						// if (
-						// 	customField.value &&
-						// 	!customField.possibleValues?.find(
-						// 		pv => pv.value === customField.value,
-						// 	)
-						// ) {
-						// 	ctx.addIssue({
-						// 		path: ['customFields', index, 'customField', 'value'],
-						// 		message:
-						// 			'The default value must be one of the possible values.',
-						// 		code: z.ZodIssueCode.custom,
-						// 	})
-						// 	return z.NEVER
-						// }
-						break
-					}
-				}
-			})
-
-			return {
-				...data,
-				event,
-				description: data.description || '',
-				instagramHandle: data.instagramHandle?.startsWith('@')
-					? data.instagramHandle.substring(1)
-					: data.instagramHandle,
-				id: existingContact?.id || '__new_contact__',
-				customFields: data.customFields
-					.map(customField => {
-						const customFieldData = mapCustomFieldData(customField.customField)
-						return {
-							id: customField.id,
-							contactCustomFieldId: customField.contactCustomFieldId,
-							data: customFieldData,
-						}
-					})
-					.filter(
-						customField =>
-							!isObjectEmpty(customField.data) && customField.data?.value,
-					),
-			}
-		}),
-		async: true,
-	})
-
-	if (submission.status !== 'success') {
-		return data(
-			{
-				status: 'error',
-				result: submission.reply(),
-			} as const,
-			{
-				status: submission.status === 'error' ? 400 : 200,
-			},
-		)
-	}
-	const {
-		id,
-		customFields,
-		eventId,
-		event,
-		checkIn: shouldCheckIn,
-		...rest
-	} = submission.value
-
-	const {status: prismaStatus, error: prismaError} = await prisma.$transaction(
-		async tx => {
-			try {
-				const contact = await tx.contact.upsert({
-					where:
-						id === '__new_contact__'
-							? {clientId_email: {clientId: client.id, email: rest.email}}
-							: {id},
-					create: {
-						...rest,
-						client: {connect: {id: client.id}},
-					},
-					update: rest,
-					select: {
-						id: true,
-						preferredCommunicationChannel: true,
-					},
-				})
-
-				if (contact?.id && event?.id) {
-					const guest = await tx.guest.upsert({
-						where: {
-							eventId_contactId: {
-								eventId: event.id,
-								contactId: contact.id,
-							},
-						},
-						create: {
-							contactId: contact.id,
-							eventId: event.id,
-							channel: Channel.EMAIL,
-						},
-						update: {
-							channel: Channel.EMAIL,
-						},
-						select: {
-							id: true,
-							eventCheckIns: {select: {checkedInAt: true, checkedOutAt: true}},
-						},
-					})
-					const existingCheckIn = shouldCheckIn
-						? guest.eventCheckIns.find(
-								checkIn => checkIn.checkedInAt && !checkIn.checkedOutAt,
-							)
-						: null
-					if (shouldCheckIn && !existingCheckIn) {
-						await tx.eventCheckIn.create({
-							data: {
-								guestId: guest.id,
-								eventId: event.id,
-								checkedInAt: new Date(),
-								checkedOutAt: null,
-							},
-						})
-					}
-				}
-				await Promise.all(
-					customFields.map(customField => {
-						return tx.contactCustomField.upsert({
-							where: {
-								customFieldId_contactId: {
-									customFieldId: customField.id,
-									contactId: contact.id,
-								},
-							},
-							create: {
-								customFieldId: customField.id,
-								data: customField.data,
-								contactId: contact.id,
-							},
-							update: {
-								data: customField.data,
-							},
-						})
-					}),
-				)
-				return {prismaContactId: contact.id, status: 'success', error: null}
-			} catch (error) {
-				if (
-					error instanceof Prisma.PrismaClientKnownRequestError ||
-					error instanceof Error
-				) {
-					return {prismaContactId: null, status: 'error', error}
-				}
-				setAppsignalError(error)
-				throw error
-			}
-		},
-	)
-
-	if (prismaStatus !== 'success') {
-		console.error(prismaError?.message)
-		return data({status: 'error', result: submission.reply()} as const, {
-			status: 500,
-			headers: await createToastHeaders({
-				status: 'error',
-				description: prismaError?.message ?? '',
-				title: 'Error',
-			}),
-		})
-	}
-
-	const createMode = id === '__new_contact__'
 	const referrerUrl = referrerRoute
 		? new URL(
 				referrerRoute,
@@ -424,15 +177,283 @@ export const action = serverOnly$(async function ({
 		: null
 	const pathname = referrerUrl?.pathname
 	const searchParams = referrerUrl?.searchParams
-	searchParams?.delete('edit')
-	searchParams?.delete('new')
-	const redirectUrl = [pathname, searchParams?.toString()]
+	let redirectUrl = [pathname, searchParams?.toString()]
 		.filter(Boolean)
 		.join('?')
-	return await redirectWithToast(redirectUrl, {
-		status: 'success',
-		description: `${event?.id ? 'Guest' : 'Contact'} ${createMode ? 'created' : 'updated'}  successfully`,
-	})
+	const contactId = params.id
+	try {
+		const submission = await parseWithZod(formData, {
+			schema: ContactFormSchema.transform(async (data, ctx) => {
+				const event = data.eventId
+					? await prisma.event.findUnique({
+							where: {id: data.eventId, clientId: client.id},
+							select: {id: true, clientId: true},
+						})
+					: null
+				if (data.eventId && !event) {
+					ctx.addIssue({
+						path: [''],
+						message: 'Event not found',
+						code: z.ZodIssueCode.custom,
+					})
+					return z.NEVER
+				}
+				const existingContact = contactId
+					? await prisma.contact.findUnique({
+							where: {id: contactId, clientId: client.id},
+							select: {id: true, email: true, instagramHandle: true},
+						})
+					: await prisma.contact.findFirst({
+							where: {
+								clientId: client.id,
+								OR: [
+									{email: data.email},
+									{
+										instagramHandle: data.instagramHandle || null,
+										NOT: {instagramHandle: null},
+									},
+								],
+							},
+							select: {
+								id: true,
+								email: true,
+								instagramHandle: true,
+							},
+						})
+				if (data.phone && !isValidPhoneNumber(data.phone)) {
+					ctx.addIssue({
+						path: ['phone'],
+						message: 'Invalid phone number',
+						code: z.ZodIssueCode.custom,
+					})
+				}
+				data.customFields.forEach((field, index) => {
+					const customField = field.customField
+					switch (customField.datatype) {
+						case CustomFieldDataType.MONEY: {
+							if (customField.value && !customField.currency) {
+								ctx.addIssue({
+									path: ['customFields', index, 'customField', 'currency'],
+									message: 'Currency is required for money fields.',
+									code: z.ZodIssueCode.custom,
+								})
+								return z.NEVER
+							}
+							if (!customField.value && customField.currency) {
+								ctx.addIssue({
+									path: ['customFields', index, 'customField', 'value'],
+									message: 'Default value is required for money fields.',
+									code: z.ZodIssueCode.custom,
+								})
+								return z.NEVER
+							}
+							break
+						}
+						case CustomFieldDataType.SELECT: {
+							if (
+								customField.possibleValues &&
+								customField.possibleValues.length < 1
+							) {
+								ctx.addIssue({
+									path: [
+										'customFields',
+										index,
+										'customField',
+										'possibleValues',
+									],
+									message: 'Select fields require at least one possible value.',
+									code: z.ZodIssueCode.custom,
+								})
+								return z.NEVER
+							}
+							// if (
+							// 	customField.value &&
+							// 	!customField.possibleValues?.find(
+							// 		pv => pv.value === customField.value,
+							// 	)
+							// ) {
+							// 	ctx.addIssue({
+							// 		path: ['customFields', index, 'customField', 'value'],
+							// 		message:
+							// 			'The default value must be one of the possible values.',
+							// 		code: z.ZodIssueCode.custom,
+							// 	})
+							// 	return z.NEVER
+							// }
+							break
+						}
+					}
+				})
+
+				return {
+					...data,
+					event,
+					description: data.description || '',
+					instagramHandle: data.instagramHandle?.startsWith('@')
+						? data.instagramHandle.substring(1)
+						: data.instagramHandle,
+					id: existingContact?.id || '__new_contact__',
+					customFields: data.customFields
+						.map(customField => {
+							const customFieldData = mapCustomFieldData(
+								customField.customField,
+							)
+							return {
+								id: customField.id,
+								contactCustomFieldId: customField.contactCustomFieldId,
+								data: customFieldData,
+							}
+						})
+						.filter(
+							customField =>
+								!isObjectEmpty(customField.data) && customField.data?.value,
+						),
+				}
+			}),
+			async: true,
+		})
+
+		if (submission.status !== 'success') {
+			console.log(submission.reply())
+			return await getData({
+				status: 'error',
+				statusCode: 400,
+				result: submission.reply(),
+				redirectTo: redirectUrl,
+				toast: {
+					description: 'Invalid data',
+				},
+			} as const)
+		}
+
+		const {
+			id,
+			customFields,
+			eventId,
+			event,
+			checkIn: shouldCheckIn,
+			...rest
+		} = submission.value
+
+		const {status: prismaStatus, error: prismaError} =
+			await prisma.$transaction(async tx => {
+				try {
+					const contact = await tx.contact.upsert({
+						where:
+							id === '__new_contact__'
+								? {clientId_email: {clientId: client.id, email: rest.email}}
+								: {id},
+						create: {
+							...rest,
+							client: {connect: {id: client.id}},
+						},
+						update: rest,
+						select: {
+							id: true,
+							preferredCommunicationChannel: true,
+						},
+					})
+
+					if (contact?.id && event?.id) {
+						const guest = await tx.guest.upsert({
+							where: {
+								eventId_contactId: {
+									eventId: event.id,
+									contactId: contact.id,
+								},
+							},
+							create: {
+								contactId: contact.id,
+								eventId: event.id,
+								channel: Channel.EMAIL,
+							},
+							update: {
+								channel: Channel.EMAIL,
+							},
+							select: {
+								id: true,
+								eventCheckIns: {
+									select: {checkedInAt: true, checkedOutAt: true},
+								},
+							},
+						})
+						const existingCheckIn = shouldCheckIn
+							? guest.eventCheckIns.find(
+									checkIn => checkIn.checkedInAt && !checkIn.checkedOutAt,
+								)
+							: null
+						if (shouldCheckIn && !existingCheckIn) {
+							await tx.eventCheckIn.create({
+								data: {
+									guestId: guest.id,
+									eventId: event.id,
+									checkedInAt: new Date(),
+									checkedOutAt: null,
+								},
+							})
+						}
+					}
+					await Promise.all(
+						customFields.map(customField => {
+							return tx.contactCustomField.upsert({
+								where: {
+									customFieldId_contactId: {
+										customFieldId: customField.id,
+										contactId: contact.id,
+									},
+								},
+								create: {
+									customFieldId: customField.id,
+									data: customField.data,
+									contactId: contact.id,
+								},
+								update: {
+									data: customField.data,
+								},
+							})
+						}),
+					)
+					return {prismaContactId: contact.id, status: 'success', error: null}
+				} catch (error) {
+					if (
+						error instanceof Prisma.PrismaClientKnownRequestError ||
+						error instanceof Error
+					) {
+						return {prismaContactId: null, status: 'error', error}
+					}
+					setAppsignalError(error)
+					throw error
+				}
+			})
+
+		if (prismaStatus !== 'success') {
+			console.error(prismaError?.message)
+			return data({status: 'error', result: submission.reply()} as const, {
+				status: 500,
+				headers: await createToastHeaders({
+					status: 'error',
+					description: prismaError?.message ?? '',
+					title: 'Error',
+				}),
+			})
+		}
+
+		const createMode = id === '__new_contact__'
+		searchParams?.delete('edit')
+		searchParams?.delete('new')
+		redirectUrl = [pathname, searchParams?.toString()].filter(Boolean).join('?')
+		return await redirectWithToast(redirectUrl, {
+			status: 'success',
+			description: `${event?.id ? 'Guest' : 'Contact'} ${createMode ? 'created' : 'updated'}  successfully`,
+		})
+	} catch (error) {
+		setAppsignalError(error)
+		return await getData({
+			status: 'error',
+			statusCode: 500,
+			redirectTo: redirectUrl,
+		} as const)
+	}
 })
 
 export function ContactForm({

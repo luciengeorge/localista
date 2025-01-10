@@ -1,5 +1,5 @@
 import {type SubmissionResult} from '@conform-to/react'
-import {data as remixData} from '@remix-run/node'
+import {redirect, data as remixData} from '@remix-run/node'
 import {createToastHeaders} from './cookies/toast.server'
 import {combineHeaders} from './misc'
 
@@ -10,6 +10,7 @@ export async function getData<ExtraData extends Record<string, any>>({
 	toast,
 	headers,
 	statusCode,
+	redirectTo,
 	...data
 }: {
 	status?: 'success' | 'error'
@@ -22,6 +23,7 @@ export async function getData<ExtraData extends Record<string, any>>({
 	}
 	headers?: Array<ResponseInit['headers'] | null>
 	statusCode?: number
+	redirectTo?: string
 } & ExtraData) {
 	const toastHeaders =
 		!toast?.hidden && (status === 'error' || toast?.title || toast?.description)
@@ -35,6 +37,14 @@ export async function getData<ExtraData extends Record<string, any>>({
 							: 'An error has occurred',
 				})
 			: {}
+
+	if (redirectTo) {
+		return redirect(redirectTo, {
+			headers: headers
+				? combineHeaders(...headers, toastHeaders)
+				: toastHeaders,
+		})
+	}
 
 	return remixData(
 		{
