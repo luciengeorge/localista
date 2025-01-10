@@ -5,10 +5,11 @@ import {parseText} from '~/utils/anthropic.server'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
+import {extractTextFromBase64Image} from '~/utils/gcp_document_ai.server'
 import {getData} from '~/utils/response.server'
 
 const ParseTextActionSchema = z.object({
-	text: z.string(),
+	base64ImageString: z.string(),
 })
 
 export async function action({request}: ActionFunctionArgs) {
@@ -27,16 +28,21 @@ export async function action({request}: ActionFunctionArgs) {
 		})
 	}
 
-	const {text} = submission.value
+	const {base64ImageString} = submission.value
 
-	const customFields = (
-		await prisma.customField.findMany({
-			where: {clientId},
-			select: {id: true, name: true, datatype: true},
-		})
-	).map(cf => ({id: cf.id, fieldName: cf.name, dataType: cf.datatype}))
+	const text = await extractTextFromBase64Image(base64ImageString)
 
-	const data = await parseText(text, customFields)
+	let data = null
+	if (text) {
+		const customFields = (
+			await prisma.customField.findMany({
+				where: {clientId},
+				select: {id: true, name: true, datatype: true},
+			})
+		).map(cf => ({id: cf.id, fieldName: cf.name, dataType: cf.datatype}))
+
+		data = await parseText(text, customFields)
+	}
 
 	if (data) {
 		return await getData({

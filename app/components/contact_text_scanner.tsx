@@ -4,7 +4,6 @@ import pluralize from 'pluralize'
 import {useCallback, useEffect, useRef, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {toast} from 'sonner'
-import {createWorker} from 'tesseract.js'
 import {type z} from 'zod'
 import {
 	Sheet,
@@ -51,12 +50,8 @@ export function ContactTextScanner({
 		setScanning(true)
 		if (aiParseTextFetcher.state === 'idle') {
 			const parsePromise = new Promise<string>(async (res, rej) => {
-				const worker = await createWorker('eng')
-				const ret = await worker.recognize(imageUrl)
-				const text = ret.data.text
-
 				const data = await aiParseTextFetcher.submit(
-					{text, csrf: csrfToken},
+					{base64ImageString: imageUrl, csrf: csrfToken},
 					{method: 'POST', action: '/api/contacts/parse_text'},
 				)
 				if (data && data.status === 'success') {
@@ -76,7 +71,6 @@ export function ContactTextScanner({
 				}
 				setImageUrl('')
 				rej('Something went wrong, please try again')
-				await worker.terminate()
 			}).catch()
 			toast.promise(parsePromise, {
 				loading: 'Scanning...',
