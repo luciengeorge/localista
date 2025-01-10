@@ -314,7 +314,6 @@ export const action = serverOnly$(async function ({
 		})
 
 		if (submission.status !== 'success') {
-			console.log(submission.reply())
 			return await getData({
 				status: 'error',
 				statusCode: 400,
