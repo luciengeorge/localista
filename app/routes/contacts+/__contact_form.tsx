@@ -533,8 +533,10 @@ export function ContactForm({
 	useEffect(() => {
 		const listener = (e: Event) => {
 			const target = e.target as HTMLInputElement | HTMLTextAreaElement
-			target.classList.remove('border', 'animate-border-pulse-green')
-			setFieldsAutoFilledCount(count => Math.max(count - 1, 0))
+			if (target.classList.contains('animate-border-pulse-green')) {
+				target.classList.remove('border', 'animate-border-pulse-green')
+				setFieldsAutoFilledCount(count => Math.max(count - 1, 0))
+			}
 		}
 
 		const inputs = document.querySelectorAll(
