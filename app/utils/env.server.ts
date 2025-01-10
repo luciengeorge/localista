@@ -2,6 +2,8 @@ import {z} from 'zod'
 
 export const schema = z.object({
 	NODE_ENV: z.enum(['production', 'development', 'test'] as const),
+	APIDECK_API_KEY: z.string(),
+	APIDECK_APP_ID: z.string(),
 	DATABASE_URL: z.string(),
 	DIRECT_URL: z.string(),
 	TOAST_SECRET: z.string(),

@@ -171,7 +171,11 @@ app.use(
 					'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/',
 					'https://rsms.me/inter/font-files/',
 				],
-				'frame-src': ["'self'", 'https://www.google.com/'],
+				'frame-src': [
+					"'self'",
+					'https://www.google.com/',
+					'https://vaultjs.apideck.com/',
+				],
 				'base-uri': ["'self'"],
 				'media-src': ["'self'", 'https://res.cloudinary.com/'],
 				'form-action': ["'self'"],
