@@ -29,6 +29,11 @@ jobs:
           NPM_AUTH_TOKEN: ${{ secrets.NPM_AUTH_TOKEN }}
           TIPTAP_REGISTERY_TOKEN: ${{ secrets.TIPTAP_REGISTERY_TOKEN }}
 
+      - name: Create GCP Service Key
+        run: |
+          echo "${{ secrets.LOCALISTA_APP_GCP_KEY_BASE64 }}" | base64 -d > localista-app-gcp.json
+
+
       # Build application to generate sourcemaps
       - name: Build application
         id: build
