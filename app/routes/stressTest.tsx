@@ -14,7 +14,7 @@ import {useIsPending} from '~/utils/misc'
 export async function action({request}: ActionFunctionArgs) {
 	await requireAdmin(request)
 	const result = await stressTestTask.batchTrigger(
-		Array(process.env.NODE_ENV === 'production' ? 1000 : 100)
+		Array(process.env.NODE_ENV === 'production' ? 500 : 100)
 			.fill(null)
 			.map((_, index) => ({
 				payload: {
