@@ -115,10 +115,7 @@ export function ContactTextScanner({
 			})
 
 			if (videoEl.current && fullResVideoEl.current) {
-				const isMobile = /Mobi|Android/i.test(navigator.userAgent)
-
 				const deviceStream = await getDeviceMediaStream({
-					mobile: isMobile,
 					audio: false,
 				})
 				stream.current = deviceStream
