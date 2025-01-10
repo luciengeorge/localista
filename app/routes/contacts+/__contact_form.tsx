@@ -311,7 +311,12 @@ export const action = serverOnly$(async function ({
 		checkIn: shouldCheckIn,
 		...rest
 	} = submission.value
-	await prisma.$transaction(async tx => {
+
+	const {
+		prismaContactId,
+		status: prismaStatus,
+		error: prismaError,
+	} = await prisma.$transaction(async tx => {
 		try {
 			const contact = await tx.contact.upsert({
 				where:
@@ -372,13 +377,13 @@ export const action = serverOnly$(async function ({
 						where: {
 							customFieldId_contactId: {
 								customFieldId: customField.id,
-								contactId: id,
+								contactId: contact.id,
 							},
 						},
 						create: {
 							customFieldId: customField.id,
 							data: customField.data,
-							contactId: id,
+							contactId: contact.id,
 						},
 						update: {
 							data: customField.data,
@@ -386,24 +391,32 @@ export const action = serverOnly$(async function ({
 					})
 				}),
 			)
+			return {prismaContactId: contact.id, status: 'success', error: null}
 		} catch (error) {
 			if (
 				error instanceof Prisma.PrismaClientKnownRequestError ||
 				error instanceof Error
 			) {
-				return data({status: 'error', result: submission.reply()} as const, {
-					status: 500,
-					headers: await createToastHeaders({
-						status: 'error',
-						description: error.message,
-						title: 'Error',
-					}),
-				})
+				return {prismaContactId: null, status: 'error', error}
 			}
 			setAppsignalError(error)
 			throw error
 		}
 	})
+
+	if (prismaStatus !== 'success') {
+		console.error(prismaError?.message)
+		return data({status: 'error', result: submission.reply()} as const, {
+			status: 500,
+			headers: await createToastHeaders({
+				status: 'error',
+				description: prismaError?.message ?? '',
+				title: 'Error',
+			}),
+		})
+	}
+
+	const createMode = id === '__new_contact__'
 	const referrerUrl = referrerRoute
 		? new URL(
 				referrerRoute,
@@ -418,10 +431,14 @@ export const action = serverOnly$(async function ({
 	const redirectUrl = [pathname, searchParams?.toString()]
 		.filter(Boolean)
 		.join('?')
-	return await redirectWithToast(redirectUrl, {
-		status: 'success',
-		description: `${event?.id ? 'Guest' : 'Contact'} ${id === '__new_contact__' ? 'created' : 'updated'}  successfully`,
-	})
+	console.log({redirectUrl})
+	return await redirectWithToast(
+		createMode ? `/contacts/?contactId=${prismaContactId}` : redirectUrl,
+		{
+			status: 'success',
+			description: `${event?.id ? 'Guest' : 'Contact'} ${createMode ? 'created' : 'updated'}  successfully`,
+		},
+	)
 })
 
 export function ContactForm({

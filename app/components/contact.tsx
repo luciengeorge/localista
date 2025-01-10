@@ -68,11 +68,11 @@ export function Contact({
 									)}
 									<div className="px-4 py-5 sm:px-0 sm:py-0">
 										<dl className="space-y-8 sm:space-y-0 sm:divide-y sm:divide-gray-200">
-											<div className="sm:flex sm:px-6 sm:py-5 items-center">
+											<div className="sm:flex sm:px-6 sm:py-5 items-center justify-between">
 												<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
 													Bio
 												</dt>
-												<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center">
+												<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 flex items-center">
 													<p>
 														{contact.description || (
 															<MinusSignIcon className="text-gray-400" />
@@ -80,11 +80,11 @@ export function Contact({
 													</p>
 												</dd>
 											</div>
-											<div className="sm:flex sm:px-6 sm:py-5 items-center">
+											<div className="sm:flex sm:px-6 sm:py-5 items-center justify-between">
 												<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
 													Phone
 												</dt>
-												<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full">
+												<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0">
 													<span>
 														{contact.phone ? (
 															<Link to={`tel:${contact.phone}`}>
@@ -98,11 +98,11 @@ export function Contact({
 													</span>
 												</dd>
 											</div>
-											<div className="sm:flex sm:px-6 sm:py-5 items-center">
+											<div className="sm:flex sm:px-6 sm:py-5 items-center justify-between">
 												<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
 													Birthday
 												</dt>
-												<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full">
+												<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0">
 													<span>
 														{contact.birthdate ? (
 															<time dateTime={contact.birthdate}>
@@ -114,11 +114,11 @@ export function Contact({
 													</span>
 												</dd>
 											</div>
-											<div className="sm:flex sm:px-6 sm:py-5 items-center">
+											<div className="sm:flex sm:px-6 sm:py-5 items-center justify-between">
 												<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
 													Instagram Handle
 												</dt>
-												<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full">
+												<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0">
 													<span>
 														{contact.instagramHandle || (
 															<MinusSignIcon className="text-gray-400" />
@@ -126,11 +126,11 @@ export function Contact({
 													</span>
 												</dd>
 											</div>
-											<div className="sm:flex sm:px-6 sm:py-5 items-center">
+											<div className="sm:flex sm:px-6 sm:py-5 items-center justify-between">
 												<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
 													Tags
 												</dt>
-												<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full">
+												<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0">
 													{contact.contactTags.length === 0 ? (
 														<MinusSignIcon className="text-gray-400" />
 													) : (

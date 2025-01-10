@@ -5,7 +5,7 @@ import {parseText} from '~/utils/anthropic.server'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
-import {extractTextFromBase64Image} from '~/utils/gcp_document_ai.server'
+import {extractTextFromBase64Image} from '~/utils/google_document_ai.server'
 import {getData} from '~/utils/response.server'
 
 const ParseTextActionSchema = z.object({
