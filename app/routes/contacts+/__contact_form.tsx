@@ -38,7 +38,6 @@ import {useSpinDelay} from 'spin-delay'
 import pluralize from 'pluralize'
 import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
-import {ContactAvatar} from '~/components/contact_avatar'
 import {ContactCustomFieldFieldset} from '~/components/contact_custom_field_fieldset'
 import {
 	ContactTextScanner,
@@ -687,11 +686,11 @@ export function ContactForm({
 									/>
 								</InputErrorWrapper>
 							</div>
-							<div className="flex items-center justify-center order-1 md:order-2">
+							{/* <div className="flex items-center justify-center order-1 md:order-2">
 								{contact ? (
 									<ContactAvatar contact={contact} className="size-20" />
 								) : null}
-							</div>
+							</div> */}
 						</div>
 					)}
 					<ContactTextScanner onMatches={populateFormFromMatches} />
