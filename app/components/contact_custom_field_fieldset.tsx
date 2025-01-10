@@ -26,8 +26,10 @@ import {
 
 export function ContactCustomFieldFieldset({
 	config,
+	onChange,
 }: {
 	config: FieldMetadata<z.infer<typeof CustomFieldSchema>>
+	onChange?: (latestValue: string) => void
 }) {
 	const customField = config.getFieldset()
 	const existingCustomField = Boolean(customField.id.initialValue)

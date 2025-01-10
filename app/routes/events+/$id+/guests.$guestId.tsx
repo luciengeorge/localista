@@ -259,7 +259,7 @@ export default function GuestPane() {
 			}}
 		>
 			<SheetContent
-				className="rounded-t-3xl md:rounded-none height-85 md:fullscreen flex flex-col"
+				className="rounded-t-3xl md:rounded-none height-85 md:fullscreen flex flex-col border border-dashed border-blue-300"
 				side={breakpoint.md ? 'right' : 'bottom'}
 				forceMount
 			>
@@ -347,6 +347,11 @@ export default function GuestPane() {
 												<TabsTrigger
 													key={miniGuestForm.id}
 													value={miniGuestForm.title}
+													data-state={
+														currentTab?.split('-')[0] === miniGuestForm.title
+															? 'active'
+															: 'inactive'
+													}
 													className="!bg-transparent border-b-4 pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:border-b-primary-500 data-[state=active]:font-medium rounded-none outline-none text-sm font-thin flex items-center gap-x-2 min-h-12"
 												>
 													{miniGuestForm.title}
@@ -357,7 +362,7 @@ export default function GuestPane() {
 											))
 										: null}
 									<TabsTrigger
-										value="newForm"
+										value="new-form"
 										className="!bg-transparent border-b-4 pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:font-medium rounded-none outline-none text-sm font-thin flex items-center gap-x-2 min-h-12"
 									>
 										<Tooltip>
@@ -377,7 +382,7 @@ export default function GuestPane() {
 						<TabsContent
 							key="about-tab-content"
 							value="about"
-							className="flex flex-col justify-between outline-none mt-0 !h-[0px] data-[state=active]:mt-2 data-[state=active]:h-1/2 data-[state=active]:grow"
+							className="flex flex-col justify-between outline-none mt-0 !h-[0px] data-[state=active]:mt-2 data-[state=active]:grow"
 						>
 							<GuestAbout
 								guest={guest}
@@ -392,7 +397,7 @@ export default function GuestPane() {
 						<TabsContent
 							key="notes-tab-content"
 							value="notes"
-							className="flex flex-col justify-between outline-none mt-0 !h-[0px] data-[state=active]:mt-2 data-[state=active]:h-1/2 data-[state=active]:grow"
+							className="flex flex-col justify-between outline-none mt-0 !h-[0px] data-[state=active]:mt-2 data-[state=active]:grow"
 						>
 							<GuestNotes
 								userActiveConversation={userActiveConversation}
@@ -402,7 +407,7 @@ export default function GuestPane() {
 						<TabsContent
 							key="conversations-tab-content"
 							value="conversations"
-							className="flex flex-col justify-between outline-none mt-0 !h-[0px] data-[state=active]:mt-2 data-[state=active]:h-1/2 data-[state=active]:grow"
+							className="flex flex-col justify-between outline-none mt-0 !h-[0px] data-[state=active]:mt-2 data-[state=active]:grow"
 						>
 							<GuestConversations
 								conversations={conversations}
@@ -420,31 +425,21 @@ export default function GuestPane() {
 								{miniGuestForms =>
 									miniGuestForms && miniGuestForms.length > 0
 										? miniGuestForms.map(miniGuestForm => (
-												<TabsContent
-													value={miniGuestForm.title}
+												<MiniGuestForm
 													key={miniGuestForm.id}
-												>
-													<MiniGuestForm
-														miniGuestFormId={miniGuestForm.id}
-														contactId={guest?.contact.id}
-													/>
-												</TabsContent>
+													miniGuestFormId={miniGuestForm.id}
+													contactId={guest?.contact.id}
+												/>
 											))
 										: null
 								}
 							</Await>
 						</Suspense>
-						<TabsContent
-							key="newForm-tab-content"
-							value="newForm"
-							className="flex flex-col justify-between outline-none mt-0 !h-[0px] data-[state=active]:mt-2 data-[state=active]:h-1/2 data-[state=active]:grow"
-						>
-							<MiniGuestFormForm
-								onClose={() => {
-									navigate(serialize({tab, q: query, detailsTab: 'about'}))
-								}}
-							/>
-						</TabsContent>
+						<MiniGuestFormForm
+							onClose={() => {
+								navigate(serialize({tab, q: query, detailsTab: 'about'}))
+							}}
+						/>
 					</Tabs>
 				)}
 			</SheetContent>
