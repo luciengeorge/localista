@@ -1,9 +1,17 @@
+import {ApideckVault} from '@apideck/vault-js'
 import {CheckmarkBadge01Icon, type HugeiconsProps} from '@hugeicons/react'
+import {useFetcher} from '@remix-run/react'
+import {useEffect, useMemo} from 'react'
 import {useSpinDelay} from 'spin-delay'
+import {type action} from '~/routes/api+/oauth+/$provider'
 import {icons, type LoaderReturnType} from '~/routes/settings+/integrations'
 import {cn, useIsPending} from '~/utils/misc'
 import {Form} from './forms'
-import {ProviderNameSchema} from './provider_connection_form'
+import {
+	HUBSPOT_PROVIDER_NAME,
+	ProviderNameSchema,
+	SALESFORCE_PROVIDER_NAME,
+} from './provider_connection_form'
 import {Spinner} from './spinner'
 import {Button} from './ui/button'
 import {Card, CardContent, CardHeader} from './ui/card'
@@ -18,8 +26,31 @@ export function Connection({
 		| React.SVGProps<SVGSVGElement>
 		| React.FC<Omit<HugeiconsProps, 'ref'> & React.RefAttributes<SVGSVGElement>>
 	>
+
+	const fetcher = useFetcher<typeof action>()
 	const isPending = useIsPending()
 	const isLoading = useSpinDelay(isPending)
+	const isProviderOauth = useMemo(
+		() =>
+			connection.providerName === SALESFORCE_PROVIDER_NAME ||
+			connection.providerName === HUBSPOT_PROVIDER_NAME,
+		[connection.providerName],
+	)
+
+	const {open} = ApideckVault
+
+	useEffect(() => {
+		if (fetcher.data) {
+			open({
+				unifiedApi: 'crm',
+				serviceId: connection.providerName,
+				token: fetcher.data.session_token,
+				showConsumer: true,
+				onClose: () => fetcher.load(`/api/oauth/${connection.providerName}`),
+			})
+		}
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [fetcher.data])
 
 	return (
 		<Card className="flex items-center justify-between">
@@ -51,11 +82,29 @@ export function Connection({
 				</div>
 			</CardHeader>
 			<CardContent className="flex items-end justify-end h-full !p-2 sm:!p-6">
-				<Form method="POST" action={`/auth/${connection.providerName}/delete`}>
-					<Button type="submit" variant="link-destructive" disabled={isPending}>
-						Disconnect <Spinner active={isLoading} />
-					</Button>
-				</Form>
+				{isProviderOauth ? (
+					<fetcher.Form
+						method="POST"
+						action={`/api/oauth/${connection.providerName}`}
+					>
+						<Button variant="link-destructive" type="submit">
+							Disconnect
+						</Button>
+					</fetcher.Form>
+				) : (
+					<Form
+						method="POST"
+						action={`/auth/${connection.providerName}/delete`}
+					>
+						<Button
+							type="submit"
+							variant="link-destructive"
+							disabled={isPending}
+						>
+							Disconnect <Spinner active={isLoading} />
+						</Button>
+					</Form>
+				)}
 			</CardContent>
 		</Card>
 	)

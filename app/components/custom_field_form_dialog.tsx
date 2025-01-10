@@ -14,10 +14,8 @@ import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
 import {match} from 'ts-pattern'
-import {
-	CustomFieldFormSchema,
-	type action as customFieldAction,
-} from '~/routes/customFields+/index'
+import {type action as customFieldAction} from '~/routes/customFields+/index'
+import {CustomFieldFormSchema} from '~/utils/customFields/schemas'
 import {currencies, useIsPending} from '~/utils/misc'
 import {ComboboxField, ErrorList, Field} from './forms'
 import {InputErrorWrapper} from './input_error_wrapper'

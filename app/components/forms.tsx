@@ -164,6 +164,7 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 							<button
 								type="button"
 								className="z-10 absolute right-3 inset-y-0 text-muted hover:text-destructive transition-colors"
+								tabIndex={-1}
 								onClick={clearInput}
 							>
 								<span className="sr-only">Clear field</span>

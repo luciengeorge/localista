@@ -104,12 +104,12 @@ type SalesPersonInfo = {
 }
 
 export async function loader({request, params}: LoaderFunctionArgs) {
-	const {client} = await requireUser(request)
+	const {client, user} = await requireUser(request)
 	const eventId = params.id
 	invariantResponse(eventId, 'Event ID is required', {status: 400})
 
 	const event = await prisma.event.findUnique({
-		where: {id: eventId, clientId: client.id},
+		where: {id: eventId, ...(user.admin ? {} : {clientId: client.id})},
 		select: {
 			id: true,
 			title: true,

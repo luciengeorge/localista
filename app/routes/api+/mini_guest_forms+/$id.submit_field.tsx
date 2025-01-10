@@ -3,13 +3,13 @@ import {invariantResponse} from '@epic-web/invariant'
 import {CustomFieldDataType} from '@prisma/client'
 import {type ActionFunctionArgs} from '@remix-run/node'
 import {z} from 'zod'
-import {CustomFieldSchema} from '~/routes/contacts+/import'
 import {
 	type RunProps,
 	upsertCustomFieldsTask,
 } from '~/tasks/upsert_custom_fields_task'
 import {setAppsignalError} from '~/utils/appsignal.server'
 import {requireUser} from '~/utils/auth.server'
+import {CustomFieldSchema} from '~/utils/customFields/schemas'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {getData} from '~/utils/response.server'

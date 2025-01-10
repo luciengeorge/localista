@@ -5,10 +5,7 @@ import {Authenticator} from 'remix-auth'
 import {safeRedirect} from 'remix-utils/safe-redirect'
 import {type z} from 'zod'
 import {type OnboardingFormSchema} from './auth_schemas.ts'
-import {
-	connectionSessionStorage,
-	providers,
-} from './cookies/connections.server.ts'
+import {connectionSessionStorage} from './cookies/connections.server.ts'
 import {sessionStorage} from './cookies/session.server.ts'
 import {redirectWithToast, type ToastInput} from './cookies/toast.server.ts'
 import {prisma} from './db.server.ts'
@@ -31,9 +28,9 @@ export type CurrentUser = Pick<
 	client: Pick<Client, 'id'>
 }
 
-for (const [providerName, provider] of Object.entries(providers)) {
-	authenticator.use(provider.getAuthStrategy(), providerName)
-}
+// for (const [providerName, provider] of Object.entries(providers)) {
+// 	authenticator.use(provider.getAuthStrategy(), providerName)
+// }
 
 export async function login({
 	email,

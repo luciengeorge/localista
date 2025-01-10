@@ -1,18 +1,23 @@
+import {Apideck} from '@apideck/node'
 import {Mail02Icon} from '@hugeicons/react'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {useLoaderData} from '@remix-run/react'
 import {Connection} from '~/components/connection'
 import {H1} from '~/components/h1'
 import {CustomerIoIcon} from '~/components/icons/customer_io_icon'
+import {HubspotIcon} from '~/components/icons/hubspot_icon'
 import {InstagramIcon} from '~/components/icons/instagram_icon'
 import {LinkedinIcon} from '~/components/icons/linkedin_icon'
+import {SalesforceIcon} from '~/components/icons/salesforce_icon'
 import {TelegramIcon} from '~/components/icons/telegram_icon'
 import {WhatsappIcon} from '~/components/icons/whatsapp_icon'
 import {MissingProvider} from '~/components/missing_provider'
 import {
 	CUSTOMER_IO_PROVIDER_NAME,
 	EMAIL_PROVIDER_NAME,
+	HUBSPOT_PROVIDER_NAME,
 	providerNames,
+	SALESFORCE_PROVIDER_NAME,
 } from '~/components/provider_connection_form.tsx'
 import {requireUser} from '~/utils/auth.server.ts'
 import {prisma} from '~/utils/db.server.ts'
@@ -24,6 +29,8 @@ export const icons = {
 	linkedin: LinkedinIcon,
 	telegram: TelegramIcon,
 	customerio: CustomerIoIcon,
+	salesforce: SalesforceIcon,
+	hubspot: HubspotIcon,
 }
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
@@ -62,7 +69,13 @@ export const meta: MetaFunction<typeof loader> = ({matches}) => {
 
 export async function loader({request}: LoaderFunctionArgs) {
 	const {client, user} = await requireUser(request)
+	const apideck = new Apideck({
+		apiKey: process.env.APIDECK_API_KEY,
+		appId: process.env.APIDECK_APP_ID,
+		consumerId: user.id,
+	})
 
+	const {data} = await apideck.vault.connectionsAll({configured: true})
 	const clientWithCustomerIo = await prisma.client.findUnique({
 		where: {id: client.id},
 		select: {
@@ -97,9 +110,28 @@ export async function loader({request}: LoaderFunctionArgs) {
 		missingProviders = missingProviders.filter(p => p !== EMAIL_PROVIDER_NAME)
 	}
 
+	if (data.length) {
+		missingProviders = missingProviders.filter(provider => {
+			if (
+				provider !== SALESFORCE_PROVIDER_NAME &&
+				provider !== HUBSPOT_PROVIDER_NAME
+			)
+				return true
+			return !data.some(
+				connexion =>
+					connexion.service_id === provider && connexion.state === 'callable',
+			)
+		})
+	}
+
 	return {
 		clientWithCustomerIo,
 		connections: [
+			...data.map(connection => ({
+				id: connection.id,
+				providerName: connection.service_id,
+				state: connection.state,
+			})),
 			...connections,
 			...(emailAccount?.id
 				? [

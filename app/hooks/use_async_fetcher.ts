@@ -32,7 +32,7 @@ export function useAsyncFetcher<T>() {
 			fetcher.load(href)
 			return promiseRef.current as Promise<ReturnDataType>
 		},
-		[submit],
+		[fetcher],
 	)
 
 	useEffect(() => {
