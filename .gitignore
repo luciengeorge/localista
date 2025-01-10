@@ -22,5 +22,7 @@ server.key
 .cache
 .npmrc
 
+*-gcp.json
+
 # to ignore folder for personal md notes
 /notes
