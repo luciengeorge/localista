@@ -1,4 +1,4 @@
-import {task} from '@trigger.dev/sdk/v3'
+import {logger, task} from '@trigger.dev/sdk/v3'
 import {z} from 'zod'
 import {sendAppsignalError} from '~/utils/appsignal.server'
 import {prisma} from '~/utils/db.server'
@@ -70,7 +70,11 @@ export const saveEmailToDbTask = task({
 			})
 			const communicationId = messageDetails?.headers['x-communication-id']
 			if (!communicationId) {
-				throw new Error('Communication ID not found')
+				logger.error(
+					'Communication ID not attached to email. Communication update skipped.',
+					{email: messageDetails},
+				)
+				return
 			}
 			const parsedCommunicationId = z
 				.array(z.string())
