@@ -19,6 +19,9 @@ type SendEmailTaskPayload = {
 
 export const sendEmailTask = task({
 	id: 'send-email',
+	retry: {
+		maxAttempts: 1,
+	},
 	run: async ({
 		guestId,
 		eventId,
