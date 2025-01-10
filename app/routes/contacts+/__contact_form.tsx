@@ -312,97 +312,95 @@ export const action = serverOnly$(async function ({
 		...rest
 	} = submission.value
 
-	const {
-		prismaContactId,
-		status: prismaStatus,
-		error: prismaError,
-	} = await prisma.$transaction(async tx => {
-		try {
-			const contact = await tx.contact.upsert({
-				where:
-					id === '__new_contact__'
-						? {clientId_email: {clientId: client.id, email: rest.email}}
-						: {id},
-				create: {
-					...rest,
-					client: {connect: {id: client.id}},
-				},
-				update: rest,
-				select: {
-					id: true,
-					preferredCommunicationChannel: true,
-				},
-			})
-
-			if (contact?.id && event?.id) {
-				const guest = await tx.guest.upsert({
-					where: {
-						eventId_contactId: {
-							eventId: event.id,
-							contactId: contact.id,
-						},
-					},
+	const {status: prismaStatus, error: prismaError} = await prisma.$transaction(
+		async tx => {
+			try {
+				const contact = await tx.contact.upsert({
+					where:
+						id === '__new_contact__'
+							? {clientId_email: {clientId: client.id, email: rest.email}}
+							: {id},
 					create: {
-						contactId: contact.id,
-						eventId: event.id,
-						channel: Channel.EMAIL,
+						...rest,
+						client: {connect: {id: client.id}},
 					},
-					update: {
-						channel: Channel.EMAIL,
-					},
+					update: rest,
 					select: {
 						id: true,
-						eventCheckIns: {select: {checkedInAt: true, checkedOutAt: true}},
+						preferredCommunicationChannel: true,
 					},
 				})
-				const existingCheckIn = shouldCheckIn
-					? guest.eventCheckIns.find(
-							checkIn => checkIn.checkedInAt && !checkIn.checkedOutAt,
-						)
-					: null
-				if (shouldCheckIn && !existingCheckIn) {
-					await tx.eventCheckIn.create({
-						data: {
-							guestId: guest.id,
-							eventId: event.id,
-							checkedInAt: new Date(),
-							checkedOutAt: null,
-						},
-					})
-				}
-			}
-			await Promise.all(
-				customFields.map(customField => {
-					return tx.contactCustomField.upsert({
+
+				if (contact?.id && event?.id) {
+					const guest = await tx.guest.upsert({
 						where: {
-							customFieldId_contactId: {
-								customFieldId: customField.id,
+							eventId_contactId: {
+								eventId: event.id,
 								contactId: contact.id,
 							},
 						},
 						create: {
-							customFieldId: customField.id,
-							data: customField.data,
 							contactId: contact.id,
+							eventId: event.id,
+							channel: Channel.EMAIL,
 						},
 						update: {
-							data: customField.data,
+							channel: Channel.EMAIL,
+						},
+						select: {
+							id: true,
+							eventCheckIns: {select: {checkedInAt: true, checkedOutAt: true}},
 						},
 					})
-				}),
-			)
-			return {prismaContactId: contact.id, status: 'success', error: null}
-		} catch (error) {
-			if (
-				error instanceof Prisma.PrismaClientKnownRequestError ||
-				error instanceof Error
-			) {
-				return {prismaContactId: null, status: 'error', error}
+					const existingCheckIn = shouldCheckIn
+						? guest.eventCheckIns.find(
+								checkIn => checkIn.checkedInAt && !checkIn.checkedOutAt,
+							)
+						: null
+					if (shouldCheckIn && !existingCheckIn) {
+						await tx.eventCheckIn.create({
+							data: {
+								guestId: guest.id,
+								eventId: event.id,
+								checkedInAt: new Date(),
+								checkedOutAt: null,
+							},
+						})
+					}
+				}
+				await Promise.all(
+					customFields.map(customField => {
+						return tx.contactCustomField.upsert({
+							where: {
+								customFieldId_contactId: {
+									customFieldId: customField.id,
+									contactId: contact.id,
+								},
+							},
+							create: {
+								customFieldId: customField.id,
+								data: customField.data,
+								contactId: contact.id,
+							},
+							update: {
+								data: customField.data,
+							},
+						})
+					}),
+				)
+				return {prismaContactId: contact.id, status: 'success', error: null}
+			} catch (error) {
+				if (
+					error instanceof Prisma.PrismaClientKnownRequestError ||
+					error instanceof Error
+				) {
+					return {prismaContactId: null, status: 'error', error}
+				}
+				setAppsignalError(error)
+				throw error
 			}
-			setAppsignalError(error)
-			throw error
-		}
-	})
+		},
+	)
 
 	if (prismaStatus !== 'success') {
 		console.error(prismaError?.message)
@@ -432,13 +430,10 @@ export const action = serverOnly$(async function ({
 	const redirectUrl = [pathname, searchParams?.toString()]
 		.filter(Boolean)
 		.join('?')
-	return await redirectWithToast(
-		createMode ? `/contacts/?contactId=${prismaContactId}` : redirectUrl,
-		{
-			status: 'success',
-			description: `${event?.id ? 'Guest' : 'Contact'} ${createMode ? 'created' : 'updated'}  successfully`,
-		},
-	)
+	return await redirectWithToast(redirectUrl, {
+		status: 'success',
+		description: `${event?.id ? 'Guest' : 'Contact'} ${createMode ? 'created' : 'updated'}  successfully`,
+	})
 })
 
 export function ContactForm({
