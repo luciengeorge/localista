@@ -431,7 +431,6 @@ export const action = serverOnly$(async function ({
 	const redirectUrl = [pathname, searchParams?.toString()]
 		.filter(Boolean)
 		.join('?')
-	console.log({redirectUrl})
 	return await redirectWithToast(
 		createMode ? `/contacts/?contactId=${prismaContactId}` : redirectUrl,
 		{
