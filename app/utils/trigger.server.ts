@@ -1,5 +1,7 @@
 import {TriggerClient} from '@trigger.dev/sdk'
 
+export const TRIGGER_BATCH_SIZE_LIMIT = 500
+
 export const client = new TriggerClient({
 	id: 'localista-POzH',
 	apiKey: process.env.TRIGGER_SECRET_KEY,
