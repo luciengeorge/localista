@@ -151,7 +151,8 @@ export function EmailTemplateFieldset({
 		}
 		for (const field of event.client.customFields) {
 			data[camelCase(field.name)] =
-				parseCustomFieldData(field)?.value?.toString() ?? ''
+				parseCustomFieldData(field)?.value?.toString() ??
+				`[${camelCase(field.name)}]`
 		}
 		return data
 	}, [

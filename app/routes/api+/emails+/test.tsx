@@ -146,7 +146,8 @@ export async function action({request}: ActionFunctionArgs) {
 	}
 	for (const customField of client?.customFields ?? []) {
 		variables[camelCase(customField.name)] =
-			parseCustomFieldData(customField)?.value?.toString() ?? ''
+			parseCustomFieldData(customField)?.value?.toString() ??
+			`[${camelCase(customField.name)}]`
 	}
 
 	maily.setVariableValues(variables)
