@@ -35,7 +35,10 @@ import {GuestAbout} from '../../../components/guest_details_sheet/guest_about'
 import {GuestConversations} from '../../../components/guest_details_sheet/guest_conversations'
 import {GuestNotes} from '../../../components/guest_details_sheet/guest_notes'
 import {MiniGuestForm} from '../../../components/mini_guest_form'
-import {MiniGuestFormForm} from '../../../components/mini_guest_form_form'
+import {
+	type MiniGuestFormType,
+	MiniGuestFormForm,
+} from '../../../components/mini_guest_form_form'
 import {
 	Tooltip,
 	TooltipContent,
@@ -52,6 +55,11 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 
 	const id = params.guestId
 	invariantResponse(id, 'Guest ID is required', {status: 404})
+
+	const contactId = (
+		await prisma.guest.findUnique({where: {id}, select: {contactId: true}})
+	)?.contactId
+	invariantResponse(contactId, 'Contact not found', {status: 404})
 
 	const guest = await prisma.guest.findUnique({
 		where: {
@@ -112,7 +120,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 									datatype: true,
 									defaultData: true,
 									contactCustomFields: {
-										where: {contactId: id},
+										where: {contactId},
 										select: {
 											id: true,
 											data: true,
@@ -203,6 +211,9 @@ export default function GuestPane() {
 	const [tab] = useQueryState('tab', {defaultValue: TabsSchema.Values.invited})
 	const [query] = useQueryState('q')
 	const navigate = useNavigate()
+	const [existingForm, setExistingForm] = useState<MiniGuestFormType | null>(
+		null,
+	)
 
 	const tabs = [
 		{
@@ -259,7 +270,7 @@ export default function GuestPane() {
 			}}
 		>
 			<SheetContent
-				className="rounded-t-3xl md:rounded-none height-85 md:fullscreen flex flex-col border border-dashed border-blue-300"
+				className="rounded-t-3xl md:rounded-none height-85 md:fullscreen flex flex-col"
 				side={breakpoint.md ? 'right' : 'bottom'}
 				forceMount
 			>
@@ -366,7 +377,10 @@ export default function GuestPane() {
 										className="!bg-transparent border-b-4 pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:font-medium rounded-none outline-none text-sm font-thin flex items-center gap-x-2 min-h-12"
 									>
 										<Tooltip>
-											<TooltipTrigger asChild>
+											<TooltipTrigger
+												asChild
+												onClick={() => setExistingForm(null)}
+											>
 												<PlusSignIcon
 													className="size-4 text-primary"
 													variant="solid"
@@ -429,6 +443,7 @@ export default function GuestPane() {
 													key={miniGuestForm.id}
 													miniGuestFormId={miniGuestForm.id}
 													contactId={guest?.contact.id}
+													setExistingForm={setExistingForm}
 												/>
 											))
 										: null
@@ -436,8 +451,15 @@ export default function GuestPane() {
 							</Await>
 						</Suspense>
 						<MiniGuestFormForm
+							existingForm={existingForm}
 							onClose={() => {
-								navigate(serialize({tab, q: query, detailsTab: 'about'}))
+								navigate(
+									serialize({
+										tab,
+										q: query,
+										detailsTab: existingForm ? existingForm.title : 'about',
+									}),
+								)
 							}}
 						/>
 					</Tabs>

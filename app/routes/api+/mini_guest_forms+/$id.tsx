@@ -134,6 +134,11 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	).map(f => ({
 		...f,
 		fieldId: customFormFields.find(cF => cF.customFieldId === f.id)!.id,
+		selectValues: (f.defaultData
+			? ((f.defaultData as {possibleValues?: {value: string}[]})
+					.possibleValues ?? [])
+			: []
+		).map((pv: {value: string}) => pv.value),
 	}))
 	invariantResponse(contact, 'Contact not found', {status: 404})
 

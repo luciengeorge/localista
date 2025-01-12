@@ -7,7 +7,15 @@ import {type ZodTypeAny} from 'zod'
 import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
 import {type action as submitMiniGuestFormFieldAction} from '~/routes/api+/mini_guest_forms+/$id.submit_field'
 import {ErrorList, Field, SwitchField} from './forms'
+import {Label} from './label'
 import {Spinner} from './spinner'
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from './ui/select'
 
 interface MiniGuestFormFieldProps {
 	guestId: string
@@ -16,6 +24,7 @@ interface MiniGuestFormFieldProps {
 	name: string
 	initialValue?: string
 	customType?: CustomFieldDataType
+	selectValues?: string[]
 }
 
 export function MiniGuestFormField({
@@ -25,6 +34,7 @@ export function MiniGuestFormField({
 	constraint,
 	initialValue,
 	customType,
+	selectValues = [],
 }: MiniGuestFormFieldProps) {
 	function getFieldType(
 		name: string,
@@ -110,35 +120,71 @@ export function MiniGuestFormField({
 
 	return (
 		<>
-			{fieldType === 'checkbox' ? (
-				<SwitchField
-					ref={inputRef}
-					value={value as 'on' | 'off'}
-					onValueChange={setValue}
-					inputProps={{name}}
-					labelProps={{children: capitalCase(name)}}
-				/>
+			{customType === 'SELECT' ? (
+				<>
+					<input ref={inputRef} name={name} type="hidden" />
+
+					<Label>{capitalCase(name)}</Label>
+					<div className="mt-2">
+						<Select
+							onValueChange={newValue => {
+								if (inputRef.current) inputRef.current.value = newValue
+								setValue(newValue)
+								setEditSubmitQueued(true)
+								debouncedEditSubmit()
+							}}
+							value={value}
+						>
+							<SelectTrigger loading={editSubmitQueued}>
+								<SelectValue placeholder={`Select the ${capitalCase(name)}`} />
+							</SelectTrigger>
+							<SelectContent>
+								{selectValues.map(v => (
+									<SelectItem key={`select-item-${v}`} value={v}>
+										{v}
+									</SelectItem>
+								))}
+							</SelectContent>
+						</Select>
+					</div>
+				</>
 			) : (
-				<Field
-					ref={inputRef}
-					inputProps={{
-						name,
-						value,
-						type: fieldType,
-						onChange: e => {
-							setValue(e.target.value)
-							setEditSubmitQueued(true)
-							debouncedEditSubmit()
-						},
-					}}
-					labelProps={{children: capitalCase(name)}}
-					suffix={
-						<Spinner
-							active={editSubmitQueued}
-							className="size-4 text-primary"
+				<>
+					{fieldType === 'checkbox' ? (
+						<SwitchField
+							ref={inputRef}
+							value={value as 'on' | 'off'}
+							onValueChange={newValue => {
+								setValue(newValue)
+								setEditSubmitQueued(true)
+								debouncedEditSubmit()
+							}}
+							inputProps={{name}}
+							labelProps={{children: capitalCase(name)}}
 						/>
-					}
-				/>
+					) : (
+						<Field
+							ref={inputRef}
+							inputProps={{
+								name,
+								value,
+								type: fieldType,
+								onChange: e => {
+									setValue(e.target.value)
+									setEditSubmitQueued(true)
+									debouncedEditSubmit()
+								},
+							}}
+							labelProps={{children: capitalCase(name)}}
+							suffix={
+								<Spinner
+									active={editSubmitQueued}
+									className="size-4 text-primary"
+								/>
+							}
+						/>
+					)}
+				</>
 			)}
 			<ErrorList errors={errors} className="mt-0" />
 		</>

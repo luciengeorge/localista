@@ -35,7 +35,7 @@ type CustomField = {
 
 type Field = CoreField | CustomField
 
-type MiniGuestForm = {
+export type MiniGuestFormType = {
 	id: string
 	title: string
 	fields: Field[]
@@ -45,7 +45,7 @@ export function MiniGuestFormForm({
 	existingForm,
 	onClose,
 }: {
-	existingForm?: MiniGuestForm
+	existingForm?: MiniGuestFormType | null
 	onClose: (reload?: boolean) => void
 }) {
 	const fetcher = useAsyncFetcher<typeof miniGuestFormAction>()
@@ -54,6 +54,7 @@ export function MiniGuestFormForm({
 	const [detailsTab] = useQueryState('detailsTab')
 
 	const [form, fields] = useForm({
+		id: `mini-guest-form-${existingForm ? existingForm.id : 'new'}`,
 		constraint: getZodConstraint(MiniGuestFormSchema),
 		lastResult:
 			fetcher.data?.status === 'error' ? fetcher.data.result : undefined,
