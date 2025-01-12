@@ -15,7 +15,7 @@ import {
 import {Link, useFetcher, useLoaderData} from '@remix-run/react'
 import DragHandle from '@tiptap-pro/extension-drag-handle'
 import {type Editor as TiptapEditor} from '@tiptap/core'
-import {capitalCase} from 'change-case'
+import {camelCase, capitalCase} from 'change-case'
 import {format} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import {convert} from 'html-to-text'
@@ -32,7 +32,7 @@ import {
 	type action as templatesAction,
 } from '~/routes/events+/$id+/campaign+/$slug'
 import {formatAddress} from '~/utils/event_address'
-import {cn, getEventPublicUrl} from '~/utils/misc'
+import {cn, getEventPublicUrl, parseCustomFieldData} from '~/utils/misc'
 import {preserveTime} from '~/utils/timepicker'
 import {templatesFetcherKey} from './email_template'
 import {
@@ -131,8 +131,8 @@ export function EmailTemplateFieldset({
 		})
 	}, [csrfToken, eventId, fetcher, previewText, rawBody.value, subject])
 
-	const data = useMemo(
-		() => ({
+	const variables = useMemo(() => {
+		const data: {[key: string]: string} = {
 			...sampleData,
 			eventName: event.title,
 			eventDescription: convert(event.description || ''),
@@ -148,18 +148,24 @@ export function EmailTemplateFieldset({
 			eventEndDate: format(event.endDate, 'EEEE, MMMM d, yyyy'),
 			eventStartTime: format(event.startDate, 'hh:mm aaa'),
 			eventEndTime: format(event.endDate, 'hh:mm aaa'),
-		}),
-		[
-			event.address,
-			event.client.slug,
-			event.description,
-			event.endDate,
-			event.externalLandingPageUrl,
-			event.id,
-			event.startDate,
-			event.title,
-		],
-	)
+		}
+		for (const field of event.client.customFields) {
+			data[camelCase(field.name)] =
+				parseCustomFieldData(field)?.value?.toString() ??
+				`[${camelCase(field.name)}]`
+		}
+		return data
+	}, [
+		event.address,
+		event.client.customFields,
+		event.client.slug,
+		event.description,
+		event.endDate,
+		event.externalLandingPageUrl,
+		event.id,
+		event.startDate,
+		event.title,
+	])
 
 	const onSelectedDate = useCallback(
 		(
@@ -186,9 +192,9 @@ export function EmailTemplateFieldset({
 
 	useEffect(() => {
 		const maily = new Maily(JSON.parse(rawBody.value ?? '{}'))
-		maily.setVariableValues(data)
+		maily.setVariableValues(variables)
 		maily.render().then(setPreviewHtml)
-	}, [data, editor?.commands, rawBody.value])
+	}, [variables, editor?.commands, rawBody.value])
 
 	return (
 		<div className="grow">
@@ -450,7 +456,7 @@ export function EmailTemplateFieldset({
 					wrapClassName:
 						'w-full min-h-20 [&>div]:h-full [&>div]:border-0 [&>div]:px-0',
 				}}
-				variables={Object.keys(data).map(name => ({
+				variables={Object.keys(variables).map(name => ({
 					name,
 					required: name === 'eventLink',
 				}))}
