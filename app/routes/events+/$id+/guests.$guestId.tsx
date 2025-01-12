@@ -22,7 +22,14 @@ import {
 import {invariantResponse} from '@epic-web/invariant'
 import {type LoaderFunctionArgs} from '@remix-run/node'
 import * as QrCode from 'qrcode'
+import {ContactEdit} from '~/components/contact_edit'
+import {GuestAbout} from '~/components/guest_details_sheet/guest_about'
+import {GuestConversations} from '~/components/guest_details_sheet/guest_conversations'
+import {GuestNotes} from '~/components/guest_details_sheet/guest_notes'
+import {MiniGuestForm} from '~/components/mini_guest_form'
+import {MiniGuestFormForm} from '~/components/mini_guest_form_form'
 import {Tabs, TabsContent, TabsList, TabsTrigger} from '~/components/ui/tabs'
+import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {useBreakpoint} from '~/hooks/use_breakpoint'
 import {type action as createConversationAction} from '~/routes/api+/conversations+/route'
 import {serialize, TabsSchema} from '~/routes/events+/$id+/guests'
@@ -30,17 +37,6 @@ import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {getGuestlistFieldInfos} from '~/utils/guests.server'
 import {cn} from '~/utils/misc'
-import {ContactEdit} from '../../../components/contact_edit'
-import {GuestAbout} from '../../../components/guest_details_sheet/guest_about'
-import {GuestConversations} from '../../../components/guest_details_sheet/guest_conversations'
-import {GuestNotes} from '../../../components/guest_details_sheet/guest_notes'
-import {MiniGuestForm} from '../../../components/mini_guest_form'
-import {MiniGuestFormForm} from '../../../components/mini_guest_form_form'
-import {
-	Tooltip,
-	TooltipContent,
-	TooltipTrigger,
-} from '../../../components/ui/tooltip'
 
 export const CONVERSATION_CREATE_KEY = 'conversationCreate'
 
@@ -112,7 +108,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 									datatype: true,
 									defaultData: true,
 									contactCustomFields: {
-										where: {contactId: id},
+										where: {contact: {guests: {some: {id}}}},
 										select: {
 											id: true,
 											data: true,
