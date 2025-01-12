@@ -99,11 +99,14 @@ export function MiniGuestForm({
 	}
 
 	useEffect(() => {
-		if (detailsTab === title) {
+		if (
+			detailsTab &&
+			!['about', 'notes', 'conversations'].includes(detailsTab)
+		) {
 			loadMiniGuestFormData()
 		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [detailsTab, title])
+	}, [detailsTab])
 
 	useEffect(() => {
 		if (detailsTab === title || detailsTab === `${title}-edit`) {
