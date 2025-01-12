@@ -271,7 +271,10 @@ export default function GuestPane() {
 						<SheetHeader className="items-center gap-x-2">
 							<div className="flex md:flex-col items-center justify-between w-full">
 								<div className="flex items-center gap-x-2 md:flex-col">
-									<ContactAvatar contact={contact} className="size-12" />
+									<ContactAvatar
+										contact={contact}
+										className="size-8 text-xs sm:text-sm sm:size-12"
+									/>
 									<SheetTitle>
 										{`${contact.firstName} ${contact.lastName}`}
 									</SheetTitle>
@@ -292,6 +295,7 @@ export default function GuestPane() {
 										className={cn(
 											buttonVariants({variant: 'default'}),
 											'order-1 md:order-2',
+											'h-8 px-3 text-xs sm:h-9 sm:px-4 sm:py-2',
 										)}
 									>
 										Edit
