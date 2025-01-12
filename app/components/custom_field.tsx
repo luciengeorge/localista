@@ -71,6 +71,15 @@ export function CustomField({
 				/>
 			)
 		})
+		.with({datatype: CustomFieldDataType.SELECT}, ({value}) => {
+			return (
+				value ?? (
+					<MinusSignIcon
+						className={cn('text-gray-400', {'md:mx-auto': center})}
+					/>
+				)
+			)
+		})
 		.with(
 			{datatype: CustomFieldDataType.MONEY},
 			({value, currency: dataCurrency}) => {

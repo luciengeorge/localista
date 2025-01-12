@@ -38,6 +38,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 		const submission = parseWithZod(formData, {
 			schema: MiniGuestFormSubmitSchema,
 		})
+
 		if (submission.status !== 'success') {
 			return await getData({
 				status: 'error',

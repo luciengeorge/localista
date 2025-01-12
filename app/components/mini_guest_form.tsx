@@ -1,16 +1,18 @@
 import {Delete02Icon, PencilEdit02Icon} from '@hugeicons/react'
 import {CustomFieldDataType} from '@prisma/client'
 import {useParams} from '@remix-run/react'
-import {useCallback, useEffect, useState} from 'react'
+import {useQueryState} from 'nuqs'
+import {useEffect, useState} from 'react'
 import {z, type ZodTypeAny} from 'zod'
 import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
 import {type loader as guestViewLoader} from '~/routes/api+/mini_guest_forms+/$id'
 import {ContactSchema} from '~/routes/contacts+/import'
 import {Form} from './forms'
 import {MiniGuestFormField} from './mini_guest_form_field'
-import {MiniGuestFormForm} from './mini_guest_form_form'
+import {type MiniGuestFormType} from './mini_guest_form_form'
 import {Button} from './ui/button'
 import {Skeleton} from './ui/skeleton'
+import {TabsContent} from './ui/tabs'
 import {Tooltip, TooltipContent, TooltipTrigger} from './ui/tooltip'
 
 type MiniGuestFormData = Awaited<ReturnType<typeof guestViewLoader>>['data']
@@ -20,18 +22,19 @@ type CustomField = MiniGuestFormData['customFields'][number]
 interface MiniGuestFormProps {
 	miniGuestFormId: string
 	contactId: string | undefined
+	setExistingForm: (form: MiniGuestFormType | null) => void
 }
 
 export function MiniGuestForm({
 	miniGuestFormId,
 	contactId,
+	setExistingForm,
 }: MiniGuestFormProps) {
 	const fetcher = useAsyncFetcher<typeof guestViewLoader>()
 	const params = useParams()
+	const [detailsTab, setDetailsTab] = useQueryState('detailsTab')
 
 	const [title, setTitle] = useState('')
-	const [editMode, setEditMode] = useState(false)
-
 	const [coreFields, setCoreFields] = useState<CoreField[]>([])
 	const [customFields, setCustomFields] = useState<CustomField[]>([])
 
@@ -84,7 +87,7 @@ export function MiniGuestForm({
 			: baseFieldSchemaShape[fieldName]
 	}
 
-	const loadMiniGuestFormData = useCallback(async () => {
+	async function loadMiniGuestFormData() {
 		if (fetcher.state === 'idle' && contactId) {
 			const data = await fetcher.load(
 				`/api/mini_guest_forms/${miniGuestFormId}?contactId=${contactId}`,
@@ -93,100 +96,106 @@ export function MiniGuestForm({
 			setCustomFields(data?.customFields ?? [])
 			setTitle(data?.title ?? '')
 		}
-	}, [contactId, fetcher, miniGuestFormId])
+	}
 
 	useEffect(() => {
-		loadMiniGuestFormData()
+		if (detailsTab === title) {
+			loadMiniGuestFormData()
+		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [])
+	}, [detailsTab, title])
+
+	useEffect(() => {
+		if (detailsTab === title || detailsTab === `${title}-edit`) {
+			setExistingForm({
+				id: miniGuestFormId,
+				title,
+				fields: [
+					...coreFields.map(f => ({
+						fieldType: 'CORE' as const,
+						coreField: f.coreField!,
+					})),
+					...customFields.map(f => ({
+						fieldType: 'CUSTOM' as const,
+						customFieldId: f.id,
+					})),
+				],
+			})
+		}
+	}, [
+		detailsTab,
+		coreFields,
+		customFields,
+		miniGuestFormId,
+		setExistingForm,
+		title,
+	])
 
 	return !contactId ? (
 		Array.from({length: 5}).map((_v, i) => (
 			<Skeleton className="rounded-md w-full h-9 mb-3" key={i} />
 		))
 	) : (
-		<>
-			{editMode ? (
-				<MiniGuestFormForm
-					onClose={(reload?: boolean) => {
-						setEditMode(false)
-						if (reload) {
-							loadMiniGuestFormData()
-						}
-					}}
-					existingForm={{
-						id: miniGuestFormId,
-						title,
-						fields: [
-							...coreFields.map(f => ({
-								fieldType: 'CORE' as const,
-								coreField: f.coreField!,
-							})),
-							...customFields.map(f => ({
-								fieldType: 'CUSTOM' as const,
-								customFieldId: f.id,
-							})),
-						],
-					}}
-				/>
-			) : (
-				<>
-					<div className="flex justify-end items-center">
-						<Tooltip>
-							<TooltipTrigger asChild>
-								<Button
-									type="button"
-									variant="ghost"
-									size="icon"
-									onClick={() => setEditMode(true)}
-								>
-									<PencilEdit02Icon className="size-4" />
-								</Button>
-							</TooltipTrigger>
-							<TooltipContent>Edit this form</TooltipContent>
-						</Tooltip>
-						<Form
-							method="POST"
-							action={`/api/mini_guest_forms/${miniGuestFormId}`}
-							className="flex items-center justify-end"
+		<TabsContent
+			value={title}
+			key={miniGuestFormId}
+			className="flex flex-col outline-none mt-0 !h-[0px] data-[state=active]:mt-2 data-[state=active]:grow"
+		>
+			<div className="flex justify-end items-center gap-x-2">
+				<Tooltip>
+					<TooltipTrigger asChild>
+						<Button
+							type="button"
+							variant="ghost"
+							size="icon"
+							onClick={() => setDetailsTab(title + '-edit')}
 						>
-							<input type="hidden" value={params.guestId} name="guestId" />
-							<input type="hidden" value={params.id} name="eventId" />
-							<Tooltip>
-								<TooltipTrigger asChild>
-									<Button variant="ghost-destructive" size="icon">
-										<Delete02Icon className="size-4" />
-									</Button>
-								</TooltipTrigger>
-								<TooltipContent>Remove this form</TooltipContent>
-							</Tooltip>
-						</Form>
-					</div>
-					<div className="flex flex-col">
-						{coreFields.map(coreField => (
-							<MiniGuestFormField
-								key={`base-field-${coreField.name}`}
-								guestId={params.guestId || ''}
-								miniGuestFormId={miniGuestFormId}
-								name={coreField.name}
-								initialValue={coreField.value}
-								constraint={getFieldConstraint(coreField.name)}
-							/>
-						))}
-						{customFields.map(customField => (
-							<MiniGuestFormField
-								key={`custom-field-${customField.name}`}
-								guestId={params.guestId || ''}
-								miniGuestFormId={miniGuestFormId}
-								name={customField.name}
-								initialValue={getCustomFieldValueAsString(customField)}
-								constraint={getFieldConstraint(customField.name, true)}
-								customType={customField.datatype}
-							/>
-						))}
-					</div>
-				</>
-			)}
-		</>
+							<PencilEdit02Icon className="size-4" />
+						</Button>
+					</TooltipTrigger>
+					<TooltipContent>Edit this form</TooltipContent>
+				</Tooltip>
+				<Form
+					method="POST"
+					action={`/api/mini_guest_forms/${miniGuestFormId}`}
+					className="flex items-center justify-end"
+				>
+					<input type="hidden" value={params.guestId} name="guestId" />
+					<input type="hidden" value={params.id} name="eventId" />
+					<Tooltip>
+						<TooltipTrigger asChild>
+							<Button variant="ghost-destructive" size="icon">
+								<Delete02Icon className="size-4" />
+							</Button>
+						</TooltipTrigger>
+						<TooltipContent>Remove this form</TooltipContent>
+					</Tooltip>
+				</Form>
+			</div>
+			<div className="flex flex-col">
+				{coreFields.map(coreField => (
+					<MiniGuestFormField
+						key={`base-field-${coreField.name}`}
+						guestId={params.guestId || ''}
+						miniGuestFormId={miniGuestFormId}
+						name={coreField.name}
+						initialValue={coreField.value}
+						constraint={getFieldConstraint(coreField.name)}
+					/>
+				))}
+				{customFields.map(customField => (
+					<MiniGuestFormField
+						key={`custom-field-${customField.name}`}
+						guestId={params.guestId || ''}
+						miniGuestFormId={miniGuestFormId}
+						name={customField.name}
+						initialValue={getCustomFieldValueAsString(customField)}
+						constraint={getFieldConstraint(customField.name, true)}
+						customType={customField.datatype}
+						selectValues={customField.selectValues}
+					/>
+				))}
+			</div>
+		</TabsContent>
 	)
 }

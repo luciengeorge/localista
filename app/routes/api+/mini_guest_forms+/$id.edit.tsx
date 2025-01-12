@@ -12,6 +12,7 @@ import {requireUser} from '~/utils/auth.server'
 import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
+import {getReferrerUrl} from '~/utils/request.server'
 import {getData} from '~/utils/response.server'
 
 export const CoreFieldSchema = z.nativeEnum(ContactCoreField)
@@ -173,11 +174,16 @@ export async function action({request, params}: ActionFunctionArgs) {
 			})
 		})
 
+		const {pathName, searchParams} = getReferrerUrl(request)
+		searchParams.set('detailsTab', title)
+		const updatedUrl = `${pathName}?${searchParams.toString()}`
+
 		return await getData({
 			status: 'success',
 			toast: {
 				description: 'Form updated successfully',
 			},
+			redirectTo: updatedUrl,
 		})
 	} catch (error) {
 		console.error('Failed to update form:', error)

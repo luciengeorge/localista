@@ -22,14 +22,7 @@ import {
 import {invariantResponse} from '@epic-web/invariant'
 import {type LoaderFunctionArgs} from '@remix-run/node'
 import * as QrCode from 'qrcode'
-import {ContactEdit} from '~/components/contact_edit'
-import {GuestAbout} from '~/components/guest_details_sheet/guest_about'
-import {GuestConversations} from '~/components/guest_details_sheet/guest_conversations'
-import {GuestNotes} from '~/components/guest_details_sheet/guest_notes'
-import {MiniGuestForm} from '~/components/mini_guest_form'
-import {MiniGuestFormForm} from '~/components/mini_guest_form_form'
 import {Tabs, TabsContent, TabsList, TabsTrigger} from '~/components/ui/tabs'
-import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {useBreakpoint} from '~/hooks/use_breakpoint'
 import {type action as createConversationAction} from '~/routes/api+/conversations+/route'
 import {serialize, TabsSchema} from '~/routes/events+/$id+/guests'
@@ -37,6 +30,20 @@ import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {getGuestlistFieldInfos} from '~/utils/guests.server'
 import {cn} from '~/utils/misc'
+import {ContactEdit} from '../../../components/contact_edit'
+import {GuestAbout} from '../../../components/guest_details_sheet/guest_about'
+import {GuestConversations} from '../../../components/guest_details_sheet/guest_conversations'
+import {GuestNotes} from '../../../components/guest_details_sheet/guest_notes'
+import {MiniGuestForm} from '../../../components/mini_guest_form'
+import {
+	type MiniGuestFormType,
+	MiniGuestFormForm,
+} from '../../../components/mini_guest_form_form'
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipTrigger,
+} from '../../../components/ui/tooltip'
 
 export const CONVERSATION_CREATE_KEY = 'conversationCreate'
 
@@ -48,6 +55,11 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 
 	const id = params.guestId
 	invariantResponse(id, 'Guest ID is required', {status: 404})
+
+	const contactId = (
+		await prisma.guest.findUnique({where: {id}, select: {contactId: true}})
+	)?.contactId
+	invariantResponse(contactId, 'Contact not found', {status: 404})
 
 	const guest = await prisma.guest.findUnique({
 		where: {
@@ -108,7 +120,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 									datatype: true,
 									defaultData: true,
 									contactCustomFields: {
-										where: {contact: {guests: {some: {id}}}},
+										where: {contactId},
 										select: {
 											id: true,
 											data: true,
@@ -199,6 +211,9 @@ export default function GuestPane() {
 	const [tab] = useQueryState('tab', {defaultValue: TabsSchema.Values.invited})
 	const [query] = useQueryState('q')
 	const navigate = useNavigate()
+	const [existingForm, setExistingForm] = useState<MiniGuestFormType | null>(
+		null,
+	)
 
 	const tabs = [
 		{
@@ -271,10 +286,7 @@ export default function GuestPane() {
 						<SheetHeader className="items-center gap-x-2">
 							<div className="flex md:flex-col items-center justify-between w-full">
 								<div className="flex items-center gap-x-2 md:flex-col">
-									<ContactAvatar
-										contact={contact}
-										className="size-8 text-xs sm:text-sm sm:size-12"
-									/>
+									<ContactAvatar contact={contact} className="size-12" />
 									<SheetTitle>
 										{`${contact.firstName} ${contact.lastName}`}
 									</SheetTitle>
@@ -295,7 +307,6 @@ export default function GuestPane() {
 										className={cn(
 											buttonVariants({variant: 'default'}),
 											'order-1 md:order-2',
-											'h-8 px-3 text-xs sm:h-9 sm:px-4 sm:py-2',
 										)}
 									>
 										Edit
@@ -347,6 +358,11 @@ export default function GuestPane() {
 												<TabsTrigger
 													key={miniGuestForm.id}
 													value={miniGuestForm.title}
+													data-state={
+														currentTab?.split('-')[0] === miniGuestForm.title
+															? 'active'
+															: 'inactive'
+													}
 													className="!bg-transparent border-b-4 pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:border-b-primary-500 data-[state=active]:font-medium rounded-none outline-none text-sm font-thin flex items-center gap-x-2 min-h-12"
 												>
 													{miniGuestForm.title}
@@ -357,11 +373,14 @@ export default function GuestPane() {
 											))
 										: null}
 									<TabsTrigger
-										value="newForm"
+										value="new-form"
 										className="!bg-transparent border-b-4 pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:font-medium rounded-none outline-none text-sm font-thin flex items-center gap-x-2 min-h-12"
 									>
 										<Tooltip>
-											<TooltipTrigger asChild>
+											<TooltipTrigger
+												asChild
+												onClick={() => setExistingForm(null)}
+											>
 												<PlusSignIcon
 													className="size-4 text-primary"
 													variant="solid"
@@ -377,7 +396,7 @@ export default function GuestPane() {
 						<TabsContent
 							key="about-tab-content"
 							value="about"
-							className="flex flex-col justify-between outline-none mt-0 !h-[0px] data-[state=active]:mt-2 data-[state=active]:h-1/2 data-[state=active]:grow"
+							className="flex flex-col justify-between outline-none mt-0 !h-[0px] data-[state=active]:mt-2 data-[state=active]:grow"
 						>
 							<GuestAbout
 								guest={guest}
@@ -392,7 +411,7 @@ export default function GuestPane() {
 						<TabsContent
 							key="notes-tab-content"
 							value="notes"
-							className="flex flex-col justify-between outline-none mt-0 !h-[0px] data-[state=active]:mt-2 data-[state=active]:h-1/2 data-[state=active]:grow"
+							className="flex flex-col justify-between outline-none mt-0 !h-[0px] data-[state=active]:mt-2 data-[state=active]:grow"
 						>
 							<GuestNotes
 								userActiveConversation={userActiveConversation}
@@ -402,7 +421,7 @@ export default function GuestPane() {
 						<TabsContent
 							key="conversations-tab-content"
 							value="conversations"
-							className="flex flex-col justify-between outline-none mt-0 !h-[0px] data-[state=active]:mt-2 data-[state=active]:h-1/2 data-[state=active]:grow"
+							className="flex flex-col justify-between outline-none mt-0 !h-[0px] data-[state=active]:mt-2 data-[state=active]:grow"
 						>
 							<GuestConversations
 								conversations={conversations}
@@ -420,32 +439,29 @@ export default function GuestPane() {
 								{miniGuestForms =>
 									miniGuestForms && miniGuestForms.length > 0
 										? miniGuestForms.map(miniGuestForm => (
-												<TabsContent
-													value={miniGuestForm.title}
+												<MiniGuestForm
 													key={miniGuestForm.id}
-													className="flex flex-col justify-start outline-none mt-0 !h-[0px] data-[state=active]:mt-2 data-[state=active]:h-1/2 data-[state=active]:grow overflow-y-auto"
-												>
-													<MiniGuestForm
-														miniGuestFormId={miniGuestForm.id}
-														contactId={guest?.contact.id}
-													/>
-												</TabsContent>
+													miniGuestFormId={miniGuestForm.id}
+													contactId={guest?.contact.id}
+													setExistingForm={setExistingForm}
+												/>
 											))
 										: null
 								}
 							</Await>
 						</Suspense>
-						<TabsContent
-							key="newForm-tab-content"
-							value="newForm"
-							className="flex flex-col justify-between outline-none mt-0 !h-[0px] data-[state=active]:mt-2 data-[state=active]:h-1/2 data-[state=active]:grow"
-						>
-							<MiniGuestFormForm
-								onClose={() => {
-									navigate(serialize({tab, q: query, detailsTab: 'about'}))
-								}}
-							/>
-						</TabsContent>
+						<MiniGuestFormForm
+							existingForm={existingForm}
+							onClose={() => {
+								navigate(
+									serialize({
+										tab,
+										q: query,
+										detailsTab: existingForm ? existingForm.title : 'about',
+									}),
+								)
+							}}
+						/>
 					</Tabs>
 				)}
 			</SheetContent>

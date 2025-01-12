@@ -1,11 +1,16 @@
-export function getSearchParams(request: Request) {
-	const referrer = request.headers.get('referer')
+export function getReferrerUrl(request: Request) {
+	const referer = request.headers.get('Referer')
 
-	if (!referrer) {
-		throw new Error('No referrer found for seach params')
+	if (!referer) {
+		throw new Error('No referrer found')
 	}
 
-	const url = new URL(referrer)
+	const url = new URL(referer)
+	const pathName = url.pathname
 	const searchParams = url.searchParams
-	return Object.fromEntries(searchParams.entries())
+	return {
+		url: `${pathName}?${searchParams.toString()}`,
+		pathName,
+		searchParams,
+	}
 }

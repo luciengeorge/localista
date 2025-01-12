@@ -15,7 +15,7 @@ import {
 } from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
-import {getSearchParams} from '~/utils/request.server'
+import {getReferrerUrl} from '~/utils/request.server'
 
 export const CoreFieldSchema = z.nativeEnum(ContactCoreField)
 
@@ -53,7 +53,9 @@ export async function action({request}: ActionFunctionArgs) {
 	const {client} = await requireUser(request)
 	const formData = await validatePostRequest(request)
 
-	const {tab, q} = getSearchParams(request)
+	const {tab, q} = Object.fromEntries(
+		getReferrerUrl(request).searchParams.entries(),
+	)
 
 	const submission = await parseWithZod(formData, {
 		schema: MiniGuestFormSchema.superRefine(async (data, ctx) => {
