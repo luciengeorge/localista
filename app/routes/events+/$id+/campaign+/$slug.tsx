@@ -190,6 +190,13 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 							},
 						},
 					},
+					customFields: {
+						select: {
+							name: true,
+							defaultData: true,
+							datatype: true,
+						},
+					},
 				},
 			},
 		},

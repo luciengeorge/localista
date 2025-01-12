@@ -11,7 +11,7 @@ import {
 } from '@hugeicons/react'
 import {type JSONContent, Maily} from '@maily-to/render'
 import {useFetcher, useLoaderData} from '@remix-run/react'
-import {capitalCase} from 'change-case'
+import {camelCase, capitalCase} from 'change-case'
 import {format} from 'date-fns'
 import {convert} from 'html-to-text'
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react'
@@ -25,7 +25,7 @@ import {
 	type LoaderReturnType,
 } from '~/routes/events+/$id+/campaign+/summary'
 import {formatAddress} from '~/utils/event_address'
-import {cn, getEventPublicUrl} from '~/utils/misc'
+import {cn, getEventPublicUrl, parseCustomFieldData} from '~/utils/misc'
 import {EditGuestCommunicationForm} from './edit_guest_communication_form'
 import {Badge} from './ui/badge'
 import {Button} from './ui/button'
@@ -54,8 +54,8 @@ export function Communication({
 		key: `edit-communication-${communication.id}`,
 	})
 	const isLoading = useSpinDelay(fetcher.state !== 'idle')
-	const data = useMemo(
-		() => ({
+	const variables = useMemo(() => {
+		const data: {[key: string]: string} = {
 			firstName: contact?.firstName ?? '',
 			lastName: contact?.lastName ?? '',
 			eventName: event.title,
@@ -73,21 +73,33 @@ export function Communication({
 			eventEndDate: format(event.endDate, 'EEEE, MMMM d, yyyy'),
 			eventStartTime: format(event.startDate, 'hh:mm aaa'),
 			eventEndTime: format(event.endDate, 'hh:mm aaa'),
-		}),
-		[
-			contact?.firstName,
-			contact?.lastName,
-			event.address,
-			event.client.slug,
-			event.description,
-			event.endDate,
-			event.externalLandingPageUrl,
-			event.id,
-			event.startDate,
-			event.title,
-			selectedGuest?.token,
-		],
-	)
+		}
+
+		for (const contactCustomField of contact?.contactCustomFields ?? []) {
+			const customField = contactCustomField.customField
+			const customFieldData = contactCustomField.data || customField.defaultData
+			data[camelCase(customField.name)] =
+				parseCustomFieldData({
+					datatype: customField.datatype,
+					defaultData: customFieldData,
+				})?.value?.toString() ?? ''
+		}
+
+		return data
+	}, [
+		contact?.contactCustomFields,
+		contact?.firstName,
+		contact?.lastName,
+		event.address,
+		event.client.slug,
+		event.description,
+		event.endDate,
+		event.externalLandingPageUrl,
+		event.id,
+		event.startDate,
+		event.title,
+		selectedGuest?.token,
+	])
 
 	useEffect(() => {
 		adjustSize()
@@ -105,9 +117,9 @@ export function Communication({
 				communication.template.rawBody ||
 				{}) as JSONContent,
 		)
-		maily.setVariableValues(data)
+		maily.setVariableValues(variables)
 		maily.render().then(setPreviewHtml)
-	}, [communication.rawBody, communication.template.rawBody, data])
+	}, [communication.rawBody, communication.template.rawBody, variables])
 
 	useEffect(() => {
 		if (

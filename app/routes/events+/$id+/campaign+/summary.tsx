@@ -271,6 +271,18 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 						instagramHandle: true,
 						phone: true,
 						preferredCommunicationChannel: true,
+						contactCustomFields: {
+							select: {
+								data: true,
+								customField: {
+									select: {
+										name: true,
+										datatype: true,
+										defaultData: true,
+									},
+								},
+							},
+						},
 						image: {
 							select: {
 								id: true,

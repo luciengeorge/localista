@@ -1,6 +1,7 @@
 import {Maily, type JSONContent} from '@maily-to/render'
 import {Rsvp, TemplateType} from '@prisma/client'
 import {logger, task} from '@trigger.dev/sdk/v3'
+import {camelCase} from 'change-case'
 import {format} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import {convert} from 'html-to-text'
@@ -8,7 +9,7 @@ import {sendAppsignalError} from '~/utils/appsignal.server'
 import {prisma} from '~/utils/db.server'
 import {sendEmail} from '~/utils/email_engine.server'
 import {formatAddress} from '~/utils/event_address'
-import {getEventPublicUrl} from '~/utils/misc'
+import {getEventPublicUrl, parseCustomFieldData} from '~/utils/misc'
 
 type SendEmailTaskPayload = {
 	guestId: string
@@ -61,6 +62,18 @@ export const sendEmailTask = task({
 								firstName: true,
 								lastName: true,
 								email: true,
+								contactCustomFields: {
+									select: {
+										data: true,
+										customField: {
+											select: {
+												name: true,
+												datatype: true,
+												defaultData: true,
+											},
+										},
+									},
+								},
 							},
 						},
 					},
@@ -180,7 +193,7 @@ export const sendEmailTask = task({
 			const maily = new Maily(templateBody)
 			const startDate = toZonedTime(event.startDate, event.timezone)
 			const endDate = toZonedTime(event.endDate, event.timezone)
-			maily.setVariableValues({
+			const variables: {[key: string]: string} = {
 				firstName: guest.contact.firstName,
 				lastName: guest.contact.lastName,
 				eventName: event.title,
@@ -196,7 +209,17 @@ export const sendEmailTask = task({
 					token: guest.token,
 					externalUrl: event.externalLandingPageUrl,
 				}),
-			})
+			}
+			for (const contactCustomField of guest.contact.contactCustomFields) {
+				const customField = contactCustomField.customField
+				const data = contactCustomField.data || customField.defaultData
+				variables[camelCase(customField.name)] =
+					parseCustomFieldData({
+						datatype: customField.datatype,
+						defaultData: data,
+					})?.value?.toString() ?? ''
+			}
+			maily.setVariableValues(variables)
 			const renderedHtml = await maily.render()
 			const renderedText = await maily.render({plainText: true})
 			const subject = communication.subject || template.subject || undefined

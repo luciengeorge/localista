@@ -1,7 +1,7 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {Mail01Icon} from '@hugeicons/react'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
-import {Outlet, useLoaderData} from '@remix-run/react'
+import {Outlet, redirect, useLoaderData} from '@remix-run/react'
 import {EventFloatingMenu} from '~/components/event_floating_menu'
 import {InstagramIcon} from '~/components/icons/instagram_icon'
 import {LinkedinIcon} from '~/components/icons/linkedin_icon'
@@ -93,10 +93,19 @@ export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 }
 
 export async function loader({request, params}: LoaderFunctionArgs) {
-	const {client, user} = await requireUser(request)
+	const {user, client} = await requireUser(request)
 	const eventId = params.id
 	const slug = params.slug
 	invariantResponse(eventId, 'Event ID is required', {status: 400})
+
+	const url = new URL(request.url)
+
+	if (
+		url.pathname.endsWith('/campaign') ||
+		url.pathname.endsWith('/campaign/')
+	) {
+		throw redirect(`/events/${eventId}/campaign/email`)
+	}
 
 	const event = await prisma.event.findUnique({
 		where: {
