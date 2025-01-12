@@ -423,6 +423,7 @@ export default function GuestPane() {
 												<TabsContent
 													value={miniGuestForm.title}
 													key={miniGuestForm.id}
+													className="flex flex-col justify-start outline-none mt-0 !h-[0px] data-[state=active]:mt-2 data-[state=active]:h-1/2 data-[state=active]:grow overflow-y-auto"
 												>
 													<MiniGuestForm
 														miniGuestFormId={miniGuestForm.id}

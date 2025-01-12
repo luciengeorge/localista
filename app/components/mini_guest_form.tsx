@@ -1,7 +1,7 @@
 import {Delete02Icon, PencilEdit02Icon} from '@hugeicons/react'
 import {CustomFieldDataType} from '@prisma/client'
 import {useParams} from '@remix-run/react'
-import {useEffect, useState} from 'react'
+import {useCallback, useEffect, useState} from 'react'
 import {z, type ZodTypeAny} from 'zod'
 import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
 import {type loader as guestViewLoader} from '~/routes/api+/mini_guest_forms+/$id'
@@ -84,7 +84,7 @@ export function MiniGuestForm({
 			: baseFieldSchemaShape[fieldName]
 	}
 
-	async function loadMiniGuestFormData() {
+	const loadMiniGuestFormData = useCallback(async () => {
 		if (fetcher.state === 'idle' && contactId) {
 			const data = await fetcher.load(
 				`/api/mini_guest_forms/${miniGuestFormId}?contactId=${contactId}`,
@@ -93,7 +93,7 @@ export function MiniGuestForm({
 			setCustomFields(data?.customFields ?? [])
 			setTitle(data?.title ?? '')
 		}
-	}
+	}, [contactId, fetcher, miniGuestFormId])
 
 	useEffect(() => {
 		loadMiniGuestFormData()
@@ -131,7 +131,7 @@ export function MiniGuestForm({
 				/>
 			) : (
 				<>
-					<div className="flex justify-end items-center gap-x-2">
+					<div className="flex justify-end items-center">
 						<Tooltip>
 							<TooltipTrigger asChild>
 								<Button
