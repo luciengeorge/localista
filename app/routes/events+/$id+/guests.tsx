@@ -73,7 +73,8 @@ import {
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {getGuests} from '~/utils/guests.server'
-import {cn} from '~/utils/misc'
+import {chunk, cn} from '~/utils/misc'
+import {TRIGGER_BATCH_SIZE_LIMIT} from '~/utils/trigger.server'
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 
@@ -358,17 +359,27 @@ export async function action({request, params}: ActionFunctionArgs) {
 		})
 
 	if (event.templates.length > 0 && guests.length > 0) {
-		void Promise.all(
-			event.templates.map(template => {
-				return upsertCommunicationTask.batchTrigger(
-					guests
-						.filter(guest => guest.channel === template.channel)
-						.map(guest => ({
-							payload: {
-								guestId: guest.id,
-								templateId: template.id,
-							},
-						})),
+		await Promise.all(
+			event.templates.map(async template => {
+				const filteredGuests = guests.filter(
+					guest => guest.channel === template.channel,
+				)
+				const guestChunks = chunk<(typeof guests)[number]>(
+					filteredGuests,
+					TRIGGER_BATCH_SIZE_LIMIT,
+				)
+
+				return Promise.all(
+					guestChunks.map(guestChunk =>
+						upsertCommunicationTask.batchTrigger(
+							guestChunk.map(guest => ({
+								payload: {
+									guestId: guest.id,
+									templateId: template.id,
+								},
+							})),
+						),
+					),
 				)
 			}),
 		)

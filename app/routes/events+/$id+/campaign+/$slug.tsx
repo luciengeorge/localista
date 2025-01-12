@@ -36,7 +36,8 @@ import {
 import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
-import {cn} from '~/utils/misc'
+import {chunk, cn} from '~/utils/misc'
+import {TRIGGER_BATCH_SIZE_LIMIT} from '~/utils/trigger.server'
 
 export const sampleData = {
 	firstName: 'Austin',
@@ -187,6 +188,13 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 									lastName: true,
 								},
 							},
+						},
+					},
+					customFields: {
+						select: {
+							name: true,
+							defaultData: true,
+							datatype: true,
 						},
 					},
 				},
@@ -467,16 +475,22 @@ export async function action({request, params}: ActionFunctionArgs) {
 		})
 
 		if (template && guests.length > 0) {
-			await upsertCommunicationTask.batchTrigger(
-				guests
-					.filter(guest => guest.channel === template.channel)
-					.map(guest => ({
-						payload: {
-							guestId: guest.id,
-							templateId: template.id,
-						},
-					})),
+			const guestChunks = chunk<(typeof guests)[number]>(
+				guests,
+				TRIGGER_BATCH_SIZE_LIMIT,
 			)
+			for (const guestChunk of guestChunks) {
+				await upsertCommunicationTask.batchTrigger(
+					guestChunk
+						.filter(guest => guest.channel === template.channel)
+						.map(guest => ({
+							payload: {
+								guestId: guest.id,
+								templateId: template.id,
+							},
+						})),
+				)
+			}
 		}
 	} catch (e) {
 		setAppsignalError(e)

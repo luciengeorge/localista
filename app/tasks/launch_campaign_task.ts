@@ -1,5 +1,7 @@
 import {logger, task} from '@trigger.dev/sdk/v3'
 import {prisma} from '~/utils/db.server'
+import {chunk} from '~/utils/misc'
+import {TRIGGER_BATCH_SIZE_LIMIT} from '~/utils/trigger.server'
 import {scheduleEmailTask} from './schedule_email_task'
 
 export const LAUNCH_CAMPAIGN_TASK_ID = 'launch-campaign'
@@ -42,15 +44,20 @@ export const launchCampaignTask = task({
 			logger.warn('No guests found', {eventId})
 			return
 		}
-
-		await scheduleEmailTask.batchTrigger(
-			event.guests.map(guest => ({
-				payload: {
-					eventId: event.id,
-					guestId: guest.id,
-					userId: user.id,
-				},
-			})),
+		const guests = chunk<(typeof event.guests)[number]>(
+			event.guests,
+			TRIGGER_BATCH_SIZE_LIMIT,
 		)
+		for (const guestChunk of guests) {
+			await scheduleEmailTask.batchTrigger(
+				guestChunk.map(guest => ({
+					payload: {
+						eventId: event.id,
+						guestId: guest.id,
+						userId: user.id,
+					},
+				})),
+			)
+		}
 	},
 })
