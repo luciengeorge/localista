@@ -178,7 +178,7 @@ app.use(
 				],
 				'base-uri': ["'self'"],
 				'media-src': ["'self'", 'https://res.cloudinary.com/', 'data:'],
-				'form-action': ["'self'"],
+				'form-action': ["'self'", 'https://api.unified.to/'],
 				'worker-src': ["'self'", 'blob:'],
 			},
 		},

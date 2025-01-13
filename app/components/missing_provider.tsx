@@ -1,9 +1,9 @@
-import {Alert01Icon} from '@hugeicons/react'
-import {match} from 'ts-pattern'
-import {icons} from '~/routes/settings+/integrations'
-import {cn} from '~/utils/misc'
-import {CustomerIoOnboarding} from './customer_io_onboarding'
-import {OauthApideckIntegration} from './oauth_apideck'
+import { Alert01Icon } from '@hugeicons/react'
+import { match } from 'ts-pattern'
+import { icons } from '~/routes/settings+/integrations'
+import { cn } from '~/utils/misc'
+import { CustomerIoOnboarding } from './customer_io_onboarding'
+import { OauthSignin } from './oauth_signin'
 import {
 	CUSTOMER_IO_PROVIDER_NAME,
 	EMAIL_PROVIDER_NAME,
@@ -12,9 +12,9 @@ import {
 	ProviderNameSchema,
 	SALESFORCE_PROVIDER_NAME,
 } from './provider_connection_form'
-import {Card, CardContent, CardHeader} from './ui/card'
+import { Card, CardContent, CardHeader } from './ui/card'
 
-export function MissingProvider({provider}: {provider: string}) {
+export function MissingProvider({ provider }: { provider: string }) {
 	const providerName = ProviderNameSchema.parse(provider)
 	const Icon = icons[providerName] as React.ComponentType<
 		React.SVGProps<SVGSVGElement>
@@ -46,7 +46,7 @@ export function MissingProvider({provider}: {provider: string}) {
 					</div>
 				</div>
 			</CardHeader>
-			<CardContent className="flex items-end justify-end h-full !p-2 sm:!p-6">
+			<CardContent className="flex items-center justify-end h-full !p-2 sm:!p-6">
 				{match(providerName)
 					.with(EMAIL_PROVIDER_NAME, () => (
 						<ProviderConnectionForm
@@ -56,10 +56,10 @@ export function MissingProvider({provider}: {provider: string}) {
 					))
 					.with(CUSTOMER_IO_PROVIDER_NAME, () => <CustomerIoOnboarding />)
 					.with(SALESFORCE_PROVIDER_NAME, () => (
-						<OauthApideckIntegration provider={SALESFORCE_PROVIDER_NAME} />
+						<OauthSignin provider={SALESFORCE_PROVIDER_NAME} />
 					))
 					.with(HUBSPOT_PROVIDER_NAME, () => (
-						<OauthApideckIntegration provider={HUBSPOT_PROVIDER_NAME} />
+						<OauthSignin provider={HUBSPOT_PROVIDER_NAME} />
 					))
 					.otherwise(() => (
 						<div className="h-9 px-4 py-2 flex items-center justify-center">
