@@ -51,6 +51,7 @@
     "@epic-web/totp": "^1.1.2",
     "@faker-js/faker": "^9.0.3",
     "@google-cloud/documentai": "^8.12.0",
+    "@google-cloud/speech": "^6.7.0",
     "@headlessui/react": "^2.1.8",
     "@hugeicons/react": "^0.6.2",
     "@internationalized/date": "^3.5.3",
