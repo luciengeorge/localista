@@ -1,9 +1,7 @@
-import {ApideckVault} from '@apideck/vault-js'
 import {CheckmarkBadge01Icon, type HugeiconsProps} from '@hugeicons/react'
-import {useFetcher} from '@remix-run/react'
-import {useEffect, useMemo} from 'react'
+import {Form as RemixForm} from '@remix-run/react'
+import { useMemo} from 'react'
 import {useSpinDelay} from 'spin-delay'
-import {type action} from '~/routes/api+/oauth+/$provider'
 import {icons, type LoaderReturnType} from '~/routes/settings+/integrations'
 import {cn, useIsPending} from '~/utils/misc'
 import {Form} from './forms'
@@ -27,7 +25,6 @@ export function Connection({
 		| React.FC<Omit<HugeiconsProps, 'ref'> & React.RefAttributes<SVGSVGElement>>
 	>
 
-	const fetcher = useFetcher<typeof action>()
 	const isPending = useIsPending()
 	const isLoading = useSpinDelay(isPending)
 	const isProviderOauth = useMemo(
@@ -36,21 +33,6 @@ export function Connection({
 			connection.providerName === HUBSPOT_PROVIDER_NAME,
 		[connection.providerName],
 	)
-
-	const {open} = ApideckVault
-
-	useEffect(() => {
-		if (fetcher.data) {
-			open({
-				unifiedApi: 'crm',
-				serviceId: connection.providerName,
-				token: fetcher.data.session_token,
-				showConsumer: true,
-				onClose: () => fetcher.load(`/api/oauth/${connection.providerName}`),
-			})
-		}
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [fetcher.data])
 
 	return (
 		<Card className="flex items-center justify-between">
@@ -81,16 +63,17 @@ export function Connection({
 					</div>
 				</div>
 			</CardHeader>
-			<CardContent className="flex items-end justify-end h-full !p-2 sm:!p-6">
+			<CardContent className="flex items-center justify-end h-full !p-2 sm:!p-6">
 				{isProviderOauth ? (
-					<fetcher.Form
-						method="POST"
+					<RemixForm
+						method="DELETE"
 						action={`/api/oauth/${connection.providerName}`}
+						className="flex items-center"
 					>
-						<Button variant="link-destructive" type="submit">
+						<Button variant="destructive" type="submit">
 							Disconnect
 						</Button>
-					</fetcher.Form>
+					</RemixForm>
 				) : (
 					<Form
 						method="POST"

@@ -1,17 +1,16 @@
-import {Apideck} from '@apideck/node'
-import {Mail02Icon} from '@hugeicons/react'
-import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
-import {useLoaderData} from '@remix-run/react'
-import {Connection} from '~/components/connection'
-import {H1} from '~/components/h1'
-import {CustomerIoIcon} from '~/components/icons/customer_io_icon'
-import {HubspotIcon} from '~/components/icons/hubspot_icon'
-import {InstagramIcon} from '~/components/icons/instagram_icon'
-import {LinkedinIcon} from '~/components/icons/linkedin_icon'
-import {SalesforceIcon} from '~/components/icons/salesforce_icon'
-import {TelegramIcon} from '~/components/icons/telegram_icon'
-import {WhatsappIcon} from '~/components/icons/whatsapp_icon'
-import {MissingProvider} from '~/components/missing_provider'
+import { Mail02Icon } from '@hugeicons/react'
+import { type LoaderFunctionArgs, type MetaFunction } from '@remix-run/node'
+import { useLoaderData } from '@remix-run/react'
+import { Connection } from '~/components/connection'
+import { H1 } from '~/components/h1'
+import { CustomerIoIcon } from '~/components/icons/customer_io_icon'
+import { HubspotIcon } from '~/components/icons/hubspot_icon'
+import { InstagramIcon } from '~/components/icons/instagram_icon'
+import { LinkedinIcon } from '~/components/icons/linkedin_icon'
+import { SalesforceIcon } from '~/components/icons/salesforce_icon'
+import { TelegramIcon } from '~/components/icons/telegram_icon'
+import { WhatsappIcon } from '~/components/icons/whatsapp_icon'
+import { MissingProvider } from '~/components/missing_provider'
 import {
 	CUSTOMER_IO_PROVIDER_NAME,
 	EMAIL_PROVIDER_NAME,
@@ -19,8 +18,8 @@ import {
 	providerNames,
 	SALESFORCE_PROVIDER_NAME,
 } from '~/components/provider_connection_form.tsx'
-import {requireUser} from '~/utils/auth.server.ts'
-import {prisma} from '~/utils/db.server.ts'
+import { requireUser } from '~/utils/auth.server.ts'
+import { prisma } from '~/utils/db.server.ts'
 
 export const icons = {
 	instagram: InstagramIcon,
@@ -39,7 +38,7 @@ export const handle = {
 	breadcrumb: 'Integrations',
 }
 
-export const meta: MetaFunction<typeof loader> = ({matches}) => {
+export const meta: MetaFunction<typeof loader> = ({ matches }) => {
 	const parentMeta = matches
 		.flatMap(match => (match.id === 'root' ? (match.meta ?? []) : []))
 		.filter(
@@ -67,17 +66,19 @@ export const meta: MetaFunction<typeof loader> = ({matches}) => {
 	]
 }
 
-export async function loader({request}: LoaderFunctionArgs) {
-	const {client, user} = await requireUser(request)
-	const apideck = new Apideck({
-		apiKey: process.env.APIDECK_API_KEY,
-		appId: process.env.APIDECK_APP_ID,
-		consumerId: user.id,
-	})
+export async function loader({ request }: LoaderFunctionArgs) {
+	const { client, user } = await requireUser(request)
 
-	const {data} = await apideck.vault.connectionsAll({configured: true})
+	//console.log(await unified.crm.listCrmLeads({ connectionId: '678410a125aec9d3c2652a85'}));
+	//console.log(await unified.list.createMartechList({ connectionId: '6783fc0925aec9d3c265253a', marketingList: { name: 'Salesforce' } }));
+	//console.log(await unified.list.listMartechLists({ connectionId: '6784e14e57ff93266d63c9c6'}));
+	//console.log(await unified.list.getMartechList({ connectionId: '6784e14e57ff93266d63c9c6', id: '701J90000000puDIAQ' }));
+	//console.log(await unified.member.listMartechMembers({ connectionId: '6784e14e57ff93266d63c9c6', listId: '701J90000000puDIAQ' }));
+	//console.log(await unified.contact.listCrmContacts({ connectionId: '6784e14e57ff93266d63c9c6'}));
+	//console.log(await unified.crm.listCrmContacts({ connectionId: '6784e14e57ff93266d63c9c6'}));
+	//console.log((await apideck.crm.contactsAll({})).data);
 	const clientWithCustomerIo = await prisma.client.findUnique({
-		where: {id: client.id},
+		where: { id: client.id },
 		select: {
 			id: true,
 			customerIoApiKey: true,
@@ -88,8 +89,8 @@ export async function loader({request}: LoaderFunctionArgs) {
 	})
 
 	const connections = await prisma.connection.findMany({
-		where: {userId: user.id},
-		select: {providerName: true, id: true},
+		where: { userId: user.id },
+		select: { providerName: true, id: true },
 	})
 	let missingProviders = providerNames.filter(
 		providerName => !connections.some(c => c.providerName === providerName),
@@ -98,7 +99,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 		where: {
 			userId: user.id,
 		},
-		select: {id: true, state: true},
+		select: { id: true, state: true },
 	})
 	if (clientWithCustomerIo?.customerIoEnabled) {
 		missingProviders = missingProviders.filter(
@@ -110,45 +111,26 @@ export async function loader({request}: LoaderFunctionArgs) {
 		missingProviders = missingProviders.filter(p => p !== EMAIL_PROVIDER_NAME)
 	}
 
-	if (data.length) {
-		missingProviders = missingProviders.filter(provider => {
-			if (
-				provider !== SALESFORCE_PROVIDER_NAME &&
-				provider !== HUBSPOT_PROVIDER_NAME
-			)
-				return true
-			return !data.some(
-				connexion =>
-					connexion.service_id === provider && connexion.state === 'callable',
-			)
-		})
-	}
-
 	return {
 		clientWithCustomerIo,
 		connections: [
-			...data.map(connection => ({
-				id: connection.id,
-				providerName: connection.service_id,
-				state: connection.state,
-			})),
 			...connections,
 			...(emailAccount?.id
 				? [
-						{
-							id: emailAccount.id,
-							providerName: EMAIL_PROVIDER_NAME,
-							state: emailAccount.state,
-						},
-					]
+					{
+						id: emailAccount.id,
+						providerName: EMAIL_PROVIDER_NAME,
+						state: emailAccount.state,
+					},
+				]
 				: []),
 			...(clientWithCustomerIo?.customerIoEnabled
 				? [
-						{
-							id: clientWithCustomerIo.id,
-							providerName: CUSTOMER_IO_PROVIDER_NAME,
-						},
-					]
+					{
+						id: clientWithCustomerIo.id,
+						providerName: CUSTOMER_IO_PROVIDER_NAME,
+					},
+				]
 				: []),
 		],
 		missingProviders,
@@ -156,7 +138,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 }
 
 export default function SettingsIndex() {
-	const {connections, missingProviders} = useLoaderData<typeof loader>()
+	const { connections, missingProviders } = useLoaderData<typeof loader>()
 
 	return (
 		<div className="w-full">
