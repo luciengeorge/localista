@@ -1,13 +1,20 @@
-import {FileAudioIcon} from '@hugeicons/react'
+import {Mic01Icon, RecordIcon, StopIcon} from '@hugeicons/react'
 import {useRef, useState} from 'react'
 import {cn} from '~/utils/misc'
 import {Button} from './ui/button'
+import {Dialog, DialogContent, DialogTitle} from './ui/dialog'
 
 interface AudioRecorderProps {
 	onSubmit: (audioDataUrl: string) => void
+	buttonClassName?: string
+	overlayClassName?: string
 }
 
-export default function AudioRecorder({onSubmit}: AudioRecorderProps) {
+export default function AudioRecorder({
+	onSubmit,
+	buttonClassName,
+	overlayClassName,
+}: AudioRecorderProps) {
 	const [open, setOpen] = useState(false)
 
 	const [isRecording, setIsRecording] = useState(false)
@@ -27,11 +34,8 @@ export default function AudioRecorder({onSubmit}: AudioRecorderProps) {
 
 			mediaRecorderRef.current.onstop = () => {
 				const blob = new Blob(chunksRef.current, {type: 'audio/webm'})
-				const reader = new FileReader()
-				reader.onloadend = () => {
-					setAudioUrl(reader.result as string)
-				}
-				reader.readAsDataURL(blob)
+				const blobUrl = URL.createObjectURL(blob)
+				setAudioUrl(blobUrl)
 			}
 
 			mediaRecorderRef.current.start()
@@ -41,7 +45,7 @@ export default function AudioRecorder({onSubmit}: AudioRecorderProps) {
 		}
 	}
 
-	const stopRecording = () => {
+	function stopRecording() {
 		if (mediaRecorderRef.current && isRecording) {
 			mediaRecorderRef.current.stop()
 			mediaRecorderRef.current.stream.getTracks().forEach(track => track.stop())
@@ -49,12 +53,12 @@ export default function AudioRecorder({onSubmit}: AudioRecorderProps) {
 		}
 	}
 
-	const resetRecording = () => {
+	function resetRecording() {
 		setAudioUrl(null)
 		chunksRef.current = []
 	}
 
-	const handleSubmit = () => {
+	function handleSubmit() {
 		if (audioUrl) {
 			onSubmit(audioUrl)
 			setOpen(false)
@@ -63,57 +67,65 @@ export default function AudioRecorder({onSubmit}: AudioRecorderProps) {
 	}
 
 	return (
-		<div className="relative">
+		<>
 			<Button
+				type="button"
 				variant="primary"
 				onClick={() => setOpen(true)}
-				className="p-2 text-white rounded"
+				className={cn(buttonClassName, 'p-2 text-white rounded')}
 			>
-				<FileAudioIcon className="size-4" />
+				<Mic01Icon className="size-4" />
 			</Button>
 
-			{open ? (
-				<div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
-					<div className="bg-white p-6 rounded-lg shadow-lg">
-						<div className="space-y-4">
-							{!audioUrl ? (
+			<Dialog open={open} onOpenChange={newOpen => setOpen(newOpen)}>
+				<DialogContent
+					placement="bottom-right"
+					className={cn(
+						overlayClassName,
+						'bg-white p-8 rounded-lg shadow-lg max-w-[unset] w-fit',
+					)}
+				>
+					<DialogTitle className="text-sm">Record Audio</DialogTitle>
+					<div className="space-y-4">
+						{!audioUrl ? (
+							<div className="flex items-center gap-x-2">
 								<Button
+									type="button"
 									variant="default"
-									onClick={isRecording ? stopRecording : startRecording}
-									className={cn(isRecording ? 'bg-red-500' : 'bg-green-500')}
+									onClick={startRecording}
+									disabled={isRecording}
 								>
-									{isRecording ? 'Stop' : 'Start'} Recording
+									<RecordIcon className="size-8 text-green-500 fill-green-500" />
 								</Button>
-							) : (
-								<>
-									<audio src={audioUrl} controls />
-									<div className="flex space-x-2">
-										<Button
-											variant="default"
-											onClick={resetRecording}
-											className="px-4 py-2 bg-gray-500 text-white rounded"
-										>
-											Reset
-										</Button>
-										<Button
-											onClick={handleSubmit}
-											className="px-4 py-2 bg-blue-500 text-white rounded"
-										>
-											Submit
-										</Button>
-									</div>
-								</>
-							)}
-						</div>
-						<button
-							onClick={() => setOpen(false)}
-							className="absolute top-2 right-2 text-gray-500"
-						>
-							✕
-						</button>
+								<Button
+									type="button"
+									variant="default"
+									onClick={stopRecording}
+									disabled={!isRecording}
+								>
+									<StopIcon className="size-8 text-red-500 fill-red-500" />
+								</Button>
+							</div>
+						) : (
+							<>
+								<audio src={audioUrl} controls />
+								<div className="flex items-center gap-x-2">
+									<Button
+										type="button"
+										variant="default"
+										onClick={resetRecording}
+									>
+										Try Again
+									</Button>
+									<Button type="button" onClick={handleSubmit}>
+										Submit
+									</Button>
+								</div>
+							</>
+						)}
 					</div>
-				</div>
-			) : null}
-		</div>
+				</DialogContent>
+			</Dialog>
+		</>
 	)
 }

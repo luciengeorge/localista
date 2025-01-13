@@ -177,7 +177,7 @@ app.use(
 					'https://vaultjs.apideck.com/',
 				],
 				'base-uri': ["'self'"],
-				'media-src': ["'self'", 'https://res.cloudinary.com/'],
+				'media-src': ["'self'", 'https://res.cloudinary.com/', 'blob:'],
 				'form-action': ["'self'"],
 				'worker-src': ["'self'", 'blob:'],
 			},

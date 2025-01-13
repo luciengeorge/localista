@@ -73,9 +73,14 @@ export function NewNoteCard({conversation}: {conversation: ConversationType}) {
 				</div>
 				<div className="flex flex-col gap-2 sm:flex-row items-end">
 					<div className="w-full sm:w-fit sm:flex-grow relative">
-						<AudioRecorder onSubmit={audioUrl => console.log(audioUrl)} />
 						<QuoteUpIcon className="absolute z-1 top-0 left-1 size-12 text-gray-200" />
-						<Textarea name="body" className="py-4 relative z-10" />
+						<div className="py-4 relative z-10">
+							<Textarea name="body" className="w-full" />
+							<AudioRecorder
+								buttonClassName="absolute right-1 bottom-1"
+								onSubmit={audioUrl => console.log(audioUrl)}
+							/>
+						</div>
 						<QuoteDownIcon className="absolute z-1 bottom-0 right-1 size-12 text-gray-200" />
 					</div>
 					<div className="flex items-center gap-x-2">
