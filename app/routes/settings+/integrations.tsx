@@ -23,6 +23,7 @@ import {requireUser} from '~/utils/auth.server.ts'
 import {prisma} from '~/utils/db.server.ts'
 import {unified} from '~/utils/unified.server'
 
+
 export const icons = {
 	instagram: InstagramIcon,
 	email: Mail02Icon,
@@ -40,7 +41,7 @@ export const handle = {
 	breadcrumb: 'Integrations',
 }
 
-export const meta: MetaFunction<typeof loader> = ({matches}) => {
+export const meta: MetaFunction<typeof loader> = ({ matches }) => {
 	const parentMeta = matches
 		.flatMap(match => (match.id === 'root' ? (match.meta ?? []) : []))
 		.filter(
@@ -72,7 +73,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 	const {client, user} = await requireUser(request)
 
 	const clientWithCustomerIo = await prisma.client.findUnique({
-		where: {id: client.id},
+		where: { id: client.id },
 		select: {
 			id: true,
 			customerIoApiKey: true,
@@ -125,7 +126,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 		where: {
 			userId: user.id,
 		},
-		select: {id: true, state: true},
+		select: { id: true, state: true },
 	})
 	if (clientWithCustomerIo?.customerIoEnabled) {
 		missingProviders = missingProviders.filter(
@@ -143,20 +144,20 @@ export async function loader({request}: LoaderFunctionArgs) {
 			...connectionsFiltered,
 			...(emailAccount?.id
 				? [
-						{
-							id: emailAccount.id,
-							providerName: EMAIL_PROVIDER_NAME,
-							state: emailAccount.state,
-						},
-					]
+					{
+						id: emailAccount.id,
+						providerName: EMAIL_PROVIDER_NAME,
+						state: emailAccount.state,
+					},
+				]
 				: []),
 			...(clientWithCustomerIo?.customerIoEnabled
 				? [
-						{
-							id: clientWithCustomerIo.id,
-							providerName: CUSTOMER_IO_PROVIDER_NAME,
-						},
-					]
+					{
+						id: clientWithCustomerIo.id,
+						providerName: CUSTOMER_IO_PROVIDER_NAME,
+					},
+				]
 				: []),
 		],
 		missingProviders,
@@ -164,7 +165,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 }
 
 export default function SettingsIndex() {
-	const {connections, missingProviders} = useLoaderData<typeof loader>()
+	const { connections, missingProviders } = useLoaderData<typeof loader>()
 
 	return (
 		<div className="w-full">
