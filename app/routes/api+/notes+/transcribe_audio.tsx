@@ -8,7 +8,7 @@ import {extractTextFromBase64Audio} from '~/utils/google_speech_to_text_ai.serve
 import {getData} from '~/utils/response.server'
 
 const TranscribeAudioActionSchema = z.object({
-	base64AudioString: z.string(),
+	base64WavString: z.string(),
 })
 
 export async function action({request}: ActionFunctionArgs) {
@@ -28,9 +28,9 @@ export async function action({request}: ActionFunctionArgs) {
 			})
 		}
 
-		const {base64AudioString} = submission.value
+		const {base64WavString} = submission.value
 
-		const transcription = await extractTextFromBase64Audio(base64AudioString)
+		const transcription = await extractTextFromBase64Audio(base64WavString)
 
 		if (transcription) {
 			return await getData({
@@ -47,6 +47,7 @@ export async function action({request}: ActionFunctionArgs) {
 			})
 		}
 	} catch (error) {
+		console.log(error)
 		if (error instanceof Response) throw error
 		setAppsignalError(error)
 		return await getData({

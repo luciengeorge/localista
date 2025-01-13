@@ -38,10 +38,20 @@ export default function AudioRecorder({
 				chunksRef.current.push(e.data)
 			}
 
-			mediaRecorderRef.current.onstop = () => {
+			mediaRecorderRef.current.onstop = async () => {
 				const blob = new Blob(chunksRef.current, {type: 'audio/webm'})
-				const blobUrl = URL.createObjectURL(blob)
-				setAudioUrl(blobUrl)
+				const reader = new FileReader()
+
+				const getBase64 = new Promise<string>(resolve => {
+					reader.onloadend = () => {
+						const result = reader.result as string
+						resolve(result)
+					}
+				})
+
+				reader.readAsDataURL(blob)
+
+				setAudioUrl(await getBase64)
 			}
 
 			mediaRecorderRef.current.start()
@@ -67,11 +77,11 @@ export default function AudioRecorder({
 	async function transcribe() {
 		if (audioUrl && fetcher.state === 'idle') {
 			const data = await fetcher.submit(
-				{csrf: csrfToken, base64ImageString: audioUrl},
+				{csrf: csrfToken, base64WavString: audioUrl},
 				{action: '/api/notes/transcribe_audio', method: 'POST'},
 			)
 			if (data?.status !== 'error') {
-				// TODO
+				console.log('transcribed audio:', data?.transcription)
 			}
 		}
 	}
@@ -105,7 +115,7 @@ export default function AudioRecorder({
 									onClick={startRecording}
 									disabled={isRecording}
 								>
-									<RecordIcon className="size-8 text-green-500 fill-green-500" />
+									<RecordIcon className="size-8 text-primary fill-primary" />
 								</Button>
 								<Button
 									type="button"

@@ -8,12 +8,12 @@ export function sanitizeBase64DataString(dataString: string): string {
 }
 
 export async function extractTextFromBase64Audio(
-	base64Audio: string,
+	base64Wav: string,
 ): Promise<string | null> {
 	try {
-		let encodedAudio = base64Audio
-		if (BASE64_DATA_STRING_REGEX.test(base64Audio)) {
-			encodedAudio = sanitizeBase64DataString(base64Audio)
+		let encodedAudio = base64Wav
+		if (BASE64_DATA_STRING_REGEX.test(base64Wav)) {
+			encodedAudio = sanitizeBase64DataString(base64Wav)
 		}
 
 		const client = new SpeechClient()
@@ -25,7 +25,6 @@ export async function extractTextFromBase64Audio(
 				encoding:
 					protos.google.cloud.speech.v1.RecognitionConfig.AudioEncoding
 						.LINEAR16,
-				sampleRateHertz: 16000,
 				languageCode: 'fr-FR',
 				alternativeLanguageCodes: ['en-US'],
 				enableAutomaticPunctuation: true,
@@ -37,6 +36,8 @@ export async function extractTextFromBase64Audio(
 		const transcription = response.results
 			?.map(result => result.alternatives?.[0]?.transcript)
 			.join(' ')
+
+		console.log({response})
 
 		if (transcription) {
 			return transcription
