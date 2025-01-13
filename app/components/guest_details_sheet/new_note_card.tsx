@@ -11,7 +11,7 @@ import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {type action as CreateNoteAction} from '~/routes/api+/conversations+/$id.notes'
 import {type LoaderReturnType} from '~/routes/api+/guests+/$id'
-import AudioRecorder from '../audio_recorder'
+import AudioRecorder from '../audio_transcriber'
 import {Spinner} from '../spinner'
 import {Button} from '../ui/button'
 import {Card} from '../ui/card'
@@ -78,7 +78,7 @@ export function NewNoteCard({conversation}: {conversation: ConversationType}) {
 							<Textarea name="body" className="w-full" />
 							<AudioRecorder
 								buttonClassName="absolute right-1 bottom-1"
-								onSubmit={audioUrl => console.log(audioUrl)}
+								onResult={result => console.log(result)}
 							/>
 						</div>
 						<QuoteDownIcon className="absolute z-1 bottom-0 right-1 size-12 text-gray-200" />

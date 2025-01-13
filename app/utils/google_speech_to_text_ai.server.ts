@@ -7,17 +7,9 @@ export function sanitizeBase64DataString(dataString: string): string {
 	return dataString.replace(BASE64_DATA_STRING_REGEX, '')
 }
 
-type GoogleSpeechToTextOptions = {
-	base64Audio: string
-	language?: 'en-US' | 'fr-FR'
-	onResult: (text: string) => void
-	onError?: (error: any) => void
-}
-
-export async function googleSpeechToText({
-	base64Audio,
-	language,
-}: GoogleSpeechToTextOptions): Promise<string | null> {
+export async function extractTextFromBase64Audio(
+	base64Audio: string,
+): Promise<string | null> {
 	try {
 		let encodedAudio = base64Audio
 		if (BASE64_DATA_STRING_REGEX.test(base64Audio)) {
@@ -34,7 +26,8 @@ export async function googleSpeechToText({
 					protos.google.cloud.speech.v1.RecognitionConfig.AudioEncoding
 						.LINEAR16,
 				sampleRateHertz: 16000,
-				languageCode: language || 'en',
+				languageCode: 'fr-FR',
+				alternativeLanguageCodes: ['en-US'],
 				enableAutomaticPunctuation: true,
 			},
 		}

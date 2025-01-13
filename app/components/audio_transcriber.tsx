@@ -1,17 +1,20 @@
 import {Mic01Icon, RecordIcon, StopIcon} from '@hugeicons/react'
 import {useRef, useState} from 'react'
+import {useAuthenticityToken} from 'remix-utils/csrf/react'
+import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
+import {type action as transcribeAudioAction} from '~/routes/api+/notes+/transcribe_audio'
 import {cn} from '~/utils/misc'
 import {Button} from './ui/button'
 import {Dialog, DialogContent, DialogTitle} from './ui/dialog'
 
 interface AudioRecorderProps {
-	onSubmit: (audioDataUrl: string) => void
+	onResult: (audioDataUrl: string) => void
 	buttonClassName?: string
 	overlayClassName?: string
 }
 
 export default function AudioRecorder({
-	onSubmit,
+	onResult,
 	buttonClassName,
 	overlayClassName,
 }: AudioRecorderProps) {
@@ -21,6 +24,9 @@ export default function AudioRecorder({
 	const [audioUrl, setAudioUrl] = useState<string | null>(null)
 	const mediaRecorderRef = useRef<MediaRecorder | null>(null)
 	const chunksRef = useRef<Blob[]>([])
+
+	const csrfToken = useAuthenticityToken()
+	const fetcher = useAsyncFetcher<typeof transcribeAudioAction>()
 
 	const startRecording = async () => {
 		try {
@@ -58,11 +64,15 @@ export default function AudioRecorder({
 		chunksRef.current = []
 	}
 
-	function handleSubmit() {
-		if (audioUrl) {
-			onSubmit(audioUrl)
-			setOpen(false)
-			resetRecording()
+	async function transcribe() {
+		if (audioUrl && fetcher.state === 'idle') {
+			const data = await fetcher.submit(
+				{csrf: csrfToken, base64ImageString: audioUrl},
+				{action: '/api/notes/transcribe_audio', method: 'POST'},
+			)
+			if (data?.status !== 'error') {
+				// TODO
+			}
 		}
 	}
 
@@ -117,8 +127,8 @@ export default function AudioRecorder({
 									>
 										Try Again
 									</Button>
-									<Button type="button" onClick={handleSubmit}>
-										Submit
+									<Button type="button" onClick={transcribe}>
+										Transcribe
 									</Button>
 								</div>
 							</>
