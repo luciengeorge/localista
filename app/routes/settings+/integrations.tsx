@@ -14,9 +14,7 @@ import { MissingProvider } from '~/components/missing_provider'
 import {
 	CUSTOMER_IO_PROVIDER_NAME,
 	EMAIL_PROVIDER_NAME,
-	HUBSPOT_PROVIDER_NAME,
 	providerNames,
-	SALESFORCE_PROVIDER_NAME,
 } from '~/components/provider_connection_form.tsx'
 import { requireUser } from '~/utils/auth.server.ts'
 import { prisma } from '~/utils/db.server.ts'
@@ -69,14 +67,6 @@ export const meta: MetaFunction<typeof loader> = ({ matches }) => {
 export async function loader({ request }: LoaderFunctionArgs) {
 	const { client, user } = await requireUser(request)
 
-	//console.log(await unified.crm.listCrmLeads({ connectionId: '678410a125aec9d3c2652a85'}));
-	//console.log(await unified.list.createMartechList({ connectionId: '6783fc0925aec9d3c265253a', marketingList: { name: 'Salesforce' } }));
-	//console.log(await unified.list.listMartechLists({ connectionId: '6784e14e57ff93266d63c9c6'}));
-	//console.log(await unified.list.getMartechList({ connectionId: '6784e14e57ff93266d63c9c6', id: '701J90000000puDIAQ' }));
-	//console.log(await unified.member.listMartechMembers({ connectionId: '6784e14e57ff93266d63c9c6', listId: '701J90000000puDIAQ' }));
-	//console.log(await unified.contact.listCrmContacts({ connectionId: '6784e14e57ff93266d63c9c6'}));
-	//console.log(await unified.crm.listCrmContacts({ connectionId: '6784e14e57ff93266d63c9c6'}));
-	//console.log((await apideck.crm.contactsAll({})).data);
 	const clientWithCustomerIo = await prisma.client.findUnique({
 		where: { id: client.id },
 		select: {
