@@ -60,6 +60,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 				update: prismaData,
 			})
 
+
 			return await redirectWithToast('/settings/integrations', {
 				status: 'success',
 				title: 'Success',
