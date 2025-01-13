@@ -172,8 +172,6 @@ Analyze the text content and identify segments/values that might match the follo
 - instagramHandle (String)
 - tags (String)
 
-For values that match the 'phone' field and have special characters surrounding numerical ones, remove the special characters and prefix the value with a '+'
-
 For any identified data that DOES match core fields, categorise them as data type: 'CORE'
 
 For any identified data that DOESN'T match core fields, match them to any of these custom fields in brackets, where the first value is the fieldName and the second is the data type: ex (id, experience, TEXT)
@@ -203,7 +201,11 @@ Prepare the final result as a JSON object with this structure:
   "textQuality": "good" | "bad"
 }
 
+For 'phone' field matches, if no country extension is present, ATTEMPT to the best of your ability to add a suitable extension to the start of the number
+
 Capitalise values where you deem suitable, but UNDER NO CIRCUMSTANCES alter the fieldName in a MatchObject
+
+If a value is fully uppercase, please downcase and capitalise it
 
 For Instagram handles do not include, or if present omit, the '@'
 

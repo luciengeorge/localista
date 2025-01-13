@@ -7,6 +7,7 @@ import {type ZodTypeAny} from 'zod'
 import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
 import {type action as submitMiniGuestFormFieldAction} from '~/routes/api+/mini_guest_forms+/$id.submit_field'
 import {ErrorList, Field, SwitchField} from './forms'
+import {InputErrorWrapper} from './input_error_wrapper'
 import {Label} from './label'
 import {Spinner} from './spinner'
 import {
@@ -146,6 +147,9 @@ export function MiniGuestFormField({
 								))}
 							</SelectContent>
 						</Select>
+						<InputErrorWrapper>
+							<ErrorList id={''} errors={[]} />
+						</InputErrorWrapper>
 					</div>
 				</>
 			) : (
