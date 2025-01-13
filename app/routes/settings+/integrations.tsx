@@ -71,7 +71,6 @@ export const meta: MetaFunction<typeof loader> = ({ matches }) => {
 
 export async function loader({request}: LoaderFunctionArgs) {
 	const {client, user} = await requireUser(request)
-
 	const clientWithCustomerIo = await prisma.client.findUnique({
 		where: { id: client.id },
 		select: {
