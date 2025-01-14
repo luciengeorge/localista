@@ -185,6 +185,7 @@ export function MiniGuestForm({
 						name={coreField.name}
 						initialValue={coreField.value}
 						constraint={getFieldConstraint(coreField.name)}
+						reload={loadMiniGuestFormData}
 					/>
 				))}
 				{customFields.map(customField => (
@@ -197,6 +198,7 @@ export function MiniGuestForm({
 						constraint={getFieldConstraint(customField.name, true)}
 						customType={customField.datatype}
 						selectValues={customField.selectValues}
+						reload={loadMiniGuestFormData}
 					/>
 				))}
 			</ScrollArea>

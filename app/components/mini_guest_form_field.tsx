@@ -26,6 +26,7 @@ interface MiniGuestFormFieldProps {
 	initialValue?: string
 	customType?: CustomFieldDataType
 	selectValues?: string[]
+	reload: () => void
 }
 
 export function MiniGuestFormField({
@@ -36,6 +37,7 @@ export function MiniGuestFormField({
 	initialValue,
 	customType,
 	selectValues = [],
+	reload,
 }: MiniGuestFormFieldProps) {
 	function getFieldType(
 		name: string,
@@ -102,6 +104,7 @@ export function MiniGuestFormField({
 						method: 'POST',
 					},
 				)
+				reload()
 			}
 			setEditSubmitQueued(false)
 		},
@@ -114,6 +117,7 @@ export function MiniGuestFormField({
 			customType,
 			csrfToken,
 			miniGuestFormId,
+			reload,
 		],
 	)
 
