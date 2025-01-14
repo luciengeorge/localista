@@ -1,4 +1,3 @@
-import {Rsvp, TemplateType} from '@prisma/client'
 import {logger, task} from '@trigger.dev/sdk/v3'
 import {differenceInSeconds} from 'date-fns'
 import {computeSendAt} from '~/utils/campaign.server'
@@ -12,47 +11,6 @@ type ScheduleEmailTaskPayload = {
 	eventId: string
 	userId: string
 }
-
-const emails = [
-	'c.duclos@dnapartners.fr',
-	'garlej@me.com',
-	'jeremy.berger@hotmail.fr',
-	'sob.sasu@gmail.com',
-	'mvsadoun@orange.fr',
-	'olivia.schmoll@gmail.com',
-	's.daniel@dnapartners.fr',
-	'eleonore@dayplus.fr',
-	'nm@nadiamarouani.com',
-	's.nemarq@dnapartners.fr',
-	'francis@alegria.tech',
-	'lionel.sadoun@gmail.com',
-	'domitille.bissonbayeul@gmail.com',
-	'nicolas@mpcmaison.com',
-	'sornin.clement@gmail.com',
-	'c.moulin@acciplus.net',
-	'kazzazlana@gmail.com',
-	'marine.mnnt@gmail.com',
-	'rebecca@localista.club',
-	'arthurpers1@gmail.com',
-	'marie@dayplus.fr',
-	'eleonoredecourson@gmail.com',
-	'yoann@snowball.xyz',
-	'elirongrumbach@hotmail.fr',
-	'emoisykirschbaum@gmail.com',
-	'alexis.floirac@yahoo.fr',
-	'serendipity5731@gmail.com',
-	'tamimdaoudi@gmail.com',
-	'marie.harder@hotmail.fr',
-	'apartsegales.lepodcast@gmail.com',
-	'joly.michael@gmail.com',
-	'contact@sphere-audition.fr',
-	'sarahmorelieras@yahoo.fr',
-	'droth69@gmail.com',
-	'lauren@kapi.club',
-	'martinfarcy@hotmail.com',
-	'francescataisedm@gmail.com',
-	'remy.bendayan@gmail.com',
-].map(email => email.toLowerCase())
 
 export const scheduleEmailTask = task({
 	id: 'schedule-email',
@@ -97,11 +55,6 @@ export const scheduleEmailTask = task({
 				select: {
 					id: true,
 					rsvp: true,
-					contact: {
-						select: {
-							email: true,
-						},
-					},
 					communications: {
 						select: {
 							id: true,
@@ -141,21 +94,8 @@ export const scheduleEmailTask = task({
 			logger.error('Event not found', {eventId})
 			throw new Error('Event not found')
 		}
-		if (emails.includes(guest.contact.email.toLowerCase())) {
-			console.log('Skipping email because guest already received it', {
-				guestId: guest.id,
-			})
-			return
-		}
-
-		if (guest.rsvp !== Rsvp.YES) {
-			return
-		}
 
 		for (const communication of guest.communications) {
-			if (communication.template.type !== TemplateType.REMINDER) {
-				continue
-			}
 			const skipEmail = shouldSkipEmail({
 				guest,
 				event,
