@@ -201,7 +201,7 @@ Prepare the final result as a JSON object with this structure:
   "textQuality": "good" | "bad"
 }
 
-Format any phone number by appending correct international code if not present. Use leading '+' for international format. Common codes: US/Canada +1, UK +44, Australia +61, China +86, India +91, Japan +81, Germany +49, France +33, Spain +34, Italy +39. For all other countries, reference standard ITU E.164 codes. If domestic format has leading 0, remove it when adding international code. Validate final number is between 8-15 digits total. Example: "07123456789" (UK) becomes "+447123456789".
+Format any phone number by appending correct international code (from best judgement, defaulting to FR if not certain), ONLY if not already present. Use leading '+' for international format. Common codes: US/Canada +1, UK +44, Australia +61, China +86, India +91, Japan +81, Germany +49, France +33, Spain +34, Italy +39. For all other countries, reference standard ITU E.164 codes. If domestic format has leading 0, remove it when adding international code. Validate final number is between 8-15 digits total. Example: "07123456789" (UK) becomes "+447123456789".
 
 Capitalise values where you deem suitable, but UNDER NO CIRCUMSTANCES alter the fieldName in a MatchObject
 
