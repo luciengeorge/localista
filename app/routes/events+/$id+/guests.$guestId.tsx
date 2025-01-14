@@ -269,7 +269,7 @@ export default function GuestPane() {
 			}}
 		>
 			<SheetContent
-				className="rounded-t-3xl md:rounded-none height-90 md:fullscreen flex flex-col"
+				className="rounded-t-3xl md:rounded-none height-85 md:fullscreen flex flex-col"
 				side={breakpoint.md ? 'right' : 'bottom'}
 				forceMount
 			>
