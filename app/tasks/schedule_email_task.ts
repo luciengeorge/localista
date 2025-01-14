@@ -2,6 +2,7 @@ import {logger, task} from '@trigger.dev/sdk/v3'
 import {differenceInSeconds} from 'date-fns'
 import {computeSendAt} from '~/utils/campaign.server'
 import {prisma} from '~/utils/db.server'
+import {shouldSkipEmail} from '~/utils/emails/helpers.server'
 import {sendEmailTask} from './send_email_task'
 
 type ScheduleEmailTaskPayload = {
@@ -13,29 +14,61 @@ type ScheduleEmailTaskPayload = {
 export const scheduleEmailTask = task({
 	id: 'schedule-email',
 	run: async ({guestId, eventId, userId}: ScheduleEmailTaskPayload) => {
-		const guest = await prisma.guest.findUnique({
-			where: {id: guestId},
-			select: {
-				id: true,
-				communications: {
-					select: {
-						id: true,
-					},
-					where: {messageId: null},
-					orderBy: {
-						template: {
-							type: 'asc',
+		const guest = await logger.trace('fetch-guest', async function (span) {
+			span.setAttribute('guest.id', guestId)
+			return await prisma.guest.findUnique({
+				where: {id: guestId},
+				select: {
+					id: true,
+					rsvp: true,
+					communications: {
+						select: {
+							id: true,
+							messageId: true,
+							template: {
+								select: {
+									type: true,
+								},
+							},
+						},
+						where: {messageId: null},
+						orderBy: {
+							template: {
+								type: 'asc',
+							},
 						},
 					},
 				},
-			},
+			})
 		})
 		if (!guest) {
 			logger.error('Guest not found', {guestId})
 			throw new Error('Guest not found')
 		}
 
+		const event = await logger.trace('fetch-event', async function (span) {
+			span.setAttribute('event.id', eventId)
+			return await prisma.event.findUnique({
+				where: {id: eventId},
+				select: {
+					id: true,
+					cancelledAt: true,
+				},
+			})
+		})
+		if (!event) {
+			logger.error('Event not found', {eventId})
+			throw new Error('Event not found')
+		}
+
 		for (const communication of guest.communications) {
+			const skipEmail = shouldSkipEmail({
+				guest,
+				event,
+				communication,
+			})
+			if (skipEmail) continue
+
 			const sendAt = await computeSendAt({
 				communicationId: communication.id,
 			})
