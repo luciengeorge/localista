@@ -46,6 +46,7 @@ import {
 } from '~/utils/misc'
 import {preserveTime} from '~/utils/timepicker'
 import {templatesFetcherKey} from './email_template'
+import {QrCode} from './emails/qr_code'
 import {
 	CalendarField,
 	ErrorList,
@@ -145,17 +146,7 @@ export function EmailTemplateFieldset({
 	const variables = useMemo(() => {
 		const data: {[key: string]: string | ReactElement} = {
 			...sampleData,
-			qrCode: (
-				<div style={{display: 'flex', justifyContent: 'center'}}>
-					<img
-						src={QR_CODE_URL}
-						alt="qr code"
-						style={{margin: '0 auto'}}
-						width={200}
-						height={200}
-					/>
-				</div>
-			),
+			qrCode: <QrCode qrCodeUrl={QR_CODE_URL} />,
 			eventName: event.title,
 			eventDescription: convert(event.description || ''),
 			eventLocation: event.address

@@ -7,6 +7,7 @@ import {toZonedTime} from 'date-fns-tz'
 import {convert} from 'html-to-text'
 import {type ReactElement} from 'react'
 import {z} from 'zod'
+import {QrCode} from '~/components/emails/qr_code'
 import {saveEmailToDbTask} from '~/tasks/save_email_to_db_task'
 import {requireUser} from '~/utils/auth.server'
 import {validateCSRF} from '~/utils/cookies/csrf.server'
@@ -137,17 +138,7 @@ export async function action({request}: ActionFunctionArgs) {
 		firstName: user.firstName,
 		lastName: user.lastName,
 		eventName: event.title,
-		qrCode: (
-			<div style={{display: 'flex', justifyContent: 'center'}}>
-				<img
-					src={QR_CODE_URL}
-					alt="qr code"
-					style={{margin: '0 auto'}}
-					width={200}
-					height={200}
-				/>
-			</div>
-		),
+		qrCode: <QrCode qrCodeUrl={QR_CODE_URL} />,
 		eventDescription: convert(event.description || ''),
 		eventStartDate: format(startDate, 'EEEE, MMMM d, yyyy'),
 		eventEndDate: format(endDate, 'EEEE, MMMM d, yyyy'),

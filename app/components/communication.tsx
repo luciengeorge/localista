@@ -34,6 +34,7 @@ import {
 import {formatAddress} from '~/utils/event_address'
 import {cn, getEventPublicUrl, parseCustomFieldData} from '~/utils/misc'
 import {EditGuestCommunicationForm} from './edit_guest_communication_form'
+import {QrCode} from './emails/qr_code'
 import {Badge} from './ui/badge'
 import {Button} from './ui/button'
 import {Skeleton} from './ui/skeleton'
@@ -66,15 +67,7 @@ export function Communication({
 			firstName: contact?.firstName ?? '',
 			lastName: contact?.lastName ?? '',
 			qrCode: selectedGuest?.qrCodeUrl ? (
-				<div style={{display: 'flex', justifyContent: 'center'}}>
-					<img
-						src={selectedGuest.qrCodeUrl}
-						alt="qr code"
-						width={200}
-						height={200}
-						style={{margin: '0 auto'}}
-					/>
-				</div>
+				<QrCode qrCodeUrl={selectedGuest.qrCodeUrl} />
 			) : (
 				''
 			),
