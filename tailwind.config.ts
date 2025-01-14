@@ -1,5 +1,6 @@
 import tailwindForms from '@tailwindcss/forms'
 import typography from '@tailwindcss/typography'
+import tailwindScrollbarHide from 'tailwind-scrollbar-hide'
 import type {Config} from 'tailwindcss'
 import animatePlugin from 'tailwindcss-animate'
 import defaultTheme from 'tailwindcss/defaultTheme.js'
@@ -15,19 +16,10 @@ export default {
 		extend: {
 			colors: {
 				border: 'hsl(var(--border))',
-				input: {
-					DEFAULT: 'hsl(var(--input))',
-					invalid: 'hsl(var(--input-invalid))',
-				},
-				ring: {
-					DEFAULT: 'hsl(var(--ring))',
-					invalid: 'hsl(var(--foreground-destructive))',
-				},
+				input: 'hsl(var(--input))',
+				ring: 'hsl(var(--ring))',
 				background: 'hsl(var(--background))',
-				foreground: {
-					DEFAULT: 'hsl(var(--foreground))',
-					destructive: 'hsl(var(--foreground-destructive))',
-				},
+				foreground: 'hsl(var(--foreground))',
 				primary: {
 					'50': 'hsl(var(--primary-50))',
 					'100': 'hsl(var(--primary-100))',
@@ -40,8 +32,8 @@ export default {
 					'800': 'hsl(var(--primary-800))',
 					'900': 'hsl(var(--primary-900))',
 					'950': 'hsl(var(--primary-950))',
-					DEFAULT: 'hsl(var(--primary-600))',
-					foreground: 'hsl(var(--white))',
+					DEFAULT: 'hsl(var(--primary))',
+					foreground: 'hsl(var(--primary-foreground))',
 				},
 				secondary: {
 					'50': 'hsl(var(--secondary-50))',
@@ -55,8 +47,8 @@ export default {
 					'800': 'hsl(var(--secondary-800))',
 					'900': 'hsl(var(--secondary-900))',
 					'950': 'hsl(var(--secondary-950))',
-					DEFAULT: 'hsl(var(--secondary-600))',
-					foreground: 'hsl(var(--foreground))',
+					DEFAULT: 'hsl(var(--secondary))',
+					foreground: 'hsl(var(--secondary-foreground))',
 				},
 				success: {
 					DEFAULT: 'hsl(var(--success))',
@@ -96,6 +88,21 @@ export default {
 					border: 'hsl(var(--sidebar-border))',
 					ring: 'hsl(var(--sidebar-ring))',
 				},
+				chart: {
+					'1': 'hsl(var(--chart-1))',
+					'2': 'hsl(var(--chart-2))',
+					'3': 'hsl(var(--chart-3))',
+					'4': 'hsl(var(--chart-4))',
+					'5': 'hsl(var(--chart-5))',
+				},
+				brand: {
+					DEFAULT: 'hsl(var(--brand))',
+					foreground: 'hsl(var(--brand-foreground))',
+				},
+				highlight: {
+					DEFAULT: 'hsl(var(--highlight))',
+					foreground: 'hsl(var(--highlight-foreground))',
+				},
 			},
 			borderRadius: {
 				lg: 'var(--radius)',
@@ -103,32 +110,156 @@ export default {
 				sm: 'calc(var(--radius) - 4px)',
 			},
 			fontFamily: {
-				sans: ['var(--font-sans)', ...defaultTheme.fontFamily.sans],
-				heading: ['var(--font-heading)', ...defaultTheme.fontFamily.sans],
+				sans: [
+					'var(--font-sans)',
+					'ui-sans-serif',
+					'-apple-system',
+					'BlinkMacSystemFont',
+					'Segoe UI Variable Display',
+					'Segoe UI',
+					'Helvetica',
+					'Apple Color Emoji',
+					'Arial',
+					'sans-serif',
+					'Segoe UI Emoji',
+					'Segoe UI Symbol',
+					'Noto Color Emoji',
+				],
+				heading: [
+					'var(--font-heading)',
+					'ui-sans-serif',
+					'-apple-system',
+					'BlinkMacSystemFont',
+					'Segoe UI Variable Display',
+					'Segoe UI',
+					'Helvetica',
+					'Apple Color Emoji',
+					'Arial',
+					'sans-serif',
+					'Segoe UI Emoji',
+					'Segoe UI Symbol',
+					'Noto Color Emoji',
+				],
 				body: ['var(--font-body)', ...defaultTheme.fontFamily.sans],
 				unbounded: ['var(--font-unbounded)', ...defaultTheme.fontFamily.sans],
+				mono: [
+					'var(--font-mono)',
+					...require('tailwindcss/defaultTheme').fontFamily.mono,
+				],
 			},
 			fontSize: {
-				mega: ['5rem', {lineHeight: '5.25rem', fontWeight: '700'}],
-				h1: ['3.5rem', {lineHeight: '3.875rem', fontWeight: '700'}],
-				h2: ['2.5rem', {lineHeight: '3rem', fontWeight: '700'}],
-				h3: ['2rem', {lineHeight: '2.25rem', fontWeight: '700'}],
-				h4: ['1.75rem', {lineHeight: '2.25rem', fontWeight: '700'}],
-				h5: ['1.5rem', {lineHeight: '2rem', fontWeight: '700'}],
-				h6: ['1rem', {lineHeight: '1.25rem', fontWeight: '700'}],
-				'body-2xl': ['2rem', {lineHeight: '2.25rem'}],
-				'body-xl': ['1.75rem', {lineHeight: '2.25rem'}],
-				'body-lg': ['1.5rem', {lineHeight: '2rem'}],
-				'body-md': ['1.25rem', {lineHeight: '1.75rem'}],
-				'body-sm': ['1rem', {lineHeight: '1.25rem'}],
-				'body-xs': ['0.875rem', {lineHeight: '1.125rem'}],
-				'body-2xs': ['0.75rem', {lineHeight: '1rem'}],
-				caption: ['1.125rem', {lineHeight: '1.5rem', fontWeight: '600'}],
-				button: ['0.75rem', {lineHeight: '1rem', fontWeight: '700'}],
+				mega: [
+					'5rem',
+					{
+						lineHeight: '5.25rem',
+						fontWeight: '700',
+					},
+				],
+				h1: [
+					'3.5rem',
+					{
+						lineHeight: '3.875rem',
+						fontWeight: '700',
+					},
+				],
+				h2: [
+					'2.5rem',
+					{
+						lineHeight: '3rem',
+						fontWeight: '700',
+					},
+				],
+				h3: [
+					'2rem',
+					{
+						lineHeight: '2.25rem',
+						fontWeight: '700',
+					},
+				],
+				h4: [
+					'1.75rem',
+					{
+						lineHeight: '2.25rem',
+						fontWeight: '700',
+					},
+				],
+				h5: [
+					'1.5rem',
+					{
+						lineHeight: '2rem',
+						fontWeight: '700',
+					},
+				],
+				h6: [
+					'1rem',
+					{
+						lineHeight: '1.25rem',
+						fontWeight: '700',
+					},
+				],
+				'body-2xl': [
+					'2rem',
+					{
+						lineHeight: '2.25rem',
+					},
+				],
+				'body-xl': [
+					'1.75rem',
+					{
+						lineHeight: '2.25rem',
+					},
+				],
+				'body-lg': [
+					'1.5rem',
+					{
+						lineHeight: '2rem',
+					},
+				],
+				'body-md': [
+					'1.25rem',
+					{
+						lineHeight: '1.75rem',
+					},
+				],
+				'body-sm': [
+					'1rem',
+					{
+						lineHeight: '1.25rem',
+					},
+				],
+				'body-xs': [
+					'0.875rem',
+					{
+						lineHeight: '1.125rem',
+					},
+				],
+				'body-2xs': [
+					'0.75rem',
+					{
+						lineHeight: '1rem',
+					},
+				],
+				caption: [
+					'1.125rem',
+					{
+						lineHeight: '1.5rem',
+						fontWeight: '600',
+					},
+				],
+				button: [
+					'0.75rem',
+					{
+						lineHeight: '1rem',
+						fontWeight: '700',
+					},
+				],
 			},
 			screens: {
 				'3xl': '1920px',
 				'4xl': '2560px',
+				'main-hover': {
+					raw: '(hover: hover)',
+				},
 			},
 			keyframes: {
 				'accordion-down': {
@@ -217,5 +348,5 @@ export default {
 			},
 		},
 	],
-	plugins: [animatePlugin, tailwindForms, typography],
+	plugins: [animatePlugin, tailwindForms, typography, tailwindScrollbarHide],
 } satisfies Config
