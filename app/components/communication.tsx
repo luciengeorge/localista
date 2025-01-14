@@ -46,7 +46,7 @@ export function Communication({
 	communication: Awaited<LoaderReturnType['communications']>[number]
 	contact: Awaited<LoaderReturnType['selectedContact']>
 }) {
-	const {event, emailAccount, selectedGuest} =
+	const {event, emailAccount, selectedGuest, qrCodeUrl} =
 		useLoaderData<typeof campaignLoader>()
 	const [isEditing, setIsEditing] = useState(false)
 	const [previewHtml, setPreviewHtml] = useState<string>()
@@ -66,11 +66,7 @@ export function Communication({
 		const data: {[key: string]: string | ReactElement} = {
 			firstName: contact?.firstName ?? '',
 			lastName: contact?.lastName ?? '',
-			qrCode: selectedGuest?.qrCodeUrl ? (
-				<QrCode qrCodeUrl={selectedGuest.qrCodeUrl} />
-			) : (
-				''
-			),
+			qrCode: qrCodeUrl ? <QrCode qrCodeUrl={qrCodeUrl} /> : '',
 			eventName: event.title,
 			eventDescription: convert(event.description ?? ''),
 			eventLocation: event.address
@@ -111,7 +107,7 @@ export function Communication({
 		event.id,
 		event.startDate,
 		event.title,
-		selectedGuest?.qrCodeUrl,
+		qrCodeUrl,
 		selectedGuest?.token,
 	])
 

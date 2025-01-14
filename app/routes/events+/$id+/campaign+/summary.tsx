@@ -318,10 +318,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		emailAccount,
 		user,
 		communications,
-		selectedGuest: {
-			...selectedGuest,
-			qrCodeUrl,
-		},
+		selectedGuest,
+		qrCodeUrl,
 		selectedContact,
 		accessToken,
 		runId,
