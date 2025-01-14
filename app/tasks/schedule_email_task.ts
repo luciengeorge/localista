@@ -1,4 +1,4 @@
-import {TemplateType} from '@prisma/client'
+import {Rsvp, TemplateType} from '@prisma/client'
 import {logger, task} from '@trigger.dev/sdk/v3'
 import {differenceInSeconds} from 'date-fns'
 import {computeSendAt} from '~/utils/campaign.server'
@@ -52,7 +52,7 @@ const emails = [
 	'martinfarcy@hotmail.com',
 	'francescataisedm@gmail.com',
 	'remy.bendayan@gmail.com',
-]
+].map(email => email.toLowerCase())
 
 export const scheduleEmailTask = task({
 	id: 'schedule-email',
@@ -141,10 +141,14 @@ export const scheduleEmailTask = task({
 			logger.error('Event not found', {eventId})
 			throw new Error('Event not found')
 		}
-		if (emails.includes(guest.contact.email)) {
+		if (emails.includes(guest.contact.email.toLowerCase())) {
 			console.log('Skipping email because guest already received it', {
 				guestId: guest.id,
 			})
+			return
+		}
+
+		if (guest.rsvp !== Rsvp.YES) {
 			return
 		}
 
