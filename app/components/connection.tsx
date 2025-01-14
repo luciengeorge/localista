@@ -1,6 +1,6 @@
 import {CheckmarkBadge01Icon, type HugeiconsProps} from '@hugeicons/react'
 import {Form as RemixForm} from '@remix-run/react'
-import { useMemo} from 'react'
+import {useMemo} from 'react'
 import {useSpinDelay} from 'spin-delay'
 import {icons, type LoaderReturnType} from '~/routes/settings+/integrations'
 import {cn, useIsPending} from '~/utils/misc'

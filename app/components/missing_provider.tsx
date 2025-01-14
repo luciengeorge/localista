@@ -1,9 +1,9 @@
-import { Alert01Icon } from '@hugeicons/react'
-import { match } from 'ts-pattern'
-import { icons } from '~/routes/settings+/integrations'
-import { cn } from '~/utils/misc'
-import { CustomerIoOnboarding } from './customer_io_onboarding'
-import { OauthSignin } from './oauth_signin'
+import {Alert01Icon} from '@hugeicons/react'
+import {match} from 'ts-pattern'
+import {icons} from '~/routes/settings+/integrations'
+import {cn} from '~/utils/misc'
+import {CustomerIoOnboarding} from './customer_io_onboarding'
+import {OauthSignin} from './oauth_signin'
 import {
 	CUSTOMER_IO_PROVIDER_NAME,
 	EMAIL_PROVIDER_NAME,
@@ -12,9 +12,9 @@ import {
 	ProviderNameSchema,
 	SALESFORCE_PROVIDER_NAME,
 } from './provider_connection_form'
-import { Card, CardContent, CardHeader } from './ui/card'
+import {Card, CardContent, CardHeader} from './ui/card'
 
-export function MissingProvider({ provider }: { provider: string }) {
+export function MissingProvider({provider}: {provider: string}) {
 	const providerName = ProviderNameSchema.parse(provider)
 	const Icon = icons[providerName] as React.ComponentType<
 		React.SVGProps<SVGSVGElement>
