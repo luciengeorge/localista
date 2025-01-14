@@ -344,7 +344,7 @@ async function fetchMessages({
 		{
 			method: 'POST',
 			headers: {
-				Authorization: `Bearer 88b1dd8afa712f0346a324598dd08ca768aa9a3667203c5645f641308ca03c53`,
+				Authorization: `Bearer ${process.env.EMAIL_ENGINE_TOKEN}`,
 				'Content-Type': 'application/json',
 				Accept: 'application/json',
 			},
