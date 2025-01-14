@@ -1,5 +1,8 @@
 import {Reference, Relativeness, TimeRelation} from '@prisma/client'
-import {add, sub} from 'date-fns'
+import {runs} from '@trigger.dev/sdk/v3'
+import {add, isEqual, sub} from 'date-fns'
+import {setAppsignalError} from './appsignal.server'
+import {computeSendAt} from './campaign.server'
 import {prisma} from './db.server'
 
 export async function computeTaskDelay(templateId: string) {
@@ -55,6 +58,66 @@ export async function computeTaskDelay(templateId: string) {
 				return sub(endDate, {days: days ?? 0})
 			} else if (timeRelation === TimeRelation.AFTER) {
 				return add(endDate, {days: days ?? 0})
+			}
+		}
+	}
+}
+
+export async function upsertCommunication({
+	guestId,
+	templateId,
+}: {
+	guestId: string
+	templateId: string
+}) {
+	const template = await prisma.template.findUniqueOrThrow({
+		where: {id: templateId},
+		select: {id: true, channel: true},
+	})
+
+	const payload = {
+		guestId,
+		templateId: template.id,
+		channel: template.channel,
+	}
+	const communication = await prisma.communication.upsert({
+		where: {
+			guestId_templateId: {
+				guestId,
+				templateId: template.id,
+			},
+		},
+		create: payload,
+		update: payload,
+		select: {
+			id: true,
+			triggerTaskId: true,
+			template: {
+				select: {
+					eventId: true,
+				},
+			},
+		},
+	})
+
+	if (communication.triggerTaskId) {
+		const run = await runs.retrieve(communication.triggerTaskId)
+		if ('error' in run) {
+			setAppsignalError(run.error)
+			return
+		}
+
+		if (run.delayedUntil) {
+			const sendAt = await computeSendAt({
+				communicationId: communication.id,
+			})
+			const shouldReschedule = sendAt
+				? !isEqual(run.delayedUntil, sendAt) && run.isQueued
+				: true
+			if (shouldReschedule) {
+				await runs.reschedule(communication.triggerTaskId, {
+					delay: sendAt || new Date(),
+				})
 			}
 		}
 	}
