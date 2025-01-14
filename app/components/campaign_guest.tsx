@@ -23,7 +23,6 @@ export function CampaignGuest({
 				: guest.rsvp === Rsvp.PENDING
 					? 'default'
 					: 'destructive'
-	console.log({rsvp: guest.rsvp, badgeVariant, id: guest.id})
 
 	return (
 		<li>

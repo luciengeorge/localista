@@ -47,7 +47,7 @@ async function getPlaceDetails(placeId: string) {
 				},
 			})
 			.json<z.infer<typeof ResponseSchema>>()
-		console.log(JSON.stringify(response, null, 2))
+
 		const streetNumber = response.addressComponents.find(component =>
 			component.types.includes('street_number'),
 		)?.shortText
