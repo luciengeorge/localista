@@ -1,5 +1,4 @@
 import {Maily, type JSONContent} from '@maily-to/render'
-import {Rsvp, TemplateType} from '@prisma/client'
 import {logger, task} from '@trigger.dev/sdk/v3'
 import {camelCase} from 'change-case'
 import {format} from 'date-fns'
@@ -8,6 +7,7 @@ import {convert} from 'html-to-text'
 import {sendAppsignalError} from '~/utils/appsignal.server'
 import {prisma} from '~/utils/db.server'
 import {sendEmail} from '~/utils/email_engine.server'
+import {shouldSkipEmail} from '~/utils/emails/helpers.server'
 import {formatAddress} from '~/utils/event_address'
 import {getEventPublicUrl, parseCustomFieldData} from '~/utils/misc'
 
@@ -150,43 +150,14 @@ export const sendEmailTask = task({
 				},
 			)
 			if (!communication) throw new Error('Communication not found')
-			if (communication.messageId) {
-				logger.info('Communication already has a messageId, skipping email')
-				return
-			}
-			const template = communication?.template
-			if (!template) throw new Error('Template not found')
+			const skipEmail = shouldSkipEmail({
+				guest,
+				event,
+				communication,
+			})
+			if (skipEmail) return
 
-			if (event?.cancelledAt) {
-				logger.info('Event is cancelled, skipping email')
-				return
-			}
-			if (
-				template.type === TemplateType.FOLLOW_UP &&
-				guest.rsvp !== Rsvp.PENDING
-			) {
-				logger.info('Guest already RSVPed, skipping follow-up email')
-				return
-			}
-			if (
-				template.type === TemplateType.REMINDER &&
-				(guest.rsvp === Rsvp.NO || guest.rsvp === Rsvp.PENDING)
-			) {
-				logger.info(
-					'Guest is not attending or has not RSVPed, skipping reminder email',
-				)
-				return
-			}
-			if (
-				template.type === TemplateType.POST_EVENT &&
-				guest.rsvp !== Rsvp.YES
-			) {
-				logger.info('Guest did not attend, skipping post-event email', {
-					guestId: guest.id,
-				})
-				return
-			}
-
+			const template = communication.template
 			const templateBody = (communication.rawBody ||
 				template.rawBody ||
 				{}) as JSONContent
