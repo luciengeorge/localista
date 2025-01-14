@@ -15,18 +15,30 @@ type ScheduleEmailTaskPayload = {
 export const scheduleEmailTask = task({
 	id: 'schedule-email',
 	run: async ({guestId, eventId, userId}: ScheduleEmailTaskPayload) => {
-		const guestCommunications = await prisma.communication.count({
-			where: {guestId},
-		})
-		if (guestCommunications === 0) {
-			const templates = await prisma.template.findMany({
-				where: {
-					eventId,
-				},
-				select: {
-					id: true,
-				},
-			})
+		const guestCommunications = await logger.trace(
+			'count-guest-communications',
+			async function (span) {
+				span.setAttribute('guest.id', guestId)
+				return await prisma.communication.count({
+					where: {guestId},
+				})
+			},
+		)
+		const templates = await logger.trace(
+			'fetch-templates',
+			async function (span) {
+				span.setAttribute('event.id', eventId)
+				return await prisma.template.findMany({
+					where: {
+						eventId,
+					},
+					select: {
+						id: true,
+					},
+				})
+			},
+		)
+		if (guestCommunications !== templates.length) {
 			await Promise.all(
 				templates.map(template =>
 					upsertCommunication({

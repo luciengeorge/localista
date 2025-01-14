@@ -219,7 +219,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			})
 		: 0
 
-	if (selectedGuest?.id && guestCommunications === 0) {
+	if (selectedGuest?.id && guestCommunications !== event.templates.length) {
 		await Promise.all(
 			event.templates.map(template =>
 				upsertCommunication({
