@@ -7,6 +7,7 @@ import {type ZodTypeAny} from 'zod'
 import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
 import {type action as submitMiniGuestFormFieldAction} from '~/routes/api+/mini_guest_forms+/$id.submit_field'
 import {ErrorList, Field, SwitchField} from './forms'
+import {InputErrorWrapper} from './input_error_wrapper'
 import {Label} from './label'
 import {Spinner} from './spinner'
 import {
@@ -25,6 +26,7 @@ interface MiniGuestFormFieldProps {
 	initialValue?: string
 	customType?: CustomFieldDataType
 	selectValues?: string[]
+	reload: () => void
 }
 
 export function MiniGuestFormField({
@@ -35,6 +37,7 @@ export function MiniGuestFormField({
 	initialValue,
 	customType,
 	selectValues = [],
+	reload,
 }: MiniGuestFormFieldProps) {
 	function getFieldType(
 		name: string,
@@ -101,6 +104,7 @@ export function MiniGuestFormField({
 						method: 'POST',
 					},
 				)
+				reload()
 			}
 			setEditSubmitQueued(false)
 		},
@@ -113,6 +117,7 @@ export function MiniGuestFormField({
 			customType,
 			csrfToken,
 			miniGuestFormId,
+			reload,
 		],
 	)
 
@@ -146,6 +151,9 @@ export function MiniGuestFormField({
 								))}
 							</SelectContent>
 						</Select>
+						<InputErrorWrapper>
+							<ErrorList id={''} errors={[]} />
+						</InputErrorWrapper>
 					</div>
 				</>
 			) : (

@@ -11,7 +11,7 @@ const TabsList = React.forwardRef<
 	React.ElementRef<typeof TabsPrimitive.List>,
 	React.ComponentPropsWithoutRef<typeof TabsPrimitive.List>
 >(({className, ...props}, ref) => (
-	<ScrollArea dir="ltr">
+	<ScrollArea dir="ltr" className="w-full">
 		<TabsPrimitive.List
 			ref={ref}
 			className={cn(

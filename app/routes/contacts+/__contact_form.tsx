@@ -20,13 +20,7 @@ import {
 	type Tag,
 } from '@prisma/client'
 import {type ActionFunctionArgs} from '@remix-run/node'
-import {
-	Link,
-	data,
-	useActionData,
-	useLocation,
-	useParams,
-} from '@remix-run/react'
+import {Link, data, useLocation, useParams} from '@remix-run/react'
 import {AnimatePresence, motion} from 'framer-motion'
 import {ParseError, parsePhoneNumber} from 'libphonenumber-js/min'
 import {parseAsBoolean, useQueryState} from 'nuqs'
@@ -36,6 +30,8 @@ import 'react-phone-number-input/style.css'
 import {useSpinDelay} from 'spin-delay'
 
 import pluralize from 'pluralize'
+import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
+import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
 import {ContactCustomFieldFieldset} from '~/components/contact_custom_field_fieldset'
@@ -43,7 +39,7 @@ import {
 	ContactTextScanner,
 	type ParseTextMatch,
 } from '~/components/contact_text_scanner'
-import {ErrorList, Field, Form, TextareaField} from '~/components/forms'
+import {ErrorList, Field, TextareaField} from '~/components/forms'
 import {InputErrorWrapper} from '~/components/input_error_wrapper'
 import {Label} from '~/components/label'
 import {PhoneInput} from '~/components/phone_input'
@@ -59,6 +55,7 @@ import {
 import {Separator} from '~/components/ui/separator'
 import {SheetFooter} from '~/components/ui/sheet'
 import {Switch} from '~/components/ui/switch'
+import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
 import {PROD_DOMAIN} from '~/root'
 import {serialize as guestSerialize} from '~/routes/events+/$id+/guests'
 import {captureError} from '~/utils/appsignal.client'
@@ -80,7 +77,6 @@ import {
 	isObjectEmpty,
 	mapCustomFieldData,
 	parseCustomFieldData,
-	useIsPending,
 } from '~/utils/misc'
 import {getData} from '~/utils/response.server'
 import {serialize} from '.'
@@ -318,7 +314,6 @@ export const action = serverOnly$(async function ({
 				status: 'error',
 				statusCode: 400,
 				result: submission.reply(),
-				redirectTo: redirectUrl,
 				toast: {
 					description: 'Invalid data',
 				},
@@ -450,7 +445,6 @@ export const action = serverOnly$(async function ({
 		return await getData({
 			status: 'error',
 			statusCode: 500,
-			redirectTo: redirectUrl,
 		} as const)
 	}
 })
@@ -464,7 +458,7 @@ export function ContactForm({
 	clientCustomFields?: EditableContact['client']['customFields']
 	minimal?: boolean
 }) {
-	const actionData = useActionData<typeof action>()
+	const fetcher = useAsyncFetcher<typeof action>()
 	const phone = getParsedPhoneNumber(contact?.phone)
 	const {pathname} = useLocation()
 	const isGuest = pathname.includes('guests')
@@ -482,7 +476,8 @@ export function ContactForm({
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: ContactFormSchema})
 		},
-		lastResult: actionData?.status === 'error' ? actionData.result : undefined,
+		lastResult:
+			fetcher.data?.status === 'error' ? fetcher.data.result : undefined,
 		defaultValue: {
 			preferredCommunicationChannel:
 				contact?.preferredCommunicationChannel || Channel.EMAIL,
@@ -537,7 +532,7 @@ export function ContactForm({
 		},
 	})
 
-	const isPending = useIsPending()
+	const isPending = fetcher.state !== 'idle'
 	const isLoading = useSpinDelay(isPending)
 	const channelValues = getEnumValues(Channel)
 	const phoneField = useInputControl(fields.phone)
@@ -616,7 +611,7 @@ export function ContactForm({
 	}
 
 	return (
-		<Form
+		<fetcher.Form
 			method="POST"
 			action={
 				contact?.id ? `/api/contacts/${contact.id}/edit` : '/api/contacts/new'
@@ -624,6 +619,8 @@ export function ContactForm({
 			{...getFormProps(form)}
 			className="flex flex-col h-full"
 		>
+			<AuthenticityTokenInput />
+			<HoneypotInputs />
 			<div className="grow overflow-y-auto px-1">
 				<input
 					{...getInputProps(fields.preferredCommunicationChannel, {
@@ -904,6 +901,6 @@ export function ContactForm({
 					</Button>
 				</div>
 			</SheetFooter>
-		</Form>
+		</fetcher.Form>
 	)
 }

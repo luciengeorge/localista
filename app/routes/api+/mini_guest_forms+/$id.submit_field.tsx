@@ -3,12 +3,12 @@ import {invariantResponse} from '@epic-web/invariant'
 import {CustomFieldDataType} from '@prisma/client'
 import {type ActionFunctionArgs} from '@remix-run/node'
 import {z} from 'zod'
-import {
-	type RunProps,
-	upsertCustomFieldsTask,
-} from '~/tasks/upsert_custom_fields_task'
 import {setAppsignalError} from '~/utils/appsignal.server'
 import {requireUser} from '~/utils/auth.server'
+import {
+	upsertCustomField,
+	type UpsertCustomFieldArgs,
+} from '~/utils/custom_field.server'
 import {CustomFieldSchema} from '~/utils/customFields/schemas'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
@@ -64,13 +64,13 @@ export async function action({request, params}: ActionFunctionArgs) {
 			const parsedCustomField = CustomFieldSchema.parse({
 				[name]: {datatype: customType, value},
 			})
-			const customFieldRunProp: RunProps = {
+			const args: UpsertCustomFieldArgs = {
 				customFields: parsedCustomField,
 				clientId,
 				dbContactId: contactId,
 				selectCustomFieldValues: new Map(),
 			}
-			void upsertCustomFieldsTask.trigger([customFieldRunProp])
+			await upsertCustomField(args)
 		} else {
 			await prisma.contact.update({
 				where: {id: contactId},
