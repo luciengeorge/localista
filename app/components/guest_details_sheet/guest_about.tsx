@@ -151,16 +151,16 @@ export function GuestAbout({
 
 	return (
 		<>
-			<div className="flex items-center justify-end mb-2 -mt-4">
+			<ScrollArea className="w-full h-1/2 flex-grow">
 				<DropdownMenu>
 					<Tooltip>
 						<TooltipTrigger asChild>
 							<DropdownMenuTrigger asChild>
 								<Button
 									type="button"
-									variant="ghost"
+									variant="default"
 									size="sm"
-									className="hover:bg-secondary-100 hover:text-primary"
+									className="absolute right-3 top-3 hover:bg-secondary-100 hover:text-primary opacity-45 hover:opacity-100"
 								>
 									<ViewIcon className="size-4" />
 								</Button>
@@ -194,8 +194,6 @@ export function GuestAbout({
 						))}
 					</DropdownMenuContent>
 				</DropdownMenu>
-			</div>
-			<ScrollArea className="w-full h-1/2 flex-grow">
 				<div className="flex flex-col gap-y-2">
 					<div className="py-5 sm:px-0 sm:py-0">
 						<dl className="space-y-8 sm:space-y-0 sm:divide-y sm:divide-gray-200">
@@ -314,7 +312,7 @@ export function GuestAbout({
 			{!hideControls ? (
 				<SheetFooter className="pt-2 flex-col gap-y-2">
 					{guest ? (
-						<div className="w-full flex items-center gap-x-2">
+						<div className="w-full flex flex-col sm:flex-row sm:items-center gap-2">
 							{guest.checkedIn ? (
 								<div className="w-full flex items-center gap-x-2">
 									{!userActiveConversation ? (

@@ -11,7 +11,6 @@ import {useQueryState} from 'nuqs'
 import {Suspense, useRef, useState} from 'react'
 import {ContactAvatar} from '~/components/contact_avatar'
 import {buttonVariants} from '~/components/ui/button'
-import {ScrollArea} from '~/components/ui/scroll-area'
 import {
 	Sheet,
 	SheetContent,
@@ -281,7 +280,7 @@ export default function GuestPane() {
 						value={currentTab ?? 'about'}
 						onValueChange={setCurrentTab}
 						defaultValue="about"
-						className="mx-auto flex flex-col w-full h-full grow p-6 overflow-hidden"
+						className="mx-auto flex flex-col w-full h-full grow overflow-hidden"
 					>
 						<SheetHeader className="items-center gap-x-2">
 							<div className="flex md:flex-col items-center justify-between w-full">
@@ -313,90 +312,88 @@ export default function GuestPane() {
 									</Link>
 								</div>
 							</div>
-							<ScrollArea dir="ltr" className="w-full">
-								<TabsList className="bg-transparent flex items-center justify-start flex-nowrap h-auto">
-									{tabs.map(tab => (
-										<TabsTrigger
-											key={`${tab.value}-tab`}
-											value={tab.value}
-											className="!bg-transparent border-b-4 pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:border-b-primary-500 data-[state=active]:font-medium rounded-none outline-none text-sm font-thin flex items-center gap-x-2 min-h-12"
-										>
-											<span>{tab.label}</span>
-											{tab.value === 'notes' ? (
-												<span
-													className={cn(
-														allNotes.length > 0
-															? 'text-primary'
-															: 'text-gray-500',
-													)}
-												>
-													<div className="bg-secondary-100 shrink-0 min-w-5 px-1 h-6 rounded flex items-center justify-center">
-														{allNotes.length}
-													</div>
-												</span>
-											) : tab.value === 'conversations' ? (
-												<span
-													className={cn(
-														'relative',
-														conversations.length > 0
-															? 'text-primary'
-															: 'text-gray-500',
-													)}
-												>
-													{activeConversations.length > 0 ? (
-														<div className="size-2 bg-green-500 rounded-full absolute top-0 right-0 translate-x-1/2 -translate-y-1/2" />
-													) : null}
-													<div className="bg-secondary-100 shrink-0 min-w-5 px-1 h-6 rounded flex items-center justify-center">
-														{conversations.length}
-													</div>
-												</span>
-											) : null}
-										</TabsTrigger>
-									))}
-									{miniGuestForms && miniGuestForms.length > 0
-										? miniGuestForms.map(miniGuestForm => (
-												<TabsTrigger
-													key={miniGuestForm.id}
-													value={miniGuestForm.title}
-													data-state={
-														currentTab?.split('-')[0] === miniGuestForm.title
-															? 'active'
-															: 'inactive'
-													}
-													className="!bg-transparent border-b-4 pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:border-b-primary-500 data-[state=active]:font-medium rounded-none outline-none text-sm font-thin flex items-center gap-x-2 min-h-12"
-												>
-													{miniGuestForm.title}
-													<div className="bg-secondary-100 shrink-0 min-w-5 px-1 h-6 rounded flex items-center justify-center">
-														<PencilEdit02Icon className="size-4 text-gray-500" />
-													</div>
-												</TabsTrigger>
-											))
-										: null}
+							<TabsList className="bg-transparent flex items-center justify-start flex-nowrap h-auto">
+								{tabs.map(tab => (
 									<TabsTrigger
-										value="new-form"
-										className="!bg-transparent border-b-4 pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:font-medium rounded-none outline-none text-sm font-thin flex items-center gap-x-2 min-h-12"
+										key={`${tab.value}-tab`}
+										value={tab.value}
+										className="!bg-transparent border-b-4 pb-1 sm:pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:border-b-primary-500 data-[state=active]:font-medium rounded-none outline-none text-sm font-thin flex items-center gap-x-2 min-h-12"
 									>
-										<Tooltip>
-											<TooltipTrigger
-												asChild
-												onClick={() => setExistingForm(null)}
+										<span>{tab.label}</span>
+										{tab.value === 'notes' ? (
+											<span
+												className={cn(
+													allNotes.length > 0
+														? 'text-primary'
+														: 'text-gray-500',
+												)}
 											>
-												<PlusSignIcon
-													className="size-4 text-primary"
-													variant="solid"
-												/>
-											</TooltipTrigger>
-											<TooltipContent>Add a form</TooltipContent>
-										</Tooltip>
+												<div className="bg-secondary-100 shrink-0 min-w-5 px-1 h-6 rounded flex items-center justify-center">
+													{allNotes.length}
+												</div>
+											</span>
+										) : tab.value === 'conversations' ? (
+											<span
+												className={cn(
+													'relative',
+													conversations.length > 0
+														? 'text-primary'
+														: 'text-gray-500',
+												)}
+											>
+												{activeConversations.length > 0 ? (
+													<div className="size-2 bg-green-500 rounded-full absolute top-0 right-0 translate-x-1/2 -translate-y-1/2" />
+												) : null}
+												<div className="bg-secondary-100 shrink-0 min-w-5 px-1 h-6 rounded flex items-center justify-center">
+													{conversations.length}
+												</div>
+											</span>
+										) : null}
 									</TabsTrigger>
-								</TabsList>
-							</ScrollArea>
+								))}
+								{miniGuestForms && miniGuestForms.length > 0
+									? miniGuestForms.map(miniGuestForm => (
+											<TabsTrigger
+												key={miniGuestForm.id}
+												value={miniGuestForm.title}
+												data-state={
+													currentTab?.split('-')[0] === miniGuestForm.title
+														? 'active'
+														: 'inactive'
+												}
+												className="!bg-transparent border-b-4 pb-1 sm:pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:border-b-primary-500 data-[state=active]:font-medium rounded-none outline-none text-sm font-thin flex items-center gap-x-2 min-h-12"
+											>
+												{miniGuestForm.title}
+												<div className="bg-secondary-100 shrink-0 min-w-5 px-1 h-6 rounded flex items-center justify-center">
+													<PencilEdit02Icon className="size-4 text-gray-500" />
+												</div>
+											</TabsTrigger>
+										))
+									: null}
+								<TabsTrigger
+									value="new-form"
+									className="!bg-transparent border-b-4 pb-1 sm:pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:font-medium rounded-none outline-none text-sm font-thin flex items-center gap-x-2 min-h-12"
+								>
+									<Tooltip>
+										<TooltipTrigger
+											asChild
+											onClick={() => setExistingForm(null)}
+										>
+											<PlusSignIcon
+												className="size-4 text-primary"
+												variant="solid"
+											/>
+										</TooltipTrigger>
+										<TooltipContent>Add a form</TooltipContent>
+									</Tooltip>
+								</TabsTrigger>
+							</TabsList>
 						</SheetHeader>
 
 						<TabsContent
 							key="about-tab-content"
 							value="about"
-							className="flex flex-col justify-between outline-none mt-0 !h-[0px] data-[state=active]:mt-2 data-[state=active]:grow"
+							className="flex flex-col justify-between outline-none mt-0 !h-[0px] data-[state=active]:grow"
 						>
 							<GuestAbout
 								guest={guest}
@@ -411,7 +408,7 @@ export default function GuestPane() {
 						<TabsContent
 							key="notes-tab-content"
 							value="notes"
-							className="flex flex-col justify-between outline-none mt-0 !h-[0px] data-[state=active]:mt-2 data-[state=active]:grow"
+							className="flex flex-col justify-between outline-none mt-0 !h-[0px] data-[state=active]:grow"
 						>
 							<GuestNotes
 								userActiveConversation={userActiveConversation}
@@ -421,7 +418,7 @@ export default function GuestPane() {
 						<TabsContent
 							key="conversations-tab-content"
 							value="conversations"
-							className="flex flex-col justify-between outline-none mt-0 !h-[0px] data-[state=active]:mt-2 data-[state=active]:grow"
+							className="flex flex-col justify-between outline-none mt-0 !h-[0px] data-[state=active]:grow"
 						>
 							<GuestConversations
 								conversations={conversations}

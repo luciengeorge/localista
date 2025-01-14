@@ -10,7 +10,7 @@ import {
 	type LoaderFunctionArgs,
 	type MetaFunction,
 } from '@remix-run/node'
-import {Link, data, useFetcher} from '@remix-run/react'
+import {data, Link, useFetcher} from '@remix-run/react'
 
 import {
 	Cancel01Icon,
@@ -46,15 +46,15 @@ import {
 	upsertContactTagsTask,
 	type UpsertContactTagsTaskProps,
 } from '~/tasks/upsert_contact_tags_task'
-import {
-	upsertCustomFieldsTask,
-	type RunProps,
-} from '~/tasks/upsert_custom_fields_task'
+import {upsertCustomFieldsTask} from '~/tasks/upsert_custom_fields_task'
 import {setAppsignalError} from '~/utils/appsignal.server'
 import {getDuplicates, toSentence} from '~/utils/array'
 import {requireUser} from '~/utils/auth.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
-import {getSelectCustomFieldValues} from '~/utils/custom_field.server'
+import {
+	getSelectCustomFieldValues,
+	UpsertCustomFieldArgs,
+} from '~/utils/custom_field.server'
 import {CustomFieldSchema} from '~/utils/customFields/schemas'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
@@ -281,7 +281,7 @@ export async function action({request}: ActionFunctionArgs) {
 
 	const {contacts, redirectTo, eventId} = submission.value
 	const imagesToUpload = new Array<z.infer<typeof ImageToUploadSchema>>()
-	const customFieldsToUpsert = new Array<RunProps>()
+	const customFieldsToUpsert = new Array<UpsertCustomFieldArgs>()
 	const tagsToUpsert = new Array<UpsertContactTagsTaskProps>()
 	try {
 		const selectCustomFieldValues = getSelectCustomFieldValues(contacts)

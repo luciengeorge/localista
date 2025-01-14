@@ -24,6 +24,7 @@ import {Tick02Icon, UnfoldMoreIcon} from '@hugeicons/react'
 import {cn} from '~/utils/misc'
 import {Button} from './ui/button'
 import {Input, type InputProps} from './ui/input'
+import {ScrollArea} from './ui/scroll-area'
 
 type PhoneInputProps = Omit<
 	React.InputHTMLAttributes<HTMLInputElement>,
@@ -114,35 +115,39 @@ const CountrySelect = ({
 								placeholder="Search country..."
 								className="border-input focus:!border-input m-2 focus:!ring-primary"
 							/>
-							<CommandEmpty>No country found.</CommandEmpty>
-							<CommandGroup>
-								{options
-									.filter(x => x.value)
-									.map(option => (
-										<CommandItem
-											className="gap-2"
-											key={option.value}
-											onSelect={() => handleSelect(option.value)}
-										>
-											<FlagComponent
-												country={option.value}
-												countryName={option.label}
-											/>
-											<span className="flex-1 text-sm">{option.label}</span>
-											{option.value ? (
-												<span className="text-foreground/50 text-sm">
-													{`+${getCountryCallingCode(option.value)}`}
-												</span>
-											) : null}
-											<Tick02Icon
-												className={cn(
-													'ml-auto h-4 w-4',
-													option.value === value ? 'opacity-100' : 'opacity-0',
-												)}
-											/>
-										</CommandItem>
-									))}
-							</CommandGroup>
+							<ScrollArea>
+								<CommandEmpty>No country found.</CommandEmpty>
+								<CommandGroup>
+									{options
+										.filter(x => x.value)
+										.map(option => (
+											<CommandItem
+												className="gap-2"
+												key={option.value}
+												onSelect={() => handleSelect(option.value)}
+											>
+												<FlagComponent
+													country={option.value}
+													countryName={option.label}
+												/>
+												<span className="flex-1 text-sm">{option.label}</span>
+												{option.value ? (
+													<span className="text-foreground/50 text-sm">
+														{`+${getCountryCallingCode(option.value)}`}
+													</span>
+												) : null}
+												<Tick02Icon
+													className={cn(
+														'ml-auto h-4 w-4',
+														option.value === value
+															? 'opacity-100'
+															: 'opacity-0',
+													)}
+												/>
+											</CommandItem>
+										))}
+								</CommandGroup>
+							</ScrollArea>
 						</div>
 					</CommandList>
 				</Command>
