@@ -14,7 +14,7 @@ function PosthogInit() {
 		if (!window) return
 		if (window.ENV?.MODE !== 'production') return
 
-		posthog.init(window.ENV.POSTHGOG_PROJECT_ID, {
+		posthog.init(window.ENV.POSTHOG_PROJECT_ID, {
 			api_host: 'https://eu.i.posthog.com',
 			person_profiles: 'identified_only',
 			capture_pageview: false,
