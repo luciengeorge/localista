@@ -1,13 +1,11 @@
-'use client';
+'use client'
 
-import React from 'react';
+import {AIChatPlugin, AIPlugin} from '@udecode/plate-ai/react'
+import {MarkdownPlugin} from '@udecode/plate-markdown'
 
-import { AIChatPlugin, AIPlugin } from '@udecode/plate-ai/react';
-import { MarkdownPlugin } from '@udecode/plate-markdown';
+import {AIMenu} from '~/components/plate-ui/ai-menu'
 
-import { AIMenu } from '~/components/plate-ui/ai-menu';
-
-import { cursorOverlayPlugin } from './cursor-overlay-plugin';
+import {cursorOverlayPlugin} from './cursor-overlay-plugin'
 
 const systemCommon = `\
 You are an advanced AI-powered note-taking assistant, designed to enhance productivity and creativity in note management.
@@ -21,7 +19,7 @@ Rules:
 - For INSTRUCTIONS: Follow the <Reminder> exactly. Provide ONLY the content to be inserted or replaced. No explanations or comments.
 - For QUESTIONS: Provide a helpful and concise answer. You may include brief explanations if necessary.
 - CRITICAL: Distinguish between INSTRUCTIONS and QUESTIONS. Instructions typically ask you to modify or add content. Questions ask for information or clarification.
-`;
+`
 
 const systemDefault = `\
 ${systemCommon}
@@ -31,7 +29,7 @@ ${systemCommon}
 <Block>
 {block}
 </Block>
-`;
+`
 
 const systemSelecting = `\
 ${systemCommon}
@@ -45,7 +43,7 @@ ${systemCommon}
 <Selection>
 {selection}
 </Selection>
-`;
+`
 
 const systemBlockSelecting = `\
 ${systemCommon}
@@ -56,14 +54,14 @@ ${systemCommon}
 <Selection>
 {block}
 </Selection>
-`;
+`
 
 const userDefault = `<Reminder>
 CRITICAL: DO NOT use block formatting. You can only use inline formatting.
 CRITICAL: DO NOT start new lines or paragraphs.
 NEVER write <Block>.
 </Reminder>
-{prompt}`;
+{prompt}`
 
 const userSelecting = `<Reminder>
 If this is a question, provide a helpful and concise answer about <Selection>.
@@ -71,7 +69,7 @@ If this is an instruction, provide ONLY the text to replace <Selection>. No expl
 Ensure it fits seamlessly within <Block>. If <Block> is empty, write ONE random sentence.
 NEVER write <Block> or <Selection>.
 </Reminder>
-{prompt} about <Selection>`;
+{prompt} about <Selection>`
 
 const userBlockSelecting = `<Reminder>
 If this is a question, provide a helpful and concise answer about <Selection>.
@@ -79,38 +77,38 @@ If this is an instruction, provide ONLY the content to replace the entire <Selec
 Maintain the overall structure unless instructed otherwise.
 NEVER write <Block> or <Selection>.
 </Reminder>
-{prompt} about <Selection>`;
+{prompt} about <Selection>`
 
 export const PROMPT_TEMPLATES = {
-  systemBlockSelecting,
-  systemDefault,
-  systemSelecting,
-  userBlockSelecting,
-  userDefault,
-  userSelecting,
-};
+	systemBlockSelecting,
+	systemDefault,
+	systemSelecting,
+	userBlockSelecting,
+	userDefault,
+	userSelecting,
+}
 
 export const aiPlugins = [
-  cursorOverlayPlugin,
-  MarkdownPlugin.configure({ options: { indentList: true } }),
-  AIPlugin,
-  AIChatPlugin.configure({
-    options: {
-      promptTemplate: ({ isBlockSelecting, isSelecting }) => {
-        return isBlockSelecting
-          ? PROMPT_TEMPLATES.userBlockSelecting
-          : isSelecting
-            ? PROMPT_TEMPLATES.userSelecting
-            : PROMPT_TEMPLATES.userDefault;
-      },
-      systemTemplate: ({ isBlockSelecting, isSelecting }) => {
-        return isBlockSelecting
-          ? PROMPT_TEMPLATES.systemBlockSelecting
-          : isSelecting
-            ? PROMPT_TEMPLATES.systemSelecting
-            : PROMPT_TEMPLATES.systemDefault;
-      },
-    },
-    render: { afterEditable: () => <AIMenu /> },
-  }),
-] as const;
+	cursorOverlayPlugin,
+	MarkdownPlugin.configure({options: {indentList: true}}),
+	AIPlugin,
+	AIChatPlugin.configure({
+		options: {
+			promptTemplate: ({isBlockSelecting, isSelecting}) => {
+				return isBlockSelecting
+					? PROMPT_TEMPLATES.userBlockSelecting
+					: isSelecting
+						? PROMPT_TEMPLATES.userSelecting
+						: PROMPT_TEMPLATES.userDefault
+			},
+			systemTemplate: ({isBlockSelecting, isSelecting}) => {
+				return isBlockSelecting
+					? PROMPT_TEMPLATES.systemBlockSelecting
+					: isSelecting
+						? PROMPT_TEMPLATES.systemSelecting
+						: PROMPT_TEMPLATES.systemDefault
+			},
+		},
+		render: {afterEditable: () => <AIMenu />},
+	}),
+] as const
