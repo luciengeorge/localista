@@ -23,6 +23,11 @@ export function Document({
 		<html lang="en">
 			<head>
 				<meta charSet="utf-8" />
+				<meta
+					name="viewport"
+					property="viewport"
+					content="width=device-width, initial-scale=1, shrink-to-fit=no"
+				/>
 				<Meta />
 				<Links />
 				{fontStyleTagContents?.map((fontStyleTagContent, index) => (

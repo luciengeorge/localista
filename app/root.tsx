@@ -170,11 +170,6 @@ export const meta: MetaFunction<typeof loader> = ({data}) => {
 			content: '#d25001',
 		},
 		{
-			name: 'viewport',
-			property: 'viewport',
-			content: 'width=device-width, initial-scale=1, shrink-to-fit=no',
-		},
-		{
 			name: 'fb:app_id',
 			property: 'fb:app_id',
 			content: '1026203992531623',
