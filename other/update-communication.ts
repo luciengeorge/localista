@@ -1,15 +1,8 @@
 // import {configure, runs} from '@trigger.dev/sdk/v3'
-import {type JSONContent, Maily} from '@maily-to/render'
-import {EmailAccountType, TemplateType} from '@prisma/client'
+import {EmailAccountType} from '@prisma/client'
 import {configure} from '@trigger.dev/sdk/v3'
-import {format, parse} from 'date-fns'
-import {toZonedTime} from 'date-fns-tz'
-import fs from 'fs'
-import {convert} from 'html-to-text'
+import {parse} from 'date-fns'
 import {z} from 'zod'
-import {prisma} from '~/utils/db.server'
-import {formatAddress} from '~/utils/event_address'
-import {getEventPublicUrl} from '~/utils/misc'
 
 configure({
 	accessToken: process.env.TRIGGER_SECRET_KEY,
@@ -327,7 +320,7 @@ const MessagesSchema = z.array(
 
 const ResponseSchema = z.object({
 	page: z.number(),
-	nextPageCursor: z.string().nullable(),
+	nextPageCursor: z.string().nullable().optional(),
 	total: z.number(),
 	subject: z.string().optional(),
 	messages: MessagesSchema,
@@ -351,14 +344,15 @@ async function fetchMessages({
 		{
 			method: 'POST',
 			headers: {
-				Authorization: `Bearer ${process.env.EMAIL_ENGINE_TOKEN}`,
+				Authorization: `Bearer 88b1dd8afa712f0346a324598dd08ca768aa9a3667203c5645f641308ca03c53`,
 				'Content-Type': 'application/json',
 				Accept: 'application/json',
 			},
 			body: JSON.stringify({
 				search: {
 					from: 'parysatis@harmonyhomes.io',
-					subject: 'Invitation - Harmony Night',
+					sentSince: '2025-01-13T00:00:00.000Z',
+					subject: 'Rendez-vous demain - Harmony Night',
 				},
 			}),
 		},
@@ -371,25 +365,18 @@ async function fetchMessages({
 	if (parsed.nextPageCursor) {
 		return await fetchMessages({cursor: parsed.nextPageCursor, messages})
 	}
-	const results = messages
-		.filter(
-			email =>
-				email.subject === 'Invitation - Harmony Night' ||
-				email.subject === 'Invitation - Harmony Night ',
-		)
-		.flat(Infinity)
-		.map(
-			message =>
-				`${message.id},${message.date},${message.to[0].name},${message.to[0].address},${message.flags.join(',')}`,
-		)
-	// save the results in a json file
-	// fs.writeFileSync('messages.json', JSON.stringify(results, null, 2))
-	// save results to csv file
-	fs.writeFileSync(
-		'guests.csv',
-		['id,date,name,address,flags', ...results].join('\n'),
-	)
-	return results
+	const results = messages.flat(Infinity)
+	const emailsSent: Record<string, number> = {}
+	for (const result of results) {
+		if (emailsSent[result.to[0].address]) {
+			emailsSent[result.to[0].address] = emailsSent[result.to[0].address] + 1
+		} else {
+			emailsSent[result.to[0].address] = 1
+		}
+	}
+	console.log(results.map(result => result.to[0].address))
+	console.log(JSON.stringify(emailsSent, null, 2))
+	return emailsSent
 }
 
 export async function getEmailInfo({
@@ -451,260 +438,259 @@ export async function fetchAccount(accountId: string) {
 	return null
 }
 
-async function saveEmailToDb({
-	messageId,
-	accountId,
-	userId,
-	test = false,
-}: {
-	messageId: string
-	accountId: string
-	userId: string
-	test?: boolean
-}) {
-	try {
-		const response = await getEmailInfo({messageId, accountId})
-		const email = response.messages[0]
+// async function saveEmailToDb({
+// 	messageId,
+// 	accountId,
+// 	userId,
+// 	test = false,
+// }: {
+// 	messageId: string
+// 	accountId: string
+// 	userId: string
+// 	test?: boolean
+// }) {
+// 	try {
+// 		const response = await getEmailInfo({messageId, accountId})
+// 		const email = response.messages[0]
 
-		if (!email) {
-			throw new Error(`Failed retrieving email with id ${messageId}`)
-		}
+// 		if (!email) {
+// 			throw new Error(`Failed retrieving email with id ${messageId}`)
+// 		}
 
-		const emailAccount = await prisma.emailAccount.findFirst({
-			where: {accountId: 'ptlm8xi4wf5jjtko'},
-		})
-		if (!emailAccount) {
-			throw new Error(`Failed retrieving email account with id ${accountId}`)
-		}
+// 		const emailAccount = await prisma.emailAccount.findFirst({
+// 			where: {accountId: 'ptlm8xi4wf5jjtko'},
+// 		})
+// 		if (!emailAccount) {
+// 			throw new Error(`Failed retrieving email account with id ${accountId}`)
+// 		}
 
-		const emailRecord = await prisma.email.upsert({
-			where: {
-				messageId: email.messageId,
-			},
-			create: {
-				emailEngineId: email.id,
-				uid: email.uid,
-				emailId: email.emailId,
-				threadId: email.threadId,
-				sentAt: email.date,
-				subject: email.subject,
-				from: email.from,
-				replyTo: email.replyTo,
-				to: email.to,
-				cc: email.cc,
-				bcc: email.bcc,
-				messageId: email.messageId,
-				textId: email.text.id,
-				emailAccountId: emailAccount.id,
-				test,
-			},
-			update: {
-				emailEngineId: email.id,
-				uid: email.uid,
-				emailId: email.emailId,
-				threadId: email.threadId,
-				sentAt: email.date,
-				subject: email.subject,
-				from: email.from,
-				replyTo: email.replyTo,
-				to: email.to,
-				cc: email.cc,
-				bcc: email.bcc,
-				textId: email.text.id,
-				emailAccountId: emailAccount.id,
-				test,
-			},
-			select: {id: true},
-		})
+// 		const emailRecord = await prisma.email.upsert({
+// 			where: {
+// 				messageId: email.messageId,
+// 			},
+// 			create: {
+// 				emailEngineId: email.id,
+// 				uid: email.uid,
+// 				emailId: email.emailId,
+// 				threadId: email.threadId,
+// 				sentAt: email.date,
+// 				subject: email.subject,
+// 				from: email.from,
+// 				replyTo: email.replyTo,
+// 				to: email.to,
+// 				cc: email.cc,
+// 				bcc: email.bcc,
+// 				messageId: email.messageId,
+// 				textId: email.text.id,
+// 				emailAccountId: emailAccount.id,
+// 				test,
+// 			},
+// 			update: {
+// 				emailEngineId: email.id,
+// 				uid: email.uid,
+// 				emailId: email.emailId,
+// 				threadId: email.threadId,
+// 				sentAt: email.date,
+// 				subject: email.subject,
+// 				from: email.from,
+// 				replyTo: email.replyTo,
+// 				to: email.to,
+// 				cc: email.cc,
+// 				bcc: email.bcc,
+// 				textId: email.text.id,
+// 				emailAccountId: emailAccount.id,
+// 				test,
+// 			},
+// 			select: {id: true},
+// 		})
 
-		return emailRecord
-	} catch (error) {
-		throw new Error('Failed to save email to database', {cause: error})
-	}
-}
+// 		return emailRecord
+// 	} catch (error) {
+// 		throw new Error('Failed to save email to database', {cause: error})
+// 	}
+// }
 
-async function updateCommunications() {
-	const clientId = 'cm4cw7v4k000nryg9ivwowqiz'
-	const userId = 'cm4cw7v5c000pryg9dlbwbknw'
-	const event = await prisma.event.findUnique({
-		where: {id: 'cm4cwd8wt0036e2uni4zk4o42'},
-		select: {
-			id: true,
-			title: true,
-			description: true,
-			startDate: true,
-			endDate: true,
-			externalLandingPageUrl: true,
-			cancelledAt: true,
-			timezone: true,
-			client: {
-				select: {
-					slug: true,
-					defaultEmailAccount: {
-						select: {
-							id: true,
-							accountId: true,
-							email: true,
-							user: {select: {firstName: true, lastName: true}},
-						},
-					},
-				},
-			},
-			address: {
-				select: {
-					street: true,
-					street2: true,
-					city: true,
-					state: true,
-					postalCode: true,
-					country: true,
-				},
-			},
-		},
-	})
-	if (!event) {
-		console.log('no event found')
-		return
-	}
+// async function updateCommunications() {
+// 	const clientId = 'cm4cw7v4k000nryg9ivwowqiz'
+// 	const userId = 'cm4cw7v5c000pryg9dlbwbknw'
+// 	const event = await prisma.event.findUnique({
+// 		where: {id: 'cm4cwd8wt0036e2uni4zk4o42'},
+// 		select: {
+// 			id: true,
+// 			title: true,
+// 			description: true,
+// 			startDate: true,
+// 			endDate: true,
+// 			externalLandingPageUrl: true,
+// 			cancelledAt: true,
+// 			timezone: true,
+// 			client: {
+// 				select: {
+// 					slug: true,
+// 					defaultEmailAccount: {
+// 						select: {
+// 							id: true,
+// 							accountId: true,
+// 							email: true,
+// 							user: {select: {firstName: true, lastName: true}},
+// 						},
+// 					},
+// 				},
+// 			},
+// 			address: {
+// 				select: {
+// 					street: true,
+// 					street2: true,
+// 					city: true,
+// 					state: true,
+// 					postalCode: true,
+// 					country: true,
+// 				},
+// 			},
+// 		},
+// 	})
+// 	if (!event) {
+// 		console.log('no event found')
+// 		return
+// 	}
 
-	await fetchMessages({})
-	const messages = MessagesSchema.parse(
-		JSON.parse(fs.readFileSync('messages.json', 'utf8')),
-	)
-	for (const [index, message] of messages.entries()) {
-		console.log(`============ ${index + 1} of ${messages.length} ============`)
-		console.log(message.messageId)
-		const guest = await prisma.guest.findFirst({
-			where: {
-				eventId: event.id,
-				contact: {
-					email: message.to[0].address,
-					clientId,
-				},
-			},
-			select: {
-				id: true,
-				token: true,
-				contact: {
-					select: {
-						firstName: true,
-						lastName: true,
-					},
-				},
-			},
-		})
-		console.log({guestId: guest?.id})
-		const template = await prisma.template.findFirst({
-			where: {
-				eventId: event.id,
-				type: TemplateType.INVITATION,
-			},
-			select: {
-				id: true,
-			},
-		})
-		console.log({templateId: template?.id})
-		if (!guest || !template) {
-			if (!guest && !template) {
-				console.log('no guest or template found')
-			} else if (!guest) {
-				console.log('no guest found')
-			} else if (!template) {
-				console.log('no template found')
-			}
-			continue
-		}
-		const communication = await prisma.communication.findFirst({
-			where: {
-				guestId: guest.id,
-				templateId: template.id,
-			},
-			select: {
-				id: true,
-				rawBody: true,
-				subject: true,
-				previewText: true,
-				messageId: true,
-				template: {
-					select: {
-						id: true,
-						type: true,
-						subject: true,
-						previewText: true,
-						rawBody: true,
-					},
-				},
-			},
-		})
-		console.log({communicationId: communication?.id})
-		if (!communication) {
-			console.log('no communication found')
-			continue
-		}
-		if (communication.messageId) {
-			console.log(
-				'communication already has messageId',
-				communication.messageId,
-			)
-			continue
-		}
-		const communicationTemplate = communication?.template
-		console.log({communicationTemplateId: communicationTemplate?.id})
-		if (!communicationTemplate) {
-			console.log('no template found')
-			continue
-		}
-		const templateBody = (communication.rawBody ||
-			communicationTemplate.rawBody ||
-			{}) as JSONContent
-		const maily = new Maily(templateBody)
-		const startDate = toZonedTime(event.startDate, event.timezone)
-		const endDate = toZonedTime(event.endDate, event.timezone)
-		maily.setVariableValues({
-			firstName: guest.contact.firstName,
-			lastName: guest.contact.lastName,
-			eventName: event.title,
-			eventDescription: convert(event.description || ''),
-			eventStartDate: format(startDate, 'EEEE, MMMM d, yyyy'),
-			eventEndDate: format(endDate, 'EEEE, MMMM d, yyyy'),
-			eventStartTime: format(startDate, 'hh:mm aaa'),
-			eventEndTime: format(endDate, 'hh:mm aaa'),
-			eventLocation: event.address ? formatAddress(event.address) : 'TBD',
-			eventLink: getEventPublicUrl({
-				eventId: event.id,
-				clientSlug: event.client.slug,
-				token: guest.token,
-				externalUrl: event.externalLandingPageUrl,
-			}),
-		})
-		const renderedHtml = await maily.render()
-		const result = await saveEmailToDb({
-			messageId: message.messageId,
-			accountId: 'ptlm8xi4wf5jjtko',
-			userId,
-		})
-		console.log(result)
+// 	await fetchMessages({})
+// 	const messages = MessagesSchema.parse(
+// 		JSON.parse(fs.readFileSync('messages.json', 'utf8')),
+// 	)
+// 	for (const [index, message] of messages.entries()) {
+// 		console.log(`============ ${index + 1} of ${messages.length} ============`)
+// 		console.log(message.messageId)
+// 		const guest = await prisma.guest.findFirst({
+// 			where: {
+// 				eventId: event.id,
+// 				contact: {
+// 					email: message.to[0].address,
+// 					clientId,
+// 				},
+// 			},
+// 			select: {
+// 				id: true,
+// 				token: true,
+// 				contact: {
+// 					select: {
+// 						firstName: true,
+// 						lastName: true,
+// 					},
+// 				},
+// 			},
+// 		})
+// 		console.log({guestId: guest?.id})
+// 		const template = await prisma.template.findFirst({
+// 			where: {
+// 				eventId: event.id,
+// 				type: TemplateType.INVITATION,
+// 			},
+// 			select: {
+// 				id: true,
+// 			},
+// 		})
+// 		console.log({templateId: template?.id})
+// 		if (!guest || !template) {
+// 			if (!guest && !template) {
+// 				console.log('no guest or template found')
+// 			} else if (!guest) {
+// 				console.log('no guest found')
+// 			} else if (!template) {
+// 				console.log('no template found')
+// 			}
+// 			continue
+// 		}
+// 		const communication = await prisma.communication.findFirst({
+// 			where: {
+// 				guestId: guest.id,
+// 				templateId: template.id,
+// 			},
+// 			select: {
+// 				id: true,
+// 				rawBody: true,
+// 				subject: true,
+// 				previewText: true,
+// 				messageId: true,
+// 				template: {
+// 					select: {
+// 						id: true,
+// 						type: true,
+// 						subject: true,
+// 						previewText: true,
+// 						rawBody: true,
+// 					},
+// 				},
+// 			},
+// 		})
+// 		console.log({communicationId: communication?.id})
+// 		if (!communication) {
+// 			console.log('no communication found')
+// 			continue
+// 		}
+// 		if (communication.messageId) {
+// 			console.log(
+// 				'communication already has messageId',
+// 				communication.messageId,
+// 			)
+// 			continue
+// 		}
+// 		const communicationTemplate = communication?.template
+// 		console.log({communicationTemplateId: communicationTemplate?.id})
+// 		if (!communicationTemplate) {
+// 			console.log('no template found')
+// 			continue
+// 		}
+// 		const templateBody = (communication.rawBody ||
+// 			communicationTemplate.rawBody ||
+// 			{}) as JSONContent
+// 		const maily = new Maily(templateBody)
+// 		const startDate = toZonedTime(event.startDate, event.timezone)
+// 		const endDate = toZonedTime(event.endDate, event.timezone)
+// 		maily.setVariableValues({
+// 			firstName: guest.contact.firstName,
+// 			lastName: guest.contact.lastName,
+// 			eventName: event.title,
+// 			eventDescription: convert(event.description || ''),
+// 			eventStartDate: format(startDate, 'EEEE, MMMM d, yyyy'),
+// 			eventEndDate: format(endDate, 'EEEE, MMMM d, yyyy'),
+// 			eventStartTime: format(startDate, 'hh:mm aaa'),
+// 			eventEndTime: format(endDate, 'hh:mm aaa'),
+// 			eventLocation: event.address ? formatAddress(event.address) : 'TBD',
+// 			eventLink: getEventPublicUrl({
+// 				eventId: event.id,
+// 				clientSlug: event.client.slug,
+// 				token: guest.token,
+// 				externalUrl: event.externalLandingPageUrl,
+// 			}),
+// 		})
+// 		const renderedHtml = await maily.render()
+// 		const result = await saveEmailToDb({
+// 			messageId: message.messageId,
+// 			accountId: 'ptlm8xi4wf5jjtko',
+// 			userId,
+// 		})
+// 		console.log(result)
 
-		try {
-			await prisma.communication.update({
-				where: {
-					id: communication.id,
-				},
-				data: {
-					messageId: result.id,
-					body: renderedHtml,
-					rawBody:
-						communication.rawBody || communicationTemplate.rawBody || undefined,
-					subject: communication.subject || communicationTemplate.subject,
-					previewText:
-						communication.previewText || communicationTemplate.previewText,
-				},
-			})
-			console.log('updated communication', communication.id)
-		} catch (error) {
-			console.log('error updating communication', error)
-		}
-	}
-}
-
-updateCommunications()
+// 		try {
+// 			await prisma.communication.update({
+// 				where: {
+// 					id: communication.id,
+// 				},
+// 				data: {
+// 					messageId: result.id,
+// 					body: renderedHtml,
+// 					rawBody:
+// 						communication.rawBody || communicationTemplate.rawBody || undefined,
+// 					subject: communication.subject || communicationTemplate.subject,
+// 					previewText:
+// 						communication.previewText || communicationTemplate.previewText,
+// 				},
+// 			})
+// 			console.log('updated communication', communication.id)
+// 		} catch (error) {
+// 			console.log('error updating communication', error)
+// 		}
+// 	}
+// }
+fetchMessages({})
