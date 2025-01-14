@@ -53,7 +53,7 @@ import {requireUser} from '~/utils/auth.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {
 	getSelectCustomFieldValues,
-	UpsertCustomFieldArgs,
+	type UpsertCustomFieldArgs,
 } from '~/utils/custom_field.server'
 import {CustomFieldSchema} from '~/utils/customFields/schemas'
 import {prisma} from '~/utils/db.server'
