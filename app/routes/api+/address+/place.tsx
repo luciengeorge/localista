@@ -47,6 +47,7 @@ async function getPlaceDetails(placeId: string) {
 				},
 			})
 			.json<z.infer<typeof ResponseSchema>>()
+		console.log(JSON.stringify(response, null, 2))
 		const streetNumber = response.addressComponents.find(component =>
 			component.types.includes('street_number'),
 		)?.shortText
@@ -61,7 +62,9 @@ async function getPlaceDetails(placeId: string) {
 		const city = response.addressComponents.find(
 			component =>
 				component.types.includes('locality') ||
-				component.types.includes('postal_town'),
+				component.types.includes('political') ||
+				component.types.includes('postal_town') ||
+				component.types.includes('administrative_area_level_2'),
 		)?.longText
 		const state = response.addressComponents.find(component =>
 			component.types.includes('administrative_area_level_1'),
@@ -78,7 +81,7 @@ async function getPlaceDetails(placeId: string) {
 				? [streetNumber, route].join(' ').replace(city, '').replace(country, '')
 				: streetNumber
 					? [streetNumber, route].join(' ')
-					: compoundCode || globalCode || ''
+					: route || compoundCode || globalCode || ''
 		).trim()
 
 		return data(
