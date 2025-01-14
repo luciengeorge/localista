@@ -67,7 +67,7 @@ export function Connection({
 				{isProviderOauth ? (
 					<RemixForm
 						method="DELETE"
-						action={`/api/oauth/${connection.providerName}`}
+						action={`/api/oauth/${connection.providerName}?id=${connection.id}`}
 						className="flex items-center"
 					>
 						<Button variant="destructive" type="submit">
