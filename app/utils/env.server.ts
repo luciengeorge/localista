@@ -3,6 +3,7 @@ import { z } from 'zod'
 export const schema = z.object({
 	NODE_ENV: z.enum(['production', 'development', 'test'] as const),
 	UNIFIED_API_TOKEN: z.string(),
+	UNIFIED_WORKSPACE_ID: z.string(),
 	DATABASE_URL: z.string(),
 	DIRECT_URL: z.string(),
 	TOAST_SECRET: z.string(),
