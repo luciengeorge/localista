@@ -11,6 +11,7 @@ import {Form} from './forms'
 import {MiniGuestFormField} from './mini_guest_form_field'
 import {type MiniGuestFormType} from './mini_guest_form_form'
 import {Button} from './ui/button'
+import {ScrollArea} from './ui/scroll-area'
 import {Skeleton} from './ui/skeleton'
 import {TabsContent} from './ui/tabs'
 import {Tooltip, TooltipContent, TooltipTrigger} from './ui/tooltip'
@@ -175,7 +176,7 @@ export function MiniGuestForm({
 					</Tooltip>
 				</Form>
 			</div>
-			<div className="flex flex-col">
+			<ScrollArea>
 				{coreFields.map(coreField => (
 					<MiniGuestFormField
 						key={`base-field-${coreField.name}`}
@@ -198,7 +199,7 @@ export function MiniGuestForm({
 						selectValues={customField.selectValues}
 					/>
 				))}
-			</div>
+			</ScrollArea>
 		</TabsContent>
 	)
 }
