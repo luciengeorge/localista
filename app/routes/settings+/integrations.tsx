@@ -1,23 +1,23 @@
-import { Mail02Icon } from '@hugeicons/react'
-import { type LoaderFunctionArgs, type MetaFunction } from '@remix-run/node'
-import { useLoaderData } from '@remix-run/react'
-import { Connection } from '~/components/connection'
-import { H1 } from '~/components/h1'
-import { CustomerIoIcon } from '~/components/icons/customer_io_icon'
-import { HubspotIcon } from '~/components/icons/hubspot_icon'
-import { InstagramIcon } from '~/components/icons/instagram_icon'
-import { LinkedinIcon } from '~/components/icons/linkedin_icon'
-import { SalesforceIcon } from '~/components/icons/salesforce_icon'
-import { TelegramIcon } from '~/components/icons/telegram_icon'
-import { WhatsappIcon } from '~/components/icons/whatsapp_icon'
-import { MissingProvider } from '~/components/missing_provider'
+import {Mail02Icon} from '@hugeicons/react'
+import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
+import {useLoaderData} from '@remix-run/react'
+import {Connection} from '~/components/connection'
+import {H1} from '~/components/h1'
+import {CustomerIoIcon} from '~/components/icons/customer_io_icon'
+import {HubspotIcon} from '~/components/icons/hubspot_icon'
+import {InstagramIcon} from '~/components/icons/instagram_icon'
+import {LinkedinIcon} from '~/components/icons/linkedin_icon'
+import {SalesforceIcon} from '~/components/icons/salesforce_icon'
+import {TelegramIcon} from '~/components/icons/telegram_icon'
+import {WhatsappIcon} from '~/components/icons/whatsapp_icon'
+import {MissingProvider} from '~/components/missing_provider'
 import {
 	CUSTOMER_IO_PROVIDER_NAME,
 	EMAIL_PROVIDER_NAME,
 	providerNames,
 } from '~/components/provider_connection_form.tsx'
-import { requireUser } from '~/utils/auth.server.ts'
-import { prisma } from '~/utils/db.server.ts'
+import {requireUser} from '~/utils/auth.server.ts'
+import {prisma} from '~/utils/db.server.ts'
 
 export const icons = {
 	instagram: InstagramIcon,
@@ -36,7 +36,7 @@ export const handle = {
 	breadcrumb: 'Integrations',
 }
 
-export const meta: MetaFunction<typeof loader> = ({ matches }) => {
+export const meta: MetaFunction<typeof loader> = ({matches}) => {
 	const parentMeta = matches
 		.flatMap(match => (match.id === 'root' ? (match.meta ?? []) : []))
 		.filter(
@@ -64,11 +64,11 @@ export const meta: MetaFunction<typeof loader> = ({ matches }) => {
 	]
 }
 
-export async function loader({ request }: LoaderFunctionArgs) {
-	const { client, user } = await requireUser(request)
+export async function loader({request}: LoaderFunctionArgs) {
+	const {client, user} = await requireUser(request)
 
 	const clientWithCustomerIo = await prisma.client.findUnique({
-		where: { id: client.id },
+		where: {id: client.id},
 		select: {
 			id: true,
 			customerIoApiKey: true,
@@ -79,8 +79,8 @@ export async function loader({ request }: LoaderFunctionArgs) {
 	})
 
 	const connections = await prisma.connection.findMany({
-		where: { userId: user.id },
-		select: { providerName: true, id: true },
+		where: {userId: user.id},
+		select: {providerName: true, id: true},
 	})
 	let missingProviders = providerNames.filter(
 		providerName => !connections.some(c => c.providerName === providerName),
@@ -89,7 +89,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
 		where: {
 			userId: user.id,
 		},
-		select: { id: true, state: true },
+		select: {id: true, state: true},
 	})
 	if (clientWithCustomerIo?.customerIoEnabled) {
 		missingProviders = missingProviders.filter(
@@ -107,20 +107,20 @@ export async function loader({ request }: LoaderFunctionArgs) {
 			...connections,
 			...(emailAccount?.id
 				? [
-					{
-						id: emailAccount.id,
-						providerName: EMAIL_PROVIDER_NAME,
-						state: emailAccount.state,
-					},
-				]
+						{
+							id: emailAccount.id,
+							providerName: EMAIL_PROVIDER_NAME,
+							state: emailAccount.state,
+						},
+					]
 				: []),
 			...(clientWithCustomerIo?.customerIoEnabled
 				? [
-					{
-						id: clientWithCustomerIo.id,
-						providerName: CUSTOMER_IO_PROVIDER_NAME,
-					},
-				]
+						{
+							id: clientWithCustomerIo.id,
+							providerName: CUSTOMER_IO_PROVIDER_NAME,
+						},
+					]
 				: []),
 		],
 		missingProviders,
@@ -128,7 +128,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
 }
 
 export default function SettingsIndex() {
-	const { connections, missingProviders } = useLoaderData<typeof loader>()
+	const {connections, missingProviders} = useLoaderData<typeof loader>()
 
 	return (
 		<div className="w-full">

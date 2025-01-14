@@ -1,4 +1,4 @@
-import { Form, useNavigation, useSearchParams } from '@remix-run/react'
+import {Form, useNavigation, useSearchParams} from '@remix-run/react'
 import {Loader2} from 'lucide-react'
 import {
 	type HUBSPOT_PROVIDER_NAME,
@@ -11,20 +11,22 @@ export const OauthSignin = ({
 }: {
 	provider: typeof SALESFORCE_PROVIDER_NAME | typeof HUBSPOT_PROVIDER_NAME
 }) => {
-	const navigation = useNavigation();
-	const [searchParams] = useSearchParams();
+	const navigation = useNavigation()
+	const [searchParams] = useSearchParams()
 
 	return (
-		<Form
-			method="POST"
-			action={`/api/oauth/${provider}`}
-		>
+		<Form method="POST" action={`/api/oauth/${provider}`}>
 			<Button
 				variant="default"
-				disabled={navigation.state !== 'idle' && searchParams.get('type') ? true : false}
+				disabled={
+					navigation.state !== 'idle' && searchParams.get('type') ? true : false
+				}
 				type="submit"
 			>
-				{navigation.state !== 'idle' && searchParams.get('type') === provider && <Loader2 className="animate-spin" />}
+				{navigation.state !== 'idle' &&
+					searchParams.get('type') === provider && (
+						<Loader2 className="animate-spin" />
+					)}
 				Connect Your account
 			</Button>
 		</Form>
