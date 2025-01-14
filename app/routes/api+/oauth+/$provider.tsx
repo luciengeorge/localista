@@ -89,8 +89,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			)
 			const prismaData = {
 				providerName: params.provider || '',
-				providerId: newConnection?.id || url.searchParams.get('id'),
-				accessToken: newConnection?.auth?.accessToken,
+				providerId: newConnection?.id || '',
+				accessToken: newConnection?.auth?.accessToken || '',
 				refreshToken: newConnection?.auth?.refreshToken,
 				createdAt: newConnection?.createdAt,
 				updatedAt: newConnection?.updatedAt,
