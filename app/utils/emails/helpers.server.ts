@@ -2,7 +2,6 @@ import {
 	Rsvp,
 	TemplateType,
 	type Communication,
-	type Contact,
 	type Event,
 	type Guest,
 	type Template,
@@ -14,9 +13,7 @@ export function shouldSkipEmail({
 	guest,
 }: {
 	event: Pick<Event, 'cancelledAt'>
-	guest: Pick<Guest, 'id' | 'rsvp'> & {
-		contact: Pick<Contact, 'email'>
-	}
+	guest: Pick<Guest, 'id' | 'rsvp'>
 	communication: Pick<Communication, 'messageId'> & {
 		template: Pick<Template, 'type'>
 	}
