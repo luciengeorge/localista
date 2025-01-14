@@ -19,7 +19,13 @@ import {camelCase, capitalCase} from 'change-case'
 import {format} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import {convert} from 'html-to-text'
-import {useCallback, useEffect, useMemo, useState} from 'react'
+import {
+	useCallback,
+	useEffect,
+	useMemo,
+	useState,
+	type ReactElement,
+} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {useSpinDelay} from 'spin-delay'
 import {match} from 'ts-pattern'
@@ -32,7 +38,12 @@ import {
 	type action as templatesAction,
 } from '~/routes/events+/$id+/campaign+/$slug'
 import {formatAddress} from '~/utils/event_address'
-import {cn, getEventPublicUrl, parseCustomFieldData} from '~/utils/misc'
+import {
+	cn,
+	getEventPublicUrl,
+	parseCustomFieldData,
+	QR_CODE_URL,
+} from '~/utils/misc'
 import {preserveTime} from '~/utils/timepicker'
 import {templatesFetcherKey} from './email_template'
 import {
@@ -132,8 +143,19 @@ export function EmailTemplateFieldset({
 	}, [csrfToken, eventId, fetcher, previewText, rawBody.value, subject])
 
 	const variables = useMemo(() => {
-		const data: {[key: string]: string} = {
+		const data: {[key: string]: string | ReactElement} = {
 			...sampleData,
+			qrCode: (
+				<div style={{display: 'flex', justifyContent: 'center'}}>
+					<img
+						src={QR_CODE_URL}
+						alt="qr code"
+						style={{margin: '0 auto'}}
+						width={200}
+						height={200}
+					/>
+				</div>
+			),
 			eventName: event.title,
 			eventDescription: convert(event.description || ''),
 			eventLocation: event.address
@@ -192,6 +214,7 @@ export function EmailTemplateFieldset({
 
 	useEffect(() => {
 		const maily = new Maily(JSON.parse(rawBody.value ?? '{}'))
+		// @ts-expect-error
 		maily.setVariableValues(variables)
 		maily.render().then(setPreviewHtml)
 	}, [variables, editor?.commands, rawBody.value])
@@ -250,7 +273,7 @@ export function EmailTemplateFieldset({
 							</div>
 							<iframe
 								srcDoc={previewHtml}
-								className="w-full h-full border rounded-lg"
+								className="w-full h-full border rounded-lg min-h-[500px]"
 								title="preview-html"
 							/>
 						</DialogContent>

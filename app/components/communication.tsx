@@ -14,7 +14,14 @@ import {useFetcher, useLoaderData} from '@remix-run/react'
 import {camelCase, capitalCase} from 'change-case'
 import {format} from 'date-fns'
 import {convert} from 'html-to-text'
-import {useCallback, useEffect, useMemo, useRef, useState} from 'react'
+import {
+	type ReactElement,
+	useCallback,
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+} from 'react'
 import {useSpinDelay} from 'spin-delay'
 import {
 	type action as communicationAction,
@@ -55,9 +62,22 @@ export function Communication({
 	})
 	const isLoading = useSpinDelay(fetcher.state !== 'idle')
 	const variables = useMemo(() => {
-		const data: {[key: string]: string} = {
+		const data: {[key: string]: string | ReactElement} = {
 			firstName: contact?.firstName ?? '',
 			lastName: contact?.lastName ?? '',
+			qrCode: selectedGuest?.qrCodeUrl ? (
+				<div style={{display: 'flex', justifyContent: 'center'}}>
+					<img
+						src={selectedGuest.qrCodeUrl}
+						alt="qr code"
+						width={200}
+						height={200}
+						style={{margin: '0 auto'}}
+					/>
+				</div>
+			) : (
+				''
+			),
 			eventName: event.title,
 			eventDescription: convert(event.description ?? ''),
 			eventLocation: event.address
@@ -98,6 +118,7 @@ export function Communication({
 		event.id,
 		event.startDate,
 		event.title,
+		selectedGuest?.qrCodeUrl,
 		selectedGuest?.token,
 	])
 
@@ -117,6 +138,7 @@ export function Communication({
 				communication.template.rawBody ||
 				{}) as JSONContent,
 		)
+		// @ts-expect-error
 		maily.setVariableValues(variables)
 		maily.render().then(setPreviewHtml)
 	}, [communication.rawBody, communication.template.rawBody, variables])
