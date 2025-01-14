@@ -18,12 +18,12 @@ import {useState} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
-import {CommunicationSchema} from '~/routes/api+/communications+/$id'
-import {sampleData} from '~/routes/events+/$id+/campaign+/$slug'
 import {
-	type action as campaignAction,
-	type loader as campaignLoader,
-} from '~/routes/events+/$id+/campaign+/summary'
+	CommunicationSchema,
+	type action as editCommunicationAction,
+} from '~/routes/api+/communications+/$id'
+import {sampleData} from '~/routes/events+/$id+/campaign+/$slug'
+import {type loader as campaignLoader} from '~/routes/events+/$id+/campaign+/summary'
 import {formatAddress} from '~/utils/event_address'
 import {getEventPublicUrl} from '~/utils/misc'
 import {Field} from './forms'
@@ -43,7 +43,7 @@ export function EditGuestCommunicationForm({
 	> & {template: Pick<Template, 'body' | 'rawBody' | 'subject' | 'previewText'>}
 }) {
 	const {event, user, emailAccount} = useLoaderData<typeof campaignLoader>()
-	const fetcher = useFetcher<typeof campaignAction>({
+	const fetcher = useFetcher<typeof editCommunicationAction>({
 		key: `edit-communication-${communication.id}`,
 	})
 	const [editor, setEditor] = useState<TiptapEditor>()

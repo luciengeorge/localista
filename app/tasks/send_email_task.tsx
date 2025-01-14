@@ -4,13 +4,15 @@ import {camelCase} from 'change-case'
 import {format} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import {convert} from 'html-to-text'
+import * as QrCode from 'qrcode'
+import {type ReactElement} from 'react'
+import {QrCode as QrCodeComponent} from '~/components/emails/qr_code'
 import {sendAppsignalError} from '~/utils/appsignal.server'
 import {prisma} from '~/utils/db.server'
 import {sendEmail} from '~/utils/email_engine.server'
 import {shouldSkipEmail} from '~/utils/emails/helpers.server'
 import {formatAddress} from '~/utils/event_address'
 import {getEventPublicUrl, parseCustomFieldData} from '~/utils/misc'
-
 type SendEmailTaskPayload = {
 	guestId: string
 	eventId: string
@@ -164,10 +166,12 @@ export const sendEmailTask = task({
 			const maily = new Maily(templateBody)
 			const startDate = toZonedTime(event.startDate, event.timezone)
 			const endDate = toZonedTime(event.endDate, event.timezone)
-			const variables: {[key: string]: string} = {
+			const qrCodeUrl = await QrCode.toDataURL(guest.id)
+			const variables: {[key: string]: string | ReactElement} = {
 				firstName: guest.contact.firstName,
 				lastName: guest.contact.lastName,
 				eventName: event.title,
+				qrCode: <QrCodeComponent qrCodeUrl={qrCodeUrl} />,
 				eventDescription: convert(event.description || ''),
 				eventStartDate: format(startDate, 'EEEE, MMMM d, yyyy'),
 				eventEndDate: format(endDate, 'EEEE, MMMM d, yyyy'),
@@ -190,6 +194,7 @@ export const sendEmailTask = task({
 						defaultData: data,
 					})?.value?.toString() ?? ''
 			}
+			// @ts-expect-error
 			maily.setVariableValues(variables)
 			const renderedHtml = await maily.render()
 			const renderedText = await maily.render({plainText: true})
