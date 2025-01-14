@@ -29,8 +29,8 @@ import {Alert, AlertDescription, AlertTitle} from '~/components/ui/alert'
 import {Button} from '~/components/ui/button'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {launchCampaignTask} from '~/tasks/launch_campaign_task'
-import {upsertCommunicationTask} from '~/tasks/upsert_communication_task'
 import {requireUser} from '~/utils/auth.server'
+import {upsertCommunication} from '~/utils/communication.server'
 import {
 	createToastHeaders,
 	redirectWithToast,
@@ -222,7 +222,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	if (selectedGuest?.id && guestCommunications === 0) {
 		await Promise.all(
 			event.templates.map(template =>
-				upsertCommunicationTask.trigger({
+				upsertCommunication({
 					guestId: selectedGuest.id,
 					templateId: template.id,
 				}),

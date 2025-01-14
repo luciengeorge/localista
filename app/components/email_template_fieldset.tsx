@@ -443,7 +443,9 @@ export function EmailTemplateFieldset({
 				/>
 			</div>
 			<Editor
-				contentJson={JSON.parse(rawBody.value ?? '{}')}
+				contentJson={JSON.parse(
+					rawBody.value ?? JSON.stringify({type: 'doc', content: {}}),
+				)}
 				extensions={[DragHandle /* QrPlaceholder */]}
 				// slashCommands={[QR_CODE_SLASH_COMMAND]}
 				onCreate={setEditor}
@@ -458,7 +460,7 @@ export function EmailTemplateFieldset({
 				}}
 				variables={Object.keys(variables).map(name => ({
 					name,
-					required: name === 'eventLink',
+					required: false,
 				}))}
 			/>
 			{!editor ? <Skeleton className="w-full h-20 mt-4" /> : null}

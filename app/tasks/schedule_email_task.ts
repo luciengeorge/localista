@@ -1,6 +1,7 @@
 import {logger, task} from '@trigger.dev/sdk/v3'
 import {differenceInSeconds} from 'date-fns'
 import {computeSendAt} from '~/utils/campaign.server'
+import {upsertCommunication} from '~/utils/communication.server'
 import {prisma} from '~/utils/db.server'
 import {shouldSkipEmail} from '~/utils/emails/helpers.server'
 import {sendEmailTask} from './send_email_task'
@@ -14,6 +15,27 @@ type ScheduleEmailTaskPayload = {
 export const scheduleEmailTask = task({
 	id: 'schedule-email',
 	run: async ({guestId, eventId, userId}: ScheduleEmailTaskPayload) => {
+		const guestCommunications = await prisma.communication.count({
+			where: {guestId},
+		})
+		if (guestCommunications === 0) {
+			const templates = await prisma.template.findMany({
+				where: {
+					eventId,
+				},
+				select: {
+					id: true,
+				},
+			})
+			await Promise.all(
+				templates.map(template =>
+					upsertCommunication({
+						guestId,
+						templateId: template.id,
+					}),
+				),
+			)
+		}
 		const guest = await logger.trace('fetch-guest', async function (span) {
 			span.setAttribute('guest.id', guestId)
 			return await prisma.guest.findUnique({
