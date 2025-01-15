@@ -57,6 +57,7 @@ import {SheetFooter} from '~/components/ui/sheet'
 import {Switch} from '~/components/ui/switch'
 import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
 import {PROD_DOMAIN} from '~/root'
+import {type LoaderReturnType as LoaderReturnTypeGuest} from '~/routes/events+/$id+/guests+/$guestId'
 import {captureError} from '~/utils/appsignal.client'
 import {setAppsignalError} from '~/utils/appsignal.server'
 import {requireUser} from '~/utils/auth.server'
@@ -73,6 +74,7 @@ import {
 	formatDateString,
 	getEnumValues,
 	getReferrerRoute,
+	isFieldHidden,
 	isObjectEmpty,
 	mapCustomFieldData,
 	parseCustomFieldData,
@@ -295,8 +297,6 @@ export const action = serverOnly$(async function ({
 			async: true,
 		})
 
-		console.log(submission)
-
 		if (submission.status !== 'success') {
 			return await getData({
 				status: 'error',
@@ -465,10 +465,12 @@ export function ContactForm({
 	contact,
 	clientCustomFields,
 	minimal = false,
+	guestListFieldInfos = [],
 }: {
 	contact?: EditableContact
 	clientCustomFields?: EditableContact['client']['customFields']
 	minimal?: boolean
+	guestListFieldInfos?: LoaderReturnTypeGuest['guestListFieldInfos']
 }) {
 	const fetcher = useAsyncFetcher<typeof action>()
 	const phone = getParsedPhoneNumber(contact?.phone)
@@ -479,10 +481,12 @@ export function ContactForm({
 	const [newParam] = useQueryState('new', parseAsBoolean)
 	const [contactIdParam] = useQueryState('contactId')
 	const [query] = useQueryState('q')
+	const customFields = contact?.client?.customFields || clientCustomFields
 	const [form, fields] = useForm({
 		id: contact?.id ? `edit-contact-${contact.id}` : 'new-contact',
 		constraint: getZodConstraint(ContactFormSchema),
 		onValidate({formData}) {
+			console.log(parseWithZod(formData, {schema: ContactFormSchema}))
 			return parseWithZod(formData, {schema: ContactFormSchema})
 		},
 		lastResult:
@@ -500,43 +504,39 @@ export function ContactForm({
 				? contact.instagramHandle.substring(1)
 				: contact?.instagramHandle,
 			customFields:
-				(contact?.client?.customFields || clientCustomFields)?.map(
-					customField => {
-						const contactCustomField = customField.contactCustomFields?.find(
-							contactCustomFieldData =>
-								contactCustomFieldData.contactId === contact?.id,
-						)
-						const contactCustomFieldData = parseCustomFieldData({
+				customFields?.map(customField => {
+					const contactCustomField = customField.contactCustomFields?.find(
+						contactCustomFieldData =>
+							contactCustomFieldData.contactId === contact?.id,
+					)
+					const contactCustomFieldData = parseCustomFieldData({
+						datatype: customField.datatype,
+						defaultData: contact?.id
+							? isObjectEmpty(contactCustomField?.data)
+								? customField.defaultData
+								: contactCustomField?.data || {}
+							: customField.defaultData,
+					})
+					const customFieldData = parseCustomFieldData(customField)
+					return {
+						id: customField.id,
+						contactCustomFieldId: contactCustomField?.id,
+						label: customField.label,
+						customField: {
+							value:
+								contactCustomFieldData.datatype === CustomFieldDataType.DATETIME
+									? contactCustomFieldData.value?.slice(0, 16)
+									: contactCustomFieldData.value?.toString(),
 							datatype: customField.datatype,
-							defaultData: contact?.id
-								? isObjectEmpty(contactCustomField?.data)
-									? customField.defaultData
-									: contactCustomField?.data || {}
-								: customField.defaultData,
-						})
-						const customFieldData = parseCustomFieldData(customField)
-						return {
-							id: customField.id,
-							contactCustomFieldId: contactCustomField?.id,
-							label: customField.label,
-							customField: {
-								value:
-									contactCustomFieldData.datatype ===
-									CustomFieldDataType.DATETIME
-										? contactCustomFieldData.value?.slice(0, 16)
-										: contactCustomFieldData.value?.toString(),
-								datatype: customField.datatype,
-								...(contactCustomFieldData.datatype ===
-								CustomFieldDataType.MONEY
-									? {currency: contactCustomFieldData.currency}
-									: {}),
-								...(customFieldData.datatype === CustomFieldDataType.SELECT
-									? {possibleValues: customFieldData.possibleValues}
-									: {}),
-							},
-						}
-					},
-				) || [],
+							...(contactCustomFieldData.datatype === CustomFieldDataType.MONEY
+								? {currency: contactCustomFieldData.currency}
+								: {}),
+							...(customFieldData.datatype === CustomFieldDataType.SELECT
+								? {possibleValues: customFieldData.possibleValues}
+								: {}),
+						},
+					}
+				}) || [],
 			eventId,
 		},
 	})
@@ -549,7 +549,7 @@ export function ContactForm({
 		fields.preferredCommunicationChannel,
 	)
 	const checkInField = useInputControl(fields.checkIn)
-	const customFields = fields.customFields.getFieldList()
+	const customFieldsFieldList = fields.customFields.getFieldList()
 
 	const [fieldsAutoFilledCount, setFieldsAutoFilledCount] = useState(0)
 
@@ -579,7 +579,7 @@ export function ContactForm({
 
 	function populateFormFromMatches(matches: ParseTextMatch[]) {
 		let localFieldAutoFilledCount = fieldsAutoFilledCount
-		const customFieldIdLabels = customFields.map(cf => {
+		const customFieldIdLabels = customFieldsFieldList.map(cf => {
 			const fieldMeta = cf.getFieldset()
 			return {
 				id: cf.id,
@@ -648,7 +648,7 @@ export function ContactForm({
 						minimal ? 'justify-end' : 'justify-between',
 					)}
 				>
-					{minimal ? null : (
+					{minimal || isFieldHidden(guestListFieldInfos, 'channel') ? null : (
 						<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
 							<div className="order-2 md:order-1">
 								<Label htmlFor={fields.preferredCommunicationChannel.id}>
@@ -661,24 +661,30 @@ export function ContactForm({
 									>
 										<SelectTrigger
 											className={cn({
-												'!bg-[#b1d599] !border-[#62b02f] !outline-none !ring-0':
+												'!bg-[#62b02f]/30 !border-[#62b02f] [&_svg]:fill-[#62b02f] [&_svg]:!opacity-100 !outline-none !ring-0':
 													preferredCommunicationChannelField.value ===
 													Channel.WHATSAPP,
-												'!bg-[#f1ad93] !border-[#d25000] !outline-none !ring-0':
+												'!bg-[#d25000]/30 !border-[#d25000] [&_path]:fill-[#d25000] [&_svg]:!opacity-100 !outline-none !ring-0':
 													preferredCommunicationChannelField.value ===
 													Channel.EMAIL,
-												'!bg-[#eaaccd] !border-[#ca87b4] !outline-none !ring-0':
+												'!bg-[#ca87b4]/30 !border-[#ca87b4] [&_path]:fill-[#ca87b4] [&_svg]:!opacity-100 !outline-none !ring-0':
 													preferredCommunicationChannelField.value ===
 													Channel.INSTAGRAM,
-												'!bg-[#2aa8eb] !border-[#2a54eb] !outline-none !ring-0':
+												'!bg-[#2a54eb]/30 !border-[#2a54eb] [&_path]:fill-[#2a54eb] [&_svg]:!opacity-100 !outline-none !ring-0':
 													preferredCommunicationChannelField.value ===
 													Channel.TELEGRAM,
-												'!bg-[#6faed9] !border-[#0b66c2] !outline-none !ring-0':
+												'!bg-[#0b66c2]/30 !border-[#0b66c2] [&_path]:fill-[#0b66c2] [&_svg]:!opacity-100  !outline-none !ring-0':
 													preferredCommunicationChannelField.value ===
 													Channel.LINKEDIN,
+												'!bg-black/30 !border-black [&_path]:fill-black [&_svg]:!opacity-100 !outline-none !ring-0':
+													preferredCommunicationChannelField.value ===
+													Channel.TWITTER,
+												'!bg-red-600/30 !border-red-600 [&_path]:fill-red-600 [&_svg]:!opacity-100 !outline-none !ring-0':
+													preferredCommunicationChannelField.value ===
+													Channel.SMS,
 											})}
 										>
-											<SelectValue placeholder="Select a verified email to display" />
+											<SelectValue placeholder="Select a channel" />
 										</SelectTrigger>
 										<SelectContent>
 											{channelValues.map(channel => (
@@ -695,6 +701,8 @@ export function ContactForm({
 																'bg-[#ca87b4]': channel === Channel.INSTAGRAM,
 																'bg-[#2a54eb]': channel === Channel.TELEGRAM,
 																'bg-[#0b66c2]': channel === Channel.LINKEDIN,
+																'bg-black': channel === Channel.TWITTER,
+																'bg-red-600': channel === Channel.SMS,
 															})}
 														/>{' '}
 														<span className="text-secondary-950">
@@ -751,7 +759,14 @@ export function ContactForm({
 						errors={fields.lastName.errors}
 					/>
 				</div>
-				<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
+				<div
+					className={cn(
+						'grid gap-x-10',
+						isFieldHidden(guestListFieldInfos, fields.phone.name)
+							? 'grid-cols-1'
+							: 'grid-cols-1 md:grid-cols-2',
+					)}
+				>
 					<Field
 						inputProps={{
 							...getInputProps(fields.email, {type: 'text'}),
@@ -764,74 +779,104 @@ export function ContactForm({
 						}}
 						errors={fields.email.errors}
 					/>
-					<div>
-						<div className="min-h-7">
-							<Label htmlFor={fields.phone.id}>Phone</Label>
+					{isFieldHidden(guestListFieldInfos, fields.phone.name) ? null : (
+						<div>
+							<div className="min-h-7">
+								<Label htmlFor={fields.phone.id}>Phone</Label>
+							</div>
+							<PhoneInput
+								{...getInputProps(fields.phone, {type: 'text'})}
+								onChange={phoneField.change}
+								value={phone?.number}
+								placeholder="+1 (702) 123-4567"
+								className="mt-2"
+							/>
+							<InputErrorWrapper>
+								<ErrorList errors={fields.phone.errors} />
+							</InputErrorWrapper>
 						</div>
-						<PhoneInput
-							{...getInputProps(fields.phone, {type: 'text'})}
-							onChange={phoneField.change}
-							value={phone?.number}
-							placeholder="+1 (702) 123-4567"
-							className="mt-2"
-						/>
-						<InputErrorWrapper>
-							<ErrorList errors={fields.phone.errors} />
-						</InputErrorWrapper>
-					</div>
+					)}
 				</div>
 				{minimal ? null : (
 					<>
-						<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
-							<Field
-								inputProps={{
-									...getInputProps(fields.birthdate, {
-										type: 'date',
-									}),
-									placeholder: '1999-01-01',
-								}}
-								labelProps={{
-									htmlFor: fields.birthdate.id,
-									children: 'Birthdate',
-								}}
-								errors={fields.birthdate.errors}
-							/>
-							<Field
-								inputProps={{
-									...getInputProps(fields.instagramHandle, {
-										type: 'text',
-									}),
-								}}
-								labelProps={{
-									htmlFor: fields.instagramHandle.id,
-									children: 'Instagram Handle',
-								}}
-								errors={fields.instagramHandle.errors}
-								prefix={<AtIcon className="size-5 text-primary" />}
-							/>
+						<div
+							className={cn(
+								'grid gap-x-10',
+								isFieldHidden(guestListFieldInfos, fields.birthdate.name) ||
+									isFieldHidden(
+										guestListFieldInfos,
+										fields.instagramHandle.name,
+									)
+									? 'grid-cols-1'
+									: 'grid-cols-1 md:grid-cols-2',
+							)}
+						>
+							{isFieldHidden(
+								guestListFieldInfos,
+								fields.birthdate.name,
+							) ? null : (
+								<Field
+									inputProps={{
+										...getInputProps(fields.birthdate, {
+											type: 'date',
+										}),
+										placeholder: '1999-01-01',
+									}}
+									labelProps={{
+										htmlFor: fields.birthdate.id,
+										children: 'Birthdate',
+									}}
+									errors={fields.birthdate.errors}
+								/>
+							)}
+							{isFieldHidden(
+								guestListFieldInfos,
+								fields.instagramHandle.name,
+							) ? null : (
+								<Field
+									inputProps={{
+										...getInputProps(fields.instagramHandle, {
+											type: 'text',
+										}),
+									}}
+									labelProps={{
+										htmlFor: fields.instagramHandle.id,
+										children: 'Instagram Handle',
+									}}
+									errors={fields.instagramHandle.errors}
+									prefix={<AtIcon className="size-5 text-primary" />}
+								/>
+							)}
 						</div>
-						<TextareaField
-							textareaProps={{
-								...getTextareaProps(fields.description),
-								className: 'resize-none',
-								placeholder: 'Jot something down here...',
-							}}
-							labelProps={{
-								htmlFor: fields.description.id,
-								children: 'Bio',
-							}}
-							errors={fields.description.errors}
-						/>
-						{customFields.length > 0 ? (
+						{isFieldHidden(
+							guestListFieldInfos,
+							fields.description.name,
+						) ? null : (
+							<TextareaField
+								textareaProps={{
+									...getTextareaProps(fields.description),
+									className: 'resize-none',
+									placeholder: 'Jot something down here...',
+								}}
+								labelProps={{
+									htmlFor: fields.description.id,
+									children: 'Bio',
+								}}
+								errors={fields.description.errors}
+							/>
+						)}
+						{customFieldsFieldList.length > 0 ? (
 							<>
 								<Separator className="mb-3" />
 								<h3 className="text-sm text-muted-foreground font-semibold">
 									Custom fields
 								</h3>
-								{customFields.map(customField => (
+								{customFieldsFieldList.map(customField => (
 									<ContactCustomFieldFieldset
 										key={customField.key}
 										config={customField}
+										guestListFieldInfos={guestListFieldInfos}
+										customFields={customFields}
 									/>
 								))}
 							</>

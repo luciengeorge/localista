@@ -7,6 +7,8 @@ import {
 	File02Icon,
 	ListViewIcon,
 	QrCodeIcon,
+	ViewIcon,
+	ViewOffIcon,
 } from '@hugeicons/react'
 import {Channel} from '@prisma/client'
 import {
@@ -53,11 +55,21 @@ import {
 	CardHeader,
 	CardTitle,
 } from '~/components/ui/card'
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuLabel,
+	DropdownMenuSeparator,
+	DropdownMenuTrigger,
+} from '~/components/ui/dropdown-menu'
 import {Sheet, SheetContent} from '~/components/ui/sheet'
 import {TabsLink} from '~/components/ui/tabs'
 import {ToggleGroup, ToggleGroupItem} from '~/components/ui/toggle-group'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
+import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
 import {useBreakpoint} from '~/hooks/use_breakpoint'
+import {type action as columnsAction} from '~/routes/api+/events+/$id+/guests+/guestlistFields'
 import {type action as checkInAction} from '~/routes/api+/guests+/check-in'
 import {ContactForm} from '~/routes/contacts+/__contact_form'
 import {upsertCommunicationTask} from '~/tasks/upsert_communication_task'
@@ -75,7 +87,7 @@ import {
 } from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
-import {getGuests} from '~/utils/guests.server'
+import {getGuestlistFieldInfos, getGuests} from '~/utils/guests.server'
 import {chunk, cn} from '~/utils/misc'
 import {TRIGGER_BATCH_SIZE_LIMIT} from '~/utils/trigger.server'
 
@@ -179,6 +191,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	})
 
 	const crmView = getCrmViewCookieValue?.(request)
+	const guestListFieldInfos = await getGuestlistFieldInfos(eventId)
 
 	return {
 		userId: user.id,
@@ -191,6 +204,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		checkedOutCount,
 		event,
 		user,
+		guestListFieldInfos,
 		crmView,
 		crmViewMaxAge: CRM_VIEW_COOKIE_MAX_AGE,
 		crmViewCookieKey: CRM_VIEW_COOKIE_KEY,
@@ -332,6 +346,7 @@ export default function Guests() {
 		crmView,
 		crmViewMaxAge,
 		crmViewCookieKey,
+		guestListFieldInfos,
 	} = useLoaderData<typeof loader>()
 	const [selectedGuestIds, setSelectedGuestIds] = useState<string[]>([])
 	const searchParams = new URLSearchParams({
@@ -420,6 +435,10 @@ export default function Guests() {
 	const [currentTab] = useQueryState('tab', {
 		defaultValue: tabs[0].value,
 	})
+	const updateHiddenFieldsFetcher = useAsyncFetcher<typeof columnsAction>()
+	const aboutTabAvailableFields = guestListFieldInfos.filter(
+		f => !['photoUrl', 'firstName', 'lastName', 'email'].includes(f.name),
+	)
 
 	const onValueChange = useCallback(
 		(value: string) => {
@@ -433,6 +452,18 @@ export default function Guests() {
 		},
 		[crmViewCookieKey, crmViewMaxAge],
 	)
+
+	async function handleFieldToggle(field: string) {
+		if (updateHiddenFieldsFetcher.state === 'idle') {
+			updateHiddenFieldsFetcher.submit(
+				{field, csrf: csrfToken},
+				{
+					action: `/api/events/${event.id}/guests/guestlistFields`,
+					method: 'POST',
+				},
+			)
+		}
+	}
 
 	useEffect(() => {
 		setOpen(!pathname.match(/^\/events\/(?<eventId>\w+)\/guests\/?$/))
@@ -474,7 +505,7 @@ export default function Guests() {
 					/>
 				</div>
 				<div className="my-8 relative flex flex-col grow max-w-full">
-					<div className="flex items-center justify-between gap-6 max-w-full mb-3">
+					<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 max-w-full mb-3">
 						<nav className="flex gap-x-8 grow items-center relative overflow-x-auto">
 							{tabs.map(tab => (
 								<TabsLink
@@ -502,57 +533,104 @@ export default function Guests() {
 								</TabsLink>
 							))}
 						</nav>
+						<div className="flex items-center justify-end gap-3">
+							<Tooltip>
+								<TooltipTrigger>
+									<Link
+										to={`/api/events/${event.id}/guests/download.csv`}
+										className={buttonVariants({
+											variant: 'default',
+											size: 'icon',
+										})}
+										reloadDocument
+									>
+										<Download04Icon />
+									</Link>
+								</TooltipTrigger>
+								<TooltipContent>Download guests</TooltipContent>
+							</Tooltip>
 
-						<Tooltip>
-							<TooltipTrigger>
-								<Link
-									to={`/api/events/${event.id}/guests/download.csv`}
-									className={buttonVariants({
-										variant: 'default',
-										size: 'icon',
-									})}
-									reloadDocument
+							<DropdownMenu>
+								<Tooltip>
+									<TooltipTrigger asChild>
+										<DropdownMenuTrigger asChild>
+											<Button
+												type="button"
+												variant="default"
+												size="icon"
+												className="shrink-0"
+											>
+												<ViewIcon className="size-4" />
+											</Button>
+										</DropdownMenuTrigger>
+									</TooltipTrigger>
+									<TooltipContent>Change row visibility</TooltipContent>
+								</Tooltip>
+
+								<DropdownMenuContent
+									align="end"
+									className="max-h-96 overflow-y-auto"
 								>
-									<Download04Icon />
-								</Link>
-							</TooltipTrigger>
-							<TooltipContent>Download guests</TooltipContent>
-						</Tooltip>
+									<DropdownMenuLabel>Toggle rows</DropdownMenuLabel>
+									<DropdownMenuSeparator />
+									{aboutTabAvailableFields.map(field => (
+										<DropdownMenuItem
+											asChild
+											key={`${field.name}-${field.custom ? 'custom' : 'base'}`}
+											className="justify-between w-full gap-3"
+											onSelect={e => {
+												e.preventDefault()
+												handleFieldToggle(field.name)
+											}}
+										>
+											<button type="button" data-value={field.name}>
+												{capitalCase(field.name)}
+												{field.hidden ? (
+													<ViewOffIcon className="size-4" />
+												) : (
+													<ViewIcon className="size-4 text-primary" />
+												)}
+											</button>
+										</DropdownMenuItem>
+									))}
+								</DropdownMenuContent>
+							</DropdownMenu>
 
-						<ToggleGroup
-							type="single"
-							className="shrink-0 border rounded-lg"
-							value={view}
-							onValueChange={onValueChange}
-						>
-							<Tooltip>
-								<TooltipTrigger asChild>
-									<ToggleGroupItem
-										value={ViewSchema.Values.grid}
-										className={cn({
-											'bg-secondary-100': view === ViewSchema.Values.grid,
-										})}
-									>
-										<LayoutGridIcon />
-									</ToggleGroupItem>
-								</TooltipTrigger>
-								<TooltipContent>Grid view</TooltipContent>
-							</Tooltip>
+							<ToggleGroup
+								type="single"
+								className="shrink-0 border rounded-lg"
+								value={view}
+								onValueChange={onValueChange}
+							>
+								<Tooltip>
+									<TooltipTrigger asChild>
+										<ToggleGroupItem
+											value={ViewSchema.Values.grid}
+											className={cn({
+												'bg-secondary-100': view === ViewSchema.Values.grid,
+											})}
+										>
+											<LayoutGridIcon />
+										</ToggleGroupItem>
+									</TooltipTrigger>
+									<TooltipContent>Grid view</TooltipContent>
+								</Tooltip>
 
-							<Tooltip>
-								<TooltipTrigger asChild>
-									<ToggleGroupItem
-										value={ViewSchema.Values.list}
-										className={cn({
-											'bg-secondary-100': view === ViewSchema.Values.list,
-										})}
-									>
-										<ListViewIcon />
-									</ToggleGroupItem>
-								</TooltipTrigger>
-								<TooltipContent>List view</TooltipContent>
-							</Tooltip>
-						</ToggleGroup>
+								<Tooltip>
+									<TooltipTrigger asChild>
+										<ToggleGroupItem
+											value={ViewSchema.Values.list}
+											className={cn({
+												'bg-secondary-100': view === ViewSchema.Values.list,
+											})}
+										>
+											<ListViewIcon />
+										</ToggleGroupItem>
+									</TooltipTrigger>
+									<TooltipContent>List view</TooltipContent>
+								</Tooltip>
+							</ToggleGroup>
+						</div>
 					</div>
 					{guests.length > 0 ? (
 						<>

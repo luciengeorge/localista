@@ -180,7 +180,11 @@ export async function getGuestlistFieldInfos(eventId: string) {
 		select: {
 			client: {
 				select: {
-					customFields: true,
+					customFields: {
+						select: {
+							name: true,
+						},
+					},
 				},
 			},
 			guestlistHiddenFields: true,

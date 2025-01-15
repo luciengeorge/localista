@@ -1,6 +1,6 @@
 import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
-import {type ActionFunctionArgs} from '@remix-run/node'
+import {data, type ActionFunctionArgs} from '@remix-run/node'
 import {z} from 'zod'
 import {setAppsignalError} from '~/utils/appsignal.server'
 import {requireUser} from '~/utils/auth.server'
@@ -56,13 +56,10 @@ export async function action({request, params}: ActionFunctionArgs) {
 			data: {guestlistHiddenFields: {set: updatedHiddenFields}},
 		})
 
-		return await getData({
+		return data({
 			status: 'success',
 			result: submission.reply(),
 			hiddenFields: updatedHiddenFields,
-			toast: {
-				description: 'Row visibility updated',
-			},
 		})
 	} catch (error) {
 		console.error(error)

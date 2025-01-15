@@ -248,7 +248,10 @@ export default function GuestPane() {
 	return (
 		<>
 			{editParam ? (
-				<ContactEdit contact={contact} />
+				<ContactEdit
+					contact={contact}
+					guestListFieldInfos={guestListFieldInfos}
+				/>
 			) : (
 				<Tabs
 					value={currentTab ?? 'about'}

@@ -3,11 +3,19 @@ import {Await} from '@remix-run/react'
 import {Suspense} from 'react'
 import {type LoaderReturnType} from '~/routes/contacts+/$id'
 import {ContactForm} from '~/routes/contacts+/__contact_form'
+import {type LoaderReturnType as LoaderReturnTypeGuest} from '~/routes/events+/$id+/guests+/$guestId'
 import {SheetHeader, SheetTitle} from './ui/sheet'
 import {Skeleton} from './ui/skeleton'
 
-export function ContactEdit({contact}: {contact: LoaderReturnType['contact']}) {
+export function ContactEdit({
+	contact,
+	guestListFieldInfos = [],
+}: {
+	contact: LoaderReturnType['contact']
+	guestListFieldInfos?: LoaderReturnTypeGuest['guestListFieldInfos']
+}) {
 	if (!contact) return null
+
 	return (
 		<div className="w-full h-full">
 			<div className="text-left w-full h-full flex flex-col">
@@ -40,7 +48,10 @@ export function ContactEdit({contact}: {contact: LoaderReturnType['contact']}) {
 					</div>
 				</div>
 
-				<ContactForm contact={contact} />
+				<ContactForm
+					contact={contact}
+					guestListFieldInfos={guestListFieldInfos}
+				/>
 			</div>
 		</div>
 	)
