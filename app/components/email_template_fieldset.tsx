@@ -217,23 +217,23 @@ export function EmailTemplateFieldset({
 			<input {...getInputProps(fields.eventId, {type: 'hidden'})} />
 			<input
 				{...getInputProps(fields.body, {type: 'hidden'})}
-				defaultValue={body.value}
+				value={body.value}
 			/>
 			<input
 				{...getInputProps(fields.rawBody, {type: 'hidden'})}
-				defaultValue={rawBody.value}
+				value={rawBody.value}
 			/>
 			<input
 				{...getInputProps(fields.timeRelation, {type: 'hidden'})}
-				defaultValue={timeRelation.value}
+				value={timeRelation.value}
 			/>
 			<input
 				{...getInputProps(fields.relativeness, {type: 'hidden'})}
-				defaultValue={relativeness.value}
+				value={relativeness.value}
 			/>
 			<input
 				{...getInputProps(fields.reference, {type: 'hidden'})}
-				defaultValue={reference.value}
+				value={reference.value}
 			/>
 			<input {...getInputProps(fields.days, {type: 'hidden'})} />
 
@@ -270,7 +270,7 @@ export function EmailTemplateFieldset({
 						</DialogContent>
 					</Dialog>
 				</div>
-				<TemplateVariables variables={sampleData} />
+				<TemplateVariables variables={variables} />
 			</div>
 
 			<div className="mt-3">
@@ -393,7 +393,8 @@ export function EmailTemplateFieldset({
 						...getInputProps(fields.subject, {
 							type: 'text',
 						}),
-						className: 'bg-white focus:bg-accent border-0 shadow-none',
+						className:
+							'bg-white focus:bg-accent border-0 focus:border shadow-none',
 						placeholder: 'Subject line',
 						onChange: e => setSubject(e.target.value),
 					}}
@@ -429,7 +430,8 @@ export function EmailTemplateFieldset({
 						...getInputProps(fields.previewText, {
 							type: 'text',
 						}),
-						className: 'bg-white focus:bg-accent border-0 shadow-none',
+						className:
+							'bg-white focus:bg-accent border-0 focus:border shadow-none',
 						placeholder: 'Preview text',
 						onChange: e => setPreviewText(e.target.value),
 					}}

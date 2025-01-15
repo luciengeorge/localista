@@ -5,53 +5,34 @@ import {
 	MinusSignIcon,
 	PlusSignCircleIcon,
 	UserCheck02Icon,
-	ViewIcon,
-	ViewOffIcon,
 } from '@hugeicons/react'
 import {Link} from '@remix-run/react'
-import {capitalCase} from 'change-case'
 import {useQueryState} from 'nuqs'
 import {useRef} from 'react'
 import {parsePhoneNumber} from 'react-phone-number-input'
-import {
-	AuthenticityTokenInput,
-	useAuthenticityToken,
-} from 'remix-utils/csrf/react'
+import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
-import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuLabel,
-	DropdownMenuSeparator,
-	DropdownMenuTrigger,
-} from '~/components/ui/dropdown-menu'
+import {Badge} from '~/components/badge'
+import {ConfirmDialog} from '~/components/confirm_dialog'
+import {CustomContactPanelData} from '~/components/custom_contact_panel_data'
+import {Button} from '~/components/ui/button'
+import {ScrollArea} from '~/components/ui/scroll-area'
+import {SheetFooter} from '~/components/ui/sheet'
 import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
 import {type action as endConversationAction} from '~/routes/api+/conversations+/$id.end'
 import {type action as createConversationAction} from '~/routes/api+/conversations+/route'
-import {type action as columnsAction} from '~/routes/api+/events+/$id+/guests+/guestlist_fields'
 import {type LoaderReturnType} from '~/routes/api+/guests+/$id'
 import {type action as checkInAction} from '~/routes/api+/guests+/check-in'
 import {type action as notGoingAction} from '~/routes/api+/guests+/not-going'
-import {
-	serialize,
-	TabsSchema,
-	type LoaderReturnType as GuestsLoaderReturnType,
-} from '~/routes/events+/$id+/guests'
+import {serialize, TabsSchema} from '~/routes/events+/$id+/guests'
+import {type LoaderReturnType as GuestLoaderReturnType} from '~/routes/events+/$id+/guests+/$guestId'
 import {type getGuestlistFieldInfos} from '~/utils/guests.server'
 import {cn, formatDate} from '~/utils/misc'
-import {Badge} from '../badge'
-import {ConfirmDialog} from '../confirm_dialog'
-import {CustomContactPanelData} from '../custom_contact_panel_data'
-import {Button} from '../ui/button'
-import {ScrollArea} from '../ui/scroll-area'
-import {SheetFooter} from '../ui/sheet'
-import {Tooltip, TooltipContent, TooltipTrigger} from '../ui/tooltip'
 
 interface GuestAboutProps {
 	guest: LoaderReturnType['data']['guest'] | undefined
 	eventId: string
-	contact: NonNullable<Awaited<GuestsLoaderReturnType['contact']>>
+	contact: NonNullable<Awaited<GuestLoaderReturnType['contact']>>
 	guestListFieldInfos: Awaited<ReturnType<typeof getGuestlistFieldInfos>>
 	userActiveConversation?:
 		| Extract<
@@ -85,7 +66,6 @@ export function GuestAbout({
 		useAsyncFetcher<typeof createConversationAction>()
 	const notGoingFormRef = useRef<HTMLFormElement | null>(null)
 	const checkInFormRef = useRef<HTMLFormElement | null>(null)
-	const updateHiddenFieldsFetcher = useAsyncFetcher<typeof columnsAction>()
 
 	const customFields = contact?.client.customFields ?? []
 	const visibileCustomFields = customFields.filter(f =>
@@ -94,9 +74,6 @@ export function GuestAbout({
 		),
 	)
 
-	const aboutTabAvailableFields = guestListFieldInfos.filter(
-		f => !['photoUrl', 'channel', 'firstName', 'lastName'].includes(f.name),
-	)
 	function isFieldVisible(fieldName: string) {
 		return !(
 			guestListFieldInfos.find(f => f.name === fieldName)?.hidden ?? false
@@ -136,64 +113,9 @@ export function GuestAbout({
 		conversationEndFetcher.submit(conversationEndFormRef.current)
 	}
 
-	const csrfToken = useAuthenticityToken()
-	async function handleFieldToggle(field: string) {
-		if (updateHiddenFieldsFetcher.state === 'idle') {
-			updateHiddenFieldsFetcher.submit(
-				{field, csrf: csrfToken},
-				{
-					action: `/api/events/${eventId}/guests/guestlist_fields`,
-					method: 'POST',
-				},
-			)
-		}
-	}
-
 	return (
 		<>
 			<ScrollArea className="w-full h-1/2 flex-grow">
-				<DropdownMenu>
-					<Tooltip>
-						<TooltipTrigger asChild>
-							<DropdownMenuTrigger asChild>
-								<Button
-									type="button"
-									variant="default"
-									size="sm"
-									className="absolute right-3 top-3 hover:bg-secondary-100 hover:text-primary opacity-45 hover:opacity-100"
-								>
-									<ViewIcon className="size-4" />
-								</Button>
-							</DropdownMenuTrigger>
-						</TooltipTrigger>
-						<TooltipContent>Change row visibility</TooltipContent>
-					</Tooltip>
-
-					<DropdownMenuContent align="end" className="max-h-96 overflow-y-auto">
-						<DropdownMenuLabel>Toggle rows</DropdownMenuLabel>
-						<DropdownMenuSeparator />
-						{aboutTabAvailableFields.map(field => (
-							<DropdownMenuItem
-								asChild
-								key={`${field.name}-${field.custom ? 'custom' : 'base'}`}
-								className="justify-between w-full gap-3"
-								onSelect={e => {
-									e.preventDefault()
-									handleFieldToggle(field.name)
-								}}
-							>
-								<button type="button" data-value={field.name}>
-									{capitalCase(field.name)}
-									{field.hidden ? (
-										<ViewOffIcon className="size-4" />
-									) : (
-										<ViewIcon className="size-4 text-primary" />
-									)}
-								</button>
-							</DropdownMenuItem>
-						))}
-					</DropdownMenuContent>
-				</DropdownMenu>
 				<div className="flex flex-col gap-y-2">
 					<div className="py-5 sm:px-0 sm:py-0">
 						<dl className="space-y-8 sm:space-y-0 sm:divide-y sm:divide-gray-200">

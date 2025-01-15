@@ -1,6 +1,6 @@
 import {useEffect, useState} from 'react'
 
-const breakpoints = {
+export const breakpoints = {
 	xs: 0,
 	sm: 640,
 	md: 768,
@@ -21,36 +21,27 @@ interface BreakpointState {
 type Breakpoint = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl'
 
 export function useBreakpoint(): BreakpointState {
-	const [breakpoint, setBreakpoint] = useState<BreakpointState>({
-		xs: false,
-		sm: false,
-		md: false,
-		lg: false,
-		xl: false,
-		'2xl': false,
-	})
+	const [windowWidth, setWindowWidth] = useState<number | undefined>(undefined)
 
 	useEffect(() => {
-		const handleResize = () => {
-			const width = window.innerWidth
-			setBreakpoint({
-				xs: width >= breakpoints.xs,
-				sm: width >= breakpoints.sm,
-				md: width >= breakpoints.md,
-				lg: width >= breakpoints.lg,
-				xl: width >= breakpoints.xl,
-				'2xl': width >= breakpoints['2xl'],
-			})
+		const windowSizeHandler = () => {
+			setWindowWidth(window.innerWidth)
 		}
-
-		handleResize()
-
-		window.addEventListener('resize', handleResize)
-
-		return () => window.removeEventListener('resize', handleResize)
+		window.addEventListener('resize', windowSizeHandler)
+		windowSizeHandler()
+		return () => {
+			window.removeEventListener('resize', windowSizeHandler)
+		}
 	}, [])
 
-	return breakpoint
+	return {
+		xs: !!windowWidth && windowWidth >= 0,
+		sm: !!windowWidth && windowWidth >= breakpoints.sm,
+		md: !!windowWidth && windowWidth >= breakpoints.md,
+		lg: !!windowWidth && windowWidth >= breakpoints.lg,
+		xl: !!windowWidth && windowWidth >= breakpoints.xl,
+		'2xl': !!windowWidth && windowWidth >= breakpoints['2xl'],
+	}
 }
 
 export function useCurrentBreakpoint() {

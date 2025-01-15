@@ -2,7 +2,7 @@ import {CustomFieldDataType} from '@prisma/client'
 import {camelCase, capitalCase} from 'change-case'
 import parsecurrency from 'parsecurrency'
 import {z} from 'zod'
-import {type ContactsSchema} from '~/routes/contacts+/import'
+import {type ContactsSchema} from '~/routes/import'
 import {getCode} from '~/utils/currencies'
 import {
 	type CustomFieldSchema,

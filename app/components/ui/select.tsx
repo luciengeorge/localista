@@ -26,7 +26,7 @@ const SelectTrigger = React.forwardRef<
 		{...props}
 	>
 		{children}
-		<SelectPrimitive.Icon asChild>
+		<SelectPrimitive.Icon className="ml-2" asChild>
 			{loading ? (
 				<Spinner active={true} className="size-4 text-primary" />
 			) : (
