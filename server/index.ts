@@ -120,6 +120,7 @@ app.use(
 				'connect-src': [
 					...(MODE === 'development' ? ['ws:'] : []),
 					"'self'",
+					'blob:',
 					'https://eu.i.posthog.com/',
 					'https://appsignal-endpoint.net/collect',
 					'https://api.trigger.dev/realtime/',

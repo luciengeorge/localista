@@ -28,6 +28,7 @@ export function NewNoteCard({conversation}: {conversation: ConversationType}) {
 		parseAsBoolean,
 	)
 	const [, setNoteCreateMode] = useQueryState('noteCreateMode')
+	const textAreaRef = useRef<HTMLTextAreaElement>(null)
 
 	const createFetcher = useFetcher<typeof CreateNoteAction>()
 	const createFormRef = useRef<HTMLFormElement | null>(null)
@@ -52,6 +53,12 @@ export function NewNoteCard({conversation}: {conversation: ConversationType}) {
 		}
 	}, [createFetcher, setRevalidateGuest])
 
+	function onTranscriptionResult(transcription: string) {
+		if (textAreaRef.current) {
+			textAreaRef.current.value += ` ${transcription}`
+		}
+	}
+
 	return (
 		<createFetcher.Form
 			ref={createFormRef}
@@ -72,14 +79,20 @@ export function NewNoteCard({conversation}: {conversation: ConversationType}) {
 					</p>
 				</div>
 				<div className="flex flex-col gap-2 sm:flex-row items-end">
-					<div className="w-full sm:w-fit sm:flex-grow relative">
+					<div className="relative w-full sm:w-fit sm:flex-grow">
 						<QuoteUpIcon className="absolute z-1 top-0 left-1 size-12 text-gray-200" />
-						<div className="py-4 relative z-10">
-							<Textarea name="body" className="w-full" />
-							<AudioRecorder
-								buttonClassName="absolute right-1 bottom-1"
-								onResult={result => console.log(result)}
-							/>
+						<div className="relative">
+							<div className="relative w-full z-10">
+								<Textarea
+									ref={textAreaRef}
+									name="body"
+									className="w-full bg-transparent py-4"
+								/>
+								<AudioRecorder
+									buttonClassName="absolute right-1 bottom-1"
+									onResult={onTranscriptionResult}
+								/>
+							</div>
 						</div>
 						<QuoteDownIcon className="absolute z-1 bottom-0 right-1 size-12 text-gray-200" />
 					</div>
