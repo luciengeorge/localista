@@ -11,17 +11,17 @@ import {Button} from './ui/button'
 import {Dialog, DialogContent, DialogTitle} from './ui/dialog'
 import {Tooltip, TooltipContent, TooltipTrigger} from './ui/tooltip'
 
-interface AudioTranscriberProps {
+interface NoteTranscriberProps {
 	onResult: (audioDataUrl: string) => void
 	buttonClassName?: string
 	overlayClassName?: string
 }
 
-export default function AudioTranscriber({
+export default function NoteTranscriber({
 	onResult,
 	buttonClassName,
 	overlayClassName,
-}: AudioTranscriberProps) {
+}: NoteTranscriberProps) {
 	const [open, setOpen] = useState(false)
 
 	const [isRecording, setIsRecording] = useState(false)
@@ -127,7 +127,7 @@ export default function AudioTranscriber({
 						<Mic01Icon className="size-4 aspect-square" />
 					</Button>
 				</TooltipTrigger>
-				<TooltipContent>Transcribe Audio</TooltipContent>
+				<TooltipContent>Record Note</TooltipContent>
 			</Tooltip>
 
 			<Dialog open={open} onOpenChange={newOpen => setOpen(newOpen)}>
@@ -139,7 +139,7 @@ export default function AudioTranscriber({
 					)}
 				>
 					<DialogTitle className="text-sm">
-						{audioUrl ? 'Review Audio' : 'Record Audio'}
+						{audioUrl ? 'Review Note Audio' : 'Record Note'}
 					</DialogTitle>
 					<div
 						className={cn('flex flex-col gap-y-2', {'items-center': !audioUrl})}
