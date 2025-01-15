@@ -1,11 +1,10 @@
 import {UserAdd01Icon, UserMinus01Icon} from '@hugeicons/react'
 import {Link, useFetcher} from '@remix-run/react'
 import {useQueryState} from 'nuqs'
-import {useCallback, useEffect} from 'react'
+import {useCallback} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {type action as guestsAction} from '~/routes/api+/guests+/route'
 import {serialize} from '~/routes/events+/$id+/guests'
-import {type loader as CRMcampaignsLoader } from '~/routes/api+/oauth+/campaigns'
 import {
 	Menubar,
 	MenubarContent,
@@ -22,7 +21,6 @@ export function GuestsBulkActions({
 	eventId: string
 }) {
 	const fetcher = useFetcher<typeof guestsAction>()
-	const fetcherCRMcampaigns = useFetcher<typeof CRMcampaignsLoader>();
 	const csrfToken = useAuthenticityToken()
 	const [tab] = useQueryState('tab')
 	const [q] = useQueryState('q')
@@ -46,10 +44,6 @@ export function GuestsBulkActions({
 		redirectTo: `/events/${eventId}/guests`,
 	})
 	const contactsPath = ['/contacts', searchParams.toString()].join('?')
-
-	useEffect(() => {
-		fetcherCRMcampaigns.load('/api/oauth/campaigns');
-	}, [fetcher]);
 
 	return (
 		<div className="flex items-center sm:justify-center h-9">
@@ -86,18 +80,6 @@ export function GuestsBulkActions({
 							<span>Remove guests</span>
 						</button>
 					</MenubarTrigger>
-				</MenubarMenu>
-				<MenubarMenu>
-					<MenubarTrigger className="cursor-pointer">
-						<UserAdd01Icon className="size-4 mr-2" /> <span>Add from CRM campaigns</span>
-					</MenubarTrigger>
-					<MenubarContent>
-						{
-							Array.isArray(fetcherCRMcampaigns.data) ?
-								fetcherCRMcampaigns.data.map(campaign => <MenubarItem value={campaign.name}>{ campaign.name }</MenubarItem>)
-							: null
-						}
-					</MenubarContent>
 				</MenubarMenu>
 			</Menubar>
 		</div>
