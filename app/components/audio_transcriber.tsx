@@ -11,17 +11,17 @@ import {Button} from './ui/button'
 import {Dialog, DialogContent, DialogTitle} from './ui/dialog'
 import {Tooltip, TooltipContent, TooltipTrigger} from './ui/tooltip'
 
-interface AudioRecorderProps {
+interface AudioTranscriberProps {
 	onResult: (audioDataUrl: string) => void
 	buttonClassName?: string
 	overlayClassName?: string
 }
 
-export default function AudioRecorder({
+export default function AudioTranscriber({
 	onResult,
 	buttonClassName,
 	overlayClassName,
-}: AudioRecorderProps) {
+}: AudioTranscriberProps) {
 	const [open, setOpen] = useState(false)
 
 	const [isRecording, setIsRecording] = useState(false)
