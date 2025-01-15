@@ -120,7 +120,6 @@ app.use(
 				'connect-src': [
 					...(MODE === 'development' ? ['ws:'] : []),
 					"'self'",
-					'blob:',
 					'https://eu.i.posthog.com/',
 					'https://appsignal-endpoint.net/collect',
 					'https://api.trigger.dev/realtime/',
@@ -178,12 +177,7 @@ app.use(
 					'https://vaultjs.apideck.com/',
 				],
 				'base-uri': ["'self'"],
-				'media-src': [
-					"'self'",
-					'https://res.cloudinary.com/',
-					'blob:',
-					'data:',
-				],
+				'media-src': ["'self'", 'https://res.cloudinary.com/', 'data:'],
 				'form-action': ["'self'"],
 				'worker-src': ["'self'", 'blob:'],
 			},
