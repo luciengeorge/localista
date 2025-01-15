@@ -36,7 +36,7 @@ import {format, isAfter} from 'date-fns'
 import {fromZonedTime, toZonedTime} from 'date-fns-tz'
 import DomPurify from 'isomorphic-dompurify'
 import moment from 'moment-timezone'
-import {useCallback, useEffect, useRef, useState} from 'react'
+import {useCallback, useEffect, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {useSpinDelay} from 'spin-delay'
 import {useDebouncedCallback} from 'use-debounce'
@@ -519,11 +519,9 @@ export function EventForm({
 		Boolean(event?.externalLandingPageUrl),
 	)
 
-	const addressSearchQueued = useRef(false)
 	const [addressQuery, setAddressQuery] = useState('')
 	const onAddressChange = useCallback(
 		(query: string) => {
-			addressSearchQueued.current = false
 			if (query === event?.address?.street) return
 			addressFetcher.submit(
 				{query, csrf: csrfToken},
@@ -776,7 +774,6 @@ export function EventForm({
 											placeholder="Search for an address"
 											value={addressQuery}
 											onValueChange={newQuery => {
-												addressSearchQueued.current = true
 												setAddressQuery(newQuery)
 												debouncedOnAddressChange(newQuery)
 											}}
@@ -787,7 +784,7 @@ export function EventForm({
 													? 'No results found.'
 													: 'Search for an address.'}
 											</CommandEmpty>
-											{addressSearchQueued.current ? (
+											{addressFetcher.state !== 'idle' ? (
 												<CommandGroup>
 													<CommandItem value="searching" onSelect={() => {}}>
 														<Spinner

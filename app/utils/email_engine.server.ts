@@ -549,7 +549,6 @@ export async function searchMessages({
 
 		const data = await response.json()
 		const parsedData = MessageSearchSchema.parse(data)
-		console.log('getEmailInfo response data:', parsedData)
 		return parsedData
 	} catch (error) {
 		console.error('email_engine searchMessages() error:', error)

@@ -14,7 +14,14 @@ import {useFetcher, useLoaderData} from '@remix-run/react'
 import {camelCase, capitalCase} from 'change-case'
 import {format} from 'date-fns'
 import {convert} from 'html-to-text'
-import {useCallback, useEffect, useMemo, useRef, useState} from 'react'
+import {
+	type ReactElement,
+	useCallback,
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+} from 'react'
 import {useSpinDelay} from 'spin-delay'
 import {
 	type action as communicationAction,
@@ -27,6 +34,7 @@ import {
 import {formatAddress} from '~/utils/event_address'
 import {cn, getEventPublicUrl, parseCustomFieldData} from '~/utils/misc'
 import {EditGuestCommunicationForm} from './edit_guest_communication_form'
+import {QrCode} from './emails/qr_code'
 import {Badge} from './ui/badge'
 import {Button} from './ui/button'
 import {Skeleton} from './ui/skeleton'
@@ -38,7 +46,7 @@ export function Communication({
 	communication: Awaited<LoaderReturnType['communications']>[number]
 	contact: Awaited<LoaderReturnType['selectedContact']>
 }) {
-	const {event, emailAccount, selectedGuest} =
+	const {event, emailAccount, selectedGuest, qrCodeUrl} =
 		useLoaderData<typeof campaignLoader>()
 	const [isEditing, setIsEditing] = useState(false)
 	const [previewHtml, setPreviewHtml] = useState<string>()
@@ -55,9 +63,10 @@ export function Communication({
 	})
 	const isLoading = useSpinDelay(fetcher.state !== 'idle')
 	const variables = useMemo(() => {
-		const data: {[key: string]: string} = {
+		const data: {[key: string]: string | ReactElement} = {
 			firstName: contact?.firstName ?? '',
 			lastName: contact?.lastName ?? '',
+			qrCode: qrCodeUrl ? <QrCode qrCodeUrl={qrCodeUrl} /> : '',
 			eventName: event.title,
 			eventDescription: convert(event.description ?? ''),
 			eventLocation: event.address
@@ -98,6 +107,7 @@ export function Communication({
 		event.id,
 		event.startDate,
 		event.title,
+		qrCodeUrl,
 		selectedGuest?.token,
 	])
 
@@ -117,6 +127,7 @@ export function Communication({
 				communication.template.rawBody ||
 				{}) as JSONContent,
 		)
+		// @ts-expect-error
 		maily.setVariableValues(variables)
 		maily.render().then(setPreviewHtml)
 	}, [communication.rawBody, communication.template.rawBody, variables])
