@@ -21,6 +21,8 @@ import {
 	redirect,
 	useFetcher,
 	useLoaderData,
+	useLocation,
+	useNavigate,
 } from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {LayoutGridIcon} from 'lucide-react'
@@ -30,11 +32,10 @@ import {
 	parseAsString,
 	useQueryState,
 } from 'nuqs'
-import {useCallback, useState} from 'react'
+import {useCallback, useEffect, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {safeRedirect} from 'remix-utils/safe-redirect'
 import {z} from 'zod'
-import {ContactPanel} from '~/components/contact_panel'
 import {AddContactsSchema} from '~/components/contacts_bulk_actions'
 import {CountAsync} from '~/components/count_async'
 import {EventFloatingMenu} from '~/components/event_floating_menu'
@@ -52,9 +53,11 @@ import {
 	CardHeader,
 	CardTitle,
 } from '~/components/ui/card'
+import {Sheet, SheetContent} from '~/components/ui/sheet'
 import {TabsLink} from '~/components/ui/tabs'
 import {ToggleGroup, ToggleGroupItem} from '~/components/ui/toggle-group'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
+import {useBreakpoint} from '~/hooks/use_breakpoint'
 import {type action as checkInAction} from '~/routes/api+/guests+/check-in'
 import {ContactForm} from '~/routes/contacts+/__contact_form'
 import {upsertCommunicationTask} from '~/tasks/upsert_communication_task'
@@ -139,7 +142,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	invariantResponse(eventId, 'No event id provided', {status: 400})
 	const url = new URL(request.url)
 	const searchParams = url.searchParams
-	const guestId = searchParams.get('guestId')
 
 	const event = await prisma.event.findUnique({
 		where: {
@@ -162,89 +164,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	if (!currentTab.success) {
 		throw redirect(`/events/${eventId}/guests?tab=invited`)
 	}
-
-	const guest = guestId
-		? await prisma.guest.findUnique({
-				where: {id: guestId},
-				select: {contactId: true},
-			})
-		: null
-
-	const contact = guest?.contactId
-		? prisma.contact
-				.findFirst({
-					where: {id: guest.contactId},
-					omit: {createdAt: true, updatedAt: true},
-					include: {
-						client: {
-							select: {
-								customFields: {
-									select: {
-										id: true,
-										label: true,
-										name: true,
-										datatype: true,
-										defaultData: true,
-										contactCustomFields: {
-											select: {
-												id: true,
-												customFieldId: true,
-												data: true,
-												contactId: true,
-											},
-											where: {contactId: guest.contactId},
-										},
-									},
-								},
-							},
-						},
-						image: {
-							select: {
-								id: true,
-								variants: {
-									select: {
-										url: true,
-									},
-								},
-							},
-						},
-						contactTags: {
-							select: {
-								id: true,
-								tag: {
-									select: {
-										name: true,
-									},
-								},
-							},
-						},
-					},
-				})
-				.then(res => res)
-		: null
-
-	const formCustomFields = searchParams.get('new')
-		? prisma.customField
-				.findMany({
-					where: {clientId: client.id},
-					select: {
-						id: true,
-						label: true,
-						name: true,
-						datatype: true,
-						defaultData: true,
-						contactCustomFields: {
-							select: {
-								id: true,
-								customFieldId: true,
-								data: true,
-								contactId: true,
-							},
-						},
-					},
-				})
-				.then(res => res)
-		: []
 
 	const {
 		guests,
@@ -273,8 +192,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		event,
 		user,
 		crmView,
-		contact,
-		formCustomFields,
 		crmViewMaxAge: CRM_VIEW_COOKIE_MAX_AGE,
 		crmViewCookieKey: CRM_VIEW_COOKIE_KEY,
 	}
@@ -415,18 +332,22 @@ export default function Guests() {
 		crmView,
 		crmViewMaxAge,
 		crmViewCookieKey,
-		contact,
-		formCustomFields,
 	} = useLoaderData<typeof loader>()
 	const [selectedGuestIds, setSelectedGuestIds] = useState<string[]>([])
 	const searchParams = new URLSearchParams({
 		redirectTo: `/events/${event.id}/guests`,
 	})
+	const {pathname} = useLocation()
 	const [view, setView] = useState(crmView)
 	const [query] = useQueryState('q')
 	const [qrScannerOpen, setQrScannerOpen] = useState(false)
 	const checkInFetcher = useFetcher<typeof checkInAction>()
 	const csrfToken = useAuthenticityToken()
+	const [open, setOpen] = useState(
+		!pathname.match(/^\/events\/(?<eventId>\w+)\/guests\/?$/),
+	)
+	const navigate = useNavigate()
+	const breakpoint = useBreakpoint()
 	const processGuestIdScan = useCallback(
 		function (guestId: string | null) {
 			const guestIdRegexp = /^c[0-9a-zA-Z]{24}$/ // ? Prisma cuid() regexp
@@ -468,7 +389,7 @@ export default function Guests() {
 		{
 			id: 'upload-csv',
 			title: 'Upload a CSV file',
-			to: `/contacts/import?eventId=${event.id}`,
+			to: `/import?eventId=${event.id}`,
 			cta: 'Upload your CSV now',
 			icon: File02Icon,
 		},
@@ -512,6 +433,10 @@ export default function Guests() {
 		},
 		[crmViewCookieKey, crmViewMaxAge],
 	)
+
+	useEffect(() => {
+		setOpen(!pathname.match(/^\/events\/(?<eventId>\w+)\/guests\/?$/))
+	}, [open, pathname])
 
 	return (
 		<>
@@ -699,8 +624,27 @@ export default function Guests() {
 				guestCount={guests.length}
 				cancelled={!!event.cancelledAt}
 			/>
-			<ContactPanel contact={contact} formCustomFields={formCustomFields} />
-			<Outlet />
+			<Sheet
+				open={open}
+				onOpenChange={open => {
+					if (!open) {
+						navigate(
+							`/events/${event.id}/guests${serialize({tab: currentTab})}`,
+							{
+								preventScrollReset: true,
+							},
+						)
+					}
+				}}
+			>
+				<SheetContent
+					className="rounded-t-3xl md:rounded-none height-85 md:fullscreen flex flex-col"
+					side={breakpoint.md ? 'right' : 'bottom'}
+					forceMount
+				>
+					<Outlet />
+				</SheetContent>
+			</Sheet>
 		</>
 	)
 }

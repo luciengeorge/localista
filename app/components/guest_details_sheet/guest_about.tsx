@@ -18,6 +18,10 @@ import {
 	useAuthenticityToken,
 } from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
+import {Badge} from '~/components/badge'
+import {ConfirmDialog} from '~/components/confirm_dialog'
+import {CustomContactPanelData} from '~/components/custom_contact_panel_data'
+import {Button} from '~/components/ui/button'
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -26,6 +30,9 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from '~/components/ui/dropdown-menu'
+import {ScrollArea} from '~/components/ui/scroll-area'
+import {SheetFooter} from '~/components/ui/sheet'
+import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
 import {type action as endConversationAction} from '~/routes/api+/conversations+/$id.end'
 import {type action as createConversationAction} from '~/routes/api+/conversations+/route'
@@ -33,25 +40,15 @@ import {type action as columnsAction} from '~/routes/api+/events+/$id+/guests+/g
 import {type LoaderReturnType} from '~/routes/api+/guests+/$id'
 import {type action as checkInAction} from '~/routes/api+/guests+/check-in'
 import {type action as notGoingAction} from '~/routes/api+/guests+/not-going'
-import {
-	serialize,
-	TabsSchema,
-	type LoaderReturnType as GuestsLoaderReturnType,
-} from '~/routes/events+/$id+/guests'
+import {serialize, TabsSchema} from '~/routes/events+/$id+/guests'
+import {type LoaderReturnType as GuestLoaderReturnType} from '~/routes/events+/$id+/guests+/$guestId'
 import {type getGuestlistFieldInfos} from '~/utils/guests.server'
 import {cn, formatDate} from '~/utils/misc'
-import {Badge} from '../badge'
-import {ConfirmDialog} from '../confirm_dialog'
-import {CustomContactPanelData} from '../custom_contact_panel_data'
-import {Button} from '../ui/button'
-import {ScrollArea} from '../ui/scroll-area'
-import {SheetFooter} from '../ui/sheet'
-import {Tooltip, TooltipContent, TooltipTrigger} from '../ui/tooltip'
 
 interface GuestAboutProps {
 	guest: LoaderReturnType['data']['guest'] | undefined
 	eventId: string
-	contact: NonNullable<Awaited<GuestsLoaderReturnType['contact']>>
+	contact: NonNullable<Awaited<GuestLoaderReturnType['contact']>>
 	guestListFieldInfos: Awaited<ReturnType<typeof getGuestlistFieldInfos>>
 	userActiveConversation?:
 		| Extract<

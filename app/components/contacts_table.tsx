@@ -10,11 +10,11 @@ import diff from 'arr-diff'
 import {capitalCase} from 'change-case'
 import {useQueryState} from 'nuqs'
 import {useCallback, useEffect, useRef, useState} from 'react'
-import {type EditableContact} from '~/routes/contacts+/__contact_form'
 import {
 	TOGGLE_COLUMN_INTENT,
 	type action as contactsAction,
-} from '~/routes/contacts+/index'
+} from '~/routes/contacts'
+import {type EditableContact} from '~/routes/contacts+/__contact_form'
 import {cn, computeNewIds, isEmpty} from '~/utils/misc'
 import {ContactHeader} from './contact_header'
 import {ContactRow} from './contact_row'

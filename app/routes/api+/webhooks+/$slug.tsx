@@ -63,7 +63,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 
 	return challenge
 		? parseInt(challenge, 10)
-		: data({status: 'error'}, {status: 400})
+		: data({status: 'error'} as const, {status: 400})
 }
 
 export async function action({request, params}: ActionFunctionArgs) {

@@ -57,7 +57,6 @@ import {SheetFooter} from '~/components/ui/sheet'
 import {Switch} from '~/components/ui/switch'
 import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
 import {PROD_DOMAIN} from '~/root'
-import {serialize as guestSerialize} from '~/routes/events+/$id+/guests'
 import {captureError} from '~/utils/appsignal.client'
 import {setAppsignalError} from '~/utils/appsignal.server'
 import {requireUser} from '~/utils/auth.server'
@@ -79,7 +78,7 @@ import {
 	parseCustomFieldData,
 } from '~/utils/misc'
 import {getData} from '~/utils/response.server'
-import {serialize} from '.'
+import {serialize} from '../contacts'
 
 export const CustomFieldSchema = z.object({
 	id: z.string(),
@@ -162,20 +161,7 @@ export const action = serverOnly$(async function ({
 }: ActionFunctionArgs) {
 	const {client} = await requireUser(request)
 	const formData = await validatePostRequest(request)
-	const referrerRoute = getReferrerRoute(request)
-	const referrerUrl = referrerRoute
-		? new URL(
-				referrerRoute,
-				process.env.NODE_ENV === 'production'
-					? PROD_DOMAIN
-					: 'http://localhost:3000',
-			)
-		: null
-	const pathname = referrerUrl?.pathname
-	const searchParams = referrerUrl?.searchParams
-	let redirectUrl = [pathname, searchParams?.toString()]
-		.filter(Boolean)
-		.join('?')
+
 	const contactId = params.id
 	try {
 		const submission = await parseWithZod(formData, {
@@ -309,6 +295,8 @@ export const action = serverOnly$(async function ({
 			async: true,
 		})
 
+		console.log(submission)
+
 		if (submission.status !== 'success') {
 			return await getData({
 				status: 'error',
@@ -329,96 +317,102 @@ export const action = serverOnly$(async function ({
 			...rest
 		} = submission.value
 
-		const {status: prismaStatus, error: prismaError} =
-			await prisma.$transaction(async tx => {
-				try {
-					const contact = await tx.contact.upsert({
-						where:
-							id === '__new_contact__'
-								? {clientId_email: {clientId: client.id, email: rest.email}}
-								: {id},
-						create: {
-							...rest,
-							client: {connect: {id: client.id}},
+		const {
+			status: prismaStatus,
+			error: prismaError,
+			prismaContactId,
+			guestId,
+		} = await prisma.$transaction(async tx => {
+			try {
+				const contact = await tx.contact.upsert({
+					where:
+						id === '__new_contact__'
+							? {clientId_email: {clientId: client.id, email: rest.email}}
+							: {id},
+					create: {
+						...rest,
+						client: {connect: {id: client.id}},
+					},
+					update: rest,
+					select: {
+						id: true,
+						preferredCommunicationChannel: true,
+					},
+				})
+
+				let guestId: string | null = null
+				if (contact?.id && event?.id) {
+					const guest = await tx.guest.upsert({
+						where: {
+							eventId_contactId: {
+								eventId: event.id,
+								contactId: contact.id,
+							},
 						},
-						update: rest,
+						create: {
+							contactId: contact.id,
+							eventId: event.id,
+							channel: Channel.EMAIL,
+						},
+						update: {
+							channel: Channel.EMAIL,
+						},
 						select: {
 							id: true,
-							preferredCommunicationChannel: true,
+							eventCheckIns: {
+								select: {checkedInAt: true, checkedOutAt: true},
+							},
 						},
 					})
-
-					if (contact?.id && event?.id) {
-						const guest = await tx.guest.upsert({
+					guestId = guest.id
+					const existingCheckIn = shouldCheckIn
+						? guest.eventCheckIns.find(
+								checkIn => checkIn.checkedInAt && !checkIn.checkedOutAt,
+							)
+						: null
+					if (shouldCheckIn && !existingCheckIn) {
+						await tx.eventCheckIn.create({
+							data: {
+								guestId: guest.id,
+								eventId: event.id,
+								checkedInAt: new Date(),
+								checkedOutAt: null,
+							},
+						})
+					}
+				}
+				await Promise.all(
+					customFields.map(customField => {
+						return tx.contactCustomField.upsert({
 							where: {
-								eventId_contactId: {
-									eventId: event.id,
+								customFieldId_contactId: {
+									customFieldId: customField.id,
 									contactId: contact.id,
 								},
 							},
 							create: {
+								customFieldId: customField.id,
+								data: customField.data,
 								contactId: contact.id,
-								eventId: event.id,
-								channel: Channel.EMAIL,
 							},
 							update: {
-								channel: Channel.EMAIL,
-							},
-							select: {
-								id: true,
-								eventCheckIns: {
-									select: {checkedInAt: true, checkedOutAt: true},
-								},
+								data: customField.data,
 							},
 						})
-						const existingCheckIn = shouldCheckIn
-							? guest.eventCheckIns.find(
-									checkIn => checkIn.checkedInAt && !checkIn.checkedOutAt,
-								)
-							: null
-						if (shouldCheckIn && !existingCheckIn) {
-							await tx.eventCheckIn.create({
-								data: {
-									guestId: guest.id,
-									eventId: event.id,
-									checkedInAt: new Date(),
-									checkedOutAt: null,
-								},
-							})
-						}
-					}
-					await Promise.all(
-						customFields.map(customField => {
-							return tx.contactCustomField.upsert({
-								where: {
-									customFieldId_contactId: {
-										customFieldId: customField.id,
-										contactId: contact.id,
-									},
-								},
-								create: {
-									customFieldId: customField.id,
-									data: customField.data,
-									contactId: contact.id,
-								},
-								update: {
-									data: customField.data,
-								},
-							})
-						}),
-					)
-					return {prismaContactId: contact.id, status: 'success', error: null}
-				} catch (error) {
-					if (
-						error instanceof Prisma.PrismaClientKnownRequestError ||
-						error instanceof Error
-					) {
-						return {prismaContactId: null, status: 'error', error}
-					}
-					setAppsignalError(error)
-					throw error
+					}),
+				)
+				return {prismaContactId: contact.id, guestId, status: 'success'}
+			} catch (error) {
+				if (
+					error instanceof Prisma.PrismaClientKnownRequestError ||
+					error instanceof Error
+				) {
+					return {prismaContactId: null, status: 'error', error}
 				}
-			})
+				setAppsignalError(error)
+				throw error
+			}
+		})
 
 		if (prismaStatus !== 'success') {
 			console.error(prismaError?.message)
@@ -433,9 +427,27 @@ export const action = serverOnly$(async function ({
 		}
 
 		const createMode = id === '__new_contact__'
+		const referrerRoute = getReferrerRoute(request)
+		const referrerUrl = referrerRoute
+			? new URL(
+					referrerRoute,
+					process.env.NODE_ENV === 'production'
+						? PROD_DOMAIN
+						: 'http://localhost:3000',
+				)
+			: null
+		const pathname = referrerUrl?.pathname
+		const redirectPathname = pathname?.includes('/guests')
+			? `/events/${eventId}/guests/${guestId}`
+			: `/contacts/${prismaContactId}`
+		const searchParams = referrerUrl?.searchParams
 		searchParams?.delete('edit')
-		searchParams?.delete('new')
-		redirectUrl = [pathname, searchParams?.toString()].filter(Boolean).join('?')
+		let redirectUrl = [pathname, searchParams?.toString()]
+			.filter(Boolean)
+			.join('?')
+		redirectUrl = [redirectPathname, searchParams?.toString()]
+			.filter(Boolean)
+			.join('?')
 		return await redirectWithToast(redirectUrl, {
 			status: 'success',
 			description: `${event?.id ? 'Guest' : 'Contact'} ${createMode ? 'created' : 'updated'}  successfully`,
@@ -463,12 +475,9 @@ export function ContactForm({
 	const {pathname} = useLocation()
 	const isGuest = pathname.includes('guests')
 	const params = useParams()
-	const eventId = params.id
+	const eventId = isGuest ? params.id : undefined
 	const [newParam] = useQueryState('new', parseAsBoolean)
-	const [guestIdParam] = useQueryState('guestId')
-	const [tabParam] = useQueryState('tab')
 	const [contactIdParam] = useQueryState('contactId')
-	const [detailsTabParam] = useQueryState('detailsTab')
 	const [query] = useQueryState('q')
 	const [form, fields] = useForm({
 		id: contact?.id ? `edit-contact-${contact.id}` : 'new-contact',
@@ -617,7 +626,7 @@ export function ContactForm({
 				contact?.id ? `/api/contacts/${contact.id}/edit` : '/api/contacts/new'
 			}
 			{...getFormProps(form)}
-			className="flex flex-col h-full"
+			className="flex flex-col grow overflow-y-auto"
 		>
 			<AuthenticityTokenInput />
 			<HoneypotInputs />
@@ -703,11 +712,6 @@ export function ContactForm({
 									/>
 								</InputErrorWrapper>
 							</div>
-							{/* <div className="flex items-center justify-center order-1 md:order-2">
-								{contact ? (
-									<ContactAvatar contact={contact} className="size-20" />
-								) : null}
-							</div> */}
 						</div>
 					)}
 					<ContactTextScanner onMatches={populateFormFromMatches} />
@@ -860,12 +864,7 @@ export function ContactForm({
 							className="inline-flex justify-center items-center rounded-md bg-white px-3 py-2 text-sm font-semibold !text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:col-start-1 sm:mt-0"
 							to={
 								isGuest
-									? guestSerialize({
-											tab: tabParam,
-											guestId: guestIdParam,
-											detailsTab: detailsTabParam,
-											q: query,
-										})
+									? `/events/${eventId}/guests`
 									: newParam
 										? serialize({q: query})
 										: serialize({contactId: contactIdParam, q: query})
@@ -886,7 +885,7 @@ export function ContactForm({
 								: 'primary'
 						}
 					>
-						{contact ? 'Save' : 'Add'} {eventId ? 'guest' : 'contact'}
+						{contact ? 'Save' : 'Add'} {isGuest ? 'guest' : 'contact'}
 						<AnimatePresence>
 							{isLoading ? (
 								<motion.div

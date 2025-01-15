@@ -1,7 +1,7 @@
 import {Rsvp} from '@prisma/client'
 import {type z} from 'zod'
-import {ContactSchema} from '~/routes/contacts+/import'
 import {TabsSchema} from '~/routes/events+/$id+/guests'
+import {ContactSchema} from '~/routes/import'
 import {prisma} from './db.server'
 
 export async function getGuests({
