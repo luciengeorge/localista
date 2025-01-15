@@ -137,6 +137,22 @@ export async function loader({request}: LoaderFunctionArgs) {
 		missingProviders = missingProviders.filter(p => p !== EMAIL_PROVIDER_NAME)
 	}
 
+	if (connections.length) {
+		missingProviders = connections
+			.filter(connection => connection.providerName === SALESFORCE_PROVIDER_NAME || connection.providerName === HUBSPOT_PROVIDER_NAME)
+			.reduce(
+				(prev, next) => {
+					prev.splice(
+						prev.findIndex(item => next.providerName === SALESFORCE_PROVIDER_NAME ? item === HUBSPOT_PROVIDER_NAME : item === SALESFORCE_PROVIDER_NAME),
+						1
+					);
+
+					return prev;
+				},
+				missingProviders
+			);
+	}
+
 	return {
 		clientWithCustomerIo,
 		connections: [
