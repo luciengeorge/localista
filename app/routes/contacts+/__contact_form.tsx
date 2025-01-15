@@ -486,7 +486,6 @@ export function ContactForm({
 		id: contact?.id ? `edit-contact-${contact.id}` : 'new-contact',
 		constraint: getZodConstraint(ContactFormSchema),
 		onValidate({formData}) {
-			console.log(parseWithZod(formData, {schema: ContactFormSchema}))
 			return parseWithZod(formData, {schema: ContactFormSchema})
 		},
 		lastResult:
