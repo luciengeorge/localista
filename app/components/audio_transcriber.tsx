@@ -1,4 +1,9 @@
-import {Mic01Icon, RecordIcon, StopIcon} from '@hugeicons/react'
+import {
+	AlertCircleIcon,
+	Mic01Icon,
+	RecordIcon,
+	StopIcon,
+} from '@hugeicons/react'
 import {useRef, useState} from 'react'
 import type RecordRTC from 'recordrtc'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
@@ -30,6 +35,7 @@ export default function NoteTranscriber({
 	const recorderRef = useRef<RecordRTC | null>(null)
 	const [loading, setLoading] = useState(false)
 	const streamRef = useRef<MediaStream>()
+	const [errorMessage, setErrorMessage] = useState('')
 
 	const csrfToken = useAuthenticityToken()
 	const fetcher = useAsyncFetcher<typeof transcribeAudioAction>()
@@ -43,20 +49,18 @@ export default function NoteTranscriber({
 	}
 
 	const startRecording = async () => {
-		try {
-			const stream = await navigator.mediaDevices.getUserMedia({audio: true})
-			streamRef.current = stream
+		setErrorMessage('')
 
-			const recorder = getAudioWavRecorder(stream)
+		const stream = await navigator.mediaDevices.getUserMedia({audio: true})
+		streamRef.current = stream
 
-			recorder.startRecording()
+		const recorder = getAudioWavRecorder(stream)
 
-			recorderRef.current = recorder
+		recorder.startRecording()
 
-			setIsRecording(true)
-		} catch (err) {
-			console.error('Error accessing microphone:', err)
-		}
+		recorderRef.current = recorder
+
+		setIsRecording(true)
 	}
 
 	function stopRecording(reset?: boolean) {
@@ -97,20 +101,25 @@ export default function NoteTranscriber({
 				setLoading(false)
 				resetRecording()
 
+				let reqErrorMessage = ''
 				if (data && data.status !== 'error') {
 					if (data.transcription && !data.badQuality) {
 						res('Audio transcribed successfully')
 						onResult(data.transcription)
 						setOpen(false)
 					} else if (data.badQuality) {
-						rej('Audio transcription failed, audio quality insufficient')
+						reqErrorMessage =
+							'Audio transcription failed, audio quality insufficient'
 					} else {
-						rej('Audio transcription failed, no text could be extracted')
+						reqErrorMessage =
+							'Audio transcription failed, no text could be extracted'
 					}
+					rej(reqErrorMessage)
+					setErrorMessage(reqErrorMessage)
 				}
 
 				rej('Something went wrong, please try again')
-			}).catch()
+			})
 
 			toast.promise(transcribePromise, {
 				loading: 'Transcribing...',
@@ -121,7 +130,8 @@ export default function NoteTranscriber({
 					return msg
 				},
 			})
-			await transcribePromise
+
+			await transcribePromise.catch(() => {})
 		}
 	}
 
@@ -166,6 +176,16 @@ export default function NoteTranscriber({
 					<div
 						className={cn('flex flex-col gap-y-2', {'items-center': !audioUrl})}
 					>
+						{errorMessage ? (
+							<Tooltip>
+								<TooltipTrigger asChild>
+									<AlertCircleIcon className="size-6 text-red-500" />
+								</TooltipTrigger>
+								<TooltipContent className="text-red-500">
+									{errorMessage}
+								</TooltipContent>
+							</Tooltip>
+						) : null}
 						{!audioUrl ? (
 							isRecording ? (
 								<Button
