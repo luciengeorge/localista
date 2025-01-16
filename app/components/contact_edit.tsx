@@ -1,9 +1,9 @@
 import {UserEdit01Icon} from '@hugeicons/react'
 import {Await} from '@remix-run/react'
 import {Suspense} from 'react'
-import {type LoaderReturnType} from '~/routes/contacts+/$id'
+import {type LoaderReturnType} from '~/routes/contacts+/$id+/route'
 import {ContactForm} from '~/routes/contacts+/__contact_form'
-import {type LoaderReturnType as LoaderReturnTypeGuest} from '~/routes/events+/$id+/guests+/$guestId'
+import {type LoaderReturnType as LoaderReturnTypeGuest} from '~/routes/events+/$id+/guests+/$guestId+'
 import {SheetHeader, SheetTitle} from './ui/sheet'
 import {Skeleton} from './ui/skeleton'
 

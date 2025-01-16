@@ -99,6 +99,12 @@ export function GuestRow({
 			<TableCell className="td" data-label="Avatar" scope="row">
 				<ContactAvatar contact={contact} />
 			</TableCell>
+			<TableCell className="td !text-center" data-label="RSVP" scope="row">
+				<Badge variant={badgeVariant} className="gap-2">
+					<Icon className="size-3" />
+					{guest.rsvp}
+				</Badge>
+			</TableCell>
 			<TableCell className="td font-heading" data-label="Channel">
 				{guest.channel}
 			</TableCell>
@@ -131,12 +137,6 @@ export function GuestRow({
 			<TableCell className="td !text-center">
 				<span>{phoneNumber}</span>
 			</TableCell>
-			<TableCell className="td !text-center" data-label="RSVP" scope="row">
-				<Badge variant={badgeVariant} className="gap-2">
-					<Icon className="size-3" />
-					{guest.rsvp}
-				</Badge>
-			</TableCell>
 
 			<TableCell className="td !text-center">
 				<div className="flex items-center justify-end gap-3">
@@ -149,7 +149,7 @@ export function GuestRow({
 						<ArrowExpandIcon className="size-5" />
 					</Link>
 					<Link
-						to={`/events/${guest.eventId}/guests/${guest.id}${serialize({tab, edit: true})}`}
+						to={`/events/${guest.eventId}/guests/${guest.id}/edit${serialize({tab})}`}
 						prefetch="intent"
 						preventScrollReset
 					>

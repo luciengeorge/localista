@@ -188,7 +188,7 @@ export function ContactRow({
 						<ArrowExpandIcon className="w-full h-full" />
 					</Link>
 					<Link
-						to={`/contacts/${contact.id}${serialize({page, edit: true, q: query})}`}
+						to={`/contacts/${contact.id}/edit${serialize({page, q: query})}`}
 						prefetch="intent"
 						preventScrollReset
 					>

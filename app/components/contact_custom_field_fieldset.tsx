@@ -12,7 +12,7 @@ import {
 	type CustomFieldSchema,
 	type EditableContact,
 } from '~/routes/contacts+/__contact_form'
-import {type LoaderReturnType} from '~/routes/events+/$id+/guests+/$guestId'
+import {type LoaderReturnType} from '~/routes/events+/$id+/guests+/$guestId+'
 import {cn, currencies, isFieldHidden} from '~/utils/misc'
 import NewValueForm from './contact_custom_field_new_value'
 import {getDefaultInputType} from './custom_field_form_dialog'

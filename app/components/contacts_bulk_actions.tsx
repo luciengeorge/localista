@@ -5,7 +5,7 @@ import {
 	UserAdd02Icon,
 	UserGroupIcon,
 } from '@hugeicons/react'
-import {Link, useFetcher, useSearchParams} from '@remix-run/react'
+import {Link, useFetcher} from '@remix-run/react'
 import {useCallback, useEffect, useRef} from 'react'
 import {
 	AuthenticityTokenInput,
@@ -16,12 +16,14 @@ import {z} from 'zod'
 import {type action as sampleContactsAction} from '~/routes/api+/contacts+/sample'
 import {type loader as eventsLoader} from '~/routes/api+/events+/index'
 
+import {parseAsInteger, useQueryState} from 'nuqs'
 import {match} from 'ts-pattern'
 import {type action as contactsAction} from '~/routes/api+/contacts+/route'
 import {
 	GROUP_PATH_REGEX,
 	type loader as groupsLoader,
 } from '~/routes/api+/groups+/index'
+import {serialize} from '~/routes/contacts'
 import {EVENT_PATH_REGEX} from '~/routes/events+/$id+/index'
 import {cn, useIsPending} from '~/utils/misc'
 import {type Action} from './contacts_table'
@@ -58,8 +60,9 @@ export function ContactsBulkActions({
 	const isPending = useIsPending({formAction: '/contacts/sample'})
 	const formRef = useRef<HTMLFormElement>(null)
 	const csrfToken = useAuthenticityToken()
-	const [searchParams] = useSearchParams()
-	const redirectTo = searchParams.get('redirectTo')
+	const [redirectTo] = useQueryState('redirectTo')
+	const [page] = useQueryState('page', parseAsInteger.withDefault(1))
+	const [q] = useQueryState('q')
 	const eventId = redirectTo?.match(EVENT_PATH_REGEX)?.groups?.eventId
 	const groupId = redirectTo?.match(GROUP_PATH_REGEX)?.groups?.groupId
 
@@ -108,7 +111,10 @@ export function ContactsBulkActions({
 					</MenubarTrigger>
 					<MenubarContent>
 						<MenubarItem className="cursor-pointer" asChild>
-							<Link to="/contacts/new" className="flex items-center gap-3">
+							<Link
+								to={`/contacts/new${serialize({q, page})}`}
+								className="flex items-center gap-3"
+							>
 								<UserAdd02Icon className="size-4" /> Add contact manually
 							</Link>
 						</MenubarItem>

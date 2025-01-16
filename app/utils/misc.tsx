@@ -16,7 +16,7 @@ import pluralize from 'pluralize'
 import {parsePhoneNumber} from 'react-phone-number-input'
 import {twMerge} from 'tailwind-merge'
 import {type z} from 'zod'
-import {type LoaderReturnType} from '~/routes/events+/$id+/guests+/$guestId'
+import {type LoaderReturnType} from '~/routes/events+/$id+/guests+/$guestId+'
 import {
 	CustomFieldBooleanSchema,
 	CustomFieldDateTimeSchema,

@@ -22,7 +22,6 @@ import {
 import {capitalCase} from 'change-case'
 import {
 	createSerializer,
-	parseAsBoolean,
 	parseAsInteger,
 	parseAsString,
 	useQueryState,
@@ -85,9 +84,6 @@ const actions = [
 
 export const serialize = createSerializer({
 	page: parseAsInteger.withDefault(1),
-	contactId: parseAsString,
-	edit: parseAsBoolean.withDefault(false),
-	new: parseAsBoolean.withDefault(false),
 	q: parseAsString,
 	redirectTo: parseAsString,
 })
@@ -296,7 +292,7 @@ export default function Contacts() {
 			id: 'add-contact',
 			title: 'Add a contact manually',
 			icon: UserAdd02Icon,
-			to: serialize({new: true, redirectTo, q: searchQuery}),
+			to: `/contacts/new${serialize({redirectTo, q: searchQuery})} `,
 			cta: 'Add contact',
 		},
 		{

@@ -23,7 +23,7 @@ import {type ActionFunctionArgs} from '@remix-run/node'
 import {Link, data, useLocation, useParams} from '@remix-run/react'
 import {AnimatePresence, motion} from 'framer-motion'
 import {ParseError, parsePhoneNumber} from 'libphonenumber-js/min'
-import {parseAsBoolean, useQueryState} from 'nuqs'
+import {parseAsInteger, useQueryState} from 'nuqs'
 import {useEffect, useState} from 'react'
 import {isValidPhoneNumber} from 'react-phone-number-input'
 import 'react-phone-number-input/style.css'
@@ -57,7 +57,7 @@ import {SheetFooter} from '~/components/ui/sheet'
 import {Switch} from '~/components/ui/switch'
 import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
 import {PROD_DOMAIN} from '~/root'
-import {type LoaderReturnType as LoaderReturnTypeGuest} from '~/routes/events+/$id+/guests+/$guestId'
+import {type LoaderReturnType as LoaderReturnTypeGuest} from '~/routes/events+/$id+/guests+/$guestId+'
 import {captureError} from '~/utils/appsignal.client'
 import {setAppsignalError} from '~/utils/appsignal.server'
 import {requireUser} from '~/utils/auth.server'
@@ -81,6 +81,7 @@ import {
 } from '~/utils/misc'
 import {getData} from '~/utils/response.server'
 import {serialize} from '../contacts'
+import {serialize as serializeGuests} from '../events+/$id+/guests'
 
 export const CustomFieldSchema = z.object({
 	id: z.string(),
@@ -441,7 +442,6 @@ export const action = serverOnly$(async function ({
 			? `/events/${eventId}/guests/${guestId}`
 			: `/contacts/${prismaContactId}`
 		const searchParams = referrerUrl?.searchParams
-		searchParams?.delete('edit')
 		let redirectUrl = [pathname, searchParams?.toString()]
 			.filter(Boolean)
 			.join('?')
@@ -478,9 +478,10 @@ export function ContactForm({
 	const isGuest = pathname.includes('guests')
 	const params = useParams()
 	const eventId = isGuest ? params.id : undefined
-	const [newParam] = useQueryState('new', parseAsBoolean)
-	const [contactIdParam] = useQueryState('contactId')
+	const guestId = params.guestId
 	const [query] = useQueryState('q')
+	const [page] = useQueryState('page', parseAsInteger.withDefault(1))
+	const [tab] = useQueryState('tab')
 	const customFields = contact?.client?.customFields || clientCustomFields
 	const [form, fields] = useForm({
 		id: contact?.id ? `edit-contact-${contact.id}` : 'new-contact',
@@ -907,11 +908,22 @@ export function ContactForm({
 						<Link
 							className="inline-flex justify-center items-center rounded-md bg-white px-3 py-2 text-sm font-semibold !text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:col-start-1 sm:mt-0"
 							to={
-								isGuest
-									? `/events/${eventId}/guests`
-									: newParam
-										? serialize({q: query})
-										: serialize({contactId: contactIdParam, q: query})
+								guestId
+									? `/events/${eventId}/guests/${guestId}${serializeGuests({
+											q: query,
+											tab,
+										})}`
+									: isGuest
+										? `/events/${eventId}/guests${serializeGuests({
+												q: query,
+												tab,
+											})}`
+										: contact?.id
+											? `/contacts/${contact.id}${serialize({
+													q: query,
+													page,
+												})}`
+											: `/contacts${serialize({q: query, page})}`
 							}
 						>
 							Cancel
