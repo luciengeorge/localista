@@ -9,7 +9,7 @@ export function sanitizeBase64DataString(dataString: string): string {
 
 export async function extractTextFromBase64Audio(
 	base64Wav: string,
-): Promise<string | null> {
+): Promise<[string | null, boolean]> {
 	try {
 		let encodedAudio = base64Wav
 		if (BASE64_DATA_STRING_REGEX.test(base64Wav)) {
@@ -32,21 +32,29 @@ export async function extractTextFromBase64Audio(
 		}
 
 		const [response] = await client.recognize(request)
-
+		const resultQualities: boolean[] = []
 		const transcription = response.results
-			?.map(result => result.alternatives?.[0]?.transcript)
+			?.map(result => {
+				const confident = (result.alternatives?.[0]?.confidence ?? 0) > 0.7
+				resultQualities.push(confident)
+				return result.alternatives?.[0]?.transcript
+			})
 			.join(' ')
+		const badAudioQuality =
+			resultQualities.filter(q => !q).length >=
+			Math.ceil(resultQualities.length / 2)
+		// ? more than half of results are below confidence threshold
 
-		console.log({response})
-
-		if (transcription) {
-			return transcription
+		if (transcription && badAudioQuality) {
+			return [transcription, true]
+		} else if (transcription) {
+			return [transcription, false]
+		} else {
+			return [null, false]
 		}
-
-		return null
 	} catch (error) {
 		console.error('Error during transcription:', error)
 		setAppsignalError(error)
-		return null
+		return [null, false]
 	}
 }

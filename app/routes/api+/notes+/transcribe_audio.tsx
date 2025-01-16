@@ -30,22 +30,15 @@ export async function action({request}: ActionFunctionArgs) {
 
 		const {base64WavString} = submission.value
 
-		const transcription = await extractTextFromBase64Audio(base64WavString)
+		const [transcription, badQuality] =
+			await extractTextFromBase64Audio(base64WavString)
 
-		if (transcription) {
-			return await getData({
-				status: 'success',
-				result: submission.reply(),
-				transcription: transcription,
-			})
-		} else {
-			return await getData({
-				status: 'error',
-				statusCode: 400,
-				result: submission.reply(),
-				transcription: '',
-			})
-		}
+		return await getData({
+			status: 'success',
+			result: submission.reply(),
+			transcription: transcription ?? '',
+			badQuality,
+		})
 	} catch (error) {
 		console.log(error)
 		if (error instanceof Response) throw error
@@ -54,6 +47,7 @@ export async function action({request}: ActionFunctionArgs) {
 			status: 'error',
 			statusCode: 400,
 			transcription: '',
+			badQuality: false,
 		})
 	}
 }

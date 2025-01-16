@@ -45,6 +45,7 @@ export function NoteCard({note}: {note: NoteType}) {
 	function onTranscriptionResult(transcription: string) {
 		if (textAreaRef.current) {
 			textAreaRef.current.value += ` ${transcription}`
+			editSubmit()
 		}
 	}
 
@@ -78,8 +79,9 @@ export function NoteCard({note}: {note: NoteType}) {
 
 				const isEditButton = target.closest(`#${note.id}-edit-button`)
 				const isTextArea = target.closest(`#${note.id}-text-area`)
+				const isTranscriber = target.closest(`.audio-transcriber`)
 
-				if (!isEditButton && !isTextArea) {
+				if (!isEditButton && !isTextArea && !isTranscriber) {
 					setEditing(false)
 				}
 			}
@@ -152,18 +154,6 @@ export function NoteCard({note}: {note: NoteType}) {
 
 					<div className="flex flex-col gap-2 sm:flex-row items-end">
 						<div className="w-full sm:w-fit sm:flex-grow relative">
-							{editing ? (
-								<>
-									{editSubmitQueued || editFetcher.state === 'submitting' ? (
-										<Spinner
-											className="z-20 size-6 bg-primary border border-secondary-200 rounded-full p-1 absolute right-2 bottom-2 text-white"
-											active={true}
-										/>
-									) : (
-										<Tick01Icon className="z-20 absolute right-2 bottom-2 size-6 p-1 bg-primary border border-secondary-200  rounded-full text-white" />
-									)}
-								</>
-							) : null}
 							<QuoteUpIcon className="absolute z-1 top-0 left-1 size-12 text-gray-100" />
 							<div className="relative w-full z-10">
 								<Textarea
@@ -178,10 +168,22 @@ export function NoteCard({note}: {note: NoteType}) {
 										debouncedEditSubmit()
 									}}
 								/>
-								<NoteTranscriber
-									buttonClassName="absolute right-1 bottom-1"
-									onResult={onTranscriptionResult}
-								/>
+								<div className="absolute right-1 bottom-1 flex items-center gap-x-2">
+									{editing ? (
+										<>
+											{editSubmitQueued ||
+											editFetcher.state === 'submitting' ? (
+												<Spinner
+													className="size-6 bg-primary border border-secondary-200 rounded-full p-1 text-white"
+													active={true}
+												/>
+											) : (
+												<Tick01Icon className="size-6 p-1 bg-primary border border-secondary-200  rounded-full text-white" />
+											)}
+											<NoteTranscriber onResult={onTranscriptionResult} />
+										</>
+									) : null}
+								</div>
 							</div>
 							<QuoteDownIcon className="absolute z-1 bottom-0 right-1 size-12 text-gray-100" />
 						</div>

@@ -4,6 +4,7 @@ import type RecordRTC from 'recordrtc'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {toast} from 'sonner'
 import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
+import {useBreakpoint} from '~/hooks/use_breakpoint'
 import {type action as transcribeAudioAction} from '~/routes/api+/notes+/transcribe_audio'
 import {cn} from '~/utils/misc'
 import {getAudioWavRecorder} from '~/utils/recordrtc.client'
@@ -14,13 +15,13 @@ import {Tooltip, TooltipContent, TooltipTrigger} from './ui/tooltip'
 interface NoteTranscriberProps {
 	onResult: (audioDataUrl: string) => void
 	buttonClassName?: string
-	overlayClassName?: string
+	dialogClassName?: string
 }
 
 export default function NoteTranscriber({
 	onResult,
 	buttonClassName,
-	overlayClassName,
+	dialogClassName,
 }: NoteTranscriberProps) {
 	const [open, setOpen] = useState(false)
 
@@ -32,6 +33,9 @@ export default function NoteTranscriber({
 
 	const csrfToken = useAuthenticityToken()
 	const fetcher = useAsyncFetcher<typeof transcribeAudioAction>()
+
+	const breakpoint = useBreakpoint()
+	const isMobile = !breakpoint.md
 
 	function disconnectMediaStream() {
 		if (streamRef.current)
@@ -55,19 +59,23 @@ export default function NoteTranscriber({
 		}
 	}
 
-	function stopRecording() {
+	function stopRecording(reset?: boolean) {
 		if (recorderRef.current && isRecording) {
 			const recorder = recorderRef.current
 			recorder.stopRecording(() => {
-				const wavBlob = recorder.getBlob()
-				const reader = new FileReader()
+				if (!reset) {
+					const wavBlob = recorder.getBlob()
+					const reader = new FileReader()
 
-				reader.onloadend = () => {
-					const result = reader.result as string
-					setAudioUrl(result)
+					reader.onloadend = () => {
+						const result = reader.result as string
+						setAudioUrl(result)
+					}
+
+					reader.readAsDataURL(wavBlob)
+				} else {
+					setAudioUrl(null)
 				}
-
-				reader.readAsDataURL(wavBlob)
 				setIsRecording(false)
 				disconnectMediaStream()
 			})
@@ -90,10 +98,17 @@ export default function NoteTranscriber({
 				resetRecording()
 
 				if (data && data.status !== 'error') {
-					onResult(data.transcription)
-					setOpen(false)
-					res('Audio transcribed successfully')
+					if (data.transcription && !data.badQuality) {
+						res('Audio transcribed successfully')
+						onResult(data.transcription)
+						setOpen(false)
+					} else if (data.badQuality) {
+						rej('Audio transcription failed, audio quality insufficient')
+					} else {
+						rej('Audio transcription failed, no text could be extracted')
+					}
 				}
+
 				rej('Something went wrong, please try again')
 			}).catch()
 
@@ -121,7 +136,7 @@ export default function NoteTranscriber({
 						size={'icon'}
 						className={cn(
 							buttonClassName,
-							'rounded-full hover:text-primary opacity-75 hover:opacity-100',
+							'rounded-full hover:text-primary opacity-75 hover:opacity-100 audio-transcriber',
 						)}
 					>
 						<Mic01Icon className="size-4 aspect-square" />
@@ -130,13 +145,20 @@ export default function NoteTranscriber({
 				<TooltipContent>Record Note</TooltipContent>
 			</Tooltip>
 
-			<Dialog open={open} onOpenChange={newOpen => setOpen(newOpen)}>
+			<Dialog
+				open={open}
+				onOpenChange={newOpen => {
+					if (!newOpen) stopRecording(true)
+					setOpen(newOpen)
+				}}
+			>
 				<DialogContent
-					placement="bottom-right"
+					placement={isMobile ? 'center' : 'bottom-right'}
 					className={cn(
-						overlayClassName,
-						'bg-white p-8 rounded-lg shadow-lg max-w-[unset] w-fit',
+						dialogClassName,
+						'bg-white p-8 rounded-lg shadow-lg max-w-[unset] w-fit audio-transcriber',
 					)}
+					overlayClassName="audio-transcriber"
 				>
 					<DialogTitle className="text-sm">
 						{audioUrl ? 'Review Note Audio' : 'Record Note'}
@@ -149,7 +171,7 @@ export default function NoteTranscriber({
 								<Button
 									type="button"
 									variant="default"
-									onClick={stopRecording}
+									onClick={() => stopRecording()}
 									disabled={!isRecording}
 								>
 									<StopIcon className="mx-auto size-8 text-red-500 fill-red-500" />
@@ -167,7 +189,7 @@ export default function NoteTranscriber({
 						) : (
 							<>
 								<audio src={audioUrl} controls />
-								<div className="flex items-center gap-x-2">
+								<div className="flex items-center gap-x-2 audio-transcriber">
 									<Button
 										type="button"
 										variant="default"
