@@ -46,6 +46,7 @@ import {GuestQRScanner} from '~/components/guest_qr_scanner'
 import {GuestsBulkActions} from '~/components/guests_bulk_actions'
 import {GuestsTable} from '~/components/guests_table'
 import {H1} from '~/components/h1'
+import { HUBSPOT_PROVIDER_NAME, SALESFORCE_PROVIDER_NAME } from '~/components/provider_connection_form'
 import {SearchForm} from '~/components/search_form'
 import {Button, buttonVariants} from '~/components/ui/button'
 import {
@@ -178,6 +179,97 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		throw redirect(`/events/${eventId}/guests?tab=invited`)
 	}
 
+	const connections = await prisma.connection.findFirst({
+		where: {
+			userId: user.id,
+			providerName: {
+				in: [SALESFORCE_PROVIDER_NAME, HUBSPOT_PROVIDER_NAME],
+			},
+		},
+	});
+	const guest = guestId
+		? await prisma.guest.findUnique({
+				where: {id: guestId},
+				select: {contactId: true},
+			})
+		: null
+
+	const contact = guest?.contactId
+		? prisma.contact
+				.findFirst({
+					where: {id: guest.contactId},
+					omit: {createdAt: true, updatedAt: true},
+					include: {
+						client: {
+							select: {
+								customFields: {
+									select: {
+										id: true,
+										label: true,
+										name: true,
+										datatype: true,
+										defaultData: true,
+										contactCustomFields: {
+											select: {
+												id: true,
+												customFieldId: true,
+												data: true,
+												contactId: true,
+											},
+											where: {contactId: guest.contactId},
+										},
+									},
+								},
+							},
+						},
+						image: {
+							select: {
+								id: true,
+								variants: {
+									select: {
+										url: true,
+									},
+								},
+							},
+						},
+						contactTags: {
+							select: {
+								id: true,
+								tag: {
+									select: {
+										name: true,
+									},
+								},
+							},
+						},
+					},
+				})
+				.then(res => res)
+		: null
+
+	const formCustomFields = searchParams.get('new')
+		? prisma.customField
+				.findMany({
+					where: {clientId: client.id},
+					select: {
+						id: true,
+						label: true,
+						name: true,
+						datatype: true,
+						defaultData: true,
+						contactCustomFields: {
+							select: {
+								id: true,
+								customFieldId: true,
+								data: true,
+								contactId: true,
+							},
+						},
+					},
+				})
+				.then(res => res)
+		: []
+
 	const {
 		guests,
 		invitedCount,
@@ -195,6 +287,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const guestListFieldInfos = await getGuestlistFieldInfos(eventId)
 
 	return {
+		connections,
 		userId: user.id,
 		eventId: event.id,
 		guests,

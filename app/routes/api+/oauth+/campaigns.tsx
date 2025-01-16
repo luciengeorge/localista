@@ -1,5 +1,5 @@
 import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library';
-import { data, type LoaderFunctionArgs} from '@remix-run/node'
+import { data, type LoaderFunctionArgs } from '@remix-run/node'
 import { requireUser } from '~/utils/auth.server';
 import { prisma } from '~/utils/db.server';
 import { unified } from '~/utils/unified'
@@ -23,7 +23,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
 		return data(
 			{
-				message: process.env.NODE_ENV === 'development' ? (error instanceof Error ? error.message : message): message
+				message: process.env.NODE_ENV === 'development' ? (error instanceof Error ? error.message : message) : message
 			},
 			{
 				status: 500,

@@ -1,4 +1,4 @@
-import { data, type LoaderFunctionArgs} from '@remix-run/node'
+import { type LoaderFunctionArgs} from '@remix-run/node'
 import { requireUser } from '~/utils/auth.server';
 import invariant from "tiny-invariant";
 import { unified } from '~/utils/unified'
@@ -23,7 +23,6 @@ export async function loader({ request, params}: LoaderFunctionArgs) {
 		const members = await unified.member.listMartechMembers({ connectionId: connection.providerId, listId: params.id });
 		return members;
 	} catch (error) {
-		console.error(error);
 		return null;
 	}
 };
