@@ -16,6 +16,7 @@ import pluralize from 'pluralize'
 import {parsePhoneNumber} from 'react-phone-number-input'
 import {twMerge} from 'tailwind-merge'
 import {type z} from 'zod'
+import {type LoaderReturnType} from '~/routes/events+/$id+/guests+/$guestId'
 import {
 	CustomFieldBooleanSchema,
 	CustomFieldDateTimeSchema,
@@ -25,8 +26,11 @@ import {
 	CustomFieldNumberSchema,
 	CustomFieldSelectSchema,
 	CustomFieldUrlSchema,
-} from '~/components/custom_field'
-import {type CustomFieldFormSchema} from '~/routes/customFields+'
+	type CustomFieldFormSchema,
+} from './customFields/schemas'
+
+export const QR_CODE_URL =
+	'https://res.cloudinary.com/dkslekzyh/image/upload/v1736874152/Screenshot_2025-01-14_at_5.01.38_pm_dgealw.png'
 
 export const formats = [
 	'MM/dd/yyyy',
@@ -563,4 +567,11 @@ export function sanitizeFilename(filename: string): string {
 
 export function isChannel(value: string): value is Channel {
 	return Object.values(Channel).includes(value as Channel)
+}
+
+export function isFieldHidden(
+	guestListFieldInfos: LoaderReturnType['guestListFieldInfos'],
+	fieldName: string,
+) {
+	return !!guestListFieldInfos.find(field => field.name === fieldName)?.hidden
 }

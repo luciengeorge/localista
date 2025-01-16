@@ -29,7 +29,6 @@ export const handleMessageNewEmailWebhookTask = task({
 		void saveEmailToDbTask.trigger({
 			messageId: data.data.messageId,
 			accountId: data.account,
-			userId: emailAccount.userId,
 		})
 	},
 })

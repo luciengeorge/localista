@@ -27,6 +27,14 @@ export function useAsyncFetcher<T>() {
 		[fetcher, promiseRef],
 	)
 
+	const load = useCallback(
+		async (href: string) => {
+			fetcher.load(href)
+			return promiseRef.current as Promise<ReturnDataType>
+		},
+		[fetcher],
+	)
+
 	useEffect(() => {
 		if (fetcher.data && fetcher.state === 'idle') {
 			resolveRef.current(fetcher.data)
@@ -34,5 +42,5 @@ export function useAsyncFetcher<T>() {
 		}
 	}, [fetcher, resetResolver])
 
-	return {...fetcher, submit}
+	return {...fetcher, submit, load}
 }

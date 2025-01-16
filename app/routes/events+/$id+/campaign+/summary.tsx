@@ -16,6 +16,7 @@ import {
 import {Link, redirect, useLoaderData, useSearchParams} from '@remix-run/react'
 import {TriggerAuthContext} from '@trigger.dev/react-hooks'
 import {auth} from '@trigger.dev/sdk/v3'
+import * as QrCode from 'qrcode'
 import {useEffect} from 'react'
 import {useSpinDelay} from 'spin-delay'
 import {CampaignGuest} from '~/components/campaign_guest'
@@ -29,8 +30,8 @@ import {Alert, AlertDescription, AlertTitle} from '~/components/ui/alert'
 import {Button} from '~/components/ui/button'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {launchCampaignTask} from '~/tasks/launch_campaign_task'
-import {upsertCommunicationTask} from '~/tasks/upsert_communication_task'
 import {requireUser} from '~/utils/auth.server'
+import {upsertCommunication} from '~/utils/communication.server'
 import {
 	createToastHeaders,
 	redirectWithToast,
@@ -213,16 +214,19 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const selectedGuest = guestId
 		? event.guests.find(guest => guest.id === guestId)
 		: null
+	const qrCodeUrl = selectedGuest
+		? await QrCode.toDataURL(selectedGuest.id)
+		: null
 	const guestCommunications = selectedGuest?.id
 		? await prisma.communication.count({
 				where: {guestId: selectedGuest.id},
 			})
 		: 0
 
-	if (selectedGuest?.id && guestCommunications === 0) {
+	if (selectedGuest?.id && guestCommunications !== event.templates.length) {
 		await Promise.all(
 			event.templates.map(template =>
-				upsertCommunicationTask.trigger({
+				upsertCommunication({
 					guestId: selectedGuest.id,
 					templateId: template.id,
 				}),
@@ -271,6 +275,18 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 						instagramHandle: true,
 						phone: true,
 						preferredCommunicationChannel: true,
+						contactCustomFields: {
+							select: {
+								data: true,
+								customField: {
+									select: {
+										name: true,
+										datatype: true,
+										defaultData: true,
+									},
+								},
+							},
+						},
 						image: {
 							select: {
 								id: true,
@@ -303,6 +319,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		user,
 		communications,
 		selectedGuest,
+		qrCodeUrl,
 		selectedContact,
 		accessToken,
 		runId,

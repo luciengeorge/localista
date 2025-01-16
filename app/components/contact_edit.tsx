@@ -1,15 +1,23 @@
 import {UserEdit01Icon} from '@hugeicons/react'
 import {Await} from '@remix-run/react'
 import {Suspense} from 'react'
+import {type LoaderReturnType} from '~/routes/contacts+/$id'
 import {ContactForm} from '~/routes/contacts+/__contact_form'
-import {type LoaderReturnType} from '~/routes/contacts+/index'
+import {type LoaderReturnType as LoaderReturnTypeGuest} from '~/routes/events+/$id+/guests+/$guestId'
 import {SheetHeader, SheetTitle} from './ui/sheet'
 import {Skeleton} from './ui/skeleton'
 
-export function ContactEdit({contact}: {contact: LoaderReturnType['contact']}) {
+export function ContactEdit({
+	contact,
+	guestListFieldInfos = [],
+}: {
+	contact: LoaderReturnType['contact']
+	guestListFieldInfos?: LoaderReturnTypeGuest['guestListFieldInfos']
+}) {
 	if (!contact) return null
+
 	return (
-		<div className="w-full h-full flex flex-col">
+		<div className="w-full h-full">
 			<div className="text-left w-full h-full flex flex-col">
 				<div className="sm:flex sm:items-center">
 					<div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-secondary-100 sm:mx-0">
@@ -25,7 +33,7 @@ export function ContactEdit({contact}: {contact: LoaderReturnType['contact']}) {
 									<Await resolve={contact}>
 										{contact =>
 											contact
-												? `Edit ${contact.firstName} ${
+												? `Edit ${contact.firstName}${
 														contact.firstName[contact.firstName.length - 1] ===
 														's'
 															? "'"
@@ -40,25 +48,10 @@ export function ContactEdit({contact}: {contact: LoaderReturnType['contact']}) {
 					</div>
 				</div>
 
-				<div className="mt-2 grow overflow-y-auto">
-					<Suspense
-						fallback={
-							<div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-								<Skeleton className="w-full h-9 rounded-md" />
-								<Skeleton className="w-full h-9 rounded-md" />
-								<Skeleton className="w-full h-9 rounded-md" />
-								<Skeleton className="w-full h-9 rounded-md" />
-								<Skeleton className="w-full h-9 rounded-md" />
-								<Skeleton className="w-full h-9 rounded-md" />
-								<Skeleton className="w-full col-span-2 h--[60px] rounded-md" />
-							</div>
-						}
-					>
-						<Await resolve={contact}>
-							{contact => (contact ? <ContactForm contact={contact} /> : null)}
-						</Await>
-					</Suspense>
-				</div>
+				<ContactForm
+					contact={contact}
+					guestListFieldInfos={guestListFieldInfos}
+				/>
 			</div>
 		</div>
 	)

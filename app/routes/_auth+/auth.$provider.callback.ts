@@ -2,7 +2,9 @@ import {type LoaderFunctionArgs} from '@remix-run/node'
 import {
 	CUSTOMER_IO_PROVIDER_NAME,
 	EMAIL_PROVIDER_NAME,
+	HUBSPOT_PROVIDER_NAME,
 	ProviderNameSchema,
+	SALESFORCE_PROVIDER_NAME,
 	providerLabels,
 } from '~/components/provider_connection_form.tsx'
 import {requireUser} from '~/utils/auth.server.ts'
@@ -21,6 +23,10 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		case EMAIL_PROVIDER_NAME:
 			return await handleEmailCallback({request, user, clientId})
 		case CUSTOMER_IO_PROVIDER_NAME:
+			break
+		case SALESFORCE_PROVIDER_NAME:
+			break
+		case HUBSPOT_PROVIDER_NAME:
 			break
 		default:
 			return await handleConnectionsCallback({

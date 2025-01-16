@@ -6,6 +6,7 @@ import {
 	type LoaderFunctionArgs,
 } from '@remix-run/node'
 import {z} from 'zod'
+import {serialize} from '~/routes/events+/$id+/guests'
 import {toSentence} from '~/utils/array'
 import {requireUser} from '~/utils/auth.server'
 import {
@@ -14,10 +15,11 @@ import {
 } from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
+import {getReferrerUrl} from '~/utils/request.server'
 
 export const CoreFieldSchema = z.nativeEnum(ContactCoreField)
 
-export const ViewFieldSchema = z.discriminatedUnion('fieldType', [
+export const MiniGuestFormFieldSchema = z.discriminatedUnion('fieldType', [
 	z.object({
 		fieldType: z.literal('CORE'),
 		coreField: CoreFieldSchema,
@@ -28,11 +30,13 @@ export const ViewFieldSchema = z.discriminatedUnion('fieldType', [
 	}),
 ])
 
-export const GuestViewSchema = z.object({
-	name: z.string().min(1, 'Name is required'),
+export const MiniGuestFormSchema = z.object({
+	title: z.string().min(1, 'Title is required'),
 	eventId: z.string(),
 	guestId: z.string(),
-	fields: z.array(ViewFieldSchema).min(1, 'At least one field is required'),
+	fields: z
+		.array(MiniGuestFormFieldSchema)
+		.min(1, 'At least one field is required'),
 })
 
 export async function loader({request}: LoaderFunctionArgs) {
@@ -49,17 +53,21 @@ export async function action({request}: ActionFunctionArgs) {
 	const {client} = await requireUser(request)
 	const formData = await validatePostRequest(request)
 
+	const {tab, q} = Object.fromEntries(
+		getReferrerUrl(request).searchParams.entries(),
+	)
+
 	const submission = await parseWithZod(formData, {
-		schema: GuestViewSchema.superRefine(async (data, ctx) => {
-			const existingGuestView = await prisma.guestView.findFirst({
-				where: {name: data.name, clientId: client.id},
+		schema: MiniGuestFormSchema.superRefine(async (data, ctx) => {
+			const existingGuestView = await prisma.miniGuestForm.findFirst({
+				where: {title: data.title, eventId: data.eventId},
 				select: {id: true},
 			})
 			if (existingGuestView?.id) {
 				ctx.addIssue({
 					code: z.ZodIssueCode.custom,
-					message: 'name already taken',
-					path: ['name'],
+					message: 'Title already taken',
+					path: ['title'],
 				})
 				return z.NEVER
 			}
@@ -143,28 +151,28 @@ export async function action({request}: ActionFunctionArgs) {
 		)
 	}
 
-	const {name, eventId, guestId, fields} = submission.value
+	const {title, eventId, guestId, fields} = submission.value
 
 	try {
 		await prisma.$transaction(async tx => {
-			const guestView = await tx.guestView.create({
+			const miniGuestForm = await tx.miniGuestForm.create({
 				data: {
-					name,
-					clientId: client.id,
+					title,
+					eventId,
 				},
 			})
 
-			await tx.guestViewField.createMany({
+			await tx.miniGuestFormField.createMany({
 				data: fields.map(field => {
 					if (field.fieldType === 'CORE') {
 						return {
-							guestViewId: guestView.id,
+							formId: miniGuestForm.id,
 							fieldType: 'CORE',
 							coreField: field.coreField,
 						}
 					} else {
 						return {
-							guestViewId: guestView.id,
+							formId: miniGuestForm.id,
 							fieldType: 'CUSTOM',
 							customFieldId: field.customFieldId,
 						}
@@ -174,20 +182,20 @@ export async function action({request}: ActionFunctionArgs) {
 		})
 
 		return await redirectWithToast(
-			`/events/${eventId}/guests?guestId=${guestId}&detailsTab=${name}`,
+			`/events/${eventId}/guests/${guestId}${serialize({tab, q, detailsTab: title})}`,
 			{
 				status: 'success',
-				description: 'New view created successfully',
+				description: 'Form created successfully',
 			},
 		)
 	} catch (error) {
-		console.error('Failed to create guest view:', error)
+		console.error('Failed to create form:', error)
 		return data(
 			{
 				status: 'error',
 				result: {
 					status: 'error',
-					errors: [{message: 'Failed to create guest view'}],
+					errors: [{message: 'Failed to create form'}],
 				},
 			} as const,
 			{

@@ -1,0 +1,189 @@
+import {getFormProps, getInputProps, useForm} from '@conform-to/react'
+import {getZodConstraint, parseWithZod} from '@conform-to/zod'
+import {type ContactCoreField, ViewFieldType} from '@prisma/client'
+import {useParams} from '@remix-run/react'
+import {useQueryState} from 'nuqs'
+import {useEffect, useRef} from 'react'
+import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
+import {HoneypotInputs} from 'remix-utils/honeypot/react'
+import {useSpinDelay} from 'spin-delay'
+import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
+import {
+	MiniGuestFormSchema,
+	type action as miniGuestFormAction,
+	type loader as miniGuestFormLoader,
+} from '~/routes/api+/mini_guest_forms+/route'
+import {ErrorList, Field} from './forms'
+import {InputErrorWrapper} from './input_error_wrapper'
+import {MiniguestFormFieldFieldset} from './mini_guest_form_field_fieldset'
+import {Spinner} from './spinner'
+import {Button} from './ui/button'
+import {ScrollArea} from './ui/scroll-area'
+import {SheetFooter} from './ui/sheet'
+import {TabsContent} from './ui/tabs'
+
+type CoreField = {
+	fieldType: 'CORE'
+	coreField: ContactCoreField
+	customFieldId?: never
+}
+type CustomField = {
+	fieldType: 'CUSTOM'
+	coreField?: never
+	customFieldId: string
+}
+
+type Field = CoreField | CustomField
+
+export type MiniGuestFormType = {
+	id: string
+	title: string
+	fields: Field[]
+}
+
+export function MiniGuestFormForm({
+	existingForm,
+	onClose,
+}: {
+	existingForm?: MiniGuestFormType | null
+	onClose: (reload?: boolean) => void
+}) {
+	const fetcher = useAsyncFetcher<typeof miniGuestFormAction>()
+	const customFieldsFetcher = useAsyncFetcher<typeof miniGuestFormLoader>()
+	const params = useParams()
+	const [detailsTab] = useQueryState('detailsTab')
+
+	const [form, fields] = useForm({
+		id: `mini-guest-form-${existingForm ? existingForm.id : 'new'}`,
+		constraint: getZodConstraint(MiniGuestFormSchema),
+		lastResult:
+			fetcher.data?.status === 'error' ? fetcher.data.result : undefined,
+		defaultValue: {
+			title: existingForm?.title ?? '',
+			eventId: params.id,
+			guestId: params.guestId,
+			fields: existingForm?.fields ?? [{fieldType: ViewFieldType.CORE}],
+		},
+		onValidate({formData}) {
+			return parseWithZod(formData, {schema: MiniGuestFormSchema})
+		},
+	})
+
+	const viewFields = fields.fields.getFieldList()
+	const formAction = `/api/mini_guest_forms${existingForm ? `/${existingForm.id}/edit` : ''}`
+	const isPending = fetcher.state !== 'idle'
+	const isLoading = useSpinDelay(isPending)
+
+	const formRef = useRef<HTMLFormElement>(null)
+	async function submit() {
+		if (fetcher.state === 'idle' && formRef.current) {
+			const data = await fetcher.submit(formRef.current)
+			if (data?.status !== 'error') {
+				onClose(true)
+			}
+		}
+	}
+
+	useEffect(() => {
+		if (customFieldsFetcher.state === 'idle' && !customFieldsFetcher.data) {
+			customFieldsFetcher.load('/api/mini_guest_forms')
+		}
+	}, [customFieldsFetcher])
+
+	const open = existingForm
+		? detailsTab === `${existingForm.title}-edit`
+		: detailsTab === 'new-form'
+
+	return (
+		<>
+			<TabsContent
+				value={existingForm ? `${existingForm.title}-edit` : 'new-form'}
+				className="flex flex-col justify-between outline-none mt-0 !h-[0px] data-[state=active]:mt-2 data-[state=active]:grow"
+			>
+				<ScrollArea>
+					<fetcher.Form
+						ref={formRef}
+						method="post"
+						action={formAction}
+						{...getFormProps(form)}
+						className="flex flex-col grow gap-3 justify-between overflow-y-auto px-1"
+					>
+						<AuthenticityTokenInput />
+						<HoneypotInputs />
+						<input {...getInputProps(fields.eventId, {type: 'hidden'})} />
+						<input {...getInputProps(fields.guestId, {type: 'hidden'})} />
+						<div>
+							<Field
+								inputProps={{
+									...getInputProps(fields.title, {type: 'text'}),
+									placeholder: 'Enter a title',
+								}}
+								labelProps={{children: 'Title', htmlFor: fields.title.id}}
+								errors={fields.title.errors}
+							/>
+							<ul className="space-y-3">
+								{viewFields.map((field, index) => (
+									<li key={field.key}>
+										<MiniguestFormFieldFieldset
+											config={field}
+											form={form}
+											fields={fields}
+											index={index}
+											customFields={
+												customFieldsFetcher.data?.customFields || []
+											}
+										/>
+									</li>
+								))}
+							</ul>
+							<div className="flex justify-end">
+								<Button
+									type="button"
+									onClick={() =>
+										form.insert({
+											name: fields.fields.name,
+											defaultValue: {fieldType: ViewFieldType.CORE},
+										})
+									}
+									variant="link"
+									className="group flex gap-3 items-center !outline-none !border-0 !ring-0"
+								>
+									<span>add a field</span>
+								</Button>
+							</div>
+							<InputErrorWrapper>
+								{fields.fields.errors ? (
+									<ErrorList errors={fields.fields.errors} />
+								) : null}
+							</InputErrorWrapper>
+						</div>
+					</fetcher.Form>
+				</ScrollArea>
+			</TabsContent>
+			{open ? (
+				<SheetFooter className="flex flex-row gap-3 items-center">
+					<Button
+						type="button"
+						variant="default"
+						className="flex-1"
+						onClick={() => onClose()}
+					>
+						Cancel
+					</Button>
+					<Button
+						type="button"
+						className="flex-1 relative"
+						disabled={isPending}
+						onClick={submit}
+					>
+						{existingForm ? 'Update' : 'Add'}
+						<Spinner
+							className="size-4 absolute inset-y-0 h-full right-3"
+							active={isLoading}
+						/>
+					</Button>
+				</SheetFooter>
+			) : null}
+		</>
+	)
+}

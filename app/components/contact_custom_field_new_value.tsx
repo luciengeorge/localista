@@ -2,7 +2,7 @@ import {MultiplicationSignIcon, PlusSignIcon} from '@hugeicons/react'
 import {useFetcher} from '@remix-run/react'
 import {useEffect, useRef, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
-import {type action as addPossibleValueAction} from '~/routes/api+/custom_fields+/$id.add_possible_value'
+import {type action as addPossibleValueAction} from '~/routes/api+/customFields+/$id.addPossibleValue'
 import {Button} from './ui/button'
 import {Input} from './ui/input'
 
@@ -26,7 +26,7 @@ export default function NewValueForm({
 			formData.append('csrf', csrfToken)
 			formData.append('value', newValue)
 			createPossibleValueFetcher.submit(formData, {
-				action: `/api/custom_fields/${customFieldId}/add_possible_value`,
+				action: `/api/customFields/${customFieldId}/addPossibleValue`,
 				method: 'POST',
 			})
 		}

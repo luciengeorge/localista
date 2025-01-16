@@ -25,6 +25,10 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Create GCP Service Key
+        run: |
+          echo "${{ secrets.LOCALISTA_APP_GCP_KEY_BASE64 }}" | base64 -d > localista-app-gcp.json
+
       - name: 🚀 Deploy Trigger.dev
         env:
           TRIGGER_ACCESS_TOKEN: ${{ secrets.TRIGGER_ACCESS_TOKEN }}

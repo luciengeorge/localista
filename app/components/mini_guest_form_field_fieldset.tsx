@@ -10,10 +10,10 @@ import {capitalCase} from 'change-case'
 import converter from 'number-to-words'
 import {type z} from 'zod'
 import {
-	type GuestViewSchema,
-	type ViewFieldSchema,
+	type MiniGuestFormFieldSchema,
+	type MiniGuestFormSchema,
 	type loader as guestViewLoader,
-} from '~/routes/api+/guestViews+/route'
+} from '~/routes/api+/mini_guest_forms+/route'
 import {Label} from './label'
 import {RadioGroup, RadioGroupItem} from './ui/radio-group'
 import {
@@ -24,23 +24,23 @@ import {
 	SelectValue,
 } from './ui/select'
 
-interface ViewFieldFieldsetProps {
-	config: FieldMetadata<z.infer<typeof ViewFieldSchema>>
-	form: FormMetadata<z.infer<typeof GuestViewSchema>>
+interface MiniguestFormFieldFieldsetProps {
+	config: FieldMetadata<z.infer<typeof MiniGuestFormFieldSchema>>
+	form: FormMetadata<z.infer<typeof MiniGuestFormSchema>>
 	fields: ReturnType<
-		FormMetadata<z.infer<typeof GuestViewSchema>, string[]>['getFieldset']
+		FormMetadata<z.infer<typeof MiniGuestFormSchema>, string[]>['getFieldset']
 	>
 	index: number
 	customFields: Awaited<ReturnType<typeof guestViewLoader>>['customFields']
 }
 
-export function ViewFieldFieldset({
+export function MiniguestFormFieldFieldset({
 	config,
 	form,
 	fields,
 	index,
 	customFields,
-}: ViewFieldFieldsetProps) {
+}: MiniguestFormFieldFieldsetProps) {
 	const fieldset = config.getFieldset()
 	const fieldTypeControl = useInputControl(fieldset.fieldType)
 	const coreFieldControl = useInputControl(fieldset.coreField)

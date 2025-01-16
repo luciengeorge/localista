@@ -37,11 +37,19 @@ import {Textarea} from './ui/textarea.tsx'
 
 export type ListOfErrors = Array<string | null | undefined> | null | undefined
 
-export function ErrorList({id, errors}: {errors?: ListOfErrors; id?: string}) {
+export function ErrorList({
+	id,
+	errors,
+	className,
+}: {
+	className?: string
+	errors?: ListOfErrors
+	id?: string
+}) {
 	const errorsToRender = errors?.filter(Boolean)
 	if (!errorsToRender?.length) return null
 	return (
-		<ul id={id} className="flex flex-col gap-1">
+		<ul id={id} className={cn(className, 'flex flex-col gap-1')}>
 			{errorsToRender.map(e => (
 				<li key={e} className="text-[10px] text-foreground-destructive">
 					{e}
@@ -61,6 +69,8 @@ interface FieldProps {
 	errorWrapperClassName?: string
 	inputWrapperClassName?: string
 	labelWrapperClassName?: string
+	showClearButton?: boolean
+	onClear?: () => void
 }
 
 export interface ComboboxRecord {
@@ -81,13 +91,28 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 			errorWrapperClassName,
 			inputWrapperClassName,
 			labelWrapperClassName,
+			showClearButton = true,
+			onClear,
 		},
 		ref,
 	) => {
 		const fallbackId = useId()
+		const [valueControl, setValueControl] = useState(inputProps.defaultValue)
 		const id = inputProps.id ?? fallbackId
 		const errorId = errors?.length ? `${id}-error` : undefined
 		const {className: inputClassName, required, type} = inputProps
+
+		function clearInput() {
+			setValueControl('')
+			if (inputProps.onChange) {
+				const event = new Event('input', {bubbles: true})
+				Object.defineProperty(event, 'target', {writable: false, value: ''})
+				inputProps.onChange(
+					event as unknown as React.ChangeEvent<HTMLInputElement>,
+				)
+			}
+			onClear?.()
+		}
 
 		return (
 			<div className={className}>
@@ -114,7 +139,15 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 							aria-invalid={errorId ? true : undefined}
 							aria-describedby={errorId}
 							ref={ref}
-							{...inputProps}
+							{...{
+								...inputProps,
+								value: inputProps?.value ?? valueControl,
+								onChange: e => {
+									inputProps?.onChange
+										? inputProps.onChange(e)
+										: setValueControl(e.target.value)
+								},
+							}}
 							key={inputProps.key || id}
 							className={cn(
 								{
@@ -127,6 +160,16 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 							<div className="absolute inset-y-0 right-0 flex items-center pr-3 z-10">
 								<span className="text-gray-500 sm:text-sm">{suffix}</span>
 							</div>
+						) : showClearButton && (inputProps?.value || valueControl) ? (
+							<button
+								type="button"
+								className="z-10 absolute right-3 inset-y-0 text-muted hover:text-destructive transition-colors"
+								tabIndex={-1}
+								onClick={clearInput}
+							>
+								<span className="sr-only">Clear field</span>
+								<Cancel01Icon className="size-4" />
+							</button>
 						) : null}
 					</div>
 					<InputErrorWrapper className={errorWrapperClassName}>
@@ -333,7 +376,9 @@ export function ComboboxField({
 }: {
 	className?: string
 	labelProps: React.LabelHTMLAttributes<HTMLLabelElement>
-	inputProps: React.InputHTMLAttributes<HTMLInputElement>
+	inputProps: React.InputHTMLAttributes<HTMLInputElement> & {
+		key?: string
+	}
 	errors?: ListOfErrors
 	records: Array<ComboboxRecord>
 	errorsClassNameWrapper?: string
@@ -429,6 +474,7 @@ export function ComboboxField({
 								defaultValue={defaultValue}
 								displayValue={records => records.map(r => r?.name).join(', ')}
 								{...props}
+								key={props.key}
 							/>
 
 							<ComboboxButton className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none">
@@ -531,36 +577,38 @@ type SwitchFieldProps =
 	| SwitchFieldControlledProps
 	| SwitchFieldUnControlledProps
 
-export function SwitchField({
-	value,
-	onValueChange,
-	disabled,
-	inputProps,
-	labelProps,
-}: SwitchFieldProps) {
-	const [localValue, setLocalValue] = React.useState<'on' | 'off'>(
-		(inputProps.value as 'on' | 'off' | undefined) ?? 'off',
-	)
+export const SwitchField = forwardRef<HTMLInputElement, SwitchFieldProps>(
+	({value, onValueChange, disabled, inputProps, labelProps}, ref) => {
+		const [localValue, setLocalValue] = React.useState<'on' | 'off'>(
+			(inputProps.value as 'on' | 'off' | undefined) ?? 'off',
+		)
 
-	return (
-		<div className="flex flex-col gap-y-2">
-			<input value={value ?? localValue} {...inputProps} type="hidden" />
-			{labelProps.children ? (
-				<Label htmlFor={inputProps.id} {...labelProps} />
-			) : null}
-			<Switch
-				disabled={disabled}
-				checked={value ? value === 'on' : localValue === 'on'}
-				onCheckedChange={checked => {
-					const convertedValue = booleanToString(checked)
-					onValueChange
-						? onValueChange(convertedValue)
-						: setLocalValue(convertedValue)
-				}}
-			/>
-		</div>
-	)
-}
+		return (
+			<div className="flex flex-col gap-y-2">
+				<input
+					ref={ref}
+					value={value ?? localValue}
+					{...inputProps}
+					type="hidden"
+				/>
+				{labelProps.children ? (
+					<Label htmlFor={inputProps.id} {...labelProps} />
+				) : null}
+				<Switch
+					disabled={disabled}
+					checked={value ? value === 'on' : localValue === 'on'}
+					onCheckedChange={checked => {
+						const convertedValue = booleanToString(checked)
+						onValueChange
+							? onValueChange(convertedValue)
+							: setLocalValue(convertedValue)
+					}}
+				/>
+			</div>
+		)
+	},
+)
+SwitchField.displayName = 'SwitchField'
 
 interface CalendarFieldProps {
 	calendarProps: CalendarProps & {

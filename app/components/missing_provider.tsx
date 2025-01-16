@@ -3,11 +3,14 @@ import {match} from 'ts-pattern'
 import {icons} from '~/routes/settings+/integrations'
 import {cn} from '~/utils/misc'
 import {CustomerIoOnboarding} from './customer_io_onboarding'
+import {OauthApideckIntegration} from './oauth_apideck'
 import {
 	CUSTOMER_IO_PROVIDER_NAME,
 	EMAIL_PROVIDER_NAME,
+	HUBSPOT_PROVIDER_NAME,
 	ProviderConnectionForm,
 	ProviderNameSchema,
+	SALESFORCE_PROVIDER_NAME,
 } from './provider_connection_form'
 import {Card, CardContent, CardHeader} from './ui/card'
 
@@ -52,6 +55,12 @@ export function MissingProvider({provider}: {provider: string}) {
 						/>
 					))
 					.with(CUSTOMER_IO_PROVIDER_NAME, () => <CustomerIoOnboarding />)
+					.with(SALESFORCE_PROVIDER_NAME, () => (
+						<OauthApideckIntegration provider={SALESFORCE_PROVIDER_NAME} />
+					))
+					.with(HUBSPOT_PROVIDER_NAME, () => (
+						<OauthApideckIntegration provider={HUBSPOT_PROVIDER_NAME} />
+					))
 					.otherwise(() => (
 						<div className="h-9 px-4 py-2 flex items-center justify-center">
 							<span className="italic text-gray-400">Coming soon...</span>

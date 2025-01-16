@@ -2,6 +2,8 @@ import {z} from 'zod'
 
 export const schema = z.object({
 	NODE_ENV: z.enum(['production', 'development', 'test'] as const),
+	APIDECK_API_KEY: z.string(),
+	APIDECK_APP_ID: z.string(),
 	DATABASE_URL: z.string(),
 	DIRECT_URL: z.string(),
 	TOAST_SECRET: z.string(),
@@ -31,7 +33,7 @@ export const schema = z.object({
 	AWS_SECRET_ACCESS_KEY: z.string(),
 	PASSCREATOR_API_KEY: z.string(),
 	REGISTRATION_SECRET: z.string(),
-	POSTHGOG_PROJECT_ID: z.string(),
+	POSTHOG_PROJECT_ID: z.string(),
 	TEMPLATE_SECRET: z.string(),
 	APPSIGNAL_PUSH_API_KEY: z.string(),
 	APPSIGNAL_FRONTEND_KEY: z.string(),
@@ -40,6 +42,9 @@ export const schema = z.object({
 	ANTHROPIC_API_KEY: z.string(),
 	IPSTACK_API_KEY: z.string(),
 	FLY_IMAGE_REF: z.string(),
+	GOOGLE_PROJECT_ID: z.string(),
+	GOOGLE_DOCUMENT_OCR_PROCESSOR_ID: z.string(),
+	GOOGLE_APPLICATION_CREDENTIALS: z.string(),
 })
 
 declare global {
@@ -73,7 +78,7 @@ export function init(config?: Record<string, any>) {
 export function getEnv() {
 	return {
 		MODE: process.env.NODE_ENV,
-		POSTHGOG_PROJECT_ID: process.env.POSTHGOG_PROJECT_ID,
+		POSTHOG_PROJECT_ID: process.env.POSTHOG_PROJECT_ID,
 		APPSIGNAL_FRONTEND_KEY: process.env.APPSIGNAL_FRONTEND_KEY,
 		FLY_IMAGE_REF: process.env.FLY_IMAGE_REF,
 	}

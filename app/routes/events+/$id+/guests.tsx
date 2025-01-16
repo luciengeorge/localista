@@ -7,6 +7,8 @@ import {
 	File02Icon,
 	ListViewIcon,
 	QrCodeIcon,
+	ViewIcon,
+	ViewOffIcon,
 } from '@hugeicons/react'
 import {Channel} from '@prisma/client'
 import {
@@ -21,6 +23,8 @@ import {
 	redirect,
 	useFetcher,
 	useLoaderData,
+	useLocation,
+	useNavigate,
 } from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {LayoutGridIcon} from 'lucide-react'
@@ -30,16 +34,14 @@ import {
 	parseAsString,
 	useQueryState,
 } from 'nuqs'
-import {useCallback, useState} from 'react'
+import {useCallback, useEffect, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {safeRedirect} from 'remix-utils/safe-redirect'
 import {z} from 'zod'
-import {ContactPanel} from '~/components/contact_panel'
 import {AddContactsSchema} from '~/components/contacts_bulk_actions'
 import {CountAsync} from '~/components/count_async'
 import {EventFloatingMenu} from '~/components/event_floating_menu'
 import {GuestCard} from '~/components/guest_card'
-import {GuestDetailsSheet} from '~/components/guest_details_sheet/guest_details_sheet'
 import {GuestQRScanner} from '~/components/guest_qr_scanner'
 import {GuestsBulkActions} from '~/components/guests_bulk_actions'
 import {GuestsTable} from '~/components/guests_table'
@@ -53,9 +55,21 @@ import {
 	CardHeader,
 	CardTitle,
 } from '~/components/ui/card'
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuLabel,
+	DropdownMenuSeparator,
+	DropdownMenuTrigger,
+} from '~/components/ui/dropdown-menu'
+import {Sheet, SheetContent} from '~/components/ui/sheet'
 import {TabsLink} from '~/components/ui/tabs'
 import {ToggleGroup, ToggleGroupItem} from '~/components/ui/toggle-group'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
+import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
+import {useBreakpoint} from '~/hooks/use_breakpoint'
+import {type action as columnsAction} from '~/routes/api+/events+/$id+/guests+/guestlistFields'
 import {type action as checkInAction} from '~/routes/api+/guests+/check-in'
 import {ContactForm} from '~/routes/contacts+/__contact_form'
 import {upsertCommunicationTask} from '~/tasks/upsert_communication_task'
@@ -73,8 +87,9 @@ import {
 } from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
-import {getGuests} from '~/utils/guests.server'
-import {cn} from '~/utils/misc'
+import {getGuestlistFieldInfos, getGuests} from '~/utils/guests.server'
+import {chunk, cn} from '~/utils/misc'
+import {TRIGGER_BATCH_SIZE_LIMIT} from '~/utils/trigger.server'
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 
@@ -139,7 +154,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	invariantResponse(eventId, 'No event id provided', {status: 400})
 	const url = new URL(request.url)
 	const searchParams = url.searchParams
-	const guestId = searchParams.get('guestId')
 
 	const event = await prisma.event.findUnique({
 		where: {
@@ -163,101 +177,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		throw redirect(`/events/${eventId}/guests?tab=invited`)
 	}
 
-	const guest = guestId
-		? await prisma.guest.findUnique({
-				where: {id: guestId},
-				select: {contactId: true},
-			})
-		: null
-
-	const contact = guest?.contactId
-		? prisma.contact
-				.findFirst({
-					where: {id: guest.contactId},
-					omit: {createdAt: true, updatedAt: true},
-					include: {
-						client: {
-							select: {
-								customFields: {
-									select: {
-										id: true,
-										label: true,
-										name: true,
-										datatype: true,
-										defaultData: true,
-										contactCustomFields: {
-											select: {
-												id: true,
-												customFieldId: true,
-												data: true,
-												contactId: true,
-											},
-											where: {contactId: guest.contactId},
-										},
-									},
-								},
-							},
-						},
-						image: {
-							select: {
-								id: true,
-								variants: {
-									select: {
-										url: true,
-									},
-								},
-							},
-						},
-						contactTags: {
-							select: {
-								id: true,
-								tag: {
-									select: {
-										name: true,
-									},
-								},
-							},
-						},
-					},
-				})
-				.then(res => res)
-		: null
-
-	const formCustomFields = searchParams.get('new')
-		? prisma.customField
-				.findMany({
-					where: {clientId: client.id},
-					select: {
-						id: true,
-						label: true,
-						name: true,
-						datatype: true,
-						defaultData: true,
-						contactCustomFields: {
-							select: {
-								id: true,
-								customFieldId: true,
-								data: true,
-								contactId: true,
-							},
-						},
-					},
-				})
-				.then(res => res)
-		: []
-
-	const guestViews = guest
-		? prisma.guestView
-				.findMany({
-					where: {clientId: client.id},
-					select: {
-						id: true,
-						name: true,
-					},
-				})
-				.then(res => res)
-		: null
-
 	const {
 		guests,
 		invitedCount,
@@ -272,6 +191,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	})
 
 	const crmView = getCrmViewCookieValue?.(request)
+	const guestListFieldInfos = await getGuestlistFieldInfos(eventId)
 
 	return {
 		userId: user.id,
@@ -284,10 +204,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		checkedOutCount,
 		event,
 		user,
+		guestListFieldInfos,
 		crmView,
-		contact,
-		formCustomFields,
-		guestViews,
 		crmViewMaxAge: CRM_VIEW_COOKIE_MAX_AGE,
 		crmViewCookieKey: CRM_VIEW_COOKIE_KEY,
 	}
@@ -372,17 +290,27 @@ export async function action({request, params}: ActionFunctionArgs) {
 		})
 
 	if (event.templates.length > 0 && guests.length > 0) {
-		void Promise.all(
-			event.templates.map(template => {
-				return upsertCommunicationTask.batchTrigger(
-					guests
-						.filter(guest => guest.channel === template.channel)
-						.map(guest => ({
-							payload: {
-								guestId: guest.id,
-								templateId: template.id,
-							},
-						})),
+		await Promise.all(
+			event.templates.map(async template => {
+				const filteredGuests = guests.filter(
+					guest => guest.channel === template.channel,
+				)
+				const guestChunks = chunk<(typeof guests)[number]>(
+					filteredGuests,
+					TRIGGER_BATCH_SIZE_LIMIT,
+				)
+
+				return Promise.all(
+					guestChunks.map(guestChunk =>
+						upsertCommunicationTask.batchTrigger(
+							guestChunk.map(guest => ({
+								payload: {
+									guestId: guest.id,
+									templateId: template.id,
+								},
+							})),
+						),
+					),
 				)
 			}),
 		)
@@ -418,19 +346,23 @@ export default function Guests() {
 		crmView,
 		crmViewMaxAge,
 		crmViewCookieKey,
-		contact,
-		formCustomFields,
-		guestViews,
+		guestListFieldInfos,
 	} = useLoaderData<typeof loader>()
 	const [selectedGuestIds, setSelectedGuestIds] = useState<string[]>([])
 	const searchParams = new URLSearchParams({
 		redirectTo: `/events/${event.id}/guests`,
 	})
+	const {pathname} = useLocation()
 	const [view, setView] = useState(crmView)
 	const [query] = useQueryState('q')
 	const [qrScannerOpen, setQrScannerOpen] = useState(false)
 	const checkInFetcher = useFetcher<typeof checkInAction>()
 	const csrfToken = useAuthenticityToken()
+	const [open, setOpen] = useState(
+		!pathname.match(/^\/events\/(?<eventId>\w+)\/guests\/?$/),
+	)
+	const navigate = useNavigate()
+	const breakpoint = useBreakpoint()
 	const processGuestIdScan = useCallback(
 		function (guestId: string | null) {
 			const guestIdRegexp = /^c[0-9a-zA-Z]{24}$/ // ? Prisma cuid() regexp
@@ -472,7 +404,7 @@ export default function Guests() {
 		{
 			id: 'upload-csv',
 			title: 'Upload a CSV file',
-			to: `/contacts/import?eventId=${event.id}`,
+			to: `/import?eventId=${event.id}`,
 			cta: 'Upload your CSV now',
 			icon: File02Icon,
 		},
@@ -503,6 +435,10 @@ export default function Guests() {
 	const [currentTab] = useQueryState('tab', {
 		defaultValue: tabs[0].value,
 	})
+	const updateHiddenFieldsFetcher = useAsyncFetcher<typeof columnsAction>()
+	const aboutTabAvailableFields = guestListFieldInfos.filter(
+		f => !['photoUrl', 'firstName', 'lastName', 'email'].includes(f.name),
+	)
 
 	const onValueChange = useCallback(
 		(value: string) => {
@@ -516,6 +452,22 @@ export default function Guests() {
 		},
 		[crmViewCookieKey, crmViewMaxAge],
 	)
+
+	async function handleFieldToggle(field: string) {
+		if (updateHiddenFieldsFetcher.state === 'idle') {
+			updateHiddenFieldsFetcher.submit(
+				{field, csrf: csrfToken},
+				{
+					action: `/api/events/${event.id}/guests/guestlistFields`,
+					method: 'POST',
+				},
+			)
+		}
+	}
+
+	useEffect(() => {
+		setOpen(!pathname.match(/^\/events\/(?<eventId>\w+)\/guests\/?$/))
+	}, [open, pathname])
 
 	return (
 		<>
@@ -553,7 +505,7 @@ export default function Guests() {
 					/>
 				</div>
 				<div className="my-8 relative flex flex-col grow max-w-full">
-					<div className="flex items-center justify-between gap-6 max-w-full mb-3">
+					<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 max-w-full mb-3">
 						<nav className="flex gap-x-8 grow items-center relative overflow-x-auto">
 							{tabs.map(tab => (
 								<TabsLink
@@ -581,57 +533,104 @@ export default function Guests() {
 								</TabsLink>
 							))}
 						</nav>
+						<div className="flex items-center justify-end gap-3">
+							<Tooltip>
+								<TooltipTrigger>
+									<Link
+										to={`/api/events/${event.id}/guests/download.csv`}
+										className={buttonVariants({
+											variant: 'default',
+											size: 'icon',
+										})}
+										reloadDocument
+									>
+										<Download04Icon />
+									</Link>
+								</TooltipTrigger>
+								<TooltipContent>Download guests</TooltipContent>
+							</Tooltip>
 
-						<Tooltip>
-							<TooltipTrigger>
-								<Link
-									to={`/api/events/${event.id}/guests/download.csv`}
-									className={buttonVariants({
-										variant: 'default',
-										size: 'icon',
-									})}
-									reloadDocument
+							<DropdownMenu>
+								<Tooltip>
+									<TooltipTrigger asChild>
+										<DropdownMenuTrigger asChild>
+											<Button
+												type="button"
+												variant="default"
+												size="icon"
+												className="shrink-0"
+											>
+												<ViewIcon className="size-4" />
+											</Button>
+										</DropdownMenuTrigger>
+									</TooltipTrigger>
+									<TooltipContent>Change row visibility</TooltipContent>
+								</Tooltip>
+
+								<DropdownMenuContent
+									align="end"
+									className="max-h-96 overflow-y-auto"
 								>
-									<Download04Icon />
-								</Link>
-							</TooltipTrigger>
-							<TooltipContent>Download guests</TooltipContent>
-						</Tooltip>
+									<DropdownMenuLabel>Toggle rows</DropdownMenuLabel>
+									<DropdownMenuSeparator />
+									{aboutTabAvailableFields.map(field => (
+										<DropdownMenuItem
+											asChild
+											key={`${field.name}-${field.custom ? 'custom' : 'base'}`}
+											className="justify-between w-full gap-3"
+											onSelect={e => {
+												e.preventDefault()
+												handleFieldToggle(field.name)
+											}}
+										>
+											<button type="button" data-value={field.name}>
+												{capitalCase(field.name)}
+												{field.hidden ? (
+													<ViewOffIcon className="size-4" />
+												) : (
+													<ViewIcon className="size-4 text-primary" />
+												)}
+											</button>
+										</DropdownMenuItem>
+									))}
+								</DropdownMenuContent>
+							</DropdownMenu>
 
-						<ToggleGroup
-							type="single"
-							className="shrink-0 border rounded-lg"
-							value={view}
-							onValueChange={onValueChange}
-						>
-							<Tooltip>
-								<TooltipTrigger asChild>
-									<ToggleGroupItem
-										value={ViewSchema.Values.list}
-										className={cn({
-											'bg-secondary-100': view === ViewSchema.Values.list,
-										})}
-									>
-										<ListViewIcon />
-									</ToggleGroupItem>
-								</TooltipTrigger>
-								<TooltipContent>List view</TooltipContent>
-							</Tooltip>
+							<ToggleGroup
+								type="single"
+								className="shrink-0 border rounded-lg"
+								value={view}
+								onValueChange={onValueChange}
+							>
+								<Tooltip>
+									<TooltipTrigger asChild>
+										<ToggleGroupItem
+											value={ViewSchema.Values.grid}
+											className={cn({
+												'bg-secondary-100': view === ViewSchema.Values.grid,
+											})}
+										>
+											<LayoutGridIcon />
+										</ToggleGroupItem>
+									</TooltipTrigger>
+									<TooltipContent>Grid view</TooltipContent>
+								</Tooltip>
 
-							<Tooltip>
-								<TooltipTrigger asChild>
-									<ToggleGroupItem
-										value={ViewSchema.Values.grid}
-										className={cn({
-											'bg-secondary-100': view === ViewSchema.Values.grid,
-										})}
-									>
-										<LayoutGridIcon />
-									</ToggleGroupItem>
-								</TooltipTrigger>
-								<TooltipContent>Grid view</TooltipContent>
-							</Tooltip>
-						</ToggleGroup>
+								<Tooltip>
+									<TooltipTrigger asChild>
+										<ToggleGroupItem
+											value={ViewSchema.Values.list}
+											className={cn({
+												'bg-secondary-100': view === ViewSchema.Values.list,
+											})}
+										>
+											<ListViewIcon />
+										</ToggleGroupItem>
+									</TooltipTrigger>
+									<TooltipContent>List view</TooltipContent>
+								</Tooltip>
+							</ToggleGroup>
+						</div>
 					</div>
 					{guests.length > 0 ? (
 						<>
@@ -703,14 +702,27 @@ export default function Guests() {
 				guestCount={guests.length}
 				cancelled={!!event.cancelledAt}
 			/>
-			<GuestDetailsSheet
-				userId={user.id}
-				eventId={event.id}
-				contact={contact}
-				guestViews={guestViews}
-			/>
-			<ContactPanel contact={contact} formCustomFields={formCustomFields} />
-			<Outlet />
+			<Sheet
+				open={open}
+				onOpenChange={open => {
+					if (!open) {
+						navigate(
+							`/events/${event.id}/guests${serialize({tab: currentTab})}`,
+							{
+								preventScrollReset: true,
+							},
+						)
+					}
+				}}
+			>
+				<SheetContent
+					className="rounded-t-3xl md:rounded-none height-85 md:fullscreen flex flex-col"
+					side={breakpoint.md ? 'right' : 'bottom'}
+					forceMount
+				>
+					<Outlet />
+				</SheetContent>
+			</Sheet>
 		</>
 	)
 }

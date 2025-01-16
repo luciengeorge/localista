@@ -18,7 +18,7 @@ import {
 } from '~/utils/cookies/toast.server'
 import {validatePostRequest} from '~/utils/forms.server'
 
-const GuestViewFormSchema = z.object({
+const miniGuestFormFormSchema = z.object({
 	guestId: z.string(),
 	eventId: z.string(),
 })
@@ -26,20 +26,29 @@ const GuestViewFormSchema = z.object({
 export const shouldRevalidate: ShouldRevalidateFunction = () => false
 
 export async function loader({request, params}: LoaderFunctionArgs) {
-	const {client} = await requireUser(request)
-	const guestViewId = params.id
+	const {
+		client: {id: clientId},
+	} = await requireUser(request)
+	const miniGuestFormId = params.id
 	const url = new URL(request.url)
 	const searchParams = url.searchParams
 	const contactId = searchParams.get('contactId')
-	invariantResponse(guestViewId, 'ID is required', {status: 400})
+	invariantResponse(miniGuestFormId, 'ID is required', {status: 400})
 	invariantResponse(contactId, 'Contact ID is required', {status: 400})
 
-	const guestView = await prisma.guestView.findUnique({
-		where: {id: guestViewId, clientId: client.id},
+	const miniGuestForm = await prisma.miniGuestForm.findUnique({
+		where: {id: miniGuestFormId, event: {clientId}},
 		select: {
-			clientId: true,
-			guestViewFields: {
+			title: true,
+			eventId: true,
+			event: {
 				select: {
+					clientId: true,
+				},
+			},
+			fields: {
+				select: {
+					id: true,
 					fieldType: true,
 					customFieldId: true,
 					coreField: true,
@@ -55,21 +64,16 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			},
 		},
 	})
-	invariantResponse(guestView, 'View not found', {status: 404})
-
-	const customFieldIds = guestView.guestViewFields
-		.filter(field => field.fieldType === ViewFieldType.CUSTOM)
-		.map(field => field.customFieldId)
-		.filter((id): id is string => id !== null)
+	invariantResponse(miniGuestForm, 'Form not found', {status: 404})
 
 	const contact = await prisma.contact.findUnique({
 		where: {
-			clientId: guestView.clientId,
+			clientId: miniGuestForm.event.clientId,
 			id: contactId,
 		},
 		select: {
 			id: true,
-			...guestView.guestViewFields
+			...miniGuestForm.fields
 				.filter(field => field.fieldType === ViewFieldType.CORE)
 				.reduce(
 					(acc, field) => ({
@@ -80,50 +84,84 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 				),
 		},
 	})
-	const customFields = await prisma.customField.findMany({
-		where: {
-			id: {
-				in: customFieldIds,
-			},
-		},
-		select: {
-			id: true,
-			name: true,
-			label: true,
-			datatype: true,
-			defaultData: true,
-			contactCustomFields: {
-				select: {
-					data: true,
-					id: true,
-					contactId: true,
-					customFieldId: true,
+
+	const coreFormfields = miniGuestForm.fields.filter(
+		field => field.fieldType === ViewFieldType.CORE,
+	)
+	const coreFields = coreFormfields.map(f => ({
+		fieldId: f.id,
+		name: f.coreField?.toLocaleLowerCase() ?? '',
+		value:
+			contact && f.coreField?.toLocaleLowerCase()
+				? contact[f.coreField.toLocaleLowerCase()! as keyof typeof contact]
+				: '',
+		coreField: f.coreField,
+	}))
+
+	const customFormFields = miniGuestForm.fields.filter(
+		field => field.fieldType === ViewFieldType.CUSTOM,
+	)
+	const customFieldIds = customFormFields
+		.map(field => field.customFieldId)
+		.filter((id): id is string => id !== null)
+
+	const customFields = (
+		await prisma.customField.findMany({
+			where: {
+				id: {
+					in: customFieldIds,
 				},
-				where: {
-					contactId,
+			},
+			select: {
+				id: true,
+				name: true,
+				label: true,
+				datatype: true,
+				defaultData: true,
+				contactCustomFields: {
+					select: {
+						data: true,
+						id: true,
+						contactId: true,
+						customFieldId: true,
+					},
+					where: {
+						contactId,
+					},
 				},
 			},
-		},
-	})
+		})
+	).map(f => ({
+		...f,
+		fieldId: customFormFields.find(cF => cF.customFieldId === f.id)!.id,
+		selectValues: (f.defaultData
+			? ((f.defaultData as {possibleValues?: {value: string}[]})
+					.possibleValues ?? [])
+			: []
+		).map((pv: {value: string}) => pv.value),
+	}))
 	invariantResponse(contact, 'Contact not found', {status: 404})
 
 	return data({
-		contact,
+		title: miniGuestForm.title,
+		coreFields,
 		customFields,
 	})
 }
 
 export async function action({request, params}: ActionFunctionArgs) {
-	const {client} = await requireUser(request)
+	const {
+		client: {id: clientId},
+	} = await requireUser(request)
 	const formData = await validatePostRequest(request)
 
-	const guestViewId = params.id
-	invariantResponse(guestViewId, 'ID is required', {status: 400})
+	const miniGuestFormId = params.id
+	invariantResponse(miniGuestFormId, 'ID is required', {status: 400})
 
 	const submission = await parseWithZod(formData, {
-		schema: GuestViewFormSchema.superRefine(async (data, ctx) => {
+		schema: miniGuestFormFormSchema.superRefine(async (data, ctx) => {
 			const event = await prisma.event.findUnique({
-				where: {id: data.eventId, clientId: client.id},
+				where: {id: data.eventId, clientId},
 				select: {id: true},
 			})
 			if (!event) {
@@ -150,11 +188,11 @@ export async function action({request, params}: ActionFunctionArgs) {
 
 	const {eventId, guestId} = submission.value
 
-	await prisma.guestView
+	await prisma.miniGuestForm
 		.delete({
 			where: {
-				id: guestViewId,
-				clientId: client.id,
+				id: miniGuestFormId,
+				event: {clientId},
 			},
 		})
 		.catch(async () => {
@@ -168,7 +206,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 		})
 
 	return redirectWithToast(
-		`/events/${eventId}/guests?guestId=${guestId}&detailsTab=about`,
+		`/events/${eventId}/guests/${guestId}?detailsTab=about`,
 		{
 			status: 'success',
 			description: 'View successfully deleted',

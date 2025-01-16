@@ -1,10 +1,13 @@
 import {parseWithZod} from '@conform-to/zod'
 import {Maily} from '@maily-to/render'
 import {type ActionFunctionArgs, data} from '@remix-run/node'
+import {camelCase} from 'change-case'
 import {format} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import {convert} from 'html-to-text'
+import {type ReactElement} from 'react'
 import {z} from 'zod'
+import {QrCode} from '~/components/emails/qr_code'
 import {saveEmailToDbTask} from '~/tasks/save_email_to_db_task'
 import {requireUser} from '~/utils/auth.server'
 import {validateCSRF} from '~/utils/cookies/csrf.server'
@@ -12,7 +15,7 @@ import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {sendEmail} from '~/utils/email_engine.server'
 import {formatAddress} from '~/utils/event_address'
-import {getDomainUrl} from '~/utils/misc'
+import {getDomainUrl, parseCustomFieldData, QR_CODE_URL} from '~/utils/misc'
 
 const SendEmailSchema = z.object({
 	json: z.string(),
@@ -39,6 +42,14 @@ export async function action({request}: ActionFunctionArgs) {
 					id: true,
 					accountId: true,
 					email: true,
+				},
+			},
+			customFields: {
+				select: {
+					id: true,
+					name: true,
+					datatype: true,
+					defaultData: true,
 				},
 			},
 		},
@@ -123,10 +134,11 @@ export async function action({request}: ActionFunctionArgs) {
 	const maily = new Maily(JSON.parse(json || '{}'))
 	const startDate = toZonedTime(event.startDate, event.timezone)
 	const endDate = toZonedTime(event.endDate, event.timezone)
-	maily.setVariableValues({
+	const variables: {[key: string]: string | ReactElement} = {
 		firstName: user.firstName,
 		lastName: user.lastName,
 		eventName: event.title,
+		qrCode: <QrCode qrCodeUrl={QR_CODE_URL} />,
 		eventDescription: convert(event.description || ''),
 		eventStartDate: format(startDate, 'EEEE, MMMM d, yyyy'),
 		eventEndDate: format(endDate, 'EEEE, MMMM d, yyyy'),
@@ -134,7 +146,14 @@ export async function action({request}: ActionFunctionArgs) {
 		eventEndTime: format(endDate, 'hh:mm aaa'),
 		eventLocation: event.address ? formatAddress(event.address) : 'TBD',
 		eventLink: `${getDomainUrl(request)}/events/p/${event.id}`,
-	})
+	}
+	for (const customField of client?.customFields ?? []) {
+		variables[camelCase(customField.name)] =
+			parseCustomFieldData(customField)?.value?.toString() ??
+			`[${camelCase(customField.name)}]`
+	}
+	// @ts-expect-error
+	maily.setVariableValues(variables)
 	const renderedHtml = await maily.render()
 	const renderedText = await maily.render({plainText: true})
 	const name = `${user.firstName} ${user.lastName}`
@@ -170,7 +189,6 @@ export async function action({request}: ActionFunctionArgs) {
 	void saveEmailToDbTask.trigger({
 		messageId: response.messageId,
 		accountId: emailAccount.accountId,
-		userId: user.id,
 		test: true,
 	})
 

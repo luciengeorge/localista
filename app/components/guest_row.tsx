@@ -6,6 +6,7 @@ import {
 	Clock01Icon,
 	MailRemove02Icon,
 	MinusSignIcon,
+	PencilEdit02Icon,
 } from '@hugeicons/react'
 import {Link, useLoaderData} from '@remix-run/react'
 import {capitalCase} from 'change-case'
@@ -140,12 +141,20 @@ export function GuestRow({
 			<TableCell className="td !text-center">
 				<div className="flex items-center justify-end gap-3">
 					<Link
-						to={serialize({tab, guestId: guest.id})}
-						preventScrollReset
+						to={`/events/${guest.eventId}/guests/${guest.id}${serialize({tab})}`}
 						prefetch="intent"
+						preventScrollReset
 					>
 						<span className="sr-only">view guest details</span>
 						<ArrowExpandIcon className="size-5" />
+					</Link>
+					<Link
+						to={`/events/${guest.eventId}/guests/${guest.id}${serialize({tab, edit: true})}`}
+						prefetch="intent"
+						preventScrollReset
+					>
+						<PencilEdit02Icon className="size-5" />
+						<span className="sr-only">Edit guest</span>
 					</Link>
 					<Button
 						type="button"

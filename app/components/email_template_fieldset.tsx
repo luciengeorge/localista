@@ -15,11 +15,17 @@ import {
 import {Link, useFetcher, useLoaderData} from '@remix-run/react'
 import DragHandle from '@tiptap-pro/extension-drag-handle'
 import {type Editor as TiptapEditor} from '@tiptap/core'
-import {capitalCase} from 'change-case'
+import {camelCase, capitalCase} from 'change-case'
 import {format} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import {convert} from 'html-to-text'
-import {useCallback, useEffect, useMemo, useState} from 'react'
+import {
+	useCallback,
+	useEffect,
+	useMemo,
+	useState,
+	type ReactElement,
+} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {useSpinDelay} from 'spin-delay'
 import {match} from 'ts-pattern'
@@ -32,9 +38,15 @@ import {
 	type action as templatesAction,
 } from '~/routes/events+/$id+/campaign+/$slug'
 import {formatAddress} from '~/utils/event_address'
-import {cn, getEventPublicUrl} from '~/utils/misc'
+import {
+	cn,
+	getEventPublicUrl,
+	parseCustomFieldData,
+	QR_CODE_URL,
+} from '~/utils/misc'
 import {preserveTime} from '~/utils/timepicker'
 import {templatesFetcherKey} from './email_template'
+import {QrCode} from './emails/qr_code'
 import {
 	CalendarField,
 	ErrorList,
@@ -131,9 +143,10 @@ export function EmailTemplateFieldset({
 		})
 	}, [csrfToken, eventId, fetcher, previewText, rawBody.value, subject])
 
-	const data = useMemo(
-		() => ({
+	const variables = useMemo(() => {
+		const data: {[key: string]: string | ReactElement} = {
 			...sampleData,
+			qrCode: <QrCode qrCodeUrl={QR_CODE_URL} />,
 			eventName: event.title,
 			eventDescription: convert(event.description || ''),
 			eventLocation: event.address
@@ -148,18 +161,24 @@ export function EmailTemplateFieldset({
 			eventEndDate: format(event.endDate, 'EEEE, MMMM d, yyyy'),
 			eventStartTime: format(event.startDate, 'hh:mm aaa'),
 			eventEndTime: format(event.endDate, 'hh:mm aaa'),
-		}),
-		[
-			event.address,
-			event.client.slug,
-			event.description,
-			event.endDate,
-			event.externalLandingPageUrl,
-			event.id,
-			event.startDate,
-			event.title,
-		],
-	)
+		}
+		for (const field of event.client.customFields) {
+			data[camelCase(field.name)] =
+				parseCustomFieldData(field)?.value?.toString() ??
+				`[${camelCase(field.name)}]`
+		}
+		return data
+	}, [
+		event.address,
+		event.client.customFields,
+		event.client.slug,
+		event.description,
+		event.endDate,
+		event.externalLandingPageUrl,
+		event.id,
+		event.startDate,
+		event.title,
+	])
 
 	const onSelectedDate = useCallback(
 		(
@@ -186,9 +205,10 @@ export function EmailTemplateFieldset({
 
 	useEffect(() => {
 		const maily = new Maily(JSON.parse(rawBody.value ?? '{}'))
-		maily.setVariableValues(data)
+		// @ts-expect-error
+		maily.setVariableValues(variables)
 		maily.render().then(setPreviewHtml)
-	}, [data, editor?.commands, rawBody.value])
+	}, [variables, editor?.commands, rawBody.value])
 
 	return (
 		<div className="grow">
@@ -197,23 +217,23 @@ export function EmailTemplateFieldset({
 			<input {...getInputProps(fields.eventId, {type: 'hidden'})} />
 			<input
 				{...getInputProps(fields.body, {type: 'hidden'})}
-				defaultValue={body.value}
+				value={body.value}
 			/>
 			<input
 				{...getInputProps(fields.rawBody, {type: 'hidden'})}
-				defaultValue={rawBody.value}
+				value={rawBody.value}
 			/>
 			<input
 				{...getInputProps(fields.timeRelation, {type: 'hidden'})}
-				defaultValue={timeRelation.value}
+				value={timeRelation.value}
 			/>
 			<input
 				{...getInputProps(fields.relativeness, {type: 'hidden'})}
-				defaultValue={relativeness.value}
+				value={relativeness.value}
 			/>
 			<input
 				{...getInputProps(fields.reference, {type: 'hidden'})}
-				defaultValue={reference.value}
+				value={reference.value}
 			/>
 			<input {...getInputProps(fields.days, {type: 'hidden'})} />
 
@@ -244,13 +264,13 @@ export function EmailTemplateFieldset({
 							</div>
 							<iframe
 								srcDoc={previewHtml}
-								className="w-full h-full border rounded-lg"
+								className="w-full h-full border rounded-lg min-h-[500px]"
 								title="preview-html"
 							/>
 						</DialogContent>
 					</Dialog>
 				</div>
-				<TemplateVariables variables={sampleData} />
+				<TemplateVariables variables={variables} />
 			</div>
 
 			<div className="mt-3">
@@ -373,7 +393,8 @@ export function EmailTemplateFieldset({
 						...getInputProps(fields.subject, {
 							type: 'text',
 						}),
-						className: 'bg-white focus:bg-accent border-0 shadow-none',
+						className:
+							'bg-white focus:bg-accent border-0 focus:border shadow-none',
 						placeholder: 'Subject line',
 						onChange: e => setSubject(e.target.value),
 					}}
@@ -409,7 +430,8 @@ export function EmailTemplateFieldset({
 						...getInputProps(fields.previewText, {
 							type: 'text',
 						}),
-						className: 'bg-white focus:bg-accent border-0 shadow-none',
+						className:
+							'bg-white focus:bg-accent border-0 focus:border shadow-none',
 						placeholder: 'Preview text',
 						onChange: e => setPreviewText(e.target.value),
 					}}
@@ -437,7 +459,9 @@ export function EmailTemplateFieldset({
 				/>
 			</div>
 			<Editor
-				contentJson={JSON.parse(rawBody.value ?? '{}')}
+				contentJson={JSON.parse(
+					rawBody.value ?? JSON.stringify({type: 'doc', content: {}}),
+				)}
 				extensions={[DragHandle /* QrPlaceholder */]}
 				// slashCommands={[QR_CODE_SLASH_COMMAND]}
 				onCreate={setEditor}
@@ -450,9 +474,9 @@ export function EmailTemplateFieldset({
 					wrapClassName:
 						'w-full min-h-20 [&>div]:h-full [&>div]:border-0 [&>div]:px-0',
 				}}
-				variables={Object.keys(data).map(name => ({
+				variables={Object.keys(variables).map(name => ({
 					name,
-					required: name === 'eventLink',
+					required: false,
 				}))}
 			/>
 			{!editor ? <Skeleton className="w-full h-20 mt-4" /> : null}

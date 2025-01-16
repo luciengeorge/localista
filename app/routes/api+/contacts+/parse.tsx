@@ -78,7 +78,7 @@ async function parseCSV(
 export async function loader({request}: LoaderFunctionArgs) {
 	await requireUser(request)
 
-	return redirect('/contacts/import')
+	return redirect('/import')
 }
 
 export async function action({request}: ActionFunctionArgs) {

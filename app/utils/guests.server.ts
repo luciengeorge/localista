@@ -1,6 +1,7 @@
 import {Rsvp} from '@prisma/client'
 import {type z} from 'zod'
 import {TabsSchema} from '~/routes/events+/$id+/guests'
+import {ContactSchema} from '~/routes/import'
 import {prisma} from './db.server'
 
 export async function getGuests({
@@ -12,15 +13,16 @@ export async function getGuests({
 	searchQuery?: string | null
 	tab?: z.infer<typeof TabsSchema>
 }) {
+	const query = searchQuery?.split(' ').join(' & ')
 	const filter = {
-		...(searchQuery
+		...(query
 			? {
 					contact: {
 						OR: [
-							{firstName: {search: searchQuery}},
-							{lastName: {search: searchQuery}},
-							{email: {search: searchQuery}},
-							{instagramHandle: {search: searchQuery}},
+							{firstName: {search: query}},
+							{lastName: {search: query}},
+							{email: {search: query}},
+							{instagramHandle: {search: query}},
 						],
 					},
 				}
@@ -170,4 +172,42 @@ export async function getGuests({
 		checkedInCount,
 		checkedOutCount,
 	}
+}
+
+export async function getGuestlistFieldInfos(eventId: string) {
+	const event = await prisma.event.findUnique({
+		where: {id: eventId},
+		select: {
+			client: {
+				select: {
+					customFields: {
+						select: {
+							name: true,
+						},
+					},
+				},
+			},
+			guestlistHiddenFields: true,
+		},
+	})
+
+	if (!event) throw new Error('Event not found')
+
+	const hiddenFieldNames = event.guestlistHiddenFields
+
+	const baseFieldNames = Object.keys(ContactSchema.shape)
+	const baseFields = baseFieldNames.map(f => ({
+		name: f,
+		hidden: hiddenFieldNames.includes(f),
+		custom: false,
+	}))
+
+	const customFieldNames = (event.client.customFields ?? []).map(f => f.name)
+	const customFields = customFieldNames.map(f => ({
+		name: f,
+		hidden: hiddenFieldNames.includes(f),
+		custom: true,
+	}))
+
+	return [...baseFields, ...customFields]
 }

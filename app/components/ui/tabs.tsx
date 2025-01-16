@@ -1,5 +1,5 @@
 import * as TabsPrimitive from '@radix-ui/react-tabs'
-import {LinkProps} from '@remix-run/react'
+import {type LinkProps} from '@remix-run/react'
 import * as React from 'react'
 import {Link} from 'react-router-dom'
 import {cn} from '~/utils/misc'
@@ -11,7 +11,7 @@ const TabsList = React.forwardRef<
 	React.ElementRef<typeof TabsPrimitive.List>,
 	React.ComponentPropsWithoutRef<typeof TabsPrimitive.List>
 >(({className, ...props}, ref) => (
-	<ScrollArea dir="ltr">
+	<ScrollArea dir="ltr" className="w-full">
 		<TabsPrimitive.List
 			ref={ref}
 			className={cn(

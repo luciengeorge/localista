@@ -10,7 +10,7 @@ import {useCallback, useState} from 'react'
 import {parsePhoneNumber} from 'react-phone-number-input'
 import {match} from 'ts-pattern'
 import {type action as createCustomTagAction} from '~/routes/api+/contacts+/$id.contactTags'
-import {serialize} from '~/routes/contacts+'
+import {serialize} from '~/routes/contacts'
 import {type EditableContact} from '~/routes/contacts+/__contact_form'
 import {cn} from '~/utils/misc'
 import {ChannelForm} from './channel_form'
@@ -43,12 +43,14 @@ export function ContactRow({
 	visibleColumns,
 	selectedContactIds,
 	setSelectedContactIds,
+	query,
 }: {
 	contact: EditableContact
 	page?: number
 	visibleColumns: string[]
 	selectedContactIds: string[]
 	setSelectedContactIds: React.Dispatch<React.SetStateAction<string[]>>
+	query: string | null
 }) {
 	const customFields = contact.client.customFields
 	const [open, setOpen] = useState(false)
@@ -179,14 +181,14 @@ export function ContactRow({
 							'size-5 !p-0 text-secondary-700 hover:text-primary justify-center',
 						)}
 						prefetch="intent"
-						to={serialize({contactId: contact.id, page})}
+						to={`/contacts/${contact.id}${serialize({page, q: query})}`}
 						preventScrollReset
 					>
 						<span className="sr-only">View</span>
 						<ArrowExpandIcon className="w-full h-full" />
 					</Link>
 					<Link
-						to={serialize({contactId: contact.id, page, edit: true})}
+						to={`/contacts/${contact.id}${serialize({page, edit: true, q: query})}`}
 						prefetch="intent"
 						preventScrollReset
 					>

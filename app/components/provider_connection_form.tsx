@@ -9,11 +9,15 @@ export const INSTAGRAM_PROVIDER_NAME = 'instagram'
 export const EMAIL_PROVIDER_NAME = 'email'
 export const FRAMER_PROVIDER_NAME = 'framer'
 export const CUSTOMER_IO_PROVIDER_NAME = 'customerio'
+export const SALESFORCE_PROVIDER_NAME = 'salesforce'
+export const HUBSPOT_PROVIDER_NAME = 'hubspot'
 
 export const providerNames = [
 	INSTAGRAM_PROVIDER_NAME,
 	EMAIL_PROVIDER_NAME,
 	CUSTOMER_IO_PROVIDER_NAME,
+	SALESFORCE_PROVIDER_NAME,
+	HUBSPOT_PROVIDER_NAME,
 ] as const
 export const ProviderNameSchema = z.enum(providerNames)
 export type ProviderName = z.infer<typeof ProviderNameSchema>
@@ -22,6 +26,8 @@ export const providerLabels: Record<ProviderName, string> = {
 	[INSTAGRAM_PROVIDER_NAME]: 'Instagram',
 	[EMAIL_PROVIDER_NAME]: 'Email',
 	[CUSTOMER_IO_PROVIDER_NAME]: 'Customer.io',
+	[SALESFORCE_PROVIDER_NAME]: 'Salesforce',
+	[HUBSPOT_PROVIDER_NAME]: 'Hubspot',
 } as const
 
 export function ProviderConnectionForm({

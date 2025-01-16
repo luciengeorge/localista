@@ -10,6 +10,7 @@ import {AtIcon} from '@hugeicons/react'
 import {
 	Channel,
 	CustomFieldDataType,
+	Prisma,
 	type Contact,
 	type ContactCustomField,
 	type ContactImage,
@@ -19,27 +20,25 @@ import {
 	type Tag,
 } from '@prisma/client'
 import {type ActionFunctionArgs} from '@remix-run/node'
-import {
-	Link,
-	data,
-	useFetcher,
-	useLocation,
-	useNavigate,
-	useParams,
-} from '@remix-run/react'
+import {Link, data, useLocation, useParams} from '@remix-run/react'
 import {AnimatePresence, motion} from 'framer-motion'
 import {ParseError, parsePhoneNumber} from 'libphonenumber-js/min'
 import {parseAsBoolean, useQueryState} from 'nuqs'
-import {useEffect, useId} from 'react'
+import {useEffect, useState} from 'react'
 import {isValidPhoneNumber} from 'react-phone-number-input'
 import 'react-phone-number-input/style.css'
+import {useSpinDelay} from 'spin-delay'
+
+import pluralize from 'pluralize'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
-import {useSpinDelay} from 'spin-delay'
 import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
-import {ContactAvatar} from '~/components/contact_avatar'
 import {ContactCustomFieldFieldset} from '~/components/contact_custom_field_fieldset'
+import {
+	ContactTextScanner,
+	type ParseTextMatch,
+} from '~/components/contact_text_scanner'
 import {ErrorList, Field, TextareaField} from '~/components/forms'
 import {InputErrorWrapper} from '~/components/input_error_wrapper'
 import {Label} from '~/components/label'
@@ -56,24 +55,32 @@ import {
 import {Separator} from '~/components/ui/separator'
 import {SheetFooter} from '~/components/ui/sheet'
 import {Switch} from '~/components/ui/switch'
-import {CustomFieldFormDataSchema} from '~/routes/customFields+'
-import {serialize as guestSerialize} from '~/routes/events+/$id+/guests'
+import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
+import {PROD_DOMAIN} from '~/root'
+import {type LoaderReturnType as LoaderReturnTypeGuest} from '~/routes/events+/$id+/guests+/$guestId'
 import {captureError} from '~/utils/appsignal.client'
 import {setAppsignalError} from '~/utils/appsignal.server'
 import {requireUser} from '~/utils/auth.server'
 import {EmailSchema, NameSchema} from '~/utils/auth_schemas'
-import {createToastHeaders} from '~/utils/cookies/toast.server'
+import {
+	createToastHeaders,
+	redirectWithToast,
+} from '~/utils/cookies/toast.server'
+import {CustomFieldFormDataSchema} from '~/utils/customFields/schemas'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {
 	cn,
 	formatDateString,
 	getEnumValues,
+	getReferrerRoute,
+	isFieldHidden,
 	isObjectEmpty,
 	mapCustomFieldData,
 	parseCustomFieldData,
 } from '~/utils/misc'
-import {serialize} from '.'
+import {getData} from '~/utils/response.server'
+import {serialize} from '../contacts'
 
 export const CustomFieldSchema = z.object({
 	id: z.string(),
@@ -96,7 +103,6 @@ export const ContactFormSchema = z.object({
 	description: z.string().optional(),
 	customFields: z.array(CustomFieldSchema),
 	eventId: z.string().optional(),
-	contactId: z.string().optional(),
 	checkIn: z
 		.string()
 		.optional()
@@ -153,158 +159,172 @@ function getParsedPhoneNumber(phone?: string | null) {
 
 export const action = serverOnly$(async function ({
 	request,
+	params,
 }: ActionFunctionArgs) {
 	const {client} = await requireUser(request)
 	const formData = await validatePostRequest(request)
 
-	const submission = await parseWithZod(formData, {
-		schema: ContactFormSchema.transform(async (data, ctx) => {
-			const event = data.eventId
-				? await prisma.event.findUnique({
-						where: {id: data.eventId, clientId: client.id},
-						select: {id: true, clientId: true},
+	const contactId = params.id
+	try {
+		const submission = await parseWithZod(formData, {
+			schema: ContactFormSchema.transform(async (data, ctx) => {
+				const event = data.eventId
+					? await prisma.event.findUnique({
+							where: {id: data.eventId, clientId: client.id},
+							select: {id: true, clientId: true},
+						})
+					: null
+				if (data.eventId && !event) {
+					ctx.addIssue({
+						path: [''],
+						message: 'Event not found',
+						code: z.ZodIssueCode.custom,
 					})
-				: null
-			if (data.eventId && !event) {
-				ctx.addIssue({
-					path: [''],
-					message: 'Event not found',
-					code: z.ZodIssueCode.custom,
-				})
-				return z.NEVER
-			}
-			const existingContact = data.contactId
-				? await prisma.contact.findUnique({
-						where: {id: data.contactId, clientId: client.id},
-						select: {id: true, email: true, instagramHandle: true},
-					})
-				: await prisma.contact.findFirst({
-						where: {
-							clientId: client.id,
-							OR: [
-								{email: data.email},
-								{
-									instagramHandle: data.instagramHandle || null,
-									NOT: {instagramHandle: null},
-								},
-							],
-						},
-						select: {
-							id: true,
-							email: true,
-							instagramHandle: true,
-						},
-					})
-			if (data.phone && !isValidPhoneNumber(data.phone)) {
-				ctx.addIssue({
-					path: ['phone'],
-					message: 'Invalid phone number',
-					code: z.ZodIssueCode.custom,
-				})
-			}
-			data.customFields.forEach((field, index) => {
-				const customField = field.customField
-				switch (customField.datatype) {
-					case CustomFieldDataType.MONEY: {
-						if (customField.value && !customField.currency) {
-							ctx.addIssue({
-								path: ['customFields', index, 'customField', 'currency'],
-								message: 'Currency is required for money fields.',
-								code: z.ZodIssueCode.custom,
-							})
-							return z.NEVER
-						}
-						if (!customField.value && customField.currency) {
-							ctx.addIssue({
-								path: ['customFields', index, 'customField', 'value'],
-								message: 'Default value is required for money fields.',
-								code: z.ZodIssueCode.custom,
-							})
-							return z.NEVER
-						}
-						break
-					}
-					case CustomFieldDataType.SELECT: {
-						if (
-							customField.possibleValues &&
-							customField.possibleValues.length < 1
-						) {
-							ctx.addIssue({
-								path: ['customFields', index, 'customField', 'possibleValues'],
-								message: 'Select fields require at least one possible value.',
-								code: z.ZodIssueCode.custom,
-							})
-							return z.NEVER
-						}
-						// if (
-						// 	customField.value &&
-						// 	!customField.possibleValues?.find(
-						// 		pv => pv.value === customField.value,
-						// 	)
-						// ) {
-						// 	ctx.addIssue({
-						// 		path: ['customFields', index, 'customField', 'value'],
-						// 		message:
-						// 			'The default value must be one of the possible values.',
-						// 		code: z.ZodIssueCode.custom,
-						// 	})
-						// 	return z.NEVER
-						// }
-						break
-					}
+					return z.NEVER
 				}
-			})
-
-			return {
-				...data,
-				event,
-				description: data.description || '',
-				instagramHandle: data.instagramHandle?.startsWith('@')
-					? data.instagramHandle.substring(1)
-					: data.instagramHandle,
-				id: existingContact?.id || '__new_contact__',
-				customFields: data.customFields
-					.map(customField => {
-						const customFieldData = mapCustomFieldData(customField.customField)
-						return {
-							id: customField.id,
-							contactCustomFieldId: customField.contactCustomFieldId,
-							data: customFieldData,
-						}
+				const existingContact = contactId
+					? await prisma.contact.findUnique({
+							where: {id: contactId, clientId: client.id},
+							select: {id: true, email: true, instagramHandle: true},
+						})
+					: await prisma.contact.findFirst({
+							where: {
+								clientId: client.id,
+								OR: [
+									{email: data.email},
+									{
+										instagramHandle: data.instagramHandle || null,
+										NOT: {instagramHandle: null},
+									},
+								],
+							},
+							select: {
+								id: true,
+								email: true,
+								instagramHandle: true,
+							},
+						})
+				if (data.phone && !isValidPhoneNumber(data.phone)) {
+					ctx.addIssue({
+						path: ['phone'],
+						message: 'Invalid phone number',
+						code: z.ZodIssueCode.custom,
 					})
-					.filter(
-						customField =>
-							!isObjectEmpty(customField.data) && customField.data.value,
-					),
-			}
-		}),
-		async: true,
-	})
+				}
+				data.customFields.forEach((field, index) => {
+					const customField = field.customField
+					switch (customField.datatype) {
+						case CustomFieldDataType.MONEY: {
+							if (customField.value && !customField.currency) {
+								ctx.addIssue({
+									path: ['customFields', index, 'customField', 'currency'],
+									message: 'Currency is required for money fields.',
+									code: z.ZodIssueCode.custom,
+								})
+								return z.NEVER
+							}
+							if (!customField.value && customField.currency) {
+								ctx.addIssue({
+									path: ['customFields', index, 'customField', 'value'],
+									message: 'Default value is required for money fields.',
+									code: z.ZodIssueCode.custom,
+								})
+								return z.NEVER
+							}
+							break
+						}
+						case CustomFieldDataType.SELECT: {
+							if (
+								customField.possibleValues &&
+								customField.possibleValues.length < 1
+							) {
+								ctx.addIssue({
+									path: [
+										'customFields',
+										index,
+										'customField',
+										'possibleValues',
+									],
+									message: 'Select fields require at least one possible value.',
+									code: z.ZodIssueCode.custom,
+								})
+								return z.NEVER
+							}
+							// if (
+							// 	customField.value &&
+							// 	!customField.possibleValues?.find(
+							// 		pv => pv.value === customField.value,
+							// 	)
+							// ) {
+							// 	ctx.addIssue({
+							// 		path: ['customFields', index, 'customField', 'value'],
+							// 		message:
+							// 			'The default value must be one of the possible values.',
+							// 		code: z.ZodIssueCode.custom,
+							// 	})
+							// 	return z.NEVER
+							// }
+							break
+						}
+					}
+				})
 
-	if (submission.status !== 'success') {
-		return data(
-			{
+				return {
+					...data,
+					event,
+					description: data.description || '',
+					instagramHandle: data.instagramHandle?.startsWith('@')
+						? data.instagramHandle.substring(1)
+						: data.instagramHandle,
+					id: existingContact?.id || '__new_contact__',
+					customFields: data.customFields
+						.map(customField => {
+							const customFieldData = mapCustomFieldData(
+								customField.customField,
+							)
+							return {
+								id: customField.id,
+								contactCustomFieldId: customField.contactCustomFieldId,
+								data: customFieldData,
+							}
+						})
+						.filter(
+							customField =>
+								!isObjectEmpty(customField.data) && customField.data?.value,
+						),
+				}
+			}),
+			async: true,
+		})
+
+		if (submission.status !== 'success') {
+			return await getData({
 				status: 'error',
+				statusCode: 400,
 				result: submission.reply(),
-			} as const,
-			{
-				status: submission.status === 'error' ? 400 : 200,
-			},
-		)
-	}
-	const {
-		id,
-		customFields,
-		eventId,
-		contactId,
-		event,
-		checkIn: shouldCheckIn,
-		...rest
-	} = submission.value
-	await prisma
-		.$transaction(async tx => {
-			const contact = await tx.contact
-				.upsert({
+				toast: {
+					description: 'Invalid data',
+				},
+			} as const)
+		}
+
+		const {
+			id,
+			customFields,
+			eventId,
+			event,
+			checkIn: shouldCheckIn,
+			...rest
+		} = submission.value
+
+		const {
+			status: prismaStatus,
+			error: prismaError,
+			prismaContactId,
+			guestId,
+		} = await prisma.$transaction(async tx => {
+			try {
+				const contact = await tx.contact.upsert({
 					where:
 						id === '__new_contact__'
 							? {clientId_email: {clientId: client.id, email: rest.email}}
@@ -319,127 +339,151 @@ export const action = serverOnly$(async function ({
 						preferredCommunicationChannel: true,
 					},
 				})
-				.catch(async e => {
-					throw data({status: 'error', result: submission.reply()} as const, {
-						status: 500,
-						headers: await createToastHeaders({
-							status: 'error',
-							description: e.message,
-							title: 'Error',
-						}),
-					})
-				})
 
-			if (contact?.id && event?.id) {
-				const guest = await tx.guest.upsert({
-					where: {
-						eventId_contactId: {
-							eventId: event.id,
-							contactId: contact.id,
-						},
-					},
-					create: {
-						contactId: contact.id,
-						eventId: event.id,
-						channel: Channel.EMAIL,
-					},
-					update: {
-						channel: Channel.EMAIL,
-					},
-					select: {
-						id: true,
-						eventCheckIns: {select: {checkedInAt: true, checkedOutAt: true}},
-					},
-				})
-				const existingCheckIn = shouldCheckIn
-					? guest.eventCheckIns.find(
-							checkIn => checkIn.checkedInAt && !checkIn.checkedOutAt,
-						)
-					: null
-				if (shouldCheckIn && !existingCheckIn) {
-					await tx.eventCheckIn.create({
-						data: {
-							guestId: guest.id,
-							eventId: event.id,
-							checkedInAt: new Date(),
-							checkedOutAt: null,
-						},
-					})
-				}
-			}
-
-			await Promise.all(
-				customFields.map(customField => {
-					return tx.contactCustomField.upsert({
+				let guestId: string | null = null
+				if (contact?.id && event?.id) {
+					const guest = await tx.guest.upsert({
 						where: {
-							id:
-								customField.contactCustomFieldId ||
-								'__new_contact_custom_field__',
+							eventId_contactId: {
+								eventId: event.id,
+								contactId: contact.id,
+							},
 						},
 						create: {
-							customFieldId: customField.id,
-							data: customField.data,
-							contactId: id,
+							contactId: contact.id,
+							eventId: event.id,
+							channel: Channel.EMAIL,
 						},
 						update: {
-							customFieldId: customField.id,
-							data: customField.data,
+							channel: Channel.EMAIL,
+						},
+						select: {
+							id: true,
+							eventCheckIns: {
+								select: {checkedInAt: true, checkedOutAt: true},
+							},
 						},
 					})
-				}),
-			)
+					guestId = guest.id
+					const existingCheckIn = shouldCheckIn
+						? guest.eventCheckIns.find(
+								checkIn => checkIn.checkedInAt && !checkIn.checkedOutAt,
+							)
+						: null
+					if (shouldCheckIn && !existingCheckIn) {
+						await tx.eventCheckIn.create({
+							data: {
+								guestId: guest.id,
+								eventId: event.id,
+								checkedInAt: new Date(),
+								checkedOutAt: null,
+							},
+						})
+					}
+				}
+				await Promise.all(
+					customFields.map(customField => {
+						return tx.contactCustomField.upsert({
+							where: {
+								customFieldId_contactId: {
+									customFieldId: customField.id,
+									contactId: contact.id,
+								},
+							},
+							create: {
+								customFieldId: customField.id,
+								data: customField.data,
+								contactId: contact.id,
+							},
+							update: {
+								data: customField.data,
+							},
+						})
+					}),
+				)
+				return {prismaContactId: contact.id, guestId, status: 'success'}
+			} catch (error) {
+				if (
+					error instanceof Prisma.PrismaClientKnownRequestError ||
+					error instanceof Error
+				) {
+					return {prismaContactId: null, status: 'error', error}
+				}
+				setAppsignalError(error)
+				throw error
+			}
 		})
-		.catch(async e => {
-			setAppsignalError(e)
-			throw data({status: 'error', result: submission.reply()} as const, {
+
+		if (prismaStatus !== 'success') {
+			console.error(prismaError?.message)
+			return data({status: 'error', result: submission.reply()} as const, {
 				status: 500,
 				headers: await createToastHeaders({
 					status: 'error',
-					description: e.message || 'An error occurred',
+					description: prismaError?.message ?? '',
 					title: 'Error',
 				}),
 			})
-		})
+		}
 
-	return data(
-		{
+		const createMode = id === '__new_contact__'
+		const referrerRoute = getReferrerRoute(request)
+		const referrerUrl = referrerRoute
+			? new URL(
+					referrerRoute,
+					process.env.NODE_ENV === 'production'
+						? PROD_DOMAIN
+						: 'http://localhost:3000',
+				)
+			: null
+		const pathname = referrerUrl?.pathname
+		const redirectPathname = pathname?.includes('/guests')
+			? `/events/${eventId}/guests/${guestId}`
+			: `/contacts/${prismaContactId}`
+		const searchParams = referrerUrl?.searchParams
+		searchParams?.delete('edit')
+		let redirectUrl = [pathname, searchParams?.toString()]
+			.filter(Boolean)
+			.join('?')
+		redirectUrl = [redirectPathname, searchParams?.toString()]
+			.filter(Boolean)
+			.join('?')
+		return await redirectWithToast(redirectUrl, {
 			status: 'success',
-			result: submission.value,
-		} as const,
-		{
-			status: 200,
-			headers: await createToastHeaders({
-				status: 'success',
-				description: `${event?.id ? 'Guest' : 'Contact'} ${id === '__new_contact__' ? 'created' : 'updated'}  successfully`,
-			}),
-		},
-	)
+			description: `${event?.id ? 'Guest' : 'Contact'} ${createMode ? 'created' : 'updated'}  successfully`,
+		})
+	} catch (error) {
+		setAppsignalError(error)
+		return await getData({
+			status: 'error',
+			statusCode: 500,
+		} as const)
+	}
 })
 
 export function ContactForm({
 	contact,
 	clientCustomFields,
 	minimal = false,
+	guestListFieldInfos = [],
 }: {
 	contact?: EditableContact
 	clientCustomFields?: EditableContact['client']['customFields']
 	minimal?: boolean
+	guestListFieldInfos?: LoaderReturnTypeGuest['guestListFieldInfos']
 }) {
-	const key = useId()
-	const fetcher = useFetcher<typeof action>({key})
+	const fetcher = useAsyncFetcher<typeof action>()
 	const phone = getParsedPhoneNumber(contact?.phone)
 	const {pathname} = useLocation()
 	const isGuest = pathname.includes('guests')
 	const params = useParams()
-	const eventId = params.id
+	const eventId = isGuest ? params.id : undefined
 	const [newParam] = useQueryState('new', parseAsBoolean)
-	const [guestIdParam] = useQueryState('guestId')
-	const [tabParam] = useQueryState('tab')
 	const [contactIdParam] = useQueryState('contactId')
-	const [detailsTabParam] = useQueryState('detailsTab')
 	const [query] = useQueryState('q')
+	const customFields = contact?.client?.customFields || clientCustomFields
 	const [form, fields] = useForm({
-		id: contact?.id ? `contact-${contact.id}` : 'contact-new',
+		id: contact?.id ? `edit-contact-${contact.id}` : 'new-contact',
 		constraint: getZodConstraint(ContactFormSchema),
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: ContactFormSchema})
@@ -447,7 +491,6 @@ export function ContactForm({
 		lastResult:
 			fetcher.data?.status === 'error' ? fetcher.data.result : undefined,
 		defaultValue: {
-			contactId: contact?.id,
 			preferredCommunicationChannel:
 				contact?.preferredCommunicationChannel || Channel.EMAIL,
 			email: contact?.email,
@@ -460,94 +503,120 @@ export function ContactForm({
 				? contact.instagramHandle.substring(1)
 				: contact?.instagramHandle,
 			customFields:
-				(contact?.client?.customFields || clientCustomFields)?.map(
-					customField => {
-						const contactCustomField = customField.contactCustomFields?.find(
-							contactCustomFieldData =>
-								contactCustomFieldData.contactId === contact?.id,
-						)
-						const contactCustomFieldData = parseCustomFieldData({
+				customFields?.map(customField => {
+					const contactCustomField = customField.contactCustomFields?.find(
+						contactCustomFieldData =>
+							contactCustomFieldData.contactId === contact?.id,
+					)
+					const contactCustomFieldData = parseCustomFieldData({
+						datatype: customField.datatype,
+						defaultData: contact?.id
+							? isObjectEmpty(contactCustomField?.data)
+								? customField.defaultData
+								: contactCustomField?.data || {}
+							: customField.defaultData,
+					})
+					const customFieldData = parseCustomFieldData(customField)
+					return {
+						id: customField.id,
+						contactCustomFieldId: contactCustomField?.id,
+						label: customField.label,
+						customField: {
+							value:
+								contactCustomFieldData.datatype === CustomFieldDataType.DATETIME
+									? contactCustomFieldData.value?.slice(0, 16)
+									: contactCustomFieldData.value?.toString(),
 							datatype: customField.datatype,
-							defaultData: contact?.id
-								? isObjectEmpty(contactCustomField?.data)
-									? customField.defaultData
-									: contactCustomField?.data || {}
-								: customField.defaultData,
-						})
-						const customFieldData = parseCustomFieldData(customField)
-						return {
-							id: customField.id,
-							contactCustomFieldId: contactCustomField?.id,
-							label: customField.label,
-							customField: {
-								value:
-									contactCustomFieldData.datatype ===
-									CustomFieldDataType.DATETIME
-										? contactCustomFieldData.value?.slice(0, 16)
-										: contactCustomFieldData.value?.toString(),
-								datatype: customField.datatype,
-								...(contactCustomFieldData.datatype ===
-								CustomFieldDataType.MONEY
-									? {currency: contactCustomFieldData.currency}
-									: {}),
-								...(customFieldData.datatype === CustomFieldDataType.SELECT
-									? {possibleValues: customFieldData.possibleValues}
-									: {}),
-							},
-						}
-					},
-				) || [],
+							...(contactCustomFieldData.datatype === CustomFieldDataType.MONEY
+								? {currency: contactCustomFieldData.currency}
+								: {}),
+							...(customFieldData.datatype === CustomFieldDataType.SELECT
+								? {possibleValues: customFieldData.possibleValues}
+								: {}),
+						},
+					}
+				}) || [],
 			eventId,
 		},
 	})
 
-	const isPending =
-		fetcher.state !== 'idle' &&
-		(fetcher.formAction === '/api/contacts/new' ||
-			fetcher.formAction === `/api/contacts/${contact?.id}/edit`)
+	const isPending = fetcher.state !== 'idle'
 	const isLoading = useSpinDelay(isPending)
-	const navigate = useNavigate()
 	const channelValues = getEnumValues(Channel)
 	const phoneField = useInputControl(fields.phone)
 	const preferredCommunicationChannelField = useInputControl(
 		fields.preferredCommunicationChannel,
 	)
 	const checkInField = useInputControl(fields.checkIn)
-	const customFields = fields.customFields.getFieldList()
+	const customFieldsFieldList = fields.customFields.getFieldList()
+
+	const [fieldsAutoFilledCount, setFieldsAutoFilledCount] = useState(0)
 
 	useEffect(() => {
-		if (fetcher.state === 'idle' && fetcher.data?.status === 'success') {
-			if (isGuest) {
-				navigate(
-					guestSerialize({
-						tab: tabParam,
-						guestId: guestIdParam,
-						detailsTab: detailsTabParam,
-						q: query,
-					}),
-				)
-			} else {
-				navigate(
-					newParam
-						? serialize({})
-						: serialize({contactId: contactIdParam, edit: null}),
-				)
+		const listener = (e: Event) => {
+			const target = e.target as HTMLInputElement | HTMLTextAreaElement
+			if (target.classList.contains('animate-border-pulse-green')) {
+				target.classList.remove('border', 'animate-border-pulse-green')
+				setFieldsAutoFilledCount(count => Math.max(count - 1, 0))
 			}
-			fetcher.submit({}, {action: '/api/fetcher/reset', method: 'POST'})
 		}
-	}, [
-		contactIdParam,
-		detailsTabParam,
-		fetcher,
-		fetcher.data?.status,
-		fetcher.state,
-		guestIdParam,
-		isGuest,
-		navigate,
-		newParam,
-		query,
-		tabParam,
-	])
+
+		const inputs = document.querySelectorAll(
+			`#${form.id} input, #${form.id} textarea`,
+		)
+
+		inputs.forEach(i => {
+			i.addEventListener('change', listener)
+		})
+
+		return () => {
+			inputs.forEach(i => {
+				i.removeEventListener('change', listener)
+			})
+		}
+	}, [form])
+
+	function populateFormFromMatches(matches: ParseTextMatch[]) {
+		let localFieldAutoFilledCount = fieldsAutoFilledCount
+		const customFieldIdLabels = customFieldsFieldList.map(cf => {
+			const fieldMeta = cf.getFieldset()
+			return {
+				id: cf.id,
+				label: fieldMeta.label.value ?? '',
+			}
+		})
+		matches.forEach(match => {
+			const fieldNameAsKey = match.fieldName as keyof typeof fields
+
+			const matchingFieldId = match.customFieldId
+				? customFieldIdLabels.find(
+						cf => cf.label.toLowerCase() === match.fieldName,
+					)?.id
+				: fields[fieldNameAsKey]?.id
+
+			if (matchingFieldId) {
+				const input = document.getElementById(
+					match.customFieldId
+						? `${matchingFieldId}.customField.value`
+						: matchingFieldId,
+				) as (HTMLInputElement | HTMLTextAreaElement) | null
+
+				if (input) {
+					if (match.fieldName === 'phone') {
+						phoneField.change(match.value)
+					} else {
+						input.value = match.value
+					}
+
+					if (!input.classList.contains('animate-border-pulse-green')) {
+						input.classList.add('border', 'animate-border-pulse-green')
+						localFieldAutoFilledCount++
+					}
+				}
+			}
+		})
+		setFieldsAutoFilledCount(localFieldAutoFilledCount)
+	}
 
 	return (
 		<fetcher.Form
@@ -556,11 +625,11 @@ export function ContactForm({
 				contact?.id ? `/api/contacts/${contact.id}/edit` : '/api/contacts/new'
 			}
 			{...getFormProps(form)}
-			className="flex flex-col h-full"
+			className="flex flex-col grow overflow-y-auto"
 		>
+			<AuthenticityTokenInput />
+			<HoneypotInputs />
 			<div className="grow overflow-y-auto px-1">
-				<AuthenticityTokenInput />
-				<HoneypotInputs />
 				<input
 					{...getInputProps(fields.preferredCommunicationChannel, {
 						type: 'hidden',
@@ -572,81 +641,97 @@ export function ContactForm({
 						defaultValue={eventId}
 					/>
 				) : null}
-				{contact?.id ? (
-					<input
-						{...getInputProps(fields.contactId, {type: 'hidden'})}
-						defaultValue={contact.id}
-					/>
-				) : null}
-				{minimal ? null : (
-					<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
-						<div className="order-2 md:order-1">
-							<Label htmlFor={fields.preferredCommunicationChannel.id}>
-								Preferred Communication Channel
-							</Label>
-							<div className="mt-2">
-								<Select
-									onValueChange={preferredCommunicationChannelField.change}
-									value={preferredCommunicationChannelField.value}
-								>
-									<SelectTrigger
-										className={cn({
-											'!bg-[#b1d599] !border-[#62b02f] !outline-none !ring-0':
-												preferredCommunicationChannelField.value ===
-												Channel.WHATSAPP,
-											'!bg-[#f1ad93] !border-[#d25000] !outline-none !ring-0':
-												preferredCommunicationChannelField.value ===
-												Channel.EMAIL,
-											'!bg-[#eaaccd] !border-[#ca87b4] !outline-none !ring-0':
-												preferredCommunicationChannelField.value ===
-												Channel.INSTAGRAM,
-											'!bg-[#2aa8eb] !border-[#2a54eb] !outline-none !ring-0':
-												preferredCommunicationChannelField.value ===
-												Channel.TELEGRAM,
-											'!bg-[#6faed9] !border-[#0b66c2] !outline-none !ring-0':
-												preferredCommunicationChannelField.value ===
-												Channel.LINKEDIN,
-										})}
+				<div
+					className={cn(
+						'flex w-full items-center',
+						minimal ? 'justify-end' : 'justify-between',
+					)}
+				>
+					{minimal || isFieldHidden(guestListFieldInfos, 'channel') ? null : (
+						<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
+							<div className="order-2 md:order-1">
+								<Label htmlFor={fields.preferredCommunicationChannel.id}>
+									Preferred Communication Channel
+								</Label>
+								<div className="mt-2">
+									<Select
+										onValueChange={preferredCommunicationChannelField.change}
+										value={preferredCommunicationChannelField.value}
 									>
-										<SelectValue placeholder="Select a verified email to display" />
-									</SelectTrigger>
-									<SelectContent>
-										{channelValues.map(channel => (
-											<SelectItem
-												className="text-secondary-950 group"
-												value={channel}
-												key={channel}
-											>
-												<div className="flex items-center gap-4">
-													<div
-														className={cn('size-4 rounded-full', {
-															'bg-[#62b02f]': channel === Channel.WHATSAPP,
-															'bg-[#d25000]': channel === Channel.EMAIL,
-															'bg-[#ca87b4]': channel === Channel.INSTAGRAM,
-															'bg-[#2a54eb]': channel === Channel.TELEGRAM,
-															'bg-[#0b66c2]': channel === Channel.LINKEDIN,
-														})}
-													/>{' '}
-													<span className="text-secondary-950">{channel}</span>
-												</div>
-											</SelectItem>
-										))}
-									</SelectContent>
-								</Select>
+										<SelectTrigger
+											className={cn({
+												'!bg-[#62b02f]/30 !border-[#62b02f] [&_svg]:fill-[#62b02f] [&_svg]:!opacity-100 !outline-none !ring-0':
+													preferredCommunicationChannelField.value ===
+													Channel.WHATSAPP,
+												'!bg-[#d25000]/30 !border-[#d25000] [&_path]:fill-[#d25000] [&_svg]:!opacity-100 !outline-none !ring-0':
+													preferredCommunicationChannelField.value ===
+													Channel.EMAIL,
+												'!bg-[#ca87b4]/30 !border-[#ca87b4] [&_path]:fill-[#ca87b4] [&_svg]:!opacity-100 !outline-none !ring-0':
+													preferredCommunicationChannelField.value ===
+													Channel.INSTAGRAM,
+												'!bg-[#2a54eb]/30 !border-[#2a54eb] [&_path]:fill-[#2a54eb] [&_svg]:!opacity-100 !outline-none !ring-0':
+													preferredCommunicationChannelField.value ===
+													Channel.TELEGRAM,
+												'!bg-[#0b66c2]/30 !border-[#0b66c2] [&_path]:fill-[#0b66c2] [&_svg]:!opacity-100  !outline-none !ring-0':
+													preferredCommunicationChannelField.value ===
+													Channel.LINKEDIN,
+												'!bg-black/30 !border-black [&_path]:fill-black [&_svg]:!opacity-100 !outline-none !ring-0':
+													preferredCommunicationChannelField.value ===
+													Channel.TWITTER,
+												'!bg-red-600/30 !border-red-600 [&_path]:fill-red-600 [&_svg]:!opacity-100 !outline-none !ring-0':
+													preferredCommunicationChannelField.value ===
+													Channel.SMS,
+											})}
+										>
+											<SelectValue placeholder="Select a channel" />
+										</SelectTrigger>
+										<SelectContent>
+											{channelValues.map(channel => (
+												<SelectItem
+													className="text-secondary-950 group"
+													value={channel}
+													key={channel}
+												>
+													<div className="flex items-center gap-4">
+														<div
+															className={cn('size-4 rounded-full', {
+																'bg-[#62b02f]': channel === Channel.WHATSAPP,
+																'bg-[#d25000]': channel === Channel.EMAIL,
+																'bg-[#ca87b4]': channel === Channel.INSTAGRAM,
+																'bg-[#2a54eb]': channel === Channel.TELEGRAM,
+																'bg-[#0b66c2]': channel === Channel.LINKEDIN,
+																'bg-black': channel === Channel.TWITTER,
+																'bg-red-600': channel === Channel.SMS,
+															})}
+														/>{' '}
+														<span className="text-secondary-950">
+															{channel}
+														</span>
+													</div>
+												</SelectItem>
+											))}
+										</SelectContent>
+									</Select>
+								</div>
+								<InputErrorWrapper>
+									<ErrorList
+										errors={fields.preferredCommunicationChannel.errors}
+									/>
+								</InputErrorWrapper>
 							</div>
-							<InputErrorWrapper>
-								<ErrorList
-									errors={fields.preferredCommunicationChannel.errors}
-								/>
-							</InputErrorWrapper>
 						</div>
-						<div className="flex items-center justify-center order-1 md:order-2">
-							{contact ? (
-								<ContactAvatar contact={contact} className="size-20" />
-							) : null}
-						</div>
-					</div>
-				)}
+					)}
+					<ContactTextScanner onMatches={populateFormFromMatches} />
+				</div>
+				{fieldsAutoFilledCount > 0 ? (
+					<p className="text-sm">
+						<span className="text-success">
+							{fieldsAutoFilledCount}{' '}
+							{pluralize('field', fieldsAutoFilledCount)}
+						</span>{' '}
+						auto filled from scan
+					</p>
+				) : null}
 				<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
 					<Field
 						inputProps={{
@@ -673,7 +758,14 @@ export function ContactForm({
 						errors={fields.lastName.errors}
 					/>
 				</div>
-				<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
+				<div
+					className={cn(
+						'grid gap-x-10',
+						isFieldHidden(guestListFieldInfos, fields.phone.name)
+							? 'grid-cols-1'
+							: 'grid-cols-1 md:grid-cols-2',
+					)}
+				>
 					<Field
 						inputProps={{
 							...getInputProps(fields.email, {type: 'text'}),
@@ -686,74 +778,104 @@ export function ContactForm({
 						}}
 						errors={fields.email.errors}
 					/>
-					<div>
-						<div className="min-h-7">
-							<Label htmlFor={fields.phone.id}>Phone</Label>
+					{isFieldHidden(guestListFieldInfos, fields.phone.name) ? null : (
+						<div>
+							<div className="min-h-7">
+								<Label htmlFor={fields.phone.id}>Phone</Label>
+							</div>
+							<PhoneInput
+								{...getInputProps(fields.phone, {type: 'text'})}
+								onChange={phoneField.change}
+								value={phone?.number}
+								placeholder="+1 (702) 123-4567"
+								className="mt-2"
+							/>
+							<InputErrorWrapper>
+								<ErrorList errors={fields.phone.errors} />
+							</InputErrorWrapper>
 						</div>
-						<PhoneInput
-							{...getInputProps(fields.phone, {type: 'text'})}
-							onChange={phoneField.change}
-							value={phone?.number}
-							placeholder="+1 (702) 123-4567"
-							className="mt-2"
-						/>
-						<InputErrorWrapper>
-							<ErrorList errors={fields.phone.errors} />
-						</InputErrorWrapper>
-					</div>
+					)}
 				</div>
 				{minimal ? null : (
 					<>
-						<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
-							<Field
-								inputProps={{
-									...getInputProps(fields.birthdate, {
-										type: 'date',
-									}),
-									placeholder: '1999-01-01',
-								}}
-								labelProps={{
-									htmlFor: fields.birthdate.id,
-									children: 'Birthdate',
-								}}
-								errors={fields.birthdate.errors}
-							/>
-							<Field
-								inputProps={{
-									...getInputProps(fields.instagramHandle, {
-										type: 'text',
-									}),
-								}}
-								labelProps={{
-									htmlFor: fields.instagramHandle.id,
-									children: 'Instagram Handle',
-								}}
-								errors={fields.instagramHandle.errors}
-								prefix={<AtIcon className="size-5 text-primary" />}
-							/>
+						<div
+							className={cn(
+								'grid gap-x-10',
+								isFieldHidden(guestListFieldInfos, fields.birthdate.name) ||
+									isFieldHidden(
+										guestListFieldInfos,
+										fields.instagramHandle.name,
+									)
+									? 'grid-cols-1'
+									: 'grid-cols-1 md:grid-cols-2',
+							)}
+						>
+							{isFieldHidden(
+								guestListFieldInfos,
+								fields.birthdate.name,
+							) ? null : (
+								<Field
+									inputProps={{
+										...getInputProps(fields.birthdate, {
+											type: 'date',
+										}),
+										placeholder: '1999-01-01',
+									}}
+									labelProps={{
+										htmlFor: fields.birthdate.id,
+										children: 'Birthdate',
+									}}
+									errors={fields.birthdate.errors}
+								/>
+							)}
+							{isFieldHidden(
+								guestListFieldInfos,
+								fields.instagramHandle.name,
+							) ? null : (
+								<Field
+									inputProps={{
+										...getInputProps(fields.instagramHandle, {
+											type: 'text',
+										}),
+									}}
+									labelProps={{
+										htmlFor: fields.instagramHandle.id,
+										children: 'Instagram Handle',
+									}}
+									errors={fields.instagramHandle.errors}
+									prefix={<AtIcon className="size-5 text-primary" />}
+								/>
+							)}
 						</div>
-						<TextareaField
-							textareaProps={{
-								...getTextareaProps(fields.description),
-								className: 'resize-none',
-								placeholder: 'Jot something down here...',
-							}}
-							labelProps={{
-								htmlFor: fields.description.id,
-								children: 'Bio',
-							}}
-							errors={fields.description.errors}
-						/>
-						{customFields.length > 0 ? (
+						{isFieldHidden(
+							guestListFieldInfos,
+							fields.description.name,
+						) ? null : (
+							<TextareaField
+								textareaProps={{
+									...getTextareaProps(fields.description),
+									className: 'resize-none',
+									placeholder: 'Jot something down here...',
+								}}
+								labelProps={{
+									htmlFor: fields.description.id,
+									children: 'Bio',
+								}}
+								errors={fields.description.errors}
+							/>
+						)}
+						{customFieldsFieldList.length > 0 ? (
 							<>
 								<Separator className="mb-3" />
 								<h3 className="text-sm text-muted-foreground font-semibold">
 									Custom fields
 								</h3>
-								{customFields.map(customField => (
+								{customFieldsFieldList.map(customField => (
 									<ContactCustomFieldFieldset
 										key={customField.key}
 										config={customField}
+										guestListFieldInfos={guestListFieldInfos}
+										customFields={customFields}
 									/>
 								))}
 							</>
@@ -786,12 +908,7 @@ export function ContactForm({
 							className="inline-flex justify-center items-center rounded-md bg-white px-3 py-2 text-sm font-semibold !text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:col-start-1 sm:mt-0"
 							to={
 								isGuest
-									? guestSerialize({
-											tab: tabParam,
-											guestId: guestIdParam,
-											detailsTab: detailsTabParam,
-											q: query,
-										})
+									? `/events/${eventId}/guests`
 									: newParam
 										? serialize({q: query})
 										: serialize({contactId: contactIdParam, q: query})
@@ -812,7 +929,7 @@ export function ContactForm({
 								: 'primary'
 						}
 					>
-						{contact ? 'Save' : 'Add'} {eventId ? 'guest' : 'contact'}
+						{contact ? 'Save' : 'Add'} {isGuest ? 'guest' : 'contact'}
 						<AnimatePresence>
 							{isLoading ? (
 								<motion.div

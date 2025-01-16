@@ -10,67 +10,10 @@ import {camelCase, capitalCase} from 'change-case'
 import {z} from 'zod'
 import {requireUser} from '~/utils/auth.server'
 import {createToastHeaders} from '~/utils/cookies/toast.server'
+import {CustomFieldFormSchema} from '~/utils/customFields/schemas'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {mapCustomFieldData} from '~/utils/misc'
-
-export const PossibleValueSchema = z.object({
-	value: z.string(),
-})
-
-export const CustomFieldFormDataSchema = z.union(
-	[
-		z.object({
-			datatype: z.literal(CustomFieldDataType.MONEY),
-			value: z.number().optional(),
-			currency: z.string().optional(),
-		}),
-		z.object({
-			datatype: z.literal(CustomFieldDataType.SELECT),
-			value: z.string().optional(),
-			possibleValues: z.array(PossibleValueSchema),
-		}),
-		z.object({
-			datatype: z.literal(CustomFieldDataType.DATETIME),
-			value: z.string().optional(),
-		}),
-		z.object({
-			datatype: z.literal(CustomFieldDataType.EMAIL),
-			value: z.string().email().optional(),
-		}),
-		z.object({
-			datatype: z.literal(CustomFieldDataType.URL),
-			value: z.string().url().optional(),
-		}),
-		z.object({
-			datatype: z.literal(CustomFieldDataType.NUMBER),
-			value: z.number().optional(),
-		}),
-		z.object({
-			datatype: z
-				.literal(CustomFieldDataType.TEXT)
-				.or(z.literal(CustomFieldDataType.PHONE)),
-			value: z.string().optional(),
-		}),
-		z.object({
-			datatype: z.literal(CustomFieldDataType.BOOLEAN),
-			value: z.boolean().optional(),
-		}),
-	],
-	{
-		errorMap: () => {
-			return {
-				message: 'Something went wrong',
-			}
-		},
-	},
-)
-
-export const CustomFieldFormSchema = z.object({
-	label: z.string(),
-	datatype: z.nativeEnum(CustomFieldDataType),
-	customField: CustomFieldFormDataSchema,
-})
 
 export async function loader({request}: LoaderFunctionArgs) {
 	await requireUser(request)

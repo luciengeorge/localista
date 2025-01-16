@@ -14,7 +14,7 @@ const posthogClient = remember('posthog', () => {
 
 function getDistinctId(request: Request) {
 	const cookieString = request.headers.get('Cookie') || ''
-	const projectAPIKey = process.env.POSTHGOG_PROJECT_ID
+	const projectAPIKey = process.env.POSTHOG_PROJECT_ID
 	const cookieName = `ph_${projectAPIKey}_posthog`
 	const cookieMatch = cookieString.match(new RegExp(cookieName + '=([^;]+)'))
 

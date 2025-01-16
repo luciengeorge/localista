@@ -5,9 +5,7 @@ import currency from 'currency.js'
 import {FormattedNumber} from 'react-intl'
 import {parsePhoneNumber} from 'react-phone-number-input'
 import {match} from 'ts-pattern'
-import {z} from 'zod'
 import {type EditableContact} from '~/routes/contacts+/__contact_form'
-import {PossibleValueSchema} from '~/routes/customFields+'
 import {getSymbol} from '~/utils/currencies'
 import {
 	cn,
@@ -16,40 +14,6 @@ import {
 	parseCustomFieldData,
 } from '~/utils/misc'
 import {buttonVariants} from './ui/button'
-
-export const CustomFieldDefaultSchema = z.object({
-	value: z.string().optional(),
-})
-
-export const CustomFieldBooleanSchema = z.object({
-	value: z.boolean().optional(),
-})
-
-export const CustomFieldMoneySchema = z.object({
-	value: z.number().optional(),
-	currency: z.string().optional(),
-})
-
-export const CustomFieldSelectSchema = z.object({
-	value: z.string().optional(),
-	possibleValues: z.array(PossibleValueSchema),
-})
-
-export const CustomFieldDateTimeSchema = z.object({
-	value: z.string().optional(),
-})
-
-export const CustomFieldNumberSchema = z.object({
-	value: z.number().optional(),
-})
-
-export const CustomFieldEmailSchema = z.object({
-	value: z.string().email().optional(),
-})
-
-export const CustomFieldUrlSchema = z.object({
-	value: z.string().url().optional(),
-})
 
 export function CustomField({
 	customField,
@@ -105,6 +69,15 @@ export function CustomField({
 				<MinusSignIcon
 					className={cn('text-gray-400', {'md:mx-auto': center})}
 				/>
+			)
+		})
+		.with({datatype: CustomFieldDataType.SELECT}, ({value}) => {
+			return (
+				value ?? (
+					<MinusSignIcon
+						className={cn('text-gray-400', {'md:mx-auto': center})}
+					/>
+				)
 			)
 		})
 		.with(

@@ -1,20 +1,18 @@
 import {UserAdd01Icon} from '@hugeicons/react'
-import {Await, useLocation} from '@remix-run/react'
-import {Suspense} from 'react'
+import {useLocation} from '@remix-run/react'
 import {ContactForm} from '~/routes/contacts+/__contact_form'
-import {type LoaderReturnType} from '~/routes/contacts+/index'
+import {type LoaderReturnType} from '~/routes/contacts+/new'
 import {SheetHeader, SheetTitle} from './ui/sheet'
-import {Skeleton} from './ui/skeleton'
 
 export function ContactNew({
 	customFields,
 }: {
-	customFields: LoaderReturnType['formCustomFields']
+	customFields: LoaderReturnType['customFields']
 }) {
 	const {pathname} = useLocation()
 
 	return (
-		<div className="w-full h-full flex flex-col">
+		<div className="w-full h-full">
 			<div className="text-left w-full h-full flex flex-col">
 				<div className="sm:flex sm:items-center">
 					<div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-secondary-100 sm:mx-0">
@@ -32,27 +30,7 @@ export function ContactNew({
 					</div>
 				</div>
 
-				<div className="mt-2 grow overflow-y-auto">
-					<Suspense
-						fallback={
-							<div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-								<Skeleton className="w-full h-9 rounded-md" />
-								<Skeleton className="w-full h-9 rounded-md" />
-								<Skeleton className="w-full h-9 rounded-md" />
-								<Skeleton className="w-full h-9 rounded-md" />
-								<Skeleton className="w-full h-9 rounded-md" />
-								<Skeleton className="w-full h-9 rounded-md" />
-								<Skeleton className="w-full col-span-2 h--[60px] rounded-md" />
-							</div>
-						}
-					>
-						<Await resolve={customFields}>
-							{customFields => (
-								<ContactForm clientCustomFields={customFields} />
-							)}
-						</Await>
-					</Suspense>
-				</div>
+				<ContactForm clientCustomFields={customFields} />
 			</div>
 		</div>
 	)

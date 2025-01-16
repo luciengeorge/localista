@@ -1,16 +1,18 @@
 import {Maily, type JSONContent} from '@maily-to/render'
-import {Rsvp, TemplateType} from '@prisma/client'
 import {logger, task} from '@trigger.dev/sdk/v3'
+import {camelCase} from 'change-case'
 import {format} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import {convert} from 'html-to-text'
+import * as QrCode from 'qrcode'
+import {type ReactElement} from 'react'
+import {QrCode as QrCodeComponent} from '~/components/emails/qr_code'
 import {sendAppsignalError} from '~/utils/appsignal.server'
 import {prisma} from '~/utils/db.server'
 import {sendEmail} from '~/utils/email_engine.server'
+import {shouldSkipEmail} from '~/utils/emails/helpers.server'
 import {formatAddress} from '~/utils/event_address'
-import {getEventPublicUrl} from '~/utils/misc'
-import {saveEmailToDbTask} from './save_email_to_db_task'
-
+import {getEventPublicUrl, parseCustomFieldData} from '~/utils/misc'
 type SendEmailTaskPayload = {
 	guestId: string
 	eventId: string
@@ -20,6 +22,9 @@ type SendEmailTaskPayload = {
 
 export const sendEmailTask = task({
 	id: 'send-email',
+	retry: {
+		maxAttempts: 1,
+	},
 	run: async ({
 		guestId,
 		eventId,
@@ -59,6 +64,18 @@ export const sendEmailTask = task({
 								firstName: true,
 								lastName: true,
 								email: true,
+								contactCustomFields: {
+									select: {
+										data: true,
+										customField: {
+											select: {
+												name: true,
+												datatype: true,
+												defaultData: true,
+											},
+										},
+									},
+								},
 							},
 						},
 					},
@@ -135,53 +152,26 @@ export const sendEmailTask = task({
 				},
 			)
 			if (!communication) throw new Error('Communication not found')
-			if (communication.messageId) {
-				logger.info('Communication already has a messageId, skipping email')
-				return
-			}
-			const template = communication?.template
-			if (!template) throw new Error('Template not found')
+			const skipEmail = shouldSkipEmail({
+				guest,
+				event,
+				communication,
+			})
+			if (skipEmail) return
 
-			if (event?.cancelledAt) {
-				logger.info('Event is cancelled, skipping email')
-				return
-			}
-			if (
-				template.type === TemplateType.FOLLOW_UP &&
-				guest.rsvp !== Rsvp.PENDING
-			) {
-				logger.info('Guest already RSVPed, skipping follow-up email')
-				return
-			}
-			if (
-				template.type === TemplateType.REMINDER &&
-				(guest.rsvp === Rsvp.NO || guest.rsvp === Rsvp.PENDING)
-			) {
-				logger.info(
-					'Guest is not attending or has not RSVPed, skipping reminder email',
-				)
-				return
-			}
-			if (
-				template.type === TemplateType.POST_EVENT &&
-				guest.rsvp !== Rsvp.YES
-			) {
-				logger.info('Guest did not attend, skipping post-event email', {
-					guestId: guest.id,
-				})
-				return
-			}
-
+			const template = communication.template
 			const templateBody = (communication.rawBody ||
 				template.rawBody ||
 				{}) as JSONContent
 			const maily = new Maily(templateBody)
 			const startDate = toZonedTime(event.startDate, event.timezone)
 			const endDate = toZonedTime(event.endDate, event.timezone)
-			maily.setVariableValues({
+			const qrCodeUrl = await QrCode.toDataURL(guest.id)
+			const variables: {[key: string]: string | ReactElement} = {
 				firstName: guest.contact.firstName,
 				lastName: guest.contact.lastName,
 				eventName: event.title,
+				qrCode: <QrCodeComponent qrCodeUrl={qrCodeUrl} />,
 				eventDescription: convert(event.description || ''),
 				eventStartDate: format(startDate, 'EEEE, MMMM d, yyyy'),
 				eventEndDate: format(endDate, 'EEEE, MMMM d, yyyy'),
@@ -194,7 +184,18 @@ export const sendEmailTask = task({
 					token: guest.token,
 					externalUrl: event.externalLandingPageUrl,
 				}),
-			})
+			}
+			for (const contactCustomField of guest.contact.contactCustomFields) {
+				const customField = contactCustomField.customField
+				const data = contactCustomField.data || customField.defaultData
+				variables[camelCase(customField.name)] =
+					parseCustomFieldData({
+						datatype: customField.datatype,
+						defaultData: data,
+					})?.value?.toString() ?? ''
+			}
+			// @ts-expect-error
+			maily.setVariableValues(variables)
 			const renderedHtml = await maily.render()
 			const renderedText = await maily.render({plainText: true})
 			const subject = communication.subject || template.subject || undefined
@@ -216,25 +217,26 @@ export const sendEmailTask = task({
 				html: renderedHtml,
 				previewText,
 				accountId: event.client.defaultEmailAccount.accountId,
+				headers: {
+					'X-Communication-ID': communication.id,
+				},
 			})
+			logger.info('sendEmail() response', {response})
 
 			if ('error' in response) {
+				logger.error('Email engine sendEmail() responded with an error', {
+					error: response.error,
+					communicationId,
+					guestId,
+					eventId,
+					userId,
+				})
 				await prisma.event.update({
 					where: {id: event.id},
 					data: {campaignSentAt: null},
 				})
 				throw new Error(
-					`email-engine sendEmail() responded with an error, response: ${JSON.stringify(response)}`,
-				)
-			}
-			const result = await saveEmailToDbTask.triggerAndWait({
-				messageId: response.messageId,
-				accountId: event.client.defaultEmailAccount.accountId,
-				userId: user.id,
-			})
-			if (!result.ok || !result.output) {
-				throw new Error(
-					`child task save-email-to-db failed, result: ${JSON.stringify(result)}`,
+					`email-engine sendEmail() responded with an error: ${response.error}`,
 				)
 			}
 
@@ -243,7 +245,7 @@ export const sendEmailTask = task({
 					id: communication.id,
 				},
 				data: {
-					messageId: result.output.id,
+					messageId: response.messageId,
 					body: renderedHtml,
 					rawBody,
 					subject,
@@ -252,9 +254,9 @@ export const sendEmailTask = task({
 			})
 		} catch (error) {
 			const appSignalUID = sendAppsignalError(error, {
-				taskId: 'send-email',
-				category: 'trigger.dev/email',
 				message: 'send-email task error',
+				category: 'trigger.dev/email',
+				taskId: 'send-email',
 				payload: {guestId, eventId, communicationId, userId},
 			})
 			logger.error('Error:', {error, appSignalUID})

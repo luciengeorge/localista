@@ -1,7 +1,7 @@
 import {EmailAccountType} from '@prisma/client'
 import {parse} from 'date-fns'
 import {z} from 'zod'
-import {setAppsignalError} from './appsignal.server'
+import {sendAppsignalError} from './appsignal.server'
 const BASE_URL =
 	process.env.NODE_ENV === 'production'
 		? 'https://email.localista.ai'
@@ -117,6 +117,20 @@ const EmailParticipantSchema = z.object({
 	address: z.string(),
 })
 
+const MessageSentWebhookSchema = z.object({
+	account: z.string(),
+	event: z.literal('messageSent'),
+	date: z.string().datetime(),
+	data: z.object({
+		messageId: z.string(),
+		response: z.string(),
+		envelope: z.object({
+			from: z.string(),
+			to: z.array(z.string()),
+		}),
+	}),
+})
+
 export const NewMessageWebhookSchema = z.object({
 	serviceUrl: z.string().url(),
 	account: z.string(),
@@ -147,8 +161,8 @@ export const NewMessageWebhookSchema = z.object({
 		text: z.object({
 			id: z.string(),
 			encodedSize: z.object({
-				plain: z.number().int().positive(),
-				html: z.number().int().positive(),
+				plain: z.number().int().nonnegative().optional(),
+				html: z.number().int().nonnegative().optional(),
 			}),
 			plain: z.string(),
 			html: z.string(),
@@ -292,8 +306,8 @@ const MessageInfoSchema = z.object({
 	text: z.object({
 		id: z.string(),
 		encodedSize: z.object({
-			plain: z.number().nonnegative().optional(),
-			html: z.number().nonnegative().optional(),
+			plain: z.number().int().nonnegative().optional(),
+			html: z.number().int().nonnegative().optional(),
 		}),
 	}),
 })
@@ -307,11 +321,39 @@ const MessageSearchSchema = z.object({
 	messages: z.array(MessageInfoSchema),
 })
 
+const MessageDetailsSchema = z.object({
+	id: z.string(),
+	uid: z.number(),
+	path: z.string(),
+	emailId: z.string(),
+	threadId: z.string(),
+	date: z.string().datetime(),
+	flags: z.array(z.string()),
+	labels: z.array(z.string()),
+	size: z.number(),
+	from: EmailParticipantSchema,
+	replyTo: z.array(EmailParticipantSchema),
+	sender: EmailParticipantSchema,
+	to: z.array(EmailParticipantSchema),
+	messageId: z.string(),
+	headers: z.record(z.string(), z.any()),
+	text: z.object({
+		id: z.string(),
+		encodedSize: z.object({
+			plain: z.number().int().nonnegative().optional(),
+			html: z.number().int().nonnegative().optional(),
+		}),
+	}),
+	specialUse: z.string().optional(),
+	messageSpecialUse: z.string().optional(),
+})
+
 export const EmailEngineWebhookSchema = z.discriminatedUnion('event', [
 	NewMessageWebhookSchema,
 	MessageUpdatedWebhookSchema,
 	MessageDeletedWebhookSchema,
 	TrackOpenWebhookSchema,
+	MessageSentWebhookSchema,
 ])
 
 export async function generateAuthenticationLink() {
@@ -326,40 +368,39 @@ export async function generateAuthenticationLink() {
 			body: JSON.stringify({redirectUrl: REDIRECT_URL}),
 		})
 
-		if (!response.ok) {
-			setAppsignalError(response)
-			throw new Error(`HTTP error! status: ${response.status}`)
-		}
+		if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`)
 
 		const data = await response.json()
 		const result = AuthenticationFormLinkSchema.safeParse(data)
-		if (result.success) {
-			return result.data
-		}
-		setAppsignalError(result.error)
-		return {url: null}
+
+		if (!result.success) throw new Error(JSON.stringify(result.error))
+
+		return result.data
 	} catch (error) {
-		setAppsignalError(error)
+		sendAppsignalError(error)
 		return {url: null}
 	}
 }
 
 export async function fetchAccount(accountId: string) {
-	const response = await fetch(`${BASE_URL}/v1/account/${accountId}`, {
-		headers: {
-			Authorization: `Bearer ${process.env.EMAIL_ENGINE_TOKEN}`,
-			'Content-Type': 'application/json',
-			Accept: 'application/json',
-		},
-	})
-	const data = await response.json()
-	const result = FullAccountInfoSchema.safeParse(data)
+	try {
+		const response = await fetch(`${BASE_URL}/v1/account/${accountId}`, {
+			headers: {
+				Authorization: `Bearer ${process.env.EMAIL_ENGINE_TOKEN}`,
+				'Content-Type': 'application/json',
+				Accept: 'application/json',
+			},
+		})
+		const data = await response.json()
+		const result = FullAccountInfoSchema.safeParse(data)
 
-	if (result.success) {
+		if (!result.success) throw new Error(JSON.stringify(result.error))
+
 		return result.data
+	} catch (error) {
+		sendAppsignalError(error)
+		return null
 	}
-	setAppsignalError(result.error)
-	return null
 }
 
 export async function sendEmail({
@@ -371,6 +412,7 @@ export async function sendEmail({
 	html,
 	previewText,
 	attachments,
+	headers,
 }: {
 	accountId: string
 	from: z.infer<typeof EmailParticipantSchema>
@@ -388,6 +430,7 @@ export async function sendEmail({
 		encoding?: 'base64'
 		reference?: boolean
 	}[]
+	headers?: Record<string, string>
 }) {
 	try {
 		const hasCalendarAttachment = attachments?.some(att =>
@@ -396,6 +439,7 @@ export async function sendEmail({
 
 		const emailHeaders = {
 			'X-Auto-Response-Suppress': 'OOF',
+			...headers,
 			...(hasCalendarAttachment
 				? {
 						'Content-Type': 'multipart/mixed; boundary="----=_Part_0"',
@@ -419,7 +463,7 @@ export async function sendEmail({
 			},
 			body: JSON.stringify({
 				from,
-				to,
+				to: [to],
 				subject,
 				text,
 				html,
@@ -441,7 +485,8 @@ export async function sendEmail({
 
 		return result
 	} catch (error) {
-		setAppsignalError(error)
+		console.error({error})
+		sendAppsignalError(error)
 		return {
 			error: 'Something went wrong',
 			message: 'Failed to send email',
@@ -462,18 +507,15 @@ export async function deleteAccount(providerId: string) {
 	try {
 		const data = await response.json()
 		const result = DeleteAccountSchema.safeParse(data)
-		if (result.success) {
-			return result.data
-		}
-		setAppsignalError(result.error)
-		return {account: providerId, deleted: false}
+		if (!result.success) throw new Error(JSON.stringify(result.error))
+		return result.data
 	} catch (error) {
-		setAppsignalError(error)
+		sendAppsignalError(error)
 		return {account: providerId, deleted: false}
 	}
 }
 
-export async function getEmailInfo({
+export async function searchMessages({
 	accountId,
 	messageId,
 }: {
@@ -484,6 +526,7 @@ export async function getEmailInfo({
 		const searchParams = new URLSearchParams({
 			path: '\\All',
 		})
+
 		const response = await fetch(
 			`${BASE_URL}/v1/account/${accountId}/search?${searchParams.toString()}`,
 			{
@@ -502,14 +545,45 @@ export async function getEmailInfo({
 				}),
 			},
 		)
-		if (!response.ok) {
-			setAppsignalError(response)
-			return {messages: [], total: 0, page: 0, pages: 0}
-		}
+		if (!response.ok) throw new Error(JSON.stringify(response))
+
 		const data = await response.json()
-		return MessageSearchSchema.parse(data)
+		const parsedData = MessageSearchSchema.parse(data)
+		return parsedData
 	} catch (error) {
-		setAppsignalError(error)
+		console.error('email_engine searchMessages() error:', error)
+		sendAppsignalError(error)
 		return {messages: [], total: 0, page: 0, pages: 0}
+	}
+}
+
+export async function getEmailInfo({
+	messageId,
+	accountId,
+}: {
+	messageId: string
+	accountId: string
+}) {
+	try {
+		const response = await fetch(
+			`${BASE_URL}/v1/account/${accountId}/message/${messageId}`,
+			{
+				headers: {
+					Authorization: `Bearer ${process.env.EMAIL_ENGINE_TOKEN}`,
+				},
+			},
+		)
+		if (!response.ok) throw new Error(JSON.stringify(response))
+
+		const data = await response.json()
+		const parsedData = MessageDetailsSchema.safeParse(data)
+		if (!parsedData.success) {
+			return null
+		}
+		return parsedData.data
+	} catch (error) {
+		console.error('email_engine searchMessages() error:', error)
+		sendAppsignalError(error)
+		return null
 	}
 }

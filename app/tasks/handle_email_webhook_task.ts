@@ -4,6 +4,7 @@ import {EmailEngineWebhookSchema} from '~/utils/email_engine.server'
 import {handleMessageNewEmailWebhookTask} from './handle_message_new_email_webhook_task'
 import {handleMessageUpdatedEmailWebhookTask} from './handle_message_updated_email_webhook_task'
 import {handleTrackOpenEmailWebhookTask} from './handle_track_open_email_webhook_task'
+import {saveEmailToDbTask} from './save_email_to_db_task'
 
 export const handleEmailWebhookTask = task({
 	id: 'handle-email-webhook',
@@ -25,6 +26,12 @@ export const handleEmailWebhookTask = task({
 				break
 			case 'trackOpen':
 				handleTrackOpenEmailWebhookTask.trigger({data: result.data})
+				break
+			case 'messageSent':
+				await saveEmailToDbTask.trigger({
+					messageId: result.data.data.messageId,
+					accountId: result.data.account,
+				})
 				break
 			default:
 				throw new Error('Invalid event')

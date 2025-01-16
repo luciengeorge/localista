@@ -3,6 +3,7 @@ import {CheckIcon, ChevronDownIcon, ChevronUpIcon} from '@radix-ui/react-icons'
 import * as SelectPrimitive from '@radix-ui/react-select'
 import * as React from 'react'
 import {cn} from '~/utils/misc'
+import {Spinner} from '../spinner'
 
 const Select = SelectPrimitive.Root
 
@@ -12,19 +13,25 @@ const SelectValue = SelectPrimitive.Value
 
 const SelectTrigger = React.forwardRef<
 	React.ElementRef<typeof SelectPrimitive.Trigger>,
-	React.ComponentPropsWithoutRef<typeof SelectPrimitive.Trigger>
->(({className, children, ...props}, ref) => (
+	React.ComponentPropsWithoutRef<typeof SelectPrimitive.Trigger> & {
+		loading?: boolean
+	}
+>(({className, children, loading, ...props}, ref) => (
 	<SelectPrimitive.Trigger
 		ref={ref}
 		className={cn(
-			'flex h-9 w-full items-center justify-between whitespace-nowrap rounded-md border border-input bg-accent px-3 py-2 text-sm shadow-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1',
+			'flex h-9 w-full items-center justify-between whitespace-nowrap rounded-md border border-border bg-accent px-3 py-2 text-sm shadow-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1',
 			className,
 		)}
 		{...props}
 	>
 		{children}
-		<SelectPrimitive.Icon asChild>
-			<UnfoldMoreIcon className="h-4 w-4 opacity-50" />
+		<SelectPrimitive.Icon className="ml-2" asChild>
+			{loading ? (
+				<Spinner active={true} className="size-4 text-primary" />
+			) : (
+				<UnfoldMoreIcon className="size-4 opacity-50" />
+			)}
 		</SelectPrimitive.Icon>
 	</SelectPrimitive.Trigger>
 ))

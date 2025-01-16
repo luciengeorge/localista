@@ -11,6 +11,7 @@ import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {type action as CreateNoteAction} from '~/routes/api+/conversations+/$id.notes'
 import {type LoaderReturnType} from '~/routes/api+/guests+/$id'
+import NoteTranscriber from '../note_transcriber'
 import {Spinner} from '../spinner'
 import {Button} from '../ui/button'
 import {Card} from '../ui/card'
@@ -27,6 +28,7 @@ export function NewNoteCard({conversation}: {conversation: ConversationType}) {
 		parseAsBoolean,
 	)
 	const [, setNoteCreateMode] = useQueryState('noteCreateMode')
+	const textAreaRef = useRef<HTMLTextAreaElement>(null)
 
 	const createFetcher = useFetcher<typeof CreateNoteAction>()
 	const createFormRef = useRef<HTMLFormElement | null>(null)
@@ -51,6 +53,12 @@ export function NewNoteCard({conversation}: {conversation: ConversationType}) {
 		}
 	}, [createFetcher, setRevalidateGuest])
 
+	function onTranscriptionResult(transcription: string) {
+		if (textAreaRef.current) {
+			textAreaRef.current.value += ` ${transcription}`
+		}
+	}
+
 	return (
 		<createFetcher.Form
 			ref={createFormRef}
@@ -71,9 +79,21 @@ export function NewNoteCard({conversation}: {conversation: ConversationType}) {
 					</p>
 				</div>
 				<div className="flex flex-col gap-2 sm:flex-row items-end">
-					<div className="w-full sm:w-fit sm:flex-grow relative">
+					<div className="relative w-full sm:w-fit sm:flex-grow">
 						<QuoteUpIcon className="absolute z-1 top-0 left-1 size-12 text-gray-200" />
-						<Textarea name="body" className="py-4 relative z-10" />
+						<div className="relative">
+							<div className="relative w-full z-10">
+								<Textarea
+									ref={textAreaRef}
+									name="body"
+									className="w-full bg-transparent py-4"
+								/>
+								<NoteTranscriber
+									buttonClassName="absolute right-1 bottom-1"
+									onResult={onTranscriptionResult}
+								/>
+							</div>
+						</div>
 						<QuoteDownIcon className="absolute z-1 bottom-0 right-1 size-12 text-gray-200" />
 					</div>
 					<div className="flex items-center gap-x-2">

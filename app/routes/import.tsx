@@ -4,13 +4,13 @@ import {
 	useForm,
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {Channel, CustomFieldDataType} from '@prisma/client'
+import {Channel} from '@prisma/client'
 import {
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
 	type MetaFunction,
 } from '@remix-run/node'
-import {Link, data, useFetcher} from '@remix-run/react'
+import {data, Link, useFetcher} from '@remix-run/react'
 
 import {
 	Cancel01Icon,
@@ -46,15 +46,16 @@ import {
 	upsertContactTagsTask,
 	type UpsertContactTagsTaskProps,
 } from '~/tasks/upsert_contact_tags_task'
-import {
-	upsertCustomFieldsTask,
-	type RunProps,
-} from '~/tasks/upsert_custom_fields_task'
+import {upsertCustomFieldsTask} from '~/tasks/upsert_custom_fields_task'
 import {setAppsignalError} from '~/utils/appsignal.server'
 import {getDuplicates, toSentence} from '~/utils/array'
 import {requireUser} from '~/utils/auth.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
-import {getSelectCustomFieldValues} from '~/utils/custom_field.server'
+import {
+	getSelectCustomFieldValues,
+	type UpsertCustomFieldArgs,
+} from '~/utils/custom_field.server'
+import {CustomFieldSchema} from '~/utils/customFields/schemas'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {cn, isEmpty, isNotEmpty} from '~/utils/misc'
@@ -76,10 +77,6 @@ export const ContactSchema = z
 		tags: z.string().optional().nullable(),
 	})
 	.passthrough()
-export const CustomFieldSchema = z.record(
-	z.string(),
-	z.object({datatype: z.nativeEnum(CustomFieldDataType), value: z.any()}),
-)
 
 export const ContactsSchema = z.array(ContactSchema)
 const convertRowKeys = serverOnly$(
@@ -156,7 +153,7 @@ export const meta: MetaFunction<typeof loader> = ({matches}) => {
 		{
 			name: 'og:url',
 			property: 'og:url',
-			content: `https://app.localista.ai/contacts/import`,
+			content: `https://app.localista.ai/import`,
 		},
 	]
 }
@@ -205,7 +202,7 @@ export async function action({request}: ActionFunctionArgs) {
 			}
 
 			if (parsedRows.data.length === 0) {
-				throw await redirectWithToast('/contacts/import', {
+				throw await redirectWithToast('/import', {
 					status: 'error',
 					description: 'Nothing to import',
 				})
@@ -284,7 +281,7 @@ export async function action({request}: ActionFunctionArgs) {
 
 	const {contacts, redirectTo, eventId} = submission.value
 	const imagesToUpload = new Array<z.infer<typeof ImageToUploadSchema>>()
-	const customFieldsToUpsert = new Array<RunProps>()
+	const customFieldsToUpsert = new Array<UpsertCustomFieldArgs>()
 	const tagsToUpsert = new Array<UpsertContactTagsTaskProps>()
 	try {
 		const selectCustomFieldValues = getSelectCustomFieldValues(contacts)

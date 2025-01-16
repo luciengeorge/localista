@@ -8,12 +8,13 @@ import {CustomFieldDataType, type CustomField} from '@prisma/client'
 import {useFetcher} from '@remix-run/react'
 import diff from 'arr-diff'
 import {capitalCase} from 'change-case'
+import {useQueryState} from 'nuqs'
 import {useCallback, useEffect, useRef, useState} from 'react'
-import {type EditableContact} from '~/routes/contacts+/__contact_form'
 import {
 	TOGGLE_COLUMN_INTENT,
 	type action as contactsAction,
-} from '~/routes/contacts+/index'
+} from '~/routes/contacts'
+import {type EditableContact} from '~/routes/contacts+/__contact_form'
 import {cn, computeNewIds, isEmpty} from '~/utils/misc'
 import {ContactHeader} from './contact_header'
 import {ContactRow} from './contact_row'
@@ -72,6 +73,7 @@ export function ContactsTable({
 	const [selectedContactIds, setSelectedContactIds] = useState<string[]>([])
 	const [customFieldDialogOpen, setCustomFieldDialogOpen] = useState(false)
 	const [selectedColumns, setSelectedColumns] = useState(hiddenColumns)
+	const [query] = useQueryState('q')
 	const checkbox = useRef<HTMLInputElement>(null)
 	const contactIds = contacts.map(contact => contact.id)
 	const fetcher = useFetcher<typeof contactsAction>({
@@ -273,6 +275,7 @@ export function ContactsTable({
 											visibleColumns={visibleColumns}
 											selectedContactIds={selectedContactIds}
 											setSelectedContactIds={setSelectedContactIds}
+											query={query}
 										/>
 									))}
 								</TableBody>
