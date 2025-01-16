@@ -50,8 +50,6 @@
     "@epic-web/remember": "^1.0.2",
     "@epic-web/totp": "^1.1.2",
     "@faker-js/faker": "^9.0.3",
-    "@ffmpeg/core": "^0.12.10",
-    "@ffmpeg/ffmpeg": "^0.12.15",
     "@google-cloud/documentai": "^8.12.0",
     "@google-cloud/speech": "^6.7.0",
     "@headlessui/react": "^2.1.8",
