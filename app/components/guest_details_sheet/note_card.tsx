@@ -14,6 +14,7 @@ import {useDebouncedCallback} from 'use-debounce'
 import {type action as EditNoteAction} from '~/routes/api+/conversations+/$id.notes.$noteId.edit'
 import {type LoaderReturnType} from '~/routes/api+/guests+/$id'
 import {cn, formatDateTime} from '~/utils/misc'
+import NoteTranscriber from '../audio_transcriber'
 import {ConfirmDialog} from '../confirm_dialog'
 import {Spinner} from '../spinner'
 import {Button} from '../ui/button'
@@ -40,6 +41,12 @@ export function NoteCard({note}: {note: NoteType}) {
 
 	const deleteFetcher = useFetcher()
 	const deleteFormRef = useRef<HTMLFormElement | null>(null)
+
+	function onTranscriptionResult(transcription: string) {
+		if (textAreaRef.current) {
+			textAreaRef.current.value += ` ${transcription}`
+		}
+	}
 
 	const editSubmit = useCallback(
 		function () {
@@ -158,18 +165,24 @@ export function NoteCard({note}: {note: NoteType}) {
 								</>
 							) : null}
 							<QuoteUpIcon className="absolute z-1 top-0 left-1 size-12 text-gray-100" />
-							<Textarea
-								ref={textAreaRef}
-								id={`${note.id}-text-area`}
-								className="py-4 relative z-10 bg-transparent"
-								data-locked={!editing}
-								name="body"
-								defaultValue={note.body}
-								onChange={() => {
-									setEditSubmitQueued(true)
-									debouncedEditSubmit()
-								}}
-							/>
+							<div className="relative w-full z-10">
+								<Textarea
+									ref={textAreaRef}
+									id={`${note.id}-text-area`}
+									className="py-4 relative bg-transparent"
+									data-locked={!editing}
+									name="body"
+									defaultValue={note.body}
+									onChange={() => {
+										setEditSubmitQueued(true)
+										debouncedEditSubmit()
+									}}
+								/>
+								<NoteTranscriber
+									buttonClassName="absolute right-1 bottom-1"
+									onResult={onTranscriptionResult}
+								/>
+							</div>
 							<QuoteDownIcon className="absolute z-1 bottom-0 right-1 size-12 text-gray-100" />
 						</div>
 						<div className="flex items-center gap-x-2">

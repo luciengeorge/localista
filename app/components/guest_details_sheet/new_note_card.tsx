@@ -11,7 +11,7 @@ import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {type action as CreateNoteAction} from '~/routes/api+/conversations+/$id.notes'
 import {type LoaderReturnType} from '~/routes/api+/guests+/$id'
-import AudioRecorder from '../audio_transcriber'
+import NoteTranscriber from '../audio_transcriber'
 import {Spinner} from '../spinner'
 import {Button} from '../ui/button'
 import {Card} from '../ui/card'
@@ -88,7 +88,7 @@ export function NewNoteCard({conversation}: {conversation: ConversationType}) {
 									name="body"
 									className="w-full bg-transparent py-4"
 								/>
-								<AudioRecorder
+								<NoteTranscriber
 									buttonClassName="absolute right-1 bottom-1"
 									onResult={onTranscriptionResult}
 								/>
