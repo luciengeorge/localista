@@ -16,7 +16,7 @@ swap_size_mb = 512
 [build]
 
 [deploy]
-  strategy = "bluegreen"
+  strategy = "canary"
   release_command = 'npx prisma migrate deploy'
 
 [[services]]
