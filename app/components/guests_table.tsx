@@ -74,7 +74,10 @@ export function GuestsTable({
 								</TableHead>
 							)}
 							<TableHead className="th" scope="col">
-								<span className="sr-only">Photo</span>
+								<span className="sr-only">Avatar</span>
+							</TableHead>
+							<TableHead className="th" scope="col">
+								RSVP
 							</TableHead>
 							<TableHead className="th" scope="col">
 								Channel
@@ -93,9 +96,6 @@ export function GuestsTable({
 							</TableHead>
 							<TableHead className="th" scope="col">
 								Phone
-							</TableHead>
-							<TableHead className="th" scope="col">
-								RSVP
 							</TableHead>
 
 							<TableHead className="th" scope="col">

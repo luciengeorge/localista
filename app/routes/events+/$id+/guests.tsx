@@ -28,12 +28,7 @@ import {
 } from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {LayoutGridIcon} from 'lucide-react'
-import {
-	createSerializer,
-	parseAsBoolean,
-	parseAsString,
-	useQueryState,
-} from 'nuqs'
+import {createSerializer, parseAsString, useQueryState} from 'nuqs'
 import {useCallback, useEffect, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {safeRedirect} from 'remix-utils/safe-redirect'
@@ -103,8 +98,6 @@ export const TabsSchema = z.enum([
 
 export const serialize = createSerializer({
 	tab: parseAsString,
-	guestId: parseAsString,
-	edit: parseAsBoolean,
 	detailsTab: parseAsString,
 	q: parseAsString,
 })

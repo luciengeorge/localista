@@ -1,43 +1,11 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
+import {type LoaderFunctionArgs} from '@remix-run/node'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {getReferrerRoute} from '~/utils/misc'
 import {action} from '../../contacts+/__contact_form'
 
 export {action}
-
-export const handle = {
-	breadcrumb: 'edit',
-}
-
-export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
-	const parentMeta = matches
-		.flatMap(match => (match.id === 'root' ? (match.meta ?? []) : []))
-		.filter(
-			meta =>
-				!('title' in meta) &&
-				'name' in meta &&
-				!['og:title', 'og:url'].includes(meta.name as string),
-		)
-
-	return [
-		...parentMeta,
-		{
-			title: 'Edit Contact | Localista',
-		},
-		{
-			name: 'og:title',
-			property: 'og:title',
-			content: 'Edit Contact | Localista',
-		},
-		{
-			name: 'og:url',
-			property: 'og:url',
-			content: `https://app.localista.ai/contacts/${data?.contact.id}/edit`,
-		},
-	]
-}
 
 export async function loader({request, params}: LoaderFunctionArgs) {
 	await requireUser(request)
