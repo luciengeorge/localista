@@ -29,11 +29,8 @@ import {
 import {useEffect, useState} from 'react'
 import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
-import {
-	ContactsTable,
-	EmptyState,
-	type Action,
-} from '~/components/contacts_table'
+import {Contacts as ContactsComponent} from '~/components/contacts'
+import {EmptyState, type Action} from '~/components/contacts_table'
 import {Form} from '~/components/forms'
 import {H1} from '~/components/h1'
 import {Spinner} from '~/components/spinner'
@@ -201,11 +198,12 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			!hiddenColumns.includes(col) && !customFields.some(cf => cf.name === col),
 	)
 
-	const {contacts, totalPages, searchQuery} = await fetchContacts(
+	const {contacts, totalPages, searchQuery} = await fetchContacts({
 		request,
 		params,
+		clientId: client.id,
 		visibleCustomFields,
-	)
+	})
 
 	return {
 		user,
@@ -313,7 +311,7 @@ export default function Contacts() {
 	return (
 		<div className="flex flex-col grow">
 			<H1>Contacts</H1>
-			<ContactsTable
+			<ContactsComponent
 				contacts={contacts}
 				hiddenColumns={hiddenColumns}
 				visibleColumns={visibleColumns}
@@ -391,7 +389,8 @@ export default function Contacts() {
 						</div>
 					</div>
 				</EmptyState>
-			</ContactsTable>
+			</ContactsComponent>
+
 			<Sheet
 				open={open}
 				onOpenChange={open => {

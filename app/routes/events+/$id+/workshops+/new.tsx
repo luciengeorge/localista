@@ -1,7 +1,13 @@
-import {getFormProps, getInputProps, useForm} from '@conform-to/react'
+import {
+	getFormProps,
+	getInputProps,
+	useForm,
+	useInputControl,
+} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
 import {TeacherIcon} from '@hugeicons/react'
+import {WorkshopType} from '@prisma/client'
 import {
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
@@ -9,15 +15,21 @@ import {
 } from '@remix-run/node'
 import {useLoaderData, useNavigate} from '@remix-run/react'
 import {useState} from 'react'
+import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
-import {Field, Form, TextareaField} from '~/components/forms'
-import {Button} from '~/components/ui/button'
+import {ErrorList, Field, Form, TextareaField} from '~/components/forms'
+import {InputErrorWrapper} from '~/components/input_error_wrapper'
+import {Label} from '~/components/label'
+import {Spinner} from '~/components/spinner'
+import {Button, buttonVariants} from '~/components/ui/button'
 import {
 	Dialog,
 	DialogContent,
 	DialogHeader,
 	DialogTitle,
 } from '~/components/ui/dialog'
+import Link from '~/components/ui/link'
+import {RadioGroup, RadioGroupItem} from '~/components/ui/radio-group'
 import {requireUser} from '~/utils/auth.server'
 import {
 	createToastHeaders,
@@ -25,12 +37,18 @@ import {
 } from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
+import {useIsPending} from '~/utils/misc'
 
 export const EventWorkshopCreateSchema = z.object({
 	eventId: z.string(),
 	title: z.string().min(3),
+	type: z.nativeEnum(WorkshopType).default(WorkshopType.WORKSHOP),
 	description: z.string().nullable().optional(),
 })
+
+export const handle = {
+	breadcrumb: 'new',
+}
 
 export async function action({request, params}: ActionFunctionArgs) {
 	const {
@@ -77,11 +95,11 @@ export async function action({request, params}: ActionFunctionArgs) {
 		)
 	}
 
-	const {title, description} = submission.value
+	const {title, description, type} = submission.value
 
 	await prisma.workshop
 		.create({
-			data: {title, description, eventId},
+			data: {title, description, type, eventId},
 		})
 		.catch(async e => {
 			throw data(
@@ -109,13 +127,11 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	} = await requireUser(request)
 
 	const {id: eventId} = params
-
 	invariantResponse(eventId, 'Event ID is required', {status: 400})
 
 	const event = await prisma.event.findUnique({
 		where: {id: eventId, clientId},
 	})
-
 	invariantResponse(event, 'Event not found', {status: 404})
 
 	return {eventId}
@@ -130,10 +146,16 @@ export default function WorkshopForm() {
 	const [form, fields] = useForm({
 		id: 'event-workshop-form',
 		constraint: getZodConstraint(EventWorkshopCreateSchema),
+		defaultValue: {
+			type: WorkshopType.WORKSHOP,
+		},
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: EventWorkshopCreateSchema})
 		},
 	})
+	const workshopType = useInputControl(fields.type)
+	const isPending = useIsPending()
+	const isLoading = useSpinDelay(isPending)
 
 	return (
 		<Dialog
@@ -161,6 +183,12 @@ export default function WorkshopForm() {
 				</div>
 				<Form method="POST" {...getFormProps(form)} className="w-full">
 					<input type="hidden" name="eventId" value={eventId} />
+					<input
+						{...getInputProps(fields.type, {
+							type: 'hidden',
+						})}
+						value={workshopType.value}
+					/>
 					<Field
 						inputProps={{
 							...getInputProps(fields.title, {type: 'text'}),
@@ -184,7 +212,51 @@ export default function WorkshopForm() {
 						errors={fields.description.errors}
 					/>
 
-					<Button type="submit">Add</Button>
+					<Label htmlFor={fields.type.id}>What type of workshop is this?</Label>
+					<RadioGroup
+						defaultValue={workshopType.value}
+						onValueChange={workshopType.change}
+						className="flex mt-2"
+					>
+						<div className="flex items-center space-x-2 group">
+							<RadioGroupItem
+								value={WorkshopType.WORKSHOP}
+								id={WorkshopType.WORKSHOP}
+								className="hidden"
+							/>
+							<Label
+								htmlFor={WorkshopType.WORKSHOP}
+								className="capitalize inline-flex items-center justify-center px-4 py-2 h-9 border border-primary whitespace-nowrap rounded-md text-sm font-medium transition-colors text-primary bg-accent group-has-[:checked]:text-white group-has-[:checked]:bg-primary !ml-0 cursor-pointer"
+							>
+								workshop
+							</Label>
+						</div>
+						<div className="flex items-center space-x-2 group">
+							<RadioGroupItem
+								value={WorkshopType.VISIT}
+								id={WorkshopType.VISIT}
+								className="hidden"
+							/>
+							<Label
+								htmlFor={WorkshopType.VISIT}
+								className="capitalize inline-flex items-center justify-center px-4 py-2 h-9 border border-primary whitespace-nowrap rounded-md text-sm font-medium transition-colors text-primary bg-accent group-has-[:checked]:text-white group-has-[:checked]:bg-primary cursor-pointer"
+							>
+								visit
+							</Label>
+						</div>
+					</RadioGroup>
+					<InputErrorWrapper>
+						<ErrorList id={fields.type.errorId} errors={fields.type.errors} />
+					</InputErrorWrapper>
+
+					<div className="flex items-center justify-end gap-3">
+						<Link to=".." className={buttonVariants({variant: 'default'})}>
+							Cancel
+						</Link>
+						<Button type="submit" disabled={isPending}>
+							Add Workshop <Spinner active={isLoading} className="size-4" />
+						</Button>
+					</div>
 				</Form>
 			</DialogContent>
 		</Dialog>
