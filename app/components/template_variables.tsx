@@ -1,11 +1,11 @@
 import {ArrowRight02Icon, InformationCircleIcon} from '@hugeicons/react'
-import {useCallback, useState} from 'react'
+import {type ReactElement, useCallback, useState} from 'react'
 import {Popover, PopoverContent, PopoverTrigger} from './ui/popover'
 
 export function TemplateVariables({
 	variables,
 }: {
-	variables: Record<string, string>
+	variables: Record<string, string | ReactElement>
 }) {
 	const [popoverOpen, setPopoverOpen] = useState(false)
 	const handleOnClick = useCallback((event: React.MouseEvent) => {
@@ -21,7 +21,7 @@ export function TemplateVariables({
 					<InformationCircleIcon className="text-gray-400 size-4 transition-colors hover:text-primary" />
 				</span>
 			</PopoverTrigger>
-			<PopoverContent className="pb-3 !max-w-full">
+			<PopoverContent className="pb-3 !max-w-full max-h-[500px] overflow-y-auto">
 				<h6 className="text-sm font-bold bg-gray-100 p-3 rounded-t">
 					Variables (e.g. {`@firstName`})
 				</h6>

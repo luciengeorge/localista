@@ -153,7 +153,7 @@ export const meta: MetaFunction<typeof loader> = ({matches}) => {
 		{
 			name: 'og:url',
 			property: 'og:url',
-			content: `https://app.localista.ai/contacts/import`,
+			content: `https://app.localista.ai/import`,
 		},
 	]
 }
@@ -202,7 +202,7 @@ export async function action({request}: ActionFunctionArgs) {
 			}
 
 			if (parsedRows.data.length === 0) {
-				throw await redirectWithToast('/contacts/import', {
+				throw await redirectWithToast('/import', {
 					status: 'error',
 					description: 'Nothing to import',
 				})

@@ -54,7 +54,7 @@ export function CommandMenu({
 				{name: 'Contacts', to: '/contacts', Icon: UserMultipleIcon},
 				{
 					name: 'Import Contacts',
-					to: '/contacts/import',
+					to: '/import',
 					Icon: CloudUploadIcon,
 				},
 				{name: 'Create Contact', to: '/contacts/new', Icon: UserAdd01Icon},

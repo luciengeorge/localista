@@ -1,7 +1,7 @@
 import {Rsvp} from '@prisma/client'
 import {type z} from 'zod'
-import {ContactSchema} from '~/routes/contacts+/import'
 import {TabsSchema} from '~/routes/events+/$id+/guests'
+import {ContactSchema} from '~/routes/import'
 import {prisma} from './db.server'
 
 export async function getGuests({
@@ -180,7 +180,11 @@ export async function getGuestlistFieldInfos(eventId: string) {
 		select: {
 			client: {
 				select: {
-					customFields: true,
+					customFields: {
+						select: {
+							name: true,
+						},
+					},
 				},
 			},
 			guestlistHiddenFields: true,
