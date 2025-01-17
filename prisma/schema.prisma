@@ -246,10 +246,12 @@ model ContactRelation {
   relatedContactId String
   relatedContact   Contact @relation("ReceivedRelations", fields: [relatedContactId], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
-  relationType ContactRelationType
+  type ContactRelationType
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@unique([contactId, relatedContactId])
 }
 
 model CustomField {
