@@ -1,6 +1,6 @@
 generator client {
   provider        = "prisma-client-js"
-  previewFeatures = ["omitApi", "fullTextSearchPostgres", "relationJoins", "tracing", "driverAdapters", "typedSql", "postgresqlExtensions"]
+  previewFeatures = ["fullTextSearchPostgres", "relationJoins", "driverAdapters", "typedSql", "postgresqlExtensions"]
 }
 
 datasource db {
@@ -230,9 +230,26 @@ model Contact {
   members                       GroupMember[]
   contactTags                   ContactTag[]
   messages                      Message[]
+  contactRelations              ContactRelation[]    @relation("Relations")
+  receivedRelations             ContactRelation[]    @relation("ReceivedRelations")
 
   @@unique([igsid])
   @@unique([clientId, email])
+}
+
+model ContactRelation {
+  id String @id @default(cuid())
+
+  contactId String
+  contact   Contact @relation("Relations", fields: [contactId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  relatedContactId String
+  relatedContact   Contact @relation("ReceivedRelations", fields: [relatedContactId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  relationType ContactRelationType
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model CustomField {
@@ -837,4 +854,13 @@ enum ContactCoreField {
 enum WorkshopType {
   WORKSHOP
   VISIT
+}
+
+enum ContactRelationType {
+  PARENT
+  CHILD
+  SPOUSE
+  SIBLING
+  FRIEND
+  OTHER
 }
