@@ -2,8 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { UserAdd01Icon } from '@hugeicons/react'
 import { Loader2 } from 'lucide-react'
 import { useFetcher, useLoaderData } from '@remix-run/react'
-import { type MarketingMember } from '@unified-api/typescript-sdk/sdk/models/shared'
-import { type ColumnDef } from "@tanstack/react-table"
+import { type CrmContact, type CrmLead, type MarketingMember } from '@unified-api/typescript-sdk/sdk/models/shared'
+import { VisibilityState, type ColumnDef, type RowSelectionState } from "@tanstack/react-table"
 import { loader as loaderGuestRoute } from '~/routes/events+/$id+/guests'
 import { loader } from '~/routes/api+/oauth+/campaigns'
 import {
@@ -17,69 +17,19 @@ import {
 } from './ui/menubar'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from './ui/dialog'
 import { Button } from './ui/button'
-import { DataTable } from './data_table'
+import {Badge} from './ui/badge'
+import { DataTable, CellHeaderSortable, CellRowWithTooltip} from './data_table'
 import { Checkbox } from './checkbox'
 import { SALESFORCE_PROVIDER_NAME } from './provider_connection_form'
 
-export function DropdownGuestCrm({ }) {
-	const { connections } = useLoaderData<typeof loaderGuestRoute>();
-	const fetcherCampaigns = useFetcher<typeof loader>();
-	const fetcherEvents = useFetcher<typeof loader>()
-	const fetcherDataTable = useFetcher<typeof loader>();
-	console.log(fetcherDataTable.data);
-
-	const [isDialogOpen, setIsDialogOpen] = useState(false);
-
-	const isLoading = useMemo(() => fetcherCampaigns.state !== 'idle' && fetcherEvents.state !== 'idle', [fetcherCampaigns]);
-	const dropdownContent = useMemo(() => ([
-		{
-			value: 'Campaigns',
-			childs: Array.isArray(fetcherCampaigns.data) ? fetcherCampaigns.data : [],
-			unifiedModule: 'member',
-		},
-		{
-			value: 'Events',
-			childs: Array.isArray(fetcherEvents.data) ? fetcherEvents.data : [],
-		},
-		{
-			value: 'Deals',
-			unifiedModule: 'deal',
-		},
-		{
-			value: 'Contacts',
-			unifiedModule: 'contact'
-		},
-		{
-			value: 'Candidate',
-			unifiedModule: 'candidate',
-			disabled: connections?.providerName === SALESFORCE_PROVIDER_NAME,
-		},
-		{
-			value: 'Leads',
-			unifiedModule: 'lead',
-		},
-	]), [fetcherCampaigns, fetcherEvents, connections]);
-
-	const onSelect = useCallback((index: number, childIndex?: number, queryParams?: Record<string, string>) => {
-		setIsDialogOpen(true);
-		const queryParamsStringify = queryParams ? new URLSearchParams(queryParams).toString() : '';
-
-		if (childIndex != undefined) {
-			fetcherDataTable.load(`/api/oauth/list/${dropdownContent[index].unifiedModule}?${queryParamsStringify}`);
-			return;
-		}
-
-		fetcherDataTable.load(`/api/oauth/list/${dropdownContent[index].unifiedModule}?${queryParamsStringify}`);
-	}, [dropdownContent]);
-
-	const columns: ColumnDef<MarketingMember>[] = [
+const columns: ColumnDef<MarketingMember | CrmLead | CrmContact>[] = [
 		{
 			id: 'select',
 			header: ({ table }) => (
 				<Checkbox
 					checked={
 						table.getIsAllPageRowsSelected() ||
-						(table.getIsSomePageRowsSelected() && "indeterminate")
+							(table.getIsSomePageRowsSelected() && "indeterminate")
 					}
 					onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
 					aria-label="Select all"
@@ -96,29 +46,97 @@ export function DropdownGuestCrm({ }) {
 			enableSorting: false,
 		},
 		{
+			id: 'status',
+			enableSorting: true,
+			accessorFn: (row) => Math.round(Math.random()) ? true : false,
+			sortingFn: 'basic',
+			enableHiding: false,
+			enablePinning: false,
+			header: ({ column }) => <CellHeaderSortable column={column} title='Imported'/>, 
+			cell: ({ getValue }) => <Badge variant={getValue() ? 'success' : 'secondary'}>{ getValue() ? 'Added' : 'Not added'}</Badge>,
+		},
+		{
 			accessorKey: 'name',
 			enableSorting: true,
-			sortingFn: 'basic',
-			header: ({ column }) => <div className='text-left capitalize'>{ column.id }</div>,
-			cell: ({ row, column }) => <div>{ row.getValue(column.id) }</div>
+			sortingFn: 'text',
+			header: ({ column }) => <CellHeaderSortable column={column} title={column.id}/>,
+			cell: ({ getValue }) =>  getValue(),
+		},
+		{
+			id: 'emails',
+			accessorFn: (row) => row.emails,
+			header: ({ column }) => <div className="capitalize">{column.id}</div>,
+			cell: ({ getValue }) => <CellRowWithTooltip values={getValue().map(mailList => mailList.email)}/>
+		},
+		{
+			id: 'telephones',
+			enableHiding: true,
+			accessorFn: (row) => row.telephones || [],
+			header: ({ column }) => <div className="capitalize">{column.id}</div>,
+			cell: ({ getValue }) => <CellRowWithTooltip values={getValue().map(phoneList => phoneList.telephone)}/>
 		},
 	]
 
+export function DropdownGuestCrm({ }) {
+	const { connections, guests } = useLoaderData<typeof loaderGuestRoute>();
+	const fetcherCampaigns = useFetcher<typeof loader>();
+	const fetcherDataTable = useFetcher<typeof loader>();
+
+	const [isDialogOpen, setIsDialogOpen] = useState(false);
+	const [rowSelected, setRowSelected] = useState<RowSelectionState>({});
+	const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
+
+	const isLoading = useMemo(() => fetcherCampaigns.state !== 'idle', [fetcherCampaigns]);
+	const isBtnImportDisabled = useMemo(() => !Object.keys(rowSelected).length, [rowSelected])
+
+	const dropdownContent = useMemo(() => ([
+		{
+			value: 'Campaigns',
+			childs: Array.isArray(fetcherCampaigns.data) ? fetcherCampaigns.data : [],
+			unifiedModule: 'member',
+		},
+		{
+			value: 'Contacts',
+			unifiedModule: 'contact'
+		},
+		{
+			value: 'Candidate',
+			unifiedModule: 'candidate',
+			disabled: connections?.providerName === SALESFORCE_PROVIDER_NAME,
+		},
+		{
+			value: 'Leads',
+			unifiedModule: 'lead',
+		},
+	]), [fetcherCampaigns, connections]);
+
+	const onSelect = useCallback((index: number, childIndex?: number, queryParams?: Record<string, unknown>) => {
+		setColumnVisibility({ telephones: dropdownContent[index].unifiedModule === 'member' ? false : true});
+		setIsDialogOpen(true);
+		const queryParamsStringify = queryParams ? new URLSearchParams(queryParams).toString() : '';
+
+		if (childIndex != undefined) {
+			fetcherDataTable.load(`/api/oauth/list/${dropdownContent[index].unifiedModule}?${queryParamsStringify}`);
+			return;
+		}
+
+		fetcherDataTable.load(`/api/oauth/list/${dropdownContent[index].unifiedModule}?${queryParamsStringify}`);
+	}, [dropdownContent]);
+
 	useEffect(() => {
 		fetcherCampaigns.load('/api/oauth/list')
-		fetcherEvents.load('/api/oauth/list/event');
 	}, [])
 
 	return (
 		<>
 			<Dialog open={isDialogOpen} onOpenChange={value => setIsDialogOpen(value)}>
-				<DialogContent>
+				<DialogContent className="data-[state=open]:max-w-6xl">
 					<DialogHeader>
 						<DialogTitle>Import Contact</DialogTitle>
 					</DialogHeader>
-					<DataTable isFetching={fetcherDataTable.state !== 'idle'} columns={columns} data={fetcherDataTable.data} />
+					<DataTable isFetching={fetcherDataTable.state !== 'idle'} columns={columns} data={fetcherDataTable.data || []} rowSelected={rowSelected} onRowSelectionChange={setRowSelected} columnVisibility={columnVisibility}/>
 					<DialogFooter className="flex justify-end items-center">
-						<Button>Import</Button>
+						<Button disabled={isBtnImportDisabled}>Import</Button>
 					</DialogFooter>
 				</DialogContent>
 			</Dialog>
@@ -137,18 +155,13 @@ export function DropdownGuestCrm({ }) {
 										<MenubarSubTrigger>{item.value}</MenubarSubTrigger>
 										<MenubarSubContent>
 											{
-												item.childs.map((data, _) => {
-													if (item.unifiedModule === 'member') return <MenubarItem key={_} onSelect={() => onSelect(i, _, { listId: data.id })}>{data.name}</MenubarItem>;
-													
-													const eventDescriptionType = ['task', 'call', 'meeting', 'note'].find((i) => data[i]);
-													return <MenubarItem key={_} onSelect={() => onSelect(i, _)}>type: {data.type}, description: {eventDescriptionType ? data[eventDescriptionType].description : ''}</MenubarItem>
-												})
+												item.childs.map((data, _) => <MenubarItem key={_} onSelect={() => onSelect(i, _, { listId: data.id })}>{data.name}</MenubarItem>)
 											}
 										</MenubarSubContent>
 									</MenubarSub>
 								);
 							} else {
-								return <MenubarItem key={i} onSelect={() => onSelect(i)}>{item.value}</MenubarItem>
+								return <MenubarItem key={i} onSelect={() => onSelect(i, undefined, { limit: 12 })}>{item.value}</MenubarItem>
 							}
 						})
 					}

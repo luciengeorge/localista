@@ -16,12 +16,22 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
 			select: { providerId: true, providerName: true },
 		});
 		const url = new URL(request.url)
+		const queryParams = new Map();
 		const unifiedQueryParamsCommun = {
 			connectionId: connection.providerId,
 		};
 
 		if (!params.module) {
 			return unified.list.listMartechLists(unifiedQueryParamsCommun);
+		}
+
+		for (const [key, value] of url.searchParams.entries()) {
+			if (!isNaN(parseInt(value))) {
+				queryParams.set(key, parseInt(value));
+				continue;
+			}
+
+			queryParams.set(key, value);
 		}
 		
 		switch(params.module) {
@@ -36,7 +46,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
 			case 'candidate':
 				return unified.candidate.listAtsCandidates({ ...unifiedQueryParamsCommun });
 			case 'contact':
-				return unified.contact.listCrmContacts({ ...unifiedQueryParamsCommun });
+				return unified.contact.listCrmContacts({ ...unifiedQueryParamsCommun, ...(queryParams.size && Object.fromEntries(queryParams.entries())) });
 			case 'deal':
 				return unified.deal.listCrmDeals({ ...unifiedQueryParamsCommun });
 			default:
