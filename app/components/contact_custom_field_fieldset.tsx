@@ -34,7 +34,7 @@ export function ContactCustomFieldFieldset({
 	customFields,
 }: {
 	config: FieldMetadata<z.infer<typeof CustomFieldSchema>>
-	guestListFieldInfos: LoaderReturnType['guestListFieldInfos']
+	guestListFieldInfos?: LoaderReturnType['guestListFieldInfos']
 	customFields?: EditableContact['client']['customFields']
 }) {
 	const customFieldFieldset = config.getFieldset()
