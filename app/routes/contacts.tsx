@@ -40,7 +40,7 @@ import {Sheet, SheetContent} from '~/components/ui/sheet'
 import {useBreakpoint} from '~/hooks/use_breakpoint'
 import {ContactSchema} from '~/routes/import'
 import {requireUser} from '~/utils/auth.server.ts'
-import {fetchContacts} from '~/utils/contacts.server'
+import {fetchContacts} from '~/utils/contacts/helpers.server'
 import {
 	CRM_COOKIE_KEY,
 	crmStorage,

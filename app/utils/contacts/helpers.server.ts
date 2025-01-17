@@ -1,8 +1,8 @@
 import {type CustomField} from '@prisma/client'
 import {type Params} from '@remix-run/react'
 import {BASE, PAGE_SIZE} from '~/routes/contacts'
-import {ContactFormSchema} from '~/routes/contacts+/__contact_form'
-import {prisma} from './db.server'
+import {prisma} from '../db.server'
+import {ContactFormSchema} from './schemas'
 
 export async function fetchContacts({
 	request,

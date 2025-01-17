@@ -8,11 +8,9 @@ import {CustomFieldDataType} from '@prisma/client'
 import {useState} from 'react'
 import {match} from 'ts-pattern'
 import {type z} from 'zod'
-import {
-	type CustomFieldSchema,
-	type EditableContact,
-} from '~/routes/contacts+/__contact_form'
+import {type EditableContact} from '~/routes/contacts+/__contact_form'
 import {type LoaderReturnType} from '~/routes/events+/$id+/guests+/$guestId+'
+import {type CustomFieldSchema} from '~/utils/contacts/schemas'
 import {cn, currencies, isFieldHidden} from '~/utils/misc'
 import NewValueForm from './contact_custom_field_new_value'
 import {getDefaultInputType} from './custom_field_form_dialog'

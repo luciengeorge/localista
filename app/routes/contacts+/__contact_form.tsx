@@ -61,12 +61,11 @@ import {type LoaderReturnType as LoaderReturnTypeGuest} from '~/routes/events+/$
 import {captureError} from '~/utils/appsignal.client'
 import {setAppsignalError} from '~/utils/appsignal.server'
 import {requireUser} from '~/utils/auth.server'
-import {EmailSchema, NameSchema} from '~/utils/auth_schemas'
+import {ContactFormSchema} from '~/utils/contacts/schemas'
 import {
 	createToastHeaders,
 	redirectWithToast,
 } from '~/utils/cookies/toast.server'
-import {CustomFieldFormDataSchema} from '~/utils/customFields/schemas'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {
@@ -82,33 +81,6 @@ import {
 import {getData} from '~/utils/response.server'
 import {serialize} from '../contacts'
 import {serialize as serializeGuests} from '../events+/$id+/guests'
-
-export const CustomFieldSchema = z.object({
-	id: z.string(),
-	contactCustomFieldId: z.string().optional(),
-	label: z.string(),
-	customField: CustomFieldFormDataSchema,
-})
-
-export const ContactFormSchema = z.object({
-	preferredCommunicationChannel: z
-		.nativeEnum(Channel)
-		.optional()
-		.default(Channel.EMAIL),
-	email: EmailSchema,
-	firstName: NameSchema,
-	lastName: NameSchema,
-	birthdate: z.string().optional(),
-	phone: z.string().optional(),
-	instagramHandle: z.string().optional(),
-	description: z.string().optional(),
-	customFields: z.array(CustomFieldSchema),
-	eventId: z.string().optional(),
-	checkIn: z
-		.string()
-		.optional()
-		.transform(value => value === 'true'),
-})
 
 export type EditableContact = Omit<
 	Contact,
