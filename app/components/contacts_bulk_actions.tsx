@@ -16,7 +16,7 @@ import {z} from 'zod'
 import {type action as sampleContactsAction} from '~/routes/api+/contacts+/sample'
 import {type loader as eventsLoader} from '~/routes/api+/events+/index'
 
-import {parseAsInteger, useQueryState} from 'nuqs'
+import {parseAsInteger, parseAsString, useQueryState} from 'nuqs'
 import {match} from 'ts-pattern'
 import {type action as contactsAction} from '~/routes/api+/contacts+/route'
 import {
@@ -60,7 +60,7 @@ export function ContactsBulkActions({
 	const isPending = useIsPending({formAction: '/contacts/sample'})
 	const formRef = useRef<HTMLFormElement>(null)
 	const csrfToken = useAuthenticityToken()
-	const [redirectTo] = useQueryState('redirectTo')
+	const [redirectTo] = useQueryState('redirectTo', parseAsString)
 	const [page] = useQueryState('page', parseAsInteger.withDefault(1))
 	const [q] = useQueryState('q')
 	const eventId = redirectTo?.match(EVENT_PATH_REGEX)?.groups?.eventId
@@ -112,7 +112,7 @@ export function ContactsBulkActions({
 					<MenubarContent>
 						<MenubarItem className="cursor-pointer" asChild>
 							<Link
-								to={`/contacts/new${serialize({q, page})}`}
+								to={`/contacts/new${serialize({q, page, redirectTo})}`}
 								className="flex items-center gap-3"
 							>
 								<UserAdd02Icon className="size-4" /> Add contact manually
