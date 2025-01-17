@@ -29,7 +29,7 @@ export async function fetchContacts({
 		? direction
 		: 'asc'
 	const pageNumber = parseInt(page, BASE)
-	const query = searchQuery?.split(' ').join(' & ')
+	const query = searchQuery?.trim().split(' ').join(' & ')
 	const filter = query
 		? {
 				OR: [

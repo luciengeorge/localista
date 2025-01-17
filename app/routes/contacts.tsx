@@ -281,7 +281,7 @@ export default function Contacts() {
 					id: 'sample-contacts',
 					title: 'Start with 10 sample contacts',
 					icon: UserGroupIcon,
-					to: ['/api/contacts/sample', redirectToSearchParams?.toString]
+					to: ['/api/contacts/sample', redirectToSearchParams?.toString()]
 						.filter(Boolean)
 						.join('?'),
 					cta: 'Start',
@@ -297,7 +297,7 @@ export default function Contacts() {
 			id: 'import-contacts',
 			title: 'Import contacts from a CSV file',
 			icon: File02Icon,
-			to: ['/import', redirectToSearchParams?.toString]
+			to: ['/import', redirectToSearchParams?.toString()]
 				.filter(Boolean)
 				.join('?'),
 			cta: 'Import',
@@ -395,9 +395,12 @@ export default function Contacts() {
 				open={open}
 				onOpenChange={open => {
 					if (!open) {
-						navigate(`/contacts${serialize({page, q: searchQuery})}`, {
-							preventScrollReset: true,
-						})
+						navigate(
+							`/contacts${serialize({page, q: searchQuery, redirectTo})}`,
+							{
+								preventScrollReset: true,
+							},
+						)
 					}
 				}}
 			>

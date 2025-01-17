@@ -100,6 +100,7 @@ export const serialize = createSerializer({
 	tab: parseAsString,
 	detailsTab: parseAsString,
 	q: parseAsString,
+	redirectTo: parseAsString,
 })
 
 export const handle = {
@@ -354,6 +355,7 @@ export default function Guests() {
 	const [open, setOpen] = useState(
 		!pathname.match(/^\/events\/(?<eventId>\w+)\/guests\/?$/),
 	)
+	const [redirectTo] = useQueryState('redirectTo')
 	const navigate = useNavigate()
 	const breakpoint = useBreakpoint()
 	const processGuestIdScan = useCallback(
@@ -390,7 +392,7 @@ export default function Guests() {
 		{
 			id: 'add-from-email',
 			title: 'Add manually',
-			to: '?new=true',
+			to: ['./new', searchParams.toString()].join('?'),
 			cta: 'Add your first guest',
 			icon: CursorInWindowIcon,
 		},
@@ -700,7 +702,7 @@ export default function Guests() {
 				onOpenChange={open => {
 					if (!open) {
 						navigate(
-							`/events/${event.id}/guests${serialize({tab: currentTab})}`,
+							`/events/${event.id}/guests${serialize({tab: currentTab, redirectTo})}`,
 							{
 								preventScrollReset: true,
 							},
