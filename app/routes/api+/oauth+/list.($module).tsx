@@ -36,19 +36,19 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
 		
 		switch(params.module) {
 			case 'list':
-				return unified.list.listMartechLists({ ...unifiedQueryParamsCommun });
+				return unified.list.listMartechLists({ ...unifiedQueryParamsCommun, ...(queryParams.size && Object.fromEntries(queryParams.entries())) });
 			case 'event':
-				return unified.event.listCrmEvents({ ...unifiedQueryParamsCommun });
+				return unified.event.listCrmEvents({ ...unifiedQueryParamsCommun, ...(queryParams.size && Object.fromEntries(queryParams.entries())) });
 			case 'member':
-				return unified.member.listMartechMembers({ ...unifiedQueryParamsCommun, listId: url.searchParams.get('listId') || '' });
+				return unified.member.listMartechMembers({ ...unifiedQueryParamsCommun, ...(queryParams.size && Object.fromEntries(queryParams.entries())) });
 			case 'lead':
-				return unified.lead.listCrmLeads({ ...unifiedQueryParamsCommun });
+				return unified.lead.listCrmLeads({ ...unifiedQueryParamsCommun, ...(queryParams.size && Object.fromEntries(queryParams.entries())) });
 			case 'candidate':
-				return unified.candidate.listAtsCandidates({ ...unifiedQueryParamsCommun });
+				return unified.candidate.listAtsCandidates({ ...unifiedQueryParamsCommun, ...(queryParams.size && Object.fromEntries(queryParams.entries())) });
 			case 'contact':
 				return unified.contact.listCrmContacts({ ...unifiedQueryParamsCommun, ...(queryParams.size && Object.fromEntries(queryParams.entries())) });
 			case 'deal':
-				return unified.deal.listCrmDeals({ ...unifiedQueryParamsCommun });
+				return unified.deal.listCrmDeals({ ...unifiedQueryParamsCommun, ...(queryParams.size && Object.fromEntries(queryParams.entries())) });
 			default:
 				return data({ error: 'params value must be either list, contacts, event, leads, member'}, { status: 400 });
 		}
