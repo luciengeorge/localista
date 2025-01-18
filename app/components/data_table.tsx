@@ -1,4 +1,4 @@
-import {type Dispatch, type SetStateAction } from "react"
+import {  type Dispatch, type SetStateAction } from "react"
 import {
 	ColumnDef,
 	flexRender,
@@ -8,9 +8,10 @@ import {
 	type VisibilityState,
 	type Column,
 	type RowSelectionState,
+	type PaginationState,
 } from "@tanstack/react-table"
 
-import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react'
+import { ArrowDown, ArrowUp, ArrowUpDown, ArrowLeft, ArrowRight, Loader2 } from 'lucide-react'
 
 import {
 	Table,
@@ -43,9 +44,11 @@ interface DataTableProps<TData, TValue> {
 	columns: ColumnDef<TData, TValue>[]
 	data: TData[]
 	isFetching: boolean
+	pagination?: PaginationState,
 	columnVisibility?: VisibilityState
 	rowSelected?: RowSelectionState
-	onRowSelectionChange?:  Dispatch<SetStateAction<RowSelectionState>>
+	onPaginationChange?: Dispatch<SetStateAction<PaginationState>>
+	onRowSelectionChange?: Dispatch<SetStateAction<RowSelectionState>>
 	onColumnVisibilityChange?: Dispatch<SetStateAction<VisibilityState>>
 }
 
@@ -55,7 +58,7 @@ export function CellHeaderSortable({
 }: { column: Column<{}>, title: string }) {
 	return (
 		<DropdownMenu>
-			<DropdownMenuTrigger>
+			<DropdownMenuTrigger asChild>
 				<Button variant="ghost" className="-ml-3 h-8 data-[state=open]:bg-accent">
 					<span className="capitalize">{title}</span>
 					{
@@ -83,21 +86,21 @@ export function CellHeaderSortable({
 
 export function CellRowWithTooltip({
 	values,
-}: { values: Array<string>}) {
+}: { values: Array<string> }) {
 	return (
 		<TooltipProvider>
 			<Tooltip>
 				<TooltipTrigger>
-					<div className="truncate w-[200px] hover:cursor-pointer">
+					<div className="truncate w-[250px] hover:cursor-pointer text-left">
 						{
 							values.map((item, index) => <span key={index}><small className="text-sm font-medium leading-none">{item}</small>,</span>)
 						}
 					</div>
 				</TooltipTrigger>
 				<TooltipContent>
-						{
-							values.map((item, index) => <span key={index}><small className="ml-1 text-sm font-medium leading-none">{item}</small>,</span>)
-						}
+					{
+						values.map((item, index) => <span key={index}><small className="ml-1 text-sm font-medium leading-none">{item}</small>,</span>)
+					}
 				</TooltipContent>
 			</Tooltip>
 		</TooltipProvider>
@@ -110,6 +113,8 @@ export function DataTable<TData, TValue>({
 	columnVisibility,
 	isFetching,
 	rowSelected,
+	pagination,
+	onPaginationChange,
 	onRowSelectionChange,
 	onColumnVisibilityChange,
 }: DataTableProps<TData, TValue>) {
@@ -118,11 +123,14 @@ export function DataTable<TData, TValue>({
 		columns,
 		getCoreRowModel: getCoreRowModel(),
 		getSortedRowModel: getSortedRowModel(),
-		...(onRowSelectionChange && {onRowSelectionChange}),
-		...(onColumnVisibilityChange && {onColumnVisibilityChange}),
+		manualPagination: true,
+		...(onRowSelectionChange && { onRowSelectionChange }),
+		...(onColumnVisibilityChange && { onColumnVisibilityChange }),
+		...(onPaginationChange && { onPaginationChange }),
 		state: {
 			...(rowSelected && { rowSelection: rowSelected }),
-			...(columnVisibility && { ...columnVisibility }),
+			...(columnVisibility && { columnVisibility: columnVisibility }),
+			...(pagination && { pagination: pagination }),
 		},
 	})
 
@@ -152,34 +160,54 @@ export function DataTable<TData, TValue>({
 			</TableRow>
 		));
 	} else {
-		<TableCell colspan={columns.length} className="h-24 text-center">No results</TableCell>
+		componentTableBody = <TableRow><TableCell colSpan={columns.length} className="h-4 text-center">No results</TableCell></TableRow>
 	}
 
 	return (
-		<div className="rounded-md border">
-			<Table>
-				<TableHeader>
-					{table.getHeaderGroups().map((headerGroup) => (
-						<TableRow key={headerGroup.id}>
-							{headerGroup.headers.map((header) => {
-								return (
-									<TableHead key={header.id} className={(header.column.columnDef.meta as any)?.align || ''}>
-										{header.isPlaceholder
-											? null
-											: flexRender(
-												header.column.columnDef.header,
-												header.getContext()
-											)}
-									</TableHead>
-								)
-							})}
-						</TableRow>
-					))}
-				</TableHeader>
-				<TableBody>
-					{componentTableBody}
-				</TableBody>
-			</Table>
-		</div>
+		<>
+			<div className="rounded-md border">
+				<Table>
+					<TableHeader>
+						{table.getHeaderGroups().map((headerGroup) => (
+							<TableRow key={headerGroup.id}>
+								{headerGroup.headers.map((header) => {
+									return (
+										<TableHead key={header.id} className={(header.column.columnDef.meta as any)?.align || ''}>
+											{header.isPlaceholder
+												? null
+												: flexRender(
+													header.column.columnDef.header,
+													header.getContext()
+												)}
+										</TableHead>
+									)
+								})}
+							</TableRow>
+						))}
+					</TableHeader>
+					<TableBody>
+						{componentTableBody}
+					</TableBody>
+				</Table>
+			</div>
+			{
+				pagination && (
+					<div className='flex items-center justify-end space-x-2 py-'>
+						<Button disabled={!pagination.pageIndex || isFetching} variant="ghost" size="sm" className="flex justify-between items-center" onClick={() => table.previousPage()}>
+							{
+								isFetching ? <Loader2 className="w-4 h-4 animate-spin"/> : <ArrowLeft className="w-4 h-4" />
+							}
+							Previous
+						</Button>
+						<Button disabled={data.length < pagination.pageSize || isFetching} variant="ghost" size="sm" className="flex justify-between items-center" onClick={() => table.nextPage()}>
+							Next	
+							{
+								isFetching ? <Loader2 className="w-4 h-4 animate-spin"/> : <ArrowRight className="w-4 h-4" />
+							}
+						</Button>
+					</div>
+				)
+			}
+		</>
 	)
 }
