@@ -55,8 +55,9 @@ export const CustomFieldFormDataSchema = z.union(
 
 export const CustomFieldFormSchema = z.object({
 	label: z.string(),
-	datatype: z.nativeEnum(CustomFieldDataType),
-	customField: CustomFieldFormDataSchema,
+	customFieldId: z.string(),
+	customFieldData: CustomFieldFormDataSchema,
+	contactCustomFieldId: z.string().optional(),
 })
 
 export const CustomFieldSchema = z.record(

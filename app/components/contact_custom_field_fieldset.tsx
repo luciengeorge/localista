@@ -28,15 +28,19 @@ import {
 	SelectValue,
 } from './ui/select'
 
+interface ContactCustomFieldProps {
+	config: FieldMetadata<z.infer<typeof CustomFieldSchema>>
+	guestListFieldInfos?: LoaderReturnType['guestListFieldInfos']
+	customFields?: EditableContact['client']['customFields']
+	onChange?: (value: string) => void
+}
+
 export function ContactCustomFieldFieldset({
 	config,
 	guestListFieldInfos = [],
 	customFields,
-}: {
-	config: FieldMetadata<z.infer<typeof CustomFieldSchema>>
-	guestListFieldInfos?: LoaderReturnType['guestListFieldInfos']
-	customFields?: EditableContact['client']['customFields']
-}) {
+	onChange,
+}: ContactCustomFieldProps) {
 	const customFieldFieldset = config.getFieldset()
 	const existingCustomField = Boolean(customFieldFieldset.id.initialValue)
 	const existingContactCustomField = Boolean(

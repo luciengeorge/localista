@@ -66,7 +66,7 @@ import {
 	createToastHeaders,
 	redirectWithToast,
 } from '~/utils/cookies/toast.server'
-import {CustomFieldFormDataSchema} from '~/utils/customFields/schemas'
+import {CustomFieldFormDataSchema, CustomFieldFormSchema} from '~/utils/customFields/schemas'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {
@@ -83,11 +83,11 @@ import {getData} from '~/utils/response.server'
 import {serialize} from '../contacts'
 import {serialize as serializeGuests} from '../events+/$id+/guests'
 
-export const CustomFieldSchema = z.object({
-	id: z.string(),
-	contactCustomFieldId: z.string().optional(),
+export const CustomFieldFormInfo = z.object({
 	label: z.string(),
-	customField: CustomFieldFormDataSchema,
+	customFieldId: z.string(),
+	customFieldData: CustomFieldFormDataSchema,
+	contactCustomFieldId: z.string().optional(),
 })
 
 export const ContactFormSchema = z.object({
@@ -102,7 +102,7 @@ export const ContactFormSchema = z.object({
 	phone: z.string().optional(),
 	instagramHandle: z.string().optional(),
 	description: z.string().optional(),
-	customFields: z.array(CustomFieldSchema),
+	customFields: z.array(CustomFieldFormSchema),
 	eventId: z.string().optional(),
 	checkIn: z
 		.string()
@@ -213,10 +213,10 @@ export const action = serverOnly$(async function ({
 					})
 				}
 				data.customFields.forEach((field, index) => {
-					const customField = field.customField
-					switch (customField.datatype) {
+					const customFieldData = field.customFieldData
+					switch (customFieldData.datatype) {
 						case CustomFieldDataType.MONEY: {
-							if (customField.value && !customField.currency) {
+							if (customFieldData.value && !customFieldData.currency) {
 								ctx.addIssue({
 									path: ['customFields', index, 'customField', 'currency'],
 									message: 'Currency is required for money fields.',
@@ -224,7 +224,7 @@ export const action = serverOnly$(async function ({
 								})
 								return z.NEVER
 							}
-							if (!customField.value && customField.currency) {
+							if (!customFieldData.value && customFieldData.currency) {
 								ctx.addIssue({
 									path: ['customFields', index, 'customField', 'value'],
 									message: 'Default value is required for money fields.',
@@ -236,8 +236,8 @@ export const action = serverOnly$(async function ({
 						}
 						case CustomFieldDataType.SELECT: {
 							if (
-								customField.possibleValues &&
-								customField.possibleValues.length < 1
+								customFieldData.possibleValues &&
+								customFieldData.possibleValues.length < 1
 							) {
 								ctx.addIssue({
 									path: [
@@ -281,10 +281,10 @@ export const action = serverOnly$(async function ({
 					customFields: data.customFields
 						.map(customField => {
 							const customFieldData = mapCustomFieldData(
-								customField.customField,
+								customField.customFieldData,
 							)
 							return {
-								id: customField.id,
+								id: customField.customFieldId,
 								contactCustomFieldId: customField.contactCustomFieldId,
 								data: customFieldData,
 							}
