@@ -5,7 +5,7 @@ import {
 	type FieldMetadata,
 } from '@conform-to/react'
 import {CustomFieldDataType} from '@prisma/client'
-import {useState} from 'react'
+import {useEffect, useState} from 'react'
 import {match} from 'ts-pattern'
 import {type z} from 'zod'
 import {type EditableContact} from '~/routes/contacts+/__contact_form'
@@ -30,7 +30,7 @@ interface ContactCustomFieldProps {
 	config: FieldMetadata<z.infer<typeof CustomFieldFormFieldSchema>>
 	guestListFieldInfos?: LoaderReturnType['guestListFieldInfos']
 	customFields?: EditableContact['client']['customFields']
-	onChange?: (value: string) => void
+	onChange?: (value?: string) => void
 }
 
 export function ContactCustomFieldFieldset({
@@ -52,6 +52,14 @@ export function ContactCustomFieldFieldset({
 	const datatypeField = useInputControl(contactCustomField.datatype)
 	const defaultDataField = useInputControl(contactCustomField.value)
 	const possibleValues = contactCustomField.possibleValues.getFieldList()
+
+	const valueControl = useInputControl(contactCustomField.value)
+
+	useEffect(() => {
+		if (onChange) {
+			onChange(valueControl.value)
+		}
+	}, [onChange, valueControl.value])
 
 	const [newPossibleValues, setNewPossibleValues] = useState<string[]>([])
 	function addNewValueToSelectOptions(newValue: string) {
@@ -91,7 +99,6 @@ export function ContactCustomFieldFieldset({
 			) : null}
 			{match(datatypeField.value)
 				.with(CustomFieldDataType.SELECT, () => (
-					// TODO - Add ability to add a new option to the select inline
 					<>
 						<input
 							{...getInputProps(contactCustomField.value, {type: 'hidden'})}

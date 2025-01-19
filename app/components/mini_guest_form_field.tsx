@@ -3,7 +3,6 @@ import {capitalCase} from 'change-case'
 import {useCallback, useRef, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {useDebouncedCallback} from 'use-debounce'
-import {type ZodTypeAny} from 'zod'
 import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
 import {type action as submitMiniGuestFormFieldAction} from '~/routes/api+/mini_guest_forms+/$id.submit_field'
 import {ErrorList, Field, SwitchField} from './forms'
@@ -21,11 +20,8 @@ import {
 interface MiniGuestFormFieldProps {
 	guestId: string
 	miniGuestFormId: string
-	constraint: ZodTypeAny
 	name: string
-	initialValue?: string
-	customType?: CustomFieldDataType
-	selectValues?: string[]
+	customFieldInfo?: string
 	reload: () => void
 }
 
@@ -33,10 +29,7 @@ export function MiniGuestFormField({
 	guestId,
 	miniGuestFormId,
 	name,
-	constraint,
-	initialValue,
-	customType,
-	selectValues = [],
+	customFieldInfo,
 	reload,
 }: MiniGuestFormFieldProps) {
 	function getFieldType(
