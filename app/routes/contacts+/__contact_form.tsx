@@ -66,7 +66,11 @@ import {
 	createToastHeaders,
 	redirectWithToast,
 } from '~/utils/cookies/toast.server'
-import {CustomFieldFormDataSchema, CustomFieldFormSchema} from '~/utils/customFields/schemas'
+import {
+	mapCustomFieldData,
+	parseCustomFieldData,
+} from '~/utils/custom_field/custom_field'
+import {CustomFieldFormFieldSchema} from '~/utils/custom_field/schema'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {
@@ -76,19 +80,10 @@ import {
 	getReferrerRoute,
 	isFieldHidden,
 	isObjectEmpty,
-	mapCustomFieldData,
-	parseCustomFieldData,
 } from '~/utils/misc'
 import {getData} from '~/utils/response.server'
 import {serialize} from '../contacts'
 import {serialize as serializeGuests} from '../events+/$id+/guests'
-
-export const CustomFieldFormInfo = z.object({
-	label: z.string(),
-	customFieldId: z.string(),
-	customFieldData: CustomFieldFormDataSchema,
-	contactCustomFieldId: z.string().optional(),
-})
 
 export const ContactFormSchema = z.object({
 	preferredCommunicationChannel: z
@@ -102,7 +97,7 @@ export const ContactFormSchema = z.object({
 	phone: z.string().optional(),
 	instagramHandle: z.string().optional(),
 	description: z.string().optional(),
-	customFields: z.array(CustomFieldFormSchema),
+	customFields: z.array(CustomFieldFormFieldSchema),
 	eventId: z.string().optional(),
 	checkIn: z
 		.string()
@@ -583,7 +578,7 @@ export function ContactForm({
 			const fieldMeta = cf.getFieldset()
 			return {
 				id: cf.id,
-				label: fieldMeta.label.value ?? '',
+				label: fieldMeta.name.value ?? '',
 			}
 		})
 		matches.forEach(match => {

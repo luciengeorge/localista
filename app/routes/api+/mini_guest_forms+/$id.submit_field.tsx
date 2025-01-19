@@ -8,8 +8,8 @@ import {requireUser} from '~/utils/auth.server'
 import {
 	upsertCustomField,
 	type UpsertCustomFieldArgs,
-} from '~/utils/custom_field.server'
-import {CustomFieldSchema} from '~/utils/customFields/schemas'
+} from '~/utils/custom_field/custom_field.server'
+import {CustomFieldDataSchema} from '~/utils/custom_field/schema'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {getData} from '~/utils/response.server'
@@ -61,11 +61,13 @@ export async function action({request, params}: ActionFunctionArgs) {
 		invariantResponse(contactId, 'Contact not found', {status: 404})
 
 		if (customType) {
-			const parsedCustomField = CustomFieldSchema.parse({
-				[name]: {datatype: customType, value},
+			const parsedCustomField = CustomFieldDataSchema.parse({
+				name,
+				datatype: customType,
+				value,
 			})
 			const args: UpsertCustomFieldArgs = {
-				customFields: parsedCustomField,
+				customFields: [parsedCustomField],
 				clientId,
 				dbContactId: contactId,
 				selectCustomFieldValues: new Map(),

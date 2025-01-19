@@ -1,7 +1,7 @@
 import {CustomFieldDataType} from '@prisma/client'
 import {z} from 'zod'
 
-export const PossibleValueSchema = z.object({
+export const CustomFieldPossibleValueSchema = z.object({
 	value: z.string(),
 })
 
@@ -15,7 +15,7 @@ export const CustomFieldFormDataSchema = z.union(
 		z.object({
 			datatype: z.literal(CustomFieldDataType.SELECT),
 			value: z.string().optional(),
-			possibleValues: z.array(PossibleValueSchema),
+			possibleValues: z.array(CustomFieldPossibleValueSchema),
 		}),
 		z.object({
 			datatype: z.literal(CustomFieldDataType.DATETIME),
@@ -53,17 +53,24 @@ export const CustomFieldFormDataSchema = z.union(
 	},
 )
 
-export const CustomFieldFormSchema = z.object({
-	label: z.string(),
+export const CustomFieldFormFieldSchema = z.object({
+	id: z.string(),
+	name: z.string(),
 	customFieldId: z.string(),
 	customFieldData: CustomFieldFormDataSchema,
 	contactCustomFieldId: z.string().optional(),
 })
 
-export const CustomFieldSchema = z.record(
-	z.string(),
-	z.object({datatype: z.nativeEnum(CustomFieldDataType), value: z.any()}),
-)
+export const NewCustomFieldSchema = CustomFieldFormFieldSchema.pick({
+	name: true,
+	customFieldData: true,
+}).merge(z.object({datatype: z.nativeEnum(CustomFieldDataType)}))
+
+export const CustomFieldDataSchema = z.object({
+	name: z.string(),
+	datatype: z.nativeEnum(CustomFieldDataType),
+	value: z.any().optional(),
+})
 
 export const CustomFieldDefaultSchema = z.object({
 	value: z.string().optional(),
@@ -80,7 +87,7 @@ export const CustomFieldMoneySchema = z.object({
 
 export const CustomFieldSelectSchema = z.object({
 	value: z.string().optional(),
-	possibleValues: z.array(PossibleValueSchema),
+	possibleValues: z.array(CustomFieldPossibleValueSchema),
 })
 
 export const CustomFieldDateTimeSchema = z.object({

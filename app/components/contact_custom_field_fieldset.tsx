@@ -8,14 +8,12 @@ import {CustomFieldDataType} from '@prisma/client'
 import {useState} from 'react'
 import {match} from 'ts-pattern'
 import {type z} from 'zod'
-import {
-	type CustomFieldSchema,
-	type EditableContact,
-} from '~/routes/contacts+/__contact_form'
+import {type EditableContact} from '~/routes/contacts+/__contact_form'
 import {type LoaderReturnType} from '~/routes/events+/$id+/guests+/$guestId+'
+import {getDefaultInputType} from '~/utils/custom_field/custom_field'
+import {type CustomFieldFormFieldSchema} from '~/utils/custom_field/schema'
 import {cn, currencies, isFieldHidden} from '~/utils/misc'
 import NewValueForm from './contact_custom_field_new_value'
-import {getDefaultInputType} from './custom_field_form_dialog'
 import {ComboboxField, ErrorList, Field} from './forms'
 import {InputErrorWrapper} from './input_error_wrapper'
 import {Label} from './label'
@@ -29,7 +27,7 @@ import {
 } from './ui/select'
 
 interface ContactCustomFieldProps {
-	config: FieldMetadata<z.infer<typeof CustomFieldSchema>>
+	config: FieldMetadata<z.infer<typeof CustomFieldFormFieldSchema>>
 	guestListFieldInfos?: LoaderReturnType['guestListFieldInfos']
 	customFields?: EditableContact['client']['customFields']
 	onChange?: (value: string) => void
@@ -46,8 +44,8 @@ export function ContactCustomFieldFieldset({
 	const existingContactCustomField = Boolean(
 		customFieldFieldset.contactCustomFieldId.initialValue,
 	)
-	const existingLabel = Boolean(customFieldFieldset.label.initialValue)
-	const contactCustomField = customFieldFieldset.customField.getFieldset()
+	const existingLabel = Boolean(customFieldFieldset.name.initialValue)
+	const contactCustomField = customFieldFieldset.customFieldData.getFieldset()
 	const defaultDataInputType = getDefaultInputType(
 		contactCustomField.datatype.initialValue as CustomFieldDataType,
 	)
@@ -87,8 +85,8 @@ export function ContactCustomFieldFieldset({
 			) : null}
 			{existingLabel ? (
 				<input
-					{...getInputProps(customFieldFieldset.label, {type: 'hidden'})}
-					key={customFieldFieldset.label.key}
+					{...getInputProps(customFieldFieldset.name, {type: 'hidden'})}
+					key={customFieldFieldset.name.key}
 				/>
 			) : null}
 			{match(datatypeField.value)
@@ -115,7 +113,7 @@ export function ContactCustomFieldFieldset({
 								</fieldset>
 							)
 						})}
-						<Label>{customFieldFieldset.label.initialValue}</Label>
+						<Label>{customFieldFieldset.name.initialValue}</Label>
 						<div className="mt-2">
 							<Select
 								onValueChange={defaultDataField.change}
@@ -123,7 +121,7 @@ export function ContactCustomFieldFieldset({
 							>
 								<SelectTrigger>
 									<SelectValue
-										placeholder={`Select the ${customFieldFieldset.label.initialValue}`}
+										placeholder={`Select the ${customFieldFieldset.name.initialValue}`}
 									/>
 								</SelectTrigger>
 								<SelectContent>
@@ -159,7 +157,7 @@ export function ContactCustomFieldFieldset({
 				.with(CustomFieldDataType.PHONE, () => (
 					<div>
 						<Label htmlFor={contactCustomField.value.id}>
-							{customFieldFieldset.label.initialValue}
+							{customFieldFieldset.name.initialValue}
 						</Label>
 						<PhoneInput
 							{...getInputProps(contactCustomField.value, {type: 'text'})}
@@ -184,7 +182,7 @@ export function ContactCustomFieldFieldset({
 								}}
 								labelProps={{
 									htmlFor: contactCustomField.value.id,
-									children: customFieldFieldset.label.initialValue,
+									children: customFieldFieldset.name.initialValue,
 								}}
 								errorWrapperClassName="!min-h-0 !p-0"
 								key={contactCustomField.value.key}
@@ -216,7 +214,7 @@ export function ContactCustomFieldFieldset({
 							}),
 						}}
 						labelProps={{
-							children: customFieldFieldset.label.initialValue,
+							children: customFieldFieldset.name.initialValue,
 							htmlFor: contactCustomField.value.id,
 						}}
 						errors={contactCustomField.value.errors}
