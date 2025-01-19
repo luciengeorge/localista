@@ -35,7 +35,7 @@ export async function extractTextFromBase64Audio(
 		const resultQualities: boolean[] = []
 		const transcription = response.results
 			?.map(result => {
-				const confident = (result.alternatives?.[0]?.confidence ?? 0) > 0.7
+				const confident = (result.alternatives?.[0]?.confidence ?? 0) > 0.3
 				resultQualities.push(confident)
 				return result.alternatives?.[0]?.transcript
 			})
