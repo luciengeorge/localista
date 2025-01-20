@@ -298,6 +298,9 @@ const validateRequest = serverOnly$(
 
 export async function loader({request}: LoaderFunctionArgs) {
 	await requireAnonymous(request)
+	if (!request.method.match(/^GET$/)) {
+		return data({status: 'idle', result: {}} as const)
+	}
 
 	const params = new URL(request.url).searchParams
 	const type = params.get('type')
