@@ -5,19 +5,17 @@ import {
 	type LoaderFunctionArgs,
 	type MetaFunction,
 } from '@remix-run/node'
-import {Form, data, useActionData, useLoaderData} from '@remix-run/react'
+import {data, useActionData, useLoaderData} from '@remix-run/react'
 import {useRef} from 'react'
-import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
-import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
 import {VerificationEmail} from '~/components/emails/verification_email.tsx'
-import {ErrorList, Field} from '~/components/forms.tsx'
+import {ErrorList, Field, Form} from '~/components/forms.tsx'
 import {Spinner} from '~/components/spinner.tsx'
 import {TeamMember} from '~/components/team_member.tsx'
 import {Button} from '~/components/ui/button.tsx'
 import {requireUser} from '~/utils/auth.server.ts'
-import {UserSchema, redirectToQueryParam} from '~/utils/auth_schemas.ts'
+import {REDIRECT_TO_QUERY_PARAM, UserSchema} from '~/utils/auth_schemas.ts'
 import {requireClient} from '~/utils/client.server.ts'
 import {createToastHeaders} from '~/utils/cookies/toast.server.ts'
 import {prisma} from '~/utils/db.server.ts'
@@ -38,7 +36,7 @@ import {
 } from '~/components/ui/table.tsx'
 import {VerificationRow} from '~/components/verification_row.tsx'
 
-export const oneHour = 60 * 60 // 1 hour in seconds
+export const ONE_DAY = 60 * 60 * 24 // 1 day in seconds
 
 export const handle = {
 	breadcrumb: 'Member Access',
@@ -119,8 +117,9 @@ export async function action({request}: ActionFunctionArgs) {
 	if (submission.status !== 'success') {
 		return data(
 			{
+				status: 'error',
 				result: submission.reply(),
-			},
+			} as const,
 			{
 				status: submission.status === 'error' ? 400 : 200,
 			},
@@ -129,7 +128,7 @@ export async function action({request}: ActionFunctionArgs) {
 
 	const {email, redirectTo: postVerificationRedirectTo} = submission.value
 	const {verifyUrl, otp} = await prepareVerification!({
-		period: oneHour,
+		period: ONE_DAY,
 		request,
 		type: 'onboarding',
 		target: email,
@@ -183,7 +182,7 @@ export default function MembersSettings() {
 	const actionData = useActionData<typeof action>()
 	const [form, fields] = useForm({
 		constraint: getZodConstraint(UserSchema),
-		lastResult: actionData?.result,
+		lastResult: actionData?.status === 'error' ? actionData.result : undefined,
 		onValidate({formData}) {
 			const result = parseWithZod(formData, {schema: UserSchema})
 			return result
@@ -198,8 +197,6 @@ export default function MembersSettings() {
 		<div>
 			<H1>Your team</H1>
 			<Form method="POST" {...getFormProps(form)}>
-				<AuthenticityTokenInput />
-				<HoneypotInputs />
 				<div className="flex items-end justify-between gap-3">
 					<div className="grow">
 						<Field
@@ -218,7 +215,7 @@ export default function MembersSettings() {
 							errorWrapperClassName="!h-0 !p-0 hidden"
 						/>
 						<input
-							{...getInputProps(fields[redirectToQueryParam], {
+							{...getInputProps(fields[REDIRECT_TO_QUERY_PARAM], {
 								type: 'hidden',
 							})}
 						/>

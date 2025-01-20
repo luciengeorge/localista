@@ -1,10 +1,10 @@
 import {Usage} from '@prisma/client'
 import {z} from 'zod'
 
-export const codeQueryParam = 'code'
-export const targetQueryParam = 'target'
-export const typeQueryParam = 'type'
-export const redirectToQueryParam = 'redirectTo'
+export const CODE_QUERY_PARAM = 'code'
+export const TARGET_QUERY_PARAM = 'target'
+export const TYPE_QUERY_PARAM = 'type'
+export const REDIRECT_TO_QUERY_PARAM = 'redirectTo'
 
 export const EmailSchema = z
 	.string({required_error: 'Please enter an email address'})
@@ -79,13 +79,13 @@ export const LoginSchema = z.object({
 export const VerificationTypeSchema = z.enum(['onboarding', 'reset_password'])
 export type VerificationTypes = z.infer<typeof VerificationTypeSchema>
 export const VerifySchema = z.object({
-	[codeQueryParam]: z
+	[CODE_QUERY_PARAM]: z
 		.string({required_error: 'Verification code is required'})
 		.min(6)
 		.max(6),
-	[typeQueryParam]: VerificationTypeSchema,
-	[targetQueryParam]: z.string(),
-	[redirectToQueryParam]: z.string().optional(),
+	[TYPE_QUERY_PARAM]: VerificationTypeSchema,
+	[TARGET_QUERY_PARAM]: z.string(),
+	[REDIRECT_TO_QUERY_PARAM]: z.string().optional(),
 })
 
 export const ForgotPasswordSchema = z.object({
