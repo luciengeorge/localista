@@ -166,11 +166,6 @@ export default function NewSessionRoute() {
 		constraint: getZodConstraint(WorkshopSessionCreateSchema),
 		lastResult: actionData?.status === 'error' ? actionData.result : undefined,
 		onValidate({formData}) {
-			console.log(
-				parseWithZod(formData, {
-					schema: WorkshopSessionCreateSchema,
-				}),
-			)
 			return parseWithZod(formData, {
 				schema: WorkshopSessionCreateSchema,
 			})

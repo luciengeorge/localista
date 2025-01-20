@@ -19,7 +19,7 @@ import {
 	useLoaderData,
 	useSearchParams,
 } from '@remix-run/react'
-import {add, isBefore} from 'date-fns'
+import {add} from 'date-fns'
 import {REGEXP_ONLY_DIGITS} from 'input-otp'
 import {useRef} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
@@ -175,27 +175,6 @@ export const isCodeValid = serverOnly$(
 		type: VerificationTypes
 		target: string
 	}) => {
-		const v = await prisma.verification.findUnique({
-			where: {
-				target_type: {
-					target,
-					type,
-				},
-			},
-			select: {
-				algorithm: true,
-				secret: true,
-				period: true,
-				charSet: true,
-				expiresAt: true,
-			},
-		})
-		console.log({
-			v,
-			expiresAt: v?.expiresAt,
-			now: new Date(),
-			isExpired: v?.expiresAt ? isBefore(v.expiresAt, new Date()) : false,
-		})
 		const verification = await prisma.verification.findUnique({
 			where: {
 				target_type: {target, type},
@@ -204,6 +183,7 @@ export const isCodeValid = serverOnly$(
 			select: {algorithm: true, secret: true, period: true, charSet: true},
 		})
 		if (!verification) return false
+
 		const result = verifyTOTP({
 			otp: code,
 			secret: verification.secret,
@@ -226,7 +206,6 @@ const validateRequest = serverOnly$(
 					type: data[TYPE_QUERY_PARAM],
 					target: data[TARGET_QUERY_PARAM],
 				})
-				console.log({codeIsValid})
 				if (!codeIsValid) {
 					ctx.addIssue({
 						path: ['code'],
@@ -239,7 +218,6 @@ const validateRequest = serverOnly$(
 			async: true,
 		})
 
-		console.log({submissionStatus: submission.status})
 		if (submission.status !== 'success') {
 			const result = submission.reply()
 			return data(
@@ -265,7 +243,6 @@ const validateRequest = serverOnly$(
 		}
 
 		const {value: submissionValue} = submission
-		console.log({submissionValue})
 
 		const verification = await prisma.verification.delete({
 			where: {
@@ -279,7 +256,6 @@ const validateRequest = serverOnly$(
 			},
 		})
 
-		console.log({submissionType: submissionValue[TYPE_QUERY_PARAM]})
 		switch (submissionValue[TYPE_QUERY_PARAM]) {
 			case 'onboarding': {
 				return handleOnboardingVerification!({
