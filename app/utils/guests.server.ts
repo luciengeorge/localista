@@ -81,6 +81,7 @@ export async function getGuests({
 					instagramHandle: true,
 					phone: true,
 					preferredCommunicationChannel: true,
+					clientId: true,
 					image: {
 						select: {
 							id: true,
