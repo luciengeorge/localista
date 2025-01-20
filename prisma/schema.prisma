@@ -129,8 +129,8 @@ model Connection {
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   userId String
 
-  @@unique([providerId])
-  @@unique([userId])
+	@@unique([providerName, providerId])
+  @@unique([userId, providerName])
   @@index([userId])
 }
 
