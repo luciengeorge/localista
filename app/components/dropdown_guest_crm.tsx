@@ -84,6 +84,7 @@ export function DropdownGuestCrm({ }) {
 	const { connections, guests } = useLoaderData<typeof loaderGuestRoute>();
 	const fetcherCampaigns = useFetcher<typeof loader>();
 	const fetcherDataTable = useFetcher<typeof loader>();
+	console.log(fetcherDataTable.data);
 
 	const [isDialogOpen, setIsDialogOpen] = useState(false);
 	const [rowSelected, setRowSelected] = useState<RowSelectionState>({});

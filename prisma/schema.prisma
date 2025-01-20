@@ -220,6 +220,9 @@ model Contact {
   client          Client  @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   clientId        String
   igsid           String?
+  rating          Int?
+	crmId						String?
+	crmProvider			CrmProvider?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -232,7 +235,9 @@ model Contact {
   contactTags                   ContactTag[]
   messages                      Message[]
 
+	@@unique([crmId])
   @@unique([igsid])
+	@@unique([crmId, crmProvider])
   @@unique([clientId, email])
 }
 
@@ -411,7 +416,6 @@ model Event {
   form           RegistrationForm?
   image          EventImage?
   guests         Guest[]
-	externalGuests ExternalGuest[]
   templates      Template[]
   eventConfig    EventConfig?
   eventCheckIns  EventCheckIn[]
@@ -558,19 +562,9 @@ model Guest {
   communications      Communication[]
   conversations       GuestConversation[]
   workshopAttendances WorkshopSessionAttendance[]
+	eventCheckIns       EventCheckIn[]
 
   @@unique([eventId, contactId])
-}
-
-model ExternalGuest {
-	id String @id @default(cuid())
-	crmId String
-	provider String
-	event event @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-	eventId string
-	
-	@@unique([crmId])
-	@@unique([crmId, provider])
 }
 
 model Communication {
@@ -760,6 +754,11 @@ model Reaction {
   updatedAt DateTime @updatedAt
 
   @@unique([messageId, reactorId])
+}
+
+enum CrmProvider {
+	SALESFORCE
+	HUBSPOT
 }
 
 enum Channel {
