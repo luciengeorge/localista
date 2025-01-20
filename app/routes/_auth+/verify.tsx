@@ -16,8 +16,10 @@ import {
 	data,
 	useActionData,
 	useFetcher,
+	useLoaderData,
 	useSearchParams,
 } from '@remix-run/react'
+import {add, isAfter} from 'date-fns'
 import {REGEXP_ONLY_DIGITS} from 'input-otp'
 import {useRef} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
@@ -142,7 +144,7 @@ export const prepareVerification = serverOnly$(
 			target,
 			clientId,
 			...verificationConfig,
-			expiresAt: new Date(Date.now() + verificationConfig.period * 1000),
+			expiresAt: add(new Date(), {seconds: verificationConfig.period}),
 		}
 		await prisma.verification.upsert({
 			where: {target_type: {target, type}},
@@ -173,6 +175,27 @@ export const isCodeValid = serverOnly$(
 		type: VerificationTypes
 		target: string
 	}) => {
+		const v = await prisma.verification.findUnique({
+			where: {
+				target_type: {
+					target,
+					type,
+				},
+			},
+			select: {
+				algorithm: true,
+				secret: true,
+				period: true,
+				charSet: true,
+				expiresAt: true,
+			},
+		})
+		console.log({
+			v,
+			expiresAt: v?.expiresAt,
+			now: new Date(),
+			isExpired: v?.expiresAt ? isAfter(v?.expiresAt, new Date()) : false,
+		})
 		const verification = await prisma.verification.findUnique({
 			where: {
 				target_type: {target, type},
@@ -218,10 +241,11 @@ const validateRequest = serverOnly$(
 
 		console.log({submissionStatus: submission.status})
 		if (submission.status !== 'success') {
+			const result = submission.reply()
 			return data(
 				{
 					status: 'error',
-					result: submission.reply(),
+					result,
 				} as const,
 				{
 					status: submission.status === 'error' ? 400 : 200,
@@ -231,7 +255,7 @@ const validateRequest = serverOnly$(
 									status: 'error',
 									title: 'Error',
 									description:
-										Object.values(submission.reply().error || {})
+										Object.values(result.error || {})
 											.filter(Boolean)
 											.join(',') || 'An error occurred',
 								})
@@ -294,9 +318,8 @@ export async function loader({request}: LoaderFunctionArgs) {
 	if (!params.has(CODE_QUERY_PARAM)) {
 		return {
 			status: 'idle',
-			submission: {
-				intent: '',
-				payload: Object.fromEntries(params) as Record<string, string>,
+			result: {
+				initialValue: Object.fromEntries(params) as Record<string, string>,
 				error: {} as Record<string, Array<string>>,
 			},
 		}
@@ -316,12 +339,13 @@ export default function Verify() {
 	const [searchParams] = useSearchParams()
 	const isPending = useIsPending()
 	const isLoading = useSpinDelay(isPending)
+	const loaderData = useLoaderData<typeof loader>()
 	const actionData = useActionData<typeof action>()
 	const target = searchParams.get(TARGET_QUERY_PARAM) ?? ''
 	const [form, fields] = useForm({
 		id: 'verify-form',
 		constraint: getZodConstraint(VerifySchema),
-		lastResult: actionData?.result,
+		lastResult: actionData?.result || loaderData?.result,
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: VerifySchema})
 		},

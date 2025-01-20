@@ -73,10 +73,11 @@ export const handleVerification = serverOnly$(
 		if (!user) {
 			return data(
 				{
+					status: 'error',
 					result: submission.reply({
 						formErrors: ['invalid code'],
 					}),
-				},
+				} as const,
 				{
 					status: 400,
 				},
