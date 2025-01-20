@@ -70,7 +70,7 @@ const DropdownMenuContent = React.forwardRef<
 			)}
 			{...props}
 		>
-			<ScrollArea>{props.children}</ScrollArea>
+			<ScrollArea className="pr-0">{props.children}</ScrollArea>
 		</DropdownMenuPrimitive.Content>
 	</DropdownMenuPrimitive.Portal>
 ))

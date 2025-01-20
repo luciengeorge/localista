@@ -225,6 +225,7 @@ export async function action({request}: ActionFunctionArgs) {
 			const parsedRowsKeys = Object.keys(parsedRows.data[0]).filter(
 				key => !data.ignoredColumns.includes(key),
 			)
+			console.log({parsedMatchesKeys, parsedRowsKeys})
 			const diff = parsedRowsKeys.filter(
 				key => !parsedMatchesKeys.includes(key),
 			)

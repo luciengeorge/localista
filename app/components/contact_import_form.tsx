@@ -10,8 +10,8 @@ import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
-import {type CsvParserResult} from '~/routes/api+/contacts+/parse'
 import {MatchesSchema, RowsSchema, type action} from '~/routes/import'
+import {type CsvParserResult} from '~/utils/csv/schemas'
 import {useIsPending} from '~/utils/misc'
 import {ErrorList, Field} from './forms'
 import {ImportContactTable} from './import_contact_table'
@@ -112,6 +112,7 @@ export function ContactImportForm({
 					labelProps={{htmlFor: fields.rows.id}}
 					errors={fields.rows.errors}
 					errorWrapperClassName="min-h-0 !p-0"
+					showClearButton={false}
 				/>
 				<Field
 					inputProps={{
@@ -121,6 +122,7 @@ export function ContactImportForm({
 					labelProps={{htmlFor: fields.matches.id}}
 					errors={fields.matches.errors}
 					errorWrapperClassName="min-h-0 !p-0"
+					showClearButton={false}
 				/>
 				<InputErrorWrapper>
 					<ErrorList errors={form.errors} />

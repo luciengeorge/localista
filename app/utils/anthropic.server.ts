@@ -66,12 +66,15 @@ Your task involves several steps:
        // Column name to field/datatype matches
      },
    }
+7. The key 'columns' should hold an array of strings, each string being a column name
 
-7. The JSON output SHOULD IMPERATIVELY be COMPLETE and VALID.
+8. The key 'matches' should hold an object, where the key is a column name and the value is a string representing the matched field name
 
-8. DO NOT wait for further instructions. DO NOT wait for a confirmation to proceed with the full JSON output.
+9. The JSON output SHOULD IMPERATIVELY be COMPLETE and VALID.
 
-9. DO NOT include any additional text or comments in the JSON output.
+10. DO NOT wait for further instructions. DO NOT wait for a confirmation to proceed with the full JSON output.
+
+11. DO NOT include any additional text or comments in the JSON output.
 
 Think thoroughly about each step but do not include any additional text or comments. The only output should be the final JSON result.
 
