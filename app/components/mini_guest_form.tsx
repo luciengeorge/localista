@@ -1,12 +1,9 @@
 import {Delete02Icon, PencilEdit02Icon} from '@hugeicons/react'
-import {CustomFieldDataType} from '@prisma/client'
 import {useParams} from '@remix-run/react'
 import {useQueryState} from 'nuqs'
 import {useEffect, useState} from 'react'
-import {z, type ZodTypeAny} from 'zod'
 import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
 import {type loader as guestViewLoader} from '~/routes/api+/mini_guest_forms+/$id'
-import {ContactSchema} from '~/routes/import'
 import {Form} from './forms'
 import {MiniGuestFormField} from './mini_guest_form_field'
 import {type MiniGuestFormType} from './mini_guest_form_form'
@@ -38,55 +35,6 @@ export function MiniGuestForm({
 	const [title, setTitle] = useState('')
 	const [coreFields, setCoreFields] = useState<CoreField[]>([])
 	const [customFields, setCustomFields] = useState<CustomField[]>([])
-
-	function getCustomFieldValueAsString(customField: CustomField) {
-		return customField.contactCustomFields[0]
-			? (
-					customField.contactCustomFields[0].data as unknown as {
-						value: string
-					}
-				).value
-			: ''
-	}
-
-	function getFieldConstraint(fieldName: string, custom?: boolean) {
-		const baseFieldSchemaShape = ContactSchema.shape as {
-			[k: string]: ZodTypeAny
-		}
-		const customFieldsSchemaShape = Object.fromEntries(
-			customFields.map(f => {
-				const constraint = (() => {
-					switch (f.datatype) {
-						case CustomFieldDataType.BOOLEAN:
-							return z.boolean()
-						case CustomFieldDataType.DATETIME:
-							return z.date()
-						case CustomFieldDataType.EMAIL:
-							return z.string().email()
-						case CustomFieldDataType.MONEY:
-						case CustomFieldDataType.NUMBER:
-							return z.number()
-						case CustomFieldDataType.PHONE:
-							return z.string().regex(/^[+\d][\d\s-]+$/)
-						case CustomFieldDataType.SELECT:
-							return z.string()
-						case CustomFieldDataType.TEXT:
-							return z.string()
-						case CustomFieldDataType.URL:
-							return z.string().url()
-						default:
-							return z.string()
-					}
-				})()
-
-				return [f.name, constraint]
-			}),
-		)
-
-		return custom
-			? customFieldsSchemaShape[fieldName]
-			: baseFieldSchemaShape[fieldName]
-	}
 
 	async function loadMiniGuestFormData() {
 		if (fetcher.state === 'idle' && contactId) {
@@ -184,7 +132,6 @@ export function MiniGuestForm({
 						miniGuestFormId={miniGuestFormId}
 						name={coreField.name}
 						initialValue={coreField.value}
-						constraint={getFieldConstraint(coreField.name)}
 						reload={loadMiniGuestFormData}
 					/>
 				))}
@@ -194,10 +141,7 @@ export function MiniGuestForm({
 						guestId={params.guestId || ''}
 						miniGuestFormId={miniGuestFormId}
 						name={customField.name}
-						initialValue={getCustomFieldValueAsString(customField)}
-						constraint={getFieldConstraint(customField.name, true)}
-						customType={customField.datatype}
-						selectValues={customField.selectValues}
+						customFieldInfo={customField}
 						reload={loadMiniGuestFormData}
 					/>
 				))}

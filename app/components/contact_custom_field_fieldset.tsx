@@ -10,7 +10,7 @@ import {match} from 'ts-pattern'
 import {type z} from 'zod'
 import {type EditableContact} from '~/routes/contacts+/__contact_form'
 import {type LoaderReturnType} from '~/routes/events+/$id+/guests+/$guestId+'
-import {getDefaultInputType} from '~/utils/custom_field/custom_field'
+import {getCustomFieldInputType} from '~/utils/custom_field/custom_field'
 import {type CustomFieldFormFieldSchema} from '~/utils/custom_field/schema'
 import {cn, currencies, isFieldHidden} from '~/utils/misc'
 import NewValueForm from './contact_custom_field_new_value'
@@ -46,10 +46,12 @@ export function ContactCustomFieldFieldset({
 	)
 	const existingLabel = Boolean(customFieldFieldset.name.initialValue)
 	const contactCustomField = customFieldFieldset.customFieldData.getFieldset()
-	const defaultDataInputType = getDefaultInputType(
+	console.log({contactCustomField})
+	const customFieldInputType = getCustomFieldInputType(
 		contactCustomField.datatype.initialValue as CustomFieldDataType,
 	)
 	const datatypeField = useInputControl(contactCustomField.datatype)
+	console.log(contactCustomField.value.initialValue)
 	const defaultDataField = useInputControl(contactCustomField.value)
 	const possibleValues = contactCustomField.possibleValues.getFieldList()
 
@@ -64,7 +66,6 @@ export function ContactCustomFieldFieldset({
 	const [newPossibleValues, setNewPossibleValues] = useState<string[]>([])
 	function addNewValueToSelectOptions(newValue: string) {
 		setNewPossibleValues(prev => [...prev, newValue])
-		defaultDataField.change(newValue)
 	}
 	const customField = customFields?.find(
 		cf => cf.id === customFieldFieldset.id.initialValue,
@@ -217,7 +218,8 @@ export function ContactCustomFieldFieldset({
 					<Field
 						inputProps={{
 							...getInputProps(contactCustomField.value, {
-								type: defaultDataInputType,
+								type: customFieldInputType,
+								ariaAttributes: false,
 							}),
 						}}
 						labelProps={{

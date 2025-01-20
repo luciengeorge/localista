@@ -1,27 +1,25 @@
-import {CustomFieldDataType} from '@prisma/client'
+import {useForm} from '@conform-to/react'
+import {getZodConstraint} from '@conform-to/zod'
+import {type CustomFieldDataType} from '@prisma/client'
 import {capitalCase} from 'change-case'
 import {useCallback, useRef, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {useDebouncedCallback} from 'use-debounce'
+import {z} from 'zod'
 import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
 import {type action as submitMiniGuestFormFieldAction} from '~/routes/api+/mini_guest_forms+/$id.submit_field'
-import {ErrorList, Field, SwitchField} from './forms'
-import {InputErrorWrapper} from './input_error_wrapper'
-import {Label} from './label'
+import {getCustomFieldInputType} from '~/utils/custom_field/custom_field'
+import {CustomFieldFormFieldSchema} from '~/utils/custom_field/schema'
+import {ContactCustomFieldFieldset} from './contact_custom_field_fieldset'
+import {ErrorList, Field} from './forms'
 import {Spinner} from './spinner'
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from './ui/select'
 
 interface MiniGuestFormFieldProps {
 	guestId: string
 	miniGuestFormId: string
 	name: string
-	customFieldInfo?: string
+	initialValue?: string
+	customFieldInfo?: z.infer<typeof CustomFieldFormFieldSchema>
 	reload: () => void
 }
 
@@ -29,6 +27,7 @@ export function MiniGuestFormField({
 	guestId,
 	miniGuestFormId,
 	name,
+	initialValue,
 	customFieldInfo,
 	reload,
 }: MiniGuestFormFieldProps) {
@@ -37,23 +36,7 @@ export function MiniGuestFormField({
 		customType?: CustomFieldDataType,
 	): HTMLInputElement['type'] {
 		if (customType) {
-			switch (customType) {
-				case CustomFieldDataType.BOOLEAN:
-					return 'checkbox'
-				case CustomFieldDataType.DATETIME:
-					return 'datetime-local'
-				case CustomFieldDataType.EMAIL:
-					return 'email'
-				case CustomFieldDataType.MONEY:
-				case CustomFieldDataType.NUMBER:
-					return 'number'
-				case CustomFieldDataType.PHONE:
-					return 'tel'
-				case CustomFieldDataType.URL:
-					return 'url'
-				default:
-					return 'text'
-			}
+			return getCustomFieldInputType(customType)
 		} else {
 			switch (name) {
 				case 'email':
@@ -68,9 +51,25 @@ export function MiniGuestFormField({
 		}
 	}
 
-	const [value, setValue] = useState(initialValue ?? '')
+	const FormSchema = z.object({
+		customFields: z.array(CustomFieldFormFieldSchema),
+	})
+	const [, fields] = useForm({
+		constraint: getZodConstraint(FormSchema),
+		defaultValue: {
+			customFields: customFieldInfo ? [customFieldInfo] : [],
+		},
+	})
+
+	const customFieldsFieldList = fields.customFields.getFieldList()
+	const customFieldMeta = customFieldsFieldList[0]
+
+	const [value, setValue] = useState(
+		customFieldInfo ? customFieldInfo.customFieldData.value : initialValue,
+	)
 	const [errors, setErrors] = useState<string[]>([])
 
+	const customType = customFieldInfo?.customFieldData.datatype
 	const fieldType = getFieldType(name, customType)
 
 	const inputRef = useRef<HTMLInputElement | null>(null)
@@ -79,30 +78,34 @@ export function MiniGuestFormField({
 	const [editSubmitQueued, setEditSubmitQueued] = useState(false)
 	const editSubmit = useCallback(
 		async function () {
-			const latestValue = inputRef.current?.value ?? ''
-			const submission = constraint.safeParse(latestValue)
-
-			if (!submission.success) {
-				setErrors(submission.error.errors.map(e => e.message))
-				setEditSubmitQueued(false)
-				return
-			}
-			setErrors([])
-
 			if (editFetcher.state === 'idle') {
-				await editFetcher.submit(
-					{name, value, guestId, customType: customType ?? '', csrf: csrfToken},
+				const data = await editFetcher.submit(
+					{
+						name,
+						value: String(value),
+						guestId,
+						customType: customType ?? '',
+						csrf: csrfToken,
+					},
 					{
 						action: `/api/mini_guest_forms/${miniGuestFormId}/submit_field`,
 						method: 'POST',
 					},
 				)
-				reload()
+				if (data?.result?.error) {
+					setErrors(
+						Object.entries(data.result.error)
+							.flatMap(e => e[1])
+							.filter(e => e !== null),
+					)
+				} else {
+					setErrors([])
+					reload()
+				}
 			}
 			setEditSubmitQueued(false)
 		},
 		[
-			constraint,
 			editFetcher,
 			name,
 			value,
@@ -118,74 +121,29 @@ export function MiniGuestFormField({
 
 	return (
 		<>
-			{customType === 'SELECT' ? (
-				<>
-					<input ref={inputRef} name={name} type="hidden" />
-
-					<Label>{capitalCase(name)}</Label>
-					<div className="mt-2">
-						<Select
-							onValueChange={newValue => {
-								if (inputRef.current) inputRef.current.value = newValue
-								setValue(newValue)
-								setEditSubmitQueued(true)
-								debouncedEditSubmit()
-							}}
-							value={value}
-						>
-							<SelectTrigger loading={editSubmitQueued}>
-								<SelectValue placeholder={`Select the ${capitalCase(name)}`} />
-							</SelectTrigger>
-							<SelectContent>
-								{selectValues.map(v => (
-									<SelectItem key={`select-item-${v}`} value={v}>
-										{v}
-									</SelectItem>
-								))}
-							</SelectContent>
-						</Select>
-						<InputErrorWrapper>
-							<ErrorList id={''} errors={[]} />
-						</InputErrorWrapper>
-					</div>
-				</>
+			{customFieldInfo && customFieldMeta ? (
+				<ContactCustomFieldFieldset config={customFieldMeta} />
 			) : (
-				<>
-					{fieldType === 'checkbox' ? (
-						<SwitchField
-							ref={inputRef}
-							value={value as 'on' | 'off'}
-							onValueChange={newValue => {
-								setValue(newValue)
-								setEditSubmitQueued(true)
-								debouncedEditSubmit()
-							}}
-							inputProps={{name}}
-							labelProps={{children: capitalCase(name)}}
+				<Field
+					ref={inputRef}
+					inputProps={{
+						name,
+						value: value as string | undefined,
+						type: fieldType,
+						onChange: e => {
+							setValue(e.target.value)
+							setEditSubmitQueued(true)
+							debouncedEditSubmit()
+						},
+					}}
+					labelProps={{children: capitalCase(name)}}
+					suffix={
+						<Spinner
+							active={editSubmitQueued}
+							className="size-4 text-primary"
 						/>
-					) : (
-						<Field
-							ref={inputRef}
-							inputProps={{
-								name,
-								value,
-								type: fieldType,
-								onChange: e => {
-									setValue(e.target.value)
-									setEditSubmitQueued(true)
-									debouncedEditSubmit()
-								},
-							}}
-							labelProps={{children: capitalCase(name)}}
-							suffix={
-								<Spinner
-									active={editSubmitQueued}
-									className="size-4 text-primary"
-								/>
-							}
-						/>
-					)}
-				</>
+					}
+				/>
 			)}
 			<ErrorList errors={errors} className="mt-0" />
 		</>

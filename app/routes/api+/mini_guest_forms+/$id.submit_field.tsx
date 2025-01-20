@@ -16,7 +16,7 @@ import {getData} from '~/utils/response.server'
 
 const MiniGuestFormSubmitSchema = z.object({
 	name: z.string(),
-	value: z.string(),
+	value: z.any(),
 	guestId: z.string(),
 	customType: z.nativeEnum(CustomFieldDataType).optional(),
 })

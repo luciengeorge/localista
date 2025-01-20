@@ -15,7 +15,7 @@ import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
 import {match} from 'ts-pattern'
 import {type action as customFieldAction} from '~/routes/customFields+/index'
-import {getDefaultInputType} from '~/utils/custom_field/custom_field'
+import {getCustomFieldInputType} from '~/utils/custom_field/custom_field'
 import {NewCustomFieldSchema} from '~/utils/custom_field/schema'
 import {currencies, useIsPending} from '~/utils/misc'
 import {ComboboxField, ErrorList, Field} from './forms'
@@ -63,7 +63,7 @@ export function CustomFieldFormDialog({
 	const selectableItems = Object.keys(CustomFieldDataType)
 	const isPending = useIsPending()
 	const isLoading = useSpinDelay(isPending)
-	const defaultDataInputType = getDefaultInputType(
+	const defaultDataInputType = getCustomFieldInputType(
 		datatypeField.value as CustomFieldDataType,
 	)
 	const onValueChange = useCallback(
@@ -161,6 +161,7 @@ export function CustomFieldFormDialog({
 										inputProps={{
 											...getInputProps(customFieldFieldset.value, {
 												type: defaultDataInputType,
+												ariaAttributes: false,
 											}),
 										}}
 										labelProps={{
@@ -230,6 +231,7 @@ export function CustomFieldFormDialog({
 										inputProps={{
 											...getInputProps(customFieldFieldset.value, {
 												type: defaultDataInputType,
+												ariaAttributes: false,
 											}),
 										}}
 										labelProps={{

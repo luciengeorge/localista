@@ -1,5 +1,5 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {ViewFieldType} from '@prisma/client'
+import {CustomFieldDataType, ViewFieldType} from '@prisma/client'
 import {
 	data,
 	type ActionFunctionArgs,
@@ -132,13 +132,57 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			},
 		})
 	).map(f => ({
-		...f,
-		fieldId: customFormFields.find(cF => cF.customFieldId === f.id)!.id,
-		selectValues: (f.defaultData
-			? ((f.defaultData as {possibleValues?: {value: string}[]})
-					.possibleValues ?? [])
-			: []
-		).map((pv: {value: string}) => pv.value),
+		id: f.id,
+		name: f.name,
+		customFieldId: f.id,
+		customFieldData:
+			f.datatype === CustomFieldDataType.MONEY
+				? {
+						datatype: f.datatype,
+						currency:
+							typeof f.defaultData === 'object' &&
+							f.defaultData &&
+							'currency' in f.defaultData
+								? (f.defaultData.currency as string | undefined)
+								: undefined,
+						value: f.contactCustomFields[0]?.data as number | undefined,
+					}
+				: f.datatype === CustomFieldDataType.SELECT
+					? {
+							datatype: f.datatype,
+							value: f.contactCustomFields[0]?.data as string | undefined,
+							possibleValues:
+								typeof f.defaultData === 'object' &&
+								f.defaultData &&
+								'possibleValues' in f.defaultData
+									? (f.defaultData.possibleValues as {value: string}[])
+									: [],
+						}
+					: f.datatype === CustomFieldDataType.NUMBER
+						? {
+								datatype: f.datatype,
+								value: f.contactCustomFields[0]?.data as number | undefined,
+							}
+						: f.datatype === CustomFieldDataType.BOOLEAN
+							? {
+									datatype: f.datatype,
+									value: f.contactCustomFields[0]?.data as boolean | undefined,
+								}
+							: [
+										CustomFieldDataType.DATETIME,
+										CustomFieldDataType.EMAIL,
+										CustomFieldDataType.URL,
+										CustomFieldDataType.TEXT,
+										CustomFieldDataType.PHONE,
+								  ].includes(f.datatype)
+								? {
+										datatype: f.datatype,
+										value: f.contactCustomFields[0]?.data as string | undefined,
+									}
+								: {
+										datatype: f.datatype,
+										value: undefined,
+									},
 	}))
 	invariantResponse(contact, 'Contact not found', {status: 404})
 

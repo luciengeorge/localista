@@ -16,7 +16,29 @@ import {
 	type CustomFieldFormDataSchema,
 } from './schema'
 
-export function getDefaultInputType(datatype?: CustomFieldDataType) {
+type HTMLInputType =
+	| 'number'
+	| 'email'
+	| 'date'
+	| 'datetime-local'
+	| 'url'
+	| 'text'
+	| 'tel'
+	| 'search'
+	| 'hidden'
+	| 'checkbox'
+	| 'color'
+	| 'file'
+	| 'month'
+	| 'password'
+	| 'radio'
+	| 'range'
+	| 'time'
+	| 'week'
+
+export function getCustomFieldInputType(
+	datatype?: CustomFieldDataType,
+): HTMLInputType {
 	switch (datatype) {
 		case CustomFieldDataType.NUMBER:
 			return 'number'
