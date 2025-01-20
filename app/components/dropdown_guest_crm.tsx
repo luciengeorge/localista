@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { UserAdd01Icon } from '@hugeicons/react'
 import { Loader2 } from 'lucide-react'
 import { useFetcher, useLoaderData } from '@remix-run/react'
@@ -22,69 +22,15 @@ import { DataTable, CellHeaderSortable, CellRowWithTooltip } from './data_table'
 import { Checkbox } from './checkbox'
 import { SALESFORCE_PROVIDER_NAME } from './provider_connection_form'
 
-const columns: ColumnDef<MarketingMember | CrmLead | CrmContact>[] = [
-	{
-		id: 'select',
-		header: ({ table }) => (
-			<Checkbox
-				checked={
-					table.getIsAllPageRowsSelected() ||
-					(table.getIsSomePageRowsSelected() && "indeterminate")
-				}
-				onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-				aria-label="Select all"
-			/>
-		),
-		cell: ({ row }) => (
-			<Checkbox
-				checked={row.getIsSelected()}
-				onCheckedChange={(value) => row.toggleSelected(!!value)}
-				aria-label="Select row"
-			/>
-		),
-		enableHiding: false,
-		enableSorting: false,
-	},
-	{
-		id: 'status',
-		enableSorting: true,
-		accessorFn: (row) => Math.round(Math.random()) ? true : false,
-		sortingFn: 'basic',
-		enableHiding: false,
-		enablePinning: false,
-		header: ({ column }) => <CellHeaderSortable column={column} title='Imported' />,
-		cell: ({ getValue }) => <Badge variant={getValue() ? 'success' : 'secondary'}>{getValue() ? 'Added' : 'Not added'}</Badge>,
-	},
-	{
-		accessorKey: 'name',
-		enableSorting: true,
-		sortingFn: 'text',
-		header: ({ column }) => <CellHeaderSortable column={column} title={column.id} />,
-		cell: ({ getValue }) => getValue(),
-	},
-	{
-		id: 'emails',
-		accessorFn: (row) => row.emails,
-		header: ({ column }) => <div className="capitalize">{column.id}</div>,
-		cell: ({ getValue }) => <CellRowWithTooltip values={getValue().map(mailList => mailList.email)} />
-	},
-	{
-		accessorKey: 'telephones',
-		accessorFn: (row) => row.telephones || [],
-		header: ({ column }) => <div className="capitalize">{column.id}</div>,
-		cell: ({ getValue }) => <CellRowWithTooltip values={getValue().map(phoneList => phoneList.telephone)} />
-	},
-]
-
 function encodeQueryParams(queryParams?: Record<string, unknown>) {
 	return queryParams ? new URLSearchParams(queryParams).toString() : '';
 }
 
 export function DropdownGuestCrm({ }) {
-	const { connections, guests } = useLoaderData<typeof loaderGuestRoute>();
+	const { connections, guests, eventId } = useLoaderData<typeof loaderGuestRoute>();
 	const fetcherCampaigns = useFetcher<typeof loader>();
 	const fetcherDataTable = useFetcher<typeof loader>();
-	console.log(fetcherDataTable.data);
+	const fetcherCRMcontact = useFetcher();
 
 	const [isDialogOpen, setIsDialogOpen] = useState(false);
 	const [rowSelected, setRowSelected] = useState<RowSelectionState>({});
@@ -97,7 +43,60 @@ export function DropdownGuestCrm({ }) {
 	const dropdownContentActive = useRef<{ index: number; queryParams: Record<string, unknown> | undefined } | null>(null);
 
 	const isLoading = useMemo(() => fetcherCampaigns.state !== 'idle', [fetcherCampaigns]);
-	const isBtnImportDisabled = useMemo(() => !Object.keys(rowSelected).length, [rowSelected])
+	const isBtnImportDisabled = useMemo(() => !Object.keys(rowSelected).length || fetcherCRMcontact.state !== 'idle', [rowSelected, fetcherCRMcontact])
+	const columns = useMemo<ColumnDef<MarketingMember | CrmLead | CrmContact>[]>(() => ([
+		{
+			id: 'select',
+			header: ({ table }) => (
+				<Checkbox
+					checked={
+						table.getIsAllPageRowsSelected() ||
+						(table.getIsSomePageRowsSelected() && "indeterminate")
+					}
+					onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+					aria-label="Select all"
+				/>
+			),
+			cell: ({ row }) => (
+				<Checkbox
+					checked={row.getIsSelected()}
+					onCheckedChange={(value) => row.toggleSelected(!!value)}
+					aria-label="Select row"
+				/>
+			),
+			enableHiding: false,
+			enableSorting: false,
+		},
+		//{
+		//	id: 'status',
+		//	enableSorting: true,
+		//	accessorFn: (row) => Math.round(Math.random()) ? true : false,
+		//	sortingFn: 'basic',
+		//	enableHiding: false,
+		//	enablePinning: false,
+		//	header: ({ column }) => <CellHeaderSortable column={column} title='Status' />,
+		//	cell: ({ getValue }) => <Badge variant={getValue() ? 'success' : 'secondary'}>{getValue() ? 'Added' : 'Not added'}</Badge>,
+		//},
+		{
+			accessorKey: 'name',
+			enableSorting: true,
+			sortingFn: 'text',
+			header: ({ column }) => <CellHeaderSortable column={column} title={column.id} />,
+			cell: ({ getValue }) => getValue(),
+		},
+		{
+			id: 'emails',
+			accessorFn: (row) => row.emails,
+			header: ({ column }) => <div className="capitalize">{column.id}</div>,
+			cell: ({ getValue }) => <CellRowWithTooltip values={getValue().map(mailList => mailList.email)} />
+		},
+		{
+			accessorKey: 'telephones',
+			accessorFn: (row) => row.telephones || [],
+			header: ({ column }) => <div className="capitalize">{column.id}</div>,
+			cell: ({ getValue }) => <CellRowWithTooltip values={getValue().map(phoneList => phoneList.telephone)} />
+		},
+	]), [guests])
 
 	const dropdownContent = useMemo(() => ([
 		{
@@ -119,6 +118,10 @@ export function DropdownGuestCrm({ }) {
 			unifiedModule: 'lead',
 		},
 	]), [fetcherCampaigns, connections]);
+	const rows = useMemo(() => {
+		if (!fetcherDataTable.data) return [];
+		return fetcherDataTable.data.filter(row => !guests.some(guest => row.userId === guest.contact.crmId));
+	}, [fetcherDataTable, guests])
 
 	const onSelect = useCallback((index: number, queryParams?: Record<string, unknown>) => {
 		setColumnVisibility({ telephones: dropdownContent[index].unifiedModule === 'member' ? false : true });
@@ -131,6 +134,27 @@ export function DropdownGuestCrm({ }) {
 		setPagination({ pageSize: pagination.pageSize, pageIndex: 0 });
 		dropdownContentActive.current = null;
 	};
+	const onSubmitImport = (event: FormEvent<HTMLFormElement>) => {
+		event.preventDefault();
+		fetcherCRMcontact.submit(
+			{
+				crmData: Object.keys(rowSelected).map((index) => ({
+					email: fetcherDataTable.data[index].emails[0].email,
+					firstName: fetcherDataTable.data[index].name.split(' ')[0],
+					lastName: fetcherDataTable.data[index].name.split(' ')[1],
+					crmId: fetcherDataTable.data[index].userId,
+					crmProvider: connections?.providerName,
+				})),
+				eventId,
+				connections,
+			},
+			{
+				method: 'POST',
+				encType: 'application/json',
+				action: '/api/oauth/contact',
+			},
+		);
+	}
 
 	useEffect(() => {
 		fetcherCampaigns.load('/api/oauth/list')
@@ -150,17 +174,19 @@ export function DropdownGuestCrm({ }) {
 			<Dialog open={isDialogOpen} onOpenChange={onDialogUpdate}>
 				<DialogContent className="data-[state=open]:max-w-6xl">
 					<DialogHeader>
-						<DialogTitle>Import Contact</DialogTitle>
+						<DialogTitle>Import Contact from {connections?.providerName}</DialogTitle>
 					</DialogHeader>
-					<DataTable isFetching={fetcherDataTable.state !== 'idle'} columns={columns} data={fetcherDataTable.data || []} rowSelected={rowSelected} onRowSelectionChange={setRowSelected} columnVisibility={columnVisibility} pagination={pagination} onPaginationChange={setPagination} />
+					<DataTable isFetching={fetcherDataTable.state !== 'idle'} columns={columns} data={rows} rowSelected={rowSelected} onRowSelectionChange={setRowSelected} columnVisibility={columnVisibility} pagination={pagination} onPaginationChange={setPagination} />
 					<DialogFooter className="flex justify-end items-center">
-						<Button disabled={isBtnImportDisabled}>Import</Button>
+						<fetcherCRMcontact.Form method="POST" action="/api/oauth/contact" onSubmit={onSubmitImport}>
+							<Button disabled={isBtnImportDisabled} type="submit">Import {fetcherCRMcontact.state !== 'idle' && <Loader2 className="animate-spin size-4 ml-4" />}</Button>
+						</fetcherCRMcontact.Form>
 					</DialogFooter>
 				</DialogContent>
 			</Dialog>
 			<MenubarMenu>
-				<MenubarTrigger className={{ "cursor-pointer": !isLoading }} disabled={isLoading}>
-					<UserAdd01Icon className="size-4 mr-2" /> <span>Add from CRM campaigns</span> {isLoading && <Loader2 className="animate-spin size-4 ml-4" />}
+				<MenubarTrigger className={{ "cursor-pointer": !isLoading, "opacity-20": !connections }} disabled={isLoading || !connections}>
+					<UserAdd01Icon className="size-4 mr-2" /> <span>Add from CRM campaigns</span> {isLoading && connections && <Loader2 className="animate-spin size-4 ml-4" />}
 				</MenubarTrigger>
 				<MenubarContent>
 					{

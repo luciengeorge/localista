@@ -178,7 +178,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	if (!currentTab.success) {
 		throw redirect(`/events/${eventId}/guests?tab=invited`)
 	}
-
 	const connections = await prisma.connection.findFirst({
 		where: {
 			userId: user.id,
@@ -187,88 +186,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			},
 		},
 	});
-	const guest = guestId
-		? await prisma.guest.findUnique({
-				where: {id: guestId},
-				select: {contactId: true},
-			})
-		: null
-
-	const contact = guest?.contactId
-		? prisma.contact
-				.findFirst({
-					where: {id: guest.contactId},
-					omit: {createdAt: true, updatedAt: true},
-					include: {
-						client: {
-							select: {
-								customFields: {
-									select: {
-										id: true,
-										label: true,
-										name: true,
-										datatype: true,
-										defaultData: true,
-										contactCustomFields: {
-											select: {
-												id: true,
-												customFieldId: true,
-												data: true,
-												contactId: true,
-											},
-											where: {contactId: guest.contactId},
-										},
-									},
-								},
-							},
-						},
-						image: {
-							select: {
-								id: true,
-								variants: {
-									select: {
-										url: true,
-									},
-								},
-							},
-						},
-						contactTags: {
-							select: {
-								id: true,
-								tag: {
-									select: {
-										name: true,
-									},
-								},
-							},
-						},
-					},
-				})
-				.then(res => res)
-		: null
-
-	const formCustomFields = searchParams.get('new')
-		? prisma.customField
-				.findMany({
-					where: {clientId: client.id},
-					select: {
-						id: true,
-						label: true,
-						name: true,
-						datatype: true,
-						defaultData: true,
-						contactCustomFields: {
-							select: {
-								id: true,
-								customFieldId: true,
-								data: true,
-								contactId: true,
-							},
-						},
-					},
-				})
-				.then(res => res)
-		: []
 
 	const {
 		guests,
