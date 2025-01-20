@@ -50,16 +50,12 @@ export function ContactCustomFieldFieldset({
 		contactCustomField.datatype.initialValue as CustomFieldDataType,
 	)
 	const datatypeField = useInputControl(contactCustomField.datatype)
-	const defaultDataField = useInputControl(contactCustomField.value)
+	const valueControl = useInputControl(contactCustomField.value)
 	const possibleValues = contactCustomField.possibleValues.getFieldList()
 
-	const valueControl = useInputControl(contactCustomField.value)
-
 	useEffect(() => {
-		if (onChange) {
-			onChange(valueControl.value)
-		}
-	}, [onChange, valueControl.value])
+		console.log({newValue: valueControl.value})
+	}, [valueControl])
 
 	const [newPossibleValues, setNewPossibleValues] = useState<string[]>([])
 	function addNewValueToSelectOptions(newValue: string) {
@@ -122,8 +118,8 @@ export function ContactCustomFieldFieldset({
 						<Label>{customFieldFieldset.name.initialValue}</Label>
 						<div className="mt-2">
 							<Select
-								onValueChange={defaultDataField.change}
-								value={defaultDataField.value}
+								onValueChange={valueControl.change}
+								value={valueControl.value}
 							>
 								<SelectTrigger>
 									<SelectValue
@@ -167,7 +163,6 @@ export function ContactCustomFieldFieldset({
 						</Label>
 						<PhoneInput
 							{...getInputProps(contactCustomField.value, {type: 'text'})}
-							onChange={defaultDataField.change}
 							placeholder="+1 (702) 123-4567"
 							className="mt-2"
 							key={contactCustomField.value.key}
@@ -217,7 +212,6 @@ export function ContactCustomFieldFieldset({
 						inputProps={{
 							...getInputProps(contactCustomField.value, {
 								type: customFieldInputType,
-								ariaAttributes: false,
 							}),
 						}}
 						labelProps={{
