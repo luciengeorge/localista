@@ -14,7 +14,6 @@ export async function parseCSV(
 		throw new Error('CSV is empty')
 	}
 
-	// Get headers and identify which columns to skip (ones with empty headers)
 	const headers = lines[0].split(',').map(h => h.trim())
 	const skipColumnIndices = headers
 		.map((header, index) => header === '')
@@ -23,7 +22,6 @@ export async function parseCSV(
 			return acc
 		}, [])
 
-	// Create new CSV content without the empty header columns
 	const filteredContent = lines
 		.map(line => {
 			const columns = line.split(',')
