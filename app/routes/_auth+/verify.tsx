@@ -298,7 +298,7 @@ const validateRequest = serverOnly$(
 
 export async function loader({request}: LoaderFunctionArgs) {
 	await requireAnonymous(request)
-	if (!request.method.match(/^GET$/)) {
+	if (!request.method.match(/^GET$/i)) {
 		return data({status: 'idle', result: {}} as const)
 	}
 
