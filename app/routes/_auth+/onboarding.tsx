@@ -99,6 +99,7 @@ export const handleVerification = serverOnly$(
 		verifySession.set(onboardingEmailSessionKey, submission.value.target)
 		verifySession.set(onboardingClientIdSessionKey, clientId)
 
+		console.log('redirecting to onboarding')
 		return redirect('/onboarding', {
 			headers: {
 				'set-cookie': await verifySessionStorage.commitSession(verifySession),
@@ -113,7 +114,9 @@ const requireOnboardingInfo = serverOnly$(async (request: Request) => {
 	const verifySession = await verifySessionStorage.getSession(
 		request.headers.get('cookie'),
 	)
+	console.log('verifySession', verifySession)
 	const email = verifySession.get(onboardingEmailSessionKey)
+	console.log('email', email)
 	if (typeof email !== 'string' || !email) {
 		throw await redirectWithToast('/signup', {
 			description: 'Please signup to continue',
@@ -121,6 +124,7 @@ const requireOnboardingInfo = serverOnly$(async (request: Request) => {
 		})
 	}
 	const clientId = verifySession.get(onboardingClientIdSessionKey)
+	console.log('clientId', clientId)
 	return {email, clientId}
 })
 

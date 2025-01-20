@@ -19,7 +19,7 @@ import {
 	useLoaderData,
 	useSearchParams,
 } from '@remix-run/react'
-import {add, isAfter} from 'date-fns'
+import {add, isBefore} from 'date-fns'
 import {REGEXP_ONLY_DIGITS} from 'input-otp'
 import {useRef} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
@@ -194,7 +194,7 @@ export const isCodeValid = serverOnly$(
 			v,
 			expiresAt: v?.expiresAt,
 			now: new Date(),
-			isExpired: v?.expiresAt ? isAfter(v?.expiresAt, new Date()) : false,
+			isExpired: v?.expiresAt ? isBefore(v.expiresAt, new Date()) : false,
 		})
 		const verification = await prisma.verification.findUnique({
 			where: {
