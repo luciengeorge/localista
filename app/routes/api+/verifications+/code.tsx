@@ -8,7 +8,7 @@ import {
 import {z} from 'zod'
 import {VerificationEmail} from '~/components/emails/verification_email'
 import {prepareVerification} from '~/routes/_auth+/verify'
-import {oneHour} from '~/routes/settings+/members'
+import {ONE_DAY} from '~/routes/settings+/members'
 import {requireAnonymous} from '~/utils/auth.server'
 import {VerificationTypeSchema} from '~/utils/auth_schemas'
 import {createToastHeaders} from '~/utils/cookies/toast.server'
@@ -73,7 +73,7 @@ export async function action({request}: ActionFunctionArgs) {
 
 	const {verification} = submission.value
 	const {verifyUrl, otp} = await prepareVerification!({
-		period: oneHour,
+		period: ONE_DAY,
 		request,
 		type: 'onboarding',
 		target: verification.target,
