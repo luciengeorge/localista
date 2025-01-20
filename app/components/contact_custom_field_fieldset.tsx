@@ -5,7 +5,7 @@ import {
 	type FieldMetadata,
 } from '@conform-to/react'
 import {CustomFieldDataType} from '@prisma/client'
-import {useEffect, useState, type ReactNode} from 'react'
+import {useEffect, useState} from 'react'
 import {match} from 'ts-pattern'
 import {type z} from 'zod'
 import {type EditableContact} from '~/routes/contacts+/__contact_form'
@@ -27,22 +27,22 @@ import {
 } from './ui/select'
 
 interface ContactCustomFieldProps {
-	config: FieldMetadata<z.infer<typeof CustomFieldFormFieldSchema>>
+	fieldMetaData: FieldMetadata<z.infer<typeof CustomFieldFormFieldSchema>>
 	guestListFieldInfos?: LoaderReturnType['guestListFieldInfos']
 	customFields?: EditableContact['client']['customFields']
 	onChange?: (value?: string) => void
-	suffix?: ReactNode
+	loading?: boolean
 }
 
 export function ContactCustomFieldFieldset({
-	config,
+	fieldMetaData,
 	guestListFieldInfos = [],
 	customFields,
 	onChange,
-	suffix,
+	loading,
 }: ContactCustomFieldProps) {
 	const [isFirstRender, setIsFirstRender] = useState(true)
-	const customFieldFieldset = config.getFieldset()
+	const customFieldFieldset = fieldMetaData.getFieldset()
 
 	const existingCustomField = Boolean(customFieldFieldset.id.initialValue)
 	const existingContactCustomField = Boolean(
@@ -81,7 +81,10 @@ export function ContactCustomFieldFieldset({
 		: false
 
 	return (
-		<fieldset {...getFieldsetProps(config)} className={cn(hidden && 'hidden')}>
+		<fieldset
+			{...getFieldsetProps(fieldMetaData)}
+			className={cn(hidden && 'hidden')}
+		>
 			{existingCustomField ? (
 				<input
 					{...getInputProps(customFieldFieldset.id, {
@@ -133,7 +136,7 @@ export function ContactCustomFieldFieldset({
 								onValueChange={valueControl.change}
 								value={valueControl.value}
 							>
-								<SelectTrigger>
+								<SelectTrigger loading={loading}>
 									<SelectValue
 										placeholder={`Select the ${customFieldFieldset.name.initialValue}`}
 									/>
@@ -180,6 +183,7 @@ export function ContactCustomFieldFieldset({
 							placeholder="+1 (702) 123-4567"
 							className="mt-2"
 							key={contactCustomField.value.key}
+							loading={loading}
 						/>
 						<InputErrorWrapper>
 							<ErrorList errors={contactCustomField.value.errors} />
@@ -203,6 +207,7 @@ export function ContactCustomFieldFieldset({
 								}}
 								errorWrapperClassName="!min-h-0 !p-0"
 								key={contactCustomField.value.key}
+								loading={loading}
 							/>
 							<ComboboxField
 								records={currencies}
@@ -238,7 +243,7 @@ export function ContactCustomFieldFieldset({
 							htmlFor: contactCustomField.value.id,
 						}}
 						errors={contactCustomField.value.errors}
-						suffix={suffix}
+						loading={loading}
 					/>
 				))}
 		</fieldset>

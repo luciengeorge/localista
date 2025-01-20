@@ -869,7 +869,7 @@ export function ContactForm({
 								{customFieldsFieldList.map(customField => (
 									<ContactCustomFieldFieldset
 										key={customField.key}
-										config={customField}
+										fieldMetaData={customField}
 										guestListFieldInfos={guestListFieldInfos}
 										customFields={customFields}
 									/>

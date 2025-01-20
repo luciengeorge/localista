@@ -12,7 +12,6 @@ import {getCustomFieldInputType} from '~/utils/custom_field/custom_field'
 import {CustomFieldFormFieldSchema} from '~/utils/custom_field/schema'
 import {ContactCustomFieldFieldset} from './contact_custom_field_fieldset'
 import {ErrorList, Field} from './forms'
-import {Spinner} from './spinner'
 
 interface MiniGuestFormFieldProps {
 	guestId: string
@@ -123,12 +122,13 @@ export function MiniGuestFormField({
 		<>
 			{customFieldInfo && customField ? (
 				<ContactCustomFieldFieldset
-					config={customField}
+					fieldMetaData={customField}
 					onChange={newValue => {
 						setValue(newValue)
 						setEditSubmitQueued(true)
 						debouncedEditSubmit()
 					}}
+					loading={editSubmitQueued}
 				/>
 			) : (
 				<Field
@@ -144,12 +144,7 @@ export function MiniGuestFormField({
 						},
 					}}
 					labelProps={{children: capitalCase(name)}}
-					suffix={
-						<Spinner
-							active={editSubmitQueued}
-							className="size-4 text-primary"
-						/>
-					}
+					loading={editSubmitQueued}
 				/>
 			)}
 			<ErrorList errors={errors} className="mt-0" />

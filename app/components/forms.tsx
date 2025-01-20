@@ -25,6 +25,7 @@ import {cn} from '~/utils/misc'
 import {Checkbox, type CheckboxProps} from './checkbox.tsx'
 import {InputErrorWrapper} from './input_error_wrapper.tsx'
 import {Label} from './label.tsx'
+import {Spinner} from './spinner.tsx'
 import {TimePicker} from './timepicker.tsx'
 import {TipTapEditor} from './tiptap_editor.tsx'
 import {Button} from './ui/button.tsx'
@@ -71,6 +72,7 @@ interface FieldProps {
 	labelWrapperClassName?: string
 	showClearButton?: boolean
 	onClear?: () => void
+	loading?: boolean
 }
 
 export interface ComboboxRecord {
@@ -93,6 +95,7 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 			labelWrapperClassName,
 			showClearButton = true,
 			onClear,
+			loading,
 		},
 		ref,
 	) => {
@@ -156,8 +159,13 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 								inputClassName,
 							)}
 						/>
-						{suffix ? (
-							<div className="absolute inset-y-0 right-0 flex items-center pr-3 z-10">
+						{loading ? (
+							<Spinner
+								className="size-4 text-primary absolute inset-y-0 right-0 z-10 pr-3"
+								active
+							/>
+						) : suffix ? (
+							<div className="flex items-center pr-3 z-10">
 								<span className="text-gray-500 sm:text-sm">{suffix}</span>
 							</div>
 						) : showClearButton && (inputProps?.value || valueControl) ? (
