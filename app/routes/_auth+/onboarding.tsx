@@ -416,6 +416,7 @@ export default function Onboarding() {
 											? 'destructive'
 											: 'primary'
 									}
+									disabled={isPending}
 								>
 									Register now
 									<Spinner active={isLoading} />

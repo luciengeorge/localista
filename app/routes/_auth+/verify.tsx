@@ -43,11 +43,11 @@ import {
 } from '~/routes/api+/verifications+/code.tsx'
 import {requireAnonymous} from '~/utils/auth.server.ts'
 import {
+	CODE_QUERY_PARAM,
+	REDIRECT_TO_QUERY_PARAM,
+	TARGET_QUERY_PARAM,
+	TYPE_QUERY_PARAM,
 	VerifySchema,
-	codeQueryParam,
-	redirectToQueryParam,
-	targetQueryParam,
-	typeQueryParam,
 	type VerificationTypes,
 } from '~/utils/auth_schemas.ts'
 import {
@@ -100,10 +100,10 @@ export function getRedirectToUrl({
 	redirectTo?: string
 }) {
 	const redirectToUrl = new URL(`${getDomainUrl(request)}/verify`)
-	redirectToUrl.searchParams.set(typeQueryParam, type)
-	redirectToUrl.searchParams.set(targetQueryParam, target)
+	redirectToUrl.searchParams.set(TYPE_QUERY_PARAM, type)
+	redirectToUrl.searchParams.set(TARGET_QUERY_PARAM, target)
 	if (redirectTo) {
-		redirectToUrl.searchParams.set(redirectToQueryParam, redirectTo)
+		redirectToUrl.searchParams.set(REDIRECT_TO_QUERY_PARAM, redirectTo)
 	}
 	return redirectToUrl
 }
@@ -150,7 +150,7 @@ export const prepareVerification = serverOnly$(
 			update: verificationData,
 		})
 
-		verifyUrl.searchParams.set(codeQueryParam, otp)
+		verifyUrl.searchParams.set(CODE_QUERY_PARAM, otp)
 
 		return {otp, redirectTo, verifyUrl}
 	},
@@ -199,10 +199,11 @@ const validateRequest = serverOnly$(
 		const submission = await parseWithZod(body, {
 			schema: VerifySchema.superRefine(async (data, ctx) => {
 				const codeIsValid = await isCodeValid!({
-					code: data[codeQueryParam],
-					type: data[typeQueryParam],
-					target: data[targetQueryParam],
+					code: data[CODE_QUERY_PARAM],
+					type: data[TYPE_QUERY_PARAM],
+					target: data[TARGET_QUERY_PARAM],
 				})
+				console.log({codeIsValid})
 				if (!codeIsValid) {
 					ctx.addIssue({
 						path: ['code'],
@@ -215,11 +216,13 @@ const validateRequest = serverOnly$(
 			async: true,
 		})
 
+		console.log({submissionStatus: submission.status})
 		if (submission.status !== 'success') {
 			return data(
 				{
+					status: 'error',
 					result: submission.reply(),
-				},
+				} as const,
 				{
 					status: submission.status === 'error' ? 400 : 200,
 					headers:
@@ -238,12 +241,13 @@ const validateRequest = serverOnly$(
 		}
 
 		const {value: submissionValue} = submission
+		console.log({submissionValue})
 
 		const verification = await prisma.verification.delete({
 			where: {
 				target_type: {
-					target: submissionValue[targetQueryParam],
-					type: submissionValue[typeQueryParam],
+					target: submissionValue[TARGET_QUERY_PARAM],
+					type: submissionValue[TYPE_QUERY_PARAM],
 				},
 			},
 			select: {
@@ -251,7 +255,8 @@ const validateRequest = serverOnly$(
 			},
 		})
 
-		switch (submissionValue[typeQueryParam]) {
+		console.log({submissionType: submissionValue[TYPE_QUERY_PARAM]})
+		switch (submissionValue[TYPE_QUERY_PARAM]) {
 			case 'onboarding': {
 				return handleOnboardingVerification!({
 					request,
@@ -286,7 +291,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 		})
 	}
 
-	if (!params.has(codeQueryParam)) {
+	if (!params.has(CODE_QUERY_PARAM)) {
 		return {
 			status: 'idle',
 			submission: {
@@ -312,7 +317,7 @@ export default function Verify() {
 	const isPending = useIsPending()
 	const isLoading = useSpinDelay(isPending)
 	const actionData = useActionData<typeof action>()
-	const target = searchParams.get(targetQueryParam) ?? ''
+	const target = searchParams.get(TARGET_QUERY_PARAM) ?? ''
 	const [form, fields] = useForm({
 		id: 'verify-form',
 		constraint: getZodConstraint(VerifySchema),
@@ -321,9 +326,9 @@ export default function Verify() {
 			return parseWithZod(formData, {schema: VerifySchema})
 		},
 		defaultValue: {
-			[codeQueryParam]: searchParams.get(codeQueryParam) ?? '',
-			[targetQueryParam]: target,
-			[typeQueryParam]: searchParams.get(typeQueryParam) ?? '',
+			[CODE_QUERY_PARAM]: searchParams.get(CODE_QUERY_PARAM) ?? '',
+			[TARGET_QUERY_PARAM]: target,
+			[TYPE_QUERY_PARAM]: searchParams.get(TYPE_QUERY_PARAM) ?? '',
 		},
 	})
 	const [newCodeForm, newCodeFields] = useForm({
@@ -331,10 +336,10 @@ export default function Verify() {
 		constraint: getZodConstraint(NewCodeSchema),
 		defaultValue: {
 			target: target,
-			type: searchParams.get(typeQueryParam) ?? '',
+			type: searchParams.get(TYPE_QUERY_PARAM) ?? '',
 		},
 	})
-	const code = useInputControl(fields[codeQueryParam])
+	const code = useInputControl(fields[CODE_QUERY_PARAM])
 	const formRef = useRef<HTMLFormElement>(null)
 	const fetcher = useFetcher<typeof newCodeAction>()
 
@@ -347,8 +352,8 @@ export default function Verify() {
 						You've got mail
 					</h2>
 					<p className="text-center">
-						We’ve sent an email to {target}, click on the link in the email to
-						verify your account.
+						We've sent an email to {target}, click on the link in the email or
+						enter the code below to verify your account.
 					</p>
 				</div>
 			</div>
@@ -356,7 +361,10 @@ export default function Verify() {
 			<div className="w-full">
 				<Form method="POST" {...getFormProps(form)} ref={formRef}>
 					<div className="flex items-center justify-center">
-						<Label className="text-center" htmlFor={fields[codeQueryParam].id}>
+						<Label
+							className="text-center"
+							htmlFor={fields[CODE_QUERY_PARAM].id}
+						>
 							Enter your code
 						</Label>
 					</div>
@@ -367,7 +375,7 @@ export default function Verify() {
 							onChange={code.change}
 							pattern={REGEXP_ONLY_DIGITS}
 							onComplete={() => formRef.current?.submit()}
-							{...getInputProps(fields[codeQueryParam], {type: 'text'})}
+							{...getInputProps(fields[CODE_QUERY_PARAM], {type: 'text'})}
 						>
 							<InputOTPGroup>
 								<InputOTPSlot index={0} />
@@ -383,15 +391,19 @@ export default function Verify() {
 						</InputOTP>
 					</div>
 					<InputErrorWrapper>
-						<ErrorList errors={fields[codeQueryParam].errors} />
+						<ErrorList errors={fields[CODE_QUERY_PARAM].errors} />
 					</InputErrorWrapper>
 					<ErrorList errors={form.errors} />
 					<input
-						{...getInputProps(fields[targetQueryParam], {type: 'hidden'})}
+						{...getInputProps(fields[TARGET_QUERY_PARAM], {type: 'hidden'})}
 					/>
-					<input {...getInputProps(fields[typeQueryParam], {type: 'hidden'})} />
 					<input
-						{...getInputProps(fields[redirectToQueryParam], {type: 'hidden'})}
+						{...getInputProps(fields[TYPE_QUERY_PARAM], {type: 'hidden'})}
+					/>
+					<input
+						{...getInputProps(fields[REDIRECT_TO_QUERY_PARAM], {
+							type: 'hidden',
+						})}
 					/>
 					<div className="flex items-center justify-between gap-6 pt-3">
 						<Button
