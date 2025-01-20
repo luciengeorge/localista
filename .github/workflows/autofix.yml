@@ -2,26 +2,22 @@ name: autofix.ci
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   pull_request: {}
+
 permissions:
   contents: read
 
 jobs:
+  setup:
+    uses: ./.github/workflows/setup-node.yml
+    secrets:
+      NPM_AUTH_TOKEN: ${{ secrets.NPM_AUTH_TOKEN }}
+      TIPTAP_REGISTERY_TOKEN: ${{ secrets.TIPTAP_REGISTERY_TOKEN }}
+
   autofix:
+    needs: setup
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 23
-      - name: Authenticate to npm
-        run: |
-          echo "//registry.npmjs.org/:_authToken=${{ secrets.NPM_AUTH_TOKEN }}" > ~/.npmrc && \
-          echo "@tiptap-pro:registry=https://registry.tiptap.dev/" >> ~/.npmrc && \
-          echo "//registry.tiptap.dev/:_authToken=${{ secrets.TIPTAP_REGISTERY_TOKEN }}" >> ~/.npmrc
-      - uses: bahmutov/npm-install@v1
       - run: npm run format
-
       - uses: autofix-ci/action@8bc06253bec489732e5f9c52884c7cace15c0160

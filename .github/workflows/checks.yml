@@ -16,25 +16,26 @@ permissions:
 
 jobs:
   setup:
-    name: Setup
+    uses: ./.github/workflows/setup-node.yml
+    secrets:
+      NPM_AUTH_TOKEN: ${{ secrets.NPM_AUTH_TOKEN }}
+      TIPTAP_REGISTERY_TOKEN: ${{ secrets.TIPTAP_REGISTERY_TOKEN }}
     outputs:
       branch: ${{ steps.branch_name.outputs.current_branch }}
-    runs-on: ubuntu-latest
     steps:
       - name: Get branch name
         id: branch_name
         uses: tj-actions/branch-names@v8
 
   checks:
-    name: Checks
-    outputs:
-      db_url: ${{ steps.create_branch.outputs.db_url }}
-      db_url_with_pooler: |
-        ${{ steps.create_branch.outputs.db_url_with_pooler }}
+    name: Run Checks
     needs: setup
     runs-on: ubuntu-latest
+    outputs:
+      db_url: ${{ steps.create_branch.outputs.db_url }}
+      db_url_with_pooler: ${{ steps.create_branch.outputs.db_url_with_pooler }}
     steps:
-      - name: Create Neon Branch
+      - name: 🌱 Create Neon Branch
         id: create_branch
         uses: neondatabase/create-branch-action@v5
         with:
@@ -43,29 +44,13 @@ jobs:
           prisma: true
           database: ${{ secrets.NEON_DATABASE }}
           username: ${{ secrets.NEON_USERNAME }}
-          branch_name: |
-            gha/pr-${{ github.event.number }}-${{ needs.setup.outputs.branch }}
+          branch_name: gha/pr-${{ github.event.number }}-${{ needs.setup.outputs.branch }}
           api_key: ${{ secrets.NEON_API_KEY }}
-      - name: ⬇️ Checkout repo
-        uses: actions/checkout@v4
-
-      - name: ⎔ Setup node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 23
-      - name: Authenticate to npm
-        run: |
-          echo "//registry.npmjs.org/:_authToken=${{ secrets.NPM_AUTH_TOKEN }}" > ~/.npmrc && \
-          echo "@tiptap-pro:registry=https://registry.tiptap.dev/" >> ~/.npmrc && \
-          echo "//registry.tiptap.dev/:_authToken=${{ secrets.TIPTAP_REGISTERY_TOKEN }}" >> ~/.npmrc
-
-      - name: 📥 Download deps
-        uses: bahmutov/npm-install@v1
 
       - name: 🔬 Lint
         run: npm run lint
 
-      - name: Generate Prisma Client and SQL Types
+      - name: 🔄 Generate Prisma Client and SQL Types
         run: npx prisma generate --sql
         env:
           DATABASE_URL: ${{ steps.create_branch.outputs.db_url_with_pooler }}
@@ -74,16 +59,15 @@ jobs:
       - name: 🔎 Type check
         run: npm run typecheck --if-present
 
-  delete_neon_branch:
-    name: Delete Neon Branch
+  cleanup:
+    name: Cleanup Resources
     needs: [setup, checks]
     if: always()
     runs-on: ubuntu-latest
     steps:
-      - name: Delete Neon Branch
+      - name: 🗑️ Delete Neon Branch
         uses: neondatabase/delete-branch-action@v3
         with:
           project_id: ${{ vars.NEON_PROJECT_ID }}
-          branch: |
-            gha/pr-${{ github.event.number }}-${{ needs.setup.outputs.branch }}
+          branch: gha/pr-${{ github.event.number }}-${{ needs.setup.outputs.branch }}
           api_key: ${{ secrets.NEON_API_KEY }}

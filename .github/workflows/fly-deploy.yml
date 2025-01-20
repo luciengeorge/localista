@@ -5,37 +5,19 @@ on:
     branches:
       - main
 jobs:
+  setup:
+    uses: ./.github/workflows/setup-node.yml
+    secrets:
+      NPM_AUTH_TOKEN: ${{ secrets.NPM_AUTH_TOKEN }}
+      TIPTAP_REGISTERY_TOKEN: ${{ secrets.TIPTAP_REGISTERY_TOKEN }}
+      LOCALISTA_APP_GCP_KEY_BASE64: ${{ secrets.LOCALISTA_APP_GCP_KEY_BASE64 }}
+
   deploy:
-    name: Deploy app
+    needs: setup
     runs-on: ubuntu-latest
     concurrency: deploy-group
     steps:
-      - uses: actions/checkout@v4
-
-      # Set up Node.js environment
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 23
-          cache: 'npm'
-
-      # Install dependencies
-      - name: Install dependencies
-        run: |
-          echo "//registry.npmjs.org/:_authToken=${NPM_AUTH_TOKEN}" > ./.npmrc
-          echo "@tiptap-pro:registry=https://registry.tiptap.dev/" >> ./.npmrc
-          echo "//registry.tiptap.dev/:_authToken=${TIPTAP_REGISTERY_TOKEN}" >> ./.npmrc
-          npm ci
-        env:
-          NPM_AUTH_TOKEN: ${{ secrets.NPM_AUTH_TOKEN }}
-          TIPTAP_REGISTERY_TOKEN: ${{ secrets.TIPTAP_REGISTERY_TOKEN }}
-
-      - name: Create GCP Service Key
-        run: |
-          echo "${{ secrets.LOCALISTA_APP_GCP_KEY_BASE64 }}" | base64 -d > localista-app-gcp.json
-
-
-      # Build application to generate sourcemaps
-      - name: Build application
+      - name: 🏗 Build application
         id: build
         run: |
           export NODE_OPTIONS="--max-old-space-size=8192"
@@ -44,29 +26,27 @@ jobs:
           DIRECT_URL: ${{ secrets.DIRECT_URL }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
 
-      # Save server sourcemaps as an artifact
-      - name: Upload server sourcemaps
+      - name: 📤 Upload sourcemaps
         if: success() && steps.build.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
-          name: server-sourcemaps
-          path: server-build/**/*.map
+          name: sourcemaps
+          path: |
+            server-build/**/*.map
+            build/client/assets/**/*.map
           retention-days: 1
 
-      - name: Upload client sourcemaps
-        if: success() && steps.build.outcome == 'success'
-        uses: actions/upload-artifact@v4
-        with:
-          name: client-sourcemaps
-          path: build/client/assets/**/*.map
-          retention-days: 1
-
-      # Deploy to Fly.io
-      - uses: superfly/flyctl-actions/setup-flyctl@master
-      - name: Deploy to Fly.io
+      - name: 🚀 Deploy to Fly.io
+        uses: superfly/flyctl-actions/setup-flyctl@master
         id: deploy
         run: |
-          flyctl deploy --remote-only --build-arg NPM_AUTH_TOKEN=${NPM_AUTH_TOKEN} --build-arg DIRECT_URL=${DIRECT_URL} --build-arg DATABASE_URL=${DATABASE_URL} --build-arg TIPTAP_REGISTERY_TOKEN=${TIPTAP_REGISTERY_TOKEN} --build-arg REVISION=${GIT_REVISION} --image-label ${GIT_REVISION}
+          flyctl deploy --remote-only \
+            --build-arg NPM_AUTH_TOKEN=${NPM_AUTH_TOKEN} \
+            --build-arg DIRECT_URL=${DIRECT_URL} \
+            --build-arg DATABASE_URL=${DATABASE_URL} \
+            --build-arg TIPTAP_REGISTERY_TOKEN=${TIPTAP_REGISTERY_TOKEN} \
+            --build-arg REVISION=${GIT_REVISION} \
+            --image-label ${GIT_REVISION}
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
           DIRECT_URL: ${{ secrets.DIRECT_URL }}
@@ -74,6 +54,12 @@ jobs:
           NPM_AUTH_TOKEN: ${{ secrets.NPM_AUTH_TOKEN }}
           TIPTAP_REGISTERY_TOKEN: ${{ secrets.TIPTAP_REGISTERY_TOKEN }}
           GIT_REVISION: ${{ github.sha }}
+
+      - name: 📤 Upload sourcemaps to AppSignal
+        if: success() && steps.deploy.outcome == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: sourcemaps
 
       - name: Download artifacts and upload server sourcemaps to AppSignal
         if:
@@ -128,7 +114,8 @@ jobs:
           APPSIGNAL_API_KEY: ${{ secrets.APPSIGNAL_API_KEY }}
           GIT_REVISION: ${{ github.sha }}
 
-      - uses: rtCamp/action-slack-notify@v2
+      - name: 📢 Notify Slack
+        uses: rtCamp/action-slack-notify@v2
         if: always()
         env:
           SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK_URL }}

@@ -6,31 +6,18 @@ on:
       - main
 
 jobs:
+  setup:
+    uses: ./.github/workflows/setup-node.yml
+    secrets:
+      NPM_AUTH_TOKEN: ${{ secrets.NPM_AUTH_TOKEN }}
+      TIPTAP_REGISTERY_TOKEN: ${{ secrets.TIPTAP_REGISTERY_TOKEN }}
+      LOCALISTA_APP_GCP_KEY_BASE64: ${{ secrets.LOCALISTA_APP_GCP_KEY_BASE64 }}
+
   deploy:
+    needs: setup
     runs-on: ubuntu-latest
-
     steps:
-      - uses: actions/checkout@v2
-
-      - name: ⎔ Setup node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 23
-
-      - name: Authenticate to npm
-        run: |
-          echo "//registry.npmjs.org/:_authToken=${{ secrets.NPM_AUTH_TOKEN }}" > ~/.npmrc && \
-          echo "@tiptap-pro:registry=https://registry.tiptap.dev/" >> ~/.npmrc && \
-          echo "//registry.tiptap.dev/:_authToken=${{ secrets.TIPTAP_REGISTERY_TOKEN }}" >> ~/.npmrc
-      - name: Install dependencies
-        run: npm install
-
-      - name: Create GCP Service Key
-        run: |
-          echo "${{ secrets.LOCALISTA_APP_GCP_KEY_BASE64 }}" | base64 -d > localista-app-gcp.json
-
       - name: 🚀 Deploy Trigger.dev
         env:
           TRIGGER_ACCESS_TOKEN: ${{ secrets.TRIGGER_ACCESS_TOKEN }}
-        run: |
-          npx trigger.dev@latest deploy
+        run: npx trigger.dev@latest deploy

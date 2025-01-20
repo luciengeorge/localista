@@ -1,0 +1,42 @@
+name: Reusable Node.js Setup
+
+on:
+  workflow_call:
+    inputs:
+      node-version:
+        required: false
+        type: string
+        default: '23'
+    secrets:
+      NPM_AUTH_TOKEN:
+        required: true
+      TIPTAP_REGISTERY_TOKEN:
+        required: true
+      LOCALISTA_APP_GCP_KEY_BASE64:
+        required: false
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: ⎔ Setup node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: 'npm'
+
+      - name: 🔒 Setup npm authentication
+        run: |
+          echo "//registry.npmjs.org/:_authToken=${{ secrets.NPM_AUTH_TOKEN }}" > ~/.npmrc
+          echo "@tiptap-pro:registry=https://registry.tiptap.dev/" >> ~/.npmrc
+          echo "//registry.tiptap.dev/:_authToken=${{ secrets.TIPTAP_REGISTERY_TOKEN }}" >> ~/.npmrc
+
+      - name: 📥 Install dependencies
+        uses: bahmutov/npm-install@v1
+
+      - name: Create GCP Service Key
+        if: ${{ secrets.LOCALISTA_APP_GCP_KEY_BASE64 != '' }}
+        run: |
+          echo "${{ secrets.LOCALISTA_APP_GCP_KEY_BASE64 }}" | base64 -d > localista-app-gcp.json
