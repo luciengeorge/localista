@@ -46,12 +46,10 @@ export function ContactCustomFieldFieldset({
 	)
 	const existingLabel = Boolean(customFieldFieldset.name.initialValue)
 	const contactCustomField = customFieldFieldset.customFieldData.getFieldset()
-	console.log({contactCustomField})
 	const customFieldInputType = getCustomFieldInputType(
 		contactCustomField.datatype.initialValue as CustomFieldDataType,
 	)
 	const datatypeField = useInputControl(contactCustomField.datatype)
-	console.log(contactCustomField.value.initialValue)
 	const defaultDataField = useInputControl(contactCustomField.value)
 	const possibleValues = contactCustomField.possibleValues.getFieldList()
 

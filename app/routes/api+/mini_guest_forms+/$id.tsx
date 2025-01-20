@@ -131,59 +131,66 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 				},
 			},
 		})
-	).map(f => ({
-		id: f.id,
-		name: f.name,
-		customFieldId: f.id,
-		customFieldData:
-			f.datatype === CustomFieldDataType.MONEY
-				? {
-						datatype: f.datatype,
-						currency:
-							typeof f.defaultData === 'object' &&
-							f.defaultData &&
-							'currency' in f.defaultData
-								? (f.defaultData.currency as string | undefined)
-								: undefined,
-						value: f.contactCustomFields[0]?.data as number | undefined,
-					}
-				: f.datatype === CustomFieldDataType.SELECT
+	).map(f => {
+		const value = (
+			f.contactCustomFields[0]?.data as unknown as {
+				value: string | number | boolean | undefined
+			}
+		)?.value
+		return {
+			id: f.id,
+			name: f.name,
+			customFieldId: f.id,
+			customFieldData:
+				f.datatype === CustomFieldDataType.MONEY
 					? {
 							datatype: f.datatype,
-							value: f.contactCustomFields[0]?.data as string | undefined,
-							possibleValues:
+							currency:
 								typeof f.defaultData === 'object' &&
 								f.defaultData &&
-								'possibleValues' in f.defaultData
-									? (f.defaultData.possibleValues as {value: string}[])
-									: [],
+								'currency' in f.defaultData
+									? (f.defaultData.currency as string | undefined)
+									: undefined,
+							value: value as number | undefined,
 						}
-					: f.datatype === CustomFieldDataType.NUMBER
+					: f.datatype === CustomFieldDataType.SELECT
 						? {
 								datatype: f.datatype,
-								value: f.contactCustomFields[0]?.data as number | undefined,
+								possibleValues:
+									typeof f.defaultData === 'object' &&
+									f.defaultData &&
+									'possibleValues' in f.defaultData
+										? (f.defaultData.possibleValues as {value: string}[])
+										: [],
+								value: value as string | undefined,
 							}
-						: f.datatype === CustomFieldDataType.BOOLEAN
+						: f.datatype === CustomFieldDataType.NUMBER
 							? {
 									datatype: f.datatype,
-									value: f.contactCustomFields[0]?.data as boolean | undefined,
+									value: value as number | undefined,
 								}
-							: [
-										CustomFieldDataType.DATETIME,
-										CustomFieldDataType.EMAIL,
-										CustomFieldDataType.URL,
-										CustomFieldDataType.TEXT,
-										CustomFieldDataType.PHONE,
-								  ].includes(f.datatype)
+							: f.datatype === CustomFieldDataType.BOOLEAN
 								? {
 										datatype: f.datatype,
-										value: f.contactCustomFields[0]?.data as string | undefined,
+										value: value as boolean | undefined,
 									}
-								: {
-										datatype: f.datatype,
-										value: undefined,
-									},
-	}))
+								: [
+											CustomFieldDataType.DATETIME,
+											CustomFieldDataType.EMAIL,
+											CustomFieldDataType.URL,
+											CustomFieldDataType.TEXT,
+											CustomFieldDataType.PHONE,
+									  ].includes(f.datatype)
+									? {
+											datatype: f.datatype,
+											value: value as string | undefined,
+										}
+									: {
+											datatype: f.datatype,
+											value: undefined,
+										},
+		}
+	})
 	invariantResponse(contact, 'Contact not found', {status: 404})
 
 	return data({
