@@ -61,8 +61,8 @@ export function MiniGuestFormField({
 		},
 	})
 
-	const customFieldsFieldList = fields.customFields.getFieldList()
-	const customFieldMeta = customFieldsFieldList[0]
+	const customFieldList = fields.customFields.getFieldList()
+	const customField = customFieldList[0]
 
 	const [value, setValue] = useState(
 		customFieldInfo ? customFieldInfo.customFieldData.value : initialValue,
@@ -121,8 +121,15 @@ export function MiniGuestFormField({
 
 	return (
 		<>
-			{customFieldInfo && customFieldMeta ? (
-				<ContactCustomFieldFieldset config={customFieldMeta} />
+			{customFieldInfo && customField ? (
+				<ContactCustomFieldFieldset
+					config={customField}
+					onChange={newValue => {
+						setValue(newValue)
+						setEditSubmitQueued(true)
+						debouncedEditSubmit()
+					}}
+				/>
 			) : (
 				<Field
 					ref={inputRef}

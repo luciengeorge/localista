@@ -5,7 +5,7 @@ import {
 	type FieldMetadata,
 } from '@conform-to/react'
 import {CustomFieldDataType} from '@prisma/client'
-import {useEffect, useState} from 'react'
+import {useEffect, useState, type ReactNode} from 'react'
 import {match} from 'ts-pattern'
 import {type z} from 'zod'
 import {type EditableContact} from '~/routes/contacts+/__contact_form'
@@ -31,6 +31,7 @@ interface ContactCustomFieldProps {
 	guestListFieldInfos?: LoaderReturnType['guestListFieldInfos']
 	customFields?: EditableContact['client']['customFields']
 	onChange?: (value?: string) => void
+	suffix?: ReactNode
 }
 
 export function ContactCustomFieldFieldset({
@@ -38,24 +39,25 @@ export function ContactCustomFieldFieldset({
 	guestListFieldInfos = [],
 	customFields,
 	onChange,
+	suffix,
 }: ContactCustomFieldProps) {
+	const [isFirstRender, setIsFirstRender] = useState(true)
 	const customFieldFieldset = config.getFieldset()
+
 	const existingCustomField = Boolean(customFieldFieldset.id.initialValue)
 	const existingContactCustomField = Boolean(
 		customFieldFieldset.contactCustomFieldId.initialValue,
 	)
 	const existingLabel = Boolean(customFieldFieldset.name.initialValue)
+
 	const contactCustomField = customFieldFieldset.customFieldData.getFieldset()
 	const customFieldInputType = getCustomFieldInputType(
 		contactCustomField.datatype.initialValue as CustomFieldDataType,
 	)
-	const datatypeField = useInputControl(contactCustomField.datatype)
-	const valueControl = useInputControl(contactCustomField.value)
 	const possibleValues = contactCustomField.possibleValues.getFieldList()
 
-	useEffect(() => {
-		console.log({newValue: valueControl.value})
-	}, [valueControl])
+	const datatypeControl = useInputControl(contactCustomField.datatype)
+	const valueControl = useInputControl(contactCustomField.value)
 
 	const [newPossibleValues, setNewPossibleValues] = useState<string[]>([])
 	function addNewValueToSelectOptions(newValue: string) {
@@ -64,6 +66,16 @@ export function ContactCustomFieldFieldset({
 	const customField = customFields?.find(
 		cf => cf.id === customFieldFieldset.id.initialValue,
 	)
+
+	useEffect(() => {
+		if (isFirstRender) {
+			setIsFirstRender(false)
+		} else if (onChange) {
+			onChange(valueControl.value)
+		}
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [valueControl.value])
+
 	const hidden = customField
 		? isFieldHidden(guestListFieldInfos, customField.name)
 		: false
@@ -92,7 +104,7 @@ export function ContactCustomFieldFieldset({
 					key={customFieldFieldset.name.key}
 				/>
 			) : null}
-			{match(datatypeField.value)
+			{match(datatypeControl.value)
 				.with(CustomFieldDataType.SELECT, () => (
 					<>
 						<input
@@ -163,6 +175,8 @@ export function ContactCustomFieldFieldset({
 						</Label>
 						<PhoneInput
 							{...getInputProps(contactCustomField.value, {type: 'text'})}
+							value={valueControl.value}
+							onChange={newNumber => valueControl.change(newNumber)}
 							placeholder="+1 (702) 123-4567"
 							className="mt-2"
 							key={contactCustomField.value.key}
@@ -180,6 +194,8 @@ export function ContactCustomFieldFieldset({
 									...getInputProps(contactCustomField.value, {
 										type: 'number',
 									}),
+									value: valueControl.value,
+									onChange: e => valueControl.change(e.target.value),
 								}}
 								labelProps={{
 									htmlFor: contactCustomField.value.id,
@@ -212,13 +228,17 @@ export function ContactCustomFieldFieldset({
 						inputProps={{
 							...getInputProps(contactCustomField.value, {
 								type: customFieldInputType,
+								ariaAttributes: false,
 							}),
+							value: valueControl.value,
+							onChange: e => valueControl.change(e.target.value),
 						}}
 						labelProps={{
 							children: customFieldFieldset.name.initialValue,
 							htmlFor: contactCustomField.value.id,
 						}}
 						errors={contactCustomField.value.errors}
+						suffix={suffix}
 					/>
 				))}
 		</fieldset>
