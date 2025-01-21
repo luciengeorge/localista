@@ -22,7 +22,7 @@ export async function upsertCustomField(args: UpsertCustomFieldArgs) {
 		where: {
 			clientId,
 			name: {
-				in: Object.keys(customFields).map(name => camelCase(name)),
+				in: customFields.map(cf => camelCase(cf.name)),
 			},
 		},
 		select: {
