@@ -53,10 +53,9 @@ const PhoneInput: React.ForwardRefExoticComponent<PhoneInputProps> =
 						{...props}
 					/>
 					{loading ? (
-						<Spinner
-							className="size-4 text-primary absolute inset-y-0 right-0 z-10 pr-3"
-							active
-						/>
+						<div className="absolute top-1/2 -translate-y-1/2 right-3 z-10">
+							<Spinner className="size-4 text-primary " active />
+						</div>
 					) : null}
 				</div>
 			)

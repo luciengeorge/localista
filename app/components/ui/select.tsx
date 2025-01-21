@@ -1,4 +1,4 @@
-import {UnfoldMoreIcon} from '@hugeicons/react'
+import {SquareLock02Icon, UnfoldMoreIcon} from '@hugeicons/react'
 import {CheckIcon, ChevronDownIcon, ChevronUpIcon} from '@radix-ui/react-icons'
 import * as SelectPrimitive from '@radix-ui/react-select'
 import * as React from 'react'
@@ -118,13 +118,17 @@ SelectLabel.displayName = SelectPrimitive.Label.displayName
 
 const SelectItem = React.forwardRef<
 	React.ElementRef<typeof SelectPrimitive.Item>,
-	React.ComponentPropsWithoutRef<typeof SelectPrimitive.Item>
->(({className, children, ...props}, ref) => (
+	React.ComponentPropsWithoutRef<typeof SelectPrimitive.Item> & {
+		locked?: boolean
+	}
+>(({className, children, locked, ...props}, ref) => (
 	<SelectPrimitive.Item
 		ref={ref}
+		disabled={locked}
 		className={cn(
 			'relative flex w-full cursor-default select-none items-center rounded-sm py-1.5 pl-2 pr-8 text-sm outline-none focus:bg-background hover:bg-background focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
 			className,
+			{'opacity-50': locked},
 		)}
 		{...props}
 	>
@@ -134,6 +138,9 @@ const SelectItem = React.forwardRef<
 			</SelectPrimitive.ItemIndicator>
 		</span>
 		<SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
+		{locked ? (
+			<SquareLock02Icon className="absolute right-3 top-1/2 -translate-y-1/2 size-4" />
+		) : null}
 	</SelectPrimitive.Item>
 ))
 SelectItem.displayName = SelectPrimitive.Item.displayName

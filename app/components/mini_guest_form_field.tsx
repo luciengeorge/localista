@@ -2,7 +2,7 @@ import {useForm} from '@conform-to/react'
 import {getZodConstraint} from '@conform-to/zod'
 import {type CustomFieldDataType} from '@prisma/client'
 import {capitalCase} from 'change-case'
-import {useCallback, useRef, useState} from 'react'
+import {useCallback, useEffect, useRef, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {useDebouncedCallback} from 'use-debounce'
 import {z} from 'zod'
@@ -11,7 +11,9 @@ import {type action as submitMiniGuestFormFieldAction} from '~/routes/api+/mini_
 import {getCustomFieldInputType} from '~/utils/custom_field/custom_field'
 import {CustomFieldFormFieldSchema} from '~/utils/custom_field/schema'
 import {ContactCustomFieldFieldset} from './contact_custom_field_fieldset'
-import {ErrorList, Field} from './forms'
+import {CalendarField, ErrorList, Field} from './forms'
+import {Label} from './label'
+import {PhoneInput} from './phone_input'
 
 interface MiniGuestFormFieldProps {
 	guestId: string
@@ -30,6 +32,8 @@ export function MiniGuestFormField({
 	customFieldInfo,
 	reload,
 }: MiniGuestFormFieldProps) {
+	const [isFirstRender, setIsFirstRender] = useState(true)
+
 	function getFieldType(
 		name: string,
 		customType?: CustomFieldDataType,
@@ -118,34 +122,87 @@ export function MiniGuestFormField({
 
 	const debouncedEditSubmit = useDebouncedCallback(editSubmit, 1000)
 
+	function queueDebouncedSubmit() {
+		setEditSubmitQueued(true)
+		debouncedEditSubmit()
+	}
+
+	useEffect(() => {
+		if (!isFirstRender) {
+			queueDebouncedSubmit()
+		} else {
+			setIsFirstRender(false)
+		}
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [value])
+
 	return (
 		<>
 			{customFieldInfo && customField ? (
 				<ContactCustomFieldFieldset
 					fieldMetaData={customField}
-					onChange={newValue => {
-						setValue(newValue)
-						setEditSubmitQueued(true)
-						debouncedEditSubmit()
-					}}
+					onChange={setValue}
 					loading={editSubmitQueued}
 				/>
 			) : (
-				<Field
-					ref={inputRef}
-					inputProps={{
-						name,
-						value: value as string | undefined,
-						type: fieldType,
-						onChange: e => {
-							setValue(e.target.value)
-							setEditSubmitQueued(true)
-							debouncedEditSubmit()
-						},
-					}}
-					labelProps={{children: capitalCase(name)}}
-					loading={editSubmitQueued}
-				/>
+				<>
+					{fieldType === 'tel' ? (
+						<div className="mb-6">
+							<div className="min-h-7">
+								<Label htmlFor={name}>{capitalCase(name)}</Label>
+							</div>
+							<PhoneInput
+								name={name}
+								value={value as string | undefined}
+								onChange={setValue}
+								placeholder="+1 (702) 123-4567"
+								loading={editSubmitQueued}
+							/>
+						</div>
+					) : fieldType === 'date' ? (
+						<CalendarField
+							inputProps={{
+								name,
+								value: value as string | undefined,
+								type: 'hidden',
+							}}
+							calendarProps={{
+								mode: 'single',
+								selected: value ? new Date(value as string) : undefined,
+								onSelect: date => {
+									setValue(date ? date.toISOString() : undefined)
+								},
+								dateField: {
+									value: value as string | undefined,
+									change: setValue as React.Dispatch<
+										React.SetStateAction<string | undefined>
+									>,
+									blur: () => {},
+									focus: () => {},
+								},
+								className: 'border',
+							}}
+							labelProps={{
+								htmlFor: name,
+								children: capitalCase(name),
+							}}
+							highContrast
+							showClearButton
+						/>
+					) : (
+						<Field
+							ref={inputRef}
+							inputProps={{
+								name,
+								value: value as string | undefined,
+								type: fieldType,
+								onChange: e => setValue(e.target.value),
+							}}
+							labelProps={{children: capitalCase(name)}}
+							loading={editSubmitQueued}
+						/>
+					)}
+				</>
 			)}
 			<ErrorList errors={errors} className="mt-0" />
 		</>

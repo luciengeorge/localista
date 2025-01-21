@@ -46,6 +46,16 @@ export function MiniguestFormFieldFieldset({
 	const coreFieldControl = useInputControl(fieldset.coreField)
 	const customFieldControl = useInputControl(fieldset.customFieldId)
 
+	const existingCoreFieldNames = fields.fields
+		.getFieldList()
+		.filter(f => f.getFieldset().coreField.value !== undefined)
+		.map(f => f.getFieldset().coreField.value) as string[]
+
+	const existingCustomFieldIds = fields.fields
+		.getFieldList()
+		.filter(f => f.getFieldset().customFieldId.value !== undefined)
+		.map(f => f.getFieldset().customFieldId.value) as string[]
+
 	return (
 		<fieldset {...getFieldsetProps(config)}>
 			<div className="flex items-center justify-between">
@@ -101,7 +111,14 @@ export function MiniguestFormFieldFieldset({
 					</SelectTrigger>
 					<SelectContent>
 						{Object.values(ContactCoreField).map(coreField => (
-							<SelectItem value={coreField} key={coreField}>
+							<SelectItem
+								value={coreField}
+								key={coreField}
+								locked={
+									coreFieldControl.value !== coreField &&
+									existingCoreFieldNames.includes(coreField)
+								}
+							>
 								{capitalCase(coreField)}
 							</SelectItem>
 						))}
@@ -117,7 +134,14 @@ export function MiniguestFormFieldFieldset({
 					</SelectTrigger>
 					<SelectContent>
 						{customFields.map(customField => (
-							<SelectItem key={customField.id} value={customField.id}>
+							<SelectItem
+								key={customField.id}
+								value={customField.id}
+								locked={
+									customFieldControl.value !== customField.id &&
+									existingCustomFieldIds.includes(customField.id)
+								}
+							>
 								{customField.label}
 							</SelectItem>
 						))}

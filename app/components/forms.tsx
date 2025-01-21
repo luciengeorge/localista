@@ -628,6 +628,7 @@ interface CalendarFieldProps {
 	wrapperProps?: React.HTMLAttributes<HTMLDivElement>
 	errors?: ListOfErrors
 	showClearButton?: boolean
+	highContrast?: boolean
 }
 
 export function CalendarField({
@@ -636,6 +637,7 @@ export function CalendarField({
 	labelProps,
 	wrapperProps,
 	showClearButton,
+	highContrast,
 }: CalendarFieldProps) {
 	const {dateField, timezone = 'UTC', ...otherCalendarProps} = calendarProps
 
@@ -649,11 +651,11 @@ export function CalendarField({
 			<Label {...labelProps} />
 			<input {...inputProps} />
 			<Popover>
-				<div className="w-fit flex items-center gap-x-2">
+				<div className="w-fit flex items-center gap-x-2 mt-2 mb-4">
 					<PopoverTrigger asChild>
 						<Button
 							id="date"
-							variant="ghost"
+							variant={highContrast ? 'default' : 'ghost'}
 							className={cn('items-center justify-start', {
 								'text-muted-foreground': !displayDate,
 							})}
