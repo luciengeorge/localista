@@ -16,7 +16,7 @@ export async function parseCSV(
 
 	const headers = lines[0].split(',').map(h => h.trim())
 	const skipColumnIndices = headers
-		.map((header, index) => header === '')
+		.map((header, _) => header === '')
 		.reduce<number[]>((acc, isEmpty, index) => {
 			if (isEmpty) acc.push(index)
 			return acc

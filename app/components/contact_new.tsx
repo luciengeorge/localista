@@ -15,11 +15,8 @@ export function ContactNew({
 		<div className="w-full h-full">
 			<div className="text-left w-full h-full flex flex-col">
 				<div className="sm:flex sm:items-center">
-					<div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-secondary-100 sm:mx-0">
-						<UserAdd01Icon
-							className="size-6 text-primary-600"
-							aria-hidden="true"
-						/>
+					<div className="mx-auto flex size-12 flex-shrink-0 items-center justify-center rounded-full bg-primary/10 sm:mx-0">
+						<UserAdd01Icon className="size-6 text-primary" aria-hidden="true" />
 					</div>
 					<div className="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left">
 						<SheetHeader>

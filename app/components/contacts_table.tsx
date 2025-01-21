@@ -97,7 +97,7 @@ export function ContactsTable({
 									<input
 										id="bulk-select"
 										type="checkbox"
-										className="absolute left-4 top-1/2 -mt-2 h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-600"
+										className="absolute left-4 top-1/2 -mt-2 h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
 										ref={checkbox}
 										checked={checked}
 										onChange={toggleAll}
@@ -128,10 +128,9 @@ export function ContactsTable({
 									<TableHead key={customField.id} scope="col" className="th">
 										<ContactHeader
 											column={customField.name}
-											customFieldDataType={customField.datatype}
 											selectedColumns={selectedColumns}
 											setSelectedColumns={setSelectedColumns}
-											customFieldId={customField.id}
+											customField={customField}
 											key={customField.id}
 											sortingEnabled={
 												customField.datatype !== CustomFieldDataType.SELECT &&

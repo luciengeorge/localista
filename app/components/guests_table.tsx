@@ -66,7 +66,7 @@ export function GuestsTable({
 									<input
 										id="bulk-select"
 										type="checkbox"
-										className="absolute left-4 top-1/2 -mt-2 h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-600"
+										className="absolute left-4 top-1/2 -mt-2 h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
 										ref={checkbox}
 										checked={checked}
 										onChange={toggleAll}
