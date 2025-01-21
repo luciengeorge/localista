@@ -192,6 +192,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 					},
 					customFields: {
 						select: {
+							id: true,
 							name: true,
 							defaultData: true,
 							datatype: true,

@@ -346,72 +346,90 @@ export function mapCustomFieldData(
 				value: data.value,
 				possibleValues: data.possibleValues,
 			}
+		case CustomFieldDataType.BOOLEAN:
+			return {
+				value:
+					typeof data.value === 'boolean' ? data.value : data.value === 'true',
+			}
 		case CustomFieldDataType.DATETIME:
+			return {
+				value: data.value?.toString(),
+			}
+		case CustomFieldDataType.NUMBER:
+			return {
+				value: isNaN(Number(data.value)) ? 0 : Number(data.value),
+			}
 		case CustomFieldDataType.EMAIL:
 		case CustomFieldDataType.URL:
-		case CustomFieldDataType.NUMBER:
 		case CustomFieldDataType.TEXT:
-		case CustomFieldDataType.BOOLEAN:
 		case CustomFieldDataType.PHONE:
 			return {
-				value: data.value,
+				value: data.value?.toString(),
 			}
 	}
 }
 
 export function parseCustomFieldData(
-	customField: Pick<CustomField, 'datatype' | 'defaultData'>,
+	customField: Pick<CustomField, 'id' | 'datatype' | 'defaultData'>,
 ) {
 	if (!customField.defaultData) {
 		return {value: undefined, datatype: undefined}
 	}
-
-	switch (customField.datatype) {
-		case CustomFieldDataType.BOOLEAN:
-			return {
-				datatype: CustomFieldDataType.BOOLEAN,
-				...CustomFieldBooleanSchema.parse(customField.defaultData),
-			}
-		case CustomFieldDataType.MONEY:
-			return {
-				datatype: CustomFieldDataType.MONEY,
-				...CustomFieldMoneySchema.parse(customField.defaultData),
-			}
-		case CustomFieldDataType.SELECT:
-			return {
-				datatype: CustomFieldDataType.SELECT,
-				...CustomFieldSelectSchema.parse(customField.defaultData),
-			}
-		case CustomFieldDataType.DATETIME:
-			return {
-				datatype: CustomFieldDataType.DATETIME,
-				...CustomFieldDateTimeSchema.parse(customField.defaultData),
-			}
-		case CustomFieldDataType.NUMBER:
-			return {
-				datatype: CustomFieldDataType.NUMBER,
-				...CustomFieldNumberSchema.parse(customField.defaultData),
-			}
-		case CustomFieldDataType.EMAIL:
-			return {
-				datatype: CustomFieldDataType.EMAIL,
-				...CustomFieldEmailSchema.parse(customField.defaultData),
-			}
-		case CustomFieldDataType.URL:
-			return {
-				datatype: CustomFieldDataType.URL,
-				...CustomFieldUrlSchema.parse(customField.defaultData),
-			}
-		case CustomFieldDataType.TEXT:
-			return {
-				datatype: CustomFieldDataType.TEXT,
-				...CustomFieldDefaultSchema.parse(customField.defaultData),
-			}
-		case CustomFieldDataType.PHONE:
-			return {
-				datatype: CustomFieldDataType.PHONE,
-				...CustomFieldDefaultSchema.parse(customField.defaultData),
-			}
+	try {
+		switch (customField.datatype) {
+			case CustomFieldDataType.BOOLEAN:
+				return {
+					datatype: CustomFieldDataType.BOOLEAN,
+					...CustomFieldBooleanSchema.parse(customField.defaultData),
+				}
+			case CustomFieldDataType.MONEY:
+				return {
+					datatype: CustomFieldDataType.MONEY,
+					...CustomFieldMoneySchema.parse(customField.defaultData),
+				}
+			case CustomFieldDataType.SELECT:
+				return {
+					datatype: CustomFieldDataType.SELECT,
+					...CustomFieldSelectSchema.parse(customField.defaultData),
+				}
+			case CustomFieldDataType.DATETIME:
+				return {
+					datatype: CustomFieldDataType.DATETIME,
+					...CustomFieldDateTimeSchema.parse(customField.defaultData),
+				}
+			case CustomFieldDataType.NUMBER:
+				return {
+					datatype: CustomFieldDataType.NUMBER,
+					...CustomFieldNumberSchema.parse(customField.defaultData),
+				}
+			case CustomFieldDataType.EMAIL:
+				return {
+					datatype: CustomFieldDataType.EMAIL,
+					...CustomFieldEmailSchema.parse(customField.defaultData),
+				}
+			case CustomFieldDataType.URL:
+				return {
+					datatype: CustomFieldDataType.URL,
+					...CustomFieldUrlSchema.parse(customField.defaultData),
+				}
+			case CustomFieldDataType.TEXT:
+				return {
+					datatype: CustomFieldDataType.TEXT,
+					...CustomFieldDefaultSchema.parse(customField.defaultData),
+				}
+			case CustomFieldDataType.PHONE:
+				return {
+					datatype: CustomFieldDataType.PHONE,
+					...CustomFieldDefaultSchema.parse(customField.defaultData),
+				}
+		}
+	} catch (error) {
+		console.error(
+			'Error parsing custom field data with id',
+			customField.id,
+			error,
+		)
+		return {value: undefined, datatype: undefined}
 	}
 }
 

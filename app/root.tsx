@@ -1,5 +1,6 @@
 import {setSessionData} from '@appsignal/nodejs'
 import {ErrorBoundary as AppsignalErrorBoundary} from '@appsignal/react'
+import {type Client} from '@prisma/client'
 import {
 	type LinksFunction,
 	type LoaderFunctionArgs,
@@ -194,6 +195,14 @@ export async function loader({request}: LoaderFunctionArgs) {
 	}
 	const {toast, headers: toastHeaders} = await getToast(request)
 	const [csrfToken, csrfCookieHeader] = await csrf.commitToken(request)
+	const clients = user?.admin
+		? prisma.client
+				.findMany({
+					select: {id: true, name: true},
+					orderBy: {name: 'asc'},
+				})
+				.then(res => res)
+		: new Promise<Pick<Client, 'id' | 'name'>[]>(() => [])
 	const honeyProps = honeypot.getInputProps()
 	const url = new URL(request.url)
 	const path = url.pathname
@@ -271,6 +280,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 			isAuthRoute,
 			bodyBgColor,
 			fontStyleTagContents,
+			clients,
 		},
 		{
 			headers: combineHeaders(
