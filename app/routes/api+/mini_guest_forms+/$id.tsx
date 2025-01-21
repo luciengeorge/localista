@@ -61,6 +61,9 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 						},
 					},
 				},
+				orderBy: {
+					createdAt: 'asc',
+				},
 			},
 		},
 	})
@@ -139,6 +142,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		)?.value
 		return {
 			id: f.id,
+			fieldId: customFormFields.find(field => field.customFieldId === f.id)?.id,
 			name: f.name,
 			customFieldId: f.id,
 			customFieldData:
@@ -192,11 +196,17 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		}
 	})
 	invariantResponse(contact, 'Contact not found', {status: 404})
-
+	const fieldIdsOrder = miniGuestForm.fields.map(f => f.id)
 	return data({
 		title: miniGuestForm.title,
-		coreFields,
-		customFields,
+		coreFields: coreFields.map(f => ({
+			...f,
+			order: fieldIdsOrder.indexOf(f.fieldId) + 1,
+		})),
+		customFields: customFields.map(f => ({
+			...f,
+			order: fieldIdsOrder.indexOf(f.fieldId ?? '') + 1,
+		})),
 	})
 }
 

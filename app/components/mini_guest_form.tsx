@@ -36,6 +36,17 @@ export function MiniGuestForm({
 	const [coreFields, setCoreFields] = useState<CoreField[]>([])
 	const [customFields, setCustomFields] = useState<CustomField[]>([])
 
+	const fields = [
+		...coreFields.map(f => ({...f, type: 'core' as const})),
+		...customFields.map(cf => ({...cf, type: 'custom' as const})),
+	].sort((a, b) => a.order - b.order) as
+		| ({
+				type: 'core'
+		  } & (typeof coreFields)[number])[]
+		| ({
+				type: 'custom'
+		  } & (typeof customFields)[number])[]
+
 	async function loadMiniGuestFormData() {
 		if (fetcher.state === 'idle' && contactId) {
 			const data = await fetcher.load(
@@ -125,26 +136,27 @@ export function MiniGuestForm({
 				</Form>
 			</div>
 			<ScrollArea>
-				{coreFields.map(coreField => (
-					<MiniGuestFormField
-						key={`base-field-${coreField.name}`}
-						guestId={params.guestId || ''}
-						miniGuestFormId={miniGuestFormId}
-						name={coreField.name}
-						initialValue={coreField.value}
-						reload={loadMiniGuestFormData}
-					/>
-				))}
-				{customFields.map(customField => (
-					<MiniGuestFormField
-						key={`custom-field-${customField.name}`}
-						guestId={params.guestId || ''}
-						miniGuestFormId={miniGuestFormId}
-						name={customField.name}
-						customFieldInfo={customField}
-						reload={loadMiniGuestFormData}
-					/>
-				))}
+				{fields.map(field =>
+					field.type === 'core' ? (
+						<MiniGuestFormField
+							key={`base-field-${field.name}`}
+							guestId={params.guestId || ''}
+							miniGuestFormId={miniGuestFormId}
+							name={field.name}
+							initialValue={field.value}
+							reload={loadMiniGuestFormData}
+						/>
+					) : (
+						<MiniGuestFormField
+							key={`custom-field-${field.name}`}
+							guestId={params.guestId || ''}
+							miniGuestFormId={miniGuestFormId}
+							name={field.name}
+							customFieldInfo={field}
+							reload={loadMiniGuestFormData}
+						/>
+					),
+				)}
 			</ScrollArea>
 		</TabsContent>
 	)
