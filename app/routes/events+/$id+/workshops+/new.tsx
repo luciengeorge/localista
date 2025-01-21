@@ -115,7 +115,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 			)
 		})
 
-	return await redirectWithToast(`../`, {
+	return await redirectWithToast(`../?tab=${type.toLowerCase()}`, {
 		description: 'Your event workshop was created!',
 		status: 'success',
 	})
