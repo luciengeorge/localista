@@ -86,12 +86,20 @@ export function ContactCustomFieldFieldset({
 			className={cn(hidden && 'hidden')}
 		>
 			{existingCustomField ? (
-				<input
-					{...getInputProps(customFieldFieldset.id, {
-						type: 'hidden',
-					})}
-					key={customFieldFieldset.id.key}
-				/>
+				<>
+					<input
+						{...getInputProps(customFieldFieldset.id, {
+							type: 'hidden',
+						})}
+						key={customFieldFieldset.id.key}
+					/>
+					<input
+						{...getInputProps(customFieldFieldset.customFieldId, {
+							type: 'hidden',
+						})}
+						key={customFieldFieldset.customFieldId.key}
+					/>
+				</>
 			) : null}
 			{existingContactCustomField ? (
 				<input
