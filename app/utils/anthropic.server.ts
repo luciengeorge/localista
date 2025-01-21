@@ -290,7 +290,6 @@ export async function parseCSV(csvContent: string) {
 		const text = content.text
 		const result = ParseCsvSchema.safeParse(JSON.parse(text))
 		if (result.success) {
-			console.log(result.data)
 			return result.data
 		} else {
 			return null

@@ -77,10 +77,12 @@ export function MiniGuestForm({
 					...coreFields.map(f => ({
 						fieldType: 'CORE' as const,
 						coreField: f.coreField!,
+						order: f.order,
 					})),
 					...customFields.map(f => ({
 						fieldType: 'CUSTOM' as const,
 						customFieldId: f.id,
+						order: f.order,
 					})),
 				],
 			})

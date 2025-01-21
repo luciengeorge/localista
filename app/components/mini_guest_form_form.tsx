@@ -26,11 +26,13 @@ type CoreField = {
 	fieldType: 'CORE'
 	coreField: ContactCoreField
 	customFieldId?: never
+	order?: number
 }
 type CustomField = {
 	fieldType: 'CUSTOM'
 	coreField?: never
 	customFieldId: string
+	order?: number
 }
 
 type Field = CoreField | CustomField
@@ -62,14 +64,22 @@ export function MiniGuestFormForm({
 			title: existingForm?.title ?? '',
 			eventId: params.id,
 			guestId: params.guestId,
-			fields: existingForm?.fields ?? [{fieldType: ViewFieldType.CORE}],
+			fields: existingForm?.fields ?? [
+				{fieldType: ViewFieldType.CORE, order: 1},
+			],
 		},
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: MiniGuestFormSchema})
 		},
 	})
 
-	const viewFields = fields.fields.getFieldList()
+	const viewFields = fields.fields
+		.getFieldList()
+		.sort(
+			(a, b) =>
+				parseInt(a.getFieldset().order.initialValue ?? '-1') -
+				parseInt(b.getFieldset().order.initialValue ?? '-1'),
+		)
 	const formAction = `/api/mini_guest_forms${existingForm ? `/${existingForm.id}/edit` : ''}`
 	const isPending = fetcher.state !== 'idle'
 	const isLoading = useSpinDelay(isPending)
