@@ -33,6 +33,7 @@ export function CustomField({
 		: contactCustomField!.data
 
 	const parsedContactData = parseCustomFieldData({
+		id: customField.id,
 		datatype: customField.datatype,
 		defaultData: data,
 	})

@@ -48,7 +48,7 @@ export function PossibleValuesFieldset({
 								className="group"
 							>
 								<div className="sr-only">Delete question number {index}</div>
-								<Cancel01Icon className="text-secondary-950 group-hover:text-primary-600 size-4" />
+								<Cancel01Icon className="text-secondary-950 group-hover:text-primary size-4" />
 							</button>
 						</div>
 					),

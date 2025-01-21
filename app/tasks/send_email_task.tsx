@@ -69,6 +69,7 @@ export const sendEmailTask = task({
 										data: true,
 										customField: {
 											select: {
+												id: true,
 												name: true,
 												datatype: true,
 												defaultData: true,
@@ -190,6 +191,7 @@ export const sendEmailTask = task({
 				const data = contactCustomField.data || customField.defaultData
 				variables[camelCase(customField.name)] =
 					parseCustomFieldData({
+						id: customField.id,
 						datatype: customField.datatype,
 						defaultData: data,
 					})?.value?.toString() ?? ''

@@ -51,13 +51,15 @@ Your task involves several steps:
 2. For any columns that don't match core fields, categorize them as custom fields with one of these types:
    - ${Object.values(CustomFieldDataType).join('\n - ')}
 
-3. Create a "matches" object mapping column names to assigned fields or datatypes.
+3. Create a "matches" object mapping column names to a corresponding field or datatype.
 
 4. If a column does not match any of the core fields or custom fields, default to TEXT.
 
-5. Do not translate content in different languages.
+5. If a column represents some sort of postal code, default to TEXT.
 
-6. Prepare the final result as a JSON object with this structure:
+6. Do not translate content in different languages.
+
+7. Prepare the final result as a JSON object with this structure:
    {
      "columns": [
        // List of column names
@@ -66,12 +68,15 @@ Your task involves several steps:
        // Column name to field/datatype matches
      },
    }
+8. The key 'columns' should hold an array of strings, each string being a column name
 
-7. The JSON output SHOULD IMPERATIVELY be COMPLETE and VALID.
+9. The key 'matches' should hold an object, where the key is a column name and the value is a string representing the matched field name or datatype
 
-8. DO NOT wait for further instructions. DO NOT wait for a confirmation to proceed with the full JSON output.
+10. The JSON output SHOULD IMPERATIVELY be COMPLETE and VALID.
 
-9. DO NOT include any additional text or comments in the JSON output.
+11. DO NOT wait for further instructions. DO NOT wait for a confirmation to proceed with the full JSON output.
+
+12. DO NOT include any additional text or comments in the JSON output.
 
 Think thoroughly about each step but do not include any additional text or comments. The only output should be the final JSON result.
 
@@ -285,6 +290,7 @@ export async function parseCSV(csvContent: string) {
 		const text = content.text
 		const result = ParseCsvSchema.safeParse(JSON.parse(text))
 		if (result.success) {
+			console.log(result.data)
 			return result.data
 		} else {
 			return null

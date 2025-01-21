@@ -5,6 +5,7 @@ import {Authenticator} from 'remix-auth'
 import {safeRedirect} from 'remix-utils/safe-redirect'
 import {type z} from 'zod'
 import {type OnboardingFormSchema} from './auth_schemas.ts'
+import {CLIENT_STORAGE_KEY, clientStorage} from './cookies/client.server.ts'
 import {connectionSessionStorage} from './cookies/connections.server.ts'
 import {sessionStorage} from './cookies/session.server.ts'
 import {redirectWithToast, type ToastInput} from './cookies/toast.server.ts'
@@ -243,6 +244,25 @@ export async function requireUser(request: Request) {
 	})
 	if (!user) {
 		throw await logout({request})
+	}
+	const clientSession = await clientStorage.getSession(
+		request.headers.get('cookie'),
+	)
+	const clientId = clientSession.get(CLIENT_STORAGE_KEY)
+	if (user.admin && clientId) {
+		const client = await prisma.client.findUnique({
+			where: {id: clientId},
+			select: {
+				id: true,
+				slug: true,
+				name: true,
+				domains: {select: {domain: true}},
+			},
+		})
+		if (!client) {
+			throw await logout({request})
+		}
+		return {user, client}
 	}
 
 	const client = await prisma.client.findUnique({

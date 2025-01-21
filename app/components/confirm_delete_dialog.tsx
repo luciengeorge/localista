@@ -95,7 +95,7 @@ export function ConfirmDeleteDialog({
 		<Dialog open={open} onOpenChange={setOpen}>
 			<DialogContent>
 				<div className="sm:flex sm:items-start">
-					<div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-red-100 sm:mx-0">
+					<div className="mx-auto flex size-12 flex-shrink-0 items-center justify-center rounded-full bg-red-100 sm:mx-0">
 						<Alert01Icon className="size-6 text-red-600" aria-hidden="true" />
 					</div>
 					<div className="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left space-y-3">

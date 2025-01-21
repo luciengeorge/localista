@@ -37,7 +37,7 @@ import {Spinner} from '~/components/spinner'
 import {Button, buttonVariants} from '~/components/ui/button'
 import {Card, CardContent, CardFooter, CardHeader} from '~/components/ui/card'
 import {Sheet, SheetContent} from '~/components/ui/sheet'
-import {useBreakpoint} from '~/hooks/use_breakpoint'
+import {useIsMobile} from '~/hooks/use_mobile'
 import {ContactSchema} from '~/routes/import'
 import {requireUser} from '~/utils/auth.server.ts'
 import {fetchContacts} from '~/utils/contacts.server'
@@ -264,7 +264,7 @@ export default function Contacts() {
 	const [page] = useQueryState('page', parseAsInteger)
 	const navigate = useNavigate()
 	const {pathname} = useLocation()
-	const breakpoint = useBreakpoint()
+	const isMobile = useIsMobile()
 	const [open, setOpen] = useState(!pathname.match(/^\/contacts\/?$/))
 	const redirectTo = searchParams.get('redirectTo')
 	const redirectToSearchParams = redirectTo
@@ -406,7 +406,7 @@ export default function Contacts() {
 			>
 				<SheetContent
 					className="rounded-t-3xl md:rounded-none height-85 md:fullscreen flex flex-col"
-					side={breakpoint?.md ? 'right' : 'bottom'}
+					side={isMobile ? 'bottom' : 'right'}
 					forceMount
 				>
 					<Outlet />

@@ -155,22 +155,23 @@ model EmailAccount {
 }
 
 model Email {
-  id            String   @id @default(cuid())
-  emailEngineId String   @unique
+  id            String      @id @default(cuid())
+  emailEngineId String      @unique
   uid           Int
-  emailId       String   @unique
+  emailId       String      @unique
   threadId      String
   sentAt        DateTime
-  seen          Boolean  @default(false)
+  seen          Boolean     @default(false)
   subject       String?
   from          Json
   replyTo       Json
   to            Json
   cc            Json?
   bcc           Json?
-  messageId     String   @unique
+  messageId     String      @unique
   textId        String
-  test          Boolean  @default(false)
+  test          Boolean     @default(false)
+  status        EmailStatus @default(PENDING)
 
   emailAccountId String
   emailAccount   EmailAccount @relation(fields: [emailAccountId], references: [id], onDelete: Cascade, onUpdate: Cascade)
@@ -837,4 +838,14 @@ enum ContactCoreField {
 enum WorkshopType {
   WORKSHOP
   VISIT
+}
+
+enum EmailStatus {
+  PENDING
+  SENT
+  FAILED
+  OPENED
+  CLICKED
+  BOUNCED
+  DELIVERY_ERROR
 }

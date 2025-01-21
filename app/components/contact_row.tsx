@@ -87,7 +87,7 @@ export function ContactRow({
 		<TableRow>
 			<TableCell className="td relative px-7 sm:w-12 sm:px-6" scope="row">
 				{selectedContactIds.includes(contact.id) ? (
-					<div className="absolute inset-y-0 left-0 w-0.5 bg-primary-600" />
+					<div className="absolute inset-y-0 left-0 w-0.5 bg-primary" />
 				) : null}
 				<label htmlFor="select" className="sr-only">
 					select {capitalCase(`${contact.firstName} ${contact.lastName}`)}
@@ -95,7 +95,7 @@ export function ContactRow({
 				<input
 					id="select"
 					type="checkbox"
-					className="absolute left-4 top-1/2 -mt-2 h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-600"
+					className="absolute left-4 top-1/2 -mt-2 h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
 					value={contact.id}
 					checked={selectedContactIds.includes(contact.id)}
 					onChange={onChange}

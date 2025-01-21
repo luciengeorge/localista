@@ -166,11 +166,6 @@ export default function NewSessionRoute() {
 		constraint: getZodConstraint(WorkshopSessionCreateSchema),
 		lastResult: actionData?.status === 'error' ? actionData.result : undefined,
 		onValidate({formData}) {
-			console.log(
-				parseWithZod(formData, {
-					schema: WorkshopSessionCreateSchema,
-				}),
-			)
 			return parseWithZod(formData, {
 				schema: WorkshopSessionCreateSchema,
 			})
@@ -193,11 +188,8 @@ export default function NewSessionRoute() {
 		>
 			<DialogContent>
 				<div className="sm:flex sm:items-center">
-					<div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-secondary-100 sm:mx-0">
-						<Clock01Icon
-							className="h-6 w-6 text-primary-600"
-							aria-hidden="true"
-						/>
+					<div className="mx-auto flex size-12 flex-shrink-0 items-center justify-center rounded-full bg-primary/10 sm:mx-0">
+						<Clock01Icon className="size-6 text-primary" aria-hidden="true" />
 					</div>
 					<div className="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left">
 						<DialogHeader>

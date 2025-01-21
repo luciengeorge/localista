@@ -59,6 +59,10 @@ export const CustomFieldFormSchema = z.object({
 	customField: CustomFieldFormDataSchema,
 })
 
+export const CustomFieldEditSchema = CustomFieldFormSchema.pick({
+	label: true,
+})
+
 export const CustomFieldSchema = z.record(
 	z.string(),
 	z.object({datatype: z.nativeEnum(CustomFieldDataType), value: z.any()}),

@@ -101,3 +101,7 @@ export const ResetPasswordSchema = z
 		message: 'Passwords do not match',
 		path: ['confirmPassword'],
 	})
+
+export const ClientOverrideSchema = z.object({
+	id: z.string(),
+})

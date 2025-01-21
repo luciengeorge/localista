@@ -510,6 +510,7 @@ export function ContactForm({
 							contactCustomFieldData.contactId === contact?.id,
 					)
 					const contactCustomFieldData = parseCustomFieldData({
+						id: customField.id,
 						datatype: customField.datatype,
 						defaultData: contact?.id
 							? isObjectEmpty(contactCustomField?.data)
@@ -868,9 +869,6 @@ export function ContactForm({
 						{customFieldsFieldList.length > 0 ? (
 							<>
 								<Separator className="mb-3" />
-								<h3 className="text-sm text-muted-foreground font-semibold">
-									Custom fields
-								</h3>
 								{customFieldsFieldList.map(customField => (
 									<ContactCustomFieldFieldset
 										key={customField.key}

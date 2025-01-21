@@ -81,10 +81,7 @@ export function GuestAbout({
 	}
 	async function checkInSubmit() {
 		if (guest && checkInFetcher.state === 'idle' && checkInFormRef.current) {
-			const data = await checkInFetcher.submit(checkInFormRef.current)
-			if (data?.status === 'success') {
-				serialize({tab, detailsTab: curentTab, q: query})
-			}
+			await checkInFetcher.submit(checkInFormRef.current)
 		}
 	}
 
