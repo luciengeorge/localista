@@ -31,13 +31,12 @@ export function DropdownGuestCrm() {
 	const fetcherCampaigns = useFetcher<typeof loader>();
 	const fetcherDataTable = useFetcher<typeof loader>();
 	const fetcherCRMcontact = useFetcher();
-	console.log(guests);
 
 	const [isDialogOpen, setIsDialogOpen] = useState(false);
 	const [rowSelected, setRowSelected] = useState<RowSelectionState>({});
 	const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
 	const [pagination, setPagination] = useState<PaginationState>({
-		pageSize: 23,
+		pageSize: 12,
 		pageIndex: 0,
 	});
 
@@ -54,16 +53,44 @@ export function DropdownGuestCrm() {
 						table.getIsAllPageRowsSelected() ||
 						(table.getIsSomePageRowsSelected() && "indeterminate")
 					}
-					onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+					onCheckedChange={(value) => {
+						console.log(value);
+						const newRowSelected = fetcherDataTable.data.reduce(
+							(prev, next, index) => {
+								const isRowInGuest = guests.some(guest => guest.contact.crmId === next.id);
+
+								if (isRowInGuest) {
+									prev[index] = false 
+								} else {
+									prev[index] = true
+								}
+
+								return prev;
+							},
+							{}
+						);
+						if (table.getIsAllPageRowsSelected()) {
+							console.log('All rows selected');
+						} else if (table.getIsSomePageRowsSelected()) {
+							if (value) {
+								table.setRowSelection(newRowSelected);
+							}
+							console.log('some rows selected');
+						} else {
+							if (value) {
+								table.setRowSelection(newRowSelected);
+							}
+							console.log('no rows selected');
+						}
+					}}
 					aria-label="Select all"
 				/>
 			),
 			cell: ({ row }) => {
-				const isAlreadyImported = guests.some(guest => row.original.userId === guest.contact.crmId)
-
-				if (isAlreadyImported) return null;
+				const isAlreadyImported = guests.some(guest => row.original.id === guest.contact.crmId)
 				return (
 					<Checkbox
+						disabled={isAlreadyImported}
 						checked={row.getIsSelected()}
 						onCheckedChange={(value) => row.toggleSelected(!!value)}
 						aria-label="Select row"
@@ -77,7 +104,7 @@ export function DropdownGuestCrm() {
 			id: 'status',
 			enableSorting: true,
 			accessorFn: (row) => {
-				return guests.some(guest => row.userId === guest.contact.crmId)
+				return guests.some(guest => row.id === guest.contact.crmId)
 			},
 			sortingFn: 'basic',
 			enableHiding: false,
@@ -104,7 +131,7 @@ export function DropdownGuestCrm() {
 			header: ({ column }) => <div className="capitalize">{column.id}</div>,
 			cell: ({ getValue }) => <CellRowWithTooltip values={getValue().map(phoneList => phoneList.telephone)} />
 		},
-	]), [guests])
+	]), [guests, fetcherDataTable])
 
 	const dropdownContent = useMemo(() => ([
 		{
@@ -143,10 +170,10 @@ export function DropdownGuestCrm() {
 		fetcherCRMcontact.submit(
 			{
 				crmData: Object.keys(rowSelected).map((index) => ({
-					email: fetcher.data[index].emails[0].email,
-					firstName: fetcher.data[index].name.split(' ')[0],
-					lastName: fetcher.data[index].name.split(' ')[1],
-					crmId: fetcher.data[index].id,
+					email: fetcherDataTable.data[index].emails[0].email,
+					firstName: fetcherDataTable.data[index].name.split(' ')[0],
+					lastName: fetcherDataTable.data[index].name.split(' ')[1],
+					crmId: fetcherDataTable.data[index].id,
 					crmProvider: connections?.providerName,
 				})),
 				eventId,

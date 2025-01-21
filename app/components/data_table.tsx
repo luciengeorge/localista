@@ -1,4 +1,4 @@
-import {  type Dispatch, type SetStateAction } from "react"
+import {  type Dispatch, type SetStateAction, useEffect } from "react"
 import {
 	ColumnDef,
 	flexRender,
@@ -162,6 +162,10 @@ export function DataTable<TData, TValue>({
 	} else {
 		componentTableBody = <TableRow><TableCell colSpan={columns.length} className="h-4 text-center">No results</TableCell></TableRow>
 	}
+
+	useEffect(() => {
+		table.toggleAllPageRowsSelected(false);
+	}, [pagination]);
 
 	return (
 		<>
