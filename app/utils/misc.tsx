@@ -1,9 +1,4 @@
-import {
-	Channel,
-	CustomFieldDataType,
-	type CustomField,
-	type Prisma,
-} from '@prisma/client'
+import {Channel, CustomFieldDataType, type Prisma} from '@prisma/client'
 import {useFormAction, useNavigation} from '@remix-run/react'
 import diff from 'arr-diff'
 import clsx, {type ClassValue} from 'clsx'
@@ -15,19 +10,7 @@ import moment from 'moment-timezone'
 import pluralize from 'pluralize'
 import {parsePhoneNumber} from 'react-phone-number-input'
 import {twMerge} from 'tailwind-merge'
-import {type z} from 'zod'
 import {type LoaderReturnType} from '~/routes/events+/$id+/guests+/$guestId+'
-import {
-	CustomFieldBooleanSchema,
-	CustomFieldDateTimeSchema,
-	CustomFieldDefaultSchema,
-	CustomFieldEmailSchema,
-	CustomFieldMoneySchema,
-	CustomFieldNumberSchema,
-	CustomFieldSelectSchema,
-	CustomFieldUrlSchema,
-	type CustomFieldFormSchema,
-} from './customFields/schemas'
 
 export const QR_CODE_URL =
 	'https://res.cloudinary.com/dkslekzyh/image/upload/v1736874152/Screenshot_2025-01-14_at_5.01.38_pm_dgealw.png'
@@ -330,107 +313,6 @@ export function getLocaleFromRequest(req: Request) {
 
 export function getEnumValues(enumObj: Object) {
 	return Object.values(enumObj)
-}
-
-export function mapCustomFieldData(
-	data: z.infer<typeof CustomFieldFormSchema>['customField'],
-) {
-	switch (data.datatype) {
-		case CustomFieldDataType.MONEY:
-			return {
-				value: data.value,
-				currency: data.currency,
-			}
-		case CustomFieldDataType.SELECT:
-			return {
-				value: data.value,
-				possibleValues: data.possibleValues,
-			}
-		case CustomFieldDataType.BOOLEAN:
-			return {
-				value:
-					typeof data.value === 'boolean' ? data.value : data.value === 'true',
-			}
-		case CustomFieldDataType.DATETIME:
-			return {
-				value: data.value?.toString(),
-			}
-		case CustomFieldDataType.NUMBER:
-			return {
-				value: isNaN(Number(data.value)) ? 0 : Number(data.value),
-			}
-		case CustomFieldDataType.EMAIL:
-		case CustomFieldDataType.URL:
-		case CustomFieldDataType.TEXT:
-		case CustomFieldDataType.PHONE:
-			return {
-				value: data.value?.toString(),
-			}
-	}
-}
-
-export function parseCustomFieldData(
-	customField: Pick<CustomField, 'id' | 'datatype' | 'defaultData'>,
-) {
-	if (!customField.defaultData) {
-		return {value: undefined, datatype: undefined}
-	}
-	try {
-		switch (customField.datatype) {
-			case CustomFieldDataType.BOOLEAN:
-				return {
-					datatype: CustomFieldDataType.BOOLEAN,
-					...CustomFieldBooleanSchema.parse(customField.defaultData),
-				}
-			case CustomFieldDataType.MONEY:
-				return {
-					datatype: CustomFieldDataType.MONEY,
-					...CustomFieldMoneySchema.parse(customField.defaultData),
-				}
-			case CustomFieldDataType.SELECT:
-				return {
-					datatype: CustomFieldDataType.SELECT,
-					...CustomFieldSelectSchema.parse(customField.defaultData),
-				}
-			case CustomFieldDataType.DATETIME:
-				return {
-					datatype: CustomFieldDataType.DATETIME,
-					...CustomFieldDateTimeSchema.parse(customField.defaultData),
-				}
-			case CustomFieldDataType.NUMBER:
-				return {
-					datatype: CustomFieldDataType.NUMBER,
-					...CustomFieldNumberSchema.parse(customField.defaultData),
-				}
-			case CustomFieldDataType.EMAIL:
-				return {
-					datatype: CustomFieldDataType.EMAIL,
-					...CustomFieldEmailSchema.parse(customField.defaultData),
-				}
-			case CustomFieldDataType.URL:
-				return {
-					datatype: CustomFieldDataType.URL,
-					...CustomFieldUrlSchema.parse(customField.defaultData),
-				}
-			case CustomFieldDataType.TEXT:
-				return {
-					datatype: CustomFieldDataType.TEXT,
-					...CustomFieldDefaultSchema.parse(customField.defaultData),
-				}
-			case CustomFieldDataType.PHONE:
-				return {
-					datatype: CustomFieldDataType.PHONE,
-					...CustomFieldDefaultSchema.parse(customField.defaultData),
-				}
-		}
-	} catch (error) {
-		console.error(
-			'Error parsing custom field data with id',
-			customField.id,
-			error,
-		)
-		return {value: undefined, datatype: undefined}
-	}
 }
 
 export function isObjectEmpty(

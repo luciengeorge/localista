@@ -37,13 +37,9 @@ import {
 	type loader as templateLoader,
 	type action as templatesAction,
 } from '~/routes/events+/$id+/campaign+/$slug'
+import {parseCustomFieldData} from '~/utils/custom_field/custom_field'
 import {formatAddress} from '~/utils/event_address'
-import {
-	cn,
-	getEventPublicUrl,
-	parseCustomFieldData,
-	QR_CODE_URL,
-} from '~/utils/misc'
+import {cn, getEventPublicUrl, QR_CODE_URL} from '~/utils/misc'
 import {preserveTime} from '~/utils/timepicker'
 import {templatesFetcherKey} from './email_template'
 import {QrCode} from './emails/qr_code'

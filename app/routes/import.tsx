@@ -4,7 +4,7 @@ import {
 	useForm,
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {Channel} from '@prisma/client'
+import {Channel, CustomFieldDataType} from '@prisma/client'
 import {
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
@@ -51,11 +51,9 @@ import {setAppsignalError} from '~/utils/appsignal.server'
 import {getDuplicates, toSentence} from '~/utils/array'
 import {requireUser} from '~/utils/auth.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
-import {
-	getSelectCustomFieldValues,
-	type UpsertCustomFieldArgs,
-} from '~/utils/custom_field.server'
-import {CustomFieldSchema} from '~/utils/customFields/schemas'
+import {getSelectCustomFieldValues} from '~/utils/custom_field/custom_field'
+import {type UpsertCustomFieldArgs} from '~/utils/custom_field/custom_field.server'
+import {CustomFieldDataSchema} from '~/utils/custom_field/schema'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {cn, isEmpty, isNotEmpty} from '~/utils/misc'
@@ -281,7 +279,7 @@ export async function action({request}: ActionFunctionArgs) {
 
 	const {contacts, redirectTo, eventId} = submission.value
 	const imagesToUpload = new Array<z.infer<typeof ImageToUploadSchema>>()
-	const customFieldsToUpsert = new Array<UpsertCustomFieldArgs>()
+	const upsertCustomFieldsArgs = new Array<UpsertCustomFieldArgs>()
 	const tagsToUpsert = new Array<UpsertContactTagsTaskProps>()
 	try {
 		const selectCustomFieldValues = getSelectCustomFieldValues(contacts)
@@ -300,6 +298,13 @@ export async function action({request}: ActionFunctionArgs) {
 					tags,
 					...customFields
 				} = contact
+				const mappedCustomFields = Object.entries(
+					customFields as Record<
+						string,
+						{datatype: CustomFieldDataType; value: string}
+					>,
+				).map(([name, properties]) => ({name, ...properties}))
+
 				const data = {
 					preferredCommunicationChannel: channel,
 					firstName,
@@ -359,9 +364,11 @@ export async function action({request}: ActionFunctionArgs) {
 					})
 				}
 
-				const parsedCustomFields = CustomFieldSchema.parse(customFields)
-				customFieldsToUpsert.push({
-					customFields: parsedCustomFields || {},
+				const parsedCustomFields = mappedCustomFields.map(cf =>
+					CustomFieldDataSchema.parse(cf),
+				)
+				upsertCustomFieldsArgs.push({
+					customFields: parsedCustomFields || [],
 					clientId: client.id,
 					selectCustomFieldValues,
 					dbContactId: dbContact.id,
@@ -381,7 +388,7 @@ export async function action({request}: ActionFunctionArgs) {
 	void batchUploadCloudflareImagesTask.trigger({
 		imagesToUpload: imagesToUpload,
 	})
-	void upsertCustomFieldsTask.trigger(customFieldsToUpsert)
+	void upsertCustomFieldsTask.trigger(upsertCustomFieldsArgs)
 	void upsertContactTagsTask.trigger(tagsToUpsert)
 
 	if (eventId) {

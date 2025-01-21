@@ -3,7 +3,7 @@ import {invariantResponse} from '@epic-web/invariant'
 import {data, type ActionFunctionArgs} from '@remix-run/node'
 import {camelCase, capitalCase} from 'change-case'
 import {requireUser} from '~/utils/auth.server'
-import {CustomFieldEditSchema} from '~/utils/customFields/schemas'
+import {CustomFieldEditSchema} from '~/utils/custom_field/schema'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 
@@ -13,14 +13,13 @@ export async function action({request, params}: ActionFunctionArgs) {
 	invariantResponse(id, 'Missing custom field id', {status: 400})
 	const formData = await validatePostRequest(request)
 
-	const submission = await parseWithZod(formData, {
+	const submission = parseWithZod(formData, {
 		schema: CustomFieldEditSchema.transform((data, _) => {
+			const name = camelCase(data.label.trim())
 			const label = capitalCase(data.label.trim())
-			const name = camelCase(label)
 			return {
-				id,
-				label,
 				name,
+				label,
 			}
 		}),
 	})
@@ -35,11 +34,11 @@ export async function action({request, params}: ActionFunctionArgs) {
 		)
 	}
 
-	const {id: customFieldId, label, name} = submission.value
+	const {label, name} = submission.value
 	await prisma.customField
 		.update({
-			where: {id: customFieldId},
-			data: {label, name},
+			where: {id},
+			data: {name, label},
 		})
 		.catch(() => {
 			return data(

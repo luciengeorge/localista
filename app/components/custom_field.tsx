@@ -7,12 +7,8 @@ import {parsePhoneNumber} from 'react-phone-number-input'
 import {match} from 'ts-pattern'
 import {type EditableContact} from '~/routes/contacts+/__contact_form'
 import {getSymbol} from '~/utils/currencies'
-import {
-	cn,
-	formatDateTime,
-	isObjectEmpty,
-	parseCustomFieldData,
-} from '~/utils/misc'
+import {parseCustomFieldData} from '~/utils/custom_field/custom_field'
+import {cn, formatDateTime, isObjectEmpty} from '~/utils/misc'
 import {buttonVariants} from './ui/button'
 
 export function CustomField({
@@ -33,7 +29,6 @@ export function CustomField({
 		: contactCustomField!.data
 
 	const parsedContactData = parseCustomFieldData({
-		id: customField.id,
 		datatype: customField.datatype,
 		defaultData: data,
 	})

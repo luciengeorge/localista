@@ -15,7 +15,8 @@ import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
 import {match} from 'ts-pattern'
 import {type action as customFieldAction} from '~/routes/customFields+/index'
-import {CustomFieldFormSchema} from '~/utils/customFields/schemas'
+import {getCustomFieldInputType} from '~/utils/custom_field/custom_field'
+import {NewCustomFieldSchema} from '~/utils/custom_field/schema'
 import {currencies, useIsPending} from '~/utils/misc'
 import {ComboboxField, ErrorList, Field} from './forms'
 import {InputErrorWrapper} from './input_error_wrapper'
@@ -33,21 +34,6 @@ import {
 	SelectValue,
 } from './ui/select'
 
-export function getDefaultInputType(datatype?: CustomFieldDataType) {
-	switch (datatype) {
-		case CustomFieldDataType.NUMBER:
-			return 'number'
-		case CustomFieldDataType.DATETIME:
-			return 'datetime-local'
-		case CustomFieldDataType.EMAIL:
-			return 'email'
-		case CustomFieldDataType.URL:
-			return 'url'
-		default:
-			return 'text'
-	}
-}
-
 export function CustomFieldFormDialog({
 	open,
 	setOpen,
@@ -57,19 +43,19 @@ export function CustomFieldFormDialog({
 }) {
 	const fetcher = useFetcher<typeof customFieldAction>()
 	const [form, fields] = useForm({
-		constraint: getZodConstraint(CustomFieldFormSchema),
+		constraint: getZodConstraint(NewCustomFieldSchema),
 		lastResult: fetcher?.data?.result,
 		onValidate({formData}) {
-			return parseWithZod(formData, {schema: CustomFieldFormSchema})
+			return parseWithZod(formData, {schema: NewCustomFieldSchema})
 		},
 		defaultValue: {
-			customField: {
+			customFieldData: {
 				possibleValues: [{value: ''}],
 			},
 		},
 	})
 
-	const customFieldFieldset = fields.customField.getFieldset()
+	const customFieldFieldset = fields.customFieldData.getFieldset()
 	const possibleValuesField = customFieldFieldset.possibleValues.getFieldList()
 	const datatypeField = useInputControl(fields.datatype)
 	const defaultDataField = useInputControl(customFieldFieldset.value)
@@ -77,7 +63,7 @@ export function CustomFieldFormDialog({
 	const selectableItems = Object.keys(CustomFieldDataType)
 	const isPending = useIsPending()
 	const isLoading = useSpinDelay(isPending)
-	const defaultDataInputType = getDefaultInputType(
+	const defaultDataInputType = getCustomFieldInputType(
 		datatypeField.value as CustomFieldDataType,
 	)
 	const onValueChange = useCallback(
@@ -119,9 +105,9 @@ export function CustomFieldFormDialog({
 					<HoneypotInputs />
 
 					<Field
-						inputProps={{...getInputProps(fields.label, {type: 'text'})}}
-						labelProps={{children: 'Name', htmlFor: fields.label.id}}
-						errors={fields.label.errors}
+						inputProps={{...getInputProps(fields.name, {type: 'text'})}}
+						labelProps={{children: 'Name', htmlFor: fields.name.id}}
+						errors={fields.name.errors}
 					/>
 					<Label>Type</Label>
 					<div className="mt-2">
@@ -144,7 +130,7 @@ export function CustomFieldFormDialog({
 					<InputErrorWrapper>
 						<ErrorList errors={fields.datatype.errors} />
 					</InputErrorWrapper>
-					<fieldset {...getFieldsetProps(fields.customField)}>
+					<fieldset {...getFieldsetProps(fields.customFieldData)}>
 						{match(datatypeField.value)
 							.with(CustomFieldDataType.SELECT, () => (
 								<>
@@ -175,6 +161,7 @@ export function CustomFieldFormDialog({
 										inputProps={{
 											...getInputProps(customFieldFieldset.value, {
 												type: defaultDataInputType,
+												ariaAttributes: false,
 											}),
 										}}
 										labelProps={{
@@ -244,6 +231,7 @@ export function CustomFieldFormDialog({
 										inputProps={{
 											...getInputProps(customFieldFieldset.value, {
 												type: defaultDataInputType,
+												ariaAttributes: false,
 											}),
 										}}
 										labelProps={{
@@ -254,7 +242,7 @@ export function CustomFieldFormDialog({
 									/>
 								)
 							})}
-						<ErrorList errors={fields.customField.errors} />
+						<ErrorList errors={fields.customFieldData.errors} />
 					</fieldset>
 
 					<ErrorList errors={form.errors} />

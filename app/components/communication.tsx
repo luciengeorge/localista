@@ -31,8 +31,9 @@ import {
 	type loader as campaignLoader,
 	type LoaderReturnType,
 } from '~/routes/events+/$id+/campaign+/summary'
+import {parseCustomFieldData} from '~/utils/custom_field/custom_field'
 import {formatAddress} from '~/utils/event_address'
-import {cn, getEventPublicUrl, parseCustomFieldData} from '~/utils/misc'
+import {cn, getEventPublicUrl} from '~/utils/misc'
 import {EditGuestCommunicationForm} from './edit_guest_communication_form'
 import {QrCode} from './emails/qr_code'
 import {Badge} from './ui/badge'
@@ -89,7 +90,6 @@ export function Communication({
 			const customFieldData = contactCustomField.data || customField.defaultData
 			data[camelCase(customField.name)] =
 				parseCustomFieldData({
-					id: customField.id,
 					datatype: customField.datatype,
 					defaultData: customFieldData,
 				})?.value?.toString() ?? `[${camelCase(customField.name)}]`

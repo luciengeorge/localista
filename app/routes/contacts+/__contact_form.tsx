@@ -20,7 +20,7 @@ import {
 	type Tag,
 } from '@prisma/client'
 import {type ActionFunctionArgs} from '@remix-run/node'
-import {Link, data, useLocation, useParams} from '@remix-run/react'
+import {Link, data, useFetcher, useLocation, useParams} from '@remix-run/react'
 import {AnimatePresence, motion} from 'framer-motion'
 import {ParseError, parsePhoneNumber} from 'libphonenumber-js/min'
 import {parseAsInteger, useQueryState} from 'nuqs'
@@ -55,7 +55,6 @@ import {
 import {Separator} from '~/components/ui/separator'
 import {SheetFooter} from '~/components/ui/sheet'
 import {Switch} from '~/components/ui/switch'
-import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
 import {PROD_DOMAIN} from '~/root'
 import {type LoaderReturnType as LoaderReturnTypeGuest} from '~/routes/events+/$id+/guests+/$guestId+'
 import {captureError} from '~/utils/appsignal.client'
@@ -66,7 +65,11 @@ import {
 	createToastHeaders,
 	redirectWithToast,
 } from '~/utils/cookies/toast.server'
-import {CustomFieldFormDataSchema} from '~/utils/customFields/schemas'
+import {
+	mapCustomFieldData,
+	parseCustomFieldData,
+} from '~/utils/custom_field/custom_field'
+import {CustomFieldFormFieldSchema} from '~/utils/custom_field/schema'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {
@@ -76,19 +79,10 @@ import {
 	getReferrerRoute,
 	isFieldHidden,
 	isObjectEmpty,
-	mapCustomFieldData,
-	parseCustomFieldData,
 } from '~/utils/misc'
 import {getData} from '~/utils/response.server'
 import {serialize} from '../contacts'
 import {serialize as serializeGuests} from '../events+/$id+/guests'
-
-export const CustomFieldSchema = z.object({
-	id: z.string(),
-	contactCustomFieldId: z.string().optional(),
-	label: z.string(),
-	customField: CustomFieldFormDataSchema,
-})
 
 export const ContactFormSchema = z.object({
 	preferredCommunicationChannel: z
@@ -102,7 +96,7 @@ export const ContactFormSchema = z.object({
 	phone: z.string().optional(),
 	instagramHandle: z.string().optional(),
 	description: z.string().optional(),
-	customFields: z.array(CustomFieldSchema),
+	customFields: z.array(CustomFieldFormFieldSchema),
 	eventId: z.string().optional(),
 	checkIn: z
 		.string()
@@ -213,10 +207,10 @@ export const action = serverOnly$(async function ({
 					})
 				}
 				data.customFields.forEach((field, index) => {
-					const customField = field.customField
-					switch (customField.datatype) {
+					const customFieldData = field.customFieldData
+					switch (customFieldData.datatype) {
 						case CustomFieldDataType.MONEY: {
-							if (customField.value && !customField.currency) {
+							if (customFieldData.value && !customFieldData.currency) {
 								ctx.addIssue({
 									path: ['customFields', index, 'customField', 'currency'],
 									message: 'Currency is required for money fields.',
@@ -224,7 +218,7 @@ export const action = serverOnly$(async function ({
 								})
 								return z.NEVER
 							}
-							if (!customField.value && customField.currency) {
+							if (!customFieldData.value && customFieldData.currency) {
 								ctx.addIssue({
 									path: ['customFields', index, 'customField', 'value'],
 									message: 'Default value is required for money fields.',
@@ -236,8 +230,8 @@ export const action = serverOnly$(async function ({
 						}
 						case CustomFieldDataType.SELECT: {
 							if (
-								customField.possibleValues &&
-								customField.possibleValues.length < 1
+								customFieldData.possibleValues &&
+								customFieldData.possibleValues.length < 1
 							) {
 								ctx.addIssue({
 									path: [
@@ -251,20 +245,6 @@ export const action = serverOnly$(async function ({
 								})
 								return z.NEVER
 							}
-							// if (
-							// 	customField.value &&
-							// 	!customField.possibleValues?.find(
-							// 		pv => pv.value === customField.value,
-							// 	)
-							// ) {
-							// 	ctx.addIssue({
-							// 		path: ['customFields', index, 'customField', 'value'],
-							// 		message:
-							// 			'The default value must be one of the possible values.',
-							// 		code: z.ZodIssueCode.custom,
-							// 	})
-							// 	return z.NEVER
-							// }
 							break
 						}
 					}
@@ -281,10 +261,10 @@ export const action = serverOnly$(async function ({
 					customFields: data.customFields
 						.map(customField => {
 							const customFieldData = mapCustomFieldData(
-								customField.customField,
+								customField.customFieldData,
 							)
 							return {
-								id: customField.id,
+								id: customField.customFieldId,
 								contactCustomFieldId: customField.contactCustomFieldId,
 								data: customFieldData,
 							}
@@ -472,7 +452,7 @@ export function ContactForm({
 	minimal?: boolean
 	guestListFieldInfos?: LoaderReturnTypeGuest['guestListFieldInfos']
 }) {
-	const fetcher = useAsyncFetcher<typeof action>()
+	const fetcher = useFetcher<typeof action>()
 	const phone = getParsedPhoneNumber(contact?.phone)
 	const {pathname} = useLocation()
 	const isGuest = pathname.includes('guests')
@@ -510,7 +490,6 @@ export function ContactForm({
 							contactCustomFieldData.contactId === contact?.id,
 					)
 					const contactCustomFieldData = parseCustomFieldData({
-						id: customField.id,
 						datatype: customField.datatype,
 						defaultData: contact?.id
 							? isObjectEmpty(contactCustomField?.data)
@@ -521,9 +500,10 @@ export function ContactForm({
 					const customFieldData = parseCustomFieldData(customField)
 					return {
 						id: customField.id,
+						customFieldId: customField.id,
 						contactCustomFieldId: contactCustomField?.id,
-						label: customField.label,
-						customField: {
+						name: customField.label,
+						customFieldData: {
 							value:
 								contactCustomFieldData.datatype === CustomFieldDataType.DATETIME
 									? contactCustomFieldData.value?.slice(0, 16)
@@ -584,7 +564,7 @@ export function ContactForm({
 			const fieldMeta = cf.getFieldset()
 			return {
 				id: cf.id,
-				label: fieldMeta.label.value ?? '',
+				label: fieldMeta.name.value ?? '',
 			}
 		})
 		matches.forEach(match => {
@@ -872,7 +852,7 @@ export function ContactForm({
 								{customFieldsFieldList.map(customField => (
 									<ContactCustomFieldFieldset
 										key={customField.key}
-										config={customField}
+										fieldMetaData={customField}
 										guestListFieldInfos={guestListFieldInfos}
 										customFields={customFields}
 									/>
