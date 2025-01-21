@@ -1,10 +1,9 @@
-import {Delete02Icon, PencilEdit02Icon} from '@hugeicons/react'
+import {PencilEdit02Icon} from '@hugeicons/react'
 import {useParams} from '@remix-run/react'
 import {useQueryState} from 'nuqs'
 import {useEffect, useState} from 'react'
 import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
 import {type loader as guestViewLoader} from '~/routes/api+/mini_guest_forms+/$id'
-import {Form} from './forms'
 import {MiniGuestFormField} from './mini_guest_form_field'
 import {type MiniGuestFormType} from './mini_guest_form_form'
 import {Button} from './ui/button'
@@ -118,9 +117,9 @@ export function MiniGuestForm({
 							<PencilEdit02Icon className="size-4" />
 						</Button>
 					</TooltipTrigger>
-					<TooltipContent>Edit this form</TooltipContent>
+					<TooltipContent>Edit your event form</TooltipContent>
 				</Tooltip>
-				<Form
+				{/* <Form
 					method="POST"
 					action={`/api/mini_guest_forms/${miniGuestFormId}`}
 					className="flex items-center justify-end"
@@ -135,7 +134,7 @@ export function MiniGuestForm({
 						</TooltipTrigger>
 						<TooltipContent>Remove this form</TooltipContent>
 					</Tooltip>
-				</Form>
+				</Form> */}
 			</div>
 			<ScrollArea>
 				{fields.map(field =>

@@ -1,5 +1,5 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {PencilEdit02Icon, PlusSignIcon} from '@hugeicons/react'
+import {PencilEdit02Icon} from '@hugeicons/react'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {
 	Await,
@@ -25,7 +25,6 @@ import {
 import {buttonVariants} from '~/components/ui/button'
 import {SheetHeader, SheetTitle} from '~/components/ui/sheet'
 import {Tabs, TabsContent, TabsList, TabsTrigger} from '~/components/ui/tabs'
-import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {type action as createConversationAction} from '~/routes/api+/conversations+/route'
 import {serialize, TabsSchema} from '~/routes/events+/$id+/guests'
 import {requireUser} from '~/utils/auth.server'
@@ -234,10 +233,10 @@ export default function GuestPane() {
 			value: 'notes',
 			label: 'Notes',
 		},
-		{
-			value: 'conversations',
-			label: 'Conversations',
-		},
+		// {
+		// 	value: 'conversations',
+		// 	label: 'Conversations',
+		// },
 	]
 
 	const conversationCreateFormRef = useRef<HTMLFormElement | null>(null)
@@ -310,17 +309,7 @@ export default function GuestPane() {
 							className="!bg-transparent border-b-4 pb-1 sm:pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:border-b-primary-500 data-[state=active]:font-medium rounded-none outline-none text-sm font-thin flex items-center gap-x-2 min-h-12"
 						>
 							<span>{tab.label}</span>
-							{tab.value === 'notes' ? (
-								<span
-									className={cn(
-										allNotes.length > 0 ? 'text-primary' : 'text-gray-500',
-									)}
-								>
-									<div className="bg-secondary-100 shrink-0 min-w-5 px-1 h-6 rounded flex items-center justify-center">
-										{allNotes.length}
-									</div>
-								</span>
-							) : tab.value === 'conversations' ? (
+							{tab.value === 'conversations' ? (
 								<span
 									className={cn(
 										'relative',
@@ -356,7 +345,7 @@ export default function GuestPane() {
 								</TabsTrigger>
 							))
 						: null}
-					<TabsTrigger
+					{/* <TabsTrigger
 						value="new-form"
 						className="!bg-transparent border-b-4 pb-1 sm:pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:font-medium rounded-none outline-none text-sm font-thin flex items-center gap-x-2 min-h-12"
 					>
@@ -366,7 +355,7 @@ export default function GuestPane() {
 							</TooltipTrigger>
 							<TooltipContent>Add a form</TooltipContent>
 						</Tooltip>
-					</TabsTrigger>
+					</TabsTrigger> */}
 				</TabsList>
 			</SheetHeader>
 
