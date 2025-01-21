@@ -70,6 +70,7 @@ export const sendEmailTask = task({
 										data: true,
 										customField: {
 											select: {
+												id: true,
 												name: true,
 												datatype: true,
 												defaultData: true,

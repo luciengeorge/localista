@@ -501,7 +501,7 @@ export function ComboboxField({
 										className={cn(
 											'relative cursor-pointer select-none py-2 px-3 pr-9 w-full',
 											selected.includes(option)
-												? '!bg-primary-600 !text-white'
+												? '!bg-primary !text-white'
 												: 'text-secondary-950',
 											activeOption === option && 'bg-background',
 										)}
@@ -524,7 +524,7 @@ export function ComboboxField({
 
 															selected.includes(option)
 																? 'text-white'
-																: 'text-primary-600',
+																: 'text-primary',
 														)}
 													>
 														<Tick02Icon className="size-5" aria-hidden="true" />
