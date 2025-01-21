@@ -94,6 +94,7 @@ export function ContactCustomFieldFieldset({
 						<input
 							{...getInputProps(contactCustomField.value, {type: 'hidden'})}
 							key={contactCustomField.value.key}
+							value={defaultDataField.value}
 						/>
 						{possibleValues.map(possibleValue => {
 							const possibleValueField = possibleValue.getFieldset()
