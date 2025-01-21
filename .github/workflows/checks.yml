@@ -20,6 +20,9 @@ jobs:
     secrets:
       NPM_AUTH_TOKEN: ${{ secrets.NPM_AUTH_TOKEN }}
       TIPTAP_REGISTERY_TOKEN: ${{ secrets.TIPTAP_REGISTERY_TOKEN }}
+
+  get-branch:
+    runs-on: ubuntu-latest
     outputs:
       branch: ${{ steps.branch_name.outputs.current_branch }}
     steps:
@@ -29,7 +32,7 @@ jobs:
 
   checks:
     name: Run Checks
-    needs: setup
+    needs: [setup, get-branch]
     runs-on: ubuntu-latest
     outputs:
       db_url: ${{ steps.create_branch.outputs.db_url }}
