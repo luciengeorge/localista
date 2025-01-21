@@ -53,16 +53,13 @@ export function DropdownGuestCrm() {
 						table.getIsAllPageRowsSelected() ||
 						(table.getIsSomePageRowsSelected() && "indeterminate")
 					}
-					onCheckedChange={(value) => {
-						console.log(value);
+					onCheckedChange={() => {
 						const newRowSelected = fetcherDataTable.data.reduce(
 							(prev, next, index) => {
 								const isRowInGuest = guests.some(guest => guest.contact.crmId === next.id);
 
-								if (isRowInGuest) {
-									prev[index] = false 
-								} else {
-									prev[index] = true
+								if (isRowInGuest === false) {
+									prev[index] = true 
 								}
 
 								return prev;
@@ -70,17 +67,16 @@ export function DropdownGuestCrm() {
 							{}
 						);
 						if (table.getIsAllPageRowsSelected()) {
-							console.log('All rows selected');
+							table.toggleAllPageRowsSelected(false);
 						} else if (table.getIsSomePageRowsSelected()) {
-							if (value) {
-								table.setRowSelection(newRowSelected);
-							}
-							console.log('some rows selected');
+							const rowsSelectionnablesLength = pagination.pageSize - fetcherDataTable.data.reduce((prev, next) => guests.findIndex(guest => guest.contact.crmId === next.id) !== -1 ? prev += 1 : prev, 0)
+							if (rowsSelectionnablesLength === Object.keys(rowSelected).length) {
+								table.toggleAllPageRowsSelected(false);
+								return;
+							} 
+							table.setRowSelection(newRowSelected);
 						} else {
-							if (value) {
-								table.setRowSelection(newRowSelected);
-							}
-							console.log('no rows selected');
+							table.setRowSelection(newRowSelected);
 						}
 					}}
 					aria-label="Select all"
@@ -103,9 +99,7 @@ export function DropdownGuestCrm() {
 		{
 			id: 'status',
 			enableSorting: true,
-			accessorFn: (row) => {
-				return guests.some(guest => row.id === guest.contact.crmId)
-			},
+			accessorFn: (row) => guests.some(guest => row.id === guest.contact.crmId),
 			sortingFn: 'basic',
 			enableHiding: false,
 			enablePinning: false,
@@ -131,7 +125,7 @@ export function DropdownGuestCrm() {
 			header: ({ column }) => <div className="capitalize">{column.id}</div>,
 			cell: ({ getValue }) => <CellRowWithTooltip values={getValue().map(phoneList => phoneList.telephone)} />
 		},
-	]), [guests, fetcherDataTable])
+	]), [guests, fetcherDataTable, rowSelected])
 
 	const dropdownContent = useMemo(() => ([
 		{
@@ -207,7 +201,7 @@ export function DropdownGuestCrm() {
 					<DialogHeader>
 						<DialogTitle>Import Contact from {connections?.providerName}</DialogTitle>
 					</DialogHeader>
-					<DataTable isFetching={fetcherDataTable.state !== 'idle'} columns={columns} data={fetcherDataTable.data || []} rowSelected={rowSelected} onRowSelectionChange={setRowSelected} columnVisibility={columnVisibility} pagination={pagination} onPaginationChange={setPagination} />
+					<DataTable isFetching={fetcherDataTable.state !== 'idle'} onSubmited={fetcherCRMcontact.state !== 'idle'} columns={columns} data={fetcherDataTable.data || []} rowSelected={rowSelected} onRowSelectionChange={setRowSelected} columnVisibility={columnVisibility} pagination={pagination} onPaginationChange={setPagination} />
 					<DialogFooter className="flex justify-end items-center">
 						<fetcherCRMcontact.Form method="POST" action="/api/oauth/contact" onSubmit={onSubmitImport}>
 							<Button disabled={isBtnImportDisabled} type="submit">Import {fetcherCRMcontact.state !== 'idle' && <Loader2 className="animate-spin size-4 ml-4" />}</Button>
