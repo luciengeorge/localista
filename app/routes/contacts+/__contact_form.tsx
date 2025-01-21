@@ -20,7 +20,7 @@ import {
 	type Tag,
 } from '@prisma/client'
 import {type ActionFunctionArgs} from '@remix-run/node'
-import {Link, data, useLocation, useParams} from '@remix-run/react'
+import {Link, data, useFetcher, useLocation, useParams} from '@remix-run/react'
 import {AnimatePresence, motion} from 'framer-motion'
 import {ParseError, parsePhoneNumber} from 'libphonenumber-js/min'
 import {parseAsInteger, useQueryState} from 'nuqs'
@@ -55,7 +55,6 @@ import {
 import {Separator} from '~/components/ui/separator'
 import {SheetFooter} from '~/components/ui/sheet'
 import {Switch} from '~/components/ui/switch'
-import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
 import {PROD_DOMAIN} from '~/root'
 import {type LoaderReturnType as LoaderReturnTypeGuest} from '~/routes/events+/$id+/guests+/$guestId+'
 import {captureError} from '~/utils/appsignal.client'
@@ -467,7 +466,7 @@ export function ContactForm({
 	minimal?: boolean
 	guestListFieldInfos?: LoaderReturnTypeGuest['guestListFieldInfos']
 }) {
-	const fetcher = useAsyncFetcher<typeof action>()
+	const fetcher = useFetcher<typeof action>()
 	const phone = getParsedPhoneNumber(contact?.phone)
 	const {pathname} = useLocation()
 	const isGuest = pathname.includes('guests')

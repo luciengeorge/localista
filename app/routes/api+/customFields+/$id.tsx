@@ -13,14 +13,13 @@ export async function action({request, params}: ActionFunctionArgs) {
 	invariantResponse(id, 'Missing custom field id', {status: 400})
 	const formData = await validatePostRequest(request)
 
-	const submission = await parseWithZod(formData, {
+	const submission = parseWithZod(formData, {
 		schema: CustomFieldEditSchema.transform((data, _) => {
-			const label = capitalCase(data.name.trim())
-			const name = camelCase(label)
+			const name = camelCase(data.label.trim())
+			const label = capitalCase(data.label.trim())
 			return {
-				id,
-				label,
 				name,
+				label,
 			}
 		}),
 	})
@@ -35,11 +34,11 @@ export async function action({request, params}: ActionFunctionArgs) {
 		)
 	}
 
-	const {id: customFieldId, label, name} = submission.value
+	const {label, name} = submission.value
 	await prisma.customField
 		.update({
-			where: {id: customFieldId},
-			data: {label, name},
+			where: {id},
+			data: {name, label},
 		})
 		.catch(() => {
 			return data(

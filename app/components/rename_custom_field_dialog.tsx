@@ -3,6 +3,7 @@ import {getZodConstraint} from '@conform-to/zod'
 import {Edit01Icon} from '@hugeicons/react'
 import {type CustomField} from '@prisma/client'
 import {useFetcher} from '@remix-run/react'
+import {capitalCase} from 'change-case'
 import {useEffect} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
@@ -21,16 +22,16 @@ export function RenameCustomFieldDialog({
 }: {
 	open: boolean
 	setOpen: React.Dispatch<React.SetStateAction<boolean>>
-	customField: Pick<CustomField, 'id' | 'label'>
+	customField: Pick<CustomField, 'id' | 'name'>
 }) {
 	const fetcher = useFetcher<typeof customFieldEditAction>({
-		key: `edit-custom-field-${customField.id}`,
+		key: `edit-custom-field-${customField.id}-${customField.name}`,
 	})
 	const [form, fields] = useForm({
-		id: `edit-custom-field-${customField.id}`,
+		id: `edit-custom-field-${customField.id}-${customField.name}`,
 		constraint: getZodConstraint(CustomFieldEditSchema),
 		defaultValue: {
-			label: customField.label,
+			label: capitalCase(customField.name),
 		},
 	})
 	const isPending = fetcher.state !== 'idle'

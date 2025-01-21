@@ -72,8 +72,8 @@ export const CustomFieldDataSchema = z.object({
 	value: z.any().optional(),
 })
 
-export const CustomFieldEditSchema = CustomFieldFormFieldSchema.pick({
-	name: true,
+export const CustomFieldEditSchema = z.object({
+	label: z.string(),
 })
 
 export const CustomFieldDefaultSchema = z.object({
