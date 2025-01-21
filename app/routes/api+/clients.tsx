@@ -1,5 +1,5 @@
 import {parseWithZod} from '@conform-to/zod'
-import {data, type ActionFunctionArgs} from '@remix-run/node'
+import {type ActionFunctionArgs} from '@remix-run/node'
 import {z} from 'zod'
 import {requireAdmin} from '~/utils/auth.server'
 import {ClientOverrideSchema} from '~/utils/auth_schemas'
@@ -37,15 +37,12 @@ export async function action({request}: ActionFunctionArgs) {
 		async: true,
 	})
 
-	console.log(submission)
 	if (submission.status !== 'success') {
-		return data(
-			{
-				status: 'error',
-				result: submission.reply(),
-			},
-			{status: submission.status === 'error' ? 400 : 200},
-		)
+		return await redirectWithToast(referrer, {
+			title: 'Failed to switch client',
+			description: 'Please try again',
+			status: 'error',
+		})
 	}
 	const clientSession = await clientStorage.getSession(
 		request.headers.get('cookie'),
