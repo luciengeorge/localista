@@ -22,7 +22,7 @@ export async function action({request}: ActionFunctionArgs) {
 	ContactZodSchema.parse(body.crmData);
 
 	await prisma.$transaction(async (prisma) => {
-		await Promise.all(body.crmData.map((item: Contact) => prisma.contact.upsert({
+		await Promise.all(body.crmData.map((item: Contact[0]) => prisma.contact.upsert({
 			where: {
 				clientId_email: {
 					clientId: client.id,

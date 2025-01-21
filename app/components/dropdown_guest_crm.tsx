@@ -26,11 +26,12 @@ function encodeQueryParams(queryParams?: Record<string, unknown>) {
 	return queryParams ? new URLSearchParams(queryParams).toString() : '';
 }
 
-export function DropdownGuestCrm({ }) {
+export function DropdownGuestCrm() {
 	const { connections, guests, eventId } = useLoaderData<typeof loaderGuestRoute>();
 	const fetcherCampaigns = useFetcher<typeof loader>();
 	const fetcherDataTable = useFetcher<typeof loader>();
 	const fetcherCRMcontact = useFetcher();
+	console.log(guests);
 
 	const [isDialogOpen, setIsDialogOpen] = useState(false);
 	const [rowSelected, setRowSelected] = useState<RowSelectionState>({});
@@ -57,26 +58,33 @@ export function DropdownGuestCrm({ }) {
 					aria-label="Select all"
 				/>
 			),
-			cell: ({ row }) => (
-				<Checkbox
-					checked={row.getIsSelected()}
-					onCheckedChange={(value) => row.toggleSelected(!!value)}
-					aria-label="Select row"
-				/>
-			),
+			cell: ({ row }) => {
+				const isAlreadyImported = guests.some(guest => row.original.userId === guest.contact.crmId)
+
+				if (isAlreadyImported) return null;
+				return (
+					<Checkbox
+						checked={row.getIsSelected()}
+						onCheckedChange={(value) => row.toggleSelected(!!value)}
+						aria-label="Select row"
+					/>
+				);
+			},
 			enableHiding: false,
 			enableSorting: false,
 		},
-		//{
-		//	id: 'status',
-		//	enableSorting: true,
-		//	accessorFn: (row) => Math.round(Math.random()) ? true : false,
-		//	sortingFn: 'basic',
-		//	enableHiding: false,
-		//	enablePinning: false,
-		//	header: ({ column }) => <CellHeaderSortable column={column} title='Status' />,
-		//	cell: ({ getValue }) => <Badge variant={getValue() ? 'success' : 'secondary'}>{getValue() ? 'Added' : 'Not added'}</Badge>,
-		//},
+		{
+			id: 'status',
+			enableSorting: true,
+			accessorFn: (row) => {
+				return guests.some(guest => row.userId === guest.contact.crmId)
+			},
+			sortingFn: 'basic',
+			enableHiding: false,
+			enablePinning: false,
+			header: ({ column }) => <CellHeaderSortable column={column} title='Status' />,
+			cell: ({ getValue }) => <Badge variant={getValue() ? 'success' : 'secondary'}>{getValue() ? 'Added' : 'Not added'}</Badge>,
+		},
 		{
 			accessorKey: 'name',
 			enableSorting: true,
@@ -118,10 +126,6 @@ export function DropdownGuestCrm({ }) {
 			unifiedModule: 'lead',
 		},
 	]), [fetcherCampaigns, connections]);
-	const rows = useMemo(() => {
-		if (!fetcherDataTable.data) return [];
-		return fetcherDataTable.data.filter(row => !guests.some(guest => row.userId === guest.contact.crmId));
-	}, [fetcherDataTable, guests])
 
 	const onSelect = useCallback((index: number, queryParams?: Record<string, unknown>) => {
 		setColumnVisibility({ telephones: dropdownContent[index].unifiedModule === 'member' ? false : true });
@@ -139,10 +143,10 @@ export function DropdownGuestCrm({ }) {
 		fetcherCRMcontact.submit(
 			{
 				crmData: Object.keys(rowSelected).map((index) => ({
-					email: fetcherDataTable.data[index].emails[0].email,
-					firstName: fetcherDataTable.data[index].name.split(' ')[0],
-					lastName: fetcherDataTable.data[index].name.split(' ')[1],
-					crmId: fetcherDataTable.data[index].userId,
+					email: fetcher.data[index].emails[0].email,
+					firstName: fetcher.data[index].name.split(' ')[0],
+					lastName: fetcher.data[index].name.split(' ')[1],
+					crmId: fetcher.data[index].id,
 					crmProvider: connections?.providerName,
 				})),
 				eventId,
@@ -176,7 +180,7 @@ export function DropdownGuestCrm({ }) {
 					<DialogHeader>
 						<DialogTitle>Import Contact from {connections?.providerName}</DialogTitle>
 					</DialogHeader>
-					<DataTable isFetching={fetcherDataTable.state !== 'idle'} columns={columns} data={rows} rowSelected={rowSelected} onRowSelectionChange={setRowSelected} columnVisibility={columnVisibility} pagination={pagination} onPaginationChange={setPagination} />
+					<DataTable isFetching={fetcherDataTable.state !== 'idle'} columns={columns} data={fetcherDataTable.data || []} rowSelected={rowSelected} onRowSelectionChange={setRowSelected} columnVisibility={columnVisibility} pagination={pagination} onPaginationChange={setPagination} />
 					<DialogFooter className="flex justify-end items-center">
 						<fetcherCRMcontact.Form method="POST" action="/api/oauth/contact" onSubmit={onSubmitImport}>
 							<Button disabled={isBtnImportDisabled} type="submit">Import {fetcherCRMcontact.state !== 'idle' && <Loader2 className="animate-spin size-4 ml-4" />}</Button>
