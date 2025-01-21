@@ -77,8 +77,8 @@ export function MiniGuestFormForm({
 		.getFieldList()
 		.sort(
 			(a, b) =>
-				parseInt(a.getFieldset().order.initialValue ?? '-1') -
-				parseInt(b.getFieldset().order.initialValue ?? '-1'),
+				parseInt(a.getFieldset().order.initialValue ?? '9999') -
+				parseInt(b.getFieldset().order.initialValue ?? '9999'),
 		)
 	const formAction = `/api/mini_guest_forms${existingForm ? `/${existingForm.id}/edit` : ''}`
 	const isPending = fetcher.state !== 'idle'

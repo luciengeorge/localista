@@ -23,6 +23,10 @@ const miniGuestFormFormSchema = z.object({
 	eventId: z.string(),
 })
 
+function normalizeFieldName(name: string) {
+	return camelCase(name.trim())
+}
+
 export const shouldRevalidate: ShouldRevalidateFunction = () => false
 
 export async function loader({request, params}: LoaderFunctionArgs) {
@@ -91,15 +95,18 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const coreFormfields = miniGuestForm.fields.filter(
 		field => field.fieldType === ViewFieldType.CORE,
 	)
-	const coreFields = coreFormfields.map(f => ({
-		fieldId: f.id,
-		name: f.coreField?.toLocaleLowerCase() ?? '',
-		value:
-			contact && f.coreField?.toLocaleLowerCase()
-				? contact[f.coreField.toLocaleLowerCase()! as keyof typeof contact]
-				: '',
-		coreField: f.coreField,
-	}))
+
+	const coreFields = coreFormfields.map(f => {
+		const fieldName = normalizeFieldName(
+			f.coreField ?? '',
+		) as keyof typeof contact
+		return {
+			fieldId: f.id,
+			name: fieldName,
+			value: contact && fieldName ? contact[fieldName] : '',
+			coreField: f.coreField,
+		}
+	})
 
 	const customFormFields = miniGuestForm.fields.filter(
 		field => field.fieldType === ViewFieldType.CUSTOM,
