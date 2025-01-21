@@ -35,7 +35,7 @@ export function ContactHeader({
 	hidingEnabled = true,
 }: {
 	column: string
-	customField?: Pick<CustomField, 'id' | 'label'>
+	customField?: Pick<CustomField, 'id' | 'name'>
 	selectedColumns: string[]
 	setSelectedColumns: React.Dispatch<React.SetStateAction<string[]>>
 	sortingEnabled?: boolean
