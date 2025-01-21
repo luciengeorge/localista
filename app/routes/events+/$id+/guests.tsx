@@ -63,7 +63,7 @@ import {TabsLink} from '~/components/ui/tabs'
 import {ToggleGroup, ToggleGroupItem} from '~/components/ui/toggle-group'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
-import {useBreakpoint} from '~/hooks/use_breakpoint'
+import {useIsMobile} from '~/hooks/use_mobile'
 import {type action as columnsAction} from '~/routes/api+/events+/$id+/guests+/guestlistFields'
 import {type action as checkInAction} from '~/routes/api+/guests+/check-in'
 import {ContactForm} from '~/routes/contacts+/__contact_form'
@@ -357,7 +357,7 @@ export default function Guests() {
 	)
 	const [redirectTo] = useQueryState('redirectTo')
 	const navigate = useNavigate()
-	const breakpoint = useBreakpoint()
+	const isMobile = useIsMobile()
 	const processGuestIdScan = useCallback(
 		function (guestId: string | null) {
 			const guestIdRegexp = /^c[0-9a-zA-Z]{24}$/ // ? Prisma cuid() regexp
@@ -712,7 +712,7 @@ export default function Guests() {
 			>
 				<SheetContent
 					className="rounded-t-3xl md:rounded-none height-85 md:fullscreen flex flex-col"
-					side={breakpoint.md ? 'right' : 'bottom'}
+					side={isMobile ? 'bottom' : 'right'}
 					forceMount
 				>
 					<Outlet />
