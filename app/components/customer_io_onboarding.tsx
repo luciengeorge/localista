@@ -71,9 +71,9 @@ export function CustomerIoOnboarding() {
 			</DialogTrigger>
 			<DialogContent className="max-w-screen-xl max-h-[90dvh] flex flex-col gap-2 overflow-visible">
 				<div className="sm:flex sm:items-center">
-					<div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-secondary-100 sm:mx-0">
+					<div className="mx-auto flex size-12 flex-shrink-0 items-center justify-center rounded-full bg-primary/10 sm:mx-0">
 						<CustomerIoIcon
-							className="h-6 w-6 text-primary"
+							className="size-6 text-primary"
 							aria-hidden="true"
 						/>
 					</div>

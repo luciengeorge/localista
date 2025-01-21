@@ -20,9 +20,9 @@ export function ContactEdit({
 		<div className="w-full h-full">
 			<div className="text-left w-full h-full flex flex-col">
 				<div className="sm:flex sm:items-center">
-					<div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-secondary-100 sm:mx-0">
+					<div className="mx-auto flex size-12 flex-shrink-0 items-center justify-center rounded-full bg-primary/10 sm:mx-0">
 						<UserEdit01Icon
-							className="size-6 text-primary-600"
+							className="size-6 text-primary"
 							aria-hidden="true"
 						/>
 					</div>
