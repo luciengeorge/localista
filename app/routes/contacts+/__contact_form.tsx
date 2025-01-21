@@ -516,8 +516,8 @@ export function ContactForm({
 					return {
 						id: customField.id,
 						contactCustomFieldId: contactCustomField?.id,
-						label: customField.label,
-						customField: {
+						name: customField.label,
+						customFieldData: {
 							value:
 								contactCustomFieldData.datatype === CustomFieldDataType.DATETIME
 									? contactCustomFieldData.value?.slice(0, 16)
