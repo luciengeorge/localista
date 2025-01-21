@@ -44,6 +44,7 @@ interface DataTableProps<TData, TValue> {
 	columns: ColumnDef<TData, TValue>[]
 	data: TData[]
 	isFetching: boolean
+	onSubmited?: boolean;
 	pagination?: PaginationState,
 	columnVisibility?: VisibilityState
 	rowSelected?: RowSelectionState
@@ -114,6 +115,7 @@ export function DataTable<TData, TValue>({
 	isFetching,
 	rowSelected,
 	pagination,
+	onSubmited,
 	onPaginationChange,
 	onRowSelectionChange,
 	onColumnVisibilityChange,
@@ -166,6 +168,12 @@ export function DataTable<TData, TValue>({
 	useEffect(() => {
 		table.toggleAllPageRowsSelected(false);
 	}, [pagination]);
+
+	useEffect(() => {
+		if (onSubmited) {
+			table.toggleAllPageRowsSelected(false);
+		}
+	}, [onSubmited])
 
 	return (
 		<>
