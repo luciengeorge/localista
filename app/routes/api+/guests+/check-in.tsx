@@ -1,7 +1,10 @@
 import {parseWithZod} from '@conform-to/zod'
 import {data, type ActionFunctionArgs} from '@remix-run/node'
 import {z} from 'zod'
-import {createToastHeaders} from '~/utils/cookies/toast.server'
+import {
+	createToastHeaders,
+	redirectWithToast,
+} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 
@@ -81,16 +84,8 @@ export async function action({request}: ActionFunctionArgs) {
 		})
 	}
 
-	return data(
-		{
-			status: 'success',
-			result: submission,
-		} as const,
-		{
-			headers: await createToastHeaders({
-				status: 'success',
-				description: `${guest.contact.firstName} ${guest.contact.lastName} was checked ${existingCheckIn ? 'out' : 'in'}.`,
-			}),
-		},
-	)
+	throw await redirectWithToast(`/events/${eventId}/guests/${guestId}/edit`, {
+		status: 'success',
+		description: `${guest.contact.firstName} ${guest.contact.lastName} was checked ${existingCheckIn ? 'out' : 'in'}.`,
+	})
 }

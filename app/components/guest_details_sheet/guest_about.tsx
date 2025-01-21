@@ -25,7 +25,7 @@ import {type LoaderReturnType} from '~/routes/api+/guests+/$id'
 import {type action as checkInAction} from '~/routes/api+/guests+/check-in'
 import {type action as notGoingAction} from '~/routes/api+/guests+/not-going'
 import {serialize, TabsSchema} from '~/routes/events+/$id+/guests'
-import {type LoaderReturnType as GuestLoaderReturnType} from '~/routes/events+/$id+/guests+/$guestId'
+import {type LoaderReturnType as GuestLoaderReturnType} from '~/routes/events+/$id+/guests+/$guestId+'
 import {type getGuestlistFieldInfos} from '~/utils/guests.server'
 import {cn, formatDate} from '~/utils/misc'
 
@@ -81,10 +81,7 @@ export function GuestAbout({
 	}
 	async function checkInSubmit() {
 		if (guest && checkInFetcher.state === 'idle' && checkInFormRef.current) {
-			const data = await checkInFetcher.submit(checkInFormRef.current)
-			if (data?.status === 'success') {
-				serialize({guestId: null, tab, detailsTab: curentTab, q: query})
-			}
+			await checkInFetcher.submit(checkInFormRef.current)
 		}
 	}
 
@@ -97,7 +94,7 @@ export function GuestAbout({
 		) {
 			const data = await notGoingFetcher.submit(notGoingFormRef.current)
 			if (data?.status === 'success') {
-				serialize({guestId: null, tab, detailsTab: curentTab, q: query})
+				serialize({tab, detailsTab: curentTab, q: query})
 			}
 		}
 	}

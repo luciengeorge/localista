@@ -3,8 +3,8 @@
 # See https://fly.io/docs/reference/configuration/ for information about how to use this file.
 #
 
-app = 'localista'
-primary_region = 'cdg'
+app = "localista"
+primary_region = "cdg"
 kill_signal = "SIGINT"
 kill_timeout = "30s"
 swap_size_mb = 512
@@ -17,7 +17,8 @@ swap_size_mb = 512
 
 [deploy]
   strategy = "bluegreen"
-  release_command = 'npx prisma migrate deploy'
+  release_command = "npx prisma migrate deploy"
+  wait_timeout = "10m"
 
 [[services]]
   internal_port = 8080

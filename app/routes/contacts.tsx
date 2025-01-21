@@ -22,7 +22,6 @@ import {
 import {capitalCase} from 'change-case'
 import {
 	createSerializer,
-	parseAsBoolean,
 	parseAsInteger,
 	parseAsString,
 	useQueryState,
@@ -30,18 +29,15 @@ import {
 import {useEffect, useState} from 'react'
 import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
-import {
-	ContactsTable,
-	EmptyState,
-	type Action,
-} from '~/components/contacts_table'
+import {Contacts as ContactsComponent} from '~/components/contacts'
+import {EmptyState, type Action} from '~/components/contacts_table'
 import {Form} from '~/components/forms'
 import {H1} from '~/components/h1'
 import {Spinner} from '~/components/spinner'
 import {Button, buttonVariants} from '~/components/ui/button'
 import {Card, CardContent, CardFooter, CardHeader} from '~/components/ui/card'
 import {Sheet, SheetContent} from '~/components/ui/sheet'
-import {useBreakpoint} from '~/hooks/use_breakpoint'
+import {useIsMobile} from '~/hooks/use_mobile'
 import {ContactSchema} from '~/routes/import'
 import {requireUser} from '~/utils/auth.server.ts'
 import {fetchContacts} from '~/utils/contacts.server'
@@ -85,9 +81,6 @@ const actions = [
 
 export const serialize = createSerializer({
 	page: parseAsInteger.withDefault(1),
-	contactId: parseAsString,
-	edit: parseAsBoolean.withDefault(false),
-	new: parseAsBoolean.withDefault(false),
 	q: parseAsString,
 	redirectTo: parseAsString,
 })
@@ -205,11 +198,12 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			!hiddenColumns.includes(col) && !customFields.some(cf => cf.name === col),
 	)
 
-	const {contacts, totalPages, searchQuery} = await fetchContacts(
+	const {contacts, totalPages, searchQuery} = await fetchContacts({
 		request,
 		params,
+		clientId: client.id,
 		visibleCustomFields,
-	)
+	})
 
 	return {
 		user,
@@ -270,7 +264,7 @@ export default function Contacts() {
 	const [page] = useQueryState('page', parseAsInteger)
 	const navigate = useNavigate()
 	const {pathname} = useLocation()
-	const breakpoint = useBreakpoint()
+	const isMobile = useIsMobile()
 	const [open, setOpen] = useState(!pathname.match(/^\/contacts\/?$/))
 	const redirectTo = searchParams.get('redirectTo')
 	const redirectToSearchParams = redirectTo
@@ -287,7 +281,7 @@ export default function Contacts() {
 					id: 'sample-contacts',
 					title: 'Start with 10 sample contacts',
 					icon: UserGroupIcon,
-					to: ['/api/contacts/sample', redirectToSearchParams?.toString]
+					to: ['/api/contacts/sample', redirectToSearchParams?.toString()]
 						.filter(Boolean)
 						.join('?'),
 					cta: 'Start',
@@ -296,14 +290,14 @@ export default function Contacts() {
 			id: 'add-contact',
 			title: 'Add a contact manually',
 			icon: UserAdd02Icon,
-			to: serialize({new: true, redirectTo, q: searchQuery}),
+			to: `/contacts/new${serialize({redirectTo, q: searchQuery})} `,
 			cta: 'Add contact',
 		},
 		{
 			id: 'import-contacts',
 			title: 'Import contacts from a CSV file',
 			icon: File02Icon,
-			to: ['/import', redirectToSearchParams?.toString]
+			to: ['/import', redirectToSearchParams?.toString()]
 				.filter(Boolean)
 				.join('?'),
 			cta: 'Import',
@@ -317,7 +311,7 @@ export default function Contacts() {
 	return (
 		<div className="flex flex-col grow">
 			<H1>Contacts</H1>
-			<ContactsTable
+			<ContactsComponent
 				contacts={contacts}
 				hiddenColumns={hiddenColumns}
 				visibleColumns={visibleColumns}
@@ -395,20 +389,24 @@ export default function Contacts() {
 						</div>
 					</div>
 				</EmptyState>
-			</ContactsTable>
+			</ContactsComponent>
+
 			<Sheet
 				open={open}
 				onOpenChange={open => {
 					if (!open) {
-						navigate(`/contacts${serialize({page, q: searchQuery})}`, {
-							preventScrollReset: true,
-						})
+						navigate(
+							`/contacts${serialize({page, q: searchQuery, redirectTo})}`,
+							{
+								preventScrollReset: true,
+							},
+						)
 					}
 				}}
 			>
 				<SheetContent
 					className="rounded-t-3xl md:rounded-none height-85 md:fullscreen flex flex-col"
-					side={breakpoint?.md ? 'right' : 'bottom'}
+					side={isMobile ? 'bottom' : 'right'}
 					forceMount
 				>
 					<Outlet />

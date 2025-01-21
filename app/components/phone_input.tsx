@@ -22,6 +22,7 @@ import {Popover, PopoverContent, PopoverTrigger} from '~/components/ui/popover'
 
 import {Tick02Icon, UnfoldMoreIcon} from '@hugeicons/react'
 import {cn} from '~/utils/misc'
+import {Spinner} from './spinner'
 import {Button} from './ui/button'
 import {Input, type InputProps} from './ui/input'
 import {ScrollArea} from './ui/scroll-area'
@@ -32,23 +33,31 @@ type PhoneInputProps = Omit<
 > &
 	Omit<Props<typeof RpnInput>, 'onChange'> & {
 		onChange?: (value: Value) => void
+		loading?: boolean
 	}
 
 const PhoneInput: React.ForwardRefExoticComponent<PhoneInputProps> =
 	React.forwardRef<React.ElementRef<typeof RpnInput>, PhoneInputProps>(
-		({className, onChange, ...props}, ref) => {
+		({className, onChange, loading, ...props}, ref) => {
 			return (
-				<RpnInput
-					ref={ref}
-					className={cn('flex', className)}
-					flagComponent={FlagComponent}
-					countrySelectComponent={CountrySelect}
-					inputComponent={InputComponent}
-					international={true}
-					// @ts-ignore
-					onChange={value => onChange?.(value || '')}
-					{...props}
-				/>
+				<div className="relative">
+					<RpnInput
+						ref={ref}
+						className={cn('flex', className)}
+						flagComponent={FlagComponent}
+						countrySelectComponent={CountrySelect}
+						inputComponent={InputComponent}
+						international={true}
+						// @ts-ignore
+						onChange={value => onChange?.(value || '')}
+						{...props}
+					/>
+					{loading ? (
+						<div className="absolute top-1/2 -translate-y-1/2 right-3 z-10">
+							<Spinner className="size-4 text-primary " active />
+						</div>
+					) : null}
+				</div>
 			)
 		},
 	)

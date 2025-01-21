@@ -10,10 +10,10 @@ import {camelCase, capitalCase} from 'change-case'
 import {z} from 'zod'
 import {requireUser} from '~/utils/auth.server'
 import {createToastHeaders} from '~/utils/cookies/toast.server'
-import {CustomFieldFormSchema} from '~/utils/customFields/schemas'
+import {mapCustomFieldData} from '~/utils/custom_field/custom_field'
+import {NewCustomFieldSchema} from '~/utils/custom_field/schema'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
-import {mapCustomFieldData} from '~/utils/misc'
 
 export async function loader({request}: LoaderFunctionArgs) {
 	await requireUser(request)
@@ -25,9 +25,9 @@ export async function action({request}: ActionFunctionArgs) {
 	const formData = await validatePostRequest(request)
 
 	const submission = await parseWithZod(formData, {
-		schema: CustomFieldFormSchema.transform(async (data, ctx) => {
-			const customFieldData = data.customField
-			const label = capitalCase(data.label.trim())
+		schema: NewCustomFieldSchema.transform(async (data, ctx) => {
+			const customFieldData = data.customFieldData
+			const label = capitalCase(data.name.trim())
 			const name = camelCase(label)
 			const existingCustomField = await prisma.customField.findFirst({
 				where: {
@@ -104,8 +104,8 @@ export async function action({request}: ActionFunctionArgs) {
 			return {
 				datatype: data.datatype,
 				defaultData,
-				label: capitalCase(data.label),
-				name: camelCase(data.label),
+				label: capitalCase(data.name),
+				name: camelCase(data.name),
 				clientId: client.id,
 			}
 		}),

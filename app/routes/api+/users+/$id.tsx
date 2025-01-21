@@ -21,9 +21,13 @@ export async function action({request, params}: ActionFunctionArgs) {
 	const userId = params.id
 	invariantResponse(userId, 'User ID is required', {status: 400})
 
-	await prisma.user
+	const user = await prisma.user
 		.delete({
 			where: {id: userId},
+			select: {
+				firstName: true,
+				lastName: true,
+			},
 		})
 		.catch(async () => {
 			throw await redirectWithToast('/settings/members', {
@@ -33,7 +37,8 @@ export async function action({request, params}: ActionFunctionArgs) {
 			})
 		})
 	return await redirectWithToast('/settings/members', {
-		description: 'User successfully deleted',
+		title: 'Revoked access successfully',
+		description: `${user.firstName} ${user.lastName} is no longer a member of your organization`,
 		status: 'success',
 	})
 }

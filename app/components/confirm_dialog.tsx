@@ -94,7 +94,7 @@ export function ConfirmDialog({
 				<div className="sm:flex sm:items-start">
 					<div
 						className={cn(
-							'mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full sm:mx-0',
+							'mx-auto flex size-12 flex-shrink-0 items-center justify-center rounded-full sm:mx-0',
 							{
 								'bg-red-100': variant === 'destructive',
 								'bg-orange-100': variant === 'warning',

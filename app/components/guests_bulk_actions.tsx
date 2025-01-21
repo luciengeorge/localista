@@ -1,8 +1,10 @@
 import {UserAdd01Icon, UserMinus01Icon} from '@hugeicons/react'
 import {Link, useFetcher} from '@remix-run/react'
+import {useQueryState} from 'nuqs'
 import {useCallback} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {type action as guestsAction} from '~/routes/api+/guests+/route'
+import {serialize} from '~/routes/events+/$id+/guests'
 import {
 	Menubar,
 	MenubarContent,
@@ -20,6 +22,8 @@ export function GuestsBulkActions({
 }) {
 	const fetcher = useFetcher<typeof guestsAction>()
 	const csrfToken = useAuthenticityToken()
+	const [tab] = useQueryState('tab')
+	const [q] = useQueryState('q')
 	const handleOnClick = useCallback(
 		(e: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
 			e.preventDefault()
@@ -50,7 +54,9 @@ export function GuestsBulkActions({
 					</MenubarTrigger>
 					<MenubarContent>
 						<MenubarItem asChild className="cursor-pointer">
-							<Link to={`/events/${eventId}/guests/new`}>Add Manually</Link>
+							<Link to={`/events/${eventId}/guests/new${serialize({tab, q})}`}>
+								Add Manually
+							</Link>
 						</MenubarItem>
 						<MenubarItem asChild className="cursor-pointer">
 							<Link to={contactsPath}>Add from CRM</Link>
@@ -68,6 +74,7 @@ export function GuestsBulkActions({
 							disabled={
 								selectedGuestIds.length === 0 || fetcher.state !== 'idle'
 							}
+							className="disabled:opacity-50 disabled:cursor-not-allowed"
 						>
 							<UserMinus01Icon className="size-4 mr-2" />
 							<span>Remove guests</span>

@@ -277,9 +277,11 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 						preferredCommunicationChannel: true,
 						contactCustomFields: {
 							select: {
+								id: true,
 								data: true,
 								customField: {
 									select: {
+										id: true,
 										name: true,
 										datatype: true,
 										defaultData: true,

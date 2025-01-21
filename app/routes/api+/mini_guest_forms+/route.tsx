@@ -23,10 +23,12 @@ export const MiniGuestFormFieldSchema = z.discriminatedUnion('fieldType', [
 	z.object({
 		fieldType: z.literal('CORE'),
 		coreField: CoreFieldSchema,
+		order: z.number().optional(),
 	}),
 	z.object({
 		fieldType: z.literal('CUSTOM'),
 		customFieldId: z.string(),
+		order: z.number().optional(),
 	}),
 ])
 

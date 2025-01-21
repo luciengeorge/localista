@@ -27,7 +27,7 @@ export function GuestCard({
 	return (
 		<Card
 			key={`guest-${guest.id}`}
-			className="flex flex-col gap-y-2 p-3 cursor-pointer hover:opacity-85 transition-opacity relative"
+			className="flex flex-col gap-y-2 p-3 cursor-pointer hover:ring-1 hover:border-primary hover:ring-ring transition-all relative"
 		>
 			<Link
 				to={`/events/${guest.eventId}/guests/${guest.id}${serialize({tab, q: query})}`}

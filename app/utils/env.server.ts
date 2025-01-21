@@ -45,6 +45,7 @@ export const schema = z.object({
 	GOOGLE_PROJECT_ID: z.string(),
 	GOOGLE_DOCUMENT_OCR_PROCESSOR_ID: z.string(),
 	GOOGLE_APPLICATION_CREDENTIALS: z.string(),
+	CLIENT_SECRET: z.string(),
 })
 
 declare global {

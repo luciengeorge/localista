@@ -2,10 +2,11 @@ import {
 	ArrowDown01Icon,
 	ArrowUp01Icon,
 	Cancel01Icon,
+	Edit01Icon,
 	UnfoldMoreIcon,
 	ViewOffIcon,
 } from '@hugeicons/react'
-import {type CustomFieldDataType} from '@prisma/client'
+import {type CustomField} from '@prisma/client'
 import {Link, useFetcher, useSearchParams} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {useCallback, useState} from 'react'
@@ -15,6 +16,7 @@ import {
 } from '~/routes/contacts'
 import {createPageLink} from '~/utils/misc'
 import {ConfirmDeleteDialog} from './confirm_delete_dialog'
+import {RenameCustomFieldDialog} from './rename_custom_field_dialog'
 import {Button} from './ui/button'
 import {
 	DropdownMenu,
@@ -26,16 +28,14 @@ import {
 
 export function ContactHeader({
 	column,
-	customFieldId,
-	customFieldDataType,
+	customField,
 	selectedColumns,
 	setSelectedColumns,
 	sortingEnabled = true,
 	hidingEnabled = true,
 }: {
 	column: string
-	customFieldDataType?: CustomFieldDataType
-	customFieldId?: string
+	customField?: Pick<CustomField, 'id' | 'name'>
 	selectedColumns: string[]
 	setSelectedColumns: React.Dispatch<React.SetStateAction<string[]>>
 	sortingEnabled?: boolean
@@ -45,7 +45,8 @@ export function ContactHeader({
 	const sortBy = searchParams.get('sortBy') || 'firstName'
 	const direction = searchParams.get('direction') || 'asc'
 	const fetcher = useFetcher<typeof contactsAction>({key: TOGGLE_COLUMN_INTENT})
-	const [open, setOpen] = useState(false)
+	const [openDelete, setOpenDelete] = useState(false)
+	const [openRename, setOpenRename] = useState(false)
 
 	const handleOnClick = useCallback(() => {
 		setSelectedColumns(prev => {
@@ -114,28 +115,48 @@ export function ContactHeader({
 							<ViewOffIcon className="size-4" /> Hide
 						</DropdownMenuItem>
 					) : null}
-					{customFieldId ? (
-						<DropdownMenuItem className="gap-3" asChild>
-							<Button
-								type="submit"
-								variant="ghost"
-								onClick={() => setOpen(true)}
-								className="!outline-0 !ring-0 w-full justify-start !border-0"
-							>
-								<Cancel01Icon className="size-4" />
-								<span>Delete</span>
-							</Button>
-						</DropdownMenuItem>
+					{customField?.id ? (
+						<>
+							<DropdownMenuItem className="gap-3" asChild>
+								<Button
+									type="submit"
+									variant="ghost"
+									onClick={() => setOpenRename(true)}
+									className="!outline-0 !ring-0 w-full justify-start !border-0"
+								>
+									<Edit01Icon className="size-4" />
+									<span>Rename</span>
+								</Button>
+							</DropdownMenuItem>
+							<DropdownMenuItem className="gap-3" asChild>
+								<Button
+									type="submit"
+									variant="ghost"
+									onClick={() => setOpenDelete(true)}
+									className="!outline-0 text-destructive hover:!text-destructive/90 !ring-0 w-full justify-start !border-0"
+								>
+									<Cancel01Icon className="size-4" />
+									<span>Delete</span>
+								</Button>
+							</DropdownMenuItem>
+						</>
 					) : null}
 				</DropdownMenuContent>
 			</DropdownMenu>
-			{customFieldId ? (
-				<ConfirmDeleteDialog
-					open={open}
-					setOpen={setOpen}
-					resource="customField"
-					id={customFieldId}
-				/>
+			{customField?.id ? (
+				<>
+					<RenameCustomFieldDialog
+						open={openRename}
+						setOpen={setOpenRename}
+						customField={customField}
+					/>
+					<ConfirmDeleteDialog
+						open={openDelete}
+						setOpen={setOpenDelete}
+						resource="customField"
+						id={customField.id}
+					/>
+				</>
 			) : null}
 		</>
 	)

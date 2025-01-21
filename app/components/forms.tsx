@@ -25,6 +25,7 @@ import {cn} from '~/utils/misc'
 import {Checkbox, type CheckboxProps} from './checkbox.tsx'
 import {InputErrorWrapper} from './input_error_wrapper.tsx'
 import {Label} from './label.tsx'
+import {Spinner} from './spinner.tsx'
 import {TimePicker} from './timepicker.tsx'
 import {TipTapEditor} from './tiptap_editor.tsx'
 import {Button} from './ui/button.tsx'
@@ -71,6 +72,7 @@ interface FieldProps {
 	labelWrapperClassName?: string
 	showClearButton?: boolean
 	onClear?: () => void
+	loading?: boolean
 }
 
 export interface ComboboxRecord {
@@ -93,6 +95,7 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 			labelWrapperClassName,
 			showClearButton = true,
 			onClear,
+			loading,
 		},
 		ref,
 	) => {
@@ -156,8 +159,12 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 								inputClassName,
 							)}
 						/>
-						{suffix ? (
-							<div className="absolute inset-y-0 right-0 flex items-center pr-3 z-10">
+						{loading ? (
+							<div className="absolute top-1/2 -translate-y-1/2 right-3 z-10">
+								<Spinner className="size-4 text-primary" active />
+							</div>
+						) : suffix ? (
+							<div className="flex items-center pr-3 z-10">
 								<span className="text-gray-500 sm:text-sm">{suffix}</span>
 							</div>
 						) : showClearButton && (inputProps?.value || valueControl) ? (
@@ -494,7 +501,7 @@ export function ComboboxField({
 										className={cn(
 											'relative cursor-pointer select-none py-2 px-3 pr-9 w-full',
 											selected.includes(option)
-												? '!bg-primary-600 !text-white'
+												? '!bg-primary !text-white'
 												: 'text-secondary-950',
 											activeOption === option && 'bg-background',
 										)}
@@ -517,7 +524,7 @@ export function ComboboxField({
 
 															selected.includes(option)
 																? 'text-white'
-																: 'text-primary-600',
+																: 'text-primary',
 														)}
 													>
 														<Tick02Icon className="size-5" aria-hidden="true" />
@@ -620,6 +627,7 @@ interface CalendarFieldProps {
 	wrapperProps?: React.HTMLAttributes<HTMLDivElement>
 	errors?: ListOfErrors
 	showClearButton?: boolean
+	highContrast?: boolean
 }
 
 export function CalendarField({
@@ -628,6 +636,7 @@ export function CalendarField({
 	labelProps,
 	wrapperProps,
 	showClearButton,
+	highContrast,
 }: CalendarFieldProps) {
 	const {dateField, timezone = 'UTC', ...otherCalendarProps} = calendarProps
 
@@ -641,14 +650,18 @@ export function CalendarField({
 			<Label {...labelProps} />
 			<input {...inputProps} />
 			<Popover>
-				<div className="w-fit flex items-center gap-x-2">
+				<div className="w-fit flex items-center gap-x-2 mt-2 mb-4">
 					<PopoverTrigger asChild>
 						<Button
 							id="date"
-							variant="ghost"
-							className={cn('items-center justify-start', {
-								'text-muted-foreground': !displayDate,
-							})}
+							variant={highContrast ? 'default' : 'ghost'}
+							className={cn(
+								'items-center justify-start',
+								{
+									'text-muted-foreground': !displayDate,
+								},
+								{'bg-accent': highContrast},
+							)}
 						>
 							<Calendar02Icon className="mr-2 h-4 w-4 shrink-0" />
 							{displayDate ? (

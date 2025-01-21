@@ -155,22 +155,23 @@ model EmailAccount {
 }
 
 model Email {
-  id            String   @id @default(cuid())
-  emailEngineId String   @unique
+  id            String      @id @default(cuid())
+  emailEngineId String      @unique
   uid           Int
-  emailId       String   @unique
+  emailId       String      @unique
   threadId      String
   sentAt        DateTime
-  seen          Boolean  @default(false)
+  seen          Boolean     @default(false)
   subject       String?
   from          Json
   replyTo       Json
   to            Json
   cc            Json?
   bcc           Json?
-  messageId     String   @unique
+  messageId     String      @unique
   textId        String
-  test          Boolean  @default(false)
+  test          Boolean     @default(false)
+  status        EmailStatus @default(PENDING)
 
   emailAccountId String
   emailAccount   EmailAccount @relation(fields: [emailAccountId], references: [id], onDelete: Cascade, onUpdate: Cascade)
@@ -244,7 +245,7 @@ model CustomField {
   defaultData         Json?                @default("{}")
   clientId            String
   contactCustomFields ContactCustomField[]
-  miniGuestFormFields     MiniGuestFormField[]
+  miniGuestFormFields MiniGuestFormField[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -292,6 +293,7 @@ model Workshop {
 
   title       String
   description String?
+  type        WorkshopType @default(WORKSHOP)
 
   event   Event  @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   eventId String
@@ -401,44 +403,43 @@ model Event {
 }
 
 model RegistrationForm {
-  id        String  @id @default(cuid())
+  id String @id @default(cuid())
 
-  event     Event @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  eventId   String  @unique
+  event   Event  @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  eventId String @unique
 
-  isInitial Boolean @default(true)
-  steps FormStep[]
-  redirectTo String?
+  isInitial        Boolean    @default(true)
+  steps            FormStep[]
+  redirectTo       String?
   submitButtonText String?
 }
 
-
 model FormStep {
-  id        String  @id @default(cuid())
+  id String @id @default(cuid())
 
-  form RegistrationForm @relation(fields: [formId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  form   RegistrationForm @relation(fields: [formId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   formId String
 
-  number Int
-  fields FormField[]
-  title String?
+  number   Int
+  fields   FormField[]
+  title    String?
   subTitle String?
 }
 
 model FormField {
-  id        String  @id @default(cuid())
+  id String @id @default(cuid())
 
-  step FormStep @relation(fields: [stepId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  step   FormStep @relation(fields: [stepId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   stepId String
 
   order Int
-  type FieldType
-  name String
+  type  FieldType
+  name  String
   label String
 
-  base Boolean @default(false)
+  base        Boolean @default(false)
   labelHidden Boolean @default(false)
-  required Boolean @default(true)
+  required    Boolean @default(true)
   placeholder String?
 
   @@unique([stepId, order])
@@ -447,8 +448,9 @@ model FormField {
 enum FieldType {
   CONTACT // to denote a regular contact field
   CONTACTCUSTOM // to denote a custom contact field
-  RSVP  // to denote the RSVP portion of the form
+  RSVP // to denote the RSVP portion of the form
 }
+
 model MiniGuestFormField {
   id String @id @default(cuid())
 
@@ -470,10 +472,10 @@ model MiniGuestFormField {
 model MiniGuestForm {
   id String @id @default(cuid())
 
-  title            String
-  eventId        String
-  event          Event           @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  fields MiniGuestFormField[]
+  title   String
+  eventId String
+  event   Event                @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  fields  MiniGuestFormField[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -831,4 +833,19 @@ enum ContactCoreField {
   DESCRIPTION
   PHONE
   INSTAGRAM_HANDLE
+}
+
+enum WorkshopType {
+  WORKSHOP
+  VISIT
+}
+
+enum EmailStatus {
+  PENDING
+  SENT
+  FAILED
+  OPENED
+  CLICKED
+  BOUNCED
+  DELIVERY_ERROR
 }

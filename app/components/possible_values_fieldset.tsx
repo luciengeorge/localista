@@ -8,9 +8,9 @@ import {Cancel01Icon} from '@hugeicons/react'
 import converter from 'number-to-words'
 import {type z} from 'zod'
 import {
-	type CustomFieldFormSchema,
-	type PossibleValueSchema,
-} from '~/utils/customFields/schemas'
+	type CustomFieldPossibleValueSchema,
+	type NewCustomFieldSchema,
+} from '~/utils/custom_field/schema'
 import {Field} from './forms'
 
 export function PossibleValuesFieldset({
@@ -19,15 +19,15 @@ export function PossibleValuesFieldset({
 	fields,
 	index,
 }: {
-	config: FieldMetadata<z.infer<typeof PossibleValueSchema>>
-	form: FormMetadata<z.infer<typeof CustomFieldFormSchema>>
+	config: FieldMetadata<z.infer<typeof CustomFieldPossibleValueSchema>>
+	form: FormMetadata<z.infer<typeof NewCustomFieldSchema>>
 	fields: ReturnType<
-		FormMetadata<z.infer<typeof CustomFieldFormSchema>, string[]>['getFieldset']
+		FormMetadata<z.infer<typeof NewCustomFieldSchema>, string[]>['getFieldset']
 	>
 	index: number
 }) {
 	const possibleValueFields = config.getFieldset()
-	const customFieldFieldset = fields.customField.getFieldset()
+	const customFieldFieldset = fields.customFieldData.getFieldset()
 
 	return (
 		<fieldset {...getFieldsetProps(config)}>
@@ -48,7 +48,7 @@ export function PossibleValuesFieldset({
 								className="group"
 							>
 								<div className="sr-only">Delete question number {index}</div>
-								<Cancel01Icon className="text-secondary-950 group-hover:text-primary-600 size-4" />
+								<Cancel01Icon className="text-secondary-950 group-hover:text-primary size-4" />
 							</button>
 						</div>
 					),

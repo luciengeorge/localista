@@ -1,5 +1,5 @@
 import {prismaExtension} from '@trigger.dev/build/extensions/prisma'
-import {defineConfig} from '@trigger.dev/sdk/v3'
+import {defineConfig, timeout} from '@trigger.dev/sdk/v3'
 
 export default defineConfig({
 	project: 'proj_qmsoqachsngckxkmqqiq',
@@ -14,6 +14,7 @@ export default defineConfig({
 			randomize: true,
 		},
 	},
+	maxDuration: timeout.None,
 	dirs: ['app/tasks'],
 	build: {
 		extensions: [

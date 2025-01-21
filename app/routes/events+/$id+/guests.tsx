@@ -28,12 +28,7 @@ import {
 } from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {LayoutGridIcon} from 'lucide-react'
-import {
-	createSerializer,
-	parseAsBoolean,
-	parseAsString,
-	useQueryState,
-} from 'nuqs'
+import {createSerializer, parseAsString, useQueryState} from 'nuqs'
 import {useCallback, useEffect, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {safeRedirect} from 'remix-utils/safe-redirect'
@@ -68,7 +63,7 @@ import {TabsLink} from '~/components/ui/tabs'
 import {ToggleGroup, ToggleGroupItem} from '~/components/ui/toggle-group'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
-import {useBreakpoint} from '~/hooks/use_breakpoint'
+import {useIsMobile} from '~/hooks/use_mobile'
 import {type action as columnsAction} from '~/routes/api+/events+/$id+/guests+/guestlistFields'
 import {type action as checkInAction} from '~/routes/api+/guests+/check-in'
 import {ContactForm} from '~/routes/contacts+/__contact_form'
@@ -103,10 +98,9 @@ export const TabsSchema = z.enum([
 
 export const serialize = createSerializer({
 	tab: parseAsString,
-	guestId: parseAsString,
-	edit: parseAsBoolean,
 	detailsTab: parseAsString,
 	q: parseAsString,
+	redirectTo: parseAsString,
 })
 
 export const handle = {
@@ -361,8 +355,9 @@ export default function Guests() {
 	const [open, setOpen] = useState(
 		!pathname.match(/^\/events\/(?<eventId>\w+)\/guests\/?$/),
 	)
+	const [redirectTo] = useQueryState('redirectTo')
 	const navigate = useNavigate()
-	const breakpoint = useBreakpoint()
+	const isMobile = useIsMobile()
 	const processGuestIdScan = useCallback(
 		function (guestId: string | null) {
 			const guestIdRegexp = /^c[0-9a-zA-Z]{24}$/ // ? Prisma cuid() regexp
@@ -397,7 +392,7 @@ export default function Guests() {
 		{
 			id: 'add-from-email',
 			title: 'Add manually',
-			to: '?new=true',
+			to: ['./new', searchParams.toString()].join('?'),
 			cta: 'Add your first guest',
 			icon: CursorInWindowIcon,
 		},
@@ -707,7 +702,7 @@ export default function Guests() {
 				onOpenChange={open => {
 					if (!open) {
 						navigate(
-							`/events/${event.id}/guests${serialize({tab: currentTab})}`,
+							`/events/${event.id}/guests${serialize({tab: currentTab, redirectTo})}`,
 							{
 								preventScrollReset: true,
 							},
@@ -717,7 +712,7 @@ export default function Guests() {
 			>
 				<SheetContent
 					className="rounded-t-3xl md:rounded-none height-85 md:fullscreen flex flex-col"
-					side={breakpoint.md ? 'right' : 'bottom'}
+					side={isMobile ? 'bottom' : 'right'}
 					forceMount
 				>
 					<Outlet />

@@ -1,5 +1,4 @@
 import {parseWithZod} from '@conform-to/zod'
-import {Channel} from '@prisma/client'
 import {
 	type ActionFunctionArgs,
 	unstable_createMemoryUploadHandler as createMemoryUploadHandler,
@@ -8,24 +7,16 @@ import {
 	unstable_parseMultipartFormData as parseMultipartFormData,
 	redirect,
 } from '@remix-run/node'
-import {CsvError, type Info, type Options, parse} from 'csv-parse'
+import {CsvError} from 'csv-parse'
 import {z} from 'zod'
 import {MAX_FILE_SIZE} from '~/routes/events+/__event_form'
-import {
-	parseCSV as aiParseCSV,
-	type ParseCsvSchema,
-} from '~/utils/anthropic.server'
+import {parseCSV as aiParseCSV} from '~/utils/anthropic.server'
 import {requireUser} from '~/utils/auth.server'
 import {validateCSRF} from '~/utils/cookies/csrf.server'
+import {parseCSV} from '~/utils/csv/helpers.server'
 import {checkHoneypot} from '~/utils/honeypot.server'
-import {castValue, isChannel} from '~/utils/misc'
 
 export const UPLOAD_FILE_INTENT = 'UPLOAD_FILE'
-
-export type CsvParserResult = {
-	records: Array<Record<string, any>>
-	info: Info
-}
 
 export const UploadFileSchema = z.object({
 	intent: z.literal(UPLOAD_FILE_INTENT),
@@ -33,47 +24,6 @@ export const UploadFileSchema = z.object({
 		return !file || file.size <= MAX_FILE_SIZE
 	}, 'File size must be less than 5MB'),
 })
-
-async function parseCSV(
-	content: string,
-	aiParse: z.infer<typeof ParseCsvSchema> | null,
-): Promise<CsvParserResult> {
-	const config = {
-		columns: true,
-		skipEmptyLines: true,
-		trim: true,
-		cast: (value, context) => {
-			if (context.header) {
-				return value
-			}
-
-			if (
-				typeof context.column === 'string' &&
-				context.column.match(/(phone|tel|mobile|cell|fax)/i)
-			) {
-				return value
-			} else if (aiParse?.matches[context.column] === 'channel') {
-				return isChannel(value) ? value : Channel.EMAIL
-			}
-			return castValue(value, aiParse?.matches[context.column] ?? null)
-		},
-		encoding: 'utf-8' as BufferEncoding,
-	} as Options
-	return new Promise((resolve, reject) => {
-		parse(content, config, (err, records, info) => {
-			if (err) {
-				reject(err)
-				return
-			}
-
-			try {
-				resolve({records, info})
-			} catch (e) {
-				reject(e)
-			}
-		})
-	})
-}
 
 export async function loader({request}: LoaderFunctionArgs) {
 	await requireUser(request)

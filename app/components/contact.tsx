@@ -1,8 +1,10 @@
 import {MinusSignIcon} from '@hugeicons/react'
 import {Link} from '@remix-run/react'
 import {capitalCase} from 'change-case'
+import {parseAsInteger, useQueryState} from 'nuqs'
 import {parsePhoneNumber} from 'react-phone-number-input'
-import {type LoaderReturnType} from '~/routes/contacts+/$id'
+import {serialize} from '~/routes/contacts'
+import {type LoaderReturnType} from '~/routes/contacts+/$id+/route'
 import {cn, formatDate} from '~/utils/misc'
 import {Badge} from './badge'
 import {ContactAvatar} from './contact_avatar'
@@ -17,7 +19,8 @@ export function Contact({
 	contact: LoaderReturnType['contact']
 	noHeader?: boolean
 }) {
-	if (!contact) return null
+	const [q] = useQueryState('q')
+	const [page] = useQueryState('page', parseAsInteger.withDefault(1))
 
 	return (
 		<>
@@ -47,7 +50,7 @@ export function Contact({
 							</div>
 						</div>
 						<Link
-							to={`/contacts/${contact.id}?edit=true`}
+							to={`/contacts/${contact.id}/edit${serialize({q, page})}`}
 							prefetch="intent"
 							preventScrollReset
 							className={buttonVariants({variant: 'default'})}

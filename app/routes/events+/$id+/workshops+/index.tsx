@@ -7,7 +7,13 @@ import {
 	PlusSignSquareIcon,
 } from '@hugeicons/react'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
-import {Link, Outlet, useFetcher, useLoaderData} from '@remix-run/react'
+import {
+	Link,
+	Outlet,
+	redirect,
+	useFetcher,
+	useLoaderData,
+} from '@remix-run/react'
 import {EventFloatingMenu} from '~/components/event_floating_menu'
 import {H1} from '~/components/h1'
 import {
@@ -20,8 +26,10 @@ import {Button} from '~/components/ui/button'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 
-import {useQueryState} from 'nuqs'
+import {WorkshopType} from '@prisma/client'
+import {parseAsString, useQueryState} from 'nuqs'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
+import {z} from 'zod'
 import {ConfirmDialog} from '~/components/confirm_dialog'
 import {
 	DropdownMenu,
@@ -31,6 +39,7 @@ import {
 } from '~/components/ui/dropdown-menu'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {type action as workshopDeleteAction} from '~/routes/api+/workshops+/$id'
+import {cn} from '~/utils/misc'
 
 export const meta: MetaFunction<typeof loader> = ({data, matches}) => {
 	const parentMeta = matches
@@ -66,6 +75,13 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	} = await requireUser(request)
 	const eventId = params.id
 	invariantResponse(eventId, 'Event ID is required', {status: 400})
+	const url = new URL(request.url)
+	const tab =
+		url.searchParams.get('tab')?.toUpperCase() ?? WorkshopType.WORKSHOP
+	const parsedTab = z.nativeEnum(WorkshopType).safeParse(tab)
+	if (!parsedTab.success) {
+		return redirect(`/events/${eventId}/workshops`)
+	}
 
 	const event = await prisma.event.findUnique({
 		where: {id: eventId, clientId},
@@ -97,6 +113,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const workshops = await prisma.workshop.findMany({
 		where: {
 			eventId,
+			type: parsedTab.data,
 		},
 		select: {
 			id: true,
@@ -161,6 +178,10 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 export default function Workshops() {
 	const {event, workshops} = useLoaderData<typeof loader>()
 	const [focusedWorkshop, setFocusedWorkshop] = useQueryState('workshop')
+	const [currentTab] = useQueryState(
+		'tab',
+		parseAsString.withDefault(WorkshopType.WORKSHOP.toLowerCase()),
+	)
 
 	const csrfToken = useAuthenticityToken()
 	const deleteFetcher = useFetcher<typeof workshopDeleteAction>()
@@ -178,17 +199,38 @@ export default function Workshops() {
 		}
 	}
 
+	const tabs = [
+		{label: 'Workshops', value: 'workshop'},
+		{label: 'Visits', value: 'visit'},
+	]
+
 	return (
 		<>
 			<div className="space-y-3">
 				<div className="w-full sm:flex items-center justify-between">
-					<H1 className="mb-1">Your Workshops</H1>
+					<H1 className="mb-0">Your Workshops</H1>
 				</div>
 				<p>
 					{workshops.length > 0
 						? "Manage your event's workshops"
 						: 'Add workshops to your event'}
 				</p>
+				<nav className="flex gap-x-8 w-full items-center relative mb-3 overflow-x-auto">
+					{tabs.map(tab => (
+						<Link
+							key={tab.value}
+							to={`?tab=${tab.value}`}
+							className={cn(
+								'group inline-flex items-center border-b-2 py-4 px-1 text-sm font-medium shrink-0 z-10 gap-3',
+								tab.value === currentTab
+									? 'border-primary text-primary'
+									: 'border-transparent text-muted-foreground hover:text-primary',
+							)}
+						>
+							{tab.label}
+						</Link>
+					))}
+				</nav>
 				<div className="flex flex-col">
 					<>
 						<Accordion

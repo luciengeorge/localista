@@ -8,11 +8,12 @@ import * as QrCode from 'qrcode'
 import {type ReactElement} from 'react'
 import {QrCode as QrCodeComponent} from '~/components/emails/qr_code'
 import {sendAppsignalError} from '~/utils/appsignal.server'
+import {parseCustomFieldData} from '~/utils/custom_field/custom_field'
 import {prisma} from '~/utils/db.server'
 import {sendEmail} from '~/utils/email_engine.server'
 import {shouldSkipEmail} from '~/utils/emails/helpers.server'
 import {formatAddress} from '~/utils/event_address'
-import {getEventPublicUrl, parseCustomFieldData} from '~/utils/misc'
+import {getEventPublicUrl} from '~/utils/misc'
 type SendEmailTaskPayload = {
 	guestId: string
 	eventId: string
@@ -69,6 +70,7 @@ export const sendEmailTask = task({
 										data: true,
 										customField: {
 											select: {
+												id: true,
 												name: true,
 												datatype: true,
 												defaultData: true,

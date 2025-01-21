@@ -2,15 +2,19 @@ import {type CustomField} from '@prisma/client'
 import {type Params} from '@remix-run/react'
 import {BASE, PAGE_SIZE} from '~/routes/contacts'
 import {ContactFormSchema} from '~/routes/contacts+/__contact_form'
-import {requireUser} from './auth.server'
 import {prisma} from './db.server'
 
-export async function fetchContacts(
-	request: Request,
-	params: Params,
-	visibleCustomFields: Array<Pick<CustomField, 'id'>>,
-) {
-	const {client} = await requireUser(request)
+export async function fetchContacts({
+	request,
+	params,
+	clientId,
+	visibleCustomFields,
+}: {
+	request: Request
+	params: Params
+	clientId: string
+	visibleCustomFields: Array<Pick<CustomField, 'id'>>
+}) {
 	const url = new URL(request.url)
 	const pathname = url.pathname
 	const searchParams = url.searchParams
@@ -25,7 +29,7 @@ export async function fetchContacts(
 		? direction
 		: 'asc'
 	const pageNumber = parseInt(page, BASE)
-	const query = searchQuery?.split(' ').join(' & ')
+	const query = searchQuery?.trim().split(' ').join(' & ')
 	const filter = query
 		? {
 				OR: [
@@ -50,7 +54,7 @@ export async function fetchContacts(
 
 	const totalContactCount = await prisma.contact.count({
 		where: {
-			clientId: client.id,
+			clientId,
 			...filter,
 			...(pathname.includes('/groups') && params.id
 				? {
@@ -64,68 +68,70 @@ export async function fetchContacts(
 		},
 	})
 	const totalPages = Math.ceil(totalContactCount / PAGE_SIZE)
-	const contacts = await prisma.contact.findMany({
-		take: PAGE_SIZE,
-		skip: (pageNumber - 1) * PAGE_SIZE,
-		where: {
-			clientId: client.id,
-			...filter,
-			...(pathname.includes('/groups') && params.id
-				? {
-						members: {
-							some: {
-								groupId: params.id,
-							},
-						},
-					}
-				: {}),
-		},
-		omit: {createdAt: true, updatedAt: true},
-		include: {
-			client: {
-				select: {
-					customFields: {
-						where: {id: {in: visibleCustomFields.map(cf => cf.id)}},
-						select: {
-							id: true,
-							name: true,
-							label: true,
-							datatype: true,
-							defaultData: true,
-							contactCustomFields: {
-								select: {
-									id: true,
-									customFieldId: true,
-									data: true,
-									contactId: true,
+	const contacts = prisma.contact
+		.findMany({
+			take: PAGE_SIZE,
+			skip: (pageNumber - 1) * PAGE_SIZE,
+			where: {
+				clientId,
+				...filter,
+				...(pathname.includes('/groups') && params.id
+					? {
+							members: {
+								some: {
+									groupId: params.id,
 								},
 							},
+						}
+					: {}),
+			},
+			omit: {createdAt: true, updatedAt: true},
+			include: {
+				client: {
+					select: {
+						customFields: {
+							where: {id: {in: visibleCustomFields.map(cf => cf.id)}},
+							select: {
+								id: true,
+								name: true,
+								label: true,
+								datatype: true,
+								defaultData: true,
+								contactCustomFields: {
+									select: {
+										id: true,
+										customFieldId: true,
+										data: true,
+										contactId: true,
+									},
+								},
+							},
+							orderBy: {createdAt: 'asc'},
 						},
-						orderBy: {createdAt: 'asc'},
 					},
 				},
-			},
-			image: {
-				select: {
-					id: true,
-					variants: {
-						select: {url: true},
+				image: {
+					select: {
+						id: true,
+						variants: {
+							select: {url: true},
+						},
 					},
 				},
-			},
-			contactTags: {
-				select: {
-					id: true,
-					tag: {
-						select: {
-							name: true,
+				contactTags: {
+					select: {
+						id: true,
+						tag: {
+							select: {
+								name: true,
+							},
 						},
 					},
 				},
 			},
-		},
-		orderBy: {[parsedSortBy]: parsedDirection},
-	})
+			orderBy: {[parsedSortBy]: parsedDirection},
+		})
+		.then(res => res)
 
 	return {contacts, totalPages, searchQuery}
 }

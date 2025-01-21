@@ -80,7 +80,7 @@ export function GuestRow({
 			{event.campaignSentAt ? null : (
 				<TableCell className="td relative px-7 sm:w-12 sm:px-6" scope="row">
 					{selectedGuestIds.includes(guest.id) ? (
-						<div className="absolute inset-y-0 left-0 w-0.5 bg-primary-600" />
+						<div className="absolute inset-y-0 left-0 w-0.5 bg-primary" />
 					) : null}
 					<label htmlFor="select" className="sr-only">
 						select {capitalCase(`${contact.firstName} ${contact.lastName}`)}
@@ -88,7 +88,7 @@ export function GuestRow({
 					<input
 						id={`select-${guest.id}`}
 						type="checkbox"
-						className="absolute left-4 top-1/2 -mt-2 h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-600"
+						className="absolute left-4 top-1/2 -mt-2 h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
 						value={guest.id}
 						checked={selectedGuestIds.includes(guest.id)}
 						onChange={onChange}
@@ -98,6 +98,12 @@ export function GuestRow({
 			)}
 			<TableCell className="td" data-label="Avatar" scope="row">
 				<ContactAvatar contact={contact} />
+			</TableCell>
+			<TableCell className="td !text-center" data-label="RSVP" scope="row">
+				<Badge variant={badgeVariant} className="gap-2">
+					<Icon className="size-3" />
+					{guest.rsvp}
+				</Badge>
 			</TableCell>
 			<TableCell className="td font-heading" data-label="Channel">
 				{guest.channel}
@@ -131,12 +137,6 @@ export function GuestRow({
 			<TableCell className="td !text-center">
 				<span>{phoneNumber}</span>
 			</TableCell>
-			<TableCell className="td !text-center" data-label="RSVP" scope="row">
-				<Badge variant={badgeVariant} className="gap-2">
-					<Icon className="size-3" />
-					{guest.rsvp}
-				</Badge>
-			</TableCell>
 
 			<TableCell className="td !text-center">
 				<div className="flex items-center justify-end gap-3">
@@ -149,7 +149,7 @@ export function GuestRow({
 						<ArrowExpandIcon className="size-5" />
 					</Link>
 					<Link
-						to={`/events/${guest.eventId}/guests/${guest.id}${serialize({tab, edit: true})}`}
+						to={`/events/${guest.eventId}/guests/${guest.id}/edit${serialize({tab})}`}
 						prefetch="intent"
 						preventScrollReset
 					>
