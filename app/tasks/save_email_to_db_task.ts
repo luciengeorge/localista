@@ -1,3 +1,4 @@
+import {EmailStatus} from '@prisma/client'
 import {logger, task} from '@trigger.dev/sdk/v3'
 import {z} from 'zod'
 import {sendAppsignalError} from '~/utils/appsignal.server'
@@ -53,6 +54,7 @@ export const saveEmailToDbTask = task({
 				textId: email.text.id,
 				emailAccountId: emailAccount.id,
 				test,
+				status: EmailStatus.SENT,
 			}
 
 			const emailRecord = await prisma.email.upsert({

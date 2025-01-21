@@ -1,9 +1,13 @@
 import {task} from '@trigger.dev/sdk/v3'
 import {setAppsignalError} from '~/utils/appsignal.server'
 import {EmailEngineWebhookSchema} from '~/utils/email_engine.server'
+import {handleMessageBouncedWebhookTask} from './handle_message_bounced_webhook_task'
+import {handleMessageFailedWebhookTask} from './handle_message_failed_webhook_task'
 import {handleMessageNewEmailWebhookTask} from './handle_message_new_email_webhook_task'
 import {handleMessageUpdatedEmailWebhookTask} from './handle_message_updated_email_webhook_task'
+import {handleTrackClickWebhookTask} from './handle_track_click_webhook_task'
 import {handleTrackOpenEmailWebhookTask} from './handle_track_open_email_webhook_task'
+import {handleMessageDeliveryErrorWebhookTask} from './handleMessageDeliveryErrorWebhookTask'
 import {saveEmailToDbTask} from './save_email_to_db_task'
 
 export const handleEmailWebhookTask = task({
@@ -27,11 +31,35 @@ export const handleEmailWebhookTask = task({
 			case 'trackOpen':
 				handleTrackOpenEmailWebhookTask.trigger({data: result.data})
 				break
+			case 'trackClick':
+				handleTrackClickWebhookTask.trigger({data: result.data})
+				break
 			case 'messageSent':
-				await saveEmailToDbTask.trigger({
-					messageId: result.data.data.messageId,
-					accountId: result.data.account,
-				})
+				await saveEmailToDbTask.trigger(
+					{
+						messageId: result.data.data.messageId,
+						accountId: result.data.account,
+					},
+					{delay: '1m'},
+				)
+				break
+			case 'messageFailed':
+				handleMessageFailedWebhookTask.trigger(
+					{data: result.data},
+					{delay: '1m'},
+				)
+				break
+			case 'messageBounced':
+				handleMessageBouncedWebhookTask.trigger(
+					{data: result.data},
+					{delay: '1m'},
+				)
+				break
+			case 'messageDeliveryError':
+				handleMessageDeliveryErrorWebhookTask.trigger(
+					{data: result.data},
+					{delay: '1m'},
+				)
 				break
 			default:
 				throw new Error('Invalid event')

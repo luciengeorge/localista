@@ -74,6 +74,7 @@ export function GuestsBulkActions({
 							disabled={
 								selectedGuestIds.length === 0 || fetcher.state !== 'idle'
 							}
+							className="disabled:opacity-50 disabled:cursor-not-allowed"
 						>
 							<UserMinus01Icon className="size-4 mr-2" />
 							<span>Remove guests</span>
