@@ -5,11 +5,11 @@ import {sendAppsignalError} from './appsignal.server'
 const BASE_URL =
 	process.env.NODE_ENV === 'production'
 		? 'https://email.localista.ai'
-		: 'http://localhost:3000'
+		: 'http://localhost:3001'
 const REDIRECT_URL =
 	process.env.NODE_ENV === 'production'
 		? `https://app.localista.ai/auth/email/callback`
-		: 'http://localhost:3001/auth/email/callback'
+		: 'http://localhost:3000/auth/email/callback'
 
 const AuthenticationFormLinkSchema = z.object({
 	url: z.string().url(),
@@ -348,12 +348,81 @@ const MessageDetailsSchema = z.object({
 	messageSpecialUse: z.string().optional(),
 })
 
+export const MessageFailedWebhookSchema = z.object({
+	account: z.string(),
+	date: z.string().datetime(),
+	event: z.literal('messageFailed'),
+	data: z.object({
+		messageId: z.string(),
+		queueId: z.string(),
+		error: z.string(),
+	}),
+})
+
+export const MessageBouncedWebhookSchema = z.object({
+	account: z.string(),
+	date: z.string().datetime(),
+	event: z.literal('messageBounced'),
+	data: z.object({
+		bounceMessage: z.string(),
+		recipient: z.string(),
+		action: z.string(),
+		response: z.object({
+			source: z.string(),
+			message: z.string(),
+			status: z.string(),
+		}),
+		mta: z.string(),
+		queueId: z.string(),
+		messageId: z.string(),
+	}),
+})
+
+export const MessageDeliveryErrorWebhookSchema = z.object({
+	serviceUrl: z.string().url(),
+	account: z.string(),
+	date: z.string().datetime(),
+	event: z.literal('messageDeliveryError'),
+	data: z.object({
+		queueId: z.string(),
+		envelope: z.object({
+			from: z.string(),
+			to: z.array(z.string()),
+		}),
+		messageId: z.string(),
+		error: z.string(),
+		errorCode: z.string(),
+		smtpResponseCode: z.number().int().positive(),
+		job: z.object({
+			attemptsMade: z.number().int().positive(),
+			attempts: z.number().int().positive(),
+			nextAttempt: z.string().datetime(),
+		}),
+	}),
+})
+
+export const TrackClickWebhookSchema = z.object({
+	account: z.string(),
+	date: z.string().datetime(),
+	event: z.literal('trackClick'),
+	data: z.object({
+		messageId: z.string(),
+		url: z.string().url(),
+		remoteAddress: z.string(),
+		userAgent: z.string(),
+	}),
+})
+
 export const EmailEngineWebhookSchema = z.discriminatedUnion('event', [
 	NewMessageWebhookSchema,
 	MessageUpdatedWebhookSchema,
 	MessageDeletedWebhookSchema,
 	TrackOpenWebhookSchema,
 	MessageSentWebhookSchema,
+	MessageFailedWebhookSchema,
+	MessageBouncedWebhookSchema,
+	MessageDeliveryErrorWebhookSchema,
+	TrackClickWebhookSchema,
 ])
 
 export async function generateAuthenticationLink() {
