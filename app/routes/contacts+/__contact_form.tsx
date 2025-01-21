@@ -510,6 +510,7 @@ export function ContactForm({
 							contactCustomFieldData.contactId === contact?.id,
 					)
 					const contactCustomFieldData = parseCustomFieldData({
+						id: customField.id,
 						datatype: customField.datatype,
 						defaultData: contact?.id
 							? isObjectEmpty(contactCustomField?.data)

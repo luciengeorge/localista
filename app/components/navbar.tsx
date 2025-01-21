@@ -5,12 +5,13 @@ import {
 	Logout03Icon,
 	Search02Icon,
 	Settings01Icon,
+	UserGroupIcon,
 	UserIcon,
 	UserMultipleIcon,
 } from '@hugeicons/react'
-import {Link, NavLink, useLoaderData} from '@remix-run/react'
-import {ChevronUp} from 'lucide-react'
-import {useState} from 'react'
+import {Await, Link, NavLink, useLoaderData} from '@remix-run/react'
+import {ChevronDown, ChevronUp} from 'lucide-react'
+import {Suspense, useState} from 'react'
 import {match} from 'ts-pattern'
 import {type loader as rootLoader} from '~/root'
 import {cn} from '~/utils/misc'
@@ -39,7 +40,7 @@ import {
 } from './ui/sidebar'
 
 export function Navbar() {
-	const {user, client} = useLoaderData<typeof rootLoader>()
+	const {user, client, clients} = useLoaderData<typeof rootLoader>()
 	const [open, setOpen] = useState(false)
 	const {isMobile, setOpenMobile} = useSidebar()
 
@@ -109,14 +110,62 @@ export function Navbar() {
 									<Logo className="!size-full shrink-0" />
 								</NavLink>
 							</SidebarMenuButton>
-							<div className="flex flex-col justify-center gap-0.5">
-								<span className="font-semibold">
-									<Localista className="w-2/3 h-5" />
-								</span>
-								<span className="h-5 font-heading uppercase">
-									{client.name}
-								</span>
-							</div>
+							{user.admin ? (
+								<DropdownMenu>
+									<DropdownMenuTrigger asChild>
+										<SidebarMenuButton className="gap-2 mr-1" tooltip="Account">
+											<UserGroupIcon />
+											<span className="text-ellipsis overflow-hidden text-nowrap font-heading uppercase">
+												{client.name}
+											</span>
+											<ChevronDown className="ml-auto" />
+										</SidebarMenuButton>
+									</DropdownMenuTrigger>
+									<DropdownMenuContent
+										side="top"
+										className="min-w-[--radix-popper-anchor-width] max-h-96 overflow-y-auto"
+									>
+										<Suspense fallback={<div>Loading...</div>}>
+											<Await resolve={clients}>
+												{clients =>
+													clients.map(clt => (
+														<DropdownMenuItem className="p-0" key={clt.id}>
+															<SidebarMenuButton asChild>
+																<Form
+																	method="POST"
+																	action="/api/clients"
+																	id={`client-${clt.id}`}
+																	className="!p-0"
+																>
+																	<input
+																		type="hidden"
+																		name="id"
+																		value={clt.id}
+																	/>
+																	<SidebarMenuButton type="submit">
+																		<span className="font-heading uppercase">
+																			{clt.name}
+																		</span>
+																	</SidebarMenuButton>
+																</Form>
+															</SidebarMenuButton>
+														</DropdownMenuItem>
+													))
+												}
+											</Await>
+										</Suspense>
+									</DropdownMenuContent>
+								</DropdownMenu>
+							) : (
+								<div className="flex flex-col justify-center gap-0.5">
+									<span className="font-semibold">
+										<Localista className="w-2/3 h-5" />
+									</span>
+									<span className="h-5 font-heading uppercase">
+										{client.name}
+									</span>
+								</div>
+							)}
 						</SidebarMenuItem>
 					</SidebarMenu>
 				</SidebarHeader>

@@ -37,6 +37,7 @@ export async function action({request}: ActionFunctionArgs) {
 		async: true,
 	})
 
+	console.log(submission)
 	if (submission.status !== 'success') {
 		return data(
 			{
