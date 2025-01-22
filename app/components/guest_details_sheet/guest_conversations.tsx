@@ -7,7 +7,7 @@ import {Button} from '~/components/ui/button'
 import {ScrollArea} from '~/components/ui/scroll-area'
 import {SheetFooter} from '~/components/ui/sheet'
 import {type action as createConversationAction} from '~/routes/api+/conversations+/route'
-import {type LoaderReturnType} from '~/routes/api+/guests+/$id'
+import {type LoaderReturnType} from '~/routes/api+/guests+/$id+/route'
 import {CONVERSATION_CREATE_KEY} from '~/routes/events+/$id+/guests+/$guestId+'
 import {ConversationCard} from './conversation_card'
 
