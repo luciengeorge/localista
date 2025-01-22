@@ -45,44 +45,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		select: {
 			id: true,
 			eventId: true,
-			conversations: {
-				select: {
-					id: true,
-					user: {
-						select: {
-							id: true,
-							firstName: true,
-							lastName: true,
-						},
-					},
-					number: true,
-					startedAt: true,
-					endedAt: true,
-					notes: {
-						select: {
-							id: true,
-							createdAt: true,
-							updatedAt: true,
-							body: true,
-							guestConversation: {
-								select: {
-									id: true,
-									number: true,
-									user: {
-										select: {
-											id: true,
-											firstName: true,
-											lastName: true,
-										},
-									},
-								},
-							},
-						},
-						orderBy: {createdAt: 'desc'},
-					},
-				},
-				orderBy: {startedAt: 'desc'},
-			},
+			notes: true,
 			contact: {
 				omit: {createdAt: true, updatedAt: true, clientId: true},
 				include: {

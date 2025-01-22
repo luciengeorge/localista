@@ -5,6 +5,7 @@ import {
 	type FieldMetadata,
 } from '@conform-to/react'
 import {CustomFieldDataType} from '@prisma/client'
+import {capitalCase} from 'change-case'
 import {useEffect, useState} from 'react'
 import {match} from 'ts-pattern'
 import {type z} from 'zod'
@@ -66,6 +67,8 @@ export function ContactCustomFieldFieldset({
 	const customField = customFields?.find(
 		cf => cf.id === customFieldFieldset.id.initialValue,
 	)
+
+	const capitalLabel = capitalCase(customFieldFieldset.name.initialValue ?? '')
 
 	useEffect(() => {
 		if (isFirstRender) {
@@ -139,16 +142,14 @@ export function ContactCustomFieldFieldset({
 								</fieldset>
 							)
 						})}
-						<Label>{customFieldFieldset.name.initialValue}</Label>
+						<Label>{capitalLabel}</Label>
 						<div className="mt-2">
 							<Select
 								onValueChange={valueControl.change}
 								value={valueControl.value}
 							>
 								<SelectTrigger loading={loading}>
-									<SelectValue
-										placeholder={`Select the ${customFieldFieldset.name.initialValue}`}
-									/>
+									<SelectValue placeholder={`Select the ${capitalLabel}`} />
 								</SelectTrigger>
 								<SelectContent>
 									{possibleValues?.map(possibleValue =>
@@ -182,9 +183,7 @@ export function ContactCustomFieldFieldset({
 				))
 				.with(CustomFieldDataType.PHONE, () => (
 					<div>
-						<Label htmlFor={contactCustomField.value.id}>
-							{customFieldFieldset.name.initialValue}
-						</Label>
+						<Label htmlFor={contactCustomField.value.id}>{capitalLabel}</Label>
 						<PhoneInput
 							{...getInputProps(contactCustomField.value, {type: 'text'})}
 							value={valueControl.value}
@@ -212,7 +211,7 @@ export function ContactCustomFieldFieldset({
 								}}
 								labelProps={{
 									htmlFor: contactCustomField.value.id,
-									children: customFieldFieldset.name.initialValue,
+									children: capitalLabel,
 								}}
 								errorWrapperClassName="!min-h-0 !p-0"
 								key={contactCustomField.value.key}
@@ -248,7 +247,7 @@ export function ContactCustomFieldFieldset({
 							onChange: e => valueControl.change(e.target.value),
 						}}
 						labelProps={{
-							children: customFieldFieldset.name.initialValue,
+							children: capitalLabel,
 							htmlFor: contactCustomField.value.id,
 						}}
 						errors={contactCustomField.value.errors}

@@ -17,7 +17,9 @@ import {
 	Upload04Icon,
 } from '@hugeicons/react'
 import {
+	ContactCoreField,
 	FieldType,
+	ViewFieldType,
 	type Address,
 	type Event,
 	type EventImage,
@@ -413,7 +415,27 @@ export const action = serverOnly$(async function ({
 		return event
 	}
 
+	async function createDefaultMiniGuestForm(eventId: string) {
+		const form = await prisma.miniGuestForm.create({
+			data: {
+				eventId,
+				title: 'Event Form',
+			},
+		})
+
+		for (const coreType of [ContactCoreField.EMAIL, ContactCoreField.PHONE]) {
+			await prisma.miniGuestFormField.create({
+				data: {
+					formId: form.id,
+					fieldType: ViewFieldType.CORE,
+					coreField: coreType,
+				},
+			})
+		}
+	}
+
 	const event = await upsertEventWithForm(eventData)
+	await createDefaultMiniGuestForm(event.id)
 
 	const startDate = format(
 		toZonedTime(event.startDate, event.timezone),

@@ -220,6 +220,7 @@ model Contact {
   client          Client  @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   clientId        String
   igsid           String?
+  rating    Int?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -520,6 +521,7 @@ model Guest {
   rsvp      Rsvp      @default(PENDING)
   rsvpedAt  DateTime?
   token     String    @unique @default(cuid())
+  notes     String?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now()) @updatedAt
