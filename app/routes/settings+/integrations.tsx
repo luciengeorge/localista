@@ -16,7 +16,7 @@ import {
 	EMAIL_PROVIDER_NAME,
 	HUBSPOT_PROVIDER_NAME,
 	providerNames,
-    SALESFORCE_PROVIDER_NAME,
+	SALESFORCE_PROVIDER_NAME,
 } from '~/components/provider_connection_form.tsx'
 import {requireUser} from '~/utils/auth.server.ts'
 import {prisma} from '~/utils/db.server.ts'
@@ -84,16 +84,21 @@ export async function loader({request}: LoaderFunctionArgs) {
 		where: {userId: user.id},
 		select: {providerName: true, id: true},
 	})
-	let missingProviders = providerNames.filter(
-		providerName => {
-			return !connections.some(c => {
-				if (c.providerName === SALESFORCE_PROVIDER_NAME || c.providerName === HUBSPOT_PROVIDER_NAME) {
-					if (providerName === SALESFORCE_PROVIDER_NAME || providerName === HUBSPOT_PROVIDER_NAME) return true;
-				}
-				return c.providerName === providerName;	
-			})	
-		},
-	)
+	let missingProviders = providerNames.filter(providerName => {
+		return !connections.some(c => {
+			if (
+				c.providerName === SALESFORCE_PROVIDER_NAME ||
+				c.providerName === HUBSPOT_PROVIDER_NAME
+			) {
+				if (
+					providerName === SALESFORCE_PROVIDER_NAME ||
+					providerName === HUBSPOT_PROVIDER_NAME
+				)
+					return true
+			}
+			return c.providerName === providerName
+		})
+	})
 	const emailAccount = await prisma.emailAccount.findUnique({
 		where: {
 			userId: user.id,

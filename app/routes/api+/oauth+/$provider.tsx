@@ -1,15 +1,15 @@
-import { invariantResponse } from '@epic-web/invariant'
-import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library'
+import {invariantResponse} from '@epic-web/invariant'
+import {PrismaClientKnownRequestError} from '@prisma/client/runtime/library'
 import {
 	redirect,
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
 } from '@remix-run/node'
-import { requireUser } from '~/utils/auth.server'
-import { redirectWithToast } from '~/utils/cookies/toast.server.ts'
-import { prisma } from '~/utils/db.server.ts'
-import { validatePostRequest } from '~/utils/forms.server'
-import { unified } from '~/utils/unified.server'
+import {requireUser} from '~/utils/auth.server'
+import {redirectWithToast} from '~/utils/cookies/toast.server.ts'
+import {prisma} from '~/utils/db.server.ts'
+import {validatePostRequest} from '~/utils/forms.server'
+import {unified} from '~/utils/unified.server'
 
 async function redirectWithErrorToast(
 	error: Error | PrismaClientKnownRequestError,
@@ -24,11 +24,11 @@ async function redirectWithErrorToast(
 	})
 }
 
-export async function loader({ request, params }: LoaderFunctionArgs) {
+export async function loader({request, params}: LoaderFunctionArgs) {
 	let newConnection
 
 	try {
-		const { user } = await requireUser(request)
+		const {user} = await requireUser(request)
 		const url = new URL(request.url)
 
 		if (url.searchParams.has('id') && url.searchParams.has('state')) {
@@ -55,7 +55,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
 			}
 
 			await prisma.connection.upsert({
-				where: { providerId: newConnection?.id || '' },
+				where: {providerId: newConnection?.id || ''},
 				create: prismaData,
 				update: prismaData,
 			})
@@ -84,33 +84,39 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
 	}
 }
 
-export async function action({ request, params }: ActionFunctionArgs) {
-	invariantResponse(params.provider, 'Provider should be defined');
+export async function action({request, params}: ActionFunctionArgs) {
+	invariantResponse(params.provider, 'Provider should be defined')
 
-	const { user } = await requireUser(request);
-	const formData = await validatePostRequest(request);
+	const {user} = await requireUser(request)
+	const formData = await validatePostRequest(request)
 
-	invariantResponse(formData.get('intent') === 'delete' || formData.get('intent') === 'post', 'Intent must be either delete or post');
+	invariantResponse(
+		formData.get('intent') === 'delete' || formData.get('intent') === 'post',
+		'Intent must be either delete or post',
+	)
 
 	switch (formData.get('intent')) {
 		case 'post':
-			return redirect(await unified.auth.getUnifiedIntegrationAuth({
-				integrationType: params.provider,
-				workspaceId: process.env.UNIFIED_WORKSPACE_ID,
-				successRedirect: `${process.env.DOMAIN}/api/oauth/${params.provider}`,
-				failureRedirect: `${process.env.DOMAIN}/settings/integrations`,
-				externalXref: user.id,
-				env: process.env.NODE_ENV === 'development' ? 'Sandbox' : 'Production',
-				state: Buffer.from(
-					JSON.stringify({
-						user_id: user.id,
-						timestamp: Date.now(),
-					}),
-				).toString('base64'),
-			}))
+			return redirect(
+				await unified.auth.getUnifiedIntegrationAuth({
+					integrationType: params.provider,
+					workspaceId: process.env.UNIFIED_WORKSPACE_ID,
+					successRedirect: `${process.env.DOMAIN}/api/oauth/${params.provider}`,
+					failureRedirect: `${process.env.DOMAIN}/settings/integrations`,
+					externalXref: user.id,
+					env:
+						process.env.NODE_ENV === 'development' ? 'Sandbox' : 'Production',
+					state: Buffer.from(
+						JSON.stringify({
+							user_id: user.id,
+							timestamp: Date.now(),
+						}),
+					).toString('base64'),
+				}),
+			)
 		case 'delete': {
-			const idQueryParams = new URL(request.url).searchParams.get('id');
-			invariantResponse(idQueryParams, 'Id query params should be defined');
+			const idQueryParams = new URL(request.url).searchParams.get('id')
+			invariantResponse(idQueryParams, 'Id query params should be defined')
 
 			const connection = await prisma.connection.findUniqueOrThrow({
 				where: {
@@ -122,7 +128,9 @@ export async function action({ request, params }: ActionFunctionArgs) {
 			})
 
 			if (connection.id !== idQueryParams) {
-				return redirectWithErrorToast(new Error('cannot log out from this session'));
+				return redirectWithErrorToast(
+					new Error('cannot log out from this session'),
+				)
 			}
 
 			await prisma.connection.delete({
@@ -130,7 +138,9 @@ export async function action({ request, params }: ActionFunctionArgs) {
 					id: connection.id,
 				},
 			})
-			await unified.connection.removeUnifiedConnection({ id: connection.providerId })
+			await unified.connection.removeUnifiedConnection({
+				id: connection.providerId,
+			})
 
 			return await redirectWithToast('/settings/integrations', {
 				title: 'Success',

@@ -69,8 +69,13 @@ export function Connection({
 						action={`/api/oauth/${connection.providerName}?id=${connection.id}`}
 						className="flex items-center"
 					>
-						<Button variant="link-destructive" type="submit" name="intent" value="delete">
-							Disconnect <Spinner active={isLoading}/>
+						<Button
+							variant="link-destructive"
+							type="submit"
+							name="intent"
+							value="delete"
+						>
+							Disconnect <Spinner active={isLoading} />
 						</Button>
 					</Form>
 				) : (
