@@ -1,5 +1,4 @@
 import {CheckmarkBadge01Icon, type HugeiconsProps} from '@hugeicons/react'
-import {Form as RemixForm} from '@remix-run/react'
 import {useMemo} from 'react'
 import {useSpinDelay} from 'spin-delay'
 import {icons, type LoaderReturnType} from '~/routes/settings+/integrations'
@@ -65,15 +64,15 @@ export function Connection({
 			</CardHeader>
 			<CardContent className="flex items-center justify-end h-full !p-2 sm:!p-6">
 				{isProviderOauth ? (
-					<RemixForm
-						method="DELETE"
+					<Form
+						method="post"
 						action={`/api/oauth/${connection.providerName}?id=${connection.id}`}
 						className="flex items-center"
 					>
-						<Button variant="destructive" type="submit">
-							Disconnect
+						<Button variant="link-destructive" type="submit" name="intent" value="delete">
+							Disconnect <Spinner active={isLoading}/>
 						</Button>
-					</RemixForm>
+					</Form>
 				) : (
 					<Form
 						method="POST"
