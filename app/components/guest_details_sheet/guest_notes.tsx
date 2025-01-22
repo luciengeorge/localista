@@ -1,6 +1,6 @@
 import {Cancel01Icon} from '@hugeicons/react'
 import {parseAsBoolean, parseAsInteger, useQueryState} from 'nuqs'
-import {type LoaderReturnType} from '~/routes/api+/guests+/$id'
+import {type LoaderReturnType} from '~/routes/api+/guests+/$id+/route'
 import {ScrollArea} from '../ui/scroll-area'
 import {NewNoteCard} from './new_note_card'
 import {NoteCard} from './note_card'

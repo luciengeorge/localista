@@ -4,7 +4,6 @@ import {useLoaderData} from '@remix-run/react'
 import {ContactEdit} from '~/components/contact_edit'
 import {prisma} from '~/utils/db.server'
 import {getGuestlistFieldInfos} from '~/utils/guests.server'
-
 export const handle = {
 	breadcrumb: 'edit',
 }
@@ -47,6 +46,7 @@ export async function loader({params}: LoaderFunctionArgs) {
 		select: {
 			id: true,
 			eventId: true,
+			plusOnes: true,
 			contact: {
 				omit: {createdAt: true, updatedAt: true},
 				include: {
