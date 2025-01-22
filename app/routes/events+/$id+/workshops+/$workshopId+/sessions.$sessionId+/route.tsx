@@ -594,7 +594,7 @@ export default function SessionRoute() {
 							</div>
 						</div>
 						{guests.length > 0 ? (
-							<div className="flex flex-col mb-1">
+							<div className="flex flex-col mb-1 gap-3">
 								{guests.map(guest => (
 									<WorkshopGuestCard
 										key={guest.id}
