@@ -21,8 +21,8 @@ import {
 } from '@prisma/client'
 import {type ActionFunctionArgs} from '@remix-run/node'
 import {Link, data, useFetcher, useLocation, useParams} from '@remix-run/react'
-import {AnimatePresence, motion} from 'framer-motion'
 import {ParseError, parsePhoneNumber} from 'libphonenumber-js/min'
+import {AnimatePresence, motion} from 'motion/react'
 import {parseAsInteger, useQueryState} from 'nuqs'
 import {useEffect, useState} from 'react'
 import {isValidPhoneNumber} from 'react-phone-number-input'
@@ -296,8 +296,8 @@ export const action = serverOnly$(async function ({
 		const {
 			status: prismaStatus,
 			error: prismaError,
-			prismaContactId,
 			guestId,
+			prismaContactId,
 		} = await prisma.$transaction(async tx => {
 			try {
 				const contact = await tx.contact.upsert({
@@ -412,17 +412,16 @@ export const action = serverOnly$(async function ({
 						: 'http://localhost:3000',
 				)
 			: null
-		const pathname = referrerUrl?.pathname
-		const redirectPathname = pathname?.includes('/guests')
-			? `/events/${eventId}/guests/${guestId}`
-			: `/contacts/${prismaContactId}`
+		const pathname = referrerUrl?.pathname?.includes('/edit')
+			? referrerUrl?.pathname.replace(/\/edit\/?/, '')
+			: guestId
+				? `/events/${eventId}/guests/${guestId}`
+				: `/contacts/${prismaContactId}`
 		const searchParams = referrerUrl?.searchParams
-		let redirectUrl = [pathname, searchParams?.toString()]
+		const redirectUrl = [pathname, searchParams?.toString()]
 			.filter(Boolean)
 			.join('?')
-		redirectUrl = [redirectPathname, searchParams?.toString()]
-			.filter(Boolean)
-			.join('?')
+
 		return await redirectWithToast(redirectUrl, {
 			status: 'success',
 			description: `${event?.id ? 'Guest' : 'Contact'} ${createMode ? 'created' : 'updated'}  successfully`,

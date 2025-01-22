@@ -4,7 +4,10 @@ import {data, type ActionFunctionArgs} from '@remix-run/node'
 import {z} from 'zod'
 
 import {requireUser} from '~/utils/auth.server'
-import {createToastHeaders} from '~/utils/cookies/toast.server'
+import {
+	createToastHeaders,
+	redirectWithToast,
+} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 
@@ -34,6 +37,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 		select: {
 			workshop: {
 				select: {
+					id: true,
 					event: {
 						select: {
 							id: true,
@@ -48,7 +52,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 
 	const submission = await parseWithZod(formData, {
 		schema: WorkshopSessionGuestToggleSchema.transform(async (data, ctx) => {
-			const guest = await prisma.guest.findFirst({
+			const guest = await prisma.guest.findUnique({
 				where: {
 					id: data.guestId,
 					eventId: session.workshop.event.id,
@@ -161,16 +165,11 @@ export async function action({request, params}: ActionFunctionArgs) {
 		)
 	}
 
-	return data(
+	return await redirectWithToast(
+		`/events/${session.workshop.event.id}/workshops/${session.workshop.id}/sessions/${sessionId}/guests/${guestId}/edit`,
 		{
 			status: 'success',
-			result: `Guest ${existingAttendance ? 'removed from' : 'added to'} session`,
-		},
-		{
-			headers: await createToastHeaders({
-				status: 'success',
-				description: `${guest.contact.firstName} ${guest.contact.lastName} ${existingAttendance ? 'removed from' : 'added to'} session`,
-			}),
+			description: `${guest.contact.firstName} ${guest.contact.lastName} ${existingAttendance ? 'removed from' : 'added to'} session`,
 		},
 	)
 }

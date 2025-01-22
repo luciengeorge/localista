@@ -1,7 +1,10 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {type LoaderFunctionArgs} from '@remix-run/node'
-import {Outlet} from '@remix-run/react'
+import {Outlet, useParams} from '@remix-run/react'
+import {useQueryState} from 'nuqs'
+import {Error} from '~/components/error'
 import {prisma} from '~/utils/db.server'
+import {serialize} from '../../guests'
 
 type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 
@@ -35,4 +38,19 @@ export async function loader({params}: LoaderFunctionArgs) {
 
 export default function GuestID() {
 	return <Outlet />
+}
+
+export function ErrorBoundary() {
+	const [query] = useQueryState('q')
+	const [tab] = useQueryState('tab')
+	const {id} = useParams()
+	return (
+		<Error statusCode={404}>
+			<Error.Title>Guest not found</Error.Title>
+			<Error.Message>The guest you're looking for doesn't exist</Error.Message>
+			<Error.CTA to={`/events/${id}/guests${serialize({q: query, tab})}`}>
+				Go back to your guest list
+			</Error.CTA>
+		</Error>
+	)
 }

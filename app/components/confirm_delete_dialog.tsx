@@ -1,7 +1,7 @@
 import {Alert01Icon} from '@hugeicons/react'
 import {Form} from '@remix-run/react'
 import {capitalCase, sentenceCase} from 'change-case'
-import {AnimatePresence, motion, useAnimation} from 'framer-motion'
+import {AnimatePresence, motion, useAnimation} from 'motion/react'
 import {useId, useRef, useState} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
