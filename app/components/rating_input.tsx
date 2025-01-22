@@ -5,7 +5,7 @@ import {Label} from './label'
 
 type RatingInputProps = React.InputHTMLAttributes<HTMLInputElement> & {
 	value?: string
-	onChange?: (value: string) => void
+	onValueChange?: (value: string) => void
 	errors?: string[]
 	label?: string
 	viewOnly?: boolean
@@ -13,7 +13,7 @@ type RatingInputProps = React.InputHTMLAttributes<HTMLInputElement> & {
 
 export default function RatingInput({
 	value: externalValue,
-	onChange,
+	onValueChange,
 	label,
 	viewOnly,
 	errors = [],
@@ -28,7 +28,7 @@ export default function RatingInput({
 
 	const handleStarClick = (rating: number) => {
 		setInternalValue(rating.toString())
-		onChange?.(rating.toString())
+		onValueChange?.(rating.toString())
 	}
 
 	return (
