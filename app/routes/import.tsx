@@ -4,7 +4,7 @@ import {
 	useForm,
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {Channel, CustomFieldDataType} from '@prisma/client'
+import {Channel, type CustomFieldDataType} from '@prisma/client'
 import {
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,

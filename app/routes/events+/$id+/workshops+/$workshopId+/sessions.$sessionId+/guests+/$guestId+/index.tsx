@@ -1,16 +1,8 @@
 import {CheckmarkCircle01Icon, MultiplicationSignIcon} from '@hugeicons/react'
-import {useFetcher, useLoaderData, useNavigate} from '@remix-run/react'
-import {useState} from 'react'
+import {Link, useFetcher, useLoaderData} from '@remix-run/react'
 
 import * as QrCode from 'qrcode'
-import {
-	Sheet,
-	SheetContent,
-	SheetFooter,
-	SheetHeader,
-	SheetTitle,
-} from '~/components/ui/sheet'
-import {useBreakpoint} from '~/hooks/use_breakpoint'
+import {SheetFooter, SheetHeader, SheetTitle} from '~/components/ui/sheet'
 import {cn} from '~/utils/misc'
 
 import {invariantResponse} from '@epic-web/invariant'
@@ -20,9 +12,11 @@ import {ContactAvatar} from '~/components/contact_avatar'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {prisma} from '~/utils/db.server'
 
+import {useQueryState} from 'nuqs'
 import {GuestAbout} from '~/components/guest_details_sheet/guest_about'
-import {Button} from '~/components/ui/button'
-import {type action as toggleGuestAction} from '~/routes/api+/workshop_sessions+/$id.toggle_guest'
+import {Button, buttonVariants} from '~/components/ui/button'
+import {type action as toggleGuestAction} from '~/routes/api+/workshop_sessions+/$id.toggleGuest'
+import {serialize} from '~/routes/events+/$id+/guests'
 import {requireUser} from '~/utils/auth.server'
 import {getGuestlistFieldInfos} from '~/utils/guests.server'
 
@@ -32,7 +26,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		user,
 	} = await requireUser(request)
 	const {guestId, workshopId, sessionId} = params
-
 	invariantResponse(guestId, 'Guest ID is required', {status: 400})
 	invariantResponse(sessionId, 'Session ID is required', {status: 400})
 	invariantResponse(workshopId, 'Workshop ID is required', {status: 400})
@@ -106,6 +99,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const session = await prisma.workshopSession.findUnique({
 		where: {id: sessionId, workshop: {id: workshopId}},
 		select: {
+			id: true,
+			workshopId: true,
 			endedAt: true,
 			attendances: {
 				select: {
@@ -145,26 +140,22 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		},
 		contact: guest.contact,
 		guestListFieldInfos,
-		sessionId,
+		session,
 		isAttending,
 		sessionEnded,
 	}
 }
 
 export default function GuestDetails() {
-	const navigate = useNavigate()
 	const {
 		guest,
 		contact,
 		guestListFieldInfos,
-		sessionId,
+		session,
 		isAttending,
 		sessionEnded,
 	} = useLoaderData<typeof loader>()
-	const [open, setOpen] = useState(true)
-
-	const breakpoint = useBreakpoint()
-
+	const [query] = useQueryState('q')
 	const csrfToken = useAuthenticityToken()
 	const guestAttendanceFetcher = useFetcher<typeof toggleGuestAction>()
 	async function toggleGuestAttendance(guestId: string) {
@@ -173,68 +164,73 @@ export default function GuestDetails() {
 			formData.append('csrf', csrfToken)
 			formData.append('guestId', guestId)
 			guestAttendanceFetcher.submit(formData, {
-				action: `/api/workshop_sessions/${sessionId}/toggle_guest`,
+				action: `/api/workshop_sessions/${session.id}/toggleGuest`,
 				method: 'POST',
 			})
 		}
 	}
 
 	return (
-		<Sheet
-			open={open}
-			onOpenChange={open => {
-				if (!open) {
-					setOpen(false)
-					navigate('../', {
-						preventScrollReset: true,
-					})
-				}
-			}}
-		>
-			<SheetContent
-				className="bg-white rounded-t-3xl md:rounded-none height-85 md:fullscreen flex flex-col p-6"
-				side={breakpoint.md ? 'right' : 'bottom'}
-				forceMount
-			>
-				<SheetHeader className="flex items-center gap-x-2">
-					<ContactAvatar contact={contact} className="size-12" />
-					<SheetTitle>{`${contact.firstName} ${contact.lastName}`}</SheetTitle>
-					<img src={guest.qrCodeUrl} alt="Guest QR code" className="size-32" />
-				</SheetHeader>
-				<GuestAbout
-					guest={guest}
-					eventId={guest.eventId}
-					contact={contact}
-					guestListFieldInfos={guestListFieldInfos}
-					hideControls
-				/>
-				<SheetFooter className="pt-2 border-t border-muted !flex-col gap-y-2">
-					<Button
-						variant="outline"
-						type="button"
-						disabled={guestAttendanceFetcher.state !== 'idle'}
-						onClick={() => toggleGuestAttendance(guest.id)}
-						className={cn(
-							'group',
-							isAttending
-								? '!text-green-600 !bg-green-100 !border-green-600'
-								: 'border border-primary',
-						)}
-					>
-						{isAttending ? (
-							<span className="flex items-center gap-x-3">
-								{sessionEnded ? 'Attended' : 'Attending'} Workshop
-								<MultiplicationSignIcon className="text-muted group-hover:text-destructive size-4 transition-colors" />
-							</span>
-						) : (
-							<span className="flex items-center gap-x-3">
-								Mark as {sessionEnded ? 'Attended' : 'Attending'} Workshop
-								<CheckmarkCircle01Icon className="text-muted group-hover:text-primary size-4" />
-							</span>
-						)}
-					</Button>
-				</SheetFooter>
-			</SheetContent>
-		</Sheet>
+		<>
+			<SheetHeader className="flex items-center gap-x-2">
+				<div className="flex md:flex-col items-center justify-between w-full">
+					<div className="flex items-center gap-x-2 md:flex-col">
+						<ContactAvatar contact={contact} className="size-12" />
+						<SheetTitle>
+							{`${contact.firstName} ${contact.lastName}`}
+						</SheetTitle>
+					</div>
+					<div className="flex md:flex-col items-center gap-x-2">
+						<img
+							src={guest?.qrCodeUrl}
+							alt="Guest QR code"
+							loading="lazy"
+							className="size-16 md:size-32 order-2 md:order-1"
+						/>
+						<Link
+							to={`/events/${guest.eventId}/workshops/${session.workshopId}/sessions/${session.id}/guests/${guest.id}/edit${serialize(
+								{
+									q: query,
+								},
+							)}`}
+							className={cn(
+								buttonVariants({variant: 'default'}),
+								'order-1 md:order-2',
+							)}
+						>
+							Edit
+						</Link>
+					</div>
+				</div>
+			</SheetHeader>
+			<GuestAbout
+				guest={guest}
+				eventId={guest.eventId}
+				contact={contact}
+				guestListFieldInfos={guestListFieldInfos}
+				hideControls
+			/>
+			<SheetFooter className="pt-2 border-t border-muted !flex-col gap-y-2">
+				<Button
+					variant={isAttending ? 'success' : 'primary'}
+					type="button"
+					disabled={guestAttendanceFetcher.state !== 'idle'}
+					onClick={() => toggleGuestAttendance(guest.id)}
+					className="group"
+				>
+					{isAttending ? (
+						<span className="flex items-center gap-x-3">
+							{sessionEnded ? 'Attended' : 'Attending'} Workshop
+							<MultiplicationSignIcon className="size-4" />
+						</span>
+					) : (
+						<span className="flex items-center gap-x-3">
+							Mark as {sessionEnded ? 'Attended' : 'Attending'} Workshop
+							<CheckmarkCircle01Icon className="size-4" />
+						</span>
+					)}
+				</Button>
+			</SheetFooter>
+		</>
 	)
 }

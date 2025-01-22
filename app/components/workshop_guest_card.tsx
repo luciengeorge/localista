@@ -4,6 +4,7 @@ import {ContactAvatar} from '~/components/contact_avatar'
 import {type loader as sessionLoader} from '~/routes/events+/$id+/workshops+/$workshopId+/sessions.$sessionId+/route'
 import {cn} from '~/utils/misc'
 import {Button} from './ui/button'
+import {Card, CardContent, CardHeader} from './ui/card'
 
 type SessionLoaderReturnType = Awaited<ReturnType<typeof sessionLoader>>
 type GuestType = SessionLoaderReturnType['guests'][number]
@@ -28,49 +29,46 @@ export function WorkshopGuestCard({
 	toggleGuestAttendance: (guestId: string) => void
 }) {
 	return (
-		<div
+		<Card
 			key={guest.id}
-			className="relative w-full flex items-center justify-between gap-x-3 hover:bg-accent p-4"
+			className="relative w-full flex items-center justify-between gap-x-3 cursor-pointer hover:ring-1 hover:border-primary hover:ring-ring transition-all"
 		>
 			<Link
-				to={`/events/${eventId}/workshops/${workshopId}/sessions/${sessionId}/guest/${guest.id}`}
+				to={`/events/${eventId}/workshops/${workshopId}/sessions/${sessionId}/guests/${guest.id}`}
 				key={guest.id}
 				preventScrollReset
 				className="absolute w-full h-full"
 			>
 				<span className="sr-only">View</span>
 			</Link>
-			<div className="flex items-center gap-x-2">
+			<CardHeader className="flex-row items-center gap-x-2 space-y-0 !p-3">
 				<ContactAvatar contact={guest.contact} className="max-sm:size-10" />
 				<p className="text-lg">{`${guest.contact.firstName} ${guest.contact.lastName}`}</p>
-			</div>
-			<div className="flex flex-col items-end sm:flex-row sm:items-center gap-x-1">
+			</CardHeader>
+			<CardContent className="flex flex-col items-end sm:flex-row sm:items-center gap-x-1 !p-3">
 				<Button
-					variant="outline"
+					variant={attending ? 'success' : 'default'}
 					type="button"
 					size="xs"
 					disabled={disabled}
 					onClick={() => toggleGuestAttendance(guest.id)}
 					className={cn(
 						'relative z-10 group flex items-center gap-x-2 !text-xs',
-						attending
-							? '!text-green-600 !bg-green-100 !border-green-600'
-							: 'border border-primary',
 					)}
 				>
 					{attending ? (
 						<>
 							{sessionEnded ? 'Attended' : 'Attending'}
-							<MultiplicationSignIcon className="text-muted group-hover:text-destructive size-4 transition-colors" />
+							<MultiplicationSignIcon className="size-4" />
 						</>
 					) : (
 						<>
 							Mark as {sessionEnded ? 'Attended' : 'Attending'}
-							<CheckmarkCircle01Icon className="text-muted group-hover:text-primary size-4" />
+							<CheckmarkCircle01Icon className="size-4" />
 						</>
 					)}
 				</Button>
-			</div>
-		</div>
+			</CardContent>
+		</Card>
 	)
 }
