@@ -836,6 +836,7 @@ enum ContactCoreField {
   DESCRIPTION
   PHONE
   INSTAGRAM_HANDLE
+  RATING
 }
 
 enum WorkshopType {

@@ -36,7 +36,13 @@ export async function action({request, params}: ActionFunctionArgs) {
 
 		const formData = await validatePostRequest(request)
 		const submission = parseWithZod(formData, {
-			schema: MiniGuestFormSubmitSchema,
+			schema: MiniGuestFormSubmitSchema.transform(data => {
+				if (data.name === 'rating') {
+					return {...data, value: parseInt(data.value)}
+				} else {
+					return data
+				}
+			}),
 		})
 
 		if (submission.status !== 'success') {
