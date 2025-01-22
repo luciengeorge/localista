@@ -1,4 +1,4 @@
-import {motion} from 'framer-motion'
+import {motion} from 'motion/react'
 
 export function CircularProgress({duration = 3}) {
 	const circleCircumference = 2 * Math.PI * 12
