@@ -11,6 +11,7 @@ import {type action as EditNotesAction} from '~/routes/api+/guests+/$id.notes'
 import {Form} from '../forms'
 import NoteTranscriber from '../note_transcriber'
 import {Spinner} from '../spinner'
+import {ScrollArea} from '../ui/scroll-area'
 import {Textarea} from '../ui/textarea'
 
 export function NoteArea({guestId, notes}: {guestId: string; notes?: string}) {
@@ -33,7 +34,7 @@ export function NoteArea({guestId, notes}: {guestId: string; notes?: string}) {
 	const editSubmit = useCallback(
 		async function () {
 			setEditSubmitQueued(false)
-			if (editFetcher.state !== 'idle' && editFormRef.current) {
+			if (editFetcher.state === 'idle' && editFormRef.current) {
 				const data = await editFetcher.submit(editFormRef.current)
 				if (data?.status === 'success') {
 					setLastSubmissionStatus('success')
@@ -45,21 +46,25 @@ export function NoteArea({guestId, notes}: {guestId: string; notes?: string}) {
 		[editFetcher],
 	)
 
-	const debouncedEditSubmit = useDebouncedCallback(editSubmit, 500)
+	const debouncedEditSubmit = useDebouncedCallback(editSubmit, 1000)
 
 	return (
 		<Form
 			ref={editFormRef}
 			action={`/api/guests/${guestId}/notes`}
 			method="POST"
+			className="w-full h-full"
 		>
-			<div className="w-full sm:w-fit sm:flex-grow relative">
+			<div className="relative w-full h-full">
 				<QuoteUpIcon className="absolute z-1 top-0 left-1 size-12 text-gray-100" />
-				<div className="relative w-full z-10">
+				<ScrollArea
+					className="relative w-full h-full z-10 !pr-0"
+					scrollbarClassName="!pr-0 opacity-50"
+				>
 					<Textarea
 						ref={textAreaRef}
 						id={`${guestId}-note`}
-						className="py-4 relative bg-transparent"
+						className="py-4 relative bg-transparent !h-full"
 						name="body"
 						defaultValue={notes}
 						onChange={() => {
@@ -67,7 +72,8 @@ export function NoteArea({guestId, notes}: {guestId: string; notes?: string}) {
 							debouncedEditSubmit()
 						}}
 					/>
-					<div className="absolute right-1 bottom-1 flex items-center gap-x-2">
+
+					<div className="absolute top-2 right-2 flex items-center gap-x-2">
 						{editSubmitQueued || editFetcher.state === 'submitting' ? (
 							<Spinner
 								className="size-6 bg-primary border border-secondary-200 rounded-full p-1 text-white"
@@ -75,12 +81,14 @@ export function NoteArea({guestId, notes}: {guestId: string; notes?: string}) {
 							/>
 						) : lastSubmissionStatus === 'success' ? (
 							<Tick01Icon className="size-6 p-1 bg-primary border border-secondary-200  rounded-full text-white" />
-						) : (
+						) : lastSubmissionStatus === 'error' ? (
 							<MultiplicationSignIcon className="size-6 p-1 bg-red-400 border border-secondary-200  rounded-full text-white" />
-						)}
+						) : null}
+					</div>
+					<div className="absolute right-1 bottom-1 flex items-center gap-x-2">
 						<NoteTranscriber onResult={onTranscriptionResult} />
 					</div>
-				</div>
+				</ScrollArea>
 				<QuoteDownIcon className="absolute z-1 bottom-0 right-1 size-12 text-gray-100" />
 			</div>
 		</Form>

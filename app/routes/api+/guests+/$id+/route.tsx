@@ -38,7 +38,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		select: {
 			id: true,
 			eventId: true,
-			rating: true,
 			notes: true,
 			contact: {
 				omit: {createdAt: true, updatedAt: true, clientId: true},

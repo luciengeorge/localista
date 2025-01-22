@@ -79,7 +79,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			id: true,
 			eventId: true,
 			notes: true,
-			rating: true,
 			contact: {
 				omit: {createdAt: true, updatedAt: true, clientId: true},
 				include: {

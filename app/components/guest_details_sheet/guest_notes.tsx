@@ -1,5 +1,4 @@
 import {type LoaderReturnType} from '~/routes/api+/guests+/$id'
-import {ScrollArea} from '../ui/scroll-area'
 import {NoteArea} from './note_area'
 
 interface GuestNotesProps {
@@ -8,8 +7,8 @@ interface GuestNotesProps {
 
 export function GuestNotes({guest}: GuestNotesProps) {
 	return (
-		<ScrollArea className="w-full h-1/2 flex-grow">
+		<div className="w-full h-1/2 flex-grow sm:pb-10">
 			<NoteArea guestId={guest.id} notes={guest.notes ?? undefined} />
-		</ScrollArea>
+		</div>
 	)
 }
