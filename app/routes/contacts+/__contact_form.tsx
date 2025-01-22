@@ -40,18 +40,12 @@ import {
 	type ParseTextMatch,
 } from '~/components/contact_text_scanner'
 import {ErrorList, Field, TextareaField} from '~/components/forms'
+import {GuestPlusOneForm} from '~/components/guest_plus_one_form'
 import {InputErrorWrapper} from '~/components/input_error_wrapper'
 import {Label} from '~/components/label'
 import {PhoneInput} from '~/components/phone_input'
 import {Spinner} from '~/components/spinner'
 import {Button} from '~/components/ui/button'
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from '~/components/ui/select'
 import {Separator} from '~/components/ui/separator'
 import {SheetFooter} from '~/components/ui/sheet'
 import {Switch} from '~/components/ui/switch'
@@ -75,7 +69,6 @@ import {validatePostRequest} from '~/utils/forms.server'
 import {
 	cn,
 	formatDateString,
-	getEnumValues,
 	getReferrerRoute,
 	isFieldHidden,
 	isObjectEmpty,
@@ -524,11 +517,11 @@ export function ContactForm({
 
 	const isPending = fetcher.state !== 'idle'
 	const isLoading = useSpinDelay(isPending)
-	const channelValues = getEnumValues(Channel)
+	// const channelValues = getEnumValues(Channel)
 	const phoneField = useInputControl(fields.phone)
-	const preferredCommunicationChannelField = useInputControl(
-		fields.preferredCommunicationChannel,
-	)
+	// const preferredCommunicationChannelField = useInputControl(
+	// 	fields.preferredCommunicationChannel,
+	// )
 	const checkInField = useInputControl(fields.checkIn)
 	const customFieldsFieldList = fields.customFields.getFieldList()
 
@@ -601,110 +594,87 @@ export function ContactForm({
 	}
 
 	return (
-		<fetcher.Form
-			method="POST"
-			action={
-				contact?.id ? `/api/contacts/${contact.id}/edit` : '/api/contacts/new'
-			}
-			{...getFormProps(form)}
-			className="flex flex-col grow overflow-y-auto"
-		>
-			<AuthenticityTokenInput />
-			<HoneypotInputs />
-			<div className="grow overflow-y-auto px-1">
-				<input
-					{...getInputProps(fields.preferredCommunicationChannel, {
-						type: 'hidden',
-					})}
-				/>
-				{eventId ? (
-					<input
-						{...getInputProps(fields.eventId, {type: 'hidden'})}
-						defaultValue={eventId}
-					/>
-				) : null}
-				<div
-					className={cn(
-						'flex w-full items-center',
-						minimal ? 'justify-end' : 'justify-between',
-					)}
-				>
-					{minimal || isFieldHidden(guestListFieldInfos, 'channel') ? null : (
-						<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
-							<div className="order-2 md:order-1">
-								<Label htmlFor={fields.preferredCommunicationChannel.id}>
-									Preferred Communication Channel
-								</Label>
-								<div className="mt-2">
-									<Select
-										onValueChange={preferredCommunicationChannelField.change}
-										value={preferredCommunicationChannelField.value}
+		<>
+			<div
+				className={cn(
+					'flex w-full items-center',
+					guestId ? 'justify-between' : 'justify-end',
+				)}
+			>
+				{/* {minimal || isFieldHidden(guestListFieldInfos, 'channel') ? null : (
+					<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
+						<div className="order-2 md:order-1">
+							<Label htmlFor={fields.preferredCommunicationChannel.id}>
+								Preferred Communication Channel
+							</Label>
+							<div className="mt-2">
+								<Select
+									onValueChange={preferredCommunicationChannelField.change}
+									value={preferredCommunicationChannelField.value}
+								>
+									<SelectTrigger
+										className={cn({
+											'!bg-[#62b02f]/30 !border-[#62b02f] [&_svg]:fill-[#62b02f] [&_svg]:!opacity-100 !outline-none !ring-0':
+												preferredCommunicationChannelField.value ===
+												Channel.WHATSAPP,
+											'!bg-[#d25000]/30 !border-[#d25000] [&_path]:fill-[#d25000] [&_svg]:!opacity-100 !outline-none !ring-0':
+												preferredCommunicationChannelField.value ===
+												Channel.EMAIL,
+											'!bg-[#ca87b4]/30 !border-[#ca87b4] [&_path]:fill-[#ca87b4] [&_svg]:!opacity-100 !outline-none !ring-0':
+												preferredCommunicationChannelField.value ===
+												Channel.INSTAGRAM,
+											'!bg-[#2a54eb]/30 !border-[#2a54eb] [&_path]:fill-[#2a54eb] [&_svg]:!opacity-100 !outline-none !ring-0':
+												preferredCommunicationChannelField.value ===
+												Channel.TELEGRAM,
+											'!bg-[#0b66c2]/30 !border-[#0b66c2] [&_path]:fill-[#0b66c2] [&_svg]:!opacity-100  !outline-none !ring-0':
+												preferredCommunicationChannelField.value ===
+												Channel.LINKEDIN,
+											'!bg-black/30 !border-black [&_path]:fill-black [&_svg]:!opacity-100 !outline-none !ring-0':
+												preferredCommunicationChannelField.value ===
+												Channel.TWITTER,
+											'!bg-red-600/30 !border-red-600 [&_path]:fill-red-600 [&_svg]:!opacity-100 !outline-none !ring-0':
+												preferredCommunicationChannelField.value ===
+												Channel.SMS,
+										})}
 									>
-										<SelectTrigger
-											className={cn({
-												'!bg-[#62b02f]/30 !border-[#62b02f] [&_svg]:fill-[#62b02f] [&_svg]:!opacity-100 !outline-none !ring-0':
-													preferredCommunicationChannelField.value ===
-													Channel.WHATSAPP,
-												'!bg-[#d25000]/30 !border-[#d25000] [&_path]:fill-[#d25000] [&_svg]:!opacity-100 !outline-none !ring-0':
-													preferredCommunicationChannelField.value ===
-													Channel.EMAIL,
-												'!bg-[#ca87b4]/30 !border-[#ca87b4] [&_path]:fill-[#ca87b4] [&_svg]:!opacity-100 !outline-none !ring-0':
-													preferredCommunicationChannelField.value ===
-													Channel.INSTAGRAM,
-												'!bg-[#2a54eb]/30 !border-[#2a54eb] [&_path]:fill-[#2a54eb] [&_svg]:!opacity-100 !outline-none !ring-0':
-													preferredCommunicationChannelField.value ===
-													Channel.TELEGRAM,
-												'!bg-[#0b66c2]/30 !border-[#0b66c2] [&_path]:fill-[#0b66c2] [&_svg]:!opacity-100  !outline-none !ring-0':
-													preferredCommunicationChannelField.value ===
-													Channel.LINKEDIN,
-												'!bg-black/30 !border-black [&_path]:fill-black [&_svg]:!opacity-100 !outline-none !ring-0':
-													preferredCommunicationChannelField.value ===
-													Channel.TWITTER,
-												'!bg-red-600/30 !border-red-600 [&_path]:fill-red-600 [&_svg]:!opacity-100 !outline-none !ring-0':
-													preferredCommunicationChannelField.value ===
-													Channel.SMS,
-											})}
-										>
-											<SelectValue placeholder="Select a channel" />
-										</SelectTrigger>
-										<SelectContent>
-											{channelValues.map(channel => (
-												<SelectItem
-													className="text-secondary-950 group"
-													value={channel}
-													key={channel}
-												>
-													<div className="flex items-center gap-4">
-														<div
-															className={cn('size-4 rounded-full', {
-																'bg-[#62b02f]': channel === Channel.WHATSAPP,
-																'bg-[#d25000]': channel === Channel.EMAIL,
-																'bg-[#ca87b4]': channel === Channel.INSTAGRAM,
-																'bg-[#2a54eb]': channel === Channel.TELEGRAM,
-																'bg-[#0b66c2]': channel === Channel.LINKEDIN,
-																'bg-black': channel === Channel.TWITTER,
-																'bg-red-600': channel === Channel.SMS,
-															})}
-														/>{' '}
-														<span className="text-secondary-950">
-															{channel}
-														</span>
-													</div>
-												</SelectItem>
-											))}
-										</SelectContent>
-									</Select>
-								</div>
-								<InputErrorWrapper>
-									<ErrorList
-										errors={fields.preferredCommunicationChannel.errors}
-									/>
-								</InputErrorWrapper>
+										<SelectValue placeholder="Select a channel" />
+									</SelectTrigger>
+									<SelectContent>
+										{channelValues.map(channel => (
+											<SelectItem
+												className="text-secondary-950 group"
+												value={channel}
+												key={channel}
+											>
+												<div className="flex items-center gap-4">
+													<div
+														className={cn('size-4 rounded-full', {
+															'bg-[#62b02f]': channel === Channel.WHATSAPP,
+															'bg-[#d25000]': channel === Channel.EMAIL,
+															'bg-[#ca87b4]': channel === Channel.INSTAGRAM,
+															'bg-[#2a54eb]': channel === Channel.TELEGRAM,
+															'bg-[#0b66c2]': channel === Channel.LINKEDIN,
+															'bg-black': channel === Channel.TWITTER,
+															'bg-red-600': channel === Channel.SMS,
+														})}
+													/>{' '}
+													<span className="text-secondary-950">{channel}</span>
+												</div>
+											</SelectItem>
+										))}
+									</SelectContent>
+								</Select>
 							</div>
+							<InputErrorWrapper>
+								<ErrorList
+									errors={fields.preferredCommunicationChannel.errors}
+								/>
+							</InputErrorWrapper>
 						</div>
-					)}
-					<ContactTextScanner onMatches={populateFormFromMatches} />
-				</div>
+					</div>
+				)} */}
+				{guestId ? <GuestPlusOneForm /> : null}
+				<ContactTextScanner onMatches={populateFormFromMatches} />
 				{fieldsAutoFilledCount > 0 ? (
 					<p className="text-sm">
 						<span className="text-success">
@@ -714,226 +684,261 @@ export function ContactForm({
 						auto filled from scan
 					</p>
 				) : null}
-				<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
-					<Field
-						inputProps={{
-							...getInputProps(fields.firstName, {
-								type: 'text',
-							}),
-							placeholder: 'John',
-						}}
-						labelProps={{
-							htmlFor: fields.firstName.id,
-							children: 'First name',
-						}}
-						errors={fields.firstName.errors}
-					/>
-					<Field
-						inputProps={{
-							...getInputProps(fields.lastName, {type: 'text'}),
-							placeholder: 'Smith',
-						}}
-						labelProps={{
-							htmlFor: fields.lastName.id,
-							children: 'Last name',
-						}}
-						errors={fields.lastName.errors}
-					/>
-				</div>
-				<div
-					className={cn(
-						'grid gap-x-10',
-						isFieldHidden(guestListFieldInfos, fields.phone.name)
-							? 'grid-cols-1'
-							: 'grid-cols-1 md:grid-cols-2',
-					)}
-				>
-					<Field
-						inputProps={{
-							...getInputProps(fields.email, {type: 'text'}),
-							placeholder: 'John@gmail.com',
-							required: true,
-						}}
-						labelProps={{
-							htmlFor: fields.email.id,
-							children: 'Email',
-						}}
-						errors={fields.email.errors}
-					/>
-					{isFieldHidden(guestListFieldInfos, fields.phone.name) ? null : (
-						<div>
-							<div className="min-h-7">
-								<Label htmlFor={fields.phone.id}>Phone</Label>
-							</div>
-							<PhoneInput
-								{...getInputProps(fields.phone, {type: 'text'})}
-								onChange={phoneField.change}
-								value={phone?.number}
-								placeholder="+1 (702) 123-4567"
-								className="mt-2"
-							/>
-							<InputErrorWrapper>
-								<ErrorList errors={fields.phone.errors} />
-							</InputErrorWrapper>
-						</div>
-					)}
-				</div>
-				{minimal ? null : (
-					<>
-						<div
-							className={cn(
-								'grid gap-x-10',
-								isFieldHidden(guestListFieldInfos, fields.birthdate.name) ||
-									isFieldHidden(
-										guestListFieldInfos,
-										fields.instagramHandle.name,
-									)
-									? 'grid-cols-1'
-									: 'grid-cols-1 md:grid-cols-2',
-							)}
-						>
-							{isFieldHidden(
-								guestListFieldInfos,
-								fields.birthdate.name,
-							) ? null : (
-								<Field
-									inputProps={{
-										...getInputProps(fields.birthdate, {
-											type: 'date',
-										}),
-										placeholder: '1999-01-01',
-									}}
-									labelProps={{
-										htmlFor: fields.birthdate.id,
-										children: 'Birthdate',
-									}}
-									errors={fields.birthdate.errors}
-								/>
-							)}
-							{isFieldHidden(
-								guestListFieldInfos,
-								fields.instagramHandle.name,
-							) ? null : (
-								<Field
-									inputProps={{
-										...getInputProps(fields.instagramHandle, {
-											type: 'text',
-										}),
-									}}
-									labelProps={{
-										htmlFor: fields.instagramHandle.id,
-										children: 'Instagram Handle',
-									}}
-									errors={fields.instagramHandle.errors}
-									prefix={<AtIcon className="size-5 text-primary" />}
-								/>
-							)}
-						</div>
-						{isFieldHidden(
-							guestListFieldInfos,
-							fields.description.name,
-						) ? null : (
-							<TextareaField
-								textareaProps={{
-									...getTextareaProps(fields.description),
-									className: 'resize-none',
-									placeholder: 'Jot something down here...',
-								}}
-								labelProps={{
-									htmlFor: fields.description.id,
-									children: 'Bio',
-								}}
-								errors={fields.description.errors}
-							/>
-						)}
-						{customFieldsFieldList.length > 0 ? (
-							<>
-								<Separator className="mb-3" />
-								{customFieldsFieldList.map(customField => (
-									<ContactCustomFieldFieldset
-										key={customField.key}
-										fieldMetaData={customField}
-										guestListFieldInfos={guestListFieldInfos}
-										customFields={customFields}
-									/>
-								))}
-							</>
-						) : null}
-					</>
-				)}
-				{!contact?.id && eventId ? (
-					<>
-						<div className="flex items-center gap-2">
-							<input
-								{...getInputProps(fields.checkIn, {type: 'hidden'})}
-								defaultValue={checkInField.value}
-							/>
-							<Switch
-								checked={checkInField.value === 'true'}
-								onCheckedChange={value => checkInField.change(value.toString())}
-							/>
-							<Label>Check them in?</Label>
-						</div>
-						<InputErrorWrapper>
-							<ErrorList errors={fields.checkIn.errors} />
-						</InputErrorWrapper>
-					</>
-				) : null}
 			</div>
-			<SheetFooter className="mt-3 shrink-0 px-1">
-				<div className="flex justify-end gap-3">
+			<fetcher.Form
+				method="POST"
+				action={
+					contact?.id ? `/api/contacts/${contact.id}/edit` : '/api/contacts/new'
+				}
+				{...getFormProps(form)}
+				className="flex flex-col grow overflow-y-auto"
+			>
+				<AuthenticityTokenInput />
+				<HoneypotInputs />
+				<div className="grow overflow-y-auto px-1">
+					<input
+						{...getInputProps(fields.preferredCommunicationChannel, {
+							type: 'hidden',
+						})}
+					/>
+					{eventId ? (
+						<input
+							{...getInputProps(fields.eventId, {type: 'hidden'})}
+							defaultValue={eventId}
+						/>
+					) : null}
+					{fieldsAutoFilledCount > 0 ? (
+						<p className="text-sm">
+							<span className="text-success">
+								{fieldsAutoFilledCount}{' '}
+								{pluralize('field', fieldsAutoFilledCount)}
+							</span>{' '}
+							auto filled from scan
+						</p>
+					) : null}
+					<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
+						<Field
+							inputProps={{
+								...getInputProps(fields.firstName, {
+									type: 'text',
+								}),
+								placeholder: 'John',
+							}}
+							labelProps={{
+								htmlFor: fields.firstName.id,
+								children: 'First name',
+							}}
+							errors={fields.firstName.errors}
+						/>
+						<Field
+							inputProps={{
+								...getInputProps(fields.lastName, {type: 'text'}),
+								placeholder: 'Smith',
+							}}
+							labelProps={{
+								htmlFor: fields.lastName.id,
+								children: 'Last name',
+							}}
+							errors={fields.lastName.errors}
+						/>
+					</div>
+					<div
+						className={cn(
+							'grid gap-x-10',
+							isFieldHidden(guestListFieldInfos, fields.phone.name)
+								? 'grid-cols-1'
+								: 'grid-cols-1 md:grid-cols-2',
+						)}
+					>
+						<Field
+							inputProps={{
+								...getInputProps(fields.email, {type: 'text'}),
+								placeholder: 'John@gmail.com',
+								required: true,
+							}}
+							labelProps={{
+								htmlFor: fields.email.id,
+								children: 'Email',
+							}}
+							errors={fields.email.errors}
+						/>
+						{isFieldHidden(guestListFieldInfos, fields.phone.name) ? null : (
+							<div>
+								<div className="min-h-7">
+									<Label htmlFor={fields.phone.id}>Phone</Label>
+								</div>
+								<PhoneInput
+									{...getInputProps(fields.phone, {type: 'text'})}
+									onChange={phoneField.change}
+									value={phone?.number}
+									placeholder="+1 (702) 123-4567"
+									className="mt-2"
+								/>
+								<InputErrorWrapper>
+									<ErrorList errors={fields.phone.errors} />
+								</InputErrorWrapper>
+							</div>
+						)}
+					</div>
 					{minimal ? null : (
-						<Link
-							className="inline-flex justify-center items-center rounded-md bg-white px-3 py-2 text-sm font-semibold !text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:col-start-1 sm:mt-0"
-							to={
-								guestId
-									? `/events/${eventId}/guests/${guestId}${serializeGuests({
-											q: query,
-											tab,
-										})}`
-									: isGuest
-										? `/events/${eventId}/guests${serializeGuests({
+						<>
+							<div
+								className={cn(
+									'grid gap-x-10',
+									isFieldHidden(guestListFieldInfos, fields.birthdate.name) ||
+										isFieldHidden(
+											guestListFieldInfos,
+											fields.instagramHandle.name,
+										)
+										? 'grid-cols-1'
+										: 'grid-cols-1 md:grid-cols-2',
+								)}
+							>
+								{isFieldHidden(
+									guestListFieldInfos,
+									fields.birthdate.name,
+								) ? null : (
+									<Field
+										inputProps={{
+											...getInputProps(fields.birthdate, {
+												type: 'date',
+											}),
+											placeholder: '1999-01-01',
+										}}
+										labelProps={{
+											htmlFor: fields.birthdate.id,
+											children: 'Birthdate',
+										}}
+										errors={fields.birthdate.errors}
+									/>
+								)}
+								{isFieldHidden(
+									guestListFieldInfos,
+									fields.instagramHandle.name,
+								) ? null : (
+									<Field
+										inputProps={{
+											...getInputProps(fields.instagramHandle, {
+												type: 'text',
+											}),
+										}}
+										labelProps={{
+											htmlFor: fields.instagramHandle.id,
+											children: 'Instagram Handle',
+										}}
+										errors={fields.instagramHandle.errors}
+										prefix={<AtIcon className="size-5 text-primary" />}
+									/>
+								)}
+							</div>
+							{isFieldHidden(
+								guestListFieldInfos,
+								fields.description.name,
+							) ? null : (
+								<TextareaField
+									textareaProps={{
+										...getTextareaProps(fields.description),
+										className: 'resize-none',
+										placeholder: 'Jot something down here...',
+									}}
+									labelProps={{
+										htmlFor: fields.description.id,
+										children: 'Bio',
+									}}
+									errors={fields.description.errors}
+								/>
+							)}
+							{customFieldsFieldList.length > 0 ? (
+								<>
+									<Separator className="mb-3" />
+									{customFieldsFieldList.map(customField => (
+										<ContactCustomFieldFieldset
+											key={customField.key}
+											fieldMetaData={customField}
+											guestListFieldInfos={guestListFieldInfos}
+											customFields={customFields}
+										/>
+									))}
+								</>
+							) : null}
+						</>
+					)}
+					{!contact?.id && eventId ? (
+						<>
+							<div className="flex items-center gap-2">
+								<input
+									{...getInputProps(fields.checkIn, {type: 'hidden'})}
+									defaultValue={checkInField.value}
+								/>
+								<Switch
+									checked={checkInField.value === 'true'}
+									onCheckedChange={value =>
+										checkInField.change(value.toString())
+									}
+								/>
+								<Label>Check them in?</Label>
+							</div>
+							<InputErrorWrapper>
+								<ErrorList errors={fields.checkIn.errors} />
+							</InputErrorWrapper>
+						</>
+					) : null}
+				</div>
+				<SheetFooter className="mt-3 shrink-0 px-1">
+					<div className="flex justify-end gap-3">
+						{minimal ? null : (
+							<Link
+								className="inline-flex justify-center items-center rounded-md bg-white px-3 py-2 text-sm font-semibold !text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:col-start-1 sm:mt-0"
+								to={
+									guestId
+										? `/events/${eventId}/guests/${guestId}${serializeGuests({
 												q: query,
 												tab,
 											})}`
-										: contact?.id
-											? `/contacts/${contact.id}${serialize({
+										: isGuest
+											? `/events/${eventId}/guests${serializeGuests({
 													q: query,
-													page,
+													tab,
 												})}`
-											: `/contacts${serialize({q: query, page})}`
+											: contact?.id
+												? `/contacts/${contact.id}${serialize({
+														q: query,
+														page,
+													})}`
+												: `/contacts${serialize({q: query, page})}`
+								}
+							>
+								Cancel
+							</Link>
+						)}
+						<Button
+							disabled={isPending}
+							className="transition-all"
+							variant={
+								Boolean(form.errors?.length) ||
+								Boolean(fields.firstName.errors?.length) ||
+								Boolean(fields.lastName.errors?.length) ||
+								Boolean(fields.birthdate.errors?.length)
+									? 'destructive'
+									: 'primary'
 							}
 						>
-							Cancel
-						</Link>
-					)}
-					<Button
-						disabled={isPending}
-						className="transition-all"
-						variant={
-							Boolean(form.errors?.length) ||
-							Boolean(fields.firstName.errors?.length) ||
-							Boolean(fields.lastName.errors?.length) ||
-							Boolean(fields.birthdate.errors?.length)
-								? 'destructive'
-								: 'primary'
-						}
-					>
-						{contact ? 'Save' : 'Add'} {isGuest ? 'guest' : 'contact'}
-						<AnimatePresence>
-							{isLoading ? (
-								<motion.div
-									initial={{scale: 0}}
-									animate={{scale: 1}}
-									exit={{scale: 0}}
-								>
-									<Spinner active={isLoading} />
-								</motion.div>
-							) : null}
-						</AnimatePresence>
-					</Button>
-				</div>
-			</SheetFooter>
-		</fetcher.Form>
+							{contact ? 'Save' : 'Add'} {isGuest ? 'guest' : 'contact'}
+							<AnimatePresence>
+								{isLoading ? (
+									<motion.div
+										initial={{scale: 0}}
+										animate={{scale: 1}}
+										exit={{scale: 0}}
+									>
+										<Spinner active={isLoading} />
+									</motion.div>
+								) : null}
+							</AnimatePresence>
+						</Button>
+					</div>
+				</SheetFooter>
+			</fetcher.Form>
+		</>
 	)
 }

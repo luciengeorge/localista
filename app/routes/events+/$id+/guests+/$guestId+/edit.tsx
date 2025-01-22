@@ -1,17 +1,9 @@
-import {getFormProps, useForm} from '@conform-to/react'
-import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
-import {MinusSignIcon, PlusSignIcon} from '@hugeicons/react'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
-import {useFetcher, useLoaderData} from '@remix-run/react'
-import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
-import {HoneypotInputs} from 'remix-utils/honeypot/react'
+import {useLoaderData} from '@remix-run/react'
 import {ContactEdit} from '~/components/contact_edit'
-import {Button} from '~/components/ui/button'
-import {type action as guestPlusOneAction} from '~/routes/api+/guests+/$id+/plusOnes'
 import {prisma} from '~/utils/db.server'
 import {getGuestlistFieldInfos} from '~/utils/guests.server'
-import {GuestPlusOneSchema} from '~/utils/guests/schemas'
 export const handle = {
 	breadcrumb: 'edit',
 }
@@ -111,51 +103,9 @@ export async function loader({params}: LoaderFunctionArgs) {
 
 export default function GuestEdit() {
 	const {guest, guestListFieldInfos} = useLoaderData<typeof loader>()
-	const [form] = useForm({
-		id: `guest-plus-one-form-${guest.id}`,
-		constraint: getZodConstraint(GuestPlusOneSchema),
-		onValidate({formData}) {
-			return parseWithZod(formData, {schema: GuestPlusOneSchema})
-		},
-	})
-	const fetcher = useFetcher<typeof guestPlusOneAction>()
 	const contact = guest.contact
 
 	return (
-		<>
-			<fetcher.Form
-				{...getFormProps(form)}
-				method="POST"
-				action={`/api/guests/${guest.id}/plusOnes`}
-				className="flex items-center gap-2"
-			>
-				<AuthenticityTokenInput />
-				<HoneypotInputs />
-				<Button
-					variant="default"
-					disabled={guest.plusOnes === 0 || fetcher.state !== 'idle'}
-					name="intent"
-					value="decrement"
-				>
-					<MinusSignIcon className="size-4" />
-					<span className="sr-only">Add Plus One</span>
-				</Button>
-				{fetcher.state === 'idle' && fetcher.data?.status === 'success'
-					? fetcher.data.result.plusOnes
-					: guest.plusOnes}
-				<Button
-					name="intent"
-					value="increment"
-					disabled={fetcher.state !== 'idle'}
-				>
-					<PlusSignIcon className="size-4" />
-					<span className="sr-only">Add Plus One</span>
-				</Button>
-			</fetcher.Form>
-			<ContactEdit
-				contact={contact}
-				guestListFieldInfos={guestListFieldInfos}
-			/>
-		</>
+		<ContactEdit contact={contact} guestListFieldInfos={guestListFieldInfos} />
 	)
 }
