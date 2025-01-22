@@ -711,7 +711,7 @@ export default function Guests() {
 				}}
 			>
 				<SheetContent
-					className="rounded-t-3xl md:rounded-none height-85 md:fullscreen flex flex-col"
+					className="rounded-t-3xl md:rounded-none height-98 md:fullscreen flex flex-col"
 					side={isMobile ? 'bottom' : 'right'}
 					forceMount
 				>

@@ -231,6 +231,14 @@ export default function Workshops() {
 						</Link>
 					))}
 				</nav>
+				<Link
+					to={`/events/${event.id}/workshops/new`}
+					className="flex items-center gap-x-2 justify-start px-0 hover:text-primary hover:bg-transparent"
+					onClick={() => false}
+				>
+					<PlusSignSquareIcon className="size-4" />
+					<span className="text-base">Add a workshop</span>
+				</Link>
 				<div className="flex flex-col">
 					<>
 						<Accordion
@@ -248,12 +256,12 @@ export default function Workshops() {
 											<Tooltip>
 												<TooltipTrigger>
 													<DropdownMenu>
-														<DropdownMenuTrigger>
+														<DropdownMenuTrigger asChild>
 															<Button
 																type="button"
 																variant="ghost"
 																size="icon"
-																className="p-0 hover:bg-accent group focus:outline-none text-xs"
+																className="p-0 hover:bg-accent group focus:outline-none text-xs mr-2"
 															>
 																<span className="sr-only">more options</span>
 																<MoreVerticalCircle01Icon className="size-4" />
@@ -263,10 +271,10 @@ export default function Workshops() {
 															<DropdownMenuItem asChild>
 																<Link
 																	to={`/events/${event.id}/workshops/${workshop.id}/edit?workshop=${workshop.id}`}
-																	className="w-full flex items-center justify-center gap-x-2"
+																	className="w-full flex items-center gap-x-2"
 																>
+																	<PencilEdit01Icon className="size-4" />
 																	<span>Edit</span>
-																	<PencilEdit01Icon className="size-6" />
 																</Link>
 															</DropdownMenuItem>
 															<DropdownMenuItem asChild>
@@ -282,10 +290,10 @@ export default function Workshops() {
 																	<Button
 																		type="button"
 																		variant="link-destructive"
-																		className="w-full p-0 hover:bg-secondary-100 flex items-center justify-center text-destructive group focus:outline-none text-xs"
+																		className="w-full hover:bg-secondary-100 flex items-center text-destructive group focus:outline-none text-xs h-auto justify-start px-2 py-1.5"
 																	>
+																		<Delete02Icon className="size-4" />
 																		<span>Delete</span>
-																		<Delete02Icon className="size-6" />
 																	</Button>
 																</ConfirmDialog>
 															</DropdownMenuItem>
@@ -326,14 +334,6 @@ export default function Workshops() {
 								</AccordionItem>
 							))}
 						</Accordion>
-						<Link
-							to={`/events/${event.id}/workshops/new`}
-							className="flex items-center gap-x-2 justify-start px-0 py-6 hover:text-primary hover:bg-transparent"
-							onClick={() => false}
-						>
-							<PlusSignSquareIcon className="size-4" />
-							<span className="text-base">Add a workshop</span>
-						</Link>
 					</>
 				</div>
 			</div>
