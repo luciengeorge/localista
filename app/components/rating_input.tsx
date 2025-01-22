@@ -1,0 +1,77 @@
+import {StarIcon} from '@hugeicons/react'
+import {useState} from 'react'
+import {cn} from '~/utils/misc'
+import {Label} from './label'
+
+type RatingInputProps = React.InputHTMLAttributes<HTMLInputElement> & {
+	value?: string
+	onChange?: (value: string) => void
+	errors?: string[]
+	label?: string
+	viewOnly?: boolean
+}
+
+export default function RatingInput({
+	value: externalValue,
+	onChange,
+	label,
+	viewOnly,
+	errors = [],
+	...props
+}: RatingInputProps) {
+	const [internalValue, setInternalValue] = useState(
+		externalValue ?? (props.defaultValue as string | undefined) ?? '0',
+	)
+
+	const currentValue = externalValue ?? internalValue
+	const [hoveredValue, setHoveredValue] = useState<number | null>(null)
+
+	const handleStarClick = (rating: number) => {
+		setInternalValue(rating.toString())
+		onChange?.(rating.toString())
+	}
+
+	return (
+		<div className={cn('flex flex-col gap-y-4', {'mb-6': !viewOnly})}>
+			{!viewOnly ? (
+				<Label htmlFor={props.name}>{label ?? 'Rating'}</Label>
+			) : null}
+			<div className="flex items-center gap-x-2">
+				{[1, 2, 3, 4, 5].map(rating => (
+					<button
+						key={rating}
+						disabled={viewOnly}
+						type="button"
+						onClick={() => handleStarClick(rating)}
+						onMouseEnter={() => setHoveredValue(rating)}
+						onMouseLeave={() => setHoveredValue(null)}
+					>
+						{rating <= parseInt(currentValue) ? (
+							<StarIcon
+								className={cn(
+									'fill-primary',
+									viewOnly ? 'size-4' : 'size-8 sm:size-6',
+									{
+										'fill-primary/50': hoveredValue && hoveredValue < rating,
+									},
+								)}
+							/>
+						) : (
+							<StarIcon
+								className={cn(
+									'fill-none stroke-primary',
+									viewOnly ? 'size-4' : 'size-8 sm:size-6',
+									{
+										'fill-primary/50': hoveredValue && hoveredValue >= rating,
+									},
+								)}
+							/>
+						)}
+					</button>
+				))}
+			</div>
+			<p className="sr-only">Rating {currentValue}/5</p>
+			<input {...props} type="hidden" value={currentValue} />
+		</div>
+	)
+}

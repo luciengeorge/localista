@@ -9,6 +9,7 @@ import {cn, formatDate} from '~/utils/misc'
 import {Badge} from './badge'
 import {ContactAvatar} from './contact_avatar'
 import {CustomContactPanelData} from './custom_contact_panel_data'
+import RatingInput from './rating_input'
 import {buttonVariants} from './ui/button'
 import {SheetHeader, SheetTitle} from './ui/sheet'
 
@@ -136,6 +137,17 @@ export function Contact({
 											))}
 										</div>
 									)}
+								</dd>
+							</div>
+							<div className="sm:flex sm:px-6 sm:py-5 items-center justify-between">
+								<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
+									Rating
+								</dt>
+								<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0">
+									<RatingInput
+										value={(contact.rating ?? 0).toString()}
+										viewOnly
+									/>
 								</dd>
 							</div>
 							{contact?.client.customFields.map(customField => (
