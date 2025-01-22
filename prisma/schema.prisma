@@ -525,6 +525,7 @@ model Guest {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now()) @updatedAt
+  plusOnes  Int      @default(0)
 
   communications      Communication[]
   conversations       GuestConversation[]
