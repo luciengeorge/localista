@@ -520,6 +520,8 @@ model Guest {
   rsvp      Rsvp      @default(PENDING)
   rsvpedAt  DateTime?
   token     String    @unique @default(cuid())
+  rating    Int?
+  notes     String?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now()) @updatedAt
