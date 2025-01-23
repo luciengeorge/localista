@@ -364,7 +364,7 @@ export default function AppWithProviders() {
 export function ErrorBoundary() {
 	const error = useRouteError()
 
-	captureError?.(error)
+	if (error) captureError?.(error)
 	return (
 		<Document>
 			<GeneralErrorBoundary
