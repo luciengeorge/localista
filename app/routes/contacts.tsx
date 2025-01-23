@@ -22,6 +22,7 @@ import {
 import {capitalCase} from 'change-case'
 import {
 	createSerializer,
+	parseAsBoolean,
 	parseAsInteger,
 	parseAsString,
 	useQueryState,
@@ -83,6 +84,7 @@ export const serialize = createSerializer({
 	page: parseAsInteger.withDefault(1),
 	q: parseAsString,
 	redirectTo: parseAsString,
+	scan: parseAsBoolean,
 })
 
 export const ContactsActionSchema = z.object({

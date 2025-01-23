@@ -50,7 +50,7 @@ export function Navbar() {
 			secondaryText: '⌘K',
 			Icon: Search02Icon,
 			type: 'button' as const,
-			className: 'border bg-white',
+			className: 'border bg-white hover:border-primary hover:bg-white',
 		},
 		{
 			text: 'Events',

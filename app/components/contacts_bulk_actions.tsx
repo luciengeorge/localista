@@ -16,6 +16,7 @@ import {z} from 'zod'
 import {type action as sampleContactsAction} from '~/routes/api+/contacts+/sample'
 import {type loader as eventsLoader} from '~/routes/api+/events+/index'
 
+import {ScanLineIcon} from 'lucide-react'
 import {parseAsInteger, parseAsString, useQueryState} from 'nuqs'
 import {match} from 'ts-pattern'
 import {type action as contactsAction} from '~/routes/api+/contacts+/route'
@@ -116,6 +117,14 @@ export function ContactsBulkActions({
 								className="flex items-center gap-3"
 							>
 								<UserAdd02Icon className="size-4" /> Add contact manually
+							</Link>
+						</MenubarItem>
+						<MenubarItem className="cursor-pointer" asChild>
+							<Link
+								to={`/contacts/new${serialize({q, page, redirectTo, scan: true})}`}
+								className="flex items-center gap-3"
+							>
+								<ScanLineIcon className="size-4" /> Scan contact document
 							</Link>
 						</MenubarItem>
 						<MenubarItem

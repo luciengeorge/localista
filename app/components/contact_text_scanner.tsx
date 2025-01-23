@@ -1,5 +1,6 @@
 import {Camera01Icon} from '@hugeicons/react'
 import {ScanLineIcon} from 'lucide-react'
+import {parseAsBoolean, useQueryState} from 'nuqs'
 import pluralize from 'pluralize'
 import {useCallback, useEffect, useRef, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
@@ -34,6 +35,7 @@ export function ContactTextScanner({
 	const videoEl = useRef<HTMLVideoElement | null>(null)
 	const fullResVideoEl = useRef<HTMLVideoElement | null>(null)
 
+	const [scanMode, setScanMode] = useQueryState('scan', parseAsBoolean)
 	const [open, setOpen] = useState(false)
 	const [scanning, setScanning] = useState(false)
 	const [imageUrl, setImageUrl] = useState('')
@@ -125,6 +127,16 @@ export function ContactTextScanner({
 		},
 		[videoEl, fullResVideoEl],
 	)
+
+	useEffect(() => {
+		if (scanMode) {
+			setOpen(true)
+		}
+	}, [scanMode])
+
+	useEffect(() => {
+		setScanMode(open || null)
+	}, [open, setScanMode])
 
 	useEffect(() => {
 		const streamObj = stream.current
