@@ -28,7 +28,12 @@ import {
 } from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {LayoutGridIcon} from 'lucide-react'
-import {createSerializer, parseAsString, useQueryState} from 'nuqs'
+import {
+	createSerializer,
+	parseAsBoolean,
+	parseAsString,
+	useQueryState,
+} from 'nuqs'
 import {useCallback, useEffect, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {safeRedirect} from 'remix-utils/safe-redirect'
@@ -102,6 +107,7 @@ export const serialize = createSerializer({
 	detailsTab: parseAsString,
 	q: parseAsString,
 	redirectTo: parseAsString,
+	scan: parseAsBoolean,
 })
 
 export const handle = {
