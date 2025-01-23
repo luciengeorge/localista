@@ -7,6 +7,7 @@ import type {
 	VisibilityState,
 } from '@tanstack/react-table'
 import {
+    CrmEmail,
 	type CrmContact,
 	type CrmLead,
 	type CrmTelephone,
@@ -186,13 +187,11 @@ export function DropdownGuestCrm() {
 				cell: ({getValue}) => (
 					<CellRowWithTooltip
 						values={(
-							getValue() as Array<
-								Pick<MarketingMember | CrmLead | CrmContact, 'emails'>
-							>
-						).map(mailList =>
-							mailList.emails?.length && mailList.emails[0].email
-								? mailList.emails[0].email
-								: '',
+							getValue() as CrmEmail[]
+						).map(mailList => {
+							if (mailList.email) return mailList.email;
+							return '';
+							}
 						)}
 					/>
 				),

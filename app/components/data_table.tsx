@@ -159,17 +159,7 @@ export function DataTable<TData, TValue>({
 
 	let componentTableBody
 
-	if (table.getRowModel().rows?.length) {
-		componentTableBody = table.getRowModel().rows.map(row => (
-			<TableRow key={row.id} data-state={row.getIsSelected() && 'selected'}>
-				{row.getVisibleCells().map(cell => (
-					<TableCell key={cell.id}>
-						{flexRender(cell.column.columnDef.cell, cell.getContext())}
-					</TableCell>
-				))}
-			</TableRow>
-		))
-	} else if (isFetching) {
+	if (isFetching) {
 		componentTableBody = Array(15)
 			.fill(0)
 			.map((_, i) => (
@@ -181,6 +171,16 @@ export function DataTable<TData, TValue>({
 					))}
 				</TableRow>
 			))
+	} else if (table.getRowModel().rows?.length) {
+		componentTableBody = table.getRowModel().rows.map(row => (
+			<TableRow key={row.id} data-state={row.getIsSelected() && 'selected'}>
+				{row.getVisibleCells().map(cell => (
+					<TableCell key={cell.id}>
+						{flexRender(cell.column.columnDef.cell, cell.getContext())}
+					</TableCell>
+				))}
+			</TableRow>
+		))
 	} else {
 		componentTableBody = (
 			<TableRow>
