@@ -56,8 +56,6 @@ export function MiniguestFormFieldFieldset({
 		.filter(f => f.getFieldset().customFieldId.value !== undefined)
 		.map(f => f.getFieldset().customFieldId.value) as string[]
 
-	console.log({coreFields: Object.values(ContactCoreField)})
-
 	return (
 		<fieldset {...getFieldsetProps(config)}>
 			<div className="flex items-center justify-between">
