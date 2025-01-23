@@ -1,10 +1,11 @@
-import {useNavigation, useSearchParams} from '@remix-run/react'
-import {Loader2} from 'lucide-react'
+import {useMemo} from 'react'
+import {useNavigation} from '@remix-run/react'
 import {
 	type HUBSPOT_PROVIDER_NAME,
 	type SALESFORCE_PROVIDER_NAME,
 } from '~/components/provider_connection_form'
 import {Form} from './forms'
+import {Spinner} from './spinner'
 import {Button} from './ui/button'
 
 export const OauthSignin = ({
@@ -13,7 +14,13 @@ export const OauthSignin = ({
 	provider: typeof SALESFORCE_PROVIDER_NAME | typeof HUBSPOT_PROVIDER_NAME
 }) => {
 	const navigation = useNavigation()
-	const [searchParams] = useSearchParams()
+	const isLoading = useMemo(() => {
+		if (navigation.formAction === undefined) return false;
+		if (navigation.formAction.includes(provider) === false) return false;
+		if ((navigation.state as 'idle' | 'loading' | 'submitting') === 'idle') return false;
+
+		return true;
+	}, [navigation])
 
 	return (
 		<Form method="post" action={`/api/oauth/${provider}`}>
@@ -21,15 +28,10 @@ export const OauthSignin = ({
 				variant="default"
 				name="intent"
 				value="post"
-				disabled={
-					navigation.state !== 'idle' && searchParams.get('type') ? true : false
-				}
+				disabled={isLoading}
 				type="submit"
 			>
-				{navigation.state !== 'idle' &&
-					searchParams.get('type') === provider && (
-						<Loader2 className="animate-spin" />
-					)}
+				{<Spinner active={isLoading} className="text-black"/>}
 				Connect Your account
 			</Button>
 		</Form>
