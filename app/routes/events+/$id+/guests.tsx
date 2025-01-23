@@ -430,7 +430,7 @@ export default function Guests() {
 	const [currentTab] = useQueryState('tab', {
 		defaultValue: tabs[0].value,
 	})
-	const updateHiddenFieldsFetcher = useAsyncFetcher<typeof columnsAction>()
+	const fieldToggleFetcher = useAsyncFetcher<typeof columnsAction>()
 	const aboutTabAvailableFields = guestListFieldInfos.filter(
 		f => !['photoUrl', 'firstName', 'lastName', 'email'].includes(f.name),
 	)
@@ -448,9 +448,17 @@ export default function Guests() {
 		[crmViewCookieKey, crmViewMaxAge],
 	)
 
+	const [fieldTogglesLocked, setFieldTogglesLocked] = useState(false)
+	async function lockFieldToggles() {
+		setFieldTogglesLocked(true)
+		await new Promise(resolve => setTimeout(resolve, 250))
+		setFieldTogglesLocked(false)
+	}
+	const fieldToggleFetcherIdle = fieldToggleFetcher.state === 'idle'
 	async function handleFieldToggle(field: string) {
-		if (updateHiddenFieldsFetcher.state === 'idle') {
-			updateHiddenFieldsFetcher.submit(
+		if (!fieldTogglesLocked && fieldToggleFetcherIdle) {
+			lockFieldToggles()
+			fieldToggleFetcher.submit(
 				{field, csrf: csrfToken},
 				{
 					action: `/api/events/${event.id}/guests/guestlistFields`,
@@ -576,6 +584,7 @@ export default function Guests() {
 											asChild
 											key={`${field.name}-${field.custom ? 'custom' : 'base'}`}
 											className="flex items-center gap-x-3 w-full gap-3"
+											disabled={fieldTogglesLocked || !fieldToggleFetcherIdle}
 											onSelect={e => {
 												e.preventDefault()
 												handleFieldToggle(field.name)

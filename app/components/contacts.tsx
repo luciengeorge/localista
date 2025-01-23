@@ -74,34 +74,42 @@ export function Contacts({
 		key: TOGGLE_COLUMN_INTENT,
 	})
 
+	const [columnTogglesLocked, setColumnTogglesLocked] = useState(false)
+	async function lockColumnToggles() {
+		setColumnTogglesLocked(true)
+		await new Promise(resolve => setTimeout(resolve, 250))
+		setColumnTogglesLocked(false)
+	}
+
 	const handleOnClick = useCallback(
 		(event: Event) => {
 			event.preventDefault()
-			const element = event.target as HTMLButtonElement
-			const value = element.dataset.value as string
-			setSelectedColumns(prev => {
-				if (prev.includes(value)) {
-					const index = prev.indexOf(value)
-					prev.splice(index, 1)
+			if (!columnTogglesLocked && fetcher.state === 'idle') {
+				lockColumnToggles()
+				const element = event.target as HTMLButtonElement
+				const value = element.dataset.value as string
+				const newSelectedColumns = [...selectedColumns]
+				if (newSelectedColumns.includes(value)) {
+					const index = newSelectedColumns.indexOf(value)
+					newSelectedColumns.splice(index, 1)
 				} else {
-					prev.push(value)
+					newSelectedColumns.push(value)
 				}
-				return prev
-			})
-
-			fetcher.submit(
-				{
-					columns: selectedColumns,
-					intent: TOGGLE_COLUMN_INTENT,
-				},
-				{
-					method: 'POST',
-					encType: 'application/json',
-					action: '/contacts?index',
-				},
-			)
+				setSelectedColumns(newSelectedColumns)
+				fetcher.submit(
+					{
+						columns: selectedColumns,
+						intent: TOGGLE_COLUMN_INTENT,
+					},
+					{
+						method: 'POST',
+						encType: 'application/json',
+						action: '/contacts?index',
+					},
+				)
+			}
 		},
-		[fetcher, selectedColumns],
+		[columnTogglesLocked, fetcher, selectedColumns],
 	)
 
 	return (
@@ -142,6 +150,7 @@ export function Contacts({
 								<DropdownMenuItem
 									asChild
 									key={column}
+									disabled={columnTogglesLocked || fetcher.state !== 'idle'}
 									className="flex items-center gap-x-3 w-full gap-3"
 									onSelect={handleOnClick}
 								>
