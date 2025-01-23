@@ -564,30 +564,30 @@ export default function Guests() {
 
 								<DropdownMenuContent
 									align="end"
-									className="max-h-96 overflow-y-auto"
+									className="max-h-96 overflow-y-auto max-w-xs"
 								>
 									<DropdownMenuLabel>Toggle field visibility</DropdownMenuLabel>
 									<p className="text-xs px-2">
-										Change which fields appear when viewing a guest
+										Control which fields appear when viewing a guest
 									</p>
 									<DropdownMenuSeparator />
 									{aboutTabAvailableFields.map(field => (
 										<DropdownMenuItem
 											asChild
 											key={`${field.name}-${field.custom ? 'custom' : 'base'}`}
-											className="justify-between w-full gap-3"
+											className="flex items-center gap-x-3 w-full gap-3"
 											onSelect={e => {
 												e.preventDefault()
 												handleFieldToggle(field.name)
 											}}
 										>
 											<button type="button" data-value={field.name}>
-												{capitalCase(field.name)}
 												{field.hidden ? (
 													<ViewOffIcon className="size-4" />
 												) : (
 													<ViewIcon className="size-4 text-primary" />
 												)}
+												{capitalCase(field.name)}
 											</button>
 										</DropdownMenuItem>
 									))}
