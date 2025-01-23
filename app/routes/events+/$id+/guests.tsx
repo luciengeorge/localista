@@ -559,14 +559,17 @@ export default function Guests() {
 											</Button>
 										</DropdownMenuTrigger>
 									</TooltipTrigger>
-									<TooltipContent>Change row visibility</TooltipContent>
+									<TooltipContent>Change field visibility</TooltipContent>
 								</Tooltip>
 
 								<DropdownMenuContent
 									align="end"
 									className="max-h-96 overflow-y-auto"
 								>
-									<DropdownMenuLabel>Toggle rows</DropdownMenuLabel>
+									<DropdownMenuLabel>Toggle field visibility</DropdownMenuLabel>
+									<p className="text-xs px-2">
+										Change which fields appear when viewing a guest
+									</p>
 									<DropdownMenuSeparator />
 									{aboutTabAvailableFields.map(field => (
 										<DropdownMenuItem
