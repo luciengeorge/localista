@@ -20,12 +20,7 @@ import {
 } from '~/components/ui/dialog'
 import Link from '~/components/ui/link.tsx'
 import {Tabs, TabsContent, TabsList, TabsTrigger} from '~/components/ui/tabs'
-import {
-	Tooltip,
-	TooltipContent,
-	TooltipProvider,
-	TooltipTrigger,
-} from '~/components/ui/tooltip'
+import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
 import {type action as createStepAction} from '~/routes/api+/registration_forms+/$id.steps+/route.tsx'
 import {requireUser} from '~/utils/auth.server'
@@ -245,55 +240,54 @@ export default function ConfigBase() {
 										{form.steps.length > 1 ? ` - ${step.number}` : ''}
 									</TabsTrigger>
 								))}
-								<TooltipProvider>
-									<Tooltip>
-										<TooltipTrigger>
-											<Dialog
-												open={createFormOpen}
-												onOpenChange={setCreateFormOpen}
-											>
-												<DialogTrigger>
+
+								<Tooltip>
+									<TooltipTrigger>
+										<Dialog
+											open={createFormOpen}
+											onOpenChange={setCreateFormOpen}
+										>
+											<DialogTrigger>
+												<Button
+													type="button"
+													variant="ghost"
+													className="text-muted hover:text-primary hover:bg-secondary-100"
+													onClick={() => setCreateFormOpen(true)}
+												>
+													<span className="sr-only">Add Step</span>
+													<PlusSignIcon className="size-6" />
+												</Button>
+											</DialogTrigger>
+											<DialogContent>
+												<DialogTitle>Add a new step</DialogTitle>
+												<createStepFetcher.Form
+													ref={createStepFormRef}
+													action={`/api/registration_forms/${form.id}/steps`}
+													method="POST"
+												>
+													<AuthenticityTokenInput />
+													<HoneypotInputs />
+													<Field
+														labelProps={{children: 'Title'}}
+														inputProps={{name: 'title'}}
+													/>
+													<Field
+														labelProps={{children: 'Sub-Title'}}
+														inputProps={{name: 'subTitle'}}
+													/>
 													<Button
 														type="button"
-														variant="ghost"
-														className="text-muted hover:text-primary hover:bg-secondary-100"
-														onClick={() => setCreateFormOpen(true)}
+														disabled={createStepFetcher.state !== 'idle'}
+														onClick={createStep}
 													>
-														<span className="sr-only">Add Step</span>
-														<PlusSignIcon className="size-6" />
+														Add Step
 													</Button>
-												</DialogTrigger>
-												<DialogContent>
-													<DialogTitle>Add a new step</DialogTitle>
-													<createStepFetcher.Form
-														ref={createStepFormRef}
-														action={`/api/registration_forms/${form.id}/steps`}
-														method="POST"
-													>
-														<AuthenticityTokenInput />
-														<HoneypotInputs />
-														<Field
-															labelProps={{children: 'Title'}}
-															inputProps={{name: 'title'}}
-														/>
-														<Field
-															labelProps={{children: 'Sub-Title'}}
-															inputProps={{name: 'subTitle'}}
-														/>
-														<Button
-															type="button"
-															disabled={createStepFetcher.state !== 'idle'}
-															onClick={createStep}
-														>
-															Add Step
-														</Button>
-													</createStepFetcher.Form>
-												</DialogContent>
-											</Dialog>
-										</TooltipTrigger>
-										<TooltipContent>Add a new step</TooltipContent>
-									</Tooltip>
-								</TooltipProvider>
+												</createStepFetcher.Form>
+											</DialogContent>
+										</Dialog>
+									</TooltipTrigger>
+									<TooltipContent>Add a new step</TooltipContent>
+								</Tooltip>
 							</>
 						) : null}
 					</TabsList>
