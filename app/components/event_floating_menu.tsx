@@ -145,14 +145,14 @@ export function EventFloatingMenu({
 							<MenubarMenu>
 								<MenubarTrigger asChild disabled={guestCount === 0}>
 									<Link
-										to={`/events/${eventId}/dashboard`}
+										to={`/events/${eventId}/analytics`}
 										prefetch="intent"
 										className={cn(
 											'px-3 py-1 flex flex-col items-center justify-center gap-1 text-center cursor-pointer border rounded-sm border-transparent relative w-full',
 											{
 												'cursor-not-allowed !opacity-50': guestCount === 0,
 												'after:bg-primary after:absolute after:-bottom-1 after:inset-x-0 after:h-1 after:rounded-full':
-													pathname.includes('/dashboard'),
+													pathname.includes('/analytics'),
 											},
 										)}
 									>
