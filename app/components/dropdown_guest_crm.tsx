@@ -7,7 +7,7 @@ import type {
 	VisibilityState,
 } from '@tanstack/react-table'
 import {
-    CrmEmail,
+    type CrmEmail,
 	type CrmContact,
 	type CrmLead,
 	type CrmTelephone,
