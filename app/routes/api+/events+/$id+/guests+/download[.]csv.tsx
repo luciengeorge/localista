@@ -1,7 +1,7 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {CustomFieldDataType, WorkshopType} from '@prisma/client'
+import {CustomFieldDataType, type Prisma, WorkshopType} from '@prisma/client'
 import {type ActionFunctionArgs} from '@remix-run/node'
-import {snakeCase} from 'change-case'
+import {capitalCase, snakeCase} from 'change-case'
 import currency from 'currency.js'
 import {differenceInSeconds, format} from 'date-fns'
 import {parsePhoneNumber} from 'react-phone-number-input'
@@ -11,7 +11,12 @@ import {requireUser} from '~/utils/auth.server'
 import {getSymbol} from '~/utils/currencies'
 import {parseCustomFieldData} from '~/utils/custom_field/custom_field'
 import {prisma} from '~/utils/db.server'
+import {getGuestlistFieldInfos} from '~/utils/guests.server'
 import {parseDate, secondsToDhms} from '~/utils/misc'
+
+type ContactSelect = {
+	[K in keyof Prisma.ContactSelect]?: boolean
+}
 
 export async function loader({request, params}: ActionFunctionArgs) {
 	const {client} = await requireUser(request)
@@ -29,9 +34,30 @@ export async function loader({request, params}: ActionFunctionArgs) {
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
 
+	const guestListFieldInfos = await getGuestlistFieldInfos(eventId)
+	const visibleContactFields = guestListFieldInfos
+		.filter(
+			field => !field.custom && !field.hidden && field.name !== 'photoUrl',
+		)
+		.map(field => field.name)
+	const visibleCustomFields = guestListFieldInfos
+		.filter(field => field.custom && !field.hidden)
+		.map(field => field.name)
+
+	const selectedContactFields: ContactSelect = visibleContactFields.reduce(
+		(acc, field) => ({
+			...acc,
+			[field]: true,
+		}),
+		{},
+	)
+
 	const customFields = await prisma.customField.findMany({
 		where: {
 			clientId: client.id,
+			name: {
+				in: visibleCustomFields,
+			},
 		},
 		select: {
 			id: true,
@@ -57,11 +83,7 @@ export async function loader({request, params}: ActionFunctionArgs) {
 			notes: true,
 			contact: {
 				select: {
-					email: true,
-					firstName: true,
-					lastName: true,
-					phone: true,
-					instagramHandle: true,
+					...selectedContactFields,
 					contactCustomFields: {
 						select: {
 							id: true,
@@ -95,11 +117,9 @@ export async function loader({request, params}: ActionFunctionArgs) {
 		const values = [
 			`${process.env.NODE_ENV === 'production' ? PROD_DOMAIN : 'http://localhost:3000'}/events/${eventId}/guests/${guest.id}`,
 			guest.rsvp,
-			guest.contact.email,
-			guest.contact.firstName,
-			guest.contact.lastName,
-			guest.contact.phone,
-			guest.contact.instagramHandle,
+			...visibleContactFields.map(
+				field => guest.contact[field as keyof typeof guest.contact],
+			),
 			guest.rsvpedAt ? format(guest.rsvpedAt, 'yyyy-MM-dd HH:mm:ss') : '',
 			guest.notes,
 			format(guest.createdAt, 'yyyy-MM-dd HH:mm:ss'),
@@ -191,11 +211,7 @@ export async function loader({request, params}: ActionFunctionArgs) {
 	const headers = [
 		'Profile',
 		'RSVP',
-		'Email',
-		'First Name',
-		'Last Name',
-		'Phone',
-		'Instagram Handle',
+		...visibleContactFields.map(field => capitalCase(field)),
 		'RSVPed At',
 		'Notes',
 		'Created At',
