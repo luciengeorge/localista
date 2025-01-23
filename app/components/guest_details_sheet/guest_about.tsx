@@ -86,11 +86,11 @@ export function GuestAbout({
 						<dl className="space-y-8 sm:space-y-0 sm:divide-y sm:divide-gray-200">
 							<div className="sm:flex sm:px-6 sm:py-5 items-center">
 								<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
-									Rating
+									Lead Score
 								</dt>
 								<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center sm:justify-end">
 									<RatingInput
-										value={guest?.rating?.toString() ?? '0'}
+										value={guest?.rating?.toString() ?? undefined}
 										viewOnly
 									/>
 								</dd>

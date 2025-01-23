@@ -182,12 +182,6 @@ export default function GuestDetails() {
 						</SheetTitle>
 					</div>
 					<div className="flex md:flex-col items-center gap-x-2">
-						<img
-							src={guest?.qrCodeUrl}
-							alt="Guest QR code"
-							loading="lazy"
-							className="size-16 md:size-32 order-2 md:order-1"
-						/>
 						<Link
 							to={`/events/${guest.eventId}/workshops/${session.workshopId}/sessions/${session.id}/guests/${guest.id}/edit${serialize(
 								{

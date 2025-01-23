@@ -4,7 +4,7 @@ import {cn} from '~/utils/misc'
 import {Label} from './label'
 
 type RatingInputProps = React.InputHTMLAttributes<HTMLInputElement> & {
-	value?: string
+	value?: string | undefined
 	onValueChange?: (value: string) => void
 	label?: string
 	inline?: boolean
@@ -19,8 +19,8 @@ export default function RatingInput({
 	viewOnly,
 	...props
 }: RatingInputProps) {
-	const [internalValue, setInternalValue] = useState(
-		externalValue ?? (props.defaultValue as string | undefined) ?? '0',
+	const [internalValue, setInternalValue] = useState<string | undefined>(
+		externalValue ?? (props.defaultValue as string | undefined),
 	)
 
 	const currentValue = externalValue ?? internalValue
@@ -36,7 +36,7 @@ export default function RatingInput({
 			className={cn('flex flex-col gap-y-4', {'mb-6': !inline && !viewOnly})}
 		>
 			{!inline && !viewOnly ? (
-				<Label htmlFor={props.name}>{label ?? 'Rating'}</Label>
+				<Label htmlFor={props.name}>{label ?? 'Lead Score'}</Label>
 			) : null}
 			<div className="flex items-center gap-x-2">
 				{[1, 2, 3, 4, 5].map(rating => (
@@ -47,8 +47,9 @@ export default function RatingInput({
 						onClick={() => handleStarClick(rating)}
 						onMouseEnter={() => setHoveredValue(rating)}
 						onMouseLeave={() => setHoveredValue(null)}
+						className={cn({'opacity-25': !currentValue && !hoveredValue})}
 					>
-						{rating <= parseInt(currentValue) ? (
+						{rating <= parseInt(currentValue ?? '0') ? (
 							<StarIcon
 								className={cn(
 									'fill-primary',

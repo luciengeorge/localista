@@ -135,7 +135,7 @@ export function MiniGuestFormForm({
 								errors={fields.title.errors}
 							/>
 							<SwitchField
-								labelProps={{children: 'Show Rating'}}
+								labelProps={{children: 'Show Lead Score'}}
 								inputProps={getInputProps(fields.showRating, {type: 'hidden'})}
 							/>
 							<ul className="space-y-3">

@@ -70,7 +70,7 @@ export function MiniGuestForm({
 	}
 
 	const ratingFetcher = useAsyncFetcher<typeof ratingAction>()
-	const [rating, setRating] = useState(guestRating?.toString() ?? '0')
+	const [rating, setRating] = useState(guestRating?.toString())
 	const csrfToken = useAuthenticityToken()
 	const editSubmit = useCallback(
 		async function () {

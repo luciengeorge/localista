@@ -104,7 +104,7 @@ export function GuestTemplatePreview() {
 								</div>
 							</div>
 
-							<SheetContent side="bottom" className="lg:hidden rounded-t-3xl">
+							<SheetContent side="bottom" className="lg:hidden">
 								<SheetHeader className="mb-6">
 									<SheetTitle className="flex items-app/components/selected_campaign_guest.tsxcenter gap-3">
 										<ContactAvatar contact={contact} className="size-14" />

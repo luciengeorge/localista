@@ -59,7 +59,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 
 		return await getData({
 			status: 'success',
-			toast: {description: 'Rating updated'},
+			toast: {description: 'Lead Score updated'},
 		})
 	} catch (error) {
 		if (error instanceof Response) throw error
@@ -67,7 +67,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 		return await getData({
 			status: 'error',
 			toast: {
-				description: 'Something went while updating rating',
+				description: 'Something went while updating Lead Score',
 			},
 		})
 	}

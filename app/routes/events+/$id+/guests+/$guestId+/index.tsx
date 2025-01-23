@@ -212,12 +212,6 @@ export default function GuestPane() {
 						</SheetTitle>
 					</div>
 					<div className="flex md:flex-col items-center gap-x-2">
-						<img
-							src={guest?.qrCodeUrl}
-							alt="Guest QR code"
-							loading="lazy"
-							className="size-16 md:size-32 order-2 md:order-1"
-						/>
 						<Link
 							to={`/events/${eventId}/guests/${guest.id}/edit${serialize({
 								detailsTab: currentTab,
