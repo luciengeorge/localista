@@ -6,7 +6,7 @@ import {
 } from '~/components/provider_connection_form'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
-import {unified} from '~/utils/unified'
+import {unified} from '~/utils/unified.server'
 
 export async function loader({request, params}: LoaderFunctionArgs) {
 	try {
