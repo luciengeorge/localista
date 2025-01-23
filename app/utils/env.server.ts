@@ -5,6 +5,7 @@ export const schema = z.object({
 	UNIFIED_API_TOKEN: z.string(),
 	UNIFIED_WORKSPACE_ID: z.string(),
 	DATABASE_URL: z.string(),
+	DOMAIN: z.string(),
 	DIRECT_URL: z.string(),
 	TOAST_SECRET: z.string(),
 	SESSION_SECRET: z.string(),
