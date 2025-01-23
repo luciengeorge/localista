@@ -28,6 +28,7 @@ import {prisma} from '~/utils/db.server'
 
 import {WorkshopType} from '@prisma/client'
 import {parseAsString, useQueryState} from 'nuqs'
+import pluralize from 'pluralize'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {z} from 'zod'
 import {ConfirmDialog} from '~/components/confirm_dialog'
@@ -252,7 +253,18 @@ export default function Workshops() {
 								<AccordionItem key={workshop.id} value={workshop.id}>
 									<AccordionTrigger className="px-0">
 										<div className="flex w-full items-center justify-between">
-											<p className="text-lg font-heading">{workshop.title}</p>
+											<div className="flex items-baseline gap-3">
+												<p className="text-lg font-heading">{workshop.title}</p>
+												<span className="text-muted-foreground">
+													{workshop.sessions.length === 0
+														? 'No sessions'
+														: pluralize(
+																'session',
+																workshop.sessions.length,
+																true,
+															)}
+												</span>
+											</div>
 
 											<Tooltip>
 												<TooltipTrigger>
