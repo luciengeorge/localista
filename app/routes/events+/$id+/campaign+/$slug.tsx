@@ -25,6 +25,7 @@ import campaignFormStylesheetUrl from '~/assets/stylesheets/campaigns/form.css?u
 import {EmailTemplate} from '~/components/email_template'
 import {upsertCommunicationTask} from '~/tasks/upsert_communication_task'
 import {setAppsignalError} from '~/utils/appsignal.server'
+import {chunk} from '~/utils/array'
 import {requireUser} from '~/utils/auth.server'
 import {
 	channelKey,
@@ -36,7 +37,7 @@ import {
 import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
-import {chunk, cn} from '~/utils/misc'
+import {cn} from '~/utils/misc'
 import {TRIGGER_BATCH_SIZE_LIMIT} from '~/utils/trigger.server'
 
 export const sampleData = {
