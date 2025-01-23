@@ -1,5 +1,5 @@
-import {useMemo} from 'react'
 import {useNavigation} from '@remix-run/react'
+import {useMemo} from 'react'
 import {
 	type HUBSPOT_PROVIDER_NAME,
 	type SALESFORCE_PROVIDER_NAME,
@@ -15,11 +15,12 @@ export const OauthSignin = ({
 }) => {
 	const navigation = useNavigation()
 	const isLoading = useMemo(() => {
-		if (navigation.formAction === undefined) return false;
-		if (navigation.formAction.includes(provider) === false) return false;
-		if ((navigation.state as 'idle' | 'loading' | 'submitting') === 'idle') return false;
+		if (navigation.formAction === undefined) return false
+		if (navigation.formAction.includes(provider) === false) return false
+		if ((navigation.state as 'idle' | 'loading' | 'submitting') === 'idle')
+			return false
 
-		return true;
+		return true
 	}, [navigation])
 
 	return (
@@ -31,7 +32,7 @@ export const OauthSignin = ({
 				disabled={isLoading}
 				type="submit"
 			>
-				{<Spinner active={isLoading} className="text-black"/>}
+				{<Spinner active={isLoading} className="text-black" />}
 				Connect Your account
 			</Button>
 		</Form>
