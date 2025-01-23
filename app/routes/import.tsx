@@ -4,7 +4,7 @@ import {
 	useForm,
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {Channel, type CustomFieldDataType} from '@prisma/client'
+import {Channel, Rsvp, type CustomFieldDataType} from '@prisma/client'
 import {
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
@@ -260,6 +260,7 @@ export async function action({request}: ActionFunctionArgs) {
 				contacts: parsedContacts.data,
 				redirectTo: data.redirectTo,
 				eventId: !event ? undefined : data.eventId,
+				rsvpAuto: data.rsvpAuto,
 			}
 		}),
 		async: true,
@@ -277,7 +278,7 @@ export async function action({request}: ActionFunctionArgs) {
 		)
 	}
 
-	const {contacts, redirectTo, eventId} = submission.value
+	const {contacts, redirectTo, rsvpAuto, eventId} = submission.value
 	const imagesToUpload = new Array<z.infer<typeof ImageToUploadSchema>>()
 	const upsertCustomFieldsArgs = new Array<UpsertCustomFieldArgs>()
 	const tagsToUpsert = new Array<UpsertContactTagsTaskProps>()
@@ -355,11 +356,13 @@ export async function action({request}: ActionFunctionArgs) {
 							eventId,
 							contactId: dbContact.id,
 							channel: Channel.EMAIL,
+							...(rsvpAuto ? {rsvp: Rsvp.YES} : {}),
 						},
 						update: {
 							eventId,
 							contactId: dbContact.id,
 							channel: Channel.EMAIL,
+							...(rsvpAuto ? {rsvp: 'YES'} : {}),
 						},
 					})
 				}
