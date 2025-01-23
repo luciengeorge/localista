@@ -50,6 +50,7 @@ export function Navbar() {
 			secondaryText: '⌘K',
 			Icon: Search02Icon,
 			type: 'button' as const,
+			className: 'border bg-white',
 		},
 		{
 			text: 'Events',
@@ -207,7 +208,10 @@ export function Navbar() {
 												<SidebarMenuButton
 													onClick={() => setOpen(prev => !prev)}
 													tooltip="Search anything ⌘K"
-													className="bg-secondary-100 text-secondary-500 uppercase"
+													className={cn(
+														'bg-secondary-100 text-secondary-500 uppercase',
+														item.className,
+													)}
 												>
 													<item.Icon />
 													<div className="flex items-center justify-between grow">

@@ -133,7 +133,7 @@ export function Contacts({
 							align="end"
 							className="max-h-96 overflow-y-auto max-w-xs"
 						>
-							<DropdownMenuLabel>Toggle columns</DropdownMenuLabel>
+							<DropdownMenuLabel>Toggle column visibility</DropdownMenuLabel>
 							<p className="text-xs px-2">
 								Control which columns appear on the table
 							</p>
