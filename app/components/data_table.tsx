@@ -1,10 +1,10 @@
 import {  type Dispatch, type SetStateAction, useEffect } from "react"
 import {
-	ColumnDef,
 	flexRender,
 	getCoreRowModel,
 	getSortedRowModel,
 	useReactTable,
+	type ColumnDef,
 	type VisibilityState,
 	type Column,
 	type RowSelectionState,
@@ -44,7 +44,7 @@ interface DataTableProps<TData, TValue> {
 	columns: ColumnDef<TData, TValue>[]
 	data: TData[]
 	isFetching: boolean
-	onSubmited?: boolean;
+	onSubmitted?: boolean;
 	pagination?: PaginationState,
 	columnVisibility?: VisibilityState
 	rowSelected?: RowSelectionState
@@ -115,7 +115,7 @@ export function DataTable<TData, TValue>({
 	isFetching,
 	rowSelected,
 	pagination,
-	onSubmited,
+	onSubmitted,
 	onPaginationChange,
 	onRowSelectionChange,
 	onColumnVisibilityChange,
@@ -167,13 +167,15 @@ export function DataTable<TData, TValue>({
 
 	useEffect(() => {
 		table.toggleAllPageRowsSelected(false);
+		// eslint-disable-next-line
 	}, [pagination]);
 
 	useEffect(() => {
-		if (onSubmited) {
+		if (onSubmitted) {
 			table.toggleAllPageRowsSelected(false);
 		}
-	}, [onSubmited])
+		// eslint-disable-next-line
+	}, [onSubmitted])
 
 	return (
 		<>
