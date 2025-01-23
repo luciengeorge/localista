@@ -1,5 +1,6 @@
 import {Links, Meta, Scripts, ScrollRestoration} from '@remix-run/react'
 import {Toaster} from 'sonner'
+import {useIsMobile} from '~/hooks/use_mobile'
 import {useNonce} from '~/providers/nonce_provider'
 import {cn} from '~/utils/misc'
 import {GlobalLoading} from './global_loading'
@@ -18,6 +19,7 @@ export function Document({
 	fontStyleTagContents,
 }: DocumentProps) {
 	const nonce = useNonce()
+	const isMobile = useIsMobile()
 
 	return (
 		<html lang="en">
@@ -26,7 +28,7 @@ export function Document({
 				<meta
 					name="viewport"
 					property="viewport"
-					content="width=device-width, initial-scale=1, shrink-to-fit=no"
+					content={`width=device-width, initial-scale=1${isMobile ? ', maximum-scale=1, minimum-scale=1, height=device-height' : ''}`}
 				/>
 				<Meta />
 				<Links />

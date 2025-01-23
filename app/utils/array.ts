@@ -28,3 +28,9 @@ export function getDuplicates<T>(array: T[]): T[] {
 export function toSentence(array: string[]): string {
 	return array.join(', ').replace(/, ([^,]*)$/, ' and $1')
 }
+
+export function chunk<T>(arr: Array<T>, size: number = 50) {
+	return Array.from({length: Math.ceil(arr.length / size)}, (_v, i) =>
+		arr.slice(i * size, i * size + size),
+	)
+}

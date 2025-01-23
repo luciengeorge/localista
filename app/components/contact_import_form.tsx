@@ -13,7 +13,7 @@ import {z} from 'zod'
 import {MatchesSchema, RowsSchema, type action} from '~/routes/import'
 import {type CsvParserResult} from '~/utils/csv/schemas'
 import {useIsPending} from '~/utils/misc'
-import {ErrorList, Field} from './forms'
+import {CheckboxField, ErrorList, Field} from './forms'
 import {ImportContactTable} from './import_contact_table'
 import {InputErrorWrapper} from './input_error_wrapper'
 import {Spinner} from './spinner'
@@ -41,6 +41,7 @@ export const ImportContactSchema = z.object({
 	redirectTo: z.string().optional().nullable(),
 	eventId: z.string().optional(),
 	ignoredColumns: z.array(z.string()),
+	rsvpAuto: z.boolean().optional().default(false),
 })
 
 export type MatchesControl = {
@@ -124,6 +125,19 @@ export function ContactImportForm({
 					errorWrapperClassName="min-h-0 !p-0"
 					showClearButton={false}
 				/>
+				{eventId ? (
+					<CheckboxField
+						buttonProps={{
+							...getInputProps(fields.rsvpAuto, {type: 'checkbox'}),
+						}}
+						labelProps={{
+							htmlFor: fields.rsvpAuto.id,
+							children:
+								'Would like to automatically mark these guests as going?',
+						}}
+						errors={fields.rsvpAuto.errors}
+					/>
+				) : null}
 				<InputErrorWrapper>
 					<ErrorList errors={form.errors} />
 				</InputErrorWrapper>

@@ -69,6 +69,7 @@ import {type action as checkInAction} from '~/routes/api+/guests+/check-in'
 import {ContactForm} from '~/routes/contacts+/__contact_form'
 import {upsertCommunicationTask} from '~/tasks/upsert_communication_task'
 import {setAppsignalError} from '~/utils/appsignal.server'
+import {chunk} from '~/utils/array'
 import {requireUser} from '~/utils/auth.server'
 import {
 	CRM_VIEW_COOKIE_KEY,
@@ -83,7 +84,7 @@ import {
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {getGuestlistFieldInfos, getGuests} from '~/utils/guests.server'
-import {chunk, cn} from '~/utils/misc'
+import {cn} from '~/utils/misc'
 import {TRIGGER_BATCH_SIZE_LIMIT} from '~/utils/trigger.server'
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
