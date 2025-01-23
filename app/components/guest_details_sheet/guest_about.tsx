@@ -20,6 +20,7 @@ import {serialize, TabsSchema} from '~/routes/events+/$id+/guests'
 import {type LoaderReturnType as GuestLoaderReturnType} from '~/routes/events+/$id+/guests+/$guestId+'
 import {type getGuestlistFieldInfos} from '~/utils/guests.server'
 import {cn, formatDate} from '~/utils/misc'
+import RatingInput from '../rating_input'
 
 interface GuestAboutProps {
 	guest: LoaderReturnType['data']['guest'] | undefined
@@ -83,6 +84,18 @@ export function GuestAbout({
 				<div className="flex flex-col gap-y-2">
 					<div className="py-5 sm:px-0 sm:py-0">
 						<dl className="space-y-8 sm:space-y-0 sm:divide-y sm:divide-gray-200">
+							<div className="sm:flex sm:px-6 sm:py-5 items-center">
+								<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
+									Rating
+								</dt>
+								<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center sm:justify-end">
+									<RatingInput
+										value={guest?.rating?.toString() ?? '0'}
+										viewOnly
+									/>
+								</dd>
+							</div>
+
 							{isFieldVisible('email') ? (
 								<div className="sm:flex sm:px-6 sm:py-5 items-center">
 									<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">

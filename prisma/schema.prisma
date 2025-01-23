@@ -220,7 +220,6 @@ model Contact {
   client          Client  @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   clientId        String
   igsid           String?
-  rating          Int?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -498,6 +497,7 @@ model MiniGuestForm {
   eventId String
   event   Event                @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   fields  MiniGuestFormField[]
+  showRating Boolean @default(true)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -546,6 +546,7 @@ model Guest {
   rsvpedAt  DateTime?
   token     String    @unique @default(cuid())
   notes     String?
+  rating    Int?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now()) @updatedAt
@@ -860,7 +861,6 @@ enum ContactCoreField {
   DESCRIPTION
   PHONE
   INSTAGRAM_HANDLE
-  RATING
 }
 
 enum WorkshopType {

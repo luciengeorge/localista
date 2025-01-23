@@ -79,6 +79,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			id: true,
 			eventId: true,
 			notes: true,
+			rating: true,
 			contact: {
 				omit: {createdAt: true, updatedAt: true, clientId: true},
 				include: {
@@ -291,6 +292,8 @@ export default function GuestPane() {
 							? miniGuestForms.map(miniGuestForm => (
 									<MiniGuestForm
 										key={miniGuestForm.id}
+										guestId={guest.id}
+										guestRating={guest.rating ?? undefined}
 										miniGuestFormId={miniGuestForm.id}
 										contactId={guest?.contact.id}
 										setExistingForm={setExistingForm}
@@ -303,6 +306,7 @@ export default function GuestPane() {
 			<MiniGuestFormForm
 				existingForm={existingForm}
 				onClose={() => {
+					setExistingForm(null)
 					navigate(
 						serialize({
 							tab,

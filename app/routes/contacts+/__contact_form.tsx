@@ -44,7 +44,6 @@ import {GuestPlusOneForm} from '~/components/guest_plus_one_form'
 import {InputErrorWrapper} from '~/components/input_error_wrapper'
 import {Label} from '~/components/label'
 import {PhoneInput} from '~/components/phone_input'
-import RatingInput from '~/components/rating_input'
 import {Spinner} from '~/components/spinner'
 import {Button} from '~/components/ui/button'
 import {Separator} from '~/components/ui/separator'
@@ -473,7 +472,6 @@ export function ContactForm({
 			lastName: contact?.lastName,
 			birthdate: contact?.birthdate ? formatDateString(contact.birthdate) : '',
 			description: contact?.description,
-			rating: contact?.rating,
 			phone: contact?.phone,
 			instagramHandle: contact?.instagramHandle?.startsWith('@')
 				? contact.instagramHandle.substring(1)
@@ -848,11 +846,6 @@ export function ContactForm({
 										children: 'Bio',
 									}}
 									errors={fields.description.errors}
-								/>
-							)}
-							{isFieldHidden(guestListFieldInfos, fields.rating.name) ? null : (
-								<RatingInput
-									{...getInputProps(fields.rating, {type: 'number'})}
 								/>
 							)}
 							{customFieldsFieldList.length > 0 ? (

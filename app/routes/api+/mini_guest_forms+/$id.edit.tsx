@@ -35,6 +35,7 @@ export const MiniGuestFormSchema = z.object({
 	fields: z
 		.array(MiniGuestFormFieldSchema)
 		.min(1, 'At least one field is required'),
+	showRating: z.string().transform(val => val === 'on'),
 })
 
 export async function loader({request}: LoaderFunctionArgs) {
@@ -135,7 +136,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 		)
 	}
 
-	const {title, eventId, fields} = submission.value
+	const {title, showRating, eventId, fields} = submission.value
 
 	try {
 		await prisma.$transaction(async tx => {
@@ -145,6 +146,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 				},
 				data: {
 					title,
+					showRating,
 					eventId,
 				},
 			})
