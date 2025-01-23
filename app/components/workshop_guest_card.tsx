@@ -1,7 +1,7 @@
 import {CheckmarkCircle01Icon, MultiplicationSignIcon} from '@hugeicons/react'
 import {Link} from '@remix-run/react'
 import {ContactAvatar} from '~/components/contact_avatar'
-import {type loader as sessionLoader} from '~/routes/events+/$id+/workshops+/$workshopId+/sessions.$sessionId+/route'
+import {type loader as sessionLoader} from '~/routes/events+/$id+/workshops+/$workshopId+/sessions+/$sessionId+/route'
 import {cn} from '~/utils/misc'
 import {Button} from './ui/button'
 import {Card, CardContent, CardHeader} from './ui/card'

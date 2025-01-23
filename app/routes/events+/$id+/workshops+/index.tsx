@@ -98,7 +98,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			},
 		},
 	})
-	console.log('event', event)
 	invariantResponse(event, 'Event not found', {status: 404})
 
 	const clientUsers = await prisma.user.findMany({
