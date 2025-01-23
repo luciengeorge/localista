@@ -1,15 +1,15 @@
 import {UserAdd01Icon} from '@hugeicons/react'
 import {useFetcher, useLoaderData} from '@remix-run/react'
 import type {
-	VisibilityState,
 	ColumnDef,
 	PaginationState,
 	RowSelectionState,
+	VisibilityState,
 } from '@tanstack/react-table'
 import {
-  type CrmTelephone,
 	type CrmContact,
 	type CrmLead,
+	type CrmTelephone,
 	type MarketingMember,
 } from '@unified-api/typescript-sdk/sdk/models/shared'
 import {Loader2} from 'lucide-react'
@@ -22,9 +22,9 @@ import {
 	useState,
 } from 'react'
 import type {loader} from '~/routes/api+/oauth+/campaigns'
+import type {action} from '~/routes/api+/oauth+/contact'
 import type {loader as listUnifiedModules} from '~/routes/api+/oauth+/list.($module)'
 import type {loader as loaderGuestRoute} from '~/routes/events+/$id+/guests'
-import type {action} from '~/routes/api+/oauth+/contact'
 import {Checkbox} from './checkbox'
 import {CellHeaderSortable, CellRowWithTooltip, DataTable} from './data_table'
 import {SALESFORCE_PROVIDER_NAME} from './provider_connection_form'
@@ -93,8 +93,8 @@ export function DropdownGuestCrm() {
 							(table.getIsSomePageRowsSelected() && 'indeterminate')
 						}
 						onCheckedChange={() => {
-							if (!fetcherDataTable.data) return;
-							if (Array.isArray(fetcherDataTable.data) === false) return;
+							if (!fetcherDataTable.data) return
+							if (Array.isArray(fetcherDataTable.data) === false) return
 
 							const newRowSelected = fetcherDataTable.data.reduce(
 								(prev, next, index) => {
@@ -185,17 +185,27 @@ export function DropdownGuestCrm() {
 				header: ({column}) => <div className="capitalize">{column.id}</div>,
 				cell: ({getValue}) => (
 					<CellRowWithTooltip
-						values={(getValue() as Array<Pick<MarketingMember | CrmLead | CrmContact, 'emails'>>).map(mailList => mailList.emails?.length && mailList.emails[0].email ? mailList.emails[0].email : '')}
+						values={(
+							getValue() as Array<
+								Pick<MarketingMember | CrmLead | CrmContact, 'emails'>
+							>
+						).map(mailList =>
+							mailList.emails?.length && mailList.emails[0].email
+								? mailList.emails[0].email
+								: '',
+						)}
 					/>
 				),
 			},
 			{
 				accessorKey: 'telephones',
-				accessorFn: row => 'telephones' in row ? row.telephones : [],
+				accessorFn: row => ('telephones' in row ? row.telephones : []),
 				header: ({column}) => <div className="capitalize">{column.id}</div>,
 				cell: ({getValue}) => (
 					<CellRowWithTooltip
-						values={(getValue() as CrmTelephone[]).map(phoneList => phoneList.telephone)}
+						values={(getValue() as CrmTelephone[]).map(
+							phoneList => phoneList.telephone,
+						)}
 					/>
 				),
 			},
@@ -254,26 +264,31 @@ export function DropdownGuestCrm() {
 	const onSubmitImport = (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault()
 
-		const list = fetcherDataTable.data as MarketingMember[] | CrmLead[] | CrmContact[];
+		const list = fetcherDataTable.data as
+			| MarketingMember[]
+			| CrmLead[]
+			| CrmContact[]
 		const crmData = Object.keys(rowSelected).map(index => {
-			const indexNumber = parseInt(index);
+			const indexNumber = parseInt(index)
 
 			return {
-				email: list[indexNumber].emails?.length && list[indexNumber].emails[0].email ? list[indexNumber].emails[0].email : '',
+				email:
+					list[indexNumber].emails?.length && list[indexNumber].emails[0].email
+						? list[indexNumber].emails[0].email
+						: '',
 				firstName: list[indexNumber].name?.split(' ')[0],
 				lastName: list[indexNumber].name?.split(' ')[1],
 				crmId: list[indexNumber].id,
 				crmProvider: connections?.providerName,
-			};
+			}
 		})
-		
-		fetcherCRMcontact.submit(JSON.stringify(
-			{
+
+		fetcherCRMcontact.submit(
+			JSON.stringify({
 				crmData,
 				eventId,
 				connections,
-			},
-		),
+			}),
 			{
 				method: 'POST',
 				encType: 'application/json',
@@ -317,7 +332,14 @@ export function DropdownGuestCrm() {
 						isFetching={fetcherDataTable.state !== 'idle'}
 						onSubmitted={fetcherCRMcontact.state !== 'idle'}
 						columns={columns}
-						data={Array.isArray(fetcherDataTable.data) ? fetcherDataTable.data as MarketingMember[] | CrmLead[] | CrmContact[] : []}
+						data={
+							Array.isArray(fetcherDataTable.data)
+								? (fetcherDataTable.data as
+										| MarketingMember[]
+										| CrmLead[]
+										| CrmContact[])
+								: []
+						}
 						rowSelected={rowSelected}
 						onRowSelectionChange={setRowSelected}
 						columnVisibility={columnVisibility}
@@ -347,7 +369,9 @@ export function DropdownGuestCrm() {
 				>
 					<UserAdd01Icon className="size-4 mr-2" />{' '}
 					<span>Add from CRM campaigns</span>{' '}
-					{isLoading && connections ? <Loader2 className="animate-spin size-4 ml-4" /> : null}
+					{isLoading && connections ? (
+						<Loader2 className="animate-spin size-4 ml-4" />
+					) : null}
 				</MenubarTrigger>
 				<MenubarContent>
 					{dropdownContent.map((item, i) => {
@@ -373,7 +397,9 @@ export function DropdownGuestCrm() {
 							return (
 								<MenubarItem
 									key={i}
-									onSelect={() => onSelect(i, {limit: pagination.pageSize.toString()})}
+									onSelect={() =>
+										onSelect(i, {limit: pagination.pageSize.toString()})
+									}
 								>
 									{item.value}
 								</MenubarItem>

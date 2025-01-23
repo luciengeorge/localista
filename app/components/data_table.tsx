@@ -233,7 +233,8 @@ export function DataTable<TData, TValue>({
 					<TableBody>{componentTableBody}</TableBody>
 				</Table>
 			</div>
-			{pagination ? <div className="flex items-center justify-end space-x-2 py-">
+			{pagination ? (
+				<div className="flex items-center justify-end space-x-2 py-">
 					<Button
 						disabled={!pagination.pageIndex || isFetching}
 						variant="ghost"
@@ -262,7 +263,8 @@ export function DataTable<TData, TValue>({
 							<ArrowRight className="w-4 h-4" />
 						)}
 					</Button>
-				</div> : null}
+				</div>
+			) : null}
 		</>
 	)
 }
