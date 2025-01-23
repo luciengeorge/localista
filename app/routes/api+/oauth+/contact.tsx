@@ -1,57 +1,62 @@
+import {redirect, type ActionFunctionArgs} from '@remix-run/node'
 import {z} from 'zod'
 import {
-	redirect,
-	type ActionFunctionArgs,
-} from '@remix-run/node'
+	HUBSPOT_PROVIDER_NAME,
+	SALESFORCE_PROVIDER_NAME,
+} from '~/components/provider_connection_form'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server.ts'
-import { HUBSPOT_PROVIDER_NAME, SALESFORCE_PROVIDER_NAME } from '~/components/provider_connection_form'
 
-export const ContactZodSchema = z.array(z.object({
-	email: z.string().email(),
-	firstName: z.string(),
-	lastName: z.string(),
-	crmId: z.string(),
-	crmProvider: z.enum([SALESFORCE_PROVIDER_NAME, HUBSPOT_PROVIDER_NAME])
-}));
+export const ContactZodSchema = z.array(
+	z.object({
+		email: z.string().email(),
+		firstName: z.string(),
+		lastName: z.string(),
+		crmId: z.string(),
+		crmProvider: z.enum([SALESFORCE_PROVIDER_NAME, HUBSPOT_PROVIDER_NAME]),
+	}),
+)
 export type Contact = z.infer<typeof ContactZodSchema>
 
 export async function action({request}: ActionFunctionArgs) {
-	const {client} = await requireUser(request);
-	const body = await request.json();
-	ContactZodSchema.parse(body.crmData);
+	const {client} = await requireUser(request)
+	const body = await request.json()
+	ContactZodSchema.parse(body.crmData)
 
-	await prisma.$transaction(async (prisma) => {
-		await Promise.all(body.crmData.map((item: Contact[0]) => prisma.contact.upsert({
-			where: {
-				clientId_email: {
-					clientId: client.id,
-					email: item.email,
-				},
-			},
-			create: {
-				...item,
-				clientId: client.id,
-				crmProvider: item.crmProvider.toUpperCase(),
-				guests: {
-					create: {
-						eventId: body.eventId,
+	await prisma.$transaction(async prisma => {
+		await Promise.all(
+			body.crmData.map((item: Contact[0]) =>
+				prisma.contact.upsert({
+					where: {
+						clientId_email: {
+							clientId: client.id,
+							email: item.email,
+						},
 					},
-				},
-			},
-			update: {
-				...item,
-				clientId: client.id,
-				crmProvider: item.crmProvider.toUpperCase(),
-				guests: {
 					create: {
-						eventId: body.eventId,
+						...item,
+						clientId: client.id,
+						crmProvider: item.crmProvider.toUpperCase(),
+						guests: {
+							create: {
+								eventId: body.eventId,
+							},
+						},
 					},
-				},
-			},
-		})))
+					update: {
+						...item,
+						clientId: client.id,
+						crmProvider: item.crmProvider.toUpperCase(),
+						guests: {
+							create: {
+								eventId: body.eventId,
+							},
+						},
+					},
+				}),
+			),
+		)
 	})
 
-	return redirect(`/events/${body.eventId}/guests`);
+	return redirect(`/events/${body.eventId}/guests`)
 }
-

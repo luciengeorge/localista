@@ -46,7 +46,10 @@ import {GuestQRScanner} from '~/components/guest_qr_scanner'
 import {GuestsBulkActions} from '~/components/guests_bulk_actions'
 import {GuestsTable} from '~/components/guests_table'
 import {H1} from '~/components/h1'
-import { HUBSPOT_PROVIDER_NAME, SALESFORCE_PROVIDER_NAME } from '~/components/provider_connection_form'
+import {
+	HUBSPOT_PROVIDER_NAME,
+	SALESFORCE_PROVIDER_NAME,
+} from '~/components/provider_connection_form'
 import {SearchForm} from '~/components/search_form'
 import {Button, buttonVariants} from '~/components/ui/button'
 import {
@@ -185,7 +188,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 				in: [SALESFORCE_PROVIDER_NAME, HUBSPOT_PROVIDER_NAME],
 			},
 		},
-	});
+	})
 
 	const {
 		guests,
