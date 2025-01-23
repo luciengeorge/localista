@@ -36,7 +36,7 @@ export async function action({request}: ActionFunctionArgs) {
 					create: {
 						...item,
 						clientId: client.id,
-						crmProvider: item.crmProvider.toUpperCase(),
+						crmProvider: item.crmProvider.toUpperCase() as "SALESFORCE" | "HUBSPOT",
 						guests: {
 							create: {
 								eventId: body.eventId,
@@ -46,7 +46,7 @@ export async function action({request}: ActionFunctionArgs) {
 					update: {
 						...item,
 						clientId: client.id,
-						crmProvider: item.crmProvider.toUpperCase(),
+						crmProvider: item.crmProvider.toUpperCase() as "SALESFORCE" | "HUBSPOT",
 						guests: {
 							create: {
 								eventId: body.eventId,

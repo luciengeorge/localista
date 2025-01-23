@@ -21,6 +21,7 @@ export const OauthSignin = ({
 			return false
 
 		return true
+		// eslint-disable-next-line
 	}, [navigation])
 
 	return (

@@ -1,27 +1,30 @@
 import {UserAdd01Icon} from '@hugeicons/react'
 import {useFetcher, useLoaderData} from '@remix-run/react'
-import {
+import type {
 	VisibilityState,
-	type ColumnDef,
-	type PaginationState,
-	type RowSelectionState,
+	ColumnDef,
+	PaginationState,
+	RowSelectionState,
 } from '@tanstack/react-table'
 import {
+  type CrmTelephone,
 	type CrmContact,
 	type CrmLead,
 	type MarketingMember,
 } from '@unified-api/typescript-sdk/sdk/models/shared'
 import {Loader2} from 'lucide-react'
 import {
-	FormEvent,
+	type FormEvent,
 	useCallback,
 	useEffect,
 	useMemo,
 	useRef,
 	useState,
 } from 'react'
-import {loader} from '~/routes/api+/oauth+/campaigns'
-import {loader as loaderGuestRoute} from '~/routes/events+/$id+/guests'
+import type {loader} from '~/routes/api+/oauth+/campaigns'
+import type {loader as listUnifiedModules} from '~/routes/api+/oauth+/list.($module)'
+import type {loader as loaderGuestRoute} from '~/routes/events+/$id+/guests'
+import type {action} from '~/routes/api+/oauth+/contact'
 import {Checkbox} from './checkbox'
 import {CellHeaderSortable, CellRowWithTooltip, DataTable} from './data_table'
 import {SALESFORCE_PROVIDER_NAME} from './provider_connection_form'
@@ -44,7 +47,7 @@ import {
 	MenubarTrigger,
 } from './ui/menubar'
 
-function encodeQueryParams(queryParams?: Record<string, unknown>) {
+function encodeQueryParams(queryParams?: Record<string, string>) {
 	return queryParams ? new URLSearchParams(queryParams).toString() : ''
 }
 
@@ -52,8 +55,8 @@ export function DropdownGuestCrm() {
 	const {connections, guests, eventId} =
 		useLoaderData<typeof loaderGuestRoute>()
 	const fetcherCampaigns = useFetcher<typeof loader>()
-	const fetcherDataTable = useFetcher<typeof loader>()
-	const fetcherCRMcontact = useFetcher()
+	const fetcherDataTable = useFetcher<typeof listUnifiedModules>()
+	const fetcherCRMcontact = useFetcher<typeof action>()
 
 	const [isDialogOpen, setIsDialogOpen] = useState(false)
 	const [rowSelected, setRowSelected] = useState<RowSelectionState>({})
@@ -70,11 +73,13 @@ export function DropdownGuestCrm() {
 
 	const isLoading = useMemo(
 		() => fetcherCampaigns.state !== 'idle',
+		// eslint-disable-next-line
 		[fetcherCampaigns],
 	)
 	const isBtnImportDisabled = useMemo(
 		() =>
 			!Object.keys(rowSelected).length || fetcherCRMcontact.state !== 'idle',
+		// eslint-disable-next-line
 		[rowSelected, fetcherCRMcontact],
 	)
 	const columns = useMemo<ColumnDef<MarketingMember | CrmLead | CrmContact>[]>(
@@ -88,6 +93,9 @@ export function DropdownGuestCrm() {
 							(table.getIsSomePageRowsSelected() && 'indeterminate')
 						}
 						onCheckedChange={() => {
+							if (!fetcherDataTable.data) return;
+							if (Array.isArray(fetcherDataTable.data) === false) return;
+
 							const newRowSelected = fetcherDataTable.data.reduce(
 								(prev, next, index) => {
 									const isRowInGuest = guests.some(
@@ -100,7 +108,7 @@ export function DropdownGuestCrm() {
 
 									return prev
 								},
-								{},
+								{} as RowSelectionState,
 							)
 							if (table.getIsAllPageRowsSelected()) {
 								table.toggleAllPageRowsSelected(false)
@@ -177,21 +185,22 @@ export function DropdownGuestCrm() {
 				header: ({column}) => <div className="capitalize">{column.id}</div>,
 				cell: ({getValue}) => (
 					<CellRowWithTooltip
-						values={getValue().map(mailList => mailList.email)}
+						values={(getValue() as Array<Pick<MarketingMember | CrmLead | CrmContact, 'emails'>>).map(mailList => mailList.emails?.length && mailList.emails[0].email ? mailList.emails[0].email : '')}
 					/>
 				),
 			},
 			{
 				accessorKey: 'telephones',
-				accessorFn: row => row.telephones || [],
+				accessorFn: row => 'telephones' in row ? row.telephones : [],
 				header: ({column}) => <div className="capitalize">{column.id}</div>,
 				cell: ({getValue}) => (
 					<CellRowWithTooltip
-						values={getValue().map(phoneList => phoneList.telephone)}
+						values={(getValue() as CrmTelephone[]).map(phoneList => phoneList.telephone)}
 					/>
 				),
 			},
 		],
+		// eslint-disable-next-line
 		[guests, fetcherDataTable, rowSelected],
 	)
 
@@ -218,11 +227,12 @@ export function DropdownGuestCrm() {
 				unifiedModule: 'lead',
 			},
 		],
+		// eslint-disable-next-line
 		[fetcherCampaigns, connections],
 	)
 
 	const onSelect = useCallback(
-		(index: number, queryParams?: Record<string, unknown>) => {
+		(index: number, queryParams?: Record<string, string>) => {
 			setColumnVisibility({
 				telephones:
 					dropdownContent[index].unifiedModule === 'member' ? false : true,
@@ -233,6 +243,7 @@ export function DropdownGuestCrm() {
 				`/api/oauth/list/${dropdownContent[index].unifiedModule}?${encodeQueryParams(queryParams)}`,
 			)
 		},
+		// eslint-disable-next-line
 		[dropdownContent],
 	)
 	const onDialogUpdate = (value: boolean) => {
@@ -242,18 +253,27 @@ export function DropdownGuestCrm() {
 	}
 	const onSubmitImport = (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault()
-		fetcherCRMcontact.submit(
+
+		const list = fetcherDataTable.data as MarketingMember[] | CrmLead[] | CrmContact[];
+		const crmData = Object.keys(rowSelected).map(index => {
+			const indexNumber = parseInt(index);
+
+			return {
+				email: list[indexNumber].emails?.length && list[indexNumber].emails[0].email ? list[indexNumber].emails[0].email : '',
+				firstName: list[indexNumber].name?.split(' ')[0],
+				lastName: list[indexNumber].name?.split(' ')[1],
+				crmId: list[indexNumber].id,
+				crmProvider: connections?.providerName,
+			};
+		})
+		
+		fetcherCRMcontact.submit(JSON.stringify(
 			{
-				crmData: Object.keys(rowSelected).map(index => ({
-					email: fetcherDataTable.data[index].emails[0].email,
-					firstName: fetcherDataTable.data[index].name.split(' ')[0],
-					lastName: fetcherDataTable.data[index].name.split(' ')[1],
-					crmId: fetcherDataTable.data[index].id,
-					crmProvider: connections?.providerName,
-				})),
+				crmData,
 				eventId,
 				connections,
 			},
+		),
 			{
 				method: 'POST',
 				encType: 'application/json',
@@ -264,6 +284,7 @@ export function DropdownGuestCrm() {
 
 	useEffect(() => {
 		fetcherCampaigns.load('/api/oauth/list')
+		// eslint-disable-next-line
 	}, [])
 
 	useEffect(() => {
@@ -273,13 +294,14 @@ export function DropdownGuestCrm() {
 		const queryParams = dropdownContentActive.current.queryParams
 			? encodeQueryParams({
 					...dropdownContentActive.current.queryParams,
-					offset,
+					offset: offset.toString(),
 				})
 			: ''
 
 		fetcherDataTable.load(
 			`/api/oauth/list/${dropdownContent[dropdownContentActive.current.index].unifiedModule}?${queryParams}`,
 		)
+		// eslint-disable-next-line
 	}, [pagination])
 
 	return (
@@ -293,9 +315,9 @@ export function DropdownGuestCrm() {
 					</DialogHeader>
 					<DataTable
 						isFetching={fetcherDataTable.state !== 'idle'}
-						onSubmited={fetcherCRMcontact.state !== 'idle'}
+						onSubmitted={fetcherCRMcontact.state !== 'idle'}
 						columns={columns}
-						data={fetcherDataTable.data || []}
+						data={Array.isArray(fetcherDataTable.data) ? fetcherDataTable.data as MarketingMember[] | CrmLead[] | CrmContact[] : []}
 						rowSelected={rowSelected}
 						onRowSelectionChange={setRowSelected}
 						columnVisibility={columnVisibility}
@@ -320,14 +342,12 @@ export function DropdownGuestCrm() {
 			</Dialog>
 			<MenubarMenu>
 				<MenubarTrigger
-					className={{'cursor-pointer': !isLoading, 'opacity-20': !connections}}
+					className={`${!isLoading && 'cursor-pointer'} ${!connections && 'opacity-20'}`}
 					disabled={isLoading || !connections}
 				>
 					<UserAdd01Icon className="size-4 mr-2" />{' '}
 					<span>Add from CRM campaigns</span>{' '}
-					{isLoading && connections && (
-						<Loader2 className="animate-spin size-4 ml-4" />
-					)}
+					{isLoading && connections ? <Loader2 className="animate-spin size-4 ml-4" /> : null}
 				</MenubarTrigger>
 				<MenubarContent>
 					{dropdownContent.map((item, i) => {
@@ -341,7 +361,7 @@ export function DropdownGuestCrm() {
 										{item.childs.map((data, _) => (
 											<MenubarItem
 												key={_}
-												onSelect={() => onSelect(i, {listId: data.id})}
+												onSelect={() => onSelect(i, {listId: data.id || ''})}
 											>
 												{data.name}
 											</MenubarItem>
@@ -353,7 +373,7 @@ export function DropdownGuestCrm() {
 							return (
 								<MenubarItem
 									key={i}
-									onSelect={() => onSelect(i, {limit: pagination.pageSize})}
+									onSelect={() => onSelect(i, {limit: pagination.pageSize.toString()})}
 								>
 									{item.value}
 								</MenubarItem>
