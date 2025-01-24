@@ -166,7 +166,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 	}
 
 	return await redirectWithToast(
-		`/events/${session.workshop.event.id}/workshops/${session.workshop.id}/sessions/${sessionId}/guests/${guestId}/edit`,
+		`/events/${session.workshop.event.id}/workshops/${session.workshop.id}/sessions/${sessionId}/guests/${guestId}`,
 		{
 			status: 'success',
 			description: `${guest.contact.firstName} ${guest.contact.lastName} ${existingAttendance ? 'removed from' : 'added to'} session`,
