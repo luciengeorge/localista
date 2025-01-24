@@ -1,4 +1,5 @@
 import {UserEdit01Icon} from '@hugeicons/react'
+import {type Guest} from '@prisma/client'
 import {Await} from '@remix-run/react'
 import {Suspense} from 'react'
 import {type LoaderReturnType} from '~/routes/contacts+/$id+/route'
@@ -9,10 +10,12 @@ import {Skeleton} from './ui/skeleton'
 
 export function ContactEdit({
 	contact,
+	guest,
 	guestListFieldInfos = [],
 }: {
 	contact: LoaderReturnType['contact']
 	guestListFieldInfos?: LoaderReturnTypeGuest['guestListFieldInfos']
+	guest?: Pick<Guest, 'rating'>
 }) {
 	if (!contact) return null
 
@@ -51,6 +54,7 @@ export function ContactEdit({
 				<ContactForm
 					contact={contact}
 					guestListFieldInfos={guestListFieldInfos}
+					guest={guest}
 				/>
 			</div>
 		</div>

@@ -68,6 +68,7 @@ export const ContactSchema = z
 		lastName: z.string(),
 		email: z.string().email(),
 		phone: z.string().optional().nullable(),
+		rating: z.number().optional().nullable(),
 		birthdate: z.string().optional().nullable(),
 		photoUrl: z.string().url().optional().nullable(),
 		instagramHandle: z.string().optional().nullable(),
@@ -260,7 +261,6 @@ export async function action({request}: ActionFunctionArgs) {
 				contacts: parsedContacts.data,
 				redirectTo: data.redirectTo,
 				eventId: !event ? undefined : data.eventId,
-				rsvpAuto: data.rsvpAuto,
 			}
 		}),
 		async: true,

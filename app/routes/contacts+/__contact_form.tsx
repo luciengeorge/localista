@@ -17,6 +17,7 @@ import {
 	type ContactImageVariant,
 	type ContactTag,
 	type CustomField,
+	type Guest,
 	type Tag,
 } from '@prisma/client'
 import {type ActionFunctionArgs} from '@remix-run/node'
@@ -44,6 +45,7 @@ import {GuestPlusOneForm} from '~/components/guest_plus_one_form'
 import {InputErrorWrapper} from '~/components/input_error_wrapper'
 import {Label} from '~/components/label'
 import {PhoneInput} from '~/components/phone_input'
+import RatingInput from '~/components/rating_input'
 import {Spinner} from '~/components/spinner'
 import {Button} from '~/components/ui/button'
 import {Separator} from '~/components/ui/separator'
@@ -436,12 +438,14 @@ export const action = serverOnly$(async function ({
 
 export function ContactForm({
 	contact,
+	guest,
 	clientCustomFields,
 	minimal = false,
 	guestListFieldInfos = [],
 }: {
 	contact?: EditableContact
 	clientCustomFields?: EditableContact['client']['customFields']
+	guest?: Pick<Guest, 'rating'>
 	minimal?: boolean
 	guestListFieldInfos?: LoaderReturnTypeGuest['guestListFieldInfos']
 }) {
@@ -472,6 +476,7 @@ export function ContactForm({
 			lastName: contact?.lastName,
 			birthdate: contact?.birthdate ? formatDateString(contact.birthdate) : '',
 			description: contact?.description,
+			rating: guest?.rating,
 			phone: contact?.phone,
 			instagramHandle: contact?.instagramHandle?.startsWith('@')
 				? contact.instagramHandle.substring(1)
@@ -846,6 +851,12 @@ export function ContactForm({
 										children: 'Bio',
 									}}
 									errors={fields.description.errors}
+								/>
+							)}
+							{!guest ||
+							isFieldHidden(guestListFieldInfos, fields.rating.name) ? null : (
+								<RatingInput
+									{...getInputProps(fields.rating, {type: 'number'})}
 								/>
 							)}
 							{customFieldsFieldList.length > 0 ? (

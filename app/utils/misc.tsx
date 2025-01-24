@@ -217,7 +217,7 @@ export function formatTimeDuration(duration: number): string {
 			timeDurationString = `${minutes} ${pluralize('min', minutes)}`
 		}
 	} else {
-		timeDurationString = 'n/a'
+		timeDurationString = 'N/A'
 	}
 	return timeDurationString
 }

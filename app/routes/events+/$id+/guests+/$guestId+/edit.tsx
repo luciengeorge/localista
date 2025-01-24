@@ -47,6 +47,7 @@ export async function loader({params}: LoaderFunctionArgs) {
 			id: true,
 			eventId: true,
 			plusOnes: true,
+			rating: true,
 			contact: {
 				omit: {createdAt: true, updatedAt: true},
 				include: {
@@ -106,6 +107,10 @@ export default function GuestEdit() {
 	const contact = guest.contact
 
 	return (
-		<ContactEdit contact={contact} guestListFieldInfos={guestListFieldInfos} />
+		<ContactEdit
+			contact={contact}
+			guest={guest}
+			guestListFieldInfos={guestListFieldInfos}
+		/>
 	)
 }
