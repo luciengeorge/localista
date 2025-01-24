@@ -47,7 +47,9 @@ export default function RatingInput({
 						onClick={() => handleStarClick(rating)}
 						onMouseEnter={() => setHoveredValue(rating)}
 						onMouseLeave={() => setHoveredValue(null)}
-						className={cn({'opacity-25': !currentValue && !hoveredValue})}
+						className={cn('text-secondary hover:!text-secondary', {
+							'opacity-25': !currentValue && !hoveredValue,
+						})}
 					>
 						{rating <= parseInt(currentValue ?? '0') ? (
 							<StarIcon
