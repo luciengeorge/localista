@@ -448,7 +448,6 @@ export default function Analytics() {
 		event,
 		averageTimeToRsvp,
 		guestCount,
-		rsvpRate,
 		eventFinished,
 		noShowNumber,
 		noShowRate,
