@@ -125,27 +125,29 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		totalSessionsDurationInSeconds / totalNumberOfSessions.length
 
 	const formationSouhaiteeContactCustomFields =
-		await prisma.contactCustomField.findMany({
-			where: {
-				customFieldId: IPAG_FORMATION_SOUHAITEE_CUSTOM_FIELD_ID,
-				contact: {
-					guests: {
-						some: {
-							eventId,
+		client.slug === IPAG_BUSINESS_SCHOOL_CLIENT_SLUG
+			? await prisma.contactCustomField.findMany({
+					where: {
+						customFieldId: IPAG_FORMATION_SOUHAITEE_CUSTOM_FIELD_ID,
+						contact: {
+							guests: {
+								some: {
+									eventId,
+								},
+							},
 						},
 					},
-				},
-			},
-			select: {
-				id: true,
-				data: true,
-				customField: {
 					select: {
-						datatype: true,
+						id: true,
+						data: true,
+						customField: {
+							select: {
+								datatype: true,
+							},
+						},
 					},
-				},
-			},
-		})
+				})
+			: []
 	const formationSouhaiteeData = formationSouhaiteeContactCustomFields
 		.map(field => {
 			const parsedData = parseCustomFieldData({
@@ -177,30 +179,33 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			},
 			[] as Array<{name: string; total: number; fill: string}>,
 		)
-		.sort((a, b) => a.total - b.total)
+		.sort((a, b) => b.total - a.total)
+	const top3FormationSouhaitee = formationSouhaiteeData.slice(0, 3)
 
 	const niveauDetudesContactCustomFields =
-		await prisma.contactCustomField.findMany({
-			where: {
-				customFieldId: IPAG_NIVEAU_DETUDE_CUSTOM_FIELD_ID,
-				contact: {
-					guests: {
-						some: {
-							eventId,
+		client.slug === IPAG_BUSINESS_SCHOOL_CLIENT_SLUG
+			? await prisma.contactCustomField.findMany({
+					where: {
+						customFieldId: IPAG_NIVEAU_DETUDE_CUSTOM_FIELD_ID,
+						contact: {
+							guests: {
+								some: {
+									eventId,
+								},
+							},
 						},
 					},
-				},
-			},
-			select: {
-				id: true,
-				data: true,
-				customField: {
 					select: {
-						datatype: true,
+						id: true,
+						data: true,
+						customField: {
+							select: {
+								datatype: true,
+							},
+						},
 					},
-				},
-			},
-		})
+				})
+			: []
 
 	const niveauDetudesData = niveauDetudesContactCustomFields
 		.map(field => {
@@ -233,7 +238,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			},
 			[] as Array<{name: string; total: number; fill: string}>,
 		)
-		.sort((a, b) => a.total - b.total)
+		.sort((a, b) => b.total - a.total)
+	const top3NiveauDetudes = niveauDetudesData.slice(0, 3)
 
 	const eventCancelled = !!event.cancelledAt
 
@@ -302,6 +308,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		averageSessionsDurationInSeconds,
 		formationSouhaiteeData,
 		niveauDetudesData,
+		top3FormationSouhaitee,
+		top3NiveauDetudes,
 	}
 }
 
@@ -326,6 +334,8 @@ export default function Analytics() {
 		averageSessionsDurationInSeconds,
 		formationSouhaiteeData,
 		niveauDetudesData,
+		top3FormationSouhaitee,
+		top3NiveauDetudes,
 	} = useLoaderData<typeof loader>()
 
 	return (
@@ -592,144 +602,214 @@ export default function Analytics() {
 									<CardHeader>
 										<CardTitle>Formation Souhaitées</CardTitle>
 									</CardHeader>
-									<CardContent>
-										<ResponsiveContainer
-											width="100%"
-											className="min-h-[300px] col-span-1 lg:col-span-2"
-										>
-											<ChartContainer
-												config={{
-													total: {
-														label: 'Total',
-														color: 'hsl(var(--secondary-100))',
-													},
-												}}
-											>
-												<BarChart data={formationSouhaiteeData}>
-													<XAxis
-														dataKey="name"
-														stroke="#292929"
-														fontSize={12}
-														tickLine={false}
-														axisLine={false}
-														className="!font-heading"
-													/>
-													<YAxis
-														stroke="#292929"
-														fontSize={12}
-														tickLine={false}
-														axisLine={false}
-														interval="preserveStartEnd"
-														allowDecimals={false}
-														domain={
-															formationSouhaiteeData.length === 0
-																? undefined
-																: [
-																		0,
-																		formationSouhaiteeData.reduce(
-																			(max, item) =>
-																				Math.max(max, item.total || 0),
-																			0,
-																		),
-																	]
-														}
-													/>
-													<ChartTooltip content={<ChartTooltipContent />} />
-													<Bar
-														dataKey="total"
-														radius={[4, 4, 0, 0]}
-														className="fill-primary"
-													/>
-													<Customized
-														component={() => {
-															return formationSouhaiteeData.length === 0 ? (
-																<Text
-																	style={{transform: `translate(50%, 50%)`}}
-																	x={0}
-																	textAnchor="middle"
-																	verticalAnchor="middle"
-																	fontSize={14}
-																>
-																	No data available
-																</Text>
-															) : null
+									<CardContent className="grow grid grid-cols-1 lg:grid-cols-3 gap-y-2">
+										{top3FormationSouhaitee.length > 0 ? (
+											<>
+												<div className="space-y-2 max-h-96 overflow-y-auto col-span-1">
+													{top3FormationSouhaitee.map((formation, index) => (
+														<div
+															key={formation.name}
+															className="relative group flex items-center font-body bg-white border !text-foreground hover:bg-secondary-100 rounded-md p-2"
+														>
+															<div className="flex w-full items-center justify-between gap-x-2">
+																<div>
+																	<span className="text-sm font-medium leading-none">
+																		{formation.name}
+																	</span>
+																</div>
+																<span>
+																	{index === 0
+																		? '🥇'
+																		: index === 1
+																			? '🥈'
+																			: index === 2
+																				? '🥉'
+																				: null}
+																</span>
+															</div>
+														</div>
+													))}
+												</div>
+												<ResponsiveContainer
+													width="100%"
+													className="min-h-[300px] col-span-1 lg:col-span-2"
+												>
+													<ChartContainer
+														config={{
+															total: {
+																label: 'Total',
+																color: 'hsl(var(--secondary-100))',
+															},
 														}}
-													/>
-												</BarChart>
-											</ChartContainer>
-										</ResponsiveContainer>
+													>
+														<BarChart data={formationSouhaiteeData}>
+															<XAxis
+																dataKey="name"
+																stroke="#292929"
+																fontSize={12}
+																tickLine={false}
+																axisLine={false}
+																className="!font-heading"
+															/>
+															<YAxis
+																stroke="#292929"
+																fontSize={12}
+																tickLine={false}
+																axisLine={false}
+																interval="preserveStartEnd"
+																allowDecimals={false}
+																domain={
+																	formationSouhaiteeData.length === 0
+																		? undefined
+																		: [
+																				0,
+																				formationSouhaiteeData.reduce(
+																					(max, item) =>
+																						Math.max(max, item.total || 0),
+																					0,
+																				),
+																			]
+																}
+															/>
+															<ChartTooltip content={<ChartTooltipContent />} />
+															<Bar
+																dataKey="total"
+																radius={[4, 4, 0, 0]}
+																className="fill-primary"
+															/>
+															<Customized
+																component={() => {
+																	return formationSouhaiteeData.length === 0 ? (
+																		<Text
+																			style={{transform: `translate(50%, 50%)`}}
+																			x={0}
+																			textAnchor="middle"
+																			verticalAnchor="middle"
+																			fontSize={14}
+																		>
+																			No data available
+																		</Text>
+																	) : null
+																}}
+															/>
+														</BarChart>
+													</ChartContainer>
+												</ResponsiveContainer>
+											</>
+										) : (
+											<div className="flex items-center justify-center w-full h-full col-span-3 min-h-[300px]">
+												<p className="text-muted-foreground">
+													No data available
+												</p>
+											</div>
+										)}
 									</CardContent>
 								</Card>
 								<Card className="w-full flex flex-col">
 									<CardHeader>
 										<CardTitle>Niveau d'étude</CardTitle>
 									</CardHeader>
-									<CardContent>
-										<ResponsiveContainer
-											width="100%"
-											className="min-h-[300px] col-span-1 lg:col-span-2"
-										>
-											<ChartContainer
-												config={{
-													total: {
-														label: 'Total',
-														color: 'hsl(var(--secondary-100))',
-													},
-												}}
-											>
-												<BarChart data={niveauDetudesData}>
-													<XAxis
-														dataKey="name"
-														stroke="#292929"
-														fontSize={12}
-														tickLine={false}
-														axisLine={false}
-														className="!font-heading"
-													/>
-													<YAxis
-														stroke="#292929"
-														fontSize={12}
-														tickLine={false}
-														axisLine={false}
-														interval="preserveStartEnd"
-														allowDecimals={false}
-														domain={
-															niveauDetudesData.length === 0
-																? undefined
-																: [
-																		0,
-																		niveauDetudesData.reduce(
-																			(max, item) =>
-																				Math.max(max, item.total || 0),
-																			0,
-																		),
-																	]
-														}
-													/>
-													<ChartTooltip content={<ChartTooltipContent />} />
-													<Bar
-														dataKey="total"
-														radius={[4, 4, 0, 0]}
-														className="fill-primary"
-													/>
-													<Customized
-														component={() => {
-															return niveauDetudesData.length === 0 ? (
-																<Text
-																	style={{transform: `translate(50%, 50%)`}}
-																	x={0}
-																	textAnchor="middle"
-																	verticalAnchor="middle"
-																	fontSize={14}
-																>
-																	No data available
-																</Text>
-															) : null
+									<CardContent className="grow grid grid-cols-1 lg:grid-cols-3 gap-y-2">
+										{top3NiveauDetudes.length > 0 ? (
+											<>
+												<div className="space-y-2 max-h-96 overflow-y-auto col-span-1">
+													{top3NiveauDetudes.map((formation, index) => (
+														<div
+															key={formation.name}
+															className="relative group flex items-center font-body bg-white border !text-foreground hover:bg-secondary-100 rounded-md p-2"
+														>
+															<div className="flex w-full items-center justify-between gap-x-2">
+																<div>
+																	<span className="text-sm font-medium leading-none">
+																		{formation.name}
+																	</span>
+																</div>
+																<span>
+																	{index === 0
+																		? '🥇'
+																		: index === 1
+																			? '🥈'
+																			: index === 2
+																				? '🥉'
+																				: null}
+																</span>
+															</div>
+														</div>
+													))}
+												</div>
+												<ResponsiveContainer
+													width="100%"
+													className="min-h-[300px] col-span-1 lg:col-span-2"
+												>
+													<ChartContainer
+														config={{
+															total: {
+																label: 'Total',
+																color: 'hsl(var(--secondary-100))',
+															},
 														}}
-													/>
-												</BarChart>
-											</ChartContainer>
-										</ResponsiveContainer>
+													>
+														<BarChart data={niveauDetudesData}>
+															<XAxis
+																dataKey="name"
+																stroke="#292929"
+																fontSize={12}
+																tickLine={false}
+																axisLine={false}
+																className="!font-heading"
+															/>
+															<YAxis
+																stroke="#292929"
+																fontSize={12}
+																tickLine={false}
+																axisLine={false}
+																interval="preserveStartEnd"
+																allowDecimals={false}
+																domain={
+																	niveauDetudesData.length === 0
+																		? undefined
+																		: [
+																				0,
+																				niveauDetudesData.reduce(
+																					(max, item) =>
+																						Math.max(max, item.total || 0),
+																					0,
+																				),
+																			]
+																}
+															/>
+															<ChartTooltip content={<ChartTooltipContent />} />
+															<Bar
+																dataKey="total"
+																radius={[4, 4, 0, 0]}
+																className="fill-primary"
+															/>
+															<Customized
+																component={() => {
+																	return niveauDetudesData.length === 0 ? (
+																		<Text
+																			style={{transform: `translate(50%, 50%)`}}
+																			x={0}
+																			textAnchor="middle"
+																			verticalAnchor="middle"
+																			fontSize={14}
+																		>
+																			No data available
+																		</Text>
+																	) : null
+																}}
+															/>
+														</BarChart>
+													</ChartContainer>
+												</ResponsiveContainer>
+											</>
+										) : (
+											<div className="flex items-center justify-center w-full h-full col-span-3 min-h-[300px]">
+												<p className="text-muted-foreground">
+													No data available
+												</p>
+											</div>
+										)}
 									</CardContent>
 								</Card>
 							</>
