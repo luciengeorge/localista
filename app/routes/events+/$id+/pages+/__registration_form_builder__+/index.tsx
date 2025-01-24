@@ -13,6 +13,7 @@ import {
 	verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
 import {
+	Cancel01Icon,
 	Delete02Icon,
 	LockedIcon,
 	MinusSignIcon,
@@ -26,9 +27,11 @@ import {
 	useAuthenticityToken,
 } from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
+import {useSpinDelay} from 'spin-delay'
 import {ConfirmDialog} from '~/components/confirm_dialog'
 import {Field} from '~/components/forms'
 import {H1} from '~/components/h1'
+import {Spinner} from '~/components/spinner'
 import ArticleContainer from '~/components/ui/article_container'
 import {Button} from '~/components/ui/button'
 import {Dialog, DialogContent, DialogTitle} from '~/components/ui/dialog'
@@ -52,11 +55,9 @@ type FormType = NonNullable<LoaderReturnType['form']>
 export default function RegistrationFormBuilder({
 	form,
 	eventConfig,
-	eventId,
 }: {
 	form: FormType
 	eventConfig?: PreviewEventConfig | null
-	eventId: string
 }) {
 	const sensors = useSensors(
 		useSensor(PointerSensor),
@@ -185,6 +186,9 @@ export default function RegistrationFormBuilder({
 		? getContrastingColor(eventConfig.bgColor, 'high')
 		: undefined
 
+	const isPending = updateFormFetcher.state !== 'idle'
+	const isLoading = useSpinDelay(isPending)
+
 	return form ? (
 		<>
 			<Tabs
@@ -258,7 +262,7 @@ export default function RegistrationFormBuilder({
 														type="button"
 														variant="link-destructive"
 														size="icon"
-														className="hover:bg-secondary-100 flex items-center justify-center text-muted hover:text-destructive group focus:outline-none text-xs"
+														className="hover:bg-secondary-100 flex items-center justify-center text-muted-foreground hover:text-destructive group focus:outline-hidden text-xs"
 													>
 														<span className="sr-only">Remove Step</span>
 														<Delete02Icon className="size-4" />
@@ -274,27 +278,23 @@ export default function RegistrationFormBuilder({
 										<H1
 											className={cn(
 												titleEventConfigProps.className,
-												'text-muted font-unbounded',
+												'font-unbounded',
 											)}
 											{...titleEventConfigProps.props}
 										>
 											{step.title}
 										</H1>
-										<div className="flex items-center gap-x-2">
+										<div className="flex items-center">
 											<Tooltip>
 												<TooltipTrigger>
 													<Button
 														type="button"
-														variant="link"
+														variant="ghost"
 														size="icon"
-														className={cn(
-															'text-muted hover:text-primary hover:bg-secondary-100',
-
-															{
-																'hover:bg-transparent hover:opacity-75':
-																	eventConfig?.accentColor,
-															},
-														)}
+														className={cn({
+															'hover:bg-transparent hover:opacity-75':
+																eventConfig?.accentColor,
+														})}
 														onClick={() => setEditFormId(step.id)}
 														style={{
 															color: eventConfig?.accentColor ?? '',
@@ -312,13 +312,10 @@ export default function RegistrationFormBuilder({
 														type="button"
 														variant="link-destructive"
 														size="icon"
-														className={cn(
-															'hover:bg-secondary-100 flex items-center justify-center text-muted hover:text-destructive group focus:outline-none text-xs',
-															{
-																'hover:bg-transparent hover:opacity-75':
-																	eventConfig?.bgColor,
-															},
-														)}
+														className={cn({
+															'hover:bg-transparent hover:opacity-75':
+																eventConfig?.bgColor,
+														})}
 														onClick={() =>
 															editStepSubmit({
 																stepId: step.id,
@@ -330,7 +327,7 @@ export default function RegistrationFormBuilder({
 														}}
 													>
 														<span className="sr-only">Remove Title</span>
-														<MinusSignIcon className="size-4" />
+														<Cancel01Icon className="size-4" />
 													</Button>
 												</TooltipTrigger>
 												<TooltipContent>Remove Title</TooltipContent>
@@ -342,7 +339,7 @@ export default function RegistrationFormBuilder({
 										<H1
 											className={cn(
 												titleEventConfigProps.className,
-												'text-muted font-unbounded opacity-25',
+												'text-muted-foreground font-unbounded opacity-25',
 											)}
 											{...titleEventConfigProps.props}
 										>
@@ -355,7 +352,7 @@ export default function RegistrationFormBuilder({
 													variant="link"
 													size="icon"
 													className={cn(
-														'text-muted hover:text-primary hover:bg-secondary-100',
+														'text-muted-foreground hover:text-primary hover:bg-secondary-100',
 														{
 															'hover:bg-transparent hover:opacity-75':
 																eventConfig?.accentColor,
@@ -390,7 +387,7 @@ export default function RegistrationFormBuilder({
 														variant="link"
 														size="icon"
 														className={cn(
-															'text-muted hover:text-primary hover:bg-secondary-100',
+															'text-muted-foreground hover:text-primary hover:bg-secondary-100',
 															{
 																'hover:bg-transparent hover:opacity-75':
 																	eventConfig?.accentColor,
@@ -401,7 +398,7 @@ export default function RegistrationFormBuilder({
 															color: eventConfig?.accentColor ?? '',
 														}}
 													>
-														<span className="sr-only">Change Sub-Title</span>
+														<span className="sr-only">Change Sub-title</span>
 														<PencilEdit01Icon className="size-4" />
 													</Button>
 												</TooltipTrigger>
@@ -414,7 +411,7 @@ export default function RegistrationFormBuilder({
 														variant="link-destructive"
 														size="icon"
 														className={cn(
-															'hover:bg-secondary-100 flex items-center justify-center text-muted hover:text-destructive group focus:outline-none text-xs',
+															'hover:bg-secondary-100 flex items-center justify-center text-muted-foreground hover:text-destructive group focus:outline-hidden text-xs',
 															{
 																'hover:bg-transparent hover:opacity-75':
 																	eventConfig?.bgColor,
@@ -441,7 +438,7 @@ export default function RegistrationFormBuilder({
 								) : (
 									<div className="flex items-center gap-x-3">
 										<p
-											className="text-lg text-muted font-unbounded opacity-25"
+											className="text-lg text-muted-foreground font-unbounded"
 											{...titleEventConfigProps.props}
 										>
 											Sub-Title
@@ -450,15 +447,12 @@ export default function RegistrationFormBuilder({
 											<TooltipTrigger>
 												<Button
 													type="button"
-													variant="link"
+													variant="ghost"
 													size="icon"
-													className={cn(
-														'text-muted hover:text-primary hover:bg-secondary-100',
-														{
-															'hover:bg-transparent hover:opacity-75':
-																eventConfig?.accentColor,
-														},
-													)}
+													className={cn({
+														'hover:bg-transparent hover:opacity-75':
+															eventConfig?.accentColor,
+													})}
 													onClick={() => setEditFormId(step.id)}
 													style={{
 														color: eventConfig?.accentColor ?? '',
@@ -636,12 +630,8 @@ export default function RegistrationFormBuilder({
 										defaultValue: form.submitButtonText ?? '',
 									}}
 								/>
-								<Button
-									type="button"
-									disabled={updateFormFetcher.state !== 'idle'}
-									onClick={updateForm}
-								>
-									Save
+								<Button type="button" disabled={isPending} onClick={updateForm}>
+									Save <Spinner active={isLoading} className="size-4" />
 								</Button>
 							</updateFormFetcher.Form>
 						</DialogContent>

@@ -1,13 +1,26 @@
+import {invariantResponse} from '@epic-web/invariant'
 import {type LoaderFunctionArgs} from '@remix-run/node'
 import {useLoaderData} from '@remix-run/react'
 import {ContactNew} from '~/components/contact_new'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
+import {getGuestlistFieldInfos} from '~/utils/guests.server'
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 
-export async function loader({request}: LoaderFunctionArgs) {
-	const {client} = await requireUser(request)
+export async function loader({request, params}: LoaderFunctionArgs) {
+	const {client, user} = await requireUser(request)
+	const {id: eventId} = params
+	invariantResponse(eventId, 'Event ID is required', {status: 400})
+
+	const event = await prisma.event.findUnique({
+		where: {
+			id: eventId,
+			...(user.admin ? {} : {clientId: client.id}),
+		},
+	})
+	invariantResponse(event, 'Event not found', {status: 404})
+
 	const customFields = await prisma.customField.findMany({
 		where: {clientId: client.id},
 		select: {
@@ -26,10 +39,16 @@ export async function loader({request}: LoaderFunctionArgs) {
 			},
 		},
 	})
-	return {customFields}
+	const guestListFieldInfos = await getGuestlistFieldInfos(eventId)
+	return {customFields, guestListFieldInfos}
 }
 
 export default function NewGuest() {
-	const {customFields} = useLoaderData<typeof loader>()
-	return <ContactNew customFields={customFields} />
+	const {customFields, guestListFieldInfos} = useLoaderData<typeof loader>()
+	return (
+		<ContactNew
+			customFields={customFields}
+			guestListFieldInfos={guestListFieldInfos}
+		/>
+	)
 }

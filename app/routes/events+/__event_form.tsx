@@ -17,7 +17,9 @@ import {
 	Upload04Icon,
 } from '@hugeicons/react'
 import {
+	ContactCoreField,
 	FieldType,
+	ViewFieldType,
 	type Address,
 	type Event,
 	type EventImage,
@@ -282,6 +284,8 @@ export const action = serverOnly$(async function ({
 	const {id, submit, address, image, userId, clientId, ...eventData} =
 		submission.value
 
+	const createMode = id == '__new_event__'
+
 	const imageData = image
 		? {
 				filename: image.filename,
@@ -413,7 +417,29 @@ export const action = serverOnly$(async function ({
 		return event
 	}
 
+	async function createDefaultMiniGuestForm(eventId: string) {
+		const form = await prisma.miniGuestForm.create({
+			data: {
+				eventId,
+				title: 'Event Form',
+			},
+		})
+
+		for (const coreType of [ContactCoreField.EMAIL, ContactCoreField.PHONE]) {
+			await prisma.miniGuestFormField.create({
+				data: {
+					formId: form.id,
+					fieldType: ViewFieldType.CORE,
+					coreField: coreType,
+				},
+			})
+		}
+	}
+
 	const event = await upsertEventWithForm(eventData)
+	if (createMode) {
+		await createDefaultMiniGuestForm(event.id)
+	}
 
 	const startDate = format(
 		toZonedTime(event.startDate, event.timezone),
@@ -421,7 +447,7 @@ export const action = serverOnly$(async function ({
 	)
 
 	return await redirectWithToast(`/events/${event.id}`, {
-		title: `Your event was successfully ${event.draft ? 'saved as draft' : id == '__new_event__' ? 'created' : 'updated'}!`,
+		title: `Your event was successfully ${event.draft ? 'saved as draft' : createMode ? 'created' : 'updated'}!`,
 		description: `${event.title} will happen on ${startDate}`,
 	})
 })

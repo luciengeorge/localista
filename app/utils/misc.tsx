@@ -217,7 +217,7 @@ export function formatTimeDuration(duration: number): string {
 			timeDurationString = `${minutes} ${pluralize('min', minutes)}`
 		}
 	} else {
-		timeDurationString = 'n/a'
+		timeDurationString = 'N/A'
 	}
 	return timeDurationString
 }
@@ -244,6 +244,10 @@ export function castDate(value: string) {
 		}
 	}
 	return undefined
+}
+
+export function parseDate(value: string) {
+	return chrono.parseDate(value, {timezone: 'UTC'}) || castDate(value) || value
 }
 
 export function castValue(value: string, type: string | null) {
@@ -289,18 +293,10 @@ export function castValue(value: string, type: string | null) {
 	}
 
 	if (type === CustomFieldDataType.DATETIME) {
-		return (
-			chrono.parseDate(value, {timezone: 'UTC'}) || castDate(value) || value
-		)
+		return parseDate(value)
 	}
 
 	return value
-}
-
-export function chunk<T>(arr: Array<T>, size: number = 50) {
-	return Array.from({length: Math.ceil(arr.length / size)}, (_v, i) =>
-		arr.slice(i * size, i * size + size),
-	)
 }
 
 export function getLocaleFromRequest(req: Request) {
@@ -474,4 +470,18 @@ export function isFieldHidden(
 	fieldName: string,
 ) {
 	return !!guestListFieldInfos.find(field => field.name === fieldName)?.hidden
+}
+
+export function secondsToDhms(seconds: number) {
+	seconds = Number(seconds)
+	const d = Math.floor(seconds / (3600 * 24))
+	const h = Math.floor((seconds % (3600 * 24)) / 3600)
+	const m = Math.floor((seconds % 3600) / 60)
+	const s = Math.floor(seconds % 60)
+
+	const dDisplay = d > 0 ? d + (d == 1 ? ' day, ' : ' days, ') : ''
+	const hDisplay = h > 0 ? h + (h == 1 ? ' hour, ' : ' hours, ') : ''
+	const mDisplay = m > 0 ? m + (m == 1 ? ' minute, ' : ' minutes, ') : ''
+	const sDisplay = s > 0 ? s + (s == 1 ? ' second' : ' seconds') : ''
+	return dDisplay + hDisplay + mDisplay + sDisplay
 }

@@ -16,7 +16,14 @@ import {
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
 } from '@remix-run/node'
-import {Link, Outlet, useFetcher, useLoaderData} from '@remix-run/react'
+import {
+	Link,
+	Outlet,
+	useFetcher,
+	useLoaderData,
+	useLocation,
+	useNavigate,
+} from '@remix-run/react'
 import {UsersIcon} from 'lucide-react'
 import {useQueryState} from 'nuqs'
 import {useCallback, useEffect, useRef, useState} from 'react'
@@ -43,10 +50,12 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from '~/components/ui/select'
+import {Sheet, SheetContent} from '~/components/ui/sheet'
 import {Tabs, TabsContent, TabsList, TabsTrigger} from '~/components/ui/tabs'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {WorkshopGuestCard} from '~/components/workshop_guest_card'
-import {type action as toggleGuestAction} from '~/routes/api+/workshop_sessions+/$id.toggle_guest'
+import {useIsMobile} from '~/hooks/use_mobile'
+import {type action as toggleGuestAction} from '~/routes/api+/workshop_sessions+/$id.toggleGuest'
 import {requireUser} from '~/utils/auth.server'
 import {
 	createToastHeaders,
@@ -284,6 +293,14 @@ export default function SessionRoute() {
 		eventCancelled,
 		attendingGuests,
 	} = useLoaderData<typeof loader>()
+	const navigate = useNavigate()
+	const {pathname} = useLocation()
+	const isMobile = useIsMobile()
+	const [open, setOpen] = useState(pathname.includes('guests'))
+
+	useEffect(() => {
+		setOpen(pathname.includes('guests'))
+	}, [pathname])
 	const sessionDurationLive = useRef(sessionDuration)
 	const csrfToken = useAuthenticityToken()
 
@@ -299,13 +316,17 @@ export default function SessionRoute() {
 		}
 	}, [sessionInProgress])
 
+	useEffect(() => {
+		setOpen(pathname.includes('guests'))
+	}, [pathname])
+
 	const sessionStartEndFetcher = useFetcher<typeof action>()
 	async function sessionStartEndSubmit() {
 		if (sessionStartEndFetcher.state === 'idle') {
 			const formData = new FormData()
 			formData.append('csrf', csrfToken)
 			sessionStartEndFetcher.submit(formData, {
-				action: `/api/workshop_sessions/${session.id}/start_end`,
+				action: `/api/workshop_sessions/${session.id}/startEnd`,
 				method: 'POST',
 			})
 		}
@@ -320,7 +341,7 @@ export default function SessionRoute() {
 			formData.append('csrf', csrfToken)
 			formData.append('guestId', guestId)
 			guestAttendanceFetcher.submit(formData, {
-				action: `/api/workshop_sessions/${session.id}/toggle_guest`,
+				action: `/api/workshop_sessions/${session.id}/toggleGuest`,
 				method: 'POST',
 			})
 		}
@@ -339,7 +360,7 @@ export default function SessionRoute() {
 				formData.append('guestId', guestId)
 				formData.append('scan', 'true')
 				guestAttendanceFetcher.submit(formData, {
-					action: `/api/workshop_sessions/${session.id}/toggle_guest`,
+					action: `/api/workshop_sessions/${session.id}/toggleGuest`,
 					method: 'POST',
 				})
 			}
@@ -521,8 +542,8 @@ export default function SessionRoute() {
 							className="w-full max-w-md"
 						>
 							<span className="flex items-center gap-x-3">
-								<span>Start Session</span>
-								<PlayIcon />
+								<span>{eventEnded ? 'Event Ended' : 'Start Session'}</span>
+								{eventEnded ? null : <PlayIcon />}
 							</span>
 						</Button>
 					</ConfirmDialog>
@@ -545,7 +566,7 @@ export default function SessionRoute() {
 			>
 				<TabsList className="bg-transparent flex items-center justify-start flex-nowrap h-auto">
 					<TabsTrigger value="guests">Guests</TabsTrigger>
-					<TabsTrigger value="overview">Overview</TabsTrigger>
+					<TabsTrigger value="stats">Stats</TabsTrigger>
 				</TabsList>
 				<ScrollArea className="flex flex-col w-full h-1/2 flex-grow mt-2">
 					<TabsContent value="guests" className="px-2">
@@ -573,7 +594,7 @@ export default function SessionRoute() {
 							</div>
 						</div>
 						{guests.length > 0 ? (
-							<div className="flex flex-col">
+							<div className="flex flex-col mb-1 gap-3">
 								{guests.map(guest => (
 									<WorkshopGuestCard
 										key={guest.id}
@@ -628,7 +649,7 @@ export default function SessionRoute() {
 							</div>
 						)}
 					</TabsContent>
-					<TabsContent value="overview" className="px-2">
+					<TabsContent value="stats" className="px-2">
 						<div className="grid gap-4 md:grid-cols-2 lg:grid-cols-6 xl:grid-cols-5">
 							<Card className="lg:col-span-2 xl:col-span-1 flex flex-col justify-between">
 								<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -680,7 +701,23 @@ export default function SessionRoute() {
 				close={() => setQrScannerOpen(false)}
 				onScan={processGuestIdScan}
 			/>
-			<Outlet />
+			<Sheet
+				open={open}
+				onOpenChange={open => {
+					if (!open) {
+						navigate(
+							`/events/${session.workshop.event.id}/workshops/${session.workshop.id}/sessions/${session.id}`,
+							{
+								preventScrollReset: true,
+							},
+						)
+					}
+				}}
+			>
+				<SheetContent side={isMobile ? 'bottom' : 'right'} forceMount>
+					<Outlet />
+				</SheetContent>
+			</Sheet>
 			<EventFloatingMenu
 				eventId={session.workshop.event.id}
 				guestCount={session.workshop.event._count.guests}

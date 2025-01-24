@@ -28,7 +28,12 @@ import {
 } from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {LayoutGridIcon} from 'lucide-react'
-import {createSerializer, parseAsString, useQueryState} from 'nuqs'
+import {
+	createSerializer,
+	parseAsBoolean,
+	parseAsString,
+	useQueryState,
+} from 'nuqs'
 import {useCallback, useEffect, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {safeRedirect} from 'remix-utils/safe-redirect'
@@ -69,6 +74,7 @@ import {type action as checkInAction} from '~/routes/api+/guests+/check-in'
 import {ContactForm} from '~/routes/contacts+/__contact_form'
 import {upsertCommunicationTask} from '~/tasks/upsert_communication_task'
 import {setAppsignalError} from '~/utils/appsignal.server'
+import {chunk} from '~/utils/array'
 import {requireUser} from '~/utils/auth.server'
 import {
 	CRM_VIEW_COOKIE_KEY,
@@ -83,7 +89,7 @@ import {
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {getGuestlistFieldInfos, getGuests} from '~/utils/guests.server'
-import {chunk, cn} from '~/utils/misc'
+import {cn} from '~/utils/misc'
 import {TRIGGER_BATCH_SIZE_LIMIT} from '~/utils/trigger.server'
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
@@ -101,6 +107,7 @@ export const serialize = createSerializer({
 	detailsTab: parseAsString,
 	q: parseAsString,
 	redirectTo: parseAsString,
+	scan: parseAsBoolean,
 })
 
 export const handle = {
@@ -327,6 +334,26 @@ export async function action({request, params}: ActionFunctionArgs) {
 	return await redirectWithToast('/contacts', toast)
 }
 
+function useGuestListFieldInfos() {
+	const {guestListFieldInfos} = useLoaderData<typeof loader>()
+	const fetcher = useFetcher<typeof columnsAction>({
+		key: 'guests-field-toggle',
+	})
+	const intent = fetcher.formData?.get('intent')
+	const field = fetcher.formData?.get('field')
+	const localGuestListFieldInfos = [...guestListFieldInfos]
+	const fieldIndex = localGuestListFieldInfos.findIndex(f => f.name === field)
+	if (intent === 'hide' && fieldIndex !== -1) {
+		localGuestListFieldInfos[fieldIndex].hidden = true
+		return localGuestListFieldInfos
+	}
+	if (intent === 'show' && fieldIndex !== -1) {
+		localGuestListFieldInfos[fieldIndex].hidden = false
+		return localGuestListFieldInfos
+	}
+	return guestListFieldInfos
+}
+
 export default function Guests() {
 	const {
 		guests,
@@ -340,7 +367,6 @@ export default function Guests() {
 		crmView,
 		crmViewMaxAge,
 		crmViewCookieKey,
-		guestListFieldInfos,
 	} = useLoaderData<typeof loader>()
 	const [selectedGuestIds, setSelectedGuestIds] = useState<string[]>([])
 	const searchParams = new URLSearchParams({
@@ -430,10 +456,6 @@ export default function Guests() {
 	const [currentTab] = useQueryState('tab', {
 		defaultValue: tabs[0].value,
 	})
-	const updateHiddenFieldsFetcher = useAsyncFetcher<typeof columnsAction>()
-	const aboutTabAvailableFields = guestListFieldInfos.filter(
-		f => !['photoUrl', 'firstName', 'lastName', 'email'].includes(f.name),
-	)
 
 	const onValueChange = useCallback(
 		(value: string) => {
@@ -448,16 +470,21 @@ export default function Guests() {
 		[crmViewCookieKey, crmViewMaxAge],
 	)
 
+	const aboutTabAvailableFields = useGuestListFieldInfos().filter(
+		f => !['photoUrl', 'firstName', 'lastName', 'email'].includes(f.name),
+	)
+	const fieldToggleFetcher = useAsyncFetcher<typeof columnsAction>({
+		key: 'guests-field-toggle',
+	})
 	async function handleFieldToggle(field: string) {
-		if (updateHiddenFieldsFetcher.state === 'idle') {
-			updateHiddenFieldsFetcher.submit(
-				{field, csrf: csrfToken},
-				{
-					action: `/api/events/${event.id}/guests/guestlistFields`,
-					method: 'POST',
-				},
-			)
-		}
+		const show = aboutTabAvailableFields.find(f => f.name === field)?.hidden
+		fieldToggleFetcher.submit(
+			{field, intent: show ? 'show' : 'hide', csrf: csrfToken},
+			{
+				action: `/api/events/${event.id}/guests/guestlistFields`,
+				method: 'POST',
+			},
+		)
 	}
 
 	useEffect(() => {
@@ -559,32 +586,35 @@ export default function Guests() {
 											</Button>
 										</DropdownMenuTrigger>
 									</TooltipTrigger>
-									<TooltipContent>Change row visibility</TooltipContent>
+									<TooltipContent>Change field visibility</TooltipContent>
 								</Tooltip>
 
 								<DropdownMenuContent
 									align="end"
-									className="max-h-96 overflow-y-auto"
+									className="max-h-96 overflow-y-auto max-w-xs"
 								>
-									<DropdownMenuLabel>Toggle rows</DropdownMenuLabel>
+									<DropdownMenuLabel>Toggle field visibility</DropdownMenuLabel>
+									<p className="text-xs px-2">
+										Control which fields appear when viewing a guest
+									</p>
 									<DropdownMenuSeparator />
 									{aboutTabAvailableFields.map(field => (
 										<DropdownMenuItem
 											asChild
 											key={`${field.name}-${field.custom ? 'custom' : 'base'}`}
-											className="justify-between w-full gap-3"
+											className="flex items-center gap-x-3 w-full gap-3"
 											onSelect={e => {
 												e.preventDefault()
 												handleFieldToggle(field.name)
 											}}
 										>
 											<button type="button" data-value={field.name}>
-												{capitalCase(field.name)}
 												{field.hidden ? (
 													<ViewOffIcon className="size-4" />
 												) : (
 													<ViewIcon className="size-4 text-primary" />
 												)}
+												{capitalCase(field.name)}
 											</button>
 										</DropdownMenuItem>
 									))}
@@ -710,11 +740,7 @@ export default function Guests() {
 					}
 				}}
 			>
-				<SheetContent
-					className="rounded-t-3xl md:rounded-none height-85 md:fullscreen flex flex-col"
-					side={isMobile ? 'bottom' : 'right'}
-					forceMount
-				>
+				<SheetContent side={isMobile ? 'bottom' : 'right'} forceMount>
 					<Outlet />
 				</SheetContent>
 			</Sheet>

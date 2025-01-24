@@ -392,6 +392,7 @@ export function EmailTemplateFieldset({
 						className:
 							'bg-white focus:bg-accent border-0 focus:border shadow-none',
 						placeholder: 'Subject line',
+						value: subject,
 						onChange: e => setSubject(e.target.value),
 					}}
 					labelProps={{
@@ -430,6 +431,7 @@ export function EmailTemplateFieldset({
 							'bg-white focus:bg-accent border-0 focus:border shadow-none',
 						placeholder: 'Preview text',
 						onChange: e => setPreviewText(e.target.value),
+						value: previewText,
 					}}
 					labelProps={{
 						children: 'Preview text',

@@ -8,7 +8,6 @@ import {
 	PieChartIcon,
 	SaleTag01Icon,
 	TeacherIcon,
-	UserRemove02Icon,
 	Watch01Icon,
 } from '@hugeicons/react'
 import {Rsvp} from '@prisma/client'
@@ -56,7 +55,7 @@ import {formatTimeDuration} from '~/utils/misc'
 import {handleNaN} from '~/utils/numbers.server'
 
 export const handle = {
-	breadcrumb: 'dashboard',
+	breadcrumb: 'analytics',
 }
 
 export const meta: MetaFunction<typeof loader> = ({data, matches}) => {
@@ -72,17 +71,17 @@ export const meta: MetaFunction<typeof loader> = ({data, matches}) => {
 	return [
 		...parentMeta,
 		{
-			title: `${data?.event ? data.event.title + ' dashboard' : 'Not Found'} | Localista`,
+			title: `${data?.event ? data.event.title + ' Analytics' : 'Not Found'} | Localista`,
 		},
 		{
 			name: 'og:title',
 			property: 'og:title',
-			content: `${data?.event ? data.event.title + ' dashboard' : 'Not Found'} | Localista`,
+			content: `${data?.event ? data.event.title + ' Analytics' : 'Not Found'} | Localista`,
 		},
 		{
 			name: 'og:url',
 			property: 'og:url',
-			content: `https://app.localista.ai/events/${data?.event.id}/dashboard`,
+			content: `https://app.localista.ai/events/${data?.event.id}/analytics`,
 		},
 	]
 }
@@ -125,7 +124,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 
 	invariantResponse(event, 'Event not found', {status: 404})
 
-	const eventCancelled = event.cancelledAt !== null
+	const eventCancelled = !!event.cancelledAt
 
 	const eventFinished = new Date() > event.endDate
 
@@ -150,15 +149,15 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		guest => guest.rsvp === Rsvp.NO,
 	).length
 	const rsvpCount = rsvpedGuests.length
-	const averageRsvpDate = new Date(
-		Math.round(
-			rsvpedGuests.reduce((acc, curr) => acc + curr.rsvpedAt!.getTime(), 0) /
-				rsvpedGuests.length,
-		),
-	)
-	const averageTimeToRsvp =
-		averageRsvpDate.getTime() -
-		(event.campaignSentAt?.getTime() ?? new Date().getTime()) // ? ms
+	const averageTimeToRsvp = event.campaignSentAt
+		? Math.round(
+				rsvpedGuests.reduce(
+					(acc, curr) =>
+						acc + (curr.rsvpedAt!.getTime() - event.campaignSentAt!.getTime()),
+					0,
+				) / rsvpedGuests.length,
+			)
+		: null
 
 	const rsvpRate = Math.round(handleNaN(rsvpCount / guests.length) * 100)
 
@@ -444,12 +443,11 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	}
 }
 
-export default function Dashboard() {
+export default function Analytics() {
 	const {
 		event,
 		averageTimeToRsvp,
 		guestCount,
-		rsvpRate,
 		eventFinished,
 		noShowNumber,
 		noShowRate,
@@ -472,29 +470,36 @@ export default function Dashboard() {
 	return (
 		<>
 			<div className="flex flex-col gap-y-4">
-				<H1>Dashboard</H1>
+				<H1>Event Analytics</H1>
 
 				{!eventFinished ? <></> : null}
 
-				<div className="grid gap-4 md:grid-cols-2 lg:grid-cols-6 xl:grid-cols-5">
+				<div className="grid gap-4 md:grid-cols-2 lg:grid-cols-6 xl:grid-cols-4">
 					<Card className="lg:col-span-2 xl:col-span-1 flex flex-col justify-between">
 						<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
 							<CardTitle className="text-sm font-medium">
-								Total Attendance
+								Total Going (total RSVP)
 							</CardTitle>
 							<UsersIcon />
 						</CardHeader>
 						<CardContent>
-							<div className="text-2xl font-bold">{attendedNumber}</div>
+							<div className="text-2xl font-bold">
+								{rsvpedYesCount}{' '}
+								<span className="text-muted-foreground text-base">
+									({rsvpCount})
+								</span>
+							</div>
 						</CardContent>
 					</Card>
 					<Card className="lg:col-span-2 xl:col-span-1 flex flex-col justify-between">
 						<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-							<CardTitle className="text-sm font-medium">% RSVP'd</CardTitle>
+							<CardTitle className="text-sm font-medium">
+								Total Checked In
+							</CardTitle>
 							<InboxDownloadIcon />
 						</CardHeader>
 						<CardContent>
-							<div className="text-2xl font-bold">{rsvpRate}%</div>
+							<div className="text-2xl font-bold">{attendedNumber}</div>
 						</CardContent>
 					</Card>
 					<Card className="md:col-span-2 xl:col-span-1 flex flex-col justify-between">
@@ -505,8 +510,10 @@ export default function Dashboard() {
 							<Watch01Icon />
 						</CardHeader>
 						<CardContent>
-							<div className="text-2xl font-bold">
-								{formatTimeDuration(averageTimeToRsvp) || 'N/A'}
+							<div className="text-2xl font-bold capitalize">
+								{averageTimeToRsvp
+									? formatTimeDuration(averageTimeToRsvp)
+									: 'N/A'}
 							</div>
 						</CardContent>
 					</Card>
@@ -516,16 +523,12 @@ export default function Dashboard() {
 							<PercentIcon />
 						</CardHeader>
 						<CardContent>
-							<div className="text-2xl font-bold">{noShowRate}%</div>
-						</CardContent>
-					</Card>
-					<Card className="lg:col-span-3 xl:col-span-1 flex flex-col justify-between">
-						<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-							<CardTitle className="text-sm font-medium">No Shows</CardTitle>
-							<UserRemove02Icon />
-						</CardHeader>
-						<CardContent>
-							<div className="text-2xl font-bold">{noShowNumber}</div>
+							<div className="text-2xl font-bold">
+								{noShowRate}%{' '}
+								<span className="text-base text-muted-foreground">
+									({noShowNumber})
+								</span>
+							</div>
 						</CardContent>
 					</Card>
 				</div>

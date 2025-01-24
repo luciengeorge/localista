@@ -1,5 +1,6 @@
 import {Camera01Icon} from '@hugeicons/react'
 import {ScanLineIcon} from 'lucide-react'
+import {parseAsBoolean, useQueryState} from 'nuqs'
 import pluralize from 'pluralize'
 import {useCallback, useEffect, useRef, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
@@ -34,6 +35,7 @@ export function ContactTextScanner({
 	const videoEl = useRef<HTMLVideoElement | null>(null)
 	const fullResVideoEl = useRef<HTMLVideoElement | null>(null)
 
+	const [scanMode, setScanMode] = useQueryState('scan', parseAsBoolean)
 	const [open, setOpen] = useState(false)
 	const [scanning, setScanning] = useState(false)
 	const [imageUrl, setImageUrl] = useState('')
@@ -127,6 +129,16 @@ export function ContactTextScanner({
 	)
 
 	useEffect(() => {
+		if (scanMode) {
+			setOpen(true)
+		}
+	}, [scanMode])
+
+	useEffect(() => {
+		setScanMode(open || null)
+	}, [open, setScanMode])
+
+	useEffect(() => {
 		const streamObj = stream.current
 
 		if (open && !streamObj) {
@@ -172,11 +184,7 @@ export function ContactTextScanner({
 					}
 				}}
 			>
-				<SheetContent
-					className="flex flex-col bg-white max-h-[80vh]"
-					side={'bottom'}
-					forceMount
-				>
+				<SheetContent side={'bottom'} forceMount>
 					<SheetHeader className="flex items-center gap-x-2">
 						<SheetTitle>Document Scanner</SheetTitle>
 						<SheetDescription>

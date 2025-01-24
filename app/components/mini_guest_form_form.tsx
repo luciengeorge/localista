@@ -13,7 +13,7 @@ import {
 	type action as miniGuestFormAction,
 	type loader as miniGuestFormLoader,
 } from '~/routes/api+/mini_guest_forms+/route'
-import {ErrorList, Field} from './forms'
+import {ErrorList, Field, SwitchField} from './forms'
 import {InputErrorWrapper} from './input_error_wrapper'
 import {MiniguestFormFieldFieldset} from './mini_guest_form_field_fieldset'
 import {Spinner} from './spinner'
@@ -41,6 +41,7 @@ export type MiniGuestFormType = {
 	id: string
 	title: string
 	fields: Field[]
+	showRating: boolean
 }
 
 export function MiniGuestFormForm({
@@ -56,7 +57,7 @@ export function MiniGuestFormForm({
 	const [detailsTab] = useQueryState('detailsTab')
 
 	const [form, fields] = useForm({
-		id: `mini-guest-form-${existingForm ? existingForm.id : 'new'}`,
+		id: `mini-guest-form-${existingForm ? JSON.stringify(existingForm) : 'new'}`,
 		constraint: getZodConstraint(MiniGuestFormSchema),
 		lastResult:
 			fetcher.data?.status === 'error' ? fetcher.data.result : undefined,
@@ -64,6 +65,8 @@ export function MiniGuestFormForm({
 			title: existingForm?.title ?? '',
 			eventId: params.id,
 			guestId: params.guestId,
+			showRating:
+				existingForm?.showRating !== undefined ? existingForm.showRating : true,
 			fields: existingForm?.fields ?? [
 				{fieldType: ViewFieldType.CORE, order: 1},
 			],
@@ -130,6 +133,10 @@ export function MiniGuestFormForm({
 								}}
 								labelProps={{children: 'Title', htmlFor: fields.title.id}}
 								errors={fields.title.errors}
+							/>
+							<SwitchField
+								labelProps={{children: 'Show Lead Score'}}
+								inputProps={getInputProps(fields.showRating, {type: 'hidden'})}
 							/>
 							<ul className="space-y-3">
 								{viewFields.map((field, index) => (

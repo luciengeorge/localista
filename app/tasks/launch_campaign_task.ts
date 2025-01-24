@@ -1,6 +1,6 @@
 import {logger, task} from '@trigger.dev/sdk/v3'
+import {chunk} from '~/utils/array'
 import {prisma} from '~/utils/db.server'
-import {chunk} from '~/utils/misc'
 import {TRIGGER_BATCH_SIZE_LIMIT} from '~/utils/trigger.server'
 import {scheduleEmailTask} from './schedule_email_task'
 

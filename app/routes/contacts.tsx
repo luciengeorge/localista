@@ -22,6 +22,7 @@ import {
 import {capitalCase} from 'change-case'
 import {
 	createSerializer,
+	parseAsBoolean,
 	parseAsInteger,
 	parseAsString,
 	useQueryState,
@@ -83,6 +84,7 @@ export const serialize = createSerializer({
 	page: parseAsInteger.withDefault(1),
 	q: parseAsString,
 	redirectTo: parseAsString,
+	scan: parseAsBoolean,
 })
 
 export const ContactsActionSchema = z.object({
@@ -404,11 +406,7 @@ export default function Contacts() {
 					}
 				}}
 			>
-				<SheetContent
-					className="rounded-t-3xl md:rounded-none height-85 md:fullscreen flex flex-col"
-					side={isMobile ? 'bottom' : 'right'}
-					forceMount
-				>
+				<SheetContent side={isMobile ? 'bottom' : 'right'} forceMount>
 					<Outlet />
 				</SheetContent>
 			</Sheet>

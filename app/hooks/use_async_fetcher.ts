@@ -1,8 +1,8 @@
 import {type SubmitFunction, useFetcher} from '@remix-run/react'
 import {useCallback, useEffect, useRef} from 'react'
 
-export function useAsyncFetcher<T>() {
-	const fetcher = useFetcher<T>()
+export function useAsyncFetcher<T>(args: {key?: string} = {}) {
+	const fetcher = useFetcher<T>(args)
 	type ReturnDataType = typeof fetcher.data
 	const resolveRef = useRef<(value?: ReturnDataType) => void>(() => false)
 	const promiseRef = useRef<Promise<ReturnDataType>>()

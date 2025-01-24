@@ -44,6 +44,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		where: {id: miniGuestFormId, event: {clientId}},
 		select: {
 			title: true,
+			showRating: true,
 			eventId: true,
 			event: {
 				select: {
@@ -206,6 +207,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const fieldIdsOrder = miniGuestForm.fields.map(f => f.id)
 	return data({
 		title: miniGuestForm.title,
+		showRating: miniGuestForm.showRating,
 		coreFields: coreFields.map(f => ({
 			...f,
 			order: fieldIdsOrder.indexOf(f.fieldId) + 1,

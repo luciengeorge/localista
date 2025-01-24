@@ -1,21 +1,13 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {PencilEdit02Icon, PlusSignIcon} from '@hugeicons/react'
+import {DocumentValidationIcon} from '@hugeicons/react'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
-import {
-	Await,
-	Link,
-	useFetcher,
-	useLoaderData,
-	useNavigate,
-	useParams,
-} from '@remix-run/react'
+import {Await, useLoaderData, useNavigate, useParams} from '@remix-run/react'
 import {useQueryState} from 'nuqs'
 import * as QrCode from 'qrcode'
-import {Suspense, useRef, useState} from 'react'
+import {Suspense, useState} from 'react'
 import {ContactAvatar} from '~/components/contact_avatar'
 import {Error} from '~/components/error'
 import {GuestAbout} from '~/components/guest_details_sheet/guest_about'
-import {GuestConversations} from '~/components/guest_details_sheet/guest_conversations'
 import {GuestNotes} from '~/components/guest_details_sheet/guest_notes'
 import {MiniGuestForm} from '~/components/mini_guest_form'
 import {
@@ -23,10 +15,9 @@ import {
 	MiniGuestFormForm,
 } from '~/components/mini_guest_form_form'
 import {buttonVariants} from '~/components/ui/button'
+import Link from '~/components/ui/link'
 import {SheetHeader, SheetTitle} from '~/components/ui/sheet'
 import {Tabs, TabsContent, TabsList, TabsTrigger} from '~/components/ui/tabs'
-import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
-import {type action as createConversationAction} from '~/routes/api+/conversations+/route'
 import {serialize, TabsSchema} from '~/routes/events+/$id+/guests'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
@@ -82,44 +73,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		select: {
 			id: true,
 			eventId: true,
-			conversations: {
-				select: {
-					id: true,
-					user: {
-						select: {
-							id: true,
-							firstName: true,
-							lastName: true,
-						},
-					},
-					number: true,
-					startedAt: true,
-					endedAt: true,
-					notes: {
-						select: {
-							id: true,
-							createdAt: true,
-							updatedAt: true,
-							body: true,
-							guestConversation: {
-								select: {
-									id: true,
-									number: true,
-									user: {
-										select: {
-											id: true,
-											firstName: true,
-											lastName: true,
-										},
-									},
-								},
-							},
-						},
-						orderBy: {createdAt: 'desc'},
-					},
-				},
-				orderBy: {startedAt: 'desc'},
-			},
+			notes: true,
+			rating: true,
 			contact: {
 				omit: {createdAt: true, updatedAt: true, clientId: true},
 				include: {
@@ -215,7 +170,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 }
 
 export default function GuestPane() {
-	const {guest, contact, miniGuestForms, eventId, userId, guestListFieldInfos} =
+	const {guest, contact, miniGuestForms, eventId, guestListFieldInfos} =
 		useLoaderData<typeof loader>()
 	const [currentTab, setCurrentTab] = useQueryState('detailsTab')
 	const [tab] = useQueryState('tab', {defaultValue: TabsSchema.Values.invited})
@@ -234,36 +189,7 @@ export default function GuestPane() {
 			value: 'notes',
 			label: 'Notes',
 		},
-		{
-			value: 'conversations',
-			label: 'Conversations',
-		},
 	]
-
-	const conversationCreateFormRef = useRef<HTMLFormElement | null>(null)
-	const conversationCreateFetcher =
-		useFetcher<typeof createConversationAction>()
-
-	const conversations = guest?.conversations ?? []
-	const activeConversations =
-		conversations.filter(conversation => !conversation.endedAt) ?? []
-
-	const userActiveConversation = activeConversations.find(
-		conv => conv.user.id === userId,
-	)
-
-	const allNotes =
-		conversations.map(conversation => conversation.notes).flat() ?? []
-
-	function conversationCreateSubmit() {
-		if (
-			guest &&
-			conversationCreateFetcher.state === 'idle' &&
-			conversationCreateFormRef.current
-		) {
-			conversationCreateFetcher.submit(conversationCreateFormRef.current)
-		}
-	}
 
 	return (
 		<Tabs
@@ -273,7 +199,7 @@ export default function GuestPane() {
 			className="mx-auto flex flex-col w-full h-full grow overflow-hidden"
 		>
 			<SheetHeader className="items-center gap-x-2">
-				<div className="flex md:flex-col items-center justify-between w-full">
+				<div className="flex md:flex-col items-center gap-x-2 md:justify-between w-full">
 					<div className="flex items-center gap-x-2 md:flex-col">
 						<ContactAvatar contact={contact} className="size-12" />
 						<SheetTitle>
@@ -281,18 +207,13 @@ export default function GuestPane() {
 						</SheetTitle>
 					</div>
 					<div className="flex md:flex-col items-center gap-x-2">
-						<img
-							src={guest?.qrCodeUrl}
-							alt="Guest QR code"
-							loading="lazy"
-							className="size-16 md:size-32 order-2 md:order-1"
-						/>
 						<Link
 							to={`/events/${eventId}/guests/${guest.id}/edit${serialize({
 								detailsTab: currentTab,
 								tab,
 								q: query,
 							})}`}
+							size="default"
 							className={cn(
 								buttonVariants({variant: 'default'}),
 								'order-1 md:order-2',
@@ -310,31 +231,6 @@ export default function GuestPane() {
 							className="!bg-transparent border-b-4 pb-1 sm:pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:border-b-primary-500 data-[state=active]:font-medium rounded-none outline-none text-sm font-thin flex items-center gap-x-2 min-h-12"
 						>
 							<span>{tab.label}</span>
-							{tab.value === 'notes' ? (
-								<span
-									className={cn(
-										allNotes.length > 0 ? 'text-primary' : 'text-gray-500',
-									)}
-								>
-									<div className="bg-secondary-100 shrink-0 min-w-5 px-1 h-6 rounded flex items-center justify-center">
-										{allNotes.length}
-									</div>
-								</span>
-							) : tab.value === 'conversations' ? (
-								<span
-									className={cn(
-										'relative',
-										conversations.length > 0 ? 'text-primary' : 'text-gray-500',
-									)}
-								>
-									{activeConversations.length > 0 ? (
-										<div className="size-2 bg-green-500 rounded-full absolute top-0 right-0 translate-x-1/2 -translate-y-1/2" />
-									) : null}
-									<div className="bg-secondary-100 shrink-0 min-w-5 px-1 h-6 rounded flex items-center justify-center">
-										{conversations.length}
-									</div>
-								</span>
-							) : null}
 						</TabsTrigger>
 					))}
 					{miniGuestForms && miniGuestForms.length > 0
@@ -351,22 +247,11 @@ export default function GuestPane() {
 								>
 									{miniGuestForm.title}
 									<div className="bg-secondary-100 shrink-0 min-w-5 px-1 h-6 rounded flex items-center justify-center">
-										<PencilEdit02Icon className="size-4 text-gray-500" />
+										<DocumentValidationIcon className="size-4 text-gray-500" />
 									</div>
 								</TabsTrigger>
 							))
 						: null}
-					<TabsTrigger
-						value="new-form"
-						className="!bg-transparent border-b-4 pb-1 sm:pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:font-medium rounded-none outline-none text-sm font-thin flex items-center gap-x-2 min-h-12"
-					>
-						<Tooltip>
-							<TooltipTrigger asChild onClick={() => setExistingForm(null)}>
-								<PlusSignIcon className="size-4 text-primary" variant="solid" />
-							</TooltipTrigger>
-							<TooltipContent>Add a form</TooltipContent>
-						</Tooltip>
-					</TabsTrigger>
 				</TabsList>
 			</SheetHeader>
 
@@ -380,9 +265,6 @@ export default function GuestPane() {
 					eventId={eventId}
 					contact={contact}
 					guestListFieldInfos={guestListFieldInfos}
-					userActiveConversation={userActiveConversation}
-					conversationCreateFormRef={conversationCreateFormRef}
-					conversationCreateSubmit={conversationCreateSubmit}
 				/>
 			</TabsContent>
 			<TabsContent
@@ -390,27 +272,9 @@ export default function GuestPane() {
 				value="notes"
 				className="flex flex-col justify-between outline-none mt-0 !h-[0px] data-[state=active]:grow"
 			>
-				<GuestNotes
-					userActiveConversation={userActiveConversation}
-					allNotes={allNotes}
-				/>
+				<GuestNotes guest={guest} />
 			</TabsContent>
-			<TabsContent
-				key="conversations-tab-content"
-				value="conversations"
-				className="flex flex-col justify-between outline-none mt-0 !h-[0px] data-[state=active]:grow"
-			>
-				<GuestConversations
-					conversations={conversations}
-					activeConversations={activeConversations}
-					userId={userId}
-					eventId={eventId}
-					guest={guest}
-					conversationCreateFormRef={conversationCreateFormRef}
-					userActiveConversation={userActiveConversation}
-					conversationCreateSubmit={conversationCreateSubmit}
-				/>
-			</TabsContent>
+
 			<Suspense>
 				<Await resolve={miniGuestForms}>
 					{miniGuestForms =>
@@ -418,6 +282,8 @@ export default function GuestPane() {
 							? miniGuestForms.map(miniGuestForm => (
 									<MiniGuestForm
 										key={miniGuestForm.id}
+										guestId={guest.id}
+										guestRating={guest.rating ?? undefined}
 										miniGuestFormId={miniGuestForm.id}
 										contactId={guest?.contact.id}
 										setExistingForm={setExistingForm}
@@ -430,6 +296,7 @@ export default function GuestPane() {
 			<MiniGuestFormForm
 				existingForm={existingForm}
 				onClose={() => {
+					setExistingForm(null)
 					navigate(
 						serialize({
 							tab,

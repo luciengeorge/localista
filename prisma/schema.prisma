@@ -286,6 +286,9 @@ model FontInfo {
   category     String
   version      String
   type         String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
 }
 
 model Workshop {
@@ -299,6 +302,9 @@ model Workshop {
   eventId String
 
   sessions WorkshopSession[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
 }
 
 model WorkshopSession {
@@ -317,6 +323,9 @@ model WorkshopSession {
   workshopId String
 
   attendances WorkshopSessionAttendance[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
 }
 
 model WorkshopSessionAttendance {
@@ -327,6 +336,9 @@ model WorkshopSessionAttendance {
 
   guest   Guest  @relation(fields: [guestId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   guestId String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
 }
 
 model EventConfig {
@@ -351,6 +363,9 @@ model EventConfig {
   event          Event   @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   eventId        String
 
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
   @@unique([eventId])
 }
 
@@ -364,6 +379,9 @@ model EventCheckIn {
   eventId String
   guest   Guest  @relation(fields: [guestId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   guestId String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
 }
 
 model Event {
@@ -412,6 +430,9 @@ model RegistrationForm {
   steps            FormStep[]
   redirectTo       String?
   submitButtonText String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
 }
 
 model FormStep {
@@ -424,6 +445,9 @@ model FormStep {
   fields   FormField[]
   title    String?
   subTitle String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
 }
 
 model FormField {
@@ -442,13 +466,10 @@ model FormField {
   required    Boolean @default(true)
   placeholder String?
 
-  @@unique([stepId, order])
-}
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
 
-enum FieldType {
-  CONTACT // to denote a regular contact field
-  CONTACTCUSTOM // to denote a custom contact field
-  RSVP // to denote the RSVP portion of the form
+  @@unique([stepId, order])
 }
 
 model MiniGuestFormField {
@@ -476,9 +497,12 @@ model MiniGuestForm {
   eventId String
   event   Event                @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   fields  MiniGuestFormField[]
+  showRating Boolean @default(true)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@unique([eventId, title])
 }
 
 model GuestConversationNote {
@@ -506,6 +530,9 @@ model GuestConversation {
 
   notes GuestConversationNote[]
 
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
   @@unique([guestId, number])
 }
 
@@ -520,9 +547,12 @@ model Guest {
   rsvp      Rsvp      @default(PENDING)
   rsvpedAt  DateTime?
   token     String    @unique @default(cuid())
+  notes     String?
+  rating    Int?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now()) @updatedAt
+  plusOnes  Int      @default(0)
 
   communications      Communication[]
   conversations       GuestConversation[]
@@ -848,4 +878,10 @@ enum EmailStatus {
   CLICKED
   BOUNCED
   DELIVERY_ERROR
+}
+
+enum FieldType {
+  CONTACT // to denote a regular contact field
+  CONTACTCUSTOM // to denote a custom contact field
+  RSVP // to denote the RSVP portion of the form
 }

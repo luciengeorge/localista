@@ -215,11 +215,11 @@ export function EventActions() {
 								>
 									{guestCount > 0 && !event.cancelledAt ? (
 										<Link
-											to={`/events/${eventId}/dashboard`}
+											to={`/events/${eventId}/analytics`}
 											className="p-0 w-full absolute inset-0"
 											prefetch="intent"
 										>
-											<span className="sr-only">Analytics Dashboard</span>
+											<span className="sr-only">Event Analytics</span>
 										</Link>
 									) : null}
 									<div className="flex items-center gap-3">
@@ -242,7 +242,7 @@ export function EventActions() {
 													},
 												)}
 											>
-												Analytics Dashboard
+												Event Analytics
 											</h6>
 											<span className="text-secondary-700">
 												View analytics for your event
@@ -264,7 +264,7 @@ export function EventActions() {
 					<LockIcon />{' '}
 					{event.cancelledAt
 						? 'Event cancelled'
-						: 'Add guests to your event to access the analytics dashboard'}
+						: 'Add guests to your event to access the Event Analytics'}
 				</TooltipContent>
 			</Tooltip>
 		</>

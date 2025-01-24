@@ -4,8 +4,10 @@ import {cn} from '~/utils/misc'
 
 const ScrollArea = React.forwardRef<
 	React.ElementRef<typeof ScrollAreaPrimitive.Root>,
-	React.ComponentPropsWithoutRef<typeof ScrollAreaPrimitive.Root>
->(({className, children, ...props}, ref) => (
+	React.ComponentPropsWithoutRef<typeof ScrollAreaPrimitive.Root> & {
+		scrollbarClassName?: string
+	}
+>(({className, scrollbarClassName, children, ...props}, ref) => (
 	<ScrollAreaPrimitive.Root
 		ref={ref}
 		className={cn(
@@ -22,6 +24,7 @@ const ScrollArea = React.forwardRef<
 			orientation={
 				props.dir === 'ltr' || props.dir === 'rtl' ? 'horizontal' : 'vertical'
 			}
+			className={scrollbarClassName}
 		/>
 		<ScrollAreaPrimitive.Corner />
 	</ScrollAreaPrimitive.Root>

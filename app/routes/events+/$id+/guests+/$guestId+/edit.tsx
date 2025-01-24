@@ -4,7 +4,6 @@ import {useLoaderData} from '@remix-run/react'
 import {ContactEdit} from '~/components/contact_edit'
 import {prisma} from '~/utils/db.server'
 import {getGuestlistFieldInfos} from '~/utils/guests.server'
-
 export const handle = {
 	breadcrumb: 'edit',
 }
@@ -47,6 +46,8 @@ export async function loader({params}: LoaderFunctionArgs) {
 		select: {
 			id: true,
 			eventId: true,
+			plusOnes: true,
+			rating: true,
 			contact: {
 				omit: {createdAt: true, updatedAt: true},
 				include: {
@@ -106,6 +107,10 @@ export default function GuestEdit() {
 	const contact = guest.contact
 
 	return (
-		<ContactEdit contact={contact} guestListFieldInfos={guestListFieldInfos} />
+		<ContactEdit
+			contact={contact}
+			guest={guest}
+			guestListFieldInfos={guestListFieldInfos}
+		/>
 	)
 }
