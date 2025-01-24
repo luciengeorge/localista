@@ -23,6 +23,7 @@ import {ScrollArea} from '~/components/ui/scroll-area'
 import {
 	Sheet,
 	SheetContent,
+	SheetFooter,
 	SheetHeader,
 	SheetTitle,
 } from '~/components/ui/sheet'
@@ -410,15 +411,7 @@ function FormInner({
 					</div>
 				</ScrollArea>
 
-				<div
-					className="flex flex-col gap-y-3 border-t border-secondary-200 py-4 sm:pb-10"
-					style={{
-						borderColor:
-							bgColorControl.value && custom
-								? shiftHexColor(bgColorControl.value, 75)
-								: '',
-					}}
-				>
+				<SheetFooter className="flex flex-col gap-y-3 border-secondary-200">
 					{Object.values(lowContrastStatusByField).some(Boolean) ? (
 						<Alert variant="warning" className="mt-4">
 							<Alert01Icon className="size-4" />
@@ -467,7 +460,7 @@ function FormInner({
 							Save Changes
 						</Button>
 					</div>
-				</div>
+				</SheetFooter>
 			</Form>
 		</>
 	)
