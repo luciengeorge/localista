@@ -1,8 +1,7 @@
 import {useSortable} from '@dnd-kit/sortable'
 import {CSS} from '@dnd-kit/utilities'
 import {
-	LockedIcon,
-	MinusSignIcon,
+	Cancel01Icon,
 	MoreVerticalCircle01Icon,
 	MoveIcon,
 	PencilEdit01Icon,
@@ -120,7 +119,7 @@ export default function RegistrationFormField({
 				/>
 			) : (
 				<Field
-					className="flex-grow"
+					className="grow"
 					labelProps={{
 						hidden: field.labelHidden,
 						children: field.label,
@@ -146,7 +145,7 @@ export default function RegistrationFormField({
 										variant="ghost"
 										size="icon"
 										className={cn(
-											'p-0 hover:bg-accent group focus:outline-none text-xs',
+											'p-0 hover:bg-accent group focus:outline-hidden text-xs',
 											{
 												'hover:bg-transparent hover:opacity-75': color,
 											},
@@ -161,38 +160,22 @@ export default function RegistrationFormField({
 									<DropdownMenuItem asChild>
 										<Button
 											variant={'link'}
-											className="w-full flex items-center justify-center gap-x-2"
+											className="w-full flex items-center justify-start gap-x-3 h-auto"
 											onClick={() => setEditField(field.id)}
 										>
-											<span>Edit Field</span>
 											<PencilEdit01Icon className="size-4" />
+											<span>Edit Field</span>
 										</Button>
 									</DropdownMenuItem>
-									<DropdownMenuItem asChild>
-										<Tooltip>
-											<TooltipTrigger asChild>
-												<Button
-													type="button"
-													variant="link-destructive"
-													disabled={field.base}
-													onClick={deleteField}
-													className="w-full p-0 hover:bg-secondary-100 flex items-center justify-center text-destructive group focus:outline-none text-xs"
-												>
-													<span>Remove Field</span>
-													{field.base ? (
-														<LockedIcon className="size-4" />
-													) : (
-														<MinusSignIcon className="size-4" />
-													)}
-												</Button>
-											</TooltipTrigger>
-											<TooltipContent className={cn({hidden: !field.base})}>
-												{field.base
-													? "Can't remove this field"
-													: 'Remove field'}
-											</TooltipContent>
-										</Tooltip>
-									</DropdownMenuItem>
+									{field.base ? null : (
+										<DropdownMenuItem
+											className="gap-3 text-destructive"
+											onClick={deleteField}
+										>
+											<Cancel01Icon className="size-4" />
+											<span>Remove Field</span>
+										</DropdownMenuItem>
+									)}
 								</DropdownMenuContent>
 							</DropdownMenu>
 						</TooltipTrigger>
@@ -203,7 +186,7 @@ export default function RegistrationFormField({
 							<Button
 								type="button"
 								variant="ghost"
-								className={cn('hover:bg-secondary-100 hover:cursor-grab', {
+								className={cn('hover:cursor-grab', {
 									'hover:bg-transparent hover:opacity-75': color,
 								})}
 								style={{color: color ?? ''}}
