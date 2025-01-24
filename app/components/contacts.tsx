@@ -74,42 +74,32 @@ export function Contacts({
 		key: TOGGLE_COLUMN_INTENT,
 	})
 
-	const [columnTogglesLocked, setColumnTogglesLocked] = useState(false)
-	async function lockColumnToggles() {
-		setColumnTogglesLocked(true)
-		await new Promise(resolve => setTimeout(resolve, 250))
-		setColumnTogglesLocked(false)
-	}
-
 	const handleOnClick = useCallback(
 		(event: Event) => {
 			event.preventDefault()
-			if (!columnTogglesLocked && fetcher.state === 'idle') {
-				lockColumnToggles()
-				const element = event.target as HTMLButtonElement
-				const value = element.dataset.value as string
-				const newSelectedColumns = [...selectedColumns]
-				if (newSelectedColumns.includes(value)) {
-					const index = newSelectedColumns.indexOf(value)
-					newSelectedColumns.splice(index, 1)
-				} else {
-					newSelectedColumns.push(value)
-				}
-				setSelectedColumns(newSelectedColumns)
-				fetcher.submit(
-					{
-						columns: selectedColumns,
-						intent: TOGGLE_COLUMN_INTENT,
-					},
-					{
-						method: 'POST',
-						encType: 'application/json',
-						action: '/contacts?index',
-					},
-				)
+			const element = event.target as HTMLButtonElement
+			const value = element.dataset.value as string
+			const newSelectedColumns = [...selectedColumns]
+			if (newSelectedColumns.includes(value)) {
+				const index = newSelectedColumns.indexOf(value)
+				newSelectedColumns.splice(index, 1)
+			} else {
+				newSelectedColumns.push(value)
 			}
+			setSelectedColumns(newSelectedColumns)
+			fetcher.submit(
+				{
+					columns: selectedColumns,
+					intent: TOGGLE_COLUMN_INTENT,
+				},
+				{
+					method: 'POST',
+					encType: 'application/json',
+					action: '/contacts?index',
+				},
+			)
 		},
-		[columnTogglesLocked, fetcher, selectedColumns],
+		[fetcher, selectedColumns],
 	)
 
 	return (
@@ -150,7 +140,6 @@ export function Contacts({
 								<DropdownMenuItem
 									asChild
 									key={column}
-									disabled={columnTogglesLocked || fetcher.state !== 'idle'}
 									className="flex items-center gap-x-3 w-full gap-3"
 									onSelect={handleOnClick}
 								>

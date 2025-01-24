@@ -334,6 +334,26 @@ export async function action({request, params}: ActionFunctionArgs) {
 	return await redirectWithToast('/contacts', toast)
 }
 
+function useGuestListFieldInfos() {
+	const {guestListFieldInfos} = useLoaderData<typeof loader>()
+	const fetcher = useFetcher<typeof columnsAction>({
+		key: 'guests-field-toggle',
+	})
+	const intent = fetcher.formData?.get('intent')
+	const field = fetcher.formData?.get('field')
+	const localGuestListFieldInfos = [...guestListFieldInfos]
+	const fieldIndex = localGuestListFieldInfos.findIndex(f => f.name === field)
+	if (intent === 'hide' && fieldIndex !== -1) {
+		localGuestListFieldInfos[fieldIndex].hidden = true
+		return localGuestListFieldInfos
+	}
+	if (intent === 'show' && fieldIndex !== -1) {
+		localGuestListFieldInfos[fieldIndex].hidden = false
+		return localGuestListFieldInfos
+	}
+	return guestListFieldInfos
+}
+
 export default function Guests() {
 	const {
 		guests,
@@ -347,7 +367,6 @@ export default function Guests() {
 		crmView,
 		crmViewMaxAge,
 		crmViewCookieKey,
-		guestListFieldInfos,
 	} = useLoaderData<typeof loader>()
 	const [selectedGuestIds, setSelectedGuestIds] = useState<string[]>([])
 	const searchParams = new URLSearchParams({
@@ -437,10 +456,6 @@ export default function Guests() {
 	const [currentTab] = useQueryState('tab', {
 		defaultValue: tabs[0].value,
 	})
-	const fieldToggleFetcher = useAsyncFetcher<typeof columnsAction>()
-	const aboutTabAvailableFields = guestListFieldInfos.filter(
-		f => !['photoUrl', 'firstName', 'lastName', 'email'].includes(f.name),
-	)
 
 	const onValueChange = useCallback(
 		(value: string) => {
@@ -455,24 +470,21 @@ export default function Guests() {
 		[crmViewCookieKey, crmViewMaxAge],
 	)
 
-	const [fieldTogglesLocked, setFieldTogglesLocked] = useState(false)
-	async function lockFieldToggles() {
-		setFieldTogglesLocked(true)
-		await new Promise(resolve => setTimeout(resolve, 250))
-		setFieldTogglesLocked(false)
-	}
-	const fieldToggleFetcherIdle = fieldToggleFetcher.state === 'idle'
+	const aboutTabAvailableFields = useGuestListFieldInfos().filter(
+		f => !['photoUrl', 'firstName', 'lastName', 'email'].includes(f.name),
+	)
+	const fieldToggleFetcher = useAsyncFetcher<typeof columnsAction>({
+		key: 'guests-field-toggle',
+	})
 	async function handleFieldToggle(field: string) {
-		if (!fieldTogglesLocked && fieldToggleFetcherIdle) {
-			lockFieldToggles()
-			fieldToggleFetcher.submit(
-				{field, csrf: csrfToken},
-				{
-					action: `/api/events/${event.id}/guests/guestlistFields`,
-					method: 'POST',
-				},
-			)
-		}
+		const show = aboutTabAvailableFields.find(f => f.name === field)?.hidden
+		fieldToggleFetcher.submit(
+			{field, intent: show ? 'show' : 'hide', csrf: csrfToken},
+			{
+				action: `/api/events/${event.id}/guests/guestlistFields`,
+				method: 'POST',
+			},
+		)
 	}
 
 	useEffect(() => {
@@ -591,7 +603,6 @@ export default function Guests() {
 											asChild
 											key={`${field.name}-${field.custom ? 'custom' : 'base'}`}
 											className="flex items-center gap-x-3 w-full gap-3"
-											disabled={fieldTogglesLocked || !fieldToggleFetcherIdle}
 											onSelect={e => {
 												e.preventDefault()
 												handleFieldToggle(field.name)
