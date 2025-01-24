@@ -18,7 +18,6 @@ import {buttonVariants} from '~/components/ui/button'
 import Link from '~/components/ui/link'
 import {SheetHeader, SheetTitle} from '~/components/ui/sheet'
 import {Tabs, TabsContent, TabsList, TabsTrigger} from '~/components/ui/tabs'
-import {useIsMobile} from '~/hooks/use_mobile'
 import {serialize, TabsSchema} from '~/routes/events+/$id+/guests'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
@@ -180,7 +179,6 @@ export default function GuestPane() {
 	const [existingForm, setExistingForm] = useState<MiniGuestFormType | null>(
 		null,
 	)
-	const isMobile = useIsMobile()
 
 	const tabs = [
 		{
