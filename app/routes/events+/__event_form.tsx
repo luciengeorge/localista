@@ -284,6 +284,8 @@ export const action = serverOnly$(async function ({
 	const {id, submit, address, image, userId, clientId, ...eventData} =
 		submission.value
 
+	const createMode = id == '__new_event__'
+
 	const imageData = image
 		? {
 				filename: image.filename,
@@ -435,7 +437,9 @@ export const action = serverOnly$(async function ({
 	}
 
 	const event = await upsertEventWithForm(eventData)
-	await createDefaultMiniGuestForm(event.id)
+	if (createMode) {
+		await createDefaultMiniGuestForm(event.id)
+	}
 
 	const startDate = format(
 		toZonedTime(event.startDate, event.timezone),
@@ -443,7 +447,7 @@ export const action = serverOnly$(async function ({
 	)
 
 	return await redirectWithToast(`/events/${event.id}`, {
-		title: `Your event was successfully ${event.draft ? 'saved as draft' : id == '__new_event__' ? 'created' : 'updated'}!`,
+		title: `Your event was successfully ${event.draft ? 'saved as draft' : createMode ? 'created' : 'updated'}!`,
 		description: `${event.title} will happen on ${startDate}`,
 	})
 })
