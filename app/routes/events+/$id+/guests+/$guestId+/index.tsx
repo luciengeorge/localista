@@ -1,13 +1,7 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {PencilEdit02Icon} from '@hugeicons/react'
+import {DocumentValidationIcon, PencilEdit02Icon} from '@hugeicons/react'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
-import {
-	Await,
-	Link,
-	useLoaderData,
-	useNavigate,
-	useParams,
-} from '@remix-run/react'
+import {Await, useLoaderData, useNavigate, useParams} from '@remix-run/react'
 import {useQueryState} from 'nuqs'
 import * as QrCode from 'qrcode'
 import {Suspense, useState} from 'react'
@@ -21,8 +15,10 @@ import {
 	MiniGuestFormForm,
 } from '~/components/mini_guest_form_form'
 import {buttonVariants} from '~/components/ui/button'
+import Link from '~/components/ui/link'
 import {SheetHeader, SheetTitle} from '~/components/ui/sheet'
 import {Tabs, TabsContent, TabsList, TabsTrigger} from '~/components/ui/tabs'
+import {useIsMobile} from '~/hooks/use_mobile'
 import {serialize, TabsSchema} from '~/routes/events+/$id+/guests'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
@@ -79,6 +75,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			id: true,
 			eventId: true,
 			notes: true,
+			rating: true,
 			contact: {
 				omit: {createdAt: true, updatedAt: true, clientId: true},
 				include: {
@@ -183,6 +180,7 @@ export default function GuestPane() {
 	const [existingForm, setExistingForm] = useState<MiniGuestFormType | null>(
 		null,
 	)
+	const isMobile = useIsMobile()
 
 	const tabs = [
 		{
@@ -203,7 +201,7 @@ export default function GuestPane() {
 			className="mx-auto flex flex-col w-full h-full grow overflow-hidden"
 		>
 			<SheetHeader className="items-center gap-x-2">
-				<div className="flex md:flex-col items-center justify-between w-full">
+				<div className="flex md:flex-col items-center gap-x-2 md:justify-between w-full">
 					<div className="flex items-center gap-x-2 md:flex-col">
 						<ContactAvatar contact={contact} className="size-12" />
 						<SheetTitle>
@@ -211,24 +209,27 @@ export default function GuestPane() {
 						</SheetTitle>
 					</div>
 					<div className="flex md:flex-col items-center gap-x-2">
-						<img
-							src={guest?.qrCodeUrl}
-							alt="Guest QR code"
-							loading="lazy"
-							className="size-16 md:size-32 order-2 md:order-1"
-						/>
 						<Link
 							to={`/events/${eventId}/guests/${guest.id}/edit${serialize({
 								detailsTab: currentTab,
 								tab,
 								q: query,
 							})}`}
+							size={isMobile ? 'icon' : 'default'}
 							className={cn(
 								buttonVariants({variant: 'default'}),
 								'order-1 md:order-2',
+								{'!p-0': isMobile},
 							)}
 						>
-							Edit
+							{isMobile ? (
+								<>
+									<PencilEdit02Icon className="size-4" />
+									<span className="sr-only">Edit</span>
+								</>
+							) : (
+								'Edit'
+							)}
 						</Link>
 					</div>
 				</div>
@@ -256,7 +257,7 @@ export default function GuestPane() {
 								>
 									{miniGuestForm.title}
 									<div className="bg-secondary-100 shrink-0 min-w-5 px-1 h-6 rounded flex items-center justify-center">
-										<PencilEdit02Icon className="size-4 text-gray-500" />
+										<DocumentValidationIcon className="size-4 text-gray-500" />
 									</div>
 								</TabsTrigger>
 							))
@@ -291,6 +292,8 @@ export default function GuestPane() {
 							? miniGuestForms.map(miniGuestForm => (
 									<MiniGuestForm
 										key={miniGuestForm.id}
+										guestId={guest.id}
+										guestRating={guest.rating ?? undefined}
 										miniGuestFormId={miniGuestForm.id}
 										contactId={guest?.contact.id}
 										setExistingForm={setExistingForm}
@@ -303,6 +306,7 @@ export default function GuestPane() {
 			<MiniGuestFormForm
 				existingForm={existingForm}
 				onClose={() => {
+					setExistingForm(null)
 					navigate(
 						serialize({
 							tab,

@@ -1,11 +1,15 @@
 import {PencilEdit02Icon} from '@hugeicons/react'
 import {useParams} from '@remix-run/react'
 import {useQueryState} from 'nuqs'
-import {useEffect, useState} from 'react'
+import {useCallback, useEffect, useState} from 'react'
+import {useAuthenticityToken} from 'remix-utils/csrf/react'
+import {useDebouncedCallback} from 'use-debounce'
 import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
+import {type action as ratingAction} from '~/routes/api+/guests+/$id+/rating'
 import {type loader as guestViewLoader} from '~/routes/api+/mini_guest_forms+/$id'
 import {MiniGuestFormField} from './mini_guest_form_field'
 import {type MiniGuestFormType} from './mini_guest_form_form'
+import RatingInput from './rating_input'
 import {Button} from './ui/button'
 import {ScrollArea} from './ui/scroll-area'
 import {Skeleton} from './ui/skeleton'
@@ -18,20 +22,27 @@ type CustomField = MiniGuestFormData['customFields'][number]
 
 interface MiniGuestFormProps {
 	miniGuestFormId: string
-	contactId: string | undefined
 	setExistingForm: (form: MiniGuestFormType | null) => void
+	guestId?: string
+	guestRating?: number
+	contactId?: string
 }
 
 export function MiniGuestForm({
 	miniGuestFormId,
 	contactId,
+	guestId,
+	guestRating,
 	setExistingForm,
 }: MiniGuestFormProps) {
+	const [isFirstRender, setIsFirstRender] = useState(true)
+
 	const fetcher = useAsyncFetcher<typeof guestViewLoader>()
 	const params = useParams()
 	const [detailsTab, setDetailsTab] = useQueryState('detailsTab')
 
 	const [title, setTitle] = useState('')
+	const [showRating, setShowRating] = useState(false)
 	const [coreFields, setCoreFields] = useState<CoreField[]>([])
 	const [customFields, setCustomFields] = useState<CustomField[]>([])
 
@@ -54,8 +65,42 @@ export function MiniGuestForm({
 			setCoreFields(data?.coreFields ?? [])
 			setCustomFields(data?.customFields ?? [])
 			setTitle(data?.title ?? '')
+			setShowRating(data?.showRating !== undefined ? data.showRating : false)
 		}
 	}
+
+	const ratingFetcher = useAsyncFetcher<typeof ratingAction>()
+	const [rating, setRating] = useState(guestRating?.toString())
+	const csrfToken = useAuthenticityToken()
+	const editSubmit = useCallback(
+		async function () {
+			if (ratingFetcher.state === 'idle' && guestId) {
+				await ratingFetcher.submit(
+					{
+						rating: String(rating),
+						guestId,
+						csrf: csrfToken,
+					},
+					{
+						action: `/api/guests/${guestId}/rating`,
+						method: 'POST',
+					},
+				)
+			}
+		},
+		[ratingFetcher, guestId, rating, csrfToken],
+	)
+
+	const debouncedEditSubmit = useDebouncedCallback(editSubmit, 1000)
+
+	useEffect(() => {
+		if (!isFirstRender) {
+			debouncedEditSubmit()
+		} else {
+			setIsFirstRender(false)
+		}
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [rating])
 
 	useEffect(() => {
 		if (
@@ -84,6 +129,7 @@ export function MiniGuestForm({
 						order: f.order,
 					})),
 				],
+				showRating,
 			})
 		}
 	}, [
@@ -93,6 +139,7 @@ export function MiniGuestForm({
 		miniGuestFormId,
 		setExistingForm,
 		title,
+		showRating,
 	])
 
 	return !contactId ? (
@@ -119,24 +166,14 @@ export function MiniGuestForm({
 					</TooltipTrigger>
 					<TooltipContent>Edit your event form</TooltipContent>
 				</Tooltip>
-				{/* <Form
-					method="POST"
-					action={`/api/mini_guest_forms/${miniGuestFormId}`}
-					className="flex items-center justify-end"
-				>
-					<input type="hidden" value={params.guestId} name="guestId" />
-					<input type="hidden" value={params.id} name="eventId" />
-					<Tooltip>
-						<TooltipTrigger asChild>
-							<Button variant="ghost-destructive" size="icon">
-								<Delete02Icon className="size-4" />
-							</Button>
-						</TooltipTrigger>
-						<TooltipContent>Remove this form</TooltipContent>
-					</Tooltip>
-				</Form> */}
 			</div>
 			<ScrollArea>
+				{showRating ? (
+					<RatingInput
+						value={rating}
+						onValueChange={value => setRating(value)}
+					/>
+				) : null}
 				{fields.map(field =>
 					field.type === 'core' ? (
 						<MiniGuestFormField

@@ -1,13 +1,9 @@
-import {
-	MultiplicationSignIcon,
-	QuoteDownIcon,
-	QuoteUpIcon,
-	Tick01Icon,
-} from '@hugeicons/react'
+import {MultiplicationSignIcon, Tick01Icon} from '@hugeicons/react'
 import {useCallback, useRef, useState} from 'react'
 import {useDebouncedCallback} from 'use-debounce'
 import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
 import {type action as EditNotesAction} from '~/routes/api+/guests+/$id.notes'
+import {cn} from '~/utils/misc'
 import {Form} from '../forms'
 import NoteTranscriber from '../note_transcriber'
 import {Spinner} from '../spinner'
@@ -16,6 +12,7 @@ import {Textarea} from '../ui/textarea'
 
 export function NoteArea({guestId, notes}: {guestId: string; notes?: string}) {
 	const textAreaRef = useRef<HTMLTextAreaElement | null>(null)
+	const [focused, setFocused] = useState(false)
 	const [editSubmitQueued, setEditSubmitQueued] = useState(false)
 	const [lastSubmissionStatus, setLastSubmissionStatus] = useState<
 		'success' | 'error' | null
@@ -55,42 +52,44 @@ export function NoteArea({guestId, notes}: {guestId: string; notes?: string}) {
 			method="POST"
 			className="w-full h-full"
 		>
-			<div className="relative w-full h-full">
-				<QuoteUpIcon className="absolute z-1 top-0 left-1 size-12 text-gray-100" />
-				<ScrollArea
-					className="relative w-full h-full z-10 !pr-0"
-					scrollbarClassName="!pr-0 opacity-50"
-				>
-					<Textarea
-						ref={textAreaRef}
-						id={`${guestId}-note`}
-						className="py-4 relative bg-transparent !h-full"
-						name="body"
-						defaultValue={notes}
-						onChange={() => {
-							setEditSubmitQueued(true)
-							debouncedEditSubmit()
-						}}
-					/>
+			<ScrollArea
+				scrollbarClassName="!pr-0 opacity-50"
+				className={cn(
+					'relative w-full h-full z-10 !pr-0 border rounded-md',
+					focused ? 'border-primary' : 'border-border',
+				)}
+			>
+				<Textarea
+					ref={textAreaRef}
+					id={`${guestId}-note`}
+					className="py-4 relative bg-transparent !h-full !border-transparent !ring-0 !outline-none focus:!outline-none focus:!ring-0 focus:!border-transparent"
+					name="body"
+					placeholder="Add some notes here..."
+					defaultValue={notes}
+					onFocus={() => setFocused(true)}
+					onBlur={() => setFocused(false)}
+					onChange={() => {
+						setEditSubmitQueued(true)
+						debouncedEditSubmit()
+					}}
+				/>
 
-					<div className="absolute top-2 right-2 flex items-center gap-x-2">
-						{editSubmitQueued || editFetcher.state === 'submitting' ? (
-							<Spinner
-								className="size-6 bg-primary border border-secondary-200 rounded-full p-1 text-white"
-								active={true}
-							/>
-						) : lastSubmissionStatus === 'success' ? (
-							<Tick01Icon className="size-6 p-1 bg-primary border border-secondary-200  rounded-full text-white" />
-						) : lastSubmissionStatus === 'error' ? (
-							<MultiplicationSignIcon className="size-6 p-1 bg-red-400 border border-secondary-200  rounded-full text-white" />
-						) : null}
-					</div>
-					<div className="absolute right-1 bottom-1 flex items-center gap-x-2">
-						<NoteTranscriber onResult={onTranscriptionResult} />
-					</div>
-				</ScrollArea>
-				<QuoteDownIcon className="absolute z-1 bottom-0 right-1 size-12 text-gray-100" />
-			</div>
+				<div className="absolute top-2 right-2 flex items-center gap-x-2">
+					{editSubmitQueued || editFetcher.state === 'submitting' ? (
+						<Spinner
+							className="size-6 bg-primary border border-secondary-200 rounded-full p-1 text-white"
+							active={true}
+						/>
+					) : lastSubmissionStatus === 'success' ? (
+						<Tick01Icon className="size-6 p-1 bg-primary border border-secondary-200  rounded-full text-white" />
+					) : lastSubmissionStatus === 'error' ? (
+						<MultiplicationSignIcon className="size-6 p-1 bg-red-400 border border-secondary-200  rounded-full text-white" />
+					) : null}
+				</div>
+				<div className="absolute right-1 bottom-1 flex items-center gap-x-2">
+					<NoteTranscriber onResult={onTranscriptionResult} />
+				</div>
+			</ScrollArea>
 		</Form>
 	)
 }

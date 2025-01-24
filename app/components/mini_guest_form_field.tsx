@@ -14,7 +14,6 @@ import {ContactCustomFieldFieldset} from './contact_custom_field_fieldset'
 import {CalendarField, ErrorList, Field} from './forms'
 import {Label} from './label'
 import {PhoneInput} from './phone_input'
-import RatingInput from './rating_input'
 
 interface MiniGuestFormFieldProps {
 	guestId: string
@@ -189,11 +188,6 @@ export function MiniGuestFormField({
 							}}
 							highContrast
 							showClearButton
-						/>
-					) : name === 'rating' ? (
-						<RatingInput
-							value={(value ?? '0').toString()}
-							onValueChange={v => setValue(v)}
 						/>
 					) : (
 						<Field

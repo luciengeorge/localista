@@ -79,16 +79,14 @@ export function Contacts({
 			event.preventDefault()
 			const element = event.target as HTMLButtonElement
 			const value = element.dataset.value as string
-			setSelectedColumns(prev => {
-				if (prev.includes(value)) {
-					const index = prev.indexOf(value)
-					prev.splice(index, 1)
-				} else {
-					prev.push(value)
-				}
-				return prev
-			})
-
+			const newSelectedColumns = [...selectedColumns]
+			if (newSelectedColumns.includes(value)) {
+				const index = newSelectedColumns.indexOf(value)
+				newSelectedColumns.splice(index, 1)
+			} else {
+				newSelectedColumns.push(value)
+			}
+			setSelectedColumns(newSelectedColumns)
 			fetcher.submit(
 				{
 					columns: selectedColumns,
@@ -131,24 +129,27 @@ export function Contacts({
 
 						<DropdownMenuContent
 							align="end"
-							className="max-h-96 overflow-y-auto"
+							className="max-h-96 overflow-y-auto max-w-xs"
 						>
-							<DropdownMenuLabel>Toggle columns</DropdownMenuLabel>
+							<DropdownMenuLabel>Toggle column visibility</DropdownMenuLabel>
+							<p className="text-xs px-2">
+								Control which columns appear on the table
+							</p>
 							<DropdownMenuSeparator />
 							{columns.map(column => (
 								<DropdownMenuItem
 									asChild
 									key={column}
-									className="justify-between w-full gap-3"
+									className="flex items-center gap-x-3 w-full gap-3"
 									onSelect={handleOnClick}
 								>
 									<button type="button" data-value={column}>
-										{capitalCase(column)}
 										{hiddenColumns.includes(column) ? (
 											<ViewOffIcon className="size-4" />
 										) : (
 											<ViewIcon className="size-4 text-primary" />
 										)}
+										{capitalCase(column)}
 									</button>
 								</DropdownMenuItem>
 							))}

@@ -56,7 +56,7 @@ import {formatTimeDuration} from '~/utils/misc'
 import {handleNaN} from '~/utils/numbers.server'
 
 export const handle = {
-	breadcrumb: 'dashboard',
+	breadcrumb: 'analytics',
 }
 
 export const meta: MetaFunction<typeof loader> = ({data, matches}) => {
@@ -72,17 +72,17 @@ export const meta: MetaFunction<typeof loader> = ({data, matches}) => {
 	return [
 		...parentMeta,
 		{
-			title: `${data?.event ? data.event.title + ' dashboard' : 'Not Found'} | Localista`,
+			title: `${data?.event ? data.event.title + ' Analytics' : 'Not Found'} | Localista`,
 		},
 		{
 			name: 'og:title',
 			property: 'og:title',
-			content: `${data?.event ? data.event.title + ' dashboard' : 'Not Found'} | Localista`,
+			content: `${data?.event ? data.event.title + ' Analytics' : 'Not Found'} | Localista`,
 		},
 		{
 			name: 'og:url',
 			property: 'og:url',
-			content: `https://app.localista.ai/events/${data?.event.id}/dashboard`,
+			content: `https://app.localista.ai/events/${data?.event.id}/analytics`,
 		},
 	]
 }
@@ -444,7 +444,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	}
 }
 
-export default function Dashboard() {
+export default function Analytics() {
 	const {
 		event,
 		averageTimeToRsvp,
@@ -472,7 +472,7 @@ export default function Dashboard() {
 	return (
 		<>
 			<div className="flex flex-col gap-y-4">
-				<H1>Dashboard</H1>
+				<H1>Event Analytics</H1>
 
 				{!eventFinished ? <></> : null}
 

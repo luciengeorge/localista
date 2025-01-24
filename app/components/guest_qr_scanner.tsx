@@ -85,11 +85,7 @@ export function GuestQRScanner({
 				}
 			}}
 		>
-			<SheetContent
-				className="bg-white max-h-[80vh]"
-				side={'bottom'}
-				forceMount
-			>
+			<SheetContent side={'bottom'} forceMount>
 				<SheetHeader className="flex items-center gap-x-2">
 					<SheetTitle>Scan Guest Pass</SheetTitle>
 					<SheetDescription>

@@ -587,11 +587,11 @@ type SwitchFieldProps =
 export const SwitchField = forwardRef<HTMLInputElement, SwitchFieldProps>(
 	({value, onValueChange, disabled, inputProps, labelProps}, ref) => {
 		const [localValue, setLocalValue] = React.useState<'on' | 'off'>(
-			(inputProps.value as 'on' | 'off' | undefined) ?? 'off',
+			(inputProps.defaultValue as 'on' | 'off' | undefined) ?? 'off',
 		)
 
 		return (
-			<div className="flex flex-col gap-y-2">
+			<div className="flex flex-col gap-y-2 mb-6">
 				<input
 					ref={ref}
 					value={value ?? localValue}

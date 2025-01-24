@@ -59,6 +59,13 @@ export function GuestsBulkActions({
 							</Link>
 						</MenubarItem>
 						<MenubarItem asChild className="cursor-pointer">
+							<Link
+								to={`/events/${eventId}/guests/new${serialize({tab, q, scan: true})}`}
+							>
+								Add from Document Scan
+							</Link>
+						</MenubarItem>
+						<MenubarItem asChild className="cursor-pointer">
 							<Link to={contactsPath}>Add from CRM</Link>
 						</MenubarItem>
 						<MenubarItem asChild className="cursor-pointer">

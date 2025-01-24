@@ -566,7 +566,7 @@ export default function SessionRoute() {
 			>
 				<TabsList className="bg-transparent flex items-center justify-start flex-nowrap h-auto">
 					<TabsTrigger value="guests">Guests</TabsTrigger>
-					<TabsTrigger value="overview">Overview</TabsTrigger>
+					<TabsTrigger value="stats">Stats</TabsTrigger>
 				</TabsList>
 				<ScrollArea className="flex flex-col w-full h-1/2 flex-grow mt-2">
 					<TabsContent value="guests" className="px-2">
@@ -649,7 +649,7 @@ export default function SessionRoute() {
 							</div>
 						)}
 					</TabsContent>
-					<TabsContent value="overview" className="px-2">
+					<TabsContent value="stats" className="px-2">
 						<div className="grid gap-4 md:grid-cols-2 lg:grid-cols-6 xl:grid-cols-5">
 							<Card className="lg:col-span-2 xl:col-span-1 flex flex-col justify-between">
 								<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -714,11 +714,7 @@ export default function SessionRoute() {
 					}
 				}}
 			>
-				<SheetContent
-					className="rounded-t-3xl md:rounded-none height-98 md:fullscreen flex flex-col"
-					side={isMobile ? 'bottom' : 'right'}
-					forceMount
-				>
+				<SheetContent side={isMobile ? 'bottom' : 'right'} forceMount>
 					<Outlet />
 				</SheetContent>
 			</Sheet>
