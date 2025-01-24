@@ -14,10 +14,12 @@ import {
 } from '@remix-run/node'
 import {useActionData, useLoaderData, useNavigate} from '@remix-run/react'
 import {useState} from 'react'
+import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
 import {CalendarField, ErrorList, Form} from '~/components/forms'
 import {InputErrorWrapper} from '~/components/input_error_wrapper'
 import {Label} from '~/components/label'
+import {Spinner} from '~/components/spinner'
 import {Button} from '~/components/ui/button'
 import {
 	Dialog,
@@ -39,6 +41,7 @@ import {
 } from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
+import {useIsPending} from '~/utils/misc'
 
 export const WorkshopSessionCreateSchema = z.object({
 	workshopId: z.string(),
@@ -104,20 +107,28 @@ export async function action({request}: ActionFunctionArgs) {
 
 	const sessionInfo = submission.value
 
-	await prisma.workshopSession.create({data: sessionInfo}).catch(async () => {
-		throw data({status: 'error', result: submission.reply()} as const, {
-			status: 500,
-			headers: await createToastHeaders({
-				status: 'error',
-				description: 'Error creating workshop session',
-			}),
+	const workshopSession = await prisma.workshopSession
+		.create({
+			data: sessionInfo,
+			select: {id: true, workshop: {select: {type: true}}},
 		})
-	})
+		.catch(async () => {
+			throw data({status: 'error', result: submission.reply()} as const, {
+				status: 500,
+				headers: await createToastHeaders({
+					status: 'error',
+					description: 'Error creating workshop session',
+				}),
+			})
+		})
 
-	return await redirectWithToast(`../?workshop=${workshop.id}`, {
-		status: 'success',
-		description: `Workshop session created`,
-	})
+	return await redirectWithToast(
+		`../?workshop=${workshop.id}&tab=${workshopSession.workshop.type.toLowerCase()}`,
+		{
+			status: 'success',
+			description: `Workshop session created`,
+		},
+	)
 }
 
 export async function loader({request, params}: LoaderFunctionArgs) {
@@ -175,6 +186,8 @@ export default function NewSessionRoute() {
 	const plannedStartTime = useInputControl(fields.plannedStartTime)
 	const plannedEndTime = useInputControl(fields.plannedEndTime)
 	const hostId = useInputControl(fields.hostId)
+	const isPending = useIsPending()
+	const isLoading = useSpinDelay(isPending)
 
 	return (
 		<Dialog
@@ -302,14 +315,16 @@ export default function NewSessionRoute() {
 						) : null}
 					</InputErrorWrapper>
 
-					<div className="flex gap-4">
-						<Button type="submit">Add Session</Button>
+					<div className="flex justify-end gap-4">
 						<Button
 							type="button"
-							variant="outline"
+							variant="default"
 							onClick={() => navigate(`../?workshop=${workshop.id}`)}
 						>
 							Cancel
+						</Button>
+						<Button type="submit" disabled={isPending}>
+							Add Session <Spinner active={isLoading} className="size-4" />
 						</Button>
 					</div>
 				</Form>
