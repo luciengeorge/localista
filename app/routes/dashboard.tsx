@@ -208,7 +208,6 @@ export async function loader({request}: LoaderFunctionArgs) {
 	const checkInsPerMonth = await prisma.$queryRawTyped(
 		getCheckinsByCheckedInAtMonth(client.id),
 	)
-	console.log(checkInsPerMonth)
 
 	const noShowsPercentage =
 		rsvps === 0 ? 0 : Math.round((noshows / rsvps) * 100)
