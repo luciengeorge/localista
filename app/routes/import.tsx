@@ -357,13 +357,13 @@ export async function action({request}: ActionFunctionArgs) {
 							eventId,
 							contactId: dbContact.id,
 							channel: Channel.EMAIL,
-							...(rsvpAuto ? {rsvp: Rsvp.YES} : {}),
+							...(rsvpAuto ? {rsvp: Rsvp.YES, rsvpedAt: new Date()} : {}),
 						},
 						update: {
 							eventId,
 							contactId: dbContact.id,
 							channel: Channel.EMAIL,
-							...(rsvpAuto ? {rsvp: 'YES'} : {}),
+							...(rsvpAuto ? {rsvp: 'YES', rsvpedAt: new Date()} : {}),
 						},
 					})
 				}

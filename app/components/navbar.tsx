@@ -5,7 +5,7 @@ import {
 	Logout03Icon,
 	Search02Icon,
 	Settings01Icon,
-	UserGroupIcon,
+	UserAccountIcon,
 	UserIcon,
 	UserMultipleIcon,
 } from '@hugeicons/react'
@@ -115,7 +115,14 @@ export function Navbar() {
 								<DropdownMenu>
 									<DropdownMenuTrigger asChild>
 										<SidebarMenuButton className="gap-2 mr-1" tooltip="Account">
-											<UserGroupIcon />
+											{client.id !== user.client.id ? (
+												<span className="relative flex size-2">
+													<span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-destructive opacity-75"></span>
+													<span className="relative inline-flex rounded-full size-2 bg-destructive"></span>
+												</span>
+											) : (
+												<UserAccountIcon />
+											)}
 											<span className="text-ellipsis overflow-hidden text-nowrap font-heading uppercase">
 												{client.name}
 											</span>
