@@ -458,7 +458,7 @@ export function ContactForm({
 	const isGuest = pathname.includes('guests')
 	const params = useParams()
 	const eventId = isGuest ? params.id : undefined
-	const guestId = params.guestId
+	const {workshopId, sessionId, guestId} = params
 	const [query] = useQueryState('q')
 	const [page] = useQueryState('page', parseAsInteger.withDefault(1))
 	const [tab] = useQueryState('tab')
@@ -905,10 +905,12 @@ export function ContactForm({
 								className="inline-flex justify-center items-center rounded-md bg-white px-3 py-2 text-sm font-semibold !text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:col-start-1 sm:mt-0"
 								to={
 									guestId
-										? `/events/${eventId}/guests/${guestId}${serializeGuests({
-												q: query,
-												tab,
-											})}`
+										? workshopId && sessionId
+											? `/events/${eventId}/workshops/${workshopId}/sessions/${sessionId}/guests/${guestId}`
+											: `/events/${eventId}/guests/${guestId}${serializeGuests({
+													q: query,
+													tab,
+												})}`
 										: isGuest
 											? `/events/${eventId}/guests${serializeGuests({
 													q: query,
