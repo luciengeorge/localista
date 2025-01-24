@@ -1,5 +1,9 @@
-import {CheckmarkCircle01Icon, MultiplicationSignIcon} from '@hugeicons/react'
-import {Link, useFetcher, useLoaderData} from '@remix-run/react'
+import {
+	CheckmarkCircle01Icon,
+	MultiplicationSignIcon,
+	PencilEdit02Icon,
+} from '@hugeicons/react'
+import {useFetcher, useLoaderData} from '@remix-run/react'
 
 import * as QrCode from 'qrcode'
 import {SheetFooter, SheetHeader, SheetTitle} from '~/components/ui/sheet'
@@ -15,6 +19,8 @@ import {prisma} from '~/utils/db.server'
 import {useQueryState} from 'nuqs'
 import {GuestAbout} from '~/components/guest_details_sheet/guest_about'
 import {Button, buttonVariants} from '~/components/ui/button'
+import Link from '~/components/ui/link'
+import {useIsMobile} from '~/hooks/use_mobile'
 import {type action as toggleGuestAction} from '~/routes/api+/workshop_sessions+/$id.toggleGuest'
 import {serialize} from '~/routes/events+/$id+/guests'
 import {requireUser} from '~/utils/auth.server'
@@ -156,6 +162,7 @@ export default function GuestDetails() {
 		isAttending,
 		sessionEnded,
 	} = useLoaderData<typeof loader>()
+	const isMobile = useIsMobile()
 	const [query] = useQueryState('q')
 	const csrfToken = useAuthenticityToken()
 	const guestAttendanceFetcher = useFetcher<typeof toggleGuestAction>()
@@ -174,7 +181,7 @@ export default function GuestDetails() {
 	return (
 		<>
 			<SheetHeader className="flex items-center gap-x-2">
-				<div className="flex md:flex-col items-center justify-between w-full">
+				<div className="flex md:flex-col items-center gap-x-2 md:justify-between w-full">
 					<div className="flex items-center gap-x-2 md:flex-col">
 						<ContactAvatar contact={contact} className="size-12" />
 						<SheetTitle>
@@ -188,12 +195,21 @@ export default function GuestDetails() {
 									q: query,
 								},
 							)}`}
+							size={isMobile ? 'icon' : 'default'}
 							className={cn(
 								buttonVariants({variant: 'default'}),
 								'order-1 md:order-2',
+								{'!p-0': isMobile},
 							)}
 						>
-							Edit
+							{isMobile ? (
+								<>
+									<PencilEdit02Icon className="size-4" />
+									<span className="sr-only">Edit</span>
+								</>
+							) : (
+								'Edit'
+							)}
 						</Link>
 					</div>
 				</div>

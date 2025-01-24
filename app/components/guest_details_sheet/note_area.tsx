@@ -3,6 +3,7 @@ import {useCallback, useRef, useState} from 'react'
 import {useDebouncedCallback} from 'use-debounce'
 import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
 import {type action as EditNotesAction} from '~/routes/api+/guests+/$id.notes'
+import {cn} from '~/utils/misc'
 import {Form} from '../forms'
 import NoteTranscriber from '../note_transcriber'
 import {Spinner} from '../spinner'
@@ -11,6 +12,7 @@ import {Textarea} from '../ui/textarea'
 
 export function NoteArea({guestId, notes}: {guestId: string; notes?: string}) {
 	const textAreaRef = useRef<HTMLTextAreaElement | null>(null)
+	const [focused, setFocused] = useState(false)
 	const [editSubmitQueued, setEditSubmitQueued] = useState(false)
 	const [lastSubmissionStatus, setLastSubmissionStatus] = useState<
 		'success' | 'error' | null
@@ -51,16 +53,21 @@ export function NoteArea({guestId, notes}: {guestId: string; notes?: string}) {
 			className="w-full h-full"
 		>
 			<ScrollArea
-				className="relative w-full h-full z-10 !pr-0"
 				scrollbarClassName="!pr-0 opacity-50"
+				className={cn(
+					'relative w-full h-full z-10 !pr-0 border rounded-md',
+					focused ? 'border-primary' : 'border-border',
+				)}
 			>
 				<Textarea
 					ref={textAreaRef}
 					id={`${guestId}-note`}
-					className="py-4 relative bg-transparent !h-full"
+					className="py-4 relative bg-transparent !h-full !border-transparent !ring-0 !outline-none focus:!outline-none focus:!ring-0 focus:!border-transparent"
 					name="body"
 					placeholder="Add some notes here..."
 					defaultValue={notes}
+					onFocus={() => setFocused(true)}
+					onBlur={() => setFocused(false)}
 					onChange={() => {
 						setEditSubmitQueued(true)
 						debouncedEditSubmit()

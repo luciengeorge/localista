@@ -44,6 +44,10 @@ textarea {
 		height: 85dvh;
 	}
 
+	.height-93 {
+		height: 93dvh;
+	}
+
 	.height-95 {
 		height: 95dvh;
 	}
@@ -70,6 +74,10 @@ textarea {
 @supports not (height: 100dvh) {
 	.height-85 {
 		height: calc(var(--vh, 1vh) * 85);
+	}
+
+	.height-93 {
+		height: calc(var(--vh, 1vh) * 93);
 	}
 
 	.height-95 {
