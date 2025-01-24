@@ -1,5 +1,5 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {DocumentValidationIcon, PencilEdit02Icon} from '@hugeicons/react'
+import {DocumentValidationIcon} from '@hugeicons/react'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {Await, useLoaderData, useNavigate, useParams} from '@remix-run/react'
 import {useQueryState} from 'nuqs'
@@ -215,21 +215,13 @@ export default function GuestPane() {
 								tab,
 								q: query,
 							})}`}
-							size={isMobile ? 'icon' : 'default'}
+							size="default"
 							className={cn(
 								buttonVariants({variant: 'default'}),
 								'order-1 md:order-2',
-								{'!p-0': isMobile},
 							)}
 						>
-							{isMobile ? (
-								<>
-									<PencilEdit02Icon className="size-4" />
-									<span className="sr-only">Edit</span>
-								</>
-							) : (
-								'Edit'
-							)}
+							Edit
 						</Link>
 					</div>
 				</div>
