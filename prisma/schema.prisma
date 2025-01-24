@@ -501,6 +501,8 @@ model MiniGuestForm {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@unique([eventId, title])
 }
 
 model GuestConversationNote {
