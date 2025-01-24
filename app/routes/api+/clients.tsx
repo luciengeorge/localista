@@ -52,7 +52,7 @@ export async function action({request}: ActionFunctionArgs) {
 	if (existingClient.id === user.client.id) {
 		clientSession.unset(CLIENT_STORAGE_KEY)
 		return redirectWithToast(
-			referrer,
+			'/events',
 			{
 				title: 'Switched client',
 				description: 'You are now switched to the default client',
@@ -68,7 +68,7 @@ export async function action({request}: ActionFunctionArgs) {
 
 	clientSession.set(CLIENT_STORAGE_KEY, existingClient.id)
 	return redirectWithToast(
-		referrer,
+		'/events',
 		{
 			title: 'Switched client',
 			description: `You are now switched to ${existingClient.name}`,
