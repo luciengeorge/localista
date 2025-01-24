@@ -261,6 +261,7 @@ export async function action({request}: ActionFunctionArgs) {
 				contacts: parsedContacts.data,
 				redirectTo: data.redirectTo,
 				eventId: !event ? undefined : data.eventId,
+				rsvpAuto: data.rsvpAuto,
 			}
 		}),
 		async: true,

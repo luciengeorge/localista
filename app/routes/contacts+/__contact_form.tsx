@@ -290,6 +290,7 @@ export const action = serverOnly$(async function ({
 			customFields,
 			eventId,
 			event,
+			rating,
 			checkIn: shouldCheckIn,
 			...rest
 		} = submission.value
@@ -330,9 +331,11 @@ export const action = serverOnly$(async function ({
 							contactId: contact.id,
 							eventId: event.id,
 							channel: Channel.EMAIL,
+							rating,
 						},
 						update: {
 							channel: Channel.EMAIL,
+							rating,
 						},
 						select: {
 							id: true,
