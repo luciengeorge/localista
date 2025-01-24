@@ -124,7 +124,7 @@ function useVisibleColumns() {
 	const columns = [
 		...Object.keys(ContactSchema.shape),
 		...data.customFields.map(cf => cf.name),
-	].filter(col => col !== 'photoUrl')
+	].filter(col => col !== 'photoUrl' && col !== 'rating')
 	return columns.filter(
 		col =>
 			!hiddenColumns.includes(col) &&
@@ -191,7 +191,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const columns = [
 		...Object.keys(ContactSchema.shape),
 		...customFields.map(cf => cf.name),
-	].filter(col => col !== 'photoUrl')
+	].filter(col => col !== 'photoUrl' && col !== 'rating')
 	const visibleCustomFields = customFields.filter(
 		cf => !hiddenColumns.includes(cf.name),
 	)
