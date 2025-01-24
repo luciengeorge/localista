@@ -11,6 +11,7 @@ import pluralize from 'pluralize'
 import {parsePhoneNumber} from 'react-phone-number-input'
 import {twMerge} from 'tailwind-merge'
 import {type LoaderReturnType} from '~/routes/events+/$id+/guests+/$guestId+'
+import {toSentence} from './array'
 
 export const QR_CODE_URL =
 	'https://res.cloudinary.com/dkslekzyh/image/upload/v1736874152/Screenshot_2025-01-14_at_5.01.38_pm_dgealw.png'
@@ -479,9 +480,20 @@ export function secondsToDhms(seconds: number) {
 	const m = Math.floor((seconds % 3600) / 60)
 	const s = Math.floor(seconds % 60)
 
-	const dDisplay = d > 0 ? d + (d == 1 ? ' day, ' : ' days, ') : ''
-	const hDisplay = h > 0 ? h + (h == 1 ? ' hour, ' : ' hours, ') : ''
-	const mDisplay = m > 0 ? m + (m == 1 ? ' minute, ' : ' minutes, ') : ''
-	const sDisplay = s > 0 ? s + (s == 1 ? ' second' : ' seconds') : ''
-	return dDisplay + hDisplay + mDisplay + sDisplay
+	const dDisplay = d > 0 ? d + pluralize(' day', d) : ''
+	const hDisplay = h > 0 ? h + pluralize(' hour', h) : ''
+	const mDisplay = m > 0 ? m + pluralize(' minute', m) : ''
+	const sDisplay = s > 0 ? s + pluralize(' second', s) : ''
+	return toSentence([dDisplay, hDisplay, mDisplay, sDisplay].filter(Boolean))
+}
+
+export function secondsToDhm(seconds: number) {
+	seconds = Number(seconds)
+	const d = Math.floor(seconds / (3600 * 24))
+	const h = Math.floor((seconds % (3600 * 24)) / 3600)
+	const m = Math.floor((seconds % 3600) / 60)
+	const dDisplay = d > 0 ? d + pluralize(' day', d) : ''
+	const hDisplay = h > 0 ? h + pluralize(' hour', h) : ''
+	const mDisplay = m > 0 ? m + pluralize(' minute', m) : ''
+	return toSentence([dDisplay, hDisplay, mDisplay].filter(Boolean))
 }

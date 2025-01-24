@@ -5,7 +5,7 @@ import {
 	Logout03Icon,
 	Search02Icon,
 	Settings01Icon,
-	UserGroupIcon,
+	UserAccountIcon,
 	UserIcon,
 	UserMultipleIcon,
 } from '@hugeicons/react'
@@ -121,7 +121,7 @@ export function Navbar() {
 													<span className="relative inline-flex rounded-full size-2 bg-destructive"></span>
 												</span>
 											) : (
-												<UserGroupIcon />
+												<UserAccountIcon />
 											)}
 											<span className="text-ellipsis overflow-hidden text-nowrap font-heading uppercase">
 												{client.name}

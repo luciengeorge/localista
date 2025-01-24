@@ -1,57 +1,45 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {
-	Chatting01Icon,
-	HourglassIcon,
+	ChartAverageIcon,
+	Clock05Icon,
 	InboxDownloadIcon,
-	InformationCircleIcon,
 	PercentIcon,
-	PieChartIcon,
-	SaleTag01Icon,
-	TeacherIcon,
-	Watch01Icon,
+	TeachingIcon,
+	Timer01Icon,
+	UserCheck02Icon,
 } from '@hugeicons/react'
 import {Rsvp} from '@prisma/client'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
-import {Link, useLoaderData} from '@remix-run/react'
-import {UsersIcon} from 'lucide-react'
-import pluralize from 'pluralize'
+import {useLoaderData} from '@remix-run/react'
+import {differenceInSeconds} from 'date-fns'
 import {
+	Bar,
+	BarChart,
 	Customized,
-	Label,
-	Pie,
-	PieChart,
 	ResponsiveContainer,
 	Text,
+	XAxis,
+	YAxis,
 } from 'recharts'
 import {EventFloatingMenu} from '~/components/event_floating_menu'
 import {H1} from '~/components/h1'
-import {Button} from '~/components/ui/button'
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from '~/components/ui/card'
+import {Card, CardContent, CardHeader, CardTitle} from '~/components/ui/card'
 import {
 	ChartContainer,
 	ChartTooltip,
 	ChartTooltipContent,
 } from '~/components/ui/chart'
-import {
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	DialogHeader,
-	DialogTitle,
-	DialogTrigger,
-} from '~/components/ui/dialog'
-import {ScrollArea} from '~/components/ui/scroll-area'
-import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
-import {present, unique} from '~/utils/array'
+import Link from '~/components/ui/link'
 import {requireUser} from '~/utils/auth.server'
+import {IPAG_BUSINESS_SCHOOL_CLIENT_SLUG} from '~/utils/client.server'
+import {parseCustomFieldData} from '~/utils/custom_field/custom_field'
+import {
+	IPAG_FORMATION_SOUHAITEE_CUSTOM_FIELD_ID,
+	IPAG_NIVEAU_DETUDE_CUSTOM_FIELD_ID,
+} from '~/utils/custom_field/custom_field.server'
 import {prisma} from '~/utils/db.server'
-import {formatTimeDuration} from '~/utils/misc'
+import {calculateMedianTimeSpent} from '~/utils/event.server'
+import {formatTimeDuration, secondsToDhm} from '~/utils/misc'
 import {handleNaN} from '~/utils/numbers.server'
 
 export const handle = {
@@ -86,22 +74,6 @@ export const meta: MetaFunction<typeof loader> = ({data, matches}) => {
 	]
 }
 
-type SalesPersonInfo = {
-	id: string
-	firstName: string
-	lastName: string
-	guestConversationsInfos: {
-		guestId: string
-		contactId: string
-		firstName: string
-		lastName: string
-		conversationCount: number
-		totalConversationDuration: number
-	}[]
-	conversationCount: number
-	avgConversationDuration: number
-}
-
 export async function loader({request, params}: LoaderFunctionArgs) {
 	const {client, user} = await requireUser(request)
 	const eventId = params.id
@@ -121,8 +93,147 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			},
 		},
 	})
-
 	invariantResponse(event, 'Event not found', {status: 404})
+
+	const totalNumberOfSessions = await prisma.workshopSession.findMany({
+		where: {workshop: {eventId}, attendances: {some: {}}},
+		select: {
+			id: true,
+			workshop: {select: {id: true, title: true}},
+			host: {select: {id: true, firstName: true, lastName: true}},
+			startedAt: true,
+			endedAt: true,
+			_count: {
+				select: {attendances: true},
+			},
+		},
+		orderBy: {attendances: {_count: 'desc'}},
+	})
+	const top3Workshops = totalNumberOfSessions.slice(0, 3)
+	const top3WorkshopsData = top3Workshops.map(session => ({
+		title: session.workshop.title,
+		attendanceCount: session._count.attendances,
+		fill: '#EA570C',
+	}))
+	const totalSessionsDurationInSeconds = totalNumberOfSessions
+		.filter(session => session.startedAt && session.endedAt)
+		.reduce(
+			(acc, curr) => acc + differenceInSeconds(curr.endedAt!, curr.startedAt!),
+			0,
+		)
+	const averageSessionsDurationInSeconds =
+		totalSessionsDurationInSeconds / totalNumberOfSessions.length
+
+	const formationSouhaiteeContactCustomFields =
+		await prisma.contactCustomField.findMany({
+			where: {
+				customFieldId: IPAG_FORMATION_SOUHAITEE_CUSTOM_FIELD_ID,
+				contact: {
+					guests: {
+						some: {
+							eventId,
+						},
+					},
+				},
+			},
+			select: {
+				id: true,
+				data: true,
+				customField: {
+					select: {
+						datatype: true,
+					},
+				},
+			},
+		})
+	const formationSouhaiteeData = formationSouhaiteeContactCustomFields
+		.map(field => {
+			const parsedData = parseCustomFieldData({
+				datatype: field.customField.datatype,
+				defaultData: field.data,
+			})
+			return {
+				...field,
+				data: parsedData,
+			}
+		})
+		.filter(field => field.data?.value)
+		.reduce(
+			(acc, field) => {
+				const value = field.data.value as string
+				const existing = acc.find(item => item.name === value)
+
+				if (existing) {
+					existing.total++
+				} else {
+					acc.push({
+						name: value,
+						total: 1,
+						fill: '#EA570C',
+					})
+				}
+
+				return acc
+			},
+			[] as Array<{name: string; total: number; fill: string}>,
+		)
+		.sort((a, b) => a.total - b.total)
+
+	const niveauDetudesContactCustomFields =
+		await prisma.contactCustomField.findMany({
+			where: {
+				customFieldId: IPAG_NIVEAU_DETUDE_CUSTOM_FIELD_ID,
+				contact: {
+					guests: {
+						some: {
+							eventId,
+						},
+					},
+				},
+			},
+			select: {
+				id: true,
+				data: true,
+				customField: {
+					select: {
+						datatype: true,
+					},
+				},
+			},
+		})
+
+	const niveauDetudesData = niveauDetudesContactCustomFields
+		.map(field => {
+			const parsedData = parseCustomFieldData({
+				datatype: field.customField.datatype,
+				defaultData: field.data,
+			})
+			return {
+				...field,
+				data: parsedData,
+			}
+		})
+		.filter(field => field.data?.value)
+		.reduce(
+			(acc, field) => {
+				const value = field.data.value as string
+				const existing = acc.find(item => item.name === value)
+
+				if (existing) {
+					existing.total++
+				} else {
+					acc.push({
+						name: value,
+						total: 1,
+						fill: '#EA570C',
+					})
+				}
+
+				return acc
+			},
+			[] as Array<{name: string; total: number; fill: string}>,
+		)
+		.sort((a, b) => a.total - b.total)
 
 	const eventCancelled = !!event.cancelledAt
 
@@ -133,22 +244,21 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		select: {
 			rsvp: true,
 			rsvpedAt: true,
-			eventCheckIns: true,
+			eventCheckIns: {
+				select: {
+					checkedInAt: true,
+					checkedOutAt: true,
+				},
+			},
 		},
 	})
-	const guestCount = guests.length
 
+	const medianTimeSpentAtEvent = calculateMedianTimeSpent(guests)
 	const rsvpedGuests = guests.filter(guest => Boolean(guest.rsvpedAt))
 	const rsvpedYesCount = rsvpedGuests.filter(
 		guest => guest.rsvp === Rsvp.YES,
 	).length
-	const rsvpedMaybeCount = rsvpedGuests.filter(
-		guest => guest.rsvp === Rsvp.MAYBE,
-	).length
-	const rsvpedNoCount = rsvpedGuests.filter(
-		guest => guest.rsvp === Rsvp.NO,
-	).length
-	const rsvpCount = rsvpedGuests.length
+
 	const averageTimeToRsvp = event.campaignSentAt
 		? Math.round(
 				rsvpedGuests.reduce(
@@ -159,312 +269,63 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			)
 		: null
 
-	const rsvpRate = Math.round(handleNaN(rsvpCount / guests.length) * 100)
-
 	const attendedNumber = guests.filter(
 		guest => guest.eventCheckIns.length > 0,
 	).length
+
+	const ratioCheckedInVsGoing = Math.round(
+		rsvpedYesCount === 0 ? 0 : (attendedNumber / rsvpedYesCount) * 100,
+	)
 
 	const noShowNumber = guests.filter(
 		guest => guest.rsvp === Rsvp.YES && guest.eventCheckIns.length === 0,
 	).length
 	const noShowRate = Math.round(handleNaN(noShowNumber / guests.length) * 100)
 
-	const guestConversations = await prisma.guestConversation.findMany({
-		where: {
-			guest: {
-				eventId,
-			},
-			endedAt: {
-				not: null,
-			},
-		},
-		select: {
-			startedAt: true,
-			endedAt: true,
-			guest: {
-				select: {
-					id: true,
-					contact: {
-						select: {
-							id: true,
-							firstName: true,
-							lastName: true,
-						},
-					},
-				},
-			},
-			user: {
-				select: {
-					id: true,
-					firstName: true,
-					lastName: true,
-				},
-			},
-		},
-	})
-
-	const salesPersonsInfos: SalesPersonInfo[] = []
-
-	guestConversations.forEach(conversation => {
-		const conversationDuration =
-			conversation.endedAt!.getTime() - conversation.startedAt!.getTime()
-
-		const existingSalesPersonInfo = salesPersonsInfos.find(
-			info => info.id === conversation.user.id,
-		)
-		if (existingSalesPersonInfo) {
-			const oldCount = existingSalesPersonInfo.conversationCount
-			const newCount = ++existingSalesPersonInfo.conversationCount
-
-			existingSalesPersonInfo.avgConversationDuration =
-				(existingSalesPersonInfo.avgConversationDuration * oldCount +
-					conversationDuration) /
-				newCount
-
-			const existingGuestConversationInfo =
-				existingSalesPersonInfo.guestConversationsInfos.find(
-					info => info.guestId === conversation.guest.id,
-				)
-			if (existingGuestConversationInfo) {
-				existingGuestConversationInfo.conversationCount++
-				existingGuestConversationInfo.totalConversationDuration +=
-					conversationDuration
-			} else {
-				existingSalesPersonInfo.guestConversationsInfos.push({
-					contactId: conversation.guest.contact.id,
-					guestId: conversation.guest.id,
-					firstName: conversation.guest.contact.firstName,
-					lastName: conversation.guest.contact.lastName,
-					conversationCount: 1,
-					totalConversationDuration: conversationDuration,
-				})
-			}
-		} else {
-			salesPersonsInfos.push({
-				id: conversation.user.id,
-				firstName: conversation.user.firstName,
-				lastName: conversation.user.lastName,
-				guestConversationsInfos: [
-					{
-						contactId: conversation.guest.contact.id,
-						guestId: conversation.guest.id,
-						firstName: conversation.guest.contact.firstName,
-						lastName: conversation.guest.contact.lastName,
-						conversationCount: 1,
-						totalConversationDuration: conversationDuration,
-					},
-				],
-				conversationCount: 1,
-				avgConversationDuration: conversationDuration,
-			})
-		}
-	})
-
-	const eventWorkshops = await prisma.workshop.findMany({
-		where: {eventId},
-		select: {
-			id: true,
-			title: true,
-			description: true,
-			sessions: {
-				select: {
-					id: true,
-					startedAt: true,
-					endedAt: true,
-					host: {
-						select: {
-							id: true,
-							firstName: true,
-							lastName: true,
-						},
-					},
-					attendances: {
-						select: {
-							id: true,
-							guest: {
-								select: {
-									contact: {
-										select: {
-											id: true,
-											firstName: true,
-											lastName: true,
-										},
-									},
-								},
-							},
-						},
-					},
-				},
-			},
-		},
-	})
-
-	type SessionHost = {userId: string; firstName: string; lastName: string}
-	type Guest = {id: string; firstName: string; lastName: string}
-	type WorkshopInfo = {
-		id: string
-		title: string
-		hosts: SessionHost[]
-		avgSessionDuration: number
-		avgSessionAttendance: number
-		totalUniqueAttendees: number
-		combinedSessionDuration: number
-		sessions: {
-			id: string
-			host: SessionHost | null
-			duration: number
-			attendees: Guest[]
-		}[]
-	}
-
-	const workshopInfos: WorkshopInfo[] = eventWorkshops.map(workshop => ({
-		id: workshop.id,
-		title: workshop.title,
-		hosts: unique(
-			present(
-				workshop.sessions.map(s =>
-					s.host
-						? {
-								userId: s.host.id,
-								firstName: s.host.firstName,
-								lastName: s.host.lastName,
-							}
-						: null,
-				),
-			),
-		),
-		avgSessionDuration: Math.round(
-			workshop.sessions.reduce(
-				(acc, curr) =>
-					acc +
-					(curr.startedAt && curr.endedAt
-						? curr.endedAt.getTime() - curr.startedAt.getTime()
-						: 0),
-				0,
-			) / workshop.sessions.length,
-		),
-		avgSessionAttendance: Math.round(
-			workshop.sessions.reduce(
-				(acc, curr) => acc + curr.attendances.length,
-				0,
-			) / workshop.sessions.length,
-		),
-		totalUniqueAttendees: unique(
-			workshop.sessions.map(s =>
-				s.attendances.map(a => ({
-					id: a.guest.contact.id,
-					firstName: a.guest.contact.firstName,
-					lastName: a.guest.contact.lastName,
-				})),
-			),
-		).length,
-		combinedSessionDuration: workshop.sessions.reduce(
-			(acc, curr) =>
-				acc +
-				(curr.startedAt && curr.endedAt
-					? curr.endedAt.getTime() - curr.startedAt.getTime()
-					: 0),
-			0,
-		),
-		sessions: workshop.sessions.map(s => ({
-			id: s.id,
-			host: s.host
-				? {
-						userId: s.host.id,
-						firstName: s.host.firstName,
-						lastName: s.host.lastName,
-					}
-				: null,
-			duration: 0,
-			attendees: s.attendances.map(a => ({
-				id: a.guest.contact.id,
-				firstName: a.guest.contact.firstName,
-				lastName: a.guest.contact.lastName,
-			})),
-		})),
-	}))
-
-	const mostAttendedWorkshop =
-		workshopInfos.reduce<WorkshopInfo | null>((acc, curr) => {
-			if (!acc || curr.totalUniqueAttendees > acc.totalUniqueAttendees)
-				return curr
-			return acc
-		}, null)?.title ?? 'N/A'
-
-	const avgWorkshopSessionDuration = handleNaN(
-		Math.round(
-			workshopInfos.reduce((acc, curr) => acc + curr.avgSessionDuration, 0) /
-				workshopInfos.length,
-		),
-	)
-
-	const totalWorkshopSessionsRun = workshopInfos.reduce(
-		(acc, curr) => acc + curr.sessions.length,
-		0,
-	)
-	const totalWorkshopSessionsDuration = workshopInfos.reduce(
-		(acc, curr) => acc + curr.combinedSessionDuration,
-		0,
-	)
-	const totalUniqueWorkshopAttendees = unique(
-		workshopInfos
-			.map(workshop => workshop.sessions.map(s => s.attendees))
-			.flat(3),
-	).length
-
-	const workshopEngagementRate = handleNaN(
-		Math.round((totalUniqueWorkshopAttendees / attendedNumber) * 100),
-	)
-
 	return {
-		eventId,
 		event,
+		client,
+		ipagClientId: IPAG_BUSINESS_SCHOOL_CLIENT_SLUG,
 		averageTimeToRsvp,
-		guestCount,
-		rsvpCount,
-		rsvpedYesCount,
-		rsvpedNoCount,
-		rsvpedMaybeCount,
-		rsvpRate,
-		attendedNumber,
+		eventFinished,
 		noShowNumber,
 		noShowRate,
-		eventFinished,
-		salesPersonsInfos,
-		workshopInfos,
-		mostAttendedWorkshop,
-		avgWorkshopSessionDuration,
-		totalWorkshopSessionsRun,
-		totalWorkshopSessionsDuration,
-		totalUniqueWorkshopAttendees,
-		workshopEngagementRate,
+		rsvpedYesCount,
+		attendedNumber,
 		eventCancelled,
+		ratioCheckedInVsGoing,
+		medianTimeSpentAtEvent,
+		totalNumberOfSessions,
+		top3Workshops,
+		top3WorkshopsData,
+		totalSessionsDurationInSeconds,
+		averageSessionsDurationInSeconds,
+		formationSouhaiteeData,
+		niveauDetudesData,
 	}
 }
 
 export default function Analytics() {
 	const {
+		client,
+		ipagClientId,
 		event,
 		averageTimeToRsvp,
-		guestCount,
 		eventFinished,
 		noShowNumber,
 		noShowRate,
-		rsvpCount,
 		rsvpedYesCount,
-		rsvpedNoCount,
-		rsvpedMaybeCount,
 		attendedNumber,
-		salesPersonsInfos,
-		workshopInfos,
-		mostAttendedWorkshop,
-		avgWorkshopSessionDuration,
-		totalWorkshopSessionsRun,
-		totalWorkshopSessionsDuration,
-		totalUniqueWorkshopAttendees,
-		workshopEngagementRate,
 		eventCancelled,
+		ratioCheckedInVsGoing,
+		medianTimeSpentAtEvent,
+		totalNumberOfSessions,
+		top3Workshops,
+		top3WorkshopsData,
+		totalSessionsDurationInSeconds,
+		averageSessionsDurationInSeconds,
+		formationSouhaiteeData,
+		niveauDetudesData,
 	} = useLoaderData<typeof loader>()
 
 	return (
@@ -474,433 +335,406 @@ export default function Analytics() {
 
 				{!eventFinished ? <></> : null}
 
-				<div className="grid gap-4 md:grid-cols-2 lg:grid-cols-6 xl:grid-cols-4">
-					<Card className="lg:col-span-2 xl:col-span-1 flex flex-col justify-between">
-						<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-							<CardTitle className="text-sm font-medium">
-								Total Going (total RSVP)
-							</CardTitle>
-							<UsersIcon />
-						</CardHeader>
-						<CardContent>
-							<div className="text-2xl font-bold">
-								{rsvpedYesCount}{' '}
-								<span className="text-muted-foreground text-base">
-									({rsvpCount})
-								</span>
-							</div>
-						</CardContent>
-					</Card>
-					<Card className="lg:col-span-2 xl:col-span-1 flex flex-col justify-between">
-						<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-							<CardTitle className="text-sm font-medium">
-								Total Checked In
-							</CardTitle>
-							<InboxDownloadIcon />
-						</CardHeader>
-						<CardContent>
-							<div className="text-2xl font-bold">{attendedNumber}</div>
-						</CardContent>
-					</Card>
-					<Card className="md:col-span-2 xl:col-span-1 flex flex-col justify-between">
-						<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-							<CardTitle className="text-sm font-medium">
-								Average time to RSVP
-							</CardTitle>
-							<Watch01Icon />
-						</CardHeader>
-						<CardContent>
-							<div className="text-2xl font-bold capitalize">
-								{averageTimeToRsvp
-									? formatTimeDuration(averageTimeToRsvp)
-									: 'N/A'}
-							</div>
-						</CardContent>
-					</Card>
-					<Card className="lg:col-span-3 xl:col-span-1 flex flex-col justify-between">
-						<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-							<CardTitle className="text-sm font-medium">% No Shows</CardTitle>
-							<PercentIcon />
-						</CardHeader>
-						<CardContent>
-							<div className="text-2xl font-bold">
-								{noShowRate}%{' '}
-								<span className="text-base text-muted-foreground">
-									({noShowNumber})
-								</span>
-							</div>
-						</CardContent>
-					</Card>
+				<div className="border p-6 rounded-xl">
+					<h3>Event</h3>
+					<div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+						<Card className="col-span-1 flex flex-col justify-between">
+							<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+								<CardTitle className="text-sm font-medium">
+									Total Going
+								</CardTitle>
+								<UserCheck02Icon />
+							</CardHeader>
+							<CardContent>
+								<div className="text-2xl font-bold">{rsvpedYesCount} </div>
+							</CardContent>
+						</Card>
+						<Card className="col-span-1 flex flex-col justify-between">
+							<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+								<CardTitle className="text-sm font-medium">
+									Total Checked In
+								</CardTitle>
+								<InboxDownloadIcon />
+							</CardHeader>
+							<CardContent>
+								<div className="text-2xl font-bold">{attendedNumber}</div>
+							</CardContent>
+						</Card>
+						<Card className="col-span-1 flex flex-col justify-between">
+							<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+								<CardTitle className="text-sm font-medium">
+									Checked In / Going
+								</CardTitle>
+								<PercentIcon />
+							</CardHeader>
+							<CardContent>
+								<div className="text-2xl font-bold">
+									{ratioCheckedInVsGoing}%
+								</div>
+							</CardContent>
+						</Card>
+						<Card className="col-span-1 flex flex-col justify-between">
+							<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+								<CardTitle className="text-sm font-medium">
+									Average time to RSVP
+								</CardTitle>
+								<Clock05Icon />
+							</CardHeader>
+							<CardContent>
+								<div className="text-2xl font-bold capitalize">
+									{averageTimeToRsvp
+										? formatTimeDuration(averageTimeToRsvp)
+										: 'N/A'}
+								</div>
+							</CardContent>
+						</Card>
+						<Card className="col-span-1 flex flex-col justify-between">
+							<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+								<CardTitle className="text-sm font-medium">
+									% No Shows
+								</CardTitle>
+								<PercentIcon />
+							</CardHeader>
+							<CardContent>
+								<div className="text-2xl font-bold">
+									{noShowRate}%{' '}
+									<span className="text-base font-normal text-muted-foreground">
+										({noShowNumber})
+									</span>
+								</div>
+							</CardContent>
+						</Card>
+						<Card className="col-span-1 flex flex-col justify-between">
+							<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+								<CardTitle className="text-sm font-medium">
+									Median time spent
+								</CardTitle>
+								<Timer01Icon />
+							</CardHeader>
+							<CardContent>
+								<div className="text-2xl font-bold">
+									{medianTimeSpentAtEvent}
+								</div>
+							</CardContent>
+						</Card>
+					</div>
 				</div>
-				<div className="grid gap-4 grid-cols-7">
-					<Card className="col-span-7 lg:col-span-3 xl:col-span-2">
-						<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-							<CardTitle>RSVP's</CardTitle>
-							<PieChartIcon />
-						</CardHeader>
-						<CardContent className="flex-1 pb-0">
-							<ResponsiveContainer width="100%" height={350}>
-								<ChartContainer
-									config={{
-										YES: {
-											label: 'Going',
-										},
-										MAYBE: {
-											label: 'Maybe',
-										},
-										NO: {
-											label: 'Not Going',
-										},
-									}}
-									className="mx-auto aspect-square max-h-[250px]"
-								>
-									<PieChart>
-										<ChartTooltip
-											cursor={false}
-											content={<ChartTooltipContent hideLabel />}
-										/>
-										<Pie
-											data={[
-												{
-													rsvped: 'YES',
-													count: rsvpedYesCount,
-													fill: '#34d399',
-												},
-												{
-													rsvped: 'MAYBE',
-													count: rsvpedMaybeCount,
-													fill: '#9ca3af',
-												},
-												{
-													rsvped: 'NO',
-													count: rsvpedNoCount,
-													fill: '#ef4444',
-												},
-											]}
-											dataKey="count"
-											nameKey="rsvped"
-											innerRadius="50%"
-											strokeWidth={5}
-										>
-											<Label
-												content={({viewBox}) => {
-													if (viewBox && 'cx' in viewBox && 'cy' in viewBox) {
-														return (
-															<text
-																x={viewBox.cx}
-																y={viewBox.cy}
-																textAnchor="middle"
-																dominantBaseline="middle"
-															>
-																<tspan
-																	x={viewBox.cx}
-																	y={viewBox.cy}
-																	className="fill-foreground text-3xl font-bold"
-																>
-																	{rsvpCount}/{guestCount}
-																</tspan>
-																<tspan
-																	x={viewBox.cx}
-																	y={(viewBox.cy || 0) + 24}
-																	className="fill-muted-foreground"
-																>
-																	Guests RSVP'd
-																</tspan>
-															</text>
-														)
-													}
-												}}
-											/>
-										</Pie>
-										<Customized
-											component={() => {
-												return rsvpCount === 0 ? (
-													<Text
-														style={{transform: `translate(50%, 50%)`}}
-														x={0}
-														textAnchor="middle"
-														verticalAnchor="middle"
-														fontSize={14}
+				<div className="border p-6 rounded-xl">
+					<h3>Workshops</h3>
+					<div className="grid gap-4 grid-cols-1 md:grid-cols-3">
+						<Card className="col-span-1 flex flex-col justify-between">
+							<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+								<CardTitle className="text-sm font-medium">
+									Total workshops
+								</CardTitle>
+								<TeachingIcon />
+							</CardHeader>
+							<CardContent>
+								<div className="text-2xl font-bold">
+									{totalNumberOfSessions.length}
+								</div>
+							</CardContent>
+						</Card>
+						<Card className="col-span-1 flex flex-col justify-between">
+							<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+								<CardTitle className="text-sm font-medium">
+									Total workshops duration
+								</CardTitle>
+								<Timer01Icon />
+							</CardHeader>
+							<CardContent>
+								<div className="text-2xl font-bold">
+									{secondsToDhm(totalSessionsDurationInSeconds)}
+								</div>
+							</CardContent>
+						</Card>
+						<Card className="col-span-1 flex flex-col justify-between">
+							<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+								<CardTitle className="text-sm font-medium">
+									Average workshops duration
+								</CardTitle>
+								<ChartAverageIcon />
+							</CardHeader>
+							<CardContent>
+								<div className="text-2xl font-bold">
+									{secondsToDhm(averageSessionsDurationInSeconds)}
+								</div>
+							</CardContent>
+						</Card>
+						<Card className="col-span-1 md:col-span-3 flex flex-col">
+							<CardHeader>
+								<CardTitle>Best Performing Workshops</CardTitle>
+							</CardHeader>
+							<CardContent className="grow grid grid-cols-1 lg:grid-cols-3 gap-y-2">
+								{top3Workshops.length > 0 ? (
+									<>
+										<div className="space-y-2 max-h-96 overflow-y-auto col-span-1">
+											{top3Workshops.map((session, index) => (
+												<div
+													key={session.workshop.id}
+													className="relative group flex items-center font-body bg-white border !text-foreground hover:bg-secondary-100 rounded-md p-2"
+												>
+													<Link
+														to={`/events/${event.id}/workshops/${session.workshop.id}/sessions/${session.id}`}
+														className="absolute w-full h-full top-0 left-0"
 													>
-														No data available
-													</Text>
-												) : null
-											}}
-										/>
-									</PieChart>
-								</ChartContainer>
-							</ResponsiveContainer>
-						</CardContent>
-					</Card>
-					<Card className="col-span-7 lg:col-span-4 xl:col-span-5">
-						<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-							<div>
-								<CardTitle>Conversations</CardTitle>
-								<CardDescription>
-									{salesPersonsInfos.length > 0 ? (
-										<>See conversation info by salesperson below</>
-									) : (
-										<>No conversations found</>
-									)}
-								</CardDescription>
-							</div>
-							<SaleTag01Icon />
-						</CardHeader>
-						<CardContent>
-							{salesPersonsInfos.map(salesPersonInfo => (
-								<div
-									key={`salesperson-${salesPersonInfo.id}`}
-									className="group w-full flex items-center justify-between border bg-white rounded-md p-2"
-								>
-									<p className="font-heading text-foreground">
-										{salesPersonInfo.firstName + ' ' + salesPersonInfo.lastName}
-									</p>
-									<div className="flex items-center gap-x-3">
-										<div className="flex items-center gap-x-3">
-											<Tooltip>
-												<TooltipTrigger>
-													<HourglassIcon className="size-5" />
-												</TooltipTrigger>
-												<TooltipContent>
-													Average conversation duration
-												</TooltipContent>
-											</Tooltip>
+														<span className="sr-only">See workshop page</span>
+													</Link>
+													<div className="flex w-full items-center justify-between gap-x-2">
+														<div>
+															<span className="text-sm font-medium leading-none">
+																{session.workshop.title}
+															</span>
 
-											<p className="text-sm font-medium min-w-[50px]">
-												{formatTimeDuration(
-													salesPersonInfo.avgConversationDuration,
-												)}
-											</p>
-										</div>
-
-										<Dialog>
-											<DialogTrigger className="w-fit outline-none">
-												<Tooltip>
-													<TooltipTrigger>
-														<Button
-															type="button"
-															variant="ghost"
-															className="w-fit !text-sm !font-body !font-medium group-hover:!text-primary flex items-center gap-x-2"
-														>
-															{salesPersonInfo.conversationCount}
-															<Chatting01Icon className="size-5" />
-														</Button>
-													</TooltipTrigger>
-													<TooltipContent>See conversations</TooltipContent>
-												</Tooltip>
-											</DialogTrigger>
-											<DialogContent>
-												<DialogHeader>
-													<DialogTitle className="flex items-center gap-x-2">
-														{salesPersonInfo.firstName +
-															' ' +
-															salesPersonInfo.lastName}
-														{"'s "}
-														Conversations
-													</DialogTitle>
-													<DialogDescription>
-														See conversation info by guest below
-													</DialogDescription>
-												</DialogHeader>
-												<ScrollArea className="max-h-[200px]">
-													<div className="w-full flex flex-col">
-														{salesPersonInfo.guestConversationsInfos.map(
-															guestConversationInfo => (
-																<Link
-																	to={`/contacts?contactId=${guestConversationInfo.contactId}`}
-																	target="_blank"
-																	key={`guest-${guestConversationInfo.guestId}`}
-																	className="group flex items-center justify-between font-body !text-foreground hover:bg-secondary-100 rounded-md p-2"
-																>
-																	<p className="font-heading text-foreground group-hover:text-primary">
-																		{guestConversationInfo.firstName +
-																			' ' +
-																			guestConversationInfo.lastName}
-																	</p>
-																	<div className="flex items-center gap-x-3">
-																		<div className="flex items-center gap-x-3">
-																			<Tooltip>
-																				<TooltipTrigger>
-																					<Chatting01Icon className="size-5" />
-																				</TooltipTrigger>
-																				<TooltipContent>
-																					Total conversations with guest
-																				</TooltipContent>
-																			</Tooltip>
-
-																			<p className="font-medium w-[25px]">
-																				{
-																					guestConversationInfo.conversationCount
-																				}
-																			</p>
-																		</div>
-
-																		<div className="flex items-center gap-x-3">
-																			<Tooltip>
-																				<TooltipTrigger>
-																					<HourglassIcon className="size-5" />
-																				</TooltipTrigger>
-																				<TooltipContent>
-																					Combined conversation duration
-																				</TooltipContent>
-																			</Tooltip>
-
-																			<p className="font-medium min-w-[50px]">
-																				{formatTimeDuration(
-																					guestConversationInfo.totalConversationDuration,
-																				)}
-																			</p>
-																		</div>
-																	</div>
-																</Link>
-															),
-														)}
-													</div>
-												</ScrollArea>
-											</DialogContent>
-										</Dialog>
-									</div>
-								</div>
-							))}
-						</CardContent>
-					</Card>
-					<Card className="col-span-7 lg:col-span-5">
-						<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-							<div>
-								<CardTitle>Workshops</CardTitle>
-								<CardDescription>
-									{workshopInfos.length > 0 ? (
-										<>See workshop info below</>
-									) : (
-										<>No workshops found</>
-									)}
-								</CardDescription>
-							</div>
-							<TeacherIcon />
-						</CardHeader>
-						<CardContent className="flex flex-col gap-y-3 min-h-[350px]">
-							<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
-								<div className="p-2 rounded-lg bg-background border">
-									<p className="text-xs">Most Attended Workshop</p>
-									<p className="text-lg font-medium">{mostAttendedWorkshop}</p>
-								</div>
-								<div className="p-2 rounded-lg bg-background border">
-									<p className="text-xs">Average Session Duration</p>
-									<p className="text-lg font-medium">
-										{formatTimeDuration(avgWorkshopSessionDuration)}
-									</p>
-								</div>
-								<div className="p-2 rounded-lg bg-background border">
-									<p className="text-xs">Total Sessions Run</p>
-									<p className="text-lg font-medium">
-										{totalWorkshopSessionsRun}
-									</p>
-								</div>
-								<div className="p-2 rounded-lg bg-background border">
-									<p className="text-xs">Total Session Duration</p>
-									<p className="text-lg font-medium">
-										{formatTimeDuration(totalWorkshopSessionsDuration)}
-									</p>
-								</div>
-								<div className="p-2 rounded-lg bg-background border">
-									<p className="text-xs">Total Unique Attendees</p>
-									<p className="text-lg font-medium">
-										{totalUniqueWorkshopAttendees}
-									</p>
-								</div>
-								<div className="p-2 rounded-lg bg-background border">
-									<p className="text-xs">Workshop Engagement Rate</p>
-									<p className="text-lg font-medium">
-										{workshopEngagementRate}%
-									</p>
-								</div>
-							</div>
-							<div className="grid grid-cols-1 md:grid-cols-2 gap-2 pt-4 border-t">
-								{workshopInfos.map(workshopInfo => (
-									<div
-										key={`workshop-${workshopInfo.id}`}
-										className="group w-full flex items-center justify-between border bg-white rounded-md p-2"
-									>
-										<p className="font-heading text-foreground text-xl">
-											{workshopInfo.title}
-										</p>
-										<div className="flex items-center gap-x-3">
-											<Dialog>
-												<DialogTrigger className="w-fit outline-none">
-													<Tooltip>
-														<TooltipTrigger>
-															<Button
-																type="button"
-																variant="ghost"
-																className="w-fit !text-sm !font-body !font-medium group-hover:!text-primary flex items-center gap-x-2"
-															>
-																<InformationCircleIcon className="size-5" />
-															</Button>
-														</TooltipTrigger>
-														<TooltipContent>See workshop info</TooltipContent>
-													</Tooltip>
-												</DialogTrigger>
-												<DialogContent>
-													<DialogHeader>
-														<DialogTitle className="flex items-center gap-x-2">
-															Workshop - {workshopInfo.title}
-														</DialogTitle>
-														<DialogDescription>
-															{workshopInfo.sessions.length}{' '}
-															{pluralize(
-																'session',
-																workshopInfo.sessions.length,
-															)}
-														</DialogDescription>
-													</DialogHeader>
-													<ScrollArea className="max-h-[200px]">
-														<div className="grid grid-cols-2 gap-2">
-															<div className="p-2 rounded-lg bg-background border">
-																<p className="text-xs">
-																	Average Session Duration
-																</p>
-																<p className="text-lg font-medium">
-																	{formatTimeDuration(
-																		workshopInfo.avgSessionDuration,
-																	)}
-																</p>
-															</div>
-															<div className="p-2 rounded-lg bg-background border">
-																<p className="text-xs">
-																	Average Session Attendance
-																</p>
-																<p className="text-lg font-medium">
-																	{workshopInfo.avgSessionAttendance}
-																</p>
-															</div>
-															<div className="p-2 rounded-lg bg-background border">
-																<p className="text-xs">
-																	Combined Session Duration
-																</p>
-																<p className="text-lg font-medium">
-																	{formatTimeDuration(
-																		workshopInfo.combinedSessionDuration,
-																	)}
-																</p>
-															</div>
-															<div className="p-2 rounded-lg bg-background border">
-																<p className="text-xs">
-																	Total Unique Attendees
-																</p>
-																<p className="text-lg font-medium">
-																	{workshopInfo.totalUniqueAttendees}
-																</p>
-															</div>
+															<p className="text-xs text-muted-foreground font-normal font-body !normal-case">
+																{session.host
+																	? `Hosted by ${session.host.firstName} ${session.host.lastName}`
+																	: 'No host'}
+															</p>
 														</div>
-													</ScrollArea>
-												</DialogContent>
-											</Dialog>
+														<span>
+															{index === 0
+																? '🥇'
+																: index === 1
+																	? '🥈'
+																	: index === 2
+																		? '🥉'
+																		: null}
+														</span>
+													</div>
+												</div>
+											))}
 										</div>
+										<ResponsiveContainer
+											width="100%"
+											className="min-h-[300px] col-span-1 lg:col-span-2"
+										>
+											<ChartContainer
+												config={{
+													total_attendance: {
+														label: 'Attendance',
+														color: 'hsl(var(--secondary-100))',
+													},
+												}}
+											>
+												<BarChart data={top3WorkshopsData}>
+													<XAxis
+														dataKey="title"
+														stroke="#292929"
+														fontSize={12}
+														tickLine={false}
+														axisLine={false}
+														className="!font-heading"
+													/>
+													<YAxis
+														stroke="#292929"
+														fontSize={12}
+														tickLine={false}
+														axisLine={false}
+														interval="preserveStartEnd"
+														allowDecimals={false}
+														domain={
+															top3Workshops.length === 0
+																? undefined
+																: [
+																		0,
+																		top3WorkshopsData.reduce(
+																			(max, item) =>
+																				Math.max(
+																					max,
+																					item.attendanceCount || 0,
+																				),
+																			0,
+																		),
+																	]
+														}
+													/>
+													<ChartTooltip content={<ChartTooltipContent />} />
+													<Bar
+														dataKey="attendanceCount"
+														radius={[4, 4, 0, 0]}
+														className="fill-primary"
+													/>
+													<Customized
+														component={() => {
+															return top3Workshops.length === 0 ? (
+																<Text
+																	style={{transform: `translate(50%, 50%)`}}
+																	x={0}
+																	textAnchor="middle"
+																	verticalAnchor="middle"
+																	fontSize={14}
+																>
+																	No data available
+																</Text>
+															) : null
+														}}
+													/>
+												</BarChart>
+											</ChartContainer>
+										</ResponsiveContainer>
+									</>
+								) : (
+									<div className="flex items-center justify-center w-full h-full col-span-3 min-h-[300px]">
+										<p className="text-muted-foreground">No data available</p>
 									</div>
-								))}
-							</div>
-						</CardContent>
-					</Card>
+								)}
+							</CardContent>
+						</Card>
+					</div>
+				</div>
+				<div className="border p-6 rounded-xl">
+					<h3>Guests</h3>
+					<div className="flex flex-col gap-y-4">
+						{client.slug === ipagClientId ? (
+							<>
+								<Card className="w-full flex flex-col">
+									<CardHeader>
+										<CardTitle>Formation Souhaitées</CardTitle>
+									</CardHeader>
+									<CardContent>
+										<ResponsiveContainer
+											width="100%"
+											className="min-h-[300px] col-span-1 lg:col-span-2"
+										>
+											<ChartContainer
+												config={{
+													total: {
+														label: 'Total',
+														color: 'hsl(var(--secondary-100))',
+													},
+												}}
+											>
+												<BarChart data={formationSouhaiteeData}>
+													<XAxis
+														dataKey="name"
+														stroke="#292929"
+														fontSize={12}
+														tickLine={false}
+														axisLine={false}
+														className="!font-heading"
+													/>
+													<YAxis
+														stroke="#292929"
+														fontSize={12}
+														tickLine={false}
+														axisLine={false}
+														interval="preserveStartEnd"
+														allowDecimals={false}
+														domain={
+															formationSouhaiteeData.length === 0
+																? undefined
+																: [
+																		0,
+																		formationSouhaiteeData.reduce(
+																			(max, item) =>
+																				Math.max(max, item.total || 0),
+																			0,
+																		),
+																	]
+														}
+													/>
+													<ChartTooltip content={<ChartTooltipContent />} />
+													<Bar
+														dataKey="total"
+														radius={[4, 4, 0, 0]}
+														className="fill-primary"
+													/>
+													<Customized
+														component={() => {
+															return formationSouhaiteeData.length === 0 ? (
+																<Text
+																	style={{transform: `translate(50%, 50%)`}}
+																	x={0}
+																	textAnchor="middle"
+																	verticalAnchor="middle"
+																	fontSize={14}
+																>
+																	No data available
+																</Text>
+															) : null
+														}}
+													/>
+												</BarChart>
+											</ChartContainer>
+										</ResponsiveContainer>
+									</CardContent>
+								</Card>
+								<Card className="w-full flex flex-col">
+									<CardHeader>
+										<CardTitle>Niveau d'étude</CardTitle>
+									</CardHeader>
+									<CardContent>
+										<ResponsiveContainer
+											width="100%"
+											className="min-h-[300px] col-span-1 lg:col-span-2"
+										>
+											<ChartContainer
+												config={{
+													total: {
+														label: 'Total',
+														color: 'hsl(var(--secondary-100))',
+													},
+												}}
+											>
+												<BarChart data={niveauDetudesData}>
+													<XAxis
+														dataKey="name"
+														stroke="#292929"
+														fontSize={12}
+														tickLine={false}
+														axisLine={false}
+														className="!font-heading"
+													/>
+													<YAxis
+														stroke="#292929"
+														fontSize={12}
+														tickLine={false}
+														axisLine={false}
+														interval="preserveStartEnd"
+														allowDecimals={false}
+														domain={
+															niveauDetudesData.length === 0
+																? undefined
+																: [
+																		0,
+																		niveauDetudesData.reduce(
+																			(max, item) =>
+																				Math.max(max, item.total || 0),
+																			0,
+																		),
+																	]
+														}
+													/>
+													<ChartTooltip content={<ChartTooltipContent />} />
+													<Bar
+														dataKey="total"
+														radius={[4, 4, 0, 0]}
+														className="fill-primary"
+													/>
+													<Customized
+														component={() => {
+															return niveauDetudesData.length === 0 ? (
+																<Text
+																	style={{transform: `translate(50%, 50%)`}}
+																	x={0}
+																	textAnchor="middle"
+																	verticalAnchor="middle"
+																	fontSize={14}
+																>
+																	No data available
+																</Text>
+															) : null
+														}}
+													/>
+												</BarChart>
+											</ChartContainer>
+										</ResponsiveContainer>
+									</CardContent>
+								</Card>
+							</>
+						) : null}
+					</div>
 				</div>
 			</div>
 

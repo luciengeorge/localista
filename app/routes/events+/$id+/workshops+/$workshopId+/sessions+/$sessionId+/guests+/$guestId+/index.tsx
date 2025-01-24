@@ -1,39 +1,34 @@
+import {invariantResponse} from '@epic-web/invariant'
 import {
 	CheckmarkCircle01Icon,
 	DocumentValidationIcon,
 	MultiplicationSignIcon,
-	PencilEdit02Icon,
 } from '@hugeicons/react'
-import {Await, useFetcher, useLoaderData, useNavigate} from '@remix-run/react'
-
-import * as QrCode from 'qrcode'
-import {SheetFooter, SheetHeader, SheetTitle} from '~/components/ui/sheet'
-import {cn} from '~/utils/misc'
-
-import {invariantResponse} from '@epic-web/invariant'
 import {type LoaderFunctionArgs} from '@remix-run/node'
-import {ContactAvatar} from '~/components/contact_avatar'
-
-import {useAuthenticityToken} from 'remix-utils/csrf/react'
-import {prisma} from '~/utils/db.server'
-
+import {Await, useFetcher, useLoaderData, useNavigate} from '@remix-run/react'
 import {useQueryState} from 'nuqs'
+import * as QrCode from 'qrcode'
 import {Suspense, useState} from 'react'
+import {useAuthenticityToken} from 'remix-utils/csrf/react'
+import {ContactAvatar} from '~/components/contact_avatar'
 import {GuestAbout} from '~/components/guest_details_sheet/guest_about'
 import {GuestNotes} from '~/components/guest_details_sheet/guest_notes'
 import {MiniGuestForm} from '~/components/mini_guest_form'
 import {
 	MiniGuestFormForm,
-	MiniGuestFormType,
+	type MiniGuestFormType,
 } from '~/components/mini_guest_form_form'
 import {Button, buttonVariants} from '~/components/ui/button'
 import Link from '~/components/ui/link'
+import {SheetFooter, SheetHeader, SheetTitle} from '~/components/ui/sheet'
 import {Tabs, TabsContent, TabsList, TabsTrigger} from '~/components/ui/tabs'
 import {useIsMobile} from '~/hooks/use_mobile'
 import {type action as toggleGuestAction} from '~/routes/api+/workshop_sessions+/$id.toggleGuest'
 import {serialize, TabsSchema} from '~/routes/events+/$id+/guests'
 import {requireUser} from '~/utils/auth.server'
+import {prisma} from '~/utils/db.server'
 import {getGuestlistFieldInfos} from '~/utils/guests.server'
+import {cn} from '~/utils/misc'
 
 export async function loader({request, params}: LoaderFunctionArgs) {
 	const {
@@ -253,14 +248,7 @@ export default function GuestDetails() {
 								{'!p-0': isMobile},
 							)}
 						>
-							{isMobile ? (
-								<>
-									<PencilEdit02Icon className="size-4" />
-									<span className="sr-only">Edit</span>
-								</>
-							) : (
-								'Edit'
-							)}
+							Edit
 						</Link>
 					</div>
 				</div>

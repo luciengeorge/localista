@@ -16,14 +16,7 @@ import {
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
 } from '@remix-run/node'
-import {
-	Link,
-	Outlet,
-	useFetcher,
-	useLoaderData,
-	useLocation,
-	useNavigate,
-} from '@remix-run/react'
+import {Link, Outlet, useFetcher, useLoaderData} from '@remix-run/react'
 import {UsersIcon} from 'lucide-react'
 import {useQueryState} from 'nuqs'
 import {useCallback, useEffect, useRef, useState} from 'react'
@@ -50,11 +43,9 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from '~/components/ui/select'
-import {Sheet, SheetContent} from '~/components/ui/sheet'
 import {Tabs, TabsContent, TabsList, TabsTrigger} from '~/components/ui/tabs'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {WorkshopGuestCard} from '~/components/workshop_guest_card'
-import {useIsMobile} from '~/hooks/use_mobile'
 import {type action as toggleGuestAction} from '~/routes/api+/workshop_sessions+/$id.toggleGuest'
 import {requireUser} from '~/utils/auth.server'
 import {
@@ -293,14 +284,6 @@ export default function SessionRoute() {
 		eventCancelled,
 		attendingGuests,
 	} = useLoaderData<typeof loader>()
-	const navigate = useNavigate()
-	const {pathname} = useLocation()
-	const isMobile = useIsMobile()
-	const [open, setOpen] = useState(pathname.includes('guests'))
-
-	useEffect(() => {
-		setOpen(pathname.includes('guests'))
-	}, [pathname])
 	const sessionDurationLive = useRef(sessionDuration)
 	const csrfToken = useAuthenticityToken()
 
@@ -315,10 +298,6 @@ export default function SessionRoute() {
 			return () => clearInterval(interval)
 		}
 	}, [sessionInProgress])
-
-	useEffect(() => {
-		setOpen(pathname.includes('guests'))
-	}, [pathname])
 
 	const sessionStartEndFetcher = useFetcher<typeof action>()
 	async function sessionStartEndSubmit() {
@@ -402,7 +381,7 @@ export default function SessionRoute() {
 					<Tooltip>
 						<TooltipTrigger>
 							<DropdownMenu>
-								<DropdownMenuTrigger>
+								<DropdownMenuTrigger asChild>
 									<Button
 										type="button"
 										variant="ghost"
@@ -434,9 +413,9 @@ export default function SessionRoute() {
 											onConfirm={deleteSubmit}
 										>
 											<Button
-												variant="ghost"
 												type="button"
-												className="!text-destructive w-full flex items-center justify-between px-2 py-1.5"
+												variant="ghost"
+												className="!text-destructive hover:bg-destructive/10 w-full flex items-center justify-between px-2 py-1.5 h-auto"
 											>
 												<span>Delete</span>
 												<Delete02Icon className="size-4" />
@@ -701,23 +680,7 @@ export default function SessionRoute() {
 				close={() => setQrScannerOpen(false)}
 				onScan={processGuestIdScan}
 			/>
-			<Sheet
-				open={open}
-				onOpenChange={open => {
-					if (!open) {
-						navigate(
-							`/events/${session.workshop.event.id}/workshops/${session.workshop.id}/sessions/${session.id}`,
-							{
-								preventScrollReset: true,
-							},
-						)
-					}
-				}}
-			>
-				<SheetContent side={isMobile ? 'bottom' : 'right'} forceMount>
-					<Outlet />
-				</SheetContent>
-			</Sheet>
+			<Outlet />
 			<EventFloatingMenu
 				eventId={session.workshop.event.id}
 				guestCount={session.workshop.event._count.guests}

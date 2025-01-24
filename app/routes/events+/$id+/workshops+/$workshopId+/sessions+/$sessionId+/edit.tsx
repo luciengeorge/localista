@@ -14,9 +14,11 @@ import {
 } from '@remix-run/node'
 import {useLoaderData, useNavigate} from '@remix-run/react'
 import {useState} from 'react'
+import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
 import {CalendarField, Form} from '~/components/forms'
 import {Label} from '~/components/label'
+import {Spinner} from '~/components/spinner'
 import {Button} from '~/components/ui/button'
 import {
 	Dialog,
@@ -38,6 +40,7 @@ import {
 } from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
+import {useIsPending} from '~/utils/misc'
 
 export const WorkshopSessionEditSchema = z.object({
 	hostId: z.string().nullable().optional(),
@@ -58,6 +61,16 @@ export async function action({request, params}: ActionFunctionArgs) {
 		where: {
 			id: sessionId,
 			workshop: {event: {clientId}},
+		},
+		select: {
+			id: true,
+			workshop: {
+				select: {
+					id: true,
+					eventId: true,
+					type: true,
+				},
+			},
 		},
 	})
 
@@ -97,10 +110,13 @@ export async function action({request, params}: ActionFunctionArgs) {
 			)
 		})
 
-	return await redirectWithToast(`../?workshop=${session.workshopId}`, {
-		status: 'success',
-		description: `Workshop session updated`,
-	})
+	return await redirectWithToast(
+		`/events/${session.workshop.eventId}/workshops/${session.workshop.id}/sessions/${session.id}`,
+		{
+			status: 'success',
+			description: `Workshop session updated`,
+		},
+	)
 }
 
 export async function loader({request, params}: LoaderFunctionArgs) {
@@ -115,6 +131,20 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		where: {
 			id: sessionId,
 			workshop: {event: {clientId}},
+		},
+		select: {
+			id: true,
+			startedAt: true,
+			endedAt: true,
+			hostId: true,
+			plannedStartTime: true,
+			plannedEndTime: true,
+			workshop: {
+				select: {
+					id: true,
+					eventId: true,
+				},
+			},
 		},
 	})
 
@@ -165,6 +195,8 @@ export default function SessionEdit() {
 	const plannedStartTime = useInputControl(fields.plannedStartTime)
 	const plannedEndTime = useInputControl(fields.plannedEndTime)
 	const hostId = useInputControl(fields.hostId)
+	const isPending = useIsPending()
+	const isLoading = useSpinDelay(isPending)
 
 	return (
 		<Dialog
@@ -172,7 +204,9 @@ export default function SessionEdit() {
 			onOpenChange={open => {
 				if (!open) {
 					setOpen(false)
-					navigate(`../?workshop=${session.workshopId}`)
+					navigate(
+						`/events/${session.workshop.eventId}/workshops/${session.workshop.id}/sessions/${session.id}`,
+					)
 				}
 			}}
 		>
@@ -270,12 +304,18 @@ export default function SessionEdit() {
 						</div>
 					) : null}
 
-					<div className="flex gap-4">
-						<Button type="submit">Save</Button>
+					<div className="flex flex-row-reverse justify-start gap-4">
+						<Button type="submit" disabled={isPending}>
+							Save <Spinner active={isLoading} className="size-4" />
+						</Button>
 						<Button
 							type="button"
-							variant="outline"
-							onClick={() => navigate(`../?workshop=${session.workshopId}`)}
+							variant="default"
+							onClick={() =>
+								navigate(
+									`/events/${session.workshop.eventId}/workshops/${session.workshop.id}/sessions/${session.id}`,
+								)
+							}
 						>
 							Cancel
 						</Button>
