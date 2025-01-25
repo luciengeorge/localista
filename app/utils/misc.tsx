@@ -495,5 +495,5 @@ export function secondsToDhm(seconds: number) {
 	const dDisplay = d > 0 ? d + pluralize(' day', d) : ''
 	const hDisplay = h > 0 ? h + pluralize(' hour', h) : ''
 	const mDisplay = m > 0 ? m + pluralize(' minute', m) : ''
-	return toSentence([dDisplay, hDisplay, mDisplay].filter(Boolean))
+	return toSentence([dDisplay, hDisplay, mDisplay].filter(Boolean)) || 'N/A'
 }

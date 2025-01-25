@@ -8,7 +8,7 @@ import {
 	Timer01Icon,
 	UserCheck02Icon,
 } from '@hugeicons/react'
-import {Rsvp} from '@prisma/client'
+import {Rsvp, WorkshopType} from '@prisma/client'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {useLoaderData} from '@remix-run/react'
 import {differenceInSeconds} from 'date-fns'
@@ -95,8 +95,11 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
 
-	const totalNumberOfSessions = await prisma.workshopSession.findMany({
-		where: {workshop: {eventId}, attendances: {some: {}}},
+	const totalNumberOfWorkshopSessions = await prisma.workshopSession.findMany({
+		where: {
+			workshop: {eventId, type: WorkshopType.WORKSHOP},
+			attendances: {some: {}},
+		},
 		select: {
 			id: true,
 			workshop: {select: {id: true, title: true}},
@@ -109,20 +112,47 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		},
 		orderBy: {attendances: {_count: 'desc'}},
 	})
-	const top3Workshops = totalNumberOfSessions.slice(0, 3)
+	const totalNumberOfVisitSessions = await prisma.workshopSession.findMany({
+		where: {
+			workshop: {eventId, type: WorkshopType.VISIT},
+			attendances: {some: {}},
+		},
+		select: {
+			id: true,
+			workshop: {select: {id: true, title: true}},
+			host: {select: {id: true, firstName: true, lastName: true}},
+			startedAt: true,
+			endedAt: true,
+			_count: {
+				select: {attendances: true},
+			},
+		},
+		orderBy: {attendances: {_count: 'desc'}},
+	})
+	const top3Workshops = totalNumberOfWorkshopSessions.slice(0, 3)
 	const top3WorkshopsData = top3Workshops.map(session => ({
 		title: session.workshop.title,
 		attendanceCount: session._count.attendances,
 		fill: '#EA570C',
 	}))
-	const totalSessionsDurationInSeconds = totalNumberOfSessions
+	const totalWorkshopSessionsDurationInSeconds = totalNumberOfWorkshopSessions
 		.filter(session => session.startedAt && session.endedAt)
 		.reduce(
 			(acc, curr) => acc + differenceInSeconds(curr.endedAt!, curr.startedAt!),
 			0,
 		)
-	const averageSessionsDurationInSeconds =
-		totalSessionsDurationInSeconds / totalNumberOfSessions.length
+	const averageWorkshopSessionsDurationInSeconds =
+		totalWorkshopSessionsDurationInSeconds /
+		totalNumberOfWorkshopSessions.length
+	const totalVisitSessionsDurationInSeconds = totalNumberOfVisitSessions
+		.filter(session => session.startedAt && session.endedAt)
+		.reduce(
+			(acc, curr) => acc + differenceInSeconds(curr.endedAt!, curr.startedAt!),
+			0,
+		)
+
+	const averageVisitSessionsDurationInSeconds =
+		totalVisitSessionsDurationInSeconds / totalNumberOfVisitSessions.length
 
 	const formationSouhaiteeContactCustomFields =
 		client.slug === IPAG_BUSINESS_SCHOOL_CLIENT_SLUG
@@ -315,11 +345,14 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		eventCancelled,
 		ratioCheckedInVsGoing,
 		medianTimeSpentAtEvent,
-		totalNumberOfSessions,
+		totalNumberOfWorkshopSessions,
 		top3Workshops,
 		top3WorkshopsData,
-		totalSessionsDurationInSeconds,
-		averageSessionsDurationInSeconds,
+		totalWorkshopSessionsDurationInSeconds,
+		averageWorkshopSessionsDurationInSeconds,
+		totalNumberOfVisitSessions,
+		totalVisitSessionsDurationInSeconds,
+		averageVisitSessionsDurationInSeconds,
 		formationSouhaiteeData,
 		niveauDetudesData,
 		top3FormationSouhaitee,
@@ -341,11 +374,14 @@ export default function Analytics() {
 		eventCancelled,
 		ratioCheckedInVsGoing,
 		medianTimeSpentAtEvent,
-		totalNumberOfSessions,
+		totalNumberOfWorkshopSessions,
 		top3Workshops,
 		top3WorkshopsData,
-		totalSessionsDurationInSeconds,
-		averageSessionsDurationInSeconds,
+		totalWorkshopSessionsDurationInSeconds,
+		averageWorkshopSessionsDurationInSeconds,
+		totalNumberOfVisitSessions,
+		totalVisitSessionsDurationInSeconds,
+		averageVisitSessionsDurationInSeconds,
 		formationSouhaiteeData,
 		niveauDetudesData,
 		top3FormationSouhaitee,
@@ -455,7 +491,7 @@ export default function Analytics() {
 							</CardHeader>
 							<CardContent>
 								<div className="text-2xl font-bold">
-									{totalNumberOfSessions.length}
+									{totalNumberOfWorkshopSessions.length}
 								</div>
 							</CardContent>
 						</Card>
@@ -468,7 +504,7 @@ export default function Analytics() {
 							</CardHeader>
 							<CardContent>
 								<div className="text-2xl font-bold">
-									{secondsToDhm(totalSessionsDurationInSeconds)}
+									{secondsToDhm(totalWorkshopSessionsDurationInSeconds)}
 								</div>
 							</CardContent>
 						</Card>
@@ -481,7 +517,46 @@ export default function Analytics() {
 							</CardHeader>
 							<CardContent>
 								<div className="text-2xl font-bold">
-									{secondsToDhm(averageSessionsDurationInSeconds)}
+									{secondsToDhm(averageWorkshopSessionsDurationInSeconds)}
+								</div>
+							</CardContent>
+						</Card>
+						<Card className="col-span-1 flex flex-col justify-between">
+							<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+								<CardTitle className="text-sm font-medium">
+									Total visits
+								</CardTitle>
+								<TeachingIcon />
+							</CardHeader>
+							<CardContent>
+								<div className="text-2xl font-bold">
+									{totalNumberOfVisitSessions.length}
+								</div>
+							</CardContent>
+						</Card>
+						<Card className="col-span-1 flex flex-col justify-between">
+							<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+								<CardTitle className="text-sm font-medium">
+									Total visits duration
+								</CardTitle>
+								<Timer01Icon />
+							</CardHeader>
+							<CardContent>
+								<div className="text-2xl font-bold">
+									{secondsToDhm(totalVisitSessionsDurationInSeconds)}
+								</div>
+							</CardContent>
+						</Card>
+						<Card className="col-span-1 flex flex-col justify-between">
+							<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+								<CardTitle className="text-sm font-medium">
+									Average visit duration
+								</CardTitle>
+								<ChartAverageIcon />
+							</CardHeader>
+							<CardContent>
+								<div className="text-2xl font-bold">
+									{secondsToDhm(averageVisitSessionsDurationInSeconds)}
 								</div>
 							</CardContent>
 						</Card>
