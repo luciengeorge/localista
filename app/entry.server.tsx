@@ -26,6 +26,8 @@ import {getClient} from './utils/client.server.ts'
 import {getEnv, init} from './utils/env.server.ts'
 import {getLocaleFromRequest} from './utils/misc'
 
+export const streamTimeout = 10_000
+
 export async function handleError(
 	error: unknown,
 	{request}: LoaderFunctionArgs | ActionFunctionArgs,
