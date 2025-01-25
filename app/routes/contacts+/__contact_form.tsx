@@ -350,6 +350,7 @@ export const action = serverOnly$(async function ({
 								checkIn => checkIn.checkedInAt && !checkIn.checkedOutAt,
 							)
 						: null
+
 					if (shouldCheckIn && !existingCheckIn) {
 						await tx.eventCheckIn.create({
 							data: {
