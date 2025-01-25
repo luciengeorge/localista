@@ -26,7 +26,7 @@ import {getClient} from './utils/client.server.ts'
 import {getEnv, init} from './utils/env.server.ts'
 import {getLocaleFromRequest} from './utils/misc'
 
-export const streamTimeout = 15_000
+// export const streamTimeout = 15_000
 
 export async function handleError(
 	error: unknown,
