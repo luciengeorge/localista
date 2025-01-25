@@ -161,8 +161,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 
 	const sessionStarted = session.startedAt !== null
 	const sessionEnded = session.endedAt !== null
-	const eventEnded =
-		new Date().getTime() > new Date(session.workshop.event.endDate).getTime()
+	const eventEnded = false
 	const sessionInProgress = sessionStarted && !sessionEnded
 	const sessionDuration = session.startedAt
 		? session.endedAt
