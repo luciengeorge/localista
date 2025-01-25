@@ -330,7 +330,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const noShowNumber = guests.filter(
 		guest => guest.rsvp === Rsvp.YES && guest.eventCheckIns.length === 0,
 	).length
-	const noShowRate = Math.round(handleNaN(noShowNumber / guests.length) * 100)
+	const noShowRate = Math.round(handleNaN(noShowNumber / rsvpedYesCount) * 100)
 
 	return {
 		event,
