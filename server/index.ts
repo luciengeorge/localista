@@ -7,7 +7,7 @@ import closeWithGrace from 'close-with-grace'
 import compression from 'compression'
 import crypto from 'crypto'
 import express from 'express'
-// import rateLimit from 'express-rate-limit'
+import rateLimit from 'express-rate-limit'
 import getPort, {portNumbers} from 'get-port'
 import helmet from 'helmet'
 import morgan from 'morgan'
@@ -188,68 +188,68 @@ app.use(
 // When running tests or running in development, we want to effectively disable
 // rate limiting because playwright tests are very fast and we don't want to
 // have to wait for the rate limit to reset between tests.
-// const maxMultiple =
-// 	!IS_PROD || process.env.PLAYWRIGHT_TEST_BASE_URL ? 10_000 : 1
-// const rateLimitDefault = {
-// 	windowMs: 60 * 1000,
-// 	max: 1000 * maxMultiple,
-// 	standardHeaders: true,
-// 	legacyHeaders: false,
-// 	validate: {trustProxy: false},
-// 	// Malicious users can spoof their IP address which means we should not deault
-// 	// to trusting req.ip when hosted on Fly.io. However, users cannot spoof Fly-Client-Ip.
-// 	// When sitting behind a CDN such as cloudflare, replace fly-client-ip with the CDN
-// 	// specific header such as cf-connecting-ip
-// 	keyGenerator: (req: express.Request) => {
-// 		return `${req.ip}`
-// 	},
-// }
+const maxMultiple =
+	!IS_PROD || process.env.PLAYWRIGHT_TEST_BASE_URL ? 10_000 : 1
+const rateLimitDefault = {
+	windowMs: 60 * 1000,
+	max: 1000 * maxMultiple,
+	standardHeaders: true,
+	legacyHeaders: false,
+	validate: {trustProxy: false},
+	// Malicious users can spoof their IP address which means we should not deault
+	// to trusting req.ip when hosted on Fly.io. However, users cannot spoof Fly-Client-Ip.
+	// When sitting behind a CDN such as cloudflare, replace fly-client-ip with the CDN
+	// specific header such as cf-connecting-ip
+	keyGenerator: (req: express.Request) => {
+		return `${req.ip}`
+	},
+}
 
-// const strongestRateLimit = rateLimit({
-// 	...rateLimitDefault,
-// 	windowMs: 60 * 1000,
-// 	max: 10 * maxMultiple,
-// })
+const strongestRateLimit = rateLimit({
+	...rateLimitDefault,
+	windowMs: 60 * 1000,
+	max: 10 * maxMultiple,
+})
 
-// const strongRateLimit = rateLimit({
-// 	...rateLimitDefault,
-// 	windowMs: 60 * 1000,
-// 	max: 100 * maxMultiple,
-// })
+const strongRateLimit = rateLimit({
+	...rateLimitDefault,
+	windowMs: 60 * 1000,
+	max: 100 * maxMultiple,
+})
 
-// const generalRateLimit = rateLimit(rateLimitDefault)
-// app.use((req, res, next) => {
-// 	const strongPaths = [
-// 		'/login',
-// 		'/logout',
-// 		'/signup',
-// 		'/verify',
-// 		'/admin',
-// 		'/onboarding',
-// 		'/forgot-password',
-// 		'/reset-password',
-// 		'/settings',
-// 		'/api',
-// 	]
-// 	if (req.method !== 'GET' && req.method !== 'HEAD') {
-// 		if (req.path.includes('/api/webhooks')) {
-// 			return generalRateLimit(req, res, next)
-// 		}
+const generalRateLimit = rateLimit(rateLimitDefault)
+app.use((req, res, next) => {
+	const strongPaths = [
+		'/login',
+		'/logout',
+		'/signup',
+		'/verify',
+		'/admin',
+		'/onboarding',
+		'/forgot-password',
+		'/reset-password',
+		'/settings',
+		'/api',
+	]
+	if (req.method !== 'GET' && req.method !== 'HEAD') {
+		if (req.path.includes('/api/webhooks')) {
+			return generalRateLimit(req, res, next)
+		}
 
-// 		if (strongPaths.some(p => req.path.includes(p))) {
-// 			return strongestRateLimit(req, res, next)
-// 		}
-// 		return strongRateLimit(req, res, next)
-// 	}
+		if (strongPaths.some(p => req.path.includes(p))) {
+			return strongestRateLimit(req, res, next)
+		}
+		return strongRateLimit(req, res, next)
+	}
 
-// 	// the verify route is a special case because it's a GET route that
-// 	// can have a token in the query string
-// 	if (req.path.includes('/verify')) {
-// 		return strongestRateLimit(req, res, next)
-// 	}
+	// the verify route is a special case because it's a GET route that
+	// can have a token in the query string
+	if (req.path.includes('/verify')) {
+		return strongestRateLimit(req, res, next)
+	}
 
-// 	return generalRateLimit(req, res, next)
-// })
+	return generalRateLimit(req, res, next)
+})
 
 async function getBuild() {
 	const build = viteDevServer
