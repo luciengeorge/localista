@@ -73,6 +73,7 @@ export function Contacts({
 	const fetcher = useFetcher<typeof contactsAction>({
 		key: TOGGLE_COLUMN_INTENT,
 	})
+	contacts.catch(error => ({contactsPromiseError: error}))
 
 	const handleOnClick = useCallback(
 		(event: Event) => {

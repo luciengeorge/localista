@@ -47,7 +47,7 @@ export async function handleError(
 	}
 }
 
-const ABORT_DELAY = 5_000
+const ABORT_DELAY = 10_000
 
 init()
 global.ENV = getEnv()
