@@ -11,7 +11,10 @@ import {prepareCustomFieldData, processFieldValue} from './custom_field'
 export const IPAG_FORMATION_SOUHAITEE_CUSTOM_FIELD_ID =
 	'cm406wwmv004jvxx0qojhqte5'
 
-export const IPAG_NIVEAU_DETUDE_CUSTOM_FIELD_ID = 'cm406wwmu004fvxx0193b70xe'
+export const IPAG_NIVEAU_DETUDE_CUSTOM_FIELD_IDS = [
+	'cm406wwmu004fvxx0193b70xe',
+	'cm6b0zyx70003jq0i98xe31xv',
+]
 
 export interface UpsertCustomFieldArgs {
 	customFields: z.infer<typeof CustomFieldDataSchema>[]

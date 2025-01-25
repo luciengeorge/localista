@@ -493,13 +493,20 @@ export function ContactForm({
 					const contactCustomFieldData = parseCustomFieldData({
 						datatype: customField.datatype,
 						defaultData: contact?.id
-							? isObjectEmpty(contactCustomField?.data)
-								? customField.defaultData
-								: contactCustomField?.data || {}
+							? {
+									...((customField.defaultData ?? {}) as Record<string, any>),
+									...((contactCustomField?.data ?? {}) as Record<string, any>),
+								}
 							: customField.defaultData,
 						id: customField.id,
 					})
-					const customFieldData = parseCustomFieldData(customField)
+					const customFieldData = parseCustomFieldData({
+						...customField,
+						defaultData: {
+							...((customField.defaultData ?? {}) as Record<string, any>),
+							...((contactCustomField?.data ?? {}) as Record<string, any>),
+						},
+					})
 					return {
 						id: customField.id,
 						customFieldId: customField.id,

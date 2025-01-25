@@ -157,12 +157,21 @@ export async function loader({request, params}: ActionFunctionArgs) {
 				const contactCustomField = guest.contact.contactCustomFields.find(
 					cf => cf.customFieldId === field.id,
 				)
-				const parsedFieldData = parseCustomFieldData(field)
+				const parsedFieldData = parseCustomFieldData({
+					...field,
+					defaultData: {
+						...((field.defaultData ?? {}) as Record<string, any>),
+						...((contactCustomField?.data ?? {}) as Record<string, any>),
+					},
+				})
 				if (!contactCustomField) return parsedFieldData?.value
 
 				const fieldData = parseCustomFieldData({
 					datatype: field.datatype,
-					defaultData: contactCustomField.data || field.defaultData,
+					defaultData: {
+						...((field.defaultData ?? {}) as Record<string, any>),
+						...((contactCustomField?.data ?? {}) as Record<string, any>),
+					},
 					id: field.id,
 				})
 				switch (fieldData.datatype) {
