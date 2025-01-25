@@ -26,11 +26,15 @@ export function CustomField({
 
 	const data = isObjectEmpty(contactCustomField?.data)
 		? customField.defaultData
-		: contactCustomField!.data
+		: {
+				...(customField.defaultData as Record<string, any>),
+				...(contactCustomField?.data as Record<string, any>),
+			}
 
 	const parsedContactData = parseCustomFieldData({
 		datatype: customField.datatype,
 		defaultData: data,
+		id: customField.id,
 	})
 
 	if (!parsedContactData?.value) {

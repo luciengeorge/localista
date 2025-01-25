@@ -35,7 +35,7 @@ import {IPAG_BUSINESS_SCHOOL_CLIENT_SLUG} from '~/utils/client.server'
 import {parseCustomFieldData} from '~/utils/custom_field/custom_field'
 import {
 	IPAG_FORMATION_SOUHAITEE_CUSTOM_FIELD_ID,
-	IPAG_NIVEAU_DETUDE_CUSTOM_FIELD_ID,
+	IPAG_NIVEAU_DETUDE_CUSTOM_FIELD_IDS,
 } from '~/utils/custom_field/custom_field.server'
 import {prisma} from '~/utils/db.server'
 import {calculateMedianTimeSpent} from '~/utils/event.server'
@@ -142,7 +142,9 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 						data: true,
 						customField: {
 							select: {
+								id: true,
 								datatype: true,
+								defaultData: true,
 							},
 						},
 					},
@@ -152,7 +154,11 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		.map(field => {
 			const parsedData = parseCustomFieldData({
 				datatype: field.customField.datatype,
-				defaultData: field.data,
+				defaultData: {
+					...((field.customField.defaultData ?? {}) as Record<string, any>),
+					...((field.data ?? {}) as Record<string, any>),
+				},
+				id: field.customField.id,
 			})
 			return {
 				...field,
@@ -186,7 +192,9 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		client.slug === IPAG_BUSINESS_SCHOOL_CLIENT_SLUG
 			? await prisma.contactCustomField.findMany({
 					where: {
-						customFieldId: IPAG_NIVEAU_DETUDE_CUSTOM_FIELD_ID,
+						customFieldId: {
+							in: IPAG_NIVEAU_DETUDE_CUSTOM_FIELD_IDS,
+						},
 						contact: {
 							guests: {
 								some: {
@@ -200,7 +208,9 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 						data: true,
 						customField: {
 							select: {
+								id: true,
 								datatype: true,
+								defaultData: true,
 							},
 						},
 					},
@@ -210,8 +220,12 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const niveauDetudesData = niveauDetudesContactCustomFields
 		.map(field => {
 			const parsedData = parseCustomFieldData({
+				id: field.id,
 				datatype: field.customField.datatype,
-				defaultData: field.data,
+				defaultData: {
+					...((field.customField.defaultData ?? {}) as Record<string, any>),
+					...((field.data ?? {}) as Record<string, any>),
+				},
 			})
 			return {
 				...field,

@@ -189,11 +189,15 @@ export const sendEmailTask = task({
 			}
 			for (const contactCustomField of guest.contact.contactCustomFields) {
 				const customField = contactCustomField.customField
-				const data = contactCustomField.data || customField.defaultData
+				const data = {
+					...((customField.defaultData ?? {}) as Record<string, any>),
+					...((contactCustomField.data ?? {}) as Record<string, any>),
+				}
 				variables[camelCase(customField.name)] =
 					parseCustomFieldData({
 						datatype: customField.datatype,
 						defaultData: data,
+						id: customField.id,
 					})?.value?.toString() ?? ''
 			}
 			// @ts-expect-error

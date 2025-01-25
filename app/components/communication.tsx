@@ -87,11 +87,15 @@ export function Communication({
 
 		for (const contactCustomField of contact?.contactCustomFields ?? []) {
 			const customField = contactCustomField.customField
-			const customFieldData = contactCustomField.data || customField.defaultData
+			const customFieldData = {
+				...((customField.defaultData ?? {}) as Record<string, any>),
+				...((contactCustomField.data ?? {}) as Record<string, any>),
+			}
 			data[camelCase(customField.name)] =
 				parseCustomFieldData({
 					datatype: customField.datatype,
 					defaultData: customFieldData,
+					id: customField.id,
 				})?.value?.toString() ?? `[${camelCase(customField.name)}]`
 		}
 

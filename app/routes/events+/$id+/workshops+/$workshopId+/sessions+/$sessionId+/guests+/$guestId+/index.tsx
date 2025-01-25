@@ -63,7 +63,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 									datatype: true,
 									defaultData: true,
 									contactCustomFields: {
-										where: {contactId: guestId},
+										where: {contact: {guests: {some: {id: guestId}}}},
 										select: {
 											id: true,
 											data: true,
