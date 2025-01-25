@@ -163,6 +163,7 @@ export async function loader({request, params}: ActionFunctionArgs) {
 				const fieldData = parseCustomFieldData({
 					datatype: field.datatype,
 					defaultData: contactCustomField.data || field.defaultData,
+					id: field.id,
 				})
 				switch (fieldData.datatype) {
 					case undefined:

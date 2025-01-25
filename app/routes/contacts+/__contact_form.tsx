@@ -497,6 +497,7 @@ export function ContactForm({
 								? customField.defaultData
 								: contactCustomField?.data || {}
 							: customField.defaultData,
+						id: customField.id,
 					})
 					const customFieldData = parseCustomFieldData(customField)
 					return {

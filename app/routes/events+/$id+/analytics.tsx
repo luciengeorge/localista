@@ -142,6 +142,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 						data: true,
 						customField: {
 							select: {
+								id: true,
 								datatype: true,
 							},
 						},
@@ -153,6 +154,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			const parsedData = parseCustomFieldData({
 				datatype: field.customField.datatype,
 				defaultData: field.data,
+				id: field.customField.id,
 			})
 			return {
 				...field,
@@ -210,6 +212,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const niveauDetudesData = niveauDetudesContactCustomFields
 		.map(field => {
 			const parsedData = parseCustomFieldData({
+				id: field.id,
 				datatype: field.customField.datatype,
 				defaultData: field.data,
 			})

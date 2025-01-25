@@ -194,6 +194,7 @@ export const sendEmailTask = task({
 					parseCustomFieldData({
 						datatype: customField.datatype,
 						defaultData: data,
+						id: customField.id,
 					})?.value?.toString() ?? ''
 			}
 			// @ts-expect-error

@@ -92,6 +92,7 @@ export function Communication({
 				parseCustomFieldData({
 					datatype: customField.datatype,
 					defaultData: customFieldData,
+					id: customField.id,
 				})?.value?.toString() ?? `[${camelCase(customField.name)}]`
 		}
 
