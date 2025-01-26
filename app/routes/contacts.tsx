@@ -171,9 +171,11 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 
 	const crmSession = await crmStorage.getSession(request.headers.get('cookie'))
 
-	const hiddenColumns = crmSession.get(CRM_COOKIE_KEY)
-		? JSON.parse(crmSession.get(CRM_COOKIE_KEY))
-		: []
+	const hiddenColumns = (
+		crmSession.get(CRM_COOKIE_KEY)
+			? JSON.parse(crmSession.get(CRM_COOKIE_KEY))
+			: []
+	) as Array<string>
 
 	const customFields = await prisma.customField.findMany({
 		where: {
