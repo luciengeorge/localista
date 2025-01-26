@@ -131,7 +131,7 @@ export async function fetchContacts({
 			},
 			orderBy: {[parsedSortBy]: parsedDirection},
 		})
-		.catch(err => console.log({contactFetchError: err}))
+		.then(res => res)
 
 	return {contacts, totalPages, searchQuery}
 }

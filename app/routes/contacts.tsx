@@ -161,98 +161,66 @@ export const meta: MetaFunction<typeof loader> = ({matches}) => {
 }
 
 export async function loader({request, params}: LoaderFunctionArgs) {
-	console.log('Loader started with request:', request.url)
-	console.log('Loader params:', params)
+	const {client, user} = await requireUser(request)
+	const url = new URL(request.url)
+	const searchParams = url.searchParams
+	const parsedParams = SearchParamsSchema.parse(
+		Object.fromEntries(searchParams),
+	)
+	const page = parsedParams.page
 
-	try {
-		// Step 1: Authenticate user
-		const {client, user} = await requireUser(request)
-		console.log('Authenticated user:', user?.id, 'Client ID:', client?.id)
+	const crmSession = await crmStorage.getSession(request.headers.get('cookie'))
 
-		// Step 2: Parse search params
-		const url = new URL(request.url)
-		const searchParams = url.searchParams
-		console.log('Search params received:', searchParams.toString())
+	const hiddenColumns = crmSession.get(CRM_COOKIE_KEY)
+		? JSON.parse(crmSession.get(CRM_COOKIE_KEY))
+		: []
 
-		const parsedParams = SearchParamsSchema.parse(
-			Object.fromEntries(searchParams),
-		)
-		const page = parsedParams.page
-		console.log('Parsed search params:', parsedParams)
-
-		// Step 3: Retrieve CRM session
-		const crmSession = await crmStorage.getSession(
-			request.headers.get('cookie'),
-		)
-		console.log('CRM session found:', crmSession ? 'Yes' : 'No')
-
-		const hiddenColumns = crmSession.get(CRM_COOKIE_KEY)
-			? JSON.parse(crmSession.get(CRM_COOKIE_KEY))
-			: []
-		console.log('Hidden columns:', hiddenColumns)
-
-		// Step 4: Fetch custom fields
-		const customFields = await prisma.customField.findMany({
-			where: {
-				clientId: client.id,
-			},
-			select: {
-				id: true,
-				name: true,
-				label: true,
-				datatype: true,
-			},
-			orderBy: {createdAt: 'asc'},
-		})
-		console.log('Custom fields fetched:', customFields.length)
-
-		// Step 5: Define columns
-		const columns = [
-			...Object.keys(ContactSchema.shape),
-			...customFields.map(cf => cf.name),
-		].filter(col => col !== 'photoUrl' && col !== 'rating')
-		console.log('Generated columns:', columns)
-
-		// Step 6: Filter visible fields
-		const visibleCustomFields = customFields.filter(
-			cf => !hiddenColumns.includes(cf.name),
-		)
-		const visibleColumns = columns.filter(
-			col =>
-				!hiddenColumns.includes(col) &&
-				!customFields.some(cf => cf.name === col),
-		)
-
-		console.log('Visible custom fields:', visibleCustomFields.length)
-		console.log('Visible columns:', visibleColumns)
-
-		// Step 7: Fetch contacts data
-		const {contacts, totalPages, searchQuery} = await fetchContacts({
-			request,
-			params,
+	const customFields = await prisma.customField.findMany({
+		where: {
 			clientId: client.id,
-			visibleCustomFields,
-		})
-		console.log('Contacts fetched:', contacts, 'Total pages:', totalPages)
+		},
+		select: {
+			id: true,
+			name: true,
+			label: true,
+			datatype: true,
+		},
+		orderBy: {createdAt: 'asc'},
+	})
 
-		// Step 8: Return final response
-		return {
-			user,
-			contacts,
-			pagination: {
-				currentPage: page,
-				totalPages,
-			},
-			visibleCustomFields,
-			customFields,
-			columns,
-			visibleColumns,
-			hiddenColumns,
-			searchQuery,
-		}
-	} catch (error) {
-		console.error('Loader error:', error)
-		throw error
+	const columns = [
+		...Object.keys(ContactSchema.shape),
+		...customFields.map(cf => cf.name),
+	].filter(col => col !== 'photoUrl' && col !== 'rating')
+
+	const visibleCustomFields = customFields.filter(
+		cf => !hiddenColumns.includes(cf.name),
+	)
+	const visibleColumns = columns.filter(
+		col =>
+			!hiddenColumns.includes(col) && !customFields.some(cf => cf.name === col),
+	)
+
+	const {contacts, totalPages, searchQuery} = await fetchContacts({
+		request,
+		params,
+		clientId: client.id,
+		visibleCustomFields,
+	})
+
+	return {
+		user,
+		contacts,
+		pagination: {
+			currentPage: page,
+			totalPages,
+		},
+		visibleCustomFields,
+		customFields,
+		columns,
+		visibleColumns,
+		hiddenColumns,
+		searchQuery,
 	}
 }
 
@@ -293,8 +261,6 @@ export default function Contacts() {
 		user,
 		searchQuery,
 	} = useLoaderData<typeof loader>()
-
-	contacts.catch(error => ({contactsPromiseError: error}))
 	const hiddenColumns = useHiddenColumns()
 	const visibleColumns = useVisibleColumns()
 	const [searchParams] = useSearchParams()
