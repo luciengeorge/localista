@@ -154,6 +154,17 @@ export async function fetchContacts({
 		],
 	})
 
+	const firstPossibleContact = await prisma.contact.findFirst({
+		where,
+		orderBy: [
+			{
+				[sortBy as keyof Prisma.ContactOrderByWithRelationInput]: 'asc',
+			},
+			{id: 'asc'},
+		],
+		select: {id: true},
+	})
+
 	let items = [...contacts]
 	if (isPrevious) {
 		items.reverse()
@@ -164,11 +175,9 @@ export async function fetchContacts({
 		items = items.slice(0, limit)
 	}
 
-	// For previous pagination, the cursor should be the first item
-	// For next pagination, the cursor should be the last item
-	const nextCursor =
-		!isPrevious && hasMore ? items[items.length - 1].id : undefined
-	const previousCursor = isPrevious && hasMore ? items[0].id : undefined
+	const nextCursor = hasMore ? items[items.length - 1].id : undefined
+	const previousCursor =
+		firstPossibleContact?.id !== items[0]?.id ? items[0]?.id : undefined
 
 	return {contacts: items, nextCursor, previousCursor, searchQuery}
 }
