@@ -365,9 +365,7 @@ export function DropdownGuestCrm() {
 				</MenubarTrigger>
 				<MenubarContent>
 					{dropdownContent.map((item, i) => {
-						if (item.disabled) {
-							return null
-						} else if (item.childs) {
+						if (item.childs) {
 							return (
 								<MenubarSub key={i}>
 									<MenubarSubTrigger>{item.value}</MenubarSubTrigger>
