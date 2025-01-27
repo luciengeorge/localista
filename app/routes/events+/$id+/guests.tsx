@@ -46,6 +46,10 @@ import {GuestQRScanner} from '~/components/guest_qr_scanner'
 import {GuestsBulkActions} from '~/components/guests_bulk_actions'
 import {GuestsTable} from '~/components/guests_table'
 import {H1} from '~/components/h1'
+import {
+	HUBSPOT_PROVIDER_NAME,
+	SALESFORCE_PROVIDER_NAME,
+} from '~/components/provider_connection_form'
 import {SearchForm} from '~/components/search_form'
 import {Button, buttonVariants} from '~/components/ui/button'
 import {
@@ -177,6 +181,14 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	if (!currentTab.success) {
 		throw redirect(`/events/${eventId}/guests?tab=invited`)
 	}
+	const connections = await prisma.connection.findFirst({
+		where: {
+			userId: user.id,
+			providerName: {
+				in: [SALESFORCE_PROVIDER_NAME, HUBSPOT_PROVIDER_NAME],
+			},
+		},
+	})
 
 	const {
 		guests,
@@ -195,6 +207,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const guestListFieldInfos = await getGuestlistFieldInfos(eventId)
 
 	return {
+		connections,
 		userId: user.id,
 		eventId: event.id,
 		guests,

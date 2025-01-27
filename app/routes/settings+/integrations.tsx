@@ -1,5 +1,5 @@
-import {Apideck} from '@apideck/node'
 import {Mail02Icon} from '@hugeicons/react'
+import type {Connection as ConnectionSchema} from '@prisma/client'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {useLoaderData} from '@remix-run/react'
 import {Connection} from '~/components/connection'
@@ -21,6 +21,7 @@ import {
 } from '~/components/provider_connection_form.tsx'
 import {requireUser} from '~/utils/auth.server.ts'
 import {prisma} from '~/utils/db.server.ts'
+import {unified} from '~/utils/unified.server'
 
 export const icons = {
 	instagram: InstagramIcon,
@@ -69,13 +70,6 @@ export const meta: MetaFunction<typeof loader> = ({matches}) => {
 
 export async function loader({request}: LoaderFunctionArgs) {
 	const {client, user} = await requireUser(request)
-	const apideck = new Apideck({
-		apiKey: process.env.APIDECK_API_KEY,
-		appId: process.env.APIDECK_APP_ID,
-		consumerId: user.id,
-	})
-
-	const {data} = await apideck.vault.connectionsAll({configured: true})
 	const clientWithCustomerIo = await prisma.client.findUnique({
 		where: {id: client.id},
 		select: {
@@ -89,11 +83,43 @@ export async function loader({request}: LoaderFunctionArgs) {
 
 	const connections = await prisma.connection.findMany({
 		where: {userId: user.id},
-		select: {providerName: true, id: true},
+		select: {providerName: true, id: true, providerId: true},
 	})
-	let missingProviders = providerNames.filter(
-		providerName => !connections.some(c => c.providerName === providerName),
-	)
+	const connectionsFiltered = (
+		await Promise.all(
+			connections.map(async connection => {
+				if (
+					connection.providerName === SALESFORCE_PROVIDER_NAME ||
+					connection.providerName === HUBSPOT_PROVIDER_NAME
+				) {
+					if (
+						(
+							await unified.connection.getUnifiedConnection({
+								id: connection.providerId,
+							})
+						).lastUnhealthyAt
+					)
+						return false
+				}
+				return connection
+			}),
+		)
+	).filter(item => item) as ConnectionSchema[]
+	let missingProviders = providerNames.filter(providerName => {
+		return !connectionsFiltered.some(c => {
+			if (
+				c.providerName === SALESFORCE_PROVIDER_NAME ||
+				c.providerName === HUBSPOT_PROVIDER_NAME
+			) {
+				if (
+					providerName === SALESFORCE_PROVIDER_NAME ||
+					providerName === HUBSPOT_PROVIDER_NAME
+				)
+					return true
+			}
+			return c.providerName === providerName
+		})
+	})
 	const emailAccount = await prisma.emailAccount.findUnique({
 		where: {
 			userId: user.id,
@@ -110,29 +136,31 @@ export async function loader({request}: LoaderFunctionArgs) {
 		missingProviders = missingProviders.filter(p => p !== EMAIL_PROVIDER_NAME)
 	}
 
-	if (data.length) {
-		missingProviders = missingProviders.filter(provider => {
-			if (
-				provider !== SALESFORCE_PROVIDER_NAME &&
-				provider !== HUBSPOT_PROVIDER_NAME
+	if (connections.length) {
+		missingProviders = connections
+			.filter(
+				connection =>
+					connection.providerName === SALESFORCE_PROVIDER_NAME ||
+					connection.providerName === HUBSPOT_PROVIDER_NAME,
 			)
-				return true
-			return !data.some(
-				connexion =>
-					connexion.service_id === provider && connexion.state === 'callable',
-			)
-		})
+			.reduce((prev, next) => {
+				prev.splice(
+					prev.findIndex(item =>
+						next.providerName === SALESFORCE_PROVIDER_NAME
+							? item === HUBSPOT_PROVIDER_NAME
+							: item === SALESFORCE_PROVIDER_NAME,
+					),
+					1,
+				)
+
+				return prev
+			}, missingProviders)
 	}
 
 	return {
 		clientWithCustomerIo,
 		connections: [
-			...data.map(connection => ({
-				id: connection.id,
-				providerName: connection.service_id,
-				state: connection.state,
-			})),
-			...connections,
+			...connectionsFiltered,
 			...(emailAccount?.id
 				? [
 						{

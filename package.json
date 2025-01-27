@@ -17,10 +17,12 @@
     "prisma:generate-formatted-schema": "chmod +rwx ./other/generate-formatted-prisma-schema.sh && ./other/generate-formatted-prisma-schema.sh",
     "format": "prettier --write .",
     "lint": "eslint --ignore-path .gitignore --cache --cache-location ./node_modules/.cache/eslint .",
+    "lint:fix": "eslint --ignore-path .gitignore --cache --cache-location ./node_modules/.cache/eslint . --fix",
     "setup": "npm run build && prisma generate && prisma migrate deploy",
     "start": "cross-env NODE_ENV=production node .",
     "start:mocks": "cross-env NODE_ENV=production MOCKS=true tsx .",
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "prepare": "husky"
   },
   "eslintConfig": {
     "extends": [
@@ -36,8 +38,6 @@
   ],
   "dependencies": {
     "@anthropic-ai/sdk": "^0.32.1",
-    "@apideck/node": "^3.5.0",
-    "@apideck/vault-react": "^1.3.1",
     "@appsignal/javascript": "^1.5.0",
     "@appsignal/nodejs": "^3.5.4",
     "@appsignal/react": "^1.0.28",
@@ -65,11 +65,11 @@
     "@radix-ui/react-accordion": "^1.2.1",
     "@radix-ui/react-aspect-ratio": "^1.1.0",
     "@radix-ui/react-avatar": "^1.1.0",
-    "@radix-ui/react-checkbox": "^1.0.4",
+    "@radix-ui/react-checkbox": "^1.1.3",
     "@radix-ui/react-dialog": "^1.1.2",
     "@radix-ui/react-dropdown-menu": "^2.1.1",
     "@radix-ui/react-icons": "^1.3.0",
-    "@radix-ui/react-label": "^2.0.2",
+    "@radix-ui/react-label": "^2.1.1",
     "@radix-ui/react-menubar": "^1.1.1",
     "@radix-ui/react-navigation-menu": "^1.2.0",
     "@radix-ui/react-popover": "^1.0.7",
@@ -89,7 +89,7 @@
     "@remix-run/fs-routes": "^2.15.0",
     "@remix-run/node": "^2.14.0",
     "@remix-run/react": "^2.14.0",
-    "@tanstack/react-table": "^8.17.3",
+    "@tanstack/react-table": "^8.20.6",
     "@tanstack/react-virtual": "^3.8.3",
     "@tesseract.js-data/eng": "^1.0.0",
     "@tiptap-pro/extension-drag-handle": "^2.14.0",
@@ -108,6 +108,8 @@
     "@tiptap/starter-kit": "^2.5.8",
     "@trigger.dev/react-hooks": "3.3.12",
     "@trigger.dev/sdk": "3.3.12",
+    "@unified-api/react-directory": "^1.1.17",
+    "@unified-api/typescript-sdk": "^2.9.19",
     "address": "^2.0.3",
     "ansi-styles": "^6.2.1",
     "arr-diff": "^4.0.0",
@@ -198,6 +200,8 @@
     "zod": "^3.22.4"
   },
   "devDependencies": {
+    "@commitlint/cli": "^19.6.1",
+    "@commitlint/config-conventional": "^19.6.0",
     "@flydotio/dockerfile": "^0.5.7",
     "@remix-run/dev": "^2.14.0",
     "@remix-run/eslint-config": "^2.14.0",
@@ -242,6 +246,7 @@
     "eslint-plugin-react": "^7.34.1",
     "eslint-plugin-react-hooks": "^4.6.0",
     "graphql": "^16.9.0",
+    "husky": "^9.1.7",
     "lightningcss": "^1.24.1",
     "msw": "^2.6.0",
     "postcss-import": "^16.1.0",

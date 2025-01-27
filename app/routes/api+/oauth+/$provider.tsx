@@ -1,71 +1,154 @@
-import {
-	Apideck,
-	type SessionSettingsAllowActions,
-	type UnifiedApiId,
-} from '@apideck/node'
+import {invariantResponse} from '@epic-web/invariant'
+import {PrismaClientKnownRequestError} from '@prisma/client/runtime/library'
 import {
 	redirect,
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
 } from '@remix-run/node'
 import {requireUser} from '~/utils/auth.server'
+import {redirectWithToast} from '~/utils/cookies/toast.server.ts'
+import {prisma} from '~/utils/db.server.ts'
+import {validatePostRequest} from '~/utils/forms.server'
+import {unified} from '~/utils/unified.server'
 
-export async function loader({request, params}: LoaderFunctionArgs) {
-	const {user} = await requireUser(request)
-
-	const url = new URL(request.url)
-
-	if (url.searchParams.size) {
-		if (url.searchParams.has('returnType')) {
-			if (url.searchParams.get('returnType') === 'boolean') {
-				const apideck = new Apideck({
-					apiKey: process.env.APIDECK_API_KEY,
-					appId: process.env.APIDECK_APP_ID,
-					consumerId: user.id,
-				})
-				const {data} = await apideck.vault.connectionsOne({
-					unifiedApi: 'crm',
-					serviceId: params.provider || '',
-				})
-
-				if (data) {
-					if (data.state === 'callable') return true
-				}
-
-				return false
-			}
-		}
-	}
-
-	return redirect('/settings/integrations')
+async function redirectWithErrorToast(
+	error: Error | PrismaClientKnownRequestError,
+) {
+	return await redirectWithToast('/settings/integrations', {
+		status: 'error',
+		title: 'Error',
+		description:
+			process.env.NODE_ENV === 'development'
+				? error.message
+				: 'Oupss something went wrong, please try again or contact us',
+	})
 }
 
-export async function action({request}: ActionFunctionArgs) {
-	const {user, client} = await requireUser(request)
-	const apiDeck = new Apideck({
-		apiKey: process.env.APIDECK_API_KEY,
-		appId: process.env.APIDECK_APP_ID,
-		consumerId: user.id,
-	})
-	const params = {
-		session: {
-			consumer_metadata: {
-				account_name: client.name,
-				user_name: user.firstName + ' ' + user.lastName,
-				email: user.email,
-			},
-			settings: {
-				unified_apis: ['crm'] as UnifiedApiId[],
-				sandbox_mode: process.env.NODE_ENV === 'development',
-				isolation_mode: true,
-				allow_actions: [
-					'disconnect',
-					'reauthorize',
-				] as SessionSettingsAllowActions[],
-			},
-		},
-	}
+export async function loader({request, params}: LoaderFunctionArgs) {
+	let newConnection
 
-	const {data} = await apiDeck.vault.sessionsCreate(params)
-	return data
+	try {
+		const {user} = await requireUser(request)
+		const url = new URL(request.url)
+
+		if (url.searchParams.has('id') && url.searchParams.has('state')) {
+			const data = await unified.connection.listUnifiedConnections({
+				env: process.env.NODE_ENV === 'development' ? 'Sandbox' : 'Production',
+				externalXref: user.id,
+			})
+			newConnection = data.find(
+				connection =>
+					connection.id === url.searchParams.get('id') &&
+					connection.externalXref === user.id &&
+					connection.integrationType === params.provider,
+			)
+			const prismaData = {
+				providerName: params.provider || '',
+				providerId: newConnection?.id || '',
+				accessToken: newConnection?.auth?.accessToken || '',
+				refreshToken: newConnection?.auth?.refreshToken,
+				createdAt: newConnection?.createdAt,
+				updatedAt: newConnection?.updatedAt,
+				expiresAt: newConnection?.auth?.expiryDate,
+				userId: user.id,
+				tokenType: 'unified_id',
+			}
+
+			await prisma.connection.upsert({
+				where: {providerId: newConnection?.id || ''},
+				create: prismaData,
+				update: prismaData,
+			})
+
+			return await redirectWithToast('/settings/integrations', {
+				status: 'success',
+				title: 'Success',
+				description: `Successfully authenticated with ${params.provider}`,
+			})
+		}
+
+		return redirect('/settings/integrations')
+	} catch (error: Error | PrismaClientKnownRequestError | unknown) {
+		if (newConnection) {
+			await unified.connection.removeUnifiedConnection({
+				id: newConnection.id || '',
+			})
+		}
+
+		if (
+			error instanceof Error ||
+			error instanceof PrismaClientKnownRequestError
+		) {
+			return redirectWithErrorToast(error)
+		}
+	}
+}
+
+export async function action({request, params}: ActionFunctionArgs) {
+	invariantResponse(params.provider, 'Provider should be defined')
+
+	const {user} = await requireUser(request)
+	const formData = await validatePostRequest(request)
+
+	invariantResponse(
+		formData.get('intent') === 'delete' || formData.get('intent') === 'post',
+		'Intent must be either delete or post',
+	)
+
+	switch (formData.get('intent')) {
+		case 'post':
+			return redirect(
+				await unified.auth.getUnifiedIntegrationAuth({
+					integrationType: params.provider,
+					workspaceId: process.env.UNIFIED_WORKSPACE_ID,
+					successRedirect: `${process.env.DOMAIN}/api/oauth/${params.provider}`,
+					failureRedirect: `${process.env.DOMAIN}/settings/integrations`,
+					externalXref: user.id,
+					env:
+						process.env.NODE_ENV === 'development' ? 'Sandbox' : 'Production',
+					state: Buffer.from(
+						JSON.stringify({
+							user_id: user.id,
+							timestamp: Date.now(),
+						}),
+					).toString('base64'),
+				}),
+			)
+		case 'delete': {
+			const idQueryParams = new URL(request.url).searchParams.get('id')
+			invariantResponse(idQueryParams, 'Id query params should be defined')
+
+			const connection = await prisma.connection.findUniqueOrThrow({
+				where: {
+					userId_providerName: {
+						userId: user.id,
+						providerName: params.provider,
+					},
+				},
+			})
+
+			if (connection.id !== idQueryParams) {
+				return redirectWithErrorToast(
+					new Error('cannot log out from this session'),
+				)
+			}
+
+			await prisma.connection.delete({
+				where: {
+					id: connection.id,
+				},
+			})
+			await unified.connection.removeUnifiedConnection({
+				id: connection.providerId,
+			})
+
+			return await redirectWithToast('/settings/integrations', {
+				title: 'Success',
+				status: 'success',
+				description: `Successfully log out from ${params.provider}`,
+			})
+		}
+		default:
+			return redirect('/settings/integrations')
+	}
 }

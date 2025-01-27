@@ -5,6 +5,7 @@ import {useCallback} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {type action as guestsAction} from '~/routes/api+/guests+/route'
 import {serialize} from '~/routes/events+/$id+/guests'
+import {DropdownGuestCrm} from './dropdown_guest_crm'
 import {
 	Menubar,
 	MenubarContent,
@@ -88,6 +89,7 @@ export function GuestsBulkActions({
 						</button>
 					</MenubarTrigger>
 				</MenubarMenu>
+				<DropdownGuestCrm />
 			</Menubar>
 		</div>
 	)
