@@ -12,7 +12,7 @@ import {getSymbol} from '~/utils/currencies'
 import {parseCustomFieldData} from '~/utils/custom_field/custom_field'
 import {prisma} from '~/utils/db.server'
 import {getGuestlistFieldInfos} from '~/utils/guests.server'
-import {parseDate, secondsToDhms} from '~/utils/misc'
+import {parseDate, secondsToDhm, secondsToDhms} from '~/utils/misc'
 
 type ContactSelect = {
 	[K in keyof Prisma.ContactSelect]?: boolean
@@ -81,6 +81,15 @@ export async function loader({request, params}: ActionFunctionArgs) {
 			createdAt: true,
 			eventId: true,
 			notes: true,
+			eventCheckIns: {
+				select: {
+					checkedInAt: true,
+					checkedOutAt: true,
+				},
+				orderBy: {
+					checkedInAt: 'desc',
+				},
+			},
 			contact: {
 				select: {
 					...selectedContactFields,
@@ -114,8 +123,27 @@ export async function loader({request, params}: ActionFunctionArgs) {
 	})
 
 	const rows = guests.map(guest => {
+		const lastCheckout = guest.eventCheckIns
+			.filter(checkin => checkin.checkedOutAt)
+			.sort((a, b) => b.checkedOutAt!.getTime() - a.checkedOutAt!.getTime())[0]
+		const firstCheckin = guest.eventCheckIns[0]
 		const values = [
 			`${process.env.NODE_ENV === 'production' ? PROD_DOMAIN : 'http://localhost:3000'}/events/${eventId}/guests/${guest.id}`,
+			guest.eventCheckIns.length > 0 ? 'Yes' : 'No',
+			guest.eventCheckIns.length > 0
+				? format(firstCheckin.checkedInAt, 'yyyy-MM-dd HH:mm:ss')
+				: '',
+			lastCheckout
+				? format(lastCheckout.checkedOutAt!, 'yyyy-MM-dd HH:mm:ss')
+				: '',
+			firstCheckin && lastCheckout
+				? secondsToDhm(
+						differenceInSeconds(
+							lastCheckout.checkedOutAt!,
+							firstCheckin.checkedInAt,
+						),
+					)
+				: '',
 			guest.rsvp,
 			...visibleContactFields.map(
 				field => guest.contact[field as keyof typeof guest.contact],
@@ -220,6 +248,10 @@ export async function loader({request, params}: ActionFunctionArgs) {
 
 	const headers = [
 		'Profile',
+		'Came to event',
+		'Checked in at',
+		'Last checked out',
+		'Stayed for',
 		'RSVP',
 		...visibleContactFields.map(field => capitalCase(field)),
 		'RSVPed At',
