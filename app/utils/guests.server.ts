@@ -81,6 +81,9 @@ export async function getGuests({
 					instagramHandle: true,
 					phone: true,
 					preferredCommunicationChannel: true,
+					crmId: true,
+					crmProvider: true,
+					clientId: true,
 					image: {
 						select: {
 							id: true,

@@ -117,7 +117,7 @@ model Verification {
 model Connection {
   id           String    @id @default(cuid())
   providerName String
-  providerId   String
+  providerId   String		 @unique
   accessToken  String    @unique
   refreshToken String?
   expiresAt    DateTime?
@@ -129,7 +129,7 @@ model Connection {
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   userId String
 
-  @@unique([providerName, providerId])
+	@@unique([providerName, providerId])
   @@unique([userId, providerName])
   @@index([userId])
 }
@@ -220,6 +220,9 @@ model Contact {
   client          Client  @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   clientId        String
   igsid           String?
+  rating          Int?
+	crmId						String?
+	crmProvider			CrmProvider?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -232,7 +235,9 @@ model Contact {
   contactTags                   ContactTag[]
   messages                      Message[]
 
+	@@unique([crmId])
   @@unique([igsid])
+	@@unique([crmId, crmProvider])
   @@unique([clientId, email])
 }
 
@@ -557,7 +562,7 @@ model Guest {
   communications      Communication[]
   conversations       GuestConversation[]
   workshopAttendances WorkshopSessionAttendance[]
-  eventCheckIns       EventCheckIn[]
+	eventCheckIns       EventCheckIn[]
 
   @@unique([eventId, contactId])
 }
@@ -749,6 +754,11 @@ model Reaction {
   updatedAt DateTime @updatedAt
 
   @@unique([messageId, reactorId])
+}
+
+enum CrmProvider {
+	SALESFORCE
+	HUBSPOT
 }
 
 enum Channel {
