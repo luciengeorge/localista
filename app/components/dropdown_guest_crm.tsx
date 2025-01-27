@@ -28,7 +28,6 @@ import type {loader as listUnifiedModules} from '~/routes/api+/oauth+/list.($mod
 import type {loader as loaderGuestRoute} from '~/routes/events+/$id+/guests'
 import {Checkbox} from './checkbox'
 import {CellHeaderSortable, CellRowWithTooltip, DataTable} from './data_table'
-import {SALESFORCE_PROVIDER_NAME} from './provider_connection_form'
 import {Badge} from './ui/badge'
 import {Button} from './ui/button'
 import {
@@ -222,11 +221,6 @@ export function DropdownGuestCrm() {
 			{
 				value: 'Contacts',
 				unifiedModule: 'contact',
-			},
-			{
-				value: 'Candidate',
-				unifiedModule: 'candidate',
-				disabled: connections?.providerName === SALESFORCE_PROVIDER_NAME,
 			},
 			{
 				value: 'Leads',
