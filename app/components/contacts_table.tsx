@@ -35,7 +35,7 @@ export function ContactsTable({
 }: {
 	visibleColumns: Array<string>
 	hiddenColumns: Array<string>
-	contacts: Awaited<LoaderReturnType['contacts']>
+	contacts: LoaderReturnType['contacts']
 	pagination: {
 		totalPages: number
 		currentPage: number
