@@ -58,11 +58,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 					...unifiedQueryParamsCommun,
 					...(queryParams.size && Object.fromEntries(queryParams.entries())),
 				})
-			case 'candidate':
-				return unified.candidate.listAtsCandidates({
-					...unifiedQueryParamsCommun,
-					...(queryParams.size && Object.fromEntries(queryParams.entries())),
-				})
 			case 'contact':
 				return unified.contact.listCrmContacts({
 					...unifiedQueryParamsCommun,
