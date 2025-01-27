@@ -29,7 +29,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		}
 
 		for (const [key, value] of url.searchParams.entries()) {
-			if (!isNaN(parseInt(value))) {
+			if (value.match(/^\d+$/)) {
 				queryParams.set(key, parseInt(value))
 				continue
 			}

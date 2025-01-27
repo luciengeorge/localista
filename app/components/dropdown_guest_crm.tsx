@@ -381,7 +381,12 @@ export function DropdownGuestCrm() {
 										{item.childs.map((data, _) => (
 											<MenubarItem
 												key={_}
-												onSelect={() => onSelect(i, {listId: data.id || ''})}
+												onSelect={() =>
+													onSelect(i, {
+														listId: data.id || '',
+														limit: pagination.pageSize.toString(),
+													})
+												}
 											>
 												{data.name}
 											</MenubarItem>
