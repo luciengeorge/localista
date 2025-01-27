@@ -21,7 +21,8 @@
     "setup": "npm run build && prisma generate && prisma migrate deploy",
     "start": "cross-env NODE_ENV=production node .",
     "start:mocks": "cross-env NODE_ENV=production MOCKS=true tsx .",
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "prepare": "husky"
   },
   "eslintConfig": {
     "extends": [
@@ -199,6 +200,8 @@
     "zod": "^3.22.4"
   },
   "devDependencies": {
+    "@commitlint/cli": "^19.6.1",
+    "@commitlint/config-conventional": "^19.6.0",
     "@flydotio/dockerfile": "^0.5.7",
     "@remix-run/dev": "^2.14.0",
     "@remix-run/eslint-config": "^2.14.0",
@@ -243,6 +246,7 @@
     "eslint-plugin-react": "^7.34.1",
     "eslint-plugin-react-hooks": "^4.6.0",
     "graphql": "^16.9.0",
+    "husky": "^9.1.7",
     "lightningcss": "^1.24.1",
     "msw": "^2.6.0",
     "postcss-import": "^16.1.0",
