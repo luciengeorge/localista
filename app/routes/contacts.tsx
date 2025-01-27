@@ -92,24 +92,6 @@ export const ContactsActionSchema = z.object({
 	columns: z.array(z.string()),
 })
 
-export const SearchParamsSchema = z
-	.object({
-		edit: z
-			.enum(['true', 'false'])
-			.optional()
-			.transform(val => val === 'true'),
-		new: z
-			.enum(['true', 'false'])
-			.optional()
-			.transform(val => val === 'true'),
-		contactId: z.string().optional(),
-		page: z
-			.string()
-			.optional()
-			.transform(val => (val ? parseInt(val, BASE) : 1)),
-	})
-	.passthrough()
-
 function useHiddenColumns() {
 	const data = useLoaderData<typeof loader>()
 	const fetcher = useFetcher<typeof action>({key: TOGGLE_COLUMN_INTENT})
@@ -162,12 +144,6 @@ export const meta: MetaFunction<typeof loader> = ({matches}) => {
 
 export async function loader({request, params}: LoaderFunctionArgs) {
 	const {client, user} = await requireUser(request)
-	const url = new URL(request.url)
-	const searchParams = url.searchParams
-	const parsedParams = SearchParamsSchema.parse(
-		Object.fromEntries(searchParams),
-	)
-	const page = parsedParams.page
 
 	const crmSession = await crmStorage.getSession(request.headers.get('cookie'))
 	const hiddenColumns = (
@@ -200,19 +176,20 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			!hiddenColumns.includes(col) && !customFields.some(cf => cf.name === col),
 	)
 
-	const {contacts, totalPages, searchQuery} = await fetchContacts({
-		request,
-		params,
-		clientId: client.id,
-		visibleCustomFields,
-	})
+	const {contacts, nextCursor, previousCursor, searchQuery} =
+		await fetchContacts({
+			request,
+			params,
+			clientId: client.id,
+			visibleCustomFields,
+		})
 
 	return {
 		user,
 		contacts,
 		pagination: {
-			currentPage: page,
-			totalPages,
+			nextCursor,
+			previousCursor,
 		},
 		visibleCustomFields,
 		customFields,

@@ -19,18 +19,18 @@ export async function fetchContacts({
 	const pathname = url.pathname
 	const searchParams = url.searchParams
 	const searchQuery = searchParams.get('q')?.trim() || undefined
-	const page = parseInt(searchParams.get('page') || '1', 10)
+	const paginationDirection = searchParams.get('direction')
+	const cursor = searchParams.get('cursor')
+	const limit = PAGE_SIZE
 	const sortBy = Object.keys(ContactFormSchema.shape).includes(
 		searchParams.get('sortBy') || '',
 	)
 		? searchParams.get('sortBy')
 		: 'firstName'
-	const direction = ['asc', 'desc'].includes(
-		searchParams.get('direction') || '',
-	)
-		? (searchParams.get('direction') as Prisma.SortOrder)
-		: 'asc'
 
+	const isPrevious = paginationDirection === 'prev'
+	const take = isPrevious ? -(limit + 1) : limit + 1
+	const sortDirection = isPrevious ? 'desc' : 'asc'
 	const baseWhere: Prisma.ContactWhereInput = {
 		clientId,
 		...(pathname.includes('/groups') && params.id
@@ -97,65 +97,78 @@ export async function fetchContacts({
 		AND: [baseWhere, searchWhere, customFieldsWhere].filter(Boolean),
 	}
 
-	const orderBy: Prisma.ContactOrderByWithRelationInput = {
-		[sortBy as keyof Prisma.ContactOrderByWithRelationInput]: direction,
-	}
-
-	const [totalContactCount, contacts] = await prisma.$transaction([
-		prisma.contact.count({where}),
-		prisma.contact.findMany({
-			take: PAGE_SIZE,
-			omit: {createdAt: true, updatedAt: true, igsid: true, clientId: true},
-			skip: (page - 1) * PAGE_SIZE,
-			where,
-			include: {
-				client: {
-					select: {
-						customFields: {
-							where: {
-								id: {in: visibleCustomFields.map(cf => cf.id)},
-							},
-							select: {
-								id: true,
-								name: true,
-								label: true,
-								datatype: true,
-								defaultData: true,
-								contactCustomFields: {
-									select: {
-										id: true,
-										customFieldId: true,
-										data: true,
-										contactId: true,
-									},
+	const contacts = await prisma.contact.findMany({
+		take,
+		cursor: cursor ? {id: cursor} : undefined,
+		skip: cursor ? 1 : 0,
+		omit: {createdAt: true, updatedAt: true, igsid: true, clientId: true},
+		where,
+		include: {
+			client: {
+				select: {
+					customFields: {
+						where: {
+							id: {in: visibleCustomFields.map(cf => cf.id)},
+						},
+						select: {
+							id: true,
+							name: true,
+							label: true,
+							datatype: true,
+							defaultData: true,
+							contactCustomFields: {
+								select: {
+									id: true,
+									customFieldId: true,
+									data: true,
+									contactId: true,
 								},
 							},
-							orderBy: {createdAt: 'asc'},
 						},
-					},
-				},
-				image: {
-					select: {
-						id: true,
-						variants: {
-							select: {url: true},
-						},
-					},
-				},
-				contactTags: {
-					select: {
-						id: true,
-						tag: {
-							select: {name: true},
-						},
+						orderBy: {createdAt: 'asc'},
 					},
 				},
 			},
-			orderBy,
-		}),
-	])
+			image: {
+				select: {
+					id: true,
+					variants: {
+						select: {url: true},
+					},
+				},
+			},
+			contactTags: {
+				select: {
+					id: true,
+					tag: {
+						select: {name: true},
+					},
+				},
+			},
+		},
+		orderBy: [
+			{
+				[sortBy as keyof Prisma.ContactOrderByWithRelationInput]: sortDirection,
+			},
+			{id: sortDirection},
+		],
+	})
 
-	const totalPages = Math.ceil(totalContactCount / PAGE_SIZE)
+	let items = [...contacts]
+	if (isPrevious) {
+		items.reverse()
+	}
 
-	return {contacts, totalPages, searchQuery}
+	const hasMore = items.length > limit
+	if (hasMore) {
+		items = items.slice(0, limit)
+	}
+
+	// For previous pagination, the cursor should be the first item
+	// For next pagination, the cursor should be the last item
+	const nextCursor =
+		!isPrevious && hasMore ? items[items.length - 1].id : undefined
+	const previousCursor = isPrevious && hasMore ? items[0].id : undefined
+
+	return {contacts: items, nextCursor, previousCursor, searchQuery}
 }

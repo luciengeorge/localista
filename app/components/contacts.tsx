@@ -12,6 +12,7 @@ import {cn} from '~/utils/misc'
 import {ContactsBulkActions} from './contacts_bulk_actions'
 import {ContactsTable} from './contacts_table'
 import {CustomFieldFormDialog} from './custom_field_form_dialog'
+import {type PaginationProps} from './pagination'
 import {SearchForm} from './search_form'
 import {buttonVariants} from './ui/button'
 import {
@@ -48,10 +49,7 @@ export function Contacts({
 	hiddenColumns: Array<string>
 	columns: Array<string>
 	contacts: LoaderReturnType['contacts']
-	pagination: {
-		totalPages: number
-		currentPage: number
-	}
+	pagination: PaginationProps
 	visibleCustomFields: Array<
 		Pick<CustomField, 'id' | 'name' | 'label' | 'datatype'>
 	>
