@@ -284,7 +284,6 @@ export default function SessionRoute() {
 		sessionStarted,
 		sessionInProgress,
 		sessionEnded,
-		eventEnded,
 		guests,
 		sessionDuration,
 		eventCancelled,
@@ -294,6 +293,7 @@ export default function SessionRoute() {
 	const csrfToken = useAuthenticityToken()
 
 	const [qrScannerOpen, setQrScannerOpen] = useState(false)
+	const [startEndConfirmOpen, setStartEndConfirmOpen] = useState(false)
 
 	useEffect(() => {
 		if (sessionInProgress) {
@@ -308,6 +308,7 @@ export default function SessionRoute() {
 	const sessionStartEndFetcher = useFetcher<typeof action>()
 	async function sessionStartEndSubmit() {
 		if (sessionStartEndFetcher.state === 'idle') {
+			setStartEndConfirmOpen(false)
 			const formData = new FormData()
 			formData.append('csrf', csrfToken)
 			sessionStartEndFetcher.submit(formData, {
@@ -496,42 +497,29 @@ export default function SessionRoute() {
 			</div>
 
 			<div className="w-full py-4 border-b">
-				{sessionInProgress ? (
-					<ConfirmDialog
-						variant="destructive"
-						title="End Session?"
-						description="Are you sure you want to end this session?"
-						onConfirm={sessionStartEndSubmit}
+				<ConfirmDialog
+					open={startEndConfirmOpen}
+					setOpen={setStartEndConfirmOpen}
+					variant={sessionInProgress ? 'destructive' : 'primary'}
+					title={sessionInProgress ? 'End Session?' : 'Start Session?'}
+					description={
+						sessionInProgress
+							? 'Are you sure you want to end this session?'
+							: 'Are you sure you want to start this session?'
+					}
+					onConfirm={sessionStartEndSubmit}
+				/>
+				{sessionInProgress || !sessionStarted ? (
+					<Button
+						type="button"
+						variant={sessionInProgress ? 'destructive' : 'primary'}
+						disabled={sessionStartEndFetcher.state !== 'idle'}
+						onClick={() => setStartEndConfirmOpen(true)}
+						className="w-full max-w-md"
 					>
-						<Button
-							type="button"
-							variant="destructive"
-							disabled={sessionStartEndFetcher.state !== 'idle'}
-							className="w-full max-w-md"
-						>
-							<span>End Session</span>
-							<StopIcon />
-						</Button>
-					</ConfirmDialog>
-				) : !sessionStarted ? (
-					<ConfirmDialog
-						variant="primary"
-						title="Start Session?"
-						description="Are you sure you want to start this session?"
-						onConfirm={sessionStartEndSubmit}
-					>
-						<Button
-							type="button"
-							variant="primary"
-							disabled={sessionStartEndFetcher.state !== 'idle' || eventEnded}
-							className="w-full max-w-md"
-						>
-							<span className="flex items-center gap-x-3">
-								<span>{eventEnded ? 'Event Ended' : 'Start Session'}</span>
-								{eventEnded ? null : <PlayIcon />}
-							</span>
-						</Button>
-					</ConfirmDialog>
+						<span>{sessionInProgress ? 'End Session' : 'Start Session'}</span>
+						{sessionInProgress ? <StopIcon /> : <PlayIcon />}
+					</Button>
 				) : (
 					<Button
 						type="button"
