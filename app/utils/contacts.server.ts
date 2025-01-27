@@ -175,9 +175,9 @@ export async function fetchContacts({
 		items = items.slice(0, limit)
 	}
 
-	const nextCursor = hasMore ? items[items.length - 1].id : undefined
+	const nextCursor = hasMore ? contacts[contacts.length - 1].id : undefined
 	const previousCursor =
-		firstPossibleContact?.id !== items[0]?.id ? items[0]?.id : undefined
+		firstPossibleContact?.id !== contacts[0]?.id ? contacts[0]?.id : undefined
 
-	return {contacts: items, nextCursor, previousCursor, searchQuery}
+	return {contacts, nextCursor, previousCursor, searchQuery}
 }
