@@ -95,8 +95,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		})
 	).map(s => s.id)
 
-	console.log({workshopSessionIdsOrdered, sessionId})
-
 	const session = await prisma.workshopSession.findUnique({
 		where: {id: sessionId, workshop: {id: workshopId, event: {clientId}}},
 		select: {
