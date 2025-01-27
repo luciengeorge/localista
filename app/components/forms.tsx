@@ -60,6 +60,28 @@ export function ErrorList({
 	)
 }
 
+export function WarningList({
+	id,
+	warnings,
+	className,
+}: {
+	id?: string
+	warnings?: ListOfErrors
+	className?: string
+}) {
+	const warningsToRender = warnings?.filter(Boolean)
+	if (!warningsToRender?.length) return null
+	return (
+		<ul id={id} className={cn(className, 'flex flex-col gap-1')}>
+			{warningsToRender.map(e => (
+				<li key={e} className="text-[10px] text-orange-400">
+					{e}
+				</li>
+			))}
+		</ul>
+	)
+}
+
 interface FieldProps {
 	labelProps: React.LabelHTMLAttributes<HTMLLabelElement>
 	inputProps: React.InputHTMLAttributes<HTMLInputElement> & {key?: string}

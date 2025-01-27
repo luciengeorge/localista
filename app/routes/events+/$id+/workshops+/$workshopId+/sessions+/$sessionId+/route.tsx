@@ -67,14 +67,8 @@ export const WorkshopSessionCreateSchema = z.object({
 type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 
 export const handle = {
-	breadcrumb: ({
-		session,
-		sessionNumber,
-	}: {
-		session: LoaderReturnType['session']
-		sessionNumber: LoaderReturnType['sessionNumber']
-	}) =>
-		`${session.workshop.title.length > 15 ? session.workshop.title.slice(0, 15) + '...' : session.workshop.title} - Session ${sessionNumber}`,
+	breadcrumb: ({session}: {session: LoaderReturnType['session']}) =>
+		`${session.workshop.title.length > 15 ? session.workshop.title.slice(0, 15) + '...' : session.workshop.title} - Session ${session.number}`,
 }
 
 export async function loader({request, params}: LoaderFunctionArgs) {
@@ -83,13 +77,25 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	} = await requireUser(request)
 
 	const url = new URL(request.url)
-	const sessionNumber = url.searchParams.get('number') ?? '1'
 	const searchQuery = url.searchParams.get('q') ?? ''
 	const filterAttending = url.searchParams.get('filter') === 'attending'
 
 	const {workshopId, sessionId} = params
 	invariantResponse(sessionId, 'Session ID is required', {status: 400})
 	invariantResponse(workshopId, 'Workshop ID is required', {status: 400})
+
+	const workshopSessionIdsOrdered = (
+		await prisma.workshopSession.findMany({
+			where: {
+				workshopId,
+			},
+			select: {
+				id: true,
+			},
+		})
+	).map(s => s.id)
+
+	console.log({workshopSessionIdsOrdered, sessionId})
 
 	const session = await prisma.workshopSession.findUnique({
 		where: {id: sessionId, workshop: {id: workshopId, event: {clientId}}},
@@ -194,7 +200,10 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		}))
 
 	return {
-		session,
+		session: {
+			...session,
+			number: workshopSessionIdsOrdered.indexOf(session.id) + 1,
+		},
 		clientUsers,
 		guests: filterAttending
 			? mappedGuests.filter(g => g.attending)
@@ -202,7 +211,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		attendingGuests: guests.filter(guest =>
 			session.attendances.some(attendance => attendance.guest.id === guest.id),
 		),
-		sessionNumber,
 		sessionStarted,
 		sessionInProgress,
 		sessionEnded,
@@ -278,7 +286,6 @@ export default function SessionRoute() {
 		sessionEnded,
 		eventEnded,
 		guests,
-		sessionNumber,
 		sessionDuration,
 		eventCancelled,
 		attendingGuests,
@@ -360,7 +367,7 @@ export default function SessionRoute() {
 		<>
 			<div className="flex items-center justify-between">
 				<H1>
-					{session.workshop.title} - Session {sessionNumber}
+					{session.workshop.title} - Session {session.number}
 				</H1>
 				<div className="flex items-center gap-x-2">
 					<Tooltip>
@@ -397,7 +404,7 @@ export default function SessionRoute() {
 										className="w-full flex items-center justify-between"
 									>
 										<Link
-											to={`/events/${session.workshop.event.id}/workshops/${session.workshop.id}/sessions/${session.id}/edit?number=${sessionNumber}&workshop=${session.workshop.id}&tab=${tab ?? 'guests'}`}
+											to={`/events/${session.workshop.event.id}/workshops/${session.workshop.id}/sessions/${session.id}/edit?tab=${tab ?? 'guests'}`}
 										>
 											<span>Edit</span>
 											<PencilEdit01Icon className="size-4" />
@@ -637,7 +644,7 @@ export default function SessionRoute() {
 									<GridIcon />
 								</CardHeader>
 								<CardContent>
-									<div className="text-2xl font-bold">{sessionNumber}</div>
+									<div className="text-2xl font-bold">{session.number}</div>
 								</CardContent>
 							</Card>
 							<Card className="lg:col-span-2 xl:col-span-1 flex flex-col justify-between">

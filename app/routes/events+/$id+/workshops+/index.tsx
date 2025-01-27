@@ -327,7 +327,7 @@ export default function Workshops() {
 											{workshop.sessions.map((session, index) => (
 												<Link
 													key={session.id}
-													to={`/events/${workshop.eventId}/workshops/${workshop.id}/sessions/${session.id}?workshop=${workshop.id}&number=${index + 1}`}
+													to={`/events/${workshop.eventId}/workshops/${workshop.id}/sessions/${session.id}`}
 													className="w-full flex items-center justify-start gap-x-2 font-medium font-heading text-gray-900 "
 												>
 													<Hexagon01Icon className="size-4 fill-primary" />
