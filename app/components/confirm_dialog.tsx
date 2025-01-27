@@ -37,8 +37,8 @@ type UncontrolledProps = BaseProps & {
 type Props = ControlledProps | UncontrolledProps
 
 export function ConfirmDialog({
-	open,
-	setOpen,
+	open: controlledOpen,
+	setOpen: setControlledOpen,
 	title = 'Are you sure?',
 	description,
 	onConfirm,
@@ -46,7 +46,11 @@ export function ConfirmDialog({
 	variant = 'primary',
 	children,
 }: Props) {
-	const isControlled = open !== undefined && setOpen !== undefined && !children
+	const isControlled =
+		controlledOpen !== undefined && setControlledOpen !== undefined && !children
+	const [localOpen, setLocalOpen] = useState(false)
+	const open = isControlled ? controlledOpen : localOpen
+	const setOpen = isControlled ? setControlledOpen : setLocalOpen
 
 	const [isPressing, setIsPressing] = useState(false)
 	const [count, setCount] = useState(3)
@@ -68,6 +72,7 @@ export function ConfirmDialog({
 						clearInterval(pressTimer.current)
 					}
 					onConfirm()
+					setOpen(false)
 					return 0
 				}
 				return prev - 1
@@ -144,7 +149,7 @@ export function ConfirmDialog({
 						onClick={() => {
 							if (longPress) return
 							onConfirm()
-							if (isControlled) setOpen!(false)
+							setOpen(false)
 						}}
 						className="w-full sm:w-fit relative gap-0"
 						{...(longPress

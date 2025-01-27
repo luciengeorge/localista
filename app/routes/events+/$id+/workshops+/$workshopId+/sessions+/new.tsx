@@ -16,7 +16,7 @@ import {useActionData, useLoaderData, useNavigate} from '@remix-run/react'
 import {useState} from 'react'
 import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
-import {CalendarField, ErrorList, Form} from '~/components/forms'
+import {CalendarField, ErrorList, Form, WarningList} from '~/components/forms'
 import {InputErrorWrapper} from '~/components/input_error_wrapper'
 import {Label} from '~/components/label'
 import {Spinner} from '~/components/spinner'
@@ -71,31 +71,15 @@ export async function action({request}: ActionFunctionArgs) {
 			clientId,
 		},
 		select: {
-			startDate: true,
-			endDate: true,
+			id: true,
 		},
 	})
 
 	invariantResponse(event, 'Event not found', {status: 404})
+	const eventId = event.id
 
 	const submission = parseWithZod(formData, {
-		schema: WorkshopSessionCreateSchema.superRefine((data, ctx) => {
-			const plannedStartTime = new Date(data.plannedStartTime?.toString() ?? '')
-			const plannedEndTime = new Date(data.plannedEndTime?.toString() ?? '')
-			if (
-				plannedEndTime < new Date(event.startDate) ||
-				plannedEndTime > new Date(event.endDate) ||
-				plannedStartTime < new Date(event.startDate) ||
-				plannedStartTime > new Date(event.endDate)
-			) {
-				ctx.addIssue({
-					code: z.ZodIssueCode.custom,
-					message: 'Planned session time is out of event bounds',
-					path: ['plannedEndTime'],
-				})
-				return z.NEVER
-			}
-		}),
+		schema: WorkshopSessionCreateSchema,
 	})
 
 	if (submission.status !== 'success') {
@@ -123,7 +107,7 @@ export async function action({request}: ActionFunctionArgs) {
 		})
 
 	return await redirectWithToast(
-		`../?workshop=${workshop.id}&tab=${workshopSession.workshop.type.toLowerCase()}`,
+		`/events/${eventId}/workshops/${workshop.id}/sessions/${workshopSession.id}`,
 		{
 			status: 'success',
 			description: `Workshop session created`,
@@ -143,6 +127,12 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		where: {id: workshopId, event: {clientId}},
 		select: {
 			id: true,
+			event: {
+				select: {
+					startDate: true,
+					endDate: true,
+				},
+			},
 		},
 	})
 
@@ -165,6 +155,30 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	}
 }
 
+const validateSessionTime = (
+	timeString: string | undefined,
+	timeType: 'start' | 'end',
+	eventStart: Date,
+	eventEnd: Date,
+) => {
+	if (!timeString) return []
+
+	const time = new Date(timeString).getTime()
+	const warnings = []
+
+	if (time < eventStart.getTime()) {
+		warnings.push(
+			`Warning, chosen session ${timeType} time is before the event start time`,
+		)
+	} else if (time > eventEnd.getTime()) {
+		warnings.push(
+			`Warning, chosen session ${timeType} time is after the event end time`,
+		)
+	}
+
+	return warnings
+}
+
 export default function NewSessionRoute() {
 	const navigate = useNavigate()
 	const {workshop, clientUsers} = useLoaderData<typeof loader>()
@@ -183,8 +197,24 @@ export default function NewSessionRoute() {
 		},
 	})
 
-	const plannedStartTime = useInputControl(fields.plannedStartTime)
-	const plannedEndTime = useInputControl(fields.plannedEndTime)
+	const eventStartTime = workshop.event.startDate
+	const eventEndTime = workshop.event.endDate
+	const plannedStartTimeControl = useInputControl(fields.plannedStartTime)
+	const plannedEndTimeControl = useInputControl(fields.plannedEndTime)
+
+	const startTimeWarnings = validateSessionTime(
+		plannedStartTimeControl.value,
+		'start',
+		eventStartTime,
+		eventEndTime,
+	)
+	const endTimeWarnings = validateSessionTime(
+		plannedEndTimeControl.value,
+		'end',
+		eventStartTime,
+		eventEndTime,
+	)
+
 	const hostId = useInputControl(fields.hostId)
 	const isPending = useIsPending()
 	const isLoading = useSpinDelay(isPending)
@@ -253,17 +283,20 @@ export default function NewSessionRoute() {
 								...getInputProps(fields.plannedStartTime, {
 									type: 'hidden',
 								}),
-								defaultValue: plannedStartTime.value,
+								value: plannedStartTimeControl.value,
+								onChange: e => plannedStartTimeControl.change(e.target.value),
 							}}
 							calendarProps={{
 								mode: 'single',
-								selected: plannedStartTime.value
-									? new Date(plannedStartTime.value)
+								selected: plannedStartTimeControl.value
+									? new Date(plannedStartTimeControl.value)
 									: undefined,
 								onSelect: date => {
-									plannedStartTime.change(date ? date.toISOString() : undefined)
+									plannedStartTimeControl.change(
+										date ? date.toISOString() : undefined,
+									)
 								},
-								dateField: plannedStartTime,
+								dateField: plannedStartTimeControl,
 							}}
 							labelProps={{
 								htmlFor: fields.plannedStartTime.id,
@@ -281,17 +314,20 @@ export default function NewSessionRoute() {
 								...getInputProps(fields.plannedEndTime, {
 									type: 'hidden',
 								}),
-								defaultValue: plannedEndTime.value,
+								value: plannedEndTimeControl.value,
+								onChange: e => plannedEndTimeControl.change(e.target.value),
 							}}
 							calendarProps={{
 								mode: 'single',
-								selected: plannedEndTime.value
-									? new Date(plannedEndTime.value)
+								selected: plannedEndTimeControl.value
+									? new Date(plannedEndTimeControl.value)
 									: undefined,
 								onSelect: date => {
-									plannedEndTime.change(date ? date.toISOString() : undefined)
+									plannedEndTimeControl.change(
+										date ? date.toISOString() : undefined,
+									)
 								},
-								dateField: plannedEndTime,
+								dateField: plannedEndTimeControl,
 							}}
 							labelProps={{
 								htmlFor: fields.plannedEndTime.id,
@@ -301,18 +337,14 @@ export default function NewSessionRoute() {
 						/>
 					</div>
 					<InputErrorWrapper>
-						{fields.plannedStartTime.errors ? (
-							<ErrorList
-								id={fields.plannedStartTime.id}
-								errors={fields.plannedStartTime.errors}
-							/>
-						) : null}
-						{fields.plannedEndTime.errors ? (
-							<ErrorList
-								id={fields.plannedEndTime.id}
-								errors={fields.plannedEndTime.errors}
-							/>
-						) : null}
+						<WarningList
+							id={fields.plannedStartTime.id}
+							warnings={startTimeWarnings}
+						/>
+						<WarningList
+							id={fields.plannedEndTime.id}
+							warnings={endTimeWarnings}
+						/>
 					</InputErrorWrapper>
 
 					<div className="flex justify-end gap-4">
