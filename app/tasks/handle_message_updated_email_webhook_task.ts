@@ -9,7 +9,7 @@ export const handleMessageUpdatedEmailWebhookTask = task({
 		const flags = data.data.changes.flags
 		const emailAccount = await prisma.emailAccount.findUnique({
 			where: {
-				id: data.account,
+				accountId: data.account,
 			},
 			select: {
 				id: true,
