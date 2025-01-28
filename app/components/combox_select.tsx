@@ -50,14 +50,19 @@ export default function ComboboxSelect({
 }: ComboboxSelectProps) {
 	const [open, setOpen] = useState(false)
 	const [queryValue, setQueryValue] = useState('')
-	const [possibleValues, setPossibleValues] = useState(externalPossibleValues)
+	const [possibleValues, setPossibleValues] = useState(
+		externalPossibleValues.sort((a, b) => a.localeCompare(b)),
+	)
 	const filteredPossibleValues = possibleValues.filter(pv =>
 		pv.toLowerCase().includes(queryValue.toLowerCase()),
 	)
 	const [newPossibleValues, setNewPossibleValues] = useState<string[]>([])
 	function addSetNewPossibleValue(newValue: string) {
-		setNewPossibleValues(prev => [...prev, newValue])
+		setNewPossibleValues(prev =>
+			[...prev, newValue].sort((a, b) => a.localeCompare(b)),
+		)
 		onValueChange(newValue)
+		close()
 	}
 
 	const csrfToken = useAuthenticityToken()
@@ -89,6 +94,11 @@ export default function ComboboxSelect({
 		: inputProps.name
 			? capitalCase(inputProps.name)
 			: undefined
+
+	function close() {
+		setOpen(false)
+		setQueryValue('')
+	}
 	return (
 		<>
 			<input {...inputProps} value={value} />
@@ -133,6 +143,7 @@ export default function ComboboxSelect({
 											value={possibleValue}
 											onSelect={() => {
 												onValueChange(possibleValue)
+												close()
 											}}
 											className="grow"
 										>
@@ -160,7 +171,10 @@ export default function ComboboxSelect({
 									>
 										<CommandItem
 											value={newValue}
-											onSelect={() => onValueChange(newValue)}
+											onSelect={() => {
+												onValueChange(newValue)
+												close()
+											}}
 										>
 											<Tick02Icon
 												className={cn(
