@@ -1,7 +1,7 @@
 import {task} from '@trigger.dev/sdk/v3'
 import {type z} from 'zod'
 import {prisma} from '~/utils/db.server'
-import {type NewMessageWebhookSchema} from '~/utils/email_engine.server'
+import {type NewMessageWebhookSchema} from '~/utils/email_engine/schemas'
 import {saveEmailToDbTask} from './save_email_to_db_task'
 
 export const handleMessageNewEmailWebhookTask = task({
