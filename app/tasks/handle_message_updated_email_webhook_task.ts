@@ -7,10 +7,23 @@ export const handleMessageUpdatedEmailWebhookTask = task({
 	id: 'handle-updated-message-email-webhook',
 	run: async ({data}: {data: z.infer<typeof MessageUpdatedWebhookSchema>}) => {
 		const flags = data.data.changes.flags
+		const emailAccount = await prisma.emailAccount.findUnique({
+			where: {
+				id: data.account,
+			},
+			select: {
+				id: true,
+			},
+		})
+		if (!emailAccount) {
+			throw new Error('Email account not found')
+		}
 		const existingEmail = await prisma.email.findUnique({
 			where: {
-				emailEngineId: data.data.id,
-				emailAccountId: data.account,
+				emailAccountId_emailEngineId: {
+					emailEngineId: data.data.id,
+					emailAccountId: emailAccount.id,
+				},
 			},
 			select: {id: true},
 		})
