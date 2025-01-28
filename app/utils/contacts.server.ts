@@ -27,10 +27,7 @@ export async function fetchContacts({
 	)
 		? searchParams.get('sortBy')
 		: 'firstName'
-
 	const isPrevious = paginationDirection === 'prev'
-	const take = isPrevious ? -(limit + 1) : limit + 1
-	const sortDirection = isPrevious ? 'desc' : 'asc'
 	const baseWhere: Prisma.ContactWhereInput = {
 		clientId,
 		...(pathname.includes('/groups') && params.id
@@ -41,6 +38,18 @@ export async function fetchContacts({
 				}
 			: {}),
 	}
+	const firstPossibleContact = await prisma.contact.findFirst({
+		where: baseWhere,
+		orderBy: [
+			{
+				[sortBy as keyof Prisma.ContactOrderByWithRelationInput]: isPrevious
+					? 'desc'
+					: 'asc',
+			},
+			{id: 'asc'},
+		],
+		select: {id: true},
+	})
 
 	const search = searchQuery?.split(' ').filter(Boolean).join(' & ')
 	const searchWhere: Prisma.ContactWhereInput = searchQuery
@@ -98,10 +107,9 @@ export async function fetchContacts({
 	}
 
 	const contacts = await prisma.contact.findMany({
-		take,
+		take: isPrevious ? -limit : limit,
 		cursor: cursor ? {id: cursor} : undefined,
 		skip: cursor ? 1 : 0,
-		omit: {createdAt: true, updatedAt: true, igsid: true, clientId: true},
 		where,
 		include: {
 			client: {
@@ -148,36 +156,22 @@ export async function fetchContacts({
 		},
 		orderBy: [
 			{
-				[sortBy as keyof Prisma.ContactOrderByWithRelationInput]: sortDirection,
-			},
-			{id: sortDirection},
-		],
-	})
-
-	const firstPossibleContact = await prisma.contact.findFirst({
-		where,
-		orderBy: [
-			{
-				[sortBy as keyof Prisma.ContactOrderByWithRelationInput]: 'asc',
+				[sortBy as keyof Prisma.ContactOrderByWithRelationInput]: isPrevious
+					? 'desc'
+					: 'asc',
 			},
 			{id: 'asc'},
 		],
-		select: {id: true},
 	})
 
-	let items = [...contacts]
-	if (isPrevious) {
-		items.reverse()
-	}
-
-	const hasMore = items.length > limit
-	if (hasMore) {
-		items = items.slice(0, limit)
-	}
-
-	const nextCursor = hasMore ? contacts[contacts.length - 1].id : undefined
 	const previousCursor =
-		firstPossibleContact?.id !== contacts[0]?.id ? contacts[0]?.id : undefined
+		firstPossibleContact?.id === contacts[0]?.id ? undefined : contacts[0]?.id
+	const nextCursor = contacts[contacts.length - 1]?.id
 
-	return {contacts, nextCursor, previousCursor, searchQuery}
+	return {
+		contacts,
+		nextCursor,
+		previousCursor,
+		searchQuery,
+	}
 }

@@ -51,7 +51,7 @@ import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server.ts'
 import {cn, useIsPending} from '~/utils/misc'
 
-export const PAGE_SIZE = 30
+export const PAGE_SIZE = 5
 export const BASE = 10
 export const TOGGLE_COLUMN_INTENT = 'toggle-columns'
 
