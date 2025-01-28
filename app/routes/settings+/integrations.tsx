@@ -110,9 +110,14 @@ export async function loader({request}: LoaderFunctionArgs) {
 			)
 		).filter(item => item) as ConnectionSchema[]
 	} catch (error) {
-		connectionsFiltered = connections.filter(connection => connection.providerName === SALESFORCE_PROVIDER_NAME || connection.providerName === HUBSPOT_PROVIDER_NAME ? false : true)
+		connectionsFiltered = connections.filter(connection =>
+			connection.providerName === SALESFORCE_PROVIDER_NAME ||
+			connection.providerName === HUBSPOT_PROVIDER_NAME
+				? false
+				: true,
+		)
 	}
-	console.log(connectionsFiltered);
+	console.log(connectionsFiltered)
 
 	let missingProviders = providerNames.filter(providerName => {
 		return !connectionsFiltered.some(c => {
