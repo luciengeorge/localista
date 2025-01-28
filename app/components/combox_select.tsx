@@ -1,6 +1,13 @@
-import {Tick02Icon, UnfoldMoreIcon} from '@hugeicons/react'
+import {
+	MultiplicationSignIcon,
+	Tick02Icon,
+	UnfoldMoreIcon,
+} from '@hugeicons/react'
+import {useFetcher} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {useState} from 'react'
+import {useAuthenticityToken} from 'remix-utils/csrf/react'
+import {type action as removePossibleValueAction} from '~/routes/api+/customFields+/$id.removePossibleValue'
 import {cn} from '~/utils/misc'
 import NewValueForm from './contact_custom_field_new_value'
 import {ErrorList} from './forms'
@@ -35,7 +42,7 @@ export default function ComboboxSelect({
 	value,
 	onValueChange,
 	inputProps,
-	possibleValues,
+	possibleValues: externalPossibleValues,
 	label: externalLabel,
 	loading,
 	errors,
@@ -43,6 +50,7 @@ export default function ComboboxSelect({
 }: ComboboxSelectProps) {
 	const [open, setOpen] = useState(false)
 	const [queryValue, setQueryValue] = useState('')
+	const [possibleValues, setPossibleValues] = useState(externalPossibleValues)
 	const filteredPossibleValues = possibleValues.filter(pv =>
 		pv.toLowerCase().includes(queryValue.toLowerCase()),
 	)
@@ -50,6 +58,30 @@ export default function ComboboxSelect({
 	function addSetNewPossibleValue(newValue: string) {
 		setNewPossibleValues(prev => [...prev, newValue])
 		onValueChange(newValue)
+	}
+
+	const csrfToken = useAuthenticityToken()
+	const removePossibleValueFetcher =
+		useFetcher<typeof removePossibleValueAction>()
+
+	async function removePossibleValue(value: string) {
+		const possibleValueIndex = possibleValues.indexOf(value)
+		if (
+			removePossibleValueFetcher.state === 'idle' &&
+			selectCustomFieldId &&
+			possibleValueIndex !== -1
+		) {
+			setPossibleValues(prev =>
+				prev.filter((_v, i) => i !== possibleValueIndex),
+			)
+			const formData = new FormData()
+			formData.append('csrf', csrfToken)
+			formData.append('value', value)
+			removePossibleValueFetcher.submit(formData, {
+				action: `/api/customFields/${selectCustomFieldId}/removePossibleValue`,
+				method: 'POST',
+			})
+		}
 	}
 
 	const label = externalLabel
@@ -93,36 +125,59 @@ export default function ComboboxSelect({
 							) : null}
 							<CommandGroup>
 								{filteredPossibleValues.map(possibleValue => (
-									<CommandItem
+									<div
 										key={possibleValue}
-										value={possibleValue}
-										onSelect={() => {
-											onValueChange(possibleValue)
-										}}
+										className="w-full flex items-center justify-between gap-x-3"
 									>
-										<Tick02Icon
-											className={cn(
-												'mr-2 h-4 w-4',
-												value === possibleValue ? 'opacity-100' : 'opacity-0',
-											)}
-										/>
-										{possibleValue}
-									</CommandItem>
+										<CommandItem
+											value={possibleValue}
+											onSelect={() => {
+												onValueChange(possibleValue)
+											}}
+											className="grow"
+										>
+											<Tick02Icon
+												className={cn(
+													'mr-2 h-4 w-4',
+													value === possibleValue ? 'opacity-100' : 'opacity-0',
+												)}
+											/>
+											{possibleValue}
+										</CommandItem>
+										<button
+											type="button"
+											onClick={() => removePossibleValue(possibleValue)}
+											className="text-muted hover:text-destructive"
+										>
+											<MultiplicationSignIcon className="size-4" />
+										</button>
+									</div>
 								))}
 								{newPossibleValues.map(newValue => (
-									<CommandItem
+									<div
 										key={newValue}
-										value={newValue}
-										onSelect={() => onValueChange(newValue)}
+										className="w-full flex items-center justify-between gap-x-3"
 									>
-										<Tick02Icon
-											className={cn(
-												'mr-2 h-4 w-4',
-												value === newValue ? 'opacity-100' : 'opacity-0',
-											)}
-										/>
-										{capitalCase(newValue)}
-									</CommandItem>
+										<CommandItem
+											value={newValue}
+											onSelect={() => onValueChange(newValue)}
+										>
+											<Tick02Icon
+												className={cn(
+													'mr-2 h-4 w-4',
+													value === newValue ? 'opacity-100' : 'opacity-0',
+												)}
+											/>
+											{capitalCase(newValue)}
+										</CommandItem>
+										<button
+											type="button"
+											onClick={() => removePossibleValue(newValue)}
+											className="text-muted hover:text-destructive"
+										>
+											<MultiplicationSignIcon className="size-4" />
+										</button>
+									</div>
 								))}
 								{selectCustomFieldId ? (
 									<NewValueForm
