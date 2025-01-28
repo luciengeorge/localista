@@ -4,6 +4,7 @@ import {
 	useInputControl,
 	type FieldMetadata,
 } from '@conform-to/react'
+import {Tick02Icon, UnfoldMoreIcon} from '@hugeicons/react'
 import {CustomFieldDataType} from '@prisma/client'
 import {capitalCase} from 'change-case'
 import {useEffect, useState} from 'react'
@@ -19,13 +20,17 @@ import {ComboboxField, ErrorList, Field} from './forms'
 import {InputErrorWrapper} from './input_error_wrapper'
 import {Label} from './label'
 import {PhoneInput} from './phone_input'
+import {Spinner} from './spinner'
+import {Button} from './ui/button'
 import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from './ui/select'
+	Command,
+	CommandEmpty,
+	CommandGroup,
+	CommandInput,
+	CommandItem,
+	CommandList,
+} from './ui/command'
+import {Popover, PopoverContent, PopoverTrigger} from './ui/popover'
 
 interface ContactCustomFieldProps {
 	fieldMetaData: FieldMetadata<z.infer<typeof CustomFieldFormFieldSchema>>
@@ -66,6 +71,13 @@ export function ContactCustomFieldFieldset({
 	}
 	const customField = customFields?.find(
 		cf => cf.id === customFieldFieldset.id.initialValue,
+	)
+
+	const [selectQuery, setSelectQuery] = useState('')
+	const filteredPossibleValues = possibleValues.filter(
+		pv =>
+			pv.initialValue?.value &&
+			pv.initialValue?.value.toLowerCase().includes(selectQuery.toLowerCase()),
 	)
 
 	const capitalLabel = capitalCase(customFieldFieldset.name.initialValue ?? '')
@@ -143,39 +155,86 @@ export function ContactCustomFieldFieldset({
 							)
 						})}
 						<Label>{capitalLabel}</Label>
-						<div className="mt-2">
-							<Select
-								onValueChange={valueControl.change}
-								value={valueControl.value}
-							>
-								<SelectTrigger loading={loading}>
-									<SelectValue placeholder={`Select the ${capitalLabel}`} />
-								</SelectTrigger>
-								<SelectContent>
-									{possibleValues?.map(possibleValue =>
-										possibleValue.initialValue?.value ? (
-											<SelectItem
-												key={possibleValue.key}
-												value={possibleValue.initialValue?.value}
-											>
-												{possibleValue.initialValue?.value}
-											</SelectItem>
-										) : null,
+						<Popover>
+							<PopoverTrigger className="w-full mt-2" asChild>
+								<Button
+									variant="default"
+									role="combobox"
+									className="flex h-9 w-full items-center justify-between whitespace-nowrap rounded-md border border-border bg-accent px-3 py-2 hover:text-primary text-sm shadow-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1"
+								>
+									{valueControl.value ?? `Select the ${capitalLabel}`}
+									{loading ? (
+										<Spinner active={true} className="size-4 text-primary" />
+									) : (
+										<UnfoldMoreIcon className="size-4 opacity-50" />
 									)}
-									{newPossibleValues.map(newValue => (
-										<SelectItem key={newValue} value={newValue}>
-											{newValue}
-										</SelectItem>
-									))}
-									{customFieldFieldset.id.initialValue ? (
-										<NewValueForm
-											customFieldId={customFieldFieldset.id.initialValue}
-											announceNewValue={addNewValueToSelectOptions}
-										/>
-									) : null}
-								</SelectContent>
-							</Select>
-						</div>
+								</Button>
+							</PopoverTrigger>
+							<PopoverContent
+								className="!max-w-none w-[--radix-popover-trigger-width] max-h-[--radix-popover-content-available-height]"
+								align="start"
+							>
+								<Command shouldFilter={false} value={valueControl.value}>
+									<CommandInput
+										placeholder="Search for an option"
+										onValueChange={value => setSelectQuery(value)}
+									/>
+									<CommandList className="pb-0">
+										{filteredPossibleValues.length === 0 ? (
+											<CommandEmpty>No options found.</CommandEmpty>
+										) : null}
+										<CommandGroup>
+											{filteredPossibleValues.map(possibleValue => (
+												<CommandItem
+													key={possibleValue.key}
+													value={possibleValue.initialValue?.value}
+													onSelect={() =>
+														valueControl.change(
+															possibleValue.initialValue?.value,
+														)
+													}
+												>
+													<Tick02Icon
+														className={cn(
+															'mr-2 h-4 w-4',
+															valueControl.value ===
+																possibleValue.initialValue?.value
+																? 'opacity-100'
+																: 'opacity-0',
+														)}
+													/>
+													{possibleValue.initialValue?.value}
+												</CommandItem>
+											))}
+											{newPossibleValues.map(newValue => (
+												<CommandItem
+													key={newValue}
+													value={newValue}
+													onSelect={() => valueControl.change(newValue)}
+												>
+													<Tick02Icon
+														className={cn(
+															'mr-2 h-4 w-4',
+															valueControl.value === newValue
+																? 'opacity-100'
+																: 'opacity-0',
+														)}
+													/>
+													{capitalCase(newValue)}
+												</CommandItem>
+											))}
+											{customFieldFieldset.id.initialValue ? (
+												<NewValueForm
+													customFieldId={customFieldFieldset.id.initialValue}
+													announceNewValue={addNewValueToSelectOptions}
+												/>
+											) : null}
+										</CommandGroup>
+									</CommandList>
+								</Command>
+							</PopoverContent>
+						</Popover>
+
 						<InputErrorWrapper>
 							<ErrorList errors={contactCustomField.value.errors} />
 						</InputErrorWrapper>
