@@ -39,7 +39,9 @@ export async function loader({request, params}: ActionFunctionArgs) {
 		.filter(
 			field => !field.custom && !field.hidden && field.name !== 'photoUrl',
 		)
-		.map(field => field.name)
+		.map(field =>
+			field.name === 'channel' ? 'preferredCommunicationChannel' : field.name,
+		)
 	const visibleCustomFields = guestListFieldInfos
 		.filter(field => field.custom && !field.hidden)
 		.map(field => field.name)
@@ -47,7 +49,7 @@ export async function loader({request, params}: ActionFunctionArgs) {
 	const selectedContactFields: ContactSelect = visibleContactFields.reduce(
 		(acc, field) => ({
 			...acc,
-			[field]: true,
+			[field === 'channel' ? 'preferredCommunicationChannel' : field]: true,
 		}),
 		{},
 	)
