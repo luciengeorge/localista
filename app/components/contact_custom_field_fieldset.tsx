@@ -14,18 +14,11 @@ import {type LoaderReturnType} from '~/routes/events+/$id+/guests+/$guestId+'
 import {getCustomFieldInputType} from '~/utils/custom_field/custom_field'
 import {type CustomFieldFormFieldSchema} from '~/utils/custom_field/schema'
 import {cn, currencies, isFieldHidden} from '~/utils/misc'
-import NewValueForm from './contact_custom_field_new_value'
+import ComboboxSelect from './combox_select'
 import {ComboboxField, ErrorList, Field} from './forms'
 import {InputErrorWrapper} from './input_error_wrapper'
 import {Label} from './label'
 import {PhoneInput} from './phone_input'
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from './ui/select'
 
 interface ContactCustomFieldProps {
 	fieldMetaData: FieldMetadata<z.infer<typeof CustomFieldFormFieldSchema>>
@@ -60,10 +53,6 @@ export function ContactCustomFieldFieldset({
 	const datatypeControl = useInputControl(contactCustomField.datatype)
 	const valueControl = useInputControl(contactCustomField.value)
 
-	const [newPossibleValues, setNewPossibleValues] = useState<string[]>([])
-	function addNewValueToSelectOptions(newValue: string) {
-		setNewPossibleValues(prev => [...prev, newValue])
-	}
 	const customField = customFields?.find(
 		cf => cf.id === customFieldFieldset.id.initialValue,
 	)
@@ -120,66 +109,20 @@ export function ContactCustomFieldFieldset({
 			) : null}
 			{match(datatypeControl.value)
 				.with(CustomFieldDataType.SELECT, () => (
-					<>
-						<input
-							{...getInputProps(contactCustomField.value, {type: 'hidden'})}
-							key={contactCustomField.value.key}
-							value={contactCustomField.value.value}
-						/>
-						{possibleValues.map(possibleValue => {
-							const possibleValueField = possibleValue.getFieldset()
-							return (
-								<fieldset
-									{...getFieldsetProps(possibleValue)}
-									key={possibleValue.key}
-								>
-									<input
-										{...getInputProps(possibleValueField.value, {
-											type: 'hidden',
-										})}
-										key={possibleValueField.value.key}
-									/>
-								</fieldset>
-							)
+					<ComboboxSelect
+						value={valueControl.value}
+						onValueChange={valueControl.change}
+						inputProps={getInputProps(contactCustomField.value, {
+							type: 'hidden',
 						})}
-						<Label>{capitalLabel}</Label>
-						<div className="mt-2">
-							<Select
-								onValueChange={valueControl.change}
-								value={valueControl.value}
-							>
-								<SelectTrigger loading={loading}>
-									<SelectValue placeholder={`Select the ${capitalLabel}`} />
-								</SelectTrigger>
-								<SelectContent>
-									{possibleValues?.map(possibleValue =>
-										possibleValue.initialValue?.value ? (
-											<SelectItem
-												key={possibleValue.key}
-												value={possibleValue.initialValue?.value}
-											>
-												{possibleValue.initialValue?.value}
-											</SelectItem>
-										) : null,
-									)}
-									{newPossibleValues.map(newValue => (
-										<SelectItem key={newValue} value={newValue}>
-											{newValue}
-										</SelectItem>
-									))}
-									{customFieldFieldset.id.initialValue ? (
-										<NewValueForm
-											customFieldId={customFieldFieldset.id.initialValue}
-											announceNewValue={addNewValueToSelectOptions}
-										/>
-									) : null}
-								</SelectContent>
-							</Select>
-						</div>
-						<InputErrorWrapper>
-							<ErrorList errors={contactCustomField.value.errors} />
-						</InputErrorWrapper>
-					</>
+						label={capitalLabel}
+						possibleValues={possibleValues
+							.map(pv => pv.initialValue?.value)
+							.filter(v => typeof v === 'string')}
+						errors={contactCustomField.value.errors}
+						loading={loading}
+						selectCustomFieldId={customFieldFieldset.id.initialValue}
+					/>
 				))
 				.with(CustomFieldDataType.PHONE, () => (
 					<div>

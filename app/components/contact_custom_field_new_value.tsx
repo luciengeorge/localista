@@ -1,5 +1,6 @@
 import {MultiplicationSignIcon, PlusSignIcon} from '@hugeicons/react'
 import {useFetcher} from '@remix-run/react'
+import {capitalCase} from 'change-case'
 import {useEffect, useRef, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {type action as addPossibleValueAction} from '~/routes/api+/customFields+/$id.addPossibleValue'
@@ -24,7 +25,7 @@ export default function NewValueForm({
 		if (createPossibleValueFetcher.state === 'idle' && newValue) {
 			const formData = new FormData()
 			formData.append('csrf', csrfToken)
-			formData.append('value', newValue)
+			formData.append('value', capitalCase(newValue))
 			createPossibleValueFetcher.submit(formData, {
 				action: `/api/customFields/${customFieldId}/addPossibleValue`,
 				method: 'POST',
