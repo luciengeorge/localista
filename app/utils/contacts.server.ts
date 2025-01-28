@@ -19,7 +19,11 @@ export async function fetchContacts({
 	const pathname = url.pathname
 	const searchParams = url.searchParams
 	const searchQuery = searchParams.get('q')?.trim() || undefined
-	const paginationDirection = searchParams.get('direction')
+	const direction = searchParams.get('direction') || 'asc'
+	const parsedDirection = ['asc', 'desc'].includes(direction)
+		? direction
+		: 'asc'
+	const pageDirection = searchParams.get('pageDirection')
 	const cursor = searchParams.get('cursor')
 	const limit = PAGE_SIZE
 	const sortBy = Object.keys(ContactFormSchema.shape).includes(
@@ -27,7 +31,7 @@ export async function fetchContacts({
 	)
 		? searchParams.get('sortBy')
 		: 'firstName'
-	const isPrevious = paginationDirection === 'prev'
+	const isPrevious = pageDirection === 'prev'
 	const baseWhere: Prisma.ContactWhereInput = {
 		clientId,
 		...(pathname.includes('/groups') && params.id
@@ -42,9 +46,8 @@ export async function fetchContacts({
 		where: baseWhere,
 		orderBy: [
 			{
-				[sortBy as keyof Prisma.ContactOrderByWithRelationInput]: isPrevious
-					? 'desc'
-					: 'asc',
+				[sortBy as keyof Prisma.ContactOrderByWithRelationInput]:
+					parsedDirection,
 			},
 			{id: 'asc'},
 		],
@@ -156,9 +159,8 @@ export async function fetchContacts({
 		},
 		orderBy: [
 			{
-				[sortBy as keyof Prisma.ContactOrderByWithRelationInput]: isPrevious
-					? 'desc'
-					: 'asc',
+				[sortBy as keyof Prisma.ContactOrderByWithRelationInput]:
+					parsedDirection,
 			},
 			{id: 'asc'},
 		],
