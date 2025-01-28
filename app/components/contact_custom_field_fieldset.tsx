@@ -66,8 +66,10 @@ export function ContactCustomFieldFieldset({
 	const valueControl = useInputControl(contactCustomField.value)
 
 	const [newPossibleValues, setNewPossibleValues] = useState<string[]>([])
+
 	function addNewValueToSelectOptions(newValue: string) {
 		setNewPossibleValues(prev => [...prev, newValue])
+		valueControl.change(newValue)
 	}
 	const customField = customFields?.find(
 		cf => cf.id === customFieldFieldset.id.initialValue,
