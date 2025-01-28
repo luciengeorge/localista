@@ -30,6 +30,7 @@ import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {useSpinDelay} from 'spin-delay'
 import {match} from 'ts-pattern'
 import {type z} from 'zod'
+import {useHydrated} from '~/hooks/use_hydrated'
 import {type action as testEmailAction} from '~/routes/api+/emails+/test'
 import {
 	sampleData,
@@ -108,7 +109,7 @@ export function EmailTemplateFieldset({
 		redirectTo: `/events/${event.id}/campaign/email?tab=${type}`,
 	})
 	const settingsPath = ['/settings', redirectTo.toString()].join('?')
-
+	const isHydrated = useHydrated()
 	const body = useInputControl(fields.body)
 	const rawBody = useInputControl(fields.rawBody)
 	const timeRelation = useInputControl(fields.timeRelation)
@@ -277,7 +278,7 @@ export function EmailTemplateFieldset({
 							value={relativeness.value}
 							onValueChange={relativeness.change}
 						>
-							<SelectTrigger className="w-max min-w-[180px]">
+							<SelectTrigger className="w-max min-w-[180px] mt-2">
 								<SelectValue placeholder="Select a time frame" />
 							</SelectTrigger>
 							<SelectContent>
@@ -292,92 +293,98 @@ export function EmailTemplateFieldset({
 							<ErrorList errors={fields.relativeness.errors} />
 						</InputErrorWrapper>
 					</div>
-					{match(relativeness.value)
-						.with(Relativeness.NOW, () => null)
-						.with(Relativeness.IN, () => (
-							<>
-								<Field
-									inputProps={{
-										...getInputProps(fields.days, {
-											type: 'number',
-										}),
-										placeholder: 'Days',
-									}}
-									labelProps={{
-										htmlFor: fields.days.id,
-									}}
-									inputWrapperClassName="px-1 mt-0 flex"
-									suffix="days"
-									errors={fields.days.errors}
-								/>
-								<div>
-									<Select
-										value={timeRelation.value}
-										onValueChange={timeRelation.change}
-									>
-										<SelectTrigger className="w-max min-w-[180px]">
-											<SelectValue placeholder="Select time relation" />
-										</SelectTrigger>
-										<SelectContent>
-											{Object.values(TimeRelation).map(timeRelation => (
-												<SelectItem key={timeRelation} value={timeRelation}>
-													{capitalCase(timeRelation)}
-												</SelectItem>
-											))}
-										</SelectContent>
-									</Select>
-									<InputErrorWrapper>
-										<ErrorList errors={fields.timeRelation.errors} />
-									</InputErrorWrapper>
-								</div>
-								<div>
-									<Select
-										value={reference.value}
-										onValueChange={reference.change}
-									>
-										<SelectTrigger className="w-max min-w-[180px]">
-											<SelectValue placeholder="Select reference" />
-										</SelectTrigger>
-										<SelectContent>
-											{Object.values(Reference).map(reference => (
-												<SelectItem key={reference} value={reference}>
-													{capitalCase(reference)}
-												</SelectItem>
-											))}
-										</SelectContent>
-									</Select>
-									<InputErrorWrapper>
-										<ErrorList errors={fields.reference.errors} />
-									</InputErrorWrapper>
-								</div>
-							</>
-						))
-						.with(Relativeness.ON, () => (
-							<>
-								<CalendarField
-									inputProps={{
-										...getInputProps(fields.sendAt, {type: 'hidden'}),
-										defaultValue: sendAt.value,
-									}}
-									calendarProps={{
-										mode: 'single',
-										selected: sendAt.value
-											? toZonedTime(new Date(sendAt.value), event.timezone)
-											: undefined,
-										onSelect: date => {
-											onSelectedDate(date, sendAt)
-										},
-										dateField: sendAt,
-										timezone: event.timezone,
-									}}
-									labelProps={{
-										htmlFor: fields.sendAt.id,
-									}}
-								/>
-								<span className="h-9 flex items-center">{event.timezone}</span>
-							</>
-						))
-						.otherwise(() => null)}
+					{isHydrated ? (
+						match(relativeness.value)
+							.with(Relativeness.NOW, () => null)
+							.with(Relativeness.IN, () => (
+								<>
+									<Field
+										inputProps={{
+											...getInputProps(fields.days, {
+												type: 'number',
+											}),
+											placeholder: 'Days',
+										}}
+										labelProps={{
+											htmlFor: fields.days.id,
+										}}
+										inputWrapperClassName="px-1 mt-0 flex"
+										suffix="days"
+										errors={fields.days.errors}
+									/>
+									<div>
+										<Select
+											value={timeRelation.value}
+											onValueChange={timeRelation.change}
+										>
+											<SelectTrigger className="w-max min-w-[180px]">
+												<SelectValue placeholder="Select time relation" />
+											</SelectTrigger>
+											<SelectContent>
+												{Object.values(TimeRelation).map(timeRelation => (
+													<SelectItem key={timeRelation} value={timeRelation}>
+														{capitalCase(timeRelation)}
+													</SelectItem>
+												))}
+											</SelectContent>
+										</Select>
+										<InputErrorWrapper>
+											<ErrorList errors={fields.timeRelation.errors} />
+										</InputErrorWrapper>
+									</div>
+									<div>
+										<Select
+											value={reference.value}
+											onValueChange={reference.change}
+										>
+											<SelectTrigger className="w-max min-w-[180px]">
+												<SelectValue placeholder="Select reference" />
+											</SelectTrigger>
+											<SelectContent>
+												{Object.values(Reference).map(reference => (
+													<SelectItem key={reference} value={reference}>
+														{capitalCase(reference)}
+													</SelectItem>
+												))}
+											</SelectContent>
+										</Select>
+										<InputErrorWrapper>
+											<ErrorList errors={fields.reference.errors} />
+										</InputErrorWrapper>
+									</div>
+								</>
+							))
+							.with(Relativeness.ON, () => (
+								<>
+									<CalendarField
+										inputProps={{
+											...getInputProps(fields.sendAt, {type: 'hidden'}),
+											defaultValue: sendAt.value,
+										}}
+										calendarProps={{
+											mode: 'single',
+											selected: sendAt.value
+												? toZonedTime(new Date(sendAt.value), event.timezone)
+												: undefined,
+											onSelect: date => {
+												onSelectedDate(date, sendAt)
+											},
+											dateField: sendAt,
+											timezone: event.timezone,
+										}}
+										labelProps={{
+											htmlFor: fields.sendAt.id,
+										}}
+									/>
+									<span className="h-9 flex items-center mt-2 text-muted-foreground">
+										{event.timezone}
+									</span>
+								</>
+							))
+							.otherwise(() => null)
+					) : (
+						<Skeleton className="w-full h-9" />
+					)}
 				</div>
 				{relativeness.value === Relativeness.ON && fields.sendAt.errors ? (
 					<ErrorList errors={fields.sendAt.errors} />
@@ -460,8 +467,7 @@ export function EmailTemplateFieldset({
 				contentJson={JSON.parse(
 					rawBody.value ?? JSON.stringify({type: 'doc', content: {}}),
 				)}
-				extensions={[DragHandle /* QrPlaceholder */]}
-				// slashCommands={[QR_CODE_SLASH_COMMAND]}
+				extensions={[DragHandle]}
 				onCreate={setEditor}
 				onUpdate={editor => {
 					body.change(editor?.getHTML() ?? '')
