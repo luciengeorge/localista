@@ -187,6 +187,7 @@ export default function ResetPassword() {
 							...getInputProps(fields.password, {type: 'password'}),
 							type: 'password',
 							autoFocus: true,
+							placeholder: 'Enter your password',
 						}}
 						labelProps={{htmlFor: fields.password.id, children: 'Password'}}
 						errors={fields.password.errors}
@@ -195,6 +196,7 @@ export default function ResetPassword() {
 						inputProps={{
 							...getInputProps(fields.confirmPassword, {type: 'password'}),
 							type: 'password',
+							placeholder: 'Confirm your password',
 						}}
 						labelProps={{
 							htmlFor: fields.confirmPassword.id,

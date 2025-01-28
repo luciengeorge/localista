@@ -22,14 +22,14 @@ import {InputErrorWrapper} from '~/components/input_error_wrapper'
 import {Label} from '~/components/label'
 import {Spinner} from '~/components/spinner'
 import {Button, buttonVariants} from '~/components/ui/button'
-import {
-	Dialog,
-	DialogContent,
-	DialogHeader,
-	DialogTitle,
-} from '~/components/ui/dialog'
 import Link from '~/components/ui/link'
 import {RadioGroup, RadioGroupItem} from '~/components/ui/radio-group'
+import {
+	ResponsiveDialog,
+	ResponsiveDialogContent,
+	ResponsiveDialogHeader,
+	ResponsiveDialogTitle,
+} from '~/components/ui/responsive-dialog'
 import {requireUser} from '~/utils/auth.server'
 import {
 	createToastHeaders,
@@ -158,7 +158,7 @@ export default function WorkshopForm() {
 	const isLoading = useSpinDelay(isPending)
 
 	return (
-		<Dialog
+		<ResponsiveDialog
 			open={open}
 			onOpenChange={open => {
 				if (!open) {
@@ -167,15 +167,15 @@ export default function WorkshopForm() {
 				}
 			}}
 		>
-			<DialogContent>
-				<div className="sm:flex sm:items-center">
+			<ResponsiveDialogContent>
+				<div className="sm:flex sm:items-center mt-3">
 					<div className="mx-auto flex size-12 flex-shrink-0 items-center justify-center rounded-full bg-primary/10 sm:mx-0">
 						<TeacherIcon className="size-6 text-primary" aria-hidden="true" />
 					</div>
-					<div className="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left">
-						<DialogHeader>
-							<DialogTitle>Add a new workshop</DialogTitle>
-						</DialogHeader>
+					<div className="text-center sm:ml-4 sm:mt-0 sm:text-left">
+						<ResponsiveDialogHeader>
+							<ResponsiveDialogTitle>Add a new workshop</ResponsiveDialogTitle>
+						</ResponsiveDialogHeader>
 					</div>
 				</div>
 				<Form method="POST" {...getFormProps(form)} className="w-full">
@@ -255,7 +255,7 @@ export default function WorkshopForm() {
 						</Button>
 					</div>
 				</Form>
-			</DialogContent>
-		</Dialog>
+			</ResponsiveDialogContent>
+		</ResponsiveDialog>
 	)
 }

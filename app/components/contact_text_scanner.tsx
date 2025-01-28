@@ -6,20 +6,21 @@ import {useCallback, useEffect, useRef, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {toast} from 'sonner'
 import {type z} from 'zod'
-import {
-	Sheet,
-	SheetContent,
-	SheetDescription,
-	SheetHeader,
-	SheetTitle,
-} from '~/components/ui/sheet'
-import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
+import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
 import {type action as parseContactTextAction} from '~/routes/api+/contacts+/parse_text'
 import {type AiParseTextSchema} from '~/utils/anthropic.server'
 import {getDeviceMediaStream} from '~/utils/media'
 import {ScannerFrameIcon} from './icons/scanner_frame_icon'
 import {Spinner} from './spinner'
 import {Button} from './ui/button'
+import {
+	Drawer,
+	DrawerContent,
+	DrawerDescription,
+	DrawerFooter,
+	DrawerHeader,
+	DrawerTitle,
+} from './ui/drawer'
 import {Tooltip, TooltipContent, TooltipTrigger} from './ui/tooltip'
 
 export type ParseTextMatch = z.infer<
@@ -176,7 +177,7 @@ export function ContactTextScanner({
 				</TooltipTrigger>
 				<TooltipContent>Scan a document</TooltipContent>
 			</Tooltip>
-			<Sheet
+			<Drawer
 				open={open}
 				onOpenChange={open => {
 					if (!open) {
@@ -184,13 +185,13 @@ export function ContactTextScanner({
 					}
 				}}
 			>
-				<SheetContent side={'bottom'} forceMount>
-					<SheetHeader className="flex items-center gap-x-2">
-						<SheetTitle>Document Scanner</SheetTitle>
-						<SheetDescription>
+				<DrawerContent className="flex flex-col bg-white" forceMount>
+					<DrawerHeader className="flex flex-col justify-center items-center gap-x-2">
+						<DrawerTitle>Document Scanner</DrawerTitle>
+						<DrawerDescription>
 							Scan any text document to prefill contact information from
-						</SheetDescription>
-					</SheetHeader>
+						</DrawerDescription>
+					</DrawerHeader>
 					<div
 						className="relative w-auto h-auto grow max-w-[300px] mt-4 mx-auto  rounded-3xl overflow-hidden"
 						style={{aspectRatio: '3/4'}}
@@ -225,7 +226,7 @@ export function ContactTextScanner({
 						className="absolute w-[100vw] h-auto opacity-0 pointer-events-none touch-none z-[-1]"
 						style={{aspectRatio: '3/4'}}
 					/>
-					<div className="max-w-md mx-auto grid grid-cols-2 gap-2 mt-6">
+					<DrawerFooter className="max-w-md mx-auto grid grid-cols-2 gap-2 mt-6">
 						{imageUrl ? (
 							<>
 								<Button
@@ -263,9 +264,9 @@ export function ContactTextScanner({
 								<Camera01Icon className="size-6" />
 							</Button>
 						)}
-					</div>
-				</SheetContent>
-			</Sheet>
+					</DrawerFooter>
+				</DrawerContent>
+			</Drawer>
 		</>
 	)
 }

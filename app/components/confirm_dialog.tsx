@@ -5,14 +5,14 @@ import {cn} from '~/utils/misc'
 import {CircularProgress} from './circular_progress'
 import {Button} from './ui/button'
 import {
-	Dialog,
-	DialogClose,
-	DialogContent,
-	DialogDescription,
-	DialogHeader,
-	DialogTitle,
-	DialogTrigger,
-} from './ui/dialog'
+	ResponsiveDialog,
+	ResponsiveDialogClose,
+	ResponsiveDialogContent,
+	ResponsiveDialogDescription,
+	ResponsiveDialogHeader,
+	ResponsiveDialogTitle,
+	ResponsiveDialogTrigger,
+} from './ui/responsive-dialog'
 
 type BaseProps = {
 	title?: string
@@ -93,15 +93,17 @@ export function ConfirmDialog({
 	}
 
 	return (
-		<Dialog open={open} onOpenChange={setOpen}>
-			{!isControlled ? <DialogTrigger asChild>{children}</DialogTrigger> : null}
-			<DialogContent>
-				<div className="sm:flex sm:items-start">
+		<ResponsiveDialog open={open} onOpenChange={setOpen}>
+			{!isControlled ? (
+				<ResponsiveDialogTrigger asChild>{children}</ResponsiveDialogTrigger>
+			) : null}
+			<ResponsiveDialogContent>
+				<div className="sm:flex sm:items-start mt-3">
 					<div
 						className={cn(
 							'mx-auto flex size-12 flex-shrink-0 items-center justify-center rounded-full sm:mx-0',
 							{
-								'bg-red-100': variant === 'destructive',
+								'bg-destructive/10': variant === 'destructive',
 								'bg-orange-100': variant === 'warning',
 								'bg-gray-100': variant === 'primary',
 							},
@@ -122,17 +124,17 @@ export function ConfirmDialog({
 							/>
 						)}
 					</div>
-					<div className="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left space-y-3">
-						<DialogHeader>
-							<DialogTitle>{title}</DialogTitle>
-						</DialogHeader>
+					<div className="text-center sm:ml-4 sm:mt-0 sm:text-left space-y-3">
+						<ResponsiveDialogHeader>
+							<ResponsiveDialogTitle>{title}</ResponsiveDialogTitle>
+						</ResponsiveDialogHeader>
 						{description ? (
-							<DialogDescription>
+							<ResponsiveDialogDescription>
 								{description}{' '}
 								{longPress ? (
 									<span>A long press will confirm after 3 seconds.</span>
 								) : null}
-							</DialogDescription>
+							</ResponsiveDialogDescription>
 						) : null}
 					</div>
 				</div>
@@ -192,7 +194,7 @@ export function ConfirmDialog({
 							Cancel
 						</Button>
 					) : (
-						<DialogClose className="block w-full sm:w-fit">
+						<ResponsiveDialogClose asChild>
 							<Button
 								type="button"
 								variant="default"
@@ -200,10 +202,10 @@ export function ConfirmDialog({
 							>
 								Cancel
 							</Button>
-						</DialogClose>
+						</ResponsiveDialogClose>
 					)}
 				</div>
-			</DialogContent>
-		</Dialog>
+			</ResponsiveDialogContent>
+		</ResponsiveDialog>
 	)
 }

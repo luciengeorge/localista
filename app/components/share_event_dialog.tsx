@@ -9,14 +9,14 @@ import {EnvelopePlusIcon} from './icons/envelope_plus_icon'
 import {SmsIcon} from './icons/sms_icon'
 import {WhatsappIcon} from './icons/whatsapp_icon'
 import {Button} from './ui/button'
-import {
-	Dialog,
-	DialogContent,
-	DialogFooter,
-	DialogHeader,
-	DialogTitle,
-} from './ui/dialog'
 import {Input} from './ui/input'
+import {
+	ResponsiveDialog,
+	ResponsiveDialogContent,
+	ResponsiveDialogFooter,
+	ResponsiveDialogHeader,
+	ResponsiveDialogTitle,
+} from './ui/responsive-dialog'
 import {Tooltip, TooltipContent, TooltipTrigger} from './ui/tooltip'
 
 export function ShareEventDialog() {
@@ -53,16 +53,16 @@ export function ShareEventDialog() {
 	}, [copied])
 
 	return (
-		<Dialog open={open} onOpenChange={setOpen}>
-			<DialogContent>
-				<div className="sm:flex sm:items-center">
+		<ResponsiveDialog open={open} onOpenChange={setOpen}>
+			<ResponsiveDialogContent>
+				<div className="sm:flex sm:items-center mt-4">
 					<div className="mx-auto flex size-12 flex-shrink-0 items-center justify-center rounded-full bg-primary/10 sm:mx-0">
 						<SentIcon className="size-6 text-primary" aria-hidden="true" />
 					</div>
-					<div className="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left">
-						<DialogHeader>
-							<DialogTitle>Share event</DialogTitle>
-						</DialogHeader>
+					<div className="text-center sm:ml-4 sm:mt-0 sm:text-left">
+						<ResponsiveDialogHeader>
+							<ResponsiveDialogTitle>Share event</ResponsiveDialogTitle>
+						</ResponsiveDialogHeader>
 					</div>
 				</div>
 				<div className="flex items-center gap-3">
@@ -85,7 +85,7 @@ export function ShareEventDialog() {
 						<TooltipContent>Copied</TooltipContent>
 					</Tooltip>
 				</div>
-				<DialogFooter className="!flex-col gap-1">
+				<ResponsiveDialogFooter className="!flex-col gap-1">
 					<h5 className="text-sm">or share on</h5>
 					<div className="flex gap-1 !ml-0">
 						<Tooltip>
@@ -123,8 +123,8 @@ export function ShareEventDialog() {
 						<span className="sr-only">Create email campaign</span>
 						<EnvelopePlusIcon className="size-12" />
 					</Link>
-				</DialogFooter>
-			</DialogContent>
-		</Dialog>
+				</ResponsiveDialogFooter>
+			</ResponsiveDialogContent>
+		</ResponsiveDialog>
 	)
 }

@@ -20,7 +20,7 @@ import {
 } from '~/components/ui/dialog'
 import {Tabs, TabsContent, TabsList, TabsTrigger} from '~/components/ui/tabs'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
-import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
+import {useAsyncFetcher} from '~/hooks/use-async-fetcher.ts'
 import {type action as createStepAction} from '~/routes/api+/registration_forms+/$id.steps+/route.tsx'
 import {requireUser} from '~/utils/auth.server'
 import {shiftHexColor} from '~/utils/colors.ts'

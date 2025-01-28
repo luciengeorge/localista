@@ -22,6 +22,7 @@ import {
 	useRef,
 	useState,
 } from 'react'
+import {useIsMobile} from '~/hooks/use-mobile'
 import type {loader} from '~/routes/api+/oauth+/campaigns'
 import type {action} from '~/routes/api+/oauth+/contact'
 import type {loader as listUnifiedModules} from '~/routes/api+/oauth+/list.($module)'
@@ -37,6 +38,12 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from './ui/dialog'
+import {
+	DropdownMenuItem,
+	DropdownMenuSub,
+	DropdownMenuSubContent,
+	DropdownMenuSubTrigger,
+} from './ui/dropdown-menu'
 import {
 	MenubarContent,
 	MenubarItem,
@@ -57,7 +64,7 @@ export function DropdownGuestCrm() {
 	const fetcherCampaigns = useFetcher<typeof loader>()
 	const fetcherDataTable = useFetcher<typeof listUnifiedModules>()
 	const fetcherCRMcontact = useFetcher<typeof action>()
-
+	const isMobile = useIsMobile()
 	const [isDialogOpen, setIsDialogOpen] = useState(false)
 	const [rowSelected, setRowSelected] = useState<RowSelectionState>({})
 	const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({})
@@ -352,55 +359,109 @@ export function DropdownGuestCrm() {
 					</DialogFooter>
 				</DialogContent>
 			</Dialog>
-			<MenubarMenu>
-				<MenubarTrigger
-					className={`${!isLoading && 'cursor-pointer'} ${!connections && 'opacity-20'}`}
-					disabled={isLoading || !connections}
-				>
-					<UserAdd01Icon className="size-4 mr-2" />{' '}
-					<span>Add from CRM campaigns</span>{' '}
-					{isLoading && connections ? (
-						<Loader2 className="animate-spin size-4 ml-4" />
-					) : null}
-				</MenubarTrigger>
-				<MenubarContent>
-					{dropdownContent.map((item, i) => {
-						if (item.childs) {
-							return (
-								<MenubarSub key={i}>
-									<MenubarSubTrigger>{item.value}</MenubarSubTrigger>
-									<MenubarSubContent>
-										{item.childs.map((data, _) => (
-											<MenubarItem
-												key={_}
-												onSelect={() =>
-													onSelect(i, {
-														listId: data.id || '',
-														limit: pagination.pageSize.toString(),
-													})
-												}
-											>
-												{data.name}
-											</MenubarItem>
-										))}
-									</MenubarSubContent>
-								</MenubarSub>
-							)
-						} else {
-							return (
-								<MenubarItem
-									key={i}
-									onSelect={() =>
-										onSelect(i, {limit: pagination.pageSize.toString()})
-									}
-								>
-									{item.value}
-								</MenubarItem>
-							)
-						}
-					})}
-				</MenubarContent>
-			</MenubarMenu>
+			{isMobile ? (
+				<DropdownMenuSub>
+					<DropdownMenuSubTrigger
+						className={`${!isLoading && 'cursor-pointer'} ${!connections && 'opacity-20'}`}
+						disabled={isLoading || !connections}
+					>
+						<UserAdd01Icon className="size-4 mr-2" />
+						<span>Add from CRM campaigns</span>
+						{isLoading && connections ? (
+							<Loader2 className="animate-spin size-4 ml-4" />
+						) : null}
+					</DropdownMenuSubTrigger>
+					<DropdownMenuSubContent>
+						{dropdownContent.map((item, i) => {
+							if (item.childs) {
+								return (
+									<DropdownMenuSub key={i}>
+										<DropdownMenuSubTrigger>
+											{item.value}
+										</DropdownMenuSubTrigger>
+										<DropdownMenuSubContent>
+											{item.childs.map((data, _) => (
+												<DropdownMenuItem
+													key={_}
+													onSelect={() =>
+														onSelect(i, {
+															listId: data.id || '',
+															limit: pagination.pageSize.toString(),
+														})
+													}
+												>
+													{data.name}
+												</DropdownMenuItem>
+											))}
+										</DropdownMenuSubContent>
+									</DropdownMenuSub>
+								)
+							} else {
+								return (
+									<DropdownMenuItem
+										key={i}
+										onSelect={() =>
+											onSelect(i, {limit: pagination.pageSize.toString()})
+										}
+									>
+										{item.value}
+									</DropdownMenuItem>
+								)
+							}
+						})}
+					</DropdownMenuSubContent>
+				</DropdownMenuSub>
+			) : (
+				<MenubarMenu>
+					<MenubarTrigger
+						className={`${!isLoading && 'cursor-pointer'} ${!connections && 'opacity-20'}`}
+						disabled={isLoading || !connections}
+					>
+						<UserAdd01Icon className="size-4 mr-2" />{' '}
+						<span>Add from CRM campaigns</span>{' '}
+						{isLoading && connections ? (
+							<Loader2 className="animate-spin size-4 ml-4" />
+						) : null}
+					</MenubarTrigger>
+					<MenubarContent>
+						{dropdownContent.map((item, i) => {
+							if (item.childs) {
+								return (
+									<MenubarSub key={i}>
+										<MenubarSubTrigger>{item.value}</MenubarSubTrigger>
+										<MenubarSubContent>
+											{item.childs.map((data, _) => (
+												<MenubarItem
+													key={_}
+													onSelect={() =>
+														onSelect(i, {
+															listId: data.id || '',
+															limit: pagination.pageSize.toString(),
+														})
+													}
+												>
+													{data.name}
+												</MenubarItem>
+											))}
+										</MenubarSubContent>
+									</MenubarSub>
+								)
+							} else {
+								return (
+									<MenubarItem
+										key={i}
+										onSelect={() =>
+											onSelect(i, {limit: pagination.pageSize.toString()})
+										}
+									>
+										{item.value}
+									</MenubarItem>
+								)
+							}
+						})}
+					</MenubarContent>
+				</MenubarMenu>
+			)}
 		</>
 	)
 }

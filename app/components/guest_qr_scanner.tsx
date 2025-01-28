@@ -1,14 +1,14 @@
 import QrScanner from 'qr-scanner'
 import {useCallback, useEffect, useId, useRef} from 'react'
-import {
-	Sheet,
-	SheetContent,
-	SheetDescription,
-	SheetHeader,
-	SheetTitle,
-} from '~/components/ui/sheet'
 import {getDeviceMediaStream} from '~/utils/media'
 import {ScannerFrameIcon} from './icons/scanner_frame_icon'
+import {
+	Drawer,
+	DrawerContent,
+	DrawerDescription,
+	DrawerHeader,
+	DrawerTitle,
+} from './ui/drawer'
 
 export function GuestQRScanner({
 	open,
@@ -77,7 +77,7 @@ export function GuestQRScanner({
 	}, [open, stream, startVideoFeed])
 
 	return (
-		<Sheet
+		<Drawer
 			open={open}
 			onOpenChange={open => {
 				if (!open) {
@@ -85,14 +85,14 @@ export function GuestQRScanner({
 				}
 			}}
 		>
-			<SheetContent side={'bottom'} forceMount>
-				<SheetHeader className="flex items-center gap-x-2">
-					<SheetTitle>Scan Guest Pass</SheetTitle>
-					<SheetDescription>
+			<DrawerContent forceMount>
+				<DrawerHeader className="flex flex-col items-center justify-center gap-2">
+					<DrawerTitle>Scan Guest Pass</DrawerTitle>
+					<DrawerDescription>
 						Scan QR code on a guest pass to check them in/out
-					</SheetDescription>
-				</SheetHeader>
-				<div className="relative w-4/5 mt-4 mx-auto max-w-[300px] h-auto aspect-square rounded-3xl overflow-hidden">
+					</DrawerDescription>
+				</DrawerHeader>
+				<div className="relative w-4/5 mt-4 mx-auto max-w-[300px] h-auto aspect-square rounded-3xl overflow-hidden mb-10">
 					<ScannerFrameIcon className="absolute left-1/2 top-1/2 w-3/4 h-3/4 -translate-x-1/2 -translate-y-1/2 opacity-75 z-10 stroke-primary" />
 					<video
 						id={id}
@@ -101,7 +101,7 @@ export function GuestQRScanner({
 						className="w-full h-full object-cover animate-bg-pulse z-0"
 					/>
 				</div>
-			</SheetContent>
-		</Sheet>
+			</DrawerContent>
+		</Drawer>
 	)
 }

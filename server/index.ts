@@ -118,21 +118,21 @@ app.use(
 			directives: {
 				upgradeInsecureRequests: IS_PROD ? [] : null,
 				'connect-src': [
-					...(MODE === 'development' ? ['ws:'] : []),
-					"'self'",
-					'https://eu.i.posthog.com/',
-					'https://appsignal-endpoint.net/collect',
-					'https://api.trigger.dev/realtime/',
 					...(MODE === 'development'
 						? [
 								'ws:',
 								'wss:',
 								'https:',
 								'http:',
-								'https://*.ngrok.app',
-								'wss://*.ngrok.app',
+								'https://localista.ngrok.app/',
+								'wss://localista.ngrok.app/',
+								'ws://localista.ngrok.app/',
 							]
 						: []),
+					"'self'",
+					'https://eu.i.posthog.com/',
+					'https://appsignal-endpoint.net/collect',
+					'https://api.trigger.dev/realtime/',
 				].filter(Boolean),
 				'default-src': ["'self'"],
 				'script-src': [
@@ -157,9 +157,10 @@ app.use(
 				'img-src': [
 					"'self'",
 					'data:',
-					process.env.NODE_ENV === 'production'
-						? 'https://*.localista.ai'
-						: 'http://localhost:3000',
+					...(process.env.NODE_ENV === 'production'
+						? ['https://*.localista.ai']
+						: ['http://localhost:3000', 'https://localista.ngrok.app']),
+
 					'https://flagcdn.com',
 					'*',
 				],

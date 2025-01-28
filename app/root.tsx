@@ -37,11 +37,12 @@ import {BreakpointDebugger} from './components/breakpoint_debugger'
 import {Document} from './components/document'
 import {MainLayout} from './components/main_layout'
 import {TooltipProvider} from './components/ui/tooltip'
-import {useCurrentBreakpoint} from './hooks/use_breakpoint'
+import {useCurrentBreakpoint} from './hooks/use-breakpoint'
 import {EVENT_PATH_REGEX} from './routes/events+/$id+'
 import {EVENTS_INDEX_PATH_REGEX} from './routes/events+/index'
 import {EVENT_PUBLIC_PATH_REGEX} from './routes/events+/p.$id+/route'
 import {appsignal, captureError} from './utils/appsignal.client'
+import {getHints} from './utils/client-hints'
 import {getClient} from './utils/client.server'
 import {getNavbarCookieValue} from './utils/cookies/navbar.server'
 import {prisma} from './utils/db.server'
@@ -284,6 +285,9 @@ export async function loader({request}: LoaderFunctionArgs) {
 			fontStyleTagContents,
 			clients,
 			locale,
+			requestInfo: {
+				hints: getHints(request),
+			},
 		},
 		{
 			headers: combineHeaders(

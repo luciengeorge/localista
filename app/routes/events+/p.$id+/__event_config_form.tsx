@@ -28,7 +28,7 @@ import {
 	SheetTitle,
 } from '~/components/ui/sheet'
 import {Switch} from '~/components/ui/switch'
-import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
+import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
 import {EventConfigSchema} from '~/routes/api+/events+/$id+/eventConfig'
 import {getContrastingColor, isLowContrast, shiftHexColor} from '~/utils/colors'
 import {cn} from '~/utils/misc'

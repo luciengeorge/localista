@@ -9,7 +9,7 @@ import {capitalCase} from 'change-case'
 import * as linkify from 'linkifyjs'
 import {useEffect, useRef, useState} from 'react'
 import {type z} from 'zod'
-import {useSupportedCss} from '~/hooks/use_supported_css'
+import {useSupportedCss} from '~/hooks/use-supported-css'
 import {
 	sampleData,
 	type TemplateFormSchema,

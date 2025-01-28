@@ -7,17 +7,19 @@ import {
 	type LoaderFunctionArgs,
 	data,
 } from '@remix-run/node'
-import {useLoaderData, useNavigate} from '@remix-run/react'
-import {useState} from 'react'
+import {useLoaderData, useLocation, useNavigate} from '@remix-run/react'
+import {useEffect, useState} from 'react'
+import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
 import {Field, Form, TextareaField} from '~/components/forms'
+import {Spinner} from '~/components/spinner'
 import {Button} from '~/components/ui/button'
 import {
-	Dialog,
-	DialogContent,
-	DialogHeader,
-	DialogTitle,
-} from '~/components/ui/dialog'
+	ResponsiveDialog,
+	ResponsiveDialogContent,
+	ResponsiveDialogHeader,
+	ResponsiveDialogTitle,
+} from '~/components/ui/responsive-dialog'
 import {requireUser} from '~/utils/auth.server'
 import {
 	createToastHeaders,
@@ -25,6 +27,7 @@ import {
 } from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
+import {useIsPending} from '~/utils/misc'
 
 export const EventWorkshopEditSchema = z.object({
 	title: z.string().min(3),
@@ -113,11 +116,9 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 
 export default function WorkshopForm() {
 	const navigate = useNavigate()
-
 	const {workshop} = useLoaderData<typeof loader>()
-
 	const [open, setOpen] = useState(true)
-
+	const {pathname} = useLocation()
 	const [form, fields] = useForm({
 		id: 'event-workshop-form',
 		constraint: getZodConstraint(EventWorkshopEditSchema),
@@ -129,26 +130,35 @@ export default function WorkshopForm() {
 			return parseWithZod(formData, {schema: EventWorkshopEditSchema})
 		},
 	})
+	const isPending = useIsPending()
+	const isLoading = useSpinDelay(isPending)
+
+	useEffect(() => {
+		setOpen(
+			!!pathname.match(
+				/^\/events\/(?<eventId>\w+)\/workshops\/(?<workshopId>\w+)\/edit\/?/,
+			),
+		)
+	}, [open, pathname])
 
 	return (
-		<Dialog
+		<ResponsiveDialog
 			open={open}
 			onOpenChange={open => {
 				if (!open) {
-					setOpen(false)
 					navigate(`../?workshop=${workshop.id}`)
 				}
 			}}
 		>
-			<DialogContent>
-				<div className="sm:flex sm:items-center">
+			<ResponsiveDialogContent>
+				<div className="sm:flex sm:items-center mt-3">
 					<div className="mx-auto flex size-12 flex-shrink-0 items-center justify-center rounded-full bg-primary/10 sm:mx-0">
 						<TeacherIcon className="size-6 text-primary" aria-hidden="true" />
 					</div>
-					<div className="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left">
-						<DialogHeader>
-							<DialogTitle>Edit workshop</DialogTitle>
-						</DialogHeader>
+					<div className="text-center sm:ml-4 sm:mt-0 sm:text-left">
+						<ResponsiveDialogHeader>
+							<ResponsiveDialogTitle>Edit workshop</ResponsiveDialogTitle>
+						</ResponsiveDialogHeader>
 					</div>
 				</div>
 				<Form method="POST" {...getFormProps(form)} className="w-full">
@@ -174,9 +184,13 @@ export default function WorkshopForm() {
 						}}
 						errors={fields.description.errors}
 					/>
-					<Button type="submit">Save</Button>
+					<div className="flex justify-end">
+						<Button type="submit" disabled={isPending}>
+							Save <Spinner active={isLoading} className="size-4" />
+						</Button>
+					</div>
 				</Form>
-			</DialogContent>
-		</Dialog>
+			</ResponsiveDialogContent>
+		</ResponsiveDialog>
 	)
 }

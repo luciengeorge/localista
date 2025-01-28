@@ -4,7 +4,7 @@ import {useQueryState} from 'nuqs'
 import {useCallback, useEffect, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {useDebouncedCallback} from 'use-debounce'
-import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
+import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
 import {type action as ratingAction} from '~/routes/api+/guests+/$id+/rating'
 import {type loader as guestViewLoader} from '~/routes/api+/mini_guest_forms+/$id'
 import {MiniGuestFormField} from './mini_guest_form_field'
@@ -150,7 +150,7 @@ export function MiniGuestForm({
 		<TabsContent
 			value={title}
 			key={miniGuestFormId}
-			className="flex flex-col outline-none mt-0 !h-[0px] data-[state=active]:mt-2 data-[state=active]:grow"
+			className="flex flex-col outline-none mt-0 !h-[0px] data-[state=active]:grow"
 		>
 			<div className="flex justify-end items-center gap-x-2">
 				<Tooltip>

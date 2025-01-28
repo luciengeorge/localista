@@ -185,7 +185,7 @@ export default function Login() {
 						inputProps={{
 							...getInputProps(fields.email, {type: 'email'}),
 							autoFocus: true,
-							placeholder: 'hello@example.com',
+							placeholder: 'Enter your email',
 							autoComplete: 'email',
 						}}
 						labelProps={{

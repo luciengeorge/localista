@@ -5,7 +5,13 @@ import {
 	MultiplicationSignIcon,
 } from '@hugeicons/react'
 import {type LoaderFunctionArgs} from '@remix-run/node'
-import {Await, useFetcher, useLoaderData, useNavigate} from '@remix-run/react'
+import {
+	Await,
+	Link,
+	useFetcher,
+	useLoaderData,
+	useNavigate,
+} from '@remix-run/react'
 import {useQueryState} from 'nuqs'
 import * as QrCode from 'qrcode'
 import {Suspense, useState} from 'react'
@@ -19,10 +25,12 @@ import {
 	type MiniGuestFormType,
 } from '~/components/mini_guest_form_form'
 import {Button, buttonVariants} from '~/components/ui/button'
-import Link from '~/components/ui/link'
-import {SheetFooter, SheetHeader, SheetTitle} from '~/components/ui/sheet'
+import {
+	ResponsiveSheetFooter,
+	ResponsiveSheetHeader,
+	ResponsiveSheetTitle,
+} from '~/components/ui/responsive-sheet'
 import {Tabs, TabsContent, TabsList, TabsTrigger} from '~/components/ui/tabs'
-import {useIsMobile} from '~/hooks/use_mobile'
 import {type action as toggleGuestAction} from '~/routes/api+/workshop_sessions+/$id.toggleGuest'
 import {serialize, TabsSchema} from '~/routes/events+/$id+/guests'
 import {requireUser} from '~/utils/auth.server'
@@ -185,7 +193,6 @@ export default function GuestDetails() {
 		miniGuestForms,
 		eventId,
 	} = useLoaderData<typeof loader>()
-	const isMobile = useIsMobile()
 	const csrfToken = useAuthenticityToken()
 	const guestAttendanceFetcher = useFetcher<typeof toggleGuestAction>()
 	const [currentTab, setCurrentTab] = useQueryState('detailsTab')
@@ -226,63 +233,61 @@ export default function GuestDetails() {
 			defaultValue="about"
 			className="mx-auto flex flex-col w-full h-full grow overflow-hidden"
 		>
-			<SheetHeader className="flex items-center gap-x-2">
-				<div className="flex md:flex-col items-center gap-x-2 md:justify-between w-full">
-					<div className="flex items-center gap-x-2 md:flex-col">
+			<ResponsiveSheetHeader className="flex items-center gap-x-2">
+				<div className="flex items-center gap-x-2 justify-between w-full">
+					<div className="flex items-center gap-x-2">
 						<ContactAvatar contact={contact} className="size-12" />
-						<SheetTitle>
+						<ResponsiveSheetTitle className="text-left">
 							{`${contact.firstName} ${contact.lastName}`}
-						</SheetTitle>
+						</ResponsiveSheetTitle>
 					</div>
-					<div className="flex md:flex-col items-center gap-x-2">
+					<div className="flex items-center gap-x-2 justify-between">
 						<Link
 							to={`/events/${guest.eventId}/workshops/${session.workshopId}/sessions/${session.id}/guests/${guest.id}/edit${serialize(
 								{
 									q: query,
 								},
 							)}`}
-							size={isMobile ? 'icon' : 'default'}
 							className={cn(
 								buttonVariants({variant: 'default'}),
 								'order-1 md:order-2',
-								{'!p-0': isMobile},
 							)}
 						>
 							Edit
 						</Link>
 					</div>
 				</div>
-				<TabsList className="bg-transparent flex items-center justify-start flex-nowrap h-auto">
-					{tabs.map(tab => (
-						<TabsTrigger
-							key={`${tab.value}-tab`}
-							value={tab.value}
-							className="!bg-transparent border-b-4 pb-1 sm:pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:border-b-primary-500 data-[state=active]:font-medium rounded-none outline-none text-sm font-thin flex items-center gap-x-2 min-h-12"
-						>
-							<span>{tab.label}</span>
-						</TabsTrigger>
-					))}
-					{miniGuestForms && miniGuestForms.length > 0
-						? miniGuestForms.map(miniGuestForm => (
-								<TabsTrigger
-									key={miniGuestForm.id}
-									value={miniGuestForm.title}
-									data-state={
-										currentTab?.split('-')[0] === miniGuestForm.title
-											? 'active'
-											: 'inactive'
-									}
-									className="!bg-transparent border-b-4 pb-1 sm:pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:border-b-primary-500 data-[state=active]:font-medium rounded-none outline-none text-sm font-thin flex items-center gap-x-2 min-h-12"
-								>
-									{miniGuestForm.title}
-									<div className="bg-secondary-100 shrink-0 min-w-5 px-1 h-6 rounded flex items-center justify-center">
-										<DocumentValidationIcon className="size-4 text-gray-500" />
-									</div>
-								</TabsTrigger>
-							))
-						: null}
-				</TabsList>
-			</SheetHeader>
+			</ResponsiveSheetHeader>
+			<TabsList className="bg-transparent flex items-center justify-start flex-nowrap h-auto">
+				{tabs.map(tab => (
+					<TabsTrigger
+						key={`${tab.value}-tab`}
+						value={tab.value}
+						className="!bg-transparent border-b-4 pb-1 sm:pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:border-b-primary-500 data-[state=active]:font-medium rounded-none outline-none text-sm font-thin flex items-center gap-x-2 min-h-12"
+					>
+						<span>{tab.label}</span>
+					</TabsTrigger>
+				))}
+				{miniGuestForms && miniGuestForms.length > 0
+					? miniGuestForms.map(miniGuestForm => (
+							<TabsTrigger
+								key={miniGuestForm.id}
+								value={miniGuestForm.title}
+								data-state={
+									currentTab?.split('-')[0] === miniGuestForm.title
+										? 'active'
+										: 'inactive'
+								}
+								className="!bg-transparent border-b-4 pb-1 sm:pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:border-b-primary-500 data-[state=active]:font-medium rounded-none outline-none text-sm font-thin flex items-center gap-x-2 min-h-12"
+							>
+								{miniGuestForm.title}
+								<div className="bg-secondary-100 shrink-0 min-w-5 px-1 h-6 rounded flex items-center justify-center">
+									<DocumentValidationIcon className="size-4 text-gray-500" />
+								</div>
+							</TabsTrigger>
+						))
+					: null}
+			</TabsList>
 
 			<TabsContent
 				key="about-tab-content"
@@ -337,7 +342,7 @@ export default function GuestDetails() {
 				}}
 			/>
 			{!currentTab || currentTab === 'about' ? (
-				<SheetFooter className="pt-2 border-t border-muted !flex-col gap-y-2">
+				<ResponsiveSheetFooter className="pb-0 !flex-col gap-y-2">
 					<Button
 						variant={isAttending ? 'success' : 'primary'}
 						type="button"
@@ -357,7 +362,7 @@ export default function GuestDetails() {
 							</span>
 						)}
 					</Button>
-				</SheetFooter>
+				</ResponsiveSheetFooter>
 			) : null}
 		</Tabs>
 	)

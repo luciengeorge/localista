@@ -3,7 +3,7 @@ import {Link, useLoaderData} from '@remix-run/react'
 import {TemplateCard} from '~/components/template_card'
 import {Alert, AlertDescription, AlertTitle} from '~/components/ui/alert'
 import {buttonVariants} from '~/components/ui/button'
-import {useRouteData} from '~/hooks/use_route_data'
+import {useRouteData} from '~/hooks/use-route-data'
 import {type LoaderReturnType} from '~/routes/admin'
 import {prisma} from '~/utils/db.server'
 

@@ -10,8 +10,7 @@ import {ConfirmDialog} from '~/components/confirm_dialog'
 import {CustomContactPanelData} from '~/components/custom_contact_panel_data'
 import {Button} from '~/components/ui/button'
 import {ScrollArea} from '~/components/ui/scroll-area'
-import {SheetFooter} from '~/components/ui/sheet'
-import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
+import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
 import {type action as createConversationAction} from '~/routes/api+/conversations+/route'
 import {type LoaderReturnType} from '~/routes/api+/guests+/$id+/route'
 import {type action as checkInAction} from '~/routes/api+/guests+/check-in'
@@ -21,6 +20,7 @@ import {type LoaderReturnType as GuestLoaderReturnType} from '~/routes/events+/$
 import {type getGuestlistFieldInfos} from '~/utils/guests.server'
 import {cn, formatDate} from '~/utils/misc'
 import RatingInput from '../rating_input'
+import {ResponsiveSheetFooter} from '../ui/responsive-sheet'
 
 interface GuestAboutProps {
 	guest: LoaderReturnType['data']['guest'] | undefined
@@ -209,7 +209,7 @@ export function GuestAbout({
 				</div>
 			</ScrollArea>
 			{!hideControls ? (
-				<SheetFooter className="pt-2 flex-col gap-y-2">
+				<ResponsiveSheetFooter className="px-0 pb-0 flex-col gap-y-2">
 					{guest ? (
 						<div className="w-full flex flex-col sm:flex-row sm:items-center gap-2">
 							<div
@@ -294,7 +294,7 @@ export function GuestAbout({
 							</div>
 						</div>
 					) : null}
-				</SheetFooter>
+				</ResponsiveSheetFooter>
 			) : null}
 		</>
 	)
