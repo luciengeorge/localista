@@ -3,7 +3,7 @@ import {logger, task} from '@trigger.dev/sdk/v3'
 import {z} from 'zod'
 import {sendAppsignalError} from '~/utils/appsignal.server'
 import {prisma} from '~/utils/db.server'
-import {getEmailInfo, searchMessages} from '~/utils/email_engine.server'
+import {getEmailInfo, searchMessages} from '~/utils/email_engine/helpers.server'
 
 export const saveEmailToDbTask = task({
 	id: 'save-email-to-db',

@@ -14,7 +14,7 @@ import {validateCSRF} from '~/utils/cookies/csrf.server'
 import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {parseCustomFieldData} from '~/utils/custom_field/custom_field'
 import {prisma} from '~/utils/db.server'
-import {sendEmail} from '~/utils/email_engine.server'
+import {sendEmail} from '~/utils/email_engine/helpers.server'
 import {formatAddress} from '~/utils/event_address'
 import {getDomainUrl, QR_CODE_URL} from '~/utils/misc'
 

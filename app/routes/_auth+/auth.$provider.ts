@@ -12,7 +12,7 @@ import {
 	redirect,
 } from '@remix-run/node'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
-import {generateAuthenticationLink} from '~/utils/email_engine.server'
+import {generateAuthenticationLink} from '~/utils/email_engine/helpers.server'
 
 export async function loader({request}: LoaderFunctionArgs) {
 	await requireUser(request)

@@ -1,6 +1,6 @@
 import {task} from '@trigger.dev/sdk/v3'
 import {setAppsignalError} from '~/utils/appsignal.server'
-import {EmailEngineWebhookSchema} from '~/utils/email_engine.server'
+import {EmailEngineWebhookSchema} from '~/utils/email_engine/schemas'
 import {handleMessageBouncedWebhookTask} from './handle_message_bounced_webhook_task'
 import {handleMessageFailedWebhookTask} from './handle_message_failed_webhook_task'
 import {handleMessageNewEmailWebhookTask} from './handle_message_new_email_webhook_task'

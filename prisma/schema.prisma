@@ -117,7 +117,7 @@ model Verification {
 model Connection {
   id           String    @id @default(cuid())
   providerName String
-  providerId   String		 @unique
+  providerId   String    @unique
   accessToken  String    @unique
   refreshToken String?
   expiresAt    DateTime?
@@ -129,7 +129,7 @@ model Connection {
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   userId String
 
-	@@unique([providerName, providerId])
+  @@unique([providerName, providerId])
   @@unique([userId, providerName])
   @@index([userId])
 }
@@ -156,7 +156,7 @@ model EmailAccount {
 
 model Email {
   id            String      @id @default(cuid())
-  emailEngineId String      @unique
+  emailEngineId String
   uid           Int
   emailId       String      @unique
   threadId      String
@@ -178,6 +178,8 @@ model Email {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@unique([emailAccountId, emailEngineId])
 }
 
 model Url {
@@ -209,20 +211,20 @@ model ContactCustomField {
 }
 
 model Contact {
-  id              String  @id @default(cuid())
+  id              String       @id @default(cuid())
   email           String
-  firstName       String  @db.Citext
-  lastName        String  @db.Citext
+  firstName       String       @db.Citext
+  lastName        String       @db.Citext
   birthdate       String?
   description     String?
   phone           String?
   instagramHandle String?
-  client          Client  @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  client          Client       @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   clientId        String
   igsid           String?
   rating          Int?
-	crmId						String?
-	crmProvider			CrmProvider?
+  crmId           String?
+  crmProvider     CrmProvider?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -235,9 +237,9 @@ model Contact {
   contactTags                   ContactTag[]
   messages                      Message[]
 
-	@@unique([crmId])
+  @@unique([crmId])
   @@unique([igsid])
-	@@unique([crmId, crmProvider])
+  @@unique([crmId, crmProvider])
   @@unique([clientId, email])
   @@index([clientId, firstName])
   @@index([clientId, lastName])
@@ -568,7 +570,7 @@ model Guest {
   communications      Communication[]
   conversations       GuestConversation[]
   workshopAttendances WorkshopSessionAttendance[]
-	eventCheckIns       EventCheckIn[]
+  eventCheckIns       EventCheckIn[]
 
   @@unique([eventId, contactId])
 }
@@ -763,8 +765,8 @@ model Reaction {
 }
 
 enum CrmProvider {
-	SALESFORCE
-	HUBSPOT
+  SALESFORCE
+  HUBSPOT
 }
 
 enum Channel {
