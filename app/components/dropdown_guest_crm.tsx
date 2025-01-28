@@ -1,4 +1,5 @@
 import {UserAdd01Icon} from '@hugeicons/react'
+import { toast } from 'sonner'
 import {useFetcher, useLoaderData} from '@remix-run/react'
 import type {
 	ColumnDef,
@@ -61,7 +62,7 @@ function encodeQueryParams(queryParams?: Record<string, string>) {
 export function DropdownGuestCrm() {
 	const {connections, guests, eventId} =
 		useLoaderData<typeof loaderGuestRoute>()
-	const fetcherCampaigns = useFetcher<typeof loader>()
+	const fetcherCampaigns = useFetcher<typeof listUnifiedModules>()
 	const fetcherDataTable = useFetcher<typeof listUnifiedModules>()
 	const fetcherCRMcontact = useFetcher<typeof action>()
 	const isMobile = useIsMobile()
@@ -85,7 +86,7 @@ export function DropdownGuestCrm() {
 	)
 	const isBtnImportDisabled = useMemo(
 		() =>
-			!Object.keys(rowSelected).length || fetcherCRMcontact.state !== 'idle',
+			!Object.keys(rowSelected).length || fetcherCRMcontact.state !== 'idle' || fetcherDataTable.data?.status === 'error',
 		// eslint-disable-next-line
 		[rowSelected, fetcherCRMcontact],
 	)
@@ -100,10 +101,9 @@ export function DropdownGuestCrm() {
 							(table.getIsSomePageRowsSelected() && 'indeterminate')
 						}
 						onCheckedChange={() => {
-							if (!fetcherDataTable.data) return
-							if (Array.isArray(fetcherDataTable.data) === false) return
+							if (fetcherDataTable.data?.status === 'error') return;
 
-							const newRowSelected = fetcherDataTable.data.reduce(
+							const newRowSelected = fetcherDataTable.data?.list.reduce(
 								(prev, next, index) => {
 									const isRowInGuest = guests.some(
 										guest => guest.contact.crmId === next.id,
@@ -122,7 +122,7 @@ export function DropdownGuestCrm() {
 							} else if (table.getIsSomePageRowsSelected()) {
 								const rowsSelectionnablesLength =
 									pagination.pageSize -
-									fetcherDataTable.data.reduce(
+									fetcherDataTable.data.list.reduce(
 										(prev, next) =>
 											guests.findIndex(
 												guest => guest.contact.crmId === next.id,
@@ -220,8 +220,8 @@ export function DropdownGuestCrm() {
 		() => [
 			{
 				value: 'Campaigns',
-				childs: Array.isArray(fetcherCampaigns.data)
-					? fetcherCampaigns.data
+				childs: Array.isArray(fetcherCampaigns.data?.list)
+					? fetcherCampaigns.data?.list
 					: [],
 				unifiedModule: 'member',
 			},
@@ -261,10 +261,7 @@ export function DropdownGuestCrm() {
 	const onSubmitImport = (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault()
 
-		const list = fetcherDataTable.data as
-			| MarketingMember[]
-			| CrmLead[]
-			| CrmContact[]
+		const list = fetcherDataTable.data?.list
 		const crmData = Object.keys(rowSelected).map(index => {
 			const indexNumber = parseInt(index)
 
@@ -300,6 +297,12 @@ export function DropdownGuestCrm() {
 	}, [])
 
 	useEffect(() => {
+		if (fetcherDataTable.data?.status === 'error' && fetcherDataTable.state === 'idle') {
+			toast.error('Something wrong while fething datas.. Please try again or contact us');
+		}
+	}, [fetcherDataTable])
+
+	useEffect(() => {
 		if (!isDialogOpen || !dropdownContentActive.current) return
 
 		const offset = pagination.pageSize * pagination.pageIndex
@@ -330,8 +333,8 @@ export function DropdownGuestCrm() {
 						onSubmitted={fetcherCRMcontact.state !== 'idle'}
 						columns={columns}
 						data={
-							Array.isArray(fetcherDataTable.data)
-								? (fetcherDataTable.data as
+							Array.isArray(fetcherDataTable.data?.list)
+								? (fetcherDataTable.data?.list as
 										| MarketingMember[]
 										| CrmLead[]
 										| CrmContact[])
