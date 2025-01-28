@@ -2,11 +2,11 @@ import {Tick02Icon, UnfoldMoreIcon} from '@hugeicons/react'
 import {capitalCase} from 'change-case'
 import {useState} from 'react'
 import {cn} from '~/utils/misc'
-import NewValueForm from '../contact_custom_field_new_value'
-import {ErrorList} from '../forms'
-import {InputErrorWrapper} from '../input_error_wrapper'
-import {Spinner} from '../spinner'
-import {Button} from './button'
+import NewValueForm from './contact_custom_field_new_value'
+import {ErrorList} from './forms'
+import {InputErrorWrapper} from './input_error_wrapper'
+import {Spinner} from './spinner'
+import {Button} from './ui/button'
 import {
 	Command,
 	CommandEmpty,
@@ -14,12 +14,16 @@ import {
 	CommandInput,
 	CommandItem,
 	CommandList,
-} from './command'
-import {Label} from './label'
-import {Popover, PopoverContent, PopoverTrigger} from './popover'
+} from './ui/command'
+import {Label} from './ui/label'
+import {Popover, PopoverContent, PopoverTrigger} from './ui/popover'
 
-interface ComboboxProps {
-	inputProps: React.InputHTMLAttributes<HTMLInputElement> & {key: string}
+interface ComboboxSelectProps {
+	value: string | undefined
+	onValueChange: (value: string | undefined) => void
+	inputProps: React.InputHTMLAttributes<HTMLInputElement> & {
+		key: string | undefined
+	}
 	possibleValues: string[]
 	label?: string
 	loading?: boolean
@@ -27,17 +31,17 @@ interface ComboboxProps {
 	selectCustomFieldId?: string
 }
 
-export default function ComboboxField({
+export default function ComboboxSelect({
+	value,
+	onValueChange,
 	inputProps,
 	possibleValues,
 	label: externalLabel,
 	loading,
 	errors,
 	selectCustomFieldId,
-}: ComboboxProps) {
-	const [value, setValue] = useState<string | undefined>(
-		inputProps.defaultValue as string | undefined,
-	)
+}: ComboboxSelectProps) {
+	const [open, setOpen] = useState(false)
 	const [queryValue, setQueryValue] = useState('')
 	const filteredPossibleValues = possibleValues.filter(pv =>
 		pv.toLowerCase().includes(queryValue.toLowerCase()),
@@ -45,7 +49,7 @@ export default function ComboboxField({
 	const [newPossibleValues, setNewPossibleValues] = useState<string[]>([])
 	function addSetNewPossibleValue(newValue: string) {
 		setNewPossibleValues(prev => [...prev, newValue])
-		setValue(newValue)
+		onValueChange(newValue)
 	}
 
 	const label = externalLabel
@@ -57,12 +61,14 @@ export default function ComboboxField({
 		<>
 			<input {...inputProps} value={value} />
 			{label ? <Label>{label}</Label> : null}
-			<Popover>
+			<Popover open={open} onOpenChange={setOpen}>
 				<PopoverTrigger className="w-full mt-2" asChild>
 					<Button
+						type="button"
 						variant="default"
 						role="combobox"
 						className="flex h-9 w-full items-center justify-between whitespace-nowrap rounded-md border border-border bg-accent px-3 py-2 hover:text-primary text-sm shadow-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1"
+						onClick={() => setOpen(!open)}
 					>
 						{value ?? `Select the ${label}`}
 						{loading ? (
@@ -90,7 +96,9 @@ export default function ComboboxField({
 									<CommandItem
 										key={possibleValue}
 										value={possibleValue}
-										onSelect={() => setValue(possibleValue)}
+										onSelect={() => {
+											onValueChange(possibleValue)
+										}}
 									>
 										<Tick02Icon
 											className={cn(
@@ -105,7 +113,7 @@ export default function ComboboxField({
 									<CommandItem
 										key={newValue}
 										value={newValue}
-										onSelect={() => setValue(newValue)}
+										onSelect={() => onValueChange(newValue)}
 									>
 										<Tick02Icon
 											className={cn(

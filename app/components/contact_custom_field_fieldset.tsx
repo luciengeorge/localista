@@ -4,7 +4,6 @@ import {
 	useInputControl,
 	type FieldMetadata,
 } from '@conform-to/react'
-import {Tick02Icon, UnfoldMoreIcon} from '@hugeicons/react'
 import {CustomFieldDataType} from '@prisma/client'
 import {capitalCase} from 'change-case'
 import {useEffect, useState} from 'react'
@@ -15,22 +14,11 @@ import {type LoaderReturnType} from '~/routes/events+/$id+/guests+/$guestId+'
 import {getCustomFieldInputType} from '~/utils/custom_field/custom_field'
 import {type CustomFieldFormFieldSchema} from '~/utils/custom_field/schema'
 import {cn, currencies, isFieldHidden} from '~/utils/misc'
-import NewValueForm from './contact_custom_field_new_value'
+import ComboboxSelect from './combox_select'
 import {ComboboxField, ErrorList, Field} from './forms'
 import {InputErrorWrapper} from './input_error_wrapper'
 import {Label} from './label'
 import {PhoneInput} from './phone_input'
-import {Spinner} from './spinner'
-import {Button} from './ui/button'
-import {
-	Command,
-	CommandEmpty,
-	CommandGroup,
-	CommandInput,
-	CommandItem,
-	CommandList,
-} from './ui/command'
-import {Popover, PopoverContent, PopoverTrigger} from './ui/popover'
 
 interface ContactCustomFieldProps {
 	fieldMetaData: FieldMetadata<z.infer<typeof CustomFieldFormFieldSchema>>
@@ -65,21 +53,8 @@ export function ContactCustomFieldFieldset({
 	const datatypeControl = useInputControl(contactCustomField.datatype)
 	const valueControl = useInputControl(contactCustomField.value)
 
-	const [newPossibleValues, setNewPossibleValues] = useState<string[]>([])
-
-	function addNewValueToSelectOptions(newValue: string) {
-		setNewPossibleValues(prev => [...prev, newValue])
-		valueControl.change(newValue)
-	}
 	const customField = customFields?.find(
 		cf => cf.id === customFieldFieldset.id.initialValue,
-	)
-
-	const [selectQuery, setSelectQuery] = useState('')
-	const filteredPossibleValues = possibleValues.filter(
-		pv =>
-			pv.initialValue?.value &&
-			pv.initialValue?.value.toLowerCase().includes(selectQuery.toLowerCase()),
 	)
 
 	const capitalLabel = capitalCase(customFieldFieldset.name.initialValue ?? '')
@@ -134,113 +109,20 @@ export function ContactCustomFieldFieldset({
 			) : null}
 			{match(datatypeControl.value)
 				.with(CustomFieldDataType.SELECT, () => (
-					<>
-						<input
-							{...getInputProps(contactCustomField.value, {type: 'hidden'})}
-							key={contactCustomField.value.key}
-							value={contactCustomField.value.value}
-						/>
-						{possibleValues.map(possibleValue => {
-							const possibleValueField = possibleValue.getFieldset()
-							return (
-								<fieldset
-									{...getFieldsetProps(possibleValue)}
-									key={possibleValue.key}
-								>
-									<input
-										{...getInputProps(possibleValueField.value, {
-											type: 'hidden',
-										})}
-										key={possibleValueField.value.key}
-									/>
-								</fieldset>
-							)
+					<ComboboxSelect
+						value={valueControl.value}
+						onValueChange={valueControl.change}
+						inputProps={getInputProps(contactCustomField.value, {
+							type: 'hidden',
 						})}
-						<Label>{capitalLabel}</Label>
-						<Popover>
-							<PopoverTrigger className="w-full mt-2" asChild>
-								<Button
-									variant="default"
-									role="combobox"
-									className="flex h-9 w-full items-center justify-between whitespace-nowrap rounded-md border border-border bg-accent px-3 py-2 hover:text-primary text-sm shadow-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1"
-								>
-									{valueControl.value ?? `Select the ${capitalLabel}`}
-									{loading ? (
-										<Spinner active={true} className="size-4 text-primary" />
-									) : (
-										<UnfoldMoreIcon className="size-4 opacity-50" />
-									)}
-								</Button>
-							</PopoverTrigger>
-							<PopoverContent
-								className="!max-w-none w-[--radix-popover-trigger-width] max-h-[--radix-popover-content-available-height]"
-								align="start"
-							>
-								<Command shouldFilter={false} value={valueControl.value}>
-									<CommandInput
-										placeholder="Search for an option"
-										onValueChange={value => setSelectQuery(value)}
-									/>
-									<CommandList className="pb-0">
-										{filteredPossibleValues.length === 0 ? (
-											<CommandEmpty>No options found.</CommandEmpty>
-										) : null}
-										<CommandGroup>
-											{filteredPossibleValues.map(possibleValue => (
-												<CommandItem
-													key={possibleValue.key}
-													value={possibleValue.initialValue?.value}
-													onSelect={() =>
-														valueControl.change(
-															possibleValue.initialValue?.value,
-														)
-													}
-												>
-													<Tick02Icon
-														className={cn(
-															'mr-2 h-4 w-4',
-															valueControl.value ===
-																possibleValue.initialValue?.value
-																? 'opacity-100'
-																: 'opacity-0',
-														)}
-													/>
-													{possibleValue.initialValue?.value}
-												</CommandItem>
-											))}
-											{newPossibleValues.map(newValue => (
-												<CommandItem
-													key={newValue}
-													value={newValue}
-													onSelect={() => valueControl.change(newValue)}
-												>
-													<Tick02Icon
-														className={cn(
-															'mr-2 h-4 w-4',
-															valueControl.value === newValue
-																? 'opacity-100'
-																: 'opacity-0',
-														)}
-													/>
-													{capitalCase(newValue)}
-												</CommandItem>
-											))}
-											{customFieldFieldset.id.initialValue ? (
-												<NewValueForm
-													customFieldId={customFieldFieldset.id.initialValue}
-													announceNewValue={addNewValueToSelectOptions}
-												/>
-											) : null}
-										</CommandGroup>
-									</CommandList>
-								</Command>
-							</PopoverContent>
-						</Popover>
-
-						<InputErrorWrapper>
-							<ErrorList errors={contactCustomField.value.errors} />
-						</InputErrorWrapper>
-					</>
+						label={capitalLabel}
+						possibleValues={possibleValues
+							.map(pv => pv.initialValue?.value)
+							.filter(v => typeof v === 'string')}
+						errors={contactCustomField.value.errors}
+						loading={loading}
+						selectCustomFieldId={customFieldFieldset.id.initialValue}
+					/>
 				))
 				.with(CustomFieldDataType.PHONE, () => (
 					<div>
