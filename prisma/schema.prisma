@@ -474,6 +474,9 @@ model FormField {
   name  String
   label String
 
+  customFieldType CustomFieldDataType?
+  customFieldId String?
+
   base        Boolean @default(false)
   labelHidden Boolean @default(false)
   required    Boolean @default(true)

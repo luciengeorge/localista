@@ -1,11 +1,11 @@
 import {
 	closestCenter,
 	DndContext,
-	type DragEndEvent,
 	KeyboardSensor,
 	PointerSensor,
 	useSensor,
 	useSensors,
+	type DragEndEvent,
 } from '@dnd-kit/core'
 import {
 	SortableContext,
@@ -20,6 +20,7 @@ import {
 	PencilEdit01Icon,
 	PlusSignIcon,
 } from '@hugeicons/react'
+import {FieldType, type CustomField} from '@prisma/client'
 import {useQueryState} from 'nuqs'
 import {useEffect, useRef, useState} from 'react'
 import {
@@ -55,9 +56,11 @@ type FormType = NonNullable<LoaderReturnType['form']>
 export default function RegistrationFormBuilder({
 	form,
 	eventConfig,
+	customFields,
 }: {
 	form: FormType
 	eventConfig?: PreviewEventConfig | null
+	customFields: CustomField[]
 }) {
 	const sensors = useSensors(
 		useSensor(PointerSensor),
@@ -603,7 +606,11 @@ export default function RegistrationFormBuilder({
 						}}
 						formId={form.id}
 						formStepId={formStepId}
-						existingFieldNames={formFields.map(field => field.name)}
+						customFields={customFields}
+						existingCustomFieldIds={formFields
+							.filter(f => f.type === FieldType.CONTACTCUSTOM)
+							.map(field => field.customFieldId!)}
+						existingCoreFieldNames={formFields.map(field => field.name)}
 						field={formFields.find(field => field.id === editField)}
 					/>
 					<Dialog open={updateFormOpen} onOpenChange={setUpdateFormOpen}>

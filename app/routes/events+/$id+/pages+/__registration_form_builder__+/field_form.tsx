@@ -2,7 +2,7 @@ import {InformationCircleIcon} from '@hugeicons/react'
 import {useEffect, useRef} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
-import {ErrorList, Field, SwitchField} from '~/components/forms'
+import {Field, SwitchField} from '~/components/forms'
 import {Button} from '~/components/ui/button'
 import {Dialog, DialogContent, DialogTitle} from '~/components/ui/dialog'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
@@ -15,15 +15,12 @@ import {
 	useInputControl,
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {FieldType} from '@prisma/client'
-import {Label} from '~/components/label'
 import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from '~/components/ui/select'
+	type CustomField,
+	type CustomFieldDataType,
+	FieldType,
+} from '@prisma/client'
+import ComboboxSelect from '~/components/combox_select'
 import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
 import {FormFieldSchema} from '~/routes/api+/registration_forms+/$id.steps+/$stepId.fields'
 import {cn} from '~/utils/misc'
@@ -37,14 +34,18 @@ type FormFieldType = NonNullable<
 export default function FieldForm({
 	open,
 	setOpen,
-	existingFieldNames,
+	existingCoreFieldNames,
+	existingCustomFieldIds,
+	customFields,
 	formId,
 	formStepId,
 	field,
 }: {
 	open: boolean
 	setOpen: (open: boolean) => void
-	existingFieldNames: string[]
+	existingCoreFieldNames: string[]
+	existingCustomFieldIds: string[]
+	customFields: CustomField[]
 	formId: string
 	formStepId: string
 	field?: FormFieldType
@@ -54,9 +55,10 @@ export default function FieldForm({
 		label: string
 		placeholder: string
 		type: FieldType
+		customFieldType?: CustomFieldDataType
+		customFieldId?: string
 	}
 
-	// ? TODO move to a content file
 	const contactFields: ContactField[] = [
 		{
 			name: 'firstName',
@@ -102,9 +104,21 @@ export default function FieldForm({
 		},
 	]
 
-	const availableContactFields = contactFields.filter(
-		field => !existingFieldNames.includes(field.name),
-	)
+	const availableContactFields = [
+		...contactFields.filter(
+			field => !existingCoreFieldNames.includes(field.name),
+		),
+		...customFields
+			.filter(cf => !existingCustomFieldIds.includes(cf.id))
+			.map(cf => ({
+				name: cf.name,
+				label: cf.label,
+				placeholder: `Enter your ${cf.label}`,
+				type: FieldType.CONTACTCUSTOM,
+				customFieldType: cf.datatype,
+				customFieldId: cf.id,
+			})),
+	]
 
 	const [fieldForm, fieldFormFields] = useForm({
 		id: `new-field-form`,
@@ -179,7 +193,21 @@ export default function FieldForm({
 							value={typeControl.value}
 							{...getInputProps(fieldFormFields.type, {type: 'hidden'})}
 						/>
-						<div className="mb-4">
+						<ComboboxSelect
+							label="Field"
+							value={
+								availableContactFields.find(f => f.name === nameControl.value)
+									?.label
+							}
+							onValueChange={newLabel =>
+								nameControl.change(
+									availableContactFields.find(f => f.label === newLabel)?.name,
+								)
+							}
+							possibleValues={availableContactFields.map(f => f.label)}
+							inputProps={getInputProps(fieldFormFields.name, {type: 'hidden'})}
+						/>
+						{/* <div className="mb-4">
 							<Label htmlFor="name">Field</Label>
 							<div className="mt-2">
 								<Select
@@ -207,15 +235,25 @@ export default function FieldForm({
 										<SelectValue placeholder="Choose a field to add" />
 									</SelectTrigger>
 									<SelectContent>
-										{availableContactFields.map(field => (
-											<SelectItem
-												key={field.name}
-												value={field.name}
-												className="text-secondary-950 group"
-											>
-												{field.label}
-											</SelectItem>
-										))}
+										{availableContactFields.map(field => {
+											return field.type === FieldType.CONTACTCUSTOM ? (
+												<SelectItem
+													key={field.customFieldId}
+													value={`custom-${field.customFieldId}`}
+													className="text-secondary-950 group"
+												>
+													{field.label}
+												</SelectItem>
+											) : (
+												<SelectItem
+													key={field.name}
+													value={field.name}
+													className="text-secondary-950 group"
+												>
+													{field.label}
+												</SelectItem>
+											)
+										})}
 										{availableContactFields.length === 0 ? (
 											<p>No more fields left to add!</p>
 										) : null}
@@ -223,7 +261,7 @@ export default function FieldForm({
 								</Select>
 							</div>
 							<ErrorList errors={fieldFormFields.type.errors} />
-						</div>
+						</div> */}
 					</div>
 					<div className="flex gap-x-4 items-start">
 						<Field

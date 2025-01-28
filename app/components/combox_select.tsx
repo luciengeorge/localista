@@ -24,6 +24,7 @@ import {
 } from './ui/command'
 import {Label} from './ui/label'
 import {Popover, PopoverContent, PopoverTrigger} from './ui/popover'
+import {ScrollArea} from './ui/scroll-area'
 
 interface ComboboxSelectProps {
 	value: string | undefined
@@ -129,77 +130,81 @@ export default function ComboboxSelect({
 							placeholder="Search for an option"
 							onValueChange={value => setQueryValue(value)}
 						/>
-						<CommandList className="pb-0">
-							{filteredPossibleValues.length === 0 ? (
-								<CommandEmpty>No options found.</CommandEmpty>
-							) : null}
-							<CommandGroup>
-								{filteredPossibleValues.map(possibleValue => (
-									<div
-										key={possibleValue}
-										className="w-full flex items-center justify-between gap-x-3"
-									>
-										<CommandItem
-											value={possibleValue}
-											onSelect={() => {
-												onValueChange(possibleValue)
-												close()
-											}}
-											className="grow"
-										>
-											<Tick02Icon
-												className={cn(
-													'mr-2 h-4 w-4',
-													value === possibleValue ? 'opacity-100' : 'opacity-0',
-												)}
-											/>
-											{possibleValue}
-										</CommandItem>
-										<button
-											type="button"
-											onClick={() => removePossibleValue(possibleValue)}
-											className="text-muted hover:text-destructive"
-										>
-											<MultiplicationSignIcon className="size-4" />
-										</button>
-									</div>
-								))}
-								{newPossibleValues.map(newValue => (
-									<div
-										key={newValue}
-										className="w-full flex items-center justify-between gap-x-3"
-									>
-										<CommandItem
-											value={newValue}
-											onSelect={() => {
-												onValueChange(newValue)
-												close()
-											}}
-										>
-											<Tick02Icon
-												className={cn(
-													'mr-2 h-4 w-4',
-													value === newValue ? 'opacity-100' : 'opacity-0',
-												)}
-											/>
-											{capitalCase(newValue)}
-										</CommandItem>
-										<button
-											type="button"
-											onClick={() => removePossibleValue(newValue)}
-											className="text-muted hover:text-destructive"
-										>
-											<MultiplicationSignIcon className="size-4" />
-										</button>
-									</div>
-								))}
-								{selectCustomFieldId ? (
-									<NewValueForm
-										customFieldId={selectCustomFieldId}
-										announceNewValue={addSetNewPossibleValue}
-									/>
+						<CommandList className="pb-0 h-full">
+							<ScrollArea>
+								{filteredPossibleValues.length === 0 ? (
+									<CommandEmpty>No options found.</CommandEmpty>
 								) : null}
-							</CommandGroup>
+								<CommandGroup>
+									{filteredPossibleValues.map(possibleValue => (
+										<div
+											key={possibleValue}
+											className="w-full flex items-center justify-between gap-x-3"
+										>
+											<CommandItem
+												value={possibleValue}
+												onSelect={() => {
+													onValueChange(possibleValue)
+													close()
+												}}
+												className="grow"
+											>
+												<Tick02Icon
+													className={cn(
+														'mr-2 h-4 w-4',
+														value === possibleValue
+															? 'opacity-100'
+															: 'opacity-0',
+													)}
+												/>
+												{possibleValue}
+											</CommandItem>
+											<button
+												type="button"
+												onClick={() => removePossibleValue(possibleValue)}
+												className="text-muted hover:text-destructive"
+											>
+												<MultiplicationSignIcon className="size-4" />
+											</button>
+										</div>
+									))}
+									{newPossibleValues.map(newValue => (
+										<div
+											key={newValue}
+											className="w-full flex items-center justify-between gap-x-3"
+										>
+											<CommandItem
+												value={newValue}
+												onSelect={() => {
+													onValueChange(newValue)
+													close()
+												}}
+											>
+												<Tick02Icon
+													className={cn(
+														'mr-2 h-4 w-4',
+														value === newValue ? 'opacity-100' : 'opacity-0',
+													)}
+												/>
+												{capitalCase(newValue)}
+											</CommandItem>
+											<button
+												type="button"
+												onClick={() => removePossibleValue(newValue)}
+												className="text-muted hover:text-destructive"
+											>
+												<MultiplicationSignIcon className="size-4" />
+											</button>
+										</div>
+									))}
+									{selectCustomFieldId ? (
+										<NewValueForm
+											customFieldId={selectCustomFieldId}
+											announceNewValue={addSetNewPossibleValue}
+										/>
+									) : null}
+								</CommandGroup>
+							</ScrollArea>
 						</CommandList>
 					</Command>
 				</PopoverContent>

@@ -141,6 +141,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 									base: true,
 									labelHidden: true,
 									required: true,
+									customFieldId: true,
+									customFieldType: true,
 								},
 							},
 						},
@@ -151,6 +153,10 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 				},
 			},
 		},
+	})
+
+	const customFields = await prisma.customField.findMany({
+		where: {clientId},
 	})
 
 	invariantResponse(event, 'Event not found', {status: 404})
@@ -167,11 +173,12 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		where: {family: {in: recommendedFontNames}},
 	})
 
-	return {event, form: event.form, recommendedFonts}
+	return {event, form: event.form, customFields, recommendedFonts}
 }
 
 export default function ConfigBase() {
-	const {event, form, recommendedFonts} = useLoaderData<typeof loader>()
+	const {event, form, customFields, recommendedFonts} =
+		useLoaderData<typeof loader>()
 	const [eventConfig, setEventConfig] = useState(event.eventConfig)
 	const [previewEventConfig, setPreviewEventConfig] =
 		useState<PreviewEventConfig | null>(null)
@@ -344,7 +351,11 @@ export default function ConfigBase() {
 								<EyeIcon className="size-4" />
 							</Link>
 						</div>
-						<RegistrationFormBuilder form={form} eventConfig={eventConfig} />
+						<RegistrationFormBuilder
+							form={form}
+							eventConfig={eventConfig}
+							customFields={customFields}
+						/>
 					</div>
 				) : null}
 			</Tabs>
