@@ -1,5 +1,4 @@
 import {UserAdd01Icon} from '@hugeicons/react'
-import { toast } from 'sonner'
 import {useFetcher, useLoaderData} from '@remix-run/react'
 import type {
 	ColumnDef,
@@ -24,7 +23,7 @@ import {
 	useState,
 } from 'react'
 import {useIsMobile} from '~/hooks/use-mobile'
-import type {loader} from '~/routes/api+/oauth+/campaigns'
+import {toast} from 'sonner'
 import type {action} from '~/routes/api+/oauth+/contact'
 import type {loader as listUnifiedModules} from '~/routes/api+/oauth+/list.($module)'
 import type {loader as loaderGuestRoute} from '~/routes/events+/$id+/guests'
@@ -86,7 +85,9 @@ export function DropdownGuestCrm() {
 	)
 	const isBtnImportDisabled = useMemo(
 		() =>
-			!Object.keys(rowSelected).length || fetcherCRMcontact.state !== 'idle' || fetcherDataTable.data?.status === 'error',
+			!Object.keys(rowSelected).length ||
+			fetcherCRMcontact.state !== 'idle' ||
+			fetcherDataTable.data?.status === 'error',
 		// eslint-disable-next-line
 		[rowSelected, fetcherCRMcontact],
 	)
@@ -101,7 +102,7 @@ export function DropdownGuestCrm() {
 							(table.getIsSomePageRowsSelected() && 'indeterminate')
 						}
 						onCheckedChange={() => {
-							if (fetcherDataTable.data?.status === 'error') return;
+							if (fetcherDataTable.data?.status === 'error') return
 
 							const newRowSelected = fetcherDataTable.data?.list.reduce(
 								(prev, next, index) => {
@@ -297,8 +298,13 @@ export function DropdownGuestCrm() {
 	}, [])
 
 	useEffect(() => {
-		if (fetcherDataTable.data?.status === 'error' && fetcherDataTable.state === 'idle') {
-			toast.error('Something wrong while fething datas.. Please try again or contact us');
+		if (
+			fetcherDataTable.data?.status === 'error' &&
+			fetcherDataTable.state === 'idle'
+		) {
+			toast.error(
+				'Something wrong while fething datas.. Please try again or contact us',
+			)
 		}
 	}, [fetcherDataTable])
 
