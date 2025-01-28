@@ -10,8 +10,7 @@ import {useCallback, useState} from 'react'
 import {parsePhoneNumber} from 'react-phone-number-input'
 import {match} from 'ts-pattern'
 import {type action as createCustomTagAction} from '~/routes/api+/contacts+/$id.contactTags'
-import {serialize} from '~/routes/contacts'
-import {type EditableContact} from '~/routes/contacts+/__contact_form'
+import {type LoaderReturnType, serialize} from '~/routes/contacts'
 import {cn} from '~/utils/misc'
 import {ChannelForm} from './channel_form'
 import {ConfirmDeleteDialog} from './confirm_delete_dialog'
@@ -25,7 +24,11 @@ import {CustomField} from './custom_field'
 import {Button, buttonVariants} from './ui/button'
 import {TableCell, TableRow} from './ui/table'
 
-function useOptimisticTags({contact}: {contact: EditableContact}) {
+function useOptimisticTags({
+	contact,
+}: {
+	contact: LoaderReturnType['contacts'][number]
+}) {
 	const contactTags = contact.contactTags
 	const fetcher = useFetcher<typeof createCustomTagAction>({
 		key: `${TOGGLE_COLUMN_INTENT}-${contact.id}`,
@@ -45,7 +48,7 @@ export function ContactRow({
 	setSelectedContactIds,
 	query,
 }: {
-	contact: EditableContact
+	contact: LoaderReturnType['contacts'][number]
 	page?: number
 	visibleColumns: string[]
 	selectedContactIds: string[]

@@ -1,8 +1,8 @@
 import {FilterHorizontalIcon, ViewIcon, ViewOffIcon} from '@hugeicons/react'
 import {type CustomField} from '@prisma/client'
-import {Await, useFetcher} from '@remix-run/react'
+import {useFetcher} from '@remix-run/react'
 import {capitalCase} from 'change-case'
-import {Suspense, useCallback, useState} from 'react'
+import {useCallback, useState} from 'react'
 import {
 	TOGGLE_COLUMN_INTENT,
 	type action as contactsAction,
@@ -12,6 +12,7 @@ import {cn} from '~/utils/misc'
 import {ContactsBulkActions} from './contacts_bulk_actions'
 import {ContactsTable} from './contacts_table'
 import {CustomFieldFormDialog} from './custom_field_form_dialog'
+import {type PaginationProps} from './pagination'
 import {SearchForm} from './search_form'
 import {buttonVariants} from './ui/button'
 import {
@@ -22,15 +23,6 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from './ui/dropdown-menu'
-import {Skeleton} from './ui/skeleton'
-import {
-	Table,
-	TableBody,
-	TableCell,
-	TableHead,
-	TableHeader,
-	TableRow,
-} from './ui/table'
 
 export const CONTACT_IDS_KEY = 'ids[]'
 
@@ -57,10 +49,7 @@ export function Contacts({
 	hiddenColumns: Array<string>
 	columns: Array<string>
 	contacts: LoaderReturnType['contacts']
-	pagination: {
-		totalPages: number
-		currentPage: number
-	}
+	pagination: PaginationProps
 	visibleCustomFields: Array<
 		Pick<CustomField, 'id' | 'name' | 'label' | 'datatype'>
 	>
@@ -157,57 +146,18 @@ export function Contacts({
 					</DropdownMenu>
 				</div>
 			</div>
-			<Suspense
-				fallback={
-					<div className="mt-8 relative flex flex-col">
-						<div className="flow-root">
-							<div className="inline-block min-w-full align-middle table-wrapper">
-								<Table>
-									<TableHeader>
-										<TableRow>
-											<TableHead colSpan={visibleColumns.length}>
-												<Skeleton className="h-16 w-full" />
-											</TableHead>
-										</TableRow>
-									</TableHeader>
-									<TableBody>
-										{Array.from({
-											length: visibleColumns.length,
-										}).map((_, index) => (
-											<TableRow key={index}>
-												{Array.from({
-													length: visibleColumns.length,
-												}).map((_, index) => (
-													<TableCell key={index}>
-														<Skeleton className="h-9 w-full" />
-													</TableCell>
-												))}
-											</TableRow>
-										))}
-									</TableBody>
-								</Table>
-							</div>
-						</div>
-					</div>
-				}
+			<ContactsTable
+				visibleColumns={visibleColumns}
+				hiddenColumns={hiddenColumns}
+				contacts={contacts}
+				pagination={pagination}
+				visibleCustomFields={visibleCustomFields}
+				setCustomFieldDialogOpen={setCustomFieldDialogOpen}
+				selectedContactIds={selectedContactIds}
+				setSelectedContactIds={setSelectedContactIds}
 			>
-				<Await resolve={contacts}>
-					{contacts => (
-						<ContactsTable
-							visibleColumns={visibleColumns}
-							hiddenColumns={hiddenColumns}
-							contacts={contacts}
-							pagination={pagination}
-							visibleCustomFields={visibleCustomFields}
-							setCustomFieldDialogOpen={setCustomFieldDialogOpen}
-							selectedContactIds={selectedContactIds}
-							setSelectedContactIds={setSelectedContactIds}
-						>
-							{children}
-						</ContactsTable>
-					)}
-				</Await>
-			</Suspense>
+				{children}
+			</ContactsTable>
 
 			<CustomFieldFormDialog
 				open={customFieldDialogOpen}

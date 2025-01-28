@@ -403,11 +403,13 @@ export function getPages(totalPages: number, currentPage: number) {
 
 export function createPageLink(
 	searchParams: URLSearchParams,
-	options: Record<string, string>,
+	options: Record<string, string | undefined>,
 ) {
 	const params = new URLSearchParams(searchParams)
 	Object.entries(options).forEach(([key, value]) => {
-		params.set(key, value)
+		if (value) {
+			params.set(key, value)
+		}
 	})
 	return `?${params.toString()}`
 }

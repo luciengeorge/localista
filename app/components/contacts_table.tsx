@@ -7,7 +7,7 @@ import {type LoaderReturnType} from '~/routes/contacts'
 import {cn, computeNewIds, isEmpty} from '~/utils/misc'
 import {ContactHeader} from './contact_header'
 import {ContactRow} from './contact_row'
-import {Pagination} from './pagination'
+import {Pagination, type PaginationProps} from './pagination'
 import {Button} from './ui/button'
 import {Table, TableBody, TableHead, TableHeader, TableRow} from './ui/table'
 
@@ -35,11 +35,8 @@ export function ContactsTable({
 }: {
 	visibleColumns: Array<string>
 	hiddenColumns: Array<string>
-	contacts: Awaited<LoaderReturnType['contacts']>
-	pagination: {
-		totalPages: number
-		currentPage: number
-	}
+	contacts: LoaderReturnType['contacts']
+	pagination: PaginationProps
 	visibleCustomFields: Array<
 		Pick<CustomField, 'id' | 'name' | 'label' | 'datatype'>
 	>
@@ -157,7 +154,6 @@ export function ContactsTable({
 								<ContactRow
 									key={contact.id}
 									contact={contact}
-									page={pagination.currentPage}
 									visibleColumns={visibleColumns}
 									selectedContactIds={selectedContactIds}
 									setSelectedContactIds={setSelectedContactIds}
@@ -174,7 +170,10 @@ export function ContactsTable({
 						? `${selectedContactIds.length} contact${selectedContactIds.length === 1 ? '' : 's'} selected`
 						: null}
 				</span>
-				<Pagination pagination={pagination} base="/contacts" />
+				<Pagination
+					nextCursor={pagination.nextCursor}
+					previousCursor={pagination.previousCursor}
+				/>
 			</div>
 		</div>
 	)
