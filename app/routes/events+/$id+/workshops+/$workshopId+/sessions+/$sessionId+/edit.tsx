@@ -1,9 +1,4 @@
-import {
-	getFormProps,
-	getInputProps,
-	useForm,
-	useInputControl,
-} from '@conform-to/react'
+import {getFormProps, useForm, useInputControl} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
 import {Clock01Icon} from '@hugeicons/react'
@@ -252,12 +247,6 @@ export default function SessionEdit() {
 								wrapperProps={{
 									className: 'flex flex-row items-center gap-x-2',
 								}}
-								inputProps={{
-									...getInputProps(fields.plannedStartTime, {
-										type: 'hidden',
-									}),
-									defaultValue: plannedStartTime.value,
-								}}
 								calendarProps={{
 									mode: 'single',
 									selected: plannedStartTime.value
@@ -279,12 +268,6 @@ export default function SessionEdit() {
 								showClearButton
 								wrapperProps={{
 									className: 'flex flex-row items-center gap-x-2',
-								}}
-								inputProps={{
-									...getInputProps(fields.plannedEndTime, {
-										type: 'hidden',
-									}),
-									defaultValue: plannedEndTime.value,
 								}}
 								calendarProps={{
 									mode: 'single',

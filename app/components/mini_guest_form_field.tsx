@@ -161,11 +161,6 @@ export function MiniGuestFormField({
 						</div>
 					) : fieldType === 'date' ? (
 						<CalendarField
-							inputProps={{
-								name,
-								value: value as string | undefined,
-								type: 'hidden',
-							}}
 							calendarProps={{
 								mode: 'single',
 								selected: value ? new Date(value as string) : undefined,

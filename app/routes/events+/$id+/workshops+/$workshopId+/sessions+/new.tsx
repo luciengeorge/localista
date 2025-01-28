@@ -1,9 +1,4 @@
-import {
-	getFormProps,
-	getInputProps,
-	useForm,
-	useInputControl,
-} from '@conform-to/react'
+import {getFormProps, useForm, useInputControl} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
 import {Clock01Icon} from '@hugeicons/react'
@@ -279,13 +274,6 @@ export default function NewSessionRoute() {
 								className:
 									'grid grid-cols-subgrid col-span-full justify-start align-baseline gap-x-4',
 							}}
-							inputProps={{
-								...getInputProps(fields.plannedStartTime, {
-									type: 'hidden',
-								}),
-								value: plannedStartTimeControl.value,
-								onChange: e => plannedStartTimeControl.change(e.target.value),
-							}}
 							calendarProps={{
 								mode: 'single',
 								selected: plannedStartTimeControl.value
@@ -309,13 +297,6 @@ export default function NewSessionRoute() {
 							wrapperProps={{
 								className:
 									'grid grid-cols-subgrid col-span-full justify-start align-baseline gap-x-4',
-							}}
-							inputProps={{
-								...getInputProps(fields.plannedEndTime, {
-									type: 'hidden',
-								}),
-								value: plannedEndTimeControl.value,
-								onChange: e => plannedEndTimeControl.change(e.target.value),
 							}}
 							calendarProps={{
 								mode: 'single',

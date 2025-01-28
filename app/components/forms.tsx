@@ -644,7 +644,6 @@ interface CalendarFieldProps {
 		dateField: InputControlFieldProps<string>
 		timezone?: string
 	}
-	inputProps: React.InputHTMLAttributes<HTMLInputElement>
 	labelProps: React.LabelHTMLAttributes<HTMLLabelElement>
 	wrapperProps?: React.HTMLAttributes<HTMLDivElement>
 	errors?: ListOfErrors
@@ -654,7 +653,6 @@ interface CalendarFieldProps {
 
 export function CalendarField({
 	calendarProps,
-	inputProps,
 	labelProps,
 	wrapperProps,
 	showClearButton,
@@ -670,7 +668,6 @@ export function CalendarField({
 	return (
 		<div {...wrapperProps}>
 			<Label {...labelProps} />
-			<input {...inputProps} />
 			<Popover>
 				<div className="w-fit flex items-center gap-x-2 mt-2 mb-4">
 					<PopoverTrigger asChild>

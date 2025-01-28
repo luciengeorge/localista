@@ -670,10 +670,6 @@ export function EventForm({
 
 								<div className="grow grid grid-cols-[auto_1fr]">
 									<CalendarField
-										inputProps={{
-											...getInputProps(fields.startDate, {type: 'hidden'}),
-											defaultValue: startDate.value,
-										}}
 										calendarProps={{
 											mode: 'single',
 											selected: startDate.value
@@ -697,10 +693,6 @@ export function EventForm({
 									/>
 
 									<CalendarField
-										inputProps={{
-											...getInputProps(fields.endDate, {type: 'hidden'}),
-											defaultValue: endDate.value,
-										}}
 										calendarProps={{
 											mode: 'single',
 											selected: endDate.value
