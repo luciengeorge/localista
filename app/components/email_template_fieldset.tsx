@@ -23,6 +23,7 @@ import {
 	useCallback,
 	useEffect,
 	useMemo,
+	useRef,
 	useState,
 	type ReactElement,
 } from 'react'
@@ -30,7 +31,6 @@ import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {useSpinDelay} from 'spin-delay'
 import {match} from 'ts-pattern'
 import {type z} from 'zod'
-import {useHydrated} from '~/hooks/use_hydrated'
 import {type action as testEmailAction} from '~/routes/api+/emails+/test'
 import {
 	sampleData,
@@ -119,9 +119,8 @@ export function EmailTemplateFieldset({
 	const [previewText, setPreviewText] = useState(
 		fields.previewText.initialValue,
 	)
-	const hydrated = useHydrated()
 	const [previewHtml, setPreviewHtml] = useState<string>()
-	const [editor, setEditor] = useState<TiptapEditor>()
+	const editorRef = useRef<TiptapEditor>()
 	const sendTestEmail = useCallback(() => {
 		const formData = new FormData()
 		formData.append('csrf', csrfToken)
@@ -205,7 +204,7 @@ export function EmailTemplateFieldset({
 		// @ts-expect-error
 		maily.setVariableValues(variables)
 		maily.render().then(setPreviewHtml)
-	}, [variables, editor?.commands, rawBody.value])
+	}, [variables, rawBody.value])
 
 	return (
 		<div className="grow">
@@ -459,29 +458,29 @@ export function EmailTemplateFieldset({
 					errorWrapperClassName="!min-h-0 !p-0"
 				/>
 			</div>
-			{hydrated ? (
-				<Editor
-					contentJson={JSON.parse(
-						rawBody.value ?? JSON.stringify({type: 'doc', content: {}}),
-					)}
-					extensions={[DragHandle]}
-					onCreate={setEditor}
-					onUpdate={editor => {
-						body.change(editor?.getHTML() ?? '')
-						rawBody.change(JSON.stringify(editor?.getJSON() ?? {}))
-					}}
-					config={{
-						hasMenuBar: false,
-						wrapClassName:
-							'w-full min-h-20 [&>div]:h-full [&>div]:border-0 [&>div]:px-0',
-					}}
-					variables={Object.keys(variables).map(name => ({
-						name,
-						required: false,
-					}))}
-				/>
-			) : null}
-			{!editor ? <Skeleton className="w-full h-20 mt-4" /> : null}
+			<Editor
+				contentJson={JSON.parse(
+					rawBody.value ?? JSON.stringify({type: 'doc', content: {}}),
+				)}
+				extensions={[DragHandle]}
+				onCreate={editor => {
+					editorRef.current = editor
+				}}
+				onUpdate={editor => {
+					body.change(editor?.getHTML() ?? '')
+					rawBody.change(JSON.stringify(editor?.getJSON() ?? {}))
+				}}
+				config={{
+					hasMenuBar: false,
+					wrapClassName:
+						'w-full min-h-20 [&>div]:h-full [&>div]:border-0 [&>div]:px-0',
+				}}
+				variables={Object.keys(variables).map(name => ({
+					name,
+					required: false,
+				}))}
+			/>
+			{!editorRef.current ? <Skeleton className="w-full h-20 mt-4" /> : null}
 
 			<div className="mt-3 flex gap-3 justify-end">
 				{emailAccount?.id ? (
