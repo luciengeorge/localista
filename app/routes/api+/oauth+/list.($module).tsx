@@ -15,25 +15,28 @@ import {
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {unified} from '~/utils/unified.server'
+import {sendAppsignalError} from '~/utils/appsignal.server'
 
 export async function loader({request, params}: LoaderFunctionArgs) {
+	let connection;
+	
 	try {
 		const {user} = await requireUser(request)
-		const connection = await prisma.connection.findFirstOrThrow({
+		connection = await prisma.connection.findFirstOrThrow({
 			where: {
 				userId: user.id,
 				providerName: {in: [SALESFORCE_PROVIDER_NAME, HUBSPOT_PROVIDER_NAME]},
 			},
-			select: {providerId: true, providerName: true},
+			select: {providerId: true, providerName: true, id: true},
 		})
 		const result: {
 			status: 'success' | 'error'
-			list?: Array<
-				MarketingList | CrmEvent | MarketingMember | CrmLead | CrmDeal
-			>
+			code: number
+			list?: MarketingList[] | CrmEvent[] | MarketingMember[] | CrmLead[] | CrmDeal[]
 			message?: string
 		} = {
 			status: 'success',
+			code: 200,
 		}
 		const url = new URL(request.url)
 		const queryParams = new Map()
@@ -95,32 +98,38 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		}
 
 		if (result.status === 'error') {
-			return data(result, {status: 400})
+			return data({ ...result, code: 400} as const, {status: 400})
 		}
 
 		return result
 	} catch (error: Error | PrismaClientKnownRequestError | unknown | SDKError) {
-		let message
-
 		if (error instanceof SDKError) {
-			message = JSON.parse(error.body)?.message
+			const unifiedErrorObject = JSON.parse(error.body)
+
+			if (unifiedErrorObject.statusCode === 404) {
+				if (connection) {
+					await prisma.connection.delete({
+						where: {
+							id: connection.id,
+						},
+					});
+				}
+			}
+			
+			unifiedErrorObject.statusCode >= 500 && sendAppsignalError(error);
+			return data({code: unifiedErrorObject.statusCode, message: unifiedErrorObject.message, status: 'error'} as const, {status: 500});
 		}
 
-		if (
-			error instanceof Error ||
-			error instanceof PrismaClientKnownRequestError
-		) {
-			message = error.message
-		}
-
+	  sendAppsignalError(error)
 		return data(
 			{
 				status: 'error',
+				code: 500,
 				message:
-					process.env.NODE_ENV === 'development'
-						? message
+					process.env.NODE_ENV === 'development' && (error instanceof Error || error instanceof PrismaClientKnownRequestError)
+						? error.message 
 						: 'Oups.. Something wrong, please try again or contact us',
-			},
+			} as const,
 			{
 				status: 500,
 			},

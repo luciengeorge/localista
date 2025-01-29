@@ -1,13 +1,14 @@
-import {PrismaClientKnownRequestError} from '@prisma/client/runtime/library'
-import {redirect, type ActionFunctionArgs} from '@remix-run/node'
-import {z} from 'zod'
+import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library'
+import { redirect, type ActionFunctionArgs } from '@remix-run/node'
+import { z } from 'zod'
 import {
 	HUBSPOT_PROVIDER_NAME,
 	SALESFORCE_PROVIDER_NAME,
 } from '~/components/provider_connection_form'
-import {requireUser} from '~/utils/auth.server'
-import {redirectWithToast} from '~/utils/cookies/toast.server.ts'
-import {prisma} from '~/utils/db.server.ts'
+import { requireUser } from '~/utils/auth.server'
+import {sendAppsignalError} from '~/utils/appsignal.server'
+import { redirectWithToast } from '~/utils/cookies/toast.server.ts'
+import { prisma } from '~/utils/db.server.ts'
 
 export const ContactZodSchema = z.array(
 	z.object({
@@ -20,11 +21,10 @@ export const ContactZodSchema = z.array(
 )
 export type Contact = z.infer<typeof ContactZodSchema>
 
-export async function action({request}: ActionFunctionArgs) {
+export async function action({ request }: ActionFunctionArgs) {
 	try {
-		const {client} = await requireUser(request)
+		const { client } = await requireUser(request)
 		const body = await request.json()
-		console.log(body)
 		ContactZodSchema.parse(body.crmData)
 
 		await prisma.$transaction(async prisma => {
@@ -34,12 +34,13 @@ export async function action({request}: ActionFunctionArgs) {
 						where: {
 							clientId_email: {
 								clientId: client.id,
-								email: item.email,
+								email: item.email.toLowerCase().trim(),
 							},
 						},
 						create: {
 							...item,
 							clientId: client.id,
+							email: item.email.toLowerCase().trim(),
 							crmProvider: item.crmProvider.toUpperCase() as
 								| 'SALESFORCE'
 								| 'HUBSPOT',
@@ -52,6 +53,7 @@ export async function action({request}: ActionFunctionArgs) {
 						update: {
 							...item,
 							clientId: client.id,
+							email: item.email.toLowerCase().trim(),
 							crmProvider: item.crmProvider.toUpperCase() as
 								| 'SALESFORCE'
 								| 'HUBSPOT',
@@ -68,6 +70,7 @@ export async function action({request}: ActionFunctionArgs) {
 
 		return redirect(`/events/${body.eventId}/guests`)
 	} catch (error: Error | PrismaClientKnownRequestError | any) {
+	  sendAppsignalError(error)
 		const redirectUrl = new URL(request.headers.get('referer') || '')
 		return await redirectWithToast(redirectUrl.pathname, {
 			status: 'error',

@@ -11,6 +11,7 @@ import {redirectWithToast} from '~/utils/cookies/toast.server.ts'
 import {prisma} from '~/utils/db.server.ts'
 import {validatePostRequest} from '~/utils/forms.server'
 import {unified} from '~/utils/unified.server'
+import {sendAppsignalError} from '~/utils/appsignal.server'
 
 async function redirectWithErrorToast(
 	error: Error | PrismaClientKnownRequestError | SDKError,
@@ -190,6 +191,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 			err = new Error(message)
 		}
 
+    sendAppsignalError(error)
 		return redirectWithErrorToast(err)
 	}
 }
