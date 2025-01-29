@@ -166,6 +166,9 @@ export function ContactCustomFieldFieldset({
 						loading={loading}
 						errors={contactCustomField.value.errors}
 						onNewOption={createPossibleValue}
+						onOptionRemove={async (value: string) => {
+							await removePossibleValue(value)
+						}}
 					/>
 				))
 				.with(CustomFieldDataType.PHONE, () => (

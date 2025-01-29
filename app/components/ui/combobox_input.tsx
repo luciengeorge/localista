@@ -40,7 +40,8 @@ interface BaseComboBoxProps {
 	label?: string
 	loading?: boolean
 	errors?: string[]
-	onNewOption?: (newOtion: string) => Promise<void>
+	onNewOption?: (optionValue: string) => Promise<void>
+	onOptionRemove?: (optionValue: string) => Promise<void>
 }
 
 interface ControlledComboBoxProps extends BaseComboBoxProps {
@@ -63,12 +64,14 @@ export default function ComboBoxInput({
 	setOpen: externalSetOpen,
 	value: externalValue,
 	onValueChange: externalSetValue,
-	options,
+	options: externalOptions,
 	label: externalLabel,
 	loading,
 	errors,
 	onNewOption,
+	onOptionRemove,
 }: ComboBoxProps) {
+	const [options, setOptions] = useState(externalOptions)
 	const [newOptions, setNewOptions] = useState<ComboBoxOption[]>([])
 	const [newOptionFormOpen, setNewOptionFormOpen] = useState(false)
 	const newOptionInputRef = useRef<HTMLInputElement | null>(null)
@@ -88,6 +91,31 @@ export default function ComboBoxInput({
 				setNewOptions(localNewOptions)
 			}
 			setNewOptionSubmitting(false)
+		}
+	}
+
+	async function handleRemoveOption(optionValue: string) {
+		if (onOptionRemove && optionValue) {
+			const localOptions = [...options]
+			const localNewOptions = [...newOptions]
+			const optionIndex = localOptions.findIndex(
+				option => option.value === optionValue,
+			)
+			const newOptionIndex = localNewOptions.findIndex(
+				option => option.value === optionValue,
+			)
+			try {
+				await onOptionRemove(optionValue)
+				if (optionIndex !== -1) {
+					localOptions.splice(optionIndex, 1)
+					setOptions(localOptions)
+				} else if (newOptionIndex !== -1) {
+					localNewOptions.splice(newOptionIndex, 1)
+					setNewOptions(localNewOptions)
+				}
+			} catch (err) {
+				setNewOptions(localNewOptions)
+			}
 		}
 	}
 
@@ -256,6 +284,17 @@ export default function ComboBoxInput({
 																/>
 																{option.value}
 															</CommandItem>
+															{onOptionRemove ? (
+																<button
+																	type="button"
+																	onClick={() =>
+																		handleRemoveOption(option.value)
+																	}
+																	className="text-muted hover:text-destructive"
+																>
+																	<MultiplicationSignIcon className="size-4" />
+																</button>
+															) : null}
 														</div>
 													))}
 													{group === 'Ungrouped' ? <NewValueForm /> : null}
@@ -287,6 +326,15 @@ export default function ComboBoxInput({
 													/>
 													{option.value}
 												</CommandItem>
+												{onOptionRemove ? (
+													<button
+														type="button"
+														onClick={() => handleRemoveOption(option.value)}
+														className="text-muted hover:text-destructive"
+													>
+														<MultiplicationSignIcon className="size-4" />
+													</button>
+												) : null}
 											</div>
 										))}
 										<NewValueForm />
@@ -300,11 +348,3 @@ export default function ComboBoxInput({
 		</div>
 	)
 }
-
-// <button
-// type="button"
-// onClick={() => removePossibleValue(possibleValue)}
-// className="text-muted hover:text-destructive"
-// >
-// <MultiplicationSignIcon className="size-4" />
-// </button>
