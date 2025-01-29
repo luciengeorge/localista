@@ -31,6 +31,7 @@ import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {useSpinDelay} from 'spin-delay'
 import {match} from 'ts-pattern'
 import {type z} from 'zod'
+import {useHydrated} from '~/hooks/use_hydrated'
 import {type action as testEmailAction} from '~/routes/api+/emails+/test'
 import {
 	sampleData,
@@ -96,6 +97,7 @@ export function EmailTemplateFieldset({
 	)
 	const [previewHtml, setPreviewHtml] = useState<string>()
 	const editorRef = useRef<TiptapEditor>()
+	const isHydrated = useHydrated()
 
 	const body = useInputControl(fields.body)
 	const rawBody = useInputControl(fields.rawBody)
@@ -319,33 +321,37 @@ export function EmailTemplateFieldset({
 								</div>
 							</>
 						))
-						.with(Relativeness.ON, () => (
-							<>
-								<CalendarField
-									inputProps={{
-										...getInputProps(fields.sendAt, {type: 'hidden'}),
-										defaultValue: sendAt.value,
-									}}
-									calendarProps={{
-										mode: 'single',
-										selected: sendAt.value
-											? toZonedTime(new Date(sendAt.value), event.timezone)
-											: undefined,
-										onSelect: date => {
-											onSelectedDate(date, sendAt)
-										},
-										dateField: sendAt,
-										timezone: event.timezone,
-									}}
-									labelProps={{
-										htmlFor: fields.sendAt.id,
-									}}
-								/>
-								<span className="h-9 flex items-center mt-2 text-muted-foreground">
-									{event.timezone}
-								</span>
-							</>
-						))
+						.with(Relativeness.ON, () =>
+							isHydrated ? (
+								<>
+									<CalendarField
+										inputProps={{
+											...getInputProps(fields.sendAt, {type: 'hidden'}),
+											defaultValue: sendAt.value,
+										}}
+										calendarProps={{
+											mode: 'single',
+											selected: sendAt.value
+												? toZonedTime(new Date(sendAt.value), event.timezone)
+												: undefined,
+											onSelect: date => {
+												onSelectedDate(date, sendAt)
+											},
+											dateField: sendAt,
+											timezone: event.timezone,
+										}}
+										labelProps={{
+											htmlFor: fields.sendAt.id,
+										}}
+									/>
+									<span className="h-9 flex items-center mt-2 text-muted-foreground">
+										{event.timezone}
+									</span>
+								</>
+							) : (
+								<Skeleton className="w-40 h-9 mt-2" />
+							),
+						)
 						.otherwise(() => null)}
 				</div>
 				{relativeness.value === Relativeness.ON && fields.sendAt.errors ? (
