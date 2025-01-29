@@ -53,6 +53,7 @@ import {
 	MenubarSubTrigger,
 	MenubarTrigger,
 } from './ui/menubar'
+import { cn } from '~/utils/misc'
 
 function encodeQueryParams(queryParams?: Record<string, string>) {
 	return queryParams ? new URLSearchParams(queryParams).toString() : ''
@@ -83,6 +84,7 @@ export function DropdownGuestCrm() {
 		// eslint-disable-next-line
 		[fetcherCampaigns],
 	)
+	const isBtnDisabled = useMemo(() => isLoading || !connections || fetcherCampaigns.data?.status === 'error', [fetcherCampaigns, connections, isLoading])
 	const isBtnImportDisabled = useMemo(
 		() =>
 			!Object.keys(rowSelected).length ||
@@ -123,7 +125,7 @@ export function DropdownGuestCrm() {
 							} else if (table.getIsSomePageRowsSelected()) {
 								const rowsSelectionnablesLength =
 									pagination.pageSize -
-									fetcherDataTable.data.list.reduce(
+									fetcherDataTable.data?.list.reduce(
 										(prev, next) =>
 											guests.findIndex(
 												guest => guest.contact.crmId === next.id,

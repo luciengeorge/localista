@@ -1,18 +1,19 @@
-import {invariantResponse} from '@epic-web/invariant'
-import {PrismaClientKnownRequestError} from '@prisma/client/runtime/library'
+import { invariantResponse } from '@epic-web/invariant'
+import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library'
 import {
 	redirect,
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
 } from '@remix-run/node'
-import {requireUser} from '~/utils/auth.server'
-import {redirectWithToast} from '~/utils/cookies/toast.server.ts'
-import {prisma} from '~/utils/db.server.ts'
-import {validatePostRequest} from '~/utils/forms.server'
-import {unified} from '~/utils/unified.server'
+import { SDKError } from '@unified-api/typescript-sdk/sdk/models/errors/sdkerror'
+import { requireUser } from '~/utils/auth.server'
+import { redirectWithToast } from '~/utils/cookies/toast.server.ts'
+import { prisma } from '~/utils/db.server.ts'
+import { validatePostRequest } from '~/utils/forms.server'
+import { unified } from '~/utils/unified.server'
 
 async function redirectWithErrorToast(
-	error: Error | PrismaClientKnownRequestError,
+	error: Error | PrismaClientKnownRequestError | SDKError,
 ) {
 	return await redirectWithToast('/settings/integrations', {
 		status: 'error',
@@ -24,11 +25,11 @@ async function redirectWithErrorToast(
 	})
 }
 
-export async function loader({request, params}: LoaderFunctionArgs) {
+export async function loader({ request, params }: LoaderFunctionArgs) {
 	let newConnection
 
 	try {
-		const {user} = await requireUser(request)
+		const { user } = await requireUser(request)
 		const url = new URL(request.url)
 
 		if (url.searchParams.has('id') && url.searchParams.has('state')) {
@@ -55,7 +56,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			}
 
 			await prisma.connection.upsert({
-				where: {providerId: newConnection?.id || ''},
+				where: { providerId: newConnection?.id || '' },
 				create: prismaData,
 				update: prismaData,
 			})
@@ -68,7 +69,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		}
 
 		return redirect('/settings/integrations')
-	} catch (error: Error | PrismaClientKnownRequestError | unknown) {
+	} catch (error: Error | PrismaClientKnownRequestError | SDKError | unknown) {
 		if (newConnection) {
 			await unified.connection.removeUnifiedConnection({
 				id: newConnection.id || '',
@@ -77,78 +78,105 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 
 		if (
 			error instanceof Error ||
-			error instanceof PrismaClientKnownRequestError
+			error instanceof PrismaClientKnownRequestError ||
+			error instanceof SDKError
 		) {
+			if (error instanceof SDKError) {
+				error.message = JSON.parse(error.body)?.message
+			}
+
+			error.message = process.env.NODE_ENV === 'development' ? error.message : 'Oups.. Something wrong happened please try again or contact us'
 			return redirectWithErrorToast(error)
 		}
 	}
 }
 
-export async function action({request, params}: ActionFunctionArgs) {
-	invariantResponse(params.provider, 'Provider should be defined')
+export async function action({ request, params }: ActionFunctionArgs) {
+	try {
+		invariantResponse(params.provider, 'Provider should be defined')
 
-	const {user} = await requireUser(request)
-	const formData = await validatePostRequest(request)
+		const { user } = await requireUser(request)
+		const formData = await validatePostRequest(request)
 
-	invariantResponse(
-		formData.get('intent') === 'delete' || formData.get('intent') === 'post',
-		'Intent must be either delete or post',
-	)
+		invariantResponse(
+			formData.get('intent') === 'delete' || formData.get('intent') === 'post',
+			'Intent must be either delete or post',
+		)
 
-	switch (formData.get('intent')) {
-		case 'post':
-			return redirect(
-				await unified.auth.getUnifiedIntegrationAuth({
-					integrationType: params.provider,
-					workspaceId: process.env.UNIFIED_WORKSPACE_ID,
-					successRedirect: `${process.env.DOMAIN}/api/oauth/${params.provider}`,
-					failureRedirect: `${process.env.DOMAIN}/settings/integrations`,
-					externalXref: user.id,
-					env:
-						process.env.NODE_ENV === 'development' ? 'Sandbox' : 'Production',
-					state: Buffer.from(
-						JSON.stringify({
-							user_id: user.id,
-							timestamp: Date.now(),
-						}),
-					).toString('base64'),
-				}),
-			)
-		case 'delete': {
-			const idQueryParams = new URL(request.url).searchParams.get('id')
-			invariantResponse(idQueryParams, 'Id query params should be defined')
-
-			const connection = await prisma.connection.findUniqueOrThrow({
-				where: {
-					userId_providerName: {
-						userId: user.id,
-						providerName: params.provider,
-					},
-				},
-			})
-
-			if (connection.id !== idQueryParams) {
-				return redirectWithErrorToast(
-					new Error('cannot log out from this session'),
+		switch (formData.get('intent')) {
+			case 'post':
+				return redirect(
+					await unified.auth.getUnifiedIntegrationAuth({
+						integrationType: params.provider,
+						workspaceId: process.env.UNIFIED_WORKSPACE_ID,
+						successRedirect: `${process.env.DOMAIN}/api/oauth/${params.provider}`,
+						failureRedirect: `${process.env.DOMAIN}/settings/integrations`,
+						externalXref: user.id,
+						env:
+							process.env.NODE_ENV === 'development' ? 'Sandbox' : 'Production',
+						state: Buffer.from(
+							JSON.stringify({
+								user_id: user.id,
+								timestamp: Date.now(),
+							}),
+						).toString('base64'),
+					}),
 				)
+			case 'delete': {
+				const idQueryParams = new URL(request.url).searchParams.get('id')
+				invariantResponse(idQueryParams, 'Id query params should be defined')
+
+				const connection = await prisma.connection.findUniqueOrThrow({
+					where: {
+						userId_providerName: {
+							userId: user.id,
+							providerName: params.provider,
+						},
+					},
+				})
+
+				if (connection.id !== idQueryParams) {
+					return redirectWithErrorToast(
+						new Error('cannot log out from this session'),
+					)
+				}
+
+				await prisma.connection.delete({
+					where: {
+						id: connection.id,
+					},
+				})
+				await unified.connection.removeUnifiedConnection({
+					id: connection.providerId,
+				})
+
+				return await redirectWithToast('/settings/integrations', {
+					title: 'Success',
+					status: 'success',
+					description: `Successfully log out from ${params.provider}`,
+				})
 			}
-
-			await prisma.connection.delete({
-				where: {
-					id: connection.id,
-				},
-			})
-			await unified.connection.removeUnifiedConnection({
-				id: connection.providerId,
-			})
-
-			return await redirectWithToast('/settings/integrations', {
-				title: 'Success',
-				status: 'success',
-				description: `Successfully log out from ${params.provider}`,
-			})
+			default:
+				return redirect('/settings/integrations')
 		}
-		default:
-			return redirect('/settings/integrations')
+	} catch (error: Error | PrismaClientKnownRequestError | SDKError | Response | any) {
+		const message = 'Oups.. Something wrong happened please try again or contact us';
+		let err: Error | PrismaClientKnownRequestError | SDKError | Response = error;
+
+		if (err instanceof Error || err instanceof PrismaClientKnownRequestError) {
+			err.message = process.env.NODE_ENV === 'development' ? err.message : message 
+		}
+		
+		if (err instanceof SDKError) {
+			if (err.body) {
+				err.message = process.env.NODE_ENV === 'development' ? JSON.parse(err.body)?.message : message
+			}
+		}
+
+		if (err instanceof Response) {
+			err = new Error(message);
+		}
+
+		return redirectWithErrorToast(err)
 	}
 }
