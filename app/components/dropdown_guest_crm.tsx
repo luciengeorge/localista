@@ -1,21 +1,20 @@
 import {UserAdd01Icon} from '@hugeicons/react'
 import {Link, useFetcher, useLoaderData} from '@remix-run/react'
->>>>>>> d5e2411 (style: format prettier)
 import type {
 	ColumnDef,
 	PaginationState,
 	RowSelectionState,
 	VisibilityState,
 } from '@tanstack/react-table'
-import {
+import type {
+	CrmContact,
+	CrmEmail,
+	CrmLead,
+	CrmTelephone,
 	MarketingList,
-	type CrmContact,
-	type CrmEmail,
-	type CrmLead,
-	type CrmTelephone,
-	type MarketingMember,
+	MarketingMember,
 } from '@unified-api/typescript-sdk/sdk/models/shared'
-import { Loader2 } from 'lucide-react'
+import {Loader2} from 'lucide-react'
 import {
 	useCallback,
 	useEffect,
@@ -24,16 +23,16 @@ import {
 	useState,
 	type FormEvent,
 } from 'react'
-import { useIsMobile } from '~/hooks/use-mobile'
-import { toast } from 'sonner'
-import type { action } from '~/routes/api+/oauth+/contact'
-import type { loader as listUnifiedModules } from '~/routes/api+/oauth+/list.($module)'
-import type { loader as loaderGuestRoute } from '~/routes/events+/$id+/guests'
-import { cn } from '~/utils/misc'
-import { Checkbox } from './checkbox'
-import { CellHeaderSortable, CellRowWithTooltip, DataTable } from './data_table'
-import { Badge } from './ui/badge'
-import { Button } from './ui/button'
+import {toast} from 'sonner'
+import {useIsMobile} from '~/hooks/use-mobile'
+import type {action} from '~/routes/api+/oauth+/contact'
+import type {loader as listUnifiedModules} from '~/routes/api+/oauth+/list.($module)'
+import type {loader as loaderGuestRoute} from '~/routes/events+/$id+/guests'
+import {cn} from '~/utils/misc'
+import {Checkbox} from './checkbox'
+import {CellHeaderSortable, CellRowWithTooltip, DataTable} from './data_table'
+import {Badge} from './ui/badge'
+import {Button} from './ui/button'
 import {
 	Dialog,
 	DialogContent,
@@ -62,7 +61,7 @@ function encodeQueryParams(queryParams?: Record<string, string>) {
 }
 
 export function DropdownGuestCrm() {
-	const { connections, guests, eventId } =
+	const {connections, guests, eventId} =
 		useLoaderData<typeof loaderGuestRoute>()
 	const fetcherCampaigns = useFetcher<typeof listUnifiedModules>()
 	const fetcherDataTable = useFetcher<typeof listUnifiedModules>()
@@ -104,7 +103,7 @@ export function DropdownGuestCrm() {
 		() => [
 			{
 				id: 'select',
-				header: ({ table }) => (
+				header: ({table}) => (
 					<Checkbox
 						checked={
 							table.getIsAllPageRowsSelected() ||
@@ -157,7 +156,7 @@ export function DropdownGuestCrm() {
 						aria-label="Select all"
 					/>
 				),
-				cell: ({ row }) => {
+				cell: ({row}) => {
 					const isAlreadyImported = guests.some(
 						guest => row.original.id === guest.contact.crmId,
 					)
@@ -180,10 +179,10 @@ export function DropdownGuestCrm() {
 				sortingFn: 'basic',
 				enableHiding: false,
 				enablePinning: false,
-				header: ({ column }) => (
+				header: ({column}) => (
 					<CellHeaderSortable column={column} title="Status" />
 				),
-				cell: ({ getValue }) => (
+				cell: ({getValue}) => (
 					<Badge variant={getValue() ? 'success' : 'secondary'}>
 						{getValue() ? 'Added' : 'Not added'}
 					</Badge>
@@ -193,16 +192,16 @@ export function DropdownGuestCrm() {
 				accessorKey: 'name',
 				enableSorting: true,
 				sortingFn: 'text',
-				header: ({ column }) => (
+				header: ({column}) => (
 					<CellHeaderSortable column={column} title={column.id} />
 				),
-				cell: ({ getValue }) => getValue(),
+				cell: ({getValue}) => getValue(),
 			},
 			{
 				id: 'emails',
 				accessorFn: row => row.emails,
-				header: ({ column }) => <div className="capitalize">{column.id}</div>,
-				cell: ({ getValue }) => (
+				header: ({column}) => <div className="capitalize">{column.id}</div>,
+				cell: ({getValue}) => (
 					<CellRowWithTooltip
 						values={(getValue() as CrmEmail[]).map(mailList => {
 							if (mailList.email) return mailList.email
@@ -214,8 +213,8 @@ export function DropdownGuestCrm() {
 			{
 				accessorKey: 'telephones',
 				accessorFn: row => ('telephones' in row ? row.telephones : []),
-				header: ({ column }) => <div className="capitalize">{column.id}</div>,
-				cell: ({ getValue }) => (
+				header: ({column}) => <div className="capitalize">{column.id}</div>,
+				cell: ({getValue}) => (
 					<CellRowWithTooltip
 						values={(getValue() as CrmTelephone[]).map(
 							phoneList => phoneList.telephone,
@@ -262,7 +261,7 @@ export function DropdownGuestCrm() {
 					dropdownContent[index].unifiedModule === 'member' ? false : true,
 			})
 			setIsDialogOpen(true)
-			dropdownContentActive.current = { index, queryParams }
+			dropdownContentActive.current = {index, queryParams}
 			fetcherDataTable.load(
 				`/api/oauth/list/${dropdownContent[index].unifiedModule}?${encodeQueryParams(queryParams)}`,
 			)
@@ -272,7 +271,7 @@ export function DropdownGuestCrm() {
 	)
 	const onDialogUpdate = (value: boolean) => {
 		setIsDialogOpen(value)
-		setPagination({ pageSize: pagination.pageSize, pageIndex: 0 })
+		setPagination({pageSize: pagination.pageSize, pageIndex: 0})
 		dropdownContentActive.current = null
 	}
 	const onSubmitImport = (event: FormEvent<HTMLFormElement>) => {
@@ -350,9 +349,9 @@ export function DropdownGuestCrm() {
 		const offset = pagination.pageSize * pagination.pageIndex
 		const queryParams = dropdownContentActive.current.queryParams
 			? encodeQueryParams({
-				...dropdownContentActive.current.queryParams,
-				offset: offset.toString(),
-			})
+					...dropdownContentActive.current.queryParams,
+					offset: offset.toString(),
+				})
 			: ''
 
 		fetcherDataTable.load(
@@ -409,141 +408,142 @@ export function DropdownGuestCrm() {
 					</DialogFooter>
 				</DialogContent>
 			</Dialog>
-	{
-		isMobile ? (
-			<DropdownMenuSub>
-				{
-					!connections || !fallbackHasConnection ? <Button variant="link"><Link to={{ pathname: '/settings/integrations' }}>Connect to Oauth Provider</Link></Button> :
-						(
-							<DropdownMenuSubTrigger
-								className={`${!isLoading && 'cursor-pointer'} ${!connections && 'opacity-20'}`}
-								disabled={isLoading || !connections}
-							>
-								<UserAdd01Icon className="size-4 mr-2" />
-								<span>Add from CRM campaigns</span>
-								{isLoading && connections ? (
-									<Loader2 className="animate-spin size-4 ml-4" />
-								) : null}
-							</DropdownMenuSubTrigger>
-						)
-				}
-				<DropdownMenuSubTrigger
-					className={`${!isLoading && 'cursor-pointer'} ${!connections && 'opacity-20'}`}
-					disabled={isLoading || !connections}
-				>
-					<UserAdd01Icon className="size-4 mr-2" />
-					<span>Add from CRM campaigns</span>
-					{isLoading && connections ? (
-						<Loader2 className="animate-spin size-4 ml-4" />
-					) : null}
-				</DropdownMenuSubTrigger>
-				<DropdownMenuSubContent>
-					{dropdownContent.map((item, i) => {
-						if (item.childs) {
-							return (
-								<DropdownMenuSub key={i}>
-									<DropdownMenuSubTrigger>
-										{item.value}
-									</DropdownMenuSubTrigger>
-									<DropdownMenuSubContent>
-										{item.childs.map((data, _) => (
-											<DropdownMenuItem
-												key={_}
-												onSelect={() =>
-													onSelect(i, {
-														listId: data.id || '',
-														limit: pagination.pageSize.toString(),
-													})
-												}
-											>
-												{data.name}
-											</DropdownMenuItem>
-										))}
-									</DropdownMenuSubContent>
-								</DropdownMenuSub>
-							)
-						} else {
-							return (
-								<DropdownMenuItem
-									key={i}
-									onSelect={() =>
-										onSelect(i, { limit: pagination.pageSize.toString() })
-									}
-								>
-									{item.value}
-								</DropdownMenuItem>
-							)
-						}
-					})}
-				</DropdownMenuSubContent>
-			</DropdownMenuSub>
-		) : (
-			<MenubarMenu>
-				{!connections || !fallbackHasConnection ? (
-					<Button variant="link">
-						<Link to={{pathname: '/settings/integrations'}}>
-							Connect to Oauth Provider
-						</Link>
-					</Button>
-				) : (
-					<MenubarTrigger
-						className={cn(
-							isBtnDisabled && 'cursor-pointer',
-							isBtnDisabled && 'opacity-20',
-						)}
-						disabled={
-							isLoading ||
-							!connections ||
-							fetcherCampaigns.data?.status === 'error'
-						}
+			{isMobile ? (
+				<DropdownMenuSub>
+					{!connections || !fallbackHasConnection ? (
+						<Button variant="link">
+							<Link to={{pathname: '/settings/integrations'}}>
+								Connect to Oauth Provider
+							</Link>
+						</Button>
+					) : (
+						<DropdownMenuSubTrigger
+							className={`${!isLoading && 'cursor-pointer'} ${!connections && 'opacity-20'}`}
+							disabled={isLoading || !connections}
+						>
+							<UserAdd01Icon className="size-4 mr-2" />
+							<span>Add from CRM campaigns</span>
+							{isLoading && connections ? (
+								<Loader2 className="animate-spin size-4 ml-4" />
+							) : null}
+						</DropdownMenuSubTrigger>
+					)}
+					<DropdownMenuSubTrigger
+						className={`${!isLoading && 'cursor-pointer'} ${!connections && 'opacity-20'}`}
+						disabled={isLoading || !connections}
 					>
-						<UserAdd01Icon className="size-4 mr-2" />{' '}
-						<span>Add from CRM campaigns</span>{' '}
+						<UserAdd01Icon className="size-4 mr-2" />
+						<span>Add from CRM campaigns</span>
 						{isLoading && connections ? (
 							<Loader2 className="animate-spin size-4 ml-4" />
 						) : null}
-					</MenubarTrigger>
-				)}
-				<MenubarContent>
-					{dropdownContent.map((item, i) => {
-						if (item.childs) {
-							return (
-								<MenubarSub key={i}>
-									<MenubarSubTrigger>{item.value}</MenubarSubTrigger>
-									<MenubarSubContent>
-										{item.childs.map((data, _) => (
-											<MenubarItem
-												key={_}
-												onSelect={() =>
-													onSelect(i, {
-														listId: data.id || '',
-														limit: pagination.pageSize.toString(),
-													})
-												}
-											>
-												{data.name}
-											</MenubarItem>
-										))}
-									</MenubarSubContent>
-								</MenubarSub>
-							)
-						} else {
-							return (
-								<MenubarItem
-									key={i}
-									onSelect={() =>
-										onSelect(i, { limit: pagination.pageSize.toString() })
-									}
-								>
-									{item.value}
-								</MenubarItem>
-							)
-						}
-					})}
-				</MenubarContent>
-			</MenubarMenu>
-		)
-	}
+					</DropdownMenuSubTrigger>
+					<DropdownMenuSubContent>
+						{dropdownContent.map((item, i) => {
+							if (item.childs) {
+								return (
+									<DropdownMenuSub key={i}>
+										<DropdownMenuSubTrigger>
+											{item.value}
+										</DropdownMenuSubTrigger>
+										<DropdownMenuSubContent>
+											{item.childs.map((data, _) => (
+												<DropdownMenuItem
+													key={_}
+													onSelect={() =>
+														onSelect(i, {
+															listId: data.id || '',
+															limit: pagination.pageSize.toString(),
+														})
+													}
+												>
+													{data.name}
+												</DropdownMenuItem>
+											))}
+										</DropdownMenuSubContent>
+									</DropdownMenuSub>
+								)
+							} else {
+								return (
+									<DropdownMenuItem
+										key={i}
+										onSelect={() =>
+											onSelect(i, {limit: pagination.pageSize.toString()})
+										}
+									>
+										{item.value}
+									</DropdownMenuItem>
+								)
+							}
+						})}
+					</DropdownMenuSubContent>
+				</DropdownMenuSub>
+			) : (
+				<MenubarMenu>
+					{!connections || !fallbackHasConnection ? (
+						<Button variant="link">
+							<Link to={{pathname: '/settings/integrations'}}>
+								Connect to Oauth Provider
+							</Link>
+						</Button>
+					) : (
+						<MenubarTrigger
+							className={cn(
+								isBtnDisabled && 'cursor-pointer',
+								isBtnDisabled && 'opacity-20',
+							)}
+							disabled={
+								isLoading ||
+								!connections ||
+								fetcherCampaigns.data?.status === 'error'
+							}
+						>
+							<UserAdd01Icon className="size-4 mr-2" />{' '}
+							<span>Add from CRM campaigns</span>{' '}
+							{isLoading && connections ? (
+								<Loader2 className="animate-spin size-4 ml-4" />
+							) : null}
+						</MenubarTrigger>
+					)}
+					<MenubarContent>
+						{dropdownContent.map((item, i) => {
+							if (item.childs) {
+								return (
+									<MenubarSub key={i}>
+										<MenubarSubTrigger>{item.value}</MenubarSubTrigger>
+										<MenubarSubContent>
+											{item.childs.map((data, _) => (
+												<MenubarItem
+													key={_}
+													onSelect={() =>
+														onSelect(i, {
+															listId: data.id || '',
+															limit: pagination.pageSize.toString(),
+														})
+													}
+												>
+													{data.name}
+												</MenubarItem>
+											))}
+										</MenubarSubContent>
+									</MenubarSub>
+								)
+							} else {
+								return (
+									<MenubarItem
+										key={i}
+										onSelect={() =>
+											onSelect(i, {limit: pagination.pageSize.toString()})
+										}
+									>
+										{item.value}
+									</MenubarItem>
+								)
+							}
+						})}
+					</MenubarContent>
+				</MenubarMenu>
+			)}
 		</>
 	)
 }
