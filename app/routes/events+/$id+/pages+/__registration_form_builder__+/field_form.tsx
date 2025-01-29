@@ -20,7 +20,7 @@ import {
 	type CustomFieldDataType,
 	FieldType,
 } from '@prisma/client'
-import ComboboxSelect from '~/components/combox_select'
+import ComboBoxInput from '~/components/ui/combobox_input'
 import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
 import {FormFieldSchema} from '~/routes/api+/registration_forms+/$id.steps+/$stepId.fields'
 import {cn} from '~/utils/misc'
@@ -193,7 +193,7 @@ export default function FieldForm({
 							value={typeControl.value}
 							{...getInputProps(fieldFormFields.type, {type: 'hidden'})}
 						/>
-						<ComboboxSelect
+						<ComboBoxInput
 							label="Field"
 							value={
 								availableContactFields.find(f => f.name === nameControl.value)
@@ -204,7 +204,10 @@ export default function FieldForm({
 									availableContactFields.find(f => f.label === newLabel)?.name,
 								)
 							}
-							possibleValues={availableContactFields.map(f => f.label)}
+							options={availableContactFields.map(f => ({
+								value: f.label,
+								group: f.type === FieldType.CONTACTCUSTOM ? 'Custom' : 'Core',
+							}))}
 							inputProps={getInputProps(fieldFormFields.name, {type: 'hidden'})}
 						/>
 						{/* <div className="mb-4">

@@ -7,18 +7,22 @@ import {
 import {CustomFieldDataType} from '@prisma/client'
 import {capitalCase} from 'change-case'
 import {useEffect, useState} from 'react'
+import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {match} from 'ts-pattern'
 import {type z} from 'zod'
+import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
+import {type action as addPossibleValueAction} from '~/routes/api+/customFields+/$id.addPossibleValue'
+import {type action as removePossibleValueAction} from '~/routes/api+/customFields+/$id.removePossibleValue'
 import {type EditableContact} from '~/routes/contacts+/__contact_form'
 import {type LoaderReturnType} from '~/routes/events+/$id+/guests+/$guestId+'
 import {getCustomFieldInputType} from '~/utils/custom_field/custom_field'
 import {type CustomFieldFormFieldSchema} from '~/utils/custom_field/schema'
 import {cn, currencies, isFieldHidden} from '~/utils/misc'
-import ComboboxSelect from './combox_select'
 import {ComboboxField, ErrorList, Field} from './forms'
 import {InputErrorWrapper} from './input_error_wrapper'
 import {Label} from './label'
 import {PhoneInput} from './phone_input'
+import ComboBoxInput from './ui/combobox_input'
 
 interface ContactCustomFieldProps {
 	fieldMetaData: FieldMetadata<z.infer<typeof CustomFieldFormFieldSchema>>
@@ -58,6 +62,44 @@ export function ContactCustomFieldFieldset({
 	)
 
 	const capitalLabel = capitalCase(customFieldFieldset.name.initialValue ?? '')
+
+	const csrfToken = useAuthenticityToken()
+	const createPossibleValueFetcher =
+		useAsyncFetcher<typeof addPossibleValueAction>()
+	async function createPossibleValue(value: string) {
+		if (
+			createPossibleValueFetcher.state === 'idle' &&
+			customFieldFieldset.id.initialValue
+		) {
+			const formData = new FormData()
+			formData.append('csrf', csrfToken)
+			formData.append('value', capitalCase(value))
+			createPossibleValueFetcher.submit(formData, {
+				action: `/api/customFields/${customFieldFieldset.id.initialValue}/addPossibleValue`,
+				method: 'POST',
+			})
+		}
+	}
+
+	const removePossibleValueFetcher =
+		useAsyncFetcher<typeof removePossibleValueAction>()
+	async function removePossibleValue(value: string) {
+		if (
+			removePossibleValueFetcher.state === 'idle' &&
+			customFieldFieldset.id.initialValue
+		) {
+			const formData = new FormData()
+			formData.append('csrf', csrfToken)
+			formData.append('value', value)
+			const data = await removePossibleValueFetcher.submit(formData, {
+				action: `/api/customFields/${customFieldFieldset.id.initialValue}/removePossibleValue`,
+				method: 'POST',
+			})
+			if (data?.status !== 'success') {
+				throw new Error('Failed to remove possible value')
+			}
+		}
+	}
 
 	useEffect(() => {
 		if (isFirstRender) {
@@ -109,19 +151,21 @@ export function ContactCustomFieldFieldset({
 			) : null}
 			{match(datatypeControl.value)
 				.with(CustomFieldDataType.SELECT, () => (
-					<ComboboxSelect
-						value={valueControl.value}
-						onValueChange={valueControl.change}
+					<ComboBoxInput
+						label={capitalLabel}
 						inputProps={getInputProps(contactCustomField.value, {
 							type: 'hidden',
 						})}
-						label={capitalLabel}
-						possibleValues={possibleValues
-							.map(pv => pv.initialValue?.value)
-							.filter(v => typeof v === 'string')}
-						errors={contactCustomField.value.errors}
+						value={valueControl.value}
+						onValueChange={valueControl.change}
+						options={possibleValues
+							.map(pv =>
+								pv.initialValue?.value ? {value: pv.initialValue.value} : null,
+							)
+							.filter(option => option !== null)}
 						loading={loading}
-						selectCustomFieldId={customFieldFieldset.id.initialValue}
+						errors={contactCustomField.value.errors}
+						onNewOption={createPossibleValue}
 					/>
 				))
 				.with(CustomFieldDataType.PHONE, () => (
