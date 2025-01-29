@@ -1,8 +1,4 @@
-import {
-	MultiplicationSignIcon,
-	Tick02Icon,
-	UnfoldMoreIcon,
-} from '@hugeicons/react'
+import {Cancel01Icon, Tick02Icon, UnfoldMoreIcon} from '@hugeicons/react'
 import {useFetcher} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {useState} from 'react'
@@ -160,7 +156,8 @@ export default function ComboboxSelect({
 											onClick={() => removePossibleValue(possibleValue)}
 											className="text-muted hover:text-destructive"
 										>
-											<MultiplicationSignIcon className="size-4" />
+											<span className="sr-only">remove value</span>
+											<Cancel01Icon className="size-4" />
 										</button>
 									</div>
 								))}
@@ -189,7 +186,8 @@ export default function ComboboxSelect({
 											onClick={() => removePossibleValue(newValue)}
 											className="text-muted hover:text-destructive"
 										>
-											<MultiplicationSignIcon className="size-4" />
+											<span className="sr-only">remove value</span>
+											<Cancel01Icon className="size-4" />
 										</button>
 									</div>
 								))}

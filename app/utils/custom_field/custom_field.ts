@@ -219,7 +219,7 @@ export function parseCustomFieldData(
 				}
 		}
 	} catch (error) {
-		console.log(customField)
+		console.log(customField.id)
 		console.error(error)
 		return {value: undefined, datatype: undefined}
 	}

@@ -25,7 +25,7 @@ export default function NewValueForm({
 		if (createPossibleValueFetcher.state === 'idle' && newValue) {
 			const formData = new FormData()
 			formData.append('csrf', csrfToken)
-			formData.append('value', capitalCase(newValue))
+			formData.append('value', capitalCase(newValue.trim()))
 			createPossibleValueFetcher.submit(formData, {
 				action: `/api/customFields/${customFieldId}/addPossibleValue`,
 				method: 'POST',

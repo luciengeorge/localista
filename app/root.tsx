@@ -17,6 +17,7 @@ import {
 import {NuqsAdapter} from 'nuqs/adapters/remix'
 import posthog from 'posthog-js'
 import {useCallback, useEffect} from 'react'
+import {IntlProvider} from 'react-intl'
 import {AuthenticityTokenProvider} from 'remix-utils/csrf/react'
 import {HoneypotProvider} from 'remix-utils/honeypot/react'
 import coverAssetUrl from '~/assets/images/cover.png?url'
@@ -31,7 +32,7 @@ import {csrf} from '~/utils/cookies/csrf.server.ts'
 import {getToast} from '~/utils/cookies/toast.server.ts'
 import {getEnv} from '~/utils/env.server.ts'
 import {honeypot} from '~/utils/honeypot.server.ts'
-import {combineHeaders} from '~/utils/misc'
+import {combineHeaders, getLocaleFromRequest} from '~/utils/misc'
 import {BreakpointDebugger} from './components/breakpoint_debugger'
 import {Document} from './components/document'
 import {MainLayout} from './components/main_layout'
@@ -187,6 +188,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 	const ENV = getEnv()
 	const user = await getUser(request)
 	const client = await getClient(request)
+	const locale = getLocaleFromRequest(request)
 	if (user || client) {
 		setSessionData({
 			userId: user?.id,
@@ -232,7 +234,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 		if (subdomain === 'blog') {
 			throw redirect(`${BLOG_DOMAIN}${pathWithSearchParams}`)
 		}
-		throw redirect(`${PROD_DOMAIN}${pathWithSearchParams}`)
+		// throw redirect(`${PROD_DOMAIN}${pathWithSearchParams}`)
 	}
 
 	const eventId =
@@ -281,6 +283,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 			bodyBgColor,
 			fontStyleTagContents,
 			clients,
+			locale,
 		},
 		{
 			headers: combineHeaders(
@@ -348,15 +351,17 @@ export default function AppWithProviders() {
 	const fallback = useCallback(() => <ErrorBoundary />, [])
 	return (
 		<AppsignalErrorBoundary instance={appsignal} fallback={fallback}>
-			<NuqsAdapter>
-				<TooltipProvider delayDuration={0}>
-					<HoneypotProvider {...data.honeyProps}>
-						<AuthenticityTokenProvider token={data.csrfToken}>
-							<App />
-						</AuthenticityTokenProvider>
-					</HoneypotProvider>
-				</TooltipProvider>
-			</NuqsAdapter>
+			<IntlProvider locale={data.locale}>
+				<NuqsAdapter>
+					<TooltipProvider delayDuration={0}>
+						<HoneypotProvider {...data.honeyProps}>
+							<AuthenticityTokenProvider token={data.csrfToken}>
+								<App />
+							</AuthenticityTokenProvider>
+						</HoneypotProvider>
+					</TooltipProvider>
+				</NuqsAdapter>
+			</IntlProvider>
 		</AppsignalErrorBoundary>
 	)
 }
