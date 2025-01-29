@@ -280,7 +280,7 @@ export const action = serverOnly$(async function ({
 				statusCode: 400,
 				result: submission.reply(),
 				toast: {
-					description: 'Invalid data',
+					description: 'Something went wrong',
 				},
 			} as const)
 		}
@@ -395,7 +395,6 @@ export const action = serverOnly$(async function ({
 		})
 
 		if (prismaStatus !== 'success') {
-			console.error(prismaError?.message)
 			return data({status: 'error', result: submission.reply()} as const, {
 				status: 500,
 				headers: await createToastHeaders({
@@ -490,23 +489,15 @@ export function ContactForm({
 						contactCustomFieldData =>
 							contactCustomFieldData.contactId === contact?.id,
 					)
-					const contactCustomFieldData = parseCustomFieldData({
+
+					const customFieldData = parseCustomFieldData({
 						datatype: customField.datatype,
 						defaultData: contact?.id
-							? {
-									...((customField.defaultData ?? {}) as Record<string, any>),
-									...((contactCustomField?.data ?? {}) as Record<string, any>),
-								}
+							? contactCustomField?.data || customField.defaultData
 							: customField.defaultData,
 						id: customField.id,
 					})
-					const customFieldData = parseCustomFieldData({
-						...customField,
-						defaultData: {
-							...((customField.defaultData ?? {}) as Record<string, any>),
-							...((contactCustomField?.data ?? {}) as Record<string, any>),
-						},
-					})
+
 					return {
 						id: customField.id,
 						customFieldId: customField.id,
@@ -514,15 +505,17 @@ export function ContactForm({
 						name: customField.label,
 						customFieldData: {
 							value:
-								contactCustomFieldData.datatype === CustomFieldDataType.DATETIME
-									? contactCustomFieldData.value?.slice(0, 16)
-									: contactCustomFieldData.value?.toString(),
+								customFieldData.datatype === CustomFieldDataType.DATETIME
+									? customFieldData.value?.slice(0, 16)
+									: customFieldData.value?.toString(),
 							datatype: customField.datatype,
-							...(contactCustomFieldData.datatype === CustomFieldDataType.MONEY
-								? {currency: contactCustomFieldData.currency}
+							...(customFieldData.datatype === CustomFieldDataType.MONEY
+								? {currency: customFieldData.currency}
 								: {}),
 							...(customFieldData.datatype === CustomFieldDataType.SELECT
-								? {possibleValues: customFieldData.possibleValues}
+								? {
+										possibleValues: customFieldData.possibleValues,
+									}
 								: {}),
 						},
 					}

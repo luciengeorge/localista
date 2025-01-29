@@ -109,20 +109,38 @@ export function ContactCustomFieldFieldset({
 			) : null}
 			{match(datatypeControl.value)
 				.with(CustomFieldDataType.SELECT, () => (
-					<ComboboxSelect
-						value={valueControl.value}
-						onValueChange={valueControl.change}
-						inputProps={getInputProps(contactCustomField.value, {
-							type: 'hidden',
+					<>
+						{possibleValues.map(possibleValue => {
+							const possibleValueField = possibleValue.getFieldset()
+							return (
+								<fieldset
+									{...getFieldsetProps(possibleValue)}
+									key={possibleValue.key}
+								>
+									<input
+										{...getInputProps(possibleValueField.value, {
+											type: 'hidden',
+										})}
+										key={possibleValueField.value.key}
+									/>
+								</fieldset>
+							)
 						})}
-						label={capitalLabel}
-						possibleValues={possibleValues
-							.map(pv => pv.initialValue?.value)
-							.filter(v => typeof v === 'string')}
-						errors={contactCustomField.value.errors}
-						loading={loading}
-						selectCustomFieldId={customFieldFieldset.id.initialValue}
-					/>
+						<ComboboxSelect
+							value={valueControl.value}
+							onValueChange={valueControl.change}
+							inputProps={getInputProps(contactCustomField.value, {
+								type: 'hidden',
+							})}
+							label={capitalLabel}
+							possibleValues={possibleValues
+								.map(pv => pv.initialValue?.value)
+								.filter(v => typeof v === 'string')}
+							errors={contactCustomField.value.errors}
+							loading={loading}
+							selectCustomFieldId={customFieldFieldset.id.initialValue}
+						/>
+					</>
 				))
 				.with(CustomFieldDataType.PHONE, () => (
 					<div>
