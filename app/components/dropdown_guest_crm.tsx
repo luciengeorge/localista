@@ -1,5 +1,6 @@
-import { UserAdd01Icon } from '@hugeicons/react'
-import { useFetcher, useLoaderData, Link } from '@remix-run/react'
+import {UserAdd01Icon} from '@hugeicons/react'
+import {Link, useFetcher, useLoaderData} from '@remix-run/react'
+>>>>>>> d5e2411 (style: format prettier)
 import type {
 	ColumnDef,
 	PaginationState,
@@ -16,12 +17,12 @@ import {
 } from '@unified-api/typescript-sdk/sdk/models/shared'
 import { Loader2 } from 'lucide-react'
 import {
-	type FormEvent,
 	useCallback,
 	useEffect,
 	useMemo,
 	useRef,
 	useState,
+	type FormEvent,
 } from 'react'
 import { useIsMobile } from '~/hooks/use-mobile'
 import { toast } from 'sonner'
@@ -68,7 +69,7 @@ export function DropdownGuestCrm() {
 	const fetcherCRMcontact = useFetcher<typeof action>()
 	const isMobile = useIsMobile()
 	const [isDialogOpen, setIsDialogOpen] = useState(false)
-	const [fallbackHasConnection, setFallbackHasConnection] = useState(true);
+	const [fallbackHasConnection, setFallbackHasConnection] = useState(true)
 	const [rowSelected, setRowSelected] = useState<RowSelectionState>({})
 	const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({})
 	const [pagination, setPagination] = useState<PaginationState>({
@@ -111,7 +112,7 @@ export function DropdownGuestCrm() {
 						}
 						onCheckedChange={() => {
 							if (fetcherDataTable.data?.status === 'error') return
-							if (!fetcherDataTable.data?.list) return;
+							if (!fetcherDataTable.data?.list) return
 
 							const newRowSelected = fetcherDataTable.data?.list?.reduce(
 								(prev, next, index) => {
@@ -130,7 +131,7 @@ export function DropdownGuestCrm() {
 							if (table.getIsAllPageRowsSelected()) {
 								table.toggleAllPageRowsSelected(false)
 							} else if (table.getIsSomePageRowsSelected()) {
-								if (!fetcherDataTable.data?.list) return;
+								if (!fetcherDataTable.data?.list) return
 								const rowsSelectionnablesLength =
 									pagination.pageSize -
 									fetcherDataTable.data?.list?.reduce(
@@ -231,8 +232,13 @@ export function DropdownGuestCrm() {
 		() => [
 			{
 				value: 'Campaigns',
-				childs: Array.isArray(fetcherCampaigns.data?.status === 'success' && fetcherCampaigns.data?.list)
-					? (fetcherCampaigns.data?.status === 'success' ? fetcherCampaigns.data?.list as MarketingList[] : [])
+				childs: Array.isArray(
+					fetcherCampaigns.data?.status === 'success' &&
+						fetcherCampaigns.data?.list,
+				)
+					? fetcherCampaigns.data?.status === 'success'
+						? (fetcherCampaigns.data?.list as MarketingList[])
+						: []
 					: [],
 				unifiedModule: 'member',
 			},
@@ -271,9 +277,12 @@ export function DropdownGuestCrm() {
 	}
 	const onSubmitImport = (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault()
-		if (fetcherDataTable.data?.status === 'error') return;
+		if (fetcherDataTable.data?.status === 'error') return
 
-		const list = fetcherDataTable.data?.list as MarketingMember[] | CrmContact[] | CrmLead[]
+		const list = fetcherDataTable.data?.list as
+			| MarketingMember[]
+			| CrmContact[]
+			| CrmLead[]
 		const crmData = Object.keys(rowSelected).map(index => {
 			const indexNumber = parseInt(index)
 
@@ -311,15 +320,22 @@ export function DropdownGuestCrm() {
 	}, [connections])
 
 	useEffect(() => {
-		const hasDataTableError = fetcherDataTable.data?.status === 'error' && fetcherDataTable.state === 'idle';
-		const hasCampaignsFetcherError = fetcherCampaigns.data?.status === 'error' && fetcherCampaigns.state === 'idle';
+		const hasDataTableError =
+			fetcherDataTable.data?.status === 'error' &&
+			fetcherDataTable.state === 'idle'
+		const hasCampaignsFetcherError =
+			fetcherCampaigns.data?.status === 'error' &&
+			fetcherCampaigns.state === 'idle'
 
 		if (hasDataTableError || hasCampaignsFetcherError) {
-			if (fetcherDataTable.data?.code === 404 || fetcherCampaigns.data?.code === 404) {
-				toast.error('Something wrong happened, Please re authenticate');
-				setIsDialogOpen(false);
-				setFallbackHasConnection(false);
-				return;
+			if (
+				fetcherDataTable.data?.code === 404 ||
+				fetcherCampaigns.data?.code === 404
+			) {
+				toast.error('Something wrong happened, Please re authenticate')
+				setIsDialogOpen(false)
+				setFallbackHasConnection(false)
+				return
 			}
 
 			toast.error(
@@ -359,8 +375,16 @@ export function DropdownGuestCrm() {
 						onSubmitted={fetcherCRMcontact.state !== 'idle'}
 						columns={columns}
 						data={
-							Array.isArray(fetcherDataTable.data?.status === 'success' && fetcherDataTable.data?.list)
-								? (fetcherDataTable.data?.status === 'success' ? fetcherDataTable.data?.list as MarketingMember[] | CrmLead[] | CrmContact[] : [])
+							Array.isArray(
+								fetcherDataTable.data?.status === 'success' &&
+									fetcherDataTable.data?.list,
+							)
+								? fetcherDataTable.data?.status === 'success'
+									? (fetcherDataTable.data?.list as
+											| MarketingMember[]
+											| CrmLead[]
+											| CrmContact[])
+									: []
 								: []
 						}
 						rowSelected={rowSelected}
@@ -455,38 +479,31 @@ export function DropdownGuestCrm() {
 			</DropdownMenuSub>
 		) : (
 			<MenubarMenu>
-				{
-					!connections || !fallbackHasConnection ? <Button variant="link"><Link to={{ pathname: '/settings/integrations' }}>Connect to Oauth Provider</Link></Button> :
-						(
-							<MenubarTrigger
-								className={cn(
-									isBtnDisabled && 'cursor-pointer',
-									isBtnDisabled && 'opacity-20',
-								)}
-								disabled={
-									isLoading ||
-									!connections ||
-									fetcherCampaigns.data?.status === 'error'
-								}
-							>
-								<UserAdd01Icon className="size-4 mr-2" />{' '}
-								<span>Add from CRM campaigns</span>{' '}
-								{isLoading && connections ? (
-									<Loader2 className="animate-spin size-4 ml-4" />
-								) : null}
-							</MenubarTrigger>
-						)
-				}
-				<MenubarTrigger
-					className={`${!isLoading && 'cursor-pointer'} ${!connections && 'opacity-20'}`}
-					disabled={isLoading || !connections}
-				>
-					<UserAdd01Icon className="size-4 mr-2" />{' '}
-					<span>Add from CRM campaigns</span>{' '}
-					{isLoading && connections ? (
-						<Loader2 className="animate-spin size-4 ml-4" />
-					) : null}
-				</MenubarTrigger>
+				{!connections || !fallbackHasConnection ? (
+					<Button variant="link">
+						<Link to={{pathname: '/settings/integrations'}}>
+							Connect to Oauth Provider
+						</Link>
+					</Button>
+				) : (
+					<MenubarTrigger
+						className={cn(
+							isBtnDisabled && 'cursor-pointer',
+							isBtnDisabled && 'opacity-20',
+						)}
+						disabled={
+							isLoading ||
+							!connections ||
+							fetcherCampaigns.data?.status === 'error'
+						}
+					>
+						<UserAdd01Icon className="size-4 mr-2" />{' '}
+						<span>Add from CRM campaigns</span>{' '}
+						{isLoading && connections ? (
+							<Loader2 className="animate-spin size-4 ml-4" />
+						) : null}
+					</MenubarTrigger>
+				)}
 				<MenubarContent>
 					{dropdownContent.map((item, i) => {
 						if (item.childs) {

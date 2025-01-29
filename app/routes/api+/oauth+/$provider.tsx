@@ -6,12 +6,12 @@ import {
 	type LoaderFunctionArgs,
 } from '@remix-run/node'
 import {SDKError} from '@unified-api/typescript-sdk/sdk/models/errors/sdkerror'
+import {sendAppsignalError} from '~/utils/appsignal.server'
 import {requireUser} from '~/utils/auth.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server.ts'
 import {prisma} from '~/utils/db.server.ts'
 import {validatePostRequest} from '~/utils/forms.server'
 import {unified} from '~/utils/unified.server'
-import {sendAppsignalError} from '~/utils/appsignal.server'
 
 async function redirectWithErrorToast(
 	error: Error | PrismaClientKnownRequestError | SDKError,
@@ -191,7 +191,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 			err = new Error(message)
 		}
 
-    sendAppsignalError(error)
+		sendAppsignalError(error)
 		return redirectWithErrorToast(err)
 	}
 }

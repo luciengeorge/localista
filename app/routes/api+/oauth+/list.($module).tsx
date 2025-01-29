@@ -12,14 +12,14 @@ import {
 	HUBSPOT_PROVIDER_NAME,
 	SALESFORCE_PROVIDER_NAME,
 } from '~/components/provider_connection_form'
+import {sendAppsignalError} from '~/utils/appsignal.server'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {unified} from '~/utils/unified.server'
-import {sendAppsignalError} from '~/utils/appsignal.server'
 
 export async function loader({request, params}: LoaderFunctionArgs) {
-	let connection;
-	
+	let connection
+
 	try {
 		const {user} = await requireUser(request)
 		connection = await prisma.connection.findFirstOrThrow({
@@ -32,7 +32,12 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		const result: {
 			status: 'success' | 'error'
 			code: number
-			list?: MarketingList[] | CrmEvent[] | MarketingMember[] | CrmLead[] | CrmDeal[]
+			list?:
+				| MarketingList[]
+				| CrmEvent[]
+				| MarketingMember[]
+				| CrmLead[]
+				| CrmDeal[]
 			message?: string
 		} = {
 			status: 'success',
@@ -98,7 +103,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		}
 
 		if (result.status === 'error') {
-			return data({ ...result, code: 400} as const, {status: 400})
+			return data({...result, code: 400} as const, {status: 400})
 		}
 
 		return result
@@ -112,22 +117,31 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 						where: {
 							id: connection.id,
 						},
-					});
+					})
 				}
 			}
-			
-			unifiedErrorObject.statusCode >= 500 && sendAppsignalError(error);
-			return data({code: unifiedErrorObject.statusCode, message: unifiedErrorObject.message, status: 'error'} as const, {status: 500});
+
+			unifiedErrorObject.statusCode >= 500 && sendAppsignalError(error)
+			return data(
+				{
+					code: unifiedErrorObject.statusCode,
+					message: unifiedErrorObject.message,
+					status: 'error',
+				} as const,
+				{status: 500},
+			)
 		}
 
-	  sendAppsignalError(error)
+		sendAppsignalError(error)
 		return data(
 			{
 				status: 'error',
 				code: 500,
 				message:
-					process.env.NODE_ENV === 'development' && (error instanceof Error || error instanceof PrismaClientKnownRequestError)
-						? error.message 
+					process.env.NODE_ENV === 'development' &&
+					(error instanceof Error ||
+						error instanceof PrismaClientKnownRequestError)
+						? error.message
 						: 'Oups.. Something wrong, please try again or contact us',
 			} as const,
 			{
