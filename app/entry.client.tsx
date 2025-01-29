@@ -5,7 +5,7 @@
  */
 import {RemixBrowser} from '@remix-run/react'
 import posthog from 'posthog-js'
-import {startTransition, StrictMode, useEffect} from 'react'
+import {startTransition, useEffect} from 'react'
 import {hydrateRoot} from 'react-dom/client'
 import {IntlProvider} from 'react-intl'
 
@@ -27,11 +27,13 @@ function PosthogInit() {
 startTransition(() => {
 	hydrateRoot(
 		document,
-		<StrictMode>
-			<IntlProvider locale="en-US">
-				<RemixBrowser />
-				<PosthogInit />
-			</IntlProvider>
-		</StrictMode>,
+		// <StrictMode>
+		<IntlProvider locale="en-US">
+			<RemixBrowser />
+			<PosthogInit />
+		</IntlProvider>,
+		{
+			/* </StrictMode>, */
+		},
 	)
 })
