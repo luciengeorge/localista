@@ -1,3 +1,4 @@
+import {parseWithZod} from '@conform-to/zod'
 import {
 	File02Icon,
 	UserAdd02Icon,
@@ -13,7 +14,6 @@ import {
 import {
 	Link,
 	Outlet,
-	useFetcher,
 	useLoaderData,
 	useLocation,
 	useNavigate,
@@ -44,6 +44,7 @@ import {
 import {ContactSchema} from '~/routes/import'
 import {requireUser} from '~/utils/auth.server.ts'
 import {fetchContacts} from '~/utils/contacts.server'
+import {ColumnVisibilityFormSchema} from '~/utils/contacts/schemas'
 import {
 	CRM_COOKIE_KEY,
 	crmStorage,
@@ -51,6 +52,7 @@ import {
 } from '~/utils/cookies/crm.server'
 import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server.ts'
+import {validatePostRequest} from '~/utils/forms.server'
 import {cn, useIsPending} from '~/utils/misc'
 
 export const PAGE_SIZE = 25
@@ -93,28 +95,6 @@ export const ContactsActionSchema = z.object({
 	intent: z.literal(TOGGLE_COLUMN_INTENT),
 	columns: z.array(z.string()),
 })
-
-function useHiddenColumns() {
-	const data = useLoaderData<typeof loader>()
-	const fetcher = useFetcher<typeof action>({key: TOGGLE_COLUMN_INTENT})
-	if (fetcher.data?.intent === TOGGLE_COLUMN_INTENT) return fetcher.data.columns
-
-	return data.hiddenColumns
-}
-
-function useVisibleColumns() {
-	const data = useLoaderData<typeof loader>()
-	const hiddenColumns = useHiddenColumns()
-	const columns = [
-		...Object.keys(ContactSchema.shape),
-		...data.customFields.map(cf => cf.name),
-	].filter(col => col !== 'photoUrl' && col !== 'rating')
-	return columns.filter(
-		col =>
-			!hiddenColumns.includes(col) &&
-			!data.customFields.some(cf => cf.name === col),
-	)
-}
 
 export const meta: MetaFunction<typeof loader> = ({matches}) => {
 	const parentMeta = matches
@@ -169,7 +149,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const columns = [
 		...Object.keys(ContactSchema.shape),
 		...customFields.map(cf => cf.name),
-	].filter(col => col !== 'photoUrl' && col !== 'rating')
+	].filter(col => !(col === 'photoUrl' || col === 'rating'))
 	const visibleCustomFields = customFields.filter(
 		cf => !hiddenColumns.includes(cf.name),
 	)
@@ -205,23 +185,34 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 export async function action({request}: ActionFunctionArgs) {
 	await requireUser(request)
 
-	const body = await request.json()
-	const parsedBody = ContactsActionSchema.safeParse(body)
-	if (!parsedBody.success) {
-		throw data({status: 'error', error: parsedBody.error} as const, {
+	const formData = await validatePostRequest(request)
+	const submission = parseWithZod(formData, {
+		schema: ColumnVisibilityFormSchema,
+	})
+	if (submission.status !== 'success') {
+		throw data({status: 'error', result: submission.reply()} as const, {
 			headers: await createToastHeaders({
 				status: 'error',
 				title: 'Error',
 				description: 'Something went wrong',
 			}),
+			status: submission.status === 'error' ? 400 : 200,
 		})
 	}
 
-	const columns = parsedBody.data.columns
+	const {column} = submission.value
 	const crmSession = await crmStorage.getSession(request.headers.get('cookie'))
-	crmSession.set(CRM_COOKIE_KEY, JSON.stringify(columns))
+	const hiddenColumns: string[] = crmSession.get(CRM_COOKIE_KEY)
+		? JSON.parse(crmSession.get(CRM_COOKIE_KEY))
+		: []
+	if (hiddenColumns.includes(column)) {
+		hiddenColumns.splice(hiddenColumns.indexOf(column), 1)
+	} else {
+		hiddenColumns.push(column)
+	}
+	crmSession.set(CRM_COOKIE_KEY, JSON.stringify(hiddenColumns))
 
-	return data({intent: TOGGLE_COLUMN_INTENT, columns} as const, {
+	return data({status: 'success', result: hiddenColumns} as const, {
 		headers: {
 			'set-cookie': await crmStorage.commitSession(crmSession, {
 				expires: getCrmExpirationDate(),
@@ -238,9 +229,9 @@ export default function Contacts() {
 		columns,
 		user,
 		searchQuery,
+		hiddenColumns,
+		visibleColumns,
 	} = useLoaderData<typeof loader>()
-	const hiddenColumns = useHiddenColumns()
-	const visibleColumns = useVisibleColumns()
 	const [searchParams] = useSearchParams()
 	const [page] = useQueryState('page', parseAsInteger)
 	const navigate = useNavigate()

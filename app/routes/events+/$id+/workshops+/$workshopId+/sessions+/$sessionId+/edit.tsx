@@ -195,11 +195,7 @@ export default function SessionEdit() {
 	const hostId = useInputControl(fields.hostId)
 	const isPending = useIsPending()
 	const isLoading = useSpinDelay(isPending)
-	console.log(
-		pathname.match(
-			/^\/events\/(?<eventId>\w+)\/workshops\/(?<workshopId>\w+)\/sessions\/(?<sessionId>\w+)\/edit\/?/,
-		),
-	)
+
 	useEffect(() => {
 		setOpen(
 			!!pathname.match(
