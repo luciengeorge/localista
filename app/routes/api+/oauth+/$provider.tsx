@@ -1,16 +1,16 @@
-import { invariantResponse } from '@epic-web/invariant'
-import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library'
+import {invariantResponse} from '@epic-web/invariant'
+import {PrismaClientKnownRequestError} from '@prisma/client/runtime/library'
 import {
 	redirect,
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
 } from '@remix-run/node'
-import { SDKError } from '@unified-api/typescript-sdk/sdk/models/errors/sdkerror'
-import { requireUser } from '~/utils/auth.server'
-import { redirectWithToast } from '~/utils/cookies/toast.server.ts'
-import { prisma } from '~/utils/db.server.ts'
-import { validatePostRequest } from '~/utils/forms.server'
-import { unified } from '~/utils/unified.server'
+import {SDKError} from '@unified-api/typescript-sdk/sdk/models/errors/sdkerror'
+import {requireUser} from '~/utils/auth.server'
+import {redirectWithToast} from '~/utils/cookies/toast.server.ts'
+import {prisma} from '~/utils/db.server.ts'
+import {validatePostRequest} from '~/utils/forms.server'
+import {unified} from '~/utils/unified.server'
 
 async function redirectWithErrorToast(
 	error: Error | PrismaClientKnownRequestError | SDKError,
@@ -25,11 +25,11 @@ async function redirectWithErrorToast(
 	})
 }
 
-export async function loader({ request, params }: LoaderFunctionArgs) {
+export async function loader({request, params}: LoaderFunctionArgs) {
 	let newConnection
 
 	try {
-		const { user } = await requireUser(request)
+		const {user} = await requireUser(request)
 		const url = new URL(request.url)
 
 		if (url.searchParams.has('id') && url.searchParams.has('state')) {
@@ -56,7 +56,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
 			}
 
 			await prisma.connection.upsert({
-				where: { providerId: newConnection?.id || '' },
+				where: {providerId: newConnection?.id || ''},
 				create: prismaData,
 				update: prismaData,
 			})
@@ -85,17 +85,20 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
 				error.message = JSON.parse(error.body)?.message
 			}
 
-			error.message = process.env.NODE_ENV === 'development' ? error.message : 'Oups.. Something wrong happened please try again or contact us'
+			error.message =
+				process.env.NODE_ENV === 'development'
+					? error.message
+					: 'Oups.. Something wrong happened please try again or contact us'
 			return redirectWithErrorToast(error)
 		}
 	}
 }
 
-export async function action({ request, params }: ActionFunctionArgs) {
+export async function action({request, params}: ActionFunctionArgs) {
 	try {
 		invariantResponse(params.provider, 'Provider should be defined')
 
-		const { user } = await requireUser(request)
+		const {user} = await requireUser(request)
 		const formData = await validatePostRequest(request)
 
 		invariantResponse(
@@ -159,22 +162,32 @@ export async function action({ request, params }: ActionFunctionArgs) {
 			default:
 				return redirect('/settings/integrations')
 		}
-	} catch (error: Error | PrismaClientKnownRequestError | SDKError | Response | any) {
-		const message = 'Oups.. Something wrong happened please try again or contact us';
-		let err: Error | PrismaClientKnownRequestError | SDKError | Response = error;
+	} catch (error:
+		| Error
+		| PrismaClientKnownRequestError
+		| SDKError
+		| Response
+		| any) {
+		const message =
+			'Oups.. Something wrong happened please try again or contact us'
+		let err: Error | PrismaClientKnownRequestError | SDKError | Response = error
 
-		if (err instanceof Error || err instanceof PrismaClientKnownRequestError) {
-			err.message = process.env.NODE_ENV === 'development' ? err.message : message 
+		if (err instanceof Error || err instanceof PrismaClientKnownRequestError) {
+			err.message =
+				process.env.NODE_ENV === 'development' ? err.message : message
 		}
-		
+
 		if (err instanceof SDKError) {
 			if (err.body) {
-				err.message = process.env.NODE_ENV === 'development' ? JSON.parse(err.body)?.message : message
+				err.message =
+					process.env.NODE_ENV === 'development'
+						? JSON.parse(err.body)?.message
+						: message
 			}
 		}
 
 		if (err instanceof Response) {
-			err = new Error(message);
+			err = new Error(message)
 		}
 
 		return redirectWithErrorToast(err)

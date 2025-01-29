@@ -27,6 +27,7 @@ import {toast} from 'sonner'
 import type {action} from '~/routes/api+/oauth+/contact'
 import type {loader as listUnifiedModules} from '~/routes/api+/oauth+/list.($module)'
 import type {loader as loaderGuestRoute} from '~/routes/events+/$id+/guests'
+import {cn} from '~/utils/misc'
 import {Checkbox} from './checkbox'
 import {CellHeaderSortable, CellRowWithTooltip, DataTable} from './data_table'
 import {Badge} from './ui/badge'
@@ -53,7 +54,6 @@ import {
 	MenubarSubTrigger,
 	MenubarTrigger,
 } from './ui/menubar'
-import { cn } from '~/utils/misc'
 
 function encodeQueryParams(queryParams?: Record<string, string>) {
 	return queryParams ? new URLSearchParams(queryParams).toString() : ''
@@ -84,7 +84,11 @@ export function DropdownGuestCrm() {
 		// eslint-disable-next-line
 		[fetcherCampaigns],
 	)
-	const isBtnDisabled = useMemo(() => isLoading || !connections || fetcherCampaigns.data?.status === 'error', [fetcherCampaigns, connections, isLoading])
+	const isBtnDisabled = useMemo(
+		() =>
+			isLoading || !connections || fetcherCampaigns.data?.status === 'error',
+		[fetcherCampaigns, connections, isLoading],
+	)
 	const isBtnImportDisabled = useMemo(
 		() =>
 			!Object.keys(rowSelected).length ||
