@@ -31,7 +31,7 @@ import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {useSpinDelay} from 'spin-delay'
 import {match} from 'ts-pattern'
 import {type z} from 'zod'
-import {useHydrated} from '~/hooks/use_hydrated'
+import {useHydrated} from '~/hooks/use-hydrated'
 import {type action as testEmailAction} from '~/routes/api+/emails+/test'
 import {
 	sampleData,

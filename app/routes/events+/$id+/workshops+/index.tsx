@@ -253,9 +253,11 @@ export default function Workshops() {
 								<AccordionItem key={workshop.id} value={workshop.id}>
 									<AccordionTrigger className="px-0">
 										<div className="flex w-full items-center justify-between">
-											<div className="flex items-baseline gap-3">
-												<p className="text-lg font-heading">{workshop.title}</p>
-												<span className="text-muted-foreground">
+											<div className="!text-left">
+												<p className="md:text-lg font-heading !text-left">
+													{workshop.title}
+												</p>
+												<span className="text-muted-foreground text-sm">
 													{workshop.sessions.length === 0
 														? 'No sessions'
 														: pluralize(
@@ -293,8 +295,7 @@ export default function Workshops() {
 															<DropdownMenuItem asChild>
 																<ConfirmDialog
 																	title="Delete Workshop?"
-																	description="Are you sure you want to delete this Workshop? All sessions will also be lost. This action
-                  is permanent and cannot be undone."
+																	description="Are you sure you want to delete this Workshop? All sessions will also be lost. This action is permanent and cannot be undone."
 																	variant="destructive"
 																	onConfirm={() =>
 																		deleteWorkshopSubmit(workshop.id)

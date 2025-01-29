@@ -48,8 +48,8 @@ import {PhoneInput} from '~/components/phone_input'
 import RatingInput from '~/components/rating_input'
 import {Spinner} from '~/components/spinner'
 import {Button} from '~/components/ui/button'
+import {ResponsiveSheetFooter} from '~/components/ui/responsive-sheet'
 import {Separator} from '~/components/ui/separator'
-import {SheetFooter} from '~/components/ui/sheet'
 import {Switch} from '~/components/ui/switch'
 import {PROD_DOMAIN} from '~/root'
 import {type LoaderReturnType as LoaderReturnTypeGuest} from '~/routes/events+/$id+/guests+/$guestId+'
@@ -606,7 +606,7 @@ export function ContactForm({
 		<>
 			<div
 				className={cn(
-					'flex w-full items-center',
+					'flex w-full items-center mb-3',
 					guestId ? 'justify-between' : 'justify-end',
 				)}
 			>
@@ -899,7 +899,7 @@ export function ContactForm({
 						</>
 					) : null}
 				</div>
-				<SheetFooter className="mt-3 shrink-0 px-1">
+				<ResponsiveSheetFooter className="px-0 pb-0 shrink-0">
 					<div className="flex justify-end gap-3">
 						{minimal ? null : (
 							<Link
@@ -954,7 +954,7 @@ export function ContactForm({
 							</AnimatePresence>
 						</Button>
 					</div>
-				</SheetFooter>
+				</ResponsiveSheetFooter>
 			</fetcher.Form>
 		</>
 	)

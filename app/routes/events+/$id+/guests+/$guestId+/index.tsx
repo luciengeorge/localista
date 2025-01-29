@@ -1,7 +1,13 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {DocumentValidationIcon} from '@hugeicons/react'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
-import {Await, useLoaderData, useNavigate, useParams} from '@remix-run/react'
+import {
+	Await,
+	Link,
+	useLoaderData,
+	useNavigate,
+	useParams,
+} from '@remix-run/react'
 import {useQueryState} from 'nuqs'
 import * as QrCode from 'qrcode'
 import {Suspense, useState} from 'react'
@@ -15,8 +21,10 @@ import {
 	MiniGuestFormForm,
 } from '~/components/mini_guest_form_form'
 import {buttonVariants} from '~/components/ui/button'
-import Link from '~/components/ui/link'
-import {SheetHeader, SheetTitle} from '~/components/ui/sheet'
+import {
+	ResponsiveSheetHeader,
+	ResponsiveSheetTitle,
+} from '~/components/ui/responsive-sheet'
 import {Tabs, TabsContent, TabsList, TabsTrigger} from '~/components/ui/tabs'
 import {serialize, TabsSchema} from '~/routes/events+/$id+/guests'
 import {requireUser} from '~/utils/auth.server'
@@ -198,13 +206,13 @@ export default function GuestPane() {
 			defaultValue="about"
 			className="mx-auto flex flex-col w-full h-full grow overflow-hidden"
 		>
-			<SheetHeader className="items-center gap-x-2">
-				<div className="flex md:flex-col items-center gap-x-2 md:justify-between w-full">
+			<ResponsiveSheetHeader className="items-center gap-x-2 mt-4 !px-0">
+				<div className="flex md:flex-col items-center gap-x-2 justify-between w-full">
 					<div className="flex items-center gap-x-2 md:flex-col">
 						<ContactAvatar contact={contact} className="size-12" />
-						<SheetTitle>
+						<ResponsiveSheetTitle>
 							{`${contact.firstName} ${contact.lastName}`}
-						</SheetTitle>
+						</ResponsiveSheetTitle>
 					</div>
 					<div className="flex md:flex-col items-center gap-x-2">
 						<Link
@@ -213,11 +221,7 @@ export default function GuestPane() {
 								tab,
 								q: query,
 							})}`}
-							size="default"
-							className={cn(
-								buttonVariants({variant: 'default'}),
-								'order-1 md:order-2',
-							)}
+							className={cn(buttonVariants({variant: 'default'}))}
 						>
 							Edit
 						</Link>
@@ -253,7 +257,7 @@ export default function GuestPane() {
 							))
 						: null}
 				</TabsList>
-			</SheetHeader>
+			</ResponsiveSheetHeader>
 
 			<TabsContent
 				key="about-tab-content"

@@ -1,7 +1,8 @@
 import {Links, Meta, Scripts, ScrollRestoration} from '@remix-run/react'
 import {Toaster} from 'sonner'
-import {useIsMobile} from '~/hooks/use_mobile'
+import {useIsMobile} from '~/hooks/use-mobile'
 import {useNonce} from '~/providers/nonce_provider'
+import {ClientHintCheck} from '~/utils/client-hints'
 import {cn} from '~/utils/misc'
 import {GlobalLoading} from './global_loading'
 
@@ -30,6 +31,7 @@ export function Document({
 					property="viewport"
 					content={`width=device-width, initial-scale=1${isMobile ? ', maximum-scale=1, minimum-scale=1, height=device-height' : ''}`}
 				/>
+				<ClientHintCheck nonce={nonce} />
 				<Meta />
 				<Links />
 				{fontStyleTagContents?.map((fontStyleTagContent, index) => (

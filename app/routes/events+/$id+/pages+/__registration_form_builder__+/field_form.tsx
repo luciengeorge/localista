@@ -24,7 +24,7 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from '~/components/ui/select'
-import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
+import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
 import {FormFieldSchema} from '~/routes/api+/registration_forms+/$id.steps+/$stepId.fields'
 import {cn} from '~/utils/misc'
 import {type loader} from '../route'

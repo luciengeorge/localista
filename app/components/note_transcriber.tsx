@@ -1,20 +1,18 @@
-import {
-	AlertCircleIcon,
-	Mic01Icon,
-	RecordIcon,
-	StopIcon,
-} from '@hugeicons/react'
+import {Mic01Icon, RecordIcon, StopIcon} from '@hugeicons/react'
 import {useRef, useState} from 'react'
 import type RecordRTC from 'recordrtc'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {toast} from 'sonner'
-import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
-import {useBreakpoint} from '~/hooks/use_breakpoint'
+import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
 import {type action as transcribeAudioAction} from '~/routes/api+/notes+/transcribe_audio'
 import {cn} from '~/utils/misc'
 import {getAudioWavRecorder} from '~/utils/recordrtc.client'
 import {Button} from './ui/button'
-import {Dialog, DialogContent, DialogTitle} from './ui/dialog'
+import {
+	ResponsiveDialog,
+	ResponsiveDialogContent,
+	ResponsiveDialogTitle,
+} from './ui/responsive-dialog'
 import {Tooltip, TooltipContent, TooltipTrigger} from './ui/tooltip'
 
 interface NoteTranscriberProps {
@@ -39,9 +37,6 @@ export default function NoteTranscriber({
 
 	const csrfToken = useAuthenticityToken()
 	const fetcher = useAsyncFetcher<typeof transcribeAudioAction>()
-
-	const breakpoint = useBreakpoint()
-	const isMobile = !breakpoint.md
 
 	function disconnectMediaStream() {
 		if (streamRef.current)
@@ -146,7 +141,7 @@ export default function NoteTranscriber({
 						size={'icon'}
 						className={cn(
 							buttonClassName,
-							'rounded-full hover:text-primary opacity-75 hover:opacity-100 audio-transcriber',
+							'rounded-full hover:text-primary opacity-75 hover:opacity-100',
 						)}
 					>
 						<Mic01Icon className="size-4 aspect-square" />
@@ -155,77 +150,73 @@ export default function NoteTranscriber({
 				<TooltipContent>Record Note</TooltipContent>
 			</Tooltip>
 
-			<Dialog
+			<ResponsiveDialog
 				open={open}
 				onOpenChange={newOpen => {
 					if (!newOpen) stopRecording(true)
 					setOpen(newOpen)
 				}}
 			>
-				<DialogContent
-					placement={isMobile ? 'center' : 'bottom-right'}
-					className={cn(
-						dialogClassName,
-						'bg-white p-8 rounded-lg shadow-lg max-w-[unset] w-fit audio-transcriber',
-					)}
-					overlayClassName="audio-transcriber"
-				>
-					<DialogTitle className="text-sm">
-						{audioUrl ? 'Review Note Audio' : 'Record Note'}
-					</DialogTitle>
-					<div
-						className={cn('flex flex-col gap-y-2', {'items-center': !audioUrl})}
-					>
-						{errorMessage ? (
-							<Tooltip>
-								<TooltipTrigger asChild>
-									<AlertCircleIcon className="size-6 text-red-500" />
-								</TooltipTrigger>
-								<TooltipContent className="text-red-500">
-									{errorMessage}
-								</TooltipContent>
-							</Tooltip>
-						) : null}
-						{!audioUrl ? (
-							isRecording ? (
-								<Button
-									type="button"
-									variant="default"
-									onClick={() => stopRecording()}
-									disabled={!isRecording}
-								>
-									<StopIcon className="mx-auto size-8 text-red-500 fill-red-500" />
-								</Button>
-							) : (
-								<Button
-									type="button"
-									variant="default"
-									onClick={startRecording}
-									disabled={isRecording}
-								>
-									<RecordIcon className="mx-auto size-8 text-primary fill-primary" />
-								</Button>
-							)
-						) : (
-							<>
-								<audio src={audioUrl} controls />
-								<div className="flex items-center gap-x-2 audio-transcriber">
+				<ResponsiveDialogContent>
+					<div className="flex flex-col justify-end items-center grow py-10">
+						<ResponsiveDialogTitle className="text-sm text-center mt-8">
+							{audioUrl ? 'Review Note Audio' : 'Record Note'}
+						</ResponsiveDialogTitle>
+						<div
+							className={cn('flex flex-col gap-y-2', {
+								'items-center': !audioUrl,
+							})}
+						>
+							{errorMessage ? (
+								<span className="text-destructive">{errorMessage}</span>
+							) : null}
+							{!audioUrl ? (
+								isRecording ? (
 									<Button
 										type="button"
 										variant="default"
-										onClick={resetRecording}
+										onClick={() => stopRecording()}
+										disabled={!isRecording}
 									>
-										Try Again
+										Stop recording{' '}
+										<StopIcon className="mx-auto size-8 text-red-500 fill-red-500" />
 									</Button>
-									<Button type="button" onClick={transcribe} disabled={loading}>
-										Transcribe
+								) : (
+									<Button
+										type="button"
+										variant="default"
+										onClick={startRecording}
+										disabled={isRecording}
+									>
+										Start recording{' '}
+										<RecordIcon className="mx-auto size-8 text-primary fill-primary" />
 									</Button>
-								</div>
-							</>
-						)}
+								)
+							) : (
+								<>
+									<audio src={audioUrl} controls />
+									<div className="flex items-center gap-x-2">
+										<Button
+											type="button"
+											variant="default"
+											onClick={resetRecording}
+										>
+											Try Again
+										</Button>
+										<Button
+											type="button"
+											onClick={transcribe}
+											disabled={loading}
+										>
+											Transcribe
+										</Button>
+									</div>
+								</>
+							)}
+						</div>
 					</div>
-				</DialogContent>
-			</Dialog>
+				</ResponsiveDialogContent>
+			</ResponsiveDialog>
 		</>
 	)
 }

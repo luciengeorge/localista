@@ -12,6 +12,7 @@ declare module '@remix-run/server-runtime' {
 
 export default defineConfig({
 	server: {
+		allowedHosts: ['localista.ngrok.app'],
 		port: 3000,
 		warmup: {
 			ssrFiles: [

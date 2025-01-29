@@ -1,7 +1,7 @@
 import {MultiplicationSignIcon, Tick01Icon} from '@hugeicons/react'
 import {useCallback, useRef, useState} from 'react'
 import {useDebouncedCallback} from 'use-debounce'
-import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
+import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
 import {type action as EditNotesAction} from '~/routes/api+/guests+/$id.notes'
 import {cn} from '~/utils/misc'
 import {Form} from '../forms'

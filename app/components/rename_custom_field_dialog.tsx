@@ -13,7 +13,8 @@ import {CustomFieldEditSchema} from '~/utils/custom_field/schema'
 import {Field} from './forms'
 import {Spinner} from './spinner'
 import {Button} from './ui/button'
-import {Dialog, DialogContent, DialogHeader, DialogTitle} from './ui/dialog'
+import {DialogHeader, DialogTitle} from './ui/dialog'
+import {ResponsiveDialog, ResponsiveDialogContent} from './ui/responsive-dialog'
 
 export function RenameCustomFieldDialog({
 	open,
@@ -45,8 +46,8 @@ export function RenameCustomFieldDialog({
 	}, [fetcher, setOpen])
 
 	return (
-		<Dialog open={open} onOpenChange={setOpen}>
-			<DialogContent>
+		<ResponsiveDialog open={open} onOpenChange={setOpen}>
+			<ResponsiveDialogContent>
 				<div className="sm:flex sm:items-center">
 					<div className="mx-auto flex size-12 flex-shrink-0 items-center justify-center rounded-full bg-primary/10 sm:mx-0">
 						<Edit01Icon className="size-6 text-primary" aria-hidden="true" />
@@ -86,7 +87,7 @@ export function RenameCustomFieldDialog({
 						</Button>
 					</div>
 				</fetcher.Form>
-			</DialogContent>
-		</Dialog>
+			</ResponsiveDialogContent>
+		</ResponsiveDialog>
 	)
 }

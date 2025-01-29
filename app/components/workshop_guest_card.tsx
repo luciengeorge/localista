@@ -31,7 +31,7 @@ export function WorkshopGuestCard({
 	return (
 		<Card
 			key={guest.id}
-			className="relative w-full flex items-center justify-between gap-x-3 cursor-pointer hover:ring-1 hover:border-primary hover:ring-ring transition-all"
+			className="relative w-full flex flex-col sm:flex-row sm:items-center sm:justify-between gap-x-3 cursor-pointer hover:ring-1 hover:border-primary hover:ring-ring transition-all"
 		>
 			<Link
 				to={`/events/${eventId}/workshops/${workshopId}/sessions/${sessionId}/guests/${guest.id}`}
@@ -49,11 +49,11 @@ export function WorkshopGuestCard({
 				<Button
 					variant={attending ? 'success' : 'default'}
 					type="button"
-					size="xs"
 					disabled={disabled}
 					onClick={() => toggleGuestAttendance(guest.id)}
 					className={cn(
 						'relative z-10 group flex items-center gap-x-2 !text-xs',
+						{'hover:!text-white': attending},
 					)}
 				>
 					{attending ? (

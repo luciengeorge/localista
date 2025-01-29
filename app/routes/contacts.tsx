@@ -37,8 +37,10 @@ import {H1} from '~/components/h1'
 import {Spinner} from '~/components/spinner'
 import {Button, buttonVariants} from '~/components/ui/button'
 import {Card, CardContent, CardFooter, CardHeader} from '~/components/ui/card'
-import {Sheet, SheetContent} from '~/components/ui/sheet'
-import {useIsMobile} from '~/hooks/use_mobile'
+import {
+	ResponsiveSheet,
+	ResponsiveSheetContent,
+} from '~/components/ui/responsive-sheet'
 import {ContactSchema} from '~/routes/import'
 import {requireUser} from '~/utils/auth.server.ts'
 import {fetchContacts} from '~/utils/contacts.server'
@@ -243,7 +245,6 @@ export default function Contacts() {
 	const [page] = useQueryState('page', parseAsInteger)
 	const navigate = useNavigate()
 	const {pathname} = useLocation()
-	const isMobile = useIsMobile()
 	const [open, setOpen] = useState(!pathname.match(/^\/contacts\/?$/))
 	const redirectTo = searchParams.get('redirectTo')
 	const redirectToSearchParams = redirectTo
@@ -370,7 +371,7 @@ export default function Contacts() {
 				</EmptyState>
 			</ContactsComponent>
 
-			<Sheet
+			<ResponsiveSheet
 				open={open}
 				onOpenChange={open => {
 					if (!open) {
@@ -383,10 +384,13 @@ export default function Contacts() {
 					}
 				}}
 			>
-				<SheetContent side={isMobile ? 'bottom' : 'right'} forceMount>
+				<ResponsiveSheetContent
+					className="height-95 md:fullscreen flex flex-col"
+					forceMount
+				>
 					<Outlet />
-				</SheetContent>
-			</Sheet>
+				</ResponsiveSheetContent>
+			</ResponsiveSheet>
 		</div>
 	)
 }
