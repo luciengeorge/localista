@@ -5,30 +5,38 @@ import {cn} from '~/utils/misc'
 const ScrollArea = React.forwardRef<
 	React.ElementRef<typeof ScrollAreaPrimitive.Root>,
 	React.ComponentPropsWithoutRef<typeof ScrollAreaPrimitive.Root> & {
+		viewPortClassName?: string
 		scrollbarClassName?: string
 	}
->(({className, scrollbarClassName, children, ...props}, ref) => (
-	<ScrollAreaPrimitive.Root
-		ref={ref}
-		className={cn(
-			'relative overflow-hidden',
-			props.dir === 'ltr' || props.dir === 'rtl' ? 'pb-2' : 'pr-2',
-			className,
-		)}
-		{...props}
-	>
-		<ScrollAreaPrimitive.Viewport className="h-full w-full rounded-[inherit]">
-			{children}
-		</ScrollAreaPrimitive.Viewport>
-		<ScrollBar
-			orientation={
-				props.dir === 'ltr' || props.dir === 'rtl' ? 'horizontal' : 'vertical'
-			}
-			className={scrollbarClassName}
-		/>
-		<ScrollAreaPrimitive.Corner />
-	</ScrollAreaPrimitive.Root>
-))
+>(
+	(
+		{className, viewPortClassName, scrollbarClassName, children, ...props},
+		ref,
+	) => (
+		<ScrollAreaPrimitive.Root
+			ref={ref}
+			className={cn(
+				'relative overflow-hidden',
+				props.dir === 'ltr' || props.dir === 'rtl' ? 'pb-2' : 'pr-2',
+				className,
+			)}
+			{...props}
+		>
+			<ScrollAreaPrimitive.Viewport
+				className={cn('h-full w-full rounded-[inherit]', viewPortClassName)}
+			>
+				{children}
+			</ScrollAreaPrimitive.Viewport>
+			<ScrollBar
+				orientation={
+					props.dir === 'ltr' || props.dir === 'rtl' ? 'horizontal' : 'vertical'
+				}
+				className={scrollbarClassName}
+			/>
+			<ScrollAreaPrimitive.Corner />
+		</ScrollAreaPrimitive.Root>
+	),
+)
 ScrollArea.displayName = ScrollAreaPrimitive.Root.displayName
 
 const ScrollBar = React.forwardRef<

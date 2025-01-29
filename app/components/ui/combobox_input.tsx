@@ -20,6 +20,8 @@ import {Label} from '~/components/ui/label'
 import {Popover, PopoverContent, PopoverTrigger} from '~/components/ui/popover'
 import {ScrollArea} from '~/components/ui/scroll-area'
 import {cn} from '~/utils/misc'
+import {ErrorList} from '../forms'
+import {InputErrorWrapper} from '../input_error_wrapper'
 import {Input} from './input'
 
 export type ComboBoxOption = {
@@ -123,19 +125,16 @@ export default function ComboBoxInput({
 	const filteredOptions = [...options, ...newOptions].filter(option =>
 		option.value.toLowerCase().includes(queryValue.toLowerCase()),
 	)
-	const groupedOptions = Object.values(
-		[...options, ...newOptions].reduce<Record<string, ComboBoxOption[]>>(
-			(acc, option) => {
-				const groupKey = option.group ?? 'Ungrouped'
-				if (!acc[groupKey]) {
-					acc[groupKey] = [option]
-				}
-				acc[groupKey].push(option)
-				return acc
-			},
-			{},
-		),
-	)
+	const groupedOptions = filteredOptions.reduce<
+		Record<string, ComboBoxOption[]>
+	>((acc, option) => {
+		const groupKey = option.group ?? 'Ungrouped'
+		if (!acc[groupKey]) {
+			acc[groupKey] = [option]
+		}
+		acc[groupKey].push(option)
+		return acc
+	}, {})
 
 	const [localValue, setLocalValue] = useState('')
 	const value = externalValue ?? localValue
@@ -213,7 +212,7 @@ export default function ComboBoxInput({
 		<div className="mb-4">
 			{label ? <Label>{label}</Label> : null}
 			<input {...inputProps} type="hidden" value={value} />
-			<Popover open={open} onOpenChange={setOpen}>
+			<Popover open={open} onOpenChange={setOpen} modal={true}>
 				<PopoverTrigger className="w-full mt-2" asChild>
 					<Button
 						type="button"
@@ -222,7 +221,7 @@ export default function ComboBoxInput({
 						className="flex h-9 w-full items-center justify-between whitespace-nowrap rounded-md border border-border bg-accent px-3 py-2 hover:text-primary text-sm shadow-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1"
 						onClick={() => setOpen(!open)}
 					>
-						{value ?? `Select the ${label}`}
+						{value || `Select the ${label}`}
 						{loading ? (
 							<Spinner active={true} className="size-4 text-primary" />
 						) : (
@@ -231,7 +230,7 @@ export default function ComboBoxInput({
 					</Button>
 				</PopoverTrigger>
 				<PopoverContent
-					className="!max-w-none w-[--radix-popover-trigger-width] max-h-[--radix-popover-content-available-height]"
+					className="!max-w-none w-[--radix-popover-trigger-width]"
 					align="start"
 				>
 					<Command shouldFilter={false} value={value}>
@@ -240,111 +239,123 @@ export default function ComboBoxInput({
 							onValueChange={value => setQueryValue(value)}
 						/>
 						<CommandList className="pb-0 h-full">
-							<ScrollArea>
+							<ScrollArea viewPortClassName="!max-h-[calc(var(--radix-popover-content-available-height)-100px)]">
 								{filteredOptions.length === 0 ? (
 									<CommandEmpty>No options found.</CommandEmpty>
-								) : null}
-								{Object.entries(groupedOptions).length > 1 ? (
-									<>
-										{Object.entries(groupedOptions)
-											.sort((a, b) => {
-												if (a[0] === 'Ungrouped') {
-													return 1
-												}
-												if (b[0] === 'Ungrouped') {
-													return -1
-												}
-												return a[0].localeCompare(b[0])
-											})
-											.map(([group, options]) => (
-												<CommandGroup
-													key={group}
-													title={group === 'Ungrouped' ? undefined : group}
-												>
-													{options.map(option => (
-														<div
-															key={option.value}
-															className="w-full flex items-center justify-between gap-x-3"
-														>
-															<CommandItem
-																value={option.value}
-																onSelect={() => {
-																	setValue(option.value)
-																	close()
-																}}
-																className="grow"
-															>
-																<Tick02Icon
-																	className={cn(
-																		'mr-2 h-4 w-4',
-																		value === option.value
-																			? 'opacity-100'
-																			: 'opacity-0',
-																	)}
-																/>
-																{option.value}
-															</CommandItem>
-															{onOptionRemove ? (
-																<button
-																	type="button"
-																	onClick={() =>
-																		handleRemoveOption(option.value)
-																	}
-																	className="text-muted hover:text-destructive"
-																>
-																	<MultiplicationSignIcon className="size-4" />
-																</button>
-															) : null}
-														</div>
-													))}
-													{group === 'Ungrouped' ? <NewValueForm /> : null}
-												</CommandGroup>
-											))}
-									</>
 								) : (
-									<CommandGroup>
-										{filteredOptions.map(option => (
-											<div
-												key={option.value}
-												className="w-full flex items-center justify-between gap-x-3"
-											>
-												<CommandItem
-													value={option.value}
-													onSelect={() => {
-														setValue(option.value)
-														close()
-													}}
-													className="grow"
-												>
-													<Tick02Icon
-														className={cn(
-															'mr-2 h-4 w-4',
-															value === option.value
-																? 'opacity-100'
-																: 'opacity-0',
-														)}
-													/>
-													{option.value}
-												</CommandItem>
-												{onOptionRemove ? (
-													<button
-														type="button"
-														onClick={() => handleRemoveOption(option.value)}
-														className="text-muted hover:text-destructive"
+									<>
+										{Object.entries(groupedOptions).length > 1 ? (
+											<>
+												{Object.entries(groupedOptions)
+													.sort((a, b) => {
+														if (a[0] === 'Ungrouped') {
+															return 1
+														}
+														if (b[0] === 'Ungrouped') {
+															return -1
+														}
+														return a[0].localeCompare(b[0])
+													})
+													.map(([group, options], index) => (
+														<CommandGroup
+															key={group}
+															title={group === 'Ungrouped' ? undefined : group}
+															className={cn({'border-t': index !== 0})}
+														>
+															{group !== 'Ungrouped' ? (
+																<p className="text-xs text-border w-full text-center">
+																	{group}
+																</p>
+															) : null}
+															{options.map(option => (
+																<div
+																	key={option.value}
+																	className="w-full flex items-center justify-between gap-x-3"
+																>
+																	<CommandItem
+																		value={option.value}
+																		onSelect={() => {
+																			setValue(option.value)
+																			close()
+																		}}
+																		className="grow"
+																	>
+																		<Tick02Icon
+																			className={cn(
+																				'mr-2 h-4 w-4',
+																				value === option.value
+																					? 'opacity-100'
+																					: 'opacity-0',
+																			)}
+																		/>
+																		{option.value}
+																	</CommandItem>
+																	{onOptionRemove ? (
+																		<button
+																			type="button"
+																			onClick={() =>
+																				handleRemoveOption(option.value)
+																			}
+																			className="text-muted hover:text-destructive"
+																		>
+																			<MultiplicationSignIcon className="size-4" />
+																		</button>
+																	) : null}
+																</div>
+															))}
+															{group === 'Ungrouped' ? <NewValueForm /> : null}
+														</CommandGroup>
+													))}
+											</>
+										) : (
+											<CommandGroup>
+												{filteredOptions.map(option => (
+													<div
+														key={option.value}
+														className="w-full flex items-center justify-between gap-x-3"
 													>
-														<MultiplicationSignIcon className="size-4" />
-													</button>
-												) : null}
-											</div>
-										))}
-										<NewValueForm />
-									</CommandGroup>
+														<CommandItem
+															value={option.value}
+															onSelect={() => {
+																setValue(option.value)
+																close()
+															}}
+															className="grow"
+														>
+															<Tick02Icon
+																className={cn(
+																	'mr-2 h-4 w-4',
+																	value === option.value
+																		? 'opacity-100'
+																		: 'opacity-0',
+																)}
+															/>
+															{option.value}
+														</CommandItem>
+														{onOptionRemove ? (
+															<button
+																type="button"
+																onClick={() => handleRemoveOption(option.value)}
+																className="text-muted hover:text-destructive"
+															>
+																<MultiplicationSignIcon className="size-4" />
+															</button>
+														) : null}
+													</div>
+												))}
+												<NewValueForm />
+											</CommandGroup>
+										)}
+									</>
 								)}
 							</ScrollArea>
 						</CommandList>
 					</Command>
 				</PopoverContent>
 			</Popover>
+			<InputErrorWrapper>
+				<ErrorList errors={errors} />
+			</InputErrorWrapper>
 		</div>
 	)
 }
