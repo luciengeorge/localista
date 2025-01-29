@@ -235,7 +235,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 		if (subdomain === 'blog') {
 			throw redirect(`${BLOG_DOMAIN}${pathWithSearchParams}`)
 		}
-		// throw redirect(`${PROD_DOMAIN}${pathWithSearchParams}`)
+		throw redirect(`${PROD_DOMAIN}${pathWithSearchParams}`)
 	}
 
 	const eventId =
