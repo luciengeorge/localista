@@ -28,7 +28,7 @@ export default function RsvpField({
 	const [localValue, setLocalValue] = useState<Rsvp | undefined>(undefined)
 
 	return (
-		<div className="w-full">
+		<div className="w-full mb-4">
 			<div>
 				{label ? (
 					<Label htmlFor={props.id} {...labelProps}>
@@ -82,7 +82,7 @@ export default function RsvpField({
 							htmlFor={Rsvp.MAYBE}
 							className={cn(
 								buttonVariants({variant: 'default'}),
-								'grow group-has-[:checked]:!border-gray-900 bg-white/60 group-has-[:checked]:bg-white',
+								'grow group-has-[:checked]:!border-gray-900 group-has-[:checked]:bg-gray-200',
 							)}
 						>
 							Maybe <UserQuestion02Icon className="size-4" />

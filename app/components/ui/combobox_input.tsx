@@ -5,6 +5,7 @@ import {
 	UnfoldMoreIcon,
 } from '@hugeicons/react'
 import {capitalCase} from 'change-case'
+import pluralize from 'pluralize'
 import {useRef, useState} from 'react'
 import {Spinner} from '~/components/spinner'
 import {Button} from '~/components/ui/button'
@@ -37,11 +38,13 @@ export type ComboBoxOption = {
 
 interface BaseComboBoxProps {
 	options: ComboBoxOption[]
+	optionNoun?: string
 	open?: boolean
 	setOpen?: (newValue: boolean) => void
 	label?: string
 	loading?: boolean
 	errors?: string[]
+	hideLabel?: boolean
 	onNewOption?: (optionValue: string) => Promise<void>
 	onOptionRemove?: (optionValue: string) => Promise<void>
 }
@@ -67,11 +70,13 @@ export default function ComboBoxInput({
 	value: externalValue,
 	onValueChange: externalSetValue,
 	options: externalOptions,
+	optionNoun,
 	label: externalLabel,
 	loading,
 	errors,
 	onNewOption,
 	onOptionRemove,
+	hideLabel,
 }: ComboBoxProps) {
 	const [options, setOptions] = useState(externalOptions)
 	const [newOptions, setNewOptions] = useState<ComboBoxOption[]>([])
@@ -131,8 +136,9 @@ export default function ComboBoxInput({
 		const groupKey = option.group ?? 'Ungrouped'
 		if (!acc[groupKey]) {
 			acc[groupKey] = [option]
+		} else {
+			acc[groupKey].push(option)
 		}
-		acc[groupKey].push(option)
 		return acc
 	}, {})
 
@@ -157,7 +163,7 @@ export default function ComboBoxInput({
 			? capitalCase(inputProps.name)
 			: undefined
 
-	function NewValueForm() {
+	function NewOptionForm() {
 		return (
 			<>
 				{newOptionFormOpen ? (
@@ -165,7 +171,7 @@ export default function ComboBoxInput({
 						<Input
 							ref={newOptionInputRef}
 							type="text"
-							placeholder="New Option"
+							placeholder={`New ${optionNoun ? capitalCase(optionNoun) : 'Option'}`}
 							onKeyDown={e => {
 								if (
 									e.key === 'Enter' &&
@@ -201,7 +207,7 @@ export default function ComboBoxInput({
 						size="sm"
 					>
 						<PlusSignIcon className="size-4" />
-						New Option
+						New {optionNoun ? capitalCase(optionNoun) : 'Option'}
 					</Button>
 				) : null}
 			</>
@@ -209,8 +215,8 @@ export default function ComboBoxInput({
 	}
 
 	return (
-		<div className="mb-4">
-			{label ? <Label>{label}</Label> : null}
+		<div>
+			{label && !hideLabel ? <Label>{label}</Label> : null}
 			<input {...inputProps} type="hidden" value={value} />
 			<Popover open={open} onOpenChange={setOpen} modal={true}>
 				<PopoverTrigger className="w-full mt-2" asChild>
@@ -235,13 +241,19 @@ export default function ComboBoxInput({
 				>
 					<Command shouldFilter={false} value={value}>
 						<CommandInput
-							placeholder="Search for an option"
+							placeholder={`Search for ${optionNoun ? (['a', 'e', 'i', 'o', 'u'].includes(optionNoun[0].toLowerCase()) ? 'an' : 'a') : 'an'} ${optionNoun ? optionNoun.toLowerCase() : 'option'}`}
 							onValueChange={value => setQueryValue(value)}
 						/>
 						<CommandList className="pb-0 h-full">
 							<ScrollArea viewPortClassName="!max-h-[calc(var(--radix-popover-content-available-height)-100px)]">
 								{filteredOptions.length === 0 ? (
-									<CommandEmpty>No options found.</CommandEmpty>
+									<CommandEmpty>
+										No{' '}
+										{optionNoun
+											? pluralize(optionNoun.toLowerCase(), 2)
+											: 'options'}{' '}
+										found.
+									</CommandEmpty>
 								) : (
 									<>
 										{Object.entries(groupedOptions).length > 1 ? (
@@ -303,7 +315,7 @@ export default function ComboBoxInput({
 																	) : null}
 																</div>
 															))}
-															{group === 'Ungrouped' ? <NewValueForm /> : null}
+															{group === 'Ungrouped' ? <NewOptionForm /> : null}
 														</CommandGroup>
 													))}
 											</>
@@ -343,7 +355,7 @@ export default function ComboBoxInput({
 														) : null}
 													</div>
 												))}
-												<NewValueForm />
+												<NewOptionForm />
 											</CommandGroup>
 										)}
 									</>

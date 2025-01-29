@@ -30,6 +30,8 @@ interface ContactCustomFieldProps {
 	customFields?: EditableContact['client']['customFields']
 	onChange?: (value?: string) => void
 	loading?: boolean
+	hideLabel?: boolean
+	publicMode?: boolean
 }
 
 export function ContactCustomFieldFieldset({
@@ -38,6 +40,8 @@ export function ContactCustomFieldFieldset({
 	customFields,
 	onChange,
 	loading,
+	publicMode = true,
+	hideLabel,
 }: ContactCustomFieldProps) {
 	const [isFirstRender, setIsFirstRender] = useState(true)
 	const customFieldFieldset = fieldMetaData.getFieldset()
@@ -117,7 +121,7 @@ export function ContactCustomFieldFieldset({
 	return (
 		<fieldset
 			{...getFieldsetProps(fieldMetaData)}
-			className={cn(hidden && 'hidden')}
+			className={cn('w-full', hidden && 'hidden')}
 		>
 			{existingCustomField ? (
 				<>
@@ -165,15 +169,24 @@ export function ContactCustomFieldFieldset({
 							.filter(option => option !== null)}
 						loading={loading}
 						errors={contactCustomField.value.errors}
-						onNewOption={createPossibleValue}
-						onOptionRemove={async (value: string) => {
-							await removePossibleValue(value)
-						}}
+						onNewOption={publicMode ? undefined : createPossibleValue}
+						onOptionRemove={
+							publicMode
+								? undefined
+								: async (value: string) => {
+										await removePossibleValue(value)
+									}
+						}
+						hideLabel={hideLabel}
 					/>
 				))
 				.with(CustomFieldDataType.PHONE, () => (
 					<div>
-						<Label htmlFor={contactCustomField.value.id}>{capitalLabel}</Label>
+						{hideLabel ? null : (
+							<Label htmlFor={contactCustomField.value.id}>
+								{capitalLabel}
+							</Label>
+						)}
 						<PhoneInput
 							{...getInputProps(contactCustomField.value, {type: 'text'})}
 							value={valueControl.value}
@@ -201,7 +214,7 @@ export function ContactCustomFieldFieldset({
 								}}
 								labelProps={{
 									htmlFor: contactCustomField.value.id,
-									children: capitalLabel,
+									children: hideLabel ? undefined : capitalLabel,
 								}}
 								errorWrapperClassName="!min-h-0 !p-0"
 								key={contactCustomField.value.key}
@@ -237,7 +250,7 @@ export function ContactCustomFieldFieldset({
 							onChange: e => valueControl.change(e.target.value),
 						}}
 						labelProps={{
-							children: capitalLabel,
+							children: hideLabel ? undefined : capitalLabel,
 							htmlFor: contactCustomField.value.id,
 						}}
 						errors={contactCustomField.value.errors}

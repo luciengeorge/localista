@@ -22,7 +22,7 @@ import {
 } from '@prisma/client'
 import ComboBoxInput from '~/components/ui/combobox_input'
 import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
-import {FormFieldSchema} from '~/routes/api+/registration_forms+/$id.steps+/$stepId.fields'
+import {NewFieldSchema} from '~/routes/api+/registration_forms+/$id.steps+/$stepId.fields'
 import {cn} from '~/utils/misc'
 import {type loader} from '../route'
 
@@ -122,7 +122,7 @@ export default function FieldForm({
 
 	const [fieldForm, fieldFormFields] = useForm({
 		id: `new-field-form`,
-		constraint: getZodConstraint(FormFieldSchema),
+		constraint: getZodConstraint(NewFieldSchema),
 		defaultValue: {
 			name: field?.name || '',
 			type: field?.type || FieldType.CONTACT,
@@ -130,10 +130,12 @@ export default function FieldForm({
 			required: field?.required ? 'on' : 'off',
 			labelHidden: field?.labelHidden ? 'on' : 'off',
 			placeholder: field?.placeholder || '',
+			customFieldId: field?.customFieldId,
+			customFieldType: field?.customFieldType,
 		},
 		onValidate({formData}) {
 			return parseWithZod(formData, {
-				schema: FormFieldSchema,
+				schema: NewFieldSchema,
 			})
 		},
 	})
@@ -144,6 +146,10 @@ export default function FieldForm({
 	const placeholderControl = useInputControl(fieldFormFields.placeholder)
 	const requiredControl = useInputControl(fieldFormFields.required)
 	const labelHiddenControl = useInputControl(fieldFormFields.labelHidden)
+	const customFieldIdControl = useInputControl(fieldFormFields.customFieldId)
+	const customFieldTypeControl = useInputControl(
+		fieldFormFields.customFieldType,
+	)
 
 	useEffect(() => {
 		if (field) {
@@ -173,9 +179,9 @@ export default function FieldForm({
 	return (
 		<Dialog open={open} onOpenChange={setOpen}>
 			<DialogContent
-				aria-description={`${field ? 'Edit ' : 'Add '} field form`}
+				aria-description={`${field ? 'Edit ' : 'Add '} question form`}
 			>
-				<DialogTitle>{field ? 'Edit ' : 'Add a new '} field</DialogTitle>
+				<DialogTitle>{field ? 'Edit ' : 'Add a new '} question</DialogTitle>
 				<createEditFieldFetcher.Form
 					ref={createEditFormRef}
 					action={`/api/registration_forms/${formId}/steps/${formStepId}/fields${field ? `/${field.id}/edit` : ''}`}
@@ -186,12 +192,20 @@ export default function FieldForm({
 					<HoneypotInputs />
 					<div className={cn({hidden: field})}>
 						<input
-							value={nameControl.value}
-							{...getInputProps(fieldFormFields.name, {type: 'hidden'})}
-						/>
-						<input
 							value={typeControl.value}
 							{...getInputProps(fieldFormFields.type, {type: 'hidden'})}
+						/>
+						<input
+							value={customFieldIdControl.value}
+							{...getInputProps(fieldFormFields.customFieldId, {
+								type: 'hidden',
+							})}
+						/>
+						<input
+							value={customFieldTypeControl.value}
+							{...getInputProps(fieldFormFields.customFieldType, {
+								type: 'hidden',
+							})}
 						/>
 						<ComboBoxInput
 							label="Field"
@@ -199,15 +213,28 @@ export default function FieldForm({
 								availableContactFields.find(f => f.name === nameControl.value)
 									?.label
 							}
-							onValueChange={newLabel =>
+							onValueChange={newLabel => {
 								nameControl.change(
 									availableContactFields.find(f => f.label === newLabel)?.name,
 								)
-							}
+								labelControl.change(newLabel)
+								const matchedCustomField = availableContactFields.find(
+									f =>
+										f.label === newLabel && f.type === FieldType.CONTACTCUSTOM,
+								)
+								if (matchedCustomField) {
+									customFieldIdControl.change(matchedCustomField.customFieldId)
+									customFieldTypeControl.change(
+										matchedCustomField.customFieldType,
+									)
+									typeControl.change(FieldType.CONTACTCUSTOM)
+								}
+							}}
 							options={availableContactFields.map(f => ({
 								value: f.label,
 								group: f.type === FieldType.CONTACTCUSTOM ? 'Custom' : 'Core',
 							}))}
+							optionNoun="field"
 							inputProps={getInputProps(fieldFormFields.name, {type: 'hidden'})}
 						/>
 						{/* <div className="mb-4">

@@ -1,3 +1,5 @@
+import {useForm} from '@conform-to/react'
+import {getZodConstraint} from '@conform-to/zod'
 import {useSortable} from '@dnd-kit/sortable'
 import {CSS} from '@dnd-kit/utilities'
 import {
@@ -6,7 +8,7 @@ import {
 	MoveIcon,
 	PencilEdit01Icon,
 } from '@hugeicons/react'
-import {FieldType, type Rsvp} from '@prisma/client'
+import {FieldType, type CustomField, type Rsvp} from '@prisma/client'
 import {
 	useState,
 	type HTMLAttributes,
@@ -14,7 +16,10 @@ import {
 	type LabelHTMLAttributes,
 } from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
+import {z} from 'zod'
+import {ContactCustomFieldFieldset} from '~/components/contact_custom_field_fieldset'
 import {Field} from '~/components/forms'
+import {Label} from '~/components/label'
 import RsvpField from '~/components/rsvp_field'
 import {Button} from '~/components/ui/button'
 import {
@@ -26,6 +31,8 @@ import {
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
 import {type action as deleteFieldAction} from '~/routes/api+/registration_forms+/$id.steps+/$stepId.fields.$fieldId'
+import {parseCustomFieldData} from '~/utils/custom_field/custom_field'
+import {CustomFieldFormFieldSchema} from '~/utils/custom_field/schema'
 import {cn} from '~/utils/misc'
 import {type loader} from '../route'
 type LoaderReturnType = Awaited<ReturnType<typeof loader>>
@@ -40,6 +47,7 @@ type BaseProps = HTMLAttributes<HTMLDivElement> & {
 	labelProps?: LabelHTMLAttributes<HTMLLabelElement>
 	inputProps?: InputHTMLAttributes<HTMLInputElement>
 	color?: string
+	customFields?: CustomField[]
 }
 
 type DefaultModeProps = BaseProps & {
@@ -70,6 +78,7 @@ export default function RegistrationFormField({
 	inputProps,
 	labelProps,
 	color,
+	customFields,
 	...props
 }: RegistrationFormFieldProps) {
 	const fieldType = field.type
@@ -77,6 +86,31 @@ export default function RegistrationFormField({
 	const [rsvpValue, setRsvpValue] = useState<Rsvp | undefined>(undefined)
 	const csrf = useAuthenticityToken()
 	const deleteFieldFetcher = useAsyncFetcher<typeof deleteFieldAction>()
+
+	const matchedCustomField = customFields?.find(
+		cf => cf.id === field.customFieldId,
+	)
+	const matchedCustomFieldInfo = matchedCustomField
+		? {
+				id: matchedCustomField.id,
+				name: matchedCustomField.name,
+				customFieldId: matchedCustomField.id,
+				customFieldData: parseCustomFieldData(matchedCustomField),
+			}
+		: undefined
+
+	const FormSchema = z.object({
+		customFields: z.array(CustomFieldFormFieldSchema),
+	})
+	const [, fields] = useForm({
+		constraint: getZodConstraint(FormSchema),
+		defaultValue: {
+			customFields: matchedCustomFieldInfo ? [matchedCustomFieldInfo] : [],
+		},
+	})
+
+	const customFieldList = fields.customFields.getFieldList()
+	const customField = customFieldList[0]
 
 	const {attributes, listeners, setNodeRef, transform, transition} =
 		useSortable({id: props.id as string})
@@ -117,6 +151,17 @@ export default function RegistrationFormField({
 					errors={errors}
 					noHidden
 				/>
+			) : customField ? (
+				<div className="flex flex-col w-full">
+					<Label
+						{...labelProps}
+						hidden={field.labelHidden}
+						required={field.required}
+					>
+						{field.label}
+					</Label>
+					<ContactCustomFieldFieldset fieldMetaData={customField} hideLabel />
+				</div>
 			) : (
 				<Field
 					className="grow"

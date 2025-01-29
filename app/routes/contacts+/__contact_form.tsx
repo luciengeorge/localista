@@ -879,6 +879,7 @@ export function ContactForm({
 											fieldMetaData={customField}
 											guestListFieldInfos={guestListFieldInfos}
 											customFields={customFields}
+											publicMode={false}
 										/>
 									))}
 								</>

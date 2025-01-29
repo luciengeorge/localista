@@ -165,7 +165,7 @@ export function EventFloatingMenu({
 											)}
 										/>
 										<span className="text-xs sm:text-sm">
-											Analytics <br /> Dashboard
+											Event <br /> Analytics
 										</span>
 									</Link>
 								</MenubarTrigger>

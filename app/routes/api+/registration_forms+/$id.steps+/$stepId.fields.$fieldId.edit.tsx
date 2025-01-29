@@ -6,7 +6,7 @@ import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {getData} from '~/utils/response.server'
-import {FormFieldSchema} from './$stepId.fields'
+import {NewFieldSchema} from './$stepId.fields'
 
 export async function action({request, params}: ActionFunctionArgs) {
 	try {
@@ -25,7 +25,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 		})
 		const formData = await validatePostRequest(request)
 
-		const submission = parseWithZod(formData, {schema: FormFieldSchema})
+		const submission = parseWithZod(formData, {schema: NewFieldSchema})
 
 		if (submission.status !== 'success')
 			return await getData({

@@ -835,6 +835,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 									base: true,
 									labelHidden: true,
 									required: true,
+									customFieldId: true,
+									customFieldType: true,
 								},
 							},
 						},
@@ -847,6 +849,19 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		},
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
+
+	const customFieldIds =
+		event.form?.steps
+			.flatMap(step => step.fields)
+			.map(field => field.customFieldId)
+			.filter(id => id !== null) ?? []
+	const customFields = await prisma.customField.findMany({
+		where: {
+			id: {
+				in: customFieldIds,
+			},
+		},
+	})
 
 	const registrationSession = await registrationStorage.getSession(
 		request.headers.get('cookie'),
@@ -880,11 +895,12 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		registered,
 		event,
 		locale,
+		customFields,
 	}
 }
 
 export default function Register() {
-	const {event, registered} = useLoaderData<typeof loader>()
+	const {event, customFields, registered} = useLoaderData<typeof loader>()
 	const eventConfig = event.eventConfig
 	const form = event.form
 	const FormSchema = generateSchema(form?.steps)
@@ -1048,6 +1064,7 @@ export default function Register() {
 										labelProps={{
 											...headerEventConfigProps.props,
 										}}
+										customFields={customFields}
 										mode="default"
 									/>
 								))}
