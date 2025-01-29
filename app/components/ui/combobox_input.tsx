@@ -23,6 +23,7 @@ import {ScrollArea} from '~/components/ui/scroll-area'
 import {cn} from '~/utils/misc'
 import {ErrorList} from '../forms'
 import {InputErrorWrapper} from '../input_error_wrapper'
+import {Badge} from './badge'
 import {Input} from './input'
 
 export type ComboBoxOption = {
@@ -31,7 +32,7 @@ export type ComboBoxOption = {
 	label?: string
 	description?: string
 	badge?: {
-		string: string
+		title: string
 		className?: string
 	}
 }
@@ -42,9 +43,12 @@ interface BaseComboBoxProps {
 	open?: boolean
 	setOpen?: (newValue: boolean) => void
 	label?: string
+	placeholder?: string
+	searchPlaceholder?: string
 	loading?: boolean
 	errors?: string[]
 	hideLabel?: boolean
+	style?: React.CSSProperties
 	onNewOption?: (optionValue: string) => Promise<void>
 	onOptionRemove?: (optionValue: string) => Promise<void>
 }
@@ -72,11 +76,14 @@ export default function ComboBoxInput({
 	options: externalOptions,
 	optionNoun,
 	label: externalLabel,
+	placeholder,
+	searchPlaceholder,
 	loading,
 	errors,
 	onNewOption,
 	onOptionRemove,
 	hideLabel,
+	style,
 }: ComboBoxProps) {
 	const [options, setOptions] = useState(externalOptions)
 	const [newOptions, setNewOptions] = useState<ComboBoxOption[]>([])
@@ -184,7 +191,7 @@ export default function ComboBoxInput({
 						/>
 						<button
 							type="button"
-							className="text-muted hover:text-foreground"
+							className="text-muted hover:text-destructive"
 							disabled={newOptionSubmitting}
 							onClick={() => {
 								setNewOptionFormOpen(false)
@@ -192,7 +199,7 @@ export default function ComboBoxInput({
 									newOptionInputRef.current.value = ''
 							}}
 						>
-							<MultiplicationSignIcon className="size-4 text-muted hover:text-destructive" />
+							<MultiplicationSignIcon className="size-4" />
 						</button>
 					</div>
 				) : onNewOption ? (
@@ -217,7 +224,9 @@ export default function ComboBoxInput({
 	return (
 		<div>
 			{label && !hideLabel ? <Label>{label}</Label> : null}
-			<input {...inputProps} type="hidden" value={value} />
+			{inputProps ? (
+				<input {...inputProps} type="hidden" value={value} />
+			) : null}
 			<Popover open={open} onOpenChange={setOpen} modal={true}>
 				<PopoverTrigger className="w-full mt-2" asChild>
 					<Button
@@ -226,8 +235,12 @@ export default function ComboBoxInput({
 						role="combobox"
 						className="flex h-9 w-full items-center justify-between whitespace-nowrap rounded-md border border-border bg-accent px-3 py-2 hover:text-primary text-sm shadow-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1"
 						onClick={() => setOpen(!open)}
+						style={{
+							color: style?.color,
+							backgroundColor: style?.backgroundColor,
+						}}
 					>
-						{value || `Select the ${label}`}
+						{value || placeholder || `Select the ${label}`}
 						{loading ? (
 							<Spinner active={true} className="size-4 text-primary" />
 						) : (
@@ -241,7 +254,10 @@ export default function ComboBoxInput({
 				>
 					<Command shouldFilter={false} value={value}>
 						<CommandInput
-							placeholder={`Search for ${optionNoun ? (['a', 'e', 'i', 'o', 'u'].includes(optionNoun[0].toLowerCase()) ? 'an' : 'a') : 'an'} ${optionNoun ? optionNoun.toLowerCase() : 'option'}`}
+							placeholder={
+								searchPlaceholder ||
+								`Search for ${optionNoun ? (['a', 'e', 'i', 'o', 'u'].includes(optionNoun[0].toLowerCase()) ? 'an' : 'a') : 'an'} ${optionNoun ? optionNoun.toLowerCase() : 'option'}`
+							}
 							onValueChange={value => setQueryValue(value)}
 						/>
 						<CommandList className="pb-0 h-full">
@@ -288,7 +304,6 @@ export default function ComboBoxInput({
 																		value={option.value}
 																		onSelect={() => {
 																			setValue(option.value)
-																			close()
 																		}}
 																		className="grow"
 																	>
@@ -301,6 +316,17 @@ export default function ComboBoxInput({
 																			)}
 																		/>
 																		{option.value}
+																		{option.badge ? (
+																			<Badge
+																				size="sm"
+																				className={cn(
+																					'opacity-50 ml-2 py-0',
+																					option.badge.className,
+																				)}
+																			>
+																				{option.badge.title}
+																			</Badge>
+																		) : null}
 																	</CommandItem>
 																	{onOptionRemove ? (
 																		<button
@@ -330,7 +356,6 @@ export default function ComboBoxInput({
 															value={option.value}
 															onSelect={() => {
 																setValue(option.value)
-																close()
 															}}
 															className="grow"
 														>
@@ -343,6 +368,17 @@ export default function ComboBoxInput({
 																)}
 															/>
 															{option.value}
+															{option.badge ? (
+																<Badge
+																	size="sm"
+																	className={cn(
+																		'opacity-50 ml-2 py-0',
+																		option.badge.className,
+																	)}
+																>
+																	{option.badge.title}
+																</Badge>
+															) : null}
 														</CommandItem>
 														{onOptionRemove ? (
 															<button

@@ -592,7 +592,7 @@ export default function RegistrationFormBuilder({
 										onClick={() => setCreateFieldOpen(true)}
 									>
 										<PlusSignIcon className="size-4 group-hover:text-primary transition-colors" />
-										Add Field
+										Add Question
 									</Button>
 								</div>
 							</TabsContent>

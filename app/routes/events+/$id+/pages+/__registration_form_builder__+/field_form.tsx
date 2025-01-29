@@ -15,11 +15,7 @@ import {
 	useInputControl,
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {
-	type CustomField,
-	type CustomFieldDataType,
-	FieldType,
-} from '@prisma/client'
+import {type CustomField, CustomFieldDataType, FieldType} from '@prisma/client'
 import ComboBoxInput from '~/components/ui/combobox_input'
 import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
 import {NewFieldSchema} from '~/routes/api+/registration_forms+/$id.steps+/$stepId.fields'
@@ -30,6 +26,59 @@ type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 type FormFieldType = NonNullable<
 	LoaderReturnType['form']
 >['steps'][number]['fields'][number]
+
+function getBadgePropsForCustomFieldDataType({
+	coreFieldName,
+	customFieldDataType,
+}: {
+	coreFieldName?: string
+	customFieldDataType?: CustomFieldDataType
+}) {
+	if (coreFieldName) {
+		switch (coreFieldName) {
+			case 'firstName':
+				return {title: 'Text', className: 'bg-gray-200 text-gray-800'}
+			case 'lastName':
+				return {title: 'Text', className: 'bg-gray-200 text-gray-800'}
+			case 'email':
+				return {title: 'Email', className: 'bg-blue-200 text-blue-800'}
+			case 'rsvp':
+				return {title: 'RSVP', className: 'bg-green-200 text-green-800'}
+			case 'phone':
+				return {
+					title: 'Phone',
+					className: 'bg-indigo-200 text-indigo-800',
+				}
+			case 'birthdate':
+				return {title: 'Date', className: 'bg-orange-200 text-orange-800'}
+			case 'instagramHandle':
+				return {title: 'Social', className: 'bg-purple-200 text-purple-800'}
+		}
+	} else if (customFieldDataType) {
+		switch (customFieldDataType) {
+			case CustomFieldDataType.MONEY:
+				return {title: 'Currency', className: 'bg-green-200 text-green-800'}
+			case CustomFieldDataType.DATETIME:
+				return {title: 'Date', className: 'bg-orange-200 text-orange-800'}
+			case CustomFieldDataType.EMAIL:
+				return {title: 'Email', className: 'bg-blue-200 text-blue-800'}
+			case CustomFieldDataType.NUMBER:
+				return {title: 'Number', className: 'bg-purple-200 text-purple-800'}
+			case CustomFieldDataType.PHONE:
+				return {title: 'Phone', className: 'bg-indigo-200 text-indigo-800'}
+			case CustomFieldDataType.SELECT:
+				return {title: 'Select', className: 'bg-pink-200 text-pink-800'}
+			case CustomFieldDataType.TEXT:
+				return {title: 'Text', className: 'bg-gray-200 text-gray-800'}
+			case CustomFieldDataType.URL:
+				return {title: 'URL', className: 'bg-cyan-200 text-cyan-800'}
+			case CustomFieldDataType.BOOLEAN:
+				return {title: 'Toggle', className: 'bg-teal-200 text-teal-800'}
+		}
+	}
+
+	return {title: 'Unknown', className: 'bg-gray-300 text-gray-900'}
+}
 
 export default function FieldForm({
 	open,
@@ -181,7 +230,7 @@ export default function FieldForm({
 			<DialogContent
 				aria-description={`${field ? 'Edit ' : 'Add '} question form`}
 			>
-				<DialogTitle>{field ? 'Edit ' : 'Add a new '} question</DialogTitle>
+				<DialogTitle>{field ? 'Edit ' : 'Add a '} question</DialogTitle>
 				<createEditFieldFetcher.Form
 					ref={createEditFormRef}
 					action={`/api/registration_forms/${formId}/steps/${formStepId}/fields${field ? `/${field.id}/edit` : ''}`}
@@ -209,6 +258,8 @@ export default function FieldForm({
 						/>
 						<ComboBoxInput
 							label="Field"
+							placeholder="Select a field"
+							searchPlaceholder="Search for a field from your CRM"
 							value={
 								availableContactFields.find(f => f.name === nameControl.value)
 									?.label
@@ -233,65 +284,17 @@ export default function FieldForm({
 							options={availableContactFields.map(f => ({
 								value: f.label,
 								group: f.type === FieldType.CONTACTCUSTOM ? 'Custom' : 'Core',
+								badge: f.customFieldType
+									? getBadgePropsForCustomFieldDataType({
+											customFieldDataType: f.customFieldType,
+										})
+									: getBadgePropsForCustomFieldDataType({
+											coreFieldName: f.name,
+										}),
 							}))}
 							optionNoun="field"
 							inputProps={getInputProps(fieldFormFields.name, {type: 'hidden'})}
 						/>
-						{/* <div className="mb-4">
-							<Label htmlFor="name">Field</Label>
-							<div className="mt-2">
-								<Select
-									value={nameControl.value}
-									defaultValue={nameControl.value}
-									onValueChange={newValue => {
-										const contactField = contactFields.find(
-											field => field.name === newValue,
-										)
-										if (contactField) {
-											nameControl.change(newValue)
-											labelControl.change(
-												contactFields.find(field => field.name === newValue)!
-													.label,
-											)
-											placeholderControl.change(
-												contactFields.find(field => field.name === newValue)!
-													.placeholder,
-											)
-											labelHiddenControl.change('off')
-										}
-									}}
-								>
-									<SelectTrigger>
-										<SelectValue placeholder="Choose a field to add" />
-									</SelectTrigger>
-									<SelectContent>
-										{availableContactFields.map(field => {
-											return field.type === FieldType.CONTACTCUSTOM ? (
-												<SelectItem
-													key={field.customFieldId}
-													value={`custom-${field.customFieldId}`}
-													className="text-secondary-950 group"
-												>
-													{field.label}
-												</SelectItem>
-											) : (
-												<SelectItem
-													key={field.name}
-													value={field.name}
-													className="text-secondary-950 group"
-												>
-													{field.label}
-												</SelectItem>
-											)
-										})}
-										{availableContactFields.length === 0 ? (
-											<p>No more fields left to add!</p>
-										) : null}
-									</SelectContent>
-								</Select>
-							</div>
-							<ErrorList errors={fieldFormFields.type.errors} />
-						</div> */}
 					</div>
 					<div className="flex gap-x-4 items-start">
 						<Field

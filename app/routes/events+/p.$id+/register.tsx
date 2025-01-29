@@ -1042,24 +1042,22 @@ export default function Register() {
 										field={field}
 										errors={conformFields[field.name].errors}
 										key={`field-${field.id}`}
-										inputProps={{
-											style: {
-												color: eventConfig?.textColor,
-												backgroundColor: eventConfig?.bgColor
-													? shiftHexColor(eventConfig.bgColor)
-													: '',
-												borderColor: eventConfig?.bgColor
-													? shiftHexColor(eventConfig.bgColor, 50)
-													: '',
-											},
-											...getInputProps(conformFields[field.name], {
-												type:
-													field.name === 'birthdate'
-														? 'date'
-														: field.name === 'rsvp'
-															? 'hidden'
-															: 'text',
-											}),
+										inputProps={getInputProps(conformFields[field.name], {
+											type:
+												field.name === 'birthdate'
+													? 'date'
+													: field.name === 'rsvp'
+														? 'hidden'
+														: 'text',
+										})}
+										style={{
+											color: eventConfig?.textColor,
+											backgroundColor: eventConfig?.bgColor
+												? shiftHexColor(eventConfig.bgColor)
+												: '',
+											borderColor: eventConfig?.bgColor
+												? shiftHexColor(eventConfig.bgColor, 50)
+												: '',
 										}}
 										labelProps={{
 											...headerEventConfigProps.props,

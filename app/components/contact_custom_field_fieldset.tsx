@@ -4,6 +4,7 @@ import {
 	useInputControl,
 	type FieldMetadata,
 } from '@conform-to/react'
+import {EuroIcon} from '@hugeicons/react'
 import {CustomFieldDataType} from '@prisma/client'
 import {capitalCase} from 'change-case'
 import {useEffect, useState} from 'react'
@@ -32,6 +33,7 @@ interface ContactCustomFieldProps {
 	loading?: boolean
 	hideLabel?: boolean
 	publicMode?: boolean
+	style?: React.CSSProperties
 }
 
 export function ContactCustomFieldFieldset({
@@ -42,6 +44,7 @@ export function ContactCustomFieldFieldset({
 	loading,
 	publicMode = true,
 	hideLabel,
+	style,
 }: ContactCustomFieldProps) {
 	const [isFirstRender, setIsFirstRender] = useState(true)
 	const customFieldFieldset = fieldMetaData.getFieldset()
@@ -157,9 +160,6 @@ export function ContactCustomFieldFieldset({
 				.with(CustomFieldDataType.SELECT, () => (
 					<ComboBoxInput
 						label={capitalLabel}
-						inputProps={getInputProps(contactCustomField.value, {
-							type: 'hidden',
-						})}
 						value={valueControl.value}
 						onValueChange={valueControl.change}
 						options={possibleValues
@@ -178,6 +178,7 @@ export function ContactCustomFieldFieldset({
 									}
 						}
 						hideLabel={hideLabel}
+						style={style}
 					/>
 				))
 				.with(CustomFieldDataType.PHONE, () => (
@@ -211,6 +212,7 @@ export function ContactCustomFieldFieldset({
 									}),
 									value: valueControl.value,
 									onChange: e => valueControl.change(e.target.value),
+									style,
 								}}
 								labelProps={{
 									htmlFor: contactCustomField.value.id,
@@ -220,19 +222,26 @@ export function ContactCustomFieldFieldset({
 								key={contactCustomField.value.key}
 								loading={loading}
 							/>
-							<ComboboxField
-								records={currencies}
-								inputProps={{
-									...getInputProps(contactCustomField.currency, {type: 'text'}),
-								}}
-								labelProps={{
-									htmlFor: contactCustomField.currency.id,
-									children: 'Currency',
-								}}
-								errors={contactCustomField.currency.errors}
-								errorsClassNameWrapper="!min-h-0 !p-0"
-								comboBoxProps={{immediate: true}}
-							/>
+							<div className="flex items-center gap-x-1 mt-2">
+								{hideLabel ? <EuroIcon className="size-4" /> : null}
+								<ComboboxField
+									records={currencies}
+									inputProps={{
+										...getInputProps(contactCustomField.currency, {
+											type: 'text',
+										}),
+										style,
+									}}
+									labelProps={{
+										htmlFor: contactCustomField.currency.id,
+										children: hideLabel ? undefined : 'Currency',
+									}}
+									errors={contactCustomField.currency.errors}
+									errorsClassNameWrapper="!min-h-0 !p-0"
+									comboBoxProps={{immediate: true}}
+									className="!mb-0"
+								/>
+							</div>
 						</div>
 						<InputErrorWrapper>
 							<ErrorList errors={contactCustomField.value.errors} />
@@ -248,6 +257,7 @@ export function ContactCustomFieldFieldset({
 							}),
 							value: valueControl.value,
 							onChange: e => valueControl.change(e.target.value),
+							style,
 						}}
 						labelProps={{
 							children: hideLabel ? undefined : capitalLabel,

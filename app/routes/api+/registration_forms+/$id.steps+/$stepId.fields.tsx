@@ -41,7 +41,6 @@ export async function action({request, params}: ActionFunctionArgs) {
 			status: 400,
 		})
 		const formData = await validatePostRequest(request)
-		console.log({formData})
 
 		const step = await prisma.formStep.findUnique({
 			where: {
@@ -64,7 +63,6 @@ export async function action({request, params}: ActionFunctionArgs) {
 		const submission = parseWithZod(formData, {schema: NewFieldSchema})
 
 		if (submission.status !== 'success') {
-			console.log(JSON.stringify(submission.reply()))
 			return await getData({
 				status: 'error',
 				statusCode: 400,

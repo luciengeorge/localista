@@ -256,7 +256,7 @@ export default function ConfigBase() {
 												<Button
 													type="button"
 													variant="link"
-													className="h-auto py-0"
+													className="h-auto py-0 flex items-center"
 													onClick={() => setCreateFormOpen(true)}
 												>
 													Add Step

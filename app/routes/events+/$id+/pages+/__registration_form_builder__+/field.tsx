@@ -8,7 +8,12 @@ import {
 	MoveIcon,
 	PencilEdit01Icon,
 } from '@hugeicons/react'
-import {FieldType, type CustomField, type Rsvp} from '@prisma/client'
+import {
+	CustomFieldDataType,
+	FieldType,
+	type CustomField,
+	type Rsvp,
+} from '@prisma/client'
 import {
 	useState,
 	type HTMLAttributes,
@@ -31,7 +36,6 @@ import {
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
 import {type action as deleteFieldAction} from '~/routes/api+/registration_forms+/$id.steps+/$stepId.fields.$fieldId'
-import {parseCustomFieldData} from '~/utils/custom_field/custom_field'
 import {CustomFieldFormFieldSchema} from '~/utils/custom_field/schema'
 import {cn} from '~/utils/misc'
 import {type loader} from '../route'
@@ -48,6 +52,7 @@ type BaseProps = HTMLAttributes<HTMLDivElement> & {
 	inputProps?: InputHTMLAttributes<HTMLInputElement>
 	color?: string
 	customFields?: CustomField[]
+	style?: React.CSSProperties
 }
 
 type DefaultModeProps = BaseProps & {
@@ -79,6 +84,7 @@ export default function RegistrationFormField({
 	labelProps,
 	color,
 	customFields,
+	style: inputStyle,
 	...props
 }: RegistrationFormFieldProps) {
 	const fieldType = field.type
@@ -95,7 +101,60 @@ export default function RegistrationFormField({
 				id: matchedCustomField.id,
 				name: matchedCustomField.name,
 				customFieldId: matchedCustomField.id,
-				customFieldData: parseCustomFieldData(matchedCustomField),
+
+				contactCustomFieldId: undefined,
+				customFieldData:
+					matchedCustomField.datatype === CustomFieldDataType.MONEY
+						? {
+								datatype: matchedCustomField.datatype,
+								currency:
+									typeof matchedCustomField.defaultData === 'object' &&
+									matchedCustomField.defaultData &&
+									'currency' in matchedCustomField.defaultData
+										? (matchedCustomField.defaultData.currency as
+												| string
+												| undefined)
+										: undefined,
+								value: undefined as number | undefined,
+							}
+						: matchedCustomField.datatype === CustomFieldDataType.SELECT
+							? {
+									datatype: matchedCustomField.datatype,
+									possibleValues:
+										typeof matchedCustomField.defaultData === 'object' &&
+										matchedCustomField.defaultData &&
+										'possibleValues' in matchedCustomField.defaultData
+											? (matchedCustomField.defaultData.possibleValues as {
+													value: string
+												}[])
+											: [],
+									value: undefined as string | undefined,
+								}
+							: matchedCustomField.datatype === CustomFieldDataType.NUMBER
+								? {
+										datatype: matchedCustomField.datatype,
+										value: undefined as number | undefined,
+									}
+								: matchedCustomField.datatype === CustomFieldDataType.BOOLEAN
+									? {
+											datatype: matchedCustomField.datatype,
+											value: undefined as boolean | undefined,
+										}
+									: [
+												CustomFieldDataType.DATETIME,
+												CustomFieldDataType.EMAIL,
+												CustomFieldDataType.URL,
+												CustomFieldDataType.TEXT,
+												CustomFieldDataType.PHONE,
+										  ].includes(matchedCustomField.datatype)
+										? {
+												datatype: matchedCustomField.datatype,
+												value: undefined as string | undefined,
+											}
+										: {
+												datatype: matchedCustomField.datatype,
+												value: undefined,
+											},
 			}
 		: undefined
 
@@ -160,7 +219,11 @@ export default function RegistrationFormField({
 					>
 						{field.label}
 					</Label>
-					<ContactCustomFieldFieldset fieldMetaData={customField} hideLabel />
+					<ContactCustomFieldFieldset
+						fieldMetaData={customField}
+						style={inputStyle}
+						hideLabel
+					/>
 				</div>
 			) : (
 				<Field
@@ -175,6 +238,7 @@ export default function RegistrationFormField({
 						placeholder: field.placeholder ?? undefined,
 						required: field.required,
 						...inputProps,
+						style: inputStyle,
 					}}
 					errors={errors}
 				/>
@@ -209,7 +273,7 @@ export default function RegistrationFormField({
 											onClick={() => setEditField(field.id)}
 										>
 											<PencilEdit01Icon className="size-4" />
-											<span>Edit Field</span>
+											<span>Edit question</span>
 										</Button>
 									</DropdownMenuItem>
 									{field.base ? null : (
@@ -218,7 +282,7 @@ export default function RegistrationFormField({
 											onClick={deleteField}
 										>
 											<Cancel01Icon className="size-4" />
-											<span>Remove Field</span>
+											<span>Remove question</span>
 										</DropdownMenuItem>
 									)}
 								</DropdownMenuContent>
