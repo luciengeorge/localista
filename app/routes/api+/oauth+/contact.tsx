@@ -16,6 +16,7 @@ export const ContactZodSchema = z.array(
 		lastName: z.string(),
 		crmId: z.string(),
 		crmProvider: z.enum([SALESFORCE_PROVIDER_NAME, HUBSPOT_PROVIDER_NAME]),
+		crmModule: z.enum(['member', 'lead', 'contact']),
 	}),
 )
 export type Contact = z.infer<typeof ContactZodSchema>
