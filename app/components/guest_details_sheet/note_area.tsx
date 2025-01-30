@@ -1,8 +1,8 @@
-import {MultiplicationSignIcon, Tick01Icon} from '@hugeicons/react'
+import {Cancel01Icon, Tick01Icon} from '@hugeicons/react'
 import {useCallback, useRef, useState} from 'react'
 import {useDebouncedCallback} from 'use-debounce'
 import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
-import {type action as EditNotesAction} from '~/routes/api+/guests+/$id.notes'
+import {type action as EditNotesAction} from '~/routes/api+/guests+/$id+/notes'
 import {cn} from '~/utils/misc'
 import {Form} from '../forms'
 import NoteTranscriber from '../note_transcriber'
@@ -83,7 +83,7 @@ export function NoteArea({guestId, notes}: {guestId: string; notes?: string}) {
 					) : lastSubmissionStatus === 'success' ? (
 						<Tick01Icon className="size-6 p-1 bg-primary border border-secondary-200  rounded-full text-white" />
 					) : lastSubmissionStatus === 'error' ? (
-						<MultiplicationSignIcon className="size-6 p-1 bg-red-400 border border-secondary-200  rounded-full text-white" />
+						<Cancel01Icon className="size-6 p-1 bg-destructive border border-secondary-200  rounded-full text-white" />
 					) : null}
 				</div>
 				<div className="absolute right-1 bottom-1 flex items-center gap-x-2">

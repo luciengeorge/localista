@@ -20,11 +20,11 @@ import {NewCustomFieldSchema} from '~/utils/custom_field/schema'
 import {currencies, useIsPending} from '~/utils/misc'
 import {ComboboxField, ErrorList, Field} from './forms'
 import {InputErrorWrapper} from './input_error_wrapper'
-import {Label} from './label'
 import {PhoneInput} from './phone_input'
 import {PossibleValuesFieldset} from './possible_values_fieldset'
 import {Spinner} from './spinner'
 import {Button} from './ui/button'
+import {Label} from './ui/label'
 import {
 	ResponsiveDialog,
 	ResponsiveDialogContent,

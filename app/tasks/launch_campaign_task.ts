@@ -1,3 +1,4 @@
+import {ReviewStatus} from '@prisma/client'
 import {logger, task} from '@trigger.dev/sdk/v3'
 import {chunk} from '~/utils/array'
 import {prisma} from '~/utils/db.server'
@@ -14,7 +15,18 @@ export const launchCampaignTask = task({
 			select: {
 				id: true,
 				cancelledAt: true,
-				guests: {select: {id: true}},
+				guests: {
+					select: {id: true},
+					where: {
+						OR: [
+							{
+								event: {waitlistEnabledAt: {not: null}},
+								reviewStatus: ReviewStatus.APPROVED,
+							},
+							{event: {waitlistEnabledAt: null}},
+						],
+					},
+				},
 			},
 		})
 

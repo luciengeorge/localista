@@ -21,7 +21,7 @@ import {H1} from '~/components/h1'
 import {ShareEventDialog} from '~/components/share_event_dialog'
 import {Badge} from '~/components/ui/badge'
 import {Button, buttonVariants} from '~/components/ui/button'
-import Link from '~/components/ui/link'
+import {Link} from '~/components/ui/link'
 import {Separator} from '~/components/ui/separator'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {requireUser} from '~/utils/auth.server'
@@ -248,9 +248,10 @@ export default function EventPDP() {
 										timezone={event.timezone}
 									/>
 
-									<CalendarDropdown event={event} />
-
-									<EventAddress address={event.address} />
+									<div className="flex items-center gap-3 justify-start flex-wrap">
+										<CalendarDropdown event={event} />
+										<EventAddress address={event.address} />
+									</div>
 									<Link
 										to=".?share=true"
 										className={cn(

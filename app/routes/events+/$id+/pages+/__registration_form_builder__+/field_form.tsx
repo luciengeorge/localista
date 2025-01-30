@@ -16,7 +16,7 @@ import {
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {FieldType} from '@prisma/client'
-import {Label} from '~/components/label'
+import {Label} from '~/components/ui/label'
 import {
 	Select,
 	SelectContent,

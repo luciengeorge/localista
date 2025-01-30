@@ -31,7 +31,7 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from './ui/dropdown-menu'
-import Link from './ui/link'
+import {Link} from './ui/link'
 import {Tooltip, TooltipContent, TooltipTrigger} from './ui/tooltip'
 
 type EventProps = Pick<

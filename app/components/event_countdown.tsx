@@ -47,8 +47,8 @@ export function EventCountdown({
 	}
 
 	return (
-		<div className="space-y-2">
-			<div className="max-w-3xl overflow-hidden">
+		<div className="space-y-2 w-full">
+			<div className="max-w-3xl mx-auto overflow-hidden">
 				<div className="grid grid-cols-2 gap-8 relative">
 					<div className="grid grid-cols-2 gap-2">
 						{days.split('').map((day, index) => (

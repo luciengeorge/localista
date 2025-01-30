@@ -1,5 +1,6 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {Mail01Icon} from '@hugeicons/react'
+import {ReviewStatus} from '@prisma/client'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {Outlet, redirect, useLoaderData} from '@remix-run/react'
 import {EventFloatingMenu} from '~/components/event_floating_menu'
@@ -117,11 +118,25 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			id: true,
 			title: true,
 			cancelledAt: true,
-			_count: {select: {guests: true}},
+			_count: {
+				select: {
+					guests: {
+						where: {
+							OR: [
+								{
+									event: {waitlistEnabledAt: {not: null}},
+									reviewStatus: ReviewStatus.APPROVED,
+								},
+								{event: {waitlistEnabledAt: null}},
+							],
+						},
+					},
+				},
+			},
+			waitlistEnabledAt: true,
 		},
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
-
 	if (event._count.guests === 0) {
 		throw await redirectWithToast(`/events/${event.id}/guests`, {
 			status: 'info',

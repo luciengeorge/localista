@@ -315,7 +315,7 @@ export default function Contacts() {
 							{flows.map(flow => (
 								<Card key={flow.id}>
 									<CardHeader className="items-center">
-										<div className="mx-auto flex size-20 flex-shrink-0 items-center justify-center rounded-full bg-background sm:mx-0">
+										<div className="mx-auto flex size-20 flex-shrink-0 items-center justify-center rounded-full bg-primary/10 sm:mx-0">
 											<flow.icon
 												className="size-10 text-primary"
 												aria-hidden="true"

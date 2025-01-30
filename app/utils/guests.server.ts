@@ -1,4 +1,4 @@
-import {Rsvp} from '@prisma/client'
+import {type Prisma, ReviewStatus, Rsvp} from '@prisma/client'
 import {type z} from 'zod'
 import {TabsSchema} from '~/routes/events+/$id+/guests'
 import {ContactSchema} from '~/routes/import'
@@ -6,15 +6,30 @@ import {prisma} from './db.server'
 
 export async function getGuests({
 	eventId,
+	waitlistEnabledAt,
 	searchQuery,
 	tab,
 }: {
 	eventId: string
+	waitlistEnabledAt: Date | null
 	searchQuery?: string | null
 	tab?: z.infer<typeof TabsSchema>
 }) {
 	const query = searchQuery?.trim().split(' ').join(' & ')
-	const filter = {
+	const waitlistFilter: Prisma.GuestWhereInput = {
+		...(waitlistEnabledAt
+			? {
+					reviewedAt: {
+						not: null,
+					},
+					reviewedById: {
+						not: null,
+					},
+					reviewStatus: ReviewStatus.APPROVED,
+				}
+			: {}),
+	}
+	const filter: Prisma.GuestWhereInput = {
 		...(query
 			? {
 					contact: {
@@ -27,30 +42,40 @@ export async function getGuests({
 					},
 				}
 			: {}),
-		...(tab === TabsSchema.Values.going
-			? {rsvp: Rsvp.YES}
-			: tab === TabsSchema.Values.notGoing
-				? {rsvp: Rsvp.NO}
-				: tab === TabsSchema.Values.checkedIn
-					? {
-							eventCheckIns: {
-								some: {
-									checkedOutAt: null,
-								},
-							},
-						}
-					: tab === TabsSchema.Values.checkedOut
-						? {
-								eventCheckIns: {
-									some: {},
-									every: {
-										checkedOutAt: {
-											not: null,
+		...(tab === TabsSchema.Values.invited
+			? waitlistFilter
+			: tab === TabsSchema.Values.waitlist
+				? {
+						reviewedAt: null,
+						reviewedBy: null,
+						reviewStatus: ReviewStatus.PENDING,
+					}
+				: tab === TabsSchema.Values.going
+					? {rsvp: Rsvp.YES, ...waitlistFilter}
+					: tab === TabsSchema.Values.notGoing
+						? {rsvp: Rsvp.NO, ...waitlistFilter}
+						: tab === TabsSchema.Values.checkedIn
+							? {
+									eventCheckIns: {
+										some: {
+											checkedOutAt: null,
 										},
 									},
-								},
-							}
-						: {}),
+									...waitlistFilter,
+								}
+							: tab === TabsSchema.Values.checkedOut
+								? {
+										eventCheckIns: {
+											some: {},
+											every: {
+												checkedOutAt: {
+													not: null,
+												},
+											},
+										},
+										...waitlistFilter,
+									}
+								: {}),
 	}
 
 	const guests = await prisma.guest.findMany({
@@ -63,6 +88,9 @@ export async function getGuests({
 			rsvp: true,
 			channel: true,
 			eventId: true,
+			reviewedAt: true,
+			reviewedBy: true,
+			reviewStatus: true,
 			eventCheckIns: {
 				where: {
 					eventId,
@@ -116,15 +144,39 @@ export async function getGuests({
 		.count({
 			where: {
 				eventId,
+				...waitlistFilter,
 			},
 		})
 		.then(res => res)
+
+	const waitlistCount = waitlistEnabledAt
+		? prisma.guest
+				.count({
+					where: {
+						event: {
+							id: eventId,
+							waitlistEnabledAt: {
+								not: null,
+							},
+						},
+						...(waitlistEnabledAt
+							? {
+									reviewedAt: null,
+									reviewedById: null,
+									reviewStatus: ReviewStatus.PENDING,
+								}
+							: {}),
+					},
+				})
+				.then(res => res)
+		: Promise.resolve(0)
 
 	const goingCount = prisma.guest
 		.count({
 			where: {
 				eventId,
 				rsvp: Rsvp.YES,
+				...waitlistFilter,
 			},
 		})
 		.then(res => res)
@@ -134,6 +186,7 @@ export async function getGuests({
 			where: {
 				eventId,
 				rsvp: Rsvp.NO,
+				...waitlistFilter,
 			},
 		})
 		.then(res => res)
@@ -147,6 +200,7 @@ export async function getGuests({
 						checkedOutAt: null,
 					},
 				},
+				...waitlistFilter,
 			},
 		})
 		.then(res => res)
@@ -163,6 +217,7 @@ export async function getGuests({
 						},
 					},
 				},
+				...waitlistFilter,
 			},
 		})
 		.then(res => res)
@@ -170,6 +225,7 @@ export async function getGuests({
 	return {
 		guests,
 		invitedCount,
+		waitlistCount,
 		goingCount,
 		notGoingCount,
 		checkedInCount,

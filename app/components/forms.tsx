@@ -24,13 +24,13 @@ import {booleanToString} from '~/utils/forms.ts'
 import {cn} from '~/utils/misc'
 import {Checkbox, type CheckboxProps} from './checkbox.tsx'
 import {InputErrorWrapper} from './input_error_wrapper.tsx'
-import {Label} from './label.tsx'
 import {Spinner} from './spinner.tsx'
 import {TimePicker} from './timepicker.tsx'
 import {TipTapEditor} from './tiptap_editor.tsx'
 import {Button} from './ui/button.tsx'
 import {Calendar, dateFormat, type CalendarProps} from './ui/calendar.tsx'
 import {Input} from './ui/input.tsx'
+import {Label} from './ui/label.tsx'
 import {Popover, PopoverContent, PopoverTrigger} from './ui/popover.tsx'
 import {Separator} from './ui/separator.tsx'
 import {Switch} from './ui/switch.tsx'
@@ -672,7 +672,7 @@ export function CalendarField({
 			<Label {...labelProps} />
 			<input {...inputProps} />
 			<Popover>
-				<div className="w-fit flex items-center gap-x-2 mt-2 mb-4">
+				<div className="w-fit flex items-center gap-x-2 my-2">
 					<PopoverTrigger asChild>
 						<Button
 							id="date"

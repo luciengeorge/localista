@@ -93,7 +93,7 @@ export function CalendarDropdown({
 			<PopoverTrigger
 				className={cn(
 					buttonVariants({variant: 'ghost'}),
-					'w-max gap-3 flex-1 md:flex-none h-auto px-0',
+					'w-max gap-3 h-auto px-0',
 					{'hover:bg-transparent hover:opacity-85': bgColor},
 				)}
 			>

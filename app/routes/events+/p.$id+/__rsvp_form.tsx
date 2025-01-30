@@ -32,7 +32,7 @@
 // 	RsvpEmail,
 // } from '~/components/emails/rsvp_email'
 // import {ErrorList, Field, Form} from '~/components/forms'
-// import {Label} from '~/components/label'
+// import {Label} from '~/components/ui/label'
 // import {Spinner} from '~/components/spinner'
 // import {Button, buttonVariants} from '~/components/ui/button'
 // import {
