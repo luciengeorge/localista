@@ -42,21 +42,11 @@ export async function fetchContacts({
 				}
 			: {}),
 	}
-	const firstPossibleContact = await prisma.contact.findFirst({
-		where: baseWhere,
-		orderBy: [
-			{
-				[sortBy as keyof Prisma.ContactOrderByWithRelationInput]:
-					parsedDirection,
-			},
-			{id: 'asc'},
-		],
-		select: {id: true},
-	})
 
 	const search = searchQuery?.split(' ').filter(Boolean).join(' & ')
-	const searchWhere: Prisma.ContactWhereInput = searchQuery
+	const where: Prisma.ContactWhereInput = searchQuery
 		? {
+				...baseWhere,
 				OR: [
 					{
 						firstName: {
@@ -88,26 +78,31 @@ export async function fetchContacts({
 							mode: 'insensitive',
 						},
 					},
+					{
+						contactCustomFields: {
+							some: {
+								data: {
+									path: ['value'],
+									string_contains: searchQuery,
+								},
+							},
+						},
+					},
 				],
 			}
 		: {}
 
-	const customFieldsWhere: Prisma.ContactWhereInput = searchQuery
-		? {
-				contactCustomFields: {
-					some: {
-						data: {
-							path: ['value'],
-							string_contains: searchQuery,
-						},
-					},
-				},
-			}
-		: {}
-
-	const where: Prisma.ContactWhereInput = {
-		AND: [baseWhere, searchWhere, customFieldsWhere].filter(Boolean),
-	}
+	const firstPossibleContact = await prisma.contact.findFirst({
+		where,
+		orderBy: [
+			{
+				[sortBy as keyof Prisma.ContactOrderByWithRelationInput]:
+					parsedDirection,
+			},
+			{id: 'asc'},
+		],
+		select: {id: true},
+	})
 
 	const contacts = await prisma.contact.findMany({
 		take: isPrevious ? -limit : limit,
