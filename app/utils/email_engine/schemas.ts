@@ -26,7 +26,7 @@ const AccountInfoSchema = z.object({
 		'unset',
 		'disconnected',
 	]),
-	connections: z.number().int().positive(),
+	connections: z.number().int().positive().optional(),
 	logs: z.boolean(),
 	smtpStatus: z.string().nullable().optional(),
 	counters: z.object({
