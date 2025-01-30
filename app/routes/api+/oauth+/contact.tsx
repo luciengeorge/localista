@@ -1,4 +1,3 @@
-import {PrismaClientKnownRequestError} from '@prisma/client/runtime/library'
 import {redirect, type ActionFunctionArgs} from '@remix-run/node'
 import {z} from 'zod'
 import {
@@ -69,7 +68,7 @@ export async function action({request}: ActionFunctionArgs) {
 		})
 
 		return redirect(`/events/${body.eventId}/guests`)
-	} catch (error: Error | PrismaClientKnownRequestError | any) {
+	} catch (error: Error | any) {
 		sendAppsignalError(error)
 		const redirectUrl = new URL(request.headers.get('referer') || '')
 		return await redirectWithToast(redirectUrl.pathname, {
