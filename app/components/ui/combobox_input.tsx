@@ -223,7 +223,7 @@ export default function ComboBoxInput({
 
 	return (
 		<div>
-			{label && !hideLabel ? <Label>{label}</Label> : null}
+			{label && !hideLabel ? <Label className="-mt-2">{label}</Label> : null}
 			{inputProps ? (
 				<input {...inputProps} type="hidden" value={value} />
 			) : null}
@@ -233,7 +233,10 @@ export default function ComboBoxInput({
 						type="button"
 						variant="default"
 						role="combobox"
-						className="flex h-9 w-full items-center justify-between whitespace-nowrap rounded-md border border-border bg-accent px-3 py-2 hover:text-primary text-sm shadow-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1"
+						className={cn(
+							'flex h-9 w-full items-center justify-between whitespace-nowrap rounded-md border border-border bg-accent px-3 py-2 hover:text-primary text-sm shadow-sm ring-offset-background focus:outline-none focus:ring-1 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1',
+							{'!text-muted-foreground': !value},
+						)}
 						onClick={() => setOpen(!open)}
 						style={{
 							color: style?.color,
@@ -249,7 +252,7 @@ export default function ComboBoxInput({
 					</Button>
 				</PopoverTrigger>
 				<PopoverContent
-					className="!max-w-none w-[--radix-popover-trigger-width]"
+					className="!max-w-none w-[--radix-popover-trigger-width] rounded-md overflow-hidden"
 					align="start"
 				>
 					<Command shouldFilter={false} value={value}>
@@ -287,7 +290,6 @@ export default function ComboBoxInput({
 													.map(([group, options], index) => (
 														<CommandGroup
 															key={group}
-															title={group === 'Ungrouped' ? undefined : group}
 															className={cn({'border-t': index !== 0})}
 														>
 															{group !== 'Ungrouped' ? (

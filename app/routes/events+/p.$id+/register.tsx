@@ -1,13 +1,26 @@
-import {getFormProps, getInputProps, useForm} from '@conform-to/react'
+import {
+	type FieldMetadata,
+	getFormProps,
+	getInputProps,
+	useForm,
+} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
-import {Channel, CustomerIoRegion, type EventConfig, Rsvp} from '@prisma/client'
+import {
+	Channel,
+	CustomerIoRegion,
+	type CustomField,
+	CustomFieldDataType,
+	type EventConfig,
+	Rsvp,
+} from '@prisma/client'
 import {render} from '@react-email/render'
 import {
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
 	type MetaFunction,
 	redirect,
+	type TypedResponse,
 } from '@remix-run/node'
 import {useActionData, useLoaderData} from '@remix-run/react'
 import {RegionEU, RegionUS, TrackClient} from 'customerio-node'
@@ -30,19 +43,30 @@ import {H1} from '~/components/h1'
 import ArticleContainer from '~/components/ui/article_container'
 import {Button} from '~/components/ui/button'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
+import {ContactFormSchema} from '~/routes/contacts+/__contact_form'
 import {setAppsignalError} from '~/utils/appsignal.server'
 import {getUser} from '~/utils/auth.server'
 import {EmailSchema, NameSchema} from '~/utils/auth_schemas'
 import {getContrastingColor, shiftHexColor} from '~/utils/colors'
 import {registrationStorage} from '~/utils/cookies/registration.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
+import {
+	mapCustomFieldData,
+	parseCustomFieldData,
+} from '~/utils/custom_field/custom_field'
+import {CustomFieldFormFieldSchema} from '~/utils/custom_field/schema'
 import {prisma} from '~/utils/db.server'
 import {sendEmail as sendEmailEngine} from '~/utils/email_engine/helpers.server'
 import {createCalendarEvent} from '~/utils/event.server'
 import {formatAddress} from '~/utils/event_address'
 import {getEventConfigComponentProps} from '~/utils/event_config'
 import {validatePostRequest} from '~/utils/forms.server'
-import {cn, getEventPublicUrl, getLocaleFromRequest} from '~/utils/misc'
+import {
+	cn,
+	getEventPublicUrl,
+	getLocaleFromRequest,
+	isObjectEmpty,
+} from '~/utils/misc'
 import {sendEmail} from '~/utils/resend.server.ts'
 import {getData} from '~/utils/response.server'
 import RegistrationFormField from '../$id+/pages+/__registration_form_builder__+/field'
@@ -163,25 +187,25 @@ export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 	]
 }
 
-type BaseFieldNames = 'firstName' | 'lastName' | 'email' | 'rsvp' | 'token'
-
-type FormFieldPrimitive = {
-	name: BaseFieldNames | string
-	required: boolean
+interface FormStepPrimitive {
+	fields: FieldInfoPrimitive[]
+}
+interface FieldInfoPrimitive {
+	name: string
+	customField?: CustomField
+	required?: boolean
 }
 
-type FormStepPrimitive = {
-	fields: FormFieldPrimitive[]
-}
+const mapFieldToZod = ({name, required}: FieldInfoPrimitive) => {
+	let schema: ZodTypeAny = z.string()
 
-const mapFieldToZod = (field: FormFieldPrimitive) => {
-	let schema
-
-	switch (field.name) {
+	switch (name) {
 		case 'firstName':
 			schema = NameSchema
+			break
 		case 'lastName':
 			schema = NameSchema
+			break
 		case 'email':
 			schema = EmailSchema
 			break
@@ -190,33 +214,55 @@ const mapFieldToZod = (field: FormFieldPrimitive) => {
 			break
 		case 'rsvp':
 			schema = z.nativeEnum(Rsvp)
+			break
 		default:
 			schema = z.string()
+			break
 	}
 
-	return field.required ? schema : schema.optional()
+	return required ? schema : schema.optional()
 }
-const BaseSchema = z.object({
-	firstName: NameSchema,
-	lastName: NameSchema,
-	email: z.string().email('Invalid email address'),
-	rsvp: z.nativeEnum(Rsvp),
-	token: z.string().optional(),
-})
 
-function generateSchema(steps?: FormStepPrimitive[]) {
-	const dynamicFields: Record<string, ReturnType<typeof mapFieldToZod>> = {}
+type NotNever<T> = T extends TypedResponse<never> ? never : T
+type LoaderReturnType = NotNever<Awaited<ReturnType<typeof loader>>>
+type EventFormStepsType = NonNullable<
+	LoaderReturnType['event']['form']
+>['steps']
 
-	steps?.forEach(step => {
+function generateDynamicSchema(
+	steps: EventFormStepsType,
+	customFields: CustomField[],
+) {
+	const stepsFormattedForSchema: FormStepPrimitive[] =
+		steps.map(step => ({
+			fields: step.fields.map(field => {
+				const matchedCustomField = customFields.find(
+					({id}) => id === field.customFieldId,
+				)
+				return {
+					name: field.name,
+					customField: matchedCustomField,
+					required: field.required,
+				}
+			}),
+		})) ?? []
+
+	const dynamicFields: Record<string, ZodTypeAny> = {}
+	stepsFormattedForSchema?.forEach(step => {
 		step.fields.forEach(field => {
-			dynamicFields[field.name] = mapFieldToZod(field)
+			if (!field.customField) {
+				dynamicFields[field.name] = mapFieldToZod(field)
+			}
 		})
 	})
 
 	return z.object({
+		...ContactFormSchema.shape,
 		...dynamicFields,
-		...BaseSchema.shape,
-	}) as z.ZodObject<typeof BaseSchema.shape & {[key: string]: ZodTypeAny}>
+		customFields: z.array(CustomFieldFormFieldSchema),
+		token: z.string().optional(),
+		rsvp: z.nativeEnum(Rsvp),
+	})
 }
 
 export async function action({request, params}: ActionFunctionArgs) {
@@ -224,7 +270,6 @@ export async function action({request, params}: ActionFunctionArgs) {
 		const {id} = params
 		invariantResponse(id, 'Event ID missing', {status: 400})
 		const formData = await validatePostRequest(request)
-
 		const event = await prisma.event.findUnique({
 			where: {id},
 			select: {
@@ -310,6 +355,8 @@ export async function action({request, params}: ActionFunctionArgs) {
 										base: true,
 										labelHidden: true,
 										required: true,
+										customFieldId: true,
+										customFieldType: true,
 									},
 								},
 							},
@@ -324,8 +371,94 @@ export async function action({request, params}: ActionFunctionArgs) {
 		invariantResponse(event, 'Event not found', {status: 404})
 		const redirectUrl = event.form?.redirectTo ?? `/events/p/${event.id}`
 
-		const FormSchema = generateSchema(event.form?.steps)
-		const submission = parseWithZod(formData, {schema: FormSchema})
+		const customFieldIds =
+			event.form?.steps
+				.flatMap(step => step.fields)
+				.map(field => field.customFieldId)
+				.filter(id => id !== null) ?? []
+		const customFields = await prisma.customField.findMany({
+			where: {
+				id: {
+					in: customFieldIds,
+				},
+			},
+		})
+
+		const FormSchema = generateDynamicSchema(
+			event.form?.steps ?? [],
+			customFields,
+		)
+		const submission = await parseWithZod(formData, {
+			schema: FormSchema.transform(async (data, ctx) => {
+				data.customFields.forEach((field, index) => {
+					const customFieldData = field.customFieldData
+					switch (customFieldData.datatype) {
+						case CustomFieldDataType.MONEY: {
+							if (customFieldData.value && !customFieldData.currency) {
+								ctx.addIssue({
+									path: ['customFields', index, 'customField', 'currency'],
+									message: 'Currency is required for money fields.',
+									code: z.ZodIssueCode.custom,
+								})
+								return z.NEVER
+							}
+							if (!customFieldData.value && customFieldData.currency) {
+								ctx.addIssue({
+									path: ['customFields', index, 'customField', 'value'],
+									message: 'Default value is required for money fields.',
+									code: z.ZodIssueCode.custom,
+								})
+								return z.NEVER
+							}
+							break
+						}
+						case CustomFieldDataType.SELECT: {
+							if (
+								customFieldData.possibleValues &&
+								customFieldData.possibleValues.length < 1
+							) {
+								ctx.addIssue({
+									path: [
+										'customFields',
+										index,
+										'customField',
+										'possibleValues',
+									],
+									message: 'Select fields require at least one possible value.',
+									code: z.ZodIssueCode.custom,
+								})
+								return z.NEVER
+							}
+							break
+						}
+					}
+				})
+
+				return {
+					...data,
+					description: data.description || '',
+					instagramHandle: data.instagramHandle?.startsWith('@')
+						? data.instagramHandle.substring(1)
+						: data.instagramHandle,
+					customFields: data.customFields
+						.map(customField => {
+							const customFieldData = mapCustomFieldData(
+								customField.customFieldData,
+							)
+							return {
+								id: customField.customFieldId,
+								contactCustomFieldId: customField.contactCustomFieldId,
+								data: customFieldData,
+							}
+						})
+						.filter(
+							customField =>
+								!isObjectEmpty(customField.data) && customField.data?.value,
+						),
+				}
+			}),
+			async: true,
+		})
 
 		if (submission.status !== 'success') {
 			return await getData({
@@ -337,9 +470,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 			})
 		}
 
-		const data = submission.value as z.infer<typeof BaseSchema> & {
-			[key: string]: string | undefined
-		}
+		const data = submission.value
 
 		const email = data.email.trim().toLowerCase()
 		const initialGuest = data.token
@@ -438,6 +569,52 @@ export async function action({request, params}: ActionFunctionArgs) {
 				: french
 					? 'Nous espérons vous recevoir'
 					: 'Hope you can make it'
+		const contact = await prisma.contact.upsert({
+			where: {
+				clientId_email: {clientId: event?.client.id, email: data.email},
+			},
+			create: {
+				email: data.email,
+				firstName: data.firstName,
+				lastName: data.lastName,
+				birthdate: data.birthdate,
+				instagramHandle: data.instagramHandle,
+				phone: data.phone,
+				description: data.description,
+				clientId: event?.client.id,
+			},
+			update: {
+				firstName: data.firstName,
+				lastName: data.lastName,
+				birthdate: data.birthdate,
+				instagramHandle: data.instagramHandle,
+				phone: data.phone,
+				description: data.description,
+			},
+			select: {
+				id: true,
+			},
+		})
+		await Promise.all(
+			data.customFields.map(customField => {
+				return prisma.contactCustomField.upsert({
+					where: {
+						customFieldId_contactId: {
+							customFieldId: customField.id,
+							contactId: contact.id,
+						},
+					},
+					create: {
+						customFieldId: customField.id,
+						data: customField.data,
+						contactId: contact.id,
+					},
+					update: {
+						data: customField.data,
+					},
+				})
+			}),
+		)
 		if (initialGuest?.id) {
 			await prisma.guest.update({
 				where: {id: initialGuest.id, eventId: event.id},
@@ -553,46 +730,17 @@ export async function action({request, params}: ActionFunctionArgs) {
 				},
 			)
 		}
-
-		const contact = await prisma.contact.upsert({
-			where: {
-				clientId_email: {clientId: event?.client.id, email: data.email},
-			},
-			create: {
-				firstName: data.firstName,
-				lastName: data.lastName,
-				email: data.email,
-				clientId: event?.client.id,
-			},
-			update: {
-				firstName: data.firstName,
-				lastName: data.lastName,
-			},
-			select: {
-				id: true,
-			},
-		})
-		const guest = await prisma.guest.upsert({
-			where: {
-				eventId_contactId: {
-					eventId: event.id,
-					contactId: contact.id,
-				},
-			},
-			create: {
+		const guest = await prisma.guest.create({
+			data: {
 				eventId: event.id,
 				contactId: contact.id,
 				rsvp: data.rsvp,
 				channel: Channel.EMAIL,
 				rsvpedAt: new Date(),
 			},
-			update: {
-				rsvp: data.rsvp,
-				channel: Channel.EMAIL,
-				rsvpedAt: new Date(),
-			},
 			select: {id: true, token: true},
 		})
+
 		registrationSession.set(event.id, 'registered')
 		const qrcode =
 			data.rsvp === Rsvp.YES ? await QrCode.toDataURL(guest.id) : null
@@ -699,6 +847,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 			},
 		)
 	} catch (error) {
+		console.error(error)
 		if (error instanceof Response) throw error
 		setAppsignalError(error, {
 			message: 'registration form action error',
@@ -897,16 +1046,30 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		locale,
 		customFields,
 	}
+
+	// return await getData({
+	// 	headers: [
+	// 		{
+	// 			'Set-cookie':
+	// 				await registrationStorage.commitSession(registrationSession),
+	// 		},
+	// 	],
+	// })
 }
 
 export default function Register() {
 	const {event, customFields, registered} = useLoaderData<typeof loader>()
 	const eventConfig = event.eventConfig
 	const form = event.form
-	const FormSchema = generateSchema(form?.steps)
+	const FormSchema = generateDynamicSchema(form?.steps ?? [], customFields)
 	const [formStepNumber, setFormStepNumber] = useQueryState(
 		'step',
 		parseAsInteger,
+	)
+
+	const formFields = form?.steps.flatMap(step => step.fields) ?? []
+	const formCustomFields = formFields.filter(
+		field => field.customFieldId !== null,
 	)
 
 	const actionData = useActionData<typeof action>()
@@ -924,9 +1087,28 @@ export default function Register() {
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: FormSchema})
 		},
+		defaultValue: {
+			customFields: formCustomFields.map(field => {
+				const matchedCustomField = customFields.find(
+					({id}) => id === field.customFieldId,
+				)!
+				return {
+					id: field.customFieldId as string,
+					name: field.name,
+					customFieldId: field.customFieldId as string,
+					customFieldData: parseCustomFieldData({
+						id: matchedCustomField.id,
+						defaultData: matchedCustomField.defaultData,
+						datatype: matchedCustomField.datatype,
+					}),
+				} as z.infer<typeof CustomFieldFormFieldSchema>
+			}),
+		},
 		shouldValidate: 'onBlur',
 		shouldRevalidate: 'onInput',
 	})
+
+	const customFieldsFieldList = conformFields.customFields.getFieldList()
 
 	const titleEventConfigProps = getEventConfigComponentProps({
 		type: 'title',
@@ -1037,35 +1219,50 @@ export default function Register() {
 						<div id={`step-${step.number}-fields`}>
 							{step.fields
 								.sort((a, b) => a.order - b.order)
-								.map(field => (
-									<RegistrationFormField
-										field={field}
-										errors={conformFields[field.name].errors}
-										key={`field-${field.id}`}
-										inputProps={getInputProps(conformFields[field.name], {
-											type:
-												field.name === 'birthdate'
-													? 'date'
-													: field.name === 'rsvp'
-														? 'hidden'
-														: 'text',
-										})}
-										style={{
-											color: eventConfig?.textColor,
-											backgroundColor: eventConfig?.bgColor
-												? shiftHexColor(eventConfig.bgColor)
-												: '',
-											borderColor: eventConfig?.bgColor
-												? shiftHexColor(eventConfig.bgColor, 50)
-												: '',
-										}}
-										labelProps={{
-											...headerEventConfigProps.props,
-										}}
-										customFields={customFields}
-										mode="default"
-									/>
-								))}
+								.map(field => {
+									const conformCoreField = conformFields[
+										field.name as keyof typeof conformFields
+									] as FieldMetadata<any>
+									return (
+										<RegistrationFormField
+											field={field}
+											errors={
+												!field.customFieldId
+													? conformCoreField.errors
+													: undefined
+											}
+											key={`field-${field.id}`}
+											inputProps={
+												!field.customFieldId
+													? getInputProps(conformCoreField, {
+															type:
+																field.name === 'birthdate'
+																	? 'date'
+																	: field.name === 'rsvp'
+																		? 'hidden'
+																		: 'text',
+														})
+													: {}
+											}
+											customFieldMetaData={customFieldsFieldList.find(
+												f => f.value?.id === field.customFieldId,
+											)}
+											style={{
+												color: eventConfig?.textColor,
+												backgroundColor: eventConfig?.bgColor
+													? shiftHexColor(eventConfig.bgColor)
+													: '',
+												borderColor: eventConfig?.bgColor
+													? shiftHexColor(eventConfig.bgColor, 50)
+													: '',
+											}}
+											labelProps={{
+												...headerEventConfigProps.props,
+											}}
+											mode="default"
+										/>
+									)
+								})}
 						</div>
 						<div className="mt-6">
 							{step.number < form.steps.length ? (

@@ -1,5 +1,4 @@
-import {useForm} from '@conform-to/react'
-import {getZodConstraint} from '@conform-to/zod'
+import {type FieldMetadata} from '@conform-to/react'
 import {useSortable} from '@dnd-kit/sortable'
 import {CSS} from '@dnd-kit/utilities'
 import {
@@ -8,12 +7,7 @@ import {
 	MoveIcon,
 	PencilEdit01Icon,
 } from '@hugeicons/react'
-import {
-	CustomFieldDataType,
-	FieldType,
-	type CustomField,
-	type Rsvp,
-} from '@prisma/client'
+import {FieldType, type Rsvp} from '@prisma/client'
 import {
 	useState,
 	type HTMLAttributes,
@@ -21,7 +15,7 @@ import {
 	type LabelHTMLAttributes,
 } from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
-import {z} from 'zod'
+import {type z} from 'zod'
 import {ContactCustomFieldFieldset} from '~/components/contact_custom_field_fieldset'
 import {Field} from '~/components/forms'
 import {Label} from '~/components/label'
@@ -36,7 +30,7 @@ import {
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
 import {type action as deleteFieldAction} from '~/routes/api+/registration_forms+/$id.steps+/$stepId.fields.$fieldId'
-import {CustomFieldFormFieldSchema} from '~/utils/custom_field/schema'
+import {type CustomFieldFormFieldSchema} from '~/utils/custom_field/schema'
 import {cn} from '~/utils/misc'
 import {type loader} from '../route'
 type LoaderReturnType = Awaited<ReturnType<typeof loader>>
@@ -46,12 +40,12 @@ type FormFieldType = NonNullable<
 
 type BaseProps = HTMLAttributes<HTMLDivElement> & {
 	field: FormFieldType
-	title?: string
-	description?: string
-	labelProps?: LabelHTMLAttributes<HTMLLabelElement>
 	inputProps?: InputHTMLAttributes<HTMLInputElement>
+	labelProps?: LabelHTMLAttributes<HTMLLabelElement>
+	customFieldMetaData?: FieldMetadata<
+		z.infer<typeof CustomFieldFormFieldSchema>
+	>
 	color?: string
-	customFields?: CustomField[]
 	style?: React.CSSProperties
 }
 
@@ -77,13 +71,13 @@ export default function RegistrationFormField({
 	formId,
 	stepId,
 	field,
+	customFieldMetaData,
+	inputProps,
+	labelProps,
 	errors,
 	mode,
 	setEditField,
-	inputProps,
-	labelProps,
 	color,
-	customFields,
 	style: inputStyle,
 	...props
 }: RegistrationFormFieldProps) {
@@ -92,84 +86,6 @@ export default function RegistrationFormField({
 	const [rsvpValue, setRsvpValue] = useState<Rsvp | undefined>(undefined)
 	const csrf = useAuthenticityToken()
 	const deleteFieldFetcher = useAsyncFetcher<typeof deleteFieldAction>()
-
-	const matchedCustomField = customFields?.find(
-		cf => cf.id === field.customFieldId,
-	)
-	const matchedCustomFieldInfo = matchedCustomField
-		? {
-				id: matchedCustomField.id,
-				name: matchedCustomField.name,
-				customFieldId: matchedCustomField.id,
-
-				contactCustomFieldId: undefined,
-				customFieldData:
-					matchedCustomField.datatype === CustomFieldDataType.MONEY
-						? {
-								datatype: matchedCustomField.datatype,
-								currency:
-									typeof matchedCustomField.defaultData === 'object' &&
-									matchedCustomField.defaultData &&
-									'currency' in matchedCustomField.defaultData
-										? (matchedCustomField.defaultData.currency as
-												| string
-												| undefined)
-										: undefined,
-								value: undefined as number | undefined,
-							}
-						: matchedCustomField.datatype === CustomFieldDataType.SELECT
-							? {
-									datatype: matchedCustomField.datatype,
-									possibleValues:
-										typeof matchedCustomField.defaultData === 'object' &&
-										matchedCustomField.defaultData &&
-										'possibleValues' in matchedCustomField.defaultData
-											? (matchedCustomField.defaultData.possibleValues as {
-													value: string
-												}[])
-											: [],
-									value: undefined as string | undefined,
-								}
-							: matchedCustomField.datatype === CustomFieldDataType.NUMBER
-								? {
-										datatype: matchedCustomField.datatype,
-										value: undefined as number | undefined,
-									}
-								: matchedCustomField.datatype === CustomFieldDataType.BOOLEAN
-									? {
-											datatype: matchedCustomField.datatype,
-											value: undefined as boolean | undefined,
-										}
-									: [
-												CustomFieldDataType.DATETIME,
-												CustomFieldDataType.EMAIL,
-												CustomFieldDataType.URL,
-												CustomFieldDataType.TEXT,
-												CustomFieldDataType.PHONE,
-										  ].includes(matchedCustomField.datatype)
-										? {
-												datatype: matchedCustomField.datatype,
-												value: undefined as string | undefined,
-											}
-										: {
-												datatype: matchedCustomField.datatype,
-												value: undefined,
-											},
-			}
-		: undefined
-
-	const FormSchema = z.object({
-		customFields: z.array(CustomFieldFormFieldSchema),
-	})
-	const [, fields] = useForm({
-		constraint: getZodConstraint(FormSchema),
-		defaultValue: {
-			customFields: matchedCustomFieldInfo ? [matchedCustomFieldInfo] : [],
-		},
-	})
-
-	const customFieldList = fields.customFields.getFieldList()
-	const customField = customFieldList[0]
 
 	const {attributes, listeners, setNodeRef, transform, transition} =
 		useSortable({id: props.id as string})
@@ -201,7 +117,7 @@ export default function RegistrationFormField({
 		>
 			{isRSVP ? (
 				<RsvpField
-					{...inputProps}
+					inputProps={inputProps}
 					value={rsvpValue}
 					label={!field.labelHidden ? field.label : ''}
 					labelProps={labelProps}
@@ -210,7 +126,7 @@ export default function RegistrationFormField({
 					errors={errors}
 					noHidden
 				/>
-			) : customField ? (
+			) : customFieldMetaData ? (
 				<div className="flex flex-col w-full">
 					<Label
 						{...labelProps}
@@ -220,8 +136,9 @@ export default function RegistrationFormField({
 						{field.label}
 					</Label>
 					<ContactCustomFieldFieldset
-						fieldMetaData={customField}
+						fieldMetaData={customFieldMetaData}
 						style={inputStyle}
+						errors={errors}
 						hideLabel
 					/>
 				</div>

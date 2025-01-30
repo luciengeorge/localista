@@ -34,6 +34,7 @@ interface ContactCustomFieldProps {
 	hideLabel?: boolean
 	publicMode?: boolean
 	style?: React.CSSProperties
+	errors?: string[]
 }
 
 export function ContactCustomFieldFieldset({
@@ -45,6 +46,7 @@ export function ContactCustomFieldFieldset({
 	publicMode = true,
 	hideLabel,
 	style,
+	errors,
 }: ContactCustomFieldProps) {
 	const [isFirstRender, setIsFirstRender] = useState(true)
 	const customFieldFieldset = fieldMetaData.getFieldset()
@@ -140,6 +142,12 @@ export function ContactCustomFieldFieldset({
 						})}
 						key={customFieldFieldset.customFieldId.key}
 					/>
+					<input
+						{...getInputProps(contactCustomField.datatype, {
+							type: 'hidden',
+						})}
+						key={contactCustomField.datatype.key}
+					/>
 				</>
 			) : null}
 			{existingContactCustomField ? (
@@ -158,28 +166,51 @@ export function ContactCustomFieldFieldset({
 			) : null}
 			{match(datatypeControl.value)
 				.with(CustomFieldDataType.SELECT, () => (
-					<ComboBoxInput
-						label={capitalLabel}
-						value={valueControl.value}
-						onValueChange={valueControl.change}
-						options={possibleValues
-							.map(pv =>
-								pv.initialValue?.value ? {value: pv.initialValue.value} : null,
+					<>
+						{possibleValues.map(possibleValue => {
+							const possibleValueField = possibleValue.getFieldset()
+							return (
+								<fieldset
+									{...getFieldsetProps(possibleValue)}
+									key={possibleValue.key}
+								>
+									<input
+										{...getInputProps(possibleValueField.value, {
+											type: 'hidden',
+										})}
+										key={possibleValueField.value.key}
+									/>
+								</fieldset>
 							)
-							.filter(option => option !== null)}
-						loading={loading}
-						errors={contactCustomField.value.errors}
-						onNewOption={publicMode ? undefined : createPossibleValue}
-						onOptionRemove={
-							publicMode
-								? undefined
-								: async (value: string) => {
-										await removePossibleValue(value)
-									}
-						}
-						hideLabel={hideLabel}
-						style={style}
-					/>
+						})}
+						<ComboBoxInput
+							label={capitalLabel}
+							inputProps={getInputProps(contactCustomField.value, {
+								type: 'hidden',
+							})}
+							value={valueControl.value}
+							onValueChange={valueControl.change}
+							options={possibleValues
+								.map(pv =>
+									pv.initialValue?.value
+										? {value: pv.initialValue.value}
+										: null,
+								)
+								.filter(option => option !== null)}
+							loading={loading}
+							errors={errors ?? contactCustomField.value.errors}
+							onNewOption={publicMode ? undefined : createPossibleValue}
+							onOptionRemove={
+								publicMode
+									? undefined
+									: async (value: string) => {
+											await removePossibleValue(value)
+										}
+							}
+							hideLabel={hideLabel}
+							style={style}
+						/>
+					</>
 				))
 				.with(CustomFieldDataType.PHONE, () => (
 					<div>
@@ -198,7 +229,7 @@ export function ContactCustomFieldFieldset({
 							loading={loading}
 						/>
 						<InputErrorWrapper>
-							<ErrorList errors={contactCustomField.value.errors} />
+							<ErrorList errors={errors ?? contactCustomField.value.errors} />
 						</InputErrorWrapper>
 					</div>
 				))
@@ -244,7 +275,7 @@ export function ContactCustomFieldFieldset({
 							</div>
 						</div>
 						<InputErrorWrapper>
-							<ErrorList errors={contactCustomField.value.errors} />
+							<ErrorList errors={errors ?? contactCustomField.value.errors} />
 						</InputErrorWrapper>
 					</>
 				))
@@ -263,7 +294,7 @@ export function ContactCustomFieldFieldset({
 							children: hideLabel ? undefined : capitalLabel,
 							htmlFor: contactCustomField.value.id,
 						}}
-						errors={contactCustomField.value.errors}
+						errors={errors ?? contactCustomField.value.errors}
 						loading={loading}
 					/>
 				))}

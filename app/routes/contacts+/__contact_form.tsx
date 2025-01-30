@@ -395,7 +395,6 @@ export const action = serverOnly$(async function ({
 		})
 
 		if (prismaStatus !== 'success') {
-			console.error(prismaError?.message)
 			return data({status: 'error', result: submission.reply()} as const, {
 				status: 500,
 				headers: await createToastHeaders({

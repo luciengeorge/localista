@@ -1,6 +1,6 @@
 import {CustomFieldDataType, type CustomField} from '@prisma/client'
 import parsecurrency from 'parsecurrency'
-import {type z} from 'zod'
+import {z, type ZodTypeAny} from 'zod'
 import {type ContactsSchema} from '~/routes/import'
 import {getCode} from '../currencies'
 import {
@@ -11,6 +11,7 @@ import {
 	CustomFieldEmailSchema,
 	CustomFieldMoneySchema,
 	CustomFieldNumberSchema,
+	CustomFieldPossibleValueSchema,
 	CustomFieldSelectSchema,
 	CustomFieldUrlSchema,
 	type CustomFieldFormDataSchema,
@@ -88,6 +89,60 @@ export function getSelectCustomFieldValues(
 	})
 
 	return selectFieldValues
+}
+
+export function getCustomFieldFormDataSchema(
+	datatype: CustomFieldDataType,
+): ZodTypeAny {
+	switch (datatype) {
+		case CustomFieldDataType.MONEY:
+			return z.object({
+				datatype: z.literal(CustomFieldDataType.MONEY),
+				value: z.number().optional(),
+				currency: z.string().optional(),
+			})
+		case CustomFieldDataType.SELECT:
+			return z.object({
+				datatype: z.literal(CustomFieldDataType.SELECT),
+				value: z.string().optional(),
+				possibleValues: z.array(CustomFieldPossibleValueSchema),
+			})
+		case CustomFieldDataType.DATETIME:
+			return z.object({
+				datatype: z.literal(CustomFieldDataType.DATETIME),
+				value: z.string().optional(),
+			})
+		case CustomFieldDataType.EMAIL:
+			return z.object({
+				datatype: z.literal(CustomFieldDataType.EMAIL),
+				value: z.string().email().optional(),
+			})
+		case CustomFieldDataType.URL:
+			return z.object({
+				datatype: z.literal(CustomFieldDataType.URL),
+				value: z.string().url().optional(),
+			})
+		case CustomFieldDataType.NUMBER:
+			return z.object({
+				datatype: z.literal(CustomFieldDataType.NUMBER),
+				value: z.number().optional(),
+			})
+		case CustomFieldDataType.TEXT:
+		case CustomFieldDataType.PHONE:
+			return z.object({
+				datatype: z
+					.literal(CustomFieldDataType.TEXT)
+					.or(z.literal(CustomFieldDataType.PHONE)),
+				value: z.string().optional(),
+			})
+		case CustomFieldDataType.BOOLEAN:
+			return z.object({
+				datatype: z.literal(CustomFieldDataType.BOOLEAN),
+				value: z.boolean().optional(),
+			})
+		default:
+			throw new Error(`Unsupported datatype: ${datatype}`)
+	}
 }
 
 function processMoneyField(value: any) {

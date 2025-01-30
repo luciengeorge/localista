@@ -1,6 +1,6 @@
 import {Cancel01Icon, Tick02Icon, UserQuestion02Icon} from '@hugeicons/react'
 import {Rsvp} from '@prisma/client'
-import {type ComponentProps, type LabelHTMLAttributes, useState} from 'react'
+import {type LabelHTMLAttributes, useState} from 'react'
 import {Label} from '~/components/label'
 import {buttonVariants} from '~/components/ui/button'
 import {RadioGroup, RadioGroupItem} from '~/components/ui/radio-group'
@@ -8,14 +8,15 @@ import {cn} from '~/utils/misc'
 import {ErrorList} from './forms'
 
 export default function RsvpField({
-	value,
-	onValueChange,
+	inputProps,
+	value: externalValue,
+	onValueChange: externalSetValue,
 	noHidden,
 	label,
 	required = true,
 	labelProps,
+	className,
 	errors,
-	...props
 }: {
 	value?: Rsvp
 	onValueChange?: (value: Rsvp) => void
@@ -24,14 +25,18 @@ export default function RsvpField({
 	labelProps?: LabelHTMLAttributes<HTMLLabelElement>
 	errors?: string[]
 	required?: boolean
-} & ComponentProps<'input'>) {
+	className?: string
+	inputProps?: React.InputHTMLAttributes<HTMLInputElement>
+}) {
 	const [localValue, setLocalValue] = useState<Rsvp | undefined>(undefined)
+	const value = externalValue ?? localValue
+	const setValue = externalSetValue ?? setLocalValue
 
 	return (
 		<div className="w-full mb-4">
 			<div>
 				{label ? (
-					<Label htmlFor={props.id} {...labelProps}>
+					<Label htmlFor={inputProps?.id} {...labelProps}>
 						{label}
 					</Label>
 				) : null}
@@ -44,14 +49,12 @@ export default function RsvpField({
 					</abbr>
 				) : null}
 			</div>
-			<input type="hidden" {...props} value={value ?? localValue} />
+			<input {...inputProps} type="hidden" value={value ?? localValue} />
 			<RadioGroup
-				defaultValue={`${props.defaultValue}`}
-				value={value ?? localValue}
-				onValueChange={newValue =>
-					onValueChange?.(newValue as Rsvp) ?? setLocalValue(newValue as Rsvp)
-				}
-				className={cn(props.className, 'flex w-full mt-2')}
+				defaultValue={`${inputProps?.defaultValue}`}
+				value={value}
+				onValueChange={newValue => setValue(newValue as Rsvp)}
+				className={cn(className, 'flex w-full mt-2')}
 			>
 				<div className="flex items-center gap-x-3 w-full">
 					<div
