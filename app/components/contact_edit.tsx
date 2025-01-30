@@ -1,6 +1,6 @@
 import {UserEdit01Icon} from '@hugeicons/react'
 import {type Guest} from '@prisma/client'
-import {Await, Link} from '@remix-run/react'
+import {Await, Link, useNavigation} from '@remix-run/react'
 import {useQueryState} from 'nuqs'
 import {Suspense} from 'react'
 import {type LoaderReturnType} from '~/routes/contacts+/$id+/route'
@@ -8,7 +8,7 @@ import {ContactForm} from '~/routes/contacts+/__contact_form'
 import {serialize} from '~/routes/events+/$id+/guests'
 import {type LoaderReturnType as LoaderReturnTypeGuest} from '~/routes/events+/$id+/guests+/$guestId+'
 import {cn} from '~/utils/misc'
-import {buttonVariants} from './ui/button'
+import {Button, buttonVariants} from './ui/button'
 import {
 	ResponsiveSheetHeader,
 	ResponsiveSheetTitle,
@@ -26,6 +26,7 @@ export function ContactEdit({
 }) {
 	const [tab] = useQueryState('tab')
 	const [query] = useQueryState('q')
+	const navigation = useNavigation()
 	if (!contact) return null
 
 	return (
@@ -52,14 +53,20 @@ export function ContactEdit({
 						</Await>
 					</Suspense>
 				</ResponsiveSheetTitle>
-				<Link
-					to={`./..${serialize({tab, q: query})}`}
-					prefetch="intent"
-					preventScrollReset
-					className={cn(buttonVariants({variant: 'default'}), '!mt-0')}
-				>
-					Back
-				</Link>
+				{navigation.state === 'idle' ? (
+					<Link
+						to={`./..${serialize({tab, q: query})}`}
+						prefetch="intent"
+						preventScrollReset
+						className={cn(buttonVariants({variant: 'default'}), '!mt-0')}
+					>
+						Back
+					</Link>
+				) : (
+					<Button className="!mt-0" variant="default" disabled>
+						Back
+					</Button>
+				)}
 			</ResponsiveSheetHeader>
 			<ContactForm
 				contact={contact}

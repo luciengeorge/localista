@@ -6,6 +6,7 @@ import {
 	Link,
 	useLoaderData,
 	useNavigate,
+	useNavigation,
 	useParams,
 } from '@remix-run/react'
 import {useQueryState} from 'nuqs'
@@ -20,7 +21,7 @@ import {
 	type MiniGuestFormType,
 	MiniGuestFormForm,
 } from '~/components/mini_guest_form_form'
-import {buttonVariants} from '~/components/ui/button'
+import {Button, buttonVariants} from '~/components/ui/button'
 import {
 	ResponsiveSheetHeader,
 	ResponsiveSheetTitle,
@@ -187,6 +188,7 @@ export default function GuestPane() {
 	const [existingForm, setExistingForm] = useState<MiniGuestFormType | null>(
 		null,
 	)
+	const navigation = useNavigation()
 
 	const tabs = [
 		{
@@ -215,16 +217,22 @@ export default function GuestPane() {
 						</ResponsiveSheetTitle>
 					</div>
 					<div className="flex md:flex-col items-center gap-x-2">
-						<Link
-							to={`/events/${eventId}/guests/${guest.id}/edit${serialize({
-								detailsTab: currentTab,
-								tab,
-								q: query,
-							})}`}
-							className={cn(buttonVariants({variant: 'default'}))}
-						>
-							Edit
-						</Link>
+						{navigation.state !== 'idle' ? (
+							<Button variant="default" disabled>
+								Edit
+							</Button>
+						) : (
+							<Link
+								to={`/events/${eventId}/guests/${guest.id}/edit${serialize({
+									detailsTab: currentTab,
+									tab,
+									q: query,
+								})}`}
+								className={cn(buttonVariants({variant: 'default'}))}
+							>
+								Edit
+							</Link>
+						)}
 					</div>
 				</div>
 				<TabsList className="bg-transparent flex items-center justify-start flex-nowrap h-auto">
