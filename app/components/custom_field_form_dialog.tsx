@@ -25,7 +25,12 @@ import {PhoneInput} from './phone_input'
 import {PossibleValuesFieldset} from './possible_values_fieldset'
 import {Spinner} from './spinner'
 import {Button} from './ui/button'
-import {Dialog, DialogContent, DialogHeader, DialogTitle} from './ui/dialog'
+import {
+	ResponsiveDialog,
+	ResponsiveDialogContent,
+	ResponsiveDialogHeader,
+	ResponsiveDialogTitle,
+} from './ui/responsive-dialog'
 import {
 	Select,
 	SelectContent,
@@ -81,19 +86,21 @@ export function CustomFieldFormDialog({
 	}, [fetcher.data?.status, setOpen])
 
 	return (
-		<Dialog open={open} onOpenChange={setOpen}>
-			<DialogContent>
-				<div className="sm:flex sm:items-center">
+		<ResponsiveDialog open={open} onOpenChange={setOpen}>
+			<ResponsiveDialogContent>
+				<div className="sm:flex sm:items-center mt-4">
 					<div className="mx-auto flex size-12 flex-shrink-0 items-center justify-center rounded-full bg-primary/10 sm:mx-0">
 						<ColumnInsertIcon
 							className="size-6 text-primary"
 							aria-hidden="true"
 						/>
 					</div>
-					<div className="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left">
-						<DialogHeader>
-							<DialogTitle>Create a custom field</DialogTitle>
-						</DialogHeader>
+					<div className="text-center sm:ml-4 sm:mt-0 sm:text-left">
+						<ResponsiveDialogHeader>
+							<ResponsiveDialogTitle>
+								Create a custom field
+							</ResponsiveDialogTitle>
+						</ResponsiveDialogHeader>
 					</div>
 				</div>
 				<fetcher.Form
@@ -260,7 +267,7 @@ export function CustomFieldFormDialog({
 						</Button>
 					</div>
 				</fetcher.Form>
-			</DialogContent>
-		</Dialog>
+			</ResponsiveDialogContent>
+		</ResponsiveDialog>
 	)
 }

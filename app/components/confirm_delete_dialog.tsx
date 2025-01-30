@@ -8,12 +8,13 @@ import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {CircularProgress} from './circular_progress'
 import {Button} from './ui/button'
 import {
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	DialogHeader,
-	DialogTitle,
-} from './ui/dialog'
+	ResponsiveDialog,
+	ResponsiveDialogContent,
+	ResponsiveDialogDescription,
+	ResponsiveDialogHeader,
+	ResponsiveDialogTitle,
+} from './ui/responsive-dialog'
+import {ResponsiveSheetFooter} from './ui/responsive-sheet'
 
 export function ConfirmDeleteDialog({
 	id,
@@ -92,25 +93,31 @@ export function ConfirmDeleteDialog({
 	}
 
 	return (
-		<Dialog open={open} onOpenChange={setOpen}>
-			<DialogContent>
+		<ResponsiveDialog open={open} onOpenChange={setOpen}>
+			<ResponsiveDialogContent>
 				<div className="sm:flex sm:items-start">
-					<div className="mx-auto flex size-12 flex-shrink-0 items-center justify-center rounded-full bg-red-100 sm:mx-0">
-						<Alert01Icon className="size-6 text-red-600" aria-hidden="true" />
-					</div>
 					<div className="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left space-y-3">
-						<DialogHeader>
-							<DialogTitle>{title}</DialogTitle>
-						</DialogHeader>
-						<DialogDescription>{description}</DialogDescription>
+						<ResponsiveDialogHeader className="sm:flex sm:items-center">
+							<div className="mx-auto flex size-12 flex-shrink-0 items-center justify-center rounded-full bg-red-100 sm:mx-0">
+								<Alert01Icon
+									className="size-6 text-red-600"
+									aria-hidden="true"
+								/>
+							</div>
+							<ResponsiveDialogTitle>{title}</ResponsiveDialogTitle>
+						</ResponsiveDialogHeader>
+						<ResponsiveDialogDescription>
+							{description}
+						</ResponsiveDialogDescription>
 					</div>
 				</div>
-				<div className="mt-5 sm:mt-4 sm:flex sm:flex-row-reverse gap-3">
+				<ResponsiveSheetFooter className="mt-5 sm:mt-4 flex !flex-row-reverse !justify-start gap-3">
 					<Form
 						method="POST"
 						action={path || `/${resource}s/${id}`}
 						id={formId}
 						ref={formRef}
+						className="grow sm:grow-0"
 					>
 						<AuthenticityTokenInput />
 						<HoneypotInputs />
@@ -121,7 +128,7 @@ export function ConfirmDeleteDialog({
 								if (longPress) return
 								setOpen(false)
 							}}
-							className="relative gap-0"
+							className="relative gap-0 w-full"
 							{...(longPress
 								? {
 										onPointerDown: handlePressStart,
@@ -158,11 +165,12 @@ export function ConfirmDeleteDialog({
 						type="button"
 						variant="default"
 						onClick={() => setOpen(false)}
+						className="grow sm:grow-0"
 					>
 						{cancelText}
 					</Button>
-				</div>
-			</DialogContent>
-		</Dialog>
+				</ResponsiveSheetFooter>
+			</ResponsiveDialogContent>
+		</ResponsiveDialog>
 	)
 }

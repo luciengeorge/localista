@@ -532,7 +532,7 @@ export default function Template() {
 
 	return (
 		<div className="grow">
-			<nav className="flex gap-x-8 w-full items-center justify-center relative">
+			<nav className="flex gap-x-8 w-full items-center justify-center relative overflow-x-auto">
 				{tabs.map(tab => (
 					<Link
 						key={tab}

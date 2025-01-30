@@ -287,6 +287,7 @@ export default function SessionRoute() {
 		eventCancelled,
 		attendingGuests,
 	} = useLoaderData<typeof loader>()
+
 	const sessionDurationLive = useRef(sessionDuration)
 	const csrfToken = useAuthenticityToken()
 

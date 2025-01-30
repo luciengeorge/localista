@@ -43,88 +43,92 @@ export function CustomField({
 		)
 	}
 
-	return match(parsedContactData)
-		.with({datatype: CustomFieldDataType.NUMBER}, ({value}) => {
-			return value ? (
-				<FormattedNumber value={value} />
-			) : (
-				<MinusSignIcon
-					className={cn('text-gray-400', {'md:mx-auto': center})}
-				/>
-			)
-		})
-		.with({datatype: CustomFieldDataType.TEXT}, ({value}) => {
-			return (
-				value || (
-					<MinusSignIcon
-						className={cn('text-gray-400', {'md:mx-auto': center})}
-					/>
+	return (
+		<div className="break-words break-all">
+			{match(parsedContactData)
+				.with({datatype: CustomFieldDataType.NUMBER}, ({value}) => {
+					return value ? (
+						<FormattedNumber value={value} />
+					) : (
+						<MinusSignIcon
+							className={cn('text-gray-400', {'md:mx-auto': center})}
+						/>
+					)
+				})
+				.with({datatype: CustomFieldDataType.TEXT}, ({value}) => {
+					return (
+						value || (
+							<MinusSignIcon
+								className={cn('text-gray-400', {'md:mx-auto': center})}
+							/>
+						)
+					)
+				})
+				.with({datatype: CustomFieldDataType.DATETIME}, ({value}) => {
+					return value ? (
+						formatDateTime(value)
+					) : (
+						<MinusSignIcon
+							className={cn('text-gray-400', {'md:mx-auto': center})}
+						/>
+					)
+				})
+				.with({datatype: CustomFieldDataType.SELECT}, ({value}) => {
+					return (
+						value ?? (
+							<MinusSignIcon
+								className={cn('text-gray-400', {'md:mx-auto': center})}
+							/>
+						)
+					)
+				})
+				.with(
+					{datatype: CustomFieldDataType.MONEY},
+					({value, currency: dataCurrency}) => {
+						return value && dataCurrency ? (
+							currency(value, {
+								symbol: getSymbol(dataCurrency),
+							})?.format({useVedic: true})
+						) : (
+							<MinusSignIcon
+								className={cn('text-gray-400', {'md:mx-auto': center})}
+							/>
+						)
+					},
 				)
-			)
-		})
-		.with({datatype: CustomFieldDataType.DATETIME}, ({value}) => {
-			return value ? (
-				formatDateTime(value)
-			) : (
-				<MinusSignIcon
-					className={cn('text-gray-400', {'md:mx-auto': center})}
-				/>
-			)
-		})
-		.with({datatype: CustomFieldDataType.SELECT}, ({value}) => {
-			return (
-				value ?? (
-					<MinusSignIcon
-						className={cn('text-gray-400', {'md:mx-auto': center})}
-					/>
-				)
-			)
-		})
-		.with(
-			{datatype: CustomFieldDataType.MONEY},
-			({value, currency: dataCurrency}) => {
-				return value && dataCurrency ? (
-					currency(value, {
-						symbol: getSymbol(dataCurrency),
-					})?.format({useVedic: true})
-				) : (
-					<MinusSignIcon
-						className={cn('text-gray-400', {'md:mx-auto': center})}
-					/>
-				)
-			},
-		)
-		.with({datatype: CustomFieldDataType.URL}, ({value}) => {
-			return value ? (
-				<Link
-					to={value}
-					target="_blank"
-					className={buttonVariants({variant: 'link', shape: 'sharp'})}
-				>
-					{value}
-				</Link>
-			) : (
-				<MinusSignIcon
-					className={cn('text-gray-400', {'md:mx-auto': center})}
-				/>
-			)
-		})
-		.with({datatype: CustomFieldDataType.PHONE}, ({value}) => {
-			return typeof value === 'string' ? (
-				parsePhoneNumber(value)?.formatInternational()
-			) : (
-				<MinusSignIcon
-					className={cn('text-gray-400', {'md:mx-auto': center})}
-				/>
-			)
-		})
-		.otherwise(({value}) => {
-			return (
-				value || (
-					<MinusSignIcon
-						className={cn('text-gray-400', {'md:mx-auto': center})}
-					/>
-				)
-			)
-		})
+				.with({datatype: CustomFieldDataType.URL}, ({value}) => {
+					return value ? (
+						<Link
+							to={value}
+							target="_blank"
+							className={buttonVariants({variant: 'link', shape: 'sharp'})}
+						>
+							{value}
+						</Link>
+					) : (
+						<MinusSignIcon
+							className={cn('text-gray-400', {'md:mx-auto': center})}
+						/>
+					)
+				})
+				.with({datatype: CustomFieldDataType.PHONE}, ({value}) => {
+					return typeof value === 'string' ? (
+						parsePhoneNumber(value)?.formatInternational()
+					) : (
+						<MinusSignIcon
+							className={cn('text-gray-400', {'md:mx-auto': center})}
+						/>
+					)
+				})
+				.otherwise(({value}) => {
+					return (
+						value || (
+							<MinusSignIcon
+								className={cn('text-gray-400', {'md:mx-auto': center})}
+							/>
+						)
+					)
+				})}
+		</div>
+	)
 }

@@ -19,7 +19,7 @@ import {
 } from 'react-day-picker'
 import {type z} from 'zod'
 import {Button, buttonVariants} from '~/components/ui/button'
-import {useBreakpoint} from '~/hooks/use_breakpoint'
+import {useBreakpoint} from '~/hooks/use-breakpoint'
 import {type EventFormSchema} from '~/routes/events+/__event_form'
 import {cn} from '~/utils/misc'
 import {ErrorList} from '../forms'

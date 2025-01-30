@@ -10,7 +10,10 @@ import {Badge} from './badge'
 import {ContactAvatar} from './contact_avatar'
 import {CustomContactPanelData} from './custom_contact_panel_data'
 import {buttonVariants} from './ui/button'
-import {SheetHeader, SheetTitle} from './ui/sheet'
+import {
+	ResponsiveSheetHeader,
+	ResponsiveSheetTitle,
+} from './ui/responsive-sheet'
 
 export function Contact({
 	contact,
@@ -25,7 +28,7 @@ export function Contact({
 	return (
 		<>
 			{noHeader ? null : (
-				<SheetHeader>
+				<ResponsiveSheetHeader>
 					<div className="flex items-center justify-between gap-3">
 						<div className="flex items-center gap-3">
 							<ContactAvatar
@@ -33,14 +36,14 @@ export function Contact({
 								className={cn('font-semibold text-secondary size-20')}
 							/>
 							<div className="flex flex-col">
-								<SheetTitle
+								<ResponsiveSheetTitle
 									id="slide-over-heading"
 									className="text-xl font-bold text-gray-900 sm:text-2xl"
 								>
 									{capitalCase(
 										`${contact.firstName} ${contact.lastName || ''}`,
 									).trim()}
-								</SheetTitle>
+								</ResponsiveSheetTitle>
 								<Link
 									to={`mailto:${contact.email}`}
 									className="text-sm text-gray-500"
@@ -58,13 +61,13 @@ export function Contact({
 							Edit
 						</Link>
 					</div>
-				</SheetHeader>
+				</ResponsiveSheetHeader>
 			)}
 			<div className="pb-1 sm:pb-6 grow overflow-y-auto">
 				<div>
 					<div className="px-4 py-5 sm:px-0 sm:py-0">
 						<dl className="space-y-8 sm:space-y-0 sm:divide-y sm:divide-gray-200">
-							<div className="sm:flex sm:px-6 sm:py-5 items-center justify-between">
+							<div className="sm:flex sm:px-4 sm:py-5 items-center justify-between">
 								<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
 									Bio
 								</dt>
@@ -76,7 +79,7 @@ export function Contact({
 									</p>
 								</dd>
 							</div>
-							<div className="sm:flex sm:px-6 sm:py-5 items-center justify-between">
+							<div className="sm:flex sm:px-4 sm:py-5 items-center justify-between">
 								<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
 									Phone
 								</dt>
@@ -94,7 +97,7 @@ export function Contact({
 									</span>
 								</dd>
 							</div>
-							<div className="sm:flex sm:px-6 sm:py-5 items-center justify-between">
+							<div className="sm:flex sm:px-4 sm:py-5 items-center justify-between">
 								<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
 									Birthday
 								</dt>
@@ -110,7 +113,7 @@ export function Contact({
 									</span>
 								</dd>
 							</div>
-							<div className="sm:flex sm:px-6 sm:py-5 items-center justify-between">
+							<div className="sm:flex sm:px-4 sm:py-5 items-center justify-between">
 								<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
 									Instagram Handle
 								</dt>
@@ -122,7 +125,7 @@ export function Contact({
 									</span>
 								</dd>
 							</div>
-							<div className="sm:flex sm:px-6 sm:py-5 items-center justify-between">
+							<div className="sm:flex sm:px-4 sm:py-5 items-center justify-between">
 								<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
 									Tags
 								</dt>

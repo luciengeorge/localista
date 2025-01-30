@@ -6,7 +6,7 @@ import {useCallback, useEffect, useRef, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {useDebouncedCallback} from 'use-debounce'
 import {z} from 'zod'
-import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
+import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
 import {type action as submitMiniGuestFormFieldAction} from '~/routes/api+/mini_guest_forms+/$id.submit_field'
 import {getCustomFieldInputType} from '~/utils/custom_field/custom_field'
 import {CustomFieldFormFieldSchema} from '~/utils/custom_field/schema'
@@ -137,7 +137,7 @@ export function MiniGuestFormField({
 	}, [value])
 
 	return (
-		<>
+		<div className="px-1">
 			{customFieldInfo && customField ? (
 				<ContactCustomFieldFieldset
 					fieldMetaData={customField}
@@ -206,6 +206,6 @@ export function MiniGuestFormField({
 				</>
 			)}
 			<ErrorList errors={errors} className="mt-0" />
-		</>
+		</div>
 	)
 }

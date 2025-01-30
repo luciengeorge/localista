@@ -5,7 +5,10 @@ import {capitalCase} from 'change-case'
 import {ContactAvatar} from '~/components/contact_avatar'
 import {buttonVariants} from '~/components/ui/button'
 import Link from '~/components/ui/link'
-import {SheetHeader, SheetTitle} from '~/components/ui/sheet'
+import {
+	ResponsiveSheetHeader,
+	ResponsiveSheetTitle,
+} from '~/components/ui/responsive-sheet'
 import {cn} from '~/utils/misc'
 import {ContactForm} from '../__contact_form'
 import {ROUTE_ID, type LoaderReturnType} from './route'
@@ -55,22 +58,22 @@ export default function ContactEdit() {
 
 	return (
 		<>
-			<SheetHeader>
+			<ResponsiveSheetHeader className="px-0">
 				<div className="flex items-center justify-between gap-3">
 					<div className="flex items-center gap-3">
 						<ContactAvatar
 							contact={contact}
 							className={cn('font-semibold text-secondary size-20')}
 						/>
-						<div className="flex flex-col">
-							<SheetTitle
+						<div className="flex flex-col items-start">
+							<ResponsiveSheetTitle
 								id="slide-over-heading"
 								className="text-xl font-bold text-gray-900 sm:text-2xl"
 							>
 								{capitalCase(
 									`${contact.firstName} ${contact.lastName || ''}`,
 								).trim()}
-							</SheetTitle>
+							</ResponsiveSheetTitle>
 							<Link
 								to={`mailto:${contact.email}`}
 								className="text-sm text-gray-500"
@@ -88,7 +91,7 @@ export default function ContactEdit() {
 						Back
 					</Link>
 				</div>
-			</SheetHeader>
+			</ResponsiveSheetHeader>
 			<ContactForm contact={contact} />
 		</>
 	)

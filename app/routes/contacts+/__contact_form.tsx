@@ -48,8 +48,8 @@ import {PhoneInput} from '~/components/phone_input'
 import RatingInput from '~/components/rating_input'
 import {Spinner} from '~/components/spinner'
 import {Button} from '~/components/ui/button'
+import {ResponsiveSheetFooter} from '~/components/ui/responsive-sheet'
 import {Separator} from '~/components/ui/separator'
-import {SheetFooter} from '~/components/ui/sheet'
 import {Switch} from '~/components/ui/switch'
 import {PROD_DOMAIN} from '~/root'
 import {type LoaderReturnType as LoaderReturnTypeGuest} from '~/routes/events+/$id+/guests+/$guestId+'
@@ -280,7 +280,7 @@ export const action = serverOnly$(async function ({
 				statusCode: 400,
 				result: submission.reply(),
 				toast: {
-					description: 'Invalid data',
+					description: 'Something went wrong',
 				},
 			} as const)
 		}
@@ -489,23 +489,15 @@ export function ContactForm({
 						contactCustomFieldData =>
 							contactCustomFieldData.contactId === contact?.id,
 					)
-					const contactCustomFieldData = parseCustomFieldData({
+
+					const customFieldData = parseCustomFieldData({
 						datatype: customField.datatype,
 						defaultData: contact?.id
-							? {
-									...((customField.defaultData ?? {}) as Record<string, any>),
-									...((contactCustomField?.data ?? {}) as Record<string, any>),
-								}
+							? contactCustomField?.data || customField.defaultData
 							: customField.defaultData,
 						id: customField.id,
 					})
-					const customFieldData = parseCustomFieldData({
-						...customField,
-						defaultData: {
-							...((customField.defaultData ?? {}) as Record<string, any>),
-							...((contactCustomField?.data ?? {}) as Record<string, any>),
-						},
-					})
+
 					return {
 						id: customField.id,
 						customFieldId: customField.id,
@@ -513,15 +505,17 @@ export function ContactForm({
 						name: customField.label,
 						customFieldData: {
 							value:
-								contactCustomFieldData.datatype === CustomFieldDataType.DATETIME
-									? contactCustomFieldData.value?.slice(0, 16)
-									: contactCustomFieldData.value?.toString(),
+								customFieldData.datatype === CustomFieldDataType.DATETIME
+									? customFieldData.value?.slice(0, 16)
+									: customFieldData.value?.toString(),
 							datatype: customField.datatype,
-							...(contactCustomFieldData.datatype === CustomFieldDataType.MONEY
-								? {currency: contactCustomFieldData.currency}
+							...(customFieldData.datatype === CustomFieldDataType.MONEY
+								? {currency: customFieldData.currency}
 								: {}),
 							...(customFieldData.datatype === CustomFieldDataType.SELECT
-								? {possibleValues: customFieldData.possibleValues}
+								? {
+										possibleValues: customFieldData.possibleValues,
+									}
 								: {}),
 						},
 					}
@@ -612,7 +606,7 @@ export function ContactForm({
 		<>
 			<div
 				className={cn(
-					'flex w-full items-center',
+					'flex w-full items-center mb-3',
 					guestId ? 'justify-between' : 'justify-end',
 				)}
 			>
@@ -906,7 +900,7 @@ export function ContactForm({
 						</>
 					) : null}
 				</div>
-				<SheetFooter className="mt-3 shrink-0 px-1">
+				<ResponsiveSheetFooter className="px-0 pb-0 shrink-0">
 					<div className="flex justify-end gap-3">
 						{minimal ? null : (
 							<Link
@@ -961,7 +955,7 @@ export function ContactForm({
 							</AnimatePresence>
 						</Button>
 					</div>
-				</SheetFooter>
+				</ResponsiveSheetFooter>
 			</fetcher.Form>
 		</>
 	)

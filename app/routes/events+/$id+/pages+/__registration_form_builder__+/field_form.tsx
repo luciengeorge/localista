@@ -17,7 +17,7 @@ import {
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {type CustomField, CustomFieldDataType, FieldType} from '@prisma/client'
 import ComboBoxInput from '~/components/ui/combobox_input'
-import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
+import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
 import {NewFieldSchema} from '~/routes/api+/registration_forms+/$id.steps+/$stepId.fields'
 import {cn} from '~/utils/misc'
 import {type loader} from '../route'

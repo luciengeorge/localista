@@ -1,10 +1,12 @@
 import {Outlet, useLoaderData, useLocation, useNavigate} from '@remix-run/react'
 import {useEffect, useState} from 'react'
-import {Sheet, SheetContent} from '~/components/ui/sheet'
-import {useIsMobile} from '~/hooks/use_mobile'
 
 import {invariantResponse} from '@epic-web/invariant'
 import {type LoaderFunctionArgs} from '@remix-run/node'
+import {
+	ResponsiveSheet,
+	ResponsiveSheetContent,
+} from '~/components/ui/responsive-sheet'
 import {prisma} from '~/utils/db.server'
 
 export async function loader({params}: LoaderFunctionArgs) {
@@ -30,7 +32,6 @@ export async function loader({params}: LoaderFunctionArgs) {
 
 export default function WorkshopSessionGuestsRoute() {
 	const {session} = useLoaderData<typeof loader>()
-	const isMobile = useIsMobile()
 	const {pathname} = useLocation()
 	const [open, setOpen] = useState(pathname.includes('guests'))
 	const navigate = useNavigate()
@@ -39,7 +40,7 @@ export default function WorkshopSessionGuestsRoute() {
 		setOpen(pathname.includes('guests'))
 	}, [pathname])
 	return (
-		<Sheet
+		<ResponsiveSheet
 			open={open}
 			onOpenChange={open => {
 				if (!open) {
@@ -52,9 +53,12 @@ export default function WorkshopSessionGuestsRoute() {
 				}
 			}}
 		>
-			<SheetContent side={isMobile ? 'bottom' : 'right'} forceMount>
+			<ResponsiveSheetContent
+				forceMount
+				className="height-95 md:fullscreen flex flex-col"
+			>
 				<Outlet />
-			</SheetContent>
-		</Sheet>
+			</ResponsiveSheetContent>
+		</ResponsiveSheet>
 	)
 }

@@ -28,7 +28,7 @@ import {
 	DropdownMenuTrigger,
 } from '~/components/ui/dropdown-menu'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
-import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
+import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
 import {type action as deleteFieldAction} from '~/routes/api+/registration_forms+/$id.steps+/$stepId.fields.$fieldId'
 import {type CustomFieldFormFieldSchema} from '~/utils/custom_field/schema'
 import {cn} from '~/utils/misc'

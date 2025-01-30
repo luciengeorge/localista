@@ -12,8 +12,8 @@ import {
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
 } from '@remix-run/node'
-import {useLoaderData, useNavigate} from '@remix-run/react'
-import {useState} from 'react'
+import {useLoaderData, useLocation, useNavigate} from '@remix-run/react'
+import {useEffect, useState} from 'react'
 import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
 import {CalendarField, Form} from '~/components/forms'
@@ -21,11 +21,11 @@ import {Label} from '~/components/label'
 import {Spinner} from '~/components/spinner'
 import {Button} from '~/components/ui/button'
 import {
-	Dialog,
-	DialogContent,
-	DialogHeader,
-	DialogTitle,
-} from '~/components/ui/dialog'
+	ResponsiveDialog,
+	ResponsiveDialogContent,
+	ResponsiveDialogHeader,
+	ResponsiveDialogTitle,
+} from '~/components/ui/responsive-dialog'
 import {
 	Select,
 	SelectContent,
@@ -172,11 +172,9 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 
 export default function SessionEdit() {
 	const navigate = useNavigate()
-
 	const {session, sessionStarted, clientUsers} = useLoaderData<typeof loader>()
-
+	const {pathname} = useLocation()
 	const [open, setOpen] = useState(true)
-
 	const [form, fields] = useForm({
 		id: 'event-workshop-session-form',
 		constraint: getZodConstraint(WorkshopSessionEditSchema),
@@ -198,27 +196,34 @@ export default function SessionEdit() {
 	const isPending = useIsPending()
 	const isLoading = useSpinDelay(isPending)
 
+	useEffect(() => {
+		setOpen(
+			!!pathname.match(
+				/^\/events\/(?<eventId>\w+)\/workshops\/(?<workshopId>\w+)\/sessions\/(?<sessionId>\w+)\/edit\/?/,
+			),
+		)
+	}, [open, pathname])
+
 	return (
-		<Dialog
+		<ResponsiveDialog
 			open={open}
 			onOpenChange={open => {
 				if (!open) {
-					setOpen(false)
 					navigate(
 						`/events/${session.workshop.eventId}/workshops/${session.workshop.id}/sessions/${session.id}`,
 					)
 				}
 			}}
 		>
-			<DialogContent>
+			<ResponsiveDialogContent forceMount>
 				<div className="sm:flex sm:items-center">
 					<div className="mx-auto flex size-12 flex-shrink-0 items-center justify-center rounded-full bg-primary/10 sm:mx-0">
 						<Clock01Icon className="size-6 text-primary" aria-hidden="true" />
 					</div>
 					<div className="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left">
-						<DialogHeader>
-							<DialogTitle>Edit session</DialogTitle>
-						</DialogHeader>
+						<ResponsiveDialogHeader>
+							<ResponsiveDialogTitle>Edit session</ResponsiveDialogTitle>
+						</ResponsiveDialogHeader>
 					</div>
 				</div>
 				<Form method="POST" {...getFormProps(form)} className="space-y-6">
@@ -321,7 +326,7 @@ export default function SessionEdit() {
 						</Button>
 					</div>
 				</Form>
-			</DialogContent>
-		</Dialog>
+			</ResponsiveDialogContent>
+		</ResponsiveDialog>
 	)
 }

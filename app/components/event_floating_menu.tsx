@@ -1,6 +1,6 @@
 import {Link, NavLink, useLocation} from '@remix-run/react'
 import {useRef} from 'react'
-import {useIsMobile} from '~/hooks/use_mobile'
+import {useIsMobile} from '~/hooks/use-mobile'
 import {cn} from '~/utils/misc'
 import {BroadcastIcon} from './icons/broadcast_icon'
 import {DashboardIcon} from './icons/dashboard_icon'

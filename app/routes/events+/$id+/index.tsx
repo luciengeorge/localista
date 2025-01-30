@@ -247,19 +247,19 @@ export default function EventPDP() {
 										endDate={endDate}
 										timezone={event.timezone}
 									/>
-									<div className="flex items-center justify-between gap-3">
-										<CalendarDropdown event={event} />
-										<Link
-											to=".?share=true"
-											className={cn(
-												buttonVariants({variant: 'primary'}),
-												'flex-1 md:hidden',
-											)}
-										>
-											Share event
-										</Link>
-									</div>
+
+									<CalendarDropdown event={event} />
+
 									<EventAddress address={event.address} />
+									<Link
+										to=".?share=true"
+										className={cn(
+											buttonVariants({variant: 'primary'}),
+											'flex-1 md:hidden',
+										)}
+									>
+										Share event
+									</Link>
 								</div>
 								{event.image?.variants[0].url ? (
 									<img

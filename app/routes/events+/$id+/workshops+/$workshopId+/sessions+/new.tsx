@@ -22,11 +22,11 @@ import {Label} from '~/components/label'
 import {Spinner} from '~/components/spinner'
 import {Button} from '~/components/ui/button'
 import {
-	Dialog,
-	DialogContent,
-	DialogHeader,
-	DialogTitle,
-} from '~/components/ui/dialog'
+	ResponsiveDialog,
+	ResponsiveDialogContent,
+	ResponsiveDialogHeader,
+	ResponsiveDialogTitle,
+} from '~/components/ui/responsive-dialog'
 import {
 	Select,
 	SelectContent,
@@ -220,7 +220,7 @@ export default function NewSessionRoute() {
 	const isLoading = useSpinDelay(isPending)
 
 	return (
-		<Dialog
+		<ResponsiveDialog
 			open={open}
 			onOpenChange={open => {
 				if (!open) {
@@ -229,15 +229,15 @@ export default function NewSessionRoute() {
 				}
 			}}
 		>
-			<DialogContent>
+			<ResponsiveDialogContent>
 				<div className="sm:flex sm:items-center">
 					<div className="mx-auto flex size-12 flex-shrink-0 items-center justify-center rounded-full bg-primary/10 sm:mx-0">
 						<Clock01Icon className="size-6 text-primary" aria-hidden="true" />
 					</div>
 					<div className="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left">
-						<DialogHeader>
-							<DialogTitle>Add a session</DialogTitle>
-						</DialogHeader>
+						<ResponsiveDialogHeader>
+							<ResponsiveDialogTitle>Add a session</ResponsiveDialogTitle>
+						</ResponsiveDialogHeader>
 					</div>
 				</div>
 				<Form method="POST" {...getFormProps(form)}>
@@ -360,7 +360,7 @@ export default function NewSessionRoute() {
 						</Button>
 					</div>
 				</Form>
-			</DialogContent>
-		</Dialog>
+			</ResponsiveDialogContent>
+		</ResponsiveDialog>
 	)
 }

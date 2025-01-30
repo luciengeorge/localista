@@ -93,7 +93,7 @@ export function EventCard({
 					<Calendar
 						date={event.startDate}
 						tz={event.timezone}
-						className="!mt-0 shrink-0 sm:hidden absolute top-2 right-2"
+						className="!mt-0 shrink-0 sm:hidden absolute top-2 left-2"
 						size="sm"
 					/>
 				</AspectRatio>

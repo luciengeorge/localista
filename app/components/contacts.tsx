@@ -1,13 +1,8 @@
 import {FilterHorizontalIcon, ViewIcon, ViewOffIcon} from '@hugeicons/react'
 import {type CustomField} from '@prisma/client'
-import {useFetcher} from '@remix-run/react'
 import {capitalCase} from 'change-case'
-import {useCallback, useState} from 'react'
-import {
-	TOGGLE_COLUMN_INTENT,
-	type action as contactsAction,
-	type LoaderReturnType,
-} from '~/routes/contacts'
+import {useState} from 'react'
+import {type LoaderReturnType} from '~/routes/contacts'
 import {cn} from '~/utils/misc'
 import {ContactsBulkActions} from './contacts_bulk_actions'
 import {ContactsTable} from './contacts_table'
@@ -23,6 +18,7 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from './ui/dropdown-menu'
+import {VisibilityForm} from './visibility-form'
 
 export const CONTACT_IDS_KEY = 'ids[]'
 
@@ -58,38 +54,6 @@ export function Contacts({
 }) {
 	const [selectedContactIds, setSelectedContactIds] = useState<string[]>([])
 	const [customFieldDialogOpen, setCustomFieldDialogOpen] = useState(false)
-	const [selectedColumns, setSelectedColumns] = useState(hiddenColumns)
-	const fetcher = useFetcher<typeof contactsAction>({
-		key: TOGGLE_COLUMN_INTENT,
-	})
-
-	const handleOnClick = useCallback(
-		(event: Event) => {
-			event.preventDefault()
-			const element = event.target as HTMLButtonElement
-			const value = element.dataset.value as string
-			const newSelectedColumns = [...selectedColumns]
-			if (newSelectedColumns.includes(value)) {
-				const index = newSelectedColumns.indexOf(value)
-				newSelectedColumns.splice(index, 1)
-			} else {
-				newSelectedColumns.push(value)
-			}
-			setSelectedColumns(newSelectedColumns)
-			fetcher.submit(
-				{
-					columns: selectedColumns,
-					intent: TOGGLE_COLUMN_INTENT,
-				},
-				{
-					method: 'POST',
-					encType: 'application/json',
-					action: '/contacts?index',
-				},
-			)
-		},
-		[fetcher, selectedColumns],
-	)
 
 	return (
 		<>
@@ -122,7 +86,7 @@ export function Contacts({
 						>
 							<DropdownMenuLabel>Toggle column visibility</DropdownMenuLabel>
 							<p className="text-xs px-2">
-								Control which columns appear on the table
+								Control which columns appear in your CRM
 							</p>
 							<DropdownMenuSeparator />
 							{columns.map(column => (
@@ -130,16 +94,15 @@ export function Contacts({
 									asChild
 									key={column}
 									className="flex items-center gap-x-3 w-full gap-3"
-									onSelect={handleOnClick}
 								>
-									<button type="button" data-value={column}>
+									<VisibilityForm column={column}>
 										{hiddenColumns.includes(column) ? (
 											<ViewOffIcon className="size-4" />
 										) : (
 											<ViewIcon className="size-4 text-primary" />
 										)}
 										{capitalCase(column)}
-									</button>
+									</VisibilityForm>
 								</DropdownMenuItem>
 							))}
 						</DropdownMenuContent>

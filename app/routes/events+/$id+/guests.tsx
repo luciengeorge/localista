@@ -67,12 +67,14 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from '~/components/ui/dropdown-menu'
-import {Sheet, SheetContent} from '~/components/ui/sheet'
+import {
+	ResponsiveSheet,
+	ResponsiveSheetContent,
+} from '~/components/ui/responsive-sheet'
 import {TabsLink} from '~/components/ui/tabs'
 import {ToggleGroup, ToggleGroupItem} from '~/components/ui/toggle-group'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
-import {useAsyncFetcher} from '~/hooks/use_async_fetcher'
-import {useIsMobile} from '~/hooks/use_mobile'
+import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
 import {type action as columnsAction} from '~/routes/api+/events+/$id+/guests+/guestlistFields'
 import {type action as checkInAction} from '~/routes/api+/guests+/check-in'
 import {ContactForm} from '~/routes/contacts+/__contact_form'
@@ -396,7 +398,6 @@ export default function Guests() {
 	)
 	const [redirectTo] = useQueryState('redirectTo')
 	const navigate = useNavigate()
-	const isMobile = useIsMobile()
 	const processGuestIdScan = useCallback(
 		function (guestId: string | null) {
 			const guestIdRegexp = /^c[0-9a-zA-Z]{24}$/ // ? Prisma cuid() regexp
@@ -568,7 +569,7 @@ export default function Guests() {
 								</TabsLink>
 							))}
 						</nav>
-						<div className="flex items-center justify-end gap-3">
+						<div className="flex items-center justify-end gap-3 shrink-0">
 							<Tooltip>
 								<TooltipTrigger>
 									<Link
@@ -740,7 +741,7 @@ export default function Guests() {
 				guestCount={guests.length}
 				cancelled={!!event.cancelledAt}
 			/>
-			<Sheet
+			<ResponsiveSheet
 				open={open}
 				onOpenChange={open => {
 					if (!open) {
@@ -753,10 +754,13 @@ export default function Guests() {
 					}
 				}}
 			>
-				<SheetContent side={isMobile ? 'bottom' : 'right'} forceMount>
+				<ResponsiveSheetContent
+					className="height-95 md:fullscreen flex flex-col"
+					forceMount
+				>
 					<Outlet />
-				</SheetContent>
-			</Sheet>
+				</ResponsiveSheetContent>
+			</ResponsiveSheet>
 		</>
 	)
 }

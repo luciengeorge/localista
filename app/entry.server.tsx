@@ -17,14 +17,12 @@ import chalk from 'chalk'
 import {isbot} from 'isbot'
 import {PassThrough} from 'node:stream'
 import {renderToPipeableStream} from 'react-dom/server'
-import {IntlProvider} from 'react-intl'
 import {createSitemapGenerator} from 'remix-sitemap'
 import {NonceProvider} from './providers/nonce_provider.ts'
 import {setAppsignalError} from './utils/appsignal.server.ts'
 import {getUser} from './utils/auth.server.ts'
 import {getClient} from './utils/client.server.ts'
 import {getEnv, init} from './utils/env.server.ts'
-import {getLocaleFromRequest} from './utils/misc'
 
 export async function handleError(
 	error: unknown,
@@ -97,19 +95,16 @@ async function handleBotRequest(
 	loadContext: AppLoadContext,
 ) {
 	const nonce = loadContext.cspNonce ? String(loadContext.cspNonce) : ''
-	const locale = getLocaleFromRequest(request)
 	return new Promise((resolve, reject) => {
 		let shellRendered = false
 		const {pipe, abort} = renderToPipeableStream(
 			<NonceProvider value={nonce}>
-				<IntlProvider locale={locale}>
-					<RemixServer
-						context={remixContext}
-						url={request.url}
-						abortDelay={ABORT_DELAY}
-						nonce={nonce}
-					/>
-				</IntlProvider>
+				<RemixServer
+					context={remixContext}
+					url={request.url}
+					abortDelay={ABORT_DELAY}
+					nonce={nonce}
+				/>
 			</NonceProvider>,
 			{
 				nonce: nonce,
@@ -157,19 +152,16 @@ async function handleBrowserRequest(
 	loadContext: AppLoadContext,
 ) {
 	const nonce = loadContext.cspNonce ? String(loadContext.cspNonce) : ''
-	const locale = getLocaleFromRequest(request)
 	return new Promise((resolve, reject) => {
 		let shellRendered = false
 		const {pipe, abort} = renderToPipeableStream(
 			<NonceProvider value={nonce}>
-				<IntlProvider locale={locale}>
-					<RemixServer
-						context={remixContext}
-						url={request.url}
-						abortDelay={ABORT_DELAY}
-						nonce={nonce}
-					/>
-				</IntlProvider>
+				<RemixServer
+					context={remixContext}
+					url={request.url}
+					abortDelay={ABORT_DELAY}
+					nonce={nonce}
+				/>
 			</NonceProvider>,
 			{
 				nonce: nonce,

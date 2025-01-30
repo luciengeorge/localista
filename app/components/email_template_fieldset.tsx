@@ -3,7 +3,7 @@ import {
 	useInputControl,
 	type FieldMetadata,
 } from '@conform-to/react'
-import {InformationCircleIcon, Link01Icon, ViewIcon} from '@hugeicons/react'
+import {InformationCircleIcon, Link01Icon} from '@hugeicons/react'
 import {Editor} from '@maily-to/core'
 import {Maily} from '@maily-to/render'
 import {
@@ -23,6 +23,7 @@ import {
 	useCallback,
 	useEffect,
 	useMemo,
+	useRef,
 	useState,
 	type ReactElement,
 } from 'react'
@@ -30,6 +31,7 @@ import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {useSpinDelay} from 'spin-delay'
 import {match} from 'ts-pattern'
 import {type z} from 'zod'
+import {useHydrated} from '~/hooks/use-hydrated'
 import {type action as testEmailAction} from '~/routes/api+/emails+/test'
 import {
 	sampleData,
@@ -41,6 +43,7 @@ import {parseCustomFieldData} from '~/utils/custom_field/custom_field'
 import {formatAddress} from '~/utils/event_address'
 import {cn, getEventPublicUrl, QR_CODE_URL} from '~/utils/misc'
 import {preserveTime} from '~/utils/timepicker'
+import {EmailPreview} from './email_preview'
 import {templatesFetcherKey} from './email_template'
 import {QrCode} from './emails/qr_code'
 import {
@@ -52,16 +55,7 @@ import {
 import {InputErrorWrapper} from './input_error_wrapper'
 import {Label} from './label'
 import {Spinner} from './spinner'
-import {TemplateVariables} from './template_variables'
 import {Button, buttonVariants} from './ui/button'
-import {
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	DialogHeader,
-	DialogTitle,
-	DialogTrigger,
-} from './ui/dialog'
 import {Input} from './ui/input'
 import {
 	Select,
@@ -91,16 +85,33 @@ export function EmailTemplateFieldset({
 	type: TemplateType
 }) {
 	const {event, emailAccount} = useLoaderData<typeof templateLoader>()
-	const eventId = event.id
 	const csrfToken = useAuthenticityToken()
 	const fetcher = useFetcher<typeof testEmailAction>()
 	const formFetcher = useFetcher<typeof templatesAction>({
 		key: templatesFetcherKey,
 	})
+
+	const [subject, setSubject] = useState(fields.subject.initialValue)
+	const [previewText, setPreviewText] = useState(
+		fields.previewText.initialValue,
+	)
+	const [previewHtml, setPreviewHtml] = useState<string>()
+	const editorRef = useRef<TiptapEditor>()
+	const isHydrated = useHydrated()
+
+	const body = useInputControl(fields.body)
+	const rawBody = useInputControl(fields.rawBody)
+	const timeRelation = useInputControl(fields.timeRelation)
+	const relativeness = useInputControl(fields.relativeness)
+	const reference = useInputControl(fields.reference)
+	const sendAt = useInputControl(fields.sendAt)
+
 	const isPending = fetcher.state !== 'idle'
 	const isFormPending = formFetcher.state !== 'idle'
 	const isFormLoading = useSpinDelay(isFormPending)
 	const isLoading = useSpinDelay(isPending)
+	const eventId = event.id
+
 	const label = fields.type.initialValue
 		? capitalCase(`${fields.type.initialValue} template`)
 		: capitalCase('template')
@@ -109,18 +120,6 @@ export function EmailTemplateFieldset({
 	})
 	const settingsPath = ['/settings', redirectTo.toString()].join('?')
 
-	const body = useInputControl(fields.body)
-	const rawBody = useInputControl(fields.rawBody)
-	const timeRelation = useInputControl(fields.timeRelation)
-	const relativeness = useInputControl(fields.relativeness)
-	const reference = useInputControl(fields.reference)
-	const sendAt = useInputControl(fields.sendAt)
-	const [subject, setSubject] = useState(fields.subject.initialValue)
-	const [previewText, setPreviewText] = useState(
-		fields.previewText.initialValue,
-	)
-	const [previewHtml, setPreviewHtml] = useState<string>()
-	const [editor, setEditor] = useState<TiptapEditor>()
 	const sendTestEmail = useCallback(() => {
 		const formData = new FormData()
 		formData.append('csrf', csrfToken)
@@ -204,7 +203,7 @@ export function EmailTemplateFieldset({
 		// @ts-expect-error
 		maily.setVariableValues(variables)
 		maily.render().then(setPreviewHtml)
-	}, [variables, editor?.commands, rawBody.value])
+	}, [variables, rawBody.value])
 
 	return (
 		<div className="grow">
@@ -233,41 +232,11 @@ export function EmailTemplateFieldset({
 			/>
 			<input {...getInputProps(fields.days, {type: 'hidden'})} />
 
-			<div className="flex flex-col">
-				<div className="flex items-center justify-between">
-					<span className="text-xl font-semibold">{label}</span>
-					<Dialog>
-						<DialogTrigger className={cn(buttonVariants({variant: 'ghost'}))}>
-							preview <ViewIcon />
-						</DialogTrigger>
-						<DialogContent className="max-w-screen-md">
-							<div className="sm:flex sm:items-center">
-								<div className="mx-auto flex size-12 flex-shrink-0 items-center justify-center rounded-full bg-primary/10 sm:mx-0">
-									<ViewIcon
-										className="size-6 text-primary"
-										aria-hidden="true"
-									/>
-								</div>
-								<div className="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left">
-									<DialogHeader>
-										<DialogTitle>Preview email template</DialogTitle>
-										<DialogDescription>
-											Preview your email template to see how it looks in your
-											inbox.
-										</DialogDescription>
-									</DialogHeader>
-								</div>
-							</div>
-							<iframe
-								srcDoc={previewHtml}
-								className="w-full h-full border rounded-lg min-h-[500px]"
-								title="preview-html"
-							/>
-						</DialogContent>
-					</Dialog>
-				</div>
-				<TemplateVariables variables={variables} />
-			</div>
+			<EmailPreview
+				label={label}
+				previewHtml={previewHtml}
+				variables={variables}
+			/>
 
 			<div className="mt-3">
 				<Label>Schedule email</Label>
@@ -277,7 +246,7 @@ export function EmailTemplateFieldset({
 							value={relativeness.value}
 							onValueChange={relativeness.change}
 						>
-							<SelectTrigger className="w-max min-w-[180px]">
+							<SelectTrigger className="w-max min-w-[180px] mt-2">
 								<SelectValue placeholder="Select a time frame" />
 							</SelectTrigger>
 							<SelectContent>
@@ -352,31 +321,37 @@ export function EmailTemplateFieldset({
 								</div>
 							</>
 						))
-						.with(Relativeness.ON, () => (
-							<>
-								<CalendarField
-									inputProps={{
-										...getInputProps(fields.sendAt, {type: 'hidden'}),
-										defaultValue: sendAt.value,
-									}}
-									calendarProps={{
-										mode: 'single',
-										selected: sendAt.value
-											? toZonedTime(new Date(sendAt.value), event.timezone)
-											: undefined,
-										onSelect: date => {
-											onSelectedDate(date, sendAt)
-										},
-										dateField: sendAt,
-										timezone: event.timezone,
-									}}
-									labelProps={{
-										htmlFor: fields.sendAt.id,
-									}}
-								/>
-								<span className="h-9 flex items-center">{event.timezone}</span>
-							</>
-						))
+						.with(Relativeness.ON, () =>
+							isHydrated ? (
+								<>
+									<CalendarField
+										inputProps={{
+											...getInputProps(fields.sendAt, {type: 'hidden'}),
+											defaultValue: sendAt.value,
+										}}
+										calendarProps={{
+											mode: 'single',
+											selected: sendAt.value
+												? toZonedTime(new Date(sendAt.value), event.timezone)
+												: undefined,
+											onSelect: date => {
+												onSelectedDate(date, sendAt)
+											},
+											dateField: sendAt,
+											timezone: event.timezone,
+										}}
+										labelProps={{
+											htmlFor: fields.sendAt.id,
+										}}
+									/>
+									<span className="h-9 flex items-center mt-2 text-muted-foreground">
+										{event.timezone}
+									</span>
+								</>
+							) : (
+								<Skeleton className="w-40 h-9 mt-2" />
+							),
+						)
 						.otherwise(() => null)}
 				</div>
 				{relativeness.value === Relativeness.ON && fields.sendAt.errors ? (
@@ -460,10 +435,12 @@ export function EmailTemplateFieldset({
 				contentJson={JSON.parse(
 					rawBody.value ?? JSON.stringify({type: 'doc', content: {}}),
 				)}
-				extensions={[DragHandle /* QrPlaceholder */]}
-				// slashCommands={[QR_CODE_SLASH_COMMAND]}
-				onCreate={setEditor}
+				extensions={[DragHandle]}
+				onCreate={editor => {
+					editorRef.current = editor
+				}}
 				onUpdate={editor => {
+					if (!editorRef.current) return
 					body.change(editor?.getHTML() ?? '')
 					rawBody.change(JSON.stringify(editor?.getJSON() ?? {}))
 				}}
@@ -477,7 +454,7 @@ export function EmailTemplateFieldset({
 					required: false,
 				}))}
 			/>
-			{!editor ? <Skeleton className="w-full h-20 mt-4" /> : null}
+			{!editorRef.current ? <Skeleton className="w-full h-20 mt-4" /> : null}
 
 			<div className="mt-3 flex gap-3 justify-end">
 				{emailAccount?.id ? (

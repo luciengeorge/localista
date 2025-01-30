@@ -15,13 +15,13 @@ const SheetPortal = SheetPrimitive.Portal
 
 interface SheetOverlayProps
 	extends React.ComponentPropsWithoutRef<typeof SheetPrimitive.Overlay> {
-	visible: boolean
+	visible?: boolean
 }
 
 const SheetOverlay = React.forwardRef<
 	React.ElementRef<typeof SheetPrimitive.Overlay>,
 	SheetOverlayProps
->(({visible, className, ...props}, ref) => (
+>(({visible = true, className, ...props}, ref) => (
 	<SheetPrimitive.Overlay
 		className={cn(
 			'fixed inset-0 z-50 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
