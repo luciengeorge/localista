@@ -7,13 +7,9 @@ import {
 	ViewOffIcon,
 } from '@hugeicons/react'
 import {type CustomField} from '@prisma/client'
-import {Link, useFetcher, useSearchParams} from '@remix-run/react'
+import {Link, useSearchParams} from '@remix-run/react'
 import {capitalCase} from 'change-case'
-import {useCallback, useState} from 'react'
-import {
-	TOGGLE_COLUMN_INTENT,
-	type action as contactsAction,
-} from '~/routes/contacts'
+import {useState} from 'react'
 import {createPageLink} from '~/utils/misc'
 import {ConfirmDeleteDialog} from './confirm_delete_dialog'
 import {RenameCustomFieldDialog} from './rename_custom_field_dialog'
@@ -25,49 +21,24 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from './ui/dropdown-menu'
+import {VisibilityForm} from './visibility-form'
 
 export function ContactHeader({
 	column,
 	customField,
-	selectedColumns,
-	setSelectedColumns,
 	sortingEnabled = true,
 	hidingEnabled = true,
 }: {
 	column: string
 	customField?: Pick<CustomField, 'id' | 'name'>
-	selectedColumns: string[]
-	setSelectedColumns: React.Dispatch<React.SetStateAction<string[]>>
 	sortingEnabled?: boolean
 	hidingEnabled?: boolean
 }) {
 	const [searchParams] = useSearchParams()
 	const sortBy = searchParams.get('sortBy') || 'firstName'
 	const direction = searchParams.get('direction') || 'asc'
-	const fetcher = useFetcher<typeof contactsAction>({key: TOGGLE_COLUMN_INTENT})
 	const [openDelete, setOpenDelete] = useState(false)
 	const [openRename, setOpenRename] = useState(false)
-
-	const handleOnClick = useCallback(() => {
-		setSelectedColumns(prev => {
-			if (prev.includes(column)) {
-				const index = prev.indexOf(column)
-				prev.splice(index, 1)
-			} else {
-				prev.push(column)
-			}
-			return prev
-		})
-
-		fetcher.submit(
-			{columns: selectedColumns, intent: TOGGLE_COLUMN_INTENT},
-			{
-				method: 'POST',
-				encType: 'application/json',
-				action: '/contacts',
-			},
-		)
-	}, [column, fetcher, selectedColumns, setSelectedColumns])
 
 	const sorting =
 		column === 'channel' ? 'preferredCommunicationChannel' : column
@@ -108,11 +79,10 @@ export function ContactHeader({
 						</>
 					) : null}
 					{hidingEnabled ? (
-						<DropdownMenuItem
-							className="gap-3 font-heading"
-							onClick={handleOnClick}
-						>
-							<ViewOffIcon className="size-4" /> Hide
+						<DropdownMenuItem className="gap-3 font-heading" asChild>
+							<VisibilityForm column={column}>
+								<ViewOffIcon className="size-4" /> Hide
+							</VisibilityForm>
 						</DropdownMenuItem>
 					) : null}
 					{customField?.id ? (
