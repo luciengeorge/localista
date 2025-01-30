@@ -14,9 +14,7 @@ import {prisma} from '~/utils/db.server'
 import {getGuestlistFieldInfos} from '~/utils/guests.server'
 import {parseDate, secondsToDhm, secondsToDhms} from '~/utils/misc'
 
-type ContactSelect = {
-	[K in keyof Prisma.ContactSelect]?: boolean
-}
+type ContactSelect = Prisma.ContactSelect
 
 export async function loader({request, params}: ActionFunctionArgs) {
 	const {client} = await requireUser(request)
@@ -47,10 +45,28 @@ export async function loader({request, params}: ActionFunctionArgs) {
 		.map(field => field.name)
 
 	const selectedContactFields: ContactSelect = visibleContactFields.reduce(
-		(acc, field) => ({
-			...acc,
-			[field === 'channel' ? 'preferredCommunicationChannel' : field]: true,
-		}),
+		(acc, field) => {
+			const selectedField =
+				field === 'channel'
+					? {preferredCommunicationChannel: true}
+					: field === 'tags'
+						? {
+								contactTags: {
+									select: {
+										tag: {
+											select: {
+												name: true,
+											},
+										},
+									},
+								},
+							}
+						: {[field]: true}
+			return {
+				...acc,
+				...selectedField,
+			}
+		},
 		{},
 	)
 
@@ -147,9 +163,16 @@ export async function loader({request, params}: ActionFunctionArgs) {
 					)
 				: '',
 			guest.rsvp,
-			...visibleContactFields.map(
-				field => guest.contact[field as keyof typeof guest.contact],
-			),
+			...visibleContactFields.map(field => {
+				if (field === 'tags') {
+					// @ts-expect-error
+					const contactTags = guest.contact.contactTags as {
+						tag: {name: string}
+					}[]
+					return contactTags.map(contactTag => contactTag.tag.name).join(', ')
+				}
+				return guest.contact[field as keyof typeof guest.contact]
+			}),
 			guest.rsvpedAt ? format(guest.rsvpedAt, 'yyyy-MM-dd HH:mm:ss') : '',
 			guest.notes,
 			format(guest.createdAt, 'yyyy-MM-dd HH:mm:ss'),
