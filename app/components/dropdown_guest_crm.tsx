@@ -413,7 +413,7 @@ export function DropdownGuestCrm() {
 					{!connections || !fallbackHasConnection ? (
 						<Button variant="link">
 							<Link to={{pathname: '/settings/integrations'}}>
-								Connect to Oauth Provider
+								Connect mt CRM account
 							</Link>
 						</Button>
 					) : (
