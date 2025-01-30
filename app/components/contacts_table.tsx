@@ -47,7 +47,6 @@ export function ContactsTable({
 }) {
 	const [indeterminate, setIndeterminate] = useState(false)
 	const [checked, setChecked] = useState(false)
-	const [selectedColumns, setSelectedColumns] = useState(hiddenColumns)
 	const [query] = useQueryState('q')
 	const checkbox = useRef<HTMLInputElement>(null)
 	const contactIds = contacts.map(contact => contact.id)
@@ -113,8 +112,6 @@ export function ContactsTable({
 									>
 										<ContactHeader
 											column={column}
-											selectedColumns={selectedColumns}
-											setSelectedColumns={setSelectedColumns}
 											sortingEnabled={
 												!['tags', 'phoneNumber', 'description'].includes(column)
 											}
@@ -125,8 +122,6 @@ export function ContactsTable({
 									<TableHead key={customField.id} scope="col" className="th">
 										<ContactHeader
 											column={customField.name}
-											selectedColumns={selectedColumns}
-											setSelectedColumns={setSelectedColumns}
 											customField={customField}
 											key={customField.id}
 											sortingEnabled={

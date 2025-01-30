@@ -1,5 +1,6 @@
-import {FilterHorizontalIcon} from '@hugeicons/react'
+import {FilterHorizontalIcon, ViewIcon, ViewOffIcon} from '@hugeicons/react'
 import {type CustomField} from '@prisma/client'
+import {capitalCase} from 'change-case'
 import {useState} from 'react'
 import {type LoaderReturnType} from '~/routes/contacts'
 import {cn} from '~/utils/misc'
@@ -94,7 +95,14 @@ export function Contacts({
 									key={column}
 									className="flex items-center gap-x-3 w-full gap-3"
 								>
-									<VisibilityForm column={column} />
+									<VisibilityForm column={column}>
+										{hiddenColumns.includes(column) ? (
+											<ViewOffIcon className="size-4" />
+										) : (
+											<ViewIcon className="size-4 text-primary" />
+										)}
+										{capitalCase(column)}
+									</VisibilityForm>
 								</DropdownMenuItem>
 							))}
 						</DropdownMenuContent>
