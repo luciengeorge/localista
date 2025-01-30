@@ -1,31 +1,52 @@
 import {PrismaClientKnownRequestError} from '@prisma/client/runtime/library'
 import {data, type LoaderFunctionArgs} from '@remix-run/node'
+import {SDKError} from '@unified-api/typescript-sdk/sdk/models/errors/sdkerror'
+import type {
+	CrmDeal,
+	CrmEvent,
+	CrmLead,
+	MarketingList,
+	MarketingMember,
+} from '@unified-api/typescript-sdk/sdk/models/shared'
 import {
 	HUBSPOT_PROVIDER_NAME,
 	SALESFORCE_PROVIDER_NAME,
 } from '~/components/provider_connection_form'
+import {sendAppsignalError} from '~/utils/appsignal.server'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {unified} from '~/utils/unified.server'
 
 export async function loader({request, params}: LoaderFunctionArgs) {
+	let connection
+
 	try {
 		const {user} = await requireUser(request)
-		const connection = await prisma.connection.findFirstOrThrow({
+		connection = await prisma.connection.findFirstOrThrow({
 			where: {
 				userId: user.id,
 				providerName: {in: [SALESFORCE_PROVIDER_NAME, HUBSPOT_PROVIDER_NAME]},
 			},
-			select: {providerId: true, providerName: true},
+			select: {providerId: true, providerName: true, id: true},
 		})
+		const result: {
+			status: 'success' | 'error'
+			code: number
+			list?:
+				| MarketingList[]
+				| CrmEvent[]
+				| MarketingMember[]
+				| CrmLead[]
+				| CrmDeal[]
+			message?: string
+		} = {
+			status: 'success',
+			code: 200,
+		}
 		const url = new URL(request.url)
 		const queryParams = new Map()
 		const unifiedQueryParamsCommun = {
 			connectionId: connection.providerId,
-		}
-
-		if (!params.module) {
-			return unified.list.listMartechLists(unifiedQueryParamsCommun)
 		}
 
 		for (const [key, value] of url.searchParams.entries()) {
@@ -38,63 +59,91 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		}
 
 		switch (params.module) {
-			case 'list':
-				return unified.list.listMartechLists({
+			case undefined:
+				result.list = await unified.list.listMartechLists({
 					...unifiedQueryParamsCommun,
 					...(queryParams.size && Object.fromEntries(queryParams.entries())),
 				})
+				break
 			case 'event':
-				return unified.event.listCrmEvents({
+				result.list = await unified.event.listCrmEvents({
 					...unifiedQueryParamsCommun,
 					...(queryParams.size && Object.fromEntries(queryParams.entries())),
 				})
+				break
 			case 'member':
-				return unified.member.listMartechMembers({
+				result.list = await unified.member.listMartechMembers({
 					...unifiedQueryParamsCommun,
 					...(queryParams.size && Object.fromEntries(queryParams.entries())),
 				})
+				break
 			case 'lead':
-				return unified.lead.listCrmLeads({
+				result.list = await unified.lead.listCrmLeads({
 					...unifiedQueryParamsCommun,
 					...(queryParams.size && Object.fromEntries(queryParams.entries())),
 				})
+				break
 			case 'contact':
-				return unified.contact.listCrmContacts({
+				result.list = await unified.contact.listCrmContacts({
 					...unifiedQueryParamsCommun,
 					...(queryParams.size && Object.fromEntries(queryParams.entries())),
 				})
+				break
 			case 'deal':
-				return unified.deal.listCrmDeals({
+				result.list = await unified.deal.listCrmDeals({
 					...unifiedQueryParamsCommun,
 					...(queryParams.size && Object.fromEntries(queryParams.entries())),
 				})
+				break
 			default:
-				return data(
-					{
-						error:
-							'params value must be either list, contacts, event, leads, member',
-					},
-					{status: 400},
-				)
+				result.status = 'error'
+				result.message =
+					'params value must be either event, deal, contact, lead, member'
+				break
 		}
-	} catch (error: Error | PrismaClientKnownRequestError | unknown) {
-		const serverError = 'Oups.. Something wrong, please try again or contact us'
-		const message =
-			error instanceof Error || error instanceof PrismaClientKnownRequestError
-				? process.env.NODE_ENV === 'development'
-					? error.message
-					: serverError
-				: serverError
 
+		if (result.status === 'error') {
+			return data({...result, code: 400} as const, {status: 400})
+		}
+
+		return result
+	} catch (error: Error | PrismaClientKnownRequestError | unknown | SDKError) {
+		if (error instanceof SDKError) {
+			const unifiedErrorObject = JSON.parse(error.body)
+
+			if (unifiedErrorObject.statusCode === 404) {
+				if (connection) {
+					await prisma.connection.delete({
+						where: {
+							id: connection.id,
+						},
+					})
+				}
+			}
+
+			unifiedErrorObject.statusCode >= 500 && sendAppsignalError(error)
+			return data(
+				{
+					code: unifiedErrorObject.statusCode,
+					message: unifiedErrorObject.message,
+					status: 'error',
+				} as const,
+				{status: 500},
+			)
+		}
+
+		sendAppsignalError(error)
 		return data(
 			{
+				status: 'error',
+				code: 500,
 				message:
-					process.env.NODE_ENV === 'development'
-						? error instanceof Error
-							? error.message
-							: message
-						: message,
-			},
+					process.env.NODE_ENV === 'development' &&
+					(error instanceof Error ||
+						error instanceof PrismaClientKnownRequestError)
+						? error.message
+						: 'Oups.. Something wrong, please try again or contact us',
+			} as const,
 			{
 				status: 500,
 			},
