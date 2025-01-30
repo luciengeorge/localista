@@ -284,6 +284,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		templates,
 		skippedTemplateSelection,
 		emailAccount,
+		cloudflareAccountId: process.env.CLOUDFLARE_ACCOUNT_ID,
 	}
 }
 

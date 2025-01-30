@@ -157,6 +157,7 @@ app.use(
 				'img-src': [
 					"'self'",
 					'data:',
+					'blob:',
 					...(process.env.NODE_ENV === 'production'
 						? ['https://*.localista.ai']
 						: ['http://localhost:3000', 'https://localista.ngrok.app']),

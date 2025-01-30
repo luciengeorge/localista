@@ -1,5 +1,5 @@
 import {logger, task} from '@trigger.dev/sdk/v3'
-import {uploadFromUrlToCloudflare} from '~/utils/cloudflare.server'
+import {uploadFromUrlToCloudflare} from '~/utils/cloudflare/helpers'
 import {prisma} from '~/utils/db.server'
 import {imageValid} from '~/utils/image.server'
 import {deleteCloudflareImageTask} from './delete_cloudflare_image_task'
@@ -33,7 +33,11 @@ export const uploadCloudflareImageTask = task({
 			return
 		}
 
-		const {data} = await uploadFromUrlToCloudflare(photoUrl, batchToken)
+		const {data} = await uploadFromUrlToCloudflare(
+			process.env.CLOUDFLARE_ACCOUNT_ID,
+			photoUrl,
+			batchToken,
+		)
 		if (data && (!data.success || !data?.result)) {
 			const errors = data.errors
 			logger.error('Failed to upload image to Cloudflare', {errors})

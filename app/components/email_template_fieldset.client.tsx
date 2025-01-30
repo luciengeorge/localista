@@ -3,7 +3,7 @@ import {
 	useInputControl,
 	type FieldMetadata,
 } from '@conform-to/react'
-import {InformationCircleIcon, Link01Icon} from '@hugeicons/react'
+import {Image02Icon, InformationCircleIcon, Link01Icon} from '@hugeicons/react'
 import {Editor} from '@maily-to/core'
 import {Maily} from '@maily-to/render'
 import {
@@ -14,7 +14,7 @@ import {
 } from '@prisma/client'
 import {Link, useFetcher, useLoaderData} from '@remix-run/react'
 import DragHandle from '@tiptap-pro/extension-drag-handle'
-import {type Editor as TiptapEditor} from '@tiptap/core'
+import {type Extension, type Editor as TiptapEditor} from '@tiptap/core'
 import {camelCase, capitalCase} from 'change-case'
 import {format} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
@@ -29,9 +29,9 @@ import {
 } from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {useSpinDelay} from 'spin-delay'
+import UploadImage from 'tiptap-extension-upload-image'
 import {match} from 'ts-pattern'
 import {type z} from 'zod'
-import {useHydrated} from '~/hooks/use-hydrated'
 import {type action as testEmailAction} from '~/routes/api+/emails+/test'
 import {
 	sampleData,
@@ -39,6 +39,7 @@ import {
 	type loader as templateLoader,
 	type action as templatesAction,
 } from '~/routes/events+/$id+/campaign+/$slug'
+import {uploadToCloudflare} from '~/utils/cloudflare/helpers'
 import {parseCustomFieldData} from '~/utils/custom_field/custom_field'
 import {formatAddress} from '~/utils/event_address'
 import {cn, getEventPublicUrl, QR_CODE_URL} from '~/utils/misc'
@@ -84,7 +85,8 @@ export function EmailTemplateFieldset({
 	>
 	type: TemplateType
 }) {
-	const {event, emailAccount} = useLoaderData<typeof templateLoader>()
+	const {event, emailAccount, cloudflareAccountId} =
+		useLoaderData<typeof templateLoader>()
 	const csrfToken = useAuthenticityToken()
 	const fetcher = useFetcher<typeof testEmailAction>()
 	const formFetcher = useFetcher<typeof templatesAction>({
@@ -97,8 +99,6 @@ export function EmailTemplateFieldset({
 	)
 	const [previewHtml, setPreviewHtml] = useState<string>()
 	const editorRef = useRef<TiptapEditor>()
-	const isHydrated = useHydrated()
-
 	const body = useInputControl(fields.body)
 	const rawBody = useInputControl(fields.rawBody)
 	const timeRelation = useInputControl(fields.timeRelation)
@@ -196,6 +196,21 @@ export function EmailTemplateFieldset({
 			}
 		},
 		[event.timezone],
+	)
+
+	const uploadFn = useCallback(
+		(file: File) => {
+			const formData = new FormData()
+			formData.append('file', file)
+			return uploadToCloudflare(cloudflareAccountId, formData).then(result => {
+				if (!result.success || !result.data.result?.variants[0]) {
+					throw new Error('Failed to upload image to Cloudflare')
+				}
+
+				return result.data.result?.variants[0]
+			})
+		},
+		[cloudflareAccountId],
 	)
 
 	useEffect(() => {
@@ -321,37 +336,33 @@ export function EmailTemplateFieldset({
 								</div>
 							</>
 						))
-						.with(Relativeness.ON, () =>
-							isHydrated ? (
-								<>
-									<CalendarField
-										inputProps={{
-											...getInputProps(fields.sendAt, {type: 'hidden'}),
-											defaultValue: sendAt.value,
-										}}
-										calendarProps={{
-											mode: 'single',
-											selected: sendAt.value
-												? toZonedTime(new Date(sendAt.value), event.timezone)
-												: undefined,
-											onSelect: date => {
-												onSelectedDate(date, sendAt)
-											},
-											dateField: sendAt,
-											timezone: event.timezone,
-										}}
-										labelProps={{
-											htmlFor: fields.sendAt.id,
-										}}
-									/>
-									<span className="h-9 flex items-center mt-2 text-muted-foreground">
-										{event.timezone}
-									</span>
-								</>
-							) : (
-								<Skeleton className="w-40 h-9 mt-2" />
-							),
-						)
+						.with(Relativeness.ON, () => (
+							<>
+								<CalendarField
+									inputProps={{
+										...getInputProps(fields.sendAt, {type: 'hidden'}),
+										defaultValue: sendAt.value,
+									}}
+									calendarProps={{
+										mode: 'single',
+										selected: sendAt.value
+											? toZonedTime(new Date(sendAt.value), event.timezone)
+											: undefined,
+										onSelect: date => {
+											onSelectedDate(date, sendAt)
+										},
+										dateField: sendAt,
+										timezone: event.timezone,
+									}}
+									labelProps={{
+										htmlFor: fields.sendAt.id,
+									}}
+								/>
+								<span className="h-9 flex items-center mt-2 text-muted-foreground">
+									{event.timezone}
+								</span>
+							</>
+						))
 						.otherwise(() => null)}
 				</div>
 				{relativeness.value === Relativeness.ON && fields.sendAt.errors ? (
@@ -431,11 +442,26 @@ export function EmailTemplateFieldset({
 					errorWrapperClassName="!min-h-0 !p-0"
 				/>
 			</div>
+
 			<Editor
 				contentJson={JSON.parse(
 					rawBody.value ?? JSON.stringify({type: 'doc', content: {}}),
 				)}
-				extensions={[DragHandle]}
+				slashCommands={[
+					{
+						title: 'Upload image',
+						description: 'Upload an image to your email',
+						searchTerms: ['image', 'upload', 'photo'],
+						icon: <Image02Icon className="size-4" />,
+						command({editor}: {editor: TiptapEditor}) {
+							editor.commands.addImage()
+						},
+					},
+				]}
+				extensions={[
+					DragHandle,
+					UploadImage.configure({uploadFn}) as Extension,
+				]}
 				onCreate={editor => {
 					editorRef.current = editor
 				}}
@@ -454,6 +480,7 @@ export function EmailTemplateFieldset({
 					required: false,
 				}))}
 			/>
+
 			{!editorRef.current ? <Skeleton className="w-full h-20 mt-4" /> : null}
 
 			<div className="mt-3 flex gap-3 justify-end">

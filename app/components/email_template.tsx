@@ -6,6 +6,7 @@ import {format} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
+import {useHydrated} from '~/hooks/use-hydrated'
 import {
 	getCommunicationChannel,
 	TemplateFormSchema,
@@ -13,7 +14,7 @@ import {
 	type action as templatesAction,
 } from '~/routes/events+/$id+/campaign+/$slug'
 import {DATE_FORMAT} from '~/routes/events+/__event_form'
-import {EmailTemplateFieldset} from './email_template_fieldset'
+import {EmailTemplateFieldset} from './email_template_fieldset.client'
 import {TemplateSelectionForm} from './template_selection_form'
 
 export const templatesFetcherKey = 'templates'
@@ -43,6 +44,7 @@ export function EmailTemplate({type}: {type: TemplateType}) {
 			return parseWithZod(formData, {schema: TemplateFormSchema})
 		},
 	})
+	const isHydrated = useHydrated()
 
 	return (
 		<div className="w-full">
@@ -51,7 +53,9 @@ export function EmailTemplate({type}: {type: TemplateType}) {
 					<AuthenticityTokenInput />
 					<HoneypotInputs />
 					<div className="flex flex-col gap-6">
-						<EmailTemplateFieldset fields={fields} type={type} />
+						{isHydrated ? (
+							<EmailTemplateFieldset fields={fields} type={type} />
+						) : null}
 					</div>
 				</fetcher.Form>
 			) : (

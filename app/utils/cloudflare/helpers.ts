@@ -1,48 +1,10 @@
-import {z} from 'zod'
+import {CloudflareBatchTokenSchema, CloudflareResponseSchema} from './schemas'
 
-export const CloudflareResponseSchema = z.object({
-	success: z.boolean(),
-	result: z
-		.object({
-			id: z.string(),
-			filename: z.string(),
-			uploaded: z.string(),
-			requireSignedURLs: z.boolean(),
-			variants: z.array(z.string()),
-		})
-		.optional(),
-	errors: z
-		.array(
-			z.object({
-				code: z.number(),
-				message: z.string(),
-			}),
-		)
-		.optional(),
-	messages: z.array(z.unknown()).optional(),
-})
-
-export const CloudflareBatchTokenSchema = z.object({
-	result: z
-		.object({
-			token: z.string(),
-			expiresAt: z.string(),
-		})
-		.optional(),
-	success: z.boolean(),
-	errors: z
-		.array(
-			z.object({
-				code: z.number(),
-				message: z.string(),
-			}),
-		)
-		.optional(),
-	messages: z.array(z.unknown()).optional(),
-})
-
-export async function uploadToCloudflare(body: FormData, batchToken?: string) {
-	const accountId = process.env.CLOUDFLARE_ACCOUNT_ID
+export async function uploadToCloudflare(
+	accountId: string,
+	body: FormData,
+	batchToken?: string,
+) {
 	const url = batchToken
 		? `https://batch.imagedelivery.net/images/v1`
 		: `https://api.cloudflare.com/client/v4/accounts/${accountId}/images/v1`
@@ -58,19 +20,20 @@ export async function uploadToCloudflare(body: FormData, batchToken?: string) {
 }
 
 export async function uploadFromUrlToCloudflare(
+	accountId: string,
 	url: string,
 	batchToken?: string,
 ) {
 	const body = new FormData()
 	body.append('url', url)
-	return uploadToCloudflare(body, batchToken)
+	return uploadToCloudflare(accountId, body, batchToken)
 }
 
 export async function deleteFromCloudflare(
+	accountId: string,
 	cloudflareImageId: string,
 	batchToken?: string,
 ) {
-	const accountId = process.env.CLOUDFLARE_ACCOUNT_ID
 	const url = batchToken
 		? `https://batch.imagedelivery.net/images/v1/${cloudflareImageId}`
 		: `https://api.cloudflare.com/client/v4/accounts/${accountId}/images/v1/${cloudflareImageId}`

@@ -75,7 +75,7 @@ import {type action as placeDetailsAction} from '~/routes/api+/address+/place'
 import {type action as addressAction} from '~/routes/api+/address+/search'
 import {deleteCloudflareImageTask} from '~/tasks/delete_cloudflare_image_task'
 import {requireUser} from '~/utils/auth.server.ts'
-import {uploadToCloudflare} from '~/utils/cloudflare.server'
+import {uploadToCloudflare} from '~/utils/cloudflare/helpers'
 import {validateCSRF} from '~/utils/cookies/csrf.server.ts'
 import {redirectWithToast} from '~/utils/cookies/toast.server.ts'
 import {prisma} from '~/utils/db.server.ts'
@@ -195,7 +195,10 @@ export const action = serverOnly$(async function ({
 				try {
 					const formData = new FormData()
 					formData.append('file', file)
-					const result = await uploadToCloudflare(formData)
+					const result = await uploadToCloudflare(
+						process.env.CLOUDFLARE_ACCOUNT_ID,
+						formData,
+					)
 					if (!result.success) {
 						ctx.addIssue({
 							path: ['image', 'file'],
