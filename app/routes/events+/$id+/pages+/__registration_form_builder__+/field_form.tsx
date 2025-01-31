@@ -15,10 +15,16 @@ import {
 	useInputControl,
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {type CustomField, CustomFieldDataType, FieldType} from '@prisma/client'
+import {
+	type CustomField,
+	type CustomFieldDataType,
+	FieldType,
+} from '@prisma/client'
 import ComboBoxInput from '~/components/ui/combobox_input'
 import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
 import {NewFieldSchema} from '~/routes/api+/registration_forms+/$id.steps+/$stepId.fields'
+import {getCoreFieldDecoratorProps} from '~/utils/contacts/contacts'
+import {getCustomFieldTypeDecoratorProps} from '~/utils/custom_field/custom_field'
 import {cn} from '~/utils/misc'
 import {type loader} from '../route'
 
@@ -26,59 +32,6 @@ type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 type FormFieldType = NonNullable<
 	LoaderReturnType['form']
 >['steps'][number]['fields'][number]
-
-function getBadgePropsForCustomFieldDataType({
-	coreFieldName,
-	customFieldDataType,
-}: {
-	coreFieldName?: string
-	customFieldDataType?: CustomFieldDataType
-}) {
-	if (coreFieldName) {
-		switch (coreFieldName) {
-			case 'firstName':
-				return {title: 'Text', className: 'bg-gray-200 text-gray-800'}
-			case 'lastName':
-				return {title: 'Text', className: 'bg-gray-200 text-gray-800'}
-			case 'email':
-				return {title: 'Email', className: 'bg-blue-200 text-blue-800'}
-			case 'rsvp':
-				return {title: 'RSVP', className: 'bg-green-200 text-green-800'}
-			case 'phone':
-				return {
-					title: 'Phone',
-					className: 'bg-indigo-200 text-indigo-800',
-				}
-			case 'birthdate':
-				return {title: 'Date', className: 'bg-orange-200 text-orange-800'}
-			case 'instagramHandle':
-				return {title: 'Social', className: 'bg-purple-200 text-purple-800'}
-		}
-	} else if (customFieldDataType) {
-		switch (customFieldDataType) {
-			case CustomFieldDataType.MONEY:
-				return {title: 'Currency', className: 'bg-green-200 text-green-800'}
-			case CustomFieldDataType.DATETIME:
-				return {title: 'Date', className: 'bg-orange-200 text-orange-800'}
-			case CustomFieldDataType.EMAIL:
-				return {title: 'Email', className: 'bg-blue-200 text-blue-800'}
-			case CustomFieldDataType.NUMBER:
-				return {title: 'Number', className: 'bg-purple-200 text-purple-800'}
-			case CustomFieldDataType.PHONE:
-				return {title: 'Phone', className: 'bg-indigo-200 text-indigo-800'}
-			case CustomFieldDataType.SELECT:
-				return {title: 'Select', className: 'bg-pink-200 text-pink-800'}
-			case CustomFieldDataType.TEXT:
-				return {title: 'Text', className: 'bg-gray-200 text-gray-800'}
-			case CustomFieldDataType.URL:
-				return {title: 'URL', className: 'bg-cyan-200 text-cyan-800'}
-			case CustomFieldDataType.BOOLEAN:
-				return {title: 'Toggle', className: 'bg-teal-200 text-teal-800'}
-		}
-	}
-
-	return {title: 'Unknown', className: 'bg-gray-300 text-gray-900'}
-}
 
 export default function FieldForm({
 	open,
@@ -89,6 +42,7 @@ export default function FieldForm({
 	formId,
 	formStepId,
 	field,
+	openNewcustomFieldForm,
 }: {
 	open: boolean
 	setOpen: (open: boolean) => void
@@ -98,6 +52,7 @@ export default function FieldForm({
 	formId: string
 	formStepId: string
 	field?: FormFieldType
+	openNewcustomFieldForm?: () => void
 }) {
 	type ContactField = {
 		name: string
@@ -283,18 +238,30 @@ export default function FieldForm({
 							}}
 							options={availableContactFields.map(f => ({
 								value: f.label,
-								group: f.type === FieldType.CONTACTCUSTOM ? 'Custom' : 'Core',
+								group:
+									f.type === FieldType.CONTACTCUSTOM ? 'Your fields' : 'Core',
 								badge: f.customFieldType
-									? getBadgePropsForCustomFieldDataType({
-											customFieldDataType: f.customFieldType,
-										})
-									: getBadgePropsForCustomFieldDataType({
-											coreFieldName: f.name,
-										}),
+									? getCustomFieldTypeDecoratorProps(f.customFieldType)
+									: getCoreFieldDecoratorProps(f.name),
 							}))}
 							optionNoun="field"
 							inputProps={getInputProps(fieldFormFields.name, {type: 'hidden'})}
 						/>
+						{openNewcustomFieldForm ? (
+							<p className="mb-4 -mt-4">
+								Can't find a field that works?{' '}
+								<button
+									type="button"
+									className="text-primary hover:opacity-75"
+									onClick={() => {
+										openNewcustomFieldForm()
+										setOpen(false)
+									}}
+								>
+									Add a new field to your CRM
+								</button>
+							</p>
+						) : null}
 					</div>
 					<div className="flex gap-x-4 items-start">
 						<Field

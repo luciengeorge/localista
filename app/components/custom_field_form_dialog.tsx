@@ -6,47 +6,46 @@ import {
 	useInputControl,
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {ColumnInsertIcon} from '@hugeicons/react'
+import {ColumnInsertIcon, PlusSignCircleIcon} from '@hugeicons/react'
 import {CustomFieldDataType} from '@prisma/client'
-import {useFetcher} from '@remix-run/react'
-import {useCallback, useEffect} from 'react'
-import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
-import {HoneypotInputs} from 'remix-utils/honeypot/react'
+import {useCallback, useRef} from 'react'
 import {useSpinDelay} from 'spin-delay'
 import {match} from 'ts-pattern'
+import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
 import {type action as customFieldAction} from '~/routes/customFields+/index'
-import {getCustomFieldInputType} from '~/utils/custom_field/custom_field'
 import {NewCustomFieldSchema} from '~/utils/custom_field/schema'
 import {currencies, useIsPending} from '~/utils/misc'
-import {ComboboxField, ErrorList, Field} from './forms'
+import {
+	getCustomFieldInputType,
+	getCustomFieldTypeDecoratorProps,
+	getCustomFieldTypeSemanticName,
+} from '../utils/custom_field/custom_field'
+import {ComboboxField, ErrorList, Field, Form} from './forms'
 import {InputErrorWrapper} from './input_error_wrapper'
 import {Label} from './label'
 import {PhoneInput} from './phone_input'
 import {PossibleValuesFieldset} from './possible_values_fieldset'
 import {Spinner} from './spinner'
 import {Button} from './ui/button'
+import ComboBoxInput, {type ComboBoxOption} from './ui/combobox_input'
 import {
 	ResponsiveDialog,
 	ResponsiveDialogContent,
 	ResponsiveDialogHeader,
 	ResponsiveDialogTitle,
 } from './ui/responsive-dialog'
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from './ui/select'
 
 export function CustomFieldFormDialog({
 	open,
 	setOpen,
+	onCancelSubmit,
 }: {
 	open: boolean
 	setOpen: React.Dispatch<React.SetStateAction<boolean>>
+	onCancelSubmit?: (newCustomFieldId?: string) => void
 }) {
-	const fetcher = useFetcher<typeof customFieldAction>()
+	const formRef = useRef<HTMLFormElement>(null)
+	const fetcher = useAsyncFetcher<typeof customFieldAction>()
 	const [form, fields] = useForm({
 		constraint: getZodConstraint(NewCustomFieldSchema),
 		lastResult: fetcher?.data?.result,
@@ -65,25 +64,41 @@ export function CustomFieldFormDialog({
 	const datatypeField = useInputControl(fields.datatype)
 	const defaultDataField = useInputControl(customFieldFieldset.value)
 	const fieldsetDatatype = useInputControl(customFieldFieldset.datatype)
-	const selectableItems = Object.keys(CustomFieldDataType)
+	const availableTypes = Object.keys(
+		CustomFieldDataType,
+	) as CustomFieldDataType[]
+	const availableTypesAsComboboxOptions: ComboBoxOption[] = availableTypes.map(
+		type => ({
+			value: type,
+			label: getCustomFieldTypeSemanticName(type),
+			labelClassName:
+				getCustomFieldTypeDecoratorProps(type).className +
+				' px-2 py-px rounded-sm',
+		}),
+	)
 	const isPending = useIsPending()
 	const isLoading = useSpinDelay(isPending)
 	const defaultDataInputType = getCustomFieldInputType(
 		datatypeField.value as CustomFieldDataType,
 	)
-	const onValueChange = useCallback(
-		(value: string) => {
+	const onDataTypeChange = useCallback(
+		(value: string | undefined) => {
 			fieldsetDatatype.change(value)
 			datatypeField.change(value)
 		},
 		[datatypeField, fieldsetDatatype],
 	)
 
-	useEffect(() => {
-		if (fetcher.data?.status === 'success') {
-			setOpen(false)
+	async function submit(e: React.MouseEvent<HTMLButtonElement>) {
+		e.preventDefault()
+		const data = await fetcher.submit(formRef.current)
+		if (fetcher.state === 'idle' && formRef.current) {
+			if (data?.status === 'success') {
+				setOpen(false)
+				onCancelSubmit?.()
+			}
 		}
-	}, [fetcher.data?.status, setOpen])
+	}
 
 	return (
 		<ResponsiveDialog open={open} onOpenChange={setOpen}>
@@ -97,43 +112,29 @@ export function CustomFieldFormDialog({
 					</div>
 					<div className="text-center sm:ml-4 sm:mt-0 sm:text-left">
 						<ResponsiveDialogHeader>
-							<ResponsiveDialogTitle>
-								Create a custom field
-							</ResponsiveDialogTitle>
+							<ResponsiveDialogTitle>Add a field to CRM</ResponsiveDialogTitle>
 						</ResponsiveDialogHeader>
 					</div>
 				</div>
-				<fetcher.Form
+				<Form
 					{...getFormProps(form)}
+					ref={formRef}
 					method="POST"
 					action="/customFields"
 				>
-					<AuthenticityTokenInput />
-					<HoneypotInputs />
-
 					<Field
 						inputProps={{...getInputProps(fields.name, {type: 'text'})}}
 						labelProps={{children: 'Name', htmlFor: fields.name.id}}
 						errors={fields.name.errors}
 					/>
-					<Label>Type</Label>
-					<div className="mt-2">
-						<Select
-							onValueChange={onValueChange}
-							defaultValue={datatypeField.value}
-						>
-							<SelectTrigger>
-								<SelectValue placeholder="Select a type" />
-							</SelectTrigger>
-							<SelectContent>
-								{selectableItems.map(item => (
-									<SelectItem key={item} value={item}>
-										{item}
-									</SelectItem>
-								))}
-							</SelectContent>
-						</Select>
-					</div>
+					<Label required>Field Type</Label>
+					<ComboBoxInput
+						label="Field Type"
+						value={datatypeField.value}
+						onValueChange={onDataTypeChange}
+						options={availableTypesAsComboboxOptions}
+						hideLabel
+					/>
 					<InputErrorWrapper>
 						<ErrorList errors={fields.datatype.errors} />
 					</InputErrorWrapper>
@@ -142,7 +143,7 @@ export function CustomFieldFormDialog({
 							.with(CustomFieldDataType.SELECT, () => (
 								<>
 									<span className="text-muted-foreground italic">
-										Enter all possible selectable values
+										Enter all possible dropdown options
 									</span>
 									{possibleValuesField.map((config, index) => (
 										<PossibleValuesFieldset
@@ -162,6 +163,7 @@ export function CustomFieldFormDialog({
 											})}
 										>
 											Add another value
+											<PlusSignCircleIcon className="size-4" />
 										</Button>
 									</div>
 									<Field
@@ -258,15 +260,18 @@ export function CustomFieldFormDialog({
 						<Button
 							type="button"
 							variant="default"
-							onClick={() => setOpen(false)}
+							onClick={() => {
+								setOpen(false)
+								onCancelSubmit?.()
+							}}
 						>
 							Cancel
 						</Button>
-						<Button disabled={isPending}>
-							<span>Save</span> <Spinner active={isLoading} />
+						<Button onClick={submit} disabled={isPending}>
+							<span>Add </span> <Spinner active={isLoading} />
 						</Button>
 					</div>
-				</fetcher.Form>
+				</Form>
 			</ResponsiveDialogContent>
 		</ResponsiveDialog>
 	)

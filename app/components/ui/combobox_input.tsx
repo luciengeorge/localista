@@ -30,9 +30,10 @@ export type ComboBoxOption = {
 	value: string
 	group?: string
 	label?: string
+	labelClassName?: string
 	description?: string
 	badge?: {
-		title: string
+		label: string
 		className?: string
 	}
 }
@@ -134,7 +135,8 @@ export default function ComboBoxInput({
 	}
 
 	const [queryValue, setQueryValue] = useState('')
-	const filteredOptions = [...options, ...newOptions].filter(option =>
+	const allOptions = [...options, ...newOptions]
+	const filteredOptions = allOptions.filter(option =>
 		option.value.toLowerCase().includes(queryValue.toLowerCase()),
 	)
 	const groupedOptions = filteredOptions.reduce<
@@ -243,7 +245,31 @@ export default function ComboBoxInput({
 							backgroundColor: style?.backgroundColor,
 						}}
 					>
-						{value || placeholder || `Select the ${label}`}
+						{value ? (
+							<div className="flex items-center gap-x-2">
+								<span
+									className={
+										allOptions.find(opt => opt.value === value)?.labelClassName
+									}
+								>
+									{allOptions.find(opt => opt.value === value)?.label || value}
+								</span>
+								{allOptions.find(opt => opt.value === value)?.badge ? (
+									<Badge
+										size="xs"
+										className={cn(
+											'ml-2 py-0',
+											allOptions.find(opt => opt.value === value)!.badge!
+												.className,
+										)}
+									>
+										{allOptions.find(opt => opt.value === value)!.badge!.label}
+									</Badge>
+								) : null}
+							</div>
+						) : (
+							placeholder || `Select the ${label ?? 'option'}`
+						)}
 						{loading ? (
 							<Spinner active={true} className="size-4 text-primary" />
 						) : (
@@ -317,16 +343,18 @@ export default function ComboBoxInput({
 																					: 'opacity-0',
 																			)}
 																		/>
-																		{option.value}
+																		<span className={option.labelClassName}>
+																			{option.label || option.value}
+																		</span>
 																		{option.badge ? (
 																			<Badge
 																				size="sm"
 																				className={cn(
-																					'opacity-50 ml-2 py-0',
+																					'ml-2 py-0',
 																					option.badge.className,
 																				)}
 																			>
-																				{option.badge.title}
+																				{option.badge.label}
 																			</Badge>
 																		) : null}
 																	</CommandItem>
@@ -369,16 +397,18 @@ export default function ComboBoxInput({
 																		: 'opacity-0',
 																)}
 															/>
-															{option.value}
+															<span className={option.labelClassName}>
+																{option.label || option.value}
+															</span>
 															{option.badge ? (
 																<Badge
 																	size="sm"
 																	className={cn(
-																		'opacity-50 ml-2 py-0',
+																		'ml-2 py-0',
 																		option.badge.className,
 																	)}
 																>
-																	{option.badge.title}
+																	{option.badge.label}
 																</Badge>
 															) : null}
 														</CommandItem>

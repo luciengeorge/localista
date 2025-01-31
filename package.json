@@ -202,6 +202,7 @@
   "devDependencies": {
     "@commitlint/cli": "^19.6.1",
     "@commitlint/config-conventional": "^19.6.0",
+    "@esbuild/linux-x64": "^0.24.2",
     "@flydotio/dockerfile": "^0.5.7",
     "@remix-run/dev": "^2.14.0",
     "@remix-run/eslint-config": "^2.14.0",

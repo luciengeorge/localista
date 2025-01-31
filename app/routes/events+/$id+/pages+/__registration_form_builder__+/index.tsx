@@ -30,6 +30,7 @@ import {
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
 import {ConfirmDialog} from '~/components/confirm_dialog'
+import {CustomFieldFormDialog} from '~/components/custom_field_form_dialog'
 import {Field} from '~/components/forms'
 import {H1} from '~/components/h1'
 import {Spinner} from '~/components/spinner'
@@ -75,6 +76,9 @@ export default function RegistrationFormBuilder({
 
 	const [editField, setEditField] = useState<string | null>(null)
 	const formFields = form.steps.flatMap(step => step.fields)
+
+	const [newCustomFieldDialogOpen, setNewCustomFieldDialogOpen] =
+		useState(false)
 
 	async function setFormStep(step: number | null) {
 		setCurrentTab(step ? `step_${step}` : null)
@@ -591,13 +595,18 @@ export default function RegistrationFormBuilder({
 										className="w-full mt-2"
 										onClick={() => setCreateFieldOpen(true)}
 									>
-										<PlusSignIcon className="size-4 group-hover:text-primary transition-colors" />
 										Add Question
+										<PlusSignIcon className="size-4 group-hover:text-primary transition-colors" />
 									</Button>
 								</div>
 							</TabsContent>
 						</>
 					))}
+					<CustomFieldFormDialog
+						open={newCustomFieldDialogOpen}
+						setOpen={setNewCustomFieldDialogOpen}
+						onCancelSubmit={() => setCreateFieldOpen(true)}
+					/>
 					<FieldForm
 						open={createFieldOpen || editField !== null}
 						setOpen={open => {
@@ -612,6 +621,7 @@ export default function RegistrationFormBuilder({
 							.map(field => field.customFieldId!)}
 						existingCoreFieldNames={formFields.map(field => field.name)}
 						field={formFields.find(field => field.id === editField)}
+						openNewcustomFieldForm={() => setNewCustomFieldDialogOpen(true)}
 					/>
 					<Dialog open={updateFormOpen} onOpenChange={setUpdateFormOpen}>
 						<DialogContent>

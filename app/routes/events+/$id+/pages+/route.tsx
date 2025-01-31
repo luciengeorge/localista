@@ -260,7 +260,7 @@ export default function ConfigBase() {
 													onClick={() => setCreateFormOpen(true)}
 												>
 													Add Step
-													<PlusSignCircleIcon className="size-5" />
+													<PlusSignCircleIcon className="size-4" />
 												</Button>
 											</DialogTrigger>
 											<DialogContent>
