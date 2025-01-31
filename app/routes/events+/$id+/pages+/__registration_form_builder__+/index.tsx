@@ -445,7 +445,7 @@ export default function RegistrationFormBuilder({
 								) : (
 									<div className="flex items-center gap-x-3">
 										<p
-											className="text-lg text-muted-foreground font-unbounded"
+											className="text-lg text-muted-foreground font-unbounded opacity-25"
 											{...titleEventConfigProps.props}
 										>
 											Sub-Title

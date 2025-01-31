@@ -19,7 +19,13 @@ import {type LoaderReturnType} from '~/routes/events+/$id+/guests+/$guestId+'
 import {getCustomFieldInputType} from '~/utils/custom_field/custom_field'
 import {type CustomFieldFormFieldSchema} from '~/utils/custom_field/schema'
 import {cn, currencies, isFieldHidden} from '~/utils/misc'
-import {ComboboxField, ErrorList, Field, TextareaField} from './forms'
+import {
+	ComboboxField,
+	ErrorList,
+	Field,
+	SwitchField,
+	TextareaField,
+} from './forms'
 import {InputErrorWrapper} from './input_error_wrapper'
 import {PhoneInput} from './phone_input'
 import ComboBoxInput from './ui/combobox_input'
@@ -296,6 +302,23 @@ export function ContactCustomFieldFieldset({
 						}}
 						errors={errors ?? contactCustomField.value.errors}
 						loading={loading}
+					/>
+				))
+				.with(CustomFieldDataType.BOOLEAN, () => (
+					<SwitchField
+						labelProps={{
+							children: hideLabel ? undefined : capitalLabel,
+							htmlFor: contactCustomField.value.id,
+						}}
+						inputProps={{
+							...getInputProps(contactCustomField.value, {
+								type: customFieldInputType,
+								ariaAttributes: false,
+							}),
+							value: valueControl.value,
+							onChange: e => valueControl.change(e.target.value),
+							style,
+						}}
 					/>
 				))
 				.otherwise(() => (

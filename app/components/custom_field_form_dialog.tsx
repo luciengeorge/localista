@@ -18,7 +18,6 @@ import {currencies, useIsPending} from '~/utils/misc'
 import {
 	getCustomFieldInputType,
 	getCustomFieldTypeDecoratorProps,
-	getCustomFieldTypeSemanticName,
 } from '../utils/custom_field/custom_field'
 import {ComboboxField, ErrorList, Field, Form} from './forms'
 import {InputErrorWrapper} from './input_error_wrapper'
@@ -70,7 +69,7 @@ export function CustomFieldFormDialog({
 	const availableTypesAsComboboxOptions: ComboBoxOption[] = availableTypes.map(
 		type => ({
 			value: type,
-			label: getCustomFieldTypeSemanticName(type),
+			label: getCustomFieldTypeDecoratorProps(type).label,
 			labelClassName:
 				getCustomFieldTypeDecoratorProps(type).className +
 				' px-2 py-px rounded-sm',

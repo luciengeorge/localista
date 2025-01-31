@@ -136,8 +136,10 @@ export default function ComboBoxInput({
 
 	const [queryValue, setQueryValue] = useState('')
 	const allOptions = [...options, ...newOptions]
-	const filteredOptions = allOptions.filter(option =>
-		option.value.toLowerCase().includes(queryValue.toLowerCase()),
+	const filteredOptions = allOptions.filter(
+		option =>
+			option.value.toLowerCase().includes(queryValue.toLowerCase()) ||
+			option.label?.toLowerCase().includes(queryValue.toLowerCase()),
 	)
 	const groupedOptions = filteredOptions.reduce<
 		Record<string, ComboBoxOption[]>

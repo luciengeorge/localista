@@ -54,33 +54,6 @@ export function getCustomFieldInputType(
 	}
 }
 
-export function getCustomFieldTypeSemanticName(type: CustomFieldDataType) {
-	switch (type) {
-		case CustomFieldDataType.BOOLEAN:
-			return 'Toggle'
-		case CustomFieldDataType.DATETIME:
-			return 'Date'
-		case CustomFieldDataType.EMAIL:
-			return 'Email'
-		case CustomFieldDataType.MONEY:
-			return 'Currency'
-		case CustomFieldDataType.NUMBER:
-			return 'Numeric'
-		case CustomFieldDataType.PHONE:
-			return 'Phone'
-		case CustomFieldDataType.SELECT:
-			return 'Dropdown Select'
-		case CustomFieldDataType.TEXT:
-			return 'Text (Small)'
-		case CustomFieldDataType.TEXTLARGE:
-			return 'Text (Large)'
-		case CustomFieldDataType.URL:
-			return 'URL'
-		default:
-			throw new Error(`Unknown custom field type: ${type}`)
-	}
-}
-
 export function getSelectCustomFieldValues(
 	contacts: z.infer<typeof ContactsSchema>,
 ) {
@@ -257,9 +230,9 @@ export function getCustomFieldTypeDecoratorProps(type: CustomFieldDataType) {
 		case CustomFieldDataType.SELECT:
 			return {label: 'Dropdown Select', className: 'bg-pink-200 text-pink-800'}
 		case CustomFieldDataType.TEXT:
-			return {label: 'Text (Small)', className: 'bg-gray-200 text-gray-800'}
+			return {label: 'Text', className: 'bg-gray-200 text-gray-800'}
 		case CustomFieldDataType.TEXTLARGE:
-			return {label: 'Text (Large)', className: 'bg-amber-200 text-amber-800'}
+			return {label: 'Text XL', className: 'bg-amber-200 text-amber-800'}
 		case CustomFieldDataType.URL:
 			return {label: 'URL', className: 'bg-cyan-200 text-cyan-800'}
 		default:
