@@ -1,7 +1,7 @@
 import {StarIcon} from '@hugeicons/react'
 import {useState} from 'react'
 import {cn} from '~/utils/misc'
-import {Label} from './label'
+import {Label} from './ui/label'
 
 type RatingInputProps = React.InputHTMLAttributes<HTMLInputElement> & {
 	value?: string | undefined

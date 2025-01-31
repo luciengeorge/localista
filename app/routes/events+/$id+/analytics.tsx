@@ -29,7 +29,7 @@ import {
 	ChartTooltip,
 	ChartTooltipContent,
 } from '~/components/ui/chart'
-import Link from '~/components/ui/link'
+import {Link} from '~/components/ui/link'
 import {requireUser} from '~/utils/auth.server'
 import {IPAG_BUSINESS_SCHOOL_CLIENT_SLUG} from '~/utils/client.server'
 import {parseCustomFieldData} from '~/utils/custom_field/custom_field'

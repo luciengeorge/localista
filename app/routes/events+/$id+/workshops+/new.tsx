@@ -19,10 +19,10 @@ import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
 import {ErrorList, Field, Form, TextareaField} from '~/components/forms'
 import {InputErrorWrapper} from '~/components/input_error_wrapper'
-import {Label} from '~/components/label'
 import {Spinner} from '~/components/spinner'
 import {Button, buttonVariants} from '~/components/ui/button'
-import Link from '~/components/ui/link'
+import {Label} from '~/components/ui/label'
+import {Link} from '~/components/ui/link'
 import {RadioGroup, RadioGroupItem} from '~/components/ui/radio-group'
 import {
 	ResponsiveDialog,

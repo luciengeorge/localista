@@ -22,12 +22,12 @@ import {
 } from '../utils/custom_field/custom_field'
 import {ComboboxField, ErrorList, Field, Form} from './forms'
 import {InputErrorWrapper} from './input_error_wrapper'
-import {Label} from './label'
 import {PhoneInput} from './phone_input'
 import {PossibleValuesFieldset} from './possible_values_fieldset'
 import {Spinner} from './spinner'
 import {Button} from './ui/button'
 import ComboBoxInput, {type ComboBoxOption} from './ui/combobox_input'
+import {Label} from './ui/label'
 import {
 	ResponsiveDialog,
 	ResponsiveDialogContent,

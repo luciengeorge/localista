@@ -77,7 +77,7 @@ export async function action({request}: ActionFunctionArgs) {
 			description:
 				process.env.NODE_ENV === 'development'
 					? error.message
-					: 'Oupss something went wrong, please try again or contact us',
+					: 'Something went wrong while importing contacts from your CRM. Please try again or contact us',
 		})
 	}
 }

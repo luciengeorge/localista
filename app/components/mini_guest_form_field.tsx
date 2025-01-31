@@ -12,8 +12,8 @@ import {getCustomFieldInputType} from '~/utils/custom_field/custom_field'
 import {CustomFieldFormFieldSchema} from '~/utils/custom_field/schema'
 import {ContactCustomFieldFieldset} from './contact_custom_field_fieldset'
 import {CalendarField, ErrorList, Field} from './forms'
-import {Label} from './label'
 import {PhoneInput} from './phone_input'
+import {Label} from './ui/label'
 
 interface MiniGuestFormFieldProps {
 	guestId: string

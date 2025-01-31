@@ -19,7 +19,6 @@ import {type loader as settingsLoader} from '~/routes/settings+/integrations'
 import {ErrorList, Field} from './forms'
 import {CustomerIoIcon} from './icons/customer_io_icon'
 import {InputErrorWrapper} from './input_error_wrapper'
-import {Label} from './label'
 import {Spinner} from './spinner'
 import {
 	Accordion,
@@ -35,6 +34,7 @@ import {
 	DialogTitle,
 	DialogTrigger,
 } from './ui/dialog'
+import {Label} from './ui/label'
 import {ScrollArea} from './ui/scroll-area'
 import {
 	Select,

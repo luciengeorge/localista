@@ -14,7 +14,7 @@ import {
 	type MiniGuestFormSchema,
 	type loader as guestViewLoader,
 } from '~/routes/api+/mini_guest_forms+/route'
-import {Label} from './label'
+import {Label} from './ui/label'
 import {RadioGroup, RadioGroupItem} from './ui/radio-group'
 import {
 	Select,

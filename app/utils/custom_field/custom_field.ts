@@ -315,6 +315,11 @@ export function parseCustomFieldData(
 					datatype: CustomFieldDataType.TEXT,
 					...CustomFieldDefaultSchema.parse(customField.defaultData),
 				}
+			case CustomFieldDataType.TEXTLARGE:
+				return {
+					datatype: CustomFieldDataType.TEXT,
+					...CustomFieldDefaultSchema.parse(customField.defaultData),
+				}
 			case CustomFieldDataType.PHONE:
 				return {
 					datatype: CustomFieldDataType.PHONE,

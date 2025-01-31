@@ -17,9 +17,9 @@ import {useEffect, useState} from 'react'
 import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
 import {CalendarField, Form} from '~/components/forms'
-import {Label} from '~/components/label'
 import {Spinner} from '~/components/spinner'
 import {Button} from '~/components/ui/button'
+import {Label} from '~/components/ui/label'
 import {
 	ResponsiveDialog,
 	ResponsiveDialogContent,

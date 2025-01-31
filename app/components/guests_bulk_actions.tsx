@@ -88,7 +88,7 @@ export function GuestsBulkActions({
 								</Link>
 							</DropdownMenuItem>
 							<DropdownMenuItem>
-								<Link to={contactsPath}>Add from CRM</Link>
+								<Link to={contactsPath}>Add from contacts</Link>
 							</DropdownMenuItem>
 							<DropdownMenuItem>
 								<Link to={`/import?eventId=${eventId}`}>Add from CSV File</Link>
@@ -142,7 +142,7 @@ export function GuestsBulkActions({
 							</Link>
 						</MenubarItem>
 						<MenubarItem asChild className="cursor-pointer">
-							<Link to={contactsPath}>Add from CRM</Link>
+							<Link to={contactsPath}>Add from contacts</Link>
 						</MenubarItem>
 						<MenubarItem asChild className="cursor-pointer">
 							<Link to={`/import?eventId=${eventId}`}>Add from CSV File</Link>

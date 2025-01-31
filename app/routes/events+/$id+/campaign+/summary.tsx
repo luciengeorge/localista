@@ -7,6 +7,7 @@ import {
 	Link01Icon,
 	TextFirstlineLeftIcon,
 } from '@hugeicons/react'
+import {ReviewStatus} from '@prisma/client'
 import {
 	type ActionFunctionArgs,
 	data,
@@ -151,6 +152,15 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 							},
 						},
 					},
+				},
+				where: {
+					OR: [
+						{
+							event: {waitlistEnabledAt: {not: null}},
+							reviewStatus: ReviewStatus.APPROVED,
+						},
+						{event: {waitlistEnabledAt: null}},
+					],
 				},
 				orderBy: [
 					{

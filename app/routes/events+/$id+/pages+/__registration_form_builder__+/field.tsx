@@ -18,7 +18,6 @@ import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {type z} from 'zod'
 import {ContactCustomFieldFieldset} from '~/components/contact_custom_field_fieldset'
 import {Field} from '~/components/forms'
-import {Label} from '~/components/label'
 import RsvpField from '~/components/rsvp_field'
 import {Button} from '~/components/ui/button'
 import {
@@ -27,6 +26,7 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from '~/components/ui/dropdown-menu'
+import {Label} from '~/components/ui/label'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
 import {type action as deleteFieldAction} from '~/routes/api+/registration_forms+/$id.steps+/$stepId.fields.$fieldId'

@@ -4,7 +4,7 @@ import {useRouteLoaderData} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {ContactAvatar} from '~/components/contact_avatar'
 import {buttonVariants} from '~/components/ui/button'
-import Link from '~/components/ui/link'
+import {Link} from '~/components/ui/link'
 import {
 	ResponsiveSheetHeader,
 	ResponsiveSheetTitle,

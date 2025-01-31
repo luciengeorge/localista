@@ -53,10 +53,10 @@ import {
 	type InputControlFieldProps,
 } from './forms'
 import {InputErrorWrapper} from './input_error_wrapper'
-import {Label} from './label'
 import {Spinner} from './spinner'
 import {Button, buttonVariants} from './ui/button'
 import {Input} from './ui/input'
+import {Label} from './ui/label'
 import {
 	Select,
 	SelectContent,

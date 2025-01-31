@@ -451,7 +451,7 @@ export function getEventPublicUrl({
 	const domain =
 		process.env.NODE_ENV === 'production'
 			? `https://${clientSlug}.localista.ai/events/p/${eventId}`
-			: `http://localhost:3001/events/p/${eventId}`
+			: `http://localhost:3000/events/p/${eventId}`
 
 	const tokenParams = token ? new URLSearchParams({token}) : null
 	return [domain, tokenParams?.toString()].filter(Boolean).join('?')

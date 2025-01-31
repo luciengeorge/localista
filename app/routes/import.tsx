@@ -4,7 +4,12 @@ import {
 	useForm,
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {Channel, Rsvp, type CustomFieldDataType} from '@prisma/client'
+import {
+	Channel,
+	ReviewStatus,
+	Rsvp,
+	type CustomFieldDataType,
+} from '@prisma/client'
 import {
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
@@ -164,7 +169,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 }
 
 export async function action({request}: ActionFunctionArgs) {
-	const {client} = await requireUser(request)
+	const {client, user} = await requireUser(request)
 	const formData = await validatePostRequest(request)
 	const submission = await parseWithZod(formData, {
 		schema: ImportContactSchema.transform(async (data, ctx) => {
@@ -358,12 +363,18 @@ export async function action({request}: ActionFunctionArgs) {
 							contactId: dbContact.id,
 							channel: Channel.EMAIL,
 							...(rsvpAuto ? {rsvp: Rsvp.YES, rsvpedAt: new Date()} : {}),
+							reviewStatus: ReviewStatus.APPROVED,
+							reviewedAt: new Date(),
+							reviewedById: user.id,
 						},
 						update: {
 							eventId,
 							contactId: dbContact.id,
 							channel: Channel.EMAIL,
 							...(rsvpAuto ? {rsvp: 'YES', rsvpedAt: new Date()} : {}),
+							reviewStatus: ReviewStatus.APPROVED,
+							reviewedAt: new Date(),
+							reviewedById: user.id,
 						},
 					})
 				}

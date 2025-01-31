@@ -10,7 +10,7 @@ import {
 	ViewIcon,
 	ViewOffIcon,
 } from '@hugeicons/react'
-import {Channel} from '@prisma/client'
+import {Channel, ReviewStatus} from '@prisma/client'
 import {
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
@@ -102,6 +102,7 @@ export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 
 export const TabsSchema = z.enum([
 	'invited',
+	'waitlist',
 	'going',
 	'notGoing',
 	'checkedIn',
@@ -173,6 +174,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			title: true,
 			campaignSentAt: true,
 			cancelledAt: true,
+			waitlistEnabledAt: true,
 		},
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
@@ -180,7 +182,10 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const searchQuery = searchParams.get('q')
 	const tab = searchParams.get('tab') ?? TabsSchema.Values.invited
 	const currentTab = TabsSchema.safeParse(tab)
-	if (!currentTab.success) {
+	if (
+		!currentTab.success ||
+		(currentTab.data === TabsSchema.Values.waitlist && !event.waitlistEnabledAt)
+	) {
 		throw redirect(`/events/${eventId}/guests?tab=invited`)
 	}
 	const connections = await prisma.connection.findFirst({
@@ -195,12 +200,14 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const {
 		guests,
 		invitedCount,
+		waitlistCount,
 		goingCount,
 		notGoingCount,
 		checkedInCount,
 		checkedOutCount,
 	} = await getGuests({
 		eventId,
+		waitlistEnabledAt: event.waitlistEnabledAt,
 		searchQuery,
 		tab: currentTab.data,
 	})
@@ -208,12 +215,44 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const crmView = getCrmViewCookieValue?.(request)
 	const guestListFieldInfos = await getGuestlistFieldInfos(eventId)
 
+	const tabs = [
+		{
+			value: 'invited',
+			label: 'Invited',
+		},
+		...(event.waitlistEnabledAt
+			? [
+					{
+						value: 'waitlist',
+						label: 'Waitlist',
+					},
+				]
+			: []),
+		{
+			value: 'going',
+			label: 'Going',
+		},
+		{
+			value: 'notGoing',
+			label: 'Not Going',
+		},
+		{
+			value: 'checkedIn',
+			label: 'Checked-In',
+		},
+		{
+			value: 'checkedOut',
+			label: 'Checked-Out',
+		},
+	]
+
 	return {
 		connections,
 		userId: user.id,
 		eventId: event.id,
 		guests,
 		invitedCount,
+		waitlistCount,
 		goingCount,
 		notGoingCount,
 		checkedInCount,
@@ -222,6 +261,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		user,
 		guestListFieldInfos,
 		crmView,
+		tabs,
 		crmViewMaxAge: CRM_VIEW_COOKIE_MAX_AGE,
 		crmViewCookieKey: CRM_VIEW_COOKIE_KEY,
 	}
@@ -289,6 +329,9 @@ export async function action({request, params}: ActionFunctionArgs) {
 				contactId: contact.id,
 				eventId,
 				channel: Channel.EMAIL, // TODO: contact.preferredCommunicationChannel (when we support other channels),
+				reviewStatus: ReviewStatus.APPROVED,
+				reviewedAt: new Date(),
+				reviewedById: user.id,
 			})),
 			select: {
 				id: true,
@@ -374,6 +417,7 @@ export default function Guests() {
 		guests,
 		event,
 		invitedCount,
+		waitlistCount,
 		goingCount,
 		notGoingCount,
 		checkedInCount,
@@ -382,11 +426,9 @@ export default function Guests() {
 		crmView,
 		crmViewMaxAge,
 		crmViewCookieKey,
+		tabs,
 	} = useLoaderData<typeof loader>()
 	const [selectedGuestIds, setSelectedGuestIds] = useState<string[]>([])
-	const searchParams = new URLSearchParams({
-		redirectTo: `/events/${event.id}/guests`,
-	})
 	const {pathname} = useLocation()
 	const [view, setView] = useState(crmView)
 	const [query] = useQueryState('q')
@@ -396,6 +438,13 @@ export default function Guests() {
 	const [open, setOpen] = useState(
 		!pathname.match(/^\/events\/(?<eventId>\w+)\/guests\/?$/),
 	)
+	const [currentTab] = useQueryState('tab', {
+		defaultValue: tabs[0].value,
+	})
+	const searchParams = new URLSearchParams({
+		redirectTo: `/events/${event.id}/guests`,
+		tab: currentTab,
+	})
 	const [redirectTo] = useQueryState('redirectTo')
 	const navigate = useNavigate()
 	const processGuestIdScan = useCallback(
@@ -444,32 +493,6 @@ export default function Guests() {
 			icon: File02Icon,
 		},
 	]
-
-	const tabs = [
-		{
-			value: 'invited',
-			label: 'Invited',
-		},
-		{
-			value: 'going',
-			label: 'Going',
-		},
-		{
-			value: 'notGoing',
-			label: 'Not Going',
-		},
-		{
-			value: 'checkedIn',
-			label: 'Checked-In',
-		},
-		{
-			value: 'checkedOut',
-			label: 'Checked-Out',
-		},
-	]
-	const [currentTab] = useQueryState('tab', {
-		defaultValue: tabs[0].value,
-	})
 
 	const onValueChange = useCallback(
 		(value: string) => {
@@ -555,15 +578,17 @@ export default function Guests() {
 										promise={
 											tab.value === TabsSchema.Values.invited
 												? invitedCount
-												: tab.value === TabsSchema.Values.going
-													? goingCount
-													: tab.value === TabsSchema.Values.notGoing
-														? notGoingCount
-														: tab.value === TabsSchema.Values.checkedIn
-															? checkedInCount
-															: tab.value === TabsSchema.Values.checkedOut
-																? checkedOutCount
-																: null
+												: tab.value === TabsSchema.Values.waitlist
+													? waitlistCount
+													: tab.value === TabsSchema.Values.going
+														? goingCount
+														: tab.value === TabsSchema.Values.notGoing
+															? notGoingCount
+															: tab.value === TabsSchema.Values.checkedIn
+																? checkedInCount
+																: tab.value === TabsSchema.Values.checkedOut
+																	? checkedOutCount
+																	: null
 										}
 									/>
 								</TabsLink>
@@ -681,7 +706,11 @@ export default function Guests() {
 							) : (
 								<div className="!grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
 									{guests.map(guest => (
-										<GuestCard key={`guest-card-${guest.id}`} guest={guest} />
+										<GuestCard
+											key={`guest-card-${guest.id}`}
+											guest={guest}
+											waitlistEnabled={!!event.waitlistEnabledAt}
+										/>
 									))}
 								</div>
 							)}
@@ -696,7 +725,7 @@ export default function Guests() {
 								{flows.map(flow => (
 									<Card key={flow.id}>
 										<CardHeader className="items-center">
-											<div className="mx-auto flex size-20 flex-shrink-0 items-center justify-center rounded-full bg-background sm:mx-0">
+											<div className="mx-auto flex size-20 flex-shrink-0 items-center justify-center rounded-full bg-primary/10 sm:mx-0">
 												<flow.icon
 													className="size-10 text-primary"
 													aria-hidden="true"
@@ -730,9 +759,32 @@ export default function Guests() {
 							</Card>
 						</div>
 					) : (
-						<h4 className="text-muted-foreground italic font-normal">
-							No guests found
-						</h4>
+						<div className="flex flex-col items-center justify-center gap-10 grow">
+							<h2 className="text-center">No Guests Found</h2>
+							<div className="grid grid-cols-1">
+								<Card className="aspect-square">
+									<CardHeader className="items-center">
+										<div className="mx-auto flex size-20 flex-shrink-0 items-center justify-center rounded-full bg-primary/10 sm:mx-0">
+											<CursorInWindowIcon
+												className="size-10 text-primary"
+												aria-hidden="true"
+											/>
+										</div>
+									</CardHeader>
+									<CardContent className="flex flex-col gap-10 items-center justify-center">
+										<span>Add a guest</span>
+									</CardContent>
+									<CardFooter>
+										<Link
+											to={['./new', searchParams.toString()].join('?')}
+											className={cn(buttonVariants(), 'w-full')}
+										>
+											Add a guest
+										</Link>
+									</CardFooter>
+								</Card>
+							</div>
+						</div>
 					)}
 				</div>
 			</div>

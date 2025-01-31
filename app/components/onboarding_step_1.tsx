@@ -12,8 +12,8 @@ import {
 } from '~/utils/auth_schemas'
 import {ErrorList, Field} from './forms'
 import {InputErrorWrapper} from './input_error_wrapper'
-import {Label} from './label'
 import {CarouselItem} from './ui/carousel'
+import {Label} from './ui/label'
 import {RadioGroup, RadioGroupItem} from './ui/radio-group'
 
 export function OnboardingStep1({

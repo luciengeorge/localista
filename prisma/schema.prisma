@@ -49,15 +49,17 @@ model Domain {
 }
 
 model User {
-  id               String              @id @default(cuid())
-  email            String              @unique
-  firstName        String
-  lastName         String
-  role             String
+  id        String  @id @default(cuid())
+  email     String  @unique
+  firstName String
+  lastName  String
+  role      String
+  clientId  String
+  client    Client  @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  admin     Boolean @default(false)
+
   password         Password?
   sessions         Session[]
-  client           Client              @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  clientId         String
   groups           Group[]
   connections      Connection[]
   conversations    GuestConversation[]
@@ -65,7 +67,7 @@ model User {
   emailAccount     EmailAccount?
   events           Event[]
   workshopSessions WorkshopSession[]
-  admin            Boolean             @default(false)
+  reviewedGuests   Guest[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -415,20 +417,21 @@ model Event {
   externalLandingPageUrl String?
   externalRsvpUrl        String?
   cancelledAt            DateTime?
-  guestlistHiddenFields  String[]
+  waitlistEnabledAt      DateTime?
+
+  address               Address?
+  form                  RegistrationForm?
+  image                 EventImage?
+  guests                Guest[]
+  templates             Template[]
+  eventConfig           EventConfig?
+  eventCheckIns         EventCheckIn[]
+  eventWorkshops        Workshop[]
+  miniGuestForms        MiniGuestForm[]
+  guestlistHiddenFields String[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-
-  address        Address?
-  form           RegistrationForm?
-  image          EventImage?
-  guests         Guest[]
-  templates      Template[]
-  eventConfig    EventConfig?
-  eventCheckIns  EventCheckIn[]
-  eventWorkshops Workshop[]
-  miniGuestForms MiniGuestForm[]
 
   @@index([clientId])
 }
@@ -555,25 +558,29 @@ model GuestConversation {
 model Guest {
   id String @id @default(cuid())
 
-  contactId String
-  contact   Contact   @relation(fields: [contactId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  eventId   String
-  event     Event     @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  channel   Channel   @default(EMAIL)
-  rsvp      Rsvp      @default(PENDING)
-  rsvpedAt  DateTime?
-  token     String    @unique @default(cuid())
-  notes     String?
-  rating    Int?
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @default(now()) @updatedAt
-  plusOnes  Int      @default(0)
+  contactId    String
+  contact      Contact      @relation(fields: [contactId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  eventId      String
+  event        Event        @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  channel      Channel      @default(EMAIL)
+  rsvp         Rsvp         @default(PENDING)
+  rsvpedAt     DateTime?
+  token        String       @unique @default(cuid())
+  notes        String?
+  rating       Int?
+  plusOnes     Int          @default(0)
+  reviewedById String?
+  reviewedBy   User?        @relation(fields: [reviewedById], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  reviewedAt   DateTime?
+  reviewStatus ReviewStatus @default(PENDING)
 
   communications      Communication[]
   conversations       GuestConversation[]
   workshopAttendances WorkshopSessionAttendance[]
   eventCheckIns       EventCheckIn[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
 
   @@unique([eventId, contactId])
 }
@@ -906,4 +913,10 @@ enum FieldType {
   CONTACT // to denote a regular contact field
   CONTACTCUSTOM // to denote a custom contact field
   RSVP // to denote the RSVP portion of the form
+}
+
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
 }

@@ -25,7 +25,6 @@ import {toast} from 'sonner'
 import {useHydrated} from '~/hooks/use-hydrated'
 import {useNonce} from '~/providers/nonce_provider'
 import {cn} from '~/utils/misc'
-import {Label} from './label'
 import {Button, buttonVariants} from './ui/button'
 import {
 	Dialog,
@@ -35,6 +34,7 @@ import {
 	DialogTitle,
 } from './ui/dialog'
 import {Input} from './ui/input'
+import {Label} from './ui/label'
 import {Skeleton} from './ui/skeleton'
 import {ToggleGroup, ToggleGroupItem} from './ui/toggle-group'
 

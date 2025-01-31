@@ -191,6 +191,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 											CustomFieldDataType.EMAIL,
 											CustomFieldDataType.URL,
 											CustomFieldDataType.TEXT,
+											CustomFieldDataType.TEXTLARGE,
 											CustomFieldDataType.PHONE,
 									  ].includes(f.datatype)
 									? {

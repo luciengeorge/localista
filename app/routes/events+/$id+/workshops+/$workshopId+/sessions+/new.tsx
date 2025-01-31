@@ -18,9 +18,9 @@ import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
 import {CalendarField, ErrorList, Form, WarningList} from '~/components/forms'
 import {InputErrorWrapper} from '~/components/input_error_wrapper'
-import {Label} from '~/components/label'
 import {Spinner} from '~/components/spinner'
 import {Button} from '~/components/ui/button'
+import {Label} from '~/components/ui/label'
 import {
 	ResponsiveDialog,
 	ResponsiveDialogContent,

@@ -142,7 +142,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 					(error instanceof Error ||
 						error instanceof PrismaClientKnownRequestError)
 						? error.message
-						: 'Oups.. Something wrong, please try again or contact us',
+						: 'Something went wrong while fetching data from your CRM. Please try again or contact us',
 			} as const,
 			{
 				status: 500,
