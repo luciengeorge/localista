@@ -1,50 +1,56 @@
-_This is a template, `[[]]` aims to escape example text_
+---
+name: Pull Request
+about: Submit code changes
+title: ''
+labels: ''
+assignees: ''
 
-## Related Issues
+---
 
-closes [[#1]]
+### Description
+A clear and concise description of what changes this PR implements and why.
 
-## Context
-[[briefly describe the context if not fully covered/limited to an issue]]
+### Related Issue(s)
+- Fixes #[issue_number]
+- Related to #[issue_number]
 
-## Solution / Changes
+### Type of Change
+- [ ] Bug fix (non-breaking change that fixes an issue)
+- [ ] New feature (non-breaking change that adds functionality)
+- [ ] Breaking change (fix or feature that would cause existing functionality to not work as expected)
+- [ ] Documentation update
+- [ ] Performance improvement
+- [ ] Code refactoring
+- [ ] Configuration change
+- [ ] CI/CD changes
 
-- [[Implemented X Y and Z]]
+### Testing
+- [ ] Unit tests added/updated
+- [ ] Integration tests added/updated
+- [ ] Manual testing performed
+- [ ] Test coverage maintained/improved
 
-### Data
+### Steps to Test
+1. Step-by-step instructions to test the changes
+2. Include any specific test data or configurations needed
 
-- [[Added FIELD to MODEL]]
+### Screenshots (if applicable)
+Add screenshots to help explain your changes, especially for UI modifications.
 
-### Routes
+### Technical Details
+- Any architectural changes?
+- Database changes?
+- New dependencies added?
+- API changes?
+- Performance implications?
 
--
+### Checklist
+- [ ] My code follows the project's style guidelines
+- [ ] I have performed a self-review of my own code
+- [ ] I have commented my code, particularly in hard-to-understand areas
+- [ ] I have updated the documentation accordingly
+- [ ] My changes generate no new warnings
+- [ ] Any dependent changes have been merged and published
 
-### Components
-
--
-
-### Utils
-
--
-
-### Misc
-
--
-
-### Screenshots
-<details>
-  <summary>Look how beautiful these oranges are</summary>
-  ![Screenshot](https://www.health.com/thmb/4CdxwkcePxrn-bUOLaKsd1ThRm4=/1500x0/filters:no_upscale():max_bytes(150000):strip_icc()/TypesOfOranges-f95153e786554ba5b6da0370387ee563.jpg)
-</details>
-
-## Learnings
-[[The work in this PR highligthed the need for A]]
-
-## Uncertainties / Request Help
-- [[Is there a way to optimize Z?]]
-
-### TODO / WIP
-
-[[I am aware that the implementation of Y is not optimal, working on a final proposal]]
-
-- [ ] [[Add tests]]
+### Additional Notes
+Any supplementary information, context, or notes for reviewers.
