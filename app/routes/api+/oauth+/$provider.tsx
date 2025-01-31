@@ -30,7 +30,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	let newConnection
 
 	try {
-		const {user} = await requireUser(request)
+		const {user, client} = await requireUser(request)
 		const url = new URL(request.url)
 
 		if (url.searchParams.has('id') && url.searchParams.has('state')) {
@@ -53,6 +53,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 				updatedAt: newConnection?.updatedAt,
 				expiresAt: newConnection?.auth?.expiryDate,
 				userId: user.id,
+				clientId: client.id,
 				tokenType: 'unified_id',
 			}
 
@@ -99,7 +100,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 	try {
 		invariantResponse(params.provider, 'Provider should be defined')
 
-		const {user} = await requireUser(request)
+		const {user, client} = await requireUser(request)
 		const formData = await validatePostRequest(request)
 
 		invariantResponse(
@@ -132,6 +133,10 @@ export async function action({request, params}: ActionFunctionArgs) {
 
 				const connection = await prisma.connection.findUniqueOrThrow({
 					where: {
+						clientId_providerName: {
+							clientId: client.id,
+							providerName: params.provider,
+						},
 						userId_providerName: {
 							userId: user.id,
 							providerName: params.provider,
