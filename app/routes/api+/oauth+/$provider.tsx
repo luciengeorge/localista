@@ -22,7 +22,7 @@ async function redirectWithErrorToast(
 		description:
 			process.env.NODE_ENV === 'development'
 				? error.message
-				: 'Oupss something went wrong, please try again or contact us',
+				: 'Something went wrong while authenticating. Please try again or contact us',
 	})
 }
 
@@ -89,7 +89,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			error.message =
 				process.env.NODE_ENV === 'development'
 					? error.message
-					: 'Oups.. Something wrong happened please try again or contact us'
+					: 'Something went wrong while authenticating. Please try again or contact us'
 			return redirectWithErrorToast(error)
 		}
 	}
@@ -170,7 +170,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 		| Response
 		| any) {
 		const message =
-			'Oups.. Something wrong happened please try again or contact us'
+			'Something went wrong while authenticating. Please try again or contact us'
 		let err: Error | PrismaClientKnownRequestError | SDKError | Response = error
 
 		if (err instanceof Error || err instanceof PrismaClientKnownRequestError) {

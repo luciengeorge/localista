@@ -331,14 +331,14 @@ export function DropdownGuestCrm() {
 				fetcherDataTable.data?.code === 404 ||
 				fetcherCampaigns.data?.code === 404
 			) {
-				toast.error('Something wrong happened, Please re authenticate')
+				toast.error('Your CRM account got disconnected, Please re-authenticate')
 				setIsDialogOpen(false)
 				setFallbackHasConnection(false)
 				return
 			}
 
 			toast.error(
-				'Something wrong while fething datas.. Please try again or contact us',
+				'Something went wrong while fetching data from your CRM. Please try again or contact us',
 			)
 		}
 	}, [fetcherDataTable, fetcherCampaigns, connections])
