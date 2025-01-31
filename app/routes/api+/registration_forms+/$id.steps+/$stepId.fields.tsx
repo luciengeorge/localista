@@ -9,7 +9,7 @@ import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {getData} from '~/utils/response.server'
 
-export const NewFieldSchema = z.object({
+export const FieldSchema = z.object({
 	name: string(),
 	type: z.nativeEnum(FieldType),
 	label: z.string(),
@@ -60,7 +60,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 		invariantResponse(step, 'Form step not found', {
 			status: 404,
 		})
-		const submission = parseWithZod(formData, {schema: NewFieldSchema})
+		const submission = parseWithZod(formData, {schema: FieldSchema})
 
 		if (submission.status !== 'success') {
 			return await getData({

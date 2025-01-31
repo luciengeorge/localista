@@ -19,7 +19,7 @@ import {type LoaderReturnType} from '~/routes/events+/$id+/guests+/$guestId+'
 import {getCustomFieldInputType} from '~/utils/custom_field/custom_field'
 import {type CustomFieldFormFieldSchema} from '~/utils/custom_field/schema'
 import {cn, currencies, isFieldHidden} from '~/utils/misc'
-import {ComboboxField, ErrorList, Field} from './forms'
+import {ComboboxField, ErrorList, Field, TextareaField} from './forms'
 import {InputErrorWrapper} from './input_error_wrapper'
 import {Label} from './label'
 import {PhoneInput} from './phone_input'
@@ -278,6 +278,25 @@ export function ContactCustomFieldFieldset({
 							<ErrorList errors={errors ?? contactCustomField.value.errors} />
 						</InputErrorWrapper>
 					</>
+				))
+				.with(CustomFieldDataType.TEXTLARGE, () => (
+					<TextareaField
+						textareaProps={{
+							...getInputProps(contactCustomField.value, {
+								type: customFieldInputType,
+								ariaAttributes: false,
+							}),
+							value: valueControl.value,
+							onChange: e => valueControl.change(e.target.value),
+							style,
+						}}
+						labelProps={{
+							children: hideLabel ? undefined : capitalLabel,
+							htmlFor: contactCustomField.value.id,
+						}}
+						errors={errors ?? contactCustomField.value.errors}
+						loading={loading}
+					/>
 				))
 				.otherwise(() => (
 					<Field

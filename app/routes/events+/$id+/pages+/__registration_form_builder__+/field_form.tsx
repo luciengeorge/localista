@@ -22,7 +22,7 @@ import {
 } from '@prisma/client'
 import ComboBoxInput from '~/components/ui/combobox_input'
 import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
-import {NewFieldSchema} from '~/routes/api+/registration_forms+/$id.steps+/$stepId.fields'
+import {FieldSchema} from '~/routes/api+/registration_forms+/$id.steps+/$stepId.fields'
 import {getCoreFieldDecoratorProps} from '~/utils/contacts/contacts'
 import {getCustomFieldTypeDecoratorProps} from '~/utils/custom_field/custom_field'
 import {cn} from '~/utils/misc'
@@ -126,7 +126,7 @@ export default function FieldForm({
 
 	const [fieldForm, fieldFormFields] = useForm({
 		id: `new-field-form`,
-		constraint: getZodConstraint(NewFieldSchema),
+		constraint: getZodConstraint(FieldSchema),
 		defaultValue: {
 			name: field?.name || '',
 			type: field?.type || FieldType.CONTACT,
@@ -139,7 +139,7 @@ export default function FieldForm({
 		},
 		onValidate({formData}) {
 			return parseWithZod(formData, {
-				schema: NewFieldSchema,
+				schema: FieldSchema,
 			})
 		},
 	})
