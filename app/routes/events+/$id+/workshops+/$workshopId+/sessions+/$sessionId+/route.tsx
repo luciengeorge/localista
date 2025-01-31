@@ -112,6 +112,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 							id: true,
 							endDate: true,
 							cancelledAt: true,
+							waitlistEnabledAt: true,
 							_count: {
 								select: {
 									guests: true,
@@ -187,6 +188,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const {guests} = await getGuests({
 		eventId: session.workshop.event.id,
 		searchQuery,
+		waitlistEnabledAt: session.workshop.event.waitlistEnabledAt,
 	})
 
 	const mappedGuests: ((typeof guests)[number] & {attending: boolean})[] =

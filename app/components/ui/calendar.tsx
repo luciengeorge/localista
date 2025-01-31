@@ -24,7 +24,7 @@ import {type EventFormSchema} from '~/routes/events+/__event_form'
 import {cn} from '~/utils/misc'
 import {ErrorList} from '../forms'
 import {InputErrorWrapper} from '../input_error_wrapper'
-import {Label} from '../label'
+import {Label} from './label'
 import {Popover, PopoverContent, PopoverTrigger} from './popover'
 import {
 	Select,

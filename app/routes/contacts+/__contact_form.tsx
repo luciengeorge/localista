@@ -11,6 +11,7 @@ import {
 	Channel,
 	CustomFieldDataType,
 	Prisma,
+	ReviewStatus,
 	type Contact,
 	type ContactCustomField,
 	type ContactImage,
@@ -43,11 +44,11 @@ import {
 import {ErrorList, Field, TextareaField} from '~/components/forms'
 import {GuestPlusOneForm} from '~/components/guest_plus_one_form'
 import {InputErrorWrapper} from '~/components/input_error_wrapper'
-import {Label} from '~/components/label'
 import {PhoneInput} from '~/components/phone_input'
 import RatingInput from '~/components/rating_input'
 import {Spinner} from '~/components/spinner'
 import {Button} from '~/components/ui/button'
+import {Label} from '~/components/ui/label'
 import {ResponsiveSheetFooter} from '~/components/ui/responsive-sheet'
 import {Separator} from '~/components/ui/separator'
 import {Switch} from '~/components/ui/switch'
@@ -152,7 +153,7 @@ export const action = serverOnly$(async function ({
 	request,
 	params,
 }: ActionFunctionArgs) {
-	const {client} = await requireUser(request)
+	const {client, user} = await requireUser(request)
 	const formData = await validatePostRequest(request)
 
 	const contactId = params.id
@@ -332,10 +333,16 @@ export const action = serverOnly$(async function ({
 							eventId: event.id,
 							channel: Channel.EMAIL,
 							rating,
+							reviewStatus: ReviewStatus.APPROVED,
+							reviewedAt: new Date(),
+							reviewedById: user.id,
 						},
 						update: {
 							channel: Channel.EMAIL,
 							rating,
+							reviewStatus: ReviewStatus.APPROVED,
+							reviewedAt: new Date(),
+							reviewedById: user.id,
 						},
 						select: {
 							id: true,

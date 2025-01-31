@@ -5,6 +5,7 @@ import {
 	Channel,
 	Reference,
 	Relativeness,
+	ReviewStatus,
 	TemplateType,
 	TimeRelation,
 } from '@prisma/client'
@@ -458,6 +459,14 @@ export async function action({request, params}: ActionFunctionArgs) {
 	const guests = await prisma.guest.findMany({
 		where: {
 			eventId,
+
+			OR: [
+				{
+					event: {waitlistEnabledAt: {not: null}},
+					reviewStatus: ReviewStatus.APPROVED,
+				},
+				{event: {waitlistEnabledAt: null}},
+			],
 		},
 		select: {
 			id: true,

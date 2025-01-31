@@ -27,10 +27,10 @@ import {type loader as campaignLoader} from '~/routes/events+/$id+/campaign+/sum
 import {formatAddress} from '~/utils/event_address'
 import {getEventPublicUrl} from '~/utils/misc'
 import {Field} from './forms'
-import {Label} from './label'
 import {Spinner} from './spinner'
 import {Button} from './ui/button'
 import {Input} from './ui/input'
+import {Label} from './ui/label'
 import {Skeleton} from './ui/skeleton'
 import {Tooltip, TooltipContent, TooltipTrigger} from './ui/tooltip'
 

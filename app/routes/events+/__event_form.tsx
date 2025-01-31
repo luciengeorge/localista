@@ -56,7 +56,6 @@ import {
 } from '~/components/forms.tsx'
 import {LocalistaEnvelope} from '~/components/icons/localista_envelope'
 import {InputErrorWrapper} from '~/components/input_error_wrapper'
-import {Label} from '~/components/label'
 import {Spinner} from '~/components/spinner.tsx'
 import {AspectRatio} from '~/components/ui/aspect-ratio'
 import {Button, buttonVariants} from '~/components/ui/button.tsx'
@@ -69,6 +68,7 @@ import {
 	CommandList,
 } from '~/components/ui/command'
 import {INPUT_CLASSNAMES} from '~/components/ui/input'
+import {Label} from '~/components/ui/label'
 import {Popover, PopoverContent, PopoverTrigger} from '~/components/ui/popover'
 import {Switch} from '~/components/ui/switch'
 import {type action as placeDetailsAction} from '~/routes/api+/address+/place'
@@ -129,6 +129,11 @@ export const EventFormSchema = z
 			.optional(),
 		image: ImageFieldsetSchema,
 		externalLandingPageUrl: z.string().url().optional(),
+		waitlistEnabled: z
+			.string()
+			.pipe(z.enum(['true', 'false']))
+			.default('false')
+			.transform(value => value === 'true'),
 		submit: SubmitSchema,
 	})
 	.superRefine((data, ctx) => {
@@ -233,14 +238,17 @@ export const action = serverOnly$(async function ({
 				}
 			}
 
+			const {waitlistEnabled, ...rest} = data
+
 			return {
-				...data,
+				...rest,
 				id: eventId || '__new_event__',
 				title: data.title.trim(),
 				startDate: startDateUtc,
 				endDate: endDateUtc,
 				clientId: client.id,
 				draft: data.submit === SubmitSchema.Values.draft,
+				waitlistEnabledAt: data.waitlistEnabled ? new Date() : null,
 				description: data.description
 					? DomPurify.sanitize(data.description, {
 							ADD_ATTR: ['target'],
@@ -511,12 +519,14 @@ export function EventForm({
 			description: event?.description,
 			image: event?.image,
 			address: event?.address,
+			waitlistEnabled: (!!event?.waitlistEnabledAt).toString(),
 		},
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: EventFormSchema})
 		},
 	})
 
+	const waitlistEnabled = useInputControl(fields.waitlistEnabled)
 	const startDate = useInputControl(fields.startDate)
 	const endDate = useInputControl(fields.endDate)
 	const description = useInputControl(fields.description)
@@ -539,7 +549,6 @@ export function EventForm({
 	const [previewImage, setPreviewImage] = useState<string | null>(
 		event?.image?.variants?.[0].url || null,
 	)
-	const [imageLoaded, setImageLoaded] = useState(false)
 	const [showDescription, setShowDescription] = useState(true)
 	const [showExternalLandingPageUrl, setShowExternalLandingPageUrl] = useState(
 		Boolean(event?.externalLandingPageUrl),
@@ -655,7 +664,7 @@ export function EventForm({
 						/>
 						<div className="bg-accent border p-3 rounded-md">
 							<div className="flex w-full">
-								<div className="relative flex flex-col items-center justify-around py-1.5">
+								<div className="relative flex flex-col items-center justify-around py-3">
 									<div className="relative flex size-6 flex-none items-center justify-center bg-accent">
 										<div className="size-1.5 rounded-full bg-secondary-100 ring-1 ring-secondary-300" />
 									</div>
@@ -667,7 +676,6 @@ export function EventForm({
 										<div className="size-1.5 rounded-full bg-secondary-100 ring-1 ring-secondary-300" />
 									</div>
 								</div>
-
 								<div className="grow grid grid-cols-[auto_1fr]">
 									<CalendarField
 										inputProps={{
@@ -1011,13 +1019,7 @@ export function EventForm({
 													src={previewImage}
 													alt={event?.title ?? 'Event Image'}
 													loading="lazy"
-													onLoad={() => setImageLoaded(true)}
-													className={cn(
-														'w-full h-auto md:mx-auto rounded-lg object-cover object-center border',
-														{
-															'animate-bg-pulse': !imageLoaded,
-														},
-													)}
+													className="w-full h-auto aspect-square md:mx-auto rounded-lg object-contain object-center border"
 												/>
 
 												{existingImage ? (
@@ -1118,7 +1120,7 @@ export function EventForm({
 											/>
 										</div>
 										<span className="text-xs text-muted-foreground font-body !normal-case">
-											We’ll whip up a snazzy, custom-branded landing page for
+											We'll whip up a snazzy, custom-branded landing page for
 											your RSVPs. Got one already? Slide it in here!
 										</span>
 									</div>
@@ -1126,6 +1128,30 @@ export function EventForm({
 							}}
 							errors={fields.externalLandingPageUrl.errors}
 						/>
+						<div className="flex flex-col">
+							<div className="flex items-center justify-between">
+								Want to add a waitlist?
+								<Switch
+									checked={waitlistEnabled.value === 'true'}
+									onCheckedChange={value =>
+										waitlistEnabled.change(value.toString())
+									}
+								/>
+							</div>
+							<span className="text-xs text-muted-foreground font-body !normal-case">
+								Add a waitlist to your event.
+							</span>
+						</div>
+						<input
+							{...getInputProps(fields.waitlistEnabled, {type: 'hidden'})}
+							defaultValue={waitlistEnabled.value}
+						/>
+						<InputErrorWrapper>
+							<ErrorList
+								id={fields.waitlistEnabled.errorId}
+								errors={fields.waitlistEnabled.errors}
+							/>
+						</InputErrorWrapper>
 						<Field
 							inputProps={{
 								...getInputProps(fields.capacity, {type: 'number'}),

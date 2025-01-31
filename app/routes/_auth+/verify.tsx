@@ -30,7 +30,6 @@ import {z} from 'zod'
 import mailAssetUrl from '~/assets/images/mail.svg'
 import {ErrorList, Form} from '~/components/forms.tsx'
 import {InputErrorWrapper} from '~/components/input_error_wrapper.tsx'
-import {Label} from '~/components/label.tsx'
 import {Spinner} from '~/components/spinner.tsx'
 import {Button} from '~/components/ui/button.tsx'
 import {
@@ -39,6 +38,7 @@ import {
 	InputOTPSeparator,
 	InputOTPSlot,
 } from '~/components/ui/input-otp.tsx'
+import {Label} from '~/components/ui/label.tsx'
 import {
 	NewCodeSchema,
 	type action as newCodeAction,

@@ -19,7 +19,6 @@ import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
 import {ErrorList, Field, Form} from '~/components/forms'
 import {InputErrorWrapper} from '~/components/input_error_wrapper'
-import {Label} from '~/components/label'
 import {Spinner} from '~/components/spinner'
 import {Button, buttonVariants} from '~/components/ui/button'
 import {
@@ -30,6 +29,7 @@ import {
 	DialogTitle,
 	DialogTrigger,
 } from '~/components/ui/dialog'
+import {Label} from '~/components/ui/label'
 import {
 	Select,
 	SelectContent,
@@ -56,7 +56,7 @@ export const action = serverOnly$(
 		const templateId = params.id
 		const formData = await validatePostRequest(request)
 		const submission = parseWithZod(formData, {
-			schema: TemplateSchema.transform((data, ctx) => {
+			schema: TemplateSchema.transform((data, _ctx) => {
 				const rawBody = JSON.parse(data.rawBody)
 				const body = data.body.trim().replace(/\n/g, '')
 				return {

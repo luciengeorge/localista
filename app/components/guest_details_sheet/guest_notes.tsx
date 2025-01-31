@@ -1,4 +1,4 @@
-import {type LoaderReturnType} from '~/routes/api+/guests+/$id'
+import {type LoaderReturnType} from '~/routes/api+/guests+/$id+/route'
 import {NoteArea} from './note_area'
 
 interface GuestNotesProps {

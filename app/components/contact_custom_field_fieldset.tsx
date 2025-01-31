@@ -17,8 +17,8 @@ import {cn, currencies, isFieldHidden} from '~/utils/misc'
 import ComboboxSelect from './combox_select'
 import {ComboboxField, ErrorList, Field} from './forms'
 import {InputErrorWrapper} from './input_error_wrapper'
-import {Label} from './label'
 import {PhoneInput} from './phone_input'
+import {Label} from './ui/label'
 
 interface ContactCustomFieldProps {
 	fieldMetaData: FieldMetadata<z.infer<typeof CustomFieldFormFieldSchema>>

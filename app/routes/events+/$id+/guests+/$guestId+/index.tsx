@@ -1,5 +1,6 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {DocumentValidationIcon} from '@hugeicons/react'
+import {ReviewStatus} from '@prisma/client'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {
 	Await,
@@ -21,6 +22,7 @@ import {
 	type MiniGuestFormType,
 	MiniGuestFormForm,
 } from '~/components/mini_guest_form_form'
+import {ReviewRegistrationForm} from '~/components/review-registration-form'
 import {Button, buttonVariants} from '~/components/ui/button'
 import {
 	ResponsiveSheetHeader,
@@ -84,6 +86,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			eventId: true,
 			notes: true,
 			rating: true,
+			reviewStatus: true,
+			rsvp: true,
 			contact: {
 				omit: {createdAt: true, updatedAt: true, clientId: true},
 				include: {
@@ -141,6 +145,38 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	})
 	invariantResponse(guest, 'Guest not found', {status: 404})
 
+	const event = await prisma.event.findUniqueOrThrow({
+		where: {id: guest.eventId},
+		select: {
+			id: true,
+			waitlistEnabledAt: true,
+		},
+	})
+
+	const registrationForm = await prisma.registrationForm.findUniqueOrThrow({
+		where: {
+			eventId: event.id,
+		},
+		select: {
+			id: true,
+			steps: {
+				select: {
+					id: true,
+					title: true,
+					subTitle: true,
+					fields: {
+						select: {
+							id: true,
+							label: true,
+							name: true,
+						},
+						orderBy: {order: 'asc'},
+					},
+				},
+				orderBy: {number: 'asc'},
+			},
+		},
+	})
 	const miniGuestForms = guest
 		? await prisma.miniGuestForm.findMany({
 				where: {eventId: guest.eventId},
@@ -169,6 +205,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			checkedOut,
 			pending: !checkedIn && !checkedOut,
 		},
+		registrationForm,
+		event,
 		contact: guest.contact,
 		user,
 		userId: user.id,
@@ -179,8 +217,15 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 }
 
 export default function GuestPane() {
-	const {guest, contact, miniGuestForms, eventId, guestListFieldInfos} =
-		useLoaderData<typeof loader>()
+	const {
+		guest,
+		event,
+		contact,
+		registrationForm,
+		miniGuestForms,
+		eventId,
+		guestListFieldInfos,
+	} = useLoaderData<typeof loader>()
 	const [currentTab, setCurrentTab] = useQueryState('detailsTab')
 	const [tab] = useQueryState('tab', {defaultValue: TabsSchema.Values.invited})
 	const [query] = useQueryState('q')
@@ -272,12 +317,21 @@ export default function GuestPane() {
 				value="about"
 				className="flex flex-col justify-between outline-none mt-0 !h-[0px] data-[state=active]:grow"
 			>
-				<GuestAbout
-					guest={guest}
-					eventId={eventId}
-					contact={contact}
-					guestListFieldInfos={guestListFieldInfos}
-				/>
+				{!!event.waitlistEnabledAt &&
+				guest.reviewStatus === ReviewStatus.PENDING ? (
+					<ReviewRegistrationForm
+						registrationForm={registrationForm}
+						contact={contact}
+						guest={guest}
+					/>
+				) : (
+					<GuestAbout
+						guest={guest}
+						eventId={eventId}
+						contact={contact}
+						guestListFieldInfos={guestListFieldInfos}
+					/>
+				)}
 			</TabsContent>
 			<TabsContent
 				key="notes-tab-content"

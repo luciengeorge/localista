@@ -80,7 +80,7 @@ export function GuestAbout({
 
 	return (
 		<>
-			<ScrollArea className="w-full h-1/2 flex-grow">
+			<ScrollArea className="w-full flex-grow">
 				<div className="flex flex-col gap-y-2">
 					<div className="py-5 sm:px-0 sm:py-0">
 						<dl className="space-y-8 sm:space-y-0 sm:divide-y sm:divide-gray-200">
@@ -209,7 +209,7 @@ export function GuestAbout({
 				</div>
 			</ScrollArea>
 			{!hideControls ? (
-				<ResponsiveSheetFooter className="px-0 pb-0 flex-col gap-y-2">
+				<ResponsiveSheetFooter className="px-0 pb-0 flex-col gap-y-2 pt-3">
 					{guest ? (
 						<div className="w-full flex flex-col sm:flex-row sm:items-center gap-2">
 							<div

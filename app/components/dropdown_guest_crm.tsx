@@ -32,7 +32,7 @@ import {cn} from '~/utils/misc'
 import {Checkbox} from './checkbox'
 import {CellHeaderSortable, CellRowWithTooltip, DataTable} from './data_table'
 import {Badge} from './ui/badge'
-import {Button} from './ui/button'
+import {Button, buttonVariants} from './ui/button'
 import {
 	Dialog,
 	DialogContent,
@@ -433,7 +433,7 @@ export function DropdownGuestCrm() {
 						disabled={isLoading || !connections}
 					>
 						<UserAdd01Icon className="size-4 mr-2" />
-						<span>Add from CRM campaigns</span>
+						<span>Add from CRM</span>
 						{isLoading && connections ? (
 							<Loader2 className="animate-spin size-4 ml-4" />
 						) : null}
@@ -481,11 +481,12 @@ export function DropdownGuestCrm() {
 			) : (
 				<MenubarMenu>
 					{!connections || !fallbackHasConnection ? (
-						<Button variant="link">
-							<Link to={{pathname: '/settings/integrations'}}>
-								Connect to Oauth Provider
-							</Link>
-						</Button>
+						<Link
+							to={{pathname: '/settings/integrations'}}
+							className={buttonVariants({variant: 'link'})}
+						>
+							Connect CRM account
+						</Link>
 					) : (
 						<MenubarTrigger
 							className={cn(

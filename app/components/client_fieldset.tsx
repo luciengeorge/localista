@@ -12,7 +12,7 @@ import {
 } from '~/routes/settings+'
 import {ErrorList, Field} from './forms'
 import {InputErrorWrapper} from './input_error_wrapper'
-import {Label} from './label'
+import {Label} from './ui/label'
 import {
 	Select,
 	SelectContent,

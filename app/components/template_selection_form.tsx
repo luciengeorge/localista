@@ -14,12 +14,12 @@ import {type loader as templateLoader} from '~/routes/events+/$id+/campaign+/$sl
 import {cn, useIsPending} from '~/utils/misc'
 import {ErrorList, Form} from './forms'
 import {InputErrorWrapper} from './input_error_wrapper'
-import {Label} from './label'
 import {Spinner} from './spinner'
 import {AspectRatio} from './ui/aspect-ratio'
 import {Badge} from './ui/badge'
 import {Button, buttonVariants} from './ui/button'
 import {Card, CardFooter} from './ui/card'
+import {Label} from './ui/label'
 import {RadioGroup, RadioGroupItem} from './ui/radio-group'
 
 export function TemplateSelectionForm({

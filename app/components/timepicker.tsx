@@ -1,8 +1,8 @@
 import {Clock01Icon} from '@hugeicons/react'
 import {fromZonedTime, toZonedTime} from 'date-fns-tz'
 import {useRef} from 'react'
-import {Label} from './label'
 import {TimePickerInput} from './timepicker_input'
+import {Label} from './ui/label'
 
 interface TimePickerProps {
 	date: string | undefined

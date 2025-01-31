@@ -13,10 +13,11 @@ import {Input} from './ui/input'
 import {
 	ResponsiveDialog,
 	ResponsiveDialogContent,
-	ResponsiveDialogFooter,
+	ResponsiveDialogDescription,
 	ResponsiveDialogHeader,
 	ResponsiveDialogTitle,
 } from './ui/responsive-dialog'
+import {Separator} from './ui/separator'
 import {Tooltip, TooltipContent, TooltipTrigger} from './ui/tooltip'
 
 export function ShareEventDialog() {
@@ -57,11 +58,18 @@ export function ShareEventDialog() {
 			<ResponsiveDialogContent>
 				<div className="sm:flex sm:items-center mt-4">
 					<div className="mx-auto flex size-12 flex-shrink-0 items-center justify-center rounded-full bg-primary/10 sm:mx-0">
-						<SentIcon className="size-6 text-primary" aria-hidden="true" />
+						<SentIcon
+							className="size-6 text-primary"
+							aria-hidden="true"
+							variant="solid"
+						/>
 					</div>
 					<div className="text-center sm:ml-4 sm:mt-0 sm:text-left">
 						<ResponsiveDialogHeader>
-							<ResponsiveDialogTitle>Share event</ResponsiveDialogTitle>
+							<ResponsiveDialogTitle>Share this event</ResponsiveDialogTitle>
+							<ResponsiveDialogDescription>
+								Anyone with this link can view your event
+							</ResponsiveDialogDescription>
 						</ResponsiveDialogHeader>
 					</div>
 				</div>
@@ -79,51 +87,62 @@ export function ShareEventDialog() {
 					<Tooltip open={copied}>
 						<TooltipTrigger asChild>
 							<Button type="button" onClick={copyToClipboard}>
-								Copy
+								Copy link
 							</Button>
 						</TooltipTrigger>
 						<TooltipContent>Copied</TooltipContent>
 					</Tooltip>
 				</div>
-				<ResponsiveDialogFooter className="!flex-col gap-1">
-					<h5 className="text-sm">or share on</h5>
-					<div className="flex gap-1 !ml-0">
-						<Tooltip>
-							<TooltipTrigger asChild>
-								<Link
-									to={`https://wa.me/?text=${prefilledText}`}
-									target="_blank"
-									className="flex flex-col items-center justify-between gap-1 h-full"
-								>
-									<WhatsappIcon className="size-12" />
-									<span className="text-sm">WhatsApp</span>
-								</Link>
-							</TooltipTrigger>
-							<TooltipContent>Share on WhatsApp</TooltipContent>
-						</Tooltip>
-
-						<Tooltip>
-							<TooltipTrigger asChild>
-								<Link
-									to={`sms:?body=${prefilledText}`}
-									target="_blank"
-									className="flex flex-col items-center justify-between gap-1 h-full"
-								>
-									<SmsIcon className="size-12" />
-									<span className="text-sm">SMS</span>
-								</Link>
-							</TooltipTrigger>
-							<TooltipContent>Share via SMS</TooltipContent>
-						</Tooltip>
+				<Separator />
+				<div className="space-y-4">
+					<div className="text-sm font-medium">Or share on</div>
+					<div className="grid gap-6">
+						<div className="flex items-center justify-between space-x-4">
+							<Link
+								className="flex items-center space-x-4"
+								to={`https://wa.me/?text=${prefilledText}`}
+								target="_blank"
+							>
+								<WhatsappIcon className="size-12" />
+								<div>
+									<p className="text-sm font-medium leading-none">Whatsapp</p>
+									<p className="text-sm text-muted-foreground">
+										share link on whatsapp
+									</p>
+								</div>
+							</Link>
+						</div>
+						<div className="flex items-center justify-between space-x-4">
+							<Link
+								className="flex items-center space-x-4"
+								to={`sms:?body=${prefilledText}`}
+								target="_blank"
+							>
+								<SmsIcon className="size-10" />
+								<div>
+									<p className="text-sm font-medium leading-none">Sms</p>
+									<p className="text-sm text-muted-foreground">
+										share link via sms
+									</p>
+								</div>
+							</Link>
+						</div>
+						<div className="flex items-center justify-between space-x-4">
+							<Link
+								className="flex items-center space-x-4"
+								to={`/events/${event.id}/campaign`}
+							>
+								<EnvelopePlusIcon className="size-10" />
+								<div>
+									<p className="text-sm font-medium leading-none">Emails</p>
+									<p className="text-sm text-muted-foreground">
+										use our campaign to send this link to your contacts
+									</p>
+								</div>
+							</Link>
+						</div>
 					</div>
-					<h5 className="text-sm !ml-0">
-						Or send automated follow ups via email
-					</h5>
-					<Link to={`/events/${event.id}/campaign`}>
-						<span className="sr-only">Create email campaign</span>
-						<EnvelopePlusIcon className="size-12" />
-					</Link>
-				</ResponsiveDialogFooter>
+				</div>
 			</ResponsiveDialogContent>
 		</ResponsiveDialog>
 	)
