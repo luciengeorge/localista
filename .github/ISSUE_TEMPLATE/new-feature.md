@@ -1,12 +1,3 @@
----
-name: New Feature
-about: Spec out a new feature
-title: ''
-labels: Feature
-assignees: ''
-
----
-
 ### Context
 A clear and concise description of what the problem is. Ex. I'm always frustrated when [...]
 

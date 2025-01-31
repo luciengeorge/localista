@@ -1,12 +1,3 @@
----
-name: Pull Request
-about: Submit code changes
-title: ''
-labels: ''
-assignees: ''
-
----
-
 ### Description
 A clear and concise description of what changes this PR implements and why.
 
@@ -23,12 +14,6 @@ A clear and concise description of what changes this PR implements and why.
 - [ ] Code refactoring
 - [ ] Configuration change
 - [ ] CI/CD changes
-
-### Testing
-- [ ] Unit tests added/updated
-- [ ] Integration tests added/updated
-- [ ] Manual testing performed
-- [ ] Test coverage maintained/improved
 
 ### Steps to Test
 1. Step-by-step instructions to test the changes

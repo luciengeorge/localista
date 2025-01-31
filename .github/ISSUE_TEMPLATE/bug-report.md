@@ -1,12 +1,3 @@
----
-name: Bug Report
-about: Report a bug or unexpected behavior
-title: ''
-labels: bug
-assignees: ''
-
----
-
 ### Bug Description
 A clear and concise description of what the bug is.
 
@@ -25,12 +16,10 @@ A clear and concise description of what actually happened.
 ### Screenshots/Videos
 If applicable, add screenshots or videos to help explain your problem.
 
-### Environment
-- OS: [e.g., iOS, Windows 11, Ubuntu 22.04]
-- Browser: [e.g., Chrome 120, Safari 17]
-- App Version: [e.g., 2.1.0]
-- Device: [e.g., iPhone 15, Desktop]
-- Additional relevant environment details
+### Device used
+- [ ] Desktop
+- [ ] Mobile
+- [ ] Tablet
 
 ### Impact
 - [ ] Critical (System crash, data loss, security issue)
