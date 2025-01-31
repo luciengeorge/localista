@@ -83,6 +83,8 @@ import {getData} from '~/utils/web-http/response.server'
 import {getReferrerRoute} from '~/utils/web-http/web'
 import {serialize} from '../contacts'
 import {serialize as serializeGuests} from '../events+/$id+/guests'
+import { unified } from '~/utils/unified.server'
+import { content } from 'googleapis/build/src/apis/content'
 
 export const action = serverOnly$(async function ({
 	request,
@@ -360,6 +362,7 @@ export const action = serverOnly$(async function ({
 				)
 				return {contact, guestId, status: 'success'}
 			} catch (error) {
+				console.error(error);
 				if (
 					error instanceof Prisma.PrismaClientKnownRequestError ||
 					error instanceof Error
