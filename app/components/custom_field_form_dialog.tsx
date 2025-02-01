@@ -94,7 +94,7 @@ export function CustomFieldFormDialog({
 		if (fetcher.state === 'idle' && formRef.current) {
 			if (data?.status === 'success') {
 				setOpen(false)
-				onCancelSubmit?.()
+				onCancelSubmit?.(data?.customFieldId)
 			}
 		}
 	}

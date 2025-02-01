@@ -290,7 +290,7 @@ export function parseCustomFieldData(
 				}
 			case CustomFieldDataType.TEXTLARGE:
 				return {
-					datatype: CustomFieldDataType.TEXT,
+					datatype: CustomFieldDataType.TEXTLARGE,
 					...CustomFieldDefaultSchema.parse(customField.defaultData),
 				}
 			case CustomFieldDataType.PHONE:

@@ -79,6 +79,9 @@ export default function RegistrationFormBuilder({
 
 	const [newCustomFieldDialogOpen, setNewCustomFieldDialogOpen] =
 		useState(false)
+	const [suggestedCustomFieldId, setSuggestedCustomFieldId] = useState<
+		string | undefined
+	>(undefined)
 
 	async function setFormStep(step: number | null) {
 		setCurrentTab(step ? `step_${step}` : null)
@@ -544,9 +547,7 @@ export default function RegistrationFormBuilder({
 														{form.submitButtonText ?? 'Submit'}
 													</Button>
 												</TooltipTrigger>
-												<TooltipContent>
-													This a preview, the button does nothing
-												</TooltipContent>
+												<TooltipContent>This a preview button</TooltipContent>
 											</Tooltip>
 
 											<div className="flex items-center gap-x-2">
@@ -605,7 +606,10 @@ export default function RegistrationFormBuilder({
 					<CustomFieldFormDialog
 						open={newCustomFieldDialogOpen}
 						setOpen={setNewCustomFieldDialogOpen}
-						onCancelSubmit={() => setCreateFieldOpen(true)}
+						onCancelSubmit={customFieldId => {
+							setSuggestedCustomFieldId(customFieldId)
+							setCreateFieldOpen(true)
+						}}
 					/>
 					<FieldForm
 						open={createFieldOpen || editField !== null}
@@ -613,6 +617,7 @@ export default function RegistrationFormBuilder({
 							setCreateFieldOpen(open)
 							if (!open) setEditField(null)
 						}}
+						suggestedCustomFieldId={suggestedCustomFieldId}
 						formId={form.id}
 						formStepId={formStepId}
 						customFields={customFields}

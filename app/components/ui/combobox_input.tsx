@@ -1,4 +1,5 @@
 import {
+	LockedIcon,
 	MultiplicationSignIcon,
 	PlusSignIcon,
 	Tick02Icon,
@@ -32,6 +33,7 @@ export type ComboBoxOption = {
 	label?: string
 	labelClassName?: string
 	description?: string
+	locked?: boolean
 	badge?: {
 		label: string
 		className?: string
@@ -336,15 +338,13 @@ export default function ComboBoxInput({
 																			setValue(option.value)
 																		}}
 																		className="grow"
+																		disabled={option.locked}
 																	>
-																		<Tick02Icon
-																			className={cn(
-																				'mr-2 h-4 w-4',
-																				value === option.value
-																					? 'opacity-100'
-																					: 'opacity-0',
-																			)}
-																		/>
+																		{option.locked ? (
+																			<LockedIcon className={'mr-2 h-4 w-4'} />
+																		) : value === option.value ? (
+																			<Tick02Icon className={'mr-2 h-4 w-4'} />
+																		) : null}
 																		<span className={option.labelClassName}>
 																			{option.label || option.value}
 																		</span>
@@ -390,15 +390,13 @@ export default function ComboBoxInput({
 																setValue(option.value)
 															}}
 															className="grow"
+															disabled={option.locked}
 														>
-															<Tick02Icon
-																className={cn(
-																	'mr-2 h-4 w-4',
-																	value === option.value
-																		? 'opacity-100'
-																		: 'opacity-0',
-																)}
-															/>
+															{option.locked ? (
+																<LockedIcon className={'mr-2 h-4 w-4'} />
+															) : value === option.value ? (
+																<Tick02Icon className={'mr-2 h-4 w-4'} />
+															) : null}
 															<span className={option.labelClassName}>
 																{option.label || option.value}
 															</span>

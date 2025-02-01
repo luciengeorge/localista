@@ -712,7 +712,6 @@ export async function action({request, params}: ActionFunctionArgs) {
 				})
 			}
 
-			console.log(redirectUrl)
 			return await redirectWithToast(
 				redirectUrl,
 				{

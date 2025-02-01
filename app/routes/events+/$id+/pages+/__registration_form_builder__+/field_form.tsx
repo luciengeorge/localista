@@ -42,6 +42,7 @@ export default function FieldForm({
 	formId,
 	formStepId,
 	field,
+	suggestedCustomFieldId,
 	openNewcustomFieldForm,
 }: {
 	open: boolean
@@ -52,6 +53,7 @@ export default function FieldForm({
 	formId: string
 	formStepId: string
 	field?: FormFieldType
+	suggestedCustomFieldId?: string
 	openNewcustomFieldForm?: () => void
 }) {
 	type ContactField = {
@@ -108,21 +110,20 @@ export default function FieldForm({
 		},
 	]
 
-	const availableContactFields = [
-		...contactFields.filter(
-			field => !existingCoreFieldNames.includes(field.name),
-		),
-		...customFields
-			.filter(cf => !existingCustomFieldIds.includes(cf.id))
-			.map(cf => ({
-				name: cf.name,
-				label: cf.label,
-				placeholder: `Enter your ${cf.label}`,
-				type: FieldType.CONTACTCUSTOM,
-				customFieldType: cf.datatype,
-				customFieldId: cf.id,
-			})),
+	const allContactFields = [
+		...contactFields,
+		...customFields.map(cf => ({
+			name: cf.name,
+			label: cf.label,
+			placeholder: `Enter your ${cf.label}`,
+			type: FieldType.CONTACTCUSTOM,
+			customFieldType: cf.datatype,
+			customFieldId: cf.id,
+		})),
 	]
+	const lockedContactFieldNames = allContactFields
+		.filter(f => existingCoreFieldNames.includes(f.name))
+		.map(f => f.name)
 
 	const [fieldForm, fieldFormFields] = useForm({
 		id: `new-field-form`,
@@ -166,6 +167,22 @@ export default function FieldForm({
 		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [field])
+
+	useEffect(() => {
+		if (suggestedCustomFieldId) {
+			const matchedCustomField = customFields.find(
+				cf => cf.id === suggestedCustomFieldId,
+			)
+			if (matchedCustomField) {
+				nameControl.change(matchedCustomField.name)
+				labelControl.change(matchedCustomField.label)
+				customFieldIdControl.change(matchedCustomField.id)
+				customFieldTypeControl.change(matchedCustomField.datatype)
+				typeControl.change(FieldType.CONTACTCUSTOM)
+			}
+		}
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [suggestedCustomFieldId])
 
 	const createEditFieldFetcher = useAsyncFetcher<typeof createStepAction>()
 	const createEditFormRef = useRef<HTMLFormElement | null>(null)
@@ -216,15 +233,14 @@ export default function FieldForm({
 							placeholder="Select a field"
 							searchPlaceholder="Search for a field from your CRM"
 							value={
-								availableContactFields.find(f => f.name === nameControl.value)
-									?.label
+								allContactFields.find(f => f.name === nameControl.value)?.label
 							}
 							onValueChange={newLabel => {
 								nameControl.change(
-									availableContactFields.find(f => f.label === newLabel)?.name,
+									allContactFields.find(f => f.label === newLabel)?.name,
 								)
 								labelControl.change(newLabel)
-								const matchedCustomField = availableContactFields.find(
+								const matchedCustomField = allContactFields.find(
 									f =>
 										f.label === newLabel && f.type === FieldType.CONTACTCUSTOM,
 								)
@@ -236,13 +252,14 @@ export default function FieldForm({
 									typeControl.change(FieldType.CONTACTCUSTOM)
 								}
 							}}
-							options={availableContactFields.map(f => ({
+							options={allContactFields.map(f => ({
 								value: f.label,
 								group:
 									f.type === FieldType.CONTACTCUSTOM ? 'Your fields' : 'Core',
 								badge: f.customFieldType
 									? getCustomFieldTypeDecoratorProps(f.customFieldType)
 									: getCoreFieldDecoratorProps(f.name),
+								locked: lockedContactFieldNames.includes(f.name),
 							}))}
 							optionNoun="field"
 							inputProps={getInputProps(fieldFormFields.name, {type: 'hidden'})}

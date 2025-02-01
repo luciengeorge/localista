@@ -122,8 +122,9 @@ export async function action({request}: ActionFunctionArgs) {
 		)
 	}
 
-	await prisma.customField.create({
+	const customField = await prisma.customField.create({
 		data: submission.value,
+		select: {id: true},
 	})
 
 	return data(
@@ -132,13 +133,14 @@ export async function action({request}: ActionFunctionArgs) {
 			result: submission.reply({
 				resetForm: true,
 			}),
+			customFieldId: customField.id,
 		} as const,
 		{
 			status: 201,
 			headers: await createToastHeaders({
 				status: 'success',
 				title: 'New column created',
-				description: 'The new column has been added to your contacts.',
+				description: 'The new field has been added to your CRM.',
 			}),
 		},
 	)
