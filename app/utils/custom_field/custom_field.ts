@@ -12,7 +12,7 @@ import {
 	CustomFieldMoneySchema,
 	CustomFieldNumberSchema,
 	CustomFieldPossibleValueSchema,
-	CustomFieldSelectSchema,
+	CustomFieldSelectMultiChoiceSchema,
 	CustomFieldUrlSchema,
 	type CustomFieldFormDataSchema,
 } from './schema'
@@ -107,6 +107,12 @@ export function getCustomFieldFormDataSchema(
 				value: z.string().optional(),
 				possibleValues: z.array(CustomFieldPossibleValueSchema),
 			})
+		case CustomFieldDataType.MULTICHOICE:
+			return z.object({
+				datatype: z.literal(CustomFieldDataType.MULTICHOICE),
+				value: z.string().optional(),
+				possibleValues: z.array(CustomFieldPossibleValueSchema),
+			})
 		case CustomFieldDataType.DATETIME:
 			return z.object({
 				datatype: z.literal(CustomFieldDataType.DATETIME),
@@ -174,6 +180,7 @@ export function processFieldValue(
 				value: isNaN(Number(value)) ? 0 : Number(value),
 			}
 		case CustomFieldDataType.SELECT:
+		case CustomFieldDataType.MULTICHOICE:
 			return {
 				value,
 				possibleValues,
@@ -187,7 +194,8 @@ export function prepareCustomFieldData(
 	datatype: CustomFieldDataType,
 	possibleValues?: Array<{value: string}>,
 ) {
-	return datatype === CustomFieldDataType.SELECT
+	return datatype === CustomFieldDataType.SELECT ||
+		datatype === CustomFieldDataType.MULTICHOICE
 		? {defaultData: {possibleValues}}
 		: {}
 }
@@ -202,6 +210,7 @@ export function mapCustomFieldData(
 				currency: data.currency,
 			}
 		case CustomFieldDataType.SELECT:
+		case CustomFieldDataType.MULTICHOICE:
 			return {
 				value: data.value,
 				possibleValues: data.possibleValues,
@@ -229,6 +238,11 @@ export function getCustomFieldTypeDecoratorProps(type: CustomFieldDataType) {
 			return {label: 'Phone', className: 'bg-indigo-200 text-indigo-800'}
 		case CustomFieldDataType.SELECT:
 			return {label: 'Dropdown Select', className: 'bg-pink-200 text-pink-800'}
+		case CustomFieldDataType.MULTICHOICE:
+			return {
+				label: 'Multiple Choice',
+				className: 'bg-violet-200 text-violet-800',
+			}
 		case CustomFieldDataType.TEXT:
 			return {label: 'Text', className: 'bg-gray-200 text-gray-800'}
 		case CustomFieldDataType.TEXTLARGE:
@@ -261,7 +275,12 @@ export function parseCustomFieldData(
 			case CustomFieldDataType.SELECT:
 				return {
 					datatype: CustomFieldDataType.SELECT,
-					...CustomFieldSelectSchema.parse(customField.defaultData),
+					...CustomFieldSelectMultiChoiceSchema.parse(customField.defaultData),
+				}
+			case CustomFieldDataType.MULTICHOICE:
+				return {
+					datatype: CustomFieldDataType.MULTICHOICE,
+					...CustomFieldSelectMultiChoiceSchema.parse(customField.defaultData),
 				}
 			case CustomFieldDataType.DATETIME:
 				return {

@@ -30,6 +30,7 @@ import {InputErrorWrapper} from './input_error_wrapper'
 import {PhoneInput} from './phone_input'
 import ComboBoxInput from './ui/combobox_input'
 import {Label} from './ui/label'
+import MultiChoiceInput from './ui/multichoice_input'
 
 interface ContactCustomFieldProps {
 	fieldMetaData: FieldMetadata<z.infer<typeof CustomFieldFormFieldSchema>>
@@ -190,6 +191,53 @@ export function ContactCustomFieldFieldset({
 							)
 						})}
 						<ComboBoxInput
+							label={capitalLabel}
+							inputProps={getInputProps(contactCustomField.value, {
+								type: 'hidden',
+							})}
+							value={valueControl.value}
+							onValueChange={valueControl.change}
+							options={possibleValues
+								.map(pv =>
+									pv.initialValue?.value
+										? {value: pv.initialValue.value}
+										: null,
+								)
+								.filter(option => option !== null)}
+							loading={loading}
+							errors={errors ?? contactCustomField.value.errors}
+							onNewOption={publicMode ? undefined : createPossibleValue}
+							onOptionRemove={
+								publicMode
+									? undefined
+									: async (value: string) => {
+											await removePossibleValue(value)
+										}
+							}
+							hideLabel={hideLabel}
+							style={style}
+						/>
+					</>
+				))
+				.with(CustomFieldDataType.MULTICHOICE, () => (
+					<>
+						{possibleValues.map(possibleValue => {
+							const possibleValueField = possibleValue.getFieldset()
+							return (
+								<fieldset
+									{...getFieldsetProps(possibleValue)}
+									key={possibleValue.key}
+								>
+									<input
+										{...getInputProps(possibleValueField.value, {
+											type: 'hidden',
+										})}
+										key={possibleValueField.value.key}
+									/>
+								</fieldset>
+							)
+						})}
+						<MultiChoiceInput
 							label={capitalLabel}
 							inputProps={getInputProps(contactCustomField.value, {
 								type: 'hidden',

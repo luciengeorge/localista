@@ -139,47 +139,55 @@ export function CustomFieldFormDialog({
 					</InputErrorWrapper>
 					<fieldset {...getFieldsetProps(fields.customFieldData)}>
 						{match(datatypeField.value)
-							.with(CustomFieldDataType.SELECT, () => (
-								<>
-									<span className="text-muted-foreground italic">
-										Enter all possible dropdown options
-									</span>
-									{possibleValuesField.map((config, index) => (
-										<PossibleValuesFieldset
-											config={config}
-											form={form}
-											fields={fields}
-											index={index}
-											key={config.key}
+							.with(
+								CustomFieldDataType.SELECT,
+								CustomFieldDataType.MULTICHOICE,
+								() => (
+									<>
+										<span className="text-muted-foreground italic">
+											Enter all possible{' '}
+											{datatypeField.value === 'SELECT'
+												? 'dropdown'
+												: 'multiple choice'}{' '}
+											options
+										</span>
+										{possibleValuesField.map((config, index) => (
+											<PossibleValuesFieldset
+												config={config}
+												form={form}
+												fields={fields}
+												index={index}
+												key={config.key}
+											/>
+										))}
+										<div className="flex justify-end">
+											<Button
+												variant="link"
+												className="mb-3"
+												{...form.insert.getButtonProps({
+													name: customFieldFieldset.possibleValues.name,
+												})}
+											>
+												Add another value
+												<PlusSignCircleIcon className="size-4" />
+											</Button>
+										</div>
+										<Field
+											inputProps={{
+												...getInputProps(customFieldFieldset.value, {
+													type: defaultDataInputType,
+													ariaAttributes: false,
+												}),
+											}}
+											labelProps={{
+												children: 'Default Value (optional)',
+												htmlFor: customFieldFieldset.value.id,
+											}}
+											errors={customFieldFieldset.value.errors}
 										/>
-									))}
-									<div className="flex justify-end">
-										<Button
-											variant="link"
-											className="mb-3"
-											{...form.insert.getButtonProps({
-												name: customFieldFieldset.possibleValues.name,
-											})}
-										>
-											Add another value
-											<PlusSignCircleIcon className="size-4" />
-										</Button>
-									</div>
-									<Field
-										inputProps={{
-											...getInputProps(customFieldFieldset.value, {
-												type: defaultDataInputType,
-												ariaAttributes: false,
-											}),
-										}}
-										labelProps={{
-											children: 'Default Value (optional)',
-											htmlFor: customFieldFieldset.value.id,
-										}}
-										errors={customFieldFieldset.value.errors}
-									/>
-								</>
-							))
+									</>
+								),
+							)
 							.with(CustomFieldDataType.PHONE, () => (
 								<div>
 									<Label htmlFor={customFieldFieldset.value.id}>Phone</Label>

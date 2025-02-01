@@ -308,19 +308,14 @@ export default function ConfigBase() {
 						}}
 					>
 						<div className="flex items-center justify-end gap-x-3 w-fit absolute top-3 right-3">
-							<Tooltip>
-								<TooltipTrigger asChild>
-									<Link
-										to={`/events/p/${event.id}`}
-										className={buttonVariants({variant: 'default'})}
-										target="_blank"
-									>
-										<span className="sr-only">Preview event page</span>
-										<EyeIcon className="size-4" />
-									</Link>
-								</TooltipTrigger>
-								<TooltipContent>Preview event page</TooltipContent>
-							</Tooltip>
+							<Link
+								to={`/events/p/${event.id}`}
+								className={buttonVariants({variant: 'default'})}
+								target="_blank"
+							>
+								Preview event page
+								<EyeIcon className="size-4" />
+							</Link>
 						</div>
 						<ArticleContainer>
 							<EventDetails

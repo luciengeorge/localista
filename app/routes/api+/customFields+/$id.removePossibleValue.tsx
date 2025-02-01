@@ -44,13 +44,16 @@ export async function action({request, params}: ActionFunctionArgs) {
 
 	const {value} = submission.value
 	const fieldData = parseCustomFieldData(customField)
-	if (fieldData.datatype !== 'SELECT') {
+	if (fieldData.datatype !== 'SELECT' && fieldData.datatype !== 'MULTICHOICE') {
 		throw data(
-			{status: 'error', result: 'Custom Field is not a select field'},
+			{
+				status: 'error',
+				result: 'Custom Field is not a select/multichoice field',
+			},
 			{
 				headers: await createToastHeaders({
 					status: 'error',
-					description: 'Custom Field is not a select field',
+					description: 'Custom Field is not a select/multichoice field',
 				}),
 				status: 400,
 			},

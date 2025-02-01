@@ -803,6 +803,7 @@ enum CustomFieldDataType {
   NUMBER
   PHONE
   SELECT
+  MULTICHOICE
   TEXT
   TEXTLARGE
   URL
