@@ -1,6 +1,8 @@
 import {
 	closestCenter,
 	DndContext,
+	DragOverlay,
+	DragStartEvent,
 	KeyboardSensor,
 	PointerSensor,
 	useSensor,
@@ -52,7 +54,53 @@ import {type loader} from '../route'
 import RegistrationFormField from './field'
 import FieldForm from './field_form'
 type LoaderReturnType = Awaited<ReturnType<typeof loader>>
+type FormFieldType = NonNullable<
+	LoaderReturnType['form']
+>['steps'][number]['fields'][number]
 type FormType = NonNullable<LoaderReturnType['form']>
+
+function getRegistrationFormFieldProps({
+	eventConfig,
+	headerEventConfigProps,
+	form,
+	step,
+	field,
+	setEditField,
+	contrastingTextColor,
+}: {
+	eventConfig?: {textColor?: string; bgColor?: string} | null
+	headerEventConfigProps: {props: Record<string, any>}
+	form: {id: string}
+	step: {id: string}
+	field: FormFieldType
+	setEditField: (field: any) => void
+	contrastingTextColor?: string
+}) {
+	return {
+		id: field.id,
+		key: field.id,
+		inputProps: {
+			style: {
+				color: eventConfig?.textColor,
+				backgroundColor: eventConfig?.bgColor
+					? shiftHexColor(eventConfig.bgColor)
+					: '',
+				borderColor: eventConfig?.bgColor
+					? shiftHexColor(eventConfig.bgColor, 50)
+					: '',
+			},
+		},
+		labelProps: {
+			...headerEventConfigProps.props,
+		},
+		formId: form.id,
+		stepId: step.id,
+		field,
+		setEditField,
+		mode: 'edit' as const,
+		color: contrastingTextColor,
+	}
+}
 
 export default function RegistrationFormBuilder({
 	form,
@@ -69,6 +117,7 @@ export default function RegistrationFormBuilder({
 			coordinateGetter: sortableKeyboardCoordinates,
 		}),
 	)
+	const [activeId, setActiveId] = useState<string | null>(null)
 
 	const [currentTab, setCurrentTab] = useQueryState('tab')
 	const stepNumber = parseInt(currentTab?.split('_')[1] ?? '1')
@@ -153,7 +202,12 @@ export default function RegistrationFormBuilder({
 
 	const swapFieldsFetcher = useAsyncFetcher<typeof swapFieldsAction>()
 
+	const handleDragStart = (event: DragStartEvent) => {
+		setActiveId(event.active.id as string)
+	}
+
 	async function handleDragEnd(event: DragEndEvent) {
+		setActiveId(null)
 		const {active, over} = event
 
 		const formStep = form.steps.find(step => step.id === formStepId)
@@ -478,6 +532,7 @@ export default function RegistrationFormBuilder({
 								)}
 								<div className="flex flex-col gap-y-2 my-4 overflow-x-hidden">
 									<DndContext
+										onDragStart={handleDragStart}
 										sensors={sensors}
 										collisionDetection={closestCenter}
 										onDragEnd={handleDragEnd}
@@ -490,31 +545,36 @@ export default function RegistrationFormBuilder({
 												.sort((a, b) => a.order - b.order)
 												.map(field => (
 													<RegistrationFormField
-														id={field.id}
+														{...getRegistrationFormFieldProps({
+															eventConfig,
+															headerEventConfigProps,
+															form,
+															step,
+															field,
+															setEditField,
+															contrastingTextColor,
+														})}
 														key={field.id}
-														inputProps={{
-															style: {
-																color: eventConfig?.textColor,
-																backgroundColor: eventConfig?.bgColor
-																	? shiftHexColor(eventConfig.bgColor)
-																	: '',
-																borderColor: eventConfig?.bgColor
-																	? shiftHexColor(eventConfig.bgColor, 50)
-																	: '',
-															},
-														}}
-														labelProps={{
-															...headerEventConfigProps.props,
-														}}
-														formId={form.id}
-														stepId={step.id}
-														field={field}
-														setEditField={setEditField}
-														mode="edit"
-														color={contrastingTextColor}
 													/>
 												))}
 										</SortableContext>
+										<DragOverlay>
+											{activeId ? (
+												<RegistrationFormField
+													{...getRegistrationFormFieldProps({
+														eventConfig,
+														headerEventConfigProps,
+														form,
+														step,
+														field: step.fields.find(
+															field => field.id === activeId,
+														)!,
+														setEditField,
+														contrastingTextColor,
+													})}
+												/>
+											) : null}
+										</DragOverlay>
 									</DndContext>
 									{step.fields.length === 0 ? (
 										<div className="w-full p-2 border rounded-lg flex items-center justify-center">

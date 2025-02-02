@@ -90,7 +90,7 @@ export default function RegistrationFormField({
 	const csrf = useAuthenticityToken()
 	const deleteFieldFetcher = useAsyncFetcher<typeof deleteFieldAction>()
 
-	const {attributes, listeners, setNodeRef, transform, transition} =
+	const {attributes, listeners, setNodeRef, transform, transition, isDragging} =
 		useSortable({id: props.id as string})
 
 	const style = {
@@ -172,33 +172,51 @@ export default function RegistrationFormField({
 				</>
 			) : (
 				<>
-					<div className="flex items-center gap-x-3 h-9 w-full rounded-md border border-border bg-accent px-3 py-1 text-sm shadow-sm">
-						<div className="flex items-center gap-x-2">
-							<p>{field.label}</p>
-							{field.name !== field.label ? (
+					<div
+						className={cn(
+							'flex items-center gap-x-3 h-9 w-full rounded-md px-3 py-1 text-sm shadow-sm border',
+							isDragging
+								? 'bg-black/20 border-transparent'
+								: 'bg-accent border-border',
+						)}
+					>
+						{!isDragging ? (
+							<>
+								<div className="flex items-center gap-x-2">
+									<p>{field.label}</p>
+									{field.name !== field.label ? (
+										<Tooltip>
+											<TooltipTrigger>
+												<span className="text-gray-400 text-sm ml-1">
+													[{field.name}]
+												</span>
+											</TooltipTrigger>
+											<TooltipContent>CRM field name</TooltipContent>
+										</Tooltip>
+									) : null}
+								</div>
 								<Tooltip>
 									<TooltipTrigger>
-										<span className="text-gray-400 text-sm ml-1">
-											[{field.name}]
-										</span>
+										<Badge
+											size="sm"
+											className={cn(
+												'ml-2 py-0',
+												typeBadgeDecoratorProps.className,
+											)}
+										>
+											{typeBadgeDecoratorProps.label}
+										</Badge>
 									</TooltipTrigger>
-									<TooltipContent>CRM field name</TooltipContent>
+									<TooltipContent>Field type</TooltipContent>
 								</Tooltip>
-							) : null}
-						</div>
-						<Tooltip>
-							<TooltipTrigger>
-								<Badge
-									size="sm"
-									className={cn('ml-2 py-0', typeBadgeDecoratorProps.className)}
-								>
-									{typeBadgeDecoratorProps.label}
-								</Badge>
-							</TooltipTrigger>
-							<TooltipContent>Field type</TooltipContent>
-						</Tooltip>
+							</>
+						) : null}
 					</div>
-					<div className="flex items-center gap-x-2">
+					<div
+						className={cn('flex items-center gap-x-2', {
+							'opacity-0': isDragging,
+						})}
+					>
 						<Tooltip>
 							<TooltipTrigger>
 								<DropdownMenu>

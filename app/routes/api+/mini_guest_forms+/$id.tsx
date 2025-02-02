@@ -192,6 +192,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 											CustomFieldDataType.URL,
 											CustomFieldDataType.TEXT,
 											CustomFieldDataType.TEXTLARGE,
+											CustomFieldDataType.MULTICHOICE,
 											CustomFieldDataType.PHONE,
 									  ].includes(f.datatype)
 									? {

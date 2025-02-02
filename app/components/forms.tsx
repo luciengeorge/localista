@@ -626,9 +626,9 @@ export const SwitchField = forwardRef<HTMLInputElement, SwitchFieldProps>(
 		return (
 			<div className="flex flex-col gap-y-2 mb-6">
 				<input
+					{...inputProps}
 					ref={ref}
 					value={value ?? localValue}
-					{...inputProps}
 					type="hidden"
 				/>
 				{labelProps.children ? (
