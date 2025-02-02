@@ -19,7 +19,7 @@ jobs:
     name: Setup
     outputs:
       branch: ${{ steps.branch_name.outputs.current_branch }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     steps:
       - name: Get branch name
         id: branch_name
@@ -32,7 +32,7 @@ jobs:
       db_url_with_pooler: |
         ${{ steps.create_branch.outputs.db_url_with_pooler }}
     needs: setup
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     steps:
       - name: Create Neon Branch
         id: create_branch
@@ -78,7 +78,7 @@ jobs:
     name: Delete Neon Branch
     needs: [setup, checks]
     if: always()
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     steps:
       - name: Delete Neon Branch
         uses: neondatabase/delete-branch-action@v3
