@@ -446,6 +446,7 @@ model RegistrationForm {
   steps            FormStep[]
   redirectTo       String?
   submitButtonText String?
+  consentUrl       String?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now()) @updatedAt
@@ -573,6 +574,7 @@ model Guest {
   reviewedBy   User?        @relation(fields: [reviewedById], references: [id], onDelete: Cascade, onUpdate: Cascade)
   reviewedAt   DateTime?
   reviewStatus ReviewStatus @default(PENDING)
+  consentedToRegistrationPoliciesAt DateTime?
 
   communications      Communication[]
   conversations       GuestConversation[]

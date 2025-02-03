@@ -1,0 +1,55 @@
+import {invariantResponse} from '@epic-web/invariant'
+import {data, type ActionFunctionArgs} from '@remix-run/node'
+import {requireUser} from '~/utils/auth.server'
+import {createToastHeaders} from '~/utils/cookies/toast.server'
+import {prisma} from '~/utils/db.server'
+import {validatePostRequest} from '~/utils/forms.server'
+
+export async function action({request, params}: ActionFunctionArgs) {
+	const {
+		client: {id: clientId},
+	} = await requireUser(request)
+	const {id: registrationFormId} = params
+	invariantResponse(registrationFormId, 'Registration form ID is required', {
+		status: 400,
+	})
+	await validatePostRequest(request)
+
+	await prisma.registrationForm
+		.update({
+			where: {
+				id: registrationFormId,
+				event: {clientId},
+			},
+			data: {
+				consentUrl: null,
+			},
+		})
+		.catch(async err => {
+			throw data(
+				{
+					status: 'error',
+					result: err.message,
+				} as const,
+				{
+					headers: await createToastHeaders({
+						status: 'error',
+						description: 'Failed to remove consent url',
+					}),
+				},
+			)
+		})
+
+	return data(
+		{
+			status: 'success',
+			result: 'Consent url removed successfully',
+		} as const,
+		{
+			headers: await createToastHeaders({
+				status: 'success',
+				description: 'Consent url removed successfully',
+			}),
+		},
+	)
+}

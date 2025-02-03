@@ -22,7 +22,7 @@ import {
 	redirect,
 	type TypedResponse,
 } from '@remix-run/node'
-import {useActionData, useLoaderData} from '@remix-run/react'
+import {Link, useActionData, useLoaderData} from '@remix-run/react'
 import {RegionEU, RegionUS, TrackClient} from 'customerio-node'
 import {isAfter} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
@@ -33,6 +33,7 @@ import {useEffect} from 'react'
 import {z, type ZodTypeAny} from 'zod'
 import coverAssetUrl from '~/assets/images/cover.png?url'
 import BackLink from '~/components/backlink'
+import {Checkbox} from '~/components/checkbox'
 import {
 	HARMONY_HOME_CLIENT_ID,
 	HARMONY_HOME_TEST_EVENT_ID,
@@ -42,6 +43,7 @@ import {Form} from '~/components/forms'
 import {H1} from '~/components/h1'
 import ArticleContainer from '~/components/ui/article_container'
 import {Button} from '~/components/ui/button'
+import {Label} from '~/components/ui/label'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {ContactFormSchema} from '~/routes/contacts+/__contact_form'
 import {setAppsignalError} from '~/utils/appsignal.server'
@@ -262,6 +264,7 @@ function generateDynamicSchema(
 		customFields: z.array(CustomFieldFormFieldSchema),
 		token: z.string().optional(),
 		rsvp: z.nativeEnum(Rsvp),
+		consent: z.boolean().optional(),
 	})
 }
 
@@ -621,6 +624,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 				data: {
 					rsvp: data.rsvp,
 					rsvpedAt: new Date(),
+					consentedToRegistrationPoliciesAt: data.consent ? new Date() : null,
 				},
 			})
 
@@ -737,6 +741,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 				rsvp: data.rsvp,
 				channel: Channel.EMAIL,
 				rsvpedAt: new Date(),
+				consentedToRegistrationPoliciesAt: data.consent ? new Date() : null,
 			},
 			select: {id: true, token: true},
 		})
@@ -967,6 +972,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 					id: true,
 					submitButtonText: true,
 					redirectTo: true,
+					consentUrl: true,
 					steps: {
 						select: {
 							id: true,
@@ -1046,15 +1052,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		locale,
 		customFields,
 	}
-
-	// return await getData({
-	// 	headers: [
-	// 		{
-	// 			'Set-cookie':
-	// 				await registrationStorage.commitSession(registrationSession),
-	// 		},
-	// 	],
-	// })
 }
 
 export default function Register() {
@@ -1290,42 +1287,70 @@ export default function Register() {
 									Next step
 								</Button>
 							) : step.number === form.steps.length ? (
-								<div className="flex flex-col sm:flex-row sm:items-center gap-2">
-									<Button
-										type="submit"
-										disabled={registered}
-										className={cn(
-											buttonEventConfigProps.className,
-											'flex-1 sm:order-2',
-											{'opacity-50': registered},
-										)}
-										{...{
-											...buttonEventConfigProps.props,
-											style: {
-												...buttonEventConfigProps.props.style,
-												color: eventConfig?.btnColor
-													? getContrastingColor(eventConfig.btnColor)
-													: '',
-											},
-										}}
-									>
-										{registered
-											? 'Already registered 😉'
-											: (form.submitButtonText ?? 'Submit')}
-									</Button>
-									{form.steps.length > 1 ? (
+								<>
+									{form.consentUrl ? (
+										<div className="mb-4">
+											<Label {...headerEventConfigProps.props}>
+												Terms and conditions
+											</Label>
+											<div className="flex items-center gap-x-2 mt-2">
+												<Checkbox
+													required
+													{...getInputProps(conformFields.consent, {
+														type: 'hidden',
+													})}
+													type="button"
+												/>
+												<p className="text-sm">
+													By checking the box you agree to the{' '}
+													<Link
+														to={form.consentUrl}
+														target="_blank"
+														className="text-primary hover:opacity-75"
+													>
+														terms and conditions
+													</Link>
+												</p>
+											</div>
+										</div>
+									) : null}
+									<div className="flex flex-col sm:flex-row sm:items-center gap-2">
 										<Button
-											type="button"
-											variant="default"
-											className="flex-1"
-											onClick={() => {
-												setFormStepNumber((formStepNumber ?? 1) - 1)
+											type="submit"
+											disabled={registered}
+											className={cn(
+												buttonEventConfigProps.className,
+												'flex-1 sm:order-2',
+												{'opacity-50': registered},
+											)}
+											{...{
+												...buttonEventConfigProps.props,
+												style: {
+													...buttonEventConfigProps.props.style,
+													color: eventConfig?.btnColor
+														? getContrastingColor(eventConfig.btnColor)
+														: '',
+												},
 											}}
 										>
-											Previous step
+											{registered
+												? 'Already registered 😉'
+												: (form.submitButtonText ?? 'Submit')}
 										</Button>
-									) : null}
-								</div>
+										{form.steps.length > 1 ? (
+											<Button
+												type="button"
+												variant="default"
+												className="flex-1"
+												onClick={() => {
+													setFormStepNumber((formStepNumber ?? 1) - 1)
+												}}
+											>
+												Previous step
+											</Button>
+										) : null}
+									</div>
+								</>
 							) : null}
 						</div>
 					</div>

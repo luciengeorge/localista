@@ -124,6 +124,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 					id: true,
 					submitButtonText: true,
 					redirectTo: true,
+					consentUrl: true,
 					steps: {
 						select: {
 							id: true,
