@@ -165,7 +165,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 									: undefined,
 							value: value as number | undefined,
 						}
-					: f.datatype === CustomFieldDataType.SELECT
+					: f.datatype === CustomFieldDataType.SELECT ||
+						  f.datatype === CustomFieldDataType.MULTICHOICE
 						? {
 								datatype: f.datatype,
 								possibleValues:
@@ -192,7 +193,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 											CustomFieldDataType.URL,
 											CustomFieldDataType.TEXT,
 											CustomFieldDataType.TEXTLARGE,
-											CustomFieldDataType.MULTICHOICE,
 											CustomFieldDataType.PHONE,
 									  ].includes(f.datatype)
 									? {
