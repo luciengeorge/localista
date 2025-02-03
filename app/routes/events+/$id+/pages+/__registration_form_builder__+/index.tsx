@@ -1,11 +1,13 @@
 import {
 	closestCenter,
 	DndContext,
-	type DragEndEvent,
+	DragOverlay,
 	KeyboardSensor,
 	PointerSensor,
 	useSensor,
 	useSensors,
+	type DragEndEvent,
+	type DragStartEvent,
 } from '@dnd-kit/core'
 import {
 	SortableContext,
@@ -13,13 +15,17 @@ import {
 	verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
 import {
+	Agreement03Icon,
 	Cancel01Icon,
 	Delete02Icon,
 	LockedIcon,
 	MinusSignIcon,
 	PencilEdit01Icon,
 	PlusSignIcon,
+	SquareArrowUpRightIcon,
 } from '@hugeicons/react'
+import {FieldType, type CustomField} from '@prisma/client'
+import {Link} from '@remix-run/react'
 import {useQueryState} from 'nuqs'
 import {useEffect, useRef, useState} from 'react'
 import {
@@ -29,6 +35,7 @@ import {
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
 import {ConfirmDialog} from '~/components/confirm_dialog'
+import {CustomFieldFormDialog} from '~/components/custom_field_form_dialog'
 import {Field} from '~/components/forms'
 import {H1} from '~/components/h1'
 import {Spinner} from '~/components/spinner'
@@ -38,6 +45,8 @@ import {Dialog, DialogContent, DialogTitle} from '~/components/ui/dialog'
 import {Tabs, TabsContent} from '~/components/ui/tabs'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
+import {type action as updateConsentAction} from '~/routes/api+/registration_forms+/$id.consent.edit.tsx'
+import {type action as deleteConsentAction} from '~/routes/api+/registration_forms+/$id.consent.tsx'
 import {type action as updateStepAction} from '~/routes/api+/registration_forms+/$id.steps+/$stepId.edit.tsx'
 import {type action as swapFieldsAction} from '~/routes/api+/registration_forms+/$id.steps+/$stepId.swap_fields'
 import {type action as deleteStepAction} from '~/routes/api+/registration_forms+/$id.steps+/$stepId.tsx'
@@ -50,14 +59,62 @@ import {type loader} from '../route'
 import RegistrationFormField from './field'
 import FieldForm from './field_form'
 type LoaderReturnType = Awaited<ReturnType<typeof loader>>
+type FormFieldType = NonNullable<
+	LoaderReturnType['form']
+>['steps'][number]['fields'][number]
 type FormType = NonNullable<LoaderReturnType['form']>
+
+function getRegistrationFormFieldProps({
+	eventConfig,
+	headerEventConfigProps,
+	form,
+	step,
+	field,
+	setEditField,
+	contrastingTextColor,
+}: {
+	eventConfig?: {textColor?: string; bgColor?: string} | null
+	headerEventConfigProps: {props: Record<string, any>}
+	form: {id: string}
+	step: {id: string}
+	field: FormFieldType
+	setEditField: (field: any) => void
+	contrastingTextColor?: string
+}) {
+	return {
+		id: field.id,
+		key: field.id,
+		inputProps: {
+			style: {
+				color: eventConfig?.textColor,
+				backgroundColor: eventConfig?.bgColor
+					? shiftHexColor(eventConfig.bgColor)
+					: '',
+				borderColor: eventConfig?.bgColor
+					? shiftHexColor(eventConfig.bgColor, 50)
+					: '',
+			},
+		},
+		labelProps: {
+			...headerEventConfigProps.props,
+		},
+		formId: form.id,
+		stepId: step.id,
+		field,
+		setEditField,
+		mode: 'edit' as const,
+		color: contrastingTextColor,
+	}
+}
 
 export default function RegistrationFormBuilder({
 	form,
 	eventConfig,
+	customFields,
 }: {
 	form: FormType
 	eventConfig?: PreviewEventConfig | null
+	customFields: CustomField[]
 }) {
 	const sensors = useSensors(
 		useSensor(PointerSensor),
@@ -65,6 +122,7 @@ export default function RegistrationFormBuilder({
 			coordinateGetter: sortableKeyboardCoordinates,
 		}),
 	)
+	const [activeId, setActiveId] = useState<string | null>(null)
 
 	const [currentTab, setCurrentTab] = useQueryState('tab')
 	const stepNumber = parseInt(currentTab?.split('_')[1] ?? '1')
@@ -72,6 +130,12 @@ export default function RegistrationFormBuilder({
 
 	const [editField, setEditField] = useState<string | null>(null)
 	const formFields = form.steps.flatMap(step => step.fields)
+
+	const [newCustomFieldDialogOpen, setNewCustomFieldDialogOpen] =
+		useState(false)
+	const [suggestedCustomFieldId, setSuggestedCustomFieldId] = useState<
+		string | undefined
+	>(undefined)
 
 	async function setFormStep(step: number | null) {
 		setCurrentTab(step ? `step_${step}` : null)
@@ -95,6 +159,33 @@ export default function RegistrationFormBuilder({
 			if (data?.status === 'success') {
 				setUpdateFormOpen(false)
 			}
+		}
+	}
+
+	const [updateConsentOpen, setUpdateConsentOpen] = useState(false)
+	const updateConsentFetcher = useAsyncFetcher<typeof updateConsentAction>()
+	const updateConsentFormRef = useRef<HTMLFormElement | null>(null)
+	async function updateConsent() {
+		if (updateConsentFetcher.state === 'idle' && updateConsentFormRef.current) {
+			const data = await updateConsentFetcher.submit(
+				updateConsentFormRef.current,
+			)
+			if (data?.status === 'success') {
+				setUpdateConsentOpen(false)
+			}
+		}
+	}
+
+	const deleteConsentFetcher = useAsyncFetcher<typeof deleteConsentAction>()
+	async function deleteConsent() {
+		if (deleteConsentFetcher.state === 'idle') {
+			await deleteStepFetcher.submit(
+				{csrf},
+				{
+					action: `/api/registration_forms/${form.id}/consent`,
+					method: 'POST',
+				},
+			)
 		}
 	}
 
@@ -143,7 +234,12 @@ export default function RegistrationFormBuilder({
 
 	const swapFieldsFetcher = useAsyncFetcher<typeof swapFieldsAction>()
 
+	const handleDragStart = (event: DragStartEvent) => {
+		setActiveId(event.active.id as string)
+	}
+
 	async function handleDragEnd(event: DragEndEvent) {
+		setActiveId(null)
 		const {active, over} = event
 
 		const formStep = form.steps.find(step => step.id === formStepId)
@@ -438,7 +534,7 @@ export default function RegistrationFormBuilder({
 								) : (
 									<div className="flex items-center gap-x-3">
 										<p
-											className="text-lg text-muted-foreground font-unbounded"
+											className="text-lg text-muted-foreground font-unbounded opacity-25"
 											{...titleEventConfigProps.props}
 										>
 											Sub-Title
@@ -468,6 +564,7 @@ export default function RegistrationFormBuilder({
 								)}
 								<div className="flex flex-col gap-y-2 my-4 overflow-x-hidden">
 									<DndContext
+										onDragStart={handleDragStart}
 										sensors={sensors}
 										collisionDetection={closestCenter}
 										onDragEnd={handleDragEnd}
@@ -480,31 +577,36 @@ export default function RegistrationFormBuilder({
 												.sort((a, b) => a.order - b.order)
 												.map(field => (
 													<RegistrationFormField
-														id={field.id}
+														{...getRegistrationFormFieldProps({
+															eventConfig,
+															headerEventConfigProps,
+															form,
+															step,
+															field,
+															setEditField,
+															contrastingTextColor,
+														})}
 														key={field.id}
-														inputProps={{
-															style: {
-																color: eventConfig?.textColor,
-																backgroundColor: eventConfig?.bgColor
-																	? shiftHexColor(eventConfig.bgColor)
-																	: '',
-																borderColor: eventConfig?.bgColor
-																	? shiftHexColor(eventConfig.bgColor, 50)
-																	: '',
-															},
-														}}
-														labelProps={{
-															...headerEventConfigProps.props,
-														}}
-														formId={form.id}
-														stepId={step.id}
-														field={field}
-														setEditField={setEditField}
-														mode="edit"
-														color={contrastingTextColor}
 													/>
 												))}
 										</SortableContext>
+										<DragOverlay>
+											{activeId ? (
+												<RegistrationFormField
+													{...getRegistrationFormFieldProps({
+														eventConfig,
+														headerEventConfigProps,
+														form,
+														step,
+														field: step.fields.find(
+															field => field.id === activeId,
+														)!,
+														setEditField,
+														contrastingTextColor,
+													})}
+												/>
+											) : null}
+										</DragOverlay>
 									</DndContext>
 									{step.fields.length === 0 ? (
 										<div className="w-full p-2 border rounded-lg flex items-center justify-center">
@@ -514,73 +616,148 @@ export default function RegistrationFormBuilder({
 										</div>
 									) : null}
 									{step.number === form.steps.length ? (
-										<div className="w-full flex items-center gap-x-3">
-											<Tooltip>
-												<TooltipTrigger className="cursor-default w-full">
-													<Button
-														type="button"
-														className={cn(
-															buttonEventConfigProps.className,
-															'w-full',
+										<>
+											<div className="w-full flex items-center gap-x-3">
+												<div className="flex items-center gap-x-3 h-9 w-full rounded-md px-3 py-1 text-sm shadow-sm bg-accent border">
+													<div className="flex items-center gap-x-2">
+														<p className="flex items-center gap-x-1 font-semibold">
+															<Agreement03Icon className="size-4" />
+															Consent Agreement{' '}
+														</p>
+														{form.consentUrl ? (
+															<Tooltip>
+																<TooltipTrigger>
+																	<Link to={form.consentUrl} target="_blank">
+																		<SquareArrowUpRightIcon className="size-4" />
+																	</Link>
+																</TooltipTrigger>
+																<TooltipContent>
+																	View consent url
+																</TooltipContent>
+															</Tooltip>
+														) : (
+															<p className="!text-xs">(None added)</p>
 														)}
-														disabled={true}
-														{...{
-															...buttonEventConfigProps.props,
-															style: {
-																...buttonEventConfigProps.props.style,
-																color: eventConfig?.btnColor
-																	? getContrastingColor(eventConfig.btnColor)
-																	: '',
-															},
-														}}
+													</div>
+												</div>
+												<div className="flex items-center gap-x-2">
+													<Tooltip>
+														<TooltipTrigger>
+															<Button
+																type="button"
+																variant="link"
+																size="icon"
+																className="hover:bg-secondary-100"
+																onClick={() => setUpdateConsentOpen(true)}
+															>
+																<span className="sr-only">
+																	{form.consentUrl ? 'Change' : 'Add'} consent
+																	url
+																</span>
+																{form.consentUrl ? (
+																	<PencilEdit01Icon className="size-4" />
+																) : (
+																	<PlusSignIcon className="size-4" />
+																)}
+															</Button>
+														</TooltipTrigger>
+														<TooltipContent>
+															{form.consentUrl ? 'Change' : 'Add'} consent url
+														</TooltipContent>
+													</Tooltip>
+													<div
+														className={cn({
+															'opacity-0 pointer-events-none touch-none':
+																!form.consentUrl,
+														})}
 													>
-														{form.submitButtonText ?? 'Submit'}
-													</Button>
-												</TooltipTrigger>
-												<TooltipContent>
-													This a preview, the button does nothing
-												</TooltipContent>
-											</Tooltip>
-
-											<div className="flex items-center gap-x-2">
-												<Tooltip>
-													<TooltipTrigger>
-														<Button
-															type="button"
-															variant="link"
-															size="icon"
-															className="hover:bg-secondary-100"
-															onClick={() => setUpdateFormOpen(true)}
-														>
-															<span className="sr-only">
-																Change submit button text
-															</span>
-															<PencilEdit01Icon className="size-4" />
-														</Button>
-													</TooltipTrigger>
-													<TooltipContent>
-														Change submit button text
-													</TooltipContent>
-												</Tooltip>
-												<Tooltip>
-													<TooltipTrigger>
-														<Button
-															type="button"
-															variant="ghost"
-															className="hover:bg-secondary-100"
-															size="icon"
-															disabled={true}
-														>
-															<span className="sr-only">Move is locked</span>
-															<LockedIcon className="size-4" />
-														</Button>
-													</TooltipTrigger>
-													<TooltipContent>
-														Can't reposition the submit button
-													</TooltipContent>
-												</Tooltip>
+														<Tooltip>
+															<TooltipTrigger>
+																<Button
+																	type="button"
+																	variant="ghost-destructive"
+																	size="icon"
+																	className="hover:bg-destructive-100"
+																	onClick={() => deleteConsent()}
+																>
+																	<span className="sr-only">
+																		Remove consent url
+																	</span>
+																	<MinusSignIcon className="size-4" />
+																</Button>
+															</TooltipTrigger>
+															<TooltipContent>
+																Remove consent url
+															</TooltipContent>
+														</Tooltip>
+													</div>
+												</div>
 											</div>
-										</div>
+											<div className="w-full flex items-center gap-x-3">
+												<Tooltip>
+													<TooltipTrigger className="cursor-default w-full">
+														<Button
+															type="button"
+															className={cn(
+																buttonEventConfigProps.className,
+																'w-full',
+															)}
+															{...{
+																...buttonEventConfigProps.props,
+																style: {
+																	...buttonEventConfigProps.props.style,
+																	color: eventConfig?.btnColor
+																		? getContrastingColor(eventConfig.btnColor)
+																		: '',
+																},
+															}}
+														>
+															{form.submitButtonText ?? 'Submit'}
+														</Button>
+													</TooltipTrigger>
+													<TooltipContent>This a preview button</TooltipContent>
+												</Tooltip>
+
+												<div className="flex items-center gap-x-2">
+													<Tooltip>
+														<TooltipTrigger>
+															<Button
+																type="button"
+																variant="link"
+																size="icon"
+																className="hover:bg-secondary-100"
+																onClick={() => setUpdateFormOpen(true)}
+															>
+																<span className="sr-only">
+																	Change submit button text
+																</span>
+																<PencilEdit01Icon className="size-4" />
+															</Button>
+														</TooltipTrigger>
+														<TooltipContent>
+															Change submit button text
+														</TooltipContent>
+													</Tooltip>
+													<Tooltip>
+														<TooltipTrigger>
+															<Button
+																type="button"
+																variant="ghost"
+																className="hover:bg-secondary-100"
+																size="icon"
+																disabled={true}
+															>
+																<span className="sr-only">Move is locked</span>
+																<LockedIcon className="size-4" />
+															</Button>
+														</TooltipTrigger>
+														<TooltipContent>
+															Can't reposition the submit button
+														</TooltipContent>
+													</Tooltip>
+												</div>
+											</div>
+										</>
 									) : null}
 									<Button
 										type="button"
@@ -588,23 +765,37 @@ export default function RegistrationFormBuilder({
 										className="w-full mt-2"
 										onClick={() => setCreateFieldOpen(true)}
 									>
+										Add Question
 										<PlusSignIcon className="size-4 group-hover:text-primary transition-colors" />
-										Add Field
 									</Button>
 								</div>
 							</TabsContent>
 						</>
 					))}
+					<CustomFieldFormDialog
+						open={newCustomFieldDialogOpen}
+						setOpen={setNewCustomFieldDialogOpen}
+						onCancelSubmit={customFieldId => {
+							setSuggestedCustomFieldId(customFieldId)
+							setCreateFieldOpen(true)
+						}}
+					/>
 					<FieldForm
 						open={createFieldOpen || editField !== null}
 						setOpen={open => {
 							setCreateFieldOpen(open)
 							if (!open) setEditField(null)
 						}}
+						suggestedCustomFieldId={suggestedCustomFieldId}
 						formId={form.id}
 						formStepId={formStepId}
-						existingFieldNames={formFields.map(field => field.name)}
+						customFields={customFields}
+						existingCustomFieldIds={formFields
+							.filter(f => f.type === FieldType.CONTACTCUSTOM)
+							.map(field => field.customFieldId!)}
+						existingCoreFieldNames={formFields.map(field => field.name)}
 						field={formFields.find(field => field.id === editField)}
+						openNewcustomFieldForm={() => setNewCustomFieldDialogOpen(true)}
 					/>
 					<Dialog open={updateFormOpen} onOpenChange={setUpdateFormOpen}>
 						<DialogContent>
@@ -634,6 +825,36 @@ export default function RegistrationFormBuilder({
 									Save <Spinner active={isLoading} className="size-4" />
 								</Button>
 							</updateFormFetcher.Form>
+						</DialogContent>
+					</Dialog>
+					<Dialog open={updateConsentOpen} onOpenChange={setUpdateConsentOpen}>
+						<DialogContent>
+							<DialogTitle>
+								{form.consentUrl ? 'Update' : 'Add'} Consent Url
+							</DialogTitle>
+							<updateConsentFetcher.Form
+								ref={updateConsentFormRef}
+								action={`/api/registration_forms/${form.id}/consent/edit`}
+								method="POST"
+							>
+								<AuthenticityTokenInput />
+								<HoneypotInputs />
+								<Field
+									labelProps={{children: 'Consent Url'}}
+									inputProps={{
+										name: 'consentUrl',
+										defaultValue: form.consentUrl ?? '',
+									}}
+								/>
+								<Button
+									type="button"
+									disabled={isPending}
+									onClick={updateConsent}
+								>
+									{form.consentUrl ? 'Save' : 'Add'}{' '}
+									<Spinner active={isLoading} className="size-4" />
+								</Button>
+							</updateConsentFetcher.Form>
 						</DialogContent>
 					</Dialog>
 				</ArticleContainer>

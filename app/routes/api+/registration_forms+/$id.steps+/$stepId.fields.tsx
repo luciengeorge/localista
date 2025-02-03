@@ -1,6 +1,6 @@
 import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
-import {FieldType} from '@prisma/client'
+import {CustomFieldDataType, FieldType} from '@prisma/client'
 import {data, type ActionFunctionArgs} from '@remix-run/node'
 import {string, z} from 'zod'
 import {requireUser} from '~/utils/auth.server'
@@ -9,13 +9,23 @@ import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {getData} from '~/utils/response.server'
 
-export const FormFieldSchema = z.object({
+export const FieldSchema = z.object({
 	name: string(),
 	type: z.nativeEnum(FieldType),
 	label: z.string(),
 	placeholder: z.string().optional(),
-	required: z.string().transform(val => val === 'on'),
-	labelHidden: z.string().transform(val => val === 'on'),
+	customFieldId: z.string().optional(),
+	customFieldType: z.nativeEnum(CustomFieldDataType).optional(),
+	required: z
+		.union([z.literal('on'), z.literal('off')])
+		.default('off')
+		.transform(value => value === 'on')
+		.pipe(z.boolean()), // Ensures type is strictly boolean
+	labelHidden: z
+		.union([z.literal('on'), z.literal('off')])
+		.default('off')
+		.transform(value => value === 'on')
+		.pipe(z.boolean()),
 })
 
 export async function action({request, params}: ActionFunctionArgs) {
@@ -50,15 +60,16 @@ export async function action({request, params}: ActionFunctionArgs) {
 		invariantResponse(step, 'Form step not found', {
 			status: 404,
 		})
-		const submission = parseWithZod(formData, {schema: FormFieldSchema})
+		const submission = parseWithZod(formData, {schema: FieldSchema})
 
-		if (submission.status !== 'success')
+		if (submission.status !== 'success') {
 			return await getData({
 				status: 'error',
 				statusCode: 400,
 				result: submission.reply(),
 				toast: {description: 'Invalid form data'},
 			})
+		}
 
 		const order = step.fields.length + 1
 

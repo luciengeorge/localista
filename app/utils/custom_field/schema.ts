@@ -18,6 +18,11 @@ export const CustomFieldFormDataSchema = z.union(
 			possibleValues: z.array(CustomFieldPossibleValueSchema),
 		}),
 		z.object({
+			datatype: z.literal(CustomFieldDataType.MULTICHOICE),
+			value: z.string().optional(),
+			possibleValues: z.array(CustomFieldPossibleValueSchema),
+		}),
+		z.object({
 			datatype: z.literal(CustomFieldDataType.DATETIME),
 			value: z.string().optional(),
 		}),
@@ -36,6 +41,7 @@ export const CustomFieldFormDataSchema = z.union(
 		z.object({
 			datatype: z
 				.literal(CustomFieldDataType.TEXT)
+				.or(z.literal(CustomFieldDataType.TEXTLARGE))
 				.or(z.literal(CustomFieldDataType.PHONE)),
 			value: z.string().optional(),
 		}),
@@ -89,7 +95,7 @@ export const CustomFieldMoneySchema = z.object({
 	currency: z.string().optional(),
 })
 
-export const CustomFieldSelectSchema = z.object({
+export const CustomFieldSelectMultiChoiceSchema = z.object({
 	value: z.string().optional(),
 	possibleValues: z.array(CustomFieldPossibleValueSchema),
 })

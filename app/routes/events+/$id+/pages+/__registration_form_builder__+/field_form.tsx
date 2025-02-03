@@ -2,7 +2,7 @@ import {InformationCircleIcon} from '@hugeicons/react'
 import {useEffect, useRef} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
-import {ErrorList, Field, SwitchField} from '~/components/forms'
+import {Field, SwitchField} from '~/components/forms'
 import {Button} from '~/components/ui/button'
 import {Dialog, DialogContent, DialogTitle} from '~/components/ui/dialog'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
@@ -15,17 +15,16 @@ import {
 	useInputControl,
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {FieldType} from '@prisma/client'
-import {Label} from '~/components/ui/label'
 import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from '~/components/ui/select'
+	type CustomField,
+	type CustomFieldDataType,
+	FieldType,
+} from '@prisma/client'
+import ComboBoxInput from '~/components/ui/combobox_input'
 import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
-import {FormFieldSchema} from '~/routes/api+/registration_forms+/$id.steps+/$stepId.fields'
+import {FieldSchema} from '~/routes/api+/registration_forms+/$id.steps+/$stepId.fields'
+import {getCoreFieldDecoratorProps} from '~/utils/contacts/contacts'
+import {getCustomFieldTypeDecoratorProps} from '~/utils/custom_field/custom_field'
 import {cn} from '~/utils/misc'
 import {type loader} from '../route'
 
@@ -37,26 +36,35 @@ type FormFieldType = NonNullable<
 export default function FieldForm({
 	open,
 	setOpen,
-	existingFieldNames,
+	existingCoreFieldNames,
+	existingCustomFieldIds,
+	customFields,
 	formId,
 	formStepId,
 	field,
+	suggestedCustomFieldId,
+	openNewcustomFieldForm,
 }: {
 	open: boolean
 	setOpen: (open: boolean) => void
-	existingFieldNames: string[]
+	existingCoreFieldNames: string[]
+	existingCustomFieldIds: string[]
+	customFields: CustomField[]
 	formId: string
 	formStepId: string
 	field?: FormFieldType
+	suggestedCustomFieldId?: string
+	openNewcustomFieldForm?: () => void
 }) {
 	type ContactField = {
 		name: string
 		label: string
 		placeholder: string
 		type: FieldType
+		customFieldType?: CustomFieldDataType
+		customFieldId?: string
 	}
 
-	// ? TODO move to a content file
 	const contactFields: ContactField[] = [
 		{
 			name: 'firstName',
@@ -102,13 +110,24 @@ export default function FieldForm({
 		},
 	]
 
-	const availableContactFields = contactFields.filter(
-		field => !existingFieldNames.includes(field.name),
-	)
+	const allContactFields = [
+		...contactFields,
+		...customFields.map(cf => ({
+			name: cf.name,
+			label: cf.label,
+			placeholder: `Enter your ${cf.label}`,
+			type: FieldType.CONTACTCUSTOM,
+			customFieldType: cf.datatype,
+			customFieldId: cf.id,
+		})),
+	]
+	const lockedContactFieldNames = allContactFields
+		.filter(f => existingCoreFieldNames.includes(f.name))
+		.map(f => f.name)
 
 	const [fieldForm, fieldFormFields] = useForm({
 		id: `new-field-form`,
-		constraint: getZodConstraint(FormFieldSchema),
+		constraint: getZodConstraint(FieldSchema),
 		defaultValue: {
 			name: field?.name || '',
 			type: field?.type || FieldType.CONTACT,
@@ -116,10 +135,12 @@ export default function FieldForm({
 			required: field?.required ? 'on' : 'off',
 			labelHidden: field?.labelHidden ? 'on' : 'off',
 			placeholder: field?.placeholder || '',
+			customFieldId: field?.customFieldId,
+			customFieldType: field?.customFieldType,
 		},
 		onValidate({formData}) {
 			return parseWithZod(formData, {
-				schema: FormFieldSchema,
+				schema: FieldSchema,
 			})
 		},
 	})
@@ -130,6 +151,10 @@ export default function FieldForm({
 	const placeholderControl = useInputControl(fieldFormFields.placeholder)
 	const requiredControl = useInputControl(fieldFormFields.required)
 	const labelHiddenControl = useInputControl(fieldFormFields.labelHidden)
+	const customFieldIdControl = useInputControl(fieldFormFields.customFieldId)
+	const customFieldTypeControl = useInputControl(
+		fieldFormFields.customFieldType,
+	)
 
 	useEffect(() => {
 		if (field) {
@@ -142,6 +167,22 @@ export default function FieldForm({
 		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [field])
+
+	useEffect(() => {
+		if (suggestedCustomFieldId) {
+			const matchedCustomField = customFields.find(
+				cf => cf.id === suggestedCustomFieldId,
+			)
+			if (matchedCustomField) {
+				nameControl.change(matchedCustomField.name)
+				labelControl.change(matchedCustomField.label)
+				customFieldIdControl.change(matchedCustomField.id)
+				customFieldTypeControl.change(matchedCustomField.datatype)
+				typeControl.change(FieldType.CONTACTCUSTOM)
+			}
+		}
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [suggestedCustomFieldId])
 
 	const createEditFieldFetcher = useAsyncFetcher<typeof createStepAction>()
 	const createEditFormRef = useRef<HTMLFormElement | null>(null)
@@ -159,9 +200,9 @@ export default function FieldForm({
 	return (
 		<Dialog open={open} onOpenChange={setOpen}>
 			<DialogContent
-				aria-description={`${field ? 'Edit ' : 'Add '} field form`}
+				aria-description={`${field ? 'Edit ' : 'Add '} question form`}
 			>
-				<DialogTitle>{field ? 'Edit ' : 'Add a new '} field</DialogTitle>
+				<DialogTitle>{field ? 'Edit ' : 'Add a '} question</DialogTitle>
 				<createEditFieldFetcher.Form
 					ref={createEditFormRef}
 					action={`/api/registration_forms/${formId}/steps/${formStepId}/fields${field ? `/${field.id}/edit` : ''}`}
@@ -172,58 +213,72 @@ export default function FieldForm({
 					<HoneypotInputs />
 					<div className={cn({hidden: field})}>
 						<input
-							value={nameControl.value}
-							{...getInputProps(fieldFormFields.name, {type: 'hidden'})}
-						/>
-						<input
 							value={typeControl.value}
 							{...getInputProps(fieldFormFields.type, {type: 'hidden'})}
 						/>
-						<div className="mb-4">
-							<Label htmlFor="name">Field</Label>
-							<div className="mt-2">
-								<Select
-									value={nameControl.value}
-									defaultValue={nameControl.value}
-									onValueChange={newValue => {
-										const contactField = contactFields.find(
-											field => field.name === newValue,
-										)
-										if (contactField) {
-											nameControl.change(newValue)
-											labelControl.change(
-												contactFields.find(field => field.name === newValue)!
-													.label,
-											)
-											placeholderControl.change(
-												contactFields.find(field => field.name === newValue)!
-													.placeholder,
-											)
-											labelHiddenControl.change('off')
-										}
+						<input
+							value={customFieldIdControl.value}
+							{...getInputProps(fieldFormFields.customFieldId, {
+								type: 'hidden',
+							})}
+						/>
+						<input
+							value={customFieldTypeControl.value}
+							{...getInputProps(fieldFormFields.customFieldType, {
+								type: 'hidden',
+							})}
+						/>
+						<ComboBoxInput
+							label="Field"
+							placeholder="Select a field"
+							searchPlaceholder="Search for a field from your CRM"
+							value={
+								allContactFields.find(f => f.name === nameControl.value)?.label
+							}
+							onValueChange={newLabel => {
+								nameControl.change(
+									allContactFields.find(f => f.label === newLabel)?.name,
+								)
+								labelControl.change(newLabel)
+								const matchedCustomField = allContactFields.find(
+									f =>
+										f.label === newLabel && f.type === FieldType.CONTACTCUSTOM,
+								)
+								if (matchedCustomField) {
+									customFieldIdControl.change(matchedCustomField.customFieldId)
+									customFieldTypeControl.change(
+										matchedCustomField.customFieldType,
+									)
+									typeControl.change(FieldType.CONTACTCUSTOM)
+								}
+							}}
+							options={allContactFields.map(f => ({
+								value: f.label,
+								group:
+									f.type === FieldType.CONTACTCUSTOM ? 'Your fields' : 'Core',
+								badge: f.customFieldType
+									? getCustomFieldTypeDecoratorProps(f.customFieldType)
+									: getCoreFieldDecoratorProps(f.name),
+								locked: lockedContactFieldNames.includes(f.name),
+							}))}
+							optionNoun="field"
+							inputProps={getInputProps(fieldFormFields.name, {type: 'hidden'})}
+						/>
+						{openNewcustomFieldForm ? (
+							<p className="mb-4 -mt-4">
+								Can't find a field that works?{' '}
+								<button
+									type="button"
+									className="text-primary hover:opacity-75"
+									onClick={() => {
+										openNewcustomFieldForm()
+										setOpen(false)
 									}}
 								>
-									<SelectTrigger>
-										<SelectValue placeholder="Choose a field to add" />
-									</SelectTrigger>
-									<SelectContent>
-										{availableContactFields.map(field => (
-											<SelectItem
-												key={field.name}
-												value={field.name}
-												className="text-secondary-950 group"
-											>
-												{field.label}
-											</SelectItem>
-										))}
-										{availableContactFields.length === 0 ? (
-											<p>No more fields left to add!</p>
-										) : null}
-									</SelectContent>
-								</Select>
-							</div>
-							<ErrorList errors={fieldFormFields.type.errors} />
-						</div>
+									Add a new field to your CRM
+								</button>
+							</p>
+						) : null}
 					</div>
 					<div className="flex gap-x-4 items-start">
 						<Field

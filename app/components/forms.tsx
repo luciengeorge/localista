@@ -219,46 +219,57 @@ type TextAreaFieldProps = {
 	errors?: ListOfErrors
 	className?: string
 	wrapperClassName?: string
+	loading?: boolean
 }
 
 export const TextareaField = React.forwardRef<
 	HTMLTextAreaElement,
 	TextAreaFieldProps
->(({labelProps, textareaProps, errors, className, wrapperClassName}, ref) => {
-	const fallbackId = useId()
-	const id = textareaProps.id ?? textareaProps.name ?? fallbackId
-	const errorId = errors?.length ? `${id}-error` : undefined
-	const required = textareaProps.required
+>(
+	(
+		{labelProps, textareaProps, errors, className, loading, wrapperClassName},
+		ref,
+	) => {
+		const fallbackId = useId()
+		const id = textareaProps.id ?? textareaProps.name ?? fallbackId
+		const errorId = errors?.length ? `${id}-error` : undefined
+		const required = textareaProps.required
 
-	return (
-		<div className={className}>
-			<div>
-				<Label htmlFor={id} {...labelProps} />
-				{required ? (
-					<abbr
-						title="required"
-						className="no-underline ml-1 text-primary text-lg"
-					>
-						*
-					</abbr>
-				) : null}
+		return (
+			<div className={className}>
+				<div>
+					<Label htmlFor={id} {...labelProps} />
+					{required ? (
+						<abbr
+							title="required"
+							className="no-underline ml-1 text-primary text-lg"
+						>
+							*
+						</abbr>
+					) : null}
+				</div>
+				<div className={cn('mt-2 relative', wrapperClassName)}>
+					<Textarea
+						id={id}
+						aria-invalid={errorId ? true : undefined}
+						aria-describedby={errorId}
+						{...textareaProps}
+						key={textareaProps.key}
+						ref={ref}
+					/>
+					{loading ? (
+						<div className="absolute top-1/2 -translate-y-1/2 right-3 z-10">
+							<Spinner className="size-4 text-primary" active />
+						</div>
+					) : null}
+				</div>
+				<InputErrorWrapper>
+					{errorId ? <ErrorList id={errorId} errors={errors} /> : null}
+				</InputErrorWrapper>
 			</div>
-			<div className={cn('mt-2', wrapperClassName)}>
-				<Textarea
-					id={id}
-					aria-invalid={errorId ? true : undefined}
-					aria-describedby={errorId}
-					{...textareaProps}
-					key={textareaProps.key}
-					ref={ref}
-				/>
-			</div>
-			<InputErrorWrapper>
-				{errorId ? <ErrorList id={errorId} errors={errors} /> : null}
-			</InputErrorWrapper>
-		</div>
-	)
-})
+		)
+	},
+)
 TextareaField.displayName = 'TextareaField'
 
 export type InputControlFieldProps<T> = {
@@ -615,9 +626,9 @@ export const SwitchField = forwardRef<HTMLInputElement, SwitchFieldProps>(
 		return (
 			<div className="flex flex-col gap-y-2 mb-6">
 				<input
+					{...inputProps}
 					ref={ref}
 					value={value ?? localValue}
-					{...inputProps}
 					type="hidden"
 				/>
 				{labelProps.children ? (

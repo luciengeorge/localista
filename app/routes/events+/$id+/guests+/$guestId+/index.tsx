@@ -88,6 +88,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			rating: true,
 			reviewStatus: true,
 			rsvp: true,
+			consentedToRegistrationPoliciesAt: true,
 			contact: {
 				omit: {createdAt: true, updatedAt: true, clientId: true},
 				include: {

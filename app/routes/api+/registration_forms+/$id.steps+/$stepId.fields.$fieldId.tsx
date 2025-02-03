@@ -1,49 +1,10 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {FieldType} from '@prisma/client'
 import {data, type ActionFunctionArgs} from '@remix-run/node'
-import {string, z} from 'zod'
 import {requireUser} from '~/utils/auth.server'
 import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {getData} from '~/utils/response.server'
-
-export const NewFieldSchema = z.object({
-	name: string(),
-	type: z.nativeEnum(FieldType),
-	label: z.string(),
-	placeholder: z.string().optional(),
-	required: z
-		.any()
-		.transform(value => {
-			switch (value) {
-				case 'on':
-					return true
-				case 'off':
-					return false
-				default:
-					return undefined
-			}
-		})
-		.optional()
-		.default(false)
-		.pipe(z.boolean()),
-	labelHidden: z
-		.any()
-		.transform(value => {
-			switch (value) {
-				case 'on':
-					return true
-				case 'off':
-					return false
-				default:
-					return undefined
-			}
-		})
-		.optional()
-		.default(false)
-		.pipe(z.boolean()),
-})
 
 export async function action({request, params}: ActionFunctionArgs) {
 	try {

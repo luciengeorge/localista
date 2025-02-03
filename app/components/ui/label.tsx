@@ -10,13 +10,33 @@ const labelVariants = cva(
 const Label = React.forwardRef<
 	React.ElementRef<typeof LabelPrimitive.Root>,
 	React.ComponentPropsWithoutRef<typeof LabelPrimitive.Root> &
-		VariantProps<typeof labelVariants>
->(({className, ...props}, ref) => (
-	<LabelPrimitive.Root
-		ref={ref}
-		className={cn(labelVariants(), className)}
-		{...props}
-	/>
+		VariantProps<typeof labelVariants> & {
+			required?: boolean
+		}
+>(({className, required, ...props}, ref) => (
+	<>
+		{required && !props.hidden ? (
+			<div className="inline text-left">
+				<LabelPrimitive.Root
+					ref={ref}
+					className={cn(labelVariants(), className)}
+					{...props}
+				/>
+				<abbr
+					title="required"
+					className="no-underline ml-1 text-primary text-lg"
+				>
+					*
+				</abbr>
+			</div>
+		) : (
+			<LabelPrimitive.Root
+				ref={ref}
+				className={cn(labelVariants(), className)}
+				{...props}
+			/>
+		)}
+	</>
 ))
 Label.displayName = LabelPrimitive.Root.displayName
 

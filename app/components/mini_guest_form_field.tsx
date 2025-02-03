@@ -143,6 +143,7 @@ export function MiniGuestFormField({
 					fieldMetaData={customField}
 					onChange={setValue}
 					loading={editSubmitQueued}
+					publicMode={false}
 				/>
 			) : (
 				<>

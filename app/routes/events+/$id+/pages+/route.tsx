@@ -124,6 +124,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 					id: true,
 					submitButtonText: true,
 					redirectTo: true,
+					consentUrl: true,
 					steps: {
 						select: {
 							id: true,
@@ -141,6 +142,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 									base: true,
 									labelHidden: true,
 									required: true,
+									customFieldId: true,
+									customFieldType: true,
 								},
 							},
 						},
@@ -151,6 +154,10 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 				},
 			},
 		},
+	})
+
+	const customFields = await prisma.customField.findMany({
+		where: {clientId},
 	})
 
 	invariantResponse(event, 'Event not found', {status: 404})
@@ -167,11 +174,12 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		where: {family: {in: recommendedFontNames}},
 	})
 
-	return {event, form: event.form, recommendedFonts}
+	return {event, form: event.form, customFields, recommendedFonts}
 }
 
 export default function ConfigBase() {
-	const {event, form, recommendedFonts} = useLoaderData<typeof loader>()
+	const {event, form, customFields, recommendedFonts} =
+		useLoaderData<typeof loader>()
 	const [eventConfig, setEventConfig] = useState(event.eventConfig)
 	const [previewEventConfig, setPreviewEventConfig] =
 		useState<PreviewEventConfig | null>(null)
@@ -249,11 +257,11 @@ export default function ConfigBase() {
 												<Button
 													type="button"
 													variant="link"
-													className="h-auto py-0"
+													className="h-auto py-0 flex items-center"
 													onClick={() => setCreateFormOpen(true)}
 												>
 													Add Step
-													<PlusSignCircleIcon className="size-5" />
+													<PlusSignCircleIcon className="size-4" />
 												</Button>
 											</DialogTrigger>
 											<DialogContent>
@@ -301,19 +309,14 @@ export default function ConfigBase() {
 						}}
 					>
 						<div className="flex items-center justify-end gap-x-3 w-fit absolute top-3 right-3">
-							<Tooltip>
-								<TooltipTrigger asChild>
-									<Link
-										to={`/events/p/${event.id}`}
-										className={buttonVariants({variant: 'default'})}
-										target="_blank"
-									>
-										<span className="sr-only">Preview event page</span>
-										<EyeIcon className="size-4" />
-									</Link>
-								</TooltipTrigger>
-								<TooltipContent>Preview event page</TooltipContent>
-							</Tooltip>
+							<Link
+								to={`/events/p/${event.id}`}
+								className={buttonVariants({variant: 'default'})}
+								target="_blank"
+							>
+								Preview event page
+								<EyeIcon className="size-4" />
+							</Link>
 						</div>
 						<ArticleContainer>
 							<EventDetails
@@ -344,7 +347,11 @@ export default function ConfigBase() {
 								<EyeIcon className="size-4" />
 							</Link>
 						</div>
-						<RegistrationFormBuilder form={form} eventConfig={eventConfig} />
+						<RegistrationFormBuilder
+							form={form}
+							eventConfig={eventConfig}
+							customFields={customFields}
+						/>
 					</div>
 				) : null}
 			</Tabs>

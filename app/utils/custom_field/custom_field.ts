@@ -1,6 +1,6 @@
 import {CustomFieldDataType, type CustomField} from '@prisma/client'
 import parsecurrency from 'parsecurrency'
-import {type z} from 'zod'
+import {z, type ZodTypeAny} from 'zod'
 import {type ContactsSchema} from '~/routes/import'
 import {getCode} from '../currencies'
 import {
@@ -11,7 +11,8 @@ import {
 	CustomFieldEmailSchema,
 	CustomFieldMoneySchema,
 	CustomFieldNumberSchema,
-	CustomFieldSelectSchema,
+	CustomFieldPossibleValueSchema,
+	CustomFieldSelectMultiChoiceSchema,
 	CustomFieldUrlSchema,
 	type CustomFieldFormDataSchema,
 } from './schema'
@@ -90,6 +91,67 @@ export function getSelectCustomFieldValues(
 	return selectFieldValues
 }
 
+export function getCustomFieldFormDataSchema(
+	datatype: CustomFieldDataType,
+): ZodTypeAny {
+	switch (datatype) {
+		case CustomFieldDataType.MONEY:
+			return z.object({
+				datatype: z.literal(CustomFieldDataType.MONEY),
+				value: z.number().optional(),
+				currency: z.string().optional(),
+			})
+		case CustomFieldDataType.SELECT:
+			return z.object({
+				datatype: z.literal(CustomFieldDataType.SELECT),
+				value: z.string().optional(),
+				possibleValues: z.array(CustomFieldPossibleValueSchema),
+			})
+		case CustomFieldDataType.MULTICHOICE:
+			return z.object({
+				datatype: z.literal(CustomFieldDataType.MULTICHOICE),
+				value: z.string().optional(),
+				possibleValues: z.array(CustomFieldPossibleValueSchema),
+			})
+		case CustomFieldDataType.DATETIME:
+			return z.object({
+				datatype: z.literal(CustomFieldDataType.DATETIME),
+				value: z.string().optional(),
+			})
+		case CustomFieldDataType.EMAIL:
+			return z.object({
+				datatype: z.literal(CustomFieldDataType.EMAIL),
+				value: z.string().email().optional(),
+			})
+		case CustomFieldDataType.URL:
+			return z.object({
+				datatype: z.literal(CustomFieldDataType.URL),
+				value: z.string().url().optional(),
+			})
+		case CustomFieldDataType.NUMBER:
+			return z.object({
+				datatype: z.literal(CustomFieldDataType.NUMBER),
+				value: z.number().optional(),
+			})
+		case CustomFieldDataType.TEXT:
+		case CustomFieldDataType.TEXTLARGE:
+		case CustomFieldDataType.PHONE:
+			return z.object({
+				datatype: z
+					.literal(CustomFieldDataType.TEXT)
+					.or(z.literal(CustomFieldDataType.PHONE)),
+				value: z.string().optional(),
+			})
+		case CustomFieldDataType.BOOLEAN:
+			return z.object({
+				datatype: z.literal(CustomFieldDataType.BOOLEAN),
+				value: z.boolean().optional(),
+			})
+		default:
+			throw new Error(`Unsupported datatype: ${datatype}`)
+	}
+}
+
 function processMoneyField(value: any) {
 	const money = parsecurrency(value?.toString())
 	const currency =
@@ -118,6 +180,7 @@ export function processFieldValue(
 				value: isNaN(Number(value)) ? 0 : Number(value),
 			}
 		case CustomFieldDataType.SELECT:
+		case CustomFieldDataType.MULTICHOICE:
 			return {
 				value,
 				possibleValues,
@@ -131,7 +194,8 @@ export function prepareCustomFieldData(
 	datatype: CustomFieldDataType,
 	possibleValues?: Array<{value: string}>,
 ) {
-	return datatype === CustomFieldDataType.SELECT
+	return datatype === CustomFieldDataType.SELECT ||
+		datatype === CustomFieldDataType.MULTICHOICE
 		? {defaultData: {possibleValues}}
 		: {}
 }
@@ -146,23 +210,49 @@ export function mapCustomFieldData(
 				currency: data.currency,
 			}
 		case CustomFieldDataType.SELECT:
+		case CustomFieldDataType.MULTICHOICE:
 			return {
 				value: data.value,
 				possibleValues: data.possibleValues,
 			}
-		case CustomFieldDataType.DATETIME:
-		case CustomFieldDataType.EMAIL:
-		case CustomFieldDataType.URL:
-		case CustomFieldDataType.NUMBER:
-		case CustomFieldDataType.TEXT:
-		case CustomFieldDataType.BOOLEAN:
-		case CustomFieldDataType.PHONE:
+		default:
 			return {
 				value: data.value,
 			}
 	}
 }
 
+export function getCustomFieldTypeDecoratorProps(type: CustomFieldDataType) {
+	switch (type) {
+		case CustomFieldDataType.BOOLEAN:
+			return {label: 'Toggle', className: 'bg-teal-200 text-teal-800'}
+		case CustomFieldDataType.DATETIME:
+			return {label: 'Date', className: 'bg-orange-200 text-orange-800'}
+		case CustomFieldDataType.EMAIL:
+			return {label: 'Email', className: 'bg-blue-200 text-blue-800'}
+		case CustomFieldDataType.MONEY:
+			return {label: 'Currency', className: 'bg-green-200 text-green-800'}
+		case CustomFieldDataType.NUMBER:
+			return {label: 'Numeric', className: 'bg-purple-200 text-purple-800'}
+		case CustomFieldDataType.PHONE:
+			return {label: 'Phone', className: 'bg-indigo-200 text-indigo-800'}
+		case CustomFieldDataType.SELECT:
+			return {label: 'Dropdown Select', className: 'bg-pink-200 text-pink-800'}
+		case CustomFieldDataType.MULTICHOICE:
+			return {
+				label: 'Multiple Choice',
+				className: 'bg-violet-200 text-violet-800',
+			}
+		case CustomFieldDataType.TEXT:
+			return {label: 'Text', className: 'bg-gray-200 text-gray-800'}
+		case CustomFieldDataType.TEXTLARGE:
+			return {label: 'Text XL', className: 'bg-amber-200 text-amber-800'}
+		case CustomFieldDataType.URL:
+			return {label: 'URL', className: 'bg-cyan-200 text-cyan-800'}
+		default:
+			return {label: 'Unknown', className: 'bg-gray-300 text-gray-900'}
+	}
+}
 export function parseCustomFieldData(
 	customField: Pick<CustomField, 'id' | 'datatype' | 'defaultData'>,
 ) {
@@ -185,7 +275,12 @@ export function parseCustomFieldData(
 			case CustomFieldDataType.SELECT:
 				return {
 					datatype: CustomFieldDataType.SELECT,
-					...CustomFieldSelectSchema.parse(customField.defaultData),
+					...CustomFieldSelectMultiChoiceSchema.parse(customField.defaultData),
+				}
+			case CustomFieldDataType.MULTICHOICE:
+				return {
+					datatype: CustomFieldDataType.MULTICHOICE,
+					...CustomFieldSelectMultiChoiceSchema.parse(customField.defaultData),
 				}
 			case CustomFieldDataType.DATETIME:
 				return {
@@ -212,6 +307,11 @@ export function parseCustomFieldData(
 					datatype: CustomFieldDataType.TEXT,
 					...CustomFieldDefaultSchema.parse(customField.defaultData),
 				}
+			case CustomFieldDataType.TEXTLARGE:
+				return {
+					datatype: CustomFieldDataType.TEXTLARGE,
+					...CustomFieldDefaultSchema.parse(customField.defaultData),
+				}
 			case CustomFieldDataType.PHONE:
 				return {
 					datatype: CustomFieldDataType.PHONE,
@@ -219,7 +319,6 @@ export function parseCustomFieldData(
 				}
 		}
 	} catch (error) {
-		console.log(customField.id)
 		console.error(error)
 		return {value: undefined, datatype: undefined}
 	}
