@@ -1,4 +1,10 @@
-import {Logout01Icon, MinusSignIcon, UserCheck02Icon} from '@hugeicons/react'
+import {
+	Logout01Icon,
+	MinusSignIcon,
+	MultiplicationSignIcon,
+	Tick02Icon,
+	UserCheck02Icon,
+} from '@hugeicons/react'
 import {Link} from '@remix-run/react'
 import {useQueryState} from 'nuqs'
 import {useRef} from 'react'
@@ -84,6 +90,19 @@ export function GuestAbout({
 				<div className="flex flex-col gap-y-2">
 					<div className="py-5 sm:px-0 sm:py-0">
 						<dl className="space-y-8 sm:space-y-0 sm:divide-y sm:divide-gray-200">
+							<div className="sm:flex sm:px-6 sm:py-5 items-center">
+								<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
+									Consented to T&C's
+								</dt>
+								<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center sm:justify-end">
+									{guest?.consentedToRegistrationPoliciesAt ? (
+										<Tick02Icon className="size-5 text-primary" />
+									) : (
+										<MultiplicationSignIcon className="size-5 text-destructive" />
+									)}
+								</dd>
+							</div>
+
 							<div className="sm:flex sm:px-6 sm:py-5 items-center">
 								<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
 									Lead Score
