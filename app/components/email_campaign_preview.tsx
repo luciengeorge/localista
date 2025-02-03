@@ -1,30 +1,22 @@
-import {Await, useLoaderData} from '@remix-run/react'
-import {Suspense} from 'react'
+import {useLoaderData} from '@remix-run/react'
 import {
 	type LoaderReturnType,
-	type loader as campaignLoader,
-} from '~/routes/events+/$id+/campaign+/summary'
+	type loader as campaignSummaryGuestLoader,
+} from '~/routes/events+/$id+/campaign+/summary.$guestId'
 import {Communication} from './communication'
 
 export function EmailCampaignPreview({
 	contact,
 }: {
-	contact: Awaited<LoaderReturnType['selectedContact']>
+	contact: Awaited<LoaderReturnType['guest']['contact']>
 }) {
-	const {communications} = useLoaderData<typeof campaignLoader>()
-	return (
-		<Suspense fallback={<div>Loading...</div>}>
-			<Await resolve={communications} errorElement={<div>Error</div>}>
-				{comms =>
-					comms.map(communication => (
-						<Communication
-							communication={communication}
-							contact={contact}
-							key={communication.id}
-						/>
-					))
-				}
-			</Await>
-		</Suspense>
-	)
+	const {guest} = useLoaderData<typeof campaignSummaryGuestLoader>()
+	const communications = guest.communications
+	return communications.map(communication => (
+		<Communication
+			communication={communication}
+			contact={contact}
+			key={communication.id}
+		/>
+	))
 }

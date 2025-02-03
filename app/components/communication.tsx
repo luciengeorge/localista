@@ -28,9 +28,9 @@ import {
 	type loader as communicationLoader,
 } from '~/routes/api+/communications+/$id'
 import {
-	type loader as campaignLoader,
+	type loader as campaignSummaryGuestLoader,
 	type LoaderReturnType,
-} from '~/routes/events+/$id+/campaign+/summary'
+} from '~/routes/events+/$id+/campaign+/summary.$guestId'
 import {parseCustomFieldData} from '~/utils/custom_field/custom_field'
 import {formatAddress} from '~/utils/event_address'
 import {cn, getEventPublicUrl} from '~/utils/misc'
@@ -44,11 +44,11 @@ export function Communication({
 	communication,
 	contact,
 }: {
-	communication: Awaited<LoaderReturnType['communications']>[number]
-	contact: Awaited<LoaderReturnType['selectedContact']>
+	communication: LoaderReturnType['guest']['communications'][number]
+	contact: LoaderReturnType['guest']['contact']
 }) {
-	const {event, emailAccount, selectedGuest, qrCodeUrl} =
-		useLoaderData<typeof campaignLoader>()
+	const {guest, event, emailAccount, qrCodeUrl} =
+		useLoaderData<typeof campaignSummaryGuestLoader>()
 	const [isEditing, setIsEditing] = useState(false)
 	const [previewHtml, setPreviewHtml] = useState<string>()
 	const fetcher = useFetcher<typeof communicationLoader>()
@@ -77,7 +77,7 @@ export function Communication({
 				eventId: event.id,
 				externalUrl: event.externalLandingPageUrl,
 				clientSlug: event.client.slug,
-				token: selectedGuest?.token,
+				token: guest?.token,
 			}),
 			eventStartDate: format(event.startDate, 'EEEE, MMMM d, yyyy'),
 			eventEndDate: format(event.endDate, 'EEEE, MMMM d, yyyy'),
@@ -85,7 +85,7 @@ export function Communication({
 			eventEndTime: format(event.endDate, 'hh:mm aaa'),
 		}
 
-		for (const contactCustomField of contact?.contactCustomFields ?? []) {
+		for (const contactCustomField of contact.contactCustomFields) {
 			const customField = contactCustomField.customField
 			const customFieldData = {
 				...((customField.defaultData ?? {}) as Record<string, any>),
@@ -113,7 +113,7 @@ export function Communication({
 		event.startDate,
 		event.title,
 		qrCodeUrl,
-		selectedGuest?.token,
+		guest?.token,
 	])
 
 	useEffect(() => {

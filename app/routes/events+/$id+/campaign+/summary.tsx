@@ -1,7 +1,11 @@
-import {H1} from '~/components/h1'
-
 import {invariantResponse} from '@epic-web/invariant'
-import {Alert01Icon, Link01Icon, TextFirstlineLeftIcon} from '@hugeicons/react'
+import {
+	Alert01Icon,
+	Link01Icon,
+	MailOpen01Icon,
+	TextFirstlineLeftIcon,
+	UserGroupIcon,
+} from '@hugeicons/react'
 import {ReviewStatus} from '@prisma/client'
 import {
 	type ActionFunctionArgs,
@@ -9,16 +13,16 @@ import {
 	type LoaderFunctionArgs,
 	type MetaFunction,
 } from '@remix-run/node'
-import {useLoaderData, useSearchParams} from '@remix-run/react'
+import {Outlet, useLoaderData, useParams} from '@remix-run/react'
 import {TriggerAuthContext} from '@trigger.dev/react-hooks'
 import {auth} from '@trigger.dev/sdk/v3'
 import * as QrCode from 'qrcode'
-import {useEffect} from 'react'
 import {useSpinDelay} from 'spin-delay'
 import {CampaignGuest} from '~/components/campaign_guest'
 import {CampaignLaunchProgress} from '~/components/campaign_launch_progress'
+import {EmptyState} from '~/components/empty-state'
 import {Form} from '~/components/forms'
-import {GuestTemplatePreview} from '~/components/guest_template_preview'
+import {H1} from '~/components/h1'
 import {LaunchCampaignForm} from '~/components/launch_campaign_form'
 import {SearchForm} from '~/components/search_form'
 import {Spinner} from '~/components/spinner'
@@ -76,7 +80,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const eventId = params.id
 	const url = new URL(request.url)
 	const guestId = url.searchParams.get('guestId')
-	const override = url.searchParams.get('override') === '1'
 	const accessToken = url.searchParams.get('accessToken')
 	const runId = url.searchParams.get('runId')
 	invariantResponse(eventId, 'No event id provided', {status: 400})
@@ -191,21 +194,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		})
 	}
 
-	// if (!guestId && !override && event.guests[0]) {
-	// 	const searchParams = new URLSearchParams({
-	// 		guestId: event.guests[0].id,
-	// 	})
-	// 	if (accessToken && runId) {
-	// 		searchParams.set('accessToken', accessToken)
-	// 		searchParams.set('runId', runId)
-	// 	}
-	// 	const redirectUrl = [
-	// 		`/events/${eventId}/campaign/summary`,
-	// 		searchParams.toString(),
-	// 	].join('?')
-	// 	throw redirect(redirectUrl)
-	// }
-
 	const emailAccount =
 		event.client.defaultEmailAccount ||
 		(await prisma.emailAccount.findUnique({
@@ -240,95 +228,11 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		)
 	}
 
-	const communications = selectedGuest?.id
-		? prisma.communication
-				.findMany({
-					where: {
-						guestId: selectedGuest.id,
-					},
-					select: {
-						id: true,
-						channel: true,
-						messageId: true,
-						body: true,
-						rawBody: true,
-						subject: true,
-						previewText: true,
-						template: {
-							select: {
-								id: true,
-								channel: true,
-								body: true,
-								rawBody: true,
-								subject: true,
-								previewText: true,
-								type: true,
-							},
-						},
-					},
-					orderBy: {template: {type: 'asc'}},
-				})
-				.then(res => res)
-		: []
-	const selectedContact = selectedGuest?.id
-		? prisma.contact
-				.findUnique({
-					where: {id: selectedGuest.contact.id},
-					select: {
-						email: true,
-						firstName: true,
-						lastName: true,
-						instagramHandle: true,
-						phone: true,
-						preferredCommunicationChannel: true,
-						contactCustomFields: {
-							select: {
-								id: true,
-								data: true,
-								customField: {
-									select: {
-										id: true,
-										name: true,
-										datatype: true,
-										defaultData: true,
-									},
-								},
-							},
-						},
-						image: {
-							select: {
-								id: true,
-								variants: {
-									select: {
-										url: true,
-									},
-									take: 1,
-								},
-							},
-						},
-						contactTags: {
-							select: {
-								id: true,
-								tag: {
-									select: {
-										name: true,
-									},
-								},
-							},
-						},
-					},
-				})
-				.then(res => res)
-		: null
-
 	return {
 		event,
 		emailAccount,
 		user,
-		communications,
-		selectedGuest,
 		qrCodeUrl,
-		selectedContact,
 		accessToken,
 		runId,
 	}
@@ -414,26 +318,12 @@ export async function action({request, params}: ActionFunctionArgs) {
 }
 
 export default function Campaign() {
-	const {event, selectedGuest, emailAccount, accessToken, runId} =
+	const {event, emailAccount, accessToken, runId} =
 		useLoaderData<typeof loader>()
-	const [, setSearchParams] = useSearchParams()
+	const {guestId} = useParams()
 	const formAction = '/auth/email'
 	const isPending = useIsPending({formAction})
 	const isLoading = useSpinDelay(isPending)
-
-	useEffect(() => {
-		const handleEscape = (e: KeyboardEvent) => {
-			if (e.key === 'Escape') {
-				setSearchParams(prev => {
-					prev.delete('guestId')
-					prev.set('override', '1')
-					return prev
-				})
-			}
-		}
-		window.addEventListener('keydown', handleEscape)
-		return () => window.removeEventListener('keydown', handleEscape)
-	}, [setSearchParams])
 
 	return (
 		<div className="flex flex-col grow gap-3 overflow-hidden relative">
@@ -480,7 +370,7 @@ export default function Campaign() {
 					</AlertDescription>
 				</Alert>
 			)}
-			<div className="grid grid-cols-8 grow border rounded-lg">
+			<div className="grid grid-cols-8 h-min border rounded-lg">
 				<div className="hidden lg:block lg:col-span-2 space-y-1 max-h-full p-2 bg-accent rounded-l-md border-r bg-white">
 					<div className="p-4">
 						<SearchForm />
@@ -495,13 +385,15 @@ export default function Campaign() {
 				</div>
 
 				<div className="col-span-8 lg:col-span-6 bg-secondary-50 rounded-t-lg overflow-scroll flex flex-col gap-10">
-					{selectedGuest ? (
-						<GuestTemplatePreview />
-					) : (
+					<Outlet />
+					{guestId ? null : (
 						<>
-							<div className="hidden lg:flex flex-col items-center justify-center h-full gap-10 py-10">
-								<h4>Select a guest to preview the messages you'll send</h4>
-								<TextFirstlineLeftIcon className="size-20 text-muted" />
+							<div className="hidden lg:flex flex-col items-center justify-start h-full gap-10 py-10">
+								<EmptyState
+									title="No guest selected"
+									description="Select a guest to preview the messages you'll be sending"
+									icons={[TextFirstlineLeftIcon, MailOpen01Icon, UserGroupIcon]}
+								/>
 							</div>
 							<ul className="lg:hidden space-y-1 overflow-y-scroll max-h-full p-2 bg-accent rounded-l-md">
 								{event?.guests.map(guest => (
