@@ -807,7 +807,7 @@ export default function Guests() {
 				}}
 			>
 				<ResponsiveSheetContent
-					className="height-95 md:fullscreen flex flex-col"
+					className="height-95 md:!h-auto flex flex-col"
 					forceMount
 				>
 					<Outlet />

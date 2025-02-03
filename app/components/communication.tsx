@@ -274,7 +274,7 @@ export function Communication({
 							<iframe
 								title="Email Preview"
 								srcDoc={previewHtml}
-								className="grow shrink-0 mx-auto border my-2 rounded-lg bg-white w-full"
+								className="grow shrink-0 mx-auto border rounded-lg bg-white w-full"
 								sandbox="allow-same-origin allow-scripts"
 								ref={ref}
 								onLoad={adjustSize}

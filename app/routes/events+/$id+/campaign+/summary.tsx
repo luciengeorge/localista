@@ -16,7 +16,6 @@ import {
 import {Outlet, useLoaderData, useParams} from '@remix-run/react'
 import {TriggerAuthContext} from '@trigger.dev/react-hooks'
 import {auth} from '@trigger.dev/sdk/v3'
-import * as QrCode from 'qrcode'
 import {useSpinDelay} from 'spin-delay'
 import {CampaignGuest} from '~/components/campaign_guest'
 import {CampaignLaunchProgress} from '~/components/campaign_launch_progress'
@@ -32,7 +31,6 @@ import {ScrollArea} from '~/components/ui/scroll-area'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {launchCampaignTask} from '~/tasks/launch_campaign_task'
 import {requireUser} from '~/utils/auth.server'
-import {upsertCommunication} from '~/utils/communication.server'
 import {
 	createToastHeaders,
 	redirectWithToast,
@@ -79,9 +77,10 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const {user, client} = await requireUser(request)
 	const eventId = params.id
 	const url = new URL(request.url)
-	const guestId = url.searchParams.get('guestId')
 	const accessToken = url.searchParams.get('accessToken')
 	const runId = url.searchParams.get('runId')
+	const searchQuery = url.searchParams.get('q')
+	const search = searchQuery?.split(' ').filter(Boolean).join(' & ')
 	invariantResponse(eventId, 'No event id provided', {status: 400})
 
 	const event = await prisma.event.findUnique({
@@ -157,8 +156,32 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 						{
 							event: {waitlistEnabledAt: {not: null}},
 							reviewStatus: ReviewStatus.APPROVED,
+							...(search
+								? {
+										contact: {
+											OR: [
+												{firstName: {search, mode: 'insensitive'}},
+												{lastName: {search, mode: 'insensitive'}},
+												{email: {search, mode: 'insensitive'}},
+											],
+										},
+									}
+								: {}),
 						},
-						{event: {waitlistEnabledAt: null}},
+						{
+							event: {waitlistEnabledAt: null},
+							...(search
+								? {
+										contact: {
+											OR: [
+												{firstName: {search, mode: 'insensitive'}},
+												{lastName: {search, mode: 'insensitive'}},
+												{email: {search, mode: 'insensitive'}},
+											],
+										},
+									}
+								: {}),
+						},
 					],
 				},
 				orderBy: [
@@ -205,34 +228,10 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			},
 		}))
 
-	const selectedGuest = guestId
-		? event.guests.find(guest => guest.id === guestId)
-		: null
-	const qrCodeUrl = selectedGuest
-		? await QrCode.toDataURL(selectedGuest.id)
-		: null
-	const guestCommunications = selectedGuest?.id
-		? await prisma.communication.count({
-				where: {guestId: selectedGuest.id},
-			})
-		: 0
-
-	if (selectedGuest?.id && guestCommunications !== event.templates.length) {
-		await Promise.all(
-			event.templates.map(template =>
-				upsertCommunication({
-					guestId: selectedGuest.id,
-					templateId: template.id,
-				}),
-			),
-		)
-	}
-
 	return {
 		event,
 		emailAccount,
 		user,
-		qrCodeUrl,
 		accessToken,
 		runId,
 	}
@@ -326,14 +325,14 @@ export default function Campaign() {
 	const isLoading = useSpinDelay(isPending)
 
 	return (
-		<div className="flex flex-col grow gap-3 overflow-hidden relative">
+		<div className="flex flex-col grow gap-3 overflow-hidden max-h-full relative">
 			{accessToken && runId ? (
 				<TriggerAuthContext.Provider value={{accessToken}}>
 					<CampaignLaunchProgress runId={runId} />
 				</TriggerAuthContext.Provider>
 			) : null}
 			<div className="flex items-center justify-between">
-				<H1>Review the campaign</H1>
+				<H1 className="mb-0">Review the campaign</H1>
 				<div className="flex items-center justify-end gap-3">
 					{emailAccount?.email ? (
 						<LaunchCampaignForm event={event} emailAccount={emailAccount} />
@@ -370,12 +369,12 @@ export default function Campaign() {
 					</AlertDescription>
 				</Alert>
 			)}
-			<div className="grid grid-cols-8 h-min border rounded-lg">
-				<div className="hidden lg:block lg:col-span-2 space-y-1 max-h-full p-2 bg-accent rounded-l-md border-r bg-white">
+			<div className="grid grid-cols-8 grid-flow-row auto-rows-min h-min border rounded-lg">
+				<div className="hidden lg:flex lg:flex-col lg:col-span-2 p-2 bg-accent rounded-l-md border-r bg-white">
 					<div className="p-4">
 						<SearchForm />
 					</div>
-					<ScrollArea className="h-screen">
+					<ScrollArea className="h-[calc(100dvh-364px)] grow">
 						<div className="flex flex-col gap-2 p-4 pt-0">
 							{event?.guests.map(guest => (
 								<CampaignGuest key={guest.id} guest={guest} />
@@ -403,9 +402,6 @@ export default function Campaign() {
 						</>
 					)}
 				</div>
-				{/* <div className="hidden lg:block col-span-0 lg:col-span-1 bg-accent rounded-r-md p-4">
-					<SelectedCampaignGuest />
-				</div> */}
 			</div>
 		</div>
 	)

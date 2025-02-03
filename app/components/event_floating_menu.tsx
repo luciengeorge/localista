@@ -1,5 +1,4 @@
 import {Link, NavLink, useLocation} from '@remix-run/react'
-import {useRef} from 'react'
 import {useIsMobile} from '~/hooks/use-mobile'
 import {cn} from '~/utils/misc'
 import {BroadcastIcon} from './icons/broadcast_icon'
@@ -29,15 +28,12 @@ export function EventFloatingMenu({
 	cancelled: boolean
 }) {
 	const isMobile = useIsMobile()
-	const ref = useRef<HTMLDivElement>(null)
 	const {state} = useSidebar()
 	const {pathname} = useLocation()
 
 	return (
 		<>
-			<div className="h-32" style={{height: ref.current?.clientHeight}} />
 			<div
-				ref={ref}
 				className={cn(
 					'fixed z-10 bottom-0 md:bottom-4 inset-x-0 flex justify-center',
 					isMobile

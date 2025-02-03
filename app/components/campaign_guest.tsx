@@ -28,7 +28,8 @@ export function CampaignGuest({
 			<Link
 				key={guest.id}
 				className={cn(
-					'flex flex-col items-start gap-2 rounded-lg border p-3 text-left text-sm transition-all hover:bg-accent',
+					'flex flex-col items-start gap-2 !text-foreground rounded-lg border p-3 text-left text-sm transition-all hover:bg-accent',
+					isSelected ? 'bg-accent border-primary' : 'bg-white',
 				)}
 				to={`./${guest.id}`}
 			>

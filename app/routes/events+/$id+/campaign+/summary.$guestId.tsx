@@ -71,6 +71,16 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			channel: true,
 			rsvp: true,
 			token: true,
+			notes: true,
+			rating: true,
+			eventId: true,
+			eventCheckIns: {
+				select: {
+					id: true,
+					checkedInAt: true,
+					checkedOutAt: true,
+				},
+			},
 			communications: {
 				select: {
 					id: true,
@@ -89,7 +99,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 						},
 					},
 				},
-				where: {NOT: {messageId: null}},
 			},
 			contact: {
 				select: {
@@ -99,6 +108,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 					lastName: true,
 					phone: true,
 					instagramHandle: true,
+					description: true,
+					birthdate: true,
 					preferredCommunicationChannel: true,
 					contactTags: {
 						select: {
@@ -106,6 +117,30 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 							tag: {
 								select: {
 									name: true,
+								},
+							},
+						},
+					},
+					client: {
+						select: {
+							customFields: {
+								select: {
+									id: true,
+									name: true,
+									label: true,
+									datatype: true,
+									defaultData: true,
+									contactCustomFields: {
+										where: {
+											contact: {guests: {some: {id: guestId}}},
+										},
+										select: {
+											id: true,
+											data: true,
+											contactId: true,
+											customFieldId: true,
+										},
+									},
 								},
 							},
 						},
@@ -142,8 +177,24 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	invariantResponse(guest, 'No guest found', {status: 404})
 
 	const qrCodeUrl = guest ? await QrCode.toDataURL(guest.id) : null
+	const checkedIn = guest.eventCheckIns.find(
+		checkIn => checkIn.checkedInAt && !checkIn.checkedOutAt,
+	)
+	const checkedOut = guest.eventCheckIns.find(
+		checkIn => checkIn.checkedInAt && checkIn.checkedOutAt,
+	)
 
-	return {guest, event, emailAccount, qrCodeUrl}
+	return {
+		guest: {
+			...guest,
+			checkedIn,
+			checkedOut,
+			pending: !checkedIn && !checkedOut,
+		},
+		event,
+		emailAccount,
+		qrCodeUrl,
+	}
 }
 
 export default function SummaryGuestCommunication() {

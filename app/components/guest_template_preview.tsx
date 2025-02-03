@@ -1,29 +1,33 @@
-import {Alert01Icon, Cancel01Icon} from '@hugeicons/react'
+import {Alert01Icon, Cancel01Icon, MinusSignIcon} from '@hugeicons/react'
 import {Channel} from '@prisma/client'
-import {Link, useLoaderData, useSearchParams} from '@remix-run/react'
+import {Link, useLoaderData} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {useEffect, useState} from 'react'
+import {parsePhoneNumber} from 'react-phone-number-input'
 import {match} from 'ts-pattern'
 import {EmailCampaignPreview} from '~/components/email_campaign_preview'
 import {useBreakpoint} from '~/hooks/use-breakpoint'
 import {type loader as campaignSummaryGuestLoader} from '~/routes/events+/$id+/campaign+/summary.$guestId'
-import {cn} from '~/utils/misc'
+import {formatDate} from '~/utils/misc'
 import {ContactAvatar} from './contact_avatar'
+import {CustomContactPanelData} from './custom_contact_panel_data'
+import RatingInput from './rating_input'
 import {Badge} from './ui/badge'
 import {buttonVariants} from './ui/button'
 import {
-	Sheet,
-	SheetContent,
-	SheetDescription,
-	SheetHeader,
-	SheetTitle,
-	SheetTrigger,
-} from './ui/sheet'
+	ResponsiveSheet,
+	ResponsiveSheetContent,
+	ResponsiveSheetDescription,
+	ResponsiveSheetHeader,
+	ResponsiveSheetTitle,
+	ResponsiveSheetTrigger,
+} from './ui/responsive-sheet'
+import {ScrollArea} from './ui/scroll-area'
+import {Separator} from './ui/separator'
 
 export function GuestTemplatePreview() {
 	const {guest} = useLoaderData<typeof campaignSummaryGuestLoader>()
 	const contact = guest.contact
-	const [, setSearchParams] = useSearchParams()
 	const [open, setOpen] = useState(false)
 	const breakpoint = useBreakpoint()
 
@@ -33,23 +37,18 @@ export function GuestTemplatePreview() {
 		}
 	}, [breakpoint.lg])
 
-	return !contact || !guest ? null : (
-		<Sheet open={open} onOpenChange={setOpen}>
+	useEffect(() => {
+		console.log(open)
+	}, [open])
+
+	return (
+		<ResponsiveSheet open={open} onOpenChange={setOpen}>
 			<div className="flex flex-col">
 				<div className="bg-accent p-3 rounded-t-lg relative">
-					<button
-						type="button"
-						className="absolute lg:hidden top-3 right-3"
-						onClick={() =>
-							setSearchParams(prev => {
-								prev.delete('guestId')
-								return prev
-							})
-						}
-					>
+					<Link to=".." className="absolute lg:hidden top-3 right-3">
 						<span className="sr-only">close</span>
 						<Cancel01Icon className="size-4 text-gray-500 hover:text-black" />
-					</button>
+					</Link>
 					<div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-3">
 						<div className="flex items-center gap-3">
 							<div className="relative">
@@ -67,14 +66,11 @@ export function GuestTemplatePreview() {
 							</div>
 						</div>
 						<div className="flex justify-end w-full">
-							<SheetTrigger
-								className={cn(
-									'lg:hidden',
-									buttonVariants({variant: 'default'}),
-								)}
+							<ResponsiveSheetTrigger
+								className={buttonVariants({variant: 'default'})}
 							>
 								See details
-							</SheetTrigger>
+							</ResponsiveSheetTrigger>
 						</div>
 					</div>
 				</div>
@@ -98,60 +94,139 @@ export function GuestTemplatePreview() {
 				</div>
 			</div>
 
-			<SheetContent side="bottom" className="lg:hidden">
-				<SheetHeader className="mb-6">
-					<SheetTitle className="flex items-app/components/selected_campaign_guest.tsxcenter gap-3">
-						<ContactAvatar contact={contact} className="size-14" />
+			<ResponsiveSheetContent className="height-95 md:!h-auto flex flex-col">
+				<ResponsiveSheetHeader className="text-left">
+					<ResponsiveSheetTitle className="flex items-center gap-3">
 						{contact?.firstName} {contact.lastName}
-					</SheetTitle>
-					<SheetDescription>About the contact</SheetDescription>
-				</SheetHeader>
-				<div className="flex flex-col gap-3">
-					<div className="flex justify-between gap-x-3">
-						<span className="font-semibold">Email</span>
-						<span>{contact.email}</span>
-					</div>
-					<div className="flex justify-between gap-x-3">
-						<span className="font-semibold">Phone Number</span>
-						<span>{contact.phone || 'N/A'}</span>
-					</div>
-					<div className="flex justify-between gap-x-3">
-						<span className="font-semibold">Instagram</span>
-						{contact.instagramHandle ? (
-							<Link
-								to={`https://instagram.com/${
-									contact.instagramHandle?.startsWith('@')
-										? contact.instagramHandle.slice(1)
-										: contact.instagramHandle
-								}`}
-								target="_blank"
-							>
-								{contact.instagramHandle?.startsWith('@')
-									? contact.instagramHandle
-									: `@${contact.instagramHandle}`}
-							</Link>
-						) : (
-							<span>N/A</span>
-						)}
-					</div>
-					<div className="flex justify-between gap-x-3">
-						<span className="font-semibold">Preferred Channel</span>
-						<span>{contact.preferredCommunicationChannel}</span>
-					</div>
-					<div className="flex flex-col">
-						<span className="font-semibold">Tags</span>
-						<div className="flex flex-wrap gap-3">
-							{contact.contactTags.length > 0 ? (
-								contact.contactTags.map(contactTag => (
-									<Badge key={contactTag.id}>{contactTag.tag.name}</Badge>
-								))
-							) : (
-								<span>No tags</span>
-							)}
+					</ResponsiveSheetTitle>
+					<ResponsiveSheetDescription>
+						About the contact
+					</ResponsiveSheetDescription>
+				</ResponsiveSheetHeader>
+				<Separator />
+				<ScrollArea className="w-full flex-grow">
+					<div className="flex flex-col gap-y-2">
+						<div className="py-5 sm:px-0 sm:py-0">
+							<dl className="space-y-8 sm:space-y-0 sm:divide-y sm:divide-gray-200">
+								<div className="sm:flex sm:px-6 sm:py-5 items-center">
+									<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
+										Lead Score
+									</dt>
+									<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center sm:justify-end">
+										<RatingInput
+											value={guest?.rating?.toString() ?? undefined}
+											viewOnly
+										/>
+									</dd>
+								</div>
+
+								<div className="sm:flex sm:px-6 sm:py-5 items-center">
+									<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
+										Email
+									</dt>
+									<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center sm:justify-end">
+										<Link
+											to={`mailto:${contact.email}`}
+											className="text-sm text-gray-500"
+										>
+											{contact.email}
+										</Link>
+									</dd>
+								</div>
+
+								<div className="sm:flex sm:px-6 sm:py-5 items-center">
+									<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
+										Bio
+									</dt>
+									<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center sm:justify-end">
+										<p>
+											{contact.description || (
+												<MinusSignIcon className="text-gray-400" />
+											)}
+										</p>
+									</dd>
+								</div>
+
+								<div className="sm:flex sm:px-6 sm:py-5 items-center">
+									<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
+										Phone
+									</dt>
+									<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center sm:justify-end">
+										<span>
+											{contact.phone ? (
+												<Link to={`tel:${contact.phone}`}>
+													{parsePhoneNumber(
+														contact.phone,
+													)?.formatInternational() || contact.phone}
+												</Link>
+											) : (
+												<MinusSignIcon className="text-gray-400" />
+											)}
+										</span>
+									</dd>
+								</div>
+
+								<div className="sm:flex sm:px-6 sm:py-5 items-center">
+									<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
+										Birthday
+									</dt>
+									<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center sm:justify-end">
+										<span>
+											{contact.birthdate ? (
+												<time dateTime={contact.birthdate}>
+													{formatDate(contact.birthdate)}
+												</time>
+											) : (
+												<MinusSignIcon className="text-gray-400" />
+											)}
+										</span>
+									</dd>
+								</div>
+
+								<div className="sm:flex sm:px-6 sm:py-5 items-center">
+									<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
+										Instagram Handle
+									</dt>
+									<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center sm:justify-end">
+										<span>
+											{contact.instagramHandle || (
+												<MinusSignIcon className="text-gray-400" />
+											)}
+										</span>
+									</dd>
+								</div>
+
+								<div className="sm:flex sm:px-6 sm:py-5 items-center">
+									<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
+										Tags
+									</dt>
+									<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center sm:justify-end">
+										{contact.contactTags.length === 0 ? (
+											<MinusSignIcon className="text-gray-400" />
+										) : (
+											<div className="flex flex-wrap gap-2">
+												{contact.contactTags.map(contactTag => (
+													<Badge key={contactTag.id}>
+														{contactTag.tag.name}
+													</Badge>
+												))}
+											</div>
+										)}
+									</dd>
+								</div>
+
+								{contact.client.customFields.map(customField => (
+									<CustomContactPanelData
+										customField={customField}
+										contactId={contact?.id}
+										key={customField.id}
+									/>
+								))}
+							</dl>
 						</div>
 					</div>
-				</div>
-			</SheetContent>
-		</Sheet>
+				</ScrollArea>
+			</ResponsiveSheetContent>
+		</ResponsiveSheet>
 	)
 }
