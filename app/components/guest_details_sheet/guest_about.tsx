@@ -101,7 +101,7 @@ export function GuestAbout({
 									</dt>
 									<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center sm:justify-end">
 										{guest?.consentedToTermsAt ? (
-											<Tick02Icon className="size-5 text-primary" />
+											<Tick02Icon className="size-5 text-green-600" />
 										) : (
 											<MultiplicationSignIcon className="size-5 text-destructive" />
 										)}
@@ -119,7 +119,7 @@ export function GuestAbout({
 									</dt>
 									<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center sm:justify-end">
 										{guest?.consentedToMarkettingAt ? (
-											<Tick02Icon className="size-5 text-primary" />
+											<Tick02Icon className="size-5 text-green-600" />
 										) : (
 											<MultiplicationSignIcon className="size-5 text-destructive" />
 										)}
