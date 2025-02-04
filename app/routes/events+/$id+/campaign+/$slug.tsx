@@ -16,7 +16,7 @@ import {
 	type LoaderFunctionArgs,
 	type MetaFunction,
 } from '@remix-run/node'
-import {Link, useLoaderData} from '@remix-run/react'
+import {useLoaderData} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {isBefore} from 'date-fns'
 import {useQueryState} from 'nuqs'
@@ -24,6 +24,8 @@ import {match} from 'ts-pattern'
 import {z} from 'zod'
 import campaignFormStylesheetUrl from '~/assets/stylesheets/campaigns/form.css?url'
 import {EmailTemplate} from '~/components/email_template'
+import {TemplateNav} from '~/components/template-nav'
+import {useIsMobile} from '~/hooks/use-mobile'
 import {upsertCommunicationTask} from '~/tasks/upsert_communication_task'
 import {setAppsignalError} from '~/utils/appsignal.server'
 import {chunk} from '~/utils/array'
@@ -167,6 +169,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			endDate: true,
 			timezone: true,
 			externalLandingPageUrl: true,
+			waitlistEnabledAt: true,
 			address: {
 				select: {
 					street: true,
@@ -532,37 +535,24 @@ export async function action({request, params}: ActionFunctionArgs) {
 }
 
 export default function Template() {
-	const {slug, templates, template, skippedTemplateSelection} =
+	const {slug, event, templates, template, skippedTemplateSelection} =
 		useLoaderData<typeof loader>()
-	const tabs = Object.values(TemplateType)
-	const [currentTab] = useQueryState('tab', {defaultValue: tabs[0]})
+	const isMobile = useIsMobile()
+	const defaultTemplate = event.waitlistEnabledAt
+		? TemplateType.WAITLIST
+		: TemplateType.INVITATION
+	const [currentTab] = useQueryState('tab', {
+		defaultValue: defaultTemplate,
+	})
 	const currentTabEnum = TemplateTypeSchema.safeParse(currentTab)
-	const result = currentTabEnum.success ? currentTabEnum.data : tabs[0]
+	const result = currentTabEnum.success ? currentTabEnum.data : defaultTemplate
 
 	return (
 		<div className="grow">
-			<nav className="flex gap-x-8 w-full items-center justify-center relative overflow-x-auto">
-				{tabs.map(tab => (
-					<Link
-						key={tab}
-						to={`?tab=${tab}`}
-						reloadDocument
-						className={cn(
-							'group inline-flex items-center border-b-2 py-4 px-1 text-sm font-medium shrink-0 z-10',
-							tab === result
-								? 'border-primary text-primary'
-								: 'border-transparent text-muted-foreground hover:text-primary',
-						)}
-					>
-						{tab === TemplateType.POST_EVENT
-							? 'post event follow up'
-							: capitalCase(tab)}
-					</Link>
-				))}
-			</nav>
-			<div className="border p-6 rounded-xl -mt-px">
+			<div className={cn('border rounded-xl', {'grid grid-cols-8': !isMobile})}>
+				<TemplateNav waitlistEnabled={!!event.waitlistEnabledAt} />
 				<div
-					className={cn({
+					className={cn('col-span-6 p-6', {
 						'grid grid-cols-1 lg:grid-cols-5':
 							template?.id ||
 							templates.length === 0 ||
@@ -572,9 +562,6 @@ export default function Template() {
 					<div className="col-span-1 lg:col-span-3 lg:col-start-2">
 						<div className="flex flex-col items-center w-full">
 							{match(slug)
-								// .with(SlugSchema.Enum.instagram, () => (
-								// 	<InstagramTemplates slug={slug} eventId={eventId} templates={templates} type={tab} timezone={event.timezone} />
-								// ))
 								.with(SlugSchema.Enum.email, () => (
 									<EmailTemplate type={result} />
 								))

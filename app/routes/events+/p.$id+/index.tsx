@@ -245,7 +245,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
 	const userInOrg = user !== null && event.client.id === user.client.id
-
 	if (event.draft && !userInOrg) throw new Response(null, {status: 404})
 
 	const recommendedFontNames = [

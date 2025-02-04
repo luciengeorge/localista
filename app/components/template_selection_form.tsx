@@ -59,7 +59,7 @@ export function TemplateSelectionForm({
 			<input {...getInputProps(fields.type, {type: 'hidden'})} />
 			<input {...getInputProps(fields.channel, {type: 'hidden'})} />
 			<input {...getInputProps(fields.templateId, {type: 'hidden'})} />
-			<div className="grid grid-cols-2">
+			<div className="grid md:grid-cols-2">
 				<RadioGroup
 					defaultValue={templateId.value}
 					onValueChange={templateId.change}
@@ -68,7 +68,7 @@ export function TemplateSelectionForm({
 					<Label htmlFor={fields.templateId.id} className="text-lg">
 						Pick a template
 					</Label>
-					<div className="grid grid-cols-1 sm:grid-cols-2 w-full gap-3">
+					<div className="grid grid-cols-1 md:grid-cols-2 w-full gap-3">
 						{templates.map(template => (
 							<div className="w-full relative" key={template.id}>
 								<RadioGroupItem

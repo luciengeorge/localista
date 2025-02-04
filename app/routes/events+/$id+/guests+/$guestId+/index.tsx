@@ -286,7 +286,7 @@ export default function GuestPane() {
 			<ResponsiveSheetHeader className="items-center gap-x-2 mt-4 !px-0">
 				<div className="flex md:flex-col items-center gap-x-2 justify-between w-full">
 					<div className="flex items-center gap-x-2 md:flex-col">
-						<ContactAvatar contact={contact} className="size-12" />
+						<ContactAvatar contact={contact} className="size-12 border" />
 						<ResponsiveSheetTitle>
 							{`${contact.firstName} ${contact.lastName}`}
 						</ResponsiveSheetTitle>

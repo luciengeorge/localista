@@ -800,6 +800,9 @@ enum TemplateType {
   FOLLOW_UP
   REMINDER
   POST_EVENT
+  WAITLIST
+  APPROVED
+  REJECTED
 }
 
 enum CustomFieldDataType {

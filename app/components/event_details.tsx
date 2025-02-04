@@ -15,7 +15,7 @@ import {
 import {toZonedTime} from 'date-fns-tz'
 import {convert} from 'html-to-text'
 import {useState} from 'react'
-import {type PreviewEventConfig} from '~/routes/events+/p.$id+/_index'
+import {type PreviewEventConfig} from '~/routes/events+/p.$id+'
 import {getContrastingColor, shiftHexColor} from '~/utils/colors'
 import {getEventConfigComponentProps} from '~/utils/event_config'
 import {cn} from '~/utils/misc'

@@ -4,7 +4,7 @@ import {
 	type RelativeFontSizeValues,
 	RelativeFontSizeValuesByType,
 	type loader as eventLoader,
-} from '~/routes/events+/p.$id+/_index'
+} from '~/routes/events+/p.$id+'
 import {formatAddress} from '~/utils/event_address'
 import {cn} from '~/utils/misc'
 import {CalendarDropdown} from './calendar_dropdown'
