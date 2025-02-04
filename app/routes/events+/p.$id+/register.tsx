@@ -39,7 +39,7 @@ import {
 	HARMONY_HOME_TEST_EVENT_ID,
 	RsvpEmail,
 } from '~/components/emails/rsvp_email'
-import {Form} from '~/components/forms'
+import {ErrorList, Form} from '~/components/forms'
 import {H1} from '~/components/h1'
 import ArticleContainer from '~/components/ui/article_container'
 import {Button} from '~/components/ui/button'
@@ -395,15 +395,15 @@ export async function action({request, params}: ActionFunctionArgs) {
 		)
 		const submission = await parseWithZod(formData, {
 			schema: FormSchema.transform(async (data, ctx) => {
+				if (event.form?.termsConsentUrl && !data.consent) {
+					ctx.addIssue({
+						path: ['consent'],
+						message: 'You must agree to the terms & conditions.',
+						code: z.ZodIssueCode.custom,
+					})
+					return z.NEVER
+				}
 				data.customFields.forEach((field, index) => {
-					if (event.form?.termsConsentUrl && !data.consent) {
-						ctx.addIssue({
-							path: ['consent'],
-							message: 'You must agree to the terms & conditions.',
-							code: z.ZodIssueCode.custom,
-						})
-						return z.NEVER
-					}
 					const customFieldData = field.customFieldData
 					switch (customFieldData.datatype) {
 						case CustomFieldDataType.MONEY: {
@@ -1381,6 +1381,7 @@ export default function Register() {
 													)}
 												</p>
 											</div>
+											<ErrorList errors={conformFields.consent.errors} />
 										</div>
 									) : null}
 									<div className="flex flex-col sm:flex-row sm:items-center gap-2">
