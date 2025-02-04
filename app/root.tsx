@@ -215,13 +215,6 @@ export async function loader({request}: LoaderFunctionArgs) {
 	const eventPublicMatch = path.match(EVENT_PUBLIC_PATH_REGEX)
 	const eventsIndexMatch = path.match(EVENTS_INDEX_PATH_REGEX)
 	const isPublicEventPage = Boolean(eventPublicMatch)
-	const isAuthRoute =
-		path.includes('signup') ||
-		path.includes('login') ||
-		path.includes('reset-password') ||
-		path.includes('forgot-password') ||
-		path.includes('onboarding') ||
-		path.includes('verify')
 	const isEventsIndexPage = Boolean(eventsIndexMatch)
 	const navbarCollapsed = getNavbarCookieValue(request)
 	const pathWithSearchParams = [path, searchParams.toString()]
@@ -280,7 +273,6 @@ export async function loader({request}: LoaderFunctionArgs) {
 			isPublicEventPage,
 			isEventsIndexPage,
 			navbarCollapsed,
-			isAuthRoute,
 			bodyBgColor,
 			fontStyleTagContents,
 			clients,

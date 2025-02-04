@@ -1,12 +1,7 @@
 import {H1} from '~/components/h1'
 
 import {invariantResponse} from '@epic-web/invariant'
-import {
-	Alert01Icon,
-	ArrowLeft01Icon,
-	Link01Icon,
-	TextFirstlineLeftIcon,
-} from '@hugeicons/react'
+import {Alert01Icon, Link01Icon, TextFirstlineLeftIcon} from '@hugeicons/react'
 import {ReviewStatus} from '@prisma/client'
 import {
 	type ActionFunctionArgs,
@@ -14,7 +9,7 @@ import {
 	type LoaderFunctionArgs,
 	type MetaFunction,
 } from '@remix-run/node'
-import {Link, redirect, useLoaderData, useSearchParams} from '@remix-run/react'
+import {useLoaderData, useSearchParams} from '@remix-run/react'
 import {TriggerAuthContext} from '@trigger.dev/react-hooks'
 import {auth} from '@trigger.dev/sdk/v3'
 import * as QrCode from 'qrcode'
@@ -25,10 +20,11 @@ import {CampaignLaunchProgress} from '~/components/campaign_launch_progress'
 import {Form} from '~/components/forms'
 import {GuestTemplatePreview} from '~/components/guest_template_preview'
 import {LaunchCampaignForm} from '~/components/launch_campaign_form'
-import {SelectedCampaignGuest} from '~/components/selected_campaign_guest'
+import {SearchForm} from '~/components/search_form'
 import {Spinner} from '~/components/spinner'
 import {Alert, AlertDescription, AlertTitle} from '~/components/ui/alert'
 import {Button} from '~/components/ui/button'
+import {ScrollArea} from '~/components/ui/scroll-area'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {launchCampaignTask} from '~/tasks/launch_campaign_task'
 import {requireUser} from '~/utils/auth.server'
@@ -195,20 +191,20 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		})
 	}
 
-	if (!guestId && !override && event.guests[0]) {
-		const searchParams = new URLSearchParams({
-			guestId: event.guests[0].id,
-		})
-		if (accessToken && runId) {
-			searchParams.set('accessToken', accessToken)
-			searchParams.set('runId', runId)
-		}
-		const redirectUrl = [
-			`/events/${eventId}/campaign/summary`,
-			searchParams.toString(),
-		].join('?')
-		throw redirect(redirectUrl)
-	}
+	// if (!guestId && !override && event.guests[0]) {
+	// 	const searchParams = new URLSearchParams({
+	// 		guestId: event.guests[0].id,
+	// 	})
+	// 	if (accessToken && runId) {
+	// 		searchParams.set('accessToken', accessToken)
+	// 		searchParams.set('runId', runId)
+	// 	}
+	// 	const redirectUrl = [
+	// 		`/events/${eventId}/campaign/summary`,
+	// 		searchParams.toString(),
+	// 	].join('?')
+	// 	throw redirect(redirectUrl)
+	// }
 
 	const emailAccount =
 		event.client.defaultEmailAccount ||
@@ -447,13 +443,7 @@ export default function Campaign() {
 				</TriggerAuthContext.Provider>
 			) : null}
 			<div className="flex items-center justify-between">
-				<Link
-					to={`/events/${event.id}/campaign`}
-					className="flex items-center gap-1"
-				>
-					<ArrowLeft01Icon className="size-4" />
-					Back to campaign
-				</Link>
+				<H1>Review the campaign</H1>
 				<div className="flex items-center justify-end gap-3">
 					{emailAccount?.email ? (
 						<LaunchCampaignForm event={event} emailAccount={emailAccount} />
@@ -481,9 +471,6 @@ export default function Campaign() {
 					)}
 				</div>
 			</div>
-			<div className="flex items-center justify-between">
-				<H1>Review the campaign</H1>
-			</div>
 			{emailAccount?.email ? null : (
 				<Alert variant="warning">
 					<Alert01Icon className="size-4" />
@@ -493,14 +480,21 @@ export default function Campaign() {
 					</AlertDescription>
 				</Alert>
 			)}
-			<div className="grid grid-cols-5 grow">
-				<ul className="hidden lg:block lg:col-span-1 space-y-1 overflow-y-scroll max-h-full p-2 bg-accent rounded-l-md">
-					{event?.guests.map(guest => (
-						<CampaignGuest key={guest.id} guest={guest} />
-					))}
-				</ul>
+			<div className="grid grid-cols-8 grow border rounded-lg">
+				<div className="hidden lg:block lg:col-span-2 space-y-1 max-h-full p-2 bg-accent rounded-l-md border-r bg-white">
+					<div className="p-4">
+						<SearchForm />
+					</div>
+					<ScrollArea className="h-screen">
+						<div className="flex flex-col gap-2 p-4 pt-0">
+							{event?.guests.map(guest => (
+								<CampaignGuest key={guest.id} guest={guest} />
+							))}
+						</div>
+					</ScrollArea>
+				</div>
 
-				<div className="col-span-5 lg:col-span-3 bg-secondary-50 -mt-3 rounded-t-lg overflow-scroll flex flex-col gap-10">
+				<div className="col-span-8 lg:col-span-6 bg-secondary-50 rounded-t-lg overflow-scroll flex flex-col gap-10">
 					{selectedGuest ? (
 						<GuestTemplatePreview />
 					) : (
@@ -517,9 +511,9 @@ export default function Campaign() {
 						</>
 					)}
 				</div>
-				<div className="hidden lg:block col-span-0 lg:col-span-1 bg-accent rounded-r-md p-4">
+				{/* <div className="hidden lg:block col-span-0 lg:col-span-1 bg-accent rounded-r-md p-4">
 					<SelectedCampaignGuest />
-				</div>
+				</div> */}
 			</div>
 		</div>
 	)

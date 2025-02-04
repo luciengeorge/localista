@@ -1,5 +1,6 @@
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint} from '@conform-to/zod'
+import {Search01Icon} from '@hugeicons/react'
 import {Form, useNavigate} from '@remix-run/react'
 import {useQueryState} from 'nuqs'
 import {useSpinDelay} from 'spin-delay'
@@ -63,6 +64,7 @@ export function SearchForm({
 					className="flex-1"
 					errorWrapperClassName="!min-h-0 !pb-0 !pt-0"
 					inputWrapperClassName="!mt-0"
+					prefix={<Search01Icon className="size-4 shrink-0" />}
 					suffix={
 						<Spinner
 							active={isLoading}
