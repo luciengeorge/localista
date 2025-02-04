@@ -176,13 +176,46 @@ export default function RegistrationFormBuilder({
 		}
 	}
 
+	const [updateMarkettingConsentOpen, setUpdateMarkettingConsentOpen] =
+		useState(false)
+	const updateMarkettingConsentFetcher =
+		useAsyncFetcher<typeof updateConsentAction>()
+	const updateMarkettingConsentFormRef = useRef<HTMLFormElement | null>(null)
+	async function updateMarkettingConsent() {
+		if (
+			updateMarkettingConsentFetcher.state === 'idle' &&
+			updateMarkettingConsentFormRef.current
+		) {
+			const data = await updateMarkettingConsentFetcher.submit(
+				updateMarkettingConsentFormRef.current,
+			)
+			if (data?.status === 'success') {
+				setUpdateMarkettingConsentOpen(false)
+			}
+		}
+	}
+
 	const deleteConsentFetcher = useAsyncFetcher<typeof deleteConsentAction>()
 	async function deleteConsent() {
 		if (deleteConsentFetcher.state === 'idle') {
-			await deleteStepFetcher.submit(
+			await deleteConsentFetcher.submit(
 				{csrf},
 				{
 					action: `/api/registration_forms/${form.id}/consent`,
+					method: 'POST',
+				},
+			)
+		}
+	}
+
+	const deleteMarkettingConsentFetcher =
+		useAsyncFetcher<typeof deleteConsentAction>()
+	async function deleteMarkettingConsent() {
+		if (deleteMarkettingConsentFetcher.state === 'idle') {
+			await deleteMarkettingConsentFetcher.submit(
+				{csrf},
+				{
+					action: `/api/registration_forms/${form.id}/markettingConsent`,
 					method: 'POST',
 				},
 			)
@@ -618,12 +651,106 @@ export default function RegistrationFormBuilder({
 									{step.number === form.steps.length ? (
 										<>
 											<div className="w-full flex items-center gap-x-3">
-												<div className="flex items-center gap-x-3 h-9 w-full rounded-md px-3 py-1 text-sm shadow-sm bg-accent border">
+												<div
+													className={cn(
+														'flex items-center gap-x-3 h-9 w-full rounded-md px-3 py-1 text-sm shadow-sm bg-accent border',
+														{'opacity-50': !form.markettingConsentUrl},
+													)}
+												>
 													<div className="flex items-center gap-x-2">
-														<p className="flex items-center gap-x-1 font-semibold">
-															<Agreement03Icon className="size-4" />
-															Consent Agreement{' '}
-														</p>
+														<div>
+															<p className="flex items-center gap-x-1 font-semibold">
+																<Agreement03Icon className="size-4" />
+																Marketting Consent Box{' '}
+															</p>
+														</div>
+														{form.markettingConsentUrl ? (
+															<Tooltip>
+																<TooltipTrigger>
+																	<Link
+																		to={form.markettingConsentUrl}
+																		target="_blank"
+																	>
+																		<SquareArrowUpRightIcon className="size-4" />
+																	</Link>
+																</TooltipTrigger>
+																<TooltipContent>
+																	View marketting consent url
+																</TooltipContent>
+															</Tooltip>
+														) : null}
+													</div>
+												</div>
+												<div className="flex items-center gap-x-2">
+													<Tooltip>
+														<TooltipTrigger>
+															<Button
+																type="button"
+																variant="link"
+																size="icon"
+																className="hover:bg-secondary-100"
+																onClick={() =>
+																	setUpdateMarkettingConsentOpen(true)
+																}
+															>
+																<span className="sr-only">
+																	{form.markettingConsentUrl ? 'Update' : 'Add'}{' '}
+																	marketting consent box
+																</span>
+																{form.markettingConsentUrl ? (
+																	<PencilEdit01Icon className="size-4" />
+																) : (
+																	<PlusSignIcon className="size-4" />
+																)}
+															</Button>
+														</TooltipTrigger>
+														<TooltipContent>
+															{form.markettingConsentUrl ? 'Update' : 'Add'}{' '}
+															marketting consent box
+														</TooltipContent>
+													</Tooltip>
+													<div
+														className={cn({
+															'opacity-0 pointer-events-none touch-none':
+																!form.markettingConsentUrl,
+														})}
+													>
+														<Tooltip>
+															<TooltipTrigger>
+																<Button
+																	type="button"
+																	variant="ghost-destructive"
+																	size="icon"
+																	className="hover:bg-destructive-100"
+																	onClick={() => deleteMarkettingConsent()}
+																>
+																	<span className="sr-only">
+																		Remove marketting consent box
+																	</span>
+																	<MinusSignIcon className="size-4" />
+																</Button>
+															</TooltipTrigger>
+															<TooltipContent>
+																Remove marketting consent box
+															</TooltipContent>
+														</Tooltip>
+													</div>
+												</div>
+											</div>
+											<div className="w-full flex items-center gap-x-3">
+												<div
+													className={cn(
+														'flex items-center gap-x-3 h-9 w-full rounded-md px-3 py-1 text-sm shadow-sm bg-accent border',
+														{'opacity-50': !form.termsConsentUrl},
+													)}
+												>
+													<div className="flex items-center gap-x-2">
+														<div>
+															<p className="flex items-center gap-x-1 font-semibold">
+																<Agreement03Icon className="size-4" />
+																Terms & Conditions Agreement{' '}
+															</p>
+														</div>
 														{form.termsConsentUrl ? (
 															<Tooltip>
 																<TooltipTrigger>
@@ -635,12 +762,10 @@ export default function RegistrationFormBuilder({
 																	</Link>
 																</TooltipTrigger>
 																<TooltipContent>
-																	View consent url
+																	View T&C's consent Url
 																</TooltipContent>
 															</Tooltip>
-														) : (
-															<p className="!text-xs">(None added)</p>
-														)}
+														) : null}
 													</div>
 												</div>
 												<div className="flex items-center gap-x-2">
@@ -654,8 +779,8 @@ export default function RegistrationFormBuilder({
 																onClick={() => setUpdateConsentOpen(true)}
 															>
 																<span className="sr-only">
-																	{form.termsConsentUrl ? 'Change' : 'Add'}{' '}
-																	consent url
+																	{form.termsConsentUrl ? 'Update' : 'Add'}{' '}
+																	T&C's consent box
 																</span>
 																{form.termsConsentUrl ? (
 																	<PencilEdit01Icon className="size-4" />
@@ -665,8 +790,8 @@ export default function RegistrationFormBuilder({
 															</Button>
 														</TooltipTrigger>
 														<TooltipContent>
-															{form.termsConsentUrl ? 'Change' : 'Add'} consent
-															url
+															{form.termsConsentUrl ? 'Update' : 'Add'} T&C's
+															consent box
 														</TooltipContent>
 													</Tooltip>
 													<div
@@ -685,18 +810,19 @@ export default function RegistrationFormBuilder({
 																	onClick={() => deleteConsent()}
 																>
 																	<span className="sr-only">
-																		Remove consent url
+																		Remove T&C's consent box
 																	</span>
 																	<MinusSignIcon className="size-4" />
 																</Button>
 															</TooltipTrigger>
 															<TooltipContent>
-																Remove consent url
+																Remove T&C's consent box
 															</TooltipContent>
 														</Tooltip>
 													</div>
 												</div>
 											</div>
+
 											<div className="w-full flex items-center gap-x-3">
 												<Tooltip>
 													<TooltipTrigger className="cursor-default w-full">
@@ -834,7 +960,8 @@ export default function RegistrationFormBuilder({
 					<Dialog open={updateConsentOpen} onOpenChange={setUpdateConsentOpen}>
 						<DialogContent>
 							<DialogTitle>
-								{form.termsConsentUrl ? 'Update' : 'Add'} Consent Url
+								{form.termsConsentUrl ? 'Update' : 'Add'} Terms & Conditions
+								consent box
 							</DialogTitle>
 							<updateConsentFetcher.Form
 								ref={updateConsentFormRef}
@@ -844,10 +971,17 @@ export default function RegistrationFormBuilder({
 								<AuthenticityTokenInput />
 								<HoneypotInputs />
 								<Field
-									labelProps={{children: 'Consent Url'}}
+									labelProps={{children: 'Consent url'}}
 									inputProps={{
 										name: 'termsConsentUrl',
 										defaultValue: form.termsConsentUrl ?? '',
+									}}
+								/>
+								<Field
+									labelProps={{children: 'Consent text'}}
+									inputProps={{
+										name: 'termsConsentText',
+										defaultValue: form.termsConsentText ?? '',
 									}}
 								/>
 								<Button
@@ -856,6 +990,47 @@ export default function RegistrationFormBuilder({
 									onClick={updateConsent}
 								>
 									{form.termsConsentUrl ? 'Save' : 'Add'}{' '}
+									<Spinner active={isLoading} className="size-4" />
+								</Button>
+							</updateConsentFetcher.Form>
+						</DialogContent>
+					</Dialog>
+					<Dialog
+						open={updateMarkettingConsentOpen}
+						onOpenChange={setUpdateMarkettingConsentOpen}
+					>
+						<DialogContent>
+							<DialogTitle>
+								{form.markettingConsentUrl ? 'Update' : 'Add'} Marketting
+								consent box
+							</DialogTitle>
+							<updateConsentFetcher.Form
+								ref={updateMarkettingConsentFormRef}
+								action={`/api/registration_forms/${form.id}/markettingConsent/edit`}
+								method="POST"
+							>
+								<AuthenticityTokenInput />
+								<HoneypotInputs />
+								<Field
+									labelProps={{children: 'Consent url'}}
+									inputProps={{
+										name: 'markettingConsentUrl',
+										defaultValue: form.markettingConsentUrl ?? '',
+									}}
+								/>
+								<Field
+									labelProps={{children: 'Consent text'}}
+									inputProps={{
+										name: 'markettingConsentText',
+										defaultValue: form.markettingConsentText ?? '',
+									}}
+								/>
+								<Button
+									type="button"
+									disabled={isPending}
+									onClick={updateMarkettingConsent}
+								>
+									{form.markettingConsentUrl ? 'Save' : 'Add'}{' '}
 									<Spinner active={isLoading} className="size-4" />
 								</Button>
 							</updateConsentFetcher.Form>

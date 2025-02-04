@@ -8,12 +8,13 @@ import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {formatLink} from '~/utils/link'
 
-export const ConsentUrlEditSchema = z.object({
+const TermsConsentBoxEditSchema = z.object({
 	termsConsentUrl: z
 		.string()
 		.nullable()
 		.optional()
 		.transform(url => (url ? formatLink(url) : '')),
+	termsConsentText: z.string().nullable().optional(),
 })
 
 export async function action({request, params}: ActionFunctionArgs) {
@@ -26,7 +27,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 	})
 	const formData = await validatePostRequest(request)
 
-	const submission = parseWithZod(formData, {schema: ConsentUrlEditSchema})
+	const submission = parseWithZod(formData, {schema: TermsConsentBoxEditSchema})
 
 	if (submission.status !== 'success') {
 		return data(
@@ -37,13 +38,13 @@ export async function action({request, params}: ActionFunctionArgs) {
 			{
 				headers: await createToastHeaders({
 					status: 'error',
-					description: 'Failed to update consent url',
+					description: "Failed to update T&C's consent box",
 				}),
 			},
 		)
 	}
 
-	const {termsConsentUrl} = submission.value
+	const {termsConsentUrl, termsConsentText} = submission.value
 
 	await prisma.registrationForm
 		.update({
@@ -53,6 +54,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 			},
 			data: {
 				termsConsentUrl,
+				termsConsentText: termsConsentUrl ? termsConsentText : null,
 			},
 		})
 		.catch(async err => {
@@ -64,7 +66,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 				{
 					headers: await createToastHeaders({
 						status: 'error',
-						description: 'Failed to update consent url',
+						description: "Failed to update T&C's consent box",
 					}),
 				},
 			)
@@ -73,12 +75,12 @@ export async function action({request, params}: ActionFunctionArgs) {
 	return data(
 		{
 			status: 'success',
-			result: 'Consent url updated successfully',
+			result: "T&C's consent box updated successfully",
 		} as const,
 		{
 			headers: await createToastHeaders({
 				status: 'success',
-				description: 'Consent url updated successfully',
+				description: "T&C's consent box updated successfully",
 			}),
 		},
 	)

@@ -265,6 +265,7 @@ function generateDynamicSchema(
 		token: z.string().optional(),
 		rsvp: z.nativeEnum(Rsvp),
 		consent: z.boolean().optional(),
+		markettingConsent: z.boolean().optional(),
 	})
 }
 
@@ -341,6 +342,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 						id: true,
 						submitButtonText: true,
 						redirectTo: true,
+						termsConsentUrl: true,
 						steps: {
 							select: {
 								id: true,
@@ -394,6 +396,14 @@ export async function action({request, params}: ActionFunctionArgs) {
 		const submission = await parseWithZod(formData, {
 			schema: FormSchema.transform(async (data, ctx) => {
 				data.customFields.forEach((field, index) => {
+					if (event.form?.termsConsentUrl && !data.consent) {
+						ctx.addIssue({
+							path: ['consent'],
+							message: 'You must agree to the terms & conditions.',
+							code: z.ZodIssueCode.custom,
+						})
+						return z.NEVER
+					}
 					const customFieldData = field.customFieldData
 					switch (customFieldData.datatype) {
 						case CustomFieldDataType.MONEY: {
@@ -973,6 +983,9 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 					submitButtonText: true,
 					redirectTo: true,
 					termsConsentUrl: true,
+					termsConsentText: true,
+					markettingConsentUrl: true,
+					markettingConsentText: true,
 					steps: {
 						select: {
 							id: true,
@@ -1288,10 +1301,51 @@ export default function Register() {
 								</Button>
 							) : step.number === form.steps.length ? (
 								<>
-									{form.termsConsentUrl ? (
+									{form.markettingConsentUrl ? (
 										<div className="mb-4">
 											<Label {...headerEventConfigProps.props}>
-												Terms and conditions
+												Marketting agreement
+											</Label>
+											<div className="flex items-center gap-x-2 mt-2">
+												<Checkbox
+													required
+													{...getInputProps(conformFields.markettingConsent, {
+														type: 'hidden',
+													})}
+													type="button"
+												/>
+												<p className="text-sm">
+													{form.markettingConsentText ? (
+														<>
+															{form.markettingConsentText}{' '}
+															<Link
+																to={form.markettingConsentUrl}
+																target="_blank"
+																className="text-primary hover:opacity-75"
+															>
+																View here
+															</Link>
+														</>
+													) : (
+														<>
+															Agree to the{' '}
+															<Link
+																to={form.markettingConsentUrl}
+																target="_blank"
+																className="text-primary hover:opacity-75"
+															>
+																marketting conditions
+															</Link>
+														</>
+													)}
+												</p>
+											</div>
+										</div>
+									) : null}
+									{form.termsConsentUrl ? (
+										<div className="mb-4">
+											<Label {...headerEventConfigProps.props} required>
+												Terms & conditions
 											</Label>
 											<div className="flex items-center gap-x-2 mt-2">
 												<Checkbox
@@ -1302,14 +1356,29 @@ export default function Register() {
 													type="button"
 												/>
 												<p className="text-sm">
-													By checking the box you agree to the{' '}
-													<Link
-														to={form.termsConsentUrl}
-														target="_blank"
-														className="text-primary hover:opacity-75"
-													>
-														terms and conditions
-													</Link>
+													{form.termsConsentText ? (
+														<>
+															{form.termsConsentText}{' '}
+															<Link
+																to={form.termsConsentUrl}
+																target="_blank"
+																className="text-primary hover:opacity-75"
+															>
+																View here
+															</Link>
+														</>
+													) : (
+														<>
+															By checking the box you agree to the{' '}
+															<Link
+																to={form.termsConsentUrl}
+																target="_blank"
+																className="text-primary hover:opacity-75"
+															>
+																terms & conditions
+															</Link>
+														</>
+													)}
 												</p>
 											</div>
 										</div>

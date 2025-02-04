@@ -59,6 +59,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			notes: true,
 			rating: true,
 			consentedToTermsAt: true,
+			consentedToMarkettingAt: true,
 			contact: {
 				omit: {createdAt: true, updatedAt: true, clientId: true},
 				include: {
@@ -149,6 +150,17 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		},
 	})
 
+	const registrationForm = await prisma.registrationForm.findUnique({
+		where: {
+			eventId: session?.workshop.eventId,
+		},
+		select: {
+			id: true,
+			termsConsentUrl: true,
+			markettingConsentUrl: true,
+		},
+	})
+
 	invariantResponse(session, 'Session not found', {status: 404})
 
 	const sessionEnded = session.endedAt !== null
@@ -179,6 +191,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		isAttending,
 		sessionEnded,
 		miniGuestForms,
+		registrationForm,
 		eventId: session.workshop.eventId,
 	}
 }
@@ -191,6 +204,7 @@ export default function GuestDetails() {
 		session,
 		isAttending,
 		sessionEnded,
+		registrationForm,
 		miniGuestForms,
 		eventId,
 	} = useLoaderData<typeof loader>()
@@ -300,6 +314,8 @@ export default function GuestDetails() {
 					eventId={eventId}
 					contact={contact}
 					guestListFieldInfos={guestListFieldInfos}
+					showTermsConsent={!!registrationForm?.termsConsentUrl}
+					showMarkettingConsent={!!registrationForm?.markettingConsentUrl}
 					hideControls
 				/>
 			</TabsContent>

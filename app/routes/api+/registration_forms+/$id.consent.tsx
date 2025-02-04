@@ -34,7 +34,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 				{
 					headers: await createToastHeaders({
 						status: 'error',
-						description: 'Failed to remove consent url',
+						description: "Failed to remove T&C's consent box",
 					}),
 				},
 			)
@@ -43,12 +43,12 @@ export async function action({request, params}: ActionFunctionArgs) {
 	return data(
 		{
 			status: 'success',
-			result: 'Consent url removed successfully',
+			result: "T&C's consent box removed successfully",
 		} as const,
 		{
 			headers: await createToastHeaders({
 				status: 'success',
-				description: 'Consent url removed successfully',
+				description: "T&C's consent box removed successfully",
 			}),
 		},
 	)
