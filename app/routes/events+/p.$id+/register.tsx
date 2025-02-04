@@ -624,7 +624,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 				data: {
 					rsvp: data.rsvp,
 					rsvpedAt: new Date(),
-					consentedToRegistrationPoliciesAt: data.consent ? new Date() : null,
+					consentedToTermsAt: data.consent ? new Date() : null,
 				},
 			})
 
@@ -741,7 +741,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 				rsvp: data.rsvp,
 				channel: Channel.EMAIL,
 				rsvpedAt: new Date(),
-				consentedToRegistrationPoliciesAt: data.consent ? new Date() : null,
+				consentedToTermsAt: data.consent ? new Date() : null,
 			},
 			select: {id: true, token: true},
 		})
@@ -972,7 +972,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 					id: true,
 					submitButtonText: true,
 					redirectTo: true,
-					consentUrl: true,
+					termsConsentUrl: true,
 					steps: {
 						select: {
 							id: true,
@@ -1288,7 +1288,7 @@ export default function Register() {
 								</Button>
 							) : step.number === form.steps.length ? (
 								<>
-									{form.consentUrl ? (
+									{form.termsConsentUrl ? (
 										<div className="mb-4">
 											<Label {...headerEventConfigProps.props}>
 												Terms and conditions
@@ -1304,7 +1304,7 @@ export default function Register() {
 												<p className="text-sm">
 													By checking the box you agree to the{' '}
 													<Link
-														to={form.consentUrl}
+														to={form.termsConsentUrl}
 														target="_blank"
 														className="text-primary hover:opacity-75"
 													>

@@ -591,7 +591,7 @@ export default function RegistrationFormBuilder({
 												))}
 										</SortableContext>
 										<DragOverlay>
-											{activeId ? (
+											{activeId && step.number === (stepNumber ?? 1) ? (
 												<RegistrationFormField
 													{...getRegistrationFormFieldProps({
 														eventConfig,
@@ -624,10 +624,13 @@ export default function RegistrationFormBuilder({
 															<Agreement03Icon className="size-4" />
 															Consent Agreement{' '}
 														</p>
-														{form.consentUrl ? (
+														{form.termsConsentUrl ? (
 															<Tooltip>
 																<TooltipTrigger>
-																	<Link to={form.consentUrl} target="_blank">
+																	<Link
+																		to={form.termsConsentUrl}
+																		target="_blank"
+																	>
 																		<SquareArrowUpRightIcon className="size-4" />
 																	</Link>
 																</TooltipTrigger>
@@ -651,10 +654,10 @@ export default function RegistrationFormBuilder({
 																onClick={() => setUpdateConsentOpen(true)}
 															>
 																<span className="sr-only">
-																	{form.consentUrl ? 'Change' : 'Add'} consent
-																	url
+																	{form.termsConsentUrl ? 'Change' : 'Add'}{' '}
+																	consent url
 																</span>
-																{form.consentUrl ? (
+																{form.termsConsentUrl ? (
 																	<PencilEdit01Icon className="size-4" />
 																) : (
 																	<PlusSignIcon className="size-4" />
@@ -662,13 +665,14 @@ export default function RegistrationFormBuilder({
 															</Button>
 														</TooltipTrigger>
 														<TooltipContent>
-															{form.consentUrl ? 'Change' : 'Add'} consent url
+															{form.termsConsentUrl ? 'Change' : 'Add'} consent
+															url
 														</TooltipContent>
 													</Tooltip>
 													<div
 														className={cn({
 															'opacity-0 pointer-events-none touch-none':
-																!form.consentUrl,
+																!form.termsConsentUrl,
 														})}
 													>
 														<Tooltip>
@@ -830,7 +834,7 @@ export default function RegistrationFormBuilder({
 					<Dialog open={updateConsentOpen} onOpenChange={setUpdateConsentOpen}>
 						<DialogContent>
 							<DialogTitle>
-								{form.consentUrl ? 'Update' : 'Add'} Consent Url
+								{form.termsConsentUrl ? 'Update' : 'Add'} Consent Url
 							</DialogTitle>
 							<updateConsentFetcher.Form
 								ref={updateConsentFormRef}
@@ -842,8 +846,8 @@ export default function RegistrationFormBuilder({
 								<Field
 									labelProps={{children: 'Consent Url'}}
 									inputProps={{
-										name: 'consentUrl',
-										defaultValue: form.consentUrl ?? '',
+										name: 'termsConsentUrl',
+										defaultValue: form.termsConsentUrl ?? '',
 									}}
 								/>
 								<Button
@@ -851,7 +855,7 @@ export default function RegistrationFormBuilder({
 									disabled={isPending}
 									onClick={updateConsent}
 								>
-									{form.consentUrl ? 'Save' : 'Add'}{' '}
+									{form.termsConsentUrl ? 'Save' : 'Add'}{' '}
 									<Spinner active={isLoading} className="size-4" />
 								</Button>
 							</updateConsentFetcher.Form>

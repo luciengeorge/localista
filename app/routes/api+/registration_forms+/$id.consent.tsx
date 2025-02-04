@@ -22,7 +22,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 				event: {clientId},
 			},
 			data: {
-				consentUrl: null,
+				termsConsentUrl: null,
 			},
 		})
 		.catch(async err => {

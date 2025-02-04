@@ -95,7 +95,7 @@ export function GuestAbout({
 									Consented to T&C's
 								</dt>
 								<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center sm:justify-end">
-									{guest?.consentedToRegistrationPoliciesAt ? (
+									{guest?.consentedToTermsAt ? (
 										<Tick02Icon className="size-5 text-primary" />
 									) : (
 										<MultiplicationSignIcon className="size-5 text-destructive" />

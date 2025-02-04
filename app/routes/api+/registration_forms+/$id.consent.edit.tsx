@@ -9,7 +9,7 @@ import {validatePostRequest} from '~/utils/forms.server'
 import {formatLink} from '~/utils/link'
 
 export const ConsentUrlEditSchema = z.object({
-	consentUrl: z
+	termsConsentUrl: z
 		.string()
 		.nullable()
 		.optional()
@@ -43,7 +43,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 		)
 	}
 
-	const {consentUrl} = submission.value
+	const {termsConsentUrl} = submission.value
 
 	await prisma.registrationForm
 		.update({
@@ -52,7 +52,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 				event: {clientId},
 			},
 			data: {
-				consentUrl,
+				termsConsentUrl,
 			},
 		})
 		.catch(async err => {
