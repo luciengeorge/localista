@@ -39,7 +39,7 @@ import {
 	HARMONY_HOME_TEST_EVENT_ID,
 	RsvpEmail,
 } from '~/components/emails/rsvp_email'
-import {Form} from '~/components/forms'
+import {ErrorList, Form} from '~/components/forms'
 import {H1} from '~/components/h1'
 import ArticleContainer from '~/components/ui/article_container'
 import {Button} from '~/components/ui/button'
@@ -265,6 +265,7 @@ function generateDynamicSchema(
 		token: z.string().optional(),
 		rsvp: z.nativeEnum(Rsvp),
 		consent: z.boolean().optional(),
+		markettingConsent: z.boolean().optional(),
 	})
 }
 
@@ -341,6 +342,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 						id: true,
 						submitButtonText: true,
 						redirectTo: true,
+						termsConsentUrl: true,
 						steps: {
 							select: {
 								id: true,
@@ -393,6 +395,14 @@ export async function action({request, params}: ActionFunctionArgs) {
 		)
 		const submission = await parseWithZod(formData, {
 			schema: FormSchema.transform(async (data, ctx) => {
+				if (event.form?.termsConsentUrl && !data.consent) {
+					ctx.addIssue({
+						path: ['consent'],
+						message: 'You must agree to the terms & conditions.',
+						code: z.ZodIssueCode.custom,
+					})
+					return z.NEVER
+				}
 				data.customFields.forEach((field, index) => {
 					const customFieldData = field.customFieldData
 					switch (customFieldData.datatype) {
@@ -624,7 +634,8 @@ export async function action({request, params}: ActionFunctionArgs) {
 				data: {
 					rsvp: data.rsvp,
 					rsvpedAt: new Date(),
-					consentedToRegistrationPoliciesAt: data.consent ? new Date() : null,
+					consentedToTermsAt: data.consent ? new Date() : null,
+					consentedToMarkettingAt: data.markettingConsent ? new Date() : null,
 				},
 			})
 
@@ -741,7 +752,8 @@ export async function action({request, params}: ActionFunctionArgs) {
 				rsvp: data.rsvp,
 				channel: Channel.EMAIL,
 				rsvpedAt: new Date(),
-				consentedToRegistrationPoliciesAt: data.consent ? new Date() : null,
+				consentedToTermsAt: data.consent ? new Date() : null,
+				consentedToMarkettingAt: data.markettingConsent ? new Date() : null,
 			},
 			select: {id: true, token: true},
 		})
@@ -972,7 +984,10 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 					id: true,
 					submitButtonText: true,
 					redirectTo: true,
-					consentUrl: true,
+					termsConsentUrl: true,
+					termsConsentText: true,
+					markettingConsentUrl: true,
+					markettingConsentText: true,
 					steps: {
 						select: {
 							id: true,
@@ -1288,10 +1303,51 @@ export default function Register() {
 								</Button>
 							) : step.number === form.steps.length ? (
 								<>
-									{form.consentUrl ? (
+									{form.markettingConsentUrl ? (
 										<div className="mb-4">
 											<Label {...headerEventConfigProps.props}>
-												Terms and conditions
+												Marketting agreement
+											</Label>
+											<div className="flex items-center gap-x-2 mt-2">
+												<Checkbox
+													required
+													{...getInputProps(conformFields.markettingConsent, {
+														type: 'hidden',
+													})}
+													type="button"
+												/>
+												<p className="text-sm">
+													{form.markettingConsentText ? (
+														<>
+															{form.markettingConsentText}{' '}
+															<Link
+																to={form.markettingConsentUrl}
+																target="_blank"
+																className="text-primary hover:opacity-75"
+															>
+																View here
+															</Link>
+														</>
+													) : (
+														<>
+															Agree to the{' '}
+															<Link
+																to={form.markettingConsentUrl}
+																target="_blank"
+																className="text-primary hover:opacity-75"
+															>
+																marketting conditions
+															</Link>
+														</>
+													)}
+												</p>
+											</div>
+										</div>
+									) : null}
+									{form.termsConsentUrl ? (
+										<div className="mb-4">
+											<Label {...headerEventConfigProps.props} required>
+												Terms & conditions
 											</Label>
 											<div className="flex items-center gap-x-2 mt-2">
 												<Checkbox
@@ -1302,16 +1358,32 @@ export default function Register() {
 													type="button"
 												/>
 												<p className="text-sm">
-													By checking the box you agree to the{' '}
-													<Link
-														to={form.consentUrl}
-														target="_blank"
-														className="text-primary hover:opacity-75"
-													>
-														terms and conditions
-													</Link>
+													{form.termsConsentText ? (
+														<>
+															{form.termsConsentText}{' '}
+															<Link
+																to={form.termsConsentUrl}
+																target="_blank"
+																className="text-primary hover:opacity-75"
+															>
+																View here
+															</Link>
+														</>
+													) : (
+														<>
+															By checking the box you agree to the{' '}
+															<Link
+																to={form.termsConsentUrl}
+																target="_blank"
+																className="text-primary hover:opacity-75"
+															>
+																terms & conditions
+															</Link>
+														</>
+													)}
 												</p>
 											</div>
+											<ErrorList errors={conformFields.consent.errors} />
 										</div>
 									) : null}
 									<div className="flex flex-col sm:flex-row sm:items-center gap-2">
