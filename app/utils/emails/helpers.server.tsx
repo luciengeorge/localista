@@ -25,6 +25,7 @@ import {QrCode as QrCodeComponent} from '~/components/emails/qr_code'
 import {parseCustomFieldData} from '../custom_field/custom_field'
 import {prisma} from '../db.server'
 import {sendEmail} from '../email_engine/helpers.server'
+import {createCalendarEvent} from '../event.server'
 import {formatAddress} from '../event_address'
 import {getEventPublicUrl} from '../misc'
 import {CAMPAIGN_TEMPLATES} from './schemas'
@@ -80,7 +81,7 @@ export function shouldSkipEmail({
 interface SendWaitlistAutomatedEmailProps {
 	template: Pick<
 		Template,
-		'id' | 'rawBody' | 'subject' | 'previewText' | 'body'
+		'id' | 'rawBody' | 'subject' | 'previewText' | 'body' | 'type'
 	>
 	guest: Pick<Guest, 'id' | 'token'> & {
 		contact: Pick<Contact, 'firstName' | 'lastName' | 'email'> & {
@@ -123,6 +124,8 @@ interface SendWaitlistAutomatedEmailProps {
 			| 'latitude'
 			| 'longitude'
 		> | null
+	} & {
+		user: Pick<User, 'firstName' | 'lastName' | 'email'>
 	}
 }
 
@@ -135,6 +138,26 @@ export async function sendWaitlistAutomatedEmail({
 	if (!client.defaultEmailAccount?.email) {
 		return {}
 	}
+	const eventContent = await createCalendarEvent({
+		id: event.id,
+		title: event.title,
+		description: event.description || '',
+		location: event.address ? formatAddress(event.address) : '',
+		startTime: event.startDate,
+		endTime: event.endDate,
+		organizer: {
+			name: `${event.user.firstName} ${event.user.lastName}`,
+			email: event.user.email,
+		},
+		status: 'CONFIRMED',
+		geo:
+			event.address?.latitude && event.address?.longitude
+				? {
+						lat: event.address.latitude,
+						lon: event.address.longitude,
+					}
+				: undefined,
+	})
 	const communication = await prisma.communication.create({
 		data: {
 			templateId: template.id,
@@ -203,6 +226,17 @@ export async function sendWaitlistAutomatedEmail({
 		headers: {
 			'X-Communication-ID': communication.id,
 		},
+		attachments:
+			template.type === TemplateType.APPROVED
+				? [
+						{
+							filename: 'event.ics',
+							content: eventContent,
+							contentType: 'text/calendar',
+							contentDisposition: 'attachment',
+						},
+					]
+				: [],
 	})
 	return {
 		rawBody,

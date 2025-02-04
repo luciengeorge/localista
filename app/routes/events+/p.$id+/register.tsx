@@ -655,8 +655,10 @@ export async function action({request, params}: ActionFunctionArgs) {
 				rawBody: true,
 				subject: true,
 				previewText: true,
+				type: true,
 			},
 		})
+
 		if (initialGuest?.id) {
 			await prisma.guest.update({
 				where: {id: initialGuest.id, eventId: event.id},
@@ -701,6 +703,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 					event,
 					guest: initialGuest,
 				})
+
 				if (response && 'error' in response) {
 					console.error('Error sending email', response.error)
 				} else if (response && 'messageId' in response) {
@@ -788,6 +791,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 				event,
 				guest,
 			})
+
 			if (response && 'error' in response) {
 				console.error('Error sending email', response.error)
 			} else if (response && 'messageId' in response) {
