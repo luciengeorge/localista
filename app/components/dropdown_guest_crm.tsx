@@ -483,7 +483,10 @@ export function DropdownGuestCrm() {
 					{!connections || !fallbackHasConnection ? (
 						<Link
 							to={{pathname: '/settings/integrations'}}
-							className={buttonVariants({variant: 'link'})}
+							className={cn(
+								buttonVariants({variant: 'link'}),
+								'px-3 py-1 h-auto',
+							)}
 						>
 							Connect CRM account
 						</Link>

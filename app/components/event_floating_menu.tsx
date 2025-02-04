@@ -6,8 +6,8 @@ import {BroadcastIcon} from './icons/broadcast_icon'
 import {DashboardIcon} from './icons/dashboard_icon'
 import {EnvelopePlusIcon} from './icons/envelope_plus_icon'
 import {LockIcon} from './icons/lock_icon'
+import {MessageBubbleIcon} from './icons/message-bubble-icon'
 import {PageIcon} from './icons/page_icon'
-import {RocketIcon} from './icons/rocket_icon'
 import {Menubar, MenubarMenu, MenubarTrigger} from './ui/menubar'
 import {useSidebar} from './ui/sidebar'
 import {
@@ -51,7 +51,7 @@ export function EventFloatingMenu({
 					<TooltipTrigger asChild>
 						<Menubar
 							className={cn(
-								'w-full sm:w-fit overflow-x-auto grid grid-cols-5 align-middle gap-2 sm:gap-8 shadow-xl px-1 sm:px-6',
+								'w-full sm:w-fit overflow-x-auto grid grid-cols-5 align-middle gap-2 shadow-xl px-1',
 								className,
 								{'opacity-50': cancelled},
 							)}
@@ -130,14 +130,14 @@ export function EventFloatingMenu({
 											},
 										)}
 									>
-										<RocketIcon
+										<MessageBubbleIcon
 											className={cn(
 												'[&>path#fire]:fill-secondary-200 size-10 sm:size-12',
 												guestCount > 0 ? '[&>path#fire]:fill-primary' : null,
 											)}
 										/>
 										<span className="text-xs sm:text-sm">
-											Send <br /> invitations
+											Manage <br /> communication
 										</span>
 									</Link>
 								</MenubarTrigger>

@@ -15,7 +15,7 @@ import {format, isSameDay} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import {fr} from 'date-fns/locale'
 import {getEventPublicUrl} from '~/utils/misc'
-import {LocalistaEnvelope} from '../icons/localista_envelope'
+import {LocalistaEnvelope} from '../icons/localista-envelope'
 import {EmailFooter} from './email_footer'
 
 type RsvpEmailProps = {

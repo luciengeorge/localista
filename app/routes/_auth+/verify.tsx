@@ -27,8 +27,8 @@ import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
 import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
-import mailAssetUrl from '~/assets/images/mail.svg'
 import {ErrorList, Form} from '~/components/forms.tsx'
+import {MailIcon} from '~/components/icons/mail-icon.tsx'
 import {InputErrorWrapper} from '~/components/input_error_wrapper.tsx'
 import {Spinner} from '~/components/spinner.tsx'
 import {Button} from '~/components/ui/button.tsx'
@@ -349,7 +349,7 @@ export default function Verify() {
 	return (
 		<>
 			<div className="flex w-full flex-col items-center gap-6">
-				<img src={mailAssetUrl} alt="Mail" className="size-26" />
+				<MailIcon className="size-26" />
 				<div className="flex flex-col gap-3 items-center justify-center">
 					<h2 className="text-center leading-9 tracking-tight text-gray-900">
 						You've got mail

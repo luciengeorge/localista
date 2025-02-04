@@ -7,6 +7,19 @@ import {
 	type Template,
 } from '@prisma/client'
 
+export const CAMPAIGN_TEMPLATES: TemplateType[] = [
+	TemplateType.INVITATION,
+	TemplateType.FOLLOW_UP,
+	TemplateType.REMINDER,
+	TemplateType.POST_EVENT,
+]
+
+export const AUTOMATED_TEMPLATES: TemplateType[] = [
+	TemplateType.WAITLIST,
+	TemplateType.APPROVED,
+	TemplateType.REJECTED,
+]
+
 export function shouldSkipEmail({
 	event,
 	communication,
@@ -19,6 +32,10 @@ export function shouldSkipEmail({
 	}
 }) {
 	const template = communication.template
+	if (!template.type || !CAMPAIGN_TEMPLATES.includes(template.type)) {
+		return true
+	}
+
 	if (communication.messageId) {
 		console.log('Communication already has a messageId, skipping email')
 		return true

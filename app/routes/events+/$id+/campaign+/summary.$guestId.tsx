@@ -1,4 +1,5 @@
 import {invariantResponse} from '@epic-web/invariant'
+import {TemplateType} from '@prisma/client'
 import {type LoaderFunctionArgs} from '@remix-run/node'
 import {useRouteError} from '@remix-run/react'
 import * as QrCode from 'qrcode'
@@ -96,6 +97,18 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 							type: true,
 							previewText: true,
 							body: true,
+						},
+					},
+				},
+				where: {
+					template: {
+						type: {
+							in: [
+								TemplateType.INVITATION,
+								TemplateType.FOLLOW_UP,
+								TemplateType.REMINDER,
+								TemplateType.POST_EVENT,
+							],
 						},
 					},
 				},

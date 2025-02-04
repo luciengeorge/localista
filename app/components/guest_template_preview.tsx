@@ -37,10 +37,6 @@ export function GuestTemplatePreview() {
 		}
 	}, [breakpoint.lg])
 
-	useEffect(() => {
-		console.log(open)
-	}, [open])
-
 	return (
 		<ResponsiveSheet open={open} onOpenChange={setOpen}>
 			<div className="flex flex-col">

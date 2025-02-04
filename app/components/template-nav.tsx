@@ -3,7 +3,7 @@ import {TemplateType} from '@prisma/client'
 import {Link} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {useQueryState} from 'nuqs'
-import {useMemo} from 'react'
+import {Fragment, useMemo} from 'react'
 import {useIsMobile} from '~/hooks/use-mobile'
 import {TemplateTypeSchema} from '~/routes/events+/$id+/campaign+/$slug'
 import {cn} from '~/utils/misc'
@@ -11,7 +11,7 @@ import {FollowUpIcon} from './icons/follow-up-icon'
 import {GuestApprovedIcon} from './icons/guest-approved-icon'
 import {GuestPendingIcon} from './icons/guest-pending-icon'
 import {GuestRejectedIcon} from './icons/guest-rejected-icon'
-import {LocalistaEnvelope} from './icons/localista_envelope'
+import {LocalistaEnvelope} from './icons/localista-envelope'
 import {PostEventIcon} from './icons/post-event-icon'
 import {ReminderIcon} from './icons/reminder-icon'
 import {buttonVariants} from './ui/button'
@@ -27,19 +27,19 @@ export function TemplateNav({waitlistEnabled}: {waitlistEnabled: boolean}) {
 				templates: waitlistEnabled
 					? [
 							{
-								template: TemplateType.WAITLIST,
+								name: TemplateType.WAITLIST,
 								icon: GuestPendingIcon,
 								required: true,
 								description: 'Sent to guests who sign up for the waitlist',
 							},
 							{
-								template: TemplateType.APPROVED,
+								name: TemplateType.APPROVED,
 								icon: GuestApprovedIcon,
 								required: true,
 								description: 'Sent to guests who are approved',
 							},
 							{
-								template: TemplateType.REJECTED,
+								name: TemplateType.REJECTED,
 								icon: GuestRejectedIcon,
 								required: true,
 								description: 'Sent to guests who are rejected',
@@ -51,25 +51,25 @@ export function TemplateNav({waitlistEnabled}: {waitlistEnabled: boolean}) {
 				category: 'Optional',
 				templates: [
 					{
-						template: TemplateType.INVITATION,
+						name: TemplateType.INVITATION,
 						icon: LocalistaEnvelope,
 						required: false,
 						description: 'Sent to all guests',
 					},
 					{
-						template: TemplateType.FOLLOW_UP,
+						name: TemplateType.FOLLOW_UP,
 						icon: FollowUpIcon,
 						required: false,
 						description: "No response yet? Let's follow up!",
 					},
 					{
-						template: TemplateType.REMINDER,
+						name: TemplateType.REMINDER,
 						icon: ReminderIcon,
 						required: false,
 						description: 'Final reminder before the event',
 					},
 					{
-						template: TemplateType.POST_EVENT,
+						name: TemplateType.POST_EVENT,
 						icon: PostEventIcon,
 						required: false,
 						description: 'Sent to guests who attended the event',
@@ -105,24 +105,22 @@ export function TemplateNav({waitlistEnabled}: {waitlistEnabled: boolean}) {
 										<h3>{category.category}</h3>
 										{category.templates.map(template => (
 											<Link
-												key={template.template}
-												to={`?tab=${template.template}`}
+												key={template.name}
+												to={`?tab=${template.name}`}
 												reloadDocument
 												className="group"
 											>
 												<Card
 													className={cn(
 														'group-hover:ring-1 group-hover:border-border group-hover:ring-border transition-all',
-														template.template === result
+														template.name === result
 															? 'ring-1 !border-primary ring-primary/20'
 															: 'ring-transparent',
 													)}
 												>
 													<CardHeader className="flex-row items-center gap-1 !pb-0">
 														<template.icon className="size-8 shrink-0" />
-														<CardTitle>
-															{capitalCase(template.template)}
-														</CardTitle>
+														<CardTitle>{capitalCase(template.name)}</CardTitle>
 													</CardHeader>
 													<CardContent>{template.description}</CardContent>
 												</Card>
@@ -143,32 +141,32 @@ export function TemplateNav({waitlistEnabled}: {waitlistEnabled: boolean}) {
 			<div className="flex flex-col gap-2">
 				{categories.map(category =>
 					category.templates.length > 0 ? (
-						<>
+						<Fragment key={category.category}>
 							<h3>{category.category}</h3>
 							{category.templates.map(template => (
 								<Link
-									key={template.template}
-									to={`?tab=${template.template}`}
+									key={template.name}
+									to={`?tab=${template.name}`}
 									reloadDocument
 									className="group"
 								>
 									<Card
 										className={cn(
 											'group-hover:ring-1 group-hover:border-border group-hover:ring-border transition-all',
-											template.template === result
+											template.name === result
 												? 'ring-1 !border-primary ring-primary/20'
 												: 'ring-transparent',
 										)}
 									>
 										<CardHeader className="flex-row items-center gap-3 !pb-0">
 											<template.icon className="size-8 shrink-0" />
-											<CardTitle>{capitalCase(template.template)}</CardTitle>
+											<CardTitle>{capitalCase(template.name)}</CardTitle>
 										</CardHeader>
 										<CardContent>{template.description}</CardContent>
 									</Card>
 								</Link>
 							))}
-						</>
+						</Fragment>
 					) : null,
 				)}
 			</div>

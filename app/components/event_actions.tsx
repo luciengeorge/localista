@@ -5,8 +5,8 @@ import {BroadcastIcon} from './icons/broadcast_icon'
 import {DashboardIcon} from './icons/dashboard_icon'
 import {EnvelopePlusIcon} from './icons/envelope_plus_icon'
 import {LockIcon} from './icons/lock_icon'
+import {MessageBubbleIcon} from './icons/message-bubble-icon'
 import {PageIcon} from './icons/page_icon'
-import {RocketIcon} from './icons/rocket_icon'
 import {Card} from './ui/card'
 import {Separator} from './ui/separator'
 import {
@@ -168,11 +168,11 @@ export function EventActions() {
 											className="p-0 w-full absolute inset-0"
 											prefetch="intent"
 										>
-											<span className="sr-only">Send invitations</span>
+											<span className="sr-only">Manage communication</span>
 										</Link>
 									) : null}
 									<div className="flex items-center gap-3">
-										<RocketIcon
+										<MessageBubbleIcon
 											className={cn(
 												'[&>path#fire]:fill-secondary-200 size-12',
 												{
@@ -191,7 +191,7 @@ export function EventActions() {
 													},
 												)}
 											>
-												Send invitations
+												Manage communication
 											</h6>
 											<span className="text-secondary-700">
 												Create a campaign to promote your event
