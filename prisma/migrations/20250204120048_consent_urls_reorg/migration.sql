@@ -4,7 +4,7 @@ ALTER TABLE "Guest" RENAME COLUMN "consentedToRegistrationPoliciesAt" TO "consen
 ALTER TABLE "Guest" ADD COLUMN "consentedToMarkettingAt" TIMESTAMP(3);
 
 -- AlterTable: RegistrationForm
-ALTER TABLE "RegistrationForm" RENAME COLUMN "termsConsentUrl" TO "termsConsentUrl";
+ALTER TABLE "RegistrationForm" RENAME COLUMN "consentUrl" TO "termsConsentUrl";
 
 ALTER TABLE "RegistrationForm" ADD COLUMN "termsConsentText" TEXT;
 

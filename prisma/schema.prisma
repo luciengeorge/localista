@@ -447,8 +447,8 @@ model RegistrationForm {
   redirectTo       String?
   submitButtonText String?
   termsConsentUrl  String?
-  markettingConsentUrl String?
   termsConsentText String?
+  markettingConsentUrl String?
   markettingConsentText String?
 
   createdAt DateTime @default(now())
