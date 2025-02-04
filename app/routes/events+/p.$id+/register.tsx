@@ -635,6 +635,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 					rsvp: data.rsvp,
 					rsvpedAt: new Date(),
 					consentedToTermsAt: data.consent ? new Date() : null,
+					consentedToMarkettingAt: data.markettingConsent ? new Date() : null,
 				},
 			})
 
@@ -752,6 +753,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 				channel: Channel.EMAIL,
 				rsvpedAt: new Date(),
 				consentedToTermsAt: data.consent ? new Date() : null,
+				consentedToMarkettingAt: data.markettingConsent ? new Date() : null,
 			},
 			select: {id: true, token: true},
 		})
