@@ -8,7 +8,14 @@ import {EnvelopePlusIcon} from './icons/envelope_plus_icon'
 import {LockIcon} from './icons/lock_icon'
 import {MessageBubbleIcon} from './icons/message-bubble-icon'
 import {PageIcon} from './icons/page_icon'
-import {Menubar, MenubarMenu, MenubarTrigger} from './ui/menubar'
+import {
+	Menubar,
+	MenubarContent,
+	MenubarMenu,
+	MenubarSub,
+	MenubarSubContent,
+	MenubarTrigger,
+} from './ui/menubar'
 import {useSidebar} from './ui/sidebar'
 import {
 	Tooltip,
@@ -117,30 +124,22 @@ export function EventFloatingMenu({
 								</MenubarTrigger>
 							</MenubarMenu>
 							<MenubarMenu>
-								<MenubarTrigger asChild disabled={guestCount === 0}>
-									<Link
-										to={`/events/${eventId}/campaign`}
-										prefetch="intent"
+								<MenubarTrigger className="px-3 py-1 flex flex-col items-center justify-center gap-1 text-center cursor-pointer border rounded-sm border-transparent relative w-full">
+									<MessageBubbleIcon
 										className={cn(
-											'px-3 py-1 flex flex-col items-center justify-center gap-1 text-center cursor-pointer border rounded-sm border-transparent relative w-full',
-											{
-												'cursor-not-allowed !opacity-50': guestCount === 0,
-												'after:bg-primary after:absolute after:-bottom-1 after:inset-x-0 after:h-1 after:rounded-full':
-													pathname.includes('/campaign'),
-											},
+											'[&>path#fire]:fill-secondary-200 size-10 sm:size-12',
+											guestCount > 0 ? '[&>path#fire]:fill-primary' : null,
 										)}
-									>
-										<MessageBubbleIcon
-											className={cn(
-												'[&>path#fire]:fill-secondary-200 size-10 sm:size-12',
-												guestCount > 0 ? '[&>path#fire]:fill-primary' : null,
-											)}
-										/>
-										<span className="text-xs sm:text-sm">
-											Manage <br /> communication
-										</span>
-									</Link>
+									/>
+									<span className="text-xs sm:text-sm">
+										Manage <br /> communication
+									</span>
 								</MenubarTrigger>
+								<MenubarContent>
+									<MenubarSub>
+										<MenubarSubContent></MenubarSubContent>
+									</MenubarSub>
+								</MenubarContent>
 							</MenubarMenu>
 							<MenubarMenu>
 								<MenubarTrigger asChild disabled={guestCount === 0}>

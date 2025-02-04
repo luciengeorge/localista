@@ -3,10 +3,8 @@ import {differenceInSeconds} from 'date-fns'
 import {computeSendAt} from '~/utils/campaign.server'
 import {upsertCommunication} from '~/utils/communication.server'
 import {prisma} from '~/utils/db.server'
-import {
-	CAMPAIGN_TEMPLATES,
-	shouldSkipEmail,
-} from '~/utils/emails/helpers.server'
+import {shouldSkipEmail} from '~/utils/emails/helpers.server'
+import {CAMPAIGN_TEMPLATES} from '~/utils/emails/schemas'
 import {sendEmailTask} from './send_email_task'
 
 type ScheduleEmailTaskPayload = {
