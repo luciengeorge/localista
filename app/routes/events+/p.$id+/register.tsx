@@ -14,7 +14,6 @@ import {
 	type EventConfig,
 	Rsvp,
 } from '@prisma/client'
-import {render} from '@react-email/render'
 import {
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
@@ -28,17 +27,11 @@ import {isAfter} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import {convert} from 'html-to-text'
 import {parseAsInteger, useQueryState} from 'nuqs'
-import * as QrCode from 'qrcode'
 import {useEffect} from 'react'
 import {z, type ZodTypeAny} from 'zod'
 import coverAssetUrl from '~/assets/images/cover.png?url'
 import BackLink from '~/components/backlink'
 import {Checkbox} from '~/components/checkbox'
-import {
-	HARMONY_HOME_CLIENT_ID,
-	HARMONY_HOME_TEST_EVENT_ID,
-	RsvpEmail,
-} from '~/components/emails/rsvp_email'
 import {ErrorList, Form} from '~/components/forms'
 import {H1} from '~/components/h1'
 import ArticleContainer from '~/components/ui/article_container'
@@ -58,9 +51,6 @@ import {
 } from '~/utils/custom_field/custom_field'
 import {CustomFieldFormFieldSchema} from '~/utils/custom_field/schema'
 import {prisma} from '~/utils/db.server'
-import {sendEmail as sendEmailEngine} from '~/utils/email_engine/helpers.server'
-import {createCalendarEvent} from '~/utils/event.server'
-import {formatAddress} from '~/utils/event_address'
 import {getEventConfigComponentProps} from '~/utils/event_config'
 import {validatePostRequest} from '~/utils/forms.server'
 import {
@@ -69,7 +59,6 @@ import {
 	getLocaleFromRequest,
 	isObjectEmpty,
 } from '~/utils/misc'
-import {sendEmail} from '~/utils/resend.server.ts'
 import {getData} from '~/utils/response.server'
 import RegistrationFormField from '../$id+/pages+/__registration_form_builder__+/field'
 
@@ -550,38 +539,38 @@ export async function action({request, params}: ActionFunctionArgs) {
 					})
 				: null
 
-		const eventContent = await createCalendarEvent({
-			id: event.id,
-			title: event.title,
-			description: event.description || '',
-			location: event.address ? formatAddress(event.address) : '',
-			startTime: event.startDate,
-			endTime: event.endDate,
-			organizer: {
-				name: `${event.user.firstName} ${event.user.lastName}`,
-				email: event.user.email,
-			},
-			status: 'CONFIRMED',
-			geo:
-				event.address?.latitude && event.address?.longitude
-					? {
-							lat: event.address.latitude,
-							lon: event.address.longitude,
-						}
-					: undefined,
-		})
-		const french =
-			event.client.id === HARMONY_HOME_CLIENT_ID ||
-			event.id === HARMONY_HOME_TEST_EVENT_ID
+		// const eventContent = await createCalendarEvent({
+		// 	id: event.id,
+		// 	title: event.title,
+		// 	description: event.description || '',
+		// 	location: event.address ? formatAddress(event.address) : '',
+		// 	startTime: event.startDate,
+		// 	endTime: event.endDate,
+		// 	organizer: {
+		// 		name: `${event.user.firstName} ${event.user.lastName}`,
+		// 		email: event.user.email,
+		// 	},
+		// 	status: 'CONFIRMED',
+		// 	geo:
+		// 		event.address?.latitude && event.address?.longitude
+		// 			? {
+		// 					lat: event.address.latitude,
+		// 					lon: event.address.longitude,
+		// 				}
+		// 			: undefined,
+		// })
+		// const french =
+		// 	event.client.id === HARMONY_HOME_CLIENT_ID ||
+		// 	event.id === HARMONY_HOME_TEST_EVENT_ID
 
-		const subject =
-			data.rsvp === Rsvp.YES
-				? french
-					? 'Confirmation de votre RSVP'
-					: 'Registration Confirmation'
-				: french
-					? 'Nous espérons vous recevoir'
-					: 'Hope you can make it'
+		// const subject =
+		// 	data.rsvp === Rsvp.YES
+		// 		? french
+		// 			? 'Confirmation de votre RSVP'
+		// 			: 'Registration Confirmation'
+		// 		: french
+		// 			? 'Nous espérons vous recevoir'
+		// 			: 'Hope you can make it'
 		const contact = await prisma.contact.upsert({
 			where: {
 				clientId_email: {clientId: event?.client.id, email: data.email},
@@ -657,75 +646,75 @@ export async function action({request, params}: ActionFunctionArgs) {
 					})
 				})
 
-			const qrcode =
-				data.rsvp === Rsvp.YES ? await QrCode.toDataURL(initialGuest.id) : null
+			// const qrcode =
+			// 	data.rsvp === Rsvp.YES ? await QrCode.toDataURL(initialGuest.id) : null
 
-			if (client.defaultEmailAccount?.email) {
-				const html = render(
-					<RsvpEmail
-						rsvp={data.rsvp}
-						event={event}
-						token={initialGuest.token}
-						qrCodeUrl={qrcode}
-					/>,
-				)
-				const text = render(
-					<RsvpEmail
-						rsvp={data.rsvp}
-						event={event}
-						token={initialGuest.token}
-						qrCodeUrl={qrcode}
-					/>,
-					{plainText: true},
-				)
-				await sendEmailEngine({
-					accountId: client.defaultEmailAccount.accountId,
-					from: {
-						name: `${client.defaultEmailAccount.user.firstName} ${client.defaultEmailAccount.user.lastName}`,
-						address: client.defaultEmailAccount.email,
-					},
-					to: {
-						name: `${data.firstName} ${data.lastName}`,
-						address: data.email,
-					},
-					subject,
-					html,
-					text,
-					attachments:
-						data.rsvp === Rsvp.YES
-							? [
-									{
-										filename: 'event.ics',
-										content: eventContent,
-										contentType: 'text/calendar',
-										contentDisposition: 'attachment',
-									},
-								]
-							: [],
-				})
-			} else {
-				await sendEmail({
-					to: data.email,
-					subject,
-					attachments:
-						data.rsvp === Rsvp.YES
-							? [
-									{
-										filename: 'event.ics',
-										content: eventContent,
-									},
-								]
-							: [],
-					react: (
-						<RsvpEmail
-							rsvp={data.rsvp}
-							event={event}
-							token={initialGuest.token}
-							qrCodeUrl={qrcode}
-						/>
-					),
-				})
-			}
+			// if (client.defaultEmailAccount?.email) {
+			// 	const html = render(
+			// 		<RsvpEmail
+			// 			rsvp={data.rsvp}
+			// 			event={event}
+			// 			token={initialGuest.token}
+			// 			qrCodeUrl={qrcode}
+			// 		/>,
+			// 	)
+			// 	const text = render(
+			// 		<RsvpEmail
+			// 			rsvp={data.rsvp}
+			// 			event={event}
+			// 			token={initialGuest.token}
+			// 			qrCodeUrl={qrcode}
+			// 		/>,
+			// 		{plainText: true},
+			// 	)
+			// 	await sendEmailEngine({
+			// 		accountId: client.defaultEmailAccount.accountId,
+			// 		from: {
+			// 			name: `${client.defaultEmailAccount.user.firstName} ${client.defaultEmailAccount.user.lastName}`,
+			// 			address: client.defaultEmailAccount.email,
+			// 		},
+			// 		to: {
+			// 			name: `${data.firstName} ${data.lastName}`,
+			// 			address: data.email,
+			// 		},
+			// 		subject,
+			// 		html,
+			// 		text,
+			// 		attachments:
+			// 			data.rsvp === Rsvp.YES
+			// 				? [
+			// 						{
+			// 							filename: 'event.ics',
+			// 							content: eventContent,
+			// 							contentType: 'text/calendar',
+			// 							contentDisposition: 'attachment',
+			// 						},
+			// 					]
+			// 				: [],
+			// 	})
+			// } else {
+			// 	await sendEmail({
+			// 		to: data.email,
+			// 		subject,
+			// 		attachments:
+			// 			data.rsvp === Rsvp.YES
+			// 				? [
+			// 						{
+			// 							filename: 'event.ics',
+			// 							content: eventContent,
+			// 						},
+			// 					]
+			// 				: [],
+			// 		react: (
+			// 			<RsvpEmail
+			// 				rsvp={data.rsvp}
+			// 				event={event}
+			// 				token={initialGuest.token}
+			// 				qrCodeUrl={qrcode}
+			// 			/>
+			// 		),
+			// 	})
+			// }
 
 			return await redirectWithToast(
 				redirectUrl,
@@ -759,75 +748,75 @@ export async function action({request, params}: ActionFunctionArgs) {
 		})
 
 		registrationSession.set(event.id, 'registered')
-		const qrcode =
-			data.rsvp === Rsvp.YES ? await QrCode.toDataURL(guest.id) : null
+		// const qrcode =
+		// 	data.rsvp === Rsvp.YES ? await QrCode.toDataURL(guest.id) : null
 
-		if (client.defaultEmailAccount?.email) {
-			const html = render(
-				<RsvpEmail
-					rsvp={data.rsvp}
-					event={event}
-					token={guest.token}
-					qrCodeUrl={qrcode}
-				/>,
-			)
-			const text = render(
-				<RsvpEmail
-					rsvp={data.rsvp}
-					event={event}
-					token={guest.token}
-					qrCodeUrl={qrcode}
-				/>,
-				{plainText: true},
-			)
-			await sendEmailEngine({
-				accountId: client.defaultEmailAccount.accountId,
-				from: {
-					name: `${client.defaultEmailAccount.user.firstName} ${client.defaultEmailAccount.user.lastName}`,
-					address: client.defaultEmailAccount.email,
-				},
-				to: {
-					name: `${data.firstName} ${data.lastName}`,
-					address: data.email,
-				},
-				subject: 'Registration Confirmation',
-				html,
-				text,
-				attachments:
-					data.rsvp === Rsvp.YES
-						? [
-								{
-									filename: 'event.ics',
-									content: eventContent,
-									contentType: 'text/calendar',
-									contentDisposition: 'attachment',
-								},
-							]
-						: [],
-			})
-		} else {
-			await sendEmail({
-				to: data.email,
-				subject: 'Registration Confirmation',
-				attachments:
-					data.rsvp === Rsvp.YES
-						? [
-								{
-									filename: 'event.ics',
-									content: eventContent,
-								},
-							]
-						: [],
-				react: (
-					<RsvpEmail
-						rsvp={data.rsvp}
-						event={event}
-						token={guest.token}
-						qrCodeUrl={qrcode}
-					/>
-				),
-			})
-		}
+		// if (client.defaultEmailAccount?.email) {
+		// 	const html = render(
+		// 		<RsvpEmail
+		// 			rsvp={data.rsvp}
+		// 			event={event}
+		// 			token={guest.token}
+		// 			qrCodeUrl={qrcode}
+		// 		/>,
+		// 	)
+		// 	const text = render(
+		// 		<RsvpEmail
+		// 			rsvp={data.rsvp}
+		// 			event={event}
+		// 			token={guest.token}
+		// 			qrCodeUrl={qrcode}
+		// 		/>,
+		// 		{plainText: true},
+		// 	)
+		// 	await sendEmailEngine({
+		// 		accountId: client.defaultEmailAccount.accountId,
+		// 		from: {
+		// 			name: `${client.defaultEmailAccount.user.firstName} ${client.defaultEmailAccount.user.lastName}`,
+		// 			address: client.defaultEmailAccount.email,
+		// 		},
+		// 		to: {
+		// 			name: `${data.firstName} ${data.lastName}`,
+		// 			address: data.email,
+		// 		},
+		// 		subject: 'Registration Confirmation',
+		// 		html,
+		// 		text,
+		// 		attachments:
+		// 			data.rsvp === Rsvp.YES
+		// 				? [
+		// 						{
+		// 							filename: 'event.ics',
+		// 							content: eventContent,
+		// 							contentType: 'text/calendar',
+		// 							contentDisposition: 'attachment',
+		// 						},
+		// 					]
+		// 				: [],
+		// 	})
+		// } else {
+		// 	await sendEmail({
+		// 		to: data.email,
+		// 		subject: 'Registration Confirmation',
+		// 		attachments:
+		// 			data.rsvp === Rsvp.YES
+		// 				? [
+		// 						{
+		// 							filename: 'event.ics',
+		// 							content: eventContent,
+		// 						},
+		// 					]
+		// 				: [],
+		// 		react: (
+		// 			<RsvpEmail
+		// 				rsvp={data.rsvp}
+		// 				event={event}
+		// 				token={guest.token}
+		// 				qrCodeUrl={qrcode}
+		// 			/>
+		// 		),
+		// 	})
+		// }
 
 		cio
 			?.identify(guest.id, {
