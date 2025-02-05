@@ -769,9 +769,13 @@ export async function action({request, params}: ActionFunctionArgs) {
 					status: 'success',
 					title: 'Thank you for registering',
 					description:
-						submissionData.rsvp === Rsvp.YES
-							? "We can't wait to see you at the event!"
-							: 'We hope to see you at the event',
+						submissionData.rsvp === Rsvp.NO
+							? "We're you can't make it"
+							: event.waitlistEnabledAt
+								? 'You are on the waitlist for this event'
+								: submissionData.rsvp === Rsvp.YES
+									? "We can't wait to see you at the event!"
+									: 'We hope to see you at the event',
 				},
 				{
 					headers: {
@@ -891,9 +895,13 @@ export async function action({request, params}: ActionFunctionArgs) {
 				status: 'success',
 				title: 'Thank you for registering',
 				description:
-					submissionData.rsvp === Rsvp.YES
-						? "We can't wait to see you at the event!"
-						: 'We hope to see you at the event',
+					submissionData.rsvp === Rsvp.NO
+						? "We're you can't make it"
+						: event.waitlistEnabledAt
+							? 'You are on the waitlist for this event'
+							: submissionData.rsvp === Rsvp.YES
+								? "We can't wait to see you at the event!"
+								: 'We hope to see you at the event',
 			},
 			{
 				headers: {

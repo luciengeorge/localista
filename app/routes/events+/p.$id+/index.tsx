@@ -147,7 +147,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const registered = registrationSession.get(id) === 'registered'
 
 	const event = await prisma.event.findUnique({
-		where: {id, ...(user ? {} : {draft: false})},
+		where: {id, ...(user ? {} : {draft: false, cancelledAt: null})},
 		select: {
 			id: true,
 			title: true,
