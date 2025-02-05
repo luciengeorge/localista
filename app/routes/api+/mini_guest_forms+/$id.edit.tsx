@@ -35,7 +35,7 @@ export const MiniGuestFormSchema = z.object({
 	fields: z
 		.array(MiniGuestFormFieldSchema)
 		.min(1, 'At least one field is required'),
-	showRating: z.string().pipe(z.coerce.boolean()),
+	showRating: z.string().transform(val => val === 'on'),
 })
 
 export async function loader({request}: LoaderFunctionArgs) {

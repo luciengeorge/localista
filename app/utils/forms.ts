@@ -1,5 +1,5 @@
 export function booleanToString(bool: boolean | undefined) {
-	return bool ? 'true' : 'false'
+	return bool ? 'on' : 'off'
 }
 
 export function stringToBoolean(boolString: string) {

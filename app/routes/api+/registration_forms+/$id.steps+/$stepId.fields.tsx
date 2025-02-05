@@ -17,13 +17,15 @@ export const FieldSchema = z.object({
 	customFieldId: z.string().optional(),
 	customFieldType: z.nativeEnum(CustomFieldDataType).optional(),
 	required: z
-		.union([z.literal('true'), z.literal('false')])
-		.default('false')
-		.pipe(z.coerce.boolean()),
+		.union([z.literal('on'), z.literal('off')])
+		.default('off')
+		.transform(value => value === 'on')
+		.pipe(z.boolean()), // Ensures type is strictly boolean
 	labelHidden: z
-		.union([z.literal('true'), z.literal('false')])
-		.default('false')
-		.pipe(z.coerce.boolean()),
+		.union([z.literal('on'), z.literal('off')])
+		.default('off')
+		.transform(value => value === 'on')
+		.pipe(z.boolean()),
 })
 
 export async function action({request, params}: ActionFunctionArgs) {
