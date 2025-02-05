@@ -9,6 +9,7 @@ import {
 	type CustomField,
 	type EmailAccount,
 	type Event,
+	type EventCheckIn,
 	type Guest,
 	Rsvp,
 	type Template,
@@ -36,7 +37,9 @@ export function shouldSkipEmail({
 	guest,
 }: {
 	event: Pick<Event, 'cancelledAt'>
-	guest: Pick<Guest, 'id' | 'rsvp'>
+	guest: Pick<Guest, 'id' | 'rsvp'> & {
+		eventCheckIns: Pick<EventCheckIn, 'id'>[]
+	}
 	communication: Pick<Communication, 'messageId'> & {
 		template: Pick<Template, 'type'>
 	}
@@ -77,7 +80,10 @@ export function shouldSkipEmail({
 		)
 		return true
 	}
-	if (template.type === TemplateType.POST_EVENT && guest.rsvp !== Rsvp.YES) {
+	if (
+		template.type === TemplateType.POST_EVENT &&
+		guest.eventCheckIns.length === 0
+	) {
 		console.log('Guest did not attend, skipping post-event email', {
 			guestId: guest.id,
 		})

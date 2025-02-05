@@ -1024,6 +1024,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 					btnColor: true,
 					bgColor: true,
 					showAttendance: true,
+					showLocation: true,
 				},
 			},
 			form: {

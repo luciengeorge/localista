@@ -375,6 +375,7 @@ model EventConfig {
   bgColor  String
 
   showAttendance Boolean
+  showLocation   Boolean @default(true)
   event          Event   @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   eventId        String
 
