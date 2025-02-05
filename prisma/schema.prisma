@@ -375,7 +375,6 @@ model EventConfig {
   bgColor  String
 
   showAttendance Boolean
-  hideLocation   Boolean @default(false)
   event          Event   @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   eventId        String
 
@@ -443,16 +442,16 @@ model RegistrationForm {
   event   Event  @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   eventId String @unique
 
-  isInitial             Boolean    @default(true)
-  steps                 FormStep[]
-  redirectTo            String?
-  submitButtonText      String?
-  termsConsentUrl       String?
-  termsConsentText      String?
-  termsConsentRequired  Boolean    @default(true)
-  marketingConsentUrl  String?
-  marketingConsentText String?
-  marketingConsentRequired Boolean @default(false)
+  isInitial                Boolean    @default(true)
+  steps                    FormStep[]
+  redirectTo               String?
+  submitButtonText         String?
+  termsConsentUrl          String?
+  termsConsentText         String?
+  termsConsentRequired     Boolean    @default(true)
+  marketingConsentUrl      String?
+  marketingConsentText     String?
+  marketingConsentRequired Boolean    @default(false)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now()) @updatedAt
@@ -565,22 +564,22 @@ model GuestConversation {
 model Guest {
   id String @id @default(cuid())
 
-  contactId               String
-  contact                 Contact      @relation(fields: [contactId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  eventId                 String
-  event                   Event        @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  channel                 Channel      @default(EMAIL)
-  rsvp                    Rsvp         @default(PENDING)
-  rsvpedAt                DateTime?
-  token                   String       @unique @default(cuid())
-  notes                   String?
-  rating                  Int?
-  plusOnes                Int          @default(0)
-  reviewedById            String?
-  reviewedBy              User?        @relation(fields: [reviewedById], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  reviewedAt              DateTime?
-  reviewStatus            ReviewStatus @default(PENDING)
-  consentedToTermsAt      DateTime?
+  contactId              String
+  contact                Contact      @relation(fields: [contactId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  eventId                String
+  event                  Event        @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  channel                Channel      @default(EMAIL)
+  rsvp                   Rsvp         @default(PENDING)
+  rsvpedAt               DateTime?
+  token                  String       @unique @default(cuid())
+  notes                  String?
+  rating                 Int?
+  plusOnes               Int          @default(0)
+  reviewedById           String?
+  reviewedBy             User?        @relation(fields: [reviewedById], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  reviewedAt             DateTime?
+  reviewStatus           ReviewStatus @default(PENDING)
+  consentedToTermsAt     DateTime?
   consentedToMarketingAt DateTime?
 
   communications      Communication[]

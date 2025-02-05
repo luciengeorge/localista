@@ -234,7 +234,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 					btnColor: true,
 					bgColor: true,
 					showAttendance: true,
-					hideLocation: true,
 				},
 			},
 			form: {
@@ -298,7 +297,6 @@ export type PreviewEventConfig = {
 	btnColor: string
 	bgColor: string
 	showAttendance: boolean
-	hideLocation: boolean
 }
 
 export default function PublicEvent() {
