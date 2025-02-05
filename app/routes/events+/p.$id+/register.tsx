@@ -407,7 +407,11 @@ export async function action({request, params}: ActionFunctionArgs) {
 	)
 	const submission = await parseWithZod(formData, {
 		schema: FormSchema.transform(async (data, ctx) => {
-			if (event.form?.termsConsentRequired && !data.consent) {
+			if (
+				event.form?.termsConsentRequired &&
+				event.form?.termsConsentUrl &&
+				!data.consent
+			) {
 				ctx.addIssue({
 					path: ['consent'],
 					message: 'You must agree to the terms & conditions.',
