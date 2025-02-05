@@ -309,6 +309,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 		select: {
 			id: true,
 			timezone: true,
+			endDate: true,
 			templates: {
 				select: {
 					type: true,
@@ -417,6 +418,32 @@ export async function action({request, params}: ActionFunctionArgs) {
 				return z.NEVER
 			}
 
+			if (data.type === TemplateType.POST_EVENT) {
+				if (
+					data.relativeness === Relativeness.NOW &&
+					isBefore(new Date(), event.endDate)
+				) {
+					ctx.addIssue({
+						code: z.ZodIssueCode.custom,
+						message: 'Post event template cannot be sent before the event ends',
+						path: ['relativeness'],
+					})
+					return z.NEVER
+				}
+
+				if (
+					data.relativeness === Relativeness.ON &&
+					data.sendAt &&
+					isBefore(data.sendAt, event.endDate)
+				) {
+					ctx.addIssue({
+						code: z.ZodIssueCode.custom,
+						message: 'Post event template cannot be sent before the event ends',
+						path: ['relativeness'],
+					})
+					return z.NEVER
+				}
+			}
 			const existingTemplate = await prisma.template.findUnique({
 				where: {
 					eventId_type_channel: {
@@ -571,13 +598,13 @@ export default function Template() {
 				/>
 				<div
 					className={cn('col-span-6 p-6', {
-						'grid grid-cols-1 lg:grid-cols-5':
+						'grid grid-cols-1 lg:grid-cols-7':
 							template?.id ||
 							templates.length === 0 ||
 							skippedTemplateSelection,
 					})}
 				>
-					<div className="col-span-1 lg:col-span-3 lg:col-start-2">
+					<div className="col-span-1 lg:col-span-5 lg:col-start-2">
 						<div className="flex flex-col items-center w-full">
 							{match(slug)
 								.with(SlugSchema.Enum.email, () => (

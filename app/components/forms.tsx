@@ -186,7 +186,7 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 								<Spinner className="size-4 text-primary" active />
 							</div>
 						) : suffix ? (
-							<div className="flex items-center pr-3 z-10">
+							<div className="flex items-center pr-3 ml-2 z-10">
 								<span className="text-gray-500 sm:text-sm">{suffix}</span>
 							</div>
 						) : showClearButton && (inputProps?.value || valueControl) ? (

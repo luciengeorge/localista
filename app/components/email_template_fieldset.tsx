@@ -277,11 +277,12 @@ export function EmailTemplateFieldset({
 										labelProps={{
 											htmlFor: fields.days.id,
 										}}
-										inputWrapperClassName="px-1 mt-0 flex"
+										inputWrapperClassName="px-1 mt-2 flex"
 										suffix="days"
 										errors={fields.days.errors}
+										errorWrapperClassName="p-0 min-h-0"
 									/>
-									<div>
+									<div className="mt-2">
 										<Select
 											value={timeRelation.value}
 											onValueChange={timeRelation.change}
@@ -297,11 +298,10 @@ export function EmailTemplateFieldset({
 												))}
 											</SelectContent>
 										</Select>
-										<InputErrorWrapper>
-											<ErrorList errors={fields.timeRelation.errors} />
-										</InputErrorWrapper>
+
+										<ErrorList errors={fields.timeRelation.errors} />
 									</div>
-									<div>
+									<div className="mt-2">
 										<Select
 											value={reference.value}
 											onValueChange={reference.change}
@@ -317,9 +317,8 @@ export function EmailTemplateFieldset({
 												))}
 											</SelectContent>
 										</Select>
-										<InputErrorWrapper>
-											<ErrorList errors={fields.reference.errors} />
-										</InputErrorWrapper>
+
+										<ErrorList errors={fields.reference.errors} />
 									</div>
 								</>
 							))
