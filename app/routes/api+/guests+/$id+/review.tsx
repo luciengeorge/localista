@@ -68,6 +68,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 						endDate: true,
 						timezone: true,
 						externalLandingPageUrl: true,
+						waitlistEnabledAt: true,
 						user: {
 							select: {
 								firstName: true,
@@ -133,7 +134,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 					type: true,
 				},
 			})
-			if (template) {
+			if (template && !!event.waitlistEnabledAt) {
 				const {
 					response,
 					rawBody,

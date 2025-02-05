@@ -283,6 +283,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 				timezone: true,
 				capacity: true,
 				externalLandingPageUrl: true,
+				waitlistEnabledAt: true,
 				user: {
 					select: {
 						firstName: true,
@@ -690,7 +691,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 					})
 				})
 
-			if (template) {
+			if (template && !!event.waitlistEnabledAt) {
 				const {
 					response,
 					rawBody,
@@ -778,7 +779,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 
 		registrationSession.set(event.id, 'registered')
 
-		if (template) {
+		if (template && !!event.waitlistEnabledAt) {
 			const {
 				response,
 				rawBody,
