@@ -106,7 +106,7 @@ export function ReviewRegistrationForm({
 					<ScrollArea className="w-full flex-grow">
 						{registrationForm.steps.map((step, index) => (
 							<>
-								<div key={step.id} className="px-1">
+								<div key={step.id} className="p-1">
 									{step.title ? <h3>{step.title}</h3> : null}
 									{step.subTitle ? <p>{step.subTitle}</p> : null}
 									<div className="flex flex-col gap-y-2">
@@ -118,10 +118,10 @@ export function ReviewRegistrationForm({
 													className={cn(
 														'block w-fit mt-1',
 														guest.rsvp === Rsvp.YES
-															? 'bg-green-100 text-green-600'
+															? 'bg-emerald-100 text-success'
 															: guest.rsvp === Rsvp.NO
 																? 'bg-destructive/10 text-destructive'
-																: 'bg-gray-100 text-gray-600',
+																: 'bg-gray-600/10 text-gray-600',
 													)}
 												>
 													{getSemanticRSVPLabel(guest.rsvp)}
