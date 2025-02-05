@@ -1116,10 +1116,6 @@ export default function Register() {
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [actionData])
 
-	useEffect(() => {
-		console.log({isPending, isLoading})
-	}, [isLoading, isPending])
-
 	const [conformForm, conformFields] = useForm({
 		id: `register-form-${event.id}`,
 		lastResult: actionData?.status === 'error' ? actionData?.result : undefined,
