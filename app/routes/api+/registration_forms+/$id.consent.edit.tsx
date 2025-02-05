@@ -15,6 +15,7 @@ const TermsConsentBoxEditSchema = z.object({
 		.optional()
 		.transform(url => (url ? formatLink(url) : '')),
 	termsConsentText: z.string().nullable().optional(),
+	termsConsentRequired: z.string().transform(val => val === 'on'),
 })
 
 export async function action({request, params}: ActionFunctionArgs) {
@@ -44,7 +45,8 @@ export async function action({request, params}: ActionFunctionArgs) {
 		)
 	}
 
-	const {termsConsentUrl, termsConsentText} = submission.value
+	const {termsConsentUrl, termsConsentText, termsConsentRequired} =
+		submission.value
 
 	await prisma.registrationForm
 		.update({
@@ -55,6 +57,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 			data: {
 				termsConsentUrl,
 				termsConsentText: termsConsentUrl ? termsConsentText : null,
+				termsConsentRequired,
 			},
 		})
 		.catch(async err => {

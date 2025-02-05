@@ -448,8 +448,10 @@ model RegistrationForm {
   submitButtonText      String?
   termsConsentUrl       String?
   termsConsentText      String?
-  markettingConsentUrl  String?
-  markettingConsentText String?
+  termsConsentRequired  Boolean    @default(true)
+  marketingConsentUrl  String?
+  marketingConsentText String?
+  marketingConsentRequired Boolean @default(false)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now()) @updatedAt
@@ -578,7 +580,7 @@ model Guest {
   reviewedAt              DateTime?
   reviewStatus            ReviewStatus @default(PENDING)
   consentedToTermsAt      DateTime?
-  consentedToMarkettingAt DateTime?
+  consentedToMarketingAt DateTime?
 
   communications      Communication[]
   conversations       GuestConversation[]

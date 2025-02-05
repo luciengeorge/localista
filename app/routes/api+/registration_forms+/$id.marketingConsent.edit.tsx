@@ -8,13 +8,14 @@ import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {formatLink} from '~/utils/link'
 
-const MarkettingConsentBoxEditSchema = z.object({
-	markettingConsentUrl: z
+const MarketingConsentBoxEditSchema = z.object({
+	marketingConsentUrl: z
 		.string()
 		.nullable()
 		.optional()
 		.transform(url => (url ? formatLink(url) : '')),
-	markettingConsentText: z.string().nullable().optional(),
+	marketingConsentText: z.string().nullable().optional(),
+	marketingConsentRequired: z.string().transform(val => val === 'on'),
 })
 
 export async function action({request, params}: ActionFunctionArgs) {
@@ -28,7 +29,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 	const formData = await validatePostRequest(request)
 
 	const submission = parseWithZod(formData, {
-		schema: MarkettingConsentBoxEditSchema,
+		schema: MarketingConsentBoxEditSchema,
 	})
 
 	if (submission.status !== 'success') {
@@ -46,7 +47,8 @@ export async function action({request, params}: ActionFunctionArgs) {
 		)
 	}
 
-	const {markettingConsentUrl, markettingConsentText} = submission.value
+	const {marketingConsentUrl, marketingConsentText, marketingConsentRequired} =
+		submission.value
 
 	await prisma.registrationForm
 		.update({
@@ -55,10 +57,9 @@ export async function action({request, params}: ActionFunctionArgs) {
 				event: {clientId},
 			},
 			data: {
-				markettingConsentUrl,
-				markettingConsentText: markettingConsentUrl
-					? markettingConsentText
-					: null,
+				marketingConsentUrl,
+				marketingConsentText: marketingConsentUrl ? marketingConsentText : null,
+				marketingConsentRequired,
 			},
 		})
 		.catch(async err => {
