@@ -17,6 +17,7 @@ import {
 import {render} from '@react-email/render'
 import {
 	type ActionFunctionArgs,
+	data,
 	type LoaderFunctionArgs,
 	type MetaFunction,
 	redirect,
@@ -30,6 +31,7 @@ import {convert} from 'html-to-text'
 import {parseAsInteger, useQueryState} from 'nuqs'
 import * as QrCode from 'qrcode'
 import {useEffect} from 'react'
+import {useSpinDelay} from 'spin-delay'
 import {z, type ZodTypeAny} from 'zod'
 import coverAssetUrl from '~/assets/images/cover.png?url'
 import BackLink from '~/components/backlink'
@@ -41,6 +43,7 @@ import {
 } from '~/components/emails/rsvp_email'
 import {ErrorList, Form} from '~/components/forms'
 import {H1} from '~/components/h1'
+import {Spinner} from '~/components/spinner'
 import ArticleContainer from '~/components/ui/article_container'
 import {Button} from '~/components/ui/button'
 import {Label} from '~/components/ui/label'
@@ -51,7 +54,10 @@ import {getUser} from '~/utils/auth.server'
 import {EmailSchema, NameSchema} from '~/utils/auth_schemas'
 import {getContrastingColor, shiftHexColor} from '~/utils/colors'
 import {registrationStorage} from '~/utils/cookies/registration.server'
-import {redirectWithToast} from '~/utils/cookies/toast.server'
+import {
+	createToastHeaders,
+	redirectWithToast,
+} from '~/utils/cookies/toast.server'
 import {
 	mapCustomFieldData,
 	parseCustomFieldData,
@@ -68,6 +74,7 @@ import {
 	getEventPublicUrl,
 	getLocaleFromRequest,
 	isObjectEmpty,
+	useIsPending,
 } from '~/utils/misc'
 import {sendEmail} from '~/utils/resend.server.ts'
 import {getData} from '~/utils/response.server'
@@ -483,12 +490,12 @@ export async function action({request, params}: ActionFunctionArgs) {
 			})
 		}
 
-		const data = submission.value
+		const submissionData = submission.value
 
-		const email = data.email.trim().toLowerCase()
-		const initialGuest = data.token
+		const email = submissionData.email.trim().toLowerCase()
+		const initialGuest = submissionData.token
 			? await prisma.guest.findFirst({
-					where: {token: data.token, eventId: id},
+					where: {token: submissionData.token, eventId: id},
 					select: {
 						id: true,
 						token: true,
@@ -513,12 +520,18 @@ export async function action({request, params}: ActionFunctionArgs) {
 			event.capacity !== null &&
 			event._count.guests >= event.capacity
 		if (soldOut)
-			return getData({
-				status: 'success',
-				statusCode: 403,
-				result: submission.reply(),
-				toast: {description: 'This event is sold out'},
-			})
+			return data(
+				{
+					status: 'error',
+					result: submission.reply(),
+				} as const,
+				{
+					headers: await createToastHeaders({
+						status: 'error',
+						description: "We're sorry, but this event is sold out",
+					}),
+				},
+			)
 
 		const now = toZonedTime(new Date(), event.timezone)
 		const endDate = toZonedTime(event.endDate, event.timezone)
@@ -526,7 +539,6 @@ export async function action({request, params}: ActionFunctionArgs) {
 		if (past)
 			return await getData({
 				status: 'error',
-				statusCode: 403,
 				toast: {
 					description: 'This event has ended',
 				},
@@ -575,7 +587,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 			event.id === HARMONY_HOME_TEST_EVENT_ID
 
 		const subject =
-			data.rsvp === Rsvp.YES
+			submissionData.rsvp === Rsvp.YES
 				? french
 					? 'Confirmation de votre RSVP'
 					: 'Registration Confirmation'
@@ -584,32 +596,35 @@ export async function action({request, params}: ActionFunctionArgs) {
 					: 'Hope you can make it'
 		const contact = await prisma.contact.upsert({
 			where: {
-				clientId_email: {clientId: event?.client.id, email: data.email},
+				clientId_email: {
+					clientId: event?.client.id,
+					email: submissionData.email,
+				},
 			},
 			create: {
-				email: data.email,
-				firstName: data.firstName,
-				lastName: data.lastName,
-				birthdate: data.birthdate,
-				instagramHandle: data.instagramHandle,
-				phone: data.phone,
-				description: data.description,
+				email: submissionData.email,
+				firstName: submissionData.firstName,
+				lastName: submissionData.lastName,
+				birthdate: submissionData.birthdate,
+				instagramHandle: submissionData.instagramHandle,
+				phone: submissionData.phone,
+				description: submissionData.description,
 				clientId: event?.client.id,
 			},
 			update: {
-				firstName: data.firstName,
-				lastName: data.lastName,
-				birthdate: data.birthdate,
-				instagramHandle: data.instagramHandle,
-				phone: data.phone,
-				description: data.description,
+				firstName: submissionData.firstName,
+				lastName: submissionData.lastName,
+				birthdate: submissionData.birthdate,
+				instagramHandle: submissionData.instagramHandle,
+				phone: submissionData.phone,
+				description: submissionData.description,
 			},
 			select: {
 				id: true,
 			},
 		})
 		await Promise.all(
-			data.customFields.map(customField => {
+			submissionData.customFields.map(customField => {
 				return prisma.contactCustomField.upsert({
 					where: {
 						customFieldId_contactId: {
@@ -632,19 +647,21 @@ export async function action({request, params}: ActionFunctionArgs) {
 			await prisma.guest.update({
 				where: {id: initialGuest.id, eventId: event.id},
 				data: {
-					rsvp: data.rsvp,
+					rsvp: submissionData.rsvp,
 					rsvpedAt: new Date(),
-					consentedToTermsAt: data.consent ? new Date() : null,
-					consentedToMarkettingAt: data.markettingConsent ? new Date() : null,
+					consentedToTermsAt: submissionData.consent ? new Date() : null,
+					consentedToMarkettingAt: submissionData.markettingConsent
+						? new Date()
+						: null,
 				},
 			})
 
 			registrationSession.set(event.id, 'registered')
 			cio
 				?.identify(initialGuest.id, {
-					email: data.email,
-					first_name: data.firstName,
-					last_name: data.lastName,
+					email: submissionData.email,
+					first_name: submissionData.firstName,
+					last_name: submissionData.lastName,
 				})
 				.then(() => {
 					cio?.track(initialGuest.id, {
@@ -652,18 +669,20 @@ export async function action({request, params}: ActionFunctionArgs) {
 						data: {
 							event_id: event.id,
 							event_name: event.title,
-							rsvp: data.rsvp,
+							rsvp: submissionData.rsvp,
 						},
 					})
 				})
 
 			const qrcode =
-				data.rsvp === Rsvp.YES ? await QrCode.toDataURL(initialGuest.id) : null
+				submissionData.rsvp === Rsvp.YES
+					? await QrCode.toDataURL(initialGuest.id)
+					: null
 
 			if (client.defaultEmailAccount?.email) {
 				const html = render(
 					<RsvpEmail
-						rsvp={data.rsvp}
+						rsvp={submissionData.rsvp}
 						event={event}
 						token={initialGuest.token}
 						qrCodeUrl={qrcode}
@@ -671,7 +690,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 				)
 				const text = render(
 					<RsvpEmail
-						rsvp={data.rsvp}
+						rsvp={submissionData.rsvp}
 						event={event}
 						token={initialGuest.token}
 						qrCodeUrl={qrcode}
@@ -685,14 +704,14 @@ export async function action({request, params}: ActionFunctionArgs) {
 						address: client.defaultEmailAccount.email,
 					},
 					to: {
-						name: `${data.firstName} ${data.lastName}`,
-						address: data.email,
+						name: `${submissionData.firstName} ${submissionData.lastName}`,
+						address: submissionData.email,
 					},
 					subject,
 					html,
 					text,
 					attachments:
-						data.rsvp === Rsvp.YES
+						submissionData.rsvp === Rsvp.YES
 							? [
 									{
 										filename: 'event.ics',
@@ -705,10 +724,10 @@ export async function action({request, params}: ActionFunctionArgs) {
 				})
 			} else {
 				await sendEmail({
-					to: data.email,
+					to: submissionData.email,
 					subject,
 					attachments:
-						data.rsvp === Rsvp.YES
+						submissionData.rsvp === Rsvp.YES
 							? [
 									{
 										filename: 'event.ics',
@@ -718,7 +737,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 							: [],
 					react: (
 						<RsvpEmail
-							rsvp={data.rsvp}
+							rsvp={submissionData.rsvp}
 							event={event}
 							token={initialGuest.token}
 							qrCodeUrl={qrcode}
@@ -733,7 +752,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 					status: 'success',
 					title: 'Thank you for registering',
 					description:
-						data.rsvp === Rsvp.YES
+						submissionData.rsvp === Rsvp.YES
 							? "We can't wait to see you at the event!"
 							: 'We hope to see you at the event',
 				},
@@ -749,23 +768,25 @@ export async function action({request, params}: ActionFunctionArgs) {
 			data: {
 				eventId: event.id,
 				contactId: contact.id,
-				rsvp: data.rsvp,
+				rsvp: submissionData.rsvp,
 				channel: Channel.EMAIL,
 				rsvpedAt: new Date(),
-				consentedToTermsAt: data.consent ? new Date() : null,
-				consentedToMarkettingAt: data.markettingConsent ? new Date() : null,
+				consentedToTermsAt: submissionData.consent ? new Date() : null,
+				consentedToMarkettingAt: submissionData.markettingConsent
+					? new Date()
+					: null,
 			},
 			select: {id: true, token: true},
 		})
 
 		registrationSession.set(event.id, 'registered')
 		const qrcode =
-			data.rsvp === Rsvp.YES ? await QrCode.toDataURL(guest.id) : null
+			submissionData.rsvp === Rsvp.YES ? await QrCode.toDataURL(guest.id) : null
 
 		if (client.defaultEmailAccount?.email) {
 			const html = render(
 				<RsvpEmail
-					rsvp={data.rsvp}
+					rsvp={submissionData.rsvp}
 					event={event}
 					token={guest.token}
 					qrCodeUrl={qrcode}
@@ -773,7 +794,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 			)
 			const text = render(
 				<RsvpEmail
-					rsvp={data.rsvp}
+					rsvp={submissionData.rsvp}
 					event={event}
 					token={guest.token}
 					qrCodeUrl={qrcode}
@@ -787,14 +808,14 @@ export async function action({request, params}: ActionFunctionArgs) {
 					address: client.defaultEmailAccount.email,
 				},
 				to: {
-					name: `${data.firstName} ${data.lastName}`,
-					address: data.email,
+					name: `${submissionData.firstName} ${submissionData.lastName}`,
+					address: submissionData.email,
 				},
 				subject: 'Registration Confirmation',
 				html,
 				text,
 				attachments:
-					data.rsvp === Rsvp.YES
+					submissionData.rsvp === Rsvp.YES
 						? [
 								{
 									filename: 'event.ics',
@@ -807,10 +828,10 @@ export async function action({request, params}: ActionFunctionArgs) {
 			})
 		} else {
 			await sendEmail({
-				to: data.email,
+				to: submissionData.email,
 				subject: 'Registration Confirmation',
 				attachments:
-					data.rsvp === Rsvp.YES
+					submissionData.rsvp === Rsvp.YES
 						? [
 								{
 									filename: 'event.ics',
@@ -820,7 +841,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 						: [],
 				react: (
 					<RsvpEmail
-						rsvp={data.rsvp}
+						rsvp={submissionData.rsvp}
 						event={event}
 						token={guest.token}
 						qrCodeUrl={qrcode}
@@ -831,9 +852,9 @@ export async function action({request, params}: ActionFunctionArgs) {
 
 		cio
 			?.identify(guest.id, {
-				email: data.email,
-				first_name: data.firstName,
-				last_name: data.lastName,
+				email: submissionData.email,
+				first_name: submissionData.firstName,
+				last_name: submissionData.lastName,
 			})
 			.then(() => {
 				cio?.track(guest.id, {
@@ -841,7 +862,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 					data: {
 						event_id: event.id,
 						event_name: event.title,
-						rsvp: data.rsvp,
+						rsvp: submissionData.rsvp,
 					},
 				})
 			})
@@ -852,7 +873,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 				status: 'success',
 				title: 'Thank you for registering',
 				description:
-					data.rsvp === Rsvp.YES
+					submissionData.rsvp === Rsvp.YES
 						? "We can't wait to see you at the event!"
 						: 'We hope to see you at the event',
 			},
@@ -1078,6 +1099,8 @@ export default function Register() {
 		'step',
 		parseAsInteger,
 	)
+	const isPending = useIsPending()
+	const isLoading = useSpinDelay(isPending)
 
 	const formFields = form?.steps.flatMap(step => step.fields) ?? []
 	const formCustomFields = formFields.filter(
@@ -1094,6 +1117,7 @@ export default function Register() {
 	}, [actionData])
 
 	const [conformForm, conformFields] = useForm({
+		id: `register-form-${event.id}`,
 		lastResult: actionData?.status === 'error' ? actionData?.result : undefined,
 		constraint: getZodConstraint(FormSchema),
 		onValidate({formData}) {
@@ -1140,18 +1164,18 @@ export default function Register() {
 
 	return form ? (
 		<ArticleContainer>
+			<BackLink
+				to={`/events/p/${event.id}`}
+				className={cn('mb-3', {'hover:opacity-85': eventConfig?.bgColor})}
+				style={{
+					color: eventConfig?.bgColor
+						? getContrastingColor(eventConfig.bgColor)
+						: '',
+				}}
+			>
+				Back to Event Page
+			</BackLink>
 			<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-y-2">
-				<BackLink
-					to={`/events/p/${event.id}`}
-					className={cn({'hover:opacity-85': eventConfig?.bgColor})}
-					style={{
-						color: eventConfig?.bgColor
-							? getContrastingColor(eventConfig.bgColor)
-							: '',
-					}}
-				>
-					Back to Event Page
-				</BackLink>
 				<p
 					className="sm:text-center font-heading text-sm text-secondary"
 					style={{
@@ -1401,7 +1425,7 @@ export default function Register() {
 									<div className="flex flex-col sm:flex-row sm:items-center gap-2">
 										<Button
 											type="submit"
-											disabled={registered}
+											disabled={registered || isPending}
 											className={cn(
 												buttonEventConfigProps.className,
 												'flex-1 sm:order-2',
@@ -1419,7 +1443,8 @@ export default function Register() {
 										>
 											{registered
 												? 'Already registered 😉'
-												: (form.submitButtonText ?? 'Submit')}
+												: (form.submitButtonText ?? 'Register')}
+											<Spinner active={isLoading} />
 										</Button>
 										{form.steps.length > 1 ? (
 											<Button

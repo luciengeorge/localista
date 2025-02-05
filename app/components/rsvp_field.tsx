@@ -40,7 +40,7 @@ export default function RsvpField({
 					</Label>
 				) : null}
 			</div>
-			<input {...inputProps} type="hidden" value={value ?? localValue} />
+			<input {...inputProps} type="hidden" defaultValue={value ?? localValue} />
 			<div className="flex items-center gap-x-4 w-full">
 				<Button
 					type="button"
