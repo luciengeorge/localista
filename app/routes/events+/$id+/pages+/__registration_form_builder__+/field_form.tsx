@@ -255,7 +255,7 @@ export default function FieldForm({
 							options={allContactFields.map(f => ({
 								value: f.label,
 								group:
-									f.type === FieldType.CONTACTCUSTOM ? 'Your fields' : 'Core',
+									f.type === FieldType.CONTACTCUSTOM ? 'Your fields' : 'Basic',
 								badge: f.customFieldType
 									? getCustomFieldTypeDecoratorProps(f.customFieldType)
 									: getCoreFieldDecoratorProps(f.name),

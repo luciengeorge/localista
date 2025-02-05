@@ -6,6 +6,7 @@ import {
 	MoreVerticalCircle01Icon,
 	MoveIcon,
 	PencilEdit01Icon,
+	UserMultipleIcon,
 } from '@hugeicons/react'
 import {FieldType, type Rsvp} from '@prisma/client'
 import {
@@ -49,7 +50,8 @@ type BaseProps = HTMLAttributes<HTMLDivElement> & {
 		z.infer<typeof CustomFieldFormFieldSchema>
 	>
 	color?: string
-	style?: React.CSSProperties
+	inputStyle?: React.CSSProperties
+	buttonStyle?: React.CSSProperties
 }
 
 type DefaultModeProps = BaseProps & {
@@ -81,7 +83,8 @@ export default function RegistrationFormField({
 	mode,
 	setEditField,
 	color,
-	style: inputStyle,
+	inputStyle,
+	buttonStyle,
 	...props
 }: RegistrationFormFieldProps) {
 	const fieldType = field.type
@@ -132,8 +135,8 @@ export default function RegistrationFormField({
 							labelProps={labelProps}
 							onValueChange={setRsvpValue}
 							required={field.required}
+							buttonStyle={buttonStyle}
 							errors={errors}
-							noHidden
 						/>
 					) : customFieldMetaData ? (
 						<div className="flex flex-col w-full">
@@ -174,7 +177,7 @@ export default function RegistrationFormField({
 				<>
 					<div
 						className={cn(
-							'flex items-center gap-x-3 h-9 w-full rounded-md px-3 py-1 text-sm shadow-sm border',
+							'flex items-center justify-between h-9 w-full rounded-md px-3 py-1 text-sm shadow-sm border cursor-default',
 							isDragging
 								? 'bg-black/20 border-transparent'
 								: 'bg-accent border-border',
@@ -183,20 +186,19 @@ export default function RegistrationFormField({
 						{!isDragging ? (
 							<>
 								<div className="flex items-center gap-x-2">
+									<Tooltip>
+										<TooltipTrigger asChild>
+											<UserMultipleIcon className="size-4 text-primary-400" />
+										</TooltipTrigger>
+										<TooltipContent>
+											Saved to <strong>{field.name}</strong> field in your CRM
+											(Contacts)
+										</TooltipContent>
+									</Tooltip>
 									<p>{field.label}</p>
-									{field.name !== field.label ? (
-										<Tooltip>
-											<TooltipTrigger>
-												<span className="text-gray-400 text-sm ml-1">
-													[{field.name}]
-												</span>
-											</TooltipTrigger>
-											<TooltipContent>CRM field name</TooltipContent>
-										</Tooltip>
-									) : null}
 								</div>
 								<Tooltip>
-									<TooltipTrigger>
+									<TooltipTrigger asChild>
 										<Badge
 											size="sm"
 											className={cn(

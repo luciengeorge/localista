@@ -1,4 +1,4 @@
-import {CheckmarkCircle01Icon, MultiplicationSignIcon} from '@hugeicons/react'
+import {Cancel01Icon, CheckmarkCircle01Icon} from '@hugeicons/react'
 import {Link} from '@remix-run/react'
 import {ContactAvatar} from '~/components/contact_avatar'
 import {type loader as sessionLoader} from '~/routes/events+/$id+/workshops+/$workshopId+/sessions+/$sessionId+/route'
@@ -59,7 +59,7 @@ export function WorkshopGuestCard({
 					{attending ? (
 						<>
 							{sessionEnded ? 'Attended' : 'Attending'}
-							<MultiplicationSignIcon className="size-4" />
+							<Cancel01Icon className="size-4" />
 						</>
 					) : (
 						<>

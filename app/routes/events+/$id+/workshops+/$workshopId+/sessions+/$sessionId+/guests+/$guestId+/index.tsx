@@ -1,8 +1,8 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {
+	Cancel01Icon,
 	CheckmarkCircle01Icon,
 	DocumentValidationIcon,
-	MultiplicationSignIcon,
 } from '@hugeicons/react'
 import {type LoaderFunctionArgs} from '@remix-run/node'
 import {
@@ -370,7 +370,7 @@ export default function GuestDetails() {
 						{isAttending ? (
 							<span className="flex items-center gap-x-3">
 								{sessionEnded ? 'Attended' : 'Attending'} Workshop
-								<MultiplicationSignIcon className="size-4" />
+								<Cancel01Icon className="size-4" />
 							</span>
 						) : (
 							<span className="flex items-center gap-x-3">

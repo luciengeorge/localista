@@ -1,6 +1,11 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {DocumentValidationIcon} from '@hugeicons/react'
+import {
+	Cancel01Icon,
+	DocumentValidationIcon,
+	Tick02Icon,
+} from '@hugeicons/react'
 import {ReviewStatus} from '@prisma/client'
+// import {ReviewStatus} from '@prisma/client'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {
 	Await,
@@ -10,6 +15,7 @@ import {
 	useNavigation,
 	useParams,
 } from '@remix-run/react'
+import {EyeIcon} from 'lucide-react'
 import {useQueryState} from 'nuqs'
 import * as QrCode from 'qrcode'
 import {Suspense, useState} from 'react'
@@ -173,11 +179,29 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 							id: true,
 							label: true,
 							name: true,
+							customFieldId: true,
 						},
 						orderBy: {order: 'asc'},
 					},
 				},
 				orderBy: {number: 'asc'},
+			},
+		},
+	})
+	const contactRegFormCustomFields = await prisma.contactCustomField.findMany({
+		where: {contactId: guest.contact.id},
+		select: {
+			id: true,
+			data: true,
+			customFieldId: true,
+			customField: {
+				select: {
+					id: true,
+					label: true,
+					name: true,
+					datatype: true,
+					defaultData: true,
+				},
 			},
 		},
 	})
@@ -210,6 +234,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			pending: !checkedIn && !checkedOut,
 		},
 		registrationForm,
+		contactRegFormCustomFields,
 		event,
 		contact: guest.contact,
 		user,
@@ -226,6 +251,7 @@ export default function GuestPane() {
 		event,
 		contact,
 		registrationForm,
+		contactRegFormCustomFields,
 		miniGuestForms,
 		eventId,
 		guestListFieldInfos,
@@ -313,6 +339,23 @@ export default function GuestPane() {
 								</TabsTrigger>
 							))
 						: null}
+					{event.waitlistEnabledAt ? (
+						<TabsTrigger
+							value="registration-review"
+							className="!bg-transparent border-b-4 pb-1 sm:pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:border-b-primary-500 data-[state=active]:font-medium rounded-none outline-none text-sm font-thin flex items-center gap-x-2 min-h-12"
+						>
+							<span>Registration</span>
+							<div className="bg-secondary-100 shrink-0 min-w-5 px-1 h-6 rounded flex items-center justify-center">
+								{guest.reviewStatus === ReviewStatus.PENDING ? (
+									<EyeIcon className="size-4 text-orange-500 animate-caret-blink" />
+								) : guest.reviewStatus === ReviewStatus.APPROVED ? (
+									<Tick02Icon className="size-4 text-green-500" />
+								) : (
+									<Cancel01Icon className="size-4 text-destructive-500" />
+								)}
+							</div>
+						</TabsTrigger>
+					) : null}
 				</TabsList>
 			</ResponsiveSheetHeader>
 
@@ -321,23 +364,14 @@ export default function GuestPane() {
 				value="about"
 				className="flex flex-col justify-between outline-none mt-0 !h-[0px] data-[state=active]:grow"
 			>
-				{!!event.waitlistEnabledAt &&
-				guest.reviewStatus === ReviewStatus.PENDING ? (
-					<ReviewRegistrationForm
-						registrationForm={registrationForm}
-						contact={contact}
-						guest={guest}
-					/>
-				) : (
-					<GuestAbout
-						guest={guest}
-						eventId={eventId}
-						contact={contact}
-						guestListFieldInfos={guestListFieldInfos}
-						showTermsConsent={!!registrationForm.termsConsentUrl}
-						showMarkettingConsent={!!registrationForm.markettingConsentUrl}
-					/>
-				)}
+				<GuestAbout
+					guest={guest}
+					eventId={eventId}
+					contact={contact}
+					guestListFieldInfos={guestListFieldInfos}
+					showTermsConsent={!!registrationForm.termsConsentUrl}
+					showMarkettingConsent={!!registrationForm.markettingConsentUrl}
+				/>
 			</TabsContent>
 			<TabsContent
 				key="notes-tab-content"
@@ -346,6 +380,20 @@ export default function GuestPane() {
 			>
 				<GuestNotes guest={guest} />
 			</TabsContent>
+			{event.waitlistEnabledAt ? (
+				<TabsContent
+					key="registration-review-tab-content"
+					value="registration-review"
+					className="flex flex-col justify-between outline-none mt-0 !h-[0px] data-[state=active]:grow"
+				>
+					<ReviewRegistrationForm
+						registrationForm={registrationForm}
+						contactRegFormCustomFields={contactRegFormCustomFields}
+						contact={contact}
+						guest={guest}
+					/>
+				</TabsContent>
+			) : null}
 
 			<Suspense>
 				<Await resolve={miniGuestForms}>

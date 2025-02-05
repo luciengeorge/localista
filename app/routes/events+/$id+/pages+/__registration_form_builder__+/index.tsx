@@ -748,7 +748,7 @@ export default function RegistrationFormBuilder({
 														<div>
 															<p className="flex items-center gap-x-1 font-semibold">
 																<Agreement03Icon className="size-4" />
-																Terms & Conditions Agreement{' '}
+																Terms & Conditions Box{' '}
 															</p>
 														</div>
 														{form.termsConsentUrl ? (
@@ -891,7 +891,7 @@ export default function RegistrationFormBuilder({
 									) : null}
 									<Button
 										type="button"
-										variant="outline"
+										variant="default"
 										className="w-full mt-2"
 										onClick={() => setCreateFieldOpen(true)}
 									>

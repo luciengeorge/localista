@@ -219,24 +219,8 @@ export default function ConfigBase() {
 					setCurrentTab(newValue !== 'main' ? newValue : null)
 				}
 			>
-				<div className="flex flex-col items-center mx-auto">
-					<div className="flex items-center gap-x-3">
-						<H1 className="mb-0">Event Pages</H1>
-						<Tooltip>
-							<TooltipTrigger>
-								<Button
-									type="button"
-									variant="primary"
-									size="icon"
-									onClick={() => setConfigFormOpen(true)}
-								>
-									<span className="sr-only">Customise event pages</span>
-									<BrushIcon className="size-4" />
-								</Button>
-							</TooltipTrigger>
-							<TooltipContent>Customise event pages</TooltipContent>
-						</Tooltip>
-					</div>
+				<div className="flex flex-col gap-y-2">
+					<H1 className="mb-0">Event Pages</H1>
 					<TabsList className="w-fit items-start">
 						<TabsTrigger value="main">Main Page</TabsTrigger>
 						{form ? (
@@ -312,12 +296,30 @@ export default function ConfigBase() {
 						}}
 					>
 						<div className="flex items-center justify-end gap-x-3 w-fit absolute top-3 right-3">
+							<Tooltip>
+								<TooltipTrigger asChild>
+									<div className="relative group">
+										<div className="absolute transitiona-all duration-750 opacity-20 -inset-px bg-gradient-to-r from-[#44BCFF] via-[#FF44EC] to-[#FF675E] rounded-xl blur-md group-hover:opacity-100 group-hover:-inset-1 group-hover:duration-200 animate-tilt"></div>
+										<Button
+											type="button"
+											variant="default"
+											size="icon"
+											onClick={() => setConfigFormOpen(true)}
+											className="relative z-10"
+										>
+											<span className="sr-only">Customise pages theme</span>
+											<BrushIcon className="size-4" />
+										</Button>
+									</div>
+								</TooltipTrigger>
+								<TooltipContent>Customise pages theme</TooltipContent>
+							</Tooltip>
 							<Link
 								to={`/events/p/${event.id}`}
 								className={buttonVariants({variant: 'default'})}
 								target="_blank"
 							>
-								Preview event page
+								<span className="max-sm:sr-only">Preview event page</span>
 								<EyeIcon className="size-4" />
 							</Link>
 						</div>
@@ -341,6 +343,24 @@ export default function ConfigBase() {
 						}}
 					>
 						<div className="flex items-center justify-end gap-x-3 w-fit absolute top-3 right-3">
+							<Tooltip>
+								<TooltipTrigger asChild>
+									<div className="relative group">
+										<div className="absolute transitiona-all duration-750 opacity-20 -inset-px bg-gradient-to-r from-[#44BCFF] via-[#FF44EC] to-[#FF675E] rounded-xl blur-md group-hover:opacity-100 group-hover:-inset-1 group-hover:duration-200 animate-tilt"></div>
+										<Button
+											type="button"
+											variant="default"
+											size="icon"
+											onClick={() => setConfigFormOpen(true)}
+											className="relative z-10"
+										>
+											<span className="sr-only">Customise pages theme</span>
+											<BrushIcon className="size-4" />
+										</Button>
+									</div>
+								</TooltipTrigger>
+								<TooltipContent>Customise pages theme</TooltipContent>
+							</Tooltip>
 							<Link
 								to={`/events/p/${event.id}/register?step=${currentTab?.split('_')[1] ?? '1'}`}
 								className={buttonVariants({variant: 'default'})}

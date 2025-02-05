@@ -1,6 +1,6 @@
 import {
+	Cancel01Icon,
 	LockedIcon,
-	MultiplicationSignIcon,
 	PlusSignIcon,
 	Tick02Icon,
 	UnfoldMoreIcon,
@@ -205,7 +205,7 @@ export default function ComboBoxInput({
 									newOptionInputRef.current.value = ''
 							}}
 						>
-							<MultiplicationSignIcon className="size-4" />
+							<Cancel01Icon className="size-4" />
 						</button>
 					</div>
 				) : onNewOption ? (
@@ -330,7 +330,7 @@ export default function ComboBoxInput({
 															{options.map(option => (
 																<div
 																	key={option.value}
-																	className="w-full flex items-center justify-between gap-x-3"
+																	className="w-full flex items-center justify-between"
 																>
 																	<CommandItem
 																		value={option.value}
@@ -348,29 +348,28 @@ export default function ComboBoxInput({
 																		<span className={option.labelClassName}>
 																			{option.label || option.value}
 																		</span>
+																	</CommandItem>
+																	<div className="flex items-center gap-x-3 pr-3">
 																		{option.badge ? (
 																			<Badge
 																				size="sm"
-																				className={cn(
-																					'ml-2 py-0',
-																					option.badge.className,
-																				)}
+																				className={option.badge.className}
 																			>
 																				{option.badge.label}
 																			</Badge>
 																		) : null}
-																	</CommandItem>
-																	{onOptionRemove ? (
-																		<button
-																			type="button"
-																			onClick={() =>
-																				handleRemoveOption(option.value)
-																			}
-																			className="text-muted hover:text-destructive"
-																		>
-																			<MultiplicationSignIcon className="size-4" />
-																		</button>
-																	) : null}
+																		{onOptionRemove ? (
+																			<button
+																				type="button"
+																				onClick={() =>
+																					handleRemoveOption(option.value)
+																				}
+																				className="text-muted hover:text-destructive"
+																			>
+																				<Cancel01Icon className="size-4" />
+																			</button>
+																		) : null}
+																	</div>
 																</div>
 															))}
 															{group === 'Ungrouped' ? <NewOptionForm /> : null}
@@ -400,27 +399,28 @@ export default function ComboBoxInput({
 															<span className={option.labelClassName}>
 																{option.label || option.value}
 															</span>
+														</CommandItem>
+														<div className="flex items-center gap-x-3 pr-3">
 															{option.badge ? (
 																<Badge
 																	size="sm"
-																	className={cn(
-																		'ml-2 py-0',
-																		option.badge.className,
-																	)}
+																	className={option.badge.className}
 																>
 																	{option.badge.label}
 																</Badge>
 															) : null}
-														</CommandItem>
-														{onOptionRemove ? (
-															<button
-																type="button"
-																onClick={() => handleRemoveOption(option.value)}
-																className="text-muted hover:text-destructive"
-															>
-																<MultiplicationSignIcon className="size-4" />
-															</button>
-														) : null}
+															{onOptionRemove ? (
+																<button
+																	type="button"
+																	onClick={() =>
+																		handleRemoveOption(option.value)
+																	}
+																	className="text-muted hover:text-destructive"
+																>
+																	<Cancel01Icon className="size-4" />
+																</button>
+															) : null}
+														</div>
 													</div>
 												))}
 												<NewOptionForm />
