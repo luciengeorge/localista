@@ -71,7 +71,6 @@ import {
 	isObjectEmpty,
 	useIsPending,
 } from '~/utils/misc'
-import {getData} from '~/utils/response.server'
 import RegistrationFormField from '../$id+/pages+/__registration_form_builder__+/field'
 
 interface RelativeFontSizeValue {
@@ -271,238 +270,246 @@ function generateDynamicSchema(
 }
 
 export async function action({request, params}: ActionFunctionArgs) {
-	try {
-		const {id} = params
-		invariantResponse(id, 'Event ID missing', {status: 400})
-		const formData = await validatePostRequest(request)
-		const event = await prisma.event.findUnique({
-			where: {id},
-			select: {
-				id: true,
-				title: true,
-				description: true,
-				startDate: true,
-				endDate: true,
-				timezone: true,
-				capacity: true,
-				externalLandingPageUrl: true,
-				waitlistEnabledAt: true,
-				user: {
-					select: {
-						firstName: true,
-						lastName: true,
-						email: true,
+	const {id} = params
+	invariantResponse(id, 'Event ID missing', {status: 400})
+	const formData = await validatePostRequest(request)
+	const event = await prisma.event.findUnique({
+		where: {id},
+		select: {
+			id: true,
+			title: true,
+			description: true,
+			startDate: true,
+			endDate: true,
+			timezone: true,
+			capacity: true,
+			externalLandingPageUrl: true,
+			waitlistEnabledAt: true,
+			user: {
+				select: {
+					firstName: true,
+					lastName: true,
+					email: true,
+				},
+			},
+			templates: {
+				select: {
+					id: true,
+				},
+				where: {
+					type: {
+						in: CAMPAIGN_TEMPLATES,
 					},
 				},
-				templates: {
-					select: {
-						id: true,
-					},
-					where: {
-						type: {
-							in: CAMPAIGN_TEMPLATES,
-						},
-					},
+			},
+			address: {
+				select: {
+					street: true,
+					street2: true,
+					city: true,
+					state: true,
+					postalCode: true,
+					country: true,
+					latitude: true,
+					longitude: true,
 				},
-				address: {
-					select: {
-						street: true,
-						street2: true,
-						city: true,
-						state: true,
-						postalCode: true,
-						country: true,
-						latitude: true,
-						longitude: true,
-					},
-				},
-				_count: {select: {guests: {where: {rsvp: Rsvp.YES}}}},
-				client: {
-					select: {
-						id: true,
-						defaultEmailAccount: {
-							select: {
-								accountId: true,
-								email: true,
-								user: {
-									select: {
-										firstName: true,
-										lastName: true,
-									},
+			},
+			_count: {select: {guests: {where: {rsvp: Rsvp.YES}}}},
+			client: {
+				select: {
+					id: true,
+					defaultEmailAccount: {
+						select: {
+							accountId: true,
+							email: true,
+							user: {
+								select: {
+									firstName: true,
+									lastName: true,
 								},
 							},
 						},
-						slug: true,
-						customerIoApiKey: true,
-						customerIoSiteId: true,
-						customerIoRegion: true,
-						customerIoEnabled: true,
 					},
+					slug: true,
+					customerIoApiKey: true,
+					customerIoSiteId: true,
+					customerIoRegion: true,
+					customerIoEnabled: true,
 				},
-				image: {
-					select: {
-						id: true,
-						variants: {
-							select: {
-								url: true,
-							},
-						},
-					},
-				},
-				form: {
-					select: {
-						id: true,
-						submitButtonText: true,
-						redirectTo: true,
-						termsConsentUrl: true,
-						termsConsentRequired: true,
-						marketingConsentRequired: true,
-						steps: {
-							select: {
-								id: true,
-								number: true,
-								title: true,
-								subTitle: true,
-								fields: {
-									select: {
-										id: true,
-										order: true,
-										type: true,
-										name: true,
-										placeholder: true,
-										label: true,
-										base: true,
-										labelHidden: true,
-										required: true,
-										customFieldId: true,
-										customFieldType: true,
-									},
-								},
-							},
-							orderBy: {
-								number: 'asc',
-							},
+			},
+			image: {
+				select: {
+					id: true,
+					variants: {
+						select: {
+							url: true,
 						},
 					},
 				},
 			},
-		})
-		invariantResponse(event, 'Event not found', {status: 404})
-		const redirectUrl = event.form?.redirectTo ?? `/events/p/${event.id}`
-
-		const customFieldIds =
-			event.form?.steps
-				.flatMap(step => step.fields)
-				.map(field => field.customFieldId)
-				.filter(id => id !== null) ?? []
-		const customFields = await prisma.customField.findMany({
-			where: {
-				id: {
-					in: customFieldIds,
+			form: {
+				select: {
+					id: true,
+					submitButtonText: true,
+					redirectTo: true,
+					termsConsentUrl: true,
+					termsConsentRequired: true,
+					marketingConsentRequired: true,
+					marketingConsentUrl: true,
+					steps: {
+						select: {
+							id: true,
+							number: true,
+							title: true,
+							subTitle: true,
+							fields: {
+								select: {
+									id: true,
+									order: true,
+									type: true,
+									name: true,
+									placeholder: true,
+									label: true,
+									base: true,
+									labelHidden: true,
+									required: true,
+									customFieldId: true,
+									customFieldType: true,
+								},
+							},
+						},
+						orderBy: {
+							number: 'asc',
+						},
+					},
 				},
 			},
-		})
+		},
+	})
+	invariantResponse(event, 'Event not found', {status: 404})
+	const redirectUrl = event.form?.redirectTo ?? `/events/p/${event.id}`
 
-		const FormSchema = generateDynamicSchema(
-			event.form?.steps ?? [],
-			customFields,
-		)
-		const submission = await parseWithZod(formData, {
-			schema: FormSchema.transform(async (data, ctx) => {
-				if (event.form?.termsConsentRequired && !data.consent) {
-					ctx.addIssue({
-						path: ['consent'],
-						message: 'You must agree to the terms & conditions.',
-						code: z.ZodIssueCode.custom,
-					})
-					return z.NEVER
-				}
-				if (event.form?.marketingConsentRequired && !data.marketingConsent) {
-					ctx.addIssue({
-						path: ['marketingConsent'],
-						message: 'You must agree to the marketing conditions.',
-						code: z.ZodIssueCode.custom,
-					})
-					return z.NEVER
-				}
-				data.customFields.forEach((field, index) => {
-					const customFieldData = field.customFieldData
-					switch (customFieldData.datatype) {
-						case CustomFieldDataType.MONEY: {
-							if (customFieldData.value && !customFieldData.currency) {
-								ctx.addIssue({
-									path: ['customFields', index, 'customField', 'currency'],
-									message: 'Currency is required for money fields.',
-									code: z.ZodIssueCode.custom,
-								})
-								return z.NEVER
-							}
-							if (!customFieldData.value && customFieldData.currency) {
-								ctx.addIssue({
-									path: ['customFields', index, 'customField', 'value'],
-									message: 'Default value is required for money fields.',
-									code: z.ZodIssueCode.custom,
-								})
-								return z.NEVER
-							}
-							break
-						}
-						case CustomFieldDataType.SELECT: {
-							if (
-								customFieldData.possibleValues &&
-								customFieldData.possibleValues.length < 1
-							) {
-								ctx.addIssue({
-									path: [
-										'customFields',
-										index,
-										'customField',
-										'possibleValues',
-									],
-									message: 'Select fields require at least one possible value.',
-									code: z.ZodIssueCode.custom,
-								})
-								return z.NEVER
-							}
-							break
-						}
-					}
+	const customFieldIds =
+		event.form?.steps
+			.flatMap(step => step.fields)
+			.map(field => field.customFieldId)
+			.filter(id => id !== null) ?? []
+	const customFields = await prisma.customField.findMany({
+		where: {
+			id: {
+				in: customFieldIds,
+			},
+		},
+	})
+
+	const FormSchema = generateDynamicSchema(
+		event.form?.steps ?? [],
+		customFields,
+	)
+	const submission = await parseWithZod(formData, {
+		schema: FormSchema.transform(async (data, ctx) => {
+			if (
+				event.form?.termsConsentRequired &&
+				event.form?.termsConsentUrl &&
+				!data.consent
+			) {
+				ctx.addIssue({
+					path: ['consent'],
+					message: 'You must agree to the terms & conditions.',
+					code: z.ZodIssueCode.custom,
 				})
-
-				return {
-					...data,
-					description: data.description || '',
-					instagramHandle: data.instagramHandle?.startsWith('@')
-						? data.instagramHandle.substring(1)
-						: data.instagramHandle,
-					customFields: data.customFields
-						.map(customField => {
-							const customFieldData = mapCustomFieldData(
-								customField.customFieldData,
-							)
-							return {
-								id: customField.customFieldId,
-								contactCustomFieldId: customField.contactCustomFieldId,
-								data: customFieldData,
-							}
-						})
-						.filter(
-							customField =>
-								!isObjectEmpty(customField.data) && customField.data?.value,
-						),
+				return z.NEVER
+			}
+			if (
+				event.form?.marketingConsentRequired &&
+				event.form?.marketingConsentUrl &&
+				!data.marketingConsent
+			) {
+				ctx.addIssue({
+					path: ['marketingConsent'],
+					message: 'You must agree to the marketing conditions.',
+					code: z.ZodIssueCode.custom,
+				})
+				return z.NEVER
+			}
+			data.customFields.forEach((field, index) => {
+				const customFieldData = field.customFieldData
+				switch (customFieldData.datatype) {
+					case CustomFieldDataType.MONEY: {
+						if (customFieldData.value && !customFieldData.currency) {
+							ctx.addIssue({
+								path: ['customFields', index, 'customField', 'currency'],
+								message: 'Currency is required for money fields.',
+								code: z.ZodIssueCode.custom,
+							})
+							return z.NEVER
+						}
+						if (!customFieldData.value && customFieldData.currency) {
+							ctx.addIssue({
+								path: ['customFields', index, 'customField', 'value'],
+								message: 'Default value is required for money fields.',
+								code: z.ZodIssueCode.custom,
+							})
+							return z.NEVER
+						}
+						break
+					}
+					case CustomFieldDataType.SELECT: {
+						if (
+							customFieldData.possibleValues &&
+							customFieldData.possibleValues.length < 1
+						) {
+							ctx.addIssue({
+								path: ['customFields', index, 'customField', 'possibleValues'],
+								message: 'Select fields require at least one possible value.',
+								code: z.ZodIssueCode.custom,
+							})
+							return z.NEVER
+						}
+						break
+					}
 				}
-			}),
-			async: true,
-		})
-
-		if (submission.status !== 'success') {
-			return await getData({
-				status: 'error',
-				result: submission.reply(),
-				toast: {
-					description: 'Please check your submission and try again',
-				},
 			})
+
+			return {
+				...data,
+				description: data.description || '',
+				instagramHandle: data.instagramHandle?.startsWith('@')
+					? data.instagramHandle.substring(1)
+					: data.instagramHandle,
+				customFields: data.customFields
+					.map(customField => {
+						const customFieldData = mapCustomFieldData(
+							customField.customFieldData,
+						)
+						return {
+							id: customField.customFieldId,
+							contactCustomFieldId: customField.contactCustomFieldId,
+							data: customFieldData,
+						}
+					})
+					.filter(
+						customField =>
+							!isObjectEmpty(customField.data) && customField.data?.value,
+					),
+			}
+		}),
+		async: true,
+	})
+	try {
+		if (submission.status !== 'success') {
+			return data(
+				{
+					status: 'error',
+					result: submission.reply(),
+				} as const,
+				{
+					headers: await createToastHeaders({
+						status: 'error',
+						description: 'Please check your submission and try again',
+					}),
+				},
+			)
 		}
 
 		const submissionData = submission.value
@@ -589,13 +596,20 @@ export async function action({request, params}: ActionFunctionArgs) {
 		const now = toZonedTime(new Date(), event.timezone)
 		const endDate = toZonedTime(event.endDate, event.timezone)
 		const past = isAfter(now, endDate)
-		if (past)
-			return await getData({
-				status: 'error',
-				toast: {
-					description: 'This event has ended',
+		if (past) {
+			return data(
+				{
+					status: 'error',
+					result: submission.reply({formErrors: ['This event has ended']}),
+				} as const,
+				{
+					headers: await createToastHeaders({
+						status: 'error',
+						description: 'This event has ended',
+					}),
 				},
-			})
+			)
+		}
 
 		const registrationSession = await registrationStorage.getSession(
 			request.headers.get('cookie'),
@@ -912,19 +926,27 @@ export async function action({request, params}: ActionFunctionArgs) {
 		)
 	} catch (error) {
 		console.error(error)
+
 		if (error instanceof Response) throw error
 		setAppsignalError(error, {
 			message: 'registration form action error',
 			category: 'registration',
 		})
-		return await getData({
-			status: 'error',
-			toast: {
-				title: 'Something went wrong',
-				description: "We couldn't register you for this event",
+		return data(
+			{
+				status: 'error',
+				result: submission.reply({
+					formErrors: ['Something went wrong'],
+				}),
+			} as const,
+			{
+				headers: await createToastHeaders({
+					status: 'error',
+					title: 'Something went wrong',
+					description: "We couldn't register you for this event",
+				}),
 			},
-			headers: [{}],
-		})
+		)
 	}
 }
 
