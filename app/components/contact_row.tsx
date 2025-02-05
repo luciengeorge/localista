@@ -4,6 +4,7 @@ import {
 	MinusSignIcon,
 	PencilEdit02Icon,
 } from '@hugeicons/react'
+import {type CustomField as CustomFieldModel} from '@prisma/client'
 import {Link, useFetcher} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {useCallback, useState} from 'react'
@@ -44,6 +45,7 @@ export function ContactRow({
 	contact,
 	page,
 	visibleColumns,
+	visibleCustomFields,
 	selectedContactIds,
 	setSelectedContactIds,
 	query,
@@ -51,11 +53,13 @@ export function ContactRow({
 	contact: LoaderReturnType['contacts'][number]
 	page?: number
 	visibleColumns: string[]
+	visibleCustomFields: Array<
+		Pick<CustomFieldModel, 'id' | 'name' | 'label' | 'datatype' | 'defaultData'>
+	>
 	selectedContactIds: string[]
 	setSelectedContactIds: React.Dispatch<React.SetStateAction<string[]>>
 	query: string | null
 }) {
-	const customFields = contact.client.customFields
 	const [open, setOpen] = useState(false)
 	const birthdate = contact.birthdate ? (
 		new Date(contact.birthdate).toLocaleDateString('en-US', {
@@ -162,7 +166,7 @@ export function ContactRow({
 						)}
 				</TableCell>
 			))}
-			{customFields.map(customField => (
+			{visibleCustomFields.map(customField => (
 				<TableCell
 					key={customField.id}
 					className="td"
@@ -172,6 +176,7 @@ export function ContactRow({
 					<CustomField
 						customField={customField}
 						contactId={contact.id}
+						contactCustomFields={contact.contactCustomFields}
 						center
 					/>
 				</TableCell>
@@ -204,7 +209,7 @@ export function ContactRow({
 						onClick={() => setOpen(true)}
 						className="size-5 !p-0 justify-center text-destructive group focus:outline-none"
 					>
-						<Delete02Icon className="w-full h-full group-hover:text-red-700" />
+						<Delete02Icon className="w-full h-full group-hover:text-destructive/90" />
 						<span className="sr-only">Delete</span>
 					</Button>
 					<ConfirmDeleteDialog

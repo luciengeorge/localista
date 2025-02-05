@@ -8,7 +8,8 @@ export async function loader() {
 export default function ContactPDP() {
 	const data = useRouteLoaderData<LoaderReturnType>(ROUTE_ID)
 	const contact = data?.contact
+	console.log(contact)
 	if (!contact) return null
 
-	return <Contact contact={contact} />
+	return <Contact contact={contact} customFields={data.customFields} />
 }

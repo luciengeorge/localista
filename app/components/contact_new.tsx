@@ -2,7 +2,6 @@ import {UserAdd01Icon} from '@hugeicons/react'
 import {useLocation} from '@remix-run/react'
 import {ContactForm} from '~/routes/contacts+/__contact_form'
 import {type LoaderReturnType} from '~/routes/contacts+/new'
-import {type LoaderReturnType as LoaderReturnTypeGuest} from '~/routes/events+/$id+/guests+/new'
 import {
 	ResponsiveSheetHeader,
 	ResponsiveSheetTitle,
@@ -10,10 +9,8 @@ import {
 
 export function ContactNew({
 	customFields,
-	guestListFieldInfos = [],
 }: {
 	customFields: LoaderReturnType['customFields']
-	guestListFieldInfos?: LoaderReturnTypeGuest['guestListFieldInfos']
 }) {
 	const {pathname} = useLocation()
 

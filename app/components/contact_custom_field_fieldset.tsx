@@ -5,7 +5,7 @@ import {
 	type FieldMetadata,
 } from '@conform-to/react'
 import {EuroIcon} from '@hugeicons/react'
-import {CustomFieldDataType} from '@prisma/client'
+import {CustomFieldDataType, type CustomField} from '@prisma/client'
 import {capitalCase} from 'change-case'
 import {useEffect, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
@@ -14,7 +14,6 @@ import {type z} from 'zod'
 import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
 import {type action as addPossibleValueAction} from '~/routes/api+/customFields+/$id.addPossibleValue'
 import {type action as removePossibleValueAction} from '~/routes/api+/customFields+/$id.removePossibleValue'
-import {type EditableContact} from '~/routes/contacts+/__contact_form'
 import {type LoaderReturnType} from '~/routes/events+/$id+/guests+/$guestId+'
 import {getCustomFieldInputType} from '~/utils/custom_field/custom_field'
 import {type CustomFieldFormFieldSchema} from '~/utils/custom_field/schema'
@@ -35,7 +34,10 @@ import MultiChoiceInput from './ui/multichoice_input'
 interface ContactCustomFieldProps {
 	fieldMetaData: FieldMetadata<z.infer<typeof CustomFieldFormFieldSchema>>
 	guestListFieldInfos?: LoaderReturnType['guestListFieldInfos']
-	customFields?: EditableContact['client']['customFields']
+	customFields?: Pick<
+		CustomField,
+		'id' | 'name' | 'label' | 'datatype' | 'defaultData'
+	>[]
 	onChange?: (value?: string) => void
 	loading?: boolean
 	hideLabel?: boolean
@@ -307,7 +309,7 @@ export function ContactCustomFieldFieldset({
 								key={contactCustomField.value.key}
 								loading={loading}
 							/>
-							<div className="flex items-center gap-x-1 mt-2">
+							<div className="flex items-center gap-x-1 mt-2 md:mt-0">
 								{hideLabel ? <EuroIcon className="size-4" /> : null}
 								<ComboboxField
 									records={currencies}
@@ -324,7 +326,7 @@ export function ContactCustomFieldFieldset({
 									errors={contactCustomField.currency.errors}
 									errorsClassNameWrapper="!min-h-0 !p-0"
 									comboBoxProps={{immediate: true}}
-									className="!mb-0"
+									className="!mb-0 w-full"
 								/>
 							</div>
 						</div>

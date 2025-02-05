@@ -63,26 +63,12 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			contact: {
 				omit: {createdAt: true, updatedAt: true, clientId: true},
 				include: {
-					client: {
+					contactCustomFields: {
 						select: {
-							customFields: {
-								select: {
-									id: true,
-									label: true,
-									name: true,
-									datatype: true,
-									defaultData: true,
-									contactCustomFields: {
-										where: {contact: {guests: {some: {id: guestId}}}},
-										select: {
-											id: true,
-											data: true,
-											customFieldId: true,
-											contactId: true,
-										},
-									},
-								},
-							},
+							id: true,
+							data: true,
+							customFieldId: true,
+							contactId: true,
 						},
 					},
 					image: {
@@ -116,6 +102,17 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		},
 	})
 	invariantResponse(guest, 'Guest not found', {status: 404})
+
+	const customFields = await prisma.customField.findMany({
+		where: {clientId},
+		select: {
+			id: true,
+			name: true,
+			label: true,
+			datatype: true,
+			defaultData: true,
+		},
+	})
 
 	const miniGuestForms = guest
 		? await prisma.miniGuestForm.findMany({
@@ -185,6 +182,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			pending: !checkedIn && !checkedOut,
 			qrCodeUrl,
 		},
+		customFields,
 		contact: guest.contact,
 		guestListFieldInfos,
 		session,
@@ -207,6 +205,7 @@ export default function GuestDetails() {
 		registrationForm,
 		miniGuestForms,
 		eventId,
+		customFields,
 	} = useLoaderData<typeof loader>()
 	const csrfToken = useAuthenticityToken()
 	const guestAttendanceFetcher = useFetcher<typeof toggleGuestAction>()
@@ -311,6 +310,7 @@ export default function GuestDetails() {
 			>
 				<GuestAbout
 					guest={guest}
+					customFields={customFields}
 					eventId={eventId}
 					contact={contact}
 					guestListFieldInfos={guestListFieldInfos}

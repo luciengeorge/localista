@@ -802,7 +802,11 @@ export default function Guests() {
 				onOpenChange={open => {
 					if (!open) {
 						navigate(
-							`/events/${event.id}/guests${serialize({tab: currentTab, redirectTo})}`,
+							`/events/${event.id}/guests${serialize({
+								tab: currentTab,
+								redirectTo,
+								q: query,
+							})}`,
 							{
 								preventScrollReset: true,
 							},

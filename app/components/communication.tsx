@@ -43,9 +43,11 @@ import {Skeleton} from './ui/skeleton'
 export function Communication({
 	communication,
 	contact,
+	customFields,
 }: {
 	communication: LoaderReturnType['guest']['communications'][number]
 	contact: LoaderReturnType['guest']['contact']
+	customFields: LoaderReturnType['customFields']
 }) {
 	const {guest, event, emailAccount, qrCodeUrl} =
 		useLoaderData<typeof campaignSummaryGuestLoader>()
@@ -86,9 +88,12 @@ export function Communication({
 		}
 
 		for (const contactCustomField of contact.contactCustomFields) {
-			const customField = contactCustomField.customField
+			const customField = customFields.find(
+				customField => customField.id === contactCustomField.customFieldId,
+			)
+			if (!customField) continue
 			const customFieldData = {
-				...((customField.defaultData ?? {}) as Record<string, any>),
+				...((customField?.defaultData ?? {}) as Record<string, any>),
 				...((contactCustomField.data ?? {}) as Record<string, any>),
 			}
 			data[camelCase(customField.name)] =
@@ -101,19 +106,20 @@ export function Communication({
 
 		return data
 	}, [
-		contact?.contactCustomFields,
 		contact?.firstName,
 		contact?.lastName,
-		event.address,
-		event.client.slug,
-		event.description,
-		event.endDate,
-		event.externalLandingPageUrl,
-		event.id,
-		event.startDate,
-		event.title,
+		contact.contactCustomFields,
 		qrCodeUrl,
+		event.title,
+		event.description,
+		event.address,
+		event.id,
+		event.externalLandingPageUrl,
+		event.client.slug,
+		event.startDate,
+		event.endDate,
 		guest?.token,
+		customFields,
 	])
 
 	useEffect(() => {

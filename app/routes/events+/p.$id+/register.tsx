@@ -316,7 +316,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 						longitude: true,
 					},
 				},
-				_count: {select: {guests: true}},
+				_count: {select: {guests: {where: {rsvp: Rsvp.YES}}}},
 				client: {
 					select: {
 						id: true,

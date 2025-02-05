@@ -18,6 +18,7 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from './ui/dropdown-menu'
+import {ScrollArea} from './ui/scroll-area'
 import {VisibilityForm} from './visibility-form'
 
 export const CONTACT_IDS_KEY = 'ids[]'
@@ -47,7 +48,7 @@ export function Contacts({
 	contacts: LoaderReturnType['contacts']
 	pagination: PaginationProps
 	visibleCustomFields: Array<
-		Pick<CustomField, 'id' | 'name' | 'label' | 'datatype'>
+		Pick<CustomField, 'id' | 'name' | 'label' | 'datatype' | 'defaultData'>
 	>
 	children?: React.ReactNode
 	actions: Action[]
@@ -80,38 +81,36 @@ export function Contacts({
 							View
 						</DropdownMenuTrigger>
 
-						<DropdownMenuContent
-							align="end"
-							className="max-h-96 overflow-y-auto max-w-xs"
-						>
+						<DropdownMenuContent align="end" className="max-w-xs">
 							<DropdownMenuLabel>Toggle column visibility</DropdownMenuLabel>
 							<p className="text-xs px-2">
 								Control which columns appear in your CRM
 							</p>
 							<DropdownMenuSeparator />
-							{columns.map(column => (
-								<DropdownMenuItem
-									asChild
-									key={column}
-									className="flex items-center gap-x-3 w-full gap-3"
-								>
-									<VisibilityForm column={column}>
-										{hiddenColumns.includes(column) ? (
-											<ViewOffIcon className="size-4" />
-										) : (
-											<ViewIcon className="size-4 text-primary" />
-										)}
-										{capitalCase(column)}
-									</VisibilityForm>
-								</DropdownMenuItem>
-							))}
+							<ScrollArea className="max-h-96 overflow-y-auto">
+								{columns.map(column => (
+									<DropdownMenuItem
+										asChild
+										key={column}
+										className="flex items-center gap-x-3 w-full gap-3"
+									>
+										<VisibilityForm column={column}>
+											{hiddenColumns.includes(column) ? (
+												<ViewOffIcon className="size-4" />
+											) : (
+												<ViewIcon className="size-4 text-primary" />
+											)}
+											{capitalCase(column)}
+										</VisibilityForm>
+									</DropdownMenuItem>
+								))}
+							</ScrollArea>
 						</DropdownMenuContent>
 					</DropdownMenu>
 				</div>
 			</div>
 			<ContactsTable
 				visibleColumns={visibleColumns}
-				hiddenColumns={hiddenColumns}
 				contacts={contacts}
 				pagination={pagination}
 				visibleCustomFields={visibleCustomFields}

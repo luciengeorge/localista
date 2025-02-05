@@ -24,7 +24,6 @@ export type Action =
 
 export function ContactsTable({
 	visibleColumns,
-	hiddenColumns,
 	contacts,
 	pagination,
 	visibleCustomFields,
@@ -34,11 +33,10 @@ export function ContactsTable({
 	children,
 }: {
 	visibleColumns: Array<string>
-	hiddenColumns: Array<string>
 	contacts: LoaderReturnType['contacts']
 	pagination: PaginationProps
 	visibleCustomFields: Array<
-		Pick<CustomField, 'id' | 'name' | 'label' | 'datatype'>
+		Pick<CustomField, 'id' | 'name' | 'label' | 'datatype' | 'defaultData'>
 	>
 	setCustomFieldDialogOpen: React.Dispatch<React.SetStateAction<boolean>>
 	selectedContactIds: string[]
@@ -150,6 +148,7 @@ export function ContactsTable({
 									key={contact.id}
 									contact={contact}
 									visibleColumns={visibleColumns}
+									visibleCustomFields={visibleCustomFields}
 									selectedContactIds={selectedContactIds}
 									setSelectedContactIds={setSelectedContactIds}
 									query={query}

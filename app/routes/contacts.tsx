@@ -143,6 +143,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			name: true,
 			label: true,
 			datatype: true,
+			defaultData: true,
 		},
 		orderBy: {createdAt: 'asc'},
 	})
@@ -163,7 +164,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			request,
 			params,
 			clientId: client.id,
-			visibleCustomFields,
 		})
 
 	return {

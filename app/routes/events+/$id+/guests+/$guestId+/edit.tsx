@@ -2,6 +2,7 @@ import {invariantResponse} from '@epic-web/invariant'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {useLoaderData} from '@remix-run/react'
 import {ContactEdit} from '~/components/contact_edit'
+import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {getGuestlistFieldInfos} from '~/utils/guests.server'
 export const handle = {
@@ -36,7 +37,8 @@ export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 	]
 }
 
-export async function loader({params}: LoaderFunctionArgs) {
+export async function loader({request, params}: LoaderFunctionArgs) {
+	const {client} = await requireUser(request)
 	const guestId = params.guestId
 	invariantResponse(guestId, 'Guest ID is required', {status: 400})
 	const guest = await prisma.guest.findUnique({
@@ -51,26 +53,12 @@ export async function loader({params}: LoaderFunctionArgs) {
 			contact: {
 				omit: {createdAt: true, updatedAt: true},
 				include: {
-					client: {
+					contactCustomFields: {
 						select: {
-							customFields: {
-								select: {
-									id: true,
-									label: true,
-									name: true,
-									datatype: true,
-									defaultData: true,
-									contactCustomFields: {
-										where: {contact: {guests: {some: {id: guestId}}}},
-										select: {
-											id: true,
-											data: true,
-											customFieldId: true,
-											contactId: true,
-										},
-									},
-								},
-							},
+							id: true,
+							data: true,
+							customFieldId: true,
+							contactId: true,
 						},
 					},
 					image: {
@@ -98,18 +86,32 @@ export async function loader({params}: LoaderFunctionArgs) {
 	})
 	invariantResponse(guest, 'Guest not found', {status: 404})
 
+	const customFields = await prisma.customField.findMany({
+		where: {
+			clientId: client.id,
+		},
+		select: {
+			id: true,
+			name: true,
+			label: true,
+			datatype: true,
+			defaultData: true,
+		},
+	})
+
 	const guestListFieldInfos = await getGuestlistFieldInfos(guest.eventId)
-	return {guest, guestListFieldInfos}
+	return {guest, guestListFieldInfos, customFields}
 }
 
 export default function GuestEdit() {
-	const {guest, guestListFieldInfos} = useLoaderData<typeof loader>()
+	const {guest, guestListFieldInfos, customFields} =
+		useLoaderData<typeof loader>()
 	const contact = guest.contact
 
 	return (
 		<ContactEdit
 			contact={contact}
-			guest={guest}
+			customFields={customFields}
 			guestListFieldInfos={guestListFieldInfos}
 		/>
 	)
