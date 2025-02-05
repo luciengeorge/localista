@@ -355,6 +355,8 @@ export async function action({request, params}: ActionFunctionArgs) {
 						submitButtonText: true,
 						redirectTo: true,
 						termsConsentUrl: true,
+						termsConsentRequired: true,
+						marketingConsentRequired: true,
 						steps: {
 							select: {
 								id: true,
@@ -407,10 +409,18 @@ export async function action({request, params}: ActionFunctionArgs) {
 		)
 		const submission = await parseWithZod(formData, {
 			schema: FormSchema.transform(async (data, ctx) => {
-				if (event.form?.termsConsentUrl && !data.consent) {
+				if (event.form?.termsConsentRequired && !data.consent) {
 					ctx.addIssue({
 						path: ['consent'],
 						message: 'You must agree to the terms & conditions.',
+						code: z.ZodIssueCode.custom,
+					})
+					return z.NEVER
+				}
+				if (event.form?.marketingConsentRequired && !data.marketingConsent) {
+					ctx.addIssue({
+						path: ['marketingConsent'],
+						message: 'You must agree to the marketing conditions.',
 						code: z.ZodIssueCode.custom,
 					})
 					return z.NEVER
@@ -1015,8 +1025,10 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 					redirectTo: true,
 					termsConsentUrl: true,
 					termsConsentText: true,
+					termsConsentRequired: true,
 					marketingConsentUrl: true,
 					marketingConsentText: true,
+					marketingConsentRequired: true,
 					steps: {
 						select: {
 							id: true,
@@ -1349,7 +1361,10 @@ export default function Register() {
 								<>
 									{form.marketingConsentUrl ? (
 										<div className="mb-4">
-											<Label {...headerEventConfigProps.props}>
+											<Label
+												{...headerEventConfigProps.props}
+												required={form.marketingConsentRequired}
+											>
 												Marketing agreement
 											</Label>
 											<div className="flex items-center gap-x-2 mt-2">
@@ -1386,11 +1401,17 @@ export default function Register() {
 													)}
 												</p>
 											</div>
+											<ErrorList
+												errors={conformFields.marketingConsent.errors}
+											/>
 										</div>
 									) : null}
 									{form.termsConsentUrl ? (
 										<div className="mb-4">
-											<Label {...headerEventConfigProps.props} required>
+											<Label
+												{...headerEventConfigProps.props}
+												required={form.termsConsentRequired}
+											>
 												Terms & conditions
 											</Label>
 											<div className="flex items-center gap-x-2 mt-2">

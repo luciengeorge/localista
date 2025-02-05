@@ -36,7 +36,7 @@ import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
 import {ConfirmDialog} from '~/components/confirm_dialog'
 import {CustomFieldFormDialog} from '~/components/custom_field_form_dialog'
-import {Field} from '~/components/forms'
+import {Field, SwitchField} from '~/components/forms'
 import {H1} from '~/components/h1'
 import {Spinner} from '~/components/spinner'
 import ArticleContainer from '~/components/ui/article_container'
@@ -987,6 +987,13 @@ export default function RegistrationFormBuilder({
 										defaultValue: form.termsConsentText ?? '',
 									}}
 								/>
+								<SwitchField
+									labelProps={{children: 'Required'}}
+									inputProps={{
+										name: 'termsConsentRequired',
+										defaultValue: form.termsConsentRequired ? 'on' : 'off',
+									}}
+								/>
 								<Button
 									type="button"
 									disabled={isPending}
@@ -1026,6 +1033,13 @@ export default function RegistrationFormBuilder({
 									inputProps={{
 										name: 'marketingConsentText',
 										defaultValue: form.marketingConsentText ?? '',
+									}}
+								/>
+								<SwitchField
+									labelProps={{children: 'Required'}}
+									inputProps={{
+										name: 'marketingConsentRequired',
+										defaultValue: form.marketingConsentRequired ? 'on' : 'off',
 									}}
 								/>
 								<Button

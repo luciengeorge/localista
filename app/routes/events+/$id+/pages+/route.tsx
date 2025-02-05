@@ -137,8 +137,10 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 					redirectTo: true,
 					termsConsentUrl: true,
 					termsConsentText: true,
+					termsConsentRequired: true,
 					marketingConsentUrl: true,
 					marketingConsentText: true,
+					marketingConsentRequired: true,
 					steps: {
 						select: {
 							id: true,
