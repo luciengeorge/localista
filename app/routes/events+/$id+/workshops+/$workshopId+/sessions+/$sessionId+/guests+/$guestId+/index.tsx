@@ -59,7 +59,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			notes: true,
 			rating: true,
 			consentedToTermsAt: true,
-			consentedToMarkettingAt: true,
+			consentedToMarketingAt: true,
 			contact: {
 				omit: {createdAt: true, updatedAt: true, clientId: true},
 				include: {
@@ -157,7 +157,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		select: {
 			id: true,
 			termsConsentUrl: true,
-			markettingConsentUrl: true,
+			marketingConsentUrl: true,
 		},
 	})
 
@@ -315,7 +315,7 @@ export default function GuestDetails() {
 					contact={contact}
 					guestListFieldInfos={guestListFieldInfos}
 					showTermsConsent={!!registrationForm?.termsConsentUrl}
-					showMarkettingConsent={!!registrationForm?.markettingConsentUrl}
+					showMarketingConsent={!!registrationForm?.marketingConsentUrl}
 					hideControls
 				/>
 			</TabsContent>

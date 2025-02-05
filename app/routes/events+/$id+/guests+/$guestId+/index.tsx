@@ -95,7 +95,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			reviewStatus: true,
 			rsvp: true,
 			consentedToTermsAt: true,
-			consentedToMarkettingAt: true,
+			consentedToMarketingAt: true,
 			contact: {
 				omit: {createdAt: true, updatedAt: true, clientId: true},
 				include: {
@@ -168,7 +168,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		select: {
 			id: true,
 			termsConsentUrl: true,
-			markettingConsentUrl: true,
+			marketingConsentUrl: true,
 			steps: {
 				select: {
 					id: true,
@@ -370,7 +370,7 @@ export default function GuestPane() {
 					contact={contact}
 					guestListFieldInfos={guestListFieldInfos}
 					showTermsConsent={!!registrationForm.termsConsentUrl}
-					showMarkettingConsent={!!registrationForm.markettingConsentUrl}
+					showMarketingConsent={!!registrationForm.marketingConsentUrl}
 				/>
 			</TabsContent>
 			<TabsContent

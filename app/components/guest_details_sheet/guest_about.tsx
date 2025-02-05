@@ -35,7 +35,7 @@ interface GuestAboutProps {
 	guestListFieldInfos: Awaited<ReturnType<typeof getGuestlistFieldInfos>>
 	hideControls?: boolean
 	showTermsConsent?: boolean
-	showMarkettingConsent?: boolean
+	showMarketingConsent?: boolean
 }
 
 export function GuestAbout({
@@ -45,7 +45,7 @@ export function GuestAbout({
 	guestListFieldInfos,
 	hideControls,
 	showTermsConsent,
-	showMarkettingConsent,
+	showMarketingConsent,
 }: GuestAboutProps) {
 	const [tab] = useQueryState('tab', {defaultValue: TabsSchema.Values.invited})
 	const [curentTab] = useQueryState('detailsTab')
@@ -112,19 +112,19 @@ export function GuestAbout({
 								</div>
 							) : null}
 
-							{showMarkettingConsent ? (
+							{showMarketingConsent ? (
 								<div className="sm:flex sm:px-6 sm:py-5 items-center">
 									<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
 										Consented to Marketing Agreement
 									</dt>
 									<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center sm:justify-end">
-										{guest?.consentedToMarkettingAt ? (
+										{guest?.consentedToMarketingAt ? (
 											<Tick02Icon className="size-5 text-green-600" />
 										) : (
 											<Cancel01Icon className="size-5 text-destructive" />
 										)}
 										<span className="sr-only">
-											{guest?.consentedToMarkettingAt ? 'Yes' : 'No'}
+											{guest?.consentedToMarketingAt ? 'Yes' : 'No'}
 										</span>
 									</dd>
 								</div>

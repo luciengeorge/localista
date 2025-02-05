@@ -22,8 +22,8 @@ export async function action({request, params}: ActionFunctionArgs) {
 				event: {clientId},
 			},
 			data: {
-				markettingConsentUrl: null,
-				markettingConsentText: null,
+				marketingConsentUrl: null,
+				marketingConsentText: null,
 			},
 		})
 		.catch(async err => {
@@ -35,7 +35,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 				{
 					headers: await createToastHeaders({
 						status: 'error',
-						description: 'Failed to remove marketting consent box',
+						description: 'Failed to remove marketing consent box',
 					}),
 				},
 			)

@@ -266,7 +266,7 @@ function generateDynamicSchema(
 		token: z.string().optional(),
 		rsvp: z.nativeEnum(Rsvp),
 		consent: z.boolean().optional(),
-		markettingConsent: z.boolean().optional(),
+		marketingConsent: z.boolean().optional(),
 	})
 }
 
@@ -680,7 +680,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 					rsvp: submissionData.rsvp,
 					rsvpedAt: new Date(),
 					consentedToTermsAt: submissionData.consent ? new Date() : null,
-					consentedToMarkettingAt: submissionData.markettingConsent
+					consentedToMarketingAt: submissionData.marketingConsent
 						? new Date()
 						: null,
 				},
@@ -779,7 +779,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 				channel: Channel.EMAIL,
 				rsvpedAt: new Date(),
 				consentedToTermsAt: submissionData.consent ? new Date() : null,
-				consentedToMarkettingAt: submissionData.markettingConsent
+				consentedToMarketingAt: submissionData.marketingConsent
 					? new Date()
 					: null,
 			},
@@ -1015,8 +1015,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 					redirectTo: true,
 					termsConsentUrl: true,
 					termsConsentText: true,
-					markettingConsentUrl: true,
-					markettingConsentText: true,
+					marketingConsentUrl: true,
+					marketingConsentText: true,
 					steps: {
 						select: {
 							id: true,
@@ -1347,7 +1347,7 @@ export default function Register() {
 								</Button>
 							) : step.number === form.steps.length ? (
 								<>
-									{form.markettingConsentUrl ? (
+									{form.marketingConsentUrl ? (
 										<div className="mb-4">
 											<Label {...headerEventConfigProps.props}>
 												Marketing agreement
@@ -1355,17 +1355,17 @@ export default function Register() {
 											<div className="flex items-center gap-x-2 mt-2">
 												<Checkbox
 													required
-													{...getInputProps(conformFields.markettingConsent, {
+													{...getInputProps(conformFields.marketingConsent, {
 														type: 'hidden',
 													})}
 													type="button"
 												/>
 												<p className="text-sm">
-													{form.markettingConsentText ? (
+													{form.marketingConsentText ? (
 														<>
-															{form.markettingConsentText}{' '}
+															{form.marketingConsentText}{' '}
 															<Link
-																to={form.markettingConsentUrl}
+																to={form.marketingConsentUrl}
 																target="_blank"
 																className="text-primary hover:opacity-75"
 															>
@@ -1376,11 +1376,11 @@ export default function Register() {
 														<>
 															Agree to the{' '}
 															<Link
-																to={form.markettingConsentUrl}
+																to={form.marketingConsentUrl}
 																target="_blank"
 																className="text-primary hover:opacity-75"
 															>
-																marketting conditions
+																marketing conditions
 															</Link>
 														</>
 													)}

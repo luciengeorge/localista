@@ -40,7 +40,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			notes: true,
 			rating: true,
 			consentedToTermsAt: true,
-			consentedToMarkettingAt: true,
+			consentedToMarketingAt: true,
 			contact: {
 				omit: {createdAt: true, updatedAt: true, clientId: true},
 				include: {
