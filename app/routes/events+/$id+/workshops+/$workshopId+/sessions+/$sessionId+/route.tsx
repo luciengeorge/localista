@@ -11,6 +11,7 @@ import {
 	Tick01Icon,
 	UserIcon,
 } from '@hugeicons/react'
+import {ReviewStatus} from '@prisma/client'
 import {
 	data,
 	type ActionFunctionArgs,
@@ -115,7 +116,17 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 							waitlistEnabledAt: true,
 							_count: {
 								select: {
-									guests: true,
+									guests: {
+										where: {
+											OR: [
+												{
+													event: {waitlistEnabledAt: {not: null}},
+													reviewStatus: ReviewStatus.APPROVED,
+												},
+												{event: {waitlistEnabledAt: null}},
+											],
+										},
+									},
 								},
 							},
 						},

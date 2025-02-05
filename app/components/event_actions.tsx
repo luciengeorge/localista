@@ -165,17 +165,14 @@ export function EventActions() {
 								<Accordion
 									type="single"
 									collapsible
-									disabled={guestCount === 0 || !!event.cancelledAt}
+									disabled={!!event.cancelledAt}
 								>
 									<AccordionItem value="campaign" className="border-0">
 										<AccordionTrigger className="p-0 !no-underline" hideIcon>
 											<button
 												type="button"
 												className={cn(
-													'px-6 py-8 w-full h-full relative group',
-													guestCount > 0 && !event.cancelledAt
-														? 'hover:bg-secondary-100'
-														: 'cursor-not-allowed opacity-50',
+													'px-6 py-8 w-full h-full relative group hover:bg-secondary-100',
 												)}
 											>
 												<div className="flex items-center justify-between gap-3 ">
@@ -206,9 +203,6 @@ export function EventActions() {
 															</span>
 														</div>
 													</div>
-													{guestCount === 0 ? (
-														<LockIcon className="size-8" />
-													) : null}
 												</div>
 											</button>
 										</AccordionTrigger>
@@ -297,6 +291,7 @@ export function EventActions() {
 				<TooltipContent
 					side="bottom"
 					className="border-black hidden lg:flex items-center gap-2"
+					sideOffset={10}
 				>
 					<TooltipArrow className="fill-black" width={20} height={10} />
 					<LockIcon />{' '}

@@ -1,5 +1,6 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {BrushIcon, EyeIcon, PlusSignCircleIcon} from '@hugeicons/react'
+import {ReviewStatus} from '@prisma/client'
 import {type LoaderFunctionArgs} from '@remix-run/node'
 import {Link, useLoaderData} from '@remix-run/react'
 import {useQueryState} from 'nuqs'
@@ -100,7 +101,17 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			},
 			_count: {
 				select: {
-					guests: true,
+					guests: {
+						where: {
+							OR: [
+								{
+									event: {waitlistEnabledAt: {not: null}},
+									reviewStatus: ReviewStatus.APPROVED,
+								},
+								{event: {waitlistEnabledAt: null}},
+							],
+						},
+					},
 				},
 			},
 			eventConfig: {

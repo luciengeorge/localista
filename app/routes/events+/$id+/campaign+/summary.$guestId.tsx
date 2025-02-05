@@ -1,5 +1,4 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {TemplateType} from '@prisma/client'
 import {type LoaderFunctionArgs} from '@remix-run/node'
 import {useRouteError} from '@remix-run/react'
 import * as QrCode from 'qrcode'
@@ -9,6 +8,7 @@ import {GuestTemplatePreview} from '~/components/guest_template_preview'
 import {captureError} from '~/utils/appsignal.client'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
+import {CAMPAIGN_TEMPLATES} from '~/utils/emails/schemas'
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 export async function loader({request, params}: LoaderFunctionArgs) {
@@ -103,12 +103,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 				where: {
 					template: {
 						type: {
-							in: [
-								TemplateType.INVITATION,
-								TemplateType.FOLLOW_UP,
-								TemplateType.REMINDER,
-								TemplateType.POST_EVENT,
-							],
+							in: CAMPAIGN_TEMPLATES,
 						},
 					},
 				},

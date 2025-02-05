@@ -213,7 +213,9 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	invariantResponse(result.success, 'Invalid slug', {status: 400})
 
 	const url = new URL(request.url)
-	const tab = url.searchParams.get('tab') || TemplateType.INVITATION
+	const tab =
+		url.searchParams.get('tab') ||
+		(event.waitlistEnabledAt ? TemplateType.WAITLIST : TemplateType.INVITATION)
 	const tabResult = TemplateTypeSchema.safeParse(tab)
 	invariantResponse(tabResult.success, 'Invalid tab', {status: 400})
 

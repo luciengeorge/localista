@@ -12,7 +12,6 @@ import {TwitterIcon} from '~/components/icons/twitter_icon'
 import {WhatsappIcon} from '~/components/icons/whatsapp_icon'
 import {} from '~/components/main_layout'
 import {requireUser} from '~/utils/auth.server'
-import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 
 type LoaderReturnType = Awaited<ReturnType<typeof loader>>
@@ -137,13 +136,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		},
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
-	if (event._count.guests === 0) {
-		throw await redirectWithToast(`/events/${event.id}/guests`, {
-			status: 'info',
-			title: 'No guests found',
-			description: 'Add guests to your event before creating a campaign',
-		})
-	}
 
 	return {event, slug}
 }

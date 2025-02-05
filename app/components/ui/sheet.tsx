@@ -35,7 +35,7 @@ const SheetOverlay = React.forwardRef<
 SheetOverlay.displayName = SheetPrimitive.Overlay.displayName
 
 const sheetVariants = cva(
-	'fixed flex border flex-col z-50 gap-4 bg-gradient-to-br from-primary/5 via-white/90 to-white/90 backdrop-blur-xl p-6 shadow-lg transition ease-in-out data-[state=closed]:duration-300 data-[state=open]:duration-500 data-[state=open]:animate-in data-[state=closed]:animate-out',
+	'fixed flex border flex-col z-50 gap-4 bg-gradient-to-br from-primary/5 via-white/90 to-white/90 backdrop-blur-lg p-6 shadow-lg transition ease-in-out data-[state=closed]:duration-300 data-[state=open]:duration-500 data-[state=open]:animate-in data-[state=closed]:animate-out',
 	{
 		variants: {
 			side: {
