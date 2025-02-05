@@ -1,7 +1,7 @@
 import {
+	Cancel01Icon,
 	Logout01Icon,
 	MinusSignIcon,
-	MultiplicationSignIcon,
 	Tick02Icon,
 	UserCheck02Icon,
 } from '@hugeicons/react'
@@ -103,7 +103,7 @@ export function GuestAbout({
 										{guest?.consentedToTermsAt ? (
 											<Tick02Icon className="size-5 text-green-600" />
 										) : (
-											<MultiplicationSignIcon className="size-5 text-destructive" />
+											<Cancel01Icon className="size-5 text-destructive" />
 										)}
 										<span className="sr-only">
 											{guest?.consentedToTermsAt ? 'Yes' : 'No'}
@@ -121,7 +121,7 @@ export function GuestAbout({
 										{guest?.consentedToMarkettingAt ? (
 											<Tick02Icon className="size-5 text-green-600" />
 										) : (
-											<MultiplicationSignIcon className="size-5 text-destructive" />
+											<Cancel01Icon className="size-5 text-destructive" />
 										)}
 										<span className="sr-only">
 											{guest?.consentedToMarkettingAt ? 'Yes' : 'No'}

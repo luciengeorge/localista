@@ -49,6 +49,10 @@ export const formats = [
 	'M/d/yyyy hh:mm a',
 ]
 
+export function normalizeString(value: string) {
+	return value.replace(/\s/, '').toLowerCase()
+}
+
 export const currencies = Intl.supportedValuesOf('currency').map(currency => ({
 	id: currency,
 	name: currency,

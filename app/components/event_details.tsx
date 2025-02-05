@@ -1,6 +1,7 @@
 import {
 	BrushIcon,
 	Cancel01Icon,
+	File01Icon,
 	Settings02Icon,
 	Tick02Icon,
 } from '@hugeicons/react'
@@ -217,19 +218,23 @@ export function EventDetails({
 													<Button
 														variant="link"
 														onClick={() => setConfigFormOpen?.(true)}
-														className="w-full"
+														className="w-full group"
 													>
-														Customise pages
-														<BrushIcon className="size-4" />
+														<BrushIcon className="size-4 group-hover:!text-[#44BCFF]" />
+														<span className="group-hover:bg-gradient-to-r from-[#44BCFF] via-[#FF44EC] to-[#FF675E] bg-clip-text group-hover:text-transparent">
+															Customise theme
+														</span>
 													</Button>
 												</DropdownMenuItem>
-												<DropdownMenuItem>
+												<DropdownMenuItem asChild>
 													<Link
 														to={`/events/${event.id}/pages`}
 														variant="link"
+														size="default"
 														className="w-full"
 													>
-														Manage event pages
+														<File01Icon className="size-4" />
+														<span>Manage pages</span>
 													</Link>
 												</DropdownMenuItem>
 											</DropdownMenuContent>
@@ -278,7 +283,7 @@ export function EventDetails({
 									style: {
 										...buttonEventConfigProps.props.style,
 										color: eventConfig?.btnColor
-											? getContrastingColor(eventConfig.btnColor)
+											? getContrastingColor(eventConfig.btnColor, 'very high')
 											: '',
 									},
 								}}
@@ -301,7 +306,7 @@ export function EventDetails({
 								style: {
 									...buttonEventConfigProps.props.style,
 									color: eventConfig?.btnColor
-										? getContrastingColor(eventConfig.btnColor)
+										? getContrastingColor(eventConfig.btnColor, 'very high')
 										: '',
 								},
 							}}

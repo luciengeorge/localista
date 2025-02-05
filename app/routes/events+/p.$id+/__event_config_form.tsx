@@ -517,7 +517,7 @@ export default function EventConfigForm({
 									: '',
 						}}
 					>
-						Customise Your Event Pages
+						Customise Your Pages Theme
 					</SheetTitle>
 				</SheetHeader>
 				<FormInner

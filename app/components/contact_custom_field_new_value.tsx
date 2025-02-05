@@ -1,4 +1,4 @@
-import {MultiplicationSignIcon, PlusSignIcon} from '@hugeicons/react'
+import {Cancel01Icon, PlusSignIcon} from '@hugeicons/react'
 import {useFetcher} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {useEffect, useRef, useState} from 'react'
@@ -79,7 +79,7 @@ export default function NewValueForm({
 							setNewValue('')
 						}}
 					>
-						<MultiplicationSignIcon className="size-4" />
+						<Cancel01Icon className="size-4" />
 					</Button>
 				</div>
 			) : (

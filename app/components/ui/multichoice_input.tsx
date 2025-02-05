@@ -1,4 +1,4 @@
-import {MultiplicationSignIcon, PlusSignIcon} from '@hugeicons/react'
+import {Cancel01Icon, PlusSignIcon} from '@hugeicons/react'
 import {capitalCase} from 'change-case'
 import {useRef, useState} from 'react'
 import {Button} from '~/components/ui/button'
@@ -150,7 +150,7 @@ export default function MultiChoiceInput({
 									newOptionInputRef.current.value = ''
 							}}
 						>
-							<MultiplicationSignIcon className="size-4" />
+							<Cancel01Icon className="size-4" />
 						</button>
 					</div>
 				) : onNewOption ? (
@@ -207,7 +207,7 @@ export default function MultiChoiceInput({
 								onClick={() => handleRemoveOption(option.value)}
 								className="text-muted hover:text-destructive"
 							>
-								<MultiplicationSignIcon className="size-4" />
+								<Cancel01Icon className="size-4" />
 							</button>
 						) : null}
 					</div>
