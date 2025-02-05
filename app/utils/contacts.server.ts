@@ -90,7 +90,7 @@ export async function fetchContacts({
 					},
 				],
 			}
-		: {}
+		: baseWhere
 
 	const firstPossibleContact = await prisma.contact.findFirst({
 		where,
