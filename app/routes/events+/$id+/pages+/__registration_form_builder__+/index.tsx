@@ -731,7 +731,7 @@ export default function RegistrationFormBuilder({
 																</Button>
 															</TooltipTrigger>
 															<TooltipContent>
-																Remove marketing consent box
+																Remove Marketing consent Url
 															</TooltipContent>
 														</Tooltip>
 													</div>
