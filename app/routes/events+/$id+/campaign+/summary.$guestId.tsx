@@ -1,4 +1,5 @@
 import {invariantResponse} from '@epic-web/invariant'
+import {Rsvp, TemplateType} from '@prisma/client'
 import {type LoaderFunctionArgs} from '@remix-run/node'
 import {useRouteError} from '@remix-run/react'
 import * as QrCode from 'qrcode'
@@ -106,6 +107,43 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 							in: CAMPAIGN_TEMPLATES,
 						},
 					},
+					OR: [
+						{
+							messageId: {not: null},
+						},
+						{
+							guest: {
+								rsvp: {
+									in: [Rsvp.PENDING],
+								},
+							},
+							template: {
+								type: {
+									in: [TemplateType.INVITATION, TemplateType.FOLLOW_UP],
+								},
+							},
+						},
+						{
+							guest: {
+								rsvp: {
+									in: [Rsvp.YES],
+								},
+							},
+							template: {
+								type: TemplateType.REMINDER,
+							},
+						},
+						{
+							guest: {
+								eventCheckIns: {
+									some: {},
+								},
+							},
+							template: {
+								type: TemplateType.POST_EVENT,
+							},
+						},
+					],
 				},
 			},
 			contact: {

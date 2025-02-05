@@ -169,7 +169,7 @@ export function Communication({
 							</Badge>
 						) : null}
 					</div>
-					{communication.messageId ? (
+					{fetcher.data?.email?.sentAt ? (
 						<CheckmarkBadge01Icon
 							className="size-6 text-emerald-600"
 							variant="solid"
