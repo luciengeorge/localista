@@ -1,7 +1,5 @@
 import {
-	Chatting01Icon,
 	InboxDownloadIcon,
-	InformationCircleIcon,
 	PercentIcon,
 	TeacherIcon,
 	UserGroupIcon,
@@ -15,7 +13,6 @@ import {
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {Link, useLoaderData} from '@remix-run/react'
 import {format} from 'date-fns'
-import pluralize from 'pluralize'
 import {
 	Bar,
 	BarChart,
@@ -29,7 +26,6 @@ import {
 	YAxis,
 } from 'recharts'
 import {H1} from '~/components/h1'
-import {Button} from '~/components/ui/button'
 import {
 	Card,
 	CardContent,
@@ -43,19 +39,9 @@ import {
 	ChartTooltip,
 	ChartTooltipContent,
 } from '~/components/ui/chart'
-import {
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	DialogHeader,
-	DialogTitle,
-	DialogTrigger,
-} from '~/components/ui/dialog'
-import {ScrollArea} from '~/components/ui/scroll-area'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
-import {formatTimeDuration} from '~/utils/misc'
 
 export const handle = {
 	breadcrumb: 'Dashboard',
@@ -135,16 +121,43 @@ export async function loader({request}: LoaderFunctionArgs) {
 								id: true,
 							},
 						},
-						conversations: {
+					},
+				},
+				eventWorkshops: {
+					select: {
+						id: true,
+						sessions: {
 							select: {
 								id: true,
 								startedAt: true,
 								endedAt: true,
-								notes: {
-									select: {
-										id: true,
-									},
-								},
+							},
+						},
+					},
+				},
+				user: {select: {id: true, firstName: true, lastName: true}},
+				_count: {select: {guests: true}},
+			},
+			orderBy: {startDate: 'asc'},
+		})
+	).map(event => {
+		return {
+			...event,
+			sessionsTotal: event.eventWorkshops.flatMap(w => w.sessions).length,
+		}
+	})
+
+	const pastEvents = (
+		await prisma.event.findMany({
+			where: {clientId: client.id, endDate: {lt: new Date()}, draft: false},
+			select: {
+				id: true,
+				title: true,
+				guests: {
+					select: {
+						eventCheckIns: {
+							select: {
+								id: true,
 							},
 						},
 					},
@@ -169,39 +182,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 	).map(event => {
 		return {
 			...event,
-			attendeeTotal: event.guests.filter(g => g.eventCheckIns.length > 0)
-				.length,
-			workshopsTotal: event.eventWorkshops.length,
 			sessionsTotal: event.eventWorkshops.flatMap(w => w.sessions).length,
-			sessionsDuration: event.eventWorkshops
-				.flatMap(w => w.sessions)
-				.reduce(
-					(acc, curr) =>
-						acc +
-						(curr.startedAt && curr.endedAt
-							? curr.endedAt?.getTime() - curr.startedAt?.getTime()
-							: 0),
-					0,
-				),
-			conversations: event.guests.flatMap(g => g.conversations),
-			conversationsTotal: event.guests.flatMap(g => g.conversations).length,
-			conversationsDuration: event.guests
-				.flatMap(g => g.conversations)
-				.reduce(
-					(acc, curr) =>
-						acc +
-						(curr.startedAt && curr.endedAt
-							? curr.endedAt?.getTime() - curr.startedAt?.getTime()
-							: 0),
-					0,
-				),
-			notes: event.guests.flatMap(g => g.conversations).flatMap(c => c.notes),
-			notesTotal: event.guests
-				.flatMap(g => g.conversations)
-				.flatMap(c => c.notes).length,
-			guestsWithNoteTotal: event.guests.filter(
-				g => g.conversations.flatMap(c => c.notes).length > 0,
-			).length,
 		}
 	})
 
@@ -217,6 +198,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 		noshows,
 		noShowsPercentage,
 		events,
+		pastEvents,
 		checkInsPerMonth,
 		rsvpsByResponse,
 		guestCount,
@@ -233,6 +215,7 @@ export default function Dashboard() {
 		checkInsPerMonth,
 		rsvpsByResponse,
 		guestCount,
+		pastEvents,
 	} = useLoaderData<typeof loader>()
 
 	return (
@@ -278,8 +261,8 @@ export default function Dashboard() {
 					</CardContent>
 				</Card>
 			</div>
-			<div className="grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-7">
-				<Card className="col-span-4 lg:col-span-4 2xl:col-span-3 flex flex-col">
+			<div className="grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-8">
+				<Card className="col-span-1 md:col-span-2 lg:col-span-5 flex flex-col">
 					<CardHeader>
 						<CardTitle>Check-ins per month</CardTitle>
 					</CardHeader>
@@ -349,7 +332,7 @@ export default function Dashboard() {
 						</ResponsiveContainer>
 					</CardContent>
 				</Card>
-				<Card className="col-span-4 lg:col-span-3 2xl:col-span-2 flex flex-col">
+				<Card className="col-span-1 md:col-span-2 lg:col-span-3 flex flex-col">
 					<CardHeader>
 						<CardTitle>RSVPs</CardTitle>
 					</CardHeader>
@@ -431,9 +414,9 @@ export default function Dashboard() {
 						</ResponsiveContainer>
 					</CardContent>
 				</Card>
-				<Card className="col-span-4 lg:col-span-7 2xl:col-span-2 flex flex-col">
+				<Card className="col-span-1 md:col-span-2 lg:col-span-4 flex flex-col">
 					<CardHeader>
-						<CardTitle>Recent Events</CardTitle>
+						<CardTitle>Upcoming Events</CardTitle>
 						<CardDescription>
 							{events.length === 0 ? (
 								<>You have no upcoming events</>
@@ -488,82 +471,72 @@ export default function Dashboard() {
 											</TooltipTrigger>
 											<TooltipContent>Workshop Sessions</TooltipContent>
 										</Tooltip>
+									</div>
+								</div>
+							))}
+						</div>
+					</CardContent>
+					<CardFooter className="justify-end">
+						<Link to="/events">View all events</Link>
+					</CardFooter>
+				</Card>
+				<Card className="col-span-1 md:col-span-2 lg:col-span-4 flex flex-col">
+					<CardHeader>
+						<CardTitle>Past Events</CardTitle>
+						<CardDescription>
+							{pastEvents.length === 0 ? (
+								<>You have no past events</>
+							) : (
+								<>You have {pastEvents.length} past events</>
+							)}
+						</CardDescription>
+					</CardHeader>
+					<CardContent className="grow p-1 sm:p-4">
+						<div className="space-y-4 max-h-96 overflow-y-auto">
+							{pastEvents.map(event => (
+								<div
+									key={event.id}
+									className="relative group flex items-center font-body !text-foreground hover:bg-secondary-100 rounded-md p-2"
+								>
+									<Link
+										to={`/events/${event.id}`}
+										className="absolute w-full h-full top-0 left-0"
+									>
+										<span className="sr-only">See event page</span>
+									</Link>
+									<div className="size-9 rounded-full bg-secondary-100 flex items-center justify-center text-sm font-heading text-foreground">
+										{event.user.firstName[0]}
+										{event.user.lastName[0]}
+									</div>
+									<div className="ml-4 space-y-1">
+										<p className="text-sm font-medium leading-none">
+											{event.title}
+										</p>
+										<p className="text-sm text-muted-foreground font-normal font-body !normal-case">
+											Hosted by {event.user.firstName} {event.user.lastName}
+										</p>
+									</div>
+
+									<div className="relative z-20 ml-auto flex items-center gap-x-3">
+										<Tooltip>
+											<TooltipTrigger asChild>
+												<div className="flex items-center gap-x-1 font-medium text-foreground font-heading uppercase">
+													{event._count.guests}{' '}
+													<UserGroupIcon className="size-4" />
+												</div>
+											</TooltipTrigger>
+											<TooltipContent>Guests Invited</TooltipContent>
+										</Tooltip>
 
 										<Tooltip>
 											<TooltipTrigger asChild>
 												<div className="flex items-center gap-x-1 font-medium text-foreground font-heading uppercase">
-													{event.conversationsTotal}{' '}
-													<Chatting01Icon className="size-4" />
+													{event.sessionsTotal}{' '}
+													<TeacherIcon className="size-4" />
 												</div>
 											</TooltipTrigger>
-											<TooltipContent>Conversations logged</TooltipContent>
+											<TooltipContent>Workshop Sessions</TooltipContent>
 										</Tooltip>
-
-										<Dialog>
-											<DialogTrigger className="w-fit outline-none">
-												<Tooltip>
-													<TooltipTrigger asChild>
-														<Button
-															type="button"
-															variant="ghost"
-															className="w-fit !text-sm !font-body !font-medium group-hover:!text-primary flex items-center gap-x-2"
-														>
-															<InformationCircleIcon className="size-5" />
-														</Button>
-													</TooltipTrigger>
-													<TooltipContent>See event info</TooltipContent>
-												</Tooltip>
-											</DialogTrigger>
-											<DialogContent>
-												<DialogHeader>
-													<DialogTitle className="flex items-center gap-x-2">
-														{event.title}
-													</DialogTitle>
-													<DialogDescription>
-														<p>
-															{event._count.guests}{' '}
-															{pluralize('guest', event._count.guests)} invited
-														</p>
-														<p>
-															{event.attendeeTotal}{' '}
-															{pluralize('guest', event.attendeeTotal)} attended
-														</p>
-													</DialogDescription>
-												</DialogHeader>
-												<ScrollArea className="max-h-[200px]">
-													<div className="grid grid-cols-2 gap-2">
-														<div className="p-2 rounded-lg bg-background border">
-															<p className="text-xs">Workshops</p>
-															<p className="text-lg font-medium">
-																{event.eventWorkshops.length}
-															</p>
-														</div>
-														<div className="p-2 rounded-lg bg-background border">
-															<p className="text-xs">
-																Workshop Sessions Duration
-															</p>
-															<p className="text-lg font-medium">
-																{formatTimeDuration(event.sessionsDuration)}
-															</p>
-														</div>
-														<div className="p-2 rounded-lg bg-background border">
-															<p className="text-xs">Conversations Logged</p>
-															<p className="text-lg font-medium">
-																{event.conversationsTotal}
-															</p>
-														</div>
-														<div className="p-2 rounded-lg bg-background border">
-															<p className="text-xs">
-																Contact profiles enriched
-															</p>
-															<p className="text-lg font-medium">
-																{event.guestsWithNoteTotal}
-															</p>
-														</div>
-													</div>
-												</ScrollArea>
-											</DialogContent>
-										</Dialog>
 									</div>
 								</div>
 							))}
