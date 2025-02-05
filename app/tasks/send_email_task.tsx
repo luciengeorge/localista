@@ -80,6 +80,11 @@ export const sendEmailTask = task({
 								},
 							},
 						},
+						eventCheckIns: {
+							select: {
+								id: true,
+							},
+						},
 					},
 				})
 			})

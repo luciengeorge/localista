@@ -262,13 +262,14 @@ export function EventDetails({
 						color={eventConfig?.accentColor}
 						bgColor={eventConfig?.bgColor}
 					/>
-					{event.client.slug === 'douze' ? null : (
+					{event.client.slug === 'douze' ? null : (eventConfig?.showLocation ??
+					  true) ? (
 						<EventAddress
 							address={event.address}
 							color={eventConfig?.accentColor}
 							bgColor={eventConfig?.bgColor}
 						/>
-					)}
+					) : null}
 					{mode === 'preview' ? (
 						<div className="w-full flex flex-col md:flex-row gap-2">
 							<Link

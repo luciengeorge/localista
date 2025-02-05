@@ -26,6 +26,7 @@ export const EventConfigSchema = z.object({
 	btnColor: z.string().regex(hexColorRegexp, 'Invalid color format'),
 
 	showAttendance: z.string(),
+	showLocation: z.string(),
 })
 
 export async function action({request, params}: ActionFunctionArgs) {
@@ -62,7 +63,11 @@ export async function action({request, params}: ActionFunctionArgs) {
 
 	const submission = parseWithZod(formData, {
 		schema: EventConfigSchema.transform(data => {
-			return {...data, showAttendance: data.showAttendance === 'on'}
+			return {
+				...data,
+				showAttendance: data.showAttendance === 'on',
+				showLocation: data.showLocation === 'on',
+			}
 		}),
 	})
 

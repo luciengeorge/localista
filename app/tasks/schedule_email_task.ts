@@ -85,6 +85,11 @@ export const scheduleEmailTask = task({
 							},
 						},
 					},
+					eventCheckIns: {
+						select: {
+							id: true,
+						},
+					},
 				},
 			})
 		})
