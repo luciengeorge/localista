@@ -32,7 +32,10 @@ export function EventTimeAndLocation({className}: {className?: string}) {
 	return (
 		<div className={className}>
 			<div>
-				<CalendarDropdown event={event} />
+				<CalendarDropdown
+					event={event}
+					showLocation={event.eventConfig?.showLocation ?? true}
+				/>
 				<EventAddress address={event.address} />
 			</div>
 			{address ? (

@@ -260,7 +260,7 @@ export default function EventPDP() {
 									/>
 
 									<div className="flex items-center gap-3 justify-start flex-wrap">
-										<CalendarDropdown event={event} />
+										<CalendarDropdown event={event} showLocation />
 										<EventAddress address={event.address} />
 									</div>
 									<Link

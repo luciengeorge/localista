@@ -261,6 +261,7 @@ export function EventDetails({
 						event={event}
 						color={eventConfig?.accentColor}
 						bgColor={eventConfig?.bgColor}
+						showLocation={eventConfig?.showLocation ?? true}
 					/>
 					{(eventConfig?.showLocation ?? true) ? (
 						<EventAddress

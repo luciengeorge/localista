@@ -29,12 +29,14 @@ interface CalendarDropdownProps {
 	}
 	color?: string
 	bgColor?: string
+	showLocation: boolean | undefined
 }
 
 export function CalendarDropdown({
 	event,
 	color,
 	bgColor,
+	showLocation,
 }: CalendarDropdownProps) {
 	const startDate = toZonedTime(event.startDate, event.timezone)
 	const endDate = toZonedTime(event.endDate, event.timezone)
@@ -54,7 +56,7 @@ export function CalendarDropdown({
 		description: description,
 		start: formatISO(event.startDate),
 		end: formatISO(event.endDate),
-		location: address || '',
+		location: showLocation ? address || '' : '',
 	}
 	const googleCalendarLink = google(calendarEvent)
 	const appleCalendarLink = ics(calendarEvent)
