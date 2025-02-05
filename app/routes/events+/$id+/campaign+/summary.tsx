@@ -36,6 +36,7 @@ import {
 	redirectWithToast,
 } from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
+import {CAMPAIGN_TEMPLATES} from '~/utils/emails/schemas'
 import {validatePostRequest} from '~/utils/forms.server'
 import {useIsPending} from '~/utils/misc'
 
@@ -131,7 +132,13 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 					channel: true,
 					rsvp: true,
 					token: true,
-					communications: {select: {id: true}, where: {NOT: {messageId: null}}},
+					communications: {
+						select: {id: true},
+						where: {
+							NOT: {messageId: null},
+							template: {type: {in: CAMPAIGN_TEMPLATES}},
+						},
+					},
 					contact: {
 						select: {
 							id: true,

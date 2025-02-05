@@ -54,6 +54,7 @@ import {Separator} from '~/components/ui/separator'
 import {Switch} from '~/components/ui/switch'
 import {PROD_DOMAIN} from '~/root'
 import {type LoaderReturnType as LoaderReturnTypeGuest} from '~/routes/events+/$id+/guests+/$guestId+'
+import {upsertCommunicationTask} from '~/tasks/upsert_communication_task'
 import {captureError} from '~/utils/appsignal.client'
 import {setAppsignalError} from '~/utils/appsignal.server'
 import {requireUser} from '~/utils/auth.server'
@@ -68,6 +69,7 @@ import {
 } from '~/utils/custom_field/custom_field'
 import {CustomFieldFormFieldSchema} from '~/utils/custom_field/schema'
 import {prisma} from '~/utils/db.server'
+import {CAMPAIGN_TEMPLATES} from '~/utils/emails/schemas'
 import {validatePostRequest} from '~/utils/forms.server'
 import {
 	cn,
@@ -366,6 +368,25 @@ export const action = serverOnly$(async function ({
 								checkedOutAt: null,
 							},
 						})
+					}
+					const eventTemplates = await tx.template.findMany({
+						where: {
+							eventId,
+							type: {in: CAMPAIGN_TEMPLATES},
+						},
+						select: {
+							id: true,
+						},
+					})
+					if (eventTemplates.length > 0) {
+						upsertCommunicationTask.batchTrigger(
+							eventTemplates.map(template => ({
+								payload: {
+									guestId: guest.id,
+									templateId: template.id,
+								},
+							})),
+						)
 					}
 				}
 				await Promise.all(

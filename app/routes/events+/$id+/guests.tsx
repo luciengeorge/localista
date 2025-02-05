@@ -93,6 +93,7 @@ import {
 	redirectWithToast,
 } from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
+import {CAMPAIGN_TEMPLATES} from '~/utils/emails/schemas'
 import {validatePostRequest} from '~/utils/forms.server'
 import {getGuestlistFieldInfos, getGuests} from '~/utils/guests.server'
 import {cn} from '~/utils/misc'
@@ -287,6 +288,9 @@ export async function action({request, params}: ActionFunctionArgs) {
 				select: {
 					id: true,
 					channel: true,
+				},
+				where: {
+					type: {in: CAMPAIGN_TEMPLATES},
 				},
 			},
 		},

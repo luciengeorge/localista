@@ -8,6 +8,7 @@ import {GeneralErrorBoundary} from '~/components/general_error_boundary'
 import {GuestTemplatePreview} from '~/components/guest_template_preview'
 import {captureError} from '~/utils/appsignal.client'
 import {requireUser} from '~/utils/auth.server'
+import {upsertCommunication} from '~/utils/communication.server'
 import {prisma} from '~/utils/db.server'
 import {CAMPAIGN_TEMPLATES} from '~/utils/emails/schemas'
 
@@ -31,6 +32,16 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			externalLandingPageUrl: true,
 			startDate: true,
 			endDate: true,
+			templates: {
+				select: {
+					id: true,
+				},
+				where: {
+					type: {
+						in: CAMPAIGN_TEMPLATES,
+					},
+				},
+			},
 			client: {
 				select: {
 					slug: true,
@@ -62,6 +73,17 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 				user: {select: {firstName: true, lastName: true}},
 			},
 		}))
+
+	if (event.templates.length > 0) {
+		await Promise.all(
+			event.templates.map(template =>
+				upsertCommunication({
+					guestId,
+					templateId: template.id,
+				}),
+			),
+		)
+	}
 
 	const guest = await prisma.guest.findUnique({
 		where: {

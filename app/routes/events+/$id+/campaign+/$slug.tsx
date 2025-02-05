@@ -39,6 +39,7 @@ import {
 } from '~/utils/cookies/template.server'
 import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
+import {CAMPAIGN_TEMPLATES} from '~/utils/emails/schemas'
 import {validatePostRequest} from '~/utils/forms.server'
 import {cn} from '~/utils/misc'
 import {TRIGGER_BATCH_SIZE_LIMIT} from '~/utils/trigger.server'
@@ -492,10 +493,15 @@ export async function action({request, params}: ActionFunctionArgs) {
 			select: {
 				id: true,
 				channel: true,
+				type: true,
 			},
 		})
 
-		if (template && guests.length > 0) {
+		if (
+			template?.type &&
+			CAMPAIGN_TEMPLATES.includes(template.type) &&
+			guests.length > 0
+		) {
 			const guestChunks = chunk<(typeof guests)[number]>(
 				guests,
 				TRIGGER_BATCH_SIZE_LIMIT,

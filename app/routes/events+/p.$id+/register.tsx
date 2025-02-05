@@ -12,6 +12,7 @@ import {
 	type CustomField,
 	CustomFieldDataType,
 	type EventConfig,
+	ReviewStatus,
 	Rsvp,
 	TemplateType,
 } from '@prisma/client'
@@ -43,6 +44,7 @@ import {Button} from '~/components/ui/button'
 import {Label} from '~/components/ui/label'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {ContactFormSchema} from '~/routes/contacts+/__contact_form'
+import {upsertCommunicationTask} from '~/tasks/upsert_communication_task'
 import {setAppsignalError} from '~/utils/appsignal.server'
 import {getUser} from '~/utils/auth.server'
 import {EmailSchema, NameSchema} from '~/utils/auth_schemas'
@@ -59,6 +61,7 @@ import {
 import {CustomFieldFormFieldSchema} from '~/utils/custom_field/schema'
 import {prisma} from '~/utils/db.server'
 import {sendWaitlistAutomatedEmail} from '~/utils/emails/helpers.server.tsx'
+import {CAMPAIGN_TEMPLATES} from '~/utils/emails/schemas'
 import {getEventConfigComponentProps} from '~/utils/event_config'
 import {validatePostRequest} from '~/utils/forms.server'
 import {
@@ -289,6 +292,16 @@ export async function action({request, params}: ActionFunctionArgs) {
 						firstName: true,
 						lastName: true,
 						email: true,
+					},
+				},
+				templates: {
+					select: {
+						id: true,
+					},
+					where: {
+						type: {
+							in: CAMPAIGN_TEMPLATES,
+						},
 					},
 				},
 				address: {
@@ -661,7 +674,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 		})
 
 		if (initialGuest?.id) {
-			await prisma.guest.update({
+			const guest = await prisma.guest.update({
 				where: {id: initialGuest.id, eventId: event.id},
 				data: {
 					rsvp: submissionData.rsvp,
@@ -671,8 +684,27 @@ export async function action({request, params}: ActionFunctionArgs) {
 						? new Date()
 						: null,
 				},
+				select: {
+					id: true,
+					reviewStatus: true,
+				},
 			})
 
+			if (
+				event.templates.length > 0 &&
+				(!event.waitlistEnabledAt ||
+					(event.waitlistEnabledAt &&
+						guest.reviewStatus === ReviewStatus.APPROVED))
+			) {
+				void upsertCommunicationTask.batchTrigger(
+					event.templates.map(template => ({
+						payload: {
+							guestId: guest.id,
+							templateId: template.id,
+						},
+					})),
+				)
+			}
 			registrationSession.set(event.id, 'registered')
 			cio
 				?.identify(initialGuest.id, {
@@ -754,6 +786,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 			select: {
 				id: true,
 				token: true,
+				reviewStatus: true,
 				contact: {
 					select: {
 						firstName: true,
@@ -776,6 +809,22 @@ export async function action({request, params}: ActionFunctionArgs) {
 				},
 			},
 		})
+
+		if (
+			event.templates.length > 0 &&
+			(!event.waitlistEnabledAt ||
+				(event.waitlistEnabledAt &&
+					guest.reviewStatus === ReviewStatus.APPROVED))
+		) {
+			void upsertCommunicationTask.batchTrigger(
+				event.templates.map(template => ({
+					payload: {
+						guestId: guest.id,
+						templateId: template.id,
+					},
+				})),
+			)
+		}
 
 		registrationSession.set(event.id, 'registered')
 

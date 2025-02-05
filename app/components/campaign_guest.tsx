@@ -40,24 +40,6 @@ export function CampaignGuest({
 								{contact.firstName} {contact.lastName}
 							</div>
 						</div>
-						<div
-							className={cn(
-								'ml-auto text-xs',
-								isSelected ? 'text-foreground' : 'text-muted-foreground',
-							)}
-						>
-							{/* <Badge className="uppercase" variant={badgeVariant} size="sm">
-								{guest.rsvp === Rsvp.YES
-									? 'going'
-									: guest.rsvp === Rsvp.MAYBE
-										? 'maybe'
-										: guest.rsvp === Rsvp.NO
-											? 'not going'
-											: invitationsSent.length > 0
-												? 'invited'
-												: 'not invited'}
-							</Badge> */}
-						</div>
 					</div>
 					<div className="text-xs font-medium">
 						{invitationsSent.length === 0

@@ -2,10 +2,12 @@ import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
 import {Channel, ReviewStatus, TemplateType} from '@prisma/client'
 import {data, type ActionFunctionArgs} from '@remix-run/node'
+import {upsertCommunicationTask} from '~/tasks/upsert_communication_task'
 import {requireUser} from '~/utils/auth.server'
 import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
-import {sendWaitlistAutomatedEmail} from '~/utils/emails/helpers.server'
+import {sendWaitlistAutomatedEmail} from '~/utils/emails/helpers.server.tsx'
+import {CAMPAIGN_TEMPLATES} from '~/utils/emails/schemas'
 import {validatePostRequest} from '~/utils/forms.server'
 import {ReviewGuestSchema} from '~/utils/guests/schemas'
 export async function action({request, params}: ActionFunctionArgs) {
@@ -39,6 +41,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 			select: {
 				id: true,
 				token: true,
+				reviewStatus: true,
 				contact: {
 					select: {
 						email: true,
@@ -74,6 +77,16 @@ export async function action({request, params}: ActionFunctionArgs) {
 								firstName: true,
 								lastName: true,
 								email: true,
+							},
+						},
+						templates: {
+							select: {
+								id: true,
+							},
+							where: {
+								type: {
+									in: CAMPAIGN_TEMPLATES,
+								},
 							},
 						},
 						address: {
@@ -168,6 +181,22 @@ export async function action({request, params}: ActionFunctionArgs) {
 					})
 				}
 			}
+		}
+
+		if (
+			event.templates.length > 0 &&
+			(!event.waitlistEnabledAt ||
+				(event.waitlistEnabledAt &&
+					guest.reviewStatus === ReviewStatus.APPROVED))
+		) {
+			void upsertCommunicationTask.batchTrigger(
+				event.templates.map(template => ({
+					payload: {
+						guestId: guest.id,
+						templateId: template.id,
+					},
+				})),
+			)
 		}
 
 		return data({status: 'success', result: submission.value} as const, {
