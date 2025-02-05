@@ -26,7 +26,8 @@ import {ScrollArea} from './ui/scroll-area'
 import {Separator} from './ui/separator'
 
 export function GuestTemplatePreview() {
-	const {guest} = useLoaderData<typeof campaignSummaryGuestLoader>()
+	const {guest, customFields} =
+		useLoaderData<typeof campaignSummaryGuestLoader>()
 	const contact = guest.contact
 	const [open, setOpen] = useState(false)
 	const breakpoint = useBreakpoint()
@@ -211,9 +212,10 @@ export function GuestTemplatePreview() {
 									</dd>
 								</div>
 
-								{contact.client.customFields.map(customField => (
+								{customFields.map(customField => (
 									<CustomContactPanelData
 										customField={customField}
+										contactCustomFields={contact.contactCustomFields}
 										contactId={contact?.id}
 										key={customField.id}
 									/>

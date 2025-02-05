@@ -113,26 +113,14 @@ export type EditableContact = Omit<
 		  })
 		| null
 } & {
-	client: {
-		customFields: Array<
-			Pick<
-				CustomField,
-				'id' | 'name' | 'defaultData' | 'datatype' | 'label'
-			> & {
-				contactCustomFields?: Array<
-					Pick<
-						ContactCustomField,
-						'id' | 'customFieldId' | 'data' | 'contactId'
-					>
-				>
-			}
-		>
-	}
-} & {
 	contactTags: Array<
 		Pick<ContactTag, 'id'> & {
 			tag: Pick<Tag, 'name'>
 		}
+	>
+} & {
+	contactCustomFields: Array<
+		Pick<ContactCustomField, 'id' | 'data' | 'contactId' | 'customFieldId'>
 	>
 }
 
@@ -474,7 +462,10 @@ export function ContactForm({
 	guestListFieldInfos = [],
 }: {
 	contact?: EditableContact
-	clientCustomFields?: EditableContact['client']['customFields']
+	clientCustomFields?: Pick<
+		CustomField,
+		'id' | 'name' | 'label' | 'datatype' | 'defaultData'
+	>[]
 	guest?: Pick<Guest, 'rating'>
 	minimal?: boolean
 	guestListFieldInfos?: LoaderReturnTypeGuest['guestListFieldInfos']
@@ -489,7 +480,6 @@ export function ContactForm({
 	const [query] = useQueryState('q')
 	const [page] = useQueryState('page', parseAsInteger.withDefault(1))
 	const [tab] = useQueryState('tab')
-	const customFields = contact?.client?.customFields || clientCustomFields
 	const [form, fields] = useForm({
 		id: contact?.id ? `edit-contact-${contact.id}` : 'new-contact',
 		constraint: getZodConstraint(ContactFormSchema),
@@ -512,10 +502,11 @@ export function ContactForm({
 				? contact.instagramHandle.substring(1)
 				: contact?.instagramHandle,
 			customFields:
-				customFields?.map(customField => {
-					const contactCustomField = customField.contactCustomFields?.find(
+				clientCustomFields?.map(customField => {
+					const contactCustomField = contact?.contactCustomFields?.find(
 						contactCustomFieldData =>
-							contactCustomFieldData.contactId === contact?.id,
+							contactCustomFieldData.contactId === contact?.id &&
+							contactCustomFieldData.customFieldId === customField.id,
 					)
 
 					const customFieldData = parseCustomFieldData({
@@ -899,7 +890,7 @@ export function ContactForm({
 											key={customField.key}
 											fieldMetaData={customField}
 											guestListFieldInfos={guestListFieldInfos}
-											customFields={customFields}
+											customFields={clientCustomFields}
 										/>
 									))}
 								</>
@@ -927,7 +918,7 @@ export function ContactForm({
 						</>
 					) : null}
 				</div>
-				<ResponsiveSheetFooter className="px-0 pb-0 shrink-0">
+				<ResponsiveSheetFooter className="px-0 pb-0 pt-3 shrink-0">
 					<div className="flex justify-end gap-3">
 						{minimal ? null : (
 							<Link

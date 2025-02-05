@@ -47,7 +47,7 @@ export function Contacts({
 	contacts: LoaderReturnType['contacts']
 	pagination: PaginationProps
 	visibleCustomFields: Array<
-		Pick<CustomField, 'id' | 'name' | 'label' | 'datatype'>
+		Pick<CustomField, 'id' | 'name' | 'label' | 'datatype' | 'defaultData'>
 	>
 	children?: React.ReactNode
 	actions: Action[]
@@ -111,7 +111,6 @@ export function Contacts({
 			</div>
 			<ContactsTable
 				visibleColumns={visibleColumns}
-				hiddenColumns={hiddenColumns}
 				contacts={contacts}
 				pagination={pagination}
 				visibleCustomFields={visibleCustomFields}

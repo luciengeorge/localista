@@ -18,8 +18,10 @@ import {
 export function Contact({
 	contact,
 	noHeader,
+	customFields,
 }: {
 	contact: LoaderReturnType['contact']
+	customFields: LoaderReturnType['customFields']
 	noHeader?: boolean
 }) {
 	const [q] = useQueryState('q')
@@ -141,10 +143,11 @@ export function Contact({
 									)}
 								</dd>
 							</div>
-							{contact?.client.customFields.map(customField => (
+							{customFields.map(customField => (
 								<CustomContactPanelData
 									customField={customField}
 									contactId={contact?.id}
+									contactCustomFields={contact?.contactCustomFields}
 									key={customField.id}
 								/>
 							))}

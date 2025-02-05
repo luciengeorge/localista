@@ -1,11 +1,14 @@
 import {MinusSignIcon} from '@hugeicons/react'
-import {CustomFieldDataType} from '@prisma/client'
+import {
+	type ContactCustomField,
+	type CustomField,
+	CustomFieldDataType,
+} from '@prisma/client'
 import {Link} from '@remix-run/react'
 import currency from 'currency.js'
 import {FormattedNumber} from 'react-intl'
 import {parsePhoneNumber} from 'react-phone-number-input'
 import {match} from 'ts-pattern'
-import {type EditableContact} from '~/routes/contacts+/__contact_form'
 import {getSymbol} from '~/utils/currencies'
 import {parseCustomFieldData} from '~/utils/custom_field/custom_field'
 import {cn, formatDateTime, isObjectEmpty} from '~/utils/misc'
@@ -13,15 +16,24 @@ import {buttonVariants} from './ui/button'
 
 export function CustomField({
 	customField,
+	contactCustomFields,
 	contactId,
 	center,
 }: {
-	customField: EditableContact['client']['customFields'][number]
+	customField: Pick<
+		CustomField,
+		'id' | 'name' | 'label' | 'datatype' | 'defaultData'
+	>
+	contactCustomFields: Pick<
+		ContactCustomField,
+		'id' | 'data' | 'contactId' | 'customFieldId'
+	>[]
 	contactId: string
 	center?: boolean
 }) {
-	const contactCustomField = customField.contactCustomFields?.find(
-		({contactId: id}) => id === contactId,
+	const contactCustomField = contactCustomFields?.find(
+		({contactId: id, customFieldId}) =>
+			id === contactId && customFieldId === customField.id,
 	)
 
 	const data = isObjectEmpty(contactCustomField?.data)

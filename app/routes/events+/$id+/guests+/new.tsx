@@ -44,11 +44,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 }
 
 export default function NewGuest() {
-	const {customFields, guestListFieldInfos} = useLoaderData<typeof loader>()
-	return (
-		<ContactNew
-			customFields={customFields}
-			guestListFieldInfos={guestListFieldInfos}
-		/>
-	)
+	const {customFields} = useLoaderData<typeof loader>()
+	return <ContactNew customFields={customFields} />
 }

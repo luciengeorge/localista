@@ -1,5 +1,4 @@
 import {UserEdit01Icon} from '@hugeicons/react'
-import {type Guest} from '@prisma/client'
 import {Await, Link, useNavigation} from '@remix-run/react'
 import {useQueryState} from 'nuqs'
 import {Suspense} from 'react'
@@ -17,12 +16,12 @@ import {Skeleton} from './ui/skeleton'
 
 export function ContactEdit({
 	contact,
-	guest,
+	customFields,
 	guestListFieldInfos = [],
 }: {
 	contact: LoaderReturnType['contact']
+	customFields: LoaderReturnTypeGuest['customFields']
 	guestListFieldInfos?: LoaderReturnTypeGuest['guestListFieldInfos']
-	guest?: Pick<Guest, 'rating'>
 }) {
 	const [tab] = useQueryState('tab')
 	const [query] = useQueryState('q')
@@ -70,6 +69,7 @@ export function ContactEdit({
 			</ResponsiveSheetHeader>
 			<ContactForm
 				contact={contact}
+				clientCustomFields={customFields}
 				guestListFieldInfos={guestListFieldInfos}
 			/>
 		</>
