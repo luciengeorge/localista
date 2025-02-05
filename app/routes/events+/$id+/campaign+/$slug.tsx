@@ -18,7 +18,7 @@ import {
 } from '@remix-run/node'
 import {useLoaderData} from '@remix-run/react'
 import {capitalCase} from 'change-case'
-import {isBefore} from 'date-fns'
+import {add, isBefore} from 'date-fns'
 import {useQueryState} from 'nuqs'
 import {match} from 'ts-pattern'
 import {z} from 'zod'
@@ -309,6 +309,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 		select: {
 			id: true,
 			timezone: true,
+			startDate: true,
 			endDate: true,
 			templates: {
 				select: {
@@ -442,6 +443,36 @@ export async function action({request, params}: ActionFunctionArgs) {
 						path: ['relativeness'],
 					})
 					return z.NEVER
+				}
+				if (
+					data.relativeness === Relativeness.IN &&
+					data.timeRelation === TimeRelation.BEFORE &&
+					(data.reference === Reference.EVENT_START ||
+						data.reference === Reference.EVENT_END)
+				) {
+					ctx.addIssue({
+						code: z.ZodIssueCode.custom,
+						message: 'Post event template cannot be sent before the event ends',
+						path: ['relativeness'],
+					})
+					return z.NEVER
+				}
+
+				if (
+					data.relativeness === Relativeness.IN &&
+					data.timeRelation === TimeRelation.AFTER &&
+					data.reference === Reference.EVENT_START
+				) {
+					const scheduledAt = add(event.startDate, {days: data.days})
+					if (isBefore(scheduledAt, event.endDate)) {
+						ctx.addIssue({
+							code: z.ZodIssueCode.custom,
+							message:
+								'Post event template cannot be sent before the event ends',
+							path: ['relativeness'],
+						})
+						return z.NEVER
+					}
 				}
 			}
 			const existingTemplate = await prisma.template.findUnique({
