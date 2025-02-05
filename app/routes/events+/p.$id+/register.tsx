@@ -1350,7 +1350,7 @@ export default function Register() {
 									{form.markettingConsentUrl ? (
 										<div className="mb-4">
 											<Label {...headerEventConfigProps.props}>
-												Marketting agreement
+												Marketing agreement
 											</Label>
 											<div className="flex items-center gap-x-2 mt-2">
 												<Checkbox

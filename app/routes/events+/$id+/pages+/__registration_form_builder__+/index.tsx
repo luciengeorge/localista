@@ -661,7 +661,7 @@ export default function RegistrationFormBuilder({
 														<div>
 															<p className="flex items-center gap-x-1 font-semibold">
 																<Agreement03Icon className="size-4" />
-																Marketting Consent Box{' '}
+																Marketing Consent Box{' '}
 															</p>
 														</div>
 														{form.markettingConsentUrl ? (
@@ -675,7 +675,7 @@ export default function RegistrationFormBuilder({
 																	</Link>
 																</TooltipTrigger>
 																<TooltipContent>
-																	View marketting consent url
+																	View marketing consent url
 																</TooltipContent>
 															</Tooltip>
 														) : null}
@@ -695,7 +695,7 @@ export default function RegistrationFormBuilder({
 															>
 																<span className="sr-only">
 																	{form.markettingConsentUrl ? 'Update' : 'Add'}{' '}
-																	marketting consent box
+																	marketing consent box
 																</span>
 																{form.markettingConsentUrl ? (
 																	<PencilEdit01Icon className="size-4" />
@@ -706,7 +706,7 @@ export default function RegistrationFormBuilder({
 														</TooltipTrigger>
 														<TooltipContent>
 															{form.markettingConsentUrl ? 'Update' : 'Add'}{' '}
-															marketting consent box
+															marketing consent box
 														</TooltipContent>
 													</Tooltip>
 													<div
@@ -725,13 +725,13 @@ export default function RegistrationFormBuilder({
 																	onClick={() => deleteMarkettingConsent()}
 																>
 																	<span className="sr-only">
-																		Remove marketting consent box
+																		Remove marketing consent box
 																	</span>
 																	<MinusSignIcon className="size-4" />
 																</Button>
 															</TooltipTrigger>
 															<TooltipContent>
-																Remove marketting consent box
+																Remove marketing consent box
 															</TooltipContent>
 														</Tooltip>
 													</div>

@@ -44,12 +44,12 @@ export async function action({request, params}: ActionFunctionArgs) {
 	return data(
 		{
 			status: 'success',
-			result: 'Marketting consent box removed successfully',
+			result: 'Marketing consent box removed successfully',
 		} as const,
 		{
 			headers: await createToastHeaders({
 				status: 'success',
-				description: 'Marketting consent box removed successfully',
+				description: 'Marketing consent box removed successfully',
 			}),
 		},
 	)
