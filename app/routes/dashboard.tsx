@@ -178,6 +178,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 				_count: {select: {guests: true}},
 			},
 			orderBy: {startDate: 'desc'},
+			take: 5,
 		})
 	).map(event => {
 		return {
