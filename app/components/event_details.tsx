@@ -7,6 +7,7 @@ import {
 } from '@hugeicons/react'
 import {
 	type Address,
+	type Client,
 	type Event,
 	type EventImage,
 	type EventImageVariant,
@@ -64,6 +65,8 @@ type EventProps = Pick<
 		  })
 		| null
 	form: any
+} & {
+	client: Pick<Client, 'slug'>
 }
 
 export interface EventDetailsProps {
@@ -259,11 +262,13 @@ export function EventDetails({
 						color={eventConfig?.accentColor}
 						bgColor={eventConfig?.bgColor}
 					/>
-					<EventAddress
-						address={event.address}
-						color={eventConfig?.accentColor}
-						bgColor={eventConfig?.bgColor}
-					/>
+					{event.client.slug === 'douze' ? null : (
+						<EventAddress
+							address={event.address}
+							color={eventConfig?.accentColor}
+							bgColor={eventConfig?.bgColor}
+						/>
+					)}
 					{mode === 'preview' ? (
 						<div className="w-full flex flex-col md:flex-row gap-2">
 							<Link
