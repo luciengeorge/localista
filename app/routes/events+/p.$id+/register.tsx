@@ -355,6 +355,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 					termsConsentUrl: true,
 					termsConsentRequired: true,
 					marketingConsentRequired: true,
+					marketingConsentUrl: true,
 					steps: {
 						select: {
 							id: true,
@@ -419,7 +420,11 @@ export async function action({request, params}: ActionFunctionArgs) {
 				})
 				return z.NEVER
 			}
-			if (event.form?.marketingConsentRequired && !data.marketingConsent) {
+			if (
+				event.form?.marketingConsentRequired &&
+				event.form?.marketingConsentUrl &&
+				!data.marketingConsent
+			) {
 				ctx.addIssue({
 					path: ['marketingConsent'],
 					message: 'You must agree to the marketing conditions.',
