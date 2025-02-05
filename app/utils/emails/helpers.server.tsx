@@ -56,6 +56,14 @@ export function shouldSkipEmail({
 		return true
 	}
 
+	if (
+		template.type === TemplateType.INVITATION &&
+		guest.rsvp !== Rsvp.PENDING
+	) {
+		console.log('Guest already RSVPed, skipping invitation email')
+		return true
+	}
+
 	if (template.type === TemplateType.FOLLOW_UP && guest.rsvp !== Rsvp.PENDING) {
 		console.log('Guest already RSVPed, skipping follow-up email')
 		return true

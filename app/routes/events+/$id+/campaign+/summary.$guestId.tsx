@@ -135,9 +135,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 						},
 						{
 							guest: {
-								rsvp: {
-									in: [Rsvp.PENDING],
-								},
+								rsvp: Rsvp.PENDING,
 							},
 							template: {
 								type: {
