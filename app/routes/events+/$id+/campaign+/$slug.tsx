@@ -170,6 +170,11 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			timezone: true,
 			externalLandingPageUrl: true,
 			waitlistEnabledAt: true,
+			templates: {
+				select: {
+					type: true,
+				},
+			},
 			address: {
 				select: {
 					street: true,
@@ -552,7 +557,12 @@ export default function Template() {
 	return (
 		<div className="grow">
 			<div className={cn('border rounded-xl', {'grid grid-cols-8': !isMobile})}>
-				<TemplateNav waitlistEnabled={!!event.waitlistEnabledAt} />
+				<TemplateNav
+					waitlistEnabled={!!event.waitlistEnabledAt}
+					templateTypes={
+						event.templates.map(t => t.type).filter(Boolean) as TemplateType[]
+					}
+				/>
 				<div
 					className={cn('col-span-6 p-6', {
 						'grid grid-cols-1 lg:grid-cols-5':

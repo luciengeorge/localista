@@ -1,4 +1,4 @@
-import {Menu01Icon} from '@hugeicons/react'
+import {CheckmarkBadge01Icon, Menu01Icon} from '@hugeicons/react'
 import {TemplateType} from '@prisma/client'
 import {Link} from '@remix-run/react'
 import {capitalCase} from 'change-case'
@@ -18,7 +18,13 @@ import {buttonVariants} from './ui/button'
 import {Card, CardContent, CardHeader, CardTitle} from './ui/card'
 import {Sheet, SheetContent, SheetTrigger} from './ui/sheet'
 
-export function TemplateNav({waitlistEnabled}: {waitlistEnabled: boolean}) {
+export function TemplateNav({
+	waitlistEnabled,
+	templateTypes,
+}: {
+	waitlistEnabled: boolean
+	templateTypes: TemplateType[]
+}) {
 	const isMobile = useIsMobile()
 	const categories = useMemo(
 		() => [
@@ -112,12 +118,18 @@ export function TemplateNav({waitlistEnabled}: {waitlistEnabled: boolean}) {
 											>
 												<Card
 													className={cn(
-														'group-hover:ring-1 group-hover:border-border group-hover:ring-border transition-all',
+														'group-hover:ring-1 group-hover:border-border group-hover:ring-border transition-all relative',
 														template.name === result
 															? 'ring-1 !border-primary ring-primary/20'
 															: 'ring-transparent',
 													)}
 												>
+													{templateTypes.includes(template.name) ? (
+														<CheckmarkBadge01Icon
+															className="size-6 text-emerald-600 absolute top-3 right-3"
+															variant="solid"
+														/>
+													) : null}
 													<CardHeader className="flex-row items-center gap-1 !pb-0">
 														<template.icon className="size-8 shrink-0" />
 														<CardTitle>{capitalCase(template.name)}</CardTitle>
@@ -152,12 +164,18 @@ export function TemplateNav({waitlistEnabled}: {waitlistEnabled: boolean}) {
 								>
 									<Card
 										className={cn(
-											'group-hover:ring-1 group-hover:border-border group-hover:ring-border transition-all',
+											'group-hover:ring-1 group-hover:border-border group-hover:ring-border transition-all relative',
 											template.name === result
 												? 'ring-1 !border-primary ring-primary/20'
 												: 'ring-transparent',
 										)}
 									>
+										{templateTypes.includes(template.name) ? (
+											<CheckmarkBadge01Icon
+												className="size-6 text-emerald-600 absolute top-3 right-3"
+												variant="solid"
+											/>
+										) : null}
 										<CardHeader className="flex-row items-center gap-3 !pb-0">
 											<template.icon className="size-8 shrink-0" />
 											<CardTitle>{capitalCase(template.name)}</CardTitle>
