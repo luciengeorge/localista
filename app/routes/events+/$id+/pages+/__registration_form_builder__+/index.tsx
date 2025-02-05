@@ -760,7 +760,7 @@ export default function RegistrationFormBuilder({
 																{form.termsConsentRequired ? (
 																	<abbr
 																		title="required"
-																		className="absolute top-0 right-0 translate-x-2 -translate-y-2 no-underline ml-1 text-primary text-lg"
+																		className="absolute top-0 right-0 translate-x-2 -translate-y-2 font-normal no-underline ml-1 text-primary text-lg"
 																	>
 																		*
 																	</abbr>
@@ -936,6 +936,9 @@ export default function RegistrationFormBuilder({
 							if (!open) setEditField(null)
 						}}
 						suggestedCustomFieldId={suggestedCustomFieldId}
+						clearSuggestedCustomFieldId={() =>
+							setSuggestedCustomFieldId(undefined)
+						}
 						formId={form.id}
 						formStepId={formStepId}
 						customFields={customFields}
