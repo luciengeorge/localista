@@ -116,31 +116,6 @@ export async function fetchContacts({
 					contactId: true,
 				},
 			},
-			// client: {
-			// 	select: {
-			// 		customFields: {
-			// 			where: {
-			// 				id: {in: visibleCustomFields.map(cf => cf.id)},
-			// 			},
-			// 			select: {
-			// 				id: true,
-			// 				name: true,
-			// 				label: true,
-			// 				datatype: true,
-			// 				defaultData: true,
-			// 				contactCustomFields: {
-			// 					select: {
-			// 						id: true,
-			// 						customFieldId: true,
-			// 						data: true,
-			// 						contactId: true,
-			// 					},
-			// 				},
-			// 			},
-			// 			orderBy: {createdAt: 'asc'},
-			// 		},
-			// 	},
-			// },
 			image: {
 				select: {
 					id: true,
