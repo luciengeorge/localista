@@ -195,19 +195,31 @@ export default function RegistrationFormField({
 											(Contacts)
 										</TooltipContent>
 									</Tooltip>
-									<p>{field.label}</p>
+									<p className="relative">
+										{field.label}
+										{field.required ? (
+											<abbr
+												title="required"
+												className="absolute top-0 right-0 translate-x-2 -translate-y-2 no-underline ml-1 text-primary text-lg"
+											>
+												*
+											</abbr>
+										) : null}
+									</p>
 								</div>
 								<Tooltip>
 									<TooltipTrigger asChild>
-										<Badge
-											size="sm"
-											className={cn(
-												'ml-2 py-0',
-												typeBadgeDecoratorProps.className,
-											)}
-										>
-											{typeBadgeDecoratorProps.label}
-										</Badge>
+										<div className="flex justify-end min-w-[60px]">
+											<Badge
+												size="sm"
+												className={cn(
+													'ml-2 py-0',
+													typeBadgeDecoratorProps.className,
+												)}
+											>
+												{typeBadgeDecoratorProps.label}
+											</Badge>
+										</div>
 									</TooltipTrigger>
 									<TooltipContent>Field type</TooltipContent>
 								</Tooltip>

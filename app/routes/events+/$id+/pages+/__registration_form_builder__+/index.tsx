@@ -657,11 +657,19 @@ export default function RegistrationFormBuilder({
 														{'opacity-50': !form.marketingConsentUrl},
 													)}
 												>
-													<div className="flex items-center gap-x-2">
+													<div className="flex items-center gap-x-3">
 														<div>
-															<p className="flex items-center gap-x-1 font-semibold">
+															<p className="relative flex items-center gap-x-1 font-semibold">
 																<Agreement03Icon className="size-4" />
 																Marketing Consent Box{' '}
+																{form.marketingConsentRequired ? (
+																	<abbr
+																		title="required"
+																		className="absolute top-0 right-0 translate-x-2 -translate-y-2 font-normal no-underline ml-1 text-primary text-lg"
+																	>
+																		*
+																	</abbr>
+																) : null}
 															</p>
 														</div>
 														{form.marketingConsentUrl ? (
@@ -675,7 +683,7 @@ export default function RegistrationFormBuilder({
 																	</Link>
 																</TooltipTrigger>
 																<TooltipContent>
-																	View marketing consent url
+																	View marketing consent Url
 																</TooltipContent>
 															</Tooltip>
 														) : null}
@@ -744,11 +752,19 @@ export default function RegistrationFormBuilder({
 														{'opacity-50': !form.termsConsentUrl},
 													)}
 												>
-													<div className="flex items-center gap-x-2">
+													<div className="flex items-center gap-x-3">
 														<div>
-															<p className="flex items-center gap-x-1 font-semibold">
+															<p className="relative flex items-center gap-x-1 font-semibold">
 																<Agreement03Icon className="size-4" />
 																Terms & Conditions Box{' '}
+																{form.termsConsentRequired ? (
+																	<abbr
+																		title="required"
+																		className="absolute top-0 right-0 translate-x-2 -translate-y-2 no-underline ml-1 text-primary text-lg"
+																	>
+																		*
+																	</abbr>
+																) : null}
 															</p>
 														</div>
 														{form.termsConsentUrl ? (
