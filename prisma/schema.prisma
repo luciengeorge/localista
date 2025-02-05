@@ -1,6 +1,6 @@
 generator client {
   provider        = "prisma-client-js"
-  previewFeatures = ["omitApi", "fullTextSearchPostgres", "relationJoins", "tracing", "driverAdapters", "typedSql", "postgresqlExtensions"]
+  previewFeatures = ["fullTextSearchPostgres", "relationJoins", "driverAdapters", "typedSql", "postgresqlExtensions"]
 }
 
 datasource db {
