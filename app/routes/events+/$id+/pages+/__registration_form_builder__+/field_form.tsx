@@ -43,6 +43,7 @@ export default function FieldForm({
 	formStepId,
 	field,
 	suggestedCustomFieldId,
+	clearSuggestedCustomFieldId,
 	openNewcustomFieldForm,
 }: {
 	open: boolean
@@ -54,6 +55,7 @@ export default function FieldForm({
 	formStepId: string
 	field?: FormFieldType
 	suggestedCustomFieldId?: string
+	clearSuggestedCustomFieldId?: () => void
 	openNewcustomFieldForm?: () => void
 }) {
 	type ContactField = {
@@ -179,6 +181,7 @@ export default function FieldForm({
 				customFieldIdControl.change(matchedCustomField.id)
 				customFieldTypeControl.change(matchedCustomField.datatype)
 				typeControl.change(FieldType.CONTACTCUSTOM)
+				clearSuggestedCustomFieldId?.()
 			}
 		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps
