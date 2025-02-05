@@ -205,6 +205,7 @@ export default function ComboBoxInput({
 									newOptionInputRef.current.value = ''
 							}}
 						>
+							<span className="sr-only">Cancel</span>
 							<Cancel01Icon className="size-4" />
 						</button>
 					</div>
@@ -366,6 +367,7 @@ export default function ComboBoxInput({
 																				}
 																				className="text-muted hover:text-destructive"
 																			>
+																				<span className="sr-only">Remove</span>
 																				<Cancel01Icon className="size-4" />
 																			</button>
 																		) : null}
@@ -417,6 +419,7 @@ export default function ComboBoxInput({
 																	}
 																	className="text-muted hover:text-destructive"
 																>
+																	<span className="sr-only">Remove</span>
 																	<Cancel01Icon className="size-4" />
 																</button>
 															) : null}

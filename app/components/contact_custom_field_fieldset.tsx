@@ -309,7 +309,7 @@ export function ContactCustomFieldFieldset({
 								key={contactCustomField.value.key}
 								loading={loading}
 							/>
-							<div className="flex items-center gap-x-1 mt-2">
+							<div className="flex items-center gap-x-1 mt-2 md:mt-0">
 								{hideLabel ? <EuroIcon className="size-4" /> : null}
 								<ComboboxField
 									records={currencies}
@@ -326,7 +326,7 @@ export function ContactCustomFieldFieldset({
 									errors={contactCustomField.currency.errors}
 									errorsClassNameWrapper="!min-h-0 !p-0"
 									comboBoxProps={{immediate: true}}
-									className="!mb-0"
+									className="!mb-0 w-full"
 								/>
 							</div>
 						</div>

@@ -30,6 +30,7 @@ import {Label} from './ui/label'
 import {
 	ResponsiveDialog,
 	ResponsiveDialogContent,
+	ResponsiveDialogDescription,
 	ResponsiveDialogHeader,
 	ResponsiveDialogTitle,
 } from './ui/responsive-dialog'
@@ -111,7 +112,12 @@ export function CustomFieldFormDialog({
 					</div>
 					<div className="text-center sm:ml-4 sm:mt-0 sm:text-left">
 						<ResponsiveDialogHeader>
-							<ResponsiveDialogTitle>Add a field to CRM</ResponsiveDialogTitle>
+							<ResponsiveDialogTitle>
+								Add a column to your contacts
+							</ResponsiveDialogTitle>
+							<ResponsiveDialogDescription>
+								Add a new column to your contacts to capture more information.
+							</ResponsiveDialogDescription>
 						</ResponsiveDialogHeader>
 					</div>
 				</div>
