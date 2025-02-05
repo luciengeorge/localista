@@ -53,6 +53,7 @@ export function NoteArea({guestId, notes}: {guestId: string; notes?: string}) {
 			className="w-full h-full"
 		>
 			<ScrollArea
+				scrollbarClassName="!pr-0 opacity-50"
 				className={cn(
 					'relative w-full h-full z-10 !pr-0 border rounded-md',
 					focused ? 'border-primary' : 'border-border',
