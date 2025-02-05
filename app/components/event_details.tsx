@@ -262,8 +262,7 @@ export function EventDetails({
 						color={eventConfig?.accentColor}
 						bgColor={eventConfig?.bgColor}
 					/>
-					{event.client.slug === 'douze' ? null : (eventConfig?.showLocation ??
-					  true) ? (
+					{(eventConfig?.showLocation ?? true) ? (
 						<EventAddress
 							address={event.address}
 							color={eventConfig?.accentColor}
