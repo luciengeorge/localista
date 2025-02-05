@@ -110,6 +110,7 @@ export function GuestsTable({
 								guest={guest}
 								selectedGuestIds={selectedGuestIds}
 								setSelectedGuestIds={setSelectedGuestIds}
+								waitlistEnabled={!!event.waitlistEnabledAt}
 							/>
 						))}
 					</TableBody>

@@ -8,6 +8,7 @@ import {
 	MinusSignIcon,
 	PencilEdit02Icon,
 } from '@hugeicons/react'
+import {ReviewStatus} from '@prisma/client'
 import {Link, useLoaderData} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {useQueryState} from 'nuqs'
@@ -29,10 +30,12 @@ export function GuestRow({
 	guest,
 	selectedGuestIds,
 	setSelectedGuestIds,
+	waitlistEnabled,
 }: {
 	guest: LoaderReturnType['guests'][number]
 	selectedGuestIds: string[]
 	setSelectedGuestIds: React.Dispatch<React.SetStateAction<string[]>>
+	waitlistEnabled: boolean
 }) {
 	const {event} = useLoaderData<typeof guestsLoader>()
 	const [open, setOpen] = useState(false)
@@ -141,7 +144,7 @@ export function GuestRow({
 			<TableCell className="td !text-center">
 				<div className="flex items-center justify-end gap-3">
 					<Link
-						to={`/events/${guest.eventId}/guests/${guest.id}${serialize({tab})}`}
+						to={`/events/${guest.eventId}/guests/${guest.id}${serialize({tab, detailsTab: waitlistEnabled && guest.reviewStatus === ReviewStatus.PENDING ? 'registration-review' : null})}`}
 						prefetch="intent"
 						preventScrollReset
 					>
