@@ -55,7 +55,7 @@ export function GuestTemplatePreview() {
 									fallbackClassName="!text-xl"
 								/>
 							</div>
-							<div>
+							<div className="shrink-0">
 								<h3 className="text-lg font-semibold">
 									{contact.firstName} {contact.lastName}
 								</h3>
