@@ -132,8 +132,8 @@ export default function FieldForm({
 			name: field?.name || '',
 			type: field?.type || FieldType.CONTACT,
 			label: field?.label || '',
-			required: field?.required ? 'on' : 'off',
-			labelHidden: field?.labelHidden ? 'on' : 'off',
+			required: field?.required ? 'true' : 'false',
+			labelHidden: field?.labelHidden ? 'true' : 'false',
 			placeholder: field?.placeholder || '',
 			customFieldId: field?.customFieldId,
 			customFieldType: field?.customFieldType,
@@ -162,8 +162,8 @@ export default function FieldForm({
 			typeControl.change(field.type)
 			labelControl.change(field.label)
 			placeholderControl.change(field.placeholder ?? undefined)
-			requiredControl.change(field.required ? 'on' : 'off')
-			labelHiddenControl.change(field.labelHidden ? 'on' : 'off')
+			requiredControl.change(field.required ? 'true' : 'false')
+			labelHiddenControl.change(field.labelHidden ? 'true' : 'false')
 		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [field])
@@ -290,7 +290,7 @@ export default function FieldForm({
 								onChange: e => {
 									labelControl.change(e.target.value)
 									if (e.target.value !== '') {
-										labelHiddenControl.change('off')
+										labelHiddenControl.change('false')
 									}
 								},
 							}}
@@ -305,7 +305,7 @@ export default function FieldForm({
 								onChange: e => {
 									placeholderControl.change(e.target.value)
 									if (e.target.value === '') {
-										labelHiddenControl.change('off')
+										labelHiddenControl.change('false')
 									}
 								},
 							}}
@@ -319,7 +319,7 @@ export default function FieldForm({
 									type: 'hidden',
 								})}
 								labelProps={{children: 'Required'}}
-								value={requiredControl.value as 'on' | 'off'}
+								value={requiredControl.value as 'true' | 'false'}
 								onValueChange={requiredControl.change}
 							/>
 						</div>
@@ -331,7 +331,7 @@ export default function FieldForm({
 										type: 'hidden',
 									})}
 									labelProps={{children: 'Hide Label'}}
-									value={labelHiddenControl.value as 'on' | 'off'}
+									value={labelHiddenControl.value as 'true' | 'false'}
 									onValueChange={labelHiddenControl.change}
 									disabled={!placeholderControl.value}
 								/>

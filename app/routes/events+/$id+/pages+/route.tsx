@@ -128,6 +128,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 					btnColor: true,
 					bgColor: true,
 					showAttendance: true,
+					hideLocation: true,
 				},
 			},
 			form: {
@@ -248,12 +249,12 @@ export default function ConfigBase() {
 									</TabsTrigger>
 								))}
 								<Tooltip>
-									<TooltipTrigger>
+									<TooltipTrigger asChild>
 										<Dialog
 											open={createFormOpen}
 											onOpenChange={setCreateFormOpen}
 										>
-											<DialogTrigger>
+											<DialogTrigger asChild>
 												<Button
 													type="button"
 													variant="link"

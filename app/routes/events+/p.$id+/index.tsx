@@ -147,7 +147,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const registered = registrationSession.get(id) === 'registered'
 
 	const event = await prisma.event.findUnique({
-		where: {id, ...(user ? {} : {draft: false})},
+		where: {id, ...(user ? {} : {draft: false, cancelledAt: null})},
 		select: {
 			id: true,
 			title: true,
@@ -234,6 +234,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 					btnColor: true,
 					bgColor: true,
 					showAttendance: true,
+					hideLocation: true,
 				},
 			},
 			form: {
@@ -297,6 +298,7 @@ export type PreviewEventConfig = {
 	btnColor: string
 	bgColor: string
 	showAttendance: boolean
+	hideLocation: boolean
 }
 
 export default function PublicEvent() {

@@ -347,7 +347,7 @@ export function CheckboxField({
 }) {
 	const fallbackId = useId()
 	const {key, defaultChecked, required, ...checkboxProps} = buttonProps
-	const checkedValue = buttonProps.value ?? 'on'
+	const checkedValue = buttonProps.value ?? 'true'
 	const input = useInputControl({
 		key,
 		name: buttonProps.name,
@@ -604,8 +604,8 @@ type SwitchFieldBaseProps = {
 }
 
 type SwitchFieldControlledProps = SwitchFieldBaseProps & {
-	value: 'on' | 'off'
-	onValueChange: (value: 'on' | 'off') => void
+	value: 'true' | 'false'
+	onValueChange: (value: 'true' | 'false') => void
 }
 
 type SwitchFieldUnControlledProps = SwitchFieldBaseProps & {
@@ -619,8 +619,8 @@ type SwitchFieldProps =
 
 export const SwitchField = forwardRef<HTMLInputElement, SwitchFieldProps>(
 	({value, onValueChange, disabled, inputProps, labelProps}, ref) => {
-		const [localValue, setLocalValue] = React.useState<'on' | 'off'>(
-			(inputProps.defaultValue as 'on' | 'off' | undefined) ?? 'off',
+		const [localValue, setLocalValue] = React.useState<'true' | 'false'>(
+			(inputProps.defaultValue as 'true' | 'false' | undefined) ?? 'false',
 		)
 
 		return (
@@ -636,7 +636,7 @@ export const SwitchField = forwardRef<HTMLInputElement, SwitchFieldProps>(
 				) : null}
 				<Switch
 					disabled={disabled}
-					checked={value ? value === 'on' : localValue === 'on'}
+					checked={value ? value === 'true' : localValue === 'true'}
 					onCheckedChange={checked => {
 						const convertedValue = booleanToString(checked)
 						onValueChange

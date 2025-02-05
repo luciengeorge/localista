@@ -19,6 +19,7 @@ import {type FontInfo} from '@prisma/client'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {ConfirmDialog} from '~/components/confirm_dialog'
 import {Alert, AlertDescription, AlertTitle} from '~/components/ui/alert'
+import {Label} from '~/components/ui/label'
 import {ScrollArea} from '~/components/ui/scroll-area'
 import {
 	Sheet,
@@ -68,7 +69,8 @@ const defaultEventConfig = {
 
 	btnColor: '#ea560c',
 	bgColor: '#ffffff',
-	showAttendance: 'on',
+	showAttendance: true,
+	hideLocation: false,
 }
 
 function mergeDefaultConfig(
@@ -78,11 +80,8 @@ function mergeDefaultConfig(
 	return {
 		...defaultConfig,
 		...eventConfig,
-		showAttendance: eventConfig
-			? eventConfig.showAttendance
-				? 'on'
-				: 'off'
-			: 'on',
+		showAttendance: eventConfig?.showAttendance ?? true,
+		hideLocation: eventConfig?.hideLocation ?? false,
 	}
 }
 
@@ -99,6 +98,7 @@ type EventConfig = {
 	btnColor: string
 	bgColor: string
 	showAttendance: boolean
+	hideLocation: boolean
 } | null
 
 function FormInner({
@@ -121,7 +121,6 @@ function FormInner({
 }) {
 	const eventConfig = event.eventConfig
 	const mergedDefaultValue = mergeDefaultConfig(event.eventConfig)
-
 	const [form, fields] = useForm({
 		id: 'event-config-form',
 		constraint: getZodConstraint(EventConfigSchema),
@@ -145,11 +144,9 @@ function FormInner({
 
 	const btnColorControl = useInputControl(fields.btnColor)
 	const bgColorControl = useInputControl(fields.bgColor)
-	useEffect(() => {
-		setBgPreviewColor(bgColorControl.value)
-	}, [bgColorControl, setBgPreviewColor])
 
 	const showAttendanceControl = useInputControl(fields.showAttendance)
+	const hideLocationControl = useInputControl(fields.hideLocation)
 
 	const createEditFormRef = useRef<HTMLFormElement | null>(null)
 	const createEditFetcher = useAsyncFetcher<typeof createEditAction>()
@@ -201,6 +198,10 @@ function FormInner({
 			: undefined
 
 	useEffect(() => {
+		setBgPreviewColor(bgColorControl.value)
+	}, [bgColorControl, setBgPreviewColor])
+
+	useEffect(() => {
 		const updatedConfig = {
 			textColor: textColorControl.value,
 			textFont: textFontControl.value,
@@ -213,7 +214,8 @@ function FormInner({
 			accentFontSize: accentFontSizeControl.value,
 			btnColor: btnColorControl.value,
 			bgColor: bgColorControl.value,
-			showAttendance: showAttendanceControl.value === 'on',
+			showAttendance: showAttendanceControl.value === 'true',
+			hideLocation: hideLocationControl.value === 'false',
 		} as PreviewEventConfig
 		setPreviewEventConfig(updatedConfig)
 	}, [
@@ -231,6 +233,17 @@ function FormInner({
 		bgColorControl.value,
 		eventConfig,
 		setPreviewEventConfig,
+		hideLocationControl.value,
+	])
+
+	useEffect(() => {
+		console.log('eventConfig', event.eventConfig)
+		console.log('hideLocation', fields.hideLocation.initialValue)
+		console.log('showAttendance', fields.showAttendance.initialValue)
+	}, [
+		event.eventConfig,
+		fields.hideLocation.initialValue,
+		fields.showAttendance.initialValue,
 	])
 
 	return (
@@ -362,12 +375,12 @@ function FormInner({
 						<h2 style={{color: contrastingTextColor ?? ''}}>Misc</h2>
 						<div className="flex flex-col sm:flex-row sm:items-center gap-2">
 							<div>
-								<label
+								<Label
 									htmlFor={fields.btnColor.id}
 									style={{color: contrastingTextColor ?? ''}}
 								>
 									Button Color
-								</label>
+								</Label>
 								<ColorInput
 									inputProps={getInputProps(fields.btnColor, {type: 'text'})}
 									value={btnColorControl.value ?? ''}
@@ -378,12 +391,12 @@ function FormInner({
 							</div>
 
 							<div>
-								<label
+								<Label
 									htmlFor={fields.bgColor.id}
 									style={{color: contrastingTextColor ?? ''}}
 								>
 									Background Color
-								</label>
+								</Label>
 								<ColorInput
 									inputProps={getInputProps(fields.bgColor, {type: 'text'})}
 									value={bgColorControl.value ?? ''}
@@ -396,16 +409,31 @@ function FormInner({
 					</div>
 
 					<div className="flex flex-col mb-4">
-						<label
+						<Label
 							htmlFor={fields.showAttendance.id}
 							style={{color: contrastingTextColor ?? ''}}
 						>
 							Show Attendance Count
-						</label>
+						</Label>
 						<Switch
-							checked={showAttendanceControl.value === 'on'}
+							checked={showAttendanceControl.value === 'true'}
 							onCheckedChange={(checked: boolean) =>
-								showAttendanceControl.change(checked ? 'on' : 'off')
+								showAttendanceControl.change(checked ? 'true' : 'false')
+							}
+						/>
+					</div>
+
+					<div className="flex flex-col mb-4">
+						<Label
+							htmlFor={fields.hideLocation.id}
+							style={{color: contrastingTextColor ?? ''}}
+						>
+							Hide event location
+						</Label>
+						<Switch
+							checked={hideLocationControl.value === 'true'}
+							onCheckedChange={(checked: boolean) =>
+								hideLocationControl.change(checked ? 'true' : 'false')
 							}
 						/>
 					</div>

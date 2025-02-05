@@ -25,7 +25,8 @@ export const EventConfigSchema = z.object({
 	bgColor: z.string().regex(hexColorRegexp, 'Invalid color format'),
 	btnColor: z.string().regex(hexColorRegexp, 'Invalid color format'),
 
-	showAttendance: z.string(),
+	showAttendance: z.string().pipe(z.coerce.boolean()),
+	hideLocation: z.string().pipe(z.coerce.boolean()),
 })
 
 export async function action({request, params}: ActionFunctionArgs) {
@@ -61,9 +62,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 	}
 
 	const submission = parseWithZod(formData, {
-		schema: EventConfigSchema.transform(data => {
-			return {...data, showAttendance: data.showAttendance === 'on'}
-		}),
+		schema: EventConfigSchema,
 	})
 
 	if (submission.status !== 'success') {
@@ -79,6 +78,8 @@ export async function action({request, params}: ActionFunctionArgs) {
 	}
 
 	const configData = submission.value
+
+	console.log(configData)
 
 	await prisma.eventConfig
 		.upsert({
