@@ -82,6 +82,19 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const id = params.guestId
 	invariantResponse(id, 'Guest ID is required', {status: 404})
 
+	const customFields = await prisma.customField.findMany({
+		where: {
+			clientId,
+		},
+		select: {
+			id: true,
+			datatype: true,
+			defaultData: true,
+			name: true,
+			label: true,
+		},
+	})
+
 	const guest = await prisma.guest.findUnique({
 		where: {
 			id,
@@ -99,26 +112,12 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			contact: {
 				omit: {createdAt: true, updatedAt: true, clientId: true},
 				include: {
-					client: {
+					contactCustomFields: {
 						select: {
-							customFields: {
-								select: {
-									id: true,
-									label: true,
-									name: true,
-									datatype: true,
-									defaultData: true,
-									contactCustomFields: {
-										where: {contact: {guests: {some: {id}}}},
-										select: {
-											id: true,
-											data: true,
-											customFieldId: true,
-											contactId: true,
-										},
-									},
-								},
-							},
+							id: true,
+							data: true,
+							customFieldId: true,
+							contactId: true,
 						},
 					},
 					image: {
@@ -235,6 +234,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		},
 		registrationForm,
 		contactRegFormCustomFields,
+		customFields,
 		event,
 		contact: guest.contact,
 		user,
@@ -255,6 +255,7 @@ export default function GuestPane() {
 		miniGuestForms,
 		eventId,
 		guestListFieldInfos,
+		customFields,
 	} = useLoaderData<typeof loader>()
 	const [currentTab, setCurrentTab] = useQueryState('detailsTab')
 	const [tab] = useQueryState('tab', {defaultValue: TabsSchema.Values.invited})
@@ -371,6 +372,7 @@ export default function GuestPane() {
 					guestListFieldInfos={guestListFieldInfos}
 					showTermsConsent={!!registrationForm.termsConsentUrl}
 					showMarkettingConsent={!!registrationForm.markettingConsentUrl}
+					customFields={customFields}
 				/>
 			</TabsContent>
 			<TabsContent

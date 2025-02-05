@@ -14,7 +14,7 @@ import {CAMPAIGN_TEMPLATES} from '~/utils/emails/schemas'
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 export async function loader({request, params}: LoaderFunctionArgs) {
-	const {user} = await requireUser(request)
+	const {user, client} = await requireUser(request)
 	const guestId = params.guestId
 	const eventId = params.id
 	invariantResponse(guestId, 'No guest id provided', {status: 400})
@@ -189,42 +189,12 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 							},
 						},
 					},
-					client: {
-						select: {
-							customFields: {
-								select: {
-									id: true,
-									name: true,
-									label: true,
-									datatype: true,
-									defaultData: true,
-									contactCustomFields: {
-										where: {
-											contact: {guests: {some: {id: guestId}}},
-										},
-										select: {
-											id: true,
-											data: true,
-											contactId: true,
-											customFieldId: true,
-										},
-									},
-								},
-							},
-						},
-					},
 					contactCustomFields: {
 						select: {
 							id: true,
 							data: true,
-							customField: {
-								select: {
-									id: true,
-									name: true,
-									datatype: true,
-									defaultData: true,
-								},
-							},
+							contactId: true,
+							customFieldId: true,
 						},
 					},
 					image: {
@@ -244,6 +214,18 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	})
 	invariantResponse(guest, 'No guest found', {status: 404})
 
+	const customFields = await prisma.customField.findMany({
+		where: {
+			clientId: client.id,
+		},
+		select: {
+			id: true,
+			name: true,
+			label: true,
+			datatype: true,
+			defaultData: true,
+		},
+	})
 	const qrCodeUrl = guest ? await QrCode.toDataURL(guest.id) : null
 	const checkedIn = guest.eventCheckIns.find(
 		checkIn => checkIn.checkedInAt && !checkIn.checkedOutAt,
@@ -262,6 +244,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		event,
 		emailAccount,
 		qrCodeUrl,
+		customFields,
 	}
 }
 

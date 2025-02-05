@@ -4,6 +4,7 @@ import {Outlet} from '@remix-run/react'
 import {parseAsInteger, useQueryState} from 'nuqs'
 import {Error} from '~/components/error'
 import {serialize} from '~/routes/contacts'
+import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 
 export const ROUTE_ID = 'routes/contacts+/$id+/route'
@@ -42,33 +43,20 @@ export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 	]
 }
 
-export async function loader({params}: LoaderFunctionArgs) {
+export async function loader({request, params}: LoaderFunctionArgs) {
+	const {client} = await requireUser(request)
 	const contactId = params.id
 	invariantResponse(contactId, 'Contact ID is required', {status: 400})
 	const contact = await prisma.contact.findUnique({
 		where: {id: contactId},
 		omit: {createdAt: true, updatedAt: true},
 		include: {
-			client: {
+			contactCustomFields: {
 				select: {
-					customFields: {
-						select: {
-							id: true,
-							label: true,
-							name: true,
-							datatype: true,
-							defaultData: true,
-							contactCustomFields: {
-								select: {
-									id: true,
-									customFieldId: true,
-									data: true,
-									contactId: true,
-								},
-								where: {contactId},
-							},
-						},
-					},
+					id: true,
+					customFieldId: true,
+					data: true,
+					contactId: true,
 				},
 			},
 			image: {
@@ -95,7 +83,19 @@ export async function loader({params}: LoaderFunctionArgs) {
 	})
 	invariantResponse(contact, 'Contact not found', {status: 404})
 
-	return {contact}
+	const customFields = await prisma.customField.findMany({
+		where: {
+			clientId: client.id,
+		},
+		select: {
+			id: true,
+			name: true,
+			label: true,
+			datatype: true,
+			defaultData: true,
+		},
+	})
+	return {contact, customFields}
 }
 
 export default function ContactID() {

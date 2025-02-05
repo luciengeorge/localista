@@ -12,7 +12,8 @@ export function EmailCampaignPreview({
 }: {
 	contact: Awaited<LoaderReturnType['guest']['contact']>
 }) {
-	const {guest} = useLoaderData<typeof campaignSummaryGuestLoader>()
+	const {guest, customFields} =
+		useLoaderData<typeof campaignSummaryGuestLoader>()
 	const communications = guest.communications
 	if (communications.length === 0) {
 		return (
@@ -29,6 +30,7 @@ export function EmailCampaignPreview({
 		<Communication
 			communication={communication}
 			contact={contact}
+			customFields={customFields}
 			key={communication.id}
 		/>
 	))

@@ -1,6 +1,6 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
-import {useRouteLoaderData} from '@remix-run/react'
+import {useLoaderData, useRouteLoaderData} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {ContactAvatar} from '~/components/contact_avatar'
 import {buttonVariants} from '~/components/ui/button'
@@ -9,6 +9,8 @@ import {
 	ResponsiveSheetHeader,
 	ResponsiveSheetTitle,
 } from '~/components/ui/responsive-sheet'
+import {requireUser} from '~/utils/auth.server'
+import {prisma} from '~/utils/db.server'
 import {cn} from '~/utils/misc'
 import {ContactForm} from '../__contact_form'
 import {ROUTE_ID, type LoaderReturnType} from './route'
@@ -45,13 +47,28 @@ export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 	]
 }
 
-export async function loader({params}: LoaderFunctionArgs) {
+export async function loader({request, params}: LoaderFunctionArgs) {
+	const {client} = await requireUser(request)
 	const contactId = params.id
 	invariantResponse(contactId, 'Contact ID is required', {status: 400})
-	return {contactId}
+
+	const customFields = await prisma.customField.findMany({
+		where: {
+			clientId: client.id,
+		},
+		select: {
+			id: true,
+			name: true,
+			label: true,
+			datatype: true,
+			defaultData: true,
+		},
+	})
+	return {contactId, customFields}
 }
 
 export default function ContactEdit() {
+	const {customFields} = useLoaderData<typeof loader>()
 	const data = useRouteLoaderData<LoaderReturnType>(ROUTE_ID)
 	const contact = data?.contact
 	if (!contact) throw new Response('Contact not found', {status: 404})
@@ -92,7 +109,7 @@ export default function ContactEdit() {
 					</Link>
 				</div>
 			</ResponsiveSheetHeader>
-			<ContactForm contact={contact} />
+			<ContactForm contact={contact} clientCustomFields={customFields} />
 		</>
 	)
 }

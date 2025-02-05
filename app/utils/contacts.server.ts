@@ -1,4 +1,4 @@
-import {type CustomField, type Prisma} from '@prisma/client'
+import {type Prisma} from '@prisma/client'
 import {type Params} from '@remix-run/react'
 import {PAGE_SIZE} from '~/routes/contacts'
 import {ContactFormSchema} from '~/routes/contacts+/__contact_form'
@@ -8,12 +8,10 @@ export async function fetchContacts({
 	request,
 	params,
 	clientId,
-	visibleCustomFields,
 }: {
 	request: Request
 	params: Params
 	clientId: string
-	visibleCustomFields: Array<Pick<CustomField, 'id'>>
 }) {
 	const url = new URL(request.url)
 	const pathname = url.pathname
@@ -110,29 +108,12 @@ export async function fetchContacts({
 		skip: cursor ? 1 : 0,
 		where,
 		include: {
-			client: {
+			contactCustomFields: {
 				select: {
-					customFields: {
-						where: {
-							id: {in: visibleCustomFields.map(cf => cf.id)},
-						},
-						select: {
-							id: true,
-							name: true,
-							label: true,
-							datatype: true,
-							defaultData: true,
-							contactCustomFields: {
-								select: {
-									id: true,
-									customFieldId: true,
-									data: true,
-									contactId: true,
-								},
-							},
-						},
-						orderBy: {createdAt: 'asc'},
-					},
+					id: true,
+					customFieldId: true,
+					data: true,
+					contactId: true,
 				},
 			},
 			image: {

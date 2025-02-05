@@ -30,6 +30,7 @@ import {ResponsiveSheetFooter} from '../ui/responsive-sheet'
 
 interface GuestAboutProps {
 	guest: LoaderReturnType['data']['guest'] | undefined
+	customFields: GuestLoaderReturnType['customFields']
 	eventId: string
 	contact: NonNullable<Awaited<GuestLoaderReturnType['contact']>>
 	guestListFieldInfos: Awaited<ReturnType<typeof getGuestlistFieldInfos>>
@@ -40,6 +41,7 @@ interface GuestAboutProps {
 
 export function GuestAbout({
 	guest,
+	customFields,
 	eventId,
 	contact,
 	guestListFieldInfos,
@@ -56,7 +58,6 @@ export function GuestAbout({
 	const notGoingFormRef = useRef<HTMLFormElement | null>(null)
 	const checkInFormRef = useRef<HTMLFormElement | null>(null)
 
-	const customFields = contact?.client.customFields ?? []
 	const visibileCustomFields = customFields.filter(f =>
 		guestListFieldInfos.find(
 			fInfo => fInfo.name === f.name && fInfo.custom && !fInfo.hidden,
@@ -247,6 +248,7 @@ export function GuestAbout({
 								<CustomContactPanelData
 									customField={customField}
 									contactId={contact?.id}
+									contactCustomFields={contact?.contactCustomFields}
 									key={customField.id}
 								/>
 							))}
