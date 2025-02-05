@@ -12,9 +12,10 @@ import {
 	type CustomField,
 	CustomFieldDataType,
 	type EventConfig,
+	ReviewStatus,
 	Rsvp,
+	TemplateType,
 } from '@prisma/client'
-import {render} from '@react-email/render'
 import {
 	type ActionFunctionArgs,
 	data,
@@ -29,18 +30,12 @@ import {isAfter} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import {convert} from 'html-to-text'
 import {parseAsInteger, useQueryState} from 'nuqs'
-import * as QrCode from 'qrcode'
 import {useEffect} from 'react'
 import {useSpinDelay} from 'spin-delay'
 import {z, type ZodTypeAny} from 'zod'
 import coverAssetUrl from '~/assets/images/cover.png?url'
 import BackLink from '~/components/backlink'
 import {Checkbox} from '~/components/checkbox'
-import {
-	HARMONY_HOME_CLIENT_ID,
-	HARMONY_HOME_TEST_EVENT_ID,
-	RsvpEmail,
-} from '~/components/emails/rsvp_email'
 import {ErrorList, Form} from '~/components/forms'
 import {H1} from '~/components/h1'
 import {Spinner} from '~/components/spinner'
@@ -49,6 +44,7 @@ import {Button} from '~/components/ui/button'
 import {Label} from '~/components/ui/label'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {ContactFormSchema} from '~/routes/contacts+/__contact_form'
+import {upsertCommunicationTask} from '~/tasks/upsert_communication_task'
 import {setAppsignalError} from '~/utils/appsignal.server'
 import {getUser} from '~/utils/auth.server'
 import {EmailSchema, NameSchema} from '~/utils/auth_schemas'
@@ -64,9 +60,8 @@ import {
 } from '~/utils/custom_field/custom_field'
 import {CustomFieldFormFieldSchema} from '~/utils/custom_field/schema'
 import {prisma} from '~/utils/db.server'
-import {sendEmail as sendEmailEngine} from '~/utils/email_engine/helpers.server'
-import {createCalendarEvent} from '~/utils/event.server'
-import {formatAddress} from '~/utils/event_address'
+import {sendWaitlistAutomatedEmail} from '~/utils/emails/helpers.server.tsx'
+import {CAMPAIGN_TEMPLATES} from '~/utils/emails/schemas'
 import {getEventConfigComponentProps} from '~/utils/event_config'
 import {validatePostRequest} from '~/utils/forms.server'
 import {
@@ -76,7 +71,6 @@ import {
 	isObjectEmpty,
 	useIsPending,
 } from '~/utils/misc'
-import {sendEmail} from '~/utils/resend.server.ts'
 import {getData} from '~/utils/response.server'
 import RegistrationFormField from '../$id+/pages+/__registration_form_builder__+/field'
 
@@ -292,11 +286,22 @@ export async function action({request, params}: ActionFunctionArgs) {
 				timezone: true,
 				capacity: true,
 				externalLandingPageUrl: true,
+				waitlistEnabledAt: true,
 				user: {
 					select: {
 						firstName: true,
 						lastName: true,
 						email: true,
+					},
+				},
+				templates: {
+					select: {
+						id: true,
+					},
+					where: {
+						type: {
+							in: CAMPAIGN_TEMPLATES,
+						},
 					},
 				},
 				address: {
@@ -499,7 +504,26 @@ export async function action({request, params}: ActionFunctionArgs) {
 					select: {
 						id: true,
 						token: true,
-						contact: {select: {firstName: true}},
+						contact: {
+							select: {
+								firstName: true,
+								lastName: true,
+								email: true,
+								contactCustomFields: {
+									select: {
+										data: true,
+										customField: {
+											select: {
+												id: true,
+												name: true,
+												defaultData: true,
+												datatype: true,
+											},
+										},
+									},
+								},
+							},
+						},
 					},
 				})
 			: email
@@ -508,7 +532,26 @@ export async function action({request, params}: ActionFunctionArgs) {
 						select: {
 							id: true,
 							token: true,
-							contact: {select: {firstName: true}},
+							contact: {
+								select: {
+									firstName: true,
+									lastName: true,
+									email: true,
+									contactCustomFields: {
+										select: {
+											data: true,
+											customField: {
+												select: {
+													id: true,
+													name: true,
+													defaultData: true,
+													datatype: true,
+												},
+											},
+										},
+									},
+								},
+							},
 						},
 					})
 				: null
@@ -562,38 +605,6 @@ export async function action({request, params}: ActionFunctionArgs) {
 					})
 				: null
 
-		const eventContent = await createCalendarEvent({
-			id: event.id,
-			title: event.title,
-			description: event.description || '',
-			location: event.address ? formatAddress(event.address) : '',
-			startTime: event.startDate,
-			endTime: event.endDate,
-			organizer: {
-				name: `${event.user.firstName} ${event.user.lastName}`,
-				email: event.user.email,
-			},
-			status: 'CONFIRMED',
-			geo:
-				event.address?.latitude && event.address?.longitude
-					? {
-							lat: event.address.latitude,
-							lon: event.address.longitude,
-						}
-					: undefined,
-		})
-		const french =
-			event.client.id === HARMONY_HOME_CLIENT_ID ||
-			event.id === HARMONY_HOME_TEST_EVENT_ID
-
-		const subject =
-			submissionData.rsvp === Rsvp.YES
-				? french
-					? 'Confirmation de votre RSVP'
-					: 'Registration Confirmation'
-				: french
-					? 'Nous espérons vous recevoir'
-					: 'Hope you can make it'
 		const contact = await prisma.contact.upsert({
 			where: {
 				clientId_email: {
@@ -643,8 +654,27 @@ export async function action({request, params}: ActionFunctionArgs) {
 				})
 			}),
 		)
+
+		const template = await prisma.template.findUnique({
+			where: {
+				eventId_type_channel: {
+					eventId: event.id,
+					type: TemplateType.WAITLIST,
+					channel: Channel.EMAIL,
+				},
+			},
+			select: {
+				id: true,
+				body: true,
+				rawBody: true,
+				subject: true,
+				previewText: true,
+				type: true,
+			},
+		})
+
 		if (initialGuest?.id) {
-			await prisma.guest.update({
+			const guest = await prisma.guest.update({
 				where: {id: initialGuest.id, eventId: event.id},
 				data: {
 					rsvp: submissionData.rsvp,
@@ -654,8 +684,27 @@ export async function action({request, params}: ActionFunctionArgs) {
 						? new Date()
 						: null,
 				},
+				select: {
+					id: true,
+					reviewStatus: true,
+				},
 			})
 
+			if (
+				event.templates.length > 0 &&
+				(!event.waitlistEnabledAt ||
+					(event.waitlistEnabledAt &&
+						guest.reviewStatus === ReviewStatus.APPROVED))
+			) {
+				void upsertCommunicationTask.batchTrigger(
+					event.templates.map(template => ({
+						payload: {
+							guestId: guest.id,
+							templateId: template.id,
+						},
+					})),
+				)
+			}
 			registrationSession.set(event.id, 'registered')
 			cio
 				?.identify(initialGuest.id, {
@@ -674,76 +723,34 @@ export async function action({request, params}: ActionFunctionArgs) {
 					})
 				})
 
-			const qrcode =
-				submissionData.rsvp === Rsvp.YES
-					? await QrCode.toDataURL(initialGuest.id)
-					: null
+			if (template && !!event.waitlistEnabledAt) {
+				const {
+					response,
+					rawBody,
+					renderedHtml,
+					subject,
+					previewText,
+					communicationId,
+				} = await sendWaitlistAutomatedEmail({
+					template,
+					event,
+					guest: initialGuest,
+				})
 
-			if (client.defaultEmailAccount?.email) {
-				const html = render(
-					<RsvpEmail
-						rsvp={submissionData.rsvp}
-						event={event}
-						token={initialGuest.token}
-						qrCodeUrl={qrcode}
-					/>,
-				)
-				const text = render(
-					<RsvpEmail
-						rsvp={submissionData.rsvp}
-						event={event}
-						token={initialGuest.token}
-						qrCodeUrl={qrcode}
-					/>,
-					{plainText: true},
-				)
-				await sendEmailEngine({
-					accountId: client.defaultEmailAccount.accountId,
-					from: {
-						name: `${client.defaultEmailAccount.user.firstName} ${client.defaultEmailAccount.user.lastName}`,
-						address: client.defaultEmailAccount.email,
-					},
-					to: {
-						name: `${submissionData.firstName} ${submissionData.lastName}`,
-						address: submissionData.email,
-					},
-					subject,
-					html,
-					text,
-					attachments:
-						submissionData.rsvp === Rsvp.YES
-							? [
-									{
-										filename: 'event.ics',
-										content: eventContent,
-										contentType: 'text/calendar',
-										contentDisposition: 'attachment',
-									},
-								]
-							: [],
-				})
-			} else {
-				await sendEmail({
-					to: submissionData.email,
-					subject,
-					attachments:
-						submissionData.rsvp === Rsvp.YES
-							? [
-									{
-										filename: 'event.ics',
-										content: eventContent,
-									},
-								]
-							: [],
-					react: (
-						<RsvpEmail
-							rsvp={submissionData.rsvp}
-							event={event}
-							token={initialGuest.token}
-							qrCodeUrl={qrcode}
-						/>
-					),
-				})
+				if (response && 'error' in response) {
+					console.error('Error sending email', response.error)
+				} else if (response && 'messageId' in response) {
+					await prisma.communication.update({
+						where: {id: communicationId},
+						data: {
+							messageId: response.messageId,
+							body: renderedHtml,
+							rawBody,
+							subject,
+							previewText,
+						},
+					})
+				}
 			}
 
 			return await redirectWithToast(
@@ -776,78 +783,79 @@ export async function action({request, params}: ActionFunctionArgs) {
 					? new Date()
 					: null,
 			},
-			select: {id: true, token: true},
+			select: {
+				id: true,
+				token: true,
+				reviewStatus: true,
+				contact: {
+					select: {
+						firstName: true,
+						lastName: true,
+						email: true,
+						contactCustomFields: {
+							select: {
+								data: true,
+								customField: {
+									select: {
+										id: true,
+										name: true,
+										defaultData: true,
+										datatype: true,
+									},
+								},
+							},
+						},
+					},
+				},
+			},
 		})
 
-		registrationSession.set(event.id, 'registered')
-		const qrcode =
-			submissionData.rsvp === Rsvp.YES ? await QrCode.toDataURL(guest.id) : null
+		if (
+			event.templates.length > 0 &&
+			(!event.waitlistEnabledAt ||
+				(event.waitlistEnabledAt &&
+					guest.reviewStatus === ReviewStatus.APPROVED))
+		) {
+			void upsertCommunicationTask.batchTrigger(
+				event.templates.map(template => ({
+					payload: {
+						guestId: guest.id,
+						templateId: template.id,
+					},
+				})),
+			)
+		}
 
-		if (client.defaultEmailAccount?.email) {
-			const html = render(
-				<RsvpEmail
-					rsvp={submissionData.rsvp}
-					event={event}
-					token={guest.token}
-					qrCodeUrl={qrcode}
-				/>,
-			)
-			const text = render(
-				<RsvpEmail
-					rsvp={submissionData.rsvp}
-					event={event}
-					token={guest.token}
-					qrCodeUrl={qrcode}
-				/>,
-				{plainText: true},
-			)
-			await sendEmailEngine({
-				accountId: client.defaultEmailAccount.accountId,
-				from: {
-					name: `${client.defaultEmailAccount.user.firstName} ${client.defaultEmailAccount.user.lastName}`,
-					address: client.defaultEmailAccount.email,
-				},
-				to: {
-					name: `${submissionData.firstName} ${submissionData.lastName}`,
-					address: submissionData.email,
-				},
-				subject: 'Registration Confirmation',
-				html,
-				text,
-				attachments:
-					submissionData.rsvp === Rsvp.YES
-						? [
-								{
-									filename: 'event.ics',
-									content: eventContent,
-									contentType: 'text/calendar',
-									contentDisposition: 'attachment',
-								},
-							]
-						: [],
+		registrationSession.set(event.id, 'registered')
+
+		if (template && !!event.waitlistEnabledAt) {
+			const {
+				response,
+				rawBody,
+				renderedHtml,
+				subject,
+				previewText,
+				communicationId,
+			} = await sendWaitlistAutomatedEmail({
+				template,
+				event,
+				guest,
 			})
-		} else {
-			await sendEmail({
-				to: submissionData.email,
-				subject: 'Registration Confirmation',
-				attachments:
-					submissionData.rsvp === Rsvp.YES
-						? [
-								{
-									filename: 'event.ics',
-									content: eventContent,
-								},
-							]
-						: [],
-				react: (
-					<RsvpEmail
-						rsvp={submissionData.rsvp}
-						event={event}
-						token={guest.token}
-						qrCodeUrl={qrcode}
-					/>
-				),
-			})
+
+			if (response && 'error' in response) {
+				console.error('Error sending email', response.error)
+			} else if (response && 'messageId' in response) {
+				await prisma.communication.update({
+					where: {id: communicationId},
+					data: {
+						messageId: response.messageId,
+						body: renderedHtml,
+						rawBody,
+						subject,
+						previewText,
+					},
+				})
+			}
 		}
 
 		cio

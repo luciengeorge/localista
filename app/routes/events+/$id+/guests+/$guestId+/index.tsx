@@ -1,5 +1,6 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {
+	AlertCircleIcon,
 	Cancel01Icon,
 	DocumentValidationIcon,
 	Tick02Icon,
@@ -15,7 +16,6 @@ import {
 	useNavigation,
 	useParams,
 } from '@remix-run/react'
-import {EyeIcon} from 'lucide-react'
 import {useQueryState} from 'nuqs'
 import * as QrCode from 'qrcode'
 import {Suspense, useState} from 'react'
@@ -286,7 +286,7 @@ export default function GuestPane() {
 			<ResponsiveSheetHeader className="items-center gap-x-2 mt-4 !px-0">
 				<div className="flex md:flex-col items-center gap-x-2 justify-between w-full">
 					<div className="flex items-center gap-x-2 md:flex-col">
-						<ContactAvatar contact={contact} className="size-12" />
+						<ContactAvatar contact={contact} className="size-12 border" />
 						<ResponsiveSheetTitle>
 							{`${contact.firstName} ${contact.lastName}`}
 						</ResponsiveSheetTitle>
@@ -347,11 +347,11 @@ export default function GuestPane() {
 							<span>Registration</span>
 							<div className="bg-secondary-100 shrink-0 min-w-5 px-1 h-6 rounded flex items-center justify-center">
 								{guest.reviewStatus === ReviewStatus.PENDING ? (
-									<EyeIcon className="size-4 text-orange-500 animate-caret-blink" />
+									<AlertCircleIcon className="size-4 text-warning" />
 								) : guest.reviewStatus === ReviewStatus.APPROVED ? (
-									<Tick02Icon className="size-4 text-green-500" />
+									<Tick02Icon className="size-4 text-success" />
 								) : (
-									<Cancel01Icon className="size-4 text-destructive-500" />
+									<Cancel01Icon className="size-4 text-destructive" />
 								)}
 							</div>
 						</TabsTrigger>

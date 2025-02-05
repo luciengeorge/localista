@@ -35,7 +35,9 @@ export function TemplateVariables({
 							<div className="flex items-center justify-center">
 								<ArrowRight02Icon className="w-3" />
 							</div>
-							<span>{value}</span>
+							<span className="[&_img]:size-10 [&_div]:!justify-start">
+								{value}
+							</span>
 						</li>
 					))}
 				</ul>

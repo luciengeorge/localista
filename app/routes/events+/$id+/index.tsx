@@ -1,5 +1,6 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {Cancel01Icon, EyeIcon} from '@hugeicons/react'
+import {ReviewStatus} from '@prisma/client'
 import {
 	type ActionFunctionArgs,
 	type LinksFunction,
@@ -111,7 +112,17 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			},
 			_count: {
 				select: {
-					guests: true,
+					guests: {
+						where: {
+							OR: [
+								{
+									event: {waitlistEnabledAt: {not: null}},
+									reviewStatus: ReviewStatus.APPROVED,
+								},
+								{event: {waitlistEnabledAt: null}},
+							],
+						},
+					},
 				},
 			},
 			image: {

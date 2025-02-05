@@ -1,4 +1,4 @@
-import {type PreviewEventConfig} from '~/routes/events+/p.$id+/_index'
+import {type PreviewEventConfig} from '~/routes/events+/p.$id+'
 
 interface RelativeFontSizeValue {
 	toTailwindCn: string

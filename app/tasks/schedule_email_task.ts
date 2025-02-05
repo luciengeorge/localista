@@ -4,6 +4,7 @@ import {computeSendAt} from '~/utils/campaign.server'
 import {upsertCommunication} from '~/utils/communication.server'
 import {prisma} from '~/utils/db.server'
 import {shouldSkipEmail} from '~/utils/emails/helpers.server'
+import {CAMPAIGN_TEMPLATES} from '~/utils/emails/schemas'
 import {sendEmailTask} from './send_email_task'
 
 type ScheduleEmailTaskPayload = {
@@ -20,7 +21,14 @@ export const scheduleEmailTask = task({
 			async function (span) {
 				span.setAttribute('guest.id', guestId)
 				return await prisma.communication.count({
-					where: {guestId},
+					where: {
+						guestId,
+						template: {
+							type: {
+								in: CAMPAIGN_TEMPLATES,
+							},
+						},
+					},
 				})
 			},
 		)
@@ -31,6 +39,9 @@ export const scheduleEmailTask = task({
 				return await prisma.template.findMany({
 					where: {
 						eventId,
+						type: {
+							in: CAMPAIGN_TEMPLATES,
+						},
 					},
 					select: {
 						id: true,
@@ -65,10 +76,12 @@ export const scheduleEmailTask = task({
 								},
 							},
 						},
-						where: {messageId: null},
-						orderBy: {
+						where: {
+							messageId: null,
 							template: {
-								type: 'asc',
+								type: {
+									in: CAMPAIGN_TEMPLATES,
+								},
 							},
 						},
 					},

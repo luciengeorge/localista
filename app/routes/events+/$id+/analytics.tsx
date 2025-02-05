@@ -8,7 +8,7 @@ import {
 	Timer01Icon,
 	UserCheck02Icon,
 } from '@hugeicons/react'
-import {Rsvp, WorkshopType} from '@prisma/client'
+import {ReviewStatus, Rsvp, WorkshopType} from '@prisma/client'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {useLoaderData} from '@remix-run/react'
 import {differenceInSeconds} from 'date-fns'
@@ -89,7 +89,19 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			endDate: true,
 			cancelledAt: true,
 			_count: {
-				select: {guests: true},
+				select: {
+					guests: {
+						where: {
+							OR: [
+								{
+									event: {waitlistEnabledAt: {not: null}},
+									reviewStatus: ReviewStatus.APPROVED,
+								},
+								{event: {waitlistEnabledAt: null}},
+							],
+						},
+					},
+				},
 			},
 		},
 	})

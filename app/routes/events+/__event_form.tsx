@@ -54,7 +54,7 @@ import {
 	type ComboboxRecord,
 	type InputControlFieldProps,
 } from '~/components/forms.tsx'
-import {LocalistaEnvelope} from '~/components/icons/localista_envelope'
+import {LocalistaEnvelope} from '~/components/icons/localista-envelope'
 import {InputErrorWrapper} from '~/components/input_error_wrapper'
 import {Spinner} from '~/components/spinner.tsx'
 import {AspectRatio} from '~/components/ui/aspect-ratio'

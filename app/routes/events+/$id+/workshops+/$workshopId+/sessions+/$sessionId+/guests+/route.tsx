@@ -55,7 +55,7 @@ export default function WorkshopSessionGuestsRoute() {
 		>
 			<ResponsiveSheetContent
 				forceMount
-				className="height-95 md:fullscreen flex flex-col"
+				className="height-95 md:!h-auto flex flex-col"
 			>
 				<Outlet />
 			</ResponsiveSheetContent>

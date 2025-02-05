@@ -6,9 +6,16 @@ import {BroadcastIcon} from './icons/broadcast_icon'
 import {DashboardIcon} from './icons/dashboard_icon'
 import {EnvelopePlusIcon} from './icons/envelope_plus_icon'
 import {LockIcon} from './icons/lock_icon'
+import {MessageBubbleIcon} from './icons/message-bubble-icon'
 import {PageIcon} from './icons/page_icon'
-import {RocketIcon} from './icons/rocket_icon'
-import {Menubar, MenubarMenu, MenubarTrigger} from './ui/menubar'
+import {TemplateIcon} from './icons/template-icon'
+import {
+	Menubar,
+	MenubarContent,
+	MenubarItem,
+	MenubarMenu,
+	MenubarTrigger,
+} from './ui/menubar'
 import {useSidebar} from './ui/sidebar'
 import {
 	Tooltip,
@@ -29,9 +36,9 @@ export function EventFloatingMenu({
 	cancelled: boolean
 }) {
 	const isMobile = useIsMobile()
-	const ref = useRef<HTMLDivElement>(null)
 	const {state} = useSidebar()
 	const {pathname} = useLocation()
+	const ref = useRef<HTMLDivElement>(null)
 
 	return (
 		<>
@@ -51,7 +58,7 @@ export function EventFloatingMenu({
 					<TooltipTrigger asChild>
 						<Menubar
 							className={cn(
-								'w-full sm:w-fit overflow-x-auto grid grid-cols-5 align-middle gap-2 sm:gap-8 shadow-xl px-1 sm:px-6',
+								'w-full sm:w-fit overflow-x-auto grid grid-cols-5 align-middle gap-2 shadow-xl px-1',
 								className,
 								{'opacity-50': cancelled},
 							)}
@@ -117,30 +124,34 @@ export function EventFloatingMenu({
 								</MenubarTrigger>
 							</MenubarMenu>
 							<MenubarMenu>
-								<MenubarTrigger asChild disabled={guestCount === 0}>
-									<Link
-										to={`/events/${eventId}/campaign`}
-										prefetch="intent"
-										className={cn(
-											'px-3 py-1 flex flex-col items-center justify-center gap-1 text-center cursor-pointer border rounded-sm border-transparent relative w-full',
-											{
-												'cursor-not-allowed !opacity-50': guestCount === 0,
-												'after:bg-primary after:absolute after:-bottom-1 after:inset-x-0 after:h-1 after:rounded-full':
-													pathname.includes('/campaign'),
-											},
-										)}
-									>
-										<RocketIcon
-											className={cn(
-												'[&>path#fire]:fill-secondary-200 size-10 sm:size-12',
-												guestCount > 0 ? '[&>path#fire]:fill-primary' : null,
-											)}
-										/>
-										<span className="text-xs sm:text-sm">
-											Send <br /> invitations
-										</span>
-									</Link>
+								<MenubarTrigger className="px-3 py-1 flex flex-col items-center justify-center gap-1 text-center cursor-pointer border rounded-sm border-transparent relative w-full disabled:opacity-50 disabled:cursor-not-allowed disabled:!text-foreground">
+									<MessageBubbleIcon
+										className={'[&>path]:fill-primary size-10 sm:size-12'}
+									/>
+									<span className="text-xs sm:text-sm">
+										Manage <br /> communication
+									</span>
 								</MenubarTrigger>
+								<MenubarContent side="top">
+									<MenubarItem>
+										<Link
+											to={`/events/${eventId}/campaign`}
+											prefetch="intent"
+											className="flex items-center gap-3"
+										>
+											<TemplateIcon className="size-6" /> Manage templates
+										</Link>
+									</MenubarItem>
+									<MenubarItem>
+										<Link
+											to={`/events/${eventId}/campaign/summary`}
+											prefetch="intent"
+											className="flex items-center gap-3"
+										>
+											<BroadcastIcon className="size-6" /> Manage campaign
+										</Link>
+									</MenubarItem>
+								</MenubarContent>
 							</MenubarMenu>
 							<MenubarMenu>
 								<MenubarTrigger asChild disabled={guestCount === 0}>
@@ -150,7 +161,8 @@ export function EventFloatingMenu({
 										className={cn(
 											'px-3 py-1 flex flex-col items-center justify-center gap-1 text-center cursor-pointer border rounded-sm border-transparent relative w-full',
 											{
-												'cursor-not-allowed !opacity-50': guestCount === 0,
+												'cursor-not-allowed !opacity-50 !text-foreground':
+													guestCount === 0,
 												'after:bg-primary after:absolute after:-bottom-1 after:inset-x-0 after:h-1 after:rounded-full':
 													pathname.includes('/analytics'),
 											},
@@ -165,7 +177,7 @@ export function EventFloatingMenu({
 											)}
 										/>
 										<span className="text-xs sm:text-sm">
-											Event <br /> Analytics
+											Analytics <br /> Dashboard
 										</span>
 									</Link>
 								</MenubarTrigger>

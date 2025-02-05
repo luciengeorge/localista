@@ -26,7 +26,7 @@ import {Button} from '~/components/ui/button'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 
-import {WorkshopType} from '@prisma/client'
+import {ReviewStatus, WorkshopType} from '@prisma/client'
 import {parseAsString, useQueryState} from 'nuqs'
 import pluralize from 'pluralize'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
@@ -95,7 +95,19 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			endDate: true,
 			cancelledAt: true,
 			_count: {
-				select: {guests: true},
+				select: {
+					guests: {
+						where: {
+							OR: [
+								{
+									event: {waitlistEnabledAt: {not: null}},
+									reviewStatus: ReviewStatus.APPROVED,
+								},
+								{event: {waitlistEnabledAt: null}},
+							],
+						},
+					},
+				},
 			},
 		},
 	})

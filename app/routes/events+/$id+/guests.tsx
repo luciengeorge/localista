@@ -93,6 +93,7 @@ import {
 	redirectWithToast,
 } from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
+import {CAMPAIGN_TEMPLATES} from '~/utils/emails/schemas'
 import {validatePostRequest} from '~/utils/forms.server'
 import {getGuestlistFieldInfos, getGuests} from '~/utils/guests.server'
 import {cn} from '~/utils/misc'
@@ -123,7 +124,7 @@ export const handle = {
 		{
 			method: 'GET',
 			to: `/events/${data.event.id}/campaign`,
-			label: 'Go to campaign',
+			label: 'manage communication',
 		},
 	],
 }
@@ -287,6 +288,9 @@ export async function action({request, params}: ActionFunctionArgs) {
 				select: {
 					id: true,
 					channel: true,
+				},
+				where: {
+					type: {in: CAMPAIGN_TEMPLATES},
 				},
 			},
 		},
@@ -807,7 +811,7 @@ export default function Guests() {
 				}}
 			>
 				<ResponsiveSheetContent
-					className="height-95 md:fullscreen flex flex-col"
+					className="height-95 md:!h-auto flex flex-col"
 					forceMount
 				>
 					<Outlet />

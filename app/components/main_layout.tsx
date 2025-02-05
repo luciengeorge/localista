@@ -1,37 +1,26 @@
 import {useLoaderData} from '@remix-run/react'
 import {type loader as rootLoader} from '~/root'
-import {cn} from '~/utils/misc'
 import {Header} from './header'
 import {Navbar} from './navbar'
 import {SidebarInset, SidebarProvider} from './ui/sidebar'
 
 export function MainLayout({children}: {children: React.ReactNode}) {
-	const {user, isPublicEventPage, isAuthRoute, navbarCollapsed} =
+	const {user, isPublicEventPage, navbarCollapsed} =
 		useLoaderData<typeof rootLoader>()
 
 	return (
 		<SidebarProvider defaultOpen={navbarCollapsed}>
-			<div className="flex w-dvw">
-				{!isPublicEventPage ? (
-					<>
-						<Navbar />
-					</>
-				) : null}
-				<div className="w-full relative overflow-x-hidden">
-					<SidebarInset className="w-full">
-						{user && !isPublicEventPage ? <Header /> : null}
-						<main className="flex flex-col mx-auto max-w-screen-3xl w-full grow">
-							<div
-								className={cn('p-4 sm:p-6 lg:p-8 flex flex-col grow', {
-									'items-center justify-center': isAuthRoute,
-								})}
-							>
-								{children}
-							</div>
-						</main>
-					</SidebarInset>
-				</div>
-			</div>
+			{!isPublicEventPage ? (
+				<>
+					<Navbar />
+				</>
+			) : null}
+
+			<SidebarInset className="w-full">
+				{user && !isPublicEventPage ? <Header /> : null}
+
+				<div className="flex flex-1 flex-col gap-4 p-4">{children}</div>
+			</SidebarInset>
 		</SidebarProvider>
 	)
 }

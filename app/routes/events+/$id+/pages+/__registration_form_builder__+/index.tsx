@@ -51,7 +51,7 @@ import {type action as updateStepAction} from '~/routes/api+/registration_forms+
 import {type action as swapFieldsAction} from '~/routes/api+/registration_forms+/$id.steps+/$stepId.swap_fields'
 import {type action as deleteStepAction} from '~/routes/api+/registration_forms+/$id.steps+/$stepId.tsx'
 import {type action as updateFormAction} from '~/routes/api+/registration_forms+/$id.tsx'
-import {type PreviewEventConfig} from '~/routes/events+/p.$id+/_index'
+import {type PreviewEventConfig} from '~/routes/events+/p.$id+'
 import {getContrastingColor, shiftHexColor} from '~/utils/colors'
 import {getEventConfigComponentProps} from '~/utils/event_config'
 import {cn} from '~/utils/misc'

@@ -126,7 +126,7 @@ export function TemplateForm({
 			<Form
 				{...getFormProps(form)}
 				method="POST"
-				className="flex flex-col gap-3 col-span-1 lg:col-start-2 lg:col-end-5 border p-6 rounded-lg"
+				className="flex flex-col gap-3 col-span-1 lg:col-start-2 lg:col-end-5 border p-6 rounded-xl"
 			>
 				<input {...getInputProps(fields.channel, {type: 'hidden'})} />
 				<input {...getInputProps(fields.body, {type: 'hidden'})} />

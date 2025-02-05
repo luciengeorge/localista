@@ -7,7 +7,6 @@ import {
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {InformationCircleIcon} from '@hugeicons/react'
 import {Editor} from '@maily-to/core'
-import {type Communication, type Template} from '@prisma/client'
 import {useFetcher, useLoaderData} from '@remix-run/react'
 import DragHandle from '@tiptap-pro/extension-drag-handle'
 import {type Editor as TiptapEditor} from '@tiptap/core'
@@ -24,6 +23,7 @@ import {
 } from '~/routes/api+/communications+/$id'
 import {sampleData} from '~/routes/events+/$id+/campaign+/$slug'
 import {type loader as campaignLoader} from '~/routes/events+/$id+/campaign+/summary'
+import {type LoaderReturnType} from '~/routes/events+/$id+/campaign+/summary.$guestId'
 import {formatAddress} from '~/utils/event_address'
 import {getEventPublicUrl} from '~/utils/misc'
 import {Field} from './forms'
@@ -37,10 +37,7 @@ import {Tooltip, TooltipContent, TooltipTrigger} from './ui/tooltip'
 export function EditGuestCommunicationForm({
 	communication,
 }: {
-	communication: Pick<
-		Communication,
-		'id' | 'body' | 'rawBody' | 'subject' | 'previewText'
-	> & {template: Pick<Template, 'body' | 'rawBody' | 'subject' | 'previewText'>}
+	communication: LoaderReturnType['guest']['communications'][number]
 }) {
 	const {event, user, emailAccount} = useLoaderData<typeof campaignLoader>()
 	const fetcher = useFetcher<typeof editCommunicationAction>({

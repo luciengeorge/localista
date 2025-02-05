@@ -19,8 +19,10 @@ AccordionItem.displayName = 'AccordionItem'
 
 const AccordionTrigger = React.forwardRef<
 	React.ElementRef<typeof AccordionPrimitive.Trigger>,
-	React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Trigger>
->(({className, children, ...props}, ref) => (
+	React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Trigger> & {
+		hideIcon?: boolean
+	}
+>(({className, hideIcon = false, children, ...props}, ref) => (
 	<AccordionPrimitive.Header className="flex">
 		<AccordionPrimitive.Trigger
 			ref={ref}
@@ -31,7 +33,9 @@ const AccordionTrigger = React.forwardRef<
 			{...props}
 		>
 			{children}
-			<ChevronDownIcon className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-primary transition-transform duration-200" />
+			{hideIcon ? null : (
+				<ChevronDownIcon className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-primary transition-transform duration-200" />
+			)}
 		</AccordionPrimitive.Trigger>
 	</AccordionPrimitive.Header>
 ))

@@ -40,6 +40,7 @@ import {
 	type action as templatesAction,
 } from '~/routes/events+/$id+/campaign+/$slug'
 import {parseCustomFieldData} from '~/utils/custom_field/custom_field'
+import {AUTOMATED_TEMPLATES, CAMPAIGN_TEMPLATES} from '~/utils/emails/schemas'
 import {formatAddress} from '~/utils/event_address'
 import {cn, getEventPublicUrl, QR_CODE_URL} from '~/utils/misc'
 import {preserveTime} from '~/utils/timepicker'
@@ -238,127 +239,133 @@ export function EmailTemplateFieldset({
 				variables={variables}
 			/>
 
-			<div className="mt-3">
-				<Label>Schedule email</Label>
-				<div className="flex items-start flex-wrap gap-3 mt-2">
-					<div>
-						<Select
-							value={relativeness.value}
-							onValueChange={relativeness.change}
-						>
-							<SelectTrigger className="w-max min-w-[180px] mt-2">
-								<SelectValue placeholder="Select a time frame" />
-							</SelectTrigger>
-							<SelectContent>
-								{Object.values(Relativeness).map(rel => (
-									<SelectItem key={rel} value={rel}>
-										{capitalCase(rel)}
-									</SelectItem>
-								))}
-							</SelectContent>
-						</Select>
-						<InputErrorWrapper>
-							<ErrorList errors={fields.relativeness.errors} />
-						</InputErrorWrapper>
-					</div>
-					{match(relativeness.value)
-						.with(Relativeness.NOW, () => null)
-						.with(Relativeness.IN, () => (
-							<>
-								<Field
-									inputProps={{
-										...getInputProps(fields.days, {
-											type: 'number',
-										}),
-										placeholder: 'Days',
-									}}
-									labelProps={{
-										htmlFor: fields.days.id,
-									}}
-									inputWrapperClassName="px-1 mt-0 flex"
-									suffix="days"
-									errors={fields.days.errors}
-								/>
-								<div>
-									<Select
-										value={timeRelation.value}
-										onValueChange={timeRelation.change}
-									>
-										<SelectTrigger className="w-max min-w-[180px]">
-											<SelectValue placeholder="Select time relation" />
-										</SelectTrigger>
-										<SelectContent>
-											{Object.values(TimeRelation).map(timeRelation => (
-												<SelectItem key={timeRelation} value={timeRelation}>
-													{capitalCase(timeRelation)}
-												</SelectItem>
-											))}
-										</SelectContent>
-									</Select>
-									<InputErrorWrapper>
-										<ErrorList errors={fields.timeRelation.errors} />
-									</InputErrorWrapper>
-								</div>
-								<div>
-									<Select
-										value={reference.value}
-										onValueChange={reference.change}
-									>
-										<SelectTrigger className="w-max min-w-[180px]">
-											<SelectValue placeholder="Select reference" />
-										</SelectTrigger>
-										<SelectContent>
-											{Object.values(Reference).map(reference => (
-												<SelectItem key={reference} value={reference}>
-													{capitalCase(reference)}
-												</SelectItem>
-											))}
-										</SelectContent>
-									</Select>
-									<InputErrorWrapper>
-										<ErrorList errors={fields.reference.errors} />
-									</InputErrorWrapper>
-								</div>
-							</>
-						))
-						.with(Relativeness.ON, () =>
-							isHydrated ? (
+			{CAMPAIGN_TEMPLATES.includes(type) ? (
+				<div className="mt-3">
+					<Label>Schedule email</Label>
+					<div className="flex items-start flex-wrap gap-3 mt-2">
+						<div>
+							<Select
+								value={relativeness.value}
+								onValueChange={relativeness.change}
+							>
+								<SelectTrigger className="w-max min-w-[180px] mt-2">
+									<SelectValue placeholder="Select a time frame" />
+								</SelectTrigger>
+								<SelectContent>
+									{Object.values(Relativeness).map(rel => (
+										<SelectItem key={rel} value={rel}>
+											{capitalCase(rel)}
+										</SelectItem>
+									))}
+								</SelectContent>
+							</Select>
+							<InputErrorWrapper>
+								<ErrorList errors={fields.relativeness.errors} />
+							</InputErrorWrapper>
+						</div>
+						{match(relativeness.value)
+							.with(Relativeness.NOW, () => null)
+							.with(Relativeness.IN, () => (
 								<>
-									<CalendarField
+									<Field
 										inputProps={{
-											...getInputProps(fields.sendAt, {type: 'hidden'}),
-											defaultValue: sendAt.value,
-										}}
-										calendarProps={{
-											mode: 'single',
-											selected: sendAt.value
-												? toZonedTime(new Date(sendAt.value), event.timezone)
-												: undefined,
-											onSelect: date => {
-												onSelectedDate(date, sendAt)
-											},
-											dateField: sendAt,
-											timezone: event.timezone,
+											...getInputProps(fields.days, {
+												type: 'number',
+											}),
+											placeholder: 'Days',
 										}}
 										labelProps={{
-											htmlFor: fields.sendAt.id,
+											htmlFor: fields.days.id,
 										}}
+										inputWrapperClassName="px-1 mt-0 flex"
+										suffix="days"
+										errors={fields.days.errors}
 									/>
-									<span className="h-9 flex items-center mt-2 text-muted-foreground">
-										{event.timezone}
-									</span>
+									<div>
+										<Select
+											value={timeRelation.value}
+											onValueChange={timeRelation.change}
+										>
+											<SelectTrigger className="w-max min-w-[180px]">
+												<SelectValue placeholder="Select time relation" />
+											</SelectTrigger>
+											<SelectContent>
+												{Object.values(TimeRelation).map(timeRelation => (
+													<SelectItem key={timeRelation} value={timeRelation}>
+														{capitalCase(timeRelation)}
+													</SelectItem>
+												))}
+											</SelectContent>
+										</Select>
+										<InputErrorWrapper>
+											<ErrorList errors={fields.timeRelation.errors} />
+										</InputErrorWrapper>
+									</div>
+									<div>
+										<Select
+											value={reference.value}
+											onValueChange={reference.change}
+										>
+											<SelectTrigger className="w-max min-w-[180px]">
+												<SelectValue placeholder="Select reference" />
+											</SelectTrigger>
+											<SelectContent>
+												{Object.values(Reference).map(reference => (
+													<SelectItem key={reference} value={reference}>
+														{capitalCase(reference)}
+													</SelectItem>
+												))}
+											</SelectContent>
+										</Select>
+										<InputErrorWrapper>
+											<ErrorList errors={fields.reference.errors} />
+										</InputErrorWrapper>
+									</div>
 								</>
-							) : (
-								<Skeleton className="w-40 h-9 mt-2" />
-							),
-						)
-						.otherwise(() => null)}
+							))
+							.with(Relativeness.ON, () =>
+								isHydrated ? (
+									<>
+										<CalendarField
+											inputProps={{
+												...getInputProps(fields.sendAt, {type: 'hidden'}),
+												defaultValue: sendAt.value,
+											}}
+											calendarProps={{
+												mode: 'single',
+												selected: sendAt.value
+													? toZonedTime(new Date(sendAt.value), event.timezone)
+													: undefined,
+												onSelect: date => {
+													onSelectedDate(date, sendAt)
+												},
+												dateField: sendAt,
+												timezone: event.timezone,
+											}}
+											labelProps={{
+												htmlFor: fields.sendAt.id,
+											}}
+										/>
+										<span className="h-9 flex items-center mt-2 text-muted-foreground">
+											{event.timezone}
+										</span>
+									</>
+								) : (
+									<Skeleton className="w-40 h-9 mt-2" />
+								),
+							)
+							.otherwise(() => null)}
+					</div>
+					{relativeness.value === Relativeness.ON && fields.sendAt.errors ? (
+						<ErrorList errors={fields.sendAt.errors} />
+					) : null}
 				</div>
-				{relativeness.value === Relativeness.ON && fields.sendAt.errors ? (
-					<ErrorList errors={fields.sendAt.errors} />
-				) : null}
-			</div>
-			<div className="grid grid-cols-[auto_1fr]">
+			) : null}
+			<div
+				className={cn('grid grid-cols-[auto_1fr]', {
+					'mt-3': AUTOMATED_TEMPLATES.includes(type),
+				})}
+			>
 				<Field
 					inputProps={{
 						...getInputProps(fields.subject, {

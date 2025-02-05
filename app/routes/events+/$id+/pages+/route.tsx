@@ -1,5 +1,6 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {BrushIcon, EyeIcon, PlusSignCircleIcon} from '@hugeicons/react'
+import {ReviewStatus} from '@prisma/client'
 import {type LoaderFunctionArgs} from '@remix-run/node'
 import {Link, useLoaderData} from '@remix-run/react'
 import {useQueryState} from 'nuqs'
@@ -26,7 +27,7 @@ import {requireUser} from '~/utils/auth.server'
 import {shiftHexColor} from '~/utils/colors.ts'
 import {prisma} from '~/utils/db.server'
 import EventConfigForm from '../../p.$id+/__event_config_form.tsx'
-import {type PreviewEventConfig} from '../../p.$id+/_index.tsx'
+import {type PreviewEventConfig} from '../../p.$id+/index.tsx'
 import RegistrationFormBuilder from './__registration_form_builder__+/index.tsx'
 
 type LoaderReturnType = Awaited<ReturnType<typeof loader>>
@@ -100,7 +101,17 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			},
 			_count: {
 				select: {
-					guests: true,
+					guests: {
+						where: {
+							OR: [
+								{
+									event: {waitlistEnabledAt: {not: null}},
+									reviewStatus: ReviewStatus.APPROVED,
+								},
+								{event: {waitlistEnabledAt: null}},
+							],
+						},
+					},
 				},
 			},
 			eventConfig: {

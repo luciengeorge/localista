@@ -376,7 +376,7 @@ export default function Contacts() {
 				}}
 			>
 				<ResponsiveSheetContent
-					className="height-95 md:fullscreen flex flex-col"
+					className="height-95 md:!h-auto flex flex-col"
 					forceMount
 				>
 					<Outlet />

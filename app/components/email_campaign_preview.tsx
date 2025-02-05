@@ -1,30 +1,35 @@
-import {Await, useLoaderData} from '@remix-run/react'
-import {Suspense} from 'react'
+import {MailRemove02Icon} from '@hugeicons/react'
+import {useLoaderData} from '@remix-run/react'
 import {
 	type LoaderReturnType,
-	type loader as campaignLoader,
-} from '~/routes/events+/$id+/campaign+/summary'
+	type loader as campaignSummaryGuestLoader,
+} from '~/routes/events+/$id+/campaign+/summary.$guestId'
 import {Communication} from './communication'
+import {EmptyState} from './empty-state'
 
 export function EmailCampaignPreview({
 	contact,
 }: {
-	contact: Awaited<LoaderReturnType['selectedContact']>
+	contact: Awaited<LoaderReturnType['guest']['contact']>
 }) {
-	const {communications} = useLoaderData<typeof campaignLoader>()
-	return (
-		<Suspense fallback={<div>Loading...</div>}>
-			<Await resolve={communications} errorElement={<div>Error</div>}>
-				{comms =>
-					comms.map(communication => (
-						<Communication
-							communication={communication}
-							contact={contact}
-							key={communication.id}
-						/>
-					))
-				}
-			</Await>
-		</Suspense>
-	)
+	const {guest} = useLoaderData<typeof campaignSummaryGuestLoader>()
+	const communications = guest.communications
+	if (communications.length === 0) {
+		return (
+			<div className="flex flex-col items-center justify-center">
+				<EmptyState
+					title="No invitations setup"
+					description="No invitations will be sent to this guest"
+					icons={[MailRemove02Icon]}
+				/>
+			</div>
+		)
+	}
+	return communications.map(communication => (
+		<Communication
+			communication={communication}
+			contact={contact}
+			key={communication.id}
+		/>
+	))
 }

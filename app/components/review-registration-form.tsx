@@ -92,10 +92,10 @@ export function ReviewRegistrationForm({
 						className={cn(
 							'text-sm font-medium',
 							guest.reviewStatus === ReviewStatus.APPROVED
-								? 'text-green-600'
+								? 'text-success'
 								: guest.reviewStatus === ReviewStatus.REJECTED
-									? 'text-red-600'
-									: 'text-orange-600',
+									? 'text-destructive'
+									: 'text-warning',
 						)}
 					>
 						{getSemanticReviewStatusLabel(guest.reviewStatus)}
@@ -120,7 +120,7 @@ export function ReviewRegistrationForm({
 														guest.rsvp === Rsvp.YES
 															? 'bg-green-100 text-green-600'
 															: guest.rsvp === Rsvp.NO
-																? 'bg-red-100 text-red-600'
+																? 'bg-destructive/10 text-destructive'
 																: 'bg-gray-100 text-gray-600',
 													)}
 												>
@@ -195,23 +195,3 @@ export function ReviewRegistrationForm({
 		</>
 	)
 }
-
-// <div
-// 	className="sm:flex sm:px-6 sm:py-5 items-center"
-// 	key={field.id}
-// >
-// 	<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
-// 		{field.label}
-// 	</dt>
-// 	<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full">
-// 		<div className="flex items-center sm:justify-end gap-2">
-// 			{field.name === 'rsvp'
-// 				? guest.rsvp
-// 				: isKeyOfContact(field.name, contact)
-// 					? (contact[field.name]?.toString() ?? '')
-// 					: field.customFieldId
-// 						? customFieldFormValues[field.customFieldId]
-// 						: ''}
-// 		</div>
-// 	</dd>
-// </div>

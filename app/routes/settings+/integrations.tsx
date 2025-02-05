@@ -116,7 +116,6 @@ export async function loader({request}: LoaderFunctionArgs) {
 				: true,
 		)
 	}
-	console.log(connectionsFiltered)
 
 	let missingProviders = providerNames.filter(providerName => {
 		return !connectionsFiltered.some(c => {

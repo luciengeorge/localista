@@ -1,12 +1,15 @@
 import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
-import {ReviewStatus} from '@prisma/client'
+import {Channel, ReviewStatus, TemplateType} from '@prisma/client'
 import {data, type ActionFunctionArgs} from '@remix-run/node'
+import {upsertCommunicationTask} from '~/tasks/upsert_communication_task'
 import {requireUser} from '~/utils/auth.server'
+import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
+import {sendWaitlistAutomatedEmail} from '~/utils/emails/helpers.server.tsx'
+import {CAMPAIGN_TEMPLATES} from '~/utils/emails/schemas'
 import {validatePostRequest} from '~/utils/forms.server'
 import {ReviewGuestSchema} from '~/utils/guests/schemas'
-
 export async function action({request, params}: ActionFunctionArgs) {
 	const {id: guestId} = params
 	invariantResponse(guestId, 'Guest ID is required', {status: 400})
@@ -24,65 +27,193 @@ export async function action({request, params}: ActionFunctionArgs) {
 	}
 
 	const {reviewStatus} = submission.value
-	switch (reviewStatus) {
-		case 'approved':
-			await prisma.guest
-				.update({
-					where: {id: guestId},
-					data: {
-						reviewStatus: ReviewStatus.APPROVED,
-						reviewedAt: new Date(),
-						reviewedById: user.id,
+	try {
+		const guest = await prisma.guest.update({
+			where: {id: guestId},
+			data: {
+				reviewStatus:
+					reviewStatus === 'approved'
+						? ReviewStatus.APPROVED
+						: ReviewStatus.REJECTED,
+				reviewedAt: new Date(),
+				reviewedById: user.id,
+			},
+			select: {
+				id: true,
+				token: true,
+				reviewStatus: true,
+				contact: {
+					select: {
+						email: true,
+						firstName: true,
+						lastName: true,
+						contactCustomFields: {
+							select: {
+								data: true,
+								customField: {
+									select: {
+										id: true,
+										defaultData: true,
+										datatype: true,
+										name: true,
+									},
+								},
+							},
+						},
 					},
-				})
-				.catch(error => {
-					console.error(error)
-					return data(
-						{
-							status: 'error',
-							result: submission.reply({
-								formErrors: ['Error approving guest'],
-							}),
-						} as const,
-						{status: 500},
-					)
-				})
-			break
-		case 'rejected':
-			await prisma.guest
-				.update({
-					where: {id: guestId},
-					data: {
-						reviewStatus: ReviewStatus.REJECTED,
-						reviewedAt: new Date(),
-						reviewedById: user.id,
+				},
+				event: {
+					select: {
+						id: true,
+						title: true,
+						description: true,
+						startDate: true,
+						endDate: true,
+						timezone: true,
+						externalLandingPageUrl: true,
+						waitlistEnabledAt: true,
+						user: {
+							select: {
+								firstName: true,
+								lastName: true,
+								email: true,
+							},
+						},
+						templates: {
+							select: {
+								id: true,
+							},
+							where: {
+								type: {
+									in: CAMPAIGN_TEMPLATES,
+								},
+							},
+						},
+						address: {
+							select: {
+								street: true,
+								street2: true,
+								city: true,
+								state: true,
+								postalCode: true,
+								country: true,
+								latitude: true,
+								longitude: true,
+							},
+						},
+						client: {
+							select: {
+								id: true,
+								slug: true,
+								defaultEmailAccount: {
+									select: {
+										accountId: true,
+										email: true,
+										user: {
+											select: {
+												firstName: true,
+												lastName: true,
+											},
+										},
+									},
+								},
+							},
+						},
 					},
+				},
+			},
+		})
+
+		const event = guest.event
+		const client = event.client
+		if (client.defaultEmailAccount?.email) {
+			const template = await prisma.template.findUnique({
+				where: {
+					eventId_type_channel: {
+						eventId: event.id,
+						type:
+							reviewStatus === 'approved'
+								? TemplateType.APPROVED
+								: TemplateType.REJECTED,
+						channel: Channel.EMAIL,
+					},
+				},
+				select: {
+					id: true,
+					body: true,
+					rawBody: true,
+					subject: true,
+					previewText: true,
+					type: true,
+				},
+			})
+			if (template && !!event.waitlistEnabledAt) {
+				const {
+					response,
+					rawBody,
+					renderedHtml,
+					subject,
+					previewText,
+					communicationId,
+				} = await sendWaitlistAutomatedEmail({
+					template,
+					event,
+					guest,
 				})
-				.catch(error => {
-					console.error(error)
-					return data(
-						{
-							status: 'error',
-							result: submission.reply({
-								formErrors: ['Error rejecting guest'],
-							}),
-						} as const,
-						{status: 500},
-					)
-				})
-			break
-		default:
-			return data(
-				{
-					status: 'error',
-					result: submission.reply({
-						formErrors: ['Invalid review submission'],
-					}),
-				} as const,
-				{status: 400},
+				if (response && 'error' in response) {
+					return data({status: 'error', result: response.error} as const, {
+						headers: await createToastHeaders({
+							title: 'Error sending email',
+							description:
+								'Please try again later or contact support if the problem persists.',
+						}),
+					})
+				} else if (response && 'messageId' in response) {
+					await prisma.communication.update({
+						where: {id: communicationId},
+						data: {
+							messageId: response.messageId,
+							body: renderedHtml,
+							rawBody,
+							subject,
+							previewText,
+						},
+					})
+				}
+			}
+		}
+
+		if (
+			event.templates.length > 0 &&
+			(!event.waitlistEnabledAt ||
+				(event.waitlistEnabledAt &&
+					guest.reviewStatus === ReviewStatus.APPROVED))
+		) {
+			void upsertCommunicationTask.batchTrigger(
+				event.templates.map(template => ({
+					payload: {
+						guestId: guest.id,
+						templateId: template.id,
+					},
+				})),
 			)
+		}
+
+		return data({status: 'success', result: submission.value} as const, {
+			status: 200,
+		})
+	} catch (error) {
+		console.error(error)
+		return data(
+			{
+				status: 'error',
+				result: submission.reply({
+					formErrors: [
+						`Error ${reviewStatus === 'approved' ? 'approving' : 'rejecting'} guest`,
+					],
+				}),
+			} as const,
+			{status: 500},
+		)
 	}
-	return data({status: 'success', result: submission.value} as const, {
-		status: 200,
-	})
 }

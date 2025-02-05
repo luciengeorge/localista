@@ -52,7 +52,7 @@ export function GuestCard({
 			className="cursor-pointer hover:ring-1 hover:border-border hover:ring-border transition-all relative"
 		>
 			<Link
-				to={`/events/${guest.eventId}/guests/${guest.id}${serialize({tab, q: query})}`}
+				to={`/events/${guest.eventId}/guests/${guest.id}${serialize({tab, q: query, detailsTab: waitlistEnabled && guest.reviewStatus === ReviewStatus.PENDING ? 'registration-review' : null})}`}
 				prefetch="intent"
 				className="flex flex-col gap-y-2 p-3"
 				preventScrollReset

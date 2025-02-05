@@ -32,7 +32,7 @@ import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
 import {EventConfigSchema} from '~/routes/api+/events+/$id+/eventConfig'
 import {getContrastingColor, isLowContrast, shiftHexColor} from '~/utils/colors'
 import {cn} from '~/utils/misc'
-import {RelativeFontSizeValuesByType, type PreviewEventConfig} from './_index'
+import {RelativeFontSizeValuesByType, type PreviewEventConfig} from '.'
 
 const presetColors = [
 	'#000000',

@@ -46,7 +46,7 @@ export const saveEmailToDbTask = task({
 				sentAt: email.date,
 				subject: email.subject,
 				from: email.from,
-				replyTo: email.replyTo,
+				replyTo: email.replyTo ?? [],
 				to: email.to,
 				cc: email.cc,
 				bcc: email.bcc,
