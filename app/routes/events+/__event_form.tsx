@@ -164,6 +164,7 @@ export const action = serverOnly$(async function ({
 	const submission = await parseWithZod(formData, {
 		schema: EventFormSchema.transform(async (data, ctx) => {
 			const timezones = moment.tz.names()
+			const capacity = data.capacity || null
 			if (!timezones.includes(data.timezone)) {
 				ctx.addIssue({
 					path: ['timezone'],
@@ -249,6 +250,7 @@ export const action = serverOnly$(async function ({
 				clientId: client.id,
 				draft: data.submit === SubmitSchema.Values.draft,
 				waitlistEnabledAt: data.waitlistEnabled ? new Date() : null,
+				capacity,
 				description: data.description
 					? DomPurify.sanitize(data.description, {
 							ADD_ATTR: ['target'],

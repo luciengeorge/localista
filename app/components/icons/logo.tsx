@@ -1,10 +1,10 @@
 import {isHighLuminance, shiftHexColor} from '~/utils/colors'
 import {cn} from '~/utils/misc'
 
-export function Logo(
-	props: React.SVGProps<SVGSVGElement> & {bgColor?: string},
-) {
-	const bgColor = props.bgColor
+export function Logo({
+	bgColor,
+	...props
+}: React.SVGProps<SVGSVGElement> & {bgColor?: string}) {
 	const bgDark = bgColor !== undefined && !isHighLuminance(bgColor)
 	return (
 		<svg
