@@ -172,8 +172,19 @@ export async function sendWaitlistAutomatedEmail({
 					}
 				: undefined,
 	})
-	const communication = await prisma.communication.create({
-		data: {
+	const communication = await prisma.communication.upsert({
+		where: {
+			guestId_templateId: {
+				templateId: template.id,
+				guestId: guest.id,
+			},
+		},
+		create: {
+			templateId: template.id,
+			guestId: guest.id,
+			channel: Channel.EMAIL,
+		},
+		update: {
 			templateId: template.id,
 			guestId: guest.id,
 			channel: Channel.EMAIL,

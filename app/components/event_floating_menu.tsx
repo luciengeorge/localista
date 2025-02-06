@@ -105,25 +105,6 @@ export function EventFloatingMenu({
 								</MenubarTrigger>
 							</MenubarMenu>
 							<MenubarMenu>
-								<MenubarTrigger asChild>
-									<Link
-										to={`/events/${eventId}/workshops`}
-										prefetch="intent"
-										className={cn(
-											'px-3 py-1 flex flex-col items-center justify-center gap-1 text-center cursor-pointer border rounded-sm border-transparent relative w-full',
-											pathname.includes('/workshops')
-												? 'after:bg-primary after:absolute after:-bottom-1 after:inset-x-0 after:h-1 after:rounded-full'
-												: null,
-										)}
-									>
-										<BroadcastIcon className="fill-primary size-10 sm:size-12" />
-										<span className="text-xs sm:text-sm">
-											Manage <br /> Workshops
-										</span>
-									</Link>
-								</MenubarTrigger>
-							</MenubarMenu>
-							<MenubarMenu>
 								<MenubarTrigger className="px-3 py-1 flex flex-col items-center justify-center gap-1 text-center cursor-pointer border rounded-sm border-transparent relative w-full disabled:opacity-50 disabled:cursor-not-allowed disabled:!text-foreground">
 									<MessageBubbleIcon
 										className={'[&>path]:fill-primary size-10 sm:size-12'}
@@ -152,6 +133,25 @@ export function EventFloatingMenu({
 										</Link>
 									</MenubarItem>
 								</MenubarContent>
+							</MenubarMenu>
+							<MenubarMenu>
+								<MenubarTrigger asChild>
+									<Link
+										to={`/events/${eventId}/workshops`}
+										prefetch="intent"
+										className={cn(
+											'px-3 py-1 flex flex-col items-center justify-center gap-1 text-center cursor-pointer border rounded-sm border-transparent relative w-full',
+											pathname.includes('/workshops')
+												? 'after:bg-primary after:absolute after:-bottom-1 after:inset-x-0 after:h-1 after:rounded-full'
+												: null,
+										)}
+									>
+										<BroadcastIcon className="fill-primary size-10 sm:size-12" />
+										<span className="text-xs sm:text-sm">
+											Manage <br /> Workshops
+										</span>
+									</Link>
+								</MenubarTrigger>
 							</MenubarMenu>
 							<MenubarMenu>
 								<MenubarTrigger asChild disabled={guestCount === 0}>

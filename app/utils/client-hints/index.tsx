@@ -2,7 +2,7 @@ import {getHintUtils} from '@epic-web/client-hints'
 import {useRevalidator} from '@remix-run/react'
 import {useEffect} from 'react'
 import {useRequestInfo} from '~/hooks/use-request-info.ts'
-import {mobileHint, subscribeToScreenSizeChange} from './client-hints/mobile'
+import {mobileHint, subscribeToScreenSizeChange} from './mobile'
 
 const hintsUtils = getHintUtils({
 	mobile: mobileHint,
