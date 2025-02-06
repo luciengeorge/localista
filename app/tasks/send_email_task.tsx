@@ -102,6 +102,7 @@ export const sendEmailTask = task({
 						endDate: true,
 						externalLandingPageUrl: true,
 						cancelledAt: true,
+						draft: true,
 						timezone: true,
 						client: {
 							select: {

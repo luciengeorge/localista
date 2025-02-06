@@ -36,7 +36,7 @@ export function shouldSkipEmail({
 	communication,
 	guest,
 }: {
-	event: Pick<Event, 'cancelledAt'>
+	event: Pick<Event, 'cancelledAt' | 'draft'>
 	guest: Pick<Guest, 'id' | 'rsvp'> & {
 		eventCheckIns: Pick<EventCheckIn, 'id'>[]
 	}
@@ -56,6 +56,11 @@ export function shouldSkipEmail({
 
 	if (event.cancelledAt) {
 		console.log('Event is cancelled, skipping email')
+		return true
+	}
+
+	if (event.draft) {
+		console.log('Event is draft, skipping email')
 		return true
 	}
 
