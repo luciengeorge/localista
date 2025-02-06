@@ -31,7 +31,6 @@ import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {useSpinDelay} from 'spin-delay'
 import {match} from 'ts-pattern'
 import {type z} from 'zod'
-import {useHydrated} from '~/hooks/use-hydrated'
 import {type action as testEmailAction} from '~/routes/api+/emails+/test'
 import {type loader as templateLoader} from '~/routes/events+/$id+/campaign+/$slug'
 import {parseCustomFieldData} from '~/utils/custom_field/custom_field'
@@ -94,7 +93,6 @@ export function EmailTemplateFieldset({
 	)
 	const [previewHtml, setPreviewHtml] = useState<string>()
 	const editorRef = useRef<TiptapEditor>()
-	const isHydrated = useHydrated()
 
 	const body = useInputControl(fields.body)
 	const rawBody = useInputControl(fields.rawBody)
