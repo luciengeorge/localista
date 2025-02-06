@@ -3,7 +3,6 @@ import {differenceInSeconds} from 'date-fns'
 import {computeSendAt} from '~/utils/campaign.server'
 import {upsertCommunication} from '~/utils/communication.server'
 import {prisma} from '~/utils/db.server'
-import {shouldSkipEmail} from '~/utils/emails/helpers.server'
 import {CAMPAIGN_TEMPLATES} from '~/utils/emails/schemas'
 import {sendEmailTask} from './send_email_task'
 
@@ -114,13 +113,6 @@ export const scheduleEmailTask = task({
 		}
 
 		for (const communication of guest.communications) {
-			const skipEmail = shouldSkipEmail({
-				guest,
-				event,
-				communication,
-			})
-			if (skipEmail) continue
-
 			const sendAt = await computeSendAt({
 				communicationId: communication.id,
 			})
