@@ -15,9 +15,11 @@ import {ReviewStatus} from '@prisma/client'
 import {
 	data,
 	type ActionFunctionArgs,
+	type LinksFunction,
 	type LoaderFunctionArgs,
 } from '@remix-run/node'
 import {Link, Outlet, useFetcher, useLoaderData} from '@remix-run/react'
+import intelTelInputStylesheet from 'intl-tel-input/build/css/intlTelInput.css?url'
 import {UsersIcon} from 'lucide-react'
 import {useQueryState} from 'nuqs'
 import {useCallback, useEffect, useRef, useState} from 'react'
@@ -70,6 +72,15 @@ type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 export const handle = {
 	breadcrumb: ({session}: {session: LoaderReturnType['session']}) =>
 		`${session.workshop.title.length > 15 ? session.workshop.title.slice(0, 15) + '...' : session.workshop.title} - Session ${session.number}`,
+}
+
+export const links: LinksFunction = () => {
+	return [
+		{
+			rel: 'stylesheet',
+			href: intelTelInputStylesheet,
+		},
+	]
 }
 
 export async function loader({request, params}: LoaderFunctionArgs) {
@@ -553,7 +564,7 @@ export default function SessionRoute() {
 					<TabsTrigger value="guests">Guests</TabsTrigger>
 					<TabsTrigger value="stats">Stats</TabsTrigger>
 				</TabsList>
-				<ScrollArea className="flex flex-col w-full h-1/2 flex-grow mt-2">
+				<ScrollArea className="flex flex-col w-full flex-grow mt-2">
 					<TabsContent value="guests" className="px-2">
 						<div className="flex flex-col md:flex-row md:items-center gap-x-2">
 							<div className="flex-[2] mb-4">

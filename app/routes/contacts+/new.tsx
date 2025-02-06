@@ -1,10 +1,24 @@
-import {type LoaderFunctionArgs} from '@remix-run/node'
+import {type LinksFunction, type LoaderFunctionArgs} from '@remix-run/node'
 import {useLoaderData} from '@remix-run/react'
+import intelTelInputStylesheet from 'intl-tel-input/build/css/intlTelInput.css?url'
 import {ContactNew} from '~/components/contact_new'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
+
+export const handle = {
+	breadcrumb: 'new',
+}
+
+export const links: LinksFunction = () => {
+	return [
+		{
+			rel: 'stylesheet',
+			href: intelTelInputStylesheet,
+		},
+	]
+}
 
 export async function loader({request}: LoaderFunctionArgs) {
 	const {client} = await requireUser(request)
