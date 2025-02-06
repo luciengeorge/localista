@@ -1,14 +1,5 @@
-import {parseWithZod} from '@conform-to/zod'
-import {TZDate} from '@date-fns/tz'
 import {invariantResponse} from '@epic-web/invariant'
-import {
-	Channel,
-	Reference,
-	Relativeness,
-	ReviewStatus,
-	TemplateType,
-	TimeRelation,
-} from '@prisma/client'
+import {Channel, ReviewStatus, TemplateType} from '@prisma/client'
 import {
 	type ActionFunctionArgs,
 	data,
@@ -18,10 +9,9 @@ import {
 } from '@remix-run/node'
 import {useLoaderData} from '@remix-run/react'
 import {capitalCase} from 'change-case'
-import {add, isBefore} from 'date-fns'
 import {useQueryState} from 'nuqs'
 import {match} from 'ts-pattern'
-import {z} from 'zod'
+import {type z} from 'zod'
 import campaignFormStylesheetUrl from '~/assets/stylesheets/campaigns/form.css?url'
 import {EmailTemplate} from '~/components/email_template'
 import {TemplateNav} from '~/components/template-nav'
@@ -42,32 +32,9 @@ import {prisma} from '~/utils/db.server'
 import {CAMPAIGN_TEMPLATES} from '~/utils/emails/schemas'
 import {validatePostRequest} from '~/utils/forms.server'
 import {cn} from '~/utils/misc'
+import {parseFormSubmission} from '~/utils/templates/helpers.server'
+import {SlugSchema, TemplateTypeSchema} from '~/utils/templates/schemas'
 import {TRIGGER_BATCH_SIZE_LIMIT} from '~/utils/trigger.server'
-
-export const sampleData = {
-	firstName: 'Austin',
-	lastName: 'Evans',
-	eventName: 'Localista Launch Party',
-	eventDescription: 'Localista is excited to announce...',
-	eventLocation: '123 Main St, Anytown, USA',
-	eventLink: `https://app.localista.ai/events/p/<eventId>`,
-	eventStartDate: 'Wednesday, June 12, 2024',
-	eventEndDate: 'Wednesday, June 12, 2024',
-	eventStartTime: '7:00 PM',
-	eventEndTime: '10:00 PM',
-}
-
-export const SlugSchema = z.enum([
-	'instagram',
-	'email',
-	'whatsapp',
-	'linkedin',
-	'telegram',
-	'twitter',
-	'sms',
-])
-
-export const TemplateTypeSchema = z.nativeEnum(TemplateType)
 
 export const handle = {
 	breadcrumb: (data: LoaderReturnType) => data.slug,
@@ -78,21 +45,6 @@ export const handle = {
 		},
 	],
 }
-
-export const TemplateFormSchema = z.object({
-	type: z.nativeEnum(TemplateType),
-	body: z.string(),
-	rawBody: z.string(),
-	subject: z.string().transform(value => value.trim()),
-	previewText: z.string().transform(value => value.trim()),
-	channel: z.nativeEnum(Channel),
-	eventId: z.string(),
-	relativeness: z.nativeEnum(Relativeness).optional(),
-	days: z.number().optional(),
-	timeRelation: z.nativeEnum(TimeRelation).optional(),
-	reference: z.nativeEnum(Reference).optional(),
-	sendAt: z.date().optional(),
-})
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 
@@ -319,189 +271,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 		},
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
-	const submission = await parseWithZod(formData, {
-		schema: TemplateFormSchema.transform(async (data, ctx) => {
-			if (data.relativeness === Relativeness.ON && !data.sendAt) {
-				ctx.addIssue({
-					code: z.ZodIssueCode.custom,
-					message: 'Send at is required',
-					path: ['sendAt'],
-				})
-				return z.NEVER
-			}
-			if (
-				data.relativeness === Relativeness.ON &&
-				data.sendAt &&
-				isBefore(data.sendAt, new Date())
-			) {
-				ctx.addIssue({
-					code: z.ZodIssueCode.custom,
-					message: 'Send at cannot be in the past',
-					path: ['sendAt'],
-				})
-				return z.NEVER
-			}
-			if (data.relativeness === Relativeness.IN && !data.days) {
-				ctx.addIssue({
-					code: z.ZodIssueCode.custom,
-					message: 'Days is required',
-					path: ['days'],
-				})
-				return z.NEVER
-			}
-			if (data.relativeness === Relativeness.IN && !data.timeRelation) {
-				ctx.addIssue({
-					code: z.ZodIssueCode.custom,
-					message: 'Time relation is required',
-					path: ['timeRelation'],
-				})
-				return z.NEVER
-			}
-			if (data.relativeness === Relativeness.IN && !data.reference) {
-				ctx.addIssue({
-					code: z.ZodIssueCode.custom,
-					message: 'Reference is required',
-					path: ['reference'],
-				})
-				return z.NEVER
-			}
-
-			if (
-				(data.reference === Reference.INVITATION_EMAIL &&
-					data.type === TemplateType.INVITATION) ||
-				(data.reference === Reference.FOLLOW_UP_EMAIL &&
-					data.type === TemplateType.FOLLOW_UP)
-			) {
-				ctx.addIssue({
-					code: z.ZodIssueCode.custom,
-					message: 'Template cannot reference itself',
-					path: ['reference'],
-				})
-				return z.NEVER
-			}
-			if (
-				data.reference === Reference.FOLLOW_UP_EMAIL &&
-				data.type === TemplateType.INVITATION
-			) {
-				ctx.addIssue({
-					code: z.ZodIssueCode.custom,
-					message: 'Invitation template cannot reference follow up template',
-					path: ['reference'],
-				})
-				return z.NEVER
-			}
-			const existingInvitationTemplate = event.templates.find(
-				t => t.type === TemplateType.INVITATION,
-			)
-			if (
-				data.reference === Reference.INVITATION_EMAIL &&
-				!existingInvitationTemplate
-			) {
-				ctx.addIssue({
-					code: z.ZodIssueCode.custom,
-					message: 'Invitation template is required',
-					path: ['reference'],
-				})
-				return z.NEVER
-			}
-			const existingFollowUpTemplate = event.templates.find(
-				t => t.type === TemplateType.FOLLOW_UP,
-			)
-			if (
-				data.reference === Reference.FOLLOW_UP_EMAIL &&
-				!existingFollowUpTemplate
-			) {
-				ctx.addIssue({
-					code: z.ZodIssueCode.custom,
-					message: 'Follow up template is required',
-					path: ['reference'],
-				})
-				return z.NEVER
-			}
-
-			if (data.type === TemplateType.POST_EVENT) {
-				if (
-					data.relativeness === Relativeness.NOW &&
-					isBefore(new Date(), event.endDate)
-				) {
-					ctx.addIssue({
-						code: z.ZodIssueCode.custom,
-						message: 'Post event template cannot be sent before the event ends',
-						path: ['relativeness'],
-					})
-					return z.NEVER
-				}
-
-				if (
-					data.relativeness === Relativeness.ON &&
-					data.sendAt &&
-					isBefore(data.sendAt, event.endDate)
-				) {
-					ctx.addIssue({
-						code: z.ZodIssueCode.custom,
-						message: 'Post event template cannot be sent before the event ends',
-						path: ['relativeness'],
-					})
-					return z.NEVER
-				}
-				if (
-					data.relativeness === Relativeness.IN &&
-					data.timeRelation === TimeRelation.BEFORE &&
-					(data.reference === Reference.EVENT_START ||
-						data.reference === Reference.EVENT_END)
-				) {
-					ctx.addIssue({
-						code: z.ZodIssueCode.custom,
-						message: 'Post event template cannot be sent before the event ends',
-						path: ['relativeness'],
-					})
-					return z.NEVER
-				}
-
-				if (
-					data.relativeness === Relativeness.IN &&
-					data.timeRelation === TimeRelation.AFTER &&
-					data.reference === Reference.EVENT_START
-				) {
-					const scheduledAt = add(event.startDate, {days: data.days})
-					if (isBefore(scheduledAt, event.endDate)) {
-						ctx.addIssue({
-							code: z.ZodIssueCode.custom,
-							message:
-								'Post event template cannot be sent before the event ends',
-							path: ['relativeness'],
-						})
-						return z.NEVER
-					}
-				}
-			}
-			const existingTemplate = await prisma.template.findUnique({
-				where: {
-					eventId_type_channel: {
-						eventId,
-						channel: data.channel,
-						type: data.type,
-					},
-				},
-				select: {id: true},
-			})
-
-			const rawBody = data.rawBody ? JSON.parse(data.rawBody) : undefined
-			const body = data.body?.trim().replace(/\n/g, '')
-			const sendAtTz = data.sendAt
-				? new TZDate(data.sendAt, event.timezone)
-				: null
-			const sendAtUtc = sendAtTz ? new Date(sendAtTz.toUTCString()) : null
-			return {
-				...data,
-				id: existingTemplate?.id,
-				sendAt: sendAtUtc,
-				body,
-				rawBody: {...rawBody, html: body},
-			}
-		}),
-		async: true,
-	})
+	const submission = await parseFormSubmission(formData, event)
 
 	if (submission.status !== 'success') {
 		return data(
