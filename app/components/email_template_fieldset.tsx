@@ -3,7 +3,7 @@ import {
 	useInputControl,
 	type FieldMetadata,
 } from '@conform-to/react'
-import {InformationCircleIcon, Link01Icon} from '@hugeicons/react'
+import {Cancel01Icon, InformationCircleIcon, Link01Icon} from '@hugeicons/react'
 import {Editor} from '@maily-to/core'
 import {Maily} from '@maily-to/render'
 import {
@@ -33,18 +33,15 @@ import {match} from 'ts-pattern'
 import {type z} from 'zod'
 import {useHydrated} from '~/hooks/use-hydrated'
 import {type action as testEmailAction} from '~/routes/api+/emails+/test'
-import {
-	type loader as templateLoader,
-	type action as templatesAction,
-} from '~/routes/events+/$id+/campaign+/$slug'
+import {type loader as templateLoader} from '~/routes/events+/$id+/campaign+/$slug'
 import {parseCustomFieldData} from '~/utils/custom_field/custom_field'
 import {AUTOMATED_TEMPLATES, CAMPAIGN_TEMPLATES} from '~/utils/emails/schemas'
 import {formatAddress} from '~/utils/event_address'
-import {cn, getEventPublicUrl, QR_CODE_URL} from '~/utils/misc'
+import {cn, getEventPublicUrl, QR_CODE_URL, useIsPending} from '~/utils/misc'
 import {sampleData, type TemplateFormSchema} from '~/utils/templates/schemas'
 import {preserveTime} from '~/utils/timepicker'
+import {ConfirmDeleteDialog} from './confirm_delete_dialog'
 import {EmailPreview} from './email_preview'
-import {templatesFetcherKey} from './email_template'
 import {QrCode} from './emails/qr_code'
 import {
 	CalendarField,
@@ -78,18 +75,18 @@ export const css = `
 export function EmailTemplateFieldset({
 	fields,
 	type,
+	templateId,
 }: {
 	fields: ReturnType<
 		FieldMetadata<z.infer<typeof TemplateFormSchema>>['getFieldset']
 	>
 	type: TemplateType
+	templateId?: string
 }) {
 	const {event, emailAccount} = useLoaderData<typeof templateLoader>()
 	const csrfToken = useAuthenticityToken()
 	const fetcher = useFetcher<typeof testEmailAction>()
-	const formFetcher = useFetcher<typeof templatesAction>({
-		key: templatesFetcherKey,
-	})
+	const [open, setOpen] = useState(false)
 
 	const [subject, setSubject] = useState(fields.subject.initialValue)
 	const [previewText, setPreviewText] = useState(
@@ -107,7 +104,7 @@ export function EmailTemplateFieldset({
 	const sendAt = useInputControl(fields.sendAt)
 
 	const isPending = fetcher.state !== 'idle'
-	const isFormPending = formFetcher.state !== 'idle'
+	const isFormPending = useIsPending()
 	const isFormLoading = useSpinDelay(isFormPending)
 	const isLoading = useSpinDelay(isPending)
 	const eventId = event.id
@@ -320,8 +317,10 @@ export function EmailTemplateFieldset({
 									</div>
 								</>
 							))
-							.with(Relativeness.ON, () =>
-								isHydrated ? (
+							.with(
+								Relativeness.ON,
+								() => (
+									// isHydrated ? (
 									<>
 										<CalendarField
 											inputProps={{
@@ -347,9 +346,10 @@ export function EmailTemplateFieldset({
 											{event.timezone}
 										</span>
 									</>
-								) : (
-									<Skeleton className="w-40 h-9 mt-2" />
 								),
+								// ) : (
+								// <Skeleton className="w-40 h-9 mt-2" />
+								// ),
 							)
 							.otherwise(() => null)}
 					</div>
@@ -461,6 +461,26 @@ export function EmailTemplateFieldset({
 			{!editorRef.current ? <Skeleton className="w-full h-20 mt-4" /> : null}
 
 			<div className="mt-3 flex gap-3 justify-end">
+				{templateId ? (
+					<>
+						<Button
+							type="button"
+							variant="link-destructive"
+							onClick={() => setOpen(true)}
+						>
+							<Cancel01Icon className="size-4" /> clear template
+						</Button>
+						<ConfirmDeleteDialog
+							id={templateId}
+							resource="template"
+							action="delete"
+							path={`/api/templates/${templateId}`}
+							open={open}
+							setOpen={setOpen}
+							reloadDocument
+						/>
+					</>
+				) : null}
 				{emailAccount?.id ? (
 					<Button
 						type="button"

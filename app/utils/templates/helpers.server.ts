@@ -351,12 +351,36 @@ export async function parseFormSubmission(
 				? new TZDate(data.sendAt, event.timezone)
 				: null
 			const sendAtUtc = sendAtTz ? new Date(sendAtTz.toUTCString()) : null
+			const scheduleData =
+				data.relativeness === Relativeness.NOW
+					? {
+							relativeness: data.relativeness,
+							timeRelation: null,
+							days: null,
+							reference: null,
+							sendAt: null,
+						}
+					: data.relativeness == Relativeness.ON
+						? {
+								relativeness: data.relativeness,
+								sendAt: sendAtUtc,
+								reference: null,
+								days: null,
+								timeRelation: null,
+							}
+						: {
+								relativeness: data.relativeness,
+								timeRelation: data.timeRelation,
+								days: data.days,
+								reference: data.reference,
+								sendAt: null,
+							}
 			return {
 				...data,
 				id: existingTemplate?.id,
-				sendAt: sendAtUtc,
 				body,
 				rawBody: {...rawBody, html: body},
+				...scheduleData,
 			}
 		}),
 		async: true,
