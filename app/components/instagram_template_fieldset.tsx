@@ -10,11 +10,9 @@ import * as linkify from 'linkifyjs'
 import {useEffect, useRef, useState} from 'react'
 import {type z} from 'zod'
 import {useSupportedCss} from '~/hooks/use-supported-css'
-import {
-	sampleData,
-	type TemplateFormSchema,
-} from '~/routes/events+/$id+/campaign+/$slug'
+import {} from '~/routes/events+/$id+/campaign+/$slug'
 import {Mustache} from '~/utils/mustache'
+import {sampleData, type TemplateFormSchema} from '~/utils/templates/schemas'
 import {TextareaField} from './forms'
 import {InstagramScreen} from './instagram_screen'
 import {Phone} from './phone'

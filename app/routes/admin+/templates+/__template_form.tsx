@@ -38,11 +38,11 @@ import {
 	SelectValue,
 } from '~/components/ui/select'
 import {Skeleton} from '~/components/ui/skeleton'
-import {sampleData} from '~/routes/events+/$id+/campaign+/$slug'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {cn, useIsPending} from '~/utils/misc'
+import {sampleData} from '~/utils/templates/schemas'
 
 const TemplateSchema = z.object({
 	name: z.string(),

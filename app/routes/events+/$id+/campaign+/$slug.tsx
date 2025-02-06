@@ -266,6 +266,11 @@ export async function action({request, params}: ActionFunctionArgs) {
 			templates: {
 				select: {
 					type: true,
+					sendAt: true,
+					days: true,
+					timeRelation: true,
+					reference: true,
+					relativeness: true,
 				},
 			},
 		},

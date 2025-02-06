@@ -8,15 +8,73 @@ import {
 	TemplateType,
 	TimeRelation,
 } from '@prisma/client'
-import {add, isBefore} from 'date-fns'
+import {add, isBefore, sub} from 'date-fns'
 import {z} from 'zod'
 import {prisma} from '../db.server'
 import {TemplateFormSchema} from './schemas'
 
+export function calculateTemplateSendAt({
+	template,
+	event,
+}: {
+	template: Pick<
+		Template,
+		'type' | 'sendAt' | 'days' | 'timeRelation' | 'reference' | 'relativeness'
+	>
+	event: Pick<Event, 'id' | 'timezone' | 'startDate' | 'endDate'> & {
+		templates: Pick<
+			Template,
+			'type' | 'sendAt' | 'days' | 'timeRelation' | 'reference' | 'relativeness'
+		>[]
+	}
+}) {
+	if (template.relativeness === Relativeness.NOW) {
+		return new Date()
+	}
+	if (template.relativeness === Relativeness.ON) {
+		return template.sendAt
+	}
+
+	if (template.relativeness === Relativeness.IN) {
+		if (
+			template.type === TemplateType.INVITATION &&
+			template.reference === Reference.EVENT_START
+		) {
+			return template.timeRelation === TimeRelation.AFTER
+				? add(event.startDate, {days: template.days ?? 0})
+				: sub(event.startDate, {days: template.days ?? 0})
+		}
+		if (
+			template.type === TemplateType.INVITATION &&
+			template.reference === Reference.EVENT_END
+		) {
+			return template.timeRelation === TimeRelation.AFTER
+				? add(event.endDate, {days: template.days ?? 0})
+				: sub(event.endDate, {days: template.days ?? 0})
+		}
+		if (
+			template.type === TemplateType.FOLLOW_UP &&
+			template.reference === Reference.INVITATION_EMAIL
+		) {
+			const invitationTemplate = event.templates.find(
+				t => t.type === TemplateType.INVITATION,
+			)
+			if (!invitationTemplate) {
+				return null
+			}
+			return calculateTemplateSendAt({template: invitationTemplate, event})
+		}
+	}
+	return null
+}
+
 export async function parseFormSubmission(
 	formData: FormData,
 	event: Pick<Event, 'id' | 'timezone' | 'startDate' | 'endDate'> & {
-		templates: Pick<Template, 'type'>[]
+		templates: Pick<
+			Template,
+			'type' | 'sendAt' | 'days' | 'timeRelation' | 'reference' | 'relativeness'
+		>[]
 	},
 ) {
 	return await parseWithZod(formData, {
@@ -165,6 +223,106 @@ export async function parseFormSubmission(
 				) {
 					const scheduledAt = add(event.startDate, {days: data.days})
 					if (isBefore(scheduledAt, event.endDate)) {
+						ctx.addIssue({
+							code: z.ZodIssueCode.custom,
+							message:
+								'Post event template cannot be sent before the event ends',
+							path: ['relativeness'],
+						})
+						return z.NEVER
+					}
+				}
+
+				if (
+					data.relativeness === Relativeness.IN &&
+					data.reference === Reference.INVITATION_EMAIL
+				) {
+					const existingInvitationTemplate = event.templates.find(
+						t => t.type === TemplateType.INVITATION,
+					)
+					if (!existingInvitationTemplate) {
+						ctx.addIssue({
+							code: z.ZodIssueCode.custom,
+							message: 'Invitation template is required',
+							path: ['reference'],
+						})
+						return z.NEVER
+					}
+					const invitationSendAt = calculateTemplateSendAt({
+						template: existingInvitationTemplate,
+						event,
+					})
+					if (
+						data.timeRelation === TimeRelation.AFTER &&
+						invitationSendAt &&
+						isBefore(
+							add(invitationSendAt, {days: data.days ?? 0}),
+							event.endDate,
+						)
+					) {
+						ctx.addIssue({
+							code: z.ZodIssueCode.custom,
+							message:
+								'Post event template cannot be sent before the event ends',
+							path: ['relativeness'],
+						})
+						return z.NEVER
+					}
+					if (
+						data.timeRelation === TimeRelation.BEFORE &&
+						invitationSendAt &&
+						isBefore(
+							sub(invitationSendAt, {days: data.days ?? 0}),
+							event.endDate,
+						)
+					) {
+						ctx.addIssue({
+							code: z.ZodIssueCode.custom,
+							message:
+								'Post event template cannot be sent before the event ends',
+							path: ['relativeness'],
+						})
+						return z.NEVER
+					}
+				}
+
+				if (
+					data.relativeness === Relativeness.IN &&
+					data.reference === Reference.FOLLOW_UP_EMAIL
+				) {
+					const existingInvitationTemplate = event.templates.find(
+						t => t.type === TemplateType.FOLLOW_UP,
+					)
+					if (!existingInvitationTemplate) {
+						ctx.addIssue({
+							code: z.ZodIssueCode.custom,
+							message: 'Follow up template is required',
+							path: ['reference'],
+						})
+						return z.NEVER
+					}
+					const followupSendAt = calculateTemplateSendAt({
+						template: existingInvitationTemplate,
+						event,
+					})
+					if (
+						data.timeRelation === TimeRelation.AFTER &&
+						followupSendAt &&
+						isBefore(add(followupSendAt, {days: data.days ?? 0}), event.endDate)
+					) {
+						ctx.addIssue({
+							code: z.ZodIssueCode.custom,
+							message:
+								'Post event template cannot be sent before the event ends',
+							path: ['relativeness'],
+						})
+						return z.NEVER
+					}
+					if (
+						data.timeRelation === TimeRelation.BEFORE &&
+						followupSendAt &&
+						isBefore(sub(followupSendAt, {days: data.days ?? 0}), event.endDate)
+					) {
 						ctx.addIssue({
 							code: z.ZodIssueCode.custom,
 							message:

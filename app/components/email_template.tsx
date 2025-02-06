@@ -8,11 +8,11 @@ import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {
 	getCommunicationChannel,
-	TemplateFormSchema,
 	type loader as templateLoader,
 	type action as templatesAction,
 } from '~/routes/events+/$id+/campaign+/$slug'
 import {DATE_FORMAT} from '~/routes/events+/__event_form'
+import {TemplateFormSchema} from '~/utils/templates/schemas'
 import {EmailTemplateFieldset} from './email_template_fieldset'
 import {TemplateSelectionForm} from './template_selection_form'
 

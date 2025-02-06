@@ -4,9 +4,10 @@ import {Link} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {useQueryState} from 'nuqs'
 import {Fragment, useMemo} from 'react'
+import {useBreakpoint} from '~/hooks/use-breakpoint'
 import {useIsMobile} from '~/hooks/use-mobile'
-import {TemplateTypeSchema} from '~/routes/events+/$id+/campaign+/$slug'
 import {cn} from '~/utils/misc'
+import {TemplateTypeSchema} from '~/utils/templates/schemas'
 import {FollowUpIcon} from './icons/follow-up-icon'
 import {GuestApprovedIcon} from './icons/guest-approved-icon'
 import {GuestPendingIcon} from './icons/guest-pending-icon'
@@ -17,6 +18,7 @@ import {ReminderIcon} from './icons/reminder-icon'
 import {buttonVariants} from './ui/button'
 import {Card, CardContent, CardHeader, CardTitle} from './ui/card'
 import {Sheet, SheetContent, SheetTrigger} from './ui/sheet'
+import {useSidebar} from './ui/sidebar'
 
 export function TemplateNav({
 	waitlistEnabled,
@@ -26,6 +28,8 @@ export function TemplateNav({
 	templateTypes: TemplateType[]
 }) {
 	const isMobile = useIsMobile()
+	const {open} = useSidebar()
+	const breakpoint = useBreakpoint()
 	const categories = useMemo(
 		() => [
 			{
@@ -94,7 +98,7 @@ export function TemplateNav({
 	const currentTabEnum = TemplateTypeSchema.safeParse(currentTab)
 	const result = currentTabEnum.success ? currentTabEnum.data : defaultTemplate
 
-	if (isMobile) {
+	if (isMobile || (!breakpoint.lg && open)) {
 		return (
 			<div className="p-6">
 				<Sheet>
@@ -176,7 +180,7 @@ export function TemplateNav({
 												variant="solid"
 											/>
 										) : null}
-										<CardHeader className="flex-row items-center gap-3 !pb-0">
+										<CardHeader className="lg:flex-row items-center lg:gap-3 !pb-0">
 											<template.icon className="size-8 shrink-0" />
 											<CardTitle>{capitalCase(template.name)}</CardTitle>
 										</CardHeader>

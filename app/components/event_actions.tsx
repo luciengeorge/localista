@@ -116,6 +116,81 @@ export function EventActions() {
 							<Separator />
 
 							<div className="relative">
+								<Accordion
+									type="single"
+									collapsible
+									disabled={!!event.cancelledAt}
+								>
+									<AccordionItem value="campaign" className="border-0">
+										<AccordionTrigger className="p-0 !no-underline" hideIcon>
+											<button
+												type="button"
+												className={cn(
+													'px-6 py-8 w-full h-full relative group hover:bg-secondary-100',
+												)}
+											>
+												<div className="flex items-center justify-between gap-3 ">
+													<div className="flex items-center gap-3">
+														<MessageBubbleIcon
+															className={cn(
+																'[&>path#fire]:fill-secondary-200 size-12',
+																{
+																	'[&>path#fire]:fill-primary':
+																		guestCount > 0 && !event.cancelledAt,
+																},
+															)}
+														/>
+														<div className="flex flex-col justify-center items-start">
+															<h6
+																className={cn(
+																	'mb-0 !leading-4 !text-base font-semibold',
+																	{
+																		'group-hover:text-primary':
+																			guestCount > 0 && !event.cancelledAt,
+																	},
+																)}
+															>
+																Manage communication
+															</h6>
+															<span className="text-secondary-700 text-left">
+																Manage communication with your guests
+															</span>
+														</div>
+													</div>
+												</div>
+											</button>
+										</AccordionTrigger>
+										<AccordionContent className="pb-0">
+											<Separator />
+											<Link
+												to={`/events/${eventId}/campaign`}
+												prefetch="intent"
+												className={cn(
+													buttonVariants({variant: 'ghost'}),
+													'w-full justify-start hover:bg-white h-auto py-4',
+												)}
+											>
+												<TemplateIcon className="size-6" /> Manage templates
+											</Link>
+											<Separator />
+											<Link
+												to={`/events/${eventId}/campaign/summary`}
+												prefetch="intent"
+												className={cn(
+													buttonVariants({variant: 'ghost'}),
+													'w-full justify-start hover:bg-white h-auto py-4',
+												)}
+											>
+												<BroadcastIcon className="size-6" /> Manage campaign
+											</Link>
+										</AccordionContent>
+									</AccordionItem>
+								</Accordion>
+							</div>
+
+							<Separator />
+
+							<div className="relative">
 								<div
 									className={cn(
 										'px-6 py-8 flex items-center gap-3 w-full h-full relative group',
@@ -157,81 +232,6 @@ export function EventActions() {
 										</div>
 									</div>
 								</div>
-							</div>
-
-							<Separator />
-
-							<div className="relative">
-								<Accordion
-									type="single"
-									collapsible
-									disabled={!!event.cancelledAt}
-								>
-									<AccordionItem value="campaign" className="border-0">
-										<AccordionTrigger className="p-0 !no-underline" hideIcon>
-											<button
-												type="button"
-												className={cn(
-													'px-6 py-8 w-full h-full relative group hover:bg-secondary-100',
-												)}
-											>
-												<div className="flex items-center justify-between gap-3 ">
-													<div className="flex items-center gap-3">
-														<MessageBubbleIcon
-															className={cn(
-																'[&>path#fire]:fill-secondary-200 size-12',
-																{
-																	'[&>path#fire]:fill-primary':
-																		guestCount > 0 && !event.cancelledAt,
-																},
-															)}
-														/>
-														<div className="flex flex-col justify-center items-start">
-															<h6
-																className={cn(
-																	'mb-0 !leading-4 !text-base font-semibold',
-																	{
-																		'group-hover:text-primary':
-																			guestCount > 0 && !event.cancelledAt,
-																	},
-																)}
-															>
-																Manage communication
-															</h6>
-															<span className="text-secondary-700">
-																Manage communication with your guests
-															</span>
-														</div>
-													</div>
-												</div>
-											</button>
-										</AccordionTrigger>
-										<AccordionContent className="pb-0">
-											<Separator />
-											<Link
-												to={`/events/${eventId}/campaign`}
-												prefetch="intent"
-												className={cn(
-													buttonVariants({variant: 'ghost'}),
-													'w-full justify-start hover:bg-white h-auto py-4',
-												)}
-											>
-												<TemplateIcon className="size-6" /> Manage templates
-											</Link>
-											<Separator />
-											<Link
-												to={`/events/${eventId}/campaign/summary`}
-												prefetch="intent"
-												className={cn(
-													buttonVariants({variant: 'ghost'}),
-													'w-full justify-start hover:bg-white h-auto py-4',
-												)}
-											>
-												<BroadcastIcon className="size-6" /> Manage campaign
-											</Link>
-										</AccordionContent>
-									</AccordionItem>
-								</Accordion>
 							</div>
 
 							<Separator />

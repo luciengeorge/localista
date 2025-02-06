@@ -34,8 +34,6 @@ import {type z} from 'zod'
 import {useHydrated} from '~/hooks/use-hydrated'
 import {type action as testEmailAction} from '~/routes/api+/emails+/test'
 import {
-	sampleData,
-	type TemplateFormSchema,
 	type loader as templateLoader,
 	type action as templatesAction,
 } from '~/routes/events+/$id+/campaign+/$slug'
@@ -43,6 +41,7 @@ import {parseCustomFieldData} from '~/utils/custom_field/custom_field'
 import {AUTOMATED_TEMPLATES, CAMPAIGN_TEMPLATES} from '~/utils/emails/schemas'
 import {formatAddress} from '~/utils/event_address'
 import {cn, getEventPublicUrl, QR_CODE_URL} from '~/utils/misc'
+import {sampleData, type TemplateFormSchema} from '~/utils/templates/schemas'
 import {preserveTime} from '~/utils/timepicker'
 import {EmailPreview} from './email_preview'
 import {templatesFetcherKey} from './email_template'
@@ -213,25 +212,24 @@ export function EmailTemplateFieldset({
 			<input {...getInputProps(fields.eventId, {type: 'hidden'})} />
 			<input
 				{...getInputProps(fields.body, {type: 'hidden'})}
-				value={body.value}
+				defaultValue={body.value}
 			/>
 			<input
 				{...getInputProps(fields.rawBody, {type: 'hidden'})}
-				value={rawBody.value}
+				defaultValue={rawBody.value}
 			/>
 			<input
 				{...getInputProps(fields.timeRelation, {type: 'hidden'})}
-				value={timeRelation.value}
+				defaultValue={timeRelation.value}
 			/>
 			<input
 				{...getInputProps(fields.relativeness, {type: 'hidden'})}
-				value={relativeness.value}
+				defaultValue={relativeness.value}
 			/>
 			<input
 				{...getInputProps(fields.reference, {type: 'hidden'})}
-				value={reference.value}
+				defaultValue={reference.value}
 			/>
-			<input {...getInputProps(fields.days, {type: 'hidden'})} />
 
 			<EmailPreview
 				label={label}
@@ -242,8 +240,8 @@ export function EmailTemplateFieldset({
 			{CAMPAIGN_TEMPLATES.includes(type) ? (
 				<div className="mt-3">
 					<Label>Schedule email</Label>
-					<div className="flex items-start flex-wrap gap-3 mt-2">
-						<div>
+					<div className="flex items-start flex-wrap gap-3 mt-2 py-1">
+						<div className="w-min">
 							<Select
 								value={relativeness.value}
 								onValueChange={relativeness.change}
