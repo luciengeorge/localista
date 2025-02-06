@@ -19,7 +19,7 @@ jobs:
     name: Setup
     outputs:
       branch: ${{ steps.branch_name.outputs.current_branch }}
-    runs-on: blacksmith-4vcpu-ubuntu-2204
+    runs-on: ubuntu-latest
     steps:
       - name: Get branch name
         id: branch_name
@@ -32,7 +32,7 @@ jobs:
       db_url_with_pooler: |
         ${{ steps.create_branch.outputs.db_url_with_pooler }}
     needs: setup
-    runs-on: blacksmith-4vcpu-ubuntu-2204
+    runs-on: ubuntu-latest
     steps:
       - name: Create Neon Branch
         id: create_branch
@@ -50,7 +50,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: ⎔ Setup node
-        uses: useblacksmith/setup-node@v5
+        uses: actions/setup-node@v4
         with:
           node-version: 23
       - name: Authenticate to npm
@@ -78,7 +78,7 @@ jobs:
     name: Delete Neon Branch
     needs: [setup, checks]
     if: always()
-    runs-on: blacksmith-4vcpu-ubuntu-2204
+    runs-on: ubuntu-latest
     steps:
       - name: Delete Neon Branch
         uses: neondatabase/delete-branch-action@v3
