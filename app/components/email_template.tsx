@@ -1,11 +1,9 @@
 import {getFormProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {Relativeness, type TemplateType} from '@prisma/client'
-import {useFetcher, useLoaderData} from '@remix-run/react'
+import {useActionData, useLoaderData} from '@remix-run/react'
 import {format} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
-import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
-import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {
 	getCommunicationChannel,
 	type loader as templateLoader,
@@ -14,20 +12,18 @@ import {
 import {DATE_FORMAT} from '~/routes/events+/__event_form'
 import {TemplateFormSchema} from '~/utils/templates/schemas'
 import {EmailTemplateFieldset} from './email_template_fieldset'
+import {Form} from './forms'
 import {TemplateSelectionForm} from './template_selection_form'
-
-export const templatesFetcherKey = 'templates'
 
 export function EmailTemplate({type}: {type: TemplateType}) {
 	const {template, event, slug, templates, skippedTemplateSelection} =
 		useLoaderData<typeof templateLoader>()
 
-	const fetcher = useFetcher<typeof templatesAction>({key: templatesFetcherKey})
+	const actionData = useActionData<typeof templatesAction>()
 	const [form, fields] = useForm({
 		id: 'templates',
 		constraint: getZodConstraint(TemplateFormSchema),
-		lastResult:
-			fetcher.data?.status === 'error' ? fetcher.data?.result : undefined,
+		lastResult: actionData?.status === 'error' ? actionData?.result : undefined,
 		defaultValue: {
 			...template,
 			type: template?.type ?? type,
@@ -47,13 +43,15 @@ export function EmailTemplate({type}: {type: TemplateType}) {
 	return (
 		<div className="w-full">
 			{template?.id || templates.length === 0 || skippedTemplateSelection ? (
-				<fetcher.Form {...getFormProps(form)} method="POST">
-					<AuthenticityTokenInput />
-					<HoneypotInputs />
+				<Form {...getFormProps(form)} method="POST">
 					<div className="flex flex-col gap-6">
-						<EmailTemplateFieldset fields={fields} type={type} />
+						<EmailTemplateFieldset
+							fields={fields}
+							type={type}
+							templateId={template?.id}
+						/>
 					</div>
-				</fetcher.Form>
+				</Form>
 			) : (
 				<TemplateSelectionForm
 					type={type}

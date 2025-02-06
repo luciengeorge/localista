@@ -1,10 +1,8 @@
 import {Alert01Icon} from '@hugeicons/react'
-import {Form} from '@remix-run/react'
 import {capitalCase, sentenceCase} from 'change-case'
 import {AnimatePresence, motion, useAnimation} from 'motion/react'
 import {useId, useRef, useState} from 'react'
-import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
-import {HoneypotInputs} from 'remix-utils/honeypot/react'
+import {Form} from '~/components/forms'
 import {CircularProgress} from './circular_progress'
 import {Button} from './ui/button'
 import {
@@ -27,6 +25,7 @@ export function ConfirmDeleteDialog({
 	title = `${capitalCase(action)} this ${sentenceCase(resource)}?`,
 	description = `Are you sure you want to ${action} this ${sentenceCase(resource)}? This action is permanent and cannot be undone.`,
 	cancelText = 'Cancel',
+	reloadDocument = false,
 }: {
 	id: string
 	open: boolean
@@ -50,6 +49,7 @@ export function ConfirmDeleteDialog({
 	longPress?: boolean
 	title?: string
 	description?: string
+	reloadDocument?: boolean
 }) {
 	const [isPressing, setIsPressing] = useState(false)
 	const [count, setCount] = useState(3)
@@ -118,9 +118,8 @@ export function ConfirmDeleteDialog({
 						id={formId}
 						ref={formRef}
 						className="grow sm:grow-0"
+						reloadDocument={reloadDocument}
 					>
-						<AuthenticityTokenInput />
-						<HoneypotInputs />
 						<Button
 							type={longPress ? 'button' : 'submit'}
 							variant="destructive"
