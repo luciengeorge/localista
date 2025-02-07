@@ -635,6 +635,10 @@ export function ContactForm({
 		}
 	}, [form])
 
+	useEffect(() => {
+		console.log(phone)
+	}, [phone])
+
 	return (
 		<>
 			<div
@@ -715,7 +719,7 @@ export function ContactForm({
 						</div>
 					</div>
 				)} */}
-				{guestId ? <GuestPlusOneForm /> : null}
+				{guestId ? <GuestPlusOneForm guestId={guestId} /> : null}
 				<ContactTextScanner onMatches={populateFormFromMatches} />
 				{fieldsAutoFilledCount > 0 ? (
 					<p className="text-sm">
@@ -827,7 +831,7 @@ export function ContactForm({
 											}}
 											initOptions={{
 												nationalMode: true,
-												initialCountry: 'auto',
+												initialCountry: phone?.country || 'auto',
 												formatOnDisplay: true,
 												formatAsYouType: true,
 												hiddenInput: _telInputName => ({

@@ -25,25 +25,24 @@ function usePlusOnes(guestId: string) {
 	return guest.plusOnes
 }
 
-export function GuestPlusOneForm() {
-	const {guest} = useLoaderData<typeof guestEditLoader>()
+export function GuestPlusOneForm({guestId}: {guestId: string}) {
 	const fetcher = useFetcher<typeof guestPlusOneAction>({
-		key: `plus-one-form-${guest.id}`,
+		key: `plus-one-form-${guestId}`,
 	})
 	const [form, fields] = useForm({
-		id: `guest-plus-one-form-${guest.id}`,
+		id: `guest-plus-one-form-${guestId}`,
 		constraint: getZodConstraint(GuestPlusOneSchema),
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: GuestPlusOneSchema})
 		},
 	})
-	const plusOnes = usePlusOnes(guest.id)
+	const plusOnes = usePlusOnes(guestId)
 
 	return (
 		<fetcher.Form
 			{...getFormProps(form)}
 			method="POST"
-			action={`/api/guests/${guest.id}/plusOnes`}
+			action={`/api/guests/${guestId}/plusOnes`}
 		>
 			<AuthenticityTokenInput />
 			<HoneypotInputs />
