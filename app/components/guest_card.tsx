@@ -87,7 +87,7 @@ export function GuestCard({
 					{...getFormProps(form)}
 					method="post"
 					action={`/api/guests/${guest.id}/review`}
-					className="flex items-center gap-x-3 absolute right-3 bottom-3 z-50"
+					className="flex items-center gap-x-3 absolute right-3 bottom-3 z-10"
 				>
 					<AuthenticityTokenInput />
 					<HoneypotInputs />
