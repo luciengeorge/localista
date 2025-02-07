@@ -124,11 +124,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 					},
 				},
 				where: {
-					template: {
-						type: {
-							in: CAMPAIGN_TEMPLATES,
-						},
-					},
 					OR: [
 						{
 							messageId: {not: null},

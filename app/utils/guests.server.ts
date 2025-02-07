@@ -75,7 +75,17 @@ export async function getGuests({
 										},
 										...waitlistFilter,
 									}
-								: {}),
+								: tab === TabsSchema.Values.rejected
+									? {
+											reviewedAt: {
+												not: null,
+											},
+											reviewedById: {
+												not: null,
+											},
+											reviewStatus: ReviewStatus.REJECTED,
+										}
+									: {}),
 	}
 
 	const guests = await prisma.guest.findMany({
@@ -171,6 +181,17 @@ export async function getGuests({
 				.then(res => res)
 		: Promise.resolve(0)
 
+	const rejectedCount = waitlistEnabledAt
+		? prisma.guest
+				.count({
+					where: {
+						eventId,
+						reviewStatus: ReviewStatus.REJECTED,
+					},
+				})
+				.then(res => res)
+		: Promise.resolve(0)
+
 	const goingCount = prisma.guest
 		.count({
 			where: {
@@ -230,6 +251,7 @@ export async function getGuests({
 		notGoingCount,
 		checkedInCount,
 		checkedOutCount,
+		rejectedCount,
 	}
 }
 

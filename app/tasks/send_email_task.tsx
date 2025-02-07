@@ -243,10 +243,7 @@ export const sendEmailTask = task({
 					eventId,
 					userId,
 				})
-				await prisma.event.update({
-					where: {id: event.id},
-					data: {campaignSentAt: null},
-				})
+
 				throw new Error(
 					`email-engine sendEmail() responded with an error: ${response.error}`,
 				)

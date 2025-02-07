@@ -17,11 +17,11 @@ import {prisma} from '~/utils/db.server'
 type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 
 export const handle = {
-	breadcrumb: 'campaign',
+	breadcrumb: 'communication',
 	actions: (data: LoaderReturnType) => [
 		{
-			label: 'Campaign summary',
-			to: `/events/${data.event.id}/campaign/summary`,
+			label: 'Communication summary',
+			to: `/events/${data.event.id}/communication/summary`,
 		},
 	],
 }
@@ -101,10 +101,10 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const url = new URL(request.url)
 
 	if (
-		url.pathname.endsWith('/campaign') ||
-		url.pathname.endsWith('/campaign/')
+		url.pathname.endsWith('/communication') ||
+		url.pathname.endsWith('/communication/')
 	) {
-		throw redirect(`/events/${eventId}/campaign/email`)
+		throw redirect(`/events/${eventId}/communication/email`)
 	}
 
 	const event = await prisma.event.findUnique({

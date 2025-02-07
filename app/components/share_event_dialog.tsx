@@ -130,7 +130,7 @@ export function ShareEventDialog() {
 						<div className="flex items-center justify-between space-x-4">
 							<Link
 								className="flex items-center space-x-4"
-								to={`/events/${event.id}/campaign`}
+								to={`/events/${event.id}/communication`}
 							>
 								<EnvelopePlusIcon className="size-10" />
 								<div>

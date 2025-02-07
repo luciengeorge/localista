@@ -1,6 +1,6 @@
 import {SentIcon, UnavailableIcon} from '@hugeicons/react'
 import {useSpinDelay} from 'spin-delay'
-import {type LoaderReturnType} from '~/routes/events+/$id+/campaign+/summary'
+import {type LoaderReturnType} from '~/routes/events+/$id+/communication+/summary'
 import {useIsPending} from '~/utils/misc'
 import {Form} from './forms'
 import {Spinner} from './spinner'

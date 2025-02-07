@@ -1,6 +1,6 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {
-	Alert01Icon,
+	AlertCircleIcon,
 	Link01Icon,
 	MailOpen01Icon,
 	TextFirstlineLeftIcon,
@@ -36,7 +36,6 @@ import {
 	redirectWithToast,
 } from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
-import {CAMPAIGN_TEMPLATES} from '~/utils/emails/schemas'
 import {validatePostRequest} from '~/utils/forms.server'
 import {useIsPending} from '~/utils/misc'
 
@@ -69,7 +68,7 @@ export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 		{
 			name: 'og:url',
 			property: 'og:url',
-			content: `https://app.localista.ai/events/${data?.event.id}/campaign/summary`,
+			content: `https://app.localista.ai/events/${data?.event.id}/communication/summary`,
 		},
 	]
 }
@@ -136,7 +135,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 						select: {id: true},
 						where: {
 							NOT: {messageId: null},
-							template: {type: {in: CAMPAIGN_TEMPLATES}},
 						},
 					},
 					contact: {
@@ -217,7 +215,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	}
 
 	if (event.templates.length === 0) {
-		throw await redirectWithToast(`/events/${event.id}/campaign`, {
+		throw await redirectWithToast(`/events/${event.id}/communication`, {
 			status: 'info',
 			title: 'No templates found',
 			description: 'Create a template before creating a campaign',
@@ -314,7 +312,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 	})
 
 	throw await redirectWithToast(
-		`/events/${eventId}/campaign/summary?accessToken=${accessToken}&runId=${result.id}`,
+		`/events/${eventId}/communication/summary?accessToken=${accessToken}&runId=${result.id}`,
 		{
 			title: 'Campaign launched',
 			description: 'The campaign has been launched',
@@ -339,7 +337,7 @@ export default function Campaign() {
 				</TriggerAuthContext.Provider>
 			) : null}
 			<div className="flex items-center justify-between">
-				<H1 className="mb-0">Review the campaign</H1>
+				<H1 className="mb-0">Communication summary</H1>
 				<div className="flex items-center justify-end gap-3">
 					{emailAccount?.email ? (
 						<LaunchCampaignForm event={event} emailAccount={emailAccount} />
@@ -350,7 +348,7 @@ export default function Campaign() {
 									<input
 										type="hidden"
 										name="redirectTo"
-										value={`/events/${event.id}/campaign/summary`}
+										value={`/events/${event.id}/communication/summary`}
 									/>
 									<Button type="submit" className="w-full" disabled={isPending}>
 										<span className="inline-flex items-center gap-1.5">
@@ -367,12 +365,21 @@ export default function Campaign() {
 					)}
 				</div>
 			</div>
-			{emailAccount?.email ? null : (
+			{!emailAccount?.email ? (
 				<Alert variant="warning">
-					<Alert01Icon className="size-4" />
+					<AlertCircleIcon className="size-4" />
 					<AlertTitle>No email account connected</AlertTitle>
 					<AlertDescription>
 						Connect an email account to launch the campaign
+					</AlertDescription>
+				</Alert>
+			) : (
+				<Alert variant="warning">
+					<AlertCircleIcon className="w-4 h-auto aspect-square" />
+					<AlertTitle>Warning</AlertTitle>
+					<AlertDescription>
+						Guests added after the campaign launch will only receive
+						communications scheduled from that point forward
 					</AlertDescription>
 				</Alert>
 			)}

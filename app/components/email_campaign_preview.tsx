@@ -3,7 +3,7 @@ import {useLoaderData} from '@remix-run/react'
 import {
 	type LoaderReturnType,
 	type loader as campaignSummaryGuestLoader,
-} from '~/routes/events+/$id+/campaign+/summary.$guestId'
+} from '~/routes/events+/$id+/communication+/summary.$guestId'
 import {Communication} from './communication'
 import {EmptyState} from './empty-state'
 

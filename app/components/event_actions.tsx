@@ -1,4 +1,5 @@
 import {Link, useLoaderData} from '@remix-run/react'
+import {CommTypeSchema} from '~/routes/events+/$id+/communication+/$slug'
 import {type loader as eventLoader} from '~/routes/events+/$id+/index'
 import {cn} from '~/utils/misc'
 import {BroadcastIcon} from './icons/broadcast_icon'
@@ -7,6 +8,7 @@ import {EnvelopePlusIcon} from './icons/envelope_plus_icon'
 import {LockIcon} from './icons/lock_icon'
 import {MessageBubbleIcon} from './icons/message-bubble-icon'
 import {PageIcon} from './icons/page_icon'
+import {RocketIcon} from './icons/rocket_icon'
 import {TemplateIcon} from './icons/template-icon'
 import {
 	Accordion,
@@ -163,25 +165,39 @@ export function EventActions() {
 										<AccordionContent className="pb-0">
 											<Separator />
 											<Link
-												to={`/events/${eventId}/campaign`}
+												to={`/events/${eventId}/communication/email?commType=${CommTypeSchema.Values.automated}`}
 												prefetch="intent"
 												className={cn(
 													buttonVariants({variant: 'ghost'}),
 													'w-full justify-start hover:bg-white h-auto py-4',
 												)}
 											>
-												<TemplateIcon className="size-6" /> Manage templates
+												<RocketIcon className="size-6" /> Manage automated
+												templates
 											</Link>
 											<Separator />
 											<Link
-												to={`/events/${eventId}/campaign/summary`}
+												to={`/events/${eventId}/communication/email?commType=${CommTypeSchema.Values.campaign}`}
 												prefetch="intent"
 												className={cn(
 													buttonVariants({variant: 'ghost'}),
 													'w-full justify-start hover:bg-white h-auto py-4',
 												)}
 											>
-												<BroadcastIcon className="size-6" /> Manage campaign
+												<TemplateIcon className="size-6" /> Manage campaign
+												templates
+											</Link>
+											<Separator />
+											<Link
+												to={`/events/${eventId}/communication/summary`}
+												prefetch="intent"
+												className={cn(
+													buttonVariants({variant: 'ghost'}),
+													'w-full justify-start hover:bg-white h-auto py-4',
+												)}
+											>
+												<BroadcastIcon className="size-6" /> Manage
+												communication
 											</Link>
 										</AccordionContent>
 									</AccordionItem>

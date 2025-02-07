@@ -30,8 +30,9 @@ import {
 import {
 	type loader as campaignSummaryGuestLoader,
 	type LoaderReturnType,
-} from '~/routes/events+/$id+/campaign+/summary.$guestId'
+} from '~/routes/events+/$id+/communication+/summary.$guestId'
 import {parseCustomFieldData} from '~/utils/custom_field/custom_field'
+import {CAMPAIGN_TEMPLATES} from '~/utils/emails/schemas'
 import {formatAddress} from '~/utils/event_address'
 import {cn, getEventPublicUrl} from '~/utils/misc'
 import {EditGuestCommunicationForm} from './edit_guest_communication_form'
@@ -180,7 +181,8 @@ export function Communication({
 							className="size-6 text-emerald-600"
 							variant="solid"
 						/>
-					) : (
+					) : communication.template.type &&
+					  CAMPAIGN_TEMPLATES.includes(communication.template.type) ? (
 						<Button
 							variant="default"
 							type="button"
@@ -188,7 +190,7 @@ export function Communication({
 						>
 							{isEditing ? 'Cancel' : `Edit email for ${contact.firstName}`}
 						</Button>
-					)}
+					) : null}
 				</div>
 				{isEditing ? (
 					<EditGuestCommunicationForm communication={communication} />
