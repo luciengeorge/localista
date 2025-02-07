@@ -31,7 +31,7 @@ export function ResponsiveSheet(
 	const isMobile = useIsMobile()
 
 	if (isMobile) {
-		return <Drawer {...props} />
+		return <Drawer {...props} repositionInputs={false} />
 	}
 
 	return <Sheet {...props} />
