@@ -228,8 +228,9 @@ export const action = serverOnly$(async function ({
 						}
 						case CustomFieldDataType.PHONE: {
 							if (
-								!customFieldData.value_full ||
-								!isValidPhoneNumber(customFieldData.value_full)
+								customFieldData.value &&
+								(!customFieldData.value_full ||
+									!isValidPhoneNumber(customFieldData.value_full))
 							) {
 								ctx.addIssue({
 									path: ['customFields', index, 'customField', 'value'],
@@ -273,6 +274,7 @@ export const action = serverOnly$(async function ({
 		})
 
 		if (submission.status !== 'success') {
+			console.log(submission.reply())
 			return await getData({
 				status: 'error',
 				statusCode: 400,
