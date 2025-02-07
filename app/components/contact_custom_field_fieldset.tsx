@@ -7,17 +7,19 @@ import {
 import {EuroIcon} from '@hugeicons/react'
 import {CustomFieldDataType, type CustomField} from '@prisma/client'
 import {capitalCase} from 'change-case'
+import IntlTelInput from 'intl-tel-input/react'
 import {useEffect, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {match} from 'ts-pattern'
 import {type z} from 'zod'
 import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
+import {useHydrated} from '~/hooks/use-hydrated'
 import {type action as addPossibleValueAction} from '~/routes/api+/customFields+/$id.addPossibleValue'
 import {type action as removePossibleValueAction} from '~/routes/api+/customFields+/$id.removePossibleValue'
 import {type LoaderReturnType} from '~/routes/events+/$id+/guests+/$guestId+'
 import {getCustomFieldInputType} from '~/utils/custom_field/custom_field'
 import {type CustomFieldFormFieldSchema} from '~/utils/custom_field/schema'
-import {cn, currencies, isFieldHidden} from '~/utils/misc'
+import {cn, currencies, getParsedPhoneNumber, isFieldHidden} from '~/utils/misc'
 import {
 	ComboboxField,
 	ErrorList,
@@ -26,8 +28,8 @@ import {
 	TextareaField,
 } from './forms'
 import {InputErrorWrapper} from './input_error_wrapper'
-import {PhoneInput} from './phone_input'
 import ComboBoxInput from './ui/combobox_input'
+import {INPUT_CLASSNAMES} from './ui/input'
 import {Label} from './ui/label'
 import MultiChoiceInput from './ui/multichoice_input'
 
@@ -59,7 +61,7 @@ export function ContactCustomFieldFieldset({
 }: ContactCustomFieldProps) {
 	const [isFirstRender, setIsFirstRender] = useState(true)
 	const customFieldFieldset = fieldMetaData.getFieldset()
-
+	const isHydrated = useHydrated()
 	const existingCustomField = Boolean(customFieldFieldset.id.initialValue)
 	const existingContactCustomField = Boolean(
 		customFieldFieldset.contactCustomFieldId.initialValue,
@@ -268,27 +270,71 @@ export function ContactCustomFieldFieldset({
 						/>
 					</>
 				))
-				.with(CustomFieldDataType.PHONE, () => (
-					<div>
-						{hideLabel ? null : (
-							<Label htmlFor={contactCustomField.value.id}>
-								{capitalLabel}
-							</Label>
-						)}
-						<PhoneInput
-							{...getInputProps(contactCustomField.value, {type: 'text'})}
-							value={valueControl.value}
-							onChange={newNumber => valueControl.change(newNumber)}
-							placeholder="+1 (702) 123-4567"
-							className="mt-2"
-							key={contactCustomField.value.key}
-							loading={loading}
-						/>
-						<InputErrorWrapper>
-							<ErrorList errors={errors ?? contactCustomField.value.errors} />
-						</InputErrorWrapper>
-					</div>
-				))
+				.with(CustomFieldDataType.PHONE, () => {
+					const phone = getParsedPhoneNumber(valueControl.value)
+					const customFieldValueProps = getInputProps(
+						contactCustomField.value,
+						{
+							type: 'text',
+						},
+					)
+					return (
+						<div>
+							{hideLabel ? null : (
+								<Label htmlFor={contactCustomField.value.id}>
+									{capitalLabel}
+								</Label>
+							)}
+							<div className="mt-2 [&>.iti]:w-full">
+								{isHydrated ? (
+									<IntlTelInput
+										initialValue={valueControl.value}
+										inputProps={{
+											...customFieldValueProps,
+											key: customFieldValueProps.key,
+											className: cn(INPUT_CLASSNAMES, 'w-full'),
+										}}
+										onChangeNumber={value => {
+											if (onChange) {
+												onChange(value)
+											}
+										}}
+										initOptions={{
+											nationalMode: true,
+											initialCountry: phone?.country || 'auto',
+											formatOnDisplay: true,
+											formatAsYouType: true,
+											hiddenInput: _telInputName => ({
+												phone: `${customFieldValueProps.name}_full`,
+											}),
+											loadUtils: () =>
+												// @ts-expect-error
+												import('intl-tel-input/build/js/utils.js'),
+											geoIpLookup: (success, failure) => {
+												fetch('https://ipapi.co/json')
+													.then(resp => resp.json())
+													.then(json => {
+														success(json.country_code)
+													})
+													.catch(failure)
+											},
+										}}
+									/>
+								) : (
+									<input
+										{...customFieldValueProps}
+										key={customFieldValueProps.key}
+										className={cn(INPUT_CLASSNAMES, 'w-full')}
+										disabled
+									/>
+								)}
+							</div>
+							<InputErrorWrapper>
+								<ErrorList errors={errors ?? contactCustomField.value.errors} />
+							</InputErrorWrapper>
+						</div>
+					)
+				})
 				.with(CustomFieldDataType.MONEY, () => (
 					<>
 						<div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-10">

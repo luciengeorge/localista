@@ -223,7 +223,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const qrCodeUrl = await QrCode.toDataURL(guest.id)
 
 	const guestListFieldInfos = await getGuestlistFieldInfos(guest.eventId)
-	console.log(guest)
 
 	return {
 		guest: {
@@ -262,6 +261,7 @@ export default function GuestPane() {
 	const [tab] = useQueryState('tab', {defaultValue: TabsSchema.Values.invited})
 	const [query] = useQueryState('q')
 	const navigate = useNavigate()
+
 	const [existingForm, setExistingForm] = useState<MiniGuestFormType | null>(
 		null,
 	)

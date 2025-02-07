@@ -232,7 +232,12 @@ export default function ComboBoxInput({
 		<div>
 			{label && !hideLabel ? <Label className="-mt-2">{label}</Label> : null}
 			{inputProps ? (
-				<input {...inputProps} type="hidden" value={value} />
+				<input
+					{...inputProps}
+					key={inputProps.key}
+					type="hidden"
+					value={value}
+				/>
 			) : null}
 			<Popover open={open} onOpenChange={setOpen} modal={true}>
 				<PopoverTrigger className="w-full mt-2" asChild>
@@ -241,7 +246,7 @@ export default function ComboBoxInput({
 						variant="default"
 						role="combobox"
 						className={cn(
-							'flex h-9 w-full items-center justify-between whitespace-nowrap rounded-md border border-border bg-accent px-3 py-2 hover:text-primary text-sm shadow-sm ring-offset-background focus:outline-none focus:ring-1 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1',
+							'flex h-9 w-full items-center justify-between whitespace-nowrap rounded-md border border-border bg-accent px-3 py-2 hover:text-primary text-sm shadow-sm ring-offset-background focus:outline-none focus:ring-1 focus:ring-ring focus:border-primary disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1',
 							{'!text-muted-foreground': !value},
 						)}
 						onClick={() => setOpen(!open)}

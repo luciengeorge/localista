@@ -6,11 +6,12 @@ import {isValid, parse} from 'date-fns'
 import {parseAcceptLanguage} from 'intl-parse-accept-language'
 // import {type FieldType} from 'jsforce'
 import * as chrono from 'chrono-node'
+import {ParseError, parsePhoneNumber} from 'libphonenumber-js/min'
 import moment from 'moment-timezone'
 import pluralize from 'pluralize'
-import {parsePhoneNumber} from 'react-phone-number-input'
 import {twMerge} from 'tailwind-merge'
 import {type LoaderReturnType} from '~/routes/events+/$id+/guests+/$guestId+'
+import {captureError} from './appsignal.client'
 import {toSentence} from './array'
 
 export const QR_CODE_URL =
@@ -504,4 +505,19 @@ export function secondsToDhm(seconds: number) {
 	return (
 		toSentence([dDisplay, hDisplay, mDisplay].filter(Boolean)) || '< 1 minute'
 	)
+}
+
+export function getParsedPhoneNumber(phone?: string | null) {
+	if (!phone) return null
+
+	try {
+		return parsePhoneNumber(phone)
+	} catch (error) {
+		captureError(error)
+		if (error instanceof ParseError) {
+			return null
+		}
+
+		throw error
+	}
 }

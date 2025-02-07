@@ -20,16 +20,11 @@ import {ScanLineIcon} from 'lucide-react'
 import {parseAsInteger, parseAsString, useQueryState} from 'nuqs'
 import {match} from 'ts-pattern'
 import {type action as contactsAction} from '~/routes/api+/contacts+/route'
-import {
-	GROUP_PATH_REGEX,
-	type loader as groupsLoader,
-} from '~/routes/api+/groups+/index'
 import {serialize} from '~/routes/contacts'
 import {EVENT_PATH_REGEX} from '~/routes/events+/$id+/index'
 import {cn, useIsPending} from '~/utils/misc'
 import {type Action} from './contacts_table'
 import {EventMenuBarItem} from './event_menu_bar_item'
-import {GroupMenuBarItem} from './group_menu_bar_item'
 import {
 	Menubar,
 	MenubarContent,
@@ -56,7 +51,7 @@ export function ContactsBulkActions({
 }: ContactsBulkActionsProps) {
 	const eventsFetcher = useFetcher<typeof eventsLoader>()
 	const fetcher = useFetcher<typeof sampleContactsAction>()
-	const groupsFetcher = useFetcher<typeof groupsLoader>()
+	// const groupsFetcher = useFetcher<typeof groupsLoader>()
 	const deleteFetcher = useFetcher<typeof contactsAction>()
 	const isPending = useIsPending({formAction: '/contacts/sample'})
 	const formRef = useRef<HTMLFormElement>(null)
@@ -65,7 +60,7 @@ export function ContactsBulkActions({
 	const [page] = useQueryState('page', parseAsInteger.withDefault(1))
 	const [q] = useQueryState('q')
 	const eventId = redirectTo?.match(EVENT_PATH_REGEX)?.groups?.eventId
-	const groupId = redirectTo?.match(GROUP_PATH_REGEX)?.groups?.groupId
+	// const groupId = redirectTo?.match(GROUP_PATH_REGEX)?.groups?.groupId
 
 	const handleOnClick = useCallback(() => {
 		if (formRef.current) {
@@ -96,12 +91,12 @@ export function ContactsBulkActions({
 		}
 	}, [eventsFetcher, eventId])
 
-	useEffect(() => {
-		if (groupsFetcher.state === 'idle' && !groupsFetcher.data) {
-			const path = groupId ? `/api/groups?groupId=${groupId}` : '/api/groups'
-			groupsFetcher.load(path)
-		}
-	}, [groupsFetcher, groupId])
+	// useEffect(() => {
+	// 	if (groupsFetcher.state === 'idle' && !groupsFetcher.data) {
+	// 		const path = groupId ? `/api/groups?groupId=${groupId}` : '/api/groups'
+	// 		groupsFetcher.load(path)
+	// 	}
+	// }, [groupsFetcher, groupId])
 
 	return (
 		<div className="flex items-center justify-start w-full xl:w-auto">
@@ -187,7 +182,7 @@ export function ContactsBulkActions({
 						)}
 					</MenubarContent>
 				</MenubarMenu>
-				<MenubarMenu>
+				{/* <MenubarMenu>
 					<MenubarTrigger className="cursor-pointer shrink-0 gap-2">
 						Add to group <ArrowDown01Icon className="size-3" />
 					</MenubarTrigger>
@@ -217,7 +212,7 @@ export function ContactsBulkActions({
 							</>
 						)}
 					</MenubarContent>
-				</MenubarMenu>
+				</MenubarMenu> */}
 				<MenubarMenu>
 					<MenubarTrigger className="cursor-pointer shrink-0 gap-2">
 						More <ArrowDown01Icon className="size-3" />

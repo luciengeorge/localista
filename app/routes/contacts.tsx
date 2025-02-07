@@ -8,6 +8,7 @@ import {
 import {
 	data,
 	type ActionFunctionArgs,
+	type LinksFunction,
 	type LoaderFunctionArgs,
 	type MetaFunction,
 } from '@remix-run/node'
@@ -20,6 +21,7 @@ import {
 	useSearchParams,
 } from '@remix-run/react'
 import {capitalCase} from 'change-case'
+import intelTelInputStylesheet from 'intl-tel-input/build/css/intlTelInput.css?url'
 import {
 	createSerializer,
 	parseAsBoolean,
@@ -95,6 +97,15 @@ export const ContactsActionSchema = z.object({
 	intent: z.literal(TOGGLE_COLUMN_INTENT),
 	columns: z.array(z.string()),
 })
+
+export const links: LinksFunction = () => {
+	return [
+		{
+			rel: 'stylesheet',
+			href: intelTelInputStylesheet,
+		},
+	]
+}
 
 export const meta: MetaFunction<typeof loader> = ({matches}) => {
 	const parentMeta = matches

@@ -23,7 +23,6 @@ import {
 } from '@prisma/client'
 import {type ActionFunctionArgs} from '@remix-run/node'
 import {Link, data, useFetcher, useLocation, useParams} from '@remix-run/react'
-import {ParseError, parsePhoneNumber} from 'libphonenumber-js/min'
 import {AnimatePresence, motion} from 'motion/react'
 import {parseAsInteger, useQueryState} from 'nuqs'
 import {useCallback, useEffect, useState} from 'react'
@@ -57,7 +56,6 @@ import {useHydrated} from '~/hooks/use-hydrated'
 import {PROD_DOMAIN} from '~/root'
 import {type LoaderReturnType as LoaderReturnTypeGuest} from '~/routes/events+/$id+/guests+/$guestId+'
 import {upsertCommunicationTask} from '~/tasks/upsert_communication_task'
-import {captureError} from '~/utils/appsignal.client'
 import {setAppsignalError} from '~/utils/appsignal.server'
 import {requireUser} from '~/utils/auth.server'
 import {EmailSchema, NameSchema} from '~/utils/auth_schemas'
@@ -76,6 +74,7 @@ import {validatePostRequest} from '~/utils/forms.server'
 import {
 	cn,
 	formatDateString,
+	getParsedPhoneNumber,
 	getReferrerRoute,
 	isFieldHidden,
 	isObjectEmpty,
@@ -127,21 +126,6 @@ export type EditableContact = Omit<
 	>
 }
 
-function getParsedPhoneNumber(phone?: string | null) {
-	if (!phone) return null
-
-	try {
-		return parsePhoneNumber(phone)
-	} catch (error) {
-		captureError(error)
-		if (error instanceof ParseError) {
-			return null
-		}
-
-		throw error
-	}
-}
-
 export const action = serverOnly$(async function ({
 	request,
 	params,
@@ -153,6 +137,7 @@ export const action = serverOnly$(async function ({
 	try {
 		const submission = await parseWithZod(formData, {
 			schema: ContactFormSchema.transform(async (data, ctx) => {
+				console.log(data)
 				const event = data.eventId
 					? await prisma.event.findUnique({
 							where: {id: data.eventId, clientId: client.id},
@@ -189,7 +174,6 @@ export const action = serverOnly$(async function ({
 								instagramHandle: true,
 							},
 						})
-				console.log(data)
 				if (
 					data.phone &&
 					data.phone_full &&
@@ -236,6 +220,20 @@ export const action = serverOnly$(async function ({
 										'possibleValues',
 									],
 									message: 'Select fields require at least one possible value.',
+									code: z.ZodIssueCode.custom,
+								})
+								return z.NEVER
+							}
+							break
+						}
+						case CustomFieldDataType.PHONE: {
+							if (
+								!customFieldData.value_full ||
+								!isValidPhoneNumber(customFieldData.value_full)
+							) {
+								ctx.addIssue({
+									path: ['customFields', index, 'customField', 'value'],
+									message: 'Invalid phone number',
 									code: z.ZodIssueCode.custom,
 								})
 								return z.NEVER
@@ -634,10 +632,6 @@ export function ContactForm({
 			})
 		}
 	}, [form])
-
-	useEffect(() => {
-		console.log(phone)
-	}, [phone])
 
 	return (
 		<>

@@ -39,6 +39,15 @@ textarea {
 	scrollbar-width: none;
 }
 
+.iti__search-input {
+	@apply focus:border-primary focus:ring-primary;
+}
+
+.iti__selected-country,
+.iti__country-container {
+	@apply focus:!border-primary focus:!ring-primary focus-visible:border-primary focus-visible:ring-primary;
+}
+
 @supports (height: 100dvh) {
 	.height-85 {
 		height: 85dvh;
