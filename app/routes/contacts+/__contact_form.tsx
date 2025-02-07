@@ -52,7 +52,6 @@ import {INPUT_CLASSNAMES} from '~/components/ui/input'
 import {Label} from '~/components/ui/label'
 import {ResponsiveSheetFooter} from '~/components/ui/responsive-sheet'
 import {Separator} from '~/components/ui/separator'
-import {Skeleton} from '~/components/ui/skeleton'
 import {Switch} from '~/components/ui/switch'
 import {useHydrated} from '~/hooks/use-hydrated'
 import {PROD_DOMAIN} from '~/root'
@@ -567,30 +566,6 @@ export function ContactForm({
 
 	const [fieldsAutoFilledCount, setFieldsAutoFilledCount] = useState(0)
 
-	useEffect(() => {
-		const listener = (e: Event) => {
-			const target = e.target as HTMLInputElement | HTMLTextAreaElement
-			if (target.classList.contains('animate-border-pulse-green')) {
-				target.classList.remove('border', 'animate-border-pulse-green')
-				setFieldsAutoFilledCount(count => Math.max(count - 1, 0))
-			}
-		}
-
-		const inputs = document.querySelectorAll(
-			`#${form.id} input, #${form.id} textarea`,
-		)
-
-		inputs.forEach(i => {
-			i.addEventListener('change', listener)
-		})
-
-		return () => {
-			inputs.forEach(i => {
-				i.removeEventListener('change', listener)
-			})
-		}
-	}, [form])
-
 	const populateFormFromMatches = useCallback(
 		(matches: ParseTextMatch[]) => {
 			let localFieldAutoFilledCount = fieldsAutoFilledCount
@@ -635,6 +610,30 @@ export function ContactForm({
 		},
 		[customFieldsFieldList, fields, fieldsAutoFilledCount, phoneField],
 	)
+
+	useEffect(() => {
+		const listener = (e: Event) => {
+			const target = e.target as HTMLInputElement | HTMLTextAreaElement
+			if (target.classList.contains('animate-border-pulse-green')) {
+				target.classList.remove('border', 'animate-border-pulse-green')
+				setFieldsAutoFilledCount(count => Math.max(count - 1, 0))
+			}
+		}
+
+		const inputs = document.querySelectorAll(
+			`#${form.id} input, #${form.id} textarea`,
+		)
+
+		inputs.forEach(i => {
+			i.addEventListener('change', listener)
+		})
+
+		return () => {
+			inputs.forEach(i => {
+				i.removeEventListener('change', listener)
+			})
+		}
+	}, [form])
 
 	return (
 		<>
@@ -848,7 +847,11 @@ export function ContactForm({
 											}}
 										/>
 									) : (
-										<Skeleton className="w-full h-10" />
+										<input
+											{...getInputProps(fields.phone, {type: 'text'})}
+											className={cn(INPUT_CLASSNAMES, 'w-full')}
+											disabled
+										/>
 									)}
 								</div>
 								<InputErrorWrapper>
