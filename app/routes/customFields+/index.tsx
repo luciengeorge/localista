@@ -27,7 +27,6 @@ export async function action({request}: ActionFunctionArgs) {
 
 	const submission = await parseWithZod(formData, {
 		schema: NewCustomFieldSchema.transform(async (data, ctx) => {
-			console.log(data)
 			const customFieldData = data.customFieldData
 			const label = capitalCase(data.name.trim())
 			const name = camelCase(label)
@@ -129,7 +128,6 @@ export async function action({request}: ActionFunctionArgs) {
 	})
 
 	if (submission.status !== 'success') {
-		console.log(submission.reply())
 		return data(
 			{
 				status: 'error',

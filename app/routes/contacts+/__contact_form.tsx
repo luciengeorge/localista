@@ -137,7 +137,6 @@ export const action = serverOnly$(async function ({
 	try {
 		const submission = await parseWithZod(formData, {
 			schema: ContactFormSchema.transform(async (data, ctx) => {
-				console.log(data)
 				const event = data.eventId
 					? await prisma.event.findUnique({
 							where: {id: data.eventId, clientId: client.id},
@@ -274,7 +273,6 @@ export const action = serverOnly$(async function ({
 		})
 
 		if (submission.status !== 'success') {
-			console.log(submission.reply())
 			return await getData({
 				status: 'error',
 				statusCode: 400,
