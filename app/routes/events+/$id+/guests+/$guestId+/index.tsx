@@ -261,6 +261,7 @@ export default function GuestPane() {
 	const [tab] = useQueryState('tab', {defaultValue: TabsSchema.Values.invited})
 	const [query] = useQueryState('q')
 	const navigate = useNavigate()
+
 	const [existingForm, setExistingForm] = useState<MiniGuestFormType | null>(
 		null,
 	)

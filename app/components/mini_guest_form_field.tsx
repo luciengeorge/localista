@@ -2,17 +2,20 @@ import {useForm} from '@conform-to/react'
 import {getZodConstraint} from '@conform-to/zod'
 import {type CustomFieldDataType} from '@prisma/client'
 import {capitalCase} from 'change-case'
+import IntlTelInput from 'intl-tel-input/react'
 import {useCallback, useEffect, useRef, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {useDebouncedCallback} from 'use-debounce'
 import {z} from 'zod'
 import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
+import {useHydrated} from '~/hooks/use-hydrated'
 import {type action as submitMiniGuestFormFieldAction} from '~/routes/api+/mini_guest_forms+/$id.submit_field'
 import {getCustomFieldInputType} from '~/utils/custom_field/custom_field'
 import {CustomFieldFormFieldSchema} from '~/utils/custom_field/schema'
+import {cn} from '~/utils/misc'
 import {ContactCustomFieldFieldset} from './contact_custom_field_fieldset'
 import {CalendarField, ErrorList, Field} from './forms'
-import {PhoneInput} from './phone_input'
+import {INPUT_CLASSNAMES} from './ui/input'
 import {Label} from './ui/label'
 
 interface MiniGuestFormFieldProps {
@@ -33,7 +36,7 @@ export function MiniGuestFormField({
 	reload,
 }: MiniGuestFormFieldProps) {
 	const [isFirstRender, setIsFirstRender] = useState(true)
-
+	const isHydrated = useHydrated()
 	function getFieldType(
 		name: string,
 		customType?: CustomFieldDataType,
@@ -152,13 +155,49 @@ export function MiniGuestFormField({
 							<div className="min-h-7">
 								<Label htmlFor={name}>{capitalCase(name)}</Label>
 							</div>
-							<PhoneInput
-								name={name}
-								value={value as string | undefined}
-								onChange={setValue}
-								placeholder="+1 (702) 123-4567"
-								loading={editSubmitQueued}
-							/>
+							<div className="mt-2 [&>.iti]:w-full">
+								{isHydrated ? (
+									<IntlTelInput
+										initialValue={value as string}
+										inputProps={{
+											name,
+											className: cn(INPUT_CLASSNAMES, 'w-full'),
+											// onChange: e => setValue(e.target.value),
+										}}
+										onChangeNumber={setValue}
+										initOptions={{
+											nationalMode: true,
+											initialCountry: 'auto',
+											formatOnDisplay: true,
+											formatAsYouType: true,
+											hiddenInput: _telInputName => ({
+												phone: `${name}_full`,
+											}),
+											loadUtils: () =>
+												// @ts-expect-error
+												import('intl-tel-input/build/js/utils.js'),
+											geoIpLookup: (success, failure) => {
+												fetch('https://ipapi.co/json')
+													.then(resp => resp.json())
+													.then(json => {
+														success(json.country_code)
+													})
+													.catch(failure)
+											},
+										}}
+									/>
+								) : (
+									<>
+										<input
+											id={name}
+											title={capitalCase(name)}
+											name={name}
+											className={cn(INPUT_CLASSNAMES, 'w-full')}
+											disabled
+										/>
+									</>
+								)}
+							</div>
 						</div>
 					) : fieldType === 'date' ? (
 						<CalendarField

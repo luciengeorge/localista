@@ -23,14 +23,14 @@ import {
 } from '@prisma/client'
 import {type ActionFunctionArgs} from '@remix-run/node'
 import {Link, data, useFetcher, useLocation, useParams} from '@remix-run/react'
-import {ParseError, parsePhoneNumber} from 'libphonenumber-js/min'
 import {AnimatePresence, motion} from 'motion/react'
 import {parseAsInteger, useQueryState} from 'nuqs'
-import {useEffect, useState} from 'react'
+import {useCallback, useEffect, useState} from 'react'
 import {isValidPhoneNumber} from 'react-phone-number-input'
 import 'react-phone-number-input/style.css'
 import {useSpinDelay} from 'spin-delay'
 
+import IntlTelInput from 'intl-tel-input/react'
 import pluralize from 'pluralize'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
@@ -44,18 +44,18 @@ import {
 import {ErrorList, Field, TextareaField} from '~/components/forms'
 import {GuestPlusOneForm} from '~/components/guest_plus_one_form'
 import {InputErrorWrapper} from '~/components/input_error_wrapper'
-import {PhoneInput} from '~/components/phone_input'
 import RatingInput from '~/components/rating_input'
 import {Spinner} from '~/components/spinner'
 import {Button} from '~/components/ui/button'
+import {INPUT_CLASSNAMES} from '~/components/ui/input'
 import {Label} from '~/components/ui/label'
 import {ResponsiveSheetFooter} from '~/components/ui/responsive-sheet'
 import {Separator} from '~/components/ui/separator'
 import {Switch} from '~/components/ui/switch'
+import {useHydrated} from '~/hooks/use-hydrated'
 import {PROD_DOMAIN} from '~/root'
 import {type LoaderReturnType as LoaderReturnTypeGuest} from '~/routes/events+/$id+/guests+/$guestId+'
 import {upsertCommunicationTask} from '~/tasks/upsert_communication_task'
-import {captureError} from '~/utils/appsignal.client'
 import {setAppsignalError} from '~/utils/appsignal.server'
 import {requireUser} from '~/utils/auth.server'
 import {EmailSchema, NameSchema} from '~/utils/auth_schemas'
@@ -74,6 +74,7 @@ import {validatePostRequest} from '~/utils/forms.server'
 import {
 	cn,
 	formatDateString,
+	getParsedPhoneNumber,
 	getReferrerRoute,
 	isFieldHidden,
 	isObjectEmpty,
@@ -97,6 +98,7 @@ export const ContactFormSchema = z.object({
 	rating: z.number().optional(),
 	customFields: z.array(CustomFieldFormFieldSchema),
 	eventId: z.string().optional(),
+	phone_full: z.string().optional(),
 	checkIn: z
 		.string()
 		.optional()
@@ -122,21 +124,6 @@ export type EditableContact = Omit<
 	contactCustomFields: Array<
 		Pick<ContactCustomField, 'id' | 'data' | 'contactId' | 'customFieldId'>
 	>
-}
-
-function getParsedPhoneNumber(phone?: string | null) {
-	if (!phone) return null
-
-	try {
-		return parsePhoneNumber(phone)
-	} catch (error) {
-		captureError(error)
-		if (error instanceof ParseError) {
-			return null
-		}
-
-		throw error
-	}
 }
 
 export const action = serverOnly$(async function ({
@@ -186,7 +173,11 @@ export const action = serverOnly$(async function ({
 								instagramHandle: true,
 							},
 						})
-				if (data.phone && !isValidPhoneNumber(data.phone)) {
+				if (
+					data.phone &&
+					data.phone_full &&
+					!isValidPhoneNumber(data.phone_full)
+				) {
 					ctx.addIssue({
 						path: ['phone'],
 						message: 'Invalid phone number',
@@ -234,11 +225,27 @@ export const action = serverOnly$(async function ({
 							}
 							break
 						}
+						case CustomFieldDataType.PHONE: {
+							if (
+								customFieldData.value &&
+								(!customFieldData.value_full ||
+									!isValidPhoneNumber(customFieldData.value_full))
+							) {
+								ctx.addIssue({
+									path: ['customFields', index, 'customField', 'value'],
+									message: 'Invalid phone number',
+									code: z.ZodIssueCode.custom,
+								})
+								return z.NEVER
+							}
+							break
+						}
 					}
 				})
 
 				return {
 					...data,
+					phone: data.phone_full,
 					event,
 					description: data.description || '',
 					instagramHandle: data.instagramHandle?.startsWith('@')
@@ -283,6 +290,7 @@ export const action = serverOnly$(async function ({
 			event,
 			rating,
 			checkIn: shouldCheckIn,
+			phone_full,
 			...rest
 		} = submission.value
 
@@ -471,6 +479,7 @@ export function ContactForm({
 	guestListFieldInfos?: LoaderReturnTypeGuest['guestListFieldInfos']
 }) {
 	const fetcher = useFetcher<typeof action>()
+	const isHydrated = useHydrated()
 	const phone = getParsedPhoneNumber(contact?.phone)
 	const {pathname} = useLocation()
 	const isGuest = pathname.includes('guests')
@@ -555,6 +564,51 @@ export function ContactForm({
 
 	const [fieldsAutoFilledCount, setFieldsAutoFilledCount] = useState(0)
 
+	const populateFormFromMatches = useCallback(
+		(matches: ParseTextMatch[]) => {
+			let localFieldAutoFilledCount = fieldsAutoFilledCount
+			const customFieldIdLabels = customFieldsFieldList.map(cf => {
+				const fieldMeta = cf.getFieldset()
+				return {
+					id: cf.id,
+					label: fieldMeta.name.value ?? '',
+				}
+			})
+			matches.forEach(match => {
+				const fieldNameAsKey = match.fieldName as keyof typeof fields
+
+				const matchingFieldId = match.customFieldId
+					? customFieldIdLabels.find(
+							cf => cf.label.toLowerCase() === match.fieldName,
+						)?.id
+					: fields[fieldNameAsKey]?.id
+
+				if (matchingFieldId) {
+					const input = document.getElementById(
+						match.customFieldId
+							? `${matchingFieldId}.customField.value`
+							: matchingFieldId,
+					) as (HTMLInputElement | HTMLTextAreaElement) | null
+
+					if (input) {
+						if (match.fieldName === 'phone') {
+							phoneField.change(match.value)
+						} else {
+							input.value = match.value
+						}
+
+						if (!input.classList.contains('animate-border-pulse-green')) {
+							input.classList.add('border', 'animate-border-pulse-green')
+							localFieldAutoFilledCount++
+						}
+					}
+				}
+			})
+			setFieldsAutoFilledCount(localFieldAutoFilledCount)
+		},
+		[customFieldsFieldList, fields, fieldsAutoFilledCount, phoneField],
+	)
+
 	useEffect(() => {
 		const listener = (e: Event) => {
 			const target = e.target as HTMLInputElement | HTMLTextAreaElement
@@ -578,48 +632,6 @@ export function ContactForm({
 			})
 		}
 	}, [form])
-
-	function populateFormFromMatches(matches: ParseTextMatch[]) {
-		let localFieldAutoFilledCount = fieldsAutoFilledCount
-		const customFieldIdLabels = customFieldsFieldList.map(cf => {
-			const fieldMeta = cf.getFieldset()
-			return {
-				id: cf.id,
-				label: fieldMeta.name.value ?? '',
-			}
-		})
-		matches.forEach(match => {
-			const fieldNameAsKey = match.fieldName as keyof typeof fields
-
-			const matchingFieldId = match.customFieldId
-				? customFieldIdLabels.find(
-						cf => cf.label.toLowerCase() === match.fieldName,
-					)?.id
-				: fields[fieldNameAsKey]?.id
-
-			if (matchingFieldId) {
-				const input = document.getElementById(
-					match.customFieldId
-						? `${matchingFieldId}.customField.value`
-						: matchingFieldId,
-				) as (HTMLInputElement | HTMLTextAreaElement) | null
-
-				if (input) {
-					if (match.fieldName === 'phone') {
-						phoneField.change(match.value)
-					} else {
-						input.value = match.value
-					}
-
-					if (!input.classList.contains('animate-border-pulse-green')) {
-						input.classList.add('border', 'animate-border-pulse-green')
-						localFieldAutoFilledCount++
-					}
-				}
-			}
-		})
-		setFieldsAutoFilledCount(localFieldAutoFilledCount)
-	}
 
 	return (
 		<>
@@ -701,7 +713,7 @@ export function ContactForm({
 						</div>
 					</div>
 				)} */}
-				{guestId ? <GuestPlusOneForm /> : null}
+				{guestId ? <GuestPlusOneForm guestId={guestId} /> : null}
 				<ContactTextScanner onMatches={populateFormFromMatches} />
 				{fieldsAutoFilledCount > 0 ? (
 					<p className="text-sm">
@@ -719,11 +731,19 @@ export function ContactForm({
 					contact?.id ? `/api/contacts/${contact.id}/edit` : '/api/contacts/new'
 				}
 				{...getFormProps(form)}
-				className="flex flex-col grow overflow-y-auto"
+				className={cn(
+					'flex flex-col grow',
+					minimal ? 'overflow-visible' : 'overflow-y-auto',
+				)}
 			>
 				<AuthenticityTokenInput />
 				<HoneypotInputs />
-				<div className="grow overflow-y-auto px-1">
+				<div
+					className={cn(
+						'grow px-1',
+						minimal ? 'overflow-visible' : 'overflow-y-auto',
+					)}
+				>
 					<input
 						{...getInputProps(fields.preferredCommunicationChannel, {
 							type: 'hidden',
@@ -795,13 +815,43 @@ export function ContactForm({
 								<div className="min-h-7">
 									<Label htmlFor={fields.phone.id}>Phone</Label>
 								</div>
-								<PhoneInput
-									{...getInputProps(fields.phone, {type: 'text'})}
-									onChange={phoneField.change}
-									value={phone?.number}
-									placeholder="+1 (702) 123-4567"
-									className="mt-2"
-								/>
+								<div className="mt-2 [&>.iti]:w-full">
+									{isHydrated ? (
+										<IntlTelInput
+											initialValue={phone?.number}
+											inputProps={{
+												...getInputProps(fields.phone, {type: 'text'}),
+												className: cn(INPUT_CLASSNAMES, 'w-full'),
+											}}
+											initOptions={{
+												nationalMode: true,
+												initialCountry: phone?.country || 'auto',
+												formatOnDisplay: true,
+												formatAsYouType: true,
+												hiddenInput: _telInputName => ({
+													phone: 'phone_full',
+												}),
+												loadUtils: () =>
+													// @ts-expect-error
+													import('intl-tel-input/build/js/utils.js'),
+												geoIpLookup: (success, failure) => {
+													fetch('https://ipapi.co/json')
+														.then(resp => resp.json())
+														.then(json => {
+															success(json.country_code)
+														})
+														.catch(failure)
+												},
+											}}
+										/>
+									) : (
+										<input
+											{...getInputProps(fields.phone, {type: 'text'})}
+											className={cn(INPUT_CLASSNAMES, 'w-full')}
+											disabled
+										/>
+									)}
+								</div>
 								<InputErrorWrapper>
 									<ErrorList errors={fields.phone.errors} />
 								</InputErrorWrapper>

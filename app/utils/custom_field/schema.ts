@@ -41,9 +41,13 @@ export const CustomFieldFormDataSchema = z.union(
 		z.object({
 			datatype: z
 				.literal(CustomFieldDataType.TEXT)
-				.or(z.literal(CustomFieldDataType.TEXTLARGE))
-				.or(z.literal(CustomFieldDataType.PHONE)),
+				.or(z.literal(CustomFieldDataType.TEXTLARGE)),
 			value: z.string().optional(),
+		}),
+		z.object({
+			datatype: z.literal(CustomFieldDataType.PHONE),
+			value: z.string().optional(),
+			value_full: z.string().optional(),
 		}),
 		z.object({
 			datatype: z.literal(CustomFieldDataType.BOOLEAN),

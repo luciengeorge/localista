@@ -215,6 +215,10 @@ export function mapCustomFieldData(
 				value: data.value,
 				possibleValues: data.possibleValues,
 			}
+		case CustomFieldDataType.PHONE:
+			return {
+				value: data.value_full,
+			}
 		default:
 			return {
 				value: data.value,
@@ -231,7 +235,7 @@ export function getCustomFieldTypeDecoratorProps(type: CustomFieldDataType) {
 		case CustomFieldDataType.EMAIL:
 			return {label: 'Email', className: 'bg-blue-200 text-blue-800'}
 		case CustomFieldDataType.MONEY:
-			return {label: 'Currency', className: 'bg-green-200 text-green-800'}
+			return {label: 'Money', className: 'bg-green-200 text-green-800'}
 		case CustomFieldDataType.NUMBER:
 			return {label: 'Numeric', className: 'bg-purple-200 text-purple-800'}
 		case CustomFieldDataType.PHONE:

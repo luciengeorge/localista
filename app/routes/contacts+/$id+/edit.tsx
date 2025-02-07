@@ -1,7 +1,12 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
+import {
+	type LinksFunction,
+	type LoaderFunctionArgs,
+	type MetaFunction,
+} from '@remix-run/node'
 import {useLoaderData, useRouteLoaderData} from '@remix-run/react'
 import {capitalCase} from 'change-case'
+import intelTelInputStylesheet from 'intl-tel-input/build/css/intlTelInput.css?url'
 import {ContactAvatar} from '~/components/contact_avatar'
 import {buttonVariants} from '~/components/ui/button'
 import {Link} from '~/components/ui/link'
@@ -19,6 +24,14 @@ export const handle = {
 	breadcrumb: 'edit',
 }
 
+export const links: LinksFunction = () => {
+	return [
+		{
+			rel: 'stylesheet',
+			href: intelTelInputStylesheet,
+		},
+	]
+}
 export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 	const parentMeta = matches
 		.flatMap(match => (match.id === 'root' ? (match.meta ?? []) : []))

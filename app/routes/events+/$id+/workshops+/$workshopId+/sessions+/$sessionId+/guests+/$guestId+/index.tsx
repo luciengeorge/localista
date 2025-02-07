@@ -11,6 +11,7 @@ import {
 	useFetcher,
 	useLoaderData,
 	useNavigate,
+	useNavigation,
 } from '@remix-run/react'
 import {useQueryState} from 'nuqs'
 import * as QrCode from 'qrcode'
@@ -213,6 +214,7 @@ export default function GuestDetails() {
 	const [tab] = useQueryState('tab', {defaultValue: TabsSchema.Values.invited})
 	const [query] = useQueryState('q')
 	const navigate = useNavigate()
+	const navigation = useNavigation()
 	const [existingForm, setExistingForm] = useState<MiniGuestFormType | null>(
 		null,
 	)
@@ -247,28 +249,36 @@ export default function GuestDetails() {
 			defaultValue="about"
 			className="mx-auto flex flex-col w-full h-full grow overflow-hidden"
 		>
-			<ResponsiveSheetHeader className="flex items-center gap-x-2">
-				<div className="flex items-center gap-x-2 justify-between w-full">
-					<div className="flex items-center gap-x-2">
-						<ContactAvatar contact={contact} className="size-12" />
+			<ResponsiveSheetHeader className="items-center gap-x-2 mt-4 !px-0">
+				<div className="flex md:flex-col items-center gap-x-2 justify-between w-full">
+					<div className="flex items-center gap-x-2 md:flex-col">
+						<ContactAvatar contact={contact} className="size-12 border" />
 						<ResponsiveSheetTitle className="text-left">
 							{`${contact.firstName} ${contact.lastName}`}
 						</ResponsiveSheetTitle>
 					</div>
-					<div className="flex items-center gap-x-2 justify-between">
-						<Link
-							to={`/events/${guest.eventId}/workshops/${session.workshopId}/sessions/${session.id}/guests/${guest.id}/edit${serialize(
-								{
-									q: query,
-								},
-							)}`}
-							className={cn(
-								buttonVariants({variant: 'default'}),
-								'order-1 md:order-2',
-							)}
-						>
-							Edit
-						</Link>
+					<div className="flex md:flex-col items-center gap-x-2">
+						{navigation.state !== 'idle' ? (
+							<Button variant="default" disabled>
+								Edit
+							</Button>
+						) : (
+							<Link
+								to={`/events/${guest.eventId}/workshops/${session.workshopId}/sessions/${session.id}/guests/${guest.id}/edit${serialize(
+									{
+										detailsTab: currentTab,
+										tab,
+										q: query,
+									},
+								)}`}
+								className={cn(
+									buttonVariants({variant: 'default'}),
+									'order-1 md:order-2',
+								)}
+							>
+								Edit
+							</Link>
+						)}
 					</div>
 				</div>
 			</ResponsiveSheetHeader>
@@ -359,7 +369,7 @@ export default function GuestDetails() {
 				}}
 			/>
 			{!currentTab || currentTab === 'about' ? (
-				<ResponsiveSheetFooter className="pb-0 !flex-col gap-y-2">
+				<ResponsiveSheetFooter className="pb-0 !flex-col gap-y-2 pt-3">
 					<Button
 						variant={isAttending ? 'success' : 'primary'}
 						type="button"

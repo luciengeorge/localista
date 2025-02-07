@@ -8,24 +8,28 @@ import {
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {ColumnInsertIcon, PlusSignCircleIcon} from '@hugeicons/react'
 import {CustomFieldDataType} from '@prisma/client'
-import {useCallback, useRef} from 'react'
+import {useFetcher} from '@remix-run/react'
+import IntlTelInput from 'intl-tel-input/react'
+import {useCallback, useEffect} from 'react'
+import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
+import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
 import {match} from 'ts-pattern'
-import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
+import {useHydrated} from '~/hooks/use-hydrated'
 import {type action as customFieldAction} from '~/routes/customFields+/index'
 import {NewCustomFieldSchema} from '~/utils/custom_field/schema'
-import {currencies, useIsPending} from '~/utils/misc'
+import {cn, currencies, getParsedPhoneNumber} from '~/utils/misc'
 import {
 	getCustomFieldInputType,
 	getCustomFieldTypeDecoratorProps,
 } from '../utils/custom_field/custom_field'
-import {ComboboxField, ErrorList, Field, Form} from './forms'
+import {ComboboxField, ErrorList, Field} from './forms'
 import {InputErrorWrapper} from './input_error_wrapper'
-import {PhoneInput} from './phone_input'
 import {PossibleValuesFieldset} from './possible_values_fieldset'
 import {Spinner} from './spinner'
 import {Button} from './ui/button'
 import ComboBoxInput, {type ComboBoxOption} from './ui/combobox_input'
+import {INPUT_CLASSNAMES} from './ui/input'
 import {Label} from './ui/label'
 import {
 	ResponsiveDialog,
@@ -44,8 +48,8 @@ export function CustomFieldFormDialog({
 	setOpen: React.Dispatch<React.SetStateAction<boolean>>
 	onCancelSubmit?: (newCustomFieldId?: string) => void
 }) {
-	const formRef = useRef<HTMLFormElement>(null)
-	const fetcher = useAsyncFetcher<typeof customFieldAction>()
+	const isHydrated = useHydrated()
+	const fetcher = useFetcher<typeof customFieldAction>()
 	const [form, fields] = useForm({
 		constraint: getZodConstraint(NewCustomFieldSchema),
 		lastResult: fetcher?.data?.result,
@@ -76,7 +80,7 @@ export function CustomFieldFormDialog({
 				' px-2 py-px rounded-sm',
 		}),
 	)
-	const isPending = useIsPending()
+	const isPending = fetcher.state !== 'idle'
 	const isLoading = useSpinDelay(isPending)
 	const defaultDataInputType = getCustomFieldInputType(
 		datatypeField.value as CustomFieldDataType,
@@ -89,16 +93,12 @@ export function CustomFieldFormDialog({
 		[datatypeField, fieldsetDatatype],
 	)
 
-	async function submit(e: React.MouseEvent<HTMLButtonElement>) {
-		e.preventDefault()
-		const data = await fetcher.submit(formRef.current)
-		if (fetcher.state === 'idle' && formRef.current) {
-			if (data?.status === 'success') {
-				setOpen(false)
-				onCancelSubmit?.(data?.customFieldId)
-			}
+	useEffect(() => {
+		if (fetcher.state === 'idle' && fetcher.data?.status === 'success') {
+			setOpen(false)
+			fetcher.submit('/api/fetcher/reset')
 		}
-	}
+	}, [fetcher, setOpen])
 
 	return (
 		<ResponsiveDialog open={open} onOpenChange={setOpen}>
@@ -121,12 +121,13 @@ export function CustomFieldFormDialog({
 						</ResponsiveDialogHeader>
 					</div>
 				</div>
-				<Form
+				<fetcher.Form
 					{...getFormProps(form)}
-					ref={formRef}
 					method="POST"
 					action="/customFields"
 				>
+					<AuthenticityTokenInput />
+					<HoneypotInputs />
 					<Field
 						inputProps={{...getInputProps(fields.name, {type: 'text'})}}
 						labelProps={{children: 'Name', htmlFor: fields.name.id}}
@@ -139,10 +140,8 @@ export function CustomFieldFormDialog({
 						onValueChange={onDataTypeChange}
 						options={availableTypesAsComboboxOptions}
 						hideLabel
+						errors={fields.datatype.errors}
 					/>
-					<InputErrorWrapper>
-						<ErrorList errors={fields.datatype.errors} />
-					</InputErrorWrapper>
 					<fieldset {...getFieldsetProps(fields.customFieldData)}>
 						{match(datatypeField.value)
 							.with(
@@ -194,23 +193,59 @@ export function CustomFieldFormDialog({
 									</>
 								),
 							)
-							.with(CustomFieldDataType.PHONE, () => (
-								<div>
-									<Label htmlFor={customFieldFieldset.value.id}>Phone</Label>
-									<PhoneInput
-										{...getInputProps(customFieldFieldset.value, {
-											type: 'text',
-										})}
-										onChange={defaultDataField.change}
-										defaultValue={defaultDataField.value}
-										placeholder="+1 (702) 123-4567"
-										className="mt-2"
-									/>
-									<InputErrorWrapper>
-										<ErrorList errors={customFieldFieldset.value.errors} />
-									</InputErrorWrapper>
-								</div>
-							))
+							.with(CustomFieldDataType.PHONE, () => {
+								const phone = getParsedPhoneNumber(defaultDataField.value)
+								const inputProps = getInputProps(customFieldFieldset.value, {
+									type: 'text',
+								})
+								return (
+									<div className="w-full">
+										<Label htmlFor={customFieldFieldset.value.id}>
+											Default Value (optional)
+										</Label>
+										<div className="mt-2 [&>.iti]:w-full">
+											{isHydrated ? (
+												<IntlTelInput
+													initialValue={phone?.number}
+													inputProps={{
+														...inputProps,
+														className: cn(INPUT_CLASSNAMES, 'w-full'),
+													}}
+													initOptions={{
+														nationalMode: true,
+														initialCountry: phone?.country || 'auto',
+														formatOnDisplay: true,
+														formatAsYouType: true,
+														hiddenInput: _telInputName => ({
+															phone: `${inputProps.name}_full`,
+														}),
+														loadUtils: () =>
+															// @ts-expect-error
+															import('intl-tel-input/build/js/utils.js'),
+														geoIpLookup: (success, failure) => {
+															fetch('https://ipapi.co/json')
+																.then(resp => resp.json())
+																.then(json => {
+																	success(json.country_code)
+																})
+																.catch(failure)
+														},
+													}}
+												/>
+											) : (
+												<input
+													{...inputProps}
+													className={cn(INPUT_CLASSNAMES, 'w-full')}
+													disabled
+												/>
+											)}
+										</div>
+										<InputErrorWrapper>
+											<ErrorList errors={customFieldFieldset.value.errors} />
+										</InputErrorWrapper>
+									</div>
+								)
+							})
 							.with(CustomFieldDataType.MONEY, () => (
 								<>
 									<div className="grid grid-cols-2 gap-3">
@@ -280,11 +315,11 @@ export function CustomFieldFormDialog({
 						>
 							Cancel
 						</Button>
-						<Button onClick={submit} disabled={isPending}>
+						<Button disabled={isPending}>
 							<span>Add </span> <Spinner active={isLoading} />
 						</Button>
 					</div>
-				</Form>
+				</fetcher.Form>
 			</ResponsiveDialogContent>
 		</ResponsiveDialog>
 	)

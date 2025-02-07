@@ -13,6 +13,7 @@ import {
 import {Channel, ReviewStatus} from '@prisma/client'
 import {
 	type ActionFunctionArgs,
+	type LinksFunction,
 	type LoaderFunctionArgs,
 	type MetaFunction,
 } from '@remix-run/node'
@@ -27,6 +28,7 @@ import {
 	useNavigate,
 } from '@remix-run/react'
 import {capitalCase} from 'change-case'
+import intelTelInputStylesheet from 'intl-tel-input/build/css/intlTelInput.css?url'
 import {LayoutGridIcon} from 'lucide-react'
 import {
 	createSerializer,
@@ -127,6 +129,15 @@ export const handle = {
 			label: 'manage communication',
 		},
 	],
+}
+
+export const links: LinksFunction = () => {
+	return [
+		{
+			rel: 'stylesheet',
+			href: intelTelInputStylesheet,
+		},
+	]
 }
 
 export const meta: MetaFunction<typeof loader> = ({matches, data}) => {

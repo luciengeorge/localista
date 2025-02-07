@@ -7,6 +7,7 @@ import {
 	redirect,
 } from '@remix-run/node'
 import {camelCase, capitalCase} from 'change-case'
+import {isValidPhoneNumber} from 'react-phone-number-input'
 import {z} from 'zod'
 import {requireUser} from '~/utils/auth.server'
 import {createToastHeaders} from '~/utils/cookies/toast.server'
@@ -50,7 +51,7 @@ export async function action({request}: ActionFunctionArgs) {
 				case CustomFieldDataType.MONEY: {
 					if (customFieldData.value && !customFieldData.currency) {
 						ctx.addIssue({
-							path: ['customField', 'currency'],
+							path: ['customFieldData', 'currency'],
 							message: 'Currency is required for money fields.',
 							code: z.ZodIssueCode.custom,
 						})
@@ -62,7 +63,7 @@ export async function action({request}: ActionFunctionArgs) {
 						customFieldData.currency
 					) {
 						ctx.addIssue({
-							path: ['customField', 'value'],
+							path: ['customFieldData', 'value'],
 							message: 'Default value is required for money fields.',
 							code: z.ZodIssueCode.custom,
 						})
@@ -76,7 +77,7 @@ export async function action({request}: ActionFunctionArgs) {
 						customFieldData.possibleValues.length < 1
 					) {
 						ctx.addIssue({
-							path: ['customField', 'possibleValues'],
+							path: ['customFieldData', 'possibleValues'],
 							message: 'Select fields require at least one possible value.',
 							code: z.ZodIssueCode.custom,
 						})
@@ -89,13 +90,27 @@ export async function action({request}: ActionFunctionArgs) {
 						)
 					) {
 						ctx.addIssue({
-							path: ['customField', 'value'],
+							path: ['customFieldData', 'value'],
 							message: 'The default value must be one of the possible values.',
 							code: z.ZodIssueCode.custom,
 						})
 						return z.NEVER
 					}
 					break
+				}
+				case CustomFieldDataType.PHONE: {
+					if (
+						customFieldData.value &&
+						(!customFieldData.value_full ||
+							!isValidPhoneNumber(customFieldData.value_full))
+					) {
+						ctx.addIssue({
+							path: ['customFieldData', 'value'],
+							message: 'Invalid phone number',
+							code: z.ZodIssueCode.custom,
+						})
+						return z.NEVER
+					}
 				}
 			}
 

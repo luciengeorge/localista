@@ -136,7 +136,7 @@ export function ContactsTable({
 										className="px-0"
 										onClick={() => setCustomFieldDialogOpen(true)}
 									>
-										<span className="">Add field</span>{' '}
+										<span className="">Add Column</span>{' '}
 										<AddCircleIcon className="size-5" />
 									</Button>
 								</TableHead>

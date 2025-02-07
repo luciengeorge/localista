@@ -78,7 +78,7 @@ const SheetContent = React.forwardRef<
 				<SheetPrimitive.Close
 					{...closeProps}
 					className={cn(
-						'absolute right-4 top-4 z-50 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-secondary',
+						'absolute right-4 top-4 z-50 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 !outline-none !ring-0 disabled:pointer-events-none data-[state=open]:bg-secondary',
 						'after:absolute after:-inset-2 after:md:hidden',
 					)}
 				>
