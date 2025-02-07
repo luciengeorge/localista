@@ -133,6 +133,7 @@ app.use(
 					'https://eu.i.posthog.com/',
 					'https://appsignal-endpoint.net/collect',
 					'https://api.trigger.dev/realtime/',
+					'https://ipapi.co/json',
 				].filter(Boolean),
 				'default-src': ["'self'"],
 				'script-src': [
