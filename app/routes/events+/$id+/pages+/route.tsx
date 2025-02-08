@@ -64,6 +64,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			externalRsvpUrl: true,
 			draft: true,
 			cancelledAt: true,
+			waitlistEnabledAt: true,
 			user: {
 				select: {
 					firstName: true,
@@ -396,7 +397,8 @@ export default function ConfigBase() {
 			<EventFloatingMenu
 				eventId={event.id}
 				guestCount={event._count.guests}
-				cancelled={event.cancelledAt !== null}
+				cancelled={!!event.cancelledAt}
+				waitlistEnabled={!!event.waitlistEnabledAt}
 			/>
 
 			<EventConfigForm

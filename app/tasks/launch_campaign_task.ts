@@ -1,15 +1,15 @@
 import {ReviewStatus} from '@prisma/client'
-import {logger, task} from '@trigger.dev/sdk/v3'
+import {idempotencyKeys, logger, task} from '@trigger.dev/sdk/v3'
 import {chunk} from '~/utils/array'
 import {prisma} from '~/utils/db.server'
 import {TRIGGER_BATCH_SIZE_LIMIT} from '~/utils/trigger.server'
-import {scheduleEmailTask} from './schedule_email_task'
+import {SCHEDULE_EMAIL_TASK_ID, scheduleEmailTask} from './schedule_email_task'
 
 export const LAUNCH_CAMPAIGN_TASK_ID = 'launch-campaign'
 
 export const launchCampaignTask = task({
 	id: LAUNCH_CAMPAIGN_TASK_ID,
-	run: async ({eventId, userId}: {eventId: string; userId: string}) => {
+	run: async ({eventId}: {eventId: string}) => {
 		const event = await prisma.event.findUnique({
 			where: {id: eventId},
 			select: {
@@ -30,21 +30,9 @@ export const launchCampaignTask = task({
 			},
 		})
 
-		const user = await prisma.user.findUnique({
-			where: {id: userId},
-			select: {
-				id: true,
-			},
-		})
-
 		if (!event) {
 			logger.error('Event not found', {eventId})
 			throw new Error('Event not found')
-		}
-
-		if (!user) {
-			logger.error('User not found', {userId})
-			throw new Error('User not found')
 		}
 
 		if (event.cancelledAt) {
@@ -62,13 +50,24 @@ export const launchCampaignTask = task({
 		)
 		for (const guestChunk of guests) {
 			await scheduleEmailTask.batchTrigger(
-				guestChunk.map(guest => ({
-					payload: {
-						eventId: event.id,
-						guestId: guest.id,
-						userId: user.id,
-					},
-				})),
+				await Promise.all(
+					guestChunk.map(async guest => {
+						const idempotencyKey = await idempotencyKeys.create([
+							guest.id,
+							event.id,
+							SCHEDULE_EMAIL_TASK_ID,
+						])
+						return {
+							payload: {
+								eventId: event.id,
+								guestId: guest.id,
+							},
+							options: {
+								idempotencyKey,
+							},
+						}
+					}),
+				),
 			)
 		}
 	},

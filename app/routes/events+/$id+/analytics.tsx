@@ -88,6 +88,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			campaignSentAt: true,
 			endDate: true,
 			cancelledAt: true,
+			waitlistEnabledAt: true,
 			_count: {
 				select: {
 					guests: {
@@ -297,8 +298,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		.sort((a, b) => b.total - a.total)
 	const top3NiveauDetudes = niveauDetudesData.slice(0, 3)
 
-	const eventCancelled = !!event.cancelledAt
-
 	const eventFinished = new Date() > event.endDate
 
 	const guests = await prisma.guest.findMany({
@@ -354,7 +353,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		noShowRate,
 		rsvpedYesCount,
 		attendedNumber,
-		eventCancelled,
 		ratioCheckedInVsGoing,
 		medianTimeSpentAtEvent,
 		totalNumberOfWorkshopSessions,
@@ -383,7 +381,6 @@ export default function Analytics() {
 		noShowRate,
 		rsvpedYesCount,
 		attendedNumber,
-		eventCancelled,
 		ratioCheckedInVsGoing,
 		medianTimeSpentAtEvent,
 		totalNumberOfWorkshopSessions,
@@ -922,7 +919,8 @@ export default function Analytics() {
 			<EventFloatingMenu
 				eventId={event.id}
 				guestCount={event._count.guests}
-				cancelled={eventCancelled}
+				cancelled={!!event.cancelledAt}
+				waitlistEnabled={!!event.waitlistEnabledAt}
 			/>
 		</>
 	)

@@ -308,7 +308,6 @@ export default function SessionRoute() {
 		sessionEnded,
 		guests,
 		sessionDuration,
-		eventCancelled,
 		attendingGuests,
 	} = useLoaderData<typeof loader>()
 
@@ -701,7 +700,8 @@ export default function SessionRoute() {
 			<EventFloatingMenu
 				eventId={session.workshop.event.id}
 				guestCount={session.workshop.event._count.guests}
-				cancelled={eventCancelled}
+				cancelled={!!session.workshop.event.cancelledAt}
+				waitlistEnabled={!!session.workshop.event.waitlistEnabledAt}
 			/>
 		</>
 	)

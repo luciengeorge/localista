@@ -149,6 +149,7 @@ export default function Campaign() {
 				eventId={event.id}
 				guestCount={event._count.guests}
 				cancelled={!!event.cancelledAt}
+				waitlistEnabled={!!event.waitlistEnabledAt}
 			/>
 		</>
 	)

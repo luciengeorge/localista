@@ -1,8 +1,17 @@
-import {type Prisma, ReviewStatus, Rsvp} from '@prisma/client'
+import {
+	Channel,
+	type Prisma,
+	type PrismaClient,
+	ReviewStatus,
+	Rsvp,
+} from '@prisma/client'
+import {type DefaultArgs} from '@prisma/client/runtime/library'
 import {type z} from 'zod'
 import {TabsSchema} from '~/routes/events+/$id+/guests'
 import {ContactSchema} from '~/routes/import'
+import {upsertCommunicationTask} from '~/tasks/upsert_communication_task'
 import {prisma} from './db.server'
+import {CAMPAIGN_TEMPLATES} from './emails/schemas'
 
 export async function getGuests({
 	eventId,
@@ -291,4 +300,91 @@ export async function getGuestlistFieldInfos(eventId: string) {
 	}))
 
 	return [...baseFields, ...customFields]
+}
+
+export async function upsertGuest({
+	tx,
+	eventId,
+	contactId,
+	rating,
+	reviewedById,
+	shouldCheckIn,
+}: {
+	tx: Omit<
+		PrismaClient<Prisma.PrismaClientOptions, never, DefaultArgs>,
+		'$connect' | '$disconnect' | '$on' | '$transaction' | '$use' | '$extends'
+	>
+	eventId: string | undefined
+	contactId: string
+	rating: number | undefined
+	reviewedById: string
+	shouldCheckIn: boolean
+}) {
+	if (!eventId) return null
+
+	const guest = await tx.guest.upsert({
+		where: {
+			eventId_contactId: {
+				eventId,
+				contactId,
+			},
+		},
+		create: {
+			contactId,
+			eventId,
+			channel: Channel.EMAIL,
+			rating,
+			reviewStatus: ReviewStatus.APPROVED,
+			reviewedAt: new Date(),
+			reviewedById,
+		},
+		update: {
+			channel: Channel.EMAIL,
+			rating,
+			reviewStatus: ReviewStatus.APPROVED,
+			reviewedAt: new Date(),
+			reviewedById,
+		},
+		select: {
+			id: true,
+			eventCheckIns: {
+				select: {checkedInAt: true, checkedOutAt: true},
+			},
+		},
+	})
+	const existingCheckIn = shouldCheckIn
+		? guest.eventCheckIns.find(
+				checkIn => checkIn.checkedInAt && !checkIn.checkedOutAt,
+			)
+		: null
+	if (shouldCheckIn && !existingCheckIn) {
+		await tx.eventCheckIn.create({
+			data: {
+				guestId: guest.id,
+				eventId,
+				checkedInAt: new Date(),
+				checkedOutAt: null,
+			},
+		})
+	}
+	const eventTemplates = await tx.template.findMany({
+		where: {
+			eventId,
+			type: {in: CAMPAIGN_TEMPLATES},
+		},
+		select: {
+			id: true,
+		},
+	})
+	if (eventTemplates.length > 0) {
+		upsertCommunicationTask.batchTrigger(
+			eventTemplates.map(template => ({
+				payload: {
+					guestId: guest.id,
+					templateId: template.id,
+				},
+			})),
+		)
+	}
+	return guest.id
 }

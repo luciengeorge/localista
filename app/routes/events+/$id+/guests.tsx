@@ -821,6 +821,7 @@ export default function Guests() {
 				eventId={event.id}
 				guestCount={guests.length}
 				cancelled={!!event.cancelledAt}
+				waitlistEnabled={!!event.waitlistEnabledAt}
 			/>
 			<ResponsiveSheet
 				open={open}

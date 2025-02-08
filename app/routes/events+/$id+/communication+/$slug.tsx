@@ -189,6 +189,15 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const commTypeResult = CommTypeSchema.safeParse(commType)
 	invariantResponse(commTypeResult.success, 'Invalid commType', {status: 400})
 
+	if (
+		commTypeResult.data === CommTypeSchema.Values.automated &&
+		!event.waitlistEnabledAt
+	) {
+		throw redirect(
+			`/events/${eventId}/communication/${result.data}?commType=${CommTypeSchema.Values.campaign}`,
+		)
+	}
+
 	const tab =
 		url.searchParams.get('tab') ||
 		(commTypeResult.data === CommTypeSchema.Values.automated

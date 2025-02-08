@@ -18,7 +18,6 @@ type SendEmailTaskPayload = {
 	guestId: string
 	eventId: string
 	communicationId: string
-	userId: string
 }
 
 export const sendEmailTask = task({
@@ -26,31 +25,8 @@ export const sendEmailTask = task({
 	retry: {
 		maxAttempts: 1,
 	},
-	run: async ({
-		guestId,
-		eventId,
-		communicationId,
-		userId,
-	}: SendEmailTaskPayload) => {
+	run: async ({guestId, eventId, communicationId}: SendEmailTaskPayload) => {
 		try {
-			const user = await logger.trace('fetch-user', async function () {
-				return await prisma.user.findUnique({
-					where: {id: userId},
-					select: {
-						id: true,
-						firstName: true,
-						lastName: true,
-						emailAccount: {
-							select: {
-								email: true,
-								accountId: true,
-							},
-						},
-					},
-				})
-			})
-			if (!user) throw new Error('User not found')
-
 			const guest = await logger.trace('fetch-guest', async function (span) {
 				span.setAttribute('guest.id', guestId)
 				return await prisma.guest.findUnique({
@@ -241,7 +217,6 @@ export const sendEmailTask = task({
 					communicationId,
 					guestId,
 					eventId,
-					userId,
 				})
 
 				throw new Error(
@@ -266,7 +241,7 @@ export const sendEmailTask = task({
 				message: 'send-email task error',
 				category: 'trigger.dev/email',
 				taskId: 'send-email',
-				payload: {guestId, eventId, communicationId, userId},
+				payload: {guestId, eventId, communicationId},
 			})
 			logger.error('Error:', {error, appSignalUID})
 			throw error

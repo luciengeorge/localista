@@ -11,7 +11,6 @@ import {
 	Channel,
 	CustomFieldDataType,
 	Prisma,
-	ReviewStatus,
 	type Contact,
 	type ContactCustomField,
 	type ContactImage,
@@ -55,7 +54,6 @@ import {Switch} from '~/components/ui/switch'
 import {useHydrated} from '~/hooks/use-hydrated'
 import {PROD_DOMAIN} from '~/root'
 import {type LoaderReturnType as LoaderReturnTypeGuest} from '~/routes/events+/$id+/guests+/$guestId+'
-import {upsertCommunicationTask} from '~/tasks/upsert_communication_task'
 import {setAppsignalError} from '~/utils/appsignal.server'
 import {requireUser} from '~/utils/auth.server'
 import {EmailSchema, NameSchema} from '~/utils/auth_schemas'
@@ -69,8 +67,8 @@ import {
 } from '~/utils/custom_field/custom_field'
 import {CustomFieldFormFieldSchema} from '~/utils/custom_field/schema'
 import {prisma} from '~/utils/db.server'
-import {CAMPAIGN_TEMPLATES} from '~/utils/emails/schemas'
 import {validatePostRequest} from '~/utils/forms.server'
+import {upsertGuest} from '~/utils/guests.server'
 import {
 	cn,
 	formatDateString,
@@ -317,74 +315,15 @@ export const action = serverOnly$(async function ({
 					},
 				})
 
-				let guestId: string | null = null
-				if (contact?.id && event?.id) {
-					const guest = await tx.guest.upsert({
-						where: {
-							eventId_contactId: {
-								eventId: event.id,
-								contactId: contact.id,
-							},
-						},
-						create: {
-							contactId: contact.id,
-							eventId: event.id,
-							channel: Channel.EMAIL,
-							rating,
-							reviewStatus: ReviewStatus.APPROVED,
-							reviewedAt: new Date(),
-							reviewedById: user.id,
-						},
-						update: {
-							channel: Channel.EMAIL,
-							rating,
-							reviewStatus: ReviewStatus.APPROVED,
-							reviewedAt: new Date(),
-							reviewedById: user.id,
-						},
-						select: {
-							id: true,
-							eventCheckIns: {
-								select: {checkedInAt: true, checkedOutAt: true},
-							},
-						},
-					})
-					guestId = guest.id
-					const existingCheckIn = shouldCheckIn
-						? guest.eventCheckIns.find(
-								checkIn => checkIn.checkedInAt && !checkIn.checkedOutAt,
-							)
-						: null
-					if (shouldCheckIn && !existingCheckIn) {
-						await tx.eventCheckIn.create({
-							data: {
-								guestId: guest.id,
-								eventId: event.id,
-								checkedInAt: new Date(),
-								checkedOutAt: null,
-							},
-						})
-					}
-					const eventTemplates = await tx.template.findMany({
-						where: {
-							eventId,
-							type: {in: CAMPAIGN_TEMPLATES},
-						},
-						select: {
-							id: true,
-						},
-					})
-					if (eventTemplates.length > 0) {
-						upsertCommunicationTask.batchTrigger(
-							eventTemplates.map(template => ({
-								payload: {
-									guestId: guest.id,
-									templateId: template.id,
-								},
-							})),
-						)
-					}
-				}
+				const guestId = await upsertGuest({
+					tx,
+					eventId: event?.id,
+					contactId: contact.id,
+					rating,
+					reviewedById: user.id,
+					shouldCheckIn,
+				})
+
 				await Promise.all(
 					customFields.map(customField => {
 						return tx.contactCustomField.upsert({

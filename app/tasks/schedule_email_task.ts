@@ -1,5 +1,5 @@
 import {logger, task} from '@trigger.dev/sdk/v3'
-import {differenceInSeconds} from 'date-fns'
+import {differenceInSeconds, isBefore} from 'date-fns'
 import {computeSendAt} from '~/utils/campaign.server'
 import {upsertCommunication} from '~/utils/communication.server'
 import {prisma} from '~/utils/db.server'
@@ -9,12 +9,13 @@ import {sendEmailTask} from './send_email_task'
 type ScheduleEmailTaskPayload = {
 	guestId: string
 	eventId: string
-	userId: string
 }
 
+export const SCHEDULE_EMAIL_TASK_ID = 'schedule-email'
+
 export const scheduleEmailTask = task({
-	id: 'schedule-email',
-	run: async ({guestId, eventId, userId}: ScheduleEmailTaskPayload) => {
+	id: SCHEDULE_EMAIL_TASK_ID,
+	run: async ({guestId, eventId}: ScheduleEmailTaskPayload) => {
 		const guestCommunications = await logger.trace(
 			'count-guest-communications',
 			async function (span) {
@@ -117,12 +118,20 @@ export const scheduleEmailTask = task({
 				communicationId: communication.id,
 			})
 
+			if (sendAt && isBefore(sendAt, new Date())) {
+				logger.info('Skipping communication because it is in the past', {
+					communicationId: communication.id,
+					sendAt,
+					now: new Date(),
+				})
+				continue
+			}
+
 			if (!sendAt) {
 				await sendEmailTask.trigger({
 					guestId,
 					eventId,
 					communicationId: communication.id,
-					userId,
 				})
 			} else {
 				const result = await sendEmailTask.trigger(
@@ -130,7 +139,6 @@ export const scheduleEmailTask = task({
 						guestId,
 						eventId,
 						communicationId: communication.id,
-						userId,
 					},
 					{
 						delay: sendAt,

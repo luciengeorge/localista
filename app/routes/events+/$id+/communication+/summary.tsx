@@ -303,10 +303,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 		},
 	})
 
-	const result = await launchCampaignTask.trigger({
-		eventId,
-		userId: user.id,
-	})
+	const result = await launchCampaignTask.trigger({eventId})
 	const accessToken = await auth.createPublicToken({
 		scopes: {read: {runs: [result.id]}},
 	})

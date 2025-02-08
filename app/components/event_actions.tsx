@@ -163,18 +163,22 @@ export function EventActions() {
 											</button>
 										</AccordionTrigger>
 										<AccordionContent className="pb-0">
-											<Separator />
-											<Link
-												to={`/events/${eventId}/communication/email?commType=${CommTypeSchema.Values.automated}`}
-												prefetch="intent"
-												className={cn(
-													buttonVariants({variant: 'ghost'}),
-													'w-full justify-start hover:bg-white h-auto py-4',
-												)}
-											>
-												<RocketIcon className="size-6" /> Manage automated
-												templates
-											</Link>
+											{event.waitlistEnabledAt ? (
+												<>
+													<Separator />
+													<Link
+														to={`/events/${eventId}/communication/email?commType=${CommTypeSchema.Values.automated}`}
+														prefetch="intent"
+														className={cn(
+															buttonVariants({variant: 'ghost'}),
+															'w-full justify-start hover:bg-white h-auto py-4',
+														)}
+													>
+														<RocketIcon className="size-6" /> Manage automated
+														templates
+													</Link>
+												</>
+											) : null}
 											<Separator />
 											<Link
 												to={`/events/${eventId}/communication/email?commType=${CommTypeSchema.Values.campaign}`}

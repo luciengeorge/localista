@@ -31,11 +31,13 @@ export function EventFloatingMenu({
 	guestCount,
 	className,
 	cancelled,
+	waitlistEnabled,
 }: {
 	eventId: string
 	guestCount: number
 	className?: string
 	cancelled: boolean
+	waitlistEnabled: boolean
 }) {
 	const isMobile = useIsMobile()
 	const {state} = useSidebar()
@@ -116,16 +118,18 @@ export function EventFloatingMenu({
 									</span>
 								</MenubarTrigger>
 								<MenubarContent side="top">
-									<MenubarItem className="p-0">
-										<Link
-											to={`/events/${eventId}/communication/email?commType=${CommTypeSchema.Values.automated}`}
-											prefetch="intent"
-											className="flex items-center gap-3 px-2 py-1.5 w-full"
-										>
-											<RocketIcon className="size-6" /> Manage automated
-											templates
-										</Link>
-									</MenubarItem>
+									{waitlistEnabled ? (
+										<MenubarItem className="p-0">
+											<Link
+												to={`/events/${eventId}/communication/email?commType=${CommTypeSchema.Values.automated}`}
+												prefetch="intent"
+												className="flex items-center gap-3 px-2 py-1.5 w-full"
+											>
+												<RocketIcon className="size-6" /> Manage automated
+												templates
+											</Link>
+										</MenubarItem>
+									) : null}
 									<MenubarItem className="p-0">
 										<Link
 											to={`/events/${eventId}/communication/email?commType=${CommTypeSchema.Values.campaign}`}
