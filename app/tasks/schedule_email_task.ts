@@ -1,5 +1,5 @@
 import {logger, task} from '@trigger.dev/sdk/v3'
-import {differenceInSeconds, isBefore} from 'date-fns'
+import {differenceInSeconds, isAfter, isBefore} from 'date-fns'
 import {computeSendAt} from '~/utils/campaign.server'
 import {upsertCommunication} from '~/utils/communication.server'
 import {prisma} from '~/utils/db.server'
@@ -66,6 +66,7 @@ export const scheduleEmailTask = task({
 				select: {
 					id: true,
 					rsvp: true,
+					createdAt: true,
 					communications: {
 						select: {
 							id: true,
@@ -105,6 +106,7 @@ export const scheduleEmailTask = task({
 				select: {
 					id: true,
 					cancelledAt: true,
+					campaignSentAt: true,
 				},
 			})
 		})
@@ -124,6 +126,17 @@ export const scheduleEmailTask = task({
 					sendAt,
 					now: new Date(),
 				})
+				continue
+			}
+
+			if (
+				!sendAt &&
+				event.campaignSentAt &&
+				isAfter(guest.createdAt, event.campaignSentAt)
+			) {
+				logger.info(
+					'Skipping communication because guest was added after communication was sent',
+				)
 				continue
 			}
 

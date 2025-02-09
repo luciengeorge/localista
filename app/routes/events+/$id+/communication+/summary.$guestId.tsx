@@ -32,6 +32,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			externalLandingPageUrl: true,
 			startDate: true,
 			endDate: true,
+			campaignSentAt: true,
 			templates: {
 				select: {
 					id: true,
@@ -98,6 +99,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			notes: true,
 			rating: true,
 			eventId: true,
+			createdAt: true,
 			eventCheckIns: {
 				select: {
 					id: true,

@@ -1,13 +1,11 @@
 import {Reference, Relativeness, TimeRelation} from '@prisma/client'
 import {idempotencyKeys, runs} from '@trigger.dev/sdk/v3'
 import {add, isEqual, sub} from 'date-fns'
-import {
-	SCHEDULE_EMAIL_TASK_ID,
-	scheduleEmailTask,
-} from '~/tasks/schedule_email_task'
+import {scheduleEmailTask} from '~/tasks/schedule_email_task'
 import {setAppsignalError} from './appsignal.server'
 import {computeSendAt} from './campaign.server'
 import {prisma} from './db.server'
+import {hash} from './trigger.server'
 
 export async function computeTaskDelay(templateId: string) {
 	const template = await prisma.template.findUnique({
@@ -83,7 +81,7 @@ export async function upsertCommunication({
 		},
 	})
 
-	const payload = {
+	const data = {
 		guestId,
 		templateId: template.id,
 		channel: template.channel,
@@ -95,8 +93,8 @@ export async function upsertCommunication({
 				templateId: template.id,
 			},
 		},
-		create: payload,
-		update: payload,
+		create: data,
+		update: data,
 		select: {
 			id: true,
 			triggerTaskId: true,
@@ -130,19 +128,13 @@ export async function upsertCommunication({
 		}
 	}
 	if (template.event?.campaignSentAt) {
-		const idempotencyKey = await idempotencyKeys.create([
+		const payload = {
 			guestId,
-			template.event.id,
-			SCHEDULE_EMAIL_TASK_ID,
-		])
-		void scheduleEmailTask.trigger(
-			{
-				guestId,
-				eventId: template.event.id,
-			},
-			{
-				idempotencyKey,
-			},
-		)
+			eventId: template.event.id,
+		}
+		const idempotencyKey = await idempotencyKeys.create(hash(payload))
+		void scheduleEmailTask.trigger(payload, {
+			idempotencyKey,
+		})
 	}
 }

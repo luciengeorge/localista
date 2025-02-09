@@ -12,7 +12,7 @@ import {
 import {type JSONContent, Maily} from '@maily-to/render'
 import {useFetcher, useLoaderData} from '@remix-run/react'
 import {camelCase, capitalCase} from 'change-case'
-import {format} from 'date-fns'
+import {format, isAfter, isBefore} from 'date-fns'
 import {convert} from 'html-to-text'
 import {
 	type ReactElement,
@@ -55,6 +55,8 @@ export function Communication({
 	const [isEditing, setIsEditing] = useState(false)
 	const [previewHtml, setPreviewHtml] = useState<string>()
 	const fetcher = useFetcher<typeof communicationLoader>()
+	const emailSentAt = fetcher?.data?.email?.sentAt
+	const communicationSendAt = fetcher?.data?.communication?.sendAt
 	const ref = useRef<HTMLIFrameElement>(null)
 	const adjustSize = useCallback(() => {
 		if (!ref.current) return
@@ -154,6 +156,23 @@ export function Communication({
 	}, [communication.id, fetcherAction])
 
 	if (!contact) {
+		return null
+	}
+
+	if (
+		!emailSentAt &&
+		communicationSendAt &&
+		isBefore(communicationSendAt, guest.createdAt)
+	) {
+		return null
+	}
+
+	if (
+		!emailSentAt &&
+		!communicationSendAt &&
+		event.campaignSentAt &&
+		isAfter(guest.createdAt, event.campaignSentAt)
+	) {
 		return null
 	}
 
