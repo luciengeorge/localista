@@ -299,17 +299,17 @@ export default function ConfigBase() {
 						) : null}
 					</TabsList>
 				</div>
-				<TabsContent value="main" className="my-0!">
-					<div
-						className="relative w-full rounded-xl p-4 sm:p-10 border"
-						style={{
-							backgroundColor: eventConfig?.bgColor ? eventConfig.bgColor : '',
-							borderColor: eventConfig?.bgColor
-								? shiftHexColor(eventConfig.bgColor, 50)
-								: '',
-						}}
-					>
-						<div className="flex items-center justify-end gap-x-3 w-fit absolute top-3 right-3">
+				<div
+					className="relative w-full rounded-xl p-4 sm:p-10 border"
+					style={{
+						backgroundColor: eventConfig?.bgColor ? eventConfig.bgColor : '',
+						borderColor: eventConfig?.bgColor
+							? shiftHexColor(eventConfig.bgColor, 50)
+							: '',
+					}}
+				>
+					<div className="flex items-center justify-between  w-fit absolute top-3 right-3">
+						<div className="flex items-center gap-x-3">
 							<Tooltip>
 								<TooltipTrigger asChild>
 									<div className="relative group">
@@ -329,68 +329,33 @@ export default function ConfigBase() {
 								<TooltipContent>Customise pages theme</TooltipContent>
 							</Tooltip>
 							<Link
-								to={`/events/p/${event.id}`}
+								to={`/events/p/${event.id}${form && currentTab?.split('_')[0] === 'step' ? '/register' : ''}`}
 								className={buttonVariants({variant: 'default'})}
 								target="_blank"
 							>
-								<span className="max-sm:sr-only">Preview event page</span>
+								<span className="max-sm:sr-only">Preview</span>
 								<EyeIcon className="size-4" />
 							</Link>
 						</div>
-						<ArticleContainer>
-							<EventDetails
-								event={event}
-								eventConfig={eventConfig}
-								mode="preview"
-							/>
-						</ArticleContainer>
 					</div>
-				</TabsContent>
-				{form && currentTab?.split('_')[0] === 'step' ? (
-					<div
-						className="relative w-full rounded-xl p-4 sm:p-10 border"
-						style={{
-							backgroundColor: eventConfig?.bgColor ? eventConfig.bgColor : '',
-							borderColor: eventConfig?.bgColor
-								? shiftHexColor(eventConfig.bgColor, 50)
-								: '',
-						}}
-					>
-						<div className="flex items-center justify-end gap-x-3 w-fit absolute top-3 right-3">
-							<Tooltip>
-								<TooltipTrigger asChild>
-									<div className="relative group">
-										<div className="absolute transitiona-all duration-750 opacity-20 -inset-px bg-gradient-to-r from-[#44BCFF] via-[#FF44EC] to-[#FF675E] rounded-xl blur-md group-hover:opacity-100 group-hover:-inset-1 group-hover:duration-200 animate-tilt"></div>
-										<Button
-											type="button"
-											variant="default"
-											size="icon"
-											onClick={() => setConfigFormOpen(true)}
-											className="relative z-10"
-										>
-											<span className="sr-only">Customise pages theme</span>
-											<BrushIcon className="size-4" />
-										</Button>
-									</div>
-								</TooltipTrigger>
-								<TooltipContent>Customise pages theme</TooltipContent>
-							</Tooltip>
-							<Link
-								to={`/events/p/${event.id}/register?step=${currentTab?.split('_')[1] ?? '1'}`}
-								className={buttonVariants({variant: 'default'})}
-								target="_blank"
-							>
-								Preview form
-								<EyeIcon className="size-4" />
-							</Link>
-						</div>
+					{form && currentTab?.split('_')[0] === 'step' ? (
 						<RegistrationFormBuilder
 							form={form}
 							eventConfig={eventConfig}
 							customFields={customFields}
 						/>
-					</div>
-				) : null}
+					) : (
+						<TabsContent value="main" className="!my-0">
+							<ArticleContainer>
+								<EventDetails
+									event={event}
+									eventConfig={eventConfig}
+									mode="preview"
+								/>
+							</ArticleContainer>
+						</TabsContent>
+					)}
+				</div>
 			</Tabs>
 
 			<EventFloatingMenu
