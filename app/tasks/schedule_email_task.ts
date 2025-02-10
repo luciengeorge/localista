@@ -1,4 +1,4 @@
-import {logger, task} from '@trigger.dev/sdk/v3'
+import {idempotencyKeys, logger, task} from '@trigger.dev/sdk/v3'
 import {differenceInSeconds, isAfter, isBefore} from 'date-fns'
 import {computeSendAt} from '~/utils/campaign.server'
 import {upsertCommunication} from '~/utils/communication.server'
@@ -6,7 +6,7 @@ import {prisma} from '~/utils/db.server'
 import {CAMPAIGN_TEMPLATES} from '~/utils/emails/schemas'
 import {sendEmailTask} from './send_email_task'
 
-type ScheduleEmailTaskPayload = {
+export type ScheduleEmailTaskPayload = {
 	guestId: string
 	eventId: string
 }
@@ -91,6 +91,13 @@ export const scheduleEmailTask = task({
 							id: true,
 						},
 					},
+					event: {
+						select: {
+							id: true,
+							cancelledAt: true,
+							campaignSentAt: true,
+						},
+					},
 				},
 			})
 		})
@@ -99,21 +106,7 @@ export const scheduleEmailTask = task({
 			throw new Error('Guest not found')
 		}
 
-		const event = await logger.trace('fetch-event', async function (span) {
-			span.setAttribute('event.id', eventId)
-			return await prisma.event.findUnique({
-				where: {id: eventId},
-				select: {
-					id: true,
-					cancelledAt: true,
-					campaignSentAt: true,
-				},
-			})
-		})
-		if (!event) {
-			logger.error('Event not found', {eventId})
-			throw new Error('Event not found')
-		}
+		const event = guest.event
 
 		for (const communication of guest.communications) {
 			const sendAt = await computeSendAt({
@@ -139,13 +132,27 @@ export const scheduleEmailTask = task({
 				)
 				continue
 			}
+			const idempotencyKey = await idempotencyKeys.create(
+				[guestId, eventId, communication.id, SCHEDULE_EMAIL_TASK_ID],
+				{scope: 'global'},
+			)
 
 			if (!sendAt) {
-				await sendEmailTask.trigger({
-					guestId,
-					eventId,
-					communicationId: communication.id,
-				})
+				await sendEmailTask.trigger(
+					{
+						guestId,
+						eventId,
+						communicationId: communication.id,
+					},
+					{
+						tags: [
+							`guestId:${guestId}`,
+							`eventId:${eventId}`,
+							`communicationId:${communication.id}`,
+						],
+						idempotencyKey,
+					},
+				)
 			} else {
 				const result = await sendEmailTask.trigger(
 					{
@@ -154,6 +161,12 @@ export const scheduleEmailTask = task({
 						communicationId: communication.id,
 					},
 					{
+						tags: [
+							`guestId:${guestId}`,
+							`eventId:${eventId}`,
+							`communicationId:${communication.id}`,
+						],
+						idempotencyKey,
 						delay: sendAt,
 						ttl:
 							Math.abs(differenceInSeconds(sendAt, new Date())) + 60 * 60 * 24,

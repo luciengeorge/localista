@@ -1,8 +1,8 @@
 import {ReviewStatus} from '@prisma/client'
-import {idempotencyKeys, logger, task} from '@trigger.dev/sdk/v3'
+import {logger, task} from '@trigger.dev/sdk/v3'
 import {chunk} from '~/utils/array'
 import {prisma} from '~/utils/db.server'
-import {hash, TRIGGER_BATCH_SIZE_LIMIT} from '~/utils/trigger.server'
+import {TRIGGER_BATCH_SIZE_LIMIT} from '~/utils/trigger.server'
 import {scheduleEmailTask} from './schedule_email_task'
 
 export const LAUNCH_CAMPAIGN_TASK_ID = 'launch-campaign'
@@ -48,27 +48,26 @@ export const launchCampaignTask = task({
 			event.guests,
 			TRIGGER_BATCH_SIZE_LIMIT,
 		)
-		for (const guestChunk of guests) {
-			await scheduleEmailTask.batchTrigger(
-				await Promise.all(
-					guestChunk.map(async guest => {
-						const payload = {
-							guestId: guest.id,
-							eventId: event.id,
-						}
-						const idempotencyKey = await idempotencyKeys.create(hash(payload))
-						return {
-							payload: {
-								eventId: event.id,
-								guestId: guest.id,
-							},
-							options: {
-								idempotencyKey,
-							},
-						}
-					}),
-				),
-			)
+		try {
+			for (const guestChunk of guests) {
+				await scheduleEmailTask.batchTrigger(
+					await Promise.all(
+						guestChunk.map(async guest => {
+							return {
+								payload: {
+									eventId: event.id,
+									guestId: guest.id,
+								},
+								options: {
+									tags: [`guestId:${guest.id}`, `eventId:${event.id}`],
+								},
+							}
+						}),
+					),
+				)
+			}
+		} catch (error) {
+			console.log(error)
 		}
 	},
 })
