@@ -1,11 +1,18 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {CustomFieldDataType, type Prisma, WorkshopType} from '@prisma/client'
+import {
+	CustomFieldDataType,
+	type Prisma,
+	ReviewStatus,
+	Rsvp,
+	WorkshopType,
+} from '@prisma/client'
 import {type ActionFunctionArgs} from '@remix-run/node'
 import {capitalCase, snakeCase} from 'change-case'
 import currency from 'currency.js'
 import {differenceInSeconds, format} from 'date-fns'
 import {parsePhoneNumber} from 'react-phone-number-input'
 import {PROD_DOMAIN} from '~/root'
+import {TabsSchema} from '~/routes/events+/$id+/guests'
 import {toSentence} from '~/utils/array'
 import {requireUser} from '~/utils/auth.server'
 import {getSymbol} from '~/utils/currencies'
@@ -21,6 +28,14 @@ export async function loader({request, params}: ActionFunctionArgs) {
 	const eventId = params.id
 	invariantResponse(eventId, 'eventId is required', {status: 400})
 
+	const url = new URL(request.url)
+	const tab = url.searchParams.get('tab')
+		? TabsSchema.safeParse(url.searchParams.get('tab'))
+		: TabsSchema.safeParse(TabsSchema.Values.invited)
+	invariantResponse(tab.success, 'Invalid tab', {status: 400})
+
+	const parsedTab = tab.data
+
 	const event = await prisma.event.findUnique({
 		where: {
 			id: eventId,
@@ -28,6 +43,7 @@ export async function loader({request, params}: ActionFunctionArgs) {
 		},
 		select: {
 			title: true,
+			waitlistEnabledAt: true,
 		},
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
@@ -85,12 +101,70 @@ export async function loader({request, params}: ActionFunctionArgs) {
 		},
 	})
 
+	const waitlistFilter: Prisma.GuestWhereInput = {
+		...(event.waitlistEnabledAt
+			? {
+					reviewedAt: {
+						not: null,
+					},
+					reviewedById: {
+						not: null,
+					},
+					reviewStatus: ReviewStatus.APPROVED,
+				}
+			: {}),
+	}
+
 	const guests = await prisma.guest.findMany({
 		where: {
 			event: {
 				id: eventId,
 				clientId: client.id,
 			},
+			...(parsedTab === TabsSchema.Values.invited
+				? waitlistFilter
+				: parsedTab === TabsSchema.Values.waitlist
+					? {
+							reviewedAt: null,
+							reviewedBy: null,
+							reviewStatus: ReviewStatus.PENDING,
+						}
+					: parsedTab === TabsSchema.Values.going
+						? {rsvp: Rsvp.YES, ...waitlistFilter}
+						: parsedTab === TabsSchema.Values.notGoing
+							? {rsvp: Rsvp.NO, ...waitlistFilter}
+							: parsedTab === TabsSchema.Values.checkedIn
+								? {
+										eventCheckIns: {
+											some: {
+												checkedOutAt: null,
+											},
+										},
+										...waitlistFilter,
+									}
+								: parsedTab === TabsSchema.Values.checkedOut
+									? {
+											eventCheckIns: {
+												some: {},
+												every: {
+													checkedOutAt: {
+														not: null,
+													},
+												},
+											},
+											...waitlistFilter,
+										}
+									: parsedTab === TabsSchema.Values.rejected
+										? {
+												reviewedAt: {
+													not: null,
+												},
+												reviewedById: {
+													not: null,
+												},
+												reviewStatus: ReviewStatus.REJECTED,
+											}
+										: {}),
 		},
 		select: {
 			id: true,

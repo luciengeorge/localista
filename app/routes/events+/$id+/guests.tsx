@@ -627,7 +627,7 @@ export default function Guests() {
 							<Tooltip>
 								<TooltipTrigger>
 									<Link
-										to={`/api/events/${event.id}/guests/download.csv`}
+										to={`/api/events/${event.id}/guests/download.csv?tab=${currentTab}`}
 										className={buttonVariants({
 											variant: 'default',
 											size: 'icon',
