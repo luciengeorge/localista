@@ -24,7 +24,7 @@ export async function getGuests({
 	searchQuery?: string | null
 	tab?: z.infer<typeof TabsSchema>
 }) {
-	const query = searchQuery?.trim().split(' ').join(' & ')
+	const query = searchQuery?.trim().split(/\s+/).filter(Boolean).join(' & ')
 	const waitlistFilter: Prisma.GuestWhereInput = {
 		...(waitlistEnabledAt
 			? {
