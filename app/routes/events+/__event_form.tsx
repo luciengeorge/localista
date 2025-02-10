@@ -824,8 +824,8 @@ export function EventForm({
 												<CommandGroup>
 													<CommandItem value="searching" onSelect={() => {}}>
 														<Spinner
-															active={true}
-															className="mx-auto text-muted size-10 animate-spin"
+															active
+															className="mx-auto text-primary size-10"
 														/>
 													</CommandItem>
 												</CommandGroup>
