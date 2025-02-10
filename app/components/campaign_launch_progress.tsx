@@ -1,4 +1,4 @@
-import {useSearchParams} from '@remix-run/react'
+import {useNavigation, useSearchParams} from '@remix-run/react'
 import {useRealtimeRun} from '@trigger.dev/react-hooks'
 import {useEffect} from 'react'
 import {toast} from 'sonner'
@@ -6,6 +6,7 @@ import {toast} from 'sonner'
 export function CampaignLaunchProgress({runId}: {runId: string}) {
 	const {run, error} = useRealtimeRun(runId)
 	const [, setSearchParams] = useSearchParams()
+	const navigation = useNavigation()
 
 	useEffect(() => {
 		const promise = new Promise((resolve, reject) => {
@@ -55,5 +56,12 @@ export function CampaignLaunchProgress({runId}: {runId: string}) {
 			})
 		}, 0)
 	}, [error, run?.status, runId, setSearchParams])
+
+	useEffect(() => {
+		if (navigation.state !== 'idle') {
+			toast.dismiss(runId)
+		}
+	}, [navigation.state, runId])
+
 	return null
 }
