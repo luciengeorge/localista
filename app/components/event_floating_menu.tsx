@@ -1,6 +1,7 @@
 import {Link, NavLink, useLocation} from '@remix-run/react'
 import {useRef} from 'react'
 import {useIsMobile} from '~/hooks/use-mobile'
+import {CommTypeSchema} from '~/routes/events+/$id+/communication+/$slug'
 import {cn} from '~/utils/misc'
 import {BroadcastIcon} from './icons/broadcast_icon'
 import {DashboardIcon} from './icons/dashboard_icon'
@@ -8,6 +9,7 @@ import {EnvelopePlusIcon} from './icons/envelope_plus_icon'
 import {LockIcon} from './icons/lock_icon'
 import {MessageBubbleIcon} from './icons/message-bubble-icon'
 import {PageIcon} from './icons/page_icon'
+import {RocketIcon} from './icons/rocket_icon'
 import {TemplateIcon} from './icons/template-icon'
 import {
 	Menubar,
@@ -29,11 +31,13 @@ export function EventFloatingMenu({
 	guestCount,
 	className,
 	cancelled,
+	waitlistEnabled,
 }: {
 	eventId: string
 	guestCount: number
 	className?: string
 	cancelled: boolean
+	waitlistEnabled: boolean
 }) {
 	const isMobile = useIsMobile()
 	const {state} = useSidebar()
@@ -114,22 +118,35 @@ export function EventFloatingMenu({
 									</span>
 								</MenubarTrigger>
 								<MenubarContent side="top">
-									<MenubarItem>
+									{waitlistEnabled ? (
+										<MenubarItem className="p-0">
+											<Link
+												to={`/events/${eventId}/communication/email?commType=${CommTypeSchema.Values.automated}`}
+												prefetch="intent"
+												className="flex items-center gap-3 px-2 py-1.5 w-full"
+											>
+												<RocketIcon className="size-6" /> Manage automated
+												templates
+											</Link>
+										</MenubarItem>
+									) : null}
+									<MenubarItem className="p-0">
 										<Link
-											to={`/events/${eventId}/campaign`}
+											to={`/events/${eventId}/communication/email?commType=${CommTypeSchema.Values.campaign}`}
 											prefetch="intent"
-											className="flex items-center gap-3"
+											className="flex items-center gap-3 px-2 py-1.5 w-full"
 										>
-											<TemplateIcon className="size-6" /> Manage templates
+											<TemplateIcon className="size-6" /> Manage campaign
+											templates
 										</Link>
 									</MenubarItem>
-									<MenubarItem>
+									<MenubarItem className="p-0">
 										<Link
-											to={`/events/${eventId}/campaign/summary`}
+											to={`/events/${eventId}/communication/summary`}
 											prefetch="intent"
-											className="flex items-center gap-3"
+											className="flex items-center gap-3 px-2 py-1.5 w-full"
 										>
-											<BroadcastIcon className="size-6" /> Manage campaign
+											<BroadcastIcon className="size-6" /> Manage communication
 										</Link>
 									</MenubarItem>
 								</MenubarContent>

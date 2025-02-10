@@ -2,7 +2,7 @@ import {Link} from '@remix-run/react'
 import {H1} from '~/components/h1'
 import {buttonVariants} from '~/components/ui/button'
 import {Card, CardContent, CardHeader} from '~/components/ui/card'
-import {channels} from '~/routes/events+/$id+/campaign'
+import {channels} from '~/routes/events+/$id+/communication'
 import {cn} from '~/utils/misc'
 
 export async function loader() {

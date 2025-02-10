@@ -9,7 +9,7 @@ export const LAUNCH_CAMPAIGN_TASK_ID = 'launch-campaign'
 
 export const launchCampaignTask = task({
 	id: LAUNCH_CAMPAIGN_TASK_ID,
-	run: async ({eventId, userId}: {eventId: string; userId: string}) => {
+	run: async ({eventId}: {eventId: string}) => {
 		const event = await prisma.event.findUnique({
 			where: {id: eventId},
 			select: {
@@ -30,21 +30,9 @@ export const launchCampaignTask = task({
 			},
 		})
 
-		const user = await prisma.user.findUnique({
-			where: {id: userId},
-			select: {
-				id: true,
-			},
-		})
-
 		if (!event) {
 			logger.error('Event not found', {eventId})
 			throw new Error('Event not found')
-		}
-
-		if (!user) {
-			logger.error('User not found', {userId})
-			throw new Error('User not found')
 		}
 
 		if (event.cancelledAt) {
@@ -60,16 +48,26 @@ export const launchCampaignTask = task({
 			event.guests,
 			TRIGGER_BATCH_SIZE_LIMIT,
 		)
-		for (const guestChunk of guests) {
-			await scheduleEmailTask.batchTrigger(
-				guestChunk.map(guest => ({
-					payload: {
-						eventId: event.id,
-						guestId: guest.id,
-						userId: user.id,
-					},
-				})),
-			)
+		try {
+			for (const guestChunk of guests) {
+				await scheduleEmailTask.batchTrigger(
+					await Promise.all(
+						guestChunk.map(async guest => {
+							return {
+								payload: {
+									eventId: event.id,
+									guestId: guest.id,
+								},
+								options: {
+									tags: [`guestId:${guest.id}`, `eventId:${event.id}`],
+								},
+							}
+						}),
+					),
+				)
+			}
+		} catch (error) {
+			console.log(error)
 		}
 	},
 })

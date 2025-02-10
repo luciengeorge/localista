@@ -6,6 +6,7 @@ import {useQueryState} from 'nuqs'
 import {Fragment, useMemo} from 'react'
 import {useBreakpoint} from '~/hooks/use-breakpoint'
 import {useIsMobile} from '~/hooks/use-mobile'
+import {CommTypeSchema} from '~/routes/events+/$id+/communication+/$slug'
 import {cn} from '~/utils/misc'
 import {TemplateTypeSchema} from '~/utils/templates/schemas'
 import {FollowUpIcon} from './icons/follow-up-icon'
@@ -30,68 +31,79 @@ export function TemplateNav({
 	const isMobile = useIsMobile()
 	const {open} = useSidebar()
 	const breakpoint = useBreakpoint()
+	const [commType] = useQueryState('commType', {
+		defaultValue: waitlistEnabled
+			? TemplateType.WAITLIST
+			: TemplateType.INVITATION,
+	})
 	const categories = useMemo(
 		() => [
 			{
-				category: 'Required',
-				templates: waitlistEnabled
-					? [
-							{
-								name: TemplateType.WAITLIST,
-								icon: GuestPendingIcon,
-								required: true,
-								description: 'Sent to guests who sign up for the waitlist',
-							},
-							{
-								name: TemplateType.APPROVED,
-								icon: GuestApprovedIcon,
-								required: true,
-								description: 'Sent to guests who are approved',
-							},
-							{
-								name: TemplateType.REJECTED,
-								icon: GuestRejectedIcon,
-								required: true,
-								description: 'Sent to guests who are rejected',
-							},
-						]
-					: [],
+				category: 'Automated Emails',
+				templates:
+					waitlistEnabled && commType === CommTypeSchema.Values.automated
+						? [
+								{
+									name: TemplateType.WAITLIST,
+									icon: GuestPendingIcon,
+									required: true,
+									description: 'Sent to guests who sign up for the waitlist',
+								},
+								{
+									name: TemplateType.APPROVED,
+									icon: GuestApprovedIcon,
+									required: true,
+									description: 'Sent to guests who are approved',
+								},
+								{
+									name: TemplateType.REJECTED,
+									icon: GuestRejectedIcon,
+									required: true,
+									description: 'Sent to guests who are rejected',
+								},
+							]
+						: [],
 			},
 			{
-				category: 'Optional',
-				templates: [
-					{
-						name: TemplateType.INVITATION,
-						icon: LocalistaEnvelope,
-						required: false,
-						description: 'Sent to all guests',
-					},
-					{
-						name: TemplateType.FOLLOW_UP,
-						icon: FollowUpIcon,
-						required: false,
-						description: "No response yet? Let's follow up!",
-					},
-					{
-						name: TemplateType.REMINDER,
-						icon: ReminderIcon,
-						required: false,
-						description: 'Final reminder before the event',
-					},
-					{
-						name: TemplateType.POST_EVENT,
-						icon: PostEventIcon,
-						required: false,
-						description: 'Sent to guests who attended the event',
-					},
-				],
+				category: 'Campaign Emails',
+				templates:
+					commType === CommTypeSchema.Values.campaign
+						? [
+								{
+									name: TemplateType.INVITATION,
+									icon: LocalistaEnvelope,
+									required: false,
+									description: 'Sent to all guests',
+								},
+								{
+									name: TemplateType.FOLLOW_UP,
+									icon: FollowUpIcon,
+									required: false,
+									description: "No response yet? Let's follow up!",
+								},
+								{
+									name: TemplateType.REMINDER,
+									icon: ReminderIcon,
+									required: false,
+									description: 'Final reminder before the event',
+								},
+								{
+									name: TemplateType.POST_EVENT,
+									icon: PostEventIcon,
+									required: false,
+									description: 'Sent to guests who attended the event',
+								},
+							]
+						: [],
 			},
 		],
-		[waitlistEnabled],
+		[waitlistEnabled, commType],
 	)
-	const defaultTemplate = waitlistEnabled
-		? TemplateType.WAITLIST
-		: TemplateType.INVITATION
+
+	const defaultTemplate =
+		commType === CommTypeSchema.Values.automated
+			? TemplateType.WAITLIST
+			: TemplateType.INVITATION
 	const [currentTab] = useQueryState('tab', {
 		defaultValue: defaultTemplate,
 	})
@@ -116,7 +128,7 @@ export function TemplateNav({
 										{category.templates.map(template => (
 											<Link
 												key={template.name}
-												to={`?tab=${template.name}`}
+												to={`?commType=${commType}&tab=${template.name}`}
 												reloadDocument
 												className="group"
 											>
@@ -162,7 +174,7 @@ export function TemplateNav({
 							{category.templates.map(template => (
 								<Link
 									key={template.name}
-									to={`?tab=${template.name}`}
+									to={`?commType=${commType}&tab=${template.name}`}
 									reloadDocument
 									className="group"
 								>

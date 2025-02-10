@@ -94,6 +94,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			campaignSentAt: true,
 			endDate: true,
 			cancelledAt: true,
+			waitlistEnabledAt: true,
 			_count: {
 				select: {
 					guests: {
@@ -367,6 +368,7 @@ export default function Workshops() {
 				eventId={event.id}
 				guestCount={event._count.guests}
 				cancelled={!!event.cancelledAt}
+				waitlistEnabled={!!event.waitlistEnabledAt}
 			/>
 			<Outlet />
 		</>

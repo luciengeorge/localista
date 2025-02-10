@@ -31,8 +31,9 @@ import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {useSpinDelay} from 'spin-delay'
 import {match} from 'ts-pattern'
 import {type z} from 'zod'
+import {useHydrated} from '~/hooks/use-hydrated'
 import {type action as testEmailAction} from '~/routes/api+/emails+/test'
-import {type loader as templateLoader} from '~/routes/events+/$id+/campaign+/$slug'
+import {type loader as templateLoader} from '~/routes/events+/$id+/communication+/$slug'
 import {parseCustomFieldData} from '~/utils/custom_field/custom_field'
 import {AUTOMATED_TEMPLATES, CAMPAIGN_TEMPLATES} from '~/utils/emails/schemas'
 import {formatAddress} from '~/utils/event_address'
@@ -86,6 +87,7 @@ export function EmailTemplateFieldset({
 	const csrfToken = useAuthenticityToken()
 	const fetcher = useFetcher<typeof testEmailAction>()
 	const [open, setOpen] = useState(false)
+	const isHydrated = useHydrated()
 
 	const [subject, setSubject] = useState(fields.subject.initialValue)
 	const [previewText, setPreviewText] = useState(
@@ -111,7 +113,7 @@ export function EmailTemplateFieldset({
 		? capitalCase(`${fields.type.initialValue} template`)
 		: capitalCase('template')
 	const redirectTo = new URLSearchParams({
-		redirectTo: `/events/${event.id}/campaign/email?tab=${type}`,
+		redirectTo: `/events/${event.id}/communication/email?tab=${type}`,
 	})
 	const settingsPath = ['/settings', redirectTo.toString()].join('?')
 
@@ -315,10 +317,8 @@ export function EmailTemplateFieldset({
 									</div>
 								</>
 							))
-							.with(
-								Relativeness.ON,
-								() => (
-									// isHydrated ? (
+							.with(Relativeness.ON, () =>
+								isHydrated ? (
 									<>
 										<CalendarField
 											inputProps={{
@@ -344,10 +344,15 @@ export function EmailTemplateFieldset({
 											{event.timezone}
 										</span>
 									</>
+								) : (
+									<>
+										<input
+											{...getInputProps(fields.sendAt, {type: 'hidden'})}
+											disabled
+										/>
+										<Skeleton className="w-40 h-9 mt-2" />
+									</>
 								),
-								// ) : (
-								// <Skeleton className="w-40 h-9 mt-2" />
-								// ),
 							)
 							.otherwise(() => null)}
 					</div>

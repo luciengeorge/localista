@@ -2,6 +2,7 @@ import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
 import {Channel, TemplateType} from '@prisma/client'
 import {data, redirect, type ActionFunctionArgs} from '@remix-run/node'
+import {safeRedirect} from 'remix-utils/safe-redirect'
 import {z} from 'zod'
 import {requireUser} from '~/utils/auth.server'
 import {
@@ -14,6 +15,7 @@ import {
 import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
+import {getReferrerRoute} from '~/utils/misc'
 
 export const TemplateSelectionFormSchema = z.object({
 	templateId: z.string(),
@@ -40,7 +42,7 @@ export async function action({request}: ActionFunctionArgs) {
 	}
 
 	const templateData = submission.value
-	const eventTemplateFormPath = `/events/${templateData.eventId}/campaign/${templateData.channel.toLowerCase()}?tab=${templateData.type}`
+	const referrer = getReferrerRoute(request)
 	const templateSession = await templateSessionStorage.getSession(
 		request.headers.get('cookie'),
 	)
@@ -78,14 +80,14 @@ export async function action({request}: ActionFunctionArgs) {
 			templateSession.set(typeKey, templateData.type)
 			break
 		default:
-			throw await redirectWithToast(eventTemplateFormPath, {
+			throw await redirectWithToast(safeRedirect(referrer), {
 				title: 'Error',
 				description: 'Invalid request',
 				status: 'error',
 			})
 	}
 
-	return redirect(eventTemplateFormPath, {
+	return redirect(safeRedirect(referrer), {
 		headers: {
 			'set-cookie': await templateSessionStorage.commitSession(templateSession),
 		},

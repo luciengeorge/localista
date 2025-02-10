@@ -12,7 +12,7 @@ import {
 	getCommunicationChannel,
 	type LoaderReturnType,
 	type action as templatesAction,
-} from '~/routes/events+/$id+/campaign+/$slug'
+} from '~/routes/events+/$id+/communication+/$slug'
 import {DATE_FORMAT} from '~/routes/events+/__event_form'
 import {useIsPending} from '~/utils/misc'
 import {type SlugSchema, TemplateFormSchema} from '~/utils/templates/schemas'

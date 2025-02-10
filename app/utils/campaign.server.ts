@@ -1,9 +1,6 @@
 import {
-	type Guest,
 	Reference,
 	Relativeness,
-	Rsvp,
-	Segment,
 	TemplateType,
 	TimeRelation,
 } from '@prisma/client'
@@ -131,48 +128,4 @@ export async function computeSendAt({
 	}
 
 	return undefined
-}
-
-type DetermineIfCommunicationShouldSendPayload = {
-	segments: Segment[]
-	guest: Pick<Guest, 'id' | 'rsvp'> & {
-		communications: {
-			messageId: string | null
-			clickedAt: Date | null
-		}[]
-	}
-}
-
-// NOT USED YET
-export function determineIfCommunicationShouldSend({
-	segments,
-	guest,
-}: DetermineIfCommunicationShouldSendPayload): boolean {
-	if (segments.length === 0) return true
-	if (segments.includes(Segment.ALL)) return true
-
-	const hasOpenedEmail = guest.communications.some(
-		comm => comm.messageId !== null,
-	)
-	const hasClickedEmail = guest.communications.some(comm => !!comm.clickedAt)
-	const hasRepliedToEmail = guest.rsvp !== Rsvp.PENDING
-
-	return segments.some(segment => {
-		switch (segment) {
-			case Segment.OPENED:
-				return hasOpenedEmail
-			case Segment.CLICKED:
-				return hasClickedEmail
-			case Segment.REPLIED:
-				return hasRepliedToEmail
-			case Segment.GOING:
-				return guest.rsvp === Rsvp.YES
-			case Segment.NOT_GOING:
-				return guest.rsvp === Rsvp.NO
-			case Segment.MAYBE:
-				return guest.rsvp === Rsvp.MAYBE
-			default:
-				return false
-		}
-	})
 }

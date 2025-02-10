@@ -8,7 +8,7 @@ import {
 	getCommunicationChannel,
 	type loader as templateLoader,
 	type action as templatesAction,
-} from '~/routes/events+/$id+/campaign+/$slug'
+} from '~/routes/events+/$id+/communication+/$slug'
 import {DATE_FORMAT} from '~/routes/events+/__event_form'
 import {TemplateFormSchema} from '~/utils/templates/schemas'
 import {EmailTemplateFieldset} from './email_template_fieldset'

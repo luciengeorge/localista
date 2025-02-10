@@ -1,4 +1,5 @@
 import {invariantResponse} from '@epic-web/invariant'
+import {AlertCircleIcon} from '@hugeicons/react'
 import {Channel, ReviewStatus, TemplateType} from '@prisma/client'
 import {
 	type ActionFunctionArgs,
@@ -7,14 +8,15 @@ import {
 	type LoaderFunctionArgs,
 	type MetaFunction,
 } from '@remix-run/node'
-import {useLoaderData} from '@remix-run/react'
+import {redirect, useLoaderData} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {useQueryState} from 'nuqs'
 import {match} from 'ts-pattern'
-import {type z} from 'zod'
+import {z} from 'zod'
 import campaignFormStylesheetUrl from '~/assets/stylesheets/campaigns/form.css?url'
 import {EmailTemplate} from '~/components/email_template'
 import {TemplateNav} from '~/components/template-nav'
+import {Alert, AlertDescription, AlertTitle} from '~/components/ui/alert'
 import {useIsMobile} from '~/hooks/use-mobile'
 import {upsertCommunicationTask} from '~/tasks/upsert_communication_task'
 import {setAppsignalError} from '~/utils/appsignal.server'
@@ -36,12 +38,14 @@ import {parseFormSubmission} from '~/utils/templates/helpers.server'
 import {SlugSchema, TemplateTypeSchema} from '~/utils/templates/schemas'
 import {TRIGGER_BATCH_SIZE_LIMIT} from '~/utils/trigger.server'
 
+export const CommTypeSchema = z.enum(['automated', 'campaign'])
+
 export const handle = {
 	breadcrumb: (data: LoaderReturnType) => data.slug,
 	actions: (data: LoaderReturnType) => [
 		{
-			label: 'Campaign summary',
-			to: `/events/${data.event.id}/campaign/summary`,
+			label: 'Communication summary',
+			to: `/events/${data.event.id}/communication/summary`,
 		},
 	],
 }
@@ -94,7 +98,7 @@ export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 		{
 			name: 'og:url',
 			property: 'og:url',
-			content: `https://app.localista.ai/events/${data?.event.id}/campaign/${data?.slug}`,
+			content: `https://app.localista.ai/events/${data?.event.id}/communication/${data?.slug}`,
 		},
 	]
 }
@@ -171,9 +175,34 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	invariantResponse(result.success, 'Invalid slug', {status: 400})
 
 	const url = new URL(request.url)
+	const commType = url.searchParams.get('commType')
+
+	if (!commType) {
+		throw redirect(
+			`/events/${eventId}/communication/${result.data}?commType=${
+				event.waitlistEnabledAt
+					? CommTypeSchema.Values.automated
+					: CommTypeSchema.Values.campaign
+			}`,
+		)
+	}
+	const commTypeResult = CommTypeSchema.safeParse(commType)
+	invariantResponse(commTypeResult.success, 'Invalid commType', {status: 400})
+
+	if (
+		commTypeResult.data === CommTypeSchema.Values.automated &&
+		!event.waitlistEnabledAt
+	) {
+		throw redirect(
+			`/events/${eventId}/communication/${result.data}?commType=${CommTypeSchema.Values.campaign}`,
+		)
+	}
+
 	const tab =
 		url.searchParams.get('tab') ||
-		(event.waitlistEnabledAt ? TemplateType.WAITLIST : TemplateType.INVITATION)
+		(commTypeResult.data === CommTypeSchema.Values.automated
+			? TemplateType.WAITLIST
+			: TemplateType.INVITATION)
 	const tabResult = TemplateTypeSchema.safeParse(tab)
 	invariantResponse(tabResult.success, 'Invalid tab', {status: 400})
 
@@ -384,9 +413,15 @@ export default function Template() {
 	const {slug, event, templates, template, skippedTemplateSelection} =
 		useLoaderData<typeof loader>()
 	const isMobile = useIsMobile()
-	const defaultTemplate = event.waitlistEnabledAt
-		? TemplateType.WAITLIST
-		: TemplateType.INVITATION
+	const [commType] = useQueryState('commType', {
+		defaultValue: event.waitlistEnabledAt
+			? TemplateType.WAITLIST
+			: TemplateType.INVITATION,
+	})
+	const defaultTemplate =
+		commType === CommTypeSchema.Values.automated
+			? TemplateType.WAITLIST
+			: TemplateType.INVITATION
 	const [currentTab] = useQueryState('tab', {
 		defaultValue: defaultTemplate,
 	})
@@ -395,6 +430,16 @@ export default function Template() {
 
 	return (
 		<div className="grow">
+			<Alert variant="warning" className="mb-4">
+				<AlertCircleIcon className="w-4 h-auto aspect-square" />
+				<AlertTitle>Warning</AlertTitle>
+				<AlertDescription>
+					Before launching your campaign, ensure all necessary blocks
+					(invitation, follow-up, reminder, and/or additional follow-ups) are
+					included. While you can edit templates later, new blocks cannot be
+					added after launch.
+				</AlertDescription>
+			</Alert>
 			<div className={cn('border rounded-xl', {'grid grid-cols-8': !isMobile})}>
 				<TemplateNav
 					waitlistEnabled={!!event.waitlistEnabledAt}

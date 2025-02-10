@@ -110,6 +110,7 @@ export const TabsSchema = z.enum([
 	'notGoing',
 	'checkedIn',
 	'checkedOut',
+	'rejected',
 ])
 
 export const serialize = createSerializer({
@@ -125,7 +126,7 @@ export const handle = {
 	actions: (data: LoaderReturnType) => [
 		{
 			method: 'GET',
-			to: `/events/${data.event.id}/campaign`,
+			to: `/events/${data.event.id}/communication`,
 			label: 'manage communication',
 		},
 	],
@@ -217,6 +218,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		notGoingCount,
 		checkedInCount,
 		checkedOutCount,
+		rejectedCount,
 	} = await getGuests({
 		eventId,
 		waitlistEnabledAt: event.waitlistEnabledAt,
@@ -256,6 +258,14 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			value: 'checkedOut',
 			label: 'Checked-Out',
 		},
+		...(event.waitlistEnabledAt
+			? [
+					{
+						value: 'rejected',
+						label: 'Rejected',
+					},
+				]
+			: []),
 	]
 
 	return {
@@ -269,6 +279,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		notGoingCount,
 		checkedInCount,
 		checkedOutCount,
+		rejectedCount,
 		event,
 		user,
 		guestListFieldInfos,
@@ -437,6 +448,7 @@ export default function Guests() {
 		notGoingCount,
 		checkedInCount,
 		checkedOutCount,
+		rejectedCount,
 		user,
 		crmView,
 		crmViewMaxAge,
@@ -603,7 +615,9 @@ export default function Guests() {
 																? checkedInCount
 																: tab.value === TabsSchema.Values.checkedOut
 																	? checkedOutCount
-																	: null
+																	: tab.value === TabsSchema.Values.rejected
+																		? rejectedCount
+																		: null
 										}
 									/>
 								</TabsLink>
@@ -807,6 +821,7 @@ export default function Guests() {
 				eventId={event.id}
 				guestCount={guests.length}
 				cancelled={!!event.cancelledAt}
+				waitlistEnabled={!!event.waitlistEnabledAt}
 			/>
 			<ResponsiveSheet
 				open={open}

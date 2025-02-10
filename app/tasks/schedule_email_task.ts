@@ -1,20 +1,21 @@
-import {logger, task} from '@trigger.dev/sdk/v3'
-import {differenceInSeconds} from 'date-fns'
+import {idempotencyKeys, logger, task} from '@trigger.dev/sdk/v3'
+import {differenceInSeconds, isAfter, isBefore} from 'date-fns'
 import {computeSendAt} from '~/utils/campaign.server'
 import {upsertCommunication} from '~/utils/communication.server'
 import {prisma} from '~/utils/db.server'
 import {CAMPAIGN_TEMPLATES} from '~/utils/emails/schemas'
 import {sendEmailTask} from './send_email_task'
 
-type ScheduleEmailTaskPayload = {
+export type ScheduleEmailTaskPayload = {
 	guestId: string
 	eventId: string
-	userId: string
 }
 
+export const SCHEDULE_EMAIL_TASK_ID = 'schedule-email'
+
 export const scheduleEmailTask = task({
-	id: 'schedule-email',
-	run: async ({guestId, eventId, userId}: ScheduleEmailTaskPayload) => {
+	id: SCHEDULE_EMAIL_TASK_ID,
+	run: async ({guestId, eventId}: ScheduleEmailTaskPayload) => {
 		const guestCommunications = await logger.trace(
 			'count-guest-communications',
 			async function (span) {
@@ -65,6 +66,7 @@ export const scheduleEmailTask = task({
 				select: {
 					id: true,
 					rsvp: true,
+					createdAt: true,
 					communications: {
 						select: {
 							id: true,
@@ -89,6 +91,13 @@ export const scheduleEmailTask = task({
 							id: true,
 						},
 					},
+					event: {
+						select: {
+							id: true,
+							cancelledAt: true,
+							campaignSentAt: true,
+						},
+					},
 				},
 			})
 		})
@@ -97,42 +106,67 @@ export const scheduleEmailTask = task({
 			throw new Error('Guest not found')
 		}
 
-		const event = await logger.trace('fetch-event', async function (span) {
-			span.setAttribute('event.id', eventId)
-			return await prisma.event.findUnique({
-				where: {id: eventId},
-				select: {
-					id: true,
-					cancelledAt: true,
-				},
-			})
-		})
-		if (!event) {
-			logger.error('Event not found', {eventId})
-			throw new Error('Event not found')
-		}
+		const event = guest.event
 
 		for (const communication of guest.communications) {
 			const sendAt = await computeSendAt({
 				communicationId: communication.id,
 			})
 
-			if (!sendAt) {
-				await sendEmailTask.trigger({
-					guestId,
-					eventId,
+			if (sendAt && isBefore(sendAt, new Date())) {
+				logger.info('Skipping communication because it is in the past', {
 					communicationId: communication.id,
-					userId,
+					sendAt,
+					now: new Date(),
 				})
+				continue
+			}
+
+			if (
+				!sendAt &&
+				event.campaignSentAt &&
+				isAfter(guest.createdAt, event.campaignSentAt)
+			) {
+				logger.info(
+					'Skipping communication because guest was added after communication was sent',
+				)
+				continue
+			}
+			const idempotencyKey = await idempotencyKeys.create(
+				[guestId, eventId, communication.id, SCHEDULE_EMAIL_TASK_ID],
+				{scope: 'global'},
+			)
+
+			if (!sendAt) {
+				await sendEmailTask.trigger(
+					{
+						guestId,
+						eventId,
+						communicationId: communication.id,
+					},
+					{
+						tags: [
+							`guestId:${guestId}`,
+							`eventId:${eventId}`,
+							`communicationId:${communication.id}`,
+						],
+						idempotencyKey,
+					},
+				)
 			} else {
 				const result = await sendEmailTask.trigger(
 					{
 						guestId,
 						eventId,
 						communicationId: communication.id,
-						userId,
 					},
 					{
+						tags: [
+							`guestId:${guestId}`,
+							`eventId:${eventId}`,
+							`communicationId:${communication.id}`,
+						],
+						idempotencyKey,
 						delay: sendAt,
 						ttl:
 							Math.abs(differenceInSeconds(sendAt, new Date())) + 60 * 60 * 24,

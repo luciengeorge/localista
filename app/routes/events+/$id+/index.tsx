@@ -319,6 +319,7 @@ export default function EventPDP() {
 					eventId={event.id}
 					guestCount={event._count.guests}
 					className="lg:hidden"
+					waitlistEnabled={!!event.waitlistEnabledAt}
 				/>
 			</div>
 		</>

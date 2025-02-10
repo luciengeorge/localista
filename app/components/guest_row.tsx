@@ -1,3 +1,5 @@
+import {getFormProps, useForm} from '@conform-to/react'
+import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {
 	AlertCircleIcon,
 	ArrowExpandIcon,
@@ -9,17 +11,21 @@ import {
 	PencilEdit02Icon,
 } from '@hugeicons/react'
 import {ReviewStatus} from '@prisma/client'
-import {Link, useLoaderData} from '@remix-run/react'
+import {Link, useFetcher, useLoaderData} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {useQueryState} from 'nuqs'
 import {useCallback, useState} from 'react'
 import {parsePhoneNumber} from 'react-phone-number-input'
+import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
+import {HoneypotInputs} from 'remix-utils/honeypot/react'
+import {type action as reviewGuestAction} from '~/routes/api+/guests+/$id+/review'
 import {
 	serialize,
 	TabsSchema,
 	type loader as guestsLoader,
 	type LoaderReturnType,
 } from '~/routes/events+/$id+/guests'
+import {ReviewGuestSchema} from '~/utils/guests/schemas'
 import {ConfirmDeleteDialog} from './confirm_delete_dialog'
 import {ContactAvatar} from './contact_avatar'
 import {Badge} from './ui/badge'
@@ -41,6 +47,15 @@ export function GuestRow({
 	const [open, setOpen] = useState(false)
 	const contact = guest.contact
 	const [tab] = useQueryState('tab', {defaultValue: TabsSchema.Values.invited})
+	const fetcher = useFetcher<typeof reviewGuestAction>()
+	const [form, fields] = useForm({
+		id: `guest-${guest.id}-review`,
+		constraint: getZodConstraint(ReviewGuestSchema),
+		onValidate({formData}) {
+			return parseWithZod(formData, {schema: ReviewGuestSchema})
+		},
+	})
+	const isPending = fetcher.state !== 'idle'
 	const rsvpMapping = {
 		PENDING: {
 			Icon: Clock01Icon,
@@ -63,7 +78,7 @@ export function GuestRow({
 	const phoneNumber = contact.phone ? (
 		parsePhoneNumber(contact.phone)?.formatInternational()
 	) : (
-		<MinusSignIcon className="w-4 h-auto text-gray-500" />
+		<MinusSignIcon className="w-4 mx-auto h-auto text-gray-500" />
 	)
 
 	const onChange = useCallback(
@@ -134,7 +149,7 @@ export function GuestRow({
 						{contact.instagramHandle}
 					</Link>
 				) : (
-					<MinusSignIcon className="w-4 h-auto text-gray-500" />
+					<MinusSignIcon className="w-4 mx-auto h-auto text-gray-500" />
 				)}
 			</TableCell>
 			<TableCell className="td !text-center">
@@ -143,6 +158,37 @@ export function GuestRow({
 
 			<TableCell className="td !text-center">
 				<div className="flex items-center justify-end gap-3">
+					{waitlistEnabled && guest.reviewStatus === ReviewStatus.PENDING ? (
+						<fetcher.Form
+							{...getFormProps(form)}
+							method="post"
+							action={`/api/guests/${guest.id}/review`}
+							className="flex items-center gap-x-3"
+						>
+							<AuthenticityTokenInput />
+							<HoneypotInputs />
+							<Button
+								type="submit"
+								variant="default"
+								size="xs"
+								name={fields.reviewStatus.name}
+								value="rejected"
+								disabled={isPending}
+							>
+								Reject
+							</Button>
+							<Button
+								type="submit"
+								variant="success"
+								size="xs"
+								name={fields.reviewStatus.name}
+								value="approved"
+								disabled={isPending}
+							>
+								Approve
+							</Button>
+						</fetcher.Form>
+					) : null}
 					<Link
 						to={`/events/${guest.eventId}/guests/${guest.id}${serialize({tab, detailsTab: waitlistEnabled && guest.reviewStatus === ReviewStatus.PENDING ? 'registration-review' : null})}`}
 						prefetch="intent"

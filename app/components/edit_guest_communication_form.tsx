@@ -21,8 +21,8 @@ import {
 	CommunicationSchema,
 	type action as editCommunicationAction,
 } from '~/routes/api+/communications+/$id'
-import {type loader as campaignLoader} from '~/routes/events+/$id+/campaign+/summary'
-import {type LoaderReturnType} from '~/routes/events+/$id+/campaign+/summary.$guestId'
+import {type loader as campaignLoader} from '~/routes/events+/$id+/communication+/summary'
+import {type LoaderReturnType} from '~/routes/events+/$id+/communication+/summary.$guestId'
 import {formatAddress} from '~/utils/event_address'
 import {getEventPublicUrl} from '~/utils/misc'
 import {sampleData} from '~/utils/templates/schemas'

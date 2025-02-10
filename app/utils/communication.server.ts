@@ -1,6 +1,7 @@
 import {Reference, Relativeness, TimeRelation} from '@prisma/client'
 import {runs} from '@trigger.dev/sdk/v3'
 import {add, isEqual, sub} from 'date-fns'
+import {scheduleEmailTask} from '~/tasks/schedule_email_task'
 import {setAppsignalError} from './appsignal.server'
 import {computeSendAt} from './campaign.server'
 import {prisma} from './db.server'
@@ -72,10 +73,14 @@ export async function upsertCommunication({
 }) {
 	const template = await prisma.template.findUniqueOrThrow({
 		where: {id: templateId},
-		select: {id: true, channel: true},
+		select: {
+			id: true,
+			channel: true,
+			event: {select: {id: true, campaignSentAt: true}},
+		},
 	})
 
-	const payload = {
+	const data = {
 		guestId,
 		templateId: template.id,
 		channel: template.channel,
@@ -87,8 +92,8 @@ export async function upsertCommunication({
 				templateId: template.id,
 			},
 		},
-		create: payload,
-		update: payload,
+		create: data,
+		update: data,
 		select: {
 			id: true,
 			triggerTaskId: true,
@@ -119,6 +124,21 @@ export async function upsertCommunication({
 					delay: sendAt || new Date(),
 				})
 			}
+		}
+	}
+	if (template.event?.campaignSentAt) {
+		try {
+			void scheduleEmailTask.trigger(
+				{
+					guestId,
+					eventId: template.event.id,
+				},
+				{
+					tags: [`guestId:${guestId}`, `eventId:${template.event.id}`],
+				},
+			)
+		} catch (error) {
+			console.log(error)
 		}
 	}
 }
