@@ -84,10 +84,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 
 	const connections = await prisma.connection.findMany({
 		where: {
-			OR: [
-				{userId: user.id},
-				{clientId: client.id},
-			],
+			OR: [{userId: user.id}, {clientId: client.id}],
 		},
 	})
 

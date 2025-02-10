@@ -1,16 +1,6 @@
-import { CheckmarkBadge01Icon, type HugeiconsProps } from '@hugeicons/react'
-import { useMemo } from 'react'
-import { useSpinDelay } from 'spin-delay'
-import { icons, type LoaderReturnType } from '~/routes/settings+/integrations'
-import { cn, useIsPending } from '~/utils/misc'
-import { Form } from './forms'
-import {
-	HUBSPOT_PROVIDER_NAME,
-	ProviderNameSchema,
-	SALESFORCE_PROVIDER_NAME,
-} from './provider_connection_form'
-import { Spinner } from './spinner'
-import { Button } from './ui/button'
+import {CheckmarkBadge01Icon, type HugeiconsProps} from '@hugeicons/react'
+import {useMemo} from 'react'
+import {useSpinDelay} from 'spin-delay'
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -21,8 +11,18 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 	AlertDialogTrigger,
-} from "~/components/ui/alert-dialog"
-import { Card, CardContent, CardHeader } from './ui/card'
+} from '~/components/ui/alert-dialog'
+import {icons, type LoaderReturnType} from '~/routes/settings+/integrations'
+import {cn, useIsPending} from '~/utils/misc'
+import {Form} from './forms'
+import {
+	HUBSPOT_PROVIDER_NAME,
+	ProviderNameSchema,
+	SALESFORCE_PROVIDER_NAME,
+} from './provider_connection_form'
+import {Spinner} from './spinner'
+import {Button} from './ui/button'
+import {Card, CardContent, CardHeader} from './ui/card'
 
 export function Connection({
 	connection,
@@ -89,12 +89,21 @@ export function Connection({
 						<AlertDialogContent>
 							<AlertDialogHeader>
 								<AlertDialogTitle>Are you absolutely sure ?</AlertDialogTitle>
-								<AlertDialogDescription>This action cannot be undone. you will logout all users connected to the same client</AlertDialogDescription>
+								<AlertDialogDescription>
+									This action cannot be undone. you will logout all users
+									connected to the same client
+								</AlertDialogDescription>
 							</AlertDialogHeader>
 							<AlertDialogFooter>
 								<AlertDialogCancel>Cancel</AlertDialogCancel>
-								<Form method="post" action={`/api/oauth/${connection.providerName}?id=${connection.id}`} className="flex items-center">
-									<AlertDialogAction type="submit" name="intent" value="delete">Continue <Spinner active={isLoading}/></AlertDialogAction>
+								<Form
+									method="post"
+									action={`/api/oauth/${connection.providerName}?id=${connection.id}`}
+									className="flex items-center"
+								>
+									<AlertDialogAction type="submit" name="intent" value="delete">
+										Continue <Spinner active={isLoading} />
+									</AlertDialogAction>
 								</Form>
 							</AlertDialogFooter>
 						</AlertDialogContent>
