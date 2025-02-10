@@ -23,6 +23,7 @@ model Client {
   groups                Group[]
   tags                  Tag[]
   verifications         Verification[]
+	connections						Connection[]
   usage                 Usage
   teamSize              String
   numberOfEvents        String
@@ -131,6 +132,10 @@ model Connection {
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   userId String
 
+	client	Client @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+	clientId String
+
+	@@unique([clientId, userId])
   @@unique([providerName, providerId])
   @@unique([userId, providerName])
   @@index([userId])
