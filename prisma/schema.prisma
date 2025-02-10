@@ -416,6 +416,8 @@ model Event {
   isPublic               Boolean   @default(false)
   campaignSentAt         DateTime?
   externalLandingPageUrl String?
+  hideInternalLandingPage   Boolean   @default(false)
+
   externalRsvpUrl        String?
   cancelledAt            DateTime?
   waitlistEnabledAt      DateTime?
