@@ -41,9 +41,7 @@ export function ClientFieldset({
 				labelProps={{children: 'Name'}}
 				errors={clientFieldset.name.errors}
 			/>
-			<Label htmlFor={clientFieldset.emailAccountId.id}>
-				Send RSVP emails from
-			</Label>
+			<Label htmlFor={clientFieldset.emailAccountId.id}>Send emails from</Label>
 			<Select
 				value={sendEmailFromField.value}
 				onValueChange={sendEmailFromField.change}
