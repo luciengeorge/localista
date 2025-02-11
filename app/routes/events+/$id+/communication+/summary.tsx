@@ -400,7 +400,7 @@ export default function Campaign() {
 						<>
 							<div className="hidden lg:flex flex-col items-center justify-start h-full gap-10 py-10">
 								<EmptyState
-									title="No guest selected"
+									title="Preview messages"
 									description="Select a guest to preview the messages you'll be sending"
 									icons={[TextFirstlineLeftIcon, MailOpen01Icon, UserGroupIcon]}
 								/>

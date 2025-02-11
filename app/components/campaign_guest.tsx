@@ -58,7 +58,7 @@ export function CampaignGuest({
 									? 'not going'
 									: invitationsSent.length > 0
 										? 'invited'
-										: 'not invited'}
+										: null}
 					</Badge>
 				</div>
 			</Link>
