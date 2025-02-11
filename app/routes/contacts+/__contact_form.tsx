@@ -429,7 +429,9 @@ export function ContactForm({
 	const [page] = useQueryState('page', parseAsInteger.withDefault(1))
 	const [tab] = useQueryState('tab')
 	const [form, fields] = useForm({
-		id: contact?.id ? `edit-contact-${contact.id}` : 'new-contact',
+		id: contact?.id
+			? `edit-contact-${contact.id}${minimal ? '-minimal' : ''}`
+			: `new-contact${minimal ? '-minimal' : ''}`,
 		constraint: getZodConstraint(ContactFormSchema),
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: ContactFormSchema})
