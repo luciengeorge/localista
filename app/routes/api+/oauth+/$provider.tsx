@@ -133,12 +133,8 @@ export async function action({request, params}: ActionFunctionArgs) {
 
 				const connection = await prisma.connection.findUniqueOrThrow({
 					where: {
-						clientId_userId: {
+						clientId_providerName: {
 							clientId: client.id,
-							userId: user.id,
-						},
-						userId_providerName: {
-							userId: user.id,
 							providerName: params.provider,
 						},
 					},
