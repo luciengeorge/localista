@@ -136,6 +136,7 @@ model Connection {
 	clientId String
 
 	@@unique([clientId, providerName])
+	@@unique([providerName, providerId])
   @@index([userId])
 }
 
