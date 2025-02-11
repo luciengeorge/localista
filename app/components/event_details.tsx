@@ -1,5 +1,6 @@
 import {
 	BrushIcon,
+	Calendar02Icon,
 	Cancel01Icon,
 	File01Icon,
 	Settings02Icon,
@@ -15,7 +16,7 @@ import {
 } from '@prisma/client'
 import {toZonedTime} from 'date-fns-tz'
 import {convert} from 'html-to-text'
-import {useState} from 'react'
+import {useEffect, useRef, useState} from 'react'
 import {type PreviewEventConfig} from '~/routes/events+/p.$id+'
 import {getContrastingColor, shiftHexColor} from '~/utils/colors'
 import {getEventConfigComponentProps} from '~/utils/event_config'
@@ -46,6 +47,8 @@ type EventProps = Pick<
 	| 'cancelledAt'
 	| 'draft'
 	| 'description'
+	| 'externalLandingPageUrl'
+	| 'hideInternalLandingPage'
 > & {
 	address: Pick<
 		Address,
@@ -110,180 +113,300 @@ export function EventDetails({
 		eventConfig,
 	})
 
+	const countRef = useRef(5)
+	const externalLandingPageLinkRef = useRef<HTMLAnchorElement>(null)
+	const [count, setCount] = useState(5)
+	useEffect(() => {
+		if (
+			event.externalLandingPageUrl &&
+			event.hideInternalLandingPage &&
+			mode === 'public' &&
+			registered
+		) {
+			const interval = setInterval(() => {
+				setCount(prev => prev - 1)
+				countRef.current--
+				if (countRef.current === 0) {
+					externalLandingPageLinkRef?.current?.click()
+					clearInterval(interval)
+				}
+			}, 1000)
+
+			return () => clearInterval(interval)
+		}
+	}, [])
+
 	return (
-		<div className="flex flex-col gap-6">
-			<div className="flex flex-col gap-3">
-				<div className="flex items-start justify-between max-w-full overflow-hidden text-ellipsis gap-3">
-					<div className="flex flex-col">
-						<H1
-							className={cn(
-								titleEventConfigProps.className,
-								'mb-0 font-unbounded text-3xl sm:text-4xl md:text-5xl text-ellipsis overflow-hidden text-wrap',
-							)}
-							{...titleEventConfigProps.props}
-						>
-							{event.title}
-						</H1>
-						<span
-							className="capitalize font-semibold font-heading text-muted-foreground"
+		<div
+			className="
+      flex flex-col gap-6"
+		>
+			{event.externalLandingPageUrl && event.hideInternalLandingPage ? (
+				<div
+					className={cn(
+						'text-center w-fit mx-auto max-w-[620px] group transition duration-500 hover:duration-200',
+						{
+							'fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 ':
+								mode === 'public',
+						},
+					)}
+				>
+					<div
+						className="bg-background size-16 mx-auto grid place-items-center rounded-xl shadow-lg ring-1 ring-border group-hover:-translate-y-0.5 transition duration-500 group-hover:duration-200"
+						style={{
+							backgroundColor: eventConfig?.bgColor
+								? shiftHexColor(eventConfig.bgColor, 50)
+								: '',
+						}}
+					>
+						<Calendar02Icon
+							className="size-6 text-primary"
 							style={{
-								color: eventConfig?.bgColor
-									? getContrastingColor(eventConfig.bgColor)
-									: '',
+								color: eventConfig?.titleColor,
 							}}
-						>
-							By {event.user.firstName} {event.user.lastName}
-						</span>
+						/>
 					</div>
-					<div className="flex items-center gap-2 justify-end">
-						{mode === 'preview' ? (
+					<H1
+						className="text-foreground font-medium mt-6"
+						{...titleEventConfigProps.props}
+					>
+						{event.title}
+					</H1>
+					<h2
+						className="font-medium font-heading text-base"
+						style={{color: eventConfig?.accentColor}}
+					>
+						{registered
+							? 'You are registered for this event'
+							: 'Register for this event'}
+					</h2>
+					<p className="text-sm text-muted-foreground mt-1 whitespace-pre-line">
+						{registered ? (
 							<>
-								<Badge
-									className="w-fit"
-									variant={
-										event.cancelledAt
-											? 'destructive'
-											: event.draft
-												? 'secondary'
-												: 'success'
-									}
+								We will redirect you to{' '}
+								<Link
+									to={event.externalLandingPageUrl}
+									target="_blank"
+									className="lowercase font-base"
 								>
-									{event.cancelledAt
-										? 'cancelled'
-										: event.draft
-											? 'draft'
-											: 'live'}
-								</Badge>
-								{showCancel && !event.cancelledAt ? (
-									<>
-										<Button
-											type="button"
-											variant="ghost"
-											className="text-destructive hover:text-destructive group focus:outline-none text-xs shrink-0"
-											onClick={() => setOpen(true)}
-										>
-											<span className="sr-only">Cancel event</span>
-											<Cancel01Icon className="size-6" />
-										</Button>
-										<ConfirmDeleteDialog
-											id={event.id}
-											open={open}
-											setOpen={setOpen}
-											resource="event"
-											title="Cancel this event?"
-											description="Are you sure you want to cancel this event? This action is irreversible and will notify all guests of the cancellation."
-											action="Cancel event"
-											cancelText="Keep event"
-										/>
-									</>
-								) : null}
+									{event.externalLandingPageUrl}
+								</Link>{' '}
+								shortly.
 							</>
-						) : mode === 'public' && userInOrg ? (
+						) : (
 							<>
-								<Badge
-									className="w-fit"
-									variant={
-										event.cancelledAt
-											? 'destructive'
-											: event.draft
-												? 'secondary'
-												: 'success'
-									}
+								Or see more details at{' '}
+								<Link
+									to={event.externalLandingPageUrl}
+									target="_blank"
+									className="lowercase font-base"
 								>
-									{event.cancelledAt
-										? 'cancelled'
-										: event.draft
-											? 'draft'
-											: 'live'}
-								</Badge>
-								<Tooltip>
-									<TooltipTrigger asChild>
-										<DropdownMenu>
-											<DropdownMenuTrigger asChild>
+									{event.externalLandingPageUrl}
+								</Link>
+							</>
+						)}
+					</p>
+					<Link
+						ref={externalLandingPageLinkRef}
+						to={
+							registered
+								? event.externalLandingPageUrl
+								: `/events/p/${event.id}/register`
+						}
+						className={cn(
+							buttonVariants({variant: 'primary'}),
+							'mt-4',
+							'shadow-sm active:shadow-none',
+							{'hover:opacity-75': eventConfig?.btnColor},
+						)}
+						style={{
+							...buttonEventConfigProps.props.style,
+							color: eventConfig?.btnColor
+								? getContrastingColor(eventConfig.btnColor, 'very high')
+								: '',
+						}}
+					>
+						{registered ? (
+							<>{count === 0 ? 'Redirect' : `Redirecting in ${count}`}</>
+						) : (
+							'Register'
+						)}
+					</Link>
+				</div>
+			) : (
+				<>
+					<div className="flex flex-col gap-3">
+						<div className="flex items-start justify-between max-w-full overflow-hidden text-ellipsis gap-3">
+							<div className="flex flex-col">
+								<H1
+									className={cn(
+										titleEventConfigProps.className,
+										'mb-0 font-unbounded text-3xl sm:text-4xl md:text-5xl text-ellipsis overflow-hidden text-wrap',
+									)}
+									{...titleEventConfigProps.props}
+								>
+									{event.title}
+								</H1>
+								<span
+									className="capitalize font-semibold font-heading text-muted-foreground"
+									style={{
+										color: eventConfig?.bgColor
+											? getContrastingColor(eventConfig.bgColor)
+											: '',
+									}}
+								>
+									By {event.user.firstName} {event.user.lastName}
+								</span>
+							</div>
+							<div className="flex items-center gap-2 justify-end">
+								{mode === 'preview' ? (
+									<>
+										<Badge
+											className="w-fit"
+											variant={
+												event.cancelledAt
+													? 'destructive'
+													: event.draft
+														? 'secondary'
+														: 'success'
+											}
+										>
+											{event.cancelledAt
+												? 'cancelled'
+												: event.draft
+													? 'draft'
+													: 'live'}
+										</Badge>
+										{showCancel && !event.cancelledAt ? (
+											<>
 												<Button
 													type="button"
 													variant="ghost"
-													size="icon"
-													className="!ring-0 !outine-none !border-0"
+													className="text-destructive hover:text-destructive group focus:outline-none text-xs shrink-0"
+													onClick={() => setOpen(true)}
 												>
-													<Settings02Icon
-														className="size-5"
-														style={{
-															color: eventConfig?.bgColor
-																? getContrastingColor(eventConfig.bgColor)
-																: '',
-														}}
-													/>
+													<span className="sr-only">Cancel event</span>
+													<Cancel01Icon className="size-6" />
 												</Button>
-											</DropdownMenuTrigger>
-											<DropdownMenuContent align="end">
-												<DropdownMenuItem asChild>
-													<Button
-														variant="link"
-														onClick={() => setConfigFormOpen?.(true)}
-														className="w-full group"
-													>
-														<BrushIcon className="size-4 group-hover:!text-[#44BCFF]" />
-														<span className="group-hover:bg-gradient-to-r from-[#44BCFF] via-[#FF44EC] to-[#FF675E] bg-clip-text group-hover:text-transparent">
-															Customise theme
-														</span>
-													</Button>
-												</DropdownMenuItem>
-												<DropdownMenuItem asChild>
-													<Link
-														to={`/events/${event.id}/pages`}
-														variant="link"
-														size="default"
-														className="w-full"
-													>
-														<File01Icon className="size-4" />
-														<span>Manage pages</span>
-													</Link>
-												</DropdownMenuItem>
-											</DropdownMenuContent>
-										</DropdownMenu>
-									</TooltipTrigger>
-									<TooltipContent>Options</TooltipContent>
-								</Tooltip>
-							</>
-						) : null}
-					</div>
-				</div>
+												<ConfirmDeleteDialog
+													id={event.id}
+													open={open}
+													setOpen={setOpen}
+													resource="event"
+													title="Cancel this event?"
+													description="Are you sure you want to cancel this event? This action is irreversible and will notify all guests of the cancellation."
+													action="Cancel event"
+													cancelText="Keep event"
+												/>
+											</>
+										) : null}
+									</>
+								) : mode === 'public' && userInOrg ? (
+									<>
+										<Badge
+											className="w-fit"
+											variant={
+												event.cancelledAt
+													? 'destructive'
+													: event.draft
+														? 'secondary'
+														: 'success'
+											}
+										>
+											{event.cancelledAt
+												? 'cancelled'
+												: event.draft
+													? 'draft'
+													: 'live'}
+										</Badge>
+										<Tooltip>
+											<TooltipTrigger asChild>
+												<DropdownMenu>
+													<DropdownMenuTrigger asChild>
+														<Button
+															type="button"
+															variant="ghost"
+															size="icon"
+															className="!ring-0 !outine-none !border-0"
+														>
+															<Settings02Icon
+																className="size-5"
+																style={{
+																	color: eventConfig?.bgColor
+																		? getContrastingColor(eventConfig.bgColor)
+																		: '',
+																}}
+															/>
+														</Button>
+													</DropdownMenuTrigger>
+													<DropdownMenuContent align="end">
+														<DropdownMenuItem asChild>
+															<Button
+																variant="link"
+																onClick={() => setConfigFormOpen?.(true)}
+																className="w-full group"
+															>
+																<BrushIcon className="size-4 group-hover:!text-[#44BCFF]" />
+																<span className="group-hover:bg-gradient-to-r from-[#44BCFF] via-[#FF44EC] to-[#FF675E] bg-clip-text group-hover:text-transparent">
+																	Customise theme
+																</span>
+															</Button>
+														</DropdownMenuItem>
+														<DropdownMenuItem asChild>
+															<Link
+																to={`/events/${event.id}/pages`}
+																variant="link"
+																size="default"
+																className="w-full"
+															>
+																<File01Icon className="size-4" />
+																<span>Manage pages</span>
+															</Link>
+														</DropdownMenuItem>
+													</DropdownMenuContent>
+												</DropdownMenu>
+											</TooltipTrigger>
+											<TooltipContent>Options</TooltipContent>
+										</Tooltip>
+									</>
+								) : null}
+							</div>
+						</div>
 
-				<div className="flex flex-col gap-3">
-					<EventCountdown
-						startDate={startDate}
-						endDate={endDate}
-						timezone={event.timezone}
-						bgColor={eventConfig?.bgColor}
-					/>
-					<CalendarDropdown
-						event={event}
-						color={eventConfig?.accentColor}
-						bgColor={eventConfig?.bgColor}
-						showLocation={eventConfig?.showLocation ?? true}
-					/>
-					{(eventConfig?.showLocation ?? true) ? (
-						<EventAddress
-							address={event.address}
-							color={eventConfig?.accentColor}
-							bgColor={eventConfig?.bgColor}
-						/>
-					) : null}
-					{mode === 'preview' ? (
-						<div className="w-full flex flex-col md:flex-row gap-2">
+						<div className="flex flex-col gap-3">
+							<EventCountdown
+								startDate={startDate}
+								endDate={endDate}
+								timezone={event.timezone}
+								bgColor={eventConfig?.bgColor}
+							/>
+							<CalendarDropdown
+								event={event}
+								color={eventConfig?.accentColor}
+								bgColor={eventConfig?.bgColor}
+								showLocation={eventConfig?.showLocation ?? true}
+							/>
+							{(eventConfig?.showLocation ?? true) ? (
+								<EventAddress
+									address={event.address}
+									color={eventConfig?.accentColor}
+									bgColor={eventConfig?.bgColor}
+								/>
+							) : null}
 							<Link
-								to={`/events/p/${event.id}`}
+								to={`/events/p/${event.id}/register`}
+								disabled={
+									(registered === true && !userInOrg) ||
+									eventEnded ||
+									!event.form ||
+									mode === 'preview'
+								}
 								prefetch="intent"
-								className={cn('flex-1', buttonVariants({variant: 'default'}))}
-							>
-								Preview event page
-							</Link>
-							<Link
-								to={`/events/${event.id}?share=true`}
 								variant="primary"
-								className={cn(buttonEventConfigProps.className, 'flex-1')}
-								{...buttonEventConfigProps.props}
+								size="default"
+								className={cn(buttonEventConfigProps.className, 'flex-1', {
+									'!opacity-100': mode === 'preview',
+								})}
 								{...{
 									...buttonEventConfigProps.props,
 									style: {
@@ -294,75 +417,54 @@ export function EventDetails({
 									},
 								}}
 							>
-								Share event
+								{registered
+									? 'Registered'
+									: eventEnded || !event.form
+										? 'Registration Closed'
+										: 'Register'}
+								{registered ? <Tick02Icon className="size-4" /> : null}
 							</Link>
 						</div>
-					) : (
-						<Link
-							to={`/events/p/${event.id}/register`}
-							disabled={
-								(registered === true && !userInOrg) || eventEnded || !event.form
-							}
-							prefetch="intent"
-							variant="primary"
-							size="default"
-							className={cn(buttonEventConfigProps.className, 'flex-1')}
-							{...{
-								...buttonEventConfigProps.props,
-								style: {
-									...buttonEventConfigProps.props.style,
-									color: eventConfig?.btnColor
-										? getContrastingColor(eventConfig.btnColor, 'very high')
-										: '',
-								},
-							}}
-						>
-							{registered
-								? 'Registered'
-								: eventEnded || !event.form
-									? 'Registration Closed'
-									: 'Register'}
-							{registered ? <Tick02Icon className="size-4" /> : null}
-						</Link>
-					)}
-				</div>
-			</div>
+					</div>
 
-			{event.image?.variants[0].url ? (
-				<img
-					src={event.image.variants[0].url}
-					alt={event.title}
-					onLoad={() => setImageLoaded(true)}
-					loading="lazy"
-					className={cn('mx-auto border rounded-lg', {
-						'animate-bg-pulse': !imageLoaded,
-					})}
-					style={{
-						borderColor: eventConfig?.bgColor
-							? shiftHexColor(eventConfig.bgColor, 30)
-							: '',
-					}}
-				/>
-			) : null}
-			{event.description && convert(event.description) ? (
-				<article
-					className={cn(
-						textEventConfigProps.className,
-						'prose prose-body lg:prose-xl [&>p]:leading-6 float-left',
+					{event.image?.variants[0].url ? (
+						<img
+							src={event.image.variants[0].url}
+							alt={event.title}
+							onLoad={() => setImageLoaded(true)}
+							loading="lazy"
+							className={cn('mx-auto border rounded-lg', {
+								'animate-bg-pulse': !imageLoaded,
+							})}
+							style={{
+								borderColor: eventConfig?.bgColor
+									? shiftHexColor(eventConfig.bgColor, 30)
+									: '',
+							}}
+						/>
+					) : null}
+
+					{event.description && convert(event.description) ? (
+						<article
+							className={cn(
+								textEventConfigProps.className,
+								'prose prose-body lg:prose-xl [&>p]:leading-6 float-left',
+							)}
+							dangerouslySetInnerHTML={{
+								__html: event.description,
+							}}
+						/>
+					) : (
+						<article
+							className={cn(
+								textEventConfigProps.className,
+								'italic text-secondary-700',
+							)}
+						>
+							No description provided
+						</article>
 					)}
-					dangerouslySetInnerHTML={{
-						__html: event.description,
-					}}
-				/>
-			) : (
-				<article
-					className={cn(
-						textEventConfigProps.className,
-						'italic text-secondary-700',
-					)}
-				>
-					No description provided
-				</article>
+				</>
 			)}
 		</div>
 	)

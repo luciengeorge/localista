@@ -157,6 +157,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			timezone: true,
 			description: true,
 			externalLandingPageUrl: true,
+			hideInternalLandingPage: true,
 			externalRsvpUrl: true,
 			draft: true,
 			cancelledAt: true,

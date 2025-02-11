@@ -1,5 +1,10 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {BrushIcon, EyeIcon, PlusSignCircleIcon} from '@hugeicons/react'
+import {
+	BrushIcon,
+	DocumentAttachmentIcon,
+	EyeIcon,
+	PlusSignCircleIcon,
+} from '@hugeicons/react'
 import {ReviewStatus} from '@prisma/client'
 import {type LoaderFunctionArgs} from '@remix-run/node'
 import {Link, useLoaderData} from '@remix-run/react'
@@ -9,8 +14,9 @@ import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {EventDetails} from '~/components/event_details'
 import {EventFloatingMenu} from '~/components/event_floating_menu'
-import {Field} from '~/components/forms'
+import {Field, SwitchField} from '~/components/forms'
 import {H1} from '~/components/h1'
+import {Spinner} from '~/components/spinner.tsx'
 import ArticleContainer from '~/components/ui/article_container.tsx'
 import {Button, buttonVariants} from '~/components/ui/button'
 import {
@@ -22,10 +28,14 @@ import {
 import {Tabs, TabsContent, TabsList, TabsTrigger} from '~/components/ui/tabs'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {useAsyncFetcher} from '~/hooks/use-async-fetcher.ts'
+import {useIsMobile} from '~/hooks/use-mobile.tsx'
+import {type action as upsertExternalLandingPageAction} from '~/routes/api+/events+/$id+/external-landing-page.tsx'
 import {type action as createStepAction} from '~/routes/api+/registration_forms+/$id.steps+/route.tsx'
 import {requireUser} from '~/utils/auth.server'
 import {shiftHexColor} from '~/utils/colors.ts'
 import {prisma} from '~/utils/db.server'
+import {formatLink} from '~/utils/link.ts'
+import {cn} from '~/utils/misc.tsx'
 import EventConfigForm from '../../p.$id+/__event_config_form.tsx'
 import {type PreviewEventConfig} from '../../p.$id+/index.tsx'
 import RegistrationFormBuilder from './__registration_form_builder__+/index.tsx'
@@ -61,6 +71,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			timezone: true,
 			description: true,
 			externalLandingPageUrl: true,
+			hideInternalLandingPage: true,
 			externalRsvpUrl: true,
 			draft: true,
 			cancelledAt: true,
@@ -200,6 +211,7 @@ export default function ConfigBase() {
 	const [eventConfig, setEventConfig] = useState(event.eventConfig)
 	const [previewEventConfig, setPreviewEventConfig] =
 		useState<PreviewEventConfig | null>(null)
+	const isMobile = useIsMobile()
 
 	useEffect(() => {
 		if (previewEventConfig) {
@@ -221,6 +233,31 @@ export default function ConfigBase() {
 			if (data?.status === 'success') {
 				setCreateFormOpen(false)
 				setCurrentTab(`step_${data.stepNumber}`)
+			}
+		}
+	}
+
+	const [externalLandingPageUrl, setExternalLandingPageUrl] = useState(
+		event.externalLandingPageUrl ?? '',
+	)
+	const [hideInternalLandingPage, setHideInternalLandingPage] = useState<
+		'on' | 'off'
+	>(event.hideInternalLandingPage ? 'on' : 'off')
+	const [externalLandingPageFormOpen, setExternalLandingPageFormOpen] =
+		useState(false)
+	const upsertExtenralLandingPageFormRef = useRef<HTMLFormElement | null>(null)
+	const upsertExternalLandingPageFetcher =
+		useAsyncFetcher<typeof upsertExternalLandingPageAction>()
+	async function upsertExternalLandingPage() {
+		if (
+			upsertExternalLandingPageFetcher.state === 'idle' &&
+			upsertExtenralLandingPageFormRef.current
+		) {
+			const data = await upsertExternalLandingPageFetcher.submit(
+				upsertExtenralLandingPageFormRef.current,
+			)
+			if (data?.status === 'success') {
+				setExternalLandingPageFormOpen(false)
 			}
 		}
 	}
@@ -308,7 +345,40 @@ export default function ConfigBase() {
 							: '',
 					}}
 				>
-					<div className="flex items-center justify-between  w-fit absolute top-3 right-3">
+					<div
+						className={cn(
+							'flex items-center w-full absolute top-3 left-0 px-3',
+							!currentTab || currentTab === 'main'
+								? 'justify-between'
+								: 'justify-end',
+						)}
+					>
+						{!currentTab || currentTab === 'main' ? (
+							<div className="flex items-center gap-x-2">
+								<Tooltip>
+									<TooltipTrigger asChild>
+										<Button
+											type="button"
+											variant="default"
+											size={isMobile ? 'icon' : 'default'}
+											onClick={() => setExternalLandingPageFormOpen(true)}
+											className="relative z-10"
+										>
+											<DocumentAttachmentIcon className="size-4" />
+											<span className="max-sm:sr-only">
+												External landing page
+											</span>
+										</Button>
+									</TooltipTrigger>
+									<TooltipContent>External landing page</TooltipContent>
+								</Tooltip>
+								{event.hideInternalLandingPage ? (
+									<span className="text-xs text-muted-foreground">
+										Redirect option enabled
+									</span>
+								) : null}
+							</div>
+						) : null}
 						<div className="flex items-center gap-x-3">
 							<Tooltip>
 								<TooltipTrigger asChild>
@@ -371,6 +441,75 @@ export default function ConfigBase() {
 				setOpen={setConfigFormOpen}
 				setPreviewEventConfig={setPreviewEventConfig}
 			/>
+			<Dialog
+				open={externalLandingPageFormOpen}
+				onOpenChange={setExternalLandingPageFormOpen}
+			>
+				<DialogContent>
+					<DialogTitle>Manage External landing page</DialogTitle>
+
+					<upsertExternalLandingPageFetcher.Form
+						ref={upsertExtenralLandingPageFormRef}
+						action={`/api/events/${event.id}/external-landing-page`}
+						method="POST"
+					>
+						<AuthenticityTokenInput />
+						<HoneypotInputs />
+						<Field
+							labelProps={{
+								children: (
+									<span className="flex justify-between">
+										External Landing Page URL
+										{externalLandingPageUrl ? (
+											<Link
+												to={formatLink(externalLandingPageUrl)}
+												target="_blank"
+											>
+												{' '}
+												Preview
+											</Link>
+										) : null}
+									</span>
+								),
+							}}
+							inputProps={{
+								name: 'externalLandingPageUrl',
+								defaultValue: event.externalLandingPageUrl ?? '',
+								placeholder: 'https://your-landing-page.fr',
+								value: externalLandingPageUrl,
+								onChange: e => {
+									const newValue = e.target.value
+									setExternalLandingPageUrl(newValue)
+									if (!newValue) setHideInternalLandingPage('off')
+								},
+							}}
+						/>
+						<SwitchField
+							labelProps={{children: 'Redirect Localista Landing Page'}}
+							disabled={externalLandingPageUrl === ''}
+							disabledMessage="Add external landing page before enabling redirect"
+							inputProps={{
+								name: 'hideInternalLandingPage',
+								defaultValue: event.hideInternalLandingPage ? 'on' : 'off',
+							}}
+							value={hideInternalLandingPage}
+							onValueChange={value => setHideInternalLandingPage(value)}
+						/>
+
+						<Button
+							type="button"
+							disabled={upsertExternalLandingPageFetcher.state !== 'idle'}
+							onClick={upsertExternalLandingPage}
+						>
+							Save
+							<Spinner
+								active={upsertExternalLandingPageFetcher.state !== 'idle'}
+								className="size-4"
+							/>
+						</Button>
+					</upsertExternalLandingPageFetcher.Form>
+				</DialogContent>
+			</Dialog>
 		</>
 	)
 }

@@ -959,13 +959,13 @@ export default function RegistrationFormBuilder({
 							>
 								<AuthenticityTokenInput />
 								<HoneypotInputs />
-								<Field
+								{/* <Field
 									labelProps={{children: 'Redirect To'}}
 									inputProps={{
 										name: 'redirectTo',
 										defaultValue: form.redirectTo ?? '',
 									}}
-								/>
+								/> */}
 								<Field
 									labelProps={{children: 'Submit Button Text'}}
 									inputProps={{

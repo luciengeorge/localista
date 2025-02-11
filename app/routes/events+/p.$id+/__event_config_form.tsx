@@ -9,7 +9,7 @@ import {useEffect, useRef, useState} from 'react'
 import ColorInput from '~/components/color_input'
 import FontSelect from '~/components/font_select'
 import FontSizeSelect from '~/components/font_size_select'
-import {ErrorList, Form} from '~/components/forms'
+import {ErrorList, Form, SwitchField} from '~/components/forms'
 import {Button} from '~/components/ui/button'
 import {type action as createEditAction} from '~/routes/api+/events+/$id+/eventConfig'
 import {type action as resetAction} from '~/routes/api+/events+/$id+/eventConfig.reset'
@@ -28,7 +28,6 @@ import {
 	SheetHeader,
 	SheetTitle,
 } from '~/components/ui/sheet'
-import {Switch} from '~/components/ui/switch'
 import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
 import {EventConfigSchema} from '~/routes/api+/events+/$id+/eventConfig'
 import {getContrastingColor, isLowContrast, shiftHexColor} from '~/utils/colors'
@@ -406,34 +405,24 @@ function FormInner({
 						</div>
 					</div>
 
-					<div className="flex flex-col mb-4">
-						<Label
-							htmlFor={fields.showAttendance.id}
-							style={{color: contrastingTextColor ?? ''}}
-						>
-							Show Attendance Count
-						</Label>
-						<Switch
-							checked={showAttendanceControl.value === 'on'}
-							onCheckedChange={(checked: boolean) =>
-								showAttendanceControl.change(checked ? 'on' : 'off')
-							}
-						/>
-					</div>
-					<div className="flex flex-col mb-4">
-						<Label
-							htmlFor={fields.showLocation.id}
-							style={{color: contrastingTextColor ?? ''}}
-						>
-							Show Location
-						</Label>
-						<Switch
-							checked={showLocationControl.value === 'on'}
-							onCheckedChange={(checked: boolean) =>
-								showLocationControl.change(checked ? 'on' : 'off')
-							}
-						/>
-					</div>
+					<SwitchField
+						labelProps={{
+							children: 'Show Attendance Count',
+							htmlFor: fields.showAttendance.id,
+							style: {color: contrastingTextColor ?? ''},
+						}}
+						value={showAttendanceControl.value as 'on' | 'off'}
+						onValueChange={showAttendanceControl.change}
+					/>
+					<SwitchField
+						labelProps={{
+							children: 'Show Location',
+							htmlFor: fields.showLocation.id,
+							style: {color: contrastingTextColor ?? ''},
+						}}
+						value={showLocationControl.value as 'on' | 'off'}
+						onValueChange={showLocationControl.change}
+					/>
 				</ScrollArea>
 
 				<SheetFooter className="flex flex-col gap-y-3 border-secondary-200">

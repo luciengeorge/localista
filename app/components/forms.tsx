@@ -36,6 +36,8 @@ import {Separator} from './ui/separator.tsx'
 import {Switch} from './ui/switch.tsx'
 import {Textarea} from './ui/textarea.tsx'
 
+import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
+
 export type ListOfErrors = Array<string | null | undefined> | null | undefined
 
 export function ErrorList({
@@ -599,8 +601,9 @@ Form.displayName = 'Form'
 
 type SwitchFieldBaseProps = {
 	disabled?: boolean
-	inputProps: React.InputHTMLAttributes<HTMLInputElement>
-	labelProps: React.LabelHTMLAttributes<HTMLLabelElement>
+	disabledMessage?: string
+	inputProps?: React.InputHTMLAttributes<HTMLInputElement>
+	labelProps?: React.LabelHTMLAttributes<HTMLLabelElement>
 }
 
 type SwitchFieldControlledProps = SwitchFieldBaseProps & {
@@ -618,9 +621,12 @@ type SwitchFieldProps =
 	| SwitchFieldUnControlledProps
 
 export const SwitchField = forwardRef<HTMLInputElement, SwitchFieldProps>(
-	({value, onValueChange, disabled, inputProps, labelProps}, ref) => {
+	(
+		{value, onValueChange, disabled, disabledMessage, inputProps, labelProps},
+		ref,
+	) => {
 		const [localValue, setLocalValue] = React.useState<'on' | 'off'>(
-			(inputProps.defaultValue as 'on' | 'off' | undefined) ?? 'off',
+			(inputProps?.defaultValue as 'on' | 'off' | undefined) ?? 'off',
 		)
 
 		return (
@@ -631,19 +637,32 @@ export const SwitchField = forwardRef<HTMLInputElement, SwitchFieldProps>(
 					value={value ?? localValue}
 					type="hidden"
 				/>
-				{labelProps.children ? (
-					<Label htmlFor={inputProps.id} {...labelProps} />
+				{labelProps?.children ? (
+					<Label
+						htmlFor={inputProps?.id}
+						{...labelProps}
+						className={cn({'opacity-50': disabled})}
+					/>
 				) : null}
-				<Switch
-					disabled={disabled}
-					checked={value ? value === 'on' : localValue === 'on'}
-					onCheckedChange={checked => {
-						const convertedValue = booleanToString(checked)
-						onValueChange
-							? onValueChange(convertedValue)
-							: setLocalValue(convertedValue)
-					}}
-				/>
+				<Tooltip>
+					<TooltipTrigger className="w-fit" type="button">
+						<Switch
+							disabled={disabled}
+							checked={value ? value === 'on' : localValue === 'on'}
+							onCheckedChange={checked => {
+								const convertedValue = booleanToString(checked)
+								onValueChange
+									? onValueChange(convertedValue)
+									: setLocalValue(convertedValue)
+							}}
+						/>
+					</TooltipTrigger>
+					{disabled && disabledMessage ? (
+						<TooltipContent side="bottom" align="start">
+							{disabledMessage}
+						</TooltipContent>
+					) : null}
+				</Tooltip>
 			</div>
 		)
 	},

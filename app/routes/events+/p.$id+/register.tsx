@@ -284,6 +284,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 			timezone: true,
 			capacity: true,
 			externalLandingPageUrl: true,
+			hideInternalLandingPage: true,
 			waitlistEnabledAt: true,
 			user: {
 				select: {
@@ -387,7 +388,6 @@ export async function action({request, params}: ActionFunctionArgs) {
 		},
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
-	const redirectUrl = event.form?.redirectTo ?? `/events/p/${event.id}`
 
 	const customFieldIds =
 		event.form?.steps
@@ -778,7 +778,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 			}
 
 			return await redirectWithToast(
-				redirectUrl,
+				`/events/p/${event.id}`,
 				{
 					status: 'success',
 					title: 'Thank you for registering',
@@ -904,7 +904,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 			})
 
 		return await redirectWithToast(
-			redirectUrl,
+			`/events/p/${event.id}`,
 			{
 				status: 'success',
 				title: 'Thank you for registering',
