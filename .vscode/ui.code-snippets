@@ -1,0 +1,17 @@
+{
+	"dialog": {
+		"prefix": "/dialog",
+		"scope": "typescriptreact,javascriptreact,typescript,javascript",
+		"body": [
+			"<Dialog>",
+			"  <DialogTrigger asChild>",
+			"    <Button type='button' variant='default'>Open Dialog</Button>",
+			"  </DialogTrigger>",
+			"  <DialogContent>",
+			"    <DialogTitle>Title</DialogTitle>",
+			"    {/* Content */}",
+			"  </DialogContent>",
+			"</Dialog>",
+		],
+	},
+}
