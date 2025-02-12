@@ -58,7 +58,11 @@ export function GuestCard({
 				preventScrollReset
 			>
 				<div className="flex items-center gap-x-2">
-					<ContactAvatar contact={guest.contact} className="text-foreground" />
+					<ContactAvatar
+						contact={guest.contact}
+						className="text-foreground border"
+						fallbackClassName="bg-secondary-100"
+					/>
 					<p className="text-lg text-foreground">{`${guest.contact.firstName} ${guest.contact.lastName}`}</p>
 				</div>
 				<div className="flex items-center justify-between">
