@@ -494,17 +494,22 @@ export function secondsToDhms(seconds: number) {
 	return toSentence([dDisplay, hDisplay, mDisplay, sDisplay].filter(Boolean))
 }
 
-export function secondsToDhm(seconds: number) {
+export function secondsToDhm(seconds: number, compact?: boolean) {
 	seconds = Number(seconds)
 	const d = Math.floor(seconds / (3600 * 24))
 	const h = Math.floor((seconds % (3600 * 24)) / 3600)
 	const m = Math.floor((seconds % 3600) / 60)
-	const dDisplay = d > 0 ? d + pluralize(' day', d) : ''
-	const hDisplay = h > 0 ? h + pluralize(' hour', h) : ''
-	const mDisplay = m > 0 ? m + pluralize(' minute', m) : ''
-	return (
-		toSentence([dDisplay, hDisplay, mDisplay].filter(Boolean)) || '< 1 minute'
-	)
+	const dDisplay = d > 0 ? d + (compact ? 'd' : pluralize(' day', d)) : ''
+	const hDisplay = h > 0 ? h + (compact ? 'h' : pluralize(' hour', h)) : ''
+	const mDisplay = m > 0 ? m + (compact ? 'm' : pluralize(' minute', m)) : ''
+	const timeElapsed = [dDisplay, hDisplay, mDisplay].some(Boolean)
+	return timeElapsed
+		? compact
+			? [dDisplay, hDisplay, mDisplay].join(' ')
+			: toSentence([dDisplay, hDisplay, mDisplay].filter(Boolean))
+		: compact
+			? '< 1m'
+			: '< 1 minute'
 }
 
 export function getParsedPhoneNumber(phone?: string | null) {

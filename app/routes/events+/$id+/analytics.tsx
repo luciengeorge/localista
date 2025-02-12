@@ -10,6 +10,9 @@ import {
 	Bar,
 	BarChart,
 	Customized,
+	Label,
+	Pie,
+	PieChart,
 	ResponsiveContainer,
 	Text,
 	XAxis,
@@ -18,7 +21,13 @@ import {
 import {EventFloatingMenu} from '~/components/event_floating_menu'
 import {H1} from '~/components/h1'
 import NumericalMetricCard from '~/components/numerical_metric_card'
-import {Card, CardContent, CardHeader, CardTitle} from '~/components/ui/card'
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+} from '~/components/ui/card'
 import {
 	ChartContainer,
 	ChartTooltip,
@@ -28,6 +37,7 @@ import {Link} from '~/components/ui/link'
 import SearchableListDialog from '~/components/ui/searchable_list_dialog'
 import {requireUser} from '~/utils/auth.server'
 import {IPAG_BUSINESS_SCHOOL_CLIENT_SLUG} from '~/utils/client.server'
+import {darkenHexColor, lightenHexColor} from '~/utils/colors'
 import {parseCustomFieldData} from '~/utils/custom_field/custom_field'
 import {
 	IPAG_FORMATION_SOUHAITEE_CUSTOM_FIELD_ID,
@@ -190,21 +200,81 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const aggregatedWorkshops = aggregatedWorkshopVisits.filter(
 		w => w.type === WorkshopType.WORKSHOP,
 	)
+	const workshopAttendancesByGuest: Record<
+		string,
+		{workshopTitles: string[]; workshopTitlesString: string}
+	> = {}
+	aggregatedWorkshops.forEach(workshop => {
+		workshop.uniqueAttendeeIds.forEach(id => {
+			if (!workshopAttendancesByGuest[id]) {
+				workshopAttendancesByGuest[id] = {
+					workshopTitles: [workshop.title],
+					workshopTitlesString: workshop.title,
+				}
+			} else {
+				workshopAttendancesByGuest[id].workshopTitles.push(workshop.title)
+				workshopAttendancesByGuest[id].workshopTitlesString =
+					workshopAttendancesByGuest[id].workshopTitles.sort().join(', ')
+			}
+		})
+	})
+	const totalGuestsWithWorkshop = [
+		...new Set(aggregatedWorkshops.flatMap(visit => visit.uniqueAttendeeIds)),
+	].length
+	let fillIndex = 0
+	const workshopAttendancesCombinations: {
+		workshopCombo: string
+		count: number
+		fill: string
+	}[] = Object.entries(workshopAttendancesByGuest)
+		.filter(([_, {workshopTitles}]) => workshopTitles.length > 1)
+		.reduce<{workshopCombo: string; count: number; fill: string}[]>(
+			(acc, [_, {workshopTitlesString}]) => {
+				const existing = acc.find(
+					item => item.workshopCombo === workshopTitlesString,
+				)
+				if (existing) {
+					existing.count++
+				} else {
+					acc.push({
+						workshopCombo: workshopTitlesString,
+						count: 1,
+						fill:
+							fillIndex % 2 === 0
+								? darkenHexColor('#EA570C', fillIndex * 10)
+								: lightenHexColor('#EA570C', fillIndex * 10),
+					})
+				}
+				fillIndex++
+				if (fillIndex >= 9) fillIndex = 0
+				return acc
+			},
+			[],
+		)
 	const aggregatedVisits = aggregatedWorkshopVisits.filter(
 		w => w.type === WorkshopType.VISIT,
 	)
-	const totalGuestsWithVisits = [
+	const guestsWithVisits = [
 		...new Set(aggregatedVisits.flatMap(visit => visit.uniqueAttendeeIds)),
-	].length
+	]
+	const totalGuestsWithVisits = guestsWithVisits.length
 
-	const top3Workshops = aggregatedWorkshops.slice(0, 3).map(workshop => ({
-		...workshop,
-		chartData: {
-			title: workshop.title,
-			attendanceCount: workshop.uniqueAttendeeCount,
-			fill: '#EA570C',
-		},
-	}))
+	fillIndex = 0
+	const top3Workshops = aggregatedWorkshops.slice(0, 3).map(workshop => {
+		fillIndex++
+		if (fillIndex >= 9) fillIndex = 0
+		return {
+			...workshop,
+			chartData: {
+				title: workshop.title,
+				attendanceCount: workshop.uniqueAttendeeCount,
+				fill:
+					fillIndex % 2 === 0
+						? darkenHexColor('#EA570C', fillIndex * 10)
+						: lightenHexColor('#EA570C', fillIndex * 10),
+			},
+		}
+	})
 
 	const totalWorkshopSessions = aggregatedWorkshops.reduce(
 		(acc, curr) => (acc += curr.sessionCount),
@@ -228,34 +298,40 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const averageVisitSessionsSecondsDuration =
 		totalVisitSessionsSecondsDuration / totalVisitSessions
 
-	const formationSouhaiteeContactCustomFields =
-		client.slug === IPAG_BUSINESS_SCHOOL_CLIENT_SLUG
-			? await prisma.contactCustomField.findMany({
-					where: {
-						customFieldId: IPAG_FORMATION_SOUHAITEE_CUSTOM_FIELD_ID,
-						contact: {
-							guests: {
-								some: {
-									eventId,
-								},
+	const isIpagClient = client.slug === IPAG_BUSINESS_SCHOOL_CLIENT_SLUG
+
+	const formationSouhaiteeContactCustomFields = isIpagClient
+		? await prisma.contactCustomField.findMany({
+				where: {
+					customFieldId: IPAG_FORMATION_SOUHAITEE_CUSTOM_FIELD_ID,
+					contact: {
+						guests: {
+							some: {
+								eventId,
 							},
 						},
 					},
-					select: {
-						id: true,
-						data: true,
-						customField: {
-							select: {
-								id: true,
-								datatype: true,
-								defaultData: true,
-							},
+				},
+				select: {
+					id: true,
+					data: true,
+					contact: {
+						select: {
+							id: true,
 						},
 					},
-				})
-			: []
-	const formationSouhaiteeData = formationSouhaiteeContactCustomFields
-		.map(field => {
+					customField: {
+						select: {
+							id: true,
+							datatype: true,
+							defaultData: true,
+						},
+					},
+				},
+			})
+		: []
+	const formaionSouhaiteeCustomFieldsParsed =
+		formationSouhaiteeContactCustomFields.map(field => {
 			const parsedData = parseCustomFieldData({
 				datatype: field.customField.datatype,
 				defaultData: {
@@ -269,6 +345,9 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 				data: parsedData,
 			}
 		})
+
+	fillIndex = 0
+	const formationSouhaiteeData = formaionSouhaiteeCustomFieldsParsed
 		.filter(field => field.data?.value)
 		.reduce(
 			(acc, field) => {
@@ -281,9 +360,14 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 					acc.push({
 						name: value,
 						total: 1,
-						fill: '#EA570C',
+						fill:
+							fillIndex % 2 === 0
+								? darkenHexColor('#EA570C', fillIndex * 10)
+								: lightenHexColor('#EA570C', fillIndex * 10),
 					})
 				}
+				fillIndex++
+				if (fillIndex >= 9) fillIndex = 0
 
 				return acc
 			},
@@ -292,35 +376,34 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		.sort((a, b) => b.total - a.total)
 	const top3FormationSouhaitee = formationSouhaiteeData.slice(0, 3)
 
-	const niveauDetudesContactCustomFields =
-		client.slug === IPAG_BUSINESS_SCHOOL_CLIENT_SLUG
-			? await prisma.contactCustomField.findMany({
-					where: {
-						customFieldId: {
-							in: IPAG_NIVEAU_DETUDE_CUSTOM_FIELD_IDS,
-						},
-						contact: {
-							guests: {
-								some: {
-									eventId,
-								},
+	const niveauDetudesContactCustomFields = isIpagClient
+		? await prisma.contactCustomField.findMany({
+				where: {
+					customFieldId: {
+						in: IPAG_NIVEAU_DETUDE_CUSTOM_FIELD_IDS,
+					},
+					contact: {
+						guests: {
+							some: {
+								eventId,
 							},
 						},
 					},
-					select: {
-						id: true,
-						data: true,
-						customField: {
-							select: {
-								id: true,
-								datatype: true,
-								defaultData: true,
-							},
+				},
+				select: {
+					id: true,
+					data: true,
+					customField: {
+						select: {
+							id: true,
+							datatype: true,
+							defaultData: true,
 						},
 					},
-				})
-			: []
-
+				},
+			})
+		: []
+	fillIndex = 0
 	const niveauDetudesData = niveauDetudesContactCustomFields
 		.map(field => {
 			const parsedData = parseCustomFieldData({
@@ -348,9 +431,14 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 					acc.push({
 						name: value,
 						total: 1,
-						fill: '#EA570C',
+						fill:
+							fillIndex % 2 === 0
+								? darkenHexColor('#EA570C', fillIndex * 10)
+								: lightenHexColor('#EA570C', fillIndex * 10),
 					})
 				}
+				fillIndex++
+				if (fillIndex >= 9) fillIndex = 0
 
 				return acc
 			},
@@ -366,6 +454,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 				id: true,
 				contact: {
 					select: {
+						id: true,
 						firstName: true,
 						lastName: true,
 					},
@@ -391,6 +480,50 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			0,
 		),
 	}))
+
+	fillIndex = 0
+	const visitsByFormationSouhaitee = guestsWithVisits
+		.map(g => guests.find(guest => guest.id === g)!.contact.id)
+		.map(
+			contactId =>
+				formaionSouhaiteeCustomFieldsParsed.find(
+					field => field.contact.id === contactId,
+				) ?? null,
+		)
+		.reduce<{name: string; count: number; fill: string}[]>((acc, field) => {
+			if (!field) {
+				const value = 'N/A'
+				const existing = acc.find(item => item.name === value)
+				if (existing) {
+					existing.count++
+				} else {
+					acc.push({
+						name: value,
+						count: 1,
+						fill: '#D1D5DB',
+					})
+				}
+			} else {
+				const value = field.data.value as string
+				const existing = acc.find(item => item.name === value)
+				if (existing) {
+					existing.count++
+				} else {
+					acc.push({
+						name: value,
+						count: 1,
+						fill:
+							fillIndex % 2 === 0
+								? darkenHexColor('#EA570C', fillIndex * 10)
+								: lightenHexColor('#EA570C', fillIndex * 10),
+					})
+				}
+			}
+			fillIndex++
+			if (fillIndex >= 9) fillIndex = 0
+			return acc
+		}, [])
+
 	const medianTimeSpentAtEvent = calculateMedianTimeSpentSeconds(guests)
 	const rsvpedGuests = guests.filter(guest => Boolean(guest.rsvpedAt))
 	const rsvpedYesCount = rsvpedGuests.filter(
@@ -430,16 +563,20 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		client,
 		ipagClientId: IPAG_BUSINESS_SCHOOL_CLIENT_SLUG,
 		averageTimeToRsvp,
+		workshopAttendancesCombinations,
 		noShowNumber,
 		noShowRate,
 		rsvpedYesCount,
 		attendedNumber,
+		totalGuestsWithWorkshop,
+		visitsByFormationSouhaitee,
 		rsvpYesAttended,
 		rsvpYesAttendanceRatio,
 		medianTimeSpentAtEvent,
 		totalGuestsWithVisits,
 		aggregatedWorkshops,
 		top3Workshops,
+		isIpagClient,
 		totalWorkshopSessions,
 		averageWorkshopSessionsSecondsDuration,
 		aggregatedVisits,
@@ -459,11 +596,15 @@ export default function Analytics() {
 		ipagClientId,
 		event,
 		averageTimeToRsvp,
+		totalGuestsWithWorkshop,
 		noShowNumber,
 		noShowRate,
 		rsvpedYesCount,
 		attendedNumber,
 		rsvpYesAttendanceRatio,
+		workshopAttendancesCombinations,
+		visitsByFormationSouhaitee,
+		isIpagClient,
 		medianTimeSpentAtEvent,
 		totalGuestsWithVisits,
 		top3Workshops,
@@ -483,15 +624,14 @@ export default function Analytics() {
 		<>
 			<div className="flex flex-col gap-y-4">
 				<H1>Event Analytics</H1>
-
 				<div className="flex flex-col gap-y-6">
 					<div className="grid md:grid-cols-2 gap-6">
-						<div className="border p-6 pt-4 rounded-xl bg-gradient-to-tr from-primary/5 to-accent shadow-md">
+						<div className="border p-6 pt-4 rounded-xl bg-gradient-to-tr from-primary/5 to-accent shadow-md hover:shadow-primary/25 transition-all">
 							<div className="flex justify-between items-center mb-2">
 								<h3>General</h3>
 								<ChartLineData01Icon className="size-6" />
 							</div>
-							<div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+							<div className="grid gap-4 grid-cols-1 md:grid-cols-2 xl:grid-cols-3">
 								<NumericalMetricCard
 									title="Total RSVP'd Yes"
 									value={rsvpedYesCount}
@@ -513,7 +653,9 @@ export default function Analytics() {
 								<NumericalMetricCard
 									title="Average time to RSVP"
 									value={
-										averageTimeToRsvp ? secondsToDhm(averageTimeToRsvp) : 'N/A'
+										averageTimeToRsvp
+											? secondsToDhm(averageTimeToRsvp, true)
+											: 'N/A'
 									}
 									className="col-span-1"
 								/>
@@ -554,57 +696,255 @@ export default function Analytics() {
 
 								<NumericalMetricCard
 									title="Median time spent"
-									value={secondsToDhm(medianTimeSpentAtEvent)}
+									value={secondsToDhm(medianTimeSpentAtEvent, true)}
 									className="col-span-1"
 									onViewMore={() => setGuestTimeSpentDialogOpen(true)}
 									viewMoreText="View by Guest"
 								/>
 							</div>
 						</div>
-						<div className="border p-6 pt-4 rounded-xl bg-gradient-to-tr from-primary/5 to-accent shadow-md">
+						<div className="border p-6 pt-4 rounded-xl bg-gradient-to-tr from-primary/5 to-accent shadow-md hover:shadow-primary/25 transition-all">
 							<div className="flex justify-between items-center mb-2">
 								<h3>Visits</h3>
 								<MentoringIcon className="size-6" />
 							</div>
-							<div className="grid gap-4 grid-cols-1 md:grid-cols-3">
+							<div className="grid gap-4 grid-cols-1 md:grid-cols-2 xl:grid-cols-3">
 								<NumericalMetricCard
-									title="Total guests that completed a visit"
-									value={totalGuestsWithVisits}
-									className="col-span-1"
-								/>
-								<NumericalMetricCard
-									title="Total visits"
+									title="Total visit sessions"
 									value={totalVisitSessions}
 									className="col-span-1"
 								/>
 
 								<NumericalMetricCard
-									title="Average visit duration"
-									value={secondsToDhm(averageVisitSessionsSecondsDuration)}
+									title="Total guests that completed a visit"
+									value={totalGuestsWithVisits}
 									className="col-span-1"
 								/>
+
+								<NumericalMetricCard
+									title="Average visit duration"
+									value={secondsToDhm(
+										averageVisitSessionsSecondsDuration,
+										true,
+									)}
+									className="col-span-1"
+								/>
+
+								{isIpagClient ? (
+									<Card className="col-span-1 lg:col-span-2 flex flex-col bg-background rounded-md">
+										<CardHeader>
+											<CardTitle>Visits by Formation</CardTitle>
+										</CardHeader>
+										<CardContent className="grow pb-0">
+											<ResponsiveContainer width="100%">
+												<ChartContainer
+													config={visitsByFormationSouhaitee.reduce<
+														Record<string, {label: string}>
+													>((acc, curr) => {
+														acc[curr.name] = {
+															label: curr.name,
+														}
+														return acc
+													}, {})}
+													className="mx-auto aspect-square h-[250px] [&_.recharts-pie-label-text]:fill-foreground [&_.recharts-pie-label-line]:stroke-[2px]"
+												>
+													<PieChart>
+														<ChartTooltip
+															cursor={false}
+															content={<ChartTooltipContent hideLabel />}
+														/>
+														<Pie
+															data={visitsByFormationSouhaitee}
+															dataKey="count"
+															nameKey="name"
+															label
+															innerRadius="50%"
+															strokeWidth={5}
+														>
+															<Label
+																content={({viewBox}) => {
+																	if (
+																		viewBox &&
+																		'cx' in viewBox &&
+																		'cy' in viewBox
+																	) {
+																		return (
+																			<text
+																				x={viewBox.cx}
+																				y={viewBox.cy}
+																				textAnchor="middle"
+																				dominantBaseline="middle"
+																			>
+																				<tspan
+																					x={viewBox.cx}
+																					y={viewBox.cy}
+																					className="fill-foreground text-3xl font-bold"
+																				>
+																					{visitsByFormationSouhaitee.reduce(
+																						(acc, curr) => acc + curr.count,
+																						0,
+																					)}
+																				</tspan>
+																				<tspan
+																					x={viewBox.cx}
+																					y={(viewBox.cy || 0) + 24}
+																					className="fill-muted-foreground"
+																				>
+																					Visits
+																				</tspan>
+																			</text>
+																		)
+																	}
+																}}
+															/>
+														</Pie>
+														<Customized
+															component={() => {
+																return visitsByFormationSouhaitee.length ===
+																	0 ? (
+																	<Text
+																		style={{transform: `translate(50%, 50%)`}}
+																		x={0}
+																		textAnchor="middle"
+																		verticalAnchor="middle"
+																		fontSize={14}
+																	>
+																		No data available
+																	</Text>
+																) : null
+															}}
+														/>
+													</PieChart>
+												</ChartContainer>
+											</ResponsiveContainer>
+										</CardContent>
+									</Card>
+								) : null}
 							</div>
 						</div>
 					</div>
-					<div className="border p-6 pt-4 rounded-xl bg-gradient-to-tr from-primary/5 to-accent shadow-md">
+					<div className="border p-6 pt-4 rounded-xl bg-gradient-to-tr from-primary/5 to-accent shadow-md hover:shadow-primary/25 transition-all">
 						<div className="flex justify-between items-center mb-2">
 							<h3>Workshops</h3>
 							<TeacherIcon className="size-6" />
 						</div>
 						<div className="grid gap-4 grid-cols-1 md:grid-cols-3 lg:grid-cols-4">
-							<NumericalMetricCard
-								title="Total workshops run"
-								value={totalWorkshopSessions}
-								className="col-span-1"
-							/>
+							<div className="lg:col-span-2 grid grid-cols-1 lg:grid-cols-2 gap-4 lg:order-2">
+								<NumericalMetricCard
+									title="Total workshops run"
+									value={totalWorkshopSessions}
+									className="col-span-1"
+								/>
 
-							<NumericalMetricCard
-								title="Average workshops duration"
-								value={secondsToDhm(averageWorkshopSessionsSecondsDuration)}
-								className="col-span-1"
-							/>
+								<NumericalMetricCard
+									title="Average workshops duration"
+									value={secondsToDhm(
+										averageWorkshopSessionsSecondsDuration,
+										true,
+									)}
+									className="col-span-1"
+								/>
 
-							<Card className="col-span-1 md:col-span-3 lg:col-span-4 flex flex-col bg-background">
+								<NumericalMetricCard
+									title="Total guests that attended a workshop"
+									value={totalGuestsWithWorkshop}
+									className="col-span-1"
+								/>
+							</div>
+
+							<Card className="col-span-1 lg:col-span-2 flex flex-col bg-background rounded-md">
+								<CardHeader>
+									<CardTitle>Multiple Workshops</CardTitle>
+									<CardDescription>
+										Guests that attended more than 1 workshop
+									</CardDescription>
+								</CardHeader>
+								<CardContent className="grow pb-0">
+									<ResponsiveContainer width="100%">
+										<ChartContainer
+											config={workshopAttendancesCombinations.reduce<
+												Record<string, {label: string}>
+											>((acc, curr) => {
+												acc[curr.workshopCombo] = {
+													label: curr.workshopCombo.split(',').join('  &  '),
+												}
+												return acc
+											}, {})}
+											className="mx-auto aspect-square h-[250px] [&_.recharts-pie-label-text]:fill-foreground [&_.recharts-pie-label-line]:stroke-[2px]"
+										>
+											<PieChart>
+												<ChartTooltip
+													cursor={false}
+													content={<ChartTooltipContent hideLabel />}
+												/>
+												<Pie
+													data={workshopAttendancesCombinations}
+													dataKey="count"
+													nameKey="workshopCombo"
+													label
+													innerRadius="50%"
+													strokeWidth={5}
+												>
+													<Label
+														content={({viewBox}) => {
+															if (
+																viewBox &&
+																'cx' in viewBox &&
+																'cy' in viewBox
+															) {
+																return (
+																	<text
+																		x={viewBox.cx}
+																		y={viewBox.cy}
+																		textAnchor="middle"
+																		dominantBaseline="middle"
+																	>
+																		<tspan
+																			x={viewBox.cx}
+																			y={viewBox.cy}
+																			className="fill-foreground text-3xl font-bold"
+																		>
+																			{workshopAttendancesCombinations.reduce(
+																				(acc, curr) => acc + curr.count,
+																				0,
+																			)}
+																		</tspan>
+																		<tspan
+																			x={viewBox.cx}
+																			y={(viewBox.cy || 0) + 24}
+																			className="fill-muted-foreground"
+																		>
+																			Guests
+																		</tspan>
+																	</text>
+																)
+															}
+														}}
+													/>
+												</Pie>
+												<Customized
+													component={() => {
+														return workshopAttendancesCombinations.length ===
+															0 ? (
+															<Text
+																style={{transform: `translate(50%, 50%)`}}
+																x={0}
+																textAnchor="middle"
+																verticalAnchor="middle"
+																fontSize={14}
+															>
+																No data available
+															</Text>
+														) : null
+													}}
+												/>
+											</PieChart>
+										</ChartContainer>
+									</ResponsiveContainer>
+								</CardContent>
+							</Card>
+
+							<Card className="lg:order-3 col-span-1 md:col-span-3 lg:col-span-4 flex flex-col bg-background rounded-md">
 								<CardHeader>
 									<CardTitle>Best Performing Workshops</CardTitle>
 								</CardHeader>
@@ -702,7 +1042,6 @@ export default function Analytics() {
 														<Bar
 															dataKey="attendanceCount"
 															radius={[4, 4, 0, 0]}
-															className="fill-primary"
 														/>
 														<Customized
 															component={() => {
@@ -732,7 +1071,7 @@ export default function Analytics() {
 							</Card>
 						</div>
 					</div>
-					<div className="border p-6 pt-4 rounded-xl bg-gradient-to-tr from-primary/5 to-accent shadow-md">
+					<div className="border p-6 pt-4 rounded-xl bg-gradient-to-tr from-primary/5 to-accent shadow-md hover:shadow-primary/25 transition-all">
 						<div className="flex justify-between items-center mb-2">
 							<h3>Guests</h3>
 							<UsersIcon className="size-6" />
@@ -740,7 +1079,7 @@ export default function Analytics() {
 						<div className="flex flex-col gap-y-4">
 							{client.slug === ipagClientId ? (
 								<>
-									<Card className="w-full flex flex-col bg-background">
+									<Card className="w-full flex flex-col bg-background rounded-md">
 										<CardHeader>
 											<CardTitle>Formation Souhaitées</CardTitle>
 										</CardHeader>
@@ -816,11 +1155,7 @@ export default function Analytics() {
 																<ChartTooltip
 																	content={<ChartTooltipContent />}
 																/>
-																<Bar
-																	dataKey="total"
-																	radius={[4, 4, 0, 0]}
-																	className="fill-primary"
-																/>
+																<Bar dataKey="total" radius={[4, 4, 0, 0]} />
 																<Customized
 																	component={() => {
 																		return formationSouhaiteeData.length ===
@@ -852,7 +1187,7 @@ export default function Analytics() {
 											)}
 										</CardContent>
 									</Card>
-									<Card className="w-full flex flex-col bg-background">
+									<Card className="w-full flex flex-col bg-background rounded-md">
 										<CardHeader>
 											<CardTitle>Niveau d'étude</CardTitle>
 										</CardHeader>
@@ -928,11 +1263,7 @@ export default function Analytics() {
 																<ChartTooltip
 																	content={<ChartTooltipContent />}
 																/>
-																<Bar
-																	dataKey="total"
-																	radius={[4, 4, 0, 0]}
-																	className="fill-primary"
-																/>
+																<Bar dataKey="total" radius={[4, 4, 0, 0]} />
 																<Customized
 																	component={() => {
 																		return niveauDetudesData.length === 0 ? (
