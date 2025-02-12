@@ -1,17 +1,11 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {
-	ChartAverageIcon,
-	Clock05Icon,
-	InboxDownloadIcon,
-	PercentIcon,
-	TeachingIcon,
-	Timer01Icon,
-	UserCheck02Icon,
-} from '@hugeicons/react'
+import {ChartLineData01Icon, MentoringIcon, TeacherIcon} from '@hugeicons/react'
 import {ReviewStatus, Rsvp, WorkshopType} from '@prisma/client'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {useLoaderData} from '@remix-run/react'
 import {differenceInSeconds} from 'date-fns'
+import {UsersIcon} from 'lucide-react'
+import {useState} from 'react'
 import {
 	Bar,
 	BarChart,
@@ -23,6 +17,7 @@ import {
 } from 'recharts'
 import {EventFloatingMenu} from '~/components/event_floating_menu'
 import {H1} from '~/components/h1'
+import NumericalMetricCard from '~/components/numerical_metric_card'
 import {Card, CardContent, CardHeader, CardTitle} from '~/components/ui/card'
 import {
 	ChartContainer,
@@ -30,6 +25,7 @@ import {
 	ChartTooltipContent,
 } from '~/components/ui/chart'
 import {Link} from '~/components/ui/link'
+import SearchableListDialog from '~/components/ui/searchable_list_dialog'
 import {requireUser} from '~/utils/auth.server'
 import {IPAG_BUSINESS_SCHOOL_CLIENT_SLUG} from '~/utils/client.server'
 import {parseCustomFieldData} from '~/utils/custom_field/custom_field'
@@ -38,8 +34,8 @@ import {
 	IPAG_NIVEAU_DETUDE_CUSTOM_FIELD_IDS,
 } from '~/utils/custom_field/custom_field.server'
 import {prisma} from '~/utils/db.server'
-import {calculateMedianTimeSpent} from '~/utils/event.server'
-import {formatTimeDuration, secondsToDhm} from '~/utils/misc'
+import {calculateMedianTimeSpentSeconds} from '~/utils/event.server'
+import {secondsToDhm} from '~/utils/misc'
 import {handleNaN} from '~/utils/numbers.server'
 
 export const handle = {
@@ -108,64 +104,129 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
 
-	const totalNumberOfWorkshopSessions = await prisma.workshopSession.findMany({
+	const attendedWorkshopVisitSessions = await prisma.workshopSession.findMany({
 		where: {
-			workshop: {eventId, type: WorkshopType.WORKSHOP},
+			workshop: {eventId},
 			attendances: {some: {}},
 		},
 		select: {
 			id: true,
-			workshop: {select: {id: true, title: true}},
+			workshop: {select: {id: true, title: true, type: true}},
 			host: {select: {id: true, firstName: true, lastName: true}},
 			startedAt: true,
 			endedAt: true,
-			_count: {
-				select: {attendances: true},
-			},
+			attendances: {select: {guestId: true}},
 		},
 		orderBy: {attendances: {_count: 'desc'}},
 	})
-	const totalNumberOfVisitSessions = await prisma.workshopSession.findMany({
-		where: {
-			workshop: {eventId, type: WorkshopType.VISIT},
-			attendances: {some: {}},
-		},
-		select: {
-			id: true,
-			workshop: {select: {id: true, title: true}},
-			host: {select: {id: true, firstName: true, lastName: true}},
-			startedAt: true,
-			endedAt: true,
-			_count: {
-				select: {attendances: true},
-			},
-		},
-		orderBy: {attendances: {_count: 'desc'}},
-	})
-	const top3Workshops = totalNumberOfWorkshopSessions.slice(0, 3)
-	const top3WorkshopsData = top3Workshops.map(session => ({
-		title: session.workshop.title,
-		attendanceCount: session._count.attendances,
-		fill: '#EA570C',
-	}))
-	const totalWorkshopSessionsDurationInSeconds = totalNumberOfWorkshopSessions
-		.filter(session => session.startedAt && session.endedAt)
-		.reduce(
-			(acc, curr) => acc + differenceInSeconds(curr.endedAt!, curr.startedAt!),
-			0,
-		)
-	const averageWorkshopSessionsDurationInSeconds =
-		totalWorkshopSessionsDurationInSeconds /
-		totalNumberOfWorkshopSessions.length
-	const totalVisitSessionsDurationInSeconds = totalNumberOfVisitSessions
-		.filter(session => session.startedAt && session.endedAt)
-		.reduce(
-			(acc, curr) => acc + differenceInSeconds(curr.endedAt!, curr.startedAt!),
-			0,
-		)
 
-	const averageVisitSessionsDurationInSeconds =
-		totalVisitSessionsDurationInSeconds / totalNumberOfVisitSessions.length
+	type AggregatedWorkshopVisitInfo = {
+		id: string
+		title: string
+		uniqueAttendeeIds: string[]
+		uniqueAttendeeCount: number
+		totalSessionSecondsDuration: number
+		sessionCount: number
+		type: WorkshopType
+		hosts: {
+			id: string
+			firstName: string
+			lastName: string
+		}[]
+	}
+
+	const aggregatedWorkshopVisits: AggregatedWorkshopVisitInfo[] =
+		attendedWorkshopVisitSessions
+			.reduce<AggregatedWorkshopVisitInfo[]>((acc, curr) => {
+				const existing = acc.find(item => item.title === curr.workshop.title)
+				if (existing) {
+					existing.uniqueAttendeeIds = existing.uniqueAttendeeIds.concat(
+						curr.attendances
+							.map(a => a.guestId)
+							.filter(id => existing.uniqueAttendeeIds.indexOf(id) === -1),
+					)
+					existing.uniqueAttendeeCount = existing.uniqueAttendeeIds.length
+					existing.totalSessionSecondsDuration +=
+						curr.endedAt && curr.startedAt
+							? differenceInSeconds(curr.endedAt, curr.startedAt)
+							: 0
+					existing.sessionCount += 1
+					if (
+						curr.host &&
+						existing.hosts.findIndex(user => user.id === curr.host?.id) === -1
+					) {
+						existing.hosts.push({
+							id: curr.host.id,
+							firstName: curr.host.firstName,
+							lastName: curr.host.lastName,
+						})
+					}
+				} else {
+					acc.push({
+						id: curr.workshop.id,
+						title: curr.workshop.title,
+						uniqueAttendeeIds: curr.attendances.map(a => a.guestId),
+						uniqueAttendeeCount: curr.attendances.length,
+						totalSessionSecondsDuration:
+							curr.endedAt && curr.startedAt
+								? differenceInSeconds(curr.endedAt, curr.startedAt)
+								: 0,
+						sessionCount: 1,
+						type: curr.workshop.type,
+						hosts: curr.host
+							? [
+									{
+										id: curr.host.id,
+										firstName: curr.host.firstName,
+										lastName: curr.host.lastName,
+									},
+								]
+							: [],
+					})
+				}
+				return acc
+			}, [])
+			.sort((a, b) => b.uniqueAttendeeCount - a.uniqueAttendeeCount)
+	const aggregatedWorkshops = aggregatedWorkshopVisits.filter(
+		w => w.type === WorkshopType.WORKSHOP,
+	)
+	const aggregatedVisits = aggregatedWorkshopVisits.filter(
+		w => w.type === WorkshopType.VISIT,
+	)
+	const totalGuestsWithVisits = [
+		...new Set(aggregatedVisits.flatMap(visit => visit.uniqueAttendeeIds)),
+	].length
+
+	const top3Workshops = aggregatedWorkshops.slice(0, 3).map(workshop => ({
+		...workshop,
+		chartData: {
+			title: workshop.title,
+			attendanceCount: workshop.uniqueAttendeeCount,
+			fill: '#EA570C',
+		},
+	}))
+
+	const totalWorkshopSessions = aggregatedWorkshops.reduce(
+		(acc, curr) => (acc += curr.sessionCount),
+		0,
+	)
+	const totalWorkshopSessionsSecondsDuration = aggregatedWorkshops.reduce(
+		(acc, curr) => acc + curr.totalSessionSecondsDuration,
+		0,
+	)
+	const totalVisitSessions = aggregatedVisits.reduce(
+		(acc, curr) => (acc += curr.sessionCount),
+		0,
+	)
+	const totalVisitSessionsSecondsDuration = aggregatedVisits.reduce(
+		(acc, curr) => acc + curr.totalSessionSecondsDuration,
+		0,
+	)
+
+	const averageWorkshopSessionsSecondsDuration =
+		totalWorkshopSessionsSecondsDuration / totalWorkshopSessions
+	const averageVisitSessionsSecondsDuration =
+		totalVisitSessionsSecondsDuration / totalVisitSessions
 
 	const formationSouhaiteeContactCustomFields =
 		client.slug === IPAG_BUSINESS_SCHOOL_CLIENT_SLUG
@@ -298,23 +359,39 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		.sort((a, b) => b.total - a.total)
 	const top3NiveauDetudes = niveauDetudesData.slice(0, 3)
 
-	const eventFinished = new Date() > event.endDate
-
-	const guests = await prisma.guest.findMany({
-		where: {eventId: eventId},
-		select: {
-			rsvp: true,
-			rsvpedAt: true,
-			eventCheckIns: {
-				select: {
-					checkedInAt: true,
-					checkedOutAt: true,
+	const guests = (
+		await prisma.guest.findMany({
+			where: {eventId: eventId},
+			select: {
+				id: true,
+				contact: {
+					select: {
+						firstName: true,
+						lastName: true,
+					},
+				},
+				rsvp: true,
+				rsvpedAt: true,
+				eventCheckIns: {
+					select: {
+						checkedInAt: true,
+						checkedOutAt: true,
+					},
 				},
 			},
-		},
-	})
-
-	const medianTimeSpentAtEvent = calculateMedianTimeSpent(guests)
+		})
+	).map(guest => ({
+		...guest,
+		timeSpentAtEvent: guest.eventCheckIns.reduce(
+			(acc, curr) =>
+				acc +
+				(curr.checkedInAt && curr.checkedOutAt
+					? differenceInSeconds(curr.checkedOutAt, curr.checkedInAt)
+					: 0),
+			0,
+		),
+	}))
+	const medianTimeSpentAtEvent = calculateMedianTimeSpentSeconds(guests)
 	const rsvpedGuests = guests.filter(guest => Boolean(guest.rsvpedAt))
 	const rsvpedYesCount = rsvpedGuests.filter(
 		guest => guest.rsvp === Rsvp.YES,
@@ -324,7 +401,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		? Math.round(
 				rsvpedGuests.reduce(
 					(acc, curr) =>
-						acc + (curr.rsvpedAt!.getTime() - event.campaignSentAt!.getTime()),
+						acc + differenceInSeconds(curr.rsvpedAt!, event.campaignSentAt!),
 					0,
 				) / rsvpedGuests.length,
 			)
@@ -334,8 +411,12 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		guest => guest.eventCheckIns.length > 0,
 	).length
 
-	const ratioCheckedInVsGoing = Math.round(
-		rsvpedYesCount === 0 ? 0 : (attendedNumber / rsvpedYesCount) * 100,
+	const rsvpYesAttended = guests.filter(
+		guest => guest.rsvp === Rsvp.YES && guest.eventCheckIns.length > 0,
+	).length
+
+	const rsvpYesAttendanceRatio = Math.round(
+		rsvpedYesCount === 0 ? 0 : (rsvpYesAttended / rsvpedYesCount) * 100,
 	)
 
 	const noShowNumber = guests.filter(
@@ -344,25 +425,26 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const noShowRate = Math.round(handleNaN(noShowNumber / rsvpedYesCount) * 100)
 
 	return {
+		guests,
 		event,
 		client,
 		ipagClientId: IPAG_BUSINESS_SCHOOL_CLIENT_SLUG,
 		averageTimeToRsvp,
-		eventFinished,
 		noShowNumber,
 		noShowRate,
 		rsvpedYesCount,
 		attendedNumber,
-		ratioCheckedInVsGoing,
+		rsvpYesAttended,
+		rsvpYesAttendanceRatio,
 		medianTimeSpentAtEvent,
-		totalNumberOfWorkshopSessions,
+		totalGuestsWithVisits,
+		aggregatedWorkshops,
 		top3Workshops,
-		top3WorkshopsData,
-		totalWorkshopSessionsDurationInSeconds,
-		averageWorkshopSessionsDurationInSeconds,
-		totalNumberOfVisitSessions,
-		totalVisitSessionsDurationInSeconds,
-		averageVisitSessionsDurationInSeconds,
+		totalWorkshopSessions,
+		averageWorkshopSessionsSecondsDuration,
+		aggregatedVisits,
+		totalVisitSessions,
+		averageVisitSessionsSecondsDuration,
 		formationSouhaiteeData,
 		niveauDetudesData,
 		top3FormationSouhaitee,
@@ -372,546 +454,518 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 
 export default function Analytics() {
 	const {
+		guests,
 		client,
 		ipagClientId,
 		event,
 		averageTimeToRsvp,
-		eventFinished,
 		noShowNumber,
 		noShowRate,
 		rsvpedYesCount,
 		attendedNumber,
-		ratioCheckedInVsGoing,
+		rsvpYesAttendanceRatio,
 		medianTimeSpentAtEvent,
-		totalNumberOfWorkshopSessions,
+		totalGuestsWithVisits,
 		top3Workshops,
-		top3WorkshopsData,
-		totalWorkshopSessionsDurationInSeconds,
-		averageWorkshopSessionsDurationInSeconds,
-		totalNumberOfVisitSessions,
-		totalVisitSessionsDurationInSeconds,
-		averageVisitSessionsDurationInSeconds,
+		totalWorkshopSessions,
+		averageWorkshopSessionsSecondsDuration,
+		totalVisitSessions,
+		averageVisitSessionsSecondsDuration,
 		formationSouhaiteeData,
 		niveauDetudesData,
 		top3FormationSouhaitee,
 		top3NiveauDetudes,
 	} = useLoaderData<typeof loader>()
+	const [guestTimeSpentDialogOpen, setGuestTimeSpentDialogOpen] =
+		useState(false)
 
 	return (
 		<>
 			<div className="flex flex-col gap-y-4">
 				<H1>Event Analytics</H1>
 
-				{!eventFinished ? <></> : null}
+				<div className="flex flex-col gap-y-6">
+					<div className="grid md:grid-cols-2 gap-6">
+						<div className="border p-6 pt-4 rounded-xl bg-gradient-to-tr from-primary/5 to-accent shadow-md">
+							<div className="flex justify-between items-center mb-2">
+								<h3>General</h3>
+								<ChartLineData01Icon className="size-6" />
+							</div>
+							<div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+								<NumericalMetricCard
+									title="Total RSVP'd Yes"
+									value={rsvpedYesCount}
+									className="col-span-1"
+								/>
 
-				<div className="border p-6 rounded-xl">
-					<h3>Event</h3>
-					<div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-						<Card className="col-span-1 flex flex-col justify-between">
-							<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-								<CardTitle className="text-sm font-medium">
-									Total Going
-								</CardTitle>
-								<UserCheck02Icon />
-							</CardHeader>
-							<CardContent>
-								<div className="text-2xl font-bold">{rsvpedYesCount} </div>
-							</CardContent>
-						</Card>
-						<Card className="col-span-1 flex flex-col justify-between">
-							<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-								<CardTitle className="text-sm font-medium">
-									Total Checked In
-								</CardTitle>
-								<InboxDownloadIcon />
-							</CardHeader>
-							<CardContent>
-								<div className="text-2xl font-bold">{attendedNumber}</div>
-							</CardContent>
-						</Card>
-						<Card className="col-span-1 flex flex-col justify-between">
-							<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-								<CardTitle className="text-sm font-medium">
-									Checked In / Going
-								</CardTitle>
-								<PercentIcon />
-							</CardHeader>
-							<CardContent>
-								<div className="text-2xl font-bold">
-									{ratioCheckedInVsGoing}%
-								</div>
-							</CardContent>
-						</Card>
-						<Card className="col-span-1 flex flex-col justify-between">
-							<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-								<CardTitle className="text-sm font-medium">
-									Average time to RSVP
-								</CardTitle>
-								<Clock05Icon />
-							</CardHeader>
-							<CardContent>
-								<div className="text-2xl font-bold capitalize">
-									{averageTimeToRsvp
-										? formatTimeDuration(averageTimeToRsvp)
-										: 'N/A'}
-								</div>
-							</CardContent>
-						</Card>
-						<Card className="col-span-1 flex flex-col justify-between">
-							<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-								<CardTitle className="text-sm font-medium">
-									% No Shows
-								</CardTitle>
-								<PercentIcon />
-							</CardHeader>
-							<CardContent>
-								<div className="text-2xl font-bold">
-									{noShowRate}%{' '}
-									<span className="text-base font-normal text-muted-foreground">
-										({noShowNumber})
-									</span>
-								</div>
-							</CardContent>
-						</Card>
-						<Card className="col-span-1 flex flex-col justify-between">
-							<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-								<CardTitle className="text-sm font-medium">
-									Median time spent
-								</CardTitle>
-								<Timer01Icon />
-							</CardHeader>
-							<CardContent>
-								<div className="text-2xl font-bold">
-									{medianTimeSpentAtEvent}
-								</div>
-							</CardContent>
-						</Card>
+								<NumericalMetricCard
+									title="Total Checked In"
+									value={attendedNumber}
+									className="col-span-1"
+								/>
+
+								<NumericalMetricCard
+									title="Checked In / Going"
+									value={`${rsvpYesAttendanceRatio}%`}
+									className="col-span-1"
+								/>
+
+								<NumericalMetricCard
+									title="Average time to RSVP"
+									value={
+										averageTimeToRsvp ? secondsToDhm(averageTimeToRsvp) : 'N/A'
+									}
+									className="col-span-1"
+								/>
+
+								<NumericalMetricCard
+									title="% No Shows"
+									value={`${noShowRate}%`}
+									secondaryValue={noShowNumber}
+									className="col-span-1"
+								/>
+
+								<SearchableListDialog
+									title="Time spent by Guest"
+									description={`Median - ${secondsToDhm(medianTimeSpentAtEvent)}`}
+									open={guestTimeSpentDialogOpen}
+									setOpen={setGuestTimeSpentDialogOpen}
+									options={guests
+										.sort((a, b) => b.timeSpentAtEvent - a.timeSpentAtEvent)
+										.map(g => ({
+											value: `${g.contact.firstName} ${g.contact.lastName}`,
+											badge: {
+												label: secondsToDhm(g.timeSpentAtEvent),
+												className:
+													g.timeSpentAtEvent > medianTimeSpentAtEvent + 3600
+														? 'bg-green-200 text-green-800'
+														: g.timeSpentAtEvent <
+															  Math.max(900, medianTimeSpentAtEvent - 3600)
+															? 'bg-red-200 text-red-800'
+															: 'bg-gray-200 text-gray-800',
+											},
+											link: {
+												to: `/events/${event.id}/guests/${g.id}`,
+												newTab: true,
+											},
+										}))}
+									optionNoun="guest"
+								/>
+
+								<NumericalMetricCard
+									title="Median time spent"
+									value={secondsToDhm(medianTimeSpentAtEvent)}
+									className="col-span-1"
+									onViewMore={() => setGuestTimeSpentDialogOpen(true)}
+									viewMoreText="View by Guest"
+								/>
+							</div>
+						</div>
+						<div className="border p-6 pt-4 rounded-xl bg-gradient-to-tr from-primary/5 to-accent shadow-md">
+							<div className="flex justify-between items-center mb-2">
+								<h3>Visits</h3>
+								<MentoringIcon className="size-6" />
+							</div>
+							<div className="grid gap-4 grid-cols-1 md:grid-cols-3">
+								<NumericalMetricCard
+									title="Total guests that completed a visit"
+									value={totalGuestsWithVisits}
+									className="col-span-1"
+								/>
+								<NumericalMetricCard
+									title="Total visits"
+									value={totalVisitSessions}
+									className="col-span-1"
+								/>
+
+								<NumericalMetricCard
+									title="Average visit duration"
+									value={secondsToDhm(averageVisitSessionsSecondsDuration)}
+									className="col-span-1"
+								/>
+							</div>
+						</div>
 					</div>
-				</div>
-				<div className="border p-6 rounded-xl">
-					<h3>Workshops</h3>
-					<div className="grid gap-4 grid-cols-1 md:grid-cols-3">
-						<Card className="col-span-1 flex flex-col justify-between">
-							<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-								<CardTitle className="text-sm font-medium">
-									Total workshops
-								</CardTitle>
-								<TeachingIcon />
-							</CardHeader>
-							<CardContent>
-								<div className="text-2xl font-bold">
-									{totalNumberOfWorkshopSessions.length}
-								</div>
-							</CardContent>
-						</Card>
-						<Card className="col-span-1 flex flex-col justify-between">
-							<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-								<CardTitle className="text-sm font-medium">
-									Total workshops duration
-								</CardTitle>
-								<Timer01Icon />
-							</CardHeader>
-							<CardContent>
-								<div className="text-2xl font-bold">
-									{secondsToDhm(totalWorkshopSessionsDurationInSeconds)}
-								</div>
-							</CardContent>
-						</Card>
-						<Card className="col-span-1 flex flex-col justify-between">
-							<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-								<CardTitle className="text-sm font-medium">
-									Average workshops duration
-								</CardTitle>
-								<ChartAverageIcon />
-							</CardHeader>
-							<CardContent>
-								<div className="text-2xl font-bold">
-									{secondsToDhm(averageWorkshopSessionsDurationInSeconds)}
-								</div>
-							</CardContent>
-						</Card>
-						<Card className="col-span-1 flex flex-col justify-between">
-							<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-								<CardTitle className="text-sm font-medium">
-									Total visits
-								</CardTitle>
-								<TeachingIcon />
-							</CardHeader>
-							<CardContent>
-								<div className="text-2xl font-bold">
-									{totalNumberOfVisitSessions.length}
-								</div>
-							</CardContent>
-						</Card>
-						<Card className="col-span-1 flex flex-col justify-between">
-							<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-								<CardTitle className="text-sm font-medium">
-									Total visits duration
-								</CardTitle>
-								<Timer01Icon />
-							</CardHeader>
-							<CardContent>
-								<div className="text-2xl font-bold">
-									{secondsToDhm(totalVisitSessionsDurationInSeconds)}
-								</div>
-							</CardContent>
-						</Card>
-						<Card className="col-span-1 flex flex-col justify-between">
-							<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-								<CardTitle className="text-sm font-medium">
-									Average visit duration
-								</CardTitle>
-								<ChartAverageIcon />
-							</CardHeader>
-							<CardContent>
-								<div className="text-2xl font-bold">
-									{secondsToDhm(averageVisitSessionsDurationInSeconds)}
-								</div>
-							</CardContent>
-						</Card>
-						<Card className="col-span-1 md:col-span-3 flex flex-col">
-							<CardHeader>
-								<CardTitle>Best Performing Workshops</CardTitle>
-							</CardHeader>
-							<CardContent className="grow grid grid-cols-1 lg:grid-cols-3 gap-y-2">
-								{top3Workshops.length > 0 ? (
-									<>
-										<div className="space-y-2 max-h-96 overflow-y-auto col-span-1">
-											{top3Workshops.map((session, index) => (
-												<div
-													key={session.workshop.id}
-													className="relative group flex items-center font-body bg-white border !text-foreground hover:bg-secondary-100 rounded-md p-2"
-												>
-													<Link
-														to={`/events/${event.id}/workshops/${session.workshop.id}/sessions/${session.id}`}
-														className="absolute w-full h-full top-0 left-0"
+					<div className="border p-6 pt-4 rounded-xl bg-gradient-to-tr from-primary/5 to-accent shadow-md">
+						<div className="flex justify-between items-center mb-2">
+							<h3>Workshops</h3>
+							<TeacherIcon className="size-6" />
+						</div>
+						<div className="grid gap-4 grid-cols-1 md:grid-cols-3 lg:grid-cols-4">
+							<NumericalMetricCard
+								title="Total workshops run"
+								value={totalWorkshopSessions}
+								className="col-span-1"
+							/>
+
+							<NumericalMetricCard
+								title="Average workshops duration"
+								value={secondsToDhm(averageWorkshopSessionsSecondsDuration)}
+								className="col-span-1"
+							/>
+
+							<Card className="col-span-1 md:col-span-3 lg:col-span-4 flex flex-col bg-background">
+								<CardHeader>
+									<CardTitle>Best Performing Workshops</CardTitle>
+								</CardHeader>
+								<CardContent className="grow grid grid-cols-1 lg:grid-cols-3 gap-y-2">
+									{top3Workshops.length > 0 ? (
+										<>
+											<div className="space-y-2 max-h-96 overflow-y-auto col-span-1">
+												{top3Workshops.map((workshop, index) => (
+													<div
+														key={workshop.id}
+														className="relative group flex items-center font-body bg-accent border !text-foreground hover:bg-secondary-100 rounded-md p-2"
 													>
-														<span className="sr-only">See workshop page</span>
-													</Link>
-													<div className="flex w-full items-center justify-between gap-x-2">
-														<div>
-															<span className="text-sm font-medium leading-none">
-																{session.workshop.title}
+														<Link
+															to={`/events/${event.id}/workshops?workshop=${workshop.id}`}
+															className="absolute w-full h-full top-0 left-0"
+														>
+															<span className="sr-only">See workshop page</span>
+														</Link>
+														<div className="flex w-full items-center justify-between gap-x-2">
+															<div>
+																<span className="text-sm font-medium leading-none">
+																	{workshop.title}
+																</span>
+
+																<p className="text-xs text-muted-foreground font-normal font-body !normal-case">
+																	{workshop.hosts.length > 0
+																		? `Hosted by ${workshop.hosts.map(host => `${host.firstName} ${host.lastName}`).join(', ')}`
+																		: 'No host'}
+																</p>
+															</div>
+															<span>
+																{index === 0
+																	? '🥇'
+																	: index === 1
+																		? '🥈'
+																		: index === 2
+																			? '🥉'
+																			: null}
 															</span>
-
-															<p className="text-xs text-muted-foreground font-normal font-body !normal-case">
-																{session.host
-																	? `Hosted by ${session.host.firstName} ${session.host.lastName}`
-																	: 'No host'}
-															</p>
 														</div>
-														<span>
-															{index === 0
-																? '🥇'
-																: index === 1
-																	? '🥈'
-																	: index === 2
-																		? '🥉'
-																		: null}
-														</span>
 													</div>
-												</div>
-											))}
-										</div>
-										<ResponsiveContainer
-											width="100%"
-											className="min-h-[300px] col-span-1 lg:col-span-2"
-										>
-											<ChartContainer
-												config={{
-													total_attendance: {
-														label: 'Attendance',
-														color: 'hsl(var(--secondary-100))',
-													},
-												}}
+												))}
+											</div>
+											<ResponsiveContainer
+												width="100%"
+												className="min-h-[300px] col-span-1 lg:col-span-2"
 											>
-												<BarChart data={top3WorkshopsData}>
-													<XAxis
-														dataKey="title"
-														stroke="#292929"
-														fontSize={12}
-														tickLine={false}
-														axisLine={false}
-														className="!font-heading"
-													/>
-													<YAxis
-														stroke="#292929"
-														fontSize={12}
-														tickLine={false}
-														axisLine={false}
-														interval="preserveStartEnd"
-														allowDecimals={false}
-														domain={
-															top3Workshops.length === 0
-																? undefined
-																: [
-																		0,
-																		top3WorkshopsData.reduce(
-																			(max, item) =>
-																				Math.max(
-																					max,
-																					item.attendanceCount || 0,
-																				),
+												<ChartContainer
+													config={{
+														total_attendance: {
+															label: 'Attendance',
+															color: 'hsl(var(--secondary-100))',
+														},
+													}}
+												>
+													<BarChart
+														data={top3Workshops.map(
+															workshop => workshop.chartData,
+														)}
+													>
+														<XAxis
+															dataKey="title"
+															stroke="#292929"
+															fontSize={12}
+															tickLine={false}
+															axisLine={false}
+															className="!font-heading"
+														/>
+														<YAxis
+															stroke="#292929"
+															fontSize={12}
+															tickLine={false}
+															axisLine={false}
+															interval="preserveStartEnd"
+															allowDecimals={false}
+															domain={
+																top3Workshops.length === 0
+																	? undefined
+																	: [
 																			0,
-																		),
-																	]
-														}
-													/>
-													<ChartTooltip content={<ChartTooltipContent />} />
-													<Bar
-														dataKey="attendanceCount"
-														radius={[4, 4, 0, 0]}
-														className="fill-primary"
-													/>
-													<Customized
-														component={() => {
-															return top3Workshops.length === 0 ? (
-																<Text
-																	style={{transform: `translate(50%, 50%)`}}
-																	x={0}
-																	textAnchor="middle"
-																	verticalAnchor="middle"
-																	fontSize={14}
-																>
-																	No data available
-																</Text>
-															) : null
-														}}
-													/>
-												</BarChart>
-											</ChartContainer>
-										</ResponsiveContainer>
-									</>
-								) : (
-									<div className="flex items-center justify-center w-full h-full col-span-3 min-h-[300px]">
-										<p className="text-muted-foreground">No data available</p>
-									</div>
-								)}
-							</CardContent>
-						</Card>
+																			top3Workshops
+																				.map(workshop => workshop.chartData)
+																				.reduce(
+																					(max, item) =>
+																						Math.max(
+																							max,
+																							item.attendanceCount || 0,
+																						),
+																					0,
+																				),
+																		]
+															}
+														/>
+														<ChartTooltip content={<ChartTooltipContent />} />
+														<Bar
+															dataKey="attendanceCount"
+															radius={[4, 4, 0, 0]}
+															className="fill-primary"
+														/>
+														<Customized
+															component={() => {
+																return top3Workshops.length === 0 ? (
+																	<Text
+																		style={{transform: `translate(50%, 50%)`}}
+																		x={0}
+																		textAnchor="middle"
+																		verticalAnchor="middle"
+																		fontSize={14}
+																	>
+																		No data available
+																	</Text>
+																) : null
+															}}
+														/>
+													</BarChart>
+												</ChartContainer>
+											</ResponsiveContainer>
+										</>
+									) : (
+										<div className="flex items-center justify-center w-full h-full col-span-3 min-h-[300px]">
+											<p className="text-muted-foreground">No data available</p>
+										</div>
+									)}
+								</CardContent>
+							</Card>
+						</div>
 					</div>
-				</div>
-				<div className="border p-6 rounded-xl">
-					<h3>Guests</h3>
-					<div className="flex flex-col gap-y-4">
-						{client.slug === ipagClientId ? (
-							<>
-								<Card className="w-full flex flex-col">
-									<CardHeader>
-										<CardTitle>Formation Souhaitées</CardTitle>
-									</CardHeader>
-									<CardContent className="grow grid grid-cols-1 lg:grid-cols-3 gap-y-2">
-										{top3FormationSouhaitee.length > 0 ? (
-											<>
-												<div className="space-y-2 max-h-96 overflow-y-auto col-span-1">
-													{top3FormationSouhaitee.map((formation, index) => (
-														<div
-															key={formation.name}
-															className="relative group flex items-center font-body bg-white border !text-foreground hover:bg-secondary-100 rounded-md p-2"
-														>
-															<div className="flex w-full items-center justify-between gap-x-2">
-																<div>
-																	<span className="text-sm font-medium leading-none">
-																		{formation.name}
+					<div className="border p-6 pt-4 rounded-xl bg-gradient-to-tr from-primary/5 to-accent shadow-md">
+						<div className="flex justify-between items-center mb-2">
+							<h3>Guests</h3>
+							<UsersIcon className="size-6" />
+						</div>
+						<div className="flex flex-col gap-y-4">
+							{client.slug === ipagClientId ? (
+								<>
+									<Card className="w-full flex flex-col bg-background">
+										<CardHeader>
+											<CardTitle>Formation Souhaitées</CardTitle>
+										</CardHeader>
+										<CardContent className="grow grid grid-cols-1 lg:grid-cols-3 gap-y-2">
+											{top3FormationSouhaitee.length > 0 ? (
+												<>
+													<div className="space-y-2 max-h-96 overflow-y-auto col-span-1">
+														{top3FormationSouhaitee.map((formation, index) => (
+															<div
+																key={formation.name}
+																className="relative group flex items-center font-body bg-accent border !text-foreground hover:bg-secondary-100 rounded-md p-2"
+															>
+																<div className="flex w-full items-center justify-between gap-x-2">
+																	<div>
+																		<span className="text-sm font-medium leading-none">
+																			{formation.name}
+																		</span>
+																	</div>
+																	<span>
+																		{index === 0
+																			? '🥇'
+																			: index === 1
+																				? '🥈'
+																				: index === 2
+																					? '🥉'
+																					: null}
 																	</span>
 																</div>
-																<span>
-																	{index === 0
-																		? '🥇'
-																		: index === 1
-																			? '🥈'
-																			: index === 2
-																				? '🥉'
-																				: null}
-																</span>
 															</div>
-														</div>
-													))}
-												</div>
-												<ResponsiveContainer
-													width="100%"
-													className="min-h-[300px] col-span-1 lg:col-span-2"
-												>
-													<ChartContainer
-														config={{
-															total: {
-																label: 'Total',
-																color: 'hsl(var(--secondary-100))',
-															},
-														}}
+														))}
+													</div>
+													<ResponsiveContainer
+														width="100%"
+														className="min-h-[300px] col-span-1 lg:col-span-2"
 													>
-														<BarChart data={formationSouhaiteeData}>
-															<XAxis
-																dataKey="name"
-																stroke="#292929"
-																fontSize={12}
-																tickLine={false}
-																axisLine={false}
-																className="!font-heading"
-															/>
-															<YAxis
-																stroke="#292929"
-																fontSize={12}
-																tickLine={false}
-																axisLine={false}
-																interval="preserveStartEnd"
-																allowDecimals={false}
-																domain={
-																	formationSouhaiteeData.length === 0
-																		? undefined
-																		: [
-																				0,
-																				formationSouhaiteeData.reduce(
-																					(max, item) =>
-																						Math.max(max, item.total || 0),
-																					0,
-																				),
-																			]
-																}
-															/>
-															<ChartTooltip content={<ChartTooltipContent />} />
-															<Bar
-																dataKey="total"
-																radius={[4, 4, 0, 0]}
-																className="fill-primary"
-															/>
-															<Customized
-																component={() => {
-																	return formationSouhaiteeData.length === 0 ? (
-																		<Text
-																			style={{transform: `translate(50%, 50%)`}}
-																			x={0}
-																			textAnchor="middle"
-																			verticalAnchor="middle"
-																			fontSize={14}
-																		>
-																			No data available
-																		</Text>
-																	) : null
-																}}
-															/>
-														</BarChart>
-													</ChartContainer>
-												</ResponsiveContainer>
-											</>
-										) : (
-											<div className="flex items-center justify-center w-full h-full col-span-3 min-h-[300px]">
-												<p className="text-muted-foreground">
-													No data available
-												</p>
-											</div>
-										)}
-									</CardContent>
-								</Card>
-								<Card className="w-full flex flex-col">
-									<CardHeader>
-										<CardTitle>Niveau d'étude</CardTitle>
-									</CardHeader>
-									<CardContent className="grow grid grid-cols-1 lg:grid-cols-3 gap-y-2">
-										{top3NiveauDetudes.length > 0 ? (
-											<>
-												<div className="space-y-2 max-h-96 overflow-y-auto col-span-1">
-													{top3NiveauDetudes.map((formation, index) => (
-														<div
-															key={formation.name}
-															className="relative group flex items-center font-body bg-white border !text-foreground hover:bg-secondary-100 rounded-md p-2"
+														<ChartContainer
+															config={{
+																total: {
+																	label: 'Total',
+																	color: 'hsl(var(--secondary-100))',
+																},
+															}}
 														>
-															<div className="flex w-full items-center justify-between gap-x-2">
-																<div>
-																	<span className="text-sm font-medium leading-none">
-																		{formation.name}
+															<BarChart data={formationSouhaiteeData}>
+																<XAxis
+																	dataKey="name"
+																	stroke="#292929"
+																	fontSize={12}
+																	tickLine={false}
+																	axisLine={false}
+																	className="!font-heading"
+																/>
+																<YAxis
+																	stroke="#292929"
+																	fontSize={12}
+																	tickLine={false}
+																	axisLine={false}
+																	interval="preserveStartEnd"
+																	allowDecimals={false}
+																	domain={
+																		formationSouhaiteeData.length === 0
+																			? undefined
+																			: [
+																					0,
+																					formationSouhaiteeData.reduce(
+																						(max, item) =>
+																							Math.max(max, item.total || 0),
+																						0,
+																					),
+																				]
+																	}
+																/>
+																<ChartTooltip
+																	content={<ChartTooltipContent />}
+																/>
+																<Bar
+																	dataKey="total"
+																	radius={[4, 4, 0, 0]}
+																	className="fill-primary"
+																/>
+																<Customized
+																	component={() => {
+																		return formationSouhaiteeData.length ===
+																			0 ? (
+																			<Text
+																				style={{
+																					transform: `translate(50%, 50%)`,
+																				}}
+																				x={0}
+																				textAnchor="middle"
+																				verticalAnchor="middle"
+																				fontSize={14}
+																			>
+																				No data available
+																			</Text>
+																		) : null
+																	}}
+																/>
+															</BarChart>
+														</ChartContainer>
+													</ResponsiveContainer>
+												</>
+											) : (
+												<div className="flex items-center justify-center w-full h-full col-span-3 min-h-[300px]">
+													<p className="text-muted-foreground">
+														No data available
+													</p>
+												</div>
+											)}
+										</CardContent>
+									</Card>
+									<Card className="w-full flex flex-col bg-background">
+										<CardHeader>
+											<CardTitle>Niveau d'étude</CardTitle>
+										</CardHeader>
+										<CardContent className="grow grid grid-cols-1 lg:grid-cols-3 gap-y-2">
+											{top3NiveauDetudes.length > 0 ? (
+												<>
+													<div className="space-y-2 max-h-96 overflow-y-auto col-span-1">
+														{top3NiveauDetudes.map((formation, index) => (
+															<div
+																key={formation.name}
+																className="relative group flex items-center font-body bg-accent border !text-foreground hover:bg-secondary-100 rounded-md p-2"
+															>
+																<div className="flex w-full items-center justify-between gap-x-2">
+																	<div>
+																		<span className="text-sm font-medium leading-none">
+																			{formation.name}
+																		</span>
+																	</div>
+																	<span>
+																		{index === 0
+																			? '🥇'
+																			: index === 1
+																				? '🥈'
+																				: index === 2
+																					? '🥉'
+																					: null}
 																	</span>
 																</div>
-																<span>
-																	{index === 0
-																		? '🥇'
-																		: index === 1
-																			? '🥈'
-																			: index === 2
-																				? '🥉'
-																				: null}
-																</span>
 															</div>
-														</div>
-													))}
-												</div>
-												<ResponsiveContainer
-													width="100%"
-													className="min-h-[300px] col-span-1 lg:col-span-2"
-												>
-													<ChartContainer
-														config={{
-															total: {
-																label: 'Total',
-																color: 'hsl(var(--secondary-100))',
-															},
-														}}
+														))}
+													</div>
+													<ResponsiveContainer
+														width="100%"
+														className="min-h-[300px] col-span-1 lg:col-span-2"
 													>
-														<BarChart data={niveauDetudesData}>
-															<XAxis
-																dataKey="name"
-																stroke="#292929"
-																fontSize={12}
-																tickLine={false}
-																axisLine={false}
-																className="!font-heading"
-															/>
-															<YAxis
-																stroke="#292929"
-																fontSize={12}
-																tickLine={false}
-																axisLine={false}
-																interval="preserveStartEnd"
-																allowDecimals={false}
-																domain={
-																	niveauDetudesData.length === 0
-																		? undefined
-																		: [
-																				0,
-																				niveauDetudesData.reduce(
-																					(max, item) =>
-																						Math.max(max, item.total || 0),
+														<ChartContainer
+															config={{
+																total: {
+																	label: 'Total',
+																	color: 'hsl(var(--secondary-100))',
+																},
+															}}
+														>
+															<BarChart data={niveauDetudesData}>
+																<XAxis
+																	dataKey="name"
+																	stroke="#292929"
+																	fontSize={12}
+																	tickLine={false}
+																	axisLine={false}
+																	className="!font-heading"
+																/>
+																<YAxis
+																	stroke="#292929"
+																	fontSize={12}
+																	tickLine={false}
+																	axisLine={false}
+																	interval="preserveStartEnd"
+																	allowDecimals={false}
+																	domain={
+																		niveauDetudesData.length === 0
+																			? undefined
+																			: [
 																					0,
-																				),
-																			]
-																}
-															/>
-															<ChartTooltip content={<ChartTooltipContent />} />
-															<Bar
-																dataKey="total"
-																radius={[4, 4, 0, 0]}
-																className="fill-primary"
-															/>
-															<Customized
-																component={() => {
-																	return niveauDetudesData.length === 0 ? (
-																		<Text
-																			style={{transform: `translate(50%, 50%)`}}
-																			x={0}
-																			textAnchor="middle"
-																			verticalAnchor="middle"
-																			fontSize={14}
-																		>
-																			No data available
-																		</Text>
-																	) : null
-																}}
-															/>
-														</BarChart>
-													</ChartContainer>
-												</ResponsiveContainer>
-											</>
-										) : (
-											<div className="flex items-center justify-center w-full h-full col-span-3 min-h-[300px]">
-												<p className="text-muted-foreground">
-													No data available
-												</p>
-											</div>
-										)}
-									</CardContent>
-								</Card>
-							</>
-						) : null}
+																					niveauDetudesData.reduce(
+																						(max, item) =>
+																							Math.max(max, item.total || 0),
+																						0,
+																					),
+																				]
+																	}
+																/>
+																<ChartTooltip
+																	content={<ChartTooltipContent />}
+																/>
+																<Bar
+																	dataKey="total"
+																	radius={[4, 4, 0, 0]}
+																	className="fill-primary"
+																/>
+																<Customized
+																	component={() => {
+																		return niveauDetudesData.length === 0 ? (
+																			<Text
+																				style={{
+																					transform: `translate(50%, 50%)`,
+																				}}
+																				x={0}
+																				textAnchor="middle"
+																				verticalAnchor="middle"
+																				fontSize={14}
+																			>
+																				No data available
+																			</Text>
+																		) : null
+																	}}
+																/>
+															</BarChart>
+														</ChartContainer>
+													</ResponsiveContainer>
+												</>
+											) : (
+												<div className="flex items-center justify-center w-full h-full col-span-3 min-h-[300px]">
+													<p className="text-muted-foreground">
+														No data available
+													</p>
+												</div>
+											)}
+										</CardContent>
+									</Card>
+								</>
+							) : null}
+						</div>
 					</div>
 				</div>
 			</div>

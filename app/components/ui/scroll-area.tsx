@@ -8,17 +8,31 @@ const ScrollArea = React.forwardRef<
 	React.ComponentPropsWithoutRef<typeof ScrollAreaPrimitive.Root> & {
 		viewPortClassName?: string
 		scrollbarClassName?: string
+		equalizePadding?: boolean
 	}
 >(
 	(
-		{className, viewPortClassName, scrollbarClassName, children, ...props},
+		{
+			className,
+			viewPortClassName,
+			scrollbarClassName,
+			equalizePadding,
+			children,
+			...props
+		},
 		ref,
 	) => (
 		<ScrollAreaPrimitive.Root
 			ref={ref}
 			className={cn(
 				'relative overflow-hidden',
-				props.dir === 'ltr' || props.dir === 'rtl' ? 'pb-2' : 'pr-2',
+				props.dir === 'ltr' || props.dir === 'rtl'
+					? equalizePadding
+						? 'py-2'
+						: 'pb-2'
+					: equalizePadding
+						? 'px-2'
+						: 'pr-2',
 				className,
 			)}
 			{...props}
