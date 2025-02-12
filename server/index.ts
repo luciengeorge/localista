@@ -7,7 +7,7 @@ import closeWithGrace from 'close-with-grace'
 import compression from 'compression'
 import crypto from 'crypto'
 import express from 'express'
-import rateLimit from 'express-rate-limit'
+import rateLimit, {type Options} from 'express-rate-limit'
 import getPort, {portNumbers} from 'get-port'
 import helmet from 'helmet'
 import morgan from 'morgan'
@@ -205,7 +205,10 @@ const rateLimitDefault = {
 	keyGenerator: (req: express.Request) => {
 		return `${req.ip}`
 	},
-}
+	skip: (req: express.Request) => {
+		return new URL(req.url).hostname.endsWith('localista.ai')
+	},
+} as Partial<Options>
 
 const strongestRateLimit = rateLimit({
 	...rateLimitDefault,
