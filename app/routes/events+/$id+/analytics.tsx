@@ -254,6 +254,24 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const aggregatedVisits = aggregatedWorkshopVisits.filter(
 		w => w.type === WorkshopType.VISIT,
 	)
+	const visitsData = aggregatedVisits
+		.sort((a, b) => b.uniqueAttendeeCount - a.uniqueAttendeeCount)
+		.map(visit => {
+			fillIndex++
+			if (fillIndex >= 9) fillIndex = 0
+			return {
+				...visit,
+				chartData: {
+					title: visit.title,
+					attendanceCount: visit.uniqueAttendeeCount,
+					fill:
+						fillIndex % 2 === 0
+							? darkenHexColor('#EA570C', fillIndex * 10)
+							: lightenHexColor('#EA570C', fillIndex * 10),
+				},
+			}
+		})
+
 	const guestsWithVisits = [
 		...new Set(aggregatedVisits.flatMap(visit => visit.uniqueAttendeeIds)),
 	]
@@ -566,6 +584,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		workshopAttendancesCombinations,
 		noShowNumber,
 		noShowRate,
+		visitsData,
 		rsvpedYesCount,
 		attendedNumber,
 		totalGuestsWithWorkshop,
@@ -598,6 +617,7 @@ export default function Analytics() {
 		averageTimeToRsvp,
 		totalGuestsWithWorkshop,
 		noShowNumber,
+		visitsData,
 		noShowRate,
 		rsvpedYesCount,
 		attendedNumber,
@@ -625,13 +645,13 @@ export default function Analytics() {
 			<div className="flex flex-col gap-y-4">
 				<H1>Event Analytics</H1>
 				<div className="flex flex-col gap-y-6">
-					<div className="grid md:grid-cols-2 gap-6">
-						<div className="border p-6 pt-4 rounded-xl bg-gradient-to-tr from-primary/5 to-accent shadow-md hover:shadow-primary/25 transition-all">
+					<div className="grid gap-6">
+						<div className="border p-6 pt-4 rounded-xl bg-gradient-to-tr from-primary/5 via-accent to-accent shadow-md hover:shadow-primary/25 transition-all">
 							<div className="flex justify-between items-center mb-2">
 								<h3>General</h3>
 								<ChartLineData01Icon className="size-6" />
 							</div>
-							<div className="grid gap-4 grid-cols-1 md:grid-cols-2 xl:grid-cols-3">
+							<div className="grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
 								<NumericalMetricCard
 									title="Total RSVP'd Yes"
 									value={rsvpedYesCount}
@@ -703,12 +723,12 @@ export default function Analytics() {
 								/>
 							</div>
 						</div>
-						<div className="border p-6 pt-4 rounded-xl bg-gradient-to-tr from-primary/5 to-accent shadow-md hover:shadow-primary/25 transition-all">
+						<div className="border p-6 pt-4 rounded-xl bg-gradient-to-tr from-primary/5 via-accent to-accent shadow-md hover:shadow-primary/25 transition-all">
 							<div className="flex justify-between items-center mb-2">
 								<h3>Visits</h3>
 								<MentoringIcon className="size-6" />
 							</div>
-							<div className="grid gap-4 grid-cols-1 md:grid-cols-2 xl:grid-cols-3">
+							<div className="grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
 								<NumericalMetricCard
 									title="Total visit sessions"
 									value={totalVisitSessions}
@@ -731,9 +751,9 @@ export default function Analytics() {
 								/>
 
 								{isIpagClient ? (
-									<Card className="col-span-1 lg:col-span-2 flex flex-col bg-background rounded-md">
+									<Card className="col-span-1 md:col-span-2 lg:col-span-3 xl:col-span-4 flex flex-col bg-background rounded-md">
 										<CardHeader>
-											<CardTitle>Visits by Formation</CardTitle>
+											<CardTitle>Visits by Formation Souhaitées</CardTitle>
 										</CardHeader>
 										<CardContent className="grow pb-0">
 											<ResponsiveContainer width="100%">
@@ -746,7 +766,7 @@ export default function Analytics() {
 														}
 														return acc
 													}, {})}
-													className="mx-auto aspect-square h-[250px] [&_.recharts-pie-label-text]:fill-foreground [&_.recharts-pie-label-line]:stroke-[2px]"
+													className="mx-auto aspect-square min-h-[250px] [&_.recharts-pie-label-text]:fill-foreground [&_.recharts-pie-label-line]:stroke-[2px]"
 												>
 													<PieChart>
 														<ChartTooltip
@@ -820,10 +840,129 @@ export default function Analytics() {
 										</CardContent>
 									</Card>
 								) : null}
+								<Card className="lg:order-3 md:col-span-2 lg:col-span-3 xl:col-span-4 flex flex-col bg-background rounded-md">
+									<CardHeader>
+										<CardTitle>Best Performing Runners</CardTitle>
+									</CardHeader>
+									<CardContent className="grow grid grid-cols-1 lg:grid-cols-3 gap-y-2">
+										{visitsData.length > 0 ? (
+											<>
+												<div className="space-y-2 max-h-96 overflow-y-auto col-span-1">
+													{visitsData.slice(0, 3).map((visit, index) => (
+														<div
+															key={visit.id}
+															className="relative group flex items-center font-body bg-accent border !text-foreground hover:bg-secondary-100 rounded-md p-2"
+														>
+															<Link
+																to={`/events/${event.id}/workshops?workshop=${visit.id}`}
+																className="absolute w-full h-full top-0 left-0"
+															>
+																<span className="sr-only">
+																	See workshop page
+																</span>
+															</Link>
+															<div className="flex w-full items-center justify-between gap-x-2">
+																<div>
+																	<span className="text-sm font-medium leading-none">
+																		{visit.title}
+																	</span>
+																</div>
+																<span>
+																	{index === 0
+																		? '🥇'
+																		: index === 1
+																			? '🥈'
+																			: index === 2
+																				? '🥉'
+																				: null}
+																</span>
+															</div>
+														</div>
+													))}
+												</div>
+												<ResponsiveContainer
+													width="100%"
+													className="min-h-[300px] col-span-1 lg:col-span-2"
+												>
+													<ChartContainer
+														config={{
+															attendanceCount: {
+																label: 'Total Guests Shown',
+																color: 'hsl(var(--secondary-100))',
+															},
+														}}
+													>
+														<BarChart data={visitsData.map(v => v.chartData)}>
+															<XAxis
+																dataKey="title"
+																stroke="#292929"
+																fontSize={12}
+																tickLine={false}
+																axisLine={false}
+																className="!font-heading"
+															/>
+															<YAxis
+																stroke="#292929"
+																fontSize={12}
+																tickLine={false}
+																axisLine={false}
+																interval="preserveStartEnd"
+																allowDecimals={false}
+																domain={
+																	visitsData.length === 0
+																		? undefined
+																		: [
+																				0,
+																				visitsData
+																					.map(workshop => workshop.chartData)
+																					.reduce(
+																						(max, item) =>
+																							Math.max(
+																								max,
+																								item.attendanceCount || 0,
+																							),
+																						0,
+																					),
+																			]
+																}
+															/>
+															<ChartTooltip content={<ChartTooltipContent />} />
+															<Bar
+																dataKey="attendanceCount"
+																radius={[4, 4, 0, 0]}
+															/>
+															<Customized
+																component={() => {
+																	return visitsData.length === 0 ? (
+																		<Text
+																			style={{transform: `translate(50%, 50%)`}}
+																			x={0}
+																			textAnchor="middle"
+																			verticalAnchor="middle"
+																			fontSize={14}
+																		>
+																			No data available
+																		</Text>
+																	) : null
+																}}
+															/>
+														</BarChart>
+													</ChartContainer>
+												</ResponsiveContainer>
+											</>
+										) : (
+											<div className="flex items-center justify-center w-full h-full col-span-3 min-h-[300px]">
+												<p className="text-muted-foreground">
+													No data available
+												</p>
+											</div>
+										)}
+									</CardContent>
+								</Card>
 							</div>
 						</div>
 					</div>
-					<div className="border p-6 pt-4 rounded-xl bg-gradient-to-tr from-primary/5 to-accent shadow-md hover:shadow-primary/25 transition-all">
+					<div className="border p-6 pt-4 rounded-xl bg-gradient-to-tr from-primary/5 via-accent to-accent shadow-md hover:shadow-primary/25 transition-all">
 						<div className="flex justify-between items-center mb-2">
 							<h3>Workshops</h3>
 							<TeacherIcon className="size-6" />
@@ -870,7 +1009,7 @@ export default function Analytics() {
 												}
 												return acc
 											}, {})}
-											className="mx-auto aspect-square h-[250px] [&_.recharts-pie-label-text]:fill-foreground [&_.recharts-pie-label-line]:stroke-[2px]"
+											className="mx-auto aspect-square min-h-[250px] [&_.recharts-pie-label-text]:fill-foreground [&_.recharts-pie-label-line]:stroke-[2px]"
 										>
 											<PieChart>
 												<ChartTooltip
@@ -994,8 +1133,8 @@ export default function Analytics() {
 											>
 												<ChartContainer
 													config={{
-														total_attendance: {
-															label: 'Attendance',
+														attendanceCount: {
+															label: 'Total Attendance',
 															color: 'hsl(var(--secondary-100))',
 														},
 													}}
@@ -1071,7 +1210,7 @@ export default function Analytics() {
 							</Card>
 						</div>
 					</div>
-					<div className="border p-6 pt-4 rounded-xl bg-gradient-to-tr from-primary/5 to-accent shadow-md hover:shadow-primary/25 transition-all">
+					<div className="border p-6 pt-4 rounded-xl bg-gradient-to-tr from-primary/5 via-accent to-accent shadow-md hover:shadow-primary/25 transition-all">
 						<div className="flex justify-between items-center mb-2">
 							<h3>Guests</h3>
 							<UsersIcon className="size-6" />

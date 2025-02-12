@@ -90,7 +90,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 
 	const url = new URL(request.url)
 	const searchQuery = url.searchParams.get('q') ?? ''
-	const filterAttending = url.searchParams.get('filter') === 'attending'
 
 	const {workshopId, sessionId} = params
 	invariantResponse(sessionId, 'Session ID is required', {status: 400})
@@ -227,12 +226,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			number: workshopSessionIdsOrdered.indexOf(session.id) + 1,
 		},
 		clientUsers,
-		guests: filterAttending
-			? mappedGuests.filter(g => g.attending)
-			: mappedGuests,
-		attendingGuests: guests.filter(guest =>
-			session.attendances.some(attendance => attendance.guest.id === guest.id),
-		),
+		guests: mappedGuests,
 		sessionStarted,
 		sessionInProgress,
 		sessionEnded,
@@ -308,8 +302,11 @@ export default function SessionRoute() {
 		sessionEnded,
 		guests,
 		sessionDuration,
-		attendingGuests,
 	} = useLoaderData<typeof loader>()
+
+	const filteredGuests = guests.filter(
+		guest => filter !== 'attending' || guest.attending,
+	)
 
 	const sessionDurationLive = useRef(sessionDuration)
 	const csrfToken = useAuthenticityToken()
@@ -588,9 +585,9 @@ export default function SessionRoute() {
 								</Select>
 							</div>
 						</div>
-						{guests.length > 0 ? (
+						{filteredGuests.length > 0 ? (
 							<div className="flex flex-col mb-1 gap-3">
-								{guests.map(guest => (
+								{filteredGuests.map(guest => (
 									<WorkshopGuestCard
 										key={guest.id}
 										guest={guest}
@@ -683,7 +680,7 @@ export default function SessionRoute() {
 								</CardHeader>
 								<CardContent>
 									<div className="text-2xl font-bold">
-										{attendingGuests.length}
+										{guests.filter(g => g.attending).length}
 									</div>
 								</CardContent>
 							</Card>
