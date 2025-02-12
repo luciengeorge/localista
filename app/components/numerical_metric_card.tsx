@@ -1,3 +1,4 @@
+import {type HugeiconsProps} from '@hugeicons/react'
 import React from 'react'
 import {Card, CardContent, CardHeader, CardTitle} from '~/components/ui/card'
 import {cn} from '~/utils/misc'
@@ -7,7 +8,9 @@ interface NumericalMetricCardCardProps {
 	title: string
 	value?: string | number
 	secondaryValue?: string | number
-	iconName?: string
+	icon?: React.FC<
+		Omit<HugeiconsProps, 'ref'> & React.RefAttributes<SVGSVGElement>
+	>
 	className?: string
 	onViewMore?: () => void
 	viewMoreText?: string
@@ -17,7 +20,7 @@ export default function NumericalMetricCard({
 	value,
 	secondaryValue,
 	title,
-	iconName,
+	icon,
 	className,
 	onViewMore,
 	viewMoreText,
@@ -33,11 +36,11 @@ export default function NumericalMetricCard({
 				<CardTitle className="text-sm font-medium min-h-[2.5rem]">
 					{title}
 				</CardTitle>
-				{iconName
-					? React.createElement(iconName, {
+				{icon
+					? React.createElement(icon, {
 							className: 'size-4',
 						})
-					: ''}
+					: null}
 			</CardHeader>
 			<CardContent className="relative">
 				<div className="text-2xl font-bold">
