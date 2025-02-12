@@ -513,13 +513,11 @@ export function getParsedPhoneNumber(phone?: string | null) {
 	try {
 		return parsePhoneNumber(phone)
 	} catch (error) {
-		captureError(
-			new Error(`Error parsing phone number: ${phone}`, {cause: error}),
-		)
 		if (error instanceof ParseError) {
 			return null
 		}
 
+		captureError(error)
 		throw error
 	}
 }
