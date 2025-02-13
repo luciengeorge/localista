@@ -11,7 +11,6 @@ import {
 	type Event,
 	type EventImage,
 	type EventImageVariant,
-	type User,
 } from '@prisma/client'
 import {toZonedTime} from 'date-fns-tz'
 import {convert} from 'html-to-text'
@@ -62,7 +61,7 @@ type EventProps = Pick<
 		| 'latitude'
 		| 'longitude'
 	> | null
-	user: Pick<User, 'firstName' | 'lastName'>
+	client: Pick<Client, 'name'>
 	image:
 		| (Pick<EventImage, 'id'> & {
 				variants: Pick<EventImageVariant, 'url'>[]
@@ -136,7 +135,7 @@ export function EventDetails({
 									: '',
 							}}
 						>
-							By {event.user.firstName} {event.user.lastName}
+							By {event.client.name}
 						</span>
 					</div>
 					<div className="flex items-center gap-2 justify-end">
