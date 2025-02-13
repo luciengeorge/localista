@@ -135,7 +135,6 @@ model Connection {
 	client	Client? @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
 	clientId String?
 
-	@@unique([clientId, providerName])
 	@@unique([providerName, providerId])
 	@@unique([userId, providerName])
   @@index([userId])
