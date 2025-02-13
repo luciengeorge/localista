@@ -740,16 +740,20 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			)
 		: null
 
-	const attendedNumber = guests.filter(
+	const totalGuestsAttended = guests.filter(
 		guest => guest.eventCheckIns.length > 0,
 	).length
 
+	const totalWalkIns = guests.filter(
+		guest => guest.eventCheckIns.length > 0 && !guest.rsvpedAt,
+	).length
+
 	const attendedAndWorkshopPercentage = Math.round(
-		(totalGuestsWithWorkshop / attendedNumber) * 100,
+		(totalGuestsWithWorkshop / totalGuestsAttended) * 100,
 	)
 
 	const attendedAndVisitedPercentage = Math.round(
-		(totalGuestsWithVisits / attendedNumber) * 100,
+		(totalGuestsWithVisits / totalGuestsAttended) * 100,
 	)
 
 	const rsvpYesAttended = guests.filter(
@@ -771,8 +775,9 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		noShowNumber,
 		noShowRate,
 		visitsData,
+		totalWalkIns,
 		rsvpedYesCount,
-		attendedNumber,
+		totalGuestsAttended,
 		attendedAndVisitedPercentage,
 		guestsByOrigineType,
 		guestsByDepartement,
@@ -850,9 +855,10 @@ export default function Analytics() {
 		attendedAndWorkshopPercentage,
 		noShowNumber,
 		visitsData,
+		totalWalkIns,
 		noShowRate,
 		rsvpedYesCount,
-		attendedNumber,
+		totalGuestsAttended,
 		workshopAttendancesCombinations,
 		visitsByFormationSouhaitee,
 		isIpagClient,
@@ -900,19 +906,17 @@ export default function Analytics() {
 
 						<NumericalMetricCard
 							title="Total Checked In"
-							value={attendedNumber}
+							value={totalGuestsAttended}
 							className="col-span-1"
 							infoText="Total number of guests + walk-ins that were checked in to the event"
 						/>
 
-						{isIpagClient ? (
-							<NumericalMetricCard
-								title="Total Walk-Ins"
-								value={29}
-								className="col-span-1"
-								infoText="Total number of walk-in guests that were not previously on the guestlist"
-							/>
-						) : null}
+						<NumericalMetricCard
+							title="Total Walk-Ins"
+							value={totalWalkIns}
+							className="col-span-1"
+							infoText="Total number of walk-in guests that were not previously on the guestlist / had not RSVPd"
+						/>
 
 						<NumericalMetricCard
 							title="No Shows"
