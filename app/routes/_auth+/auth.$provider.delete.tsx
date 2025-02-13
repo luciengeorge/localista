@@ -72,8 +72,8 @@ export async function action({request, params}: ActionFunctionArgs) {
 			await prisma.connection
 				.delete({
 					where: {
-						clientId_providerName: {
-							clientId: client.id,
+						userId_providerName: {
+							userId: user.id,
 							providerName,
 						},
 					},
