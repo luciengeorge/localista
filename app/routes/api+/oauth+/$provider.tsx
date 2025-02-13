@@ -133,10 +133,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 
 				const connection = await prisma.connection.findFirstOrThrow({
 					where: {
-						AND: [
-							{clientId: client.id},
-							{providerName: params.provider},
-						],
+						AND: [{clientId: client.id}, {providerName: params.provider}],
 					},
 				})
 
