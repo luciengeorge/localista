@@ -1,3 +1,4 @@
+import {Cross2Icon} from '@radix-ui/react-icons'
 import * as React from 'react'
 import {Drawer as DrawerPrimitive} from 'vaul'
 
@@ -9,6 +10,7 @@ const Drawer = ({
 }: React.ComponentProps<typeof DrawerPrimitive.Root>) => (
 	<DrawerPrimitive.Root
 		shouldScaleBackground={shouldScaleBackground}
+		closeThreshold={0.15}
 		{...props}
 	/>
 )
@@ -34,8 +36,10 @@ DrawerOverlay.displayName = DrawerPrimitive.Overlay.displayName
 
 const DrawerContent = React.forwardRef<
 	React.ElementRef<typeof DrawerPrimitive.Content>,
-	React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Content>
->(({className, children, ...props}, ref) => (
+	React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Content> & {
+		closeProps?: React.ButtonHTMLAttributes<HTMLButtonElement>
+	}
+>(({className, children, closeProps, ...props}, ref) => (
 	<DrawerPortal>
 		<DrawerOverlay />
 		<DrawerPrimitive.Content
@@ -46,6 +50,16 @@ const DrawerContent = React.forwardRef<
 			)}
 			{...props}
 		>
+			<DrawerPrimitive.Close
+				{...closeProps}
+				className={cn(
+					'absolute right-4 top-4 z-50 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 !outline-none !ring-0 disabled:pointer-events-none data-[state=open]:bg-secondary',
+					'after:absolute after:-inset-2 after:md:hidden rounded-full !bg-secondary-200 md:!bg-transparent',
+				)}
+			>
+				<Cross2Icon className="h-4 w-4 text-foreground/90 m-0.5 md:m-0" />
+				<span className="sr-only">Close</span>
+			</DrawerPrimitive.Close>
 			<div className="mx-auto mt-4 h-2 w-[100px] rounded-full bg-muted shrink-0" />
 			{children}
 		</DrawerPrimitive.Content>
