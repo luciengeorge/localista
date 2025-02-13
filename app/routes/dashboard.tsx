@@ -448,7 +448,7 @@ export default function Dashboard() {
 											{event.title}
 										</p>
 										<p className="text-sm text-muted-foreground font-normal font-body !normal-case">
-											Hosted by {event.user.firstName} {event.user.lastName}
+											Created by {event.user.firstName} {event.user.lastName}
 										</p>
 									</div>
 
@@ -514,7 +514,7 @@ export default function Dashboard() {
 											{event.title}
 										</p>
 										<p className="text-sm text-muted-foreground font-normal font-body !normal-case">
-											Hosted by {event.user.firstName} {event.user.lastName}
+											Created by {event.user.firstName} {event.user.lastName}
 										</p>
 									</div>
 
