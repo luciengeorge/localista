@@ -77,12 +77,7 @@ export function Connection({
 				{isProviderOauth ? (
 					<AlertDialog>
 						<AlertDialogTrigger asChild>
-							<Button
-								variant="link-destructive"
-								type="submit"
-								name="intent"
-								value="delete"
-							>
+							<Button variant="link-destructive">
 								Disconnect <Spinner active={isLoading} />
 							</Button>
 						</AlertDialogTrigger>
