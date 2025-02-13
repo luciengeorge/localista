@@ -16,7 +16,11 @@ import {
 import {toZonedTime} from 'date-fns-tz'
 import {convert} from 'html-to-text'
 import {useState} from 'react'
-import {type PreviewEventConfig} from '~/routes/events+/p.$id+'
+import {
+	RelativeFontSizeValues,
+	type PreviewEventConfig,
+} from '~/routes/events+/p.$id+'
+import {RelativeFontSizeValuesByType} from '~/routes/events+/p.$id+/register'
 import {getContrastingColor, shiftHexColor} from '~/utils/colors'
 import {getEventConfigComponentProps} from '~/utils/event_config'
 import {cn} from '~/utils/misc'
@@ -348,6 +352,12 @@ export function EventDetails({
 				{`
           .event-description p, strong {
             color: ${eventConfig?.textColor} !important;
+            font-size: ${
+							RelativeFontSizeValuesByType.text[
+								(eventConfig?.textFontSize ??
+									'normal') as keyof RelativeFontSizeValues
+							].toPX
+						}px !important;
           }
         `}
 			</style>

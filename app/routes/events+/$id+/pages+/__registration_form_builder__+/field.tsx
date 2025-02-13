@@ -32,6 +32,7 @@ import {Label} from '~/components/ui/label'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
 import {type action as deleteFieldAction} from '~/routes/api+/registration_forms+/$id.steps+/$stepId.fields.$fieldId'
+import {shiftHexColor} from '~/utils/colors'
 import {getCoreFieldDecoratorProps} from '~/utils/contacts/contacts'
 import {getCustomFieldTypeDecoratorProps} from '~/utils/custom_field/custom_field'
 import {type CustomFieldFormFieldSchema} from '~/utils/custom_field/schema'
@@ -50,6 +51,7 @@ type BaseProps = HTMLAttributes<HTMLDivElement> & {
 		z.infer<typeof CustomFieldFormFieldSchema>
 	>
 	color?: string
+	formBgColor?: string
 	inputStyle?: React.CSSProperties
 	buttonStyle?: React.CSSProperties
 }
@@ -85,6 +87,7 @@ export default function RegistrationFormField({
 	color,
 	inputStyle,
 	buttonStyle,
+	formBgColor,
 	...props
 }: RegistrationFormFieldProps) {
 	const fieldType = field.type
@@ -177,11 +180,15 @@ export default function RegistrationFormField({
 				<>
 					<div
 						className={cn(
-							'flex items-center justify-between h-9 w-full rounded-md px-3 py-1 text-sm shadow-sm border cursor-default',
-							isDragging
-								? 'bg-black/20 border-transparent'
-								: 'bg-accent border-border',
+							'flex items-center justify-between h-9 w-full rounded-md px-3 py-1 text-sm shadow-sm border cursor-default bg-accent',
+							isDragging ? 'border-transparent' : 'border-border',
 						)}
+						style={{
+							backgroundColor:
+								isDragging && formBgColor
+									? shiftHexColor(formBgColor, 50)
+									: undefined,
+						}}
 					>
 						{!isDragging ? (
 							<>
