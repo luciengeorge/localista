@@ -344,11 +344,18 @@ export function EventDetails({
 					}}
 				/>
 			) : null}
+			<style>
+				{`
+          .event-description p, strong {
+            color: ${eventConfig?.textColor} !important;
+          }
+        `}
+			</style>
 			{event.description && convert(event.description) ? (
 				<article
 					className={cn(
 						textEventConfigProps.className,
-						'prose prose-body lg:prose-xl [&>p]:leading-6 float-left',
+						'event-description prose prose-body lg:prose-xl [&>p]:leading-6 float-left',
 					)}
 					dangerouslySetInnerHTML={{
 						__html: event.description,

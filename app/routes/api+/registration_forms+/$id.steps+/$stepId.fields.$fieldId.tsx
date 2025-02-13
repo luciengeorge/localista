@@ -30,6 +30,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 			},
 			select: {
 				id: true,
+				order: true,
 			},
 		})
 
@@ -39,6 +40,16 @@ export async function action({request, params}: ActionFunctionArgs) {
 
 		await prisma.formField.delete({
 			where: {id: fieldId},
+		})
+
+		await prisma.formField.updateMany({
+			where: {
+				stepId,
+				order: {gt: field.order},
+			},
+			data: {
+				order: {decrement: 1},
+			},
 		})
 
 		return data(
