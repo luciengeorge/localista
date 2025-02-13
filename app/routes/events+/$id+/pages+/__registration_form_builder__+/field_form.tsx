@@ -123,9 +123,6 @@ export default function FieldForm({
 			customFieldId: cf.id,
 		})),
 	]
-	const lockedContactFieldNames = allContactFields
-		.filter(f => existingCoreFieldNames.includes(f.name))
-		.map(f => f.name)
 
 	const [fieldForm, fieldFormFields] = useForm({
 		id: `new-field-form`,
@@ -166,6 +163,8 @@ export default function FieldForm({
 			placeholderControl.change(field.placeholder ?? undefined)
 			requiredControl.change(field.required ? 'on' : 'off')
 			labelHiddenControl.change(field.labelHidden ? 'on' : 'off')
+			customFieldIdControl.change(field.customFieldId ?? undefined)
+			customFieldTypeControl.change(field.customFieldType ?? undefined)
 		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [field])
@@ -184,8 +183,28 @@ export default function FieldForm({
 				clearSuggestedCustomFieldId?.()
 			}
 		}
+
+		return () => clearSuggestedCustomFieldId?.()
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [suggestedCustomFieldId])
+	}, [suggestedCustomFieldId, customFields])
+
+	function resetForm() {
+		nameControl.change('')
+		typeControl.change(FieldType.CONTACT)
+		labelControl.change('')
+		placeholderControl.change('')
+		requiredControl.change('off')
+		labelHiddenControl.change('off')
+		customFieldIdControl.change(undefined)
+		customFieldTypeControl.change(undefined)
+	}
+
+	useEffect(() => {
+		if (!open) {
+			resetForm()
+		}
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [open])
 
 	const createEditFieldFetcher = useAsyncFetcher<typeof createStepAction>()
 	const createEditFormRef = useRef<HTMLFormElement | null>(null)
@@ -196,6 +215,7 @@ export default function FieldForm({
 				createEditFormRef.current,
 			)
 			if (data?.status === 'success') {
+				resetForm()
 				setOpen(false)
 			}
 		}
@@ -262,7 +282,9 @@ export default function FieldForm({
 								badge: f.customFieldType
 									? getCustomFieldTypeDecoratorProps(f.customFieldType)
 									: getCoreFieldDecoratorProps(f.name),
-								locked: lockedContactFieldNames.includes(f.name),
+								locked:
+									existingCoreFieldNames.includes(f.name) ||
+									existingCustomFieldIds.includes(f.customFieldId ?? ''),
 							}))}
 							optionNoun="field"
 							inputProps={getInputProps(fieldFormFields.name, {type: 'hidden'})}
