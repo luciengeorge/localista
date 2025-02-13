@@ -54,7 +54,7 @@ const DrawerContent = React.forwardRef<
 				{...closeProps}
 				className={cn(
 					'absolute right-4 top-4 z-50 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 !outline-none !ring-0 disabled:pointer-events-none data-[state=open]:bg-secondary',
-					'after:absolute after:-inset-2 after:md:hidden border-[1.5px] border-foreground/70 rounded-md md:border-none',
+					'after:absolute after:-inset-2 after:md:hidden rounded-full !bg-secondary-200 md:!bg-transparent',
 				)}
 			>
 				<Cross2Icon className="h-4 w-4 text-foreground/90 m-0.5 md:m-0" />
