@@ -1,9 +1,29 @@
-import {CheckmarkBadge01Icon} from '@hugeicons/react'
 import {Await, useLoaderData} from '@remix-run/react'
 import pluralize from 'pluralize'
 import {Suspense, useMemo, useState} from 'react'
+import {CheckmarkBadge01Icon, Settings02Icon, type HugeiconsProps} from '@hugeicons/react'
 import {useSpinDelay} from 'spin-delay'
 import {useIsPending} from '~/hooks/use-is-pending'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '~/components/ui/dialog'
+import {
+	AlertDialog,
+	AlertDialogAction,
+	AlertDialogCancel,
+	AlertDialogContent,
+	AlertDialogDescription,
+	AlertDialogFooter,
+	AlertDialogHeader,
+	AlertDialogTitle,
+	AlertDialogTrigger,
+} from '~/components/ui/alert-dialog'
 import {
 	icons,
 	type LoaderReturnType,
@@ -12,6 +32,9 @@ import {
 import {ConfirmDeleteDialog} from './confirm_delete_dialog'
 import {ConnectHubspotMeetingForm} from './connect-hubspot-meeting-form'
 import {MeetingLink} from './meeting-link'
+import {Badge} from '~/components/ui/badge'
+import {cn, useIsPending} from '~/utils/misc'
+import {Form} from './forms'
 import {
 	EMAIL_PROVIDER_NAME,
 	HUBSPOT_PROVIDER_NAME,
