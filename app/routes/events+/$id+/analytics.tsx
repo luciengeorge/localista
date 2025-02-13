@@ -51,8 +51,8 @@ import {
 	IPAG_ORIGINE_TYPE_CUSTOM_FIELD_ID,
 } from '~/utils/custom_field/custom_field.server'
 import {prisma} from '~/utils/db.server'
-import {calculateMedianTimeSpentSeconds} from '~/utils/event.server'
-import {cn, secondsToDhm} from '~/utils/misc'
+import {calculateMedianTimeSpentAtEvent} from '~/utils/event.server'
+import {calculateMedianTimeSpent, cn, secondsToDhm} from '~/utils/misc'
 import {handleNaN} from '~/utils/numbers.server'
 
 export const handle = {
@@ -228,6 +228,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const totalGuestsWithWorkshop = [
 		...new Set(aggregatedWorkshops.flatMap(visit => visit.uniqueAttendeeIds)),
 	].length
+
 	let fillIndex = 0
 	const workshopAttendancesCombinations: {
 		workshopCombo: string
@@ -285,7 +286,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const totalGuestsWithVisits = guestsWithVisits.length
 
 	fillIndex = 0
-	const top3Workshops = aggregatedWorkshops.slice(0, 3).map(workshop => {
+	const workshopsChartData = aggregatedWorkshops.map(workshop => {
 		fillIndex++
 		if (fillIndex >= 9) fillIndex = 0
 		return {
@@ -305,23 +306,17 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		(acc, curr) => (acc += curr.sessionCount),
 		0,
 	)
-	const totalWorkshopSessionsSecondsDuration = aggregatedWorkshops.reduce(
-		(acc, curr) => acc + curr.totalSessionSecondsDuration,
-		0,
-	)
 	const totalVisitSessions = aggregatedVisits.reduce(
 		(acc, curr) => (acc += curr.sessionCount),
 		0,
 	)
-	const totalVisitSessionsSecondsDuration = aggregatedVisits.reduce(
-		(acc, curr) => acc + curr.totalSessionSecondsDuration,
-		0,
+	const medianWorkshopSessionDuration = calculateMedianTimeSpent(
+		aggregatedWorkshops.map(v => v.totalSessionSecondsDuration),
 	)
 
-	const averageWorkshopSessionsSecondsDuration =
-		totalWorkshopSessionsSecondsDuration / totalWorkshopSessions
-	const averageVisitSessionsSecondsDuration =
-		totalVisitSessionsSecondsDuration / totalVisitSessions
+	const medianVisitSessionDuration = calculateMedianTimeSpent(
+		aggregatedVisits.map(v => v.totalSessionSecondsDuration),
+	)
 
 	const isIpagClient = client.slug === IPAG_BUSINESS_SCHOOL_CLIENT_SLUG
 
@@ -564,7 +559,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		)
 		.reduce<{type: string; count: number; fill: string}[]>((acc, field) => {
 			if (!field) {
-				const value = 'N/A'
+				const value = 'No data'
 				const existing = acc.find(item => item.type === value)
 				if (existing) {
 					existing.count++
@@ -654,7 +649,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		.reduce<{departement: string; count: number; fill: string}[]>(
 			(acc, field) => {
 				if (!field) {
-					const value = 'N/A'
+					const value = 'No data'
 					const existing = acc.find(item => item.departement === value)
 					if (existing) {
 						existing.count++
@@ -699,7 +694,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		)
 		.reduce<{name: string; count: number; fill: string}[]>((acc, field) => {
 			if (!field) {
-				const value = 'N/A'
+				const value = 'No data'
 				const existing = acc.find(item => item.name === value)
 				if (existing) {
 					existing.count++
@@ -731,19 +726,17 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			return acc
 		}, [])
 
-	const medianTimeSpentAtEvent = calculateMedianTimeSpentSeconds(guests)
+	const medianTimeSpentAtEvent = calculateMedianTimeSpentAtEvent(guests)
 	const rsvpedGuests = guests.filter(guest => Boolean(guest.rsvpedAt))
 	const rsvpedYesCount = rsvpedGuests.filter(
 		guest => guest.rsvp === Rsvp.YES,
 	).length
 
-	const averageTimeToRsvp = event.campaignSentAt
-		? Math.round(
-				rsvpedGuests.reduce(
-					(acc, curr) =>
-						acc + differenceInSeconds(curr.rsvpedAt!, event.campaignSentAt!),
-					0,
-				) / rsvpedGuests.length,
+	const medianTimeToRsvp = event.campaignSentAt
+		? calculateMedianTimeSpent(
+				rsvpedGuests.map(g =>
+					differenceInSeconds(g.rsvpedAt!, event.campaignSentAt!),
+				),
 			)
 		: null
 
@@ -751,13 +744,17 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		guest => guest.eventCheckIns.length > 0,
 	).length
 
+	const attendedAndWorkshopPercentage = Math.round(
+		(totalGuestsWithWorkshop / attendedNumber) * 100,
+	)
+
+	const attendedAndVisitedPercentage = Math.round(
+		(totalGuestsWithVisits / attendedNumber) * 100,
+	)
+
 	const rsvpYesAttended = guests.filter(
 		guest => guest.rsvp === Rsvp.YES && guest.eventCheckIns.length > 0,
 	).length
-
-	const rsvpYesAttendanceRatio = Math.round(
-		rsvpedYesCount === 0 ? 0 : (rsvpYesAttended / rsvpedYesCount) * 100,
-	)
 
 	const noShowNumber = guests.filter(
 		guest => guest.rsvp === Rsvp.YES && guest.eventCheckIns.length === 0,
@@ -769,29 +766,30 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		event,
 		client,
 		ipagClientId: IPAG_BUSINESS_SCHOOL_CLIENT_SLUG,
-		averageTimeToRsvp,
+		medianTimeToRsvp,
 		workshopAttendancesCombinations,
 		noShowNumber,
 		noShowRate,
 		visitsData,
 		rsvpedYesCount,
 		attendedNumber,
+		attendedAndVisitedPercentage,
 		guestsByOrigineType,
 		guestsByDepartement,
 		totalGuestsWithWorkshop,
+		attendedAndWorkshopPercentage,
 		visitsByFormationSouhaitee,
 		rsvpYesAttended,
-		rsvpYesAttendanceRatio,
 		medianTimeSpentAtEvent,
 		totalGuestsWithVisits,
 		aggregatedWorkshops,
-		top3Workshops,
+		workshopsChartData,
 		isIpagClient,
 		totalWorkshopSessions,
-		averageWorkshopSessionsSecondsDuration,
+		medianWorkshopSessionDuration,
 		aggregatedVisits,
 		totalVisitSessions,
-		averageVisitSessionsSecondsDuration,
+		medianVisitSessionDuration,
 		formationSouhaiteeData,
 		niveauDetudesData,
 		top3FormationSouhaitee,
@@ -817,12 +815,7 @@ function MetricsGroup({
 	grid?: boolean
 }) {
 	return (
-		<div
-			className={cn(
-				'border p-6 pt-4 rounded-xl bg-gradient-to-tr from-primary/5 via-accent to-accent shadow-md hover:shadow-primary/25 transition-all',
-				className,
-			)}
-		>
+		<div className={cn('border p-6 pt-4 rounded-xl bg-accent', className)}>
 			<div className="flex justify-between items-center mb-2">
 				<h3>{title}</h3>
 				{icon
@@ -852,26 +845,27 @@ export default function Analytics() {
 		client,
 		ipagClientId,
 		event,
-		averageTimeToRsvp,
+		medianTimeToRsvp,
 		totalGuestsWithWorkshop,
+		attendedAndWorkshopPercentage,
 		noShowNumber,
 		visitsData,
 		noShowRate,
 		rsvpedYesCount,
 		attendedNumber,
-		rsvpYesAttendanceRatio,
 		workshopAttendancesCombinations,
 		visitsByFormationSouhaitee,
 		isIpagClient,
 		guestsByDepartement,
 		medianTimeSpentAtEvent,
+		attendedAndVisitedPercentage,
 		guestsByOrigineType,
 		totalGuestsWithVisits,
-		top3Workshops,
+		workshopsChartData,
 		totalWorkshopSessions,
-		averageWorkshopSessionsSecondsDuration,
+		medianWorkshopSessionDuration,
 		totalVisitSessions,
-		averageVisitSessionsSecondsDuration,
+		medianVisitSessionDuration,
 		formationSouhaiteeData,
 		niveauDetudesData,
 		top3FormationSouhaitee,
@@ -887,38 +881,45 @@ export default function Analytics() {
 				<div className="flex flex-col gap-y-6">
 					<MetricsGroup title="General" icon={ChartLineData01Icon}>
 						<NumericalMetricCard
-							title="Total RSVP'd Yes"
+							title="Total RSVP'd Going"
 							value={rsvpedYesCount}
 							className="col-span-1"
+							infoText="Number of guests who RSVPd as Going"
+						/>
+
+						<NumericalMetricCard
+							title="Median time to RSVP"
+							value={
+								medianTimeToRsvp
+									? secondsToDhm(medianTimeToRsvp, true)
+									: undefined
+							}
+							className="col-span-1"
+							infoText="Median time taken by guests to RSVP after receiving the event invite"
 						/>
 
 						<NumericalMetricCard
 							title="Total Checked In"
 							value={attendedNumber}
 							className="col-span-1"
+							infoText="Total number of guests + walk-ins that were checked in to the event"
 						/>
 
-						<NumericalMetricCard
-							title="Checked In / Going"
-							value={`${rsvpYesAttendanceRatio}%`}
-							className="col-span-1"
-						/>
+						{isIpagClient ? (
+							<NumericalMetricCard
+								title="Total Walk-Ins"
+								value={29}
+								className="col-span-1"
+								infoText="Total number of walk-in guests that were not previously on the guestlist"
+							/>
+						) : null}
 
 						<NumericalMetricCard
-							title="Average time to RSVP"
-							value={
-								averageTimeToRsvp
-									? secondsToDhm(averageTimeToRsvp, true)
-									: 'N/A'
-							}
-							className="col-span-1"
-						/>
-
-						<NumericalMetricCard
-							title="% No Shows"
+							title="No Shows"
 							value={`${noShowRate}%`}
 							secondaryValue={noShowNumber}
 							className="col-span-1"
+							infoText="Percentage + total number of guests who RSVPd as Going but did not check in to the event"
 						/>
 
 						<SearchableListDialog
@@ -954,6 +955,7 @@ export default function Analytics() {
 							className="col-span-1"
 							onViewMore={() => setGuestTimeSpentDialogOpen(true)}
 							viewMoreText="View by Guest"
+							infoText="Median time spent by guests at the event"
 						/>
 					</MetricsGroup>
 					<MetricsGroup title="Visits" icon={MentoringIcon}>
@@ -961,18 +963,22 @@ export default function Analytics() {
 							title="Total visit sessions"
 							value={totalVisitSessions}
 							className="col-span-1"
+							infoText="Total number of visits carried out by runners"
 						/>
 
 						<NumericalMetricCard
-							title="Total guests that completed a visit"
-							value={totalGuestsWithVisits}
+							title="Guests that completed a visit"
+							value={`${attendedAndVisitedPercentage}%`}
+							secondaryValue={totalGuestsWithVisits}
 							className="col-span-1"
+							infoText="Percentage of checked-in + total number of guests who completed a visit"
 						/>
 
 						<NumericalMetricCard
-							title="Average visit duration"
-							value={secondsToDhm(averageVisitSessionsSecondsDuration, true)}
+							title="Median visit duration"
+							value={secondsToDhm(medianVisitSessionDuration, true)}
 							className="col-span-1"
+							infoText="Median duration of visits carried out by runners"
 						/>
 
 						{isIpagClient ? (
@@ -1186,20 +1192,20 @@ export default function Analytics() {
 								title="Total workshops run"
 								value={totalWorkshopSessions}
 								className="col-span-1"
+								infoText="Total number of workshops that were run"
 							/>
 
 							<NumericalMetricCard
-								title="Average workshops duration"
-								value={secondsToDhm(
-									averageWorkshopSessionsSecondsDuration,
-									true,
-								)}
+								title="Median workshops duration"
+								value={secondsToDhm(medianWorkshopSessionDuration, true)}
 								className="col-span-1"
+								infoText="Median duration of workshops that were run"
 							/>
 
 							<NumericalMetricCard
-								title="Total guests that attended a workshop"
-								value={totalGuestsWithWorkshop}
+								title="Guests that attended a workshop"
+								value={`${attendedAndWorkshopPercentage}%`}
+								secondaryValue={totalGuestsWithWorkshop}
 								className="col-span-1"
 							/>
 						</div>
@@ -1297,10 +1303,10 @@ export default function Analytics() {
 								<CardTitle>Best Performing Workshops</CardTitle>
 							</CardHeader>
 							<CardContent className="grow grid grid-cols-1 lg:grid-cols-3 gap-y-2">
-								{top3Workshops.length > 0 ? (
+								{workshopsChartData.length > 0 ? (
 									<>
 										<div className="space-y-2 max-h-96 overflow-y-auto col-span-1">
-											{top3Workshops.map((workshop, index) => (
+											{workshopsChartData.slice(0, 3).map((workshop, index) => (
 												<div
 													key={workshop.id}
 													className="relative group flex items-center font-body bg-accent border !text-foreground hover:bg-secondary-100 rounded-md p-2"
@@ -1349,7 +1355,7 @@ export default function Analytics() {
 												}}
 											>
 												<BarChart
-													data={top3Workshops.map(
+													data={workshopsChartData.map(
 														workshop => workshop.chartData,
 													)}
 												>
@@ -1369,11 +1375,11 @@ export default function Analytics() {
 														interval="preserveStartEnd"
 														allowDecimals={false}
 														domain={
-															top3Workshops.length === 0
+															workshopsChartData.length === 0
 																? undefined
 																: [
 																		0,
-																		top3Workshops
+																		workshopsChartData
 																			.map(workshop => workshop.chartData)
 																			.reduce(
 																				(max, item) =>
@@ -1393,7 +1399,7 @@ export default function Analytics() {
 													/>
 													<Customized
 														component={() => {
-															return top3Workshops.length === 0 ? (
+															return workshopsChartData.length === 0 ? (
 																<Text
 																	style={{transform: `translate(50%, 50%)`}}
 																	x={0}
