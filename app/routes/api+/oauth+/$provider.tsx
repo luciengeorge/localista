@@ -131,12 +131,12 @@ export async function action({request, params}: ActionFunctionArgs) {
 				const idQueryParams = new URL(request.url).searchParams.get('id')
 				invariantResponse(idQueryParams, 'Id query params should be defined')
 
-				const connection = await prisma.connection.findUniqueOrThrow({
+				const connection = await prisma.connection.findFirstOrThrow({
 					where: {
-						clientId_providerName: {
-							clientId: client.id,
-							providerName: params.provider,
-						},
+						AND: [
+							{clientId: client.id},
+							{providerName: params.provider},
+						],
 					},
 				})
 
