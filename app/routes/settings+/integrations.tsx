@@ -1,5 +1,4 @@
 import {Mail02Icon} from '@hugeicons/react'
-import type {Connection as ConnectionSchema} from '@prisma/client'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {useLoaderData} from '@remix-run/react'
 import {Connection} from '~/components/connection'
@@ -21,7 +20,6 @@ import {
 } from '~/components/provider_connection_form.tsx'
 import {requireUser} from '~/utils/auth.server.ts'
 import {prisma} from '~/utils/db.server.ts'
-import {unified} from '~/utils/unified.server'
 
 export const icons = {
 	instagram: InstagramIcon,
@@ -86,7 +84,11 @@ export async function loader({request}: LoaderFunctionArgs) {
 			OR: [{userId: user.id}, {clientId: client.id}],
 		},
 	})
-	const connectionsFiltered = connections.filter(connection => connection.providerName === SALESFORCE_PROVIDER_NAME || connection.providerName === HUBSPOT_PROVIDER_NAME);
+	const connectionsFiltered = connections.filter(
+		connection =>
+			connection.providerName === SALESFORCE_PROVIDER_NAME ||
+			connection.providerName === HUBSPOT_PROVIDER_NAME,
+	)
 
 	let missingProviders = providerNames.filter(providerName => {
 		return !connectionsFiltered.some(c => {
