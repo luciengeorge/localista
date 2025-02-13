@@ -80,44 +80,13 @@ export async function loader({request}: LoaderFunctionArgs) {
 			customerIoEnabled: true,
 		},
 	})
-	let connectionsFiltered: ConnectionSchema[]
 
 	const connections = await prisma.connection.findMany({
 		where: {
 			OR: [{userId: user.id}, {clientId: client.id}],
 		},
 	})
-
-	try {
-		connectionsFiltered = (
-			await Promise.all(
-				connections.map(async connection => {
-					if (
-						connection.providerName === SALESFORCE_PROVIDER_NAME ||
-						connection.providerName === HUBSPOT_PROVIDER_NAME
-					) {
-						if (
-							(
-								await unified.connection.getUnifiedConnection({
-									id: connection.providerId,
-								})
-							).lastUnhealthyAt
-						) {
-							return false
-						}
-					}
-					return connection
-				}),
-			)
-		).filter(item => item) as ConnectionSchema[]
-	} catch (error) {
-		connectionsFiltered = connections.filter(connection =>
-			connection.providerName === SALESFORCE_PROVIDER_NAME ||
-			connection.providerName === HUBSPOT_PROVIDER_NAME
-				? false
-				: true,
-		)
-	}
+	const connectionsFiltered = connections.filter(connection => connection.providerName === SALESFORCE_PROVIDER_NAME || connection.providerName === HUBSPOT_PROVIDER_NAME);
 
 	let missingProviders = providerNames.filter(providerName => {
 		return !connectionsFiltered.some(c => {

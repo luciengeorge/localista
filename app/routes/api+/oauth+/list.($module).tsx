@@ -111,7 +111,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		if (error instanceof SDKError) {
 			const unifiedErrorObject = JSON.parse(error.body)
 
-			if (unifiedErrorObject.statusCode === 404) {
+			if (unifiedErrorObject.statusCode === 404 || unifiedErrorObject.statusCode === 401) {
 				if (connection) {
 					await prisma.connection.delete({
 						where: {
