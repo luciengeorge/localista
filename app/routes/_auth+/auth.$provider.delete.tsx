@@ -73,8 +73,8 @@ export async function action({request, params}: ActionFunctionArgs) {
 				.delete({
 					where: {
 						userId_providerName: {
-							providerName,
 							userId: user.id,
+							providerName,
 						},
 					},
 				})

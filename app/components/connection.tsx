@@ -1,6 +1,17 @@
 import {CheckmarkBadge01Icon, type HugeiconsProps} from '@hugeicons/react'
 import {useMemo} from 'react'
 import {useSpinDelay} from 'spin-delay'
+import {
+	AlertDialog,
+	AlertDialogAction,
+	AlertDialogCancel,
+	AlertDialogContent,
+	AlertDialogDescription,
+	AlertDialogFooter,
+	AlertDialogHeader,
+	AlertDialogTitle,
+	AlertDialogTrigger,
+} from '~/components/ui/alert-dialog'
 import {icons, type LoaderReturnType} from '~/routes/settings+/integrations'
 import {cn, useIsPending} from '~/utils/misc'
 import {Form} from './forms'
@@ -64,20 +75,34 @@ export function Connection({
 			</CardHeader>
 			<CardContent className="flex items-center justify-end h-full !p-2 sm:!p-6">
 				{isProviderOauth ? (
-					<Form
-						method="post"
-						action={`/api/oauth/${connection.providerName}?id=${connection.id}`}
-						className="flex items-center"
-					>
-						<Button
-							variant="link-destructive"
-							type="submit"
-							name="intent"
-							value="delete"
-						>
-							Disconnect <Spinner active={isLoading} />
-						</Button>
-					</Form>
+					<AlertDialog>
+						<AlertDialogTrigger asChild>
+							<Button variant="link-destructive">
+								Disconnect <Spinner active={isLoading} />
+							</Button>
+						</AlertDialogTrigger>
+						<AlertDialogContent>
+							<AlertDialogHeader>
+								<AlertDialogTitle>Are you absolutely sure ?</AlertDialogTitle>
+								<AlertDialogDescription>
+									This action cannot be undone. you will logout all users
+									connected to the same client
+								</AlertDialogDescription>
+							</AlertDialogHeader>
+							<AlertDialogFooter>
+								<AlertDialogCancel>Cancel</AlertDialogCancel>
+								<Form
+									method="post"
+									action={`/api/oauth/${connection.providerName}?id=${connection.id}`}
+									className="flex items-center"
+								>
+									<AlertDialogAction type="submit" name="intent" value="delete">
+										Continue <Spinner active={isLoading} />
+									</AlertDialogAction>
+								</Form>
+							</AlertDialogFooter>
+						</AlertDialogContent>
+					</AlertDialog>
 				) : (
 					<Form
 						method="POST"
