@@ -11,12 +11,15 @@ import {
 	type Event,
 	type EventImage,
 	type EventImageVariant,
-	type User,
 } from '@prisma/client'
 import {toZonedTime} from 'date-fns-tz'
 import {convert} from 'html-to-text'
 import {useState} from 'react'
-import {type PreviewEventConfig} from '~/routes/events+/p.$id+'
+import {
+	RelativeFontSizeValues,
+	type PreviewEventConfig,
+} from '~/routes/events+/p.$id+'
+import {RelativeFontSizeValuesByType} from '~/routes/events+/p.$id+/register'
 import {getContrastingColor, shiftHexColor} from '~/utils/colors'
 import {getEventConfigComponentProps} from '~/utils/event_config'
 import {cn} from '~/utils/misc'
@@ -58,7 +61,7 @@ type EventProps = Pick<
 		| 'latitude'
 		| 'longitude'
 	> | null
-	user: Pick<User, 'firstName' | 'lastName'>
+	client: Pick<Client, 'name'>
 	image:
 		| (Pick<EventImage, 'id'> & {
 				variants: Pick<EventImageVariant, 'url'>[]
@@ -132,7 +135,7 @@ export function EventDetails({
 									: '',
 							}}
 						>
-							By {event.user.firstName} {event.user.lastName}
+							By {event.client.name}
 						</span>
 					</div>
 					<div className="flex items-center gap-2 justify-end">
@@ -344,11 +347,24 @@ export function EventDetails({
 					}}
 				/>
 			) : null}
+			<style>
+				{`
+          .event-description p, strong {
+            color: ${eventConfig?.textColor} !important;
+            font-size: ${
+							RelativeFontSizeValuesByType.text[
+								(eventConfig?.textFontSize ??
+									'normal') as keyof RelativeFontSizeValues
+							].toPX
+						}px !important;
+          }
+        `}
+			</style>
 			{event.description && convert(event.description) ? (
 				<article
 					className={cn(
 						textEventConfigProps.className,
-						'prose prose-body lg:prose-xl [&>p]:leading-6 float-left',
+						'event-description prose prose-body lg:prose-xl [&>p]:leading-6 float-left',
 					)}
 					dangerouslySetInnerHTML={{
 						__html: event.description,

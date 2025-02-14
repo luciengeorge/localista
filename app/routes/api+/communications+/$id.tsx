@@ -5,6 +5,7 @@ import {
 	data,
 	type LoaderFunctionArgs,
 } from '@remix-run/node'
+import DomPurify from 'isomorphic-dompurify'
 import {z} from 'zod'
 import {requireUser} from '~/utils/auth.server'
 import {computeSendAt} from '~/utils/campaign.server'
@@ -92,8 +93,10 @@ export async function action({request, params}: ActionFunctionArgs) {
 
 	const submission = parseWithZod(formData, {
 		schema: CommunicationSchema.transform((data, ctx) => {
-			const rawBody = data.rawBody ? JSON.parse(data.rawBody) : undefined
-			const body = data.body?.trim().replace(/\n/g, '')
+			const rawBody = JSON.parse(data.rawBody)
+			const body = DomPurify.sanitize(data.body.trim().replace(/\n/g, ''), {
+				ADD_ATTR: ['target'],
+			})
 			return {
 				...data,
 				body,

@@ -96,9 +96,10 @@ export function CustomFieldFormDialog({
 	useEffect(() => {
 		if (fetcher.state === 'idle' && fetcher.data?.status === 'success') {
 			setOpen(false)
+			onCancelSubmit?.(fetcher.data?.customFieldId)
 			fetcher.submit('/api/fetcher/reset')
 		}
-	}, [fetcher, setOpen])
+	}, [fetcher, setOpen, onCancelSubmit])
 
 	return (
 		<ResponsiveDialog open={open} onOpenChange={setOpen}>

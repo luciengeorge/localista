@@ -9,6 +9,7 @@ import {
 	TimeRelation,
 } from '@prisma/client'
 import {add, isBefore, sub} from 'date-fns'
+import DomPurify from 'isomorphic-dompurify'
 import {z} from 'zod'
 import {prisma} from '../db.server'
 import {TemplateFormSchema} from './schemas'
@@ -346,7 +347,10 @@ export async function parseFormSubmission(
 			})
 
 			const rawBody = data.rawBody ? JSON.parse(data.rawBody) : undefined
-			const body = data.body?.trim().replace(/\n/g, '')
+			const body = DomPurify.sanitize(data.body.trim().replace(/\n/g, ''), {
+				ADD_ATTR: ['target'],
+			})
+
 			const sendAtTz = data.sendAt
 				? new TZDate(data.sendAt, event.timezone)
 				: null

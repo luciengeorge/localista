@@ -2,7 +2,7 @@ import {Reference, Relativeness, TimeRelation} from '@prisma/client'
 import {runs} from '@trigger.dev/sdk/v3'
 import {add, isEqual, sub} from 'date-fns'
 import {scheduleEmailTask} from '~/tasks/schedule_email_task'
-import {setAppsignalError} from './appsignal.server'
+import {sendAppsignalError, setAppsignalError} from './appsignal.server'
 import {computeSendAt} from './campaign.server'
 import {prisma} from './db.server'
 
@@ -85,46 +85,54 @@ export async function upsertCommunication({
 		templateId: template.id,
 		channel: template.channel,
 	}
-	const communication = await prisma.communication.upsert({
-		where: {
-			guestId_templateId: {
-				guestId,
-				templateId: template.id,
-			},
-		},
-		create: data,
-		update: data,
-		select: {
-			id: true,
-			triggerTaskId: true,
-			template: {
-				select: {
-					eventId: true,
+	try {
+		const communication = await prisma.communication.upsert({
+			where: {
+				guestId_templateId: {
+					guestId,
+					templateId: template.id,
 				},
 			},
-		},
-	})
+			create: data,
+			update: data,
+			select: {
+				id: true,
+				triggerTaskId: true,
+				template: {
+					select: {
+						eventId: true,
+					},
+				},
+			},
+		})
 
-	if (communication.triggerTaskId) {
-		const run = await runs.retrieve(communication.triggerTaskId)
-		if ('error' in run) {
-			setAppsignalError(run.error)
-			return
-		}
+		if (communication.triggerTaskId) {
+			const run = await runs.retrieve(communication.triggerTaskId)
+			if ('error' in run) {
+				setAppsignalError(run.error)
+				return
+			}
 
-		if (run.delayedUntil) {
-			const sendAt = await computeSendAt({
-				communicationId: communication.id,
-			})
-			const shouldReschedule = sendAt
-				? !isEqual(run.delayedUntil, sendAt) && run.isQueued
-				: true
-			if (shouldReschedule) {
-				await runs.reschedule(communication.triggerTaskId, {
-					delay: sendAt || new Date(),
+			if (run.delayedUntil) {
+				const sendAt = await computeSendAt({
+					communicationId: communication.id,
 				})
+				const shouldReschedule = sendAt
+					? !isEqual(run.delayedUntil, sendAt) && run.isQueued
+					: true
+				if (shouldReschedule) {
+					await runs.reschedule(communication.triggerTaskId, {
+						delay: sendAt || new Date(),
+					})
+				}
 			}
 		}
+	} catch (error) {
+		sendAppsignalError(error, {
+			payload: data,
+			message: 'Error upserting communication',
+			category: 'upsertCommunication',
+		})
 	}
 	if (template.event?.campaignSentAt) {
 		try {

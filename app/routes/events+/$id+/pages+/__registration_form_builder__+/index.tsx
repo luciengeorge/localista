@@ -104,6 +104,7 @@ function getRegistrationFormFieldProps({
 		setEditField,
 		mode: 'edit' as const,
 		color: contrastingTextColor,
+		formBgColor: eventConfig?.bgColor,
 	}
 }
 

@@ -34,6 +34,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 				providerName,
 				label,
 				user,
+				clientId,
 			})
 	}
 }

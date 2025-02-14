@@ -1406,7 +1406,10 @@ export default function Register() {
 													})}
 													type="button"
 												/>
-												<p className="text-sm">
+												<p
+													className="text-sm"
+													style={{color: eventConfig?.textColor}}
+												>
 													{form.marketingConsentText ? (
 														<>
 															{form.marketingConsentText}{' '}
@@ -1453,7 +1456,10 @@ export default function Register() {
 													})}
 													type="button"
 												/>
-												<p className="text-sm">
+												<p
+													className="text-sm"
+													style={{color: eventConfig?.textColor}}
+												>
 													{form.termsConsentText ? (
 														<>
 															{form.termsConsentText}{' '}

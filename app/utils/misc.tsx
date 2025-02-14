@@ -527,11 +527,11 @@ export function getParsedPhoneNumber(phone?: string | null) {
 	try {
 		return parsePhoneNumber(phone)
 	} catch (error) {
-		captureError(error)
 		if (error instanceof ParseError) {
 			return null
 		}
 
+		captureError(error)
 		throw error
 	}
 }

@@ -1,3 +1,4 @@
+import {Cross2Icon} from '@radix-ui/react-icons'
 import * as React from 'react'
 import {Drawer as DrawerPrimitive} from 'vaul'
 
@@ -9,6 +10,7 @@ const Drawer = ({
 }: React.ComponentProps<typeof DrawerPrimitive.Root>) => (
 	<DrawerPrimitive.Root
 		shouldScaleBackground={shouldScaleBackground}
+		closeThreshold={0.15}
 		{...props}
 	/>
 )
@@ -26,7 +28,7 @@ const DrawerOverlay = React.forwardRef<
 >(({className, ...props}, ref) => (
 	<DrawerPrimitive.Overlay
 		ref={ref}
-		className={cn('fixed inset-0 z-50 bg-black/5', className)}
+		className={cn('fixed inset-0 z-50 bg-black/50', className)}
 		{...props}
 	/>
 ))
@@ -34,18 +36,30 @@ DrawerOverlay.displayName = DrawerPrimitive.Overlay.displayName
 
 const DrawerContent = React.forwardRef<
 	React.ElementRef<typeof DrawerPrimitive.Content>,
-	React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Content>
->(({className, children, ...props}, ref) => (
+	React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Content> & {
+		closeProps?: React.ButtonHTMLAttributes<HTMLButtonElement>
+	}
+>(({className, children, closeProps, ...props}, ref) => (
 	<DrawerPortal>
 		<DrawerOverlay />
 		<DrawerPrimitive.Content
 			ref={ref}
 			className={cn(
-				'fixed inset-x-2 bottom-2 z-50 mt-24 flex h-auto flex-col rounded-xl border bg-gradient-to-br from-primary/5 via-white/90 to-white/90 backdrop-blur-xl p-4 pt-0',
+				'fixed inset-x-0 bottom-0 z-50 mt-24 flex h-auto flex-col rounded-t-xl border bg-white p-4 pt-0',
 				className,
 			)}
 			{...props}
 		>
+			<DrawerPrimitive.Close
+				{...closeProps}
+				className={cn(
+					'absolute right-4 top-4 z-50 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 !outline-none !ring-0 disabled:pointer-events-none data-[state=open]:bg-secondary',
+					'after:absolute after:-inset-2 after:md:hidden rounded-full !bg-secondary-200 md:!bg-transparent',
+				)}
+			>
+				<Cross2Icon className="h-4 w-4 text-foreground/90 m-0.5 md:m-0" />
+				<span className="sr-only">Close</span>
+			</DrawerPrimitive.Close>
 			<div className="mx-auto mt-4 h-2 w-[100px] rounded-full bg-muted shrink-0" />
 			{children}
 		</DrawerPrimitive.Content>
