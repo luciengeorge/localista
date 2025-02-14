@@ -17,17 +17,11 @@ import {validatePostRequest} from '~/utils/forms.server'
 import {useIsPending} from '~/utils/misc'
 
 const FormSchema = z.object({
-	email: z.string(),
+	firstName: z.string(),
+	lastName: z.string(),
+	company: z.string().optional(),
 	provider: z
-		.enum([
-			'apollo',
-			'clearbit',
-			'contactout',
-			'contactout_linkedin',
-			'enrichment_api',
-			'coresignal',
-			'coresignal_linkedin',
-		])
+		.enum(['apollo', 'contactout', 'coresignal', 'people_data_labs'])
 		.default('apollo'),
 })
 
@@ -48,11 +42,11 @@ export async function action({request}: ActionFunctionArgs) {
 		})
 	}
 
-	const {email, provider} = submission.value
+	const {firstName, lastName, company, provider} = submission.value
 
 	switch (provider) {
 		case 'apollo': {
-			const url = `https://api.apollo.io/api/v1/people/match?email=${email}`
+			const url = `https://api.apollo.io/api/v1/people/match?first_name=${firstName}&last_name=${lastName}&organization_name=${company}`
 			const options = {
 				method: 'POST',
 				headers: {
@@ -77,81 +71,22 @@ export async function action({request}: ActionFunctionArgs) {
 				status: response.status,
 			})
 		}
-		case 'clearbit': {
-			const url = `https://api.contactout.com/v1/email/enrich?email=${email}`
-			const options = {
-				method: 'GET',
-				headers: {
-					Authorization: `Bearer ${process.env.CLEARBIT_API_KEY}`,
-				},
-			}
-
-			const response = await fetch(url, options)
-
-			if (!response.ok) {
-				return data({status: 'error', result: await response.json()} as const, {
-					status: response.status,
-				})
-			}
-
-			const result = await response.json()
-
-			return data({status: 'success', result} as const, {
-				status: response.status,
-			})
-		}
 		case 'contactout': {
-			const url = `https://api.contactout.com/v1/email/enrich?email=${email}`
+			const url = 'https://api.contactout.com/v1/people/search'
 			const options = {
+				method: 'POST',
 				headers: {
 					'Content-Type': 'application/json',
 					Authorization: 'basic',
 					token: process.env.CONTACTOUT_API_KEY,
 				},
+				body: JSON.stringify({
+					name: `${firstName} ${lastName}`,
+					company: [company],
+				}),
 			}
 
 			const response = await fetch(url, options)
-
-			if (!response.ok) {
-				return data({status: 'error', result: await response.json()} as const, {
-					status: response.status,
-				})
-			}
-
-			const result = await response.json()
-
-			return data({status: 'success', result} as const, {
-				status: response.status,
-			})
-		}
-		case 'contactout_linkedin': {
-			const url = `https://api.contactout.com/v1/linkedin/enrich?profile=${email}`
-			const options = {
-				headers: {
-					'Content-Type': 'application/json',
-					Authorization: 'basic',
-					token: process.env.CONTACTOUT_API_KEY,
-				},
-			}
-
-			const response = await fetch(url, options)
-
-			if (!response.ok) {
-				return data({status: 'error', result: await response.json()} as const, {
-					status: response.status,
-				})
-			}
-
-			const result = await response.json()
-
-			return data({status: 'success', result} as const, {
-				status: response.status,
-			})
-		}
-		case 'enrichment_api': {
-			const url = `https://api.enrichmentapi.io/person?linkedin_id=${email}&api_key=${process.env.ENRICHMENT_API_KEY}`
-
-			const response = await fetch(url)
 
 			if (!response.ok) {
 				return data({status: 'error', result: await response.json()} as const, {
@@ -174,7 +109,8 @@ export async function action({request}: ActionFunctionArgs) {
 					Authorization: `Bearer ${process.env.CORESIGNAL_API_KEY}`,
 				},
 				body: JSON.stringify({
-					name: email,
+					name: `${firstName} ${lastName}`,
+					experience_company_name: company,
 				}),
 			}
 
@@ -217,33 +153,28 @@ export async function action({request}: ActionFunctionArgs) {
 				status: response.status,
 			})
 		}
-		case 'coresignal_linkedin': {
-			const shortname = email.split('/').pop()
-			const collectUrl = `https://api.coresignal.com/cdapi/v1/professional_network/employee/collect/${shortname}`
-			const collectOptions = {
-				method: 'GET',
+		case 'people_data_labs': {
+			const url = `https://api.peopledatalabs.com/v5/person/enrich?name=${firstName} ${lastName}&company=${company}`
+			const options = {
 				headers: {
+					'x-api-key': process.env.PEOPLE_DATA_LABS_API_KEY,
 					'Content-Type': 'application/json',
-					Authorization: `Bearer ${process.env.CORESIGNAL_API_KEY}`,
 				},
 			}
 
-			const collectResponse = await fetch(collectUrl, collectOptions)
-			if (!collectResponse.ok) {
-				return data(
-					{status: 'error', result: await collectResponse.json()} as const,
-					{
-						status: collectResponse.status,
-					},
-				)
+			const response = await fetch(url, options)
+
+			if (!response.ok) {
+				return data({status: 'error', result: await response.json()} as const, {
+					status: response.status,
+				})
 			}
 
-			return data(
-				{status: 'success', result: await collectResponse.json()} as const,
-				{
-					status: collectResponse.status,
-				},
-			)
+			const result = await response.json()
+
+			return data({status: 'success', result} as const, {
+				status: response.status,
+			})
 		}
 	}
 }
@@ -268,11 +199,23 @@ export default function Enrich() {
 		<div>
 			<h1>Enrich Route</h1>
 			<Form method="POST" {...getFormProps(form)}>
-				<Field
-					inputProps={{...getInputProps(fields.email, {type: 'email'})}}
-					labelProps={{children: 'Email', htmlFor: fields.email.id}}
-					errors={fields.email.errors}
-				/>
+				<div className="grid grid-cols-3 gap-4">
+					<Field
+						inputProps={{...getInputProps(fields.firstName, {type: 'text'})}}
+						labelProps={{children: 'First Name', htmlFor: fields.firstName.id}}
+						errors={fields.firstName.errors}
+					/>
+					<Field
+						inputProps={{...getInputProps(fields.lastName, {type: 'text'})}}
+						labelProps={{children: 'Last Name', htmlFor: fields.lastName.id}}
+						errors={fields.lastName.errors}
+					/>
+					<Field
+						inputProps={{...getInputProps(fields.company, {type: 'text'})}}
+						labelProps={{children: 'Company', htmlFor: fields.company.id}}
+						errors={fields.company.errors}
+					/>
+				</div>
 				<Select
 					defaultValue={fields.provider.initialValue}
 					name={fields.provider.name}
@@ -282,18 +225,9 @@ export default function Enrich() {
 					</SelectTrigger>
 					<SelectContent>
 						<SelectItem value="apollo">Apollo</SelectItem>
-						<SelectItem value="clearbit">Clearbit</SelectItem>
 						<SelectItem value="contactout">Contactout</SelectItem>
-						<SelectItem value="contactout_linkedin">
-							Contactout (LinkedIn)
-						</SelectItem>
-						<SelectItem value="enrichment_api">
-							Enrichment API (LinkedIn)
-						</SelectItem>
 						<SelectItem value="coresignal">Coresignal</SelectItem>
-						<SelectItem value="coresignal_linkedin">
-							Coresignal (LinkedIn)
-						</SelectItem>
+						<SelectItem value="people_data_labs">People Data Labs</SelectItem>
 					</SelectContent>
 				</Select>
 				<Button type="submit" disabled={isPending}>
