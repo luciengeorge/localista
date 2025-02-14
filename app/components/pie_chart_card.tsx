@@ -1,3 +1,4 @@
+import pluralize from 'pluralize'
 import {
 	Customized,
 	Label,
@@ -35,7 +36,7 @@ interface BasePieChartProps {
 	title: string
 	description?: string
 	className?: string
-	countKey?: string
+	countName?: string
 }
 
 type PieChartProps =
@@ -65,6 +66,7 @@ export default function PieChartCard({
 	description,
 	nameKey,
 	countKey,
+	countName,
 	className,
 	data,
 }: PieChartProps) {
@@ -138,7 +140,9 @@ export default function PieChartCard({
 														y={(viewBox.cy || 0) + 24}
 														className="fill-muted-foreground"
 													>
-														Visits
+														{countName
+															? pluralize(countName, data.length)
+															: 'Total'}
 													</tspan>
 												</text>
 											)

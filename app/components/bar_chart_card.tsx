@@ -73,7 +73,6 @@ export default function BarChartCard({
 	className,
 	data,
 }: BarChartCardProps) {
-	console.log({data})
 	return (
 		<Card className={cn('flex flex-col bg-background rounded-md', className)}>
 			<CardHeader>
@@ -92,9 +91,10 @@ export default function BarChartCard({
 									{item.linkTo ? (
 										<Link
 											to={item.linkTo}
+											target="_blank"
 											className="absolute w-full h-full top-0 left-0"
 										>
-											<span className="sr-only">See more about this item</span>
+											<span className="sr-only">See more</span>
 										</Link>
 									) : null}
 									<div className="flex w-full items-center justify-between gap-x-2">
