@@ -23,16 +23,12 @@ import {
 	XAxis,
 	YAxis,
 } from 'recharts'
+import BarChartCard from '~/components/bar_chart_card'
 import {EventFloatingMenu} from '~/components/event_floating_menu'
 import {H1} from '~/components/h1'
 import NumericalMetricCard from '~/components/numerical_metric_card'
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from '~/components/ui/card'
+import PieChartCard from '~/components/pie_chart_card'
+import {Card, CardContent, CardHeader, CardTitle} from '~/components/ui/card'
 import {
 	ChartContainer,
 	ChartTooltip,
@@ -290,15 +286,18 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		fillIndex++
 		if (fillIndex >= 9) fillIndex = 0
 		return {
-			...workshop,
-			chartData: {
-				title: workshop.title,
-				attendanceCount: workshop.uniqueAttendeeCount,
-				fill:
-					fillIndex % 2 === 0
-						? darkenHexColor('#EA570C', fillIndex * 10)
-						: lightenHexColor('#EA570C', fillIndex * 10),
-			},
+			title: workshop.title,
+			description:
+				workshop.hosts.length > 0
+					? 'Hosted by: ' +
+						workshop.hosts.map(h => `${h.firstName} ${h.lastName}`).join(', ')
+					: undefined,
+			count: workshop.uniqueAttendeeCount,
+			linkTo: `/events/${eventId}/workshops/${workshop.id}`,
+			fill:
+				fillIndex % 2 === 0
+					? darkenHexColor('#EA570C', fillIndex * 10)
+					: lightenHexColor('#EA570C', fillIndex * 10),
 		}
 	})
 
@@ -580,7 +579,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 						type: value,
 						count: 1,
 						fill:
-							fillIndex === 0 || fillIndex % 2 === 0
+							fillIndex % 2 === 0
 								? darkenHexColor('#EA570C', fillIndex * 25)
 								: lightenHexColor('#EA570C', fillIndex * 25),
 					})
@@ -670,7 +669,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 							departement: value,
 							count: 1,
 							fill:
-								fillIndex === 0 || fillIndex % 2 === 0
+								fillIndex % 2 === 0
 									? darkenHexColor('#EA570C', fillIndex * 10)
 									: lightenHexColor('#EA570C', fillIndex * 10),
 						})
@@ -1211,98 +1210,27 @@ export default function Analytics() {
 								value={`${attendedAndWorkshopPercentage}%`}
 								secondaryValue={totalGuestsWithWorkshop}
 								className="col-span-1"
+								infoText="Percentage of checked-in + total number of guests who attended a workshop"
 							/>
 						</div>
 
-						<Card className="col-span-1 lg:col-span-2 flex flex-col bg-background rounded-md">
-							<CardHeader>
-								<CardTitle>Multiple Workshops</CardTitle>
-								<CardDescription>
-									Guests that attended more than 1 workshop
-								</CardDescription>
-							</CardHeader>
-							<CardContent className="grow pb-0">
-								<ResponsiveContainer width="100%">
-									<ChartContainer
-										config={workshopAttendancesCombinations.reduce<
-											Record<string, {label: string}>
-										>((acc, curr) => {
-											acc[curr.workshopCombo] = {
-												label: curr.workshopCombo.split(',').join('  &  '),
-											}
-											return acc
-										}, {})}
-										className="mx-auto aspect-square min-h-[250px] [&_.recharts-pie-label-text]:fill-foreground [&_.recharts-pie-label-line]:stroke-[2px]"
-									>
-										<PieChart>
-											<ChartTooltip
-												cursor={false}
-												content={<ChartTooltipContent hideLabel />}
-											/>
-											<Pie
-												data={workshopAttendancesCombinations}
-												dataKey="count"
-												nameKey="workshopCombo"
-												label
-												innerRadius="50%"
-												strokeWidth={5}
-											>
-												<Label
-													content={({viewBox}) => {
-														if (viewBox && 'cx' in viewBox && 'cy' in viewBox) {
-															return (
-																<text
-																	x={viewBox.cx}
-																	y={viewBox.cy}
-																	textAnchor="middle"
-																	dominantBaseline="middle"
-																>
-																	<tspan
-																		x={viewBox.cx}
-																		y={viewBox.cy}
-																		className="fill-foreground text-3xl font-bold"
-																	>
-																		{workshopAttendancesCombinations.reduce(
-																			(acc, curr) => acc + curr.count,
-																			0,
-																		)}
-																	</tspan>
-																	<tspan
-																		x={viewBox.cx}
-																		y={(viewBox.cy || 0) + 24}
-																		className="fill-muted-foreground"
-																	>
-																		Guests
-																	</tspan>
-																</text>
-															)
-														}
-													}}
-												/>
-											</Pie>
-											<Customized
-												component={() => {
-													return workshopAttendancesCombinations.length ===
-														0 ? (
-														<Text
-															style={{transform: `translate(50%, 50%)`}}
-															x={0}
-															textAnchor="middle"
-															verticalAnchor="middle"
-															fontSize={14}
-														>
-															No data available
-														</Text>
-													) : null
-												}}
-											/>
-										</PieChart>
-									</ChartContainer>
-								</ResponsiveContainer>
-							</CardContent>
-						</Card>
+						<PieChartCard
+							title="Multiple Workshops"
+							description="Guests that attended more than 1 workshop"
+							data={workshopAttendancesCombinations}
+							nameKey="workshopCombo"
+							className="col-span-1 lg:col-span-2"
+						/>
 
-						<Card className="lg:order-3 col-span-1 md:col-span-3 lg:col-span-4 flex flex-col bg-background rounded-md">
+						<BarChartCard
+							title="Best Performing Workshops"
+							data={workshopsChartData}
+							nameKey="title"
+							countName="Total Attendance"
+							className="lg:order-3 col-span-1 md:col-span-3 lg:col-span-4"
+						/>
+
+						{/* <Card className="lg:order-3 col-span-1 md:col-span-3 lg:col-span-4 flex flex-col bg-background rounded-md">
 							<CardHeader>
 								<CardTitle>Best Performing Workshops</CardTitle>
 							</CardHeader>
@@ -1426,7 +1354,7 @@ export default function Analytics() {
 									</div>
 								)}
 							</CardContent>
-						</Card>
+						</Card> */}
 					</MetricsGroup>
 
 					<MetricsGroup title="Guests" icon={UserMultiple02Icon} grid={false}>
