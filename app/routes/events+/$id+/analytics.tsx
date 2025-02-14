@@ -884,18 +884,18 @@ export default function Analytics() {
 						/>
 
 						<NumericalMetricCard
-							title="Total Walk-Ins"
-							value={totalWalkIns}
-							className="col-span-1"
-							infoText="Total number of walk-in guests that were not previously on the guestlist / had not RSVPd"
-						/>
-
-						<NumericalMetricCard
 							title="No Shows"
 							value={`${noShowRate}%`}
 							secondaryValue={noShowNumber}
 							className="col-span-1"
 							infoText="Percentage + total number of guests who RSVPd as Going but did not check in to the event"
+						/>
+
+						<NumericalMetricCard
+							title="Total Walk-Ins"
+							value={totalWalkIns}
+							className="col-span-1"
+							infoText="Total number of walk-in guests that were not previously on the guestlist / had not RSVPd"
 						/>
 
 						<SearchableListDialog
@@ -935,34 +935,36 @@ export default function Analytics() {
 						/>
 					</MetricsGroup>
 					<MetricsGroup title="Visits" icon={MentoringIcon}>
-						<NumericalMetricCard
-							title="Total visit sessions"
-							value={totalVisitSessions}
-							className="col-span-1"
-							infoText="Total number of visits carried out by runners"
-						/>
+						<div className="lg:col-span-2 grid grid-cols-1 lg:grid-cols-2 gap-4 lg:order-2">
+							<NumericalMetricCard
+								title="Total visits run"
+								value={totalVisitSessions}
+								className="col-span-1"
+								infoText="Total number of visits carried out by runners"
+							/>
 
-						<NumericalMetricCard
-							title="Guests that completed a visit"
-							value={`${attendedAndVisitedPercentage}%`}
-							secondaryValue={totalGuestsWithVisits}
-							className="col-span-1"
-							infoText="Percentage of checked-in + total number of guests who completed a visit"
-						/>
+							<NumericalMetricCard
+								title="Guests that completed a visit"
+								value={`${attendedAndVisitedPercentage}%`}
+								secondaryValue={totalGuestsWithVisits}
+								className="col-span-1"
+								infoText="Percentage of checked-in + total number of guests who completed a visit"
+							/>
 
-						<NumericalMetricCard
-							title="Median visit duration"
-							value={secondsToDhm(medianVisitSessionDuration, true)}
-							className="col-span-1"
-							infoText="Median duration of visits carried out by runners"
-						/>
+							<NumericalMetricCard
+								title="Median visit duration"
+								value={secondsToDhm(medianVisitSessionDuration, true)}
+								className="col-span-1"
+								infoText="Median duration of visits carried out by runners"
+							/>
+						</div>
 
 						{isIpagClient ? (
 							<PieChartCard
 								title="Visits by Formation Souhaitées"
 								data={visitsByFormationSouhaitee}
 								countName="Visit"
-								className="col-span-1 md:col-span-2 lg:col-span-3 xl:col-span-4"
+								className="col-span-1 lg:col-span-2"
 							/>
 						) : null}
 						<BarChartCard
@@ -970,7 +972,7 @@ export default function Analytics() {
 							data={visitsChartData}
 							nameKey="title"
 							countName="Total guests shown"
-							className="lg:order-3 md:col-span-2 lg:col-span-3 xl:col-span-4"
+							className="lg:order-3 col-span-1 md:col-span-3 lg:col-span-4"
 						/>
 					</MetricsGroup>
 					<MetricsGroup title="Workshops" icon={TeacherIcon}>
@@ -1017,20 +1019,20 @@ export default function Analytics() {
 					</MetricsGroup>
 
 					{client.slug === ipagClientId ? (
-						<MetricsGroup title="Guests" icon={UserMultiple02Icon} grid={false}>
+						<MetricsGroup title="Guests" icon={UserMultiple02Icon}>
 							<PieChartCard
 								title="Guests by Origine Type"
 								data={guestsByOrigineType}
 								nameKey="type"
 								countName="Guest"
-								className="col-span-1 md:col-span-2 lg:col-span-3 xl:col-span-4"
+								className="col-span-1 md:col-span-2 lg:col-span-3 xl:col-span-2"
 							/>
 							<PieChartCard
 								title="Guests by Département"
 								data={guestsByDepartement}
 								nameKey="departement"
 								countName="Guest"
-								className="col-span-1 md:col-span-2 lg:col-span-3 xl:col-span-4"
+								className="col-span-1 md:col-span-2 lg:col-span-3 xl:col-span-2"
 							/>
 
 							<BarChartCard
@@ -1038,6 +1040,7 @@ export default function Analytics() {
 								data={formationSouhaiteeData}
 								countKey="total"
 								countName="Total"
+								className="col-span-1 md:col-span-2 lg:col-span-3 xl:col-span-4"
 							/>
 
 							<BarChartCard
@@ -1045,6 +1048,7 @@ export default function Analytics() {
 								data={niveauDetudesData}
 								countKey="total"
 								countName="Total"
+								className="col-span-1 md:col-span-2 lg:col-span-3 xl:col-span-4"
 							/>
 						</MetricsGroup>
 					) : null}

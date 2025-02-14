@@ -2,6 +2,7 @@ import pluralize from 'pluralize'
 import {
 	Customized,
 	Label,
+	LabelList,
 	Pie,
 	PieChart,
 	ResponsiveContainer,
@@ -70,6 +71,22 @@ export default function PieChartCard({
 	className,
 	data,
 }: PieChartProps) {
+	const chartConfig = data.reduce<Record<string, {label: string}>>(
+		(acc, curr) => {
+			if (nameKey) {
+				const nameKeySafe = nameKey as keyof typeof curr
+				acc[curr[nameKeySafe] as string] = {
+					label: curr.label ?? (curr[nameKeySafe] as string),
+				}
+			} else {
+				acc[curr.name!] = {
+					label: curr.label ?? (curr.name as string),
+				}
+			}
+			return acc
+		},
+		{},
+	)
 	return (
 		<Card className={cn('flex flex-col bg-background rounded-md', className)}>
 			<CardHeader>
@@ -79,22 +96,7 @@ export default function PieChartCard({
 			<CardContent className="grow pb-0">
 				<ResponsiveContainer width="100%">
 					<ChartContainer
-						config={data.reduce<Record<string, {label: string}>>(
-							(acc, curr) => {
-								if (nameKey) {
-									const nameKeySafe = nameKey as keyof typeof curr
-									acc[curr[nameKeySafe] as string] = {
-										label: curr.label ?? (curr[nameKeySafe] as string),
-									}
-								} else {
-									acc[curr.name!] = {
-										label: curr.label ?? (curr.name as string),
-									}
-								}
-								return acc
-							},
-							{},
-						)}
+						config={chartConfig}
 						className="mx-auto aspect-square min-h-[250px] [&_.recharts-pie-label-text]:fill-foreground [&_.recharts-pie-label-line]:stroke-[2px]"
 					>
 						<PieChart>
@@ -110,6 +112,15 @@ export default function PieChartCard({
 								innerRadius="50%"
 								strokeWidth={5}
 							>
+								<LabelList
+									dataKey={countKey ?? 'count'}
+									className="fill-foreground"
+									stroke="none"
+									fontSize={12}
+									formatter={(value: keyof typeof chartConfig) =>
+										chartConfig[value]?.label
+									}
+								/>
 								<Label
 									content={({viewBox}) => {
 										if (viewBox && 'cx' in viewBox && 'cy' in viewBox) {
