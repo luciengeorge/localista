@@ -259,8 +259,10 @@ model CustomField {
   client              Client               @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   defaultData         Json?                @default("{}")
   clientId            String
+
   contactCustomFields ContactCustomField[]
   miniGuestFormFields MiniGuestFormField[]
+  formFields          FormField[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -279,6 +281,7 @@ model Address {
   country    String?
   latitude   Float?
   longitude  Float?
+
   eventId    String
   event      Event   @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
@@ -419,6 +422,7 @@ model Event {
   externalRsvpUrl        String?
   cancelledAt            DateTime?
   waitlistEnabledAt      DateTime?
+  guestlistHiddenFields String[]
 
   address               Address?
   form                  RegistrationForm?
@@ -429,7 +433,6 @@ model Event {
   eventCheckIns         EventCheckIn[]
   eventWorkshops        Workshop[]
   miniGuestForms        MiniGuestForm[]
-  guestlistHiddenFields String[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -444,7 +447,6 @@ model RegistrationForm {
   eventId String @unique
 
   isInitial                Boolean    @default(true)
-  steps                    FormStep[]
   redirectTo               String?
   submitButtonText         String?
   termsConsentUrl          String?
@@ -453,6 +455,8 @@ model RegistrationForm {
   marketingConsentUrl      String?
   marketingConsentText     String?
   marketingConsentRequired Boolean    @default(false)
+
+  steps                    FormStep[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now()) @updatedAt
@@ -465,9 +469,10 @@ model FormStep {
   formId String
 
   number   Int
-  fields   FormField[]
   title    String?
   subTitle String?
+
+  fields   FormField[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now()) @updatedAt
@@ -479,14 +484,14 @@ model FormField {
   step   FormStep @relation(fields: [stepId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   stepId String
 
+  customField CustomField? @relation(fields: [customFieldId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  customFieldId   String?
+  customFieldType CustomFieldDataType?
+
   order Int
   type  FieldType
   name  String
   label String
-
-  customFieldType CustomFieldDataType?
-  customFieldId   String?
-
   base        Boolean @default(false)
   labelHidden Boolean @default(false)
   required    Boolean @default(true)
@@ -501,13 +506,13 @@ model FormField {
 model MiniGuestFormField {
   id String @id @default(cuid())
 
+  formId String
+  form   MiniGuestForm @relation(fields: [formId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
   fieldType     ViewFieldType
   coreField     ContactCoreField?
   customFieldId String?
   customField   CustomField?      @relation(fields: [customFieldId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-
-  formId String
-  form   MiniGuestForm @relation(fields: [formId], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -522,8 +527,9 @@ model MiniGuestForm {
   title      String
   eventId    String
   event      Event                @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  fields     MiniGuestFormField[]
   showRating Boolean              @default(true)
+
+  fields     MiniGuestFormField[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -536,6 +542,7 @@ model GuestConversationNote {
 
   guestConversationId String
   guestConversation   GuestConversation @relation(fields: [guestConversationId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
   body                String
 
   createdAt DateTime @default(now())
@@ -545,14 +552,14 @@ model GuestConversationNote {
 model GuestConversation {
   id String @id @default(cuid())
 
-  number    Int       @default(autoincrement())
-  startedAt DateTime  @default(now())
-  endedAt   DateTime?
-
   guestId String
   guest   Guest  @relation(fields: [guestId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   userId  String
   user    User   @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  number    Int       @default(autoincrement())
+  startedAt DateTime  @default(now())
+  endedAt   DateTime?
 
   notes GuestConversationNote[]
 
@@ -565,10 +572,13 @@ model GuestConversation {
 model Guest {
   id String @id @default(cuid())
 
-  contactId              String
-  contact                Contact      @relation(fields: [contactId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   eventId                String
   event                  Event        @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  contactId              String
+  contact                Contact      @relation(fields: [contactId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  reviewedById           String?
+  reviewedBy             User?        @relation(fields: [reviewedById], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
   channel                Channel      @default(EMAIL)
   rsvp                   Rsvp         @default(PENDING)
   rsvpedAt               DateTime?
@@ -576,8 +586,6 @@ model Guest {
   notes                  String?
   rating                 Int?
   plusOnes               Int          @default(0)
-  reviewedById           String?
-  reviewedBy             User?        @relation(fields: [reviewedById], references: [id], onDelete: Cascade, onUpdate: Cascade)
   reviewedAt             DateTime?
   reviewStatus           ReviewStatus @default(PENDING)
   consentedToTermsAt     DateTime?
@@ -599,14 +607,15 @@ model Communication {
 
   guestId       String
   guest         Guest     @relation(fields: [guestId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  templateId    String
+  template      Template  @relation(fields: [templateId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
   channel       Channel   @default(EMAIL)
   messageId     String?
   body          String?
   rawBody       Json?
   subject       String?
   previewText   String?
-  templateId    String
-  template      Template  @relation(fields: [templateId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   triggerTaskId String?
   clickedAt     DateTime?
 
@@ -618,12 +627,14 @@ model Communication {
 
 model EventImage {
   id                 String   @id @default(cuid())
+
+  eventId            String   @unique
+  event              Event    @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
   cloudflareId       String
   filename           String
   uploadedAt         DateTime
   requiredSignedURLs Boolean
-  eventId            String   @unique
-  event              Event    @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -633,12 +644,14 @@ model EventImage {
 
 model ContactImage {
   id                 String   @id @default(cuid())
+
+  contactId          String   @unique
+  contact            Contact  @relation(fields: [contactId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
   cloudflareId       String
   filename           String
   uploadedAt         DateTime
   requiredSignedURLs Boolean
-  contactId          String   @unique
-  contact            Contact  @relation(fields: [contactId], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
