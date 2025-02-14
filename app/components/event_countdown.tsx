@@ -10,11 +10,13 @@ export function EventCountdown({
 	startDate,
 	endDate,
 	bgColor,
+	textColor,
 }: {
 	timezone: string
 	startDate: Date
 	endDate: Date
 	bgColor?: string
+	textColor?: string
 }) {
 	const now = toZonedTime(new Date(), timezone)
 	const running = isAfter(now, startDate) && isBefore(now, endDate)
@@ -64,7 +66,11 @@ export function EventCountdown({
 										<span
 											className="text-5xl sm:text-7xl md:text-mega tabular-nums"
 											style={{
-												color: bgColor ? getContrastingColor(bgColor) : '',
+												color: textColor
+													? textColor
+													: bgColor
+														? getContrastingColor(bgColor)
+														: '',
 											}}
 										>
 											{day}
@@ -78,7 +84,11 @@ export function EventCountdown({
 								<span
 									className="text-lg sm:text-2xl md:text-3xl font-heading uppercase"
 									style={{
-										color: bgColor ? getContrastingColor(bgColor) : '',
+										color: textColor
+											? textColor
+											: bgColor
+												? getContrastingColor(bgColor)
+												: '',
 									}}
 								>
 									Days
@@ -100,7 +110,11 @@ export function EventCountdown({
 										<span
 											className="text-5xl sm:text-7xl md:text-mega tabular-nums"
 											style={{
-												color: bgColor ? getContrastingColor(bgColor) : '',
+												color: textColor
+													? textColor
+													: bgColor
+														? getContrastingColor(bgColor)
+														: '',
 											}}
 										>
 											{hour}
@@ -114,7 +128,11 @@ export function EventCountdown({
 								<span
 									className="text-lg sm:text-2xl md:text-3xl font-heading uppercase"
 									style={{
-										color: bgColor ? getContrastingColor(bgColor) : '',
+										color: textColor
+											? textColor
+											: bgColor
+												? getContrastingColor(bgColor)
+												: '',
 									}}
 								>
 									Hours

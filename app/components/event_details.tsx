@@ -61,7 +61,7 @@ type EventProps = Pick<
 		| 'latitude'
 		| 'longitude'
 	> | null
-	client: Pick<Client, 'name'>
+	client: Pick<Client, 'name' | 'id'>
 	image:
 		| (Pick<EventImage, 'id'> & {
 				variants: Pick<EventImageVariant, 'url'>[]
@@ -259,6 +259,11 @@ export function EventDetails({
 						endDate={endDate}
 						timezone={event.timezone}
 						bgColor={eventConfig?.bgColor}
+						textColor={
+							event.client.id === 'cm6z480us002mn2isvs7k81yx'
+								? eventConfig?.textColor
+								: undefined
+						}
 					/>
 					<CalendarDropdown
 						event={event}

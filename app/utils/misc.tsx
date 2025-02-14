@@ -207,6 +207,15 @@ export function formatDateTime(
 	})
 }
 
+export function calculateMedianTimeSpent(timesSpent: number[]) {
+	if (timesSpent.length === 0) return 0
+
+	const mid = Math.floor(timesSpent.length / 2)
+	return timesSpent.length % 2 !== 0
+		? timesSpent[mid]
+		: (timesSpent[mid - 1] + timesSpent[mid]) / 2
+}
+
 export function formatTimeDuration(duration: number): string {
 	let timeDurationString = '< 1 min'
 	if (duration >= 0) {
