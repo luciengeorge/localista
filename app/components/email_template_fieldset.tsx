@@ -149,10 +149,22 @@ export function EmailTemplateFieldset({
 				clientSlug: event.client.slug,
 				externalUrl: event.externalLandingPageUrl,
 			}),
-			eventStartDate: format(event.startDate, 'EEEE, MMMM d, yyyy'),
-			eventEndDate: format(event.endDate, 'EEEE, MMMM d, yyyy'),
-			eventStartTime: format(event.startDate, 'hh:mm aaa'),
-			eventEndTime: format(event.endDate, 'hh:mm aaa'),
+			eventStartDate: format(
+				toZonedTime(event.startDate, event.timezone),
+				'EEEE, MMMM d, yyyy',
+			),
+			eventEndDate: format(
+				toZonedTime(event.endDate, event.timezone),
+				'EEEE, MMMM d, yyyy',
+			),
+			eventStartTime: format(
+				toZonedTime(event.startDate, event.timezone),
+				'hh:mm aaa',
+			),
+			eventEndTime: format(
+				toZonedTime(event.endDate, event.timezone),
+				'hh:mm aaa',
+			),
 		}
 		for (const field of event.client.customFields) {
 			data[camelCase(field.name)] =
@@ -169,6 +181,7 @@ export function EmailTemplateFieldset({
 		event.externalLandingPageUrl,
 		event.id,
 		event.startDate,
+		event.timezone,
 		event.title,
 	])
 
