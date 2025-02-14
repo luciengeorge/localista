@@ -2,6 +2,7 @@ import {getFormProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {ReviewStatus, Rsvp} from '@prisma/client'
 import {useFetcher} from '@remix-run/react'
+import {Fragment} from 'react/jsx-runtime'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
@@ -105,8 +106,8 @@ export function ReviewRegistrationForm({
 				<div className="grow border border-muted rounded-md p-2 mt-2">
 					<ScrollArea className="w-full flex-grow">
 						{registrationForm.steps.map((step, index) => (
-							<>
-								<div key={step.id} className="p-1">
+							<Fragment key={step.id}>
+								<div className="p-1">
 									{step.title ? <h3>{step.title}</h3> : null}
 									{step.subTitle ? <p>{step.subTitle}</p> : null}
 									<div className="flex flex-col gap-y-2">
@@ -154,7 +155,7 @@ export function ReviewRegistrationForm({
 								{index < registrationForm.steps.length - 1 ? (
 									<Separator className="my-4" />
 								) : null}
-							</>
+							</Fragment>
 						))}
 					</ScrollArea>
 				</div>
