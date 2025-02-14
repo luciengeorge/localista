@@ -70,6 +70,8 @@ export function Communication({
 	})
 	const isLoading = useSpinDelay(fetcher.state !== 'idle')
 	const variables = useMemo(() => {
+		const startDate = toZonedTime(event.startDate, event.timezone)
+		const endDate = toZonedTime(event.endDate, event.timezone)
 		const data: {[key: string]: string | ReactElement} = {
 			firstName: contact?.firstName ?? '',
 			lastName: contact?.lastName ?? '',
@@ -85,22 +87,10 @@ export function Communication({
 				clientSlug: event.client.slug,
 				token: guest?.token,
 			}),
-			eventStartDate: format(
-				toZonedTime(event.startDate, event.timezone),
-				'EEEE, MMMM d, yyyy',
-			),
-			eventEndDate: format(
-				toZonedTime(event.endDate, event.timezone),
-				'EEEE, MMMM d, yyyy',
-			),
-			eventStartTime: format(
-				toZonedTime(event.startDate, event.timezone),
-				'hh:mm aaa',
-			),
-			eventEndTime: format(
-				toZonedTime(event.endDate, event.timezone),
-				'hh:mm aaa',
-			),
+			eventStartDate: format(startDate, 'EEEE, MMMM d, yyyy'),
+			eventEndDate: format(endDate, 'EEEE, MMMM d, yyyy'),
+			eventStartTime: format(startDate, 'hh:mm aaa'),
+			eventEndTime: format(endDate, 'hh:mm aaa'),
 		}
 
 		for (const contactCustomField of contact.contactCustomFields) {
