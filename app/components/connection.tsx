@@ -5,15 +5,6 @@ import {CheckmarkBadge01Icon, Settings02Icon, type HugeiconsProps} from '@hugeic
 import {useSpinDelay} from 'spin-delay'
 import {useIsPending} from '~/hooks/use-is-pending'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '~/components/ui/dialog'
-import {
 	AlertDialog,
 	AlertDialogAction,
 	AlertDialogCancel,
@@ -42,6 +33,7 @@ import {
 	ProviderNameSchema,
 	SALESFORCE_PROVIDER_NAME,
 } from './provider_connection_form'
+import {DialogMappingCrmFields} from './dialog_mapping_crm_fields'
 import {Spinner} from './spinner'
 import {Button} from './ui/button'
 import {Card, CardContent, CardFooter, CardHeader} from './ui/card'
