@@ -136,6 +136,8 @@ export function EmailTemplateFieldset({
 	}, [csrfToken, eventId, fetcher, previewText, rawBody.value, subject])
 
 	const variables = useMemo(() => {
+		const startDate = toZonedTime(event.startDate, event.timezone)
+		const endDate = toZonedTime(event.endDate, event.timezone)
 		const data: {[key: string]: string | ReactElement} = {
 			...sampleData,
 			qrCode: <QrCode qrCodeUrl={QR_CODE_URL} />,
@@ -149,10 +151,10 @@ export function EmailTemplateFieldset({
 				clientSlug: event.client.slug,
 				externalUrl: event.externalLandingPageUrl,
 			}),
-			eventStartDate: format(event.startDate, 'EEEE, MMMM d, yyyy'),
-			eventEndDate: format(event.endDate, 'EEEE, MMMM d, yyyy'),
-			eventStartTime: format(event.startDate, 'hh:mm aaa'),
-			eventEndTime: format(event.endDate, 'hh:mm aaa'),
+			eventStartDate: format(startDate, 'EEEE, MMMM d, yyyy'),
+			eventEndDate: format(endDate, 'EEEE, MMMM d, yyyy'),
+			eventStartTime: format(startDate, 'hh:mm aaa'),
+			eventEndTime: format(endDate, 'hh:mm aaa'),
 		}
 		for (const field of event.client.customFields) {
 			data[camelCase(field.name)] =
@@ -169,6 +171,7 @@ export function EmailTemplateFieldset({
 		event.externalLandingPageUrl,
 		event.id,
 		event.startDate,
+		event.timezone,
 		event.title,
 	])
 

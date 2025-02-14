@@ -13,6 +13,7 @@ import {type JSONContent, Maily} from '@maily-to/render'
 import {useFetcher, useLoaderData} from '@remix-run/react'
 import {camelCase, capitalCase} from 'change-case'
 import {format, isAfter, isBefore} from 'date-fns'
+import {toZonedTime} from 'date-fns-tz'
 import {convert} from 'html-to-text'
 import {
 	type ReactElement,
@@ -69,6 +70,8 @@ export function Communication({
 	})
 	const isLoading = useSpinDelay(fetcher.state !== 'idle')
 	const variables = useMemo(() => {
+		const startDate = toZonedTime(event.startDate, event.timezone)
+		const endDate = toZonedTime(event.endDate, event.timezone)
 		const data: {[key: string]: string | ReactElement} = {
 			firstName: contact?.firstName ?? '',
 			lastName: contact?.lastName ?? '',
@@ -84,10 +87,10 @@ export function Communication({
 				clientSlug: event.client.slug,
 				token: guest?.token,
 			}),
-			eventStartDate: format(event.startDate, 'EEEE, MMMM d, yyyy'),
-			eventEndDate: format(event.endDate, 'EEEE, MMMM d, yyyy'),
-			eventStartTime: format(event.startDate, 'hh:mm aaa'),
-			eventEndTime: format(event.endDate, 'hh:mm aaa'),
+			eventStartDate: format(startDate, 'EEEE, MMMM d, yyyy'),
+			eventEndDate: format(endDate, 'EEEE, MMMM d, yyyy'),
+			eventStartTime: format(startDate, 'hh:mm aaa'),
+			eventEndTime: format(endDate, 'hh:mm aaa'),
 		}
 
 		for (const contactCustomField of contact.contactCustomFields) {

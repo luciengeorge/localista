@@ -224,18 +224,30 @@ export const sendEmailTask = task({
 				)
 			}
 
-			await prisma.communication.update({
-				where: {
-					id: communication.id,
-				},
-				data: {
-					messageId: response.messageId,
-					body: renderedHtml,
-					rawBody,
-					subject,
-					previewText,
-				},
-			})
+			await prisma.communication
+				.update({
+					where: {
+						id: communication.id,
+					},
+					data: {
+						messageId: response.messageId,
+						body: renderedHtml,
+						rawBody,
+						subject,
+						previewText,
+					},
+				})
+				.catch(error => {
+					logger.error('Error updating communication', {
+						error,
+						renderedHtml,
+						rawBody,
+						subject,
+						previewText,
+						messageId: response.messageId,
+					})
+					throw error
+				})
 		} catch (error) {
 			const appSignalUID = sendAppsignalError(error, {
 				message: 'send-email task error',

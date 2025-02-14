@@ -33,6 +33,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			startDate: true,
 			endDate: true,
 			campaignSentAt: true,
+			timezone: true,
 			templates: {
 				select: {
 					id: true,
