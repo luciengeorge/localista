@@ -1,5 +1,4 @@
 import {Mail02Icon} from '@hugeicons/react'
-import type {Connection as ConnectionSchema} from '@prisma/client'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {useLoaderData} from '@remix-run/react'
 import {Connection} from '~/components/connection'
@@ -21,7 +20,6 @@ import {
 } from '~/components/provider_connection_form.tsx'
 import {requireUser} from '~/utils/auth.server.ts'
 import {prisma} from '~/utils/db.server.ts'
-import {unified} from '~/utils/unified.server'
 
 export const icons = {
 	instagram: InstagramIcon,
@@ -80,42 +78,17 @@ export async function loader({request}: LoaderFunctionArgs) {
 			customerIoEnabled: true,
 		},
 	})
-	let connectionsFiltered: ConnectionSchema[]
 
 	const connections = await prisma.connection.findMany({
-		where: {userId: user.id},
+		where: {
+			OR: [{userId: user.id}, {clientId: client.id}],
+		},
 	})
-
-	try {
-		connectionsFiltered = (
-			await Promise.all(
-				connections.map(async connection => {
-					if (
-						connection.providerName === SALESFORCE_PROVIDER_NAME ||
-						connection.providerName === HUBSPOT_PROVIDER_NAME
-					) {
-						if (
-							(
-								await unified.connection.getUnifiedConnection({
-									id: connection.providerId,
-								})
-							).lastUnhealthyAt
-						) {
-							return false
-						}
-					}
-					return connection
-				}),
-			)
-		).filter(item => item) as ConnectionSchema[]
-	} catch (error) {
-		connectionsFiltered = connections.filter(connection =>
+	const connectionsFiltered = connections.filter(
+		connection =>
 			connection.providerName === SALESFORCE_PROVIDER_NAME ||
-			connection.providerName === HUBSPOT_PROVIDER_NAME
-				? false
-				: true,
-		)
-	}
+			connection.providerName === HUBSPOT_PROVIDER_NAME,
+	)
 
 	let missingProviders = providerNames.filter(providerName => {
 		return !connectionsFiltered.some(c => {

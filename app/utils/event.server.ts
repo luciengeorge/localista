@@ -1,6 +1,7 @@
 import {type EventCheckIn} from '@prisma/client'
 import {differenceInSeconds} from 'date-fns'
 import {createEvent, type EventAttributes, type GeoCoordinates} from 'ics'
+import {calculateMedianTimeSpent} from './misc'
 
 function formatDate(date: Date) {
 	return date
@@ -59,7 +60,7 @@ export async function createCalendarEvent({
 	})
 }
 
-export function calculateMedianTimeSpentSeconds(
+export function calculateMedianTimeSpentAtEvent(
 	guests: {
 		eventCheckIns: Pick<EventCheckIn, 'checkedInAt' | 'checkedOutAt'>[]
 	}[],
@@ -76,10 +77,5 @@ export function calculateMedianTimeSpentSeconds(
 		)
 		.sort((a, b) => a - b)
 
-	if (timeSpentArray.length === 0) return 0
-
-	const mid = Math.floor(timeSpentArray.length / 2)
-	return timeSpentArray.length % 2 !== 0
-		? timeSpentArray[mid]
-		: (timeSpentArray[mid - 1] + timeSpentArray[mid]) / 2
+	return calculateMedianTimeSpent(timeSpentArray)
 }

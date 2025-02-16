@@ -519,7 +519,7 @@ export default function EventConfigForm({
 	return (
 		<Sheet open={open} onOpenChange={setOpen}>
 			<SheetContent
-				className="transition-none"
+				className="transition-none bg-white"
 				overlay={false}
 				forceMount
 				style={{

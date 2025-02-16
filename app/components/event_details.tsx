@@ -11,14 +11,14 @@ import {
 	type Event,
 	type EventImage,
 	type EventImageVariant,
-	type User,
 } from '@prisma/client'
+import {Link} from '@remix-run/react'
 import {toZonedTime} from 'date-fns-tz'
 import {convert} from 'html-to-text'
 import {useState} from 'react'
 import {
-	RelativeFontSizeValues,
 	type PreviewEventConfig,
+	type RelativeFontSizeValues,
 } from '~/routes/events+/p.$id+'
 import {RelativeFontSizeValuesByType} from '~/routes/events+/p.$id+/register'
 import {getContrastingColor, shiftHexColor} from '~/utils/colors'
@@ -37,7 +37,6 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from './ui/dropdown-menu'
-import {Link} from './ui/link'
 import {Tooltip, TooltipContent, TooltipTrigger} from './ui/tooltip'
 
 type EventProps = Pick<
@@ -62,7 +61,7 @@ type EventProps = Pick<
 		| 'latitude'
 		| 'longitude'
 	> | null
-	user: Pick<User, 'firstName' | 'lastName'>
+	client: Pick<Client, 'name' | 'id'>
 	image:
 		| (Pick<EventImage, 'id'> & {
 				variants: Pick<EventImageVariant, 'url'>[]
@@ -136,7 +135,7 @@ export function EventDetails({
 									: '',
 							}}
 						>
-							By {event.user.firstName} {event.user.lastName}
+							By {event.client.name}
 						</span>
 					</div>
 					<div className="flex items-center gap-2 justify-end">
@@ -203,42 +202,38 @@ export function EventDetails({
 								<Tooltip>
 									<TooltipTrigger asChild>
 										<DropdownMenu>
-											<DropdownMenuTrigger asChild>
-												<Button
-													type="button"
-													variant="ghost"
-													size="icon"
-													className="!ring-0 !outine-none !border-0"
-												>
-													<Settings02Icon
-														className="size-5"
-														style={{
-															color: eventConfig?.bgColor
-																? getContrastingColor(eventConfig.bgColor)
-																: '',
-														}}
-													/>
-												</Button>
+											<DropdownMenuTrigger
+												className={cn(
+													buttonVariants({
+														variant: 'ghost',
+														size: 'icon',
+													}),
+													'!ring-0',
+												)}
+											>
+												<Settings02Icon
+													className="size-5"
+													style={{
+														color: eventConfig?.bgColor
+															? getContrastingColor(eventConfig.bgColor)
+															: '',
+													}}
+												/>
 											</DropdownMenuTrigger>
 											<DropdownMenuContent align="end">
-												<DropdownMenuItem asChild>
-													<Button
-														variant="link"
-														onClick={() => setConfigFormOpen?.(true)}
-														className="w-full group"
-													>
-														<BrushIcon className="size-4 group-hover:!text-[#44BCFF]" />
-														<span className="group-hover:bg-gradient-to-r from-[#44BCFF] via-[#FF44EC] to-[#FF675E] bg-clip-text group-hover:text-transparent">
-															Customise theme
-														</span>
-													</Button>
+												<DropdownMenuItem
+													onClick={() => setConfigFormOpen?.(true)}
+													className="gap-2"
+												>
+													<BrushIcon className="size-4 group-hover:!text-[#44BCFF]" />
+													<span className="group-hover:bg-gradient-to-r from-[#44BCFF] via-[#FF44EC] to-[#FF675E] bg-clip-text group-hover:text-transparent">
+														Customise theme
+													</span>
 												</DropdownMenuItem>
 												<DropdownMenuItem asChild>
 													<Link
 														to={`/events/${event.id}/pages`}
-														variant="link"
-														size="default"
-														className="w-full"
+														className="w-full flex items-center gap-2"
 													>
 														<File01Icon className="size-4" />
 														<span>Manage pages</span>
@@ -260,6 +255,11 @@ export function EventDetails({
 						endDate={endDate}
 						timezone={event.timezone}
 						bgColor={eventConfig?.bgColor}
+						textColor={
+							event.client.id === 'cm6z480us002mn2isvs7k81yx'
+								? eventConfig?.textColor
+								: undefined
+						}
 					/>
 					<CalendarDropdown
 						event={event}
@@ -285,8 +285,11 @@ export function EventDetails({
 							</Link>
 							<Link
 								to={`/events/${event.id}?share=true`}
-								variant="primary"
-								className={cn(buttonEventConfigProps.className, 'flex-1')}
+								className={cn(
+									buttonVariants(),
+									buttonEventConfigProps.className,
+									'flex-1',
+								)}
 								{...buttonEventConfigProps.props}
 								{...{
 									...buttonEventConfigProps.props,
@@ -303,14 +306,17 @@ export function EventDetails({
 						</div>
 					) : (
 						<Link
-							to={`/events/p/${event.id}/register`}
-							disabled={
+							to={
 								(registered === true && !userInOrg) || eventEnded || !event.form
+									? ''
+									: `/events/p/${event.id}/register`
 							}
 							prefetch="intent"
-							variant="primary"
-							size="default"
-							className={cn(buttonEventConfigProps.className, 'flex-1')}
+							className={cn(
+								buttonVariants(),
+								buttonEventConfigProps.className,
+								'flex-1',
+							)}
 							{...{
 								...buttonEventConfigProps.props,
 								style: {

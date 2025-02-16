@@ -24,6 +24,6 @@ export default defineConfig({
 				directUrlEnvVarName: 'DIRECT_URL',
 			}),
 		],
-		external: ['@appsignal/nodejs'],
+		external: ['@appsignal/nodejs', 'isomorphic-dompurify'],
 	},
 })

@@ -4,6 +4,7 @@ import {camelCase} from 'change-case'
 import {format} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import {convert} from 'html-to-text'
+import DomPurify from 'isomorphic-dompurify'
 import * as QrCode from 'qrcode'
 import {type ReactElement} from 'react'
 import {QrCode as QrCodeComponent} from '~/components/emails/qr_code'
@@ -14,6 +15,7 @@ import {sendEmail} from '~/utils/email_engine/helpers.server'
 import {shouldSkipEmail} from '~/utils/emails/helpers.server.tsx'
 import {formatAddress} from '~/utils/event_address'
 import {getEventPublicUrl} from '~/utils/misc'
+
 type SendEmailTaskPayload = {
 	guestId: string
 	eventId: string
@@ -224,18 +226,30 @@ export const sendEmailTask = task({
 				)
 			}
 
-			await prisma.communication.update({
-				where: {
-					id: communication.id,
-				},
-				data: {
-					messageId: response.messageId,
-					body: renderedHtml,
-					rawBody,
-					subject,
-					previewText,
-				},
-			})
+			await prisma.communication
+				.update({
+					where: {
+						id: communication.id,
+					},
+					data: {
+						messageId: response.messageId,
+						body: DomPurify.sanitize(renderedHtml),
+						rawBody,
+						subject,
+						previewText,
+					},
+				})
+				.catch(error => {
+					logger.error('Error updating communication', {
+						error,
+						renderedHtml,
+						rawBody,
+						subject,
+						previewText,
+						messageId: response.messageId,
+					})
+					throw error
+				})
 		} catch (error) {
 			const appSignalUID = sendAppsignalError(error, {
 				message: 'send-email task error',

@@ -23,6 +23,7 @@ export async function handleConnectionsCallback({
 	providerName,
 	label,
 	user,
+	clientId,
 }: {
 	request: Request
 	providerName: Exclude<
@@ -31,6 +32,7 @@ export async function handleConnectionsCallback({
 	>
 	label: string
 	user: CurrentUser
+	clientId: string
 }) {
 	const profile = await getProviderProfile(request, providerName, label)
 	const existingConnection = await prisma.connection.findUnique({
@@ -62,6 +64,7 @@ export async function handleConnectionsCallback({
 		.create({
 			data: {
 				providerName,
+				clientId,
 				providerId: profile.id,
 				userId: user.id,
 				accessToken: profile.accessToken,

@@ -203,7 +203,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	}
 	const connections = await prisma.connection.findFirst({
 		where: {
-			userId: user.id,
+			clientId: client.id,
 			providerName: {
 				in: [SALESFORCE_PROVIDER_NAME, HUBSPOT_PROVIDER_NAME],
 			},

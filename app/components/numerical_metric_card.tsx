@@ -1,8 +1,9 @@
-import {type HugeiconsProps} from '@hugeicons/react'
+import {InformationCircleIcon, type HugeiconsProps} from '@hugeicons/react'
 import React from 'react'
 import {Card, CardContent, CardHeader, CardTitle} from '~/components/ui/card'
 import {cn} from '~/utils/misc'
 import {Button} from './ui/button'
+import {Tooltip, TooltipContent, TooltipTrigger} from './ui/tooltip'
 
 interface NumericalMetricCardCardProps {
 	title: string
@@ -12,6 +13,7 @@ interface NumericalMetricCardCardProps {
 		Omit<HugeiconsProps, 'ref'> & React.RefAttributes<SVGSVGElement>
 	>
 	className?: string
+	infoText?: string
 	onViewMore?: () => void
 	viewMoreText?: string
 }
@@ -22,6 +24,7 @@ export default function NumericalMetricCard({
 	title,
 	icon,
 	className,
+	infoText,
 	onViewMore,
 	viewMoreText,
 }: NumericalMetricCardCardProps) {
@@ -43,8 +46,8 @@ export default function NumericalMetricCard({
 					: null}
 			</CardHeader>
 			<CardContent className="relative">
-				<div className="text-2xl font-bold">
-					{value ?? 'N/A'}
+				<div className={cn('text-2xl font-bold', {'opacity-50': !value})}>
+					{value ?? 'No data'}
 					{secondaryValue ? (
 						<span className="text-base font-normal text-muted-foreground">
 							{' '}
@@ -52,17 +55,21 @@ export default function NumericalMetricCard({
 						</span>
 					) : null}
 				</div>
-				{onViewMore ? (
-					<Button
-						type="button"
-						variant="link"
-						size="xs"
-						onClick={onViewMore}
-						className="absolute bottom-2 right-2"
-					>
-						{viewMoreText ?? 'View more'}
-					</Button>
-				) : null}
+				<div className="w-full flex items-center px-2 absolute bottom-2 left-0 justify-end gap-x-3">
+					{onViewMore ? (
+						<Button type="button" variant="link" size="xs" onClick={onViewMore}>
+							{viewMoreText ?? 'View more'}
+						</Button>
+					) : null}
+					{infoText ? (
+						<Tooltip>
+							<TooltipTrigger asChild className="p-0">
+								<InformationCircleIcon className="size-4" />
+							</TooltipTrigger>
+							<TooltipContent className="max-w-64">{infoText}</TooltipContent>
+						</Tooltip>
+					) : null}
+				</div>
 			</CardContent>
 		</Card>
 	)
