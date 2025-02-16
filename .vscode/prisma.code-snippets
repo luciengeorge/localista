@@ -4,4 +4,12 @@
 		"scope": "prisma",
 		"body": ["id        String  @id @default(cuid())"],
 	},
+	"timestamps": {
+		"prefix": "/timestamps",
+		"scope": "prisma",
+		"body": [
+			"createdAt DateTime @default(now())",
+			"updatedAt DateTime @updatedAt",
+		],
+	},
 }
