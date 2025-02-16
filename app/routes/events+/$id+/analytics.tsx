@@ -69,6 +69,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const eventId = params.id
 	invariantResponse(eventId, 'Event ID is required', {status: 400})
 
+	const isIpagClient = client.slug === IPAG_BUSINESS_SCHOOL_CLIENT_SLUG
+
 	const event = await prisma.event.findUnique({
 		where: {id: eventId, ...(user.admin ? {} : {clientId: client.id})},
 		select: {
@@ -98,21 +100,109 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
 
-	const attendedWorkshopVisitSessions = await prisma.workshopSession.findMany({
-		where: {
-			workshop: {eventId},
-			attendances: {some: {}},
-		},
-		select: {
-			id: true,
-			workshop: {select: {id: true, title: true, type: true}},
-			host: {select: {id: true, firstName: true, lastName: true}},
-			startedAt: true,
-			endedAt: true,
-			attendances: {select: {guestId: true}},
-		},
-		orderBy: {attendances: {_count: 'desc'}},
+	const guests = (
+		await prisma.guest.findMany({
+			where: {eventId: eventId},
+			select: {
+				id: true,
+				contact: {
+					select: {
+						id: true,
+						firstName: true,
+						lastName: true,
+					},
+				},
+				rsvp: true,
+				rsvpedAt: true,
+				eventCheckIns: {
+					select: {
+						checkedInAt: true,
+						checkedOutAt: true,
+					},
+				},
+			},
+		})
+	).map(guest => ({
+		...guest,
+		timeSpentAtEvent: guest.eventCheckIns.reduce(
+			(acc, curr) =>
+				acc +
+				(curr.checkedInAt && curr.checkedOutAt
+					? differenceInSeconds(curr.checkedOutAt, curr.checkedInAt)
+					: 0),
+			0,
+		),
+	}))
+
+	const contactCustomFieldsParsed = (
+		isIpagClient
+			? await prisma.contactCustomField.findMany({
+					where: {
+						customFieldId: {
+							in: [
+								...IPAG_NIVEAU_DETUDE_CUSTOM_FIELD_IDS,
+								IPAG_ORIGINE_TYPE_CUSTOM_FIELD_ID,
+								IPAG_FORMATION_SOUHAITEE_CUSTOM_FIELD_ID,
+								IPAG_DEPARTEMENT_CUSTOM_FIELD_ID,
+							],
+						},
+						contact: {
+							guests: {
+								some: {
+									eventId,
+								},
+							},
+						},
+					},
+					select: {
+						id: true,
+						data: true,
+						contact: {
+							select: {
+								id: true,
+							},
+						},
+						customField: {
+							select: {
+								id: true,
+								datatype: true,
+								defaultData: true,
+							},
+						},
+					},
+				})
+			: []
+	).map(field => {
+		const parsedData = parseCustomFieldData({
+			datatype: field.customField.datatype,
+			defaultData: {
+				...((field.customField.defaultData ?? {}) as Record<string, any>),
+				...((field.data ?? {}) as Record<string, any>),
+			},
+			id: field.customField.id,
+		})
+		return {
+			...field,
+			data: parsedData,
+		}
 	})
+
+	const attendedWorkshopAndVisitSessions =
+		await prisma.workshopSession.findMany({
+			where: {
+				workshop: {eventId},
+				attendances: {some: {}},
+			},
+			select: {
+				id: true,
+				workshop: {select: {id: true, title: true, type: true}},
+				host: {select: {id: true, firstName: true, lastName: true}},
+				startedAt: true,
+				endedAt: true,
+				attendances: {select: {guestId: true}},
+			},
+			orderBy: {attendances: {_count: 'desc'}},
+		})
 
 	type AggregatedWorkshopVisitInfo = {
 		id: string
@@ -130,7 +220,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	}
 
 	const aggregatedWorkshopVisits: AggregatedWorkshopVisitInfo[] =
-		attendedWorkshopVisitSessions
+		attendedWorkshopAndVisitSessions
 			.reduce<AggregatedWorkshopVisitInfo[]>((acc, curr) => {
 				const existing = acc.find(item => item.title === curr.workshop.title)
 				if (existing) {
@@ -181,13 +271,16 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 				return acc
 			}, [])
 			.sort((a, b) => b.uniqueAttendeeCount - a.uniqueAttendeeCount)
+
 	const aggregatedWorkshops = aggregatedWorkshopVisits.filter(
 		w => w.type === WorkshopType.WORKSHOP,
 	)
+
 	const workshopAttendancesByGuest: Record<
 		string,
 		{workshopTitles: string[]; workshopTitlesString: string}
 	> = {}
+
 	aggregatedWorkshops.forEach(workshop => {
 		workshop.uniqueAttendeeIds.forEach(id => {
 			if (!workshopAttendancesByGuest[id]) {
@@ -202,6 +295,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			}
 		})
 	})
+
 	const totalGuestsWithWorkshop = [
 		...new Set(aggregatedWorkshops.flatMap(visit => visit.uniqueAttendeeIds)),
 	].length
@@ -236,9 +330,11 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			},
 			[],
 		)
+
 	const aggregatedVisits = aggregatedWorkshopVisits.filter(
 		w => w.type === WorkshopType.VISIT,
 	)
+
 	const visitsChartData = aggregatedVisits
 		.sort((a, b) => b.uniqueAttendeeCount - a.uniqueAttendeeCount)
 		.map(visit => {
@@ -258,6 +354,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const guestsWithVisits = [
 		...new Set(aggregatedVisits.flatMap(visit => visit.uniqueAttendeeIds)),
 	]
+
 	const totalGuestsWithVisits = guestsWithVisits.length
 
 	fillIndex = 0
@@ -284,10 +381,12 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		(acc, curr) => (acc += curr.sessionCount),
 		0,
 	)
+
 	const totalVisitSessions = aggregatedVisits.reduce(
 		(acc, curr) => (acc += curr.sessionCount),
 		0,
 	)
+
 	const medianWorkshopSessionDuration = calculateMedianTimeSpent(
 		aggregatedWorkshops.map(v => v.totalSessionSecondsDuration),
 	)
@@ -296,56 +395,11 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		aggregatedVisits.map(v => v.totalSessionSecondsDuration),
 	)
 
-	const isIpagClient = client.slug === IPAG_BUSINESS_SCHOOL_CLIENT_SLUG
-
-	const formationSouhaiteeContactCustomFields = isIpagClient
-		? await prisma.contactCustomField.findMany({
-				where: {
-					customFieldId: IPAG_FORMATION_SOUHAITEE_CUSTOM_FIELD_ID,
-					contact: {
-						guests: {
-							some: {
-								eventId,
-							},
-						},
-					},
-				},
-				select: {
-					id: true,
-					data: true,
-					contact: {
-						select: {
-							id: true,
-						},
-					},
-					customField: {
-						select: {
-							id: true,
-							datatype: true,
-							defaultData: true,
-						},
-					},
-				},
-			})
-		: []
-	const formaionSouhaiteeCustomFieldsParsed =
-		formationSouhaiteeContactCustomFields.map(field => {
-			const parsedData = parseCustomFieldData({
-				datatype: field.customField.datatype,
-				defaultData: {
-					...((field.customField.defaultData ?? {}) as Record<string, any>),
-					...((field.data ?? {}) as Record<string, any>),
-				},
-				id: field.customField.id,
-			})
-			return {
-				...field,
-				data: parsedData,
-			}
-		})
-
 	fillIndex = 0
-	const formationSouhaiteeData = formaionSouhaiteeCustomFieldsParsed
+	const formationSouhaiteeCustomFieldsParsed = contactCustomFieldsParsed.filter(
+		field => field.customField.id === IPAG_FORMATION_SOUHAITEE_CUSTOM_FIELD_ID,
+	)
+	const formationSouhaiteeData = formationSouhaiteeCustomFieldsParsed
 		.filter(field => field.data?.value)
 		.reduce(
 			(acc, field) => {
@@ -373,50 +427,11 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		)
 		.sort((a, b) => b.total - a.total)
 
-	const niveauDetudesContactCustomFields = isIpagClient
-		? await prisma.contactCustomField.findMany({
-				where: {
-					customFieldId: {
-						in: IPAG_NIVEAU_DETUDE_CUSTOM_FIELD_IDS,
-					},
-					contact: {
-						guests: {
-							some: {
-								eventId,
-							},
-						},
-					},
-				},
-				select: {
-					id: true,
-					data: true,
-					customField: {
-						select: {
-							id: true,
-							datatype: true,
-							defaultData: true,
-						},
-					},
-				},
-			})
-		: []
-
 	fillIndex = 0
+	const niveauDetudesContactCustomFields = contactCustomFieldsParsed.filter(
+		field => IPAG_NIVEAU_DETUDE_CUSTOM_FIELD_IDS.includes(field.customField.id),
+	)
 	const niveauDetudesData = niveauDetudesContactCustomFields
-		.map(field => {
-			const parsedData = parseCustomFieldData({
-				id: field.id,
-				datatype: field.customField.datatype,
-				defaultData: {
-					...((field.customField.defaultData ?? {}) as Record<string, any>),
-					...((field.data ?? {}) as Record<string, any>),
-				},
-			})
-			return {
-				...field,
-				data: parsedData,
-			}
-		})
 		.filter(field => field.data?.value)
 		.reduce(
 			(acc, field) => {
@@ -444,87 +459,10 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		)
 		.sort((a, b) => b.total - a.total)
 
-	const guests = (
-		await prisma.guest.findMany({
-			where: {eventId: eventId},
-			select: {
-				id: true,
-				contact: {
-					select: {
-						id: true,
-						firstName: true,
-						lastName: true,
-					},
-				},
-				rsvp: true,
-				rsvpedAt: true,
-				eventCheckIns: {
-					select: {
-						checkedInAt: true,
-						checkedOutAt: true,
-					},
-				},
-			},
-		})
-	).map(guest => ({
-		...guest,
-		timeSpentAtEvent: guest.eventCheckIns.reduce(
-			(acc, curr) =>
-				acc +
-				(curr.checkedInAt && curr.checkedOutAt
-					? differenceInSeconds(curr.checkedOutAt, curr.checkedInAt)
-					: 0),
-			0,
-		),
-	}))
-
-	const origineTypeContactCustomFieldsParsed = (
-		isIpagClient
-			? await prisma.contactCustomField.findMany({
-					where: {
-						customFieldId: IPAG_ORIGINE_TYPE_CUSTOM_FIELD_ID,
-						contact: {
-							guests: {
-								some: {
-									eventId,
-								},
-							},
-						},
-					},
-					select: {
-						id: true,
-						data: true,
-						contact: {
-							select: {
-								id: true,
-							},
-						},
-						customField: {
-							select: {
-								id: true,
-								datatype: true,
-								defaultData: true,
-							},
-						},
-					},
-				})
-			: []
-	).map(field => {
-		const parsedData = parseCustomFieldData({
-			datatype: field.customField.datatype,
-			defaultData: {
-				...((field.customField.defaultData ?? {}) as Record<string, any>),
-				...((field.data ?? {}) as Record<string, any>),
-			},
-			id: field.customField.id,
-		})
-		return {
-			...field,
-			data: parsedData,
-		}
-	})
-
 	fillIndex = 0
+	const origineTypeContactCustomFieldsParsed = contactCustomFieldsParsed.filter(
+		field => field.customField.id === IPAG_ORIGINE_TYPE_CUSTOM_FIELD_ID,
+	)
 	const guestsByOrigineType = guests
 		.map(g => g.contact.id)
 		.map(
@@ -567,53 +505,10 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			return acc
 		}, [])
 
-	const departementContactCustomFieldsParsed = (
-		isIpagClient
-			? await prisma.contactCustomField.findMany({
-					where: {
-						customFieldId: IPAG_DEPARTEMENT_CUSTOM_FIELD_ID,
-						contact: {
-							guests: {
-								some: {
-									eventId,
-								},
-							},
-						},
-					},
-					select: {
-						id: true,
-						data: true,
-						contact: {
-							select: {
-								id: true,
-							},
-						},
-						customField: {
-							select: {
-								id: true,
-								datatype: true,
-								defaultData: true,
-							},
-						},
-					},
-				})
-			: []
-	).map(field => {
-		const parsedData = parseCustomFieldData({
-			datatype: field.customField.datatype,
-			defaultData: {
-				...((field.customField.defaultData ?? {}) as Record<string, any>),
-				...((field.data ?? {}) as Record<string, any>),
-			},
-			id: field.customField.id,
-		})
-		return {
-			...field,
-			data: parsedData,
-		}
-	})
-
 	fillIndex = 0
+	const departementContactCustomFieldsParsed = contactCustomFieldsParsed.filter(
+		field => field.customField.id === IPAG_DEPARTEMENT_CUSTOM_FIELD_ID,
+	)
 	const guestsByDepartement = guests
 		.map(g => g.contact.id)
 		.map(
@@ -664,7 +559,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		.map(g => guests.find(guest => guest.id === g)!.contact.id)
 		.map(
 			contactId =>
-				formaionSouhaiteeCustomFieldsParsed.find(
+				formationSouhaiteeCustomFieldsParsed.find(
 					field => field.contact.id === contactId,
 				) ?? null,
 		)
@@ -732,47 +627,38 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		(totalGuestsWithVisits / totalGuestsAttended) * 100,
 	)
 
-	const rsvpYesAttended = guests.filter(
-		guest => guest.rsvp === Rsvp.YES && guest.eventCheckIns.length > 0,
-	).length
-
 	const noShowNumber = guests.filter(
 		guest => guest.rsvp === Rsvp.YES && guest.eventCheckIns.length === 0,
 	).length
 	const noShowRate = Math.round(handleNaN(noShowNumber / rsvpedYesCount) * 100)
 
 	return {
-		guests,
 		event,
-		client,
-		ipagClientId: IPAG_BUSINESS_SCHOOL_CLIENT_SLUG,
+		isIpagClient,
+		guests,
 		medianTimeToRsvp,
-		workshopAttendancesCombinations,
+		rsvpedYesCount,
+		medianTimeSpentAtEvent,
+		totalWalkIns,
+		totalGuestsAttended,
 		noShowNumber,
 		noShowRate,
 		visitsChartData,
-		totalWalkIns,
-		rsvpedYesCount,
-		totalGuestsAttended,
+		visitsByFormationSouhaitee,
+		totalVisitSessions,
+		totalGuestsWithVisits,
+		medianVisitSessionDuration,
 		attendedAndVisitedPercentage,
+		totalWorkshopSessions,
+		workshopsChartData,
+		workshopAttendancesCombinations,
+		medianWorkshopSessionDuration,
+		attendedAndWorkshopPercentage,
+		totalGuestsWithWorkshop,
 		guestsByOrigineType,
 		guestsByDepartement,
-		totalGuestsWithWorkshop,
-		attendedAndWorkshopPercentage,
-		visitsByFormationSouhaitee,
-		rsvpYesAttended,
-		medianTimeSpentAtEvent,
-		totalGuestsWithVisits,
-		aggregatedWorkshops,
-		workshopsChartData,
-		isIpagClient,
-		totalWorkshopSessions,
-		medianWorkshopSessionDuration,
-		aggregatedVisits,
-		totalVisitSessions,
-		medianVisitSessionDuration,
-		formationSouhaiteeData,
 		niveauDetudesData,
+		formationSouhaiteeData,
 	}
 }
 
@@ -820,34 +706,32 @@ function MetricsGroup({
 
 export default function Analytics() {
 	const {
-		guests,
-		client,
-		ipagClientId,
 		event,
-		medianTimeToRsvp,
-		totalGuestsWithWorkshop,
-		attendedAndWorkshopPercentage,
-		noShowNumber,
-		visitsChartData,
-		totalWalkIns,
-		noShowRate,
-		rsvpedYesCount,
-		totalGuestsAttended,
-		workshopAttendancesCombinations,
-		visitsByFormationSouhaitee,
 		isIpagClient,
-		guestsByDepartement,
+		guests,
+		medianTimeToRsvp,
+		rsvpedYesCount,
 		medianTimeSpentAtEvent,
-		attendedAndVisitedPercentage,
-		guestsByOrigineType,
-		totalGuestsWithVisits,
-		workshopsChartData,
-		totalWorkshopSessions,
-		medianWorkshopSessionDuration,
+		totalWalkIns,
+		totalGuestsAttended,
+		noShowNumber,
+		noShowRate,
+		visitsChartData,
+		visitsByFormationSouhaitee,
 		totalVisitSessions,
+		totalGuestsWithVisits,
 		medianVisitSessionDuration,
-		formationSouhaiteeData,
+		attendedAndVisitedPercentage,
+		totalWorkshopSessions,
+		workshopsChartData,
+		workshopAttendancesCombinations,
+		medianWorkshopSessionDuration,
+		attendedAndWorkshopPercentage,
+		totalGuestsWithWorkshop,
+		guestsByOrigineType,
+		guestsByDepartement,
 		niveauDetudesData,
+		formationSouhaiteeData,
 	} = useLoaderData<typeof loader>()
 	const [guestTimeSpentDialogOpen, setGuestTimeSpentDialogOpen] =
 		useState(false)
@@ -1018,7 +902,7 @@ export default function Analytics() {
 						/>
 					</MetricsGroup>
 
-					{client.slug === ipagClientId ? (
+					{isIpagClient ? (
 						<MetricsGroup title="Guests" icon={UserMultiple02Icon}>
 							<PieChartCard
 								title="Guests by Origine Type"
