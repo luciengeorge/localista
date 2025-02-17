@@ -105,7 +105,7 @@
     "@tiptap/extension-text-style": "^2.5.8",
     "@tiptap/extension-underline": "^2.5.8",
     "@tiptap/pm": "^2.5.8",
-    "@tiptap/react": "^2.5.8",
+    "@tiptap/react": "^2.11.5",
     "@tiptap/starter-kit": "^2.5.8",
     "@trigger.dev/react-hooks": "3.3.16",
     "@trigger.dev/sdk": "3.3.16",
