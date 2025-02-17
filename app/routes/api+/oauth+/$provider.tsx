@@ -126,20 +126,19 @@ export async function action({request, params}: ActionFunctionArgs) {
 								timestamp: Date.now(),
 							}),
 						).toString('base64'),
-						...(params.provider === HUBSPOT_PROVIDER_NAME && {
-							scopes: [
-								'crm_contact_read',
-								'crm_contact_write',
-								'crm_lead_read',
-								'crm_lead_write',
-								'martech_list_read',
-								'martech_list_write',
-								'martech_member_read',
-								'martech_member_write',
-								'metadata_metadata_read',
-								'metadata_metadata_write',
-							],
-						}),
+						//...(params.provider === HUBSPOT_PROVIDER_NAME && {
+						//	scopes: [
+						//		'crm_contact_read',
+						//		'crm_contact_write',
+						//		'crm_lead_read',
+						//		'crm_lead_write',
+						//		'martech_list_read',
+						//		'martech_list_write',
+						//		'martech_member_read',
+						//		'martech_member_write',
+						//		'metadata_metadata_read',
+						//	],
+						//}),
 					}),
 				)
 			case 'delete': {
