@@ -36,7 +36,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 
 		if (url.searchParams.has('id') && url.searchParams.has('state')) {
 			const data = await unified.connection.listUnifiedConnections({
-				env: process.env.NODE_ENV === 'development' ? 'Production' : 'Production',
+				env: process.env.NODE_ENV === 'development' ? 'Sandbox' : 'Production',
 				externalXref: user.id,
 			})
 			newConnection = data.find(
@@ -119,26 +119,26 @@ export async function action({request, params}: ActionFunctionArgs) {
 						failureRedirect: `${process.env.DOMAIN}/settings/integrations`,
 						externalXref: user.id,
 						env:
-							process.env.NODE_ENV === 'development' ? 'Production' : 'Production',
+							process.env.NODE_ENV === 'development' ? 'Sandbox' : 'Production',
 						state: Buffer.from(
 							JSON.stringify({
 								user_id: user.id,
 								timestamp: Date.now(),
 							}),
 						).toString('base64'),
-						//...(params.provider === HUBSPOT_PROVIDER_NAME && {
-						//	scopes: [
-						//		'crm_contact_read',
-						//		'crm_contact_write',
-						//		'crm_lead_read',
-						//		'crm_lead_write',
-						//		'martech_list_read',
-						//		'martech_list_write',
-						//		'martech_member_read',
-						//		'martech_member_write',
-						//		'metadata_metadata_read',
-						//	],
-						//}),
+						...(params.provider === HUBSPOT_PROVIDER_NAME && {
+							scopes: [
+								'crm_contact_read',
+								'crm_contact_write',
+								'crm_lead_read',
+								'crm_lead_write',
+								'martech_list_read',
+								'martech_list_write',
+								'martech_member_read',
+								'martech_member_write',
+								'metadata_metadata_read',
+							],
+						}),
 					}),
 				)
 			case 'delete': {
