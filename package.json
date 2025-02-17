@@ -235,7 +235,7 @@
     "@types/source-map-support": "^0.5.10",
     "@types/string-similarity": "^4.0.2",
     "@types/ws": "^8.5.12",
-    "@typescript-eslint/eslint-plugin": "^7.4.0",
+    "@typescript-eslint/eslint-plugin": "^8.24.1",
     "@typescript-eslint/parser": "^7.4.0",
     "autoprefixer": "^10.4.19",
     "bufferutil": "^4.0.8",
