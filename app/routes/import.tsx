@@ -232,6 +232,7 @@ export async function action({request}: ActionFunctionArgs) {
 			const diff = parsedRowsKeys.filter(
 				key => !parsedMatchesKeys.includes(key),
 			)
+
 			if (diff.length > 0) {
 				ctx.addIssue({
 					path: [''],
@@ -262,11 +263,22 @@ export async function action({request}: ActionFunctionArgs) {
 				})
 				return z.NEVER
 			}
+
+			const customFields = await prisma.customField.findMany({
+				where: {
+					clientId: client.id,
+				},
+				select: {
+					id: true,
+					name: true,
+				},
+			})
 			return {
 				contacts: parsedContacts.data,
 				redirectTo: data.redirectTo,
 				eventId: !event ? undefined : data.eventId,
 				rsvpAuto: data.rsvpAuto,
+				customFields,
 			}
 		}),
 		async: true,
@@ -454,6 +466,12 @@ export default function ContactImport() {
 		}
 		return {}
 	}, [fetcher.data?.result, fetcher.data?.status])
+	const customFields = useMemo(() => {
+		if (fetcher.data?.status === 'success') {
+			return fetcher.data.result.customFields
+		}
+		return []
+	}, [fetcher.data?.result, fetcher.data?.status])
 
 	const showRows = fetcher.data?.status === 'success' && files.length > 0
 	const rows =
@@ -636,6 +654,7 @@ export default function ContactImport() {
 							columns={columns}
 							ignoredColumns={ignoredColumns}
 							setIgnoredColumns={setIgnoredColumns}
+							customFields={customFields}
 						/>
 					</div>
 				</>

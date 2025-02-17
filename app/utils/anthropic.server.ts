@@ -1,7 +1,8 @@
 import Anthropic from '@anthropic-ai/sdk'
 import {type MessageCreateParamsBase} from '@anthropic-ai/sdk/resources/messages.mjs'
-import {Channel, CustomFieldDataType} from '@prisma/client'
+import {Channel, type CustomField, CustomFieldDataType} from '@prisma/client'
 import {z} from 'zod'
+import {prisma} from './db.server'
 
 export const ParseCsvSchema = z.object({
 	columns: z.array(z.string()),
@@ -25,7 +26,10 @@ const SYSTEM_PROMPT =
 
 export const MAX_TOKENS = 200_000
 
-export function generateCSVPrompt(csvContent: string) {
+export function generateCSVPrompt(
+	csvContent: string,
+	customFields: Pick<CustomField, 'id' | 'name'>[],
+) {
 	return `You are an expert system designed to parse, analyze, and process CSV data. Your task is to interpret the provided CSV content, match its columns to specific fields or custom field types, and then process the data according to a set of rules. Please follow these instructions carefully:
 
 Here is the headers of the CSV content you need to analyze:
@@ -48,18 +52,21 @@ Your task involves several steps:
    - instagramHandle (String)
    - tags (String)
 
-2. For any columns that don't match core fields, categorize them as custom fields with one of these types:
+2. For any columns that don't match the core fields, try to match them to a custom field. Here are the custom fields you can match to:
+   - ${customFields.map(cf => `- ${cf.name}`).join('\n')}
+
+3. For any columns that don't match core fields, categorize them as custom fields with one of these types:
    - ${Object.values(CustomFieldDataType).join('\n - ')}
 
-3. Create a "matches" object mapping column names to a corresponding field or datatype.
+4. Create a "matches" object mapping column names to a corresponding field or datatype.
 
-4. If a column does not match any of the core fields or custom fields, default to TEXT.
+5. If a column does not match any of the core fields or custom fields, default to TEXT.
 
-5. If a column represents some sort of postal code, default to TEXT.
+6. If a column represents some sort of postal code, default to TEXT.
 
-6. Do not translate content in different languages.
+7. Do not translate content in different languages.
 
-7. Prepare the final result as a JSON object with this structure:
+8. Prepare the final result as a JSON object with this structure:
    {
      "columns": [
        // List of column names
@@ -68,7 +75,6 @@ Your task involves several steps:
        // Column name to field/datatype matches
      },
    }
-8. The key 'columns' should hold an array of strings, each string being a column name
 
 9. The key 'matches' should hold an object, where the key is a column name and the value is a string representing the matched field name or datatype
 
@@ -147,7 +153,7 @@ DEVELOPERS
 </example>
 </examples>`
 
-type CustomField = {
+type CustomFieldType = {
 	id: string
 	fieldName: string
 	dataType: CustomFieldDataType
@@ -155,7 +161,7 @@ type CustomField = {
 
 export function generateParseTextPrompt(
 	rawText: string,
-	customFields: CustomField[],
+	customFields: CustomFieldType[],
 ) {
 	return `You are an expert system designed to parse, analyze, and process raw text from OCR scans. Your task is to interpret the provided content, identify relevant data patterns, and match them to specific fields or custom field types. Follow these instructions carefully:
 
@@ -225,7 +231,10 @@ The JSON output MUST be complete and valid. Do not wait for further instructions
 Think thoroughly about each step, but do not include any explanations or comments. Present only the final JSON result as your output.`
 }
 
-export async function parseText(rawText: string, customFields: CustomField[]) {
+export async function parseText(
+	rawText: string,
+	customFields: CustomFieldType[],
+) {
 	const anthropic = new Anthropic({
 		apiKey: process.env.ANTHROPIC_API_KEY,
 	})
@@ -265,15 +274,27 @@ export async function parseText(rawText: string, customFields: CustomField[]) {
 	return null
 }
 
-export async function parseCSV(csvContent: string) {
+export async function parseCSV(csvContent: string, clientId: string) {
 	const anthropic = new Anthropic({
 		apiKey: process.env.ANTHROPIC_API_KEY,
+	})
+
+	const customFields = await prisma.customField.findMany({
+		where: {
+			clientId,
+		},
+		select: {
+			id: true,
+			name: true,
+		},
 	})
 
 	const messages = [
 		{
 			role: 'user',
-			content: [{type: 'text', text: generateCSVPrompt(csvContent)}],
+			content: [
+				{type: 'text', text: generateCSVPrompt(csvContent, customFields)},
+			],
 		},
 	] as MessageCreateParamsBase['messages']
 
@@ -299,9 +320,19 @@ export async function parseCSV(csvContent: string) {
 	return null
 }
 
-export async function countTokens(content: string) {
+export async function countTokens(content: string, clientId: string) {
 	const anthropic = new Anthropic({
 		apiKey: process.env.ANTHROPIC_API_KEY,
+	})
+
+	const customFields = await prisma.customField.findMany({
+		where: {
+			clientId,
+		},
+		select: {
+			id: true,
+			name: true,
+		},
 	})
 
 	const response = await anthropic.beta.messages.countTokens({
@@ -311,7 +342,7 @@ export async function countTokens(content: string) {
 		messages: [
 			{
 				role: 'user',
-				content: generateCSVPrompt(content),
+				content: generateCSVPrompt(content, customFields),
 			},
 		],
 	})
