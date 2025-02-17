@@ -6,7 +6,7 @@ import {
 	type LoaderFunctionArgs,
 } from '@remix-run/node'
 import {SDKError} from '@unified-api/typescript-sdk/sdk/models/errors/sdkerror'
-import { HUBSPOT_PROVIDER_NAME } from '~/components/provider_connection_form'
+import {HUBSPOT_PROVIDER_NAME} from '~/components/provider_connection_form'
 import {sendAppsignalError} from '~/utils/appsignal.server'
 import {requireUser} from '~/utils/auth.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server.ts'
@@ -126,7 +126,24 @@ export async function action({request, params}: ActionFunctionArgs) {
 								timestamp: Date.now(),
 							}),
 						).toString('base64'),
-						...(params.provider === HUBSPOT_PROVIDER_NAME && { scopes: ['crm_contact_read', 'crm_contact_write', 'crm_lead_read', 'crm_lead_write', 'crm_deal_read', 'crm_deal_write', 'crm_company_read', 'crm_company_write', 'martech_list_read', 'martech_list_write', 'martech_member_read', 'martech_member_write', 'metadata_metadata_read', 'metadata_metadata_write']})
+						...(params.provider === HUBSPOT_PROVIDER_NAME && {
+							scopes: [
+								'crm_contact_read',
+								'crm_contact_write',
+								'crm_lead_read',
+								'crm_lead_write',
+								'crm_deal_read',
+								'crm_deal_write',
+								'crm_company_read',
+								'crm_company_write',
+								'martech_list_read',
+								'martech_list_write',
+								'martech_member_read',
+								'martech_member_write',
+								'metadata_metadata_read',
+								'metadata_metadata_write',
+							],
+						}),
 					}),
 				)
 			case 'delete': {
