@@ -566,7 +566,9 @@ export default function Guests() {
 
 					<div className="flex items-center justify-between gap-3 grow">
 						<GuestsBulkActions
+							waitlistEnabled={!!event.waitlistEnabledAt}
 							selectedGuestIds={selectedGuestIds}
+							clearSelectedGuestIds={() => setSelectedGuestIds([])}
 							eventId={event.id}
 						/>
 
@@ -637,7 +639,7 @@ export default function Guests() {
 										<Download04Icon />
 									</Link>
 								</TooltipTrigger>
-								<TooltipContent>Download guests</TooltipContent>
+								<TooltipContent>Export guestlist</TooltipContent>
 							</Tooltip>
 
 							<DropdownMenu>

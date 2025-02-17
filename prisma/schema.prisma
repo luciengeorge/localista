@@ -619,6 +619,7 @@ model Guest {
   reviewStatus           ReviewStatus @default(PENDING)
   consentedToTermsAt     DateTime?
   consentedToMarketingAt DateTime?
+  rsvpManuallyUpdatedAt  DateTime?
 
   communications      Communication[]
   conversations       GuestConversation[]

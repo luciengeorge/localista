@@ -6,9 +6,9 @@ import {
 	CancelCircleIcon,
 	CheckmarkCircle01Icon,
 	Clock01Icon,
-	MailRemove02Icon,
 	MinusSignIcon,
 	PencilEdit02Icon,
+	UserMinus01Icon,
 } from '@hugeicons/react'
 import {ReviewStatus} from '@prisma/client'
 import {Link, useFetcher, useLoaderData} from '@remix-run/react'
@@ -211,13 +211,15 @@ export function GuestRow({
 						onClick={() => setOpen(true)}
 						className="size-5 !p-0 items-center justify-center text-destructive group focus:outline-none"
 					>
-						<MailRemove02Icon className="w-full h-full group-hover:text-red-700" />
-						<span className="sr-only">Delete</span>
+						<UserMinus01Icon className="w-full h-full group-hover:text-destructive" />
+						<span className="sr-only">Remove guest</span>
 					</Button>
 					<ConfirmDeleteDialog
 						id={guest.id}
 						open={open}
 						setOpen={setOpen}
+						title="Remove this guest?"
+						description="Are you sure you want to remove this guest from the event? This action is permanent and cannot be undone."
 						resource="guest"
 						path={`/api/guests/${guest.id}`}
 					/>
