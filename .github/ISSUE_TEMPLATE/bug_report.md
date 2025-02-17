@@ -1,3 +1,12 @@
+---
+name: Bug report
+about: Create a report to help us improve the app
+title: ''
+labels: bug
+assignees: ''
+
+---
+
 ### Bug Description
 A clear and concise description of what the bug is.
 
