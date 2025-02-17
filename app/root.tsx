@@ -207,87 +207,99 @@ export async function loader({request}: LoaderFunctionArgs) {
 				.then(res => res)
 		: new Promise<Pick<Client, 'id' | 'name'>[]>(() => [])
 	const honeyProps = honeypot.getInputProps()
-	const url = new URL(request.url)
-	const path = url.pathname
-	const subdomain = url.hostname.split('.')[0]
-	const searchParams = url.searchParams
-	const eventPathMatch = path.match(EVENT_PATH_REGEX)
-	const eventPublicMatch = path.match(EVENT_PUBLIC_PATH_REGEX)
-	const eventsIndexMatch = path.match(EVENTS_INDEX_PATH_REGEX)
-	const isPublicEventPage = Boolean(eventPublicMatch)
-	const isEventsIndexPage = Boolean(eventsIndexMatch)
-	const navbarCollapsed = getNavbarCookieValue(request)
-	const pathWithSearchParams = [path, searchParams.toString()]
-		.filter(Boolean)
-		.join('?')
-	if (
-		!isPublicEventPage &&
-		subdomain !== 'app' &&
-		process.env.NODE_ENV === 'production'
-	) {
-		if (subdomain === 'blog') {
-			throw redirect(`${BLOG_DOMAIN}${pathWithSearchParams}`)
+	try {
+		const url = new URL(request.url)
+		const path = url.pathname
+		const subdomain = url.hostname.split('.')[0]
+		const searchParams = url.searchParams
+		const eventPathMatch = path.match(EVENT_PATH_REGEX)
+		const eventPublicMatch = path.match(EVENT_PUBLIC_PATH_REGEX)
+		const eventsIndexMatch = path.match(EVENTS_INDEX_PATH_REGEX)
+		const isPublicEventPage = Boolean(eventPublicMatch)
+		const isEventsIndexPage = Boolean(eventsIndexMatch)
+		const navbarCollapsed = getNavbarCookieValue(request)
+		const pathWithSearchParams = [path, searchParams.toString()]
+			.filter(Boolean)
+			.join('?')
+		if (
+			!isPublicEventPage &&
+			subdomain !== 'app' &&
+			process.env.NODE_ENV === 'production'
+		) {
+			if (subdomain === 'blog') {
+				throw redirect(`${BLOG_DOMAIN}${pathWithSearchParams}`)
+			}
+			throw redirect(`${PROD_DOMAIN}${pathWithSearchParams}`)
 		}
-		throw redirect(`${PROD_DOMAIN}${pathWithSearchParams}`)
-	}
 
-	const eventId =
-		eventPathMatch?.groups!['eventId'] ??
-		eventPublicMatch?.groups!['eventId'] ??
-		''
+		const eventId =
+			eventPathMatch?.groups!['eventId'] ??
+			eventPublicMatch?.groups!['eventId'] ??
+			''
 
-	let bodyBgColor = ''
-	let fontStyleTagContents: string[] = []
-	if (eventId) {
-		const eventConfig = await prisma.eventConfig.findFirst({where: {eventId}})
-		if (eventConfig) {
-			const fontNames = [
-				eventConfig.titleFont,
-				eventConfig.accentFont,
-				eventConfig.textFont,
-			]
-				.filter(Boolean)
-				.map(fontName => fontName.split('#')[0])
+		let bodyBgColor = ''
+		let fontStyleTagContents: string[] = []
+		if (eventId) {
+			const eventConfig = await prisma.eventConfig.findFirst({where: {eventId}})
+			if (eventConfig) {
+				const fontNames = [
+					eventConfig.titleFont,
+					eventConfig.accentFont,
+					eventConfig.textFont,
+				]
+					.filter(Boolean)
+					.map(fontName => fontName.split('#')[0])
 
-			const fonts = await prisma.fontInfo.findMany({
-				where: {family: {in: fontNames}},
-			})
+				const fonts = await prisma.fontInfo.findMany({
+					where: {family: {in: fontNames}},
+				})
 
-			fontStyleTagContents = await Promise.all(
-				fonts.map(font => getFontStyleTagContents(font)),
-			)
-			bodyBgColor = eventPublicMatch ? eventConfig.bgColor : ''
+				fontStyleTagContents = await Promise.all(
+					fonts.map(font => getFontStyleTagContents(font)),
+				)
+				bodyBgColor = eventPublicMatch ? eventConfig.bgColor : ''
+			}
 		}
-	}
 
-	return data(
-		{
-			env: ENV,
-			toast,
-			honeyProps: {
-				...honeyProps,
+		return data(
+			{
+				env: ENV,
+				toast,
+				honeyProps: {
+					...honeyProps,
+				},
+				csrfToken,
+				user,
+				client,
+				isPublicEventPage,
+				isEventsIndexPage,
+				navbarCollapsed,
+				bodyBgColor,
+				fontStyleTagContents,
+				clients,
+				locale,
+				requestInfo: {
+					hints: getHints(request),
+				},
 			},
-			csrfToken,
-			user,
-			client,
-			isPublicEventPage,
-			isEventsIndexPage,
-			navbarCollapsed,
-			bodyBgColor,
-			fontStyleTagContents,
-			clients,
-			locale,
-			requestInfo: {
-				hints: getHints(request),
+			{
+				headers: combineHeaders(
+					csrfCookieHeader ? {'set-cookie': csrfCookieHeader} : null,
+					toastHeaders,
+				),
 			},
-		},
-		{
-			headers: combineHeaders(
-				csrfCookieHeader ? {'set-cookie': csrfCookieHeader} : null,
-				toastHeaders,
-			),
-		},
-	)
+		)
+	} catch (error) {
+		console.error('Invalid URL encountered:', request.url, error)
+
+		if (error instanceof TypeError) {
+			if (process.env.NODE_ENV === 'production') {
+				throw redirect(PROD_DOMAIN)
+			}
+			throw new Response(`Invalid URL format: ${error.message}`, {status: 400})
+		}
+		throw error
+	}
 }
 
 function App() {
