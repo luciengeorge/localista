@@ -36,7 +36,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 
 		if (url.searchParams.has('id') && url.searchParams.has('state')) {
 			const data = await unified.connection.listUnifiedConnections({
-				env: process.env.NODE_ENV === 'development' ? 'Sandbox' : 'Production',
+				env: process.env.NODE_ENV === 'development' ? 'Production' : 'Production',
 				externalXref: user.id,
 			})
 			newConnection = data.find(
@@ -119,7 +119,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 						failureRedirect: `${process.env.DOMAIN}/settings/integrations`,
 						externalXref: user.id,
 						env:
-							process.env.NODE_ENV === 'development' ? 'Sandbox' : 'Production',
+							process.env.NODE_ENV === 'development' ? 'Production' : 'Production',
 						state: Buffer.from(
 							JSON.stringify({
 								user_id: user.id,
