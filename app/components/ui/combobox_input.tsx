@@ -250,10 +250,7 @@ export default function ComboBoxInput({
 							{'!text-muted-foreground': !value},
 						)}
 						onClick={() => setOpen(!open)}
-						style={{
-							color: style?.color,
-							backgroundColor: style?.backgroundColor,
-						}}
+						style={style}
 					>
 						{value ? (
 							<div className="flex items-center gap-x-2">
