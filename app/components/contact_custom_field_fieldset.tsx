@@ -44,6 +44,7 @@ interface ContactCustomFieldProps {
 	loading?: boolean
 	hideLabel?: boolean
 	publicMode?: boolean
+	placeholder?: string
 	style?: React.CSSProperties
 	errors?: string[]
 }
@@ -55,6 +56,7 @@ export function ContactCustomFieldFieldset({
 	onChange,
 	loading,
 	publicMode = true,
+	placeholder,
 	hideLabel,
 	style,
 	errors,
@@ -218,6 +220,7 @@ export function ContactCustomFieldFieldset({
 											await removePossibleValue(value)
 										}
 							}
+							placeholder={placeholder}
 							hideLabel={hideLabel}
 							style={style}
 						/>
@@ -292,6 +295,7 @@ export function ContactCustomFieldFieldset({
 										inputProps={{
 											...customFieldValueProps,
 											key: customFieldValueProps.key,
+											placeholder,
 											className: cn(INPUT_CLASSNAMES, 'w-full'),
 										}}
 										onChangeNumber={value => {
@@ -343,6 +347,7 @@ export function ContactCustomFieldFieldset({
 									...getInputProps(contactCustomField.value, {
 										type: 'number',
 									}),
+									placeholder,
 									value: valueControl.value,
 									onChange: e => valueControl.change(e.target.value),
 									style,
@@ -388,6 +393,7 @@ export function ContactCustomFieldFieldset({
 								type: customFieldInputType,
 								ariaAttributes: false,
 							}),
+							placeholder,
 							value: valueControl.value,
 							onChange: e => valueControl.change(e.target.value),
 							style,
@@ -424,6 +430,7 @@ export function ContactCustomFieldFieldset({
 								type: customFieldInputType,
 								ariaAttributes: false,
 							}),
+							placeholder,
 							value: valueControl.value,
 							onChange: e => valueControl.change(e.target.value),
 							style,

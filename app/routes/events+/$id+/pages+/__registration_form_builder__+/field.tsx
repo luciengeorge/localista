@@ -154,6 +154,7 @@ export default function RegistrationFormField({
 								fieldMetaData={customFieldMetaData}
 								style={inputStyle}
 								errors={errors}
+								placeholder={field.placeholder ?? undefined}
 								hideLabel
 							/>
 						</div>
@@ -203,7 +204,17 @@ export default function RegistrationFormField({
 										</TooltipContent>
 									</Tooltip>
 									<p className="relative">
-										{field.label}
+										{field.label.length > 40
+											? field.label.slice(0, 40)
+											: field.label}
+										{field.label.length > 40 ? (
+											<Tooltip>
+												<TooltipTrigger asChild>
+													<span className="text-primary"> ...</span>
+												</TooltipTrigger>
+												<TooltipContent>"{field.label}"</TooltipContent>
+											</Tooltip>
+										) : null}
 										{field.required ? (
 											<abbr
 												title="required"

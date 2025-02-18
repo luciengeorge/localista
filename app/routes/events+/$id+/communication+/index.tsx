@@ -56,7 +56,9 @@ export default function TemplatesIndex() {
 									</Link>
 								) : (
 									<div className="h-9 px-4 py-2 flex items-center justify-center">
-										<span className="italic text-gray-400">Coming soon...</span>
+										<span className="italic text-muted-foreground">
+											Coming soon...
+										</span>
 									</div>
 								)}
 							</CardContent>

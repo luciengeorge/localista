@@ -304,7 +304,7 @@ function Header({
 							className={cn(
 								'inline-flex w-full justify-between items-center gap-3 rounded-md bg-secondary-50 px-3 py-2 text-sm font-semibold text-secondary-900 shadow-sm ring-1 ring-inset ring-secondary-400 hover:bg-secondary-100',
 								{
-									'!text-gray-400': !matched,
+									'!text-muted-foreground': !matched,
 								},
 							)}
 							onClick={() => setOpen(prev => !prev)}
