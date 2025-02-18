@@ -1,3 +1,5 @@
+export const HEX_COLOR_REGEXP = /^#?[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$/
+
 function normalizeHex(hex: string): [r: number, g: number, b: number] {
 	if (!/^#?[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$/.test(hex)) {
 		throw new Error('Invalid hex color format. Use #RRGGBB or #RRGGBBAA.')
@@ -13,7 +15,6 @@ function normalizeHex(hex: string): [r: number, g: number, b: number] {
 		normalizedHex.length === 8
 			? parseInt(normalizedHex.slice(6, 8), 16) / 255
 			: 1
-
 	return [r * a, g * a, b * a]
 }
 
