@@ -1,4 +1,5 @@
-import { useState, useMemo, useRef } from 'react'
+import { useState, useMemo, useRef, useEffect } from 'react'
+import {useLoaderData} from '@remix-run/react'
 import { Settings02Icon, PlusSignIcon } from '@hugeicons/react'
 import { Trash2 } from 'lucide-react'
 import {
@@ -14,12 +15,14 @@ import { ScrollArea } from '~/components/ui/scroll-area'
 import {Label} from '~/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~/components/ui/select"
 import { type LoaderReturnType } from '~/routes/settings+/integrations'
+import {
+	HUBSPOT_PROVIDER_NAME,
+	SALESFORCE_PROVIDER_NAME,
+} from './provider_connection_form'
 
-export function DialogMappingCrmFields({
-	connection,
-}: {
-	connection: LoaderReturnType['connections'][number]
-}) {
+export function DialogMappingCrmFields({providerName}: {providerName: SALESFORCE_PROVIDER_NAME | HUBSPOT_PROVIDER_NAME}) {
+	const {customFields, connections, crmFieldsMapped} = useLoaderData<LoaderReturnType>();
+
 	const [map, setMap] = useState<Array<{ from: string, type: 'link' | 'add' | 'substract', to: string }>>([]);
 
 	const keysMapped = useRef<Map<'from' | 'to', Set<string>>>(new Map([['from', new Set()], ['to', new Set()]]));
@@ -29,12 +32,16 @@ export function DialogMappingCrmFields({
 		if (map.every(obj => obj.from && obj.to) === false) return true;
 		return false;
 	}, [map])
+	const connection = useMemo(() => {
+		return connections.find(connection => connection.providerName === providerName);
+	}, [connections])
 	const fromFields = useMemo(() => {
 		return ['name', 'test'];
 	}, []);
 	const toFields = useMemo(() => {
-		return ['firstName', 'lastName'];
-	}, []) 
+		const cf = customFields.find(item => item.providerName === providerName);
+		return cf ? cf.fields.map(field => field.label).concat('firstName', 'lastName') : ['firstName', 'lastName']
+	}, [customFields]) 
 
 	const onAddMapping = () => {
 		const newMap = [...map];
@@ -71,7 +78,7 @@ export function DialogMappingCrmFields({
 
 	return (
 		<Dialog>
-			<DialogTrigger as-child>
+			<DialogTrigger asChild>
 				<Button variant="default" size="icon">
 					<Settings02Icon size="14" />
 				</Button>
@@ -123,6 +130,7 @@ export function DialogMappingCrmFields({
 							)
 					}
 				</ScrollArea>
+
 				<div className="flex items-center justify-between">
 					<Button variant="outline" onClick={onAddMapping}><PlusSignIcon size="14" /> Add mapping</Button>
 					<Button disabled={isBtnDisabled}>Save changes</Button>
