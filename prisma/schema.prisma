@@ -41,6 +41,17 @@ model Client {
   updatedAt DateTime @updatedAt
 }
 
+model crmFieldsMapped {
+	id	String	@id	@default(cuid())
+	clientId	String
+	provider	CrmProvider
+	from	String
+	type	String
+	to	String
+
+	@@unique([provider, from, to])
+}
+
 model Domain {
   id String @id @default(cuid())
 
