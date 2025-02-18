@@ -14,6 +14,7 @@ import {parseCSV as aiParseCSV} from '~/utils/anthropic.server'
 import {requireUser} from '~/utils/auth.server'
 import {validateCSRF} from '~/utils/cookies/csrf.server'
 import {parseCSV} from '~/utils/csv/helpers.server'
+import {prisma} from '~/utils/db.server'
 import {checkHoneypot} from '~/utils/honeypot.server'
 
 export const UPLOAD_FILE_INTENT = 'UPLOAD_FILE'
@@ -32,7 +33,9 @@ export async function loader({request}: LoaderFunctionArgs) {
 }
 
 export async function action({request}: ActionFunctionArgs) {
-	await requireUser(request)
+	const {
+		client: {id: clientId},
+	} = await requireUser(request)
 
 	const uploadHandler = createMemoryUploadHandler({
 		maxPartSize: MAX_FILE_SIZE,
@@ -45,9 +48,18 @@ export async function action({request}: ActionFunctionArgs) {
 		schema: UploadFileSchema.transform(async (data, ctx) => {
 			const fileContent = await data.file.text()
 			try {
-				const aiParse = await aiParseCSV(fileContent.split('\n')[0])
+				const aiParse = await aiParseCSV(fileContent.split('\n')[0], clientId)
 				const result = await parseCSV(fileContent, aiParse)
 				const columns = result.info.columns
+				const customFields = await prisma.customField.findMany({
+					where: {
+						clientId,
+					},
+					select: {
+						id: true,
+						name: true,
+					},
+				})
 				return {
 					records: result.records,
 					columns:
@@ -58,6 +70,7 @@ export async function action({request}: ActionFunctionArgs) {
 									.filter(Boolean) as string[])
 							: []),
 					matches: aiParse?.matches || {},
+					customFields,
 				}
 			} catch (error) {
 				ctx.addIssue({

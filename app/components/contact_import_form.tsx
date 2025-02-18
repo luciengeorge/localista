@@ -5,6 +5,7 @@ import {
 	useInputControl,
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
+import {type CustomField} from '@prisma/client'
 import {Form, useActionData, useSearchParams} from '@remix-run/react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
@@ -57,12 +58,14 @@ export function ContactImportForm({
 	columns,
 	ignoredColumns,
 	setIgnoredColumns,
+	customFields,
 }: {
 	records: CsvParserResult['records']
 	matches: z.infer<typeof MatchesSchema>
 	columns: string[]
 	ignoredColumns: string[]
 	setIgnoredColumns: React.Dispatch<React.SetStateAction<string[]>>
+	customFields: Pick<CustomField, 'id' | 'name'>[]
 }) {
 	const actionData = useActionData<typeof action>()
 	const [searchParams] = useSearchParams()
@@ -94,6 +97,7 @@ export function ContactImportForm({
 				columns={columns}
 				ignoredColumns={ignoredColumns}
 				setIgnoredColumns={setIgnoredColumns}
+				customFields={customFields}
 			/>
 			<Form {...getFormProps(form)} method="POST">
 				<input {...getInputProps(fields.redirectTo, {type: 'hidden'})} />

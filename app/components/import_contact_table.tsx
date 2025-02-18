@@ -5,7 +5,7 @@ import {
 	MinusSignIcon,
 	Tick02Icon,
 } from '@hugeicons/react'
-import {CustomFieldDataType} from '@prisma/client'
+import {CustomFieldDataType, type CustomField} from '@prisma/client'
 import {
 	flexRender,
 	getCoreRowModel,
@@ -17,7 +17,7 @@ import {
 } from '@tanstack/react-table'
 import {useVirtualizer} from '@tanstack/react-virtual'
 import {capitalCase} from 'change-case'
-import {useMemo, useRef, useState} from 'react'
+import {useCallback, useMemo, useRef, useState} from 'react'
 import {parsePhoneNumber} from 'react-phone-number-input'
 import {type z} from 'zod'
 import {ContactSchema, type RowSchema, type RowsSchema} from '~/routes/import'
@@ -46,12 +46,14 @@ export function ImportContactTable({
 	columns,
 	ignoredColumns,
 	setIgnoredColumns,
+	customFields,
 }: {
 	rows: z.infer<typeof RowsSchema>
 	matches: MatchesControl
 	columns: string[]
 	ignoredColumns: string[]
 	setIgnoredColumns: React.Dispatch<React.SetStateAction<string[]>>
+	customFields: Pick<CustomField, 'id' | 'name'>[]
 }) {
 	const tableColumns = useMemo<ColumnDef<z.infer<typeof RowSchema>>[]>(
 		() =>
@@ -154,6 +156,7 @@ export function ImportContactTable({
 											matchesControl={matches}
 											ignoredColumns={ignoredColumns}
 											setIgnoredColumns={setIgnoredColumns}
+											customFields={customFields}
 										/>
 									))}
 									<TableHead className="th" scope="col">
@@ -220,20 +223,24 @@ function Header({
 	matchesControl,
 	ignoredColumns,
 	setIgnoredColumns,
+	customFields,
 }: {
 	header: TanstaskHeader<z.infer<typeof RowSchema>, any>
 	matchesControl: MatchesControl
 	ignoredColumns: string[]
 	setIgnoredColumns: React.Dispatch<React.SetStateAction<string[]>>
+	customFields: Pick<CustomField, 'id' | 'name'>[]
 }) {
 	const fields = useMemo(
 		() => Object.keys(ContactSchema.shape).filter(field => field !== 'tags'),
 		[],
 	)
 	const customDataTypes = Object.keys(CustomFieldDataType)
-	const matches = (
-		matchesControl.value ? JSON.parse(matchesControl.value) : {}
+	const matches = useMemo(
+		() => (matchesControl.value ? JSON.parse(matchesControl.value) : {}),
+		[matchesControl.value],
 	) as Record<string, string>
+	const matchesValues = new Set(Object.values(matches))
 	const headerId = header.column.columnDef.id || undefined
 	const matched = headerId ? Boolean(matches[headerId]) : false
 	const headerValue = matched && headerId ? matches[headerId] : 'Select Field'
@@ -244,6 +251,19 @@ function Header({
 	const usedColumns = Object.values(matches).filter(col => fields.includes(col))
 
 	const isIgnored = headerId ? ignoredColumns.includes(headerId) : true
+
+	const onClick = useCallback(
+		(field: string) => {
+			matchesControl.change(
+				JSON.stringify({
+					...matches,
+					...(headerId ? {[headerId]: field} : {}),
+				}),
+			)
+			setOpen(false)
+		},
+		[headerId, matches, matchesControl],
+	)
 
 	if (isIgnored) return null
 
@@ -308,41 +328,51 @@ function Header({
 									variant="link"
 									shape="sharp"
 									disabled={usedColumns.includes(field)}
-									onClick={() => {
-										matchesControl.change(
-											JSON.stringify({
-												...matches,
-												...(headerId ? {[headerId]: field} : {}),
-											}),
-										)
-										setOpen(false)
-									}}
+									onClick={() => onClick(field)}
 									className={cn(
 										'w-full hover:no-underline hover:bg-gray-100 hover:text-gray-900 text-gray-700 text-left justify-between focus:!ring-0 !px-4 !py-2',
 									)}
 								>
 									{field}
-									{headerId && matches[headerId] === field ? (
+									{(headerId && matches[headerId] === field) ||
+									usedColumns.includes(field) ? (
 										<Tick02Icon className="size-4 text-primary" />
 									) : null}
 								</Button>
 							))}
-							<DropdownMenuLabel>Custom Field</DropdownMenuLabel>
+							{customFields.length > 0 ? (
+								<>
+									<DropdownMenuLabel>Custom Fields</DropdownMenuLabel>
+									<DropdownMenuSeparator />
+									{customFields.map(customField => (
+										<Button
+											key={customField.id}
+											variant="link"
+											shape="sharp"
+											disabled={
+												!!headerId && matchesValues.has(customField.name)
+											}
+											onClick={() => onClick(customField.name)}
+											className={cn(
+												'w-full hover:no-underline text-left justify-between hover:bg-gray-100 hover:text-gray-900 text-gray-700',
+											)}
+										>
+											{capitalCase(customField.name)}
+											{headerId && matchesValues.has(customField.name) ? (
+												<Tick02Icon className="size-4 text-primary" />
+											) : null}
+										</Button>
+									))}
+								</>
+							) : null}
+							<DropdownMenuLabel>Data Type</DropdownMenuLabel>
 							<DropdownMenuSeparator />
 							{customDataTypes.map(customDataType => (
 								<Button
 									key={customDataType}
 									variant="link"
 									shape="sharp"
-									onClick={() => {
-										matchesControl.change(
-											JSON.stringify({
-												...matches,
-												...(headerId ? {[headerId]: customDataType} : {}),
-											}),
-										)
-										setOpen(false)
-									}}
+									onClick={() => onClick(customDataType)}
 									className={cn(
 										'w-full hover:no-underline text-left justify-between hover:bg-gray-100 hover:text-gray-900 text-gray-700',
 									)}
