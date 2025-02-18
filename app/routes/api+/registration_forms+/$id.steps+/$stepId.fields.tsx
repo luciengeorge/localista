@@ -13,7 +13,10 @@ export const FieldSchema = z.object({
 	name: string(),
 	type: z.nativeEnum(FieldType),
 	label: z.string(),
-	placeholder: z.string().optional(),
+	placeholder: z
+		.string()
+		.optional()
+		.transform(value => value || ''),
 	customFieldId: z.string().optional(),
 	customFieldType: z.nativeEnum(CustomFieldDataType).optional(),
 	required: z

@@ -790,7 +790,7 @@ export function EventForm({
 									className={cn(
 										INPUT_CLASSNAMES,
 										'items-center w-full justify-between mt-2',
-										{'!text-gray-400': !placeId.value && !street.value},
+										{'!text-muted-foreground': !placeId.value && !street.value},
 									)}
 								>
 									{placeId.value && street.value

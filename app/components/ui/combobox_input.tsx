@@ -250,10 +250,7 @@ export default function ComboBoxInput({
 							{'!text-muted-foreground': !value},
 						)}
 						onClick={() => setOpen(!open)}
-						style={{
-							color: style?.color,
-							backgroundColor: style?.backgroundColor,
-						}}
+						style={style}
 					>
 						{value ? (
 							<div className="flex items-center gap-x-2">
@@ -278,7 +275,8 @@ export default function ComboBoxInput({
 								) : null}
 							</div>
 						) : (
-							placeholder || `Select the ${label ?? 'option'}`
+							placeholder ||
+							`Select ${optionNoun ? (['a', 'e', 'i', 'o', 'u'].includes(optionNoun[0].toLowerCase()) ? 'an' : 'a') : 'an'} ${optionNoun ? optionNoun.toLowerCase() : 'option'}`
 						)}
 						{loading ? (
 							<Spinner active={true} className="size-4 text-primary" />
