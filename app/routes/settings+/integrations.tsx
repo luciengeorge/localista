@@ -104,6 +104,39 @@ export async function loader({request}: LoaderFunctionArgs) {
 			OR: [{userId: user.id}, {clientId: client.id}],
 		},
 	})
+	const customFields = (await Promise.all(
+		connections.map(async connection => {
+			if (!connection.providerName) return null;
+			const response = await  prisma.customField.findMany({
+				where: {
+					clientId: client.id,
+				},
+				select: {
+					id: true,
+					name: true,
+					label: true,
+					datatype: true,
+					defaultData: true,
+				},
+			})
+			return {providerName: connection.providerName, fields: response};
+		}),
+	)).filter(item => item);
+	const crmFieldsMapped = (await Promise.all(
+		connections.map(async connection => {
+			if (!connection.providerName) return null;
+			const response = await prisma.crmFieldsMapped.findMany({
+				where: {
+					AND: [
+						{clientId: client.id},
+						{provider: connection.providerName},
+					],
+				},
+			});
+			return {providerName: connection.providerName, map: response},
+		})
+	)).filter(item => item);
+
 	const connectionsFiltered = connections.filter(
 		connection =>
 			connection.providerName === SALESFORCE_PROVIDER_NAME ||
@@ -210,6 +243,8 @@ export async function loader({request}: LoaderFunctionArgs) {
 		isDefaultEmailAccountValid,
 		defaultEmailAccount,
 		meetingLinks,
+		customFields,
+		crmFieldsMapped,
 		connections: [
 			...connectionsFiltered,
 			...(emailAccount?.id
