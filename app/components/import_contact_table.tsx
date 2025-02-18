@@ -240,6 +240,7 @@ function Header({
 		() => (matchesControl.value ? JSON.parse(matchesControl.value) : {}),
 		[matchesControl.value],
 	) as Record<string, string>
+	const matchesValues = new Set(Object.values(matches))
 	const headerId = header.column.columnDef.id || undefined
 	const matched = headerId ? Boolean(matches[headerId]) : false
 	const headerValue = matched && headerId ? matches[headerId] : 'Select Field'
@@ -349,7 +350,7 @@ function Header({
 											variant="link"
 											shape="sharp"
 											disabled={
-												!!headerId && matches[headerId] === customField.name
+												!!headerId && matchesValues.has(customField.name)
 											}
 											onClick={() => onClick(customField.name)}
 											className={cn(
@@ -357,7 +358,7 @@ function Header({
 											)}
 										>
 											{capitalCase(customField.name)}
-											{headerId && matches[headerId] === customField.name ? (
+											{headerId && matchesValues.has(customField.name) ? (
 												<Tick02Icon className="size-4 text-primary" />
 											) : null}
 										</Button>
