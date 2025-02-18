@@ -94,6 +94,11 @@ export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 				].includes(meta.name as string),
 		)
 
+	const eventImageUrl = data?.event.image?.variants[0]?.url
+	const resizedImageUrl = eventImageUrl
+		? eventImageUrl.replace('/public', '/w=1200,h=630,fit=pad')
+		: coverAssetUrl
+
 	return [
 		...parentMeta,
 		{
@@ -128,7 +133,7 @@ export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 		{
 			name: 'og:image',
 			property: 'og:image',
-			content: data?.event.image?.variants[0]?.url || coverAssetUrl,
+			content: resizedImageUrl,
 		},
 	]
 }

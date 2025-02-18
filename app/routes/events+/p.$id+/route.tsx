@@ -6,7 +6,7 @@ import {prisma} from '~/utils/db.server'
 
 export const EVENT_PUBLIC_PATH_REGEX = /^\/events\/p\/(?<eventId>\w+)(\/.*)?$/
 
-export async function loader({request, params}: LoaderFunctionArgs) {
+export async function loader({params}: LoaderFunctionArgs) {
 	const id = params.id
 
 	invariantResponse(id, 'Invalid event ID', {status: 400})
