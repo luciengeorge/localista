@@ -273,6 +273,7 @@ function FormInner({
 									value={titleColorControl.value ?? ''}
 									onValueChange={titleColorControl.change}
 									colorSuggestions={presetColors}
+									defaultColor={defaultEventConfig.titleColor}
 								/>
 							</div>
 							<div className="flex items-center gap-x-2">
@@ -309,6 +310,7 @@ function FormInner({
 									value={accentColorControl.value ?? ''}
 									onValueChange={accentColorControl.change}
 									colorSuggestions={presetColors}
+									defaultColor={defaultEventConfig.accentColor}
 								/>
 							</div>
 							<div className="flex items-center gap-x-2">
@@ -343,6 +345,7 @@ function FormInner({
 									value={textColorControl.value ?? ''}
 									onValueChange={textColorControl.change}
 									colorSuggestions={presetColors}
+									defaultColor={defaultEventConfig.textColor}
 								/>
 								<ErrorList errors={fields.textColor.errors} />
 							</div>
@@ -384,6 +387,7 @@ function FormInner({
 									value={btnColorControl.value ?? ''}
 									onValueChange={btnColorControl.change}
 									colorSuggestions={presetColors}
+									defaultColor={defaultEventConfig.btnColor}
 								/>
 								<ErrorList errors={fields.btnColor.errors} />
 							</div>
@@ -400,6 +404,7 @@ function FormInner({
 									value={bgColorControl.value ?? ''}
 									onValueChange={bgColorControl.change}
 									colorSuggestions={presetColors}
+									defaultColor={defaultEventConfig.bgColor}
 								/>
 								<ErrorList errors={fields.bgColor.errors} />
 							</div>
