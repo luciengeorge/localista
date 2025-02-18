@@ -55,7 +55,7 @@ export function EventCountdown({
 					<div className="grid grid-cols-2 gap-2">
 						{days.split('').map((day, index) => (
 							<div key={`${day}-${index}`} className="col-span-1">
-								<AspectRatio ratio={1 / 2}>
+								<AspectRatio ratio={1 / 1.5}>
 									<div
 										className="bg-secondary-100 h-full rounded-md flex items-center justify-center"
 										key={`${day}-${index}`}
@@ -99,7 +99,7 @@ export function EventCountdown({
 					<div className="grid grid-cols-2 gap-2">
 						{hours.split('').map((hour, index) => (
 							<div key={`${hour}-${index}`} className="col-span-1">
-								<AspectRatio ratio={1 / 2}>
+								<AspectRatio ratio={1 / 1.5}>
 									<div
 										className="bg-secondary-100 h-full rounded-md flex items-center justify-center"
 										key={`${hour}-${index}`}
