@@ -8,6 +8,7 @@ import {
 	Channel,
 	ReviewStatus,
 	Rsvp,
+	type CustomField,
 	type CustomFieldDataType,
 } from '@prisma/client'
 import {
@@ -88,7 +89,12 @@ const convertRowKeys = serverOnly$(
 		rows: z.infer<typeof RowsSchema>,
 		matches: z.infer<typeof MatchesSchema>,
 		ignoredColumns: string[],
+		customFields: Pick<CustomField, 'id' | 'name' | 'datatype'>[],
 	) => {
+		const customFieldNames = new Set(customFields.map(cf => cf.name))
+		const customFieldDatatypes = new Map(
+			customFields.map(cf => [cf.name, cf.datatype]),
+		)
 		return rows.map(row => {
 			const newRow: {[key: string]: any} = {}
 			for (const [header, value] of Object.entries(row)) {
@@ -98,6 +104,11 @@ const convertRowKeys = serverOnly$(
 				const field = matches[header]
 				if (field && field in ContactSchema.shape) {
 					newRow[field] = value
+				} else if (!!field && customFieldNames.has(field)) {
+					newRow[field] = {
+						datatype: customFieldDatatypes.get(field),
+						value,
+					}
 				} else if (field && value) {
 					newRow[header] = {datatype: field, value}
 				}
@@ -242,7 +253,24 @@ export async function action({request}: ActionFunctionArgs) {
 				return z.NEVER
 			}
 
-			const contacts = convertRowKeys!(rows, matches, data.ignoredColumns)
+			const clientCustomFields = await prisma.customField.findMany({
+				where: {
+					clientId: client.id,
+				},
+				select: {
+					id: true,
+					name: true,
+					datatype: true,
+				},
+			})
+
+			const contacts = convertRowKeys!(
+				rows,
+				matches,
+				data.ignoredColumns,
+				clientCustomFields,
+			)
+
 			const parsedContacts = ContactsSchema.safeParse(contacts)
 			if (!parsedContacts.success) {
 				const errors = parsedContacts.error.errors.map(error => {
@@ -264,21 +292,11 @@ export async function action({request}: ActionFunctionArgs) {
 				return z.NEVER
 			}
 
-			const customFields = await prisma.customField.findMany({
-				where: {
-					clientId: client.id,
-				},
-				select: {
-					id: true,
-					name: true,
-				},
-			})
 			return {
 				contacts: parsedContacts.data,
 				redirectTo: data.redirectTo,
 				eventId: !event ? undefined : data.eventId,
 				rsvpAuto: data.rsvpAuto,
-				customFields,
 			}
 		}),
 		async: true,
@@ -315,12 +333,13 @@ export async function action({request}: ActionFunctionArgs) {
 					birthdate,
 					photoUrl,
 					tags,
+					rating,
 					...customFields
 				} = contact
 				const mappedCustomFields = Object.entries(
 					customFields as Record<
 						string,
-						{datatype: CustomFieldDataType; value: string}
+						{datatype: CustomFieldDataType; value: any}
 					>,
 				).map(([name, properties]) => ({name, ...properties}))
 
