@@ -112,18 +112,19 @@ export function Communication({
 
 		return data
 	}, [
-		contact?.firstName,
-		contact?.lastName,
-		contact.contactCustomFields,
-		qrCodeUrl,
+		event.startDate,
+		event.timezone,
+		event.endDate,
 		event.title,
 		event.description,
 		event.address,
 		event.id,
 		event.externalLandingPageUrl,
 		event.client.slug,
-		event.startDate,
-		event.endDate,
+		contact?.firstName,
+		contact?.lastName,
+		contact.contactCustomFields,
+		qrCodeUrl,
 		guest?.token,
 		customFields,
 	])
