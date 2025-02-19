@@ -10,7 +10,7 @@ import {connectionSessionStorage} from './cookies/connections.server.ts'
 import {sessionStorage} from './cookies/session.server.ts'
 import {redirectWithToast, type ToastInput} from './cookies/toast.server.ts'
 import {prisma} from './db.server.ts'
-import {combineResponseInits} from './misc'
+import {combineHeaders, combineResponseInits} from './misc'
 import {type ProviderUser} from './providers/provider.ts'
 
 const SESSION_EXPIRATION_TIME = 1000 * 60 * 60 * 24 * 30 // 30 days
@@ -72,6 +72,9 @@ export async function logout(
 	const cookieSession = await sessionStorage.getSession(
 		request.headers.get('Cookie'),
 	)
+	const clientSession = await clientStorage.getSession(
+		request.headers.get('cookie'),
+	)
 	const sessionId = cookieSession.get(sessionKey)
 	if (sessionId) {
 		void prisma.session.deleteMany({where: {id: sessionId}}).catch(() => {})
@@ -81,9 +84,14 @@ export async function logout(
 		safeRedirect(redirectTo),
 		toast,
 		combineResponseInits(responseInit, {
-			headers: {
-				'set-cookie': await sessionStorage.destroySession(cookieSession),
-			},
+			headers: combineHeaders(
+				{
+					'set-cookie': await sessionStorage.destroySession(cookieSession),
+				},
+				{
+					'set-cookie': await clientStorage.destroySession(clientSession),
+				},
+			),
 		}),
 	)
 }
