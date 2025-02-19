@@ -17,6 +17,7 @@ import {
 } from '@tanstack/react-table'
 import {useVirtualizer} from '@tanstack/react-virtual'
 import {capitalCase} from 'change-case'
+import {format} from 'date-fns'
 import {useCallback, useMemo, useRef, useState} from 'react'
 import {parsePhoneNumber} from 'react-phone-number-input'
 import {type z} from 'zod'
@@ -76,13 +77,11 @@ export function ImportContactTable({
 								: null
 
 						case value instanceof Date:
-							return value.toLocaleDateString('fr-FR', {
-								year: 'numeric',
-								month: 'numeric',
-								day: 'numeric',
-								hour: '2-digit',
-								minute: '2-digit',
-							})
+							try {
+								return format(value, 'dd/MM/yyyy HH:mm')
+							} catch {
+								return value
+							}
 
 						case typeof value === 'boolean':
 							return value ? 'Yes' : 'No'
@@ -309,7 +308,7 @@ function Header({
 							)}
 							onClick={() => setOpen(prev => !prev)}
 						>
-							{headerValue}
+							{capitalCase(headerValue)}
 							<ArrowDown01Icon
 								className="-mr-1 size-3 text-secondary-900"
 								aria-hidden="true"
