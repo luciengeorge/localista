@@ -74,7 +74,6 @@ export const ContactSchema = z
 		lastName: z.string(),
 		email: z.string().email(),
 		phone: z.string().optional().nullable(),
-		rating: z.number().optional().nullable(),
 		birthdate: z.string().optional().nullable(),
 		photoUrl: z.string().url().optional().nullable(),
 		instagramHandle: z.string().optional().nullable(),
@@ -333,7 +332,6 @@ export async function action({request}: ActionFunctionArgs) {
 					birthdate,
 					photoUrl,
 					tags,
-					rating,
 					...customFields
 				} = contact
 				const mappedCustomFields = Object.entries(

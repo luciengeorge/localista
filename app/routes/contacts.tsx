@@ -161,7 +161,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const columns = [
 		...Object.keys(ContactSchema.shape),
 		...customFields.map(cf => cf.name),
-	].filter(col => !(col === 'photoUrl' || col === 'rating'))
+	].filter(col => !(col === 'photoUrl'))
 	const visibleCustomFields = customFields.filter(
 		cf => !hiddenColumns.includes(cf.name),
 	)
