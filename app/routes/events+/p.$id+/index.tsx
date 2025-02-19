@@ -115,7 +115,9 @@ export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 			content: convert(
 				data?.event.description ||
 					'Localista is a CDP that combines AI, intelligent automation and proprietary access to data to generate immediate business value and significant ROI improvements for our customers.',
-			),
+			)
+				.replace(/\n{2,}/g, '\n')
+				.trim(),
 		},
 		{
 			name: 'og:description',
@@ -123,7 +125,9 @@ export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 			content: convert(
 				data?.event.description ||
 					'Localista is a CDP that combines AI, intelligent automation and proprietary access to data to generate immediate business value and significant ROI improvements for our customers.',
-			),
+			)
+				.replace(/\n{2,}/g, '\n')
+				.trim(),
 		},
 		{
 			name: 'og:url',
