@@ -1,7 +1,8 @@
+import {useFetcher} from '@remix-run/react'
 import QrScanner from 'qr-scanner'
-import {useCallback, useEffect, useId, useRef} from 'react'
+import {useCallback, useEffect, useId, useRef, useState} from 'react'
+import {type action as checkInAction} from '~/routes/api+/guests+/check-in'
 import {getDeviceMediaStream} from '~/utils/media'
-import {ScannerFrameIcon} from './icons/scanner_frame_icon'
 import {
 	Drawer,
 	DrawerContent,
@@ -9,35 +10,40 @@ import {
 	DrawerHeader,
 	DrawerTitle,
 } from './ui/drawer'
+import {Label} from './ui/label'
+import {Switch} from './ui/switch'
 
 export function GuestQRScanner({
 	open,
 	close,
 	onScan,
+	fetcherKey,
 }: {
 	open: boolean
 	close: () => void
-	onScan: (scanData: string) => void
+	onScan: (scanData: string, speedCheckinEnabled: boolean) => void
+	fetcherKey: string
 }) {
 	const id = useId().replaceAll(':', '')
-
+	const fetcher = useFetcher<typeof checkInAction>({key: fetcherKey})
 	const stream = useRef<MediaStream | null>(null)
 	const qrScanner = useRef<QrScanner | null>(null)
+	const isScanning = fetcher.state !== 'idle'
+	const [speedCheckinEnabled, setSpeedCheckinEnabled] = useState(false)
 
-	function disconnectQrScanner() {
+	const disconnectQrScanner = useCallback(() => {
 		if (qrScanner.current) qrScanner.current.destroy()
-	}
+	}, [])
 
-	function disconnectMediaStream() {
-		if (stream.current)
+	const disconnectMediaStream = useCallback(() => {
+		if (stream.current) {
 			stream.current.getTracks().forEach(track => track.stop())
-	}
+		}
+	}, [])
 
 	const startVideoFeed = useCallback(
 		async function () {
 			disconnectQrScanner()
-			// ? given the mounting behaviour of <Sheet> contents the video element isnt...
-			// ? ... mounted when this component renders, wait before getting it
 			await new Promise(function (res) {
 				setTimeout(res, 100)
 			})
@@ -53,15 +59,32 @@ export function GuestQRScanner({
 				stream.current = deviceStream
 				videoEl.srcObject = deviceStream
 
-				const newScanner = new QrScanner(videoEl, (data: string) => {
-					onScan(data)
-					close()
-				})
-				newScanner.start()
+				const newScanner = new QrScanner(
+					videoEl,
+					result => {
+						if (qrScanner.current) {
+							qrScanner.current.pause()
+						}
+						setSpeedCheckinEnabled(current => {
+							onScan(result.data, current)
+							if (!current) {
+								close()
+							}
+							return current
+						})
+					},
+					{
+						highlightScanRegion: true,
+						highlightCodeOutline: true,
+					},
+				)
+				if (!isScanning) {
+					newScanner.start()
+				}
 				qrScanner.current = newScanner
 			}
 		},
-		[id, onScan, close],
+		[disconnectQrScanner, id, onScan, speedCheckinEnabled, close, isScanning],
 	)
 
 	useEffect(() => {
@@ -74,7 +97,13 @@ export function GuestQRScanner({
 			disconnectMediaStream()
 			stream.current = null
 		}
-	}, [open, stream, startVideoFeed])
+	}, [open, stream, startVideoFeed, disconnectQrScanner, disconnectMediaStream])
+
+	useEffect(() => {
+		if (!isScanning && qrScanner.current) {
+			qrScanner.current.start()
+		}
+	}, [isScanning])
 
 	return (
 		<Drawer
@@ -92,8 +121,14 @@ export function GuestQRScanner({
 						Scan QR code on a guest pass to check them in/out
 					</DrawerDescription>
 				</DrawerHeader>
+				<div className="flex items-center justify-center gap-2">
+					<Switch
+						checked={speedCheckinEnabled}
+						onCheckedChange={setSpeedCheckinEnabled}
+					/>
+					<Label>Enable Speed Mode for quick scanning</Label>
+				</div>
 				<div className="relative w-4/5 mt-4 mx-auto max-w-[300px] h-auto aspect-square rounded-3xl overflow-hidden mb-10">
-					<ScannerFrameIcon className="absolute left-1/2 top-1/2 w-3/4 h-3/4 -translate-x-1/2 -translate-y-1/2 opacity-75 z-10 stroke-primary" />
 					<video
 						id={id}
 						autoPlay

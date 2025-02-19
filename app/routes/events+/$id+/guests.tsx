@@ -101,6 +101,8 @@ import {getGuestlistFieldInfos, getGuests} from '~/utils/guests.server'
 import {cn} from '~/utils/misc'
 import {TRIGGER_BATCH_SIZE_LIMIT} from '~/utils/trigger.server'
 
+export const CHECK_IN_FETCHER_KEY = 'check-in'
+
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 
 export const TabsSchema = z.enum([
@@ -460,7 +462,9 @@ export default function Guests() {
 	const [view, setView] = useState(crmView)
 	const [query] = useQueryState('q')
 	const [qrScannerOpen, setQrScannerOpen] = useState(false)
-	const checkInFetcher = useFetcher<typeof checkInAction>()
+	const checkInFetcher = useFetcher<typeof checkInAction>({
+		key: CHECK_IN_FETCHER_KEY,
+	})
 	const csrfToken = useAuthenticityToken()
 	const [open, setOpen] = useState(
 		!pathname.match(/^\/events\/(?<eventId>\w+)\/guests\/?$/),
@@ -475,9 +479,10 @@ export default function Guests() {
 	const [redirectTo] = useQueryState('redirectTo')
 	const navigate = useNavigate()
 	const processGuestIdScan = useCallback(
-		function (guestId: string | null) {
+		function (guestId: string | null, speedCheckinEnabled: boolean) {
 			const guestIdRegexp = /^c[0-9a-zA-Z]{24}$/ // ? Prisma cuid() regexp
 
+			console.log(speedCheckinEnabled)
 			if (
 				guestId &&
 				guestIdRegexp.test(guestId) &&
@@ -487,6 +492,7 @@ export default function Guests() {
 				formData.append('eventId', event.id ?? '')
 				formData.append('guestId', guestId)
 				formData.append('csrf', csrfToken)
+				formData.append('speedCheckin', speedCheckinEnabled.toString())
 				checkInFetcher.submit(formData, {
 					method: 'POST',
 					action: `/api/guests/check-in`,
@@ -494,7 +500,7 @@ export default function Guests() {
 				})
 			}
 		},
-		[checkInFetcher, csrfToken, event],
+		[checkInFetcher, csrfToken, event.id],
 	)
 
 	const flows = [
@@ -588,6 +594,7 @@ export default function Guests() {
 						open={qrScannerOpen}
 						close={() => setQrScannerOpen(false)}
 						onScan={processGuestIdScan}
+						fetcherKey={CHECK_IN_FETCHER_KEY}
 					/>
 				</div>
 				<div className="my-8 relative flex flex-col grow max-w-full">

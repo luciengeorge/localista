@@ -11,6 +11,7 @@ import {validatePostRequest} from '~/utils/forms.server'
 export const CheckInRequestSchema = z.object({
 	guestId: z.string(),
 	eventId: z.string(),
+	speedCheckin: z.enum(['true', 'false']).transform(value => value === 'true'),
 })
 
 export async function action({request}: ActionFunctionArgs) {
@@ -54,7 +55,7 @@ export async function action({request}: ActionFunctionArgs) {
 		)
 	}
 
-	const {eventId, guestId, guest} = submission.value
+	const {eventId, guestId, guest, speedCheckin} = submission.value
 
 	const existingCheckIn = guest.eventCheckIns.find(
 		checkIn => checkIn.checkedInAt && !checkIn.checkedOutAt,
@@ -84,8 +85,18 @@ export async function action({request}: ActionFunctionArgs) {
 		})
 	}
 
-	throw await redirectWithToast(`/events/${eventId}/guests/${guestId}/edit`, {
+	const toast = {
 		status: 'success',
 		description: `${guest.contact.firstName} ${guest.contact.lastName} was checked ${existingCheckIn ? 'out' : 'in'}.`,
-	})
+	} as const
+
+	if (speedCheckin) {
+		return data({status: 'success', result: submission.value} as const, {
+			headers: await createToastHeaders(toast),
+		})
+	}
+	throw await redirectWithToast(
+		`/events/${eventId}/guests/${guestId}/edit`,
+		toast,
+	)
 }

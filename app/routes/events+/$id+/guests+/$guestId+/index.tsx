@@ -17,7 +17,6 @@ import {
 	useParams,
 } from '@remix-run/react'
 import {useQueryState} from 'nuqs'
-import * as QrCode from 'qrcode'
 import {Suspense, useState} from 'react'
 import {ContactAvatar} from '~/components/contact_avatar'
 import {Error} from '~/components/error'
@@ -220,14 +219,12 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const checkedOut = guest.eventCheckIns.find(
 		checkIn => checkIn.checkedInAt && checkIn.checkedOutAt,
 	)
-	const qrCodeUrl = await QrCode.toDataURL(guest.id)
 
 	const guestListFieldInfos = await getGuestlistFieldInfos(guest.eventId)
 
 	return {
 		guest: {
 			...guest,
-			qrCodeUrl,
 			checkedIn,
 			checkedOut,
 			pending: !checkedIn && !checkedOut,

@@ -302,7 +302,7 @@ export function GuestAbout({
 										>
 											<Button
 												type="button"
-												variant="outline"
+												variant="default"
 												disabled={checkInFetcher.state !== 'idle'}
 												className="flex items-center gap-x-2 w-full"
 											>

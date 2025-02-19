@@ -11,10 +11,9 @@ import {Spinner} from '~/components/spinner.tsx'
 import {Button} from '~/components/ui/button.tsx'
 import {requireAnonymous} from '~/utils/auth.server.ts'
 import {ForgotPasswordSchema} from '~/utils/auth_schemas.ts'
-import {validateCSRF} from '~/utils/cookies/csrf.server.ts'
 import {redirectWithToast} from '~/utils/cookies/toast.server.ts'
 import {prisma} from '~/utils/db.server.ts'
-import {checkHoneypot} from '~/utils/honeypot.server.ts'
+import {validatePostRequest} from '~/utils/forms.server.ts'
 import {useIsPending} from '~/utils/misc'
 import {sendEmail} from '~/utils/resend.server.ts'
 import {prepareVerification} from './verify.tsx'
@@ -51,9 +50,7 @@ export const meta: MetaFunction = ({matches}) => {
 
 export async function action({request}: ActionFunctionArgs) {
 	await requireAnonymous(request)
-	const formData = await request.formData()
-	await validateCSRF(formData, request.headers)
-	checkHoneypot(formData)
+	const formData = await validatePostRequest(request)
 
 	const submission = await parseWithZod(formData, {
 		schema: ForgotPasswordSchema.transform(async (data, ctx) => {

@@ -60,6 +60,8 @@ import {validatePostRequest} from '~/utils/forms.server'
 import {getGuests} from '~/utils/guests.server'
 import {cn, formatDateTime, formatTimeDuration} from '~/utils/misc'
 
+export const GUEST_ATTENDANCE_FETCHER_KEY = 'guest-attendance'
+
 export const WorkshopSessionCreateSchema = z.object({
 	workshopId: z.string(),
 	hostId: z.string().nullable().optional(),
@@ -338,7 +340,9 @@ export default function SessionRoute() {
 	}
 
 	const deleteFetcher = useFetcher<typeof action>()
-	const guestAttendanceFetcher = useFetcher<typeof toggleGuestAction>()
+	const guestAttendanceFetcher = useFetcher<typeof toggleGuestAction>({
+		key: GUEST_ATTENDANCE_FETCHER_KEY,
+	})
 
 	async function toggleGuestAttendance(guestId: string) {
 		if (guestAttendanceFetcher.state === 'idle') {
@@ -353,7 +357,7 @@ export default function SessionRoute() {
 	}
 
 	const processGuestIdScan = useCallback(
-		function (guestId: string | null) {
+		function (guestId: string | null, speedCheckinEnabled: boolean) {
 			const guestIdRegexp = /^c[0-9a-zA-Z]{24}$/ // ? Prisma cuid() regexp
 			if (
 				guestId &&
@@ -364,6 +368,7 @@ export default function SessionRoute() {
 				formData.append('csrf', csrfToken)
 				formData.append('guestId', guestId)
 				formData.append('scan', 'true')
+				formData.append('speedCheckin', speedCheckinEnabled.toString())
 				guestAttendanceFetcher.submit(formData, {
 					action: `/api/workshop_sessions/${session.id}/toggleGuest`,
 					method: 'POST',
@@ -692,6 +697,7 @@ export default function SessionRoute() {
 				open={qrScannerOpen}
 				close={() => setQrScannerOpen(false)}
 				onScan={processGuestIdScan}
+				fetcherKey={GUEST_ATTENDANCE_FETCHER_KEY}
 			/>
 			<Outlet />
 			<EventFloatingMenu

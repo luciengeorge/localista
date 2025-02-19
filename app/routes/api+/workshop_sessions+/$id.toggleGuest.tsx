@@ -17,6 +17,7 @@ export const WorkshopSessionGuestToggleSchema = z.object({
 		.string()
 		.optional()
 		.transform(v => v === 'true'),
+	speedCheckin: z.enum(['true', 'false']).transform(v => v === 'true'),
 })
 
 export async function action({request, params}: ActionFunctionArgs) {
@@ -98,7 +99,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 		)
 	}
 
-	const {guestId, guest, scan} = submission.value
+	const {guestId, guest, speedCheckin, scan} = submission.value
 
 	const existingAttendance = await prisma.workshopSessionAttendance.findFirst({
 		where: {
@@ -165,11 +166,19 @@ export async function action({request, params}: ActionFunctionArgs) {
 		)
 	}
 
+	const toast = {
+		status: 'success',
+		description: `${guest.contact.firstName} ${guest.contact.lastName} ${existingAttendance ? 'removed from' : 'added to'} session`,
+	} as const
+
+	if (speedCheckin) {
+		return data({status: 'success', result: submission.value} as const, {
+			headers: await createToastHeaders(toast),
+		})
+	}
+
 	return await redirectWithToast(
 		`/events/${session.workshop.event.id}/workshops/${session.workshop.id}/sessions/${sessionId}/guests/${guestId}`,
-		{
-			status: 'success',
-			description: `${guest.contact.firstName} ${guest.contact.lastName} ${existingAttendance ? 'removed from' : 'added to'} session`,
-		},
+		toast,
 	)
 }
