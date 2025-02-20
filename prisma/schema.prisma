@@ -450,7 +450,8 @@ model Event {
   externalRsvpUrl        String?
   cancelledAt            DateTime?
   waitlistEnabledAt      DateTime?
-  guestlistHiddenFields String[]
+  guestlistHiddenFields  String[]
+  type                   EventType @default(OWNED)
 
   address               Address?
   form                  RegistrationForm?
@@ -910,6 +911,11 @@ enum Segment {
   GOING
   NOT_GOING
   MAYBE
+}
+
+enum EventType {
+  OWNED
+  THIRD_PARTY
 }
 
 enum Reference {
