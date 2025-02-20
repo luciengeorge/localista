@@ -21,7 +21,7 @@ export function TruncatedText({
 				</span>
 			</TooltipTrigger>
 			<TooltipContent data-state={truncate ? 'instant-open' : 'closed'}>
-				"{text}"
+				" {text} "
 			</TooltipContent>
 		</Tooltip>
 	)

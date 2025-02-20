@@ -54,11 +54,13 @@ export default function Id() {
 	const {event} = useLoaderData<typeof loader>()
 	return (
 		<>
-			<div className="flex justify-between items-center mb-3">
-				<H1>
+			<div className="flex gap-x-3 justify-between md:justify-start items-center mb-3">
+				<H1 className="!mb-0">
 					<TruncatedText maxLength={isMobile ? 15 : 25} text={event.title} />
 				</H1>
-				<Badge size="large">{getSemanticEventTypeName(event.type)} Event</Badge>
+				<Badge size="large" className="bg-gray-200 text-gray-700">
+					{getSemanticEventTypeName(event.type)} Event
+				</Badge>
 			</div>
 			<Outlet />
 		</>

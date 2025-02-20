@@ -12,6 +12,7 @@ import {MessageBubbleIcon} from './icons/message-bubble-icon'
 import {PageIcon} from './icons/page_icon'
 import {RocketIcon} from './icons/rocket_icon'
 import {TemplateIcon} from './icons/template-icon'
+import {UserCrownIcon} from './icons/user_crown_icon'
 import {
 	Menubar,
 	MenubarContent,
@@ -47,6 +48,9 @@ export function EventFloatingMenu({
 	const {pathname} = useLocation()
 	const ref = useRef<HTMLDivElement>(null)
 
+	const ownedEvent = eventType === EventType.OWNED
+	const thirdPartyEvent = eventType === EventType.THIRD_PARTY
+
 	return (
 		<>
 			<div className="h-32" style={{height: ref.current?.clientHeight}} />
@@ -67,12 +71,12 @@ export function EventFloatingMenu({
 							className={cn(
 								'w-full sm:w-fit overflow-x-auto grid align-middle gap-2 shadow-xl px-1',
 								className,
-								eventType === EventType.OWNED ? 'grid-cols-5' : 'grid-cols-2',
+								ownedEvent ? 'grid-cols-5' : 'grid-cols-2',
 								{'opacity-50': cancelled},
 							)}
 						>
 							{cancelled ? <div className="absolute inset-0 z-30" /> : null}
-							{eventType === EventType.OWNED ? (
+							{ownedEvent ? (
 								<MenubarMenu>
 									<MenubarTrigger asChild>
 										<Link
@@ -85,7 +89,7 @@ export function EventFloatingMenu({
 													: null,
 											)}
 										>
-											<PageIcon className="fill-primary size-10 sm:size-12" />
+											<PageIcon className="fill-primary size-8 sm:size-10 md:size-12" />
 											<span className="text-xs sm:text-sm">
 												Manage <br /> Pages
 											</span>
@@ -107,19 +111,32 @@ export function EventFloatingMenu({
 											)
 										}
 									>
-										<EnvelopePlusIcon className="fill-primary size-10 sm:size-12" />
-										<span className="text-xs sm:text-sm">
-											Guest <br /> List
-										</span>
+										{thirdPartyEvent ? (
+											<>
+												<UserCrownIcon className="fill-primary size-8 sm:size-10 md:size-12" />
+												<span className="text-xs sm:text-sm">
+													Guest <br /> List
+												</span>
+											</>
+										) : (
+											<>
+												<EnvelopePlusIcon className="fill-primary size-8 sm:size-10 md:size-12" />
+												<span className="text-xs sm:text-sm">
+													Guest <br /> List
+												</span>
+											</>
+										)}
 									</NavLink>
 								</MenubarTrigger>
 							</MenubarMenu>
-							{eventType === EventType.OWNED ? (
+							{ownedEvent ? (
 								<>
 									<MenubarMenu>
 										<MenubarTrigger className="px-3 py-1 flex flex-col items-center justify-center gap-1 text-center cursor-pointer border rounded-sm border-transparent relative w-full disabled:opacity-50 disabled:cursor-not-allowed disabled:!text-foreground">
 											<MessageBubbleIcon
-												className={'[&>path]:fill-primary size-10 sm:size-12'}
+												className={
+													'[&>path]:fill-primary size-8 sm:size-10 md:size-12'
+												}
 											/>
 											<span className="text-xs sm:text-sm">
 												Manage <br /> communication
@@ -172,7 +189,7 @@ export function EventFloatingMenu({
 														: null,
 												)}
 											>
-												<BroadcastIcon className="fill-primary size-10 sm:size-12" />
+												<BroadcastIcon className="fill-primary size-8 sm:size-10 md:size-12" />
 												<span className="text-xs sm:text-sm">
 													Manage <br /> Workshops
 												</span>
@@ -199,7 +216,7 @@ export function EventFloatingMenu({
 									>
 										<DashboardIcon
 											className={cn(
-												'[&>path.graphLine]:stroke-white [&>path#background]:fill-secondary-200 size-10 sm:size-12',
+												'[&>path.graphLine]:stroke-white [&>path#background]:fill-secondary-200 size-8 sm:size-10 md:size-12',
 												guestCount > 0
 													? '[&>path.graphLine]:stroke-white [&>path#background]:fill-primary'
 													: null,
