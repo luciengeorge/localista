@@ -126,7 +126,6 @@
 
 	p,
 	a,
-	span,
 	button {
 		@apply text-sm;
 	}

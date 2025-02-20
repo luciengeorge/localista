@@ -1,10 +1,15 @@
-import {Outlet} from '@remix-run/react'
+import {Outlet, useLoaderData} from '@remix-run/react'
 
 import {invariantResponse} from '@epic-web/invariant'
 import {type LoaderFunctionArgs} from '@remix-run/node'
+import {H1} from '~/components/h1'
+import {TruncatedSpan} from '~/components/truncated_span'
+import {Badge} from '~/components/ui/badge'
+import {useIsMobile} from '~/hooks/use-mobile'
 import {action} from '~/routes/events+/$id+/index'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
+import {getSemanticEventTypeName} from '~/utils/event/event'
 
 export {action}
 
@@ -34,6 +39,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		where: {id: eventId},
 		select: {
 			title: true,
+			type: true,
 			id: true,
 		},
 	})
@@ -44,5 +50,19 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 }
 
 export default function Id() {
-	return <Outlet />
+	const isMobile = useIsMobile()
+	const {event} = useLoaderData<typeof loader>()
+	return (
+		<>
+			<div className="flex justify-between items-center mb-3">
+				<H1>
+					<TruncatedSpan maxLength={isMobile ? 15 : 20}>
+						{event.title}
+					</TruncatedSpan>
+				</H1>
+				<Badge size="large">{getSemanticEventTypeName(event.type)} Event</Badge>
+			</div>
+			<Outlet />
+		</>
+	)
 }
