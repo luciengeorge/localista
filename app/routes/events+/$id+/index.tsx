@@ -315,8 +315,9 @@ export default function EventPDP() {
 					<EventActions />
 				</div>
 				<EventFloatingMenu
-					cancelled={!!event.cancelledAt}
 					eventId={event.id}
+					eventType={event.type}
+					cancelled={!!event.cancelledAt}
 					guestCount={event._count.guests}
 					className="lg:hidden"
 					waitlistEnabled={!!event.waitlistEnabledAt}

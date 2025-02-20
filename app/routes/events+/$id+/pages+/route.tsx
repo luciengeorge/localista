@@ -65,6 +65,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			draft: true,
 			cancelledAt: true,
 			waitlistEnabledAt: true,
+			type: true,
 			user: {
 				select: {
 					firstName: true,
@@ -396,6 +397,7 @@ export default function ConfigBase() {
 
 			<EventFloatingMenu
 				eventId={event.id}
+				eventType={event.type}
 				guestCount={event._count.guests}
 				cancelled={!!event.cancelledAt}
 				waitlistEnabled={!!event.waitlistEnabledAt}

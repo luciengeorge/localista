@@ -1,3 +1,4 @@
+import {EventType} from '@prisma/client'
 import {Link, NavLink, useLocation} from '@remix-run/react'
 import {useRef} from 'react'
 import {useIsMobile} from '~/hooks/use-mobile'
@@ -28,6 +29,7 @@ import {
 
 export function EventFloatingMenu({
 	eventId,
+	eventType,
 	guestCount,
 	className,
 	cancelled,
@@ -38,6 +40,7 @@ export function EventFloatingMenu({
 	className?: string
 	cancelled: boolean
 	waitlistEnabled: boolean
+	eventType: EventType
 }) {
 	const isMobile = useIsMobile()
 	const {state} = useSidebar()
@@ -62,31 +65,34 @@ export function EventFloatingMenu({
 					<TooltipTrigger asChild>
 						<Menubar
 							className={cn(
-								'w-full sm:w-fit overflow-x-auto grid grid-cols-5 align-middle gap-2 shadow-xl px-1',
+								'w-full sm:w-fit overflow-x-auto grid align-middle gap-2 shadow-xl px-1',
 								className,
+								eventType === EventType.OWNED ? 'grid-cols-5' : 'grid-cols-2',
 								{'opacity-50': cancelled},
 							)}
 						>
 							{cancelled ? <div className="absolute inset-0 z-30" /> : null}
-							<MenubarMenu>
-								<MenubarTrigger asChild>
-									<Link
-										to={`/events/${eventId}/pages`}
-										prefetch="intent"
-										className={cn(
-											'px-3 py-1 flex flex-col items-center justify-center gap-1 text-center cursor-pointer border rounded-sm border-transparent relative w-full',
-											pathname.includes('/pages')
-												? 'after:bg-primary after:absolute after:-bottom-1 after:inset-x-0 after:h-1 after:rounded-full'
-												: null,
-										)}
-									>
-										<PageIcon className="fill-primary size-10 sm:size-12" />
-										<span className="text-xs sm:text-sm">
-											Manage <br /> Pages
-										</span>
-									</Link>
-								</MenubarTrigger>
-							</MenubarMenu>
+							{eventType === EventType.OWNED ? (
+								<MenubarMenu>
+									<MenubarTrigger asChild>
+										<Link
+											to={`/events/${eventId}/pages`}
+											prefetch="intent"
+											className={cn(
+												'px-3 py-1 flex flex-col items-center justify-center gap-1 text-center cursor-pointer border rounded-sm border-transparent relative w-full',
+												pathname.includes('/pages')
+													? 'after:bg-primary after:absolute after:-bottom-1 after:inset-x-0 after:h-1 after:rounded-full'
+													: null,
+											)}
+										>
+											<PageIcon className="fill-primary size-10 sm:size-12" />
+											<span className="text-xs sm:text-sm">
+												Manage <br /> Pages
+											</span>
+										</Link>
+									</MenubarTrigger>
+								</MenubarMenu>
+							) : null}
 							<MenubarMenu>
 								<MenubarTrigger className="p-0 flex-1">
 									<NavLink
@@ -108,68 +114,74 @@ export function EventFloatingMenu({
 									</NavLink>
 								</MenubarTrigger>
 							</MenubarMenu>
-							<MenubarMenu>
-								<MenubarTrigger className="px-3 py-1 flex flex-col items-center justify-center gap-1 text-center cursor-pointer border rounded-sm border-transparent relative w-full disabled:opacity-50 disabled:cursor-not-allowed disabled:!text-foreground">
-									<MessageBubbleIcon
-										className={'[&>path]:fill-primary size-10 sm:size-12'}
-									/>
-									<span className="text-xs sm:text-sm">
-										Manage <br /> communication
-									</span>
-								</MenubarTrigger>
-								<MenubarContent side="top">
-									{waitlistEnabled ? (
-										<MenubarItem className="p-0">
+							{eventType === EventType.OWNED ? (
+								<>
+									<MenubarMenu>
+										<MenubarTrigger className="px-3 py-1 flex flex-col items-center justify-center gap-1 text-center cursor-pointer border rounded-sm border-transparent relative w-full disabled:opacity-50 disabled:cursor-not-allowed disabled:!text-foreground">
+											<MessageBubbleIcon
+												className={'[&>path]:fill-primary size-10 sm:size-12'}
+											/>
+											<span className="text-xs sm:text-sm">
+												Manage <br /> communication
+											</span>
+										</MenubarTrigger>
+										<MenubarContent side="top">
+											{waitlistEnabled ? (
+												<MenubarItem className="p-0">
+													<Link
+														to={`/events/${eventId}/communication/email?commType=${CommTypeSchema.Values.automated}`}
+														prefetch="intent"
+														className="flex items-center gap-3 px-2 py-1.5 w-full"
+													>
+														<RocketIcon className="size-6" /> Manage automated
+														templates
+													</Link>
+												</MenubarItem>
+											) : null}
+											<MenubarItem className="p-0">
+												<Link
+													to={`/events/${eventId}/communication/email?commType=${CommTypeSchema.Values.campaign}`}
+													prefetch="intent"
+													className="flex items-center gap-3 px-2 py-1.5 w-full"
+												>
+													<TemplateIcon className="size-6" /> Manage campaign
+													templates
+												</Link>
+											</MenubarItem>
+											<MenubarItem className="p-0">
+												<Link
+													to={`/events/${eventId}/communication/summary`}
+													prefetch="intent"
+													className="flex items-center gap-3 px-2 py-1.5 w-full"
+												>
+													<BroadcastIcon className="size-6" /> Manage
+													communication
+												</Link>
+											</MenubarItem>
+										</MenubarContent>
+									</MenubarMenu>
+									<MenubarMenu>
+										<MenubarTrigger asChild>
 											<Link
-												to={`/events/${eventId}/communication/email?commType=${CommTypeSchema.Values.automated}`}
+												to={`/events/${eventId}/workshops`}
 												prefetch="intent"
-												className="flex items-center gap-3 px-2 py-1.5 w-full"
+												className={cn(
+													'px-3 py-1 flex flex-col items-center justify-center gap-1 text-center cursor-pointer border rounded-sm border-transparent relative w-full',
+													pathname.includes('/workshops')
+														? 'after:bg-primary after:absolute after:-bottom-1 after:inset-x-0 after:h-1 after:rounded-full'
+														: null,
+												)}
 											>
-												<RocketIcon className="size-6" /> Manage automated
-												templates
+												<BroadcastIcon className="fill-primary size-10 sm:size-12" />
+												<span className="text-xs sm:text-sm">
+													Manage <br /> Workshops
+												</span>
 											</Link>
-										</MenubarItem>
-									) : null}
-									<MenubarItem className="p-0">
-										<Link
-											to={`/events/${eventId}/communication/email?commType=${CommTypeSchema.Values.campaign}`}
-											prefetch="intent"
-											className="flex items-center gap-3 px-2 py-1.5 w-full"
-										>
-											<TemplateIcon className="size-6" /> Manage campaign
-											templates
-										</Link>
-									</MenubarItem>
-									<MenubarItem className="p-0">
-										<Link
-											to={`/events/${eventId}/communication/summary`}
-											prefetch="intent"
-											className="flex items-center gap-3 px-2 py-1.5 w-full"
-										>
-											<BroadcastIcon className="size-6" /> Manage communication
-										</Link>
-									</MenubarItem>
-								</MenubarContent>
-							</MenubarMenu>
-							<MenubarMenu>
-								<MenubarTrigger asChild>
-									<Link
-										to={`/events/${eventId}/workshops`}
-										prefetch="intent"
-										className={cn(
-											'px-3 py-1 flex flex-col items-center justify-center gap-1 text-center cursor-pointer border rounded-sm border-transparent relative w-full',
-											pathname.includes('/workshops')
-												? 'after:bg-primary after:absolute after:-bottom-1 after:inset-x-0 after:h-1 after:rounded-full'
-												: null,
-										)}
-									>
-										<BroadcastIcon className="fill-primary size-10 sm:size-12" />
-										<span className="text-xs sm:text-sm">
-											Manage <br /> Workshops
-										</span>
-									</Link>
-								</MenubarTrigger>
-							</MenubarMenu>
+										</MenubarTrigger>
+									</MenubarMenu>
+								</>
+							) : null}
+
 							<MenubarMenu>
 								<MenubarTrigger asChild disabled={guestCount === 0}>
 									<Link

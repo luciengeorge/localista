@@ -124,6 +124,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 							endDate: true,
 							cancelledAt: true,
 							waitlistEnabledAt: true,
+							type: true,
 							_count: {
 								select: {
 									guests: {
@@ -696,6 +697,7 @@ export default function SessionRoute() {
 			<Outlet />
 			<EventFloatingMenu
 				eventId={session.workshop.event.id}
+				eventType={session.workshop.event.type}
 				guestCount={session.workshop.event._count.guests}
 				cancelled={!!session.workshop.event.cancelledAt}
 				waitlistEnabled={!!session.workshop.event.waitlistEnabledAt}

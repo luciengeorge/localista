@@ -94,6 +94,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			campaignSentAt: true,
 			endDate: true,
 			cancelledAt: true,
+			type: true,
 			waitlistEnabledAt: true,
 			_count: {
 				select: {
@@ -366,6 +367,7 @@ export default function Workshops() {
 			</div>
 			<EventFloatingMenu
 				eventId={event.id}
+				eventType={event.type}
 				guestCount={event._count.guests}
 				cancelled={!!event.cancelledAt}
 				waitlistEnabled={!!event.waitlistEnabledAt}

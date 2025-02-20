@@ -188,6 +188,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			campaignSentAt: true,
 			cancelledAt: true,
 			waitlistEnabledAt: true,
+			type: true,
 		},
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
@@ -819,6 +820,7 @@ export default function Guests() {
 			</div>
 			<EventFloatingMenu
 				eventId={event.id}
+				eventType={event.type}
 				guestCount={guests.length}
 				cancelled={!!event.cancelledAt}
 				waitlistEnabled={!!event.waitlistEnabledAt}
