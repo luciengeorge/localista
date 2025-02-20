@@ -18,6 +18,7 @@ import {
 } from '@hugeicons/react'
 import {
 	ContactCoreField,
+	EventType,
 	FieldType,
 	ViewFieldType,
 	type Address,
@@ -69,6 +70,7 @@ import {
 } from '~/components/ui/command'
 import {INPUT_CLASSNAMES} from '~/components/ui/input'
 import {Label} from '~/components/ui/label'
+import MultiChoiceInput from '~/components/ui/multichoice_input'
 import {Popover, PopoverContent, PopoverTrigger} from '~/components/ui/popover'
 import {Switch} from '~/components/ui/switch'
 import {type action as placeDetailsAction} from '~/routes/api+/address+/place'
@@ -113,6 +115,10 @@ export const SubmitSchema = z.enum(['submit', 'draft'])
 export const EventFormSchema = z
 	.object({
 		title: z.string({message: 'Please enter a title'}),
+		type: z.union([
+			z.literal(EventType.OWNED),
+			z.literal(EventType.THIRD_PARTY),
+		]),
 		description: z.string().optional(),
 		startDate: z
 			.string({message: 'Start date must be a valid date'})
@@ -511,6 +517,7 @@ export function EventForm({
 		lastResult: actionData?.result,
 		defaultValue: {
 			...(event ? event : {}),
+			type: event?.type || EventType.OWNED,
 			startDate: defaultStartDate
 				? fromZonedTime(defaultStartDate, initialTimezone).toISOString()
 				: null,
@@ -651,6 +658,14 @@ export function EventForm({
 				/>
 				<div className="grid grid-cols-1 lg:grid-cols-5 xl:grid-cols-2 gap-x-10">
 					<div className="order-2 lg:order-1 lg:col-span-3 xl:col-span-1">
+						<MultiChoiceInput
+							label="Event Type"
+							inputProps={getInputProps(fields.type, {type: 'hidden'})}
+							options={[
+								{value: EventType.OWNED, label: 'Owned'},
+								{value: EventType.THIRD_PARTY, label: 'Third Party'},
+							]}
+						/>
 						<Field
 							inputProps={{
 								...getInputProps(fields.title, {type: 'text'}),
