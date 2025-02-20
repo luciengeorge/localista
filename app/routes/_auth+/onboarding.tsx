@@ -381,7 +381,7 @@ export default function Onboarding() {
 											<>
 												I agree to the{' '}
 												<Link
-													to="https://localista.ai/privacy-policy"
+													to="https://localista.ai/politique-confidentialite"
 													target="_blank"
 													rel="noreferrer"
 													className="underline"
