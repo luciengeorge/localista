@@ -2,6 +2,7 @@ import {AlertCircleIcon} from '@hugeicons/react'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {Link, useLoaderData} from '@remix-run/react'
 import {tasks} from '@trigger.dev/sdk/v3'
+import {ContactSchema} from '~/routes/import'
 import {Connection} from '~/components/connection'
 import {CustomerIoIcon} from '~/components/icons/customer_io_icon'
 import {EmailIcon} from '~/components/icons/email-icon'
@@ -104,6 +105,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 			OR: [{userId: user.id}, {clientId: client.id}],
 		},
 	})
+	const baseFieldNames = Object.keys(ContactSchema.shape)
 	const customFields = (await Promise.all(
 		connections.map(async connection => {
 			if (!connection.providerName) return null;
@@ -112,11 +114,8 @@ export async function loader({request}: LoaderFunctionArgs) {
 					clientId: client.id,
 				},
 				select: {
-					id: true,
 					name: true,
 					label: true,
-					datatype: true,
-					defaultData: true,
 				},
 			})
 			return {providerName: connection.providerName, fields: response};
@@ -129,11 +128,11 @@ export async function loader({request}: LoaderFunctionArgs) {
 				where: {
 					AND: [
 						{clientId: client.id},
-						{provider: connection.providerName},
+						{provider: connection.providerName.toUpperCase()},
 					],
 				},
 			});
-			return {providerName: connection.providerName, map: response},
+			return {providerName: connection.providerName, map: response};
 		})
 	)).filter(item => item);
 
@@ -243,6 +242,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 		isDefaultEmailAccountValid,
 		defaultEmailAccount,
 		meetingLinks,
+		baseFieldNames,
 		customFields,
 		crmFieldsMapped,
 		connections: [
