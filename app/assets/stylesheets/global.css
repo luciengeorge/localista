@@ -30,6 +30,10 @@ textarea {
 	@apply border-2 border-dashed border-red-500;
 }
 
+.text-inherit {
+	font-size: inherit;
+}
+
 .scrollbar-none::-webkit-scrollbar {
 	display: none;
 }

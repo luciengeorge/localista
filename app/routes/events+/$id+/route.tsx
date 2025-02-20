@@ -3,7 +3,7 @@ import {Outlet, useLoaderData} from '@remix-run/react'
 import {invariantResponse} from '@epic-web/invariant'
 import {type LoaderFunctionArgs} from '@remix-run/node'
 import {H1} from '~/components/h1'
-import {TruncatedSpan} from '~/components/truncated_span'
+import {TruncatedText} from '~/components/truncated_text'
 import {Badge} from '~/components/ui/badge'
 import {useIsMobile} from '~/hooks/use-mobile'
 import {action} from '~/routes/events+/$id+/index'
@@ -56,9 +56,7 @@ export default function Id() {
 		<>
 			<div className="flex justify-between items-center mb-3">
 				<H1>
-					<TruncatedSpan maxLength={isMobile ? 15 : 20}>
-						{event.title}
-					</TruncatedSpan>
+					<TruncatedText maxLength={isMobile ? 15 : 25} text={event.title} />
 				</H1>
 				<Badge size="large">{getSemanticEventTypeName(event.type)} Event</Badge>
 			</div>
