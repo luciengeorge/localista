@@ -94,6 +94,11 @@ export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 				].includes(meta.name as string),
 		)
 
+	const eventImageUrl = data?.event.image?.variants[0]?.url
+	const resizedImageUrl = eventImageUrl
+		? eventImageUrl.replace('/public', '/w=1200,h=630,fit=pad')
+		: coverAssetUrl
+
 	return [
 		...parentMeta,
 		{
@@ -110,7 +115,9 @@ export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 			content: convert(
 				data?.event.description ||
 					'Localista is a CDP that combines AI, intelligent automation and proprietary access to data to generate immediate business value and significant ROI improvements for our customers.',
-			),
+			)
+				.replace(/\n{2,}/g, '\n')
+				.trim(),
 		},
 		{
 			name: 'og:description',
@@ -118,7 +125,9 @@ export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 			content: convert(
 				data?.event.description ||
 					'Localista is a CDP that combines AI, intelligent automation and proprietary access to data to generate immediate business value and significant ROI improvements for our customers.',
-			),
+			)
+				.replace(/\n{2,}/g, '\n')
+				.trim(),
 		},
 		{
 			name: 'og:url',
@@ -128,7 +137,7 @@ export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 		{
 			name: 'og:image',
 			property: 'og:image',
-			content: data?.event.image?.variants[0]?.url || coverAssetUrl,
+			content: resizedImageUrl,
 		},
 	]
 }

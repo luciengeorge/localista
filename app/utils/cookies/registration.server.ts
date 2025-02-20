@@ -9,6 +9,6 @@ export const registrationStorage = createCookieSessionStorage({
 		httpOnly: true,
 		secrets: [process.env.REGISTRATION_SECRET],
 		secure: process.env.NODE_ENV === 'production',
-		domain: process.env.NODE_ENV === 'production' ? 'localista.ai' : undefined,
+		domain: process.env.NODE_ENV === 'production' ? '.localista.ai' : undefined,
 	},
 })

@@ -24,7 +24,7 @@ import {parseCustomFieldData} from '~/utils/custom_field/custom_field'
 import {
 	IPAG_DEPARTEMENT_CUSTOM_FIELD_ID,
 	IPAG_FORMATION_SOUHAITEE_CUSTOM_FIELD_ID,
-	IPAG_NIVEAU_DETUDE_CUSTOM_FIELD_IDS,
+	IPAG_NIVEAU_DETUDE_CUSTOM_FIELD_ID,
 	IPAG_ORIGINE_TYPE_CUSTOM_FIELD_ID,
 } from '~/utils/custom_field/custom_field.server'
 import {prisma} from '~/utils/db.server'
@@ -141,7 +141,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 					where: {
 						customFieldId: {
 							in: [
-								...IPAG_NIVEAU_DETUDE_CUSTOM_FIELD_IDS,
+								IPAG_NIVEAU_DETUDE_CUSTOM_FIELD_ID,
 								IPAG_ORIGINE_TYPE_CUSTOM_FIELD_ID,
 								IPAG_FORMATION_SOUHAITEE_CUSTOM_FIELD_ID,
 								IPAG_DEPARTEMENT_CUSTOM_FIELD_ID,
@@ -430,7 +430,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 
 	fillIndex = 0
 	const niveauDetudesContactCustomFields = contactCustomFieldsParsed.filter(
-		field => IPAG_NIVEAU_DETUDE_CUSTOM_FIELD_IDS.includes(field.customField.id),
+		field => field.customField.id === IPAG_NIVEAU_DETUDE_CUSTOM_FIELD_ID,
 	)
 	const niveauDetudesData = niveauDetudesContactCustomFields
 		.filter(field => field.data?.value)
