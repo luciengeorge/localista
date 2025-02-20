@@ -1,7 +1,7 @@
 import {type EventCheckIn} from '@prisma/client'
 import {differenceInSeconds} from 'date-fns'
 import {createEvent, type EventAttributes, type GeoCoordinates} from 'ics'
-import {calculateMedianTimeSpent} from './misc'
+import {calculateMedianTimeSpent} from '../misc'
 
 function formatDate(date: Date) {
 	return date

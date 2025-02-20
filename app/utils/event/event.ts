@@ -1,4 +1,4 @@
-import {type Address} from '@prisma/client'
+import {EventType, type Address} from '@prisma/client'
 
 export function formatAddress(
 	address: Pick<
@@ -34,4 +34,15 @@ export function formatAddress(
 	if (country && opts.country) addressParts.push(country)
 
 	return addressParts.join(', ')
+}
+
+export function getSemanticEventTypeName(type: EventType) {
+	switch (type) {
+		case EventType.OWNED:
+			return 'Owned'
+		case EventType.THIRD_PARTY:
+			return 'Third Party'
+		default:
+			return ''
+	}
 }

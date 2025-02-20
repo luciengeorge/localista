@@ -15,7 +15,7 @@ import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {parseCustomFieldData} from '~/utils/custom_field/custom_field'
 import {prisma} from '~/utils/db.server'
 import {sendEmail} from '~/utils/email_engine/helpers.server'
-import {formatAddress} from '~/utils/event_address'
+import {formatAddress} from '~/utils/event/event.ts'
 import {getDomainUrl, QR_CODE_URL} from '~/utils/misc'
 
 const SendEmailSchema = z.object({

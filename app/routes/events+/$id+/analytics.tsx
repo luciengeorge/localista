@@ -28,7 +28,7 @@ import {
 	IPAG_ORIGINE_TYPE_CUSTOM_FIELD_ID,
 } from '~/utils/custom_field/custom_field.server'
 import {prisma} from '~/utils/db.server'
-import {calculateMedianTimeSpentAtEvent} from '~/utils/event.server'
+import {calculateMedianTimeSpentAtEvent} from '~/utils/event/event.server'
 import {calculateMedianTimeSpent, cn, secondsToDhm} from '~/utils/misc'
 import {handleNaN} from '~/utils/numbers.server'
 

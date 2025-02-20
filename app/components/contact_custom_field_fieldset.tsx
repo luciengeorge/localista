@@ -258,7 +258,6 @@ export function ContactCustomFieldFieldset({
 										: null,
 								)
 								.filter(option => option !== null)}
-							loading={loading}
 							errors={errors ?? contactCustomField.value.errors}
 							onNewOption={publicMode ? undefined : createPossibleValue}
 							onOptionRemove={

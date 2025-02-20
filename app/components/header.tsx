@@ -75,6 +75,7 @@ export function Header() {
 	const matches = useMatches()
 	const {pathname} = useLocation()
 	const isMobile = useIsMobile()
+
 	let breadcrumbs = matches
 		.map(match => {
 			const breadcrumbFunction = BreadcrumbSchema.safeParse(match)
@@ -92,11 +93,11 @@ export function Header() {
 				? {
 						id: match.id,
 						to,
-						children: breadcrumb,
+						label: breadcrumb,
 					}
 				: null
 		})
-		.filter(Boolean) as {id: string; to: string; children: React.ReactNode}[]
+		.filter(Boolean) as {id: string; to: string; label: string}[]
 	const currentMatch = matches.find(match => match.pathname === pathname)
 	const parsedHandle = BreadcrumbSchema.safeParse(currentMatch)
 	const actions = parsedHandle.success
@@ -110,7 +111,7 @@ export function Header() {
 			{
 				id: 'ellipsis',
 				to: breadcrumbs[breadcrumbs.length - 3].to,
-				children: '...',
+				label: '...',
 			},
 			breadcrumbs[breadcrumbs.length - 2],
 			breadcrumbs[breadcrumbs.length - 1],
@@ -124,20 +125,21 @@ export function Header() {
 				<Separator orientation="vertical" className="mr-2 h-4" />
 				<Breadcrumb>
 					<BreadcrumbList>
-						{breadcrumbs.map(({id, to, children}, index) => (
+						{breadcrumbs.map(({id, to, label}, index) => (
 							<Fragment key={id}>
 								{index > 0 ? <BreadcrumbSeparator /> : null}
 								<BreadcrumbItem>
 									{index === breadcrumbs.length - 1 ? (
-										<BreadcrumbPage className="font-heading uppercase">
-											{children}
-										</BreadcrumbPage>
+										<BreadcrumbPage
+											className="font-heading uppercase"
+											label={label}
+										/>
 									) : (
-										<BreadcrumbLink asChild className="font-heading uppercase">
-											<Link to={to} prefetch="intent">
-												{children}
-											</Link>
-										</BreadcrumbLink>
+										<BreadcrumbLink
+											className="font-heading uppercase"
+											to={to}
+											label={label}
+										/>
 									)}
 								</BreadcrumbItem>
 							</Fragment>

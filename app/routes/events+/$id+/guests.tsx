@@ -53,6 +53,7 @@ import {
 	SALESFORCE_PROVIDER_NAME,
 } from '~/components/provider_connection_form'
 import {SearchForm} from '~/components/search_form'
+import {Badge} from '~/components/ui/badge'
 import {Button, buttonVariants} from '~/components/ui/button'
 import {
 	Card,
@@ -96,6 +97,7 @@ import {
 } from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {CAMPAIGN_TEMPLATES} from '~/utils/emails/schemas'
+import {getSemanticEventTypeName} from '~/utils/event/event'
 import {validatePostRequest} from '~/utils/forms.server'
 import {getGuestlistFieldInfos, getGuests} from '~/utils/guests.server'
 import {cn} from '~/utils/misc'
@@ -565,7 +567,10 @@ export default function Guests() {
 	return (
 		<>
 			<div className="flex flex-col h-full grow">
-				<H1 className="mb-3">Your guests</H1>
+				<div className="flex justify-between items-center">
+					<H1 className="mb-3">Guest List</H1>
+					<Badge>{getSemanticEventTypeName(event.type)} Event</Badge>
+				</div>
 				<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
 					<div className="max-w-lg grow">
 						<SearchForm />

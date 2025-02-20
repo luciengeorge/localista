@@ -62,7 +62,7 @@ import {CustomFieldFormFieldSchema} from '~/utils/custom_field/schema'
 import {prisma} from '~/utils/db.server'
 import {sendWaitlistAutomatedEmail} from '~/utils/emails/helpers.server.tsx'
 import {CAMPAIGN_TEMPLATES} from '~/utils/emails/schemas'
-import {getEventConfigComponentProps} from '~/utils/event_config'
+import {getEventConfigComponentProps} from '~/utils/event/event_config'
 import {validatePostRequest} from '~/utils/forms.server'
 import {
 	cn,

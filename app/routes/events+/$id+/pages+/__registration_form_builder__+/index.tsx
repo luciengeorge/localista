@@ -53,7 +53,7 @@ import {type action as deleteStepAction} from '~/routes/api+/registration_forms+
 import {type action as updateFormAction} from '~/routes/api+/registration_forms+/$id.tsx'
 import {type PreviewEventConfig} from '~/routes/events+/p.$id+'
 import {getContrastingColor, shiftHexColor} from '~/utils/colors'
-import {getEventConfigComponentProps} from '~/utils/event_config'
+import {getEventConfigComponentProps} from '~/utils/event/event_config'
 import {cn} from '~/utils/misc'
 import {type loader} from '../route'
 import RegistrationFormField from './field'

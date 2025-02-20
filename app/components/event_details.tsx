@@ -22,7 +22,7 @@ import {
 } from '~/routes/events+/p.$id+'
 import {RelativeFontSizeValuesByType} from '~/routes/events+/p.$id+/register'
 import {getContrastingColor, shiftHexColor} from '~/utils/colors'
-import {getEventConfigComponentProps} from '~/utils/event_config'
+import {getEventConfigComponentProps} from '~/utils/event/event_config'
 import {cn} from '~/utils/misc'
 import {CalendarDropdown} from './calendar_dropdown'
 import {ConfirmDeleteDialog} from './confirm_delete_dialog'
