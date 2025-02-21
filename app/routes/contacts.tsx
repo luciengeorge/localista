@@ -35,10 +35,10 @@ import {z} from 'zod'
 import {Contacts as ContactsComponent} from '~/components/contacts'
 import {EmptyState, type Action} from '~/components/contacts_table'
 import {Form} from '~/components/forms'
-import {H1} from '~/components/h1'
 import {Spinner} from '~/components/spinner'
 import {Button, buttonVariants} from '~/components/ui/button'
 import {Card, CardContent, CardFooter, CardHeader} from '~/components/ui/card'
+import {H1} from '~/components/ui/heading'
 import {
 	ResponsiveSheet,
 	ResponsiveSheetContent,

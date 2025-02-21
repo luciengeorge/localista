@@ -1,6 +1,6 @@
 import {ArrowLeft01Icon} from '@hugeicons/react'
 import {Link} from '@remix-run/react'
-import {H1} from '~/components/h1'
+import {H1} from '~/components/ui/heading'
 import {TemplateForm, action} from './__template_form'
 
 export {action}

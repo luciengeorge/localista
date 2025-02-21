@@ -15,7 +15,7 @@ import {prisma} from '~/utils/db.server.ts'
 import {getReferrerRoute} from '~/utils/misc.tsx'
 
 import {convert} from 'html-to-text'
-import {H1} from '~/components/h1'
+import {H1} from '~/components/ui/heading'
 import {getClientTimezone} from '~/utils/ip.server'
 
 export {action}

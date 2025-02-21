@@ -2,7 +2,7 @@ import {invariantResponse} from '@epic-web/invariant'
 import {ArrowLeft01Icon} from '@hugeicons/react'
 import {type LoaderFunctionArgs} from '@remix-run/node'
 import {Link, useLoaderData} from '@remix-run/react'
-import {H1} from '~/components/h1'
+import {H1} from '~/components/ui/heading'
 import {prisma} from '~/utils/db.server'
 import {TemplateForm, action} from './__template_form'
 

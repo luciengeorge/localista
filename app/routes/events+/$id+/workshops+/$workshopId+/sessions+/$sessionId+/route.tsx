@@ -28,7 +28,6 @@ import {z} from 'zod'
 import {ConfirmDialog} from '~/components/confirm_dialog'
 import {EventFloatingMenu} from '~/components/event_floating_menu'
 import {GuestQRScanner} from '~/components/guest_qr_scanner'
-import {H1} from '~/components/h1'
 import {SearchForm} from '~/components/search_form'
 import {Button} from '~/components/ui/button'
 import {Card, CardContent, CardHeader, CardTitle} from '~/components/ui/card'
@@ -38,6 +37,7 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from '~/components/ui/dropdown-menu'
+import {H1} from '~/components/ui/heading'
 import {ScrollArea} from '~/components/ui/scroll-area'
 import {
 	Select,

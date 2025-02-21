@@ -43,7 +43,6 @@ interface SearchableListDialogProps {
 	open?: boolean
 	setOpen?: (newValue: boolean) => void
 	searchPlaceholder?: string
-	style?: React.CSSProperties
 }
 
 function ListOptionItem({option}: {option: ListOption}) {
@@ -98,7 +97,6 @@ export default function SearchableListDialog({
 	options,
 	optionNoun,
 	searchPlaceholder,
-	style,
 }: SearchableListDialogProps) {
 	const [queryValue, setQueryValue] = useState('')
 	const filteredOptions = options.filter(

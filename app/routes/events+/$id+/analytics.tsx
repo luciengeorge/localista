@@ -13,9 +13,9 @@ import {differenceInSeconds} from 'date-fns'
 import React, {type ReactNode, useState} from 'react'
 import BarChartCard from '~/components/bar_chart_card'
 import {EventFloatingMenu} from '~/components/event_floating_menu'
-import {H1} from '~/components/h1'
 import NumericalMetricCard from '~/components/numerical_metric_card'
 import PieChartCard from '~/components/pie_chart_card'
+import {H2} from '~/components/ui/heading'
 import SearchableListDialog from '~/components/ui/searchable_list_dialog'
 import {requireUser} from '~/utils/auth.server'
 import {IPAG_BUSINESS_SCHOOL_CLIENT_SLUG} from '~/utils/client.server'
@@ -739,8 +739,8 @@ export default function Analytics() {
 
 	return (
 		<>
-			<div className="flex flex-col gap-y-4">
-				<H1>Event Analytics</H1>
+			<div className="flex flex-col">
+				<H2 className="mb-1 sm:mb-3">Analytics</H2>
 				<div className="flex flex-col gap-y-6">
 					<MetricsGroup title="General" icon={ChartLineData01Icon}>
 						<NumericalMetricCard

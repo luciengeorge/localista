@@ -2,9 +2,9 @@ import {Outlet, useLoaderData} from '@remix-run/react'
 
 import {invariantResponse} from '@epic-web/invariant'
 import {type LoaderFunctionArgs} from '@remix-run/node'
-import {H1} from '~/components/h1'
 import {TruncatedText} from '~/components/truncated_text'
 import {Badge} from '~/components/ui/badge'
+import {H1} from '~/components/ui/heading'
 import {useIsMobile} from '~/hooks/use-mobile'
 import {action} from '~/routes/events+/$id+/index'
 import {requireUser} from '~/utils/auth.server'
@@ -53,7 +53,7 @@ export default function Id() {
 	const isMobile = useIsMobile()
 	const {event} = useLoaderData<typeof loader>()
 	return (
-		<>
+		<div className="flex flex-col">
 			<div className="flex gap-x-3 justify-between md:justify-start items-center mb-3">
 				<H1 className="!mb-0">
 					<TruncatedText maxLength={isMobile ? 15 : 25} text={event.title} />
@@ -63,6 +63,6 @@ export default function Id() {
 				</Badge>
 			</div>
 			<Outlet />
-		</>
+		</div>
 	)
 }

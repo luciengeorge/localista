@@ -28,7 +28,6 @@ import {CalendarDropdown} from './calendar_dropdown'
 import {ConfirmDeleteDialog} from './confirm_delete_dialog'
 import {EventAddress} from './event_address'
 import {EventCountdown} from './event_countdown'
-import {H1} from './h1'
 import {Badge} from './ui/badge'
 import {Button, buttonVariants} from './ui/button'
 import {
@@ -37,6 +36,7 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from './ui/dropdown-menu'
+import {H1} from './ui/heading'
 import {Tooltip, TooltipContent, TooltipTrigger} from './ui/tooltip'
 
 type EventProps = Pick<

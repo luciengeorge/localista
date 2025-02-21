@@ -2,7 +2,6 @@ import {Mail02Icon} from '@hugeicons/react'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {useLoaderData} from '@remix-run/react'
 import {Connection} from '~/components/connection'
-import {H1} from '~/components/h1'
 import {CustomerIoIcon} from '~/components/icons/customer_io_icon'
 import {HubspotIcon} from '~/components/icons/hubspot_icon'
 import {InstagramIcon} from '~/components/icons/instagram_icon'
@@ -18,6 +17,7 @@ import {
 	providerNames,
 	SALESFORCE_PROVIDER_NAME,
 } from '~/components/provider_connection_form.tsx'
+import {H1} from '~/components/ui/heading'
 import {requireUser} from '~/utils/auth.server.ts'
 import {prisma} from '~/utils/db.server.ts'
 

@@ -10,7 +10,7 @@ import {
 	ViewIcon,
 	ViewOffIcon,
 } from '@hugeicons/react'
-import {Channel, ReviewStatus} from '@prisma/client'
+import {Channel, EventType, ReviewStatus} from '@prisma/client'
 import {
 	type ActionFunctionArgs,
 	type LinksFunction,
@@ -47,6 +47,8 @@ import {GuestCard} from '~/components/guest_card'
 import {GuestQRScanner} from '~/components/guest_qr_scanner'
 import {GuestsBulkActions} from '~/components/guests_bulk_actions'
 import {GuestsTable} from '~/components/guests_table'
+import {GridIcon} from '~/components/icons/grid_icon'
+import {PlusIcon} from '~/components/icons/plus_icon'
 import {
 	HUBSPOT_PROVIDER_NAME,
 	SALESFORCE_PROVIDER_NAME,
@@ -76,6 +78,7 @@ import {TabsLink} from '~/components/ui/tabs'
 import {ToggleGroup, ToggleGroupItem} from '~/components/ui/toggle-group'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
+import {useIsMobile} from '~/hooks/use-mobile'
 import {type action as columnsAction} from '~/routes/api+/events+/$id+/guests+/guestlistFields'
 import {type action as checkInAction} from '~/routes/api+/guests+/check-in'
 import {ContactForm} from '~/routes/contacts+/__contact_form'
@@ -124,13 +127,17 @@ export const serialize = createSerializer({
 
 export const handle = {
 	breadcrumb: 'guests',
-	actions: (data: LoaderReturnType) => [
-		{
-			method: 'GET',
-			to: `/events/${data.event.id}/communication`,
-			label: 'manage communication',
-		},
-	],
+	actions: (data: LoaderReturnType) => {
+		return data.event.type === EventType.OWNED
+			? [
+					{
+						method: 'GET',
+						to: `/events/${data.event.id}/communication`,
+						label: 'manage communication',
+					},
+				]
+			: []
+	},
 }
 
 export const links: LinksFunction = () => {
@@ -462,6 +469,8 @@ export default function Guests() {
 	const [view, setView] = useState(crmView)
 	const [query] = useQueryState('q')
 	const [qrScannerOpen, setQrScannerOpen] = useState(false)
+	const ownedEvent = event.type === EventType.OWNED
+	const isMobile = useIsMobile()
 	const checkInFetcher = useFetcher<typeof checkInAction>({
 		key: CHECK_IN_FETCHER_KEY,
 	})
@@ -564,37 +573,65 @@ export default function Guests() {
 	return (
 		<>
 			<div className="flex flex-col h-full grow">
-				<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+				<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-2">
 					<div className="max-w-lg grow">
-						<SearchForm />
+						<SearchForm showClearButton />
 					</div>
 
-					<div className="flex items-center justify-between gap-3 grow">
-						<GuestsBulkActions
-							selectedGuestIds={selectedGuestIds}
-							eventId={event.id}
-						/>
+					{ownedEvent ? (
+						<>
+							<div className="flex items-center justify-between gap-3 grow">
+								<GuestsBulkActions
+									selectedGuestIds={selectedGuestIds}
+									eventId={event.id}
+								/>
 
-						<Tooltip>
-							<TooltipTrigger asChild>
-								<Button
-									type="button"
-									variant="ghost"
-									className="px-0"
-									onClick={() => setQrScannerOpen(true)}
-								>
-									<QrCodeIcon className="w-[32px] h-auto aspect-square text-primary" />
-								</Button>
-							</TooltipTrigger>
-							<TooltipContent>Use Guest Pass Scanner</TooltipContent>
-						</Tooltip>
-					</div>
-					<GuestQRScanner
-						open={qrScannerOpen}
-						close={() => setQrScannerOpen(false)}
-						onScan={processGuestIdScan}
-						fetcherKey={CHECK_IN_FETCHER_KEY}
-					/>
+								<Tooltip>
+									<TooltipTrigger asChild>
+										<Button
+											type="button"
+											variant="ghost"
+											className="px-0"
+											onClick={() => setQrScannerOpen(true)}
+										>
+											<QrCodeIcon className="w-[32px] h-auto aspect-square text-primary" />
+										</Button>
+									</TooltipTrigger>
+									<TooltipContent>Use Guest Pass Scanner</TooltipContent>
+								</Tooltip>
+							</div>
+							<GuestQRScanner
+								open={qrScannerOpen}
+								close={() => setQrScannerOpen(false)}
+								onScan={processGuestIdScan}
+								fetcherKey={CHECK_IN_FETCHER_KEY}
+							/>
+						</>
+					) : (
+						<></>
+					)}
+				</div>
+				<div className="flex items-center gap-x-2">
+					<Button
+						type="button"
+						variant="default"
+						onClick={() => null}
+						className="w-fit"
+						size="sm"
+					>
+						<GridIcon className="size-5" />
+						Scan Badge
+					</Button>
+					<Button
+						type="button"
+						variant="default"
+						onClick={() => null}
+						className="w-fit"
+						size="sm"
+					>
+						<PlusIcon className="size-5" />
+						Quick Add
+					</Button>
 				</div>
 				<div className="my-8 relative flex flex-col grow max-w-full">
 					<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 max-w-full mb-3">
@@ -629,7 +666,11 @@ export default function Guests() {
 								</TabsLink>
 							))}
 						</nav>
-						<div className="flex items-center justify-end gap-3 shrink-0">
+						<div
+							className={cn('flex items-center justify-end gap-3 shrink-0', {
+								hidden: isMobile,
+							})}
+						>
 							<Tooltip>
 								<TooltipTrigger>
 									<Link
@@ -698,7 +739,7 @@ export default function Guests() {
 							<ToggleGroup
 								type="single"
 								className="shrink-0 border rounded-lg"
-								value={view}
+								value={isMobile ? 'grid' : view}
 								onValueChange={onValueChange}
 							>
 								<Tooltip>
@@ -733,7 +774,7 @@ export default function Guests() {
 					</div>
 					{guests.length > 0 ? (
 						<>
-							{view === ViewSchema.Values.list ? (
+							{!isMobile && view === ViewSchema.Values.list ? (
 								<GuestsTable
 									selectedGuestIds={selectedGuestIds}
 									setSelectedGuestIds={setSelectedGuestIds}
@@ -783,19 +824,26 @@ export default function Guests() {
 							</div>
 						</div>
 					) : currentTab === TabsSchema.Values.invited && query ? (
-						<div className="grid grid-cols-1 xl:grid-cols-12">
-							<Card className="col-span-1 xl:col-span-6 xl:col-start-4">
-								<CardHeader>
-									<CardTitle className="px-1">Add a guest</CardTitle>
-								</CardHeader>
-								<CardContent>
-									<ContactForm minimal />
-								</CardContent>
-							</Card>
+						<div>
+							<h2 className="text-center text-muted-foreground mb-2">
+								No Guests Found
+							</h2>
+							<div className="grid grid-cols-1 xl:grid-cols-12">
+								<Card className="col-span-1 xl:col-span-6 xl:col-start-4">
+									<CardHeader>
+										<CardTitle className="px-1">Add a guest</CardTitle>
+									</CardHeader>
+									<CardContent>
+										<ContactForm minimal />
+									</CardContent>
+								</Card>
+							</div>
 						</div>
 					) : (
 						<div className="flex flex-col items-center justify-center gap-10 grow">
-							<h2 className="text-center">No Guests Found</h2>
+							<h2 className="text-center text-muted-foreground">
+								No Guests Found
+							</h2>
 							<div className="grid grid-cols-1">
 								<Card className="aspect-square">
 									<CardHeader className="items-center">

@@ -1,6 +1,6 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {BrushIcon, EyeIcon, PlusSignCircleIcon} from '@hugeicons/react'
-import {ReviewStatus} from '@prisma/client'
+import {EventType, ReviewStatus} from '@prisma/client'
 import {type LoaderFunctionArgs} from '@remix-run/node'
 import {Link, useLoaderData} from '@remix-run/react'
 import {useQueryState} from 'nuqs'
@@ -10,7 +10,6 @@ import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {EventDetails} from '~/components/event_details'
 import {EventFloatingMenu} from '~/components/event_floating_menu'
 import {Field} from '~/components/forms'
-import {H1} from '~/components/h1'
 import ArticleContainer from '~/components/ui/article_container.tsx'
 import {Button, buttonVariants} from '~/components/ui/button'
 import {
@@ -19,6 +18,7 @@ import {
 	DialogTitle,
 	DialogTrigger,
 } from '~/components/ui/dialog'
+import {H2} from '~/components/ui/heading.tsx'
 import {Tabs, TabsContent, TabsList, TabsTrigger} from '~/components/ui/tabs'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {useAsyncFetcher} from '~/hooks/use-async-fetcher.ts'
@@ -202,6 +202,7 @@ export default function ConfigBase() {
 	const [eventConfig, setEventConfig] = useState(event.eventConfig)
 	const [previewEventConfig, setPreviewEventConfig] =
 		useState<PreviewEventConfig | null>(null)
+	const ownedEvent = event.type === EventType.OWNED
 
 	useEffect(() => {
 		if (previewEventConfig) {
@@ -235,11 +236,11 @@ export default function ConfigBase() {
 					setCurrentTab(newValue !== 'main' ? newValue : null)
 				}
 			>
-				<div className="flex flex-col gap-y-2">
-					<H1 className="mb-0">Event Pages</H1>
+				<div>
+					<H2 className="mb-0">Event Pages</H2>
 					<TabsList className="w-fit items-start">
 						<TabsTrigger value="main">Main Page</TabsTrigger>
-						{form ? (
+						{ownedEvent && form ? (
 							<>
 								{form.steps.map(step => (
 									<TabsTrigger
@@ -348,7 +349,7 @@ export default function ConfigBase() {
 						</ArticleContainer>
 					</div>
 				</TabsContent>
-				{form && currentTab?.split('_')[0] === 'step' ? (
+				{ownedEvent && form && currentTab?.split('_')[0] === 'step' ? (
 					<div
 						className="relative w-full rounded-xl p-4 sm:p-10 border"
 						style={{

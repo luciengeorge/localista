@@ -15,7 +15,6 @@ import {
 	useLoaderData,
 } from '@remix-run/react'
 import {EventFloatingMenu} from '~/components/event_floating_menu'
-import {H1} from '~/components/h1'
 import {
 	Accordion,
 	AccordionContent,
@@ -23,6 +22,7 @@ import {
 	AccordionTrigger,
 } from '~/components/ui/accordion'
 import {Button} from '~/components/ui/button'
+import {H2} from '~/components/ui/heading'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 
@@ -224,7 +224,7 @@ export default function Workshops() {
 		<>
 			<div className="space-y-3">
 				<div className="w-full sm:flex items-center justify-between">
-					<H1 className="mb-0">Your Workshops</H1>
+					<H2 className="mb-0">Your Workshops</H2>
 				</div>
 				<p>
 					{workshops.length > 0
