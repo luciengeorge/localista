@@ -73,6 +73,7 @@ import {Label} from '~/components/ui/label'
 import MultiChoiceInput from '~/components/ui/multichoice_input'
 import {Popover, PopoverContent, PopoverTrigger} from '~/components/ui/popover'
 import {Switch} from '~/components/ui/switch'
+import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {type action as placeDetailsAction} from '~/routes/api+/address+/place'
 import {type action as addressAction} from '~/routes/api+/address+/search'
 import {deleteCloudflareImageTask} from '~/tasks/delete_cloudflare_image_task'
@@ -535,6 +536,7 @@ export function EventForm({
 		},
 	})
 
+	const type = useInputControl(fields.type)
 	const waitlistEnabled = useInputControl(fields.waitlistEnabled)
 	const startDate = useInputControl(fields.startDate)
 	const endDate = useInputControl(fields.endDate)
@@ -660,6 +662,12 @@ export function EventForm({
 					<div className="order-2 lg:order-1 lg:col-span-3 xl:col-span-1">
 						<MultiChoiceInput
 							label="Event Type"
+							value={type.value}
+							onValueChange={newValue => {
+								if (newValue === EventType.THIRD_PARTY)
+									waitlistEnabled.change('false')
+								type.change(newValue)
+							}}
 							inputProps={getInputProps(fields.type, {type: 'hidden'})}
 							options={[
 								{value: EventType.OWNED, label: 'Owned'},
@@ -1145,20 +1153,41 @@ export function EventForm({
 							}}
 							errors={fields.externalLandingPageUrl.errors}
 						/>
-						<div className="flex flex-col">
-							<div className="flex items-center justify-between">
-								Want to add a waitlist?
-								<Switch
-									checked={waitlistEnabled.value === 'true'}
-									onCheckedChange={value =>
-										waitlistEnabled.change(value.toString())
-									}
-								/>
-							</div>
-							<span className="text-xs text-muted-foreground font-body !normal-case">
-								Add a waitlist to your event.
-							</span>
-						</div>
+						<Tooltip>
+							<TooltipTrigger asChild>
+								<div
+									className={cn('flex flex-col', {
+										'opacity-50': type.value === EventType.THIRD_PARTY,
+									})}
+								>
+									<div className="flex items-center justify-between">
+										<Label>Want to add a waitlist?</Label>
+										<Switch
+											checked={waitlistEnabled.value === 'true'}
+											onCheckedChange={value =>
+												waitlistEnabled.change(value.toString())
+											}
+											className="!opacity-100"
+											disabled={type.value === EventType.THIRD_PARTY}
+										/>
+									</div>
+									<span className="text-xs text-muted-foreground font-body !normal-case">
+										Add a waitlist to your event.
+									</span>
+								</div>
+							</TooltipTrigger>
+							<TooltipContent
+								type="warning"
+								data-state={
+									type.value === EventType.THIRD_PARTY
+										? 'instant-open'
+										: 'closed'
+								}
+							>
+								Third party events do not support waitlists
+							</TooltipContent>
+						</Tooltip>
+
 						<input
 							{...getInputProps(fields.waitlistEnabled, {type: 'hidden'})}
 							defaultValue={waitlistEnabled.value}
