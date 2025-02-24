@@ -203,7 +203,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 			err = new Error(message)
 		}
 
-		sendAppsignalError(error)
+		sendAppsignalError(error, request)
 		return redirectWithErrorToast(err)
 	}
 }
