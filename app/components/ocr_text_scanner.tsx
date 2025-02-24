@@ -27,21 +27,30 @@ export type ParseTextMatch = z.infer<
 
 interface OCRTextScannerProps {
 	onResult: (text: string) => void
+	open?: boolean
+	setOpen?: (open: boolean) => void
 	title?: string
 	description?: string
+	hideButton?: boolean
 }
 
 export function OCRTextScanner({
 	onResult,
+	open: externalOpen,
+	setOpen: externalSetOpen,
 	title,
 	description,
+	hideButton,
 }: OCRTextScannerProps) {
 	const stream = useRef<MediaStream | null>(null)
 	const videoEl = useRef<HTMLVideoElement | null>(null)
 	const fullResVideoEl = useRef<HTMLVideoElement | null>(null)
 
 	const [scanMode, setScanMode] = useQueryState('scan', parseAsBoolean)
-	const [open, setOpen] = useState(false)
+	const [localOpen, localSetOpen] = useState(false)
+	const open = externalOpen !== undefined ? externalOpen : localOpen
+	const setOpen = externalSetOpen ?? localSetOpen
+
 	const [scanning, setScanning] = useState(false)
 	const [imageUrl, setImageUrl] = useState('')
 
@@ -164,15 +173,17 @@ export function OCRTextScanner({
 
 	return (
 		<>
-			<Button
-				type="button"
-				variant="ghost"
-				className="px-0"
-				onClick={() => setOpen(true)}
-				tooltipText="Scan a document"
-			>
-				<ScanLineIcon className="size-8 h-auto aspect-square text-primary" />
-			</Button>
+			{!hideButton ? (
+				<Button
+					type="button"
+					variant="ghost"
+					className="px-0"
+					onClick={() => setOpen(true)}
+					tooltipText="Scan a document"
+				>
+					<ScanLineIcon className="size-8 h-auto aspect-square text-primary" />
+				</Button>
+			) : null}
 			<Drawer
 				open={open}
 				onOpenChange={open => {
@@ -193,11 +204,21 @@ export function OCRTextScanner({
 						style={{aspectRatio: '3/4'}}
 					>
 						{imageUrl ? (
-							<img
-								src={imageUrl}
-								alt="preview"
-								className="w-full h-full object-cover animate-bg-pulse z-0"
-							/>
+							<div className="relative h-full w-full">
+								{scanning ? (
+									<div className="absolute top-0 left-0 w-full h-full pointer-events-none">
+										<div className="absolute top-0 left-0 w-full h-10 animate-scan">
+											<div className="w-full h-full bg-primary/40 blur-xl"></div>
+											<div className="absolute top-1/2 -translate-y-1/2 left-0 w-full h-[2px] blur-sm bg-primary"></div>
+										</div>
+									</div>
+								) : null}
+								<img
+									src={imageUrl}
+									alt="preview"
+									className="w-full h-full object-cover animate-bg-pulse z-0"
+								/>
+							</div>
 						) : (
 							<>
 								<div className="absolute left-0 top-0 w-full h-full p-4 opacity-75 z-10">

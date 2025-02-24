@@ -1,3 +1,4 @@
+import {useNavigate} from '@remix-run/react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {toast} from 'sonner'
 import {type z} from 'zod'
@@ -11,45 +12,51 @@ export type ParseTextMatch = z.infer<
 >['matches'][number]
 
 interface CreateEnrichedGuestScannerProps {
-	onMatches: (matches: ParseTextMatch[]) => void
+	eventId: string
+	open: boolean
+	setOpen: (open: boolean) => void
 }
 
 export function CreateEnrichedGuestScanner({
-	onMatches,
+	eventId,
+	open,
+	setOpen,
 }: CreateEnrichedGuestScannerProps) {
 	const createEnrichedGuestFetcher =
 		useAsyncFetcher<typeof createEnrichedGuestAction>()
 	const csrfToken = useAuthenticityToken()
+	const navigate = useNavigate()
 
-	async function parseText(text: string) {
+	async function createEnrichedGuest(text: string) {
 		if (createEnrichedGuestFetcher.state === 'idle') {
-			const extractPromise = new Promise<string>(async (res, rej) => {
+			const extractPromise = new Promise<string | null>(async (res, rej) => {
 				const data = await createEnrichedGuestFetcher.submit(
 					{text, csrf: csrfToken},
-					{method: 'POST', action: '/api/contacts/extract-fields'},
+					{method: 'POST', action: '/api/guests/enrich-create'},
 				)
 				if (data && data.status === 'success') {
-					// TODO
+					res(data.guestId)
 				}
-				rej('Something went wrong, please try again')
+				rej(null)
 			}).catch()
+
 			toast.promise(extractPromise, {
 				loading: 'Enriching data...',
-				success: msg => {
-					return msg
-				},
-				error: msg => {
-					return msg
-				},
+				success: 'Enriched guest profile created',
+				error: 'Something went wrong, please try again',
 			})
-			await extractPromise
+			const guestId = await extractPromise
+			if (guestId) navigate(`/events/${eventId}/guests/${guestId}`)
 		}
 	}
 
 	return (
 		<OCRTextScanner
-			description="Scan any text document to enrich guest profile from"
-			onResult={parseText}
+			open={open}
+			setOpen={setOpen}
+			description="Scan any text document to create enriched guest profile"
+			onResult={createEnrichedGuest}
+			hideButton={true}
 		/>
 	)
 }

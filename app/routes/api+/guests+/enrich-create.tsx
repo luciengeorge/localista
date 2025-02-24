@@ -24,5 +24,11 @@ export async function action({request}: ActionFunctionArgs) {
 
 	const {text} = submission.value
 
-	// TODO get enriched data & create guest profile
+	// TODO enrich text data and creat guest profile (and contact if needed)
+
+	return await getData({
+		status: 'success',
+		result: submission.reply(),
+		guestId: 'testId',
+	})
 }

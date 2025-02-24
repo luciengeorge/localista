@@ -39,14 +39,15 @@ import {safeRedirect} from 'remix-utils/safe-redirect'
 import {z} from 'zod'
 import {AddContactsSchema} from '~/components/contacts_bulk_actions'
 import {CountAsync} from '~/components/count_async'
+import {CreateEnrichedGuestScanner} from '~/components/create_enriched_guest_scanner'
 import {CRMViewSelect} from '~/components/crm_view_select'
 import {EventFloatingMenu} from '~/components/event_floating_menu'
 import {GuestCard} from '~/components/guest_card'
 import {GuestCheckInScanner} from '~/components/guest_checkin_scanner'
 import {GuestsBulkActions} from '~/components/guests_bulk_actions'
 import {GuestsTable} from '~/components/guests_table'
-import {GridIcon} from '~/components/icons/grid_icon'
 import {PlusIcon} from '~/components/icons/plus_icon'
+import {ScanIcon} from '~/components/icons/scan_icon'
 import {
 	HUBSPOT_PROVIDER_NAME,
 	SALESFORCE_PROVIDER_NAME,
@@ -496,6 +497,7 @@ export default function Guests() {
 	)
 	const [crmView, setCrmView] = useState(loaderData.crmView)
 	const [qrScannerOpen, setQrScannerOpen] = useState(false)
+	const [createEnrichedOpen, setCreateEnrichedOpen] = useState(false)
 	const [selectedGuestIds, setSelectedGuestIds] = useState<string[]>([])
 	const csrfToken = useAuthenticityToken()
 
@@ -712,25 +714,31 @@ export default function Guests() {
 							/>
 						</>
 					) : (
-						<></>
+						<CreateEnrichedGuestScanner
+							eventId={event.id}
+							open={createEnrichedOpen}
+							setOpen={setCreateEnrichedOpen}
+						/>
 					)}
 				</div>
 				<div className="flex items-center gap-x-2">
 					<Button
 						type="button"
 						variant="default"
-						onClick={() => null}
+						onClick={() => setCreateEnrichedOpen(true)}
 						className="w-fit"
 						size="sm"
+						tooltipText="Add a guest through our AI powered scan & enrich tool"
 					>
-						<GridIcon className="size-5" />
-						Scan Badge
+						<ScanIcon className="size-5" />
+						Scan
 					</Button>
 					<Link
 						to={`/events/${event.id}/guests/new`}
 						variant="default"
 						className="w-fit"
 						size="sm"
+						tooltipText="Add a new guest manually"
 					>
 						<PlusIcon className="size-5" />
 						Quick Add
