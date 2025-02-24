@@ -482,7 +482,6 @@ export default function Guests() {
 		function (guestId: string | null, speedCheckinEnabled: boolean) {
 			const guestIdRegexp = /^c[0-9a-zA-Z]{24}$/ // ? Prisma cuid() regexp
 
-			console.log(speedCheckinEnabled)
 			if (
 				guestId &&
 				guestIdRegexp.test(guestId) &&
