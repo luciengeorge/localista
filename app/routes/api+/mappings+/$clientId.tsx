@@ -1,23 +1,75 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {PrismaClientKnownRequestError} from '@prisma/client/runtime/library'
 import {
-	redirect,
 	type ActionFunctionArgs,
-	type LoaderFunctionArgs,
 } from '@remix-run/node'
-import {SDKError} from '@unified-api/typescript-sdk/sdk/models/errors/sdkerror'
 import {sendAppsignalError} from '~/utils/appsignal.server'
-import {requireUser} from '~/utils/auth.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server.ts'
 import {prisma} from '~/utils/db.server.ts'
 import {validatePostRequest} from '~/utils/forms.server'
-import {unified} from '~/utils/unified.server'
 
 export async function action({params, request}: ActionFunctionArgs) {
-	invariantResponse(params.clientId, 'clientId should be defined');
+	try {
+		invariantResponse(params.clientId, 'clientId should be defined');
 
-	const formData = await validatePostRequest(request);
-	console.log(Object.fromEntries([...formData.entries()]));
-	return redirect('/settings/integrations');
+		const formData = await validatePostRequest(request);
+		const formDataAsObject = Object.fromEntries([...formData.entries()]);
+		const dataParsed = Object.keys(formDataAsObject).reduce((acc, item) => {
+			const [indexPart, keyPart] = item.split('.');
+
+			if (indexPart?.match(/\d+/) === null) return acc;
+
+			const index = parseInt(indexPart.match(/\d+/)[0]);
+
+			if (!acc[index]) {
+				acc[index] = { [keyPart]: formDataAsObject[item]};
+				return acc;
+			} 
+
+			acc[index][keyPart] = formDataAsObject[item];
+			return acc;
+			}, [])
+
+			if (dataParsed.length) {
+				await prisma.$transaction(tx => {
+					return Promise.all(dataParsed.map((item) => {
+						return tx.crmFieldsMapped.upsert({
+							where: {id: item.id || ''},
+							update: {
+								...item,
+								provider: item.provider.toUpperCase()
+							},
+							create: {
+								...item,
+								provider: item.provider.toUpperCase(),
+							},
+						});
+					}))
+				})
+			}
+			return redirectWithToast('/settings/integrations', {
+				status: 'success',
+				title: 'Success',
+				description: 'Mapping done !',
+			});
+	} catch (error: Error | Response | unknown) {
+		let message = 'Oups.. Something wrong happened try again or contact us';
+
+		if (error instanceof Response) {
+			if (error.status >= 500) sendAppsignalError(error);
+
+			message = process.env.NODE_ENV === 'development' ? '' : message;
+		}
+
+		if (error instanceof Error) {
+			sendAppsignalError(error);
+			message = process.env.NODE_ENV === 'development' ? error.message : message;
+		}
+
+		return redirectWithToast('/settings/integrations', {
+			status: 'error',
+			title: 'Error',
+			description: message,
+		})
+	}
 }
 
