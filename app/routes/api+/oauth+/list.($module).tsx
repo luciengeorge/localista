@@ -135,7 +135,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			)
 		}
 
-		sendAppsignalError(error, request);
+		sendAppsignalError(error, request)
 		return data(
 			{
 				status: 'error',
