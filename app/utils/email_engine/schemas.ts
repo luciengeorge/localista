@@ -1,5 +1,4 @@
 import {EmailAccountType} from '@prisma/client'
-import {parse} from 'date-fns'
 import {z} from 'zod'
 
 export const AuthenticationFormLinkSchema = z.object({
@@ -109,40 +108,39 @@ export const EmailParticipantSchema = z.object({
 })
 
 const MessageSentWebhookSchema = z.object({
+	serviceUrl: z.string().url(),
 	account: z.string(),
 	event: z.literal('messageSent'),
 	date: z.string().datetime(),
 	data: z.object({
 		messageId: z.string(),
-		response: z.string(),
-		envelope: z.object({
-			from: z.string(),
-			to: z.array(z.string()),
-		}),
+		originalMessageId: z.string(),
+		queueId: z.string(),
+	}),
+	_route: z.object({
+		id: z.string(),
 	}),
 })
 
 export const NewMessageWebhookSchema = z.object({
 	serviceUrl: z.string().url(),
 	account: z.string(),
+	date: z.string().datetime(),
 	path: z.string(),
-	specialUse: z.string(),
 	event: z.literal('messageNew'),
 	data: z.object({
 		id: z.string(),
-		uid: z.number(),
-		path: z.string(),
 		emailId: z.string(),
 		threadId: z.string(),
 		date: z.string().datetime(),
 		flags: z.array(z.string()),
 		labels: z.array(z.string()),
-		unseen: z.boolean(),
+		category: z.string(),
 		size: z.number(),
 		subject: z.string().optional(),
 		from: EmailParticipantSchema,
-		replyTo: z.array(EmailParticipantSchema),
-		sender: EmailParticipantSchema,
+		replyTo: z.array(EmailParticipantSchema).optional(),
+		sender: EmailParticipantSchema.optional(),
 		to: z.array(EmailParticipantSchema),
 		cc: z.array(EmailParticipantSchema).optional(),
 		bcc: z.array(EmailParticipantSchema).optional(),
@@ -160,50 +158,9 @@ export const NewMessageWebhookSchema = z.object({
 			hasMore: z.boolean(),
 			webSafe: z.boolean(),
 		}),
-		specialUse: z.string(),
+		preview: z.string().optional(),
 		messageSpecialUse: z.string(),
 		seemsLikeNew: z.boolean(),
-		summary: z
-			.object({
-				id: z.string(),
-				tokens: z.number(),
-				model: z.string(),
-				sentiment: z.string(),
-				summary: z.string(),
-				shouldReply: z.boolean(),
-				events: z.array(
-					z.object({
-						description: z.string(),
-						location: z.string(),
-						startTime: z
-							.string()
-							.optional()
-							.refine(value => {
-								if (!value) {
-									return value
-								}
-								try {
-									return parse(value, 'yyyy-MM-dd HH:mm:ss', new Date())
-								} catch {
-									return value
-								}
-							}),
-						type: z.string(),
-					}),
-				),
-				actions: z.array(
-					z.object({
-						description: z.string(),
-					}),
-				),
-			})
-			.optional(),
-		riskAssessment: z
-			.object({
-				risk: z.number(),
-				assessment: z.string(),
-			})
-			.optional(),
 	}),
 	_route: z.object({
 		id: z.string(),
@@ -219,7 +176,7 @@ export const MessageUpdatedWebhookSchema = z.object({
 	event: z.literal('messageUpdated'),
 	data: z.object({
 		id: z.string(),
-		uid: z.number(),
+		threadId: z.string(),
 		changes: z.object({
 			flags: z.object({
 				added: z.array(z.string()),
@@ -316,18 +273,30 @@ export const MessageSearchSchema = z.object({
 
 export const MessageDetailsSchema = z.object({
 	id: z.string(),
-	uid: z.number(),
-	path: z.string(),
 	emailId: z.string(),
 	threadId: z.string(),
 	date: z.string().datetime(),
 	flags: z.array(z.string()),
 	labels: z.array(z.string()),
 	size: z.number(),
+	subject: z.string().optional(),
 	from: EmailParticipantSchema,
-	replyTo: z.array(EmailParticipantSchema),
-	sender: EmailParticipantSchema,
+	replyTo: z.array(EmailParticipantSchema).optional(),
+	sender: EmailParticipantSchema.optional(),
 	to: z.array(EmailParticipantSchema),
+	attachments: z
+		.array(
+			z.object({
+				id: z.string(),
+				contentType: z.string(),
+				encodedSize: z.number(),
+				embedded: z.boolean(),
+				inline: z.boolean(),
+				filename: z.string(),
+				contentId: z.string(),
+			}),
+		)
+		.optional(),
 	messageId: z.string(),
 	headers: z.record(z.string(), z.any()),
 	text: z.object({
@@ -337,7 +306,7 @@ export const MessageDetailsSchema = z.object({
 			html: z.number().int().nonnegative().optional(),
 		}),
 	}),
-	specialUse: z.string().optional(),
+	preview: z.string().optional(),
 	messageSpecialUse: z.string().optional(),
 })
 

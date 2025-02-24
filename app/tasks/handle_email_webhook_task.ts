@@ -1,4 +1,4 @@
-import {task} from '@trigger.dev/sdk/v3'
+import {logger, task} from '@trigger.dev/sdk/v3'
 import {setAppsignalError} from '~/utils/appsignal.server'
 import {EmailEngineWebhookSchema} from '~/utils/email_engine/schemas'
 import {handleMessageBouncedWebhookTask} from './handle_message_bounced_webhook_task'
@@ -14,6 +14,7 @@ export const handleEmailWebhookTask = task({
 	id: 'handle-email-webhook',
 	run: async ({data}: any) => {
 		const result = EmailEngineWebhookSchema.safeParse(data)
+		logger.log(data.event)
 		if (!result.success) {
 			setAppsignalError(result.error)
 			return
