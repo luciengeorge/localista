@@ -132,9 +132,9 @@ export async function loader({request}: LoaderFunctionArgs) {
 					],
 				},
 			});
-			return {providerName: connection.providerName, map: response};
+			return response;
 		})
-	)).filter(item => item);
+	)).flat().filter(item => item);
 
 	const connectionsFiltered = connections.filter(
 		connection =>
