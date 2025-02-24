@@ -6,6 +6,7 @@ import {
 	Tick02Icon,
 } from '@hugeicons/react'
 import {
+	EventType,
 	type Address,
 	type Client,
 	type Event,
@@ -49,6 +50,7 @@ type EventProps = Pick<
 	| 'cancelledAt'
 	| 'draft'
 	| 'description'
+	| 'type'
 > & {
 	address: Pick<
 		Address,
@@ -274,7 +276,7 @@ export function EventDetails({
 							bgColor={eventConfig?.bgColor}
 						/>
 					) : null}
-					{mode === 'preview' ? (
+					{mode === 'preview' && event.type === EventType.OWNED ? (
 						<div className="w-full flex flex-col md:flex-row gap-2">
 							<Link
 								to={`/events/p/${event.id}`}

@@ -1,6 +1,7 @@
 import {Outlet, useLoaderData} from '@remix-run/react'
 
 import {invariantResponse} from '@epic-web/invariant'
+import {EventType} from '@prisma/client'
 import {type LoaderFunctionArgs} from '@remix-run/node'
 import {TruncatedText} from '~/components/truncated_text'
 import {Badge} from '~/components/ui/badge'
@@ -17,17 +18,23 @@ type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 
 export const handle = {
 	breadcrumb: ({event}: {event: LoaderReturnType['event']}) => event.title,
-	actions: (data: LoaderReturnType) => [
-		{
-			to: `/events/${data.event.id}/edit`,
-			label: 'edit event',
-			variant: 'default',
-		},
-		{
-			to: `/events/${data.event.id}?share=true`,
-			label: 'share event',
-		},
-	],
+	actions: (data: LoaderReturnType) => {
+		const actions: {to: string; label: string; variant?: string}[] = [
+			{
+				to: `/events/${data.event.id}/edit`,
+				label: 'edit event',
+				variant: 'default',
+			},
+		]
+
+		if (data.event.type === EventType.OWNED)
+			actions.push({
+				to: `/events/${data.event.id}?share=true`,
+				label: 'share event',
+			})
+
+		return actions
+	},
 }
 
 export async function loader({request, params}: LoaderFunctionArgs) {

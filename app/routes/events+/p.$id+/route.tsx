@@ -1,4 +1,5 @@
 import {invariantResponse} from '@epic-web/invariant'
+import {EventType} from '@prisma/client'
 import {type LoaderFunctionArgs} from '@remix-run/node'
 import {Link, Outlet, useLoaderData} from '@remix-run/react'
 import {Logo} from '~/components/icons/logo'
@@ -14,6 +15,7 @@ export async function loader({params}: LoaderFunctionArgs) {
 	const event = await prisma.event.findUnique({
 		where: {id},
 		select: {
+			type: true,
 			eventConfig: {
 				select: {
 					bgColor: true,
@@ -22,6 +24,10 @@ export async function loader({params}: LoaderFunctionArgs) {
 		},
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
+
+	invariantResponse(event.type === EventType.OWNED, 'No event pages found', {
+		status: 404,
+	})
 
 	return {
 		eventConfig: event.eventConfig,
