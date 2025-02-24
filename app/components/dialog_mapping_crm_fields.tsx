@@ -55,8 +55,14 @@ export function DialogMappingCrmFields({ providerName }: { providerName: typeof 
 		setMap(newMap);
 	};
 	const onDeleteMapp = (index: number) => {
-		//keysMapped.current.get('from')?.delete(newMap[index].from);
-		//keysMapped.current.get('to')?.delete(newMap[index].to);
+		const newMap = [...map];
+		
+		keysMapped.current.get('from')?.delete(newMap[index].from);
+		keysMapped.current.get('to')?.delete(newMap[index].to);
+
+		newMap.splice(index, 1);
+
+		setMap(newMap);
 	}
 	const onSelectChange = (typeField: 'from' | 'to', childIndex: number, value: string, oldValue: string) => {
 		const newMap = [...map];
@@ -74,6 +80,7 @@ export function DialogMappingCrmFields({ providerName }: { providerName: typeof 
 		newMap[childIndex][typeField] = value;
 		setMap(newMap);
 	}
+	const [mock, setMock] = useState(['', '']);
 
 	return (
 		<Dialog>
@@ -89,6 +96,7 @@ export function DialogMappingCrmFields({ providerName }: { providerName: typeof 
 				</DialogHeader>
 				<Form method="post" action={`/api/mappings/${connection?.clientId}`}>
 					<ScrollArea className="max-h-[500px]">
+
 						{
 							map.length === 0 ?
 								<div className="text-lg text-muted-foreground flex justify-center items-center h-full">No mapping, start to add mapping.</div>
@@ -96,10 +104,20 @@ export function DialogMappingCrmFields({ providerName }: { providerName: typeof 
 									map.map((item, index) => {
 										return (
 											<fieldset key={index} className="p-2 sm:p-3 md:p-4 lg:p-6 rounded-xl border bg-card text-card-foreground mb-4 flex items-center space-x-2">
-												<Input type="hidden" name={`item[${index}].type`} value={item.type}/>
+											  <Input type="hidden" name={`item[${index}].type`} value={item.type}/>
+												<Select name="wsh" value={mock[0]} onValueChange={v => setMock([v, ''])}>
+													<SelectTrigger>
+														<SelectValue />
+													</SelectTrigger>
+													<SelectContent>
+														<SelectItem value="t">t</SelectItem>
+														<SelectItem value="l">l</SelectItem>
+													</SelectContent>
+												</Select>
+
 												<div className="space-y-2 flex-grow">
 													<Label htmlFor={`source-field-crm-${index}`}>Crm fields</Label>
-													<Select name={`item[${index}].from`} value={item.from} onValueChange={(value) => onSelectChange('from', index, value, item.from)}>
+													<Select name="wsh" value={item.from} onValueChange={(value) => onSelectChange('from', index, value, item.from)}>
 														<SelectTrigger id={`source-field-crm-${index}`}>
 															<SelectValue placeholder="Select CRM field" />
 														</SelectTrigger>
