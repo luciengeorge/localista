@@ -25,15 +25,22 @@ import {
 export function DialogMappingCrmFields({ providerName }: { providerName: typeof SALESFORCE_PROVIDER_NAME | typeof HUBSPOT_PROVIDER_NAME }) {
 	const { customFields, baseFieldNames, connections, crmFieldsMapped } = useLoaderData<LoaderReturnType>();
 
-	const [map, setMap] = useState<Array<{ from: string, type: 'link' | 'add' | 'substract', to: string }>>([]);
+	const [map, setMap] = useState<typeof crmFieldsMapped>([...crmFieldsMapped]);
+	const [itemsOpen, setItemsOpen] = useState<Array<{from: boolean, to: boolean}>>(crmFieldsMapped.map(() => ({from: false, to: false})));
 
 	const keysMapped = useRef<Map<'from' | 'to', Set<string>>>(new Map([['from', new Set()], ['to', new Set()]]));
 
 	const isBtnDisabled = useMemo(() => {
+		if (crmFieldsMapped.length) {
+		if (crmFieldsMapped.length === map.length) {
+				console.log('here');
+				return map.every((field, index) => (field?.from === crmFieldsMapped[index].from) && (field.to === crmFieldsMapped[index].to)) ? false : true
+			}
+		}
 		if (!map.length) return true;
 		if (map.every(obj => obj.from && obj.to) === false) return true;
 		return false;
-	}, [map])
+	}, [map, crmFieldsMapped])
 	const connection = useMemo(() => {
 		return connections.find(connection => connection.providerName === providerName);
 	}, [])
@@ -50,21 +57,30 @@ export function DialogMappingCrmFields({ providerName }: { providerName: typeof 
 
 	const onAddMapping = () => {
 		const newMap = [...map];
+		const newItemsOpen = [...itemsOpen]
 
-		newMap.push({from: '', type: 'link', to: ''})
+		newMap.push({from: '', type: 'link', to: '', provider: providerName, clientId: connection?.clientId})
+		newItemsOpen.push({from: false, to: false});
+
 		setMap(newMap);
+		setItemsOpen(newItemsOpen);
 	};
 	const onDeleteMapp = (index: number) => {
 		const newMap = [...map];
+		const newItemsOpen = [...itemsOpen]
 		
 		keysMapped.current.get('from')?.delete(newMap[index].from);
 		keysMapped.current.get('to')?.delete(newMap[index].to);
 
 		newMap.splice(index, 1);
+		newItemsOpen.splice(index, 1);
 
 		setMap(newMap);
+		setItemsOpen(newItemsOpen);
 	}
 	const onSelectChange = (typeField: 'from' | 'to', childIndex: number, value: string, oldValue: string) => {
+		if (keysMapped.current.get(typeField)?.has(value)) return	
+
 		const newMap = [...map];
 		const setter = keysMapped.current.get(typeField);
 
@@ -80,7 +96,22 @@ export function DialogMappingCrmFields({ providerName }: { providerName: typeof 
 		newMap[childIndex][typeField] = value;
 		setMap(newMap);
 	}
-	const [mock, setMock] = useState(['', '']);
+	const onOpenChange = (value: boolean, index: number, type: 'from' | 'to') => {
+		const newItemsOpen = [...itemsOpen]
+
+		newItemsOpen[index][type] = value;
+
+		setItemsOpen(newItemsOpen);
+	}
+
+	useEffect(() => {
+		if (map.length === 0) return;
+
+		for (const field of map) {
+			keysMapped.current.get('from')?.add(field.from);
+			keysMapped.current.get('to')?.add(field.to);
+		}
+	}, [])
 
 	return (
 		<Dialog>
@@ -105,25 +136,17 @@ export function DialogMappingCrmFields({ providerName }: { providerName: typeof 
 										return (
 											<fieldset key={index} className="p-2 sm:p-3 md:p-4 lg:p-6 rounded-xl border bg-card text-card-foreground mb-4 flex items-center space-x-2">
 											  <Input type="hidden" name={`item[${index}].type`} value={item.type}/>
-												<Select name="wsh" value={mock[0]} onValueChange={v => setMock([v, ''])}>
-													<SelectTrigger>
-														<SelectValue />
-													</SelectTrigger>
-													<SelectContent>
-														<SelectItem value="t">t</SelectItem>
-														<SelectItem value="l">l</SelectItem>
-													</SelectContent>
-												</Select>
-
+											  <Input type="hidden" name={`item[${index}].provider`} value={item.provider}/>
+											  <Input type="hidden" name={`item[${index}].clientId`} value={item.clientId}/>
 												<div className="space-y-2 flex-grow">
 													<Label htmlFor={`source-field-crm-${index}`}>Crm fields</Label>
-													<Select name="wsh" value={item.from} onValueChange={(value) => onSelectChange('from', index, value, item.from)}>
+													<Select name={`item[${index}].from`} value={item.from} open={itemsOpen[index].from} onOpenChange={(value) => onOpenChange(value, index, 'from')} onValueChange={(value) => onSelectChange('from', index, value, item.from)}>
 														<SelectTrigger id={`source-field-crm-${index}`}>
 															<SelectValue placeholder="Select CRM field" />
 														</SelectTrigger>
 														<SelectContent>
 															{
-																fromFields.map(field => <SelectItem key={field} value={field} disabled={keysMapped.current.get('from')?.has(field)}>{field}</SelectItem>)
+																fromFields.map(field => <SelectItem key={field} value={field} className={{'opacity-50': keysMapped.current.get('from')?.has(field), 'hover:pointer-events-none': keysMapped.current.get('from')?.has(field)}}>{field}</SelectItem>)
 															}
 														</SelectContent>
 													</Select>
@@ -131,13 +154,13 @@ export function DialogMappingCrmFields({ providerName }: { providerName: typeof 
 												<span>→</span>
 												<div className="space-y-2 flex-grow">
 													<Label htmlFor={`source-field-localista-${index}`}>Localista fields</Label>
-													<Select name={`item[${index}].to`} value={item.to} onValueChange={(value) => onSelectChange('to', index, value, item.to)}>
+													<Select name={`item[${index}].to`} value={item.to} open={itemsOpen[index].to} onOpenChange={(value) => onOpenChange(value, index, 'to')} onValueChange={(value) => onSelectChange('to', index, value, item.to)}>
 														<SelectTrigger id={`source-field-localista-${index}`}>
 															<SelectValue placeholder="Select Localista field" />
 														</SelectTrigger>
 														<SelectContent>
 															{
-																toFields.map(field => <SelectItem key={field} value={field} disabled={keysMapped.current.get('to')?.has(field)}>{field}</SelectItem>)
+																toFields.map(field => <SelectItem key={field} value={field} className={{'opacity-50': keysMapped.current.get('to')?.has(field), 'hover:pointer-events-none': keysMapped.current.get('to')?.has(field)}}>{field}</SelectItem>)
 															}
 														</SelectContent>
 													</Select>
