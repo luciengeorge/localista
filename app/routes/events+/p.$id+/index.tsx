@@ -168,6 +168,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			externalLandingPageUrl: true,
 			externalRsvpUrl: true,
 			draft: true,
+			type: true,
 			cancelledAt: true,
 			user: {
 				select: {
