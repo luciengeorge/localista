@@ -14,7 +14,6 @@ import {Button} from './ui/button'
 import {ScrollArea} from './ui/scroll-area'
 import {Skeleton} from './ui/skeleton'
 import {TabsContent} from './ui/tabs'
-import {Tooltip, TooltipContent, TooltipTrigger} from './ui/tooltip'
 
 type MiniGuestFormData = Awaited<ReturnType<typeof guestViewLoader>>['data']
 type CoreField = MiniGuestFormData['coreFields'][number]
@@ -152,21 +151,15 @@ export function MiniGuestForm({
 			key={miniGuestFormId}
 			className="flex flex-col outline-none mt-0 !h-[0px] data-[state=active]:grow"
 		>
-			<div className="flex justify-end items-center gap-x-2">
-				<Tooltip>
-					<TooltipTrigger asChild>
-						<Button
-							type="button"
-							variant="ghost"
-							size="icon"
-							onClick={() => setDetailsTab(title + '-edit')}
-						>
-							<PencilEdit02Icon className="size-4" />
-						</Button>
-					</TooltipTrigger>
-					<TooltipContent>Edit your event form</TooltipContent>
-				</Tooltip>
-			</div>
+			<Button
+				type="button"
+				variant="ghost"
+				size="icon"
+				onClick={() => setDetailsTab(title + '-edit')}
+				tooltipText="Edit your event form"
+			>
+				<PencilEdit02Icon className="size-4" />
+			</Button>
 			<ScrollArea>
 				{showRating ? (
 					<RatingInput

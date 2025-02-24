@@ -27,7 +27,7 @@ import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {z} from 'zod'
 import {ConfirmDialog} from '~/components/confirm_dialog'
 import {EventFloatingMenu} from '~/components/event_floating_menu'
-import {GuestQRScanner} from '~/components/guest_qr_scanner'
+import {GuestCheckInScanner} from '~/components/guest_checkin_scanner'
 import {SearchForm} from '~/components/search_form'
 import {Button} from '~/components/ui/button'
 import {Card, CardContent, CardHeader, CardTitle} from '~/components/ui/card'
@@ -694,7 +694,7 @@ export default function SessionRoute() {
 					</TabsContent>
 				</ScrollArea>
 			</Tabs>
-			<GuestQRScanner
+			<GuestCheckInScanner
 				open={qrScannerOpen}
 				close={() => setQrScannerOpen(false)}
 				onScan={processGuestIdScan}

@@ -35,11 +35,11 @@ import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
-import {ContactCustomFieldFieldset} from '~/components/contact_custom_field_fieldset'
 import {
-	ContactTextScanner,
+	ContactAutofillScanner,
 	type ParseTextMatch,
-} from '~/components/contact_text_scanner'
+} from '~/components/contact_autofill_scanner'
+import {ContactCustomFieldFieldset} from '~/components/contact_custom_field_fieldset'
 import {ErrorList, Field, TextareaField} from '~/components/forms'
 import {GuestPlusOneForm} from '~/components/guest_plus_one_form'
 import {InputErrorWrapper} from '~/components/input_error_wrapper'
@@ -655,7 +655,7 @@ export function ContactForm({
 					</div>
 				)} */}
 				{guestId ? <GuestPlusOneForm guestId={guestId} /> : null}
-				<ContactTextScanner onMatches={populateFormFromMatches} />
+				<ContactAutofillScanner onMatches={populateFormFromMatches} />
 				{fieldsAutoFilledCount > 0 ? (
 					<p className="text-sm">
 						<span className="text-success">

@@ -15,7 +15,7 @@ import {prisma} from '~/utils/db.server.ts'
 import {getReferrerRoute} from '~/utils/misc.tsx'
 
 import {convert} from 'html-to-text'
-import {H1} from '~/components/ui/heading'
+import {H2} from '~/components/ui/heading'
 import {getClientTimezone} from '~/utils/ip.server'
 
 export {action}
@@ -146,7 +146,7 @@ export default function EditEvent() {
 
 	return (
 		<div className="max-w-screen-2xl mx-auto">
-			<H1>Edit your event details</H1>
+			<H2>Edit your event details</H2>
 			<EventForm
 				event={event}
 				localTimezone={localTimezone}

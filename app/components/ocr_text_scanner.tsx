@@ -1,14 +1,13 @@
 import {Camera01Icon} from '@hugeicons/react'
 import {ScanLineIcon} from 'lucide-react'
 import {parseAsBoolean, useQueryState} from 'nuqs'
-import pluralize from 'pluralize'
 import {useCallback, useEffect, useRef, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {toast} from 'sonner'
 import {type z} from 'zod'
 import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
-import {type action as parseContactTextAction} from '~/routes/api+/contacts+/parse_text'
-import {type AiParseTextSchema} from '~/utils/anthropic.server'
+import {type action as extractTextAction} from '~/routes/api+/_util+/extract-text'
+import {type AIExtractFieldsSchema} from '~/utils/anthropic.server'
 import {getDeviceMediaStream} from '~/utils/media'
 import {ScannerFrameIcon} from './icons/scanner_frame_icon'
 import {Spinner} from './spinner'
@@ -21,17 +20,22 @@ import {
 	DrawerHeader,
 	DrawerTitle,
 } from './ui/drawer'
-import {Tooltip, TooltipContent, TooltipTrigger} from './ui/tooltip'
 
 export type ParseTextMatch = z.infer<
-	typeof AiParseTextSchema
+	typeof AIExtractFieldsSchema
 >['matches'][number]
 
-export function ContactTextScanner({
-	onMatches,
-}: {
-	onMatches: (matches: ParseTextMatch[]) => void
-}) {
+interface OCRTextScannerProps {
+	onResult: (text: string) => void
+	title?: string
+	description?: string
+}
+
+export function OCRTextScanner({
+	onResult,
+	title,
+	description,
+}: OCRTextScannerProps) {
 	const stream = useRef<MediaStream | null>(null)
 	const videoEl = useRef<HTMLVideoElement | null>(null)
 	const fullResVideoEl = useRef<HTMLVideoElement | null>(null)
@@ -46,37 +50,33 @@ export function ContactTextScanner({
 			stream.current.getTracks().forEach(track => track.stop())
 	}
 
-	const aiParseTextFetcher = useAsyncFetcher<typeof parseContactTextAction>()
+	const extractTextFetcher = useAsyncFetcher<typeof extractTextAction>()
 	const csrfToken = useAuthenticityToken()
 
 	async function parseText() {
 		setScanning(true)
-		if (aiParseTextFetcher.state === 'idle') {
+		if (extractTextFetcher.state === 'idle') {
 			const parsePromise = new Promise<string>(async (res, rej) => {
-				const data = await aiParseTextFetcher.submit(
+				const data = await extractTextFetcher.submit(
 					{base64ImageString: imageUrl, csrf: csrfToken},
-					{method: 'POST', action: '/api/contacts/parse_text'},
+					{method: 'POST', action: '/api/extract-text'},
 				)
 				if (data && data.status === 'success') {
-					if (data.textQuality === 'good') {
-						onMatches(data.matches)
+					if (data.text) {
+						onResult(data.text)
 						setImageUrl('')
 						setOpen(false)
-						res(
-							`Document scanned successfully, ${data.matches.length} ${pluralize('field', data.matches.length)} auto filled`,
-						)
+						res('Text scanned successfully')
 					} else {
 						setImageUrl('')
-						rej(
-							'Insufficient image quality for document scan, please try again',
-						)
+						rej('Insufficient image quality for text scan, please try again')
 					}
 				}
 				setImageUrl('')
 				rej('Something went wrong, please try again')
 			}).catch()
 			toast.promise(parsePromise, {
-				loading: 'Scanning...',
+				loading: 'Scanning text...',
 				success: msg => {
 					return msg
 				},
@@ -164,19 +164,15 @@ export function ContactTextScanner({
 
 	return (
 		<>
-			<Tooltip>
-				<TooltipTrigger asChild>
-					<Button
-						type="button"
-						variant="ghost"
-						className="px-0"
-						onClick={() => setOpen(true)}
-					>
-						<ScanLineIcon className="size-8 h-auto aspect-square text-primary" />
-					</Button>
-				</TooltipTrigger>
-				<TooltipContent>Scan a document</TooltipContent>
-			</Tooltip>
+			<Button
+				type="button"
+				variant="ghost"
+				className="px-0"
+				onClick={() => setOpen(true)}
+				tooltipText="Scan a document"
+			>
+				<ScanLineIcon className="size-8 h-auto aspect-square text-primary" />
+			</Button>
 			<Drawer
 				open={open}
 				onOpenChange={open => {
@@ -187,9 +183,9 @@ export function ContactTextScanner({
 			>
 				<DrawerContent className="flex flex-col bg-white" forceMount>
 					<DrawerHeader className="flex flex-col justify-center items-center gap-x-2">
-						<DrawerTitle>Document Scanner</DrawerTitle>
+						<DrawerTitle>{title ?? 'Document Scanner'}</DrawerTitle>
 						<DrawerDescription>
-							Scan any text document to prefill contact information from
+							{description ?? 'Scan any document to extract text'}
 						</DrawerDescription>
 					</DrawerHeader>
 					<div

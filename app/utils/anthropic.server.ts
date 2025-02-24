@@ -9,7 +9,7 @@ export const ParseCsvSchema = z.object({
 	matches: z.record(z.string(), z.string()),
 })
 
-export const AiParseTextSchema = z.object({
+export const AIExtractFieldsSchema = z.object({
 	matches: z.array(
 		z.object({
 			value: z.string(),
@@ -263,7 +263,7 @@ export async function parseText(
 	const content = response.content[0]
 	if (content.type === 'text') {
 		const text = content.text
-		const result = AiParseTextSchema.safeParse(JSON.parse(text))
+		const result = AIExtractFieldsSchema.safeParse(JSON.parse(text))
 		if (result.success) {
 			return result.data
 		} else {

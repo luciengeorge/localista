@@ -5,11 +5,10 @@ import {parseText} from '~/utils/anthropic.server'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
-import {extractTextFromBase64Image} from '~/utils/google_document_ai.server'
 import {getData} from '~/utils/response.server'
 
-const ParseTextActionSchema = z.object({
-	base64ImageString: z.string(),
+const ExtractFieldsSchema = z.object({
+	text: z.string(),
 })
 
 export async function action({request}: ActionFunctionArgs) {
@@ -18,7 +17,7 @@ export async function action({request}: ActionFunctionArgs) {
 	} = await requireUser(request)
 	const formData = await validatePostRequest(request)
 
-	const submission = parseWithZod(formData, {schema: ParseTextActionSchema})
+	const submission = parseWithZod(formData, {schema: ExtractFieldsSchema})
 
 	if (submission.status !== 'success') {
 		return getData({
@@ -28,9 +27,7 @@ export async function action({request}: ActionFunctionArgs) {
 		})
 	}
 
-	const {base64ImageString} = submission.value
-
-	const text = await extractTextFromBase64Image(base64ImageString)
+	const {text} = submission.value
 
 	let data = null
 	if (text) {

@@ -13,7 +13,7 @@ import {
 import {Label} from './ui/label'
 import {Switch} from './ui/switch'
 
-export function GuestQRScanner({
+export function GuestCheckInScanner({
 	open,
 	close,
 	onScan,
@@ -84,7 +84,7 @@ export function GuestQRScanner({
 				qrScanner.current = newScanner
 			}
 		},
-		[disconnectQrScanner, id, onScan, speedCheckinEnabled, close, isScanning],
+		[disconnectQrScanner, id, onScan, close, isScanning],
 	)
 
 	useEffect(() => {

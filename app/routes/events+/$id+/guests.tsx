@@ -42,7 +42,7 @@ import {CountAsync} from '~/components/count_async'
 import {CRMViewSelect} from '~/components/crm_view_select'
 import {EventFloatingMenu} from '~/components/event_floating_menu'
 import {GuestCard} from '~/components/guest_card'
-import {GuestQRScanner} from '~/components/guest_qr_scanner'
+import {GuestCheckInScanner} from '~/components/guest_checkin_scanner'
 import {GuestsBulkActions} from '~/components/guests_bulk_actions'
 import {GuestsTable} from '~/components/guests_table'
 import {GridIcon} from '~/components/icons/grid_icon'
@@ -476,18 +476,11 @@ export default function Guests() {
 
 	const [query] = useQueryState('q')
 	const [redirectTo] = useQueryState('redirectTo')
-	const [currentTab, setCurrentTab] = useQueryState('tab')
-
-	useEffect(() => {
-		if (!currentTab) {
-			setCurrentTab(
-				ownedEvent
-					? TabsSchema.Values.invited
-					: TabsSchema.Values.recentlyScanned,
-			)
-		}
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [])
+	const [currentTab, setCurrentTab] = useQueryState('tab', {
+		defaultValue: ownedEvent
+			? TabsSchema.Values.invited
+			: TabsSchema.Values.recentlyScanned,
+	})
 
 	const searchParams = new URLSearchParams({
 		redirectTo: `/events/${event.id}/guests`,
@@ -512,8 +505,6 @@ export default function Guests() {
 	const processGuestIdScan = useCallback(
 		function (guestId: string | null, speedCheckinEnabled: boolean) {
 			const guestIdRegexp = /^c[0-9a-zA-Z]{24}$/ // ? Prisma cuid() regexp
-
-			console.log(speedCheckinEnabled)
 			if (
 				guestId &&
 				guestIdRegexp.test(guestId) &&
@@ -713,7 +704,7 @@ export default function Guests() {
 									<QrCodeIcon className="w-[32px] h-auto aspect-square text-primary" />
 								</Button>
 							</div>
-							<GuestQRScanner
+							<GuestCheckInScanner
 								open={qrScannerOpen}
 								close={() => setQrScannerOpen(false)}
 								onScan={processGuestIdScan}
