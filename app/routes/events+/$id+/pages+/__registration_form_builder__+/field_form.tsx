@@ -300,7 +300,7 @@ export default function FieldForm({
 										setOpen(false)
 									}}
 								>
-									Add a new field to your CRM
+									Add a new field
 								</button>
 							</p>
 						) : null}
