@@ -41,7 +41,13 @@ export async function fetchContacts({
 			: {}),
 	}
 
-	const search = searchQuery?.split(/\s+/).filter(Boolean).join(' & ')
+	const search = searchQuery
+		?.trim()
+		.replace(/(\s+|\W+)/, ' ')
+		.split(/\s+/)
+		.filter(Boolean)
+		.join(' & ')
+	console.log({search, searchQuery})
 	const where: Prisma.ContactWhereInput = searchQuery
 		? {
 				...baseWhere,
