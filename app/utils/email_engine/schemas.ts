@@ -10,39 +10,56 @@ export const DeleteAccountSchema = z.object({
 	deleted: z.boolean(),
 })
 
-const AccountInfoSchema = z.object({
-	account: z.string(),
-	email: z.string().email(),
-	notifyFrom: z.string().datetime(),
-	path: z.string(),
-	state: z.enum([
-		'init',
-		'syncing',
-		'connecting',
-		'connected',
-		'authenticationError',
-		'connectError',
-		'unset',
-		'disconnected',
-	]),
-	connections: z.number().int().positive().optional(),
-	logs: z.boolean(),
-	smtpStatus: z.string().nullable().optional(),
-	counters: z.object({
-		events: z
+const AccountInfoSchema = z
+	.object({
+		account: z.string(),
+		email: z.string().email(),
+		state: z.enum([
+			'init',
+			'syncing',
+			'connecting',
+			'connected',
+			'authenticationError',
+			'connectError',
+			'unset',
+			'disconnected',
+		]),
+		syncFrom: z.string().datetime().nullable().optional(),
+		lastError: z
 			.object({
-				authenticationSuccess: z.number().int().nonnegative().optional(),
-				mailboxReset: z.number().int().nonnegative().optional(),
-				mailboxNew: z.number().int().nonnegative().optional(),
-				accountInitialized: z.number().int().nonnegative().optional(),
+				response: z.string(),
+				serverResponseCode: z.string(),
+				tokenRequest: z.object({
+					url: z.string(),
+					method: z.string(),
+					grant: z.string(),
+					provider: z.string(),
+					status: z.number(),
+					clientId: z.string(),
+					scopes: z.array(z.string()),
+					response: z.object({
+						error: z.string(),
+						error_description: z.string(),
+					}),
+					userFlag: z.object({
+						message: z.string(),
+						description: z.string(),
+					}),
+				}),
 			})
+			.nullable()
 			.optional(),
-	}),
-	syncFrom: z.string().datetime().nullable().optional(),
-})
+	})
+	.passthrough()
 
 const AccountInfoGmailSchema = AccountInfoSchema.extend({
 	oauth2: z.object({
+		userFlag: z
+			.object({
+				message: z.string(),
+				description: z.string(),
+			})
+			.optional(),
 		provider: z.string(),
 		accessToken: z.string(),
 		refreshToken: z.string(),
@@ -84,6 +101,12 @@ const AccountInfoImapSchema = AccountInfoSchema.extend({
 const AccountInfoOutlookSchema = AccountInfoSchema.extend({
 	type: z.literal(EmailAccountType.outlook),
 	oauth2: z.object({
+		userFlag: z
+			.object({
+				message: z.string(),
+				description: z.string(),
+			})
+			.optional(),
 		provider: z.string(),
 		accessToken: z.string(),
 		refreshToken: z.string(),
@@ -93,6 +116,8 @@ const AccountInfoOutlookSchema = AccountInfoSchema.extend({
 		auth: z.object({
 			user: z.string().email(),
 		}),
+		generated: z.string().datetime(),
+		refreshTokenGenerated: z.string().datetime(),
 	}),
 }).passthrough()
 
@@ -375,6 +400,70 @@ export const TrackClickWebhookSchema = z.object({
 	}),
 })
 
+export const AuthenticationSuccessSchema = z.object({
+	event: z.literal('authenticationSuccess'),
+	serviceUrl: z.string().url(),
+	account: z.string(),
+	date: z.string().datetime(),
+	data: z.object({
+		user: z.string(),
+	}),
+	_route: z.object({
+		id: z.string(),
+	}),
+})
+
+export const AuthenticationErrorSchema = z
+	.object({
+		event: z.literal('authenticationError'),
+	})
+	.passthrough()
+
+export const ConnectErrorSchema = z
+	.object({
+		event: z.literal('connectError'),
+	})
+	.passthrough()
+
+export const AccountAddedSchema = z.object({
+	event: z.literal('accountAdded'),
+	serviceUrl: z.string().url(),
+	account: z.string(),
+	date: z.string().datetime(),
+	data: z.object({
+		account: z.string(),
+	}),
+	_route: z.object({
+		id: z.string(),
+	}),
+})
+
+export const AccountInitializedSchema = z.object({
+	event: z.literal('accountInitialized'),
+	serviceUrl: z.string().url(),
+	account: z.string(),
+	date: z.string().datetime(),
+	data: z.object({
+		initialized: z.boolean(),
+	}),
+	_route: z.object({
+		id: z.string(),
+	}),
+})
+
+export const AccountDeletedSchema = z.object({
+	event: z.literal('accountDeleted'),
+	serviceUrl: z.string().url(),
+	account: z.string(),
+	date: z.string().datetime(),
+	data: z.object({
+		account: z.string(),
+	}),
+	_route: z.object({
+		id: z.string(),
+	}),
+})
+
 export const EmailEngineWebhookSchema = z.discriminatedUnion('event', [
 	NewMessageWebhookSchema,
 	MessageUpdatedWebhookSchema,
@@ -385,4 +474,10 @@ export const EmailEngineWebhookSchema = z.discriminatedUnion('event', [
 	MessageBouncedWebhookSchema,
 	MessageDeliveryErrorWebhookSchema,
 	TrackClickWebhookSchema,
+	AuthenticationSuccessSchema,
+	AuthenticationErrorSchema,
+	ConnectErrorSchema,
+	AccountAddedSchema,
+	AccountInitializedSchema,
+	AccountDeletedSchema,
 ])

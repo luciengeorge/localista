@@ -1,3 +1,5 @@
+import {EmailAccountState, EmailAccountType} from '@prisma/client'
+import {isBefore} from 'date-fns'
 import {type z} from 'zod'
 import {sendAppsignalError} from '../appsignal.server'
 import {
@@ -18,7 +20,11 @@ const REDIRECT_URL =
 		? `https://app.localista.ai/auth/email/callback`
 		: 'http://localhost:3000/auth/email/callback'
 
-export async function generateAuthenticationLink() {
+export async function generateAuthenticationLink({
+	accountId,
+}: {
+	accountId?: string
+} = {}) {
 	try {
 		const response = await fetch(`${BASE_URL}/v1/authentication/form`, {
 			method: 'POST',
@@ -27,7 +33,10 @@ export async function generateAuthenticationLink() {
 				'Content-Type': 'application/json',
 				Accept: 'application/json',
 			},
-			body: JSON.stringify({redirectUrl: REDIRECT_URL}),
+			body: JSON.stringify({
+				redirectUrl: REDIRECT_URL,
+				account: accountId || null,
+			}),
 		})
 
 		if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`)
@@ -55,7 +64,6 @@ export async function fetchAccount(accountId: string) {
 		})
 		const data = await response.json()
 		const result = FullAccountInfoSchema.safeParse(data)
-
 		if (!result.success) throw new Error(JSON.stringify(result.error))
 
 		return result.data
@@ -63,6 +71,35 @@ export async function fetchAccount(accountId: string) {
 		sendAppsignalError(error)
 		return null
 	}
+}
+
+export async function isAccountValid(accountId: string | undefined) {
+	if (!accountId) return false
+
+	const account = await fetchAccount(accountId)
+	if (!account) return false
+	if (
+		account.state === EmailAccountState.authenticationError ||
+		account.state === EmailAccountState.connectError ||
+		account.state === EmailAccountState.disconnected ||
+		account.state === EmailAccountState.unset
+	)
+		return false
+	if (
+		(account.type === EmailAccountType.gmail ||
+			account.type === EmailAccountType.outlook) &&
+		account.oauth2?.expires &&
+		isBefore(new Date(account.oauth2.expires), new Date())
+	)
+		return false
+	if (
+		(account.type === EmailAccountType.gmail ||
+			account.type === EmailAccountType.outlook) &&
+		account.oauth2?.userFlag
+	)
+		return false
+	if (account.lastError) return false
+	return true
 }
 
 export async function sendEmail({

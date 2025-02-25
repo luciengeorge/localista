@@ -36,6 +36,7 @@ import {
 	redirectWithToast,
 } from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
+import {isAccountValid} from '~/utils/email_engine/helpers.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {useIsPending} from '~/utils/misc'
 
@@ -116,6 +117,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 							id: true,
 							email: true,
 							user: {select: {firstName: true, lastName: true}},
+							accountId: true,
 						},
 					},
 				},
@@ -230,8 +232,10 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 				id: true,
 				email: true,
 				user: {select: {firstName: true, lastName: true}},
+				accountId: true,
 			},
 		}))
+	const isEmailAccountValid = await isAccountValid(emailAccount?.accountId)
 
 	return {
 		event,
@@ -239,6 +243,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		user,
 		accessToken,
 		runId,
+		isEmailAccountValid,
 	}
 }
 
@@ -319,7 +324,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 }
 
 export default function Campaign() {
-	const {event, emailAccount, accessToken, runId} =
+	const {event, emailAccount, accessToken, runId, isEmailAccountValid} =
 		useLoaderData<typeof loader>()
 	const {guestId} = useParams()
 	const formAction = '/auth/email'
@@ -336,7 +341,7 @@ export default function Campaign() {
 			<div className="flex items-center justify-between">
 				<H1 className="mb-0">Communication summary</H1>
 				<div className="flex items-center justify-end gap-3">
-					{emailAccount?.email ? (
+					{emailAccount?.email && isEmailAccountValid ? (
 						<LaunchCampaignForm event={event} emailAccount={emailAccount} />
 					) : (
 						<Tooltip>
@@ -349,20 +354,31 @@ export default function Campaign() {
 									/>
 									<Button type="submit" className="w-full" disabled={isPending}>
 										<span className="inline-flex items-center gap-1.5">
-											Connect account <Link01Icon className="size-4" />
+											{emailAccount ? 'Reconnect' : 'Connect'} account{' '}
+											<Link01Icon className="size-4" />
 										</span>
 										<Spinner active={isLoading} />
 									</Button>
 								</Form>
 							</TooltipTrigger>
 							<TooltipContent className="max-w-40 text-center">
-								Connect an email account to launch the campaign
+								{emailAccount ? 'Reconnect' : 'Connect'} an email account to
+								launch the campaign
 							</TooltipContent>
 						</Tooltip>
 					)}
 				</div>
 			</div>
-			{!emailAccount?.email ? (
+			{!emailAccount?.email && !isEmailAccountValid ? (
+				<Alert variant="destructive">
+					<AlertCircleIcon className="size-4" />
+					<AlertTitle>Reconnect your email account</AlertTitle>
+					<AlertDescription>
+						Your email account is no longer valid. Please reconnect it to
+						continue.
+					</AlertDescription>
+				</Alert>
+			) : emailAccount?.email ? (
 				<Alert variant="warning">
 					<AlertCircleIcon className="size-4" />
 					<AlertTitle>No email account connected</AlertTitle>

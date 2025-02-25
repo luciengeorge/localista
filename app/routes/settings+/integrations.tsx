@@ -1,4 +1,4 @@
-import {Mail02Icon} from '@hugeicons/react'
+import {AlertCircleIcon, Mail02Icon} from '@hugeicons/react'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {useLoaderData} from '@remix-run/react'
 import {Connection} from '~/components/connection'
@@ -18,8 +18,10 @@ import {
 	providerNames,
 	SALESFORCE_PROVIDER_NAME,
 } from '~/components/provider_connection_form.tsx'
+import {Alert, AlertDescription, AlertTitle} from '~/components/ui/alert'
 import {requireUser} from '~/utils/auth.server.ts'
 import {prisma} from '~/utils/db.server.ts'
+import {isAccountValid} from '~/utils/email_engine/helpers.server'
 
 export const icons = {
 	instagram: InstagramIcon,
@@ -109,8 +111,24 @@ export async function loader({request}: LoaderFunctionArgs) {
 		where: {
 			userId: user.id,
 		},
-		select: {id: true, state: true},
+		select: {id: true, state: true, accountId: true},
 	})
+	const isEmailAccountValid = await isAccountValid(emailAccount?.accountId)
+	const defaultEmailAccount = await prisma.emailAccount.findFirst({
+		where: {
+			client: {
+				id: client.id,
+			},
+		},
+		select: {
+			accountId: true,
+			email: true,
+		},
+	})
+	const isDefaultEmailAccountValid = await isAccountValid(
+		defaultEmailAccount?.accountId,
+	)
+
 	if (clientWithCustomerIo?.customerIoEnabled) {
 		missingProviders = missingProviders.filter(
 			p => p !== CUSTOMER_IO_PROVIDER_NAME,
@@ -144,6 +162,9 @@ export async function loader({request}: LoaderFunctionArgs) {
 
 	return {
 		clientWithCustomerIo,
+		isEmailAccountValid,
+		isDefaultEmailAccountValid,
+		defaultEmailAccount,
 		connections: [
 			...connectionsFiltered,
 			...(emailAccount?.id
@@ -169,11 +190,26 @@ export async function loader({request}: LoaderFunctionArgs) {
 }
 
 export default function SettingsIndex() {
-	const {connections, missingProviders} = useLoaderData<typeof loader>()
+	const {
+		connections,
+		missingProviders,
+		defaultEmailAccount,
+		isDefaultEmailAccountValid,
+	} = useLoaderData<typeof loader>()
 
 	return (
 		<div className="w-full">
 			<H1>Integrations</H1>
+			{defaultEmailAccount && !isDefaultEmailAccountValid ? (
+				<Alert variant="destructive" className="mb-3">
+					<AlertCircleIcon />
+					<AlertTitle>Default email account is no longer valid</AlertTitle>
+					<AlertDescription>
+						Please ask the owner of the account with email{' '}
+						{defaultEmailAccount.email} to reconnect their account.
+					</AlertDescription>
+				</Alert>
+			) : null}
 			<div className="flex flex-col w-full gap-3">
 				{connections.map(connection => (
 					<Connection key={connection.id} connection={connection} />

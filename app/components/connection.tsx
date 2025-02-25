@@ -1,4 +1,5 @@
 import {CheckmarkBadge01Icon, type HugeiconsProps} from '@hugeicons/react'
+import {useLoaderData} from '@remix-run/react'
 import {useMemo} from 'react'
 import {useSpinDelay} from 'spin-delay'
 import {
@@ -12,23 +13,29 @@ import {
 	AlertDialogTitle,
 	AlertDialogTrigger,
 } from '~/components/ui/alert-dialog'
-import {icons, type LoaderReturnType} from '~/routes/settings+/integrations'
+import {
+	icons,
+	type LoaderReturnType,
+	type loader as integrationsLoader,
+} from '~/routes/settings+/integrations'
 import {cn, useIsPending} from '~/utils/misc'
 import {Form} from './forms'
 import {
+	EMAIL_PROVIDER_NAME,
 	HUBSPOT_PROVIDER_NAME,
+	ProviderConnectionForm,
 	ProviderNameSchema,
 	SALESFORCE_PROVIDER_NAME,
 } from './provider_connection_form'
 import {Spinner} from './spinner'
 import {Button} from './ui/button'
 import {Card, CardContent, CardHeader} from './ui/card'
-
 export function Connection({
 	connection,
 }: {
 	connection: LoaderReturnType['connections'][number]
 }) {
+	const {isEmailAccountValid} = useLoaderData<typeof integrationsLoader>()
 	const providerName = ProviderNameSchema.parse(connection.providerName)
 	const Icon = icons[providerName] as React.ComponentType<
 		| React.SVGProps<SVGSVGElement>
@@ -74,7 +81,12 @@ export function Connection({
 				</div>
 			</CardHeader>
 			<CardContent className="flex items-center justify-end h-full !p-2 sm:!p-6">
-				{isProviderOauth ? (
+				{!isEmailAccountValid && providerName === EMAIL_PROVIDER_NAME ? (
+					<ProviderConnectionForm
+						providerName={providerName}
+						type="Reconnect"
+					/>
+				) : isProviderOauth ? (
 					<AlertDialog>
 						<AlertDialogTrigger asChild>
 							<Button variant="link-destructive">

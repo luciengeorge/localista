@@ -12,7 +12,11 @@ import {
 	redirect,
 } from '@remix-run/node'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
-import {generateAuthenticationLink} from '~/utils/email_engine/helpers.server'
+import {prisma} from '~/utils/db.server'
+import {
+	generateAuthenticationLink,
+	isAccountValid,
+} from '~/utils/email_engine/helpers.server'
 
 export async function loader({request}: LoaderFunctionArgs) {
 	await requireUser(request)
@@ -21,7 +25,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 }
 
 export async function action({request, params}: ActionFunctionArgs) {
-	await requireUser(request)
+	const {user} = await requireUser(request)
 	const providerName = ProviderNameSchema.parse(params.provider)
 	const formData = await request.formData()
 	const rawRedirectTo = formData.get('redirectTo')
@@ -32,7 +36,19 @@ export async function action({request, params}: ActionFunctionArgs) {
 	const redirectToCookie = getRedirectCookieHeader(redirectTo)
 
 	if (providerName === EMAIL_PROVIDER_NAME) {
-		const authenticationLink = await generateAuthenticationLink()
+		const emailAccount = await prisma.emailAccount.findUnique({
+			where: {
+				userId: user.id,
+			},
+			select: {
+				accountId: true,
+			},
+		})
+		const isValidEmailAccount = await isAccountValid(emailAccount?.accountId)
+		const authenticationLink =
+			emailAccount?.accountId && !isValidEmailAccount
+				? await generateAuthenticationLink({accountId: emailAccount.accountId})
+				: await generateAuthenticationLink()
 		if (!authenticationLink.url) {
 			throw await redirectWithToast('/settings/integrations', {
 				title: 'Error',

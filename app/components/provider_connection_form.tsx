@@ -34,7 +34,7 @@ export function ProviderConnectionForm({
 	type,
 	providerName,
 }: {
-	type: 'Connect' | 'Login' | 'Signup'
+	type: 'Connect' | 'Login' | 'Signup' | 'Reconnect'
 	providerName: ProviderName
 }) {
 	const formAction = `/auth/${providerName}`

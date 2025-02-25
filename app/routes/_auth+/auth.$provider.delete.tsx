@@ -47,6 +47,31 @@ export async function action({request, params}: ActionFunctionArgs) {
 							description: `Error disconnecting from ${providerName}`,
 						})
 					})
+				const defaultEmailAccount = await prisma.client.findUnique({
+					where: {
+						id: client.id,
+					},
+					select: {
+						defaultEmailAccountId: true,
+					},
+				})
+				if (!defaultEmailAccount?.defaultEmailAccountId) {
+					const emailAccount = await prisma.emailAccount.findFirst({
+						where: {
+							user: {
+								clientId: client.id,
+							},
+						},
+					})
+					if (emailAccount) {
+						await prisma.client.update({
+							where: {id: client.id},
+							data: {
+								defaultEmailAccountId: emailAccount.id,
+							},
+						})
+					}
+				}
 			}
 			break
 		case ProviderNameSchema.Values.customerio:
