@@ -84,7 +84,7 @@ export function GuestQRScanner({
 				qrScanner.current = newScanner
 			}
 		},
-		[disconnectQrScanner, id, onScan, speedCheckinEnabled, close, isScanning],
+		[disconnectQrScanner, id, onScan, close, isScanning],
 	)
 
 	useEffect(() => {

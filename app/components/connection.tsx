@@ -81,12 +81,7 @@ export function Connection({
 				</div>
 			</CardHeader>
 			<CardContent className="flex items-center justify-end h-full !p-2 sm:!p-6">
-				{!isEmailAccountValid && providerName === EMAIL_PROVIDER_NAME ? (
-					<ProviderConnectionForm
-						providerName={providerName}
-						type="Reconnect"
-					/>
-				) : isProviderOauth ? (
+				{isProviderOauth ? (
 					<AlertDialog>
 						<AlertDialogTrigger asChild>
 							<Button variant="link-destructive">
@@ -116,18 +111,26 @@ export function Connection({
 						</AlertDialogContent>
 					</AlertDialog>
 				) : (
-					<Form
-						method="POST"
-						action={`/auth/${connection.providerName}/delete`}
-					>
-						<Button
-							type="submit"
-							variant="link-destructive"
-							disabled={isPending}
+					<>
+						{!isEmailAccountValid && providerName === EMAIL_PROVIDER_NAME ? (
+							<ProviderConnectionForm
+								providerName={providerName}
+								type="Reconnect"
+							/>
+						) : null}
+						<Form
+							method="POST"
+							action={`/auth/${connection.providerName}/delete`}
 						>
-							Disconnect <Spinner active={isLoading} />
-						</Button>
-					</Form>
+							<Button
+								type="submit"
+								variant="link-destructive"
+								disabled={isPending}
+							>
+								Disconnect <Spinner active={isLoading} />
+							</Button>
+						</Form>
+					</>
 				)}
 			</CardContent>
 		</Card>
