@@ -20,6 +20,7 @@ import {
 } from '~/components/provider_connection_form.tsx'
 import {requireUser} from '~/utils/auth.server.ts'
 import {prisma} from '~/utils/db.server.ts'
+import {isAccountValid} from '~/utils/email_engine/helpers.server'
 
 export const icons = {
 	instagram: InstagramIcon,
@@ -109,8 +110,10 @@ export async function loader({request}: LoaderFunctionArgs) {
 		where: {
 			userId: user.id,
 		},
-		select: {id: true, state: true},
+		select: {id: true, state: true, accountId: true},
 	})
+	const isEmailAccountValid = await isAccountValid(emailAccount?.accountId)
+
 	if (clientWithCustomerIo?.customerIoEnabled) {
 		missingProviders = missingProviders.filter(
 			p => p !== CUSTOMER_IO_PROVIDER_NAME,
@@ -144,6 +147,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 
 	return {
 		clientWithCustomerIo,
+		isEmailAccountValid,
 		connections: [
 			...connectionsFiltered,
 			...(emailAccount?.id

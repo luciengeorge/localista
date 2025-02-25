@@ -83,7 +83,8 @@ export function EmailTemplateFieldset({
 	type: TemplateType
 	templateId?: string
 }) {
-	const {event, emailAccount} = useLoaderData<typeof templateLoader>()
+	const {event, emailAccount, isEmailAccountValid} =
+		useLoaderData<typeof templateLoader>()
 	const csrfToken = useAuthenticityToken()
 	const fetcher = useFetcher<typeof testEmailAction>()
 	const [open, setOpen] = useState(false)
@@ -115,7 +116,10 @@ export function EmailTemplateFieldset({
 	const redirectTo = new URLSearchParams({
 		redirectTo: `/events/${event.id}/communication/email?tab=${type}`,
 	})
-	const settingsPath = ['/settings', redirectTo.toString()].join('?')
+	const integrationsPath = [
+		'/settings/integrations',
+		redirectTo.toString(),
+	].join('?')
 
 	const sendTestEmail = useCallback(() => {
 		const formData = new FormData()
@@ -487,7 +491,7 @@ export function EmailTemplateFieldset({
 						/>
 					</>
 				) : null}
-				{emailAccount?.id ? (
+				{emailAccount?.id && isEmailAccountValid ? (
 					<Button
 						type="button"
 						variant="default"
@@ -504,17 +508,20 @@ export function EmailTemplateFieldset({
 					<Tooltip>
 						<TooltipTrigger asChild>
 							<Link
-								to={settingsPath}
+								to={integrationsPath}
 								className={cn(
 									buttonVariants({variant: 'default'}),
 									'flex gap-3',
 								)}
 							>
-								Connect account <Link01Icon className="size-4" />
+								{!emailAccount ? 'Connect' : 'Reconnect'} account{' '}
+								<Link01Icon className="size-4" />
 							</Link>
 						</TooltipTrigger>
 						<TooltipContent className="max-w-40 text-center">
-							Connect an email account to send test emails
+							{!emailAccount
+								? 'Connect an email account to send test emails'
+								: 'Reconnect your email account'}
 						</TooltipContent>
 					</Tooltip>
 				)}

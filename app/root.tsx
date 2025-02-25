@@ -207,6 +207,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 				.then(res => res)
 		: new Promise<Pick<Client, 'id' | 'name'>[]>(() => [])
 	const honeyProps = honeypot.getInputProps()
+
 	try {
 		const url = new URL(request.url)
 		const path = url.pathname
