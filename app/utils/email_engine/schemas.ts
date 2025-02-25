@@ -27,25 +27,27 @@ const AccountInfoSchema = z
 		syncFrom: z.string().datetime().nullable().optional(),
 		lastError: z
 			.object({
-				response: z.string(),
+				response: z.string().optional(),
 				serverResponseCode: z.string(),
-				tokenRequest: z.object({
-					url: z.string(),
-					method: z.string(),
-					grant: z.string(),
-					provider: z.string(),
-					status: z.number(),
-					clientId: z.string(),
-					scopes: z.array(z.string()),
-					response: z.object({
-						error: z.string(),
-						error_description: z.string(),
-					}),
-					userFlag: z.object({
-						message: z.string(),
-						description: z.string(),
-					}),
-				}),
+				tokenRequest: z
+					.object({
+						url: z.string(),
+						method: z.string(),
+						grant: z.string(),
+						provider: z.string(),
+						status: z.number(),
+						clientId: z.string(),
+						scopes: z.array(z.string()),
+						response: z.object({
+							error: z.string(),
+							error_description: z.string(),
+						}),
+						userFlag: z.object({
+							message: z.string(),
+							description: z.string(),
+						}),
+					})
+					.optional(),
 			})
 			.nullable()
 			.optional(),
