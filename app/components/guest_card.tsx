@@ -83,6 +83,7 @@ export function GuestCard({
 						) : checkedOut ? (
 							<Badge>Checked-Out</Badge>
 						) : null}
+						{guest.contact.crmProvider && <Badge variant="default">{guest.contact.crmProvider.toLowerCase()}</Badge>}
 					</div>
 				</div>
 			</Link>
