@@ -195,15 +195,15 @@ export async function sendEmail({
 }
 
 export async function deleteAccount(providerId: string) {
-	const response = await fetch(`${BASE_URL}/v1/account/${providerId}`, {
-		method: 'DELETE',
-		headers: {
-			Authorization: `Bearer ${process.env.EMAIL_ENGINE_TOKEN}`,
-			'Content-Type': 'application/json',
-			Accept: 'application/json',
-		},
-	})
 	try {
+		const response = await fetch(`${BASE_URL}/v1/account/${providerId}`, {
+			method: 'DELETE',
+			headers: {
+				Authorization: `Bearer ${process.env.EMAIL_ENGINE_TOKEN}`,
+				'Content-Type': 'application/json',
+				Accept: 'application/json',
+			},
+		})
 		const data = await response.json()
 		const result = DeleteAccountSchema.safeParse(data)
 		if (!result.success) throw new Error(JSON.stringify(result.error))
