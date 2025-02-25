@@ -16,31 +16,54 @@ export async function action({params, request}: ActionFunctionArgs) {
 		const dataParsed = Object.keys(formDataAsObject).reduce((acc, item) => {
 			const [indexPart, keyPart] = item.split('.');
 
+			if (keyPart && keyPart === 'delete') {
+				acc.deleted.push(formDataAsObject[item])
+				return acc;
+			}
+
 			if (indexPart?.match(/\d+/) === null) return acc;
 
 			const index = parseInt(indexPart.match(/\d+/)[0]);
 
-			if (!acc[index]) {
-				acc[index] = { [keyPart]: formDataAsObject[item]};
+			if (!acc.items[index]) {
+				acc.items[index] = { [keyPart]: formDataAsObject[item]};
 				return acc;
 			} 
 
-			acc[index][keyPart] = formDataAsObject[item];
+			acc.items[index][keyPart] = formDataAsObject[item];
 			return acc;
-			}, [])
+			}, {deleted: [], items: []})
 
-			if (dataParsed.length) {
+			if (dataParsed.deleted.length) {
+				await prisma.crmFieldsMapped.deleteMany({
+					where: {
+						id: {
+							in: dataParsed.deleted,
+						},
+					},
+				});
+			}
+
+			if (dataParsed.items.length) {
 				await prisma.$transaction(tx => {
-					return Promise.all(dataParsed.map((item) => {
+					return Promise.all(dataParsed.items.map((item) => {
+						if (item.id.length && !item.isDirty) return Promise.resolve(true);
+						
+						delete item.isDirty
+
+						if (!item.id.length) {
+							delete item.id
+						}
+							
 						return tx.crmFieldsMapped.upsert({
 							where: {id: item.id || ''},
 							update: {
 								...item,
-								provider: item.provider.toUpperCase()
+								provider: item.provider
 							},
 							create: {
 								...item,
-								provider: item.provider.toUpperCase(),
+								provider: item.provider,
 							},
 						});
 					}))
