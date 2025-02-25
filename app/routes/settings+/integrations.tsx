@@ -275,6 +275,7 @@ export default function SettingsIndex() {
 		missingProviders,
 		meetingLinks,
 		defaultEmailAccount,
+		crmFieldsMapped,
 		isDefaultEmailAccountValid,
 	} = useLoaderData<typeof loader>()
 
@@ -304,6 +305,7 @@ export default function SettingsIndex() {
 						key={connection.id}
 						connection={connection}
 						meetingLinks={meetingLinks}
+						fieldsMapped={crmFieldsMapped}
 					/>
 				))}
 				{missingProviders.map(providerName => (

@@ -54,6 +54,7 @@ export function Connection({
 }: {
 	connection: LoaderReturnType['connections'][number]
 	meetingLinks: LoaderReturnType['meetingLinks']
+	fieldsMapped: LoaderReturnType['crmFieldsMapped']
 }) {
 	const {isEmailAccountValid} = useLoaderData<typeof integrationsLoader>()
 	const providerName = ProviderNameSchema.parse(connection.providerName)
@@ -68,6 +69,7 @@ export function Connection({
 			connection.providerName === HUBSPOT_PROVIDER_NAME,
 		[connection.providerName],
 	)
+	const connectionHasFieldsMapped = useMemo(() => fieldsMapped.some(field => field?.provider.toLowerCase() === connection.providerName), [connection])
 
 	return (
 		<Card>
