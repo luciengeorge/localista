@@ -1,5 +1,5 @@
 import { useState, useMemo, useRef, useEffect } from 'react'
-import { useLoaderData } from '@remix-run/react'
+import { useLoaderData, useNavigation } from '@remix-run/react'
 import { Settings02Icon, PlusSignIcon } from '@hugeicons/react'
 import { Trash2 } from 'lucide-react'
 import { Form } from './forms'
@@ -12,6 +12,7 @@ import {
 	DialogTrigger,
 } from '~/components/ui/dialog'
 import {Input} from './ui/input.tsx'
+import {Spinner} from './spinner.tsx'
 import { Button } from '~/components/ui/button'
 import { ScrollArea } from '~/components/ui/scroll-area'
 import { Label } from '~/components/ui/label'
@@ -24,28 +25,29 @@ import {
 
 export function DialogMappingCrmFields({ providerName }: { providerName: typeof SALESFORCE_PROVIDER_NAME | typeof HUBSPOT_PROVIDER_NAME }) {
 	const { customFields, baseFieldNames, connections, crmFieldsMapped } = useLoaderData<LoaderReturnType>();
+	const navigation = useNavigation();
 
-	const [map, setMap] = useState<typeof crmFieldsMapped>([...crmFieldsMapped]);
-	const [itemsOpen, setItemsOpen] = useState<Array<{from: boolean, to: boolean}>>(crmFieldsMapped.map(() => ({from: false, to: false})));
+	const [map, setMap] = useState<Array<typeof crmFieldsMapped[0] & {isDirty: boolean, isValid: boolean}>>([]);
+	const [garbage, setGarbage] = useState<Array<typeof crmFieldsMapped[0] & {isDirty: boolean, isValid: boolean}>>([]);
 
 	const keysMapped = useRef<Map<'from' | 'to', Set<string>>>(new Map([['from', new Set()], ['to', new Set()]]));
 
 	const isBtnDisabled = useMemo(() => {
-		if (crmFieldsMapped.length) {
-		if (crmFieldsMapped.length === map.length) {
-				console.log('here');
-				return map.every((field, index) => (field?.from === crmFieldsMapped[index].from) && (field.to === crmFieldsMapped[index].to)) ? false : true
-			}
-		}
-		if (!map.length) return true;
-		if (map.every(obj => obj.from && obj.to) === false) return true;
-		return false;
-	}, [map, crmFieldsMapped])
+		if (navigation.state !== 'idle') return true;
+		if (map.length === 0) return crmFieldsMapped.length ? false : true
+		
+		const hasNewMap = map.findIndex(field => field.id === undefined);
+
+		if (hasNewMap !== -1) return !map.every(field => field.id ? true : field.isDirty && field.isValid)
+		if (garbage.length) return false;
+
+		return !map.some(field => field.isDirty);
+	}, [map, garbage, navigation])
 	const connection = useMemo(() => {
 		return connections.find(connection => connection.providerName === providerName);
 	}, [])
 	const fromFields = useMemo(() => {
-		return ['name', 'test'];
+		return ['name', 'title', 'g'];
 	}, []);
 	const toFields = useMemo(() => {
 		const cf = customFields.find(item => item?.providerName === providerName);
@@ -57,26 +59,23 @@ export function DialogMappingCrmFields({ providerName }: { providerName: typeof 
 
 	const onAddMapping = () => {
 		const newMap = [...map];
-		const newItemsOpen = [...itemsOpen]
 
-		newMap.push({from: '', type: 'link', to: '', provider: providerName, clientId: connection?.clientId})
-		newItemsOpen.push({from: false, to: false});
-
+		newMap.push({from: '', type: 'link', to: '', provider: providerName.toUpperCase(), clientId: connection?.clientId, isDirty: false, isValid: false})
 		setMap(newMap);
-		setItemsOpen(newItemsOpen);
 	};
 	const onDeleteMapp = (index: number) => {
 		const newMap = [...map];
-		const newItemsOpen = [...itemsOpen]
 		
 		keysMapped.current.get('from')?.delete(newMap[index].from);
 		keysMapped.current.get('to')?.delete(newMap[index].to);
 
-		newMap.splice(index, 1);
-		newItemsOpen.splice(index, 1);
+		const rest = newMap.splice(index, 1);
+
+		if (rest[0].id) {
+			setGarbage(garbage.concat(rest));
+		}
 
 		setMap(newMap);
-		setItemsOpen(newItemsOpen);
 	}
 	const onSelectChange = (typeField: 'from' | 'to', childIndex: number, value: string, oldValue: string) => {
 		if (keysMapped.current.get(typeField)?.has(value)) return	
@@ -94,30 +93,32 @@ export function DialogMappingCrmFields({ providerName }: { providerName: typeof 
 		keysMapped.current.set(typeField, setter);
 
 		newMap[childIndex][typeField] = value;
+		newMap[childIndex].isDirty = newMap[childIndex].id ? value === crmFieldsMapped[childIndex][typeField] ? false : true : true;
+		newMap[childIndex].isValid = newMap[childIndex].from && newMap[childIndex].to ? true : false;
+
 		setMap(newMap);
-	}
-	const onOpenChange = (value: boolean, index: number, type: 'from' | 'to') => {
-		const newItemsOpen = [...itemsOpen]
-
-		newItemsOpen[index][type] = value;
-
-		setItemsOpen(newItemsOpen);
 	}
 
 	useEffect(() => {
-		if (map.length === 0) return;
-
-		for (const field of map) {
+		if (crmFieldsMapped.length === 0) return;
+		
+		const newMap = [...crmFieldsMapped].map(field => {
 			keysMapped.current.get('from')?.add(field.from);
 			keysMapped.current.get('to')?.add(field.to);
-		}
-	}, [])
+
+			return { ...field, isDirty: false, isValid: true}
+		});
+
+		setMap(newMap);
+		setGarbage([]);
+	}, [crmFieldsMapped])
 
 	return (
 		<Dialog>
 			<DialogTrigger asChild>
-				<Button variant="default" size="icon">
+				<Button variant="default">
 					<Settings02Icon size="14" />
+					Configure
 				</Button>
 			</DialogTrigger>
 			<DialogContent className="w-11/12 sm:max-w-2xl">
@@ -127,20 +128,24 @@ export function DialogMappingCrmFields({ providerName }: { providerName: typeof 
 				</DialogHeader>
 				<Form method="post" action={`/api/mappings/${connection?.clientId}`}>
 					<ScrollArea className="max-h-[500px]">
-
+						{
+							garbage.map((deleteItem, index) => <Input key={deleteItem.id} type="hidden" name={`garbage[${index}].delete`} value={deleteItem.id}/>)
+						}
 						{
 							map.length === 0 ?
-								<div className="text-lg text-muted-foreground flex justify-center items-center h-full">No mapping, start to add mapping.</div>
+								<div className="text-lg text-muted-foreground flex justify-center items-center h-full">{garbage.length ? `Delete ${garbage.length} items` : 'No mapping, start to add mapping.'}</div>
 								: (
 									map.map((item, index) => {
 										return (
-											<fieldset key={index} className="p-2 sm:p-3 md:p-4 lg:p-6 rounded-xl border bg-card text-card-foreground mb-4 flex items-center space-x-2">
+											<fieldset key={`${item.id}-${index}`} className="p-2 sm:p-3 md:p-4 lg:p-6 rounded-xl border bg-card text-card-foreground mb-4 flex items-center space-x-2">
+												<Input type="hidden" name={`item[${index}].isDirty`} value={String(item.isDirty)}/>
+												<Input type="hidden" name={`item[${index}].id`} value={item.id}/>
 											  <Input type="hidden" name={`item[${index}].type`} value={item.type}/>
 											  <Input type="hidden" name={`item[${index}].provider`} value={item.provider}/>
 											  <Input type="hidden" name={`item[${index}].clientId`} value={item.clientId}/>
 												<div className="space-y-2 flex-grow">
 													<Label htmlFor={`source-field-crm-${index}`}>Crm fields</Label>
-													<Select name={`item[${index}].from`} value={item.from} open={itemsOpen[index].from} onOpenChange={(value) => onOpenChange(value, index, 'from')} onValueChange={(value) => onSelectChange('from', index, value, item.from)}>
+													<Select name={`item[${index}].from`} value={item.from} onValueChange={(value) => onSelectChange('from', index, value, item.from)}>
 														<SelectTrigger id={`source-field-crm-${index}`}>
 															<SelectValue placeholder="Select CRM field" />
 														</SelectTrigger>
@@ -154,7 +159,7 @@ export function DialogMappingCrmFields({ providerName }: { providerName: typeof 
 												<span>→</span>
 												<div className="space-y-2 flex-grow">
 													<Label htmlFor={`source-field-localista-${index}`}>Localista fields</Label>
-													<Select name={`item[${index}].to`} value={item.to} open={itemsOpen[index].to} onOpenChange={(value) => onOpenChange(value, index, 'to')} onValueChange={(value) => onSelectChange('to', index, value, item.to)}>
+													<Select name={`item[${index}].to`} value={item.to} onValueChange={(value) => onSelectChange('to', index, value, item.to)}>
 														<SelectTrigger id={`source-field-localista-${index}`}>
 															<SelectValue placeholder="Select Localista field" />
 														</SelectTrigger>
@@ -165,7 +170,7 @@ export function DialogMappingCrmFields({ providerName }: { providerName: typeof 
 														</SelectContent>
 													</Select>
 												</div>
-												<Button variant="ghost" size="icon">
+												<Button variant="ghost" size="icon" type="button">
 													<Trash2 className="w-4 h-4" onClick={() => onDeleteMapp(index)} />
 												</Button>
 											</fieldset>
@@ -175,8 +180,8 @@ export function DialogMappingCrmFields({ providerName }: { providerName: typeof 
 						}
 					</ScrollArea>
 					<div className="flex items-center justify-between">
-						<Button variant="default" onClick={onAddMapping}><PlusSignIcon size="14" /> Add mapping</Button>
-						<Button disabled={isBtnDisabled} type="submit" name="intent" value="post">Save changes</Button>
+						<Button variant="default" type="button" onClick={onAddMapping}><PlusSignIcon size="14" /> Add mapping</Button>
+						<Button disabled={isBtnDisabled} type="submit" name="intent" value="post"><Spinner active={navigation.state !== 'idle'} clasName="text-black"/> Save changes</Button>
 					</div>
 				</Form>
 			</DialogContent>
