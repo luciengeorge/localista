@@ -1,13 +1,13 @@
 import {Channel} from '@prisma/client'
 import {type Options, parse} from 'csv-parse'
 import {type z} from 'zod'
-import {type JSON_SCHEMA as ParseCsvSchema} from '../anthropic/requests/parse-csv.server'
+import {type JSON_SCHEMA as MapColumnsSchema} from '../anthropic/requests/map-csv-columns.server'
 import {castValue, isChannel} from '../misc'
 import {type CsvParserResult} from './schemas'
 
 export async function parseCSV(
 	content: string,
-	aiParse: z.infer<typeof ParseCsvSchema> | null,
+	mappedColumns: z.infer<typeof MapColumnsSchema> | null,
 ): Promise<CsvParserResult> {
 	const lines = content.split('\n')
 	if (lines.length === 0) {
@@ -45,10 +45,10 @@ export async function parseCSV(
 				context.column.match(/(phone|tel|mobile|cell|fax)/i)
 			) {
 				return value
-			} else if (aiParse?.matches[context.column] === 'channel') {
+			} else if (mappedColumns?.matches[context.column] === 'channel') {
 				return isChannel(value) ? value : Channel.EMAIL
 			}
-			return castValue(value, aiParse?.matches[context.column] ?? null)
+			return castValue(value, mappedColumns?.matches[context.column] ?? null)
 		},
 		encoding: 'utf-8' as BufferEncoding,
 	} as Options
