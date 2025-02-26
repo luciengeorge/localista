@@ -253,6 +253,8 @@ model Contact {
   igsid           String?
   crmId           String?
   crmProvider     CrmProvider?
+  companyName String?
+  companyPosition String?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
