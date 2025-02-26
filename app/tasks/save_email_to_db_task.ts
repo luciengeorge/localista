@@ -70,6 +70,7 @@ export const saveEmailToDbTask = task({
 				accountId,
 				messageId: email.id,
 			})
+
 			const communicationId = messageDetails?.headers['x-communication-id']
 			if (!communicationId) {
 				logger.error(

@@ -31,6 +31,7 @@ import {
 } from '~/utils/cookies/template.server'
 import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
+import {isAccountValid} from '~/utils/email_engine/helpers.server'
 import {CAMPAIGN_TEMPLATES} from '~/utils/emails/schemas'
 import {validatePostRequest} from '~/utils/forms.server'
 import {cn} from '~/utils/misc'
@@ -149,6 +150,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 						select: {
 							id: true,
 							email: true,
+							accountId: true,
 							user: {
 								select: {
 									firstName: true,
@@ -259,6 +261,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			select: {
 				id: true,
 				email: true,
+				accountId: true,
 				user: {
 					select: {
 						firstName: true,
@@ -267,6 +270,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 				},
 			},
 		}))
+	const isEmailAccountValid = await isAccountValid(emailAccount?.accountId)
 
 	return {
 		slug: result.data,
@@ -277,6 +281,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		templates,
 		skippedTemplateSelection,
 		emailAccount,
+		isEmailAccountValid,
 	}
 }
 

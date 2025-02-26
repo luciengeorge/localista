@@ -34,29 +34,22 @@ export async function handleEmailCallback({
 		)
 	}
 
-	const existingEmailAccount = await prisma.emailAccount.findUnique({
-		where: {
-			userId_email: {
-				userId: user.id,
-				email: account.email,
-			},
-		},
-		select: {id: true},
-	})
-	if (existingEmailAccount) {
-		throw await redirectWithToast(
-			['/settings', searchParams?.toString()].filter(Boolean).join('?'),
-			{
-				status: 'error',
-				title: 'Email account already connected',
-				description: 'Please try again',
-			},
-		)
-	}
-
 	const emailAccount = await prisma.emailAccount
-		.create({
-			data: {
+		.upsert({
+			where: {
+				userId_email: {
+					userId: user.id,
+					email: account.email,
+				},
+			},
+			update: {
+				accountId: account.account,
+				email: account.email,
+				type: account.type,
+				userId: user.id,
+				state: account.state,
+			},
+			create: {
 				accountId: account.account,
 				email: account.email,
 				type: account.type,

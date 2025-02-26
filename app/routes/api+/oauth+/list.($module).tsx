@@ -21,10 +21,10 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	let connection
 
 	try {
-		const {user} = await requireUser(request)
+		const {client} = await requireUser(request)
 		connection = await prisma.connection.findFirstOrThrow({
 			where: {
-				userId: user.id,
+				clientId: client.id,
 				providerName: {in: [SALESFORCE_PROVIDER_NAME, HUBSPOT_PROVIDER_NAME]},
 			},
 			select: {providerId: true, providerName: true, id: true},
@@ -135,7 +135,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			)
 		}
 
-		sendAppsignalError(error)
+		sendAppsignalError(error, request)
 		return data(
 			{
 				status: 'error',

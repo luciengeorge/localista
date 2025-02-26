@@ -1,5 +1,7 @@
-import {task} from '@trigger.dev/sdk/v3'
+import {logger, task} from '@trigger.dev/sdk/v3'
 import {setAppsignalError} from '~/utils/appsignal.server'
+import {prisma} from '~/utils/db.server'
+import {fetchAccount} from '~/utils/email_engine/helpers.server'
 import {EmailEngineWebhookSchema} from '~/utils/email_engine/schemas'
 import {handleMessageBouncedWebhookTask} from './handle_message_bounced_webhook_task'
 import {handleMessageFailedWebhookTask} from './handle_message_failed_webhook_task'
@@ -14,25 +16,26 @@ export const handleEmailWebhookTask = task({
 	id: 'handle-email-webhook',
 	run: async ({data}: any) => {
 		const result = EmailEngineWebhookSchema.safeParse(data)
+		logger.log(data.event)
 		if (!result.success) {
 			setAppsignalError(result.error)
 			return
 		}
 		switch (result.data.event) {
 			case 'messageNew':
-				handleMessageNewEmailWebhookTask.trigger({data: result.data})
+				void handleMessageNewEmailWebhookTask.trigger({data: result.data})
 				break
 			case 'messageUpdated':
-				handleMessageUpdatedEmailWebhookTask.trigger({data: result.data})
+				void handleMessageUpdatedEmailWebhookTask.trigger({data: result.data})
 				break
 			case 'messageDeleted':
 				// no-op
 				break
 			case 'trackOpen':
-				handleTrackOpenEmailWebhookTask.trigger({data: result.data})
+				void handleTrackOpenEmailWebhookTask.trigger({data: result.data})
 				break
 			case 'trackClick':
-				handleTrackClickWebhookTask.trigger({data: result.data})
+				void handleTrackClickWebhookTask.trigger({data: result.data})
 				break
 			case 'messageSent':
 				await saveEmailToDbTask.trigger(
@@ -44,23 +47,65 @@ export const handleEmailWebhookTask = task({
 				)
 				break
 			case 'messageFailed':
-				handleMessageFailedWebhookTask.trigger(
+				void handleMessageFailedWebhookTask.trigger(
 					{data: result.data},
 					{delay: '1m'},
 				)
 				break
 			case 'messageBounced':
-				handleMessageBouncedWebhookTask.trigger(
+				void handleMessageBouncedWebhookTask.trigger(
 					{data: result.data},
 					{delay: '1m'},
 				)
 				break
 			case 'messageDeliveryError':
-				handleMessageDeliveryErrorWebhookTask.trigger(
+				void handleMessageDeliveryErrorWebhookTask.trigger(
 					{data: result.data},
 					{delay: '1m'},
 				)
 				break
+			case 'authenticationSuccess': {
+				// no-op
+				break
+			}
+			case 'authenticationError': {
+				logger.error('Error', result.data)
+				throw new Error('Authentication error')
+			}
+			case 'connectError': {
+				logger.error('Error', result.data)
+				throw new Error('Connect error')
+			}
+			case 'accountAdded': {
+				// no-op
+				break
+			}
+			case 'accountInitialized': {
+				const account = await fetchAccount(result.data.account)
+				if (account) {
+					await prisma.emailAccount
+						.update({
+							where: {
+								accountId: account.account,
+							},
+							data: {
+								state: account.state,
+							},
+						})
+						.catch(() => {})
+				}
+				break
+			}
+			case 'accountDeleted': {
+				await prisma.emailAccount
+					.delete({
+						where: {
+							accountId: result.data.account,
+						},
+					})
+					.catch(() => {})
+				break
+			}
 			default:
 				throw new Error('Invalid event')
 		}
