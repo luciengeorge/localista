@@ -1,10 +1,12 @@
 import {parseWithZod} from '@conform-to/zod'
 import {type ActionFunctionArgs} from '@remix-run/node'
 import {z} from 'zod'
+import {deleteCloudflareImageTask} from '~/tasks/delete_cloudflare_image_task'
 import {REQUEST as extractEnrichementPreReqsFromText} from '~/utils/anthropic/requests/extract-enrichment-prereqs-from-text.server'
 import {enrichPerson} from '~/utils/apollo/enrich-person'
 import {setAppsignalError} from '~/utils/appsignal.server'
 import {requireUser} from '~/utils/auth.server'
+import {uploadFromUrlToCloudflare} from '~/utils/cloudflare.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {getData} from '~/utils/response.server'
@@ -40,8 +42,44 @@ export async function action({request}: ActionFunctionArgs) {
 		const enrichedData = await enrichPerson(enrichmentData)
 		if (!enrichedData) throw new Error('Error enriching guest profile')
 
-		const contact = await prisma.contact.upsert({
+		const existingContact = await prisma.contact.findUnique({
 			where: {clientId_email: {clientId, email: enrichedData.person.email}},
+			select: {id: true, image: {select: {id: true, cloudflareId: true}}},
+		})
+		const existingContactId = existingContact?.id
+		const existingContactImage = existingContact?.image
+
+		if (existingContactImage) {
+			await deleteCloudflareImageTask.trigger({
+				cloudflareImageId: existingContactImage.cloudflareId,
+			})
+		}
+
+		let prismaImageData = undefined
+		if (enrichedData.person.photo_url) {
+			const result = await uploadFromUrlToCloudflare(
+				enrichedData.person.photo_url,
+			)
+
+			if (!result.success || !result.data.result) {
+				throw new Error('Error uploading image to cloudflare')
+			}
+
+			const {id, uploaded, variants, filename, requireSignedURLs} =
+				result.data.result
+			prismaImageData = {
+				filename,
+				cloudflareId: id,
+				uploadedAt: uploaded ? new Date(uploaded) : new Date(),
+				requiredSignedURLs: requireSignedURLs ?? false,
+				variants: {
+					create: variants?.map(variant => ({url: variant})) ?? [],
+				},
+			}
+		}
+
+		const contact = await prisma.contact.upsert({
+			where: {id: existingContactId},
 			create: {
 				clientId,
 				firstName: enrichedData.person.first_name,
@@ -49,6 +87,9 @@ export async function action({request}: ActionFunctionArgs) {
 				email: enrichedData.person.email,
 				companyName: enrichedData.person.organization.name,
 				companyPosition: enrichedData.person.title,
+				image: {
+					create: prismaImageData,
+				},
 			},
 			update: {
 				firstName: enrichedData.person.first_name,
@@ -56,6 +97,12 @@ export async function action({request}: ActionFunctionArgs) {
 				email: enrichedData.person.email,
 				companyName: enrichedData.person.organization.name,
 				companyPosition: enrichedData.person.title,
+				image: {
+					...(existingContactImage?.id
+						? {delete: {id: existingContactImage.id}}
+						: {}),
+					create: prismaImageData,
+				},
 			},
 			select: {id: true},
 		})
@@ -74,7 +121,6 @@ export async function action({request}: ActionFunctionArgs) {
 			guestId: guest.id,
 		})
 	} catch (error) {
-		console.error(error)
 		if (error instanceof Response) throw error
 		setAppsignalError(error)
 		return await getData({
