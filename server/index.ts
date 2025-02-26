@@ -7,9 +7,9 @@ import closeWithGrace from 'close-with-grace'
 import compression from 'compression'
 import crypto from 'crypto'
 import express from 'express'
+import helmet from 'helmet'
 // import rateLimit, {type Options} from 'express-rate-limit'
 import getPort, {portNumbers} from 'get-port'
-import helmet from 'helmet'
 import morgan from 'morgan'
 
 installGlobals({nativeFetch: true})
@@ -177,6 +177,17 @@ app.use(
 					"'self'",
 					'https://www.google.com/',
 					'https://vaultjs.apideck.com/',
+					'https://*.localista.ai',
+					'http://localhost:*',
+					'https://localhost:*',
+					'*',
+				],
+				'frame-ancestors': [
+					"'self'",
+					'https://*.localista.ai/events/p/*',
+					'http://localhost:*',
+					'https://localhost:*',
+					'*',
 				],
 				'base-uri': ["'self'"],
 				'media-src': ["'self'", 'https://res.cloudinary.com/', 'data:'],
