@@ -21,10 +21,10 @@ import {
 	type Tag,
 } from '@prisma/client'
 import {type ActionFunctionArgs} from '@remix-run/node'
-import {Link, data, useFetcher, useLocation, useParams} from '@remix-run/react'
+import {Link, data, useFetcher, useLoaderData, useLocation, useParams} from '@remix-run/react'
 import {AnimatePresence, motion} from 'motion/react'
 import {parseAsInteger, useQueryState} from 'nuqs'
-import {useCallback, useEffect, useState} from 'react'
+import {useCallback, useEffect, useMemo, useState} from 'react'
 import {isValidPhoneNumber} from 'react-phone-number-input'
 import 'react-phone-number-input/style.css'
 import {useSpinDelay} from 'spin-delay'
@@ -53,6 +53,8 @@ import {Separator} from '~/components/ui/separator'
 import {Switch} from '~/components/ui/switch'
 import {useHydrated} from '~/hooks/use-hydrated'
 import {PROD_DOMAIN} from '~/root'
+import {type loader as loaderGuestEdit} from '~/routes/events+/$id+/guests+/$guestId+/edit'
+import {type loader as loaderConnection} from '~/routes/api+/oauth+/connection'
 import {type LoaderReturnType as LoaderReturnTypeGuest} from '~/routes/events+/$id+/guests+/$guestId+'
 import {setAppsignalError} from '~/utils/appsignal.server'
 import {requireUser} from '~/utils/auth.server'
@@ -80,6 +82,12 @@ import {
 import {getData} from '~/utils/response.server'
 import {serialize} from '../contacts'
 import {serialize as serializeGuests} from '../events+/$id+/guests'
+<<<<<<< Updated upstream
+=======
+import { unified } from '~/utils/unified.server'
+import { content } from 'googleapis/build/src/apis/content'
+import { loadRouteModule } from '@remix-run/react/dist/routeModules'
+>>>>>>> Stashed changes
 
 export const ContactFormSchema = z.object({
 	preferredCommunicationChannel: z
@@ -324,6 +332,31 @@ export const action = serverOnly$(async function ({
 					shouldCheckIn,
 				})
 
+
+				if (contact.crmId) {
+					const {crmConnection} = Object.fromEntries([...formData.entries()])
+
+					if (crmConnection) {
+						const newName = `${submission.value.firstName.trim()} ${submission.value.lastName.trim()}`;
+						let result;
+
+						if (contact.crmModule === 'lead') {
+							const result = await unified.crm.getCrmLead({connectionId: crmConnection, id: contact.crmId, fields: ['name', 'emails']})
+							const hasEmail = result.emails?.some(item => item.email === submission.value.email);
+							const hasNameChanged = newName !== result.name?.trim();
+
+							if (hasEmail === false || hasNameChanged) {
+								
+							}
+
+							console.log(result, hasEmail, newName);
+						}
+						if (contact.crmModule === 'member') {
+							const result = await unified.martech.getMartechMember({connectionId: crmConnection, id: contact.crmId, fields: ['name']});
+						}
+					}
+				}
+
 				await Promise.all(
 					customFields.map(customField => {
 						return tx.contactCustomField.upsert({
@@ -417,6 +450,8 @@ export function ContactForm({
 	minimal?: boolean
 	guestListFieldInfos?: LoaderReturnTypeGuest['guestListFieldInfos']
 }) {
+	const {client} = useLoaderData<typeof loaderGuestEdit>();
+	const fetcherConnection = useFetcher<typeof loaderConnection>();
 	const fetcher = useFetcher<typeof action>()
 	const isHydrated = useHydrated()
 	const phone = getParsedPhoneNumber(contact?.phone)
@@ -505,6 +540,16 @@ export function ContactForm({
 
 	const [fieldsAutoFilledCount, setFieldsAutoFilledCount] = useState(0)
 
+	const badgeSyncCrm = useMemo(() => {
+		if (!fetcherConnection.data) return '';
+		if (!fetcherConnection.data.connection) return '';
+		if (!client.preferences.syncCrm) return '';
+		if (!contact?.crmId) return '';
+		if (contact.crmProvider?.toLowerCase() !== fetcherConnection.data.connection.providerName) return '';
+		
+		return `Sync with ${fetcherConnection.data.connection.providerName}`;
+	}, [fetcherConnection, client])
+
 	const populateFormFromMatches = useCallback(
 		(matches: ParseTextMatch[]) => {
 			let localFieldAutoFilledCount = fieldsAutoFilledCount
@@ -573,6 +618,10 @@ export function ContactForm({
 			})
 		}
 	}, [form])
+
+	useEffect(() => {
+		fetcherConnection.load('/api/oauth/connection')
+	}, [])
 
 	return (
 		<>
@@ -685,6 +734,7 @@ export function ContactForm({
 						minimal ? 'overflow-visible' : 'overflow-y-auto',
 					)}
 				>
+					<input type="hidden" name="crmConnection" value={fetcherConnection.data ? fetcherConnection.data.connection.providerId : undefined}/>
 					<input
 						{...getInputProps(fields.preferredCommunicationChannel, {
 							type: 'hidden',
@@ -718,6 +768,7 @@ export function ContactForm({
 								children: 'First name',
 							}}
 							errors={fields.firstName.errors}
+							badgeCrmSync={badgeSyncCrm}
 						/>
 						<Field
 							inputProps={{
@@ -729,6 +780,7 @@ export function ContactForm({
 								children: 'Last name',
 							}}
 							errors={fields.lastName.errors}
+							badgeCrmSync={badgeSyncCrm}
 						/>
 					</div>
 					<div
@@ -750,6 +802,7 @@ export function ContactForm({
 								children: 'Email',
 							}}
 							errors={fields.email.errors}
+							badgeCrmSync={badgeSyncCrm}
 						/>
 						{isFieldHidden(guestListFieldInfos, fields.phone.name) ? null : (
 							<div>

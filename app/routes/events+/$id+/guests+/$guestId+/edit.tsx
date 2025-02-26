@@ -100,7 +100,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	})
 
 	const guestListFieldInfos = await getGuestlistFieldInfos(guest.eventId)
-	return {guest, guestListFieldInfos, customFields}
+	return {guest, guestListFieldInfos, customFields, client}
 }
 
 export default function GuestEdit() {

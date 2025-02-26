@@ -13,6 +13,9 @@ import {data, useActionData, useLoaderData} from '@remix-run/react'
 import {kebabCase} from 'change-case'
 import {useState} from 'react'
 import {useSpinDelay} from 'spin-delay'
+import {Input} from '~/components/ui/input'
+import {Label} from '~/components/ui/label'
+import {Switch} from '~/components/ui/switch'
 import {ClientFieldset} from '~/components/client_fieldset'
 import {ConfirmDeleteDialog} from '~/components/confirm_delete_dialog'
 import {Field, Form} from '~/components/forms'
@@ -112,6 +115,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 			id: true,
 			name: true,
 			defaultEmailAccountId: true,
+			preferences: true,
 		},
 	})
 	invariantResponse(client, 'Client not found', {status: 404})
@@ -246,6 +250,7 @@ export default function AccountSettings() {
 	const isLoading = useSpinDelay(isPending)
 	const [accountOpen, setAccountOpen] = useState(false)
 	const [clientOpen, setClientOpen] = useState(false)
+	const [syncCrm, setSyncCrm] = useState<boolean>(Boolean(client.preferences.syncCrm));
 
 	return (
 		<div>
@@ -278,6 +283,19 @@ export default function AccountSettings() {
 					<Button disabled={isPending}>
 						Update settings <Spinner active={isLoading} />
 					</Button>
+				</div>
+			</Form>
+
+			<Separator className="my-6"/>
+			<h2>Préférences</h2>
+			<Form method="post" action={`/api/preferences/${client.id}`} className="space-y-4 mb-6">
+				<Input type="hidden" name="syncCrm" value={syncCrm ? 'true' : 'false'}/>
+				<div className="space-y-2 flex flex-row items-center justify-between">
+					<div className="space-y-0.5">
+						<Label>Synchronisation CRM</Label>
+						<p className="text-sm text-muted-foreground">When enabled if editing contact imported from CRM we will also push the new value on your CRM</p>
+					</div>
+					<Switch type="submit" checked={syncCrm} onCheckedChange={setSyncCrm}/>
 				</div>
 			</Form>
 
