@@ -13,7 +13,7 @@ export const SYSTEM_PROMPT =
 
 export const MAX_TOKENS = 200_000
 
-export function GENERATE(
+export function GENERATE_PROMPT(
 	csvContent: string,
 	customFields: Pick<CustomField, 'id' | 'name'>[],
 ) {
@@ -87,8 +87,8 @@ export async function REQUEST(csvContent: string, clientId: string) {
 		},
 	})
 
-	return await requestAnthropic({
-		prompt: GENERATE(csvContent, customFields),
+	return await requestAnthropic<typeof JSON_SCHEMA>({
+		prompt: GENERATE_PROMPT(csvContent, customFields),
 		systemPrompt: SYSTEM_PROMPT,
 		max_tokens: MAX_TOKENS,
 		jsonSchema: JSON_SCHEMA,
@@ -107,7 +107,7 @@ export async function COUNT_TOKENS(csvContent: string, clientId: string) {
 	})
 
 	return await requestTokenCountAnthropic({
-		prompt: GENERATE(csvContent, customFields),
+		prompt: GENERATE_PROMPT(csvContent, customFields),
 		systemPrompt: SYSTEM_PROMPT,
 	})
 }

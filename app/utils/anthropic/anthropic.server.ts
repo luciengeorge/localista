@@ -18,7 +18,7 @@ export interface AnthropicExample {
 	output: string
 }
 
-interface RequestAntrophicProps {
+interface RequestAnthrophicProps {
 	prompt: string
 	systemPrompt?: string
 	examples?: AnthropicExample[]
@@ -27,7 +27,7 @@ interface RequestAntrophicProps {
 	temperature?: number
 	jsonSchema?: z.ZodSchema<any>
 }
-export async function requestAnthropic({
+export async function requestAnthropic<T extends z.ZodSchema<any> | undefined>({
 	prompt,
 	systemPrompt,
 	examples,
@@ -35,7 +35,9 @@ export async function requestAnthropic({
 	model = 'claude-3-5-sonnet-20241022',
 	max_tokens = 8_192,
 	temperature = 0,
-}: RequestAntrophicProps) {
+}: RequestAnthrophicProps): Promise<
+	T extends z.ZodSchema<any> ? z.infer<T> | null : string | null
+> {
 	const anthropic = new Anthropic({
 		apiKey: process.env.ANTHROPIC_API_KEY,
 	})
@@ -67,14 +69,14 @@ export async function requestAnthropic({
 			if (parsedResult.success) {
 				return parsedResult.data
 			} else {
-				return null
+				return null as any
 			}
 		} else {
-			return text
+			return text as any
 		}
 	}
 
-	return null
+	return null as any
 }
 
 export async function requestTokenCountAnthropic({

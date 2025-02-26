@@ -85,7 +85,7 @@ DEVELOPERS
 	},
 ]
 
-function GENERATE(rawText: string, customFields: CustomFieldType[]) {
+function GENERATE_PROMPT(rawText: string, customFields: CustomFieldType[]) {
 	return `You are an expert system designed to parse, analyze, and process raw text from OCR scans. Your task is to interpret the provided content, identify relevant data patterns, and match them to specific fields or custom field types. Follow these instructions carefully:
 
 Here is the raw text content from a scan that you need to analyze:
@@ -158,8 +158,8 @@ export async function REQUEST(
 	rawText: string,
 	customFields: CustomFieldType[],
 ) {
-	return await requestAnthropic({
-		prompt: GENERATE(rawText, customFields),
+	return await requestAnthropic<typeof JSON_SCHEMA>({
+		prompt: GENERATE_PROMPT(rawText, customFields),
 		examples: EXAMPLES,
 		jsonSchema: JSON_SCHEMA,
 	})
@@ -170,7 +170,7 @@ export async function COUNT_TOKENS(
 	customFields: CustomFieldType[],
 ) {
 	return await requestTokenCountAnthropic({
-		prompt: GENERATE(rawText, customFields),
+		prompt: GENERATE_PROMPT(rawText, customFields),
 		examples: EXAMPLES,
 	})
 }
