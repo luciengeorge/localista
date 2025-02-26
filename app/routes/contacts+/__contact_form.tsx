@@ -35,10 +35,7 @@ import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
-import {
-	ContactAutofillScanner,
-	type ParseTextMatch,
-} from '~/components/contact_autofill_scanner'
+import {ContactAutofillScanner} from '~/components/contact_autofill_scanner'
 import {ContactCustomFieldFieldset} from '~/components/contact_custom_field_fieldset'
 import {ErrorList, Field, TextareaField} from '~/components/forms'
 import {GuestPlusOneForm} from '~/components/guest_plus_one_form'
@@ -54,6 +51,7 @@ import {Switch} from '~/components/ui/switch'
 import {useHydrated} from '~/hooks/use-hydrated'
 import {PROD_DOMAIN} from '~/root'
 import {type LoaderReturnType as LoaderReturnTypeGuest} from '~/routes/events+/$id+/guests+/$guestId+'
+import {type JSON_SCHEMA as ExtractFieldsFromTextReturnSchema} from '~/utils/anthropic/requests/extract-fields-from-text'
 import {setAppsignalError} from '~/utils/appsignal.server'
 import {requireUser} from '~/utils/auth.server'
 import {EmailSchema, NameSchema} from '~/utils/auth_schemas'
@@ -80,6 +78,10 @@ import {
 import {getData} from '~/utils/response.server'
 import {serialize} from '../contacts'
 import {serialize as serializeGuests} from '../events+/$id+/guests'
+
+type ExtractFieldsMatch = z.infer<
+	typeof ExtractFieldsFromTextReturnSchema
+>['matches'][number]
 
 export const ContactFormSchema = z.object({
 	preferredCommunicationChannel: z
@@ -506,7 +508,7 @@ export function ContactForm({
 	const [fieldsAutoFilledCount, setFieldsAutoFilledCount] = useState(0)
 
 	const populateFormFromMatches = useCallback(
-		(matches: ParseTextMatch[]) => {
+		(matches: ExtractFieldsMatch[]) => {
 			let localFieldAutoFilledCount = fieldsAutoFilledCount
 			const customFieldIdLabels = customFieldsFieldList.map(cf => {
 				const fieldMeta = cf.getFieldset()

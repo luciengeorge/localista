@@ -1,7 +1,7 @@
 import {Channel} from '@prisma/client'
 import {type Options, parse} from 'csv-parse'
 import {type z} from 'zod'
-import {type ParseCsvSchema} from '../anthropic.server'
+import {type JSON_SCHEMA as ParseCsvSchema} from '../anthropic/requests/parse-csv.server'
 import {castValue, isChannel} from '../misc'
 import {type CsvParserResult} from './schemas'
 

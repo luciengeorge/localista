@@ -10,7 +10,7 @@ import {
 import {CsvError} from 'csv-parse'
 import {z} from 'zod'
 import {MAX_FILE_SIZE} from '~/routes/events+/__event_form'
-import {parseCSV as aiParseCSV} from '~/utils/anthropic.server'
+import {REQUEST as aiParseCSV} from '~/utils/anthropic/requests/parse-csv.server'
 import {requireUser} from '~/utils/auth.server'
 import {validateCSRF} from '~/utils/cookies/csrf.server'
 import {parseCSV} from '~/utils/csv/helpers.server'

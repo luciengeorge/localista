@@ -4,10 +4,8 @@ import {parseAsBoolean, useQueryState} from 'nuqs'
 import {useCallback, useEffect, useRef, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {toast} from 'sonner'
-import {type z} from 'zod'
 import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
 import {type action as extractTextAction} from '~/routes/api+/_util+/extract-text'
-import {type AIExtractFieldsSchema} from '~/utils/anthropic.server'
 import {getDeviceMediaStream} from '~/utils/media'
 import {ScannerFrameIcon} from './icons/scanner_frame_icon'
 import {Spinner} from './spinner'
@@ -20,10 +18,6 @@ import {
 	DrawerHeader,
 	DrawerTitle,
 } from './ui/drawer'
-
-export type ParseTextMatch = z.infer<
-	typeof AIExtractFieldsSchema
->['matches'][number]
 
 interface OCRTextScannerProps {
 	onResult: (text: string) => void

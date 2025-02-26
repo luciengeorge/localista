@@ -4,15 +4,15 @@ import {toast} from 'sonner'
 import {type z} from 'zod'
 import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
 import {type action as extractFieldsAction} from '~/routes/api+/contacts+/extract-fields'
-import {type AIExtractFieldsSchema} from '~/utils/anthropic.server'
+import {type JSON_SCHEMA as ExtractFieldsFromTextReturnSchema} from '~/utils/anthropic/requests/extract-fields-from-text'
 import {OCRTextScanner} from './ocr_text_scanner'
 
-export type ParseTextMatch = z.infer<
-	typeof AIExtractFieldsSchema
+export type ExtractFieldsMatch = z.infer<
+	typeof ExtractFieldsFromTextReturnSchema
 >['matches'][number]
 
 interface ContactAutofillScannerProps {
-	onMatches: (matches: ParseTextMatch[]) => void
+	onMatches: (matches: ExtractFieldsMatch[]) => void
 }
 
 export function ContactAutofillScanner({
@@ -21,7 +21,7 @@ export function ContactAutofillScanner({
 	const extractFieldsFetcher = useAsyncFetcher<typeof extractFieldsAction>()
 	const csrfToken = useAuthenticityToken()
 
-	async function parseText(text: string) {
+	async function extractFields(text: string) {
 		if (extractFieldsFetcher.state === 'idle') {
 			const extractPromise = new Promise<string>(async (res, rej) => {
 				const data = await extractFieldsFetcher.submit(
@@ -56,7 +56,7 @@ export function ContactAutofillScanner({
 	return (
 		<OCRTextScanner
 			description="Scan any text document to prefill contact information from"
-			onResult={parseText}
+			onResult={extractFields}
 		/>
 	)
 }
