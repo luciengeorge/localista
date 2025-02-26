@@ -31,7 +31,7 @@ export function CreateEnrichedGuestScanner({
 		if (createEnrichedGuestFetcher.state === 'idle') {
 			const extractPromise = new Promise<string | null>(async (res, rej) => {
 				const data = await createEnrichedGuestFetcher.submit(
-					{text, csrf: csrfToken},
+					{text, eventId, csrf: csrfToken},
 					{method: 'POST', action: '/api/guests/enrich-create'},
 				)
 				if (data && data.status === 'success') {

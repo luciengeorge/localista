@@ -42,13 +42,15 @@ william@localista.club
 ]
 
 function GENERATE_PROMPT(rawText: string) {
-	return `You will be given raw text from an OCR scan. Your task is to extract specific information from this text, if present. Here is the raw text:
+	return `You are an expert system designed to parse, analyze, and process raw text from OCR scans. Your task is to interpret the provided content, identify relevant data patterns, and match them to specific fields. Follow these instructions carefully:
 
-<raw_text>
+Here is the raw text content from a scan that you need to analyze:
+
+<ocr_content>
 ${rawText}
-</raw_text>
+</ocr_content>
 
-Extract the following fields from the text, if they are present:
+Analyze the text content and identify segments/values that might match the following fields:
 - firstName
 - lastName
 - companyName
@@ -67,7 +69,15 @@ Your entire response should be valid JSON. For example:
 }
 </required_output>
 
-Remember, only include the JSON output in your response, nothing else.
+Capitalise values where you deem suitable
+
+If a value is fully uppercase, please downcase and capitalise it
+
+Allow yourself to your best judement to correct errors that you deem likely, for example in an email value, swap .corn for .com (OCR sometimes confuses 'm' with 'rn')
+
+The JSON output MUST be complete and valid. Do not wait for further instructions or confirmation. Do not include any additional text or comments in the JSON output.
+
+Think thoroughly about each step, but do not include any explanations or comments. Present only the final JSON result as your output.
 `
 }
 

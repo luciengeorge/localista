@@ -4,7 +4,7 @@ const ResponseDataSchema = z.object({
 		first_name: z.string(),
 		last_name: z.string(),
 		email: z.string(),
-		email_status: z.string(),
+		email_status: z.string().nullable(),
 		extrapolated_email_confidence: z.number().nullable(),
 		title: z.string().nullable(),
 		organization: z.object({
@@ -18,14 +18,14 @@ export async function enrichPerson({
 	firstName,
 	lastName,
 	email,
-	company,
+	companyName,
 }: {
 	firstName: string
 	lastName: string
 	email?: string
-	company?: string
+	companyName?: string
 }) {
-	const url = `https://api.apollo.io/api/v1/people/match?first_name=${firstName}&last_name=${lastName}&email=${email}&organization_name=${company}`
+	const url = `https://api.apollo.io/api/v1/people/match?first_name=${firstName}&last_name=${lastName}&email=${email}&organization_name=${companyName}`
 	const options = {
 		method: 'POST',
 		headers: {
@@ -39,7 +39,6 @@ export async function enrichPerson({
 	const response = await fetch(url, options)
 
 	if (!response.ok) {
-		console.error('Error fetching data from Apollo API', response)
 		return null
 	}
 
@@ -49,6 +48,8 @@ export async function enrichPerson({
 	if (dataParse.success) {
 		return dataParse.data
 	} else {
+		// console.log({data})
+		// console.error('dataParse error', dataParse.error)
 		return null
 	}
 }

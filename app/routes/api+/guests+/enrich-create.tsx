@@ -74,6 +74,7 @@ export async function action({request}: ActionFunctionArgs) {
 			guestId: guest.id,
 		})
 	} catch (error) {
+		console.error(error)
 		if (error instanceof Response) throw error
 		setAppsignalError(error)
 		return await getData({
