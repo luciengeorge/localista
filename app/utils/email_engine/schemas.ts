@@ -149,20 +149,37 @@ const MessageSentWebhookSchema = z.object({
 	}),
 })
 
+const MessageAttachmentsSchema = z
+	.array(
+		z.object({
+			id: z.string(),
+			contentType: z.string(),
+			encodedSize: z.number(),
+			embedded: z.boolean(),
+			inline: z.boolean(),
+			filename: z.string(),
+			contentId: z.string(),
+		}),
+	)
+	.optional()
+
 export const NewMessageWebhookSchema = z.object({
 	serviceUrl: z.string().url(),
 	account: z.string(),
 	date: z.string().datetime(),
 	path: z.string(),
+	specialUse: z.string(),
 	event: z.literal('messageNew'),
 	data: z.object({
 		id: z.string(),
+		uid: z.number().optional(),
 		emailId: z.string(),
 		threadId: z.string(),
 		date: z.string().datetime(),
 		flags: z.array(z.string()),
 		labels: z.array(z.string()),
-		category: z.string(),
+		category: z.string().optional(),
+		unseen: z.boolean().optional(),
 		size: z.number(),
 		subject: z.string().optional(),
 		from: EmailParticipantSchema,
@@ -171,6 +188,7 @@ export const NewMessageWebhookSchema = z.object({
 		to: z.array(EmailParticipantSchema),
 		cc: z.array(EmailParticipantSchema).optional(),
 		bcc: z.array(EmailParticipantSchema).optional(),
+		attachments: MessageAttachmentsSchema,
 		messageId: z.string(),
 		inReplyTo: z.string().optional().nullable(),
 		headers: z.record(z.string(), z.array(z.string())),
@@ -186,6 +204,7 @@ export const NewMessageWebhookSchema = z.object({
 			webSafe: z.boolean(),
 		}),
 		preview: z.string().optional(),
+		specialUse: z.string().optional(),
 		messageSpecialUse: z.string(),
 		seemsLikeNew: z.boolean(),
 	}),
@@ -205,10 +224,18 @@ export const MessageUpdatedWebhookSchema = z.object({
 		id: z.string(),
 		threadId: z.string(),
 		changes: z.object({
-			flags: z.object({
-				added: z.array(z.string()),
-				value: z.array(z.string()),
-			}),
+			flags: z
+				.object({
+					added: z.array(z.string()),
+					value: z.array(z.string()),
+				})
+				.optional(),
+			labels: z
+				.object({
+					deleted: z.array(z.string()).optional(),
+					value: z.array(z.string()).optional(),
+				})
+				.optional(),
 		}),
 	}),
 	_route: z.object({
@@ -311,19 +338,7 @@ export const MessageDetailsSchema = z.object({
 	replyTo: z.array(EmailParticipantSchema).optional(),
 	sender: EmailParticipantSchema.optional(),
 	to: z.array(EmailParticipantSchema),
-	attachments: z
-		.array(
-			z.object({
-				id: z.string(),
-				contentType: z.string(),
-				encodedSize: z.number(),
-				embedded: z.boolean(),
-				inline: z.boolean(),
-				filename: z.string(),
-				contentId: z.string(),
-			}),
-		)
-		.optional(),
+	attachments: MessageAttachmentsSchema,
 	messageId: z.string(),
 	headers: z.record(z.string(), z.any()),
 	text: z.object({
