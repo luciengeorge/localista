@@ -211,6 +211,10 @@ export function EmailTemplateFieldset({
 		maily.render().then(setPreviewHtml)
 	}, [variables, rawBody.value])
 
+	useEffect(() => {
+		console.log(rawBody.value)
+	}, [rawBody.value])
+
 	return (
 		<div className="grow">
 			<input {...getInputProps(fields.type, {type: 'hidden'})} />
@@ -449,7 +453,16 @@ export function EmailTemplateFieldset({
 			</div>
 			<Editor
 				contentJson={JSON.parse(
-					rawBody.value ?? JSON.stringify({type: 'doc', content: {}}),
+					rawBody.value ??
+						JSON.stringify({
+							type: 'doc',
+							content: [
+								{
+									type: 'paragraph',
+									content: [],
+								},
+							],
+						}),
 				)}
 				onCreate={editor => {
 					editorRef.current = editor
