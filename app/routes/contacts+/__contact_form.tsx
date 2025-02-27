@@ -92,6 +92,9 @@ import {getData} from '~/utils/response.server'
 import {unified} from '~/utils/unified.server'
 import {serialize} from '../contacts'
 import {serialize as serializeGuests} from '../events+/$id+/guests'
+import { content } from 'googleapis/build/src/apis/content'
+import type { GetCrmContactRequest, GetCrmLeadRequest, GetMartechMemberRequest, UpdateCrmContactRequest, UpdateCrmLeadRequest, UpdateMartechMemberRequest } from '@unified-api/typescript-sdk/sdk/models/operations'
+import type{ CrmContact, CrmLead, MarketingMember } from '@unified-api/typescript-sdk/sdk/models/shared'
 
 export const ContactFormSchema = z.object({
 	preferredCommunicationChannel: z
@@ -326,6 +329,7 @@ export const action = serverOnly$(async function ({
 						preferredCommunicationChannel: true,
 						crmId: true,
 						crmModule: true,
+						crmProvider: true,
 					},
 				})
 
@@ -339,26 +343,12 @@ export const action = serverOnly$(async function ({
 				})
 
 				if (contact.crmId) {
-					const {crmConnection} = Object.fromEntries([...formData.entries()])
+					const {crmConnection, crmProvider} = Object.fromEntries([...formData.entries()])
 
+					if (contact.crmProvider?.toLowerCase() === crmProvider) {
 					if (crmConnection && contact.crmModule && contact.crmId) {
-						const queryParams = {
-							connectionId: crmConnection as string,
-							id: contact.crmId,
-							fields: ['name', 'emails'],
-						}
-						const unifiedCaller: {
-							[key: string]: {
-								get:
-									| Crm['getCrmLead']
-									| Martech['getMartechMember']
-									| Crm['getCrmContact']
-								update:
-									| Crm['updateCrmLead']
-									| Martech['updateMartechMember']
-									| Crm['updateCrmContact']
-							}
-						} = {
+						const connectionId = crmConnection as string;
+						const unifiedCaller: {[key: string]: {get: (params: GetCrmLeadRequest | GetMartechMemberRequest | GetCrmContactRequest) => Promise<CrmLead | MarketingMember | CrmContact>, update: (params: UpdateCrmLeadRequest | UpdateMartechMemberRequest | UpdateCrmContactRequest) => Promise<CrmLead | MarketingMember | CrmContact>}} = {
 							lead: {
 								get: params => unified.crm.getCrmLead(params),
 								update: params => unified.crm.updateCrmLead(params),
@@ -371,10 +361,9 @@ export const action = serverOnly$(async function ({
 								get: params => unified.crm.getCrmContact(params),
 								update: params => unified.crm.updateCrmContact(params),
 							},
-						}
-						const result =
-							await unifiedCaller[contact.crmModule].get(queryParams)
-
+						};
+						const result = await unifiedCaller[contact.crmModule].get({connectionId, id: contact.crmId, fields: ['name', 'emails']});
+							
 						if (result) {
 							const newName = `${submission.value.firstName.trim()} ${submission.value.lastName.trim()}`
 							const emailIndex = result.emails?.findIndex(
@@ -398,16 +387,10 @@ export const action = serverOnly$(async function ({
 							}
 
 							if (Boolean(Object.keys(payload).length)) {
-								await unifiedCaller[contact.crmModule].update({
-									connectionId: crmConnection,
-									id: contact.crmId,
-									[contact.crmModule === 'lead' ||
-									contact.crmModule === 'contact'
-										? `crm${contact.crmModule[0].toUpperCase() + contact.crmModule.slice(1)}`
-										: 'martechMember']: {...payload},
-								})
+								await unifiedCaller[contact.crmModule].update({connectionId, id: contact.crmId, [contact.crmModule === 'lead' || contact.crmModule === 'contact' ? `crm${contact.crmModule[0].toUpperCase() + contact.crmModule.slice(1)}` : 'martechMember']: {...payload}})
 							}
 						}
+					}
 					}
 				}
 
@@ -596,17 +579,13 @@ export function ContactForm({
 	const [fieldsAutoFilledCount, setFieldsAutoFilledCount] = useState(0)
 
 	const badgeSyncCrm = useMemo(() => {
-		if (!fetcherConnection.data) return ''
-		if (!fetcherConnection.data.connection) return ''
-		if (!client.preferences.syncCrm) return ''
-		if (!contact?.crmId) return ''
-		if (
-			contact.crmProvider?.toLowerCase() !==
-			fetcherConnection.data.connection.providerName
-		)
-			return ''
-
-		return `Sync with ${fetcherConnection.data.connection.providerName}`
+		if (!fetcherConnection.data) return '';
+		if (fetcherConnection.data.status !== 'success') return '';
+		if (!client.preferences?.['syncCrm' as keyof typeof client.preferences]) return '';
+		if (!contact?.crmId) return '';
+		if (contact.crmProvider?.toLowerCase() !== fetcherConnection.data.connection?.providerName) return '';
+		
+		return `Sync with ${fetcherConnection.data.connection.providerName}`;
 	}, [fetcherConnection, client])
 
 	const populateFormFromMatches = useCallback(
@@ -793,15 +772,8 @@ export function ContactForm({
 						minimal ? 'overflow-visible' : 'overflow-y-auto',
 					)}
 				>
-					<input
-						type="hidden"
-						name="crmConnection"
-						value={
-							fetcherConnection.data
-								? fetcherConnection.data.connection.providerId
-								: undefined
-						}
-					/>
+					<input type="hidden" name="crmConnection" value={fetcherConnection.data?.status === 'success' ? fetcherConnection.data.connection.providerId : undefined}/>
+					<input type="hidden" name="crmProvider" value={fetcherConnection.data?.status === 'success' ? fetcherConnection.data.connection.providerName : undefined}/>
 					<input
 						{...getInputProps(fields.preferredCommunicationChannel, {
 							type: 'hidden',

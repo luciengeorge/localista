@@ -96,7 +96,7 @@ interface FieldProps {
 	showClearButton?: boolean
 	onClear?: () => void
 	loading?: boolean
-	badgeCrmSync: string
+	badgeCrmSync?: string;
 }
 
 export interface ComboboxRecord {

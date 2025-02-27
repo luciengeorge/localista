@@ -15,10 +15,10 @@ export async function action({params, request}: ActionFunctionArgs) {
 			if (key === 'syncCrm') {
 				acc[key] = formDataAsObject[key] === 'true'
 			}
-
-			return acc
-		}, {})
-		const clientPreferences = await prisma.client.findFirst({
+			
+			return acc;
+		}, {} as Record<string, any>);
+		const clientPreferences = await prisma.client.findFirstOrThrow({
 			where: {id: params.clientId},
 			select: {preferences: true},
 		})
@@ -29,7 +29,7 @@ export async function action({params, request}: ActionFunctionArgs) {
 			},
 			data: {
 				preferences: {
-					...clientPreferences.preferences,
+					...clientPreferences.preferences as object,
 					...newPreferences,
 				},
 			},

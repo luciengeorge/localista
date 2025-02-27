@@ -23,8 +23,8 @@ export async function loader({request}: LoaderFunctionArgs) {
 		})
 		await unified.connection.getUnifiedConnection({id: connection.providerId})
 
-		return {connection}
-	} catch (error) {
+		return {connection, status: 'success'} as const;
+	} catch(error) {
 		if (error instanceof SDKError) {
 			const unifiedErrorObject = JSON.parse(error.body)
 
@@ -32,14 +32,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 				unifiedErrorObject.statusCode === 404 ||
 				unifiedErrorObject.statusCode === 401
 			) {
-				return data(
-					{
-						code: unifiedErrorObject.statusCode,
-						message: unifiedErrorObject.message,
-						status: 'error',
-					},
-					{status: unifiedErrorObject.statusCode},
-				)
+				return data({code: unifiedErrorObject.statusCode, message: unifiedErrorObject.message, status: 'error'} as const, {status: unifiedErrorObject.statusCode});
 			}
 
 			unifiedErrorObject.statusCode >= 500 && sendAppsignalError(error)
@@ -48,7 +41,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 					code: unifiedErrorObject.statusCode,
 					message: unifiedErrorObject.message,
 					status: 'error',
-				},
+				} as const,
 				{status: 500},
 			)
 		}
@@ -64,7 +57,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 						error instanceof PrismaClientKnownRequestError)
 						? error.message
 						: 'Something went wrong while fetching data from your CRM. Please try again or contact us',
-			},
+			} as const,
 			{
 				status: 500,
 			},
