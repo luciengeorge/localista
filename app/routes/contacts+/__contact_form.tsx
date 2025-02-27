@@ -82,12 +82,10 @@ import {
 import {getData} from '~/utils/response.server'
 import {serialize} from '../contacts'
 import {serialize as serializeGuests} from '../events+/$id+/guests'
-<<<<<<< Updated upstream
-=======
 import { unified } from '~/utils/unified.server'
 import { content } from 'googleapis/build/src/apis/content'
-import { loadRouteModule } from '@remix-run/react/dist/routeModules'
->>>>>>> Stashed changes
+import {Crm} from '@unified-api/typescript-sdk/src/sdk/crm'
+import {Martech} from '@unified-api/typescript-sdk/src/sdk/martech'
 
 export const ContactFormSchema = z.object({
 	preferredCommunicationChannel: z
@@ -320,6 +318,8 @@ export const action = serverOnly$(async function ({
 					select: {
 						id: true,
 						preferredCommunicationChannel: true,
+						crmId: true,
+						crmModule: true,
 					},
 				})
 
@@ -336,23 +336,39 @@ export const action = serverOnly$(async function ({
 				if (contact.crmId) {
 					const {crmConnection} = Object.fromEntries([...formData.entries()])
 
-					if (crmConnection) {
-						const newName = `${submission.value.firstName.trim()} ${submission.value.lastName.trim()}`;
-						let result;
+					if (crmConnection && contact.crmModule && contact.crmId) {
+						const queryParams = {
+							connectionId: crmConnection as string,
+							id: contact.crmId,
+							fields: ['name', 'emails'],
+						};
+						const unifiedCaller: {[key: string]: {get: Crm['getCrmLead'] | Martech['getMartechMember'] | Crm['getCrmContact'], update: Crm['updateCrmLead'] | Martech['updateMartechMember'] | Crm['updateCrmContact']}} = {
+							lead: {
+								get: (params) => unified.crm.getCrmLead(params),
+								update: (params) => unified.crm.updateCrmLead(params),
+							},
+							member: {
+								get: (params) => unified.martech.getMartechMember(params),
+								update: (params) => unified.martech.updateMartechMember(params),
+							},
+							contact: {
+								get: (params) => unified.crm.getCrmContact(params),
+								update: (params) => unified.crm.updateCrmContact(params),
+							},
+						};
+						const result = await unifiedCaller[contact.crmModule].get(queryParams);
+							
+						if (result) {
+							const newName = `${submission.value.firstName.trim()} ${submission.value.lastName.trim()}`
+							const emailIndex = result.emails?.findIndex(item => item.email?.toLowerCase() === submission.value.email)
+							const payload = {
+								...(result.name === undefined || newName.trim() !== result.name.trim() ? { name: newName } : {}),
+								...(result.emails === undefined ? {emails: [{email: submission.value.email, type: 'OTHER'}]}: emailIndex === -1 ? {emails: result.emails.concat({email: submission.value.email, type: 'OTHER'})} : {})
+							};
 
-						if (contact.crmModule === 'lead') {
-							const result = await unified.crm.getCrmLead({connectionId: crmConnection, id: contact.crmId, fields: ['name', 'emails']})
-							const hasEmail = result.emails?.some(item => item.email === submission.value.email);
-							const hasNameChanged = newName !== result.name?.trim();
-
-							if (hasEmail === false || hasNameChanged) {
-								
+							if (Boolean(Object.keys(payload).length)) {
+								await unifiedCaller[contact.crmModule].update({connectionId: crmConnection, id: contact.crmId, [contact.crmModule === 'lead' || contact.crmModule === 'contact' ? `crm${contact.crmModule[0].toUpperCase() + contact.crmModule.slice(1)}` : 'martechMember']: {...payload}})
 							}
-
-							console.log(result, hasEmail, newName);
-						}
-						if (contact.crmModule === 'member') {
-							const result = await unified.martech.getMartechMember({connectionId: crmConnection, id: contact.crmId, fields: ['name']});
 						}
 					}
 				}
@@ -379,6 +395,7 @@ export const action = serverOnly$(async function ({
 				)
 				return {prismaContactId: contact.id, guestId, status: 'success'}
 			} catch (error) {
+				console.error(error);
 				if (
 					error instanceof Prisma.PrismaClientKnownRequestError ||
 					error instanceof Error
