@@ -416,7 +416,7 @@ export const action = serverOnly$(async function ({
 											: {}),
 								}
 
-								if (Boolean(Object.keys(payload).length)) {
+								if (Object.keys(payload).length) {
 									await unifiedCaller[contact.crmModule].update({
 										connectionId,
 										id: contact.crmId,

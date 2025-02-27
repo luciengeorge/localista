@@ -154,9 +154,7 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 							*
 						</abbr>
 					) : null}
-					{badgeCrmSync && badgeCrmSync.length && (
-						<Badge variant="primary">{badgeCrmSync}</Badge>
-					)}
+					{badgeCrmSync && badgeCrmSync.length ? <Badge variant="primary">{badgeCrmSync}</Badge> : null}
 				</div>
 				<div>
 					<div className={cn('mt-2 relative', inputWrapperClassName)}>
