@@ -34,6 +34,16 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			endDate: true,
 			campaignSentAt: true,
 			timezone: true,
+			image: {
+				select: {
+					variants: {
+						select: {
+							url: true,
+						},
+						take: 1,
+					},
+				},
+			},
 			templates: {
 				select: {
 					id: true,

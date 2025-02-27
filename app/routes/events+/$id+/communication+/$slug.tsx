@@ -133,6 +133,16 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 					type: true,
 				},
 			},
+			image: {
+				select: {
+					variants: {
+						select: {
+							url: true,
+						},
+						take: 1,
+					},
+				},
+			},
 			address: {
 				select: {
 					street: true,
