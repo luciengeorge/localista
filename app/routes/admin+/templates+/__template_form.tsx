@@ -167,7 +167,18 @@ export function TemplateForm({
 				</div>
 				<div>
 					<Editor
-						contentJson={JSON.parse(rawBody.value ?? '{}')}
+						contentJson={JSON.parse(
+							rawBody.value ??
+								JSON.stringify({
+									type: 'doc',
+									content: [
+										{
+											type: 'paragraph',
+											content: [],
+										},
+									],
+								}),
+						)}
 						extensions={[DragHandle]}
 						onCreate={setEditor}
 						onUpdate={editor => {

@@ -211,10 +211,6 @@ export function EmailTemplateFieldset({
 		maily.render().then(setPreviewHtml)
 	}, [variables, rawBody.value])
 
-	useEffect(() => {
-		console.log(rawBody.value)
-	}, [rawBody.value])
-
 	return (
 		<div className="grow">
 			<input {...getInputProps(fields.type, {type: 'hidden'})} />
