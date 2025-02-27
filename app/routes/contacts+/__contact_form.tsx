@@ -36,8 +36,20 @@ import {isValidPhoneNumber} from 'react-phone-number-input'
 import 'react-phone-number-input/style.css'
 import {useSpinDelay} from 'spin-delay'
 
-import {Crm} from '@unified-api/typescript-sdk/src/sdk/crm'
-import {Martech} from '@unified-api/typescript-sdk/src/sdk/martech'
+
+import type {
+	GetCrmContactRequest,
+	GetCrmLeadRequest,
+	GetMartechMemberRequest,
+	UpdateCrmContactRequest,
+	UpdateCrmLeadRequest,
+	UpdateMartechMemberRequest,
+} from '@unified-api/typescript-sdk/sdk/models/operations'
+import type {
+	CrmContact,
+	CrmLead,
+	MarketingMember,
+} from '@unified-api/typescript-sdk/sdk/models/shared'
 import IntlTelInput from 'intl-tel-input/react'
 import pluralize from 'pluralize'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
@@ -92,9 +104,6 @@ import {getData} from '~/utils/response.server'
 import {unified} from '~/utils/unified.server'
 import {serialize} from '../contacts'
 import {serialize as serializeGuests} from '../events+/$id+/guests'
-import { content } from 'googleapis/build/src/apis/content'
-import type { GetCrmContactRequest, GetCrmLeadRequest, GetMartechMemberRequest, UpdateCrmContactRequest, UpdateCrmLeadRequest, UpdateMartechMemberRequest } from '@unified-api/typescript-sdk/sdk/models/operations'
-import type{ CrmContact, CrmLead, MarketingMember } from '@unified-api/typescript-sdk/sdk/models/shared'
 
 export const ContactFormSchema = z.object({
 	preferredCommunicationChannel: z
@@ -343,54 +352,82 @@ export const action = serverOnly$(async function ({
 				})
 
 				if (contact.crmId) {
-					const {crmConnection, crmProvider} = Object.fromEntries([...formData.entries()])
+					const {crmConnection, crmProvider} = Object.fromEntries([
+						...formData.entries(),
+					])
 
 					if (contact.crmProvider?.toLowerCase() === crmProvider) {
-					if (crmConnection && contact.crmModule && contact.crmId) {
-						const connectionId = crmConnection as string;
-						const unifiedCaller: {[key: string]: {get: (params: GetCrmLeadRequest | GetMartechMemberRequest | GetCrmContactRequest) => Promise<CrmLead | MarketingMember | CrmContact>, update: (params: UpdateCrmLeadRequest | UpdateMartechMemberRequest | UpdateCrmContactRequest) => Promise<CrmLead | MarketingMember | CrmContact>}} = {
-							lead: {
-								get: params => unified.crm.getCrmLead(params),
-								update: params => unified.crm.updateCrmLead(params),
-							},
-							member: {
-								get: params => unified.martech.getMartechMember(params),
-								update: params => unified.martech.updateMartechMember(params),
-							},
-							contact: {
-								get: params => unified.crm.getCrmContact(params),
-								update: params => unified.crm.updateCrmContact(params),
-							},
-						};
-						const result = await unifiedCaller[contact.crmModule].get({connectionId, id: contact.crmId, fields: ['name', 'emails']});
-							
-						if (result) {
-							const newName = `${submission.value.firstName.trim()} ${submission.value.lastName.trim()}`
-							const emailIndex = result.emails?.findIndex(
-								item => item.email?.toLowerCase() === submission.value.email,
-							)
-							const payload = {
-								...(result.name === undefined ||
-								newName.trim() !== result.name.trim()
-									? {name: newName}
-									: {}),
-								...(result.emails === undefined
-									? {emails: [{email: submission.value.email, type: 'OTHER'}]}
-									: emailIndex === -1
-										? {
-												emails: result.emails.concat({
-													email: submission.value.email,
-													type: 'OTHER',
-												}),
-											}
-										: {}),
+						if (crmConnection && contact.crmModule && contact.crmId) {
+							const connectionId = crmConnection as string
+							const unifiedCaller: {
+								[key: string]: {
+									get: (
+										params:
+											| GetCrmLeadRequest
+											| GetMartechMemberRequest
+											| GetCrmContactRequest,
+									) => Promise<CrmLead | MarketingMember | CrmContact>
+									update: (
+										params:
+											| UpdateCrmLeadRequest
+											| UpdateMartechMemberRequest
+											| UpdateCrmContactRequest,
+									) => Promise<CrmLead | MarketingMember | CrmContact>
+								}
+							} = {
+								lead: {
+									get: params => unified.crm.getCrmLead(params),
+									update: params => unified.crm.updateCrmLead(params),
+								},
+								member: {
+									get: params => unified.martech.getMartechMember(params),
+									update: params => unified.martech.updateMartechMember(params),
+								},
+								contact: {
+									get: params => unified.crm.getCrmContact(params),
+									update: params => unified.crm.updateCrmContact(params),
+								},
 							}
+							const result = await unifiedCaller[contact.crmModule].get({
+								connectionId,
+								id: contact.crmId,
+								fields: ['name', 'emails'],
+							})
 
-							if (Boolean(Object.keys(payload).length)) {
-								await unifiedCaller[contact.crmModule].update({connectionId, id: contact.crmId, [contact.crmModule === 'lead' || contact.crmModule === 'contact' ? `crm${contact.crmModule[0].toUpperCase() + contact.crmModule.slice(1)}` : 'martechMember']: {...payload}})
+							if (result) {
+								const newName = `${submission.value.firstName.trim()} ${submission.value.lastName.trim()}`
+								const emailIndex = result.emails?.findIndex(
+									item => item.email?.toLowerCase() === submission.value.email,
+								)
+								const payload = {
+									...(result.name === undefined ||
+									newName.trim() !== result.name.trim()
+										? {name: newName}
+										: {}),
+									...(result.emails === undefined
+										? {emails: [{email: submission.value.email, type: 'OTHER'}]}
+										: emailIndex === -1
+											? {
+													emails: result.emails.concat({
+														email: submission.value.email,
+														type: 'OTHER',
+													}),
+												}
+											: {}),
+								}
+
+								if (Boolean(Object.keys(payload).length)) {
+									await unifiedCaller[contact.crmModule].update({
+										connectionId,
+										id: contact.crmId,
+										[contact.crmModule === 'lead' ||
+										contact.crmModule === 'contact'
+											? `crm${contact.crmModule[0].toUpperCase() + contact.crmModule.slice(1)}`
+											: 'martechMember']: {...payload},
+									})
+								}
 							}
 						}
-					}
 					}
 				}
 
@@ -579,13 +616,18 @@ export function ContactForm({
 	const [fieldsAutoFilledCount, setFieldsAutoFilledCount] = useState(0)
 
 	const badgeSyncCrm = useMemo(() => {
-		if (!fetcherConnection.data) return '';
-		if (fetcherConnection.data.status !== 'success') return '';
-		if (!client.preferences?.['syncCrm' as keyof typeof client.preferences]) return '';
-		if (!contact?.crmId) return '';
-		if (contact.crmProvider?.toLowerCase() !== fetcherConnection.data.connection?.providerName) return '';
-		
-		return `Sync with ${fetcherConnection.data.connection.providerName}`;
+		if (!fetcherConnection.data) return ''
+		if (fetcherConnection.data.status !== 'success') return ''
+		if (!client.preferences?.['syncCrm' as keyof typeof client.preferences])
+			return ''
+		if (!contact?.crmId) return ''
+		if (
+			contact.crmProvider?.toLowerCase() !==
+			fetcherConnection.data.connection?.providerName
+		)
+			return ''
+
+		return `Sync with ${fetcherConnection.data.connection.providerName}`
 	}, [fetcherConnection, client])
 
 	const populateFormFromMatches = useCallback(
@@ -772,8 +814,24 @@ export function ContactForm({
 						minimal ? 'overflow-visible' : 'overflow-y-auto',
 					)}
 				>
-					<input type="hidden" name="crmConnection" value={fetcherConnection.data?.status === 'success' ? fetcherConnection.data.connection.providerId : undefined}/>
-					<input type="hidden" name="crmProvider" value={fetcherConnection.data?.status === 'success' ? fetcherConnection.data.connection.providerName : undefined}/>
+					<input
+						type="hidden"
+						name="crmConnection"
+						value={
+							fetcherConnection.data?.status === 'success'
+								? fetcherConnection.data.connection.providerId
+								: undefined
+						}
+					/>
+					<input
+						type="hidden"
+						name="crmProvider"
+						value={
+							fetcherConnection.data?.status === 'success'
+								? fetcherConnection.data.connection.providerName
+								: undefined
+						}
+					/>
 					<input
 						{...getInputProps(fields.preferredCommunicationChannel, {
 							type: 'hidden',

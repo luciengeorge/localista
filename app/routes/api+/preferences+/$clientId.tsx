@@ -11,13 +11,16 @@ export async function action({params, request}: ActionFunctionArgs) {
 
 		const formData = await validatePostRequest(request)
 		const formDataAsObject = Object.fromEntries([...formData.entries()])
-		const newPreferences = Object.keys(formDataAsObject).reduce((acc, key) => {
-			if (key === 'syncCrm') {
-				acc[key] = formDataAsObject[key] === 'true'
-			}
-			
-			return acc;
-		}, {} as Record<string, any>);
+		const newPreferences = Object.keys(formDataAsObject).reduce(
+			(acc, key) => {
+				if (key === 'syncCrm') {
+					acc[key] = formDataAsObject[key] === 'true'
+				}
+
+				return acc
+			},
+			{} as Record<string, any>,
+		)
 		const clientPreferences = await prisma.client.findFirstOrThrow({
 			where: {id: params.clientId},
 			select: {preferences: true},
@@ -29,7 +32,7 @@ export async function action({params, request}: ActionFunctionArgs) {
 			},
 			data: {
 				preferences: {
-					...clientPreferences.preferences as object,
+					...(clientPreferences.preferences as object),
 					...newPreferences,
 				},
 			},

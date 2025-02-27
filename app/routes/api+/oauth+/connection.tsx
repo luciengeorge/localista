@@ -23,8 +23,8 @@ export async function loader({request}: LoaderFunctionArgs) {
 		})
 		await unified.connection.getUnifiedConnection({id: connection.providerId})
 
-		return {connection, status: 'success'} as const;
-	} catch(error) {
+		return {connection, status: 'success'} as const
+	} catch (error) {
 		if (error instanceof SDKError) {
 			const unifiedErrorObject = JSON.parse(error.body)
 
@@ -32,7 +32,14 @@ export async function loader({request}: LoaderFunctionArgs) {
 				unifiedErrorObject.statusCode === 404 ||
 				unifiedErrorObject.statusCode === 401
 			) {
-				return data({code: unifiedErrorObject.statusCode, message: unifiedErrorObject.message, status: 'error'} as const, {status: unifiedErrorObject.statusCode});
+				return data(
+					{
+						code: unifiedErrorObject.statusCode,
+						message: unifiedErrorObject.message,
+						status: 'error',
+					} as const,
+					{status: unifiedErrorObject.statusCode},
+				)
 			}
 
 			unifiedErrorObject.statusCode >= 500 && sendAppsignalError(error)

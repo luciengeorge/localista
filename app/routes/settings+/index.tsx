@@ -30,7 +30,6 @@ import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {useIsPending} from '~/utils/misc'
 import {NOT_ALLOWED_COMPANY_NAMES} from '../_auth+/onboarding'
-import { JsonObject } from '@prisma/client/runtime/library'
 
 export const ClientSchema = z.object({
 	name: z.string(),
@@ -251,8 +250,14 @@ export default function AccountSettings() {
 	const isLoading = useSpinDelay(isPending)
 	const [accountOpen, setAccountOpen] = useState(false)
 	const [clientOpen, setClientOpen] = useState(false)
-	const [syncCrm, setSyncCrm] = useState<boolean>(Boolean(client.preferences && typeof client.preferences === 'object' ? client.preferences?.['syncCrm' as keyof typeof client.preferences] ?? false
-  : false));
+	const [syncCrm, setSyncCrm] = useState<boolean>(
+		Boolean(
+			client.preferences && typeof client.preferences === 'object'
+				? (client.preferences?.['syncCrm' as keyof typeof client.preferences] ??
+						false)
+				: false,
+		),
+	)
 
 	return (
 		<div>
