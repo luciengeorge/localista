@@ -458,7 +458,6 @@ export const action = serverOnly$(async function ({
 				)
 				return {prismaContactId: contact.id, guestId, status: 'success'}
 			} catch (error) {
-				console.error(error)
 				if (
 					error instanceof Prisma.PrismaClientKnownRequestError ||
 					error instanceof Error
