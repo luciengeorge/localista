@@ -21,7 +21,14 @@ import {
 	type Tag,
 } from '@prisma/client'
 import {type ActionFunctionArgs} from '@remix-run/node'
-import {Link, data, useFetcher, useLoaderData, useLocation, useParams} from '@remix-run/react'
+import {
+	Link,
+	data,
+	useFetcher,
+	useLoaderData,
+	useLocation,
+	useParams,
+} from '@remix-run/react'
 import {AnimatePresence, motion} from 'motion/react'
 import {parseAsInteger, useQueryState} from 'nuqs'
 import {useCallback, useEffect, useMemo, useState} from 'react'
@@ -29,6 +36,8 @@ import {isValidPhoneNumber} from 'react-phone-number-input'
 import 'react-phone-number-input/style.css'
 import {useSpinDelay} from 'spin-delay'
 
+import {Crm} from '@unified-api/typescript-sdk/src/sdk/crm'
+import {Martech} from '@unified-api/typescript-sdk/src/sdk/martech'
 import IntlTelInput from 'intl-tel-input/react'
 import pluralize from 'pluralize'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
@@ -53,9 +62,9 @@ import {Separator} from '~/components/ui/separator'
 import {Switch} from '~/components/ui/switch'
 import {useHydrated} from '~/hooks/use-hydrated'
 import {PROD_DOMAIN} from '~/root'
-import {type loader as loaderGuestEdit} from '~/routes/events+/$id+/guests+/$guestId+/edit'
 import {type loader as loaderConnection} from '~/routes/api+/oauth+/connection'
 import {type LoaderReturnType as LoaderReturnTypeGuest} from '~/routes/events+/$id+/guests+/$guestId+'
+import {type loader as loaderGuestEdit} from '~/routes/events+/$id+/guests+/$guestId+/edit'
 import {setAppsignalError} from '~/utils/appsignal.server'
 import {requireUser} from '~/utils/auth.server'
 import {EmailSchema, NameSchema} from '~/utils/auth_schemas'
@@ -80,12 +89,9 @@ import {
 	isObjectEmpty,
 } from '~/utils/misc'
 import {getData} from '~/utils/response.server'
+import {unified} from '~/utils/unified.server'
 import {serialize} from '../contacts'
 import {serialize as serializeGuests} from '../events+/$id+/guests'
-import { unified } from '~/utils/unified.server'
-import { content } from 'googleapis/build/src/apis/content'
-import {Crm} from '@unified-api/typescript-sdk/src/sdk/crm'
-import {Martech} from '@unified-api/typescript-sdk/src/sdk/martech'
 
 export const ContactFormSchema = z.object({
 	preferredCommunicationChannel: z
@@ -332,7 +338,6 @@ export const action = serverOnly$(async function ({
 					shouldCheckIn,
 				})
 
-
 				if (contact.crmId) {
 					const {crmConnection} = Object.fromEntries([...formData.entries()])
 
@@ -341,33 +346,66 @@ export const action = serverOnly$(async function ({
 							connectionId: crmConnection as string,
 							id: contact.crmId,
 							fields: ['name', 'emails'],
-						};
-						const unifiedCaller: {[key: string]: {get: Crm['getCrmLead'] | Martech['getMartechMember'] | Crm['getCrmContact'], update: Crm['updateCrmLead'] | Martech['updateMartechMember'] | Crm['updateCrmContact']}} = {
+						}
+						const unifiedCaller: {
+							[key: string]: {
+								get:
+									| Crm['getCrmLead']
+									| Martech['getMartechMember']
+									| Crm['getCrmContact']
+								update:
+									| Crm['updateCrmLead']
+									| Martech['updateMartechMember']
+									| Crm['updateCrmContact']
+							}
+						} = {
 							lead: {
-								get: (params) => unified.crm.getCrmLead(params),
-								update: (params) => unified.crm.updateCrmLead(params),
+								get: params => unified.crm.getCrmLead(params),
+								update: params => unified.crm.updateCrmLead(params),
 							},
 							member: {
-								get: (params) => unified.martech.getMartechMember(params),
-								update: (params) => unified.martech.updateMartechMember(params),
+								get: params => unified.martech.getMartechMember(params),
+								update: params => unified.martech.updateMartechMember(params),
 							},
 							contact: {
-								get: (params) => unified.crm.getCrmContact(params),
-								update: (params) => unified.crm.updateCrmContact(params),
+								get: params => unified.crm.getCrmContact(params),
+								update: params => unified.crm.updateCrmContact(params),
 							},
-						};
-						const result = await unifiedCaller[contact.crmModule].get(queryParams);
-							
+						}
+						const result =
+							await unifiedCaller[contact.crmModule].get(queryParams)
+
 						if (result) {
 							const newName = `${submission.value.firstName.trim()} ${submission.value.lastName.trim()}`
-							const emailIndex = result.emails?.findIndex(item => item.email?.toLowerCase() === submission.value.email)
+							const emailIndex = result.emails?.findIndex(
+								item => item.email?.toLowerCase() === submission.value.email,
+							)
 							const payload = {
-								...(result.name === undefined || newName.trim() !== result.name.trim() ? { name: newName } : {}),
-								...(result.emails === undefined ? {emails: [{email: submission.value.email, type: 'OTHER'}]}: emailIndex === -1 ? {emails: result.emails.concat({email: submission.value.email, type: 'OTHER'})} : {})
-							};
+								...(result.name === undefined ||
+								newName.trim() !== result.name.trim()
+									? {name: newName}
+									: {}),
+								...(result.emails === undefined
+									? {emails: [{email: submission.value.email, type: 'OTHER'}]}
+									: emailIndex === -1
+										? {
+												emails: result.emails.concat({
+													email: submission.value.email,
+													type: 'OTHER',
+												}),
+											}
+										: {}),
+							}
 
 							if (Boolean(Object.keys(payload).length)) {
-								await unifiedCaller[contact.crmModule].update({connectionId: crmConnection, id: contact.crmId, [contact.crmModule === 'lead' || contact.crmModule === 'contact' ? `crm${contact.crmModule[0].toUpperCase() + contact.crmModule.slice(1)}` : 'martechMember']: {...payload}})
+								await unifiedCaller[contact.crmModule].update({
+									connectionId: crmConnection,
+									id: contact.crmId,
+									[contact.crmModule === 'lead' ||
+									contact.crmModule === 'contact'
+										? `crm${contact.crmModule[0].toUpperCase() + contact.crmModule.slice(1)}`
+										: 'martechMember']: {...payload},
+								})
 							}
 						}
 					}
@@ -395,7 +433,7 @@ export const action = serverOnly$(async function ({
 				)
 				return {prismaContactId: contact.id, guestId, status: 'success'}
 			} catch (error) {
-				console.error(error);
+				console.error(error)
 				if (
 					error instanceof Prisma.PrismaClientKnownRequestError ||
 					error instanceof Error
@@ -467,8 +505,8 @@ export function ContactForm({
 	minimal?: boolean
 	guestListFieldInfos?: LoaderReturnTypeGuest['guestListFieldInfos']
 }) {
-	const {client} = useLoaderData<typeof loaderGuestEdit>();
-	const fetcherConnection = useFetcher<typeof loaderConnection>();
+	const {client} = useLoaderData<typeof loaderGuestEdit>()
+	const fetcherConnection = useFetcher<typeof loaderConnection>()
 	const fetcher = useFetcher<typeof action>()
 	const isHydrated = useHydrated()
 	const phone = getParsedPhoneNumber(contact?.phone)
@@ -558,13 +596,17 @@ export function ContactForm({
 	const [fieldsAutoFilledCount, setFieldsAutoFilledCount] = useState(0)
 
 	const badgeSyncCrm = useMemo(() => {
-		if (!fetcherConnection.data) return '';
-		if (!fetcherConnection.data.connection) return '';
-		if (!client.preferences.syncCrm) return '';
-		if (!contact?.crmId) return '';
-		if (contact.crmProvider?.toLowerCase() !== fetcherConnection.data.connection.providerName) return '';
-		
-		return `Sync with ${fetcherConnection.data.connection.providerName}`;
+		if (!fetcherConnection.data) return ''
+		if (!fetcherConnection.data.connection) return ''
+		if (!client.preferences.syncCrm) return ''
+		if (!contact?.crmId) return ''
+		if (
+			contact.crmProvider?.toLowerCase() !==
+			fetcherConnection.data.connection.providerName
+		)
+			return ''
+
+		return `Sync with ${fetcherConnection.data.connection.providerName}`
 	}, [fetcherConnection, client])
 
 	const populateFormFromMatches = useCallback(
@@ -751,7 +793,15 @@ export function ContactForm({
 						minimal ? 'overflow-visible' : 'overflow-y-auto',
 					)}
 				>
-					<input type="hidden" name="crmConnection" value={fetcherConnection.data ? fetcherConnection.data.connection.providerId : undefined}/>
+					<input
+						type="hidden"
+						name="crmConnection"
+						value={
+							fetcherConnection.data
+								? fetcherConnection.data.connection.providerId
+								: undefined
+						}
+					/>
 					<input
 						{...getInputProps(fields.preferredCommunicationChannel, {
 							type: 'hidden',

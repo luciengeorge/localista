@@ -96,7 +96,7 @@ interface FieldProps {
 	showClearButton?: boolean
 	onClear?: () => void
 	loading?: boolean
-	badgeCrmSync: string;
+	badgeCrmSync: string
 }
 
 export interface ComboboxRecord {
@@ -154,7 +154,9 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 							*
 						</abbr>
 					) : null}
-					{badgeCrmSync && badgeCrmSync.length && <Badge variant="primary">{badgeCrmSync}</Badge>}
+					{badgeCrmSync && badgeCrmSync.length && (
+						<Badge variant="primary">{badgeCrmSync}</Badge>
+					)}
 				</div>
 				<div>
 					<div className={cn('mt-2 relative', inputWrapperClassName)}>
