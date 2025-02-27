@@ -1,4 +1,3 @@
-import {useHydrated} from '~/hooks/use-hydrated'
 import {isHighLuminance, shiftHexColor} from '~/utils/colors'
 import {cn} from '~/utils/misc'
 
@@ -7,7 +6,7 @@ export function Logo({
 	...props
 }: React.SVGProps<SVGSVGElement> & {bgColor?: string}) {
 	const bgDark = bgColor !== undefined && !isHighLuminance(bgColor)
-	const isHydrated = useHydrated()
+
 	return (
 		<svg
 			width="50"
