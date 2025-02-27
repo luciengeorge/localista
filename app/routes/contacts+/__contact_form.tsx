@@ -36,7 +36,6 @@ import {isValidPhoneNumber} from 'react-phone-number-input'
 import 'react-phone-number-input/style.css'
 import {useSpinDelay} from 'spin-delay'
 
-
 import type {
 	GetCrmContactRequest,
 	GetCrmLeadRequest,
