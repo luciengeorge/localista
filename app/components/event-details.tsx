@@ -24,10 +24,10 @@ import {RelativeFontSizeValuesByType} from '~/routes/events+/p.$id+/register'
 import {getContrastingColor, shiftHexColor} from '~/utils/colors'
 import {getEventConfigComponentProps} from '~/utils/event_config'
 import {cn} from '~/utils/misc'
-import {CalendarDropdown} from './calendar_dropdown'
+import {CalendarDropdown} from './calendar-dropdown'
 import {ConfirmDeleteDialog} from './confirm_delete_dialog'
-import {EventAddress} from './event_address'
-import {EventCountdown} from './event_countdown'
+import {EventAddress} from './event-address'
+import {EventCountdown} from './event-countdown'
 import {H1} from './h1'
 import {Badge} from './ui/badge'
 import {Button, buttonVariants} from './ui/button'
@@ -37,7 +37,6 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from './ui/dropdown-menu'
-import {Tooltip, TooltipContent, TooltipTrigger} from './ui/tooltip'
 
 type EventProps = Pick<
 	Event,
@@ -95,7 +94,6 @@ export function EventDetails({
 	const startDate = toZonedTime(event.startDate, event.timezone)
 	const endDate = toZonedTime(event.endDate, event.timezone)
 	const [imageLoaded, setImageLoaded] = useState(false)
-
 	const eventEnded = new Date().getTime() > event.endDate.getTime()
 
 	const titleEventConfigProps = getEventConfigComponentProps({
@@ -124,6 +122,7 @@ export function EventDetails({
 								'mb-0 font-unbounded text-3xl sm:text-4xl md:text-5xl text-ellipsis overflow-hidden text-wrap',
 							)}
 							{...titleEventConfigProps.props}
+							suppressHydrationWarning
 						>
 							{event.title}
 						</H1>
@@ -134,6 +133,7 @@ export function EventDetails({
 									? getContrastingColor(eventConfig.bgColor)
 									: '',
 							}}
+							suppressHydrationWarning
 						>
 							By {event.client.name}
 						</span>
@@ -199,51 +199,56 @@ export function EventDetails({
 											? 'draft'
 											: 'live'}
 								</Badge>
-								<Tooltip>
-									<TooltipTrigger asChild>
-										<DropdownMenu>
-											<DropdownMenuTrigger
-												className={cn(
-													buttonVariants({
-														variant: 'ghost',
-														size: 'icon',
-													}),
-													'!ring-0',
-												)}
+								<DropdownMenu>
+									<DropdownMenuTrigger
+										id="event-details-dropdown"
+										aria-controls="event-details-dropdown-content"
+										className={cn(
+											buttonVariants({
+												variant: 'ghost',
+												size: 'icon',
+											}),
+											'!ring-0',
+										)}
+									>
+										<Settings02Icon
+											className="size-5"
+											style={{
+												color: eventConfig?.bgColor
+													? getContrastingColor(eventConfig.bgColor)
+													: '',
+											}}
+											suppressHydrationWarning
+										/>
+									</DropdownMenuTrigger>
+									<DropdownMenuContent
+										align="end"
+										id="event-details-dropdown-content"
+										aria-labelledby="event-details-dropdown"
+									>
+										<DropdownMenuItem asChild>
+											<button
+												onClick={() => setConfigFormOpen?.(true)}
+												type="button"
+												className="!text-foreground gap-2"
 											>
-												<Settings02Icon
-													className="size-5"
-													style={{
-														color: eventConfig?.bgColor
-															? getContrastingColor(eventConfig.bgColor)
-															: '',
-													}}
-												/>
-											</DropdownMenuTrigger>
-											<DropdownMenuContent align="end">
-												<DropdownMenuItem
-													onClick={() => setConfigFormOpen?.(true)}
-													className="gap-2"
-												>
-													<BrushIcon className="size-4 group-hover:!text-[#44BCFF]" />
-													<span className="group-hover:bg-gradient-to-r from-[#44BCFF] via-[#FF44EC] to-[#FF675E] bg-clip-text group-hover:text-transparent">
-														Customise theme
-													</span>
-												</DropdownMenuItem>
-												<DropdownMenuItem asChild>
-													<Link
-														to={`/events/${event.id}/pages`}
-														className="w-full flex items-center gap-2"
-													>
-														<File01Icon className="size-4" />
-														<span>Manage pages</span>
-													</Link>
-												</DropdownMenuItem>
-											</DropdownMenuContent>
-										</DropdownMenu>
-									</TooltipTrigger>
-									<TooltipContent>Options</TooltipContent>
-								</Tooltip>
+												<BrushIcon className="size-4 group-hover:!text-[#44BCFF]" />
+												<span className="group-hover:bg-gradient-to-r from-[#44BCFF] via-[#FF44EC] to-[#FF675E] bg-clip-text group-hover:text-transparent">
+													Customise theme
+												</span>
+											</button>
+										</DropdownMenuItem>
+										<DropdownMenuItem asChild>
+											<Link
+												to={`/events/${event.id}/pages`}
+												className="w-full flex items-center gap-2 !text-foreground"
+											>
+												<File01Icon className="size-4" />
+												<span>Manage pages</span>
+											</Link>
+										</DropdownMenuItem>
+									</DropdownMenuContent>
+								</DropdownMenu>
 							</>
 						) : null}
 					</div>
@@ -290,7 +295,6 @@ export function EventDetails({
 									buttonEventConfigProps.className,
 									'flex-1',
 								)}
-								{...buttonEventConfigProps.props}
 								{...{
 									...buttonEventConfigProps.props,
 									style: {
@@ -300,6 +304,7 @@ export function EventDetails({
 											: '',
 									},
 								}}
+								suppressHydrationWarning
 							>
 								Share event
 							</Link>
@@ -326,6 +331,7 @@ export function EventDetails({
 										: '',
 								},
 							}}
+							suppressHydrationWarning
 						>
 							{registered
 								? 'Registered'
@@ -352,6 +358,7 @@ export function EventDetails({
 							? shiftHexColor(eventConfig.bgColor, 30)
 							: '',
 					}}
+					suppressHydrationWarning
 				/>
 			) : null}
 			<style>

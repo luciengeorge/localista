@@ -39,7 +39,7 @@ import {Checkbox} from '~/components/checkbox'
 import {ErrorList, Form} from '~/components/forms'
 import {H1} from '~/components/h1'
 import {Spinner} from '~/components/spinner'
-import ArticleContainer from '~/components/ui/article_container'
+import ArticleContainer from '~/components/ui/article-container'
 import {Button} from '~/components/ui/button'
 import {Label} from '~/components/ui/label'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
@@ -1121,7 +1121,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 
 	if (registered && !(user && user.client.id === event.client.id)) {
 		return await redirectWithToast(`/events/p/${event.id}`, {
-			status: 'warning',
+			status: 'info',
 			title: 'Already Registered',
 			description: 'You are already registered for this event',
 		})

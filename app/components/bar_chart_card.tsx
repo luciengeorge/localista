@@ -181,6 +181,7 @@ export default function BarChartCard({
 													textAnchor="middle"
 													verticalAnchor="middle"
 													fontSize={14}
+													suppressHydrationWarning
 												>
 													No data available
 												</Text>

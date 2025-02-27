@@ -127,6 +127,7 @@ export default function RegistrationFormField({
 			ref={mode === 'default' ? undefined : setNodeRef}
 			style={mode === 'default' ? {} : style}
 			{...(mode === 'default' ? {} : attributes)}
+			suppressHydrationWarning
 		>
 			{mode !== 'edit' ? (
 				<>
@@ -195,7 +196,7 @@ export default function RegistrationFormField({
 							<>
 								<div className="flex items-center gap-x-2">
 									<Tooltip>
-										<TooltipTrigger asChild>
+										<TooltipTrigger>
 											<UserMultipleIcon className="size-4 text-primary-400" />
 										</TooltipTrigger>
 										<TooltipContent>
@@ -209,7 +210,7 @@ export default function RegistrationFormField({
 											: field.label}
 										{field.label.length > 40 ? (
 											<Tooltip>
-												<TooltipTrigger asChild>
+												<TooltipTrigger>
 													<span className="text-primary"> ...</span>
 												</TooltipTrigger>
 												<TooltipContent>"{field.label}"</TooltipContent>
@@ -226,7 +227,7 @@ export default function RegistrationFormField({
 									</p>
 								</div>
 								<Tooltip>
-									<TooltipTrigger asChild>
+									<TooltipTrigger>
 										<div className="flex justify-end min-w-[60px]">
 											<Badge
 												size="sm"
@@ -249,10 +250,10 @@ export default function RegistrationFormField({
 							'opacity-0': isDragging,
 						})}
 					>
-						<Tooltip>
-							<TooltipTrigger>
-								<DropdownMenu>
-									<DropdownMenuTrigger>
+						<DropdownMenu>
+							<Tooltip>
+								<TooltipTrigger asChild>
+									<DropdownMenuTrigger asChild>
 										<Button
 											type="button"
 											variant="ghost"
@@ -264,38 +265,39 @@ export default function RegistrationFormField({
 												},
 											)}
 											style={{color: color ?? ''}}
+											suppressHydrationWarning
 										>
 											<span className="sr-only">View options</span>
 											<MoreVerticalCircle01Icon className="size-4" />
 										</Button>
 									</DropdownMenuTrigger>
-									<DropdownMenuContent align="end">
-										<DropdownMenuItem asChild>
-											<Button
-												variant={'link'}
-												className="w-full flex items-center justify-start gap-x-3 h-auto"
-												onClick={() => setEditField(field.id)}
-											>
-												<PencilEdit01Icon className="size-4" />
-												<span>Edit question</span>
-											</Button>
-										</DropdownMenuItem>
-										{field.base ? null : (
-											<DropdownMenuItem
-												className="gap-3 text-destructive"
-												onClick={deleteField}
-											>
-												<Cancel01Icon className="size-4" />
-												<span>Remove question</span>
-											</DropdownMenuItem>
-										)}
-									</DropdownMenuContent>
-								</DropdownMenu>
-							</TooltipTrigger>
-							<TooltipContent>View options</TooltipContent>
-						</Tooltip>
+								</TooltipTrigger>
+								<TooltipContent>View options</TooltipContent>
+							</Tooltip>
+							<DropdownMenuContent align="end">
+								<DropdownMenuItem asChild>
+									<Button
+										variant={'link'}
+										className="w-full flex items-center justify-start gap-x-3 h-auto"
+										onClick={() => setEditField(field.id)}
+									>
+										<PencilEdit01Icon className="size-4" />
+										<span>Edit question</span>
+									</Button>
+								</DropdownMenuItem>
+								{field.base ? null : (
+									<DropdownMenuItem
+										className="gap-3 text-destructive"
+										onClick={deleteField}
+									>
+										<Cancel01Icon className="size-4" />
+										<span>Remove question</span>
+									</DropdownMenuItem>
+								)}
+							</DropdownMenuContent>
+						</DropdownMenu>
 						<Tooltip>
-							<TooltipTrigger>
+							<TooltipTrigger asChild>
 								<Button
 									type="button"
 									variant="ghost"

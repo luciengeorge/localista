@@ -62,6 +62,7 @@ export function EventCountdown({
 										style={{
 											backgroundColor: bgColor ? shiftHexColor(bgColor) : '',
 										}}
+										suppressHydrationWarning
 									>
 										<span
 											className="text-5xl sm:text-7xl md:text-mega tabular-nums"
@@ -72,6 +73,7 @@ export function EventCountdown({
 														? getContrastingColor(bgColor)
 														: '',
 											}}
+											suppressHydrationWarning
 										>
 											{day}
 										</span>
@@ -90,6 +92,7 @@ export function EventCountdown({
 												? getContrastingColor(bgColor)
 												: '',
 									}}
+									suppressHydrationWarning
 								>
 									Days
 								</span>
@@ -106,6 +109,7 @@ export function EventCountdown({
 										style={{
 											backgroundColor: bgColor ? shiftHexColor(bgColor) : '',
 										}}
+										suppressHydrationWarning
 									>
 										<span
 											className="text-5xl sm:text-7xl md:text-mega tabular-nums"
@@ -116,6 +120,7 @@ export function EventCountdown({
 														? getContrastingColor(bgColor)
 														: '',
 											}}
+											suppressHydrationWarning
 										>
 											{hour}
 										</span>
@@ -134,6 +139,7 @@ export function EventCountdown({
 												? getContrastingColor(bgColor)
 												: '',
 									}}
+									suppressHydrationWarning
 								>
 									Hours
 								</span>
