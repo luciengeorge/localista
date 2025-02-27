@@ -82,6 +82,14 @@ export const sendEmailTask = task({
 						cancelledAt: true,
 						draft: true,
 						timezone: true,
+						image: {
+							select: {
+								variants: {
+									select: {url: true},
+									take: 1,
+								},
+							},
+						},
 						client: {
 							select: {
 								slug: true,
@@ -153,10 +161,12 @@ export const sendEmailTask = task({
 			const startDate = toZonedTime(event.startDate, event.timezone)
 			const endDate = toZonedTime(event.endDate, event.timezone)
 			const qrCodeUrl = await QrCode.toDataURL(guest.id)
+			const imageUrl = event.image?.variants[0]?.url
 			const variables: {[key: string]: string | ReactElement} = {
 				firstName: guest.contact.firstName,
 				lastName: guest.contact.lastName,
 				eventName: event.title,
+				...(imageUrl ? {eventImage: imageUrl} : {}),
 				qrCode: <QrCodeComponent qrCodeUrl={qrCodeUrl} />,
 				eventDescription: convert(event.description || ''),
 				eventStartDate: format(startDate, 'EEEE, MMMM d, yyyy'),
