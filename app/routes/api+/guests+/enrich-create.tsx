@@ -79,7 +79,7 @@ export async function action({request}: ActionFunctionArgs) {
 		}
 
 		const contact = await prisma.contact.upsert({
-			where: {id: existingContactId},
+			where: {id: existingContactId ?? '_new_contact_'},
 			create: {
 				clientId,
 				firstName: enrichedData.person.first_name,
@@ -107,11 +107,13 @@ export async function action({request}: ActionFunctionArgs) {
 			select: {id: true},
 		})
 
-		const guest = await prisma.guest.create({
-			data: {
+		const guest = await prisma.guest.upsert({
+			where: {eventId_contactId: {eventId, contactId: contact.id}},
+			create: {
 				eventId,
 				contactId: contact.id,
 			},
+			update: {},
 			select: {id: true},
 		})
 
@@ -121,6 +123,7 @@ export async function action({request}: ActionFunctionArgs) {
 			guestId: guest.id,
 		})
 	} catch (error) {
+		console.error(error)
 		if (error instanceof Response) throw error
 		setAppsignalError(error)
 		return await getData({

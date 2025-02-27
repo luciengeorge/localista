@@ -59,6 +59,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 export default function Id() {
 	const isMobile = useIsMobile()
 	const {event} = useLoaderData<typeof loader>()
+
 	return (
 		<div className="flex flex-col">
 			<div className="flex gap-x-3 justify-between md:justify-start items-center mb-3">

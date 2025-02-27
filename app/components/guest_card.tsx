@@ -7,9 +7,11 @@ import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
 import {Card} from '~/components/ui/card'
+import {useIsMobile} from '~/hooks/use-mobile'
 import {type action as reviewGuestAction} from '~/routes/api+/guests+/$id+/review'
 import {serialize, type LoaderReturnType} from '~/routes/events+/$id+/guests'
 import {ReviewGuestSchema} from '~/utils/guests/schemas'
+import {cn} from '~/utils/misc'
 import {ContactAvatar} from './contact_avatar'
 import {Spinner} from './spinner'
 import {Badge} from './ui/badge'
@@ -22,6 +24,7 @@ export function GuestCard({
 	guest: Awaited<LoaderReturnType['guests']>[number]
 	waitlistEnabled: boolean
 }) {
+	const isMobile = useIsMobile()
 	const checkedIn = Boolean(
 		guest.eventCheckIns.find(
 			checkIn => checkIn.checkedInAt && !checkIn.checkedOutAt,
@@ -49,7 +52,10 @@ export function GuestCard({
 	return (
 		<Card
 			key={`guest-${guest.id}`}
-			className="cursor-pointer hover:ring-1 hover:border-border hover:ring-border transition-all relative"
+			className={cn(
+				'cursor-pointer hover:ring-1 hover:border-border hover:ring-border transition-all relative',
+				{'bg-white': isMobile},
+			)}
 		>
 			<Link
 				to={`/events/${guest.eventId}/guests/${guest.id}${serialize({tab, q: query, detailsTab: waitlistEnabled && guest.reviewStatus === ReviewStatus.PENDING ? 'registration-review' : null})}`}

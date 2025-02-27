@@ -79,6 +79,7 @@ import {
 	ResponsiveSheet,
 	ResponsiveSheetContent,
 } from '~/components/ui/responsive-sheet'
+import {ScrollArea} from '~/components/ui/scroll-area'
 import {TabsLink} from '~/components/ui/tabs'
 import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
 import {useIsMobile} from '~/hooks/use-mobile'
@@ -454,7 +455,164 @@ function useGuestListFieldInfos() {
 	return guestListFieldInfos
 }
 
+function GuestsInner({
+	loaderData,
+	currentTab,
+	crmView,
+	query,
+	selectedGuestIds,
+	setSelectedGuestIds,
+}: {
+	loaderData: LoaderReturnType
+	currentTab?: string | null
+	query?: string | null
+	crmView: 'list' | 'grid'
+	selectedGuestIds: string[]
+	setSelectedGuestIds: React.Dispatch<React.SetStateAction<string[]>>
+}) {
+	const {guests, event, user, ownedEvent} = loaderData
+
+	const isMobile = useIsMobile()
+
+	const searchParams = new URLSearchParams({
+		redirectTo: `/events/${event.id}/guests`,
+		tab:
+			currentTab ??
+			(ownedEvent
+				? TabsSchema.Values.invited
+				: TabsSchema.Values.recentlyScanned),
+	})
+
+	const addGuestFlows = [
+		{
+			id: 'add-from-crm',
+			title: 'Add from CRM',
+			to: ['/contacts', searchParams.toString()].join('?'),
+			cta: 'Add now',
+			icon: Contact01Icon,
+		},
+		{
+			id: 'add-from-email',
+			title: 'Add manually',
+			to: ['./new', searchParams.toString()].join('?'),
+			cta: 'Add your first guest',
+			icon: CursorInWindowIcon,
+		},
+		{
+			id: 'upload-csv',
+			title: 'Upload a CSV file',
+			to: `/import?eventId=${event.id}`,
+			cta: 'Upload your CSV now',
+			icon: File02Icon,
+		},
+	]
+
+	return (
+		<>
+			{guests.length > 0 ? (
+				<>
+					{!isMobile && crmView === ViewSchema.Values.list ? (
+						<GuestsTable
+							selectedGuestIds={selectedGuestIds}
+							setSelectedGuestIds={setSelectedGuestIds}
+						/>
+					) : (
+						<ScrollArea viewPortClassName="max-h-md sm:max-h-none">
+							<div className="!grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+								{guests.map(guest => (
+									<GuestCard
+										key={`guest-card-${guest.id}`}
+										guest={guest}
+										waitlistEnabled={!!event.waitlistEnabledAt}
+									/>
+								))}
+							</div>
+						</ScrollArea>
+					)}
+				</>
+			) : (currentTab === TabsSchema.Values.invited ||
+					currentTab === TabsSchema.Values.recentlyScanned) &&
+			  !query ? (
+				<div className="flex flex-col items-center justify-center gap-10 grow">
+					<h2 className="text-center">
+						Welcome {capitalCase(user.firstName)} 👋 <br /> Let's add people to
+						your guest list
+					</h2>
+					<div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+						{addGuestFlows.map(flow => (
+							<Card key={flow.id}>
+								<CardHeader className="items-center">
+									<div className="mx-auto flex size-20 flex-shrink-0 items-center justify-center rounded-full bg-primary/10 sm:mx-0">
+										<flow.icon
+											className="size-10 text-primary"
+											aria-hidden="true"
+										/>
+									</div>
+								</CardHeader>
+								<CardContent className="flex flex-col gap-10 items-center justify-center">
+									<span>{flow.title}</span>
+								</CardContent>
+								<CardFooter>
+									<Link to={flow.to} className={cn(buttonVariants(), 'w-full')}>
+										{flow.cta}
+									</Link>
+								</CardFooter>
+							</Card>
+						))}
+					</div>
+				</div>
+			) : (currentTab === TabsSchema.Values.invited ||
+					currentTab === TabsSchema.Values.recentlyScanned) &&
+			  query ? (
+				<div>
+					<h2 className="text-center text-muted-foreground mb-2">
+						No Guests Found
+					</h2>
+					<div className="grid grid-cols-1 xl:grid-cols-12">
+						<Card className="col-span-1 xl:col-span-6 xl:col-start-4">
+							<CardHeader>
+								<CardTitle className="px-1">Add a guest</CardTitle>
+							</CardHeader>
+							<CardContent>
+								<ContactForm minimal />
+							</CardContent>
+						</Card>
+					</div>
+				</div>
+			) : (
+				<div className="flex flex-col items-center justify-center gap-10 grow">
+					<h2 className="text-center text-muted-foreground">No Guests Found</h2>
+					<div className="grid grid-cols-1">
+						<Card className="aspect-square">
+							<CardHeader className="items-center">
+								<div className="mx-auto flex size-20 flex-shrink-0 items-center justify-center rounded-full bg-primary/10 sm:mx-0">
+									<CursorInWindowIcon
+										className="size-10 text-primary"
+										aria-hidden="true"
+									/>
+								</div>
+							</CardHeader>
+							<CardContent className="flex flex-col gap-10 items-center justify-center">
+								<span>Add a guest</span>
+							</CardContent>
+							<CardFooter>
+								<Link
+									to={['./new', searchParams.toString()].join('?')}
+									className={cn(buttonVariants(), 'w-full')}
+								>
+									Add a guest
+								</Link>
+							</CardFooter>
+						</Card>
+					</div>
+				</div>
+			)}
+		</>
+	)
+}
+
 export default function Guests() {
+	const loaderData = useLoaderData<typeof loader>()
 	const {
 		guests,
 		event,
@@ -465,11 +623,9 @@ export default function Guests() {
 		checkedInCount,
 		checkedOutCount,
 		rejectedCount,
-		user,
 		tabs,
 		ownedEvent,
-		...loaderData
-	} = useLoaderData<typeof loader>()
+	} = loaderData
 
 	const {pathname} = useLocation()
 	const isMobile = useIsMobile()
@@ -481,15 +637,6 @@ export default function Guests() {
 		defaultValue: ownedEvent
 			? TabsSchema.Values.invited
 			: TabsSchema.Values.recentlyScanned,
-	})
-
-	const searchParams = new URLSearchParams({
-		redirectTo: `/events/${event.id}/guests`,
-		tab:
-			currentTab ??
-			(ownedEvent
-				? TabsSchema.Values.invited
-				: TabsSchema.Values.recentlyScanned),
 	})
 
 	const [open, setOpen] = useState(
@@ -527,30 +674,6 @@ export default function Guests() {
 		[checkInFetcher, csrfToken, event.id],
 	)
 
-	const addGuestFlows = [
-		{
-			id: 'add-from-crm',
-			title: 'Add from CRM',
-			to: ['/contacts', searchParams.toString()].join('?'),
-			cta: 'Add now',
-			icon: Contact01Icon,
-		},
-		{
-			id: 'add-from-email',
-			title: 'Add manually',
-			to: ['./new', searchParams.toString()].join('?'),
-			cta: 'Add your first guest',
-			icon: CursorInWindowIcon,
-		},
-		{
-			id: 'upload-csv',
-			title: 'Upload a CSV file',
-			to: `/import?eventId=${event.id}`,
-			cta: 'Upload your CSV now',
-			icon: File02Icon,
-		},
-	]
-
 	const aboutTabAvailableFields = useGuestListFieldInfos().filter(
 		f => !['photoUrl', 'firstName', 'lastName', 'email'].includes(f.name),
 	)
@@ -570,115 +693,7 @@ export default function Guests() {
 
 	useEffect(() => {
 		setOpen(!pathname.match(/^\/events\/(?<eventId>\w+)\/guests\/?$/))
-	}, [open, pathname])
-
-	function GuestsInner() {
-		return (
-			<>
-				{guests.length > 0 ? (
-					<>
-						{!isMobile && crmView === ViewSchema.Values.list ? (
-							<GuestsTable
-								selectedGuestIds={selectedGuestIds}
-								setSelectedGuestIds={setSelectedGuestIds}
-							/>
-						) : (
-							<div className="!grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-								{guests.map(guest => (
-									<GuestCard
-										key={`guest-card-${guest.id}`}
-										guest={guest}
-										waitlistEnabled={!!event.waitlistEnabledAt}
-									/>
-								))}
-							</div>
-						)}
-					</>
-				) : (currentTab === TabsSchema.Values.invited ||
-						currentTab === TabsSchema.Values.recentlyScanned) &&
-				  !query ? (
-					<div className="flex flex-col items-center justify-center gap-10 grow">
-						<h2 className="text-center">
-							Welcome {capitalCase(user.firstName)} 👋 <br /> Let's add people
-							to your guest list
-						</h2>
-						<div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-							{addGuestFlows.map(flow => (
-								<Card key={flow.id}>
-									<CardHeader className="items-center">
-										<div className="mx-auto flex size-20 flex-shrink-0 items-center justify-center rounded-full bg-primary/10 sm:mx-0">
-											<flow.icon
-												className="size-10 text-primary"
-												aria-hidden="true"
-											/>
-										</div>
-									</CardHeader>
-									<CardContent className="flex flex-col gap-10 items-center justify-center">
-										<span>{flow.title}</span>
-									</CardContent>
-									<CardFooter>
-										<Link
-											to={flow.to}
-											className={cn(buttonVariants(), 'w-full')}
-										>
-											{flow.cta}
-										</Link>
-									</CardFooter>
-								</Card>
-							))}
-						</div>
-					</div>
-				) : (currentTab === TabsSchema.Values.invited ||
-						currentTab === TabsSchema.Values.recentlyScanned) &&
-				  query ? (
-					<div>
-						<h2 className="text-center text-muted-foreground mb-2">
-							No Guests Found
-						</h2>
-						<div className="grid grid-cols-1 xl:grid-cols-12">
-							<Card className="col-span-1 xl:col-span-6 xl:col-start-4">
-								<CardHeader>
-									<CardTitle className="px-1">Add a guest</CardTitle>
-								</CardHeader>
-								<CardContent>
-									<ContactForm minimal />
-								</CardContent>
-							</Card>
-						</div>
-					</div>
-				) : (
-					<div className="flex flex-col items-center justify-center gap-10 grow">
-						<h2 className="text-center text-muted-foreground">
-							No Guests Found
-						</h2>
-						<div className="grid grid-cols-1">
-							<Card className="aspect-square">
-								<CardHeader className="items-center">
-									<div className="mx-auto flex size-20 flex-shrink-0 items-center justify-center rounded-full bg-primary/10 sm:mx-0">
-										<CursorInWindowIcon
-											className="size-10 text-primary"
-											aria-hidden="true"
-										/>
-									</div>
-								</CardHeader>
-								<CardContent className="flex flex-col gap-10 items-center justify-center">
-									<span>Add a guest</span>
-								</CardContent>
-								<CardFooter>
-									<Link
-										to={['./new', searchParams.toString()].join('?')}
-										className={cn(buttonVariants(), 'w-full')}
-									>
-										Add a guest
-									</Link>
-								</CardFooter>
-							</Card>
-						</div>
-					</div>
-				)}
-			</>
-		)
-	}
+	}, [pathname])
 
 	return (
 		<>
@@ -862,15 +877,29 @@ export default function Guests() {
 										>
 											{tab.label}
 										</AccordionTrigger>
-										<AccordionContent className="bg-accent border p-2 rounded-lg">
-											<GuestsInner />
+										<AccordionContent className="bg-accent border p-2 max-sm:pr-0 rounded-lg">
+											<GuestsInner
+												loaderData={loaderData}
+												query={query}
+												crmView={crmView}
+												currentTab={currentTab}
+												selectedGuestIds={selectedGuestIds}
+												setSelectedGuestIds={setSelectedGuestIds}
+											/>
 										</AccordionContent>
 									</AccordionItem>
 								))}
 							</Accordion>
 						</>
 					) : (
-						<GuestsInner />
+						<GuestsInner
+							loaderData={loaderData}
+							query={query}
+							crmView={crmView}
+							currentTab={currentTab}
+							selectedGuestIds={selectedGuestIds}
+							setSelectedGuestIds={setSelectedGuestIds}
+						/>
 					)}
 				</div>
 			</div>

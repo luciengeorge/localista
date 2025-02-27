@@ -2,6 +2,7 @@ import {invariantResponse} from '@epic-web/invariant'
 import {
 	AlertCircleIcon,
 	Cancel01Icon,
+	CorporateIcon,
 	DocumentValidationIcon,
 	Tick02Icon,
 } from '@hugeicons/react'
@@ -30,6 +31,7 @@ import {
 import {ReviewRegistrationForm} from '~/components/review-registration-form'
 import {Button, buttonVariants} from '~/components/ui/button'
 import {
+	ResponsiveSheetDescription,
 	ResponsiveSheetHeader,
 	ResponsiveSheetTitle,
 } from '~/components/ui/responsive-sheet'
@@ -282,32 +284,42 @@ export default function GuestPane() {
 			defaultValue="about"
 			className="mx-auto flex flex-col w-full h-full grow overflow-hidden"
 		>
-			<ResponsiveSheetHeader className="items-center gap-x-2 mt-4 !px-0">
+			<ResponsiveSheetHeader className="relative items-center gap-x-2 mt-4 !px-0">
 				<div className="flex md:flex-col items-center gap-x-2 justify-between w-full">
-					<div className="flex items-center gap-x-2 md:flex-col">
-						<ContactAvatar contact={contact} className="size-12 border" />
-						<ResponsiveSheetTitle>
+					<div className="w-full flex flex-col items-center gap-2">
+						<ContactAvatar
+							contact={contact}
+							className="size-[180px] sm:size-[200px] border rounded-2xl sm:rounded-3xl"
+						/>
+						<ResponsiveSheetTitle className="font-medium font-body text-xl sm:text-2xl">
 							{`${contact.firstName} ${contact.lastName}`}
 						</ResponsiveSheetTitle>
+						<ResponsiveSheetDescription className="flex flex-col items-center gap-y-1">
+							<p className="flex items-center gap-x-2 text-lg text-foreground font-medium">
+								<CorporateIcon className="size-6" strokeWidth={2} />
+								<span className="text-inherit">{contact.companyName}</span>
+							</p>
+							<p className="text-muted-foreground">{contact.companyPosition}</p>
+						</ResponsiveSheetDescription>
 					</div>
-					<div className="flex md:flex-col items-center gap-x-2">
-						{navigation.state !== 'idle' ? (
-							<Button variant="default" disabled>
-								Edit
-							</Button>
-						) : (
-							<Link
-								to={`/events/${eventId}/guests/${guest.id}/edit${serialize({
-									detailsTab: currentTab,
-									tab,
-									q: query,
-								})}`}
-								className={cn(buttonVariants({variant: 'default'}))}
-							>
-								Edit
-							</Link>
-						)}
-					</div>
+				</div>
+				<div className="absolute top-2 left-2 flex md:flex-col items-center gap-x-2">
+					{navigation.state !== 'idle' ? (
+						<Button variant="default" disabled>
+							Edit
+						</Button>
+					) : (
+						<Link
+							to={`/events/${eventId}/guests/${guest.id}/edit${serialize({
+								detailsTab: currentTab,
+								tab,
+								q: query,
+							})}`}
+							className={cn(buttonVariants({variant: 'default'}))}
+						>
+							Edit
+						</Link>
+					)}
 				</div>
 				<TabsList className="bg-transparent flex items-center justify-start flex-nowrap h-auto">
 					{tabs.map(tab => (

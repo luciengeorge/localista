@@ -249,37 +249,35 @@ export default function GuestDetails() {
 			defaultValue="about"
 			className="mx-auto flex flex-col w-full h-full grow overflow-hidden"
 		>
-			<ResponsiveSheetHeader className="items-center gap-x-2 mt-4 !px-0">
+			<ResponsiveSheetHeader className="relative items-center gap-x-2 mt-4 !px-0">
 				<div className="flex md:flex-col items-center gap-x-2 justify-between w-full">
-					<div className="flex items-center gap-x-2 md:flex-col">
-						<ContactAvatar contact={contact} className="size-12 border" />
-						<ResponsiveSheetTitle className="text-left">
+					<div className="w-full flex flex-col items-center gap-2">
+						<ContactAvatar
+							contact={contact}
+							className="size-3/5 min-w-[200px] max-w-[400px] border"
+						/>
+						<ResponsiveSheetTitle>
 							{`${contact.firstName} ${contact.lastName}`}
 						</ResponsiveSheetTitle>
 					</div>
-					<div className="flex md:flex-col items-center gap-x-2">
-						{navigation.state !== 'idle' ? (
-							<Button variant="default" disabled>
-								Edit
-							</Button>
-						) : (
-							<Link
-								to={`/events/${guest.eventId}/workshops/${session.workshopId}/sessions/${session.id}/guests/${guest.id}/edit${serialize(
-									{
-										detailsTab: currentTab,
-										tab,
-										q: query,
-									},
-								)}`}
-								className={cn(
-									buttonVariants({variant: 'default'}),
-									'order-1 md:order-2',
-								)}
-							>
-								Edit
-							</Link>
-						)}
-					</div>
+				</div>
+				<div className="absolute top-2 left-2 flex md:flex-col items-center gap-x-2">
+					{navigation.state !== 'idle' ? (
+						<Button variant="default" disabled>
+							Edit
+						</Button>
+					) : (
+						<Link
+							to={`/events/${eventId}/guests/${guest.id}/edit${serialize({
+								detailsTab: currentTab,
+								tab,
+								q: query,
+							})}`}
+							className={cn(buttonVariants({variant: 'default'}))}
+						>
+							Edit
+						</Link>
+					)}
 				</div>
 			</ResponsiveSheetHeader>
 			<TabsList className="bg-transparent flex items-center justify-start flex-nowrap h-auto">
