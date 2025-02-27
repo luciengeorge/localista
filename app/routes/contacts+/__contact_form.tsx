@@ -356,9 +356,12 @@ export const action = serverOnly$(async function ({
 						...formData.entries(),
 					])
 
-					if (contact.crmProvider?.toLowerCase() === crmProvider) {
-						if (crmConnection && contact.crmModule && contact.crmId) {
-							const connectionId = crmConnection as string
+					if (
+						contact.crmProvider?.toLowerCase() === crmProvider &&
+						client.preferences?.['syncCrm' as keyof typeof client.preferences] &&
+						(crmConnection && contact.crmModule && contact.crmId)
+					) {
+		const connectionId = crmConnection as string
 							const unifiedCaller: {
 								[key: string]: {
 									get: (
@@ -427,7 +430,6 @@ export const action = serverOnly$(async function ({
 									})
 								}
 							}
-						}
 					}
 				}
 
