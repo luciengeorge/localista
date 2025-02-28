@@ -232,6 +232,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		checkedInCount,
 		checkedOutCount,
 		rejectedCount,
+		recentlyScannedCount,
+		preBookedMeetingCount,
 	} = await getGuests({
 		eventId,
 		waitlistEnabledAt: event.waitlistEnabledAt,
@@ -298,6 +300,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		checkedInCount,
 		checkedOutCount,
 		rejectedCount,
+		recentlyScannedCount,
+		preBookedMeetingCount,
 		event,
 		user,
 		guestListFieldInfos,
@@ -623,6 +627,8 @@ export default function Guests() {
 		checkedInCount,
 		checkedOutCount,
 		rejectedCount,
+		recentlyScannedCount,
+		preBookedMeetingCount,
 		tabs,
 		ownedEvent,
 	} = loaderData
@@ -787,7 +793,13 @@ export default function Guests() {
 																		? checkedOutCount
 																		: tab.value === TabsSchema.Values.rejected
 																			? rejectedCount
-																			: null
+																			: tab.value ===
+																				  TabsSchema.Values.recentlyScanned
+																				? recentlyScannedCount
+																				: tab.value ===
+																					  TabsSchema.Values.preBookedMeetings
+																					? preBookedMeetingCount
+																					: null
 											}
 										/>
 									</TabsLink>
@@ -875,7 +887,37 @@ export default function Guests() {
 												},
 											)}
 										>
-											{tab.label}
+											<p className="flex items-center gap-x-2 ">
+												<span className="text-inherit">{tab.label}</span>
+												<CountAsync
+													promise={
+														tab.value === TabsSchema.Values.invited
+															? invitedCount
+															: tab.value === TabsSchema.Values.waitlist
+																? waitlistCount
+																: tab.value === TabsSchema.Values.going
+																	? goingCount
+																	: tab.value === TabsSchema.Values.notGoing
+																		? notGoingCount
+																		: tab.value === TabsSchema.Values.checkedIn
+																			? checkedInCount
+																			: tab.value ===
+																				  TabsSchema.Values.checkedOut
+																				? checkedOutCount
+																				: tab.value ===
+																					  TabsSchema.Values.rejected
+																					? rejectedCount
+																					: tab.value ===
+																						  TabsSchema.Values.recentlyScanned
+																						? recentlyScannedCount
+																						: tab.value ===
+																							  TabsSchema.Values
+																									.preBookedMeetings
+																							? preBookedMeetingCount
+																							: null
+													}
+												/>
+											</p>
 										</AccordionTrigger>
 										<AccordionContent className="bg-accent border p-2 max-sm:pr-0 rounded-lg">
 											<GuestsInner

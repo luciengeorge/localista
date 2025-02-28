@@ -4,6 +4,7 @@ import {
 	Cancel01Icon,
 	CorporateIcon,
 	DocumentValidationIcon,
+	PencilEdit02Icon,
 	Tick02Icon,
 } from '@hugeicons/react'
 import {ReviewStatus} from '@prisma/client'
@@ -11,7 +12,6 @@ import {ReviewStatus} from '@prisma/client'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {
 	Await,
-	Link,
 	useLoaderData,
 	useNavigate,
 	useNavigation,
@@ -29,7 +29,7 @@ import {
 	MiniGuestFormForm,
 } from '~/components/mini_guest_form_form'
 import {ReviewRegistrationForm} from '~/components/review-registration-form'
-import {Button, buttonVariants} from '~/components/ui/button'
+import {Link} from '~/components/ui/link'
 import {
 	ResponsiveSheetDescription,
 	ResponsiveSheetHeader,
@@ -40,7 +40,6 @@ import {serialize, TabsSchema} from '~/routes/events+/$id+/guests'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {getGuestlistFieldInfos} from '~/utils/guests.server'
-import {cn} from '~/utils/misc'
 
 export const CONVERSATION_CREATE_KEY = 'conversationCreate'
 
@@ -121,6 +120,12 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 							contactId: true,
 						},
 					},
+					owner: {
+						select: {
+							firstName: true,
+							lastName: true,
+						},
+					},
 					image: {
 						select: {
 							id: true,
@@ -158,6 +163,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		select: {
 			id: true,
 			waitlistEnabledAt: true,
+			type: true,
 		},
 	})
 
@@ -291,9 +297,24 @@ export default function GuestPane() {
 							contact={contact}
 							className="size-[180px] sm:size-[200px] border rounded-2xl sm:rounded-3xl"
 						/>
-						<ResponsiveSheetTitle className="font-medium font-body text-xl sm:text-2xl">
-							{`${contact.firstName} ${contact.lastName}`}
-						</ResponsiveSheetTitle>
+						<div className="flex items-center gap-x-3">
+							<ResponsiveSheetTitle className="font-medium font-body text-xl sm:text-2xl">
+								{`${contact.firstName} ${contact.lastName}`}
+							</ResponsiveSheetTitle>
+							<Link
+								to={`/events/${eventId}/guests/${guest.id}/edit${serialize({
+									detailsTab: currentTab,
+									tab,
+									q: query,
+								})}`}
+								variant="default"
+								disabled={navigation.state !== 'idle'}
+								size="icon"
+							>
+								<span className="sr-only">Edit guest contact</span>
+								<PencilEdit02Icon className="size-4" />
+							</Link>
+						</div>
 						<ResponsiveSheetDescription className="flex flex-col items-center gap-y-1">
 							<p className="flex items-center gap-x-2 text-lg text-foreground font-medium">
 								<CorporateIcon className="size-6" strokeWidth={2} />
@@ -303,7 +324,7 @@ export default function GuestPane() {
 						</ResponsiveSheetDescription>
 					</div>
 				</div>
-				<div className="absolute top-2 left-2 flex md:flex-col items-center gap-x-2">
+				{/* <div className="absolute top-2 left-2 flex md:flex-col items-center gap-x-2">
 					{navigation.state !== 'idle' ? (
 						<Button variant="default" disabled>
 							Edit
@@ -320,7 +341,7 @@ export default function GuestPane() {
 							Edit
 						</Link>
 					)}
-				</div>
+				</div> */}
 				<TabsList className="bg-transparent flex items-center justify-start flex-nowrap h-auto">
 					{tabs.map(tab => (
 						<TabsTrigger
@@ -378,6 +399,7 @@ export default function GuestPane() {
 				<GuestAbout
 					guest={guest}
 					eventId={eventId}
+					eventType={event.type}
 					contact={contact}
 					guestListFieldInfos={guestListFieldInfos}
 					showTermsConsent={!!registrationForm.termsConsentUrl}

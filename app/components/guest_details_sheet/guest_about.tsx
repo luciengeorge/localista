@@ -5,6 +5,7 @@ import {
 	Tick02Icon,
 	UserCheck02Icon,
 } from '@hugeicons/react'
+import {EventType} from '@prisma/client'
 import {Link} from '@remix-run/react'
 import {useQueryState} from 'nuqs'
 import {useRef} from 'react'
@@ -25,13 +26,13 @@ import {serialize, TabsSchema} from '~/routes/events+/$id+/guests'
 import {type LoaderReturnType as GuestLoaderReturnType} from '~/routes/events+/$id+/guests+/$guestId+'
 import {type getGuestlistFieldInfos} from '~/utils/guests.server'
 import {cn, formatDate} from '~/utils/misc'
-import RatingInput from '../rating_input'
 import {ResponsiveSheetFooter} from '../ui/responsive-sheet'
 
 interface GuestAboutProps {
 	guest: LoaderReturnType['data']['guest'] | undefined
 	customFields: GuestLoaderReturnType['customFields']
 	eventId: string
+	eventType: EventType
 	contact: NonNullable<Awaited<GuestLoaderReturnType['contact']>>
 	guestListFieldInfos: Awaited<ReturnType<typeof getGuestlistFieldInfos>>
 	hideControls?: boolean
@@ -43,6 +44,7 @@ export function GuestAbout({
 	guest,
 	customFields,
 	eventId,
+	eventType,
 	contact,
 	guestListFieldInfos,
 	hideControls,
@@ -91,47 +93,51 @@ export function GuestAbout({
 
 	return (
 		<>
-			<ScrollArea className="w-full flex-grow">
+			<ScrollArea className="w-full flex-grow bg-accent border rounded-md px-2">
 				<div className="flex flex-col gap-y-2">
 					<div className="py-5 sm:px-0 sm:py-0">
 						<dl className="space-y-8 sm:space-y-0 sm:divide-y sm:divide-gray-200">
-							{showTermsConsent ? (
-								<div className="sm:flex sm:px-6 sm:py-5 items-center">
-									<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
-										Consented to T&C's
-									</dt>
-									<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center sm:justify-end">
-										{guest?.consentedToTermsAt ? (
-											<Tick02Icon className="size-5 text-green-600" />
-										) : (
-											<Cancel01Icon className="size-5 text-destructive" />
-										)}
-										<span className="sr-only">
-											{guest?.consentedToTermsAt ? 'Yes' : 'No'}
-										</span>
-									</dd>
-								</div>
+							{eventType === EventType.OWNED ? (
+								<>
+									{showTermsConsent ? (
+										<div className="sm:flex sm:px-6 sm:py-5 items-center">
+											<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
+												Consented to T&C's
+											</dt>
+											<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center sm:justify-end">
+												{guest?.consentedToTermsAt ? (
+													<Tick02Icon className="size-5 text-green-600" />
+												) : (
+													<Cancel01Icon className="size-5 text-destructive" />
+												)}
+												<span className="sr-only">
+													{guest?.consentedToTermsAt ? 'Yes' : 'No'}
+												</span>
+											</dd>
+										</div>
+									) : null}
+
+									{showMarketingConsent ? (
+										<div className="sm:flex sm:px-6 sm:py-5 items-center">
+											<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
+												Consented to Marketing Agreement
+											</dt>
+											<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center sm:justify-end">
+												{guest?.consentedToMarketingAt ? (
+													<Tick02Icon className="size-5 text-green-600" />
+												) : (
+													<Cancel01Icon className="size-5 text-destructive" />
+												)}
+												<span className="sr-only">
+													{guest?.consentedToMarketingAt ? 'Yes' : 'No'}
+												</span>
+											</dd>
+										</div>
+									) : null}
+								</>
 							) : null}
 
-							{showMarketingConsent ? (
-								<div className="sm:flex sm:px-6 sm:py-5 items-center">
-									<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
-										Consented to Marketing Agreement
-									</dt>
-									<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center sm:justify-end">
-										{guest?.consentedToMarketingAt ? (
-											<Tick02Icon className="size-5 text-green-600" />
-										) : (
-											<Cancel01Icon className="size-5 text-destructive" />
-										)}
-										<span className="sr-only">
-											{guest?.consentedToMarketingAt ? 'Yes' : 'No'}
-										</span>
-									</dd>
-								</div>
-							) : null}
-
-							<div className="sm:flex sm:px-6 sm:py-5 items-center">
+							{/* <div className="sm:flex sm:px-6 sm:py-5 items-center">
 								<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
 									Lead Score
 								</dt>
@@ -141,7 +147,7 @@ export function GuestAbout({
 										viewOnly
 									/>
 								</dd>
-							</div>
+							</div> */}
 
 							{isFieldVisible('email') ? (
 								<div className="sm:flex sm:px-6 sm:py-5 items-center">
@@ -153,22 +159,14 @@ export function GuestAbout({
 											to={`mailto:${contact.email}`}
 											className="text-sm text-gray-500"
 										>
-											{contact.email}
+											<span>
+												{contact.email ? (
+													contact.email
+												) : (
+													<MinusSignIcon className="text-gray-400" />
+												)}
+											</span>
 										</Link>
-									</dd>
-								</div>
-							) : null}
-							{isFieldVisible('description') ? (
-								<div className="sm:flex sm:px-6 sm:py-5 items-center">
-									<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
-										Bio
-									</dt>
-									<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center sm:justify-end">
-										<p>
-											{contact.description || (
-												<MinusSignIcon className="text-gray-400" />
-											)}
-										</p>
 									</dd>
 								</div>
 							) : null}
@@ -189,6 +187,36 @@ export function GuestAbout({
 												<MinusSignIcon className="text-gray-400" />
 											)}
 										</span>
+									</dd>
+								</div>
+							) : null}
+
+							<div className="sm:flex sm:px-6 sm:py-5 items-center">
+								<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
+									Contact Owner
+								</dt>
+								<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center sm:justify-end">
+									<p>
+										{contact.owner ? (
+											`${contact.owner.firstName} ${contact.owner.lastName}`
+										) : (
+											<MinusSignIcon className="text-gray-400" />
+										)}
+									</p>
+								</dd>
+							</div>
+
+							{isFieldVisible('description') ? (
+								<div className="sm:flex sm:px-6 sm:py-5 items-center">
+									<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
+										Bio
+									</dt>
+									<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center sm:justify-end">
+										<p>
+											{contact.description || (
+												<MinusSignIcon className="text-gray-400" />
+											)}
+										</p>
 									</dd>
 								</div>
 							) : null}
