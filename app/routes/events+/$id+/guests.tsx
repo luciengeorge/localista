@@ -271,6 +271,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	]
 
 	return {
+		client,
 		connections,
 		userId: user.id,
 		eventId: event.id,
@@ -442,6 +443,7 @@ function useGuestListFieldInfos() {
 
 export default function Guests() {
 	const {
+		client,
 		guests,
 		event,
 		invitedCount,
@@ -789,7 +791,7 @@ export default function Guests() {
 									<CardTitle className="px-1">Add a guest</CardTitle>
 								</CardHeader>
 								<CardContent>
-									<ContactForm minimal />
+									<ContactForm client={client} minimal />
 								</CardContent>
 							</Card>
 						</div>

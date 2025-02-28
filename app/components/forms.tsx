@@ -27,6 +27,7 @@ import {InputErrorWrapper} from './input_error_wrapper.tsx'
 import {Spinner} from './spinner.tsx'
 import {TimePicker} from './timepicker.tsx'
 import {TipTapEditor} from './tiptap_editor.tsx'
+import {Badge} from './ui/badge.tsx'
 import {Button} from './ui/button.tsx'
 import {Calendar, dateFormat, type CalendarProps} from './ui/calendar.tsx'
 import {Input} from './ui/input.tsx'
@@ -95,6 +96,7 @@ interface FieldProps {
 	showClearButton?: boolean
 	onClear?: () => void
 	loading?: boolean
+	badgeCrmSync?: string
 }
 
 export interface ComboboxRecord {
@@ -118,6 +120,7 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 			showClearButton = true,
 			onClear,
 			loading,
+			badgeCrmSync,
 		},
 		ref,
 	) => {
@@ -150,6 +153,9 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 						>
 							*
 						</abbr>
+					) : null}
+					{badgeCrmSync && badgeCrmSync.length ? (
+						<Badge variant="primary">{badgeCrmSync}</Badge>
 					) : null}
 				</div>
 				<div>

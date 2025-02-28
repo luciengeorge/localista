@@ -74,6 +74,7 @@ export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 
 export async function loader({request, params}: LoaderFunctionArgs) {
 	const {
+		client,
 		client: {id: clientId},
 		user,
 	} = await requireUser(request)
@@ -223,6 +224,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const guestListFieldInfos = await getGuestlistFieldInfos(guest.eventId)
 
 	return {
+		client,
 		guest: {
 			...guest,
 			checkedIn,
