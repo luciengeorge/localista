@@ -42,7 +42,7 @@ export async function action({params, request}: ActionFunctionArgs) {
 			description: 'Preferences updated',
 		})
 	} catch (error: Error | Response | unknown) {
-		let message = 'Oups.. Something wrong happened try again or contact us'
+		let message = 'Oups.. Something went wrong. Try again or contact us'
 
 		if (error instanceof Response) {
 			if (error.status >= 500) sendAppsignalError(error)

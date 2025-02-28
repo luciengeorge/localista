@@ -85,7 +85,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		},
 	})
 	invariantResponse(guest, 'Guest not found', {status: 404})
-
+	
 	const customFields = await prisma.customField.findMany({
 		where: {
 			clientId: client.id,
