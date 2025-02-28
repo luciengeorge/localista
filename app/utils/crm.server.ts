@@ -1,4 +1,4 @@
-import {Client, Contact} from '@prisma/client'
+import type {Client, Contact} from '@prisma/client'
 import type {
 	GetCrmContactRequest,
 	GetCrmLeadRequest,

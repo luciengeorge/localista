@@ -9,8 +9,10 @@ import {
 
 export function ContactNew({
 	customFields,
+	client,
 }: {
 	customFields: LoaderReturnType['customFields']
+	client: LoaderReturnType['client']
 }) {
 	const {pathname} = useLocation()
 
@@ -24,7 +26,7 @@ export function ContactNew({
 					Add a {pathname.includes('guests') ? 'guest' : 'contact'}
 				</ResponsiveSheetTitle>
 			</ResponsiveSheetHeader>
-			<ContactForm clientCustomFields={customFields} />
+			<ContactForm client={client} clientCustomFields={customFields} />
 		</>
 	)
 }

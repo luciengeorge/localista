@@ -104,12 +104,13 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 }
 
 export default function GuestEdit() {
-	const {guest, guestListFieldInfos, customFields} =
+	const {guest, guestListFieldInfos, customFields, client} =
 		useLoaderData<typeof loader>()
 	const contact = guest.contact
 
 	return (
 		<ContactEdit
+			client={client}
 			contact={contact}
 			customFields={customFields}
 			guestListFieldInfos={guestListFieldInfos}

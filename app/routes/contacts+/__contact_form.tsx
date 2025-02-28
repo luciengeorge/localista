@@ -25,7 +25,6 @@ import {
 	Link,
 	data,
 	useFetcher,
-	useLoaderData,
 	useLocation,
 	useParams,
 } from '@remix-run/react'
@@ -62,7 +61,6 @@ import {useHydrated} from '~/hooks/use-hydrated'
 import {PROD_DOMAIN} from '~/root'
 import {type loader as loaderConnection} from '~/routes/api+/oauth+/connection'
 import {type LoaderReturnType as LoaderReturnTypeGuest} from '~/routes/events+/$id+/guests+/$guestId+'
-import {type loader as loaderGuestEdit} from '~/routes/events+/$id+/guests+/$guestId+/edit'
 import {setAppsignalError} from '~/utils/appsignal.server'
 import {requireUser} from '~/utils/auth.server'
 import {EmailSchema, NameSchema} from '~/utils/auth_schemas'
@@ -432,17 +430,18 @@ export function ContactForm({
 	clientCustomFields,
 	minimal = false,
 	guestListFieldInfos = [],
+	client,
 }: {
 	contact?: EditableContact
 	clientCustomFields?: Pick<
 		CustomField,
 		'id' | 'name' | 'label' | 'datatype' | 'defaultData'
 	>[]
+	client: LoaderReturnTypeGuest['client']
 	guest?: Pick<Guest, 'rating'>
 	minimal?: boolean
 	guestListFieldInfos?: LoaderReturnTypeGuest['guestListFieldInfos']
 }) {
-	const {client} = useLoaderData<typeof loaderGuestEdit>()
 	const fetcherConnection = useFetcher<typeof loaderConnection>()
 	const fetcher = useFetcher<typeof action>()
 	const isHydrated = useHydrated()
