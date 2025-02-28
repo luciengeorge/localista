@@ -80,7 +80,7 @@ export function DropdownGuestCrm() {
 		index: number
 		queryParams: Record<string, unknown> | undefined
 	} | null>(null)
-	const unifiedModule = useRef<string | null>(null);
+	const unifiedModule = useRef<string | null>(null)
 
 	const isLoading = useMemo(
 		() => fetcherCampaigns.state !== 'idle',
@@ -263,7 +263,7 @@ export function DropdownGuestCrm() {
 			})
 			setIsDialogOpen(true)
 			dropdownContentActive.current = {index, queryParams}
-			unifiedModule.current = dropdownContent[index].unifiedModule;
+			unifiedModule.current = dropdownContent[index].unifiedModule
 			fetcherDataTable.load(
 				`/api/oauth/list/${dropdownContent[index].unifiedModule}?${encodeQueryParams(queryParams)}`,
 			)
@@ -275,7 +275,7 @@ export function DropdownGuestCrm() {
 		setIsDialogOpen(value)
 		setPagination({pageSize: pagination.pageSize, pageIndex: 0})
 		dropdownContentActive.current = null
-		unifiedModule.current = null;
+		unifiedModule.current = null
 	}
 	const onSubmitImport = (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault()

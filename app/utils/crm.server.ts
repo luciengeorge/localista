@@ -1,5 +1,4 @@
-import {Contact, Client} from '@prisma/client'
-import {unified} from '~/utils/unified.server'
+import {Client, Contact} from '@prisma/client'
 import type {
 	GetCrmContactRequest,
 	GetCrmLeadRequest,
@@ -13,26 +12,31 @@ import type {
 	CrmLead,
 	MarketingMember,
 } from '@unified-api/typescript-sdk/sdk/models/shared'
+import {unified} from '~/utils/unified.server'
 
-export async function pushNewDataToCrm(contact: Pick<Contact, 'crmProvider' | 'crmId' | 'crmModule'>, submission: any, crmProvider: string | undefined, crmConnection: string | undefined, client: Pick<Client, 'preferences'>) {
-		if (contact.crmId) {
-			if (
-				contact.crmProvider?.toLowerCase() === crmProvider &&
-				client.preferences?.[
-					'syncCrm' as keyof typeof client.preferences
-				] &&
-				crmConnection &&
-				contact.crmModule &&
-				contact.crmId
-			) {
-				const connectionId = crmConnection 
-				const unifiedCaller: {
-					[key: string]: {
-						get: (
-							params:
-								| GetCrmLeadRequest
-								| GetMartechMemberRequest
-								| GetCrmContactRequest,
+export async function pushNewDataToCrm(
+	contact: Pick<Contact, 'crmProvider' | 'crmId' | 'crmModule'>,
+	submission: any,
+	crmProvider: string | undefined,
+	crmConnection: string | undefined,
+	client: Pick<Client, 'preferences'>,
+) {
+	if (contact.crmId) {
+		if (
+			contact.crmProvider?.toLowerCase() === crmProvider &&
+			client.preferences?.['syncCrm' as keyof typeof client.preferences] &&
+			crmConnection &&
+			contact.crmModule &&
+			contact.crmId
+		) {
+			const connectionId = crmConnection
+			const unifiedCaller: {
+				[key: string]: {
+					get: (
+						params:
+							| GetCrmLeadRequest
+							| GetMartechMemberRequest
+							| GetCrmContactRequest,
 					) => Promise<CrmLead | MarketingMember | CrmContact>
 					update: (
 						params:
@@ -67,8 +71,7 @@ export async function pushNewDataToCrm(contact: Pick<Contact, 'crmProvider' | '
 					item => item.email?.toLowerCase() === submission.email,
 				)
 				const payload = {
-					...(result.name === undefined ||
-					newName.trim() !== result.name.trim()
+					...(result.name === undefined || newName.trim() !== result.name.trim()
 						? {name: newName}
 						: {}),
 					...(result.emails === undefined
@@ -87,8 +90,7 @@ export async function pushNewDataToCrm(contact: Pick<Contact, 'crmProvider' | '
 					await unifiedCaller[contact.crmModule].update({
 						connectionId,
 						id: contact.crmId,
-						[contact.crmModule === 'lead' ||
-						contact.crmModule === 'contact'
+						[contact.crmModule === 'lead' || contact.crmModule === 'contact'
 							? `crm${contact.crmModule[0].toUpperCase() + contact.crmModule.slice(1)}`
 							: 'martechMember']: {...payload},
 					})

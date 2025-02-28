@@ -70,6 +70,7 @@ import {
 	createToastHeaders,
 	redirectWithToast,
 } from '~/utils/cookies/toast.server'
+import {pushNewDataToCrm} from '~/utils/crm.server'
 import {
 	mapCustomFieldData,
 	parseCustomFieldData,
@@ -87,7 +88,6 @@ import {
 	isObjectEmpty,
 } from '~/utils/misc'
 import {getData} from '~/utils/response.server'
-import {pushNewDataToCrm} from '~/utils/crm.server'
 import {serialize} from '../contacts'
 import {serialize as serializeGuests} from '../events+/$id+/guests'
 
@@ -341,7 +341,13 @@ export const action = serverOnly$(async function ({
 					shouldCheckIn,
 				})
 
-				await pushNewDataToCrm(contact, submission.value, crmProvider, crmConnection, client)
+				await pushNewDataToCrm(
+					contact,
+					submission.value,
+					crmProvider,
+					crmConnection,
+					client,
+				)
 
 				await Promise.all(
 					customFields.map(customField => {
@@ -727,8 +733,22 @@ export function ContactForm({
 						minimal ? 'overflow-visible' : 'overflow-y-auto',
 					)}
 				>
-					<input {...getInputProps(fields.crmConnection, {type: 'hidden'})} defaultValue={fetcherConnection.data?.status === 'success' ? fetcherConnection.data.connection.providerId : undefined}/>
-					<input {...getInputProps(fields.crmProvider, {type: 'hidden'})} defaultValue={fetcherConnection.data?.status === 'success' ? fetcherConnection.data.connection.providerName : undefined}/>
+					<input
+						{...getInputProps(fields.crmConnection, {type: 'hidden'})}
+						defaultValue={
+							fetcherConnection.data?.status === 'success'
+								? fetcherConnection.data.connection.providerId
+								: undefined
+						}
+					/>
+					<input
+						{...getInputProps(fields.crmProvider, {type: 'hidden'})}
+						defaultValue={
+							fetcherConnection.data?.status === 'success'
+								? fetcherConnection.data.connection.providerName
+								: undefined
+						}
+					/>
 					<input
 						{...getInputProps(fields.preferredCommunicationChannel, {
 							type: 'hidden',
