@@ -297,7 +297,7 @@ export default function AccountSettings() {
 			<h2>Préférences</h2>
 			<Form
 				method="post"
-				action={`/api/preferences/${client.id}`}
+				action={`/api/preferences`}
 				className="space-y-4 mb-6"
 			>
 				<Input
