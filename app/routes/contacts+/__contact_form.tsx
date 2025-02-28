@@ -21,13 +21,7 @@ import {
 	type Tag,
 } from '@prisma/client'
 import {type ActionFunctionArgs} from '@remix-run/node'
-import {
-	Link,
-	data,
-	useFetcher,
-	useLocation,
-	useParams,
-} from '@remix-run/react'
+import {Link, data, useFetcher, useLocation, useParams} from '@remix-run/react'
 import {AnimatePresence, motion} from 'motion/react'
 import {parseAsInteger, useQueryState} from 'nuqs'
 import {useCallback, useEffect, useMemo, useState} from 'react'
