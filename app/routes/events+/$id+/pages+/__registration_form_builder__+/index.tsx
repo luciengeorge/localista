@@ -422,7 +422,7 @@ export default function RegistrationFormBuilder({
 														variant="ghost"
 														size="icon"
 														className={cn({
-															'hover:bg-transparent hover:opacity-75':
+															'hover:bg-transparent hover:opacity-85':
 																eventConfig?.accentColor,
 														})}
 														onClick={() => setEditFormId(step.id)}
@@ -443,7 +443,7 @@ export default function RegistrationFormBuilder({
 														variant="link-destructive"
 														size="icon"
 														className={cn({
-															'hover:bg-transparent hover:opacity-75':
+															'hover:bg-transparent hover:opacity-85':
 																eventConfig?.bgColor,
 														})}
 														onClick={() =>
@@ -484,7 +484,7 @@ export default function RegistrationFormBuilder({
 													className={cn(
 														'text-muted-foreground hover:text-primary hover:bg-secondary-100',
 														{
-															'hover:bg-transparent hover:opacity-75':
+															'hover:bg-transparent hover:opacity-85':
 																eventConfig?.accentColor,
 														},
 													)}
@@ -519,7 +519,7 @@ export default function RegistrationFormBuilder({
 														className={cn(
 															'text-muted-foreground hover:text-primary hover:bg-secondary-100',
 															{
-																'hover:bg-transparent hover:opacity-75':
+																'hover:bg-transparent hover:opacity-85':
 																	eventConfig?.accentColor,
 															},
 														)}
@@ -543,7 +543,7 @@ export default function RegistrationFormBuilder({
 														className={cn(
 															'hover:bg-secondary-100 flex items-center justify-center text-muted-foreground hover:text-destructive group focus:outline-hidden text-xs',
 															{
-																'hover:bg-transparent hover:opacity-75':
+																'hover:bg-transparent hover:opacity-85':
 																	eventConfig?.bgColor,
 															},
 														)}
@@ -580,7 +580,7 @@ export default function RegistrationFormBuilder({
 													variant="ghost"
 													size="icon"
 													className={cn({
-														'hover:bg-transparent hover:opacity-75':
+														'hover:bg-transparent hover:opacity-85':
 															eventConfig?.accentColor,
 													})}
 													onClick={() => setEditFormId(step.id)}

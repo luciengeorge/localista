@@ -112,6 +112,7 @@ export async function action({request}: ActionFunctionArgs) {
 			create: {
 				eventId,
 				contactId: contact.id,
+				scannedAt: new Date(),
 			},
 			update: {},
 			select: {id: true},

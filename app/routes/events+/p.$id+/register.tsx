@@ -1425,7 +1425,7 @@ export default function Register() {
 															<Link
 																to={form.marketingConsentUrl}
 																target="_blank"
-																className="text-primary hover:opacity-75"
+																className="text-primary hover:opacity-85"
 															>
 																View here
 															</Link>
@@ -1436,7 +1436,7 @@ export default function Register() {
 															<Link
 																to={form.marketingConsentUrl}
 																target="_blank"
-																className="text-primary hover:opacity-75"
+																className="text-primary hover:opacity-85"
 															>
 																marketing conditions
 															</Link>
@@ -1475,7 +1475,7 @@ export default function Register() {
 															<Link
 																to={form.termsConsentUrl}
 																target="_blank"
-																className="text-primary hover:opacity-75"
+																className="text-primary hover:opacity-85"
 															>
 																View here
 															</Link>
@@ -1486,7 +1486,7 @@ export default function Register() {
 															<Link
 																to={form.termsConsentUrl}
 																target="_blank"
-																className="text-primary hover:opacity-75"
+																className="text-primary hover:opacity-85"
 															>
 																terms & conditions
 															</Link>

@@ -7,7 +7,7 @@ import {
 	PencilEdit02Icon,
 	Tick02Icon,
 } from '@hugeicons/react'
-import {ReviewStatus} from '@prisma/client'
+import {GuestLeadType, ReviewStatus} from '@prisma/client'
 // import {ReviewStatus} from '@prisma/client'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {
@@ -17,18 +17,26 @@ import {
 	useNavigation,
 	useParams,
 } from '@remix-run/react'
+import {ChevronLeftIcon} from 'lucide-react'
 import {useQueryState} from 'nuqs'
 import {Suspense, useState} from 'react'
+import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {ContactAvatar} from '~/components/contact_avatar'
 import {Error} from '~/components/error'
 import {GuestAbout} from '~/components/guest_details_sheet/guest_about'
 import {GuestNotes} from '~/components/guest_details_sheet/guest_notes'
+import {CalendarIcon} from '~/components/icons/calendar-icon'
+import {ChecklistIcon} from '~/components/icons/checklist-icon'
+import {CloudIcon} from '~/components/icons/cloud-icon'
+import {FlameIcon} from '~/components/icons/flame-icon'
+import {MicrophoneIcon} from '~/components/icons/microphone-icon'
 import {MiniGuestForm} from '~/components/mini_guest_form'
 import {
 	type MiniGuestFormType,
 	MiniGuestFormForm,
 } from '~/components/mini_guest_form_form'
 import {ReviewRegistrationForm} from '~/components/review-registration-form'
+import {Button} from '~/components/ui/button'
 import {Link} from '~/components/ui/link'
 import {
 	ResponsiveSheetDescription,
@@ -36,6 +44,10 @@ import {
 	ResponsiveSheetTitle,
 } from '~/components/ui/responsive-sheet'
 import {Tabs, TabsContent, TabsList, TabsTrigger} from '~/components/ui/tabs'
+import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
+import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
+import {useIsMobile} from '~/hooks/use-mobile'
+import {type action as ChangeLeadTypeAction} from '~/routes/api+/guests+/$id+/change-lead-type'
 import {serialize, TabsSchema} from '~/routes/events+/$id+/guests'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
@@ -109,6 +121,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			rsvp: true,
 			consentedToTermsAt: true,
 			consentedToMarketingAt: true,
+			leadType: true,
 			contact: {
 				omit: {createdAt: true, updatedAt: true, clientId: true},
 				include: {
@@ -262,6 +275,7 @@ export default function GuestPane() {
 		guestListFieldInfos,
 		customFields,
 	} = useLoaderData<typeof loader>()
+	const isMobile = useIsMobile()
 	const [currentTab, setCurrentTab] = useQueryState('detailsTab')
 	const [tab] = useQueryState('tab', {defaultValue: TabsSchema.Values.invited})
 	const [query] = useQueryState('q')
@@ -271,6 +285,18 @@ export default function GuestPane() {
 		null,
 	)
 	const navigation = useNavigation()
+
+	const csrf = useAuthenticityToken()
+	const updateLeadTypeFetcher = useAsyncFetcher<typeof ChangeLeadTypeAction>()
+	async function updateLeadType(leadType: GuestLeadType) {
+		await updateLeadTypeFetcher.submit(
+			{
+				leadType,
+				csrf,
+			},
+			{method: 'POST', action: `/api/guests/${guest.id}/change-lead-type`},
+		)
+	}
 
 	const tabs = [
 		{
@@ -291,104 +317,193 @@ export default function GuestPane() {
 			className="mx-auto flex flex-col w-full h-full grow overflow-hidden"
 		>
 			<ResponsiveSheetHeader className="relative items-center gap-x-2 mt-4 !px-0">
-				<div className="flex md:flex-col items-center gap-x-2 justify-between w-full">
-					<div className="w-full flex flex-col items-center gap-2">
-						<ContactAvatar
-							contact={contact}
-							className="size-[180px] sm:size-[200px] border rounded-2xl sm:rounded-3xl"
-						/>
-						<div className="flex items-center gap-x-3">
-							<ResponsiveSheetTitle className="font-medium font-body text-xl sm:text-2xl">
-								{`${contact.firstName} ${contact.lastName}`}
-							</ResponsiveSheetTitle>
-							<Link
-								to={`/events/${eventId}/guests/${guest.id}/edit${serialize({
-									detailsTab: currentTab,
-									tab,
-									q: query,
-								})}`}
-								variant="default"
-								disabled={navigation.state !== 'idle'}
-								size="icon"
-							>
-								<span className="sr-only">Edit guest contact</span>
-								<PencilEdit02Icon className="size-4" />
-							</Link>
-						</div>
-						<ResponsiveSheetDescription className="flex flex-col items-center gap-y-1">
-							<p className="flex items-center gap-x-2 text-lg text-foreground font-medium">
-								<CorporateIcon className="size-6" strokeWidth={2} />
-								<span className="text-inherit">{contact.companyName}</span>
-							</p>
-							<p className="text-muted-foreground">{contact.companyPosition}</p>
-						</ResponsiveSheetDescription>
-					</div>
-				</div>
-				{/* <div className="absolute top-2 left-2 flex md:flex-col items-center gap-x-2">
-					{navigation.state !== 'idle' ? (
-						<Button variant="default" disabled>
-							Edit
-						</Button>
-					) : (
-						<Link
-							to={`/events/${eventId}/guests/${guest.id}/edit${serialize({
-								detailsTab: currentTab,
-								tab,
-								q: query,
-							})}`}
-							className={cn(buttonVariants({variant: 'default'}))}
-						>
-							Edit
-						</Link>
-					)}
-				</div> */}
-				<TabsList className="bg-transparent flex items-center justify-start flex-nowrap h-auto">
-					{tabs.map(tab => (
-						<TabsTrigger
-							key={`${tab.value}-tab`}
-							value={tab.value}
-							className="!bg-transparent border-b-4 pb-1 sm:pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:border-b-primary-500 data-[state=active]:font-medium rounded-none outline-none text-sm font-thin flex items-center gap-x-2 min-h-12"
-						>
-							<span>{tab.label}</span>
-						</TabsTrigger>
-					))}
-					{miniGuestForms && miniGuestForms.length > 0
-						? miniGuestForms.map(miniGuestForm => (
-								<TabsTrigger
-									key={miniGuestForm.id}
-									value={miniGuestForm.title}
-									data-state={
-										currentTab?.split('-')[0] === miniGuestForm.title
-											? 'active'
-											: 'inactive'
-									}
-									className="!bg-transparent border-b-4 pb-1 sm:pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:border-b-primary-500 data-[state=active]:font-medium rounded-none outline-none text-sm font-thin flex items-center gap-x-2 min-h-12"
-								>
-									{miniGuestForm.title}
-									<div className="bg-secondary-100 shrink-0 min-w-5 px-1 h-6 rounded flex items-center justify-center">
-										<DocumentValidationIcon className="size-4 text-gray-500" />
+				{!isMobile || !currentTab || currentTab === 'about' ? (
+					<>
+						{guest.leadType ? (
+							<Tooltip>
+								<TooltipTrigger asChild>
+									<div className="absolute top-1 left-1 flex flex-col justify-end border bg-accent rounded-md size-8">
+										{guest.leadType === GuestLeadType.HOT ? (
+											<FlameIcon className="absolute-center shrink-0 h-full" />
+										) : (
+											<CloudIcon className="absolute-center shrink-0 h-full" />
+										)}
 									</div>
-								</TabsTrigger>
-							))
-						: null}
-					{event.waitlistEnabledAt ? (
-						<TabsTrigger
-							value="registration-review"
-							className="!bg-transparent border-b-4 pb-1 sm:pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:border-b-primary-500 data-[state=active]:font-medium rounded-none outline-none text-sm font-thin flex items-center gap-x-2 min-h-12"
-						>
-							<span>Registration</span>
-							<div className="bg-secondary-100 shrink-0 min-w-5 px-1 h-6 rounded flex items-center justify-center">
-								{guest.reviewStatus === ReviewStatus.PENDING ? (
-									<AlertCircleIcon className="size-4 text-warning" />
-								) : guest.reviewStatus === ReviewStatus.APPROVED ? (
-									<Tick02Icon className="size-4 text-success" />
-								) : (
-									<Cancel01Icon className="size-4 text-destructive" />
-								)}
+								</TooltipTrigger>
+								<TooltipContent>
+									{guest.leadType === GuestLeadType.HOT ? 'Hot' : 'Cold'} Lead
+								</TooltipContent>
+							</Tooltip>
+						) : null}
+						<div className="flex md:flex-col items-center gap-x-2 justify-between w-full">
+							<div className="w-full flex flex-col items-center gap-2">
+								<ContactAvatar
+									contact={contact}
+									className="size-[180px] sm:size-[200px] border rounded-2xl sm:rounded-3xl"
+								/>
+								<div className="flex items-center gap-x-3">
+									<ResponsiveSheetTitle className="font-medium font-body text-xl sm:text-2xl">
+										{`${contact.firstName} ${contact.lastName}`}
+									</ResponsiveSheetTitle>
+									<Link
+										to={`/events/${eventId}/guests/${guest.id}/edit${serialize({
+											detailsTab: currentTab,
+											tab,
+											q: query,
+										})}`}
+										variant="default"
+										disabled={navigation.state !== 'idle'}
+										size="icon"
+									>
+										<span className="sr-only">Edit guest contact</span>
+										<PencilEdit02Icon className="size-4" />
+									</Link>
+								</div>
+								<ResponsiveSheetDescription className="flex flex-col items-center gap-y-1">
+									<p className="flex items-center gap-x-2 text-lg text-foreground font-medium">
+										<CorporateIcon className="size-6" strokeWidth={2} />
+										<span className="text-inherit">{contact.companyName}</span>
+									</p>
+									<p className="text-muted-foreground">
+										{contact.companyPosition}
+									</p>
+								</ResponsiveSheetDescription>
 							</div>
-						</TabsTrigger>
-					) : null}
-				</TabsList>
+						</div>
+						{!guest.leadType ? (
+							<div>
+								<p className="text-xs text-center text-muted-foreground">
+									Mark lead type to see other guest features
+								</p>
+								<div className="flex justify-center items-center gap-x-4 mt-2">
+									<Button
+										type="button"
+										disabled={updateLeadTypeFetcher.state !== 'idle'}
+										variant="primary"
+										size="icon-xl"
+										className="relative flex flex-col justify-end border border-foreground"
+										onClick={() => updateLeadType(GuestLeadType.HOT)}
+									>
+										<FlameIcon className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[calc(50%+5px)] size-8 shrink-0" />
+										<span className="text-xxs">Hot Lead</span>
+									</Button>
+									<Button
+										type="button"
+										disabled={updateLeadTypeFetcher.state !== 'idle'}
+										variant="destructive"
+										size="icon-xl"
+										className="relative flex flex-col justify-end border border-foreground"
+										onClick={() => updateLeadType(GuestLeadType.COLD)}
+									>
+										<CloudIcon className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[calc(50%+5px)] size-10 shrink-0" />
+										<span className="text-xxs">Cold Lead</span>
+									</Button>
+								</div>
+							</div>
+						) : null}
+						{!isMobile ? (
+							<TabsList className="bg-transparent flex items-center justify-start flex-nowrap h-auto">
+								{tabs.map(tab => (
+									<TabsTrigger
+										key={`${tab.value}-tab`}
+										value={tab.value}
+										className="!bg-transparent border-b-4 pb-1 sm:pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:border-b-primary-500 data-[state=active]:font-medium rounded-none outline-none text-sm font-thin flex items-center gap-x-2 min-h-12"
+									>
+										<span>{tab.label}</span>
+									</TabsTrigger>
+								))}
+								{miniGuestForms && miniGuestForms.length > 0
+									? miniGuestForms.map(miniGuestForm => (
+											<TabsTrigger
+												key={miniGuestForm.id}
+												value={miniGuestForm.title}
+												data-state={
+													currentTab?.split('-')[0] === miniGuestForm.title
+														? 'active'
+														: 'inactive'
+												}
+												className="!bg-transparent border-b-4 pb-1 sm:pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:border-b-primary-500 data-[state=active]:font-medium rounded-none outline-none text-sm font-thin flex items-center gap-x-2 min-h-12"
+											>
+												{miniGuestForm.title}
+												<div className="bg-secondary-100 shrink-0 min-w-5 px-1 h-6 rounded flex items-center justify-center">
+													<DocumentValidationIcon className="size-4 text-gray-500" />
+												</div>
+											</TabsTrigger>
+										))
+									: null}
+								{event.waitlistEnabledAt ? (
+									<TabsTrigger
+										value="registration-review"
+										className="!bg-transparent border-b-4 pb-1 sm:pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:border-b-primary-500 data-[state=active]:font-medium rounded-none outline-none text-sm font-thin flex items-center gap-x-2 min-h-12"
+									>
+										<span>Registration</span>
+										<div className="bg-secondary-100 shrink-0 min-w-5 px-1 h-6 rounded flex items-center justify-center">
+											{guest.reviewStatus === ReviewStatus.PENDING ? (
+												<AlertCircleIcon className="size-4 text-warning" />
+											) : guest.reviewStatus === ReviewStatus.APPROVED ? (
+												<Tick02Icon className="size-4 text-success" />
+											) : (
+												<Cancel01Icon className="size-4 text-destructive" />
+											)}
+										</div>
+									</TabsTrigger>
+								) : null}
+							</TabsList>
+						) : guest.leadType ? (
+							<div className="flex items-center justify-center gap-x-3">
+								<Button
+									type="button"
+									variant="default"
+									size="icon-lg"
+									onClick={() => setCurrentTab('notes')}
+									className="relative rounded-full flex flex-col justify-end bg-secondary-200"
+								>
+									<MicrophoneIcon className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[calc(50%+5px)] size-8 !shrink-0" />
+									<span className="text-xxs">Notes</span>
+								</Button>
+								{miniGuestForms?.[0] ? (
+									<Button
+										type="button"
+										variant="default"
+										size="icon-lg"
+										onClick={() => setCurrentTab(miniGuestForms[0].title)}
+										className="relative rounded-full flex flex-col justify-end bg-secondary-200"
+									>
+										<ChecklistIcon className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[calc(50%+5px)] size-8 !shrink-0" />
+										<span className="text-xxs">Form</span>
+									</Button>
+								) : null}
+								<Button
+									type="button"
+									variant="default"
+									size="icon-lg"
+									onClick={() => setCurrentTab('meetings')}
+									className="relative rounded-full flex flex-col justify-end bg-secondary-200"
+								>
+									<CalendarIcon className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[calc(50%+5px)] size-8 !shrink-0" />
+									<span className="text-xxs">Meetings</span>
+								</Button>
+							</div>
+						) : null}
+					</>
+				) : (
+					<>
+						<Button
+							type="button"
+							onClick={() => setCurrentTab(null)}
+							variant="unset"
+							size="unset"
+							shape="unset"
+							className="absolute top-1 left-1 text-muted-foreground hover:text-primary"
+						>
+							<ChevronLeftIcon className="size-4" />
+							Back to Main Profile
+						</Button>
+						<ResponsiveSheetTitle className="text-start font-medium font-body text-xl sm:text-2xl mt-4">
+							{`${contact.firstName} ${contact.lastName}`} - {currentTab}
+						</ResponsiveSheetTitle>
+					</>
+				)}
 			</ResponsiveSheetHeader>
 
 			<TabsContent

@@ -149,18 +149,20 @@ export function MiniGuestForm({
 		<TabsContent
 			value={title}
 			key={miniGuestFormId}
-			className="flex flex-col outline-none mt-0 !h-[0px] data-[state=active]:grow"
+			className="relative flex flex-col outline-none mt-0 !h-[0px] data-[state=active]:grow bg-accent data-[state=active]:border rounded-md px-2"
 		>
 			<Button
 				type="button"
 				variant="ghost"
-				size="icon"
+				size="sm"
 				onClick={() => setDetailsTab(title + '-edit')}
 				tooltipText="Edit your event form"
+				className="absolute z-10 top-1 right-1"
 			>
+				<span>Edit Form</span>
 				<PencilEdit02Icon className="size-4" />
 			</Button>
-			<ScrollArea>
+			<ScrollArea className="mt-10">
 				{showRating ? (
 					<RatingInput
 						value={rating}

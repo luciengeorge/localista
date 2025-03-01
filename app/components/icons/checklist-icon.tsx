@@ -15,14 +15,14 @@ export function ChecklistIcon(props: React.SVGProps<SVGSVGElement>) {
 				rx="1.18338"
 				fill="#D9D9D9"
 				stroke="black"
-				stroke-width="0.32274"
+				strokeWidth="0.32274"
 			/>
 			<path
 				d="M28.8674 18.1337C29.4715 19.184 29.9904 19.9561 29.9904 19.9561C29.9904 19.9561 31.6748 16.269 32.02 15.755"
 				stroke="black"
-				stroke-width="0.667556"
-				stroke-linecap="round"
-				stroke-linejoin="round"
+				strokeWidth="0.667556"
+				strokeLinecap="round"
+				strokeLinejoin="round"
 			/>
 			<rect
 				x="27.3997"
@@ -32,83 +32,83 @@ export function ChecklistIcon(props: React.SVGProps<SVGSVGElement>) {
 				rx="1.18338"
 				fill="#D9D9D9"
 				stroke="black"
-				stroke-width="0.32274"
+				strokeWidth="0.32274"
 			/>
 			<path
 				d="M28.8518 10.603C29.4559 11.6533 29.9748 12.4255 29.9748 12.4255C29.9748 12.4255 31.6592 8.73833 32.0044 8.22431"
 				stroke="black"
-				stroke-width="0.667556"
-				stroke-linecap="round"
-				stroke-linejoin="round"
+				strokeWidth="0.667556"
+				strokeLinecap="round"
+				strokeLinejoin="round"
 			/>
 			<path
 				d="M28.5987 23.4468H32.3639C33.0175 23.4468 33.5473 23.9767 33.5473 24.6302V28.3955C33.5473 29.0491 33.0175 29.5789 32.3639 29.5789H28.5987C27.9451 29.5789 27.4153 29.0491 27.4153 28.3955V26.5129V24.6302C27.4153 23.9767 27.9451 23.4468 28.5987 23.4468Z"
 				fill="#D9D9D9"
 				stroke="black"
-				stroke-width="0.32274"
+				strokeWidth="0.32274"
 			/>
 			<path
 				d="M28.8674 26.7401C29.4715 27.7903 29.9904 28.5625 29.9904 28.5625C29.9904 28.5625 31.6748 24.8753 32.02 24.3613"
 				stroke="black"
-				stroke-width="0.667556"
-				stroke-linecap="round"
-				stroke-linejoin="round"
+				strokeWidth="0.667556"
+				strokeLinecap="round"
+				strokeLinejoin="round"
 			/>
 			<path
 				d="M19.7157 7.90144L19.7304 7.90196L19.7449 7.9005L22.9362 7.58043C24.0112 7.47261 24.9665 8.26529 25.0588 9.34171L25.2256 11.2862C25.3226 12.4168 24.431 13.3881 23.2963 13.3881H11.6549H7.17509C6.16977 13.3881 5.33165 12.6188 5.24573 11.6172L5.06849 9.55086C4.96916 8.39278 5.90529 7.40872 7.06689 7.45016L19.7157 7.90144Z"
 				fill="#D9D9D9"
 				stroke="black"
-				stroke-width="0.430319"
+				strokeWidth="0.430319"
 			/>
 			<path
 				d="M11.0992 15.4313L11.1122 15.4324L11.1253 15.4319L22.4684 14.9951C23.6906 14.9481 24.6498 16.0319 24.4545 17.2394L24.4077 17.5284C24.3672 17.7788 24.3672 18.034 24.4077 18.2844L24.458 18.595C24.6522 19.7957 23.7025 20.8761 22.486 20.8396C16.8745 20.6717 12.8722 20.5842 7.05346 20.8114C5.96851 20.8538 5.12622 19.8705 5.34435 18.8109C5.39342 18.5725 5.40042 18.3273 5.36501 18.0865L5.25369 17.3295C5.07228 16.0957 6.08724 15.0147 7.32995 15.118L11.0992 15.4313Z"
 				fill="#D9D9D9"
 				stroke="black"
-				stroke-width="0.430319"
+				strokeWidth="0.430319"
 			/>
 			<path
 				d="M6.82421 23.5006H22.9454C24.0167 23.5006 24.8845 24.3705 24.8819 25.4418L24.8769 27.4928C24.8742 28.5949 23.9529 29.4726 22.8505 29.4266C16.7642 29.1722 12.6393 29.127 6.93645 29.4029C5.81948 29.4569 4.88013 28.5692 4.88285 27.4543L4.88778 25.4323C4.89038 24.3647 5.75659 23.5006 6.82421 23.5006Z"
 				fill="#D9D9D9"
 				stroke="black"
-				stroke-width="0.430319"
+				strokeWidth="0.430319"
 			/>
 			<path
 				d="M20.7685 18.8482C20.8063 19.0579 20.7507 20.0396 20.6626 21.0866C19.7276 21.2142 18.6752 21.7743 17.612 22.3734C16.5272 21.6974 15.4871 21.0199 15.3164 20.8344C15.3102 20.8278 15.304 20.8205 15.2963 20.8109C16.5411 19.6122 19.0693 18.7668 20.7692 18.8474L20.7685 18.8482Z"
 				fill="#D9D9D9"
 				stroke="#161616"
-				stroke-width="0.472782"
-				stroke-linecap="round"
-				stroke-linejoin="round"
+				strokeWidth="0.472782"
+				strokeLinecap="round"
+				strokeLinejoin="round"
 			/>
 			<path
 				d="M12.9886 5.92934C12.9886 5.92934 20.6576 18.4757 20.7634 18.8269C20.765 18.8328 20.7665 18.8401 20.7681 18.8474C19.0689 18.7668 16.5407 19.6114 15.2951 20.8109C14.8361 20.2647 11.5043 15.1074 8.06971 8.63848C8.65155 7.83564 12.9886 5.92861 12.9886 5.92861V5.92934Z"
 				fill="#B3B3B3"
 				stroke="#161616"
-				stroke-width="0.472782"
-				stroke-linecap="round"
-				stroke-linejoin="round"
+				strokeWidth="0.472782"
+				strokeLinecap="round"
+				strokeLinejoin="round"
 			/>
 			<path
 				d="M20.2878 23.9468C20.2029 23.9468 18.8761 23.1623 17.612 22.3741C18.6752 21.7743 19.7276 21.2149 20.6626 21.0873C20.5475 22.4613 20.3759 23.9468 20.2878 23.9468Z"
 				fill="#B3B3B3"
 				stroke="#161616"
-				stroke-width="0.472782"
-				stroke-linecap="round"
-				stroke-linejoin="round"
+				strokeWidth="0.472782"
+				strokeLinecap="round"
+				strokeLinejoin="round"
 			/>
 			<path
 				d="M18.8955 18.9883L11.4151 6.7616"
 				stroke="#161616"
-				stroke-width="0.472782"
-				stroke-linecap="round"
-				stroke-linejoin="round"
+				strokeWidth="0.472782"
+				strokeLinecap="round"
+				strokeLinejoin="round"
 			/>
 			<path
 				d="M16.9636 19.717L9.57363 7.63845"
 				stroke="#161616"
-				stroke-width="0.472782"
-				stroke-linecap="round"
-				stroke-linejoin="round"
+				strokeWidth="0.472782"
+				strokeLinecap="round"
+				strokeLinejoin="round"
 			/>
 		</svg>
 	)

@@ -123,6 +123,7 @@ export default {
 				'body-sm': ['1rem', {lineHeight: '1.25rem'}],
 				'body-xs': ['0.875rem', {lineHeight: '1.125rem'}],
 				'body-2xs': ['0.75rem', {lineHeight: '1rem'}],
+				xxs: '0.5rem',
 				caption: ['1.125rem', {lineHeight: '1.5rem', fontWeight: '600'}],
 				button: ['0.75rem', {lineHeight: '1rem', fontWeight: '700'}],
 			},

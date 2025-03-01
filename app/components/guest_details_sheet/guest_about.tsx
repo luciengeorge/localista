@@ -137,18 +137,6 @@ export function GuestAbout({
 								</>
 							) : null}
 
-							{/* <div className="sm:flex sm:px-6 sm:py-5 items-center">
-								<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
-									Lead Score
-								</dt>
-								<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center sm:justify-end">
-									<RatingInput
-										value={guest?.rating?.toString() ?? undefined}
-										viewOnly
-									/>
-								</dd>
-							</div> */}
-
 							{isFieldVisible('email') ? (
 								<div className="sm:flex sm:px-6 sm:py-5 items-center">
 									<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
@@ -284,7 +272,7 @@ export function GuestAbout({
 					</div>
 				</div>
 			</ScrollArea>
-			{!hideControls ? (
+			{!hideControls && eventType === EventType.OWNED ? (
 				<ResponsiveSheetFooter className="px-0 pb-0 flex-col gap-y-2 pt-3">
 					{guest ? (
 						<div className="w-full flex flex-col sm:flex-row sm:items-center gap-2">

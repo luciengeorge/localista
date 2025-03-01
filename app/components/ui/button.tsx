@@ -40,7 +40,10 @@ const buttonVariants = cva(
 				sm: 'h-8 px-3 text-xs',
 				lg: 'h-10 px-8 text-base',
 				xl: 'h-12 px-10 text-xl',
+				'icon-sm': 'h-6 w-6',
 				icon: 'h-9 w-9',
+				'icon-lg': 'h-12 w-12',
+				'icon-xl': 'h-14 w-14',
 				unset: '',
 			},
 			shape: {

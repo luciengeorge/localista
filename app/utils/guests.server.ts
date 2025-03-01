@@ -156,7 +156,7 @@ export async function getGuests({
 			},
 		},
 		orderBy: [
-			tab === TabsSchema.Values.recentlyScanned ? {createdAt: 'desc'} : {},
+			tab === TabsSchema.Values.recentlyScanned ? {scannedAt: 'desc'} : {},
 			{rsvp: 'asc'},
 			{
 				contact: {
