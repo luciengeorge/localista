@@ -121,6 +121,7 @@ export async function getGuests({
 			reviewedAt: true,
 			reviewedBy: true,
 			reviewStatus: true,
+			leadType: true,
 			eventCheckIns: {
 				where: {
 					eventId,

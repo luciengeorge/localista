@@ -1,6 +1,6 @@
 import {getFormProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {ReviewStatus, Rsvp} from '@prisma/client'
+import {GuestLeadType, ReviewStatus, Rsvp} from '@prisma/client'
 import {Link, useFetcher} from '@remix-run/react'
 import {useQueryState} from 'nuqs'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
@@ -13,9 +13,12 @@ import {serialize, type LoaderReturnType} from '~/routes/events+/$id+/guests'
 import {ReviewGuestSchema} from '~/utils/guests/schemas'
 import {cn} from '~/utils/misc'
 import {ContactAvatar} from './contact_avatar'
+import {CloudIcon} from './icons/cloud-icon'
+import {FlameIcon} from './icons/flame-icon'
 import {Spinner} from './spinner'
 import {Badge} from './ui/badge'
 import {Button} from './ui/button'
+import {Tooltip, TooltipContent, TooltipTrigger} from './ui/tooltip'
 
 export function GuestCard({
 	guest,
@@ -90,6 +93,22 @@ export function GuestCard({
 							<Badge>Checked-Out</Badge>
 						) : null}
 					</div>
+					{guest.leadType ? (
+						<Tooltip>
+							<TooltipTrigger asChild>
+								<div className="relative flex flex-col justify-end border bg-accent rounded-md size-6">
+									{guest.leadType === GuestLeadType.HOT ? (
+										<FlameIcon className="absolute-center shrink-0 h-full" />
+									) : (
+										<CloudIcon className="absolute-center shrink-0 h-full" />
+									)}
+								</div>
+							</TooltipTrigger>
+							<TooltipContent>
+								{guest.leadType === GuestLeadType.HOT ? 'Hot' : 'Cold'} Lead
+							</TooltipContent>
+						</Tooltip>
+					) : null}
 				</div>
 			</Link>
 			{waitlistEnabled && guest.reviewStatus === ReviewStatus.PENDING ? (
