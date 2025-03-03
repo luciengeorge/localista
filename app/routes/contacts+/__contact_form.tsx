@@ -24,7 +24,7 @@ import {type ActionFunctionArgs} from '@remix-run/node'
 import {Link, data, useFetcher, useLocation, useParams} from '@remix-run/react'
 import {AnimatePresence, motion} from 'motion/react'
 import {parseAsInteger, useQueryState} from 'nuqs'
-import {useCallback, useEffect, useState} from 'react'
+import {useCallback, useEffect, useMemo, useState} from 'react'
 import {isValidPhoneNumber} from 'react-phone-number-input'
 import 'react-phone-number-input/style.css'
 import {useSpinDelay} from 'spin-delay'
@@ -53,6 +53,7 @@ import {Separator} from '~/components/ui/separator'
 import {Switch} from '~/components/ui/switch'
 import {useHydrated} from '~/hooks/use-hydrated'
 import {PROD_DOMAIN} from '~/root'
+import {type loader as loaderConnection} from '~/routes/api+/oauth+/connection'
 import {type LoaderReturnType as LoaderReturnTypeGuest} from '~/routes/events+/$id+/guests+/$guestId+'
 import {setAppsignalError} from '~/utils/appsignal.server'
 import {requireUser} from '~/utils/auth.server'
@@ -61,6 +62,7 @@ import {
 	createToastHeaders,
 	redirectWithToast,
 } from '~/utils/cookies/toast.server'
+import {pushNewDataToCrm} from '~/utils/crm.server'
 import {
 	mapCustomFieldData,
 	parseCustomFieldData,
@@ -82,6 +84,8 @@ import {serialize} from '../contacts'
 import {serialize as serializeGuests} from '../events+/$id+/guests'
 
 export const ContactFormSchema = z.object({
+	crmConnection: z.string().optional(),
+	crmProvider: z.string().optional(),
 	preferredCommunicationChannel: z
 		.nativeEnum(Channel)
 		.optional()
@@ -287,6 +291,8 @@ export const action = serverOnly$(async function ({
 			eventId,
 			event,
 			rating,
+			crmProvider,
+			crmConnection,
 			checkIn: shouldCheckIn,
 			phone_full,
 			...rest
@@ -312,6 +318,9 @@ export const action = serverOnly$(async function ({
 					select: {
 						id: true,
 						preferredCommunicationChannel: true,
+						crmId: true,
+						crmModule: true,
+						crmProvider: true,
 					},
 				})
 
@@ -323,6 +332,14 @@ export const action = serverOnly$(async function ({
 					reviewedById: user.id,
 					shouldCheckIn,
 				})
+
+				await pushNewDataToCrm(
+					contact,
+					submission.value,
+					crmProvider,
+					crmConnection,
+					client,
+				)
 
 				await Promise.all(
 					customFields.map(customField => {
@@ -407,16 +424,19 @@ export function ContactForm({
 	clientCustomFields,
 	minimal = false,
 	guestListFieldInfos = [],
+	client,
 }: {
 	contact?: EditableContact
 	clientCustomFields?: Pick<
 		CustomField,
 		'id' | 'name' | 'label' | 'datatype' | 'defaultData'
 	>[]
+	client: LoaderReturnTypeGuest['client']
 	guest?: Pick<Guest, 'rating'>
 	minimal?: boolean
 	guestListFieldInfos?: LoaderReturnTypeGuest['guestListFieldInfos']
 }) {
+	const fetcherConnection = useFetcher<typeof loaderConnection>()
 	const fetcher = useFetcher<typeof action>()
 	const isHydrated = useHydrated()
 	const phone = getParsedPhoneNumber(contact?.phone)
@@ -505,6 +525,21 @@ export function ContactForm({
 
 	const [fieldsAutoFilledCount, setFieldsAutoFilledCount] = useState(0)
 
+	const badgeSyncCrm = useMemo(() => {
+		if (!fetcherConnection.data) return ''
+		if (fetcherConnection.data.status !== 'success') return ''
+		if (!client.preferences?.['syncCrm' as keyof typeof client.preferences])
+			return ''
+		if (!contact?.crmId) return ''
+		if (
+			contact.crmProvider?.toLowerCase() !==
+			fetcherConnection.data.connection?.providerName
+		)
+			return ''
+
+		return `Sync with ${fetcherConnection.data.connection.providerName}`
+	}, [fetcherConnection, client])
+
 	const populateFormFromMatches = useCallback(
 		(matches: ParseTextMatch[]) => {
 			let localFieldAutoFilledCount = fieldsAutoFilledCount
@@ -573,6 +608,12 @@ export function ContactForm({
 			})
 		}
 	}, [form])
+
+	useEffect(() => {
+		if (fetcherConnection.state === 'idle' && !fetcherConnection.data) {
+			fetcherConnection.load('/api/oauth/connection')
+		}
+	}, [fetcherConnection])
 
 	return (
 		<>
@@ -686,6 +727,22 @@ export function ContactForm({
 					)}
 				>
 					<input
+						{...getInputProps(fields.crmConnection, {type: 'hidden'})}
+						defaultValue={
+							fetcherConnection.data?.status === 'success'
+								? fetcherConnection.data.connection.providerId
+								: undefined
+						}
+					/>
+					<input
+						{...getInputProps(fields.crmProvider, {type: 'hidden'})}
+						defaultValue={
+							fetcherConnection.data?.status === 'success'
+								? fetcherConnection.data.connection.providerName
+								: undefined
+						}
+					/>
+					<input
 						{...getInputProps(fields.preferredCommunicationChannel, {
 							type: 'hidden',
 						})}
@@ -718,6 +775,7 @@ export function ContactForm({
 								children: 'First name',
 							}}
 							errors={fields.firstName.errors}
+							badgeCrmSync={badgeSyncCrm}
 						/>
 						<Field
 							inputProps={{
@@ -729,6 +787,7 @@ export function ContactForm({
 								children: 'Last name',
 							}}
 							errors={fields.lastName.errors}
+							badgeCrmSync={badgeSyncCrm}
 						/>
 					</div>
 					<div
@@ -750,6 +809,7 @@ export function ContactForm({
 								children: 'Email',
 							}}
 							errors={fields.email.errors}
+							badgeCrmSync={badgeSyncCrm}
 						/>
 						{isFieldHidden(guestListFieldInfos, fields.phone.name) ? null : (
 							<div>

@@ -35,6 +35,7 @@ model Client {
   usage               Usage
   customerIoRegion    CustomerIoRegion?
   defaultEmailAccount EmailAccount?     @relation(fields: [defaultEmailAccountId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+	preferences						Json?							@default("{ \"syncCrm\": false }")
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -253,6 +254,7 @@ model Contact {
   igsid           String?
   crmId           String?
   crmProvider     CrmProvider?
+	crmModule				String?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

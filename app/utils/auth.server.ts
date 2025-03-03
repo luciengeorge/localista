@@ -265,6 +265,7 @@ export async function requireUser(request: Request) {
 				slug: true,
 				name: true,
 				domains: {select: {domain: true}},
+				preferences: true,
 			},
 		})
 		if (!client) {
@@ -280,6 +281,7 @@ export async function requireUser(request: Request) {
 			slug: true,
 			name: true,
 			domains: {select: {domain: true}},
+			preferences: true,
 		},
 	})
 	if (!client) {

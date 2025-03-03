@@ -77,11 +77,11 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			defaultData: true,
 		},
 	})
-	return {contactId, customFields}
+	return {contactId, customFields, client}
 }
 
 export default function ContactEdit() {
-	const {customFields} = useLoaderData<typeof loader>()
+	const {customFields, client} = useLoaderData<typeof loader>()
 	const data = useRouteLoaderData<LoaderReturnType>(ROUTE_ID)
 	const contact = data?.contact
 	if (!contact) throw new Response('Contact not found', {status: 404})
@@ -122,7 +122,11 @@ export default function ContactEdit() {
 					</Link>
 				</div>
 			</ResponsiveSheetHeader>
-			<ContactForm contact={contact} clientCustomFields={customFields} />
+			<ContactForm
+				client={client}
+				contact={contact}
+				clientCustomFields={customFields}
+			/>
 		</>
 	)
 }
