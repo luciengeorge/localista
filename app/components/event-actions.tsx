@@ -1,4 +1,5 @@
 import {Link, useLoaderData} from '@remix-run/react'
+import {useHydrated} from '~/hooks/use-hydrated'
 import {CommTypeSchema} from '~/routes/events+/$id+/communication+/$slug'
 import {type loader as eventLoader} from '~/routes/events+/$id+/index'
 import {cn} from '~/utils/misc'
@@ -30,6 +31,7 @@ export function EventActions() {
 	const {event} = useLoaderData<typeof eventLoader>()
 	const eventId = event.id
 	const guestCount = event._count.guests
+	const isHydrated = useHydrated()
 
 	return (
 		<>
@@ -118,18 +120,16 @@ export function EventActions() {
 							<Separator />
 
 							<div className="relative">
-								<Accordion
-									type="single"
-									collapsible
-									disabled={!!event.cancelledAt}
-								>
-									<AccordionItem value="campaign" className="border-0">
-										<AccordionTrigger className="p-0 !no-underline" hideIcon>
-											<button
-												type="button"
-												className={cn(
-													'px-6 py-8 w-full h-full relative group hover:bg-secondary-100',
-												)}
+								{isHydrated ? (
+									<Accordion
+										type="single"
+										collapsible
+										disabled={!!event.cancelledAt}
+									>
+										<AccordionItem value="campaign" className="border-0">
+											<AccordionTrigger
+												className="p-0 !no-underline px-6 py-8 w-full h-full relative group hover:bg-secondary-100"
+												hideIcon
 											>
 												<div className="flex items-center justify-between gap-3 ">
 													<div className="flex items-center gap-3">
@@ -160,52 +160,85 @@ export function EventActions() {
 														</div>
 													</div>
 												</div>
-											</button>
-										</AccordionTrigger>
-										<AccordionContent className="pb-0">
-											{event.waitlistEnabledAt ? (
-												<>
-													<Separator />
-													<Link
-														to={`/events/${eventId}/communication/email?commType=${CommTypeSchema.Values.automated}`}
-														prefetch="intent"
+											</AccordionTrigger>
+											<AccordionContent className="pb-0">
+												{event.waitlistEnabledAt ? (
+													<>
+														<Separator />
+														<Link
+															to={`/events/${eventId}/communication/email?commType=${CommTypeSchema.Values.automated}`}
+															prefetch="intent"
+															className={cn(
+																buttonVariants({variant: 'ghost'}),
+																'w-full justify-start hover:bg-white h-auto py-4',
+															)}
+														>
+															<RocketIcon className="size-6" /> Manage automated
+															templates
+														</Link>
+													</>
+												) : null}
+												<Separator />
+												<Link
+													to={`/events/${eventId}/communication/email?commType=${CommTypeSchema.Values.campaign}`}
+													prefetch="intent"
+													className={cn(
+														buttonVariants({variant: 'ghost'}),
+														'w-full justify-start hover:bg-white h-auto py-4',
+													)}
+												>
+													<TemplateIcon className="size-6" /> Manage campaign
+													templates
+												</Link>
+												<Separator />
+												<Link
+													to={`/events/${eventId}/communication/summary`}
+													prefetch="intent"
+													className={cn(
+														buttonVariants({variant: 'ghost'}),
+														'w-full justify-start hover:bg-white h-auto py-4',
+													)}
+												>
+													<BroadcastIcon className="size-6" /> Manage
+													communication
+												</Link>
+											</AccordionContent>
+										</AccordionItem>
+									</Accordion>
+								) : (
+									// Placeholder with identical structure to prevent layout shifts
+									<div className="px-6 py-8">
+										<div className="flex items-center justify-between gap-3">
+											<div className="flex items-center gap-3">
+												<MessageBubbleIcon
+													className={cn(
+														'[&>path#fire]:fill-secondary-200 size-12',
+														{
+															'[&>path#fire]:fill-primary':
+																guestCount > 0 && !event.cancelledAt,
+														},
+													)}
+												/>
+												<div className="flex flex-col justify-center items-start">
+													<h6
 														className={cn(
-															buttonVariants({variant: 'ghost'}),
-															'w-full justify-start hover:bg-white h-auto py-4',
+															'mb-0 !leading-4 !text-base font-semibold',
+															{
+																'text-primary':
+																	guestCount > 0 && !event.cancelledAt,
+															},
 														)}
 													>
-														<RocketIcon className="size-6" /> Manage automated
-														templates
-													</Link>
-												</>
-											) : null}
-											<Separator />
-											<Link
-												to={`/events/${eventId}/communication/email?commType=${CommTypeSchema.Values.campaign}`}
-												prefetch="intent"
-												className={cn(
-													buttonVariants({variant: 'ghost'}),
-													'w-full justify-start hover:bg-white h-auto py-4',
-												)}
-											>
-												<TemplateIcon className="size-6" /> Manage campaign
-												templates
-											</Link>
-											<Separator />
-											<Link
-												to={`/events/${eventId}/communication/summary`}
-												prefetch="intent"
-												className={cn(
-													buttonVariants({variant: 'ghost'}),
-													'w-full justify-start hover:bg-white h-auto py-4',
-												)}
-											>
-												<BroadcastIcon className="size-6" /> Manage
-												communication
-											</Link>
-										</AccordionContent>
-									</AccordionItem>
-								</Accordion>
+														Manage communication
+													</h6>
+													<span className="uppercase font-heading text-secondary-700 text-left">
+														Manage communication with your guests
+													</span>
+												</div>
+											</div>
+										</div>
+									</div>
+								)}
 							</div>
 
 							<Separator />

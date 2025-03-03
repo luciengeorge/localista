@@ -6,7 +6,7 @@ import {
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {useEffect, useRef, useState} from 'react'
-import ColorInput from '~/components/color_input'
+import ColorInput from '~/components/color-input'
 import FontSelect from '~/components/font_select'
 import FontSizeSelect from '~/components/font_size_select'
 import {ErrorList, Form} from '~/components/forms'
@@ -525,13 +525,10 @@ export default function EventConfigForm({
 		<Sheet open={open} onOpenChange={setOpen}>
 			<SheetContent
 				className="transition-none bg-white"
-				overlay={false}
 				forceMount
 				style={{
 					backgroundColor:
 						bgPreviewColor && custom ? shiftHexColor(bgPreviewColor) : '',
-					borderColor:
-						bgPreviewColor && custom ? shiftHexColor(bgPreviewColor, 75) : '',
 				}}
 				closeProps={{style: {color: contrastingTextColor ?? ''}}}
 			>

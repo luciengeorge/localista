@@ -98,6 +98,8 @@ export function CalendarDropdown({
 					'w-max gap-3 h-auto px-0',
 					{'hover:bg-transparent hover:opacity-85': bgColor},
 				)}
+				id="calendar-dropdown"
+				aria-controls="calendar-dropdown-content"
 			>
 				<div className="flex items-center gap-3">
 					<Calendar
@@ -113,6 +115,7 @@ export function CalendarDropdown({
 								<p
 									className="text-base font-heading uppercase font-semibold text-left"
 									style={{color: color ?? ''}}
+									suppressHydrationWarning
 								>
 									{formattedStartDate}
 								</p>
@@ -120,12 +123,14 @@ export function CalendarDropdown({
 									<p
 										className="text-sm text-muted-foreground font-heading uppercase font-semibold text-left"
 										style={{color: color ? lightenHexColor(color, 30) : ''}}
+										suppressHydrationWarning
 									>{`${formattedStartTime} - ${formattedEndTime} ${getAbbreviation(event.timezone)}`}</p>
 									<ArrowDown01Icon
 										className="size-4 text-muted-foreground"
 										stroke="standard"
 										variant="solid"
 										style={{color: color ? lightenHexColor(color, 30) : ''}}
+										suppressHydrationWarning
 									/>
 								</div>
 							</>
@@ -134,6 +139,7 @@ export function CalendarDropdown({
 								<p
 									className="text-base font-heading uppercase font-semibold text-left"
 									style={{color: color ?? ''}}
+									suppressHydrationWarning
 								>
 									{formattedStartDate}
 								</p>
@@ -141,12 +147,14 @@ export function CalendarDropdown({
 									<p
 										className="text-sm text-muted-foreground font-heading uppercase font-semibold text-left"
 										style={{color: color ? lightenHexColor(color, 10) : ''}}
+										suppressHydrationWarning
 									>{`${formattedStartTime} - ${formattedEndDate}, ${formattedEndTime} ${getAbbreviation(event.timezone)}`}</p>
 									<ArrowDown01Icon
 										className="size-4 text-muted-foreground"
 										stroke="standard"
 										variant="solid"
 										style={{color: color ? lightenHexColor(color, 10) : ''}}
+										suppressHydrationWarning
 									/>
 								</div>
 							</>
@@ -154,7 +162,11 @@ export function CalendarDropdown({
 					</div>
 				</div>
 			</PopoverTrigger>
-			<PopoverContent className="min-w-[180px]">
+			<PopoverContent
+				className="min-w-[180px]"
+				id="calendar-dropdown-content"
+				aria-labelledby="calendar-dropdown"
+			>
 				{calendarLinks.map(({name, to, Icon}) => (
 					<Link
 						key={to}

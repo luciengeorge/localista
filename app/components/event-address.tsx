@@ -56,11 +56,13 @@ export function EventAddress({address, color, bgColor}: EventAddressProps) {
 							backgroundColor: bgColor ? shiftHexColor(bgColor, 10) : '',
 							borderColor: bgColor ? shiftHexColor(bgColor, 30) : '',
 						}}
+						suppressHydrationWarning
 					>
 						<PinLocation03Icon
 							className="size-5 text-primary"
 							variant="solid"
 							style={{color: color ?? ''}}
+							suppressHydrationWarning
 						/>
 					</div>
 					<div className="flex flex-col">
@@ -68,6 +70,7 @@ export function EventAddress({address, color, bgColor}: EventAddressProps) {
 							<span
 								className="font-semibold text-base"
 								style={{color: color ?? ''}}
+								suppressHydrationWarning
 							>
 								{addressFormatted}
 							</span>
@@ -75,11 +78,13 @@ export function EventAddress({address, color, bgColor}: EventAddressProps) {
 						<span
 							className="font-semibold text-sm text-muted-foreground"
 							style={{color: color ? lightenHexColor(color, 30) : ''}}
+							suppressHydrationWarning
 						>
 							{cityAndCountry}{' '}
 							<SquareArrowUpRightIcon
 								className="size-4 inline-block"
 								style={{color: color ? lightenHexColor(color, 30) : ''}}
+								suppressHydrationWarning
 							/>
 						</span>
 					</div>
