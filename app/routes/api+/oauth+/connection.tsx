@@ -13,7 +13,7 @@ import {unified} from '~/utils/unified.server'
 export async function loader({request}: LoaderFunctionArgs) {
 	try {
 		const {client} = await requireUser(request)
-		const connection = await prisma.connection.findFirstOrThrow({
+		const connection = await prisma.connection.findFirst({
 			where: {
 				clientId: client.id,
 				providerName: {
@@ -21,6 +21,9 @@ export async function loader({request}: LoaderFunctionArgs) {
 				},
 			},
 		})
+
+		if (!connection)
+			return {status: 'error', code: 401, message: 'Unauthorized'}
 		await unified.connection.getUnifiedConnection({id: connection.providerId})
 
 		return {connection, status: 'success'} as const
