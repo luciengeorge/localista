@@ -22,7 +22,8 @@ export async function loader({request}: LoaderFunctionArgs) {
 			},
 		})
 
-		if (!connection) return {status: 'error', code: 401, message: 'Unauthorized'}
+		if (!connection)
+			return {status: 'error', code: 401, message: 'Unauthorized'}
 		await unified.connection.getUnifiedConnection({id: connection.providerId})
 
 		return {connection, status: 'success'} as const
