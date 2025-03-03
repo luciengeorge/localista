@@ -537,7 +537,7 @@ export function ContactForm({
 		)
 			return ''
 
-		return `Sync with ${fetcherConnection.data.connection.providerName}`
+		return `Sync with ${fetcherConnection.data.connection?.providerName}`
 	}, [fetcherConnection, client])
 
 	const populateFormFromMatches = useCallback(
@@ -730,7 +730,7 @@ export function ContactForm({
 						{...getInputProps(fields.crmConnection, {type: 'hidden'})}
 						defaultValue={
 							fetcherConnection.data?.status === 'success'
-								? fetcherConnection.data.connection.providerId
+								? fetcherConnection.data.connection?.providerId
 								: undefined
 						}
 					/>
@@ -738,7 +738,7 @@ export function ContactForm({
 						{...getInputProps(fields.crmProvider, {type: 'hidden'})}
 						defaultValue={
 							fetcherConnection.data?.status === 'success'
-								? fetcherConnection.data.connection.providerName
+								? fetcherConnection.data.connection?.providerName
 								: undefined
 						}
 					/>
