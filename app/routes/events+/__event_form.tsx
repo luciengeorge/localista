@@ -392,7 +392,7 @@ export const action = serverOnly$(async function ({
 	const upsertEventWithForm = async (eventData: EventData) => {
 		const event = await prisma.$transaction(async tx => {
 			const latestEvent = await tx.event.upsert({
-				where: {id, ...(user.admin ? {} : {clientId: client.id})},
+				where: {id, clientId: client.id},
 				create: {
 					...eventData,
 					clientId,

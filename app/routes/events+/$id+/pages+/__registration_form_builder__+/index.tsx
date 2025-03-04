@@ -19,7 +19,6 @@ import {
 	Cancel01Icon,
 	Delete02Icon,
 	LockedIcon,
-	MinusSignIcon,
 	PencilEdit01Icon,
 	PlusSignIcon,
 	SquareArrowUpRightIcon,
@@ -27,7 +26,7 @@ import {
 import {FieldType, type CustomField} from '@prisma/client'
 import {Link} from '@remix-run/react'
 import {useQueryState} from 'nuqs'
-import {useEffect, useRef, useState} from 'react'
+import {Fragment, useEffect, useRef, useState} from 'react'
 import {
 	AuthenticityTokenInput,
 	useAuthenticityToken,
@@ -38,7 +37,7 @@ import {ConfirmDialog} from '~/components/confirm_dialog'
 import {CustomFieldFormDialog} from '~/components/custom_field_form_dialog'
 import {Field, SwitchField} from '~/components/forms'
 import {Spinner} from '~/components/spinner'
-import ArticleContainer from '~/components/ui/article_container'
+import ArticleContainer from '~/components/ui/article-container'
 import {Button} from '~/components/ui/button'
 import {Dialog, DialogContent, DialogTitle} from '~/components/ui/dialog'
 import {H1} from '~/components/ui/heading'
@@ -330,7 +329,7 @@ export default function RegistrationFormBuilder({
 			>
 				<ArticleContainer>
 					{form.steps.map(step => (
-						<>
+						<Fragment key={`step-${step.id}`}>
 							<Dialog
 								open={editFormId === step.id}
 								onOpenChange={open => {
@@ -377,130 +376,124 @@ export default function RegistrationFormBuilder({
 								value={`${step.number}`}
 								className="relative"
 							>
-								<div className="absolute top-0 right-0">
+								<div className="flex justify-between items-center flex-row-reverse">
 									{step.number !== 1 ? (
-										<Tooltip>
-											<TooltipTrigger>
-												<ConfirmDialog
-													variant="destructive"
-													title="Delete this Step?"
-													description="Are you sure you want to delete this step? This action
+										<ConfirmDialog
+											variant="destructive"
+											title="Delete this Step?"
+											description="Are you sure you want to delete this step? This action
                                          is permanent and cannot be undone."
-													onConfirm={() => deleteStep(step.id)}
-												>
-													<Button
-														type="button"
-														variant="link-destructive"
-														size="icon"
-														className="hover:bg-secondary-100 flex items-center justify-center text-muted-foreground hover:text-destructive group focus:outline-hidden text-xs"
-													>
-														<span className="sr-only">Remove Step</span>
-														<Delete02Icon className="size-4" />
-													</Button>
-												</ConfirmDialog>
-											</TooltipTrigger>
-											<TooltipContent>Remove Step</TooltipContent>
-										</Tooltip>
-									) : null}
-								</div>
-								{step.title ? (
-									<div className="flex items-center gap-x-3">
-										<H1
-											className={cn(
-												titleEventConfigProps.className,
-												'font-unbounded',
-											)}
-											{...titleEventConfigProps.props}
+											onConfirm={() => deleteStep(step.id)}
 										>
-											{step.title}
-										</H1>
-										<div className="flex items-center">
+											<Button
+												type="button"
+												variant="link-destructive"
+												className="hover:bg-secondary-100 flex items-center justify-center text-muted-foreground hover:text-destructive group focus:outline-hidden text-xs"
+											>
+												Remove Step
+												<Delete02Icon className="size-4" />
+											</Button>
+										</ConfirmDialog>
+									) : null}
+									{step.title ? (
+										<div className="flex items-center gap-x-3">
+											<H1
+												className={cn(
+													titleEventConfigProps.className,
+													'font-unbounded',
+												)}
+												{...titleEventConfigProps.props}
+											>
+												{step.title}
+											</H1>
+											<div className="flex items-center">
+												<Tooltip>
+													<TooltipTrigger asChild>
+														<Button
+															type="button"
+															variant="ghost"
+															size="icon"
+															className={cn({
+																'hover:bg-transparent hover:opacity-85':
+																	eventConfig?.accentColor,
+															})}
+															onClick={() => setEditFormId(step.id)}
+															style={{
+																color: eventConfig?.accentColor ?? '',
+															}}
+														>
+															<span className="sr-only">Change Title</span>
+															<PencilEdit01Icon className="size-4" />
+														</Button>
+													</TooltipTrigger>
+													<TooltipContent>Change Title</TooltipContent>
+												</Tooltip>
+												<Tooltip>
+													<TooltipTrigger asChild>
+														<Button
+															type="button"
+															variant="link-destructive"
+															size="icon"
+															className={cn({
+																'hover:bg-transparent hover:opacity-85':
+																	eventConfig?.bgColor,
+															})}
+															onClick={() =>
+																editStepSubmit({
+																	stepId: step.id,
+																	title: '',
+																})
+															}
+															style={{
+																color: contrastingTextColor ?? '',
+															}}
+														>
+															<span className="sr-only">Remove Title</span>
+															<Cancel01Icon className="size-4" />
+														</Button>
+													</TooltipTrigger>
+													<TooltipContent>Remove Title</TooltipContent>
+												</Tooltip>
+											</div>
+										</div>
+									) : (
+										<div className="flex items-center gap-x-3">
+											<H1
+												className={cn(
+													titleEventConfigProps.className,
+													'text-muted-foreground font-unbounded opacity-25',
+												)}
+												{...titleEventConfigProps.props}
+											>
+												Title
+											</H1>
 											<Tooltip>
 												<TooltipTrigger>
 													<Button
 														type="button"
-														variant="ghost"
+														variant="link"
 														size="icon"
-														className={cn({
-															'hover:bg-transparent hover:opacity-85':
-																eventConfig?.accentColor,
-														})}
+														className={cn(
+															'text-muted-foreground hover:text-primary hover:bg-secondary-100',
+															{
+																'hover:bg-transparent hover:opacity-85':
+																	eventConfig?.accentColor,
+															},
+														)}
 														onClick={() => setEditFormId(step.id)}
 														style={{
 															color: eventConfig?.accentColor ?? '',
 														}}
 													>
-														<span className="sr-only">Change Title</span>
-														<PencilEdit01Icon className="size-4" />
+														<span className="sr-only">Add Title</span>
+														<PlusSignIcon className="size-4" />
 													</Button>
 												</TooltipTrigger>
-												<TooltipContent>Change Title</TooltipContent>
-											</Tooltip>
-											<Tooltip>
-												<TooltipTrigger>
-													<Button
-														type="button"
-														variant="link-destructive"
-														size="icon"
-														className={cn({
-															'hover:bg-transparent hover:opacity-85':
-																eventConfig?.bgColor,
-														})}
-														onClick={() =>
-															editStepSubmit({
-																stepId: step.id,
-																title: '',
-															})
-														}
-														style={{
-															color: contrastingTextColor ?? '',
-														}}
-													>
-														<span className="sr-only">Remove Title</span>
-														<Cancel01Icon className="size-4" />
-													</Button>
-												</TooltipTrigger>
-												<TooltipContent>Remove Title</TooltipContent>
+												<TooltipContent>Add Title</TooltipContent>
 											</Tooltip>
 										</div>
-									</div>
-								) : (
-									<div className="flex items-center gap-x-3">
-										<H1
-											className={cn(
-												titleEventConfigProps.className,
-												'text-muted-foreground font-unbounded opacity-25',
-											)}
-											{...titleEventConfigProps.props}
-										>
-											Title
-										</H1>
-										<Tooltip>
-											<TooltipTrigger>
-												<Button
-													type="button"
-													variant="link"
-													size="icon"
-													className={cn(
-														'text-muted-foreground hover:text-primary hover:bg-secondary-100',
-														{
-															'hover:bg-transparent hover:opacity-85':
-																eventConfig?.accentColor,
-														},
-													)}
-													onClick={() => setEditFormId(step.id)}
-													style={{
-														color: eventConfig?.accentColor ?? '',
-													}}
-												>
-													<span className="sr-only">Add Title</span>
-													<PlusSignIcon className="size-4" />
-												</Button>
-											</TooltipTrigger>
-											<TooltipContent>Add Title</TooltipContent>
-										</Tooltip>
-									</div>
-								)}
+									)}
+								</div>
 								{step.subTitle ? (
 									<div className="flex items-center gap-x-3">
 										<p
@@ -509,9 +502,9 @@ export default function RegistrationFormBuilder({
 										>
 											{step.subTitle}
 										</p>
-										<div className="flex items-center gap-x-2">
+										<div className="flex items-center">
 											<Tooltip>
-												<TooltipTrigger>
+												<TooltipTrigger asChild>
 													<Button
 														type="button"
 														variant="link"
@@ -535,7 +528,7 @@ export default function RegistrationFormBuilder({
 												<TooltipContent>Change Sub-Title</TooltipContent>
 											</Tooltip>
 											<Tooltip>
-												<TooltipTrigger>
+												<TooltipTrigger asChild>
 													<Button
 														type="button"
 														variant="link-destructive"
@@ -556,9 +549,10 @@ export default function RegistrationFormBuilder({
 														style={{
 															color: contrastingTextColor ?? '',
 														}}
+														suppressHydrationWarning
 													>
 														<span className="sr-only">Remove Sub-Title</span>
-														<MinusSignIcon className="size-4" />
+														<Cancel01Icon className="size-4" />
 													</Button>
 												</TooltipTrigger>
 												<TooltipContent>Remove Sub-Title</TooltipContent>
@@ -574,7 +568,7 @@ export default function RegistrationFormBuilder({
 											Sub-Title
 										</p>
 										<Tooltip>
-											<TooltipTrigger>
+											<TooltipTrigger asChild>
 												<Button
 													type="button"
 													variant="ghost"
@@ -675,7 +669,7 @@ export default function RegistrationFormBuilder({
 														</div>
 														{form.marketingConsentUrl ? (
 															<Tooltip>
-																<TooltipTrigger>
+																<TooltipTrigger asChild>
 																	<Link
 																		to={form.marketingConsentUrl}
 																		target="_blank"
@@ -692,7 +686,7 @@ export default function RegistrationFormBuilder({
 												</div>
 												<div className="flex items-center gap-x-2">
 													<Tooltip>
-														<TooltipTrigger>
+														<TooltipTrigger asChild>
 															<Button
 																type="button"
 																variant="link"
@@ -725,7 +719,7 @@ export default function RegistrationFormBuilder({
 														})}
 													>
 														<Tooltip>
-															<TooltipTrigger>
+															<TooltipTrigger asChild>
 																<Button
 																	type="button"
 																	variant="ghost-destructive"
@@ -736,7 +730,7 @@ export default function RegistrationFormBuilder({
 																	<span className="sr-only">
 																		Remove marketing consent box
 																	</span>
-																	<MinusSignIcon className="size-4" />
+																	<Cancel01Icon className="size-4" />
 																</Button>
 															</TooltipTrigger>
 															<TooltipContent>
@@ -770,7 +764,7 @@ export default function RegistrationFormBuilder({
 														</div>
 														{form.termsConsentUrl ? (
 															<Tooltip>
-																<TooltipTrigger>
+																<TooltipTrigger asChild>
 																	<Link
 																		to={form.termsConsentUrl}
 																		target="_blank"
@@ -787,7 +781,7 @@ export default function RegistrationFormBuilder({
 												</div>
 												<div className="flex items-center gap-x-2">
 													<Tooltip>
-														<TooltipTrigger>
+														<TooltipTrigger asChild>
 															<Button
 																type="button"
 																variant="link"
@@ -818,7 +812,7 @@ export default function RegistrationFormBuilder({
 														})}
 													>
 														<Tooltip>
-															<TooltipTrigger>
+															<TooltipTrigger asChild>
 																<Button
 																	type="button"
 																	variant="ghost-destructive"
@@ -829,7 +823,7 @@ export default function RegistrationFormBuilder({
 																	<span className="sr-only">
 																		Remove T&C's consent box
 																	</span>
-																	<MinusSignIcon className="size-4" />
+																	<Cancel01Icon className="size-4" />
 																</Button>
 															</TooltipTrigger>
 															<TooltipContent>
@@ -842,7 +836,10 @@ export default function RegistrationFormBuilder({
 
 											<div className="w-full flex items-center gap-x-3">
 												<Tooltip>
-													<TooltipTrigger className="cursor-default w-full">
+													<TooltipTrigger
+														className="cursor-default w-full"
+														asChild
+													>
 														<Button
 															type="button"
 															className={cn(
@@ -870,7 +867,7 @@ export default function RegistrationFormBuilder({
 
 												<div className="flex items-center gap-x-2">
 													<Tooltip>
-														<TooltipTrigger>
+														<TooltipTrigger asChild>
 															<Button
 																type="button"
 																variant="link"
@@ -889,7 +886,7 @@ export default function RegistrationFormBuilder({
 														</TooltipContent>
 													</Tooltip>
 													<Tooltip>
-														<TooltipTrigger>
+														<TooltipTrigger asChild>
 															<Button
 																type="button"
 																variant="ghost"
@@ -920,7 +917,7 @@ export default function RegistrationFormBuilder({
 									</Button>
 								</div>
 							</TabsContent>
-						</>
+						</Fragment>
 					))}
 					<CustomFieldFormDialog
 						open={newCustomFieldDialogOpen}

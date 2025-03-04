@@ -188,7 +188,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const event = await prisma.event.findUnique({
 		where: {
 			id: eventId,
-			...(user.admin ? {} : {clientId: client.id}),
+			clientId: client.id,
 			cancelledAt: null,
 		},
 		select: {
@@ -304,6 +304,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		preBookedMeetingCount,
 		event,
 		user,
+		client,
 		guestListFieldInfos,
 		crmView,
 		tabs,
@@ -321,7 +322,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 	const event = await prisma.event.findUnique({
 		where: {
 			id: eventId,
-			...(user.admin ? {} : {clientId: client.id}),
+			clientId: client.id,
 			cancelledAt: null,
 		},
 		select: {
@@ -474,7 +475,7 @@ function GuestsInner({
 	selectedGuestIds: string[]
 	setSelectedGuestIds: React.Dispatch<React.SetStateAction<string[]>>
 }) {
-	const {guests, event, user, ownedEvent} = loaderData
+	const {guests, client, event, user, ownedEvent} = loaderData
 
 	const isMobile = useIsMobile()
 
@@ -578,7 +579,7 @@ function GuestsInner({
 								<CardTitle className="px-1">Add a guest</CardTitle>
 							</CardHeader>
 							<CardContent>
-								<ContactForm minimal />
+								<ContactForm client={client} minimal />
 							</CardContent>
 						</Card>
 					</div>

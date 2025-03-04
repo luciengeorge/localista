@@ -33,11 +33,13 @@ export function Calendar({
 				className,
 			)}
 			style={{borderColor: bgColor ? shiftHexColor(bgColor, 30) : ''}}
+			suppressHydrationWarning
 			{...props}
 		>
 			<div
 				className="w-full bg-primary rounded-t-md flex items-center justify-center"
 				style={{backgroundColor: bgColor ? shiftHexColor(bgColor, 30) : ''}}
+				suppressHydrationWarning
 			>
 				<span
 					className={cn('font-semibold text-white', {
@@ -45,6 +47,7 @@ export function Calendar({
 						'!text-md': size === 'lg',
 					})}
 					style={{color: color ?? ''}}
+					suppressHydrationWarning
 				>
 					{format(parsedDate, 'MMM').toUpperCase()}
 				</span>
@@ -52,6 +55,7 @@ export function Calendar({
 			<div
 				className="flex items-center justify-center grow bg-accent rounded-b-lg"
 				style={{backgroundColor: bgColor ? shiftHexColor(bgColor, 10) : ''}}
+				suppressHydrationWarning
 			>
 				<span
 					className={cn('text-primary font-semibold', {
@@ -60,6 +64,7 @@ export function Calendar({
 						'!text-lg': size === 'lg',
 					})}
 					style={{color: color ?? ''}}
+					suppressHydrationWarning
 				>
 					{parsedDate.getDate()}
 				</span>

@@ -101,6 +101,14 @@ export async function action({request}: ActionFunctionArgs) {
 							country: true,
 						},
 					},
+					image: {
+						select: {
+							variants: {
+								select: {url: true},
+								take: 1,
+							},
+						},
+					},
 				},
 			})
 
@@ -135,6 +143,7 @@ export async function action({request}: ActionFunctionArgs) {
 	const maily = new Maily(JSON.parse(json || '{}'))
 	const startDate = toZonedTime(event.startDate, event.timezone)
 	const endDate = toZonedTime(event.endDate, event.timezone)
+	const imageUrl = event.image?.variants[0]?.url
 	const variables: {[key: string]: string | ReactElement} = {
 		firstName: user.firstName,
 		lastName: user.lastName,
@@ -147,6 +156,7 @@ export async function action({request}: ActionFunctionArgs) {
 		eventEndTime: format(endDate, 'hh:mm aaa'),
 		eventLocation: event.address ? formatAddress(event.address) : 'TBD',
 		eventLink: `${getDomainUrl(request)}/events/p/${event.id}`,
+		...(imageUrl ? {eventImage: imageUrl} : {}),
 	}
 	for (const customField of client?.customFields ?? []) {
 		variables[camelCase(customField.name)] =
@@ -187,6 +197,7 @@ export async function action({request}: ActionFunctionArgs) {
 			}),
 		})
 	}
+
 	void saveEmailToDbTask.trigger({
 		messageId: response.messageId,
 		accountId: emailAccount.accountId,

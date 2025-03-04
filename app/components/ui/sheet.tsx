@@ -14,18 +14,15 @@ const SheetClose = SheetPrimitive.Close
 const SheetPortal = SheetPrimitive.Portal
 
 interface SheetOverlayProps
-	extends React.ComponentPropsWithoutRef<typeof SheetPrimitive.Overlay> {
-	visible?: boolean
-}
+	extends React.ComponentPropsWithoutRef<typeof SheetPrimitive.Overlay> {}
 
 const SheetOverlay = React.forwardRef<
 	React.ElementRef<typeof SheetPrimitive.Overlay>,
 	SheetOverlayProps
->(({visible = true, className, ...props}, ref) => (
+>(({className, ...props}, ref) => (
 	<SheetPrimitive.Overlay
 		className={cn(
-			'fixed inset-0 z-50 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
-			visible ? 'bg-black/5' : 'bg-transparent',
+			'fixed bg-transparent inset-0 z-50 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
 			className,
 		)}
 		{...props}
@@ -56,40 +53,34 @@ const sheetVariants = cva(
 interface SheetContentProps
 	extends React.ComponentPropsWithoutRef<typeof SheetPrimitive.Content>,
 		VariantProps<typeof sheetVariants> {
-	overlay?: boolean
 	closeProps?: React.ButtonHTMLAttributes<HTMLButtonElement>
 }
 
 const SheetContent = React.forwardRef<
 	React.ElementRef<typeof SheetPrimitive.Content>,
 	SheetContentProps
->(
-	(
-		{side = 'right', overlay = true, className, children, closeProps, ...props},
-		ref,
-	) => (
-		<SheetPortal>
-			<SheetOverlay visible={overlay} />
-			<SheetPrimitive.Content
-				ref={ref}
-				className={cn(sheetVariants({side}), className)}
-				{...props}
+>(({side = 'right', className, children, closeProps, ...props}, ref) => (
+	<SheetPortal>
+		<SheetOverlay />
+		<SheetPrimitive.Content
+			ref={ref}
+			className={cn(sheetVariants({side}), className)}
+			{...props}
+		>
+			<SheetPrimitive.Close
+				{...closeProps}
+				className={cn(
+					'absolute right-4 top-4 z-50 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 !outline-none !ring-0 disabled:pointer-events-none data-[state=open]:bg-secondary',
+					'after:absolute after:-inset-2 after:md:hidden',
+				)}
 			>
-				<SheetPrimitive.Close
-					{...closeProps}
-					className={cn(
-						'absolute right-4 top-4 z-50 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 !outline-none !ring-0 disabled:pointer-events-none data-[state=open]:bg-secondary',
-						'after:absolute after:-inset-2 after:md:hidden',
-					)}
-				>
-					<Cross2Icon className="h-4 w-4" />
-					<span className="sr-only">Close</span>
-				</SheetPrimitive.Close>
-				{children}
-			</SheetPrimitive.Content>
-		</SheetPortal>
-	),
-)
+				<Cross2Icon className="h-4 w-4" />
+				<span className="sr-only">Close</span>
+			</SheetPrimitive.Close>
+			{children}
+		</SheetPrimitive.Content>
+	</SheetPortal>
+))
 SheetContent.displayName = SheetPrimitive.Content.displayName
 
 const SheetHeader = ({

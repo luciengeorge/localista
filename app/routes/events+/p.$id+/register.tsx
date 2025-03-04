@@ -38,7 +38,7 @@ import BackLink from '~/components/backlink'
 import {Checkbox} from '~/components/checkbox'
 import {ErrorList, Form} from '~/components/forms'
 import {Spinner} from '~/components/spinner'
-import ArticleContainer from '~/components/ui/article_container'
+import ArticleContainer from '~/components/ui/article-container'
 import {Button} from '~/components/ui/button'
 import {H1} from '~/components/ui/heading'
 import {Label} from '~/components/ui/label'
@@ -1121,7 +1121,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 
 	if (registered && !(user && user.client.id === event.client.id)) {
 		return await redirectWithToast(`/events/p/${event.id}`, {
-			status: 'warning',
+			status: 'info',
 			title: 'Already Registered',
 			description: 'You are already registered for this event',
 		})

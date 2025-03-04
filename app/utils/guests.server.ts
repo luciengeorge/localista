@@ -116,6 +116,7 @@ export async function getGuests({
 		select: {
 			id: true,
 			rsvp: true,
+			rsvpedAt: true,
 			channel: true,
 			eventId: true,
 			reviewedAt: true,
@@ -158,7 +159,10 @@ export async function getGuests({
 		},
 		orderBy: [
 			tab === TabsSchema.Values.recentlyScanned ? {scannedAt: 'desc'} : {},
-			{rsvp: 'asc'},
+			tab === TabsSchema.Values.waitlist ? {rsvpedAt: 'asc'} : {},
+			{
+				rsvp: 'asc',
+			},
 			{
 				contact: {
 					firstName: 'asc',

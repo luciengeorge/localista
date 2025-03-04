@@ -7,10 +7,10 @@ import {useQueryState} from 'nuqs'
 import {useEffect, useRef, useState} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
-import {EventDetails} from '~/components/event_details'
+import {EventDetails} from '~/components/event-details.tsx'
 import {EventFloatingMenu} from '~/components/event_floating_menu'
 import {Field} from '~/components/forms'
-import ArticleContainer from '~/components/ui/article_container.tsx'
+import ArticleContainer from '~/components/ui/article-container.tsx'
 import {Button, buttonVariants} from '~/components/ui/button'
 import {
 	Dialog,
@@ -251,53 +251,45 @@ export default function ConfigBase() {
 										{form.steps.length > 1 ? ` - ${step.number}` : ''}
 									</TabsTrigger>
 								))}
-								<Tooltip>
-									<TooltipTrigger asChild>
-										<Dialog
-											open={createFormOpen}
-											onOpenChange={setCreateFormOpen}
+								<Dialog open={createFormOpen} onOpenChange={setCreateFormOpen}>
+									<DialogTrigger asChild>
+										<Button
+											type="button"
+											variant="link"
+											className="h-auto py-0 flex items-center"
+											onClick={() => setCreateFormOpen(true)}
 										>
-											<DialogTrigger asChild>
-												<Button
-													type="button"
-													variant="link"
-													className="h-auto py-0 flex items-center"
-													onClick={() => setCreateFormOpen(true)}
-												>
-													Add Step
-													<PlusSignCircleIcon className="size-4" />
-												</Button>
-											</DialogTrigger>
-											<DialogContent>
-												<DialogTitle>Add a new step</DialogTitle>
-												<createStepFetcher.Form
-													ref={createStepFormRef}
-													action={`/api/registration_forms/${form.id}/steps`}
-													method="POST"
-												>
-													<AuthenticityTokenInput />
-													<HoneypotInputs />
-													<Field
-														labelProps={{children: 'Title'}}
-														inputProps={{name: 'title'}}
-													/>
-													<Field
-														labelProps={{children: 'Sub-Title'}}
-														inputProps={{name: 'subTitle'}}
-													/>
-													<Button
-														type="button"
-														disabled={createStepFetcher.state !== 'idle'}
-														onClick={createStep}
-													>
-														Add Step
-													</Button>
-												</createStepFetcher.Form>
-											</DialogContent>
-										</Dialog>
-									</TooltipTrigger>
-									<TooltipContent>Add a new step</TooltipContent>
-								</Tooltip>
+											Add Step
+											<PlusSignCircleIcon className="size-4" />
+										</Button>
+									</DialogTrigger>
+									<DialogContent>
+										<DialogTitle>Add a new step</DialogTitle>
+										<createStepFetcher.Form
+											ref={createStepFormRef}
+											action={`/api/registration_forms/${form.id}/steps`}
+											method="POST"
+										>
+											<AuthenticityTokenInput />
+											<HoneypotInputs />
+											<Field
+												labelProps={{children: 'Title'}}
+												inputProps={{name: 'title'}}
+											/>
+											<Field
+												labelProps={{children: 'Sub-Title'}}
+												inputProps={{name: 'subTitle'}}
+											/>
+											<Button
+												type="button"
+												disabled={createStepFetcher.state !== 'idle'}
+												onClick={createStep}
+											>
+												Add Step
+											</Button>
+										</createStepFetcher.Form>
+									</DialogContent>
+								</Dialog>
 							</>
 						) : null}
 					</TabsList>
@@ -311,6 +303,7 @@ export default function ConfigBase() {
 								? shiftHexColor(eventConfig.bgColor, 50)
 								: '',
 						}}
+						suppressHydrationWarning
 					>
 						<div className="flex items-center justify-end gap-x-3 w-fit absolute top-3 right-3">
 							<Tooltip>

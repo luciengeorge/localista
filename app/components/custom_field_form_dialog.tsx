@@ -51,6 +51,7 @@ export function CustomFieldFormDialog({
 	const isHydrated = useHydrated()
 	const fetcher = useFetcher<typeof customFieldAction>()
 	const [form, fields] = useForm({
+		id: 'custom-field-form',
 		constraint: getZodConstraint(NewCustomFieldSchema),
 		lastResult: fetcher?.data?.result,
 		onValidate({formData}) {

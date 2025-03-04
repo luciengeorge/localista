@@ -7,8 +7,8 @@ import {
 } from '~/routes/events+/p.$id+'
 import {formatAddress} from '~/utils/event/event.ts'
 import {cn} from '~/utils/misc'
-import {CalendarDropdown} from './calendar_dropdown'
-import {EventAddress} from './event_address'
+import {CalendarDropdown} from './calendar-dropdown'
+import {EventAddress} from './event-address'
 import {AspectRatio} from './ui/aspect-ratio'
 
 export function EventTimeAndLocation({className}: {className?: string}) {

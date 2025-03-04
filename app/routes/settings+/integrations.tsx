@@ -1,6 +1,6 @@
 import {AlertCircleIcon, Mail02Icon} from '@hugeicons/react'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
-import {useLoaderData} from '@remix-run/react'
+import {Link, useLoaderData} from '@remix-run/react'
 import {Connection} from '~/components/connection'
 import {CustomerIoIcon} from '~/components/icons/customer_io_icon'
 import {HubspotIcon} from '~/components/icons/hubspot_icon'
@@ -205,8 +205,15 @@ export default function SettingsIndex() {
 					<AlertCircleIcon />
 					<AlertTitle>Default email account is no longer valid</AlertTitle>
 					<AlertDescription>
-						Please ask the owner of the account with email{' '}
-						{defaultEmailAccount.email} to reconnect their account.
+						Please ask the owner of the account with the email{' '}
+						<span className="font-semibold">{defaultEmailAccount.email}</span>{' '}
+						to reconnect their account, or change the default email account{' '}
+						<Link
+							to="/settings"
+							className="lowercase underline font-body text-destructive hover:text-destructive-600"
+						>
+							here
+						</Link>
 					</AlertDescription>
 				</Alert>
 			) : null}

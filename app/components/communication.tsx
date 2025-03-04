@@ -72,11 +72,13 @@ export function Communication({
 	const variables = useMemo(() => {
 		const startDate = toZonedTime(event.startDate, event.timezone)
 		const endDate = toZonedTime(event.endDate, event.timezone)
+		const imageUrl = event.image?.variants[0]?.url
 		const data: {[key: string]: string | ReactElement} = {
 			firstName: contact?.firstName ?? '',
 			lastName: contact?.lastName ?? '',
 			qrCode: qrCodeUrl ? <QrCode qrCodeUrl={qrCodeUrl} /> : '',
 			eventName: event.title,
+			...(imageUrl ? {eventImage: imageUrl} : {}),
 			eventDescription: convert(event.description ?? ''),
 			eventLocation: event.address
 				? formatAddress(event.address)

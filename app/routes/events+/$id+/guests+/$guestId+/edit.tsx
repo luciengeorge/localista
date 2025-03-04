@@ -101,11 +101,11 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	})
 
 	const guestListFieldInfos = await getGuestlistFieldInfos(guest.eventId)
-	return {guest, guestListFieldInfos, customFields}
+	return {guest, guestListFieldInfos, customFields, client}
 }
 
 export default function GuestEdit() {
-	const {guest, guestListFieldInfos, customFields} =
+	const {guest, guestListFieldInfos, customFields, client} =
 		useLoaderData<typeof loader>()
 	const contact = guest.contact
 
@@ -117,6 +117,7 @@ export default function GuestEdit() {
 			className="relative flex flex-col justify-between mt-0 !h-[0px] grow"
 		>
 			<ContactEdit
+				client={client}
 				contact={contact}
 				customFields={customFields}
 				guestListFieldInfos={guestListFieldInfos}

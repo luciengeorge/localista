@@ -9,8 +9,8 @@ import {useLoaderData} from '@remix-run/react'
 import {convert} from 'html-to-text'
 import {useEffect, useState} from 'react'
 import coverAssetUrl from '~/assets/images/cover.png?url'
-import {EventDetails} from '~/components/event_details'
-import ArticleContainer from '~/components/ui/article_container'
+import {EventDetails} from '~/components/event-details'
+import ArticleContainer from '~/components/ui/article-container'
 import {getUser} from '~/utils/auth.server'
 import {registrationStorage} from '~/utils/cookies/registration.server'
 import {prisma} from '~/utils/db.server'
@@ -317,6 +317,8 @@ export default function PublicEvent() {
 	const [eventConfig, setEventConfig] = useState(event.eventConfig)
 	const [previewEventConfig, setPreviewEventConfig] =
 		useState<PreviewEventConfig | null>(null)
+	const bgColor = eventConfig?.bgColor
+	const [configFormOpen, setConfigFormOpen] = useState(false)
 
 	useEffect(() => {
 		if (previewEventConfig) {
@@ -324,12 +326,9 @@ export default function PublicEvent() {
 		}
 	}, [previewEventConfig])
 
-	const bgColor = eventConfig?.bgColor
 	useEffect(() => {
 		if (bgColor) document.body.style.backgroundColor = bgColor
 	}, [bgColor])
-
-	const [configFormOpen, setConfigFormOpen] = useState(false)
 
 	return (
 		<>

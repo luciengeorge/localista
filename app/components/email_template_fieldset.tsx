@@ -13,7 +13,6 @@ import {
 	type TemplateType,
 } from '@prisma/client'
 import {Link, useFetcher, useLoaderData} from '@remix-run/react'
-import DragHandle from '@tiptap-pro/extension-drag-handle'
 import {type Editor as TiptapEditor} from '@tiptap/core'
 import {camelCase, capitalCase} from 'change-case'
 import {format} from 'date-fns'
@@ -142,10 +141,12 @@ export function EmailTemplateFieldset({
 	const variables = useMemo(() => {
 		const startDate = toZonedTime(event.startDate, event.timezone)
 		const endDate = toZonedTime(event.endDate, event.timezone)
+		const imageUrl = event.image?.variants[0]?.url
 		const data: {[key: string]: string | ReactElement} = {
 			...sampleData,
 			qrCode: <QrCode qrCodeUrl={QR_CODE_URL} />,
 			eventName: event.title,
+			...(imageUrl ? {eventImage: imageUrl} : {}),
 			eventDescription: convert(event.description || ''),
 			eventLocation: event.address
 				? formatAddress(event.address)
@@ -174,6 +175,7 @@ export function EmailTemplateFieldset({
 		event.endDate,
 		event.externalLandingPageUrl,
 		event.id,
+		event.image?.variants,
 		event.startDate,
 		event.timezone,
 		event.title,
@@ -447,9 +449,17 @@ export function EmailTemplateFieldset({
 			</div>
 			<Editor
 				contentJson={JSON.parse(
-					rawBody.value ?? JSON.stringify({type: 'doc', content: {}}),
+					rawBody.value ??
+						JSON.stringify({
+							type: 'doc',
+							content: [
+								{
+									type: 'paragraph',
+									content: [],
+								},
+							],
+						}),
 				)}
-				extensions={[DragHandle]}
 				onCreate={editor => {
 					editorRef.current = editor
 				}}
@@ -462,6 +472,8 @@ export function EmailTemplateFieldset({
 					hasMenuBar: false,
 					wrapClassName:
 						'w-full min-h-20 [&>div]:h-full [&>div]:border-0 [&>div]:px-0',
+					bodyClassName: '[&_img]:!object-contain [&_img]:!object-center',
+					contentClassName: '[&_img]:!object-contain [&_img]:!object-center',
 				}}
 				variables={Object.keys(variables).map(name => ({
 					name,

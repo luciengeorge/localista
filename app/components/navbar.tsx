@@ -5,6 +5,7 @@ import {
 	Logout03Icon,
 	Search02Icon,
 	Settings01Icon,
+	StopIcon,
 	UserAccountIcon,
 	UserIcon,
 	UserMultipleIcon,
@@ -19,6 +20,7 @@ import {CommandMenu} from './command_menu'
 import {Form} from './forms'
 import {Logo} from './icons/logo'
 import {Localista} from './localista'
+import {buttonVariants} from './ui/button'
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -98,6 +100,7 @@ export function Navbar() {
 					<SidebarMenu>
 						<SidebarMenuItem className="flex items-center gap-3 overflow-hidden">
 							<SidebarMenuButton
+								id="home"
 								tooltip="Home"
 								asChild
 								size="lg"
@@ -114,7 +117,11 @@ export function Navbar() {
 							{user.admin ? (
 								<DropdownMenu>
 									<DropdownMenuTrigger asChild>
-										<SidebarMenuButton className="gap-2 mr-1" tooltip="Account">
+										<SidebarMenuButton
+											id="account"
+											className="gap-2 mr-1"
+											tooltip="Account"
+										>
 											{client.id !== user.client.id ? (
 												<span className="relative flex size-2">
 													<span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-destructive opacity-75"></span>
@@ -142,7 +149,7 @@ export function Navbar() {
 																<Form
 																	method="POST"
 																	action="/api/clients"
-																	id={`client-${clt.id}`}
+																	id={`client-${clt.id}-form`}
 																	className="!p-0"
 																>
 																	<input
@@ -150,7 +157,10 @@ export function Navbar() {
 																		name="id"
 																		value={clt.id}
 																	/>
-																	<SidebarMenuButton type="submit">
+																	<SidebarMenuButton
+																		type="submit"
+																		id={`client-${clt.id}`}
+																	>
 																		<span className="font-heading uppercase">
 																			{clt.name}
 																		</span>
@@ -195,6 +205,7 @@ export function Navbar() {
 													{({isActive}) => (
 														<SidebarMenuButton
 															tooltip={item.text}
+															id={item.text}
 															isActive={isActive}
 														>
 															<item.Icon
@@ -213,6 +224,7 @@ export function Navbar() {
 											))
 											.with({type: 'button'}, item => (
 												<SidebarMenuButton
+													id={item.text}
 													onClick={() => setOpen(prev => !prev)}
 													tooltip="Search anything ⌘K"
 													className={cn(
@@ -237,11 +249,25 @@ export function Navbar() {
 					</SidebarGroup>
 				</SidebarContent>
 				<SidebarFooter>
+					{client.id !== user.client.id && user.admin ? (
+						<Form method="POST" action="/api/clients">
+							<input type="hidden" name="id" value={user.client.id} />
+							<SidebarMenuButton
+								className={buttonVariants({variant: 'destructive'})}
+							>
+								Stop Impersonating <StopIcon variant="solid" />
+							</SidebarMenuButton>
+						</Form>
+					) : null}
 					<SidebarMenu>
 						<SidebarMenuItem>
 							<DropdownMenu>
 								<DropdownMenuTrigger asChild>
-									<SidebarMenuButton className="gap-2" tooltip="Account">
+									<SidebarMenuButton
+										id="user"
+										className="gap-2"
+										tooltip="Account"
+									>
 										<UserIcon />
 										<span className="text-ellipsis overflow-hidden text-nowrap font-heading uppercase">
 											{user.firstName}
@@ -258,7 +284,7 @@ export function Navbar() {
 									className="min-w-[--radix-popper-anchor-width]"
 								>
 									<DropdownMenuItem className="p-0">
-										<SidebarMenuButton asChild>
+										<SidebarMenuButton asChild id="settings">
 											<Link to="/settings">
 												<Settings01Icon className="size-4" />
 												<span className="font-heading uppercase">

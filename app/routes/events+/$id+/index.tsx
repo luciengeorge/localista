@@ -12,11 +12,11 @@ import {toZonedTime} from 'date-fns-tz'
 import {convert} from 'html-to-text'
 import {useState} from 'react'
 import calendarStylesheetUrl from '~/assets/stylesheets/calendar.css?url'
-import {CalendarDropdown} from '~/components/calendar_dropdown'
+import {CalendarDropdown} from '~/components/calendar-dropdown'
 import {ConfirmDeleteDialog} from '~/components/confirm_delete_dialog'
-import {EventActions} from '~/components/event_actions'
-import {EventAddress} from '~/components/event_address'
-import {EventCountdown} from '~/components/event_countdown'
+import {EventActions} from '~/components/event-actions'
+import {EventAddress} from '~/components/event-address'
+import {EventCountdown} from '~/components/event-countdown'
 import {EventFloatingMenu} from '~/components/event_floating_menu'
 import {ShareEventDialog} from '~/components/share_event_dialog'
 import {Badge} from '~/components/ui/badge'
@@ -89,10 +89,10 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const id = params.id
 	invariantResponse(id, 'Event ID is required', {status: 400})
 
-	const {client, user} = await requireUser(request)
+	const {client} = await requireUser(request)
 	const locale = getLocaleFromRequest(request)
 	const event = await prisma.event.findUnique({
-		where: {id, ...(user.admin ? {} : {clientId: client.id})},
+		where: {id, clientId: client.id},
 		omit: {
 			createdAt: true,
 			updatedAt: true,
@@ -144,12 +144,12 @@ export async function action({request, params}: ActionFunctionArgs) {
 	const id = params.id
 	invariantResponse(id, 'Event ID is required', {status: 400})
 
-	const {client, user} = await requireUser(request)
+	const {client} = await requireUser(request)
 	await validatePostRequest(request)
 
 	await prisma.event
 		.update({
-			where: {id, ...(user.admin ? {} : {clientId: client.id})},
+			where: {id, clientId: client.id},
 			data: {cancelledAt: new Date()},
 		})
 		.catch(async () => {

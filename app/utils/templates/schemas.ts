@@ -27,6 +27,7 @@ export const sampleData = {
 	lastName: 'Evans',
 	eventName: 'Localista Launch Party',
 	eventDescription: 'Localista is excited to announce...',
+	eventImage: 'https://placehold.co/300x200',
 	eventLocation: '123 Main St, Anytown, USA',
 	eventLink: `https://app.localista.ai/events/p/<eventId>`,
 	eventStartDate: 'Wednesday, June 12, 2024',
