@@ -34,6 +34,10 @@ const DrawerOverlay = React.forwardRef<
 ))
 DrawerOverlay.displayName = DrawerPrimitive.Overlay.displayName
 
+const DrawerHandle = () => (
+	<div className="mx-auto mt-4 h-2 w-[100px] rounded-full bg-muted shadow-md shadow-black/30 shrink-0" />
+)
+
 const DrawerContent = React.forwardRef<
 	React.ElementRef<typeof DrawerPrimitive.Content>,
 	React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Content> & {
@@ -45,7 +49,7 @@ const DrawerContent = React.forwardRef<
 		<DrawerPrimitive.Content
 			ref={ref}
 			className={cn(
-				'fixed inset-x-0 bottom-0 z-50 mt-24 flex h-auto flex-col rounded-t-xl border bg-white p-4 pt-0',
+				'fixed inset-x-0 bottom-0 z-50 mt-24 flex h-auto flex-col overflow-hidden rounded-t-xl border bg-white shadow-lg  p-4 pt-0',
 				className,
 			)}
 			{...props}
@@ -60,8 +64,9 @@ const DrawerContent = React.forwardRef<
 				<Cross2Icon className="h-4 w-4 text-foreground/90 m-0.5 md:m-0" />
 				<span className="sr-only">Close</span>
 			</DrawerPrimitive.Close>
-			<div className="mx-auto mt-4 h-2 w-[100px] rounded-full bg-muted shrink-0" />
-			{children}
+			<DrawerHandle />
+			<div className="relative z-10 flex flex-col grow">{children}</div>
+			<div className="absolute z-0 left-0 top-0 w-full h-full bg-gradient-to-br from-primary/10 via-white/90 to-white/90" />
 		</DrawerPrimitive.Content>
 	</DrawerPortal>
 ))

@@ -56,7 +56,7 @@ export function NoteArea({guestId, notes}: {guestId: string; notes?: string}) {
 				scrollbarClassName="!pr-0 opacity-50"
 				className={cn(
 					'relative w-full h-full z-10 !pr-0 border rounded-md bg-accent',
-					focused ? 'border-primary' : 'border-border',
+					focused ? 'border-primary border-2' : 'border-border',
 				)}
 			>
 				<Textarea
@@ -72,6 +72,7 @@ export function NoteArea({guestId, notes}: {guestId: string; notes?: string}) {
 						setEditSubmitQueued(true)
 						debouncedEditSubmit()
 					}}
+					style={{resize: 'none'}}
 				/>
 
 				<div className="absolute top-2 right-2 flex items-center gap-x-2">

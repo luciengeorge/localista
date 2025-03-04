@@ -1,5 +1,6 @@
 import {PencilEdit02Icon} from '@hugeicons/react'
 import {useParams} from '@remix-run/react'
+import {motion} from 'motion/react'
 import {useQueryState} from 'nuqs'
 import {useCallback, useEffect, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
@@ -7,13 +8,13 @@ import {useDebouncedCallback} from 'use-debounce'
 import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
 import {type action as ratingAction} from '~/routes/api+/guests+/$id+/rating'
 import {type loader as guestViewLoader} from '~/routes/api+/mini_guest_forms+/$id'
+import {cn} from '~/utils/misc'
 import {MiniGuestFormField} from './mini_guest_form_field'
 import {type MiniGuestFormType} from './mini_guest_form_form'
 import RatingInput from './rating_input'
 import {Button} from './ui/button'
 import {ScrollArea} from './ui/scroll-area'
 import {Skeleton} from './ui/skeleton'
-import {TabsContent} from './ui/tabs'
 
 type MiniGuestFormData = Awaited<ReturnType<typeof guestViewLoader>>['data']
 type CoreField = MiniGuestFormData['coreFields'][number]
@@ -146,10 +147,14 @@ export function MiniGuestForm({
 			<Skeleton className="rounded-md w-full h-9 mb-3" key={i} />
 		))
 	) : (
-		<TabsContent
-			value={title}
-			key={miniGuestFormId}
-			className="relative flex flex-col outline-none mt-0 !h-[0px] data-[state=active]:grow bg-accent data-[state=active]:border rounded-md px-2"
+		<motion.div
+			initial={{opacity: 0}}
+			animate={{opacity: detailsTab === title ? 1 : 0}}
+			transition={{duration: 0.1, ease: 'easeInOut'}}
+			className={cn(
+				'relative flex flex-col justify-between outline-none bg-accent border rounded-md px-2 mt-0 !h-[0px]',
+				detailsTab === title ? 'grow' : 'order-last',
+			)}
 		>
 			<Button
 				type="button"
@@ -157,7 +162,7 @@ export function MiniGuestForm({
 				size="sm"
 				onClick={() => setDetailsTab(title + '-edit')}
 				tooltipText="Edit your event form"
-				className="absolute z-10 top-1 right-1"
+				className="absolute z-10 top-1 right-1 text-muted-foreground hover:text-primary"
 			>
 				<span>Edit Form</span>
 				<PencilEdit02Icon className="size-4" />
@@ -191,6 +196,6 @@ export function MiniGuestForm({
 					),
 				)}
 			</ScrollArea>
-		</TabsContent>
+		</motion.div>
 	)
 }

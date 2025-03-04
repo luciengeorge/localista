@@ -33,7 +33,9 @@ export default function RatingInput({
 
 	return (
 		<div
-			className={cn('flex flex-col gap-y-4', {'mb-6': !inline && !viewOnly})}
+			className={cn('flex flex-col gap-y-4 px-2', {
+				'mb-6': !inline && !viewOnly,
+			})}
 		>
 			{!inline && !viewOnly ? (
 				<Label htmlFor={props.name}>{label ?? 'Lead Score'}</Label>

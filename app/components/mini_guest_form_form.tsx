@@ -2,6 +2,7 @@ import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {type ContactCoreField, ViewFieldType} from '@prisma/client'
 import {useParams} from '@remix-run/react'
+import {motion} from 'motion/react'
 import {useQueryState} from 'nuqs'
 import {useEffect, useRef} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
@@ -13,6 +14,7 @@ import {
 	type action as miniGuestFormAction,
 	type loader as miniGuestFormLoader,
 } from '~/routes/api+/mini_guest_forms+/route'
+import {cn} from '~/utils/misc'
 import {ErrorList, Field, SwitchField} from './forms'
 import {InputErrorWrapper} from './input_error_wrapper'
 import {MiniguestFormFieldFieldset} from './mini_guest_form_field_fieldset'
@@ -20,7 +22,6 @@ import {Spinner} from './spinner'
 import {Button} from './ui/button'
 import {ScrollArea} from './ui/scroll-area'
 import {SheetFooter} from './ui/sheet'
-import {TabsContent} from './ui/tabs'
 
 type CoreField = {
 	fieldType: 'CORE'
@@ -109,9 +110,14 @@ export function MiniGuestFormForm({
 
 	return (
 		<>
-			<TabsContent
-				value={existingForm ? `${existingForm.title}-edit` : 'new-form'}
-				className="flex flex-col justify-between outline-none mt-0 !h-[0px] data-[state=active]:mt-2 data-[state=active]:grow"
+			<motion.div
+				initial={{opacity: 0}}
+				animate={{opacity: open ? 1 : 0}}
+				transition={{duration: 0.1, ease: 'easeInOut'}}
+				className={cn(
+					'flex flex-col justify-between outline-none mt-0 !h-[0px]',
+					open ? 'grow' : 'order-last',
+				)}
 			>
 				<ScrollArea>
 					<fetcher.Form
@@ -176,7 +182,8 @@ export function MiniGuestFormForm({
 						</div>
 					</fetcher.Form>
 				</ScrollArea>
-			</TabsContent>
+			</motion.div>
+
 			{open ? (
 				<SheetFooter className="flex flex-row gap-3 items-center">
 					<Button

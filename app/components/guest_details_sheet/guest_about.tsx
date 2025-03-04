@@ -95,181 +95,177 @@ export function GuestAbout({
 		<>
 			<ScrollArea className="w-full flex-grow bg-accent border rounded-md px-2">
 				<div className="flex flex-col gap-y-2">
-					<div className="py-5 sm:px-0 sm:py-0">
-						<dl className="space-y-8 sm:space-y-0 sm:divide-y sm:divide-gray-200">
-							{eventType === EventType.OWNED ? (
-								<>
-									{showTermsConsent ? (
-										<div className="sm:flex sm:px-6 sm:py-5 items-center">
-											<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
-												Consented to T&C's
-											</dt>
-											<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center sm:justify-end">
-												{guest?.consentedToTermsAt ? (
-													<Tick02Icon className="size-5 text-green-600" />
-												) : (
-													<Cancel01Icon className="size-5 text-destructive" />
-												)}
-												<span className="sr-only">
-													{guest?.consentedToTermsAt ? 'Yes' : 'No'}
-												</span>
-											</dd>
-										</div>
-									) : null}
-
-									{showMarketingConsent ? (
-										<div className="sm:flex sm:px-6 sm:py-5 items-center">
-											<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
-												Consented to Marketing Agreement
-											</dt>
-											<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center sm:justify-end">
-												{guest?.consentedToMarketingAt ? (
-													<Tick02Icon className="size-5 text-green-600" />
-												) : (
-													<Cancel01Icon className="size-5 text-destructive" />
-												)}
-												<span className="sr-only">
-													{guest?.consentedToMarketingAt ? 'Yes' : 'No'}
-												</span>
-											</dd>
-										</div>
-									) : null}
-								</>
-							) : null}
-
-							{isFieldVisible('email') ? (
-								<div className="sm:flex sm:px-6 sm:py-5 items-center">
-									<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
-										Email
-									</dt>
-									<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center sm:justify-end">
-										<Link
-											to={`mailto:${contact.email}`}
-											className="text-sm text-gray-500"
-										>
-											<span>
-												{contact.email ? (
-													contact.email
-												) : (
-													<MinusSignIcon className="text-gray-400" />
-												)}
+					<dl className="divide-y divide-gray-200">
+						{eventType === EventType.OWNED ? (
+							<>
+								{showTermsConsent ? (
+									<div className="flex w-full px-2 sm:px-6 py-2 sm:py-5 items-center">
+										<dt className="text-sm sm:w-40 sm:flex-shrink-0 lg:w-48">
+											Consented to T&C's
+										</dt>
+										<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center justify-end">
+											{guest?.consentedToTermsAt ? (
+												<Tick02Icon className="size-5 text-green-600" />
+											) : (
+												<Cancel01Icon className="size-5 text-destructive" />
+											)}
+											<span className="sr-only">
+												{guest?.consentedToTermsAt ? 'Yes' : 'No'}
 											</span>
-										</Link>
-									</dd>
-								</div>
-							) : null}
-							{isFieldVisible('phone') ? (
-								<div className="sm:flex sm:px-6 sm:py-5 items-center">
-									<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
-										Phone
-									</dt>
-									<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center sm:justify-end">
+										</dd>
+									</div>
+								) : null}
+
+								{showMarketingConsent ? (
+									<div className="flex w-full px-2 sm:px-6 py-2 sm:py-5 items-center">
+										<dt className="text-sm sm:w-40 sm:flex-shrink-0 lg:w-48">
+											Consented to Marketing Agreement
+										</dt>
+										<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center justify-end">
+											{guest?.consentedToMarketingAt ? (
+												<Tick02Icon className="size-5 text-green-600" />
+											) : (
+												<Cancel01Icon className="size-5 text-destructive" />
+											)}
+											<span className="sr-only">
+												{guest?.consentedToMarketingAt ? 'Yes' : 'No'}
+											</span>
+										</dd>
+									</div>
+								) : null}
+							</>
+						) : null}
+
+						{isFieldVisible('email') ? (
+							<div className="flex w-full px-2 sm:px-6 py-2 sm:py-5 items-center">
+								<dt className="text-sm sm:w-40 sm:flex-shrink-0 lg:w-48">
+									Email
+								</dt>
+								<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center justify-end">
+									<Link
+										to={`mailto:${contact.email}`}
+										className="text-sm text-gray-500"
+									>
 										<span>
-											{contact.phone ? (
-												<Link to={`tel:${contact.phone}`}>
-													{parsePhoneNumber(
-														contact.phone,
-													)?.formatInternational() || contact.phone}
-												</Link>
+											{contact.email ? (
+												contact.email
 											) : (
 												<MinusSignIcon className="text-gray-400" />
 											)}
 										</span>
-									</dd>
-								</div>
-							) : null}
-
-							<div className="sm:flex sm:px-6 sm:py-5 items-center">
-								<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
-									Contact Owner
+									</Link>
+								</dd>
+							</div>
+						) : null}
+						{isFieldVisible('phone') ? (
+							<div className="flex w-full px-2 sm:px-6 py-2 sm:py-5 items-center">
+								<dt className="text-sm sm:w-40 sm:flex-shrink-0 lg:w-48">
+									Phone
 								</dt>
-								<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center sm:justify-end">
-									<p>
-										{contact.owner ? (
-											`${contact.owner.firstName} ${contact.owner.lastName}`
+								<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center justify-end">
+									<span>
+										{contact.phone ? (
+											<Link to={`tel:${contact.phone}`}>
+												{parsePhoneNumber(
+													contact.phone,
+												)?.formatInternational() || contact.phone}
+											</Link>
 										) : (
+											<MinusSignIcon className="text-gray-400" />
+										)}
+									</span>
+								</dd>
+							</div>
+						) : null}
+
+						<div className="flex w-full px-2 sm:px-6 py-2 sm:py-5 items-center">
+							<dt className="text-sm sm:w-40 sm:flex-shrink-0 lg:w-48">
+								Contact Owner
+							</dt>
+							<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center justify-end">
+								<p>
+									{contact.owner ? (
+										`${contact.owner.firstName} ${contact.owner.lastName}`
+									) : (
+										<MinusSignIcon className="text-gray-400" />
+									)}
+								</p>
+							</dd>
+						</div>
+
+						{isFieldVisible('description') ? (
+							<div className="flex w-full px-2 sm:px-6 py-2 sm:py-5 items-center">
+								<dt className="text-sm sm:w-40 sm:flex-shrink-0 lg:w-48">
+									Bio
+								</dt>
+								<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center justify-end">
+									<p>
+										{contact.description || (
 											<MinusSignIcon className="text-gray-400" />
 										)}
 									</p>
 								</dd>
 							</div>
-
-							{isFieldVisible('description') ? (
-								<div className="sm:flex sm:px-6 sm:py-5 items-center">
-									<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
-										Bio
-									</dt>
-									<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center sm:justify-end">
-										<p>
-											{contact.description || (
-												<MinusSignIcon className="text-gray-400" />
-											)}
-										</p>
-									</dd>
-								</div>
-							) : null}
-							{isFieldVisible('birthdate') ? (
-								<div className="sm:flex sm:px-6 sm:py-5 items-center">
-									<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
-										Birthday
-									</dt>
-									<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center sm:justify-end">
-										<span>
-											{contact.birthdate ? (
-												<time dateTime={contact.birthdate}>
-													{formatDate(contact.birthdate)}
-												</time>
-											) : (
-												<MinusSignIcon className="text-gray-400" />
-											)}
-										</span>
-									</dd>
-								</div>
-							) : null}
-							{isFieldVisible('instagramHandle') ? (
-								<div className="sm:flex sm:px-6 sm:py-5 items-center">
-									<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
-										Instagram Handle
-									</dt>
-									<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center sm:justify-end">
-										<span>
-											{contact.instagramHandle || (
-												<MinusSignIcon className="text-gray-400" />
-											)}
-										</span>
-									</dd>
-								</div>
-							) : null}
-							{isFieldVisible('contactTags') ? (
-								<div className="sm:flex sm:px-6 sm:py-5 items-center">
-									<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
-										Tags
-									</dt>
-									<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center sm:justify-end">
-										{contact.contactTags.length === 0 ? (
-											<MinusSignIcon className="text-gray-400" />
+						) : null}
+						{isFieldVisible('birthdate') ? (
+							<div className="flex w-full px-2 sm:px-6 py-2 sm:py-5 items-center">
+								<dt className="text-sm sm:w-40 sm:flex-shrink-0 lg:w-48">
+									Birthday
+								</dt>
+								<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center justify-end">
+									<span>
+										{contact.birthdate ? (
+											<time dateTime={contact.birthdate}>
+												{formatDate(contact.birthdate)}
+											</time>
 										) : (
-											<div className="flex flex-wrap gap-2">
-												{contact.contactTags.map(contactTag => (
-													<Badge key={contactTag.id}>
-														{contactTag.tag.name}
-													</Badge>
-												))}
-											</div>
+											<MinusSignIcon className="text-gray-400" />
 										)}
-									</dd>
-								</div>
-							) : null}
-							{visibileCustomFields.map(customField => (
-								<CustomContactPanelData
-									customField={customField}
-									contactId={contact?.id}
-									contactCustomFields={contact?.contactCustomFields}
-									key={customField.id}
-								/>
-							))}
-						</dl>
-					</div>
+									</span>
+								</dd>
+							</div>
+						) : null}
+						{isFieldVisible('instagramHandle') ? (
+							<div className="flex w-full px-2 sm:px-6 py-2 sm:py-5 items-center">
+								<dt className="text-sm sm:w-40 sm:flex-shrink-0 lg:w-48">
+									Instagram Handle
+								</dt>
+								<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center justify-end">
+									<span>
+										{contact.instagramHandle || (
+											<MinusSignIcon className="text-gray-400" />
+										)}
+									</span>
+								</dd>
+							</div>
+						) : null}
+						{isFieldVisible('contactTags') ? (
+							<div className="flex w-full px-2 sm:px-6 py-2 sm:py-5 items-center">
+								<dt className="text-sm sm:w-40 sm:flex-shrink-0 lg:w-48">
+									Tags
+								</dt>
+								<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center justify-end">
+									{contact.contactTags.length === 0 ? (
+										<MinusSignIcon className="text-gray-400" />
+									) : (
+										<div className="flex flex-wrap gap-2">
+											{contact.contactTags.map(contactTag => (
+												<Badge key={contactTag.id}>{contactTag.tag.name}</Badge>
+											))}
+										</div>
+									)}
+								</dd>
+							</div>
+						) : null}
+						{visibileCustomFields.map(customField => (
+							<CustomContactPanelData
+								customField={customField}
+								contactId={contact?.id}
+								contactCustomFields={contact?.contactCustomFields}
+								key={customField.id}
+							/>
+						))}
+					</dl>
 				</div>
 			</ScrollArea>
 			{!hideControls && eventType === EventType.OWNED ? (
