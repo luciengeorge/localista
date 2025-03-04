@@ -151,8 +151,12 @@ export async function getGuests({
 			},
 		},
 		orderBy: [
-			{rsvpedAt: 'asc'},
-			{rsvp: 'asc'},
+			{
+				...(tab === TabsSchema.Values.waitlist ? {rsvpedAt: 'asc'} : {}),
+			},
+			{
+				rsvp: 'asc',
+			},
 			{
 				contact: {
 					firstName: 'asc',
