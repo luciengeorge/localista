@@ -20,6 +20,10 @@ swap_size_mb = 512
   release_command = "npx prisma migrate deploy"
   wait_timeout = "10m"
 
+[[vm]]
+  size = "performance-1x"
+  memory = "4096mb"
+
 [[services]]
   internal_port = 8080
   processes = ["app"]
