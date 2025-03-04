@@ -79,6 +79,7 @@ const HubspotMeetingSchema = z.object({
 		hs_object_id: z.string(),
 		hs_timestamp: z.string().datetime(),
 		hubspot_owner_id: z.string(),
+		hs_timezone: z.string(),
 	}),
 	createdAt: z.string().datetime(),
 	updatedAt: z.string().datetime(),

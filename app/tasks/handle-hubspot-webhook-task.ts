@@ -152,6 +152,7 @@ export const handleHubspotWebhookTask = schemaTask({
 								select: {
 									id: true,
 									slug: true,
+									eventId: true,
 								},
 							})
 
@@ -170,6 +171,11 @@ export const handleHubspotWebhookTask = schemaTask({
 							const contacts = await prisma.contact.findMany({
 								where: {
 									clientId: connection.client.id,
+									guests: {
+										some: {
+											eventId: meetingLink.eventId,
+										},
+									},
 									email: {
 										in: hubspotContacts
 											.filter(
@@ -200,6 +206,7 @@ export const handleHubspotWebhookTask = schemaTask({
 								outcome: hubspotMeeting.properties.hs_meeting_outcome,
 								hubspotOwnerId: hubspotMeeting.properties.hubspot_owner_id,
 								meetingLinkId: meetingLink.id,
+								timezone: hubspotMeeting.properties.hs_timezone,
 								timestamp,
 							} satisfies
 								| Prisma.MeetingUpsertArgs['create']

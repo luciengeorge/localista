@@ -71,7 +71,7 @@ export function Connection({
 						</div>
 					</div>
 				</CardHeader>
-				<CardContent className="flex items-center justify-end h-full !pt-2 sm:!pt-3 md:!pt-4 lg:!pt-6">
+				<CardContent className="flex flex-wrap items-center justify-end h-full !pt-2 sm:!pt-3 md:!pt-4 lg:!pt-6">
 					<ConfirmDeleteDialog
 						id={connection.providerName}
 						open={open}

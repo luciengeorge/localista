@@ -535,3 +535,14 @@ export function getParsedPhoneNumber(phone?: string | null) {
 		throw error
 	}
 }
+
+export function isValidUrl(locationString: string | null): boolean {
+	if (!locationString) return false
+
+	try {
+		new URL(locationString)
+		return true
+	} catch (error) {
+		return false
+	}
+}

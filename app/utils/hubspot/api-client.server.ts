@@ -47,6 +47,7 @@ export class HubspotClient {
 				'has_attendee_owner_ids',
 				'hs_meeting_outcome',
 				'hs_meeting_created_from_link_id',
+				'hs_timezone',
 			]
 			const queryParams = new URLSearchParams()
 			properties.forEach(prop => queryParams.append('properties', prop))
