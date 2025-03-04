@@ -131,7 +131,7 @@ export const meta: MetaFunction<typeof loader> = ({data}) => {
 		{
 			name: 'og:url',
 			property: 'og:url',
-			content: 'https://www.localista.ai',
+			content: PROD_DOMAIN,
 		},
 		{
 			name: 'twitter:card',

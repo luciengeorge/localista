@@ -19,16 +19,16 @@ import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
 import {CheckboxField, ErrorList, Field, Form} from '~/components/forms.tsx'
 import {
+	NumberOfEventsSchema,
+	OnboardingFormSchema,
+	TeamSizeSchema,
+} from '~/utils/auth-schemas.ts'
+import {
 	getSessionExpirationDate,
 	requireAnonymous,
 	sessionKey,
 	signup,
 } from '~/utils/auth.server.ts'
-import {
-	NumberOfEventsSchema,
-	OnboardingFormSchema,
-	TeamSizeSchema,
-} from '~/utils/auth_schemas.ts'
 import {sessionStorage} from '~/utils/cookies/session.server.ts'
 import {redirectWithToast} from '~/utils/cookies/toast.server.ts'
 import {

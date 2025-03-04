@@ -1,8 +1,9 @@
-import {AlertCircleIcon, Mail02Icon} from '@hugeicons/react'
+import {AlertCircleIcon} from '@hugeicons/react'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {Link, useLoaderData} from '@remix-run/react'
 import {Connection} from '~/components/connection'
 import {CustomerIoIcon} from '~/components/icons/customer_io_icon'
+import {EmailIcon} from '~/components/icons/email-icon'
 import {HubspotIcon} from '~/components/icons/hubspot_icon'
 import {InstagramIcon} from '~/components/icons/instagram_icon'
 import {LinkedinIcon} from '~/components/icons/linkedin_icon'
@@ -25,7 +26,7 @@ import {isAccountValid} from '~/utils/email_engine/helpers.server'
 
 export const icons = {
 	instagram: InstagramIcon,
-	email: Mail02Icon,
+	email: EmailIcon,
 	whatsapp: WhatsappIcon,
 	linkedin: LinkedinIcon,
 	telegram: TelegramIcon,
@@ -160,11 +161,38 @@ export async function loader({request}: LoaderFunctionArgs) {
 			}, missingProviders)
 	}
 
+	const hubspotConnection = connectionsFiltered.find(
+		connection => connection.providerName === HUBSPOT_PROVIDER_NAME,
+	)
+
+	const meetingLinks = hubspotConnection
+		? prisma.meetingLink
+				.findMany({
+					where: {
+						userId: user.id,
+						connectionId: hubspotConnection.id,
+					},
+					select: {
+						id: true,
+						link: true,
+						name: true,
+						event: {
+							select: {
+								id: true,
+								title: true,
+							},
+						},
+					},
+				})
+				.then(res => res)
+		: Promise.resolve([])
+
 	return {
 		clientWithCustomerIo,
 		isEmailAccountValid,
 		isDefaultEmailAccountValid,
 		defaultEmailAccount,
+		meetingLinks,
 		connections: [
 			...connectionsFiltered,
 			...(emailAccount?.id
@@ -193,6 +221,7 @@ export default function SettingsIndex() {
 	const {
 		connections,
 		missingProviders,
+		meetingLinks,
 		defaultEmailAccount,
 		isDefaultEmailAccountValid,
 	} = useLoaderData<typeof loader>()
@@ -219,7 +248,11 @@ export default function SettingsIndex() {
 			) : null}
 			<div className="flex flex-col w-full gap-3">
 				{connections.map(connection => (
-					<Connection key={connection.id} connection={connection} />
+					<Connection
+						key={connection.id}
+						connection={connection}
+						meetingLinks={meetingLinks}
+					/>
 				))}
 				{missingProviders.map(providerName => (
 					<MissingProvider key={providerName} provider={providerName} />

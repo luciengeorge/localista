@@ -22,8 +22,10 @@ type SendEmailTaskPayload = {
 	communicationId: string
 }
 
+export const SEND_EMAIL_TASK_ID = 'send-email'
+
 export const sendEmailTask = task({
-	id: 'send-email',
+	id: SEND_EMAIL_TASK_ID,
 	retry: {
 		maxAttempts: 1,
 	},
@@ -206,7 +208,10 @@ export const sendEmailTask = task({
 			const response = await sendEmail({
 				to: {
 					name: `${guest.contact.firstName} ${guest.contact.lastName || ''}`.trim(),
-					address: guest.contact.email,
+					address:
+						process.env.NODE_ENV === 'production'
+							? guest.contact.email
+							: 'contact@localista.ai',
 				},
 				from: {
 					name,

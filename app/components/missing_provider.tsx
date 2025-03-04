@@ -1,7 +1,5 @@
-import {Alert01Icon} from '@hugeicons/react'
 import {match} from 'ts-pattern'
 import {icons} from '~/routes/settings+/integrations'
-import {cn} from '~/utils/misc'
 import {CustomerIoOnboarding} from './customer_io_onboarding'
 import {OauthSignin} from './oauth_signin'
 import {
@@ -24,24 +22,12 @@ export function MissingProvider({provider}: {provider: string}) {
 		<Card className="flex items-center justify-between">
 			<CardHeader>
 				<div className="flex items-center gap-3">
-					<div
-						className={cn({
-							'bg-red-500 rounded-full size-12 flex items-center justify-center':
-								providerName === 'email',
-						})}
-					>
-						<Icon
-							className={cn(
-								providerName === 'email' ? 'size-8 text-white' : 'size-12',
-							)}
-							// @ts-expect-error
-							variant="solid"
-						/>
-					</div>
+					<Icon className="size-12" />
+
 					<div>
 						<h3 className="text-lg font-semibold">{providerName}</h3>
-						<p className="text-sm text-gray-500 flex items-center gap-1">
-							Not Connected <Alert01Icon className="size-4 " />
+						<p className="text-sm text-muted-foreground flex items-center gap-1">
+							Not Connected
 						</p>
 					</div>
 				</div>

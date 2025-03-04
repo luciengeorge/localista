@@ -1,3 +1,4 @@
+import {EmailStatus} from '@prisma/client'
 import {task} from '@trigger.dev/sdk/v3'
 import {type z} from 'zod'
 import {prisma} from '~/utils/db.server'
@@ -9,13 +10,13 @@ export const handleTrackOpenEmailWebhookTask = task({
 		const accountId = data.account
 		const emailId = data.data.messageId
 		await prisma.email
-			.updateMany({
+			.update({
 				where: {
 					messageId: emailId,
 					emailAccountId: accountId,
 				},
 				data: {
-					seen: true,
+					status: EmailStatus.OPENED,
 				},
 			})
 			.catch(() => {}) // no-op if email not found

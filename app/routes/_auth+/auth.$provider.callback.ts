@@ -23,9 +23,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		case EMAIL_PROVIDER_NAME:
 			return await handleEmailCallback({request, user, clientId})
 		case CUSTOMER_IO_PROVIDER_NAME:
-			break
 		case SALESFORCE_PROVIDER_NAME:
-			break
 		case HUBSPOT_PROVIDER_NAME:
 			break
 		default:

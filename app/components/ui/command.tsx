@@ -45,10 +45,7 @@ const CommandInput = React.forwardRef<
 	React.ElementRef<typeof CommandPrimitive.Input>,
 	React.ComponentPropsWithoutRef<typeof CommandPrimitive.Input>
 >(({className, ...props}, ref) => (
-	<div
-		className="flex items-center border-b rounded-t-xl h-12 px-6"
-		cmdk-input-wrapper=""
-	>
+	<div className="flex items-center border-b rounded-t-xl h-12 px-6">
 		<MagnifyingGlassIcon className="!size-6 shrink-0 text-muted-foreground" />
 		<CommandPrimitive.Input
 			ref={ref}
@@ -79,14 +76,17 @@ CommandList.displayName = CommandPrimitive.List.displayName
 const CommandEmpty = React.forwardRef<
 	React.ElementRef<typeof CommandPrimitive.Empty>,
 	React.ComponentPropsWithoutRef<typeof CommandPrimitive.Empty>
->((props, ref) => {
+>(({className, ...props}, ref) => {
 	const render = useCommandState(state => state.filtered.count === 0)
 	if (!render) return null
 
 	return (
 		<CommandPrimitive.Empty
 			ref={ref}
-			className="py-6 text-center text-sm text-muted-foreground"
+			className={cn(
+				'py-6 text-center text-sm text-muted-foreground',
+				className,
+			)}
 			{...props}
 		/>
 	)
@@ -101,7 +101,7 @@ const CommandGroup = React.forwardRef<
 	<CommandPrimitive.Group
 		ref={ref}
 		className={cn(
-			'overflow-hidden py-1 text-foreground [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-sm [&_[cmdk-group-heading]]:font-bold [&_[cmdk-group-heading]]:!text-gray-500',
+			'overflow-hidden py-1 text-foreground [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-sm [&_[cmdk-group-heading]]:font-bold [&_[cmdk-group-heading]]:!text-muted-foreground',
 			className,
 		)}
 		{...props}
@@ -129,7 +129,7 @@ const CommandItem = React.forwardRef<
 	<CommandPrimitive.Item
 		ref={ref}
 		className={cn(
-			'relative flex cursor-default select-none items-center rounded-sm px-2 py-3 text-sm outline-none data-[disabled=true]:pointer-events-none data-[selected=true]:bg-background data-[selected=true]:text-primary data-[disabled=true]:opacity-50',
+			'relative flex cursor-pointer select-none items-center rounded-sm px-2 py-3 text-sm outline-none data-[disabled=true]:pointer-events-none data-[selected=true]:bg-background data-[selected=true]:text-primary data-[disabled=true]:opacity-50 hover:!bg-secondary-100',
 			className,
 		)}
 		{...props}

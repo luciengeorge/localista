@@ -117,6 +117,7 @@ export function Communication({
 		event.startDate,
 		event.timezone,
 		event.endDate,
+		event.image?.variants,
 		event.title,
 		event.description,
 		event.address,
