@@ -4,7 +4,7 @@ import {computeSendAt} from '~/utils/campaign.server'
 import {upsertCommunication} from '~/utils/communication.server'
 import {prisma} from '~/utils/db.server'
 import {CAMPAIGN_TEMPLATES} from '~/utils/emails/schemas'
-import {sendEmailTask} from './send_email_task'
+import {SEND_EMAIL_TASK_ID, sendEmailTask} from './send_email_task'
 
 export type ScheduleEmailTaskPayload = {
 	guestId: string
@@ -133,7 +133,7 @@ export const scheduleEmailTask = task({
 				continue
 			}
 			const idempotencyKey = await idempotencyKeys.create(
-				[guestId, eventId, communication.id, SCHEDULE_EMAIL_TASK_ID],
+				[guestId, eventId, communication.id, SEND_EMAIL_TASK_ID],
 				{scope: 'global'},
 			)
 

@@ -43,7 +43,6 @@ import {
 	NewCodeSchema,
 	type action as newCodeAction,
 } from '~/routes/api+/verifications+/code.tsx'
-import {requireAnonymous} from '~/utils/auth.server.ts'
 import {
 	CODE_QUERY_PARAM,
 	REDIRECT_TO_QUERY_PARAM,
@@ -51,7 +50,8 @@ import {
 	TYPE_QUERY_PARAM,
 	VerifySchema,
 	type VerificationTypes,
-} from '~/utils/auth_schemas.ts'
+} from '~/utils/auth-schemas.ts'
+import {requireAnonymous} from '~/utils/auth.server.ts'
 import {
 	createToastHeaders,
 	redirectWithToast,

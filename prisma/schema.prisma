@@ -35,7 +35,7 @@ model Client {
   usage               Usage
   customerIoRegion    CustomerIoRegion?
   defaultEmailAccount EmailAccount?     @relation(fields: [defaultEmailAccountId], references: [id], onDelete: SetNull, onUpdate: Cascade)
-	preferences						Json?							@default("{ \"syncCrm\": false }")
+  preferences         Json?             @default("{ \"syncCrm\": false }")
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -76,9 +76,10 @@ model User {
   emailAccount     EmailAccount?
   events           Event[]
   workshopSessions WorkshopSession[]
-  reviewedGuests   Guest[] @relation(name: "guestReviewedBy")
-  scannedGuests    Guest[] @relation(name: "guestScannedBy")
+  reviewedGuests   Guest[]             @relation(name: "guestReviewedBy")
+  scannedGuests    Guest[]             @relation(name: "guestScannedBy")
   ownedContacts    Contact[]
+  meetingLinks     MeetingLink[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -142,6 +143,7 @@ model Connection {
   refreshToken String?
   expiresAt    DateTime?
   tokenType    String
+  extra        Json?     @default("{}")
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -151,6 +153,8 @@ model Connection {
 
   client   Client? @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   clientId String?
+
+  meetingLinks MeetingLink[]
 
   @@unique([providerName, providerId])
   @@unique([userId, providerName])
@@ -208,6 +212,70 @@ model Email {
   @@unique([emailAccountId, emailEngineId])
 }
 
+model MeetingParticipant {
+  id String @id @default(cuid())
+
+  meetingId String
+  meeting   Meeting @relation(fields: [meetingId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  contactId String
+  contact   Contact @relation(fields: [contactId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([meetingId, contactId])
+}
+
+model MeetingLink {
+  id String @id @default(cuid())
+
+  providerId      String @unique
+  slug            String
+  name            String
+  link            String
+  type            String
+  organizerUserId String
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  connectionId String
+  connection   Connection @relation(fields: [connectionId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  eventId String
+  event   Event  @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  meetings Meeting[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([connectionId, slug])
+}
+
+model Meeting {
+  id String @id @default(cuid())
+
+  meetingLinkId String
+  meetingLink   MeetingLink @relation(fields: [meetingLinkId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  providerId     String   @unique
+  title          String?
+  startTime      DateTime
+  endTime        DateTime
+  outcome        String?
+  hubspotOwnerId String
+  location       String?
+  body           String?
+  timestamp      DateTime
+  timezone       String
+
+  meetingParticipants MeetingParticipant[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
 model Url {
   id String @id @default(cuid())
 
@@ -244,25 +312,25 @@ model Contact {
   id String @id @default(cuid())
 
   clientId String
-  client   Client @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  ownerId        String?
-  owner          User?   @relation(fields: [ownerId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  client   Client  @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  ownerId  String?
+  owner    User?   @relation(fields: [ownerId], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
-  email           String
-  firstName       String       @db.Citext
-  lastName        String       @db.Citext
-  birthdate       String?
-  description     String?
-  phone           String?
-  instagramHandle String?
-  igsid           String?
-  crmId           String?
-  crmProvider     CrmProvider?
-  leadType        ContactLeadType?
+  email              String
+  firstName          String           @db.Citext
+  lastName           String           @db.Citext
+  birthdate          String?
+  description        String?
+  phone              String?
+  instagramHandle    String?
+  igsid              String?
+  crmId              String?
+  crmProvider        CrmProvider?
+  leadType           ContactLeadType?
   linkedinProfileUrl String?
-  companyName String?
-  companyPosition String?
-	crmModule				String?
+  companyName        String?
+  companyPosition    String?
+  crmModule          String?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -274,6 +342,7 @@ model Contact {
   members                       GroupMember[]
   contactTags                   ContactTag[]
   messages                      Message[]
+  meetingParticipants           MeetingParticipant[]
 
   @@unique([crmId])
   @@unique([igsid])
@@ -457,18 +526,19 @@ model Event {
   externalRsvpUrl        String?
   cancelledAt            DateTime?
   waitlistEnabledAt      DateTime?
-  guestlistHiddenFields  String[]
   type                   EventType @default(OWNED)
 
-  address        Address?
-  form           RegistrationForm?
-  image          EventImage?
-  guests         Guest[]
-  templates      Template[]
-  eventConfig    EventConfig?
-  eventCheckIns  EventCheckIn[]
-  eventWorkshops Workshop[]
-  miniGuestForms MiniGuestForm[]
+  address               Address?
+  form                  RegistrationForm?
+  image                 EventImage?
+  guestlistHiddenFields String[]
+  guests                Guest[]
+  templates             Template[]
+  eventConfig           EventConfig?
+  eventCheckIns         EventCheckIn[]
+  eventWorkshops        Workshop[]
+  miniGuestForms        MiniGuestForm[]
+  meetingLinks          MeetingLink[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -615,8 +685,8 @@ model Guest {
   contact      Contact @relation(fields: [contactId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   reviewedById String?
   reviewedBy   User?   @relation(name: "guestReviewedBy", fields: [reviewedById], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  scannedById String?
-  scannedBy   User?   @relation(name: "guestScannedBy", fields: [scannedById], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  scannedById  String?
+  scannedBy    User?   @relation(name: "guestScannedBy", fields: [scannedById], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
   channel                Channel      @default(EMAIL)
   rsvp                   Rsvp         @default(PENDING)
@@ -629,7 +699,7 @@ model Guest {
   reviewStatus           ReviewStatus @default(PENDING)
   consentedToTermsAt     DateTime?
   consentedToMarketingAt DateTime?
-  scannedAt             DateTime?
+  scannedAt              DateTime?
 
   communications      Communication[]
   conversations       GuestConversation[]

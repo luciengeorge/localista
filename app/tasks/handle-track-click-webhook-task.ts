@@ -11,6 +11,7 @@ export const handleTrackClickWebhookTask = task({
 			.update({
 				where: {
 					messageId: data.data.messageId,
+					emailAccountId: data.account,
 				},
 				data: {
 					status: EmailStatus.CLICKED,

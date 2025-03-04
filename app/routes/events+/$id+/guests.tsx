@@ -17,6 +17,7 @@ import {
 	type MetaFunction,
 } from '@remix-run/node'
 import {
+	Await,
 	data,
 	Outlet,
 	redirect,
@@ -33,7 +34,7 @@ import {
 	parseAsString,
 	useQueryState,
 } from 'nuqs'
-import {useCallback, useEffect, useState} from 'react'
+import {Suspense, useCallback, useEffect, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {safeRedirect} from 'remix-utils/safe-redirect'
 import {z} from 'zod'
@@ -48,6 +49,7 @@ import {GuestCard} from '~/components/guests/guests-list/list-table/guest-card'
 import {GuestsTable} from '~/components/guests/guests-list/list-table/guests-table'
 import {PlusIcon} from '~/components/icons/plus_icon'
 import {ScanIcon} from '~/components/icons/scan_icon'
+import {Meeting} from '~/components/meeting'
 import {
 	HUBSPOT_PROVIDER_NAME,
 	SALESFORCE_PROVIDER_NAME,
@@ -80,6 +82,7 @@ import {
 	ResponsiveSheetContent,
 } from '~/components/ui/responsive-sheet'
 import {ScrollArea} from '~/components/ui/scroll-area'
+import {Skeleton} from '~/components/ui/skeleton'
 import {TabsLink} from '~/components/ui/tabs'
 import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
 import {useIsMobile} from '~/hooks/use-mobile'
@@ -223,6 +226,72 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		},
 	})
 
+	const meetings =
+		connections?.providerName === HUBSPOT_PROVIDER_NAME
+			? prisma.meeting
+					.findMany({
+						where: {
+							meetingLink: {
+								eventId: event.id,
+								userId: user.id,
+							},
+						},
+						select: {
+							id: true,
+							title: true,
+							startTime: true,
+							endTime: true,
+							timezone: true,
+							outcome: true,
+							location: true,
+							meetingParticipants: {
+								select: {
+									contact: {
+										select: {
+											id: true,
+											firstName: true,
+											lastName: true,
+											companyName: true,
+											guests: {
+												select: {
+													id: true,
+												},
+												where: {
+													eventId: event.id,
+												},
+											},
+											image: {
+												select: {
+													id: true,
+													variants: {
+														select: {
+															url: true,
+														},
+													},
+												},
+											},
+										},
+									},
+								},
+							},
+						},
+						orderBy: {
+							startTime: 'asc',
+						},
+					})
+					.then(res => res)
+			: Promise.resolve([])
+	const preBookedMeetingCount = prisma.meeting
+		.count({
+			where: {
+				meetingLink: {
+					eventId: event.id,
+					userId: user.id,
+				},
+			},
+		})
+		.then(res => res)
+
 	const {
 		guests,
 		invitedCount,
@@ -233,7 +302,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		checkedOutCount,
 		rejectedCount,
 		recentlyScannedCount,
-		preBookedMeetingCount,
 	} = await getGuests({
 		eventId,
 		waitlistEnabledAt: event.waitlistEnabledAt,
@@ -309,6 +377,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		crmView,
 		tabs,
 		ownedEvent,
+		meetings,
 	}
 }
 
@@ -475,7 +544,7 @@ function GuestsInner({
 	selectedGuestIds: string[]
 	setSelectedGuestIds: React.Dispatch<React.SetStateAction<string[]>>
 }) {
-	const {guests, client, event, user, ownedEvent} = loaderData
+	const {guests, client, event, user, ownedEvent, meetings} = loaderData
 
 	const isMobile = useIsMobile()
 
@@ -514,7 +583,27 @@ function GuestsInner({
 
 	return (
 		<>
-			{guests.length > 0 ? (
+			{currentTab === TabsSchema.Values.preBookedMeetings ? (
+				<div className="flex flex-col gap-3">
+					<Suspense
+						fallback={Array.from({length: 5}).map((_, index) => (
+							<Skeleton className="w-full h-40" key={index} />
+						))}
+					>
+						<Await resolve={meetings}>
+							{meetings =>
+								meetings.map(meeting => (
+									<Meeting
+										key={meeting.id}
+										meeting={meeting}
+										eventId={event.id}
+									/>
+								))
+							}
+						</Await>
+					</Suspense>
+				</div>
+			) : guests.length > 0 ? (
 				<>
 					{!isMobile && crmView === ViewSchema.Values.list ? (
 						<GuestsTable
@@ -888,7 +977,7 @@ export default function Guests() {
 												},
 											)}
 										>
-											<p className="flex items-center gap-x-2 ">
+											<div className="flex items-center gap-x-2 ">
 												<span className="text-inherit">{tab.label}</span>
 												<CountAsync
 													promise={
@@ -918,9 +1007,14 @@ export default function Guests() {
 																							: null
 													}
 												/>
-											</p>
+											</div>
 										</AccordionTrigger>
-										<AccordionContent className="bg-accent border p-2 max-sm:pr-0 rounded-lg">
+										<AccordionContent
+											className={cn({
+												'bg-accent border p-2 rounded-lg':
+													currentTab !== TabsSchema.Values.preBookedMeetings,
+											})}
+										>
 											<GuestsInner
 												loaderData={loaderData}
 												query={query}

@@ -4,7 +4,8 @@ import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {useLoaderData, useParams, useRouteError} from '@remix-run/react'
 import {useQueryState} from 'nuqs'
 import {Error} from '~/components/error'
-import GuestSheetContents from '~/components/guests/guest-sheet/inner'
+import {GuestSheetInner} from '~/components/guests/guest-sheet/inner'
+import {HUBSPOT_PROVIDER_NAME} from '~/components/provider_connection_form'
 import {serialize} from '~/routes/events+/$id+/guests'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
@@ -194,6 +195,30 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 
 	const guestListFieldInfos = await getGuestlistFieldInfos(guest.eventId)
 
+	const connection = await prisma.connection.findFirst({
+		where: {
+			providerName: HUBSPOT_PROVIDER_NAME,
+			clientId,
+		},
+		select: {
+			id: true,
+		},
+	})
+
+	const meetingLinks = connection?.id
+		? await prisma.meetingLink.findMany({
+				where: {
+					userId: user.id,
+					connectionId: connection.id,
+					eventId: guest.eventId,
+				},
+				select: {
+					id: true,
+					link: true,
+				},
+			})
+		: []
+
 	return {
 		client,
 		guest: {
@@ -212,20 +237,22 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		eventId: guest.eventId,
 		guestListFieldInfos,
 		miniGuestForms,
+		meetingLinks,
+		connection,
 	}
 }
 
 export default function GuestPane() {
 	const loaderData = useLoaderData<typeof loader>()
 
-	return <GuestSheetContents loaderData={loaderData} />
+	return <GuestSheetInner loaderData={loaderData} />
 }
 
 export function ErrorBoundary() {
 	const {id: eventId} = useParams()
 	const [query] = useQueryState('q')
 	const error = useRouteError()
-	console.log('Guest Pane Error: ', error)
+	console.error('Guest Pane Error: ', error)
 	return (
 		<Error statusCode={404}>
 			<Error.Title>Guest not found</Error.Title>

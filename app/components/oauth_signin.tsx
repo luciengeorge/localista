@@ -17,12 +17,11 @@ export const OauthSignin = ({
 	const isLoading = useMemo(() => {
 		if (navigation.formAction === undefined) return false
 		if (navigation.formAction.includes(provider) === false) return false
-		if ((navigation.state as 'idle' | 'loading' | 'submitting') === 'idle')
+		if (navigation.state !== 'loading' && navigation.state !== 'submitting')
 			return false
 
 		return true
-		// eslint-disable-next-line
-	}, [navigation])
+	}, [navigation.formAction, navigation.state, provider])
 
 	return (
 		<Form method="post" action={`/api/oauth/${provider}`}>
@@ -33,8 +32,8 @@ export const OauthSignin = ({
 				disabled={isLoading}
 				type="submit"
 			>
-				{<Spinner active={isLoading} className="text-black" />}
 				Connect Your account
+				<Spinner active={isLoading} className="text-foreground" />
 			</Button>
 		</Form>
 	)

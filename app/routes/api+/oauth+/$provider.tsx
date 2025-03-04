@@ -1,14 +1,23 @@
 import {invariantResponse} from '@epic-web/invariant'
+import {type Prisma} from '@prisma/client'
 import {PrismaClientKnownRequestError} from '@prisma/client/runtime/library'
 import {
 	redirect,
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
+	type Session,
 } from '@remix-run/node'
 import {SDKError} from '@unified-api/typescript-sdk/sdk/models/errors/sdkerror'
-import {HUBSPOT_PROVIDER_NAME} from '~/components/provider_connection_form'
+import {type Connection} from '@unified-api/typescript-sdk/sdk/models/shared'
+import {capitalCase} from 'change-case'
+import {
+	HUBSPOT_PROVIDER_NAME,
+	ProviderNameSchema,
+	SALESFORCE_PROVIDER_NAME,
+} from '~/components/provider_connection_form'
 import {sendAppsignalError} from '~/utils/appsignal.server'
 import {requireUser} from '~/utils/auth.server'
+import {connectionSessionStorage} from '~/utils/cookies/connections.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server.ts'
 import {prisma} from '~/utils/db.server.ts'
 import {validatePostRequest} from '~/utils/forms.server'
@@ -16,66 +25,133 @@ import {unified} from '~/utils/unified.server'
 
 async function redirectWithErrorToast(
 	error: Error | PrismaClientKnownRequestError | SDKError,
+	connectionStorage: Session,
 ) {
-	return await redirectWithToast('/settings/integrations', {
-		status: 'error',
-		title: 'Error',
-		description:
-			process.env.NODE_ENV === 'development'
-				? error.message
-				: 'Something went wrong while authenticating. Please try again or contact us',
-	})
+	return await redirectWithToast(
+		'/settings/integrations',
+		{
+			status: 'error',
+			title: 'Error',
+			description:
+				process.env.NODE_ENV === 'development'
+					? error.message
+					: 'Something went wrong while authenticating. Please try again or contact us',
+		},
+		{
+			headers: {
+				'Set-Cookie':
+					await connectionSessionStorage.destroySession(connectionStorage),
+			},
+		},
+	)
 }
 
 export async function loader({request, params}: LoaderFunctionArgs) {
-	let newConnection
+	let newConnection: Connection | null = null
+	const connectionStorage = await connectionSessionStorage.getSession(
+		request.headers.get('Cookie'),
+	)
 
 	try {
 		const {user, client} = await requireUser(request)
-		const url = new URL(request.url)
 
-		if (url.searchParams.has('id') && url.searchParams.has('state')) {
-			const data = await unified.connection.listUnifiedConnections({
-				env: process.env.NODE_ENV === 'development' ? 'Sandbox' : 'Production',
-				externalXref: user.id,
+		const providerName = ProviderNameSchema.safeParse(params.provider)
+		invariantResponse(providerName.success, 'Invalid provider name', {
+			status: 400,
+		})
+
+		const url = new URL(request.url)
+		const connectionId = url.searchParams.get('id')
+		const state = url.searchParams.get('state')
+		invariantResponse(state, 'bad request', {status: 400})
+		const decodedState = JSON.parse(Buffer.from(state, 'base64').toString())
+		const user_id = connectionStorage.get('user_id')
+		const timestamp = connectionStorage.get('timestamp')
+		const signature = connectionStorage.get('signature')
+		invariantResponse(
+			user_id === decodedState.user_id &&
+				timestamp === decodedState.timestamp &&
+				signature === decodedState.signature,
+			'Bad request, try again',
+			{status: 400},
+		)
+
+		if (connectionId && state) {
+			const data = await unified.connection.getUnifiedConnection({
+				id: connectionId,
 			})
-			newConnection = data.find(
-				connection =>
-					connection.id === url.searchParams.get('id') &&
-					connection.externalXref === user.id &&
-					connection.integrationType === params.provider,
+			newConnection =
+				data.integrationType === providerName.data &&
+				data.externalXref === user.id
+					? data
+					: null
+
+			invariantResponse(
+				newConnection?.id && newConnection.auth?.accessToken,
+				'No connection found',
+				{status: 400},
 			)
 			const prismaData = {
-				providerName: params.provider || '',
-				providerId: newConnection?.id || '',
-				accessToken: newConnection?.auth?.accessToken || '',
-				refreshToken: newConnection?.auth?.refreshToken,
-				createdAt: newConnection?.createdAt,
-				updatedAt: newConnection?.updatedAt,
-				expiresAt: newConnection?.auth?.expiryDate,
+				providerName: providerName.data,
+				providerId: newConnection.id,
+				accessToken: newConnection.auth.accessToken,
+				refreshToken: newConnection.auth.refreshToken,
+				createdAt: newConnection.createdAt,
+				updatedAt: newConnection.updatedAt,
+				expiresAt: newConnection.auth.expiryDate,
 				userId: user.id,
 				clientId: client.id,
 				tokenType: 'unified_id',
-			}
+				extra:
+					newConnection?.integrationType === HUBSPOT_PROVIDER_NAME
+						? {
+								portalId: newConnection.auth.meta?.portalId,
+							}
+						: newConnection?.integrationType === SALESFORCE_PROVIDER_NAME
+							? {
+									apiUrl: newConnection.auth.apiUrl,
+								}
+							: {},
+			} satisfies
+				| Prisma.ConnectionUpsertArgs['create']
+				| Prisma.ConnectionUpsertArgs['update']
 
 			await prisma.connection.upsert({
-				where: {providerId: newConnection?.id || ''},
+				where: {
+					providerName_providerId: {
+						providerName: providerName.data,
+						providerId: newConnection.id,
+					},
+				},
 				create: prismaData,
 				update: prismaData,
 			})
 
-			return await redirectWithToast('/settings/integrations', {
-				status: 'success',
-				title: 'Success',
-				description: `Successfully authenticated with ${params.provider}`,
-			})
+			return await redirectWithToast(
+				'/settings/integrations',
+				{
+					status: 'success',
+					title: 'Connected',
+					description: `Successfully connected your ${params.provider} account`,
+				},
+				{
+					headers: {
+						'Set-Cookie':
+							await connectionSessionStorage.destroySession(connectionStorage),
+					},
+				},
+			)
 		}
-
-		return redirect('/settings/integrations')
+		return redirect('/settings/integrations', {
+			headers: {
+				'Set-Cookie':
+					await connectionSessionStorage.destroySession(connectionStorage),
+			},
+		})
 	} catch (error: Error | PrismaClientKnownRequestError | SDKError | unknown) {
-		if (newConnection) {
+		if (newConnection?.id) {
 			await unified.connection.removeUnifiedConnection({
-				id: newConnection.id || '',
+				id: newConnection.id,
 			})
 		}
 
@@ -92,68 +168,103 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 				process.env.NODE_ENV === 'development'
 					? error.message
 					: 'Something went wrong while authenticating. Please try again or contact us'
-			return redirectWithErrorToast(error)
+			return redirectWithErrorToast(error, connectionStorage)
 		}
+
+		return await redirectWithToast(
+			'/settings/integrations',
+			{
+				status: 'error',
+				title: 'Error',
+				description:
+					'Something went wrong while authenticating. Please try again or contact us',
+			},
+			{
+				headers: {
+					'Set-Cookie':
+						await connectionSessionStorage.destroySession(connectionStorage),
+				},
+			},
+		)
 	}
 }
 
 export async function action({request, params}: ActionFunctionArgs) {
+	const connectionStorage = await connectionSessionStorage.getSession(
+		request.headers.get('Cookie'),
+	)
+
 	try {
 		invariantResponse(params.provider, 'Provider should be defined')
+		const providerName = ProviderNameSchema.safeParse(params.provider)
+		invariantResponse(providerName.success, 'Invalid provider name', {
+			status: 400,
+		})
 
 		const {user, client} = await requireUser(request)
 		const formData = await validatePostRequest(request)
+		const intent = formData.get('intent')
 
-		invariantResponse(
-			formData.get('intent') === 'delete' || formData.get('intent') === 'post',
-			'Intent must be either delete or post',
-		)
+		invariantResponse(intent === 'delete' || intent === 'post', 'Bad request', {
+			status: 400,
+		})
 
-		switch (formData.get('intent')) {
+		switch (intent) {
 			case 'post':
-				return redirect(
-					await unified.auth.getUnifiedIntegrationAuth({
-						integrationType: params.provider,
-						workspaceId: process.env.UNIFIED_WORKSPACE_ID,
-						successRedirect: `${process.env.DOMAIN}/api/oauth/${params.provider}`,
-						failureRedirect: `${process.env.DOMAIN}/settings/integrations`,
-						externalXref: user.id,
-						env:
-							process.env.NODE_ENV === 'development' ? 'Sandbox' : 'Production',
-						state: Buffer.from(
-							JSON.stringify({
-								user_id: user.id,
-								timestamp: Date.now(),
-							}),
-						).toString('base64'),
-						...(params.provider === HUBSPOT_PROVIDER_NAME && {
-							scopes: [
-								'crm_contact_read',
-								'crm_contact_write',
-								'crm_lead_read',
-								'crm_lead_write',
-								'martech_list_read',
-								'martech_list_write',
-								'martech_member_read',
-								'martech_member_write',
-								'metadata_metadata_read',
-							],
-						}),
-					}),
+				const state = {
+					user_id: user.id,
+					timestamp: Date.now(),
+					signature: process.env.OAUTH_SIGNATURE,
+				}
+				connectionStorage.set('user_id', state.user_id)
+				connectionStorage.set('timestamp', state.timestamp)
+				connectionStorage.set('signature', state.signature)
+				const url = new URL(
+					`https://api.unified.to/unified/integration/auth/${process.env.UNIFIED_WORKSPACE_ID}/${providerName.data}`,
 				)
+				url.searchParams.set(
+					'success_redirect',
+					`${process.env.DOMAIN}/api/oauth/${params.provider}`,
+				)
+				url.searchParams.set(
+					'failure_redirect',
+					`${process.env.DOMAIN}/settings/integrations`,
+				)
+				url.searchParams.set('external_xref', user.id)
+				url.searchParams.set('env', capitalCase(process.env.NODE_ENV))
+				url.searchParams.set(
+					'state',
+					Buffer.from(JSON.stringify(state)).toString('base64'),
+				)
+				if (providerName.data === HUBSPOT_PROVIDER_NAME) {
+					url.searchParams.set(
+						'scopes',
+						'oauth,webhook,crm.objects.owners.read,crm.objects.deals.read,crm.objects.contacts.read,crm.lists.read,crm.objects.companies.read,scheduler.meetings.meeting-link.read,crm.pipelines.orders.read,crm.schemas.custom.read,media_bridge.read,crm.lists.write,crm.objects.companies.write,crm.objects.contacts.write,crm.objects.deals.write,crm.pipelines.orders.write,settings.users.teams.read',
+					)
+				}
+				const response = await fetch(url)
+				const redirectUrl = await response.text()
+
+				return redirect(redirectUrl, {
+					headers: {
+						'Set-Cookie':
+							await connectionSessionStorage.commitSession(connectionStorage),
+					},
+				})
 			case 'delete': {
 				const idQueryParams = new URL(request.url).searchParams.get('id')
 				invariantResponse(idQueryParams, 'Id query params should be defined')
 
 				const connection = await prisma.connection.findFirstOrThrow({
 					where: {
-						AND: [{clientId: client.id}, {providerName: params.provider}],
+						AND: [{clientId: client.id}, {providerName: providerName.data}],
 					},
 				})
 
 				if (connection.id !== idQueryParams) {
 					return redirectWithErrorToast(
-						new Error('cannot log out from this session'),
+						new Error('Connection not found'),
+						connectionStorage,
 					)
 				}
 
@@ -169,7 +280,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 				return await redirectWithToast('/settings/integrations', {
 					title: 'Success',
 					status: 'success',
-					description: `Successfully log out from ${params.provider}`,
+					description: `${capitalCase(providerName.data)} Account disconnected successfully`,
 				})
 			}
 			default:
@@ -184,7 +295,6 @@ export async function action({request, params}: ActionFunctionArgs) {
 		const message =
 			'Something went wrong while authenticating. Please try again or contact us'
 		let err: Error | PrismaClientKnownRequestError | SDKError | Response = error
-
 		if (err instanceof Error || err instanceof PrismaClientKnownRequestError) {
 			err.message =
 				process.env.NODE_ENV === 'development' ? err.message : message
@@ -204,6 +314,6 @@ export async function action({request, params}: ActionFunctionArgs) {
 		}
 
 		sendAppsignalError(error, request)
-		return redirectWithErrorToast(err)
+		return redirectWithErrorToast(err, connectionStorage)
 	}
 }

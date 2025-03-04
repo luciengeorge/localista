@@ -1,7 +1,10 @@
 import {Reference, Relativeness, TimeRelation} from '@prisma/client'
-import {runs} from '@trigger.dev/sdk/v3'
+import {idempotencyKeys, runs} from '@trigger.dev/sdk/v3'
 import {add, isEqual, sub} from 'date-fns'
-import {scheduleEmailTask} from '~/tasks/schedule_email_task'
+import {
+	SCHEDULE_EMAIL_TASK_ID,
+	scheduleEmailTask,
+} from '~/tasks/schedule_email_task'
 import {sendAppsignalError, setAppsignalError} from './appsignal.server'
 import {computeSendAt} from './campaign.server'
 import {prisma} from './db.server'
@@ -135,6 +138,10 @@ export async function upsertCommunication({
 		})
 	}
 	if (template.event?.campaignSentAt) {
+		const idempotencyKey = await idempotencyKeys.create(
+			[guestId, template.event.id, SCHEDULE_EMAIL_TASK_ID],
+			{scope: 'global'},
+		)
 		try {
 			void scheduleEmailTask.trigger(
 				{
@@ -143,6 +150,7 @@ export async function upsertCommunication({
 				},
 				{
 					tags: [`guestId:${guestId}`, `eventId:${template.event.id}`],
+					idempotencyKey,
 				},
 			)
 		} catch (error) {

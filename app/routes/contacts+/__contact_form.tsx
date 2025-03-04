@@ -61,8 +61,8 @@ import {type loader as loaderConnection} from '~/routes/api+/oauth+/connection'
 import {type LoaderReturnType as LoaderReturnTypeGuest} from '~/routes/events+/$id+/guests+/$guestId+'
 import {type JSON_SCHEMA as ExtractFieldsFromTextReturnSchema} from '~/utils/anthropic/requests/extract-fields-from-text.server'
 import {setAppsignalError} from '~/utils/appsignal.server'
+import {EmailSchema, NameSchema} from '~/utils/auth-schemas'
 import {requireUser} from '~/utils/auth.server'
-import {EmailSchema, NameSchema} from '~/utils/auth_schemas'
 import {
 	createToastHeaders,
 	redirectWithToast,
@@ -563,7 +563,7 @@ export function ContactForm({
 			return ''
 
 		return `Sync with ${fetcherConnection.data.connection?.providerName}`
-	}, [fetcherConnection, client])
+	}, [fetcherConnection.data, client, contact?.crmId, contact?.crmProvider])
 
 	const populateFormFromMatches = useCallback(
 		(matches: ExtractFieldsMatch[]) => {
