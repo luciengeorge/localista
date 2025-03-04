@@ -1,5 +1,6 @@
 import * as AccordionPrimitive from '@radix-ui/react-accordion'
 import {ChevronDownIcon} from '@radix-ui/react-icons'
+import {Link} from '@remix-run/react'
 import * as React from 'react'
 import {cn} from '~/utils/misc.tsx'
 
@@ -21,17 +22,29 @@ const AccordionTrigger = React.forwardRef<
 	React.ElementRef<typeof AccordionPrimitive.Trigger>,
 	React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Trigger> & {
 		hideIcon?: boolean
+		to?: string
+		target?: string
 	}
->(({className, hideIcon = false, children, ...props}, ref) => (
+>(({className, to, target, hideIcon = false, children, ...props}, ref) => (
 	<AccordionPrimitive.Header className="flex">
 		<AccordionPrimitive.Trigger
 			ref={ref}
 			className={cn(
-				'group flex flex-1 items-center justify-between py-4 text-sm font-medium transition-all hover:underline [&[data-state=open]>svg]:rotate-180',
+				'relative group flex flex-1 items-center justify-between py-4 text-sm font-medium transition-all hover:underline [&[data-state=open]>svg]:rotate-180',
 				className,
 			)}
 			{...props}
 		>
+			{to ? (
+				<Link
+					to={to}
+					preventScrollReset={true}
+					prefetch="intent"
+					className="absolute w-full h-full left-0 top-0"
+				>
+					<span className="sr-only">Tab navigation link</span>
+				</Link>
+			) : null}
 			{children}
 			{hideIcon ? null : (
 				<ChevronDownIcon className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-primary transition-transform duration-200" />

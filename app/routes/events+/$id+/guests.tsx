@@ -5,6 +5,7 @@ import {
 	CursorInWindowIcon,
 	Download04Icon,
 	File02Icon,
+	HugeiconsProps,
 	QrCodeIcon,
 	ViewIcon,
 	ViewOffIcon,
@@ -24,6 +25,7 @@ import {
 	useLoaderData,
 	useLocation,
 	useNavigate,
+	useNavigation,
 } from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import intelTelInputStylesheet from 'intl-tel-input/build/css/intlTelInput.css?url'
@@ -53,6 +55,7 @@ import {
 	SALESFORCE_PROVIDER_NAME,
 } from '~/components/provider_connection_form'
 import {SearchForm} from '~/components/search_form'
+import {Spinner} from '~/components/spinner'
 import {
 	Accordion,
 	AccordionContent,
@@ -463,8 +466,10 @@ function useGuestListFieldInfos() {
 function GuestsInner({
 	loaderData,
 	currentTab,
+	searchParams,
 	crmView,
 	query,
+	addGuestFlows,
 	selectedGuestIds,
 	setSelectedGuestIds,
 }: {
@@ -472,45 +477,25 @@ function GuestsInner({
 	currentTab?: string | null
 	query?: string | null
 	crmView: 'list' | 'grid'
+	searchParams: URLSearchParams
+	addGuestFlows: {
+		id: string
+		title: string
+		to: string
+		cta: string
+		icon: React.FC<
+			Omit<HugeiconsProps, 'ref'> & React.RefAttributes<SVGSVGElement>
+		>
+	}[]
 	selectedGuestIds: string[]
 	setSelectedGuestIds: React.Dispatch<React.SetStateAction<string[]>>
 }) {
-	const {guests, client, event, user, ownedEvent} = loaderData
+	const {guests, client, event, user} = loaderData
+
+	const navigation = useNavigation()
+	const loading = navigation.state === 'loading'
 
 	const isMobile = useIsMobile()
-
-	const searchParams = new URLSearchParams({
-		redirectTo: `/events/${event.id}/guests`,
-		tab:
-			currentTab ??
-			(ownedEvent
-				? TabsSchema.Values.invited
-				: TabsSchema.Values.recentlyScanned),
-	})
-
-	const addGuestFlows = [
-		{
-			id: 'add-from-crm',
-			title: 'Add from CRM',
-			to: ['/contacts', searchParams.toString()].join('?'),
-			cta: 'Add now',
-			icon: Contact01Icon,
-		},
-		{
-			id: 'add-from-email',
-			title: 'Add manually',
-			to: ['./new', searchParams.toString()].join('?'),
-			cta: 'Add your first guest',
-			icon: CursorInWindowIcon,
-		},
-		{
-			id: 'upload-csv',
-			title: 'Upload a CSV file',
-			to: `/import?eventId=${event.id}`,
-			cta: 'Upload your CSV now',
-			icon: File02Icon,
-		},
-	]
 
 	return (
 		<>
@@ -522,16 +507,25 @@ function GuestsInner({
 							setSelectedGuestIds={setSelectedGuestIds}
 						/>
 					) : (
-						<ScrollArea viewPortClassName="max-h-md sm:max-h-none">
-							<div className="!grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-								{guests.map(guest => (
-									<GuestCard
-										key={`guest-card-${guest.id}`}
-										guest={guest}
-										waitlistEnabled={!!event.waitlistEnabledAt}
+						<ScrollArea viewPortClassName={cn({'max-h-[400px]': isMobile})}>
+							{loading ? (
+								<div className="w-full h-[300px] relative flex items-center justify-center">
+									<Spinner
+										className="size-12 text-muted-foreground"
+										active={true}
 									/>
-								))}
-							</div>
+								</div>
+							) : (
+								<div className="relative !grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+									{guests.map(guest => (
+										<GuestCard
+											key={`guest-card-${guest.id}`}
+											guest={guest}
+											waitlistEnabled={!!event.waitlistEnabledAt}
+										/>
+									))}
+								</div>
+							)}
 						</ScrollArea>
 					)}
 				</>
@@ -645,6 +639,38 @@ export default function Guests() {
 			? TabsSchema.Values.invited
 			: TabsSchema.Values.recentlyScanned,
 	})
+	const defaultTab = ownedEvent
+		? TabsSchema.Values.invited
+		: TabsSchema.Values.recentlyScanned
+
+	const searchParams = new URLSearchParams({
+		redirectTo: `/events/${event.id}/guests`,
+		tab: currentTab ?? defaultTab,
+	})
+
+	const addGuestFlows = [
+		{
+			id: 'add-from-crm',
+			title: 'Add from CRM',
+			to: ['/contacts', searchParams.toString()].join('?'),
+			cta: 'Add now',
+			icon: Contact01Icon,
+		},
+		{
+			id: 'add-from-email',
+			title: 'Add manually',
+			to: ['./new', searchParams.toString()].join('?'),
+			cta: 'Add your first guest',
+			icon: CursorInWindowIcon,
+		},
+		{
+			id: 'upload-csv',
+			title: 'Upload a CSV file',
+			to: `/import?eventId=${event.id}`,
+			cta: 'Upload your CSV now',
+			icon: File02Icon,
+		},
+	]
 
 	const [open, setOpen] = useState(
 		!pathname.match(/^\/events\/(?<eventId>\w+)\/guests\/?$/),
@@ -887,6 +913,7 @@ export default function Guests() {
 													'text-primary': tab.value === currentTab,
 												},
 											)}
+											to={`?tab=${tab.value}`}
 										>
 											<p className="flex items-center gap-x-2 ">
 												<span className="text-inherit">{tab.label}</span>
@@ -926,6 +953,8 @@ export default function Guests() {
 												query={query}
 												crmView={crmView}
 												currentTab={currentTab}
+												addGuestFlows={addGuestFlows}
+												searchParams={searchParams}
 												selectedGuestIds={selectedGuestIds}
 												setSelectedGuestIds={setSelectedGuestIds}
 											/>
@@ -940,6 +969,8 @@ export default function Guests() {
 							query={query}
 							crmView={crmView}
 							currentTab={currentTab}
+							addGuestFlows={addGuestFlows}
+							searchParams={searchParams}
 							selectedGuestIds={selectedGuestIds}
 							setSelectedGuestIds={setSelectedGuestIds}
 						/>
