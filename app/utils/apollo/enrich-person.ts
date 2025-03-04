@@ -3,7 +3,7 @@ const ResponseDataSchema = z.object({
 	person: z.object({
 		first_name: z.string(),
 		last_name: z.string(),
-		email: z.string(),
+		email: z.string().transform(v => v || null),
 		email_status: z.string().nullable(),
 		extrapolated_email_confidence: z.number().nullable(),
 		title: z.string().nullable(),
@@ -43,9 +43,11 @@ export async function enrichPerson({
 	}
 
 	const data = await response.json()
+	console.log({rawResponseData: data})
 	const dataParse = ResponseDataSchema.safeParse(data)
 
 	if (dataParse.success) {
+		console.log('enriched data:', dataParse.data)
 		return dataParse.data
 	} else {
 		// console.log({data})

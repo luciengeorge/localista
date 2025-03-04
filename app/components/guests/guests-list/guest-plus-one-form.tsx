@@ -7,10 +7,10 @@ import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {type action as guestPlusOneAction} from '~/routes/api+/guests+/$id+/plusOnes'
 import {type loader as guestEditLoader} from '~/routes/events+/$id+/guests+/$guestId+/edit'
 import {GuestPlusOneSchema} from '~/utils/guests/schemas'
-import {ErrorList} from './forms'
-import {InputErrorWrapper} from './input_error_wrapper'
-import {Button} from './ui/button'
-import {Label} from './ui/label'
+import {ErrorList} from '../../forms'
+import {InputErrorWrapper} from '../../input_error_wrapper'
+import {Button} from '../../ui/button'
+import {Label} from '../../ui/label'
 
 function usePlusOnes(guestId: string) {
 	const {guest} = useLoaderData<typeof guestEditLoader>()

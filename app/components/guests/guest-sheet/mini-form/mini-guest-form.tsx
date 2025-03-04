@@ -9,12 +9,12 @@ import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
 import {type action as ratingAction} from '~/routes/api+/guests+/$id+/rating'
 import {type loader as guestViewLoader} from '~/routes/api+/mini_guest_forms+/$id'
 import {cn} from '~/utils/misc'
-import {MiniGuestFormField} from './mini_guest_form_field'
-import {type MiniGuestFormType} from './mini_guest_form_form'
-import RatingInput from './rating_input'
-import {Button} from './ui/button'
-import {ScrollArea} from './ui/scroll-area'
-import {Skeleton} from './ui/skeleton'
+import RatingInput from '../../../rating_input'
+import {Button} from '../../../ui/button'
+import {ScrollArea} from '../../../ui/scroll-area'
+import {Skeleton} from '../../../ui/skeleton'
+import {MiniGuestFormField} from './mini-guest-form-field'
+import {type MiniGuestFormType} from './mini-guest-form-form'
 
 type MiniGuestFormData = Awaited<ReturnType<typeof guestViewLoader>>['data']
 type CoreField = MiniGuestFormData['coreFields'][number]

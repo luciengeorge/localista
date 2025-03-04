@@ -12,6 +12,7 @@ import {
 	ResponsiveSheetHeader,
 	ResponsiveSheetTitle,
 } from './ui/responsive-sheet'
+import {ScrollArea} from './ui/scroll-area'
 import {Skeleton} from './ui/skeleton'
 
 export function ContactEdit({
@@ -67,11 +68,13 @@ export function ContactEdit({
 					</Button>
 				)}
 			</ResponsiveSheetHeader>
-			<ContactForm
-				contact={contact}
-				clientCustomFields={customFields}
-				guestListFieldInfos={guestListFieldInfos}
-			/>
+			<ScrollArea>
+				<ContactForm
+					contact={contact}
+					clientCustomFields={customFields}
+					guestListFieldInfos={guestListFieldInfos}
+				/>
+			</ScrollArea>
 		</>
 	)
 }

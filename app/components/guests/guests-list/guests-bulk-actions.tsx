@@ -6,8 +6,8 @@ import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {useIsMobile} from '~/hooks/use-mobile'
 import {type action as guestsAction} from '~/routes/api+/guests+/route'
 import {serialize} from '~/routes/events+/$id+/guests'
-import {DropdownGuestCrm} from './dropdown_guest_crm'
-import {buttonVariants} from './ui/button'
+import {DropdownGuestCrm} from '../../dropdown_guest_crm'
+import {buttonVariants} from '../../ui/button'
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -17,14 +17,14 @@ import {
 	DropdownMenuSubContent,
 	DropdownMenuSubTrigger,
 	DropdownMenuTrigger,
-} from './ui/dropdown-menu'
+} from '../../ui/dropdown-menu'
 import {
 	Menubar,
 	MenubarContent,
 	MenubarItem,
 	MenubarMenu,
 	MenubarTrigger,
-} from './ui/menubar'
+} from '../../ui/menubar'
 
 export function GuestsBulkActions({
 	selectedGuestIds,

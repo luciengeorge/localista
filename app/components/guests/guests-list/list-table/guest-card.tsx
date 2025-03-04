@@ -12,13 +12,13 @@ import {type action as reviewGuestAction} from '~/routes/api+/guests+/$id+/revie
 import {serialize, type LoaderReturnType} from '~/routes/events+/$id+/guests'
 import {ReviewGuestSchema} from '~/utils/guests/schemas'
 import {cn} from '~/utils/misc'
-import {ContactAvatar} from './contact_avatar'
-import {CloudIcon} from './icons/cloud-icon'
-import {FlameIcon} from './icons/flame-icon'
-import {Spinner} from './spinner'
-import {Badge} from './ui/badge'
-import {Button} from './ui/button'
-import {Tooltip, TooltipContent, TooltipTrigger} from './ui/tooltip'
+import {ContactAvatar} from '../../../contact_avatar'
+import {CloudIcon} from '../../../icons/cloud-icon'
+import {FlameIcon} from '../../../icons/flame-icon'
+import {Spinner} from '../../../spinner'
+import {Badge} from '../../../ui/badge'
+import {Button} from '../../../ui/button'
+import {Tooltip, TooltipContent, TooltipTrigger} from '../../../ui/tooltip'
 
 export function GuestCard({
 	guest,

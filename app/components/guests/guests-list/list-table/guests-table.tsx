@@ -3,8 +3,14 @@ import diff from 'arr-diff'
 import {useEffect, useRef, useState} from 'react'
 import {type loader as guestsLoader} from '~/routes/events+/$id+/guests'
 import {computeNewIds} from '~/utils/misc'
-import {GuestRow} from './guest_row'
-import {Table, TableBody, TableHead, TableHeader, TableRow} from './ui/table'
+import {
+	Table,
+	TableBody,
+	TableHead,
+	TableHeader,
+	TableRow,
+} from '../../../ui/table'
+import {GuestRow} from './guest-row'
 
 export function GuestsTable({
 	selectedGuestIds,

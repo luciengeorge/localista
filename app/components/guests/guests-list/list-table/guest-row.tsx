@@ -26,11 +26,11 @@ import {
 	type LoaderReturnType,
 } from '~/routes/events+/$id+/guests'
 import {ReviewGuestSchema} from '~/utils/guests/schemas'
-import {ConfirmDeleteDialog} from './confirm_delete_dialog'
-import {ContactAvatar} from './contact_avatar'
-import {Badge} from './ui/badge'
-import {Button, buttonVariants} from './ui/button'
-import {TableCell, TableRow} from './ui/table'
+import {ConfirmDeleteDialog} from '../../../confirm_delete_dialog'
+import {ContactAvatar} from '../../../contact_avatar'
+import {Badge} from '../../../ui/badge'
+import {Button, buttonVariants} from '../../../ui/button'
+import {TableCell, TableRow} from '../../../ui/table'
 
 export function GuestRow({
 	guest,

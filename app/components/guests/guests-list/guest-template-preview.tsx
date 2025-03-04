@@ -9,11 +9,11 @@ import {EmailCampaignPreview} from '~/components/email_campaign_preview'
 import {useBreakpoint} from '~/hooks/use-breakpoint'
 import {type loader as campaignSummaryGuestLoader} from '~/routes/events+/$id+/communication+/summary.$guestId'
 import {formatDate} from '~/utils/misc'
-import {ContactAvatar} from './contact_avatar'
-import {CustomContactPanelData} from './custom_contact_panel_data'
-import RatingInput from './rating_input'
-import {Badge} from './ui/badge'
-import {buttonVariants} from './ui/button'
+import {ContactAvatar} from '../../contact_avatar'
+import {CustomContactPanelData} from '../../custom_contact_panel_data'
+import RatingInput from '../../rating_input'
+import {Badge} from '../../ui/badge'
+import {buttonVariants} from '../../ui/button'
 import {
 	ResponsiveSheet,
 	ResponsiveSheetContent,
@@ -21,9 +21,9 @@ import {
 	ResponsiveSheetHeader,
 	ResponsiveSheetTitle,
 	ResponsiveSheetTrigger,
-} from './ui/responsive-sheet'
-import {ScrollArea} from './ui/scroll-area'
-import {Separator} from './ui/separator'
+} from '../../ui/responsive-sheet'
+import {ScrollArea} from '../../ui/scroll-area'
+import {Separator} from '../../ui/separator'
 
 export function GuestTemplatePreview() {
 	const {guest, customFields} =

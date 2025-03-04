@@ -258,6 +258,7 @@ model Contact {
   crmId           String?
   crmProvider     CrmProvider?
   leadType        ContactLeadType?
+  linkedinProfileUrl String?
   companyName String?
   companyPosition String?
 

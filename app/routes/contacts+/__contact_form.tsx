@@ -21,7 +21,14 @@ import {
 	type Tag,
 } from '@prisma/client'
 import {type ActionFunctionArgs} from '@remix-run/node'
-import {Link, data, useFetcher, useLocation, useParams} from '@remix-run/react'
+import {
+	Link,
+	data,
+	useFetcher,
+	useLocation,
+	useParams,
+	useSearchParams,
+} from '@remix-run/react'
 import {AnimatePresence, motion} from 'motion/react'
 import {parseAsInteger, useQueryState} from 'nuqs'
 import {useCallback, useEffect, useState} from 'react'
@@ -38,7 +45,7 @@ import {z} from 'zod'
 import {ContactAutofillScanner} from '~/components/contact_autofill_scanner'
 import {ContactCustomFieldFieldset} from '~/components/contact_custom_field_fieldset'
 import {ErrorList, Field, TextareaField} from '~/components/forms'
-import {GuestPlusOneForm} from '~/components/guest_plus_one_form'
+import {GuestPlusOneForm} from '~/components/guests/guests-list/guest-plus-one-form'
 import {InputErrorWrapper} from '~/components/input_error_wrapper'
 import RatingInput from '~/components/rating_input'
 import {Spinner} from '~/components/spinner'
@@ -99,6 +106,9 @@ export const ContactFormSchema = z.object({
 	customFields: z.array(CustomFieldFormFieldSchema),
 	eventId: z.string().optional(),
 	phone_full: z.string().optional(),
+	companyName: z.string().optional(),
+	companyPosition: z.string().optional(),
+	linkedinProfileUrl: z.string().optional(),
 	checkIn: z
 		.string()
 		.optional()
@@ -430,6 +440,17 @@ export function ContactForm({
 	const [query] = useQueryState('q')
 	const [page] = useQueryState('page', parseAsInteger.withDefault(1))
 	const [tab] = useQueryState('tab')
+	const [searchParams] = useSearchParams()
+
+	const prefillData = {
+		firstName: searchParams.get('firstName') || '',
+		lastName: searchParams.get('lastName') || '',
+		title: searchParams.get('title') || '',
+		companyName: searchParams.get('companyName') || '',
+		companyPosition: searchParams.get('companyPosition') || '',
+		imageUrl: searchParams.get('imageUrl') || '',
+	}
+
 	const [form, fields] = useForm({
 		id: contact?.id
 			? `edit-contact-${contact.id}${minimal ? '-minimal' : ''}`
@@ -444,8 +465,8 @@ export function ContactForm({
 			preferredCommunicationChannel:
 				contact?.preferredCommunicationChannel || Channel.EMAIL,
 			email: contact?.email,
-			firstName: contact?.firstName,
-			lastName: contact?.lastName,
+			firstName: contact?.firstName || prefillData.firstName,
+			lastName: contact?.lastName || prefillData.lastName,
 			birthdate: contact?.birthdate ? formatDateString(contact.birthdate) : '',
 			description: contact?.description,
 			rating: guest?.rating,
@@ -453,6 +474,8 @@ export function ContactForm({
 			instagramHandle: contact?.instagramHandle?.startsWith('@')
 				? contact.instagramHandle.substring(1)
 				: contact?.instagramHandle,
+			companyName: contact?.companyName || prefillData.companyName,
+			companyPosition: contact?.companyPosition || prefillData.companyPosition,
 			customFields:
 				clientCustomFields?.map(customField => {
 					const contactCustomField = contact?.contactCustomFields?.find(

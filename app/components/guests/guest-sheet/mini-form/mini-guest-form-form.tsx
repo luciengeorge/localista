@@ -15,13 +15,13 @@ import {
 	type loader as miniGuestFormLoader,
 } from '~/routes/api+/mini_guest_forms+/route'
 import {cn} from '~/utils/misc'
-import {ErrorList, Field, SwitchField} from './forms'
-import {InputErrorWrapper} from './input_error_wrapper'
-import {MiniguestFormFieldFieldset} from './mini_guest_form_field_fieldset'
-import {Spinner} from './spinner'
-import {Button} from './ui/button'
-import {ScrollArea} from './ui/scroll-area'
-import {SheetFooter} from './ui/sheet'
+import {ErrorList, Field, SwitchField} from '../../../forms'
+import {InputErrorWrapper} from '../../../input_error_wrapper'
+import {Spinner} from '../../../spinner'
+import {Button} from '../../../ui/button'
+import {ScrollArea} from '../../../ui/scroll-area'
+import {SheetFooter} from '../../../ui/sheet'
+import {MiniguestFormFieldFieldset} from './mini-guest-form-field-fieldset'
 
 type CoreField = {
 	fieldType: 'CORE'

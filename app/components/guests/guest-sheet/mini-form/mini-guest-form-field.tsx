@@ -13,10 +13,10 @@ import {type action as submitMiniGuestFormFieldAction} from '~/routes/api+/mini_
 import {getCustomFieldInputType} from '~/utils/custom_field/custom_field'
 import {CustomFieldFormFieldSchema} from '~/utils/custom_field/schema'
 import {cn} from '~/utils/misc'
-import {ContactCustomFieldFieldset} from './contact_custom_field_fieldset'
-import {CalendarField, ErrorList, Field} from './forms'
-import {INPUT_CLASSNAMES} from './ui/input'
-import {Label} from './ui/label'
+import {ContactCustomFieldFieldset} from '../../../contact_custom_field_fieldset'
+import {CalendarField, ErrorList, Field} from '../../../forms'
+import {INPUT_CLASSNAMES} from '../../../ui/input'
+import {Label} from '../../../ui/label'
 
 interface MiniGuestFormFieldProps {
 	guestId: string

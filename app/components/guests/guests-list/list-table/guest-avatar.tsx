@@ -1,8 +1,8 @@
 import {useState} from 'react'
 import {type EditableContact} from '~/routes/contacts+/__contact_form'
 import {cn} from '~/utils/misc'
-import {ContactAvatar} from './contact_avatar'
-import {Tooltip, TooltipContent, TooltipTrigger} from './ui/tooltip'
+import {ContactAvatar} from '../../../contact_avatar'
+import {Tooltip, TooltipContent, TooltipTrigger} from '../../../ui/tooltip'
 
 type GuestAvatarType = {
 	contact: Pick<EditableContact, 'firstName' | 'lastName' | 'image'>

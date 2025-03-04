@@ -22,11 +22,13 @@ export async function action({request, params}: ActionFunctionArgs) {
 			client: {id: clientId},
 		} = await requireUser(request)
 
-		const guestContact = await prisma.contact.findFirst({
-			where: {guests: {some: {id}}, clientId},
-			select: {id: true},
-		})
-		invariantResponse(guestContact, 'Guest not found', {status: 404})
+		const guestContactId = (
+			await prisma.guest.findUnique({
+				where: {id, contact: {clientId}},
+				select: {contactId: true},
+			})
+		)?.contactId
+		invariantResponse(guestContactId, 'Guest not found', {status: 404})
 
 		const formData = await validatePostRequest(request)
 		const submission = parseWithZod(formData, {schema: ChangeLeadTypeSchema})
@@ -44,9 +46,9 @@ export async function action({request, params}: ActionFunctionArgs) {
 
 		const {leadType} = submission.value
 
-		if (guestContact) {
+		if (guestContactId) {
 			await prisma.contact.update({
-				where: {id: guestContact.id},
+				where: {id: guestContactId},
 				data: {leadType},
 			})
 		}

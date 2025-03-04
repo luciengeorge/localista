@@ -9,9 +9,9 @@ import {
 	DrawerDescription,
 	DrawerHeader,
 	DrawerTitle,
-} from './ui/drawer'
-import {Label} from './ui/label'
-import {Switch} from './ui/switch'
+} from '../../ui/drawer'
+import {Label} from '../../ui/label'
+import {Switch} from '../../ui/switch'
 
 export function GuestCheckInScanner({
 	open,

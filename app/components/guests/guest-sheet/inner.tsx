@@ -6,7 +6,7 @@ import {
 	PencilEdit02Icon,
 	Tick02Icon,
 } from '@hugeicons/react'
-import {ContactLeadType, ReviewStatus} from '@prisma/client'
+import {ContactLeadType, EventType, ReviewStatus} from '@prisma/client'
 // import {ReviewStatus} from '@prisma/client'
 import {Await, useNavigate, useNavigation} from '@remix-run/react'
 import {motion} from 'motion/react'
@@ -14,18 +14,18 @@ import {useQueryState} from 'nuqs'
 import {Suspense, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {ContactAvatar} from '~/components/contact_avatar'
-import {GuestAbout} from '~/components/guest_details_sheet/guest_about'
-import {GuestNotes} from '~/components/guest_details_sheet/guest_notes'
+import {GuestSheetAbout} from '~/components/guests/guest-sheet/about'
+import {MiniGuestForm} from '~/components/guests/guest-sheet/mini-form/mini-guest-form'
+import {
+	type MiniGuestFormType,
+	MiniGuestFormForm,
+} from '~/components/guests/guest-sheet/mini-form/mini-guest-form-form'
+import {GuestSheetNotes} from '~/components/guests/guest-sheet/notes'
 import {CalendarIcon} from '~/components/icons/calendar-icon'
 import {ChecklistIcon} from '~/components/icons/checklist-icon'
 import {CloudIcon} from '~/components/icons/cloud-icon'
 import {FlameIcon} from '~/components/icons/flame-icon'
 import {MicrophoneIcon} from '~/components/icons/microphone-icon'
-import {MiniGuestForm} from '~/components/mini_guest_form'
-import {
-	type MiniGuestFormType,
-	MiniGuestFormForm,
-} from '~/components/mini_guest_form_form'
 import {ReviewRegistrationForm} from '~/components/review-registration-form'
 import {Button} from '~/components/ui/button'
 import {Link} from '~/components/ui/link'
@@ -42,12 +42,12 @@ import {type action as ChangeLeadTypeAction} from '~/routes/api+/guests+/$id+/ch
 import {serialize, TabsSchema} from '~/routes/events+/$id+/guests'
 import {cn} from '~/utils/misc'
 
+import {UserCrownIcon} from '~/components/icons/user_crown_icon'
 import {type loader} from '~/routes/events+/$id+/guests+/$guestId+/index'
-import {UserCrownIcon} from './icons/user_crown_icon'
 
 type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 
-interface GuestSheetContentsProps {
+interface GuestSheetInnerProps {
 	loaderData: Pick<
 		LoaderReturnType,
 		| 'guest'
@@ -64,10 +64,10 @@ interface GuestSheetContentsProps {
 	workshopsMode?: boolean
 }
 
-export default function GuestSheetContents({
+export default function GuestSheetInner({
 	loaderData,
 	workshopsMode,
-}: GuestSheetContentsProps) {
+}: GuestSheetInnerProps) {
 	const {
 		guest,
 		event,
@@ -107,6 +107,10 @@ export default function GuestSheetContents({
 	const csrf = useAuthenticityToken()
 	const updateLeadTypeFetcher = useAsyncFetcher<typeof ChangeLeadTypeAction>()
 	async function updateLeadType(leadType: ContactLeadType) {
+		console.log({
+			requesting: `/api/guests/${guest.id}/change-lead-type`,
+			leadType,
+		})
 		await updateLeadTypeFetcher.submit(
 			{
 				leadType,
@@ -157,9 +161,15 @@ export default function GuestSheetContents({
 									? 'size-[80px] sm:size-[100px]'
 									: 'size-[180px] sm:size-[200px]',
 							)}
+							fallbackClassName="text-3xl"
 						/>
 						<div>
-							<div className="flex items-center gap-x-3">
+							<div
+								className={cn(
+									'flex items-center gap-x-3',
+									collapseHeader ? 'justify-start' : 'justify-center',
+								)}
+							>
 								<ResponsiveSheetTitle className="font-medium font-body text-xl sm:text-2xl">
 									{`${contact.firstName} ${contact.lastName}`}
 								</ResponsiveSheetTitle>
@@ -185,11 +195,28 @@ export default function GuestSheetContents({
 									collapseHeader ? 'items-start' : 'items-center',
 								)}
 							>
-								<p className="flex items-center gap-x-2 text-lg text-foreground font-medium">
-									<CorporateIcon className="size-6" strokeWidth={2} />
+								<p
+									className={cn(
+										'flex items-center gap-x-2 text-lg text-foreground font-medium',
+										collapseHeader
+											? 'text-start text-sm max-w-[250px]'
+											: 'text-lg',
+									)}
+								>
+									<CorporateIcon
+										className={cn(collapseHeader ? 'size-4' : 'size-6')}
+										strokeWidth={2}
+									/>
 									<span className="text-inherit">{contact.companyName}</span>
 								</p>
-								<p className="text-muted-foreground">
+								<p
+									className={cn(
+										'text-muted-foreground',
+										collapseHeader
+											? 'text-start text-xs max-w-[200px]'
+											: 'text-center',
+									)}
+								>
 									{contact.companyPosition}
 								</p>
 							</ResponsiveSheetDescription>
@@ -261,6 +288,15 @@ export default function GuestSheetContents({
 											</TabsLink>
 										))
 									: null}
+								{event.type === EventType.THIRD_PARTY ? (
+									<TabsLink
+										to={`?detailsTab=meetings`}
+										prefetch="intent"
+										active={detailsTab === 'meetings'}
+									>
+										Meetings
+									</TabsLink>
+								) : null}
 								{event.waitlistEnabledAt ? (
 									<TabsLink
 										to={`?detailsTab=registration-review`}
@@ -358,7 +394,7 @@ export default function GuestSheetContents({
 					!detailsTab || detailsTab === 'about' ? 'grow' : 'order-last',
 				)}
 			>
-				<GuestAbout
+				<GuestSheetAbout
 					guest={guest}
 					eventId={eventId}
 					eventType={event.type}
@@ -381,7 +417,7 @@ export default function GuestSheetContents({
 							detailsTab === 'notes' ? 'grow' : 'order-last',
 						)}
 					>
-						<GuestNotes guest={guest} />
+						<GuestSheetNotes guest={guest} />
 					</motion.div>
 
 					{event.waitlistEnabledAt &&
@@ -402,6 +438,20 @@ export default function GuestSheetContents({
 								contact={contact}
 								guest={guest}
 							/>
+						</motion.div>
+					) : null}
+
+					{event.type === EventType.THIRD_PARTY ? (
+						<motion.div
+							initial={{opacity: 0}}
+							animate={{opacity: detailsTab === 'registration-review' ? 1 : 0}}
+							transition={{duration: 0.1, ease: 'easeInOut'}}
+							className={cn(
+								'flex flex-col justify-between outline-none mt-0 !h-[0px]',
+								detailsTab === 'registration-review' ? 'grow' : 'order-last',
+							)}
+						>
+							{/* TODO integrate Hubspot meetings FEAT */}
 						</motion.div>
 					) : null}
 

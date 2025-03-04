@@ -26,7 +26,7 @@ import {serialize, TabsSchema} from '~/routes/events+/$id+/guests'
 import {type LoaderReturnType as GuestLoaderReturnType} from '~/routes/events+/$id+/guests+/$guestId+'
 import {type getGuestlistFieldInfos} from '~/utils/guests.server'
 import {cn, formatDate} from '~/utils/misc'
-import {ResponsiveSheetFooter} from '../ui/responsive-sheet'
+import {ResponsiveSheetFooter} from '../../ui/responsive-sheet'
 
 interface GuestAboutProps {
 	guest: LoaderReturnType['data']['guest'] | undefined
@@ -40,7 +40,7 @@ interface GuestAboutProps {
 	showMarketingConsent?: boolean
 }
 
-export function GuestAbout({
+export function GuestSheetAbout({
 	guest,
 	customFields,
 	eventId,

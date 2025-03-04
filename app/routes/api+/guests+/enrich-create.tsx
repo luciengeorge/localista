@@ -43,6 +43,26 @@ export async function action({request}: ActionFunctionArgs) {
 		const enrichedData = await enrichPerson(enrichmentData)
 		if (!enrichedData) throw new Error('Error enriching guest profile')
 
+		if (!enrichedData.person.email) {
+			const queryParams = new URLSearchParams({
+				firstName: enrichedData.person.first_name || '',
+				lastName: enrichedData.person.last_name || '',
+				title: enrichedData.person.title || '',
+				companyName: enrichedData.person.organization?.name || '',
+				companyPosition: enrichedData.person.title || '',
+				imageUrl: enrichedData.person.photo_url || '',
+			})
+
+			return await getData({
+				status: 'error',
+				statusCode: 404,
+				toast: {
+					description: `No email found for this person. Please add manually.`,
+				},
+				redirectTo: `/events/${eventId}/guests/new?${queryParams.toString()}`,
+			})
+		}
+
 		const existingContact = await prisma.contact.findUnique({
 			where: {clientId_email: {clientId, email: enrichedData.person.email}},
 			select: {id: true, image: {select: {id: true, cloudflareId: true}}},
@@ -91,6 +111,7 @@ export async function action({request}: ActionFunctionArgs) {
 				image: {
 					create: prismaImageData,
 				},
+				ownerId: userId,
 			},
 			update: {
 				firstName: enrichedData.person.first_name,

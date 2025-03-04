@@ -14,15 +14,15 @@ import {
 	type MiniGuestFormSchema,
 	type loader as guestViewLoader,
 } from '~/routes/api+/mini_guest_forms+/route'
-import {Label} from './ui/label'
-import {RadioGroup, RadioGroupItem} from './ui/radio-group'
+import {Label} from '../../../ui/label'
+import {RadioGroup, RadioGroupItem} from '../../../ui/radio-group'
 import {
 	Select,
 	SelectContent,
 	SelectItem,
 	SelectTrigger,
 	SelectValue,
-} from './ui/select'
+} from '../../../ui/select'
 
 interface MiniguestFormFieldFieldsetProps {
 	config: FieldMetadata<z.infer<typeof MiniGuestFormFieldSchema>>
