@@ -118,8 +118,8 @@ const AccountInfoOutlookSchema = AccountInfoSchema.extend({
 		auth: z.object({
 			user: z.string().email(),
 		}),
-		generated: z.string().datetime(),
-		refreshTokenGenerated: z.string().datetime(),
+		generated: z.string().datetime().optional(),
+		refreshTokenGenerated: z.string().datetime().optional(),
 	}),
 }).passthrough()
 
