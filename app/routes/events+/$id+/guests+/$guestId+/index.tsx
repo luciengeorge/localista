@@ -78,7 +78,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			rsvp: true,
 			consentedToTermsAt: true,
 			consentedToMarketingAt: true,
-			leadType: true,
 			event: {
 				select: {id: true, type: true, waitlistEnabledAt: true},
 			},

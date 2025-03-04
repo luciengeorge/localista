@@ -6,7 +6,7 @@ import {
 	PencilEdit02Icon,
 	Tick02Icon,
 } from '@hugeicons/react'
-import {GuestLeadType, ReviewStatus} from '@prisma/client'
+import {ContactLeadType, ReviewStatus} from '@prisma/client'
 // import {ReviewStatus} from '@prisma/client'
 import {Await, useNavigate, useNavigation} from '@remix-run/react'
 import {motion} from 'motion/react'
@@ -106,7 +106,7 @@ export default function GuestSheetContents({
 
 	const csrf = useAuthenticityToken()
 	const updateLeadTypeFetcher = useAsyncFetcher<typeof ChangeLeadTypeAction>()
-	async function updateLeadType(leadType: GuestLeadType) {
+	async function updateLeadType(leadType: ContactLeadType) {
 		await updateLeadTypeFetcher.submit(
 			{
 				leadType,
@@ -118,14 +118,16 @@ export default function GuestSheetContents({
 
 	const collapseHeader = isMobile && detailsTab && detailsTab !== 'about'
 
+	const guestLeadType = guest.contact.leadType
+
 	return (
 		<>
 			<ResponsiveSheetHeader className="relative items-center gap-x-2 mt-4 !px-0">
-				{guest.leadType ? (
+				{guestLeadType ? (
 					<Tooltip>
 						<TooltipTrigger asChild>
 							<div className="absolute top-1 left-1 flex flex-col justify-end border bg-accent rounded-md size-8">
-								{guest.leadType === GuestLeadType.HOT ? (
+								{guestLeadType === ContactLeadType.HOT ? (
 									<FlameIcon className="absolute-center shrink-0 h-full" />
 								) : (
 									<CloudIcon className="absolute-center shrink-0 h-full" />
@@ -133,7 +135,7 @@ export default function GuestSheetContents({
 							</div>
 						</TooltipTrigger>
 						<TooltipContent>
-							{guest.leadType === GuestLeadType.HOT ? 'Hot' : 'Cold'} Lead
+							{guestLeadType === ContactLeadType.HOT ? 'Hot' : 'Cold'} Lead
 						</TooltipContent>
 					</Tooltip>
 				) : null}
@@ -193,7 +195,7 @@ export default function GuestSheetContents({
 						</div>
 					</div>
 				</div>
-				{!guest.leadType && !workshopsMode ? (
+				{!guestLeadType && !workshopsMode ? (
 					<div>
 						<p className="text-xs text-center text-muted-foreground">
 							Mark lead type to see other guest features
@@ -205,7 +207,7 @@ export default function GuestSheetContents({
 								variant="primary"
 								size="icon-xl"
 								className="relative flex flex-col justify-end border border-foreground"
-								onClick={() => updateLeadType(GuestLeadType.HOT)}
+								onClick={() => updateLeadType(ContactLeadType.HOT)}
 							>
 								<FlameIcon className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[calc(50%+5px)] size-8 shrink-0" />
 								<span className="text-xxs">Hot Lead</span>
@@ -216,7 +218,7 @@ export default function GuestSheetContents({
 								variant="destructive"
 								size="icon-xl"
 								className="relative flex flex-col justify-end border border-foreground"
-								onClick={() => updateLeadType(GuestLeadType.COLD)}
+								onClick={() => updateLeadType(ContactLeadType.COLD)}
 							>
 								<CloudIcon className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[calc(50%+5px)] size-10 shrink-0" />
 								<span className="text-xxs">Cold Lead</span>
@@ -278,7 +280,7 @@ export default function GuestSheetContents({
 							</>
 						) : null}
 					</nav>
-				) : guest.leadType && !workshopsMode ? (
+				) : guestLeadType && !workshopsMode ? (
 					<div className="flex items-center justify-center gap-x-3 mt-2">
 						<Button
 							type="button"

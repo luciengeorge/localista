@@ -19,6 +19,7 @@ export const EnrichCreateSchema = z.object({
 export async function action({request}: ActionFunctionArgs) {
 	try {
 		const {
+			user: {id: userId},
 			client: {id: clientId},
 		} = await requireUser(request)
 		const formData = await validatePostRequest(request)
@@ -113,6 +114,7 @@ export async function action({request}: ActionFunctionArgs) {
 				eventId,
 				contactId: contact.id,
 				scannedAt: new Date(),
+				scannedById: userId,
 			},
 			update: {},
 			select: {id: true},

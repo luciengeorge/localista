@@ -1,6 +1,6 @@
 import {getFormProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {GuestLeadType, ReviewStatus, Rsvp} from '@prisma/client'
+import {ContactLeadType, ReviewStatus, Rsvp} from '@prisma/client'
 import {Link, useFetcher} from '@remix-run/react'
 import {useQueryState} from 'nuqs'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
@@ -97,7 +97,7 @@ export function GuestCard({
 						<Tooltip>
 							<TooltipTrigger asChild>
 								<div className="relative flex flex-col justify-end border bg-accent rounded-md size-6">
-									{guest.leadType === GuestLeadType.HOT ? (
+									{guest.leadType === ContactLeadType.HOT ? (
 										<FlameIcon className="absolute-center shrink-0 h-full" />
 									) : (
 										<CloudIcon className="absolute-center shrink-0 h-full" />
@@ -105,7 +105,7 @@ export function GuestCard({
 								</div>
 							</TooltipTrigger>
 							<TooltipContent>
-								{guest.leadType === GuestLeadType.HOT ? 'Hot' : 'Cold'} Lead
+								{guest.leadType === ContactLeadType.HOT ? 'Hot' : 'Cold'} Lead
 							</TooltipContent>
 						</Tooltip>
 					) : null}

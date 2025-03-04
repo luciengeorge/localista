@@ -1,6 +1,6 @@
 import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
-import {GuestLeadType} from '@prisma/client'
+import {ContactLeadType} from '@prisma/client'
 import {type ActionFunctionArgs} from '@remix-run/node'
 import {z} from 'zod'
 import {setAppsignalError} from '~/utils/appsignal.server'
@@ -10,7 +10,7 @@ import {validatePostRequest} from '~/utils/forms.server'
 import {getData} from '~/utils/response.server'
 
 const ChangeLeadTypeSchema = z.object({
-	leadType: z.nativeEnum(GuestLeadType),
+	leadType: z.nativeEnum(ContactLeadType),
 })
 
 export async function action({request, params}: ActionFunctionArgs) {
@@ -22,13 +22,11 @@ export async function action({request, params}: ActionFunctionArgs) {
 			client: {id: clientId},
 		} = await requireUser(request)
 
-		const guest = await prisma.guest.findUnique({
-			where: {id, contact: {clientId}},
-			select: {
-				id: true,
-			},
+		const guestContact = await prisma.contact.findFirst({
+			where: {guests: {some: {id}}, clientId},
+			select: {id: true},
 		})
-		invariantResponse(guest, 'Guest not found', {status: 404})
+		invariantResponse(guestContact, 'Guest not found', {status: 404})
 
 		const formData = await validatePostRequest(request)
 		const submission = parseWithZod(formData, {schema: ChangeLeadTypeSchema})
@@ -45,12 +43,13 @@ export async function action({request, params}: ActionFunctionArgs) {
 		}
 
 		const {leadType} = submission.value
-		await prisma.guest.update({
-			where: {id},
-			data: {
-				leadType,
-			},
-		})
+
+		if (guestContact) {
+			await prisma.contact.update({
+				where: {id: guestContact.id},
+				data: {leadType},
+			})
+		}
 
 		return await getData({
 			status: 'success',
