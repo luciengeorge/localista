@@ -228,9 +228,9 @@ export async function loader({request}: LoaderFunctionArgs) {
 			process.env.NODE_ENV === 'production'
 		) {
 			if (subdomain === 'blog') {
-				throw redirect(`${BLOG_DOMAIN}${pathWithSearchParams}`)
+				return redirect(`${BLOG_DOMAIN}${pathWithSearchParams}`)
 			}
-			throw redirect(`${PROD_DOMAIN}${pathWithSearchParams}`)
+			return redirect(`${PROD_DOMAIN}${pathWithSearchParams}`)
 		}
 
 		const eventId =
@@ -295,9 +295,9 @@ export async function loader({request}: LoaderFunctionArgs) {
 
 		if (error instanceof TypeError) {
 			if (process.env.NODE_ENV === 'production') {
-				throw redirect(PROD_DOMAIN)
+				return redirect(PROD_DOMAIN)
 			}
-			throw new Response(`Invalid URL format: ${error.message}`, {status: 400})
+			return new Response(`Invalid URL format: ${error.message}`, {status: 400})
 		}
 		throw error
 	}
