@@ -25,7 +25,9 @@ export async function handleEmailCallback({
 	const searchParams = redirectTo ? new URLSearchParams({redirectTo}) : null
 	if (!account) {
 		throw await redirectWithToast(
-			['/settings', searchParams?.toString()].filter(Boolean).join('?'),
+			['/settings/integrations', searchParams?.toString()]
+				.filter(Boolean)
+				.join('?'),
 			{
 				status: 'error',
 				title: 'Email account connection failed',
@@ -63,7 +65,9 @@ export async function handleEmailCallback({
 		.catch(async e => {
 			setAppsignalError(e)
 			throw await redirectWithToast(
-				['/settings', searchParams?.toString()].filter(Boolean).join('?'),
+				['/settings/integrations', searchParams?.toString()]
+					.filter(Boolean)
+					.join('?'),
 				{
 					status: 'error',
 					title: 'Email account connection failed',
@@ -91,7 +95,7 @@ export async function handleEmailCallback({
 	}
 
 	return await redirectWithToast(
-		redirectTo ?? '/settings',
+		redirectTo ?? '/settings/integrations',
 		{
 			status: 'success',
 			title: 'Email account connected',
