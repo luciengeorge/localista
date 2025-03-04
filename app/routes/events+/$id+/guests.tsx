@@ -181,7 +181,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const event = await prisma.event.findUnique({
 		where: {
 			id: eventId,
-			...(user.admin ? {} : {clientId: client.id}),
+			clientId: client.id,
 			cancelledAt: null,
 		},
 		select: {
@@ -303,7 +303,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 	const event = await prisma.event.findUnique({
 		where: {
 			id: eventId,
-			...(user.admin ? {} : {clientId: client.id}),
+			clientId: client.id,
 			cancelledAt: null,
 		},
 		select: {

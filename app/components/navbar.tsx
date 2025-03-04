@@ -5,6 +5,7 @@ import {
 	Logout03Icon,
 	Search02Icon,
 	Settings01Icon,
+	StopIcon,
 	UserAccountIcon,
 	UserIcon,
 	UserMultipleIcon,
@@ -19,6 +20,7 @@ import {CommandMenu} from './command_menu'
 import {Form} from './forms'
 import {Logo} from './icons/logo'
 import {Localista} from './localista'
+import {buttonVariants} from './ui/button'
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -247,6 +249,16 @@ export function Navbar() {
 					</SidebarGroup>
 				</SidebarContent>
 				<SidebarFooter>
+					{client.id !== user.client.id && user.admin ? (
+						<Form method="POST" action="/api/clients">
+							<input type="hidden" name="id" value={user.client.id} />
+							<SidebarMenuButton
+								className={buttonVariants({variant: 'destructive'})}
+							>
+								Stop Impersonating <StopIcon variant="solid" />
+							</SidebarMenuButton>
+						</Form>
+					) : null}
 					<SidebarMenu>
 						<SidebarMenuItem>
 							<DropdownMenu>

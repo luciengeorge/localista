@@ -89,10 +89,10 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const id = params.id
 	invariantResponse(id, 'Event ID is required', {status: 400})
 
-	const {client, user} = await requireUser(request)
+	const {client} = await requireUser(request)
 	const locale = getLocaleFromRequest(request)
 	const event = await prisma.event.findUnique({
-		where: {id, ...(user.admin ? {} : {clientId: client.id})},
+		where: {id, clientId: client.id},
 		omit: {
 			createdAt: true,
 			updatedAt: true,
@@ -144,12 +144,12 @@ export async function action({request, params}: ActionFunctionArgs) {
 	const id = params.id
 	invariantResponse(id, 'Event ID is required', {status: 400})
 
-	const {client, user} = await requireUser(request)
+	const {client} = await requireUser(request)
 	await validatePostRequest(request)
 
 	await prisma.event
 		.update({
-			where: {id, ...(user.admin ? {} : {clientId: client.id})},
+			where: {id, clientId: client.id},
 			data: {cancelledAt: new Date()},
 		})
 		.catch(async () => {

@@ -42,7 +42,6 @@ import {cn} from '~/utils/misc'
 export async function loader({request, params}: LoaderFunctionArgs) {
 	const {
 		client: {id: clientId},
-		user,
 	} = await requireUser(request)
 	const {guestId, workshopId, sessionId} = params
 	invariantResponse(guestId, 'Guest ID is required', {status: 400})
@@ -52,7 +51,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const guest = await prisma.guest.findUnique({
 		where: {
 			id: guestId,
-			...(user.admin ? {} : {contact: {clientId}}),
+			contact: {clientId},
 		},
 		select: {
 			id: true,
