@@ -34,7 +34,7 @@ import {
 } from '~/routes/events+/$id+/communication+/summary.$guestId'
 import {parseCustomFieldData} from '~/utils/custom_field/custom_field'
 import {CAMPAIGN_TEMPLATES} from '~/utils/emails/schemas'
-import {formatAddress} from '~/utils/event_address'
+import {formatAddress} from '~/utils/event/event.ts'
 import {cn, getEventPublicUrl} from '~/utils/misc'
 import {EditGuestCommunicationForm} from './edit_guest_communication_form'
 import {QrCode} from './emails/qr_code'

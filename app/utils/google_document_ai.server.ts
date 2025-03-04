@@ -42,11 +42,12 @@ export async function extractTextFromBase64Image(
 		const {document} = result
 
 		if (document) {
-			return document.text ?? null
+			return document.text || null
 		}
 
 		return null
 	} catch (error) {
+		console.log({googleDocumentAiError: error})
 		setAppsignalError(error)
 		return null
 	}

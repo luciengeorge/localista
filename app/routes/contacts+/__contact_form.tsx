@@ -21,7 +21,14 @@ import {
 	type Tag,
 } from '@prisma/client'
 import {type ActionFunctionArgs} from '@remix-run/node'
-import {Link, data, useFetcher, useLocation, useParams} from '@remix-run/react'
+import {
+	Link,
+	data,
+	useFetcher,
+	useLocation,
+	useParams,
+	useSearchParams,
+} from '@remix-run/react'
 import {AnimatePresence, motion} from 'motion/react'
 import {parseAsInteger, useQueryState} from 'nuqs'
 import {useCallback, useEffect, useMemo, useState} from 'react'
@@ -35,13 +42,10 @@ import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
+import {ContactAutofillScanner} from '~/components/contact_autofill_scanner'
 import {ContactCustomFieldFieldset} from '~/components/contact_custom_field_fieldset'
-import {
-	ContactTextScanner,
-	type ParseTextMatch,
-} from '~/components/contact_text_scanner'
 import {ErrorList, Field, TextareaField} from '~/components/forms'
-import {GuestPlusOneForm} from '~/components/guest_plus_one_form'
+import {GuestPlusOneForm} from '~/components/guests/guests-list/guest-plus-one-form'
 import {InputErrorWrapper} from '~/components/input_error_wrapper'
 import RatingInput from '~/components/rating_input'
 import {Spinner} from '~/components/spinner'
@@ -55,6 +59,7 @@ import {useHydrated} from '~/hooks/use-hydrated'
 import {PROD_DOMAIN} from '~/root'
 import {type loader as loaderConnection} from '~/routes/api+/oauth+/connection'
 import {type LoaderReturnType as LoaderReturnTypeGuest} from '~/routes/events+/$id+/guests+/$guestId+'
+import {type JSON_SCHEMA as ExtractFieldsFromTextReturnSchema} from '~/utils/anthropic/requests/extract-fields-from-text.server'
 import {setAppsignalError} from '~/utils/appsignal.server'
 import {requireUser} from '~/utils/auth.server'
 import {EmailSchema, NameSchema} from '~/utils/auth_schemas'
@@ -83,6 +88,10 @@ import {getData} from '~/utils/response.server'
 import {serialize} from '../contacts'
 import {serialize as serializeGuests} from '../events+/$id+/guests'
 
+type ExtractFieldsMatch = z.infer<
+	typeof ExtractFieldsFromTextReturnSchema
+>['matches'][number]
+
 export const ContactFormSchema = z.object({
 	crmConnection: z.string().optional(),
 	crmProvider: z.string().optional(),
@@ -101,6 +110,9 @@ export const ContactFormSchema = z.object({
 	customFields: z.array(CustomFieldFormFieldSchema),
 	eventId: z.string().optional(),
 	phone_full: z.string().optional(),
+	companyName: z.string().optional(),
+	companyPosition: z.string().optional(),
+	linkedinProfileUrl: z.string().optional(),
 	checkIn: z
 		.string()
 		.optional()
@@ -448,6 +460,17 @@ export function ContactForm({
 	const [query] = useQueryState('q')
 	const [page] = useQueryState('page', parseAsInteger.withDefault(1))
 	const [tab] = useQueryState('tab')
+	const [searchParams] = useSearchParams()
+
+	const prefillData = {
+		firstName: searchParams.get('firstName') || '',
+		lastName: searchParams.get('lastName') || '',
+		title: searchParams.get('title') || '',
+		companyName: searchParams.get('companyName') || '',
+		companyPosition: searchParams.get('companyPosition') || '',
+		imageUrl: searchParams.get('imageUrl') || '',
+	}
+
 	const [form, fields] = useForm({
 		id: contact?.id
 			? `edit-contact-${contact.id}${minimal ? '-minimal' : ''}`
@@ -462,8 +485,8 @@ export function ContactForm({
 			preferredCommunicationChannel:
 				contact?.preferredCommunicationChannel || Channel.EMAIL,
 			email: contact?.email,
-			firstName: contact?.firstName,
-			lastName: contact?.lastName,
+			firstName: contact?.firstName || prefillData.firstName,
+			lastName: contact?.lastName || prefillData.lastName,
 			birthdate: contact?.birthdate ? formatDateString(contact.birthdate) : '',
 			description: contact?.description,
 			rating: guest?.rating,
@@ -471,6 +494,8 @@ export function ContactForm({
 			instagramHandle: contact?.instagramHandle?.startsWith('@')
 				? contact.instagramHandle.substring(1)
 				: contact?.instagramHandle,
+			companyName: contact?.companyName || prefillData.companyName,
+			companyPosition: contact?.companyPosition || prefillData.companyPosition,
 			customFields:
 				clientCustomFields?.map(customField => {
 					const contactCustomField = contact?.contactCustomFields?.find(
@@ -541,7 +566,7 @@ export function ContactForm({
 	}, [fetcherConnection, client])
 
 	const populateFormFromMatches = useCallback(
-		(matches: ParseTextMatch[]) => {
+		(matches: ExtractFieldsMatch[]) => {
 			let localFieldAutoFilledCount = fieldsAutoFilledCount
 			const customFieldIdLabels = customFieldsFieldList.map(cf => {
 				const fieldMeta = cf.getFieldset()
@@ -696,7 +721,7 @@ export function ContactForm({
 					</div>
 				)} */}
 				{guestId ? <GuestPlusOneForm guestId={guestId} /> : null}
-				<ContactTextScanner onMatches={populateFormFromMatches} />
+				<ContactAutofillScanner onMatches={populateFormFromMatches} />
 				{fieldsAutoFilledCount > 0 ? (
 					<p className="text-sm">
 						<span className="text-success">

@@ -3,13 +3,28 @@ import {Link} from '@remix-run/react'
 import * as React from 'react'
 import {buttonVariants} from '~/components/ui/button'
 import {cn} from '~/utils/misc'
+type ArrayOfLength<
+	N extends number,
+	T,
+	R extends any[] = [],
+> = R['length'] extends N ? R : ArrayOfLength<N, T, [T, ...R]>
 
 interface EmptyStateProps {
 	title: string
 	description: string
-	icons?: React.FC<
-		Omit<HugeiconsProps, 'ref'> & React.RefAttributes<SVGSVGElement>
-	>[]
+	icons:
+		| ArrayOfLength<
+				3,
+				React.FC<
+					Omit<HugeiconsProps, 'ref'> & React.RefAttributes<SVGSVGElement>
+				>
+		  >
+		| ArrayOfLength<
+				1,
+				React.FC<
+					Omit<HugeiconsProps, 'ref'> & React.RefAttributes<SVGSVGElement>
+				>
+		  >
 	action?: {
 		label: string
 		to: string
@@ -20,7 +35,7 @@ interface EmptyStateProps {
 export function EmptyState({
 	title,
 	description,
-	icons = [],
+	icons,
 	action,
 	className,
 }: EmptyStateProps) {

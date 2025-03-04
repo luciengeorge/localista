@@ -1,6 +1,7 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {useLoaderData} from '@remix-run/react'
+import {motion} from 'motion/react'
 import {ContactEdit} from '~/components/contact_edit'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
@@ -109,11 +110,18 @@ export default function GuestEdit() {
 	const contact = guest.contact
 
 	return (
-		<ContactEdit
-			client={client}
-			contact={contact}
-			customFields={customFields}
-			guestListFieldInfos={guestListFieldInfos}
-		/>
+		<motion.div
+			initial={{opacity: 0}}
+			animate={{opacity: 1}}
+			transition={{duration: 0.1, ease: 'easeInOut'}}
+			className="relative flex flex-col justify-between mt-0 !h-[0px] grow"
+		>
+			<ContactEdit
+				client={client}
+				contact={contact}
+				customFields={customFields}
+				guestListFieldInfos={guestListFieldInfos}
+			/>
+		</motion.div>
 	)
 }

@@ -36,11 +36,11 @@ import {useSpinDelay} from 'spin-delay'
 import {ConfirmDialog} from '~/components/confirm_dialog'
 import {CustomFieldFormDialog} from '~/components/custom_field_form_dialog'
 import {Field, SwitchField} from '~/components/forms'
-import {H1} from '~/components/h1'
 import {Spinner} from '~/components/spinner'
 import ArticleContainer from '~/components/ui/article-container'
 import {Button} from '~/components/ui/button'
 import {Dialog, DialogContent, DialogTitle} from '~/components/ui/dialog'
+import {H1} from '~/components/ui/heading'
 import {Tabs, TabsContent} from '~/components/ui/tabs'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
@@ -52,7 +52,7 @@ import {type action as deleteStepAction} from '~/routes/api+/registration_forms+
 import {type action as updateFormAction} from '~/routes/api+/registration_forms+/$id.tsx'
 import {type PreviewEventConfig} from '~/routes/events+/p.$id+'
 import {getContrastingColor, shiftHexColor} from '~/utils/colors'
-import {getEventConfigComponentProps} from '~/utils/event_config'
+import {getEventConfigComponentProps} from '~/utils/event/event_config'
 import {cn} from '~/utils/misc'
 import {type loader} from '../route'
 import RegistrationFormField from './field'
@@ -414,7 +414,7 @@ export default function RegistrationFormBuilder({
 															variant="ghost"
 															size="icon"
 															className={cn({
-																'hover:bg-transparent hover:opacity-75':
+																'hover:bg-transparent hover:opacity-85':
 																	eventConfig?.accentColor,
 															})}
 															onClick={() => setEditFormId(step.id)}
@@ -435,7 +435,7 @@ export default function RegistrationFormBuilder({
 															variant="link-destructive"
 															size="icon"
 															className={cn({
-																'hover:bg-transparent hover:opacity-75':
+																'hover:bg-transparent hover:opacity-85':
 																	eventConfig?.bgColor,
 															})}
 															onClick={() =>
@@ -476,7 +476,7 @@ export default function RegistrationFormBuilder({
 														className={cn(
 															'text-muted-foreground hover:text-primary hover:bg-secondary-100',
 															{
-																'hover:bg-transparent hover:opacity-75':
+																'hover:bg-transparent hover:opacity-85':
 																	eventConfig?.accentColor,
 															},
 														)}
@@ -512,7 +512,7 @@ export default function RegistrationFormBuilder({
 														className={cn(
 															'text-muted-foreground hover:text-primary hover:bg-secondary-100',
 															{
-																'hover:bg-transparent hover:opacity-75':
+																'hover:bg-transparent hover:opacity-85':
 																	eventConfig?.accentColor,
 															},
 														)}
@@ -536,7 +536,7 @@ export default function RegistrationFormBuilder({
 														className={cn(
 															'hover:bg-secondary-100 flex items-center justify-center text-muted-foreground hover:text-destructive group focus:outline-hidden text-xs',
 															{
-																'hover:bg-transparent hover:opacity-75':
+																'hover:bg-transparent hover:opacity-85':
 																	eventConfig?.bgColor,
 															},
 														)}
@@ -574,7 +574,7 @@ export default function RegistrationFormBuilder({
 													variant="ghost"
 													size="icon"
 													className={cn({
-														'hover:bg-transparent hover:opacity-75':
+														'hover:bg-transparent hover:opacity-85':
 															eventConfig?.accentColor,
 													})}
 													onClick={() => setEditFormId(step.id)}

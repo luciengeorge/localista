@@ -10,9 +10,9 @@ declare module '@remix-run/server-runtime' {
 	}
 }
 
-export default defineConfig({
+export default defineConfig(({mode}) => ({
 	server: {
-		allowedHosts: ['localista.ngrok.app'],
+		allowedHosts: mode === 'development' ? true : ['localista.ngrok.app'],
 		port: 3000,
 		warmup: {
 			ssrFiles: [
@@ -61,4 +61,4 @@ export default defineConfig({
 				'./node_modules/.prisma/client/index-browser.js',
 		},
 	},
-})
+}))

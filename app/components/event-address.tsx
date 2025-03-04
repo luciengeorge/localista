@@ -3,7 +3,7 @@ import {type Address} from '@prisma/client'
 import {Link} from '@remix-run/react'
 import {createMapLink} from 'create-map-link'
 import {lightenHexColor, shiftHexColor} from '~/utils/colors'
-import {formatAddress} from '~/utils/event_address'
+import {formatAddress} from '~/utils/event/event.ts'
 import {cn} from '~/utils/misc'
 import {buttonVariants} from './ui/button'
 

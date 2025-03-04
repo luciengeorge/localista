@@ -25,8 +25,8 @@ import {sendEmail} from '~/utils/resend.server.ts'
 import {prepareVerification} from '../_auth+/verify.tsx'
 
 import {SentIcon} from '@hugeicons/react'
-import {H1} from '~/components/h1.tsx'
 import {InputErrorWrapper} from '~/components/input_error_wrapper.tsx'
+import {H1} from '~/components/ui/heading.tsx'
 import {
 	Table,
 	TableBody,

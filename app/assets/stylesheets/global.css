@@ -30,6 +30,14 @@ textarea {
 	@apply border-2 border-dashed border-red-500;
 }
 
+.absolute-center {
+	@apply absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2;
+}
+
+.text-inherit {
+	font-size: inherit;
+}
+
 .scrollbar-none::-webkit-scrollbar {
 	display: none;
 }

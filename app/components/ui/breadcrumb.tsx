@@ -1,8 +1,11 @@
 import {ChevronRightIcon, DotsHorizontalIcon} from '@radix-ui/react-icons'
-import {Slot} from '@radix-ui/react-slot'
+import {Link} from '@remix-run/react'
+import {type RemixLinkProps} from '@remix-run/react/dist/components'
 import * as React from 'react'
 
+import {useIsMobile} from '~/hooks/use-mobile'
 import {cn} from '~/utils/misc.tsx'
+import {Tooltip, TooltipContent, TooltipTrigger} from './tooltip'
 
 const Breadcrumb = React.forwardRef<
 	HTMLElement,
@@ -41,35 +44,64 @@ BreadcrumbItem.displayName = 'BreadcrumbItem'
 
 const BreadcrumbLink = React.forwardRef<
 	HTMLAnchorElement,
-	React.ComponentPropsWithoutRef<'a'> & {
+	RemixLinkProps & {
 		asChild?: boolean
+		label: string
 	}
->(({asChild, className, ...props}, ref) => {
-	const Comp = asChild ? Slot : 'a'
-
+>(({asChild, label, className, ...props}, ref) => {
+	const isMobile = useIsMobile()
+	const maxLength = isMobile ? 10 : 20
 	return (
-		<Comp
+		<Link
 			ref={ref}
 			className={cn('transition-colors hover:text-foreground', className)}
 			{...props}
-		/>
+		>
+			<Tooltip>
+				<TooltipTrigger>
+					{label.length > maxLength ? label.slice(0, maxLength) + '...' : label}
+				</TooltipTrigger>
+				<TooltipContent
+					data-state={label.length > maxLength ? 'instant-open' : 'closed'}
+				>
+					"{label}"
+				</TooltipContent>
+			</Tooltip>
+		</Link>
 	)
 })
 BreadcrumbLink.displayName = 'BreadcrumbLink'
 
 const BreadcrumbPage = React.forwardRef<
 	HTMLSpanElement,
-	React.ComponentPropsWithoutRef<'span'>
->(({className, ...props}, ref) => (
-	<span
-		ref={ref}
-		role="link"
-		aria-disabled="true"
-		aria-current="page"
-		className={cn('font-normal text-foreground', className)}
-		{...props}
-	/>
-))
+	React.ComponentPropsWithoutRef<'span'> & {
+		label: string
+	}
+>(({className, label, ...props}, ref) => {
+	const isMobile = useIsMobile()
+	const maxLength = isMobile ? 10 : 20
+	return (
+		<span
+			ref={ref}
+			role="link"
+			aria-disabled="true"
+			aria-current="page"
+			className={cn('font-normal text-foreground', className)}
+			{...props}
+		>
+			<Tooltip>
+				<TooltipTrigger>
+					{label.length > maxLength ? label.slice(0, maxLength) + '...' : label}
+				</TooltipTrigger>
+				<TooltipContent
+					data-state={label.length > maxLength ? 'instant-open' : 'closed'}
+				>
+					"{label}"
+				</TooltipContent>
+			</Tooltip>
+		</span>
+	)
+})
 BreadcrumbPage.displayName = 'BreadcrumbPage'
 
 const BreadcrumbSeparator = ({

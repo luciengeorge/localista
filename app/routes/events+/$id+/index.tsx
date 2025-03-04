@@ -1,6 +1,6 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {Cancel01Icon, EyeIcon} from '@hugeicons/react'
-import {ReviewStatus} from '@prisma/client'
+import {EventType, ReviewStatus} from '@prisma/client'
 import {
 	type ActionFunctionArgs,
 	type LinksFunction,
@@ -18,10 +18,10 @@ import {EventActions} from '~/components/event-actions'
 import {EventAddress} from '~/components/event-address'
 import {EventCountdown} from '~/components/event-countdown'
 import {EventFloatingMenu} from '~/components/event_floating_menu'
-import {H1} from '~/components/h1'
 import {ShareEventDialog} from '~/components/share_event_dialog'
 import {Badge} from '~/components/ui/badge'
 import {Button, buttonVariants} from '~/components/ui/button'
+import {H1} from '~/components/ui/heading'
 import {Link} from '~/components/ui/link'
 import {Separator} from '~/components/ui/separator'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
@@ -184,19 +184,17 @@ export default function EventPDP() {
 									{event.title}
 								</H1>
 								<div className="flex items-center gap-x-2">
-									<Tooltip>
-										<TooltipTrigger asChild>
-											<Link
-												to={`/events/p/${event.id}`}
-												size="icon"
-												className="p-0 focus:outline-none text-xs shrink-0"
-											>
-												<span className="sr-only">Preview event page</span>
-												<EyeIcon className="size-5" />
-											</Link>
-										</TooltipTrigger>
-										<TooltipContent>Preview event page</TooltipContent>
-									</Tooltip>
+									{event.type === EventType.OWNED ? (
+										<Link
+											to={`/events/p/${event.id}`}
+											size="icon"
+											className="p-0 focus:outline-none text-xs shrink-0"
+											tooltipText="Preview event page"
+										>
+											<span className="sr-only">Preview event page</span>
+											<EyeIcon className="size-5" />
+										</Link>
+									) : null}
 									{event.cancelledAt ? null : (
 										<>
 											<Tooltip>
@@ -263,15 +261,17 @@ export default function EventPDP() {
 										<CalendarDropdown event={event} showLocation />
 										<EventAddress address={event.address} />
 									</div>
-									<Link
-										to=".?share=true"
-										className={cn(
-											buttonVariants({variant: 'primary'}),
-											'flex-1 md:hidden',
-										)}
-									>
-										Share event
-									</Link>
+									{event.type === EventType.OWNED ? (
+										<Link
+											to=".?share=true"
+											className={cn(
+												buttonVariants({variant: 'primary'}),
+												'flex-1 md:hidden',
+											)}
+										>
+											Share event
+										</Link>
+									) : null}
 								</div>
 								{event.image?.variants[0].url ? (
 									<img
@@ -315,8 +315,9 @@ export default function EventPDP() {
 					<EventActions />
 				</div>
 				<EventFloatingMenu
-					cancelled={!!event.cancelledAt}
 					eventId={event.id}
+					eventType={event.type}
+					cancelled={!!event.cancelledAt}
 					guestCount={event._count.guests}
 					className="lg:hidden"
 					waitlistEnabled={!!event.waitlistEnabledAt}

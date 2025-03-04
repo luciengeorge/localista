@@ -12,7 +12,7 @@ import {requireUser} from '~/utils/auth.server.ts'
 import {getReferrerRoute} from '~/utils/misc.tsx'
 import {EventForm, action} from './__event_form.tsx'
 
-import {H1} from '~/components/h1.tsx'
+import {H1} from '~/components/ui/heading.tsx'
 import {getClientTimezone} from '~/utils/ip.server.ts'
 
 export {action}

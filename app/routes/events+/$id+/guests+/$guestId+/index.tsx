@@ -1,44 +1,14 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {
-	AlertCircleIcon,
-	Cancel01Icon,
-	DocumentValidationIcon,
-	Tick02Icon,
-} from '@hugeicons/react'
-import {ReviewStatus} from '@prisma/client'
 // import {ReviewStatus} from '@prisma/client'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
-import {
-	Await,
-	Link,
-	useLoaderData,
-	useNavigate,
-	useNavigation,
-	useParams,
-} from '@remix-run/react'
+import {useLoaderData, useParams, useRouteError} from '@remix-run/react'
 import {useQueryState} from 'nuqs'
-import {Suspense, useState} from 'react'
-import {ContactAvatar} from '~/components/contact_avatar'
 import {Error} from '~/components/error'
-import {GuestAbout} from '~/components/guest_details_sheet/guest_about'
-import {GuestNotes} from '~/components/guest_details_sheet/guest_notes'
-import {MiniGuestForm} from '~/components/mini_guest_form'
-import {
-	type MiniGuestFormType,
-	MiniGuestFormForm,
-} from '~/components/mini_guest_form_form'
-import {ReviewRegistrationForm} from '~/components/review-registration-form'
-import {Button, buttonVariants} from '~/components/ui/button'
-import {
-	ResponsiveSheetHeader,
-	ResponsiveSheetTitle,
-} from '~/components/ui/responsive-sheet'
-import {Tabs, TabsContent, TabsList, TabsTrigger} from '~/components/ui/tabs'
-import {serialize, TabsSchema} from '~/routes/events+/$id+/guests'
+import GuestSheetContents from '~/components/guests/guest-sheet/inner'
+import {serialize} from '~/routes/events+/$id+/guests'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {getGuestlistFieldInfos} from '~/utils/guests.server'
-import {cn} from '~/utils/misc'
 
 export const CONVERSATION_CREATE_KEY = 'conversationCreate'
 
@@ -109,6 +79,9 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			rsvp: true,
 			consentedToTermsAt: true,
 			consentedToMarketingAt: true,
+			event: {
+				select: {id: true, type: true, waitlistEnabledAt: true},
+			},
 			contact: {
 				omit: {createdAt: true, updatedAt: true, clientId: true},
 				include: {
@@ -118,6 +91,12 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 							data: true,
 							customFieldId: true,
 							contactId: true,
+						},
+					},
+					owner: {
+						select: {
+							firstName: true,
+							lastName: true,
 						},
 					},
 					image: {
@@ -152,17 +131,9 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	})
 	invariantResponse(guest, 'Guest not found', {status: 404})
 
-	const event = await prisma.event.findUniqueOrThrow({
-		where: {id: guest.eventId},
-		select: {
-			id: true,
-			waitlistEnabledAt: true,
-		},
-	})
-
 	const registrationForm = await prisma.registrationForm.findUniqueOrThrow({
 		where: {
-			eventId: event.id,
+			eventId: guest.event.id,
 		},
 		select: {
 			id: true,
@@ -234,7 +205,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		registrationForm,
 		contactRegFormCustomFields,
 		customFields,
-		event,
+		event: guest.event,
 		contact: guest.contact,
 		user,
 		userId: user.id,
@@ -245,196 +216,16 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 }
 
 export default function GuestPane() {
-	const {
-		guest,
-		event,
-		contact,
-		registrationForm,
-		contactRegFormCustomFields,
-		miniGuestForms,
-		eventId,
-		guestListFieldInfos,
-		customFields,
-	} = useLoaderData<typeof loader>()
-	const [currentTab, setCurrentTab] = useQueryState('detailsTab')
-	const [tab] = useQueryState('tab', {defaultValue: TabsSchema.Values.invited})
-	const [query] = useQueryState('q')
-	const navigate = useNavigate()
+	const loaderData = useLoaderData<typeof loader>()
 
-	const [existingForm, setExistingForm] = useState<MiniGuestFormType | null>(
-		null,
-	)
-	const navigation = useNavigation()
-
-	const tabs = [
-		{
-			value: 'about',
-			label: 'About this contact',
-		},
-		{
-			value: 'notes',
-			label: 'Notes',
-		},
-	]
-
-	return (
-		<Tabs
-			value={currentTab ?? 'about'}
-			onValueChange={setCurrentTab}
-			defaultValue="about"
-			className="mx-auto flex flex-col w-full h-full grow overflow-hidden"
-		>
-			<ResponsiveSheetHeader className="items-center gap-x-2 mt-4 !px-0">
-				<div className="flex md:flex-col items-center gap-x-2 justify-between w-full">
-					<div className="flex items-center gap-x-2 md:flex-col">
-						<ContactAvatar contact={contact} className="size-12 border" />
-						<ResponsiveSheetTitle>
-							{`${contact.firstName} ${contact.lastName}`}
-						</ResponsiveSheetTitle>
-					</div>
-					<div className="flex md:flex-col items-center gap-x-2">
-						{navigation.state !== 'idle' ? (
-							<Button variant="default" disabled>
-								Edit
-							</Button>
-						) : (
-							<Link
-								to={`/events/${eventId}/guests/${guest.id}/edit${serialize({
-									detailsTab: currentTab,
-									tab,
-									q: query,
-								})}`}
-								className={cn(buttonVariants({variant: 'default'}))}
-							>
-								Edit
-							</Link>
-						)}
-					</div>
-				</div>
-				<TabsList className="bg-transparent flex items-center justify-start flex-nowrap h-auto">
-					{tabs.map(tab => (
-						<TabsTrigger
-							key={`${tab.value}-tab`}
-							value={tab.value}
-							className="!bg-transparent border-b-4 pb-1 sm:pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:border-b-primary-500 data-[state=active]:font-medium rounded-none outline-none text-sm font-thin flex items-center gap-x-2 min-h-12"
-						>
-							<span>{tab.label}</span>
-						</TabsTrigger>
-					))}
-					{miniGuestForms && miniGuestForms.length > 0
-						? miniGuestForms.map(miniGuestForm => (
-								<TabsTrigger
-									key={miniGuestForm.id}
-									value={miniGuestForm.title}
-									data-state={
-										currentTab?.split('-')[0] === miniGuestForm.title
-											? 'active'
-											: 'inactive'
-									}
-									className="!bg-transparent border-b-4 pb-1 sm:pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:border-b-primary-500 data-[state=active]:font-medium rounded-none outline-none text-sm font-thin flex items-center gap-x-2 min-h-12"
-								>
-									{miniGuestForm.title}
-									<div className="bg-secondary-100 shrink-0 min-w-5 px-1 h-6 rounded flex items-center justify-center">
-										<DocumentValidationIcon className="size-4 text-gray-500" />
-									</div>
-								</TabsTrigger>
-							))
-						: null}
-					{event.waitlistEnabledAt ? (
-						<TabsTrigger
-							value="registration-review"
-							className="!bg-transparent border-b-4 pb-1 sm:pb-3 border-b-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none data-[state=active]:border-b-primary-500 data-[state=active]:font-medium rounded-none outline-none text-sm font-thin flex items-center gap-x-2 min-h-12"
-						>
-							<span>Registration</span>
-							<div className="bg-secondary-100 shrink-0 min-w-5 px-1 h-6 rounded flex items-center justify-center">
-								{guest.reviewStatus === ReviewStatus.PENDING ? (
-									<AlertCircleIcon className="size-4 text-warning" />
-								) : guest.reviewStatus === ReviewStatus.APPROVED ? (
-									<Tick02Icon className="size-4 text-success" />
-								) : (
-									<Cancel01Icon className="size-4 text-destructive" />
-								)}
-							</div>
-						</TabsTrigger>
-					) : null}
-				</TabsList>
-			</ResponsiveSheetHeader>
-
-			<TabsContent
-				key="about-tab-content"
-				value="about"
-				className="flex flex-col justify-between outline-none mt-0 !h-[0px] data-[state=active]:grow"
-			>
-				<GuestAbout
-					guest={guest}
-					eventId={eventId}
-					contact={contact}
-					guestListFieldInfos={guestListFieldInfos}
-					showTermsConsent={!!registrationForm.termsConsentUrl}
-					showMarketingConsent={!!registrationForm.marketingConsentUrl}
-					customFields={customFields}
-				/>
-			</TabsContent>
-			<TabsContent
-				key="notes-tab-content"
-				value="notes"
-				className="flex flex-col justify-between outline-none mt-0 !h-[0px] data-[state=active]:grow"
-			>
-				<GuestNotes guest={guest} />
-			</TabsContent>
-			{event.waitlistEnabledAt ? (
-				<TabsContent
-					key="registration-review-tab-content"
-					value="registration-review"
-					className="flex flex-col justify-between outline-none mt-0 !h-[0px] data-[state=active]:grow"
-				>
-					<ReviewRegistrationForm
-						registrationForm={registrationForm}
-						contactRegFormCustomFields={contactRegFormCustomFields}
-						contact={contact}
-						guest={guest}
-					/>
-				</TabsContent>
-			) : null}
-
-			<Suspense>
-				<Await resolve={miniGuestForms}>
-					{miniGuestForms =>
-						miniGuestForms && miniGuestForms.length > 0
-							? miniGuestForms.map(miniGuestForm => (
-									<MiniGuestForm
-										key={miniGuestForm.id}
-										guestId={guest.id}
-										guestRating={guest.rating ?? undefined}
-										miniGuestFormId={miniGuestForm.id}
-										contactId={guest?.contact.id}
-										setExistingForm={setExistingForm}
-									/>
-								))
-							: null
-					}
-				</Await>
-			</Suspense>
-			<MiniGuestFormForm
-				existingForm={existingForm}
-				onClose={() => {
-					setExistingForm(null)
-					navigate(
-						serialize({
-							tab,
-							q: query,
-							detailsTab: existingForm ? existingForm.title : 'about',
-						}),
-					)
-				}}
-			/>
-		</Tabs>
-	)
+	return <GuestSheetContents loaderData={loaderData} />
 }
 
 export function ErrorBoundary() {
 	const {id: eventId} = useParams()
 	const [query] = useQueryState('q')
+	const error = useRouteError()
+	console.log('Guest Pane Error: ', error)
 	return (
 		<Error statusCode={404}>
 			<Error.Title>Guest not found</Error.Title>

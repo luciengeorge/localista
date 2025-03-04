@@ -27,8 +27,7 @@ import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {z} from 'zod'
 import {ConfirmDialog} from '~/components/confirm_dialog'
 import {EventFloatingMenu} from '~/components/event_floating_menu'
-import {GuestQRScanner} from '~/components/guest_qr_scanner'
-import {H1} from '~/components/h1'
+import {GuestCheckInScanner} from '~/components/guests/guests-list/guest-checkin-scanner'
 import {SearchForm} from '~/components/search_form'
 import {Button} from '~/components/ui/button'
 import {Card, CardContent, CardHeader, CardTitle} from '~/components/ui/card'
@@ -38,6 +37,7 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from '~/components/ui/dropdown-menu'
+import {H1} from '~/components/ui/heading'
 import {ScrollArea} from '~/components/ui/scroll-area'
 import {
 	Select,
@@ -126,6 +126,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 							endDate: true,
 							cancelledAt: true,
 							waitlistEnabledAt: true,
+							type: true,
 							_count: {
 								select: {
 									guests: {
@@ -693,7 +694,7 @@ export default function SessionRoute() {
 					</TabsContent>
 				</ScrollArea>
 			</Tabs>
-			<GuestQRScanner
+			<GuestCheckInScanner
 				open={qrScannerOpen}
 				close={() => setQrScannerOpen(false)}
 				onScan={processGuestIdScan}
@@ -702,6 +703,7 @@ export default function SessionRoute() {
 			<Outlet />
 			<EventFloatingMenu
 				eventId={session.workshop.event.id}
+				eventType={session.workshop.event.type}
 				guestCount={session.workshop.event._count.guests}
 				cancelled={!!session.workshop.event.cancelledAt}
 				waitlistEnabled={!!session.workshop.event.waitlistEnabledAt}

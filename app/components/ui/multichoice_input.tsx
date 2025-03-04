@@ -19,7 +19,6 @@ interface BaseMultiChoiceProps {
 	options: MultiChoiceOption[]
 	optionNoun?: string
 	label?: string
-	loading?: boolean
 	errors?: string[]
 	hideLabel?: boolean
 	style?: React.CSSProperties
@@ -52,7 +51,6 @@ export default function MultiChoiceInput({
 	onNewOption,
 	onOptionRemove,
 	hideLabel,
-	loading,
 	style,
 }: ComboBoxProps) {
 	const [options, setOptions] = useState(externalOptions)
@@ -179,17 +177,14 @@ export default function MultiChoiceInput({
 			) : null}
 
 			<RadioGroup
+				defaultValue={inputProps?.defaultValue as string | undefined}
 				onValueChange={setValue}
 				className={cn('flex items-center gap-x-3 flex-wrap', {
 					'mt-2': hideLabel,
 				})}
 			>
 				{!hideLabel && label ? (
-					<Label
-						htmlFor={inputProps?.name}
-						className="text-lg"
-						style={{color: style?.color}}
-					>
+					<Label htmlFor={inputProps?.name} style={{color: style?.color}}>
 						{label}
 					</Label>
 				) : null}

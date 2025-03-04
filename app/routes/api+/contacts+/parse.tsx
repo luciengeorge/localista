@@ -10,7 +10,7 @@ import {
 import {CsvError} from 'csv-parse'
 import {z} from 'zod'
 import {MAX_FILE_SIZE} from '~/routes/events+/__event_form'
-import {parseCSV as aiParseCSV} from '~/utils/anthropic.server'
+import {REQUEST as mapCsvColumns} from '~/utils/anthropic/requests/map-csv-columns.server'
 import {requireUser} from '~/utils/auth.server'
 import {validateCSRF} from '~/utils/cookies/csrf.server'
 import {parseCSV} from '~/utils/csv/helpers.server'
@@ -48,8 +48,11 @@ export async function action({request}: ActionFunctionArgs) {
 		schema: UploadFileSchema.transform(async (data, ctx) => {
 			const fileContent = await data.file.text()
 			try {
-				const aiParse = await aiParseCSV(fileContent.split('\n')[0], clientId)
-				const result = await parseCSV(fileContent, aiParse)
+				const mappedColumns = await mapCsvColumns(
+					fileContent.split('\n')[0],
+					clientId,
+				)
+				const result = await parseCSV(fileContent, mappedColumns)
 				const columns = result.info.columns
 				const customFields = await prisma.customField.findMany({
 					where: {
@@ -63,13 +66,13 @@ export async function action({request}: ActionFunctionArgs) {
 				return {
 					records: result.records,
 					columns:
-						aiParse?.columns ??
+						mappedColumns?.columns ??
 						(columns instanceof Array
 							? (columns
 									.map(column => ('name' in column ? column.name : undefined))
 									.filter(Boolean) as string[])
 							: []),
-					matches: aiParse?.matches || {},
+					matches: mappedColumns?.matches || {},
 					customFields,
 				}
 			} catch (error) {

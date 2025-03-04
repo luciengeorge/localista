@@ -13,9 +13,9 @@ import {differenceInSeconds} from 'date-fns'
 import React, {type ReactNode, useState} from 'react'
 import BarChartCard from '~/components/bar_chart_card'
 import {EventFloatingMenu} from '~/components/event_floating_menu'
-import {H1} from '~/components/h1'
 import NumericalMetricCard from '~/components/numerical_metric_card'
 import PieChartCard from '~/components/pie_chart_card'
+import {H2} from '~/components/ui/heading'
 import SearchableListDialog from '~/components/ui/searchable_list_dialog'
 import {requireUser} from '~/utils/auth.server'
 import {IPAG_BUSINESS_SCHOOL_CLIENT_SLUG} from '~/utils/client.server'
@@ -28,7 +28,7 @@ import {
 	IPAG_ORIGINE_TYPE_CUSTOM_FIELD_ID,
 } from '~/utils/custom_field/custom_field.server'
 import {prisma} from '~/utils/db.server'
-import {calculateMedianTimeSpentAtEvent} from '~/utils/event.server'
+import {calculateMedianTimeSpentAtEvent} from '~/utils/event/event.server'
 import {calculateMedianTimeSpent, cn, secondsToDhm} from '~/utils/misc'
 import {handleNaN} from '~/utils/numbers.server'
 
@@ -81,6 +81,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			endDate: true,
 			cancelledAt: true,
 			waitlistEnabledAt: true,
+			type: true,
 			_count: {
 				select: {
 					guests: {
@@ -738,8 +739,8 @@ export default function Analytics() {
 
 	return (
 		<>
-			<div className="flex flex-col gap-y-4">
-				<H1>Event Analytics</H1>
+			<div className="flex flex-col">
+				<H2 className="mb-1 sm:mb-3">Analytics</H2>
 				<div className="flex flex-col gap-y-6">
 					<MetricsGroup title="General" icon={ChartLineData01Icon}>
 						<NumericalMetricCard
@@ -941,6 +942,7 @@ export default function Analytics() {
 
 			<EventFloatingMenu
 				eventId={event.id}
+				eventType={event.type}
 				guestCount={event._count.guests}
 				cancelled={!!event.cancelledAt}
 				waitlistEnabled={!!event.waitlistEnabledAt}

@@ -117,6 +117,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			id: true,
 			title: true,
 			cancelledAt: true,
+			type: true,
 			_count: {
 				select: {
 					guests: {
@@ -147,6 +148,7 @@ export default function Campaign() {
 			<Outlet />
 			<EventFloatingMenu
 				eventId={event.id}
+				eventType={event.type}
 				guestCount={event._count.guests}
 				cancelled={!!event.cancelledAt}
 				waitlistEnabled={!!event.waitlistEnabledAt}

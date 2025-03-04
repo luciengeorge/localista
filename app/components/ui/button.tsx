@@ -3,6 +3,7 @@ import {cva, type VariantProps} from 'class-variance-authority'
 import * as React from 'react'
 
 import {cn} from '~/utils/misc.tsx'
+import {Tooltip, TooltipContent, TooltipTrigger} from './tooltip'
 
 const buttonVariants = cva(
 	'inline-flex gap-3 items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50',
@@ -39,7 +40,10 @@ const buttonVariants = cva(
 				sm: 'h-8 px-3 text-xs',
 				lg: 'h-10 px-8 text-base',
 				xl: 'h-12 px-10 text-xl',
+				'icon-sm': 'h-6 w-6',
 				icon: 'h-9 w-9',
+				'icon-lg': 'h-12 w-12',
+				'icon-xl': 'h-14 w-14',
 				unset: '',
 			},
 			shape: {
@@ -61,12 +65,27 @@ export interface ButtonProps
 	extends React.ButtonHTMLAttributes<HTMLButtonElement>,
 		VariantProps<typeof buttonVariants> {
 	asChild?: boolean
+	tooltipText?: string
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-	({className, variant, size, shape, asChild = false, ...props}, ref) => {
+	(
+		{className, variant, size, shape, tooltipText, asChild = false, ...props},
+		ref,
+	) => {
 		const Comp = asChild ? Slot : 'button'
-		return (
+		return tooltipText ? (
+			<Tooltip>
+				<TooltipTrigger asChild>
+					<Comp
+						className={cn(buttonVariants({variant, size, shape, className}))}
+						ref={ref}
+						{...props}
+					/>
+				</TooltipTrigger>
+				<TooltipContent>{tooltipText}</TooltipContent>
+			</Tooltip>
+		) : (
 			<Comp
 				className={cn(buttonVariants({variant, size, shape, className}))}
 				ref={ref}

@@ -261,7 +261,7 @@ export default function RegistrationFormField({
 											className={cn(
 												'p-0 hover:bg-accent group focus:outline-hidden text-xs',
 												{
-													'hover:bg-transparent hover:opacity-75': color,
+													'hover:bg-transparent hover:opacity-85': color,
 												},
 											)}
 											style={{color: color ?? ''}}
@@ -302,7 +302,7 @@ export default function RegistrationFormField({
 									type="button"
 									variant="ghost"
 									className={cn('hover:cursor-grab', {
-										'hover:bg-transparent hover:opacity-75': color,
+										'hover:bg-transparent hover:opacity-85': color,
 									})}
 									style={{color: color ?? ''}}
 									size="icon"

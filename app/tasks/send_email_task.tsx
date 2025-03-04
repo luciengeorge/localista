@@ -13,7 +13,7 @@ import {parseCustomFieldData} from '~/utils/custom_field/custom_field'
 import {prisma} from '~/utils/db.server'
 import {sendEmail} from '~/utils/email_engine/helpers.server'
 import {shouldSkipEmail} from '~/utils/emails/helpers.server.tsx'
-import {formatAddress} from '~/utils/event_address'
+import {formatAddress} from '~/utils/event/event.ts'
 import {getEventPublicUrl} from '~/utils/misc'
 
 type SendEmailTaskPayload = {

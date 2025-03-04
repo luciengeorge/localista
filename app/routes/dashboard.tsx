@@ -25,7 +25,6 @@ import {
 	XAxis,
 	YAxis,
 } from 'recharts'
-import {H1} from '~/components/h1'
 import {
 	Card,
 	CardContent,
@@ -39,6 +38,7 @@ import {
 	ChartTooltip,
 	ChartTooltipContent,
 } from '~/components/ui/chart'
+import {H1} from '~/components/ui/heading'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'

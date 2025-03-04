@@ -99,7 +99,13 @@ export async function getGuests({
 											},
 											reviewStatus: ReviewStatus.REJECTED,
 										}
-									: {}),
+									: tab === TabsSchema.Values.preBookedMeetings
+										? {
+												// ? making preBookedMeeting guests 0 for now
+												// TODO
+												id: '_none_',
+											}
+										: {}),
 	}
 
 	const guests = await prisma.guest.findMany({
@@ -132,6 +138,7 @@ export async function getGuests({
 					lastName: true,
 					email: true,
 					instagramHandle: true,
+					leadType: true,
 					phone: true,
 					preferredCommunicationChannel: true,
 					crmId: true,
@@ -151,9 +158,8 @@ export async function getGuests({
 			},
 		},
 		orderBy: [
-			{
-				...(tab === TabsSchema.Values.waitlist ? {rsvpedAt: 'asc'} : {}),
-			},
+			tab === TabsSchema.Values.recentlyScanned ? {scannedAt: 'desc'} : {},
+			tab === TabsSchema.Values.waitlist ? {rsvpedAt: 'asc'} : {},
 			{
 				rsvp: 'asc',
 			},
@@ -263,6 +269,12 @@ export async function getGuests({
 		})
 		.then(res => res)
 
+	const recentlyScannedCount = prisma.guest
+		.count({where: {eventId}})
+		.then(res => res)
+
+	const preBookedMeetingCount: Promise<number> = new Promise(res => res(0))
+
 	return {
 		guests,
 		invitedCount,
@@ -272,6 +284,8 @@ export async function getGuests({
 		checkedInCount,
 		checkedOutCount,
 		rejectedCount,
+		recentlyScannedCount,
+		preBookedMeetingCount,
 	}
 }
 

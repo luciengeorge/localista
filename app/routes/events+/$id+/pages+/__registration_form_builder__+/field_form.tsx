@@ -294,13 +294,13 @@ export default function FieldForm({
 								Can't find a field that works?{' '}
 								<button
 									type="button"
-									className="text-primary hover:opacity-75"
+									className="text-primary hover:opacity-85"
 									onClick={() => {
 										openNewcustomFieldForm()
 										setOpen(false)
 									}}
 								>
-									Add a new field to your CRM
+									Add a new field
 								</button>
 							</p>
 						) : null}

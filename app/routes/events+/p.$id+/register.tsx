@@ -37,10 +37,10 @@ import coverAssetUrl from '~/assets/images/cover.png?url'
 import BackLink from '~/components/backlink'
 import {Checkbox} from '~/components/checkbox'
 import {ErrorList, Form} from '~/components/forms'
-import {H1} from '~/components/h1'
 import {Spinner} from '~/components/spinner'
 import ArticleContainer from '~/components/ui/article-container'
 import {Button} from '~/components/ui/button'
+import {H1} from '~/components/ui/heading'
 import {Label} from '~/components/ui/label'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {ContactFormSchema} from '~/routes/contacts+/__contact_form'
@@ -62,7 +62,7 @@ import {CustomFieldFormFieldSchema} from '~/utils/custom_field/schema'
 import {prisma} from '~/utils/db.server'
 import {sendWaitlistAutomatedEmail} from '~/utils/emails/helpers.server.tsx'
 import {CAMPAIGN_TEMPLATES} from '~/utils/emails/schemas'
-import {getEventConfigComponentProps} from '~/utils/event_config'
+import {getEventConfigComponentProps} from '~/utils/event/event_config'
 import {validatePostRequest} from '~/utils/forms.server'
 import {
 	cn,
@@ -1425,7 +1425,7 @@ export default function Register() {
 															<Link
 																to={form.marketingConsentUrl}
 																target="_blank"
-																className="text-primary hover:opacity-75"
+																className="text-primary hover:opacity-85"
 															>
 																View here
 															</Link>
@@ -1436,7 +1436,7 @@ export default function Register() {
 															<Link
 																to={form.marketingConsentUrl}
 																target="_blank"
-																className="text-primary hover:opacity-75"
+																className="text-primary hover:opacity-85"
 															>
 																marketing conditions
 															</Link>
@@ -1475,7 +1475,7 @@ export default function Register() {
 															<Link
 																to={form.termsConsentUrl}
 																target="_blank"
-																className="text-primary hover:opacity-75"
+																className="text-primary hover:opacity-85"
 															>
 																View here
 															</Link>
@@ -1486,7 +1486,7 @@ export default function Register() {
 															<Link
 																to={form.termsConsentUrl}
 																target="_blank"
-																className="text-primary hover:opacity-75"
+																className="text-primary hover:opacity-85"
 															>
 																terms & conditions
 															</Link>
