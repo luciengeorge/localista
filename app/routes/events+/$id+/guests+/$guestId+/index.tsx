@@ -98,7 +98,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const guest = await prisma.guest.findUnique({
 		where: {
 			id,
-			...(user.admin ? {} : {contact: {clientId}}),
+			contact: {clientId},
 		},
 		select: {
 			id: true,

@@ -9,14 +9,14 @@ import {getGuestlistFieldInfos} from '~/utils/guests.server'
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 
 export async function loader({request, params}: LoaderFunctionArgs) {
-	const {client, user} = await requireUser(request)
+	const {client} = await requireUser(request)
 	const {id: eventId} = params
 	invariantResponse(eventId, 'Event ID is required', {status: 400})
 
 	const event = await prisma.event.findUnique({
 		where: {
 			id: eventId,
-			...(user.admin ? {} : {clientId: client.id}),
+			clientId: client.id,
 		},
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
