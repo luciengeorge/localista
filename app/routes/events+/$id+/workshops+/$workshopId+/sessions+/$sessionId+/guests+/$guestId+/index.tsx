@@ -29,7 +29,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			rating: true,
 			rsvp: true,
 			reviewStatus: true,
-			leadType: true,
 			consentedToTermsAt: true,
 			consentedToMarketingAt: true,
 			event: {

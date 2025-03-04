@@ -52,6 +52,8 @@ export function GuestCard({
 	const isPending = fetcher.state !== 'idle'
 	const isLoading = useSpinDelay(isPending)
 
+	const guestContactLeadType = guest.contact.leadType
+
 	return (
 		<Card
 			key={`guest-${guest.id}`}
@@ -93,11 +95,11 @@ export function GuestCard({
 							<Badge>Checked-Out</Badge>
 						) : null}
 					</div>
-					{guest.leadType ? (
+					{guestContactLeadType ? (
 						<Tooltip>
 							<TooltipTrigger asChild>
 								<div className="relative flex flex-col justify-end border bg-accent rounded-md size-6">
-									{guest.leadType === ContactLeadType.HOT ? (
+									{guestContactLeadType === ContactLeadType.HOT ? (
 										<FlameIcon className="absolute-center shrink-0 h-full" />
 									) : (
 										<CloudIcon className="absolute-center shrink-0 h-full" />
@@ -105,7 +107,8 @@ export function GuestCard({
 								</div>
 							</TooltipTrigger>
 							<TooltipContent>
-								{guest.leadType === ContactLeadType.HOT ? 'Hot' : 'Cold'} Lead
+								{guestContactLeadType === ContactLeadType.HOT ? 'Hot' : 'Cold'}{' '}
+								Lead
 							</TooltipContent>
 						</Tooltip>
 					) : null}

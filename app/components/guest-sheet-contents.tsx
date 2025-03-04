@@ -118,16 +118,16 @@ export default function GuestSheetContents({
 
 	const collapseHeader = isMobile && detailsTab && detailsTab !== 'about'
 
-	const guestLeadType = guest.contact.leadType
+	const guestContactLeadType = guest.contact.leadType
 
 	return (
 		<>
 			<ResponsiveSheetHeader className="relative items-center gap-x-2 mt-4 !px-0">
-				{guestLeadType ? (
+				{guestContactLeadType ? (
 					<Tooltip>
 						<TooltipTrigger asChild>
 							<div className="absolute top-1 left-1 flex flex-col justify-end border bg-accent rounded-md size-8">
-								{guestLeadType === ContactLeadType.HOT ? (
+								{guestContactLeadType === ContactLeadType.HOT ? (
 									<FlameIcon className="absolute-center shrink-0 h-full" />
 								) : (
 									<CloudIcon className="absolute-center shrink-0 h-full" />
@@ -135,7 +135,8 @@ export default function GuestSheetContents({
 							</div>
 						</TooltipTrigger>
 						<TooltipContent>
-							{guestLeadType === ContactLeadType.HOT ? 'Hot' : 'Cold'} Lead
+							{guestContactLeadType === ContactLeadType.HOT ? 'Hot' : 'Cold'}{' '}
+							Lead
 						</TooltipContent>
 					</Tooltip>
 				) : null}
@@ -195,7 +196,7 @@ export default function GuestSheetContents({
 						</div>
 					</div>
 				</div>
-				{!guestLeadType && !workshopsMode ? (
+				{!guestContactLeadType && !workshopsMode ? (
 					<div>
 						<p className="text-xs text-center text-muted-foreground">
 							Mark lead type to see other guest features
@@ -280,7 +281,7 @@ export default function GuestSheetContents({
 							</>
 						) : null}
 					</nav>
-				) : guestLeadType && !workshopsMode ? (
+				) : guestContactLeadType && !workshopsMode ? (
 					<div className="flex items-center justify-center gap-x-3 mt-2">
 						<Button
 							type="button"

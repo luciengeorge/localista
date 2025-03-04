@@ -121,7 +121,6 @@ export async function getGuests({
 			reviewedAt: true,
 			reviewedBy: true,
 			reviewStatus: true,
-			leadType: true,
 			eventCheckIns: {
 				where: {
 					eventId,
@@ -138,6 +137,7 @@ export async function getGuests({
 					lastName: true,
 					email: true,
 					instagramHandle: true,
+					leadType: true,
 					phone: true,
 					preferredCommunicationChannel: true,
 					crmId: true,
