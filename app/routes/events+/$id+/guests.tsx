@@ -536,7 +536,7 @@ function GuestsInner({
 	searchParams,
 	crmView,
 	query,
-	addGuestFlows,
+	emptyListAddGuestFlows,
 	selectedGuestIds,
 	setSelectedGuestIds,
 }: {
@@ -545,7 +545,7 @@ function GuestsInner({
 	query?: string | null
 	crmView: 'list' | 'grid'
 	searchParams: URLSearchParams
-	addGuestFlows: {
+	emptyListAddGuestFlows: {
 		id: string
 		title: string
 		to: string
@@ -612,7 +612,7 @@ function GuestsInner({
 						your guest list
 					</h2>
 					<div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-						{addGuestFlows.map(flow => (
+						{emptyListAddGuestFlows.map(flow => (
 							<Card key={flow.id}>
 								<CardHeader className="items-center">
 									<div className="mx-auto flex size-20 flex-shrink-0 items-center justify-center rounded-full bg-primary/10 sm:mx-0">
@@ -722,7 +722,7 @@ export default function Guests() {
 		tab: currentTab ?? defaultTab,
 	})
 
-	const addGuestFlows = [
+	const emptyListAddGuestFlows = [
 		{
 			id: 'add-from-crm',
 			title: 'Add from CRM',
@@ -798,6 +798,31 @@ export default function Guests() {
 		)
 	}
 
+	function getTabCountPromise(tab: {value: string; label: string}) {
+		switch (tab.value) {
+			case TabsSchema.Values.invited:
+				return invitedCount
+			case TabsSchema.Values.waitlist:
+				return waitlistCount
+			case TabsSchema.Values.going:
+				return goingCount
+			case TabsSchema.Values.notGoing:
+				return notGoingCount
+			case TabsSchema.Values.checkedIn:
+				return checkedInCount
+			case TabsSchema.Values.checkedOut:
+				return checkedOutCount
+			case TabsSchema.Values.rejected:
+				return rejectedCount
+			case TabsSchema.Values.recentlyScanned:
+				return recentlyScannedCount
+			case TabsSchema.Values.preBookedMeetings:
+				return preBookedMeetingCount
+			default:
+				return null
+		}
+	}
+
 	useEffect(() => {
 		setOpen(!pathname.match(/^\/events\/(?<eventId>\w+)\/guests\/?$/))
 	}, [pathname])
@@ -806,18 +831,15 @@ export default function Guests() {
 		<>
 			<div className="flex flex-col h-full grow">
 				<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-2">
-					<div className="max-w-lg grow">
-						<SearchForm showClearButton />
-					</div>
+					<SearchForm showClearButton className="max-w-lg grow" />
 
-					{ownedEvent ? (
-						<>
-							<div className="flex items-center justify-between gap-3 grow">
-								<GuestsBulkActions
-									selectedGuestIds={selectedGuestIds}
-									eventId={event.id}
-								/>
-
+					<div className="flex items-center justify-between gap-3 grow">
+						<GuestsBulkActions
+							selectedGuestIds={selectedGuestIds}
+							eventId={event.id}
+						/>
+						{ownedEvent ? (
+							<>
 								<Button
 									type="button"
 									variant="ghost"
@@ -827,44 +849,50 @@ export default function Guests() {
 								>
 									<QrCodeIcon className="w-[32px] h-auto aspect-square text-primary" />
 								</Button>
-							</div>
-							<GuestCheckInScanner
-								open={qrScannerOpen}
-								close={() => setQrScannerOpen(false)}
-								onScan={processGuestIdScan}
-								fetcherKey={CHECK_IN_FETCHER_KEY}
-							/>
-						</>
-					) : (
-						<CreateEnrichedGuestScanner
-							eventId={event.id}
-							open={createEnrichedOpen}
-							setOpen={setCreateEnrichedOpen}
-						/>
-					)}
-				</div>
-				<div className="flex items-center gap-x-2">
-					<Button
-						type="button"
-						variant="default"
-						onClick={() => setCreateEnrichedOpen(true)}
-						className="w-fit"
-						size="sm"
-						tooltipText="Add a guest through our AI powered scan & enrich tool"
-					>
-						<ScanIcon className="size-5" />
-						Scan
-					</Button>
-					<Link
-						to={`/events/${event.id}/guests/new`}
-						variant="default"
-						className="w-fit"
-						size="sm"
-						tooltipText="Add a new guest manually"
-					>
-						<PlusIcon className="size-5" />
-						Quick Add
-					</Link>
+								<GuestCheckInScanner
+									open={qrScannerOpen}
+									close={() => setQrScannerOpen(false)}
+									onScan={processGuestIdScan}
+									fetcherKey={CHECK_IN_FETCHER_KEY}
+								/>
+							</>
+						) : (
+							<>
+								<div
+									className={cn('flex items-center gap-x-2', {
+										hidden: !isMobile,
+									})}
+								>
+									<Button
+										type="button"
+										variant="default"
+										onClick={() => setCreateEnrichedOpen(true)}
+										className="w-fit"
+										size="sm"
+										tooltipText="Add a guest through our AI powered scan & enrich tool"
+									>
+										<ScanIcon className="size-5" />
+										Scan
+									</Button>
+									<Link
+										to={`/events/${event.id}/guests/new`}
+										variant="default"
+										className="w-fit"
+										size="sm"
+										tooltipText="Add a new guest manually"
+									>
+										<PlusIcon className="size-5" />
+										Quick Add
+									</Link>
+								</div>
+								<CreateEnrichedGuestScanner
+									eventId={event.id}
+									open={createEnrichedOpen}
+									setOpen={setCreateEnrichedOpen}
+								/>
+							</>
+						)}
+					</div>
 				</div>
 				<div className="relative flex flex-col grow mt-2">
 					<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-3">
@@ -878,31 +906,7 @@ export default function Guests() {
 										active={tab.value === currentTab}
 									>
 										{tab.label}
-										<CountAsync
-											promise={
-												tab.value === TabsSchema.Values.invited
-													? invitedCount
-													: tab.value === TabsSchema.Values.waitlist
-														? waitlistCount
-														: tab.value === TabsSchema.Values.going
-															? goingCount
-															: tab.value === TabsSchema.Values.notGoing
-																? notGoingCount
-																: tab.value === TabsSchema.Values.checkedIn
-																	? checkedInCount
-																	: tab.value === TabsSchema.Values.checkedOut
-																		? checkedOutCount
-																		: tab.value === TabsSchema.Values.rejected
-																			? rejectedCount
-																			: tab.value ===
-																				  TabsSchema.Values.recentlyScanned
-																				? recentlyScannedCount
-																				: tab.value ===
-																					  TabsSchema.Values.preBookedMeetings
-																					? preBookedMeetingCount
-																					: null
-											}
-										/>
+										<CountAsync promise={getTabCountPromise(tab)} />
 									</TabsLink>
 								))}
 							</nav>
@@ -971,84 +975,55 @@ export default function Guests() {
 						</div>
 					</div>
 					{isMobile ? (
-						<>
-							<Accordion
-								type="single"
-								value={currentTab ?? ''}
-								onValueChange={newValue => setCurrentTab(newValue || null)}
-								collapsible
-							>
-								{tabs.map(tab => (
-									<AccordionItem key={tab.value} value={tab.value}>
-										<AccordionTrigger
-											className={cn(
-												'text-base sm:text-lg font-heading font-semibold text-foreground',
-												{
-													'text-primary': tab.value === currentTab,
-												},
-											)}
-											to={`?tab=${tab.value}`}
-										>
-											<div className="flex items-center gap-x-2 ">
-												<span className="text-inherit">{tab.label}</span>
-												<CountAsync
-													promise={
-														tab.value === TabsSchema.Values.invited
-															? invitedCount
-															: tab.value === TabsSchema.Values.waitlist
-																? waitlistCount
-																: tab.value === TabsSchema.Values.going
-																	? goingCount
-																	: tab.value === TabsSchema.Values.notGoing
-																		? notGoingCount
-																		: tab.value === TabsSchema.Values.checkedIn
-																			? checkedInCount
-																			: tab.value ===
-																				  TabsSchema.Values.checkedOut
-																				? checkedOutCount
-																				: tab.value ===
-																					  TabsSchema.Values.rejected
-																					? rejectedCount
-																					: tab.value ===
-																						  TabsSchema.Values.recentlyScanned
-																						? recentlyScannedCount
-																						: tab.value ===
-																							  TabsSchema.Values
-																									.preBookedMeetings
-																							? preBookedMeetingCount
-																							: null
-													}
-												/>
-											</div>
-										</AccordionTrigger>
-										<AccordionContent
-											className={cn({
-												'bg-accent border p-2 rounded-lg':
-													currentTab !== TabsSchema.Values.preBookedMeetings,
-											})}
-										>
-											<GuestsInner
-												loaderData={loaderData}
-												query={query}
-												crmView={crmView}
-												currentTab={currentTab}
-												addGuestFlows={addGuestFlows}
-												searchParams={searchParams}
-												selectedGuestIds={selectedGuestIds}
-												setSelectedGuestIds={setSelectedGuestIds}
-											/>
-										</AccordionContent>
-									</AccordionItem>
-								))}
-							</Accordion>
-						</>
+						<Accordion
+							type="single"
+							value={currentTab ?? ''}
+							onValueChange={newValue => setCurrentTab(newValue || null)}
+							collapsible
+						>
+							{tabs.map(tab => (
+								<AccordionItem key={tab.value} value={tab.value}>
+									<AccordionTrigger
+										className={cn(
+											'text-base sm:text-lg font-heading font-semibold text-foreground',
+											{
+												'text-primary': tab.value === currentTab,
+											},
+										)}
+										to={`?tab=${tab.value}`}
+									>
+										<div className="flex items-center gap-x-2 ">
+											<span className="text-inherit">{tab.label}</span>
+											<CountAsync promise={getTabCountPromise(tab)} />
+										</div>
+									</AccordionTrigger>
+									<AccordionContent
+										className={cn({
+											'bg-accent border p-2 rounded-lg':
+												currentTab !== TabsSchema.Values.preBookedMeetings,
+										})}
+									>
+										<GuestsInner
+											loaderData={loaderData}
+											query={query}
+											crmView={crmView}
+											currentTab={currentTab}
+											emptyListAddGuestFlows={emptyListAddGuestFlows}
+											searchParams={searchParams}
+											selectedGuestIds={selectedGuestIds}
+											setSelectedGuestIds={setSelectedGuestIds}
+										/>
+									</AccordionContent>
+								</AccordionItem>
+							))}
+						</Accordion>
 					) : (
 						<GuestsInner
 							loaderData={loaderData}
 							query={query}
 							crmView={crmView}
 							currentTab={currentTab}
-							addGuestFlows={addGuestFlows}
+							emptyListAddGuestFlows={emptyListAddGuestFlows}
 							searchParams={searchParams}
 							selectedGuestIds={selectedGuestIds}
 							setSelectedGuestIds={setSelectedGuestIds}
@@ -1056,14 +1031,6 @@ export default function Guests() {
 					)}
 				</div>
 			</div>
-
-			<EventFloatingMenu
-				eventId={event.id}
-				eventType={event.type}
-				guestCount={guests.length}
-				cancelled={!!event.cancelledAt}
-				waitlistEnabled={!!event.waitlistEnabledAt}
-			/>
 
 			<ResponsiveSheet
 				open={open}
@@ -1089,6 +1056,14 @@ export default function Guests() {
 					<Outlet />
 				</ResponsiveSheetContent>
 			</ResponsiveSheet>
+
+			<EventFloatingMenu
+				eventId={event.id}
+				eventType={event.type}
+				guestCount={guests.length}
+				cancelled={!!event.cancelledAt}
+				waitlistEnabled={!!event.waitlistEnabledAt}
+			/>
 		</>
 	)
 }

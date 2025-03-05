@@ -33,6 +33,8 @@ export function GuestsBulkActions({
 	selectedGuestIds: string[]
 	eventId: string
 }) {
+	const isMobile = useIsMobile()
+
 	const fetcher = useFetcher<typeof guestsAction>()
 	const csrfToken = useAuthenticityToken()
 	const [tab] = useQueryState('tab')
@@ -57,7 +59,6 @@ export function GuestsBulkActions({
 		redirectTo: `/events/${eventId}/guests`,
 	})
 	const contactsPath = ['/contacts', searchParams.toString()].join('?')
-	const isMobile = useIsMobile()
 
 	if (isMobile) {
 		return (
@@ -84,7 +85,7 @@ export function GuestsBulkActions({
 								<Link
 									to={`/events/${eventId}/guests/new${serialize({tab, q, scan: true})}`}
 								>
-									Add from Document Scan
+									Add from Scan
 								</Link>
 							</DropdownMenuItem>
 							<DropdownMenuItem>
