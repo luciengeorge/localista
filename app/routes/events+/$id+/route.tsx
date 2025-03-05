@@ -66,7 +66,10 @@ export default function Id() {
 				<H1 className="!mb-0">
 					<TruncatedText maxLength={isMobile ? 15 : 25} text={event.title} />
 				</H1>
-				<Badge size="large" className="bg-gray-200 text-gray-700">
+				<Badge
+					size="large"
+					className="bg-gray-200 text-gray-700 !whitespace-nowrap"
+				>
 					{getSemanticEventTypeName(event.type)} Event
 				</Badge>
 			</div>

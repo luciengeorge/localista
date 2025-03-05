@@ -107,10 +107,6 @@ export default function GuestSheetInner({
 	const csrf = useAuthenticityToken()
 	const updateLeadTypeFetcher = useAsyncFetcher<typeof ChangeLeadTypeAction>()
 	async function updateLeadType(leadType: ContactLeadType) {
-		console.log({
-			requesting: `/api/guests/${guest.id}/change-lead-type`,
-			leadType,
-		})
 		await updateLeadTypeFetcher.submit(
 			{
 				leadType,

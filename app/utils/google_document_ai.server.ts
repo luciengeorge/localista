@@ -47,7 +47,6 @@ export async function extractTextFromBase64Image(
 
 		return null
 	} catch (error) {
-		console.log({googleDocumentAiError: error})
 		setAppsignalError(error)
 		return null
 	}

@@ -7,6 +7,7 @@ const ResponseDataSchema = z.object({
 		email_status: z.string().nullable(),
 		extrapolated_email_confidence: z.number().nullable(),
 		title: z.string().nullable(),
+		linkedin_url: z.string().nullable(),
 		organization: z.object({
 			name: z.string(),
 		}),
@@ -25,7 +26,7 @@ export async function enrichPerson({
 	email?: string
 	companyName?: string
 }) {
-	const url = `https://api.apollo.io/api/v1/people/match?first_name=${firstName}&last_name=${lastName}&email=${email}&organization_name=${companyName}`
+	const url = `https://api.apollo.io/api/v1/people/match?first_name=${firstName}&last_name=${lastName}&email=${email}&organization_name=${companyName}&reveal_personal_emails=true`
 	const options = {
 		method: 'POST',
 		headers: {
@@ -43,15 +44,11 @@ export async function enrichPerson({
 	}
 
 	const data = await response.json()
-	console.log({rawResponseData: data})
 	const dataParse = ResponseDataSchema.safeParse(data)
 
 	if (dataParse.success) {
-		console.log('enriched data:', dataParse.data)
 		return dataParse.data
 	} else {
-		// console.log({data})
-		// console.error('dataParse error', dataParse.error)
 		return null
 	}
 }

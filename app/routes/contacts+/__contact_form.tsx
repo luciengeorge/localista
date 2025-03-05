@@ -21,14 +21,7 @@ import {
 	type Tag,
 } from '@prisma/client'
 import {type ActionFunctionArgs} from '@remix-run/node'
-import {
-	Link,
-	data,
-	useFetcher,
-	useLocation,
-	useParams,
-	useSearchParams,
-} from '@remix-run/react'
+import {Link, data, useFetcher, useLocation, useParams} from '@remix-run/react'
 import {AnimatePresence, motion} from 'motion/react'
 import {parseAsInteger, useQueryState} from 'nuqs'
 import {useCallback, useEffect, useMemo, useState} from 'react'
@@ -59,10 +52,12 @@ import {useHydrated} from '~/hooks/use-hydrated'
 import {PROD_DOMAIN} from '~/root'
 import {type loader as loaderConnection} from '~/routes/api+/oauth+/connection'
 import {type LoaderReturnType as LoaderReturnTypeGuest} from '~/routes/events+/$id+/guests+/$guestId+'
+import {deleteCloudflareImageTask} from '~/tasks/delete_cloudflare_image_task'
 import {type JSON_SCHEMA as ExtractFieldsFromTextReturnSchema} from '~/utils/anthropic/requests/extract-fields-from-text.server'
 import {setAppsignalError} from '~/utils/appsignal.server'
 import {requireUser} from '~/utils/auth.server'
 import {EmailSchema, NameSchema} from '~/utils/auth_schemas'
+import {uploadFromUrlToCloudflare} from '~/utils/cloudflare.server'
 import {
 	createToastHeaders,
 	redirectWithToast,
@@ -95,6 +90,7 @@ type ExtractFieldsMatch = z.infer<
 export const ContactFormSchema = z.object({
 	crmConnection: z.string().optional(),
 	crmProvider: z.string().optional(),
+	imageUrl: z.string().optional(),
 	preferredCommunicationChannel: z
 		.nativeEnum(Channel)
 		.optional()
@@ -307,8 +303,45 @@ export const action = serverOnly$(async function ({
 			crmConnection,
 			checkIn: shouldCheckIn,
 			phone_full,
+			imageUrl,
 			...rest
 		} = submission.value
+
+		const existingContact = await prisma.contact.findUnique({
+			where:
+				id === '__new_contact__'
+					? {clientId_email: {clientId: client.id, email: rest.email}}
+					: {id},
+			select: {id: true, image: {select: {id: true, cloudflareId: true}}},
+		})
+		const existingContactImage = existingContact?.image
+
+		if (existingContactImage) {
+			await deleteCloudflareImageTask.trigger({
+				cloudflareImageId: existingContactImage.cloudflareId,
+			})
+		}
+
+		let prismaImageData = undefined
+		if (imageUrl) {
+			const result = await uploadFromUrlToCloudflare(imageUrl)
+
+			if (!result.success || !result.data.result) {
+				throw new Error('Error uploading image to cloudflare')
+			}
+
+			const {id, uploaded, variants, filename, requireSignedURLs} =
+				result.data.result
+			prismaImageData = {
+				filename,
+				cloudflareId: id,
+				uploadedAt: uploaded ? new Date(uploaded) : new Date(),
+				requiredSignedURLs: requireSignedURLs ?? false,
+				variants: {
+					create: variants?.map(variant => ({url: variant})) ?? [],
+				},
+			}
+		}
 
 		const {
 			status: prismaStatus,
@@ -324,9 +357,21 @@ export const action = serverOnly$(async function ({
 							: {id},
 					create: {
 						...rest,
-						client: {connect: {id: client.id}},
+						ownerId: user.id,
+						clientId: client.id,
+						image: {
+							create: prismaImageData,
+						},
 					},
-					update: rest,
+					update: {
+						...rest,
+						image: {
+							...(existingContactImage?.id
+								? {delete: {id: existingContactImage.id}}
+								: {}),
+							create: prismaImageData,
+						},
+					},
 					select: {
 						id: true,
 						preferredCommunicationChannel: true,
@@ -422,6 +467,7 @@ export const action = serverOnly$(async function ({
 			description: `${event?.id ? 'Guest' : 'Contact'} ${createMode ? 'created' : 'updated'}  successfully`,
 		})
 	} catch (error) {
+		console.error({error})
 		setAppsignalError(error)
 		return await getData({
 			status: 'error',
@@ -437,6 +483,7 @@ export function ContactForm({
 	minimal = false,
 	guestListFieldInfos = [],
 	client,
+	enrichmentPrefilledData,
 }: {
 	contact?: EditableContact
 	clientCustomFields?: Pick<
@@ -447,6 +494,13 @@ export function ContactForm({
 	guest?: Pick<Guest, 'rating'>
 	minimal?: boolean
 	guestListFieldInfos?: LoaderReturnTypeGuest['guestListFieldInfos']
+	enrichmentPrefilledData?: {
+		firstName: string
+		lastName: string
+		companyName: string
+		companyPosition: string
+		imageUrl: string
+	}
 }) {
 	const fetcherConnection = useFetcher<typeof loaderConnection>()
 	const fetcher = useFetcher<typeof action>()
@@ -460,16 +514,6 @@ export function ContactForm({
 	const [query] = useQueryState('q')
 	const [page] = useQueryState('page', parseAsInteger.withDefault(1))
 	const [tab] = useQueryState('tab')
-	const [searchParams] = useSearchParams()
-
-	const prefillData = {
-		firstName: searchParams.get('firstName') || '',
-		lastName: searchParams.get('lastName') || '',
-		title: searchParams.get('title') || '',
-		companyName: searchParams.get('companyName') || '',
-		companyPosition: searchParams.get('companyPosition') || '',
-		imageUrl: searchParams.get('imageUrl') || '',
-	}
 
 	const [form, fields] = useForm({
 		id: contact?.id
@@ -485,8 +529,8 @@ export function ContactForm({
 			preferredCommunicationChannel:
 				contact?.preferredCommunicationChannel || Channel.EMAIL,
 			email: contact?.email,
-			firstName: contact?.firstName || prefillData.firstName,
-			lastName: contact?.lastName || prefillData.lastName,
+			firstName: contact?.firstName || enrichmentPrefilledData?.firstName,
+			lastName: contact?.lastName || enrichmentPrefilledData?.lastName,
 			birthdate: contact?.birthdate ? formatDateString(contact.birthdate) : '',
 			description: contact?.description,
 			rating: guest?.rating,
@@ -494,8 +538,10 @@ export function ContactForm({
 			instagramHandle: contact?.instagramHandle?.startsWith('@')
 				? contact.instagramHandle.substring(1)
 				: contact?.instagramHandle,
-			companyName: contact?.companyName || prefillData.companyName,
-			companyPosition: contact?.companyPosition || prefillData.companyPosition,
+			imageUrl: enrichmentPrefilledData?.imageUrl,
+			companyName: contact?.companyName || enrichmentPrefilledData?.companyName,
+			companyPosition:
+				contact?.companyPosition || enrichmentPrefilledData?.companyPosition,
 			customFields:
 				clientCustomFields?.map(customField => {
 					const contactCustomField = contact?.contactCustomFields?.find(
@@ -721,7 +767,9 @@ export function ContactForm({
 					</div>
 				)} */}
 				{guestId ? <GuestPlusOneForm guestId={guestId} /> : null}
-				<ContactAutofillScanner onMatches={populateFormFromMatches} />
+				{!enrichmentPrefilledData ? (
+					<ContactAutofillScanner onMatches={populateFormFromMatches} />
+				) : null}
 				{fieldsAutoFilledCount > 0 ? (
 					<p className="text-sm">
 						<span className="text-success">
@@ -745,12 +793,24 @@ export function ContactForm({
 			>
 				<AuthenticityTokenInput />
 				<HoneypotInputs />
+				{enrichmentPrefilledData?.imageUrl ? (
+					<img
+						src={enrichmentPrefilledData.imageUrl}
+						alt={'Contact'}
+						className="size-[140px] sm:size-[160px] border rounded-r-2xl sm:rounded-r-3xl mb-4"
+					/>
+				) : null}
 				<div
 					className={cn(
 						'grow px-1',
 						minimal ? 'overflow-visible' : 'overflow-y-auto',
 					)}
 				>
+					<input
+						{...getInputProps(fields.imageUrl, {
+							type: 'hidden',
+						})}
+					/>
 					<input
 						{...getInputProps(fields.crmConnection, {type: 'hidden'})}
 						defaultValue={
@@ -884,6 +944,42 @@ export function ContactForm({
 							</div>
 						)}
 					</div>
+					<Field
+						inputProps={{
+							...getInputProps(fields.linkedinProfileUrl, {type: 'text'}),
+							placeholder: 'https://linkedin.com/in/johnsmith',
+						}}
+						labelProps={{
+							htmlFor: fields.linkedinProfileUrl.id,
+							children: 'LinkedIn Profile URL',
+						}}
+						errors={fields.linkedinProfileUrl.errors}
+						badgeCrmSync={badgeSyncCrm}
+					/>
+					<Field
+						inputProps={{
+							...getInputProps(fields.companyName, {type: 'text'}),
+							placeholder: 'Acme Co',
+						}}
+						labelProps={{
+							htmlFor: fields.companyName.id,
+							children: 'Company Name',
+						}}
+						errors={fields.companyName.errors}
+						badgeCrmSync={badgeSyncCrm}
+					/>
+					<Field
+						inputProps={{
+							...getInputProps(fields.companyPosition, {type: 'text'}),
+							placeholder: 'Product Manager',
+						}}
+						labelProps={{
+							htmlFor: fields.companyPosition.id,
+							children: 'Company Position',
+						}}
+						errors={fields.companyPosition.errors}
+						badgeCrmSync={badgeSyncCrm}
+					/>
 					{minimal ? null : (
 						<>
 							<div

@@ -1,5 +1,6 @@
 import {getFormProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
+import {CorporateIcon} from '@hugeicons/react'
 import {ContactLeadType, ReviewStatus, Rsvp} from '@prisma/client'
 import {Link, useFetcher} from '@remix-run/react'
 import {useQueryState} from 'nuqs'
@@ -11,7 +12,7 @@ import {useIsMobile} from '~/hooks/use-mobile'
 import {type action as reviewGuestAction} from '~/routes/api+/guests+/$id+/review'
 import {serialize, type LoaderReturnType} from '~/routes/events+/$id+/guests'
 import {ReviewGuestSchema} from '~/utils/guests/schemas'
-import {cn} from '~/utils/misc'
+import {cn, formatTimeDuration} from '~/utils/misc'
 import {ContactAvatar} from '../../../contact_avatar'
 import {CloudIcon} from '../../../icons/cloud-icon'
 import {FlameIcon} from '../../../icons/flame-icon'
@@ -74,10 +75,43 @@ export function GuestCard({
 						className="text-foreground border"
 						fallbackClassName="bg-secondary-100"
 					/>
-					<p className="text-lg text-foreground">{`${guest.contact.firstName} ${guest.contact.lastName}`}</p>
+					<div>
+						<p className="text-lg text-foreground">{`${guest.contact.firstName} ${guest.contact.lastName}`}</p>
+						{guest.contact.companyName ? (
+							<p className={'flex items-center gap-x-2 text-sm font-medium'}>
+								<CorporateIcon className="size-4" strokeWidth={2} />
+								<span className="text-inherit">
+									{guest.contact.companyName}
+								</span>
+							</p>
+						) : null}
+						<p className="text-xs text-muted-foreground">
+							{guest.contact.companyPosition}
+						</p>
+					</div>
 				</div>
-				<div className="flex items-center justify-between">
+
+				<div className="flex items-end justify-between">
 					<div className="flex items-center gap-x-2 overflow-x-scroll scrollbar-none">
+						{guestContactLeadType ? (
+							<Tooltip>
+								<TooltipTrigger asChild>
+									<div className="relative flex flex-col justify-end border bg-gray-200 rounded-md size-5">
+										{guestContactLeadType === ContactLeadType.HOT ? (
+											<FlameIcon className="absolute-center shrink-0 h-full" />
+										) : (
+											<CloudIcon className="absolute-center shrink-0 h-full" />
+										)}
+									</div>
+								</TooltipTrigger>
+								<TooltipContent>
+									{guestContactLeadType === ContactLeadType.HOT
+										? 'Hot'
+										: 'Cold'}{' '}
+									Lead
+								</TooltipContent>
+							</Tooltip>
+						) : null}
 						{guest.reviewStatus === ReviewStatus.PENDING && waitlistEnabled ? (
 							<Badge>On Waitlist</Badge>
 						) : guest.rsvp === Rsvp.YES ? (
@@ -100,23 +134,14 @@ export function GuestCard({
 							</Badge>
 						) : null}
 					</div>
-					{guestContactLeadType ? (
-						<Tooltip>
-							<TooltipTrigger asChild>
-								<div className="relative flex flex-col justify-end border bg-accent rounded-md size-6">
-									{guestContactLeadType === ContactLeadType.HOT ? (
-										<FlameIcon className="absolute-center shrink-0 h-full" />
-									) : (
-										<CloudIcon className="absolute-center shrink-0 h-full" />
-									)}
-								</div>
-							</TooltipTrigger>
-							<TooltipContent>
-								{guestContactLeadType === ContactLeadType.HOT ? 'Hot' : 'Cold'}{' '}
-								Lead
-							</TooltipContent>
-						</Tooltip>
-					) : null}
+
+					<p className="text-muted-foreground text-xs">
+						{formatTimeDuration(
+							new Date().getTime() -
+								(guest.scannedAt ?? guest.createdAt).getTime(),
+						)}{' '}
+						ago
+					</p>
 				</div>
 			</Link>
 			{waitlistEnabled && guest.reviewStatus === ReviewStatus.PENDING ? (
