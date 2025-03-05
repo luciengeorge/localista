@@ -45,6 +45,7 @@ model crmFieldsMapped {
 	id	String	@id	@default(cuid())
 	clientId	String
 	provider	CrmProvider
+	unifiedObjectType: String
 	from	String
 	type	String
 	to	String
