@@ -44,7 +44,6 @@ export const handleHubspotWebhookTask = schemaTask({
 		const eventsByPortalId = sortedEvents.reduce<
 			Record<number, HubspotWebhookEvent[]>
 		>((acc, event) => {
-			event.portalId = 48290139
 			if (!acc[event.portalId]) {
 				acc[event.portalId] = []
 			}
