@@ -122,6 +122,8 @@ export async function getGuests({
 			reviewedAt: true,
 			reviewedBy: true,
 			reviewStatus: true,
+			createdAt: true,
+			scannedAt: true,
 			eventCheckIns: {
 				where: {
 					eventId,
@@ -144,6 +146,15 @@ export async function getGuests({
 					crmId: true,
 					crmProvider: true,
 					clientId: true,
+					companyName: true,
+					companyPosition: true,
+					owner: {
+						select: {
+							id: true,
+							firstName: true,
+							lastName: true,
+						},
+					},
 					image: {
 						select: {
 							id: true,
@@ -158,21 +169,14 @@ export async function getGuests({
 			},
 		},
 		orderBy: [
-			tab === TabsSchema.Values.recentlyScanned ? {scannedAt: 'desc'} : {},
-			tab === TabsSchema.Values.waitlist ? {rsvpedAt: 'asc'} : {},
-			{
-				rsvp: 'asc',
-			},
-			{
-				contact: {
-					firstName: 'asc',
-				},
-			},
-			{
-				contact: {
-					lastName: 'asc',
-				},
-			},
+			...((tab === TabsSchema.Values.recentlyScanned
+				? [{scannedAt: 'asc'}, {createdAt: 'asc'}]
+				: tab === TabsSchema.Values.waitlist
+					? [{rsvpedAt: 'asc'}]
+					: []) as Record<string, Prisma.SortOrder>[]),
+			{rsvp: 'asc'},
+			{contact: {firstName: 'asc'}},
+			{contact: {lastName: 'asc'}},
 		],
 	})
 

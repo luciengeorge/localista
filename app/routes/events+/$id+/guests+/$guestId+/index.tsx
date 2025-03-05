@@ -1,7 +1,7 @@
 import {invariantResponse} from '@epic-web/invariant'
 // import {ReviewStatus} from '@prisma/client'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
-import {useLoaderData, useParams, useRouteError} from '@remix-run/react'
+import {useLoaderData, useParams} from '@remix-run/react'
 import {useQueryState} from 'nuqs'
 import {Error} from '~/components/error'
 import {GuestSheetInner} from '~/components/guests/guest-sheet/inner'
@@ -251,8 +251,6 @@ export default function GuestPane() {
 export function ErrorBoundary() {
 	const {id: eventId} = useParams()
 	const [query] = useQueryState('q')
-	const error = useRouteError()
-	console.error('Guest Pane Error: ', error)
 	return (
 		<Error statusCode={404}>
 			<Error.Title>Guest not found</Error.Title>

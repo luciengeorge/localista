@@ -44,12 +44,13 @@ export async function action({request}: ActionFunctionArgs) {
 		if (!enrichedData) throw new Error('Error enriching guest profile')
 
 		if (!enrichedData.person.email) {
-			const queryParams = new URLSearchParams({
+			const searchParams = new URLSearchParams({
 				firstName: enrichedData.person.first_name || '',
 				lastName: enrichedData.person.last_name || '',
 				title: enrichedData.person.title || '',
 				companyName: enrichedData.person.organization?.name || '',
 				companyPosition: enrichedData.person.title || '',
+				linkedinUrl: enrichedData.person.linkedin_url || '',
 				imageUrl: enrichedData.person.photo_url || '',
 			})
 
@@ -59,7 +60,7 @@ export async function action({request}: ActionFunctionArgs) {
 				toast: {
 					description: `No email found for this person. Please add manually.`,
 				},
-				redirectTo: `/events/${eventId}/guests/new?${queryParams.toString()}`,
+				redirectTo: `/events/${eventId}/guests/new?${searchParams.toString()}`,
 			})
 		}
 
