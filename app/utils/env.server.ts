@@ -48,6 +48,8 @@ export const schema = z.object({
 	GOOGLE_APPLICATION_CREDENTIALS: z.string(),
 	CLIENT_SECRET: z.string(),
 	APOLLO_API_KEY: z.string(),
+	HUBSPOT_CLIENT_SECRET: z.string(),
+	OAUTH_SIGNATURE: z.string(),
 })
 
 declare global {

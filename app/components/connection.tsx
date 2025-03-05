@@ -1,25 +1,17 @@
-import {CheckmarkBadge01Icon, type HugeiconsProps} from '@hugeicons/react'
-import {useLoaderData} from '@remix-run/react'
-import {useMemo} from 'react'
+import {CheckmarkBadge01Icon} from '@hugeicons/react'
+import {Await, useLoaderData} from '@remix-run/react'
+import pluralize from 'pluralize'
+import {Suspense, useMemo, useState} from 'react'
 import {useSpinDelay} from 'spin-delay'
-import {
-	AlertDialog,
-	AlertDialogAction,
-	AlertDialogCancel,
-	AlertDialogContent,
-	AlertDialogDescription,
-	AlertDialogFooter,
-	AlertDialogHeader,
-	AlertDialogTitle,
-	AlertDialogTrigger,
-} from '~/components/ui/alert-dialog'
 import {
 	icons,
 	type LoaderReturnType,
 	type loader as integrationsLoader,
 } from '~/routes/settings+/integrations'
-import {cn, useIsPending} from '~/utils/misc'
-import {Form} from './forms'
+import {useIsPending} from '~/utils/misc'
+import {ConfirmDeleteDialog} from './confirm_delete_dialog'
+import {ConnectHubspotMeetingForm} from './connect-hubspot-meeting-form'
+import {MeetingLink} from './meeting-link'
 import {
 	EMAIL_PROVIDER_NAME,
 	HUBSPOT_PROVIDER_NAME,
@@ -29,18 +21,29 @@ import {
 } from './provider_connection_form'
 import {Spinner} from './spinner'
 import {Button} from './ui/button'
-import {Card, CardContent, CardHeader} from './ui/card'
+import {Card, CardContent, CardFooter, CardHeader} from './ui/card'
+import {
+	ResponsiveSheet,
+	ResponsiveSheetContent,
+	ResponsiveSheetDescription,
+	ResponsiveSheetHeader,
+	ResponsiveSheetTitle,
+	ResponsiveSheetTrigger,
+} from './ui/responsive-sheet'
+import {ScrollArea} from './ui/scroll-area'
+import {Separator} from './ui/separator'
+import {Skeleton} from './ui/skeleton'
 export function Connection({
 	connection,
+	meetingLinks,
 }: {
 	connection: LoaderReturnType['connections'][number]
+	meetingLinks: LoaderReturnType['meetingLinks']
 }) {
 	const {isEmailAccountValid} = useLoaderData<typeof integrationsLoader>()
 	const providerName = ProviderNameSchema.parse(connection.providerName)
-	const Icon = icons[providerName] as React.ComponentType<
-		| React.SVGProps<SVGSVGElement>
-		| React.FC<Omit<HugeiconsProps, 'ref'> & React.RefAttributes<SVGSVGElement>>
-	>
+	const [open, setOpen] = useState(false)
+	const Icon = icons[providerName]
 
 	const isPending = useIsPending()
 	const isLoading = useSpinDelay(isPending)
@@ -52,87 +55,105 @@ export function Connection({
 	)
 
 	return (
-		<Card className="flex items-center justify-between">
-			<CardHeader>
-				<div className="flex items-center gap-3">
-					<div
-						className={cn({
-							'bg-red-500 rounded-full size-12 flex items-center justify-center':
-								connection.providerName === 'email',
-						})}
+		<Card>
+			<div className="flex items-center justify-between">
+				<CardHeader>
+					<div className="flex items-center gap-3">
+						<Icon className="size-12" />
+						<div>
+							<h3 className="text-lg font-semibold">
+								{connection.providerName}
+							</h3>
+							<p className="text-sm text-success flex items-center gap-1">
+								Connected
+								<CheckmarkBadge01Icon className="size-4 fill-success text-white" />
+							</p>
+						</div>
+					</div>
+				</CardHeader>
+				<CardContent className="flex flex-wrap items-center justify-end h-full !pt-2 sm:!pt-3 md:!pt-4 lg:!pt-6">
+					<ConfirmDeleteDialog
+						id={connection.providerName}
+						open={open}
+						setOpen={setOpen}
+						resource="connection"
+						path={
+							isProviderOauth
+								? `/api/oauth/${connection.providerName}?id=${connection.id}`
+								: `/auth/${connection.providerName}/delete`
+						}
+						action="disconnect"
+						title={`Are you sure you want to disconnect your ${connection.providerName} account?`}
+						description="This action is permanent and cannot be undone. you will lose all data associated with this account."
+					/>
+					<Button
+						type="button"
+						variant="link-destructive"
+						disabled={isPending}
+						onClick={() => setOpen(true)}
 					>
-						<Icon
-							className={cn(
-								connection.providerName === 'email'
-									? 'size-8 text-white'
-									: 'size-12',
-							)}
-							// @ts-expect-error
-							variant="solid"
+						Disconnect <Spinner active={isLoading} />
+					</Button>
+
+					{!isEmailAccountValid && providerName === EMAIL_PROVIDER_NAME ? (
+						<ProviderConnectionForm
+							providerName={providerName}
+							type="Reconnect"
 						/>
-					</div>
-					<div>
-						<h3 className="text-lg font-semibold">{connection.providerName}</h3>
-						<p className="text-sm text-emerald-600 flex items-center gap-1">
-							Connected
-							<CheckmarkBadge01Icon className="size-4 fill-emerald-600 text-white" />
-						</p>
-					</div>
-				</div>
-			</CardHeader>
-			<CardContent className="flex items-center justify-end h-full !p-2 sm:!p-6">
-				{isProviderOauth ? (
-					<AlertDialog>
-						<AlertDialogTrigger asChild>
-							<Button variant="link-destructive">
-								Disconnect <Spinner active={isLoading} />
-							</Button>
-						</AlertDialogTrigger>
-						<AlertDialogContent>
-							<AlertDialogHeader>
-								<AlertDialogTitle>Are you absolutely sure ?</AlertDialogTitle>
-								<AlertDialogDescription>
-									This action cannot be undone. you will logout all users
-									connected to the same client
-								</AlertDialogDescription>
-							</AlertDialogHeader>
-							<AlertDialogFooter>
-								<AlertDialogCancel>Cancel</AlertDialogCancel>
-								<Form
-									method="post"
-									action={`/api/oauth/${connection.providerName}?id=${connection.id}`}
-									className="flex items-center"
-								>
-									<AlertDialogAction type="submit" name="intent" value="delete">
-										Continue <Spinner active={isLoading} />
-									</AlertDialogAction>
-								</Form>
-							</AlertDialogFooter>
-						</AlertDialogContent>
-					</AlertDialog>
-				) : (
-					<>
-						{!isEmailAccountValid && providerName === EMAIL_PROVIDER_NAME ? (
-							<ProviderConnectionForm
-								providerName={providerName}
-								type="Reconnect"
-							/>
-						) : null}
-						<Form
-							method="POST"
-							action={`/auth/${connection.providerName}/delete`}
-						>
-							<Button
-								type="submit"
-								variant="link-destructive"
-								disabled={isPending}
+					) : null}
+				</CardContent>
+			</div>
+			{connection.providerName === HUBSPOT_PROVIDER_NAME ? (
+				<CardFooter className="!pt-0 flex-col gap-y-1 items-start">
+					<ResponsiveSheet>
+						<ResponsiveSheetTrigger>Add meeting links</ResponsiveSheetTrigger>
+						<Suspense>
+							<Await resolve={meetingLinks}>
+								{meetingLinks => (
+									<p className="text-xs text-muted-foreground">
+										{meetingLinks.length === 0
+											? 'No meeting links added'
+											: `${pluralize('meeting link', meetingLinks.length, true)} added`}
+									</p>
+								)}
+							</Await>
+						</Suspense>
+						<ResponsiveSheetContent>
+							<ResponsiveSheetHeader>
+								<ResponsiveSheetTitle>Add meeting links</ResponsiveSheetTitle>
+							</ResponsiveSheetHeader>
+							<ResponsiveSheetDescription>
+								Choose your meeting link from the list below. You can add
+								multiple meeting links to your account.
+							</ResponsiveSheetDescription>
+							<ConnectHubspotMeetingForm connectionId={connection.id} />
+							<Suspense
+								fallback={Array.from({length: 5}).map((_, index) => (
+									<Skeleton key={index} className="w-full h-16 mb-4" />
+								))}
 							>
-								Disconnect <Spinner active={isLoading} />
-							</Button>
-						</Form>
-					</>
-				)}
-			</CardContent>
+								<Await resolve={meetingLinks}>
+									{meetingLinks => (
+										<ScrollArea>
+											<div className="flex flex-col gap-y-4">
+												{meetingLinks.length > 0 ? (
+													<Separator className="mt-4 md:mt-0" />
+												) : null}
+												{meetingLinks.map(meetingLink => (
+													<MeetingLink
+														key={meetingLink.id}
+														meetingLink={meetingLink}
+													/>
+												))}
+											</div>
+										</ScrollArea>
+									)}
+								</Await>
+							</Suspense>
+						</ResponsiveSheetContent>
+					</ResponsiveSheet>
+				</CardFooter>
+			) : null}
 		</Card>
 	)
 }

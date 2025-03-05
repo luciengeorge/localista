@@ -55,8 +55,8 @@ import {type LoaderReturnType as LoaderReturnTypeGuest} from '~/routes/events+/$
 import {deleteCloudflareImageTask} from '~/tasks/delete_cloudflare_image_task'
 import {type JSON_SCHEMA as ExtractFieldsFromTextReturnSchema} from '~/utils/anthropic/requests/extract-fields-from-text.server'
 import {setAppsignalError} from '~/utils/appsignal.server'
+import {EmailSchema, NameSchema} from '~/utils/auth-schemas'
 import {requireUser} from '~/utils/auth.server'
-import {EmailSchema, NameSchema} from '~/utils/auth_schemas'
 import {uploadFromUrlToCloudflare} from '~/utils/cloudflare.server'
 import {
 	createToastHeaders,
@@ -609,7 +609,7 @@ export function ContactForm({
 			return ''
 
 		return `Sync with ${fetcherConnection.data.connection?.providerName}`
-	}, [fetcherConnection, client])
+	}, [fetcherConnection.data, client, contact?.crmId, contact?.crmProvider])
 
 	const populateFormFromMatches = useCallback(
 		(matches: ExtractFieldsMatch[]) => {

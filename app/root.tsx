@@ -50,6 +50,7 @@ import {getFontStyleTagContents} from './utils/fonts'
 
 export const PROD_DOMAIN = 'https://app.localista.ai'
 const BLOG_DOMAIN = 'https://localista.ai/blog'
+const HEALTHCHECK_PATH = '/api/healthcheck'
 
 export const links: LinksFunction = () => {
 	return [
@@ -130,7 +131,7 @@ export const meta: MetaFunction<typeof loader> = ({data}) => {
 		{
 			name: 'og:url',
 			property: 'og:url',
-			content: 'https://www.localista.ai',
+			content: PROD_DOMAIN,
 		},
 		{
 			name: 'twitter:card',
@@ -225,6 +226,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 		if (
 			!isPublicEventPage &&
 			subdomain !== 'app' &&
+			path !== HEALTHCHECK_PATH &&
 			process.env.NODE_ENV === 'production'
 		) {
 			if (subdomain === 'blog') {
@@ -291,13 +293,12 @@ export async function loader({request}: LoaderFunctionArgs) {
 			},
 		)
 	} catch (error) {
-		console.error('Invalid URL encountered:', request.url, error)
-
 		if (error instanceof TypeError) {
 			if (process.env.NODE_ENV === 'production') {
-				return redirect(PROD_DOMAIN)
+				throw redirect(PROD_DOMAIN)
 			}
-			return new Response(`Invalid URL format: ${error.message}`, {status: 400})
+			console.error('Invalid URL encountered:', request.url, error)
+			throw new Response(`Invalid URL format: ${error.message}`, {status: 400})
 		}
 		throw error
 	}

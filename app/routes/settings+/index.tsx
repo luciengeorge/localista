@@ -1,7 +1,7 @@
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {z} from 'zod'
-import {NameSchema} from '~/utils/auth_schemas'
+import {NameSchema} from '~/utils/auth-schemas'
 
 import {invariantResponse} from '@epic-web/invariant'
 import {

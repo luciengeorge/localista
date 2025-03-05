@@ -1,0 +1,48 @@
+import {invariantResponse} from '@epic-web/invariant'
+import {data, type ActionFunctionArgs} from '@remix-run/node'
+import {HUBSPOT_PROVIDER_NAME} from '~/components/provider_connection_form'
+import {requireUser} from '~/utils/auth.server'
+import {createToastHeaders} from '~/utils/cookies/toast.server'
+import {prisma} from '~/utils/db.server'
+import {validatePostRequest} from '~/utils/forms.server'
+
+export async function action({request, params}: ActionFunctionArgs) {
+	const {id: meetingLinkId} = params
+	invariantResponse(meetingLinkId, 'Bad request', {status: 400})
+
+	const {user, client} = await requireUser(request)
+	await validatePostRequest(request)
+
+	await prisma.meetingLink
+		.delete({
+			where: {
+				id: meetingLinkId,
+				userId: user.id,
+				connection: {
+					clientId: client.id,
+					providerName: HUBSPOT_PROVIDER_NAME,
+				},
+			},
+		})
+		.catch(async () => {
+			return data(
+				{status: 'error', message: 'Failed to remove meeting link'} as const,
+				{
+					headers: await createToastHeaders({
+						title: 'Failed to remove meeting link',
+						description:
+							'The meeting link has not been removed from your account',
+						status: 'error',
+					}),
+				},
+			)
+		})
+
+	return data({status: 'success'} as const, {
+		headers: await createToastHeaders({
+			title: 'Meeting link removed',
+			description: 'The meeting link has been removed from your account',
+			status: 'success',
+		}),
+	})
+}

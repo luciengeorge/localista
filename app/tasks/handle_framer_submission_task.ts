@@ -11,7 +11,7 @@ import {RegionEU, RegionUS, TrackClient} from 'customerio-node'
 import stringSimilarity from 'string-similarity'
 import {z} from 'zod'
 import {setAppsignalError} from '~/utils/appsignal.server'
-import {EmailSchema} from '~/utils/auth_schemas'
+import {EmailSchema} from '~/utils/auth-schemas'
 import {prisma} from '~/utils/db.server'
 import {castDate} from '~/utils/misc'
 

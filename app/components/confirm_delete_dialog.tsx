@@ -43,6 +43,7 @@ export function ConfirmDeleteDialog({
 		| 'template'
 		| 'client'
 		| 'guestView'
+		| 'connection'
 	action?: string
 	cancelText?: string
 	path?: string
@@ -98,13 +99,16 @@ export function ConfirmDeleteDialog({
 				<div className="sm:flex sm:items-start">
 					<div className="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left space-y-3">
 						<ResponsiveDialogHeader className="sm:flex sm:items-center">
-							<div className="mx-auto flex size-12 flex-shrink-0 items-center justify-center rounded-full bg-red-100 sm:mx-0">
+							<div className="mx-auto flex size-12 flex-shrink-0 items-center justify-center rounded-full bg-destructive/10 sm:mx-0">
 								<Alert01Icon
-									className="size-6 text-red-600"
+									className="size-6 text-destructive"
 									aria-hidden="true"
+									type="standard"
 								/>
 							</div>
-							<ResponsiveDialogTitle>{title}</ResponsiveDialogTitle>
+							<ResponsiveDialogTitle className="text-center">
+								{title}
+							</ResponsiveDialogTitle>
 						</ResponsiveDialogHeader>
 						<ResponsiveDialogDescription>
 							{description}
@@ -123,6 +127,8 @@ export function ConfirmDeleteDialog({
 						<Button
 							type={longPress ? 'button' : 'submit'}
 							variant="destructive"
+							name="intent"
+							value="delete"
 							onClick={() => {
 								if (longPress) return
 								setOpen(false)
