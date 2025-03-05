@@ -6,7 +6,7 @@ import {
 	TeacherIcon,
 	UserMultiple02Icon,
 } from '@hugeicons/react'
-import {ReviewStatus, Rsvp, WorkshopType} from '@prisma/client'
+import {EventType, ReviewStatus, Rsvp, WorkshopType} from '@prisma/client'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {useLoaderData} from '@remix-run/react'
 import {differenceInSeconds} from 'date-fns'
@@ -100,6 +100,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		},
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
+	const ownedEvent = event.type === EventType.OWNED
+	const thirdPartyEvent = event.type === EventType.THIRD_PARTY
 
 	const guests = (
 		await prisma.guest.findMany({
@@ -635,6 +637,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 
 	return {
 		event,
+		ownedEvent,
+		thirdPartyEvent,
 		isIpagClient,
 		guests,
 		medianTimeToRsvp,
@@ -708,6 +712,8 @@ function MetricsGroup({
 export default function Analytics() {
 	const {
 		event,
+		thirdPartyEvent,
+		ownedEvent,
 		isIpagClient,
 		guests,
 		medianTimeToRsvp,
@@ -741,203 +747,205 @@ export default function Analytics() {
 		<>
 			<div className="flex flex-col">
 				<H2 className="mb-1 sm:mb-3">Analytics</H2>
-				<div className="flex flex-col gap-y-6">
-					<MetricsGroup title="General" icon={ChartLineData01Icon}>
-						<NumericalMetricCard
-							title="Total RSVP'd Going"
-							value={rsvpedYesCount}
-							className="col-span-1"
-							infoText="Number of guests who RSVPd as Going"
-						/>
-
-						<NumericalMetricCard
-							title="Median time to RSVP"
-							value={
-								medianTimeToRsvp
-									? secondsToDhm(medianTimeToRsvp, true)
-									: undefined
-							}
-							className="col-span-1"
-							infoText="Median time taken by guests to RSVP after receiving the event invite"
-						/>
-
-						<NumericalMetricCard
-							title="Total Checked In"
-							value={totalGuestsAttended}
-							className="col-span-1"
-							infoText="Total number of guests + walk-ins that were checked in to the event"
-						/>
-
-						<NumericalMetricCard
-							title="No Shows"
-							value={`${noShowRate}%`}
-							secondaryValue={noShowNumber}
-							className="col-span-1"
-							infoText="Percentage + total number of guests who RSVPd as Going but did not check in to the event"
-						/>
-
-						<NumericalMetricCard
-							title="Total Walk-Ins"
-							value={totalWalkIns}
-							className="col-span-1"
-							infoText="Total number of walk-in guests that were not previously on the guestlist / had not RSVPd"
-						/>
-
-						<SearchableListDialog
-							title="Time spent by Guest"
-							description={`Median - ${secondsToDhm(medianTimeSpentAtEvent)}`}
-							open={guestTimeSpentDialogOpen}
-							setOpen={setGuestTimeSpentDialogOpen}
-							options={guests
-								.sort((a, b) => b.timeSpentAtEvent - a.timeSpentAtEvent)
-								.map(g => ({
-									value: `${g.contact.firstName} ${g.contact.lastName}`,
-									badge: {
-										label: secondsToDhm(g.timeSpentAtEvent),
-										className:
-											g.timeSpentAtEvent > medianTimeSpentAtEvent + 3600
-												? 'bg-green-200 text-green-800'
-												: g.timeSpentAtEvent <
-													  Math.max(900, medianTimeSpentAtEvent - 3600)
-													? 'bg-red-200 text-red-800'
-													: 'bg-gray-200 text-gray-800',
-									},
-									link: {
-										to: `/events/${event.id}/guests/${g.id}`,
-										newTab: true,
-									},
-								}))}
-							optionNoun="guest"
-						/>
-
-						<NumericalMetricCard
-							title="Median time spent"
-							value={secondsToDhm(medianTimeSpentAtEvent, true)}
-							className="col-span-1"
-							onViewMore={() => setGuestTimeSpentDialogOpen(true)}
-							viewMoreText="View by Guest"
-							infoText="Median time spent by guests at the event"
-						/>
-					</MetricsGroup>
-					<MetricsGroup title="Visits" icon={MentoringIcon}>
-						<div className="lg:col-span-2 grid grid-cols-1 lg:grid-cols-2 gap-4 lg:order-2">
+				{ownedEvent ? (
+					<div className="flex flex-col gap-y-6">
+						<MetricsGroup title="General" icon={ChartLineData01Icon}>
 							<NumericalMetricCard
-								title="Total visits run"
-								value={totalVisitSessions}
+								title="Total RSVP'd Going"
+								value={rsvpedYesCount}
 								className="col-span-1"
-								infoText="Total number of visits carried out by runners"
+								infoText="Number of guests who RSVPd as Going"
 							/>
 
 							<NumericalMetricCard
-								title="Guests that completed a visit"
-								value={`${attendedAndVisitedPercentage}%`}
-								secondaryValue={totalGuestsWithVisits}
+								title="Median time to RSVP"
+								value={
+									medianTimeToRsvp
+										? secondsToDhm(medianTimeToRsvp, true)
+										: undefined
+								}
 								className="col-span-1"
-								infoText="Percentage of checked-in + total number of guests who completed a visit"
+								infoText="Median time taken by guests to RSVP after receiving the event invite"
 							/>
 
 							<NumericalMetricCard
-								title="Median visit duration"
-								value={secondsToDhm(medianVisitSessionDuration, true)}
+								title="Total Checked In"
+								value={totalGuestsAttended}
 								className="col-span-1"
-								infoText="Median duration of visits carried out by runners"
-							/>
-						</div>
-
-						{isIpagClient ? (
-							<PieChartCard
-								title="Visits by Formation Souhaitées"
-								data={visitsByFormationSouhaitee}
-								countName="Visit"
-								className="col-span-1 lg:col-span-2"
-							/>
-						) : null}
-						<BarChartCard
-							title="Best Performing Runners"
-							data={visitsChartData}
-							nameKey="title"
-							countName="Total guests shown"
-							className="lg:order-3 col-span-1 md:col-span-3 lg:col-span-4"
-						/>
-					</MetricsGroup>
-					<MetricsGroup title="Workshops" icon={TeacherIcon}>
-						<div className="lg:col-span-2 grid grid-cols-1 lg:grid-cols-2 gap-4 lg:order-2">
-							<NumericalMetricCard
-								title="Total workshops run"
-								value={totalWorkshopSessions}
-								className="col-span-1"
-								infoText="Total number of workshops that were run"
+								infoText="Total number of guests + walk-ins that were checked in to the event"
 							/>
 
 							<NumericalMetricCard
-								title="Median workshops duration"
-								value={secondsToDhm(medianWorkshopSessionDuration, true)}
+								title="No Shows"
+								value={`${noShowRate}%`}
+								secondaryValue={noShowNumber}
 								className="col-span-1"
-								infoText="Median duration of workshops that were run"
+								infoText="Percentage + total number of guests who RSVPd as Going but did not check in to the event"
 							/>
 
 							<NumericalMetricCard
-								title="Guests that attended a workshop"
-								value={`${attendedAndWorkshopPercentage}%`}
-								secondaryValue={totalGuestsWithWorkshop}
+								title="Total Walk-Ins"
+								value={totalWalkIns}
 								className="col-span-1"
-								infoText="Percentage of checked-in + total number of guests who attended a workshop"
-							/>
-						</div>
-
-						<PieChartCard
-							title="Multiple Workshops"
-							description="Guests that attended more than 1 workshop"
-							data={workshopAttendancesCombinations}
-							nameKey="workshopCombo"
-							countName="Guest"
-							className="col-span-1 lg:col-span-2"
-						/>
-
-						<BarChartCard
-							title="Best Performing Workshops"
-							data={workshopsChartData}
-							nameKey="title"
-							countName="Total Attendance"
-							className="lg:order-3 col-span-1 md:col-span-3 lg:col-span-4"
-						/>
-					</MetricsGroup>
-
-					{isIpagClient ? (
-						<MetricsGroup title="Guests" icon={UserMultiple02Icon}>
-							<PieChartCard
-								title="Guests by Origine Type"
-								data={guestsByOrigineType}
-								nameKey="type"
-								countName="Guest"
-								className="col-span-1 md:col-span-2 lg:col-span-3 xl:col-span-2"
-							/>
-							<PieChartCard
-								title="Guests by Département"
-								data={guestsByDepartement}
-								nameKey="departement"
-								countName="Guest"
-								className="col-span-1 md:col-span-2 lg:col-span-3 xl:col-span-2"
+								infoText="Total number of walk-in guests that were not previously on the guestlist / had not RSVPd"
 							/>
 
-							<BarChartCard
-								title="Formation Souhaitées"
-								data={formationSouhaiteeData}
-								countKey="total"
-								countName="Total"
-								className="col-span-1 md:col-span-2 lg:col-span-3 xl:col-span-4"
+							<SearchableListDialog
+								title="Time spent by Guest"
+								description={`Median - ${secondsToDhm(medianTimeSpentAtEvent)}`}
+								open={guestTimeSpentDialogOpen}
+								setOpen={setGuestTimeSpentDialogOpen}
+								options={guests
+									.sort((a, b) => b.timeSpentAtEvent - a.timeSpentAtEvent)
+									.map(g => ({
+										value: `${g.contact.firstName} ${g.contact.lastName}`,
+										badge: {
+											label: secondsToDhm(g.timeSpentAtEvent),
+											className:
+												g.timeSpentAtEvent > medianTimeSpentAtEvent + 3600
+													? 'bg-green-200 text-green-800'
+													: g.timeSpentAtEvent <
+														  Math.max(900, medianTimeSpentAtEvent - 3600)
+														? 'bg-red-200 text-red-800'
+														: 'bg-gray-200 text-gray-800',
+										},
+										link: {
+											to: `/events/${event.id}/guests/${g.id}`,
+											newTab: true,
+										},
+									}))}
+								optionNoun="guest"
 							/>
 
-							<BarChartCard
-								title="Niveau d'étude"
-								data={niveauDetudesData}
-								countKey="total"
-								countName="Total"
-								className="col-span-1 md:col-span-2 lg:col-span-3 xl:col-span-4"
+							<NumericalMetricCard
+								title="Median time spent"
+								value={secondsToDhm(medianTimeSpentAtEvent, true)}
+								className="col-span-1"
+								onViewMore={() => setGuestTimeSpentDialogOpen(true)}
+								viewMoreText="View by Guest"
+								infoText="Median time spent by guests at the event"
 							/>
 						</MetricsGroup>
-					) : null}
-				</div>
+						<MetricsGroup title="Visits" icon={MentoringIcon}>
+							<div className="lg:col-span-2 grid grid-cols-1 lg:grid-cols-2 gap-4 lg:order-2">
+								<NumericalMetricCard
+									title="Total visits run"
+									value={totalVisitSessions}
+									className="col-span-1"
+									infoText="Total number of visits carried out by runners"
+								/>
+
+								<NumericalMetricCard
+									title="Guests that completed a visit"
+									value={`${attendedAndVisitedPercentage}%`}
+									secondaryValue={totalGuestsWithVisits}
+									className="col-span-1"
+									infoText="Percentage of checked-in + total number of guests who completed a visit"
+								/>
+
+								<NumericalMetricCard
+									title="Median visit duration"
+									value={secondsToDhm(medianVisitSessionDuration, true)}
+									className="col-span-1"
+									infoText="Median duration of visits carried out by runners"
+								/>
+							</div>
+
+							{isIpagClient ? (
+								<PieChartCard
+									title="Visits by Formation Souhaitées"
+									data={visitsByFormationSouhaitee}
+									countName="Visit"
+									className="col-span-1 lg:col-span-2"
+								/>
+							) : null}
+							<BarChartCard
+								title="Best Performing Runners"
+								data={visitsChartData}
+								nameKey="title"
+								countName="Total guests shown"
+								className="lg:order-3 col-span-1 md:col-span-3 lg:col-span-4"
+							/>
+						</MetricsGroup>
+						<MetricsGroup title="Workshops" icon={TeacherIcon}>
+							<div className="lg:col-span-2 grid grid-cols-1 lg:grid-cols-2 gap-4 lg:order-2">
+								<NumericalMetricCard
+									title="Total workshops run"
+									value={totalWorkshopSessions}
+									className="col-span-1"
+									infoText="Total number of workshops that were run"
+								/>
+
+								<NumericalMetricCard
+									title="Median workshops duration"
+									value={secondsToDhm(medianWorkshopSessionDuration, true)}
+									className="col-span-1"
+									infoText="Median duration of workshops that were run"
+								/>
+
+								<NumericalMetricCard
+									title="Guests that attended a workshop"
+									value={`${attendedAndWorkshopPercentage}%`}
+									secondaryValue={totalGuestsWithWorkshop}
+									className="col-span-1"
+									infoText="Percentage of checked-in + total number of guests who attended a workshop"
+								/>
+							</div>
+
+							<PieChartCard
+								title="Multiple Workshops"
+								description="Guests that attended more than 1 workshop"
+								data={workshopAttendancesCombinations}
+								nameKey="workshopCombo"
+								countName="Guest"
+								className="col-span-1 lg:col-span-2"
+							/>
+
+							<BarChartCard
+								title="Best Performing Workshops"
+								data={workshopsChartData}
+								nameKey="title"
+								countName="Total Attendance"
+								className="lg:order-3 col-span-1 md:col-span-3 lg:col-span-4"
+							/>
+						</MetricsGroup>
+
+						{isIpagClient ? (
+							<MetricsGroup title="Guests" icon={UserMultiple02Icon}>
+								<PieChartCard
+									title="Guests by Origine Type"
+									data={guestsByOrigineType}
+									nameKey="type"
+									countName="Guest"
+									className="col-span-1 md:col-span-2 lg:col-span-3 xl:col-span-2"
+								/>
+								<PieChartCard
+									title="Guests by Département"
+									data={guestsByDepartement}
+									nameKey="departement"
+									countName="Guest"
+									className="col-span-1 md:col-span-2 lg:col-span-3 xl:col-span-2"
+								/>
+
+								<BarChartCard
+									title="Formation Souhaitées"
+									data={formationSouhaiteeData}
+									countKey="total"
+									countName="Total"
+									className="col-span-1 md:col-span-2 lg:col-span-3 xl:col-span-4"
+								/>
+
+								<BarChartCard
+									title="Niveau d'étude"
+									data={niveauDetudesData}
+									countKey="total"
+									countName="Total"
+									className="col-span-1 md:col-span-2 lg:col-span-3 xl:col-span-4"
+								/>
+							</MetricsGroup>
+						) : null}
+					</div>
+				) : null}
 			</div>
 
 			<EventFloatingMenu
