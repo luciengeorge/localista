@@ -51,8 +51,10 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 
 		for (const [key, value] of url.searchParams.entries()) {
 			if (value.match(/^\d+$/)) {
-				queryParams.set(key, parseInt(value))
-				continue
+				if (key !== 'listId') {
+					queryParams.set(key, parseInt(value))
+					continue
+				}
 			}
 
 			queryParams.set(key, value)

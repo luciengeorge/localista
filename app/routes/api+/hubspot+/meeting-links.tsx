@@ -159,8 +159,23 @@ export async function action({request}: ActionFunctionArgs) {
 
 	const {meetingLink, connection, event} = submission.value
 
-	await prisma.meetingLink.create({
-		data: {
+	await prisma.meetingLink.upsert({
+		where: {
+			providerId: meetingLink.id,
+			connectionId: connection.id,
+		},
+		update: {
+			userId: user.id,
+			providerId: meetingLink.id,
+			eventId: event.id,
+			slug: meetingLink.slug,
+			name: meetingLink.name,
+			link: meetingLink.link,
+			type: meetingLink.type,
+			organizerUserId: meetingLink.organizerUserId,
+			connectionId: connection.id,
+		},
+		create: {
 			userId: user.id,
 			providerId: meetingLink.id,
 			eventId: event.id,

@@ -142,9 +142,25 @@ export class HubspotClient {
 	 * Get all meeting links
 	 * @returns The meeting links
 	 */
-	async getMeetingLinks() {
+	async getMeetingLinks(
+		{
+			after,
+			meetings,
+		}: {
+			after: string | null
+			meetings: z.infer<
+				typeof HubspotReadMeetingLinksResponseSchema
+			>['result']['results']
+		} = {after: null, meetings: []},
+	): Promise<
+		z.infer<typeof HubspotReadMeetingLinksResponseSchema>['result']['results']
+	> {
 		try {
-			const path = '/scheduler/v3/meetings/meeting-links'
+			const searchParams = new URLSearchParams()
+			if (after) {
+				searchParams.append('after', after)
+			}
+			const path = `/scheduler/v3/meetings/meeting-links?${searchParams.toString()}`
 			const response = await unified.passthrough.listPassthroughs({
 				connectionId: this.connectionId,
 				path,
@@ -155,7 +171,13 @@ export class HubspotClient {
 			}
 
 			const data = HubspotReadMeetingLinksResponseSchema.parse(response)
-			return data.result.results
+			if (data.result.paging?.next?.after) {
+				return await this.getMeetingLinks({
+					after: data.result.paging.next.after,
+					meetings: [...meetings, ...data.result.results],
+				})
+			}
+			return [...meetings, ...data.result.results]
 		} catch (error) {
 			console.error('getMeetingLinks', error)
 			sendAppsignalError(error, {

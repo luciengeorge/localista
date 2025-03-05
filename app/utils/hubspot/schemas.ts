@@ -152,6 +152,14 @@ export const HubspotReadMeetingLinksResponseSchema = z.object({
 	result: z.object({
 		total: z.number(),
 		results: z.array(HubspotMeetingLinkSchema),
+		paging: z
+			.object({
+				next: z.object({
+					after: z.string(),
+					link: z.string(),
+				}),
+			})
+			.optional(),
 	}),
 })
 
