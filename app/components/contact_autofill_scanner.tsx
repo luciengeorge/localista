@@ -39,7 +39,7 @@ export function ContactAutofillScanner({
 					}
 				}
 				rej('Something went wrong, please try again')
-			}).catch()
+			})
 			try {
 				await extractPromise
 			} catch (error) {

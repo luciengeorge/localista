@@ -60,7 +60,6 @@
     "@maily-to/core": "^0.1.1",
     "@maily-to/render": "^0.1.1",
     "@mapbox/search-js-react": "^1.0.0-beta.21",
-    "@mendable/firecrawl-js": "^1.19.0",
     "@neondatabase/serverless": "^0.9.5",
     "@paralleldrive/cuid2": "^2.2.2",
     "@prisma/adapter-neon": "^6.0.1",
