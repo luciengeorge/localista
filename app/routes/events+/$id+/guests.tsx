@@ -568,7 +568,7 @@ function GuestsInner({
 					>
 						<Await resolve={meetings}>
 							{meetings =>
-								meetings.map(meeting => (
+								meetings?.map(meeting => (
 									<Meeting
 										key={meeting.id}
 										meeting={meeting}
