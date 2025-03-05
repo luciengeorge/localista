@@ -326,20 +326,18 @@ export const action = serverOnly$(async function ({
 		if (imageUrl) {
 			const result = await uploadFromUrlToCloudflare(imageUrl)
 
-			if (!result.success || !result.data.result) {
-				throw new Error('Error uploading image to cloudflare')
-			}
-
-			const {id, uploaded, variants, filename, requireSignedURLs} =
-				result.data.result
-			prismaImageData = {
-				filename,
-				cloudflareId: id,
-				uploadedAt: uploaded ? new Date(uploaded) : new Date(),
-				requiredSignedURLs: requireSignedURLs ?? false,
-				variants: {
-					create: variants?.map(variant => ({url: variant})) ?? [],
-				},
+			if (result.success && result.data.result) {
+				const {id, uploaded, variants, filename, requireSignedURLs} =
+					result.data.result
+				prismaImageData = {
+					filename,
+					cloudflareId: id,
+					uploadedAt: uploaded ? new Date(uploaded) : new Date(),
+					requiredSignedURLs: requireSignedURLs ?? false,
+					variants: {
+						create: variants?.map(variant => ({url: variant})) ?? [],
+					},
+				}
 			}
 		}
 
