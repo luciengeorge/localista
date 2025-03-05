@@ -53,7 +53,6 @@ import {ScanIcon} from '~/components/icons/scan_icon'
 import {Meeting} from '~/components/meeting'
 import {
 	HUBSPOT_PROVIDER_NAME,
-	SALESFORCE_PROVIDER_NAME,
 } from '~/components/provider_connection_form'
 import {SearchForm} from '~/components/search_form'
 import {
@@ -89,6 +88,7 @@ import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
 import {useIsMobile} from '~/hooks/use-mobile'
 import {type action as columnsAction} from '~/routes/api+/events+/$id+/guests+/guestlistFields'
 import {type action as checkInAction} from '~/routes/api+/guests+/check-in'
+import {oauthConnectionState} from '~/routes/api+/oauth+/connection'
 import {ContactForm} from '~/routes/contacts+/__contact_form'
 import {upsertCommunicationTask} from '~/tasks/upsert_communication_task'
 import {setAppsignalError} from '~/utils/appsignal.server'
@@ -184,6 +184,7 @@ export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 
 export async function loader({request, params}: LoaderFunctionArgs) {
 	const {user, client} = await requireUser(request)
+	const connectionState = await oauthConnectionState(client.id);
 	const eventId = params.id
 	invariantResponse(eventId, 'No event id provided', {status: 400})
 	const url = new URL(request.url)
@@ -218,17 +219,11 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	) {
 		throw redirect(`/events/${eventId}/guests?tab=invited`)
 	}
-	const connections = await prisma.connection.findFirst({
-		where: {
-			clientId: client.id,
-			providerName: {
-				in: [SALESFORCE_PROVIDER_NAME, HUBSPOT_PROVIDER_NAME],
-			},
-		},
-	})
+	let meetings;
 
-	const meetings =
-		connections?.providerName === HUBSPOT_PROVIDER_NAME
+	if (connectionState.status === 'success') {
+		meetings =
+			connectionState.connection?.providerName === HUBSPOT_PROVIDER_NAME
 			? prisma.meeting
 					.findMany({
 						where: {
@@ -282,6 +277,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 					})
 					.then(res => res)
 			: Promise.resolve([])
+	}
+
 	const preBookedMeetingCount = prisma.meeting
 		.count({
 			where: {
@@ -358,7 +355,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			]
 
 	return {
-		connections,
+		connections: connectionState.status === 'success' ? connectionState.connection : undefined,
 		userId: user.id,
 		eventId: event.id,
 		guests,
