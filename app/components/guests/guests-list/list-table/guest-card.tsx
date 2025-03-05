@@ -78,7 +78,7 @@ export function GuestCard({
 					<div>
 						<p className="text-lg text-foreground">{`${guest.contact.firstName} ${guest.contact.lastName}`}</p>
 						{guest.contact.companyName ? (
-							<p className={'flex items-center gap-x-2 text-sm font-medium'}>
+							<p className="flex items-center gap-x-2 text-sm font-medium text-foreground/90">
 								<CorporateIcon className="size-4" strokeWidth={2} />
 								<span className="text-inherit">
 									{guest.contact.companyName}
