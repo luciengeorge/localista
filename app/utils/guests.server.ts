@@ -169,21 +169,14 @@ export async function getGuests({
 			},
 		},
 		orderBy: [
-			tab === TabsSchema.Values.recentlyScanned ? {scannedAt: 'desc'} : {},
-			tab === TabsSchema.Values.waitlist ? {rsvpedAt: 'asc'} : {},
-			{
-				rsvp: 'asc',
-			},
-			{
-				contact: {
-					firstName: 'asc',
-				},
-			},
-			{
-				contact: {
-					lastName: 'asc',
-				},
-			},
+			...((tab === TabsSchema.Values.recentlyScanned
+				? [{scannedAt: 'asc'}, {createdAt: 'asc'}]
+				: tab === TabsSchema.Values.waitlist
+					? [{rsvpedAt: 'asc'}]
+					: []) as Record<string, Prisma.SortOrder>[]),
+			{rsvp: 'asc'},
+			{contact: {firstName: 'asc'}},
+			{contact: {lastName: 'asc'}},
 		],
 	})
 
