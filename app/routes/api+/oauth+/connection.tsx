@@ -13,13 +13,13 @@ import {unified} from '~/utils/unified.server'
 export async function oauthConnectionState(clientId: string) {
 	try {
 		const connection = await prisma.connection.findFirst({
-				where: {
-					clientId: clientId,
-					providerName: {
-						in: [SALESFORCE_PROVIDER_NAME, HUBSPOT_PROVIDER_NAME],
-					},
+			where: {
+				clientId: clientId,
+				providerName: {
+					in: [SALESFORCE_PROVIDER_NAME, HUBSPOT_PROVIDER_NAME],
 				},
-			})
+			},
+		})
 
 		if (!connection)
 			return {status: 'error', code: 401, message: 'Unauthorized'}
@@ -36,31 +36,31 @@ export async function oauthConnectionState(clientId: string) {
 				unifiedErrorObject.statusCode === 401
 			) {
 				return {
-						code: unifiedErrorObject.statusCode,
-						message: unifiedErrorObject.message,
-						status: 'error',
-					} as const
-			}
-
-			unifiedErrorObject.statusCode >= 500 && sendAppsignalError(error)
-			return {
 					code: unifiedErrorObject.statusCode,
 					message: unifiedErrorObject.message,
 					status: 'error',
 				} as const
+			}
+
+			unifiedErrorObject.statusCode >= 500 && sendAppsignalError(error)
+			return {
+				code: unifiedErrorObject.statusCode,
+				message: unifiedErrorObject.message,
+				status: 'error',
+			} as const
 		}
 
 		sendAppsignalError(error)
 		return {
-				status: 'error',
-				code: 500,
-				message:
-					process.env.NODE_ENV === 'development' &&
-					(error instanceof Error ||
-						error instanceof PrismaClientKnownRequestError)
-						? error.message
-						: 'Something went wrong while fetching data from your CRM. Please try again or contact us',
-			} as const
+			status: 'error',
+			code: 500,
+			message:
+				process.env.NODE_ENV === 'development' &&
+				(error instanceof Error ||
+					error instanceof PrismaClientKnownRequestError)
+					? error.message
+					: 'Something went wrong while fetching data from your CRM. Please try again or contact us',
+		} as const
 	}
 }
 
@@ -69,8 +69,8 @@ export async function loader({request}: LoaderFunctionArgs) {
 	const connectionState = await oauthConnectionState(client.id)
 
 	if (connectionState.status === 'error') {
-		return data(connectionState, {status: connectionState.code});
+		return data(connectionState, {status: connectionState.code})
 	}
 
-	return connectionState;
+	return connectionState
 }

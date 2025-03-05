@@ -51,9 +51,7 @@ import {GuestsTable} from '~/components/guests/guests-list/list-table/guests-tab
 import {PlusIcon} from '~/components/icons/plus_icon'
 import {ScanIcon} from '~/components/icons/scan_icon'
 import {Meeting} from '~/components/meeting'
-import {
-	HUBSPOT_PROVIDER_NAME,
-} from '~/components/provider_connection_form'
+import {HUBSPOT_PROVIDER_NAME} from '~/components/provider_connection_form'
 import {SearchForm} from '~/components/search_form'
 import {
 	Accordion,
@@ -184,7 +182,7 @@ export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 
 export async function loader({request, params}: LoaderFunctionArgs) {
 	const {user, client} = await requireUser(request)
-	const connectionState = await oauthConnectionState(client.id);
+	const connectionState = await oauthConnectionState(client.id)
 	const eventId = params.id
 	invariantResponse(eventId, 'No event id provided', {status: 400})
 	const url = new URL(request.url)
@@ -219,49 +217,50 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	) {
 		throw redirect(`/events/${eventId}/guests?tab=invited`)
 	}
-	let meetings;
+	let meetings
 
 	if (connectionState.status === 'success') {
 		meetings =
 			connectionState.connection?.providerName === HUBSPOT_PROVIDER_NAME
-			? prisma.meeting
-					.findMany({
-						where: {
-							meetingLink: {
-								eventId: event.id,
-								userId: user.id,
+				? prisma.meeting
+						.findMany({
+							where: {
+								meetingLink: {
+									eventId: event.id,
+									userId: user.id,
+								},
 							},
-						},
-						select: {
-							id: true,
-							title: true,
-							startTime: true,
-							endTime: true,
-							timezone: true,
-							outcome: true,
-							location: true,
-							meetingParticipants: {
-								select: {
-									contact: {
-										select: {
-											id: true,
-											firstName: true,
-											lastName: true,
-											companyName: true,
-											guests: {
-												select: {
-													id: true,
+							select: {
+								id: true,
+								title: true,
+								startTime: true,
+								endTime: true,
+								timezone: true,
+								outcome: true,
+								location: true,
+								meetingParticipants: {
+									select: {
+										contact: {
+											select: {
+												id: true,
+												firstName: true,
+												lastName: true,
+												companyName: true,
+												guests: {
+													select: {
+														id: true,
+													},
+													where: {
+														eventId: event.id,
+													},
 												},
-												where: {
-													eventId: event.id,
-												},
-											},
-											image: {
-												select: {
-													id: true,
-													variants: {
-														select: {
-															url: true,
+												image: {
+													select: {
+														id: true,
+														variants: {
+															select: {
+																url: true,
+															},
 														},
 													},
 												},
@@ -270,13 +269,12 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 									},
 								},
 							},
-						},
-						orderBy: {
-							startTime: 'asc',
-						},
-					})
-					.then(res => res)
-			: Promise.resolve([])
+							orderBy: {
+								startTime: 'asc',
+							},
+						})
+						.then(res => res)
+				: Promise.resolve([])
 	}
 
 	const preBookedMeetingCount = prisma.meeting
@@ -355,7 +353,10 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			]
 
 	return {
-		connections: connectionState.status === 'success' ? connectionState.connection : undefined,
+		connections:
+			connectionState.status === 'success'
+				? connectionState.connection
+				: undefined,
 		userId: user.id,
 		eventId: event.id,
 		guests,
