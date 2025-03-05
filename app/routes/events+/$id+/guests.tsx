@@ -5,7 +5,7 @@ import {
 	CursorInWindowIcon,
 	Download04Icon,
 	File02Icon,
-	HugeiconsProps,
+	type HugeiconsProps,
 	QrCodeIcon,
 	ViewIcon,
 	ViewOffIcon,
@@ -26,7 +26,6 @@ import {
 	useLoaderData,
 	useLocation,
 	useNavigate,
-	useNavigation,
 } from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import intelTelInputStylesheet from 'intl-tel-input/build/css/intlTelInput.css?url'
@@ -57,7 +56,6 @@ import {
 	SALESFORCE_PROVIDER_NAME,
 } from '~/components/provider_connection_form'
 import {SearchForm} from '~/components/search_form'
-import {Spinner} from '~/components/spinner'
 import {
 	Accordion,
 	AccordionContent,
@@ -560,10 +558,6 @@ function GuestsInner({
 	setSelectedGuestIds: React.Dispatch<React.SetStateAction<string[]>>
 }) {
 	const {guests, client, event, user, meetings} = loaderData
-
-	const navigation = useNavigation()
-	const loading = navigation.state === 'loading'
-
 	const isMobile = useIsMobile()
 
 	return (
@@ -597,24 +591,15 @@ function GuestsInner({
 						/>
 					) : (
 						<ScrollArea viewPortClassName={cn({'max-h-[400px]': isMobile})}>
-							{loading ? (
-								<div className="w-full h-[300px] relative flex items-center justify-center">
-									<Spinner
-										className="size-12 text-muted-foreground"
-										active={true}
+							<div className="relative !grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+								{guests.map(guest => (
+									<GuestCard
+										key={`guest-card-${guest.id}`}
+										guest={guest}
+										waitlistEnabled={!!event.waitlistEnabledAt}
 									/>
-								</div>
-							) : (
-								<div className="relative !grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-									{guests.map(guest => (
-										<GuestCard
-											key={`guest-card-${guest.id}`}
-											guest={guest}
-											waitlistEnabled={!!event.waitlistEnabledAt}
-										/>
-									))}
-								</div>
-							)}
+								))}
+							</div>
 						</ScrollArea>
 					)}
 				</>
