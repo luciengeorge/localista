@@ -5,7 +5,7 @@ import {Form, useNavigate} from '@remix-run/react'
 import {useQueryState} from 'nuqs'
 import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
-import {useIsPending} from '~/utils/misc'
+import {cn, useIsPending} from '~/utils/misc'
 import {Field} from './forms'
 import {Spinner} from './spinner'
 
@@ -16,9 +16,11 @@ const SearchFormSchema = z.object({
 export function SearchForm({
 	placeholder,
 	showClearButton = true,
+	className,
 }: {
 	placeholder?: string
 	showClearButton?: boolean
+	className?: string
 }) {
 	const navigate = useNavigate()
 	const [q, setQ] = useQueryState('q')
@@ -51,7 +53,10 @@ export function SearchForm({
 	return (
 		<Form
 			method="GET"
-			className="flex w-full flex-wrap items-center justify-center gap-2"
+			className={cn(
+				'flex w-full flex-wrap items-center justify-center gap-2',
+				className,
+			)}
 			{...getFormProps(form)}
 		>
 			<div className="w-full relative">
