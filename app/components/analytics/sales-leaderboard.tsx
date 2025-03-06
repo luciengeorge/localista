@@ -1,8 +1,14 @@
-import {UserIcon} from '@hugeicons/react'
-import {ArrowUpDown, Rocket, Search} from 'lucide-react'
+import {InformationCircleIcon} from '@hugeicons/react'
+import {ArrowDown, ArrowUp, Rocket, Search} from 'lucide-react'
 import {useMemo, useState} from 'react'
 import {Button} from '~/components/ui/button'
-import {Card, CardContent, CardHeader, CardTitle} from '~/components/ui/card'
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+} from '~/components/ui/card'
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -10,7 +16,10 @@ import {
 	DropdownMenuTrigger,
 } from '~/components/ui/dropdown-menu'
 import {Input} from '~/components/ui/input'
-import {cn} from '~/utils/misc'
+import {cn, getOrdinalSuffix} from '~/utils/misc'
+import {Avatar, AvatarFallback, AvatarImage} from '../ui/avatar'
+import {ScrollArea} from '../ui/scroll-area'
+import {Tooltip, TooltipContent, TooltipTrigger} from '../ui/tooltip'
 
 export type SalespersonLeaderboardData = {
 	userId: string
@@ -33,46 +42,75 @@ export default function SalesLeaderboard({
 	const [sortBy, setSortBy] = useState<'score' | 'leads' | 'meetings'>('score')
 	const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc')
 
+	const leadCaptureScore = 1
+	const meetingBookedScore = 2
+
 	const sortedSalesPeople = useMemo(() => {
-		return salesPeople
+		const sortedDesc = salesPeople
 			.map(person => ({
 				...person,
-				totalScore: person.leadsCaptured + person.meetingsBooked,
+				totalScore:
+					person.leadsCaptured * leadCaptureScore +
+					person.meetingsBooked * meetingBookedScore,
 			}))
-			.filter(person =>
-				person.name.toLowerCase().includes(searchQuery.toLowerCase()),
-			)
 			.sort((a, b) => {
 				let comparison = 0
 
 				if (sortBy === 'score') {
-					comparison = a.totalScore - b.totalScore
+					comparison = b.totalScore - a.totalScore
 				} else if (sortBy === 'leads') {
-					comparison = a.leadsCaptured - b.leadsCaptured
+					comparison = b.leadsCaptured - a.leadsCaptured
 				} else if (sortBy === 'meetings') {
-					comparison = a.meetingsBooked - b.meetingsBooked
+					comparison = b.meetingsBooked - a.meetingsBooked
 				} else if (sortBy === 'name') {
-					comparison = a.name.localeCompare(b.name)
+					comparison = b.name.localeCompare(a.name)
 				}
 
-				return sortOrder === 'desc' ? -comparison : comparison
+				return comparison
 			})
+			.map((person, index) => ({
+				...person,
+				rank: index + 1,
+				rankString: getOrdinalSuffix(index + 1),
+			}))
+			.filter(person =>
+				person.name.toLowerCase().includes(searchQuery.toLowerCase()),
+			)
+
+		if (sortOrder === 'asc') {
+			return sortedDesc.reverse()
+		}
+
+		return sortedDesc
 	}, [salesPeople, searchQuery, sortBy, sortOrder])
 
-	function getRankIcon(index: number) {
-		if (index < 2) return <Rocket className="h-5 w-5 text-orange-500" />
-		return <UserIcon className="size-5 text-orange-500" />
+	function getRankIcon(rank: number) {
+		if (rank <= 3)
+			return (
+				<Rocket
+					className={cn(
+						'size-full',
+						rank === 1
+							? 'text-gold/50'
+							: rank === 2
+								? 'text-silver/50'
+								: 'text-bronze/50',
+					)}
+				/>
+			)
+		return null
 	}
 
 	return (
 		<Card className={cn('bg-white', className)}>
 			<CardHeader>
 				<CardTitle className="text-2xl font-bold">Sales Leaderboard</CardTitle>
+				<CardDescription>See sales performance by person</CardDescription>
 				<div className="flex flex-col sm:flex-row gap-4 mt-4">
 					<div className="relative flex-1">
-						<Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+						<Search className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
 						<Input
-							placeholder="Search salespeople..."
+							placeholder="Search salespeople"
 							className="pl-8"
 							value={searchQuery}
 							onChange={e => setSearchQuery(e.target.value)}
@@ -82,7 +120,11 @@ export default function SalesLeaderboard({
 						<DropdownMenuTrigger asChild>
 							<Button variant="default" className="w-full sm:w-auto">
 								Sort by: {sortBy.charAt(0).toUpperCase() + sortBy.slice(1)}
-								<ArrowUpDown className="ml-2 h-4 w-4" />
+								{sortOrder === 'asc' ? (
+									<ArrowUp className="ml-2 size-4" />
+								) : (
+									<ArrowDown className="ml-2 size-4" />
+								)}
 							</Button>
 						</DropdownMenuTrigger>
 						<DropdownMenuContent align="end">
@@ -92,7 +134,7 @@ export default function SalesLeaderboard({
 									setSortOrder('desc')
 								}}
 							>
-								Total Score (Highest first)
+								Total Score (Descending)
 							</DropdownMenuItem>
 							<DropdownMenuItem
 								onClick={() => {
@@ -100,7 +142,7 @@ export default function SalesLeaderboard({
 									setSortOrder('asc')
 								}}
 							>
-								Total Score (Lowest first)
+								Total Score (Ascending)
 							</DropdownMenuItem>
 							<DropdownMenuItem
 								onClick={() => {
@@ -108,7 +150,7 @@ export default function SalesLeaderboard({
 									setSortOrder('desc')
 								}}
 							>
-								Leads (Highest first)
+								Leads (Descending)
 							</DropdownMenuItem>
 							<DropdownMenuItem
 								onClick={() => {
@@ -116,7 +158,7 @@ export default function SalesLeaderboard({
 									setSortOrder('desc')
 								}}
 							>
-								Meetings (Highest first)
+								Meetings (Descending)
 							</DropdownMenuItem>
 						</DropdownMenuContent>
 					</DropdownMenu>
@@ -129,44 +171,92 @@ export default function SalesLeaderboard({
 							No {searchQuery ? 'salespeople' : 'data'} found
 						</p>
 					) : (
-						<>
-							{sortedSalesPeople.map((person, index) => (
+						<ScrollArea viewPortClassName="max-h-[400px]">
+							{sortedSalesPeople.map(person => (
 								<div
 									key={person.userId}
-									className="flex items-center justify-between p-3 rounded-lg hover:bg-slate-50"
+									className="flex items-center justify-between p-2 sm:p-3 mb-4 sm:mb-0 rounded-lg bg-accent sm:bg-transparent hover:bg-accent"
 								>
-									<div className="flex items-center gap-x-6 flex-1">
-										<div className="flex items-center gap-x-1">
-											<span className="text-xl font-bold w-6">{index + 1}</span>
-											{getRankIcon(index)}
+									<div className="flex items-center gap-x-2 sm:gap-x-8 flex-1">
+										<div>
+											<div className="relative font-heading text-muted-foreground text-center w-[40px] sm:w-[60px]">
+												<span className="relative z-10 text-xl font-bold w-6">
+													{person.rankString}
+												</span>
+												<div className="absolute-center scale-125">
+													{getRankIcon(person.rank)}
+												</div>
+											</div>
+											<p className="sm:hidden text-muted-foreground text-xs self-end">
+												Score:{' '}
+												<span className="font-medium !text-base text-foreground">
+													{person.totalScore}
+												</span>
+											</p>
 										</div>
-										<div className="h-10 w-10 rounded-full overflow-hidden">
-											<img
-												src={person.imageUrl || '/placeholder.svg'}
-												alt={person.name}
-												width={40}
-												height={40}
-												className="object-cover"
-											/>
-										</div>
-										<div className="ml-2">
-											<div className="font-semibold">{person.name}</div>
-											<div className="flex items-center gap-x-2 text-xs text-muted-foreground">
-												<span>Leads captured: {person.leadsCaptured}</span>
-												<span>-</span>
-												<span>Meetings booked: {person.meetingsBooked}</span>
+										<div className="flex items-center gap-x-2">
+											<Avatar className="size-14 sm:size-10 rounded-full object-cover">
+												<AvatarImage
+													src={person.imageUrl}
+													alt={person.name}
+													loading="lazy"
+												/>
+												<AvatarFallback
+													className={cn(
+														'bg-accent shrink-0 rounded-none size-full font-heading',
+													)}
+												>
+													{person.name.split(' ')[0][0]?.toUpperCase()}
+													{person.name.split(' ')[1][0]?.toUpperCase()}
+												</AvatarFallback>
+											</Avatar>
+											<div>
+												<p className="font-semibold">{person.name}</p>
+
+												<div className="flex flex-col sm:flex-row sm:items-center gap-y-1 gap-x-2 text-xs text-muted-foreground">
+													<p className="text-xs sm:text-sm">
+														Leads captured:{' '}
+														<span className="font-medium text-foreground">
+															{person.leadsCaptured}
+														</span>
+													</p>
+
+													<span className="hidden sm:block text-foreground">
+														-
+													</span>
+
+													<p className="text-xs sm:text-sm">
+														Meetings booked:{' '}
+														<span className="font-medium text-foreground">
+															{person.meetingsBooked}
+														</span>
+													</p>
+												</div>
 											</div>
 										</div>
 									</div>
-									<div className="text-xl">
-										Score:{' '}
-										<span className="text-inherit font-medium">
+									<p className="hidden sm:flex items-center text-muted-foreground text-sm self-end">
+										<span className="flex items-center gap-x-1">
+											<Tooltip>
+												<TooltipTrigger asChild>
+													<InformationCircleIcon className="size-3" />
+												</TooltipTrigger>
+												<TooltipContent className="max-w-64">
+													<p>
+														Lead Captured = <strong>1</strong> point. Meeting
+														booked = <strong>2</strong> points.
+													</p>
+												</TooltipContent>
+											</Tooltip>
+											Score:
+										</span>{' '}
+										<span className="block font-medium !text-xl text-foreground text-end min-w-[30px]">
 											{person.totalScore}
 										</span>
-									</div>
+									</p>
 								</div>
 							))}
-						</>
+						</ScrollArea>
 					)}
 				</div>
 			</CardContent>

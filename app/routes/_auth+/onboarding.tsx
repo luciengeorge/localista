@@ -48,7 +48,7 @@ import {Spinner} from '~/components/spinner.tsx'
 import {Button} from '~/components/ui/button.tsx'
 import {Carousel} from '~/components/ui/carousel.tsx'
 import {validatePostRequest} from '~/utils/forms.server.ts'
-import {useIsPending} from '~/utils/misc.tsx'
+import {useIsPending} from '~/utils/misc.ts'
 
 export const NOT_ALLOWED_COMPANY_NAMES = [
 	/.*localista.*/i,

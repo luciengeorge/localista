@@ -12,7 +12,7 @@ import {useLoaderData} from '@remix-run/react'
 import {differenceInSeconds} from 'date-fns'
 import React, {type ReactNode, useState} from 'react'
 import SalesLeaderboard, {
-	SalespersonLeaderboardData,
+	type SalespersonLeaderboardData,
 } from '~/components/analytics/sales-leaderboard'
 import BarChartCard from '~/components/bar_chart_card'
 import {EventFloatingMenu} from '~/components/event_floating_menu'
@@ -34,6 +34,166 @@ import {prisma} from '~/utils/db.server'
 import {calculateMedianTimeSpentAtEvent} from '~/utils/event/event.server'
 import {calculateMedianTimeSpent, cn, secondsToDhm} from '~/utils/misc'
 import {handleNaN} from '~/utils/numbers.server'
+
+export const salespersonLeaderboardMock: SalespersonLeaderboardData[] = [
+	{
+		userId: '1',
+		name: 'Alex Johnson',
+		imageUrl:
+			'https://img.freepik.com/free-vector/blue-circle-with-white-user_78370-4707.jpg',
+		leadsCaptured: 7,
+		meetingsBooked: 3,
+	},
+	{
+		userId: '2',
+		name: 'Taylor Smith',
+		imageUrl:
+			'https://img.freepik.com/free-vector/blue-circle-with-white-user_78370-4707.jpg',
+		leadsCaptured: 2,
+		meetingsBooked: 1,
+	},
+	{
+		userId: '3',
+		name: 'Jordan Lee',
+		imageUrl:
+			'https://img.freepik.com/free-vector/blue-circle-with-white-user_78370-4707.jpg',
+		leadsCaptured: 10,
+		meetingsBooked: 5,
+	},
+	{
+		userId: '4',
+		name: 'Morgan Brown',
+		imageUrl:
+			'https://img.freepik.com/free-vector/blue-circle-with-white-user_78370-4707.jpg',
+		leadsCaptured: 4,
+		meetingsBooked: 2,
+	},
+	{
+		userId: '5',
+		name: 'Casey Wilson',
+		imageUrl:
+			'https://img.freepik.com/free-vector/blue-circle-with-white-user_78370-4707.jpg',
+		leadsCaptured: 3,
+		meetingsBooked: 4,
+	},
+	{
+		userId: '6',
+		name: 'Jamie Martinez',
+		imageUrl: '',
+		leadsCaptured: 1,
+		meetingsBooked: 0,
+	},
+	{
+		userId: '7',
+		name: 'Drew Garcia',
+		imageUrl: '',
+		leadsCaptured: 9,
+		meetingsBooked: 5,
+	},
+	{
+		userId: '8',
+		name: 'Chris Hernandez',
+		imageUrl: '',
+		leadsCaptured: 6,
+		meetingsBooked: 3,
+	},
+	{
+		userId: '9',
+		name: 'Taylor White',
+		imageUrl:
+			'https://img.freepik.com/free-vector/blue-circle-with-white-user_78370-4707.jpg',
+		leadsCaptured: 0,
+		meetingsBooked: 1,
+	},
+	{
+		userId: '10',
+		name: 'Avery Thomas',
+		imageUrl:
+			'https://img.freepik.com/free-vector/blue-circle-with-white-user_78370-4707.jpg',
+		leadsCaptured: 5,
+		meetingsBooked: 2,
+	},
+	{
+		userId: '11',
+		name: 'Riley Scott',
+		imageUrl:
+			'https://img.freepik.com/free-vector/blue-circle-with-white-user_78370-4707.jpg',
+		leadsCaptured: 8,
+		meetingsBooked: 3,
+	},
+	{
+		userId: '12',
+		name: 'Peyton Adams',
+		imageUrl:
+			'https://img.freepik.com/free-vector/blue-circle-with-white-user_78370-4707.jpg',
+		leadsCaptured: 2,
+		meetingsBooked: 0,
+	},
+	{
+		userId: '13',
+		name: 'Skyler Walker',
+		imageUrl:
+			'https://img.freepik.com/free-vector/blue-circle-with-white-user_78370-4707.jpg',
+		leadsCaptured: 7,
+		meetingsBooked: 1,
+	},
+	{
+		userId: '14',
+		name: 'Dakota Lewis',
+		imageUrl:
+			'https://img.freepik.com/free-vector/blue-circle-with-white-user_78370-4707.jpg',
+		leadsCaptured: 4,
+		meetingsBooked: 4,
+	},
+	{
+		userId: '15',
+		name: 'Cameron Young',
+		imageUrl:
+			'https://img.freepik.com/free-vector/blue-circle-with-white-user_78370-4707.jpg',
+		leadsCaptured: 3,
+		meetingsBooked: 2,
+	},
+	{
+		userId: '16',
+		name: 'Reese Hall',
+		imageUrl:
+			'https://img.freepik.com/free-vector/blue-circle-with-white-user_78370-4707.jpg',
+		leadsCaptured: 5,
+		meetingsBooked: 1,
+	},
+	{
+		userId: '17',
+		name: 'Quinn Allen',
+		imageUrl:
+			'https://img.freepik.com/free-vector/blue-circle-with-white-user_78370-4707.jpg',
+		leadsCaptured: 1,
+		meetingsBooked: 2,
+	},
+	{
+		userId: '18',
+		name: 'Spencer King',
+		imageUrl:
+			'https://img.freepik.com/free-vector/blue-circle-with-white-user_78370-4707.jpg',
+		leadsCaptured: 10,
+		meetingsBooked: 4,
+	},
+	{
+		userId: '19',
+		name: 'Logan Robinson',
+		imageUrl:
+			'https://img.freepik.com/free-vector/blue-circle-with-white-user_78370-4707.jpg',
+		leadsCaptured: 6,
+		meetingsBooked: 0,
+	},
+	{
+		userId: '20',
+		name: 'Casey Miller',
+		imageUrl:
+			'https://img.freepik.com/free-vector/blue-circle-with-white-user_78370-4707.jpg',
+		leadsCaptured: 2,
+		meetingsBooked: 3,
+	},
+]
 
 export const handle = {
 	breadcrumb: 'analytics',
@@ -147,6 +307,16 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		),
 	}))
 
+	const meetings = await prisma.meeting.findMany({
+		where: {meetingLink: {eventId}},
+		select: {
+			meetingLink: {
+				select: {user: {select: {id: true, firstName: true, lastName: true}}},
+			},
+			meetingParticipants: {select: {id: true}},
+		},
+	})
+
 	const salesPeopleData: SalespersonLeaderboardData[] = guests.reduce<
 		SalespersonLeaderboardData[]
 	>((acc, guest) => {
@@ -161,8 +331,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			acc.push({
 				userId: id,
 				name: `${firstName} ${lastName}`,
-				imageUrl:
-					'https://img.freepik.com/free-vector/blue-circle-with-white-user_78370-4707.jpg',
+				imageUrl: '',
 				leadsCaptured: 1,
 				meetingsBooked: 0,
 			})
@@ -170,6 +339,26 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 
 		return acc
 	}, [])
+
+	meetings.forEach(meeting => {
+		const meetingUser = meeting.meetingLink.user
+		const totalPariticipants = meeting.meetingParticipants.length
+
+		const existingSalesPerson = salesPeopleData.find(
+			sp => sp.userId === meetingUser.id,
+		)
+		if (existingSalesPerson) {
+			existingSalesPerson.meetingsBooked += totalPariticipants
+		} else {
+			salesPeopleData.push({
+				userId: meetingUser.id,
+				name: `${meetingUser.firstName} ${meetingUser.lastName}`,
+				imageUrl: '',
+				leadsCaptured: 0,
+				meetingsBooked: totalPariticipants,
+			})
+		}
+	})
 
 	const contactCustomFieldsParsed = (
 		isIpagClient
@@ -720,7 +909,9 @@ function MetricsGroup({
 	grid?: boolean
 }) {
 	return (
-		<div className={cn('border p-6 pt-4 rounded-xl bg-accent', className)}>
+		<div
+			className={cn('border p-3 sm:p-6 pt-4 rounded-xl bg-accent', className)}
+		>
 			<div className="flex justify-between items-center mb-2">
 				<h3>{title}</h3>
 				{icon
@@ -784,22 +975,28 @@ export default function Analytics() {
 			<div className="flex flex-col">
 				<H2 className="mb-1 sm:mb-3">Analytics</H2>
 				{thirdPartyEvent ? (
-					<MetricsGroup title="General" icon={ChartLineData01Icon}>
+					<MetricsGroup
+						title="General"
+						icon={ChartLineData01Icon}
+						containerClassName="grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5"
+					>
 						<NumericalMetricCard
 							title="Total Leads Captured"
 							value={25}
 							className="col-span-1"
-							infoText="Number of leads/guests scanned or added during event"
+							infoText="Number of leads scanned/added during event"
 						/>
 						<NumericalMetricCard
 							title="Total Meetings Booked"
 							value={14}
 							className="col-span-1"
-							infoText="Number of meetings with leads/guests booked during event"
+							infoText="Number of meetings with leads booked during event"
 						/>
 						<SalesLeaderboard
-							salesPeople={salesPeopleData}
-							className="md:col-span-2 lg:col-span-3 xl:col-span-4 2xl:col-span-5"
+							// salesPeople={salesPeopleData}
+							// ! v Temp Mock Data v
+							salesPeople={salespersonLeaderboardMock}
+							className="col-span-2 lg:col-span-3 xl:col-span-4 2xl:col-span-5"
 						/>
 					</MetricsGroup>
 				) : null}
