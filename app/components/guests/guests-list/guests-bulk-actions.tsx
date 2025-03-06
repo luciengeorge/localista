@@ -9,6 +9,7 @@ import {useQueryState} from 'nuqs'
 import {useCallback} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {DropdownGuestCrm} from '~/components/dropdown_guest_crm'
+import {DropdownGuestCrmSub} from '~/components/dropdown_guest_crm_sub'
 import {buttonVariants} from '~/components/ui/button'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
@@ -142,7 +143,7 @@ export function GuestsBulkActions({
 						className="cursor-pointer"
 						tooltipText={
 							selectedGuestIds.length === 0
-								? 'Select guests to use these options'
+								? 'Select guests from list view to use these options'
 								: undefined
 						}
 						asChild
@@ -270,9 +271,9 @@ export function GuestsBulkActions({
 						<MenubarItem asChild className="cursor-pointer">
 							<Link to={`/import?eventId=${eventId}`}>Add from CSV File</Link>
 						</MenubarItem>
+						<DropdownGuestCrmSub />
 					</MenubarContent>
 				</MenubarMenu>
-				<DropdownGuestCrm />
 				<MenubarMenu>
 					<Tooltip>
 						<TooltipTrigger asChild>
@@ -299,7 +300,7 @@ export function GuestsBulkActions({
 						</TooltipTrigger>
 						<TooltipContent>
 							{selectedGuestIds.length === 0
-								? 'Select guests to remove them'
+								? 'Select guests from list view to remove them'
 								: 'Remove selected guests'}
 						</TooltipContent>
 					</Tooltip>

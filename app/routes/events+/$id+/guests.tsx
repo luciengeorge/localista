@@ -834,12 +834,14 @@ export default function Guests() {
 					<SearchForm showClearButton className="max-w-lg grow" />
 
 					<div className="flex items-center justify-between gap-3 grow">
-						<GuestsBulkActions
-							waitlistEnabled={!!event.waitlistEnabledAt}
-							selectedGuestIds={selectedGuestIds}
-							clearSelectedGuestIds={() => setSelectedGuestIds([])}
-							eventId={event.id}
-						/>
+						{!isMobile ? (
+							<GuestsBulkActions
+								waitlistEnabled={!!event.waitlistEnabledAt}
+								selectedGuestIds={selectedGuestIds}
+								clearSelectedGuestIds={() => setSelectedGuestIds([])}
+								eventId={event.id}
+							/>
+						) : null}
 						{ownedEvent ? (
 							<>
 								<Button
