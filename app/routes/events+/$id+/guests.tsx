@@ -117,7 +117,7 @@ export const TabsSchema = z.enum([
 	'checkedOut',
 	'rejected',
 	'recentlyScanned',
-	'preBookedMeetings',
+	'bookedMeetings',
 ])
 
 export const serialize = createSerializer({
@@ -212,7 +212,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
 	const ownedEvent = event.type === EventType.OWNED
-
 	const searchQuery = searchParams.get('q')
 	const tab =
 		searchParams.get('tab') ??
@@ -284,7 +283,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 				: Promise.resolve([])
 	}
 
-	const preBookedMeetingCount = prisma.meeting
+	const bookedMeetingsCount = prisma.meeting
 		.count({
 			where: {
 				meetingLink: {
@@ -356,7 +355,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			]
 		: [
 				{value: 'recentlyScanned', label: 'Recently Scanned'},
-				{value: 'preBookedMeetings', label: 'Pre-Booked Meetings'},
+				{value: 'bookedMeetings', label: 'Booked Meetings'},
 			]
 
 	return {
@@ -375,7 +374,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		checkedOutCount,
 		rejectedCount,
 		recentlyScannedCount,
-		preBookedMeetingCount,
+		bookedMeetingsCount,
 		event,
 		user,
 		client,
@@ -567,7 +566,7 @@ function GuestsInner({
 
 	return (
 		<>
-			{currentTab === TabsSchema.Values.preBookedMeetings ? (
+			{currentTab === TabsSchema.Values.bookedMeetings ? (
 				<div className="flex flex-col gap-3">
 					<Suspense
 						fallback={Array.from({length: 5}).map((_, index) => (
@@ -701,7 +700,7 @@ export default function Guests() {
 		checkedOutCount,
 		rejectedCount,
 		recentlyScannedCount,
-		preBookedMeetingCount,
+		bookedMeetingsCount,
 		tabs,
 		ownedEvent,
 	} = loaderData
@@ -820,8 +819,8 @@ export default function Guests() {
 				return rejectedCount
 			case TabsSchema.Values.recentlyScanned:
 				return recentlyScannedCount
-			case TabsSchema.Values.preBookedMeetings:
-				return preBookedMeetingCount
+			case TabsSchema.Values.bookedMeetings:
+				return bookedMeetingsCount
 			default:
 				return null
 		}
@@ -1000,7 +999,7 @@ export default function Guests() {
 									<AccordionContent
 										className={cn({
 											'bg-accent border p-2 rounded-lg':
-												currentTab !== TabsSchema.Values.preBookedMeetings,
+												currentTab !== TabsSchema.Values.bookedMeetings,
 										})}
 									>
 										<GuestsInner

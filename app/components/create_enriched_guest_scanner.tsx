@@ -5,7 +5,7 @@ import {type z} from 'zod'
 import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
 import {type action as createEnrichedGuestAction} from '~/routes/api+/guests+/enrich-create'
 import {type JSON_SCHEMA as ExtractFieldsFromTextReturnSchema} from '~/utils/anthropic/requests/extract-fields-from-text.server'
-import {OCRTextScanner} from './ocr_text_scanner'
+import {OCRTextScanner} from './ocr-text-scanner'
 
 export type ParseTextMatch = z.infer<
 	typeof ExtractFieldsFromTextReturnSchema
@@ -38,15 +38,21 @@ export function CreateEnrichedGuestScanner({
 					res(data.guestId)
 				}
 				rej(null)
-			}).catch()
-
-			toast.promise(extractPromise, {
-				loading: 'Enriching data...',
-				success: 'Enriched guest profile created',
-				error: 'Something went wrong, please try again',
 			})
-			const guestId = await extractPromise
-			if (guestId) navigate(`/events/${eventId}/guests/${guestId}`)
+			try {
+				toast.promise(extractPromise, {
+					dismissible: true,
+					loading: 'Enriching contact...',
+					success: guestId => {
+						if (guestId) navigate(`/events/${eventId}/guests/${guestId}`)
+						return 'Enriched guest profile created'
+					},
+					error: 'Something went wrong, please try again',
+					finally: () => setOpen(false),
+				})
+			} catch {
+				toast.error('Something went wrong, please try again')
+			}
 		}
 	}
 

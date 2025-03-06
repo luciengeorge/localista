@@ -6,10 +6,10 @@ import {
 } from '../anthropic.server'
 
 export const JSON_SCHEMA = z.object({
-	firstName: z.string(),
-	lastName: z.string(),
-	companyName: z.string().optional().default(''),
-	email: z.string().optional().default(''),
+	firstName: z.string().optional(),
+	lastName: z.string().optional(),
+	companyName: z.string().optional(),
+	email: z.string().optional(),
 })
 
 const EXAMPLES: AnthropicExample[] = [

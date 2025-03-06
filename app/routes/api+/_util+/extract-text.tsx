@@ -26,7 +26,6 @@ export async function action({request}: ActionFunctionArgs) {
 		}
 
 		const {base64ImageString} = submission.value
-
 		const text = await extractTextFromBase64Image(base64ImageString)
 
 		return await getData({

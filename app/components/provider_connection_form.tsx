@@ -11,6 +11,7 @@ export const FRAMER_PROVIDER_NAME = 'framer'
 export const CUSTOMER_IO_PROVIDER_NAME = 'customerio'
 export const SALESFORCE_PROVIDER_NAME = 'salesforce'
 export const HUBSPOT_PROVIDER_NAME = 'hubspot'
+export const APOLLO_PROVIDER_NAME = 'apollo'
 
 export const providerNames = [
 	INSTAGRAM_PROVIDER_NAME,

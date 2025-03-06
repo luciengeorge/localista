@@ -99,7 +99,7 @@ export async function getGuests({
 											},
 											reviewStatus: ReviewStatus.REJECTED,
 										}
-									: tab === TabsSchema.Values.preBookedMeetings
+									: tab === TabsSchema.Values.bookedMeetings
 										? {
 												// ? making preBookedMeeting guests 0 for now
 												// TODO
@@ -277,8 +277,6 @@ export async function getGuests({
 		.count({where: {eventId}})
 		.then(res => res)
 
-	const preBookedMeetingCount: Promise<number> = new Promise(res => res(0))
-
 	return {
 		guests,
 		invitedCount,
@@ -289,7 +287,6 @@ export async function getGuests({
 		checkedOutCount,
 		rejectedCount,
 		recentlyScannedCount,
-		preBookedMeetingCount,
 	}
 }
 
