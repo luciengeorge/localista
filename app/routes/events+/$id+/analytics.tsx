@@ -358,6 +358,10 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		}
 	})
 
+	// ! DEV ONLY
+	if (process.env.NODE_ENV === 'development')
+		salesPeopleData.push(...salespersonLeaderboardMock)
+
 	const contactCustomFieldsParsed = (
 		isIpagClient
 			? await prisma.contactCustomField.findMany({
@@ -992,8 +996,6 @@ export default function Analytics() {
 						/>
 						<SalesLeaderboard
 							salesPeople={salesPeopleData}
-							// ! v Temp Mock Data v
-							// salesPeople={salespersonLeaderboardMock}
 							className="col-span-2 lg:col-span-3 xl:col-span-4 2xl:col-span-5"
 						/>
 					</MetricsGroup>
