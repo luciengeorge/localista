@@ -62,8 +62,6 @@ export default function SalesLeaderboard({
 					comparison = b.leadsCaptured - a.leadsCaptured
 				} else if (sortBy === 'meetings') {
 					comparison = b.meetingsBooked - a.meetingsBooked
-				} else if (sortBy === 'name') {
-					comparison = b.name.localeCompare(a.name)
 				}
 
 				return comparison
