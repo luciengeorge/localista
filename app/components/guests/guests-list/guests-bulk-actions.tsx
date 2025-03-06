@@ -8,6 +8,7 @@ import {EventType, type Event} from '@prisma/client'
 import {useQueryState} from 'nuqs'
 import {useCallback} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
+import {ConfirmDialog} from '~/components/confirm_dialog'
 import {DropdownGuestCrmSub} from '~/components/dropdown_guest_crm_sub'
 import {Link} from '~/components/ui/link'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
@@ -182,22 +183,22 @@ export function GuestsBulkActions({
 						<UserAdd01Icon className="size-4 mr-2" /> <span>Add guests</span>
 					</MenubarTrigger>
 					<MenubarContent>
-						<MenubarItem asChild className="cursor-pointer">
+						<MenubarItem className="!block cursor-pointer" asChild>
 							<Link to={`/events/${event.id}/guests/new${serialize({tab, q})}`}>
 								Add Manually
 							</Link>
 						</MenubarItem>
-						<MenubarItem asChild className="cursor-pointer">
+						<MenubarItem className="!block  cursor-pointer" asChild>
 							<Link
 								to={`/events/${event.id}/guests${thirdPartyEvent ? '' : '/new'}${serialize({tab, q, scan: true})}`}
 							>
 								Add from Scan
 							</Link>
 						</MenubarItem>
-						<MenubarItem asChild className="cursor-pointer">
+						<MenubarItem className="!block  cursor-pointer" asChild>
 							<Link to={contactsPath}>Add from contacts</Link>
 						</MenubarItem>
-						<MenubarItem asChild className="cursor-pointer">
+						<MenubarItem className="!block  cursor-pointer" asChild>
 							<Link to={`/import?event.id=${event.id}`}>Add from CSV File</Link>
 						</MenubarItem>
 						<DropdownGuestCrmSub />
@@ -213,18 +214,23 @@ export function GuestsBulkActions({
 								className="cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
 								asChild
 							>
-								<button
-									type="button"
-									onClick={() => manageSelectedGuests('Remove')}
+								<ConfirmDialog
+									variant="destructive"
+									onConfirm={() => manageSelectedGuests('Remove')}
+									title="Remove guests"
+									description="Are you sure you want to remove the selected guests?"
 								>
-									<UserMinus01Icon
-										className={cn('size-4', {
-											'text-destructive':
-												selectedGuestIds.length > 0 && fetcher.state === 'idle',
-										})}
-									/>
-									<span className="sr-only">Remove selected guests</span>
-								</button>
+									<button type="button">
+										<UserMinus01Icon
+											className={cn('size-4 mx-1', {
+												'text-destructive':
+													selectedGuestIds.length > 0 &&
+													fetcher.state === 'idle',
+											})}
+										/>
+										<span className="sr-only">Remove selected guests</span>
+									</button>
+								</ConfirmDialog>
 							</MenubarTrigger>
 						</TooltipTrigger>
 						<TooltipContent>
