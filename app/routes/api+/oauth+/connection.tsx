@@ -1,3 +1,4 @@
+import { serverOnly$ } from "vite-env-only/macros";
 import {PrismaClientKnownRequestError} from '@prisma/client/runtime/library'
 import {data, type LoaderFunctionArgs} from '@remix-run/node'
 import {SDKError} from '@unified-api/typescript-sdk/sdk/models/errors/sdkerror'
@@ -10,7 +11,7 @@ import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {unified} from '~/utils/unified.server'
 
-export async function oauthConnectionState(clientId: string) {
+export const oauthConnectionState = serverOnly$(async (clientId: string) => {
 	try {
 		const connection = await prisma.connection.findFirst({
 			where: {
@@ -62,7 +63,7 @@ export async function oauthConnectionState(clientId: string) {
 					: 'Something went wrong while fetching data from your CRM. Please try again or contact us',
 		} as const
 	}
-}
+})
 
 export async function loader({request}: LoaderFunctionArgs) {
 	const {client} = await requireUser(request)
