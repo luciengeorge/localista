@@ -3,7 +3,6 @@ import {invariantResponse} from '@epic-web/invariant'
 import {
 	Contact01Icon,
 	CursorInWindowIcon,
-	Download04Icon,
 	File02Icon,
 	type HugeiconsProps,
 	QrCodeIcon,
@@ -76,6 +75,7 @@ import {
 	DropdownMenuItem,
 	DropdownMenuLabel,
 	DropdownMenuSeparator,
+	DropdownMenuTrigger,
 } from '~/components/ui/dropdown-menu'
 import {Link} from '~/components/ui/link'
 import {
@@ -824,83 +824,86 @@ export default function Guests() {
 	}
 
 	useEffect(() => {
+		if (crmView === 'grid') {
+			setSelectedGuestIds([])
+		}
+	}, [crmView])
+
+	useEffect(() => {
 		setOpen(!pathname.match(/^\/events\/(?<eventId>\w+)\/guests\/?$/))
 	}, [pathname])
 
 	return (
 		<>
 			<div className="flex flex-col h-full grow">
-				<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-2">
+				<div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 mb-2">
 					<SearchForm showClearButton className="max-w-lg grow" />
 
 					<div className="flex items-center justify-between gap-3 grow">
-						{!isMobile ? (
-							<GuestsBulkActions
-								waitlistEnabled={!!event.waitlistEnabledAt}
-								selectedGuestIds={selectedGuestIds}
-								clearSelectedGuestIds={() => setSelectedGuestIds([])}
-								eventId={event.id}
-							/>
-						) : null}
+						<GuestsBulkActions
+							event={event}
+							crmView={crmView}
+							currentTab={currentTab}
+							selectedGuestIds={selectedGuestIds}
+							clearSelectedGuestIds={() => setSelectedGuestIds([])}
+						/>
+						<div
+							className={cn('flex items-center gap-x-2', {hidden: !isMobile})}
+						>
+							<Button
+								type="button"
+								variant="default"
+								onClick={() => {
+									ownedEvent
+										? setQrScannerOpen(true)
+										: setCreateEnrichedOpen(true)
+								}}
+								className="w-fit"
+								size="sm"
+								tooltipText="Use Guest Pass Scanner"
+							>
+								<ScanIcon className="size-5 text-primary stroke-[5px]" />
+								Scan {ownedEvent ? 'Pass' : 'Lead'}
+							</Button>
+							<Link
+								to={`/events/${event.id}/guests/new`}
+								variant="default"
+								className="w-fit"
+								size="sm"
+								tooltipText="Add a new guest manually"
+							>
+								<PlusIcon className="size-5" />
+								Quick Add
+							</Link>
+						</div>
+						<Button
+							type="button"
+							variant="ghost"
+							onClick={() => setQrScannerOpen(true)}
+							tooltipText="Use Guest Pass Scanner"
+							className={cn('px-0', {hidden: !ownedEvent || isMobile})}
+						>
+							<QrCodeIcon className="w-[32px] h-auto aspect-square text-primary" />
+						</Button>
 						{ownedEvent ? (
-							<>
-								<Button
-									type="button"
-									variant="ghost"
-									className="px-0"
-									onClick={() => setQrScannerOpen(true)}
-									tooltipText="Use Guest Pass Scanner"
-								>
-									<QrCodeIcon className="w-[32px] h-auto aspect-square text-primary" />
-								</Button>
-								<GuestCheckInScanner
-									open={qrScannerOpen}
-									close={() => setQrScannerOpen(false)}
-									onScan={processGuestIdScan}
-									fetcherKey={CHECK_IN_FETCHER_KEY}
-								/>
-							</>
+							<GuestCheckInScanner
+								open={qrScannerOpen}
+								close={() => setQrScannerOpen(false)}
+								onScan={processGuestIdScan}
+								fetcherKey={CHECK_IN_FETCHER_KEY}
+							/>
 						) : (
-							<>
-								<div
-									className={cn('flex items-center gap-x-2', {
-										hidden: !isMobile,
-									})}
-								>
-									<Button
-										type="button"
-										variant="default"
-										onClick={() => setCreateEnrichedOpen(true)}
-										className="w-fit"
-										size="sm"
-										tooltipText="Add a guest through our AI powered scan & enrich tool"
-									>
-										<ScanIcon className="size-5" />
-										Scan
-									</Button>
-									<Link
-										to={`/events/${event.id}/guests/new`}
-										variant="default"
-										className="w-fit"
-										size="sm"
-										tooltipText="Add a new guest manually"
-									>
-										<PlusIcon className="size-5" />
-										Quick Add
-									</Link>
-								</div>
-								<CreateEnrichedGuestScanner
-									eventId={event.id}
-									open={createEnrichedOpen}
-									setOpen={setCreateEnrichedOpen}
-								/>
-							</>
+							<CreateEnrichedGuestScanner
+								eventId={event.id}
+								open={createEnrichedOpen}
+								setOpen={setCreateEnrichedOpen}
+							/>
 						)}
 					</div>
 				</div>
 				<div className="relative flex flex-col grow mt-2">
-					<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-3">
-						{!isMobile ? (
+					{!isMobile ? (
+						<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-3">
 							<nav className="flex gap-x-8 grow items-center relative overflow-x-auto">
 								{tabs.map(tab => (
 									<TabsLink
@@ -914,70 +917,59 @@ export default function Guests() {
 									</TabsLink>
 								))}
 							</nav>
-						) : null}
-						<div
-							className={cn('flex items-center justify-end gap-3 shrink-0', {
-								hidden: isMobile,
-							})}
-						>
-							<Link
-								to={`/api/events/${event.id}/guests/download.csv?tab=${currentTab}`}
-								className={buttonVariants({
-									variant: 'default',
-									size: 'icon',
-								})}
-								reloadDocument
-								tooltipText="Download guests"
-							>
-								<Download04Icon />
-							</Link>
-
-							<DropdownMenu>
-								<Button
-									type="button"
-									variant="default"
-									size="icon"
-									className="shrink-0"
-									tooltipText="Change field visibility"
-								>
-									<ViewIcon className="size-4" />
-								</Button>
-
-								<DropdownMenuContent
-									align="end"
-									className="max-h-96 overflow-y-auto max-w-xs"
-								>
-									<DropdownMenuLabel>Toggle field visibility</DropdownMenuLabel>
-									<p className="text-xs px-2">
-										Control which fields appear when viewing a guest
-									</p>
-									<DropdownMenuSeparator />
-									{aboutTabAvailableFields.map(field => (
-										<DropdownMenuItem
-											asChild
-											key={`${field.name}-${field.custom ? 'custom' : 'base'}`}
-											className="flex items-center gap-x-3 w-full gap-3"
-											onSelect={e => {
-												e.preventDefault()
-												handleFieldToggle(field.name)
-											}}
+							<div className="flex items-center justify-end gap-3 shrink-0">
+								<DropdownMenu>
+									<DropdownMenuTrigger asChild>
+										<Button
+											type="button"
+											variant="default"
+											size="icon"
+											className="shrink-0"
+											tooltipText="Change field visibility"
 										>
-											<button type="button" data-value={field.name}>
-												{field.hidden ? (
-													<ViewOffIcon className="size-4" />
-												) : (
-													<ViewIcon className="size-4 text-primary" />
-												)}
-												{capitalCase(field.name)}
-											</button>
-										</DropdownMenuItem>
-									))}
-								</DropdownMenuContent>
-							</DropdownMenu>
+											<ViewIcon className="size-4" />
+										</Button>
+									</DropdownMenuTrigger>
 
-							<CRMViewSelect view={crmView} onViewChange={setCrmView} />
+									<DropdownMenuContent
+										align="end"
+										className="max-h-96 overflow-y-auto max-w-xs"
+									>
+										<DropdownMenuLabel>
+											Toggle field visibility
+										</DropdownMenuLabel>
+										<p className="text-xs px-2">
+											Control which fields appear when viewing a guest
+										</p>
+										<DropdownMenuSeparator />
+										{aboutTabAvailableFields.map(field => (
+											<DropdownMenuItem
+												asChild
+												key={`${field.name}-${field.custom ? 'custom' : 'base'}`}
+												className="flex items-center gap-x-3 w-full gap-3"
+												onSelect={e => {
+													e.preventDefault()
+													handleFieldToggle(field.name)
+												}}
+											>
+												<button type="button" data-value={field.name}>
+													{field.hidden ? (
+														<ViewOffIcon className="size-4" />
+													) : (
+														<ViewIcon className="size-4 text-primary" />
+													)}
+													{capitalCase(field.name)}
+												</button>
+											</DropdownMenuItem>
+										))}
+									</DropdownMenuContent>
+								</DropdownMenu>
+
+								<CRMViewSelect view={crmView} onViewChange={setCrmView} />
+							</div>
 						</div>
-					</div>
+					) : null}
+
 					{isMobile ? (
 						<Accordion
 							type="single"

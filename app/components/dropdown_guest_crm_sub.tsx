@@ -417,7 +417,6 @@ export function DropdownGuestCrmSub() {
 				) : (
 					<MenubarSubTrigger
 						className={cn(
-							'text-secondary-700 hover:text-primary font-heading text-sm uppercase',
 							isBtnDisabled && 'cursor-pointer',
 							isBtnDisabled && 'opacity-20',
 						)}
