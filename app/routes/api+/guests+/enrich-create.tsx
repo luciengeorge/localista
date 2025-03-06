@@ -8,10 +8,8 @@ import {requireUser} from '~/utils/auth.server'
 import {uploadFromUrlToCloudflare} from '~/utils/cloudflare.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
-import {ApolloClient} from '~/utils/enrichment/apollo.server'
-import {ContactOutClient} from '~/utils/enrichment/contactout.server'
 import {isEnoughData} from '~/utils/enrichment/helpers.server'
-import {PeopleDataLabsClient} from '~/utils/enrichment/people-data-labs.server'
+import {enrich} from '~/utils/enrichment/pipeline.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {imageValid} from '~/utils/image.server'
 import {getData} from '~/utils/response.server'
@@ -60,67 +58,16 @@ export async function action({request}: ActionFunctionArgs) {
 			)
 		}
 
-		const apolloClient = new ApolloClient()
-		const contactoutClient = new ContactOutClient()
-		const apolloData = await apolloClient.enrichContact(enrichmentData)
-		const contactoutData = apolloData?.linkedinUrl
-			? await contactoutClient.enrichContactWithLinkedin(apolloData.linkedinUrl)
-			: null
-		const contactoutProfile = Array.isArray(contactoutData?.profile)
-			? contactoutData?.profile[0]
-			: contactoutData?.profile
-		const peopleDataLabsClient = new PeopleDataLabsClient()
-		const linkedinUrl = apolloData?.linkedinUrl || contactoutProfile?.url
-		const peopleDataLabsData = linkedinUrl
-			? await peopleDataLabsClient.enrichContact(linkedinUrl)
-			: null
-		const peopleDataLabsProfile = peopleDataLabsData?.data
+		const enrichedData = await enrich(enrichmentData)
 
-		if (!apolloData && !contactoutData && !peopleDataLabsData) {
-			throw new Error('Error enriching guest profile')
-		}
-
-		const aggregatedData = {
-			firstName:
-				peopleDataLabsProfile?.first_name ||
-				contactoutProfile?.full_name.split(' ')[0] ||
-				apolloData?.firstName,
-			lastName:
-				peopleDataLabsProfile?.last_name ||
-				contactoutProfile?.full_name.split(' ')[1] ||
-				apolloData?.lastName,
-			email:
-				peopleDataLabsProfile?.work_email ||
-				peopleDataLabsProfile?.emails.find(
-					email => email.type === 'professional',
-				)?.address ||
-				peopleDataLabsProfile?.emails.find(email => email.type === 'personal')
-					?.address ||
-				contactoutProfile?.email?.[0] ||
-				apolloData?.email,
-			companyName:
-				peopleDataLabsProfile?.job_company_name ||
-				contactoutProfile?.company.name ||
-				apolloData?.companyName,
-			companyPosition:
-				peopleDataLabsProfile?.job_title ||
-				contactoutProfile?.headline ||
-				apolloData?.companyRole,
-			linkedinUrl:
-				peopleDataLabsProfile?.linkedin_url ||
-				apolloData?.linkedinUrl ||
-				contactoutProfile?.url,
-			imageUrl: contactoutProfile?.profile_picture_url || apolloData?.photoUrl,
-		}
-
-		if (!aggregatedData?.email) {
+		if (!enrichedData?.primaryEmail) {
 			const searchParams = new URLSearchParams({
-				firstName: aggregatedData.firstName || '',
-				lastName: aggregatedData.lastName || '',
-				companyName: aggregatedData.companyName || '',
-				companyPosition: aggregatedData.companyPosition || '',
-				linkedinUrl: aggregatedData.linkedinUrl || '',
-				imageUrl: aggregatedData.imageUrl || '',
+				firstName: enrichedData?.firstName || '',
+				lastName: enrichedData?.lastName || '',
+				companyName: enrichedData?.companyName || '',
+				companyPosition: enrichedData?.role || '',
+				linkedinUrl: enrichedData?.primaryLinkedinUrl || '',
+				imageUrl: enrichedData?.photoUrl || '',
 			})
 
 			return await getData({
@@ -134,7 +81,7 @@ export async function action({request}: ActionFunctionArgs) {
 		}
 
 		const existingContact = await prisma.contact.findUnique({
-			where: {clientId_email: {clientId, email: aggregatedData.email}},
+			where: {clientId_email: {clientId, email: enrichedData?.primaryEmail}},
 			select: {id: true, image: {select: {id: true, cloudflareId: true}}},
 		})
 		const existingContactId = existingContact?.id
@@ -147,11 +94,8 @@ export async function action({request}: ActionFunctionArgs) {
 		}
 
 		let prismaImageData = undefined
-		if (
-			aggregatedData.imageUrl &&
-			(await imageValid(aggregatedData.imageUrl))
-		) {
-			const result = await uploadFromUrlToCloudflare(aggregatedData.imageUrl)
+		if (enrichedData?.photoUrl && (await imageValid(enrichedData.photoUrl))) {
+			const result = await uploadFromUrlToCloudflare(enrichedData.photoUrl)
 
 			if (result.success && result.data.result) {
 				const {id, uploaded, variants, filename, requireSignedURLs} =
@@ -172,22 +116,22 @@ export async function action({request}: ActionFunctionArgs) {
 			where: {id: existingContactId ?? '_new_contact_'},
 			create: {
 				clientId,
-				firstName: aggregatedData.firstName || '',
-				lastName: aggregatedData.lastName || '',
-				email: aggregatedData.email,
-				companyName: aggregatedData.companyName,
-				companyPosition: aggregatedData.companyPosition,
+				firstName: enrichedData?.firstName || '',
+				lastName: enrichedData?.lastName || '',
+				email: enrichedData?.primaryEmail,
+				companyName: enrichedData?.companyName,
+				companyPosition: enrichedData?.role,
 				image: {
 					create: prismaImageData,
 				},
 				ownerId: userId,
 			},
 			update: {
-				firstName: aggregatedData.firstName,
-				lastName: aggregatedData.lastName,
-				email: aggregatedData.email,
-				companyName: aggregatedData.companyName,
-				companyPosition: aggregatedData.companyPosition,
+				firstName: enrichedData?.firstName,
+				lastName: enrichedData?.lastName,
+				email: enrichedData?.primaryEmail,
+				companyName: enrichedData?.companyName,
+				companyPosition: enrichedData?.role,
 				image: {
 					...(existingContactImage?.id
 						? {delete: {id: existingContactImage.id}}

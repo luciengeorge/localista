@@ -48,13 +48,6 @@ export function shouldSkipEmail({
 	if (!template.type || !CAMPAIGN_TEMPLATES.includes(template.type)) {
 		return true
 	}
-	if (
-		event.id === 'cm5qmclbs000eqairndzgdjyw' &&
-		template.type !== TemplateType.REMINDER &&
-		guest.rsvp !== Rsvp.YES
-	) {
-		return true
-	}
 	if (communication.messageId) {
 		console.log('Communication already has a messageId, skipping email')
 		return true
