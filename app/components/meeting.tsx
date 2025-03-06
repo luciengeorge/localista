@@ -83,7 +83,7 @@ export function Meeting({meeting, eventId}: Props) {
 								key={participant.contact.id}
 								to={
 									participant.contact.guests[0]?.id
-										? `/events/${eventId}/guests/${participant.contact.guests[0].id}?tab=${TabsSchema.Values.preBookedMeetings}`
+										? `/events/${eventId}/guests/${participant.contact.guests[0].id}?tab=${TabsSchema.Values.bookedMeetings}`
 										: ''
 								}
 								className="flex items-center gap-2"

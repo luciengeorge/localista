@@ -40,16 +40,11 @@ export function ContactAutofillScanner({
 				}
 				rej('Something went wrong, please try again')
 			}).catch()
-			toast.promise(extractPromise, {
-				loading: 'Processing document text...',
-				success: msg => {
-					return msg
-				},
-				error: msg => {
-					return msg
-				},
-			})
-			await extractPromise
+			try {
+				await extractPromise
+			} catch (error) {
+				toast.error('Something went wrong, please try again')
+			}
 		}
 	}
 

@@ -10,6 +10,7 @@ export const CloudflareResponseSchema = z.object({
 			requireSignedURLs: z.boolean(),
 			variants: z.array(z.string()),
 		})
+		.nullable()
 		.optional(),
 	errors: z
 		.array(

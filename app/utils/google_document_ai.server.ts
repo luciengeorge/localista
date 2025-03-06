@@ -47,6 +47,7 @@ export async function extractTextFromBase64Image(
 
 		return null
 	} catch (error) {
+		console.log(error)
 		setAppsignalError(error)
 		return null
 	}

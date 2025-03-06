@@ -50,6 +50,9 @@ export const schema = z.object({
 	APOLLO_API_KEY: z.string(),
 	HUBSPOT_CLIENT_SECRET: z.string(),
 	OAUTH_SIGNATURE: z.string(),
+	CONTACTOUT_API_KEY: z.string(),
+	PEOPLE_DATA_LABS_API_KEY: z.string(),
+	ANY_MAIL_FINDER_API_KEY: z.string(),
 })
 
 declare global {

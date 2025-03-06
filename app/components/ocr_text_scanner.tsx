@@ -64,6 +64,7 @@ export function OCRTextScanner({
 					{base64ImageString: imageUrl, csrf: csrfToken},
 					{method: 'POST', action: '/api/extract-text'},
 				)
+
 				if (data && data.status === 'success') {
 					if (data.text) {
 						onResult(data.text)
@@ -77,19 +78,24 @@ export function OCRTextScanner({
 				}
 				setImageUrl('')
 				rej('Something went wrong, please try again')
-			}).catch()
-			toast.promise(parsePromise, {
-				loading: 'Scanning text...',
-				success: msg => {
-					return msg
-				},
-				error: msg => {
-					return msg
-				},
 			})
-			await parsePromise
+			try {
+				toast.promise(parsePromise, {
+					dismissible: true,
+					loading: 'Scanning image...',
+					success: 'Image scanned successfully',
+					error: 'Something went wrong, please try again',
+					finally: () => setScanning(false),
+				})
+			} catch (error) {
+				console.error(error)
+				if (typeof error === 'string') {
+					toast.error(error)
+				} else {
+					toast.error('Something went wrong, please try again')
+				}
+			}
 		}
-		setScanning(false)
 	}
 
 	function captureImage() {
@@ -105,7 +111,6 @@ export function OCRTextScanner({
 
 			const ctx = canvas.getContext('2d')
 			if (ctx && fullResVideoEl.current) {
-				ctx.filter = 'grayscale(100%) contrast(150%) brightness(150%)'
 				ctx.drawImage(fullResVideoEl.current, 0, 0, width, height)
 
 				const imageDataUrl = canvas.toDataURL('image/png')
@@ -136,7 +141,7 @@ export function OCRTextScanner({
 		if (scanMode) {
 			setOpen(true)
 		}
-	}, [scanMode])
+	}, [scanMode, setOpen])
 
 	useEffect(() => {
 		setScanMode(open || null)

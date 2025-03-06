@@ -1,5 +1,6 @@
 import {type ActionFunctionArgs, type LoaderFunctionArgs} from '@remix-run/node'
 import {
+	APOLLO_PROVIDER_NAME,
 	EMAIL_PROVIDER_NAME,
 	FRAMER_PROVIDER_NAME,
 	HUBSPOT_PROVIDER_NAME,
@@ -60,6 +61,9 @@ export async function action({request, params}: ActionFunctionArgs) {
 			const {body} = await verifyHubspotSignature(request)
 
 			void handleHubspotWebhookTask.trigger({data: body})
+			break
+		}
+		case APOLLO_PROVIDER_NAME: {
 			break
 		}
 		default:

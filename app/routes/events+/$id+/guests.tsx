@@ -117,7 +117,7 @@ export const TabsSchema = z.enum([
 	'checkedOut',
 	'rejected',
 	'recentlyScanned',
-	'preBookedMeetings',
+	'bookedMeetings',
 ])
 
 export const serialize = createSerializer({
@@ -207,7 +207,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
 	const ownedEvent = event.type === EventType.OWNED
-
 	const searchQuery = searchParams.get('q')
 	const tab =
 		searchParams.get('tab') ??
@@ -351,7 +350,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			]
 		: [
 				{value: 'recentlyScanned', label: 'Recently Scanned'},
-				{value: 'preBookedMeetings', label: 'Pre-Booked Meetings'},
+				{value: 'bookedMeetings', label: 'Booked Meetings'},
 			]
 
 	return {
@@ -562,7 +561,7 @@ function GuestsInner({
 
 	return (
 		<>
-			{currentTab === TabsSchema.Values.preBookedMeetings ? (
+			{currentTab === TabsSchema.Values.bookedMeetings ? (
 				<div className="flex flex-col gap-3">
 					<Suspense
 						fallback={Array.from({length: 5}).map((_, index) => (

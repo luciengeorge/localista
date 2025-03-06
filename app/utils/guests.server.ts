@@ -99,7 +99,7 @@ export async function getGuests({
 											},
 											reviewStatus: ReviewStatus.REJECTED,
 										}
-									: tab === TabsSchema.Values.preBookedMeetings
+									: tab === TabsSchema.Values.bookedMeetings
 										? {
 												// ? making preBookedMeeting guests 0 for now
 												// TODO
