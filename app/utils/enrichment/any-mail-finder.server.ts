@@ -3,6 +3,7 @@ import {
 	FindEmailByLinkedinUrlResponseSchema,
 	type FindPersonEmailInput,
 	FindPersonEmailResponseSchema,
+	ValidateEmailResponseSchema,
 } from './schemas'
 
 export class AnyMailFinderClient {
@@ -70,6 +71,31 @@ export class AnyMailFinderClient {
 				error_explained: 'An unknown error occurred',
 				cause: error,
 			}
+		}
+	}
+
+	async validateEmail(email: string) {
+		try {
+			const response = await fetch(
+				'https://api.anymailfinder.com/v5.0/validate.json',
+				{
+					method: 'POST',
+					body: JSON.stringify({email}),
+				},
+			)
+
+			if (!response.ok) {
+				throw new Error(
+					`AnyMailFinder API error: ${response.status} ${response.statusText}`,
+				)
+			}
+
+			const data = await response.json()
+			const parsed = ValidateEmailResponseSchema.parse(data)
+			return parsed
+		} catch (error) {
+			sendAppsignalError(error)
+			return null
 		}
 	}
 }

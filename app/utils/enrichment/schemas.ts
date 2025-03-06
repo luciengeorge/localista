@@ -248,6 +248,24 @@ export const FindEmailByLinkedinUrlResponseSchema = z.discriminatedUnion(
 	],
 )
 
+export const ValidateEmailResponseSchema = z.discriminatedUnion('success', [
+	z.object({
+		success: z.literal(true),
+		input: z.object({
+			email: EmailSchema,
+		}),
+		validation: z.string(),
+	}),
+	z.object({
+		success: z.literal(false),
+		input: z.object({
+			email: EmailSchema,
+		}),
+		error: z.string(),
+		error_explained: z.string(),
+	}),
+])
+
 const PeopleDataLabsEnrichCompanyInputSchema = z
 	.object({
 		companyName: z.string(),
@@ -317,18 +335,33 @@ export const CoreSignalResponseSchema = z
 			.passthrough(),
 	)
 
-export const RocketSearchResponseSchema = z.object({
-	profile_list: z.object({
+export const RocketSearchResponseSchema = z
+	.object({
+		profile_list: z.object({
+			id: z.number(),
+			name: z.string(),
+		}),
 		id: z.number(),
+		status: z.string(),
 		name: z.string(),
-	}),
-	id: z.number(),
-	status: z.string(),
-	name: z.string(),
-	profile_pic: z.string(),
-	linkedin_url: z.string(),
-	links: z.record(z.string(), z.string()),
-	location: z.string().nullable(),
-	current_title: z.string().nullable(),
-	current_employer: z.string().nullable(),
-})
+		profile_pic: z.string(),
+		linkedin_url: z.string(),
+		links: z.record(z.string(), z.string()),
+		location: z.string().nullable(),
+		current_title: z.string().nullable(),
+		current_employer: z.string().nullable(),
+		current_employer_id: z.number().nullable(),
+		current_employer_website: z.string().nullable(),
+		current_employer_linkedin_url: z.string().nullable(),
+		emails: z.array(
+			z.object({
+				email: EmailSchema,
+				smtp_valid: z.string(),
+				type: z.string(),
+				last_validation_check: z.string().date(),
+				grade: z.string(),
+			}),
+		),
+		phones: z.array(z.any()),
+	})
+	.passthrough()

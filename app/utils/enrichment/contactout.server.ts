@@ -6,8 +6,8 @@ import {
 
 export class ContactOutClient {
 	async enrichContact(input: {
-		firstName: string
-		lastName: string
+		firstName?: string
+		lastName?: string
 		companyName?: string | null
 		email?: string | null
 	}) {

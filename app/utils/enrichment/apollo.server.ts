@@ -4,8 +4,8 @@ import {ApolloResponseSchema} from './schemas'
 
 export class ApolloClient {
 	async enrichContact(input: {
-		firstName: string
-		lastName: string
+		firstName?: string
+		lastName?: string
 		companyName?: string | null
 		email?: string | null
 	}) {
@@ -18,8 +18,8 @@ export class ApolloClient {
 				'webhook_url',
 				`https://localista.ngrok.app/api/webhooks/${APOLLO_PROVIDER_NAME}`,
 			)
-			queryParams.append('first_name', input.firstName)
-			queryParams.append('last_name', input.lastName)
+			if (input.firstName) queryParams.append('first_name', input.firstName)
+			if (input.lastName) queryParams.append('last_name', input.lastName)
 			if (input.companyName)
 				queryParams.append('organization_name', input.companyName)
 			if (input.email) queryParams.append('email', input.email)
