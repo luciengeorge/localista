@@ -12,6 +12,6 @@
   },
   "aliases": {
     "components": "~/components",
-    "utils": "~/utils/misc.tsx"
+    "utils": "~/utils/misc.ts"
   }
 }

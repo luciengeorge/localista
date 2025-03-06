@@ -383,6 +383,7 @@ export const action = serverOnly$(async function ({
 					tx,
 					eventId: event?.id,
 					contactId: contact.id,
+					userId: user.id,
 					rating,
 					reviewedById: user.id,
 					shouldCheckIn,
