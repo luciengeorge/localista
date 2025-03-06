@@ -1,4 +1,4 @@
-import {UserAdd01Icon} from '@hugeicons/react'
+import {DashboardSquare01Icon, UserAdd01Icon} from '@hugeicons/react'
 import {Link, useFetcher, useLoaderData} from '@remix-run/react'
 import type {
 	ColumnDef,
@@ -417,7 +417,7 @@ export function DropdownGuestCrm() {
 					{!connections || !fallbackHasConnection ? (
 						<Button variant="link">
 							<Link to={{pathname: '/settings/integrations'}}>
-								Connect mt CRM account
+								Connect CRM account
 							</Link>
 						</Button>
 					) : (
@@ -492,6 +492,7 @@ export function DropdownGuestCrm() {
 								'px-3 py-1 h-auto',
 							)}
 						>
+							<DashboardSquare01Icon className="size-4" />
 							Connect CRM account
 						</Link>
 					) : (

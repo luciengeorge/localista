@@ -835,7 +835,9 @@ export default function Guests() {
 
 					<div className="flex items-center justify-between gap-3 grow">
 						<GuestsBulkActions
+							waitlistEnabled={!!event.waitlistEnabledAt}
 							selectedGuestIds={selectedGuestIds}
+							clearSelectedGuestIds={() => setSelectedGuestIds([])}
 							eventId={event.id}
 						/>
 						{ownedEvent ? (
