@@ -60,7 +60,6 @@ export class ContactOutClient {
 			}
 
 			const data = await response.json()
-			console.log(data)
 			return ContactOutLinkedinResponseSchema.parse(data)
 		} catch (error) {
 			sendAppsignalError(error)

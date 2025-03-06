@@ -223,8 +223,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	) {
 		throw redirect(`/events/${eventId}/guests?tab=invited`)
 	}
-	let meetings
 
+	let meetings
 	if (connectionState.status === 'success') {
 		meetings =
 			connectionState.connection?.providerName === HUBSPOT_PROVIDER_NAME
