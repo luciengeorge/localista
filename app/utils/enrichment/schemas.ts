@@ -66,6 +66,45 @@ export const ContactOutLinkedinResponseSchema = z.object({
 	profile: z.array(ContactOutProfileSchema).or(ContactOutProfileSchema),
 })
 
+export const ContactOutResponseSchema = z.object({
+	status_code: z.number(),
+	metadata: z.object({
+		page: z.number(),
+		page_size: z.number(),
+		total_results: z.number(),
+	}),
+	profiles: z.array(z.any()).or(
+		z.record(
+			z.string(),
+			z.object({
+				li_vanity: z.string(),
+				full_name: z.string(),
+				title: z.string().nullable(),
+				headline: z.string().nullable(),
+				company: z
+					.object({
+						name: z.string(),
+						url: z.string().nullable(),
+						linkedin_company_id: z.number(),
+						domain: z.string().nullable(),
+						email_domain: z.string().nullable(),
+						overview: z.string(),
+						website: z.string().nullable(),
+					})
+					.passthrough(),
+				profile_picture_url: z.string().nullable(),
+				contact_info: z.object({
+					emails: z.array(EmailSchema),
+					work_emails: z.array(EmailSchema),
+					work_email_status: z.record(z.string(), z.string()),
+					personal_emails: z.array(EmailSchema),
+					phones: z.array(z.string()),
+				}),
+			}),
+		),
+	),
+})
+
 export const PeopleDataLabsResponseSchema = z
 	.object({
 		status: z.number(),
@@ -277,3 +316,19 @@ export const CoreSignalResponseSchema = z
 			})
 			.passthrough(),
 	)
+
+export const RocketSearchResponseSchema = z.object({
+	profile_list: z.object({
+		id: z.number(),
+		name: z.string(),
+	}),
+	id: z.number(),
+	status: z.string(),
+	name: z.string(),
+	profile_pic: z.string(),
+	linkedin_url: z.string(),
+	links: z.record(z.string(), z.string()),
+	location: z.string().nullable(),
+	current_title: z.string().nullable(),
+	current_employer: z.string().nullable(),
+})

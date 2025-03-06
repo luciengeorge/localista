@@ -53,6 +53,7 @@ export const schema = z.object({
 	CONTACTOUT_API_KEY: z.string(),
 	PEOPLE_DATA_LABS_API_KEY: z.string(),
 	ANY_MAIL_FINDER_API_KEY: z.string(),
+	ROCKET_SEARCH_API_KEY: z.string(),
 })
 
 declare global {
