@@ -1,6 +1,11 @@
 import {z} from 'zod'
 import {EmailSchema} from '../auth-schemas'
 
+export type FindPersonEmailInput = z.infer<typeof FindPersonEmailInputSchema>
+export type PeopleDataLabsEnrichCompanyInput = z.infer<
+	typeof PeopleDataLabsEnrichCompanyInputSchema
+>
+
 export const ApolloResponseSchema = z
 	.object({
 		person: z
@@ -104,3 +109,171 @@ export const PeopleDataLabsResponseSchema = z
 		dataset_version: z.string(),
 	})
 	.passthrough()
+
+const FindPersonEmailInputSchema = z
+	.object({
+		full_name: z.string(),
+		domain: z.string(),
+	})
+	.or(
+		z.object({
+			first_name: z.string(),
+			last_name: z.string(),
+			domain: z.string(),
+		}),
+	)
+	.or(
+		z.object({
+			full_name: z.string(),
+			company_name: z.string(),
+		}),
+	)
+	.or(
+		z.object({
+			first_name: z.string(),
+			last_name: z.string(),
+			company_name: z.string(),
+		}),
+	)
+	.or(
+		z.object({
+			full_name: z.string(),
+			domain: z.string(),
+			company_name: z.string(),
+		}),
+	)
+	.or(
+		z.object({
+			first_name: z.string(),
+			last_name: z.string(),
+			domain: z.string(),
+			company_name: z.string(),
+		}),
+	)
+
+export const FindPersonEmailResponseSchema = z.discriminatedUnion('success', [
+	z.object({
+		success: z.literal(true),
+		input: FindPersonEmailInputSchema,
+		results: z.object({
+			alternatives: z.array(z.any()),
+			email: EmailSchema,
+			validation: z.string(),
+		}),
+	}),
+	z.object({
+		success: z.literal(false),
+		input: FindPersonEmailInputSchema,
+		error: z.enum([
+			'bad_request',
+			'not_authorized',
+			'upgrade_needed',
+			'no_result',
+			'blacklisted',
+		]),
+		error_explained: z.string(),
+	}),
+])
+
+export const FindEmailByLinkedinUrlResponseSchema = z.discriminatedUnion(
+	'success',
+	[
+		z.object({
+			success: z.literal(true),
+			input: z.object({
+				linkedin_url: z.string(),
+			}),
+			results: z.object({
+				alternatives: z.array(z.any()),
+				companyName: z.string(),
+				email: EmailSchema,
+				fullName: z.string(),
+				title: z.string(),
+				validation: z.string(),
+			}),
+		}),
+		z.object({
+			success: z.literal(false),
+			input: z.object({
+				linkedin_url: z.string(),
+			}),
+			error: z.enum([
+				'bad_request',
+				'not_authorized',
+				'upgrade_needed',
+				'no_result',
+				'blacklisted',
+			]),
+			error_explained: z.string(),
+		}),
+	],
+)
+
+const PeopleDataLabsEnrichCompanyInputSchema = z
+	.object({
+		companyName: z.string(),
+		domain: z.string(),
+	})
+	.or(
+		z.object({
+			companyName: z.string(),
+		}),
+	)
+	.or(
+		z.object({
+			domain: z.string(),
+		}),
+	)
+
+export const PeopleDataLabsEnrichCompanyResponseSchema = z
+	.object({
+		status: z.number(),
+		name: z.string(),
+		display_name: z.string(),
+		size: z.string(),
+		linkedin_url: z.string(),
+		linkedin_id: z.string(),
+		linkedin_slug: z.string(),
+		profiles: z.array(z.string()),
+		website: z.string(),
+		alternative_names: z.array(z.string()),
+		alternative_domains: z.array(z.string()),
+		dataset_version: z.string(),
+	})
+	.passthrough()
+
+export const CoreSignalResponseSchema = z
+	.object({
+		detail: z.string(),
+	})
+	.or(
+		z
+			.object({
+				id: z.number(),
+				name: z.string(),
+				first_name: z.string(),
+				last_name: z.string(),
+				title: z.string(),
+				user_generated_headline: z.string(),
+				url: z.string(),
+				canonical_url: z.string(),
+				member_shorthand_name: z.string(),
+				created: z.string(),
+				last_updated: z.string(),
+				logo_url: z.string(),
+				member_experience_collection: z.array(
+					z
+						.object({
+							id: z.number(),
+							member_id: z.number(),
+							title: z.string().nullable(),
+							location: z.string(),
+							company_name: z.string(),
+							company_url: z.string(),
+							company_id: z.number(),
+						})
+						.passthrough(),
+				),
+			})
+			.passthrough(),
+	)

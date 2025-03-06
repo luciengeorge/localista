@@ -18,8 +18,8 @@ export class ApolloClient {
 				'webhook_url',
 				`https://localista.ngrok.app/api/webhooks/${APOLLO_PROVIDER_NAME}`,
 			)
-			if (input.firstName) queryParams.append('first_name', input.firstName)
-			if (input.lastName) queryParams.append('last_name', input.lastName)
+			queryParams.append('first_name', input.firstName)
+			queryParams.append('last_name', input.lastName)
 			if (input.companyName)
 				queryParams.append('organization_name', input.companyName)
 			if (input.email) queryParams.append('email', input.email)

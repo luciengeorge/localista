@@ -369,7 +369,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		checkedOutCount,
 		rejectedCount,
 		recentlyScannedCount,
-		preBookedMeetingCount,
+		bookedMeetingsCount,
 		event,
 		user,
 		client,
@@ -696,7 +696,7 @@ export default function Guests() {
 		checkedOutCount,
 		rejectedCount,
 		recentlyScannedCount,
-		preBookedMeetingCount,
+		bookedMeetingsCount,
 		tabs,
 		ownedEvent,
 	} = loaderData
