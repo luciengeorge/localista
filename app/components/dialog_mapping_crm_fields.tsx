@@ -16,6 +16,7 @@ import {Spinner} from './spinner.tsx'
 import { Button } from '~/components/ui/button'
 import { ScrollArea } from '~/components/ui/scroll-area'
 import { Label } from '~/components/ui/label'
+import {InfiniteScrollList} from '~/components/infinite_scroll_list.tsx'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~/components/ui/select"
 import { type LoaderReturnType } from '~/routes/settings+/integrations'
 import {
@@ -47,7 +48,7 @@ export function DialogMappingCrmFields({ providerName }: { providerName: typeof 
 		return connections.find(connection => connection.providerName === providerName);
 	}, [])
 	const fromFields = useMemo(() => {
-		return ['name', 'title', 'g'];
+		return [{value: 'name', label: 'Name'}];
 	}, []);
 	const toFields = useMemo(() => {
 		const cf = customFields.find(item => item?.providerName === providerName);
@@ -145,6 +146,7 @@ export function DialogMappingCrmFields({ providerName }: { providerName: typeof 
 											  <Input type="hidden" name={`item[${index}].clientId`} value={item.clientId}/>
 												<div className="space-y-2 flex-grow">
 													<Label htmlFor={`source-field-crm-${index}`}>Crm fields</Label>
+													<InfiniteScrollList list={fromFields} btnPlaceholder="Select CRM field" inputPlaceholder="Search" onLoadMore={() => Promise.resolve(true)}/>
 													<Select name={`item[${index}].from`} value={item.from} onValueChange={(value) => onSelectChange('from', index, value, item.from)}>
 														<SelectTrigger id={`source-field-crm-${index}`}>
 															<SelectValue placeholder="Select CRM field" />
