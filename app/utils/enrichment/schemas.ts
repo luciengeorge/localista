@@ -134,13 +134,13 @@ export const PeopleDataLabsResponseSchema = z
 				),
 				profiles: z.array(
 					z.object({
-						network: z.string(),
-						id: z.string(),
-						url: z.string(),
-						username: z.string(),
-						num_sources: z.number(),
-						first_seen: z.string().date(),
-						last_seen: z.string().date(),
+						network: z.string().nullable(),
+						id: z.string().nullable(),
+						url: z.string().nullable(),
+						username: z.string().nullable(),
+						num_sources: z.number().nullable(),
+						first_seen: z.string().date().nullable(),
+						last_seen: z.string().date().nullable(),
 					}),
 				),
 			})
