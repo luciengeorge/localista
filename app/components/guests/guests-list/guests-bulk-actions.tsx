@@ -87,7 +87,7 @@ export function GuestsBulkActions({
 							disabled={selectedGuestIds.length === 0}
 							tooltipText={
 								selectedGuestIds.length === 0
-									? `Select guests ${crmView !== 'list' ? 'from list view ' : ''} to use these options`
+									? `Select guests ${crmView !== 'list' ? 'from list view ' : ''} to see these options`
 									: undefined
 							}
 							className="flex items-center cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:!text-foreground"
