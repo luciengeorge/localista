@@ -170,10 +170,16 @@ export default function SalesLeaderboard({
 						</p>
 					) : (
 						<ScrollArea viewPortClassName="max-h-[400px]">
-							{sortedSalesPeople.map(person => (
+							{sortedSalesPeople.map((person, index) => (
 								<div
 									key={person.userId}
-									className="flex items-center justify-between p-2 sm:p-3 mb-4 sm:mb-0 rounded-lg bg-accent sm:bg-transparent hover:bg-accent"
+									className={cn(
+										'flex items-center justify-between p-2 sm:p-3 mb-4 sm:mb-0 sm:rounded-lg hover:bg-accent',
+										{
+											'max-sm:border-b max-sm:pb-2':
+												index !== sortedSalesPeople.length - 1,
+										},
+									)}
 								>
 									<div className="flex items-center gap-x-2 sm:gap-x-8 flex-1">
 										<div>
