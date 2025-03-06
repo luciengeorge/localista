@@ -993,9 +993,9 @@ export default function Analytics() {
 							infoText="Number of meetings with leads booked during event"
 						/>
 						<SalesLeaderboard
-							// salesPeople={salesPeopleData}
+							salesPeople={salesPeopleData}
 							// ! v Temp Mock Data v
-							salesPeople={salespersonLeaderboardMock}
+							// salesPeople={salespersonLeaderboardMock}
 							className="col-span-2 lg:col-span-3 xl:col-span-4 2xl:col-span-5"
 						/>
 					</MetricsGroup>
