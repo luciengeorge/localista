@@ -6,7 +6,7 @@ import {
 } from '@hugeicons/react'
 import {EventType, type Event} from '@prisma/client'
 import {useQueryState} from 'nuqs'
-import {useCallback} from 'react'
+import {useCallback, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {ConfirmDialog} from '~/components/confirm_dialog'
 import {DropdownGuestCrmSub} from '~/components/dropdown_guest_crm_sub'
@@ -47,6 +47,8 @@ export function GuestsBulkActions({
 	const [tab] = useQueryState('tab')
 	const [q] = useQueryState('q')
 
+	const [confirmBulkRemoveOpen, setConfirmBulkRemoveOpen] = useState(false)
+
 	const ownedEvent = event.type === EventType.OWNED
 	const thirdPartyEvent = event.type === EventType.THIRD_PARTY
 	const waitlistEnabled = event.waitlistEnabledAt !== null
@@ -77,150 +79,152 @@ export function GuestsBulkActions({
 	const contactsPath = ['/contacts', searchParams.toString()].join('?')
 
 	return isMobile ? null : (
-		<div className="flex items-center sm:justify-center h-9">
-			<Menubar>
-				<MenubarMenu>
-					<MenubarTrigger
-						disabled={selectedGuestIds.length === 0}
-						tooltipText={
-							selectedGuestIds.length === 0
-								? `Select guests ${crmView !== 'list' ? 'from list view ' : ''} to use these options`
-								: undefined
-						}
-						className="flex items-center cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:!text-foreground"
-						asChild
-					>
-						<button type="button">
-							<UserEdit01Icon className="size-4 mr-2" />{' '}
-							<span>Manage guests</span>
-						</button>
-					</MenubarTrigger>
+		<>
+			<div className="flex items-center sm:justify-center h-9">
+				<Menubar>
+					<MenubarMenu>
+						<MenubarTrigger
+							disabled={selectedGuestIds.length === 0}
+							tooltipText={
+								selectedGuestIds.length === 0
+									? `Select guests ${crmView !== 'list' ? 'from list view ' : ''} to use these options`
+									: undefined
+							}
+							className="flex items-center cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:!text-foreground"
+							asChild
+						>
+							<button type="button">
+								<UserEdit01Icon className="size-4 mr-2" />{' '}
+								<span>Manage guests</span>
+							</button>
+						</MenubarTrigger>
 
-					<MenubarContent>
-						<Tooltip>
-							<TooltipTrigger className="w-full text-unset" asChild>
-								<MenubarSub>
-									<MenubarSubTrigger
-										disabled={
-											!waitlistEnabled ||
-											selectedGuestIds.length === 0 ||
-											fetcher.state !== 'idle'
-										}
-									>
-										Waitlist
-									</MenubarSubTrigger>
-									<MenubarSubContent>
-										<MenubarItem
-											className="w-full cursor-pointer disabled:opacity-50 disabled:!cursor-not-allowed"
-											onClick={() => manageSelectedGuests('Approve')}
-										>
-											Approve
-										</MenubarItem>
-										<MenubarItem
-											className="cursor-pointer hover:text-destructive disabled:opacity-50 disabled:cursor-not-allowed"
-											onClick={() => manageSelectedGuests('Reject')}
-										>
-											Reject
-										</MenubarItem>
-									</MenubarSubContent>
-								</MenubarSub>
-							</TooltipTrigger>
-							<TooltipContent
-								side="right"
-								data-state={waitlistEnabled ? 'instant-open' : 'closed'}
-							>
-								Available for events with a waitlist
-							</TooltipContent>
-						</Tooltip>
-
-						<Tooltip>
-							<TooltipTrigger className="w-full text-unset" asChild>
-								<MenubarSub>
-									<MenubarSubTrigger
-										disabled={
-											!ownedEvent ||
-											selectedGuestIds.length === 0 ||
-											fetcher.state !== 'idle'
-										}
-									>
-										Mark As
-									</MenubarSubTrigger>
-									<MenubarSubContent>
-										<MenubarItem
+						<MenubarContent>
+							<Tooltip>
+								<TooltipTrigger className="w-full text-unset" asChild>
+									<MenubarSub>
+										<MenubarSubTrigger
 											disabled={
+												!waitlistEnabled ||
 												selectedGuestIds.length === 0 ||
 												fetcher.state !== 'idle'
 											}
-											className="w-full cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-											onClick={() => manageSelectedGuests('Going')}
 										>
-											Going
-										</MenubarItem>
-										<MenubarItem
-											disabled={
-												selectedGuestIds.length === 0 ||
-												fetcher.state !== 'idle'
-											}
-											onClick={() => manageSelectedGuests('Not-Going')}
-											className="w-full cursor-pointer hover:text-destructive disabled:opacity-50 disabled:cursor-not-allowed"
-										>
-											Not Going
-										</MenubarItem>
-									</MenubarSubContent>
-								</MenubarSub>
-							</TooltipTrigger>
-							<TooltipContent
-								side="right"
-								data-state={!ownedEvent ? 'instant-open' : 'closed'}
-							>
-								Available for owned events
-							</TooltipContent>
-						</Tooltip>
-					</MenubarContent>
-				</MenubarMenu>
-				<MenubarMenu>
-					<MenubarTrigger className="cursor-pointer">
-						<UserAdd01Icon className="size-4 mr-2" /> <span>Add guests</span>
-					</MenubarTrigger>
-					<MenubarContent>
-						<MenubarItem className="!block cursor-pointer" asChild>
-							<Link to={`/events/${event.id}/guests/new${serialize({tab, q})}`}>
-								Add Manually
-							</Link>
-						</MenubarItem>
-						<MenubarItem className="!block  cursor-pointer" asChild>
-							<Link
-								to={`/events/${event.id}/guests${thirdPartyEvent ? '' : '/new'}${serialize({tab, q, scan: true})}`}
-							>
-								Add from Scan
-							</Link>
-						</MenubarItem>
-						<MenubarItem className="!block  cursor-pointer" asChild>
-							<Link to={contactsPath}>Add from contacts</Link>
-						</MenubarItem>
-						<MenubarItem className="!block  cursor-pointer" asChild>
-							<Link to={`/import?event.id=${event.id}`}>Add from CSV File</Link>
-						</MenubarItem>
-						<DropdownGuestCrmSub />
-					</MenubarContent>
-				</MenubarMenu>
-				<MenubarMenu>
-					<Tooltip>
-						<TooltipTrigger asChild>
-							<MenubarTrigger
-								disabled={
-									selectedGuestIds.length === 0 || fetcher.state !== 'idle'
-								}
-								className="cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-								asChild
-							>
-								<ConfirmDialog
-									variant="destructive"
-									onConfirm={() => manageSelectedGuests('Remove')}
-									title="Remove guests"
-									description="Are you sure you want to remove the selected guests?"
+											Waitlist
+										</MenubarSubTrigger>
+										<MenubarSubContent>
+											<MenubarItem
+												className="w-full cursor-pointer disabled:opacity-50 disabled:!cursor-not-allowed"
+												onClick={() => manageSelectedGuests('Approve')}
+											>
+												Approve
+											</MenubarItem>
+											<MenubarItem
+												className="cursor-pointer hover:text-destructive disabled:opacity-50 disabled:cursor-not-allowed"
+												onClick={() => manageSelectedGuests('Reject')}
+											>
+												Reject
+											</MenubarItem>
+										</MenubarSubContent>
+									</MenubarSub>
+								</TooltipTrigger>
+								<TooltipContent
+									side="right"
+									data-state={waitlistEnabled ? 'instant-open' : 'closed'}
 								>
-									<button type="button">
+									Available for events with a waitlist
+								</TooltipContent>
+							</Tooltip>
+
+							<Tooltip>
+								<TooltipTrigger className="w-full text-unset" asChild>
+									<MenubarSub>
+										<MenubarSubTrigger
+											disabled={
+												!ownedEvent ||
+												selectedGuestIds.length === 0 ||
+												fetcher.state !== 'idle'
+											}
+										>
+											Mark As
+										</MenubarSubTrigger>
+										<MenubarSubContent>
+											<MenubarItem
+												disabled={
+													selectedGuestIds.length === 0 ||
+													fetcher.state !== 'idle'
+												}
+												className="w-full cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+												onClick={() => manageSelectedGuests('Going')}
+											>
+												Going
+											</MenubarItem>
+											<MenubarItem
+												disabled={
+													selectedGuestIds.length === 0 ||
+													fetcher.state !== 'idle'
+												}
+												onClick={() => manageSelectedGuests('Not-Going')}
+												className="w-full cursor-pointer hover:text-destructive disabled:opacity-50 disabled:cursor-not-allowed"
+											>
+												Not Going
+											</MenubarItem>
+										</MenubarSubContent>
+									</MenubarSub>
+								</TooltipTrigger>
+								<TooltipContent
+									side="right"
+									data-state={!ownedEvent ? 'instant-open' : 'closed'}
+								>
+									Available for owned events
+								</TooltipContent>
+							</Tooltip>
+						</MenubarContent>
+					</MenubarMenu>
+					<MenubarMenu>
+						<MenubarTrigger className="cursor-pointer">
+							<UserAdd01Icon className="size-4 mr-2" /> <span>Add guests</span>
+						</MenubarTrigger>
+						<MenubarContent>
+							<MenubarItem className="!block cursor-pointer" asChild>
+								<Link
+									to={`/events/${event.id}/guests/new${serialize({tab, q})}`}
+								>
+									Add Manually
+								</Link>
+							</MenubarItem>
+							<MenubarItem className="!block  cursor-pointer" asChild>
+								<Link
+									to={`/events/${event.id}/guests${thirdPartyEvent ? '' : '/new'}${serialize({tab, q, scan: true})}`}
+								>
+									Add from Scan
+								</Link>
+							</MenubarItem>
+							<MenubarItem className="!block  cursor-pointer" asChild>
+								<Link to={contactsPath}>Add from contacts</Link>
+							</MenubarItem>
+							<MenubarItem className="!block  cursor-pointer" asChild>
+								<Link to={`/import?event.id=${event.id}`}>
+									Add from CSV File
+								</Link>
+							</MenubarItem>
+							<DropdownGuestCrmSub />
+						</MenubarContent>
+					</MenubarMenu>
+					<MenubarMenu>
+						<Tooltip>
+							<TooltipTrigger asChild>
+								<MenubarTrigger
+									disabled={
+										selectedGuestIds.length === 0 || fetcher.state !== 'idle'
+									}
+									className="cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+									asChild
+								>
+									<button
+										type="button"
+										onClick={() => setConfirmBulkRemoveOpen(true)}
+									>
 										<UserMinus01Icon
 											className={cn('size-4 mx-1', {
 												'text-destructive':
@@ -230,29 +234,38 @@ export function GuestsBulkActions({
 										/>
 										<span className="sr-only">Remove selected guests</span>
 									</button>
-								</ConfirmDialog>
-							</MenubarTrigger>
-						</TooltipTrigger>
-						<TooltipContent>
-							{selectedGuestIds.length === 0
-								? `Select guests  ${crmView !== 'list' ? 'from list view ' : ''}to remove them`
-								: 'Remove selected guests'}
-						</TooltipContent>
-					</Tooltip>
-				</MenubarMenu>
-				<MenubarMenu>
-					<MenubarTrigger asChild>
-						<Link
-							to={`/api/events/${event.id}/guests/download.csv?tab=${currentTab}`}
-							reloadDocument
-							tooltipText="Download guests"
-							className="cursor-pointer"
-						>
-							<Download04Icon className="size-5" />
-						</Link>
-					</MenubarTrigger>
-				</MenubarMenu>
-			</Menubar>
-		</div>
+								</MenubarTrigger>
+							</TooltipTrigger>
+							<TooltipContent>
+								{selectedGuestIds.length === 0
+									? `Select guests  ${crmView !== 'list' ? 'from list view ' : ''}to remove them`
+									: 'Remove selected guests'}
+							</TooltipContent>
+						</Tooltip>
+					</MenubarMenu>
+					<MenubarMenu>
+						<MenubarTrigger asChild>
+							<Link
+								to={`/api/events/${event.id}/guests/download.csv?tab=${currentTab}`}
+								reloadDocument
+								tooltipText="Download guests"
+								className="cursor-pointer"
+							>
+								<Download04Icon className="size-5" />
+							</Link>
+						</MenubarTrigger>
+					</MenubarMenu>
+				</Menubar>
+			</div>
+
+			<ConfirmDialog
+				open={confirmBulkRemoveOpen}
+				setOpen={setConfirmBulkRemoveOpen}
+				variant="destructive"
+				onConfirm={() => manageSelectedGuests('Remove')}
+				title="Remove guests"
+				description="Are you sure you want to remove the selected guests?"
+			/>
+		</>
 	)
 }
