@@ -51,10 +51,7 @@ import {GuestsTable} from '~/components/guests/guests-list/list-table/guests-tab
 import {PlusIcon} from '~/components/icons/plus_icon'
 import {ScanIcon} from '~/components/icons/scan_icon'
 import {Meeting} from '~/components/meeting'
-import {
-	HUBSPOT_PROVIDER_NAME,
-	SALESFORCE_PROVIDER_NAME,
-} from '~/components/provider_connection_form'
+import {HUBSPOT_PROVIDER_NAME} from '~/components/provider_connection_form'
 import {SearchForm} from '~/components/search_form'
 import {
 	Accordion,
@@ -89,6 +86,7 @@ import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
 import {useIsMobile} from '~/hooks/use-mobile'
 import {type action as columnsAction} from '~/routes/api+/events+/$id+/guests+/guestlistFields'
 import {type action as checkInAction} from '~/routes/api+/guests+/check-in'
+import {oauthConnectionState} from '~/routes/api+/oauth+/connection'
 import {ContactForm} from '~/routes/contacts+/__contact_form'
 import {upsertCommunicationTask} from '~/tasks/upsert_communication_task'
 import {setAppsignalError} from '~/utils/appsignal.server'
@@ -184,6 +182,7 @@ export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 
 export async function loader({request, params}: LoaderFunctionArgs) {
 	const {user, client} = await requireUser(request)
+	const connectionState = await oauthConnectionState(client.id)
 	const eventId = params.id
 	invariantResponse(eventId, 'No event id provided', {status: 400})
 	const url = new URL(request.url)
@@ -218,55 +217,50 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	) {
 		throw redirect(`/events/${eventId}/guests?tab=invited`)
 	}
-	const connections = await prisma.connection.findFirst({
-		where: {
-			clientId: client.id,
-			providerName: {
-				in: [SALESFORCE_PROVIDER_NAME, HUBSPOT_PROVIDER_NAME],
-			},
-		},
-	})
+	let meetings
 
-	const meetings =
-		connections?.providerName === HUBSPOT_PROVIDER_NAME
-			? prisma.meeting
-					.findMany({
-						where: {
-							meetingLink: {
-								eventId: event.id,
-								userId: user.id,
+	if (connectionState.status === 'success') {
+		meetings =
+			connectionState.connection?.providerName === HUBSPOT_PROVIDER_NAME
+				? prisma.meeting
+						.findMany({
+							where: {
+								meetingLink: {
+									eventId: event.id,
+									userId: user.id,
+								},
 							},
-						},
-						select: {
-							id: true,
-							title: true,
-							startTime: true,
-							endTime: true,
-							timezone: true,
-							outcome: true,
-							location: true,
-							meetingParticipants: {
-								select: {
-									contact: {
-										select: {
-											id: true,
-											firstName: true,
-											lastName: true,
-											companyName: true,
-											guests: {
-												select: {
-													id: true,
+							select: {
+								id: true,
+								title: true,
+								startTime: true,
+								endTime: true,
+								timezone: true,
+								outcome: true,
+								location: true,
+								meetingParticipants: {
+									select: {
+										contact: {
+											select: {
+												id: true,
+												firstName: true,
+												lastName: true,
+												companyName: true,
+												guests: {
+													select: {
+														id: true,
+													},
+													where: {
+														eventId: event.id,
+													},
 												},
-												where: {
-													eventId: event.id,
-												},
-											},
-											image: {
-												select: {
-													id: true,
-													variants: {
-														select: {
-															url: true,
+												image: {
+													select: {
+														id: true,
+														variants: {
+															select: {
+																url: true,
+															},
 														},
 													},
 												},
@@ -275,13 +269,14 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 									},
 								},
 							},
-						},
-						orderBy: {
-							startTime: 'asc',
-						},
-					})
-					.then(res => res)
-			: Promise.resolve([])
+							orderBy: {
+								startTime: 'asc',
+							},
+						})
+						.then(res => res)
+				: Promise.resolve([])
+	}
+
 	const preBookedMeetingCount = prisma.meeting
 		.count({
 			where: {
@@ -358,7 +353,10 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			]
 
 	return {
-		connections,
+		connections:
+			connectionState.status === 'success'
+				? connectionState.connection
+				: undefined,
 		userId: user.id,
 		eventId: event.id,
 		guests,
@@ -571,7 +569,7 @@ function GuestsInner({
 					>
 						<Await resolve={meetings}>
 							{meetings =>
-								meetings.map(meeting => (
+								meetings?.map(meeting => (
 									<Meeting
 										key={meeting.id}
 										meeting={meeting}

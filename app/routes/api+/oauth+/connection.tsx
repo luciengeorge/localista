@@ -10,12 +10,11 @@ import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {unified} from '~/utils/unified.server'
 
-export async function loader({request}: LoaderFunctionArgs) {
+export async function oauthConnectionState(clientId: string) {
 	try {
-		const {client} = await requireUser(request)
 		const connection = await prisma.connection.findFirst({
 			where: {
-				clientId: client.id,
+				clientId: clientId,
 				providerName: {
 					in: [SALESFORCE_PROVIDER_NAME, HUBSPOT_PROVIDER_NAME],
 				},
@@ -24,6 +23,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 
 		if (!connection)
 			return {status: 'error', code: 401, message: 'Unauthorized'}
+
 		await unified.connection.getUnifiedConnection({id: connection.providerId})
 
 		return {connection, status: 'success'} as const
@@ -35,42 +35,42 @@ export async function loader({request}: LoaderFunctionArgs) {
 				unifiedErrorObject.statusCode === 404 ||
 				unifiedErrorObject.statusCode === 401
 			) {
-				return data(
-					{
-						code: unifiedErrorObject.statusCode,
-						message: unifiedErrorObject.message,
-						status: 'error',
-					} as const,
-					{status: unifiedErrorObject.statusCode},
-				)
-			}
-
-			unifiedErrorObject.statusCode >= 500 && sendAppsignalError(error)
-			return data(
-				{
+				return {
 					code: unifiedErrorObject.statusCode,
 					message: unifiedErrorObject.message,
 					status: 'error',
-				} as const,
-				{status: 500},
-			)
+				} as const
+			}
+
+			unifiedErrorObject.statusCode >= 500 && sendAppsignalError(error)
+			return {
+				code: unifiedErrorObject.statusCode,
+				message: unifiedErrorObject.message,
+				status: 'error',
+			} as const
 		}
 
 		sendAppsignalError(error)
-		return data(
-			{
-				status: 'error',
-				code: 500,
-				message:
-					process.env.NODE_ENV === 'development' &&
-					(error instanceof Error ||
-						error instanceof PrismaClientKnownRequestError)
-						? error.message
-						: 'Something went wrong while fetching data from your CRM. Please try again or contact us',
-			} as const,
-			{
-				status: 500,
-			},
-		)
+		return {
+			status: 'error',
+			code: 500,
+			message:
+				process.env.NODE_ENV === 'development' &&
+				(error instanceof Error ||
+					error instanceof PrismaClientKnownRequestError)
+					? error.message
+					: 'Something went wrong while fetching data from your CRM. Please try again or contact us',
+		} as const
 	}
+}
+
+export async function loader({request}: LoaderFunctionArgs) {
+	const {client} = await requireUser(request)
+	const connectionState = await oauthConnectionState(client.id)
+
+	if (connectionState.status === 'error') {
+		return data(connectionState, {status: connectionState.code})
+	}
+
+	return connectionState
 }
