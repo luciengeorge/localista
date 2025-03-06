@@ -138,7 +138,7 @@ export function GuestCard({
 					<p className="text-muted-foreground text-xs">
 						{formatTimeDuration(
 							new Date().getTime() -
-								(guest.scannedAt ?? guest.createdAt).getTime(),
+								(guest.capturedAt ?? guest.createdAt).getTime(),
 						)}{' '}
 						ago
 					</p>

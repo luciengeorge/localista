@@ -11,6 +11,9 @@ import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {useLoaderData} from '@remix-run/react'
 import {differenceInSeconds} from 'date-fns'
 import React, {type ReactNode, useState} from 'react'
+import SalesLeaderboard, {
+	SalespersonLeaderboardData,
+} from '~/components/analytics/sales-leaderboard'
 import BarChartCard from '~/components/bar_chart_card'
 import {EventFloatingMenu} from '~/components/event_floating_menu'
 import NumericalMetricCard from '~/components/numerical_metric_card'
@@ -108,6 +111,13 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			where: {eventId: eventId},
 			select: {
 				id: true,
+				capturedBy: {
+					select: {
+						id: true,
+						firstName: true,
+						lastName: true,
+					},
+				},
 				contact: {
 					select: {
 						id: true,
@@ -136,6 +146,30 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			0,
 		),
 	}))
+
+	const salesPeopleData: SalespersonLeaderboardData[] = guests.reduce<
+		SalespersonLeaderboardData[]
+	>((acc, guest) => {
+		if (!guest.capturedBy) return acc
+
+		const {id, firstName, lastName} = guest.capturedBy
+		const existingSalesperson = acc.find(sp => sp.userId === id)
+
+		if (existingSalesperson) {
+			existingSalesperson.leadsCaptured += 1
+		} else {
+			acc.push({
+				userId: id,
+				name: `${firstName} ${lastName}`,
+				imageUrl:
+					'https://img.freepik.com/free-vector/blue-circle-with-white-user_78370-4707.jpg',
+				leadsCaptured: 1,
+				meetingsBooked: 0,
+			})
+		}
+
+		return acc
+	}, [])
 
 	const contactCustomFieldsParsed = (
 		isIpagClient
@@ -639,6 +673,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		event,
 		ownedEvent,
 		thirdPartyEvent,
+		salesPeopleData,
 		isIpagClient,
 		guests,
 		medianTimeToRsvp,
@@ -713,6 +748,7 @@ export default function Analytics() {
 	const {
 		event,
 		thirdPartyEvent,
+		salesPeopleData,
 		ownedEvent,
 		isIpagClient,
 		guests,
@@ -747,6 +783,26 @@ export default function Analytics() {
 		<>
 			<div className="flex flex-col">
 				<H2 className="mb-1 sm:mb-3">Analytics</H2>
+				{thirdPartyEvent ? (
+					<MetricsGroup title="General" icon={ChartLineData01Icon}>
+						<NumericalMetricCard
+							title="Total Leads Captured"
+							value={25}
+							className="col-span-1"
+							infoText="Number of leads/guests scanned or added during event"
+						/>
+						<NumericalMetricCard
+							title="Total Meetings Booked"
+							value={14}
+							className="col-span-1"
+							infoText="Number of meetings with leads/guests booked during event"
+						/>
+						<SalesLeaderboard
+							salesPeople={salesPeopleData}
+							className="md:col-span-2 lg:col-span-3 xl:col-span-4 2xl:col-span-5"
+						/>
+					</MetricsGroup>
+				) : null}
 				{ownedEvent ? (
 					<div className="flex flex-col gap-y-6">
 						<MetricsGroup title="General" icon={ChartLineData01Icon}>
