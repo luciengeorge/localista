@@ -144,19 +144,9 @@ export function DialogMappingCrmFields({ providerName }: { providerName: typeof 
 											  <Input type="hidden" name={`item[${index}].type`} value={item.type}/>
 											  <Input type="hidden" name={`item[${index}].provider`} value={item.provider}/>
 											  <Input type="hidden" name={`item[${index}].clientId`} value={item.clientId}/>
-												<div className="space-y-2 flex-grow">
+												<div className="space-y-2 flex-grow flex flex-col">
 													<Label htmlFor={`source-field-crm-${index}`}>Crm fields</Label>
 													<InfiniteScrollList list={fromFields} btnPlaceholder="Select CRM field" inputPlaceholder="Search" onLoadMore={() => Promise.resolve(true)}/>
-													<Select name={`item[${index}].from`} value={item.from} onValueChange={(value) => onSelectChange('from', index, value, item.from)}>
-														<SelectTrigger id={`source-field-crm-${index}`}>
-															<SelectValue placeholder="Select CRM field" />
-														</SelectTrigger>
-														<SelectContent>
-															{
-																fromFields.map(field => <SelectItem key={field} value={field} className={{'opacity-50': keysMapped.current.get('from')?.has(field), 'hover:pointer-events-none': keysMapped.current.get('from')?.has(field)}}>{field}</SelectItem>)
-															}
-														</SelectContent>
-													</Select>
 												</div>
 												<span>→</span>
 												<div className="space-y-2 flex-grow">

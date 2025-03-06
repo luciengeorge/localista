@@ -5,17 +5,6 @@ import {CheckmarkBadge01Icon, Settings02Icon, type HugeiconsProps} from '@hugeic
 import {useSpinDelay} from 'spin-delay'
 import {useIsPending} from '~/hooks/use-is-pending'
 import {
-	AlertDialog,
-	AlertDialogAction,
-	AlertDialogCancel,
-	AlertDialogContent,
-	AlertDialogDescription,
-	AlertDialogFooter,
-	AlertDialogHeader,
-	AlertDialogTitle,
-	AlertDialogTrigger,
-} from '~/components/ui/alert-dialog'
-import {
 	icons,
 	type LoaderReturnType,
 	type loader as integrationsLoader,
@@ -51,6 +40,7 @@ import {Skeleton} from './ui/skeleton'
 export function Connection({
 	connection,
 	meetingLinks,
+	fieldsMapped,
 }: {
 	connection: LoaderReturnType['connections'][number]
 	meetingLinks: LoaderReturnType['meetingLinks']
@@ -80,6 +70,7 @@ export function Connection({
 						<div>
 							<h3 className="text-lg font-semibold">
 								{connection.providerName}
+								{ isProviderOauth && <Badge className="ml-2" variant={connectionHasFieldsMapped ? 'success' : 'default'}>{connectionHasFieldsMapped ? 'Configured' : 'Not Configured'}</Badge> }
 							</h3>
 							<p className="text-sm text-success flex items-center gap-1">
 								Connected
@@ -89,6 +80,7 @@ export function Connection({
 					</div>
 				</CardHeader>
 				<CardContent className="flex flex-wrap items-center justify-end h-full !pt-2 sm:!pt-3 md:!pt-4 lg:!pt-6">
+					{isProviderOauth && <DialogMappingCrmFields providerName={connection.providerName}/> }
 					<ConfirmDeleteDialog
 						id={connection.providerName}
 						open={open}
