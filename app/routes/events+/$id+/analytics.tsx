@@ -313,7 +313,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			meetingLink: {
 				select: {user: {select: {id: true, firstName: true, lastName: true}}},
 			},
-			meetingParticipants: {select: {id: true}},
 		},
 	})
 
@@ -342,20 +341,19 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 
 	meetings.forEach(meeting => {
 		const meetingUser = meeting.meetingLink.user
-		const totalPariticipants = meeting.meetingParticipants.length
 
 		const existingSalesPerson = salesPeopleData.find(
 			sp => sp.userId === meetingUser.id,
 		)
 		if (existingSalesPerson) {
-			existingSalesPerson.meetingsBooked += totalPariticipants
+			existingSalesPerson.meetingsBooked += 1
 		} else {
 			salesPeopleData.push({
 				userId: meetingUser.id,
 				name: `${meetingUser.firstName} ${meetingUser.lastName}`,
 				imageUrl: '',
 				leadsCaptured: 0,
-				meetingsBooked: totalPariticipants,
+				meetingsBooked: 1,
 			})
 		}
 	})
