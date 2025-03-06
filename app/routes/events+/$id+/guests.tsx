@@ -278,7 +278,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 				: Promise.resolve([])
 	}
 
-	const preBookedMeetingCount = prisma.meeting
+	const bookedMeetingsCount = prisma.meeting
 		.count({
 			where: {
 				meetingLink: {
@@ -815,8 +815,8 @@ export default function Guests() {
 				return rejectedCount
 			case TabsSchema.Values.recentlyScanned:
 				return recentlyScannedCount
-			case TabsSchema.Values.preBookedMeetings:
-				return preBookedMeetingCount
+			case TabsSchema.Values.bookedMeetings:
+				return bookedMeetingsCount
 			default:
 				return null
 		}
@@ -995,7 +995,7 @@ export default function Guests() {
 									<AccordionContent
 										className={cn({
 											'bg-accent border p-2 rounded-lg':
-												currentTab !== TabsSchema.Values.preBookedMeetings,
+												currentTab !== TabsSchema.Values.bookedMeetings,
 										})}
 									>
 										<GuestsInner
