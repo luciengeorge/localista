@@ -1,7 +1,7 @@
-import { serverOnly$ } from "vite-env-only/macros";
 import {PrismaClientKnownRequestError} from '@prisma/client/runtime/library'
 import {data, type LoaderFunctionArgs} from '@remix-run/node'
 import {SDKError} from '@unified-api/typescript-sdk/sdk/models/errors/sdkerror'
+import {serverOnly$} from 'vite-env-only/macros'
 import {
 	HUBSPOT_PROVIDER_NAME,
 	SALESFORCE_PROVIDER_NAME,
@@ -67,7 +67,9 @@ export const oauthConnectionState = serverOnly$(async (clientId: string) => {
 
 export async function loader({request}: LoaderFunctionArgs) {
 	const {client} = await requireUser(request)
-	const connectionState = oauthConnectionState ? await oauthConnectionState(client.id) : {status: 'error', code: 500, message: 'Undefined'}
+	const connectionState = oauthConnectionState
+		? await oauthConnectionState(client.id)
+		: {status: 'error', code: 500, message: 'Undefined'}
 
 	if (connectionState.status === 'error') {
 		return data(connectionState, {status: connectionState.code})
