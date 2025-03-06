@@ -13,10 +13,7 @@ import {
 } from '@remix-run/node'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
-import {
-	generateAuthenticationLink,
-	isAccountValid,
-} from '~/utils/email_engine/helpers.server'
+import {generateAuthenticationLink} from '~/utils/email_engine/helpers.server'
 
 export async function loader({request}: LoaderFunctionArgs) {
 	await requireUser(request)
@@ -44,11 +41,9 @@ export async function action({request, params}: ActionFunctionArgs) {
 				accountId: true,
 			},
 		})
-		const isValidEmailAccount = await isAccountValid(emailAccount?.accountId)
-		const authenticationLink =
-			emailAccount?.accountId && !isValidEmailAccount
-				? await generateAuthenticationLink({accountId: emailAccount.accountId})
-				: await generateAuthenticationLink()
+		const authenticationLink = emailAccount?.accountId
+			? await generateAuthenticationLink({accountId: emailAccount.accountId})
+			: await generateAuthenticationLink()
 		if (!authenticationLink.url) {
 			throw await redirectWithToast('/settings/integrations', {
 				title: 'Error',

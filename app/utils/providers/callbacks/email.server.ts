@@ -39,10 +39,7 @@ export async function handleEmailCallback({
 	const emailAccount = await prisma.emailAccount
 		.upsert({
 			where: {
-				userId_email: {
-					userId: user.id,
-					email: account.email,
-				},
+				accountId: account.account,
 			},
 			update: {
 				accountId: account.account,
