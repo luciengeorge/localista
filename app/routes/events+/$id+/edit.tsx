@@ -12,7 +12,7 @@ import eventFormStylesheetUrl from '~/assets/stylesheets/events/form.css?url'
 import {EventForm, action} from '~/routes/events+/__event_form'
 import {requireUser} from '~/utils/auth.server.ts'
 import {prisma} from '~/utils/db.server.ts'
-import {getReferrerRoute} from '~/utils/misc.tsx'
+import {getReferrerRoute} from '~/utils/misc.ts'
 
 import {convert} from 'html-to-text'
 import {H2} from '~/components/ui/heading'

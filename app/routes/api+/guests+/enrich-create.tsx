@@ -203,8 +203,8 @@ export async function action({request}: ActionFunctionArgs) {
 			create: {
 				eventId,
 				contactId: contact.id,
-				scannedAt: new Date(),
-				scannedById: userId,
+				capturedAt: new Date(),
+				capturedById: userId,
 			},
 			update: {},
 			select: {id: true},

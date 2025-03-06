@@ -8,7 +8,7 @@ import * as React from 'react'
 import {Link} from '@remix-run/react'
 import {type RemixLinkProps} from '@remix-run/react/dist/components'
 import {buttonVariants, type ButtonProps} from '~/components/ui/button'
-import {cn} from '~/utils/misc.tsx'
+import {cn} from '~/utils/misc.ts'
 
 const Pagination = ({className, ...props}: React.ComponentProps<'nav'>) => (
 	<nav

@@ -9,7 +9,7 @@ import {countries as countriesList} from 'countries-list'
 import moment from 'moment-timezone'
 import eventFormStylesheetUrl from '~/assets/stylesheets/events/form.css?url'
 import {requireUser} from '~/utils/auth.server.ts'
-import {getReferrerRoute} from '~/utils/misc.tsx'
+import {getReferrerRoute} from '~/utils/misc.ts'
 import {EventForm, action} from './__event_form.tsx'
 
 import {H1} from '~/components/ui/heading.tsx'

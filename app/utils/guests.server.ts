@@ -123,7 +123,7 @@ export async function getGuests({
 			reviewedBy: true,
 			reviewStatus: true,
 			createdAt: true,
-			scannedAt: true,
+			capturedAt: true,
 			eventCheckIns: {
 				where: {
 					eventId,
@@ -170,7 +170,7 @@ export async function getGuests({
 		},
 		orderBy: [
 			...((tab === TabsSchema.Values.recentlyScanned
-				? [{scannedAt: 'asc'}, {createdAt: 'asc'}]
+				? [{capturedAt: 'asc'}, {createdAt: 'asc'}]
 				: tab === TabsSchema.Values.waitlist
 					? [{rsvpedAt: 'asc'}]
 					: []) as Record<string, Prisma.SortOrder>[]),
@@ -333,6 +333,7 @@ export async function upsertGuest({
 	eventId,
 	contactId,
 	rating,
+	userId,
 	reviewedById,
 	shouldCheckIn,
 }: {
@@ -342,6 +343,7 @@ export async function upsertGuest({
 	>
 	eventId: string | undefined
 	contactId: string
+	userId: string
 	rating: number | undefined
 	reviewedById: string
 	shouldCheckIn: boolean
@@ -360,6 +362,8 @@ export async function upsertGuest({
 			eventId,
 			channel: Channel.EMAIL,
 			rating,
+			capturedAt: new Date(),
+			capturedById: userId,
 			reviewStatus: ReviewStatus.APPROVED,
 			reviewedAt: new Date(),
 			reviewedById,

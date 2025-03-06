@@ -203,6 +203,11 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			cancelledAt: true,
 			waitlistEnabledAt: true,
 			type: true,
+			_count: {
+				select: {
+					guests: true,
+				},
+			},
 		},
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
@@ -686,7 +691,6 @@ function GuestsInner({
 export default function Guests() {
 	const loaderData = useLoaderData<typeof loader>()
 	const {
-		guests,
 		event,
 		invitedCount,
 		waitlistCount,
@@ -1055,7 +1059,7 @@ export default function Guests() {
 			<EventFloatingMenu
 				eventId={event.id}
 				eventType={event.type}
-				guestCount={guests.length}
+				guestCount={event._count.guests}
 				cancelled={!!event.cancelledAt}
 				waitlistEnabled={!!event.waitlistEnabledAt}
 			/>

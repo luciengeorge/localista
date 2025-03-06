@@ -4,7 +4,7 @@ import {type RemixLinkProps} from '@remix-run/react/dist/components'
 import * as React from 'react'
 
 import {useIsMobile} from '~/hooks/use-mobile'
-import {cn} from '~/utils/misc.tsx'
+import {cn} from '~/utils/misc.ts'
 import {Tooltip, TooltipContent, TooltipTrigger} from './tooltip'
 
 const Breadcrumb = React.forwardRef<

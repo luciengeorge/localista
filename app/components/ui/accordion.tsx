@@ -2,7 +2,7 @@ import * as AccordionPrimitive from '@radix-ui/react-accordion'
 import {ChevronDownIcon} from '@radix-ui/react-icons'
 import {Link} from '@remix-run/react'
 import * as React from 'react'
-import {cn} from '~/utils/misc.tsx'
+import {cn} from '~/utils/misc.ts'
 
 const Accordion = AccordionPrimitive.Root
 
