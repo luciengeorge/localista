@@ -34,8 +34,18 @@ textarea {
 	@apply absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2;
 }
 
+.text-unset {
+	color: unset;
+	font-size: unset;
+	font-weight: unset;
+	font-family: unset;
+}
+
 .text-inherit {
+	color: inherit;
 	font-size: inherit;
+	font-weight: inherit;
+	font-family: inherit;
 }
 
 .scrollbar-none::-webkit-scrollbar {

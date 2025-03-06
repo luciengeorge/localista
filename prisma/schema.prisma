@@ -691,6 +691,7 @@ model Guest {
   channel                Channel      @default(EMAIL)
   rsvp                   Rsvp         @default(PENDING)
   rsvpedAt               DateTime?
+  rsvpManuallyUpdatedAt  DateTime?
   token                  String       @unique @default(cuid())
   notes                  String?
   rating                 Int?

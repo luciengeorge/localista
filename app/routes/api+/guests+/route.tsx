@@ -1,22 +1,81 @@
 import {parseWithZod} from '@conform-to/zod'
+import {ReviewStatus, Rsvp} from '@prisma/client'
 import {type ActionFunctionArgs, data} from '@remix-run/node'
+import pluralize from 'pluralize'
 import {z} from 'zod'
 
 import {requireUser} from '~/utils/auth.server'
-import {
-	createToastHeaders,
-	redirectWithToast,
-} from '~/utils/cookies/toast.server'
+import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
+import {getData} from '~/utils/response.server'
 
 export const BulkDeleteGuestsSchema = z.object({
 	eventId: z.string(),
 	ids: z.array(z.string()),
+	intent: z.union([
+		z.literal('Approve'),
+		z.literal('Reject'),
+		z.literal('Going'),
+		z.literal('Not-Going'),
+		z.literal('Remove'),
+	]),
 })
 
+function getResponseMessageFromIntent(
+	intent: z.infer<typeof BulkDeleteGuestsSchema>['intent'],
+	count?: number,
+) {
+	switch (intent) {
+		case 'Approve':
+			return `${count ? `${count} ` : ''}${pluralize('guest', count)} approved for event`
+		case 'Reject':
+			return `${count ? `${count} ` : ''}${pluralize('guest', count)} rejected from event`
+		case 'Going':
+			return `${count ? `${count} ` : ''}${pluralize('guest', count)} marked as going`
+		case 'Not-Going':
+			return `${count ? `${count} ` : ''}${pluralize('guest', count)} marked as not going`
+		case 'Remove':
+			return `${count ? `${count} ` : ''}${pluralize('guest', count)} removed from event`
+	}
+}
+
+function getUpdateDataFromIntent(
+	intent: z.infer<typeof BulkDeleteGuestsSchema>['intent'],
+	userId: string,
+) {
+	switch (intent) {
+		case 'Approve':
+			return {
+				reviewStatus: ReviewStatus.APPROVED,
+				reviewedAt: new Date(),
+				reviewedById: userId,
+			}
+		case 'Reject':
+			return {
+				reviewStatus: ReviewStatus.REJECTED,
+				reviewedAt: new Date(),
+				reviewedById: userId,
+			}
+		case 'Going':
+			return {
+				rsvp: Rsvp.YES,
+				rsvpManuallyUpdatedAt: new Date(),
+			}
+		case 'Not-Going':
+			return {
+				rsvp: Rsvp.NO,
+				rsvpManuallyUpdatedAt: new Date(),
+			}
+		default:
+			return {}
+	}
+}
+
 export async function action({request}: ActionFunctionArgs) {
-	await requireUser(request)
+	const {
+		user: {id: userId},
+	} = await requireUser(request)
 	const formData = await validatePostRequest(request)
 	const submission = parseWithZod(formData, {schema: BulkDeleteGuestsSchema})
 	if (submission.status !== 'success') {
@@ -34,34 +93,46 @@ export async function action({request}: ActionFunctionArgs) {
 			},
 		)
 	}
-	const {ids, eventId} = submission.value
-
-	await prisma.guest
-		.deleteMany({
+	const {intent, ids} = submission.value
+	if (intent === 'Remove') {
+		await prisma.guest
+			.deleteMany({
+				where: {
+					id: {
+						in: ids,
+					},
+				},
+			})
+			.catch(async () => {
+				return data(
+					{
+						status: 'error',
+						message: 'Failed to delete guests',
+					} as const,
+					{
+						status: 400,
+						headers: await createToastHeaders({
+							status: 'error',
+							description: 'Failed to delete guests',
+						}),
+					},
+				)
+			})
+	} else {
+		await prisma.guest.updateMany({
 			where: {
 				id: {
 					in: ids,
 				},
 			},
+			data: getUpdateDataFromIntent(intent, userId),
 		})
-		.catch(async () => {
-			return data(
-				{
-					status: 'error',
-					message: 'Failed to delete guests',
-				} as const,
-				{
-					status: 400,
-					headers: await createToastHeaders({
-						status: 'error',
-						description: 'Failed to delete guests',
-					}),
-				},
-			)
-		})
+	}
 
-	return await redirectWithToast(`/events/${eventId}/guests`, {
+	return await getData({
 		status: 'success',
-		description: 'Guests removed from event.',
+		toast: {
+			description: getResponseMessageFromIntent(intent, ids.length),
+		},
 	})
 }
