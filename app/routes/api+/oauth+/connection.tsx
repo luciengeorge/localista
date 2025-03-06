@@ -67,7 +67,7 @@ export const oauthConnectionState = serverOnly$(async (clientId: string) => {
 
 export async function loader({request}: LoaderFunctionArgs) {
 	const {client} = await requireUser(request)
-	const connectionState = await oauthConnectionState(client.id)
+	const connectionState = oauthConnectionState ? await oauthConnectionState(client.id) : {status: 'error', code: 500, message: 'Undefined'}
 
 	if (connectionState.status === 'error') {
 		return data(connectionState, {status: connectionState.code})

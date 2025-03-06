@@ -182,7 +182,7 @@ export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 
 export async function loader({request, params}: LoaderFunctionArgs) {
 	const {user, client} = await requireUser(request)
-	const connectionState = await oauthConnectionState(client.id)
+	const connectionState = oauthConnectionState ? await oauthConnectionState(client.id) : {status: 'error', code: 500, message: 'Undefined'}
 	const eventId = params.id
 	invariantResponse(eventId, 'No event id provided', {status: 400})
 	const url = new URL(request.url)
