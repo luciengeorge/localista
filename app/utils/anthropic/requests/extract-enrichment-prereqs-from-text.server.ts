@@ -5,7 +5,7 @@ import {
 	type AnthropicExample,
 } from '../anthropic.server'
 
-export const JSON_SCHEMA = z.object({
+export const JsonSchema = z.object({
 	firstName: z.string().optional(),
 	lastName: z.string().optional(),
 	companyName: z.string().optional(),
@@ -41,7 +41,7 @@ william@localista.club
 	},
 ]
 
-function GENERATE_PROMPT(rawText: string) {
+function generatePrompt(rawText: string) {
 	return `You are an expert system designed to parse, analyze, and process raw text from OCR scans. Your task is to interpret the provided content, identify relevant data patterns, and match them to specific fields. Follow these instructions carefully:
 
 Here is the raw text content from a scan that you need to analyze:
@@ -81,17 +81,17 @@ Think thoroughly about each step, but do not include any explanations or comment
 `
 }
 
-export async function REQUEST(rawText: string) {
-	return await requestAnthropic<typeof JSON_SCHEMA>({
-		prompt: GENERATE_PROMPT(rawText),
+export async function request(rawText: string) {
+	return await requestAnthropic<typeof JsonSchema>({
+		prompt: generatePrompt(rawText),
 		examples: EXAMPLES,
-		jsonSchema: JSON_SCHEMA,
+		jsonSchema: JsonSchema,
 	})
 }
 
-export async function COUNT_TOKENS(rawText: string) {
+export async function countTokens(rawText: string) {
 	return await requestTokenCountAnthropic({
-		prompt: GENERATE_PROMPT(rawText),
+		prompt: generatePrompt(rawText),
 		examples: EXAMPLES,
 	})
 }

@@ -4,7 +4,7 @@ import {toast} from 'sonner'
 import {type z} from 'zod'
 import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
 import {type action as extractFieldsAction} from '~/routes/api+/contacts+/extract-fields'
-import {type JSON_SCHEMA as ExtractFieldsFromTextReturnSchema} from '~/utils/anthropic/requests/extract-fields-from-text.server'
+import {type JsonSchema as ExtractFieldsFromTextReturnSchema} from '~/utils/anthropic/requests/extract-fields-from-text.server'
 import {OCRTextScanner} from './ocr-text-scanner'
 
 export type ExtractFieldsMatch = z.infer<

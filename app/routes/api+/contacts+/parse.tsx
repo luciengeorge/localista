@@ -10,7 +10,7 @@ import {
 import {CsvError} from 'csv-parse'
 import {z} from 'zod'
 import {MAX_FILE_SIZE} from '~/routes/events+/__event_form'
-import {REQUEST as mapCsvColumns} from '~/utils/anthropic/requests/map-csv-columns.server'
+import {request as mapCsvColumns} from '~/utils/anthropic/requests/map-csv-columns.server'
 import {requireUser} from '~/utils/auth.server'
 import {validateCSRF} from '~/utils/cookies/csrf.server'
 import {parseCSV} from '~/utils/csv/helpers.server'

@@ -81,16 +81,94 @@ function mergeResults(...results: (Record<string, any> | null)[]) {
 	}
 }
 
+// Add this function after extractDomainFromUrl
+/**
+ * Verify primary email using more robust email finding methods
+ * @param primaryEmail Current primary email we've found through initial methods
+ * @param firstName First name of the contact
+ * @param lastName Last name of the contact
+ * @param companyDomain Company domain for the contact
+ * @param linkedinUrl LinkedIn URL if available
+ * @param anyMailFinderClient Instance of AnyMailFinderClient
+ * @returns Verified email or original email if verification fails
+ */
+async function verifyPrimaryEmail(
+	primaryEmail: string,
+	firstName: string | undefined,
+	lastName: string | undefined,
+	companyDomain: string | undefined,
+	linkedinUrl: string | undefined,
+	anyMailFinderClient: AnyMailFinderClient,
+): Promise<string> {
+	if (!primaryEmail) return ''
+
+	let verifiedEmail = primaryEmail
+	let foundValidEmail = false
+
+	try {
+		// Try LinkedIn-based verification if we have a LinkedIn URL
+		if (linkedinUrl) {
+			const linkedinResult =
+				await anyMailFinderClient.findEmailByLinkedinUrl(linkedinUrl)
+
+			// Check if we got a successful result with a valid email
+			if (linkedinResult?.success === true) {
+				// Safely access potential properties
+				// @ts-ignore - We've checked success is true, so results should exist
+				const emailAddress = linkedinResult.results?.email?.address
+				// @ts-ignore - We've checked success is true, so results should exist
+				const validation = linkedinResult.results?.email?.validation
+
+				if (emailAddress && validation === 'valid') {
+					console.log('Found verified email via LinkedIn:', emailAddress)
+					verifiedEmail = emailAddress
+					foundValidEmail = true
+				}
+			}
+		}
+
+		// Try name/domain based verification if we have the necessary data and haven't found a valid email yet
+		if (!foundValidEmail && firstName && lastName && companyDomain) {
+			const input = {
+				first_name: firstName,
+				last_name: lastName,
+				domain: companyDomain,
+			}
+
+			const nameResult = await anyMailFinderClient.findPersonEmail(input)
+
+			// Check if we got a successful result with a valid email
+			if (nameResult?.success === true) {
+				// Safely access potential properties
+				// @ts-ignore - We've checked success is true, so results should exist
+				const emailAddress = nameResult.results?.email?.address
+				// @ts-ignore - We've checked success is true, so results should exist
+				const validation = nameResult.results?.email?.validation
+
+				if (emailAddress && validation === 'valid') {
+					console.log('Found verified email via name search:', emailAddress)
+					verifiedEmail = emailAddress
+					foundValidEmail = true
+				}
+			}
+		}
+	} catch (error) {
+		console.error('Error verifying primary email:', error)
+	}
+
+	return verifiedEmail
+}
+
 export async function enrich(
 	data: EnrichmentInput,
 ): Promise<EnrichmentResult | null> {
 	// Check if we have enough data to proceed
-	if (!isEnoughData(data)) {
+	if (!isEnoughData(data) || !data) {
 		// console.log('Not enough data for enrichment:', data)
 		return null
 	}
 
-	const {firstName, lastName, companyName, email} = data!
+	const {firstName, lastName, companyName, email} = data
 
 	// Initialize clients
 	const apolloClient = new ApolloClient()
@@ -466,6 +544,16 @@ export async function enrich(
 			}
 		}
 
+		// Verify the primary email using more robust search methods
+		finalResult.primaryEmail = await verifyPrimaryEmail(
+			finalResult.primaryEmail,
+			finalResult.firstName,
+			finalResult.lastName,
+			finalResult.companyDomain,
+			finalResult.primaryLinkedinUrl,
+			anyMailFinderClient,
+		)
+
 		// console.log('Enrichment complete')
 
 		return finalResult
@@ -486,11 +574,21 @@ export async function enrich(
 		.filter(Boolean)
 		.map((email: string) => email)
 
+	// Add a final verification for the primary email
+	const verifiedEmail = await verifyPrimaryEmail(
+		typedEmails[0] || '',
+		firstName,
+		lastName,
+		companyDomains[0],
+		typedLinkedinUrls[0],
+		anyMailFinderClient,
+	)
+
 	return {
 		firstName: firstName || '',
 		lastName: lastName || '',
 		emails: [...new Set(typedEmails)],
-		primaryEmail: typedEmails[0] || '',
+		primaryEmail: verifiedEmail || typedEmails[0] || '',
 		phoneNumbers: [
 			...new Set([...(initialMerged.phoneNumber || [])].filter(Boolean)),
 		],

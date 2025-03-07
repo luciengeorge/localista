@@ -3,7 +3,7 @@ import {z} from 'zod'
 import {prisma} from '~/utils/db.server'
 import {requestAnthropic, requestTokenCountAnthropic} from '../anthropic.server'
 
-export const JSON_SCHEMA = z.object({
+export const JsonSchema = z.object({
 	columns: z.array(z.string()),
 	matches: z.record(z.string(), z.string()),
 })
@@ -13,7 +13,7 @@ export const SYSTEM_PROMPT =
 
 export const MAX_TOKENS = 200_000
 
-export function GENERATE_PROMPT(
+export function generatePrompt(
 	csvContent: string,
 	customFields: Pick<CustomField, 'id' | 'name'>[],
 ) {
@@ -76,7 +76,7 @@ Think thoroughly about each step but do not include any additional text or comme
 After completing all steps, present only the final JSON result without any additional explanations.`
 }
 
-export async function REQUEST(csvContent: string, clientId: string) {
+export async function request(csvContent: string, clientId: string) {
 	const customFields = await prisma.customField.findMany({
 		where: {
 			clientId,
@@ -87,15 +87,15 @@ export async function REQUEST(csvContent: string, clientId: string) {
 		},
 	})
 
-	return await requestAnthropic<typeof JSON_SCHEMA>({
-		prompt: GENERATE_PROMPT(csvContent, customFields),
+	return await requestAnthropic<typeof JsonSchema>({
+		prompt: generatePrompt(csvContent, customFields),
 		systemPrompt: SYSTEM_PROMPT,
 		max_tokens: MAX_TOKENS,
-		jsonSchema: JSON_SCHEMA,
+		jsonSchema: JsonSchema,
 	})
 }
 
-export async function COUNT_TOKENS(csvContent: string, clientId: string) {
+export async function countTokens(csvContent: string, clientId: string) {
 	const customFields = await prisma.customField.findMany({
 		where: {
 			clientId,
@@ -107,7 +107,7 @@ export async function COUNT_TOKENS(csvContent: string, clientId: string) {
 	})
 
 	return await requestTokenCountAnthropic({
-		prompt: GENERATE_PROMPT(csvContent, customFields),
+		prompt: generatePrompt(csvContent, customFields),
 		systemPrompt: SYSTEM_PROMPT,
 	})
 }
