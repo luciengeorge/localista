@@ -73,7 +73,6 @@ export async function action({request}: ActionFunctionArgs) {
 		}
 
 		const enrichedData = await enrich(enrichmentData)
-		console.log(JSON.stringify(enrichedData, null, 2))
 
 		if (!enrichedData?.primaryEmail) {
 			const searchParams = new URLSearchParams({
