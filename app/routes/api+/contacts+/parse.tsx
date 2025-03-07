@@ -8,6 +8,7 @@ import {
 	redirect,
 } from '@remix-run/node'
 import {CsvError} from 'csv-parse'
+import iconv from 'iconv-lite'
 import {z} from 'zod'
 import {MAX_FILE_SIZE} from '~/routes/events+/__event_form'
 import {request as mapCsvColumns} from '~/utils/anthropic/requests/map-csv-columns.server'
@@ -46,12 +47,32 @@ export async function action({request}: ActionFunctionArgs) {
 
 	const submission = await parseWithZod(formData, {
 		schema: UploadFileSchema.transform(async (data, ctx) => {
-			const fileContent = await data.file.text()
+			const buffer = Buffer.from(await data.file.arrayBuffer())
+			let fileContent: string
+			if (
+				buffer.length >= 3 &&
+				buffer[0] === 0xef &&
+				buffer[1] === 0xbb &&
+				buffer[2] === 0xbf
+			) {
+				// It has a UTF-8 BOM, so use UTF-8
+				fileContent = iconv.decode(buffer, 'utf-8')
+			} else {
+				// No BOM, try Windows-1252 (common for Excel exports)
+				fileContent = iconv.decode(buffer, 'windows-1252')
+
+				// If it still has encoding issues, you could try another encoding
+				if (fileContent.includes('�')) {
+					fileContent = iconv.decode(buffer, 'ISO-8859-1')
+				}
+			}
+			fileContent = fileContent.replace(/Ž/g, 'é').replace(/ƒ/g, 'É')
 			try {
 				const mappedColumns = await mapCsvColumns(
 					fileContent.split('\n')[0],
 					clientId,
 				)
+				console.log('fileContent', fileContent)
 				const result = await parseCSV(fileContent, mappedColumns)
 				const columns = result.info.columns
 				const customFields = await prisma.customField.findMany({
@@ -63,6 +84,7 @@ export async function action({request}: ActionFunctionArgs) {
 						name: true,
 					},
 				})
+
 				return {
 					records: result.records,
 					columns:

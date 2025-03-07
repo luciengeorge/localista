@@ -11,7 +11,7 @@ export const JsonSchema = z.object({
 export const SYSTEM_PROMPT =
 	'You are an expert at reading, understanding, and analyzing CSV, XLS, and XLSX files'
 
-export const MAX_TOKENS = 200_000
+export const MAX_TOKENS = 8_192
 
 export function generatePrompt(
 	csvContent: string,

@@ -76,7 +76,7 @@ export function GuestRow({
 	} as const
 	const {Icon, badgeVariant} = rsvpMapping[guest.rsvp]
 	const phoneNumber = contact.phone ? (
-		parsePhoneNumber(contact.phone)?.formatInternational()
+		parsePhoneNumber(contact.phone)?.formatInternational() || contact.phone
 	) : (
 		<MinusSignIcon className="w-4 mx-auto h-auto text-gray-500" />
 	)
