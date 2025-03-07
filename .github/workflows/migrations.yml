@@ -50,7 +50,7 @@ jobs:
       - name: 📥 Download deps
         uses: bahmutov/npm-install@v1
 
-      - name: Generate Migraion Diff
+      - name: Generate Migration Diff
         run: |
           npx prisma migrate diff \
           --from-schema-datamodel prisma/schema.prisma \
