@@ -126,7 +126,9 @@ export const PeopleDataLabsResponseSchema = z
 				emails: z.array(
 					z.object({
 						address: EmailSchema,
-						type: z.enum(['professional', 'personal']).nullable(),
+						type: z
+							.enum(['professional', 'personal', 'current_professional'])
+							.nullable(),
 						first_seen: z.string().date(),
 						last_seen: z.string().date(),
 						num_sources: z.number(),
