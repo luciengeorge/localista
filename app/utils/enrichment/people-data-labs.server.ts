@@ -40,7 +40,10 @@ export class PeopleDataLabsClient {
 			const data = await response.json()
 			return PeopleDataLabsResponseSchema.parse(data)
 		} catch (error) {
-			sendAppsignalError(error)
+			sendAppsignalError(error, {
+				input: {linkedinUrl},
+				method: 'enrichContact',
+			})
 			console.error('PeopleDataLabs enrichment error:', error)
 			return null
 		}
@@ -79,7 +82,10 @@ export class PeopleDataLabsClient {
 			const data = await response.json()
 			return PeopleDataLabsEnrichCompanyResponseSchema.parse(data)
 		} catch (error) {
-			sendAppsignalError(error)
+			sendAppsignalError(error, {
+				input: input,
+				method: 'enrichCompany',
+			})
 			return null
 		}
 	}

@@ -21,7 +21,10 @@ export class CoresignalClient {
 			const data = await response.json()
 			return CoreSignalResponseSchema.parse(data)
 		} catch (error) {
-			sendAppsignalError(error)
+			sendAppsignalError(error, {
+				input: {shorthand},
+				method: 'enrichContact',
+			})
 			return null
 		}
 	}

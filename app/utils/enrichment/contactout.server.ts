@@ -31,7 +31,10 @@ export class ContactOutClient {
 			const data = await response.json()
 			return ContactOutResponseSchema.parse(data)
 		} catch (error) {
-			sendAppsignalError(error)
+			sendAppsignalError(error, {
+				input,
+				method: 'enrichContact',
+			})
 			return null
 		}
 	}
@@ -62,7 +65,10 @@ export class ContactOutClient {
 			const data = await response.json()
 			return ContactOutLinkedinResponseSchema.parse(data)
 		} catch (error) {
-			sendAppsignalError(error)
+			sendAppsignalError(error, {
+				input: {linkedinUrl},
+				method: 'enrichContactWithLinkedin',
+			})
 			console.error('ContactOut enrichment error:', error)
 			return null
 		}

@@ -55,7 +55,9 @@ export class ApolloClient {
 				companyRole: result.person.title,
 			}
 		} catch (error) {
-			sendAppsignalError(error)
+			sendAppsignalError(error, {
+				input,
+			})
 			console.error('Apollo enrichment error:', error)
 			return null
 		}

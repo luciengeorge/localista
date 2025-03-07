@@ -113,12 +113,10 @@ async function verifyPrimaryEmail(
 				await anyMailFinderClient.findEmailByLinkedinUrl(linkedinUrl)
 
 			// Check if we got a successful result with a valid email
-			if (linkedinResult?.success === true) {
+			if (linkedinResult?.success && 'results' in linkedinResult) {
 				// Safely access potential properties
-				// @ts-ignore - We've checked success is true, so results should exist
-				const emailAddress = linkedinResult.results?.email?.address
-				// @ts-ignore - We've checked success is true, so results should exist
-				const validation = linkedinResult.results?.email?.validation
+				const emailAddress = linkedinResult.results.email
+				const validation = linkedinResult.results.validation
 
 				if (emailAddress && validation === 'valid') {
 					console.log('Found verified email via LinkedIn:', emailAddress)
@@ -139,12 +137,10 @@ async function verifyPrimaryEmail(
 			const nameResult = await anyMailFinderClient.findPersonEmail(input)
 
 			// Check if we got a successful result with a valid email
-			if (nameResult?.success === true) {
+			if (nameResult?.success && 'results' in nameResult) {
 				// Safely access potential properties
-				// @ts-ignore - We've checked success is true, so results should exist
-				const emailAddress = nameResult.results?.email?.address
-				// @ts-ignore - We've checked success is true, so results should exist
-				const validation = nameResult.results?.email?.validation
+				const emailAddress = nameResult.results.email
+				const validation = nameResult.results.validation
 
 				if (emailAddress && validation === 'valid') {
 					console.log('Found verified email via name search:', emailAddress)
