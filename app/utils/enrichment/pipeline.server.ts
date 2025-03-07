@@ -1,3 +1,4 @@
+import {imageValid} from '~/utils/image.server'
 import {AnyMailFinderClient} from './any-mail-finder.server'
 import {ApolloClient} from './apollo.server'
 import {ContactOutClient} from './contactout.server'
@@ -157,6 +158,50 @@ async function verifyPrimaryEmail(
 	}
 
 	return verifiedEmail
+}
+
+// Add this helper function before the enrich function
+/**
+ * Finds the first valid image URL from a list of URLs
+ * @param photoUrls List of potential photo URLs
+ * @param timeoutMs Timeout for the entire validation process in milliseconds (default: 2000ms)
+ * @returns The first valid image URL or empty string if none are valid
+ */
+async function findValidPhotoUrl(
+	photoUrls: (string | undefined)[],
+	timeoutMs: number = 2000,
+): Promise<string> {
+	// Filter out undefined and empty values
+	const filteredUrls = photoUrls.filter(
+		url => url && url.trim().length > 0,
+	) as string[]
+
+	if (filteredUrls.length === 0) return ''
+
+	// Create a promise that resolves after timeout
+	const timeoutPromise = new Promise<string>(resolve => {
+		setTimeout(() => resolve(''), timeoutMs)
+	})
+
+	// Create a promise that checks all URLs
+	const validationPromise = (async () => {
+		// Try each URL in sequence and return the first valid one
+		for (const url of filteredUrls) {
+			try {
+				const isValid = await imageValid(url)
+				if (isValid) {
+					return url
+				}
+			} catch (error) {
+				console.error('Error validating image URL:', url, error)
+				// Continue to the next URL
+			}
+		}
+		return ''
+	})()
+
+	// Race the validation against the timeout
+	return Promise.race([validationPromise, timeoutPromise])
 }
 
 export async function enrich(
@@ -493,8 +538,16 @@ export async function enrich(
 			companyWebsite: companyMerged.website?.[0] || '',
 			role:
 				initialMerged.companyRole?.[0] || linkedinMerged.companyRole?.[0] || '',
-			photoUrl:
-				initialMerged.photoUrl?.[0] || linkedinMerged.photoUrl?.[0] || '',
+			photoUrl: await findValidPhotoUrl([
+				initialMerged.photoUrl?.[0],
+				linkedinMerged.photoUrl?.[0],
+				linkedinMerged.profile?.[0]?.profile_picture_url,
+				linkedinMerged.data?.[0]?.profile_pic,
+				linkedinMerged.data?.[0]?.profile_image,
+				linkedinMerged.data?.[0]?.picture,
+				linkedinMerged.data?.[0]?.image,
+				linkedinMerged.data?.[0]?.avatar,
+			]),
 			enrichmentSources: getUsedSources(
 				initialResults,
 				companyResults,
@@ -598,7 +651,7 @@ export async function enrich(
 		companyDomain: companyDomains[0] || '',
 		companyWebsite: companyMerged.website?.[0] || '',
 		role: initialMerged.companyRole?.[0] || '',
-		photoUrl: initialMerged.photoUrl?.[0] || '',
+		photoUrl: await findValidPhotoUrl([initialMerged.photoUrl?.[0]]),
 		enrichmentSources: getUsedSources(
 			initialResults,
 			companyResults,

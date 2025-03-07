@@ -41,7 +41,7 @@ william@localista.club
 	},
 ]
 
-function generatePrompt(rawText: string) {
+export function generatePrompt(rawText: string) {
 	return `You are an expert system designed to parse, analyze, and process raw text from OCR scans. Your task is to interpret the provided content, identify relevant data patterns, and match them to specific fields. Follow these instructions carefully:
 
 Here is the raw text content from a scan that you need to analyze:
