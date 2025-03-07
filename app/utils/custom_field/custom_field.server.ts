@@ -10,10 +10,8 @@ import {prepareCustomFieldData, processFieldValue} from './custom_field'
 
 export const IPAG_FORMATION_SOUHAITEE_CUSTOM_FIELD_ID =
 	'cm406wwmv004jvxx0qojhqte5'
-
 export const IPAG_ORIGINE_TYPE_CUSTOM_FIELD_ID = 'cm406wwmt004dvxx0dko8zclr'
 export const IPAG_DEPARTEMENT_CUSTOM_FIELD_ID = 'cm406wwn6004vvxx0c6yr8sly'
-
 export const IPAG_NIVEAU_DETUDE_CUSTOM_FIELD_ID = 'cm6b0zyx70003jq0i98xe31xv'
 
 export interface UpsertCustomFieldArgs {

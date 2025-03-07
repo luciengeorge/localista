@@ -852,7 +852,7 @@ export function ContactForm({
 								...getInputProps(fields.firstName, {
 									type: 'text',
 								}),
-								placeholder: 'John',
+								placeholder: 'Enter the first name',
 							}}
 							labelProps={{
 								htmlFor: fields.firstName.id,
@@ -864,7 +864,7 @@ export function ContactForm({
 						<Field
 							inputProps={{
 								...getInputProps(fields.lastName, {type: 'text'}),
-								placeholder: 'Smith',
+								placeholder: 'Enter the last name',
 							}}
 							labelProps={{
 								htmlFor: fields.lastName.id,
@@ -885,7 +885,7 @@ export function ContactForm({
 						<Field
 							inputProps={{
 								...getInputProps(fields.email, {type: 'text'}),
-								placeholder: 'John@gmail.com',
+								placeholder: 'Enter the email',
 								required: true,
 							}}
 							labelProps={{
@@ -895,7 +895,12 @@ export function ContactForm({
 							errors={fields.email.errors}
 							badgeCrmSync={badgeSyncCrm}
 						/>
-						{isFieldHidden(guestListFieldInfos, fields.phone.name) ? null : (
+						{isFieldHidden(guestListFieldInfos, fields.phone.name) ? (
+							<input
+								{...getInputProps(fields.phone, {type: 'hidden'})}
+								disabled
+							/>
+						) : (
 							<div>
 								<div className="min-h-7">
 									<Label htmlFor={fields.phone.id}>Phone</Label>
@@ -943,42 +948,66 @@ export function ContactForm({
 							</div>
 						)}
 					</div>
-					<Field
-						inputProps={{
-							...getInputProps(fields.linkedinProfileUrl, {type: 'text'}),
-							placeholder: 'https://linkedin.com/in/johnsmith',
-						}}
-						labelProps={{
-							htmlFor: fields.linkedinProfileUrl.id,
-							children: 'LinkedIn Profile URL',
-						}}
-						errors={fields.linkedinProfileUrl.errors}
-						badgeCrmSync={badgeSyncCrm}
-					/>
-					<Field
-						inputProps={{
-							...getInputProps(fields.companyName, {type: 'text'}),
-							placeholder: 'Acme Co',
-						}}
-						labelProps={{
-							htmlFor: fields.companyName.id,
-							children: 'Company Name',
-						}}
-						errors={fields.companyName.errors}
-						badgeCrmSync={badgeSyncCrm}
-					/>
-					<Field
-						inputProps={{
-							...getInputProps(fields.companyPosition, {type: 'text'}),
-							placeholder: 'Product Manager',
-						}}
-						labelProps={{
-							htmlFor: fields.companyPosition.id,
-							children: 'Company Position',
-						}}
-						errors={fields.companyPosition.errors}
-						badgeCrmSync={badgeSyncCrm}
-					/>
+					{isFieldHidden(
+						guestListFieldInfos,
+						fields.linkedinProfileUrl.name,
+					) ? (
+						<input
+							{...getInputProps(fields.linkedinProfileUrl, {type: 'hidden'})}
+							disabled
+						/>
+					) : (
+						<Field
+							inputProps={{
+								...getInputProps(fields.linkedinProfileUrl, {type: 'text'}),
+								placeholder: 'Enter the LinkedIn profile URL',
+							}}
+							labelProps={{
+								htmlFor: fields.linkedinProfileUrl.id,
+								children: 'LinkedIn Profile URL',
+							}}
+							errors={fields.linkedinProfileUrl.errors}
+							badgeCrmSync={badgeSyncCrm}
+						/>
+					)}
+					{isFieldHidden(guestListFieldInfos, fields.companyName.name) ? (
+						<input
+							{...getInputProps(fields.companyName, {type: 'hidden'})}
+							disabled
+						/>
+					) : (
+						<Field
+							inputProps={{
+								...getInputProps(fields.companyName, {type: 'text'}),
+								placeholder: 'Enter the company name',
+							}}
+							labelProps={{
+								htmlFor: fields.companyName.id,
+								children: 'Company Name',
+							}}
+							errors={fields.companyName.errors}
+							badgeCrmSync={badgeSyncCrm}
+						/>
+					)}
+					{isFieldHidden(guestListFieldInfos, fields.companyPosition.name) ? (
+						<input
+							{...getInputProps(fields.companyPosition, {type: 'hidden'})}
+							disabled
+						/>
+					) : (
+						<Field
+							inputProps={{
+								...getInputProps(fields.companyPosition, {type: 'text'}),
+								placeholder: 'Enter the company position',
+							}}
+							labelProps={{
+								htmlFor: fields.companyPosition.id,
+								children: 'Company Position',
+							}}
+							errors={fields.companyPosition.errors}
+							badgeCrmSync={badgeSyncCrm}
+						/>
+					)}
 					{minimal ? null : (
 						<>
 							<div

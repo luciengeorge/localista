@@ -47,11 +47,14 @@ export async function requestAnthropic<T extends z.ZodSchema<any> | undefined>({
 			role: 'user',
 			content: [{type: 'text', text: prompt}],
 		},
-		{
+	] as MessageCreateParamsBase['messages']
+
+	if (generateExamplesPrompt(examples)) {
+		messages.push({
 			role: 'user',
 			content: [{type: 'text', text: generateExamplesPrompt(examples)}],
-		},
-	] as MessageCreateParamsBase['messages']
+		})
+	}
 
 	const response = await anthropic.messages.create({
 		model,
