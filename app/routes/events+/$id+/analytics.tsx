@@ -362,6 +362,15 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	if (process.env.NODE_ENV === 'development')
 		salesPeopleData.push(...salespersonLeaderboardMock)
 
+	const totalLeadsCaptured = salesPeopleData.reduce(
+		(acc, curr) => (acc += curr.leadsCaptured),
+		0,
+	)
+	const totalMeetingsBooked = salesPeopleData.reduce(
+		(acc, curr) => (acc += curr.meetingsBooked),
+		0,
+	)
+
 	const contactCustomFieldsParsed = (
 		isIpagClient
 			? await prisma.contactCustomField.findMany({
@@ -865,6 +874,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		ownedEvent,
 		thirdPartyEvent,
 		salesPeopleData,
+		totalLeadsCaptured,
+		totalMeetingsBooked,
 		isIpagClient,
 		guests,
 		medianTimeToRsvp,
@@ -942,6 +953,8 @@ export default function Analytics() {
 		event,
 		thirdPartyEvent,
 		salesPeopleData,
+		totalLeadsCaptured,
+		totalMeetingsBooked,
 		ownedEvent,
 		isIpagClient,
 		guests,
@@ -984,13 +997,13 @@ export default function Analytics() {
 					>
 						<NumericalMetricCard
 							title="Total Leads Captured"
-							value={25}
+							value={totalLeadsCaptured}
 							className="col-span-1"
 							infoText="Number of leads scanned/added during event"
 						/>
 						<NumericalMetricCard
 							title="Total Meetings Booked"
-							value={14}
+							value={totalMeetingsBooked}
 							className="col-span-1"
 							infoText="Number of meetings with leads booked during event"
 						/>
