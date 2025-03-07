@@ -72,7 +72,6 @@ export async function action({request}: ActionFunctionArgs) {
 					fileContent.split('\n')[0],
 					clientId,
 				)
-				console.log('fileContent', fileContent)
 				const result = await parseCSV(fileContent, mappedColumns)
 				const columns = result.info.columns
 				const customFields = await prisma.customField.findMany({
