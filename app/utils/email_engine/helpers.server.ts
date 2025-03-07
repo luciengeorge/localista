@@ -1,5 +1,4 @@
-import {EmailAccountState, EmailAccountType} from '@prisma/client'
-import {isBefore} from 'date-fns'
+import {EmailAccountState} from '@prisma/client'
 import {type z} from 'zod'
 import {sendAppsignalError} from '../appsignal.server'
 import {
@@ -85,20 +84,20 @@ export async function isAccountValid(accountId: string | undefined) {
 		account.state === EmailAccountState.unset
 	)
 		return false
-	if (
-		(account.type === EmailAccountType.gmail ||
-			account.type === EmailAccountType.outlook) &&
-		account.oauth2?.expires &&
-		isBefore(new Date(account.oauth2.expires), new Date())
-	)
-		return false
-	if (
-		(account.type === EmailAccountType.gmail ||
-			account.type === EmailAccountType.outlook) &&
-		account.oauth2?.userFlag
-	)
-		return false
-	if (account.lastError) return false
+	// if (
+	// 	(account.type === EmailAccountType.gmail ||
+	// 		account.type === EmailAccountType.outlook) &&
+	// 	account.oauth2?.expires &&
+	// 	isBefore(new Date(account.oauth2.expires), new Date())
+	// )
+	// 	return false
+	// if (
+	// 	(account.type === EmailAccountType.gmail ||
+	// 		account.type === EmailAccountType.outlook) &&
+	// 	account.oauth2?.userFlag
+	// )
+	// 	return false
+	// if (account.lastError) return false
 	return true
 }
 
