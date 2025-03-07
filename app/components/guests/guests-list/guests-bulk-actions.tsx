@@ -204,7 +204,7 @@ export function GuestsBulkActions({
 								<Link to={contactsPath}>Add from contacts</Link>
 							</MenubarItem>
 							<MenubarItem className="!block  cursor-pointer" asChild>
-								<Link to={`/import?event.id=${event.id}`}>
+								<Link to={`/import?eventId=${event.id}`}>
 									Add from CSV File
 								</Link>
 							</MenubarItem>

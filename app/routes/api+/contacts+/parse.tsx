@@ -8,7 +8,6 @@ import {
 	redirect,
 } from '@remix-run/node'
 import {CsvError} from 'csv-parse'
-import iconv from 'iconv-lite'
 import {z} from 'zod'
 import {MAX_FILE_SIZE} from '~/routes/events+/__event_form'
 import {request as mapCsvColumns} from '~/utils/anthropic/requests/map-csv-columns.server'
@@ -47,26 +46,11 @@ export async function action({request}: ActionFunctionArgs) {
 
 	const submission = await parseWithZod(formData, {
 		schema: UploadFileSchema.transform(async (data, ctx) => {
-			const buffer = Buffer.from(await data.file.arrayBuffer())
-			let fileContent: string
-			if (
-				buffer.length >= 3 &&
-				buffer[0] === 0xef &&
-				buffer[1] === 0xbb &&
-				buffer[2] === 0xbf
-			) {
-				// It has a UTF-8 BOM, so use UTF-8
-				fileContent = iconv.decode(buffer, 'utf-8')
-			} else {
-				// No BOM, try Windows-1252 (common for Excel exports)
-				fileContent = iconv.decode(buffer, 'windows-1252')
+			const fileContent = Buffer.from(
+				await data.file.text(),
+				'utf-8',
+			).toString()
 
-				// If it still has encoding issues, you could try another encoding
-				if (fileContent.includes('�')) {
-					fileContent = iconv.decode(buffer, 'ISO-8859-1')
-				}
-			}
-			fileContent = fileContent.replace(/Ž/g, 'é').replace(/ƒ/g, 'É')
 			try {
 				const mappedColumns = await mapCsvColumns(
 					fileContent.split('\n')[0],
@@ -87,7 +71,7 @@ export async function action({request}: ActionFunctionArgs) {
 				return {
 					records: result.records,
 					columns:
-						mappedColumns?.columns ??
+						mappedColumns?.columns.filter(Boolean) ??
 						(columns instanceof Array
 							? (columns
 									.map(column => ('name' in column ? column.name : undefined))
