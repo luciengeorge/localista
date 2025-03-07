@@ -81,6 +81,9 @@ export class AnyMailFinderClient {
 				{
 					method: 'POST',
 					body: JSON.stringify({email}),
+					headers: {
+						Authorization: `Bearer ${process.env.ANY_MAIL_FINDER_API_KEY}`,
+					},
 				},
 			)
 
