@@ -93,7 +93,7 @@ export function GuestSheetAbout({
 
 	return (
 		<>
-			<ScrollArea className="w-full flex-grow bg-accent border rounded-md px-2">
+			<ScrollArea className="w-full grow bg-accent border rounded-md px-2">
 				<div className="flex flex-col gap-y-2">
 					<dl className="divide-y divide-gray-200">
 						{eventType === EventType.OWNED ? (
@@ -142,18 +142,16 @@ export function GuestSheetAbout({
 									Email
 								</dt>
 								<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center justify-end">
-									<Link
-										to={`mailto:${contact.email}`}
-										className="text-sm text-gray-500"
-									>
-										<span>
-											{contact.email ? (
-												contact.email
-											) : (
-												<MinusSignIcon className="text-gray-400" />
-											)}
-										</span>
-									</Link>
+									{contact.email ? (
+										<Link
+											to={`mailto:${contact.email}`}
+											className="text-sm text-gray-500"
+										>
+											<span>{contact.email}</span>
+										</Link>
+									) : (
+										<MinusSignIcon className="text-gray-400" />
+									)}
 								</dd>
 							</div>
 						) : null}
@@ -174,6 +172,59 @@ export function GuestSheetAbout({
 											<MinusSignIcon className="text-gray-400" />
 										)}
 									</span>
+								</dd>
+							</div>
+						) : null}
+
+						{isFieldVisible('companyName') ? (
+							<div className="flex w-full px-2 sm:px-6 py-2 sm:py-5 items-center">
+								<dt className="text-sm sm:w-40 sm:flex-shrink-0 lg:w-48">
+									Company
+								</dt>
+								<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center justify-end">
+									<p>
+										{contact.companyName || (
+											<MinusSignIcon className="text-gray-400" />
+										)}
+									</p>
+								</dd>
+							</div>
+						) : null}
+
+						{isFieldVisible('companyPosition') ? (
+							<div className="flex w-full px-2 sm:px-6 py-2 sm:py-5 items-center">
+								<dt className="text-sm sm:w-40 sm:flex-shrink-0 lg:w-48">
+									Role
+								</dt>
+								<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center justify-end">
+									<p>
+										{contact.companyPosition || (
+											<MinusSignIcon className="text-gray-400" />
+										)}
+									</p>
+								</dd>
+							</div>
+						) : null}
+
+						{isFieldVisible('linkedinProfileUrl') ? (
+							<div className="flex flex-col sm:flex-row w-full px-2 sm:px-6 py-2 sm:py-5 sm:items-center">
+								<dt className="text-sm sm:w-40 shrink-0 lg:w-48">
+									LinkedIn Profile URL
+								</dt>
+								<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center sm:justify-end">
+									{contact.linkedinProfileUrl ? (
+										<Link
+											to={contact.linkedinProfileUrl}
+											target="_blank"
+											className="text-sm text-gray-500"
+										>
+											<span className="w-full text-ellipsis overflow-hidden whitespace-nowrap">
+												{contact.linkedinProfileUrl}
+											</span>
+										</Link>
+									) : (
+										<MinusSignIcon className="text-gray-400" />
+									)}
 								</dd>
 							</div>
 						) : null}
