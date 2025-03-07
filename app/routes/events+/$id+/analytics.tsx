@@ -23,11 +23,13 @@ import SearchableListDialog from '~/components/ui/searchable_list_dialog'
 import {requireUser} from '~/utils/auth.server'
 import {IPAG_BUSINESS_SCHOOL_CLIENT_SLUG} from '~/utils/client.server'
 import {darkenHexColor, lightenHexColor} from '~/utils/colors'
-import {parseCustomFieldData} from '~/utils/custom_field/custom_field'
+import {
+	IPAG_NIVEAU_DETUDE_CUSTOM_FIELD_ID,
+	parseCustomFieldData,
+} from '~/utils/custom_field/custom_field'
 import {
 	IPAG_DEPARTEMENT_CUSTOM_FIELD_ID,
 	IPAG_FORMATION_SOUHAITEE_CUSTOM_FIELD_ID,
-	IPAG_NIVEAU_DETUDE_CUSTOM_FIELD_ID,
 	IPAG_ORIGINE_TYPE_CUSTOM_FIELD_ID,
 } from '~/utils/custom_field/custom_field.server'
 import {prisma} from '~/utils/db.server'

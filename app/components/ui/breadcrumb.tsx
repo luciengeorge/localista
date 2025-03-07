@@ -57,16 +57,24 @@ const BreadcrumbLink = React.forwardRef<
 			className={cn('transition-colors hover:text-foreground', className)}
 			{...props}
 		>
-			<Tooltip>
-				<TooltipTrigger>
-					{label.length > maxLength ? label.slice(0, maxLength) + '...' : label}
-				</TooltipTrigger>
-				<TooltipContent
-					data-state={label.length > maxLength ? 'instant-open' : 'closed'}
-				>
-					"{label}"
-				</TooltipContent>
-			</Tooltip>
+			{label.length > maxLength ? (
+				<Tooltip>
+					<TooltipTrigger>
+						{label.length > maxLength
+							? label.slice(0, maxLength) + '...'
+							: label}
+					</TooltipTrigger>
+					<TooltipContent
+						data-state={label.length > maxLength ? 'instant-open' : 'closed'}
+					>
+						{label}
+					</TooltipContent>
+				</Tooltip>
+			) : label.length > maxLength ? (
+				label.slice(0, maxLength) + '...'
+			) : (
+				label
+			)}
 		</Link>
 	)
 })
@@ -89,16 +97,24 @@ const BreadcrumbPage = React.forwardRef<
 			className={cn('font-normal text-foreground', className)}
 			{...props}
 		>
-			<Tooltip>
-				<TooltipTrigger>
-					{label.length > maxLength ? label.slice(0, maxLength) + '...' : label}
-				</TooltipTrigger>
-				<TooltipContent
-					data-state={label.length > maxLength ? 'instant-open' : 'closed'}
-				>
-					"{label}"
-				</TooltipContent>
-			</Tooltip>
+			{label.length > maxLength ? (
+				<Tooltip>
+					<TooltipTrigger>
+						{label.length > maxLength
+							? label.slice(0, maxLength) + '...'
+							: label}
+					</TooltipTrigger>
+					<TooltipContent
+						data-state={label.length > maxLength ? 'instant-open' : 'closed'}
+					>
+						{label}
+					</TooltipContent>
+				</Tooltip>
+			) : label.length > maxLength ? (
+				label.slice(0, maxLength) + '...'
+			) : (
+				label
+			)}
 		</span>
 	)
 })

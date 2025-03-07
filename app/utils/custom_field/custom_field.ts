@@ -37,6 +37,8 @@ type HTMLInputType =
 	| 'time'
 	| 'week'
 
+export const IPAG_NIVEAU_DETUDE_CUSTOM_FIELD_ID = 'cm6b0zyx70003jq0i98xe31xv'
+
 export function getCustomFieldInputType(
 	datatype?: CustomFieldDataType,
 ): HTMLInputType {

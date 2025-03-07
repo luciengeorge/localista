@@ -17,7 +17,10 @@ import {useHydrated} from '~/hooks/use-hydrated'
 import {type action as addPossibleValueAction} from '~/routes/api+/customFields+/$id.addPossibleValue'
 import {type action as removePossibleValueAction} from '~/routes/api+/customFields+/$id.removePossibleValue'
 import {type LoaderReturnType} from '~/routes/events+/$id+/guests+/$guestId+'
-import {getCustomFieldInputType} from '~/utils/custom_field/custom_field'
+import {
+	getCustomFieldInputType,
+	IPAG_NIVEAU_DETUDE_CUSTOM_FIELD_ID,
+} from '~/utils/custom_field/custom_field'
 import {type CustomFieldFormFieldSchema} from '~/utils/custom_field/schema'
 import {cn, currencies, getParsedPhoneNumber, isFieldHidden} from '~/utils/misc'
 import {
@@ -209,7 +212,17 @@ export function ContactCustomFieldFieldset({
 										? {value: pv.initialValue.value}
 										: null,
 								)
-								.filter(option => option !== null)}
+								.filter(option => option !== null)
+								.sort((a, b) =>
+									IPAG_NIVEAU_DETUDE_CUSTOM_FIELD_ID ===
+									customFieldFieldset.id.initialValue
+										? a > b
+											? 1
+											: 0
+										: a.value
+												.toLowerCase()
+												.localeCompare(b.value.toLowerCase()),
+								)}
 							loading={loading}
 							errors={errors ?? contactCustomField.value.errors}
 							onNewOption={publicMode ? undefined : createPossibleValue}
@@ -257,7 +270,17 @@ export function ContactCustomFieldFieldset({
 										? {value: pv.initialValue.value}
 										: null,
 								)
-								.filter(option => option !== null)}
+								.filter(option => option !== null)
+								.sort((a, b) =>
+									IPAG_NIVEAU_DETUDE_CUSTOM_FIELD_ID ===
+									customFieldFieldset.id.initialValue
+										? a > b
+											? 1
+											: 0
+										: a.value
+												.toLowerCase()
+												.localeCompare(b.value.toLowerCase()),
+								)}
 							errors={errors ?? contactCustomField.value.errors}
 							onNewOption={publicMode ? undefined : createPossibleValue}
 							onOptionRemove={
