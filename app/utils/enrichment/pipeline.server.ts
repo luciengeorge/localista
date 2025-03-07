@@ -119,7 +119,7 @@ async function verifyPrimaryEmail(
 				const validation = linkedinResult.results.validation
 
 				if (emailAddress && validation === 'valid') {
-					console.log('Found verified email via LinkedIn:', emailAddress)
+					// console.log('Found verified email via LinkedIn:', emailAddress)
 					verifiedEmail = emailAddress
 					foundValidEmail = true
 				}
@@ -143,7 +143,7 @@ async function verifyPrimaryEmail(
 				const validation = nameResult.results.validation
 
 				if (emailAddress && validation === 'valid') {
-					console.log('Found verified email via name search:', emailAddress)
+					// console.log('Found verified email via name search:', emailAddress)
 					verifiedEmail = emailAddress
 					foundValidEmail = true
 				}
