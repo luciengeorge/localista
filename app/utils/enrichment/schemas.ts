@@ -96,7 +96,9 @@ export const ContactOutResponseSchema = z.object({
 				contact_info: z.object({
 					emails: z.array(EmailSchema),
 					work_emails: z.array(EmailSchema),
-					work_email_status: z.record(z.string(), z.string()),
+					work_email_status: z
+						.record(z.string(), z.string())
+						.or(z.array(z.any())),
 					personal_emails: z.array(EmailSchema),
 					phones: z.array(z.string()),
 				}),

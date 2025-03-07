@@ -39,6 +39,7 @@
     "/server-build"
   ],
   "dependencies": {
+    "@ai-sdk/openai": "^1.2.1",
     "@anthropic-ai/sdk": "^0.32.1",
     "@appsignal/javascript": "^1.5.0",
     "@appsignal/nodejs": "^3.5.4",
@@ -114,6 +115,7 @@
     "@unified-api/react-directory": "^1.1.17",
     "@unified-api/typescript-sdk": "^2.9.19",
     "address": "^2.0.3",
+    "ai": "^4.1.54",
     "ansi-styles": "^6.2.1",
     "arr-diff": "^4.0.0",
     "autosize": "^6.0.1",

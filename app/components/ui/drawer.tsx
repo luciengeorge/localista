@@ -35,7 +35,7 @@ const DrawerOverlay = React.forwardRef<
 DrawerOverlay.displayName = DrawerPrimitive.Overlay.displayName
 
 const DrawerHandle = () => (
-	<div className="mx-auto mt-4 h-2 w-[100px] rounded-full bg-muted shadow-md shadow-black/30 shrink-0" />
+	<div className="mx-auto mt-4 h-2 w-[100px] rounded-full bg-secondary shrink-0" />
 )
 
 const DrawerContent = React.forwardRef<

@@ -2,8 +2,12 @@ import {parseWithZod} from '@conform-to/zod'
 import {type ActionFunctionArgs} from '@remix-run/node'
 import {z} from 'zod'
 import {deleteCloudflareImageTask} from '~/tasks/delete_cloudflare_image_task'
-import {REQUEST as extractEnrichementPreReqsFromText} from '~/utils/anthropic/requests/extract-enrichment-prereqs-from-text.server'
-import {setAppsignalError} from '~/utils/appsignal.server'
+import {extractEnrichmentFromTextWithOpenai} from '~/utils/ai-sdk/openai.server'
+import {
+	request as extractEnrichementPreReqsFromText,
+	type JsonSchema,
+} from '~/utils/anthropic/requests/extract-enrichment-prereqs-from-text.server'
+import {sendAppsignalError, setAppsignalError} from '~/utils/appsignal.server'
 import {requireUser} from '~/utils/auth.server'
 import {uploadFromUrlToCloudflare} from '~/utils/cloudflare.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
@@ -39,7 +43,17 @@ export async function action({request}: ActionFunctionArgs) {
 		}
 
 		const {text, eventId} = submission.value
-		const enrichmentData = await extractEnrichementPreReqsFromText(text)
+		let enrichmentData: z.infer<typeof JsonSchema> | null = null
+		try {
+			enrichmentData = await extractEnrichementPreReqsFromText(text)
+		} catch (error) {
+			sendAppsignalError(error)
+			try {
+				enrichmentData = await extractEnrichmentFromTextWithOpenai(text)
+			} catch (error) {
+				sendAppsignalError(error)
+			}
+		}
 		const enoughData = isEnoughData(enrichmentData)
 		if (!enoughData || !enrichmentData) {
 			const searchParams = new URLSearchParams({

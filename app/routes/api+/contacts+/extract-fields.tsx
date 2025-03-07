@@ -1,7 +1,7 @@
 import {parseWithZod} from '@conform-to/zod'
 import {type ActionFunctionArgs} from '@remix-run/node'
 import {z} from 'zod'
-import {REQUEST as parseText} from '~/utils/anthropic/requests/extract-fields-from-text.server'
+import {request as parseText} from '~/utils/anthropic/requests/extract-fields-from-text.server'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'

@@ -12,7 +12,7 @@ type CustomFieldType = {
 	dataType: CustomFieldDataType
 }
 
-export const JSON_SCHEMA = z.object({
+export const JsonSchema = z.object({
 	matches: z.array(
 		z.object({
 			value: z.string(),
@@ -85,7 +85,7 @@ DEVELOPERS
 	},
 ]
 
-function GENERATE_PROMPT(rawText: string, customFields: CustomFieldType[]) {
+function generatePrompt(rawText: string, customFields: CustomFieldType[]) {
 	return `You are an expert system designed to parse, analyze, and process raw text from OCR scans. Your task is to interpret the provided content, identify relevant data patterns, and match them to specific fields or custom field types. Follow these instructions carefully:
 
 Here is the raw text content from a scan that you need to analyze:
@@ -154,23 +154,23 @@ The JSON output MUST be complete and valid. Do not wait for further instructions
 Think thoroughly about each step, but do not include any explanations or comments. Present only the final JSON result as your output.`
 }
 
-export async function REQUEST(
+export async function request(
 	rawText: string,
 	customFields: CustomFieldType[],
 ) {
-	return await requestAnthropic<typeof JSON_SCHEMA>({
-		prompt: GENERATE_PROMPT(rawText, customFields),
+	return await requestAnthropic<typeof JsonSchema>({
+		prompt: generatePrompt(rawText, customFields),
 		examples: EXAMPLES,
-		jsonSchema: JSON_SCHEMA,
+		jsonSchema: JsonSchema,
 	})
 }
 
-export async function COUNT_TOKENS(
+export async function countTokens(
 	rawText: string,
 	customFields: CustomFieldType[],
 ) {
 	return await requestTokenCountAnthropic({
-		prompt: GENERATE_PROMPT(rawText, customFields),
+		prompt: generatePrompt(rawText, customFields),
 		examples: EXAMPLES,
 	})
 }

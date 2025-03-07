@@ -31,7 +31,10 @@ export class RocketSearchClient {
 			const data = await response.json()
 			return RocketSearchResponseSchema.parse(data)
 		} catch (error) {
-			sendAppsignalError(error)
+			sendAppsignalError(error, {
+				input,
+				method: 'enrichContact',
+			})
 			return null
 		}
 	}

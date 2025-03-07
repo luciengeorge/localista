@@ -1,3 +1,4 @@
+import {imageValid} from '~/utils/image.server'
 import {AnyMailFinderClient} from './any-mail-finder.server'
 import {ApolloClient} from './apollo.server'
 import {ContactOutClient} from './contactout.server'
@@ -81,16 +82,134 @@ function mergeResults(...results: (Record<string, any> | null)[]) {
 	}
 }
 
+// Add this function after extractDomainFromUrl
+/**
+ * Verify primary email using more robust email finding methods
+ * @param primaryEmail Current primary email we've found through initial methods
+ * @param firstName First name of the contact
+ * @param lastName Last name of the contact
+ * @param companyDomain Company domain for the contact
+ * @param linkedinUrl LinkedIn URL if available
+ * @param anyMailFinderClient Instance of AnyMailFinderClient
+ * @returns Verified email or original email if verification fails
+ */
+async function verifyPrimaryEmail(
+	primaryEmail: string,
+	firstName: string | undefined,
+	lastName: string | undefined,
+	companyDomain: string | undefined,
+	linkedinUrl: string | undefined,
+	anyMailFinderClient: AnyMailFinderClient,
+): Promise<string> {
+	if (!primaryEmail) return ''
+
+	let verifiedEmail = primaryEmail
+	let foundValidEmail = false
+
+	try {
+		// Try LinkedIn-based verification if we have a LinkedIn URL
+		if (linkedinUrl) {
+			const linkedinResult =
+				await anyMailFinderClient.findEmailByLinkedinUrl(linkedinUrl)
+
+			// Check if we got a successful result with a valid email
+			if (linkedinResult?.success && 'results' in linkedinResult) {
+				// Safely access potential properties
+				const emailAddress = linkedinResult.results.email
+				const validation = linkedinResult.results.validation
+
+				if (emailAddress && validation === 'valid') {
+					// console.log('Found verified email via LinkedIn:', emailAddress)
+					verifiedEmail = emailAddress
+					foundValidEmail = true
+				}
+			}
+		}
+
+		// Try name/domain based verification if we have the necessary data and haven't found a valid email yet
+		if (!foundValidEmail && firstName && lastName && companyDomain) {
+			const input = {
+				first_name: firstName,
+				last_name: lastName,
+				domain: companyDomain,
+			}
+
+			const nameResult = await anyMailFinderClient.findPersonEmail(input)
+
+			// Check if we got a successful result with a valid email
+			if (nameResult?.success && 'results' in nameResult) {
+				// Safely access potential properties
+				const emailAddress = nameResult.results.email
+				const validation = nameResult.results.validation
+
+				if (emailAddress && validation === 'valid') {
+					// console.log('Found verified email via name search:', emailAddress)
+					verifiedEmail = emailAddress
+					foundValidEmail = true
+				}
+			}
+		}
+	} catch (error) {
+		console.error('Error verifying primary email:', error)
+	}
+
+	return verifiedEmail
+}
+
+// Add this helper function before the enrich function
+/**
+ * Finds the first valid image URL from a list of URLs
+ * @param photoUrls List of potential photo URLs
+ * @param timeoutMs Timeout for the entire validation process in milliseconds (default: 2000ms)
+ * @returns The first valid image URL or empty string if none are valid
+ */
+async function findValidPhotoUrl(
+	photoUrls: (string | undefined)[],
+	timeoutMs: number = 2000,
+): Promise<string> {
+	// Filter out undefined and empty values
+	const filteredUrls = photoUrls.filter(
+		url => url && url.trim().length > 0,
+	) as string[]
+
+	if (filteredUrls.length === 0) return ''
+
+	// Create a promise that resolves after timeout
+	const timeoutPromise = new Promise<string>(resolve => {
+		setTimeout(() => resolve(''), timeoutMs)
+	})
+
+	// Create a promise that checks all URLs
+	const validationPromise = (async () => {
+		// Try each URL in sequence and return the first valid one
+		for (const url of filteredUrls) {
+			try {
+				const isValid = await imageValid(url)
+				if (isValid) {
+					return url
+				}
+			} catch (error) {
+				console.error('Error validating image URL:', url, error)
+				// Continue to the next URL
+			}
+		}
+		return ''
+	})()
+
+	// Race the validation against the timeout
+	return Promise.race([validationPromise, timeoutPromise])
+}
+
 export async function enrich(
 	data: EnrichmentInput,
 ): Promise<EnrichmentResult | null> {
 	// Check if we have enough data to proceed
-	if (!isEnoughData(data)) {
+	if (!isEnoughData(data) || !data) {
 		// console.log('Not enough data for enrichment:', data)
 		return null
 	}
 
-	const {firstName, lastName, companyName, email} = data!
+	const {firstName, lastName, companyName, email} = data
 
 	// Initialize clients
 	const apolloClient = new ApolloClient()
@@ -104,7 +223,7 @@ export async function enrich(
 	// console.log('Starting initial enrichment...')
 	const initialPromises = [
 		apolloClient.enrichContact({firstName, lastName, companyName, email}),
-		contactoutClient.enrichContact({firstName, lastName, companyName, email}),
+		contactoutClient.enrichContact({firstName, lastName, companyName}),
 		rocketSearchClient.enrichContact({firstName, lastName, companyName}),
 	]
 
@@ -415,8 +534,16 @@ export async function enrich(
 			companyWebsite: companyMerged.website?.[0] || '',
 			role:
 				initialMerged.companyRole?.[0] || linkedinMerged.companyRole?.[0] || '',
-			photoUrl:
-				initialMerged.photoUrl?.[0] || linkedinMerged.photoUrl?.[0] || '',
+			photoUrl: await findValidPhotoUrl([
+				initialMerged.photoUrl?.[0],
+				linkedinMerged.photoUrl?.[0],
+				linkedinMerged.profile?.[0]?.profile_picture_url,
+				linkedinMerged.data?.[0]?.profile_pic,
+				linkedinMerged.data?.[0]?.profile_image,
+				linkedinMerged.data?.[0]?.picture,
+				linkedinMerged.data?.[0]?.image,
+				linkedinMerged.data?.[0]?.avatar,
+			]),
 			enrichmentSources: getUsedSources(
 				initialResults,
 				companyResults,
@@ -466,6 +593,16 @@ export async function enrich(
 			}
 		}
 
+		// Verify the primary email using more robust search methods
+		finalResult.primaryEmail = await verifyPrimaryEmail(
+			finalResult.primaryEmail,
+			finalResult.firstName,
+			finalResult.lastName,
+			finalResult.companyDomain,
+			finalResult.primaryLinkedinUrl,
+			anyMailFinderClient,
+		)
+
 		// console.log('Enrichment complete')
 
 		return finalResult
@@ -486,11 +623,21 @@ export async function enrich(
 		.filter(Boolean)
 		.map((email: string) => email)
 
+	// Add a final verification for the primary email
+	const verifiedEmail = await verifyPrimaryEmail(
+		typedEmails[0] || '',
+		firstName,
+		lastName,
+		companyDomains[0],
+		typedLinkedinUrls[0],
+		anyMailFinderClient,
+	)
+
 	return {
 		firstName: firstName || '',
 		lastName: lastName || '',
 		emails: [...new Set(typedEmails)],
-		primaryEmail: typedEmails[0] || '',
+		primaryEmail: verifiedEmail || typedEmails[0] || '',
 		phoneNumbers: [
 			...new Set([...(initialMerged.phoneNumber || [])].filter(Boolean)),
 		],
@@ -500,7 +647,7 @@ export async function enrich(
 		companyDomain: companyDomains[0] || '',
 		companyWebsite: companyMerged.website?.[0] || '',
 		role: initialMerged.companyRole?.[0] || '',
-		photoUrl: initialMerged.photoUrl?.[0] || '',
+		photoUrl: await findValidPhotoUrl([initialMerged.photoUrl?.[0]]),
 		enrichmentSources: getUsedSources(
 			initialResults,
 			companyResults,

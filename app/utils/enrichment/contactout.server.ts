@@ -9,17 +9,23 @@ export class ContactOutClient {
 		firstName?: string
 		lastName?: string
 		companyName?: string | null
-		email?: string | null
 	}) {
 		try {
-			const searchParams = new URLSearchParams()
-			if (input.firstName) searchParams.append('first_name', input.firstName)
-			if (input.lastName) searchParams.append('last_name', input.lastName)
-			if (input.companyName)
-				searchParams.append('company_name', input.companyName)
-			if (input.email) searchParams.append('email', input.email)
 			const response = await fetch(
-				`https://api.contactout.com/v1/enrich?${searchParams.toString()}`,
+				'https://api.contactout.com/v1/people/search',
+				{
+					method: 'POST',
+					headers: {
+						'Content-Type': 'application/json',
+						Authorization: 'basic',
+						token: process.env.CONTACTOUT_API_KEY,
+					},
+					body: JSON.stringify({
+						name: `${input.firstName} ${input.lastName}`.trim(),
+						company: [input.companyName].filter(Boolean),
+						reveal_info: true,
+					}),
+				},
 			)
 
 			if (!response.ok) {
@@ -31,7 +37,10 @@ export class ContactOutClient {
 			const data = await response.json()
 			return ContactOutResponseSchema.parse(data)
 		} catch (error) {
-			sendAppsignalError(error)
+			sendAppsignalError(error, {
+				input,
+				method: 'enrichContact',
+			})
 			return null
 		}
 	}
@@ -62,7 +71,10 @@ export class ContactOutClient {
 			const data = await response.json()
 			return ContactOutLinkedinResponseSchema.parse(data)
 		} catch (error) {
-			sendAppsignalError(error)
+			sendAppsignalError(error, {
+				input: {linkedinUrl},
+				method: 'enrichContactWithLinkedin',
+			})
 			console.error('ContactOut enrichment error:', error)
 			return null
 		}
