@@ -9,7 +9,6 @@ export class ContactOutClient {
 		firstName?: string
 		lastName?: string
 		companyName?: string | null
-		email?: string | null
 	}) {
 		try {
 			const response = await fetch(

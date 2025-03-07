@@ -223,7 +223,7 @@ export async function enrich(
 	// console.log('Starting initial enrichment...')
 	const initialPromises = [
 		apolloClient.enrichContact({firstName, lastName, companyName, email}),
-		contactoutClient.enrichContact({firstName, lastName, companyName, email}),
+		contactoutClient.enrichContact({firstName, lastName, companyName}),
 		rocketSearchClient.enrichContact({firstName, lastName, companyName}),
 	]
 
