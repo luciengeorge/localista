@@ -86,7 +86,7 @@ export function ReviewRegistrationForm({
 
 	return (
 		<>
-			<div className="flex flex-col grow">
+			<div className="flex flex-col grow overflow-hidden">
 				<div className="flex items-center gap-x-2">
 					<p className="text-sm text-gray-500">Status:</p>
 					<p
