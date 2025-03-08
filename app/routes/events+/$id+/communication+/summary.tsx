@@ -81,7 +81,12 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const accessToken = url.searchParams.get('accessToken')
 	const runId = url.searchParams.get('runId')
 	const searchQuery = url.searchParams.get('q')
-	const search = searchQuery?.split(' ').filter(Boolean).join(' & ')
+	const search = searchQuery
+		?.trim()
+		.replace(/(\s+|\W+)/, ' ')
+		.split(/\s+/)
+		.filter(Boolean)
+		.join(' & ')
 	invariantResponse(eventId, 'No event id provided', {status: 400})
 
 	const event = await prisma.event.findUnique({
@@ -404,7 +409,11 @@ export default function Campaign() {
 					<ScrollArea className="h-[calc(100dvh-364px)] grow">
 						<div className="flex flex-col gap-2 p-4 pt-0">
 							{event?.guests.map(guest => (
-								<CampaignGuest key={guest.id} guest={guest} />
+								<CampaignGuest
+									key={guest.id}
+									guest={guest}
+									eventId={event.id}
+								/>
 							))}
 						</div>
 					</ScrollArea>
@@ -423,7 +432,11 @@ export default function Campaign() {
 							</div>
 							<ul className="lg:hidden space-y-1 overflow-y-scroll max-h-full p-2 bg-accent rounded-l-md">
 								{event?.guests.map(guest => (
-									<CampaignGuest key={guest.id} guest={guest} />
+									<CampaignGuest
+										key={guest.id}
+										guest={guest}
+										eventId={event.id}
+									/>
 								))}
 							</ul>
 						</>
