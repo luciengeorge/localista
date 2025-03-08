@@ -52,12 +52,6 @@ import {ScanIcon} from '~/components/icons/scan_icon'
 import {Meeting} from '~/components/meeting'
 import {HUBSPOT_PROVIDER_NAME} from '~/components/provider_connection_form'
 import {SearchForm} from '~/components/search_form'
-import {
-	Accordion,
-	AccordionContent,
-	AccordionItem,
-	AccordionTrigger,
-} from '~/components/ui/accordion'
 import {Button, buttonVariants} from '~/components/ui/button'
 import {
 	Card,
@@ -79,7 +73,13 @@ import {
 	ResponsiveSheet,
 	ResponsiveSheetContent,
 } from '~/components/ui/responsive-sheet'
-import {ScrollArea} from '~/components/ui/scroll-area'
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from '~/components/ui/select'
 import {Skeleton} from '~/components/ui/skeleton'
 import {TabsLink} from '~/components/ui/tabs'
 import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
@@ -594,17 +594,15 @@ function GuestsInner({
 							setSelectedGuestIds={setSelectedGuestIds}
 						/>
 					) : (
-						<ScrollArea viewPortClassName={cn({'max-h-[400px]': isMobile})}>
-							<div className="relative !grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-								{guests.map(guest => (
-									<GuestCard
-										key={`guest-card-${guest.id}`}
-										guest={guest}
-										waitlistEnabled={!!event.waitlistEnabledAt}
-									/>
-								))}
-							</div>
-						</ScrollArea>
+						<div className="relative !grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+							{guests.map(guest => (
+								<GuestCard
+									key={`guest-card-${guest.id}`}
+									guest={guest}
+									waitlistEnabled={!!event.waitlistEnabledAt}
+								/>
+							))}
+						</div>
 					)}
 				</>
 			) : (currentTab === TabsSchema.Values.invited ||
@@ -719,6 +717,12 @@ export default function Guests() {
 	const defaultTab = ownedEvent
 		? TabsSchema.Values.invited
 		: TabsSchema.Values.recentlyScanned
+
+	function changeCurrentTab(tab: string | null, navigateTab?: boolean) {
+		setCurrentTab(tab)
+		if (navigateTab)
+			navigate(`/events/${event.id}/guests?${tab ? `tab=${tab}` : ''}`)
+	}
 
 	const searchParams = new URLSearchParams({
 		redirectTo: `/events/${event.id}/guests`,
@@ -862,7 +866,6 @@ export default function Guests() {
 										: setCreateEnrichedOpen(true)
 								}}
 								className="w-fit"
-								size="sm"
 								tooltipText="Use Guest Pass Scanner"
 							>
 								<ScanIcon className="size-5 text-primary stroke-[5px]" />
@@ -872,7 +875,7 @@ export default function Guests() {
 								to={`/events/${event.id}/guests/new`}
 								variant="default"
 								className="w-fit"
-								size="sm"
+								size="default"
 								tooltipText="Add a new guest manually"
 							>
 								<PlusIcon className="size-5" />
@@ -904,129 +907,113 @@ export default function Guests() {
 						)}
 					</div>
 				</div>
-				<div className="relative flex flex-col grow mt-2">
-					{!isMobile ? (
-						<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-3">
-							<nav className="flex gap-x-8 grow items-center relative overflow-x-auto">
-								{tabs.map(tab => (
-									<TabsLink
-										key={tab.value}
-										to={`?tab=${tab.value}`}
-										prefetch="intent"
-										active={tab.value === currentTab}
-									>
-										{tab.label}
-										<CountAsync promise={getTabCountPromise(tab)} />
-									</TabsLink>
-								))}
-							</nav>
-							<div className="flex items-center justify-end gap-3 shrink-0">
-								<DropdownMenu>
-									<DropdownMenuTrigger asChild>
-										<Button
-											type="button"
-											variant="default"
-											size="icon"
-											className="shrink-0"
-											tooltipText="Change field visibility"
-										>
-											<ViewIcon className="size-4" />
-										</Button>
-									</DropdownMenuTrigger>
-
-									<DropdownMenuContent
-										align="end"
-										className="max-h-96 overflow-y-auto max-w-xs"
-									>
-										<DropdownMenuLabel>
-											Toggle field visibility
-										</DropdownMenuLabel>
-										<p className="text-xs px-2">
-											Control which fields appear when viewing a guest
-										</p>
-										<DropdownMenuSeparator />
-										{aboutTabAvailableFields.map(field => (
-											<DropdownMenuItem
-												asChild
-												key={`${field.name}-${field.custom ? 'custom' : 'base'}`}
-												className="flex items-center gap-x-3 w-full gap-3"
-												onSelect={e => {
-													e.preventDefault()
-													handleFieldToggle(field.name)
-												}}
-											>
-												<button type="button" data-value={field.name}>
-													{field.hidden ? (
-														<ViewOffIcon className="size-4" />
-													) : (
-														<ViewIcon className="size-4 text-primary" />
-													)}
-													{capitalCase(field.name)}
-												</button>
-											</DropdownMenuItem>
-										))}
-									</DropdownMenuContent>
-								</DropdownMenu>
-
-								<CRMViewSelect view={crmView} onViewChange={setCrmView} />
-							</div>
-						</div>
-					) : null}
-
+				<div className="relative flex flex-col grow">
 					{isMobile ? (
-						<Accordion
-							type="single"
-							value={currentTab ?? ''}
-							onValueChange={newValue => setCurrentTab(newValue || null)}
-							collapsible
-						>
-							{tabs.map(tab => (
-								<AccordionItem key={tab.value} value={tab.value}>
-									<AccordionTrigger
-										className={cn(
-											'text-base sm:text-lg font-heading font-semibold text-foreground',
-											{
-												'text-primary': tab.value === currentTab,
-											},
-										)}
-										to={`?tab=${tab.value}`}
-									>
-										<div className="flex items-center gap-x-2 ">
-											<span className="text-inherit">{tab.label}</span>
-											<CountAsync promise={getTabCountPromise(tab)} />
-										</div>
-									</AccordionTrigger>
-									<AccordionContent
-										className={cn({
-											'bg-accent border p-2 rounded-lg':
-												currentTab !== TabsSchema.Values.bookedMeetings,
-										})}
-									>
-										<GuestsInner
-											loaderData={loaderData}
-											query={query}
-											crmView={crmView}
-											currentTab={currentTab}
-											emptyListAddGuestFlows={emptyListAddGuestFlows}
-											searchParams={searchParams}
-											selectedGuestIds={selectedGuestIds}
-											setSelectedGuestIds={setSelectedGuestIds}
-										/>
-									</AccordionContent>
-								</AccordionItem>
-							))}
-						</Accordion>
+						<>
+							<Select
+								value={currentTab}
+								onValueChange={newTab => changeCurrentTab(newTab, true)}
+							>
+								<SelectTrigger className="w-full mb-2">
+									<SelectValue placeholder="Select a tab" />
+								</SelectTrigger>
+								<SelectContent>
+									{tabs.map(tab => (
+										<SelectItem key={tab.value} value={tab.value}>
+											{tab.label}
+										</SelectItem>
+									))}
+								</SelectContent>
+							</Select>
+							<GuestsInner
+								loaderData={loaderData}
+								query={query}
+								crmView={crmView}
+								currentTab={currentTab}
+								emptyListAddGuestFlows={emptyListAddGuestFlows}
+								searchParams={searchParams}
+								selectedGuestIds={selectedGuestIds}
+								setSelectedGuestIds={setSelectedGuestIds}
+							/>
+						</>
 					) : (
-						<GuestsInner
-							loaderData={loaderData}
-							query={query}
-							crmView={crmView}
-							currentTab={currentTab}
-							emptyListAddGuestFlows={emptyListAddGuestFlows}
-							searchParams={searchParams}
-							selectedGuestIds={selectedGuestIds}
-							setSelectedGuestIds={setSelectedGuestIds}
-						/>
+						<>
+							<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-3">
+								<nav className="flex gap-x-8 grow items-center relative overflow-x-auto">
+									{tabs.map(tab => (
+										<TabsLink
+											key={tab.value}
+											to={`?tab=${tab.value}`}
+											prefetch="intent"
+											active={tab.value === currentTab}
+										>
+											{tab.label}
+											<CountAsync promise={getTabCountPromise(tab)} />
+										</TabsLink>
+									))}
+								</nav>
+								<div className="flex items-center justify-end gap-3 shrink-0">
+									<DropdownMenu>
+										<DropdownMenuTrigger asChild>
+											<Button
+												type="button"
+												variant="default"
+												size="icon"
+												className="shrink-0"
+												tooltipText="Change field visibility"
+											>
+												<ViewIcon className="size-4" />
+											</Button>
+										</DropdownMenuTrigger>
+
+										<DropdownMenuContent
+											align="end"
+											className="max-h-96 overflow-y-auto max-w-xs"
+										>
+											<DropdownMenuLabel>
+												Toggle field visibility
+											</DropdownMenuLabel>
+											<p className="text-xs px-2">
+												Control which fields appear when viewing a guest
+											</p>
+											<DropdownMenuSeparator />
+											{aboutTabAvailableFields.map(field => (
+												<DropdownMenuItem
+													asChild
+													key={`${field.name}-${field.custom ? 'custom' : 'base'}`}
+													className="flex items-center gap-x-3 w-full gap-3"
+													onSelect={e => {
+														e.preventDefault()
+														handleFieldToggle(field.name)
+													}}
+												>
+													<button type="button" data-value={field.name}>
+														{field.hidden ? (
+															<ViewOffIcon className="size-4" />
+														) : (
+															<ViewIcon className="size-4 text-primary" />
+														)}
+														{capitalCase(field.name)}
+													</button>
+												</DropdownMenuItem>
+											))}
+										</DropdownMenuContent>
+									</DropdownMenu>
+
+									<CRMViewSelect view={crmView} onViewChange={setCrmView} />
+								</div>
+							</div>
+							<GuestsInner
+								loaderData={loaderData}
+								query={query}
+								crmView={crmView}
+								currentTab={currentTab}
+								emptyListAddGuestFlows={emptyListAddGuestFlows}
+								searchParams={searchParams}
+								selectedGuestIds={selectedGuestIds}
+								setSelectedGuestIds={setSelectedGuestIds}
+							/>
+						</>
 					)}
 				</div>
 			</div>

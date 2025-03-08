@@ -929,7 +929,7 @@ function MetricsGroup({
 				<h3>{title}</h3>
 				{icon
 					? React.createElement(icon, {
-							className: 'size-6',
+							className: 'size-4 sm:size-6',
 						})
 					: null}
 			</div>
@@ -998,12 +998,14 @@ export default function Analytics() {
 						<NumericalMetricCard
 							title="Total Leads Captured"
 							value={totalLeadsCaptured}
+							variant="compact"
 							className="col-span-1"
 							infoText="Number of leads scanned/added during event"
 						/>
 						<NumericalMetricCard
 							title="Total Meetings Booked"
 							value={totalMeetingsBooked}
+							variant="compact"
 							className="col-span-1"
 							infoText="Number of meetings with leads booked during event"
 						/>

@@ -1,14 +1,8 @@
 import {InformationCircleIcon} from '@hugeicons/react'
-import {ArrowDown, ArrowUp, Rocket, Search} from 'lucide-react'
+import {ArrowDown, ArrowUp, Search} from 'lucide-react'
 import {useMemo, useState} from 'react'
 import {Button} from '~/components/ui/button'
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from '~/components/ui/card'
+import {Card, CardContent, CardHeader, CardTitle} from '~/components/ui/card'
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -16,7 +10,11 @@ import {
 	DropdownMenuTrigger,
 } from '~/components/ui/dropdown-menu'
 import {Input} from '~/components/ui/input'
-import {cn, getOrdinalSuffix} from '~/utils/misc'
+import {useBreakpoint} from '~/hooks/use-breakpoint'
+import {cn} from '~/utils/misc'
+import {CoinIcon} from '../icons/coin-icon'
+import {MagnifyingGlassIcon} from '../icons/magnifying-glass-icon'
+import {RocketIcon} from '../icons/rocket_icon'
 import {Avatar, AvatarFallback, AvatarImage} from '../ui/avatar'
 import {ScrollArea} from '../ui/scroll-area'
 import {Tooltip, TooltipContent, TooltipTrigger} from '../ui/tooltip'
@@ -41,6 +39,8 @@ export default function SalesLeaderboard({
 	const [searchQuery, setSearchQuery] = useState('')
 	const [sortBy, setSortBy] = useState<'score' | 'leads' | 'meetings'>('score')
 	const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc')
+
+	const breakpoint = useBreakpoint()
 
 	const leadCaptureScore = 1
 	const meetingBookedScore = 2
@@ -69,7 +69,6 @@ export default function SalesLeaderboard({
 			.map((person, index) => ({
 				...person,
 				rank: index + 1,
-				rankString: getOrdinalSuffix(index + 1),
 			}))
 			.filter(person =>
 				person.name.toLowerCase().includes(searchQuery.toLowerCase()),
@@ -82,29 +81,22 @@ export default function SalesLeaderboard({
 		return sortedDesc
 	}, [salesPeople, searchQuery, sortBy, sortOrder])
 
-	function getRankIcon(rank: number) {
-		if (rank <= 3)
-			return (
-				<Rocket
-					className={cn(
-						'size-full',
-						rank === 1
-							? 'text-gold/50'
-							: rank === 2
-								? 'text-silver/50'
-								: 'text-bronze/50',
-					)}
-				/>
-			)
-		return null
+	function getRankIcon(rank: number, totalRanks: number) {
+		const remainingHalfwayMark = 3 + (totalRanks - 3) / 2
+		if (rank <= 3) {
+			return <RocketIcon className="size-8" />
+		} else if (rank < remainingHalfwayMark) {
+			return <CoinIcon className="size-8" />
+		}
+
+		return <MagnifyingGlassIcon className="size-8" />
 	}
 
 	return (
-		<Card className={cn('bg-white', className)}>
+		<Card className={cn('bg-white max-w-screen-lg', className)}>
 			<CardHeader>
 				<CardTitle className="text-2xl font-bold">Sales Leaderboard</CardTitle>
-				<CardDescription>See sales performance by person</CardDescription>
-				<div className="flex flex-col sm:flex-row gap-4 mt-4">
+				<div className="flex flex-col sm:flex-row gap-2 sm:gap-4 mt-4">
 					<div className="relative flex-1">
 						<Search className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
 						<Input
@@ -116,7 +108,12 @@ export default function SalesLeaderboard({
 					</div>
 					<DropdownMenu>
 						<DropdownMenuTrigger asChild>
-							<Button variant="default" className="w-full sm:w-auto">
+							<Button
+								type="button"
+								variant="default"
+								size={breakpoint.sm ? 'default' : 'sm'}
+								className="w-full sm:w-auto"
+							>
 								Sort by: {sortBy.charAt(0).toUpperCase() + sortBy.slice(1)}
 								{sortOrder === 'asc' ? (
 									<ArrowUp className="ml-2 size-4" />
@@ -163,40 +160,38 @@ export default function SalesLeaderboard({
 				</div>
 			</CardHeader>
 			<CardContent>
-				<div className="space-y-2">
+				<div className="space-y-1">
 					{sortedSalesPeople.length === 0 ? (
 						<p className="text-lg text-muted-foreground mx-auto p-6 rounded-lg border bg-accent">
 							No {searchQuery ? 'salespeople' : 'data'} found
 						</p>
 					) : (
-						<ScrollArea viewPortClassName="max-h-[400px]">
+						<ScrollArea viewPortClassName="max-h-[300px] sm:max-h-[450px]">
 							<div className="divide-y divide-gray-200">
 								{sortedSalesPeople.map((person, index) => (
 									<div
 										key={person.userId}
 										className={cn(
-											'flex items-center justify-between p-2 sm:p-3 my-2',
+											'relative flex items-center justify-between p-2 sm:p-3 my-2 max-sm:pb-8',
 										)}
 									>
 										<div className="flex items-center gap-x-2 sm:gap-x-8 flex-1">
 											<div>
-												<div className="relative font-heading text-muted-foreground text-center w-[40px] sm:w-[60px]">
-													<span className="relative z-10 text-xl font-bold w-6">
-														{person.rankString}
+												<div className="flex items-center gap-x-2 font-heading text-center w-[60px]">
+													<span className="relative z-10 text-2xl font-bold w-6">
+														{person.rank}
 													</span>
-													<div className="absolute-center scale-125">
-														{getRankIcon(person.rank)}
-													</div>
+													{getRankIcon(person.rank, sortedSalesPeople.length)}
 												</div>
-												<p className="sm:hidden text-muted-foreground text-xs self-end">
+												{/* <p className="sm:hidden text-muted-foreground text-xs self-end">
 													Score:{' '}
 													<span className="font-medium !text-base text-foreground">
 														{person.totalScore}
 													</span>
-												</p>
+												</p> */}
 											</div>
 											<div className="flex items-center gap-x-2">
-												<Avatar className="size-14 sm:size-10 rounded-full object-cover">
+												<Avatar className="size-12 rounded-full object-cover border">
 													<AvatarImage
 														src={person.imageUrl}
 														alt={person.name}
@@ -214,30 +209,28 @@ export default function SalesLeaderboard({
 												<div>
 													<p className="font-semibold">{person.name}</p>
 
-													<div className="flex flex-col sm:flex-row sm:items-center gap-y-1 gap-x-2 text-xs text-muted-foreground">
-														<p className="text-xs sm:text-sm">
-															Leads captured:{' '}
-															<span className="font-medium text-foreground">
+													<p className="flex items-center gap-x-1 text-xs text-muted-foreground">
+														<span className="text-inherit">
+															Leads
+															<span className="ml-1 font-medium text-foreground">
 																{person.leadsCaptured}
 															</span>
-														</p>
-
-														<span className="hidden sm:block text-foreground">
-															-
 														</span>
 
-														<p className="text-xs sm:text-sm">
-															Meetings booked:{' '}
-															<span className="font-medium text-foreground">
+														<span>|</span>
+
+														<span className="text-inherit">
+															Meetings
+															<span className="ml-1 font-medium text-foreground">
 																{person.meetingsBooked}
 															</span>
-														</p>
-													</div>
+														</span>
+													</p>
 												</div>
 											</div>
 										</div>
-										<p className="hidden sm:flex items-center text-muted-foreground text-sm self-end">
-											<span className="flex items-center gap-x-1">
+										<p className="absolute right-1 bottom-1 text-muted-foreground self-end">
+											<span className="inline-flex items-center gap-x-1 text-xs sm:text-sm">
 												<Tooltip>
 													<TooltipTrigger asChild>
 														<InformationCircleIcon className="size-3" />
@@ -251,7 +244,7 @@ export default function SalesLeaderboard({
 												</Tooltip>
 												Score:
 											</span>{' '}
-											<span className="block font-medium !text-xl text-foreground text-end min-w-[30px]">
+											<span className="font-medium text-base sm:text-lg text-foreground">
 												{person.totalScore}
 											</span>
 										</p>

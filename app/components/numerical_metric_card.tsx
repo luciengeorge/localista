@@ -16,6 +16,7 @@ interface NumericalMetricCardCardProps {
 	infoText?: string
 	onViewMore?: () => void
 	viewMoreText?: string
+	variant?: 'default' | 'compact'
 }
 
 export default function NumericalMetricCard({
@@ -27,6 +28,7 @@ export default function NumericalMetricCard({
 	infoText,
 	onViewMore,
 	viewMoreText,
+	variant = 'default',
 }: NumericalMetricCardCardProps) {
 	return (
 		<Card
@@ -35,8 +37,16 @@ export default function NumericalMetricCard({
 				className,
 			)}
 		>
-			<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-				<CardTitle className="text-sm font-medium min-h-[2.5rem]">
+			<CardHeader
+				className={cn('flex flex-row items-center justify-between space-y-0', {
+					'!p-3': variant === 'compact',
+				})}
+			>
+				<CardTitle
+					className={cn('text-sm font-medium', {
+						'min-h-[2.5rem]': variant !== 'compact',
+					})}
+				>
 					{title}
 				</CardTitle>
 				{icon
@@ -45,7 +55,11 @@ export default function NumericalMetricCard({
 						})
 					: null}
 			</CardHeader>
-			<CardContent className="relative">
+			<CardContent
+				className={cn('relative', {
+					'!p-3 !pt-0': variant === 'compact',
+				})}
+			>
 				<div className={cn('text-2xl font-bold', {'opacity-50': !value})}>
 					{value ?? 'No data'}
 					{secondaryValue ? (
