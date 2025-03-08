@@ -11,7 +11,10 @@ import {validatePostRequest} from '~/utils/forms.server'
 export const CheckInRequestSchema = z.object({
 	guestId: z.string(),
 	eventId: z.string(),
-	speedCheckin: z.enum(['true', 'false']).transform(value => value === 'true'),
+	speedCheckin: z
+		.enum(['true', 'false'])
+		.transform(value => value === 'true')
+		.optional(),
 })
 
 export async function action({request}: ActionFunctionArgs) {
@@ -40,6 +43,7 @@ export async function action({request}: ActionFunctionArgs) {
 		async: true,
 	})
 
+	console.log(submission)
 	if (submission.status !== 'success') {
 		return data(
 			{
