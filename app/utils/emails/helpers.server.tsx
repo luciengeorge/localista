@@ -26,15 +26,16 @@ import {QrCode as QrCodeComponent} from '~/components/emails/qr_code'
 import {formatAddress} from '~/utils/event/event.ts'
 import {parseCustomFieldData} from '../custom_field/custom_field'
 import {prisma} from '../db.server'
-import {sendEmail} from '../email_engine/helpers.server'
+import {searchMessages, sendEmail} from '../email_engine/helpers.server'
 import {createCalendarEvent} from '../event/event.server'
 import {getEventPublicUrl} from '../misc'
 import {CAMPAIGN_TEMPLATES} from './schemas'
 
-export function shouldSkipEmail({
+export async function shouldSkipEmail({
 	event,
 	communication,
 	guest,
+	accountId,
 }: {
 	event: Pick<Event, 'id' | 'cancelledAt' | 'draft'>
 	guest: Pick<Guest, 'id' | 'rsvp'> & {
@@ -43,12 +44,21 @@ export function shouldSkipEmail({
 	communication: Pick<Communication, 'messageId'> & {
 		template: Pick<Template, 'type'>
 	}
+	accountId: string
 }) {
+	const email = communication.messageId
+		? (
+				await searchMessages({
+					accountId: accountId,
+					messageId: communication.messageId,
+				})
+			).messages[0]
+		: null
 	const template = communication.template
 	if (!template.type || !CAMPAIGN_TEMPLATES.includes(template.type)) {
 		return true
 	}
-	if (communication.messageId) {
+	if (communication.messageId && email) {
 		console.log('Communication already has a messageId, skipping email')
 		return true
 	}

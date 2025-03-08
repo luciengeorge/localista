@@ -148,10 +148,11 @@ export const sendEmailTask = task({
 				},
 			)
 			if (!communication) throw new Error('Communication not found')
-			const skipEmail = shouldSkipEmail({
+			const skipEmail = await shouldSkipEmail({
 				guest,
 				event,
 				communication,
+				accountId: event.client.defaultEmailAccount.accountId,
 			})
 			if (skipEmail) return
 
