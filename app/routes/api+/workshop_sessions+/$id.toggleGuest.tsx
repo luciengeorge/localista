@@ -17,7 +17,10 @@ export const WorkshopSessionGuestToggleSchema = z.object({
 		.string()
 		.optional()
 		.transform(v => v === 'true'),
-	speedCheckin: z.enum(['true', 'false']).transform(v => v === 'true'),
+	speedCheckin: z
+		.enum(['true', 'false'])
+		.transform(v => v === 'true')
+		.optional(),
 })
 
 export async function action({request, params}: ActionFunctionArgs) {
