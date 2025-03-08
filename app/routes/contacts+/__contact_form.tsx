@@ -924,6 +924,7 @@ export function ContactForm({
 														hiddenInput: _telInputName => ({
 															phone: 'phone_full',
 														}),
+														useFullscreenPopup: false,
 														loadUtils: () =>
 															// @ts-expect-error
 															import('intl-tel-input/build/js/utils.js'),
