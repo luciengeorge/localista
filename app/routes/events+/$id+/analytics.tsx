@@ -923,7 +923,10 @@ function MetricsGroup({
 }) {
 	return (
 		<div
-			className={cn('border p-3 sm:p-6 pt-4 rounded-xl bg-accent', className)}
+			className={cn(
+				'border p-2 sm:p-6 sm:pt-4 rounded-xl bg-accent',
+				className,
+			)}
 		>
 			<div className="flex justify-between items-center mb-2">
 				<h3>{title}</h3>
