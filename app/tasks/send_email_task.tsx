@@ -225,6 +225,7 @@ export const sendEmailTask = task({
 				accountId: event.client.defaultEmailAccount.accountId,
 				headers: {
 					'X-Communication-ID': communication.id,
+					'X-Event-ID': event.id,
 				},
 			})
 			logger.info('sendEmail() response', {response})
